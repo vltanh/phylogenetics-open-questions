@@ -1,0 +1,565 @@
+[
+  {
+    "name": "minimum_le",
+    "header": " {\u03b1 : Type*} [Fintype \u03b1] [Nonempty \u03b1] (f : \u03b1 \u2192 \u211a) (a : \u03b1) :\n    minimum f \u2264 f a",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b1",
+      "f",
+      "a"
+    ]
+  },
+  {
+    "name": "minimum_attained",
+    "header": " {\u03b1 : Type*} [Fintype \u03b1] [Nonempty \u03b1] (f : \u03b1 \u2192 \u211a) :\n    \u2203 a, f a = minimum f",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b1",
+      "f"
+    ]
+  },
+  {
+    "name": "minimum_mono",
+    "header": " {\u03b1 : Type*} [Fintype \u03b1] [Nonempty \u03b1]\n    (f g : \u03b1 \u2192 \u211a) (h : \u2200 a, f a \u2264 g a) : minimum f \u2264 minimum g",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b1",
+      "f",
+      "g",
+      "h"
+    ]
+  },
+  {
+    "name": "conditional_lower",
+    "header": " {\u03b9 : Type*} [Fintype \u03b9]\n    (center : Fin 3 \u2192 \u211a) (w : \u03b9 \u2192 Fin 4 \u2192 Fin 3 \u2192 \u211a) (p : CoreProfile \u03b9) :\n    conditionalBound center w p.central \u2264 profileCost center w p",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b9",
+      "center",
+      "w",
+      "p"
+    ]
+  },
+  {
+    "name": "conditional_attained",
+    "header": " {\u03b9 : Type*} [Fintype \u03b9]\n    (center : Fin 3 \u2192 \u211a) (w : \u03b9 \u2192 Fin 4 \u2192 Fin 3 \u2192 \u211a) (t : Fin 3) :\n    \u2203 p : CoreProfile \u03b9, p.central = t \u2227\n      profileCost center w p = conditionalBound center w t",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b9",
+      "center",
+      "w",
+      "t"
+    ]
+  },
+  {
+    "name": "four_core_lower",
+    "header": " {\u03b9 : Type*} [Fintype \u03b9]\n    (center : Fin 3 \u2192 \u211a) (w : \u03b9 \u2192 Fin 4 \u2192 Fin 3 \u2192 \u211a) (p : CoreProfile \u03b9) :\n    coreBound center w \u2264 profileCost center w p",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b9",
+      "center",
+      "w",
+      "p"
+    ]
+  },
+  {
+    "name": "four_core_attained",
+    "header": " {\u03b9 : Type*} [Fintype \u03b9]\n    (center : Fin 3 \u2192 \u211a) (w : \u03b9 \u2192 Fin 4 \u2192 Fin 3 \u2192 \u211a) :\n    \u2203 p : CoreProfile \u03b9, profileCost center w p = coreBound center w",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b9",
+      "center",
+      "w"
+    ]
+  },
+  {
+    "name": "normalized_nonnegative",
+    "header": " {\u03b1 : Type*} [Fintype \u03b1] [Nonempty \u03b1]\n    (f : \u03b1 \u2192 \u211a) (a : \u03b1) : 0 \u2264 normalized f a",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b1",
+      "f",
+      "a"
+    ]
+  },
+  {
+    "name": "normalization_identity",
+    "header": " {\u03c3 \u03b1 : Type*} [Fintype \u03c3] [Fintype \u03b1]\n    [Nonempty \u03b1] (w : \u03c3 \u2192 \u03b1 \u2192 \u211a) (p : \u03c3 \u2192 \u03b1) :\n    totalCost w p = independentCost w + totalCost (fun q => normalized (w q)) p",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03c3",
+      "\u03b1",
+      "w",
+      "p"
+    ]
+  },
+  {
+    "name": "exclusion_sound",
+    "header": " {\u03b9 \u03c3 : Type*} [Fintype \u03b9] [Fintype \u03c3]\n    (center : Fin 3 \u2192 \u211a) (w : \u03b9 \u2192 Fin 4 \u2192 Fin 3 \u2192 \u211a)\n    (p : CoreProfile \u03b9) (remainder : \u03c3 \u2192 \u211a) (base budget : \u211a) (t : Fin 3)\n    (hnonneg : \u2200 q, 0 \u2264 remainder q)\n    (hfeasible : base + profileCost center w p + \u2211 q, remainder q \u2264 budget)\n    (hcut : budget < base + conditionalBound center w t) : p.central \u2260 t",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03b9",
+      "\u03c3",
+      "center",
+      "w",
+      "p",
+      "remainder",
+      "base",
+      "budget",
+      "t",
+      "hnonneg",
+      "hfeasible",
+      "hcut"
+    ]
+  },
+  {
+    "name": "finite_penalty_excludes",
+    "header": " {\u03c3 : Type*} [Fintype \u03c3] [DecidableEq \u03c3]\n    (cost : \u03c3 \u2192 \u211a) (budget : \u211a) (q : \u03c3)\n    (hnonneg : \u2200 s, 0 \u2264 cost s) (hpenalty : budget < cost q) :\n    budget < \u2211 s, cost s",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03c3",
+      "cost",
+      "budget",
+      "q",
+      "hnonneg",
+      "hpenalty"
+    ]
+  },
+  {
+    "name": "independent_insertions_exact",
+    "header": " {\u03ba \u03b9 \u03b5 : Type*}\n    [Fintype \u03ba] [Nonempty \u03ba] [Fintype \u03b9] [Fintype \u03b5] [Nonempty \u03b5]\n    (core : \u03ba \u2192 \u211a) (localCost : \u03b9 \u2192 \u03ba \u2192 \u03b5 \u2192 \u211a) :\n    \u2203 k : \u03ba, \u2203 e : \u03b9 \u2192 \u03b5,\n      (core k + \u2211 i, localCost i k (e i)) =\n        minimum (fun k => core k + \u2211 i, minimum (localCost i k)) \u2227\n      \u2200 k' (e' : \u03b9 \u2192 \u03b5),\n        minimum (fun k => core k + \u2211 i, minimum (localCost i k)) \u2264\n          core k' + \u2211 i, localCost i k' (e' i)",
+    "module": "CoreBounds.Bounds",
+    "arguments": [
+      "\u03ba",
+      "\u03b9",
+      "\u03b5",
+      "core",
+      "localCost"
+    ]
+  },
+  {
+    "name": "example_arm_table",
+    "header": " : \u2200 t : Fin 3, \u2200 e : Fin 5,\n    armCost (fun _ : Unit => exampleArm) () t e =\n      (![![5,2,3,15,15], ![12,15,17,7,17], ![12,17,14,7,12]] :\n        Fin 3 \u2192 Fin 5 \u2192 \u211a) t e",
+    "module": "CoreBounds.Examples",
+    "arguments": []
+  },
+  {
+    "name": "example_arm_minimum",
+    "header": " (t : Fin 3) :\n    minimum (armCost (fun _ : Unit => exampleArm) () t) =\n      if t = 0 then 2 else 7",
+    "module": "CoreBounds.Examples",
+    "arguments": [
+      "t"
+    ]
+  },
+  {
+    "name": "example_conditional",
+    "header": " {\u03b9 : Type*} [Fintype \u03b9] (M : \u211a) (t : Fin 3) :\n    conditionalBound (fun s => if s = 0 then 0 else M)\n      (fun _ : \u03b9 => exampleArm) t =\n      if t = 0 then 2 * (Fintype.card \u03b9 : \u211a) else M + 7 * (Fintype.card \u03b9 : \u211a)",
+    "module": "CoreBounds.Examples",
+    "arguments": [
+      "\u03b9",
+      "M",
+      "t"
+    ]
+  },
+  {
+    "name": "example_exact",
+    "header": " {\u03b9 : Type*} [Fintype \u03b9] (M : \u211a) (hM : 0 \u2264 M) :\n    coreBound (fun s => if s = 0 then 0 else M)\n      (fun _ : \u03b9 => exampleArm) = 2 * (Fintype.card \u03b9 : \u211a)",
+    "module": "CoreBounds.Examples",
+    "arguments": [
+      "\u03b9",
+      "M",
+      "hM"
+    ]
+  },
+  {
+    "name": "selected_mono",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (C D Q : Finset \u03b1) (hCD : C \u2286 D) (hQ : selected C Q) : selected D Q",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "\u03b1",
+      "C",
+      "D",
+      "Q",
+      "hCD",
+      "hQ"
+    ]
+  },
+  {
+    "name": "core_hierarchy",
+    "header": " {\u03b1 \u03c4 : Type*} [DecidableEq \u03b1]\n    [Fintype \u03c4] [Nonempty \u03c4] (supports : Finset (Finset \u03b1))\n    (cost : \u03c4 \u2192 Finset \u03b1 \u2192 \u211a) (C D : Finset \u03b1)\n    (hCD : C \u2286 D) (hnonneg : \u2200 t Q, 0 \u2264 cost t Q) :\n    selectedOptimum supports cost C \u2264 selectedOptimum supports cost D",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "\u03b1",
+      "\u03c4",
+      "supports",
+      "cost",
+      "C",
+      "D",
+      "hCD",
+      "hnonneg"
+    ]
+  },
+  {
+    "name": "full_core_exact",
+    "header": " {\u03b1 \u03c4 : Type*} [DecidableEq \u03b1]\n    [Fintype \u03c4] [Nonempty \u03c4] (supports : Finset (Finset \u03b1))\n    (cost : \u03c4 \u2192 Finset \u03b1 \u2192 \u211a) (U : Finset \u03b1)\n    (hsub : \u2200 Q \u2208 supports, Q \u2286 U) :\n    selectedOptimum supports cost U = minimum (fun t => \u2211 Q \u2208 supports, cost t Q)",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "\u03b1",
+      "\u03c4",
+      "supports",
+      "cost",
+      "U",
+      "hsub"
+    ]
+  },
+  {
+    "name": "replacement_injective",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (K : Finset \u03b1) (a b x y : \u03b1)\n    (ha : a \u2208 K) (hb : b \u2208 K) (hx : x \u2209 K) (hy : y \u2209 K)\n    (heq : replacement K a x = replacement K b y) : a = b \u2227 x = y",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "\u03b1",
+      "K",
+      "a",
+      "b",
+      "x",
+      "y",
+      "ha",
+      "hb",
+      "hx",
+      "hy",
+      "heq"
+    ]
+  },
+  {
+    "name": "replacement_not_center",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (K : Finset \u03b1) (a x : \u03b1) (ha : a \u2208 K) (hx : x \u2209 K) :\n    replacement K a x \u2260 K",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "\u03b1",
+      "K",
+      "a",
+      "x",
+      "ha",
+      "hx"
+    ]
+  },
+  {
+    "name": "update_neighborhood_count",
+    "header": " (outside : \u2115) :\n    Fintype.card (Option (Fin 4 \u00d7 Fin outside)) = 4 * outside + 1",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "outside"
+    ]
+  },
+  {
+    "name": "selected_sum_update_locality",
+    "header": " {\u03b1 \u03c4 : Type*} [DecidableEq \u03b1]\n    (supports : Finset (Finset \u03b1)) (C K : Finset \u03b1)\n    (cost newCost : \u03c4 \u2192 Finset \u03b1 \u2192 \u211a) (t : \u03c4)\n    (houtside : \u00ac selected C K)\n    (hunchanged : \u2200 Q, Q \u2260 K \u2192 cost t Q = newCost t Q) :\n    (\u2211 Q \u2208 supports, if selected C Q then cost t Q else 0) =\n      \u2211 Q \u2208 supports, if selected C Q then newCost t Q else 0",
+    "module": "CoreBounds.Hierarchy",
+    "arguments": [
+      "\u03b1",
+      "\u03c4",
+      "supports",
+      "C",
+      "K",
+      "cost",
+      "newCost",
+      "t",
+      "houtside",
+      "hunchanged"
+    ]
+  },
+  {
+    "name": "prune_graft",
+    "header": " {\u03b1 : Type*} (keep : \u03b1 \u2192 Bool) (xs : List \u03b1)\n    (t u : BTree \u03b1) (ht : prune keep t = some u) :\n    prune keep (graft xs t) = some (graft (xs.filter keep) u)",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "keep",
+      "xs",
+      "t",
+      "u",
+      "ht"
+    ]
+  },
+  {
+    "name": "prune_decorate",
+    "header": " {\u03b1 : Type*} (keep : \u03b1 \u2192 Bool)\n    (t : BTree \u03b1) (bucket : List Bool \u2192 List \u03b1) (ht : allLeaves keep t) :\n    prune keep (decorate bucket t) =\n      some (decorate (fun p => (bucket p).filter keep) t)",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "keep",
+      "t",
+      "bucket",
+      "ht"
+    ]
+  },
+  {
+    "name": "simultaneous_restriction",
+    "header": " {\u03b1 : Type*} (keep : \u03b1 \u2192 Bool)\n    (t : BTree \u03b1) (bucket single : List Bool \u2192 List \u03b1)\n    (ht : allLeaves keep t)\n    (hfilter : \u2200 p, (bucket p).filter keep = single p) :\n    prune keep (decorate bucket t) = some (decorate single t)",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "keep",
+      "t",
+      "bucket",
+      "single",
+      "ht",
+      "hfilter"
+    ]
+  },
+  {
+    "name": "node_paths_count",
+    "header": " {\u03b1 : Type*} (t : BTree \u03b1) :\n    (nodePaths t).length + 1 = 2 * leafCount t",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "t"
+    ]
+  },
+  {
+    "name": "prune_composes",
+    "header": " {\u03b1 : Type*} (keep\u2081 keep\u2082 : \u03b1 \u2192 Bool) (t : BTree \u03b1) :\n    (prune keep\u2081 t).bind (prune keep\u2082) =\n      prune (fun a => keep\u2081 a && keep\u2082 a) t",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "keep\u2081",
+      "keep\u2082",
+      "t"
+    ]
+  },
+  {
+    "name": "allLeaves_mono",
+    "header": " {\u03b1 : Type*} (p q : \u03b1 \u2192 Bool) (t : BTree \u03b1)\n    (h : \u2200 a, p a = true \u2192 q a = true) (ht : allLeaves p t) : allLeaves q t",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "p",
+      "q",
+      "t",
+      "h",
+      "ht"
+    ]
+  },
+  {
+    "name": "filter_core_or_eq",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1] (core : \u03b1 \u2192 Bool)\n    (x : \u03b1) (xs : List \u03b1) (h : \u2200 y \u2208 xs, core y = false) :\n    xs.filter (fun y => core y || decide (y = x)) =\n      xs.filter (fun y => decide (y = x))",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "core",
+      "x",
+      "xs",
+      "h"
+    ]
+  },
+  {
+    "name": "one_outside_restriction",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (core : \u03b1 \u2192 Bool) (t : BTree \u03b1) (bucket : List Bool \u2192 List \u03b1) (x : \u03b1)\n    (ht : allLeaves core t) (hb : \u2200 p y, y \u2208 bucket p \u2192 core y = false) :\n    prune (fun y => core y || decide (y = x)) (decorate bucket t) =\n      some (decorate (fun p => (bucket p).filter (fun y => decide (y = x))) t)",
+    "module": "CoreBounds.Insertion",
+    "arguments": [
+      "\u03b1",
+      "core",
+      "t",
+      "bucket",
+      "x",
+      "ht",
+      "hb"
+    ]
+  },
+  {
+    "name": "literal_quintet_table",
+    "header": " : \u2200 t : Fin 3, \u2200 e : Fin 5, \u2200 a : Fin 4,\n    observedCode (localSyntax t e)\n      (armLabels a 0) (armLabels a 1) (armLabels a 2) (armLabels a 3) =\n        quintetCode t e a",
+    "module": "CoreBounds.Insertion",
+    "arguments": []
+  },
+  {
+    "name": "literal_center_preserved",
+    "header": " : \u2200 t : Fin 3, \u2200 e : Fin 5,\n    observedCode (localSyntax t e) 0 1 2 3 = t",
+    "module": "CoreBounds.Insertion",
+    "arguments": []
+  },
+  {
+    "name": "eq_filter_of_not_mem",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (x : \u03b1) (xs : List \u03b1) (hx : x \u2209 xs) :\n    xs.filter (fun y => decide (y = x)) = []",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "x",
+      "xs",
+      "hx"
+    ]
+  },
+  {
+    "name": "eq_filter_of_nodup",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (x : \u03b1) (xs : List \u03b1) (hnd : xs.Nodup) (hx : x \u2208 xs) :\n    xs.filter (fun y => decide (y = x)) = [x]",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "x",
+      "xs",
+      "hnd",
+      "hx"
+    ]
+  },
+  {
+    "name": "double_filter_eq",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (x : \u03b1) (xs : List \u03b1) (p : \u03b1 \u2192 Bool) :\n    (xs.filter p).filter (fun y => decide (y = x)) =\n      if p x then xs.filter (fun y => decide (y = x)) else []",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "x",
+      "xs",
+      "p"
+    ]
+  },
+  {
+    "name": "placement_bucket_filter",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (outside : List \u03b1) (loc : \u03b1 \u2192 List Bool) (x : \u03b1)\n    (hnd : outside.Nodup) (hx : x \u2208 outside) (p : List Bool) :\n    (placementBucket outside loc p).filter (fun y => decide (y = x)) =\n      singleBucket x (loc x) p",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "outside",
+      "loc",
+      "x",
+      "hnd",
+      "hx",
+      "p"
+    ]
+  },
+  {
+    "name": "decorate_empty",
+    "header": " {\u03b1 : Type*} (t : BTree \u03b1) :\n    decorate (fun _ => []) t = t",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "t"
+    ]
+  },
+  {
+    "name": "decorate_single",
+    "header": " {\u03b1 : Type*} (x : \u03b1) (p : List Bool) (t : BTree \u03b1) :\n    decorate (singleBucket x p) t = insertAt x p t",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "x",
+      "p",
+      "t"
+    ]
+  },
+  {
+    "name": "placement_restriction",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (core : \u03b1 \u2192 Bool) (t : BTree \u03b1) (outside : List \u03b1)\n    (loc : \u03b1 \u2192 List Bool) (x : \u03b1)\n    (ht : allLeaves core t) (hout : \u2200 y \u2208 outside, core y = false)\n    (hnd : outside.Nodup) (hx : x \u2208 outside) :\n    prune (fun y => core y || decide (y = x))\n      (decorate (placementBucket outside loc) t) = some (insertAt x (loc x) t)",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "core",
+      "t",
+      "outside",
+      "loc",
+      "x",
+      "ht",
+      "hout",
+      "hnd",
+      "hx"
+    ]
+  },
+  {
+    "name": "prune_graft_forbidden",
+    "header": " {\u03b1 : Type*} (keep : \u03b1 \u2192 Bool)\n    (xs : List \u03b1) (t : BTree \u03b1) (h : \u2200 x \u2208 xs, keep x = false) :\n    prune keep (graft xs t) = prune keep t",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "keep",
+      "xs",
+      "t",
+      "h"
+    ]
+  },
+  {
+    "name": "prune_decorate_forbidden",
+    "header": " {\u03b1 : Type*} (keep : \u03b1 \u2192 Bool)\n    (t : BTree \u03b1) (bucket : List Bool \u2192 List \u03b1)\n    (h : \u2200 p x, x \u2208 bucket p \u2192 keep x = false) :\n    prune keep (decorate bucket t) = prune keep t",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "keep",
+      "t",
+      "bucket",
+      "h"
+    ]
+  },
+  {
+    "name": "prune_eq_none",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1] (x : \u03b1) (t : BTree \u03b1)\n    (ht : allLeaves (fun y => decide (y \u2260 x)) t) :\n    prune (fun y => decide (y = x)) t = none",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "x",
+      "t",
+      "ht"
+    ]
+  },
+  {
+    "name": "inserted_label_unique",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (x : \u03b1) (t : BTree \u03b1) (p : List Bool)\n    (ht : allLeaves (fun y => decide (y \u2260 x)) t) (hp : p \u2208 nodePaths t) :\n    prune (fun y => decide (y = x)) (insertAt x p t) = some (.leaf x)",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "x",
+      "t",
+      "p",
+      "ht",
+      "hp"
+    ]
+  },
+  {
+    "name": "placement_outside_unique",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (core : \u03b1 \u2192 Bool) (t : BTree \u03b1) (outside : List \u03b1)\n    (loc : \u03b1 \u2192 List Bool) (x : \u03b1)\n    (ht : allLeaves core t) (hout : \u2200 y \u2208 outside, core y = false)\n    (hnd : outside.Nodup) (hx : x \u2208 outside) (hp : loc x \u2208 nodePaths t) :\n    prune (fun y => decide (y = x)) (decorate (placementBucket outside loc) t) =\n      some (.leaf x)",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "core",
+      "t",
+      "outside",
+      "loc",
+      "x",
+      "ht",
+      "hout",
+      "hnd",
+      "hx",
+      "hp"
+    ]
+  },
+  {
+    "name": "placement_unique",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (C : Finset \u03b1) (t : BTree \u03b1) (outside : List \u03b1) (loc : \u03b1 \u2192 List Bool)\n    (ht : allLeaves (fun y => decide (y \u2208 C)) t) (hu : UniqueOn t C)\n    (hout : \u2200 y \u2208 outside, y \u2209 C) (hnd : outside.Nodup)\n    (hp : \u2200 y \u2208 outside, loc y \u2208 nodePaths t) :\n    UniqueOn (decorate (placementBucket outside loc) t) (C \u222a outside.toFinset)",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "C",
+      "t",
+      "outside",
+      "loc",
+      "ht",
+      "hu",
+      "hout",
+      "hnd",
+      "hp"
+    ]
+  },
+  {
+    "name": "placement_objective",
+    "header": " {\u03b1 : Type*} [DecidableEq \u03b1]\n    (core : \u03b1 \u2192 Bool) (t : BTree \u03b1) (outside : List \u03b1) (loc : \u03b1 \u2192 List Bool)\n    (cost : \u03b1 \u2192 Option (BTree \u03b1) \u2192 \u211a)\n    (ht : allLeaves core t) (hout : \u2200 y \u2208 outside, core y = false)\n    (hnd : outside.Nodup) :\n    (\u2211 x \u2208 outside.toFinset, cost x (prune (fun y => core y || decide (y = x))\n      (decorate (placementBucket outside loc) t))) =\n    \u2211 x \u2208 outside.toFinset, cost x (some (insertAt x (loc x) t))",
+    "module": "CoreBounds.Realization",
+    "arguments": [
+      "\u03b1",
+      "core",
+      "t",
+      "outside",
+      "loc",
+      "cost",
+      "ht",
+      "hout",
+      "hnd"
+    ]
+  }
+]

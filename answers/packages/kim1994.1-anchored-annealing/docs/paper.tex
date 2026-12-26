@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\proj}{\operatorname{proj}}
+\title{When fixed blocks separate natural gap costs in multiple alignment}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kim, Pramanik and Chung proposed fixing conserved blocks and annealing the intervening intervals. Their score opens gaps separately in pairwise projections, which can skip a whole block even when it contains residues. We characterize the fixed blocks that separate all flanking scores. This gives a serial-to-parallel correspondence for blocked annealing and an exact allocation when the full alignment has a single shared length cap.
+\end{abstract}
+
+\section{Model}
+
+Kim, Pramanik and Chung's MSASA works with pseudo-alignments of a common fixed width and can retain columns containing only gaps until annealing ends \cite{Kim}. Their time discussion proposes fixing conserved regions and varying only the intervening intervals. The implementation uses sum-of-pairs substitution costs and natural gap costs. A letter aligned to a gap can have a column cost in addition to the one-time cost of opening a gap.
+
+There are $r\ge2$ rows. A pseudo-alignment is a list of columns of residues or gaps, with a given input word in each row after its gaps are removed. Fix an arbitrary nonempty residue alphabet. For a pair of rows $p=(i,j)$, $i<j$, remove its double-gap columns. A surviving column has type $M$ when it has two residues, $L$ when only row $i$ contributes a residue, and $R$ when only row $j$ contributes a residue. Every surviving column has an arbitrary additive base cost for its contents. A gap opening charges $g_{p,L}\ge0$ or $g_{p,R}\ge0$ for the first column of each maximal run of the corresponding type. Both ends are scored by the same convention. Pair weights can be absorbed into the base and opening costs. The natural multiple score $C$ is the sum of the pair scores. A pair is active when at least one of its opening charges is positive.
+
+An anchor is a fixed list of columns $A$. It covers pair $p$ if its projection on $p$ has a surviving column. Call an anchor separating if for every choice of flanking input words and fixed flanking padded widths for which alignments exist, the objective on $UAV$ is of the form $f(U)+h(V)$ for all eligible left and right pseudo-alignments $U,V$ of those words and widths. The functions can depend on the words, widths and anchor.
+
+\begin{theorem}\label{thm:reset}
+A fixed block is separating if and only if it covers every active pair. In particular, with a positive opening charge on every pair, the block is separating exactly when at most one row contains only gaps throughout it.
+\end{theorem}
+
+\begin{proof}
+The previous surviving type in a pair is enough to score its next column. Start with type $M$. A column of type $L$ or $R$ opens a gap exactly when the previous type differs. Double gaps leave type and cost alone. On an active pair the last surviving column of $A$ determines the type seen by $V$, provided $A$ covers that pair. Inactive pairs have only additive base costs. Thus one may take $f(U)=C(UA)$, and take $h(V)$ to be the score from the pair history set by $A$.
+
+For the converse let rows $i,j$ be an uncovered active pair, exchanging their roles below if needed to make $g_{p,L}>0$. Fix a residue $a$. Use two alternative width-two left blocks $U_0=((a,a),(-,-))$ and $U_1=((-,a),(a,-))$ on these rows. Use two alternative width-two right blocks $V_0=((a,a),(-,-))$ and $V_1=((a,-),(-,a))$. Here $-$ denotes a gap. Every other row contributes only gaps to the two flanks. These choices preserve the input words on each side. If nonempty words are needed in the other rows, add an identical all-residue column at the start of both left choices and at the end of both right choices. Such columns leave the following argument unchanged.
+
+For this pair the respective flank types are $M$, $RL$, $M$, and $LR$. Its anchor has empty projection. A run of type $L$ continues across the anchor precisely in the combination $(U_1,V_1)$, saving an opening. The mixed difference
+\[
+ C(U_1 A V_1)-C(U_1 A V_0)-C(U_0 A V_1)+C(U_0 A V_0)
+\]
+is therefore $-g_{p,L}$. All other pairs contribute zero to the difference. In a pair containing at most one of $i,j$, deleting double gaps makes each flank projection identical for the two options, since moving the sole residue in the pair does not change its contents or order. A sum $f(U)+h(V)$ has mixed difference zero, a contradiction. Finally an uncovered pair consists exactly of two rows absent throughout $A$.
+\end{proof}
+
+\section{Independent swaps and a shared width cap}
+
+For blocks $A_1,\ldots,A_m$ covering the active pairs, write the full alignment as
+\[
+ I_0 A_1 I_1 A_2 \cdots A_m I_m.
+\]
+Let $s_0$ have type $M$ for every pair and let $s_j$ be the last surviving type in $A_j$ on active pairs, using $M$ on other pairs. Set $A_{m+1}$ to the empty block and $C_s$ to the natural score from the indicated incoming history. The full cost is
+\[
+ \sum_{j=0}^m C_{s_j}(I_j A_{j+1}).
+ \tag{1}
+\]
+This follows by splitting the scan after each anchor block. The next fixed block is included in the local cost because its first gap can continue a run from the current interval. An anchor beginning with an all-residue column has a score independent of the history entering it.
+
+\begin{corollary}\label{cor:parallel}
+At fixed interval widths, Metropolis updates confined to one interval use exactly its local difference from (1). Suppose that each proposal uses only its interval's current alignment and its preassigned draws. With one proposed update per interval at the same fixed temperature, the round gives the same resulting state in parallel and in any serial order with the same draws.
+\end{corollary}
+
+\begin{proof}
+The feasible choices at fixed widths are a Cartesian product. Formula (1) gives the local score difference. Once the draws are fixed, each proposal and its accept or reject decision depend only on that interval, and the resulting update changes only that interval. Distinct updates commute. With one worker per interval and local running times $t_j$, the idealized round has work $\sum_j t_j$ and elapsed time $\max_j t_j$ before scheduling and synchronization costs. The comparison concerns the same blocked proposal schedule. The original unfixed search has a different state space and runtime.
+\end{proof}
+
+Now fix only the anchor columns and the input words on either side of each anchor, allowing the physical widths of the intervening blocks to vary. Let $B$ be the full padded width cap after subtracting the fixed widths of the anchor blocks. In each interval, strip globally all-gap columns. Let $F_j(d)$ be the minimum local cost in (1) using exactly $d$ remaining columns in $I_j$, with value $+\infty$ when impossible.
+
+\begin{theorem}\label{thm:budget}
+If $B\ge0$, the optimal anchored score under the shared width cap is
+\[
+ \min_{d_0+\cdots+d_m\le B}\ \,\sum_{j=0}^{m}F_j(d_j).
+ \tag{2}
+\]
+An attaining width allocation can be found from the $F_j$ tables in $O((m+1)(B+1)^2)$ operations using a recurrence on the budget.
+\end{theorem}
+
+\begin{proof}
+Deleting all-gap columns from an interval changes none of the pair histories or costs. Every feasible alignment gives a width vector in (2). Conversely, concatenate minimizing segments for a feasible vector and restore any all-gap padding needed to fill the chosen total width. This proves equality and attainment whenever there is a feasible alignment. Set $H_0(b)=0$ for $b\ge0$, and for $j=0,\ldots,m$ set
+\[
+ H_{j+1}(b)=\min_{0\le d\le b}\bigl(H_j(b-d)+F_j(d)\bigr).
+\]
+The answer is $H_{m+1}(B)$, with width choices recovered by traceback. Each interval table $F_j$ can itself be computed by a shortest-path recurrence that stores the input prefix coordinates, surviving type on each pair and number of emitted nonempty columns. A step advances a nonempty subset of the rows. At the end of each path score the trailing anchor in the final pair state. This local recurrence applies for arbitrary affine opening charges in the model.
+\end{proof}
+
+\section{Relation to earlier methods}
+
+Altschul defines natural gap costs via induced pair alignments \cite{Altschul}. Stoye's divide-and-conquer algorithm computes affine pairwise splice costs and subtracts an opening when like gaps merge across a cut, then aligns short intervals with MSA \cite[\S2.3]{Stoye}. FMAlign2 uses chains of anchors to get independently processed subproblems for ultralong sequences \cite{FMAlign}. These works explain why cuts can help and why affine score accounting matters. Our contribution is the exact condition on the fixed block under natural multiple alignment, the obstruction for ragged blocks that fail it, and application to MSASA's fixed padded widths and optional shared-width cap. The results assume supplied compatible anchor blocks. The choice of reliable anchors, convergence under a finite annealing budget, and measured speed at matched alignment quality remain empirical questions.
+
+\begin{thebibliography}{9}
+\bibitem{Kim} J. Kim, S. Pramanik and M. J. Chung. Multiple sequence alignment using simulated annealing. \emph{CABIOS} 10 (1994), 419--426. \href{https://doi.org/10.1093/bioinformatics/10.4.419}{doi:10.1093/bioinformatics/10.4.419}.
+\bibitem{Altschul} S. F. Altschul. Gap costs for multiple sequence alignment. \emph{J. Theor. Biol.} 138 (1989), 297--309. \href{https://doi.org/10.1016/S0022-5193(89)80196-1}{doi:10.1016/S0022-5193(89)80196-1}.
+\bibitem{Stoye} J. Stoye. Multiple sequence alignment with the divide-and-conquer method. \emph{Gene} 211 (1998), GC45--GC56. \href{https://doi.org/10.1016/S0378-1119(98)00097-3}{doi:10.1016/S0378-1119(98)00097-3}.
+\bibitem{FMAlign} FMAlign2: a novel fast multiple nucleotide sequence alignment method for ultralong datasets. \emph{Bioinformatics} 40 (2024), btae014. \href{https://doi.org/10.1093/bioinformatics/btae014}{doi:10.1093/bioinformatics/btae014}.
+\end{thebibliography}
+\end{document}

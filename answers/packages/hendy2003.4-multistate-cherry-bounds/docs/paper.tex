@@ -1,0 +1,458 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Lik}{\mathcal L}
+\newcommand{\G}{G}
+\title{Cherry likelihood bounds for multistate group-based trees}
+\author{The-Anh Vu-Le}
+\date{Research draft --- 30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hendy and Holland asked for extensions of their molecular-clock binary
+cherry likelihood bound to Jukes--Cantor and Kimura models. We give an explicit
+bound for every finite elementary abelian 2-group and any number of leaves.
+An equal-arm cherry makes its state difference independent of the remaining
+relative pattern, while exchanging the leaves imposes an involution on each
+conditional pattern cell. Optimizing exactly over these cell symmetries yields
+a rational correction to the product of the two restricted likelihoods.
+The binary specialization recovers their Theorem 3 with one factor per
+complementary pair. We also give an
+optimal pooled two-leaf relaxation, an exact Jukes--Cantor two-leaf bound,
+and a recursive pruning implementation. Optimality of the correction refers
+to the specified relaxation, not the full tree model. The pinned Lean project builds and all 36 original targets pass independent Lean and NanoDa checks. A full audit covers 198 declarations with only standard axioms. Literature screening does not establish priority.
+\end{abstract}
+
+\section{Question, model and normalization}
+
+\noindent\textbf{Result status: Claimed.}
+The draft answers catalogue question \texttt{hendy2003.4} in its original
+molecular-clock setting, for all numbers of taxa and each of JC, K2P and K3P.
+This unpublished result remains Claimed after the formal checks below.
+
+Hendy and Holland's Theorem 3 removes a cherry from a binary molecular-clock
+tree and multiplies the likelihoods on the two remaining pieces by a
+data-dependent correction. Their discussion asks for a four-state extension
+and an iterative pruning method \cite{HH}. We address this extension directly.
+Analytic clock likelihood calculations for four-state triplets also predate
+this draft \cite{CHS}; a new claim about the elementary two-leaf optimizer is
+not intended.
+
+Let $G$ be a finite abelian group satisfying $g+g=0$ for every $g$; write
+$q=|G|$. Thus $G\cong(\mathbb Z/2\mathbb Z)^k$. The cases $q=2$ and $q=4$
+include CFN and the usual JC, K2P and K3P group-based channels. An edge has a
+probability mass function $K_e:G\to[0,1]$, and adds an independent increment
+with this law to its parent's state. This description includes the
+continuous-time symmetric group-based models; their additional restrictions
+on transition probabilities only narrow the class considered here
+\cite{KK}.
+
+At one cherry, assume that the two pendant edges have the same kernel $K$.
+This is supplied by a homogeneous molecular clock. The one-step result does
+not require the rest of the tree to be clock-like. For iteration, equal kernels
+must hold for each cherry after previous removals. A homogeneous clock supplies
+this too: suppressing a degree-two vertex composes transition kernels along
+the same total time interval.
+
+Choose one outside leaf as reference. A full pattern modulo a common group
+translation is uniquely represented by $(d,r,g)$, where $d$ is the difference
+between the two cherry leaves, $r$ is the outside relative pattern, and $g$ is
+the first cherry leaf's state relative to the reference. With a uniform root,
+each ordered pattern has probability $1/q$ times its relative-pattern
+probability. For an alignment of $N$ sites, ordered and relative likelihoods
+therefore differ by the common factor $q^{-N}$.
+
+We use integer counts $n_{d,r,g}$ and ordinary likelihood products. All
+products interpret $x^0=1$, including $0^0=1$. Hendy and Holland instead use
+relative frequencies and the $N$th root of this likelihood; our comparison
+below accounts for that difference. Sites are independent and identically
+distributed under the fitted parameter vector.
+
+\section{The exact cherry identities}
+
+The latent space $\Omega$ records all non-cherry evolution. Give it a
+probability mass $w_\omega$, and functions $y_\omega\in G$ and $r_\omega\in R$
+for the parent state and outside pattern relative to the reference. Independently
+sample $U,V$ with law $K$. Then
+\[
+  D=U+V,\qquad R=r_\omega,\qquad g=y_\omega+U.
+\]
+The resulting pattern probability has the explicit pruning expression
+\begin{equation}\label{eq:pruning}
+ P_{d,r,g}=\sum_{\omega:r_\omega=r}
+       w_\omega K(g-y_\omega)K(g-y_\omega+d).
+\end{equation}
+Define the restricted laws
+\[
+ Q_d=\sum_u K(u)K(u+d),\qquad
+ S_r=\sum_{\omega:r_\omega=r}w_\omega.
+\]
+
+\begin{theorem}[Finite Markov bridge]\label{thm:bridge}
+The explicit independent-increment experiment has probabilities
+\eqref{eq:pruning}. They are nonnegative, sum to one, and satisfy
+\begin{equation}\label{eq:identities}
+ \sum_gP_{d,r,g}=Q_dS_r,\qquad
+ P_{d,r,g+d}=P_{d,r,g}.
+\end{equation}
+Both $Q$ and $S$ are probability laws. For a tree, the latent mass can be
+taken to be
+\[
+ w(z)=\prod_{e\in E'}K_e(z_e),\qquad z\in G^{E'},
+\]
+where $E'$ consists of all edges except the two cherry arms. Its total mass
+is one; the functions $y$ and $r$ are differences of sums of increments along
+the corresponding root-to-vertex paths.
+\end{theorem}
+\begin{proof}
+For fixed $(\omega,d,g)$, the only compatible edge increments are
+$u=g-y_\omega$ and $v=u+d$. Summing their product probabilities gives
+\eqref{eq:pruning}. Summing over $g$ and substituting $u=g-y_\omega$ gives
+$Q_dS_r$. Thus the cherry difference and outside pattern are independent;
+this is a conclusion from the transition model, not an assumption about the
+two empirical count tables. Replacing $g$ by $g+d$ exchanges the two kernel
+factors because $d+d=0$, proving the second identity. Summing all cells yields
+one. Finally,
+$\sum_z\prod_{e\in E'}K_e(z_e)=\prod_{e\in E'}\sum_uK_e(u)=1$.
+\end{proof}
+
+\section{Optimizing the symmetry correction}
+
+For a finite nonempty set $I$, an involution $\tau$ on $I$, and nonnegative
+integer counts $m_i$ of total $M$, define
+\[
+ \widehat p_i^\tau=
+ \begin{cases}
+ (m_i+m_{\tau i})/(2M),&M>0,\\
+ 1/|I|,&M=0,
+ \end{cases}
+ \qquad C(m,\tau)=\prod_i(\widehat p_i^\tau)^{m_i}.
+\]
+For a cherry cell take $I=G$ and $\tau_d(g)=g+d$. If $d=0$, the orbits are
+singletons. If $d\ne0$, every orbit has two elements. On four states these
+are two two-element orbits, not a single four-element orbit.
+
+\begin{lemma}[Exact cell relaxation]\label{lem:cell}
+Among probability vectors satisfying $p_{\tau i}=p_i$, the maximum of
+$\prod_i p_i^{m_i}$ is $C(m,\tau)$, attained at $\widehat p^\tau$.
+In particular $0\le C(m,\tau)\le1$. More generally, if $p_i\ge0$,
+$\sum_i p_i=A$ and $p_{\tau i}=p_i$, then
+\begin{equation}\label{eq:cellbound}
+ \prod_i p_i^{m_i}\le A^M C(m,\tau).
+\end{equation}
+The formula includes empty cells and zero probabilities.
+\end{lemma}
+\begin{proof}
+For $M>0$, the candidate is normalized and invariant. It is positive on every
+observed category. If a competing vector is zero on an observed category its
+likelihood is zero. Otherwise $\log x\le x-1$, multiplied by $m_i$ and summed,
+shows that it suffices to prove
+\[
+ \sum_i m_i\frac{p_i}{\widehat p_i^\tau}\le M.
+\]
+Use the involution to average this sum with its translate. On every occupied
+orbit the resulting summand is $Mp_i$; on empty orbits it is zero. Its sum is
+at most $M\sum_i p_i=M$. The candidate attains the bound. Empty cells have
+likelihood one. Dividing a positive-mass cell by $A$ gives
+\eqref{eq:cellbound}; if $A=0$ and $M>0$, all probabilities and the likelihood
+are zero.
+\end{proof}
+
+Write
+\[
+ M_{d,r}=\sum_g n_{d,r,g},\quad
+ a_d=\sum_rM_{d,r},\quad b_r=\sum_dM_{d,r},\quad
+ \Gamma(n)=\prod_{d,r}C(n_{d,r,\cdot},\tau_d).
+\]
+The restricted counts $a$ and $b$ both have total $N$. They are not disjoint
+subsamples; they are the correct projections of the same alignment.
+
+\begin{theorem}[Multistate cherry bound]\label{thm:main}
+For the actual Markov distribution in Theorem~\ref{thm:bridge},
+\begin{equation}\label{eq:main}
+ \Lik(n;P)\le
+ \left(\prod_d Q_d^{a_d}\right)
+ \left(\prod_r S_r^{b_r}\right)\Gamma(n).
+\end{equation}
+For fixed probability laws $Q,S$, this is the exact maximum over all nonnegative tables
+satisfying \eqref{eq:identities}. An attaining table is
+\[
+ P^*_{d,r,g}=Q_dS_r\widehat p_g^{\tau_d}
+ \quad\text{with counts }n_{d,r,\cdot}.
+\]
+This table also sums to one.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:cell} to each cell with mass $A=Q_dS_r$.
+Multiplying gives
+$\prod_{d,r}(Q_dS_r)^{M_{d,r}}\Gamma(n)$.
+Regrouping the powers of $Q_d$ and $S_r$ gives \eqref{eq:main}.
+The displayed table realizes each cell maximum simultaneously and has the
+specified masses and symmetries.
+\end{proof}
+
+This sharpness statement concerns a relaxation. A table $P^*$ need not arise
+from one common kernel $K$ and one latent tree law. No exact global tree MLE,
+or universal equality in \eqref{eq:main}, is claimed.
+
+\begin{corollary}[Binary recovery and DNA models]\label{cor:models}
+For $G=\mathbb Z/2\mathbb Z$ and cell counts $(a,b)$,
+\[
+ C((a,b),\tau_0)=2^{-(a+b)}B(a,b),\qquad
+ C((a,b),\tau_1)=2^{-(a+b)},
+\]
+where
+\[
+ B(a,b)=\left(\frac{2a}{a+b}\right)^a
+        \left(\frac{2b}{a+b}\right)^b,
+ \qquad B(0,0)=1.
+\]
+Consequently \eqref{eq:main}, after taking $N$th roots, is exactly
+Hendy--Holland Theorem 3, including its factor $1/2$, with each complementary
+pair counted once as in their explicit Equation (14).
+For $G=(\mathbb Z/2\mathbb Z)^2$, the same bound applies to every common
+cherry kernel $K=(\alpha,\beta,\gamma,\delta)$ with nonnegative entries
+summing to one, and hence to JC, K2P and K3P equal-arm cherries.
+\end{corollary}
+\begin{proof}
+For $d=0$ the candidate is $(a,b)/(a+b)$; for $d=1$ it is $(1/2,1/2)$.
+Multiplying the displayed factors across cells produces $2^{-N}$ and the
+binary $B$ factors exactly. The four DNA states form an exponent-two group.
+Their transition matrix has entries $K(y-x)$; JC sets all three nonidentity
+entries equal, and K2P sets two equal. The probability and symmetry arguments
+therefore apply without any binary restriction.
+\end{proof}
+
+\section{Two-leaf likelihood bounds}
+
+The restricted pair law is an autocorrelation. For every $d$,
+\begin{equation}\label{eq:autocorrelation}
+ 2(Q_0-Q_d)=\sum_g\bigl(K(g)-K(g+d)\bigr)^2\ge0.
+\end{equation}
+This supplies a small, useful relaxation even when exact fitting of the
+underlying Kimura parameters is inconvenient.
+
+Let $a_i$ be counts on a finite alphabet with distinguished category $0$ and
+total $N>0$. For $A$ containing $0$, let
+$\mu_A=|A|^{-1}\sum_{i\in A}a_i$. Choose $A$ with maximal $\mu_A$ among
+root-containing subsets, and put
+\begin{equation}\label{eq:pool}
+ \widehat Q_i=
+ \begin{cases}\mu_A/N,&i\in A,\\a_i/N,&i\notin A.\end{cases}
+\end{equation}
+
+\begin{theorem}[Exact pooled pair relaxation]\label{thm:pool}
+A maximal-average subset exists and satisfies
+\[
+ a_i\ge\mu_A\ (i\in A\setminus\{0\}),\qquad
+ a_i\le\mu_A\ (i\notin A),\qquad \mu_A>0.
+\]
+The vector \eqref{eq:pool} is feasible and maximizes the likelihood over
+\[
+ Q_i\ge0,\qquad \sum_iQ_i=1,\qquad Q_i\le Q_0\quad\text{for every }i.
+\]
+Thus $U_{\mathrm{pair}}(a)=\prod_i\widehat Q_i^{a_i}$ bounds the true
+two-leaf likelihood for every common-arm kernel. For $N=0$, the bound is one.
+\end{theorem}
+\begin{proof}
+There are finitely many subsets. Removing a nonroot member whose count is
+below the average would increase that average; adding an outside count above
+the average would do the same. The full alphabet has positive average, so
+the maximum average is positive. These facts also prove feasibility of
+\eqref{eq:pool}.
+
+For any feasible $Q$, the coefficients $a_i-\mu_A$ sum to zero on $A$ and
+are nonnegative away from category zero. Therefore
+\[
+ \sum_{i\in A}(a_i-\mu_A)Q_i
+ \le Q_0\sum_{i\in A}(a_i-\mu_A)=0.
+\]
+For occupied categories outside $A$, $a_iQ_i/\widehat Q_i=NQ_i$;
+unoccupied categories contribute zero. Inside $A$ the previous inequality
+gives $\sum_i a_iQ_i/\widehat Q_i\le N$. The same logarithmic certificate as
+in Lemma~\ref{lem:cell} proves optimality, with zero-support competitors
+handled separately. Equation~\eqref{eq:autocorrelation} places every actual
+pair law in the feasible set.
+\end{proof}
+
+The program sorts nonzero categories by decreasing count, starts with
+$A=\{0\}$, and adds a category while its count exceeds the current average.
+It then checks the displayed pooling inequalities exactly. At four states,
+an independent check can enumerate all eight root-containing subsets.
+The proof concerns the finite maximal-average characterization and the
+checked certificate; the optimized sorting loop is not extracted from Lean.
+
+For JC the restricted law is more constrained, so a stronger bound is available.
+Write the common edge fidelity as $\theta\in[0,1]$:
+\[
+ K_0=\frac{1+3\theta}{4},\qquad K_d=\frac{1-\theta}{4}\quad(d\ne0).
+\]
+
+\begin{theorem}[Exact JC pair bound]\label{thm:jc}
+The actual pair law is
+\[
+ Q_0=\frac{1+3\theta^2}{4},\qquad
+ Q_d=\frac{1-\theta^2}{4}\quad(d\ne0).
+\]
+Let $a$ count matches and $b$ count all three types of mismatch. Its exact
+closed-interval likelihood maximum is
+\begin{equation}\label{eq:jc}
+ U_{\mathrm{JC}}(a,b)=p_*^a\left(\frac{1-p_*}{3}\right)^b,
+ \qquad p_*=\max\left\{\frac14,\frac{a}{a+b}\right\},
+\end{equation}
+using $a/(a+b)=0$ if $a=b=0$. An attaining fidelity is
+$\theta_* = \sqrt{(4p_*-1)/3}$.
+\end{theorem}
+\begin{proof}
+Expanding the four-term autocorrelation gives the pair law. The three
+mismatch probabilities are equal, so their exponents combine to $b$.
+For a binomial likelihood on $p\in[\ell,1]$, the maximizer is
+$c=\max\{\ell,a/(a+b)\}$. When $b=0$, this is the endpoint one for
+nonempty data. Otherwise $0<c<1$. The likelihood certificate follows from
+\[
+ \left(\frac{ap}{c}+\frac{b(1-p)}{1-c}-(a+b)\right)c(1-c)
+   =[a-(a+b)c](p-c)\le0.
+\]
+The right side is zero at an interior optimum and nonpositive at the lower
+endpoint. Empty data have constant likelihood one. Apply this with
+$\ell=1/4$ and multiply by $3^{-b}$. Finally $p_*\in[1/4,1]$, so the stated
+square root is admissible and realizes the maximizing pair law.
+\end{proof}
+
+Endpoints are allowed for these exact pair maxima. If a strictly positive,
+finite-length restriction excludes an endpoint, the expression remains a
+valid upper bound; endpoint attainment in that smaller parameter set is not
+claimed.
+
+\section{Recursive pruning and a reproducible example}
+
+\begin{corollary}[Certified pruning]\label{cor:pruning}
+Suppose $B$ bounds the two-leaf likelihood and $U$ bounds the outside
+likelihood for an admissible parameter choice. If
+\[
+ B\,U\,\Gamma(n)<L_{\mathrm{inc}},
+\]
+then the full likelihood is below $L_{\mathrm{inc}}$. If $B,U$ hold uniformly
+over a candidate topology's clock parameters and $L_{\mathrm{inc}}$ is a
+feasible incumbent likelihood, that topology can be discarded.
+\end{corollary}
+\begin{proof}
+All likelihoods and corrections are nonnegative. Substitute the two upper
+bounds into Theorem~\ref{thm:main} and use the strict displayed comparison.
+\end{proof}
+
+The executable applies this rule recursively. It removes both cherry leaves,
+projects every original observation onto the outside leaves, suppresses unary
+vertices, and repeats. One remaining leaf has relative likelihood one;
+two remaining leaves use a pair bound. The same original $N$ observations
+are projected at each step: counts are not divided among the subtrees.
+The validity of every step follows from the explicit tree-increment
+instantiation of Theorem~\ref{thm:bridge}. The formal library proves this
+finite probabilistic bridge and the pruning certificate; it does not claim
+to implement a graph parser or to verify the Python loop in Lean.
+
+For a fixed deletion order and fixed alphabet, each step needs one pass over
+the stored patterns to form the cells, two marginal count tables and their
+correction. If $M$ patterns are stored, a direct implementation has
+$O(n^2M)$ state-entry work across all reductions, plus integer-power and
+rational arithmetic. Pooling uses $O(q\log q)$ comparisons per pair. These
+are arithmetic-operation descriptions, not bit-complexity bounds: numerators
+and denominators grow with sequence length. The optional
+\texttt{--optimize-order} mode minimizes over all admissible successive
+cherry choices and memoizes residual problems; its worst case is exponential
+in the number of taxa. The default uses a single deterministic order.
+
+The supplied 16-site example contains one copy of each relative pattern
+$(0,0,j,k,k)$, $j,k\in\{0,1,2,3\}$. For the candidate tree
+$((0,2),(1,(3,4)))$, the computed bound is $2^{-76}$.
+A feasible JC clock incumbent on $((0,1),(2,(3,4)))$ uses node-to-leaf
+fidelities $1/10$ at the root, $9/10$ above each true cherry, and $1/5$
+above the $\{2,3,4\}$ clade. An edge fidelity is its parent's value divided
+by its child's value, with leaf value one; thus every edge has positive
+finite length. Direct rational pruning gives an incumbent about $28.439$
+times the candidate upper bound. The complete rational comparison is saved
+in \texttt{checks/example\_result.json}; it is an independent computational
+check, not an additional formalized numerical theorem.
+
+Equal cherry kernels are essential. The checker includes a positive-fidelity
+three-leaf JC example with unequal pendant fidelities $3/5$ and $1/5$, and
+outside fidelity $9/10$. A relevant pattern has probability $263/2000$,
+whereas falsely imposing the equal-arm correction would give $11/100$.
+The algorithm therefore requires the stated clock model or another explicit
+guarantee of equal kernels at every selected cherry.
+
+\section{Formal correspondence and limitations}
+
+The package pins Lean \texttt{v4.37.0-rc1} and a specific Mathlib revision.
+Every implementation proof and Solution wrapper is complete source with no
+custom axioms or proof holes. The standalone Challenge imports only Mathlib,
+copies the definitions literally and provides the same target statements.
+Intentional Challenge holes specify the submission obligations.
+The pinned build, all 36 target dependency audits and independent Comparator pass with both Lean and NanoDa kernels. An enforcing audit covers 198 library and Solution declarations, with only the permitted standard axioms. All 55 original library statements and 36 target types are preserved. No Palomar submission or human endorsement is claimed.
+
+\clearpage
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{.17\textwidth}>{\raggedright\arraybackslash}p{.75\textwidth}}
+\toprule
+Paper result & Principal Lean declarations in namespace \texttt{CherryBounds}\\
+\midrule
+Theorem~\ref{thm:bridge} & \texttt{generative\_eq\_pruning}, \texttt{cell\_mass},
+\texttt{cell\_swap}, \texttt{site\_total}, \texttt{edge\_assignment\_probability}\\
+Lemma~\ref{lem:cell} & \texttt{symmetric\_likelihood\_maximum},
+\texttt{symmetric\_mass\_bound}, \texttt{symmetric\_relaxation\_attainment},
+\texttt{correction\_bounds}\\
+Theorem~\ref{thm:main} & \texttt{cherry\_likelihood\_bound},
+\texttt{relaxation\_exact}, \texttt{tree\_increment\_bound}\\
+Corollary~\ref{cor:models} & \texttt{binary\_zero\_correction},
+\texttt{binary\_nonzero\_correction}, \texttt{kimura\_probability},
+\texttt{jc\_probability}, \texttt{k2p\_probability},
+\texttt{four\_state\_cherry\_bound}\\
+Theorem~\ref{thm:pool} & \texttt{pair\_root\_dominates},
+\texttt{max\_mean\_pool\_exists}, \texttt{max\_mean\_pool\_certificate},
+\texttt{pooled\_relaxation\_exact}\\
+Theorem~\ref{thm:jc} & \texttt{jc\_pair\_form},
+\texttt{binomial\_floor\_maximum}, \texttt{jc\_rate\_realization},
+\texttt{jc\_pair\_exact}\\
+Corollary~\ref{cor:pruning} & \texttt{pruning\_certificate}\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+This draft establishes a general upper-bound mechanism and a certificate
+implementation. It does not prove a running-time improvement for a production
+tree-search program, solve the unrestricted Kimura two-leaf fitting problem,
+or prove statistical consistency of a new estimator. Its relation to the
+catalogue is the explicit extension requested in \texttt{hendy2003.4}.
+The scope of the stopped finite-edge continuum investigation is documented
+separately in \texttt{docs/literature.md}. Specialist novelty review remains
+necessary.
+
+The clock hypothesis is inherited from the original theorem, whose model is
+specified on p.~ii67 of \cite{HH}. The four-state extension is requested on
+p.~ii71; studying violations of the clock is separately proposed on p.~ii72.
+Consequently the equal-kernel condition does not leave part of the stated
+four-state extension unresolved. Arbitrary unequal-arm bounds, exact Kimura
+pair fitting, production benchmarks and global branch-and-bound search are
+distinct further problems. No claim is made that these are settled here.
+
+\begin{thebibliography}{9}
+\bibitem{HH} M. D. Hendy and B. R. Holland.
+Upper bounds on maximum likelihood for phylogenetic trees.
+\emph{Bioinformatics} 19(Suppl. 2), ii66--ii72, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg1062}{doi:10.1093/bioinformatics/btg1062}.
+\bibitem{CHS} B. Chor, M. D. Hendy and S. Snir.
+Maximum likelihood Jukes--Cantor triplets: analytic solutions.
+\emph{Molecular Biology and Evolution} 23(3), 626--632, 2006.
+\href{https://doi.org/10.1093/molbev/msj069}{doi:10.1093/molbev/msj069}.
+\bibitem{KK} D. Kosta and K. Kubjas.
+Maximum likelihood estimation of symmetric group-based models via numerical
+algebraic geometry. \emph{Bulletin of Mathematical Biology} 81, 337--360, 2019.
+\href{https://doi.org/10.1007/s11538-018-0523-2}{doi:10.1007/s11538-018-0523-2}.
+\end{thebibliography}
+\end{document}

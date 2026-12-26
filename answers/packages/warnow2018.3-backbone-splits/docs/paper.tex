@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\spl}{\operatorname{Spl}}
+\newcommand{\hull}{\operatorname{hull}}
+\title{Allowed splits from connected placement sets on an incomplete backbone}
+\author{OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Warnow asked how to construct allowed bipartitions for constrained supertree optimization when all sources are incomplete. Given a binary backbone and connected sets of permitted attachment edges, we enumerate the exact union of splits of all admissible binary extensions. Conversely, a binary tree uses only these splits precisely when it is an admissible extension. If at most $w$ outside taxa can attach to any backbone edge, the output has at most $(2|C|-3)(2^{w+1}-1)$ splits on a backbone with leaf set $C$. The exponential dependence is necessary, even for compatible partial observations. We give a way to compute the connected sets from restrictions, characterize what a split set can express for disconnected placements, and show that retaining a global quartet optimum remains NP-hard when each source misses exactly one taxon and every quartet is covered.
+\end{abstract}
+
+\section{The question and related algorithms}
+Warnow \cite[\S4.2, pp. 15--16]{warnow} considers a profile on subsets of a common leaf set $V$. The allowed bipartitions $X$ constrain the search to binary $T$ on $V$ with $\spl(T)\subseteq X$. Restricting $X$ to splits from complete source trees fails when every source is partial. The alternatives discussed there include distance-based completions, an expensive completion procedure, and OCTAL given a tree already on $V$. We study a supplied backbone on a \emph{proper} subset of $V$ and construct full splits directly from placement constraints on the remaining taxa.
+
+ASTRAL-II \cite[\S\S3.2, 5.1.1]{astral2} and ASTRAL-III \cite[Appendix A]{astral3} expand the search space and deal with missing taxa using completions and a size budget. FastRFS \cite[\S2.2]{fastrfs} accepts an explicit $X$ and minimizes total RF distance on the source leaf sets. FASTRAL \cite[\S2]{fastral} takes the union of splits from auxiliary full species-tree estimates. Its consistency argument can use a consistent auxiliary estimate in the sampling regime at hand. Its experiment with i.i.d. missing data removes taxa from 25\% of genes rather than from every gene. Constrained ASTRAL \cite[Methods]{constraint} completes a multifurcating constraint with a guide and alters the candidate construction and optimization to require a constraint-tree refinement. The present constraints prescribe attachment regions on a partial backbone. They are encoded exactly by ordinary allowed splits alone, with a parameter controlling their number. Weighted ASTRAL \cite[Materials and Methods]{weighted} uses weighted quartet scores and a different search strategy. The combinatorial result also applies when those quartet weights are used in a dynamic program constrained by our $X$.
+
+Phylogenetic decisiveness \cite[Theorem 2]{decisive} characterizes coverage forcing unique compatibility uniformly over trees. Phylogenetic terrace work instead fixes input subtrees, for example Gentrius \cite[Materials and Methods]{gentrius}, which enumerates compatible unrooted trees by attaching successive leaves on permitted edges. Maps from backbone edges to induced-subtree edges are already used in phylogenetic data structures \cite[PTA data structure]{pta}. Optimal single-query quartet placements also have established algorithms \cite[Methods]{completion}. Our use of edge maps is to obtain the exact union of full splits and to describe when split containment recovers the original placement constraints. The restricted optimizer is free to use all supplied sources for scoring, including conflicting ones.
+
+\section{The candidate set}
+Let $V=C\sqcup R$, with $|C|\ge3$. All trees in the construction are unrooted and binary, with distinct taxon labels. Restriction means taking a minimal spanning subtree on the specified labels and suppressing vertices of degree two. Let $B$ be a binary tree on $C$, and let $A_x$ be a nonempty subset of its edges for each $x\in R$. A binary tree $T$ on $V$ is admissible if $T|C=B$ and, for each $x$, the edge of $B$ subdivided to obtain $T|(C\cup\{x\})$ by attaching $x$ belongs to $A_x$. Call this edge the attachment of $x$.
+
+For $e\in E(B)$ write $C_e^0,C_e^1$ for the leaf sets of the components of $B-e$, and $E_e^0,E_e^1$ for their edge sets. Labeling the two sides is arbitrary. Define
+\[
+  P_e^i=\{x\in R:A_x\cap(E_e^i\cup\{e\})\ne\varnothing\},
+  \qquad U_e=P_e^0\cap P_e^1,\qquad H_e=\{x\in R:e\in A_x\}.
+\]
+Build $X$ by the following rules and remove duplicates. Include trivial splits.
+\begin{enumerate}
+\item For each $e$, lift its split to $V$. Assign $x$ to a side $i$ for which $x\in P_e^i$. Taxa in $U_e$ can be assigned independently.
+\item For each $e$ and each nonempty subset $Y\subseteq H_e$, include $Y\mid (V\setminus Y)$.
+\end{enumerate}
+A split from the second rule has a side disjoint from $C$. Both rules refer only to $B$ and the allowed attachment sets.
+
+\begin{theorem}\label{thm:set}
+For arbitrary nonempty $A_x$, the set $X$ is the union of the split sets of the admissible trees. If each $A_x$ is edge-connected, a binary tree on $V$ has all its splits in $X$ if and only if it is admissible. In that case, with $w=\max_{e}|H_e|$, the number of candidate splits is at most
+\[
+   \sum_{e\in E(B)} (2^{|H_e|+1}-1)
+   \ \le\ (2|C|-3)(2^{w+1}-1).
+\]
+Given the $A_x$, the construction takes time polynomial in $|V|$ times $2^w$ on edge-connected instances.
+\end{theorem}
+\begin{proof}
+For a binary extension of $B$, its minimal $C$-subtree is a subdivision of $B$. Off that subtree, each component attaches at an interior point of a subdivided backbone edge. The backbone's internal vertices already have degree three, and a labeled backbone leaf already has degree one. The outside leaves of an attached component all have the same attachment edge, because suppressing the other outside leaves preserves the edge containing its graft. Each edge of $T$ that separates two nonempty parts of $C$ lies on the subdivision of the unique edge $e$ inducing that split on $C$. A taxon attached elsewhere lies on the side of its attachment, and a taxon attached along $e$ can occur on either side of the cut. A split disjoint from $C$ on one side has that side inside a hanging component. These observations place every split of an admissible tree in $X$.
+
+Conversely, for a lift of $e$, choose an allowed attachment edge independently for each taxon on its assigned side or at $e$. Subdivide and graft the taxa choosing $e$ on their assigned sides of a cut along the subdivided edge. Graft all other taxa at their chosen edges, with as many subdivisions as needed. This realizes the lift. For a split $Y\mid(V\setminus Y)$ with $Y\subseteq H_e$, graft the leaves of $Y$ as one binary subtree along $e$ and graft the other outside taxa individually to allowed edges. This proves equality with the union.
+
+For edge-connected sets, $U_e=H_e$: membership on both sides without membership at $e$ would require a path across $e$ inside $A_x$. Let $T$ use only splits in $X$. Its splits that survive restriction to $C$ belong to $\spl(B)$. Both restricted trees are binary on $C$, so their split sets have the same cardinality, and $T|C=B$. For a taxon $x$ attached to an edge $f$ in $T$, the two edges of the subdivided $f$ on either side of the graft carry two lifts with $x$ on opposite sides. Hence $x\in U_f=H_f$, and the attachment is allowed. The bound counts the $2^{|H_e|}$ lifts and the $2^{|H_e|}-1$ nonempty subsets for each $e$. One can compute the sides and allowed memberships by scanning the backbone and the edge sets, then enumerate each subset and write the two parts of its split as bit vectors, using polynomial overhead per split.
+\end{proof}
+
+\paragraph{Implication for optimization.}
+Under the connectedness hypothesis, a constrained FastRFS or ASTRAL optimizer supplied with this $X$ optimizes its exact criterion over precisely the admissible class, using the original incomplete sources for scoring. The dynamic program must use precisely the generated set for this guarantee. An interface that adds supplied splits to its default pool can admit additional trees. The guarantee places no coverage or compatibility conditions on the scoring profile. For example, if a compatible full tree exists and obeys the chosen placement constraints, its RF score is zero and it attains every available quartet match. Both scores attain their respective unrestricted optima in that case. This also gives a guarantee when a true tree and correct placement regions are supplied, and the unrestricted objective uniquely favors that tree.
+
+\begin{proposition}\label{prop:hull}
+For arbitrary nonempty allowed sets, write $\hull(A_x)$ for the smallest edge-connected set containing $A_x$. Among the binary trees using only the generated $X$, the possible attachments of $x$ are precisely $\hull(A_x)$. In fact, every independent choice $f_x\in\hull(A_x)$ can occur simultaneously. Thus if any $A_x$ is disconnected, no ordinary allowed-split set has exactly the admissible trees as its feasible binary trees.
+\end{proposition}
+\begin{proof}
+For each $e$, it is in $\hull(A_x)$ if and only if it is in $A_x$ or lies between two edges in $A_x$ lying in opposite components of $B-e$. This is equivalent to $x\in U_e$. As in Theorem~\ref{thm:set}, a feasible tree restricts to $B$, and the two consecutive lifts at each graft imply that the attachment lies in the hull.
+
+For the converse, graft each $x$ individually at its chosen $f_x$ in the hull, using distinct subdivisions. For any lift of $e$ in the resulting tree, if $f_x=e$ both sides are permitted. If $f_x$ is on one side of $e$, either an edge of $A_x$ lies on that side or $e\in A_x$. Otherwise the whole hull would lie strictly on the opposite side, since that component's edge set is connected. Thus each lift is permitted. All remaining splits are outside singletons and occur in $X$ because each $A_x$ is nonempty. Any split set admitting all admissible trees contains their union $X$. It therefore admits this construction even if some chosen $f_x$ is in the hull outside $A_x$.
+\end{proof}
+
+\section{Obtaining the attachment sets}
+One may estimate $B$ separately, or use a source on $C$. For a source tree $t$ used to constrain a placement of $x\in R$, let $S=C\cap L(t)$. Assume $t|S=B|S$ whenever $|S|\ge3$ and use binary source trees for these constraints. When $|S|\le2$, the restriction on $S\cup\{x\}$ imposes no constraint. Otherwise $t|(S\cup\{x\})$ attaches to $B|S$ at a unique edge $d$. An edge $f$ of $B$ is permitted by this observation if attaching $x$ there and restricting to $S\cup\{x\}$ produces $t|(S\cup\{x\})$.
+
+\begin{lemma}\label{lem:preimage}
+For $|S|\ge3$ and an edge $d$ of $B|S$, the set of permitted edges in $B$ for attachment to $d$ after restriction is connected. Consequently each $A_x$ obtained by intersecting these constraints is connected or empty.
+\end{lemma}
+\begin{proof}
+In the minimal $S$-subtree of $B$, let $P_d$ be the path coalesced to $d$. A graft on an edge of this path projects to $d$. A graft outside the minimal $S$-subtree joins it at exactly one vertex. That vertex has degree two in the minimal subtree, since vertices of degree three in it have no unused incident edge and its leaves are labeled in $S$. Thus a graft outside it projects to $d$ exactly when the joining vertex lies in the interior of $P_d$. The preimage comprises this path and all hanging edges at its interior vertices, which is connected. An intersection of connected edge subsets of a tree is connected if it is nonempty: the path joining any two of its edges belongs to every intersectand.
+\end{proof}
+
+The preimages can be computed in polynomial time by explicit restriction tests for each $f$, or found by tracing the path and its attached components. An empty intersection certifies inconsistency with at least one selected placement observation relative to $B$. Multiple outside taxa in a source can give further constraints that are not recorded by its one-taxon restrictions. If each source used as a placement constraint contains at most one outside taxon, the procedure enforces those whole source restrictions. Other source trees may still be used by the objective.
+
+\begin{proposition}\label{prop:lower}
+For every $w\ge1$, there are compatible incomplete sources supplying a backbone and its placement observations such that at least $2^w$ distinct full splits are needed to retain every admissible tree. The width $\max_e|H_e|$ is $w$.
+\end{proposition}
+\begin{proof}
+Take $B$ on four leaves with split $ab\mid cd$ and internal edge $e$. For each of $w$ outside taxa $x$, observe $ab\mid cx$ on $\{a,b,c,x\}$ and $ax\mid cd$ on $\{a,c,d,x\}$. The first observation allows attachments on $e$ or the $c,d$ side, and the second allows attachments on $e$ or the $a,b$ side. Their intersection is $\{e\}$. Supply $B$ on $C$ as a further source. All these sources are partial. Any order of the $w$ grafts on $e$ gives a tree matching all sources. Each subset of the outside taxa occurs on the $a,b$ side of the split of some such tree. The resulting $2^w$ splits are distinct and all are required.
+\end{proof}
+
+Conversely, many outside taxa need not force large $X$. For instance, take a backbone of arbitrary size and at most one outside taxon assigned to each edge. To pin a taxon to a chosen internal edge, use the two quartets from Proposition~\ref{prop:lower}, choosing $a,b$ in its two wings on one side and $c,d$ in its two wings on the other. For a pendant edge at $a$, select $b,c$ in the two other wings at its neighbor and use $ax\mid bc$. Then $w\le1$ and there are at most $3(2|C|-3)$ splits even with a number of outside taxa proportional to $|C|$.
+
+\section{A worst-case barrier for unconditional optimality}
+\begin{theorem}\label{thm:hard}
+Suppose an algorithm constructs an explicit split set in polynomial time guaranteed to retain at least one global maximum quartet support supertree for every binary input profile in which each source omits exactly one taxon and every four taxa are present together in a source. Then $\mathrm P=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Reduce from Weighted Quartet Consensus for binary input trees on the same taxon set $V_0$, which is NP-hard by Lafond and Scornavacca \cite[\S2 and Theorem 4]{wqc}. The source profile is nonempty and we may assume $n_0=|V_0|\ge4$. Enlarge the universe to $V=V_0\cup\{z\}$. Repeat every old input $M=4\binom{n_0}{4}+1$ times; each occurrence omits $z$. Add four arbitrary binary sources on $V\setminus\{a_i\}$ for four distinct $a_i\in V_0$. Each quartet containing $z$ contains at most three of these four distinguished taxa, so appears in an auxiliary source. Each quartet on $V_0$ appears in an old source. The construction is polynomial in the size of the original profile.
+
+The score of a binary tree on $V$ is $M$ times the consensus score of its restriction to $V_0$ plus its quartet matches to the four auxiliaries. The auxiliary score lies between zero and $4\binom{n_0}{4}$. Every old candidate can be extended by grafting $z$ at any edge. Hence an extension of an old optimum beats every extension of a strictly suboptimal old tree, since the old objective is integer and $M>4\binom{n_0}{4}$. By hypothesis the generated set retains a global optimum and has polynomial size. The constrained quartet dynamic program \cite[Problem statement and Methods]{astral3} retrieves a global optimum in polynomial time. Restrict it to $V_0$ to solve the original problem.
+\end{proof}
+
+An analogous barrier for FastRFS follows for profiles covering every quartet, with arbitrary numbers of omissions. Start from unrooted Quartet Compatibility, NP-complete by Steel \cite[Theorem 1]{steel}. Restrict to at least five taxa (instances on four or fewer taxa are decidable directly). Use the given quartets as binary sources. For each otherwise uncovered four-set add one arbitrary auxiliary quartet. Repeat every original quartet $1+\binom{|V|}{4}$ times. The RF penalty of a source quartet is zero for the displayed resolution and two for either alternative, since only the internal split changes. Thus a compatibility solution exists exactly when the global minimum penalty is at most twice the number of added quartets. All inputs have four leaves and are incomplete. Polynomial candidate construction preserving an unrestricted optimum would combine with the FastRFS dynamic program to decide Quartet Compatibility.
+
+These barriers concern worst-case exact preservation for unrestricted score optimization. They leave open guarantees for approximation, recovery under probabilistic sampling, estimated backbones, and constraints coupling the placements of several missing taxa.
+
+\section*{Attribution}
+Tandy Warnow posed the question. OpenAI Codex derived and drafted the result under The-Anh Vu-Le's direction. The algorithms and hardness results used as inputs to the proof are credited below.
+\begin{thebibliography}{20}
+\raggedright
+\bibitem{warnow} T. Warnow. Supertree Construction: Opportunities and Challenges. \href{https://arxiv.org/abs/1805.03530}{arXiv:1805.03530}, 2018.
+\bibitem{astral2} S. Mirarab and T. Warnow. ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa and thousands of genes. \emph{Bioinformatics} 31, i44--i52, 2015. \href{https://doi.org/10.1093/bioinformatics/btv234}{doi:10.1093/bioinformatics/btv234}.
+\bibitem{astral3} C. Zhang, M. Rabiee, E. Sayyari, and S. Mirarab. ASTRAL-III: polynomial time species tree reconstruction from partially resolved gene trees. \emph{BMC Bioinformatics} 19, 153, 2018. \href{https://doi.org/10.1186/s12859-018-2129-y}{doi:10.1186/s12859-018-2129-y}.
+\bibitem{fastrfs} P. Vachaspati and T. Warnow. FastRFS: fast and accurate Robinson-Foulds Supertrees using constrained exact optimization. \emph{Bioinformatics} 33, 631--639, 2017. \href{https://doi.org/10.1093/bioinformatics/btw600}{doi:10.1093/bioinformatics/btw600}.
+\bibitem{fastral} P. Dibaeinia, S. Tabe-Bordbar, and T. Warnow. FASTRAL: improving scalability of phylogenomic analysis. \emph{Bioinformatics} 37, 2317--2324, 2021. \href{https://doi.org/10.1093/bioinformatics/btab093}{doi:10.1093/bioinformatics/btab093}.
+\bibitem{constraint} M. Rabiee and S. Mirarab. Forcing external constraints on tree inference using ASTRAL. \emph{BMC Genomics} 21, 218, 2020. \href{https://doi.org/10.1186/s12864-020-6607-z}{doi:10.1186/s12864-020-6607-z}.
+\bibitem{weighted} C. Zhang and S. Mirarab. Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees. \emph{Molecular Biology and Evolution} 39, msac215, 2022. \href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.
+\bibitem{decisive} M. Steel and M. J. Sanderson. Characterizing phylogenetically decisive taxon coverage. \emph{Applied Mathematics Letters} 23, 82--86, 2010. \href{https://arxiv.org/abs/0906.4875}{arXiv:0906.4875}.
+\bibitem{gentrius} O. Chernomor, C. Elgert, and A. von Haeseler. Gentrius: Generating Trees Compatible With a Set of Unrooted Subtrees and its Application to Phylogenetic Terraces. \emph{Molecular Biology and Evolution} 41, msae219, \href{https://doi.org/10.1093/molbev/msae219}{doi:10.1093/molbev/msae219}, 2024.
+\bibitem{pta} O. Chernomor, A. von Haeseler, and B. Q. Minh. Terrace Aware Data Structure for Phylogenomic Inference from Supermatrices. \emph{Systematic Biology} 65, 997--1008, 2016. \href{https://doi.org/10.1093/sysbio/syw037}{doi:10.1093/sysbio/syw037}.
+\bibitem{completion} U. Mai and S. Mirarab. Completing gene trees without species trees in sub-quadratic time. \emph{Bioinformatics} 38, 1532--1541, 2022. \href{https://doi.org/10.1093/bioinformatics/btab875}{doi:10.1093/bioinformatics/btab875}.
+\bibitem{wqc} M. Lafond and C. Scornavacca. On the Weighted Quartet Consensus Problem. \emph{CPM}, 28:1--28:18, 2017, \href{https://doi.org/10.4230/LIPIcs.CPM.2017.28}{doi:10.4230/LIPIcs.CPM.2017.28}. Journal version, \emph{Theoretical Computer Science} 769, 1--17, 2019, \href{https://doi.org/10.1016/j.tcs.2018.10.005}{doi:10.1016/j.tcs.2018.10.005}.
+\bibitem{steel} M. Steel. The complexity of reconstructing trees from qualitative characters and subtrees. \emph{Journal of Classification} 9, 91--116, 1992. \href{https://doi.org/10.1007/BF02618470}{doi:10.1007/BF02620950}.
+\end{thebibliography}
+\end{document}

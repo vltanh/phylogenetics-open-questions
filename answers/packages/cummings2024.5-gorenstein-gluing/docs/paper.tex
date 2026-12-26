@@ -1,0 +1,514 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\ri}{\operatorname{relint}}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\can}{\omega}
+\newcommand{\Sfour}{\mathcal S_4}
+\newcommand{\Sfive}{\mathcal S_5}
+\title{When gluing small CFN sunlets destroys the Gorenstein property}
+\author{\small AI-assisted research draft prepared for repository review}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cummings, Hollering and Manon proved that the four- and five-leaf CFN sunlet
+rings are normal and Gorenstein. Their gluing result excludes the pendant
+port adjacent to the reticulation vertex of a five-sunlet, whose canonical
+bidegree differs from that at the other ports. We show that this exclusion
+is necessary. More generally, for a tree of four- and five-sunlet blocks,
+the coordinate ring is Gorenstein exactly when every gluing edge matches
+the canonical bidegrees at its endpoints. With a mismatch its canonical
+module first occurs in degree seven, with dimension $2^{L-c}$, where $L$
+is the number of unglued ports and $c$ counts the components containing
+such a port after mismatched edges are deleted. This dimension is at least
+32. In the rootable phylogenetic subclass the criterion says exactly that
+no five-sunlet reticulation-adjacent port is glued. A seven-leaf example
+has Hilbert numerator $(1,49,675,3475,7630,7534,3310,590,32)$.
+The argument uses the published normal toric degenerations, counts actual
+interior lattice points, and transfers their canonical Hilbert series to
+the original ring. Lean checks 42 targets for the elementary semigroup
+and parity arguments. The cited algebraic identifications connect these
+arguments to the coordinate rings.
+\end{abstract}
+
+\section{Statement and scope}
+
+The CFN sunlet $\mathcal S_m$ has an $m$-cycle, one pendant edge at every
+cycle vertex, and a designated reticulation vertex. Its coordinate ring
+means the homogeneous Fourier-coordinate ring over $\CC$, with one
+coordinate for each even binary leaf pattern. We call a pendant edge a
+\emph{port}. The port adjacent to the reticulation vertex in a
+five-sunlet is \emph{special}. Every other port, including all ports of a
+four-sunlet, is \emph{balanced}. These words refer to the canonical
+degrees in Table~\ref{tab:inputs}.
+
+A \emph{block tree} consists of a finite nonempty tree $\Gamma$, a block
+$\Sfour$ or $\Sfive$ at each vertex, and a different port for each
+incident tree edge. For each edge, the two assigned pendant edges are
+joined into one bridge. Unglued ports remain the labelled leaves. There
+are no additional trivalent tree blocks in this definition. This is an
+arbitrary-size class: the number and placement of the sunlets are
+unrestricted. General level-1 networks can also contain trivalent tree
+blocks, whose canonical shifts differ; they are outside the classification
+below. The counterexample already answers the original universal gluing
+question negatively.
+
+Write $R_\Gamma$ for the iterated multigraded fiber-product coordinate
+ring. On each gluing port, its two degrees record state zero and state one.
+Let $D$ be the set of edges joining a special port to a balanced port.
+Let $L$ be the number of unglued ports and let $c$ be the number of
+components of $\Gamma\setminus D$ that contain at least one unglued
+port. Write $b_4,b_5$ for the numbers of the two block types and
+$b=b_4+b_5$. Direct counting gives
+\[
+ L=4b_4+5b_5-2(b-1)=2b+2+b_5.
+\]
+
+\begin{theorem}[Gluing criterion]\label{thm:main}
+For every block tree as above, $R_\Gamma$ is a normal Cohen--Macaulay
+domain. Its Gorenstein property is characterized as follows.
+\begin{enumerate}
+\item If $D=\varnothing$, the ring is Gorenstein and its $a$-invariant
+is $-6$.
+\item If $D\ne\varnothing$, its canonical module has no nonzero
+component in degrees below seven and
+\[
+ \dim_\CC(\can_{R_\Gamma})_7=2^{L-c}\ge 32.
+\]
+Consequently its $a$-invariant is $-7$ and it is not Gorenstein.
+\end{enumerate}
+In particular, $R_\Gamma$ is Gorenstein if and only if $D$ is empty.
+\end{theorem}
+
+Normality and Cohen--Macaulayness here are published inputs, not new
+claims. The new assertion is the necessity of matching, together with
+the exact first canonical degree and dimension. We do not assert that
+the whole canonical module of an arbitrary block tree is generated in
+that first degree.
+
+\begin{corollary}[Rootable networks]\label{cor:rootable}
+If the glued semidirected graph admits a phylogenetic rooting, its CFN
+coordinate ring is Gorenstein if and only if no special port is glued.
+A four-sunlet joined at a balanced, nonreticulation port to the special
+port of a five-sunlet is a seven-leaf counterexample to unrestricted
+Gorenstein preservation. Seven is the minimum number of leaves in a
+counterexample within the stated block-tree class.
+\end{corollary}
+
+The algebraic theorem also permits a special--special pairing: the
+shifts then match. Such a pairing cannot occur in a rootable network,
+since the resulting bridge would have to point away from both of its
+reticulation endpoints. In the seven-leaf example, place the root in
+the five-cycle, direct its two paths toward its reticulation, and direct
+the joining bridge from that reticulation into the ordinary vertex of
+the four-cycle. The remaining four-cycle has its usual rooting.
+
+\begin{center}
+\begin{tikzpicture}[scale=.9, every node/.style={font=\small}]
+\coordinate (a) at (-3,0); \coordinate (b) at (-2,1);
+\coordinate (c) at (-1,0); \coordinate (d) at (-2,-1);
+\draw (a)--(b)--(c)--(d)--(a);
+\draw (a)--(-3.8,0) (b)--(-2,1.8) (d)--(-2,-1.8);
+\coordinate (r) at (1,0); \coordinate (e) at (2,1.1);
+\coordinate (f) at (3.2,.7); \coordinate (g) at (3.2,-.7);
+\coordinate (h) at (2,-1.1);
+\draw (r)--(e)--(f)--(g)--(h)--(r);
+\draw (e)--(2,1.9) (f)--(4,.9) (g)--(4,-.9) (h)--(2,-1.9);
+\draw[-{Stealth[length=2mm]},thick] (r)--(c);
+\fill (r) circle (2.5pt); \fill (d) circle (2.5pt);
+\node at (-2,0) {$\Sfour$}; \node at (2.3,0) {$\Sfive$};
+\node[above] at (-.75,.15) {$(3,3)$};
+\node[above] at (.75,.15) {$(2,4)$};
+\node at (0,-1.4) {mismatched bridge};
+\end{tikzpicture}
+\end{center}
+
+\section{The published algebraic input}
+
+Cummings--Hollering--Manon \cite{CHM} construct normal toric
+degenerations of the two block rings, compatible with all port gradings.
+Let $S_v$ be the affine semigroup for a block $v$, in the lattice generated
+by its rays, and let $u_v$ be its canonical lattice point. The facts we
+use are exactly the following.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & four-sunlet & five-sunlet\\
+\midrule
+Ring dimension & 7 & 10\\
+Number of degree-one rays & 8 & 16\\
+Labels of these rays & even patterns in $\FF^4$ & even patterns in $\FF^5$\\
+Total degree of $u_v$ & 6 & 6\\
+Canonical bidegree at balanced port & $(3,3)$ & $(3,3)$\\
+Canonical bidegree at special port & not applicable & $(2,4)$\\
+\bottomrule
+\end{tabular}
+\caption{Published block data, from \cite[Section 5 and Proposition 6.7
+in the arXiv version]{CHM}.}\label{tab:inputs}
+\end{table}
+
+Each $S_v$ is generated by its displayed degree-one rays, and distinct
+binary patterns give distinct rays. A ray labelled $g$ has port degree
+$(1-g_p,g_p)$ at port $p$. The precise interior statement is
+\begin{equation}\label{eq:interior}
+ \ri(C_v)\cap\operatorname{gp}(S_v)=u_v+S_v,
+ \qquad C_v=\mathbb R_{\ge0}S_v.
+\end{equation}
+For the five-sunlet, the published canonical point is represented by
+\[
+ q_{00000}q_{01010}q_{10001}q_{10111}q_{11101}q_{11110}.
+\]
+Its first port has four state-one factors and every other port has
+three, which verifies the shifts in the table directly. The corresponding
+four-sunlet monomial is
+$q_{0000}q_{1111}q_{0101}q_{1010}q_{0110}q_{1001}$.
+
+The codimension-zero toric fiber product identifies the glued ring with
+the appropriate multigraded Segre product. The compatible degenerations
+yield the semigroup
+\begin{equation}\label{eq:fiber}
+ S_\Gamma=\{(s_v)_v\in\prod_v S_v:
+       \deg_{v,e}(s_v)=\deg_{w,e}(s_w)\text{ for every }e=vw\}.
+\end{equation}
+They preserve the Hilbert function. The semigroup ring is normal and
+Cohen--Macaulay, as is $R_\Gamma$ \cite[Propositions 2.10--2.13,
+Corollary 5.7]{CHM}; see also \cite{Sullivant}. The total degree agrees
+at all blocks because $\Gamma$ is connected. In particular the ring has
+one-dimensional degree-zero component.
+
+For a normal affine semigroup, its canonical module has one monomial
+basis element for each relative-interior lattice point of its cone;
+this is the normal-semigroup canonical-module theorem used in
+\cite[Section 2.3]{CHM}. For a Cohen--Macaulay graded ring $A$ of
+Krull dimension $d$,
+\begin{equation}\label{eq:reciprocity}
+ \Hilb(\can_A;t)=(-1)^d\Hilb(A;t^{-1}).
+\end{equation}
+Thus $R_\Gamma$ and its normal toric degeneration have the same canonical
+Hilbert series. In the Gorenstein case $\can_A\cong A(a)$, so the first
+nonzero canonical component has dimension one. Conversely, for a
+Cohen--Macaulay domain the symmetric Hilbert-series criterion transfers
+Gorensteinness from a Gorenstein degeneration \cite[Theorem 4.4]{Stanley}.
+These commutative-algebra identifications are external inputs to the Lean
+development. No unproved Lean axioms encoding them are introduced.
+
+\section{Counting the first interior points}
+
+\begin{lemma}[Degree-six and degree-seven reduction]\label{lem:atoms}
+An element of $u_v+S_v$ has total degree at least six. Its degree-six
+part is the single point $u_v$. Its degree-seven part consists exactly
+of $u_v+r_g$, with $r_g$ a degree-one ray and $g$ an even port pattern.
+At a degree-seven gluing edge, the two ray labels must agree if the
+ports have the same kind. If the edge is mismatched, the label at its
+special endpoint is zero and that at its balanced endpoint is one.
+\end{lemma}
+
+\begin{proof}
+A sum of degree-one rays has degree equal to its number of summands.
+A sum of degree zero is empty and a sum of degree one is one ray.
+Translation by $u_v$ proves the first assertions; cancellation and
+distinctness of the rays preserve their distinctness. At a port let
+$s$ be one for special and zero for balanced. Its state-one degree
+is $3+s+g_p$. Equality across an edge gives
+$3+s+g_p=3+t+h_p$. For $s=t$ this means $g_p=h_p$;
+for $s=1,t=0$ it forces $(g_p,h_p)=(0,1)$, and the reverse case
+is symmetric. Total degrees agree, so matching state-one degrees also
+matches state-zero degrees.
+\end{proof}
+
+\begin{lemma}[Boundary parity on a tree]\label{lem:parity}
+Let $T$ be any finite tree. Attach $f$ distinguished free ports to its
+vertices, allowing more than one at a vertex, and prescribe one parity
+bias at each vertex. The number of assignments of binary labels to the
+edges and free ports whose incident-label sum at each vertex equals its
+bias is $2^{f-1}$ when $f>0$. When $f=0$, it is one if the sum of the
+biases is zero, and zero otherwise.
+\end{lemma}
+
+\begin{proof}
+Fix labels of the free ports. Summing the equations eliminates every
+internal edge, since it occurs twice. The sole necessary condition is
+that the sum of the free labels equals the sum of the biases. It is
+sufficient: remove a leaf vertex, use its equation to determine its
+unique incident edge, add that label to the adjacent vertex's bias,
+and continue. At the last vertex the remaining equation is exactly the
+sum condition. This also proves uniqueness. For $f>0$, choose $f-1$
+free labels arbitrarily; the last is determined. For $f=0$, there is one
+empty assignment and it is admissible exactly in the stated case.
+The Lean inverse is this leaf-elimination algorithm on an actual finite
+tree, rather than an assumption about the rank of an incidence matrix.
+\end{proof}
+
+\begin{lemma}[Components without free ports]\label{lem:leafless}
+In a component of $\Gamma\setminus D$ with no unglued port, the parity
+biases forced by its mismatched boundary edges have sum zero.
+\end{lemma}
+
+\begin{proof}
+Let the component have $a_4$ four-sunlets, $a_5$ five-sunlets, $i$
+internal edges, and $d$ boundary ports. Then
+$4a_4+5a_5=2i+d$, so $d\equiv a_5\pmod2$.
+Every special port is either a boundary port or is paired with another
+special port on an internal matched edge. Hence, if $j$ is the number
+of internal special--special edges and $s$ the number of special
+boundary ports, $a_5=2j+s$. The forced label is one exactly at the
+$d-s$ balanced boundary ports. Since $d-s$ is even, their total
+parity is zero. This argument includes algebraic special--special
+pairings, even though those are not rootable phylogenetic gluings.
+\end{proof}
+
+\begin{lemma}[The first compatible interior layer]\label{lem:count}
+If $D=\varnothing$, the compatible product of the block interiors has
+one point in degree six. If $D\ne\varnothing$, it has no point below
+seven and has exactly $2^{L-c}$ points in degree seven.
+\end{lemma}
+
+\begin{proof}
+Degree below six is impossible in any block. In degree six the tuple
+is necessarily $(u_v)_v$, and it is compatible exactly when $D$ is
+empty. In degree seven, Lemma~\ref{lem:atoms} turns the compatibility
+problem into binary port patterns of even parity at every block.
+Delete $D$. On each remaining edge the two labels agree, while deleted
+edges prescribe fixed labels at their two endpoints. Apply
+Lemma~\ref{lem:parity} to each component, with these fixed labels as
+biases. A component with $f_i>0$ unglued ports contributes $2^{f_i-1}$;
+one with $f_i=0$ contributes one by Lemma~\ref{lem:leafless}.
+The product is
+\[
+ \prod_{f_i>0}2^{f_i-1}=2^{\sum_i f_i-\#\{i:f_i>0\}}
+   =2^{L-c}.
+\]
+Distinct label tuples give distinct semigroup tuples by ray injectivity.
+The count is positive, so it also supplies a point satisfying all the
+gluing equalities in the product relative interior.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The matching equations are rational. Multiplying each rational ray of
+the intersection with $\prod_v C_v$ into $\prod_v\operatorname{gp}(S_v)$
+gives an element of $S_\Gamma$ by normality. Thus this intersection is
+precisely $C_\Gamma$. By the preceding positive count, the linear matching subspace meets the
+relative interior of the product cone. Consequently the relative
+interior of its intersection with that cone is exactly the intersection
+with the product relative interior. To see this directly, a strict
+inequality for every source facet remains strict on an open neighborhood
+inside the matching subspace. Conversely, a source facet functional is
+nonnegative on the intersection and is strictly positive at the
+constructed point; an interior point of the intersection cannot be on
+its zero set. We work in the lattice $\operatorname{gp}(S_\Gamma)$. Every tuple
+counted in degree seven is already in $S_\Gamma$, since each
+$u_v+r_g$ belongs to $S_v$; the degree-six tuple has the same property
+when compatible. Conversely every lattice point in the glued interior
+projects to an interior point in each $\operatorname{gp}(S_v)$ and
+therefore has the form $u_v+s_v$ by \eqref{eq:interior}. Thus
+Lemma~\ref{lem:count} counts actual interior lattice points, without
+assuming that the glued group lattice equals a larger ambient matching
+lattice.
+
+If $D=\varnothing$, $(u_v)_v$ is compatible. Subtracting it preserves
+all the matching equations, giving
+\[
+ \ri(C_\Gamma)\cap\operatorname{gp}(S_\Gamma)
+       =(u_v)_v+S_\Gamma.
+\]
+The normal toric canonical module is principal in degree six. Its
+Hilbert series, and then \eqref{eq:reciprocity}, give the Gorenstein
+property and $a=-6$ for $R_\Gamma$.
+
+If $D\ne\varnothing$, Lemma~\ref{lem:count} gives first canonical
+degree seven and coefficient $2^{L-c}$ for the toric ring. Equation
+\eqref{eq:reciprocity} transfers both statements to $R_\Gamma$.
+Since $c\le b$,
+\[
+ L-c=2b+2+b_5-c\ge b+2+b_5\ge5:
+\]
+a mismatched edge requires at least two blocks and at least one
+five-sunlet. Thus the coefficient is at least 32. A graded
+Gorenstein domain has first canonical coefficient one, proving
+non-Gorensteinness. By the definition of the $a$-invariant, $a=-7$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:rootable}]
+A special--special gluing joins two reticulation vertices along their
+outgoing ports. Each endpoint already has its two incoming cycle arcs,
+so the bridge would have to be directed away from both, which is
+impossible. Thus in a rootable network every glued special port lies
+on a mismatched edge. The theorem proves the criterion. The explicit
+seven-leaf construction above is rootable. A counterexample needs
+$b\ge2$ and $b_5\ge1$, giving $L=2b+2+b_5\ge7$.
+\end{proof}
+
+\section{An independent exact Hilbert-series certificate}
+
+The computation here corroborates the proof; it is not used in the
+arbitrary-size argument. Grade a four-sunlet by its chosen port. Four
+variables have each of the two degrees and its hypersurface equation
+has bidegree $(1,1)$, so
+\[
+ H_4(x,y)=\frac{1-xy}{(1-x)^4(1-y)^4}.
+\]
+For the five-sunlet special port the published 11-binomial toric
+initial ideal gives $H_5(x,y)=P(x,y)/((1-x)^8(1-y)^8)$.
+The script \texttt{checks/hilbert.py} computes $P$ by an ordinary
+Gr\"obner basis and monomial-ideal inclusion--exclusion, and checks
+\[
+ H_5(x^{-1},y^{-1})=x^2y^4 H_5(x,y),\qquad
+ H_5(t,t)=\frac{1+6t+10t^2+6t^3+t^4}{(1-t)^{10}}.
+\]
+The fiber-product Hilbert function is the coefficientwise product in
+each bidegree. Therefore
+\[
+ H_{4\#5}(t)=\sum_{a,b\ge0}
+    [x^ay^b]H_4\,[x^ay^b]H_5\ t^{a+b}
+\]
+and exact summation yields
+\begin{equation}\label{eq:exampleH}
+ H_{4\#5}(t)=
+ \frac{1+49t+675t^2+3475t^3+7630t^4+7534t^5+
+       3310t^6+590t^7+32t^8}{(1-t)^{15}}.
+\end{equation}
+The numerator's last coefficient 32 matches the canonical count.
+The first coefficient is one, so it is not symmetric. The same
+calculation for a balanced five-sunlet joined to a special five-sunlet
+has first canonical coefficient 64 by the theorem ($L=8,c=2$).
+
+The summation is exact rather than interpolation: after the required
+index shifts, each single-index coefficient product is a polynomial
+of degree ten. Its generating function has denominator $(1-t)^{11}$,
+obtained by the eleventh finite difference. The two-index products have
+denominator $(1-t)^{22}$; exact division cancels seven factors of
+$1-t$ in \eqref{eq:exampleH}. The script also checks the published
+matrix rank, distinct rays, all eleven binomial exponent identities,
+and the canonical vector and all port degrees. The JSON certificate
+records all integer coefficients. The algebraic Hilbert-function
+calculation is not represented as a Lean theorem about an actual
+coordinate ring. Lean independently checks the displayed numerator's
+asymmetry; the substantive general proof uses the lattice count.
+
+\section{Formal correspondence and verification boundary}
+
+The formal development has no admissions or custom axioms in its proof
+library or Solution. Its Challenge is independent of the proof library
+and contains the intentionally unproved submission targets. Sources
+use Lean \texttt{v4.37.0-rc1} and the exact Mathlib revision in the
+lockfile. The library and standalone Solution pass the Lean build
+and axiom audits. Local Comparator accepted all 42 targets with the
+default Lean kernel and NanoDa disabled.
+
+The new proof is split into its literal elementary statements. The
+formal definition \texttt{Generated} is a finite sum of actual rays;
+\texttt{CanonicalTranslate} is a translate of that generated semigroup.
+\texttt{Bigrading} is used on the semigroup, where total degree is
+positive, not on its entire ambient lattice. The formal nonprincipality
+statement is an additive generation assertion, not a predicate named
+Gorenstein. The passage to the canonical module of the source ring is
+the external normal-semigroup theorem stated in Section 2.
+
+\begin{center}
+\small
+\begin{tabular}{p{.27\textwidth}p{.64\textwidth}}
+\toprule
+Paper step & Lean declarations\\
+\midrule
+Lemma~\ref{lem:atoms} & \texttt{degree\_ray\_sum},
+\texttt{canonical\_at\_six}, \texttt{canonical\_at\_seven},
+\texttt{translated\_ray\_injective}, \texttt{port\_rule\_iff}\\[2pt]
+Lemma~\ref{lem:parity} & \texttt{treeIncidence\_image\_iff},
+\texttt{boundaryEquiv}, \texttt{boundary\_card\_of\_pos},
+\texttt{boundary\_card\_zero}\\[2pt]
+Lemma~\ref{lem:leafless} & \texttt{leafless\_balanced\_boundary\_even},
+\texttt{leafless\_fixed\_bias\_zero}\\[2pt]
+Lemma~\ref{lem:count} & \texttt{forest\_boundary\_card}, together
+with the ray and port equivalences of Lemma~\ref{lem:atoms}\\[2pt]
+Principal/nonprincipal translate & \texttt{matched\_shift\_principal},
+\texttt{mismatch\_minimum\_iff}, \texttt{two\_minima\_not\_principal},
+\texttt{mismatch\_not\_principal}\\[2pt]
+Leaf bound and first coefficient & \texttt{block\_tree\_leaf\_count},
+\texttt{mismatch\_exponent\_at\_least\_five},
+\texttt{smallest\_counterexample\_leaves}\\[2pt]
+Displayed numerical certificate & \texttt{glued\_numerator\_not\_symmetric}
+(coefficient check only)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The identification of an arbitrary ported block tree with the collection
+of its component parity problems is the explicit graph construction in
+Lemma~\ref{lem:count}. Its finite-tree incidence and counting statements
+are formalized; the repository does not provide a Lean infrastructure
+for phylogenetic varieties, normal toric degenerations, canonical modules,
+or the published coordinate-ring identifications. Those cited inputs
+are not silently replaced by assumptions asserting the new conclusion.
+The original geometric theorem remains a mathematical claim supported
+by the complete paper argument and the kernel-checked formal core.
+
+\section{Prior work, status, and remaining directions}
+
+The source paper \cite{CHM} supplies the block ideals, normality,
+Gorensteinness, canonical multidegrees, and the sufficient matched-gluing
+criterion. The present draft claims the converse for direct small-sunlet
+block trees and the exact first canonical count. The published Pfaffian
+work \cite{Pfaffian} addresses the statistically relevant affine patch
+and the invariants of CFN sunlets; it does not supply this gluing
+criterion. Sullivant's network/DAG work concerns Markov distributions and
+flattening ranks, not the canonical degrees at issue here. The search
+ledger records the repository and literature exclusions and is not an
+exhaustive novelty certificate.
+
+\textbf{Status: Claimed.} The answer to catalogue question
+\texttt{cummings2024.5} is negative. The stronger classification has the
+explicit block-tree scope above. Arbitrary larger sunlets, additional
+trivalent connector blocks, and the higher-degree generators of canonical
+modules are separate questions. No assertion about their Gorensteinness
+is made here. In particular, the separate global normality and Gorenstein
+questions for $\mathcal S_n$, $n\ge6$, are not solved by this argument.
+
+\paragraph{Research assistance.}
+The maintainer directed the problem selection and deliverable format.
+OpenAI agents performed the literature and repository audit, developed
+and cross-reviewed the argument, and prepared the manuscript and Lean
+code. No original author has endorsed the result and
+no human line-by-line review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{CHM}
+J.~Cummings, B.~Hollering, and C.~Manon.
+\emph{Invariants for level-1 phylogenetic networks under the
+Cavender--Farris--Neyman model}.
+Advances in Applied Mathematics 153 (2024), 102633.
+\href{https://doi.org/10.1016/j.aam.2023.102633}{doi:10.1016/j.aam.2023.102633}.
+Open preprint: \href{https://arxiv.org/abs/2102.03431}{arXiv:2102.03431v1}.
+The preprint uses Section 6 for the open questions; catalogue references
+to the published Section 5 have different numbering.
+
+\bibitem{Sullivant}
+S.~Sullivant. \emph{Toric fiber products}.
+Journal of Algebra 316 (2007), 560--577.
+\href{https://doi.org/10.1016/j.jalgebra.2006.10.004}{doi:10.1016/j.jalgebra.2006.10.004}.
+
+\bibitem{Stanley}
+R.~P.~Stanley. \emph{Hilbert functions of graded algebras}.
+Advances in Mathematics 28 (1978), 57--83.
+\href{https://doi.org/10.1016/0001-8708(78)90045-2}{doi:10.1016/0001-8708(78)90045-2}.
+
+\bibitem{Pfaffian}
+J.~Cummings, E.~Gross, B.~Hollering, S.~Martin, and I.~Nometa.
+\emph{The Pfaffian structure of CFN phylogenetic networks}.
+Journal of Mathematical Biology 92 (2026), article 21.
+\href{https://doi.org/10.1007/s00285-025-02330-w}{doi:10.1007/s00285-025-02330-w}.
+\end{thebibliography}
+\end{document}

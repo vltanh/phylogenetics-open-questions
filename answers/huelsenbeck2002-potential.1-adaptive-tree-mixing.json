@@ -1,0 +1,100 @@
+{
+  "id": "huelsenbeck2002-potential.1-adaptive-tree-mixing",
+  "title": "Improved topological mixing with adaptive proposals and Metropolis coupling",
+  "statement": "Meyer implements a proposal mixture combining adaptive and parsimony-guided rearrangements that improves practical topological mixing in unrooted Bayesian phylogenetic inference. Adaptive moves preferentially alter weakly supported splits and use forward and reverse probabilities in Metropolis–Hastings acceptance. Applying the mixture with Metropolis coupling improved the published time to estimate common split frequencies compared with standard topology proposals using the same coupling setup. On DS4 under GTR with four gamma rate categories, the reported time to the post-burn-in target fell from 5 hours 30 minutes to 40 minutes. The target uses a Euclidean error threshold representing a 1% average error per split among splits with reference probability above 0.1. Coupled adaptive runs reached the paper’s convergence criterion within its cap on all 11 empirical benchmarks. Complementary implementations improve guided tree moves and, separately, tune temperatures for coupling.",
+  "publication": "published",
+  "standing": "current",
+  "sources": [
+    {
+      "paper": "huelsenbeck2002-potential",
+      "location": "Pitfalls, Convergence and Mixing, pp. 681–683, particularly p. 682",
+      "shows": "Identifies topology as a difficult component, describes how heated chains can carry cold-chain proposals between modes, and asks for techniques that improve practical convergence and mixing beyond available Metropolis coupling."
+    },
+    {
+      "citation": {
+        "title": "Adaptive Tree Proposals for Bayesian Phylogenetic Inference",
+        "authors": "Xavier Meyer",
+        "year": 2021,
+        "venue": "Systematic Biology 70(5), 1015–1032",
+        "url": "https://doi.org/10.1093/sysbio/syab004"
+      },
+      "location": "Split Frequencies and Adaptive Tree Proposals, pp. 1016–1023, Eqs. (2), (5)–(6), and (9)–(12); Set-up of the Analyses and Mixtures of Proposals, pp. 1026–1027; Fig. 9 and pp. 1029–1031",
+      "shows": "Defines adaptive stNNI, two-edge SPR, and path-based jumps, with a positive stochastic component and a rule to stop adaptation. The empirical GTR+Γ4 study uses ten independent runs of ten million iterations per condition and tests both the standard and adaptive mixtures with three Metropolis-coupled chains per run. Reference split probabilities came from separate longer runs. Mean cycle-visit efficiency is a measure of revisiting splits, and Fig. 9 distinguishes it from coverage and from time to the split-error threshold. Meyer also reports 3 h 20 min to 45 min on DS2 under the same coupled settings."
+    },
+    {
+      "citation": {
+        "title": "CoevRJ public source, revision fa1355af4c28123bcf06fdb0bc43c90595beca45",
+        "authors": "Xavier Meyer and collaborators",
+        "year": 2020,
+        "url": "https://bitbucket.org/XavMeyer/coevrj/src/fa1355af4c28123bcf06fdb0bc43c90595beca45"
+      },
+      "location": "documentation/configXML_AdaptiveTM.md; src/Utils/XML/Likelihood/ReaderLikelihoodXML.cpp, lines 85–100; src/Model/Likelihood/TIGamma/Base.h, lines 94–98; src/Model/Likelihood/Helper/TIGammaHlp.cpp, lines 198–224 and 372–420; src/Sampler/Strategy/BlockSelector/OptimisedTIBS.cpp, lines 94–108",
+      "shows": "The TIGamma likelihood dispatch maps sampleTreeTopology=5 to the empirically tuned mixture, with adaptive and guided proposals and low-weight standard moves. The checked public baseline branch assigns stNNI, eSPR, and eTBR relative weights 1, 1/2, and 1/5 for more than four tips. The article describes equal baseline weights. The specific comparison timings are reported experimental results, and exact reproduction of that baseline from this revision remains unverified."
+    },
+    {
+      "paper": "hohna2011",
+      "location": "Set-up of the Empirical Analysis, Table 2; Evaluation, Table 3; Tree Space Visualization, Fig. 5",
+      "shows": "Compares BEAST topology operators and mixtures on 11 data sets under time-tree inference. The proposed mixture of local moves and likelihood-guided fixed-node-height prune-and-regraft reduced the normalized median CPU-time score to 1.27 from 1.93 for the then-default mixture. Some individual data sets favored other proposals, and CCP guidance depended on the quality of its posterior approximation."
+    },
+    {
+      "citation": {
+        "title": "Using Parsimony-Guided Tree Proposals to Accelerate Convergence in Bayesian Phylogenetic Inference",
+        "authors": "Chi Zhang, John P. Huelsenbeck, and Fredrik Ronquist",
+        "year": 2020,
+        "venue": "Systematic Biology 69(5), 1016–1032",
+        "url": "https://doi.org/10.1093/sysbio/syaa002"
+      },
+      "location": "Materials and Methods, proposal probabilities and real-data analyses; Results",
+      "shows": "Uses cheaply evaluated parsimony guides for SPR and TBR, with the actual posterior in the acceptance step. The reported single-chain comparisons generally reached diagnostic targets about an order of magnitude sooner with guided proposals on the selected 357–934-taxon alignments. This comparison addresses practical scale in a distinct benchmark from the coupled comparison."
+    },
+    {
+      "citation": {
+        "title": "Adaptive Metropolis-coupled MCMC for BEAST 2",
+        "authors": "Nicola F. Müller and Remco Bouckaert",
+        "year": 2020,
+        "venue": "PeerJ 8, e9473",
+        "url": "https://doi.org/10.7717/peerj.9473"
+      },
+      "location": "Methods, adaptive temperature tuning; Comparison of tree inference on data set DS1, Fig. 4 and Supplementary Fig. S6",
+      "shows": "Implements adaptation of heating gaps to target swap acceptance. On multimodal DS1, targeting 0.234 or 0.117 gave more consistent clade probabilities across replicate four-chain runs than targeting 0.468. Its DS1 comparison varies adaptive settings and includes a single-chain baseline."
+    },
+    {
+      "paper": "whidden2015",
+      "location": "Metropolis-Coupling Improves Mixing Between Peaks, pp. 481–484, Figs. 5–6 and Table 3",
+      "shows": "Measures separate high-posterior topology regions and round-trip cover times. Heating improved visits between peaks on difficult data sets, with data-dependent computational benefit."
+    },
+    {
+      "citation": {
+        "title": "Limitations of Markov chain Monte Carlo algorithms for Bayesian inference of phylogeny",
+        "authors": "Elchanan Mossel and Eric Vigoda",
+        "year": 2006,
+        "venue": "Annals of Applied Probability 16(4), 2215–2234",
+        "url": "https://doi.org/10.1214/105051606000000538"
+      },
+      "location": "Assumption 1, Definition 5, and Theorem 7",
+      "shows": "Constructs open branch-length regimes on two five-taxon topologies under specified reversible models. For close-to-balanced site mixtures and regular priors, a chain with only NNI, SPR, or TBR topology transitions has exponentially slow mixing with high probability over the data. This limits claims about single-chain rearrangements under those hypotheses."
+    }
+  ],
+  "credits": [
+    {
+      "contributor": "vltanh",
+      "role": "director"
+    },
+    {
+      "contributor": "codex",
+      "role": "curator"
+    }
+  ],
+  "attribution_note": "Huelsenbeck, Larget, Miller, and Ronquist posed the question. The cited authors developed, implemented, and assessed the proposals and characterized mixing barriers. The-Anh Vu-Le directed the catalogue work. OpenAI Codex matched the original request to the published benchmark designs and traced the public configuration and source.",
+  "dependencies": [
+    "literature--yang1997-bayesian.1-guided-tree-proposals",
+    "literature--yang1997-bayesian.1-guided-tree-proposals--parsimony-spr-tbr",
+    "literature--yang1997-bayesian.1-guided-tree-proposals--rooted-clade-guidance"
+  ],
+  "references": [
+    "https://doi.org/10.6078/D16D9P",
+    "https://bitbucket.org/XavMeyer/coevrj/src/fa1355af4c28123bcf06fdb0bc43c90595beca45/src/Model/Likelihood/Helper/TIGammaHlp.cpp",
+    "https://bitbucket.org/XavMeyer/coevrj/src/fa1355af4c28123bcf06fdb0bc43c90595beca45/src/Sampler/Strategy/BlockSelector/OptimisedTIBS.cpp",
+    "https://github.com/nicfel/CoupledMCMC"
+  ]
+}

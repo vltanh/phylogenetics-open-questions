@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=formalization.schema.json
+version: v0.4
+project:
+  name: 'Exact species-split moves: signed cuts and default-weight hardness under two locus normalizations'
+  description: Finite Max Cut reductions for triplet scores under total-locus and represented-locus
+    normalization and conditional minimum cuts for total loci.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DM
+  msc2020:
+  - 92D15
+  - 05C85
+  - 68Q17
+sources:
+- title: 'Exact species-split moves: signed cuts and default-weight hardness under two locus normalizations'
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: formalizes
+  author_endorsement: n/a
+  note: The statement map in VERIFICATION.md identifies the finite reduction targets.
+- title: New Heuristic Methods for Joint Species Delimitation and Species Tree Inference
+  authors:
+  - Brian C. O'Meara
+  id: doi:10.1093/sysbio/syp077
+  type: article
+  location: Systematic Biology 59(1), 59–73; score p.63 and question pp.69–70
+  relationship: background
+  author_endorsement: not-contacted
+  note: The displayed total-locus normalization and the represented-locus normalization found in
+    the source implementation are both treated, using exact neutral probabilities.
+- title: Some simplified NP-complete graph problems
+  authors:
+  - Michael R. Garey
+  - David S. Johnson
+  - Larry Stockmeyer
+  id: doi:10.1016/0304-3975(76)90059-1
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Simple unweighted Max Cut NP-completeness is a cited external result, not formalized or
+    axiomatized in Lean.
+- title: Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems
+  authors:
+  - Jack Edmonds
+  - Richard M. Karp
+  id: doi:10.1145/321694.321699
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Standard flow correctness and polynomial complexity are not formalized here.
+- title: Brownie source repository
+  authors:
+  - Brian O’Meara
+  id: https://github.com/bomeara/brownie/tree/3b1f060492da05b7d5d78086268b744b5bc56287
+  type: software-source
+  relationship: background
+  author_endorsement: not-contacted
+  location: brownie.cpp GetTripletScore; TreeLib/containingtree.cpp SplitOnTaxon
+  note: Confirms per-species count of represented loci, including singleton components. No software
+    execution or realized simulated-table theorem is claimed.
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+    tool_setup: Exact rational enumeration, Lean proof development, axiom tracing and Comparator
+      replay.
+status:
+  scope: Triplet score identities, active clone agreement, decision equivalences with explicit padding
+    and conditional optimality.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_note: The library and Solution use only the listed standard axioms.
+  compilation: passed
+  main_results:
+  - declaration: SpeciesSplit.profile_signed_cut
+    file: lean/SpeciesSplit/Main.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SpeciesSplit/comparator.json
+  - declaration: SpeciesSplit.clone_score_lower
+    file: lean/SpeciesSplit/Main.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SpeciesSplit/comparator.json
+  - declaration: SpeciesSplit.default_reduction
+    file: lean/SpeciesSplit/Main.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SpeciesSplit/comparator.json
+  - declaration: SpeciesSplit.conditional_minimum_lifts
+    file: lean/SpeciesSplit/Main.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SpeciesSplit/comparator.json
+  - declaration: SpeciesSplit.represented_clone_formula
+    file: lean/SpeciesSplit/Represented.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SpeciesSplit/comparator.json
+  - declaration: SpeciesSplit.represented_padding_reduction
+    file: lean/SpeciesSplit/Represented.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/SpeciesSplit/comparator.json
+fidelity:
+  divergences: Lean starts with canonical triplet profiles. Raw-tree parsing, bit complexity, the
+    Simple Max Cut classification and the flow algorithm are manuscript arguments.
+review:
+  status: agent-reviewed
+  notes: Local Comparator replay passed with Lean, NanoDa and verified Con-Ron. Independent literal-tree
+    checks test both normalizations.
+alignment:
+  namespace: SpeciesSplitChallenge
+  statements:
+  - source: Lemma 1
+    lean:
+    - SpeciesSplit.duplication_triplet
+    - SpeciesSplit.mono_cut_identity
+    - SpeciesSplit.mono_clone_identity
+    - SpeciesSplit.neutral_match_value
+    - SpeciesSplit.neutral_penalty_value
+    - SpeciesSplit.pair_count_value
+    status: Lean verified
+  - source: Theorem 2
+    lean:
+    - SpeciesSplit.profile_signed_cut
+    status: Lean verified
+  - source: Theorem 3
+    lean:
+    - SpeciesSplit.clone_score_formula
+    - SpeciesSplit.aligned_score
+    - SpeciesSplit.clone_score_lower
+    - SpeciesSplit.clone_alignment_strict
+    - SpeciesSplit.default_alignment
+    status: Lean verified
+  - source: Theorem 4
+    lean:
+    - SpeciesSplit.default_reduction
+    status: Lean verified
+  - source: Proposition 5
+    lean:
+    - SpeciesSplit.cut_capacity_nonnegative
+    - SpeciesSplit.residual_score_identity
+    - SpeciesSplit.unary_shift
+    - SpeciesSplit.conditional_minimum_lifts
+    status: Lean verified
+  - source: Theorem 6
+    lean:
+    - SpeciesSplit.represented_count_clone
+    - SpeciesSplit.structure_count_clone
+    - SpeciesSplit.represented_clone_formula
+    - SpeciesSplit.represented_small_forces_agreement
+    - SpeciesSplit.represented_agrees_formula
+    status: Lean verified
+  - source: Lemma 7
+    lean:
+    - SpeciesSplit.ratio_lower
+    - SpeciesSplit.ratio_upper
+    - SpeciesSplit.represented_threshold_gap
+    status: Lean verified
+  - source: Theorem 8
+    lean:
+    - SpeciesSplit.represented_padding_reduction
+    - SpeciesSplit.polynomial_padding_size
+    status: Lean verified
+acknowledgements: O’Meara posed the split question. The paper cites the graph reductions and flow
+  algorithms used in the complexity argument.

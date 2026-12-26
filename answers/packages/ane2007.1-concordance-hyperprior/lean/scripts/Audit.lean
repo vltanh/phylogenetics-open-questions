@@ -1,0 +1,17 @@
+import ConcordanceAlpha.Main
+
+#print axioms ConcordanceAlpha.evidence_small_bounds
+#print axioms ConcordanceAlpha.evidence_large_bounds
+#print axioms ConcordanceAlpha.posterior_integrable_iff
+#print axioms ConcordanceAlpha.normalizer_positive_iff
+#print axioms ConcordanceAlpha.common_support_exponent_zero
+#print axioms ConcordanceAlpha.data_posterior_integrable_iff
+#print axioms ConcordanceAlpha.common_support_propriety
+#print axioms ConcordanceAlpha.normalized_pairwise_concordance
+#print axioms ConcordanceAlpha.table_expansion
+#print axioms ConcordanceAlpha.bernoulli_factor
+#print axioms ConcordanceAlpha.concordance_prior_mixture
+#print axioms ConcordanceAlpha.concentration_conditional
+#print axioms ConcordanceAlpha.rate_conditional
+#print axioms ConcordanceAlpha.beta_conditional
+#print axioms ConcordanceAlpha.conditional_rates_positive

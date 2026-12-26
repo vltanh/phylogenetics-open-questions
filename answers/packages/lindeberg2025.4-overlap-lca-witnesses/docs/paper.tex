@@ -1,0 +1,350 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\C}{\mathcal C}
+\newcommand{\B}{\mathcal B}
+\newcommand{\LCA}{\operatorname{LCA}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\cl}{\operatorname{cl}}
+\title{Small leaf witnesses from bounded cluster overlap\protect\\
+and exact LCA witness optimization}
+\author{Research draft prepared for The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite directed acyclic graph, two leaf-descendant clusters overlap when
+they intersect and neither contains the other.  Let $\omega$ be the largest
+number of pairwise overlapping clusters.  We prove that every inclusion-minimal
+leaf witness for a vertex to be a least common ancestor, or the unique least
+common ancestor, has at most $\max\{2,\omega\}$ leaves.  More precisely, a minimal
+witness of size $s\geq3$ produces $s$ distinct pairwise overlapping obstruction
+clusters.  The bound is sharp at every $\omega\geq3$ on explicit regular DAGs.
+We also give an exact obstruction reduction and a subset-mask dynamic program
+for minimum witnesses.  Together with the known upward closure of witness
+sizes, this computes every feasible witness size and decides whether one size
+works for every inner vertex.  This is partial progress on catalogue question
+\texttt{lindeberg2025.4}, with algorithmic consequences for .3 and .5.
+The accompanying Lean sources are manually reviewed drafts: they have not
+been compiled, and neither Lean's kernel nor Comparator has been run.
+\end{abstract}
+
+\section{Question and contribution}
+Lindeberg and Hellmuth ask how to characterize DAGs in which every inner
+vertex is a $k$-LCA or $k$-lca vertex and how to determine the smallest such
+integer~\cite{LH25}.  Uppercase LCA means membership in the set of minimal
+common ancestors; lowercase lca means its unique member.  The paper proves
+NP-completeness when $k$ is input, and shows that exclusion of three pairwise
+overlapping clusters forces every relevant inner vertex to have a two-leaf
+witness.  We extend this structural conclusion to every overlap-clique bound
+and produce an exact algorithm whose exponential parameter is a local
+obstruction-family size.
+
+The upward-closed spectrum of witness sizes is already Lemma~3.3
+of~\cite{LH25}; we include it as an explicitly attributed ingredient, not as a
+new discovery.  The later $\mathcal I$-lca framework~\cite{HL26} and
+regularization theory~\cite{HLM26} concern related cluster and simplification
+questions.  The papers examined do not state the general private-obstruction
+clique bound or the local-mask algorithm below.  This source audit is not a
+claim that all potentially relevant literature has been exhausted.
+
+\section{DAG semantics and exact obstructions}
+Write $x\preceq v$ when $x$ is a descendant of $v$, allowing equality.  This
+is the reachability partial order of the DAG.  Its minimal vertices are exactly
+the leaves $X$.  Put $C(v)=\{x\in X:x\preceq v\}$ and
+$\C=\{C(v):v\in V\}$, as a set of distinct clusters.  A vertex is a common
+ancestor of $A$ when every element of $A$ is below it.  It is an LCA when it is
+minimal among the common ancestors.  All witnesses below are nonempty.
+
+\begin{lemma}\label{lem:unique}
+In a finite DAG, $v$ is the unique minimal common ancestor of $A$ if and only
+if it is a common ancestor and is below every common ancestor of $A$.
+\end{lemma}
+\begin{proof}
+A least common ancestor is certainly minimal, and any other minimal one
+must equal it.  Conversely, for every common ancestor $w$, the nonempty finite
+set of common ancestors below $w$ has a minimal member $u$.  This $u$ is also
+minimal among all common ancestors: any common ancestor below $u$ is still
+below $w$.  Uniqueness gives $u=v$, so $v\preceq w$.  The formal proof finds
+$u$ by minimizing the number of its descendants, avoiding any assumption
+that an arbitrary poset has a least element.
+\end{proof}
+
+For a vertex $v$, define two obstruction families
+\[
+ \B_{\rm LCA}(v)=\{C(w):w\prec v\},\qquad
+ \B_{\rm lca}(v)=\{C(w):v\npreceq w\}.
+\]
+The second family includes clusters of vertices incomparable with $v$.
+This inclusion is necessary: excluding only proper descendants does not
+ensure uniqueness.  Repeated equal clusters are retained only once, without
+changing any of the following conditions.
+
+For finite sets $U$ and $\B$, call $A$ a witness for $(U,\B)$ when
+\[
+ \varnothing\ne A\subseteq U,\qquad A\nsubseteq D\quad(D\in\B).
+ \tag{1}\label{eq:witness}
+\]
+Equivalently, $A$ hits every complement $U\setminus D$.
+
+\begin{lemma}\label{lem:obstructions}
+A nonempty leaf set $A$ witnesses $v\in\LCA(A)$ precisely when it satisfies
+\eqref{eq:witness} for $(C(v),\B_{\rm LCA}(v))$.  It witnesses $v=\lca(A)$
+precisely when it satisfies \eqref{eq:witness} for
+$(C(v),\B_{\rm lca}(v))$.
+\end{lemma}
+\begin{proof}
+Being a common ancestor is $A\subseteq C(v)$.  Minimality excludes a common
+ancestor strictly below $v$, giving the first assertion.  By
+Lemma~\ref{lem:unique}, uniqueness requires $v\preceq w$ for every common
+ancestor $w$, so it excludes exactly the second family's vertices.
+\end{proof}
+
+\section{Private obstructions and the overlap bound}
+Two sets $D,E$ overlap if $D\cap E\ne\varnothing$, $D\nsubseteq E$, and
+$E\nsubseteq D$.  For a finite family $\mathcal F$, let
+$\omega(\mathcal F)$ denote the maximum cardinality of a pairwise overlapping
+subfamily; it is zero when $\mathcal F$ is empty.
+An inclusion-minimal witness is a witness none of whose single-element
+deletions is a witness.  Because \eqref{eq:witness} is upward-closed inside
+$U$, this is equivalent to having no proper nonempty subwitness.
+
+\begin{theorem}\label{thm:private}
+Let $A$ be an inclusion-minimal witness for $(U,\B)$ with $|A|\geq3$.
+For each $a\in A$ there is $D_a\in\B$ with
+\[
+ A\setminus\{a\}\subseteq D_a,\qquad a\notin D_a.
+\]
+The sets $D_a$ are distinct and pairwise overlap.
+\end{theorem}
+\begin{proof}
+The deletion $A\setminus\{a\}$ is nonempty and remains inside $U$.
+Its failure to be a witness therefore gives some obstruction $D_a$ containing
+it.  If $a\in D_a$, then $A\subseteq D_a$, contradicting that $A$ is a
+witness.  For distinct $a,b$, we have
+$b\in D_a\setminus D_b$ and $a\in D_b\setminus D_a$.  Hence neither set
+contains the other, and in particular they are distinct.  A third element
+$c\in A\setminus\{a,b\}$ belongs to both, proving overlap.
+\end{proof}
+
+\begin{corollary}\label{cor:bound}
+Every inclusion-minimal witness for $(U,\B)$ has size at most
+$\max\{2,\omega(\B)\}$.  Every witness contains one with this bound.
+Consequently, in every finite DAG, every inclusion-minimal LCA or unique-LCA
+leaf witness has size at most $\max\{2,\omega(\C)\}$, and every existing
+witness contains one of at most this size.
+\end{corollary}
+\begin{proof}
+The first assertion is immediate for witnesses of size at most two; otherwise
+Theorem~\ref{thm:private} produces an overlap clique of the same size.
+Minimizing cardinality among subwitnesses produces an inclusion-minimal one.
+Apply Lemma~\ref{lem:obstructions}, observing that either obstruction family
+is a subfamily of $\C$.
+\end{proof}
+
+This is a bound on every inclusion-minimal witness, not only on a single
+cardinality-minimizing witness.  It needs neither root uniqueness, regularity,
+the existence of LCAs for every leaf subset, nor any prescribed network level.
+In particular, it gives the familiar bound two when no three clusters pairwise
+overlap.  It does not imply fixed-parameter tractability in $\omega$:
+enumeration of all leaf subsets up to this size is an XP bound.
+
+\section{Exact spectra and a local dynamic program}
+\begin{proposition}\label{prop:reduce}
+Intersect every obstruction with $U$, discard duplicate sets, and discard
+every set properly contained in another retained obstruction.  The resulting
+family has exactly the same witnesses as $(U,\B)$.
+\end{proposition}
+\begin{proof}
+For $A\subseteq U$, containment in $D$ is equivalent to containment in
+$U\cap D$.  Every member of a finite family is contained in an
+inclusion-maximal member.  Avoiding containment in all maximal members
+therefore avoids containment in every member, and the converse follows by
+restriction.
+\end{proof}
+
+Let $\mu(U,\B)$ be the minimum witness cardinality when witnesses exist.
+\begin{proposition}[Spectrum and common size]\label{prop:spectrum}
+If $\mu=\mu(U,\B)$ exists, the feasible exact cardinalities are precisely
+$[\mu,|U|]\cap\mathbb N$.  For any indexed family of feasible instances
+$(U_i,\B_i)$ with minima $\mu_i$, a common exact size $k$ works for all of them
+if and only if $\mu_i\leq k\leq |U_i|$ for every $i$.
+\end{proposition}
+\begin{proof}
+The necessity of both bounds follows from the minimum and from containment
+in $U$.  Enlarge a minimum witness inside $U$ to any intermediate size.
+Enlargement preserves nonemptiness and cannot turn noncontainment in an
+obstruction into containment.  Applying this interval description separately
+to each indexed instance proves the second assertion.  The DAG case of
+the first assertion is already Lemma~3.3 of~\cite{LH25}.
+\end{proof}
+
+Thus for a nonempty set of inner vertices, after detecting infeasible local
+instances, put $L=\max_v\mu_v$ and $H=\min_v|C(v)|$.  There is one exact
+size for every inner vertex precisely when $L\leq H$; the smallest is $L$.
+If there are no inner vertices, the property is vacuous for every size in
+the source domain $1\leq k\leq |X|$.  This distinction matters: in the
+three-leaf sharp example below the root requires three leaves, while the
+other inner vertices have only two descendants, so no common size exists.
+
+Fix the reduced family $\B=\{D_1,\ldots,D_q\}$ of
+Proposition~\ref{prop:reduce}, and enumerate $U$ without repetition as
+$x_1,\ldots,x_m$.  Assign a mask
+$M_i=\{j:x_i\notin D_j\}$.  Define $f(i,S)$ as the minimum number of
+remaining leaves needed to cover the still-unhit obstruction indices $S$.
+An infeasible state has value $\infty$:
+\[
+\begin{split}
+ f(m+1,S)&=\begin{cases}0&S=\varnothing,\\\infty&S\ne\varnothing,\end{cases}\\
+ f(i,S)&=\min\big\{f(i+1,S),\ 1+f(i+1,S\setminus M_i)\big\}.
+\end{split}\tag{2}\label{eq:dp}
+\]
+
+\begin{theorem}\label{thm:dp}
+For every suffix and target mask $S$, the value in \eqref{eq:dp} is at most
+$k$ if and only if some subsequence of that suffix has length at most $k$
+and its masks cover $S$.  A finite returned value is attained and is the
+minimum such length; value $\infty$ means no covering subsequence exists.
+When $q>0$, applying \eqref{eq:dp} to the full obstruction mask computes
+the minimum cardinality of a witness for $(U,\B)$, or detects that none exists.
+The set of possible index--mask states has cardinality $(m+1)2^q$.
+\end{theorem}
+\begin{proof}
+Induct on the suffix length.  A covering subsequence either omits its first
+leaf, or includes it and must cover only $S\setminus M_i$ with the rest.
+These are exactly the two alternatives in \eqref{eq:dp}.  The empty-suffix
+case is its stated boundary condition.  Every subset of a repetition-free
+enumeration is represented by a subsequence, and that subsequence's length
+equals its subset's cardinality.  Covering every index is exactly avoidance
+of containment in each $D_j$.  Since $q>0$, the empty subset cannot cover
+the full mask, so nonemptiness is also enforced.  There are $m+1$ suffix
+positions and $2^q$ masks, giving the last assertion.
+\end{proof}
+
+When $q=0$, the minimum nonempty witness size is one if $U\ne\varnothing$;
+there is no witness if $U=\varnothing$.  Empty complement obstructions are
+not discarded: if some $D_j=U$, its bit is never hit, and the answer is
+correctly infeasible.
+
+Memoizing \eqref{eq:dp} uses $O(m2^q)$ state evaluations after preprocessing,
+with constant-many comparisons and mask operations per state.  This operation
+count treats a $q$-bit mask operation as one operation; on a word machine its
+cost includes $\lceil q/w\rceil$, and stored costs use $O(\log(m+1))$ bits.
+The accompanying Python program schedules the recurrence iteratively, caches
+each state, and reconstructs an optimal witness.  The Lean evaluator is
+deliberately the direct recursive specification; no memoization speed claim is
+made for evaluating it.  The graph preprocessing, Python implementation,
+and machine-level complexity analysis are outside the Lean formalization.
+
+\section{Sharp regular DAGs}
+For a leaf set $U$ with $n=|U|\geq3$, put
+\[
+ \C_n=\{U\}\cup\{U\setminus\{x\}:x\in U\}
+             \cup\{\{x\}:x\in U\}.
+\]
+Its Hasse DAG has a root $U$, one co-singleton vertex for each $x$, and the
+singleton leaves.  It has arcs from the root to every co-singleton and from
+$U\setminus\{x\}$ to $\{y\}$ exactly when $x\ne y$.  Its reachability
+order is set inclusion.  This is a regular DAG: each vertex's descendant-leaf
+cluster is its defining set, and the graph is the Hasse diagram of those
+clusters.  We do not claim that it is binary or has indegree-one leaves.
+
+\begin{theorem}\label{thm:sharp}
+The overlap number of $\C_n$ equals $n$.  In its Hasse DAG, the root is an
+LCA, equivalently the unique LCA, of a nonempty leaf set $A$ if and only if
+$A=U$.  Hence the bound in Corollary~\ref{cor:bound} is sharp for every
+$\omega=n\geq3$.
+\end{theorem}
+\begin{proof}
+Any two different co-singletons overlap: each has the other's omitted
+element, and a third element belongs to both.  Thus they form a clique of
+size $n$.  The root cluster and the singletons overlap no cluster, so no
+larger clique exists.  If $A\subsetneq U$, choose $x\in U\setminus A$.
+Then $A\subseteq U\setminus\{x\}$, giving a proper-descendant common
+ancestor of $A$.  The root is consequently not an LCA.  Conversely, no
+proper cluster contains all of $U$, so $U$ has the root as its unique LCA.
+The Lean construction additionally verifies that the singleton labels are
+exactly the minimal vertices of the inclusion order and translates this
+root condition into the actual unique-LCA predicate.
+\end{proof}
+
+The constant two in the maximum is necessary as well: a rooted tree with
+two leaves has no pair of overlapping clusters, while its root's minimum
+witness has two leaves.  This boundary illustration is immediate from the
+definitions; the all-$n$ sharp family above is the formalized extremal result.
+
+\section{Formal correspondence and limitations}
+The proof project fixes Lean and Mathlib at \texttt{v4.37.0-rc1} and includes
+an independent Challenge, matching Solution, Comparator configuration, and
+v0.4 metadata.  The Challenge imports only Mathlib and contains byte-for-byte
+copies of the theorem-free canonical definitions.  Its intentional theorem
+holes are not present in the proof library or Solution.
+
+\begin{center}\small
+\begin{tabular}{p{.23\linewidth}p{.68\linewidth}}
+\toprule
+Paper & Representative Lean declaration(s)\\\midrule
+Lemma~\ref{lem:unique}&\texttt{unique\_iff\_unique\_minimal}\\
+Lemma~\ref{lem:obstructions}&\texttt{leaf\_witness\_iff}\\
+Theorem~\ref{thm:private}&\texttt{private\_obstructions}\\
+Corollary~\ref{cor:bound}&\texttt{minimal\_witness\_bound}, \texttt{leaf\_witness\_bound},
+\texttt{minimal\_leaf\_witness\_bound}\\
+Proposition~\ref{prop:reduce}&\texttt{reduced\_obstructions\_preserve}\\
+Proposition~\ref{prop:spectrum}&\texttt{spectrum\_interval}, \texttt{common\_exact\_size}\\
+Theorem~\ref{thm:dp}&\texttt{minCover\_correct}, \texttt{minCover\_some\_spec},
+\texttt{minCover\_none\_iff}, \texttt{witness\_dp\_correct}, \texttt{dp\_state\_count}\\
+Theorem~\ref{thm:sharp}&\texttt{sharp\_hasse\_overlapNumber}, \texttt{sharp\_hasse\_witness};
+the bridge uses \texttt{fullHasse\_cluster}, \texttt{fullHasse\_clusters},
+\texttt{injective\_image\_overlapNumber}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The input DAG is represented by its finite reachability partial order, the
+same relation used in the source definitions; it is not replaced by assumed
+cluster inequalities.  The definitions of LCA and unique LCA are order
+predicates, and their obstruction characterization is proved.  For sharpness,
+the actual vertex-cluster family is proved equal to the singleton-label image
+of the defining cluster family; injectivity, cardinality, and overlap-number
+preservation are proved, so the bound is attained in the same source predicates.
+The elementary
+conversion of an edge-list DAG to its reachability order and the graph
+construction of Hasse cover arcs are supplied in the mathematical exposition
+and executable checks, not as a second graph API formalization.
+
+An independent checker compares the algorithm with direct minimal-common-
+ancestor enumeration on every topologically ordered DAG on at most five
+vertices, as well as the sharp family for $3\leq n\leq12$.  It checks every
+inclusion-minimal witness in these graphs, both source modes, and all small
+mask instances.  These finite checks support the implementation; they do not
+prove the universal theorems.
+
+This remains a draft partial answer.  General minimum-witness optimization
+remains NP-hard by the cited source theorem; our mask parameter can be large.
+We do not settle the parameterized complexity in overlap number, give a
+polynomial algorithm for all DAGs, or claim novelty for the source's spectrum
+lemma.  No Lean compilation, kernel audit, Comparator execution, Palomar
+submission, human review, or publication acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{LH25} A. Lindeberg and M. Hellmuth.
+Simplifying and Characterizing DAGs and Phylogenetic Networks via Least
+Common Ancestor Constraints. \emph{Bulletin of Mathematical Biology}
+87 (2025), 44. \href{https://doi.org/10.1007/s11538-025-01419-z}{doi:10.1007/s11538-025-01419-z}.
+\bibitem{HL26} M. Hellmuth and A. Lindeberg.
+Characterizing and transforming DAGs within the $\mathcal I$-lca framework.
+\emph{Discrete Applied Mathematics} 378 (2026), 584--593.
+\href{https://doi.org/10.1016/j.dam.2025.08.037}{doi:10.1016/j.dam.2025.08.037}.
+Author version: \href{https://arxiv.org/abs/2411.14057}{arXiv:2411.14057v2}.
+\bibitem{HLM26} M. Hellmuth, A. Lindeberg and V. Moulton.
+Regularizing and Normalizing DAGs and Phylogenetic Networks.
+\emph{Bulletin of Mathematical Biology} 88 (2026), 209.
+\href{https://doi.org/10.1007/s11538-026-01783-4}{doi:10.1007/s11538-026-01783-4}.
+\end{thebibliography}
+\end{document}

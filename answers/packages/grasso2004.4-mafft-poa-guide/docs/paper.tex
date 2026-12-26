@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Feeding MAFFT guide trees to progressive partial-order alignment}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine the MAFFT guide-only procedure with the graph-merging
+phase of Progressive POA. Every rooted binary guide on \(n\) input
+sequences has a representation by exactly \(n-1\) ranked leaf pairs
+in the existing POA score format. We prove that these pairs realize
+the specified guide even when the aligner automatically adds low-priority
+adjacent pairs. An adapter runs both published programs without
+patches and verifies the executed merge schedule.
+\end{abstract}
+
+\section{Question and interface}
+
+Grasso and Lee \cite[pp.~1554--1555]{grasso} propose using the MAFFT
+guide-tree method with their progressive partial-order aligner.
+Their Methods (p.~1547, Fig.~1) specify one graph for each leaf and
+one graph-to-graph merge for each internal guide node. The original
+guide used pairwise similarity scores and agglomerative
+nearest-neighbor clustering. MAFFT computes fast guides from unaligned
+proteins using word-based distances \cite{katoh}, and PartTree
+\cite[Sec.~2]{parttree} recursively clusters large datasets using
+representatives. MAFFT 7 can write these trees without aligning
+the sequences \cite{guideout}. The guide contains sequence indices,
+possibly followed by original labels, and may contain branch lengths.
+Only its rooted binary merge order enters our adapter.
+
+The upstream POA 2.0 command \texttt{-read\_pairscores} accepts rows
+containing two names and a numerical score \cite{poacode}.
+Its implementation sorts scores in decreasing order, looks up the
+current components of the endpoints, and merges them if they are
+distinct. The smaller input index represents the merged component.
+The code also inserts absent adjacent-index pairs with a score lower
+than any supplied score. We use this precise sorting behavior
+from \texttt{read\_seqpair\_scorefile} and
+\texttt{buildup\_progressive\_lpo} in \texttt{buildup\_lpo.c}.
+
+\section{Sparse encoding}
+
+Let \(T\) be a rooted full binary tree with \(n\ge1\) distinct
+leaf indices. Assign to each node \(u\) the representative \(r(u)\)
+given by the least descendant leaf index. Choose the left-to-right
+postorder of the internal nodes \(u_1,\ldots,u_{n-1}\). If \(a_j,b_j\)
+are the children of \(u_j\), emit the row
+\[
+     \bigl(r(a_j),r(b_j),\,n-j\bigr).
+\]
+The ranking fixes all merge ties, while arguments inside each merge
+follow the pinned POA convention of the least input index first.
+The tree is an unordered guide schedule once a postorder is chosen.
+The adapter passes only the ranked pairs to POA. The pinned release
+parses these ranks as doubles, and the positive integer ranks are
+exactly representable throughout the adapter's signed-integer
+\(n^2\) allocation range.
+
+\begin{theorem}
+Start with singleton components and process the emitted pairs by
+descending score. The successful merges are exactly the indicated
+child-subtree joins in the stated postorder. Appending any pairs on
+the same leaf set with scores at most zero does not change the
+successful merge sequence. At least \(n-1\) successful pair operations
+are necessary to form a single component.
+\end{theorem}
+
+\begin{proof}
+Suppose all earlier joins have been executed. The two children of
+\(u_j\) have already been processed if internal, and otherwise
+are singleton leaves. Their two leaf sets are still individual
+components. Any earlier node is a descendant of one child or lies
+in a disjoint subtree, since every ancestor of \(u_j\) occurs later.
+The representatives thus lie in exactly the two intended components.
+Processing the row merges these components. The newly computed
+representative is the least among their leaves. This supplies the
+inductive invariant. After the root row, all leaves belong to one
+component and lower-scoring pairs have no effect. Each successful
+row reduces the number of components by one, so at least \(n-1\)
+are required.
+\end{proof}
+
+Each subtree's representative can be propagated in a single
+postorder pass. The encoding, as a list of leaf pairs and scores,
+uses \(O(n)\) words and work when the indexed tree is given.
+Parsing and writing take time linear in the input and output
+text for bounded-size indices, in addition to the two tools'
+work. The actual guide and graph alignment algorithms retain
+their own costs. In particular the stock POA version allocates
+a quadratic score-array capacity, linearly searches names during
+score parsing, and scans all labels when updating components.
+The encoder removes all pairwise sequence alignments in the
+default score generation, and avoids supplying or computing a
+dense alignment-score matrix. It supplies no subquadratic
+memory bound for the executable.
+
+\section{Integration and checks}
+
+The reference adapter writes private identifiers \(q_1,\ldots,q_n\),
+invokes MAFFT \texttt{--retree 0 --treeout}, reads standard MAFFT or
+PartTree leaf indices, and checks that each input index occurs once.
+It then invokes stock POA in global progressive mode with the ranked
+file. It checks the join trace against the expected representative
+pairs, and verifies that stripping output gaps gives every input
+sequence in its original order. The delivered FASTA restores the
+original headers. The adapter targets ungapped proteins over the
+standard twenty-residue alphabet and the two pinned executables.
+
+The finite checker compares exact clade sequences from sparse and
+dense pair lists over ordered binary guides with distinct labels and
+larger sampled trees. The native POA trace is compared with the
+recursive child-clade oracle on artificial inputs. The benchmark
+exercises the MAFFT modes and stock POA guide on synthetic families.
+Families at \(n=24,96,192\) derive from seeded 110-residue
+ancestors. The generator plants subtype changes, deletions, singleton
+insertions, and substitutions. Precision is the fraction of reported
+homologous residue pairs that share a planted coordinate. Recall is
+the fraction of true pairs recovered. For example, outcomes from the
+\(96\)-sequence lower-divergence dataset and the \(192\)-sequence
+higher-divergence dataset are summarized below. Complete times,
+precision and recall values are in \texttt{checks/benchmark.csv}.
+
+\begin{center}
+\begin{tabular}{rllrr}
+\toprule
+Sequences & Divergence & Guide & Precision & Recall\\
+\midrule
+96 & lower & stock POA & .926109 & .906050\\
+   &       & MAFFT six-mer & .959332 & .936446\\
+   &       & MAFFT PartTree & .955096 & .927962\\
+192 & higher & stock POA & .759475 & .741015\\
+    &        & MAFFT six-mer & .734980 & .690985\\
+    &        & MAFFT PartTree & .714508 & .647370\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both hybrids ran faster for the \(n=96,192\) families and
+slower for the \(n=24\) families in the recorded runs. Recovery
+depends on the guide and the dataset. The comparison uses artificial
+homology and the stock POA pairwise scores. Performance on biological
+families and the proposed hybrid of FFT segment matching and graph
+alignment remain open.
+
+\section*{Credits}
+Catherine Grasso and Christopher Lee proposed this hybrid.
+Kazutaka Katoh and collaborators developed MAFFT and PartTree.
+The-Anh Vu-Le directed this investigation.
+
+\begin{thebibliography}{9}
+\bibitem{grasso} C. Grasso and C. Lee.
+Combining partial order alignment and progressive multiple sequence
+alignment increases alignment speed and scalability to very large
+alignment problems. \emph{Bioinformatics} 20:1546--1556, 2004.
+\href{https://doi.org/10.1093/bioinformatics/bth126}{DOI}.
+\bibitem{katoh} K. Katoh et al.
+MAFFT: a novel method for rapid multiple sequence alignment based on
+fast Fourier transform. \emph{Nucleic Acids Res.} 30:3059--3066, 2002.
+\href{https://doi.org/10.1093/nar/gkf436}{DOI}.
+\bibitem{parttree} K. Katoh and H. Toh.
+PartTree: an algorithm to build an approximate tree from a large
+number of unaligned sequences. \emph{Bioinformatics} 23:372--374, 2007.
+\href{https://doi.org/10.1093/bioinformatics/btl592}{DOI}.
+\bibitem{guideout} MAFFT 7 documentation.
+\href{https://mafft.ddbj.nig.ac.jp/alignment/software/treeout.html}{Guide-only output}.
+\bibitem{poacode} POA 2.0 (20060928).
+\href{https://sources.debian.org/src/poa/2.0%2B20060928-7/buildup_lpo.c/}{Published source}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Predictive log loss with no common mechanism}
+\author{The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ordinary parameter-count AIC cannot approximate expected
+independent-replicate log loss for maximum likelihood under the
+unrestricted no-common-mechanism symmetric phylogenetic model.
+A constant site pattern forces all its fitted edge lengths to zero.
+At positive finite true edge lengths, the fitted probability of
+a nonconstant independent replicate of this site is then zero with
+positive probability. Restricting fitted lengths to a positive
+compact box makes the risk finite, but the discrepancy grows
+logarithmically as the lower bound decreases. In a compact model
+with one varying edge, even an arbitrary training-only statistic
+cannot uniformly estimate the risk from one pattern per site.
+Paired replicates give an exact observable correction.
+\end{abstract}
+
+\section{Prediction target}
+
+Steel~\cite{steel}, p.~104, asks whether the justification of Akaike's
+information criterion extends to no-common-mechanism (NCM) models.
+Tuffley and Steel~\cite{ts}, Section~6.1, Equation~(40), allow an independent edge
+parameter vector for each character on a common tree. We use a fixed
+known, finite unrooted phylogenetic tree \(T\), with at least two
+leaves and with every edge separating two nonempty leaf sets. There
+are \(d\) edges and \(r\ge2\) states. In units where fidelity
+\(x=e^{-t}\), the symmetric transition on an edge of length \(t\) is
+\[
+ K_x(u,v)=\frac{1-x}{r}+x\mathbf 1_{\{u=v\}}.
+\]
+Use the uniform root law. The full fitted model permits all
+\(x_e\in[0,1]\), including the two boundary laws. At each site,
+the pattern likelihood sums hidden states on this tree. Its
+maximum is attained by compactness.
+
+For true fixed site laws \(p_i\), sample independent patterns
+\(X_1,\ldots,X_n\), with \(X_i\sim p_i\), and fit each site by
+maximum likelihood on its own pattern. Write \(q_{i,X_i}\) for
+the fitted pattern law. Independently sample a fresh pattern
+\(Y_i\sim p_i\) at each \emph{same} site, with the same true
+parameter vector and a fresh root and transitions. The target,
+in negative log-likelihood units, is
+\[
+ R_n=\sum_{i=1}^n \mathbb E[-\log q_{i,X_i}(Y_i)].
+\]
+Using Akaike's parameter-count correction~\cite{akaike}, the estimate of \(2R_n\) would be
+\(-2\sum_i\log q_{i,X_i}(X_i)+2nd\).
+This design corresponds to an independent replicated alignment
+of the same site-specific processes. Prediction at a previously
+unseen site requires a rule for its unknown parameter. Pooling or
+integrating over a shared law defines a different prediction target.
+
+Holder, Lewis and Swofford~\cite{holder}, Theorem~1 and Appendix~A,
+compare numerical AIC values for CM and NCM with at least three
+characters. They explicitly flag the asymptotic assumptions on
+p.~478. The ranking calculation does not compute the risk above.
+Susko and Roger~\cite{sr} give examples of bias in AIC and study
+models partitioned by loci. Susko, Lanfear and Roger~\cite{slr},
+in \emph{Estimation of mAI and cAI} and
+\emph{Cross-Validation}, distinguish conditional and marginal
+prediction for partitions and mixtures. Their treatment of
+parameters shared across multiple sites does not provide a
+same-site replicate when a fixed parameter is fitted to a single
+pattern. The increasing parameter dimension here is of the
+incidental type of Neyman and Scott~\cite{ns}; see Scheffler,
+Murrell and Kosakovsky Pond~\cite{smkp} for its phylogenetic
+setting. The finite-sample optimism calculation below uses the
+covariance identity of Efron~\cite{efron}.
+
+\section{Failure in the native model}
+
+\begin{theorem}\label{thm:full}
+If each true edge length at each site is strictly positive and
+finite, the fitted full NCM model has \(R_n=+\infty\) for every
+\(n\ge1\), while ordinary AIC is finite for every training sample.
+On the compact fitting box \([\eta,L]^d\), for a fixed positive
+true vector with maximum below \(L\), the same-site one-pattern
+risk is at least \(c\log(1/(d\eta))\) for all sufficiently small
+\(\eta>0\), with \(c>0\) independent of \(\eta\).
+The per-site AIC contribution is bounded above uniformly in
+\(\eta\) for that true vector.
+\end{theorem}
+
+\begin{proof}
+For an all-\(a\) pattern its probability is bounded by the single
+leaf probability \(1/r\), attained by putting \(x_e=1\) on all edges.
+If any \(x_e<1\), choose two leaves whose path uses \(e\). Their
+joint law is a uniform first state followed by the kernel of
+fidelity equal to the product along the path. That product is
+less than one, so there is positive probability for the first
+leaf to be \(a\) and the second leaf to differ from \(a\).
+This makes the bound \(1/r\) strict. Thus every MLE for all-\(a\)
+has all lengths zero, giving probability zero to every nonconstant
+pattern. Under any strictly positive finite true vector both the
+constant training event and the nonconstant replicate event have
+positive probability. Independence proves infinite risk. All
+training pattern maxima are positive because the all-positive
+true law is among the fitting possibilities, so AIC is finite.
+
+For the compact case, generate an edge transition by copying
+the parent with probability \(x_e\), or cutting the edge and
+drawing a uniform state at the child with probability \(1-x_e\).
+Conditional on the cuts, each connected component receives
+an independent uniform state. If \(k\) components contain leaves,
+the probability of a specific constant pattern is \(r^{-k}\).
+Cutting any additional edge can only increase \(k\).
+It strictly increases \(k\) when all other edges copy, an event
+of positive probability on this box. Hence the likelihood of a
+constant pattern strictly increases in each edge fidelity and
+uniquely attains its maximum when every fitted length is \(\eta\).
+Under that fitted law, the probability of any particular
+nonconstant pattern is at most the mismatch probability of a
+leaf pair that differs in it. For a path of \(j\le d\) edges,
+this is \((1-1/r)(1-e^{-j\eta})\le d\eta\).
+The log-loss contribution from constant training and nonconstant
+replication is therefore at least
+\(c\log(1/(d\eta))\) where
+\(c=p(X=\text{all-}a)\,p(Y\text{ nonconstant})>0\).
+For small \(\eta\) the true vector lies in the fitting box.
+For every training pattern \(x\), the fitted negative log
+likelihood is at most \(-\log p(x)\), bounded over the finite
+pattern set. Adding \(d\) in the AIC half-scale preserves that
+uniform bound.
+\end{proof}
+
+\section{A finite strictly positive obstruction}
+
+Keep one edge free and all other lengths at fixed strictly
+positive finite values. Let the free edge fidelity \(\theta\)
+range over a closed interval \([a,b]\subset(0,1)\) with \(a<b\), and write
+\(p_\theta(x)=A_x+\theta B_x\) for the pattern law. Indeed, the
+edge kernel is affine and occurs once in each term of the
+likelihood summed over internal states. Every pattern has positive
+probability throughout the box. The edge is visible: the
+mismatch probability on any leaf path through it is affine
+with nonzero slope, from multiplicative path fidelities.
+Thus \(B\) is nonzero, and \(\sum_xB_x=0\).
+The following arguments also apply to any such finite positive
+affine family with nonzero \(B\).
+
+Put \(S=\{x:B_x>0\}\) and \(g(x)=\log p_b(x)-\log p_a(x)\).
+The maximum likelihood estimate is \(b\) on \(S\) and \(a\)
+otherwise, with the tie rule choosing \(a\).
+Use \(A(\theta)=E[-\log q_X(X)]\) for training loss and
+\(R(\theta)=E[-\log q_X(Y)]\) for replicate loss at the same
+\(\theta\), with \(X,Y\) independent.
+
+\begin{proposition}\label{prop:quadratic}
+The exact optimism on the negative log-likelihood scale is
+\begin{equation}\label{eq:cov}
+ \Omega(\theta)=R(\theta)-A(\theta)
+ = \operatorname{Cov}_{p_\theta}(\mathbf1_S(X),g(X)).
+\end{equation}
+It is a quadratic in \(\theta\) whose leading coefficient is
+\(-cD<0\), where \(c=\sum_{x\in S} B_x\) and
+\(D=\sum_x B_x g(x)\). Thus the AIC correction of one per
+site cannot be exact throughout any nondegenerate parameter interval.
+\end{proposition}
+\begin{proof}
+The log of the fitted probability at \(y\) after observing \(x\)
+is \(\log p_a(y)+\mathbf1_S(x)g(y)\).
+Training and replicate expectations differ exactly by the
+covariance in \eqref{eq:cov}. In that covariance the first
+expectation \(E[\mathbf1_Sg]\) is affine. The product of
+\(E[\mathbf1_S]\) and \(E[g]\) has leading coefficient \(cD\).
+The former slope \(c\) is positive because \(B\) has sum zero
+and is nonzero. The latter slope \(D\) is positive because
+\(g(x)\) has the sign of \(B_x\) wherever \(B_x\ne0\).
+Training loss is affine, so \(R\) has the same leading coefficient.
+\end{proof}
+
+\begin{theorem}\label{thm:unident}
+From one pattern per site, no estimator is uniformly consistent
+for the average expected replicate risk
+\(\overline R(\theta_1,\ldots,\theta_n)=n^{-1}\sum_i R(\theta_i)\)
+on this model. The worst-case mean absolute error is bounded
+below by a positive constant for every \(n\).
+\end{theorem}
+\begin{proof}
+Let \(m=(a+b)/2\) and choose \(0<h<(b-a)/2\).
+One parameter prior fixes every \(\theta_i=m\).
+The other independently chooses \(m-h\) or \(m+h\) at each
+site, with equal probabilities. Each prior gives the identical
+training law \(p_m^{\otimes n}\), by affinity.
+All parameter values are strictly inside the box.
+The mean target under the first prior is \(R(m)\)
+and under the second is \(R(m)-cDh^2\), by the quadratic
+formula. Write \(\Delta=cDh^2>0\).
+For any integrable statistic \(W\), its expected value is the
+same for both priors (also if it uses independent randomization).
+By Jensen's and the triangle inequalities its expected absolute
+errors under the two priors sum to at least \(\Delta\).
+These are averages of errors over deterministic site parameters.
+Thus the worst-case mean absolute error is at least \(\Delta/2\).
+A statistic with an infinite expected absolute error already
+satisfies the lower bound. Since the target is bounded on the
+compact box, clipping any candidate uniformly consistent
+estimator to a fixed bounded interval containing the target would
+imply uniformly vanishing mean absolute error. This contradicts
+the bound. The same argument applies to average optimism by
+replacing \(R\) with \(\Omega\).
+\end{proof}
+
+\section{Exact correction with paired replicates}
+
+\begin{proposition}\label{prop:paired}
+Let \(q_x\) be any rule fitting a strictly positive pattern law
+from one pattern \(x\). With independent \(X,Y\) from the same
+true site law, define
+\begin{align*}
+ A_2(X,Y)&=-\tfrac12\big(\log q_X(X)+\log q_Y(Y)\big),\\
+ C_2(X,Y)&=\tfrac12\big(\log q_X(X)+\log q_Y(Y)
+                     -\log q_X(Y)-\log q_Y(X)\big).
+\end{align*}
+Then \(A_2+C_2\) is unbiased for the independent-replicate risk
+of that rule, and \(C_2\) is unbiased for its optimism.
+For site-wise maximum likelihood \(C_2\ge0\).
+In the one-edge family \(C_2=(\mathbf1_S(X)-\mathbf1_S(Y))
+(g(X)-g(Y))/2\). Averaging over independent paired sites
+consistently estimates average risk if all possible fitted
+pattern probabilities have a common positive lower bound.
+\end{proposition}
+\begin{proof}
+The terms of \(A_2\) each have training expectation.
+The sum \(A_2+C_2\) is the average of two negative log losses,
+training on one pattern and testing on the other. Each has
+the targeted replicate expectation by independence and exchangeability.
+At a maximum the training log probability is at least its
+value using the other fitted law. The two such comparisons
+give nonnegative \(C_2\). Substitution of the endpoint rule
+gives its displayed one-edge form. For independent paired
+sites, if all fitted pattern probabilities are at least
+\(\lambda>0\), then \(A_2+C_2\in[0,-\log\lambda]\).
+The variance of the average is at most
+\((\log\lambda)^2/(4n)\). This proves consistency uniformly
+under the common probability bound.
+\end{proof}
+The result targets a fit using one observation per site. It
+requires a genuine replicate of the same site mechanism and does
+not replace the calculation by holdout of a different site or by
+treating dependent leaves as independent patterns.
+
+
+\section{A regime recovering the parameter-count correction}
+
+For two taxa with \(r=2\), the mismatch indicator is Bernoulli
+with parameter \(p=(1-x)/2\). Conditional on that indicator,
+the two possible patterns are uniformly distributed, contributing
+the same log-likelihood constant for every parameter.
+Take \(0<a<b<1/2\) and fit a separate \(p\in[a,b]\) at each
+site from \(m\) independent replicates of its process. Test
+on a fresh set of \(m\) replicates of that process. With \(K\)
+the training mismatch count, the maximum likelihood estimate
+is \(\widehat p=\operatorname{clip}(K/m,a,b)\). Put
+\(f_m(k)=\log(\operatorname{clip}(k/m,a,b)/
+[1-\operatorname{clip}(k/m,a,b)])\).
+
+\begin{proposition}\label{prop:rep-aic}
+If \(J\sim\operatorname{Bin}(m-1,p)\), the expected optimism for
+the \(m\)-replicate site is
+\[
+ \Omega_m(p)=mp(1-p)\,E[f_m(J+1)-f_m(J)].
+\]
+For any fixed compact subinterval of \((a,b)\),
+\(\Omega_m(p)\to1\) uniformly as \(m\to\infty\).
+This bound is uniform in the number of sites after taking mean
+optimism per site.
+\end{proposition}
+\begin{proof}
+The difference between the expected replicate negative log loss
+conditional on \(K\) and the training loss equals
+\((K-mp)f_m(K)\). The binomial identity
+\(E[Kf_m(K)]=mp\,E[f_m(J+1)]\) follows by summing over the
+\(m\) Bernoulli indicators and conditioning each to be one.
+Also \(E[f_m(K)]=pE[f_m(J+1)]+(1-p)E[f_m(J)]\).
+Subtracting gives the formula.
+
+The log odds is smooth with bounded derivative on \([a,b]\);
+its composition with clipping is Lipschitz. Thus the random
+difference multiplied by \(m\) is uniformly bounded.
+The two arguments \(J/m,(J+1)/m\) converge in probability to \(p\)
+uniformly over \(p\) by the binomial variance bound.
+On a compact subinterval of \((a,b)\) they avoid clipping
+with probability tending to one uniformly. By the mean-value
+theorem and uniform continuity, the scaled difference then
+converges in probability to \(1/[p(1-p)]\) uniformly.
+Boundedness gives uniform convergence of expectations.
+The claimed correction follows by multiplication by \(p(1-p)\).
+Averaging over different site parameters in the fixed subinterval
+cannot increase the maximum absolute error of this correction.
+\end{proof}
+
+The recovery is for the predictive target with \(m\) new
+replicates after fitting on \(m\) replicates at each site.
+Increasing only the number of sites in the original design
+leaves the number of replicates per fitted parameter at one.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{akaike} H.~Akaike, \emph{Information theory and an extension of the
+maximum likelihood principle}, in B.N.~Petrov and F.~Cs\'aki, eds.,
+Second International Symposium on Information Theory, Akad\'emiai
+Kiad\'o, Budapest (1973), 267--281.
+\href{https://www.ism.ac.jp/akaikememorial/english_papers-e.html}{Author bibliography}.
+\bibitem{steel} M.~Steel, \emph{Can we avoid SIN in the house of No Common
+Mechanism?}, Systematic Biology 60 (2011), 96--109.
+\href{https://doi.org/10.1093/sysbio/syq069}{doi:10.1093/sysbio/syq069}.
+\bibitem{ts} C.~Tuffley and M.~Steel, \emph{Links between maximum likelihood
+and maximum parsimony under a simple model of site substitution},
+Bulletin of Mathematical Biology 59 (1997), 581--607.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\bibitem{holder} M.T.~Holder, P.O.~Lewis and D.L.~Swofford, \emph{The Akaike
+information criterion will not choose the no common mechanism model},
+Systematic Biology 59 (2010), 477--485.
+\href{https://doi.org/10.1093/sysbio/syq028}{doi:10.1093/sysbio/syq028}.
+\bibitem{sr} E.~Susko and A.J.~Roger, \emph{On the use of information criteria
+for model selection in phylogenetics}, Molecular Biology and Evolution 37
+(2020), 549--562.
+\href{https://doi.org/10.1093/molbev/msz228}{doi:10.1093/molbev/msz228}.
+\bibitem{slr} E.~Susko, R.~Lanfear and A.J.~Roger, \emph{Comparing partition
+and mixture models with Akaike information criteria}, Systematic Biology 75
+(2026), 1207--1223.
+\href{https://doi.org/10.1093/sysbio/syag013}{doi:10.1093/sysbio/syag013}.
+\bibitem{ns} J.~Neyman and E.L.~Scott, \emph{Consistent estimates based on
+partially consistent observations}, Econometrica 16 (1948), 1--32.
+\href{https://doi.org/10.2307/1914288}{doi:10.2307/1914288}.
+\bibitem{smkp} K.~Scheffler, B.~Murrell and S.L.~Kosakovsky Pond,
+\emph{On the validity of evolutionary models with site-specific parameters},
+PLOS ONE 9 (2014), e94534.
+\href{https://doi.org/10.1371/journal.pone.0094534}{doi:10.1371/journal.pone.0094534}.
+\bibitem{efron} B.~Efron, \emph{The estimation of prediction error:
+Covariance penalties and cross-validation}, Journal of the American
+Statistical Association 99 (2004), 619--632.
+\href{https://doi.org/10.1198/016214504000000692}{doi:10.1198/016214504000000692}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: High-confidence expected rooted subtrees are NP-complete
+  description: A direct finite reduction from graph three-coloring to exact expected rooted-subtree
+    probabilities. It works at every confidence below one, with three-/six-leaf compatible queries,
+    active taxa, three prescribed values and a four-tree witness. Actual leaf restriction and
+    arbitrary candidate distributions are formalized.
+  authors:
+  - OpenAI ChatGPT
+  license: Apache-2.0
+  responsible_maintainers:
+  - vltanh
+classification:
+  arxiv:
+  - math.CO
+  - cs.CC
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C15
+  - 68Q17
+sources:
+- title: High-confidence expected rooted subtrees are NP-complete
+  authors:
+  - OpenAI ChatGPT
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/hardness-questions-20261129/ng2000.3-expected-subtrees
+  relationship: other
+  note: Accompanying draft docs/paper.pdf. Theorem 1, Lemmas 2-4 and Proposition 5 are finite
+    statements proved in the Lean project. The separately labeled classical complexity consequence
+    cites source hardness and standard rational-certificate arguments.
+- title: The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees
+  authors:
+  - Meei Pyng Ng
+  - Mike Steel
+  - Nicholas C. Wormald
+  id: doi:10.1016/S0166-218X(99)00160-2
+  type: article
+  location: https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/two-root.pdf
+  relationship: background
+  note: Section 4, page 234 asks the complexity of exact expected-subtree marginals bounded
+    below by a fixed confidence c. The c=1 endpoint is already known polynomial.
+  author_endorsement: not-contacted
+- title: Some simplified NP-complete graph problems
+  authors:
+  - Michael R. Garey
+  - David S. Johnson
+  - Larry Stockmeyer
+  id: doi:10.1016/0304-3975(76)90059-1
+  type: article
+  location: https://www.acs.uwinnipeg.ca/ychen2/journalpapers/Garey-Johnson-2maxsat.pdf
+  relationship: background
+  note: Classical graph-three-colorability hardness is invoked as an external complexity theorem;
+    it is not an axiom of the Lean project.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'Theorem 1: exact finite-list reduction for arbitrary complete-tree distributions.
+    Lemma 2: literal prune/suppress restriction up to child swaps. Lemma 3: Boolean block and
+    six-leaf conjunction semantics. Lemma 4: high-confidence moment equivalence and four-outcome
+    construction. Proposition 5: valid 3-/6-leaf queries, every taxon active, fixed confidence
+    values, joint compatibility, four-tree witnesses, exact witness taxon count and quadratic
+    input bound. Duplicate probabilities agree even up to child swaps. Complexity classes, polynomial
+    bit encodings, source hardness, rational LP certificates and the known c=1 algorithm are
+    external.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI ChatGPT
+    framework: OpenAI ChatGPT
+    tool_setup: Parallel research and formalization. One agent developed the probability/coloring
+      reduction and package; another constructed the actual finite-tree gadget semantics; a
+      third proved the generic restriction/isomorphism bridge and reviewed the manuscript; another
+      checked unordered duplicate-query consistency.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Continue selecting and strengthening theoretical hardness questions, prioritizing
+      older questions and throughput; provide a matching paper, verified Lean code and Palomar
+      package.
+  spend_usd: not tracked
+  notes: The independent Challenge intentionally contains 12 theorem placeholders. Proof libraries
+    and Solution have no admitted proofs. An execution-environment interruption occurred during
+    development; final verification was restarted after recovery.
+fidelity:
+  divergences: Finite probabilities are weighted lists over a generic linearly ordered field,
+    allowing repeated outcomes. The paper uses ordinary finite distributions, obtained by merging
+    equal outcomes. The construction emits a list of query records; duplicate values are proved
+    consistent even under child swaps. Display is proved equivalent to actual leaf deletion
+    and unary suppression. The main NP-completeness statement is an explicitly external complexity
+    corollary of the formal finite reduction; rational thresholds and the arbitrary-real promised-input
+    interpretation are distinguished.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI ChatGPT, separate agents
+  notes: 'Independent semantic review checked the exact equality formulation, gate extraction
+    at one common positive outcome, literal tree semantics, source model, fixed confidence interpretation,
+    four-support promise and NP certificate argument. No human line-by-line review or source-author
+    endorsement is recorded. Independent prune-based checks cover 10,395 seven-leaf binary trees
+    (99 separated), 18 exact rational four-tree distributions and 15,138 marginal equations,
+    joint compatibility, all-taxa activity and the K4 obstruction. See docs/lean-verification.log
+    and docs/comparator-log.txt for observed execution results; no Palomar submission is claimed.
+    Final verification compiled all ten library modules and both independent Palomar modules
+    with autoImplicit=false; the complete audit checked 486 library/Solution declarations and
+    found only the three standard Lean axioms. All 58 copied definitions and 12 statement headers/mappings
+    match. The normal comparator resolved dependencies and began the Challenge build, then stopped
+    before comparison with bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation
+    not permitted. No sandbox relaxation, comparator/NanoDa acceptance or submission is claimed.'
+alignment:
+  namespace: ExpectedSubtreesChallenge
+  statements:
+  - source: Theorem 1
+    lean: ExpectedSubtreesChallenge.main_reduction
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Lemma 2
+    lean: ExpectedSubtreesChallenge.literal_restriction
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Lemma 3
+    lean: ExpectedSubtreesChallenge.conjunction
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Lemma 4, reverse
+    lean: ExpectedSubtreesChallenge.boolean_extraction
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Lemma 4, forward
+    lean: ExpectedSubtreesChallenge.four_outcomes
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Proposition 5(2)
+    lean: ExpectedSubtreesChallenge.confidence_values
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Proposition 5(1,3)
+    lean: ExpectedSubtreesChallenge.input_promises
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Proposition 5(1), activity
+    lean: ExpectedSubtreesChallenge.active_taxa
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Proposition 5(4), support
+    lean: ExpectedSubtreesChallenge.four_tree_certificate
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Proposition 5(4), taxa
+    lean: ExpectedSubtreesChallenge.tree_size
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Proposition 5(5)
+    lean: ExpectedSubtreesChallenge.input_size
+    module: ExpectedSubtrees.Solution
+    status: proved
+  - source: Section 4, duplicate records up to child swaps
+    lean: ExpectedSubtreesChallenge.unordered_probabilities
+    module: ExpectedSubtrees.Solution
+    status: proved
+acknowledgements: 'Lean 4 and Mathlib. Original problem: Meei Pyng Ng, Mike Steel and Nicholas
+  C. Wormald. Classical source hardness: Garey, Johnson and Stockmeyer.'

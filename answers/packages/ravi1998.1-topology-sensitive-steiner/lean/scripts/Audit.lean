@@ -1,0 +1,48 @@
+import SteinerTopology.Solution
+
+/-! Kernel axiom audit. -/
+
+#print axioms SteinerTopology.Tree.sample_rep_mem
+#print axioms SteinerTopologyChallenge.sample_rep_mem
+#print axioms SteinerTopology.Tree.representative_injective
+#print axioms SteinerTopologyChallenge.representative_injective
+#print axioms SteinerTopology.Tree.sample_admissible
+#print axioms SteinerTopologyChallenge.sample_admissible
+#print axioms SteinerTopology.Tree.sample_bound
+#print axioms SteinerTopologyChallenge.sample_bound
+#print axioms SteinerTopology.Tree.exists_candidate_bound
+#print axioms SteinerTopologyChallenge.exists_candidate_bound
+#print axioms SteinerTopology.Tree.algorithm_bound
+#print axioms SteinerTopologyChallenge.algorithm_bound
+#print axioms SteinerTopology.Tree.algorithm_ratio
+#print axioms SteinerTopologyChallenge.algorithm_ratio
+#print axioms SteinerTopology.Tree.root_degree_range_ratio
+#print axioms SteinerTopologyChallenge.root_degree_range_ratio
+#print axioms SteinerTopology.path_coefficient_envelope
+#print axioms SteinerTopologyChallenge.path_coefficient_envelope
+#print axioms SteinerTopology.pathCoefficient_replicate
+#print axioms SteinerTopologyChallenge.pathCoefficient_replicate
+#print axioms SteinerTopology.Tree.edge_candidate_bound
+#print axioms SteinerTopologyChallenge.edge_candidate_bound
+#print axioms SteinerTopology.Tree.edge_algorithm_ratio
+#print axioms SteinerTopologyChallenge.edge_algorithm_ratio
+#print axioms SteinerTopology.Tree.adaptiveFactor_lt_two
+#print axioms SteinerTopologyChallenge.adaptiveFactor_lt_two
+#print axioms SteinerTopology.Tree.leaf_estimate
+#print axioms SteinerTopologyChallenge.leaf_estimate
+#print axioms SteinerTopology.Tree.adaptive_witness
+#print axioms SteinerTopologyChallenge.adaptive_witness
+#print axioms SteinerTopology.Tree.adaptive_candidate_bound
+#print axioms SteinerTopologyChallenge.adaptive_candidate_bound
+#print axioms SteinerTopology.Tree.adaptive_algorithm_bound
+#print axioms SteinerTopologyChallenge.adaptive_algorithm_bound
+#print axioms SteinerTopology.Tree.adaptive_algorithm_ratio
+#print axioms SteinerTopologyChallenge.adaptive_algorithm_ratio
+#print axioms SteinerTopology.Tree.adaptive_edge_candidate
+#print axioms SteinerTopologyChallenge.adaptive_edge_candidate
+#print axioms SteinerTopology.Tree.adaptive_edge_bound
+#print axioms SteinerTopologyChallenge.adaptive_edge_bound
+#print axioms SteinerTopology.Tree.adaptive_edge_guarantee
+#print axioms SteinerTopologyChallenge.adaptive_edge_guarantee
+#print axioms SteinerTopology.Tree.fan_gap
+#print axioms SteinerTopologyChallenge.fan_gap

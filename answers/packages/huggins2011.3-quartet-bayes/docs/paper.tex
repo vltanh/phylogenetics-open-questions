@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{proposition}{Proposition}
+\title{The quartet Bayes estimator is weighted quartet consensus}
+\author{Formal Phylogenetics project\\\small Literature and statement-fidelity note}
+\date{December 1, 2026}
+\begin{document}\maketitle
+Huggins et al.\ \cite[Example 2, Quartet puzzling, Discussion p.~538]{huggins}
+study a posterior on trees with a common set of $n\ge4$ taxa. They
+identify the quartet-distance Bayes estimator with maximum-weight
+compatible quartets and ask whether weights arising from a sample of
+complete trees make it easier. Two published results answer this
+computational question: an exact algorithm and an NP-hardness proof
+for these inputs.
+
+\section{Matching the objectives}
+For an unrooted tree $T$ write $Q(T)$ for its resolved quartets. Each
+quartet is an unordered partition of four distinct labels into two pairs.
+An edge of $T$ separates those pairs precisely when $T$ displays the quartet.
+A binary tree displays exactly $\binom n4$ quartets. Example~2 in
+Huggins et al.\ specifies loss as half the cardinality of the symmetric
+difference. The later squared-norm display in their quartet-puzzling
+section suppresses the factor $1/2$, with identical minimizers.
+
+Take a finite sample $T_1,\ldots,T_m$, $m\ge1$, with nonnegative
+weights $w_i$ summing to one. Put $p(q)=\sum_iw_i{\bf1}_{q\in Q(T_i)}$.
+\begin{proposition}
+For any candidate $S$ the expected quartet distance is
+\[
+R(S)=\tfrac12\left(|Q(S)|+\sum_iw_i|Q(T_i)|\right)-
+          \sum_{q\in Q(S)} p(q).
+\]
+For binary observations and binary output this becomes
+$\binom n4-\sum_{q\in Q(S)}p(q)$.
+\end{proposition}
+\begin{proof}
+The symmetric difference has size equal to the sum of the cardinalities
+less twice the intersection size. Interchanging the finite sums in the
+intersection term gives the asserted identity.
+\end{proof}
+A uniform sample supplies quartet weights as integer multiplicities up
+to a common factor. Every weighted quartet consensus instance specified
+by a list of binary input trees on the same labels is already such a
+sample. Conversely every such sample gives that instance without changing
+any tree. Hardness for arbitrary lists of incompatible quartets would
+not by itself yield the needed result for realizable weights.
+
+\section{Published answers and resolution conventions}
+Lafond and Scornavacca \cite[Theorem~4, Sec.~3]{lafond} prove NP-hardness
+on these complete binary tree profiles. On a list of $m$ trees, agreement at
+least $h$ is equivalent to empirical Bayes risk at most $\binom n4-h/m$.
+Mirarab et al.\ \cite[Sec.~2, Theorem~1]{astral} compute the maximum
+for an unweighted input list and a supplied family of allowed bipartitions.
+The contribution of each input tree is additive in their tripartition
+score, so multiplying it by $w_i$ gives the corresponding recurrence
+for a weighted sample. The family of all bipartitions gives a globally
+exact answer and has exponential size. Restricting the family to observed
+splits restricts the candidates. The journal treatment
+\cite{journal} gives an approximation scheme for agreements. A relative
+guarantee for that objective alone does not give the same relative
+guarantee on the complementary risk. A species-tree generative model is
+unnecessary for these objective identities.
+
+If all inputs are binary and a decision can be unresolved, Example~2
+charges zero for a matching resolution, one for a different resolution
+and $1/2$ for a four-set unresolved by the decision. For an equal
+mixture of the three binary quartet trees, the star has risk $1/2$,
+whereas each binary decision has risk $2/3$. The variable $|Q(S)|$
+explains why binary-output hardness does not alone settle this extension.
+The separate project manuscript \cite{penalty} treats $p=1/2$ in the
+arbitrary-output complexity problem, an unpublished claim. The catalogue
+rows \texttt{arabbaygi2015.6} and \texttt{davidson2015.9} identify the
+same published binary-profile hardness result.
+
+The Lean formalization proves the binary quartet count, the full objective
+identity, its binary specialization, and the four-leaf star loss using
+compatible edge splits. For the count, the $n-3$ nontrivial clades oriented
+away from an anchor form a maximal laminar family. Adding its singleton
+leaves and full ground set yields a binary hierarchy. Every four-set meets
+a separating split, and laminarity ensures that the resolution is unique.
+The finite checks evaluate the same risk by literal quartet restrictions.
+The Cyclic Ordering reduction and ASTRAL recurrence are cited results.
+The published authors retain credit for the binary formulation, algorithm,
+and hardness.
+\begin{thebibliography}{9}
+\bibitem{huggins} P.~M. Huggins et al., Bayes estimators for phylogenetic
+reconstruction, \emph{Syst. Biol.} 60 (2011), 528--540.
+\url{https://doi.org/10.1093/sysbio/syr021}
+\bibitem{lafond} M.~Lafond and C.~Scornavacca, On the weighted quartet
+consensus problem, CPM 2017, Theorem~4, pp.~28:1--28:18.
+\url{https://doi.org/10.4230/LIPIcs.CPM.2017.28}
+\bibitem{journal} M.~Lafond and C.~Scornavacca, On the weighted quartet
+consensus problem, \emph{Theor. Comput. Sci.} 769 (2019), 1--17.
+\url{https://doi.org/10.1016/j.tcs.2018.10.005}
+\bibitem{astral} S.~Mirarab et al., ASTRAL: genome-scale coalescent-based
+species tree estimation, \emph{Bioinformatics} 30 (2014), i541--i548.
+\url{https://doi.org/10.1093/bioinformatics/btu462}
+\bibitem{penalty} Formal Phylogenetics project, Quartet consensus with an
+unresolved-output penalty, unpublished catalogue package.
+\url{https://github.com/vltanh/phylogenetics-open-questions/tree/2b251263fd852bebe337fac1150d232635b4c5f3/answers/packages/lafond2019.3-unresolved-quartet-penalty}
+\end{thebibliography}
+\end{document}

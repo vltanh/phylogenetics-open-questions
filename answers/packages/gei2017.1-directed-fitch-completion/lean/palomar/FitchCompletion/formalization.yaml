@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Unweighted directed Fitch completion is hard even on tournaments"
+  description: >-
+    An exact reduction from tournament feedback vertex set to unweighted directed
+    Fitch arc addition. A transitive chain of M anchors yields cost between M p
+    and M p+n^2, where p is the source optimum. The finite proof includes arbitrary
+    marked-tree witnesses, explicit caterpillar realizations, source-solution
+    extraction, all thresholds, tournament preservation, exact vertex enumeration,
+    and an integer-scaled approximation transfer with arbitrarily small loss.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.CC", "math.CO", "q-bio.PE"]
+  msc2020: ["68Q17", "05C20", "92D15"]
+sources:
+  - title: "Unweighted directed Fitch completion is hard even on tournaments"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/gei2017.1-directed-fitch-completion"
+    relationship: other
+    note: "The accompanying docs/paper.tex and PDF; new finite reduction and approximation inequalities are formalized."
+  - title: "Reconstructing gene trees from Fitch's xenology relation"
+    authors: ["Manuela Geiss", "John Anders", "Peter F. Stadler", "Nicolas Wieseke", "Marc Hellmuth"]
+    id: "doi:10.1007/s00285-018-1260-8"
+    type: article
+    location: "Journal of Mathematical Biology 77 (2018), 1459-1491"
+    relationship: background
+    note: "Original directed Fitch model, recognition algorithm, and modification questions. Arc addition only is addressed here."
+    author_endorsement: not-contacted
+  - title: "Fitch Graph Completion"
+    authors: ["Marc Hellmuth", "Peter F. Stadler", "Sandhya Thekkumpadan Puthiyaveedu"]
+    id: "arxiv:2306.06878"
+    type: article
+    location: "https://arxiv.org/abs/2306.06878"
+    relationship: background
+    note: "Partial-relation satisfiability and weighted confidence optimization, distinguished from minimum unweighted arc addition."
+    author_endorsement: not-contacted
+  - title: "A 7/3-Approximation for Feedback Vertex Sets in Tournaments"
+    authors: ["Matthias Mnich", "Virginia Vassilevska Williams", "Laszlo A. Vegh"]
+    type: article
+    location: "ESA 2016, article 67; https://theory.stanford.edu/~virgi/fvsapprox.pdf"
+    relationship: background
+    note: "Primary account of source NP-completeness, APX-hardness, and Unique-Games inapproximability below two. These source facts are cited externally, never Lean axioms."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    The complete new finite reduction, including the exact marked-prefix semantics
+    of finite rooted trees, forward realization, arbitrary-witness extraction,
+    thresholds, tournament promise, vertex enumeration, and approximation-ratio
+    inequalities. Classical complexity classes, cited source hardness, and
+    conventional representation/runtime arguments remain external. The original
+    multi-part question is only partially answered: deletion and editing remain open.
+    The independent Challenge has eight intentional placeholders; the library and
+    Solution have no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT"]
+      framework: "OpenAI ChatGPT"
+      tool_setup: "Parallel research, mathematical review, core Lean proofs, independent literal-tree enumeration, and manuscript verification."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Prioritize longstanding hardness questions, strengthen in the original direction, and deliver matching Lean, paper and Palomar packages."
+  spend_usd: "not tracked"
+  notes: "The maintainer directed the research. AI systems wrote the proof and draft. No independent human endorsement is claimed."
+fidelity:
+  divergences: >-
+    Trees are represented by prefix-free leaf addresses and marked entering edges.
+    The root is the empty prefix and LCA is longest common prefix. Unary paths
+    are immaterial under contraction with the OR of their edge labels. Graphs
+    are explicit relations on finite sum types; source acyclicity is certified
+    by a natural topological rank. Arc costs use duplicate-free exhaustive
+    vertex enumeration. The paper explicitly separates the verified finite
+    mathematics from external complexity corollaries. No L-reduction is claimed.
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    All proof modules and independent Challenge/Solution statements compiled;
+    definition and statement copies checked. All 191 library/Solution declarations passed the standard-axiom audit,
+    and independent literal-tree enumeration passed. A fresh normal sandboxed
+    comparator run stopped before Challenge compilation because NETLINK_ROUTE
+    socket creation was not permitted. The exact log is included; no comparator
+    or NanoDa acceptance is claimed.
+    Independent human mathematical and publication-priority review remains pending.
+alignment:
+  namespace: "FitchCompletionChallenge"
+  statements:
+    - source: "Lemma 1: deepest marked ancestor and exact arc semantics"
+      lean: "FitchCompletionChallenge.deepest_mark_characterization"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Theorem 2: arbitrary-witness anchor-chain lemma"
+      lean: "FitchCompletionChallenge.anchor_chain"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Lemma 3: explicit forward realization and cost bound"
+      lean: "FitchCompletionChallenge.forward_realization"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Theorem 2: source extraction from every completion"
+      lean: "FitchCompletionChallenge.completion_extract"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Theorem 4: all-threshold reduction equivalence"
+      lean: "FitchCompletionChallenge.reduction_iff"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Theorem 4: tournament input promise"
+      lean: "FitchCompletionChallenge.tournament_input"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Theorem 4: exact, complete, duplicate-free vertex enumeration"
+      lean: "FitchCompletionChallenge.vertex_certificate"
+      module: "FitchCompletion.Solution"
+      status: proved
+    - source: "Corollary 6: finite approximation-transfer inequality"
+      lean: "FitchCompletionChallenge.approximation_ratio"
+      module: "FitchCompletion.Solution"
+      status: proved
+acknowledgements: "Lean4 and its standard distribution."

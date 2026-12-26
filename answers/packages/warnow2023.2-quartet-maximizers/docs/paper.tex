@@ -1,0 +1,726 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\title{The maximum quartet support trees of a WERN network}
+\author{Formal Phylogenetics project}
+\date{December 15, 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can quartet amalgamation recover the genetic tree before adding
+contacts? For the distinct quartet set of Warnow, Evans and Nakhleh,
+the answer depends on the amalgamation rule. On a level-1 network
+with eleven leaves, every execution of the 2014 Quartet FM rule
+with score \(s-v\) fails even to produce a tree extendible to
+the true unmarked network. A polynomial-time rule using tests on
+six leaves recovers both the genetic tree and the contact locations
+without a supplied scaffold. Under the QTC support guarantee their
+respective success probabilities tend to zero on the example and
+to one throughout the model. For vertex-disjoint cycles of length
+\(\ell\ge6\), each cycle contributes \(\binom{\ell-1}{2}-1\)
+independent maximum-support choices. Under uniform selection the
+chance that edge addition can recover the unmarked network is at
+most \((4/9)^k\) for \(k\) cycles.
+\end{abstract}
+
+\section{Question and model}
+
+Warnow, Evans and Nakhleh~\cite[Sections 5--6, pp.~10--11 of
+arXiv v2]{wern} propose first amalgamating the quartet set returned by
+QTC into an unrooted genetic tree and then adding contact edges.
+They name ASTRAL, Quartets MaxCut, and Quartet FM as candidate tree
+estimators. The open consistency question is \texttt{warnow2023.2}.
+The proposal leaves the amalgamation rule open. We ask both
+whether the proposal guarantees consistency and whether a
+consistent implementation exists. We use the set objective
+\(\lvert Q\cap Q(T)\rvert\) described there. Contact addition
+means subdividing edges of the inferred tree and joining the
+subdivision points, preserving the inferred tree on deletion of
+the added edges. We seek unrooted topologies with labelled leaves.
+Neither ancestral directions nor a root are part of the target.
+
+The starting network comes from a rooted binary genetic tree by
+subdividing contemporaneous branches and joining the distinct
+subdivision points by bidirectional contacts. The cycles are
+vertex-disjoint. After suppressing the root, each cycle has at
+least six vertices and each cycle vertex has one incident edge
+outside the cycle.
+Each cycle contains one contact edge, and its two endpoints are the
+bottom vertices. A character may ignore a contact or borrow in
+either direction along it, in the latter case replacing the
+receiving endpoint's genetic parental edge. The set \(Q(N_r)\)
+contains the quartets of the resulting rooted trees after unrooting
+and suppressing degree-two vertices. We use \(Q=Q(N_r)\) throughout
+the exact combinatorial argument. By Theorem~1 of
+Warnow, Evans and Nakhleh, the QTC input set equals \(Q\) with
+probability tending to one in the WERN 2023 model, with known
+homoplastic states and positive probability of witnessing each
+displayed quartet. All statistical claims use that guarantee.
+Each quartet counts once, regardless of how often QTC observes it.
+
+Let \(S\) be the unrooted tree formed by contracting each cycle to a
+vertex, retaining all cut edges. A port at a contracted vertex is an
+incident edge, or equivalently the component of leaves reached by
+that edge. A local quartet uses one representative leaf from each
+of four distinct ports. Suppressing paths outside the cycle gives
+a quartet on the four port labels, independently of the choice of
+representatives. At non-cycle internal vertices \(S\) has degree
+three. Its other internal vertices are the contracted cycles.
+
+The SN-tree method of Gambette, Berry and Paul~\cite[Section 6]{gbp}
+determines cut splits for dense quartet sets. Their cycle-reconstruction
+algorithm takes the full unrooted-network quartet system \(Q(N)\).
+The WERN system \(Q(N_r)\) is generally smaller. Warnow, Evans and
+Nakhleh~\cite[Section 3.2.2, Lemma 1 and Theorem 2]{wern} show how to
+recover cycles and their bottom vertices from this smaller support.
+Warnow, Tabatabaee and Evans~\cite[Lemma 1 and Theorem 3]{snp}
+give the conflict criterion for rooted-display support and prove
+that the unmodified Gambette algorithm fails on this input when
+a cycle has length at least five. The genetic tree follows from
+QBTE's reconstructed network by removing the recovered contact
+edges. Here we classify binary
+tree outputs, exhibit a failure of amalgamation and derive a local
+selector within the maximum-support objective.
+
+\subsection*{Quartet representation}
+
+For \(n\ge4\) we identify a binary tree with its full quartet
+profile. To justify this representation, a quartet \(ab\mid cd\)
+means the paths \(ab\) and \(cd\) are vertex disjoint, equivalently
+some edge separates the pairs. A binary tree gives one resolution
+of each four-set. The relation is symmetric within and between
+pairs and satisfies saturation. For a fifth label \(x\),
+\[
+ ab\mid cd\quad\Longrightarrow\quad ab\mid cx\ \text{or}\ ax\mid cd.
+\]
+Indeed \(x\) lies on one side of a separating edge.
+
+Conversely these conditions suffice. Fix \(r\) and maximize
+\(\lvert A(a,b)\rvert\) over distinct \(a,b\ne r\), where
+\(A(a,b)=\{z:ab\mid rz\}\) on distinct labels. If \(ax\mid rb\)
+holds, saturation applied to \(ab\mid rz\) gives \(ax\mid rz\)
+for every \(z\in A(a,b)\), since \(ab\mid rx\) is excluded.
+Then \(A(a,x)\) also contains \(b\), contradicting maximality.
+The other alternative follows by symmetry, so \(ab\mid rx\)
+holds for every remaining \(x\). For distinct \(c,d\) outside
+\(\{a,b,r\}\), saturate \(ab\mid cr\) with \(d\) and \(ab\mid dr\)
+with \(c\). Failure of \(ab\mid cd\) would force both \(ad\mid cr\)
+and \(ac\mid dr\). Thus \(a,b\) always pair together. In a
+realizing tree this forces a cherry, since distinct neighbors would
+give off-path leaves at both ends of the path and hence a contrary
+resolution. Delete \(b\), recurse down to the three-leaf star and
+restore the cherry at \(a\). Single occurrences of \(a\) and \(b\)
+are interchangeable by saturation, as the alternative separates
+the pair. This proves existence and uniqueness and gives a polynomial
+construction. The Lean implementation uses a finite simple tree
+with \(2n-2\) vertices and counts each resolution once by ordering
+each pair and then the pairs by first label.
+
+\section{Exact local maximizers}
+
+Choose one cycle of length \(\ell=m+2\) and write its cyclic
+port order as \(a,c_1,\ldots,c_m,b,a\), with contact edge \(ba\),
+where \(m\ge4\). Write \(C(x_1,\ldots,x_k)\) for the unrooted
+caterpillar in that order. Leaves \(x_1,x_2\) form one end
+cherry and \(x_{k-1},x_k\) form the other. A cherry is a pair
+of leaves sharing an adjacent internal vertex. For four labels
+in the displayed order, the quartet groups the first two and
+last two. The genetic tree on the ports is
+\(C(a,c_1,\ldots,c_m,b)\). Borrowing in the two directions
+gives \(C(a,b,c_1,\ldots,c_m)\) and \(C(c_1,\ldots,c_m,a,b)\).
+Indeed the receiver moves from its genetic end to the opposite
+bottom port, where the two bottom leaves form a cherry. Since
+all other cycles are attached through cut edges, their resolutions
+do not affect these local quartets.
+
+\begin{lemma}\label{lem:localq}
+For \(i<j<k\), the local support on the ordinary leaves
+\(c_i,c_j,c_k\) and a single bottom leaf \(x\) consists of
+\(xc_i\mid c_jc_k\) and \(c_ic_j\mid c_kx\).
+For \(i<j\), the support on \(a,b,c_i,c_j\) consists of
+\(ac_i\mid c_jb\) and \(ab\mid c_ic_j\).
+On four ordinary leaves the support is the singleton given by
+\(C(c_1,\ldots,c_m)\).
+\end{lemma}
+\begin{proof}
+Restrict the three orders above to the four specified leaves and
+group the first pair and the last pair. In the first case the genetic
+tree places \(x\) at one end and one borrow places it at the other.
+In the second case the genetic order places \(a\) first and \(b\)
+last, whereas either borrow places them together.
+\end{proof}
+
+The \emph{gap} with index \(i\in\{1,\ldots,m-1\}\) in
+\(C(c_1,\ldots,c_m)\) is the edge at which a new leaf would
+be inserted to occur between \(c_i\) and \(c_{i+1}\).
+The first gap is the pendant edge at \(c_1\), the last gap
+the pendant edge at \(c_m\), and the other gaps form the internal spine.
+Attaching a leaf to an edge means subdividing the edge and attaching
+the new leaf at its subdivision vertex.
+
+\begin{theorem}\label{thm:local}
+The binary trees with all their quartets in the local support
+are in bijection with the following choices.
+\begin{enumerate}
+\item Attach \(a\) in gap \(p\) and \(b\) in gap \(q\), where \(p<q\).
+\item In a single gap attach \(a\) and then \(b\) at distinct
+subdivision vertices, in that order along the path.
+\item In a single gap attach a cherry with leaves \(a,b\).
+\end{enumerate}
+Their number is \(\binom{\ell-1}{2}-1\).
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:localq}, the restriction to the ordinary leaves
+has the same full quartet set as \(C(c_1,\ldots,c_m)\), so equals it.
+Keep just one bottom leaf \(x\). If its attachment edge is the
+pendant edge at \(c_j\) for \(1<j<m\), then for \(i<j<k\) the
+restriction is \(xc_j\mid c_ic_k\), which is forbidden.
+Every other edge is a gap and yields only permitted quartets with
+a single bottom leaf. Therefore each bottom leaf projects to a gap
+when the other bottom leaf is deleted.
+
+When the two gaps are distinct the attachments are independent.
+If \(a\)'s gap lies after \(b\)'s, choose ordinary leaves
+before both gaps and after both gaps. The resulting quartet pairs
+\(b\) with the earlier ordinary leaf and \(a\) with the later one,
+so it is forbidden. If \(a\)'s gap lies before \(b\)'s, a quartet
+with both bottom leaves either places those two together as a pair
+or pairs \(a\) with the earlier ordinary leaf, as required.
+
+For a common gap the minimal connecting subgraph from its two endpoints
+to \(a,b\) has exactly three binary possibilities. There can be two
+subdivision vertices in either order or a single subdivision vertex
+with an attached cherry. The order \(b\) before \(a\) is forbidden
+on the quartet with the two ordinary leaves adjacent to the gap.
+The other two possibilities satisfy all quartets with both bottom
+leaves by Lemma~\ref{lem:localq}.
+
+All listed constructions are distinguished by the two one-bottom
+restrictions or, when the gaps agree, by the quartet using the two
+ordinary leaves adjacent to the gap. Hence the number of choices is
+\[
+ \binom{m-1}{2}+2(m-1)=\binom{\ell-1}{2}-1.
+\]
+\end{proof}
+
+An equivalent way to read the gaps from quartets is to anchor at
+\(u=c_1\) and \(v=c_m\). A label off the path \(uv\) projects to
+the point where its branch joins that path. For distinct interior
+labels \(x,y\), projection of \(x\) precedes that of \(y\) exactly
+when \(ux\mid yv\) holds. The projections coincide exactly when
+\(uv\mid xy\) holds. The ordinary projections increase strictly.
+Lemma~\ref{lem:localq} forbids a bottom label from tying an
+interior ordinary label and forbids \(b\) from preceding \(a\).
+The comparisons with the interior ordinary labels therefore
+identify each gap. Only the two bottom labels can tie, which
+means a cherry. These comparisons determine all quartets by
+sorting the projections and keeping tied labels paired. In
+relational terms, saturation gives transitivity of the anchored
+comparisons. If \(ux\mid yv\) and \(uy\mid zv\), saturating
+with \(z\) and \(x\), respectively, forces \(ux\mid zv\) by
+uniqueness of resolutions. To remove an anchor, two instances
+of \(ab\mid cr,ab\mid dr\) imply \(ab\mid cd\) by the argument
+above. This recovers the same ordered placements directly in the
+quartet representation.
+
+\section{Global support and tie-breaking}
+
+\begin{theorem}\label{thm:global}
+Every maximum-support binary tree refines \(S\). Its local
+resolutions are exactly the choices of Theorem~\ref{thm:local},
+made independently for every cycle \(\gamma\). The maximum support
+is \(\binom{n}{4}\) on \(n\) leaves and its number of maximizers is
+\[
+ \prod_{\gamma} \left(\binom{\ell_\gamma-1}{2}-1\right).
+\]
+\end{theorem}
+\begin{proof}
+Each binary tree displays one quartet per four-set. The genetic
+tree attains the upper bound because it is among the contained
+trees. Thus a maximizer displays only quartets in the input.
+
+For any cut-edge split \(A\mid B\), every quartet with two leaves
+on each side is unique and displays that split, since the cut edge
+survives every choice of contacts. Any maximizer must display
+each of these quartets, and hence realizes the split. In a tree,
+if the connecting hulls of \(A\) and \(B\) intersect at a vertex,
+some path between a pair in \(A\) meets a path between a pair in
+\(B\), contradicting the quartet condition. When either side is a
+singleton the split is pendant. Otherwise the disjoint hulls are
+separated by an edge. Thus the maximizer contains every split of
+\(S\), and these splits characterize its being a refinement of
+\(S\) by the tree split representation. Only the cycle vertices of
+\(S\) can be refined.
+
+A four-set whose restriction to \(S\) is resolved has that quartet
+in every refinement and hence in \(Q\). If its restriction to
+\(S\) is unresolved there is exactly one vertex where the four paths
+lead through four distinct ports. This is a cycle vertex. The
+four-set is governed by its local support, and by no other local
+resolution. Gluing the permitted trees into \(S\) independently
+therefore gives all global maximizers. The splits introduced
+inside different cycle vertices are distinct, so the local
+counts multiply. Equivalently, one can restrict a maximizing
+profile to one sample per port. Replacing any sample by a leaf in
+the same port preserves its resolution against three other ports
+because the port split is forced. Thus the full profile is exactly
+the union of the resolved scaffold quartets and the lifts of the
+sampled profiles. This is the representation used in the
+formal proof.
+\end{proof}
+
+In particular uniform selection from the maximizers on exact
+support returns the genetic tree with probability equal to the
+reciprocal of the product in Theorem~\ref{thm:global}.
+
+\begin{theorem}\label{thm:obstruction}
+On the single six-cycle, there is a maximum-support tree which
+cannot be completed to the true network by subdividing its edges
+and adding a single edge, even if the added edge is unmarked
+in the requested output. An exact maximum-support rule with
+uniform tie-breaking on exact support returns the genetic tree
+with probability \(1/9\).
+\end{theorem}
+\begin{proof}
+Take the common-gap cherry in gap \(2\) of \(C(c_1,c_2,c_3,c_4)\).
+This tree has three cherries \(ab,c_1c_2,c_3c_4\) and is a maximizer
+by Theorem~\ref{thm:local}. If it could be extended as stated,
+deleting the added edge from the unmarked six-cycle network and
+suppressing degree-two vertices would produce the three-cherry
+tree. Every cycle-edge deletion instead leaves a path with the
+six pendant leaves, giving a caterpillar with two cherries.
+The added edge must be a cycle edge since the pre-addition graph
+is a tree. This proves the contradiction. The local count is nine
+and precisely one choice gives the genetic tree.
+\end{proof}
+
+For a sample of size \(t\), let \(E_t\) denote exact input
+and \(G_t\) genetic recovery. Under uniform selection on \(E_t\),
+\(\Pr(E_t\cap G_t)=\Pr(E_t)/9\). The remaining mass
+\(\Pr(E_t^c\cap G_t)\) lies between zero and \(1-\Pr(E_t)\).
+Thus
+\[
+ \left|\Pr(G_t)-1/9\right|\le 1-\Pr(E_t).
+\]
+The QTC guarantee gives \(\Pr(G_t)\to1/9\).
+
+\subsection*{How often can edge addition succeed?}
+
+Write \(D(\ell)=\binom{\ell-1}{2}-1\), and let \(B(6)=4\) and
+\(B(\ell)=3\) for \(\ell\ge7\). Exactly
+\(\prod_\gamma B(\ell_\gamma)\) of the maximizing trees can be
+completed to the true unmarked network by subdividing edges and
+adding the required contacts. Consequently the probability that
+such a completion is possible under uniform tie breaking on exact
+support is
+\[
+ \prod_\gamma \frac{B(\ell_\gamma)}{D(\ell_\gamma)}.
+\]
+This is an upper bound on success even for a completion procedure
+that knows the target graph. It tends to zero as the length of any
+one cycle tends to infinity or as the number of cycles tends to
+infinity, since each factor is at most \(4/9\).
+
+\begin{proof}
+First consider one cycle in the order
+\(a,c_1,\ldots,c_m,b\). Deleting a cycle edge gives a caterpillar
+in the cyclic order starting just after that edge. Removing \(ba\),
+\(ac_1\) or \(c_m b\) gives the genetic and the two borrowing
+profiles. These are distinct by their bottom attachments and all
+fit the support.
+
+Suppose the removed edge is \(c_i c_{i+1}\). The resulting ordinary
+order is the rotation with the final \(m-i\) labels first.
+If either block has at least three labels, choose three there and
+one in the other block. The rotation exchanges the blocks on this
+four-set, changing its pairing. The support on ordinary leaves
+has only the original pairing. This excludes the cut. The remaining
+case has \(m=4\) and \(i=2\). Reversal and exchange within the end
+cherries convert \(C(c_3,c_4,b,a,c_1,c_2)\) to
+\(C(c_1,c_2,a,b,c_3,c_4)\). This is the distinct ordered placement
+in the middle gap, hence it fits. In particular an interior gap
+bearing the bottom cherry never occurs among the deletions.
+
+For the whole network, deleting the added edges must give a spanning
+tree before the suppression of subdivision vertices. No bridge can
+be deleted, and one edge must be deleted on every cycle. Conversely,
+each choice of one edge per cycle leaves a spanning tree. The
+endpoints of the deleted edges have degree two, and suppression can
+be reversed by subdivision, including when two endpoints suppress
+onto the same edge. Each such tree resolves the scaffold by its
+local caterpillars. The independent choices and their distinctness
+follow from Theorem~\ref{thm:global}. Dividing by the number of
+maximizers gives the probability.
+\end{proof}
+
+\section{Direct recovery from the quartet set}
+
+Call \(abcd\) a conflict, written \(H(abcd)\), if \(Q\) contains
+at least two resolutions on those labels. A repeated label makes
+the test false. Call an ordered tuple \(x,y,i,j,k,l\) a panel if
+\[
+\begin{gathered}
+ H(xyij),\quad H(xijk),\quad H(yijk),\quad H(xijl),\quad
+ H(yijl),\quad H(xikl)\\
+ \text{all hold, and }\ H(ijkl)\ \text{is false}.
+\end{gathered}
+\]
+The following algorithm uses only membership queries to \(Q\).
+Keep each quartet in \(Q\) on a set without conflict. For every
+panel, mark the following additional resolutions, keeping only
+those in \(Q\).
+\begin{enumerate}
+\item Mark \(xi\mid yj\).
+\item Mark \(xi\mid jk\) if both \(xi\mid yj\) and \(xi\mid yk\)
+belong to \(Q\).
+\end{enumerate}
+Amalgamate the retained resolutions by cherry reduction.
+For the contact step let
+\[
+ B(x;i,j,k)=\{z:\neg H(xijz),\ \neg H(xikz),\ \neg H(xjkz)\}.
+\]
+For every panel record the pair \(B(x;i,j,k),B(y;i,j,k)\).
+Each recorded set indicates the leaf side of an oriented tree edge.
+Identify pairs up to exchange and remove duplicates.
+
+\begin{theorem}\label{thm:select}
+On exact support the retained resolutions form the genetic tree
+profile. It is the unique maximum-support profile selecting the
+smallest gap for \(a\) and the largest gap for \(b\) at every
+cycle in the orientation of Lemma~\ref{lem:localq}. The pairs
+recorded by the algorithm are precisely the paired bottom port
+blocks. This gives polynomial-time consistent estimation of the
+genetic tree and the unrooted contact-marked network.
+\end{theorem}
+\begin{proof}
+A conflict requires four distinct ports at a common cycle vertex
+of \(S\) by Theorem~\ref{thm:global}, with at least one bottom
+port by Lemma~\ref{lem:localq}. Conversely these conditions suffice.
+The vertex is the median of any three of the labels, the unique
+common point of their pairwise paths. Thus conflicts sharing three
+labels have the same vertex. Starting with \(xyij\), the tests
+on \(xijk,yijk,xijl,yijl\) each share a triple with it. The test
+on \(xikl\) shares a triple with \(xijk\). Together these tests
+separate every pair of the six labels at that vertex. Since
+\(ijkl\) has no conflict, its ports are ordinary. Hence \(x,y\)
+are bottom representatives. Conversely any such choice gives a
+panel.
+
+On a conflicting four-set containing both bottom ports, exactly
+one supported split separates them. It is genetic and can be
+marked by the first rule using any two further ordinary ports.
+On one containing only \(x\) from the bottom pair, orient the
+ordinary order from \(x\) toward the other bottom \(y\). Then
+\(xi\mid yj\) is supported exactly when \(i\) precedes \(j\).
+The second rule therefore marks precisely the split pairing \(x\)
+with the earliest ordinary label. Every such four-set can be
+extended by \(y\) and a spare ordinary port since \(m\ge4\).
+Together with the singleton resolutions this proves genetic
+recovery. The opposite extreme gaps give exactly the genetic
+order. Uniqueness and optimality follow from
+Theorems~\ref{thm:local} and~\ref{thm:global}.
+
+For the block test, \(H(xijz)\) holds exactly when \(z\) is
+outside the three ports of \(x,i,j\). Indeed the triple already
+fixes the median and includes a bottom port. The same test works
+for \(i,k\) and \(j,k\). The intersection of the three unions
+of ports is exactly the port of \(x\). Every contact has a
+panel, so the block pairs are exact.
+
+Deleting the contacts leaves a tree with degree-two bottom
+vertices. Each cycle contributes a path with the ordinary
+vertices still of degree three. Suppressing a bottom vertex
+therefore places it on the edge separating its block from the
+remaining leaves, with the complement toward its own ordinary
+path. In the reduced genetic tree find that edge by its split
+and subdivide next to the complement end. If two bottom vertices
+suppress onto the same edge, their cycles are joined by a bridge
+between those vertices and the recorded sides are opposite. Their
+order is fixed by the respective complement ends. No further
+bottom can occur along that edge since every bottom has an
+ordinary neighbor. Joining each pair of subdivision vertices
+recovers the marked unrooted network.
+
+After indexing \(Q\), enumerating panels costs \(O(n^6)\)
+membership tests and scanning the labels for every pair of
+blocks costs \(O(n^7)\) tests. Cherry reduction and split lookup
+take polynomial time. On data failing the construction or its
+checks one may return a fixed tree with no contacts. For an
+input law at sample size \(t\), write \(E_t=\{Q_t=Q(N_r)\}\).
+The probability of joint success lies between \(\Pr(E_t)\) and
+one, as does that of tree recovery alone. Theorem~1
+of~\cite{wern} gives \(\Pr(E_t)\to1\).
+\end{proof}
+
+\section{A permitted execution of QFM}\label{sec:qfm}
+
+\begin{theorem}\label{thm:qfm}
+The 2014 QFM procedure of Reaz, Bayzid and Rahman with the \(s-v\)
+score admits an execution returning the three-cherry tree on
+complete six-cycle support. If each recursive call independently
+orders distinct tied quartets uniformly at initialization and
+retains multiplicities, the probability of this output is at least
+\(1/90944\) on that input.
+\end{theorem}
+
+\begin{proof}
+Write \(0=a,1=b,2=c_1,3=c_2,4=c_3,5=c_4\), and use dummy
+taxa \(6,7\). The initial set is the union of the three caterpillar
+quartet sets in Section~2, with one copy of each quartet. The QFM
+rules are those of Reaz, Bayzid and Rahman~\cite[pp.~8--12]{qfm}.
+For a cut, \(s\) counts two-against-two quartets whose pairs
+are separated and \(v\) counts those with both pairs split.
+All other quartets have score zero. Initialize in decreasing
+quartet multiplicity, putting the pairs of the first quartet on
+opposite sides. Process missing labels in order, using the
+side of an assigned mate or the opposite side from an assigned
+member of the other pair. A quartet with no assigned labels
+starts a fresh assignment of its pairs to opposite sides.
+During a pass, consider unlocked taxa whose transfer leaves at least
+two taxa on each side. Maximize first the improvement
+in \(s-v\), then the number \(s\) of quartets satisfied after the
+move. Break remaining ties at random. Lock the selected taxon
+for the rest of the pass. Once no eligible move remains, if the
+best cumulative improvement is positive, retain its earliest
+attaining prefix as on p.~12. Repeat from the retained cut with
+all taxa free. If no prefix improves on the starting cut, roll
+back the pass and return the starting cut, as in
+Table~4 of~\cite{qfm}. Within either child carry a quartet when
+at least three of its taxa are in the child, and replace any
+external taxon by the child's dummy. For the six-cycle
+calculation keep the multiplicity of every resulting quartet. Join the recursive trees at the dummies by
+removing them and connecting their neighbors.
+
+At the root, choose the oriented quartets \(21\mid54\) and
+\(43\mid50\) first among the unit-frequency ties. The first
+puts \(2,1\) on the left and \(5,4\) on the right. The next
+places \(3\) on the right with \(4\) and \(0\) on the right
+with \(5\). Thus the left side starts at \(\{1,2\}\).
+The four-leaf side \(\{0,1,2,3\}\) of the final cut receives
+dummy \(6\). At that child choose the two initial quartets
+\(60\mid32\), \(63\mid21\), each of highest multiplicity two.
+The left side starts at \(\{0,6\}\). The following table gives
+a legal sequence of eligible maximizing moves in each pass.
+The ordered entries are the raw scores \((s-v,s)\) after the
+successive moves, so the eligibility and rank checks reduce to
+the quartet counts for the current cut.
+
+\begin{center}
+\begin{tabular}{lll}
+Pass & Moves & Scores after the moves\\
+\hline
+Root 1 & \(0,3,1,4,2,5\) &
+\((0,9),(1,6),(1,9),(0,6),(-9,4),(-6,3)\)\\
+Root 2 & \(1,0,4,5,2,3\) &
+\((1,9),(1,6),(0,9),(0,6),(0,9),(1,6)\)\\
+Child 1 & \(1,0,3,6,2\) &
+\((0,5),(0,6),(0,5),(-8,1),(-8,2)\)\\
+Child 2 & \(0,3,1,2,6\) &
+\((0,6),(0,5),(0,6),(0,5),(0,5)\)
+\end{tabular}
+\end{center}
+
+The root starts at score \(-6\), first attains score \(1\)
+with left side \(\{0,1,2,3\}\), and has no further positive
+gain. The child starts at score \(-8\), first attains score
+\(0\) with left side \(\{0,1,6\}\), and has no further
+positive gain. The child \(\{0,1,6,7\}\) has copies of
+\(07\mid16\) and \(01\mid67\), four of each. Initialize with
+\(01\mid67\). The two sides each have size two, so no eligible
+move remains. All other leaves are resolved at the three-taxon
+base cases. Gluing the cuts gives the three cherries
+\(01,23,45\). The finite checker enumerates every feasible move at
+each row and checks the ranks and multiplicities independently.
+
+For a positive-probability event independent of move ties,
+take the following initial prefixes instead.
+\[
+\begin{array}{c|c|c|c|c}
+ \text{call}&\text{prefix}&\text{top frequency}&
+ \text{number tied at top}&\text{one side}\\ \hline
+ X &23\mid45,\ 01\mid45 &1&29&\{0,1,2,3\}\\
+ Y &23\mid06,\ 23\mid16 &2&8&\{0,1,6\}\\
+ U &01\mid67 &4&2&\{0,1\}
+\end{array}
+\]
+Here \(X,Y,U\) are the root, its indicated child with dummy \(6\),
+and that child's indicated child with dummy \(7\).
+Each prefix assigns all labels by matching the shared pair,
+regardless of the orientations used to list the quartets.
+The table follows by forming the union of the orders in
+Lemma~\ref{lem:localq} and applying dummy replacement successively.
+Evaluating \(s-v\) on all subsets gives upper bounds \(1,0,0\)
+respectively, attained at the indicated sides. Thus no pass can
+improve them. The event has probability
+\((29\cdot28\cdot8\cdot7\cdot2)^{-1}=1/90944\), proving the bound.
+\end{proof}
+
+\section{Failure for every QFM tie choice}
+
+\begin{theorem}\label{thm:forced}
+There exists a WERN level-1 network on which QTC followed by
+the 2014 QFM rule with score \(s-v\) has probability tending to
+zero of returning a tree extendible to the true unmarked network.
+This holds for every initialization giving a nonsingleton cut on
+each side and every choice among maximum-gain eligible moves.
+It holds both with multiplicities after dummy replacement and
+with duplicates collapsed. In particular the probability of
+genetic tree recovery tends to zero.
+\end{theorem}
+\begin{proof}
+Take an eight-cycle in cyclic order
+\[
+ 0,\ (2,3),\ 4,\ 5,\ 6,\ (7,8),\ (9,10),\ 1.
+\]
+Each entry gives the pendant block at that vertex. Parentheses
+denote a pendant cherry. Join the end vertices by the contact.
+The genetic path admits a root at the midpoint of the opposite
+edge. Equal lengths along the path put the contact ends at equal
+depth, and pendant times can be chosen positive with all leaves
+at the same later time. This gives a rooted binary genetic tree
+with subdivided edges at the contact. Deleting the cycle edge
+immediately before port position \(r\), indexed from zero, and
+suppressing its endpoints gives a tree \(T_r\). The entire set
+input is \(Q(T_0)\cup Q(T_1)\cup Q(T_7)\), by the genetic
+and borrowing orders.
+
+Encode a side \(A\) by the mask \(\sum_{a\in A}2^a\) and a
+split by the smaller mask. The internal splits of \(T_r\) are
+the pendant cherry splits and the unions of the first \(j\)
+blocks of the order rotated to start at \(r\), for \(2\le j\le6\).
+To construct the input, enumerate disjoint pairs of two-element
+subsets, keeping each unordered pair once if a split from
+\(r\in\{0,1,7\}\) separates its two sides. This gives 489 quartets.
+
+A returned cut must admit a full pass without a strictly improving
+prefix. Indeed, transfer gains telescope to the score change, and
+a retained improvement strictly increases the integer score, which
+is bounded above. The published secondary criterion and random
+move ties restrict the choices among maximum primary gains.
+We allow all primary ties. Both the root and its child tested
+below have nonempty data and more than three taxa.
+
+If the output can be extended, the root cut must be an internal
+split of some \(T_r\), since dummy gluing preserves that cut.
+For every candidate except \(127\) the following finite certificate
+forces improvement. In each column the lower entry is the index
+of an eligible taxon whose transfer strictly increases the score.
+A maximum-gain move must do at least as well.
+\[
+\begin{array}{c|rrrrrrrrr}
+ A&12&13&15&28&29&31&48&60&61\\
+ t&4&4&4&5&5&5&2&0&1\\ \hline
+ A&63&112&124&125&448&480&496&508&509\\
+ t&6&2&0&1&6&5&4&0&1
+\end{array}
+\]
+For the remaining masks other than \(127\), list every possible
+first maximizing transfer, lock that taxon and maximize again.
+The table gives raw scores before, after the first transfer and
+after the second.
+\[
+\begin{array}{c|c|rrr}
+ A & \text{possible first taxa} & F_0 & F_1 & F_2\\ \hline
+ 3 & 2,3,9,10 & 3 & -8 &31\\
+ 96 &4 & -3 & -3 &6\\
+ 384 &9,10 &36 &34 &82\\
+ 511 &7,8 &36 &34 &82
+\end{array}
+\]
+To reproduce either table, for each quartet add \(1\) if the
+cut separates the two intact pairs, subtract \(1\) if it
+splits both pairs and add zero otherwise. Test transfers by
+toggling one unlocked bit subject to at least two labels per
+side. All comparisons are invariant under complement.
+Thus the first or second prefix improves for every tested cut.
+
+Only \(T_5,T_7\) admit split \(127\). In that case take the
+child on \(\{0,\ldots,6\}\), using bit \(7\) for the dummy.
+Passing quartets with at least three labels on this side gives
+290 entries, 116 distinct. Those containing the dummy have
+multiplicity four, all others one. For each surviving \(T_r\),
+orient its internal splits away from the dummy and keep the sides
+strictly contained in \(127\). These are exactly the internal
+splits of the required child, since the complementary subtree
+is replaced by the dummy. The table lists their union and an improving
+transfer for each side, valid under either weighting. The symbol \(*\) denotes the dummy.
+\[
+\begin{array}{c|rrrrrrrrr}
+ A&3&12&15&31&63&96&112&124&125\\
+ t&*&4&1&1&1&*&4&6&0
+\end{array}
+\]
+Thus no child cut compatible with the same deletion can be
+returned. On \(E_t\) no execution can succeed. The probability of
+success is at most \(1-\Pr(E_t)\), tending to zero by the QTC
+guarantee.
+\end{proof}
+
+\section*{Scope and verification}
+Theorem~\ref{thm:forced} rules out consistency in general for the
+proposed family. Theorem~\ref{thm:select} gives a consistent
+member using the same set data. Neither statement decides the
+behavior of a particular ASTRAL or Quartets MaxCut implementation,
+nor does the conflicting input test QFM on compatible single-tree
+data. The conditional SNP pipeline of Willson and
+Warnow~\cite[Section 3.2]{camus} uses frequency information and
+assumes a compatible strict modal tree. Its premises differ from
+the distinct-set question.
+
+The Lean library proves the quartet profile results, the direct
+selector and paired block identities, the six-cycle pass, seed
+and score certificates, and the root and child obstruction with
+both orientations. Given exact-input convergence, Lean proves the
+six-cycle limit under uniform selection, the direct selector limits
+and the QFM obstruction limit. The last uses the necessary
+terminal and compatibility conditions above.
+The network interpretation of the scaffold and masks, the conversion between
+paired blocks and subdivisions, the initialization and gluing
+arguments, and the operation bounds are given here. The source
+QTC theorem supplies the sampling premise. The accompanying
+Python checks construct graphs, enumerate splits and score
+transfers independently of the Lean certificates.
+
+\section*{Credits}
+Tandy Warnow, Steven N. Evans and Luay Nakhleh posed the question.
+The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{wern}
+T. Warnow, S. N. Evans and L. Nakhleh. Progress on constructing
+phylogenetic networks for languages. In \emph{The Method Works},
+45--62, 2024.
+\href{https://arxiv.org/abs/2306.06298v2}{arXiv:2306.06298v2}.
+\href{https://doi.org/10.1007/978-3-031-48959-4_3}{doi:10.1007/978-3-031-48959-4\_3}.
+
+\bibitem{gbp}
+P. Gambette, V. Berry and C. Paul. Quartets and unrooted phylogenetic
+networks. \emph{Journal of Bioinformatics and Computational Biology}
+10 (2012), 1250004.
+\href{https://doi.org/10.1142/S0219720012500047}{doi:10.1142/S0219720012500047}.
+
+\bibitem{snp}
+T. Warnow, Y. Tabatabaee and S. N. Evans. Advances in estimating level-1
+phylogenetic networks from unrooted SNPs. \emph{Journal of
+Computational Biology} (2025).
+\href{https://doi.org/10.1089/cmb.2024.0710}{doi:10.1089/cmb.2024.0710}.
+
+\bibitem{camus}
+J. Willson and T. Warnow. CAMUS: scalable phylogenetic network
+estimation. \emph{Bioinformatics} 42 (2026), btag245.
+\href{https://doi.org/10.1093/bioinformatics/btag245}{doi:10.1093/bioinformatics/btag245}.
+\bibitem{qfm}
+R. Reaz, M. S. Bayzid and M. S. Rahman. Accurate phylogenetic tree
+reconstruction from quartets: a heuristic approach. \emph{PLOS ONE}
+9 (2014), e104008.
+\href{https://doi.org/10.1371/journal.pone.0104008}{doi:10.1371/journal.pone.0104008}.
+\end{thebibliography}
+
+\end{document}

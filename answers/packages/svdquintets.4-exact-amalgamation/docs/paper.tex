@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\calC}{\mathcal C}
+\title{Exact quintet amalgamation and the limits of quartet reduction}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le; draft mathematics, software and Lean sources prepared with OpenAI ChatGPT. No human line-by-line review is claimed.}}
+\date{29 November 2026\\\small Claimed research draft, checked by the default Lean kernel}
+\begin{document}
+\maketitle
+\begin{abstract}
+We specify an exact optimizer for weighted agreement with intact unrooted quintet trees, addressing the assembly direction recorded as \texttt{svdquintets.4}. A displayed binary quintet contributes at exactly one internal vertex, whose three components contain its two cherries and its remaining leaf. Its score is therefore additive over tripartitions and fits the established constrained tree dynamic-programming framework. For $m$ input records and an admissible family of $c$ anchored clusters, the reference algorithm uses $O((m+1)c^2)$ arithmetic and membership operations and $O(c+m+n)$ working storage. Unrestricted search uses $O((m+1)3^{n-1})$ operations. We also characterize exactly which score tables on a fixed five-taxon set admit additive quartet representations: the sums over the three quintets with each possible middle taxon must all agree. The incidence matrix has rank eleven, and an explicit inverse on its image is provided. Expanding each input quintet into its five quartets can uniquely select a tree displaying none of the inputs, so this reduction has no positive multiplicative agreement guarantee. The generic dynamic-programming framework, earlier compatibility theory and previous quintet assembly methods are credited as prior work.
+\end{abstract}
+
+\section{Question, objective and prior work}
+Richards' SVDquintets work \cite{richards} motivates assembling inferred quintets into larger trees. That broad assembly direction has precedents: Calamai and Rubei \cite{calamai} characterize treelike quintet systems; Vachaspati's course slides \cite{slides} describe optimization of arbitrary sums of tripartition scores and mention quintet-based inference; and Yakici \cite{yakici} assembles inferred quintets by matrix representation with parsimony. The constrained tree dynamic-programming framework is established, including weighted quartet optimization \cite{bryant,svdquest}. We do not claim its invention or claim that no earlier method assembled quintets.
+
+Our concrete object is \emph{weighted agreement with complete binary quintets}. Let $X$ be a finite taxon set, $|X|=n\ge5$. Write
+\[
+ q=(ab,c,de)
+\]
+for the unrooted binary tree on five distinct taxa with cherries $\{a,b\}$ and $\{d,e\}$ and middle leaf $c$. An input list may be sparse, conflicting, and repeated; its records have nonnegative weights $w_q$. Repeated equal records can be combined. For a binary unrooted tree $T$ on $X$, maximize
+\[
+ \Phi(T)=\sum_q w_q\ind\{T|_{\{a,b,c,d,e\}}=q\}.
+\]
+Each quintet is counted once when its entire topology agrees. The objective is deterministic. No consistency claim is made for inferring quintets from alignments or from the most frequent five-taxon gene tree. Those are separate statistical questions.
+
+\section{A local score for intact quintets}
+Deleting an internal vertex $v$ of $T$ partitions $X$ into its three nonempty incident components, denoted $\pi_v$. Let $I_q(\pi_v)$ be one precisely when the five selected taxa occupy those components as $\{a,b\}$, $\{c\}$, $\{d,e\}$, in any order; otherwise it is zero. Define
+\[
+ W(B,C,D)=\sum_q w_q I_q(\{B,C,D\}).
+\]
+
+\begin{theorem}[Unique-center identity]\label{thm:center}
+For every binary tree $T$ on any finite $X$ and every quintet $q$ on five of its leaves,
+\[
+ \ind\{T|_q=q\}=\sum_{v\text{ internal}} I_q(\pi_v),
+ \qquad
+ \Phi(T)=\sum_{v\text{ internal}}W(\pi_v).
+\]
+In particular, a displayed quintet has exactly one contributing vertex.
+\end{theorem}
+\begin{proof}
+Prune leaves outside the selected five and suppress degree-two vertices. Every removed or suppressed vertex has an empty selected component, so its indicator is zero. The remaining branch vertices and their selected incident partitions are preserved. A binary unrooted five-leaf tree has two cherry vertices and one middle vertex. Only the middle vertex has component sizes $2,2,1$; its components give the displayed quintet. Thus the sum is one exactly for the actual quintet. Multiply by each weight and interchange the two finite sums.
+
+The Lean proof uses actual rooted binary trees, explicit deletion and unary suppression, and a display predicate defined by the two unrooted splits $ab\mid cde$ and $de\mid abc$. Structural induction proves preservation of the local sum by pruning. A recursively generated finite set contains every reduced five-leaf tree; its 1,680 ordered representatives (105 unordered rooted trees, 15 unrooted trees) satisfy the split/center identity by a finite reduction proof. Enumeration completeness is proved, so no bound on the original tree size is assumed. Restoring an arbitrary anchor leaf through an artificial degree-two root contributes zero.
+\end{proof}
+
+\section{Exact constrained amalgamation}
+Fix an anchor $r\in X$, let $U=X\setminus\{r\}$, and root the remaining binary tree at the neighbor of $r$. Each rooted subtree is described by its descendant cluster $A\subseteq U$. Let $\calC$ be an arbitrary allowed family containing $U$ and all singletons. A candidate is allowed exactly when all its anchored clusters belong to $\calC$. Closure of $\calC$ under subsets is not required. A useful family is the union of clusters in one or more guide trees; it also allows new combinations of their clusters.
+
+Let $F(A)=-\infty$ for an infeasible subproblem. For an allowed singleton set $F(A)=0$. For an allowed larger cluster use
+\begin{equation}\label{eq:dp}
+ F(A)=\max_{\substack{B\dot\cup C=A\\B,C\ne\varnothing}}
+ \bigl(F(B)+F(C)+W(B,C,X\setminus A)\bigr),
+\end{equation}
+where a disallowed or infeasible child makes that choice infeasible and an empty maximum is $-\infty$. The third component is nonempty because it contains $r$.
+
+\begin{theorem}[Exact dynamic program]\label{thm:dp}
+The value $F(A)$ is finite exactly when an admissible binary subtree on $A$ exists. In that case it is attained and equals the largest local score of any such subtree. Consequently $F(U)$ is the maximum of $\Phi(T)$ over all admissible unrooted binary trees, and backtracking returns an optimizer.
+\end{theorem}
+\begin{proof}
+Induct on $|A|$. A singleton has one feasible leaf tree. Every larger binary subtree has a root split into two nonempty proper descendant sets $B,C$; both child trees are admissible. Its score is the sum of its child scores and the local root term. The induction hypothesis bounds these child scores by $F(B),F(C)$, proving the upper bound in \eqref{eq:dp}. Conversely any finite choice combines attained child optimizers into an admissible parent tree with exactly the stated score. There are finitely many choices, so a finite maximum is attained. If there is no finite choice, there is no admissible subtree. The anchor case follows from Theorem~\ref{thm:center} and its zero artificial-root contribution.
+
+The formal recursion uses a sufficient finite fuel and \texttt{WithBot NNReal}; bottom means infeasible and is distinct from zero. Its proofs include both feasibility directions, attainment, and comparison with every allowed competitor. The Python implementation considers each unordered child pair once; symmetry of the quintet weight justifies this reduction.
+\end{proof}
+
+After reading the input, combining repeated records and constructing the admissible family, let $c=|\calC|$ and let $s$ be the number of admissible child pairs inspected. The optimization uses $O(c^2+ms)$ arithmetic and set-membership operations. Each local weight scans the $m$ nonzero input records. Since $s\le c^2$, this is $O((m+1)c^2)$. Scores and chosen child pairs occupy $O(c)$ storage; unused local weights are discarded, giving $O(c+m+n)$ working storage beyond the supplied guide input. Input parsing and guide-family construction are additional preprocessing. These are arithmetic/bitmask operation bounds, not rational bit-complexity bounds.
+
+For unrestricted search take all nonempty subsets of $U$ and enumerate proper submasks directly. The number of unordered splits across all states is
+\[
+ s=\frac{3^{n-1}-2^n+1}{2},
+\]
+so the operation count is $O((m+1)3^{n-1})$ and the state storage is $O(2^{n-1}+m+n)$. This search is exponential. The constrained algorithm is exact within its explicitly supplied family. Neither bound claims a new generic dynamic-programming technique. The reference program distinguishes infeasibility from a valid zero-score answer and reconstructs the output iteratively, avoiding a depth limit on large caterpillars.
+
+\section{Exactly when quartet weights suffice}
+Fix the taxon set $\{0,1,2,3,4\}$. List its 15 quintets by middle taxon, and within each group list the three lexicographically ordered pairings of the remaining four taxa. Index the 15 quartet coordinates by missing taxon followed by the same pairing order. Let
+\[
+ A_{ij}=\ind\{\text{quintet }i\text{ displays quartet }j\}.
+\]
+A column vector $a$ of quartet weights produces the quintet score table $Aa$. Let $S_c(w)$ be the sum of the three coordinates of $w$ whose middle taxon is $c$.
+
+\begin{theorem}[Quartet representability]\label{thm:representation}
+A real score table $w\in\mathbb R^{15}$ equals $Aa$ for some quartet weights $a$ if and only if
+\[
+ S_0(w)=S_1(w)=S_2(w)=S_3(w)=S_4(w).
+\]
+The matrix $A$ has rank 11. If the common sum is $S$, an explicit representation is
+\begin{equation}\label{eq:inverse}
+ a=\frac{Aw-2w}{3}-\frac{4S}{15}\ones.
+\end{equation}
+The criterion permits signed quartet weights. Adding constants separately within the five quartet-coordinate groups makes them nonnegative if desired and changes every candidate score by the same constant.
+\end{theorem}
+\begin{proof}
+Each quintet displays one quartet on each four-taxon set. Direct finite enumeration gives
+\[
+ A^\mathsf T=A,\quad A\ones=5\ones,\quad
+ A^2=2A+3I+J-B,
+\]
+where $J$ is the all-ones matrix and $B$ is block diagonal with five $3\times3$ all-ones blocks. These identities are finite entry identities with semantic deletion checks in Lean. For example, the common-restriction counts are five on the diagonal, zero for different quintets with the same middle taxon, and three or one for different middle taxa according as $A_{ij}$ is one or zero.
+
+For necessity, summing the three rows in any middle-taxon block gives the all-ones row, hence $S_c(Aa)=\sum_j a_j$ independently of $c$. Conversely equal block sums imply $Bw=S\ones$ and $Jw=5S\ones$. Substitution in \eqref{eq:inverse} gives
+\[
+ Aa=\frac{(A^2-2A)w}{3}-\frac{4S}{3}\ones
+    =w.
+\]
+The image is the subspace cut out by four independent block-sum equalities, hence has dimension eleven. Equivalently the kernel consists exactly of vectors constant within each of the five blocks, whose five constants sum to zero; the Lean source also supplies an explicit kernel equivalence and rank statement. Finally each candidate uses one quartet per coordinate group, proving the constant-shift assertion.
+\end{proof}
+
+This is a complete characterization of a \emph{single five-taxon score table}. It is not asserted to be a necessary rowwise criterion for a sum of interacting score tables on many different five-taxon subsets. It does show that an arbitrary intact-quintet objective cannot simply be encoded by quartet weights on that same five-taxon set.
+
+\section{Quartet expansion can lose all agreement}
+The common reduction that replaces each input quintet by its five quartets assigns quartet weights $A^\mathsf T w=Aw$ and therefore optimizes $A^2w$ rather than $w$.
+
+\begin{theorem}[No positive agreement guarantee]\label{thm:failure}
+Maximizing the score obtained by expanding each input quintet into its five equally weighted quartets has no positive multiplicative approximation guarantee for intact-quintet agreement, even for nonnegative integer input weights on five taxa.
+\end{theorem}
+\begin{proof}
+Give weight one to indices $3,6,11,14$ and zero to all other quintets. Explicitly the inputs are
+\[
+ (02,1,34),\quad(01,2,34),\quad(04,3,12),\quad(03,4,12).
+\]
+The intact optimum is one. The expanded score vector is exactly
+\[
+ (12,4,4,10,5,5,10,5,5,5,5,10,5,5,10).
+\]
+Its unique maximizer is index zero, the quintet $(12,0,34)$, which displays none of the four input quintets. Its intact score is zero, less than any positive multiple of the optimum. The matrix entries, nonnegativity, intact optimum and unique expanded maximizer have explicit finite Lean proof terms. This is a statement about the specified expansion reduction, not a hardness theorem for quintet optimization or a criticism of a different parsimony objective.
+\end{proof}
+
+\section{Implementation, correspondence and verification}
+The standard-library Python implementation accepts nonnegative rational quintet records, an optional anchor, and either explicit allowed clusters or binary guide trees. Omitted constraints select unrestricted search. It returns a scored binary tree, its chosen cluster splits and local contributions, and operation counts. It does not estimate SVD probabilities or choose a statistically adequate guide family. The six-taxon example has optimal intact score $23/2$.
+
+An independent graph oracle physically deletes absent leaves and suppresses degree-two vertices. It checks the local identity for every quintet topology on every five-taxon subset of all 1,065 unrooted binary trees on five through seven taxa: 307,350 comparisons. Eighteen exact dynamic-programming comparisons cover dense conflicting rational weights in unrestricted and guide-constrained families; additional checks change anchors and distinguish infeasible problems from feasible zero scores. A 1,100-taxon caterpillar checks iterative reconstruction. A separate exact matrix calculation checks semantic restriction, the image identities, inverse and zero-agreement example.
+
+The Lean source proves actual pruning locality, the weighted and anchored identities, feasibility and attained optimality of the constrained recursion, the quartet-representability characterization, and the explicit expansion counterexample. All implementation and Solution proof terms are supplied without intentional admissions or additional axioms. The Challenge contains the intentional submission targets. The pinned Lean build checked the finite five-leaf certificate in separate root-split cases. The sandboxed Comparator accepted all 17 targets with the default Lean kernel, and the axiom audit found only the three standard Lean axioms. The Python parser and implementation, operation-count analysis and the choice of a statistical input model are outside the formal proof.
+
+The package follows the repository's reference layout, with manuscript, pinned dependencies, standalone Challenge, matching Solution, Comparator configuration and v0.4 metadata. It is prepared for external validation and submission; no submission or acceptance is asserted. The repository and literature audit is recorded in \texttt{docs/SEARCH.md}. The result is marked \emph{Claimed}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{richards} A. Richards (2022). SVDquintets: a new tool for species tree inference. bioRxiv. \href{https://doi.org/10.1101/2022.06.01.494348}{doi:10.1101/2022.06.01.494348}.
+\bibitem{calamai} S. Calamai and E. Rubei (2016). Treelike quintet systems. \emph{S\'eminaire Lotharingien de Combinatoire} 76, B76a. \href{https://www.mat.univie.ac.at/~slc/wpapers/s76calarube.pdf}{Primary article}.
+\bibitem{slides} P. Vachaspati (8 March 2016). Dynamic Programming for Phylogenetic Estimation. CS598AGB course slides, University of Illinois. \href{https://tandy.cs.illinois.edu/pranjal-598-march8.pdf}{Primary slides}.
+\bibitem{yakici} B. A. Yakici (2023). Towards Accurate and Scalable Phylogenetic Inference Under Complex Evolutionary Models Using Neural Networks. MSc thesis, Rice University. \href{https://repository.rice.edu/server/api/core/bitstreams/c3b88366-0c39-43ae-9171-449df413ab4a/content}{Primary thesis}.
+\bibitem{bryant} D. Bryant and M. Steel (2001). Constructing optimal trees from quartets. \emph{Journal of Algorithms} 38, 237--259. \href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+\bibitem{svdquest} P. Vachaspati and T. Warnow (2018). SVDquest: Improving SVDquartets species tree estimation using exact optimization within a constrained search space. \emph{Molecular Phylogenetics and Evolution} 124, 122--136. \href{https://doi.org/10.1016/j.ympev.2018.03.006}{doi:10.1016/j.ympev.2018.03.006}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,15 @@
+# Breakpoint anchoring for regions shared by a subset of genomes
+
+The original Mauve algorithm finds subset matches and uses them to estimate the guide tree. Its initial breakpoint analysis and anchoring use matches present in all input genomes. The Discussion on p. 1402 says that long regions shared by only a subset can remain unaligned after the progressive alignment step, whose default maximum span was 10 kb. The authors ask to use subset anchors to determine breakpoints and enable alignment of those regions. [Darling et al. (2004), Methods and Discussion, pp. 1396–1397 and 1402](https://doi.org/10.1101/gr.2289704)
+
+## How progressiveMauve uses subset anchors
+
+Darling, Mau and Perna's 2010 method represents each local multiple alignment by a length and one signed coordinate per genome. A zero coordinate marks an absent genome. Its seed-and-extend step permits matches in two or more genomes. For each genome pair the algorithm projects onto those two genomes and partitions the resulting pairwise matches into locally collinear blocks, defined by consistent relative order and orientation. [Darling, Mau and Perna (2010), Methods, pp. 3–5](https://doi.org/10.1371/journal.pone.0011147)
+
+Equation (3) subtracts a penalty per pairwise block from the pair's anchor score. Equation (6) sums the scores over pairs straddling a guide-tree merge. Greedy deletion removes the underlying anchors of the pairwise block whose removal gives the largest score increase and recomputes the affected projections. The algorithm can add anchors by recursively searching between existing matches and outside blocks. Final anchors are grouped so each pairwise projection stays within a common collinear block, and the resulting groups guide profile–profile alignment. A homology HMM filters alignments of unrelated sequence afterward. [Darling, Mau and Perna (2010), equations (3)–(7), pp. 5–7](https://doi.org/10.1371/journal.pone.0011147)
+
+Figure 2 step 4(ii) illustrates the missing-genome case at the merge that adds B to the aligned A and C. Match 2 occurs only in A and B. It is part of the A–B block formed by matches 1, 2 and 3. The B–C projection omits match 2 and has separate blocks for matches 1 and 3. The method uses this pair-specific block structure to evaluate breakpoints at the same guide-tree merge. [Darling, Mau and Perna (2010), Fig. 2](https://doi.org/10.1371/journal.pone.0011147.g002)
+
+## Evidence and scope
+
+Figure 6 compares the older mauveAligner with progressiveMauve and TBA under simulated inversions and unequal content, including 10–50 kb gain and loss events. The tested progressiveMauve alignments were more accurate over the reported grid, and every tested aligner deteriorated with extensive large-scale gain and loss. Figure 9 shows a real 23-genome alignment with different sets of genomes sharing particular segments. These findings support the practical use of subset anchors. The method is a heuristic for positional homology; a region present in only one input genome has no counterpart to align. [Darling, Mau and Perna (2010), Figs. 6 and 9](https://doi.org/10.1371/journal.pone.0011147)

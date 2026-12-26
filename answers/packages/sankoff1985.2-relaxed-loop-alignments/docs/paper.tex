@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\anc}{\operatorname{anc}}
+\newcommand{\minf}{\min\nolimits}
+\title{Exact RNA folding and alignment with relaxed loop correspondence}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Sankoff's joint folding and alignment problem, structural equivalence fixes the ordered pairing pattern of external and multiloop-accessible pairs. We give an exact algorithm that aligns those endpoints and allows intervening positions to align across loop boundaries. It also permits corresponding hairpins to have no bases aligned to each other. The objective is the original sum of individual loop energies and alignment cost. With $r\ge2$ fixed input sequences of length at most $n$, the algorithm uses $O(n^{4r})$ arithmetic operations and $O(n^{2r})$ table space under Sankoff's gap-separable multiloop energy model.
+\end{abstract}
+
+\section{Model}
+
+Sankoff's \S3 defines a fold as a noncrossing set of disjoint pairs of positions \cite{Sankoff}. In the ordered forest of these pairs, the children of a pair are the maximal pairs strictly inside it. A pair with zero, one, or at least two children closes a hairpin, a 2-loop, or a multiloop, respectively. A loop contains the unpaired positions between and around its children and the child pairs. In particular its own closing pair belongs to the enclosing loop or to the exterior. A fold's energy sums one term per closing pair, and the exterior has energy zero.
+
+Each row $x_t$ of length $n_t$ has a hairpin energy $h_t(P)$ for a pair $P$, and a 2-loop energy $u_t(P,C)$ for a parent pair with its sole child $C$. If a pair $P=(p,q)$ has $s\ge2$ children $C_i=(a_i,b_i)$ in sequence order, its loop has energy
+\[
+ I_t(P)+\sum_{i=1}^s B_t(C_i)+\sum_{i=0}^s Q_t(b_i+1,a_{i+1}-1),
+ \qquad b_0=p,\quad a_{s+1}=q.
+\]
+Here $Q_t$ is an indexed table for intervening intervals, including empty ones. It may depend on the intervening substring. This is equation (12) of \cite{Sankoff}, and it includes equation (8). Local energies are real numbers or $+\infty$. A forbidden loop is assigned infinite energy using the relevant table. Given the energy tables, lookup and one sum or comparison each count as one operation. The bound also applies when constructing the $O(n^2)$ entries of a substring table takes $O(n^3)$ operations in total. We need no bound on 2-loop size.
+
+An alignment is a sequence of columns in order, with each input position appearing once, and no all-gap column. Its cost is a sum of finite column costs $\gamma$, depending on the symbols and gaps in each column. For the specified phylogeny in Sankoff's equations (16)--(17), $\gamma$ is the minimum substitution and indel cost summed over edges after assigning the internal vertices one symbol or gap each. The assignments on different columns are independent. For a given tree the full column cost table has at most $5^r$ entries and can be computed before the recurrences.
+
+Call a pair marked if it is external or is a child of a multiloop. The ordered forest of marked pairs has the containment relationship inherited from the full fold. We require it to have the same ordered shape in all $r$ rows and require the opening and closing endpoints of each corresponding marked pair to be aligned across all rows. These are Sankoff's branching equivalence and endpoint conditions, respectively. Every alignment satisfying these conditions is eligible. Positions in a loop can align to positions in distinct loops, and the corresponding hairpins can align to gaps or to positions in other loops. The objective is the sum of the $r$ fold energies and the alignment cost.
+
+\begin{theorem}\label{thm:main}
+For every fixed $r\ge2$, the relaxed problem above has an exact dynamic program using $O(n^{4r})$ arithmetic operations and $O(n^{2r})$ table space, for $n=\max_t n_t$. The algorithm returns the minimum and reconstructs optimizing folds and an alignment whenever the optimum is finite. With the column score in equations (16)--(17), it also reconstructs a minimizing assignment of the protosequence symbols and gaps to each column.
+\end{theorem}
+
+\section{Separate the alignment and the hidden chains}
+
+Use one-based positions. An interval $(i,j)$ in a substring lookup is inclusive and denotes the empty string when $i>j$. The same symbols for positions may be vectors indexed by rows. Vector inequalities used as indices hold in every coordinate. Write $D(a,b)$ for the ordinary minimum alignment cost for the $r$ substrings $[a_t,b_t]$. It is computed for all such boxes by the column step recurrence, advancing a nonempty subset of unfinished rows for each column. Write $c(a)=\gamma(x_1[a_1],\ldots,x_r[a_r])$ for a full column at a vector of positions.
+
+If the marked endpoints of the folds are fixed, the full columns joining their corresponding endpoints divide the alignment into intervals. Any feasible alignment restricts to alignments of these intervals. Conversely, optimal alignments of these intervals concatenate with the marked columns in their prescribed order. Thus the minimum alignment cost is the sum of those interval costs and the costs of the marked columns. The argument uses no information about whether an unmarked position is paired.
+
+Every marked pair $P$ of a row begins a unique chain of pairs whose successive steps take the only child. It stops at a pair that closes a hairpin or a multiloop. In the latter case the children of the final pair are exactly the immediate children of $P$ in the marked forest. In the former case $P$ has no marked descendants. This follows because the sole child of a 2-loop is unmarked, and all children of a multiloop are marked. Thus the ordered shape of the marked forest records precisely the ordered endpoints and pairing pattern used to define equivalence.
+
+For each row compute $T_t(P,U)$, the minimum energy of a chain of 2-loops from $P$ to $U$ excluding the loop closed by $U$. Here $U=P$ or $U$ is strictly inside $P$. The value is zero for $U=P$. Otherwise, minimize $u_t(P,C)+T_t(C,U)$ over children $C$ strictly inside $P$ with $C=U$ or $U$ strictly inside $C$. A minimum over no valid choices is $+\infty$. Also compute
+\begin{align*}
+ H_t(P)&=\min_U\{T_t(P,U)+h_t(U)\},\\
+ W_t(P;i,j)&=\min_{U=(p,q):\,p<i\le j<q}
+   \{T_t(P,U)+I_t(U)+Q_t(p+1,i-1)+Q_t(j+1,q-1)\},
+\end{align*}
+where $U$ in both minima ranges over $P$ and pairs strictly inside $P$. In the wrapper table $[i,j]$ will span all immediate marked children. Only the first and last gap of the actual multiloop are charged by $W_t$.
+
+\section{Recurrences and exactness}
+
+Let $F(a,b)$ be the optimum below corresponding marked pairs $(a_t,b_t)$, including their two endpoint column costs but excluding any energy charge from the enclosing loop. Define $G_1(i,j)$ and $G_2(i,j)$ for a list of immediate marked child subtrees of a multiloop. The first child opens at $i$ and the last closes at $j$. The lists have at least one and at least two children, respectively. Charge $F$ and each row's $B_t$ for every child. Between consecutive children charge the inter-child alignment cost and all $Q_t$ charges. The first and last flanks are left for the parent. Thus
+\begin{align}
+ G_2(i,j) &= \min_{i<v<w<j}\left\{\begin{aligned}
+       &G_1(i,v)+D(v+1,w-1)+\sum_t Q_t(v_t+1,w_t-1)\\
+       &\quad+F(w,j)+\sum_t B_t(w_t,j_t)
+   \end{aligned}\right\}, \label{eq:g2}\\
+ G_1(i,j) &= \min\left\{F(i,j)+\sum_t B_t(i_t,j_t),G_2(i,j)\right\},\label{eq:g1}\\
+ F(a,b) &= c(a)+c(b)+\min\left\{
+ \sum_t H_t(a_t,b_t)+D(a+1,b-1),\right.\notag\\
+ &\quad\left.\min_{a<i<j<b}\left[
+  G_2(i,j)+D(a+1,i-1)+D(j+1,b-1)
+  +\sum_t W_t((a_t,b_t);i_t,j_t)\right]\right\}.\label{eq:f}
+\end{align}
+In the alternative using $G_2$, the initial and final alignments extend from the marked pair endpoints $a,b$, even if the actual multiloop closes strictly inside them. This lets these alignments cross the unmarked 2-loop boundaries. Both alternatives require the same marked shape within a component: every row ends in a hairpin, or every row has the same ordered list of child subtrees.
+
+Let $X(e)$ be the optimal remaining exterior cost following the last emitted root, whose closing endpoints are $e$. With $\mathbf n=(n_t)_t$,
+\[
+ X(e)=\min\left\{D(e+1,\mathbf n),\;
+ \min_{e<a<b\le \mathbf n}
+ \{D(e+1,a-1)+F(a,b)+X(b)\}\right\}.
+\]
+The answer is $X(\mathbf 0)$. No $B$ or $Q$ is charged in exterior gaps.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The chain recursion partitions feasible chains by their first child, so it gives their exact costs. The marked forest description proves that a joint subtree is either terminal or has a common ordered list of at least two child subtrees. The marked-column decomposition gives the minimum intervening alignment cost for both alternatives. In the second, for fixed children the possible chain endings and their energies are independent across rows. Minimizing over their endpoints gives exactly the sum of the $W_t$ terms. Equation~\eqref{eq:g2} cuts the child list before its last child, and equation~\eqref{eq:g1} also admits a single child. These choices enumerate every feasible solution. In the reverse direction all finite choices concatenate to a legal fold and alignment. The loop energy decomposition accounts for each closing pair once. The marked-column decomposition accounts for each alignment column once. This proves the equations by induction on the sum of interval widths. For equal widths compute $G_2$ and $F$ before $G_1$, as $F$ only reads $G_2$ at strictly smaller widths and $G_2$ only reads strictly smaller children and previous forests. The exterior recursion strips off the first root and is exact by the same concatenation argument.
+
+There are $O(n^{2r})$ boxes and a constant number of tables on them. Each of $F$ and $G_2$ examines $O(n^{2r})$ choices per box. Computing all $D$ costs $O(n^{2r})$ for fixed $r$, using the prefix recurrence for every start vector. There are $O(n^4)$ $T_t$ and $W_t$ entries per row, each with at most $O(n^2)$ choices. The $X$ table examines $O(n^{3r})$ choices. Thus time and space have the stated bounds for $r\ge2$. Store one minimizing choice per state to backtrack. For the phylogeny score, each chosen column admits a minimizing internal assignment by Sankoff's Theorem 5. Concatenating its minimizing assignments across columns gives the protosequences.
+\end{proof}
+
+\section{Examples and prior work}
+
+Two supplied folds on 16 positions both have outer pair $(1,16)$. Let the first have sole child $(3,8)$ and the second sole child $(10,15)$. Both marked forests have a single root. The identity alignment pairs no unpaired hairpin positions with positions of the other hairpin. Positions 2 and 11 belong to the first 2-loop, and the identity maps them to two distinct loops in the second fold. A shared sequence can make every pair canonical by putting G at positions 1, 3 and 10 and C at positions 8, 15 and 16. The identity then has cost zero under unit sequence edits. Requiring a matched hairpin or a single target loop excludes the identity and raises the minimum for those supplied folds.
+
+PARSE and SPARSE retain Sankoff's structure and alignment dependencies with a lightweight score based on base-pair weights \cite{Will}. Dynalign II uses a structural domain penalty and permits different branching configurations \cite{Fu}. Exact alignment of two supplied folds with structural edit costs is also possible \cite{Blin}. Here the folded structures are variables, the aligned marked endpoints retain Sankoff's equivalence, and equivalently shaped folds may use the full loop energies of equation (12).
+
+\begin{thebibliography}{9}
+\bibitem{Sankoff} D. Sankoff. Simultaneous solution of the RNA folding, alignment and protosequence problems. \emph{SIAM J. Appl. Math.} 45 (1985), 810--825. \href{https://doi.org/10.1137/0145048}{doi:10.1137/0145048}.
+\bibitem{Will} S. Will, A. Joshi, I. L. Hofacker, P. F. Stadler and R. Backofen. SPARSE: quadratic time simultaneous alignment and folding of RNAs without sequence-based heuristics. \emph{Bioinformatics} 31 (2015), 2489--2496. \href{https://doi.org/10.1093/bioinformatics/btv185}{doi:10.1093/bioinformatics/btv185}.
+\bibitem{Fu} Y. Fu, G. Sharma and D. H. Mathews. Dynalign II: common secondary structure prediction for RNA homologs with domain insertions. \emph{Nucleic Acids Res.} 42 (2014), 13939--13948. \href{https://doi.org/10.1093/nar/gku1172}{doi:10.1093/nar/gku1172}.
+\bibitem{Blin} G. Blin, A. Denise, S. Dulucq, C. Herrbach and H. Touzet. Alignments of RNA structures. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 7 (2010), 309--322. \href{https://doi.org/10.1109/TCBB.2008.28}{doi:10.1109/TCBB.2008.28}.
+\end{thebibliography}
+\end{document}

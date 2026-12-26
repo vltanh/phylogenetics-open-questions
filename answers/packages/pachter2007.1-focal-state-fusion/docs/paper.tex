@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.76in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\title{Combining pair-HMM posteriors to decode a focal state path}
+\author{Formal Phylogenetics research draft\\Directed by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schwartz asked how to combine adjacent-state posteriors from pair hidden Markov models to decode each sequence without multiple alignment. For informants that are conditionally independent given a common focal path, exact fusion uses a single prior correction. The adjacent tables suffice when all pair focal laws are first-order Markov, given a common Markov prior and certification on the conditioned pair lattices. Semi-silent emissions can violate this condition. Two positive models with identical adjacent tables can require different path, state, and transition decisions. A synchronous product of focal transfer matrices gives exact decoding with the full pair models when the certificate fails.
+\end{abstract}
+
+\section{The focal path and its adjacent posteriors}
+Schwartz \cite[Sec.~2.4.2, p.~17]{schwartz} proposes decoding the hidden states of a focal sequence from multiple informants without constructing a multiple sequence alignment. Equation (2.20) suggests a weighted average of the adjacent-state posterior tables from pairs. Sections 2.2--2.3 use such tables to reconstruct first-order Markov posterior paths and derive three decisions. The most probable path minimizes whole-path error, while the state and transition decoders minimize additive positionwise and transitionwise errors, respectively.
+
+Fix the observed focal string $x$ of length $n\ge1$. Every pair model must specify the same finite focal labels $Z_1,\ldots,Z_n$, one label for the hidden state or annotation attached to each focal residue. Different pair models may use different auxiliary states. When a partner-only emission lies between two focal emissions, the corresponding $\gamma_i(a,b)$ still refers to adjacent positions in $x$. It is a sum over compatible intervening pair segments, possibly including several pair-HMM transitions. For informant $y_s$ write $q_s(z)=\Prb(Z=z\mid x,y_s)$. Its observed pair focal marginals are
+\[
+ \mu^s_i(a)=\Prb(Z_i=a\mid x,y_s),\qquad
+ \gamma^s_i(a,b)=\Prb(Z_i=a,Z_{i+1}=b\mid x,y_s).
+\]
+For $n>1$ the node marginals follow from the adjacent tables. For $n=1$ the initial node marginal is supplied directly.
+
+\begin{proposition}[Meaning of the arithmetic rule]\label{prop:average}
+With a fixed nonnegative weight for each informant, summing to one, the arithmetic average of the $\gamma^s$ tables and the corresponding $\mu^s$ tables is coherent. Its unique first-order Markov completion is the maximum-entropy law with those tables.
+\end{proposition}
+\begin{proof}
+The tables are those of the mixture of the full $q_s$ laws. Starting from the pooled $\mu_1$, put $\tau_i(a,b)=\gamma_i(a,b)/\mu_i(a)$ at positive rows. Unreachable rows may be defined arbitrarily. This law has the same marginals by induction and is the unique first-order law doing so. The chain rule bounds entropy by $H(Z_1)+\sum_i H(Z_{i+1}\mid Z_i)$, with equality exactly for first-order Markov laws. This upper bound depends only on the pooled tables.
+\end{proof}
+This gives a coherent interpretation of Eq.~(2.20). Bayesian conditioning on joint observations requires a likelihood model for the informants.
+
+\section{Exact fusion and its identification limit}
+Let $\rho(z)=\Prb(Z=z\mid x)$ be the same prior path law in all pair models. Assume $Y_1,\ldots,Y_m$ are independent conditional on $(x,Z)$ and the joint observations have positive probability. These are model assumptions. In particular, correlated informants on a tree need not satisfy them merely because each was paired with the focal sequence.
+
+\begin{theorem}[Prior-correct fusion]\label{thm:fusion}
+On paths of positive prior probability, the combined focal posterior is proportional to
+\[
+      \rho(z)^{1-m}\prod_{s=1}^m q_s(z).
+      \tag{1}
+\]
+It is zero on zero-prior paths. If the prior and every pair focal posterior are first-order Markov, their adjacent tables and the prior determine the combined posterior. In that case the unnormalized initial factor and transition factors are
+\[
+  \frac{\prod_s \mu_1^s(a)}{\rho_1(a)^{m-1}},\qquad
+  \frac{\prod_s \tau_i^s(a,b)}{\rho_i(b\mid a)^{m-1}}
+      \tag{2}
+\]
+on positive-prior entries, with zero factors on forbidden entries.
+\end{theorem}
+\begin{proof}
+Writing $\ell_s(z)=\Prb(Y_s=y_s\mid x,z)$ gives $q_s(z)\propto\rho(z)\ell_s(z)$. Conditional independence multiplies the likelihood factors. The Markov factorization uses $\mu^s_1$ and the conditionals from Proposition~\ref{prop:average}, so its product gives (2). Each $q_s$ is supported on the prior grammar. Choices on unreachable rows leave its path weight unchanged.
+\end{proof}
+This is the common-marginal case of Markov combination \cite[Sec.~2.1]{melding}. The formula removes repeated copies of the focal prior. Normalizing each row of (2) independently can change the path law, since future weights matter. Use forward--backward to get the combined marginals and max-product for MAP in this focal Markov class.
+
+\begin{proposition}[Identical adjacent tables, different exact decisions]\label{prop:alias}
+Even with a common first-order prior and two conditionally independent informants, adjacent tables alone cannot determine any of the three exact decisions in general.
+\end{proposition}
+\begin{proof}
+Take a uniform prior on $\{0,1\}^3$. The first informant emits a sign $s=\pm1$ with probability $(1+\tfrac45s(-1)^{z_1+z_2+z_3})/2$. Either observation gives uniform adjacent and node marginals, since summing over any missing bit cancels parity. The second, independently given $z$, emits a specified observation with probability $3^{z_2}4^{z_3}/12$. Given this observation the second pair law has independent coordinates with probabilities $1/2,3/4,4/5$ for bit 1. Denote this law by $q_2$. Under both signs the fused law is exactly $q_2(z)(1+\tfrac45s(-1)^{\sum_i z_i})$, since the first bit in $q_2$ is fair. Its unique MAP is $011$ for the plus sign and $111$ for the minus sign. These paths maximize $q_2$ within their favored parity classes, while the largest weight in the other class has the smaller multiplier $1/5$.
+
+The fused marginal probability of bit 1 at the first position is $(1-\tfrac6{25}s)/2$, equal to $19/50$ and $31/50$. The other two marginal modes are always 1. For the first transition the maximizing pair is $(0,1)$ for the plus sign and $(1,1)$ for the minus sign. This follows from $q_2(z_1,z_2)(1-\tfrac{12}{25}s(-1)^{z_1+z_2})$. The second transition has its unique mode at $(1,1)$ under either sign, so both modes can be chosen together. The state and transition decisions thus also differ although the supplied adjacent tables are identical. For an explicit normalized finite pair-HMM representation, emit three focal symbols along a binary prefix tree with fair outgoing branch labels. Store the focal prefix in the pair state, then emit the one-symbol informant from its displayed conditional law and terminate. Each focal edge has the corresponding binary annotation. This represents the required prior and both informants without a multiple alignment.
+\end{proof}
+
+Dependence can arise even if each focal label is the actual emitting-state identity. Consider a pair HMM that emits either $(a,\epsilon)$ with label 0 or $(a,b)$ with label 1, with probability $1/4$ each per step, and terminates with probability $1/2$. Conditional on $aaa$ and $b$, its focal path is uniform over $001,010,100$. Its adjacent tables have a Markov completion giving probability $1/6$ to $000$, which cannot generate the observed partner. The unobserved companion coordinate at a focal boundary can carry memory.
+
+\section{Transfers on a conditioned pair lattice}
+A fixed pair of raw strings gives a finite acyclic lattice when every emitting move advances at least one observed string. Fully silent moves can first be eliminated when a valid summation is available. Let layer $i$ consist of auxiliary lattice states after consuming $i$ focal residues, with partner position and any needed hidden state. The lattice has arcs labeled by a focal emission or by $\epsilon$ for no focal emission. With exact arc probabilities, let $E_i$ be the matrix of within-layer $\epsilon$ moves and $A_{i,a}$ the matrix of arcs emitting label $a$ from layer $i-1$ to $i$. An initial vector $\alpha$ contains the start, and $t$ picks the terminal vertex or weights. Set
+\[
+  M_{i,a}= (I+E_{i-1}+E_{i-1}^2+\cdots) A_{i,a},
+  \qquad \beta=(I+E_n+E_n^2+\cdots)t .
+\]
+The sums are finite and can be evaluated by topological sweeps. Every full pair path has a unique factorization into partner-only runs just before successive focal emissions and a terminal run. Thus the unnormalized focal weight is
+\[
+             f(z)=\alpha M_{1,z_1}\cdots M_{n,z_n}\beta .
+             \tag{3}
+\]
+The forward and backward passes using $\sum_a M_{i,a}$ compute $\mu,\gamma$ on the focal clock. In particular the product of two successive letter matrices between the usual forward and backward vectors counts a consecutive focal label pair exactly.
+
+\begin{theorem}[Finite focal Markov certificate]\label{thm:rank}
+Let $B_i$ be the backward vector of total suffix weights on layer $i$. For each $i,a$ form the row span $V_{i,a}$ of the reachable vectors $\alpha M_{1,z_1}\cdots M_{i,a}$ over prefixes ending at $a$. Let $\tau_i(a,b)$ be the conditional from the focal adjacent tables. The focal law is first-order Markov if and only if
+\[
+          v\bigl(M_{i+1,b}B_{i+1}-\tau_i(a,b) B_i\bigr)=0
+          \quad\text{for every }i<n,\ a,b,\ v\in V_{i,a}.
+          \tag{4}
+\]
+If each layer has at most $D$ auxiliary states and there are $K$ focal labels, basis propagation and these tests take $O(nK^2D^3)$ arithmetic operations after forming the transfers.
+\end{theorem}
+\begin{proof}
+For a prefix vector $v$ with positive completion mass, the conditional probability of the next label $b$ is $v M_{i+1,b}B_{i+1}/(vB_i)$. On a zero-mass reachable prefix both terms in (4) vanish by nonnegativity. Having the corresponding equality for all prefixes is precisely the first-order property, and extends to their row span by linearity. Construct bases one layer at a time by multiplying earlier basis vectors by each next label matrix and reducing to a basis by Gaussian elimination. This works because taking the span commutes with the linear transition. There are at most $D$ basis vectors per earlier label and at most $K$ next matrices, so each layer uses at most $K^2D$ vector updates of cost $O(D^2)$ each.
+\end{proof}
+This is a finite, conditioned-lattice specialization of the reachable-space methods for probabilistic automata \cite{tzeng} and weak lumpability \cite[Thms.~2--3 and 22]{gurvits}. It checks actual reachable conditioned distributions, which can certify cases where different individual auxiliary states would fail a strong lumpability test.
+
+\section{Exact decoding without the Markov certificate}
+For a common Markov prior, (1) and (3) give an exact construction for arbitrary pair focal laws. For each focal label take the tensor product of the corresponding transfer matrices from the informants. Attach the previous focal label to the auxiliary product state. Multiply its transition on label $b$ by $\rho_i(b\mid a)^{1-m}$ on allowed prior entries, using the same initial correction. This scores exactly the unnormalized weight in (1) up to a fixed constant, because each component transfer sums its own partner paths and tensor multiplication distributes over them. Max-product on these auxiliary histories can choose a different label path than the marginal MAP.
+
+Forward--backward on the product yields the exact one- and two-position focal marginals. Summing marginal rewards along a proposed focal path gives the expected number of correct states or transitions. To maximize over paths with positive posterior support, run dynamic programming on the positive edges of the product with those rewards. Auxiliary edges are used only to witness feasibility. All histories projecting to the same focal word have the same reward. This recovers the globally best supported word for either loss.
+
+For focal MAP without the certificate, a best-first search can bound the weight of every completion of prefix $u$ by its total completion mass $\alpha M_u B_{|u|}$. The first complete word removed from a priority queue ordered by this bound is optimal. The exact cost can be exponential in focal length. The product has auxiliary width at most $K\prod_s D_s$, exponential in the number of informants in general. With the certificate, the factors in (2) require $O(nmK^2)$ arithmetic to form and ordinary chain dynamic programs avoid this product. The reference implementation uses rational arithmetic and dense transfers even on the fast branch.
+
+\section{Relationship to alignment programs}
+ProbCons transforms pairwise match posteriors before progressive alignment \cite{probcons}. AMAP and FSA combine pairwise match and gap scores into a multiple alignment via sequence annealing \cite{amap,fsa}. PicXAA similarly uses posterior scores in a greedy multiple-alignment construction \cite{picxaa}. These objectives operate on residue match decisions. Schwartz's Sec.~2.4.2 proposes recovering states on one raw sequence, and gives a distinct target from the annealing work in Chapter~4. Repeating the focal construction can label each sequence under its specified model. Each sequence has its own focal decoding problem.
+
+The executable checks focal words against independently traversed pair-HMM lattices, and uses finite hidden chains to test the rank certificate and the decoders. The model requires shared label semantics, a common prior and conditional independence for its Bayesian interpretation. Independently trained pair models, dependence through an unobserved tree, biological calibration, and general large-input speed remain open.
+
+\begin{thebibliography}{9}\small
+\bibitem{schwartz} A. S. Schwartz. Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments. UC Berkeley EECS-2007-39, 2007. \href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}{Dissertation}.
+\bibitem{melding} R. Goudie et al. Joining and splitting models with Markov melding. Bayesian Analysis 14, 81--109 (2019). \href{https://doi.org/10.1214/18-BA1104}{doi}.
+\bibitem{tzeng} W.-G. Tzeng. A polynomial-time algorithm for the equivalence of probabilistic automata. SIAM J. Comput. 21, 216--227 (1992). \href{https://doi.org/10.1137/0221017}{doi}.
+\bibitem{gurvits} L. Gurvits and J. Ledoux. Markov property for a function of a Markov chain. Linear Algebra Appl. 404, 85--117 (2005). \href{https://doi.org/10.1016/j.laa.2005.02.007}{doi}.
+\bibitem{probcons} C. Do et al. ProbCons. Genome Res. 15, 330--340 (2005). \href{https://doi.org/10.1101/gr.2821705}{doi}.
+\bibitem{amap} A. Schwartz and L. Pachter. Multiple alignment by sequence annealing. Bioinformatics 23, e24--e29 (2007). \href{https://doi.org/10.1093/bioinformatics/btl311}{doi}.
+\bibitem{fsa} R. Bradley et al. Fast statistical alignment. PLoS Comput. Biol. 5, e1000392 (2009). \href{https://doi.org/10.1371/journal.pcbi.1000392}{doi}.
+\bibitem{picxaa} S. Sahraeian and B.-J. Yoon. PicXAA. Nucleic Acids Res. 38, 4917--4928 (2010). \href{https://doi.org/10.1093/nar/gkq255}{doi}.
+\end{thebibliography}
+\end{document}

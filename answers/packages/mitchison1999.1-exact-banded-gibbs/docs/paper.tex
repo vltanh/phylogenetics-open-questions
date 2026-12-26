@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\mat}{\mathsf M}
+\newcommand{\del}{\mathsf D}
+\title{Exact banded Gibbs draws for Mitchison's tree-HMM}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We accelerate leaf Gibbs updates in Mitchison's match/delete tree-HMM. A forward recurrence restricted to a band computes both its exact alignment mass and an upper bound on the complementary mass from prefixes that first leave the band. A single uniform draw uses the bound to certify when banded traceback suffices. A full computation in the other cases preserves the original Gibbs kernel and therefore the joint alignment-and-tree target. For a family of positive-probability two-leaf profiles on short branches, the resulting expected arithmetic cost is linear in profile length, compared with the quadratic cost of full-grid tabulation.
+\end{abstract}
+
+\section{Original sampler and earlier approaches}
+Mitchison's tree-HMM places a match or delete at each of a fixed set of profile columns, with no separate insert states \cite[Fig.~1]{mitchison}. His Eq.~(6) uses the star rule to multiply phylogenetic emission and transition probabilities across columns. The leaf Gibbs move in \emph{Sampling from Alignments and Trees} draws a path through a profile induced by the other leaves. In his four-globin experiments, including internal-node realignments alongside leaf updates reduced the mean between-run score difference from 8.3 to 0.6 bits. He alternates realignment with tree sampling and asks in the Conclusions for faster Bayesian alignment sampling \cite[pp.~16--17, 21]{mitchison}. We give a cheaper implementation of the leaf move, with the internal and tree moves available as in the source.
+
+Holmes and Bruno derive exact local Gibbs moves from the TKF91 links model \cite[pp.~810--813]{holmesbruno}. Lunter et al.\ use windowed stochastic progressive proposals and a Hastings correction to sample TKF91 homology structures and trees \cite[Methods]{lunter}. Redelings and Suchard couple nearest-neighbour interchange with local alignment sampling under a different branch indel model and demonstrate improved mixing on their examples \cite[pp.~407--409, 413]{redelings}. These methods alter either the likelihood or the transition kernel relative to Mitchison's move. De Maio's adaptive pair-HMM banding trims low-weight parts of a forward table to approximate alignment probabilities \cite[Fast Dynamic Programming Approximation]{demaio}. Gibrat certifies optimality for a best-scoring alignment by bounding the best outside-band score \cite{gibrat}. Carter, Dymetman and Bouchard use adaptive rejection sampling with upper envelopes in high-order HMMs \cite[\S~2]{carter}. Here the first-exit bound concerns the total outside weight, and our target is a draw from the original profile conditional.
+
+\section{The induced match/delete profile}
+Fix the tree and all paths except one leaf's, and fix that leaf's observed length-$n$ word $x=x_1\cdots x_n$. Let $M\geq n$ be the number of profile columns. In column $i$ the leaf chooses $b\in\{\mat,\del\}$, given its previous state $a$. Write $K_i(b\mid a)$ for the corresponding conditional transition probability under the star rule, and $E_i(z)$ for the conditional match emission probability of letter $z$. The start is a dummy match, as in Fig.~2. After column $M$ the end is forced. When the remaining leaf evidence has positive probability in the underlying factors, each $K_i(\cdot\mid a)$ and $E_i$ is a probability distribution.
+
+Build a directed prefix graph with vertices $(i,j,a)$ recording profile columns and word residues consumed and the current state. An edge from $(i-1,j,a)$ chooses $b$ and goes to $(i,j+\delta(b),b)$, with $\delta(\mat)=1$ and $\delta(\del)=0$. Retain only edges with $j+\delta(b)\leq n$. Its weight is
+\begin{equation}\label{eq:edge}
+q_i((j,a),b)=K_i(b\mid a)
+ \begin{cases}
+ E_i(x_{j+1}),& b=\mat,\\
+ 1,&b=\del.
+ \end{cases}
+\end{equation}
+Accept paths ending at $(M,n,b)$ for either final state. Let $q(\gamma)$ be the product of edge weights and let $Z>0$ be their sum over accepted paths.
+
+\begin{theorem}[Original leaf conditional]\label{thm:original}
+For a positive-probability leaf conditional in the star-rule tree-HMM, an accepted path $\gamma$ has Gibbs probability $q(\gamma)/Z$. The graph has nonnegative edge weights, and the sum of outgoing weights at every vertex is at most one.
+\end{theorem}
+
+\begin{proof}
+In the transition factor at column $i-1$ of Mitchison's Eq.~(6), a leaf uses only the transition tree for its previous state $a$. Dividing its factor by the likelihood of the other leaves' observations gives $K_i(b\mid a)$. The unused transition tree has a wildcard at the updated leaf, and its factor cancels. At column $i$ the emission factor similarly gives $E_i(x_{j+1})$ for a match or cancels for a deletion. Those denominators depend only on the frozen paths and tree, so the conditional probability of the path after restricting to $x$ is exactly the normalized edge product. The sum over allowed edges at a vertex is bounded by $K_i(\mat\mid a)+K_i(\del\mid a)=1$, since an emission weight is at most one. This also covers missing edges at the limits of the word.
+\end{proof}
+
+\section{First exits and exact sampling}
+Let $B$ be any band of vertices containing the start, given as lists of selected prefix counts and states by column with constant-time membership tests. A path is inside $B$ if all its vertices belong to $B$. Let $F_B(u)$ be the sum of weights of prefixes from the start to $u$ that stay inside $B$, with the start prefix having weight one. A restricted forward pass computes these values by summing incoming weights from $B$. Write
+\begin{equation}\label{eq:certificate}
+Z_B=\sum_{\substack{u\in B\\u\text{ accepting}}} F_B(u),
+\qquad
+H_B=\sum_{\substack{u\in B,\,v\notin B\\u\to v}} F_B(u)\,q(u,v).
+\end{equation}
+Choose
+\[
+a_B=
+\begin{cases}
+Z_B/(Z_B+H_B),&Z_B>0,\\
+0,&Z_B=0.
+\end{cases}
+\]
+
+\begin{theorem}[Certified banded Gibbs draw]\label{thm:certificate}
+The excluded mass obeys $0\leq Z-Z_B\leq H_B$. The following algorithm draws an accepted path exactly from $q(\gamma)/Z$.
+\begin{enumerate}
+\item Compute $Z_B,H_B$ and draw $U$ uniformly from $[0,1)$.
+\item If $U<a_B$, use stochastic traceback on the band to sample from the weights normalized by $Z_B$.
+\item Otherwise compute the full forward weights, storing a Boolean flag that records whether a path has left the band. If $U<Z_B/Z$, sample from the inside weights. For the other outcomes, use stochastic traceback on the flagged table to sample paths that have left the band. Use randomness independent of $U$ for each traceback.
+\end{enumerate}
+The algorithm skips the full table with probability $a_B$. With constant-time tests and kernel lookup, computing the certificate and using an inside traceback costs $O(|B|+M)$ operations, including reading the band. In the direct implementation the full fallback costs $O(M(n+1))$. Any replacement of the original leaf Gibbs draw by this algorithm preserves the complete joint sampler's transition kernel, including when the band is chosen using the old path or the current tree.
+\end{theorem}
+
+\begin{proof}
+Every path leaving the band has a unique first exit edge. For each such edge and prefix, the sum of continuation weights through the remaining layers to an accepting vertex is at most one. This follows by backwards induction, starting from final accepting weights at most one and using the outgoing sum bound. Summing the first-exit prefix masses therefore bounds the total mass of accepted paths that leave $B$. All weights are nonnegative.
+
+The posterior probability of the inside event is $p_B=Z_B/Z$. The outside bound gives $a_B\leq p_B$. Both stages thus choose the inside law exactly for $U<p_B$, and the outside law for $U\geq p_B$. Their mixture produces the required probabilities. When $Z_B=0$ only the outside law is drawn. When $H_B=0$ and $Z_B>0$ the algorithm always draws inside. The nonempty supported case $Z>0$ rules out simultaneous zero inside mass and zero exit bound.
+
+In stochastic traceback, the probability of a predecessor is proportional to its forward weight times the edge weight, with the final vertex chosen proportionally to its accumulated weight. The products of these conditional probabilities telescope to a path's weight divided by the class mass. The flag makes leaving $B$ persistent even after reentry. Each vertex has at most two outgoing and at most two incoming edges at a fixed flag, up to a constant factor for the flag. This gives the operation bounds. Conditional on any current state and any chosen band, the returned draw has the original leaf conditional distribution. Averaging over band choice therefore preserves the same kernel. Combining it with the original unchanged choices of moves preserves the joint transition kernel.
+\end{proof}
+
+\section{A strict cost improvement in the original architecture}
+The previous theorem gives a bound on expected arithmetic work of
+\[
+O\bigl(|B|+M +(1-a_B)M(n+1)\bigr).
+\]
+The following family exhibits a strict asymptotic gain even though every valid alignment has positive probability.
+
+\begin{theorem}[Close-leaf regime]\label{thm:linear}
+Let $M$ be even and positive and $n=M/2$. Consider two leaves with identical length-$n$ words. One leaf has a fixed match/delete path $s$ with $n$ matches. Suppose the conditional probabilities of agreeing with its outgoing transition on a shared path prefix, and of the identical residue when matching its residue, are each at least $1-\epsilon$. Use the band given by the prefix counts of $s$, allowing either state at each selected count. Then
+\[
+Z_B\geq(1-\epsilon)^{M+n},
+\qquad H_B\leq M\epsilon.
+\]
+For $0<\epsilon\leq 1/(8M^2)$, the certificate yields $O(M)$ expected arithmetic work for the leaf draw after constructing the profile. Such positive-probability conditional profiles occur for every $M$ under the source's architecture. Full-grid tabulation on the feasible prefix counts for the same conditional takes $\Theta(M^2)$ operations.
+\end{theorem}
+
+\begin{proof}
+If the prefix counts remain those of $s$, the sequence of increments forces all of its match/delete choices. The band's unique complete path thus incurs $M$ transition factors and $n$ emission factors each at least $1-\epsilon$. At the first departure the previous state and coordinates are still those of $s$. There is at most one alternative transition at each column, of probability at most $\epsilon$. Its emission factor is at most one and the shared prefix weight is at most one. Summing over the $M$ columns gives the stated exit bound.
+
+Bernoulli's inequality gives $Z_B\geq 1-(M+n)\epsilon\geq 3/4$ on the stated range. Hence $1-a_B=H_B/(Z_B+H_B)\leq 1/(6M)$. There are only $O(M)$ band vertices. Substitution in the arithmetic bound gives the expected linear cost.
+
+To realize the assumptions, give both leaves branch length $d/2>0$ from their root. For each transition-tree alphabet and the emission alphabet, use the family $P_d(c,b)=e^{-d}\mathbf{1}\{c=b\}+(1-e^{-d})\pi(b)$ with a strictly positive stationary probability vector $\pi$ appropriate to that alphabet. This is of the form of Mitchison's two-state transition family, and it gives a stationary substitution model on the emission alphabet. Reversibility and the semigroup rule give $P_d$ at one leaf conditional on the other. Thus $d\leq\epsilon$ suffices since $e^{-d}\geq1-d$. Every emitted letter and transition relevant to a valid path has positive probability for $d>0$, including those with a wildcard at the sister. Finally a feasible pair of consumed residues and deleted columns is $(j,i-j)$ with $0\leq j\leq n$ and $0\leq i-j\leq M-n$. This gives $(n+1)(M-n+1)$ feasible count pairs, each supporting some valid path. A full tabulation processes all of them, up to a constant factor for the current state.
+\end{proof}
+
+The certificate uses the original star-rule conditional. Fast whole-tree mixing and practical savings on the original globin data remain empirical questions. The cost comparison concerns one leaf update and counts arithmetic on given profile weights.
+
+\begin{thebibliography}{9}
+\bibitem{mitchison} G. J. Mitchison. A probabilistic treatment of phylogeny and sequence alignment. \emph{J. Mol. Evol.} 49:11--22, 1999. \href{https://doi.org/10.1007/PL00006524}{doi:10.1007/PL00006524}.
+\bibitem{holmesbruno} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17:803--820, 2001. \href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{lunter} G. Lunter, I. Miklós, A. Drummond, J. L. Jensen and J. Hein. Bayesian coestimation of phylogeny and sequence alignment. \emph{BMC Bioinformatics} 6:83, 2005. \href{https://doi.org/10.1186/1471-2105-6-83}{doi:10.1186/1471-2105-6-83}.
+\bibitem{redelings} B. D. Redelings and M. A. Suchard. Joint Bayesian estimation of alignment and phylogeny. \emph{Syst. Biol.} 54:401--418, 2005. \href{https://doi.org/10.1080/10635150590947041}{doi:10.1080/10635150590947041}.
+\bibitem{demaio} N. De Maio. The cumulative indel model: fast and accurate statistical evolutionary alignment. \emph{Syst. Biol.} 70:236--257, 2021. \href{https://doi.org/10.1093/sysbio/syaa050}{doi:10.1093/sysbio/syaa050}.
+\bibitem{gibrat} J.-F. Gibrat. A short note on dynamic programming in a band. \emph{BMC Bioinformatics} 19:226, 2018. \href{https://doi.org/10.1186/s12859-018-2228-9}{doi:10.1186/s12859-018-2228-9}.
+\bibitem{carter} S. Carter, M. Dymetman and G. Bouchard. Exact sampling and decoding in high-order hidden Markov models. \emph{EMNLP-CoNLL}, pp.~1125--1134, 2012. \href{https://aclanthology.org/D12-1103/}{ACL Anthology D12-1103}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Minimum-increment fitting of additive tree metrics is NP-complete}
+\author{Research draft (AI-assisted; directed by The-Anh Vu-Le)}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Farach, Kannan and Warnow (1995) asked whether minimizing the maximum increase of a distance matrix to an additive tree metric admits a polynomial-time algorithm. We reduce two-sided uniform tree fitting to this one-sided problem by doubling each taxon and trimming each twin pair in a fitted tree. The reduction preserves nonnegative edge lengths, and its output is a genuine metric even when the source is only a dissimilarity. Combined with the published two-sided gap of Agarwala et al. (1999), it proves NP-completeness at fixed increment budget four and hardness of approximation below \(17/16\). The proof is exact at every size and does not require a molecular clock.
+\end{abstract}
+\section{Question and prior work}
+Let \(D\) be a symmetric nonnegative rational matrix with zero diagonal on a finite set \(X\). A tree distance is the restriction of the path metric of a finite tree with nonnegative edge lengths to labelled points. Labels may be attached as leaves by zero edges; a positive pendant perturbation makes them distinct when needed. Equivalently it is a symmetric nonnegative pseudometric satisfying the four-point condition (the classical additive-metric representation theorem). Define
+\[
+ E(D)=\min_{d\ {\rm tree}}\max_{i\ne j}|d(i,j)-D(i,j)|,\qquad
+ I(D)=\min_{\substack{d\ {\rm tree}\\d\ge D}}\max_{i\ne j}(d(i,j)-D(i,j)).
+\]
+Farach, Kannan and Warnow \cite{farach} distinguished these objectives and posed the complexity of \(I(D)\) as an open question. Agarwala et al.\ \cite{agarwala}, Theorem 5.2 in the Warwick report, proved a polynomial-time reduction from 3SAT giving \(E(D)\le2\) in the YES case and \(E(D)\ge9/4\) in the NO case. They also gave a three-approximation for \(E\). These facts concern the two-sided objective. Ma, Wang and Zhang~\cite{ma} report NP-completeness for the one-sided problem and give a quadratic-time factor-three approximation. The theorem below gives a generic reduction transferring the two-sided gap to metric inputs for the one-sided problem. Subtracting a uniform constant from all leaf distances of a fitted tree is not a valid unrestricted reduction: a pendant edge may be too short.
+\section{A twin-trimming reduction}
+For \(e\ge0\), choose \(M\ge0\), and define a symmetric matrix on \(Y=X\times\{0,1\}\) by
+\[
+ B((i,b),(j,c))=
+ \begin{cases}
+ 0 &(i,b)=(j,c),\\
+ 2M &i=j,\ b\ne c,\\
+ D(i,j)+2M-e &i\ne j .
+ \end{cases}
+\]
+Choose, for example, \(M=1+e+\max_{i,j}D(i,j)\) (maximum zero for an empty matrix).
+\begin{lemma}[Metric input]\label{metric}
+If \(0\le e\le M\), \(M>0\), and \(0\le D(i,j)\le M\), then \(B\) is a metric.
+\end{lemma}
+\begin{proof}
+Every off-diagonal entry belongs to \([2M-e,3M-e]\). The lower bound is positive, and \(3M-e\le2(2M-e)\). Thus the triangle inequality holds for distinct labels; repeated labels follow from symmetry and the zero diagonal.
+\end{proof}
+\begin{lemma}[Forward]\label{forward}
+For any \(M,e\ge0\), \(E(D)\le e\) implies \(I(B)\le2e\).
+\end{lemma}
+\begin{proof}
+Given a two-sided fit \(d\), attach two edges of length \(M\) at each labelled point \(i\) and label their outer ends \((i,0),(i,1)\). The resulting distance \(q\) is zero on the diagonal and \(d(i,j)+2M\) for distinct copied labels. For twin pairs \(q=B=2M\); otherwise \(D(i,j)-e\le d(i,j)\le D(i,j)+e\) yields \(B\le q\le B+2e\). In four-point language, each sum on a distinct quadruple increases by \(4M\); repeated indices follow from triangle. The lifted triangle inequality follows from that of \(d\) and \(M\ge0\).
+\end{proof}
+\begin{lemma}[Segment extension]\label{segment}
+If \(x\in[a,b]\) in a nonnegative metric tree, then for any \(z\) at least one of
+\(d(a,z)=d(a,x)+d(x,z)\) and \(d(b,z)=d(b,x)+d(x,z)\) holds.
+\end{lemma}
+\begin{proof}
+By four-point,
+\[
+ d(a,b)+d(x,z)\le\max\{d(a,x)+d(b,z),d(a,z)+d(b,x)\}.
+\]
+Using \(d(a,b)=d(a,x)+d(b,x)\), each expression on the right is at most the left by the triangle inequality. At least one is equal, giving the assertion. It also holds for coincident points.
+\end{proof}
+\begin{lemma}[Reverse with slack]\label{reverse}
+For \(M\ge0\), any increment fit \(B\le q\le B+t\) by a nonnegative tree distance gives a tree distance \(d\) on \(X\) satisfying, for distinct \(i,j\),
+\[
+ D(i,j)-e\le d(i,j)\le D(i,j)-e+t.
+\]
+Consequently \(E(D)\le\max\{e,t-e\}\).
+\end{lemma}
+\begin{proof}
+Realize \(q\) in its nonnegative tree and write \(a_i,b_i\) for the two labels of \(i\). Since \(q(a_i,b_i)\ge2M\), select \(p_i\) on that segment at distance exactly \(M\) from \(a_i\). Its distance from \(b_i\) is at least \(M\). Put \(d(i,j)=q(p_i,p_j)\), subdividing edges at selected points when necessary; this is a nonnegative tree distance.
+For the lower bound, the triangle inequality along \(a_i,p_i,p_j,a_j\) gives
+\[
+ q(a_i,a_j)\le2M+d(i,j).
+\]
+The cross-pair lower bound gives \(D(i,j)+2M-e\le q(a_i,a_j)\).
+For the upper bound, apply Lemma~\ref{segment} to the first twin segment with \(z=p_j\). Choose an endpoint \(s_i\) with \(q(s_i,p_j)=q(s_i,p_i)+d(i,j)\). Apply the same lemma to the second twin segment with \(z=s_i\) and select \(s_j\) satisfying \(q(s_j,s_i)=q(s_j,p_j)+q(p_j,s_i)\). Both endpoint-to-selected-point distances are at least \(M\). Hence
+\[
+ 2M+d(i,j)\le q(s_i,s_j)\le D(i,j)+2M-e+t,
+\]
+as required. No pendant length is subtracted: the selected points are actual points in a tree with nonnegative edges.
+\end{proof}
+\begin{theorem}[Exact threshold equivalence]\label{equiv}
+For the matrix \(B\) above and \(M,e\ge0\),
+\[
+ E(D)\le e\quad\Longleftrightarrow\quad I(B)\le2e.
+\]
+More generally, if no two-sided fit exists at any radius \(\delta<G\), where \(G>e\), then no one-sided fit of \(B\) exists at any budget \(t<e+G\).
+\end{theorem}
+\begin{proof}
+The first equivalence is Lemmas~\ref{forward} and \ref{reverse} with \(t=2e\). For the gap, \(t<e+G\) implies \(t-e<G\); since \(e<G\), their maximum is less than \(G\), contradicting Lemma~\ref{reverse}.
+\end{proof}
+\section{Complexity and strengthening}
+\begin{corollary}
+For rational metric inputs, deciding if \(I(B)\le4\) is NP-complete. Finding a fit with approximation factor strictly below \(17/16\) is NP-hard.
+\end{corollary}
+\begin{proof}
+Apply the Agarwala et al.\ gap with \(e=2\), \(G=9/4\), and the choice of \(M\) above. The construction doubles the labels, takes quadratic arithmetic work, and increases rational bit length by at most a polynomial. In the satisfiable case \(I(B)\le4\); otherwise \(I(B)\ge 2+9/4=17/4\). The published NO bound remains valid for pseudometric fits: a pseudometric of error strictly below \(9/4\) could be made a strictly positive tree metric by adding sufficiently short terminal edges, keeping the error strictly below \(9/4\). The output fit in the YES case already has positive distances because \(B\) is a metric. Thus even the strict-metric convention has the same decision gap.
+
+For NP membership, guess an unrooted binary topology on the labelled leaves (resolve higher-degree nodes by zero edges, subdivide internal labels and attach zero pendant edges). There are \(O(|Y|)\) edges. Each distance bound is linear in the nonnegative edge variables, and feasibility of this rational system can be checked in polynomial time. This is a nondeterministic polynomial-time certificate. The gap also implies hardness for every approximation ratio \(c<17/16\): on a YES input the returned cost is at most \(4c<17/4\), whereas all NO fits cost at least \(17/4\).
+\end{proof}
+The proof answers the original algorithmic question negatively unless P=NP. It does not assert a tight approximation threshold. A constant-factor algorithm exists: run the published three-approximation for the two-sided objective on \(D\), measure its error \(r\), then attach a pendant edge of length \(r/2\) to every label. Distances increase uniformly by \(r\), giving one-sided cost at most \(2r\le6E(D)\le6I(D)\). This is an immediate corollary of the prior algorithm rather than a new algorithmic technique.
+\section{Formal correspondence and limitations}
+The accompanying Lean library uses \texttt{TreeMatrix} for the four-point characterization and \texttt{HasSegments} for the existence of prescribed points along an ambient segment. It follows the preceding arguments directly: \texttt{target\_metric} (Lemma~\ref{metric}), \texttt{lift\_tree} and \texttt{forward} (Lemma~\ref{forward}), \texttt{extend\_segment} (Lemma~\ref{segment}), \texttt{reverse} (Lemma~\ref{reverse}), and \texttt{equivalence} and \texttt{gap\_transfer} (Theorem~\ref{equiv}). In the reverse direction the classical finite tree realization theorem is an explicit hypothesis, not a hidden axiom or a claim of formalizing that theorem. The published 3SAT reduction, NP membership and approximation corollaries are cited/paper-level complexity arguments; no Lean formalization of P, NP, or the external theorem is claimed. The pinned Lean build and local axiom audits passed for all five formal targets. The Challenge and Solution have identical theorem signatures. Comparator and NanoDa validation remain pending.
+\begin{thebibliography}{9}
+\bibitem{farach} M. Farach, S. Kannan and T. Warnow. A robust model for finding optimal evolutionary trees. \emph{Algorithmica} 13 (1995), 155--179. \href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}.
+\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson and M. Thorup. On the approximability of numerical taxonomy (fitting distances by tree metrics). \emph{SIAM J. Comput.} 28 (1999), 1073--1085. \href{https://doi.org/10.1137/S0097539795296334}{doi:10.1137/S0097539795296334}. Full proof in \href{https://www.dcs.warwick.ac.uk/reports/cs-rr-330.pdf}{Warwick research report RR330 (1997), Section 5}.
+\bibitem{ma} B. Ma, L. Wang and L. Zhang. Fitting Distances by Tree Metrics with Increment Error. \emph{Journal of Combinatorial Optimization} 3 (1999), 213--225. \href{https://doi.org/10.1023/A:1009837726913}{DOI}.
+\bibitem{chepoi} V. Chepoi and B. Fichet. \(L_\infty\)-approximation via subdominants. \emph{J. Math. Psychol.} 44 (2000), 600--616. \href{https://doi.org/10.1006/jmps.1999.1270}{doi:10.1006/jmps.1999.1270}.
+\end{thebibliography}
+\end{document}

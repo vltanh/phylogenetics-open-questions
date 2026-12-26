@@ -1,0 +1,11 @@
+# Allowed splits from connected placement sets on an incomplete backbone
+
+A partial answer to [warnow2018.3](../../../questions/warnow2018.3.json). The construction takes a binary backbone (B) on a subset of the taxa and a connected set of permitted backbone edges for each outside taxon. It enumerates the full splits of precisely the binary extensions satisfying the placement constraints. Two examples show how small the candidate set can be when placements are sparse across the backbone and why it can be exponential when many taxa can share one edge.
+
+The [paper](docs/paper.pdf) and [TeX source](docs/paper.tex) also give exact worst-case obstructions for ASTRAL quartet scoring and FastRFS. These apply to unrestricted optima even with every quartet covered. The constrained scoring algorithm must receive the generated splits as its entire pool to optimize over precisely the specified backbone class. Learning the backbone, handling arbitrary conflicts as placement constraints, and benchmarking the resulting search remain open.
+
+Run the independent finite checks with `python checks/verify.py`. The script enumerates small binary extensions using graph grafting, compares their full split sets with the constructive rule, and checks the restriction preimages, the exponential example, and the quartet padding reduction. It uses only the Python standard library.
+
+The Lean draft in `lean/` represents binary trees by compatible split systems oriented away from a common anchor. It uses the exact candidate predicate as a finite set. The manuscript and Python code give the efficient enumeration method. There are seven unfinished library proofs in `BackboneSplits/Main.lean`. The score domination lemma has a proof script. The Palomar Challenge has eight placeholders and the Solution delegates to the library. The NP-hardness reductions and runtime arguments are in the manuscript. Lean and Comparator compilation were deferred.
+
+The standalone [Palomar source archive](submission.zip) includes the toolchain, immutable dependencies, Challenge, Solution, Comparator configuration, manuscript and finite checks. See [source review](RESEARCH.md) for the prior-work audit. Tandy Warnow posed the question. OpenAI Codex derived and drafted the result under The-Anh Vu-Le's direction.

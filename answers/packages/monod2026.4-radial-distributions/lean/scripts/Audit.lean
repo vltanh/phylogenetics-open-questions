@@ -1,0 +1,28 @@
+import RadialDistributions.Center
+
+#print axioms RadialDistributions.within_cone_distance
+#print axioms RadialDistributions.star_radius
+#print axioms RadialDistributions.nearby_rank_rigidity
+#print axioms RadialDistributions.rebase_involutive
+#print axioms RadialDistributions.volume_rebase
+#print axioms RadialDistributions.variation_ball_covered
+#print axioms RadialDistributions.variation_ball_volume
+#print axioms RadialDistributions.chamber_volume
+#print axioms RadialDistributions.cone_distance
+#print axioms RadialDistributions.fan_star_ball_volume
+#print axioms RadialDistributions.variation_ball_stays_ordered
+#print axioms RadialDistributions.fan_deep_ball_volume
+#print axioms RadialDistributions.fan_ball_volume_bound
+#print axioms RadialDistributions.radial_moment
+#print axioms RadialDistributions.dimension_radial_moment
+#print axioms RadialDistributions.shell_power_integral
+#print axioms RadialDistributions.fan_star_normalizer
+#print axioms RadialDistributions.gamma_coordinate_density
+#print axioms RadialDistributions.gamma_sampler_probability
+#print axioms RadialDistributions.gammaScale_sigma
+#print axioms RadialDistributions.history_factorial_identity
+#print axioms RadialDistributions.center_normalizer_ratio
+#print axioms RadialDistributions.center_normalizer_ratio_gt_one
+#print axioms RadialDistributions.ballIntegral_deep_limit
+#print axioms RadialDistributions.fan_ball_finite
+#print axioms RadialDistributions.fan_center_limit

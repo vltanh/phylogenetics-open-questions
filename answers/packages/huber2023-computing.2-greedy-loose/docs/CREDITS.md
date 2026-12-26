@@ -1,0 +1,5 @@
+# Sources and repository reuse
+
+- Huber, Moulton and Spillner give the axioms for compatible set pairs in Definition 10, the unique graph representation in Theorems 6 and 12, and the published majority seed in Lemma 20. Section 6 poses the greedy and loose consensus question. [Article](https://doi.org/10.7155/jgaa.00633)
+- Jansson, Shen and Sung give the loose and frequency-ordered greedy rules for tree profiles. Bryant’s Theorem 6.4 distinguishes the two-input and three-input complexity of Max Clique Consensus. The depth-two and support-one restrictions follow from the subdivision and cluster construction in the manuscript. [Tree consensus algorithms](https://doi.org/10.1145/2925985) · [Bryant’s thesis](https://ir.canterbury.ac.nz/items/8a48e28a-c44f-4535-bcec-8c84871364ad)
+- The graph decoder and compatibility predicates come from the catalogue packages for quadratic reconstruction and threshold axioms. [Decoder](../../huber2023-computing.3-quadratic-reconstruction) · [Threshold axioms](../../huber2023-computing.5-quota-axioms)

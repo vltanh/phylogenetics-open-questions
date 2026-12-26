@@ -1,0 +1,33 @@
+import PaparaErasure.Main
+
+#print axioms PaparaErasure.count_query
+#print axioms PaparaErasure.select_query
+#print axioms PaparaErasure.select_counts
+#print axioms PaparaErasure.select_valid
+#print axioms PaparaErasure.gapRuns_zero
+#print axioms PaparaErasure.gapCharge_eq_zero_iff
+#print axioms PaparaErasure.capacities
+#print axioms PaparaErasure.erased_valid
+#print axioms PaparaErasure.full_valid
+#print axioms PaparaErasure.valid_bounds
+#print axioms PaparaErasure.erased_counts
+#print axioms PaparaErasure.full_counts
+#print axioms PaparaErasure.erase_excess
+#print axioms PaparaErasure.full_excess
+#print axioms PaparaErasure.erased_optimal
+#print axioms PaparaErasure.full_optimal
+#print axioms PaparaErasure.tied_primary_iff
+#print axioms PaparaErasure.expensive_mismatch_iff
+#print axioms PaparaErasure.cheap_mismatch_iff
+#print axioms PaparaErasure.every_tied_retention
+#print axioms PaparaErasure.zero_kept_bad_iff_likelihood_best
+#print axioms PaparaErasure.global_erasure
+#print axioms PaparaErasure.full_likelihood_tied_formula
+#print axioms PaparaErasure.null_factorization
+#print axioms PaparaErasure.full_likelihood_neutral
+#print axioms PaparaErasure.jcStep_valid
+#print axioms PaparaErasure.join_valid
+#print axioms PaparaErasure.message_valid
+#print axioms PaparaErasure.jc_probability_bounds
+#print axioms PaparaErasure.jc_likelihood_bound
+#print axioms PaparaErasure.jc_zero_edge_parameter

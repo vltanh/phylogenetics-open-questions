@@ -1,0 +1,151 @@
+version: v0.4
+project:
+  name: 'Total lines of descent at a finite horizon: counting, identity and convergence to Ewens'
+  description: A direct marked-death-chain count formula, Wasserstein convergence coefficient and a rational
+    error-controlled evaluator.
+  authors:
+  - Formal Phylogenetics research project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.PR
+  msc2020:
+  - 60J27
+  - 60J80
+sources:
+- title: 'Total lines of descent at a finite horizon: counting, identity and convergence to Ewens'
+  type: original-proof
+  relationship: other
+  location: docs/paper.pdf
+- title: Line-of-descent and genealogical processes, and their applications in population genetics models
+  authors:
+  - Simon Tavaré
+  type: article
+  relationship: background
+  id: doi:10.1016/0040-5809(84)90027-3
+  location: Section 10, p. 156
+  author_endorsement: not-contacted
+- title: Lines of descent and the coalescent
+  authors:
+  - G. A. Watterson
+  type: article
+  relationship: background
+  id: doi:10.1016/0040-5809(84)90025-X
+  location: Joint law of the old and new families
+  author_endorsement: not-contacted
+- title: Coalescent lineage distributions
+  authors:
+  - Robert C. Griffiths
+  type: article
+  relationship: background
+  id: doi:10.1239/aap/1151337077
+  location: Equation (2.29) and discussion
+  author_endorsement: not-contacted
+  note: Primary Eq.(2.29), explicitly credited there to Watterson 1984, plus the following Ewens mutant-family
+    law determines the historical total count by summation.
+- title: Lines of descent in the diffusion approximation of neutral Wright-Fisher models
+  authors:
+  - Robert C. Griffiths
+  id: doi:10.1016/0040-5809(80)90013-1
+  type: article
+  relationship: background
+  location: Section 5, pp.48–49, Eqs.(28)–(30) and following pair-identity calculation
+  note: Same original total-founder definition, distribution, mean and pair identity; credited prior results
+    rather than new claimed conclusions.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The original total-family distribution has a verified published answer via Watterson’s old/new
+    partition law as explicitly reproduced in Griffiths 2006 Eq.(2.29) and following discussion. Separate
+    Claimed exact W1/coefficient and certified-evaluation extension. All 12 finite-law/algebra targets
+    pass the pinned build, exhaustive 57-declaration axiom audit and NanoDa plus Lean kernels. Continuous-time
+    process, race/thinning and convergence arguments remain in the manuscript.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 family
+    framework: OpenAI Codex
+    tool_setup: Primary literature search, mathematical derivation, draft Lean and exact arithmetic checks.
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+      hardware: local machine
+  notes: Integration review on December 1, 2026 checked literal source and published law separately from
+    claimed extensions, repaired original proof mechanics without changing the mathematics, and replayed
+    exact labelled-partition checks and all formal checks. See docs/VERIFICATION.md and docs/CREDITS.md.
+fidelity:
+  divergences: The formalization covers independent-mark polynomial and no-freeze identities, finite coupling
+    inequalities/attainment, mean-mixture algebra, rate factorization, the telescoped long-time coefficient
+    and two truncation inequalities. The concrete continuous-time process, stopping-at-one invariance
+    of the total, sampling consistency, exponential races and thinning, W1 instantiation, waiting-time
+    limit, and algorithm refinement/operation counts are justified in the manuscript with explicitly cited
+    background. The only target spelling change is 0≤mass to 0 ≤ mass, preventing accidental parsing as
+    Matroid relation ≤m. All mathematical definitions and intended theorem signatures are preserved.
+review:
+  status: agent-reviewed-kernel-checked
+  notes: December 1, 2026 direct source review of Tavaré p.156, Griffiths 2006 pp.405–406 and Eq.(2.29)/following
+    paragraph on p.417. Same old-plus-mutant family count, not merely the nonmutant line count. Twelve
+    original targets accepted by NanoDa and Lean; enforcing full audit checks 57 declarations with only
+    standard axioms. Thirteen original signatures/model preserved modulo one documented lexical whitespace
+    correction. No human review or registry acceptance claimed.
+alignment:
+  namespace: FamilyCountChallenge
+  statements:
+  - source: Theorem 1, conditional generating function
+    lean: FamilyCountChallenge.mark_pgf
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 1, no freeze among specified ranks
+    lean: FamilyCountChallenge.identity
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 1, pair identity
+    lean: FamilyCountChallenge.pair_identity
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, mean number of future mergers
+    lean: FamilyCountChallenge.mean_loss
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, coupling lower bound
+    lean: FamilyCountChallenge.coupling_lower
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, attainment for the shared marks
+    lean: FamilyCountChallenge.monotone_coupling
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, mixture over stopping ranks
+    lean: FamilyCountChallenge.mean_displacement
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, exponential rate differences
+    lean: FamilyCountChallenge.rate_factor
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, telescoping product
+    lean: FamilyCountChallenge.moment_closed
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 2, leading coefficient
+    lean: FamilyCountChallenge.asymptotic_coefficient
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 3, error of the normalized truncated mixture
+    lean: FamilyCountChallenge.mixture_error
+    module: FamilyCount.Solution
+    status: proved
+  - source: Theorem 3, omitted weight bound
+    lean: FamilyCountChallenge.geometric_certificate
+    module: FamilyCount.Solution
+    status: proved
+acknowledgements: Lean 4 and Mathlib.

@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,array}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FT}{\textsc{FastTree}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\alg}{\operatorname{ALG}}
+\newcommand{\rt}{\mathcal R}
+\title{Static refined closeness in FastTree:\\exactness on reflective data and unbounded loss on compatible inputs}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We analyze the rooted-triplet heuristic of Tazehkand, Hashemi, and
+Poormohammadi using its published static $+1,-1,-1$ pair scores.
+For the full triplet set of any rooted binary tree, every tie order recovers
+exactly that tree's displayed-triplet relation. For arbitrary inputs, however,
+there is no constant approximation factor, even if the input is compatible
+and every declared taxon occurs. On an explicit family with $N=3n+1$ taxa,
+every tie order retains exactly
+$3(3n+1)/(n^2+6n+5)$ of the input, while a caterpillar displays all of it.
+The loss factor is $N/27+16/27+28/(27N)$ on this family.
+The proof tracks actual sorted-edge prefixes, not an assumed merge order.
+A source-reviewed Lean draft, independent Palomar interface, executable
+implementation, and finite checks accompany the paper. No Lean compilation
+has been run. A tight general worst-case approximation bound as a function
+of $N$ remains unresolved here.
+\end{abstract}
+
+\section{The question and the precise algorithm}
+
+Tazehkand, Hashemi, and Poormohammadi asked for the approximation ratio of
+their \FT\ heuristic on general and reflective rooted-triplet sets
+\cite[Section 5, item 4]{thp-preprint}; the journal version repeats the
+question \cite[Section 5, item 4]{thp}. This is catalogue question
+\texttt{tazehkand2012.4}. We settle the reflective case for the refined
+scores in Algorithm 1 and rule out every constant factor in general.
+We do not determine the tight finite-$N$ worst case.
+
+A rooted triplet $xy\mid z$ has three distinct taxa; the order of $x,y$
+is immaterial. A tree displays it if a descendant cluster contains $x,y$
+and excludes $z$. Let $\rt(T)$ be the displayed-triplet set of a rooted
+binary tree $T$. An input is \emph{reflective} if it equals $\rt(T)$ for
+some such tree, and \emph{compatible} if some tree displays every input
+triplet. Inputs here are sets, without repeated weights.
+For maximum rooted-triplet consistency, $\opt(R)$ is the largest number
+of input triplets displayed by a rooted binary tree. We measure loss by
+$\opt(R)/\alg(R)$ when the denominator is positive.
+
+For an input $R$, Algorithm 1 initializes an integer score for every
+unordered pair. Each $xy\mid z\in R$ contributes $+1$ to $C(x,y)$ and
+$-1$ to each of $C(x,z),C(y,z)$. Equivalently,
+\begin{equation}\label{eq:score}
+C(x,y)=|\{z:xy\mid z\in R\}|-|\{z:xz\mid y\in R\}|
+       -|\{z:yz\mid x\in R\}|.
+\end{equation}
+All pairs are sorted once in nonincreasing score order. Starting from
+singleton trees, a pair in different components joins their roots beneath
+a new root; a pair within one component is skipped. Scores are never
+updated. Ties may be resolved arbitrarily. This is the triplet heuristic
+in \cite[Algorithm 1, journal p.~400]{thp}, not the likelihood software
+with the same name by Price and collaborators. The original discussion
+already explains correctness for reflective data using unrefined
+closeness; our argument treats the actual refined rule and every tie order.
+
+\section{Sorted prefixes give the actual output}
+
+Let $M=\binom N2$. A run is a bijection $r$ from unordered taxon pairs to
+$\{0,\ldots,M-1\}$ such that $C(e)>C(f)$ implies $r(e)<r(f)$.
+Such a bijection always exists: order by $(-C(e),\ell(e))$, where $\ell$
+is any distinct finite label. No condition is imposed on ties.
+Let $G_t$ contain precisely the pairs with rank less than $t$.
+
+\begin{lemma}\label{lem:prefix}
+After $t$ iterations the components maintained by Algorithm 1 are the
+connected components of $G_t$. Its output descendant clusters are exactly
+the nonempty components that occur at some $t\in\{0,\ldots,M\}$.
+In particular, the output displays $xy\mid z$ exactly when, for some $t$,
+$x$ and $y$ are connected in $G_t$ but $x$ and $z$ are not.
+\end{lemma}
+\begin{proof}
+At time zero both partitions consist of singletons. At time $t+1$ the
+unique edge of rank $t$ either lies within a component, leaving the
+partition unchanged, or joins exactly two components. These are exactly
+the two cases of the algorithm. Each new union becomes a tree root
+cluster, and the existing clusters persist. This proves the claim by
+induction. Components of an increasing graph sequence are nested or
+disjoint. The final graph is complete, so the full taxon set is a cluster.
+Every successful merge combines exactly two nonempty trees, making the
+output binary. The display criterion follows immediately from the
+definition of a descendant cluster.
+\end{proof}
+
+\section{Reflective inputs: exactness for all ties}
+
+\begin{theorem}\label{thm:reflective}
+Let $R=\rt(T)$ for a rooted binary tree $T$ on $N$ taxa. For distinct
+$x,y$, let $S_{xy}$ be the descendant cluster at their least common
+ancestor and put $s=|S_{xy}|$. Then
+\begin{equation}\label{eq:lca}
+C(x,y)=N+2-2s.
+\end{equation}
+Every tie order of Algorithm 1 returns a tree with displayed-triplet set
+exactly $R$. Its approximation factor on reflective input is one.
+\end{theorem}
+\begin{proof}
+Exactly the $N-s$ taxa outside $S_{xy}$ yield $xy\mid z$.
+For each $z\in S_{xy}\setminus\{x,y\}$, binary resolution gives exactly
+one of $xz\mid y$ and $yz\mid x$. No outside taxon gives either negative
+alternative. Equation~\eqref{eq:score} therefore gives
+$(N-s)-(s-2)=N+2-2s$.
+
+For any true cluster $S$, every distinct pair $x,y\in S$ has score at
+least $N+2-2|S|$. Every crossing pair $u\in S$, $v\notin S$ has a least
+common ancestor cluster strictly containing $S$, and hence score at most
+$N-2|S|$. Thus every within-$S$ pair strictly precedes every crossing
+pair, regardless of ties.
+
+Take $xy\mid z\in R$, with $S=S_{xy}$. Immediately after pair $xy$ is
+processed, $x,y$ are connected. No edge leaving $S$ has yet appeared,
+so $z$ remains outside their component. Lemma~\ref{lem:prefix} shows that
+the output displays $xy\mid z$. It displays all of $R$. A rooted tree
+cannot display two different resolved triplets on the same three leaves,
+while a binary $T$ supplies exactly one. The output's triplet set is
+therefore exactly $R$, which is the usual triplet representation of $T$.
+\end{proof}
+
+The Lean draft obtains the least cluster from finite cardinality
+minimality. It also proves the strict crossing inequality directly:
+every outgroup counted positively for a crossing pair is counted
+positively for a within-cluster pair, and the outside endpoint provides
+one additional positive outgroup. Thus neither an LCA oracle nor the
+desired score inequality is assumed.
+
+\section{Compatible inputs with unbounded loss}
+
+Fix $n\ge3$. Use one anchor $a$, main taxa $x_0,\ldots,x_{n-1}$, and
+witness taxa $d_0,\ldots,d_{2n-1}$. There are $N=3n+1$ taxa. Define
+\begin{align*}
+R_{\rm bulk}&=\{x_i x_j\mid x_k:0\le k<i<j<n\},\\
+R_{\rm boost}&=\{a x_i\mid d_j:0\le i<n,\ 0\le j<2n-i\},\\
+R_n&=R_{\rm bulk}\cup R_{\rm boost}.
+\end{align*}
+These sets are disjoint and enumerate each rooted triplet once.
+All taxa occur: every main leaf has a booster with $d_0$, and every
+witness has a booster with $x_0$.
+Write
+\[
+Q=|R_{\rm bulk}|=\binom n3,
+\qquad B=|R_{\rm boost}|=\sum_{i=0}^{n-1}(2n-i)=\frac{n(3n+1)}2.
+\]
+
+\begin{samepage}
+\begin{theorem}\label{thm:bad}
+For every $n\ge3$, the input $R_n$ is compatible and
+$\opt(R_n)=Q+B$. Every tie order of Algorithm 1 displays exactly the
+$B$ booster triplets and rejects all $Q$ bulk triplets. Consequently,
+\begin{equation}\label{eq:ratio}
+\frac{\alg(R_n)}{\opt(R_n)}
+=\frac{3(3n+1)}{n^2+6n+5},
+\qquad
+\frac{\opt(R_n)}{\alg(R_n)}
+=\frac{N}{27}+\frac{16}{27}+\frac{28}{27N}.
+\end{equation}
+\end{theorem}
+\end{samepage}
+\begin{proof}
+For compatibility, build a caterpillar by adding leaves successively in
+the order
+\[
+x_{n-1},x_{n-2},\ldots,x_0,a,d_0,d_1,\ldots,d_{2n-1}.
+\]
+Each added leaf and the existing tree become the children of a new root.
+For $k<i<j$, the cluster containing $x_i,\ldots,x_{n-1}$ contains
+$x_i,x_j$ and excludes $x_k$. The cluster formed upon adding $a$ contains
+$a$ and all main taxa but no witness. Thus this explicit binary tree
+displays every input triplet, establishing the optimum.
+
+The complete pair-score table is
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Pair & Refined closeness\\
+\midrule
+$a,x_i$ & $2n-i$\\
+$x_i,x_j$ with $i<j$ & $2i-n+2$\\
+$a,d_j$ & $-|\{i:j<2n-i\}|$\\
+$x_i,d_j$ & $-1$ if $j<2n-i$, and $0$ otherwise\\
+$d_j,d_k$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the main-main entry, exactly $i$ bulk triplets contribute positively,
+and exactly $n-i-2$ contribute negatively. Boosters do not affect this
+entry. All other rows follow immediately by counting their boosters.
+
+The anchor-main scores are strictly decreasing from $2n$ to $n+1$.
+Every main-main score is at most $n-2$, and every pair incident with a
+witness has nonpositive score. Thus the first $n$ processed pairs are
+necessarily
+\[
+(a,x_0),(a,x_1),\ldots,(a,x_{n-1}),
+\]
+in that order. They create the caterpillar with successive clusters
+\[
+\{a,x_0\},\quad\{a,x_0,x_1\},\quad\ldots,\quad\{a,x_0,\ldots,x_{n-1}\}.
+\]
+The last of these excludes every witness, so all boosters are displayed.
+For $k<i<j$, no cluster formed during this prefix contains $x_i,x_j$
+without $x_k$. Later merges can only add leaves or unite whole existing
+components; they cannot split the main cluster. Thus no bulk triplet
+is displayed. Remaining zero-score and negative-score ties are irrelevant.
+Substitution of $Q,B$ and $N=3n+1$ gives~\eqref{eq:ratio}.
+\end{proof}
+
+\begin{corollary}\label{cor:unbounded}
+There is no constant approximation factor for Algorithm 1, even on
+compatible inputs and even when the algorithm may choose its best tie
+order. For every integer $k\ge0$, the choice $n=12k+15$ satisfies
+$\opt(R_n)>(k+1)\alg(R_n)$ for every run.
+\end{corollary}
+\begin{proof}
+The exact ratio tends to infinity. The stated integer witnesses also
+follow by substituting $n=12k+15$ in the two count formulas.
+\end{proof}
+
+The lower bound concerns this specific static heuristic. It does not
+show hardness of approximating maximum rooted-triplet consistency by
+other algorithms. It also does not show that the linear loss in
+\eqref{eq:ratio} is the worst possible loss for \FT. In particular, a
+matching universal $O(N)$ loss bound remains open in this package.
+
+\section{Formal scope and reproducible checks}
+
+The formal tree model is a nonempty laminar family of finite descendant
+clusters containing the full taxon set; leaf singletons are implicit.
+The output definition includes every singleton explicitly. A reflective
+hierarchy additionally resolves every three distinct leaves, the cluster
+form of binary resolution. Standard conversion between such hierarchies
+and graph trees is background: order clusters by inclusion and join each
+proper cluster to its least strict superset, inserting any missing leaf
+singletons. Suppressing redundant one-child vertices gives the usual
+rooted phylogenetic tree.
+
+The source-reviewed Lean draft proves finite sorted-run existence,
+the unique edge added at each rank, singleton initialization, output
+laminarity, and the prefix display criterion. It proves the refined
+reflective score, least-cluster existence, strict crossing separation,
+and equality of the full output and input triplet relations. For $R_n$
+it defines the actual ternary input relation and counts its disjoint
+bulk/booster enumeration. It proves the needed pair-score identities and
+bounds, every-run acceptance and rejection, a concrete compatible
+hierarchy, an upper bound for every candidate output, the exact counts,
+ratio, leaf union, and integer witnesses for unbounded loss.
+
+The principal declaration map is:
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.67\textwidth}@{}}
+\toprule
+Paper statement & Lean declarations in namespace \texttt{FastTree}\\
+\midrule
+Lemma~\ref{lem:prefix} & \texttt{step\_succ}, \texttt{output\_singletons},
+\texttt{output\_isTree}, \texttt{output\_displays\_iff}\\
+Theorem~\ref{thm:reflective} & \texttt{least\_cluster}, \texttt{reflective\_lca\_weight},
+\texttt{reflective\_exact}, \texttt{exact\_reflective\_runs}\\
+Theorem~\ref{thm:bad} & \texttt{input\_compatible}, \texttt{compatible\_optimum},
+\texttt{fasttree\_score}, \texttt{retained\_fraction}\\
+Corollary~\ref{cor:unbounded} & \texttt{unbounded\_approximation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The finite hierarchy model and rank/prefix semantics are formalized.
+The standard graph-tree representation and the elementary union-find
+implementation correspondence in Lemma~\ref{lem:prefix} are explained
+above; mutable pointers, execution time, and the Python implementation
+are outside Lean. These are proof drafts, not kernel-certified results:
+Lean, Comparator, NanoDa, and Palomar submission have not been run.
+
+The companion \texttt{fasttree.py} accepts JSON triplets, runs the literal
+static algorithm, emits a Newick tree and merge trace, and generates
+$R_n$ with an explicit optimum witness. Input validation rejects repeated
+triplets, invalid leaves, and unused declared taxa.
+An independent checker verifies 264 literal bad-family runs over 22
+parameters and all 22,473 pair-score entries. It enumerates every rooted
+binary tree on three through six labelled leaves (1,068 trees), checks
+4,272 reflective runs and 15,324 LCA score identities, exhausts all 294
+score-compatible tie orders on the reflective cases through four leaves,
+and compares graph-prefix components against tree clusters in 54 runs.
+Seven malformed-input checks also pass. These finite checks support the
+uniform source proofs; they do not replace compilation or independent
+human review.
+
+\begin{thebibliography}{9}
+\bibitem{thp-preprint}
+S.~J.~Tazehkand, S.~N.~Hashemi, and H.~Poormohammadi.
+New heuristics on rooted triplet consistency.
+\href{https://arxiv.org/abs/1205.3532}{arXiv:1205.3532}, 2012
+(revised 2013).
+
+\bibitem{thp}
+S.~J.~Tazehkand, S.~N.~Hashemi, and H.~Poormohammadi.
+New heuristics for rooted triplet consistency.
+\emph{Algorithms} 6(3), 396--406, 2013.
+\href{https://doi.org/10.3390/a6030396}{doi:10.3390/a6030396}.
+\end{thebibliography}
+\end{document}

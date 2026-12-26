@@ -1,0 +1,142 @@
+import Mathlib
+
+/-! Exact deletion-event semantics and finite alignment model. -/
+namespace AffineDeletion
+
+inductive Symbol where
+  | absent | kept | lost
+  deriving DecidableEq, Repr
+
+def nextFlag (b : Bool) : Symbol → Bool
+  | .absent => b
+  | .kept => false
+  | .lost => true
+
+def opening (b : Bool) : Symbol → ℕ
+  | .lost => if b then 0 else 1
+  | _ => 0
+
+def runs : Bool → List Symbol → ℕ
+  | _, [] => 0
+  | b, a :: s => opening b a + runs (nextFlag b a) s
+
+/-- The middle case is a surviving character, the last a newly deleted character.
+    The impossible insertion pair is excluded by `Feasible`. -/
+def encode (parent child : Bool) : Symbol :=
+  if child then .kept else if parent then .lost else .absent
+
+def Allowed : Symbol → Symbol → Prop
+  | .absent, .absent => True
+  | .kept, _ => True
+  | .lost, .absent => True
+  | .lost, .lost => True
+  | _, _ => False
+
+def childErasure (old new : Symbol) : ℕ :=
+  if old = .kept ∧ new ≠ .kept then 1 else 0
+
+def pending (newFlag oldFlag : Bool) : ℕ :=
+  if oldFlag = true ∧ newFlag = false then 1 else 0
+
+abbrev Row (m : ℕ) := Fin m → Bool
+
+def Included {m : ℕ} (C A : Row m) : Prop :=
+  ∀ i, C i = true → A i = true
+
+def edgeWord {m : ℕ} (P C : Row m) : List Symbol :=
+  List.ofFn (fun i => encode (P i) (C i))
+
+def events {m : ℕ} (P C : Row m) : ℕ := runs false (edgeWord P C)
+
+def erasedN {m : ℕ} (C A : Row m) : ℕ :=
+  ∑ i, if A i = true ∧ C i = false then 1 else 0
+
+def erased {m : ℕ} (C A : Row m) : ℝ := erasedN C A
+
+def size {m : ℕ} (A : Row m) : ℝ := ∑ i, if A i then 1 else 0
+
+def lostLength {m : ℕ} (P C : Row m) : ℕ :=
+  ∑ i, if P i = true ∧ C i = false then 1 else 0
+
+def edgeCost {m : ℕ} (α β : ℝ) (P C : Row m) : ℝ :=
+  α * events P C + β * (size P - size C)
+
+variable {V E : Type*} [Fintype V] [Fintype E]
+
+def Feasible {m : ℕ} (src dst : E → V) (A : V → Row m) : Prop :=
+  ∀ e, Included (A (dst e)) (A (src e))
+
+def NoOut (src : E → V) (v : V) : Prop := ∀ e, src e ≠ v
+
+inductive Reach (src dst : E → V) : V → V → Prop
+  | refl (v) : Reach src dst v v
+  | step (e) {w} : Reach src dst (dst e) w → Reach src dst (src e) w
+
+noncomputable def canonical {m : ℕ} (src dst : E → V)
+    (obs : V → Row m) (v : V) (i : Fin m) : Bool := by
+  classical
+  exact decide (∃ l, NoOut src l ∧ Reach src dst v l ∧ obs l i = true)
+
+def FitsLeaves {m : ℕ} (src : E → V) (obs A : V → Row m) : Prop :=
+  ∀ v, NoOut src v → A v = obs v
+
+def totalCost {m : ℕ} (src dst : E → V) (α β : E → ℝ)
+    (A : V → Row m) : ℝ := ∑ e, edgeCost (α e) (β e) (A (src e)) (A (dst e))
+
+def eventSlack {m : ℕ} (P C P' C' : Row m) : ℝ :=
+  (events P C : ℝ) + erased C' C - events P' C'
+
+noncomputable def coefficient (src dst : E → V) (α β : E → ℝ) (v : V) : ℝ := by
+  classical
+  exact (∑ e, if src e = v then β e else 0) -
+    ∑ e, if dst e = v then β e + α e else 0
+
+noncomputable def degree (f : E → V) (v : V) : ℕ := by
+  classical
+  exact (Finset.univ.filter (fun e => f e = v)).card
+
+def fullRow : Row 3 := ![true, true, true]
+def earlyRow : Row 3 := ![true, false, true]
+def leftRow : Row 3 := ![true, false, false]
+def rightRow : Row 3 := ![false, false, true]
+def tipRow (b : Bool) : Row 3 := if b then leftRow else rightRow
+
+def forkCost {K : Type*} [Fintype K] (a b : ℝ) (α β : K → ℝ)
+    (side : K → Bool) (middle : Row 3) : ℝ :=
+  edgeCost a b fullRow middle + ∑ k, edgeCost (α k) (β k) middle (tipRow (side k))
+
+abbrev ForkNode (K L : Type*) := (Bool ⊕ K) ⊕ L
+abbrev ForkArc (K L : Type*) := (Unit ⊕ K) ⊕ L
+
+def forkRoot {K L : Type*} : ForkNode K L := Sum.inl (Sum.inl false)
+def forkMiddle {K L : Type*} : ForkNode K L := Sum.inl (Sum.inl true)
+def forkTip {K L : Type*} (k : K) : ForkNode K L := Sum.inl (Sum.inr k)
+def forkOutside {K L : Type*} (l : L) : ForkNode K L := Sum.inr l
+
+def forkSrc {K L : Type*} : ForkArc K L → ForkNode K L
+  | .inl (.inl _) => forkRoot
+  | .inl (.inr _) => forkMiddle
+  | .inr _ => forkRoot
+
+def forkDst {K L : Type*} : ForkArc K L → ForkNode K L
+  | .inl (.inl _) => forkMiddle
+  | .inl (.inr k) => forkTip k
+  | .inr l => forkOutside l
+
+def forkRows {K L : Type*} (side : K → Bool) (middle : Row 3) : ForkNode K L → Row 3
+  | .inl (.inl false) => fullRow
+  | .inl (.inl true) => middle
+  | .inl (.inr k) => tipRow (side k)
+  | .inr _ => fullRow
+
+def forkWeight {K L : Type*} (a : ℝ) (α : K → ℝ) (γ : L → ℝ) : ForkArc K L → ℝ
+  | .inl (.inl _) => a
+  | .inl (.inr k) => α k
+  | .inr l => γ l
+
+def thresholdSide (d : ℕ) (i : Fin d) : Bool := decide (i.val = 0)
+
+def thresholdRows (d : ℕ) (middle : Row 3) : ForkNode (Fin d) (Fin (d - 1)) → Row 3 :=
+  forkRows (thresholdSide d) middle
+
+end AffineDeletion

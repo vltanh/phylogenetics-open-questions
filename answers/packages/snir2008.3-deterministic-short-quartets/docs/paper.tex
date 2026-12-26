@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\ball}{\mathcal B}
+\newcommand{\RR}{\mathbb R}
+\title{Budgeted short quartet selection on a guide tree}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Short Quartet Puzzling assigns each four-taxon subset a sampling
+probability that decreases with its diameter on a guide tree.
+Its original selector visits every quartet. We give a deterministic
+selector that returns the \(B\) smallest guide diameters in
+\(O(n^2+B)\) time for the unit-edge guide in the original algorithm.
+Positive weighted guides take \(O(n^2\log n+B)\) arithmetic operations
+and comparisons. The diameter histogram needs the same preprocessing
+bound even when the number of quartets is quartic. On a unit-edge
+guide the histogram can calibrate \(B\) to the original expected sample
+size. A prescribed representative quartet for each internal guide edge
+can be included within the same bounds.
+\end{abstract}
+
+\section{Selection problem}
+
+Let \(T\) be an unrooted binary tree with \(n\geq4\) distinctly
+ordered leaves \(X\) and positive edge lengths. Regard each edge as
+a line segment and write \(d\) for path distance in this metric tree.
+For \(Q\in\binom X4\) write
+\[
+ D(Q)=\max_{\{u,v\}\subseteq Q}d(u,v).
+\]
+Section 2 of Snir, Warnow and Rao~\cite{SQP} uses this diameter,
+with every guide edge set to unit length, to include \(Q\) with
+probability \(b^{-D(Q)}\) for \(b\geq1\). It also allows alternative
+edge weights. Section 6 asks for a deterministic replacement that
+avoids computing all \(\binom n4\) diameters. Quartet maximum
+likelihood and Quartet MaxCut are the subsequent steps in the
+source algorithm. Our selection output is a set of four-taxon subsets
+that can be passed to these steps for estimation from the alignment.
+
+We take an integer budget \(0\leq B\leq\binom n4\) and optionally a
+mandatory set \(F\subseteq\binom X4\) of size \(O(n)\), with
+\(|F|\leq B\). Within this budget we include \(F\) and fill the
+remaining positions with the smallest available diameters. This
+specifies a deterministic preference for short quartets. The algorithm
+also lists exactly all quartets up to any fixed diameter and can match
+the expected randomized sample size on the original unit-edge guide.
+
+Erd{\H o}s et al.~\cite{Few} use a deterministic diameter threshold
+on corrected empirical distances and characterize a family of
+representative quartets that determine a binary tree. Their
+distance-threshold search and its sparse implementation use the
+empirical pairwise graph. Huson et al.~\cite{Cover}, Section 4 and
+Lemma 3, exploit clique structure in additive-distance threshold
+graphs for disk-covering reconstruction. The result below uses the
+guide metric directly to emit a globally ordered budget prefix and
+to count a diameter histogram without emitting quartets.
+
+\section{Ordered enumeration}
+
+Write \(\ball(m,r)=\{x:d(m,x)\leq r\}\) for a closed metric ball.
+
+\begin{lemma}[Midpoint ball]
+\label{lem:ball}
+Let \(u\ne v\) be leaves, \(m\) the midpoint of their path, and
+\(r=d(u,v)/2\). A quartet \(Q\) containing \(u,v\) has
+\(D(Q)=d(u,v)\) if and only if \(Q\subseteq\ball(m,r)\).
+\end{lemma}
+\begin{proof}
+For any point \(x\), let \(z\) be the attachment point of the path
+from \(x\) to the closed path from \(u\) to \(v\). The routes
+to \(u,v,m\) all pass through \(z\). Along the common path,
+\[
+ \max\{d(x,u),d(x,v)\}
+ =d(x,z)+r+|d(u,z)-r|=r+d(x,m).
+\]
+If \(D(Q)=2r\), the left side is at most \(2r\) for every \(x\in Q\),
+so every \(x\in Q\) lies in the ball. Conversely, points in the ball
+are at distance at most \(2r\) from each other by the triangle
+inequality, and \(u,v\in Q\) are exactly \(2r\) apart.
+\end{proof}
+
+Order the unordered leaf pairs first by distance and then
+lexicographically by the ordered endpoint labels. For each such
+pair \(\{u,v\}\), find its midpoint ball and enumerate the two-element
+subsets \(\{w,x\}\) of its leaves other than \(u,v\). Emit
+\(\{u,v,w,x\}\) if \(\{u,v\}\) is the lexicographically first
+pair of \(Q\) attaining distance \(d(u,v)\). Test this with the six
+stored leaf-pair distances. Within each fixed \(u,v\), use a fixed
+traversal order for the ball lists. Each quartet has at least one
+diameter pair, and Lemma~\ref{lem:ball} gives a candidate at every such
+pair. The test emits it exactly once.
+
+\begin{theorem}[Budget and threshold]
+\label{thm:order}
+The algorithm returns the \(B\) smallest diameters, with a fixed
+tie rule, in \(O(n^2+B)\) time for unit lengths and
+\(O(n^2\log n+B)\) arithmetic operations and comparisons for
+positive edge lengths. With a mandatory set \(F\) of size \(O(n)\),
+the same bounds give an optimum among all size-\(B\) sets that contain
+\(F\) for the sum of any nondecreasing function of guide diameter.
+In threshold mode all quartets with \(D(Q)\leq h\) are returned
+within the same bounds with \(B\) equal to their number.
+Working space is \(O(n^2)\) excluding the output.
+\end{theorem}
+\begin{proof}
+For unit lengths, insert the midpoint of each guide edge and
+measure distance in half-edge units. The subdivided tree has
+\(O(n)\) vertices, every leaf-pair distance is even, and each pair's
+midpoint is a vertex. In a depth-first traversal rooted at a leaf,
+record the current root-to-vertex path in an array. Each other leaf
+therefore yields its distance and midpoint by constant-time
+array access. Repeating at each leaf costs \(O(n^2)\).
+Bucket-sort all pairs by integer distance in \(O(n^2)\) time,
+preserving the pair order among equal distances.
+
+At each subdivided vertex, traverse each incident component once.
+Bucket its leaves by distance, concatenate the buckets, and store
+prefix endpoints at all possible radii. There are \(O(n)\) radii
+and at most three components per vertex. This costs \(O(n^2)\) time
+and space in total. At each pair, the radius determines the
+prefixes in constant time. If there are \(s\) other leaves in its
+ball, listing the leaves costs \(O(s+1)\). A fully processed
+pair with \(s\geq2\) has \(\binom{s}{2}\) raw candidates and amortizes
+this cost. The final partly processed pair may cost \(O(n)\)
+to list its leaves.
+
+For positive weights, keep distances along each root-to-vertex
+array and locate the midpoint by binary search in \(O(\log n)\).
+Sort the pair records by distance and pair order. For each vertex,
+store the sorted distance list of leaves in each incident
+component. At a vertex midpoint the ball gives a prefix of each
+list. If a midpoint lies on an edge with endpoints \(a,b\), the
+leaves on the \(a\)-side are those within radius
+\(r-d(m,a)\) of \(a\) in its components away from \(b\),
+including \(a\) itself when it is a leaf and inside the ball.
+The \(b\)-side is analogous. A constant number of prefix binary
+searches suffices because the tree is binary. All preprocessing and
+prefix searches together cost \(O(n^2\log n)\).
+
+A rejected candidate has an earlier canonical diameter pair and
+has already been emitted at that pair. There are at most six
+visits to any quartet. In budget mode this bounds the total visits
+by \(6B\) through the stop, plus \(6|F|\) if the mandatory quartets
+are emitted separately and skipped in the ordered scan. The
+mandatory set can be stored in a depth-four trie on sorted leaf ranks
+with direct-address rows of length \(n\). At most \(3|F|+1\) such
+rows are needed, so setup and space are \(O(n^2)\) and membership
+takes four steps. In threshold mode the scan stops before the first
+pair larger than \(h\). Each scanned pair produces quartets of its
+own diameter. The restricted stream is nondecreasing, so taking
+its prefix minimizes the stated objective by a direct exchange
+of any chosen diameter with a smaller unchosen one.
+\end{proof}
+
+\section{A diameter histogram and a coverage option}
+
+For a candidate midpoint \(m\) and positive radius \(r\), let \(I\)
+be the number of leaves at distance strictly smaller than \(r\).
+Let \(J_1,\ldots,J_t\) count the leaves at distance exactly \(r\)
+in the components of \(T\setminus\{m\}\). There are at most three such
+components. Use the convention \(\binom a4=0\) when \(a<4\).
+
+\begin{theorem}[Counting without listing]
+\label{thm:histogram}
+The number of quartets of diameter \(2r\) with diameter midpoint
+\(m\) is
+\[
+ \binom{I+\sum_j J_j}{4}
+  -\sum_{j=1}^t \binom{I+J_j}{4}
+  +(t-1)\binom I4.
+\]
+The complete diameter histogram can be computed in \(O(n^2)\)
+operations for unit edges and \(O(n^2\log n)\) for positive weights,
+with \(O(n^2)\) space.
+\end{theorem}
+\begin{proof}
+If a quartet is in the radius-\(r\) ball, it has a pair at distance
+\(2r\) exactly when two of its boundary leaves lie in different
+components at \(m\). Such two leaves reach each other by way
+of \(m\). Two leaves in the same component share a positive initial
+segment of their paths from \(m\), so their distance is strictly less
+than the sum of the two radii. Any pair with an interior leaf
+also has distance below \(2r\). A quartet with diameter \(2r\)
+has a unique common midpoint for its diameter pairs. Indeed,
+Lemma~\ref{lem:ball} puts every leaf within distance \(r\) of the
+midpoint of any chosen diameter pair. A second diameter pair can
+reach distance \(2r\) only by using different components, so
+its path passes through the same midpoint.
+
+There are \(\binom{I+\sum_jJ_j}{4}\) quartets inside the ball.
+The invalid ones either use only interior leaves or use boundary
+leaves all from one component. The first group has \(\binom I4\)
+elements and the second is the disjoint sum of
+\(\binom{I+J_j}{4}-\binom I4\) over the components. This gives
+the formula.
+
+For unit edges, all possible midpoints of diameter pairs are
+vertices of the subdivided tree, and the \(O(n)\) possible radii
+at each use its already stored prefix lengths. For positive
+weights there are at most \(\binom n2\) distinct
+\((m,r)\) records from leaf pairs. Normalize the midpoint by its
+vertex or its edge and offset, sort and deduplicate these records,
+then compute the strict and weak prefix counts using the same
+component lists. For an interior midpoint, combine the counts of
+all lists on each side into that side's one component count.
+Accumulate the expression across all \((m,r)\) with a given \(2r\).
+Every quartet is counted once by the midpoint property.
+\end{proof}
+
+Let \(H_d\) be the number of quartets of diameter \(d\) on the
+unit-edge guide, in the original edge-length units. Linearity of
+expectation gives \(\sum_d H_d b^{-d}\) for the expected number of
+retained quartets in the source algorithm. Its ceiling supplies one
+budget choice, with an increase to \(|F|\) if required. For fixed
+rational \(b\geq1\), this calibration can be computed exactly using
+rational arithmetic. The above runtime bounds count operations
+and comparisons. The exact arithmetic uses larger integers if \(b\)
+is a nonintegral rational or if exact rational guide weights are
+used.
+
+For the optional coverage guarantee, take \(F\) to contain the
+representative quartet of every internal edge \(e=uv\). Use the four
+branches incident to \(u,v\) other than \(e\), and in each choose the
+nearest leaf to its corresponding endpoint, with a shared label
+order breaking ties. This is the representative construction of
+Erd{\H o}s et al.~\cite{Few}, Section 4.2 and Theorem 3, and its
+positive-weight version in Steel and Sz\'ekely~\cite{Tease},
+Lemma 4.3. The quartet for \(e\) has \(e\) as its unique central
+path, so the \(n-3\) mandatory quartets are distinct. The
+nearest-leaf choices can be read from the preprocessing lists in
+\(O(n^2)\) time even if all distance ties are scanned. If the
+estimated splits on these quartets agree with the guide, they
+uniquely determine its binary topology. The algorithm places no
+constraint on the estimated splits. Thus the true-tree accuracy
+when the guide or estimated quartets are noisy is a separate
+statistical question.
+
+A budget alone can omit entire taxa. Consider five leaves whose
+two cherries attach to a common internal vertex and whose fifth
+leaf is connected to the same vertex by an edge of length 20, with
+the remaining edges unit. The unique shortest quartet contains the
+two cherries. Including both representative quartets at budget two
+covers the fifth leaf.
+
+\section{Checks and scope}
+
+The Python checks compare ordered enumeration, histograms, and
+mandatory and unconstrained budget optima with exhaustive distances
+on small labelled unrooted binary guides. They cover both unit and
+positive rational weights, as well as budgeted selection and count
+aggregation on a larger balanced guide.
+
+Lean proves the midpoint identity and candidate test from the
+geodesic data of a binary guide and the uniqueness of the emitting
+diameter pair. It verifies the threshold and mandatory-budget
+claims for a complete diameter-ordered stream. The finite counting
+proof partitions the radius ball's quartets according to which
+boundary components they meet and derives the histogram summand.
+Construction of the path and component data, runtime, and
+representative-quartet coverage use the preceding geometric and
+algorithmic arguments. Selection starts from a supplied guide.
+Likelihood estimation, amalgamation and topological accuracy are
+separate steps.
+
+\begin{thebibliography}{9}
+\bibitem{SQP} S. Snir, T. Warnow, S. Rao.
+Short Quartet Puzzling: A New Quartet-Based Phylogeny Reconstruction
+Algorithm. \emph{J. Comput. Biol.} 15(1), 91--103, 2008.
+\href{https://doi.org/10.1089/cmb.2007.0103}{doi:10.1089/cmb.2007.0103}.
+\bibitem{Few} P. L. Erd{\H o}s, M. A. Steel, L. A. Sz\'ekely, T. J. Warnow.
+A few logs suffice to build (almost) all trees: Part II.
+\emph{Theor. Comput. Sci.} 221, 77--118, 1999.
+\href{https://doi.org/10.1016/S0304-3975(99)00028-6}{doi:10.1016/S0304-3975(99)00028-6}.
+\bibitem{Cover} D. H. Huson, S. M. Nettles, T. J. Warnow.
+Disk-Covering, a Fast-Converging Method for Phylogenetic Tree Reconstruction.
+\emph{J. Comput. Biol.} 6(3--4), 369--386, 1999.
+\href{https://doi.org/10.1089/106652799318337}{doi:10.1089/106652799318337}.
+\bibitem{Tease} M. A. Steel, L. A. Sz\'ekely.
+Teasing Apart Two Trees. \emph{Combin. Probab. Comput.} 16(6),
+903--922, 2007.
+\href{https://doi.org/10.1017/S0963548307008656}{doi:10.1017/S0963548307008656}.
+\end{thebibliography}
+\end{document}

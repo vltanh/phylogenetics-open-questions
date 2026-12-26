@@ -1,0 +1,11 @@
+module
+
+import SideProfiles.Solution
+
+#print axioms SideProfilesChallenge.sharp_rule
+#print axioms SideProfilesChallenge.two_ports_suffice
+#print axioms SideProfilesChallenge.pairTwo_equal_matrices
+#print axioms SideProfilesChallenge.pairThree_equal_matrices
+#print axioms SideProfilesChallenge.six_equal_matrices
+#print axioms SideProfilesChallenge.six_taxon_matrix
+#print axioms SideProfilesChallenge.six_not_isomorphic

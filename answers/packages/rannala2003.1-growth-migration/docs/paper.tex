@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\TV}{TV}
+\title{Bayesian multilocus coalescence with within-branch growth and migration}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a reference sampler for the multilocus Bayesian model of Rannala
+and Yang with growth and postdivergence migration in the same analysis.
+On any fixed rooted binary species topology, population sizes may change
+exponentially within branches and lineages may migrate between
+coexisting populations. Explicit inverse hazard clocks simulate the
+augmented genealogy. With the histories retained, Gamma priors on
+inverse-size and backward-migration scales give Gamma full conditionals.
+The sampler also updates growth and unknown ordered divergence times.
+A whole-prior refresh yields a posterior minorization with a
+data-dependent constant. The runnable example uses abstract JC69
+sequences and checks the density, conditional updates and posterior
+against independent calculations.
+\end{abstract}
+
+\section{The joint model}
+
+Rannala and Yang infer divergence times and ancestral and extant sizes
+on a supplied species topology from several neutral, homologous sequence
+alignments. Their original model allows multiple lineages per species
+and distinct genealogies across loci. They identify population growth
+and gene flow after divergences as missing from the implementation
+\cite[p.~1646, Fig.~1 and Eq.~(2)]{rannala}.
+Hey fits both processes for a single split, with exponentially changing
+daughter sizes linked to the founder fraction and scaled migration
+intensities \cite[Fig.~1B and Model development]{hey}. G-PhoCS and
+the BPP multispecies coalescent with migration retain the arbitrary
+species-tree setting and estimate cross-population migration under
+branch-constant population sizes \cite{gronau,flouri}.
+The supplied-topology model combines continuous migration and within-branch
+growth on arbitrary supplied rooted binary topologies. It works with
+backward lineage migration rates as parameters.
+
+Fix such a topology with at least two labeled species. Write \(a_e\) for
+the time at the younger end of population branch \(e\), with
+extant samples at time zero. Its older time is the parent's time, with
+the ancestral root population extending indefinitely. Time runs
+backwards in a fixed unit, for example expected substitutions per site
+under a supplied clock. The model estimates divergence times and
+population sizes in the corresponding scaled units. To give positive
+branch lengths, assign each internal node an age equal to the maximum
+of its two child ages plus a positive gap. The gaps have a proper
+prior and are updated directly.
+
+Let \(\lambda_e>0\) and \(g_e\in\mathbb R\). Between the endpoints of
+branch \(e\) each unordered pair of lineages within it coalesces at rate
+\[
+ c_e(t)=\lambda_e e^{g_e(t-a_e)} .
+\]
+Population size is proportional to \(1/c_e(t)\) in the fixed time
+unit. Thus \(g_e>0\) corresponds to forward growth. We set the root
+slope to zero, with positive root coalescence rate.
+Specify a finite set of directed migration bands \((e,f)\) between
+distinct nonroot population branches. A lineage located in \(e\)
+moves backwards to \(f\) at rate \(m_{ef}>0\) during their overlap.
+Rates for omitted bands are zero. Gene lineages follow their parent
+population at each branch endpoint. Loci evolve independently
+conditional on the shared demographic parameters. There is no
+recombination within a locus.
+
+A history records its stochastic migrations and its coalescences
+in chronological order. Each stochastic mark includes the chosen
+lineage or unordered pair. Given a model and a history, all
+deterministic population changes can be reconstructed. A history
+stops at the common ancestor of its sampled lineages. At finite
+epochs the migration intensity is bounded and the sample is finite.
+Each coalescence decreases the number of lineages. At and above
+the oldest split all remaining lineages are in one constant
+positive-rate population. Therefore histories are finite and their
+conditional distribution is a probability law.
+
+\section{Path density and rate updates}
+
+For a history with \(k_e(t)\) active lineages on branch \(e\), let
+\(C_e\) and \(M_{ef}\) count its coalescences and its migrations
+along band \((e,f)\). Let \(I_{ef}\) be the time interval in which
+the two branches coexist, and let \(T_H\) be the root time of the
+realized history. Define
+\[
+ A_e=\int_0^{T_H}\binom{k_e(t)}2 e^{g_e(t-a_e)}\,dt,\qquad
+ B_{ef}=\int_{I_{ef}\cap[0,T_H]} k_e(t)\,dt,
+\]
+with \(k_e=0\) when its branch is absent. Set
+\(R_H=\sum_{(e,t)\;\mathrm{coalescence}}g_e(t-a_e)\).
+Treat histories incompatible with the supplied node times or missing
+migration bands as having zero density. For a compatible one the
+density with respect to event times and counting measure on the
+sequence of marks is
+\begin{equation}
+ f(H\mid\Theta)=
+ e^{R_H}
+ \prod_e \lambda_e^{C_e}e^{-\lambda_e A_e}
+ \prod_{(e,f)}m_{ef}^{M_{ef}}e^{-m_{ef}B_{ef}} .
+ \label{eq:density}
+\end{equation}
+
+\begin{theorem}[Normalized history law and conjugate scales]\label{thm:law}
+Equation~\eqref{eq:density} is the density of the finite history law.
+With independent shape--rate Gamma priors, conditional on the
+augmented histories, slopes and divergence times, its coalescence and
+migration scales have independent full conditionals
+\[
+\begin{aligned}
+ \lambda_e\mid\cdots &\sim\mathrm{Gamma}
+       \left(\alpha_e+\sum_i C_{ei},\,\beta_e+\sum_i A_{ei}\right),\\
+ m_{ef}\mid\cdots &\sim\mathrm{Gamma}
+       \left(\alpha_{ef}+\sum_i M_{efi},\,
+             \beta_{ef}+\sum_i B_{efi}\right).
+\end{aligned}
+\]
+The index \(i\) ranges over loci. A Gamma prior on the inverse-size
+scale corresponds to an inverse-Gamma prior on size in the same units.
+\end{theorem}
+\begin{proof}
+For each interval with no event, the no-jump probability is the
+exponential of minus the integral of total hazard, including all
+possible lineage moves and unordered pairs. The hazard of an
+observed labeled event multiplies that survival factor. Summing
+the possible within-population pair hazards gives
+\(\binom{k_e(t)}2 c_e(t)\), and summing the possible migrant hazards
+in band \((e,f)\) gives \(k_e(t)m_{ef}\) during its overlap.
+Multiplying the interval and event factors gives the displayed
+density. Deterministic boundary moves have unit conditional
+probability. The finite terminating process shows normalization.
+Given the history, its vertical gene tree and the sequence likelihood
+are fixed. Multiplying the history factors across loci and by the
+independent Gamma priors gives the stated full conditionals.
+\end{proof}
+
+For exact simulation of a history, during an interval with fixed
+occupancies, draw one independent clock for each nonempty
+coalescence group and each possible migration band. A coalescence
+group with instantaneous rate \(v>0\) and slope \(g\) has
+cumulative hazard at delay \(u\)
+\[
+ H_g(u)=
+ \begin{cases}
+ vu,&g=0,\\
+ v(e^{gu}-1)/g,&g\ne0 .
+ \end{cases}
+\]
+If \(E\) is unit exponential, the corresponding clock is
+\(E/v\) when \(g=0\) and \(\log(1+gE/v)/g\) otherwise.
+When \(g<0\) and \(E\ge-v/g\), the clock is infinite.
+Migration clocks use their constant summed rate over eligible
+lineages. Take the earliest clock up to the next species boundary
+and choose a uniform pair in the winning group or a uniform
+migrating lineage in the winning band. At a boundary without a
+jump, apply the population change and start new clocks. This
+construction follows from the survival probability for independent
+competing hazards. Heled, Bryant and Drummond develop the general
+competing-clock simulation of variable population sizes and migration
+\cite[Methods, Eq.~(4)]{heled}. The exponential inverse here avoids
+a numerical inverse hazard in this parameterization.
+
+\section{Sampling from the sequence posterior}
+
+Write \(\Theta\) for demographic parameters and \(H_i\) for the
+augmented history at locus \(i\). Let \(T(H_i)\) be the vertical
+gene tree with event times as node ages. The posterior with a proper
+parameter prior \(p\) is proportional to
+\[
+ p(d\Theta)\prod_i P_{\Theta}(dH_i) L_i(T(H_i)),
+\]
+where \(P_{\Theta}\) is the simulated history law and \(L_i\) is the
+likelihood of the alignment under the substitution model. The
+reference implementation uses stationary JC69 with a fixed clock and
+standard pruning \cite{felsenstein}. The migration marks affect the
+distribution of histories. They are omitted when evaluating the
+sequence likelihood conditional on the resulting time tree.
+
+Use a state-independent mixture of the following updates.
+\begin{enumerate}
+ \item Sample the inverse-size and migration rates from the full
+ conditionals in Theorem~\ref{thm:law}.
+ \item Propose one slope or age gap independently from its own prior,
+ holding the histories fixed. For the reference independent priors,
+ the prior and proposal factors cancel. Replay each history with
+ the proposed parameters to form the history-density ratio. A
+ proposed date with incompatible histories is rejected.
+ \item Refresh one locus history from its conditional prior given
+ the present parameters. The Metropolis ratio is the likelihood
+ ratio at this locus.
+ \item With some fixed probability \(\epsilon>0\), propose all
+ parameters and histories jointly from their prior. The Metropolis
+ ratio is the product of the locus likelihood ratios.
+\end{enumerate}
+Every block is reversible for the augmented posterior. In the last
+two blocks the history factors cancel because the proposal is the
+relevant prior law. Integrating over the history variables therefore
+gives inference for divergence times, growth, population sizes and
+migration under the same model.
+
+\begin{proposition}[Guarantee supplied by the whole-prior refresh]\label{prop:refresh}
+Let \(Q\) be the joint prior probability measure for all parameters
+and histories and \(L\) the total finite-data likelihood. If
+\(0\le L\le M<\infty\) and \(Z=\int L\,dQ>0\), the mixture transition
+kernel \(K\) on the positive-likelihood states has the bound
+\[
+ K(x,\cdot)\ge \epsilon (Z/M)\,\pi(\cdot),
+ \qquad
+ \|K^n(x,\cdot)-\pi\|_{\TV}\le (1-\epsilon Z/M)^n,
+\]
+where \(\pi(dy)=L(y)Q(dy)/Z\).
+\end{proposition}
+\begin{proof}
+For the refresh transition the acceptance factor from \(x\) to \(y\)
+is \(\min(1,L(y)/L(x))\), which is at least \(L(y)/M\).
+The accepted proposal measure thus dominates \((Z/M)\pi\).
+Multiplying by \(\epsilon\) gives the first bound. Iteration of
+the resulting decomposition into a fixed draw from \(\pi\) and a
+residual transition gives the total-variation bound, the standard
+independence-sampler argument \cite[Theorem~2.1]{mengersen}.
+\end{proof}
+
+For a fixed finite alignment under JC69, \(M=1\) is sufficient and
+\(Z>0\) since positive-length gene trees assign positive probability
+to every tip pattern. The bound ensures access to compatible
+joint changes of dates and histories. The constant can be very
+small for many informative loci. The analysis gives no practical
+rate estimate in that regime.
+
+\section{Scope and checks}
+
+The source request is about supplying growth and migration together on
+the same fixed species tree. The two-population isolation-with-migration implementation covers one split \cite{hey}, and the related IM program
+can use multilocus alignments and multiple samples
+\cite{heynielsen}. IMa3 and branch-constant BPP MSC-M scale that
+migration model to more complicated species phylogenies
+\cite{ima3,flouri}. The published MSC with introgression represents
+gene flow at designated pulses \cite{msci}. LAMARC estimates growth
+and migration in a subdivided-population model \cite{lamarc}. The
+MSC simulator of Heled et al. supplies time-dependent simulation with
+specified inputs \cite{heled}. Here the update schedule supplies a
+joint posterior sampler on an arbitrary supplied species topology
+under the indicated exponential and continuous-migration model.
+
+The numerical fixture checks a four-copy history with a migration
+between contemporary populations and a migration between an
+ancestral and a contemporary population. It verifies the event
+counts, exposure integrals, density and Gamma updates against
+direct calculations. A two-copy isolation check compares against
+the known constant-rate waiting-time law after the split. For a
+three-species synthetic site, the chain and independent prior
+rejection sampling agree on four posterior means within the stated
+numerical tolerance. A separate two-locus run includes multiple
+samples in one species and verifies compatibility of the retained
+histories, and a four-species fixture checks a second topology.
+These checks do not establish performance on empirical
+data or relative efficiency for long alignments.
+
+\begingroup
+\footnotesize
+\begin{thebibliography}{12}
+\setlength{\itemsep}{2pt}
+\bibitem{rannala} B. Rannala and Z. Yang. Bayes estimation of species
+divergence times and ancestral population sizes using DNA sequences from
+multiple loci. \emph{Genetics} 164 (2003), 1645--1656.
+\href{https://doi.org/10.1093/genetics/164.4.1645}{doi}.
+\bibitem{hey} J. Hey. On the number of New World founders: a population
+genetic portrait of the peopling of the Americas.
+\emph{PLoS Biol.} 3 (2005), e193.
+\href{https://doi.org/10.1371/journal.pbio.0030193}{doi}.
+\bibitem{gronau} I. Gronau, M. J. Hubisz, B. Gulko, C. G. Danko and
+A. Siepel. Bayesian inference of ancient human demography from
+individual genome sequences. \emph{Nat. Genet.} 43 (2011), 1031--1034.
+\href{https://doi.org/10.1038/ng.937}{doi}.
+\bibitem{flouri} T. Flouri, X. Jiao, B. Rannala and Z. Yang.
+Efficient Bayesian inference under the multispecies coalescent
+with migration. \emph{Proc. Natl. Acad. Sci. USA} 120 (2023), e2310708120.
+\href{https://doi.org/10.1073/pnas.2310708120}{doi}.
+\bibitem{heled} J. Heled, D. Bryant and A. J. Drummond.
+Simulating gene trees under the multispecies coalescent and
+time-dependent migration. \emph{BMC Evol. Biol.} 13 (2013), 44.
+\href{https://doi.org/10.1186/1471-2148-13-44}{doi}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA
+sequences: a maximum likelihood approach. \emph{J. Mol. Evol.} 17
+(1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{doi}.
+\bibitem{mengersen} K. L. Mengersen and R. L. Tweedie.
+Rates of convergence of the Hastings and Metropolis algorithms.
+\emph{Ann. Statist.} 24 (1996), 101--121.
+\href{https://doi.org/10.1214/aos/1033066201}{doi}.
+\bibitem{heynielsen} J. Hey and R. Nielsen. Multilocus methods for
+estimating population sizes, migration rates and divergence time,
+with applications to the divergence of Drosophila pseudoobscura and
+D. persimilis. \emph{Genetics} 167 (2004), 747--760.
+\href{https://doi.org/10.1534/genetics.103.024182}{doi}.
+\bibitem{ima3} J. Hey et al. Phylogeny estimation by integration
+over isolation with migration models. \emph{Mol. Biol. Evol.} 35
+(2018), 2805--2818. \href{https://doi.org/10.1093/molbev/msy162}{doi}.
+\bibitem{msci} T. Flouri, X. Jiao, B. Rannala and Z. Yang.
+A Bayesian implementation of the multispecies coalescent model
+with introgression for phylogenomic analysis.
+\emph{Mol. Biol. Evol.} 37 (2020), 1211--1223.
+\href{https://doi.org/10.1093/molbev/msz296}{doi}.
+\bibitem{lamarc} M. K. Kuhner. LAMARC 2.0: maximum likelihood and
+Bayesian estimation of population parameters.
+\emph{Bioinformatics} 22 (2006), 768--770.
+\href{https://doi.org/10.1093/bioinformatics/btk051}{doi}.
+\end{thebibliography}
+\endgroup
+\end{document}

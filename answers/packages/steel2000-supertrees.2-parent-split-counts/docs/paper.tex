@@ -1,0 +1,89 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Par}{\mathcal P}
+\title{Counting every split of every unrooted parent tree}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel, Dress and B\"ocker asked how to compute the strict or majority consensus of all parent trees for partially overlapping phylogenies. We count each labelled topology once, including trees with polytomies. Compatible local partitions at a vertex give an exact dynamic program for the number of parents containing every split. Its running time is polynomial for bounded fractional taxon-cover number of the resolved source scopes, even without a common taxon. For two caterpillars with common endpoints we derive quadratic-time formulas for all split counts. In general, computing either consensus with the original empty-set convention is NP-hard. With a compatible binary parent supplied, deciding full resolution of the strict consensus is coNP-complete by the quartet uniqueness theorem.
+\end{abstract}
+
+\section{Which trees enter the denominator?}
+Let $X$ be the union of the taxon sets of the inputs. An unrooted phylogenetic tree has labelled leaves, unlabelled internal vertices of degree at least three and no other vertices. A parent $T$ displays each source: prune leaves outside its scope and suppress degree-two vertices; the restriction must resolve or equal the source. This is the soft-polytomy definition on pp.~364--365 of \cite{steel00}. Let $\Par$ include all such trees up to label-preserving isomorphism. A nontrivial split is strict if all parents contain it and majority if more than half do. If $\Par$ is empty both outputs are the star. Threshold splits are pairwise compatible: for two strict-majority splits the corresponding subsets of parents intersect. The resulting split system therefore determines its consensus tree. For the optional binary-only variant, replace $\Par$ everywhere by its fully resolved members.
+
+Rooted strict consensus already has a polynomial algorithm \cite{steel92}. Constantinescu and Sankoff \cite{cs} recursively generate compatible supertrees, and terraphy counts binary parents and constructs rooted or common-outgroup terrace consensus \cite{terraphy}. SIESTA computes counts and bipartition supports on a search space of allowed bipartitions for binary optimal trees \cite{siesta}. Dynamic programs can decide unrooted compatibility in time $2^{O(k^2)}n$ for $k$ input trees \cite{fpt}. Counting compatible binary trees is \#P-complete \cite{bst}. None of these counting lower bounds alone establishes hardness of computing a consensus. Our contributions are the local construction of the entire unrooted search space, including internal nodes of arbitrary degree, its coverage-dependent bound, and the two-spine formulas below.
+
+\section{A local test for a global tree}
+Fix a total order on $X$, with first taxon $o$. Removing an internal vertex partitions $X$ into the leaf sets of its incident components. Restriction to a source scope means intersecting the parts with that scope and discarding empties. For a binary source $G$ on $Y$ form a table with three types of partitions: the single part $Y$, the two sides of any edge, and the three directions at any internal vertex. Singletons and pairs use the same rule with no three-direction rows. For a nonbinary input take one such table for each resolved quartet it displays. Add unconstrained singleton scopes at uncovered taxa. These tables can be built in polynomial time, even by inspecting all four-subsets and source edges. A large binary source can be kept as one table with $O(|Y|)$ entries.
+
+\begin{theorem}\label{local}
+A tree is a parent if and only if at every internal vertex its component partition restricts to a listed row on every scope.
+\end{theorem}
+\begin{proof}
+In restricting a tree to $Y$, a vertex outside the connecting subtree sees one nonempty direction. A suppressed vertex sees the two sides of an edge. A surviving vertex sees precisely the directions at its image. This gives necessity for a binary source. Conversely, every surviving vertex of the restriction has three incident directions and their partition occurs in the source. Every pendant split is shared. Every internal split of the restriction is a direction at a surviving vertex, hence a split of the source. Both trees are binary on the same labels and have the same number of splits, so they coincide. Scopes of size at most three impose no conflicting topology. For soft inputs, a tree displays the source iff it displays its resolved quartets. Indeed for any nontrivial source split $A|B$, every pair from $A$ and pair from $B$ induce the corresponding separated quartet. In the candidate restriction this makes the minimal subtrees spanning $A$ and $B$ disjoint, since each is a union of paths between its leaves. A connecting edge induces $A|B$. Thus all source splits occur. The converse follows by restriction.
+\end{proof}
+
+Write the component containing $o$ first and the remaining parts $A_1,\ldots,A_k$ in order of least taxon, $k\ge2$. Join the local tables to obtain all globally valid ordered partitions. A completed partition contributes one transition $(S;A_1,\ldots,A_k)$, where $S=\bigcup A_j$. Binary-only counting keeps $k=2$. The outside part is $X\setminus S$, so no rooted placement in an input tree is needed. Use a leaf as a terminal of weight one. For all other nonempty $S\subseteq X\setminus\{o\}$ set
+\[
+ I(S)=\sum_{(S;A_1,\ldots,A_k)}\prod_j I(A_j),\qquad S_* = X\setminus\{o\}.
+\]
+An absent internal state has zero weight. For at most two taxa the sole topology is handled directly.
+\begin{theorem}\label{inside}
+The number of parents is $I(S_*)$. Initialize $O(S_*)=1$ and all other outside counts to zero. In decreasing state size, for each transition add $O(S)\prod_{i\ne j}I(A_i)$ to $O(A_j)$. The support count of a split $S|X\setminus S$, oriented away from $o$, is $I(S)O(S)$.
+\end{theorem}
+\begin{proof}
+Orient a parent away from the edge incident with $o$. Every internal vertex now selects exactly one transition and children are pairwise disjoint strict subsets. Conversely a recursive transition choice produces a hierarchy with a unique unordered topology on adjoining $o$; its vertex partitions obey Theorem~\ref{local}. This is a bijection, also for $k>2$. Thus summing over a root transition and multiplying child counts gives the first formula. A context for $A_j$ is a parent construction with the subtree on $A_j$ left blank. Its immediately enclosing transition, its parent context, and its filled sibling subtrees are unique. This is precisely the outside recurrence. A split occurs at most once per tree, so filling the blank gives its support. A forward and a backward product list handles all children of a transition in $O(k)$ operations, including zero factors.
+\end{proof}
+
+\begin{theorem}\label{cost}
+Index the local scopes by $i$; let $s_i$ be their numbers of (uncoloured) rows and $h_i\le3$ their maximum number of parts. For any fractional cover $x_i\ge0$ with $\sum_{i:t\in Y_i}x_i\ge1$ at every taxon, put $D=\lfloor\sum_i h_i x_i\rfloor$. Up to a polynomial in the explicit input and $|X|$, the running time is at most
+\[
+ \prod_i (s_i D^{h_i})^{x_i}.
+\]
+For binary-only counting one may replace $D$ by $\min(D,3)$. In particular a bounded fractional cover number gives polynomial time for exact counts and both consensus trees. The number of input trees itself need not be bounded.
+\end{theorem}
+\begin{proof}
+Process taxa in order. Give $o$ colour zero and each later taxon either a used colour or the next unused colour. Allow a prefix if the induced equality pattern on each scope extends to one of its rows. A trie of each table's canonical local patterns answers that question as each taxon is added. This enumerates each partition once. In any surviving prefix, choose one representative per used colour. Each scope sees at most $h_i$ representatives. Summing the cover inequalities over those representatives proves the bound $D$ even before completion. On each projected scope at a prefix level there are at most $s_i D^{h_i}$ possible labelled assignments. The fractional-cover join inequality \cite{ngo} bounds the number of surviving prefixes at that level by the displayed product: the same weights cover every prefix attribute. For completeness, entropy of a uniform surviving assignment is the log of their count. Expand the joint entropy in taxon order; conditioning only on earlier taxa in one scope increases each conditional entropy, so the cover-weighted sum of projection entropies bounds the joint entropy from above. Each projection entropy is at most the log of its support. Exponentiating gives the bound. Empty levels contribute zero. There are $|X|+1$ levels and at most $|X|+1$ attempted colours per node. All other bookkeeping is polynomial per prefix or transition. No cover need be computed to run this search. Counts have polynomial bit length: a labelled tree, or a partial tree or context with a marked blank, has $O(|X|)$ vertices and an $O(|X|\log |X|)$-bit encoding; partial choices on disjoint scopes glue injectively. Ordinary integer arithmetic preserves the polynomial conclusion. Unbounded cover can permit exponential growth.
+\end{proof}
+
+\section{Two common endpoints}
+Suppose two binary caterpillars share exactly their path endpoints $u,v$. Their private leaves $a_1,\ldots,a_p$ and $b_1,\ldots,b_q$ attach singly in that order along the oriented $u$--$v$ path in their respective input trees. Define $F(i,0)=F(0,j)=1$ and
+\[
+ F(i,j)=F(i-1,j)+F(i,j-1)+cF(i-1,j-1),
+ \qquad c=2\text{ for all parents},\quad c=1\text{ for binary parents}.
+\]
+\begin{theorem}\label{spine}
+There are $F(p,q)=\sum_k\binom pk\binom qk(1+c)^k$ parents. The split on the path after the first $i,j$ private leaves has support $F(i,j)F(p-i,q-j)$. A pendant cherry $\{a_i,b_j\}$ has support $F(i-1,j-1)F(p-i,q-j)$ for $i,j\ge1$. These are all possible nontrivial splits, and all counts take $O((p+1)(q+1))$ integer operations.
+\end{theorem}
+\begin{proof}
+At a vertex on the path at most one taxon of either input can leave the spine: otherwise the restriction differs from that source. Thus each step advances one input or advances both. At a joint step the two leaves either form a pendant cherry, or attach separately at the same degree-four vertex. Only the first is binary. Each ordered step word with a type for its diagonal steps reconstructs its unique tree. Counting by the last step gives the recurrence. The binomial expression satisfies the same recurrence and boundaries by Pascal's identity (equivalently its bivariate series is $1/(1-x-y-cxy)$). Cutting the word at a specified grid point gives the product for a spine edge. A specified mixed cherry fixes one of the diagonal types, independently of $c$, and splits the word before and after that step. Every non-pendant edge is a spine edge or the stem of a mixed cherry. The four-leaf case with two private leaves is included. The specialized implementation enumerates counts by indices; explicit leaf-set strings can require longer output.
+\end{proof}
+
+\section{Complexity barriers and checks}
+\begin{theorem}\label{hard}
+With the star returned on incompatibility, computing either parent consensus is NP-hard, even on quartet inputs. With one binary parent already given, deciding whether the strict consensus is binary is coNP-complete. Both conclusions apply when all parents are counted and when only binary parents are counted.
+\end{theorem}
+\begin{proof}
+Start with a quartet compatibility instance on $X$, an NP-complete problem \cite{steel92}. Choose $z\in X$ and two fresh labels $a,b$. Add the $|X|-1$ quartets $ab|zx$ for $x\ne z$. Any original parent extends by attaching a cherry $a,b$ on a subdivided edge, preserving binarity when desired. Conversely deleting the markers recovers a parent of the original instance. In every extended parent the $a$--$b$ path is disjoint from each $z$--$x$ path, hence from the entire subtree spanning $X$. A connecting edge exhibits the nontrivial marker split $\{a,b\}|X$. Thus a compatible instance yields this split in both consensuses and an incompatible instance yields the star. For the promised version, the quartet uniqueness theorem of Bonet, Linz and St.~John \cite{bls} makes uniqueness of the supplied binary parent coNP-complete. A different binary parent omits a split of the supplied one. Any unresolved parent has at least two distinct binary refinements, both still parents. Therefore full resolution of the strict consensus is equivalent to binary uniqueness. A different binary parent is a polynomial witness for the complement. This argument does not decide majority complexity under the compatibility promise.
+\end{proof}
+
+For the original six-taxon example (Figure~1 of \cite{steel00}) the implementation finds two parents, with six nontrivial splits of support one; both consensuses are stars. Counting all resolutions can affect even the majority answer: on $13|24,\ 05|26,\ 12|35$ the split with side $\{2,4\}$ occurs in 22 of 46 parents but in 13 of 25 binary parents. The file \texttt{checks/verify.py} independently enumerates all laminar split families and directly tests restrictions. Both modes agree with this oracle on 1,462 profiles of at most seven taxa, and with the two-spine formulas for every $1\le p,q\le6$. For $p=q=300$ the specialized algorithm gives 180,599 nontrivial split counts and a 261-digit all-parent total. This is an exact structured example; broad empirical performance and a majority hardness theorem on promised compatible instances remain open.
+
+\begin{thebibliography}{20}
+\bibitem{steel00} M.~Steel, A.~Dress and S.~B\"ocker. Simple but fundamental limitations on supertree and consensus tree methods. \href{https://doi.org/10.1080/10635159950173870}{Systematic Biology}, 2000.
+\bibitem{steel92} M.~Steel. The complexity of reconstructing trees from qualitative characters and subtrees. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/complexity.pdf}{Journal of Classification}, 1992.
+\bibitem{cs} M.~Constantinescu and D.~Sankoff. An efficient algorithm for supertrees. Journal of Classification 12, 101--112, 1995.
+\bibitem{terraphy} B.~Dobrin, D.~Zwickl and M.~Sanderson. The prevalence of terraced treescapes in analyses of phylogenetic data sets. \href{https://doi.org/10.1186/s12862-018-1162-9}{BMC Evolutionary Biology}, 2018.
+\bibitem{siesta} P.~Vachaspati and T.~Warnow. SIESTA: enhancing searches for optimal supertrees and species trees. \href{https://doi.org/10.1186/s12864-018-4621-1}{BMC Genomics}, 2018.
+\bibitem{fpt} J.~Baste, C.~Paul, I.~Sau and C.~Scornavacca. Efficient FPT algorithms for (strict) compatibility of unrooted phylogenetic trees. \href{https://arxiv.org/abs/1604.03008}{arXiv:1604.03008}.
+\bibitem{bst} M.~Bordewich, C.~Semple and J.~Talbot. Counting consistent phylogenetic trees is \#P-complete. \href{https://www.math.canterbury.ac.nz/~c.semple/papers/BST04.pdf}{Advances in Applied Mathematics}, 2004.
+\bibitem{ngo} H.~Ngo, E.~Porat, C.~R\'e and A.~Rudra. Worst-case optimal join algorithms. \href{https://arxiv.org/abs/1203.1952}{PODS}, 2012.
+\bibitem{bls} M.~L.~Bonet, S.~Linz and K.~St.~John. The complexity of finding multiple solutions to betweenness and quartet compatibility. \href{https://arxiv.org/abs/1101.2170}{arXiv:1101.2170}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,8 @@
+import LikelihoodFaces.Solution
+
+#print axioms LikelihoodFacesChallenge.global_maximizer_iff
+#print axioms LikelihoodFacesChallenge.optimum_attained
+#print axioms LikelihoodFacesChallenge.maximizer_faces_iff
+#print axioms LikelihoodFacesChallenge.deficit_identity
+#print axioms LikelihoodFacesChallenge.deficit_ge_cut
+#print axioms LikelihoodFacesChallenge.symmetric_transition

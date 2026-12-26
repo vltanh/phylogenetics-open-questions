@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.90in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Sampling relaxed joins with calibrated topology support}
+\author{The-Anh Vu-Le \and OpenAI Codex (AI-assisted research draft)}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A topology in relaxed neighbor joining can be reached by several join
+orders. To sample according to supplied support for whole topologies, we
+allocate each topology's support uniformly across its admissible histories.
+Counting admissible completions gives conditional probabilities for each
+join and exactly preserves the supplied topology distribution on the
+reachable support. For an explicit panel with unrestricted joins, two passes
+over an internal skeleton compute the counts after all possible first joins
+simultaneously in linear arithmetic time per remaining tree. The resulting
+panel algorithm uses $O(Kn^2)$ arithmetic operations for $K$ trees on
+$n$ taxa. Six taxa already exhibit a multiplicity bias under uniform joins.
+\end{abstract}
+
+\section{Question and scope}
+Evans, Sheneman and Foster ask in the Discussion on page 791 of
+\cite{evans} whether quantifiable evidence could be used to choose randomly
+among potential joins in proportion to their support.
+Their companion Clearcut paper \cite{clearcut}, Introduction and Methods,
+describes considering mutually neighboring pairs instead of requiring a
+global minimum. A selection rule can encounter several eligible choices.
+Matrix updates and subsequent eligibility can depend on the prefix. We
+retain those dependencies. The public Clearcut implementation's
+\texttt{NJ\_relaxed\_nj} shuffles traversal order, breaks minima ties,
+and runs an additivity check before relaxing it. These affect the
+eligibility graph of that implementation. We stop at three active
+clusters because any final contraction among those three yields the same
+unrooted topology after suppression of the artificial root. Here calibration means agreement with an input
+distribution on final labelled, unrooted binary topologies, conditional on
+admissibility. It gives a criterion for the local support calculation once
+the topology evidence is supplied.
+
+Bruno, Socci and Halpern \cite{weighbor} estimate pair support using
+additivity and positivity under a Gaussian distance-error model. Their
+best-pair search uses this support to choose one pair. Zhang and Matsen
+\cite{sbn}, Section 4.2, equation (5) and Proposition 2, give a
+normalized model for unrooted topologies by summing over artificial
+root placements. It illustrates a separate possible source of panel
+weights. Other sources include an empirical distribution of bootstrap
+trees or likelihood-derived weights. Their interpretation carries through
+to the output. For example, empirical bootstrap weights give the
+distribution of that empirical panel.
+
+Davidson and Mart\'in del Campo \cite{davidson}, Section 3.1,
+Definition 3.1, distinguish join orders from final topologies. Their
+Theorem 3.3 identifies two last-step representatives per associated NJ
+cone. Here both eligible moves count as separate histories when both are
+present. Gao and Peng \cite{gao}, Section 3, give the corresponding
+tree-shelling count. Catalogue PR 61 \cite{pr61} explains the translation
+from their count to agglomeration orders and the classical
+linear-arithmetic rerooting computation, also used in rumor centrality
+\cite{shah}. We use these total counts and derive a simultaneous method
+for all prospective joins.
+
+\section{Support on join histories}
+Fix $n\ge3$, a reference panel of distinct topologies $T$, and
+nonnegative weights $w_T$, at least one of which is positive. Weight
+zero is assigned to any other terminal topology. A history starts from
+the star on the $n$ taxa, records the chosen unordered pair of distinct
+current clusters at each step, and stops at three clusters. At that
+point connect the remaining three roots. A prefix is admissible when
+each of its joins satisfies the chosen eligibility rule at that point.
+We allow distinct directed edges with the same successor if they
+represent distinct joins. The prefix tree can be compressed to a ranked
+directed acyclic graph when the state preserves future eligible joins and
+terminal labels for all incoming paths. Using the whole history as the
+state always satisfies this requirement.
+
+Write $H(p,T)$ for the number of suffix histories from a prefix or
+corresponding state $p$ that terminate in $T$. At the empty prefix $o$,
+put $h_T=H(o,T)$ and let $W_R=\sum_{T:h_T>0}w_T$. Define
+\begin{equation}
+ Z(p)=\sum_{T:h_T>0} \frac{w_T}{h_T} H(p,T).
+ \label{eq:mass}
+\end{equation}
+Positive weight on an unreachable topology is reported and excluded before
+normalization. The procedure requires $W_R>0$. At a nonterminal state
+with positive mass, choose each allowed move to $p'$ with probability
+$Z(p')/Z(p)$.
+
+\begin{theorem}[Topology calibration]\label{thm:calibration}
+Each eligible history to a topology $T$ of positive reachable support is
+sampled with probability $w_T/(h_T W_R)$. Its terminal topology therefore
+has probability $w_T/W_R$. At each visited prefix, the move probabilities
+are the conditional probabilities under the law that is uniform on
+histories given their terminal topology.
+\end{theorem}
+\begin{proof}
+At a nonterminal state the suffix histories partition by their first
+outgoing edge. Thus $Z(p)$ is the sum of $Z(p')$ over outgoing edges,
+including multiplicities. At the root $Z(o)=W_R$, and at a terminal
+state of label $T$ there is exactly one empty suffix, of weight $w_T/h_T$.
+Multiplying the transition fractions along a full history telescopes to
+the asserted probability, and summing over histories gives the marginal.
+The mass of a prefix is $Z(p)/W_R$ because each full history through that
+prefix has the asserted probability. This gives the conditional law.
+\end{proof}
+
+Computing the suffix counts by reverse topological order on an explicit
+finite state graph costs $O(K(|V|+|E|))$ arithmetic operations and
+$O(K|V|)$ storage. This bound charges storage and time to the graph
+supplied, which can have exponentially many states. The formula applies
+when eligibility is the distance-based RNJ rule, with current distance
+and any other eligibility information included in the state. The full
+topology distribution can be sampled by directly drawing $T$ in cases
+where the final tree is the sole output of interest and every supported
+topology is reachable. The conditional construction supplies the join
+order and the probabilities available before the next move. It also gives
+an exact reference against which fast local approximations can be measured.
+
+\begin{proposition}[Effect of unreachable support]\label{prop:unreachable}
+If the input weights sum to $W>0$ and $W_R>0$, the total variation
+distance between the input probability law and its restriction to the
+reachable support, renormalized as in Theorem~\ref{thm:calibration},
+is $(W-W_R)/W$. This is the minimum over laws supported on the
+reachable support.
+\end{proposition}
+\begin{proof}
+Every such law differs from the input by at least the input mass of the
+excluded event. The renormalized restriction has no smaller mass than the
+input at any reachable outcome, so the half-sum of absolute differences
+is precisely the excluded mass.
+\end{proof}
+
+\section{All first-join counts in linear arithmetic time}
+Suppose each pair of clusters is eligible. A panel tree compatible with
+a prefix must contain all the already committed rooted clusters. Starting
+with the full tree, check each join is a cherry in its current residual
+tree and contract it. The residual tree after such a contraction has the
+same center vertex for the cherry, now a single remaining leaf.
+Subsequent histories to the panel topology are exactly cherry contractions
+on this residual tree. At three leaves there is one empty history.
+
+Let $G$ be the internal skeleton of the residual tree, with $N=m-2$
+vertices at a stage with $m$ leaves, and assume $m\ge4$. Let
+$s(x,y)$ for adjacent internal vertices be the size of the component of
+$x$ after deleting $xy$. Fix the final center $c$. The remaining internal
+vertices are removed in any descendant-before-parent order in the tree
+rooted at $c$. If $p_c(x)$ is the parent of $x$, the classical forest
+hook-length formula gives the number of these orders as
+\begin{equation}
+ A_c=\frac{(N-1)!}{\prod_{x\ne c}s(x,p_c(x))}.
+ \label{eq:center}
+\end{equation}
+This formula also follows by interleaving the descendant orders in
+different branches with multinomial coefficients.
+Compute the subtree sizes relative to one root and use the identity
+$A_y=A_x s(y,x)/s(x,y)$ on each adjacent pair to compute all $A_c$.
+Only the factor for the edge between the two candidate roots changes.
+Then $H(p,T)=\sum_c A_c$.
+
+The forest hook formula also gives a contribution after forcing the
+first join. A join possible for this topology corresponds to a leaf $v$
+of $G$. When $c\ne v$, deleting $v$ drops the factorial from
+$(N-1)!$ to $(N-2)!$ and reduces each subtree size along the strict
+interior of the $v$--$c$ path by one. The deleted leaf contributed a
+factor of one. Writing $v=x_0,x_1,\ldots,x_k=c$, the number of
+histories with this first join and final center $c$ is
+\begin{equation}
+ \frac{A_c}{N-1}\prod_{i=1}^{k-1}
+       \frac{s(x_i,x_{i+1})}{s(x_i,x_{i+1})-1}.
+ \label{eq:path}
+\end{equation}
+The center $v$ itself contributes zero.
+
+\begin{theorem}[Simultaneous first-join counts]\label{thm:messages}
+Compute the directed-edge messages
+\begin{equation}
+ B(x,y)=A_y+\sum_{z\sim y,\,z\ne x}
+       \frac{s(y,z)}{s(y,z)-1} B(y,z).
+ \label{eq:message}
+\end{equation}
+For each leaf $v$ of $G$ with neighbor $y$, its first-join count is
+$B(v,y)/(N-1)$. All first-join counts and the total number of
+histories use $O(m)$ exact arithmetic operations and $O(m)$ storage.
+\end{theorem}
+\begin{proof}
+Expanding the recurrence from $v$ to $y$ sums one contribution for each
+center in the component of $y$. Every intermediate vertex contributes
+the corresponding factor in equation~\eqref{eq:path}. An intermediate
+vertex has the preceding neighbor on its side of the next edge, so its
+side size is at least two. The denominators in equation~\eqref{eq:message}
+are therefore positive. One bottom-up and one top-down pass give all
+directed messages. Since the skeleton has maximum degree three, each
+message costs a bounded number of arithmetic operations. The same
+bounds hold for the sizes and all the center counts.
+\end{proof}
+
+Keep each panel tree with its fixed factor $w_T/h_T$. At each step,
+iterate over surviving residual trees. For each cherry, add its
+first-join count multiplied by that factor to the support for the common
+pair of cluster labels. Draw a pair using these sums, discard trees
+where it is absent, and contract the chosen pair in the remaining trees.
+This computes the conditional law of Theorem~\ref{thm:calibration}.
+Over $n-3$ steps the work is $O(\sum_m K_m m)\subseteq O(Kn^2)$
+arithmetic operations and $O(Kn)$ storage, where $K_m$ is the number of
+remaining panel trees. These are arithmetic bounds, and exact integer
+and rational bit costs enter separately. A rational draw is implemented
+by clearing denominators and drawing a uniform integer with rejection
+from a power-of-two range.
+
+\section{Example and checks}
+At six taxa the four-vertex internal skeleton is either a path or a
+three-leaf star. The path has eight histories because each of the three
+successive leaf deletions has two choices. In the star there are three
+choices initially and two at each subsequent step, giving twelve. The
+star is realized by fifteen labelled phylogenies, one for each partition
+of six taxa into three unordered pairs. Of the 105 labelled
+phylogenies, the other ninety are paths. Under an all-tied rule that
+allows all proposals, uniformly selecting a pair at each step gives
+each of the 900 histories the same probability. Thus the star shape
+receives mass $180/900=1/5$. Equal topology weights in
+Theorem~\ref{thm:calibration} give $15/105=1/7$. This demonstrates a
+history-multiplicity effect even before considering how large the NJ
+regions are in the space of distance matrices.
+
+The Python checks enumerate 11,464 labelled trees with three through
+eight leaves, validate 28,926 first-join counts and 20,116 propagated
+history masses, and check 52 first-join counts on larger trees up to
+121 leaves. An additional small restricted graph exercises parallel
+edges, an unproductive branch and an unreachable positive-weight
+topology. On a mutual-minimum NJ rule with exact rational distances
+and the standard NJ reduction, 30 synthetic matrices yield 280 checked
+history probabilities, including five cases with multiple reachable
+topologies. This run uses the mutually-minimal rule without the
+additional Clearcut additivity pass. All fixtures are synthetic. The
+draft Lean statements cover
+prefix mass, the induced law, reachability and the two tree recurrences.
+Finding accurate data-derived support without a supplied panel,
+and fast exact conditioning for large distance-restricted RNJ
+instances, remain open.
+
+\begin{thebibliography}{9}
+\bibitem{evans} J. Evans, L. Sheneman and J. A. Foster.
+Relaxed neighbor joining: A fast distance-based phylogenetic tree
+construction method. \emph{Journal of Molecular Evolution} 62 (2006),
+785--792. \href{https://doi.org/10.1007/s00239-005-0176-2}{DOI}.
+\bibitem{clearcut} L. Sheneman, J. Evans and J. A. Foster. Clearcut:
+A fast implementation of relaxed neighbor joining. \emph{Bioinformatics}
+22 (2006), 2823--2824.
+\href{https://doi.org/10.1093/bioinformatics/btl478}{DOI}.
+\bibitem{weighbor} W. J. Bruno, N. D. Socci and A. L. Halpern.
+Weighted neighbor joining: A likelihood-based approach to distance-based
+phylogeny reconstruction. \emph{Molecular Biology and Evolution} 17
+(2000), 189--197.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026231}{DOI}.
+\bibitem{sbn} C. Zhang and F. A. Matsen IV. Generalizing tree
+probability estimation via Bayesian networks. \emph{NeurIPS} 31 (2018).
+\href{https://proceedings.neurips.cc/paper/2018/hash/b137fdd1f79d56c7edf3365fea7520f2-Abstract.html}{Proceedings}.
+\bibitem{davidson} R. Davidson and A. Mart\'in del Campo.
+Combinatorial and computational investigations of neighbor-joining bias.
+\emph{Frontiers in Genetics} 11 (2020).
+\href{https://doi.org/10.3389/fgene.2020.584785}{DOI}.
+\bibitem{gao} Y. Gao and J. Peng. Counting shellings of complete
+bipartite graphs and trees. \emph{Journal of Algebraic Combinatorics}
+54 (2021), 17--37.
+\href{https://doi.org/10.1007/s10801-020-00965-0}{DOI}.
+\bibitem{pr61} The-Anh Vu-Le and OpenAI Codex. Agglomeration counts
+and the sharp caterpillar minimum. Catalogue package (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/61}{PR 61}.
+\bibitem{shah} D. Shah and T. Zaman. Rumors in a network: Who's
+the culprit? \emph{IEEE Transactions on Information Theory} 57 (2011),
+5163--5181. \href{https://doi.org/10.1109/TIT.2011.2158885}{DOI}.
+\end{thebibliography}
+\end{document}

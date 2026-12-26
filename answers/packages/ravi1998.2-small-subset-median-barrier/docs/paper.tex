@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\med}{\operatorname{Med}}
+\title{Medians of bounded-size leaf sets cannot beat\protect\\ factor two for tree alignment}
+\author{Research draft}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ravi and Kececioglu asked whether tree alignment on arbitrary trees can be
+approximated within a factor below two using Steiner sequences of three
+input leaves as ancestral labels. In the model with a supplied metric
+scoring table, we give a negative answer for every fixed subset size,
+already on stars whose input strings each contain one letter. The
+obstruction holds even when the candidate set contains every tied median
+of every nonempty leaf subset of the allowed size. We characterize that
+entire candidate set, prove that the unrestricted optimum has a unique
+one-letter label, and determine the restricted optimum exactly. For
+three-leaf medians one family has ratio $2-4/n+2/n^2$ on $n$ leaves.
+An explicit finite witness defeats every factor $2-1/q$. Together with
+the classical leaf-medoid upper bound, this gives worst-case supremum
+exactly two on stars. The scoring table has positive integer costs and
+satisfies the triangle inequality, including the gap. The alphabet and
+table grow with the instance. Source-reviewed, uncompiled Lean proofs
+cover the metric, literal alignment-column interpretation, all candidate
+and optimizer claims, and quantitative bounds.
+\end{abstract}
+
+\section{The question and the candidate restriction}
+
+Tree alignment labels the internal vertices of a given leaf-labelled tree
+by strings, minimizing the sum of weighted edit distances on its edges.
+A Steiner sequence of a nonempty set of leaf strings minimizes its total
+distance to that set. Ravi and Kececioglu's algorithm first computes one
+Steiner sequence for each leaf subset of size at most $p$, then optimizes
+the internal labels over the resulting finite candidate set
+\cite[Section 2]{RK98}. Their Section 4 asks whether labels obtained from
+three leaves can give an approximation factor strictly below two on
+arbitrary trees. This is catalogue question \texttt{ravi1998.2}.
+
+For a set $L$ of input strings, define the larger pool
+\[
+ \mathcal C_p(L)=
+ \bigcup_{\substack{\varnothing\ne A\subseteq L\\ |A|\le p}}
+ \med(A),\qquad
+ \med(A)=\arg\min_w\sum_{x\in A}\operatorname{ed}(w,x).
+\]
+Every tie is included, and the minimization is over all finite strings.
+The source algorithm chooses a single representative per subset and uses
+a leaf for subsets of size one or two. Its choices are contained in
+$\mathcal C_p(L)$. Thus a lower bound for the best label in this larger
+pool also bounds the source algorithm, independently of tie breaking.
+
+The original paper explicitly permits general metric spaces in which
+fixed-size Steiner problems can be solved, as well as weighted edit
+distance \cite[Introduction and Section 2]{RK98}. The construction below
+is a weighted-edit instance of that model. It does not fix the alphabet
+to DNA or protein symbols. Approximation schemes for bounded-degree and
+regular trees are established prior work \cite{WG97,WJG00}; our stars
+have unbounded degree. The GESTALT implementation uses the same
+leaf-subset candidate principle, with further practical refinements
+\cite{LR99}. We analyze the candidate restriction itself, independently
+of running time or the computational difficulty of finding a median.
+
+\section{An explicit metric family}
+
+Fix integers
+\[
+ p\ge2,\qquad M\ge3,\qquad n\ge2p+2.
+\]
+There is one distinguished letter $h$, one input letter $x_i$ for each
+$i\in[n]$, and one letter $z_S$ for every $p$-element subset
+$S\subseteq[n]$. The input consists of the $n$ distinct strings $[x_i]$,
+each of length exactly one. Set $a=M-1$. Distances between distinct
+letters are
+\begin{align}
+ d(h,x_i)&=d(h,z_S)=M,\label{eq:hub}\\
+ d(x_i,x_j)&=2a\quad(i\ne j),\qquad
+ d(z_S,z_T)=2a\quad(S\ne T),\label{eq:same}\\
+ d(z_S,x_i)&=
+ \begin{cases}a&i\in S,\\2M&i\notin S.\end{cases}\label{eq:cross}
+\end{align}
+The table is symmetric and zero on the diagonal. The gap symbol is
+separate from the alphabet; inserting or deleting any letter costs
+$g=3M$, and two gaps cost zero.
+
+For fixed $p$, the alphabet size $1+n+\binom np$ and its explicit
+scoring table have polynomial size in $n$. Neither the alphabet nor the
+table is fixed independently of the input.
+
+\begin{theorem}\label{thm:metric}
+The extended table, including the gap, is a metric. Every positive
+distance is between $M-1$ and $3M$.
+\end{theorem}
+
+\begin{proof}
+Positivity and symmetry follow directly. Every nonzero letter distance
+is at least $a$, and $M\le2a$. Therefore any letter-pair distance at most
+$2a$ satisfies the triangle inequality through every distinct intermediate
+letter. The remaining letter-pair distance is $2M$, between $z_S$ and
+$x_i$ with $i\notin S$. A route through $h$ costs $2M$; a route through
+another leaf or another decoy costs at least $3a$. The assumption
+$M\ge3$ gives $3a\ge2M$. Routes through the gap cost $6M$.
+A triangle with the gap as an endpoint satisfies the inequality because
+every other letter has the same gap distance $3M$. Repeated endpoints
+give equality or a nonnegative right-hand side.
+\end{proof}
+
+In particular, the ratio of the largest to the smallest positive cost is
+at most $9/2$. The obstruction does not require an unbounded spread of
+scoring costs.
+
+\section{Arbitrary ancestral words and exact candidates}
+
+The next elementary observation rules out a longer ancestral string
+bypassing the finite metric construction.
+
+\begin{lemma}\label{lem:columns}
+For a word $w$ and a one-letter word $[y]$, weighted edit distance is the
+minimum of the ordinary gap-column alignment costs. It is attained and
+obeys the recurrence
+\begin{align*}
+ E([],y)&=g,\\
+ E(xw,y)&=\min\{d(x,y)+g|w|,\ g+E(w,y)\}.
+\end{align*}
+If $|w|\ne1$, then $E(w,y)\ge g$. If $w=[x]$, then $E(w,y)=d(x,y)$.
+\end{lemma}
+
+\begin{proof}
+In any alignment the unique $y$ is either matched to one letter of the
+first row or paired with a gap. In the first case all other letters of
+the first row are deleted; in the second, all are deleted and $y$ is
+inserted. Choosing whether to match the first letter or delete it gives
+the recurrence. An induction constructs an alignment attaining whichever
+term is smaller, while an induction over arbitrary alignment columns
+gives the opposite inequality. Columns containing two gaps have cost
+zero and cause no difficulty.
+
+Every alignment has at least $\lvert |w|-1\rvert$ one-sided columns,
+each costing $g$, with all other costs nonnegative. This proves the
+length bound. For two one-letter rows the options are a direct pairing
+or deletion and insertion. Since $d(x,y)\le2M\le2g$, the direct pairing
+is optimal.
+\end{proof}
+
+\begin{theorem}\label{thm:pool}
+The union of all medians of all nonempty subsets of at most $p$ input
+leaves is exactly
+\[
+ \mathcal C_p(L)=\{[x_i]:i\in[n]\}\ \cup\
+ \{[z_S]:S\subseteq[n],\ |S|=p\}.
+\]
+Every median of any nonempty input subset is a one-letter word.
+\end{theorem}
+
+\begin{proof}
+For a subset of $q>0$ leaves, the label $[h]$ costs $qM$. Every word
+whose length differs from one costs at least $3qM$ by
+Lemma~\ref{lem:columns}. Thus every median is one-letter.
+
+If $q\le p$, extend the selected indices to a $p$-set $S$. The label
+$[z_S]$ costs $q(M-1)<qM$, so $[h]$ is never a median of such a subset.
+This proves containment in the displayed set without any uniqueness
+assumption.
+
+Conversely, $[x_i]$ is a median of its singleton input set. Fix a $p$-set
+$S$. The label $[z_S]$ costs $pa$ on its own leaves. The label $[h]$
+costs $pM\ge pa$. Every other decoy has distance at least $a$ to each
+selected leaf. A selected leaf costs $2a(p-1)\ge pa$, since $p\ge2$;
+an unselected leaf costs $2ap$. A word of any other length costs at
+least $3pM$. Hence $[z_S]$ is a median of its own leaf set, including
+the possible ties when $p=2$.
+\end{proof}
+
+\section{Exact optima and the factor-two barrier}
+
+The given tree is a star, so its only ancestral label is its center word.
+Write $F(w)=\sum_{i=1}^n E(w,x_i)$ and define
+\[
+ L_{n,M}=2(M-1)(n-1),\qquad
+ Z_{n,p,M}=2Mn-(M+1)p.
+\]
+
+\begin{theorem}\label{thm:exact}
+The unique unrestricted optimal center is $[h]$, and
+\[
+ \OPT=nM,\qquad
+ \min_{w\in\mathcal C_p(L)}F(w)=\min\{L_{n,M},Z_{n,p,M}\}.
+\]
+The restricted minimum is attained. Every leaf label has cost $L_{n,M}$
+and every decoy label has cost $Z_{n,p,M}$.
+\end{theorem}
+
+\begin{proof}
+The costs follow by summing the table: $F([h])=nM$, a leaf has $n-1$
+other leaves at distance $2(M-1)$, and a decoy has $p$ leaves at distance
+$M-1$ and $n-p$ at distance $2M$. The exact candidate characterization
+proves the restricted formula and its attainment.
+
+The cost gaps from $[h]$ are strictly positive:
+\begin{align*}
+ L_{n,M}-nM
+   &=(M-3)(n-2)+(n-4)>0,\\
+ Z_{n,p,M}-nM
+   &=M(n-2p)+(M-1)p>0.
+\end{align*}
+Here $n\ge2p+2\ge6$ and $M\ge3$. Every word of length other than one
+costs at least $3nM>nM$. These comparisons cover every finite ancestral
+word, proving uniqueness.
+\end{proof}
+
+\begin{corollary}\label{cor:three}
+For $p=3$, $M=n$, and every $n\ge8$, the unrestricted optimum is $n^2$
+and the best candidate has cost $2(n-1)^2$. Thus the exact ratio is
+\[
+ 2-\frac4n+\frac2{n^2}.
+\]
+\end{corollary}
+
+\begin{proof}
+The two candidate costs are $2n^2-4n+2$ and $2n^2-3n-3$; their
+difference is $5-n<0$. Apply Theorem~\ref{thm:exact}.
+\end{proof}
+
+\begin{theorem}\label{thm:witness}
+For every integer $p\ge2$ and $q\ge1$, take
+$n=M=(p+4)(q+1)$. Every candidate label then satisfies
+\[
+ qF(w)>(2q-1)n^2=(2q-1)\OPT.
+\]
+Consequently no fixed subset size $p$ gives a universal approximation
+factor strictly below two on arbitrary trees in this metric-input model.
+\end{theorem}
+
+\begin{proof}
+The chosen $n$ satisfies $n\ge2p+2$. With $M=n$, both candidate costs
+are at least $2n^2-(p+4)n$: the leaf deficit is $4n-2$, and the decoy
+deficit is $p(n+1)\le(p+4)n$. Since $q(p+4)<n$, multiplying this
+bound by $q$ proves the strict displayed inequality. Given any constant
+$c<2$, choose $q$ with $2-1/q>c$.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+In any nonnegative integer-valued metric, for $n>0$ input points and
+any proposed center $c$, some input point $x_j$ satisfies
+\[
+ n\sum_i d(x_j,x_i)\le2(n-1)\sum_i d(c,x_i).
+\]
+Thus the worst-case approximation supremum on stars of choosing the
+best label in $\mathcal C_p(L)$ is exactly two, for every fixed $p\ge2$.
+\end{theorem}
+
+\begin{proof}
+For distinct indices $i,j$, the triangle inequality gives
+$d(x_j,x_i)\le d(c,x_j)+d(c,x_i)$, while the diagonal contribution is
+zero. Summing over ordered pairs gives
+\[
+ \sum_j\sum_i d(x_j,x_i)\le2(n-1)\sum_i d(c,x_i).
+\]
+At least one row sum is at most the average. Every input point belongs
+to the candidate pool as a singleton median. The upper bound therefore
+applies to its best candidate; Theorem~\ref{thm:witness} supplies the
+matching limiting lower bound. This upper-bound argument is the
+classical leaf-medoid averaging argument, included to make sharpness
+explicit, rather than a new approximation algorithm.
+\end{proof}
+
+\section{Scope, proof correspondence, and checks}
+
+The result is an unconditional limitation of a specified set of ancestral
+labels. It makes no NP-hardness or computational inapproximability claim;
+the explicit family has an easily recognized unrestricted optimum. It
+rules out a factor below two even if all permitted medians are supplied
+for free and the candidate optimization is exact. The bound is pointwise
+over all candidates, so random selection among them cannot improve it.
+
+The supplied alphabet and table grow with the number of leaves. The
+construction does not settle versions requiring a fixed biological
+alphabet and a fixed scoring table, or methods that introduce ancestral
+labels beyond medians of the original leaf subsets. The exact formula
+also describes variable subset sizes; in particular, with $M=n$ and
+$p=o(n)$ its ratio still tends to two.
+
+The Lean development uses actual finite words and lists of alignment
+columns. It proves that its one-letter dynamic program is both attained
+and no larger than the cost of every ordinary alignment with the stated
+rows. Thus neither the one-letter restriction on optimizers nor the
+exclusion of the distinguished center is assumed in the definitions.
+The Challenge imports only the shared theorem-free definition module;
+its Solution imports the proof library and discharges the same targets.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}}
+\toprule
+Paper claim & Lean declarations \\
+\midrule
+Theorem~\ref{thm:metric} & \texttt{scoring\_is\_metric}, \texttt{scoring\_range} \\
+Lemma~\ref{lem:columns} & \texttt{edit\_to\_is\_column\_minimum}, \texttt{nonsingleton\_edit\_lower} \\
+Theorem~\ref{thm:pool} & \texttt{every\_subset\_median\_is\_singleton}, \texttt{hub\_is\_no\_small\_subset\_median}, \texttt{candidate\_characterization} \\
+Theorem~\ref{thm:exact} & \texttt{star\_leaf\_cost}, \texttt{star\_decoy\_cost}, \texttt{hub\_is\_unique\_global\_optimum}, \texttt{exact\_pool\_optimum} \\
+Corollary~\ref{cor:three} & \texttt{triple\_star\_obstruction} \\
+Theorem~\ref{thm:witness} & \texttt{no\_factor\_below\_two} \\
+Theorem~\ref{thm:upper} & \texttt{star\_medoid\_upper} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are source-reviewed, uncompiled proof drafts. No Lean kernel
+verification, runtime axiom audit, Palomar Comparator result, or NanoDa
+result is claimed. The infinite-family conclusions are expressed by
+universal finite theorems and explicit integer witnesses; a separate
+topological formalization of the word ``supremum'' is not required or
+claimed.
+
+An independent checker passed 27 parameter cases with $6\le n\le10$,
+$2\le p\le4$, $M\in\{3,n,2n\}$, and $n\ge2p+2$. It checked
+$44\,306\,826$ metric triangles including the gap, $2\,898$ leaf
+subsets, and $12\,510$ tied median memberships. A separate ordinary
+weighted-edit dynamic program evaluated $280\,376$ distances for
+$33\,677$ literal words and made $3\,377\,576$ word/subset comparisons.
+For $n\le8$, all words of lengths zero through two were included; for
+larger $n$, all words of lengths zero and one and seeded samples of
+lengths two and three were used. Seeded length-three words were also
+checked in the smaller cases. These finite checks support the
+implementation and do not replace the general proofs.
+
+This is an AI-assisted research draft. Model derivation, proof drafting,
+source checks, and independent computational review used GPT-6 Astra
+Pro agents. Human mathematical review, exhaustive novelty certification,
+author endorsement, and Palomar acceptance are not claimed.
+
+\begin{thebibliography}{9}
+\bibitem{RK98}
+R. Ravi and J. D. Kececioglu.
+\emph{Approximation algorithms for multiple sequence alignment under a
+fixed evolutionary tree}. Discrete Applied Mathematics 88, 355--366, 1998.
+\href{https://doi.org/10.1016/S0166-218X(98)00079-1}{doi:10.1016/S0166-218X(98)00079-1}.
+Author manuscript: \url{https://www2.cs.arizona.edu/people/kece/Research/papers/RK98.ps}.
+
+\bibitem{WG97}
+L. Wang and D. Gusfield. \emph{Improved approximation algorithms for
+tree alignment}. Journal of Algorithms 25, 255--273, 1997.
+\href{https://doi.org/10.1006/jagm.1997.0882}{doi:10.1006/jagm.1997.0882}.
+
+\bibitem{WJG00}
+L. Wang, T. Jiang and D. Gusfield. \emph{A more efficient approximation
+scheme for tree alignment}. SIAM Journal on Computing 30(1), 283--299, 2000.
+\href{https://doi.org/10.1137/S0097539796313507}{doi:10.1137/S0097539796313507}.
+
+\bibitem{LR99}
+G. Lancia and R. Ravi. \emph{GESTALT: Genomic Steiner Alignments}.
+Combinatorial Pattern Matching, Lecture Notes in Computer Science 1645,
+101--114, 1999.
+Author manuscript: \url{https://www.contrib.andrew.cmu.edu/~ravi/gestalt.pdf}.
+\end{thebibliography}
+
+\end{document}

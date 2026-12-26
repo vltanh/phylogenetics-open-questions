@@ -1,0 +1,138 @@
+version: v0.4
+project:
+  name: Choosing pair weights for tree alignment by tours and assignments
+  description: A certified target-specific tree tour heuristic, endpoint optimization, and exact star
+    solution by two assignments.
+  authors:
+  - Formal Phylogenetics research project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - math.CO
+  msc2020:
+  - 05C05
+  - 90C27
+sources:
+- title: Choosing pair weights for tree alignment by tours and assignments
+  type: original-proof
+  relationship: other
+  location: docs/paper.pdf
+- title: Trees, stars, and multiple biological sequence alignment
+  authors:
+  - Stephen F. Altschul
+  - David J. Lipman
+  type: article
+  relationship: background
+  id: doi:10.1137/0149012
+  location: Sections 5--8; star vertex Lemma 1
+  author_endorsement: not-contacted
+- title: Fast optimal leaf ordering for hierarchical clustering
+  authors:
+  - Ziv Bar-Joseph
+  - David K. Gifford
+  - Tommi S. Jaakkola
+  type: article
+  relationship: background
+  id: url:https://people.csail.mit.edu/tommi/papers/BarGifJaa-ismb01.pdf
+  location: Endpoint dynamic programming
+  author_endorsement: not-contacted
+- title: A shortest augmenting path algorithm for dense and sparse linear assignment problems
+  authors:
+  - Roy Jonker
+  - Anton Volgenant
+  id: doi:10.1007/BF02278710
+  type: article
+  relationship: background
+  note: Classical cubic shortest-augmenting-path assignment background. The companion uses a simple primal-dual
+    Hungarian implementation; it does not reproduce every LAPJV initialization optimization.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed target-specific tree-tour weight heuristic with an additive certificate, optimized constrained
+    binary tours and exact star optimization via two assignments. All 10 original algebra targets pass
+    the pinned build, exhaustive 32-declaration axiom audit and NanoDa plus Lean kernels. The complete
+    combinatorial algorithm, published integrality/half-integrality inputs and complexity remain manuscript
+    arguments. The tour certificate can be loose and does not promise a universal fixed approximation
+    ratio.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 family
+    framework: OpenAI Codex
+    tool_setup: Primary literature search, mathematical derivation, draft Lean and exact arithmetic checks.
+    cost:
+      wall_time: not individually tracked
+      spend_usd: not tracked
+      hardware: local machine
+  notes: Integration review on December 1, 2026 checked literal source scope, credited prior results,
+    preserved the original proof routes, repaired one sum/division rewrite and replayed exact companion
+    checks and all formal checks. See docs/VERIFICATION.md and docs/CREDITS.md.
+fidelity:
+  divergences: The formal core proves generic path-load accounting, the lower/gap/tightness/robustness
+    algebra, fixed-endpoint concatenation of maxima, finite vertex-ratio comparison, and double-cover
+    capacity/reward plus the two-case objective identity. Actual tree split/tour construction, concrete
+    endpoint DP, polytope decomposition, original published half-integrality, bipartite assignment integrality,
+    full algorithm correctness/refinement and complexity are justified or cited in the manuscript. The
+    only proof repair reorients scalar-division and finite-sum rewrites; every original model and target
+    is preserved.
+review:
+  status: agent-reviewed-kernel-checked
+  notes: December 1, 2026 direct source review of Altschul–Lipman Eqs.(7)–(16), Section7 p.204 and Section8
+    star lemmas; primary Bar-Joseph et al. recurrence and complexity checked. All original mathematical
+    definitions, 10 signatures and Challenge/Solution/configuration preserved; one finite-sum rewrite
+    repair. Pinned build, full 32-declaration audit, NanoDa and Lean pass. No human review or registry
+    acceptance claimed.
+alignment:
+  namespace: TourWeightsChallenge
+  statements:
+  - source: Introduction, load identity
+    lean: TourWeightsChallenge.count_edges
+    module: TourWeights.Solution
+    status: proved
+  - source: All trees, lower certificate for the best weight objective
+    lean: TourWeightsChallenge.feasible_lower
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 1, additive gap identity
+    lean: TourWeightsChallenge.tour_gap
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 1, exactness
+    lean: TourWeightsChallenge.tour_exact
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 1, robustness
+    lean: TourWeightsChallenge.tour_accuracy
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 2, optimal concatenation with fixed endpoints
+    lean: TourWeightsChallenge.endpoint_join
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 3, minimizing on positive-denominator vertices
+    lean: TourWeightsChallenge.vertex_ratio
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 3, star feasibility after symmetrization
+    lean: TourWeightsChallenge.copy_capacity
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 3, exact reward after symmetrization
+    lean: TourWeightsChallenge.copy_reward
+    module: TourWeights.Solution
+    status: proved
+  - source: Theorem 3, comparison of target-weight cases
+    lean: TourWeightsChallenge.better_assignment
+    module: TourWeights.Solution
+    status: proved
+acknowledgements: Lean 4 and Mathlib.

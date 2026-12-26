@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\gap}{\bot}
+\newcommand{\markc}{\#}
+\title{Additive error barriers for metric sum-of-pairs alignment}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Row replication and marked repetition of words give exact scaling identities for unweighted sum-of-pairs alignment. The first excludes polynomial algorithms with additive error subquadratic by a fixed power in the number of rows, even with a polynomial factor in word length. The second excludes additive error sublinear by a fixed power in word length, even with a polynomial factor in row count, for a fixed ternary unit metric. Both conclusions assume $\mathrm P\ne\mathrm{NP}$. These precision bounds leave the question of a fixed relative gap open.
+\end{abstract}
+
+\section{Problem and bounds}
+The input is a nonempty list of $k$ words of maximum length $L$. An alignment inserts gaps $\gap$ to make their lengths equal. Removing all-gap columns preserves cost. Fix a rational metric on the alphabet together with the gap, and multiply by a fixed common denominator. With $d$ the resulting integral metric and $D$ its maximum, we use
+\[
+ C(A)=\sum_c\sum_{i=1}^k\sum_{j=1}^k d(A_{ic},A_{jc}),
+ \qquad v=\OPT(w)=\min_A C(A).
+\]
+This counts every unordered pair twice, a constant scaling for the guarantees below. All words and their multiplicities are given explicitly.
+
+\begin{theorem}\label{hard}
+Assume $\mathrm P\ne\mathrm{NP}$. Fix $B\ge0$, $0<\gamma\le1$ and a constant $C>0$. No polynomial-time algorithm returning a feasible alignment can guarantee the following additive errors on all inputs of the indicated kinds.
+\begin{enumerate}
+\item For any fixed rational metric with at least two letters besides the gap, the excluded error is $Ck^{2-\gamma}(1+L)^B$.
+\item For the unit metric on three letters and a gap, the excluded error is $Ck^B(1+L)^{1-\gamma}$. This holds as well for the marker extensions of binary metrics specified in Section~\ref{guards}.
+\end{enumerate}
+Both exclusions persist for a guarantee of $(1+\epsilon)v$ plus the stated additive error times $(1+1/\epsilon)^B$, if the running time is polynomial in input size and $1/\epsilon$.
+\end{theorem}
+
+Exact optimization is NP-hard for each fixed rational metric in the first assertion by Elias \cite[Theorem 2.1]{elias}. In particular, Bonizzoni and Della Vedova \cite[Table 2 and Theorem 27]{bdv} prove NP-completeness of the threshold problem with $d(a,b)=1$, $d(a,\gap)=2$ and $d(b,\gap)=1$. Their Section~5 asks for MAX SNP-hardness. Just's Theorem~2 \cite{just} uses a nonmetric scoring matrix. All bounds here concern the unweighted objective.
+
+\paragraph{The precision threshold.}
+Right-padding the inputs gives $v\le U=D k^2 L$. An FPTAS at $\epsilon=1/(U+1)$ would return cost at most $v+v/(U+1)<v+1$, necessarily $v$. This excludes an FPTAS for every metric in the first assertion, including when zero-cost instances are permitted. More generally, if a transformed instance has optimum $rv$ for a positive integer $r$, any feasible cost $a$ with $a<r(v+1)$ gives $\lfloor a/r\rfloor=v$. Computing just the optimal value suffices for the threshold decision problem.
+
+\section{Row replication}
+\begin{proposition}\label{rows}
+Replacing each row by $s\ge1$ copies gives optimum $s^2v$.
+\end{proposition}
+\begin{proof}
+Copy each aligned row of an optimum identically for the upper bound. For the lower bound start with any alignment of all copies. Independently select a uniform representative of each original row, keeping the selected rows as aligned. For each ordered pair of different originals, each pair of representatives has probability $1/s^2$. A diagonal term vanishes. The expected original cost is at most the replicated cost divided by $s^2$, since comparisons within copy groups have nonnegative cost. Every selection costs at least $v$. This argument allows copies of the same word to be aligned differently.
+\end{proof}
+
+\section{Marked repetition}\label{guards}
+Reserve a letter $\markc$ distinct from $a,b$ and the gap. Require that the map $E$ replacing $\markc$ by $\gap$ and fixing all other symbols does not increase distances. The unit metric has this property. Any integral binary metric extends by putting $\markc$ at distance $D$ from each old symbol, including the gap. Triangle inequalities follow from $d(x,y)\le D$ on old symbols, and $d(\gap,x)\le D$ gives the projection property.
+
+Choose $t\ge1$ and set $\ell=\lceil\log_2(t+1)\rceil$, $q=\max\{1,L,2U\}$ and $H=12q$. Encode each $j\in\{0,\ldots,t\}$ by its distinct $\ell$-bit word on $a,b$. Replace each bit by $H$ copies of that letter and place $\markc^H$ at both ends, obtaining a marker $M_j$ of length $(\ell+2)H$. Replace each word $w_i$ by
+\[
+ M_0\,w_i\,M_1\,w_i\,\cdots\,M_{t-1}\,w_i\,M_t.
+\]
+The length of each row is at most $(t+1)(12(\ell+2)+1)q$. No symbols within $w_i$ are changed.
+
+\begin{theorem}\label{repeat}
+The marked instance has optimum exactly $tv$.
+\end{theorem}
+\begin{proof}
+Align like markers column for column and use an original optimum between each successive pair. This gives cost $tv$. For the reverse direction consider any alignment of the marked words. Fix a reference row. In each row the cursor at a column boundary counts its nongaps strictly before that boundary. Across an interval of cost $b$ the cursor advances of any two rows differ by at most $b$. Indeed a discrepancy in the increments costs at least one.
+
+In the reference row, cut at the first boundary for each marker start and end, giving disjoint marker intervals. A marker interval is good if its cost is less than $q$. In each band of $q$ consecutive reference letters in such a marker there is a reference letter occupying a zero-cost column. Otherwise the band alone would cost at least $q$. All rows agree at a zero-cost column.
+
+\paragraph{Reading a good marker.}
+Use coordinates from zero within the reference marker $M_j$. Choose unanimous columns for a letter in each of these half-open bands:
+\[
+ [11q,12q),\quad [H,H+q),\quad
+ [H+bH+5q,H+bH+6q)\ (0\le b<\ell),\quad
+ [(\ell+1)H+5q,(\ell+1)H+6q).
+\]
+In another row let $x,y,z$ be the cursor positions at the first band, the second band and the middle band of bit zero, respectively. The first position is a separator and the others are data letters $a$ or $b$. The cursor discrepancy bound gives
+\[
+ x<y,\qquad y-x<3q,\qquad q<z-y<8q .
+\]
+A maximal run without separators in this row is either an input word of length at most $q$ or a whole expanded bit string. It is followed by at least $H$ separators. Hence $y$ cannot be in an input word, since $z$ would then be a separator. Let $s$ be the start of the expanded bit string containing $y$. We have $x<s\le y$, so $x$ lies in its leading separator run and $y-s<3q$.
+
+For any bit $b$, the advance from the second band to the chosen middle-band column of that bit in the reference row is between $bH+4q$ and $bH+6q$. The other row's advance differs by less than $q$. Adding $y-s$ places the hit strictly inside $[s+bH,s+(b+1)H)$. Every bit therefore agrees and the marker index is $j$. The same estimate with $b=\ell$ puts the final chosen column inside the trailing separator run. The first and last chosen columns are thus common cuts inside the corresponding separator runs of marker $j$ in every row.
+
+\paragraph{Paying for the copies.}
+For a good marker take the interval between its first and last chosen cuts, taken immediately before the chosen letters. For a bad marker take its entire reference interval. Write $B_j$ for the cost within the resulting interval and $G_j$ for the cost between the end of interval $j$ and the start of interval $j+1$. These intervals have disjoint interiors.
+
+If both bounding markers are good, the intervening rows consist of their original words, separator padding and gaps. Applying $E$ yields a feasible alignment of the original instance, so $G_j\ge v$. Otherwise at least one bounding marker costs at least $q\ge 2v$. In either case
+\[
+ 2v\le B_j+2G_j+B_{j+1}.
+\]
+Summing over $0\le j<t$ gives $2tv$ at most twice the total cost. Empty input words cause no difficulty, since adjacent separator runs can meet without changing any letter of a code.
+\end{proof}
+
+\section{Consequences for approximation}
+\begin{proof}[Proof of Theorem~\ref{hard}]
+Use a binary instance of the exact threshold problem for the relevant integral metric, or restrict a larger alphabet to a binary subalphabet. Set $N=2+k+L$. For the guarantee involving $\epsilon$, choose $\epsilon=1/(2(U+1))$ using the \emph{original} upper bound. The multiplicative error on a transformed instance of optimum $rv$ is then strictly below $r/2$. The extra factor $(1+1/\epsilon)^B$ is bounded by a fixed polynomial in $N$ and can be omitted for the purely additive version.
+
+For the row bound, take $s=N^h$ copies of each row for a fixed integer $h$. By Proposition~\ref{rows}, $r=s^2$. Dividing the additive term by $r$ gives at most $N^{O(1)}s^{-\gamma}$, where the polynomial exponent is independent of $h$. For the length bound, apply Theorem~\ref{repeat} with $t=N^h$ so $r=t$. The transformed maximum length is $O(tq\log(t+1))$ and $q$ is polynomial in $N$. The additive term divided by $r$ is at most
+\[
+ N^{O(1)}t^{-\gamma}(1+\log(t+1))^{1-\gamma}.
+\]
+For instance $\log(t+1)=O_\gamma(t^{\gamma/2})$. In each case choose $h$ large enough that the ratio is below $1/2$ for all sufficiently large $N$. Smaller inputs can be handled by exhaustive search. The transformed input is polynomial in the explicit input length for this fixed $h$. Rounding down the feasible cost divided by $r$ solves the original threshold problem exactly, a contradiction.
+\end{proof}
+
+An ordinary PTAS may take superpolynomial time at the precision used here. Both operations scale the optimum and an adjacent integer threshold by the same factor, preserving the relative separation for a positive optimum. Neither operation supplies the constant relative gap needed for the proposed hardness approach. MAX SNP-hardness and the existence of an ordinary PTAS for the unweighted metric objective remain open here.
+
+\paragraph{Formal scope.}
+Lean represents a row by its symbols and a cursor that advances exactly at nongaps. It proves the padded bound, integer precision and decoding, the row-copy bounds, the marker encoding and length, and both inequalities in Theorem~\ref{repeat}. The marker results take the distance conditions explicitly. The unit metric satisfies them in Lean. The published NP-hardness inputs and polynomial-time consequences are used in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{bdv} P. Bonizzoni and G. Della Vedova.
+The complexity of multiple sequence alignment with SP-score that is a metric.
+\emph{Theoretical Computer Science} 259 (2001), 63--79.
+\href{https://doi.org/10.1016/S0304-3975(99)00324-2}{DOI}.
+\bibitem{elias} I. Elias. Settling the intractability of multiple alignment.
+\emph{Journal of Computational Biology} 13 (2006), 1323--1339.
+\href{https://doi.org/10.1089/cmb.2006.13.1323}{DOI}.
+\bibitem{just} W. Just. Computational complexity of multiple sequence alignment with SP-score.
+\emph{Journal of Computational Biology} 8 (2001), 615--623.
+\href{https://doi.org/10.1089/106652701753307511}{DOI}.
+\end{thebibliography}
+\end{document}

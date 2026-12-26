@@ -1,0 +1,7 @@
+# Source comparison for ganapathy2004.1
+
+Ganapathy, Ramachandran and Warnow give the equivalence between a single `p`-ECR move and Robinson–Foulds distance at most `2p` in Observation 1. The sampling counts in Section 5 exclude the center. Theorem 5.1 gives a local sampler at radius two after linear preprocessing. The following paragraph asks about larger radii, and Section 6 studies commutativity and irreducibility. [Ganapathy, Ramachandran and Warnow](https://www.cs.utexas.edu/~vlr/papers/soda04.pdf)
+
+For an adjacent pair of lost edges, inclusion-exclusion on the five-port tree gives ten refinements that change both old splits. For a nonadjacent pair the two four-port components give four. These totals agree with the contributions of the source algorithm's X and Y classes. [Ganapathy, Ramachandran and Warnow, §5](https://www.cs.utexas.edu/~vlr/papers/soda04.pdf)
+
+Bryant and Steel compute RF sphere sizes from a fixed unrooted binary center, and Hayati and Chindelevitch accelerate the count using a number-theoretic transform. The local proposal sampler draws full topologies using the component resolutions and mark correction. The reference implementation uses a fixed center, and the manuscript describes array maintenance for a changing center. [Bryant and Steel](https://doi.org/10.1109/TCBB.2009.32) · [Hayati and Chindelevitch](https://doi.org/10.1016/j.compbiolchem.2020.107284)

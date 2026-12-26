@@ -1,0 +1,5 @@
+# Source and related results
+
+Döcker and Linz define an orientation with prescribed source and sink in Section 2, prove cubic NP-completeness in Theorem 4.6, and establish cubic hardness with freely chosen terminals at the end of Section 4. Question Q1 in Section 6 asks about (k)-regular graphs for (k>3). The product construction preserves designated-terminal solutions and preserves existence for free terminals. [Döcker and Linz, arXiv version 1](https://arxiv.org/abs/2608.28654v1)
+
+Binucci and colleagues give NP-hardness on a maximum-degree-four subclass of subdivisions of triconnected graphs. The Cartesian proof forces the directions in each factor coordinate through a single source and commuting paths around squares. The separate cubic-girth question concerns graphs that exclude such squares. [Binucci and colleagues](https://doi.org/10.7155/jgaa.v29i1.2921) [Companion cubic-girth draft](https://github.com/vltanh/phylogenetics-open-questions/pull/1822/commits/5eac5c31f7684e09d10bbdc9e51b55305eeee474)

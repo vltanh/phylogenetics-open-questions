@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\title{Clade-count reconstruction under finite exchangeable multiple mergers}
+\author{Research draft prepared for the Formal Phylogenetics catalogue}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove an arbitrary-taxon, quantitative clade-count reconstruction theorem for
+a finite model of exchangeable multiple-merger histories. The model permits every
+merger arity, unequal descendant-block sizes, and later arrivals of additional
+lineages. Exchangeability is derived from legal partition mergers and per-subset
+weights. It is not an assumed equality of expected reconstruction scores.
+At a triple cut, the expected shared-clade advantage is at least the mass of
+histories with an actual resolved clade below the cut. Positive such mass therefore
+identifies the rooted triple. We also prove the tagged-pair merger-rate identity
+for arbitrary linear functionals on polynomials, including the algebraic form of
+the finite-measure $\Lambda$-coalescent kernel. All numbered results are verified
+in Lean. The construction of a continuous-time multispecies process and its
+disintegration into these finite cut laws is an explicit remaining formalization
+boundary; this note advances, rather than declares completely solved, catalogue
+question \texttt{allman2011-clades.1}.
+\end{abstract}
+
+\section{Question and relation to previous work}
+
+Allman, Degnan and Rhodes asked whether their clade-probability results remain
+valid for coalescent variants in which lineages are exchangeable. Multiple
+mergers, including the $\Lambda$-coalescent, were a suggested example~\cite{ADR2011}. Their later STAR
+paper proves consistency under the ordinary multispecies coalescent and expresses
+the standard STAR matrix in terms of clade probabilities~\cite{ADR2013}. Thus
+neither the shared-clade statistic nor its Kingman consistency is new here.
+
+This note makes the multiple-merger continuation argument explicit. The formal
+model has genuine multifurcations, counts the clades created by those mergers,
+and proves invariance under permutations of lineage \emph{blocks}, without
+requiring those blocks to contain equally many sampled leaves. It also verifies
+that asynchronous lineage arrivals preserve the required symmetry. The resulting
+finite cut theorem gives a quantitative, structural sufficient condition for
+reconstruction, with no generic-parameter exception.
+
+The continuous-time rate convention follows Pitman~\cite{Pitman1999}: for $b$
+blocks, a specified $k$-subset merges at rate
+\begin{equation}\label{eq:lambda}
+ \lambda_{b,k}=\int_0^1 x^{k-2}(1-x)^{b-k}\,\Lambda(dx),\qquad 2\le k\le b.
+\end{equation}
+The coefficient $\binom bk$ belongs to the total rate for an arity, not to the
+rate of a specified subset. Multiple-merger gene genealogies have also been
+studied for two species~\cite{ED2012}; simulation with different coalescent
+processes on different branches is supported by Hybrid-Lambda~\cite{Zhu2015}.
+
+\section{Exact finite model}
+
+Fix a finite token set $T$. A token represents an ancestral lineage at the cut,
+or a lineage that will arrive later. Its descendant leaf set can have any
+positive size. A forest $F$ is a finite family of nonempty, pairwise disjoint
+subsets of $T$. For a selection $I\subseteq F$, write
+\[
+ U(I)=\bigcup_{B\in I}B,\qquad
+ M(F,I)=\begin{cases}F,&I=\varnothing,\\
+ (F\setminus I)\cup\{U(I)\},&I\ne\varnothing.
+ \end{cases}
+\]
+The empty selection is a holding step. Every other allowed selection has at
+least two blocks and creates exactly one internal genealogy vertex, including
+when three or more blocks merge simultaneously.
+
+A schedule of length $r$ consists of active sets $A_i\subseteq T$ and real
+per-subset weights $\rho_i(b,k)$ for $0\le i<r$. The eligible blocks at a step are
+\[
+ F|_{A_i}=\{B\in F:B\subseteq A_i\}.
+\]
+Future incoming tokens start as dormant singletons. Activating such a token makes
+its block eligible; no relabeling of its descendants is performed. Biological
+activation schedules are increasing, but the symmetry theorem only needs the
+distinguished tokens to remain active and does not require monotonicity elsewhere.
+
+A legal history is a sequence $F_0,I_0,F_1,\ldots,I_{r-1},F_r$ such that
+$F_0=\{\{t\}:t\in T\}$, every $F_i$ is a forest,
+$I_i\subseteq F_i|_{A_i}$, either $I_i=\varnothing$ or $\abs{I_i}\ge2$, and
+$F_{i+1}=M(F_i,I_i)$. Its weight is
+\begin{equation}\label{eq:weight}
+ w_s(h)=\prod_{i=0}^{r-1}\rho_i\bigl(\abs{F_i|_{A_i}},\abs{I_i}\bigr).
+\end{equation}
+Illegal histories have weight zero. For fixed active count and arity, all selected
+subsets receive the same factor. A uniform $k$-subset transition is obtained by
+setting the factor to $1/\binom bk$ for that arity and zero for the others.
+Arbitrary finite mixtures of arity words are therefore included.
+
+The results are homogeneous finite-sum identities. Nonnegative factors and an
+appropriate normalization give probability laws; neither positivity of all
+rates nor normalization is needed for the symmetry identities themselves.
+
+For tokens $a,b$, the actual event reward and its weighted sum are
+\begin{equation}\label{eq:eventscore}
+ c_h(a,b)=\sum_{i=0}^{r-1}{\bf1}\{a,b\in U(I_i)\},\qquad
+ W_s(a,b)=\sum_h w_s(h)c_h(a,b).
+\end{equation}
+The final root is included whenever the history is completed. It contributes one
+to every distinct pair and so has no effect on any score comparison.
+
+\section{Merger semantics and observed clades}
+
+For a family $H$ of clades, put
+\[
+ C_H(a,b)=\abs{\{D\in H:a,b\in D\}}.
+\]
+A family is laminar when any two of its members are disjoint or one contains the
+other. Write $H\models ab\mid c$ when some $D\in H$ contains $a,b$ but not $c$.
+
+\begin{lemma}[Legal histories create a genealogy]\label{lem:semantics}
+Every subset merger of a forest is a forest. In a legal history, every old block
+is contained in a later block. The family
+$H(h)=\{U(I_i):I_i\ne\varnothing\}$ is laminar, and different nonempty merger
+events create different clades. Consequently
+$c_h(a,b)=C_{H(h)}(a,b)$.
+\end{lemma}
+\begin{proof}
+The selected blocks are disjoint, and their union is disjoint from every
+unselected block, proving preservation of the forest condition. An old block is
+either retained or contained in the new union. Iterating this observation proves
+refinement between any two states.
+
+For clades taken from two different states, put the earlier clade inside a block
+of the later state. That block is either the later clade or disjoint from it;
+laminarity follows. A union of at least two nonempty blocks cannot be contained
+in one old block: every selected block would then have to equal that old block,
+contradicting the arity bound. If a created clade appeared again, refinement would
+place its first occurrence inside an old block at the second occurrence,
+contradicting this observation. Hence event counting is exactly clade counting.
+\end{proof}
+
+\begin{lemma}[Resolved-clade advantage]\label{lem:advantage}
+If $H$ is laminar and $H\models ab\mid c$, then
+\[
+ C_H(a,c)=C_H(b,c),\qquad C_H(a,b)\ge C_H(a,c)+1.
+\]
+\end{lemma}
+\begin{proof}
+Choose a witness $D$ containing $a,b$ and excluding $c$. A clade containing $a,c$
+intersects $D$ and cannot be contained in it, so it contains $D$, and therefore
+contains $b$. The same argument with $a,b$ interchanged proves equality of the
+two cross-pair clade families. Those clades all count toward $C_H(a,b)$, and $D$
+is one additional clade that does not count toward $C_H(a,c)$.
+\end{proof}
+
+\begin{lemma}[Unequal descendant blocks]\label{lem:expansion}
+Let nonempty sets $D_t$ of actual leaves be pairwise disjoint, and replace a
+token clade $B$ by $\bigcup_{t\in B}D_t$. If $x\in D_a$, $y\in D_b$ and $a\ne b$,
+this expansion preserves the shared-clade count for the tagged pair. Adding any
+pre-cut clades each contained in one $D_t$ does not change that count.
+For a legal continuation, the resulting full leaf-clade-family count therefore
+equals $c_h(a,b)$.
+\end{lemma}
+\begin{proof}
+Disjointness gives
+$x\in\bigcup_{t\in B}D_t\Longleftrightarrow a\in B$.
+Nonemptiness of every $D_t$ makes expansion injective on token subsets, so no
+clades are identified. A pre-cut clade contained in one descendant block cannot
+contain leaves from two distinct blocks. Apply Lemma~\ref{lem:semantics}.
+\end{proof}
+
+\section{Exchangeability with later arrivals}
+
+\begin{theorem}[Permutation covariance]\label{thm:equivariance}
+For every bijection $\pi:T\to T'$, rename all blocks and all active sets by $\pi$,
+while retaining the functions $\rho_i$. Then
+\[
+ w_{\pi s}(\pi h)=w_s(h),\qquad
+ c_{\pi h}(\pi a,\pi b)=c_h(a,b),\qquad
+ W_{\pi s}(\pi a,\pi b)=W_s(a,b).
+\]
+In particular, if distinct $a,b,c$ are active at every step, then
+$W_s(a,b)=W_s(a,c)=W_s(b,c)$.
+\end{theorem}
+\begin{proof}
+Renaming commutes with unions, removal of selected blocks, eligibility filters,
+and the merger operation. It preserves subset cardinalities and the forest
+condition. Thus it gives a bijection of legal histories and preserves each factor
+in~\eqref{eq:weight}. Membership in each created union proves covariance of the
+event reward. Reindexing the finite sum proves covariance of $W$.
+
+To compare $ab$ and $ac$, transpose tokens $b,c$. Both belong to every active
+set, so each active set is fixed. Token $a$ is fixed, and the first equality
+follows. Transposing $a,b$ proves equality of the cross pairs. Every later
+incoming token is fixed by these permutations. Together with
+Lemma~\ref{lem:expansion}, this also explains why unequal descendant-block sizes
+and asynchronous incoming lineages do not invalidate the argument.
+\end{proof}
+
+\section{Quantitative triple-cut theorem}
+
+Let $\Omega$ index resolved genealogy components, with weights $p_\omega\ge0$
+and laminar clade families $H_\omega$ satisfying $H_\omega\models ab\mid c$.
+Let $\Xi$ index unresolved continuation components. Component $\xi$ has schedule
+$s_\xi$, a coefficient $q_\xi$, and distinct tags $a_\xi,b_\xi,c_\xi$ that are
+active at every step. Define the three entries of its cut score by
+\begin{equation}\label{eq:cut}
+ S(x,y)=\sum_{\omega\in\Omega}p_\omega C_{H_\omega}(x,y)
+       +\sum_{\xi\in\Xi}q_\xi W_{s_\xi}(x_\xi,y_\xi).
+\end{equation}
+These are actual expected clade counts when the components describe the leaf
+genealogy through Lemma~\ref{lem:expansion}, the weights are nonnegative, and
+\[
+ \sum_\omega p_\omega+\sum_\xi q_\xi\sum_h w_{s_\xi}(h)=1.
+\]
+The following algebraic theorem does not need the normalization or a sign
+restriction on $q_\xi$.
+
+\begin{theorem}[Cut gap and reconstruction]\label{thm:gap}
+For the cut model~\eqref{eq:cut}, writing $\delta=\sum_\omega p_\omega$, one has
+\begin{equation}\label{eq:gap}
+ S(a,b)-S(a,c)\ge\delta,\qquad S(a,c)=S(b,c).
+\end{equation}
+If $\delta>0$, the comparison is strict and reads the rooted triple $ab\mid c$
+from the score matrix. The same statements hold with each $H_\omega$ constructed
+as the clades of a legal partition-merger history, provided its actual clade
+family has the stated resolved witness.
+\end{theorem}
+\begin{proof}
+The unresolved terms cancel pairwise by Theorem~\ref{thm:equivariance}. Multiply
+the inequalities of Lemma~\ref{lem:advantage} by $p_\omega\ge0$ and sum over
+$\Omega$. This leaves exactly $\delta$ as a lower bound. The same lemma gives
+equality of the resolved cross terms, and Theorem~\ref{thm:equivariance} gives
+equality of the unresolved cross terms. Positive $\delta$ makes the first
+comparison strict. Lemma~\ref{lem:semantics} supplies laminarity for the
+legal-history formulation.
+\end{proof}
+
+Thus a single gene law admitting these structural cut representations for its
+species triples has its displayed triples read from the expected clade matrix.
+For a completely unresolved cut, Theorem~\ref{thm:equivariance} makes all three
+pair scores equal. These are the usual ultrametric triple comparisons underlying
+STAR~\cite{ADR2013}. No score inequality is part of the model assumptions.
+
+\begin{theorem}[Clade marginals suffice]\label{thm:marginals}
+For any finite weighted genealogy law $(p_\omega,H_\omega)$, let
+$P(D)=\sum_\omega p_\omega{\bf1}\{D\in H_\omega\}$. Then
+\[
+ \sum_\omega p_\omega C_{H_\omega}(a,b)
+   =\sum_{D:\,a,b\in D}P(D).
+\]
+\end{theorem}
+\begin{proof}
+Express the clade count as a finite sum of membership indicators and interchange
+the two finite sums.
+\end{proof}
+When the complete gene root is always present, it adds the known constant one
+to every distinct pair. Singleton clades add zero. Consequently proper
+nontrivial clade marginals suffice for the comparisons in Theorem~\ref{thm:gap}.
+For $n$ sampled leaves, standard STAR uses
+$2(n+1-S(a,b))$ off the diagonal when $S$ includes the root.
+
+\section{The tagged-pair \texorpdfstring{$\Lambda$}{Lambda} kernel}
+
+The next result concerns actual selected subsets of active lineages. It is not
+only an identity between arity labels.
+
+\begin{theorem}[Tagged-pair rate]\label{thm:lambda}
+Let $F$ be a finite set of active lineages and $a,b\in F$ distinct. Put
+$n=\abs F-2$. For any real linear functional $L:\R[X]\to\R$, assign a specified
+subset of arity $j+2$ the rate
+\[
+ \lambda_L(n,j)=L\bigl(X^j(1-X)^{n-j}\bigr),\qquad 0\le j\le n.
+\]
+The sum of these rates over all merger selections containing both tagged
+lineages is exactly $L(1)$. For a finite atomic measure with weights $u_i$ and
+locations $x_i$, it is $\sum_i u_i$. Its individual rates are nonnegative when
+$u_i\ge0$ and $0\le x_i\le1$.
+\end{theorem}
+\begin{proof}
+The number of $(j+2)$-subsets of $F$ containing $\{a,b\}$ is
+$\binom nj$: delete the two required elements and choose $j$ of the others.
+The binomial theorem gives the polynomial identity
+\[
+ \sum_{j=0}^n\binom nj X^j(1-X)^{n-j}
+   =(X+(1-X))^n=1.
+\]
+Apply $L$ and use linearity. For atomic rates, multiply the pointwise identity
+at $x_i$ by $u_i$ and sum over $i$. Nonnegativity follows term by term.
+\end{proof}
+
+Integration of polynomials against a finite measure on $[0,1]$ is the intended
+interpretation of $L$. The theorem then gives the algebraic tagged-pair rate
+$\Lambda([0,1])$, independent of the number of other lineages. It covers the
+endpoint kernels $\delta_0$ and $\delta_1$ as well as mixtures. The assertion
+about arbitrary $L$ is exactly the Lean statement; construction of the
+integration functional is outside this certificate.
+
+\section{Formal scope and remaining work}
+
+All numbered results above are proved for arbitrary finite types in Lean
+4.37.0-rc1 with Mathlib. The challenge imports only shared definition modules;
+the independently exported solution imports the proof modules. The axiom audit
+permits only \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
+No project theorem has a placeholder proof or an additional axiom.
+
+The original question asks broadly for extensions of the 2011 results. This note
+does not settle every such extension. In particular, the following steps are
+not claimed as Lean-verified results here:
+\begin{enumerate}
+\item construction of the continuous-time, branch-specific $\Lambda$ multispecies
+process and its finite-history disintegration at every species triple cut;
+\item proof in that process that the resolved mass equals
+$1-\exp(-\sum_e\Lambda_e([0,1])\ell_e)$ along the shared ancestral path;
+\item a formal implementation and consistency proof for an entire tree-building
+algorithm, including statistical error from estimating gene clades;
+\item extensions of all individual invariants and all parameter-identifiability
+claims in the original article.
+\end{enumerate}
+The finite theorem isolates the concrete obligations needed for the first two
+steps: a mixture of legal uniform-subset histories and a positive mass of actual
+pre-cut resolved mergers. The expected-score symmetry itself is already derived
+from the merger mechanism, including later lineage arrivals and unequal
+descendant blocks. This is the verified contribution toward the original problem.
+
+\section{Reproducibility}
+
+The companion directory contains the Lean project, independent Palomar challenge
+and solution, axiom audit, statement-fidelity check, and an exact rational
+implementation of small coalescent laws. The independent computation enumerates
+eight four-taxon laws for a balanced species tree, including Kingman, pure-star,
+Dirac interior, and mixed atomic kernels. It checks total probability, laminarity,
+clade-marginal reconstruction, the quantitative triple gaps, delayed activation,
+and unequal descendant-block expansion. These finite checks supplement the
+arbitrary-cardinality proofs and do not replace them.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.65\linewidth}@{}}
+\toprule
+Paper result & Principal Lean declaration \\\midrule
+Lemma~\ref{lem:semantics} & \texttt{legal\_eventClades\_laminar}, \texttt{eventScore\_eq\_sharedClades} \\
+Lemma~\ref{lem:advantage} & \texttt{resolved\_advantage}, \texttt{resolved\_cross\_equal} \\
+Lemma~\ref{lem:expansion} & \texttt{continuation\_is\_actual\_clade\_count} \\
+Theorem~\ref{thm:equivariance} & \texttt{weightedScore\_equivariant}, \texttt{unresolved\_pair\_equal} \\
+Theorem~\ref{thm:gap} & \texttt{cut\_gap}, \texttt{legal\_cut\_recovers\_triple} \\
+Theorem~\ref{thm:marginals} & \texttt{clade\_marginals\_determine\_scores} \\
+Theorem~\ref{thm:lambda} & \texttt{lambdaFunctional\_tagged\_pair\_rate} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Provenance.}
+The mathematical development, Lean code, exact checks, and manuscript draft were
+prepared with OpenAI Codex using GPT-6 Astra Pro agents under the repository
+maintainer's instructions. A separate agent reviewed the paper against the
+formal model and its stated scope. No human expert review or journal acceptance
+is claimed. Lean kernel checking verifies the formal statements, within the
+explicit boundaries described above.
+
+\begin{thebibliography}{9}
+\bibitem{ADR2011} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Determining species tree topologies from clade probabilities under the
+coalescent. Journal of Theoretical Biology 289 (2011), 96--106.
+\href{https://doi.org/10.1016/j.jtbi.2011.08.006}{doi:10.1016/j.jtbi.2011.08.006}.
+\bibitem{ADR2013} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Species tree inference by the STAR method and its generalizations.
+Journal of Computational Biology 20 (2013), 50--61.
+\href{https://doi.org/10.1089/cmb.2012.0101}{doi:10.1089/cmb.2012.0101}.
+\bibitem{Pitman1999} J. Pitman. Coalescents with multiple collisions.
+Annals of Probability 27 (1999), 1870--1902.
+\href{https://doi.org/10.1214/aop/1022874819}{doi:10.1214/aop/1022874819}.
+\bibitem{ED2012} B. Eldon and J. H. Degnan. Multiple merger gene genealogies in
+two species: monophyly, paraphyly, and polyphyly for two examples of
+$\Lambda$-coalescents. Theoretical Population Biology 82 (2012), 117--130.
+\href{https://doi.org/10.1016/j.tpb.2012.05.001}{doi:10.1016/j.tpb.2012.05.001}.
+\bibitem{Zhu2015} S. Zhu, J. H. Degnan, S. J. Goldstien and B. Eldon.
+Hybrid-Lambda: simulation of multiple merger and Kingman gene genealogies in
+species networks and species trees. BMC Bioinformatics 16 (2015), 292.
+\href{https://doi.org/10.1186/s12859-015-0721-y}{doi:10.1186/s12859-015-0721-y}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{lemma}{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Prb}{\mathsf p}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spanof}{\operatorname{span}}
+\title{Independent switching and the half-rate boundary\\
+\large A symmetric hidden Markov proof for an identifiability question in phylogenetics}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Francis and Moulton asked whether their identifiability result for a common small
+reticulation-switching probability extends to independent reticulation rates.
+We give a direct proof that the full word law identifies a finite symmetric hidden
+Markov model with nonsingular transition matrix and pairwise distinct emissions,
+including its unknown number of states. Linear independence of the emissions and
+ergodicity are unnecessary. For independent binary switches, nonsingularity holds
+exactly when no rate equals one half; an explicit inverse proves sufficiency.
+At a half rate we prove exact averaging of the freshly resampled coordinate and
+characterize the entire binary two-state observational fibre. Together with the
+published embedded-tree reconstruction bridge and a fixed known mutation parameter,
+the nonsingular result applies to the independent-rate extension on the source's
+network class. The companion Lean files are complete, manually reviewed proof-script
+drafts; they have not been compiled or checked by Lean's kernel.
+\end{abstract}
+
+\section{Scope and prior work}
+
+Francis and Moulton~\cite{FM} establish identifiability of a class of tree-child
+networks under their recombination--mutation model and ask about independent
+reticulation switching probabilities. Their proof fixes the reticulation number and
+uses a common sufficiently small switching probability. The present work separates
+the hidden Markov identification step from the graph reconstruction step. It treats
+arbitrary heterogeneous switching probabilities away from one half and permits
+different numbers of hidden states in competing models.
+
+Identification of full-rank ergodic hidden Markov models with distinct, rather than
+linearly independent, emission distributions is already established by Alexandrovich,
+Holzmann and Leister~\cite{AHL}. We do not claim a first general HMM theorem. Our
+contribution is a self-contained symmetric proof, the application to the independent
+switching question, and an exact description of the rank boundary and its averaging
+mechanism. Symmetry and a positive uniform initial law let the proof include frozen
+and periodic chains. The conclusion concerns population distributions; it does not
+imply consistent estimation from a single nonergodic long alignment.
+
+All numbered results below concern explicitly defined finite HMMs and correspond
+to the accompanying Lean draft. Section~\ref{sec:network} records the separately
+cited phylogenetic bridge; graph reconstruction and phylogenetic emission
+identification are outside the formalization. Neither the general half-rate examples
+nor an arbitrary hidden-state permutation should be read as identifying the full
+phylogenetic singular locus or attaching rates to named reticulations.
+
+\section{Symmetric hidden Markov identification}
+
+Let $S$ be a nonempty finite hidden-state set, let $K=|S|$, and let $A$ be a finite
+observation alphabet. A model consists of a real symmetric stochastic matrix $P$
+and emission probabilities $E_i(a)\geq0$ with $\sum_a E_i(a)=1$. Its initial hidden
+state is uniform, which is stationary because $P$ is symmetric. Set $c_S=1/K$,
+$D_a=\diag(E_i(a))$, and define, for words $w\in A^*$,
+\[
+ v_\varnothing=\one,\qquad v_{aw}=D_aPv_w,\qquad
+ f_w=Pv_w,\qquad \Prb(w)=c_S\one^Tv_w.
+\]
+These are ordinary conditional and unconditional HMM word probabilities. In
+particular $f_\varnothing=\one$. We call the emissions \emph{separated} when
+$i\mapsto(E_i(a))_{a\in A}$ is injective. This permits arbitrarily many hidden
+states with a binary alphabet.
+
+\begin{theorem}[Symmetric HMM identification]\label{thm:hmm}
+Let $M=(S,P,E)$ and $N=(T,Q,F)$ be two models as above. Suppose that both $P$ and
+$Q$ are nonsingular and that both emission families are separated. If
+$\Prb_M(w)=\Prb_N(w)$ for every finite word $w$, then there is a bijection
+$e:S\to T$ such that
+\[
+ E_i(a)=F_{e(i)}(a)\quad\text{and}\quad
+ P_{ij}=Q_{e(i)e(j)}
+\]
+for all $i,j,a$. No equality of $|S|$ and $|T|$ is assumed.
+\end{theorem}
+
+We first prove that the hidden coordinate space is visible from words. This is a
+consequence of the model assumptions, not a separate observability hypothesis.
+
+\begin{lemma}[Diagonal interpolation]
+A subspace $V\subseteq\R^S$ containing $\one$ and invariant under every $D_a$ is
+all of $\R^S$ if the emissions are separated.
+\end{lemma}
+\begin{proof}
+Fix $i\in S$. For every $j\ne i$, choose $a(i,j)$ with
+$E_i(a(i,j))\ne E_j(a(i,j))$. The diagonal operator
+\[
+ \frac{D_{a(i,j)}-E_j(a(i,j))I}
+ {E_i(a(i,j))-E_j(a(i,j))}
+\]
+preserves $V$, fixes the $i$th coordinate of a vector, and kills its $j$th
+coordinate. Applying these operators successively to $\one$ gives the coordinate
+indicator $\delta_i$. Thus all coordinate indicators lie in $V$. The Lean proof
+uses induction over a finite set of coordinates, which is the same interpolation
+argument without choosing an order of all states.
+\end{proof}
+
+\begin{lemma}[Full word span]\label{lem:span}
+If $P$ is nonsingular and the emissions are separated, then
+$\spanof\{v_w:w\in A^*\}=\spanof\{f_w:w\in A^*\}=\R^S$.
+\end{lemma}
+\begin{proof}
+Let $V=\spanof\{v_w\}$. It contains $\one$ and is invariant under every $D_aP$.
+Since $\sum_aD_a=I$, it is invariant under $P$. The restriction $P:V\to V$ is
+injective. Finite dimensionality makes it surjective, so for each $v\in V$ there
+is $u\in V$ with $Pu=v$. Consequently $D_av=D_aPu\in V$. Diagonal interpolation
+now gives $V=\R^S$. Applying the invertible $P$ gives the claim for $f_w$.
+\end{proof}
+
+The following identities are read directly from the observed word law. Write
+$u^{\mathrm{rev}}$ for reversal and juxtaposition for concatenation:
+\begin{align}
+ \Prb(u^{\mathrm{rev}}av)&=c_S f_u^TD_af_v,\label{eq:symbol}\\
+ \sum_{a\in A}\Prb(u^{\mathrm{rev}}av)&=c_S f_u^Tf_v,\label{eq:gram}\\
+ \sum_{a,b\in A}\Prb(u^{\mathrm{rev}}abv)&=c_S f_u^TPf_v.\label{eq:transition}
+\end{align}
+For completeness, if $L_u$ denotes the prefix operation
+$L_\varnothing x=x$, $L_{au}x=D_aPL_ux$, symmetry of $P$ and the diagonal
+matrices gives
+$\one^TL_{u^{\mathrm{rev}}}x=f_u^Tx$ by induction on $u$.
+Applying this to $x=D_af_v$ proves~\eqref{eq:symbol}.
+Summing over $a$ proves~\eqref{eq:gram}; summing over two central symbols and
+using $\sum_aD_a=I$ proves~\eqref{eq:transition}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hmm}]
+Write $f_w$ for $M$'s features and $g_w$ for $N$'s. Equal word laws give equal
+Gram, symbol and transition forms in~\eqref{eq:symbol}--\eqref{eq:transition}.
+Their equality extends by bilinearity to arbitrary finite linear combinations of
+word features.
+
+Fix $i\in S$. By full span, choose finitely supported coefficients $(\alpha_w)$
+with $\sum_w\alpha_wf_w=\delta_i$, and put $z=\sum_w\alpha_wg_w$.
+The Gram form implies
+\[
+ c_T z^Tz=c_S>0,
+\]
+so $z\ne0$. Comparing the symbol form and $E_i(a)$ times the Gram form against
+each $g_w$ gives
+\[
+ c_T\bigl(\diag(F_j(a))z-E_i(a)z\bigr)^Tg_w=0.
+\]
+Because the $g_w$ span $\R^T$ and $c_T>0$, this forces
+$\diag(F_j(a))z=E_i(a)z$ for every $a$. Any nonzero coordinate $z_j$ therefore
+has $F_j(a)=E_i(a)$ for all $a$. Every emission row of $M$ occurs in $N$.
+Repeating the argument in the opposite direction gives equality of emission sets.
+Separated rows then give a bijection $e:S\to T$ preserving emissions. In
+particular $|S|=|T|$ and $c_S=c_T$.
+
+Separated rows also imply that the transferred $z$ is supported only at $e(i)$.
+Pairing its defining combination with the empty-word feature, which equals
+$\one$ in both models, yields $c_S=c_T\sum_jz_j$; hence $z_{e(i)}=1$.
+The same finite combination that gives $\delta_i$ therefore gives
+$\delta_{e(i)}$ in the second model. Finally apply the equal transition forms
+to combinations for $\delta_j$ and $\delta_i$. This gives
+$c_SP_{ij}=c_TQ_{e(i)e(j)}$, and the equal positive weights can be cancelled.
+\end{proof}
+
+\begin{corollary}[Order and finite separation]\label{cor:order}
+Under the assumptions of Theorem~\ref{thm:hmm}, equal full word laws imply
+$|S|=|T|$. If there is no state bijection preserving emissions and transitions,
+there is a finite word with different probabilities.
+\end{corollary}
+\begin{proof}
+The state count follows from the bijection. If every finite word had equal
+probability, Theorem~\ref{thm:hmm} would supply the excluded bijection.
+\end{proof}
+
+Both competing models must satisfy the nonsingularity and separation assumptions.
+In particular the theorem makes no comparison with arbitrary fair-rate refinements
+or models with duplicate emissions. The corollary asserts existence of a finite
+witness for each pair; it gives no target-sized block bound against unbounded
+competing orders.
+
+\subsection*{Exact reconstruction from a finite word frame}
+
+Once words $w_1,\ldots,w_K$ with linearly independent $f_{w_i}$ are available,
+all remaining recovery uses finite matrices. Let $B$ have these features as columns
+and obtain $G,H_a,J$ from the left sides of~\eqref{eq:gram},
+\eqref{eq:symbol}, \eqref{eq:transition}. Then
+\[
+ G=c_SB^TB,\qquad H_a=c_SB^TD_aB,\qquad J=c_SB^TPB.
+\]
+Thus $G^{-1}H_a=B^{-1}D_aB$. Their common eigenvectors give the separated
+emission tuples; one may also try linear combinations until the diagonal spectrum
+is simple. The empty feature fixes the scale of each recovered indicator, exactly
+as in the proof, and $J$ then gives $P$. This is a finite exact-arithmetic
+reconstruction procedure conditional on a full word frame. With known $K$, one
+can enumerate word frames until the Gram matrix has rank $K$, which terminates by
+full span. This discussion makes no numerical conditioning or sample-complexity
+claim, and no extra formalized algorithmic theorem is asserted.
+
+\section{Independent switching}
+
+For $p\in\R$ write
+\[
+ B(p)=\begin{pmatrix}1-p&p\\p&1-p\end{pmatrix},\qquad
+ C(p)=\frac1{1-2p}\begin{pmatrix}1-p&-p\\-p&1-p\end{pmatrix}.
+\]
+For a rate list $\boldsymbol p=(p_1,\ldots,p_r)$, the hidden-state space is
+$\{0,1\}^r$ and
+\[
+ P_{\boldsymbol p}=B(p_1)\otimes\cdots\otimes B(p_r).
+\]
+The empty product is the one-state identity. For $0\leq p_i\leq1$, this is a
+symmetric stochastic transition matrix, including frozen coordinates $p_i=0$ and
+deterministically flipping coordinates $p_i=1$.
+
+\begin{theorem}[Exact rank boundary]\label{thm:rank}
+The matrix $P_{\boldsymbol p}$ is nonsingular if and only if no $p_i$ equals
+$1/2$. Away from those values its inverse is
+$C(p_1)\otimes\cdots\otimes C(p_r)$.
+\end{theorem}
+\begin{proof}
+Direct multiplication gives $C(p)B(p)=I$ when $p\ne1/2$. The identity
+$(A\otimes B)(C\otimes D)=AC\otimes BD$ gives the product inverse.
+If some $p_i=1/2$, place the contrast $(-1,1)^T$ in coordinate $i$ and the
+constant vector in all other coordinates. This nonzero product vector lies in the
+kernel, because $B(1/2)(-1,1)^T=0$ and every $B(p)\one=\one$.
+The argument is recursive in the Lean proof and covers every position in the list.
+\end{proof}
+
+\begin{theorem}[Heterogeneous switching]\label{thm:switching}
+Let $M,N$ be symmetric uniform-initial HMMs on $\{0,1\}^r$ and
+$\{0,1\}^{r'}$, with transition matrices $P_{\boldsymbol p}$ and
+$P_{\boldsymbol q}$. Suppose all rates differ from $1/2$ and both emission
+families are separated. Equal full word laws imply $r=r'$ and a hidden-state
+bijection preserving all emissions and transition entries.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:rank} supplies the two nonsingularity assumptions of
+Theorem~\ref{thm:hmm}. Its bijection gives $2^r=2^{r'}$, hence $r=r'$.
+\end{proof}
+
+The bijection in this theorem is an arbitrary permutation of switching states.
+It does not by itself recover a coordinate labelling, a rate list up to coordinate
+permutation, or rates attached to particular graph vertices. Recovering those
+objects requires a separate analysis of switching-cube automorphisms and the
+phylogenetic emission map.
+
+\section{Fresh coordinates and complete binary fibres}
+
+\begin{theorem}[Fresh-coordinate averaging]\label{thm:lumping}
+Let $F$ be a nonempty finite set, and let $M$ on $S\times F$ and $N$ on $S$
+be models of the preceding kind. Suppose
+\[
+ P_M((s,f),(t,g))=P_N(s,t)/|F|,\qquad
+ E^N_s(a)=\frac1{|F|}\sum_{f\in F}E^M_{(s,f)}(a).
+\]
+Then $M$ and $N$ have identical probabilities for every finite word.
+\end{theorem}
+\begin{proof}
+Define $(Av)(s)=|F|^{-1}\sum_fv(s,f)$. Then
+\[
+(P_Mv)(s,f)=(P_NAv)(s),
+\]
+independently of $f$. We prove
+$Av^M_w=v^N_w$ by induction on $w$. For the empty word it says $A\one=\one$.
+For $aw$, average the recursion
+$E^M_{(s,f)}(a)(P_Mv^M_w)(s,f)$: the second factor is independent of $f$,
+and the first averages to $E^N_s(a)$. This proves the induction step.
+Finally uniform averaging over $S\times F$ is successive uniform averaging over
+$F$ and $S$, giving equal word probabilities.
+\end{proof}
+
+A half-rate switching bit is precisely such a fresh uniform coordinate. After
+reordering factors, the theorem removes any collection of half-rate bits and
+averages all associated emission rows. Opposite perturbations within an averaged
+block leave every observed word probability unchanged, whenever all resulting
+rows remain stochastic. The averaged emissions may fail to be separated and may
+fail to belong to the original phylogenetic family. We therefore do not infer a
+network nonidentifiability theorem from this unrestricted HMM construction.
+
+\begin{theorem}[Binary fibres and a separated obstruction]\label{thm:binary}
+Consider a two-state binary HMM with switching probability $1/2$ and emission
+success probabilities $(a,b)\in[0,1]^2$. Two such models, with pairs $(a,b)$
+and $(c,d)$, have equal full word laws if and only if $a+b=c+d$.
+For a fixed sum $s$, the complete feasible fibre consists of
+\[
+ (a,s-a),\qquad \max(0,s-1)\leq a\leq\min(1,s).
+\]
+The pairs $(1/4,3/4)$ and $(1/3,2/3)$ have positive, distinct emission rows
+within each model and identical full word laws, but admit no emission-preserving
+state permutation.
+\end{theorem}
+\begin{proof}
+More generally, if every transition entry of a uniform-initial $K$-state model
+is $1/K$, its word probability is
+\[
+ \Prb(a_1\cdots a_n)=\prod_{j=1}^n\left(\frac1K\sum_iE_i(a_j)\right).
+\]
+Indeed the transition applied to a word vector is the constant vector with value
+$\Prb(w)$, and the word recursion proves the product formula by induction.
+For the binary two-state case, the observed process is therefore iid Bernoulli
+with success probability $(a+b)/2$. The one-symbol probability proves necessity
+of equal sums, and the product formula proves sufficiency. Rearranging
+$0\leq a\leq1$ and $0\leq s-a\leq1$ gives the stated interval.
+Both displayed pairs sum to one and each has distinct entries. The success
+probability $1/4$ appears in neither row of the second pair, excluding any
+emission-preserving permutation.
+\end{proof}
+
+Theorem~\ref{thm:rank} is an exact characterization of transition nonsingularity.
+Theorem~\ref{thm:binary} proves that removing the nonsingularity hypothesis from
+the HMM identification theorem is impossible in general, even with strictly
+positive separated emissions. It does not assert that every singular HMM or every
+half-rate phylogenetic network is nonidentifiable within its restricted family.
+
+\section{The phylogenetic bridge and remaining questions}\label{sec:network}
+
+In the Francis--Moulton model, a hidden switching state chooses one incoming edge
+at each reticulation and emits a site according to the resulting embedded tree.
+The switching process with independent rates has exactly the product matrix of
+Section 3. Their embedded $X$-trees retain degree-two vertices; replacing them by
+ordinary displayed trees with suppressed degree-two vertices would change the
+objects being reconstructed.
+
+For the tree-child class in which every embedded tree is an $X$-tree (the source's
+Lemma 3.1 excludes a reticulation child of the root), Theorem 3.3 of~\cite{FM}
+gives $2^r$ distinct embedded trees, and Theorem 3.5 reconstructs the network from
+that set. With the source's fixed known mutation parameter $\mu\in(0,1/|\Sigma|)$,
+its symmetric mutation model distinguishes these embedded tree distributions.
+One way to understand the latter fact is that leaf-pair correlations determine
+$(1-|\Sigma|\mu)^{d(x,y)}$, hence the edge-count metric; fixed $\mu$ is essential
+to this reasoning. These are the external graph and tree-emission facts used here,
+not additional Lean axioms.
+
+Under precisely that bridge, Theorem~\ref{thm:switching} identifies the emission
+set and the unknown reticulation number from the full observed alignment law
+whenever both candidate networks have no half-rate coordinate. The published
+reconstruction then identifies the network. This removes the common-rate and
+sufficiently-small-rate restrictions in the hidden Markov step. Endpoint values
+are included only as a population-law statement with a uniform initial switching
+state. We do not claim recovery of an unknown mutation parameter or inference of
+vertex-specific switching rates.
+
+Remaining work includes the half-rate locus inside the restricted phylogenetic
+emission family, rate assignment after graph recovery, and stable statistical
+algorithms. The Gram construction also suggests quantitative finite-data work,
+but no uniform finite-block or statistical assertion is needed for the results
+proved here.
+
+\section{Formalization and verification boundary}
+
+The Lean project defines stochastic transition and emission matrices directly and
+uses the recursive HMM word law above. Its principal declarations are:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Statement & Lean name (namespace \texttt{IndependentSwitching})\\
+\midrule
+Theorem 1 & \texttt{hmm\_identifiable}\\
+Corollary 2 & \texttt{state\_count\_identifiable}, \texttt{finite\_word\_witness}\\
+Theorem 3 & \texttt{inverseSwitchingKernel\_mul}, \texttt{switchingKernel\_injective\_iff}\\
+Theorem 4 & \texttt{independent\_switching\_identifiable}\\
+Theorem 5 & \texttt{fresh\_coordinate\_lumping}\\
+Theorem 6 & \texttt{binary\_fair\_fibre}, \texttt{binary\_fibre\_interval},\\
+ & \texttt{fair\_examples\_same\_word\_law},\\
+ & \texttt{fair\_examples\_separated},\\
+ & \texttt{fair\_examples\_not\_emission\_isomorphic}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The supporting modules follow the proofs above: diagonal interpolation, finite
+word span, reversible bilinear identities, coordinate-indicator transfer,
+Kronecker inversion and exact averaging. The independent Palomar Challenge copies
+only the canonical definitions and states the exported theorems; its deliberate
+proof holes do not occur in the library or Solution.
+
+The proof scripts are manually reviewed drafts pinned to Lean v4.37.0-rc1 and
+Mathlib commit \texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}. They contain no
+proof holes or added axioms in proof-bearing files. Compilation, kernel checking,
+axiom auditing and Comparator execution have not been performed. Source API
+inspection and independent exact-rational examples check the intended mathematics
+and catch transcription errors; they cannot certify Lean elaboration. The graph
+bridge, numerical reconstruction discussion and statistical questions remain
+explicitly outside the formal statements. This package has not been submitted
+to Palomar or endorsed by the cited authors. The mathematical arguments,
+manuscript and proof sources were prepared with GPT-6 Astra Pro and OpenAI Codex,
+with separate-agent mathematical review; no independent human review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{FM}
+A. R. Francis and V. Moulton,
+\emph{Identifiability of tree-child phylogenetic networks under a probabilistic
+recombination--mutation model of evolution},
+Journal of Theoretical Biology \textbf{446} (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+Accepted manuscript: \url{https://ueaeprints.uea.ac.uk/id/eprint/66480/4/Accepted_manuscript.pdf}.
+\bibitem{AHL}
+G. Alexandrovich, H. Holzmann and A. Leister,
+\emph{Nonparametric identification and maximum likelihood estimation for hidden
+Markov models}, Biometrika \textbf{103} (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+\end{thebibliography}
+\end{document}

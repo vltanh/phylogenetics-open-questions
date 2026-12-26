@@ -1,0 +1,92 @@
+version: v0.4
+project:
+  name: An Exact Threshold Sweep for Short Quartet Support
+  description: Edge-ordered four-clique enumeration and an exact selector with tied-distance handling.
+  authors:
+  - Formal Phylogenetics project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68R10
+sources:
+- title: An Exact Threshold Sweep for Short Quartet Support
+  authors:
+  - Formal Phylogenetics project
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Research directed by The-Anh Vu-Le with OpenAI Codex assistance.
+- id: doi:10.5555/365411.365443
+  title: "Absolute convergence: true trees from short sequences"
+  authors:
+  - Tandy Warnow
+  - Bernard M. E. Moret
+  - Katherine St. John
+  type: article
+  location: §3 and §5
+  relationship: background
+  note: Defines Short Quartet Support and asks for generic speedups.
+related_formalizations: []
+status:
+  scope: Seven verified targets for clique emission, threshold batches and winner selection.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI ChatGPT
+    framework: OpenAI Codex
+    tool_setup: Source review, exhaustive reference comparisons and Lean kernel verification.
+fidelity:
+  divergences: The Lean sweep takes complete batches and uses the resulting filter. It states equality of the selected index. Complexity, data structures and input families are checked separately.
+review:
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified con-ron accepted all seven targets. The transitive axiom scan checked 77 declarations.
+alignment:
+  namespace: SQSStreamChallenge
+  statements:
+  - source: Lemma 1
+    lean: SQSStreamChallenge.emits_iff_last
+    module: SQSStream.Solution
+    status: kernel verified
+    note: The emitted four-set closes at its latest edge.
+  - source: Lemma 1
+    lean: SQSStreamChallenge.emits_once
+    module: SQSStream.Solution
+    status: kernel verified
+    note: Each four-set has exactly one closing edge.
+  - source: Lemma 1
+    lean: SQSStreamChallenge.emitted_diameter
+    module: SQSStream.Solution
+    status: kernel verified
+    note: Emission level is the maximum pair distance.
+  - source: Theorem 1
+    lean: SQSStreamChallenge.before_batch
+    module: SQSStream.Solution
+    status: kernel verified
+    note: Active candidates entering a level have not failed at a smaller level.
+  - source: Theorem 1
+    lean: SQSStreamChallenge.after_batch
+    module: SQSStream.Solution
+    status: kernel verified
+    note: A completed batch eliminates all candidates with first conflict there.
+  - source: Theorem 1
+    lean: SQSStreamChallenge.all_fail_in_batch
+    module: SQSStream.Solution
+    status: kernel verified
+    note: A fully eliminating batch retains the first entering index.
+  - source: Theorem 1
+    lean: SQSStreamChallenge.sweep_winner
+    module: SQSStream.Solution
+    status: kernel verified
+    note: The selected index maximizes support and wins the original index tie.

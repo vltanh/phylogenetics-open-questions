@@ -1,0 +1,216 @@
+version: v0.4
+project:
+  name: Approximating iMAC without enumerating gene trees
+  description: Kernel-checked Lean proofs for exact genealogy compression, arbitrary-count tagged-moment
+    recurrences, an explicit integral bridge for the locus second moment, median-of-means confidence components,
+    and inverse-root certificates.
+  authors:
+  - The-Anh Vu-Le
+  - OpenAI Codex (AI-assisted formalization)
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J28
+  - 62G05
+sources:
+- title: 'Approximating iMAC without enumerating gene trees: coloured lineage masses, exact second moments,
+    and confidence bounds'
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/ils-independent-locus-20261129/helmkamp2012.1-scalable-imac
+  relationship: other
+  note: The accompanying docs/paper.tex is the mathematical draft. No human review or kernel verification
+    is claimed.
+- title: Improvements to a class of distance matrix methods for inferring species trees from gene trees
+  authors:
+  - Laura J. Helmkamp
+  - Ethan M. Jewett
+  - Noah A. Rosenberg
+  id: doi:10.1089/cmb.2012.0042
+  type: article
+  location: Journal of Computational Biology 19 (2012), 632-649
+  relationship: background
+  note: Defines MAC/iMAC and asks for an approximation scalable in the allele counts.
+  author_endorsement: not-contacted
+- title: The coalescent
+  authors:
+  - J. F. C. Kingman
+  id: doi:10.1016/0304-4149(82)90011-4
+  type: article
+  location: Stochastic Processes and their Applications 13 (1982), 235-248
+  relationship: background
+  note: Continuous-time Kingman process and its standard waiting-time/merger representation; the complete
+    stochastic construction is outside this Lean draft.
+  author_endorsement: not-contacted
+- title: 'Mean estimation and regression under heavy-tailed distributions: a survey'
+  authors:
+  - Gabor Lugosi
+  - Shahar Mendelson
+  id: doi:10.1007/s10208-019-09427-x
+  type: article
+  location: Foundations of Computational Mathematics 19 (2019), 1145-1190
+  relationship: background
+  note: Classical median-of-means method, credited rather than claimed as a new generic estimation result.
+  author_endorsement: not-contacted
+- title: Covariance of pairwise differences on a multi-species coalescent tree and implications for FST
+  authors:
+  - Geno Guerra
+  - Rasmus Nielsen
+  id: doi:10.1098/rstb.2020.0415
+  type: article
+  location: Philosophical Transactions of the Royal Society B 377 (2022), 20200415
+  relationship: background
+  note: General coalescence covariance and between-population average variance theory, implemented in
+    STCov. Our constant-size moment formulas are credited as specialization and rederivation, not new
+    general covariance results.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: All numbered formal-core statements of the accompanying paper have checked Lean proofs. Continuous-time
+    process construction, identification of its actual law with the finite moment recurrences and pair-product
+    integral hypotheses, ideal-randomness interpretation, and refinement of the floating-point prototype
+    remain outside Lean. The pinned Lake build and elaborated axiom audit passed.
+    Comparator accepted all 25 targets in the Lean and NanoDa kernels.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One research agent drafted the argument, Lean, Python prototype, exact rational checks
+      and manuscript; the root agent independently reviewed the model, moments, complexity and formal
+      scope.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared CPU workspace
+    prompting_notes: Select long-standing ILS questions, strengthen the result and provide a paper, matching
+      Lean draft and Palomar package; compilation not required.
+  notes: The elaborated axiom audit checked the dependencies against the standard permitted axioms in comparator.json.
+fidelity:
+  divergences: The formal theorem for the actual locus second moment assumes square integrability and
+    the explicit pair-product integral table. The Lean proofs separately derive that table through finite first-jump
+    recurrences and classical exponential waiting facts. The full stochastic-model construction, coupling
+    identification and Python refinement are not formalized. Generic median-of-means theory is established
+    background.
+review:
+  status: agent-reviewed-kernel-checked
+  reviewers:
+  - OpenAI Codex research and root agents
+  notes: Independent rational Markov reward calculations passed for 100 pre/post-divergence laws.
+    Textual source checks and the Lean and NanoDa Comparator replay also passed.
+alignment:
+  namespace: IMACChallenge
+  statements:
+  - source: Theorem 1
+    lean: IMACChallenge.pairTimes_length
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 1
+    lean: IMACChallenge.compressed_sum
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 1
+    lean: IMACChallenge.linear_event_count
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Lemma 2
+    lean: IMACChallenge.tagged_first_exact
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Lemma 2
+    lean: IMACChallenge.tagged_second_exact
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Lemma 2
+    lean: IMACChallenge.tagged_shared_exact
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Lemma 2
+    lean: IMACChallenge.tagged_disjoint_exact
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 pair table
+    lean: IMACChallenge.shared_moment_formula
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 pair table
+    lean: IMACChallenge.disjoint_moment_formula
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 counting
+    lean: IMACChallenge.pair_kernel_sum
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 integral bridge
+    lean: IMACChallenge.locus_expectation_bridge
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 bound
+    lean: IMACChallenge.locus_second_le_two
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 variance identity
+    lean: IMACChallenge.zero_divergence_variance
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 4(a)
+    lean: IMACChallenge.minimum_second_moment
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 4(b)
+    lean: IMACChallenge.block_variance
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 4(b)
+    lean: IMACChallenge.block_failure
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 4(c)
+    lean: IMACChallenge.independent_bad_block_tail
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 4(c)
+    lean: IMACChallenge.median_bad_count
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Proposition 5
+    lean: IMACChallenge.finite_coupling_bound
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Proposition 5
+    lean: IMACChallenge.jump_mixture_bound
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 6(a)
+    lean: IMACChallenge.inverse_root_range
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 6(b)
+    lean: IMACChallenge.residual_transfer
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 6(c)
+    lean: IMACChallenge.grid_root_cover
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 6(d)
+    lean: IMACChallenge.exclude_grid_point
+    module: IMAC.Solution
+    status: kernel-checked
+  - source: Theorem 3 actual variance bridge
+    lean: IMACChallenge.locus_variance_bridge
+    module: IMAC.Solution
+    status: kernel-checked
+    note: The actual variance equals the proved second moment minus one, given the first- and pair-product-integral
+      hypotheses.
+acknowledgements: Lean 4, Mathlib, and the cited authors.

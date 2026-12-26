@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\title{When a longer joint alignment run loses to a fixed guide}
+\author{Formal Phylogenetics project}
+\date{}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gupta, Zaharias and Warnow report mixed results when comparing
+500-hour joint BAli-Phy runs with four-hour fixed-guide runs. We give
+the score boundary for mixtures of the reported cases and a worst-case
+sensitivity bound for unmeasured cases.
+We then construct valid alignments for which BAli-Phy's weighted
+column decoder has opposite finite-run risk orderings under two
+reversible kernels with the same joint posterior, guide tree and
+starting state. The comparison uses the same sum-of-pairs error as
+the study. We give sharp bounds from mean visit frequencies and
+prove a reversal for every positive retained sample size.
+\end{abstract}
+
+\section{The reported crossover}
+
+Gupta, Zaharias and Warnow~\cite[Table~1, \S5, p.~4681]{gupta}
+compare a four-hour BAli-Phy~3.5.0 run with a fixed estimated guide
+tree and a 500-hour run without a guide tree. Both estimates are
+posterior-decoded alignments. The comparison covers replicate R0 on
+each of three 1000-sequence simulation conditions. Their loss for
+alignments $A,R$, with nonempty sets $P(A),P(R)$ of cross-row residue
+pairs in common columns, is
+\begin{equation}\label{eq:loss}
+L(A,R)=\tfrac12\left(
+ \frac{|P(R)\setminus P(A)|}{|P(R)|}
+ +\frac{|P(A)\setminus P(R)|}{|P(A)|}
+\right).
+\end{equation}
+
+On 1000M1, reported losses are $.097$ with the guide and $.527$ without
+it. On 1000M3, they are $.029$ and $.107$. On RNASim1, they are $.099$ and
+$.066$. Let $a,b,c$ be nonnegative weights summing to one on these
+three \emph{reported cases}. Their observed long-minus-short loss is
+\[
+\Delta=.430a+.078b-.033c.
+\]
+The long run wins exactly when $463a+111b<33$, by substitution of
+$c=1-a-b$ and multiplication by $1000$. For example, along the
+edge joining 1000M3 and RNASim1 of this weight simplex, the long run wins when
+$b<11/37$. Along the edge joining 1000M1 and RNASim1, it wins when $a<33/463$.
+If the six displayed losses were rounded to the nearest $.001$, the
+weighted difference computed from them has rounding error at most
+$.001$. On that assumption the strict inequalities $463a+111b<32$
+and $463a+111b>34$ certify a long-run or short-run win respectively
+for the unrounded scores. These are statements about the three cases
+in Table~1. Each condition supplies one replicate for this comparison, so
+the table does not determine the three condition means.
+
+\paragraph{Unmeasured comparisons.}
+Suppose the reported cases carry total weight $s\in[0,1]$ with
+the above relative weights. Give the other cases arbitrary mean
+loss difference $z\in[-1,1]$, independently of a rounding correction
+$|e|\le .001$. Then the population contrast
+$s(\Delta+e)+(1-s)z$ lies in
+\[
+ [s(\Delta-.001)-(1-s),\ s(\Delta+.001)+(1-s)] .
+\]
+Both ends occur in this bounded-loss model by taking the matching
+extremes of $e,z$. Thus the fixed guide wins strictly for every
+completion exactly when $s(1+\Delta-.001)>1$. The joint run
+wins strictly for every completion exactly when
+$s(1-\Delta-.001)>1$. For equal relative weights,
+$\Delta=475/3000$ and a uniform guarantee for the guide requires
+$s>375/434$. This sensitivity calculation makes no sampling claim
+about how likely a particular completion is.
+
+\section{A decoder calculation}
+
+Fix $N\ge4$ rows of unaligned sequences and a common prefix with $C\ge1$
+aligned cross-row pairs. Append a block consisting of one residue $x$ in
+the first row and three residues $y_0,y_1,y_2$ in the second row, in
+that order. The other rows have gaps in the block. The three valid
+alignments $A_i$ have the same prefix and pair $x$ with $y_i$, with the
+other two residues in singleton columns. A common prefix of one column
+with one residue from every row gives $C=\binom N2$. More generally,
+append $M\ge1$ such consecutive blocks, each using new residue indices,
+and in $A_i$ select choice~$i$ in every block.
+
+The BAli-Phy~3.5.0 \texttt{alignment-max} weighted-sum decoder
+(\texttt{wsum}) scores a column by its empirical frequency times the
+number of residues in it. It maximizes the total column score over
+paths in the graph of observed emitted columns~\cite{source}. This is
+the default in the pinned source. The study reports use of
+\texttt{bp-analyze}~\cite[p.~4679]{gupta}, whose script
+invokes \texttt{alignment-max} on leaf alignments~\cite{script}.
+We analyze exact arithmetic on the sample received by the decoder
+after any subsampling. The program uses floating-point scores.
+Other decoding options use different column weights~\cite{seo}.
+
+\begin{lemma}\label{lem:decode}
+Suppose the alignment sample consists of the $A_i$, with frequencies
+$f_i$ summing to one. Every weighted-sum optimal output chooses an index
+of maximal $f_i$ in every ambiguity block. A unique maximal $f_i$
+therefore yields $A_i$ up to reordering independent columns.
+An output choosing index $i_j$ in block~$j$
+has loss against $A_k$ equal to
+$(\#\{j:i_j\ne k\})/(C+M)$.
+\end{lemma}
+
+\begin{proof}
+An emitted state records how many residues of each row it has consumed.
+Each sample traverses the same state at every block boundary. Every
+observed transition belongs to one block or the fixed common prefix.
+Within a block a path must consume $x$ in one of the observed
+pair columns, since $x$ was never emitted alone. The remaining $y$'s
+are emitted singly in row order. Any choice that occurs in the sample
+can be concatenated across blocks because the boundary states agree.
+The bare column consisting of the pair $(x,y_i)$ has frequency $f_i$.
+A bare singleton $y_j$ has frequency $1-f_j$ regardless of its position
+relative to the pair. The score in a block selecting $i$ is
+$2f_i+\sum_{j\ne i}(1-f_j)=1+3f_i$. This proves the decoder claim.
+Both alignments have $C+M$ cross-row pairs. A disagreement contributes one
+pair to each set difference in Eq.~\eqref{eq:loss}.
+\end{proof}
+
+The same modal rule holds on these inputs for the
+\texttt{sum}, \texttt{wsum2} and \texttt{multiply} objectives
+of~\cite{source}. The first gives $1+2f_i$. The second weights
+by the number of pairs and gives $f_i$. The third sums logs of
+positive frequencies along an observed path, so compare products.
+For distinct $i,j,k$ the difference between the products for
+$i$ and $j$ is
+\[
+ f_i(1-f_j)(1-f_k)-f_j(1-f_i)(1-f_k)
+   =(f_i-f_j)(1-f_k).
+\]
+The second factor is positive whenever $i$ is supported. Every
+possible choice on the graph is supported. The common prefix
+does not affect comparisons.
+
+\section{Probability of selecting each alternative determines the risk}
+
+Use labels $w,g,b$ for the three choices, with true alignment $A_I$.
+Take three distinct tree topologies $\tau_w,\tau_g,\tau_b$ on the
+same $N$ taxa. In an abstract joint posterior put mass $p_i$ on
+$(\tau_i,A_i)$, with all $p_i>0$ and $p_w<p_g<p_b$. In this model
+the truth $I$ has distribution $p$ conditional on the observed rows.
+Sampler randomness is independent of $I$ conditional on those rows.
+The guide is $\tau_g$, so the conditional guided output is exactly
+$A_g$. A full run is decoded by the weighted column rule. If $d_i$
+is the expected fraction of ambiguity blocks on which the full output
+chooses $i$, then $\sum_i d_i=1$.
+
+\begin{theorem}\label{thm:criterion}
+The expected long-minus-short loss is
+\[
+\frac{M}{C+M}
+\left((p_g-p_w)d_w-(p_b-p_g)d_b\right).
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:decode}, the fixed guide has loss expectation
+$M(1-p_g)/(C+M)$. For any block of the full output, conditional on its
+choice $i$, the chance it contributes no pair loss is $p_i$. Summing
+over blocks gives full risk $M(1-\sum_i d_ip_i)/(C+M)$. The result
+follows by subtraction and $\sum_i d_i=1$.
+\end{proof}
+
+\section{Sharp bounds from mean visits}
+
+Fix $(p_w,p_g,p_b)=(1/10,3/10,3/5)$. For a block with selected
+mode $Y$ write $D=p_g-p_Y$. Its possible values are
+$1/5,0,-3/10$. Let $(a,g,b)$ denote the random relative frequencies
+in a nonempty retained sample. Suppose their means are
+\[
+ (A,G,B)=\left(\tfrac1{10}+\tfrac9{10}q,\
+               \tfrac3{10}(1-q),\ \tfrac35(1-q)\right),
+ \qquad 0\le q\le 1.
+\]
+
+\begin{theorem}\label{thm:sharp}
+Under any joint law of frequencies and a modal choice with these
+mean frequencies,
+\[
+\begin{split}
+  L(q)&=\max\{-3/10,-11/20+3q/4\}\le \mathbb E D,\\
+  \mathbb E D &\le U(q)=\min\{1/5,3q/5,-1/50+18q/25\}.
+\end{split}
+\]
+Both endpoints are sharp over such laws. The same bounds apply
+to the mean over blocks, even if ties are handled differently in
+each block.
+\end{theorem}
+\begin{proof}
+In addition to the constant bounds, use
+\[
+  \tfrac{2a-3g-8b}{10}\le D \le
+  \min\left\{\tfrac{7a+3g-3b}{10},\ \tfrac15+\tfrac25(a-b)\right\}.
+\]
+For $Y=w$ use $a\ge g,b$ and $a+g+b=1$. For $Y=g$
+use $g\ge a,b$, and for $Y=b$ use $b\ge a,g$. For example,
+at $Y=b$ the lower inequality reduces to $a\le b$. At $Y=w$
+the first upper inequality reduces to $5a+g\ge5b$. Taking
+expectations gives the stated bounds by substitution.
+
+For equality, a word such as $wb$ denotes frequencies uniform on
+those letters and zero elsewhere. In each row use the indicated
+distribution of frequency vectors.
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+Range & \multicolumn{3}{l}{Frequency vector and mass}\\
+\midrule
+$0\le q\le1/6$ & $b:B-A-G$ & $wb:2A$ & $gb:2G$\\
+$1/6\le q\le1/3$ & $gb:2(B-A)$ & $wb:2(B-G)$ & $wgb:3(G-B+A)$\\
+$1/3\le q\le1$ & $w:A-B$ & $wb:2(B-G)$ & $wgb:3G$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the respective ranges all masses are nonnegative, sum to one
+and have the prescribed means. Giving priority to $b$, then $g$,
+then $w$ attains the lower value in each row. Reverse priority
+attains the upper value. All vectors can be realized with a
+sample length divisible by six. The law on the sample can be
+chosen independently of the conditional truth. For an arbitrary
+law the same inequalities follow by integrating the pointwise
+bounds. Attainment concerns the information in the means alone.
+\end{proof}
+
+\section{Same joint posterior, opposite finite-run orderings}
+
+\begin{theorem}\label{thm:reverse}
+For every burn-in length $h\ge0$ and retained sample length $n\ge1$,
+consider a joint run started at $w$ using the kernel
+\[
+K_r(i,j)=(1-r)\mathbf 1\{i=j\}+r p_j,\qquad 0<r\le1.
+\]
+All these kernels are reversible with invariant law $p$. Set
+\[
+             q=\frac1n\sum_{t=h+1}^{h+n}(1-r)^t .
+\]
+The excess expected loss of the joint run over the guided output
+lies between $M L(q)/(C+M)$ and $M U(q)/(C+M)$ for every modal
+tie rule. In particular, the joint run loses strictly for
+$q>11/15$ and wins strictly for $q<1/36$. These cases include
+$r=1/(10(h+n))$ and $r=1$, respectively.
+\end{theorem}
+
+\begin{proof}
+Detailed balance follows since the off-diagonal stationary
+mass is $rp_i p_j$. Row sums are one and entries are positive.
+A transition keeps the current state with probability $1-r$
+and otherwise refreshes independently from $p$. The distribution
+at time $t$ is $p+(1-r)^t(\delta_w-p)$, by induction from the
+initial point mass $\delta_w$. Equivalently the mass of a path
+is the product of the transition probabilities, and summing over
+the last state recovers the preceding path law. Averaging the
+retained marginals gives the means in Theorem~\ref{thm:sharp}.
+For each path the guided risk subtracted from the conditional
+risk of its prediction equals the sum of $D$ over blocks divided
+by $C+M$, by Lemma~\ref{lem:decode}. Apply the two bounds per block
+and sum. The signs follow by substitution.
+Bernoulli's inequality gives $q\ge1-(h+n)r$, hence
+$q\ge9/10$ at the stated slow rate. At $r=1$ we have $q=0$.
+\end{proof}
+
+The sharpness witnesses in Theorem~\ref{thm:sharp} use freely
+chosen histories. A fixed Markov kernel imposes additional
+constraints on their joint law. The rate $r$ is a parameter of
+the abstract sampler. No conversion between this rate and
+BAli-Phy wall time is assumed. The empirical comparison beyond
+the reported cases remains open.
+
+\paragraph{Formal scope.}
+The Lean development uses rational frequencies, probabilities
+and scores on finite spaces. It proves the sensitivity inequalities,
+block score identities, pair loss, sharp mixture bounds with
+attaining witnesses, kernel marginals and finite-run reversal
+by summing over histories. Its alignment model uses the common
+and block-specific residue pairs. The construction of sequence
+alignments and emitted paths, the connection to the decoder
+implementation, and the use of the published measurements are
+justified in the manuscript. The finite mixture proof extends
+to real weights by the same linear inequalities.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{gupta} M. Gupta, P. Zaharias and T. Warnow,
+Accurate large-scale phylogeny-aware alignment using BAli-Phy,
+\emph{Bioinformatics} 37 (2021), 4677--4683.
+\href{https://doi.org/10.1093/bioinformatics/btab555}{doi:10.1093/bioinformatics/btab555}.
+\bibitem{source} B. Redelings et al., BAli-Phy 3.5.0,
+\href{https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/src/tools/alignment-max.cc}{\texttt{src/tools/alignment-max.cc}},
+weighted-sum scoring and highest-weight path.
+\bibitem{script} B. Redelings et al., BAli-Phy 3.5.0,
+\href{https://github.com/bredelings/BAli-Phy/blob/6e653866b86f388be2609fe5d6be0425f27e6dcd/scripts/bp-analyze.pl#L1641}{\texttt{scripts/bp-analyze.pl}}, posterior decoding.
+\bibitem{seo} T.-K. Seo, B. D. Redelings and J. L. Thorne,
+Correlations between alignment gaps and nucleotide substitution or
+amino acid replacement.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC9407537/}{Full article}.
+\end{thebibliography}
+\end{document}

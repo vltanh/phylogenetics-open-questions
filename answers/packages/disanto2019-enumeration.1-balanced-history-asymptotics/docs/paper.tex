@@ -1,0 +1,441 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Hist}{\mathcal H}
+\newcommand{\Heap}{\mathcal W}
+\title{Coalescent histories of completely balanced trees:\\the asymptotic constant}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; status: \textbf{Claimed}}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $H_h$ count ordinary matching coalescent histories of the completely
+balanced binary tree with $2^h$ leaves. We prove
+\[
+ \log H_h=2^h\log h-\kappa 2^h+
+ O\!\left(\frac{2^h\log h}{h}\right),\qquad
+ \kappa=\sum_{j\ge1}2^{-j}\log(2^j-1).
+\]
+Thus $H_h^{1/2^h}/h$ tends to $e^{-\kappa}\approx0.388386111222$.
+The proof gives an exact integer sandwich at every height and cut level.
+Independent bounded heap labelings below a cut inject into actual
+coalescent histories; a reverse-depth encoding gives the complementary
+upper bound. A two-sided hook estimate makes the bounds agree to
+subexponential relative error in the number of leaves. This addresses
+the asymptotic-growth question posed by Disanto and Rosenberg (2019).
+The leaf-count ordinary generating function has radius zero, clarifying
+a limit of directly transferring positive-radius compact-history
+methods. Lean formalizes the finite sandwich and its combinatorial
+ingredients. All 13 targets passed NanoDa and Lean kernel checks.
+\end{abstract}
+
+\section{Question and relation to prior work}
+
+Write $B_0=\mathrm{leaf}$ and $B_{h+1}=(B_h,B_h)$ for the completely
+balanced family. Disanto and Rosenberg obtained a finite exponential
+growth constant, approximately $2.8565$, for the number of
+\emph{compact} histories of this family. They explicitly left the
+asymptotic growth of \emph{ordinary} coalescent histories open
+\cite[Sections~4 and~6]{DR19}. This is catalogue question
+\texttt{disanto2019-enumeration.1}. Their two counts must be
+distinguished: compact histories retain how many events occur on each
+species edge, whereas ordinary histories retain which events occur there.
+
+Rosenberg's recursion already counts ordinary histories for arbitrary
+gene and species trees \cite{R07}; the algorithm used for our numerical
+checks is a specialization of that established recursion. Fixed-seed
+caterpillar-like families have Catalan-order asymptotics
+\cite{DR16}, and lodgepoles have double-factorial-order growth
+\cite{DR15}. Neither result gives the growth of the completely balanced
+family considered here.
+
+An earlier repository draft on \texttt{disanto2015-coalescent.2}
+proved optimal leading growth for the maximum over all matching trees,
+using a growing balanced core below a long caterpillar stem
+\cite{VG}. We reuse its concrete tree/history definitions and elementary
+heap lower-bound argument, with attribution. The present trees are
+completely balanced at every height. The independent-core construction,
+reverse-depth upper bound, two-sided hook estimate, and explicit
+asymptotic constant are the additions. This is not a second claim of
+the lodgepole comparison or of the earlier maximum theorem.
+
+Our literature audit found no subsequent statement of the balanced
+ordinary-history asymptotic derived here. That novelty assessment remains
+subject to expert review. Repository review found no prior attempt
+on this fixed-shape growth question. Existing work on compact-history extrema
+was excluded.
+
+\section{Concrete model and main finite theorem}
+
+For a rooted full binary tree $T$, let $I(T)$ denote its internal nodes,
+$m(T)$ their number, and $n(T)=m(T)+1$ its leaves. Ordered children give
+a concrete recursive representation; assigning distinct common leaf
+labels yields a matching gene/species pair without changing the count.
+Identify an internal node with its immediately ancestral species edge,
+including the edge above the root. Write $u\succeq v$ for inclusive
+ancestry. The ordinary history set is
+\[
+ \Hist(T)=\{f:I(T)\to I(T): f(v)\succeq v,
+ \ u\succeq v\Longrightarrow f(u)\succeq f(v)\}.
+\]
+This standard definition \cite{R07,RD10} is used literally in Lean.
+The empty tree of internal nodes has one history. Let $H_h=|\Hist(B_h)|$.
+
+Define the hook product
+\[
+ P(T)=\prod_{v\in I(T)}m(T_v),\qquad P(\mathrm{leaf})=1,
+ \qquad P_t=P(B_t).
+\]
+Each height-$j$ subtree of $B_t$ has $2^j-1$ internal nodes and occurs
+$2^{t-j}$ times. Equivalently, the hook recursion is
+\[
+ P_0=1,\quad P_{t+1}=(2^{t+1}-1)P_t^2,\quad
+ \frac{\log P_t}{2^t}=\sum_{j=1}^t\frac{\log(2^j-1)}{2^j}.       \tag{1}
+\]
+
+\begin{theorem}[Finite sandwich]\label{thm:sandwich}
+For all integers $c,t\ge0$, put $h=c+t$, $b=2^t$, and $z=2^c$.
+Then
+\[
+ (c+1)^{(b-1)z}\ \le\ P_t^z H_h
+ \ \le\ h^{z-1}(h+t)^{(b-1)z}.                            \tag{2}
+\]
+The convention $0^0=1$ includes all zero-height boundary cases.
+\end{theorem}
+
+\paragraph{Asymptotic interpretation of the finite theorem.}
+Set
+\[
+ \kappa=\sum_{j\ge1}\frac{\log(2^j-1)}{2^j},\qquad
+ C=e^{-\kappa}=\prod_{j\ge1}(2^j-1)^{-2^{-j}}.             \tag{3}
+\]
+The series converges since $0\le\log(2^j-1)\le j\log2$.
+For $h\ge4$, let $t=\lfloor\log_2h\rfloor$. The explicit consequence
+of (2) is
+\[
+ \left|\frac{\log H_h}{2^h}-\log h+\kappa\right|
+ \le \frac{4(t+1)}{h}.                                   \tag{4}
+\]
+In particular,
+\[
+ \frac{H_h^{1/2^h}}{h}\longrightarrow C,
+ \qquad H_h=(Ch)^{2^h}\exp\!\left(O(2^h\log h/h)\right).   \tag{5}
+\]
+In terms of the number $n=2^h$ of taxa, this is
+\[
+ \log H_h=n\log\log n-(\kappa+\log\log2)n
+   +O\!\left(\frac{n\log\log n}{\log n}\right).           \tag{6}
+\]
+Here all logarithms except $\log_2$ are natural. The constant is
+$\kappa\approx0.945755302159$ and $C\approx0.388386111222$.
+This is an asymptotic equivalent after taking the $n$th root, with an
+explicit error in the normalized logarithm; it does not assert
+$H_h/(Ch)^{2^h}\to1$.
+
+Theorem~\ref{thm:sandwich}, all numbered lemmas below, and their stated
+finite components have matching Lean targets. Displays (3)--(6) are
+proved analytic consequences in the paper, not separate Lean
+real-analysis declarations.
+
+\section{Finite counting arguments}
+
+A heap labeling with $K$ available values labels each internal node by
+an integer in $\{0,\ldots,K-1\}$, with every parent's label at least
+as large as each descendant's. Let $\Heap_T(K)$ be the set of such
+labelings and $W_T(K)$ its cardinality. A leaf has one empty labeling.
+Conditioning on the root label gives
+\[
+ W_{(L,R)}(K)=\sum_{j=0}^{K-1}W_L(j+1)W_R(j+1).           \tag{7}
+\]
+In Lean the heap type stores the root label and child heaps; (7) is
+a proved finite-cardinality identity. Write $W_t(K)=W_{B_t}(K)$.
+
+\begin{lemma}[Power sums]\label{lem:powers}
+For integers $K,p,s\ge0$,
+\[
+ K^{p+1}\le(p+1)\sum_{j=0}^{K-1}(j+1)^p,
+ \qquad
+ (p+1)\sum_{j=0}^{K-1}(j+s)^p\le(K+s)^{p+1}.             \tag{8}
+\]
+\end{lemma}
+\begin{proof}
+The difference $(a+1)^{p+1}-a^{p+1}$ is a sum of $p+1$ terms,
+each between $a^p$ and $(a+1)^p$. Summing the upper bounds from $0$
+to $K-1$ gives the first inequality. Summing the lower bounds from
+$s$ to $K+s-1$ gives the second, after discarding the nonnegative
+initial term $s^{p+1}$. Lean uses subtraction-free geometric-sum
+identities and induction on $K$.
+\end{proof}
+
+\begin{lemma}[Two-sided hook bounds]\label{lem:hooks}
+For every rooted full binary tree $T$ and $K\ge0$,
+\[
+ K^{m(T)}\le P(T)W_T(K).
+\]
+For every $t,K\ge0$,
+\[
+ P_tW_t(K)\le(K+t)^{2^t-1}.
+\]
+The perfect-tree hook product satisfies $P_{t+1}=(2^{t+1}-1)P_t^2$.
+\end{lemma}
+\begin{proof}
+For the lower bound, induct on $T$. The leaf case is equality. At an
+internal root with child sizes $a=m(L)$ and $d=m(R)$, multiply the
+child bounds with $K=j+1$, sum over $j$, and apply the first inequality
+of (8) with $p=a+d$. The factor $a+d+1$ is exactly the root hook.
+
+For the upper bound, induct on $t$. The leaf case again is equality.
+Write $m=2^t-1$. By (7) and the hook recursion,
+\[
+ \begin{split}
+ P_{t+1}W_{t+1}(K)
+ &=(2m+1)\sum_{j=0}^{K-1}\bigl(P_tW_t(j+1)\bigr)^2\\
+ &\le(2m+1)\sum_{j=0}^{K-1}(j+t+1)^{2m}
+ \le(K+t+1)^{2m+1},
+ \end{split}
+\]
+using the second inequality of (8). The hook recursion follows directly
+from the two identical child subtrees and their root size.
+\end{proof}
+
+\begin{lemma}[Reverse-depth encoding]\label{lem:depth}
+Two ancestral edges of the same event with the same depth are identical.
+For every $h\ge0$, there is an injection
+$\Hist(B_h)\hookrightarrow\Heap_{B_h}(h)$. Consequently,
+\[
+ H_h\le W_h(h).                                        \tag{9}
+\]
+\end{lemma}
+\begin{proof}
+Depth is measured from the root, which has depth zero. Each event has
+a single ancestor path, and exactly one edge on that path at a given
+admissible depth. Given a history $f$, label event $v$ by
+$h-1-\operatorname{depth}(f(v))$. Every image depth is in
+$\{0,\ldots,h-1\}$. The history order condition makes the labels
+nonincreasing from parent to descendant, so they form a heap.
+Knowing the label at $v$ recovers the depth of $f(v)$, and then its
+actual edge on the ancestor path of $v$. The encoding is injective.
+For $h=0$ both sets contain only their empty object.
+\end{proof}
+
+\begin{lemma}[Discarding constraints above a cut]\label{lem:cut}
+For all $c,t,K\ge0$,
+\[
+ W_{t+c}(K)\le K^{2^c-1}W_t(K)^{2^c}.                  \tag{10}
+\]
+\end{lemma}
+\begin{proof}
+There are $2^c-1$ nodes strictly above the cut and $2^c$ bottom cores
+isomorphic to $B_t$. Retain each upper node's label and the heap on
+each bottom core, discarding order restrictions connecting these pieces.
+There are at most the stated number of choices. In Lean, the same
+argument is an induction on $c$ using the monotonicity of $W_T(K)$
+and the one-step bound $W_{(T,T)}(K)\le K W_T(K)^2$ obtained from (7).
+\end{proof}
+
+\begin{lemma}[Independent cores give actual histories]\label{lem:patch}
+For all $c,t\ge0$ there is an injection
+\[
+ \Heap_{B_t}(c+1)^{\,2^c}\hookrightarrow\Hist(B_{t+c}).
+\]
+Consequently $W_t(c+1)^{2^c}\le H_{t+c}$.
+\end{lemma}
+\begin{proof}
+Choose independently a heap on each bottom height-$t$ core. Send every
+gene event above the cut to the global root edge. A core event with
+heap label $\ell$ is sent to its ancestor edge at global depth
+$c-\ell$. This edge lies on the common path from that core's root to
+the global root, because $0\le\ell\le c$.
+
+Every image is ancestral to its event. Images of upper events have
+depth zero. Within a core, ancestral events have larger heap labels
+and hence smaller image depths, in the required order along its common
+ancestor path. Events from different cores are incomparable and impose
+no cross-core order condition. Thus the result is an ordinary history.
+Its image depths recover every heap label, proving injectivity.
+If $t=0$, the bottom cores contain no events and all the data are empty;
+if $c=0$, every heap uses only label zero. Both cases are covered.
+
+The formal construction uses actual ancestor-at-depth maps and proves
+their depth and ancestry properties. The core data are represented by
+a recursively nested product of $2^c$ heaps, whose cardinality is
+proved explicitly.
+\end{proof}
+
+\section{The sandwich and its asymptotic constant}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sandwich}]
+Let $m=2^t-1$ and $z=2^c$. The lower hook inequality and
+Lemma~\ref{lem:patch} give
+\[
+ (c+1)^{mz}\le P_t^zW_t(c+1)^z\le P_t^zH_{t+c}.
+\]
+For the upper side, apply Lemmas~\ref{lem:depth} and~\ref{lem:cut}
+with $K=h=t+c$, then the upper hook inequality:
+\[
+ P_t^zH_h\le P_t^z h^{z-1}W_t(h)^z
+ =h^{z-1}\bigl(P_tW_t(h)\bigr)^z
+ \le h^{z-1}(h+t)^{mz}.
+\]
+These are inequalities between natural numbers, with no limiting premise.
+\end{proof}
+
+We now prove (4)--(6). Define $n=2^h$, $b=2^t$, and
+$\kappa_t=(\log P_t)/b$. Dividing logarithms of (2) by $n=bz$ gives
+\[
+ \left(1-\frac1b\right)\log(h-t+1)-\kappa_t
+ \le\frac{\log H_h}{n}
+ \le\left(\frac1b-\frac1n\right)\log h
+   +\left(1-\frac1b\right)\log(h+t)-\kappa_t.             \tag{11}
+\]
+By (1),
+\[
+ 0\le\kappa-\kappa_t
+ \le(\log2)\sum_{j>t}\frac{j}{2^j}
+ =\frac{(t+2)\log2}{2^t}.                              \tag{12}
+\]
+Take $h\ge4$ and $t=\lfloor\log_2h\rfloor$, so $h/2<b\le h$
+and $t\le h/2$. For the lower side of (11), discard the nonnegative
+tail $\kappa-\kappa_t$ and use
+$\log(1-x)\ge-2x$ for $0\le x\le1/2$ to obtain
+\[
+ \frac{\log H_h}{n}-\log h+\kappa
+ \ge-\frac{2(t-1)}h-\frac{\log h}{b}.
+\]
+For the upper side, $\log(1+t/h)\le t/h$ and (12) give
+\[
+ \frac{\log H_h}{n}-\log h+\kappa
+ \le\frac th+\frac{(t+2)\log2}{b}.
+\]
+Since $1/b<2/h$ and $\log h<(t+1)\log2$, both errors are at most
+$4(t+1)/h$ in absolute value. This proves (4). Exponentiation proves
+(5), and $h=\log n/\log2$ proves (6). These estimates identify the
+constant by a convergent series with the explicit tail bound (12).
+
+\paragraph{Consequence for ordinary generating functions.}
+Consider the sparse leaf-count ordinary generating function
+\[
+ F(z)=\sum_{h\ge0}H_h z^{2^h}.
+\]
+By (5), the $2^h$th root of its nonzero coefficient tends to infinity.
+The Cauchy--Hadamard formula therefore gives radius of convergence zero.
+This explains why the positive-radius singularity analysis used for
+the exponential growth of compact histories cannot be transferred
+unchanged to this ordinary-history series. It does not preclude other
+normalizations, formal generating functions, or generating-tree methods.
+
+\section{Exact checks and illustrative large-height values}
+
+The independent checker enumerates actual edge maps for heights zero
+through three and verifies both history axioms. It finds
+$H_0,H_1,H_2,H_3=1,1,4,169$ among 330 candidate assignments.
+All 175 valid maps receive distinct reverse-depth heap encodings.
+It also constructs 117 literal maps from independent core heaps,
+checking validity and injectivity. Exact-integer tests cover 104 hook
+sandwiches, 66 heap cuts, 66 full history sandwiches and 910 shifted
+power sums.
+
+For counting examples we implement the established extended-history
+recursion \cite{R07}, specialized to this family:
+\[
+ E_0(K)=1,\qquad E_{h+1}(K)=\sum_{j=1}^K E_h(j+1)^2,
+ \qquad H_h=E_h(1).
+\]
+This recurrence is not used as the definition of histories in the
+Lean proof. It agrees with the independent direct-map enumeration.
+At larger heights the script evaluates it in floating log space:
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$h$ & $\log H_h/2^h$ & $H_h^{1/2^h}/h$ & normalized log error\\
+\midrule
+8&1.412316&0.513182&0.278630\\
+16&1.998991&0.461350&0.172157\\
+32&2.622587&0.430353&0.102606\\
+64&3.272667&0.412212&0.059539\\
+128&3.940124&0.401758&0.033849\\
+256&4.618364&0.395813&0.018942\\
+512&5.303039&0.392474&0.010470\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column is $\log H_h/2^h-\log h+\kappa$. These large-height
+entries are illustrations, not certified numerical intervals. The
+universal constant and error estimate follow from the proof, independently
+of numerical fitting. Exact arithmetic and floating illustrations are
+identified separately in \texttt{checks/results.json}.
+
+\section{Formal correspondence and remaining scope}
+
+The proof library uses recursive full binary trees and their actual
+internal node types. A history is the subtype of maps satisfying the
+two ordinary history axioms. The upper encoding proves that image
+depth uniquely determines its ancestral edge for each event; it does
+not confuse equal depths on different branches. The lower construction
+uses ancestor edges chosen on each event's own path.
+
+The project follows the reference directory
+\texttt{fischer2025-perfect.3-fixing-taxon-extremum}, with Lean
+\texttt{v4.37.0-rc1}, an exact Mathlib dependency lock and Palomar
+Challenge/Solution files. The 13 targets cover both power-sum bounds,
+both hook bounds and the hook recursion, ancestor uniqueness and the
+history-to-heap inequality, the heap cut, the forest injection and its
+count, and both sides and combined form of (2).
+\texttt{THEOREM\_MAP.md} identifies every correspondence.
+
+The fresh pinned build and target axiom audits passed all 13 targets.
+Comparator accepted them under both NanoDa and Lean's default kernel.
+The enforcing whole-library audit covers 306 declarations, with only
+the three standard Lean dependencies. All 46 original public library
+theorem headers and 13 submission targets are preserved. The Challenge
+has 13 intentional placeholders. The growth result is \textbf{Claimed}.
+All numbered finite statements match their Lean targets. The logarithms,
+series tail, root limit and generating-function radius are explicit
+paper-level consequences of the stronger finite sandwich, rather than
+additional Lean analysis declarations.
+
+This resolves the growth question at the normalized-logarithm and
+$n$th-root scales, including its limiting constant and a quantitative
+error. The source also explicitly asks whether its generating-tree and
+generating-function methods extend to ordinary histories. That separate
+component remains unresolved here, so the combined catalogue question
+is partial even though the growth result is complete. Radius zero
+excludes unchanged positive-radius analysis, not all formal or normalized
+generating functions. The ordinary and compact counts, and counts
+for nonmatching gene/species pairs, remain distinct problems.
+
+\begin{thebibliography}{9}
+\bibitem{DR19} F. Disanto and N. A. Rosenberg.
+Enumeration of compact coalescent histories for matching gene trees and
+species trees. \emph{Journal of Mathematical Biology} 78 (2019), 155--188.
+\href{https://doi.org/10.1007/s00285-018-1271-5}{doi:10.1007/s00285-018-1271-5}.
+\bibitem{R07} N. A. Rosenberg. Counting coalescent histories.
+\emph{Journal of Computational Biology} 14 (2007), 360--377.
+\url{https://rosenberglab.stanford.edu/papers/Rosenberg2007-JCB.pdf}.
+\bibitem{DR16} F. Disanto and N. A. Rosenberg.
+Asymptotic properties of the number of matching coalescent histories for
+caterpillar-like families of species trees.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+13 (2016), 913--925.
+\href{https://doi.org/10.1109/TCBB.2015.2485217}{doi:10.1109/TCBB.2015.2485217}.
+\bibitem{DR15} F. Disanto and N. A. Rosenberg.
+Coalescent histories for lodgepole species trees.
+\emph{Journal of Computational Biology} 22 (2015), 918--929.
+\href{https://doi.org/10.1089/cmb.2015.0015}{doi:10.1089/cmb.2015.0015}.
+\bibitem{RD10} N. A. Rosenberg and J. H. Degnan.
+Coalescent histories for discordant gene trees and species trees.
+\emph{Theoretical Population Biology} 77 (2010), 145--151.
+\href{https://doi.org/10.1016/j.tpb.2009.12.004}{doi:10.1016/j.tpb.2009.12.004}.
+\bibitem{VG} T.-A. Vu-Le. The leading factorial exponent of matching
+coalescent histories. AI-assisted claimed research draft (2026),
+\texttt{disanto2015-coalescent.2-extremal-history-growth}, PR~319.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/319}.
+\end{thebibliography}
+\end{document}

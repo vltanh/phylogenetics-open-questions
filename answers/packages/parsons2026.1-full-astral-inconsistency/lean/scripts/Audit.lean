@@ -1,0 +1,7 @@
+import LocusQuartets.Solution
+
+#print axioms LocusQuartetsChallenge.six_lineage_class_totals
+#print axioms LocusQuartetsChallenge.group_advantage
+#print axioms LocusQuartetsChallenge.reference_class_lower
+#print axioms LocusQuartetsChallenge.positive_loss_class_gap
+#print axioms LocusQuartetsChallenge.eventual_discordant_preference

@@ -1,0 +1,362 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Full-support CFN likelihood and the infinite-branch boundary}
+\author{The-Anh Vu-Le \\ OpenAI Codex}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Chor et al. asked whether a Cavender--Farris--Neyman likelihood
+can have a continuum of optima when every observed folded
+pattern count is positive. We give an explicit four-taxon
+alignment whose optima form a two-parameter family in the
+closed edge-probability cube, and certify an open neighborhood
+of positive count spectra with the same behavior. In that
+neighborhood a saturated internal edge is required and the
+finite-branch model has no maximum. For the finite-branch
+model on any number of taxa, we prove finiteness of the
+critical points off a proper algebraic exceptional set in
+the observed frequencies. A full-support likelihood also
+rules out every nonconstant polynomial arc of maximizing
+spectra. The exceptional finite-branch question remains open.
+\end{abstract}
+
+\section{The observed spectrum and two parameter domains}
+
+Chor, Hendy, Holland and Penny's observed sequence spectrum
+$\widehat{s}$ is the vector of counts of patterns after
+identifying each binary pattern with its simultaneous
+complement \cite[pp.~1530--1531]{chor}. For four taxa it has
+eight entries, ordered by the subsets of $\{1,2,3\}$ that
+differ from taxon $4$. Their Theorem~1 gives continua for
+some spectra with zero counts. Theorem~2 gives full-support
+spectra with more than one isolated ML point. On p.~1539 they
+expect a continuum to be unlikely when every observed entry
+is nonzero. Here full support refers to the observed
+pattern counts.
+
+An edge flip probability $p_e\in[0,1/2]$ has fidelity
+$\theta_e=1-2p_e$. The original likelihood definition uses
+that closed interval, and the same page then motivates
+requiring $p_e<1/2$ for the finite branch-length analysis
+\cite[p.~1531]{chor}. We distinguish $\theta_e\in[0,1]$
+from $\theta_e\in(0,1]$. A zero fidelity is a saturated,
+infinite-length edge. The recent exact triplet analysis by
+Hill, Roch and Rodriguez studies the closed domain explicitly
+\cite[Section~2 and Theorem~2.4]{hill}.
+
+Write $z_j\in\{-1,1\}$ for leaf states. For any even subset of
+taxa $A$, $\chi_A(z)=\prod_{j\in A}z_j$ is invariant to
+folding. Its expectation under a CFN tree is the
+product of the fidelities on edges separating an odd number
+of leaves of $A$ from the rest. In particular all pair
+moments $\mu_{ij}=\mathbb E[z_i z_j]$ are nonnegative.
+For a folded spectrum $q$ and strictly positive empirical
+frequencies $f$, the log likelihood per site is
+$\ell_f(q)=\sum_z f_z\log q_z$.
+
+\section{A global boundary certificate}
+
+Let $q_0$ be any positive fitting spectrum with a set
+$\mathcal C$ of zero pair moments. All CFN spectra on all
+topologies satisfy $\mu_{ij}\ge 0$ for these pairs.
+Put $H(z)=\sum_{ij\in\mathcal C}\chi_{\{i,j\}}(z)$ and
+choose $0<\epsilon<1/|\mathcal C|$. The empirical law
+\[
+                 f_z=q_{0,z}(1-\epsilon H(z))
+                                                        \tag{1}
+\]
+has full support and sums to one.
+
+\begin{lemma}[Supporting likelihood inequality]\label{support}
+For the data in (1), $q_0$ is the unique maximizing
+spectrum among all distributions having nonnegative
+moments for the pairs in $\mathcal C$. If
+$\rho=\min_z f_z$, then every such $q$ satisfies
+\[
+ \ell_f(q_0)-\ell_f(q)
+  \ \ge\ \epsilon\sum_{ij\in\mathcal C}\mu_{ij}(q)
+               +\tfrac\rho2\|q-q_0\|_2^2 .
+                                                        \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+At $q_0$ the gradient entries of $\ell_f$ are
+$1-\epsilon H(z)$. The scalar Hessian entries in spectrum
+coordinates are $-f_z/q_z^2\le-\rho$ for $0<q_z\le1$.
+The second-order tangent inequality gives (2), because
+the constants cancel on the simplex, and the $H$ term
+gives the sum of cross-pair moments. Any zero probability
+at a positive count gives log likelihood $-\infty$.
+\end{proof}
+
+For four taxa take $q_0$ on the tree $12\mid34$ with its
+internal fidelity zero and pendant products $u=v=1/2$.
+The two observed pairs are independent. In the folded
+coordinates with $z_4=1$ their joint law is
+\[
+       q_{0,z}=\tfrac18(1+u z_1z_2)(1+v z_3z_4).
+\]
+Use all four cross pairs for $\mathcal C$ and
+$\epsilon=1/8$. The integer counts in (1) are
+\[
+                  (9,6,6,27,6,2,2,6),                 \tag{3}
+\]
+with total $64$.
+
+\begin{theorem}[An explicit continuum and finite nonattainment]\label{example}
+For the counts in (3), the unique fitted spectrum in
+the closed cube is $q_0$. The full set of maximizers
+consists of the tree $12\mid34$ with fidelities
+\[
+                    (x,1/(2x),y,1/(2y),0),
+               \qquad 1/2\le x,y\le1 .               \tag{4}
+\]
+The finite-branch model has the same supremum and
+has no maximizer for these data.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{support} proves the first claim globally,
+including the other two binary topologies. Those
+topologies treat both pairs $12,34$ as cross pairs.
+Their positive products force all five fidelities to be
+positive and would therefore make every pair moment
+positive, contradicting $q_0$. On $12\mid34$ both
+within-pair products are $1/2$ and the vanishing cross
+moments force the internal fidelity to be zero.
+This gives (4); conversely all choices in (4) give
+the desired spectrum. Positive internal fidelities can
+approach zero, so continuity at the positive spectrum
+$q_0$ gives the same supremum. A finite tree cannot
+attain that spectrum.
+\end{proof}
+
+The same construction applies at any $n\ge4$ by cutting
+a saturated edge that separates a two-leaf cherry from
+the other taxa. Choose all the other fidelities in $(0,1)$
+and tilt the positive spectrum by a sum of cross-pair
+characters as in (1). Varying the two isolated cherry
+fidelities with fixed product gives a continuum of
+closed-cube maximizers. The zero cross moments prevent
+attainment by finite branches.
+
+\section{An open certified neighborhood}
+
+The boundary phenomenon persists under a full-dimensional
+perturbation of (3). Denote its normalized frequencies by
+$f^0$, and set $\eta=2^{-40}$ and $\delta=2^{-10}$.
+
+\begin{theorem}[Open full-support family]\label{robust}
+Let $\|f-f^0\|_1\le\eta$. The closed-cube optimum
+spectrum has independent pairs $12$ and $34$, with
+products $u_f=\mathbb E_f[z_1z_2]$ and
+$v_f=\mathbb E_f[z_3z_4]$. The optimizer set consists of
+the $12\mid34$ fidelities
+\[
+       (x,u_f/x,y,v_f/y,0),
+          \qquad u_f\le x\le1,\quad v_f\le y\le1 .
+\]
+Both products lie in $(0,1)$. No finite-branch tree
+attains the closed-cube score.
+\end{theorem}
+\begin{proof}
+Here $\min f^0_z=\min q_{0,z}=1/32$ and $\min f_z>1/64$.
+If $\ell_f(q)\ge\ell_f(q_0)$, then
+$\ell_f(q)\ge\log(1/32)$ and each
+$f_z\log q_z\ge \ell_f(q)$. It follows that
+$q_z\ge 2^{-320}$, so $|\log q_z|\le320$.
+The same bound holds for $q_0$. Hence
+$\ell_{f^0}(q_0)-\ell_{f^0}(q)\le 640\eta$.
+By (2),
+$\|q-q_0\|_2<\delta$, using
+$640\eta<\delta^2/64$. Consequently each pair moment
+differs from its value at $q_0$ by less than $3\delta$.
+
+If a different topology supplied $q$, then the
+moments $12,34$ would both be cross products of
+fidelities, greater than $1/2-3\delta$. Each pendant
+fidelity would then exceed this same lower bound.
+At least one originally zero within-side moment of
+the alternative topology would exceed
+$(1/2-3\delta)^2>3\delta$, a contradiction.
+
+On $12\mid34$ hold the four pendant fidelities fixed,
+and write $s$ for internal fidelity. The derivative of
+each folded probability with respect to $s$ has
+absolute value at most $1/2$, by its four cross-pair
+Fourier terms. The dot product of this derivative with
+$f_z^0/q_{0,z}$ equals
+$-\epsilon(\theta_1+\theta_2)(\theta_3+\theta_4)$.
+Since each pendant product is greater than
+$1/2-3\delta$, this is at most
+$-4\epsilon(1/2-3\delta)$. Replacing $f^0/q_0$ by
+$f/q$ changes the dot product by at most
+\[
+           4\frac{\eta+(3/2)\delta}{1/32-\delta}.
+\]
+The bound uses $f_z^0/q_{0,z}\le3/2$ and
+$q_z\ge1/32-\delta$. The displayed rational bound
+is smaller than $4\epsilon(1/2-3\delta)$.
+Thus the log-likelihood derivative in $s$ is strictly
+negative at each competitive spectrum on this topology.
+Any optimizer must have $s=0$.
+
+For independent pairs, the profile log likelihood is
+the sum of the two binary equality log likelihoods.
+Maximizing in the two pair moments gives $u_f,v_f$,
+both strictly between zero and one from the perturbation
+bound. This gives the stated optimizer set and the
+finite-branch nonattainment.
+\end{proof}
+
+\section{Finite-branch likelihood}
+
+A finite fitting spectrum with all pair moments positive
+determines the edge fidelities on each fixed topology:
+the pair distances $-\log\mu_{ij}$ are sums of
+$-\log\theta_e$ along paths. One recovers a pendant edge
+from the usual three-point limb formula and each internal
+edge by choosing two leaves on each side in its incident
+subtrees and taking a four-point path difference.
+The resulting inverse is linear on log distances.
+
+\begin{theorem}[Generic isolated critical points]\label{generic}
+For each $n\ge3$ there is a proper real algebraic
+exceptional subset of the affine simplex of empirical
+frequencies such that outside it, every finite-length
+face of every binary topology has finitely many
+likelihood critical points with positive fitted spectrum.
+All these points are nondegenerate in their respective
+faces. In particular there are finitely many finite
+local or global maximizers for any full-support data
+outside the exceptional subset.
+\end{theorem}
+\begin{proof}
+For a topology and a face, declare some fidelities fixed
+at one, and let the remaining $d$ vary in $(0,1)$. Restrict
+to its open part with positive fitted spectrum $q(\theta)$.
+By the log-distance inverse, this polynomial parameter
+map is an immersion. Let $J$ be the $d$ by $2^{n-1}$
+matrix of derivatives of $\log q$ with respect to the
+free fidelities. It has independent rows, and $Jq=0$
+because the sum of probabilities is constant.
+
+The critical equations are $J(\theta)f=0$.
+Their derivative with respect to $f$ restricted to
+$\sum_z f_z=1$ is onto $\mathbb R^d$. Otherwise a
+nonzero linear combination of rows of $J$ would be
+constant across columns. Taking its dot product with
+$q$ shows the constant is zero, contrary to row
+independence. The manifold of critical pairs $(\theta,f)$
+is therefore smooth, and its projection to $f$ is
+critical precisely when the Hessian in $\theta$
+is singular. Sard's theorem makes its critical values
+a measure-zero set. The singular Hessian conditions
+are rational in the coordinates, with positive
+denominators, so these values form a semialgebraic
+set by projection. A measure-zero semialgebraic set
+lies in a proper real algebraic set in the affine
+simplex.
+
+For a frequency outside that set, every solution is
+isolated within the face by the invertible Hessian.
+The solution set is semialgebraic and hence an isolated
+set is finite. Taking the union of the exceptional sets
+over the finitely many topologies and faces proves
+the claim. Every finite maximum lies in one such
+relative interior. A fitted spectrum with any zero coordinate has
+log likelihood $-\infty$ under full support. It cannot be a
+local maximum, since arbitrarily nearby strictly interior
+fidelities give positive spectra.
+\end{proof}
+
+This criterion uses critical points in the semialgebraic
+positive parameter domain. General algebraic likelihood
+theory gives finite complex critical sets for generic
+data on suitable model varieties \cite{hks}. The proof
+above checks the ordered finite-branch faces directly
+using the pair-distance inverse and the full-support
+simplex.
+
+One also gets uniqueness of the fitted spectrum for
+almost every full-support frequency vector. The optimal
+value function of $f$ over the closed cube is finite
+and convex on the open simplex since it is a supremum
+of the affine functions $f\mapsto f\cdot\log q$.
+It is differentiable almost everywhere. At a differentiable
+point every maximizing $q$ gives the same supporting
+slope in the simplex directions, so their log spectra
+differ only by a constant. Normalization makes them
+identical. This uniqueness concerns the fitted distribution.
+The boundary family in Theorem~\ref{robust} still has
+infinitely many parameters.
+
+\begin{lemma}[No polynomial ridge with full support]\label{polynomial}
+Suppose all empirical counts $c_z$ are positive integers.
+If a polynomially parametrized spectrum $q(t)$ has
+constant finite log likelihood on a nonempty interval
+where all its probabilities are positive, every coordinate
+$q_z(t)$ is constant. A polynomial parameter arc on a
+fixed finite-branch topology cannot consist of distinct
+maximizers.
+\end{lemma}
+\begin{proof}
+The polynomial $\prod_z q_z(t)^{c_z}$ equals a positive
+constant on the interval and hence identically. Its degree
+is the sum of the nonnegative degrees $c_z\deg q_z$, so
+every $q_z$ is constant. A polynomial arc of fidelities
+induces polynomial probabilities, and the log-distance
+inverse makes its parameters constant when all fidelities
+are positive.
+\end{proof}
+
+For any particular full-support count vector, the
+existence of a finite-branch continuum is also decidable
+by real quantifier elimination. Use the polynomial
+likelihood $\prod_z q_z(\theta)^{c_z}$. Require a common
+value that bounds it on all finite-branch topologies and
+ask whether for some topology and one parameter coordinate
+an open interval of values is realized by its maximizers.
+The maximum set is semialgebraic, so it is infinite
+exactly when one of its coordinate projections contains
+an interval. This is an exact decision statement for
+specified integer counts. The formula can be large and
+gives no efficient all-input procedure. Exceptional
+nonpolynomial ridges with finite branches remain outside
+the results here.
+
+\section{Verification and attribution}
+
+The reference gives the exact four-taxon certificate and
+reports the complete boundary family for counts in the
+explicit neighborhood. The checker independently enumerates
+edge flips, checks the supporting functional and
+parameter inverse, compares nearby directional scores,
+and verifies all rational constants used in the proof.
+
+Chor, Hendy, Holland and Penny posed the problem.
+The-Anh Vu-Le directed the work. OpenAI Codex derived
+the boundary certificate, robustness and finite-branch
+results and prepared the manuscript, checker and Lean
+draft.
+
+\begin{thebibliography}{9}
+\bibitem{chor} B. Chor, M. D. Hendy, B. R. Holland, and D. Penny.
+Multiple maxima of likelihood in phylogenetic trees:
+An analytic approach.
+\emph{Molecular Biology and Evolution} 17 (2000), 1529--1541.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026252}{DOI}.
+\bibitem{hill} M. Hill, S. Roch, and J. I. Rodriguez.
+Maximum likelihood estimation for unrooted 3-leaf trees:
+An analytic solution for the CFN model.
+\emph{Bulletin of Mathematical Biology} 86 (2024), article 106.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11245464/}{Article}.
+\bibitem{hks} S. Ho\c{s}ten, A. Khetan, and B. Sturmfels.
+Solving the likelihood equations.
+\emph{Foundations of Computational Mathematics} 5 (2005), 389--407.
+\href{https://arxiv.org/abs/math/0408270}{Author preprint}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,19 @@
+import AnnotationLikelihood.Solution
+
+#print axioms AnnotationLikelihood.reversible_branches
+#print axioms AnnotationLikelihood.unchanged_marginals
+#print axioms AnnotationLikelihood.posterior_sums_to_one
+#print axioms AnnotationLikelihood.mixture_factorization
+#print axioms AnnotationLikelihood.missing_cancels
+#print axioms AnnotationLikelihood.mixed_spectrum
+#print axioms AnnotationLikelihood.spectral_bound
+#print axioms AnnotationLikelihood.expected_log_evidence
+#print axioms AnnotationLikelihood.reversible_kernel_self_adjoint
+#print axioms AnnotationLikelihood.mixed_report_marginals
+#print axioms AnnotationLikelihood.predictive_reports_sum_to_one
+#print axioms AnnotationLikelihood.mixed_expected_log_evidence
+#print axioms AnnotationLikelihood.bayes_factor_calibration
+#print axioms AnnotationLikelihood.integrated_posterior_sums_to_one
+#print axioms AnnotationLikelihood.integrated_mixture_factorization
+#print axioms AnnotationLikelihood.integrated_missing_cancels
+#print axioms AnnotationLikelihood.integrated_mixed_spectrum

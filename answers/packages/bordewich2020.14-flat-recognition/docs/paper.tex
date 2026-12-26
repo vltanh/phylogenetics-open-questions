@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ABA}{\mathrm{ABA}}
+\newcommand{\slashmat}{\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)}
+\title{Recognizing flat split systems in polynomial time}
+\author{}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Given a taxon $a$, write each split as the indicator of its side excluding $a$. A split system is flat if and only if, for some $a$, its matrix permits independent row and column orders avoiding $\slashmat$. This reduces recognition to polynomially many cocomparability bigraph tests. The proof constructs a simple allowable sequence from such orders. It also gives polynomial recognition of $\ABA$-free hypergraphs. The matrix reduction, the allowable-sequence construction and the orientation argument are formalized in Lean.
+\end{abstract}
+
+\section{Orders and splits}
+Moulton asks for the complexity of recognizing a flat split system \cite[Section~3.6, problem~1, p.~140]{list}. A split is an unordered partition of a finite taxon set $X$ into nonempty parts. Write $n=|X|\ge1$ and let $m$ be the number of input rows. A system is flat if its splits can be realized by pseudolines separating labelled points in the plane. Use the equivalent simple allowable-sequence formulation \cite[Section~4]{order}. Start from a permutation $w$ of $X$, end at its reversal and perform $\binom n2$ adjacent swaps. Every pair must change order, so each does so exactly once. The sequence displays a split if one side is a prefix of a permutation it visits. Flatness means that a single sequence displays all the splits. Duplicate rows and complementary encodings of a split are harmless.
+
+Choose a side of each split and write the indicators as a Boolean matrix $M$. A change of side complements a row. Two rows $A,B$, viewed as sets, are \emph{separated in $w$} if either every element of $A\setminus B$ precedes every element of $B\setminus A$, or the reverse. Equivalently, as we read the symmetric difference, membership in $A$ switches at most once. Thus an order separating all row pairs is exactly an $\ABA$-free order, excluding alternation in either direction.
+
+\begin{lemma}\label{slash}
+A fixed matrix has an $\ABA$-free column order if and only if its rows and columns can be ordered independently to avoid the submatrix $\slashmat$ on any increasing pair of rows and columns.
+\end{lemma}
+\begin{proof}
+For an $\ABA$-free column order sort the rows in descending lexicographic order, with $1$ first. For a row $A$ preceding a row $B$, either they agree or the first difference is in $A\setminus B$. All of $A\setminus B$ therefore precedes all of $B\setminus A$. This forbids the displayed matrix. Conversely its absence gives exactly this condition on every pair. Transposition preserves the forbidden matrix, giving duality as well \cite[Prop.~2.16]{kp}.
+\end{proof}
+
+\begin{lemma}\label{bridge}
+A system is flat if and only if some choice of sides has an $\ABA$-free order.
+\end{lemma}
+\begin{proof}
+For each split choose its prefix side at a displaying permutation. If $A$ is displayed before $B$, take $x\in A\setminus B$ and $y\in B\setminus A$. The first permutation has $x$ before $y$, the second has $y$ before $x$. The pair crosses only once, so $x$ precedes $y$ in the initial order. If displayed at the same time the prefixes are nested.
+
+Conversely take column and row orders as in Lemma~\ref{slash}. Start in that column order $w$. Process the rows in order. For the current row $A$ swap adjacent $x,y$ whenever $x\notin A$ and $y\in A$, until $A$ forms a prefix. Maintain the following invariant for every unprocessed row $B$, including the current row. Whenever $x$ precedes $y$ in the current permutation and $x\notin B$, $y\in B$, then $x$ precedes $y$ in $w$. This holds initially. A swap for $A$ therefore reverses a pair in its initial order. The only threat to the invariant would be a later $B$ containing $x$ but excluding $y$. That would give the forbidden submatrix in rows $A,B$ and columns $x,y$ of the original orders.
+
+Each swap decreases the number of pairs still in their initial order by one. If a row is not yet a prefix, its indicator sequence contains an adjacent $0,1$, so the process terminates with every row displayed. Finally swap any adjacent pair still in initial order until none remains. The result is the reversal, reached in exactly $\binom n2$ swaps. This argument includes the empty input.
+\end{proof}
+
+\section{Choosing the orientations}
+For $a\in X$ let $M_a$ consist of the sides excluding $a$, obtained by complementing exactly the rows with a one in column $a$. This matrix depends only on the splits.
+
+\begin{theorem}\label{main}
+The system is flat if and only if some $M_a$ admits row and column orders avoiding $\slashmat$.
+\end{theorem}
+\begin{proof}
+Sufficiency follows from Lemmas~\ref{slash} and~\ref{bridge}. For necessity use these lemmas to orient the rows and order the matrix. Let $a$ be its first column. Choose the descending lexicographic row order, so the rows containing $a$ form a prefix $P$. View the transpose in that row order. It is $\ABA$-free. Complement each column indexed by $P$ in the transpose and move the whole prefix to the end, retaining the internal order.
+
+To verify this operation, move one leading column at a time to the end while complementing it \cite[Lemma~4.7]{kp}. In a pair of rows the agreeing coordinates remain invisible. On the differing subsequence a leading bit is removed and its opposite appended. A string with at most one switch still has at most one switch, since if the opposite bit was already present it was at the end. This holds also for the empty and full prefix. The transformed transpose is $\ABA$-free and its underlying matrix is precisely $M_a^{\mathsf T}$. Transpose back using Lemma~\ref{slash}. The final column order of $M_a$ need not be the initial order.
+\end{proof}
+
+The choice of $a$ matters. On labels $0,1,2,3$, take the singleton sides $0,1,2$ and the pair sides $01,02,12$. For $a=3$ each possible middle element of $0,1,2$ is forbidden by its singleton and the complementary pair within that triple. For $a=0$ the sides excluding zero admit the order $0,1,3,2$.
+
+\begin{corollary}\label{time}
+Flat split recognition and unsigned $\ABA$-free hypergraph recognition are in $\mathrm P$.
+\end{corollary}
+\begin{proof}
+Form the bipartite incidence graph of a matrix, with rows on one side and columns on the other. The existence of the orders of Lemma~\ref{slash} is precisely the cocomparability bigraph condition of Hell, Huang, Lin and McConnell \cite[Prop.~1.1 and Thm.~3.7]{hh}. Equivalently their graph has no invertible pair.
+
+For clarity, form an undirected auxiliary graph whose vertices are ordered pairs of distinct row indices and ordered pairs of distinct column indices, tagged by side. Join $(i,j)$ to $(x,y)$ when
+\[
+ M_{ix}=M_{jy}=1,\qquad M_{iy}=M_{jx}=0.
+\]
+These entries describe independent edges $ix,jy$. Along a path the coordinates trace congruent walks in the sense of \cite{hh}, and conversely every pair of congruent walks gives such a path. Invertibility is connection to the reversed pair. Necessity is immediate because each link forces $i$ before $j$ precisely when $x$ precedes $y$. Sufficiency is the implication from (iv) to (i) of their Theorem~3.7. This uses the congruent-walk definition directly.
+
+Build the graph by inspecting row and column pairs, then find components by graph traversal. It takes $O(1+m^2+n^2+m^2n^2)$ operations on an explicit Boolean matrix in the unit-cost index model. For unsigned recognition use this test once. This answers the complexity question of Damásdi et al.\ \cite[Problem~17]{abab} in polynomial time. Their hardness results concern longer forbidden alternations. For split recognition try the $n$ choices in Theorem~\ref{main}, reusing storage. The resulting time bound is
+\[
+ O\bigl(n(1+m^2+n^2+m^2n^2)\bigr).
+\]
+A negative certificate consists of a path to a reversed pair for each candidate taxon. A positive certificate consists of the matrix orders or the allowable sequence they produce.
+\end{proof}
+
+\section{Fixed orders and opposite taxa}
+For a prescribed column order and arbitrary input row representatives, let $P_{ij}$ contain a bit $b$ when the two rows are separated with the second row complemented if $b=1$.
+\begin{theorem}\label{parity}
+Feasible orientation bits $s_i$ are precisely the solutions of $s_i\oplus s_j\in P_{ij}$. If feasible there are $2^c$ solutions, where $c$ counts the components of the graph of singleton constraints, including isolated vertices.
+\end{theorem}
+\begin{proof}
+Complementing both rows preserves separation. A pair therefore depends only on the relative sign. Empty constraints are infeasible and full constraints impose no restriction. Given one solution, another differs from it by a bit constant on each component of the singleton constraints. Conversely any such choice preserves all constraints. Pair scans followed by propagation with a consistency check cost $O(nm^2+m+n)$ time.
+\end{proof}
+
+\begin{theorem}\label{sentinel}
+For a hypergraph $H=(V,E)$ append taxa $a,b$ and take the splits with sides $e\cup\{a\}$ for $e\in E$, always excluding $b$. This system $S(H)$ is flat precisely when $H$ has an $\ABA$-free order.
+\end{theorem}
+\begin{proof}
+The constant columns can be inserted anywhere in an unsigned order. Conversely orient as in Lemma~\ref{bridge} and transpose. The sentinel rows in the transpose are complementary, since every split separates $a$ and $b$. Hence the indices of complemented edges form a prefix or suffix in the dual order. In the suffix case complement the entire matrix, preserving separation and exchanging the roles of the blocks. The prefix operation of Theorem~\ref{main} removes the signs. Delete the sentinel rows and transpose back.
+\end{proof}
+
+\begin{corollary}\label{graph}
+For a simple graph $H$, $S(H)$ is flat exactly when its line graph is an interval graph. Each $S(C_k)$ for $k\ge4$ is nonflat and becomes flat on deletion of any split.
+\end{corollary}
+\begin{proof}
+Incident edges have at most one vertex each outside their intersection. Disjoint edges must occupy disjoint spans, since otherwise their endpoints alternate at least twice. These spans give an interval representation of the line graph. Conversely choose a common point of the intervals incident to each vertex, for example the largest left endpoint. Pairwise intersection guarantees this point is in all of them. Choose isolated vertices arbitrarily. Sorting by those points separates disjoint edges. The linear-time graph test of Basavaraju et al.\ \cite[Theorem~3]{sep} applies when given the graph and sentinels.
+
+In a cycle an edge interval with least right endpoint would force the intervals of its two neighbors to contain that endpoint. Those neighbors are disjoint for $k\ge4$. Deleting any edge leaves a path, whose consecutive edges admit intervals $[j,j+1]$ in path order.
+\end{proof}
+
+\section{Recognition parameterized by ambiguous four-sets}
+Suppose $n\ge4$. For a four-element $Q\subseteq X$ let $L_Q$ be the seven unordered nonempty bipartitions of $Q$, minus all nonempty splits induced on $Q$ by the input. These lists of candidates for the Radon partition use the actual side of every taxon in every observed split. If any list is empty, reject. Call a four-set ambiguous if $|L_Q|>1$, and denote the number of such sets by $h$.
+\begin{theorem}\label{circuit}
+Select one member of $L_Q$ for every $Q$, and give it both signs to form a pair of signed circuits with support $Q$. The input is flat if and only if some selection satisfies signed-circuit elimination. This gives an exact $7^h\operatorname{poly}(n,m)$ algorithm and a uniform oriented-matroid witness. Systems on at most three taxa are all flat.
+\end{theorem}
+\begin{proof}
+Use the uniform completion result of \cite[Sec.~4]{bbs}. Its matroid on $n$ elements has underlying matroid $U_{3,n}$ and hence one opposite circuit pair on every four-set. Acyclicity forces both circuit signs to be nonempty. A full sign vector is a tope exactly when it is orthogonal to every signed circuit \cite[Ch.~3, circuit and covector axiom systems]{om}. On a fixed four-set it violates orthogonality exactly when its bits are the signs of the circuit or their complement. Thus every circuit of a completion selects an unobserved partition. Conversely the proposed circuit system has both orientations, nonempty supports, and no proper circuit inclusions. The remaining circuit axiom requires that for $C\ne -D$ and $e\in C^+\cap D^-$ there exists a signed $Z$ with $Z^\pm\subseteq(C^\pm\cup D^\pm)\setminus\{e\}$. If this holds the circuit axioms define an oriented matroid on $U_{3,n}$, acyclic by the mixed signs on every circuit. Each reported split and its opposite is a full covector by the construction of the lists. The tope characterization of flatness realizes the system. List construction and testing elimination on all circuit pairs, pivots and possible witnessing circuits take polynomial time per selection. The number of selections is at most $7^h$. For at most three taxa, place the taxa at vertices of a simplex of dimension at most two.
+\end{proof}
+\begin{corollary}\label{deficit}
+Write $M=\binom n2$, $m=|S|$ and $d=M-m$. When $m>M$ the system is nonflat. For $m\le M$, recognition takes $(O(n^3))^d\operatorname{poly}(n)$ time, which is polynomial for each fixed deficit $d$.
+\end{corollary}
+\begin{proof}
+Here $m$ counts distinct input splits. A full system has $M$ splits. Encode the current splits by both full sign vectors and include the two constant vectors. These are topes of every acyclic completion, so even the empty split system has a seed. The two seed vectors do not contribute to $m$ or $M$. At a search node try each new nonconstant split obtained by flipping one coordinate of a current vector. There are at most $n(2M+2)$ choices. At depth $d$ use the full-system characterization of \cite[Sec.~4]{bbs}. The completed set is flat exactly when its restriction to each four-set contains six splits. Soundness follows by deletion. For completeness, take a full flat extension. Its tope graph is connected, and adjacent topes differ in one coordinate in a uniform oriented matroid. This also follows by crossing walls along a generic path between the corresponding regions of its pseudoline representation. The current vectors contain the constant topes. Until they contain all topes of this extension, some adjacency crosses from an included to a missing tope. That branch adds a member of the extension. Induction reaches the full system. For fewer than four labels one may use the direct test above.
+\end{proof}
+
+\section{Formal scope}
+In Lean the definition \texttt{Flat} uses the permutations, endpoints, length, adjacent swaps and prefix displays of an allowable sequence. The proof of \texttt{polynomial\_reduction} constructs such a sequence in one direction and uses the exact count of swaps in the other. The prefix transformation, the correspondence with forbidden matrices, the obstruction by a path, the orientation count, the opposite-taxon theorem, the interval equivalence and the cycle family are independent of external mathematical hypotheses.
+
+The decision test \texttt{linked\_test} takes sufficiency of the no-invertible-pair condition from \cite[Theorem~3.7]{hh}. The running times use the algorithms in the text. For the optional completion methods the library states the external inputs separately. The hypothesis \texttt{completionLaw} is full extension and the full-system test of \cite{bbs}. The hypothesis \texttt{circuitLaw} relates full systems to acyclic uniform circuits through orthogonality. The hypothesis \texttt{wallLaw} is connectivity by single-coordinate changes. Lean proves the candidate and elimination test and the neighboring-tope induction from these inputs. The polynomial reduction in Theorem~\ref{main} uses none of these completion results.
+
+\begin{thebibliography}{99}
+\bibitem{hh} P. Hell, J. Huang, J. C.-H. Lin and R. M. McConnell. Bipartite analogues of comparability and cocomparability graphs. \emph{SIAM J. Discrete Math.} 34 (2020). \href{https://doi.org/10.1137/19M1263789}{Article}. \href{https://arxiv.org/abs/1902.00213}{Author version}.
+\bibitem{list} V. Moulton. Some open problems in phylogenetic split theory. In \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports 9(10), 140--141. \href{https://doi.org/10.4230/DagRep.9.10.134}{Seminar report}.
+\bibitem{bbs} M. Balvočiūtė, D. Bryant, A. Spillner. When can splits be drawn in the plane? \emph{SIAM J. Discrete Math.} 31 (2017), 839--856. \href{https://doi.org/10.1137/15M1040852}{Article}.
+\bibitem{order} V. Moulton, A. Spillner. Order distances and split systems. \emph{Order} (2022). \href{https://doi.org/10.1007/s11083-021-09579-y}{Article}.
+\bibitem{kp} B. Keszegh, D. Pálvölgyi. An abstract approach to polychromatic coloring: shallow hitting sets in ABA-free hypergraphs and pseudohalfplanes. \emph{J. Comput. Geom.} 10(1) (2019), 1--26. \href{https://doi.org/10.20382/jocg.v10i1a1}{Article}. \href{https://arxiv.org/abs/1410.0258}{Author version, cited numbering}.
+\bibitem{abab} G. Damásdi, B. Keszegh, D. Pálvölgyi, K. Singh. The complexity of recognizing ABAB-free hypergraphs. \emph{DMTCS} 27 (2025). \href{https://doi.org/10.46298/dmtcs.14610}{Article}.
+\bibitem{sep} M. Basavaraju, L. S. Chandran, M. C. Golumbic, R. Mathew, D. Rajendraprasad. Boxicity and separation dimension. \href{https://arxiv.org/abs/1404.4486}{Author version}.
+\bibitem{om} A. Björner, M. Las Vergnas, B. Sturmfels, N. White, G. Ziegler. \emph{Oriented Matroids}, 2nd ed., Cambridge Univ. Press, 1999. \href{https://doi.org/10.1017/CBO9780511586507}{Book}.
+\end{thebibliography}
+\end{document}

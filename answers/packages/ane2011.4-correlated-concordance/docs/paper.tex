@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rise}[2]{(#1)_{#2}}
+\newcommand{\Dir}{\operatorname{Dir}}
+\newcommand{\Beta}{\operatorname{Beta}}
+\newcommand{\E}{\mathbb E}
+\title{Exact quadratic scoring for spatially correlated\newline Bayesian concordance analysis}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. No human specialist review or novelty certification is claimed.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Status: Claimed.} The original question asks for a
+Dirichlet-based BCA model with autocorrelated neighboring fragment trees.
+The hierarchical prior below supplies that model, its explicit spatial
+covariance, and exact collapsed scoring of a proposed tree assignment.
+Sampler benchmarking and a species-tree consistency theorem are further
+applications, not requirements of that prior-construction question.
+All 24 Lean targets passed the pinned build and standard axiom audit.
+\begin{abstract}
+An\'e (2011) proposed adding spatial dependence to the Dirichlet prior used in
+Bayesian concordance analysis. We give an exact scoring algorithm for a proposed
+assignment of trees to ordered loci under a copy-or-refresh Dirichlet model.
+Arbitrary locus spacings, asymmetric prior masses, and an arbitrarily large
+unvisited tree space are allowed. The integrated assignment prior and the
+posterior number of refreshes require $O(m^2)$ arithmetic operations for $m$
+loci. For any clade, the posterior population concordance factor is an explicit
+mixture of at most $O(m^2)$ beta distributions, obtained within the same order of
+work. This supplies collapsed prior ratios for the original concordance MCMC
+scheme, while retaining gene-tree uncertainty. The linkage kernel and Dirichlet
+conjugacy are classical; the contribution is the coefficient-compression
+algorithm and its application. These are finite algebraic results, not a
+polynomial algorithm that sums over all uncertain tree assignments or a proof
+of species-tree consistency.
+\end{abstract}
+
+\section{Question, model, and scope}
+
+Bayesian concordance analysis (BCA) uses a Dirichlet prior on a probability
+distribution over gene-tree topologies, and combines it with per-gene likelihoods
+or posterior tables \cite{ane2007}. The resulting distribution of gene trees
+describes discordance without requiring it to arise from one particular
+biological mechanism. An\'e's discussion of genome-wide alignments explicitly
+asks for a modification that makes neighboring fragment trees autocorrelated
+\cite[pp.~255--256]{ane2011}; this is catalogue question \texttt{ane2011.4}.
+
+Let $\mathcal T$ be any finite tree alphabet, $\alpha_t>0$, and
+$A=\sum_{t\in\mathcal T}\alpha_t$. Draw $\pi\sim\Dir((\alpha_t)_t)$, then draw
+$Z_1\sim\pi$. Between loci $i-1$ and $i$, use the transition
+\begin{equation}\label{eq:kernel}
+ K_i(x,y)=r_i\mathbf1_{\{x=y\}}+(1-r_i)\pi_y,
+ \qquad 0\le r_i\le1.
+\end{equation}
+A refresh is a new draw from $\pi$, including a draw that happens to repeat the
+previous tree. The first locus is always a draw. Distances can be represented
+by $r_i=\exp(-\lambda d_i)$; chromosome breaks can use $r_i=0$. This copy/refresh
+linkage kernel is already present in the population-structure model of Falush,
+Stephens and Pritchard \cite{falush2003}. We do not claim it as a new stochastic
+process. Nor does it assert that physical recombination follows this model.
+
+All calculations below condition on an assigned tree sequence
+$z=(z_1,\ldots,z_m)$. The assignment may be a current state of a BCA sampler;
+it need not be regarded as observed without error. For a candidate assignment,
+the algorithm supplies its exact integrated prior. Summing this prior times
+the sequence likelihoods over every possible $z$ is a separate inference
+problem, whose complexity is not addressed by the quadratic bound.
+
+\section{Actual refresh histories and their compression}
+
+Associate a tagged linear factor with each locus: $(z_1,0,1)$ initially, and
+\begin{equation}\label{eq:factors}
+ (z_i,a_i,b_i),\qquad
+ a_i=r_i\mathbf1_{\{z_{i-1}=z_i\}},\quad b_i=1-r_i
+ \quad (i\ge2).
+\end{equation}
+Its two terms represent a copy, of weight $a_i$, or a refresh into $z_i$, of
+weight $b_i\pi_{z_i}$. For a mask $u\in\{0,1\}^m$, let $c_t(u)$ count refreshes
+into tree $t$ and let $s(u)=\sum_t c_t(u)$. Its scalar weight is
+$w(u)=\prod_i a_i^{1-u_i}b_i^{u_i}$, interpreted by selecting the indicated
+factor, so $0^0$ is unnecessary. The classical Dirichlet moment identity gives
+\begin{equation}\label{eq:raw}
+ Z(z):=\Pr(Z=z)=
+ \sum_{u\in\{0,1\}^m}w(u)
+ \frac{\prod_t\rise{\alpha_t}{c_t(u)}}{\rise{A}{s(u)}}.
+\end{equation}
+Here $\rise{x}{0}=1$ and $\rise{x}{k}=x(x+1)\cdots(x+k-1)$.
+The first factor kills histories that do not refresh initially. A change of
+tree also kills the copy choice. Formula~\eqref{eq:raw} is a sum over actual
+histories; it is not the fast algorithm's definition.
+
+\begin{lemma}[Grouping histories]\label{lem:group}
+For any terminal function $H$ of the full vector of refresh counts, the sum
+$\sum_u w(u)H(c(u))$ is invariant under permutations of the tagged factors.
+Grouping factors by their destination tree therefore preserves
+\eqref{eq:raw}, including its total-count denominator.
+\end{lemma}
+\begin{proof}
+Writing $e_t$ for a unit count, a factor $(t,a,b)$ acts on a terminal function
+by $L_{t,a,b}H(c)=aH(c)+bH(c+e_t)$. Two such operators commute: expand both
+products and use $(c+e_t)+e_v=(c+e_v)+e_t$. Adjacent swaps generate all
+permutations. After grouping, apply each block to the full terminal
+$H(c)=\prod_t\rise{\alpha_t}{c_t}/\rise{A}{\sum c_t}$; the same expansion
+counts each mask once.
+\end{proof}
+
+For every visited tree $t$, form
+\begin{equation}\label{eq:columns}
+ P_t(x)=\prod_{i:z_i=t}(a_i+b_ix)=\sum_{k=0}^{d_t}p_{t,k}x^k,
+ \quad Q_t(x)=\sum_{k=0}^{d_t}p_{t,k}\rise{\alpha_t}{k}x^k,
+ \quad Q(x)=\prod_{t\text{ visited}}Q_t(x)=\sum_s q_sx^s.
+\end{equation}
+There are $d_t$ factors in a column and $\sum_t d_t=m$. Unvisited trees have
+$P_t=Q_t=1$.
+
+\begin{theorem}[Exact collapsed assignment score]\label{thm:score}
+For all $m\ge1$, all parameters above, and every assignment $z$,
+\begin{equation}\label{eq:score}
+ Z(z)=\sum_{s=0}^m\frac{q_s}{\rise{A}{s}}.
+\end{equation}
+If $Z(z)>0$, the posterior probability of exactly $s$ refreshes is
+$q_s/(\rise{A}{s}Z(z))$. Only the masses of visited trees and total mass $A$
+are needed.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:group}, first sum each tree's copy/refresh choices. The
+coefficient $p_{t,k}$ is the sum of their scalar weights with $k$ refreshes.
+Multiplication by $\rise{\alpha_t}{k}$ applies the appropriate Dirichlet moment
+numerator. Ordinary polynomial convolution groups all combinations of
+per-tree counts by their total $s$. Dividing the coefficient of degree $s$ by
+$\rise{A}{s}$ gives exactly \eqref{eq:raw}. Keeping that degree instead of
+summing it gives the refresh-count distribution. All coefficients are
+nonnegative and all denominators positive; the normalization is valid precisely
+when $Z(z)>0$.
+\end{proof}
+
+\section{Clade concordance distributions}
+
+Let $C\subseteq\mathcal T$ be any class of trees, for example those displaying
+a particular clade or split, and put $\alpha_C=\sum_{t\in C}\alpha_t$ and
+$\alpha_D=A-\alpha_C$. The target is the population concordance factor
+$F_C=\sum_{t\in C}\pi_t$, not the fixed observed fraction
+$m^{-1}\#\{i:z_i\in C\}$. Divide the transformed columns into two products,
+\[
+ U(x)=\prod_{t\in C,\ t\text{ visited}}Q_t(x)=\sum_a u_ax^a,
+ \qquad
+ V(y)=\prod_{t\notin C,\ t\text{ visited}}Q_t(y)=\sum_b v_by^b.
+\]
+
+\begin{theorem}[Exact clade mixture and moments]\label{thm:clade}
+Assume $Z(z)>0$ and $\alpha_C,\alpha_D>0$. Define
+\[
+ \omega_{ab}=\frac{u_av_b}{\rise{A}{a+b}Z(z)}.
+\]
+These weights are nonnegative and sum to one. The posterior law of $F_C$ is
+\begin{equation}\label{eq:mixture}
+ \sum_{a,b}\omega_{ab}\,\Beta(\alpha_C+a,\alpha_D+b).
+\end{equation}
+For all integers $p,q\ge0$ its mixed moments are
+\begin{equation}\label{eq:moments}
+ \E[F_C^p(1-F_C)^q\mid z]=
+ \frac1{Z(z)}\sum_{a,b}\frac{u_av_b}{\rise{A}{a+b}}
+ \frac{\rise{\alpha_C+a}{p}\rise{\alpha_D+b}{q}}
+      {\rise{A+a+b}{p+q}}.
+\end{equation}
+Unvisited trees are represented only by their contribution to $A$ and
+$\alpha_C$. If $C$ is empty or all of $\mathcal T$, the law is the atom at
+$0$ or $1$, respectively.
+\end{theorem}
+\begin{proof}
+Conditional on a refresh mask, Dirichlet conjugacy gives parameter
+$\alpha_t+c_t$ for each tree. The standard aggregation property makes $F_C$
+beta distributed with shapes $\alpha_C+\sum_{t\in C}c_t$ and
+$\alpha_D+\sum_{t\notin C}c_t$. All masks with the same two totals have the
+same conditional beta law. Separate convolutions of the two classes give
+their combined unnormalized weight $u_av_b/\rise{A}{a+b}$.
+Nonnegativity follows from the coefficient construction. Summing over both
+indices is the convolution in Theorem~\ref{thm:score}; it gives $Z(z)$.
+The classical beta moment formula then gives \eqref{eq:moments}. Empty and
+full sets have deterministic total mass directly from their definition.
+\end{proof}
+
+The reference implementation returns the entire mixture, its exact mean and
+variance, and the posterior refresh count. Any beta CDF evaluator can then
+calculate posterior tail probabilities from this finite mixture. CDF
+evaluation and numerical accuracy of external special-function libraries are
+outside the formalization.
+
+\section{Algorithm, arithmetic cost, and limiting cases}
+
+The implementation stores a polynomial as a dense list in increasing degree.
+It multiplies the linear factors of each $P_t$, generates the rising factorials
+successively, tilts each coefficient, and convolves the resulting $Q_t$.
+For a chosen clade it instead forms $U,V$ and enumerates their coefficient
+pairs. A prefix table stores every denominator $\rise{A}{s}$, so each
+coefficient pair requires constant arithmetic work; recomputing that rising
+factorial inside the double loop would incorrectly introduce cubic work.
+The same prefix method is used for each column's rising factors.
+Zero coefficients can be retained; no root finding or integration is
+needed. Exact rational inputs give exact rational scores and mixture weights.
+
+\begin{theorem}[Quadratic arithmetic]\label{thm:cost}
+The assignment prior and refresh-count posterior can be computed in
+$O(m^2)$ scalar arithmetic operations using $O(m)$ coefficient storage.
+The complete clade mixture takes $O(m^2)$ operations and at most
+$(d_C+1)(d_D+1)\le(m+1)^2$ component slots, where $d_C+d_D=m$.
+The coefficient-construction recurrence in the proof and Lean source is
+bounded by $32m^2$; denominator generation and final evaluation add $O(m)$
+operations. This is an arithmetic bound, not a rational bit-complexity bound.
+\end{theorem}
+\begin{proof}
+The column for tree $t$ has exactly $d_t+1$ coefficients. A multiplication of
+arrays of lengths $u,v$ uses at most $2uv$ scalar multiplications/additions.
+Constructing one column of degree $d$ uses at most $3d(d+1)$ operations;
+forming and applying rising factors uses at most $3(d+1)$. The successive
+convolutions have the usual total-degree lengths. If
+$S=\sum_t(d_t+1)$, the actual construction recurrence is bounded inductively
+by $8S^2$: the next column's quadratic work and its product with the remaining
+array are absorbed by the square after adding $d_t+1$. Every visited tree
+has $d_t\ge1$, so $S=m+\#\{\text{visited trees}\}\le2m$, giving $32m^2$.
+Splitting the columns into two products has no larger order of work, and
+enumerating their Cartesian coefficient table is quadratic. Only the visited
+columns and current convolution arrays need storage; their combined degree
+is $m$. Materializing the clade mixture itself requires space proportional to
+its output size.
+\end{proof}
+
+\begin{proposition}[Original BCA and distance consistency]\label{prop:limits}
+If all persistence parameters are zero, the score is exactly
+\[
+ Z(z)=\frac{\prod_t\rise{\alpha_t}{n_t}}{\rise{A}{m}},
+ \qquad n_t=\#\{i:z_i=t\},
+\]
+the original BCA assignment prior. The refresh kernels preserve $\pi$ and
+obey $K_rK_s=K_{rs}$.
+Thus adding an unobserved intermediate location with persistence parameters
+$r,s$ preserves the endpoint model when its combined persistence is $rs$.
+For a tree class $C$, let $q=\pi(C)$ and let $R$ be the product of the
+persistence parameters between two locations. Their indicator covariance
+conditional on $\pi$ is $Rq(1-q)$. Writing $\mu=\alpha_C/A$, the
+unconditional covariance is
+\[
+ \operatorname{Cov}(\mathbf1_{Z_i\in C},\mathbf1_{Z_j\in C})
+ =\mu(1-\mu)\frac{1+AR}{A+1}.
+\]
+Thus positive persistence adds distance-dependent autocorrelation to
+the original BCA shared-frequency dependence, while preserving the
+one-location marginals.
+\end{proposition}
+\begin{proof}
+When $r_i=0$, every locus must refresh, so a column with $n_t$ loci is $x^{n_t}$.
+Substitute in Theorem~\ref{thm:score}. For the semigroup identity write
+$K_r=rI+(1-r)\mathbf1\pi^{\mathsf T}$ and use
+$(\mathbf1\pi^{\mathsf T})^2=\mathbf1\pi^{\mathsf T}$, since $\sum\pi_t=1$.
+The source proves the equivalent equality on every test function.
+Stationarity follows from $\pi K_r=\pi$. Applying the endpoint kernel
+to the clade indicator gives joint probability $q[R+(1-R)q]$ and
+conditional covariance $Rq(1-q)$. Integrate the joint probability using
+the classical Dirichlet identities $\E q=\mu$ and
+$\E q^2=\mu^2+\mu(1-\mu)/(A+1)$ to obtain the displayed covariance.
+\end{proof}
+
+At $r_i=1$, a change of tree across that interval has zero probability. The
+algorithm returns $Z=0$ and no posterior, rather than dividing by zero. A
+constant tree across any number of fully persistent loci counts as exactly
+one draw. The model hence avoids treating exact copies as independent evidence.
+
+\section{Use with uncertain gene trees and verification boundary}
+
+For per-locus likelihoods $L_i(t)$, BCA's target becomes
+$Z(z)\prod_iL_i(z_i)$. Replacing its existing exchangeable prior score with
+the score here gives a concrete spatial extension; proposing one tree from
+its normalized $L_i$ cancels that likelihood term in the usual
+Metropolis--Hastings ratio. This is a scoring component. It does not prove
+rapid mixing, calibrate $r_i$ from recombination parameters, repair biased
+first-stage posterior tables, or establish consistency of a derived species
+tree. Those remain substantive questions.
+
+The finite-algebra proofs passed the pinned Lean build and standard axiom
+audit. The independent Challenge contains the intended placeholders. The
+Dirichlet moment, conjugacy, aggregation, and beta-integral identities are
+classical background used to interpret the new finite sums; continuous
+probability measures and their densities are not formalized here. The
+Python compiler from tree strings to columns, its memory implementation, and
+any MCMC implementation are also outside Lean. A chronological factor list
+is related to its groups by a permutation certificate; the formal theorem
+proves the full score identity from that certificate, without assuming a
+score or moment equality. Polynomial lengths and actual arithmetic-count
+recurrences, not just an abstract asymptotic budget, are proved.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper statement or step & Lean declarations \\
+\midrule
+Lemma~\ref{lem:group}, full terminal bridge & \texttt{histories\_permutation}, \texttt{chronological\_compression} \\
+Theorem~\ref{thm:score} & \texttt{choices\_compression}, \texttt{evidence\_compression} \\
+Theorem~\ref{thm:clade}, finite mixture algebra & \texttt{joint\_compression}, \texttt{clade\_moment\_compression} \\
+Mixture nonnegativity and normalization & \texttt{clade\_weight\_nonnegative}, \texttt{clade\_weights\_sum} \\
+Theorem~\ref{thm:cost}, coefficient arithmetic & \texttt{compiled\_length}, \texttt{compiled\_ops\_quadratic} \\
+Proposition~\ref{prop:limits} & \texttt{independent\_evidence}, \texttt{refresh\_semigroup} \\
+Stationarity and spatial covariance & \texttt{average\_refresh}, \texttt{integrated\_clade\_covariance} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent checker compares literal chronological refresh masks with
+the polynomial prior, refresh counts, and clade moments. It also checks
+normalization, persistence boundaries, unvisited masses, the semigroup,
+and spatial covariance. These constructions answer the requested prior
+extension. Neither prior-model originality nor exhaustive algorithm novelty
+is claimed; external validation and specialist review remain pending.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{ane2007}
+C.~An\'e, B.~Larget, D.~A.~Baum, S.~D.~Smith and A.~Rokas (2007).
+Bayesian estimation of concordance among gene trees.
+\emph{Molecular Biology and Evolution} 24, 412--426.
+\href{https://doi.org/10.1093/molbev/msl170}{doi:10.1093/molbev/msl170}.
+\bibitem{ane2011}
+C.~An\'e (2011).
+Detecting phylogenetic breakpoints and discordance from genome-wide alignments
+for species tree reconstruction. \emph{Genome Biology and Evolution} 3, 246--258.
+\href{https://doi.org/10.1093/gbe/evr013}{doi:10.1093/gbe/evr013}.
+\bibitem{falush2003}
+D.~Falush, M.~Stephens and J.~K.~Pritchard (2003).
+Inference of population structure using multilocus genotype data: linked loci
+and correlated allele frequencies. \emph{Genetics} 164, 1567--1587.
+\href{https://doi.org/10.1093/genetics/164.4.1567}{doi:10.1093/genetics/164.4.1567}.
+\end{thebibliography}
+}
+\end{document}

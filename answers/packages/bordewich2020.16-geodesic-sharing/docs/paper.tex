@@ -1,0 +1,161 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\opt}{\operatorname{opt}}\newcommand{\med}{\operatorname{med}}
+\title{Sharing shortest paths in optimal realizations of split metrics}
+\author{}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+The minimum realization length of a finite metric is a sum of optima over components of potentially sharing shortest paths. The largest component size gives a fixed-parameter algorithm for rational data. For totally split-decomposable metrics the tight-span graph attains the local optimum for two demands, for demands sharing a terminal, and for demands partitioned into triangles under a cut condition. In the last case the optimum is half the sum of the demanded distances. In particular, the weighted octahedral gate metric has an optimal realization in the graph of its rhombic dodecahedron, of length three times the sum of the split weights.
+\end{abstract}
+
+\section{Distances that can share a path}
+A realization of a finite metric $(X,d)$ is a finite positive-length graph containing the terminals $X$, with shortest-path distances $d$ on $X$. Its cost is total edge length. The tight span consists of the bounded faces of $\{f\in\mathbb R^X:f(i)+f(j)\ge d(i,j)\}$, with edge lengths given by the sup norm. Dress proved its one-skeleton realizes $d$~\cite[Thm.~5]{dress}. The Dagstuhl list asks if the skeleton contains an optimal realization for all totally split-decomposable metrics~\cite[\S3.6, problem 3, p.~140]{dag}. The two-dimensional case is known~\cite[Thm.~1.2]{two}. We use a condition on route interactions in place of a dimension bound.
+
+Let $E$ consist of unordered pairs $ab$ for which no third terminal $z$ satisfies $d(a,b)=d(a,z)+d(z,b)$. Weighted by $d$, this is the underlying graph $UG(d)$. A recursive split at a third terminal decreases both distances, so chains from $E$ realize all pairs. For two distinct demands $ab,ce\in E$ set
+\[
+ S=d(a,b)+d(c,e),\quad U=d(a,c)+d(b,e),\quad V=d(a,e)+d(b,c).
+\]
+Join the demands if $\max(U,V)\le S$ and $\min(U,V)<S$. This test also applies when endpoints coincide. Write $\mathcal C$ for the components of this graph on $E$. Koolen, Lesser and Moulton characterized optimality of $UG(d)$ by the isolated-demand case of this four-point test~\cite[Thm.~1]{klm}. Block decompositions of the metric provide another useful separation~\cite[Thm.~5.3]{blocks}. Here even demands in one connected block of terminals can be optimized separately.
+
+For any family $C$ of terminal pairs let $Z$ be its endpoints. A local realization is a possibly disconnected weighted graph on these terminals and optional extra vertices, having distance exactly $d$ for $C$ and at least $d$ for all pairs in $Z$ (infinite distances qualify). Write $m(C)$ for its minimum length. If a fixed host realizes $d$, define $m_H(C)$ analogously using subgraphs of the host.
+
+\begin{theorem}\label{dec}
+The unrestricted minimum is $\sum_C m(C)$ and the minimum within any host $H$ realizing $d$ is $\sum_C m_H(C)$. For rational data the unrestricted minimum is computable in $f(k)\operatorname{poly}(|X|,B)$ time, where $k=\max_C |C|$ (zero for the empty family) and $B$ is the input bit length.
+\end{theorem}
+\begin{proof}
+Every connected pair has a shortest path. Erase loops in walks, then minimize over finitely many edge sets. Break ties by a secondary sum of distinct powers of two on the edges. A subpath is the chosen path between its ends, since a better replacement gives a better walk even before loop erasure. Thus the intersection of two chosen paths is empty or a path, possibly one vertex. Indeed, the subpath between the first and last common vertices of one path occurs in the other.
+
+Suppose the common part has positive length $h$. Orient the paths to agree on this part, with near endpoints $a,c$ and far endpoints $b,e$. Joining the corresponding outer pieces gives $U+2h\le S$. Crossing the common part gives $V\le S$. The opposite orientation interchanges $U$ and $V$. Hence paths from different components are edge-disjoint. Restricting their union to each component gives the lower bounds, since removing edges cannot decrease distances. For the upper bounds take local optimizers, whose existence is proved below. In a host take their union. For unrestricted networks use disjoint auxiliary names and identify only common terminals. Each part of a terminal walk between successive visits to named terminals costs at least the distance of its endpoints. The triangle inequality excludes shortcuts. Exactness on $E$ gives exactness on every terminal pair by the recursive splitting argument.
+
+\paragraph{Bounding the topology.}
+For $r$ demanded pairs take the chosen shortest paths in a local realization. Mark their endpoints and the two extremes of each nonempty shared segment. There are at most $2r+2\binom r2$ marked vertices. Cut each path at all its marked vertices. Pieces that share an edge coincide up to reversal, since the endpoints of the common segment are marked, and the cuts within that segment are identical. Replace each distinct piece by one edge of its length. The required paths persist, and expanding any walk gives an equally long walk in the initial graph. The cost cannot increase. The host case needs no compression since the host has finitely many subgraphs.
+
+\paragraph{Attainment and computation.}
+Enumerate graphs on the bounded vertex set and a simple path for each demanded pair. There is no need for loops or parallel edges. For fixed topology and paths the lengths $\ell_{uv}$ are variables in $[0,\operatorname{diam} X]$ since each piece belongs to a demanded path. Require length at most $d(a,b)$ on every marked path for $ab$. For each endpoint $z$ introduce a potential $f_z$ with values in this interval, prescribed to be $d(x,z)$ at every terminal $x$ of the local graph. Require
+\[
+ |f_z(u)-f_z(v)|\le\ell_{uv}.
+\]
+These inequalities exclude shortcuts. Conversely, for a local realization with distance $d_G$ and terminal set $Z$, even when disconnected, the formula
+\[
+ f_z(u)=\max\bigl(\{0\}\cup
+   \{d(x,z)-d_G(u,x):x\in Z,\ d_G(u,x)<\infty\}\bigr)
+\]
+gives such potentials, by the triangle inequality. It works for every $z\in X$, so identifying vertices with identical potential vectors also implements gluing. Each zero edge has identical vectors at its ends and can be contracted. Distinct terminals have different vectors. All path bounds persist under contraction and deleting duplicate edges.
+
+The demand edges themselves, weighted by $d$, give a feasible network. The closed bounded feasible sets therefore attain a least total length over all choices. For rational data their constraints give rational linear programs, with the number and size of the enumerated combinatorial choices bounded in terms of $k$ alone. Using $z\in Z$ suffices within each program. Polynomial-time linear programming yields the claimed bound.
+\end{proof}
+
+\section{Median vertices in the tight-span graph}
+Represent $d$ by positive weighted splits, so distances are sums of separating weights. For a totally split-decomposable metric take a weakly compatible split system, meaning that on four distinct taxa its restrictions never give all three different two-against-two partitions. Use one bit for each distinct split. Write $D$ for weighted Hamming distance. The Buneman graph consists of those corners where every pair of bit choices occurs together in some terminal~\cite{median}. Give each flip its split weight.
+
+\begin{lemma}\label{median}
+Delete from the Buneman graph the constant corners of each octahedral block, using the orientation specified below. The remaining vertices include the terminals and their coordinatewise triple majorities. Between \emph{any} two remaining vertices the tight-span graph contains a path of length $D$ made of single-coordinate flips.
+\end{lemma}
+\begin{proof}
+We use the canonical Buneman-to-tight-span map $\kappa$, whose terminal coordinates on a bit-box are the weighted distances to each terminal. In particular one split flip changes each terminal evaluation by plus or minus its weight. By Huber, Koolen and Moulton~\cite[Thms.~15,18 and \S7]{hkm}, nonoctahedral blocks retain their cell structure, and an octahedral four-cube is replaced by a rhombic dodecahedron attached at its terminal gates. We describe the replacement to verify exactly which flips remain available. Orient the four coordinates as in their six-part octahedral partition (flip bits as needed). The six terminal projections are exactly the weight-two words of length four. Indeed they are the six two-element subsets of a four-set, and each split records membership of one element. All external attachments lie at these gates~\cite[\S7]{hkm}.
+
+On the box write a coordinate in length units from zero to its split weight. The four axis images have terminal coefficients $1-2x_i$ for the six weight-two vectors $x$. Their sum is zero and this is their only linear dependence. Differences between rows for $\{i,j\}$ and $\{i,k\}$ give all coordinate differences. Thus the four coefficients of a linear functional on the image can be any four numbers of sum zero. Every binary corner with both bit values is exposed by choosing a strict functional of its sign pattern. The two constant corners are not exposed. For two adjacent surviving corners the other three bits contain both signs, so there is also an exposing functional with just the varying coefficient zero. Their images are the ends of an edge of the original flip length. No deleted corner is needed as a cut vertex. A majority of three gates cannot be constant. Across three rows the total number of ones is six, whereas constant majority zero would give at most four and constant majority one at least eight.
+\paragraph{Monotone paths.}
+Here is a coordinate argument for the detour, including its compatibility with outside splits. For two different coherent corners $x,b$, consider the coordinates on which they differ. Flip a coordinate $i$ for which the set of taxa matching $b_i$ has maximum cardinality. If this conflicted with the current choice at $j$, the corner $b$ would also have to differ from $x$ at $j$. Every taxon matching $b_i$ would match $b_j$. The inclusion would be strict since the splits are distinct. Thus this flip preserves coherence.
+
+Suppose the flip reaches a deleted corner $v$, normalized to zero on a block $C$ of four bits. Necessarily $i\in C$, since $x$ survives. We record why an exterior bit $t$ can be left fixed at $v_t$ during a detour. Color each of the six two-element gates by the values of $t$ occurring there, allowing both colors. Call the color of $v_t$ white. If a complementary pair of gates has one color, at most one of the other four gates can have the other color. Indeed, for $12,34$ and two distinct cross pairs from $13,14,23,24$, the latter differ in the choice from at least one of $\{1,2\}$ and $\{3,4\}$. The two bits of that set and $t$ give the forbidden quartet. The same observation applied to another complementary pair in the first color shows that the second color occupies at most one gate in total. To see this, among the remaining two complementary pairs at least one is entirely in the first color. If a second-color gate occurs in each of the first two pairs, the third pair is entirely in the first color and excludes that possibility as well.
+
+If no complementary pair has a common color, each gate has just one color, with opposite colors on complementary pairs. Each color then forms a star or a triangle of two-element subsets, making $t$ one of the four block splits up to complementation. This contradicts distinctness. Coherence of $v$ requires a white gate avoiding each individual block bit, so white cannot be confined to one gate. Thus at most one gate has the other color. White witnesses both states of every block bit, and $t$ is compatible with every split in $C$. In particular no different octahedral block can intersect $C$, since its splits are pairwise incompatible.
+
+The destination $b$ differs from $v$ in some $j\in C$, with $j\ne i$ since the flip at $i$ already matches $b$. Flip $j$ at $x$ instead. The resulting projection is the gate $\{i,j\}$. It is coherent within $C$ by the gate description and outside by the white witnesses. A deleted block there would have to contain $j$, hence be $C$ itself, which is impossible at a gate. Each step reduces the number of differing bits by one. Summing the flip lengths gives $D$, and the Hamming triangle inequality gives the matching lower bound.
+\end{proof}
+
+\section{Two routes and arbitrarily many routes from one terminal}
+\begin{lemma}\label{two}
+For two demands the tight-span graph attains the optimum. The saving from their combined individual lengths is zero when $\max(U,V)>S$, and is $(S-\min(U,V))/2$ otherwise.
+\end{lemma}
+\begin{proof}
+Let $P,Q,R$ be the respective weights of splits restricting to $ac|be$, $ae|bc$, $ab|ce$ on the four endpoint positions. This convention allows repeated labels. At least one weight is zero by weak compatibility or repetition. Singleton restrictions cancel, giving $S-U=2(P-R)$ and $S-V=2(Q-R)$. If $R>0$ one cross sum exceeds $S$ and Theorem~\ref{dec}'s intersection bound excludes a saving. Otherwise the same bound gives at most $\max(P,Q)$. For the first orientation use $u=\med(a,c,e)$ and $v=\med(e,a,b)$. When a split separates both demands, $u$ takes the $a$ bit and $v$ the $e$ bit. They differ precisely on the $P$ splits. On other splits both take the bit of a constant demand, since $R=0$. It follows coordinate by coordinate that both $a,u,v,b$ and $c,u,v,e$ are monotone. Concatenating paths of Lemma~\ref{median}, using a common segment from $u$ to $v$, attains saving at least $P$. Swapping $c,e$ attains $Q$. This includes the case of no saving.
+\end{proof}
+
+\begin{theorem}\label{star}
+For any terminal $x$ and nonempty set $Y$ of targets distinct from $x$, the tight-span graph attains the unrestricted local minimum for demands $xy$, $y\in Y$.
+\end{theorem}
+\begin{proof}
+Orient the coordinates away from $x$. For each $i\in Y$ let $A_i$ be its set of one bits. For every nonempty $J\subseteq Y$, the intersection $A_J=\bigcap_{i\in J}A_i$ equals $A_i\cap A_j$ for some $i,j\in J$, allowing $i=j$. Choose $i,j$ minimizing $|A_i\cap A_j|$. If $k\in J$ omits a common bit of $i,j$, minimality forces both $A_i\cap A_k$ and $A_j\cap A_k$ to contain a bit outside $A_i\cap A_j$. These bits and the omitted bit give all three quartet restrictions on $x,i,j,k$, a contradiction. Consequently the vector of $A_J$ is $\med(x,i,j)$, available by Lemma~\ref{median}, and its weight $h(J)$ is the minimum over $i,j\in J$ of $(d(x,i)+d(x,j)-d(i,j))/2$.
+
+In a local optimizer retain a shortest-path tree rooted at $x$ for the targets, using the consistent choices of Theorem~\ref{dec}. Paths with different first edges have disjoint tails, since a common vertex other than $x$ would give a common initial segment. Its distances from $x$ are fixed, and it contracts no prescribed terminal distance. Expose internal target labels as leaves with zero-length copies when needed. For each nonroot vertex with descendant targets $J$, its depth $t$ is at most $h(J)$. The walk between any two descendants through that vertex has length $d(x,i)+d(x,j)-2t$ and is at least $d(i,j)$. Replace the vertex by the vector of $A_J$, retaining $x$ at the root. Child intersections contain parent intersections. The distances along all mapped tree edges are differences of the new depths, and the terminal paths telescope to $d(x,i)$. Their union in the host is feasible. In the sum of the edge lengths, an internal nonroot vertex's depth has coefficient $1-\#\text{children}\le0$. All such depths increased weakly, while leaf depths and the root depth stayed fixed. Thus the mapped union has at most the original optimal cost.
+\end{proof}
+This gives an explicit subset algorithm. Let $F(\{i\})=0$. For $|J|\ge2$ minimize $F(A)+F(B)+h(A)+h(B)-2h(J)$ over unordered nonempty bipartitions $A,B$ of $J$. The answer is $h(Y)+F(Y)$. An optimum rooted tree can be refined to a binary hierarchy by adding zero edges and using a stem at the root. The proof above raises the depths of this hierarchy. Conversely every such hierarchy maps to the host with at most its computed cost. This proves the formula and an $O^*(3^{|Y|})$ arithmetic bound.
+
+\begin{corollary}
+If every component on the indecomposable terminal pairs has at most two demands or all its demands share a terminal, the one-skeleton contains an optimal realization. This condition can be recognized in $O(|X|^4)$ distance comparisons and arithmetic operations. The conclusion places no upper bound on the dimension of the tight span.
+\end{corollary}
+For example, opposite-equal split weights around the $2m$ cyclic terminal orders yield the $2m$-cycle distances. Take the prefix of $m$ coordinate flips from the all-zero corner to the all-one corner and then flip in the same order back. Each cyclic edge flips one bit. Two edges on that coordinate have a separating fixed coordinate when $m\ge2$, so all demands are isolated. The $m$ pairwise incompatible circular splits give a full $m$-cube Buneman block for $m\ge2$. Its tight-span skeleton contains this optimum even as the dimension grows. The underlying-graph case and optimal cycles are already in the literature~\cite{klm}. The component condition permits shared edges, as in the four-point cyclic metric on $a,b,z,c$ with successive edge lengths $1,1/2,1/2,1$. Its only positive interaction is between $ab$ and $ac$, which save $1/2$ together. The optimum is $5/2$, below the underlying graph length $3$. Every four-point metric is totally split-decomposable. Here it is the sum of a length-$1/2$ pendant split at $a$ and the two alternating rectangular splits of weight $1/2$ each.
+
+\section{A cut bound and partitions into triangles}
+For any family $F$ of terminal pairs let $L(F)=\sum_{ab\in F}d(a,b)$.
+Use the same interaction test as in Section~1, whether or not $F$ consists of underlying edges. A cut colors each terminal in one of two colors. A pair crosses if its ends differ in color. Consider the condition
+\[
+ \tag{C}
+ \text{No three pairwise interacting demands in $F$ cross a common cut.}
+\]
+One can test (C) by enumerating triples of demands and checking bipartiteness of their endpoint graphs. Equivalently, every triangle of the interaction graph must come from a triangle of terminal pairs.
+
+\begin{theorem}\label{load}
+For every finite metric and every family $F$ satisfying (C), any local realization has length at least $L(F)/2$.
+\end{theorem}
+\begin{proof}
+Select a shortest route for each demand as in Theorem~\ref{dec}.
+For an edge $uv$ in their union, color a terminal according to whether its distance to $u$ is strictly less than its distance to $v$. Endpoints of any shortest route using $uv$ have opposite colors by positivity of that edge. All demands using $uv$ interact pairwise by the shared-segment bound. Thus at most two selected routes traverse $uv$. Summing lengths yields the claim.
+\end{proof}
+
+\begin{theorem}\label{tile}
+Suppose the metric is totally split-decomposable and $F$ satisfies (C). If the pairs of $F$ partition into edge-disjoint triangles on the terminals, then
+\[
+ m_H(F)=m(F)=L(F)/2
+\]
+for the tight-span graph $H$.
+\end{theorem}
+\begin{proof}
+For each triangle $abc$, join its terminals by shortest paths to $u=\med(a,b,c)$ in $H$, using Lemma~\ref{median}. In each coordinate, $u$ lies between every pair of the three bit vectors. Therefore
+\[
+ 2\bigl(D(a,u)+D(b,u)+D(c,u)\bigr)=d(a,b)+d(a,c)+d(b,c).
+\]
+The paths through $u$ give the required distances. The union over all triangles costs at most $L(F)/2$, and $H$ excludes shortcuts. Apply Theorem~\ref{load}.
+\end{proof}
+
+\begin{corollary}\label{extended}
+The conclusion of Corollary~5 holds if each component satisfies either its local hypothesis or the hypotheses of Theorem~\ref{tile}.
+\end{corollary}
+\begin{proof}
+Use the corresponding local optimum in Theorem~\ref{dec}. A triangle partition may be supplied as a certificate. The recognition bound of Corollary~5 concerns its own criterion.
+\end{proof}
+
+\begin{corollary}\label{oct}
+For the gate metric of an octahedral block, with arbitrary positive weights $w_1,\ldots,w_4$, the graph of the rhombic dodecahedron contains an optimal realization. Its length is
+\[
+ 3(w_1+w_2+w_3+w_4).
+\]
+\end{corollary}
+\begin{proof}
+Use the six two-element subsets of $\{1,2,3,4\}$ as terminals. The system is weakly compatible. On any three bits the projections omit both $000$ and $111$, whereas the three quartet patterns would require one of these words. Let $F$ consist of pairs of gates sharing one element. Each is indecomposable, since an intermediate gate would have to lie strictly between them in Hamming distance, which a weight-two word cannot do after a single flip. Opposite gates have a shortest path via a gate taking one element from each, so $F$ is the underlying graph. For every index $i$, the gates containing $i$ form a triangle. These triangles partition $F$.
+
+Two interacting demands in $F$ must have a common endpoint. If they belong to the same triangle this is immediate. If they belong to distinct triangles $i,j$, one endpoint of the first must contain $j$. Otherwise bit $j$ is constant on both demands with opposite values, which is the excluded $R>0$ case in Lemma~\ref{two}. The same reasoning for $i$ yields the shared gate $\{i,j\}$.
+
+Suppose three pairwise interacting demands crossed one cut. Pairwise incidence forces them to be either a triangle or a star, and the cut rules out the triangle. Write the star as $xy,xz,xt$. For each pair, interaction gives a positive common bit weight relative to $x$, by the formula in Theorem~\ref{star}. The common-bit lemma there implies that some bit changes from $x$ to all of $y,z,t$. But at a weight-two gate a fixed bit participates in just two swaps, since it must be exchanged with a bit of the opposite value. This proves (C).
+
+Theorem~\ref{tile} gives the optimum on $F$, which realizes the entire metric by the opposite-gate paths. Each bit occurs on two swaps at each gate, and counting each swap at both ends gives six occurrences in $L(F)$. The median of the triangle indexed by $i$ is the singleton $\{i\}$. Its incident spokes give the indicated realization. The hypotheses of Corollary~5 alone do not cover this example. The demands within each triangle interact, and for distinct $i,j$ the demands joining $\{i,j\}$ to $\{i,k\}$ and to $\{j,k\}$ both add $k$, so they interact. Thus $F$ is one component without a common terminal.
+\end{proof}
+
+\section{Scope of the formal statements}
+The Lean library represents finite graphs by sets of weighted edges and walks in either direction. A terminal pair is stored once in a fixed order. The split data use bit sets and a positive weight per proper distinct split. The skeleton uses the coherent corners and the octahedral exclusions of Lemma~\ref{median}. The identification of this graph with the polyhedral skeleton uses the cited block theorems. The formal statements prove the decomposition and size bound, distances, costs, and sufficient conditions in these coordinates. Corollary~\ref{oct} uses half the sum over the swaps, evaluated above. The algorithmic operation bounds are paper arguments. The question for arbitrary totally split-decomposable metrics remains open here.
+
+\begin{thebibliography}{9}\small
+\bibitem{dag} V. Moulton. Some open problems in phylogenetic split theory. In \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports, p.~140. \href{https://doi.org/10.4230/DagRep.9.10.134}{Seminar 19443}.
+\bibitem{dress} A. Dress. Trees, tight extensions of metric spaces, and the cohomological dimension of certain groups. \emph{Adv. Math.} 53 (1984), 321--402.
+\bibitem{klm} J. Koolen, A. Lesser, V. Moulton. Concerning the relationship between realizations and tight spans of finite metrics. \emph{Discrete Comput. Geom.} 38 (2007), 605--614. \href{https://doi.org/10.1007/s00454-007-1352-5}{DOI}.
+\bibitem{two} S. Herrmann, J. Koolen, A. Lesser, V. Moulton, T. Wu. Optimal realizations of two-dimensional, totally-decomposable metrics. \emph{Discrete Math.} 338 (2015), 1289--1299.
+\bibitem{blocks} K. Huber, V. Moulton, A. Spillner. Optimal realizations and the block decomposition of a finite metric space. \emph{Discrete Appl. Math.} (2021). \href{https://www.sciencedirect.com/science/article/pii/S0166218X21002481}{Publisher record}.
+\bibitem{median} A. Dress, K. Huber, J. Koolen, V. Moulton. Blocks and cut vertices of the Buneman graph. \emph{SIAM J. Discrete Math.} \href{https://doi.org/10.1137/090764360}{doi:10.1137/090764360}.
+\bibitem{hkm} K. Huber, J. Koolen, V. Moulton. The polytopal structure of the tight-span of a totally split-decomposable metric. \emph{Discrete Math.} 342 (2019). \href{https://doi.org/10.1016/j.disc.2018.10.042}{DOI}.
+\end{thebibliography}\end{document}

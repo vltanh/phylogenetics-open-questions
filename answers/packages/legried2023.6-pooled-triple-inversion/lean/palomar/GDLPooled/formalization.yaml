@@ -1,0 +1,180 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact pooled rooted-triple frequencies and branch-length inversion under gene duplication and
+    loss
+  description: Exact all-copy rooted-triple frequencies from explicit independent count laws, arbitrary
+    weighted ancestral genealogies, an exact ancestral degeneracy characterization, and a closed birth-death
+    time inverse with known rates and first three ancestral moments. Partial progress on legried2023.6
+    and a pooled counterpart of legried2023.5; the original uniform-sampling inverse and full unrooted-quartet
+    question are not claimed to be solved.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J80
+  - 62M05
+sources:
+- title: Exact pooled rooted-triple frequencies and branch-length inversion under gene duplication and
+    loss
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/gdl-certified-results/legried2023.6-pooled-triple-inversion
+  relationship: other
+  note: Accompanying AI-assisted, self-assessed draft. Independent human review is pending.
+- title: Anomaly zones for uniformly sampled gene trees under the gene duplication and loss model
+  authors:
+  - B. Legried
+  id: arxiv:2309.01663
+  type: article
+  location: https://arxiv.org/abs/2309.01663
+  relationship: background
+  note: The conclusion motivates all-copy analysis and inversion. Its uniformly sampled observation model
+    differs from the pooled rooted triples treated here. The explicit count law is the formal starting
+    distribution.
+  author_endorsement: not-contacted
+- title: Polynomial-Time Statistical Estimation of Species Trees Under Gene Duplication and Loss
+  authors:
+  - B. Legried
+  - E. K. Molloy
+  - T. Warnow
+  - S. Roch
+  id: doi:10.1089/cmb.2020.0424
+  type: article
+  location: https://doi.org/10.1089/cmb.2020.0424
+  relationship: background
+  note: ASTRAL-multi consistency and Section 3.3 expected-count comparisons are known precursors, not
+    novel claims here.
+  author_endorsement: not-contacted
+- title: Species Tree Branch Length Estimation despite Incomplete Lineage Sorting, Duplication, and Loss
+  authors:
+  - Y. Tabatabaee
+  - C. Zhang
+  - S. Arasti
+  - S. Mirarab
+  id: doi:10.1093/gbe/evaf200
+  type: article
+  location: https://doi.org/10.1093/gbe/evaf200
+  relationship: background
+  note: CASTLES-Pro (2025) uses gene-tree branch lengths to estimate substitution lengths, a different
+    observation model from the topology-only inverse here.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'Every numbered paper result: explicit independent count sampling and binary stem recursion;
+    fixed-stem moments; actual infinite weighted-root pooling; finite and positive normalization; exact
+    topology frequencies and ancestral degeneracy; normalized modified-geometric weights and infinite
+    first/second moments; the actual-model time inverse, uniqueness for shared first three ancestral moments,
+    zero-rate degeneracy, and exact feasible range. All library modules and 16 Solution targets compile.
+    Sixteen intentional holes occur only in the Challenge. The continuous-time process, quartet model,
+    uniform-sampling inverse, statistical error, and executable floating-point accuracy are outside scope.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel agents audited the primary literature, developed the genealogy/count-law bridge
+      and scalar rate inverse, reviewed correspondence, and compiled Lean. Independent exact checks enumerate
+      colored gene-tree leaves and lowest common ancestors.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Choose unclaimed theoretical GDL problems, strengthen results, provide verified Lean
+      matching a draft paper, and prepare a Palomar submission package.
+  spend_usd: not tracked
+  notes: Challenge and Solution share ModelDefs, AlgebraDefs, RateDefs and Mathlib. No shared project
+    module contains a named research-result theorem. Law constructors include their normalization obligations.
+    The local sandboxed Comparator failed at bubblewrap NETLINK_ROUTE; statement comparison and both kernel
+    runs were skipped. No sandbox bypass, successful submission, or acceptance is claimed. See VERIFICATION.md.
+fidelity:
+  divergences: The formal starting point is the published explicit count distribution and discrete binary
+    genealogy model. The main theorem derives expected topology counts rather than assuming them. A CTMC
+    construction, finite-sample inference, and verified floating-point implementation are not formalized.
+    The original uniformly sampled question and full ASTRAL-multi quartet analysis remain open here.
+review:
+  status: self-assessed
+  reviewers:
+  - none
+  notes: Native Lean compilation, a standard-axiom audit, exact independent checks, and peer-agent model
+    review were performed. No independent human review or source-author endorsement is claimed.
+alignment:
+  namespace: GDLPooledChallenge
+  statements:
+  - source: 'Proposition 1: fixed-stem moments'
+    lean: GDLPooledChallenge.summarize_GDL_stem
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 2: actual selection denominator'
+    lean: GDLPooledChallenge.total_closed
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 2: positive denominator'
+    lean: GDLPooledChallenge.total_pos
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 2: pooled discordance'
+    lean: GDLPooledChallenge.discordance_closed
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 2: pooled concordance'
+    lean: GDLPooledChallenge.concordance_closed
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 3: exact ancestral degeneracy'
+    lean: GDLPooledChallenge.root_moment_degeneracy
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 3: dispersion inverse'
+    lean: GDLPooledChallenge.recover_dispersion_from_counts
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 3: signal-one characterization'
+    lean: GDLPooledChallenge.signal_eq_one_iff
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Explicit geometric law: normalization'
+    lean: GDLPooledChallenge.geometricWeight_normalized
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Explicit geometric law: first moment'
+    lean: GDLPooledChallenge.geometric_moment_one
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Explicit geometric law: second moment'
+    lean: GDLPooledChallenge.geometric_moment_two
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 4: count-law-to-rate bridge'
+    lean: GDLPooledChallenge.birth_death_count_dispersion
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 4: actual-model time inverse'
+    lean: GDLPooledChallenge.recover_birth_death_time
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 4: uniqueness with fixed first three moments'
+    lean: GDLPooledChallenge.birth_death_time_identifiable
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 4: zero-rate degeneracy'
+    lean: GDLPooledChallenge.birth_death_zero_rates
+    module: GDLPooled.Solution
+    status: proved
+  - source: 'Theorem 5: exact feasible range'
+    lean: GDLPooledChallenge.pooled_time_signal_range
+    module: GDLPooled.Solution
+    status: proved
+acknowledgements: Lean 4, Mathlib, and the cited primary authors.

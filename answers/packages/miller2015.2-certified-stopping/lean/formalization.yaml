@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+project:
+  name: "Sharp pathwise error certificates for finite Fréchet means"
+  description: >-
+    A locally verified Lean development for a sharp deterministic stopping certificate
+    for finite weighted Fréchet means in CAT(0) geometry. A recursive quadratic credit and
+    any explicit finite coupling yield the radius (w + sqrt(w^2 + 2g))/2. The development
+    includes weighted merge trees, the actual sequential recursion, exact tolerance tests,
+    outward bounds, and realizing sharp tripod and line examples with optimal transport.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+repository:
+  role: substantive-development
+classification:
+  arxiv: ["math.MG", "math.ST", "q-bio.PE"]
+  msc2020: ["51F99", "62R20", "92D15"]
+sources:
+  - title: "Sharp pathwise error certificates for finite Fréchet means"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../docs/paper.pdf"
+    relationship: formalizes
+    note: "AI-assisted draft accompanying this project; numbered claims and formal boundary are mapped in docs/statement-map.md. No human proof review is recorded."
+    author_endorsement: other
+  - title: "Polyhedral Computational Geometry for Averaging Metric Phylogenetic Trees"
+    authors: ["Ezra Miller", "Megan Owen", "J. Scott Provan"]
+    id: "doi:10.1016/j.aam.2015.04.002"
+    type: article
+    location: "Algorithm 2.5 and Remark 2.6; catalogue miller2015.2"
+    relationship: background
+    note: "Source finite-input resampling recursion and stable-window stopping question. The certificate adds a path-dependent inspection and does not purport to infer optimal confidence from K,N,epsilon alone."
+    author_endorsement: not-contacted
+  - title: "Concentration of empirical barycenters in metric spaces"
+    authors: ["Victor-Emmanuel Brunel", "Jordan Serres"]
+    id: "https://proceedings.mlr.press/v237/brunel24a.html"
+    type: article
+    location: "ALT 2024, PMLR 237, 337–361; Section 3.3"
+    relationship: background
+    note: "Already gives fixed-budget PAC guarantees for stochastic finite-input barycenter computation. Those results are prior work, not claimed here."
+    author_endorsement: not-contacted
+  - title: "Finite sample bounds for barycenter estimation in geodesic spaces"
+    authors: ["Victor-Emmanuel Brunel", "Jordan Serres"]
+    id: "arxiv:2502.14069v3"
+    type: article
+    location: "Version 3, 6 July 2026"
+    relationship: background
+    note: "Later finite-sample bounds and algorithms; version/date checked on the retrieved primary PDF."
+    author_endorsement: not-contacted
+  - title: "Probability measures on metric spaces of nonpositive curvature"
+    authors: ["Karl-Theodor Sturm"]
+    id: "doi:10.1090/conm/338/06080"
+    type: article
+    relationship: background
+    note: "CAT(0) convexity, existence of finite means, variance inequality, and inductive-mean convergence. The finite variance inequality is reproved in this project; probability results are cited background."
+    author_endorsement: not-contacted
+  - title: "Quasilinearization and curvature of Aleksandrov spaces"
+    authors: ["I. D. Berg", "I. G. Nikolaev"]
+    id: "doi:10.1007/s10711-008-9243-3"
+    type: article
+    relationship: background
+    note: "Classical four-point inequality, explicit in Geometry; no certificate conclusion is assumed."
+    author_endorsement: not-contacted
+  - title: "Geometry of the space of phylogenetic trees"
+    authors: ["Louis J. Billera", "Susan P. Holmes", "Karen Vogtmann"]
+    id: "doi:10.1006/aama.2001.0759"
+    type: article
+    relationship: background
+    note: "Standard BHV CAT(0) realization and the four-leaf tripod factor are cited, not newly constructed in Lean."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Claimed sharp finite-input certificate. All numbered paper results have matching source
+    proof drafts: finite objectives and couplings, recursive lower model and weight identities,
+    variance from minimization, joint quadratic bound, exact tolerance and enclosure rules,
+    and concrete all-pair sharp examples. The scalar limit calculation is included; laws of
+    large numbers and the bounded-hull bridge are cited background. BHV realization, finite
+    mean existence, the tripod quotient, Python refinement and operation-count formalization
+    are outside the Lean development. The pinned build, axiom audit, and default-kernel
+    Comparator passed all 43 targets. NanoDa replay remains pending.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  axiom_audit_status: "Axiom audit completed. All targets depend only on standard axioms."
+  main_results:
+    - declaration: "CertifiedStopping.sturm_certified_distance"
+      file: "CertifiedStopping/Sequential.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CertifiedStopping/comparator.json"
+      literature_dependencies:
+        - statement: "Hadamard/BHV realization of CAT(0) convexity and the four-point inequality; finite-mean existence."
+          source: "Sturm 2003; Berg–Nikolaev 2008; Billera–Holmes–Vogtmann 2001"
+    - declaration: "CertifiedStopping.positive_gap_sharp_example"
+      file: "CertifiedStopping/Sharp.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CertifiedStopping/comparator.json"
+      literature_dependencies:
+        - statement: "The nonnegative-radius tripod quotient is CAT(0) and embeds as the four-leaf internal BHV factor."
+          source: "Billera–Holmes–Vogtmann 2001; standard metric-tree geometry"
+    - declaration: "CertifiedStopping.zero_gap_sharp_example"
+      file: "CertifiedStopping/Sharp.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CertifiedStopping/comparator.json"
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI ChatGPT"
+      tool_setup: "Parallel research agents; repository and primary-source audit; mathematical derivation; exact Python rational checks; source-reviewed Lean; pdfLaTeX and Poppler; no Lean invocation."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+      prompting_notes: "Choose untouched old theoretical questions in statistical inference and optimization in tree spaces; strengthen results and prepare one question package per PR using the reference Palomar layout."
+  notes: "The user directed the research and packaging. AI agents wrote the proof draft, code and manuscript, and performed source review. No human proof review or source-author endorsement is recorded."
+fidelity:
+  divergences: >-
+    Exact shared definitions and selected theorem signatures are synchronized between Challenge
+    and canonical sources, and Solution is a standalone replay. The paper explicitly credits
+    the geometric/probabilistic external foundations and does not claim full formalization of
+    BHV construction or Python execution. Lean minimizes over nonnegative-radius tripod
+    coordinates, with the standard zero-radius quotient external. The statement map records
+    all matching proof components and these boundaries.
+review:
+  status: "pinned-build-and-default-kernel-verified"
+  reviewers: ["Authoring research agent", "Independent parent research agent"]
+  notes: "Mathematical and source review plus exact finite checks. Zero source proof holes excludes the intentional Challenge placeholders. Pinned build, axiom audit and default-kernel Comparator completed. NanoDa replay remains pending."
+alignment:
+  namespace: "CertifiedStopping"
+  statements:
+    - source: "Theorem 1"
+      lean: "CertifiedStopping.sturm_certified_distance"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Lemma 2"
+      lean: "CertifiedStopping.blend_minorant"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Lemma 3"
+      lean: "CertifiedStopping.mean_variance"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Lemma 4"
+      lean: "CertifiedStopping.coupled_contrast"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Proposition 5"
+      lean: "CertifiedStopping.radius_le_iff"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Corollary 6"
+      lean: "CertifiedStopping.certified_enclosure"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Theorem 7, positive gap"
+      lean: "CertifiedStopping.positive_gap_sharp_example"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+    - source: "Theorem 7, zero gap"
+      lean: "CertifiedStopping.zero_gap_sharp_example"
+      module: "CertifiedStopping.Solution"
+      status: "pinned-build-and-default-kernel-verified"
+acknowledgements: "Lean 4, Mathlib, the cited source authors, and the repository reference package."

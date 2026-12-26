@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\TV}{TV}
+\title{Estimating a long phylogenetic path with overlapping triplets}
+\author{The-Anh Vu-Le, research direction\\ \small Draft prepared with OpenAI Codex}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ranwez and Gascuel proposed using several intermediary taxa in TripleML
+when one helper leaves a long, poorly estimated limb. In the two-state
+symmetric model, an ordered set of nearby helpers permits a long focal
+distance to be estimated by fitting consecutive triplets and combining
+only short path lengths. We give an explicit sample bound and a
+complementary lower bound for panels with a large unobserved gap.
+With bounded local lengths and a correct helper order, absolute error at
+fixed confidence requires at most order \(m\log m\) sites for \(m\)
+helpers. With a fixed number of helpers on the same kind of growing path,
+the sites needed can instead grow exponentially in its length.
+\end{abstract}
+
+\section{Triplets on the focal path}
+
+Ranwez and Gascuel fit three incident branch lengths on two focal taxa
+and a chosen helper \cite[Eq.~(8) and p.~1955]{ranwez}.
+Adding the two focal lengths estimates the pair distance. Their
+conclusion identifies the difficulty when a single helper leaves a very
+long arm, and asks for a version using several intermediaries
+\cite[p.~1962]{ranwez}. We use the same likelihood target on a sequence
+of small induced trees. The reported value is the focal pair distance.
+
+Let \(z_0=x,z_1,\ldots,z_m,z_{m+1}=y\) be observed taxa, where \(m\ge1\).
+The attachment of \(z_i\) to the \(x\)--\(y\) path is \(v_i\).
+Assume these vertices are distinct and occur in the supplied order.
+Set \(v_0=x\) and \(v_{m+1}=y\).
+Let \(a_i=d(v_i,z_i)\), with \(a_0=a_{m+1}=0\), and
+\(g_i=d(v_i,v_{i+1})\) for \(0\le i\le m\).
+Suppressing degree-two vertices of the induced tree replaces each
+segment by a single edge of that length. For \(i<j\),
+\[
+ d_{ij} = a_i + \sum_{k=i}^{j-1}g_k + a_j.
+\]
+The following identity uses only pairs lying in consecutive triplets.
+
+\begin{proposition}[Path identity]\label{prop:path}
+\[
+ D=d(x,y)=\sum_{i=1}^m d_{i-1,i+1}
+                 -\sum_{i=1}^{m-1}d_{i,i+1}.
+\]
+\end{proposition}
+\begin{proof}
+The end segments \(g_0,g_m\) occur once in the first sum and zero
+times in the second. Each other segment occurs twice and is subtracted
+once. In the first sum each interior hair length occurs as many times
+as its index is the end of one of the pairs \((i-1,i+1)\).
+In the second sum an interior hair at \(j\) occurs once when \(j>1\)
+and once when \(j<m\), the same two conditions. Thus the hair lengths
+cancel. The two endpoint hairs are zero.
+\end{proof}
+
+\section{Local likelihood}
+
+Under the Cavender--Farris--Neyman (CFN) model, root at \(x\) with a
+uniform spin in \(\{-1,1\}\). The spin at the child of an edge of
+length \(t\) is the parent's spin multiplied by an independent sign
+with mean \(e^{-t}\). Write \(X_i\) for the spin at leaf \(z_i\) at one
+site. Then \(c_{ij}=\E(X_iX_j)=e^{-d_{ij}}\).
+Sites are independent and have the same distribution. Write
+\(\widehat c_{ij}\) for the sample mean of \(X_iX_j\).
+
+\begin{proposition}[Interior three-taxon fit]\label{prop:ml}
+For a consecutive triple \((z_{i-1},z_i,z_{i+1})\), take the three
+distances \(\widehat d_{ab}=-\log\widehat c_{ab}\), when all three
+empirical correlations are positive. If the branch lengths obtained
+from those distances by the three-point formula are strictly positive,
+they are the unique finite maximum-likelihood branch lengths under CFN
+for this triple.
+\end{proposition}
+\begin{proof}
+Let \(U=X_{i-1}X_i\) and \(V=X_iX_{i+1}\). The probabilities of their
+four classes are
+\[
+ \Prb(U=u,V=v)=
+ \frac{1+u c_{i-1,i}+v c_{i,i+1}+uv c_{i-1,i+1}}{4},
+ \qquad u,v\in\{-1,1\}.
+\]
+Global sign reversal leaves the probability invariant, so each of the
+two observation patterns within a class has half its probability.
+The three empirical correlations are the corresponding three empirical
+moments. Substituting them in the display recovers the four empirical
+class frequencies. The positive lengths in the hypothesis realize
+those correlations, so they attain the global multinomial maximum
+on the class probabilities. That maximum is unique, and three
+positive correlations determine the three finite limbs by taking
+logs and inverting the three pair sums.
+\end{proof}
+
+The algorithm fits these overlapping triplets with the displayed
+moment inversion. It abstains if any needed correlation is
+nonpositive or any local limb is nonpositive. Otherwise it returns
+the contrast in Proposition~\ref{prop:path} with the fitted short
+distances. For \(n\) columns, \(O(mn)\) arithmetic suffices. The
+correlation tallies can be updated site by site using \(O(m)\) memory.
+A supplied guide topology can give the path order. For instance, it
+can nominate one leaf from each off-path component at a selected
+interior attachment. The guarantee below requires the true order and
+short local paths. A guide chosen independently of the fitting columns
+can be conditioned on when those hypotheses hold.
+
+\section{Accuracy with dense helpers}
+
+Assume \(0<\eta\le g_i\le G\) and \(\eta\le a_i\le A\) for interior
+\(i\). Write \(B=2G+2A\), \(\rho=e^{-B}\), and \(M=2m-1\).
+All correlations used by the local fits are at least \(\rho\).
+For an absolute target error \(\varepsilon>0\), let
+\[
+ b=\rho\min\left(\tfrac12,\tfrac{\eta}{6},
+                           \sqrt{\tfrac{\varepsilon}{4M}}\right).
+\]
+
+\begin{theorem}[Sample bound for ordered helpers]\label{thm:upper}
+With probability at least
+\[
+ 1-2(2m+1)e^{-nb^2/2}-10e^{-n\rho^2\varepsilon^2/(200M)},
+\]
+the estimator returns a value within \(\varepsilon\) of \(D\).
+With fixed local length bounds, a fixed positive absolute tolerance
+and confidence \(1-\delta\), order \(m\log(m/\delta)\) sites suffice.
+For a fixed positive relative tolerance, order \(\log(m/\delta)\)
+sites suffice under the same bounds.
+\end{theorem}
+\begin{proof}
+For each of the \(2m+1\) distinct needed pairs, Hoeffding's inequality
+bounds \(\Prb(|\widehat c-c|>b)\) by \(2e^{-nb^2/2}\)
+\cite[Theorem~2]{hoeffding}. Let \(E\) be the event that all these
+deviations are at most \(b\). On \(E\), every estimated correlation is
+at least \(\rho/2\). The Lipschitz bound \(2/\rho\) for the negative
+logarithm gives pair-length errors at most \(\eta/3\). All true local
+limbs are at least \(\eta\), and each fitted limb differs from its
+true length by at most three halves of the maximum pair error.
+Thus all fits are strict on \(E\).
+
+On \(E\), the error in the reported distance is the sum of the
+linear contrast in \(-(\widehat c-c)/c\) and a remainder of absolute
+value at most \(2Mb^2/\rho^2\le\varepsilon/2\), by Taylor's theorem
+and the bound \(4/\rho^2\) on the second derivative.
+For the linear part, assign pairs at distance two in the supplied
+order to three classes by the left index modulo 3. Assign the
+subtracted adjacent pairs to two further classes by the left
+index modulo 2. Within each class the leaf-to-leaf paths are
+edge-disjoint. A site product \(X_iX_j\) is the product of the edge
+signs on that path, so distinct terms within a class are
+independent at a site. Sites are independent as well.
+If a class has \(M_j>0\) terms, its signed linear sum is over
+\(n M_j\) independent variables of range length at most \(2/(n\rho)\)
+and mean zero. Hoeffding gives a probability at most
+\(2e^{-n\rho^2\varepsilon^2/(200M_j)}\) that its absolute value
+exceeds \(\varepsilon/10\). For empty classes the sum is zero.
+A union bound over the five classes bounds failure of
+the linear part by \(10e^{-n\rho^2\varepsilon^2/(200M)}\).
+Adding this to the bound for \(E^c\) proves the result.
+
+For a relative tolerance \(\varepsilon_{\rm rel}\), use
+\(\varepsilon=\varepsilon_{\rm rel}\eta(m+1)\le\varepsilon_{\rm rel}D\).
+Then \(b\) is bounded below independently of \(m\), and the second
+exponent grows at least linearly in \(m\) at fixed \(n\).
+For constant absolute tolerance, \(b^2\) is of order \(1/m\).
+\end{proof}
+
+\section{An unobserved gap limits a sparse panel}
+
+Take only \(x,y\) and a prespecified subset of \(r\) helpers.
+The retained attachments divide the path into \(r+1\) gaps.
+Write \(L\) for the largest gap length. Consider two models whose
+edge lengths are identical except that one physical segment within
+the gap increases by \(\Delta>0\). Keep the same observed
+taxa and path order. One can choose the baseline segments to leave
+room within a common upper local length bound for this change.
+
+\begin{theorem}[Fixed-panel lower bound]\label{thm:lower}
+To estimate the focal distance to absolute error \(\varepsilon<\Delta/2\)
+with probability at least \(3/4\) in each model, any method based only
+on this panel needs
+\[
+ n\ \ge\ \frac{e^{2L}-e^{-2\Delta}}{2(1-e^{-\Delta})^2}
+ \qquad\text{where}\qquad L\ge \frac{D}{r+1}
+\]
+and \(D\) is the baseline focal distance.
+\end{theorem}
+\begin{proof}
+Augment the observations by revealing the two spins at the gap
+boundaries. Root at the left boundary. Across the gap, the
+relative sign is binary with mean \(e^{-L}\) in the first model and
+\(e^{-(L+\Delta)}\) in the second. There are no retained interior
+attachments inside the gap. Conditional on its boundary spins,
+the other observed spins have the same law under both models.
+The divergence of the augmented one-site distributions is thus
+the divergence of the two binary laws across the gap.
+By data processing the original panel has no more divergence.
+Using \(\log u\le u-1\) gives the binary bound
+\[
+ \KL(P\,\|\,Q)\le
+ \frac{(e^{-L}-e^{-(L+\Delta)})^2}{1-e^{-2(L+\Delta)}} =
+ \frac{(1-e^{-\Delta})^2}{e^{2L}-e^{-2\Delta}}.
+\]
+For \(n\) independent sites the divergence is at most \(n\) times
+this bound. An estimate within \(\varepsilon\) of both truths with
+respective probabilities at least \(3/4\) would yield a test
+with error at most \(1/4\) under each model, since the two distance
+intervals are disjoint. This implies total variation at least
+\(1/2\), so Pinsker's inequality requires divergence at least
+\(1/2\). Rearranging gives the bound. Finally the longest of the
+\(r+1\) gaps is at least their average.
+\end{proof}
+
+With one fixed helper the bound is at least of order \(e^D\) on a family of
+paths with bounded consecutive segments. The gap argument concerns
+the leaves an estimator observes. It does not bound a procedure
+whose data-dependent choice of helper encodes information from
+other sequences.
+
+\section{Numerical check and relation to previous work}
+
+The checker uses a generated 41-tip panel of total focal length
+\(20.6\) with 39 ordered helpers. At 40,000 sites the local estimate
+is \(20.45\), while the endpoint correlation has population value
+about \(1.13\times10^{-9}\) and sample value \(0.00315\). The
+checker also verifies the path identity on rational lengths, the
+relation between empirical moments and class counts, and the
+one-site divergence bound by enumerating complete laws for small
+fixed subsets.
+
+Pachter and Speyer motivate \(m\)-taxon subtree weights by
+TripleML \cite[Sec.~4]{pachter}; their main result recovers a
+tree from the total lengths of its \(m\)-leaf subtrees.
+Levy, Yoshida and Pachter's MJOIN obtains each higher-order subtree
+weight by maximum likelihood and combines them for generalized neighbor
+joining \cite[Algorithm~1]{levy}.
+Ranwez and Gascuel's earlier quartet method uses four-taxon likelihoods
+for topology weights \cite[Methods]{quartet}. Our local contrast estimates one focal path from short fitted distances.
+Each consecutive triple supports its median attachment, and the
+\(2m+1=2(m+2)-3\) pairs form a minimum triplet cover. This is the same
+type of cover as the five-leaf example in Huber, Moulton and Steel's
+Fig.~1. Their Corollary~3 concerns exact distances and recovers the
+tree and all its edge lengths \cite{cover}. We give the focal
+distance directly and quantify the sampling error.
+Short pair estimates and coarser topological information are also central
+to distorted-metric forest reconstruction \cite[Theorem~1]{dmr}.
+The present bounds use a supplied order and an explicit signed
+length estimator, including the observed-panel restriction in the
+lower bound. Helper selection from an unresolved tree, extension
+beyond the two-state model, and use after agglomeration with fitted
+subtree likelihoods remain open.
+
+\begin{thebibliography}{9}
+\bibitem{ranwez} V. Ranwez and O. Gascuel. Improvement of distance-based
+phylogenetic methods by a local maximum likelihood approach using triplets.
+\emph{Mol. Biol. Evol.} 19 (2002), 1952--1963.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a004019}{doi}.
+\bibitem{pachter} L. Pachter and D. E. Speyer. Reconstructing trees from
+subtree weights. \emph{Appl. Math. Lett.} 17 (2004), 615--621.
+\href{https://arxiv.org/abs/math/0311156}{arXiv}.
+\bibitem{levy} D. Levy, R. Yoshida and L. Pachter. Beyond pairwise distances: neighbor joining with phylogenetic diversity
+estimates. \emph{Mol. Biol. Evol.} 23 (2006), 491--498.
+\href{https://doi.org/10.1093/molbev/msj059}{doi}.
+\bibitem{quartet} V. Ranwez and O. Gascuel. Quartet-based phylogenetic
+inference: improvements and limits. \emph{Mol. Biol. Evol.} 18 (2001),
+1103--1116. \href{https://doi.org/10.1093/oxfordjournals.molbev.a003881}{doi}.
+\bibitem{cover} K. T. Huber, V. Moulton and M. Steel.
+Minimum triplet covers of binary phylogenetic \(X\)-trees.
+\emph{J. Math. Biol.} 75 (2017), 1827--1840.
+\href{https://doi.org/10.1007/s00285-017-1117-6}{doi}.
+\bibitem{dmr} C. Daskalakis, E. Mossel and S. Roch. Phylogenies without
+branch bounds: contracting the short, pruning the deep.
+\emph{SIAM J. Discrete Math.} 25 (2011), 872--893.
+\href{https://doi.org/10.1137/09075576X}{doi}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of
+bounded random variables. \emph{J. Amer. Stat. Assoc.} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi}.
+\end{thebibliography}
+\end{document}

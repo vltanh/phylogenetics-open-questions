@@ -1,0 +1,7 @@
+import ExclusionQuartets.Solution
+
+#print axioms ExclusionQuartetsChallenge.six_lineage_counts
+#print axioms ExclusionQuartetsChallenge.fixed_tuple_grouping_excess
+#print axioms ExclusionQuartetsChallenge.reference_lower_bound
+#print axioms ExclusionQuartetsChallenge.positive_loss_expected_gap
+#print axioms ExclusionQuartetsChallenge.eventual_discordant_preference
