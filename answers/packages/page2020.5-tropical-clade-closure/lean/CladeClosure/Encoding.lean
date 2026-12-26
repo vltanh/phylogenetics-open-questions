@@ -20,7 +20,7 @@ theorem triple_lt (a b H : ℝ) (hH : 0 < H) (ha : a < H) (hb : b < H)
 theorem triple_no_equilateral (a b : ℝ) (hab : a ≠ b) :
     NoEquilateral (tripleMetric a b) := by
   intro x y z hxy hxz hyz heq
-  fin_cases x <;> fin_cases y <;> fin_cases z <;> simp_all [tripleMetric]
+  fin_cases x <;> fin_cases y <;> fin_cases z <;> simp_all [tripleMetric] <;> grind
 
 theorem block_ultrametric {R : Type*} [DecidableEq R]
     (S : Dissimilarity R) (A B : R → ℝ) (H : ℝ) (hH : 0 < H)
@@ -71,21 +71,21 @@ theorem block_no_equilateral {R : Type*} [DecidableEq R]
     · have hi := triple_lt (A r) (B r) H hH (hA r) (hB r) a b
       have hs := hSH r t hrt
       have he := heq.1
-      simp only [blockMetric, if_pos rfl, if_neg hrt] at he
+      simp [blockMetric, hrt] at he
       linarith
   · by_cases hrt : r = t
     · subst t
       have hi := triple_lt (A r) (B r) H hH (hA r) (hB r) a c
       have hs := hSH r s hrs
       have he := heq.1
-      simp only [blockMetric, if_neg hrs, if_pos rfl] at he
+      simp [blockMetric, hrs] at he
       linarith
     · by_cases hst : s = t
       · subst t
         have hi := triple_lt (A s) (B s) H hH (hA s) (hB s) b c
         have hs := hSH r s hrs
         have he := heq.2
-        simp only [blockMetric, if_neg hrs, if_pos rfl] at he
+        simp [blockMetric, hrs] at he
         linarith
       · apply hS r s t hrs hrt hst
         simpa [blockMetric, hrs, hrt, hst] using heq
@@ -112,7 +112,7 @@ theorem comb_skeleton_ultrametric (n : ℕ) (H : ℝ) :
       apply max_le
       · exact (le_max_left _ _).trans (le_max_left _ _)
       · exact (le_max_left _ _).trans (le_max_right _ _)
-    simpa only [combSkeleton, ← add_max] using add_le_add_left h H
+    simpa only [combSkeleton, ← add_max] using add_le_add_right h H
 
 theorem comb_skeleton_high (n : ℕ) (H : ℝ) (a b : Fin n) :
     H ≤ combSkeleton n H a b := by
@@ -172,7 +172,7 @@ theorem finiteMax_add_const (f : I → ℝ) (c : ℝ) :
   apply le_antisymm
   · apply finiteMax_le
     intro j
-    exact add_le_add_right (le_finiteMax f j) c
+    exact add_le_add_left (le_finiteMax f j) c
   · obtain ⟨j, hj⟩ := finiteMax_attained f
     have h := le_finiteMax (fun j => f j + c) j
     simpa only [hj] using h
@@ -192,10 +192,10 @@ theorem finiteMax_pair_max (f g : I → ℝ) :
       exact (le_max_right _ _).trans (le_finiteMax (fun j => max (f j) (g j)) j)
 
 theorem encoded_pair_values (S : Dissimilarity R) (A B : R → I → ℝ)
-    (λ : I → ℝ) (r : R) :
-    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ (r,0) (r,1) = rowMax A λ r ∧
-    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ (r,0) (r,2) = rowMax B λ r ∧
-    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ (r,1) (r,2) = max (rowMax A λ r) (rowMax B λ r) := by
+    (weights : I → ℝ) (r : R) :
+    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights (r,0) (r,1) = rowMax A weights r ∧
+    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights (r,0) (r,2) = rowMax B weights r ∧
+    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights (r,1) (r,2) = max (rowMax A weights r) (rowMax B weights r) := by
   constructor
   · simp [tropical, blockMetric, tripleMetric, rowMax]
   constructor
@@ -203,14 +203,15 @@ theorem encoded_pair_values (S : Dissimilarity R) (A B : R → I → ℝ)
   · have h12 : ∀ j, tripleMetric (A r j) (B r j) (1 : Fin 3) 2 = max (A r j) (B r j) := by
       intro j
       norm_num [tripleMetric]
-    simp only [tropical, blockMetric, if_pos rfl, h12, add_max]
-    exact finiteMax_pair_max (fun j => λ j + A r j) (fun j => λ j + B r j)
+    simpa [tropical, blockMetric, h12, add_max, rowMax] using
+      finiteMax_pair_max (fun j => weights j + A r j) (fun j => weights j + B r j)
 
 theorem encoded_external (S : Dissimilarity R) (A B : R → I → ℝ)
-    (λ : I → ℝ) (r s : R) (hrs : r ≠ s) (a b : Fin 3) :
-    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ (r,a) (s,b) =
-      S r s + finiteMax λ := by
-  simp only [tropical, blockMetric, if_neg hrs, finiteMax_add_const, add_comm]
+    (weights : I → ℝ) (r s : R) (hrs : r ≠ s) (a b : Fin 3) :
+    tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights (r,a) (s,b) =
+      S r s + finiteMax weights := by
+  simpa [tropical, blockMetric, hrs] using
+    (finiteMax_add_const weights (S r s)).trans (add_comm _ _)
 
 theorem cherry_height (u : Dissimilarity (R × Fin 3))
     (hs : ∀ x y, u x y = u y x) (r : R) :
@@ -230,12 +231,12 @@ theorem cherry_height (u : Dissimilarity (R × Fin 3))
 theorem encoded_margin (S : Dissimilarity R) (A B : R → I → ℝ)
     (hS : ∀ r s, S r s = S s r)
     (hB : ∀ r s, r ≠ s → ∀ j, B r j ≤ S r s)
-    (λ : I → ℝ) (r : R) :
-    separation (tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ)
+    (weights : I → ℝ) (r : R) :
+    separation (tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights)
       (cherryQuery r).taxa (cherryQuery r).hasPair (cherryQuery r).proper =
-      rowMax B λ r - rowMax A λ r := by
+      rowMax B weights r - rowMax A weights r := by
   let U := fun j => blockMetric S (fun r => A r j) (fun r => B r j)
-  let w := tropical U λ
+  let w := tropical U weights
   have hsym : ∀ x y, w x y = w y x := by
     rintro ⟨s,a⟩ ⟨t,b⟩
     apply congrArg finiteMax
@@ -244,13 +245,13 @@ theorem encoded_margin (S : Dissimilarity R) (A B : R → I → ℝ)
     · subst t
       simp [U, blockMetric, triple_symmetric]
     · simp [U, blockMetric, hst, Ne.symm hst, hS s t]
-  have hvals := encoded_pair_values S A B λ r
-  have hh : height w (cherryQuery r).taxa (cherryQuery r).hasPair = rowMax A λ r := by
+  have hvals := encoded_pair_values S A B weights r
+  have hh : height w (cherryQuery r).taxa (cherryQuery r).hasPair = rowMax A weights r := by
     rw [cherry_height w hsym r]
     exact hvals.1
   have hmin : (crossPairs (cherryQuery r).taxa).inf'
       (crossPairs_nonempty (cherryQuery r).hasPair (cherryQuery r).proper)
-      (fun p => w p.1 p.2) = rowMax B λ r := by
+      (fun p => w p.1 p.2) = rowMax B weights r := by
     apply le_antisymm
     · have hp : ((r,0),(r,2)) ∈ crossPairs (cherryQuery r).taxa := by
         simp [crossPairs, cherryQuery, cherryPair]
@@ -258,7 +259,7 @@ theorem encoded_margin (S : Dissimilarity R) (A B : R → I → ℝ)
       exact hi.trans hvals.2.1.le
     · apply Finset.le_inf'
       rintro ⟨⟨s,a⟩,⟨t,b⟩⟩ hp
-      simp only [crossPairs, Finset.mem_product, Finset.mem_sdiff,
+      simp only [crossPairs, Finset.product_eq_sprod, Finset.mem_product, Finset.mem_sdiff,
         Finset.mem_univ, true_and] at hp
       have hx := hp.1
       simp only [cherryQuery, cherryPair, Finset.mem_insert, Finset.mem_singleton] at hx
@@ -269,26 +270,32 @@ theorem encoded_margin (S : Dissimilarity R) (A B : R → I → ℝ)
             fin_cases b <;> simp_all [cherryQuery, cherryPair]
           subst b
           exact hvals.2.1.ge
-        · rw [encoded_external S A B λ r t hrt 0 b]
+        · change rowMax B weights r ≤ tropical U weights (r, 0) (t, b)
+          unfold U
+          rw [encoded_external S A B weights r t hrt 0 b]
           apply finiteMax_le
           intro j
-          have hj := le_finiteMax λ j
+          have hj := le_finiteMax weights j
           have hb := hB r t hrt j
-          change λ j + B r j ≤ S r t + finiteMax λ
+          change weights j + B r j ≤ S r t + finiteMax weights
           linarith
       · by_cases hrt : r = t
         · subst t
           have hb2 : b = 2 := by
             fin_cases b <;> simp_all [cherryQuery, cherryPair]
           subst b
+          change rowMax B weights r ≤ tropical U weights (r, 1) (r, 2)
+          unfold U
           rw [hvals.2.2]
           exact le_max_right _ _
-        · rw [encoded_external S A B λ r t hrt 1 b]
+        · change rowMax B weights r ≤ tropical U weights (r, 1) (t, b)
+          unfold U
+          rw [encoded_external S A B weights r t hrt 1 b]
           apply finiteMax_le
           intro j
-          have hj := le_finiteMax λ j
+          have hj := le_finiteMax weights j
           have hb := hB r t hrt j
-          change λ j + B r j ≤ S r t + finiteMax λ
+          change weights j + B r j ≤ S r t + finiteMax weights
           linarith
   unfold separation
   rw [hmin, hh]
@@ -296,44 +303,44 @@ theorem encoded_margin (S : Dissimilarity R) (A B : R → I → ℝ)
 theorem encoded_joint_iff (S : Dissimilarity R) (A B : R → I → ℝ)
     (hS : ∀ r s, S r s = S s r)
     (hB : ∀ r s, r ≠ s → ∀ j, B r j ≤ S r s) :
-    (∃ λ, ∀ r, IsClade
-      (tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ)
-      (cherryPair r)) ↔ ∃ λ, StrictMatrix A B λ := by
+    (∃ weights, ∀ r, IsClade
+      (tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights)
+      (cherryPair r)) ↔ ∃ weights, StrictMatrix A B weights := by
   constructor
-  · rintro ⟨λ, hλ⟩
-    refine ⟨λ, fun r => ?_⟩
+  · rintro ⟨weights, weightCondition⟩
+    refine ⟨weights, fun r => ?_⟩
     have hg := (clade_iff_positive_separation _ (cherryQuery r).hasPair
-      (cherryQuery r).proper).mp (hλ r)
-    rw [encoded_margin S A B hS hB λ r] at hg
+      (cherryQuery r).proper).mp (weightCondition r)
+    rw [encoded_margin S A B hS hB weights r] at hg
     linarith
-  · rintro ⟨λ, hλ⟩
-    refine ⟨λ, fun r => ?_⟩
+  · rintro ⟨weights, weightCondition⟩
+    refine ⟨weights, fun r => ?_⟩
     apply (clade_iff_positive_separation _ (cherryQuery r).hasPair (cherryQuery r).proper).mpr
-    rw [encoded_margin S A B hS hB λ r]
-    exact sub_pos.mpr (hλ r)
+    rw [encoded_margin S A B hS hB weights r]
+    exact sub_pos.mpr (weightCondition r)
 
 theorem encoded_topology_iff (S : Dissimilarity R) (A B : R → I → ℝ)
-    (hB : ∀ r s, r ≠ s → ∀ j, B r j < S r s) (λ : I → ℝ) :
+    (hB : ∀ r s, r ≠ s → ∀ j, B r j < S r s) (weights : I → ℝ) :
     MatchesBlockTopology S
-      (tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) λ) ↔
-      StrictMatrix A B λ := by
+      (tropical (fun j => blockMetric S (fun r => A r j) (fun r => B r j)) weights) ↔
+      StrictMatrix A B weights := by
   constructor
   · rintro ⟨L, _, ht⟩ r
-    have hv := encoded_pair_values S A B λ r
+    have hv := encoded_pair_values S A B weights r
     have hr := (ht r).1
     rwa [hv.1, hv.2.1] at hr
   · intro h
-    refine ⟨finiteMax λ, encoded_external S A B λ, ?_⟩
+    refine ⟨finiteMax weights, encoded_external S A B weights, ?_⟩
     intro r
-    have hv := encoded_pair_values S A B λ r
+    have hv := encoded_pair_values S A B weights r
     rw [hv.1, hv.2.1, hv.2.2]
     refine ⟨h r, max_eq_right (h r).le, ?_⟩
     intro s hrs
     apply (finiteMax_lt_iff _ _).mpr
     intro j
-    have hj := le_finiteMax λ j
+    have hj := le_finiteMax weights j
     have hb := hB r s hrs j
-    change λ j + B r j < S r s + finiteMax λ
+    change weights j + B r j < S r s + finiteMax weights
     linarith
 
 theorem integer_binary_encoding {q : ℕ} (A B : Fin q → I → ℤ)
@@ -344,9 +351,9 @@ theorem integer_binary_encoding {q : ℕ} (A B : Fin q → I → ℤ)
     (∀ j, IsUltrametric (integerBlocks A B W ε j) ∧
       NoEquilateral (integerBlocks A B W ε j) ∧
       ∀ x y, x ≠ y → 0 < integerBlocks A B W ε j x y) ∧
-    ((∃ λ, MatrixMargin (fun r j => (A r j : ℝ)) (fun r j => (B r j : ℝ)) 0 λ) ↔
-      ∃ λ, MatchesBlockTopology (combSkeleton q (2 * (W : ℝ) + 3))
-        (tropical (integerBlocks A B W ε) λ)) := by
+    ((∃ weights, MatrixMargin (fun r j => (A r j : ℝ)) (fun r j => (B r j : ℝ)) 0 weights) ↔
+      ∃ weights, MatchesBlockTopology (combSkeleton q (2 * (W : ℝ) + 3))
+        (tropical (integerBlocks A B W ε) weights)) := by
   classical
   let A' : Fin q → I → ℝ := fun r j => (A r j : ℝ) - ε + ((W : ℝ) + 1)
   let B' : Fin q → I → ℝ := fun r j => (B r j : ℝ) + ((W : ℝ) + 1)
@@ -385,34 +392,34 @@ theorem integer_binary_encoding {q : ℕ} (A B : Fin q → I → ℤ)
   · have hc : ((Fintype.card I : ℝ) + (Fintype.card (Fin q) : ℝ)) * ε < 1 := by
       simpa only [Fintype.card_fin] using hsmall
     rw [weak_integer_iff_strict A B ε hε hc]
-    have hshift : ∀ λ, StrictMatrix (fun r j => (A r j : ℝ) - ε)
-        (fun r j => (B r j : ℝ)) λ ↔ StrictMatrix A' B' λ := by
-      intro λ
+    have hshift : ∀ weights, StrictMatrix (fun r j => (A r j : ℝ) - ε)
+        (fun r j => (B r j : ℝ)) weights ↔ StrictMatrix A' B' weights := by
+      intro weights
       unfold StrictMatrix
       constructor <;> intro h r
-      · have ha := rowMax_shift (fun r j => (A r j : ℝ) - ε) λ r ((W : ℝ) + 1)
-        have hb := rowMax_shift (fun r j => (B r j : ℝ)) λ r ((W : ℝ) + 1)
-        change rowMax A' λ r < rowMax B' λ r
-        change rowMax A' λ r = _ at ha
-        change rowMax B' λ r = _ at hb
+      · have ha := rowMax_shift (fun r j => (A r j : ℝ) - ε) weights r ((W : ℝ) + 1)
+        have hb := rowMax_shift (fun r j => (B r j : ℝ)) weights r ((W : ℝ) + 1)
+        change rowMax A' weights r < rowMax B' weights r
+        change rowMax A' weights r = _ at ha
+        change rowMax B' weights r = _ at hb
         rw [ha, hb]
-        exact add_lt_add_right (h r) _
-      · have ha := rowMax_shift (fun r j => (A r j : ℝ) - ε) λ r ((W : ℝ) + 1)
-        have hb := rowMax_shift (fun r j => (B r j : ℝ)) λ r ((W : ℝ) + 1)
+        exact add_lt_add_left (h r) _
+      · have ha := rowMax_shift (fun r j => (A r j : ℝ) - ε) weights r ((W : ℝ) + 1)
+        have hb := rowMax_shift (fun r j => (B r j : ℝ)) weights r ((W : ℝ) + 1)
         have hr := h r
-        change rowMax A' λ r = _ at ha
-        change rowMax B' λ r = _ at hb
+        change rowMax A' weights r = _ at ha
+        change rowMax B' weights r = _ at hb
         rw [ha, hb] at hr
         linarith
-    have htop : ∀ λ, MatchesBlockTopology S (tropical (integerBlocks A B W ε) λ) ↔
-        StrictMatrix A' B' λ := by
-      intro λ
+    have htop : ∀ weights, MatchesBlockTopology S (tropical (integerBlocks A B W ε) weights) ↔
+        StrictMatrix A' B' weights := by
+      intro weights
       exact encoded_topology_iff S A' B'
-        (fun r s hrs j => (hB' r j).2.trans_le (hSH r s hrs)) λ
+        (fun r s hrs j => (hB' r j).2.trans_le (hSH r s hrs)) weights
     constructor
-    · rintro ⟨λ, hλ⟩
-      exact ⟨λ, (htop λ).mpr ((hshift λ).mp hλ)⟩
-    · rintro ⟨λ, hλ⟩
-      exact ⟨λ, (hshift λ).mpr ((htop λ).mp hλ)⟩
+    · rintro ⟨weights, weightCondition⟩
+      exact ⟨weights, (htop weights).mpr ((hshift weights).mp weightCondition)⟩
+    · rintro ⟨weights, weightCondition⟩
+      exact ⟨weights, (hshift weights).mpr ((htop weights).mp weightCondition)⟩
 
 end CladeClosure

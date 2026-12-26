@@ -30,7 +30,7 @@ theorem local_estimate {X : Type v} [PseudoMetricSpace X] (n : ℕ)
   have hcost : (∑ i, (c i + dist m (y i))) ≤
       (∑ i, c i) + (∑ i, dist m (r i)) + (∑ i, dist (y i) (r i)) := by
     have h := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin (n + 2))))
-      (fun i _ => add_le_add_left
+      (fun i _ => add_le_add_right
         (show dist m (y i) ≤ dist m (r i) + dist (y i) (r i) by
           simpa only [dist_comm (r i) (y i)] using dist_triangle m (r i) (y i)) (c i))
     simpa only [Finset.sum_add_distrib, add_assoc] using h
@@ -77,17 +77,17 @@ theorem sample_bound (p : ℕ) (hM : MedianSpec p ℓ M) (t : Tree L X)
     (hu : Unique t) (hp : DegreeBound p t) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (sample ℓ M t).expect (objective ℓ t a b) ≤ bound ℓ t a b := by
   induction t generalizing a b with
-  | leaf i => simp [sample, objective, cost, rootLabel, rootReference, bound]
+  | leaf i => simp [sample, Law.pure, Law.expect, objective, cost, rootLabel, rootReference, bound]
   | node x n kids ih =>
     let q : ℝ := 1 + (a + b) / (n + 2)
     have hq : 0 ≤ q := by dsimp [q]; positivity
     let P := Law.pi (fun i => sample ℓ M (kids i))
     let Q := fun z : (i : Fin (n + 2)) → Sample (kids i) =>
-      Law.uniform (fun i => ((z i).1,
-        (M (representativeSet z), fun j => (z j).2)) : Sample (.node x n kids))
+      Law.uniform (fun i => (((z i).1,
+        (M (representativeSet z), fun j => (z j).2)) : Sample (.node x n kids)))
     change (P.bind Q).expect (objective ℓ (.node x n kids) a b) ≤
       ∑ i, (q * dist x (rootReference ℓ (kids i)) + bound ℓ (kids i) 1 q)
-    rw [Law.expect_bind]
+    refine (Law.expect_bind P Q (objective ℓ (.node x n kids) a b)).le.trans ?_
     calc
       P.expect (fun z => (Q z).expect (objective ℓ (.node x n kids) a b)) ≤
           P.expect (fun z => ∑ i,
@@ -104,15 +104,16 @@ theorem sample_bound (p : ℕ) (hM : MedianSpec p ℓ M) (t : Tree L X)
           (fun i => rootLabel ℓ (kids i) (z i).2)
           (fun i => ℓ (z i).1) (fun i => cost ℓ (kids i) (z i).2) a b ha hb hmed
         simpa only [Q, Law.uniform, Law.expect, objective, cost, rootLabel,
-          rootReference, q, one_mul] using hlocal
+          rootReference, q, one_mul, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two] using hlocal
       _ = ∑ i, (sample ℓ M (kids i)).expect
           (fun z => q * dist x (rootReference ℓ (kids i)) + objective ℓ (kids i) 1 q z) :=
-        Law.expect_pi_sum _ _
+        Law.expect_pi_sum (fun i => sample ℓ M (kids i))
+          (fun i z => q * dist x (rootReference ℓ (kids i)) + objective ℓ (kids i) 1 q z)
       _ ≤ ∑ i, (q * dist x (rootReference ℓ (kids i)) + bound ℓ (kids i) 1 q) := by
         apply Finset.sum_le_sum
         intro i _
         simp only [Law.expect_add, Law.expect_const]
-        exact add_le_add_left (ih i (hu.1 i) (hp.2 i) 1 q (by norm_num) hq) _
+        exact add_le_add_right (ih i (hu.1 i) (hp.2 i) 1 q (by norm_num) hq) _
 
 /-- Constructive existence by finite averaging: a legal source-candidate labeling
 has cost at most the topology-dependent weighted reference cost. -/
@@ -295,9 +296,9 @@ theorem path_coefficient_envelope (d : ℕ) (hd : 2 ≤ d) (ds : List ℕ)
     calc
       pathCoefficient (k :: ds) = 1 + (1 + pathCoefficient ds) / k := rfl
       _ ≤ 1 + (1 + pathCoefficient ds) / d :=
-        add_le_add_left (div_le_div_of_nonneg_left hnum hdpos hdkreal) 1
+        add_le_add_right (div_le_div_of_nonneg_left hnum hdpos hdkreal) 1
       _ ≤ coefficientStep d (((d + 1 : ℝ) - 2 / (d : ℝ) ^ ds.length) / (d - 1)) :=
-        add_le_add_left (div_le_div_of_nonneg_right (add_le_add_left hi 1) hdpos.le) 1
+        add_le_add_right (div_le_div_of_nonneg_right (add_le_add_right hi 1) hdpos.le) 1
       _ = ((d + 1 : ℝ) - 2 / (d : ℝ) ^ (k :: ds).length) / (d - 1) := by
         rw [coefficient_envelope_step d ds.length hd]
         rfl

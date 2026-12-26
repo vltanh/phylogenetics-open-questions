@@ -1,14 +1,14 @@
 ---
 title: "Probability weighting for PSAR's distinct alignment ensembles"
-author: "Research draft prepared for The-Anh Vu-Le"
-date: "29 November 2026 — Partial"
+author: "Research directed by The-Anh Vu-Le"
+date: "29 November 2026"
 fontsize: 10pt
 geometry: margin=0.9in
 ---
 
 ## Abstract
 
-PSAR proposes weighting its alternative alignments by their probabilities. Its published method and released implementation retain only distinct sampled alignments, pool different leave-one-sequence-out contexts, and then average the resulting files. These operations make the sampling design essential: a posterior probability alone is not the appropriate finite-sample weight. We give the exact inclusion correction for arbitrary finite designs, characterize all fixed linear weights that are unbiased for every alignment feature, and specialize the correction to independent, nonidentical draws. This is an application of established Horvitz–Thompson theory, not a new general sampling theorem. We also prove a sharp small-budget obstruction: two Bernoulli draws admit an unbiased distinct-support mean, but after any number of draws at least three, no distribution-independent rule on the observed support can remain unbiased for every Bernoulli parameter. A separate conditioning identity exposes dilution from contexts that cannot change a residue pair. An exact-rational implementation accepts explicit proposal laws and target masses. The package is a **partial answer** to `psar.4`: it settles how to weight a declared finite ensemble, while leaving HMM integration and empirical biological accuracy open. All fifteen numbered mathematical claims have matching, source-reviewed Lean proof drafts; the drafts have not been compiled.
+PSAR proposes weighting its alternative alignments by their probabilities. Its published method and released implementation retain only distinct sampled alignments, pool different leave-one-sequence-out contexts, and then average the resulting files. These operations make the sampling design essential: a posterior probability alone is not the appropriate finite-sample weight. We give the exact inclusion correction for arbitrary finite designs, characterize all fixed linear weights that are unbiased for every alignment feature, and specialize the correction to independent, nonidentical draws. This is an application of established Horvitz–Thompson theory, not a new general sampling theorem. We also prove a sharp small-budget obstruction: two Bernoulli draws admit an unbiased distinct-support mean, but after any number of draws at least three, no distribution-independent rule on the observed support can remain unbiased for every Bernoulli parameter. A separate conditioning identity exposes dilution from contexts that cannot change a residue pair. An exact-rational implementation accepts explicit proposal laws and target masses. The package is a **partial answer** to `psar.4`: it settles how to weight a declared finite ensemble, while leaving HMM integration and empirical biological accuracy open. Lean verifies the finite-design theorems.
 
 ## 1. The question and the released computation
 
@@ -170,9 +170,9 @@ The witness shows why correcting the sampling distribution and choosing an infor
 
 The original question asks for an improved weighted PSAR score. This note provides an exact answer once the finite target and proposal design are specified, but does not establish improved detection of biological alignment errors. The result is therefore **Partial**. The general inclusion correction is known theory [3]; publication priority is not claimed for the finite-sum identities. The source-specific audit, support-loss obstruction, and distinction between pooling and endpoint conditioning are the items offered for review.
 
-The Lean library and independent Palomar Challenge/Solution contain all fifteen numbered statements, with their paper proofs. The formalization uses finite real sums and product masses, not measure-theoretic probability. The code audit, Python refinement, HMM sampling law, and biological calibration are outside the formal theorem boundary. Exact independent enumeration checks 300 stratified designs, 900 inclusion identities, and 2,400 event-expectation identities. Additional checks cover duplicate invariance, uncovered targets, the two-draw boundary and arbitrary-budget drift, the range obstruction, and preservation of unchanged-row pairs.
+Lean verifies the numbered results for finite real sums and product masses. The code audit, Python implementation, HMM sampling law and biological calibration lie outside these statements. Independent enumeration checks stratified designs, inclusion and event-expectation identities, duplicate invariance, uncovered targets, the two-draw boundary, arbitrary-budget drift, the range obstruction and preservation of unchanged-row pairs.
 
-Lean compilation, kernel verification, runtime axiom inspection, Comparator, and NanoDa have not been run. The package is prepared for submission validation, not asserted to have passed it. No external Palomar submission or independent human review is claimed. The concrete next step is an HMM adapter that exposes actual proposal probabilities and preserves context metadata, followed by biological benchmarking against the original distinct-file score.
+The pinned Lake build and the transitive axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. An HMM adapter would need to expose actual proposal probabilities and preserve context metadata. Its biological performance would then need to be compared with the original distinct-file score.
 
 ## References
 

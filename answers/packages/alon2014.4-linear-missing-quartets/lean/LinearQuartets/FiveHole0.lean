@@ -1,11 +1,15 @@
 module
 public import LinearQuartets.Certificate
 
-@[expose] public section
+public section
 namespace LinearQuartets
 open Finset
 set_option autoImplicit false
-def FiveHole0Constraints : Finset (Finset (Fin 5)) := {{1,2,3},{1,2,4},{1,3,4},{2,3,4}}
+
+private def domain : Finset (Fin 5) := {1,2,3,4}
+@[expose] def FiveHole0Constraints : Finset (Finset (Fin 5)) := triples ({1,2,3,4} : Finset (Fin 5))
+private def allow (S : Finset (Fin 5)) : Bool := decide (S ⊆ domain ∧ S.card = 3)
+
 private def c0 : Certificate 5 15 := .leaf 0
 private def c1 : Certificate 5 15 := .bad {1,3,4}
 private def c2 : Certificate 5 15 := .bad {1,3,4}
@@ -79,10 +83,38 @@ private def c69 : Certificate 5 15 := .split 4 c66 c67 c68
 private def c70 : Certificate 5 15 := .split 3 c64 c65 c69
 private def c71 : Certificate 5 15 := .split 2 c56 c63 c70
 private def c72 : Certificate 5 15 := .split 1 c27 c49 c71
+
 def FiveHole0Certificate : Certificate 5 15 := c72
-set_option maxRecDepth 100000 in
+
+private def p72 : Fin 5 → Option (Fin 3) := fun _ => none
+private def p27 : Fin 5 → Option (Fin 3) := Function.update p72 1 (some 0)
+set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
+private theorem checked27 : checkCertificateUsing fiveRows domain allow p27 c27 = true := by
+  decide +kernel
+
+private def p49 : Fin 5 → Option (Fin 3) := Function.update p72 1 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked49 : checkCertificateUsing fiveRows domain allow p49 c49 = true := by
+  decide +kernel
+
+private def p71 : Fin 5 → Option (Fin 3) := Function.update p72 1 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked71 : checkCertificateUsing fiveRows domain allow p71 c71 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked72 : checkCertificateUsing fiveRows domain allow p72 c72 = true := by
+  change (checkCertificateUsing fiveRows domain allow p27 c27 && checkCertificateUsing fiveRows domain allow p49 c49 && checkCertificateUsing fiveRows domain allow p71 c71) = true
+  simp only [checked27, checked49, checked71] <;> rfl
+
 theorem FiveHole0_checked :
     checkCertificate fiveRows {1,2,3,4} FiveHole0Constraints
-      (fun _ => none) FiveHole0Certificate = true := by decide +kernel
+      (fun _ => none) FiveHole0Certificate = true := by
+  rw [FiveHole0Constraints, checkCertificate_triples]
+  exact checked72
+
 end LinearQuartets

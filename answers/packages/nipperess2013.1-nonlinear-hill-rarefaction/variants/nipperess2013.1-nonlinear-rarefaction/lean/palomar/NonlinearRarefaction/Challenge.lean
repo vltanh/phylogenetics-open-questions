@@ -105,15 +105,15 @@ namespace NonlinearRarefactionChallenge
 variable {α : Type}
 
 /- Lemma 1. Intentional statement-only placeholder. -/
-theorem card_obs (t : Tree α) : Fintype.card (Obs t) = population t := by
+theorem card_obs (t : NonlinearRarefaction.Tree α) : Fintype.card (Obs t) = population t := by
   sorry
 
 /- Lemma 1. Intentional statement-only placeholder. -/
-theorem card_samples (t : Tree α) (m : ℕ) : (samples t m).card = (population t).choose m := by
+theorem card_samples (t : NonlinearRarefaction.Tree α) (m : ℕ) : (samples t m).card = (population t).choose m := by
   sorry
 
 /- Lemma 1. Intentional statement-only placeholder. -/
-theorem samples_nonempty (t : Tree α) {m : ℕ} (hm : m ≤ population t) :
+theorem samples_nonempty (t : NonlinearRarefaction.Tree α) {m : ℕ} (hm : m ≤ population t) :
     (samples t m).Nonempty := by
   sorry
 
@@ -128,36 +128,36 @@ theorem subsetSum_tip (f : α → ℕ → ℝ) (a : α) (n m : ℕ) :
   sorry
 
 /- Lemma 2. Intentional statement-only placeholder. -/
-theorem subsetSum_fork (f : α → ℕ → ℝ) (a : α) (l r : Tree α) (m : ℕ) :
+theorem subsetSum_fork (f : α → ℕ → ℝ) (a : α) (l r : NonlinearRarefaction.Tree α) (m : ℕ) :
     subsetSum f (.fork a l r) m =
       f a m * ∑ i ∈ Finset.range (m + 1), subsetSum f l i * subsetSum f r (m - i) := by
   sorry
 
 /- Theorem 3. Intentional statement-only placeholder. -/
-theorem dp_correct (f : α → ℕ → ℝ) (t : Tree α) (m : ℕ) :
+theorem dp_correct (f : α → ℕ → ℝ) (t : NonlinearRarefaction.Tree α) (m : ℕ) :
     dp f t m = ∑ S ∈ samples t m, weight f t S := by
   sorry
 
 /- Theorem 3. Intentional statement-only placeholder. -/
-theorem average_product (f : α → ℕ → ℝ) (t : Tree α) (m : ℕ) :
+theorem average_product (f : α → ℕ → ℝ) (t : NonlinearRarefaction.Tree α) (m : ℕ) :
     average (samples t m) (weight f t) = dp f t m / (population t).choose m := by
   sorry
 
 /- Lemma 4. Intentional statement-only placeholder. -/
-theorem clock_lineage (ell : α → ℝ) (t : Tree α) (T : ℝ) (h : Clock ell t T)
+theorem clock_lineage (ell : α → ℝ) (t : NonlinearRarefaction.Tree α) (T : ℝ) (h : Clock ell t T)
     (S : Finset (Obs t)) :
     score (fun a k => ell a * (k : ℝ)) t S = T * (S.card : ℝ) := by
   sorry
 
 /- Theorem 5. Intentional statement-only placeholder. -/
-theorem weight_exp_score (g : α → ℕ → ℝ) (t : Tree α) (s : ℝ)
+theorem weight_exp_score (g : α → ℕ → ℝ) (t : NonlinearRarefaction.Tree α) (s : ℝ)
     (S : Finset (Obs t)) :
     weight (fun a k => Real.exp (s * g a k)) t S = Real.exp (s * score g t S) := by
   sorry
 
 /- Theorem 5. Intentional statement-only placeholder. -/
 theorem exact_moment (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (s : ℝ) :
+    (t : NonlinearRarefaction.Tree α) (s : ℝ) :
     moment ell T m t s = momentDP ell T m t s := by
   sorry
 
@@ -168,20 +168,20 @@ theorem variance_eq {β : Type*} (U : Finset β) (hU : U.Nonempty) (X : β → �
 
 /- Lemma 6. Intentional statement-only placeholder. -/
 theorem exact_variance (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t) :
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t) :
     variance (samples t m) (pdOne ell T m t) =
       momentDP ell T m t 2 - (momentDP ell T m t 1) ^ 2 := by
   sorry
 
 /- Theorem 7. Intentional statement-only placeholder. -/
 theorem profile_le_mean (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t) :
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t) :
     transformedProfile ell T m t ≤ average (samples t m) (pdOne ell T m t) := by
   sorry
 
 /- Theorem 7. Intentional statement-only placeholder. -/
 theorem profile_eq_mean_iff (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t) :
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t) :
     transformedProfile ell T m t = average (samples t m) (pdOne ell T m t) ↔
       ∀ ⦃S⦄, S ∈ samples t m → ∀ ⦃R⦄, R ∈ samples t m →
         score (entropyTerm ell T m) t S = score (entropyTerm ell T m) t R := by
@@ -189,14 +189,14 @@ theorem profile_eq_mean_iff (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
 
 /- Theorem 7. Intentional statement-only placeholder. -/
 theorem profile_lt_mean (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t)
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t)
     (S R : Finset (Obs t)) (hS : S ∈ samples t m) (hR : R ∈ samples t m)
     (hne : score (entropyTerm ell T m) t S ≠ score (entropyTerm ell T m) t R) :
     transformedProfile ell T m t < average (samples t m) (pdOne ell T m t) := by
   sorry
 
 /- Proposition 8. Intentional statement-only placeholder. -/
-theorem operation_bound (t : Tree α) (m : ℕ) :
+theorem operation_bound (t : NonlinearRarefaction.Tree α) (m : ℕ) :
     operationBudget m t ≤ 4 * nodeCount t * (m + 1) ^ 2 := by
   sorry
 

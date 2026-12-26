@@ -70,10 +70,10 @@ def candidates (M : Model) (τ : ℚ) : Finset Endpoint :=
 def Feasible (M : Model) (τ : ℚ) (E : Finset Endpoint)
     (C : Endpoint → Finset ℕ) : Prop :=
   (∀ e ∈ E, Valid M e (C e) ∧ τ ≤ score M (C e)) ∧
-  E.Pairwise (Separated M)
+  (↑E : Set Endpoint).Pairwise (Separated M)
 
 def Packed (M : Model) (τ : ℚ) (E : Finset Endpoint) : Prop :=
-  E ⊆ candidates M τ ∧ E.Pairwise (Separated M)
+  E ⊆ candidates M τ ∧ (↑E : Set Endpoint).Pairwise (Separated M)
 
 def planScore (M : Model) (E : Finset Endpoint)
     (C : Endpoint → Finset ℕ) : ℚ := ∑ e ∈ E, score M (C e)
@@ -85,7 +85,7 @@ def retained (E : Finset Endpoint) (C : Endpoint → Finset ℕ) : Finset ℕ :=
   E.biUnion C
 
 def packingFamily (M : Model) (τ : ℚ) : Finset (Finset Endpoint) :=
-  (candidates M τ).powerset.filter (fun E => E.Pairwise (Separated M))
+  (candidates M τ).powerset.filter (fun E => (↑E : Set Endpoint).Pairwise (Separated M))
 
 def optimalPacking (M : Model) (τ : ℚ) : Finset Endpoint :=
   if h : (packingFamily M τ).Nonempty then
@@ -116,10 +116,10 @@ def rankUpper (e : Endpoint) : ℕ := e.2
 
 /-- Each genome gives a relaxation of the joint interval packing. -/
 def ReferencePacked (E : Finset Endpoint) : Prop :=
-  E.Pairwise (fun e f => e.2 < f.1 ∨ f.2 < e.1)
+  (↑E : Set Endpoint).Pairwise (fun e f => e.2 < f.1 ∨ f.2 < e.1)
 
 def GenomePacked (M : Model) (j : Fin M.g) (E : Finset Endpoint) : Prop :=
-  E.Pairwise (fun e f => upper M j e < lower M j f ∨ upper M j f < lower M j e)
+  (↑E : Set Endpoint).Pairwise (fun e f => upper M j e < lower M j f ∨ upper M j f < lower M j e)
 
 def triangularEndpoints (n : ℕ) : Finset Endpoint :=
   (Finset.range n).biUnion (fun b => (Finset.range (b + 1)).image (fun a => (a, b)))
@@ -382,6 +382,7 @@ theorem insert_last {M : Model} {a p b : ℕ} {C : Finset ℕ}
   have hn : b ∉ C := by
     intro h
     have hh := hC.2.2.2.1 b h
+    have hpb_lt := hpb.1
     omega
   refine ⟨⟨?_, Finset.mem_insert_of_mem hC.2.1, by simp, ?_, ?_⟩, ?_⟩
   · intro x hx
@@ -394,17 +395,19 @@ theorem insert_last {M : Model} {a p b : ℕ} {C : Finset ℕ}
     · have hh := hC.2.2.2.1 x hx
       exact ⟨hh.1, le_trans hh.2 (le_of_lt hpb.1)⟩
   · intro x hx y hy hxy
-    rcases Finset.mem_insert.mp hx with rfl | hx
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · omega
-      · have hh := hC.2.2.2.1 y hy
-        omega
-    · rcases Finset.mem_insert.mp hy with rfl | hy
-      · have hxp := (hC.2.2.2.1 x hx).2
-        rcases lt_or_eq_of_le hxp with hlt | rfl
-        · exact before_trans (hC.2.2.2.2 x hx p hC.2.2.1 hlt) hpb
-        · exact hpb
-      · exact hC.2.2.2.2 x hx y hy hxy
+    have hpb_lt := hpb.1
+    by_cases hyb : y = b
+    · subst y
+      have hxC := (Finset.mem_insert.mp hx).resolve_left (ne_of_lt hxy)
+      have hxp := (hC.2.2.2.1 x hxC).2
+      rcases lt_or_eq_of_le hxp with hlt | heq
+      · exact before_trans (hC.2.2.2.2 x hxC p hC.2.2.1 hlt) hpb
+      · simpa only [heq] using hpb
+    · have hyC := (Finset.mem_insert.mp hy).resolve_left hyb
+      have hyle := (hC.2.2.2.1 y hyC).2
+      have hxb : x ≠ b := by omega
+      have hxC := (Finset.mem_insert.mp hx).resolve_left hxb
+      exact hC.2.2.2.2 x hxC y hyC hxy
   · simp [score, hn]
 
 /-- Feasibility does not require enumerating the finite support family. -/
@@ -510,7 +513,7 @@ theorem stepValue_congr {M : Model} {D F : Endpoint → ℚ} {a b : ℕ}
     exact h
   unfold stepValue
   split_ifs with hn
-  · rw [himage]
+  · simp [himage]
   · rfl
 
 /-- Any table computed from the stated base and predecessor recurrence is exact. -/
@@ -520,7 +523,7 @@ theorem recurrence_unique {M : Model} {D : Endpoint → ℚ}
   intro a b
   revert a
   induction b using Nat.strong_induction_on with
-  | h b ih =>
+  | ind b ih =>
       intro a h
       have hv := value_recurrence M a b h
       have hd := hD a b h
@@ -540,10 +543,7 @@ theorem preprocessing_loop_count (n g : ℕ) :
     ((Finset.range n) ×ˢ (Finset.range n)).card = n * n ∧
     ((Finset.range n) ×ˢ ((Finset.range n) ×ˢ (Finset.range n))).card = n ^ 3 ∧
     ((Finset.range g) ×ˢ ((Finset.range n) ×ˢ (Finset.range n))).card = g * n ^ 2 := by
-  simp only [Finset.card_product, Finset.card_range]
-  constructor
-  · rfl
-  · constructor <;> ring
+  simp [Finset.card_product, pow_succ, Nat.mul_assoc]
 
 end
 end EndpointAnchoringChallenge
@@ -604,7 +604,7 @@ theorem coarsening_preserves_threshold {M : Model} {τ : ℚ}
 
 theorem triangular_card (n : ℕ) :
     2 * (triangularEndpoints n).card = n * (n + 1) := by
-  have hc : (triangularEndpoints n).card = ∑ b ∈ Finset.range n, b + 1 := by
+  have hc : (triangularEndpoints n).card = ∑ b ∈ Finset.range n, (b + 1) := by
     unfold triangularEndpoints
     rw [Finset.card_biUnion]
     · apply Finset.sum_congr rfl
@@ -621,6 +621,7 @@ theorem triangular_card (n : ℕ) :
       apply hbc
       exact congrArg Prod.snd (he.trans hf.symm)
   rw [hc]
+  clear hc
   induction n with
   | zero => simp
   | succ n ih =>
@@ -677,7 +678,7 @@ theorem lower_sampled {M : Model} {e : Endpoint} (he : HasBlock M e)
 theorem interval_cliques_iff {ι : Type*} [DecidableEq ι]
     (E : Finset ι) (points : Finset ℤ) (lo hi : ι → ℤ)
     (hvalid : ∀ e ∈ E, lo e ≤ hi e) (hsampled : ∀ e ∈ E, lo e ∈ points) :
-    E.Pairwise (fun e f => hi e < lo f ∨ hi f < lo e) ↔
+    (↑E : Set ι).Pairwise (fun e f => hi e < lo f ∨ hi f < lo e) ↔
     ∀ p ∈ points, (E.filter (fun e => lo e ≤ p ∧ p ≤ hi e)).card ≤ 1 := by
   constructor
   · intro h p hp

@@ -12,7 +12,11 @@ import all JointSupport.Solution
 open Lean Elab Command
 namespace JointSupportAudit
 meta def targets : List Name :=
-  [``JointSupportChallenge.extend_old_mean,
+  [``JointSupportChallenge.edge_reorder,
+   ``JointSupportChallenge.edge_histogram,
+   ``JointSupportChallenge.compressed_step,
+   ``JointSupportChallenge.support_accuracy,
+   ``JointSupportChallenge.extend_old_mean,
    ``JointSupportChallenge.extend_indicator_mean,
    ``JointSupportChallenge.extend_marginal,
    ``JointSupportChallenge.extend_old_covariance,
@@ -59,6 +63,6 @@ elab "#joint_support_audit" : command => do
     unless (env.find? name).isSome do throwError "Missing target {name}"
     let axioms ← liftCoreM <| collectAxioms name
     logInfo m!"{name}: {axioms}"
-  logInfo m!"Checked {checked} declarations; only standard axioms."
+  logInfo m!"Checked {checked} declarations for standard axiom dependencies."
 end JointSupportAudit
 #joint_support_audit

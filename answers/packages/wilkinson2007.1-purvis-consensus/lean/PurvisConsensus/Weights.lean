@@ -4,7 +4,7 @@ namespace PurvisConsensus
 
 theorem weighted_target (a b c : ℝ) : weightedScore a b c target = 6*a+5*b+6*c := by
   have hc := concrete_costs.1
-  simp only [Prod.mk.inj_iff] at hc
+  simp only [Prod.mk.injEq] at hc
   rcases hc with ⟨ha,hb,hc⟩
   simp only [weightedScore,ha,hb,hc]
   norm_num
@@ -116,7 +116,7 @@ theorem competitor_differences (a b c : ℝ) :
     weightedScore a b c (clusters rival)-weightedScore a b c target = f₂ a b c ∧
     weightedScore a b c (clusters inputB)-weightedScore a b c target = f₃ a b c := by
   have hs := concrete_costs
-  simp only [Prod.mk.inj_iff] at hs
+  simp only [Prod.mk.injEq] at hs
   rcases hs with ⟨⟨h1,h2,h3⟩,⟨h4,h5,h6⟩,⟨h7,h8,h9⟩,
     ⟨h10,h11,h12⟩,⟨h13,h14,h15⟩⟩
   simp only [weightedScore,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15]
@@ -152,7 +152,7 @@ theorem exact_weight_cone (a b c : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 �
 theorem extra_rival_difference (a b c : ℝ) :
     weightedScore a b c (clusters extraRival)-weightedScore a b c target = 2*a := by
   have hc := extra_rival_data.2.2
-  simp only [Prod.mk.inj_iff] at hc
+  simp only [Prod.mk.injEq] at hc
   rcases hc with ⟨h1,h2,h3⟩
   rw [weighted_target]
   simp only [weightedScore,h1,h2,h3]

@@ -54,8 +54,7 @@ theorem discrete_mass_or_le {Ω : Type*} (p : DiscreteLaw Ω) (A B : Ω → Prop
   classical
   have hA := discrete_indicator_summable p A
   have hB := discrete_indicator_summable p B
-  change (∑' ω, if A ω ∨ B ω then p.weight ω else 0) ≤
-    (∑' ω, if A ω then p.weight ω else 0) + (∑' ω, if B ω then p.weight ω else 0)
+  simp only [discreteMass]
   rw [← hA.tsum_add hB]
   apply (discrete_indicator_summable p _).tsum_le_tsum _ (hA.add hB)
   intro ω
@@ -77,23 +76,19 @@ theorem discrete_mass_exists_le {Ω J : Type*} [Fintype J]
     intro j _
     exact discrete_indicator_summable p (A j)
   have ht := Summable.tsum_finsetSum hs
-  change (∑' ω, if ∃ j, A j ω then p.weight ω else 0) ≤
-    ∑ j, ∑' ω, if A j ω then p.weight ω else 0
+  simp only [discreteMass]
   rw [← ht]
   apply (discrete_indicator_summable p _).tsum_le_tsum _ (summable_sum hs)
   intro ω
   by_cases h : ∃ j, A j ω
-  · obtain ⟨j, hj⟩ := h
-    simp only [if_pos ⟨j, hj⟩]
+  · rw [if_pos h]
+    obtain ⟨j, hj⟩ := h
     calc
       p.weight ω = (if A j ω then p.weight ω else 0) := by simp [hj]
-      _ ≤ ∑ i, if A i ω then p.weight ω else 0 := by
-        apply Finset.single_le_sum
-        · intro i _
-          split_ifs
-          · exact p.nonneg ω
-          · exact le_rfl
-        · exact Finset.mem_univ j
+      _ ≤ ∑ i, if A i ω then p.weight ω else 0 :=
+        Finset.single_le_sum (f := fun i => if A i ω then p.weight ω else 0)
+          (fun i _ => by split_ifs <;> first | exact p.nonneg ω | exact le_rfl)
+          (Finset.mem_univ j)
   · simp only [if_neg h]
     exact Finset.sum_nonneg fun i _ => by
       split_ifs
@@ -145,9 +140,9 @@ theorem discrete_union_concentration {Ω J : Type*} [Fintype J]
       discrete_shifted_chebyshev p (X j) (m j) (target j) a s V hs (hbias j) (hV j)
     _ = (Fintype.card J : ℝ) * (V / s ^ 2) := by simp
 
-theorem discrete_mixture_event_bound {Η : Type*} {Σ : Η → Type*}
-    [∀ h, Fintype (Σ h)] (p : DiscreteLaw Η) (q : ∀ h, Law (Σ h))
-    (good : Η → Prop) (A : ∀ h, Σ h → Prop) (b : ℝ) (hb : 0 ≤ b)
+theorem discrete_mixture_event_bound {Η : Type*} {Ξ : Η → Type*}
+    [∀ h, Fintype (Ξ h)] (p : DiscreteLaw Η) (q : ∀ h, Law (Ξ h))
+    (good : Η → Prop) (A : ∀ h, Ξ h → Prop) (b : ℝ) (hb : 0 ≤ b)
     (hgood : ∀ h, good h → mass (q h) (A h) ≤ b) :
     discreteMixtureMass p q A ≤ discreteMass p (fun h => ¬good h) + b := by
   classical
@@ -160,7 +155,7 @@ theorem discrete_mixture_event_bound {Η : Type*} {Σ : Η → Type*}
   have hi := discrete_indicator_summable p (fun h => ¬good h)
   have hc := p.summable.mul_right b
   have hpoint : ∀ h, p.weight h * mass (q h) (A h) ≤
-      (if ¬good h then p.weight h else 0) + p.weight h * b := by
+      (@ite ℝ (¬good h) (Classical.propDecidable _) (p.weight h) 0) + p.weight h * b := by
     intro h
     by_cases hg : good h
     · simpa [hg] using mul_le_mul_of_nonneg_left (hgood h hg) (p.nonneg h)
@@ -169,9 +164,10 @@ theorem discrete_mixture_event_bound {Η : Type*} {Σ : Η → Type*}
       simp only [if_pos hg]
       nlinarith
   calc
-    _ ≤ ∑' h, (if ¬good h then p.weight h else 0) + p.weight h * b :=
+    _ ≤ (∑' h, ((@ite ℝ (¬good h) (Classical.propDecidable _) (p.weight h) 0) + p.weight h * b)) :=
       hL.tsum_le_tsum hpoint (hi.add hc)
     _ = discreteMass p (fun h => ¬good h) + b := by
       rw [hi.tsum_add hc, p.summable.tsum_mul_right, p.total, one_mul]
+      rfl
 
 end CriticalHeight

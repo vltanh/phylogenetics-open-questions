@@ -77,13 +77,10 @@ def rendered():
         "permitted_axioms": ["propext","Quot.sound","Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import LogDetAnomalies.Main\n\n"
-    audit += "\n".join("#print axioms LogDetAnomalies."+x for x in ARGUMENTS)+"\n"
     return {
         TARGET / "Challenge.lean": challenge,
         TARGET / "Solution.lean": solution,
         TARGET / "comparator.json": json.dumps(comparator,indent=2)+"\n",
-        LEAN / "scripts" / "Audit.lean": audit,
     }
 
 

@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\title{Combining singleton nucleotide spectra under equal-input evolution}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Hendy and Penny combined four one-versus-rest nucleotide spectra using a modified Hadamard logarithm. The logarithm can be undefined even at population frequencies for a resolved Jukes--Cantor quartet. Under stationary equal-input evolution we combine the same four recodings before taking logarithms. For each even leaf subset the moments evaluate a single polynomial. Interpolation recovers the edge spectrum through nine leaves if the four interpolation nodes are distinct.
+\end{abstract}
+
+\section{What the four spectra measure}
+
+Let $X$ range over the four nucleotide states. Hendy and Penny's \S7 \cite{HP} treats each site in the $X$/not-$X$ recoding as a split, up to interchanging the two sides. The vector $s_X$ gives the proportions of sites producing the respective splits. With $H$ their Sylvester Hadamard matrix, for an even leaf set $S$ the corresponding entry of $Hs_X$ is
+\[
+ P_X(S)=\E\prod_{u\in S} (1-2\mathbf 1_{x_u=X}).
+\]
+Even cardinality makes the product independent of the order of the two sides. At the population level let $\pi_X$ be the common stationary frequency of $X$. In sample use, the authors plug in its frequency pooled over all taxa. With $\alpha_X=4\pi_X(1-\pi_X)$, their modified log from p.\ 14 is
+\[
+ \operatorname{LN}_{\alpha_X}(p)
+     =\alpha_X\log\left(1+\frac{p-1}{\alpha_X}\right).
+\]
+They use its componentwise values to form $\gamma_X=H^{-1}\operatorname{LN}_{\alpha_X}(Hs_X)$, divide each vector by $-\gamma_X(0)$ when that divisor is nonzero, and average the four normalized vectors before fitting a tree by least squares.
+
+Under the stationary equal-input model each edge $e$ copies its parent's state with probability $q_e\in(0,1]$. Otherwise it redraws a state from the strictly positive distribution $\pi$. Edge choices and redraws are independent, the root is drawn from $\pi$, and sites are independent repetitions. The model includes Jukes--Cantor with uniform $\pi$ \cite{Felsenstein,CS}. Let $t_e=-\log q_e$.
+
+\begin{proposition}\label{p:bad}
+On a resolved Jukes--Cantor quartet with $q_e=1/2$ on all five edges, the even subset of all four leaves has $P_X=55/256$ for each singleton recoding. Each modified log has argument $-3/64$.
+\end{proposition}
+
+\begin{proof}
+Given an internal state, the expected sign at an adjacent leaf is $-1/4$ if the internal state is $X$, and $3/4$ otherwise. Write $m$ for that two-valued conditional mean. For two leaves attached to the same internal vertex the conditional product has expectation $m^2$. When the internal edge copies, the four-sign expectation is $\E m^4=61/256$. When it redraws, it is $(\E m^2)^2=49/256$. Averaging yields $55/256$. Since $\alpha_X=3/4$, the log argument is $(4P_X-1)/3=-3/64$.
+\end{proof}
+
+\section{An interpolation rule}
+
+Retain each edge independently with probability $q_e$. The retained edges form a forest. Conditional on this forest, each component receives one independent label from $\pi$. This is the equal-input random-cluster representation \cite[\S2.3]{CS}. For an even set $S$ of leaves, let $2K_S$ count components meeting $S$ in an odd number of leaves. This count is even since $|S|$ is even. Set
+\[
+ f_S(z)=\sum_{j=0}^{|S|/2}\Pp(K_S=j)z^j,
+ \qquad z_X=(1-2\pi_X)^2 .
+\]
+For each edge $e$, call its cut odd for $S$ when either component of the original tree minus $e$ contains an odd number of elements of $S$. Since $S$ is even this choice does not depend on the side. Let $O(S)$ be the set of such edges.
+
+\begin{theorem}\label{t:main}
+Under the stationary equal-input model, the same four singleton split spectra give
+\[
+ P_X(S)=f_S(z_X),\qquad f_S(1)=1,\qquad
+ f_S(0)=\prod_{e\in O(S)}q_e .
+\]
+If $0$ is one of the nodes $z_X$, read $f_S(0)$ directly. Otherwise let $d$ be the number of distinct $z_X$. For $|S|\le 2d$, evaluate the Lagrange interpolant of the distinct observations and the additional point $(1,1)$ at zero. When the nodes are fixed and distinct after selecting one channel per node, the resulting plug-in value is consistent from independent sites. In particular, four distinct nodes suffice for all even subsets of up to nine leaves.
+\end{theorem}
+
+\begin{proof}
+A component containing an even number of marked leaves contributes sign product one. A component with odd count contributes mean $1-2\pi_X$. Conditional independence across components therefore gives $P_X(S)=\E z_X^{K_S}$. Normalization of forest probabilities gives $f_S(1)=1$.
+
+If all forest components are even, then removing any cut edge separates unions of even components. Thus no odd cut edge was removed. Conversely suppose only even cut edges were removed. Contract each retained component to a vertex, with a parity equal to its marked count modulo two. The removed edges now form a tree on these vertices, and each removed edge has even total parity on each side. A leaf of this contracted tree has even parity. Removing it preserves the parity condition, so by induction every component is even. If there are no removed edges the original component has even parity. Thus the event $K_S=0$ is exactly the retention of all edges of $O(S)$, giving the product formula.
+
+Strictly positive frequencies give $z_X<1$. If $0$ is a node its value is observed. Otherwise the $d+1$ nodes determine the polynomial of degree at most $d$. The interpolating weights at zero are
+\[
+ \lambda_j=\prod_{k\ne j}\frac{-u_k}{u_j-u_k},
+\]
+where $u_j$ runs through the selected $z_X$ and $1$. The empirical moments and pooled frequencies converge almost surely by the strong law for sites. Each weight is a continuous function of the nodes in a neighbourhood of the chosen distinct limits, proving consistency with fixed representatives for the distinct nodes. When a true node is zero, the directly observed empirical parity moment converges to its value at that node. The largest even subset of nine leaves has size eight.
+\end{proof}
+
+\section{Edge spectra and pair distances}
+
+Work on the minimal subtree connecting the taxa. Define the tree spectrum $w$ by $w_e=t_e/2$ at the split induced by each edge and $w_0=-\sum_e t_e/2$. Multiple edges inducing the same split are added. The Hadamard entry on $(S,e)$ is $-1$ precisely for $e\in O(S)$, and the trivial split has entry $+1$. It follows that
+\[
+ (Hw)_S=-\sum_{e\in O(S)}t_e = \log f_S(0).
+\]
+Thus one inverse Hadamard transform of the logged interpolated moments gives $w$ when all the even subsets are covered. The entries $f_S(0)$ are positive at finite edge lengths, so the sample logs are eventually defined almost surely for a fixed tree. A sum-of-path-distance tree estimator can also use only the pair moments. For two leaves $u,v$, $O(\{u,v\})$ is exactly the path joining them. The degree is at most one, hence, for any singleton with $\alpha_X>0$,
+\[
+ f_{\{u,v\}}(0) = 1 + \frac{P_X(\{u,v\})-1}{\alpha_X}.
+\]
+To pool the channels, weight these quantities by $\alpha_X/\sum_Y\alpha_Y$. A pair of different nucleotides is separated by exactly two of the singleton recodings, so the pooled formula simplifies to
+\[
+ 1-\frac{\Pp(x_u\ne x_v)}{1-\sum_X \pi_X^2}.
+\]
+Its negative logarithm is the known equal-input additive distance in retention units. This pairwise route has no leaf-count or distinct-node requirement. On a fixed positive binary tree, consistency of all pair distances implies eventual correct unrooted topology using Atteson's strict neighbor-joining radius \cite{Atteson}.
+
+When the original unnormalized conjugates exist, one can recover each moment as
+\[
+ P_X(S)=1+\alpha_X\left(\exp((H\gamma_X)_S/\alpha_X)-1\right).
+\] Thus the interpolation also combines the four conjugates when their scales are retained. Computing from the split frequencies bypasses the failure in Proposition~\ref{p:bad}. This rule is not an operation on the normalized vectors alone.
+
+\section{Related methods}
+
+Full four-state Fourier inversion under group-based substitutions keeps joint labeled nucleotide pattern information \cite{Four}. It is a different input from four separate singleton recodings. Full-pattern likelihood also uses the joint pattern counts. Covariance calculations for corrected spectra assess sampling error, including correlated components, rather than specifying this pooling rule \cite{Waddell}. The present result uses the equal-input preservation and redraw model, with fixed site rates. It does not rank estimators by finite-sample accuracy or address substitution-type-specific models.
+
+\begin{thebibliography}{9}
+\bibitem{HP} M. D. Hendy and D. Penny. Spectral analysis of phylogenetic data. \emph{J. Classification} 10 (1993), 5--24. \href{https://doi.org/10.1007/BF02638451}{doi:10.1007/BF02638451}.
+\bibitem{Felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{J. Mol. Evol.} 17 (1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{CS} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models. \emph{J. Math. Biol.} 74 (2017), 1107--1138. \href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\bibitem{Atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica} 25 (1999), 251--278. \href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\bibitem{Four} M. D. Hendy, D. Penny and M. A. Steel. A discrete Fourier analysis for evolutionary trees. \emph{PNAS} 91 (1994), 3339--3343. \href{https://doi.org/10.1073/pnas.91.8.3339}{doi:10.1073/pnas.91.8.3339}.
+\bibitem{Waddell} P. J. Waddell, D. Penny, M. D. Hendy and G. Arnold. The sampling distributions and covariance matrix of phylogenetic spectra. \emph{Mol. Biol. Evol.} 11 (1994), 630--642. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040151}{doi:10.1093/oxfordjournals.molbev.a040151}.
+\end{thebibliography}
+\end{document}

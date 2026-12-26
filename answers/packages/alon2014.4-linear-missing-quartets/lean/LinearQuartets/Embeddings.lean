@@ -19,11 +19,11 @@ theorem taxa_inj {k n : ℕ} {e f : Scope k n} (h : taxa e = taxa f) : e = f := 
     (fun j => h.symm ▸ (mem_taxa f _).mpr ⟨j,rfl⟩)
   exact he.trans hf.symm
 
-@[simp] theorem taxa_refl (n : ℕ) : taxa (OrderEmbedding.refl (Fin n)) = univ := by
+@[simp] theorem taxa_refl (n : ℕ) : taxa ((OrderIso.refl (Fin n)).toOrderEmbedding) = univ := by
   ext x
   simp [taxa]
 
-theorem scope_self {n : ℕ} (e : Scope n n) : e = OrderEmbedding.refl (Fin n) := by
+theorem scope_self {n : ℕ} (e : Scope n n) : e = (OrderIso.refl (Fin n)).toOrderEmbedding := by
   apply taxa_inj
   rw [taxa_refl]
   apply Finset.eq_of_subset_of_card_le (subset_univ _)
@@ -34,6 +34,12 @@ theorem taxa_trans_subset {j k n : ℕ} (c : Scope j k) (e : Scope k n) :
   intro x hx
   obtain ⟨i,rfl⟩ := (mem_taxa _ _).mp hx
   exact (mem_taxa _ _).mpr ⟨c i,rfl⟩
+
+theorem trans_scope_injective {j k n : ℕ} (e : Scope k n)
+    {a b : Scope j k} (h : a.trans e = b.trans e) : a = b := by
+  apply RelEmbedding.ext
+  intro i
+  exact e.injective (congrArg (fun f : Scope j n => f i) h)
 
 theorem factor_embedding {j k n : ℕ} (c : Scope j n) (e : Scope k n)
     (h : taxa c ⊆ taxa e) : ∃ d : Scope j k, d.trans e = c := by
@@ -47,7 +53,8 @@ theorem factor_embedding {j k n : ℕ} (c : Scope j n) (e : Scope k n)
     rw [hg i,hg l]
     exact c.strictMono hil
   refine ⟨OrderEmbedding.ofStrictMono g hm, ?_⟩
-  ext i
+  apply RelEmbedding.ext
+  intro i
   exact hg i
 
 theorem containing_scope {j k n : ℕ} (c : Scope j n) (hjk : j ≤ k) (hkn : k ≤ n) :
@@ -92,7 +99,7 @@ theorem holes_unique_in_scope {k n : ℕ} (P : PartialSystem n) (hP : LinearHole
 theorem pull_treeLike {k n : ℕ} (Q : System n) (e : Scope k n)
     (hQ : TreeLike Q) : TreeLike (pull Q e) := by
   intro f
-  simpa only [row,pull] using hQ (f.trans e)
+  exact hQ (f.trans e)
 
 theorem pull_threeCompatible {k n : ℕ} (P : PartialSystem n) (e : Scope k n)
     (hP : ThreeCompatible P) : ThreeCompatible (partialPull P e) := by

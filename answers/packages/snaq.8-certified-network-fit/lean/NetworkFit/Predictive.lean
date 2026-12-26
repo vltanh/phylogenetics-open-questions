@@ -22,7 +22,7 @@ theorem iid_normalized {A : Type} [Fintype A] (p : A → ℝ)
     (hp : ∑ x, p x = 1) : ∀ n, ∑ x : Word A n, iid p n x = 1 := by
   intro n
   induction n with
-  | zero => simp [Word, iid]
+  | zero => change (∑ _x : Unit, (1 : ℝ)) = 1; rw [Fintype.sum_unique]
   | succ n ih =>
       change (∑ x : A × Word A n, p x.1 * iid p n x.2) = 1
       rw [Fintype.sum_prod_type]
@@ -38,7 +38,11 @@ theorem iid_projection {A B : Type} [Fintype A] [Fintype B] [DecidableEq B]
   classical
   intro n
   induction n with
-  | zero => intro y; cases y; simp [Word, mapWord, iid]
+  | zero =>
+      intro y
+      cases y
+      change (∑ x : Unit, if () = () then (1 : ℝ) else 0) = 1
+      rw [Fintype.sum_unique, if_pos rfl]
   | succ n ih =>
       rintro ⟨y, ys⟩
       change (∑ x : A × Word A n,
@@ -82,7 +86,7 @@ theorem polya_positive (c : Counts) : ∀ n (x : Word (Fin 3) n), 0 < polya c n 
 theorem polya_normalized (c : Counts) : ∀ n, ∑ x : Word (Fin 3) n, polya c n x = 1 := by
   intro n
   induction n generalizing c with
-  | zero => simp [Word, polya]
+  | zero => change (∑ _x : Unit, (1 : ℝ)) = 1; rw [Fintype.sum_unique]
   | succ n ih =>
       change (∑ x : Fin 3 × Word (Fin 3) n,
         predictive c x.1 * polya (increment c x.1) n x.2) = 1
@@ -101,7 +105,7 @@ theorem dirichletMass_step (c : Counts) (j : Fin 3) :
     dirichletMass (increment c j) = dirichletMass c * predictive c j := by
   rcases c with ⟨a, b, c⟩
   fin_cases j <;> simp only [increment, dirichletMass, predictive, countTotal]
-  all_goals norm_num only
+  all_goals simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one, show (1:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 1 by decide, ↓reduceIte]
   all_goals
     have h0 : ((a + b + c + 2).factorial : ℝ) ≠ 0 := by positivity
     have h1 : (a : ℝ) + b + c + 3 ≠ 0 := by positivity

@@ -1,0 +1,17 @@
+module
+
+public import DiscoSmallDuplication.RootDefs
+public import DiscoSmallDuplication.ScanDefs
+public import DiscoSmallDuplication.TieDefs
+public import DiscoSmallDuplication.BiasDefs
+public import DiscoSmallDuplication.CommonDefs
+public import DiscoSmallDuplication.Core
+public import DiscoSmallDuplication.Risk
+public import DiscoSmallDuplication.Counts
+public import DiscoSmallDuplication.Table
+public import DiscoSmallDuplication.Scan
+public import DiscoSmallDuplication.Ties
+public import DiscoSmallDuplication.Rare
+public import DiscoSmallDuplication.Bias
+public import DiscoSmallDuplication.Common
+public import DiscoSmallDuplication.Deterministic

@@ -12,7 +12,7 @@ consistency families. Detailed primary-source reading focused on the selected
 questions and the oldest plausible exclusions below.
 
 | Priority | Question | Reason to pursue | Scope to keep explicit |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | 1 | `wang2007-global.1` (2007) | An exact implementable improvement to the original super-quartet procedure, preserving its decisions rather than changing its statistical heuristic. | Counts score-oracle calls and aggregate arithmetic; the cost of optimizing a single likelihood remains separate. |
 | 2 | `chor2005.1` (2005) | A direct quantitative hardness question, with stronger published graph gaps available to audit and transfer. | The original modified log-likelihood and ordinary negative log-likelihood require separate approximation arguments. |
 | 3 | `felsenstein1973.1` (1973) | The oldest question; global certificates can advance the arbitrary-sample problem after crediting the solved one-sample case. | A certificate or an exactness test on an input class is a partial answer to unrestricted reliable global search. |
@@ -35,7 +35,7 @@ located. The following tempting alternatives were excluded because they already
 have repository work, even where main still lacks the directory:
 
 | Excluded question | Existing work |
-| --- | --- |
+|---|---|
 | `fastdnaml.1` | [PR 26](https://github.com/vltanh/phylogenetics-open-questions/pull/26): Newton optimization counterexample and related gene-tree packages. |
 | `lemmon2002.2` | [PR 157](https://github.com/vltanh/phylogenetics-open-questions/pull/157): exact consensus-pruning posterior counterexample. |
 | `chor2005.5` | [PR 168](https://github.com/vltanh/phylogenetics-open-questions/pull/168): fixed-pattern FPTAS for fixed-tree likelihood. The essentially repeated small-ML questions `chor2006.3` and `lemmon2002.1` were also avoided. |
@@ -89,10 +89,3 @@ Each question's own source audit identifies the primary papers used, the exact
 result inherited from them, and the extension or remaining gap. A consequence of
 published results is labelled as such. An inaccessible full text is not treated
 as evidence that it lacks a related result.
-
-The packages follow `fischer2025-perfect.3-fixing-taxon-extremum` for their
-manuscript, Lean project, independent Challenge/Solution, comparator, metadata,
-and reproduction layout. The requested Lean work is a source-reviewed draft.
-Lean compilation, kernel checking, Comparator, and NanoDa were not run; those
-steps are provided for later verification. Preparing a package is not submitting
-it to Palomar.

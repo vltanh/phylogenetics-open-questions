@@ -2,7 +2,7 @@
 """Independent exact checks. Standard-library rational arithmetic; no floating optimizer."""
 from fractions import Fraction as F
 from itertools import product
-from math import comb
+from math import comb, prod
 from pathlib import Path
 import json
 import subprocess
@@ -67,7 +67,43 @@ def exact_peak(r, s, A=F(9), B=F(5)):
     return mode, (A + B * mode) ** r * (A - B * mode) ** s
 
 
+
+def information(q):
+    """Exact observed-pattern Fisher matrix, using the direction 1-x."""
+    a = [F(9, 10), F(9, 10), F(3, 10), F(3, 10)]
+    def edge(i, y, z):
+        return a[i]*(y == z)+(1-a[i])/q
+    J = [[F(0)]*7 for _ in range(7)]
+    for y in product(range(q), repeat=4):
+        def marginal(I, derivative=None):
+            return sum(prod((int(z == y[i])-F(1,q) if i == derivative
+                             else edge(i,y[i],z)) for i in I)
+                       for z in range(q))/q
+        p = marginal(range(4))
+        assert p > 0
+        d = [marginal(range(4), i) for i in range(4)]
+        d += [marginal(t[:2])*marginal(t[2:])-p for t in PERMS]
+        for i,j in product(range(7), repeat=2):
+            J[i][j] += d[i]*d[j]/p
+    def reduce(M):
+        assert M[0][0] > 0
+        return [[x-row[0]*M[0][j]/M[0][0] for j,x in enumerate(row) if j]
+                for row in M[1:]]
+    S = J
+    for _ in range(4):
+        S = reduce(S)
+    reduce(reduce(reduce(S)))
+    assert S[1][1] == S[2][2]
+    return S, S[1][1]/S[0][0]
+
 def main():
+    data = json.loads((ROOT / "checks" / "star_boundary_exploration.json").read_text())
+    S, r = information(2)
+    assert [[str(x) for x in row] for row in S] == data["schur_fisher"]
+    assert 9 < r < 16 and r == F(data["c0_c1_squared"])
+    _, r = information(4)
+    assert 9 < r < 16 and r == F(data["jc_c0_c1_squared"])
+
     assert sum(COUNTS) == 50 and min(COUNTS) > 0
     for q in (F(3, 17), F(1, 5), F(1, 2), F(9, 10)):
         for x in (F(0), F(1, 5), F(27, 35), F(1)):

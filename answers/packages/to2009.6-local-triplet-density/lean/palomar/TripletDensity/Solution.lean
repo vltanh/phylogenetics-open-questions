@@ -1,43 +1,31 @@
 module
+
 public import TripletDensity.Results
+
 public section
 
 namespace TripletDensityChallenge
 open TripletDensity
 
-theorem feasible_restrict (k : Nat) (X B : Taxa) (T : Profile)
-    (h : Feasible k X T) (hb : B ⊆ X) (hne : B.Nonempty) :
-    Feasible k B (restrict T B) :=
-  TripletDensity.feasible_restrict k X B T h hb hne
+theorem distinct_blocks_intersection (X : Taxa) (T : Profile) (B C : Taxa)
+    (hb : B ∈ blocks X T) (hc : C ∈ blocks X T) (hne : B ≠ C) :
+    (B ∩ C).card ≤ 1 :=
+  TripletDensity.distinct_blocks_intersection X T B C hb hc hne
 
-theorem glue (k : Nat) (X Y : Taxa) (T S : Profile) (hx : Feasible k X T)
-    (hy : Feasible k Y S) (h : (X ∩ Y).card ≤ 1) :
-    Feasible k (X ∪ Y) (T ∪ S) :=
-  TripletDensity.glue k X Y T S hx hy h
-
-theorem block_factorization (k : Nat) (X : Taxa) (T : Profile)
-    (hne : X.Nonempty) (hw : WellFormed X T) :
-    Feasible k X T ↔ ∀ B ∈ blocks X T, Feasible k B (restrict T B) :=
-  TripletDensity.block_factorization k X T hne hw
+theorem observed_unique_block (X : Taxa) (T : Profile) (hw : WellFormed X T)
+    (t : Triplet) (ht : t ∈ T) : ∃! B, B ∈ blocks X T ∧ t.1 ⊆ B :=
+  TripletDensity.observed_unique_block X T hw t ht
 
 theorem completion_count (X : Taxa) (T : Profile) (hw : WellFormed X T) :
     (completions X T).card = 3^(holes X T).card :=
   TripletDensity.completion_count X T hw
 
-theorem local_completion (k : Nat) (X : Taxa) (T : Profile) (hw : WellFormed X T) :
+theorem local_completion_of_cell_coverage (k : Nat) (X : Taxa) (T : Profile)
+    (hw : WellFormed X T)
+    (hcover : ∀ N : Network, N.legal X → N.levelAtMost k → (∀ t ∈ T, N.displays t) →
+      ∀ c ∈ holes X T, ∃ x ∈ c, N.displays (c,x)) :
     Feasible k X T ↔ ∃ S ∈ completions X T, Feasible k X S :=
-  TripletDensity.local_completion k X T hw
-
-theorem solve_by_blocks (k : Nat) (X : Taxa) (T : Profile)
-    (hne : X.Nonempty) (hw : WellFormed X T) :
-    Feasible k X T ↔ ∀ B ∈ blocks X T,
-      ∃ S ∈ completions B (restrict T B), Feasible k B S :=
-  TripletDensity.solve_by_blocks k X T hne hw
-
-theorem padding_iff (k : Nat) (X D : Taxa) (T : Profile)
-    (hne : X.Nonempty) (hw : WellFormed X T) (hd : Disjoint X D) :
-    Feasible k (X ∪ D) (pad X D T) ↔ Feasible k X T :=
-  TripletDensity.padding_iff k X D T hne hw hd
+  TripletDensity.local_completion_of_cell_coverage k X T hw hcover
 
 theorem padding_holes (X D : Taxa) (T : Profile) (hw : WellFormed X T)
     (hd : Disjoint X D) : holes (X ∪ D) (pad X D T) = holes X T :=
@@ -47,5 +35,10 @@ theorem padding_complete (X D : Taxa) (T : Profile) (hw : WellFormed X T)
     (hd : Disjoint X D) (hn : 3 ≤ X.card) (hne : D.Nonempty) :
     ∀ a ∈ X ∪ D, ∀ b ∈ X ∪ D, a ≠ b → cooccur (pad X D T) a b :=
   TripletDensity.padding_complete X D T hw hd hn hne
+
+theorem padding_exact_new_resolution (X D : Taxa) (T : Profile) (hw : WellFormed X T)
+    (hd : Disjoint X D) (c : Taxa) (hU : c ⊆ X ∪ D) (hc : c.card = 3)
+    (hD : (c ∩ D).Nonempty) : ∃! d, (c,d) ∈ pad X D T :=
+  TripletDensity.padding_exact_new_resolution X D T hw hd c hU hc hD
 
 end TripletDensityChallenge

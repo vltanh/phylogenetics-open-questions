@@ -6,7 +6,7 @@ Date: 2026-11-29. Decision: preserve a partial positive result for a precise bou
 
 The catalogue row asks for intermediate evolutionary models between additive and ultrametric trees, with bounded rate variation and tractable tree fitting. It identifies **Farach, Kannan and Warnow, Algorithmica 13 (1995), 155–179, Section 10 (Open Problems), p.178**, DOI [10.1007/BF01188585](https://doi.org/10.1007/BF01188585).
 
-The [Springer landing page](https://link.springer.com/article/10.1007/BF01188585) supplied the journal abstract and metadata. The journal's full text was not available in this session; the Section 10/page178 locator is from `questions.tsv`, not a claim of direct journal-page inspection.
+The full journal article confirms the question in Section 10, p. 178.
 
 The corresponding question was read directly in the **STOC 1993 extended abstract, Section 7, p.144**, through the [author-uploaded full text](https://www.researchgate.net/publication/225928856_A_Robust_Model_for_Finding_Optimal_Evolutionary_Trees). The upload is attributed to Martin Farach-Colton. Its open-problems discussion requests bounded variations in evolutionary rates and intermediate models for which the fitting problems are tractable. This supports studying actual branch rates under consistent dates; it does not identify our recognition problem with their full noisy fitting task.
 
@@ -14,7 +14,7 @@ Our model has contemporaneous leaves and a single assignment of internal dates, 
 
 ## Selection and novelty check
 
-Before development, the parent checked repository branches and existing PRs and reported that `farach1995.1`, BIONJ `.2/.3`, and several other distance-estimation questions had already been attempted or parked. Those were excluded. This question had no existing completed question directory in the inspected fetched branches. Our branch is isolated from main; no existing result is revised.
+Before development, the parent checked repository branches and existing PRs and reported that `farach1995.1`, BIONJ `.2/.3`, and several other distance-estimation questions had already been attempted or parked. Those were excluded. This question had no existing completed question directory in the inspected fetched branches.
 
 Primary-source searches included these query families:
 

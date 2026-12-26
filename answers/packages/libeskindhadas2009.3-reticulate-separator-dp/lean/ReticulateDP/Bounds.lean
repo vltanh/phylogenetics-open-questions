@@ -52,8 +52,8 @@ def runNonretic {n : ℕ} (R : Finset (Fin n)) : (k : ℕ) → k ≤ n →
     List (Factor (Fin n) S) → List (Factor (Fin n) S)
   | 0, _, fs => fs
   | k+1, hk, fs =>
-    let x : Fin n := ⟨k, by omega⟩
-    runNonretic R k (by omega) (if x ∈ R then fs else eliminate x fs)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    runNonretic R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) (if x ∈ R then fs else eliminate x fs)
 
 theorem nonretic_scope_bridge {n : ℕ} (R : Finset (Fin n))
     (k : ℕ) (hk : k ≤ n) (fs : List (Factor (Fin n) S)) :

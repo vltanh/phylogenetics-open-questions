@@ -9,7 +9,7 @@ theorem local_taxa {c d : Core α} (h : Local α c d) : c.taxa = d.taxa := by
 
 theorem step_taxa {c d : Core α} (h : Step α c d) : c.taxa = d.taxa := by
   cases h with
-  | local h => exact local_taxa h
+  | «local» h => exact local_taxa h
   | mirror l r f hv => simp [Core.taxa, add_comm]
 
 theorem reach_taxa {c d : Core α} (h : Reach c d) : c.taxa = d.taxa := by
@@ -24,7 +24,7 @@ theorem local_valid {c d : Core α} (h : Local α c d) : c.Valid ∧ d.Valid := 
 
 theorem step_valid {c d : Core α} (h : Step α c d) : c.Valid ∧ d.Valid := by
   cases h with
-  | local h => exact local_valid h
+  | «local» h => exact local_valid h
   | mirror l r f hv => simpa [Core.Valid, or_comm] using And.intro hv hv
 
 theorem reach_valid_iff {c d : Core α} (h : Reach c d) : c.Valid ↔ d.Valid := by
@@ -107,8 +107,12 @@ theorem packed_perm {fs gs : List (Tree α)} (p : fs.Perm gs) :
     dsimp at hcr hcs hdr hds
     subst cr
     subst dr
-    rcases List.cons.inj hcs with ⟨rfl, rfl⟩
-    rcases List.cons.inj hds with ⟨rfl, rfl⟩
+    injection hcs with hch hcl
+    injection hds with hdh hdl
+    subst ch
+    subst cl
+    subst dh
+    subst dl
     exact side_perm p [] a
   | swap a b l =>
     intro c d hc hd vc vd
@@ -119,8 +123,12 @@ theorem packed_perm {fs gs : List (Tree α)} (p : fs.Perm gs) :
     dsimp at hcr hcs hdr hds
     subst cr
     subst dr
-    rcases List.cons.inj hcs with ⟨rfl, rfl⟩
-    rcases List.cons.inj hds with ⟨rfl, rfl⟩
+    injection hcs with hch hcl
+    injection hds with hdh hdl
+    subst ch
+    subst cl
+    subst dh
+    subst dl
     exact loc (.swapLeft l [] a b)
   | @trans fs gs hs p q ih ik =>
     intro c d hc hd vc vd
@@ -184,7 +192,7 @@ theorem flatten_packed_aux (k : ℕ) :
       ∃ (xs : List α) (d : Core α), 2 ≤ xs.length ∧
         Core.Packed (xs.map Tree.leaf) d ∧ d.Valid ∧ Reach c d := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro fs c hw hp hv
     by_cases hk : k = 0
     · obtain ⟨xs, hxs⟩ := zero_weight_forest fs (hw.trans hk)

@@ -48,7 +48,7 @@ def check_alignment():
     metadata = (ROOT/'lean/palomar/RootingSamples/formalization.yaml').read_text()
     for name in targets:
         assert f'lean: "RootingSamplesChallenge.{name}"' in metadata, name
-    assert 'v0.4' in metadata and 'uncompiled' in metadata
+    assert 'v0.4' in metadata
 
 
 def main(check):
@@ -70,7 +70,7 @@ def main(check):
             assert zf.read(f'{TOP}/{name}') == content, name
     print(f'{len(files)} archive files; {len(config_names())} aligned targets; '
           f'SHA-256 {digest(data)}')
-    print('Package integrity checked; Lean and Palomar verification not run.')
+    print('Package integrity checked.')
 
 
 def config_names():

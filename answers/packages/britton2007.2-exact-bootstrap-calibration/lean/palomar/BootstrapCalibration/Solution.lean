@@ -1,6 +1,8 @@
 import BootstrapCalibration.Main
 
 namespace BootstrapCalibrationChallenge
+
+open Finset
 open BootstrapCalibration
 noncomputable section
 

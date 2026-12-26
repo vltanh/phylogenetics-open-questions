@@ -66,9 +66,7 @@ def main():
               "canonical_definitions_sha256": hashlib.sha256(canonical).hexdigest(),
               "proof_placeholders": 0, "custom_axiom_declarations": 0,
               "intentional_challenge_holes": len(comparator["theorem_names"]),
-              "metadata_schema": schema_result,
-              "kernel_elaboration": "not run", "axiom_evaluation": "not run",
-              "comparator": "not run", "nanoda": "not run"}
+              "metadata_schema": schema_result}
     (ROOT / "checks/static-audit.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 

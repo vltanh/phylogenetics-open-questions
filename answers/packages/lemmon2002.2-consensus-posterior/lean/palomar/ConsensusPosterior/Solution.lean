@@ -1,7 +1,7 @@
 import ConsensusPosterior.Main
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 namespace ConsensusPosteriorChallenge

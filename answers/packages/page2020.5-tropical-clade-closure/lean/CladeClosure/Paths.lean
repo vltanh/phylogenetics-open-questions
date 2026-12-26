@@ -114,7 +114,7 @@ theorem path_potential_bounds [Fintype V] (E : V → V → Prop)
     nlinarith
 
 theorem backWeight_cast (w : V → V → ℤ) (v : V) (p : List V) :
-    backWeight (fun a b => (w a b : ℝ)) v p = (backWeight w v p : ℝ) := by
+    backWeight (fun a b => (w a b : ℝ)) v p = ((backWeight w v p : ℤ) : ℝ) := by
   induction p generalizing v with
   | nil => simp [backWeight]
   | cons a p ih => simp [backWeight, ih]
@@ -142,7 +142,7 @@ theorem integer_relaxation [Fintype V] (E : V → V → Prop) (w : V → V → �
   have hpath := relaxed_path_inequality E (fun a b => (w a b : ℝ)) x ε hx v v p hp
   have hlen : (p.length : ℝ) + 1 ≤ (Fintype.card V : ℝ) := by
     exact_mod_cast hnod.length_le_card
-  have hlt : (backWeight w v (p ++ [v]) : ℝ) < 1 := by
+  have hlt : ((backWeight w v (p ++ [v]) : ℤ) : ℝ) < 1 := by
     rw [backWeight_cast] at hpath
     nlinarith
   have hint : backWeight w v (p ++ [v]) ≤ 0 := by
@@ -181,11 +181,11 @@ theorem integer_strict_uniform [Fintype V] (E : V → V → Prop) (w : V → V �
   intro v p hnod hp
   have hlt := strict_path_inequality E (fun a b => (w a b : ℝ)) x hx v v p hp
   rw [backWeight_cast] at hlt
-  have hlt0 : (backWeight w v (p ++ [v]) : ℝ) < 0 := by simpa only [sub_self] using hlt
+  have hlt0 : ((backWeight w v (p ++ [v]) : ℤ) : ℝ) < 0 := by simpa only [sub_self] using hlt
   have hz : backWeight w v (p ++ [v]) ≤ -1 := by
     have : backWeight w v (p ++ [v]) < (0 : ℤ) := by exact_mod_cast hlt0
     omega
-  have hreal : (backWeight w v (p ++ [v]) : ℝ) ≤ -1 := by exact_mod_cast hz
+  have hreal : ((backWeight w v (p ++ [v]) : ℤ) : ℝ) ≤ -1 := by exact_mod_cast hz
   have hlen : (p.length : ℝ) + 1 ≤ (Fintype.card V : ℝ) := by
     exact_mod_cast hnod.length_le_card
   rw [backWeight_shift_all, backWeight_cast]

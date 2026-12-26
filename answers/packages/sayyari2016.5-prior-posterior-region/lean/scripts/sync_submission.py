@@ -38,13 +38,13 @@ def expected():
     config={'challenge_module':'PriorRegion.Challenge','solution_module':'PriorRegion.Solution',
             'theorem_names':names,'definition_names':[],
             'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
-    audit='module\npublic meta import Lean.Elab.Command\n'+''.join(
-        f'import all PriorRegion.{m}\n' for m in MODULES+['Solution'])
+    audit='import Lean.Elab.Command\n'+''.join(
+        f'import PriorRegion.{m}\n' for m in MODULES+['Solution'])
     audit+='''
 open Lean Elab Command
 namespace PriorAudit
-meta def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-meta def selected : List Name := [
+def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def selected : List Name := [
 '''+',\n'.join(f'  ``{ns}.{n}' for n,_,_ in decls for ns in ['PriorRegion','PriorRegionChallenge'])+'''
 ]
 elab "#auditPrior" : command => do

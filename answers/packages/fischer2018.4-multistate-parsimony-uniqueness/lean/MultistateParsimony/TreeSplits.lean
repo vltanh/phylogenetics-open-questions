@@ -1,9 +1,11 @@
 import MultistateParsimony.Repair
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
 
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Complementation on the fixed taxon universe is an involution. -/
 theorem complement_involutive (A : Finset α) :
@@ -58,10 +60,12 @@ theorem missing_deck_valid (S U : SplitSystem α)
   obtain ⟨B,hB,hBA⟩ := (mem_deck_iff S x A).mp hs
   have hx : x ∉ A := by rw [← hBA]; simp
   refine ⟨hx,?_,?_⟩
-  · by_contra hn
+  · change 2 ≤ A.card
+    by_contra hn
     have hc : A.card ≤ 1 := by omega
     exact hu (terminal_small_deck U hU x A hx hc).1
-  · by_contra hn
+  · change 2 ≤ (univ \ insert x A).card
+    by_contra hn
     have hc : (univ \ insert x A).card ≤ 1 := by omega
     have hx' : x ∉ (univ \ insert x A : Finset α) := by simp
     have hm := (terminal_small_deck U hU x (univ \ insert x A) hx' hc).2

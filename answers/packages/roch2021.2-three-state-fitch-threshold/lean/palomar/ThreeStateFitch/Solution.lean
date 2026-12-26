@@ -160,5 +160,16 @@ theorem critical_accuracy {r w : ℝ} (hs : equilibriumData r w) (n : ℕ) :
     (9/20:ℝ) ≤ accuracy (treeLaw (1/multiplier r w) n) := by
   exact ThreeStateFitch.critical_accuracy hs n
 
+/-- Theorem 13: exponential accuracy bound. -/
+theorem decay_estimate {θ : ℝ} (hθ : 0 ≤ θ) (ht : θ ≤ 1887/2500) (n : ℕ) :
+    0 ≤ accuracy (treeLaw θ n) - 1/3 ∧
+    accuracy (treeLaw θ n) - 1/3 ≤ 2 * (9999/10000:ℝ)^n := by
+  exact ThreeStateFitch.decay_estimate hθ ht n
+
+/-- Theorem 13: convergence to chance. -/
+theorem accuracy_limit {θ : ℝ} (hθ : 0 ≤ θ) (ht : θ ≤ 1887/2500) :
+    Filter.Tendsto (fun n => accuracy (treeLaw θ n)) Filter.atTop (nhds (1/3 : ℝ)) := by
+  exact ThreeStateFitch.accuracy_limit hθ ht
+
 end
 end ThreeStateFitchChallenge

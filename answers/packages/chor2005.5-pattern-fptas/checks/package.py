@@ -15,7 +15,7 @@ def source_files():
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def expected_manifest():
-    return {'format':1,'question':'chor2005.5','lean_compiled':False,
+    return {'format':1,'question':'chor2005.5',
             'files':{str(p.relative_to(ROOT)):digest(p) for p in source_files()}}
 
 def main():
@@ -30,7 +30,7 @@ def main():
             for p in paths:
                 assert z.read(ROOT.name+'/'+str(p.relative_to(ROOT)))==p.read_bytes(),p
         assert (OUT/'SHA256SUMS').read_text()==digest(ARCHIVE)+'  '+ARCHIVE.name+'\n'
-        print(json.dumps({'status':'passed','archive_files':len(paths),'sha256':digest(ARCHIVE),'lean_compiled':False}))
+        print(json.dumps({'status':'passed','archive_files':len(paths),'sha256':digest(ARCHIVE)}))
         return
     manifest.write_text(json.dumps(expected,indent=2,sort_keys=True)+'\n')
     with zipfile.ZipFile(ARCHIVE,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:

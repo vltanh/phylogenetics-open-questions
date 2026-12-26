@@ -57,12 +57,12 @@ theorem family_iff_safe {ι κ : Type*} [DecidableEq ι] [Fintype κ]
     rw [combined_votes, combined_votes, hD i q, hD i 0] at hv
     by_cases hq : q = 0
     · subst q; omega
-    · simpa [hq] using hv
+    · simpa [hq, add_comm] using hv
   · intro h i q
     rw [combined_votes, combined_votes, hD i q, hD i 0]
     by_cases hq : q = 0
     · subst q; simp
-    · simpa [hq] using h i q
+    · simpa [hq, add_comm] using h i q
 
 theorem observed_repair_eq {ι κ : Type*} [Fintype κ]
     (D : κ → (ι × Fin 4) → Bool) (hD : ExactSignal D) (w : ι → NoiseBlock) :
@@ -70,8 +70,7 @@ theorem observed_repair_eq {ι κ : Type*} [Fintype κ]
   funext i
   unfold observedRepair
   rw [combined_votes, combined_votes, combined_votes, hD i 0, hD i 1, hD i 2]
-  norm_num only
-  simpa only [zero_add] using observed_repair_table (w i)
+  simpa using observed_repair_table (w i)
 
 def safeEquiv {ι : Type*} :
     {w : ι → NoiseBlock // ∀ i, localSafe (w i)} ≃
@@ -82,15 +81,16 @@ def safeEquiv {ι : Type*} :
   right_inv f := by funext i; rfl
 
 theorem all_safe_card {ι : Type*} [Fintype ι] :
-    Fintype.card {w : ι → NoiseBlock // ∀ i, localSafe (w i)} =
+    Nat.card {w : ι → NoiseBlock // ∀ i, localSafe (w i)} =
       4080 ^ Fintype.card ι := by
   classical
-  rw [Fintype.card_congr (safeEquiv (ι := ι)), Fintype.card_fun, local_safe_card]
+  rw [Nat.card_congr (safeEquiv (ι := ι)), Nat.card_eq_fintype_card, Fintype.card_fun,
+    local_safe_card]
 
 theorem all_noise_card {ι : Type*} [Fintype ι] :
-    Fintype.card (ι → NoiseBlock) = 4096 ^ Fintype.card ι := by
+    Nat.card (ι → NoiseBlock) = 4096 ^ Fintype.card ι := by
   classical
-  rw [Fintype.card_fun, noise_block_card]
+  rw [Nat.card_eq_fintype_card, Fintype.card_fun, noise_block_card]
 
 theorem survival_fraction (r : ℕ) :
     ((4080 ^ r : ℕ) : ℝ) / (4096 ^ r : ℕ) = (255 / 256 : ℝ) ^ r := by
@@ -110,11 +110,13 @@ theorem three_noise_mp_bound {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fint
   have hf : Function.Injective f := by
     intro x y h
     apply Subtype.ext
-    exact congrArg Subtype.val h
+    exact congrArg (fun z : {w : ι → NoiseBlock // ∀ i, localSafe (w i)} => z.val) h
   have hc := Fintype.card_le_of_injective f hf
+  simp only [Fintype.card_eq_nat_card] at hc
   rw [all_safe_card] at hc
   unfold mpProbability
-  rw [all_noise_card]
+  rw [Fintype.card_eq_nat_card (α := {w : ι → NoiseBlock // IsMP (trueTree B) (combined D w)}),
+    Fintype.card_eq_nat_card (α := ι → NoiseBlock), all_noise_card]
   calc
     _ ≤ ((4080 ^ Fintype.card ι : ℕ) : ℝ) / (4096 ^ Fintype.card ι : ℕ) :=
       div_le_div_of_nonneg_right (by exact_mod_cast hc) (by positivity)
@@ -130,7 +132,9 @@ theorem three_noise_family_exact {ι κ : Type*}
       {w : ι → NoiseBlock // ∀ i, localSafe (w i)} :=
     Equiv.subtypeEquivRight (fun w => family_iff_safe B D hB hD w)
   unfold familyProbability
-  rw [Fintype.card_congr e, all_safe_card, all_noise_card]
+  rw [Fintype.card_eq_nat_card (α := {w : ι → NoiseBlock // IsFamilyMP B (combined D w)}),
+    Nat.card_congr e, all_safe_card, Fintype.card_eq_nat_card (α := ι → NoiseBlock),
+    all_noise_card]
   exact survival_fraction _
 
 theorem repair_score {ι κ : Type*} [Fintype κ]
@@ -147,7 +151,7 @@ theorem repair_score {ι κ : Type*} [Fintype κ]
       intro f
       induction B with
       | leaf i => rfl
-      | fork l r hl hr => simp [leafSum, hl, hr]
+      | fork l r hl hr => simp [leafSum, hl, hr, add_comm]
     rw [← hn]
     apply leafSum_congr
     intro i

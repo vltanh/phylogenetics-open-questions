@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Topology-dependent character weighting and independent support on a quartet}
+\author{Formal Phylogenetics project}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A proposed quartet can reinforce itself when its fitted characters receive greater weight on the same data. For a specified successive-weighting rule we give its exact basins, including ties. A separate finite-sample test certifies that an independently selected split has the highest population frequency of binary informative characters. For the two-state symmetric quartet with equal pendant flip probabilities, this preferred split is the generating one.
+\end{abstract}
+
+\section{Colless's question and scope}
+Colless ended his review of Wiley by asking what a cladist would make of Galileo's observation that confidence in a conclusion can aid the discovery of its proof \cite[p.~103, question~(4)]{colless}. The analogy concerns how an expected result can shape the argument made for it. Successive character weighting gives a concrete example. Farris \cite[pp.~374--375 and 377--379]{farris} proposed estimating a character's reliability from its consistency with an inferred phylogeny and then recomputing a phylogeny. His simulation used a Prim network and several weight functions. Cunningham \cite[pp.~464--478]{cunningham} tested how congruence between partitions relates to accuracy on two well-supported vertebrate examples. Goloboff's implied weighting \cite[pp.~83--85]{goloboff} evaluates a common objective from the character fits on each candidate.
+We study a two-weight rule on a chosen starting quartet, with a fresh weighting from that quartet at each iteration and retention of the current quartet on ties. We give a separate way to test a split proposed from training characters. The framework addresses a specified rule and data-generating mechanism. The frequency of expectation-driven decisions among practising systematists is an empirical question.
+
+\section{The effect of the starting topology}
+Write $\mathcal S=\{AB\mid CD,AC\mid BD,AD\mid BC\}$ for the three fully resolved unrooted quartets. Each of $N$ characters assigns a state in $\{0,1\}$ to each of the four leaves. A character with two leaves in each state has class $s\in\mathcal S$ given by the two state classes. All other patterns have class $\varnothing$. Let $n_s$ be the number of class-$s$ characters. The algorithm gives weight $a$ to each informative character whose split equals the current topology $t$, weight $b$ to every other informative character, and weight $1$ to each uninformative character, where $a\ge b\ge0$. It next minimizes weighted Fitch length across $\mathcal S$. If $t$ is a minimizer, it is retained. In other ties any minimizing topology may be chosen.
+
+\begin{lemma}\label{lem:length}
+An informative binary character requires one Fitch change on its own split and two on either alternative. A constant character requires zero, and a singleton or its complement requires one on every topology.
+\end{lemma}
+\begin{proof}
+One change across an edge creates the two state classes by cutting that edge. For a two-against-two pattern the only possible edge is the internal edge. An incompatible quartet can realize the pattern by assigning both internal vertices state $0$ and changing the two pendant edges leading to leaves in state $1$. The singleton pattern can be realized by changing just its pendant edge. A constant character can be realized with a constant assignment.
+\end{proof}
+
+\begin{theorem}[Basin criterion]\label{thm:basin}
+For $s\ne t$, the weighted Fitch length on $s$ minus that on $t$, using weights from $t$, is $a n_t-b n_s$. The starting topology $t$ is retained exactly when
+\begin{equation}\label{eq:basin}
+  a n_t\ \ge\ b\max_{s\ne t}n_s .
+\end{equation}
+If it leaves $t$, it moves to a split with globally maximal count and then stays there. Thus convergence requires at most one change. For $b>0$ and $n_t>0$, a competing split may have up to $a/b$ times as many informative characters as $t$ while $t$ is retained.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:length}, the total weighted length equals a constant (two times the total informative weight plus the uninformative length), minus the total weight of the candidate split's class. The rewards to maximize are $a n_t$ and $b n_s$ for $s\ne t$, proving the length difference and \eqref{eq:basin}. If \eqref{eq:basin} fails, $b>0$. A split $s$ with maximal reward has $b n_s>a n_t\ge b n_t$ and $b n_s\ge b n_r$ for every $r\ne t$. Hence $n_s$ is globally maximal. With weights formed from $s$, $a n_s\ge b n_r$ for all $r\ne s$, so the tie rule retains $s$.
+\end{proof}
+
+With $a=1,b=1/2$ (the usual per-character minimum/observed step ratio for these informative patterns), counts $(2,3,1)$ can retain the first split if it is proposed. Equal weighting selects the second split. With $b=0$ every starting split stays, including when it has count zero. An initially equal-weighted maximizer already satisfies \eqref{eq:basin}. Relative to using weight $b$ uniformly, the post-weighting score improves the margin in favour of $t$ against each alternative by $(a-b)n_t$. This algebraic increase is available without observing any further characters.
+
+\section{Support from held-out characters}
+Suppose the validation characters form a fixed-size independent and identically distributed sample of the four classes in $\mathcal S\cup\{\varnothing\}$, independent of the training data used to choose $t$. Write their class probabilities as $p_s$ and their counts as $N_s$. For each $s\ne t$ let $m_s=N_t+N_s$ and calculate the one-sided exact binomial tail
+\begin{equation}\label{eq:tail}
+  P_{ts}=2^{-m_s}\sum_{j=N_t}^{m_s}\binom{m_s}{j}.
+\end{equation}
+If $m_s=0$, this equals $1$. Certify $t$ as the uniquely most frequent informative split in the population only if $P_{ts}\le\alpha$ for every $s\ne t$, for a fixed $0<\alpha<1$.
+
+\begin{theorem}[Finite-sample validity]\label{thm:validation}
+For every fixed candidate $t$, the chance of certifying it is at most $\alpha$ whenever $p_t\le p_s$ for some $s\ne t$. For a candidate selected using independent training data, the probability of reporting an incorrect strict population preference is at most $\alpha$, also conditional on any particular training outcome for which the selected candidate fails that preference.
+\end{theorem}
+\begin{proof}
+Fix $t$ and a competitor $s$ with $p_t\le p_s$. The case $p_t+p_s=0$ gives $m_s=0$ almost surely. Otherwise, conditional on $m_s=m$, the multinomial count law gives $N_t\sim\mathrm{Binomial}(m,p_t/(p_t+p_s))$. The success parameter is at most $1/2$. Coupling each trial by a common uniform variable shows stochastic domination by $\mathrm{Binomial}(m,1/2)$. For each $m$, the event that the fair-binomial tail is at most $\alpha$ is empty or of the form $N_t\ge k$ for the smallest such $k$. Its null probability is at most the fair-binomial probability of that event, which is at most $\alpha$. Certifying $t$ implies this event for the fixed competitor $s$. Averaging over $m$ gives the bound. For a data-dependent candidate, condition on the independent training outcome and apply the fixed-candidate bound whenever that candidate fails the strict population preference. Integrating bounds the probability of a false certificate by $\alpha$.
+\end{proof}
+
+The test compares observed proportions from the held-out sample and only needs one test against each competing split. A different procedure would be needed for evidence claimed after choosing a candidate or altering character coding on the validation sample. Arbitrarily correlated characters can break the conditional binomial law. A branch model can give a topology interpretation to the population preference under further assumptions.
+
+\begin{theorem}[Equal-pendant two-state model]\label{thm:cfn}
+Generate each site on the true quartet $t$ from an equally likely ancestral state at one internal vertex. Each edge independently flips its parent's state, with probability $q$ on each of the four pendant edges and $u$ on the internal edge. For $q,u\in[0,1/2]$ and either $s\ne t$,
+\[
+   p_t-p_s=u(1-2q)^2 .
+\]
+In particular, when $q<1/2$ and $u>0$ the true topology is the unique population preference. Under independent sites and independent training data, Theorem~\ref{thm:validation} then bounds the probability of certifying a wrong topology.
+\end{theorem}
+\begin{proof}
+A class-$s$ character has a mixed pair in each of the two true cherries. Each of its two complementary orientations has probability $q^2(1-q)^2$ conditional on any states of the two internal vertices. A class-$t$ character has homogeneous cherries in opposite states. Conditional on equal internal states its probability is $2q^2(1-q)^2$. Conditional on different internal states it is $(1-q)^4+q^4$. The internal edge flips with probability $u$. Subtracting the alternative probability yields $u[(1-q)^2-q^2]^2=u(1-2q)^2$. When $u=0$ or $q=1/2$ there is no strict preference. With unequal pendant branches, a different topology can have larger informative-class probability even in the symmetric two-state model \cite[Fig.~3 and pp.~406--407]{felsenstein}.
+\end{proof}
+
+\paragraph{Credit.} The-Anh Vu-Le directed the research. OpenAI Codex derived the quartet formulas and drafted the paper, exact checks and Lean source. The prior character-weighting and phylogenetic methods are credited to their authors.
+
+\begin{thebibliography}{9}
+\bibitem{colless} D. H. Colless. Review of \emph{Phylogenetics: The Theory and Practice of Phylogenetic Systematics} by E. O. Wiley. \emph{Systematic Zoology} 31, 100--104 (1982). \url{https://www.jstor.org/stable/2413420}
+\bibitem{farris} J. S. Farris. A successive approximations approach to character weighting. \emph{Systematic Zoology} 18, 374--385 (1969). \url{https://doi.org/10.2307/2412182}
+\bibitem{cunningham} C. W. Cunningham. Is congruence between data partitions a reliable predictor of phylogenetic accuracy? \emph{Systematic Biology} 46, 464--478 (1997). \url{https://doi.org/10.1093/sysbio/46.3.464}
+\bibitem{goloboff} P. A. Goloboff. Estimating character weights during tree search. \emph{Cladistics} 9, 83--91 (1993). \url{https://doi.org/10.1111/j.1096-0031.1993.tb00209.x}
+\bibitem{felsenstein} J. Felsenstein. Cases in which parsimony or compatibility methods will be positively misleading. \emph{Systematic Zoology} 27, 401--410 (1978). \url{https://doi.org/10.2307/2412923}
+\end{thebibliography}
+\end{document}

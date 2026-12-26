@@ -8,6 +8,8 @@ open UMDCBias UMDCBias.Tree
 
 namespace UMDCBiasChallenge
 
+local notation "Tree" => UMDCBias.Tree
+
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
 theorem Tree.root_rotation_nondecreasing (C : Finset α) (a b out : Tree α)
@@ -105,9 +107,8 @@ theorem Tree.full_umdc_budget {S : Fin 5 → Tree α}
     (kind : CoreKind) (g : Tree α) (vg : g.Valid)
     (hn : 2 ≤ (graft S fiveC).taxa.card) :
     |(umdc g (graft S (trueCore kind)):ℤ) - umdc g (graft S fiveP)| ≤
-      match kind with
-      | .caterpillar => 2*((graft S fiveC).taxa.card-2:ℕ)
-      | .balanced => ((graft S fiveC).taxa.card-2:ℕ) := by
+      CoreKind.casesOn kind (2*((graft S fiveC).taxa.card-2:ℕ) : ℤ)
+        ((graft S fiveC).taxa.card-2:ℕ) := by
   exact UMDCBias.Tree.full_umdc_budget separated kind g vg hn
 
 theorem collapse_tail_bound {f : ℕ → ℝ → ℝ} (h : CollapseRecurrence f)

@@ -56,7 +56,7 @@ theorem coarsening_preserves_threshold {M : Model} {τ : ℚ}
 
 theorem triangular_card (n : ℕ) :
     2 * (triangularEndpoints n).card = n * (n + 1) := by
-  have hc : (triangularEndpoints n).card = ∑ b ∈ Finset.range n, b + 1 := by
+  have hc : (triangularEndpoints n).card = ∑ b ∈ Finset.range n, (b + 1) := by
     unfold triangularEndpoints
     rw [Finset.card_biUnion]
     · apply Finset.sum_congr rfl
@@ -73,6 +73,7 @@ theorem triangular_card (n : ℕ) :
       apply hbc
       exact congrArg Prod.snd (he.trans hf.symm)
   rw [hc]
+  clear hc
   induction n with
   | zero => simp
   | succ n ih =>
@@ -129,7 +130,7 @@ theorem lower_sampled {M : Model} {e : Endpoint} (he : HasBlock M e)
 theorem interval_cliques_iff {ι : Type*} [DecidableEq ι]
     (E : Finset ι) (points : Finset ℤ) (lo hi : ι → ℤ)
     (hvalid : ∀ e ∈ E, lo e ≤ hi e) (hsampled : ∀ e ∈ E, lo e ∈ points) :
-    E.Pairwise (fun e f => hi e < lo f ∨ hi f < lo e) ↔
+    (↑E : Set ι).Pairwise (fun e f => hi e < lo f ∨ hi f < lo e) ↔
     ∀ p ∈ points, (E.filter (fun e => lo e ≤ p ∧ p ≤ hi e)).card ≤ 1 := by
   constructor
   · intro h p hp

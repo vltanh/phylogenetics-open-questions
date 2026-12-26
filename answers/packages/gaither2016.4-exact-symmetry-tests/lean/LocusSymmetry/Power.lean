@@ -1,7 +1,7 @@
 import LocusSymmetry.ExactTest
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 
@@ -15,7 +15,7 @@ theorem sign_pair_sum {I : Type*} [Fintype I] (i j : I) :
   classical
   by_cases hij : i = j
   · subst j
-    simp only [if_pos rfl, ← pow_two, signValue_sq, Finset.sum_const,
+    simp only [if_pos rfl, if_true, ← pow_two, signValue_sq, Finset.sum_const,
       Finset.card_univ, nsmul_eq_mul, mul_one]
   · let f (l : I) (b : Bool) : ℝ :=
       (if l = i then (signValue b : ℝ) else 1) *
@@ -282,9 +282,9 @@ theorem certificate_power_from_centered_budget {A I J : Type*}
     have point (j : J) : |mu j| ≤ |∑ i, c x i j| + |(∑ i, c x i j) - mu j| := by
       calc
         |mu j| = |(∑ i, c x i j) + (mu j - ∑ i, c x i j)| := by congr 1; ring
-        _ ≤ |∑ i, c x i j| + |mu j - ∑ i, c x i j| := abs_add _ _
+        _ ≤ |∑ i, c x i j| + |mu j - ∑ i, c x i j| := abs_add_le _ _
         _ = _ := by rw [abs_sub_comm]
-    have h := Finset.sum_le_sum (fun j hj => point j)
+    have h := Finset.sum_le_sum (s := Finset.univ) (fun j hj => point j)
     simpa [matrixScore, realSignedScore, signValue, err, Finset.sum_add_distrib] using h
   have point (x : A) :
       (if alpha < energyCertificate (c x) then (delta / 2) ^ 2 else 0) ≤ d * err2 x := by

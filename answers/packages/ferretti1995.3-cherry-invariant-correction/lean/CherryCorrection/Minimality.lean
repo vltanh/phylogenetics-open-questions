@@ -8,25 +8,25 @@ variable {K : Type*} [CommRing K]
 theorem eval_qPolynomial (c : K) (F : Spectrum K) (j : Fin 5) :
     evalAt F (qPolynomial c j) = residuals c F j := by
   fin_cases j <;>
-    simp [evalAt, qPolynomial, «variables», residuals,
+    simp [evalAt, qPolynomial, indeterminates, residuals,
       rowMinor, colMinor, rowA, rowB, colA, colB]
 
 theorem eval_partial_qPolynomial (c : K) (F : Spectrum K) (i j : Fin 5) :
     evalAt F (MvPolynomial.pderiv (pivot i) (qPolynomial c j)) =
       pivotJacobian c F i j := by
   fin_cases i <;> fin_cases j <;>
-    simp [evalAt, qPolynomial, «variables», residuals, pivot, pivotJacobian,
+    simp [evalAt, qPolynomial, indeterminates, residuals, pivot, pivotJacobian,
       rowMinor, colMinor, rowA, rowB, colA, colB,
       MvPolynomial.pderiv_C, MvPolynomial.pderiv_mul, map_sub, map_add] <;> ring
 
 theorem eval_normalizationPolynomial (F : Spectrum K) :
     evalAt F normalizationPolynomial = total F - 1 := by
-  simp [evalAt, normalizationPolynomial, total, «variables»]
+  simp [evalAt, normalizationPolynomial, total, indeterminates]
 
 theorem eval_partial_normalizationPolynomial (F : Spectrum K) (a b : Fin 4) :
     evalAt F (MvPolynomial.pderiv (a,b) normalizationPolynomial) = 1 := by
   fin_cases a <;> fin_cases b <;>
-    simp [evalAt, normalizationPolynomial, total, «variables», Fin.sum_univ_succ]
+    simp [evalAt, normalizationPolynomial, total, indeterminates, Fin.sum_univ_succ]
 
 /-- Euler's identity is checked for the actual five degree-two polynomials. -/
 theorem residual_euler (c : K) (F : Spectrum K) (j : Fin 5) :
@@ -34,7 +34,7 @@ theorem residual_euler (c : K) (F : Spectrum K) (j : Fin 5) :
       evalAt F (MvPolynomial.pderiv (a,b) (qPolynomial c j))) =
       2 * residuals c F j := by
   fin_cases j <;>
-    simp [Fin.sum_univ_succ, evalAt, qPolynomial, «variables», residuals,
+    simp [Fin.sum_univ_succ, evalAt, qPolynomial, indeterminates, residuals,
       rowMinor, colMinor, rowA, rowB, colA, colB,
       MvPolynomial.pderiv_C, MvPolynomial.pderiv_mul, map_sub, map_add] <;> ring
 

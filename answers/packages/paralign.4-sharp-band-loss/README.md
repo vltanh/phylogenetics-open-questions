@@ -1,6 +1,6 @@
 # Exact score loss of the best diagonal band in local alignment
 
-**Question:** [`paralign.4`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Rognes (2001),
+**Question:** [`paralign.4`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/paralign.4.json), Rognes (2001),
 [DOI 10.1093/nar/29.7.1647](https://doi.org/10.1093/nar/29.7.1647).
 The author proposes speeding up the final Smith-Waterman stage with a diagonal
 band while losing little sensitivity.

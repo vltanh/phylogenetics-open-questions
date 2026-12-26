@@ -1,18 +1,9 @@
-# Local verification and package reproduction
+# Local verification
 
-The finite five-leaf result is partial relative to the original conjecture.
-Lean 4.37.0-rc1 and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
-are pinned in `lean/`. The independent Challenge contains the 14 intentional
-target holes. The substantive library and Solution pass the local kernel build
-and axiom audit using only `propext`, `Quot.sound` and `Classical.choice`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-```sh
-python3 checks/verify.py
-python3 lean/scripts/check_source.py
-(cd lean && lake build && lake env lean scripts/Audit.lean)
-python3 checks/build_submission.py
-python3 checks/build_submission.py --check
-```
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-The mathematical scope and remaining formalization boundaries are in the
-[readme](README.md). Comparator, NanoDa and external submission are pending.
+- `lean/palomar/EvenFive/comparator.json`
+
+The theorem finite_even_subsets compares the number of k-leaf selections inducing the even pattern in a binary host with that in an even host of the same size. Theorems masks_all, selections_iff and selections_count identify subsets and the recursive count. The theorem even_existence constructs a host at each positive size. The theorem five_optimal_subsets characterizes equality for five leaves. The paper gives the bijection for child swaps.

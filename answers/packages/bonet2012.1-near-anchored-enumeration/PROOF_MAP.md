@@ -1,6 +1,6 @@
 # Paper / Lean / executable correspondence
 
-All Lean references below are source-reviewed drafts, not compiled proofs.
+Lean, NanoDa and verified Con-Ron accepted all 19 targets.
 
 | Paper claim | Library declarations | Exact scope |
 |---|---|---|

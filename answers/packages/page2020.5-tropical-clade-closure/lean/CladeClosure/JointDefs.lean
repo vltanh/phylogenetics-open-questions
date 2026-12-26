@@ -70,7 +70,7 @@ def bipartiteWeight {R I : Type*} (A B : R → I → ℤ) : Sum I R → Sum I R 
   | .inr r, .inl j => -B r j
   | _, _ => 0
 
-def strictnessEpsilon (m q : ℕ) : ℝ := 1 / ((m : ℝ) + (q : ℝ) + 1)
+noncomputable def strictnessEpsilon (m q : ℕ) : ℝ := 1 / ((m : ℝ) + (q : ℝ) + 1)
 
 /-- A missing matrix entry is `none`. A row chooses a genuine right term.
 This is the usual max-plus inequality when the right row is nonempty. -/
@@ -144,8 +144,9 @@ noncomputable def policyValue {R I : Type*} [Fintype R] [Nonempty R]
   -finiteMax (fun c : SimpleBackCycle (policyEdge σ) => -cycleCap A B σ c)
 
 noncomputable def matrixOptimum {R I : Type*} [Fintype R] [Nonempty R]
-    [Fintype I] [Nonempty I] [DecidableEq I] (A B : R → I → ℝ) : ℝ :=
-  finiteMax (fun σ : R → I => policyValue A B σ)
+    [Fintype I] [Nonempty I] [DecidableEq I] (A B : R → I → ℝ) : ℝ := by
+  letI : Fintype (R → I) := Fintype.ofFinite _
+  exact finiteMax (fun σ : R → I => policyValue A B σ)
 
 structure CladeQuery (X : Type*) [Fintype X] [DecidableEq X] where
   taxa : Finset X

@@ -1,0 +1,66 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Inferring terminal-planar phylogenetic networks from triplets and trees}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+An order of the taxa determines a binary terminal-planar network on quadratically many vertices that displays every rooted binary tree respecting that order. For trees on a common leaf set, inference reduces to the consecutive-ones problem. For positive triplets the exact criterion is nonbetweenness, giving NP-completeness for sparse input and an exact subset algorithm for weighted data. A published 21-taxon triplet table has terminal-planar optimum 1,302 out of 1,330, although every four-taxon restriction admits a perfect fit.
+\end{abstract}
+\section{An ordered universal network}
+Moulton and Wu \cite[\S6, p.~1296]{MW} ask for algorithms producing planar phylogenetic networks from data. Their terminal-planar networks admit a crossing-free drawing with the root and all labelled leaves on a common face. Their Theorems 3.1 and 3.3 characterize and test given graphs. Miyaji et al. \cite[Theorem 4.2]{Mi} give the fresh-terminal-star test used for the formal definition below; adding an unlabelled root stem recovers their source convention. Rooted tanglegrams \cite{tan} use leaf orders, and consensus outlines \cite{out} use circular splits to visualize input trees. Here each input observation must occur in a switching of the constructed binary directed graph. A switching keeps one parent at each indegree-two vertex. Trimming unlabelled dead ends and suppressing unary vertices yields a displayed tree. Different observations may use different switchings. Reticulation level is unrestricted.
+\begin{theorem}\label{th:grid}
+For any order $x_1,\ldots,x_n$ one can draw a binary terminal-planar network $G_n$ with $O(n^2)$ vertices and arcs. Its full-leaf binary displayed trees are exactly those with every clade an interval of the order.
+\end{theorem}
+\begin{proof}
+Use vertices for all nonempty intervals $[i,j]$. The root is $[1,n]$. Each nonsingleton has arcs to $[i+1,j]$ and $[i,j-1]$. Start with $[i,j]$ at $(4(i+j),4(j-i))$. At each interval having two parents, split off an incoming vertex from an outgoing vertex. Put them one unit above and below the original position and join them vertically. Attach incoming arcs at the upper vertex and outgoing arcs, if present, at the lower. For a singleton this lower vertex is its labelled leaf. All other vertices retain their coordinates. The straight arcs from one interval level to the next follow corridors between successive grid diagonals. More explicitly, each sloping arc has horizontal projection of length four and only arcs in the same elementary vertical strip could cross. In that strip arcs from one level have disjoint interiors (there is only one such arc per level per strip), and arcs from successive levels have vertical order at both endpoints, with equality only at shared vertices. The short vertical split arcs are on strip boundaries. The singleton leaves can all be reached from below, and the root from above. There are $\binom{n+1}2$ original intervals and $\binom{n-1}2$ splits for $n\ge2$. On one taxon use the labelled singleton.
+
+For an ordered tree with interval clades, route the two branches at a split of $[i,j]$ into $[i,k],[k+1,j]$ down the two boundaries: keep $i$ fixed while decreasing $j$ to $k$, or keep $j$ fixed while increasing $i$ to $k+1$. Carry each path through any split vertex it uses. Apart from the common branching vertex the paths are disjoint. Their internal intervals strictly contain the respective destination and lie in neither child's subtriangle. Recursion in the two disjoint subtriangles gives a subdivision. Extend its incoming choices at occupied reticulations arbitrarily elsewhere to obtain a switching.
+
+Conversely, in any terminal-planar embedding append small arcs from the terminals to separate points on one enclosing curve. Take the outer boundary of a sufficiently thin regular neighbourhood and choose one outer-face corner at the root; this construction allows cut vertices in the original face walk. Reading around the curve starting at the root fixes one linear order. For an edge-clade $A$ of any switched tree, the $a$--$b$ path for $a,b\in A$ is disjoint from the root--$c$ path for $c\notin A$. Alternating endpoints in a disk prevent such disjoint paths. Thus $c$ cannot lie between $a$ and $b$. The given drawing of $G_n$ induces precisely the specified order.
+\end{proof}
+
+\begin{corollary}\label{co:tree}
+A family of binary trees on the same taxa has a terminal-planar network displaying every tree exactly when its union of clades admits a common consecutive-ones ordering. A network and embedding can be constructed in $O(L+n^2)$ time for clade incidence lists of total input size $L$.
+\end{corollary}
+\begin{proof}
+Every witness has the boundary order of Theorem~\ref{th:grid}. Conversely, apply the PQ-tree consecutive-ones algorithm \cite{pq} to the clade rows and construct $G_n$ in the returned order. For input adjacency lists, first generate the clades, charging their output size.
+\end{proof}
+The Python program includes an alternative polynomial implementation. Include every singleton as a row and form the intersection graph of the rows. A consecutive-ones order gives an interval representation. Conversely, in any interval representation the singleton marker for a taxon and all rows containing that taxon form a clique, so have a common point. Disjoint singleton markers give a linear order; a row containing the points for two taxa meets the marker of every intermediate point. The code recognizes interval graphs by chordality (maximum cardinality search) and absence of asteroidal triples (components after deletion of closed neighbourhoods) \cite{lb}. To recover a permutation, introduce a fresh singleton anchor and the row of all original taxa, forcing the anchor to an end. Extend a fixed prefix by trying each remaining taxon and requiring the enlarged prefix together with the anchor to be another row. This takes at most $O(n^2)$ recognition calls.
+\section{Partial triplets and optimization}
+\begin{theorem}\label{th:trip}
+A positive rooted triplet table has a displaying terminal-planar network exactly when some order puts each requested outgroup outside the interval between the other two leaves. Existence is NP-complete even for sparse inputs with at most two requests per taxon triple.
+\end{theorem}
+\begin{proof}
+The disjoint-path argument applies to every displayed $ab|c$ for one boundary order. Conversely, if $c$ lies outside $a,b$, some ordered binary tree makes the interval from $a$ to $b$ a clade: resolve that interval and then resolve the contracted line of units. Theorem~\ref{th:grid} displays this tree. Thus an order is an NP certificate. Reduce from Opatrny's Total Ordering problem \cite{op}. The constraint that $b$ lie between $a$ and $c$ requests $bc|a$ and $ab|c$. Discard duplicates. If the source prescribes different middles on the same triple, output a fixed infeasible instance within the restriction, for example prescribe middles $b$ on $\{a,b,c\}$, $c$ on $\{a,c,d\}$, and $d$ on $\{a,d,b\}$. These would force successively $b,c,d,b$ farther from $a$ on the same side. Unconstrained labels can make density arbitrarily small.
+\end{proof}
+\begin{theorem}\label{th:score}
+For $m$ nonnegative weighted requests on $n$ taxa, optimum displayed weight equals optimum nonbetweenness weight of a linear order. An optimal network and drawing can be constructed in $O((m+n)2^n+n^2)$ arithmetic operations using $O(2^n+m+n^2)$ space.
+\end{theorem}
+\begin{proof}
+Every witness supplies one boundary order, giving the upper bound by nonnegativity. For every order $G_n$ attains all its permitted requests. When $c$ is placed after prefix set $A$, a request $ab|c$ is violated exactly if one of $a,b$ belongs to $A$. Let $h_c(A)$ sum the weights of these requests. The minimum loss satisfies
+\[
+D(\emptyset)=0,\qquad D(S)=\min_{c\in S}\{D(S-\{c\})+h_c(S-\{c\})\}.
+\]
+Each request is charged once at its outgroup. Store a minimizing last taxon and backtrack. Grouping requests by outgroup gives the time bound. We count exact arithmetic and word operations with subset addresses of $O(n)$ bits.
+\end{proof}
+For distinct unweighted requests, make a graph for each outgroup $c$ with an edge $ab$ for every $ab|c$. Its cut size at $A$ equals $h_c(A)$. On inserting $v$, the change is $\deg(v)-2|N(v)\cap A|$. Precompute all cuts by removing the least significant set bit. With word population count this takes $O(n2^n+m+n^2)$ time and $O(n2^n+n^2)$ space including the order optimization. The implementation prints the optimal order and rescans the observations to verify the score.
+
+\section{A published reconstruction table}
+The LEVEL2 authors released a 21-taxon yeast triplet table \cite{level} with one outgroup per triple. The minimum loss is 28. One optimizing order is
+\[
+11,20,15,4,6,12,5,10,9,7,13,18,17,19,2,8,21,16,14,3,1 .
+\]
+Thus an optimal terminal-planar network displays 1,302 of 1,330 observations. Every one of the 5,985 four-taxon restrictions fits perfectly. The supplement gives 16 mutually request-disjoint infeasible five-taxon subinstances, each verifiable by its 120 orders. These certify a loss of at least 16 independently; the exact loss of 28 comes from the full dynamic program.
+\begin{thebibliography}{9}
+\bibitem{MW} V. Moulton and T. Wu. Planar rooted phylogenetic networks. IEEE/ACM TCBB 20 (2023), 1289--1297. \href{https://doi.org/10.1109/TCBB.2022.3185670}{Article}.
+\bibitem{tan} Tanglegrams for rooted phylogenetic trees and networks. Bioinformatics (2011). \href{https://doi.org/10.1093/bioinformatics/btr210}{Article}.
+\bibitem{out} Visualizing incompatibilities in phylogenetic trees using consensus outlines. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC10267324/}{Primary article}.
+\bibitem{pq} K. Booth and G. Lueker. Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms. JCSS 13 (1976), 335--379. \href{https://doi.org/10.1016/S0022-0000(76)80045-1}{Article}.
+\bibitem{lb} C. Lekkerkerker and J. Boland. Representation of a finite graph by a set of intervals on the real line. Fund. Math. 51 (1962), 45--64.
+\bibitem{op} J. Opatrny. Total ordering problem. SIAM J. Comput. 8 (1979), 111--114. \href{https://doi.org/10.1137/0208008}{Article}.
+\bibitem{level} L. van Iersel, J. Keijsper, S. Kelk, L. Stougie, F. Hagen and T. Boekhout. Constructing level-2 phylogenetic networks from triplets (2009). \href{https://skelk.sdf-eu.org/binary/examples/yeast/level2yeasts_triplets.txt}{Authors' triplet table}.
+\bibitem{Mi} H. Miyaji et al. A characterization of terminal planar networks by forbidden structures. \href{https://arxiv.org/abs/2603.16657}{arXiv:2603.16657 (2026)}.
+\end{thebibliography}\end{document}

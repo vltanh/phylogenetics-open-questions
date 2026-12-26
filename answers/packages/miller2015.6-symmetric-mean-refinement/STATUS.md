@@ -10,7 +10,7 @@ The paper characterizes compatible clade orbits and fixed weighted trees for eve
 
 ## Remaining gap
 
-An arbitrary species topology or demographic assignment need not have the required symmetries. The result neither proves nor disproves the unrestricted population conjecture. A discordant finite sample does not resolve that population question. BHV/CAT(0) foundations and MSC law equivariance are cited mathematical background; the new statements have source-reviewed Lean drafts, which have not been compiled.
+An arbitrary species topology or demographic assignment need not have the required symmetries. The result neither proves nor disproves the unrestricted population conjecture. A discordant finite sample does not resolve that population question. The Lean proofs verify the new statements using explicit symmetry, uniqueness, and measure hypotheses. BHV/CAT(0) foundations and MSC law equivariance are cited mathematical background.
 
 ## Closure route and decision
 

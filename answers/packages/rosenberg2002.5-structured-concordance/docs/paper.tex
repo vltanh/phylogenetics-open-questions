@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ones}{\mathbf{1}}
+\title{Concordance probabilities with migration and multiple samples per species}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact finite-state calculation of the three-species
+concordance probabilities studied by Rosenberg, for arbitrary finite
+samples in finitely many migrating demes over piecewise-constant
+demographic epochs. The state records counts of lineages by species of
+origin and current deme until the first interspecies coalescence. For
+monophyletic concordance on any fixed rooted binary species tree, it
+also records completed clades of the target tree. Both count processes
+are exact quotients of the labelled lineage process. The state count
+is polynomial in the sample sizes when the number of species and
+demes is fixed. A sparse reference implementation reproduces
+unstructured formulas and an independent labelled calculation with
+migration.
+\end{abstract}
+
+\section{Events and demographic model}
+
+Rosenberg's \S5.6 asks to extend concordance calculations under
+population structure to larger samples or different forms of structure
+\cite[p.~244]{rosenberg}. For a species tree \(((AB)C)\),
+a gene tree is topologically concordant if its first interspecies
+coalescence backwards in time joins lineages from \(A\) and \(B\).
+It is Takahata-concordant if this event is also more recent than the
+oldest species split. Monophyletic concordance adds to topological
+concordance the requirement that the entire sample of each species
+is a gene-tree clade.
+With this latter requirement, the collapsed tree is obtained by
+contracting the gene clade of each individual species
+\cite[\S2.1, Fig.~2, and \S3]{rosenberg}.
+For more than three species we compute monophyletic concordance with
+a given rooted binary species tree.
+
+There is one nonrecombining locus, sampled at time zero. Each sample
+has a species label and a current deme. Each of finitely many epochs
+has a finite deme set, pairwise coalescence rates \(c_d\ge 0\)
+within deme \(d\), and backward migration rates \(m_{de}\ge0\)
+for \(d\ne e\). In an epoch, each lineage migrates from \(d\)
+to \(e\) at rate \(m_{de}\) and each unordered same-deme pair
+coalesces at rate \(c_d\). Lineages in distinct demes cannot
+coalesce at that time. All rates are finite and constant within
+the epoch. At a boundary a lineage in deme \(d\) moves to deme
+\(e\) in the next epoch with specified probability \(K_{de}\),
+independently for each lineage. A deterministic merger or relabeling
+is a special case. Changes in deme count and in migration and
+coalescence rates are allowed. The final epoch is homogeneous and,
+for each retained transient state, eventual absorption is assumed.
+One sufficient condition is a communicating final deme network
+with a positive coalescence rate in at least one deme.
+The species tree and demographic parameters are inputs.
+
+\section{Retaining only the necessary lineage counts}
+
+Before the first interspecies coalescence, every extant lineage has one
+sampled species of origin. Write \(n_{ds}\) for the number of
+these lineages currently in deme \(d\) for species \(s\).
+There are three absorbing outcomes \(AB,AC,BC\). The nonzero jump
+rates from a retained configuration are
+\[
+\begin{array}{lll}
+\text{migration of species }s\text{ from }d\text{ to }e &
+ m_{de} n_{ds} &
+ n_{ds}\mathrel{-}=1,\ n_{es}\mathrel{+}=1,\\
+\text{within-species coalescence in }d &
+ c_d\binom{n_{ds}}{2} &
+ n_{ds}\mathrel{-}=1,\\
+\text{first coalescence of distinct species }s,t\text{ in }d &
+ c_d n_{ds}n_{dt} &
+ \text{absorb at }st .
+\end{array}
+\]
+Jumps leading to the same state have their rates added. Record mass
+in \(AB\) at the oldest split for Takahata-concordance, and eventual
+mass there for topological concordance. All collapsed topologies have
+probabilities given by the other eventual absorbing masses.
+Coalescent and migration jumps at a prespecified boundary time
+have probability zero.
+
+For monophyletic concordance, let the types be the clades of the
+target binary species tree. A leaf type is an extant lineage
+descended only from samples of that species. A nonleaf type is a
+lineage ancestral to every sample in the corresponding species clade,
+built using the target child-clade merges. Start with only the
+leaf types. Two lineages of the same leaf type may always coalesce.
+An unordered pair of different types \(S,T\) may coalesce along a
+successful history only if they are the two children of one target
+clade, and each type has total multiplicity one across all demes.
+When allowed, replace both by their parent type in the same deme.
+If it is the target root, absorb at success. Send all other
+cross-type coalescences to an absorbing failure state. The migration
+rate of a type is its count times \(m_{de}\), and the same-type and
+distinct-type coalescence rates are the same multiplicity formulas
+as above, with a common \(c_d\). Track success and failure
+without recording the identities of samples within a species.
+
+\begin{theorem}[Exact count processes]\label{thm:counts}
+The two marked count processes have the same epoch-by-epoch outcome
+probabilities as their labelled structured coalescent. The
+three-species outcomes give the three collapsed topology probabilities
+and the Takahata-concordance probability. For any target rooted
+binary species tree, eventual success in the clade count process
+gives its monophyletic-concordance probability.
+\end{theorem}
+\begin{proof}
+For any underlying labelled configuration with specified counts,
+each aggregate jump has the same total rate. There are \(n_{ds}\)
+choices of a migrating lineage, \(\binom{n_{ds}}2\) unordered
+within-type pairs and \(n_{ds}n_{dt}\) pairs of distinct types.
+Rates depend only on the current deme. This is strong lumpability.
+At a boundary, the lineages of each fixed type and source deme
+give a multinomial allocation with size its current count and
+probabilities given by one row of \(K\). Allocations for different
+sources and types are independent, and their sum is the ending
+count array. Thus the boundary also has the same transition
+probability from every labelled representative. Absorbed states
+are preserved at boundaries.
+
+For the first process, the projected state remains sufficient
+until the first interspecies coalescence, which decides the
+collapsed topology for three species. For the second process,
+maintain the invariant that before a cross-type merge, each
+uncompleted species has only pure ancestral lineages and each
+completed nonleaf type contains all samples beneath its clade.
+If a merger takes one pure lineage of a species with other pure
+lineages still extant and joins it to another type, the resulting
+gene clade overlaps the full species sample without containing it
+or being contained in it. Gene clades are laminar, so the species
+sample cannot become a clade. If both types are complete, their
+union can be a clade of the target tree only if they are siblings
+in that binary tree. These are all possibilities for different
+types. An allowed merger forms a complete parent and preserves
+the invariant. The root is reached precisely when each species
+is monophyletic and their collapsed topology equals the target.
+\end{proof}
+
+\section{Finite computation and state bounds}
+
+For an epoch of duration \(t\) let \(Q\) be its row generator,
+including the absorbing outcomes as zero rows. The distribution
+advances as \(p\exp(tQ)\). At each boundary multiply by the
+count allocation kernel above. A boundary matrix can be applied
+by convolving the per-lineage allocations. If the oldest split
+lies within an epoch, subdivide there and read the absorbing mass
+at that time. For the terminal epoch let \(Q_T\) be the
+transient block and \(B\) the rates from transient to absorbing
+states. When absorption occurs almost surely, the matrix of
+outcome probabilities from transient states is
+\[
+ U=(-Q_T)^{-1} B .
+\]
+This follows by integrating the exit density \(\exp(tQ_T)B\)
+over time. For a distribution with terminal-epoch starting
+masses \(p_T,p_A\), the final result is \(p_A+p_TU\).
+
+\begin{proposition}[Number of possible states]\label{prop:states}
+In an epoch with \(D\) demes and \(N_s\ge1\) samples of each
+species, the first-interspecies count process has at most
+\[
+ 3+\prod_{s\in\{A,B,C\}}
+       \left(\binom{N_s+D}{D}-1\right)
+\]
+states. For a target binary tree with \(k\) sampled species,
+the monophyly process has at most
+\[
+ 2+(D+1)^{k-1}\prod_s \binom{N_s+D}{D}
+\]
+states.
+\end{proposition}
+\begin{proof}
+A type with total count \(j\) over \(D\) demes has
+\(\binom{j+D-1}{D-1}\) weak compositions. Before the first
+cross-species event each species has between one and its initial
+number of lineages. In the monophyly process each leaf type has
+between zero and its initial number, and each of the \(k-1\)
+nonleaf types is absent or occurs once in a single deme. Summing
+the weak composition counts over the allowed totals gives the
+bounds. Some arrays so counted violate the invariant and are
+never reached.
+\end{proof}
+
+The next-state list has a number of entries polynomial in the
+number of demes and types per state. For fixed \(D,k\), both
+state spaces are polynomial in the within-species sample sizes.
+The implementation enumerates reachable states, uses a sparse
+matrix exponential action for finite epochs and solves the linear
+systems for the absorbing epoch. These numerical steps approximate
+the exact finite formulas. For example, a Poisson tail also
+gives a deterministic error bound for a finite epoch evaluated
+by uniformization. For \(\Lambda\ge\max_i(-Q_{ii})>0\),
+\[
+ e^{tQ}=e^{-\Lambda t}\sum_{j\ge0}\frac{(\Lambda t)^j}{j!}
+               \left(I+Q/\Lambda\right)^j .
+\]
+The omitted probability mass after degree \(J\) is the Poisson
+tail beyond \(J\). Each summand matrix is stochastic before
+weighting, so that tail bounds the one-epoch error in any event
+probability in exact arithmetic. The cost can grow quickly when
+the number of demes and species grows.
+
+\section{Relation to earlier calculations and checks}
+
+Wakeley's island-model calculation and Takahata and Slatkin's
+two-population study are the examples cited by Rosenberg
+\cite[Fig.~6]{wakeley}\cite{takahata}. DeGiorgio and Rosenberg's
+ancestral structure model uses arbitrary within-population migration
+matrices and deme sizes to study the consistency of species-tree
+estimators \cite[\S2 and Propositions~2 and 9]{degiorgio}.
+Our demographic epochs support these structured branches with
+the corresponding boundary assignments. Long and Kubatko derive
+topology probabilities for three single samples with a period of
+sister-population migration \cite{long}.
+General structured genealogical computations use labelled branch
+configurations and generating functions, with predictions for
+topology-restricted genealogies and opportunities for compression
+by exchangeability \cite[Eq.~(4) and Eq.~(16)]{lohse11}
+\cite[Partitioning the GF by topology]{lohse16}. Kumagai and
+Uyenoyama develop within-level transient and absorbing
+configuration chains \cite[\S2]{kumagai}. The specialization
+here drops labelled history before the first interspecies event,
+and retains only completed target clades for monophyletic
+concordance. It also allows explicit boundaries between epochs.
+Mehta and Rosenberg's correction permits completed \(A\) and \(B\)
+clades to merge before the \(C\) clade has formed
+\cite[Appendix~A.1, Eqs.~(22) and (23)]{mehta19}. The
+target-clade rule permits this merger since \(A\) and \(B\) are
+complete siblings. Mehta, Steel and Rosenberg compute joint
+monophyly for arbitrary
+species trees under an unstructured multispecies coalescent
+\cite[Eq.~(11)]{mehta}. Joint monophyly allows different
+topologies on the species clades. Our monophyletic-concordance
+probability also requires that the collapsed topology matches.
+
+With one copy per species in Rosenberg's isolation model, let
+\(\tau\) be the two-species phase length and use coalescent
+units. The concordant pair coalesces before the root with
+probability \(1-e^{-\tau}\). Given failure to do so, the three
+lineages are in panmixia and the next pair is uniform.
+The formulas therefore give Takahata-concordance
+\(1-e^{-\tau}\) and topological concordance
+\(1-(2/3)e^{-\tau}\) as in the original special case.
+The checker compares to Rosenberg's decomposition in
+Eqs.~(3) and (5), to a fully labelled process under unequal
+deme rates and asymmetric migration, and to panmictic cases.
+It verifies stochastic boundary assignments by enumerating
+independent destinations. The monophyly check enumerates
+complete labelled histories and tests clade membership directly
+in the corrected unstructured model. The first-interspecies procedure treats
+three species. Extending this compression to the general
+nonmonophyletic collapsed-tree event on more species is a
+different computation.
+
+\begin{thebibliography}{00}
+\bibitem{rosenberg} N. A. Rosenberg. The probability of topological
+concordance of gene trees and species trees.
+\emph{Theor. Popul. Biol.} 61 (2002), 225--247.
+\href{https://doi.org/10.1006/tpbi.2001.1568}{doi}.
+\bibitem{wakeley} J. Wakeley. The effects of subdivision on the
+genetic divergence of populations and species.
+\emph{Evolution} 54 (2000), 1092--1101.
+\href{https://doi.org/10.1111/j.0014-3820.2000.tb00545.x}{doi}.
+\bibitem{takahata} N. Takahata and M. Slatkin. Genealogy of neutral
+genes in two partially isolated populations.
+\emph{Theor. Popul. Biol.} 38 (1990), 331--350.
+\href{https://doi.org/10.1016/0040-5809(90)90018-q}{doi}.
+\bibitem{degiorgio} M. DeGiorgio and N. A. Rosenberg. Consistency
+and inconsistency of consensus methods for inferring species trees
+from gene trees in the presence of ancestral population structure.
+\emph{Theor. Popul. Biol.} 110 (2016), 12--34.
+\href{https://doi.org/10.1016/j.tpb.2016.02.002}{doi}.
+\bibitem{long} C. Long and L. Kubatko. The effect of gene flow
+on coalescent-based species-tree inference.
+\emph{Syst. Biol.} 67 (2018), 770--785.
+\href{https://doi.org/10.1093/sysbio/syy020}{doi}.
+\bibitem{lohse11} K. Lohse, R. J. Harrison and N. H. Barton.
+A general method for calculating likelihoods under the coalescent process.
+\emph{Genetics} 189 (2011), 977--987.
+\href{https://doi.org/10.1534/genetics.111.129569}{doi}.
+\bibitem{lohse16} K. Lohse, M. Chmelik, S. H. Martin and
+N. H. Barton. Efficient strategies for calculating blockwise likelihoods
+under the coalescent.
+\emph{Genetics} 202 (2016), 775--786.
+\href{https://doi.org/10.1534/genetics.115.183814}{doi}.
+\bibitem{kumagai} S. Kumagai and M. K. Uyenoyama.
+Genealogical histories in structured populations.
+\emph{Theor. Popul. Biol.} 102 (2015), 3--15.
+\href{https://doi.org/10.1016/j.tpb.2015.01.003}{doi}.
+\bibitem{mehta19} R. S. Mehta and N. A. Rosenberg.
+The probability of reciprocal monophyly of gene lineages in three
+and four species. \emph{Theor. Popul. Biol.} 129 (2019), 133--147.
+\href{https://doi.org/10.1016/j.tpb.2018.04.004}{doi}.
+\bibitem{mehta} R. S. Mehta, M. Steel and N. A. Rosenberg.
+The probability of joint monophyly of samples of gene lineages for
+all species in an arbitrary species tree.
+\emph{J. Comput. Biol.} 29 (2022), 679--703.
+\href{https://doi.org/10.1089/cmb.2021.0647}{doi}.
+\end{thebibliography}
+\end{document}

@@ -141,7 +141,7 @@ theorem sample_sum {p : α → ℝ} (hp : ∑ i, p i = 1) :
     ∀ n : ℕ, ∑ s, sampleLaw p n s = 1 := by
   intro n
   induction n with
-  | zero => simp [Sample, sampleLaw]
+  | zero => simp [Sample, sampleLaw] <;> rfl
   | succ n ih =>
     change (∑ s : α × Sample α n, p s.1 * sampleLaw p n s.2) = 1
     rw [Fintype.sum_prod_type]
@@ -157,7 +157,7 @@ theorem sample_affinity {p q : α → ℝ}
     ∀ n : ℕ, Affinity (sampleLaw p n) (sampleLaw q n) = Affinity p q ^ n := by
   intro n
   induction n with
-  | zero => simp [Affinity, Sample, sampleLaw]
+  | zero => simp [Affinity, Sample, sampleLaw] <;> rfl
   | succ n ih =>
     change (∑ s : α × Sample α n,
       Real.sqrt (p s.1 * sampleLaw p n s.2) *

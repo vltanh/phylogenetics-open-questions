@@ -6,51 +6,23 @@ namespace RareRoute.Quartet
 open Finset
 noncomputable section
 
-def baseline (e : ℝ) : ℝ := 1/6-e/12
-def gap (e : ℝ) : ℝ := e/2
-def common (e : ℝ) : ℝ := 2/3-e/3
-def p (e : ℝ) : Fin 3 → ℝ := ![common e, baseline e+gap e, baseline e]
-def q (e : ℝ) : Fin 3 → ℝ := ![common e, baseline e, baseline e+gap e]
-
-def treeCF (u : ℝ) (split j : Fin 3) : ℝ := if j = split then 1-2*u/3 else u/3
-
-/-- Standard MSC quartet kernel applied to the split and internal length
-read from the actual metric tree. The unit length is log 2. -/
-def metricCF (t : MTree) (j : Fin 3) : ℝ :=
-  let s := MTree.fourSums t
-  if s.1 < s.2.1 ∧ s.1 < s.2.2 then
-    treeCF ((1/2:ℝ)^((s.2.1-s.1)/2)) 0 j
-  else if s.2.1 < s.1 ∧ s.2.1 < s.2.2 then
-    treeCF ((1/2:ℝ)^((s.1-s.2.1)/2)) 1 j
-  else
-    treeCF ((1/2:ℝ)^((s.1-s.2.2)/2)) 2 j
-
-/-- The three route classes are A, C, and the S_i exits. -/
-def routeCF (second : Bool) (k : ℕ) (source : Fin (k+2)) (j : Fin 3) : ℝ :=
-  if source = 0 then treeCF (1/2) (if second then 2 else 1) j
-  else if source = 1 then treeCF (1/4) 0 j
-  else treeCF (1/2) 0 j
-
-def routedCF (second : Bool) (k : ℕ) (j : Fin 3) : ℝ :=
-  ∑ i, sourceMass (k+1) i * routeCF second k i j
-
 theorem metricCF_route (second : Bool) (k : ℕ) (source : Fin (k+2)) (j : Fin 3) :
     metricCF (MTree.emittedRaw second k source.val) j = routeCF second k source j := by
   by_cases h0 : source = 0
   · subst source
     cases second
-    · simp only [metricCF, MTree.fourSums_rareA, routeCF, ↓reduceIte]
+    · simp only [metricCF, Fin.val_zero, MTree.fourSums_rareA, routeCF, ↓reduceIte]
       have h10 : ¬k+10 < k+8 := by omega
       have h8 : k+8 < k+10 := by omega
       have hd : (k+10-(k+8))/2=1 := by omega
       simp [h10,h8,hd]
-    · simp only [metricCF, MTree.fourSums_rareB, routeCF, ↓reduceIte]
+    · simp only [metricCF, Fin.val_zero, MTree.fourSums_rareB, routeCF, ↓reduceIte]
       have h10 : ¬k+10 < k+8 := by omega
       have hd : (k+10-(k+8))/2=1 := by omega
       simp [h10,hd]
   · by_cases h1 : source = 1
     · subst source
-      simp only [metricCF, MTree.fourSums_C, routeCF, ↓reduceIte]
+      simp only [metricCF, Fin.val_one, MTree.fourSums_C, routeCF, ↓reduceIte]
       have h7 : k+7 < k+11 := by omega
       have hd : (k+11-(k+7))/2=2 := by omega
       norm_num [h7,hd]
@@ -92,7 +64,7 @@ theorem routed_formula (second : Bool) (k : ℕ) (j : Fin 3) :
       · subst i
         simp [routeCF,source_one,a,b,c]
         ring
-      · simp [routeCF,h0,h1]
+      · simp [routeCF,h0,h1,a]
   unfold routedCF
   simp only [point,sum_add_distrib]
   rw [← sum_mul,sourceMass_total]
@@ -137,19 +109,6 @@ theorem laws_distinct {e : ℝ} (he : 0 < e) : p e ≠ q e := by
   have hi := congrFun h (1 : Fin 3)
   norm_num [p,q,baseline,gap,common] at hi
   linarith
-
-def affinity {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ) : ℝ :=
-  ∑ i, Real.sqrt (P i)*Real.sqrt (Q i)
-
-def overlap {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ) : ℝ := ∑ i, min (P i) (Q i)
-
-def optimalRisk {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ) : ℝ := overlap P Q / 2
-
-def risk {Ω : Type*} [Fintype Ω] (P Q test : Ω → ℝ) : ℝ :=
-  (∑ i, P i*(1-test i)+Q i*test i)/2
-
-def likelihoodTest {Ω : Type*} (P Q : Ω → ℝ) (i : Ω) : ℝ :=
-  if Q i ≤ P i then 1 else 0
 
 theorem optimal_le_risk {Ω : Type*} [Fintype Ω] (P Q test : Ω → ℝ)
     (range : ∀ i, 0 ≤ test i ∧ test i ≤ 1) : optimalRisk P Q ≤ risk P Q test := by
@@ -219,14 +178,12 @@ theorem product_affinity {Ω : Type*} [Fintype Ω] (P Q : Ω → ℝ) (m : ℕ)
     (hp : ∀ i, 0 ≤ P i) (hq : ∀ i, 0 ≤ Q i) :
     affinity (fun w : Fin m → Ω => productMass P w)
       (fun w : Fin m → Ω => productMass Q w) = affinity P Q ^ m := by
+  unfold affinity
   rw [← productMass_total (fun i => Real.sqrt (P i)*Real.sqrt (Q i)) m]
   apply sum_congr rfl
   intro w _
   unfold productMass
   rw [Real.sqrt_prod _ (fun i _ => hp _),Real.sqrt_prod _ (fun i _ => hq _),prod_mul_distrib]
-
-def rho (e : ℝ) : ℝ :=
-  common e + 2*Real.sqrt (baseline e)*Real.sqrt (baseline e+gap e)
 
 theorem rho_eq {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) :
     affinity (p e) (q e) = rho e := by
@@ -271,10 +228,6 @@ theorem rho_bounds {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) :
 theorem rho_nonneg {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) : 0 ≤ rho e := by
   have h := (rho_bounds he heh).1
   nlinarith [mul_nonneg he (sub_nonneg.mpr heh)]
-
-def sampleRisk (e : ℝ) (m : ℕ) : ℝ :=
-  optimalRisk (fun w : Fin m → Fin 3 => productMass (p e) w)
-    (fun w : Fin m → Fin 3 => productMass (q e) w)
 
 theorem sample_bounds {e : ℝ} (he : 0 ≤ e) (heh : e ≤ 1/2) (m : ℕ) :
     (rho e^m)^2/4 ≤ sampleRisk e m ∧ sampleRisk e m ≤ rho e^m/2 := by
@@ -375,7 +328,6 @@ theorem ladder_sufficient_loci {δ : ℝ} (hd : 0 < δ) (k m : ℕ)
         6*((2:ℝ)^(k+1))^2*Real.log (1/(2*δ)) := by
           unfold epsilon
           field_simp
-          ring
          _ = _ := by rw [hfour]
   rw [hrewrite]
   exact hm

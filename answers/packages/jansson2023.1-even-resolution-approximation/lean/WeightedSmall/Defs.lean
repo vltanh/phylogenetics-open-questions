@@ -8,6 +8,9 @@ open scoped BigOperators
 def baseDisplays (a b c : ℕ) : Prop :=
   (a = b ∧ a ≠ c) ∨ (a ≠ b ∧ c < a ∧ c < b)
 
+instance (a b c : ℕ) : Decidable (baseDisplays a b c) :=
+  inferInstanceAs (Decidable ((a = b ∧ a ≠ c) ∨ (a ≠ b ∧ c < a ∧ c < b)))
+
 noncomputable def baseKernel (a b c : ℕ) : ℝ :=
   if baseDisplays a b c then 1 else 0
 

@@ -316,7 +316,7 @@ theorem cube_bound_linear_rate {n : ℕ} (hn : 6 ≤ n) :
   sorry
 
 theorem cube_probability_linear_rate {μ : ℕ → ℝ}
-    (hfinite : ∀ n k, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
+    (hfinite : ∀ n k : ℕ, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
       1-μ n ≤ cubeBound n k) {n : ℕ} (hn : 6 ≤ n) :
     1-μ n ≤ 272/(5*((n:ℝ)-1)) := by
   sorry

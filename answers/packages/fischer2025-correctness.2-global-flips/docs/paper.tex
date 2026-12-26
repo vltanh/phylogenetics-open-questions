@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.85in,bottom=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pos}[1]{(#1)_+}
+\title{Global parsimony on exact score layers by leaf flips}
+\date{Draft}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take every binary character of a specified parsimony score on a binary tree. We compare the sum of its scores with the sum on any competing binary tree. Counting the effects of changing one leaf gives a strict global minimum throughout the range of Fischer's nearest-neighbor theorem. For score two, the colors of the leaves in this count give a direct proof down to the sharp threshold of nine leaves.
+\end{abstract}
+
+\section{Statement}
+Let $T,S$ be distinct unrooted binary phylogenetic trees on the same $n$ labelled leaves. Write $t(x),s(x)$ for the minimum numbers of disagreeing edges over vertex extensions of a binary leaf coloring $x$. Let $A_k(T)=\{x:t(x)=k\}$. We count both complementary characters. Keeping a representative of each pair halves every score gap.
+\begin{theorem}\label{main}
+The sum $G_k=\sum_{t(x)=k}(s(x)-t(x))$ is strictly positive in the following cases.
+\[
+ k=1,\qquad k=2,\ n\ge9,\qquad k=3,\ n\ge21,\qquad
+ k\ge1,\ 3n\ge25k+1.
+\]
+In particular $T$ is the unique maximum parsimony tree for $A_k(T)$ for positive $k$ whenever
+\begin{equation}\label{bound}
+ n>9k-11+\sqrt{9k^2-22k+17},
+\end{equation}
+and whenever $n\ge20k$.
+\end{theorem}
+These are global comparisons in the respective questions of Fischer \cite[p.~632]{nni} and \cite[p.~465]{define}. The first bound is the range of \cite[Theorem 3 and Observation 1]{nni}. The score-one and score-two statements are Fischer's Corollary 1 and Theorem 3 \cite{two}. Sections 2 and 3 give a short combinatorial proof of these cases, as requested in \cite[p.~135]{two}. The argument does not establish the entire proposed ranges $n\ge4k+1$ or $n\ge3k+3$. At score zero all characters are constant.
+
+\paragraph{Score layers.}
+For a rooted component keep polynomials $X,Y$ in $z$ counting the assignments giving a specified singleton Fitch set or the ambiguous set $*$, respectively, by their score. Symmetry makes $X$ independent of the specified color. The leaf has $(X,Y)=(1,0)$. Joining components multiplies $Y+Xw$ in the algebra $w^2=w+2z$. Indeed, equal singleton sets or one singleton and one star give that singleton, opposite singletons give a star at unit cost, and two stars give a star at zero cost. These rules compute the minimum by induction. At a connecting edge one pays at most one to retain an optimal component extension, and pays exactly one if the imposed parent color is absent from the optimal root set. Subdividing an edge to root a tree preserves the minimum. Associativity shows that $2X+Y$ depends only on $n$. In particular,
+\begin{equation}\label{equal}
+ \sum_x \pos{k-s(x)}=\sum_x\pos{k-t(x)} .
+\end{equation}
+
+Score one is equivalent to coloring the sides of an edge differently. A split of $T$ is missing in $S$. Rooting at a fixed leaf orders the sides away from it by inclusion, recovering the rooted tree from the splits, and binary trees have equal numbers of edges. Singleton sides occur in every tree. Thus the set $M=\{x:t(x)=1,\ s(x)\ge2\}$ is nonempty, each color appears at least twice on each member, and $G_1>0$.
+
+\section{Counting leaf flips}
+Write $x^i$ for the result of flipping leaf $i$, and $\Delta_i v=v(x^i)-v(x)$ for a tree score $v$. An optimal extension can be reused away from that leaf, so $|\Delta_i v|\le1$. For a coloring of positive score $v$ write $u_a,d_a,z_a$ for the numbers of leaves of color $a$ where a flip increases, decreases or preserves the score. Omit the subscript for totals.
+\begin{lemma}\label{drift}
+For each color $a$,
+\[
+ z_a+2d_a\le2v,\quad\text{strictly if } u_a>0 .
+\]
+Consequently $d\le2v$ and $\sum_i\Delta_i v=u-d\ge n-4v$, strictly if $n>4v$ and $v>0$. If $v=2$, $n\ge9$ and $u\le2$, then $n=9$ and the color classes have sizes four and five.
+\end{lemma}
+\begin{proof}
+Send the Fitch set of each component across its cut edge. At an internal vertex the outgoing message uses the other incoming messages. An edge is opposed if its messages are opposite singletons. A leaf receives its own color, the opposite color or a star according as it contributes to $u,d,z$.
+
+Let $b$ be the color opposite $a$. Up to ordering, write $B_a,C_a,E_a,D$ for the numbers of internal vertices with incoming triples $aa*$, $aab$, $a**$, $01*$, respectively. Let $h$ count internal opposed edges. Counting incidences with incoming $a$ and outgoing star and then reversing the messages gives
+\[
+ z_a+B_a+2E_a=2C_a+E_a.
+\]
+Indeed, on internal edges the same message pair is seen at opposite ends. Counting incidences with incoming $b$ and outgoing $a$ gives $C_a+D=h+d_b$. Finally,
+\[
+ v+h=C_0+C_1+D.
+\]
+To see this, root on a pendant edge. At an internal vertex the cost from joining the child messages plus the indicator of opposition on its parent edge equals one for a triple of type $C$ or $D$ and zero otherwise. The root cost is exactly the opposition indicator for the root edge. This proves the identity, hence $C_a=v-d_a$ and $2v-z_a-2d_a=B_a+E_a$.
+
+A leaf receiving its own color $a$ lies on an edge carrying $a$ both ways. At an internal endpoint the triple must be $aaa$ or $aa*$. Following the connected region of such edges from the leaf must reach $aa*$, since $aaa$ continues along every incident edge and the coloring is nonconstant. Thus $u_a>0$ forces $B_a>0$. Summing proves the drift bound. For the last assertion $2\ge u\ge n-8+d+1$, so $n=9,d=0$ and the sum of the deficits $2v-z_a-2d_a$ is one. The color with zero deficit has no increasing leaf and exactly four neutral leaves.
+\end{proof}
+For a constant coloring all flips increase the score.
+
+\section{A direct proof at score two}
+Assume $n\ge9$. Write $P_j=\sum_{t(x)=j}\pos{s(x)-t(x)}$. By \eqref{equal} at $k=2$, the number of characters of score two on $T$ and one on $S$ is at most $|M|$. It suffices to prove $P_2>|M|$.
+
+Call a member of $M$ balanced if $n=9$ and its color sizes are four and five. A character $y$ of score two on $T$ has at most two neighbors in $M$ under leaf flips, and at most one if every member is balanced. Indeed, if $y^i,y^j\in M$ for distinct $i,j$, then $y_i\ne y_j$. Otherwise the splits cross. The leaves $i,j$ witness both unequal pairs of colors, and both common colors occur elsewhere since $y^i$ has nonsingleton sides and $y$ has positive score. Edge splits of one tree cannot cross, as deleting either edge leaves the other on one side. Thus the numbers of red leaves in these neighbors differ by two. This is impossible for balanced neighbors.
+
+For $x\in M$ assign to the directed flip $x\to y=x^i$ the charge
+\[
+ \Delta_i s+\ind_{\{t(y)=2\}}(s(x)-2)
+   +\ind_{\{s(x)=2,\ s(y)<2\}}.
+\]
+The charge is zero from other starting points. If $s(x)=2$, the outgoing sum is $u$ on $S$, at least two with equality possible only for a balanced member by Lemma~\ref{drift}. If $s(x)\ge3$, the number of flips increasing $t$ is at least $n-3\ge6$ by the strict drift bound, so the sum is at least
+\[
+ n-4s(x)+6(s(x)-2)\ge3.
+\]
+
+No flip from $M$ can reach a constant character. For a flip preserving $t=1$, the charge is at most the increment of $\pos{s-2}$, including from an unmarked starting point. These increments sum to zero by reversal. For a flip into $t=2$ from $M$ the charge is at most $\pos{s(y)-2}$. Thus
+\[
+ 2|M|\le\text{total charge}\le2P_2.
+\]
+Equality throughout would force every member to be balanced, reducing the upper bound to $P_2$. Since $M$ is nonempty this is impossible. This proves the score-two assertion without a finite base search.
+
+\section{Propagation to higher scores}
+First, $P_0=0$ and $P_1>0$. At any positive score $k$, \eqref{equal} gives
+\begin{equation}\label{loss}
+ G_k\ge P_k-\sum_{j<k}P_j .
+\end{equation}
+Indeed, on $t<k$ the difference $\pos{k-t}-\pos{k-s}$ is at most $\pos{s-t}$. On $t\ge k$ it equals $-\pos{k-s}$, whose absolute value on $t=k$ counts exactly the adverse part of the gap.
+
+\begin{lemma}\label{step}
+For $j\ge1$,
+\[
+ 3(n-4j-4)P_j\le6(j+1)P_{j+1}+2(j+2)P_{j-1}.
+\]
+\end{lemma}
+\begin{proof}
+From $t(x)=j$ with $g=s(x)-j>0$, send the charge
+\[
+ \Delta_i s+(g-1)\ind_{\{\Delta_i t=1\}}
+\]
+on each directed flip. Other starting points send zero. By Lemma~\ref{drift} the sum from $x$ is at least
+\[
+ n-4s(x)+(g-1)(n-4j)=(n-4j-4)g.
+\]
+For flips preserving $t=j$, the charge is bounded by the increment of $\pos{s-j}$ even from an uncharged starting point. Summing over reverse pairs gives a nonpositive contribution. A flip increasing $t$ to $j+1$ contributes at most $\pos{s(x^i)-(j+1)}$. The target has at most $2(j+1)$ decreasing flips by Lemma~\ref{drift}.
+
+A flip decreasing $t$ contributes positively only if $s$ increases. Then its target $y$ has $t(y)=j-1$ and excess $r=s(y)-(j-1)\ge3$. Each such flip reverses a decrease of $s$, so the total positive contribution into $y$ is at most
+\[
+ 2s(y)=2(j-1+r)\le 2(j+2)r/3 .
+\]
+Adding and multiplying by three proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For $3n\ge25k+1$, inductively $2P_{j-1}\le P_j$ and $\sum_{i<j}P_i<P_j$ for $1\le j\le k$. The base case follows from the missing split. For $j<k$, Lemma~\ref{step} gives
+\[
+ 6(j+1)P_{j+1}\ge\big(3(n-4j-4)-(j+2)\big)P_j
+ \ge12(j+1)P_j,
+\]
+since $3n\ge25j+26$. Adding $P_j$ to the strict sum bound completes the induction. Apply \eqref{loss}. For $n\ge21$, Lemma~\ref{step} at $j=1,2$ gives $4P_2\ge13P_1$ and $18P_3\ge27P_2-8P_1>18(P_1+P_2)$. This proves the score-three case.
+
+Under \eqref{bound}, scores two and three require $n\ge11$ and $n\ge22$, respectively. For $k\ge4$ the radicand exceeds $(3k-4)^2$ by $2k+1$. Hence $n\ge12k-14$, which implies $3n\ge25k+1$. Finally $n\ge20k$ directly implies the same linear bound.
+\end{proof}
+
+\section{Formal scope and finite checks}
+The Lean model uses a finite set of characters, involutive leaf flips and integer scores. The graph inputs are the score and message interpretation, the incidence equalities from counting opposite ends of edges and rooting, the boundary implication for monochromatic regions, the common distribution identity and the split facts. The code checks the local Fitch table, the polynomial multiplication law's associativity and the separation of the weights of compatible nontrivial splits under distinct flips. Using the hypotheses in the applicable cases, it proves the drift bounds, the strict score-two comparison, the recurrence and the conclusions of Theorem~\ref{main}. The polynomial identity is checked at an arbitrary integer evaluation point. The tree induction and passage to coefficients are mathematical arguments in Section 1.
+
+The accompanying program fixes the color of a distinguished leaf. It takes each rooted shape on the remaining leaves as generator and every labelled tree as competitor. This suffices by relabelling. It compares a bitwise Fitch implementation with minimum-cost recursion and checks the flip inequalities by color. For distinct trees the least score-two gap is $-1$ at eight leaves and $1$ at nine leaves under this normalization.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{two} M. Fischer. On the uniqueness of the maximum parsimony tree for data with up to two substitutions: An extension of the classic Buneman theorem in phylogenetics. \emph{Molecular Phylogenetics and Evolution} 137 (2019), 127--137. \href{https://doi.org/10.1016/j.ympev.2019.03.013}{doi:10.1016/j.ympev.2019.03.013}.
+\bibitem{define} M. Fischer. Defining binary phylogenetic trees using parsimony. \emph{Annals of Combinatorics} (2023). \href{https://doi.org/10.1007/s00026-022-00627-x}{doi:10.1007/s00026-022-00627-x}.
+\bibitem{nni} M. Fischer. On the correctness of maximum parsimony for data with few substitutions in the NNI neighborhood of phylogenetic trees. \emph{Annals of Combinatorics} 29 (2025), 615--635. \href{https://doi.org/10.1007/s00026-024-00725-y}{doi:10.1007/s00026-024-00725-y}.
+\end{thebibliography}
+\end{document}

@@ -2,17 +2,9 @@
 
 ## What was checked
 
-`checks/verify.py` completed 38,395 assertions using exact rational arithmetic. Seven tiny supplied-tree instances, with two to four leaves, state counts 2, 3, and 4, and grid parameters 2 or 3, were checked against independent literal ancestral-state sums. The test suite checks retained witnesses, full-grid coordinatewise coverage, positivity and sum bounds, bucket brackets, integer scoring with counts as large as `10^700+123`, root selection, branch rounding, and the stated error budget. A fractional JSON multiplicity is rejected. These finite checks exercise the invariant; they are not a proof for arbitrary instances.
+The exact checker compares literal ancestral-state sums, exhaustive small-grid assignments, retained witnesses and integer scores.
 
-`checks/audit_sources.py` verifies that:
-
-- Challenge and Solution import only Mathlib independently.
-- All shared definitions and all 15 target statement headers exactly match the library-generated text.
-- Solution's full proof body is the ordered concatenation of the library bodies.
-- The library and Solution contain no admission tokens, custom axiom declarations, `unsafe`, or `native_decide`.
-- Exactly 15 intentional Challenge holes remain.
-
-The metadata was checked against the formalization.yaml v0.4 JSON schema. LaTeX was built to a six-page PDF, references resolved, and the PDF visually reviewed. The bundle has a per-file SHA-256 manifest and an archive checksum; `checks/package.py --check` checks archive contents byte for byte.
+The source audit compares the shared definitions and theorem headers with the generated modules. Only the Challenge contains statement placeholders.
 
 ## Formal boundary
 
@@ -33,8 +25,8 @@ The paper's compactness explanation of optimum attainment and conventional ratio
 | Lemma 6, integer score | `weighted_bin_score`, `winner_loss_bound` |
 | Theorem 1, accumulated and relative guarantee | `additive_guarantee`, `baseline_loss`, `fptas_guarantee` |
 
-The first five modules are independently concatenated into `PatternFPTAS.Solution` under namespace `PatternFPTASChallenge`. The Comparator exposes 15 principal statements; helper results remain in the Solution. The generator preserves the target statements exactly rather than restating them manually.
+The generator concatenates the proof modules in namespace `PatternFPTASChallenge`.
 
-## What has not been checked
+## Lean verification
 
-Lean compilation and kernel verification, an executed `#print axioms` audit, Comparator, and NanoDa have not run. The supplied `Audit.lean` and configuration are prepared for those future steps. The expected permitted standard axiom set is `propext`, `Classical.choice`, and `Quot.sound`; no dependency closure was machine-inspected. No Palomar submission or acceptance is claimed. No human peer review or exhaustive novelty certification has occurred.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.

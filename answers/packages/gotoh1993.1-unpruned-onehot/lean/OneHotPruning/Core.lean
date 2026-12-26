@@ -5,6 +5,7 @@ namespace OneHotPruning
 variable {α : Type*} [DecidableEq α]
 
 private theorem counts_nonneg (s : Signature α) : 0 ≤ loCount s ∧ 0 ≤ hiCount s := by
+  unfold loCount hiCount
   constructor <;> positivity
 
 private theorem eq_of_subsets_sum {s r : Signature α}
@@ -13,6 +14,7 @@ private theorem eq_of_subsets_sum {s r : Signature α}
   have hlc := Finset.card_le_card hl
   have hrc := Finset.card_le_card hr
   have hsum : s.lo.card + s.hi.card ≤ r.lo.card + r.hi.card := by
+    dsimp [loCount, hiCount] at hs
     exact_mod_cast hs
   apply Signature.ext
   · exact (Finset.eq_of_subset_of_card_le hl (by omega)).symm
@@ -40,8 +42,12 @@ theorem criterionE {s r : Signature α} {K δ v : ℚ}
   · exact Or.inl heq
   right
   rintro ⟨hl, hr⟩
-  have hlc : loCount s ≤ loCount r := by exact_mod_cast Finset.card_le_card hl
-  have hrc : hiCount r ≤ hiCount s := by exact_mod_cast Finset.card_le_card hr
+  have hlc : loCount s ≤ loCount r := by
+    dsimp [loCount, hiCount]
+    exact_mod_cast Finset.card_le_card hl
+  have hrc : hiCount r ≤ hiCount s := by
+    dsimp [loCount, hiCount]
+    exact_mod_cast Finset.card_le_card hr
   have hp : 0 ≤ (v - δ) * (loCount r - loCount s) := mul_nonneg (by linarith) (by linarith)
   have hq : 0 ≤ δ * (hiCount s - hiCount r) := mul_nonneg hδ.le (by linarith)
   have hzero : (v - δ) * (loCount r - loCount s) +
@@ -53,9 +59,11 @@ theorem criterionE {s r : Signature α} {K δ v : ℚ}
   apply heq
   apply Signature.ext
   · apply Finset.eq_of_subset_of_card_le hl
+    dsimp [loCount, hiCount] at hlEq hrEq
     exact_mod_cast hlEq.symm.le
   · symm
     apply Finset.eq_of_subset_of_card_le hr
+    dsimp [loCount, hiCount] at hlEq hrEq
     exact_mod_cast hrEq.le
 
 /-- Every distinct signature passes criterion 3 against any minimum-F reference. -/
@@ -67,8 +75,12 @@ theorem criterionF {s r : Signature α} {K δ v : ℚ}
   · exact Or.inl heq
   right
   rintro ⟨hl, hr⟩
-  have hlc : loCount r ≤ loCount s := by exact_mod_cast Finset.card_le_card hl
-  have hrc : hiCount s ≤ hiCount r := by exact_mod_cast Finset.card_le_card hr
+  have hlc : loCount r ≤ loCount s := by
+    dsimp [loCount, hiCount]
+    exact_mod_cast Finset.card_le_card hl
+  have hrc : hiCount s ≤ hiCount r := by
+    dsimp [loCount, hiCount]
+    exact_mod_cast Finset.card_le_card hr
   have hp : 0 ≤ δ * (loCount s - loCount r) := mul_nonneg hδ.le (by linarith)
   have hq : 0 ≤ (v - δ) * (hiCount r - hiCount s) := mul_nonneg (by linarith) (by linarith)
   have hzero : δ * (loCount s - loCount r) +
@@ -81,8 +93,10 @@ theorem criterionF {s r : Signature α} {K δ v : ℚ}
   apply Signature.ext
   · symm
     apply Finset.eq_of_subset_of_card_le hl
+    dsimp [loCount, hiCount] at hlEq hrEq
     exact_mod_cast hlEq.le
   · apply Finset.eq_of_subset_of_card_le hr
+    dsimp [loCount, hiCount] at hlEq hrEq
     exact_mod_cast hrEq.symm.le
 
 /-- Criterion 4 cannot reject a signature even if its reference is not a minimum. -/
@@ -103,9 +117,11 @@ theorem count_pos_of_covers [Nonempty α] {s : Signature α} (h : covers s) :
   have hn := counts_nonneg s
   rcases h a with hl | hr
   · have hc : 0 < loCount s := by
+      dsimp [loCount, hiCount]
       exact_mod_cast Finset.card_pos.mpr ⟨a, hl⟩
     linarith
   · have hc : 0 < hiCount s := by
+      dsimp [loCount, hiCount]
       exact_mod_cast Finset.card_pos.mpr ⟨a, hr⟩
     linarith
 

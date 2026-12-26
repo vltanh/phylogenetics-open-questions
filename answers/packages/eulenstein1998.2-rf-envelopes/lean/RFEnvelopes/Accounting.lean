@@ -68,18 +68,18 @@ private theorem equalEdges_flag_bound (s g : Tree α) (hs : s.Good) (hg : g.Good
         cases l with
         | leaf x =>
             have hn := leaf_child_left_ne s r hs hd hsub
-            simp [labels, internal, hn]
+            simp only [labels, internal, hn, Bool.false_eq_true, ↓reduceIte, le_refl]
         | fork a b => simp only [internal]; split_ifs <;> omega
       have er : (if s.rootDepth r.labels = s.rootDepth (l.labels ∪ r.labels)
           then 1 else 0) ≤ (if r.internal then 1 else 0) := by
         cases r with
         | leaf x =>
             have hn := leaf_child_right_ne s l hs hd hsub
-            simp [labels, internal, hn]
+            simp only [labels, internal, hn, Bool.false_eq_true, ↓reduceIte, le_refl]
         | fork a b => simp only [internal]; split_ifs <;> omega
       have pl := size_pos l
       have pr := size_pos r
-      simp only [equalEdges, internal, size]
+      simp only [equalEdges, internal, size, ↓reduceIte]
       omega
 
 theorem equalEdges_bound (s g : Tree α) (hs : s.Good) (hg : g.Good)
@@ -109,24 +109,24 @@ private theorem equalEdges_flag_exact (s g : Tree α) (hs : s.Good) (hg : g.Good
         cases l with
         | leaf x =>
             have hn := leaf_child_left_ne s r hs hd hsub
-            simp [labels, internal, hn]
+            simp only [labels, internal, hn, Bool.false_eq_true, ↓reduceIte, le_refl]
         | fork a b =>
             have hzl := sl.1
-            simp only [labels] at hzl
-            simp [internal, hzl, hz]
+            simp only [labels] at hz
+            simp only [labels, internal, hzl, hz, ↓reduceIte]
       have er : (if s.rootDepth r.labels = s.rootDepth (l.labels ∪ r.labels)
           then 1 else 0) = (if r.internal then 1 else 0) := by
         cases r with
         | leaf x =>
             have hn := leaf_child_right_ne s l hs hd hsub
-            simp [labels, internal, hn]
+            simp only [labels, internal, hn, Bool.false_eq_true, ↓reduceIte, le_refl]
         | fork a b =>
             have hzr := sr.1
-            simp only [labels] at hzr
-            simp [internal, hzr, hz]
+            simp only [labels] at hz
+            simp only [labels, internal, hzr, hz, ↓reduceIte]
       have pl := size_pos l
       have pr := size_pos r
-      simp only [equalEdges, internal, size, el, er]
+      simp only [equalEdges, show (fork l r).internal = true from rfl, size, el, er, ↓reduceIte]
       omega
 
 theorem equalEdges_exact (s g : Tree α) (hs : s.Good) (hg : g.Good)

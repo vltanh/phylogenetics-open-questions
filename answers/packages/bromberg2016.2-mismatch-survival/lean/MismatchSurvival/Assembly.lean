@@ -13,7 +13,9 @@ physical-coordinate order.  Its probability is the product of the original site 
 its mismatch set is computed from those symbols and the actual exposed suffix. -/
 
 -- BEGIN ASSEMBLY DEFINITIONS
-def RawWorld (α : Type*) : ℕ → Type _
+universe u
+
+abbrev RawWorld (α : Type u) : ℕ → Type u
   | 0 => PUnit
   | n + 1 => (α × α) × RawWorld α n
 
@@ -117,18 +119,19 @@ theorem sum_raw_succ {α : Type*} [Fintype α] (n : ℕ)
       ∑ x : α, ∑ y : α, ∑ t : RawWorld α n, f ((x, y), t) := by
   classical
   change (∑ z : (α × α) × RawWorld α n, f z) = _
-  rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
+  simp only [Fintype.sum_prod_type (α₁ := α × α) (α₂ := RawWorld α n),
+    Fintype.sum_prod_type (α₁ := α) (α₂ := α)]
 
 theorem raw_mass_nonneg {α : Type*} [Fintype α] (M : RawModel α)
     (n : ℕ) (z : RawWorld α n) : 0 ≤ rawMass M n z := by
-  induction n generalizing z with
+  induction n with
   | zero => norm_num [rawMass]
   | succ n ih => exact mul_nonneg ((M.law n).nonneg _ _) (ih z.2)
 
 theorem raw_mass_total {α : Type*} [Fintype α] [Nonempty α]
     (M : RawModel α) (n : ℕ) : (∑ z : RawWorld α n, rawMass M n z) = 1 := by
   induction n with
-  | zero => simp [RawWorld, rawMass]
+  | zero => simp [RawWorld, rawMass, Fintype.card_unique]
   | succ n ih =>
       rw [sum_raw_succ]
       simp_rw [rawMass, ← Finset.mul_sum, ih, mul_one]
@@ -137,7 +140,7 @@ theorem raw_mass_total {α : Type*} [Fintype α] [Nonempty α]
 theorem actual_mismatches_subset {α : Type*} [Fintype α] (M : RawModel α)
     (n : ℕ) (z : RawWorld α n) (suffix : List (α × α)) :
     actualMismatches M n z suffix ⊆ Finset.range n := by
-  induction n generalizing z suffix with
+  induction n generalizing suffix with
   | zero => simp [actualMismatches]
   | succ n ih =>
       intro i hi
@@ -176,7 +179,7 @@ theorem mask_event_split (i : ℕ) (A B : Finset ℕ) (b : Bool) (hiB : i ∉ B)
       apply hiA
       rw [← h]
       simp
-    cases b <;> simp [hiA, hne, Finset.erase_eq_of_not_mem hiA]
+    cases b <;> simp [hiA, hne, Finset.erase_eq_of_notMem hiA]
 
 /-- Full probability law of the mismatch set computed from the actual sampled symbols.
 Neither a program-event equivalence nor an exit-law hypothesis is assumed. -/
@@ -191,7 +194,7 @@ theorem actual_mask_distribution {α : Type*} [Fintype α] (M : RawModel α) (p 
   | zero =>
       have he : A = ∅ := Finset.subset_empty.mp (by simpa using hA)
       subst A
-      simp [RawWorld, rawMass, actualMismatches]
+      simp [RawWorld, rawMass, actualMismatches, Fintype.card_unique]
   | succ n ih =>
       have hErase : A.erase n ⊆ Finset.range n := by
         intro i hi
@@ -235,7 +238,7 @@ theorem actual_mask_distribution {α : Type*} [Fintype α] (M : RawModel α) (p 
         _ = (if n ∈ A then 1 - p else p) *
             (p ^ (n - (A.erase n).card) * (1 - p) ^ (A.erase n).card) := by
           simp_rw [ih (A.erase n) hErase]
-          rw [← Finset.sum_mul, ← Finset.sum_mul, hrow]
+          simp only [← Finset.sum_mul, hrow]
         _ = p ^ (n + 1 - A.card) * (1 - p) ^ A.card := by
           by_cases hnA : n ∈ A
           · have hc := Finset.card_erase_add_one hnA
@@ -250,7 +253,7 @@ theorem actual_mask_distribution {α : Type*} [Fintype α] (M : RawModel α) (p 
             have hc : A.card ≤ n := by
               simpa using Finset.card_le_card hsub
             have he : n + 1 - A.card = (n - A.card) + 1 := by omega
-            rw [if_neg hnA, Finset.erase_eq_of_not_mem hnA, he, pow_succ]
+            rw [if_neg hnA, Finset.erase_eq_of_notMem hnA, he, pow_succ]
             ring
 
 theorem mask_card_partition (n r : ℕ) (A : Finset ℕ) (hA : A ⊆ Finset.range n) :
@@ -290,7 +293,7 @@ theorem actual_exit_indicator {α : Type*} [Fintype α] (M : RawModel α)
   | true => simp [rawPrefixSurvives, rawFullSurvives, actualMismatches, hb]
   | false =>
       simp only [rawPrefixSurvives, rawFullSurvives, actualMismatches, hb,
-        Bool.false_eq_true, if_false, Finset.card_insert_of_not_mem hn, one_mul]
+        Bool.false_eq_true, if_false, Finset.card_insert_of_notMem hn, one_mul]
       split_ifs <;> simp_all <;> omega
 
 /-- The missing assembly: expected exit of the actual prefix survival indicators,
@@ -325,7 +328,7 @@ theorem actual_expected_exit {α : Type*} [Fintype α]
     _ = (1 - p) * (∑ A ∈ (Finset.range (n + r)).powersetCard r,
           p ^ (n + r - A.card) * (1 - p) ^ A.card) := by
       simp_rw [actual_count_distribution M p hrows]
-      rw [← Finset.sum_mul, ← Finset.sum_mul, (hrows (n + r) suffix).2]
+      simp only [← Finset.sum_mul, (hrows (n + r) suffix).2]
     _ = prefixMass r n p := by
       unfold prefixMass
       rw [Finset.mul_sum]
@@ -367,7 +370,7 @@ theorem actual_paired_exit {α : Type*} [Fintype α] [DecidableEq α] [Nonempty 
 
 theorem raw_forward_length {α : Type*} (n : ℕ) (z : RawWorld α n) :
     (rawForward n z).length = n := by
-  induction n generalizing z with
+  induction n with
   | zero => rfl
   | succ n ih => simp [rawForward, ih]
 
@@ -376,12 +379,12 @@ theorem raw_forward_suffix {α : Type*} (n : ℕ) (z : RawWorld α (n + 1))
     rawForward (n + 1) z ++ suffix = rawForward n z.2 ++ (z.1 :: suffix) := by
   simp [rawForward, List.append_assoc]
 
-theorem mismatch_set_succ (matches : ℕ → Bool) (n : ℕ) :
-    mismatchSet matches (n + 1) =
-      if matches n then mismatchSet matches n else insert n (mismatchSet matches n) := by
+theorem mismatch_set_succ (baseMatches : ℕ → Bool) (n : ℕ) :
+    mismatchSet baseMatches (n + 1) =
+      if baseMatches n then mismatchSet baseMatches n else insert n (mismatchSet baseMatches n) := by
   unfold mismatchSet
   rw [Finset.range_add_one, Finset.filter_insert]
-  cases matches n <;> simp
+  cases baseMatches n <;> simp
 
 theorem raw_head_coordinate {α : Type*} (n : ℕ) (z : RawWorld α (n + 1))
     (suffix : List (α × α)) (fallback : α) :
@@ -408,7 +411,7 @@ theorem actual_offset_mismatches {α : Type*} [Fintype α] [DecidableEq α]
     (n : ℕ) (z : RawWorld α n) (suffix : List (α × α)) (hlen : d ≤ suffix.length) :
     actualMismatches (rawOffsetModel P d fallback) n z suffix =
       mismatchSet (offsetMatches (rawForward n z ++ suffix) d fallback) n := by
-  induction n generalizing z suffix with
+  induction n generalizing suffix with
   | zero => simp [actualMismatches, mismatchSet]
   | succ n ih =>
       have ht := ih z.2 (z.1 :: suffix) (by simp only [List.length_cons]; omega)
@@ -416,15 +419,16 @@ theorem actual_offset_mismatches {α : Type*} [Fintype α] [DecidableEq α]
           decide (z.1.1 = offsetTarget d fallback suffix) := by
         unfold offsetMatches offsetTarget
         rw [raw_head_coordinate, raw_offset_coordinate n z suffix d fallback hd]
-      simp only [actualMismatches, rawOffsetModel]
+      simp only [actualMismatches]
       rw [ht, ← raw_forward_suffix, mismatch_set_succ, hflag]
+      simp [rawOffsetModel]
 
 theorem actual_paired_mismatches {α : Type*} [Fintype α] [DecidableEq α]
     (P : ℕ → PairLaw α) (fallback : α) (n : ℕ) (z : RawWorld α n)
     (suffix : List (α × α)) :
     actualMismatches (rawPairedModel P) n z suffix =
       mismatchSet (pairedMatches (rawForward n z ++ suffix) fallback) n := by
-  induction n generalizing z suffix with
+  induction n generalizing suffix with
   | zero => simp [actualMismatches, mismatchSet]
   | succ n ih =>
       have ht := ih z.2 (z.1 :: suffix)
@@ -432,8 +436,9 @@ theorem actual_paired_mismatches {α : Type*} [Fintype α] [DecidableEq α]
           decide (z.1.1 = z.1.2) := by
         unfold pairedMatches
         rw [raw_head_coordinate]
-      simp only [actualMismatches, rawPairedModel]
+      simp only [actualMismatches]
       rw [ht, ← raw_forward_suffix, mismatch_set_succ, hflag]
+      simp [rawPairedModel]
 
 /-- End-to-end raw-string law: both ordinary word survival indicators are evaluated
 on the same product-distributed raw string, and every compared index exists. -/

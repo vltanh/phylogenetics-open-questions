@@ -11,7 +11,8 @@ theorem outputs_extinct (x : List Letter) : outputs (x.map Block.extinct) = [] :
 
 theorem histories_nonempty (x y : List Letter) : ∃ h : History, Fits x y h := by
   refine ⟨⟨y, x.map Block.extinct⟩, ?_, ?_⟩
-  · simp [History.source, List.map_map, Block.source]
+  · change (x.map Block.extinct).map Block.source = x
+    rw [List.map_map, show Block.source ∘ Block.extinct = id from rfl, List.map_id]
   · simp [History.output, outputs_extinct]
 
 theorem realized_nonempty (x y : List Letter) : Nonempty (RealizedFeature x y) := by
@@ -63,9 +64,10 @@ theorem tkf_termination (a b : ℕ) (hab : a < b) (pi : Letter → ℝ)
       rank (t k) (run (k + 1))) :
     ∃ k < (min x.length y.length + 6).choose 6, run (k + 1) = run k := by
   obtain ⟨fit, hfit⟩ := square_exact_fit_exists a b hab pi x y
-  obtain ⟨k, hk, heq⟩ := canonical_termination
-    (fun f u => squareScore a b pi x y (natFeature f.val) u)
-    fit hfit rank hrank run t hm hv
+  let score : RealizedFeature x y → Square → ℝ :=
+    fun f u => squareScore a b pi x y (natFeature f.val) u
+  obtain ⟨k, hk, heq⟩ := canonical_termination (F := RealizedFeature x y)
+    (Θ := Square) score fit hfit rank hrank run t hm hv
   exact ⟨k, lt_of_lt_of_le hk (realized_card_bound x y), heq⟩
 
 /-- The stopping feature returns an unchanged, coordinate-optimal actual alignment. -/
@@ -107,9 +109,10 @@ theorem jc_termination (a b : ℕ) (hab : a < b) (x y : List Letter)
   classical
   choose fit hf using fun f : RealizedJcFeature x y =>
     square_profile_attained a b hab jcPi x y (jcLift (natFeature f.val))
-  obtain ⟨k, hk, heq⟩ := canonical_termination
-    (fun f u => squareScore a b jcPi x y (jcLift (natFeature f.val)) u)
-    fit hf rank hrank run t hm hv
+  let score : RealizedJcFeature x y → Square → ℝ :=
+    fun f u => squareScore a b jcPi x y (jcLift (natFeature f.val)) u
+  obtain ⟨k, hk, heq⟩ := canonical_termination (F := RealizedJcFeature x y)
+    (Θ := Square) score fit hf rank hrank run t hm hv
   exact ⟨k, lt_of_lt_of_le hk (realized_jc_card_bound x y), heq⟩
 
 /-- Exhaustively fitting the finitely many realized features gives a global optimum. -/
@@ -123,8 +126,10 @@ theorem tkf_global_optimum (a b : ℕ) (hab : a < b) (pi : Letter → ℝ)
   letI : Nonempty (RealizedFeature x y) := realized_nonempty x y
   obtain ⟨r, hr⟩ := representatives_exist x y
   obtain ⟨fit, hfit⟩ := square_exact_fit_exists a b hab pi x y
-  obtain ⟨best, hb⟩ := global_profile_exists
-    (fun f u => squareScore a b pi x y (natFeature f.val) u) fit hfit
+  let score : RealizedFeature x y → Square → ℝ :=
+    fun f u => squareScore a b pi x y (natFeature f.val) u
+  obtain ⟨best, hb⟩ := global_profile_exists (F := RealizedFeature x y)
+    (Θ := Square) score fit hfit
   refine ⟨r best, fit best, (hr best).1, ?_⟩
   intro k hk u
   obtain ⟨f, hf⟩ := history_has_realized_feature k hk

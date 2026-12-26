@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Certifying unrooted subtree-transfer distances with discordant quartets}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two unrooted binary leaf-labelled trees, vertex-disjoint
+discordant quartet spans in either input bound tree bisection and
+reconnection and unrooted subtree prune and regraft from below.
+A deepest-first greedy rule finds a maximum packing in polynomial
+time. The complement of a maximum agreement subtree gives exactly
+the number of single-leaf moves required, and hence an explicit
+upper bound for either rearrangement distance. Comparing both
+bounds yields a polynomially recognizable factor-two class.
+The bounds agree on arbitrarily many independent quartet
+rearrangements. Replacing the leaves of one discordant quartet
+by large shared pendant subtrees makes the gap between the bounds
+arbitrarily large.
+\end{abstract}
+
+\section{The original question and its two unrooted interpretations}
+Hein et al.\ \cite[pp.~153--155 and \S5.2]{hein} define
+rooted unordered trees with uniquely labelled leaves
+and unlabelled internal vertices. Moving a rooted subtree
+to another edge costs one, with no branch-length parameter.
+Their Theorem 9 claims factor three and asks for an
+improvement on p.~169. The introduction says that their
+results also hold for unrooted trees. The distinction is
+essential for this question.
+
+For rooted binary trees, Bordewich and Semple
+\cite[Theorem 2.1]{bs} give the exact agreement-forest
+identity with an added root label. Olver et al.\cite[Theorems 8 and 17 and Appendix A]{olver}
+give factor two in quadratic time for rooted agreement
+forest cut cost. Rodrigues et al.\cite[Theorems 9, 12 and 13]{rodrigues} correct the original
+claimed ratio for the rooted forest procedure to four
+and give two algorithms with factor three. The earlier
+repository work on \texttt{hein1996.1} linked from the source
+audit already covers the rooted result and root-marker
+visibility. Here we treat the unrooted residual.
+
+Let $T,T'$ be unrooted binary trees on the same $n$
+uniquely labelled leaves $X$, with $n\ge3$. Internal
+vertices are unlabelled and each move costs one.
+Unrooted SPR cuts one edge, preserving the attachment
+on the moved side, and reattaches to a new position on
+the other side. Tree bisection and reconnection (TBR)
+may choose both new attachment positions. Singletons
+have their unique reattachment. A TBR move can be
+implemented by at most two SPR moves, so the distances
+satisfy $d_{\rm TBR}\le d_{\rm SPR}\le 2d_{\rm TBR}$
+\cite[Lemma 2.7]{allen}. Allen and Steel
+\cite[Fig. 3 and Theorem 2.13]{allen} show that the
+unrooted forest cut cost equals TBR and give explicit
+counterexamples to identifying it with literal SPR.
+Whidden and Zeh \cite[Theorem 6]{wz} give a linear-time
+factor-three TBR approximation. Dempsey et al.\cite[Introduction and Conclusion]{dempsey} report that
+bound as best known for two unrooted binary trees and
+ask for an improvement. The linear-cost factor two
+for weighted trees of DasGupta et al.\cite[\S2 and \S5]{dasgupta} addresses a different move
+cost, the total length travelled along the tree.
+The analysis below involves only unit-cost topology
+changes and requires no assumptions about pendant lengths.
+
+\section{Packing discordant quartets}
+For $A\subseteq X$, write $T(A)$ for the minimal subtree
+spanning $A$ and $T|A$ for its suppression of degree-two
+vertices. A quartet $Q$ is discordant if $|Q|=4$ and
+$T|Q\ne T'|Q$. For each of the two input trees compute the
+maximum number of discordant quartet spans with disjoint
+vertex sets, and let $L$ be the larger number.
+In these binary trees, spans of quartets have degree at
+least two at every internal vertex of their host. Sharing
+such a vertex forces two spans to share an incident edge.
+They also share an edge if they contain the same taxon
+leaf. Thus vertex and edge disjointness coincide for
+these spans.
+
+\begin{theorem}\label{t:lower}
+The value $L$ is computable in polynomial time and
+$L\le d_{\rm TBR}(T,T')\le d_{\rm SPR}(T,T')$.
+\end{theorem}
+\begin{proof}
+A maximum agreement forest is obtainable, up to suppression,
+by cutting $d_{\rm TBR}$ edges in each input tree
+\cite[Definition 2.12 and Theorem 2.13]{allen}.
+A discordant quartet cannot lie in one block of an
+agreement forest, because restricting that block to the
+quartet gives the same topology in both trees. Consequently
+some cut edge lies in its span in each input. In a
+packing these required edges are distinct.
+
+For computation, fix either input and temporarily root it
+at any vertex. For a connected span $S$, let its top be its
+vertex closest to the root. The top is unique and an
+ancestor of every vertex in $S$. Choose a remaining span
+$S$ whose top $v$ has greatest depth. If another span $R$
+intersects it at $w$, the top of $R$ and $v$ are ancestors
+of $w$. The top of $R$ has depth at most that of $v$,
+so $R$ contains $v$ on the path from its top to $w$.
+Thus an optimal packing contains at most one member
+intersecting $S$. If it contains one, replace that member
+by $S$. If it contains none, add $S$. There is therefore
+a maximum packing containing $S$. Accept $S$, discard
+intersecting spans and repeat.
+\end{proof}
+
+A direct implementation computes all paths and unit edge
+counts between taxa. For a quartet $a,b,c,d$, the uniquely
+smallest pairing sum of path lengths identifies its split.
+For example $d(a,b)+d(c,d)$ is smaller than the other two
+sums by twice the length of the path between the quartet's
+branching vertices when $ab\mid cd$ is displayed. Its
+span is the union of the three paths from $a$ to the other
+leaves. There are at most $\binom{n}{4}$ candidates, each
+using at most $O(n)$ vertices, yielding an $O(n^5)$
+simple implementation. With deepest-first sorting,
+testing disjointness against the union of already accepted
+spans suffices.
+
+Quartet constraints also occur in exact agreement-forest
+solvers \cite[\S4]{kelk}. Jones, Kelk and Stougie
+\cite[\S3.2]{jones} use conflicting quartets with disjoint
+spans in both trees to lower-bound maximum parsimony
+distance. Deen et al.\ \cite[\S4.1, Proposition 15]{deen}
+study one-sided disjointness of quartet legs for bounded-state
+parsimony distance. The present certificate uses full spans
+and disjointness in either one input separately. The direct
+bound counts distinct TBR forest cuts and requires no
+parsimony calculation.
+
+\section{Exact single-leaf upper bound and certified ratios}
+Let $\operatorname{mast}(T,T')$ be the largest size of a set
+$A$ with $T|A=T'|A$. Set $U=n-\operatorname{mast}(T,T')$.
+
+\begin{theorem}\label{t:upper}
+The unit-cost distance restricted to single-leaf SPR moves
+equals $U$, and a witnessing sequence is computable in
+polynomial time. In particular
+\[
+         L\ \le\ d_{\rm TBR}(T,T')\ \le\ d_{\rm SPR}(T,T')
+            \ \le\ U.
+\]
+If $U\le2L$, the sequence is a factor-two approximation
+for both distances. If $U=L$, it establishes both distances
+exactly.
+\end{theorem}
+\begin{proof}
+A leaf move leaves the restriction to all other leaves
+unchanged. In any sequence of $k$ single-leaf moves,
+at least $n-k$ leaves are never moved and therefore form
+an agreement set. Thus $k\ge U$.
+
+For the reverse inequality, start with a maximum agreement
+set $A$, which has at least three leaves. Keep a growing
+set $Y$ that agrees in the current tree and $T'$.
+For any $x\notin Y$, restriction of $T'$ to $Y\cup\{x\}$
+places $x$ on a unique edge of $T'|Y$. Prune $x$ from
+the current full tree and suppress its former parent.
+The corresponding edge of its restriction to $Y$ is a
+path in the full tree. Attach $x$ on any edge along that
+path. Its position in the new restriction is correct,
+and restriction to $Y$ stays unchanged. If the position
+already matches, no move is needed for that extension.
+Repeat until $Y=X$. This uses at most $n-|A|$ moves,
+and the lower bound gives equality for a maximum starting
+set.
+\end{proof}
+
+Atkins and McDiarmid \cite[Introduction]{atkins} already
+use common subtrees for an upper bound on unrestricted SPR.
+The exact single-leaf statement shows which move restriction
+is implicit in that construction. To find $A$ we may use
+the maximum agreement subtree algorithms of Steel and
+Warnow \cite{sw}. A direct alternative roots both trees
+next to each proposed common leaf, keeps that leaf, and
+solves the rooted binary problem on the remaining taxa.
+In each rooted subproblem, either all retained leaves
+descend through one child on a side or the two children
+on both sides are paired in one of the two bijections.
+This recurrence gives quadratic time per anchor with
+size entries and traceback pointers. It suffices to try
+every anchor, since every nonempty agreement set has one.
+The accompanying implementation stores retained taxon
+sets in the entries and tests candidate regraft edges
+directly.
+
+\section{Examples and remaining range}
+For an exact family, take any unrooted binary backbone
+with $m\ge3$ leaves. Replace each of its leaves by a rooted
+four-taxon subtree, using its original incident edge as
+the attachment edge. At each location use rooted topology
+$((a,b),(c,d))$ in $T$ and $(a,((b,c),d))$ in $T'$, with
+separate taxon labels across locations. Suppressing the
+roots yields discordant quartets whose spans are disjoint
+in both trees. Removing each $b$ makes the two trees
+agree. It follows that $L=U=m$, so both distances equal
+$m$. This gives arbitrarily large instances of the exact
+class.
+
+A six-leaf example separates the two distances even within
+the certified factor-two class. Both trees are caterpillars
+listed by their internal path from one cherry to the other.
+Use $(bc),d,e,(af)$ in the first tree and
+$(bd),c,a,(ef)$ in the second. Both display the split
+$bcd\mid aef$. Cutting its edge in both gives the same two
+unrooted three-leaf stars, so one TBR suffices.
+This is their only common nontrivial split. The point of
+attachment changes on both sides, so using that split for
+a single SPR is impossible. Removing any leaf leaves a
+discordant quartet on the other group of three plus one
+survivor from the removed leaf's group. Hence no singleton
+cut yields one SPR either. The upper bound from keeping
+any agreeing four-set is two, so $L=1$ and $U=d_{\rm SPR}=2$.
+
+The certificate is limited by the cost of moving many
+leaves separately. Replace each of the four leaves in two
+different quartet topologies by an identical rooted pendant
+tree with $m$ distinct private taxa. One SPR changes the
+quartet arrangement, so both distances are one. The only
+discordant quartets have one taxon from each group, since
+both trees induce identical arrangements on three or fewer
+groups. All such spans contain the central edge in each
+tree, so $L=1$. An agreement set must omit one group
+entirely and can retain all other taxa, so $U=m$.
+Common pendant-subtree reduction can be applied before
+analysis if its lifting map is available. The simple
+certificate by itself has no uniform factor bound.
+
+The checker enumerates all unrooted binary topologies
+through six taxa, computes both distances by exhaustive
+one-move neighborhoods and breadth-first search, checks
+the agreement-set size by independent split restrictions,
+and replays every returned leaf sequence. It also checks
+greedy packing on independent connected spans and verifies
+both infinite-family constructions on concrete sizes.
+A below-three bound for general two-tree TBR, or a general
+factor-two bound for literal unrooted SPR, is beyond this
+certificate.
+
+\begin{thebibliography}{12}
+\bibitem{hein} J. Hein, T. Jiang, L. Wang and K. Zhang.
+On the complexity of comparing evolutionary trees.
+\emph{Discrete Appl. Math.} 71, 153--169, 1996.
+\href{https://doi.org/10.1016/S0166-218X(96)00062-5}{DOI}.
+\bibitem{bs} M. Bordewich and C. Semple. On the computational
+complexity of the rooted subtree prune and regraft distance.
+\emph{Ann. Comb.} 8, 409--423, 2005.
+\href{https://doi.org/10.1007/s00026-004-0229-z}{DOI}.
+\bibitem{olver} N. Olver et al. A duality based 2-approximation
+algorithm for maximum agreement forest. \emph{Math. Program.}
+198, 811--853, 2023. \href{https://doi.org/10.1007/s10107-022-01790-y}{DOI}.
+\bibitem{rodrigues} E. M. Rodrigues, M.-F. Sagot and Y. Wakabayashi.
+The maximum agreement forest problem: approximation algorithms
+and computational experiments. \emph{Theor. Comput. Sci.} 374,
+91--110, 2007. \href{https://www.sciencedirect.com/science/article/pii/S0304397506008930}{Journal}.
+\bibitem{allen} B. L. Allen and M. Steel. Subtree transfer operations
+and their induced metrics on evolutionary trees. \emph{Ann. Comb.}
+5, 1--15, 2001. \href{https://doi.org/10.1007/s00026-001-8006-8}{DOI}.
+\bibitem{wz} C. Whidden and N. Zeh. A unifying view on approximation
+and FPT of agreement forests. \emph{WABI}, 390--402, 2009.
+\href{https://web.cs.dal.ca/~whidden/WZ09UnifyingAF.pdf}{Author PDF}.
+\bibitem{dempsey} J. Dempsey, L. van Iersel, M. Jones and N. Zeh.
+A simple 4-approximation algorithm for maximum agreement forests
+on multiple unrooted binary trees. \emph{Inform. Process. Lett.},
+2025. \href{https://doi.org/10.1016/j.ipl.2025.106572}{DOI}.
+\bibitem{dasgupta} B. DasGupta, X. He, T. Jiang, M. Li and J. Tromp.
+On the linear-cost subtree-transfer distance between phylogenetic
+trees. \emph{Algorithmica} 25, 176--195, 1999.
+\href{https://doi.org/10.1007/PL00008273}{DOI}.
+\bibitem{kelk} S. Kelk et al. Reflections on kernelizing and
+computing unrooted agreement forests. \emph{Ann. Oper. Res.},
+2021 online. \href{https://doi.org/10.1007/s10479-021-04352-1}{DOI}.
+\bibitem{jones} M. Jones, S. Kelk and L. Stougie. Maximum parsimony
+distance on phylogenetic trees: a linear kernel and constant factor
+approximation algorithm. \emph{J. Comput. Syst. Sci.} 117,
+165--181, 2021. \href{https://doi.org/10.1016/j.jcss.2020.10.003}{DOI}.
+\bibitem{deen} E. Deen et al. A near-linear kernel for bounded-state
+parsimony distance. \emph{J. Comput. Syst. Sci.} 140, 103477, 2024.
+\href{https://doi.org/10.1016/j.jcss.2023.103477}{DOI}.
+\bibitem{atkins} R. Atkins and C. McDiarmid. Extremal distances for
+subtree transfer operations in binary trees. \emph{Ann. Comb.},
+2018 online. \href{https://doi.org/10.1007/s00026-018-0410-4}{DOI}.
+\bibitem{sw} M. Steel and T. Warnow. Kaikoura tree theorems:
+computing the maximum agreement subtree. \emph{Inform. Process Lett.}
+48, 77--82, 1993. \href{https://doi.org/10.1016/0020-0190(93)90181-8}{DOI}.
+\end{thebibliography}
+\end{document}

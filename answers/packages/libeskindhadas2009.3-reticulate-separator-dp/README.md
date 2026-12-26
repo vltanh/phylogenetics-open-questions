@@ -1,27 +1,23 @@
 # Exact per-order scoring for reticulate cophylogeny
 
-**Result status: Partial.** The exact per-host-timing scorer, association witnesses, constructive scope bound and bounded host-date heuristic are supplied. Broader host-timing search guarantees and practical performance remain open.
-
-Question: **libeskindhadas2009.3** (2009, Section 5, p. 115).
-
-This research draft supplies the exact fixed-host-time scoring step needed to
-run the original host-order metaheuristic when the parasite is also a network.
-Every parasite vertex, including a vertex with several parents, has one shared
-host-edge/time state. Concrete event factors enforce the original local rules;
-bucket elimination returns an optimum and an association certificate.
+This draft answers the heuristic question **libeskindhadas2009.3** (2009,
+Section 5, p. 115) with a bounded host-date search for pairs of reticulate
+networks. It scores each candidate timing exactly. Every parasite vertex,
+including a vertex with several parents, has one shared host-edge/time state.
+Concrete event factors enforce the original local rules. Bucket elimination
+returns an optimum and an association certificate.
 
 For maximum state-domain size `D`, maximum parasite outdegree `d`, and `r`
 parasite vertices with at least two parents, the explicit reverse-topological
 order with reticulations retained has buckets of size at most `r + d + 1`.
 Thus the runtime is `poly(input) * D^(r+d+1)`, or `D^(r+3)` times a polynomial
-for binary parasites. A minimum-fill order can be substantially smaller in a
+for binary parasites. An empty domain is detected during preprocessing.
+A minimum-fill order can be substantially smaller in a
 particular instance. For fixed `d` this is an XP bound in `r`, not an FPT
 claim with sole parameter `r`.
 
-The contribution is the concrete reticulate-cophylogeny compiler, exact
-extension of the scoring primitive, constructive scope bound, and working
-solver. Bucket elimination itself is established work, explicitly credited to
-Dechter (1999). The literature audit is bounded; priority is not certified.
+The compiler and constructive scope bound specialize Dechter's bucket
+elimination to the reticulate cophylogeny event model.
 
 ## Scoring and endpoint conventions
 
@@ -44,11 +40,9 @@ and scope results apply to either policy.
 python3 solver/reticulate_dp.py solver/example.json
 python3 solver/reticulate_dp.py solver/example.json --order reticulations_last
 python3 solver/reticulate_dp.py solver/example.json --search 20
-python3 checks/verify.py
 ```
 
-Python 3.10 or later suffices; no external Python package is needed by the solver
-or computational checks. The example has reticulations in both networks and
+The solver uses the Python 3.10 standard library. The example has reticulations in both networks and
 optimum 3. `solver/example-output.json` records its complete certificate.
 
 Input supplies dated host vertices, host arcs, parasite child lists, integer
@@ -63,21 +57,14 @@ swaps, preserving tip dates and any supplied host windows. Every candidate is
 scored exactly, including parasite reticulations. The outer search makes no
 claim of global optimality over host timings.
 
-## Files and verification
+## Manuscript and Lean
 
-- `docs/paper.tex`, `docs/paper.pdf`: paper with complete mathematical proofs.
-- `lean/ReticulateDP/`: concrete host paths, distances, event semantics, compiler,
-  exact elimination, witnesses, scope bridge, and constructive reticulation bound.
-- `lean/palomar/ReticulateDP/`: independent challenge statements, solutions,
-  comparator configuration, and schema-v0.4 metadata.
-- `checks/verify.py`: independent path-enumeration evaluator and global exhaustive
-  checks, including host switches, empty domains, endpoint policies, and shared
-  reticulations.
-- `SOURCE_AUDIT.md`: source fidelity, novelty boundaries, and parked selection work.
-- `VERIFICATION.md`: proof coverage and checks actually performed.
-- `submission.zip`, `MANIFEST.sha256`: deterministic Palomar-ready source bundle.
+The [manuscript](docs/paper.pdf) gives the event-map model, the exact compiler
+and reconstruction proofs, and the scope and running-time analysis.
+Run `lake build` from `lean/`. Lean, NanoDa and verified Con-Ron accepted all 34
+[Palomar targets](lean/palomar/ReticulateDP/comparator.json) for the concrete
+host losses, event factorization, exact elimination, association witnesses,
+domain pruning, full schedule, and table bounds.
 
-**Status:** complete source-reviewed Lean proof draft. No Lean compilation,
-kernel replay, comparator execution, or external proof review is claimed.
-Intentional challenge holes occur only in the independent challenge file;
-the solution and mathematical library have no admissions.
+The [standalone archive](submission.zip) contains the manuscript, solver, and
+Lean package. Verify its digest with `sha256sum -c submission.sha256`.

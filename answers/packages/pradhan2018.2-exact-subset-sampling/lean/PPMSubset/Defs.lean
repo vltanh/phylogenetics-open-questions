@@ -69,7 +69,7 @@ def ppmLocal {n : ℕ} {σ : Type*} (f : Fin (n + 1) → σ → ℚ)
     (v : Fin (n + 1)) (C : Finset (Fin n)) : Prop :=
   (∀ x ∈ C, v.val ≤ x.val) ∧ sumCondition f v C
 
-/-- A generic completion count conditioned on an observed finite prefix. -/
+/-- A generic completion count conditioned on an observed finite pre. -/
 noncomputable def completions {Ω : Type*} [Fintype Ω]
     (P : Ω → Prop) : ℕ := by
   classical

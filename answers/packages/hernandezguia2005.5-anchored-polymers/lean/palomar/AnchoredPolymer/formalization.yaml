@@ -1,0 +1,98 @@
+version: "v0.4"
+
+project:
+  name: "Hard residue constraints in polymer alignment"
+  description: "Communicating classes, atomic moves and exact fixed-position constraints."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.GN"]
+  msc2020: ["68R10", "92D20"]
+
+sources:
+  - title: "Hard residue constraints in polymer alignment"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft manuscript with the graph and counting proofs."
+  - title: "Simulated annealing algorithm for the multiple sequence alignment problem"
+    authors: ["M. Hernández-Guía", "R. Mulet", "S. Rodríguez-Pérez"]
+    id: "doi:10.1103/PhysRevE.72.031915"
+    type: article
+    location: "Fig. 3, Sections III and V"
+    relationship: background
+    note: "Defines the polymer representation and proposes adding biological information."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Nine draft statements covering feasibility, the move graph, suffix counting and the pairwise score."
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, Python enumeration and pinned Palomar source."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The quotient move graph takes compiled atoms as its vertices. The
+    manuscript also proves counting and optimization complexity, uniform
+    sampling and the fixed-temperature Gibbs property. The draft states a
+    counting recurrence and the single-pair automaton equality rather than
+    the full optimization recurrence.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean compilation and Comparator are deferred."
+
+alignment:
+  namespace: "AnchoredPolymerChallenge"
+  statements:
+    - source: "Proposition 1 (feasibility criterion)"
+      lean: "AnchoredPolymerChallenge.feasible_iff_no_internal_conflict"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Proposition 1 (forced co-alignment)"
+      lean: "AnchoredPolymerChallenge.forced_ties_are_atoms"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Theorem 1 (singleton move classes)"
+      lean: "AnchoredPolymerChallenge.singleton_communicate_iff_skeleton"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Theorem 2 (atomic move diameter)"
+      lean: "AnchoredPolymerChallenge.atomic_diameter"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Theorem 2 (atomic move degree)"
+      lean: "AnchoredPolymerChallenge.atomic_degree_bound"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Section 5 (legality of column sequences)"
+      lean: "AnchoredPolymerChallenge.valid_full_suffix_iff_legal"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Section 5 (feasible suffixes)"
+      lean: "AnchoredPolymerChallenge.suffixes_correct"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Section 5 (exact count)"
+      lean: "AnchoredPolymerChallenge.count_equals_suffix_card"
+      module: "AnchoredPolymer.Solution"
+      status: stated
+    - source: "Section 5 (five-state pair score)"
+      lean: "AnchoredPolymerChallenge.projected_energy_automaton"
+      module: "AnchoredPolymer.Solution"
+      status: stated

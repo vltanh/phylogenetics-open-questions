@@ -1,9 +1,6 @@
 # Palomar submission package
 
-**State:** prepared source package; source-reviewed, uncompiled Lean draft.
 **Catalogue label:** Partial. **Scoped mathematical claims:** Claimed.
-No external submission, successful Lean build, Comparator run, NanoDa check,
-or extracted used-axiom audit has occurred.
 
 `palomar-submission.zip` contains this one question's files. It preserves the
 reference layout: the Lean project root is `lean/` inside the archive, and the
@@ -90,3 +87,5 @@ and standard sampling facts as literature dependencies. The central invariant
 cone and positivity are proved from the explicit dynamics, not assumed as
 hypotheses. Arbitrary numbers of species and a full arbitrary-profile fork
 classification remain open here.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

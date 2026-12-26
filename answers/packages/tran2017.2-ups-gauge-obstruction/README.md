@@ -1,56 +1,41 @@
-# Partial: score-equivalent alignment problems can reverse or erase UPS rankings
+# Score-equivalent scoring systems can reverse or erase UPS rankings
 
-**Question:** `tran2017.2`, Tran–Wallinga (2017), better optimization objectives for UPS alignment.
-
-**Status: Partial; source-reviewed Lean draft, uncompiled.** The biological objective-design question remains open. The draft supplies an exact defect characterization and a mathematically invariant replacement, without claiming better biological accuracy.
+Partial result for [tran2017.2](../../../questions/tran2017.2.json).
 
 ## Main result
 
 Adding `c` per consumed residue to an additive Needleman–Wunsch scoring system adds `2c` to each substitution and `c` to each indel. This preserves **every pairwise and weighted sum-of-pairs ranking** on fixed inputs.
 
-Nevertheless, for `AAA` versus `AAA`, the two candidates
-
-- A: `AAA-` / `-AAA`
-- B: `AAA--` / `A--AA`
-
-have reversed UPS rankings under two score-equivalent conventional systems:
+For `AAA` versus `AAA`, candidate A aligns `AAA-` with `-AAA`. Candidate B aligns `AAA--` with `A--AA`. The UPS rankings reverse even with positive full optima and conventional score signs.
 
 | Scores | Match | Mismatch | Gap | Full optimum | UPS(A) | UPS(B) |
 |---|---:|---:|---:|---:|---:|---:|
 | Shift −9/20 | 1/10 | −19/10 | −29/20 | 3/10 | 0 | 1/5 |
 | Shift +9/20 | 19/10 | −1/10 | −11/20 | 57/10 | 9/19 | 37/95 |
 
-A's true pairwise score always exceeds B's by exactly 3. Both full optima are positive, match scores are positive, and mismatch/gap scores are negative.
+A beats B by 3 in the ordinary additive score under every shift. Replicate each row at least once, in any common ordering. Let `M` count mixed pairs and `P` count all unordered pairs. The UPS differences A minus B are `−M/(5P)` and `8M/(95P)` in the displayed systems. The additive advantage is `3M`. Summing the projected deficits instead gives `−6M`, so minimizing the deficit always favors A.
 
-Duplicating the second row gives legal three-row MSAs with no all-gap columns. Their full UPS means reverse from `1/3 < 7/15` to `37/57 > 169/285`, while their true SP-score difference stays exactly 6. These actual MSA claims are separate Lean targets.
+## Projected partition deficit
 
-The draft also proves a common score-equivalent shift can flatten UPS on **every alignment of an arbitrary finite input family**. When the full optimum is nonpositive, all positive-numerator guards are false; no division is evaluated, including at zero optimum.
+The objective deletes double gaps in each pair projection, then sums the full optimum minus each reoptimized partition sum. The deficit is invariant under residue shifts and double-gap padding. Zero deficit characterizes optimality for every pairwise alignment if and only if each substitution scores at least as well as splitting it into two indels. Under this condition the ordinary score regret `R` and projected length `L` give `R ≤ PD ≤ L·R`.
 
-A projected partition-deficit replacement preserves score-coordinate equivalence and ignores pairwise double-gap padding. It gives A deficit 12 and B deficit 18 for every shift. Ordinary score regret is also discussed, explicitly credited as standard weighted SP up to an additive constant.
+A common shift can make UPS vanish for every alignment of a finite family of input pairs with positive residue counts. When the full optimum is nonpositive, no numerator is positive and the quotient is skipped.
 
-The repair also has an exact certification boundary: zero deficit characterizes pairwise optimality for **every** alignment if and only if every substitution scores at least its two split indels. In that class, ordinary score regret `R` and projected length `L` bound the deficit as `R ≤ PD ≤ L·R`. Outside the class, a single residue-pair column already supplies a false zero certificate.
+## Scope and verification
 
-## Source fidelity
+The [source convention](SOURCE_NOTES.md) erases padding before each optimization in Algorithm 7. The [paper](docs/paper.pdf) and [Lean correspondence](CLAIM_MAP.md) cover the additive model. The effect on biological accuracy remains open.
 
-The model implements Algorithm 7 of the source with an explicit convention: existing padding gaps are erased before each NW call. The source does not specify this behavior. Each singleton is reoptimized, as required by the published pseudocode. The source's Algorithm 13 uses minimum initialization but maximum updates; we analyze the numerical objective with larger values preferred, not a claimed executable behavior.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-Appending a double-gap column changes UPS(A) from 9/19 to 11/19 in the positive-shift system. Such a column is redundant for two rows but can occur in a valid pair projection of an MSA. The manuscript does not claim this alone reverses the full three-row objective.
-
-## Files and reproduction
-
-- `docs/paper.tex`, `docs/paper.pdf`: draft and theorem correspondence.
-- `lean/UPSGauge/Main.lean`: concrete NW recursion, upper bound, attainment, gauge and UPS proofs.
-- `lean/palomar/UPSGauge/`: independent Challenge, complete Solution replay, Comparator and v0.4 metadata.
-- `checks/reference.py`: exact rational reference evaluator.
-- `checks/verify.py`: independent enumerative NW checks, direct/table partition checks, gauge/padding/witness checks.
-- `SOURCE_NOTES.md`, `CLAIM_MAP.md`, `VERIFICATION.md`, `PALOMAR.md`: audit and handoff records.
-- `submission.zip`: reproducible submission package.
+Run the exact examples, finite tests and [local checks](VERIFICATION.md) from this directory.
 
 ```sh
+python checks/reference.py
 python checks/verify.py
-python lean/scripts/sync_interfaces.py
 python checks/package_audit.py
-python checks/make_submission.py
+python checks/make_submission.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+lake comparator --config=palomar/UPSGauge/comparator.json
 ```
-
-No Lean kernel check, runtime axiom inspection, Comparator/NanoDa acceptance, external Palomar submission, human peer review, or exhaustive novelty certification is claimed. Intentional proof holes occur only in the Challenge.

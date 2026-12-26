@@ -29,6 +29,6 @@ for name in ('Challenge','Solution'):
     assert re.findall(r'^import (.*)$',s,re.M)==['Mathlib']
 challenge=strip_comments((ROOT/'lean/palomar/PatternFPTAS/Challenge.lean').read_text())
 assert len(re.findall(r'\bsorry\b',challenge))==len(sync.targets())==15
-report={'status':'passed','source_only':True,'proof_files_checked':len(proofs),'targets':15,'intentional_challenge_holes':15,'proof_library_or_solution_admissions':0,'custom_axiom_declarations':0,'shared_definitions_and_target_headers_identical':True,'solution_body_matches_library':True,'lean_compiled':False,'kernel_checked':False,'comparator_run':False,'nanoda_run':False}
+report={'status':'passed','source_only':True,'proof_files_checked':len(proofs),'targets':15,'intentional_challenge_holes':15,'proof_library_or_solution_admissions':0,'custom_axiom_declarations':0,'shared_definitions_and_target_headers_identical':True,'solution_body_matches_library':True}
 (ROOT/'checks/source-audit.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

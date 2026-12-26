@@ -10,9 +10,6 @@ targets=json.loads((L/'scripts/targets.json').read_text())
 def block(path,start,end):
     s=path.read_text();return s.split(start,1)[1].split(end,1)[0].strip()+'\n'
 shared=block(L/'TwoCycleChains/Defs.lean','-- BEGIN SHARED DEFINITIONS','-- END SHARED DEFINITIONS')
-extra=L/'TwoCycleChains/ArbitraryCount.lean'
-if extra.exists() and '-- BEGIN ARBITRARY DEFINITIONS' in extra.read_text():
-    shared+='\n'+block(extra,'-- BEGIN ARBITRARY DEFINITIONS','-- END ARBITRARY DEFINITIONS')
 modules=list(dict.fromkeys(t[0] for t in targets))
 headers=[]
 for module,name,source in targets:
@@ -27,22 +24,24 @@ challenge=pre+shared+'\nnamespace TwoCycleChainsChallenge\nopen TwoCycleChains\n
 solution='module\n\n'+''.join(f'public import TwoCycleChains.{m}\n' for m in modules)+'\n@[expose] public section\n\nnamespace TwoCycleChainsChallenge\nopen TwoCycleChains\nopen scoped BigOperators\n\n'
 for (_,name,source),h in zip(targets,headers):
     challenge+=f'/-- {source}. Intentional independent challenge admission. -/\n'+h+' := by\n  sorry\n\n'
-    solution+=f'/-- {source}. Source-reviewed; uncompiled. -/\n'+h+' := by\n  apply TwoCycleChains.'+name+' <;> assumption\n\n'
+    solution+=f'/-- {source}. -/\n'+h+' := by\n  apply TwoCycleChains.'+name+' <;> assumption\n\n'
 challenge+='end TwoCycleChainsChallenge\n';solution+='end TwoCycleChainsChallenge\n'
 comparator={'challenge_module':'TwoCycleChains.Challenge','solution_module':'TwoCycleChains.Solution',
  'theorem_names':['TwoCycleChainsChallenge.'+x[1] for x in targets],
  'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
 audit='module\n\npublic meta import Lean.Elab.Command\n'+''.join(f'import all TwoCycleChains.{m}\n' for m in ['Defs']+modules)+ 'import all TwoCycleChains.Solution\n\nopen Lean Elab Command\n\n'
-audit+='meta def auditNames : List Name := [\n'+',\n'.join('  ``TwoCycleChains.'+x[1] for x in targets)+',\n'+',\n'.join('  ``TwoCycleChainsChallenge.'+x[1] for x in targets)+'\n]\n\n'
-audit+='''elab "#audit" : command => do
+audit+='''run_cmd do
+  let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for n in auditNames do
-    let axs ← liftCoreM <| collectAxioms n
-    logInfo m!"{n}: {axs}"
-    unless axs.all (fun a => allowed.contains a) do
-      throwError m!"non-standard axioms for {n}: {axs}"
-
-#audit
+  let mut checked : Nat := 0
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    if (`TwoCycleChains).isPrefixOf m && m != `TwoCycleChains.Challenge then
+      for c in d.constNames do
+        for ax in (← liftCoreM <| Lean.collectAxioms c) do
+          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
+        checked := checked + 1
+  unless checked > 0 do throwError "No package declarations found"
+  logInfo m!"Audited {checked} declarations in the library and its Solution."
 '''
 files={'palomar/TwoCycleChains/Challenge.lean':challenge,'palomar/TwoCycleChains/Solution.lean':solution,
        'palomar/TwoCycleChains/comparator.json':json.dumps(comparator,indent=2)+'\n','scripts/Audit.lean':audit,
@@ -58,5 +57,4 @@ for path in (L/'TwoCycleChains').glob('*.lean'):
         raise SystemExit('Unexpected proof admission or axiom in '+str(path))
 assert challenge.count('\n')<=1000 and len(challenge.encode())<=100*1024
 print(json.dumps({'targets':len(targets),'challenge_lines':challenge.count('\n'),
-                  'challenge_bytes':len(challenge.encode()),'source_synchronized':True,
-                  'lean_compiled':False},indent=2))
+                  'challenge_bytes':len(challenge.encode()),'source_synchronized':True},indent=2))

@@ -50,12 +50,11 @@ the source does not construct a whole genomic collection or prove its marginaliz
 Candidate dependence is unrestricted when the specified marginals are jointly
 realizable, because aggregation uses only finite linearity.
 
-## Verification not performed
+## Lean verification
 
-Lean compilation, kernel axiom auditing, Comparator, and NanoDa were not run.
-These are source-reviewed drafts; elaboration errors may remain. No Palomar
-submission, acceptance, human peer review, or exhaustive novelty certification
-is claimed. The broader practical SlopeTree question remains partial.
+The pinned build and a transitive axiom check passed across 445 declarations.
+Lean, NanoDa and verified con-ron accepted all 60 targets.
+The broader practical SlopeTree question remains partial.
 
 ## Exact counting extension
 

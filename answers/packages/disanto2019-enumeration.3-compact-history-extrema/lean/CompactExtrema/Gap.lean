@@ -20,7 +20,7 @@ theorem mass_inflate (x : ℕ → ℕ) (j : ℕ) (hj : 0 < j) (k : ℕ) :
       · have hkle : k ≤ j := by omega
         have hsle : k + 1 ≤ j := by omega
         by_cases hk : k = 0
-        · subst k; simp [inflate, mass, hj]
+        · subst k; simp [inflate, mass, Nat.ne_of_gt hj]
         · have hkpos : 0 < k := Nat.pos_of_ne_zero hk
           have hkne : k ≠ j := by omega
           have heq : k - 1 + 1 = k := by omega

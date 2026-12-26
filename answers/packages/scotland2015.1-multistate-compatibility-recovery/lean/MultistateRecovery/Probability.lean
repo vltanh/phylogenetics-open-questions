@@ -1,5 +1,6 @@
 import MultistateRecovery.Counting
 import MultistateRecovery.Recovery
+open scoped Classical
 
 namespace MultistateRecovery
 
@@ -12,14 +13,13 @@ variable {Ω : Type*} [Fintype Ω]
 theorem probability_nonneg (P : FiniteLaw Ω) (event : Ω → Prop) :
     0 ≤ probability P event := by
   classical
-  exact sum_nonneg fun ω _ => by dsimp; split_ifs <;> simp [P.nonneg]
+  exact sum_nonneg fun ω _ => by split_ifs <;> simp [P.nonneg]
 
 theorem probability_mono (P : FiniteLaw Ω) (first second : Ω → Prop)
     (h : ∀ ω, first ω → second ω) : probability P first ≤ probability P second := by
   classical
   apply sum_le_sum
   intro ω _
-  dsimp
   by_cases ha : first ω
   · simp [ha, h ω ha]
   · by_cases hb : second ω <;> simp [ha, hb, P.nonneg]
@@ -67,7 +67,8 @@ theorem uniform_preimage {A : Type*} [Fintype A] (P : FiniteLaw Ω)
       intro ω _
       simp [eq_comm]
     _ = event.card / (Fintype.card A : ℝ) := by
-      simp [hf, UniformMap, div_eq_mul_inv]
+      unfold UniformMap at hf
+      simp [hf, div_eq_mul_inv]
 
 theorem uniform_pair_bound {X : Type*} [Fintype X] {r : ℕ} (hr : 2 ≤ r)
     (P : FiniteLaw Ω) (f g : Ω → Character X r)

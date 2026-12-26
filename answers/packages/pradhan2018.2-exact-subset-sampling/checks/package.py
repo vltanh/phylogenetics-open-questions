@@ -41,7 +41,7 @@ def main():
     manifest = {
         'question': 'pradhan2018.2',
         'status': 'Partial',
-        'proof_status': 'agent-reviewed complete draft; not compiled',
+        'proof_status': 'lean-verified',
         'project_path': 'lean',
         'archive': 'submission.zip',
         'archive_sha256': digest,

@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\ind}{\mathbf 1}
+\title{A structure-state extension of phylogenetic pair alignment}
+\author{The-Anh Vu-Le}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We attach a hidden structural class to each match and gap state of
+the phylogenetic pair HMM. Each class has independently specified
+background amino acid frequencies and substitution matrices.
+A constant-plus-reset structural chain permits exact forward,
+backward and Viterbi inference with linear arithmetic in the
+number of classes per dynamic-programming cell. Match
+posteriors and ancestral residue probabilities follow from the
+same calculation.
+\end{abstract}
+
+\section{Prior models and the requested extension}
+L\"oytynoja and Milinkovitch \cite[p.~1513]{lm} propose states for
+secondary-structure elements with separately estimated character
+background and substitution parameters. Their progressive
+method aligns two child profiles at each guide-tree node by a
+phylogenetic pair HMM. The background and match probabilities in
+their equations on pp.~1506--1507 use a common evolutionary
+model. They refer to Goldman et al.\ \cite{goldman} for a
+class-dependent model on aligned inputs. Thorne et al.\
+\cite{thorne} already use separately estimated class descriptions
+in an evolutionary likelihood for fixed alignments.
+
+Pei and Grishin's MUMMALS \cite[Fig.~1d, Eqs.~(1)--(4)]{mummals}
+uses separate match states for helix, strand and coil, with separately
+estimated joint residue-pair emission tables. The conditional
+and marginal laws derived from each table are structure-specific.
+It has one gap state for each direction, shared across the structural classes.
+The resulting posteriors are used for consistency-based
+progressive alignment. Our variant retains the branch-length
+parameterization of the posing paper and provides structure-specific
+single-residue backgrounds in both gap modes. We establish the
+exact recursion and the linear dependence on the number of
+classes for an explicit structural transition family.
+
+\section{The product hidden state}
+Let the two strings have lengths \(m,n\) over a finite alphabet
+\(\mathcal A\). The state at an alignment column is a pair
+\((e,c)\). The move \(e\) is \(M,X,Y\) and consumes respectively
+\((1,1),(1,0),(0,1)\) letters. The structural class
+\(c\in\{1,\ldots,K\}\) can represent helix, strand or coil.
+For each \(c\), let \(\pi_c\) be a strictly positive probability
+distribution and \(P_c(t)\) a stochastic substitution matrix
+at length \(t\), stationary for \(\pi_c\). For an evolutionary
+parameterization, \(P_c(t)=\exp(tQ_c)\) with a separately fitted
+generator \(Q_c\). The theorem works for any stationary
+stochastic matrices supplied for the two child lengths \(t_L,t_R\).
+
+The emissions for observed residues \(x,y\) are
+\begin{align}
+ B_{M,c}(x,y)&=\sum_{a\in\mathcal A}\pi_c(a)
+            P_c(t_L)_{a,x}P_c(t_R)_{a,y},\label{eq:match}\\
+ B_{X,c}(x)&=\sum_a \pi_c(a)P_c(t_L)_{a,x}=\pi_c(x),\label{eq:x}\\
+ B_{Y,c}(y)&=\sum_a \pi_c(a)P_c(t_R)_{a,y}=\pi_c(y).
+\end{align}
+All three laws have total mass one. The second and third use
+stationarity of their own class. A child carrying a vector of
+conditional likelihoods \(\ell\) can be handled by replacing the
+column \(P_c(t)_{a,x}\) with \(\sum_x P_c(t)_{a,x}\ell(x)\).
+For classes tied across a matched column at the three nodes,
+conditional vectors can be propagated class by class along
+the guide; the guide and previous merges are fixed when
+computing a pair posterior. These local posteriors describe a
+pair stage of progressive alignment.
+
+Independently of the next structural class, let the next move be
+drawn by a substochastic \(3\times3\) matrix \(A\), with terminal
+probability \(q_e=1-\sum_f A_{ef}>0\) in state \(e\).
+Take a starting law \(\eta_e w_c\) with both factors normalized;
+the first move emits a nonempty column. One may assign an additional
+initial termination mass to produce the empty pair by proportionally
+scaling the nonempty starting law. For successive nonterminal states,
+\[
+ \Pr((f,d)\mid(e,c))=A_{ef}S_{cd},\qquad
+ S_{cd}=(1-\rho)\ind_{\{c=d\}}+\rho w_d,\qquad 0\le\rho\le 1.
+\]
+The persistence-and-redraw transition is the form used by Felsenstein and
+Churchill for a hidden rate chain \cite{fc}, as implemented in Dnaml.
+The choice to end does not depend on \(c\).
+The structural chain is stationary in \(w\), and the transient
+chain ends almost surely by the positive lower bound on \(q_e\).
+Other structural matrices also work with the unoptimized recursion.
+
+\begin{theorem}\label{thm:inference}
+Given the class-specific emission tables and the factored transition
+above, the forward likelihood, backward state posteriors and
+Viterbi score for a fixed pair stage agree with explicit sums or
+maxima over the state paths. They require \(O(K(m+1)(n+1))\)
+arithmetic operations with the reset structure. With an arbitrary
+dense \(S\), the same recursion takes \(O(K^2(m+1)(n+1))\)
+arithmetic operations. With a single class the model recovers the
+stationary pair emission model of the original progressive stage.
+\end{theorem}
+\begin{proof}
+For a target move \(f\) ending at \((i,j)\), let \((i',j')\)
+be its predecessor cell, determined by the letters consumed by \(f\).
+Aggregate contributions from the previous move:
+\[
+ v_c=\sum_e F_{e,c}(i',j') A_{ef}.
+\]
+For \(d\) at the target, the forward continuation mass before
+emission is \(\sum_c v_c S_{cd}\). At the reset chain it equals
+\[
+ (1-\rho)v_d+\rho w_d\sum_c v_c.
+\]
+The first-column contribution is added separately from the initial law
+when the predecessor cell is zero. The cell \( (0,0) \) has no emitting state. The model specified here assigns zero probability to the empty pair. Multiply by \(B_{f,d}\),
+and sum \(F_{f,d}(m,n)q_f\) over final states. Move consumption
+always strictly increases \(i+j\), so partitioning paths by their
+last move proves the recursion by induction. With the starting
+law and termination probabilities, this is exactly the probability
+of the observed pair. Dense accumulation costs \(O(K^2)\) per
+target move. The reset expression costs \(O(K)\) for the full vector.
+
+For the backward recursion fix the next move \(f\), which fixes
+the next cell. Put its emission times suffix weight in a vector
+\(u_d\). The structural contraction from class \(c\) is
+\((1-\rho)u_c+\rho\sum_d w_d u_d\). This again takes linear
+time for the entire vector. Sum over next moves with their \(A_{ef}\)
+weights. The state posterior at \((i,j)\) is the forward mass
+times the backward mass, divided by the observed-pair likelihood,
+when that likelihood is positive. Summing over structural states
+with move \(M\) gives a residue-match posterior. Conditional
+on that move and class, the distribution of the ancestral residue
+is the corresponding summand in \eqref{eq:match} divided by
+\(B_{M,c}(x,y)\). Terms with zero match probability contribute
+zero to the unconditional posterior.
+
+For Viterbi replace the previous-move sum by a maximum
+\(v_c=\max_e F_{e,c}(i',j')A_{ef}\). The max-product structural
+transition is
+\[
+ \max\left\{(1-\rho+\rho w_d)v_d,\;
+                 \rho w_d\max_c v_c\right\}.
+\]
+The second term can include \(c=d\), because that duplicate
+term is bounded by the first. Thus a single maximum across
+previous classes and a scan over next classes suffice. Keeping
+the maximizing predecessor at each step permits exact traceback.
+The one-class reduction sets \(S_{11}=1\) and leaves the
+original background and two-branch match formulas.
+\end{proof}
+
+Emission tables are formed once from the class-specific parameters.
+For varying guide branch lengths they are updated at each merge.
+For fixed alphabet size this adds constant work per class at a
+merge when the transition matrices are supplied. Retaining every
+state probability or traceback at the pair stage costs
+\(O(K(m+1)(n+1))\) storage. Two rolling rows suffice for the
+forward likelihood. The reference checks use exact arithmetic and
+compare the reset recursions with explicit paths and dense transitions.
+No structural annotation must be supplied for prediction. A class
+may instead be observed or constrained by zeroing its disallowed
+emissions when conditioning on an annotation.
+
+The structural class is shared within each alignment column, and
+the move-type transitions are independent of that class. MUMMALS
+reports a higher average Q-score than ProbCons for the tested
+SCOP groups below 20 percent identity with its selected models
+\cite[Table~2]{mummals}. Fitting and evaluating the branch-length
+model, including its class-specific gap emissions, remain open.
+
+\section*{Credits}
+Ari L\"oytynoja and Michel C. Milinkovitch posed the extension.
+The-Anh Vu-Le directed the study.
+\begin{thebibliography}{9}
+\bibitem{lm} A. L\"oytynoja and M. C. Milinkovitch.
+A hidden Markov model for progressive multiple alignment.
+\emph{Bioinformatics} 19:1505--1513, 2003.
+\href{https://doi.org/10.1093/bioinformatics/btg193}{DOI}.
+\bibitem{goldman} N. Goldman, J. L. Thorne and D. T. Jones.
+Using evolutionary trees in protein secondary structure prediction
+and other comparative sequence analyses.
+\emph{J. Mol. Biol.} 263:196--208, 1996.
+\href{https://doi.org/10.1006/jmbi.1996.0569}{DOI}.
+\bibitem{thorne} J. L. Thorne, N. Goldman and D. T. Jones.
+Combining protein evolution and secondary structure.
+\emph{Mol. Biol. Evol.} 13:666--673, 1996.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025627}{DOI}.
+\bibitem{fc} J. Felsenstein and G. A. Churchill.
+A hidden Markov model approach to variation among sites in rate of evolution.
+\emph{Mol. Biol. Evol.} 13:93--104, 1996.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{DOI}.
+\href{https://phylipweb.github.io/phylip/doc/dnaml.html}{Dnaml option A}.
+\bibitem{mummals} J. Pei and N. V. Grishin.
+MUMMALS: multiple sequence alignment improved by using hidden
+Markov models with local structural information.
+\emph{Nucleic Acids Res.} 34:4364--4374, 2006.
+\href{https://doi.org/10.1093/nar/gkl514}{DOI}.
+\end{thebibliography}
+\end{document}

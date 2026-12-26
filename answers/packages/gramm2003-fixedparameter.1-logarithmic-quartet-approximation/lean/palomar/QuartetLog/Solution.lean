@@ -1,5 +1,5 @@
 module
-public import QuartetLog.Results
+public import QuartetLog.Charging
 public section
 namespace QuartetLogChallenge
 open QuartetLog
@@ -138,29 +138,66 @@ theorem dense_reports (full baseline representative k f : ℚ) (hf : 0 ≤ f)
     (returned : full ≤ baseline+f*representative) : full ≤ (f+1)*k := by
   exact QuartetLog.dense_reports full baseline representative k f hf base opt returned
 
-/-- Lemma 2, approximation of the full ordered partition fitter. -/
-theorem ordered_fit (n : Nat) (how : Method) (q : RootTable n) (valid : rootValid q)
-    (X : Labels n) (r : Fin n) (outside : r ∉ X) (b : Blocks n) (hb : partitions b X) :
-    let p := observed q r
-    let fitted := fitBlocks how p X
-    partitions fitted X ∧ orderCost p X fitted ≤ how.fitFactor * orderCost p X b := by
-  exact QuartetLog.ordered_fit n how q valid X r outside b hb
+theorem balanced_three_quarters (t : Shape) (hm : 3 ≤ t.size) :
+    3 * t.size < 4 * t.balancedCount (3 * t.size / 4) := by
+  exact QuartetLog.balanced_three_quarters t hm
 
-/-- Theorem 1, rooted algorithm on complete labelled triplet data. -/
-theorem rooted_algorithm (n : Nat) (how : Method) (q : RootTable n)
-    (X : Labels n) (large : 1 ≤ X.card) (valid : ∀ s ⊆ X, s.card = 3 → q s ∈ s)
-    (spare : Fin n) (ref : LTree n) (href : ref.on X) (fuel : Nat) (hFuel : X.card ≤ fuel) :
-    let t := rootedSolve how q spare fuel X
-    t.on X ∧ rootCost q X t ≤ how.localFactor * levelLimit X.card * rootCost q X ref := by
-  exact QuartetLog.rooted_algorithm n how q X large valid spare ref href fuel hFuel
+theorem support_incidence {α : Type} [DecidableEq α] (labels : Finset α)
+    (rows : Finset (Finset α)) (arity : Nat)
+    (supports : ∀ s ∈ rows, s ⊆ labels ∧ s.card = arity) :
+    ∑ a ∈ labels, (rows.filter (fun s => a ∈ s)).card = arity * rows.card := by
+  exact QuartetLog.support_incidence labels rows arity supports
 
-/-- Theorem 1, unrooted algorithm on complete labelled quartet data. -/
-theorem quartet_algorithm (n : Nat) (large : 4 ≤ n) (how : Method)
-    (q : QuartetTable n) (valid : quartetValid q) (spare : Fin n)
-    (ref : LTree n) (href : ref.on Finset.univ) :
+theorem cheap_quartet_anchor {α : Type} [DecidableEq α] (labels : Finset α)
+    (ne : labels.Nonempty) (errors : Finset (Finset α))
+    (supports : ∀ s ∈ errors, s ⊆ labels ∧ s.card = 4) :
+    ∃ a ∈ labels, labels.card * (errors.filter (fun s => a ∈ s)).card ≤ 4 * errors.card := by
+  exact QuartetLog.cheap_quartet_anchor labels ne errors supports
+
+theorem disjoint_error_budget {α ι : Type} [DecidableEq α] (nodes : Finset ι)
+    (X : ι → Finset α) (errors : Finset (Finset α)) (arity : Nat) (positive : 0 < arity)
+    (separate : (nodes : Set ι).PairwiseDisjoint X)
+    (hcard : ∀ s ∈ errors, s.card = arity) :
+    ∑ i ∈ nodes, (errors.filter (fun s => s ⊆ X i)).card ≤ errors.card := by
+  exact QuartetLog.disjoint_error_budget nodes X errors arity positive separate hcard
+
+theorem path_stops (m d : Nat) (sizes : Nat → ℚ) (initial : sizes 0 = m)
+    (shrink : ∀ i, 8 * sizes (i + 1) ≤ 7 * sizes i)
+    (cutoff : m * 7^d ≤ 8^d) : sizes d ≤ 1 := by
+  exact QuartetLog.path_stops m d sizes initial shrink cutoff
+
+theorem level_limit_cutoff (m : Nat) : m * 7^(levelLimit m - 1) ≤ 8^(levelLimit m - 1) := by
+  exact QuartetLog.level_limit_cutoff m
+
+theorem rooted_support_bound {α ι : Type} [DecidableEq α] (levels : Nat)
+    (nodes : Fin levels → Finset ι) (X : Fin levels → ι → Finset α)
+    (errors : Finset (Finset α)) (cost : Fin levels → ι → ℚ) (C total : ℚ)
+    (nonneg : 0 ≤ C) (supports : ∀ s ∈ errors, s.card = 3)
+    (separate : ∀ d, (nodes d : Set ι).PairwiseDisjoint (X d))
+    (decompose : total = ∑ d, ∑ i ∈ nodes d, cost d i)
+    (localBound : ∀ d i, i ∈ nodes d →
+      cost d i ≤ C * (errors.filter (fun s => s ⊆ X d i)).card) :
+    total ≤ levels * (C * errors.card) := by
+  exact QuartetLog.rooted_support_bound levels nodes X errors cost C total nonneg supports separate decompose localBound
+
+theorem pickMin_spec {α : Type} (score : α → Nat) (xs : List α) (nonempty : xs ≠ []) :
+    ∃ y, pickMin xs score = some y ∧ y ∈ xs ∧ ∀ x ∈ xs, score y ≤ score x := by
+  exact QuartetLog.pickMin_spec score xs nonempty
+
+theorem quartet_scan_bound (n : Nat) (size : 4 ≤ n) (how : Method)
+    (q : QuartetTable n) (spare : Fin n) (ref : LTree n)
+    (labelled : ∀ a : Fin n,
+      (LTree.fork (.leaf a) (rootedSolve how (anchored q a) spare n (Finset.univ.erase a))).on
+        Finset.univ)
+    (loss : ∀ a : Fin n,
+      let errors := quartetErrors q Finset.univ ref
+      let t := LTree.fork (.leaf a) (rootedSolve how (anchored q a) spare n (Finset.univ.erase a))
+      quartetCost q Finset.univ t ≤
+        errors.card + (n-3)*(1+how.localFactor*levelLimit (n-1)) *
+          (errors.filter (fun s => a ∈ s)).card) :
     let t := quartetSolve how q spare
     t.on Finset.univ ∧ n * quartetCost q Finset.univ t ≤
       (n + 4*(n-3)*(1+how.localFactor*levelLimit (n-1))) * quartetCost q Finset.univ ref := by
-  exact QuartetLog.quartet_algorithm n large how q valid spare ref href
+  exact QuartetLog.quartet_scan_bound n size how q spare ref labelled loss
 
 end QuartetLogChallenge

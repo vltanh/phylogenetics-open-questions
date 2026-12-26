@@ -21,3 +21,9 @@ import CertifiedInformation.Rationality
 #print axioms CertifiedInformation.layer_state_bound
 #print axioms CertifiedInformation.table_state_bound
 #print axioms CertifiedInformation.rational_endpoints
+#print axioms CertifiedInformation.gain_decomposition
+#print axioms CertifiedInformation.gain_witness
+#print axioms CertifiedInformation.covariance_pair
+#print axioms CertifiedInformation.tilt_bound
+#print axioms CertifiedInformation.strict_from_tilt
+#print axioms CertifiedInformation.allele_witness

@@ -7,11 +7,6 @@ noncomputable section
 
 /-- A randomized decision procedure returns the first network with this
 conditional probability. The channel may include arbitrary further data. -/
-def decisionRisk {D : Type*} (r m : ℕ) (left right : Fin (r+1) → D)
-    (test : (Fin m → D) → ℝ) : ℝ :=
-  (∑ w : Fin m → Fin (r+1), productMass (sourceMass r) w *
-    ((1-test (fun j => left (w j))) + test (fun j => right (w j)))) / 2
-
 theorem common_component_bound {D : Type*} (r m : ℕ)
     (left right : Fin (r+1) → D)
     (same : ∀ i, i ≠ 0 → left i = right i)
@@ -34,16 +29,10 @@ theorem common_component_bound {D : Type*} (r m : ℕ)
       · exact prod_nonneg (fun j _ => sourceMass_nonneg r (w j))
       · linarith [(range (fun j => left (w j))).2,
           (range (fun j => right (w j))).1]
-  have hsum := sum_le_sum (fun w _ => point w)
+  have hsum := sum_le_sum (s := univ) (fun (w : Fin m → Fin (r+1)) _ => point w)
   rw [common_product_total] at hsum
   exact (div_le_div_iff_of_pos_right (by norm_num : (0:ℝ)<2)).2 hsum
 
-def networkRisk (k m : ℕ) (test : (Fin m → MTree.Display) → ℝ) : ℝ :=
-  decisionRisk (k+1) m
-    (fun i => MTree.emitted false k i.val)
-    (fun i => MTree.emitted true k i.val) test
-
-/-- Actual ladder emissions instantiate the general testing inequality. -/
 theorem ladder_testing_bound (k m : ℕ)
     (test : (Fin m → MTree.Display) → ℝ)
     (range : ∀ d, 0 ≤ test d ∧ test d ≤ 1) :
@@ -58,11 +47,6 @@ theorem ladder_testing_bound (k m : ℕ)
 
 /-- The optimum decoder for direct displayed-tree observations: a unique
 special cherry decides; if neither occurred, use a fair tie break. -/
-def displayedTest {m : ℕ} (data : Fin m → MTree.Display) : ℝ :=
-  if ∃ j, ({0,3} : Finset ℕ) ∈ MTree.displayCherries (data j) then 1
-  else if ∃ j, ({1,3} : Finset ℕ) ∈ MTree.displayCherries (data j) then 0
-  else 1/2
-
 theorem displayedTest_range {m : ℕ} (data : Fin m → MTree.Display) :
     0 ≤ displayedTest data ∧ displayedTest data ≤ 1 := by
   unfold displayedTest

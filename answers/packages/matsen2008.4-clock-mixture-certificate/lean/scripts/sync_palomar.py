@@ -10,7 +10,7 @@ TARGETS=[
  ('wrong_quartet','Algebra','hs ha hst hu he','Lemma 6'),
  ('crossed_quartets','Model','p','Equations (7) and (8)'),
  ('crossed_certificate_impossible','Model','hw hw\' hp hq hcp hcq','Theorem 1'),
- ('source_certificate','Algebra','w bx ax by ay bu au bv av zx zy hw hw\' hax hay hau hav hzxL hzyL hzxR hzyR','Proposition 7'),
+ ('source_certificate','Algebra','w bx ax byLeft ay bu au bv av zx zy hw hw\' hax hay hau hav hzxL hzyL hzxR hzyR','Proposition 7'),
  ('perturbation_stability','Algebra','hm hL hR h00 h01 h10 h11 hz','Theorem 3'),
  ('central_positive','Central','s hd','Theorem 2, admissibility'),
  ('central_moments','Central','s hd','Theorem 2, concrete model formulas'),

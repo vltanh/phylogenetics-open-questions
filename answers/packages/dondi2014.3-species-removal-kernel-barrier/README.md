@@ -16,15 +16,13 @@ The proof allows unrestricted gene-copy multiplicities. It does **not** settle p
 
 - [Paper PDF](docs/paper.pdf) and [TeX source](docs/paper.tex).
 - [Lean source](lean/SpeciesRemovalKernel/) and [Palomar Challenge/Solution](lean/palomar/SpeciesRemovalKernel/).
-- [Exact paper/proof correspondence](PROOF_CORRESPONDENCE.md), [audit](AUDIT.md), [selection and remaining work](QUESTION.md), and [submission instructions](SUBMISSION.md).
-- [Reproducible checker](checks/verify.py), [finite-check report](checks/results.json), and [static source report](checks/static-report.json).
+- [Manuscript-to-Lean correspondence](PROOF_CORRESPONDENCE.md) and [individual leaf-removal observation](docs/individual-leaf-removal.md).
+- [Exact checks against literal LCA reconciliation](checks/verify.py).
 - [Submission archive](submission.zip), file manifest `SHA256SUMS`, and archive digest `submission.zip.sha256`.
-
-The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
 ## Verification status
 
-The pinned Lean build and standard axiom audit passed for all 11 Solution targets. The standalone Challenge contains intentional statement placeholders. Comparator, NanoDa, and external Palomar submission remain pending.
+Lean, NanoDa and verified Con-Ron accepted all 11 targets. Build the pinned Lean project with `lake build` from `lean/`.
 
 The new concrete tree reduction and bijection are proved in source. The compression theorem explicitly assumes the classical SAT compression lower bound and polynomial-time composition. The manuscript supplies the reduction's polynomial construction accounting; a machine-level runtime formalization is outside the scope.
 
@@ -32,7 +30,7 @@ Independent checks compare literal LCA reconciliation with exhaustive truth assi
 
 ```sh
 python3 checks/verify.py
-python3 checks/audit.py
+python3 checks/prepare_submission.py --check
 python3 checks/package.py
 ```
 

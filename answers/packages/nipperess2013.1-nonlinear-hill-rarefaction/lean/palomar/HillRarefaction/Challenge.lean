@@ -19,13 +19,12 @@ def Obs {A : Type*} : Tree A → Type
   | .leaf n _ => Fin n
   | .node _ l r => Obs l ⊕ Obs r
 
-instance obsFintype {A : Type*} (t : Tree A) : Fintype (Obs t) := by
-  induction t with
-  | leaf n a => exact inferInstanceAs (Fintype (Fin n))
-  | node a l r il ir =>
-      letI := il
-      letI := ir
-      exact inferInstanceAs (Fintype (Obs l ⊕ Obs r))
+instance obsFintype {A : Type*} : (t : Tree A) → Fintype (Obs t)
+  | .leaf n _ => inferInstanceAs (Fintype (Fin n))
+  | .node _ l r =>
+      letI := obsFintype l
+      letI := obsFintype r
+      inferInstanceAs (Fintype (Obs l ⊕ Obs r))
 
 noncomputable instance obsDecidableEq {A : Type*} (t : Tree A) : DecidableEq (Obs t) :=
   Classical.decEq _
@@ -198,7 +197,7 @@ noncomputable def massMarkedTable (f : ℕ → ℕ → ℝ) (t : Tree ℕ) (m : 
 
 /-- Order one normalized by the actual sample mean root distance mass/m. -/
 noncomputable def hillOneGeneral (t : Tree ℕ) (m : ℕ) (s : Finset (Obs t)) : ℝ :=
-  Real.exp (energy (fun l k => (l : ℝ) * m / mass t s * entropyTerm m k) t s)
+  Real.exp (energy (fun (l : ℕ) k => (l : ℝ) * m / mass t s * entropyTerm m k) t s)
 
 /-- Condition on each attainable integer total path length, then sum its coefficient. -/
 noncomputable def hillOneGeneralMoment (t : Tree ℕ) (m : ℕ) (r : ℝ) : ℝ :=
@@ -212,7 +211,8 @@ end HillRarefaction
 
 namespace HillRarefactionChallenge
 
-open HillRarefaction
+open HillRarefaction hiding Tree
+local notation "Tree" => HillRarefaction.Tree
 open scoped BigOperators
 
 theorem card_obs {A : Type*} (t : Tree A) : Fintype.card (Obs t) = population t := by

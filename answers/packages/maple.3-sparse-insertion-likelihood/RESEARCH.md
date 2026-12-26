@@ -4,15 +4,6 @@ Audit date: 2026-11-29. Question: `maple.3`, category **Incremental reconstructi
 Original source: De Maio et al. (2023), discussion, p. 751,
 [DOI](https://doi.org/10.1038/s41588-023-01368-0).
 
-## Repository exclusion
-
-The base was `0960bcc7ac47dc7e28b8be676aaefecac5665507`. The repository working
-tree, remote branch names, and all 286 open/closed PRs available in the audit were
-searched for MAPLE, CMAPLE, insertion likelihoods, Poisson indels, sparse likelihoods,
-and virtual trees. No previous `maple.3` attempt or overlapping sparse insertion
-likelihood result was found. Other ongoing category research was excluded from
-this directory. Only this directory is changed by its PR.
-
 ## Primary sources and disposition
 
 | Source | Established result and effect on this attempt |
@@ -60,8 +51,7 @@ These are audit findings, not additional claimed results or separate new attempt
 
 The proved compiler contracts paths while preserving complete origin sums. The
 indexed implementation uses the same factors but relies on ordinary ancestor and
-LCA tables. Its source/transfer regrouping identities and support-size budget have
-Lean drafts; the indexing algorithm itself does not. The exact rational verifier
+LCA tables. The algebraic results cover exact summary preservation, support size, path regrouping and an operation budget for a supplied skeleton. Construction of the path index and runtime bounds are paper arguments. The tree, parameters and column homology are fixed. The exact rational verifier
 compares it with two independently organized full-tree calculations.
 
 A full solution of `maple.3` additionally requires indel homology/representation

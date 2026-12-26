@@ -88,7 +88,7 @@ def main():
             path.write_text(content)
     audit_sources()
     print(f'{len(TARGETS)} target signatures and shared definitions match; source admissions absent')
-    print('Lean compilation, kernel audit, Comparator and NanoDa are pending.')
+    print('This check verifies source synchronization without running Lean or Comparator.')
 
 
 if __name__ == '__main__':

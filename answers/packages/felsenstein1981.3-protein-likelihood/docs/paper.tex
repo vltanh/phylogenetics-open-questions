@@ -1,0 +1,61 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}[proposition]{Corollary}
+\title{The protein maximum-likelihood extension proposed by Felsenstein}
+\author{Formal Phylogenetics project literature note}
+\date{December 1, 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Felsenstein's 1981 discussion identified the computational expense of applying likelihood inference to protein sequences. Kishino, Miyata and Hasegawa published and applied a twenty-state method in 1990. We identify the matching hypotheses, describe the finite-state marginalization used for likelihood evaluation and give an executable arithmetic check. The source of the resolution is the published method.
+\end{abstract}
+\section{Historical question and answer}
+Felsenstein \cite[p.~369]{f81} credited an earlier protein likelihood calculation and identified the obstacle to practical tree estimation. On p.~374 he returned to the extension to protein data. His nucleotide method evaluates an aligned site by summing over unknown ancestral states and forms the alignment likelihood under independent sites. Topology and branch lengths can then be varied. The question concerns the extension to amino-acid observations. The nearby clock-constrained optimization question has its own catalogue entry.
+
+Kishino, Miyata and Hasegawa \cite[pp.~152--154, especially Eqs.~(9)--(10)]{kmh} used a Markov model on twenty amino-acid states, an empirical Dayhoff transition model and independently varying branch lengths. They gave the likelihood on four taxa, numerical updates for the branch lengths and comparison of candidate topologies. They applied the procedure to aligned amino-acid data and described a related grouping procedure for larger samples. These calculations satisfy the computational aspect of the 1981 proposal. The authors also discussed the limits of their original search as the taxon count increased. Adachi and Hasegawa later documented the ProtML implementation and reported a tree for 183 taxa obtained by local rearrangements \cite[\S\S3.4.3, 4.2, 5.1.2]{molphy}. The paper compares selected topologies numerically. Large-tree topology search and convergence of branch-length optimization require separate analyses.
+
+\section{The finite-state calculation}
+Write $A$ for the twenty states. Orient the tree away from a root with distribution $\pi$. Each edge $v\to w$ has a stochastic matrix $P_{vw}$. For the empirical model this is the transition matrix for the specified length of that edge. Reversibility and the choice of empirical generator determine the matrices used in an application. The summation argument works for any specified stochastic matrices. The tip weight $x_t(i)$ is one if state $i$ is compatible with the observation at tip $t$, and zero otherwise. More general observation weights obey the same identity.
+
+For a quartet with the root at the internal vertex next to tips 1 and 2, Kishino et al.'s site likelihood has the form
+\[
+ \sum_{i\in A}\pi_i P_1(i,x_1)P_2(i,x_2)
+     \sum_{j\in A}P_5(i,j)P_3(j,x_3)P_4(j,x_4).
+\]
+Here $x_1,\ldots,x_4$ are the observed amino acids. A vertex with three children can be represented in binary form by inserting a vertex connected by an identity matrix. Conditional on either endpoint state, the identity edge forces the same state at the other endpoint.
+
+\begin{proposition}
+At a tip put $L_t(i)=x_t(i)$. At an internal vertex put
+\[
+ L_v(i)=\prod_{w\text{ child of }v}\sum_{j\in A}P_{vw}(i,j)L_w(j).
+\]
+Then $L_v(i)$ is the sum of the weights of all state assignments below $v$, given state $i$ at $v$. The marginal site likelihood is $\sum_i\pi_i L_{\rm root}(i)$.
+\end{proposition}
+\begin{proof}
+At a tip there is one conditional weight. Given a parent state, an assignment below an internal vertex consists of a child state and a descendant assignment for each child. Its weight is the product of those child weights with the corresponding transition entries. Distributing over these independent finite choices gives the formula. Summation over the root gives the marginal. This is the pruning calculation of \cite[pp.~369--371]{f81} with the state set used in \cite[Eq.~(9)]{kmh}.
+\end{proof}
+
+With transition matrices already available, a postorder traversal requires $O(|E|\,20^2)$ arithmetic operations per site. Generating matrices, numerical scaling and searching among candidate trees incur additional costs.
+\begin{proposition}
+Two columns with identical observations on the tips below $v$ have identical conditional vectors at $v$ when the columns use the same transition matrices.
+\end{proposition}
+\begin{proof}
+The tip vectors agree by hypothesis. At every internal vertex each child contributes identical matrix-vector products in both columns, so the parent vectors agree. This is the site-repeat observation used in the algorithm of Kobert, Stamatakis and Flouri \cite[Observation~2 and Fig.~4]{repeats}.
+\end{proof}
+\begin{corollary}
+For independent sites, multiplying the pruned likelihoods and multiplying the directly marginalized site likelihoods give the same set of maximizing candidates on every common domain of topologies and model parameters.
+\end{corollary}
+\begin{proof}
+The scores agree pointwise by Proposition~1, so their pairwise ordering on that domain agrees. The conclusion holds also on domains where neither score attains a maximum.
+\end{proof}
+The new material here is the source comparison, formal transcription and reproducible finite check. The probabilistic identity, twenty-state inference and reuse of repeated conditional vectors are credited to the cited works.
+
+\begin{thebibliography}{9}
+\bibitem{f81} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{J. Mol. Evol.} 17 (1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{kmh} H. Kishino, T. Miyata, M. Hasegawa. Maximum likelihood inference of protein phylogeny and the origin of chloroplasts. \emph{J. Mol. Evol.} 31 (1990), 151--160. \href{https://doi.org/10.1007/BF02109483}{doi:10.1007/BF02109483}.
+\bibitem{molphy} J. Adachi, M. Hasegawa. \emph{MOLPHY Version 2.3: Programs for Molecular Phylogenetics Based on Maximum Likelihood}. Computer Science Monographs 28 (1996), Institute of Statistical Mathematics. \href{https://stat.sys.i.kyoto-u.ac.jp/titech/class/doc/csm96.pdf}{Monograph}.
+\bibitem{repeats} K. Kobert, A. Stamatakis, T. Flouri. Efficient detection of repeating sites to accelerate phylogenetic likelihood calculations. \emph{Syst. Biol.} 66 (2017), 205--217. \href{https://doi.org/10.1093/sysbio/syw075}{doi:10.1093/sysbio/syw075}.
+\end{thebibliography}
+\end{document}

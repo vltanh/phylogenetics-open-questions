@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_NAMES = {"README.md", "SUBMISSION.md", "LICENSE", "source-question.json", ".gitignore", "requirements.txt"}
 SUFFIXES = {".lean", ".py", ".json", ".yaml", ".toml", ".tex", ".pdf", ".lp", ".txt"}
 SKIP_DIRS = {".lake", "__pycache__", ".git"}
+LOCAL_CHECKS = {"checks/source_audit.py", "lean/scripts/Audit.lean"}
 ARCHIVE = ROOT / "palomar-submission.zip"
 MANIFEST = ROOT / "MANIFEST.sha256"
 ARCHIVE_HASH = ROOT / "palomar-submission.zip.sha256"
@@ -18,7 +19,7 @@ def source_files():
     result = []
     for path in sorted(ROOT.rglob("*")):
         rel = path.relative_to(ROOT)
-        if not path.is_file() or any(p in SKIP_DIRS for p in rel.parts):
+        if not path.is_file() or rel.as_posix() in LOCAL_CHECKS or any(p in SKIP_DIRS for p in rel.parts):
             continue
         if len(rel.parts) == 1:
             keep = path.name in ROOT_NAMES

@@ -78,11 +78,15 @@ def parent (H : Family) (A : Mask) : Mask :=
   (((List.finRange 64).filter fun B =>
       decide (B ∈ vertices H ∧ A.val < B.val) && subsetMask A B).headD 63)
 
+/-- Enumerate the present masks by scanning the fixed finite universe. -/
+def elements (H : Family) : List Mask :=
+  (List.finRange 64).filter (fun A => decide (A ∈ H))
+
 /-- A subset of the internal vertices describes exactly those colored 1.
 All omitted internal vertices are 0. -/
 def assignmentCost (H : Family) (col : Column) (on : Family) : Nat :=
   (if (63 : Mask) ∈ on then 1 else 0) +
-  (H.toList.map (fun A => if (A ∈ on ↔ parent H A ∈ on) then 0 else 1)).sum +
+  ((elements H).map (fun A => if (A ∈ on ↔ parent H A ∈ on) then 0 else 1)).sum +
   ((List.finRange 6).map fun a =>
     if has col.1 a.val then
       if parent H (singleton a) ∈ on then 0 else 1
@@ -90,10 +94,14 @@ def assignmentCost (H : Family) (col : Column) (on : Family) : Nat :=
       if parent H (singleton a) ∈ on then 1 else 0
     else 0).sum
 
+/-- Enumerate the subsets of internal vertices in a deterministic order. -/
+def colorings (H : Family) : List Family :=
+  (elements (vertices H)).sublists.map List.toFinset
+
 /-- Exact reversible binary parsimony: minimize over every internal coloring.
 The seed is the feasible all-zero coloring, not an artificial lower bound. -/
 def parsimony (H : Family) (col : Column) : Nat :=
-  (((vertices H).powerset.toList.map fun on => assignmentCost H col on).foldr
+  (((colorings H).map fun on => assignmentCost H col on).foldr
     Nat.min (assignmentCost H col ∅))
 
 def inputA : Tree :=
@@ -129,7 +137,7 @@ def costC (H : Family) : Nat := ((encoding inputC).map (parsimony H)).sum
 
 def score (H : Family) : Nat := costA H + costB H + costC H
 
-def weightedScore (a b c : ℝ) (H : Family) : ℝ :=
+noncomputable def weightedScore (a b c : ℝ) (H : Family) : ℝ :=
   a * costA H + b * costB H + c * costC H
 
 def Displays (H : Family) (a b c : Taxon) : Prop :=
@@ -172,6 +180,37 @@ end PurvisConsensus
 -- END SHARED DEFINITIONS
 
 namespace PurvisConsensus
+
+/-- A balanced index over the generated hierarchy table. Only its leaves are entries. -/
+inductive FamilyIndex where
+  | empty
+  | leaf (family : Family)
+  | branch (left right : FamilyIndex)
+
+def FamilyIndex.entries : FamilyIndex → List Family
+  | .empty => []
+  | .leaf H => [H]
+  | .branch l r => l.entries ++ r.entries
+
+/-- The low bits give the branch path; the last bit is the sentinel bit 1. -/
+def FamilyIndex.find : FamilyIndex → Nat → Option Family
+  | .empty, _ => none
+  | .leaf H, code => if code = 1 then some H else none
+  | .branch l r, code => if code % 2 = 0 then l.find (code / 2) else r.find (code / 2)
+
+theorem FamilyIndex.find_mem {T : FamilyIndex} {code : Nat} {H : Family}
+    (h : T.find code = some H) : H ∈ T.entries := by
+  induction T generalizing code with
+  | empty => simp [find] at h
+  | leaf K =>
+    unfold find at h
+    split at h <;> simp_all [entries]
+  | branch l r ihl ihr =>
+    unfold find at h
+    rw [entries, List.mem_append]
+    split at h
+    · exact Or.inl (ihl h)
+    · exact Or.inr (ihr h)
 
 structure ConeCert where
   denom : Nat

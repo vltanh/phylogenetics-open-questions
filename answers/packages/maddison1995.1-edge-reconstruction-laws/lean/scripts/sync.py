@@ -30,7 +30,9 @@ def expected_files():
         end = main.index(":= by", match.start())
         signature = main[match.start():end]
         challenge += "\nsection\n"
-        if "{K :" not in signature:
+        if name in {"table_correct", "edge_law_hard_exact", "marked_edge_law_exact"}:
+            challenge += "variable {I J S T U : Type*}\n"
+        elif "{K :" not in signature:
             challenge += "variable {K : Type*} [Fintype K] [Nonempty K] [DecidableEq K]\n"
         challenge += signature + ":= by\n  sorry\nend\n"
     challenge += "\nend\nend EdgeLawsChallenge\n"

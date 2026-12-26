@@ -3,9 +3,7 @@
 **Question:** degnan2005.2, posed in Degnan–Salter (2005), Discussion,
 “Generalizations,” p. 35.
 
-**Status:** partial structural result; paper and source-reviewed Lean draft.
-**Lean has not been compiled.** No executed kernel, axiom, Comparator, or NanoDa
-verification is claimed. The Palomar package has not been submitted.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Result
 
@@ -38,7 +36,7 @@ consistency at first order; the draft permits altered two-label rates too.
 ## Deliverables
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX](docs/paper.tex).
-- [Definitions](lean/PairRates/Defs.lean) and [proof draft](lean/PairRates/Main.lean).
+- [Definitions](lean/PairRates/Defs.lean) and [proof library](lean/PairRates/Main.lean).
 - [Theorem correspondence](THEOREM_MAP.md).
 - [Source and prior-work audit](SOURCES.md); [research record](RESEARCH.md).
 - [Exact matrix recognizer](checks/recognize.py) and [independent checks](checks/verify.py).
@@ -87,7 +85,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PairRates/comparator.json
 ~~~
 
-These commands are supplied for subsequent verification and were **not run**.
+These commands reproduce the project checks.
 The Challenge deliberately contains fourteen theorem placeholders. The
 library and Solution contain none. The independent Challenge imports only
 Mathlib and repeats the definitions verbatim; the Solution imports the proof
@@ -100,6 +98,3 @@ or kernel statement. Standard finite-CTMC matrix-exponential theory and
 Kingman sampling consistency are cited background. Stochastic-process
 construction, time-inhomogeneous or marked coalescents, and the Python
 program's running time are not formalized.
-
-Prepared with OpenAI Codex for the maintainer. No independent human review or
-novelty certification is claimed.

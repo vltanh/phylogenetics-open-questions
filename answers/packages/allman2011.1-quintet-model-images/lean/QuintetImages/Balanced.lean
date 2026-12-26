@@ -155,7 +155,7 @@ theorem balanced_closed_image (u : Law) :
   constructor
   · rintro ⟨x,y,z,hx,hy,hz,rfl⟩
     simp only [BHull, balanced, b_decode_encode]
-    exact ⟨rfl,b_param_closed hx hy hz⟩
+    exact ⟨trivial,b_param_closed hx hy hz⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,z,hx,hy,hz,he⟩ := (balanced_coordinate_image (bDecode u)).mpr hc
     exact ⟨x,y,z,hx,hy,hz,hh.trans (congrArg bEncode he)⟩
@@ -165,7 +165,7 @@ theorem balanced_finite_image (u : Law) :
   constructor
   · rintro ⟨x,y,z,hx,hy,hz,rfl⟩
     simp only [BHull, balanced, b_decode_encode]
-    exact ⟨rfl,b_param_finite hx hy hz⟩
+    exact ⟨trivial,b_param_finite hx hy hz⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,z,hx,hy,hz,he⟩ := (balanced_finite_coordinate_image (bDecode u)).mpr hc
     exact ⟨x,y,z,hx,hy,hz,hh.trans (congrArg bEncode he)⟩
@@ -175,7 +175,7 @@ theorem balanced_open_image (u : Law) :
   constructor
   · rintro ⟨x,y,z,hx,hy,hz,rfl⟩
     simp only [BHull, balanced, b_decode_encode]
-    exact ⟨rfl,b_param_open hx hy hz⟩
+    exact ⟨trivial,b_param_open hx hy hz⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,z,hx,hy,hz,he⟩ := (balanced_open_coordinate_image (bDecode u)).mpr hc
     exact ⟨x,y,z,hx,hy,hz,hh.trans (congrArg bEncode he)⟩

@@ -60,8 +60,8 @@ def Approximable {E : Type*} (M : E → Kernel) : Prop :=
 def SpectralCases {E : Type*} (p : ℝ) (t : E → ℝ) : Prop :=
   (∀ e, 0 ≤ t e ∧ t e ≤ 1) ∨
   (p = 1 / 2 ∧ ∀ e, -1 ≤ t e ∧ t e ≤ 1) ∨
-  ∃ λ : ℝ, Admissible p λ ∧ -1 < λ ∧ λ < 0 ∧
-    ∀ e, t e = 0 ∨ ∃ m : ℕ, 1 ≤ m ∧ t e = λ ^ m
+  ∃ lam : ℝ, Admissible p lam ∧ -1 < lam ∧ lam < 0 ∧
+    ∀ e, t e = 0 ∨ ∃ m : ℕ, 1 ≤ m ∧ t e = lam ^ m
 
 def Classified {E : Type*} (M : E → Kernel) : Prop :=
   ∃ p : ℝ, 0 ≤ p ∧ p ≤ 1 ∧ ∃ t : E → ℝ,

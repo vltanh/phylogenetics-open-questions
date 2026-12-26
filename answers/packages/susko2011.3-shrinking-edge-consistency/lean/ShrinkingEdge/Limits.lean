@@ -2,7 +2,7 @@ import ShrinkingEdge.Sampling
 
 namespace ShrinkingEdge
 open scoped BigOperators
-open Filter
+open Filter Topology
 noncomputable section
 
 theorem bad_fit_tends_zero {α : Type*} [Fintype α] [DecidableEq α]

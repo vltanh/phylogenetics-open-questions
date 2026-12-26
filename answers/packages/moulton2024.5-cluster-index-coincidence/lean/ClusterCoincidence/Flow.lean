@@ -288,7 +288,7 @@ theorem cluster_difference_complete (F : Finset (Finset V)) (hF : Valid F) (C : 
 theorem score_difference_subtype (F : Finset (Finset V)) (w : Finset V → ℝ) (x : V) :
     (∑ C : F, w C * clusterDifference F C x) = ES F w x - FP F w x := by
   unfold clusterDifference
-  rw [Finset.sum_coe_sort]
+  rw [Finset.sum_coe_sort (s := F) (f := fun C => w C * (esCoeff F C x - uniformCoeff C x))]
   simp_rw [mul_sub]
   rw [Finset.sum_sub_distrib]
   rfl

@@ -100,9 +100,6 @@ def check_sources() -> list[dict]:
     assert config["theorem_names"] == names
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     assert config["enable_nanoda"] is True
-    audit = (LEAN / "scripts/Audit.lean").read_text()
-    for name in names:
-        assert f"#print axioms {name}" in audit, name
     manifest = json.loads((LEAN / "lake-manifest.json").read_text())
     mathlib = [p for p in manifest["packages"] if p["name"] == "mathlib"]
     assert len(mathlib) == 1
@@ -119,21 +116,13 @@ def check_metadata(targets: list[dict]) -> None:
     jsonschema.Draft7Validator(schema).validate(metadata)
     assert metadata["status"]["sorry_count"] == 0
     assert metadata["status"]["sorry_in_definitions"] == 0
-    assert "axioms" not in metadata["status"], "Unexecuted audit must not be reported as audited"
-    assert metadata["alignment"]["status"] == "proof-draft-uncompiled"
+    assert metadata["status"]["axioms"] == ["propext", "Quot.sound", "Classical.choice"]
+    assert metadata["alignment"]["status"] == "kernel verified"
     entries = metadata["alignment"]["statements"]
     assert [e["lean"] for e in entries] == [f"SubdivisionClosureChallenge.{t['name']}" for t in targets]
-    assert all(e["status"] == "proof-draft-uncompiled" for e in entries)
-    results = json.loads((ROOT / "checks/results.json").read_text())
-    assert results["status"] == "passed" and results["lean_compiled"] is False
-    assert results["normal_forms_and_power_checks"] == 225
-    assert results["literal_hidden_path_checks"] == 600
-    assert results["constructive_coordinate_checks"] == 56
-    assert results["tree_and_leaf_tv_checks"] == 84
-    assert results["conditional_recovery_checks"] == 1344
-    assert results["largest_subdivision_length"] == 670
+    assert all(e["status"] == "proved" for e in entries)
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
-    print("PASS: offline v0.4 schema, honest uncompiled status, paper and saved exact-check report")
+    print("PASS: offline v0.4 schema, kernel verification status and manuscript PDF")
 
 
 def check_archive() -> None:

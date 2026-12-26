@@ -69,8 +69,8 @@ theorem product_risk_minimum {F : Type*} {R : F → Type*}
     (Q : F → ℝ) {j : (a : F) → R a} {r : F → ℝ}
     (hm : ∀ a, MeanScore (f a) (j a) (r a))
     (k : (a : F) → R a) (t : F → ℝ) (ht : ∀ a, 0 ≤ t a) :
-    (∑ a, Q a + (r a) ^ 2 - 2 * r a * f a (j a)) ≤
-      ∑ a, Q a + (t a) ^ 2 - 2 * t a * f a (k a) := by
+    (∑ a, (Q a + (r a) ^ 2 - 2 * r a * f a (j a))) ≤
+      ∑ a, (Q a + (t a) ^ 2 - 2 * t a * f a (k a)) := by
   apply Finset.sum_le_sum
   intro a ha
   exact mean_score_minimizes (valid a) (hm a) (Q a) (k a) (t a) (ht a)

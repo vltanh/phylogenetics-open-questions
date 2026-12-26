@@ -1,18 +1,18 @@
-# Palomar submission package
+# Reproduction
 
-Status: **prepared, not submitted**. Lean source review is complete; compilation and comparator execution have not been performed.
+Extract the [archive](submission/yang2000.2-connected-likelihood-regions.tar.gz) and enter the package directory. The Lean project is in `lean/`. Check the extracted files with `sha256sum -c MANIFEST.sha256`. The archive comparison command below applies to the repository checkout, which contains the archive itself.
 
-The archive in `submission/` contains this entire question directory except generated submission outputs and build debris. Its deterministic manifest and archive SHA-256 are recorded alongside it. Use `yang2000.2-connected-likelihood-regions/lean` as the project path.
+```sh
+python3 lean/scripts/sync_palomar.py --check
+python3 checks/verify.py
+python3 checks/source_audit.py
+python3 checks/package.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+lake comparator --config=palomar/MLRegions/comparator.json
+```
 
-- Challenge: `MLRegions.Challenge`
-- Solution: `MLRegions.Solution`
-- Target namespace: `MLRegionsChallenge`
-- Comparator: `palomar/MLRegions/comparator.json`
-- Formalization metadata: `palomar/MLRegions/formalization.yaml`
-- Lean/Mathlib: `v4.37.0-rc1`
-- Permitted standard axioms: `propext`, `Classical.choice`, `Quot.sound`
-- Target count: 19
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-The self-contained Challenge and Solution import only Mathlib. They copy the literal definitions and support lemmas; target proofs are omitted only in the Challenge. Definitions and theorem signatures are generated from the proof library. No custom axiom or proof admission occurs in the Solution.
-
-Future kernel verification, once requested, should run the pinned project build, `scripts/Audit.lean`, and the comparator configuration with NanoDa enabled. Those are outstanding validation steps, not prerequisites already passed. The package is ready to upload for review and verification; this session did not submit it to Palomar.
+The library and Solution use only propositional extensionality, classical choice and quotient soundness.

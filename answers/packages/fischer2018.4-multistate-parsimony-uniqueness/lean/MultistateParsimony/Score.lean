@@ -2,12 +2,14 @@ import MultistateParsimony.Incidence
 import MultistateParsimony.Partition
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- A finite sum version of the elementary fact that only a newly displayed
 split can save one step on a binary score-two character. -/
-theorem binary_loss_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem binary_loss_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) :
     -((missing S U).card : ℤ) ≤ binaryDifference p := by
   have hpoint : ∀ A ∈ p.B,
@@ -28,14 +30,14 @@ theorem binary_loss_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
   have hsum : (∑ A ∈ p.B, -(if A ∈ missing S U then (1 : ℤ) else 0)) =
       -((p.B.filter (fun A => A ∈ missing S U)).card : ℤ) := by
     rw [Finset.sum_neg_distrib]
-    simp
+    simp [Finset.filter_mem_eq_inter]
   rw [hsum] at hs
   dsimp [binaryDifference]
   omega
 
 /-- At least half as many positive ternary partitions as oriented singleton
 witnesses. The fiber hypothesis is the unique-singleton/orientation bridge. -/
-theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) :
     ((witnesses U S).card : ℤ) ≤ 2 * ternaryDifference p := by
   let positive := p.C.filter (fun P => 3 ≤ p.ternaryScore P)
@@ -62,7 +64,7 @@ theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
   dsimp [ternaryDifference]
   omega
 
-theorem ternary_difference_nonnegative {S U : SplitSystem α} {γ : Type*}
+theorem ternary_difference_nonnegative {S U : SplitSystem α} {γ : Type w}
     [DecidableEq γ] (p : ScoreInterface S U γ) : 0 ≤ ternaryDifference p := by
   apply Finset.sum_nonneg
   intro P hP
@@ -71,7 +73,7 @@ theorem ternary_difference_nonnegative {S U : SplitSystem α} {γ : Type*}
 
 /-- Explicit quantitative result, in oriented counts. No optimized tree score
 or global score inequality is supplied as a premise. -/
-theorem score_gap_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem score_gap_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r) :
     (r.choose 2 : ℤ) *
       (((r : ℤ) - 2) * (witnesses U S).card - (missing S U).card) ≤
@@ -87,7 +89,7 @@ theorem score_gap_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
 
 /-- The complete parsimony score-interface consequence in the unrestricted
 n>=6 range. The interface is explicit and uses only classical local facts. -/
-theorem multistate_unique_six {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_six {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 6 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -108,7 +110,7 @@ theorem multistate_unique_six {S U : SplitSystem α} {γ : Type*} [DecidableEq �
 
 /-- DNA and every alphabet of at least four states need only n>=5; this is
 already forced by the general incidence count, with no finite base case. -/
-theorem multistate_unique_four_states {S U : SplitSystem α} {γ : Type*}
+theorem multistate_unique_four_states {S U : SplitSystem α} {γ : Type w}
     [DecidableEq γ] (p : ScoreInterface S U γ) (r : ℕ) (hr : 4 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)

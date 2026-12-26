@@ -6,8 +6,8 @@ open scoped BigOperators
 theorem base_cyclic (a b c : ℕ) :
     baseKernel a b c + baseKernel b c a + baseKernel c a b =
       if a = b ∧ b = c then 0 else 1 := by
-  unfold baseKernel baseDisplays
-  split_ifs <;> simp_all <;> omega
+  unfold baseKernel
+  split_ifs <;> simp only [baseDisplays] at * <;> norm_num at * <;> omega
 
 theorem base_symmetric (a b c : ℕ) : baseKernel a b c = baseKernel b a c := by
   have h : baseDisplays a b c ↔ baseDisplays b a c := by
@@ -60,8 +60,15 @@ theorem base_moment {k : ℕ} (p : Fin k → ℝ) :
   unfold mean
   simp only [mul_sub, mul_one, Finset.sum_sub_distrib]
   have htotal : (∑ a, ∑ b, ∑ c, p a * p b * p c) = (∑ i, p i)^3 := by
-    simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-    ring
+    calc
+      _ = (∑ a, ∑ b, p a * p b) * ∑ c, p c := by
+        simp_rw [Finset.sum_mul, Finset.mul_sum]
+      _ = (∑ i, p i)^3 := by
+        rw [pow_succ, pow_two]
+        have hpair : (∑ a, ∑ b, p a * p b) = (∑ a, p a) * (∑ b, p b) := by
+          rw [Finset.sum_mul]
+          simp only [Finset.mul_sum]
+        rw [hpair]
   have hdiag : (∑ a, ∑ b, ∑ c,
       p a * p b * p c * (if a = b ∧ b = c then (1 : ℝ) else 0)) =
       ∑ i, (p i)^3 := by
@@ -107,6 +114,13 @@ theorem even_moment (h : ℕ) (c a b : ℝ) (hsum : h*c+a+b=1) :
     unfold mean
     simp_rw [mul_assoc, ← Finset.mul_sum]
     simp_rw [push]
+    calc
+      _ = ∑ s, evenMass h c a b s * ∑ j, P j * ∑ k, P k *
+          baseKernel (macroIndex s) j.val k.val := by
+        apply Finset.sum_congr rfl
+        intro s _
+        rw [push (fun t => ∑ k, P k * baseKernel (macroIndex s) t k.val)]
+      _ = _ := push (fun s => ∑ j, P j * ∑ k, P k * baseKernel s j.val k.val)
   have hbonus : mean (evenMass h c a b)
       (fun s t u => if s = Sum.inr true ∧ t = Sum.inr true ∧
           u = Sum.inr false then 1 else 0) = a*b^2 := by
@@ -119,7 +133,9 @@ theorem even_moment (h : ℕ) (c a b : ℝ) (hsum : h*c+a+b=1) :
   have hPc : (∑ i, (P i)^3) = h*c^3+(a+b)^3 := by
     rw [Fin.sum_univ_castSucc]
     simp [P]
-  simp only [evenKernel]
+  change 3 * mean (evenMass h c a b) (fun s t u =>
+    baseKernel (macroIndex s) (macroIndex t) (macroIndex u) +
+      if s = Sum.inr true ∧ t = Sum.inr true ∧ u = Sum.inr false then 1 else 0) = _
   rw [mean_add, hbase, hbonus, mul_add, hm, hP,hPc]
   ring
 
@@ -166,7 +182,7 @@ theorem optimal_even_moment (h : ℕ) :
       _ = 1-((h : ℝ)*(Real.sqrt 5)^3+15)/denominator h^3 := by
         field_simp [hd] <;> ring
       _ = 1-(5*denominator h)/denominator h^3 := by rw [hnum]
-      _ = _ := by field_simp [hd]; ring
+      _ = _ := by field_simp [hd] <;> ring
   rw [hu] at hm
   unfold evenRatio
   linarith

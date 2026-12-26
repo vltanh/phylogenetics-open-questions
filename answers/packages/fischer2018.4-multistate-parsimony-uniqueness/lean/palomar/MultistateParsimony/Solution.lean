@@ -2,6 +2,8 @@ import Mathlib
 
 namespace MultistateParsimonyChallenge
 
+universe u v w
+
 /-!
 Oriented split systems: A and its complement represent the two orientations of
 one unrooted split.  The erasure deck retains the identity of the deleted taxon.
@@ -9,11 +11,12 @@ The score interface supports the finite counting argument. The Multicut modules
 construct it from an unrestricted minimum over finite sets of displayed cuts;
 the low-score facts are proved rather than assumed in the concrete theorem.
 -/
+
 open Finset
 
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-abbrev SplitSystem (α : Type*) := Finset (Finset α)
+abbrev SplitSystem (α : Type u) := Finset (Finset α)
 
 def complement (A : Finset α) : Finset α := univ \ A
 
@@ -47,7 +50,7 @@ The map from singleton witnesses to positive ternary partitions has fibers at mo
 Its validity and that of `binaryScore`/`ternaryScore` are classical parsimony
 representation facts, explicitly listed in the paper and README.
 -/
-structure ScoreInterface (S U : SplitSystem α) (γ : Type*) [DecidableEq γ] where
+structure ScoreInterface (S U : SplitSystem α) (γ : Type w) [DecidableEq γ] where
   B : Finset (Finset α)
   C : Finset γ
   binaryScore : Finset α → ℕ
@@ -61,18 +64,18 @@ structure ScoreInterface (S U : SplitSystem α) (γ : Type*) [DecidableEq γ] wh
   witness_fiber : ∀ P ∈ C,
     ((witnesses U S).filter (fun w => witnessMap w = P)).card ≤ 2
 
-def binaryDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def binaryDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) : ℤ :=
   ∑ A ∈ p.B, ((p.binaryScore A : ℤ) - 2)
 
-def ternaryDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def ternaryDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) : ℤ :=
   ∑ P ∈ p.C, ((p.ternaryScore P : ℤ) - 2)
 
 /-- Difference for the alignment containing every labelled r-state score-two
 character once. The binary sum uses both orientations, the ternary sum uses
 unordered partitions; hence the explicit factor 2 before the ternary term. -/
-def labelledDifference {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+def labelledDifference {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) : ℤ :=
   (r.choose 2 : ℤ) *
     (binaryDifference p + 2 * ((r : ℤ) - 2) * ternaryDifference p)
@@ -115,7 +118,7 @@ def localLabelledDifference {S U : SplitSystem α} (s : LocalScores S U)
       2 * ((r : ℤ) - 2) *
         (∑ P ∈ sourceTernaryColumns s, ((s.targetTernary P : ℤ) - 2)))
 
-def weightedExtensionDifference {β : Type*} [DecidableEq β]
+def weightedExtensionDifference {β : Type v} [DecidableEq β]
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ) : ℝ :=
   ∑ i ∈ L, weight i * ((target i : ℝ) - (source i : ℝ))
 
@@ -230,7 +233,7 @@ noncomputable def multicutLabelledDifference (S U : SplitSystem α) (r : ℕ) : 
           ((ternaryMulticutScore U P : ℤ) - 2)))
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 @[simp] theorem erase_toggle (A : Finset α) (x : α) :
     (toggle A x).erase x = A.erase x := by
@@ -241,7 +244,7 @@ theorem erase_fiber (A : Finset α) (x : α) :
     A = A.erase x ∨ A = insert x (A.erase x) := by
   by_cases hx : x ∈ A
   · exact Or.inr (Finset.insert_erase hx).symm
-  · exact Or.inl (Finset.erase_eq_of_not_mem hx).symm
+  · exact Or.inl (Finset.erase_eq_of_notMem hx).symm
 
 theorem erase_eq_cases {A B : Finset α} {x : α}
     (h : A.erase x = B.erase x) : B = A ∨ B = toggle A x := by
@@ -251,13 +254,13 @@ theorem erase_eq_cases {A B : Finset α} {x : α}
       _ = insert x (A.erase x) := by rw [h]
       _ = A := insert_erase hx
   · right
-    simpa [toggle, hx, erase_eq_of_not_mem hy] using h.symm
+    simpa [toggle, hx, erase_eq_of_notMem hy] using h.symm
   · right
     calc B = insert x (B.erase x) := (insert_erase hy).symm
-      _ = insert x A := by rw [← h, erase_eq_of_not_mem hx]
+      _ = insert x A := by rw [← h, erase_eq_of_notMem hx]
       _ = toggle A x := by simp [toggle, hx]
   · left
-    simpa [erase_eq_of_not_mem hx, erase_eq_of_not_mem hy] using h.symm
+    simpa [erase_eq_of_notMem hx, erase_eq_of_notMem hy] using h.symm
 
 theorem mem_deck_iff (S : SplitSystem α) (x : α) (A : Finset α) :
     (x,A) ∈ deck S ↔ ∃ B ∈ S, B.erase x = A := by
@@ -289,13 +292,13 @@ private theorem third_point {A : Finset α} (hA : 3 ≤ A.card)
     by_cases hx : x ∈ A
     · have hh := card_erase_add_one hx
       omega
-    · rw [erase_eq_of_not_mem hx]
+    · rw [erase_eq_of_notMem hx]
       omega
   have h2 : (A.erase x).card ≤ ((A.erase x).erase y).card + 1 := by
     by_cases hy : y ∈ A.erase x
     · have hh := card_erase_add_one hy
       omega
-    · rw [erase_eq_of_not_mem hy]
+    · rw [erase_eq_of_notMem hy]
       omega
   have hpos : 0 < ((A.erase x).erase y).card := by omega
   obtain ⟨z,hz⟩ := card_pos.mp hpos
@@ -354,9 +357,9 @@ theorem inside_repairs_le_one (S : SplitSystem α) (hS : PairwiseCompatible S)
   have hxA := (mem_filter.mp hx).2
   have hyA := (mem_filter.mp hy).2
   have hxS : A.erase x ∈ S := by
-    simpa [repairs,toggle,hxA] using (mem_filter.mp hx).1
+    simpa [repairs,toggle,hxA] using (mem_filter.mp (mem_filter.mp hx).1).2
   have hyS : A.erase y ∈ S := by
-    simpa [repairs,toggle,hyA] using (mem_filter.mp hy).1
+    simpa [repairs,toggle,hyA] using (mem_filter.mp (mem_filter.mp hy).1).2
   by_contra hxy
   exact incompatible_erases hA hproper hxA hyA hxy (hS _ hxS _ hyS)
 
@@ -368,9 +371,9 @@ theorem outside_repairs_le_one (S : SplitSystem α) (hS : PairwiseCompatible S)
   have hxA := (mem_filter.mp hx).2
   have hyA := (mem_filter.mp hy).2
   have hxS : insert x A ∈ S := by
-    simpa [repairs,toggle,hxA] using (mem_filter.mp hx).1
+    simpa [repairs,toggle,hxA] using (mem_filter.mp (mem_filter.mp hx).1).2
   have hyS : insert y A ∈ S := by
-    simpa [repairs,toggle,hyA] using (mem_filter.mp hy).1
+    simpa [repairs,toggle,hyA] using (mem_filter.mp (mem_filter.mp hy).1).2
   by_contra hxy
   exact incompatible_inserts hA hC hxA hyA hxy (hS _ hxS _ hyS)
 
@@ -379,17 +382,19 @@ theorem at_most_three_repairs (S : SplitSystem α) (hS : PairwiseCompatible S)
     (A : Finset α) (hA : Internal A) (hn : 5 ≤ Fintype.card α) :
     (repairs S A).card ≤ 3 := by
   have hsum : A.card + (complement A).card = Fintype.card α := by
-    rw [complement, Finset.card_sdiff (Finset.subset_univ A), Finset.card_univ]
+    rw [complement, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ]
     have ha := Finset.card_le_univ A
     omega
   have hproper : A ≠ univ := by
     intro h
     simpa [h,complement] using hA.2
+  have ha := hA.1
+  have hc := hA.2
   have hnon : A.Nonempty := card_pos.mp (by omega)
   have split : ((repairs S A).filter (fun x => x ∈ A)).card +
       ((repairs S A).filter (fun x => x ∉ A)).card = (repairs S A).card := by
     simpa using Finset.card_filter_add_card_filter_not (s := repairs S A)
-      (p := fun x => x ∈ A)
+      (fun x => x ∈ A)
   have inbd : ((repairs S A).filter (fun x => x ∈ A)).card ≤ A.card :=
     card_le_card (fun x hx => (mem_filter.mp hx).2)
   have outbd : ((repairs S A).filter (fun x => x ∉ A)).card ≤ (complement A).card :=
@@ -405,7 +410,7 @@ theorem at_most_three_repairs (S : SplitSystem α) (hS : PairwiseCompatible S)
     omega
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Every oriented split has at most two preimages over an erasure witness. -/
 theorem erasure_fiber_card_le_two (M : SplitSystem α) (w : α × Finset α) :
@@ -414,10 +419,12 @@ theorem erasure_fiber_card_le_two (M : SplitSystem α) (w : α × Finset α) :
       {w.2,insert w.1 w.2} := by
     intro A hA
     have h := (mem_filter.mp hA).2
-    rcases erase_fiber A w.1 with hA | hA <;> simp [hA,h]
+    rcases erase_fiber A w.1 with hA | hA
+    · exact mem_insert.mpr (Or.inl (hA.trans h))
+    · exact mem_insert.mpr (Or.inr (mem_singleton.mpr (hA.trans (congrArg (insert w.1) h))))
   have hh := card_le_card sub
   have hc : ({w.2,insert w.1 w.2} : Finset (Finset α)).card ≤ 2 := by
-    by_cases h : w.2 = insert w.1 w.2 <;> simp [h]
+    exact card_le_two
   omega
 
 /-- There are at least n−3 distinct erased witnesses above each missing split. -/
@@ -432,7 +439,7 @@ theorem witnesses_above (S U : SplitSystem α) (hS : PairwiseCompatible S)
   have hgood : Fintype.card α - 3 ≤ good.card := by
     have hr := at_most_three_repairs S hS A hi hn
     dsimp [good]
-    rw [card_sdiff (subset_univ _),card_univ]
+    rw [card_sdiff, inter_univ, card_univ]
     omega
   have maps : ∀ x ∈ good,
       (x,A.erase x) ∈ (witnesses S U).filter (fun w => A.erase w.1 = w.2) := by
@@ -447,7 +454,7 @@ theorem witnesses_above (S U : SplitSystem α) (hS : PairwiseCompatible S)
       exact hxr ((repaired_iff hAS x).mp hh)
   have hc := Finset.card_le_card_of_injOn
     (s := good)
-    (t := (witnesses S U).filter (fun w => A.erase w.1 = w.2))
+    (t := (witnesses S U).filter (fun w : α × Finset α => A.erase w.1 = w.2))
     (fun x => (x,A.erase x)) maps
     (by intro x hx y hy h; exact congrArg Prod.fst h)
   omega
@@ -493,11 +500,7 @@ theorem witnesses_strictly_more (S U : SplitSystem α)
   omega
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- Erasure witnesses used in the tree application have exactly one singleton;
-the two other blocks each contain at least two taxa. -/
-
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Distinct singleton labels cannot give the same valid ternary partition. -/
 theorem singleton_label_unique {w v : α × Finset α}
@@ -545,7 +548,7 @@ theorem singleton_partition_fiber_le_two
   · obtain ⟨v,hv⟩ := hf
     have hvW := (mem_filter.mp hv).1
     have hvP := (mem_filter.mp hv).2
-    have maps : ∀ w ∈ F, w.2 ∈ {v.2, univ \ insert v.1 v.2} := by
+    have maps : ∀ w ∈ F, w.2 ∈ ({v.2, univ \ insert v.1 v.2} : Finset (Finset α)) := by
       intro w hw
       have hwW := (mem_filter.mp hw).1
       have hwP := (mem_filter.mp hw).2
@@ -561,7 +564,7 @@ theorem singleton_partition_fiber_le_two
     have hc := Finset.card_le_card_of_injOn
       (s := F) (t := {v.2,univ \ insert v.1 v.2}) Prod.snd maps inj
     have ht : ({v.2,univ \ insert v.1 v.2} : Finset (Finset α)).card ≤ 2 := by
-      by_cases h : v.2 = univ \ insert v.1 v.2 <;> simp [h]
+      exact card_le_two
     exact le_trans hc ht
   · have he : F = ∅ := Finset.not_nonempty_iff_eq_empty.mp hf
     change F.card ≤ 2
@@ -569,11 +572,11 @@ theorem singleton_partition_fiber_le_two
     simp
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- A finite sum version of the elementary fact that only a newly displayed
 split can save one step on a binary score-two character. -/
-theorem binary_loss_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem binary_loss_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) :
     -((missing S U).card : ℤ) ≤ binaryDifference p := by
   have hpoint : ∀ A ∈ p.B,
@@ -594,14 +597,14 @@ theorem binary_loss_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
   have hsum : (∑ A ∈ p.B, -(if A ∈ missing S U then (1 : ℤ) else 0)) =
       -((p.B.filter (fun A => A ∈ missing S U)).card : ℤ) := by
     rw [Finset.sum_neg_distrib]
-    simp
+    simp [Finset.filter_mem_eq_inter]
   rw [hsum] at hs
   dsimp [binaryDifference]
   omega
 
 /-- At least half as many positive ternary partitions as oriented singleton
 witnesses. The fiber hypothesis is the unique-singleton/orientation bridge. -/
-theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) :
     ((witnesses U S).card : ℤ) ≤ 2 * ternaryDifference p := by
   let positive := p.C.filter (fun P => 3 ≤ p.ternaryScore P)
@@ -628,7 +631,7 @@ theorem ternary_gain_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
   dsimp [ternaryDifference]
   omega
 
-theorem ternary_difference_nonnegative {S U : SplitSystem α} {γ : Type*}
+theorem ternary_difference_nonnegative {S U : SplitSystem α} {γ : Type w}
     [DecidableEq γ] (p : ScoreInterface S U γ) : 0 ≤ ternaryDifference p := by
   apply Finset.sum_nonneg
   intro P hP
@@ -637,7 +640,7 @@ theorem ternary_difference_nonnegative {S U : SplitSystem α} {γ : Type*}
 
 /-- Explicit quantitative result, in oriented counts. No optimized tree score
 or global score inequality is supplied as a premise. -/
-theorem score_gap_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem score_gap_bound {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r) :
     (r.choose 2 : ℤ) *
       (((r : ℤ) - 2) * (witnesses U S).card - (missing S U).card) ≤
@@ -653,7 +656,7 @@ theorem score_gap_bound {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
 
 /-- The complete parsimony score-interface consequence in the unrestricted
 n>=6 range. The interface is explicit and uses only classical local facts. -/
-theorem multistate_unique_six {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_six {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 6 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -674,7 +677,7 @@ theorem multistate_unique_six {S U : SplitSystem α} {γ : Type*} [DecidableEq �
 
 /-- DNA and every alphabet of at least four states need only n>=5; this is
 already forced by the general incidence count, with no finite base case. -/
-theorem multistate_unique_four_states {S U : SplitSystem α} {γ : Type*}
+theorem multistate_unique_four_states {S U : SplitSystem α} {γ : Type w}
     [DecidableEq γ] (p : ScoreInterface S U γ) (r : ℕ) (hr : 4 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -702,10 +705,6 @@ open Finset
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
 
-/-- A binary five-taxon tree consists of two disjoint cherries and the
-remaining leaf. This is the complete finite primitive split representation. -/
-
-
 /-- All fifteen five-taxon trees are retained, not just one tree shape. -/
 theorem five_tree_count : fiveCherries.card = 15 := by decide
 
@@ -714,14 +713,18 @@ incidence theorem. It contains all 225 ordered pairs, including equal trees. -/
 theorem five_witness_certificate :
     ∀ P ∈ fiveCherries, ∀ Q ∈ fiveCherries,
       2 * (missing (fiveSystem P) (fiveSystem Q)).card ≤
-        (witnesses (fiveSystem Q) (fiveSystem P)).card := by decide
+        (witnesses (fiveSystem Q) (fiveSystem P)).card := by
+  intro P hP Q hQ
+  fin_cases hP <;> fin_cases hQ <;> decide +kernel
 
 theorem five_split_and_deck_counts :
     ∀ P ∈ fiveCherries,
-      (fiveSystem P).card = 14 ∧ (deck (fiveSystem P)).card = 60 := by decide
+      (fiveSystem P).card = 14 ∧ (deck (fiveSystem P)).card = 60 := by
+  intro P hP
+  fin_cases hP <;> decide +kernel
 
 /-- The last ternary base case, with every interface premise explicit. -/
-theorem multistate_unique_five {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_five {γ : Type w} [DecidableEq γ]
     (P Q : Finset (Finset (Fin 5))) (hP : P ∈ fiveCherries) (hQ : Q ∈ fiveCherries)
     (p : ScoreInterface (fiveSystem P) (fiveSystem Q) γ)
     (hd : 0 < (missing (fiveSystem P) (fiveSystem Q)).card)
@@ -789,7 +792,7 @@ theorem quartet_at_most_two_tie (r : ℕ) (q : Fin 3) (hq : q ≠ 0) :
   norm_num <;> ring
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- The interface uses the actual source-score-two filters and the literal
 singleton partition map. Its fiber bound is proved, not a model premise. -/
@@ -837,7 +840,7 @@ theorem canonical_interface_exists {S U : SplitSystem α} (s : LocalScores S U) 
 
 /-- Unified n≥5 representation theorem. The five-taxon premise is the literal
 finite certificate after relabelling; all other hypotheses are general. -/
-theorem multistate_unique_all {S U : SplitSystem α} {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_all {S U : SplitSystem α} {γ : Type w} [DecidableEq γ]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
     (hi : ∀ A ∈ missing S U, Internal A)
@@ -881,7 +884,7 @@ theorem multistate_recovery_local {S U : SplitSystem α}
 
 /-- A constant or source-score-one column, with any nonnegative real weight,
 cannot lower the competitor-source score difference. -/
-theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
+theorem low_score_additions_nonnegative {β : Type v} [DecidableEq β]
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
     (hw : ∀ i ∈ L, 0 ≤ weight i)
     (hs : ∀ i ∈ L, source i ≤ 1)
@@ -901,7 +904,7 @@ theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
 
 /-- Any positive integer score gap survives the stated weighted low-score
 additions. This is the exact abstract statement of the paper's Corollary 5.2. -/
-theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
+theorem positive_gap_with_additions {β : Type v} [DecidableEq β]
     (D : ℤ) (hD : 0 < D)
     (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
     (hw : ∀ i ∈ L, 0 ≤ weight i)
@@ -914,7 +917,7 @@ theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
 
 /-- The unified recovery theorem survives any weighted low-score additions.
 The assumptions on the added columns are exactly their elementary score facts. -/
-theorem multistate_unique_with_additions {S U : SplitSystem α} {γ β : Type*}
+theorem multistate_unique_with_additions {S U : SplitSystem α} {γ : Type w} {β : Type v}
     [DecidableEq γ] [DecidableEq β]
     (p : ScoreInterface S U γ) (r : ℕ) (hr : 3 ≤ r)
     (hS : PairwiseCompatible S) (hn : 5 ≤ Fintype.card α)
@@ -936,7 +939,7 @@ theorem multistate_unique_with_additions {S U : SplitSystem α} {γ β : Type*}
 
 open Finset
 
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Complementation on the fixed taxon universe is an involution. -/
 theorem complement_involutive (A : Finset α) :
@@ -991,10 +994,12 @@ theorem missing_deck_valid (S U : SplitSystem α)
   obtain ⟨B,hB,hBA⟩ := (mem_deck_iff S x A).mp hs
   have hx : x ∉ A := by rw [← hBA]; simp
   refine ⟨hx,?_,?_⟩
-  · by_contra hn
+  · change 2 ≤ A.card
+    by_contra hn
     have hc : A.card ≤ 1 := by omega
     exact hu (terminal_small_deck U hU x A hx hc).1
-  · by_contra hn
+  · change 2 ≤ (univ \ insert x A).card
+    by_contra hn
     have hc : (univ \ insert x A).card ≤ 1 := by omega
     have hx' : x ∉ (univ \ insert x A : Finset α) := by simp
     have hm := (terminal_small_deck U hU x (univ \ insert x A) hx' hc).2
@@ -1047,7 +1052,7 @@ theorem missing_positive_of_equal_rank (S U : SplitSystem α)
 
 open Finset
 
-variable {α β : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α]
   [Fintype β] [DecidableEq β]
 
 /-- Relabelling commutes with deletion of a named taxon. -/
@@ -1072,7 +1077,7 @@ theorem relabel_deck_member (e : α ≃ β) (S : SplitSystem α)
       simpa only [relabel_side_erase,Equiv.apply_symm_apply] using hBA
   · rintro ⟨B,hB,hBA⟩
     refine ⟨Equiv.finsetCongr e B,?_,?_⟩
-    · simpa only [Equiv.finsetCongr_apply,Finset.mem_map'] using hB
+    · exact Finset.mem_map.mpr ⟨B, hB, rfl⟩
     · rw [← relabel_side_erase,hBA]
 
 /-- The entire deletion deck is carried by the product of the taxon and
@@ -1118,7 +1123,7 @@ theorem five_witness_certificate_relabel (e : α ≃ Fin 5)
   exact h
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 theorem cut_separates_symm {C : SplitSystem α} {x y : α}
     (h : CutSeparates C x y) : CutSeparates C y x := by
@@ -1180,7 +1185,7 @@ theorem multicut_minimizer (S : SplitSystem α) (P : Finset (Finset α))
     (h : ∃ k, FeasibleCutSize S P k) :
     ∃ C : SplitSystem α, C ⊆ S ∧ CutCovers C P ∧ C.card = multicutScore S P := by
   classical
-  simpa only [multicutScore,dif_pos h] using Nat.find_spec h
+  simpa only [multicutScore,dif_pos h] using (show ∃ C ⊆ S, CutCovers C P ∧ C.card = Nat.find h from Nat.find_spec h)
 
 theorem multicut_le_card {S C : SplitSystem α} {P : Finset (Finset α)}
     (hCS : C ⊆ S) (hC : CutCovers C P) : multicutScore S P ≤ C.card := by
@@ -1352,7 +1357,7 @@ theorem ternary_multicut_lower_transfer (S U : SplitSystem α)
   · simp [ternaryMulticutScore,ht] at hP
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 theorem singleton_blocks_distinct (w : α × Finset α) (hw : ValidWitness w) :
     ({w.1} : Finset α) ≠ w.2 ∧
@@ -1474,7 +1479,7 @@ theorem cut_separates_pair_iff (D E : Finset α) (x y : α) :
   have h : CutSeparates {D,E} x y ↔
       ¬ (x ∈ D ↔ y ∈ D) ∨ ¬ (x ∈ E ↔ y ∈ E) := by simp [CutSeparates]
   rw [h]
-  simp only [cutPattern,Prod.mk.injEq,decide_eq_decide]
+  simp only [cutPattern, ne_eq, Prod.mk.injEq, decide_eq_decide]
   tauto
 
 /-- Compatible cuts leave at least one of their four Boolean cells empty. -/
@@ -1529,7 +1534,19 @@ private theorem four_pattern_unique :
     ∀ p q r s m : Bool × Bool,
       p ≠ q → p ≠ r → q ≠ r → s ≠ p → s ≠ r →
       p ≠ m → q ≠ m → r ≠ m → s ≠ m → s = q := by
-  decide
+  intro p q r s m hpq hpr hqr hsp hsr hpm hqm hrm hsm
+  let cells : Finset (Bool × Bool) := {p, q, r, m}
+  have hc : cells.card = 4 := by
+    dsimp [cells]
+    rw [card_insert_of_notMem (by simp [hpq, hpr, hpm]),
+      card_insert_of_notMem (by simp [hqr, hqm]),
+      card_insert_of_notMem (by simp [hrm])]
+    rfl
+  have hfull : cells = univ := Finset.eq_of_subset_of_card_le (subset_univ _) (by
+    rw [hc, card_univ]
+    norm_num [Fintype.card_prod])
+  have hs : s ∈ cells := hfull.symm ▸ mem_univ s
+  simpa [cells, hsp, hsr, hsm] using hs
 
 /-- With exactly two compatible selected cuts and three observed states,
 every state class occupies one Boolean cell. This is the low-score convexity
@@ -1679,14 +1696,16 @@ theorem singleton_multicut_two_implies_deck (S : SplitSystem α)
   obtain ⟨F,hF,hcross⟩ := hsep
   simp only [mem_insert,mem_singleton] at hF
   apply (mem_deck_iff S w.1 w.2).mpr
-  rcases hF with rfl | rfl
-  · have he := erased_split_from_patterns D w hw a b hcross
+  rcases hF with hFD | hFE
+  · subst F
+    have he := erased_split_from_patterns D w hw a b hcross
       (fun y hy => cut_pattern_left (hA y hy))
       (fun y hy => cut_pattern_left (hB y hy))
     rcases he with he | he
     · exact ⟨D,hDS,he⟩
     · exact ⟨complement D,hc D hDS,he⟩
-  · have he := erased_split_from_patterns E w hw a b hcross
+  · subst F
+    have he := erased_split_from_patterns E w hw a b hcross
       (fun y hy => cut_pattern_right (hA y hy))
       (fun y hy => cut_pattern_right (hB y hy))
     rcases he with he | he
@@ -1772,7 +1791,7 @@ theorem multicut_local_scores (S U : SplitSystem α)
   },rfl,rfl,rfl,rfl⟩
 
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Nonempty complementary sides exclude the full side. -/
 theorem proper_splits_nontrivial (S : SplitSystem α) (hp : ProperSplits S) :
@@ -1857,13 +1876,64 @@ set_option maxHeartbeats 0 in
 theorem five_compatible_twos_disjoint :
     ∀ A ∈ (univ : Finset (Fin 5)).powersetCard 2,
       ∀ B ∈ (univ : Finset (Fin 5)).powersetCard 2,
-        A ≠ B → Compatible A B → Disjoint A B := by decide
+        A ≠ B → Compatible A B → Disjoint A B := by
+  intro A hA B hB hne hcomp
+  have ha := (mem_powersetCard.mp hA).2
+  have hb := (mem_powersetCard.mp hB).2
+  rcases hcomp with h | h | h | h
+  · exact (hne (eq_of_subset_of_card_le h (by omega))).elim
+  · exact (hne (eq_of_subset_of_card_le h (by omega)).symm).elim
+  · exact h
+  · have hh := card_union_le A B
+    rw [h, card_univ, Fintype.card_fin, ha, hb] at hh
+    omega
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem five_system_rank_from_twos :
     ∀ P ∈ ((univ : Finset (Fin 5)).powersetCard 2).powerset,
-      (fiveSystem P).card = 10 + 2 * P.card := by decide
+      (fiveSystem P).card = 10 + 2 * P.card := by
+  intro P hP
+  let T := (univ : Finset (Fin 5)).image (fun x => ({x} : Finset (Fin 5)))
+  let U := T.image complement
+  let Q := P.image complement
+  have comp_size (A : Finset (Fin 5)) : (complement A).card = 5 - A.card := by
+    simp [complement, card_sdiff]
+  have tSize : ∀ A ∈ T, A.card = 1 := by
+    intro A hA
+    obtain ⟨a, _, rfl⟩ := mem_image.mp hA
+    exact card_singleton a
+  have uSize : ∀ A ∈ U, A.card = 4 := by
+    intro A hA
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hA
+    rw [comp_size, tSize a ha]
+  have pSize : ∀ A ∈ P, A.card = 2 := by
+    intro A hA
+    exact (mem_powersetCard.mp (mem_powerset.mp hP hA)).2
+  have qSize : ∀ A ∈ Q, A.card = 3 := by
+    intro A hA
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hA
+    rw [comp_size, pSize a ha]
+  have disjoint_of_sizes {S R : SplitSystem (Fin 5)} {i j : ℕ} (hij : i ≠ j)
+      (hS : ∀ A ∈ S, A.card = i) (hR : ∀ A ∈ R, A.card = j) : Disjoint S R :=
+    disjoint_left.mpr fun _ h₁ h₂ => hij ((hS _ h₁).symm.trans (hR _ h₂))
+  have hTU := disjoint_of_sizes (by decide : 1 ≠ 4) tSize uSize
+  have hP' : Disjoint (T ∪ U) P := disjoint_union_left.mpr
+    ⟨disjoint_of_sizes (by decide : 1 ≠ 2) tSize pSize,
+     disjoint_of_sizes (by decide : 4 ≠ 2) uSize pSize⟩
+  have hQ' : Disjoint (T ∪ U ∪ P) Q := disjoint_union_left.mpr
+    ⟨disjoint_union_left.mpr
+      ⟨disjoint_of_sizes (by decide : 1 ≠ 3) tSize qSize,
+       disjoint_of_sizes (by decide : 4 ≠ 3) uSize qSize⟩,
+     disjoint_of_sizes (by decide : 2 ≠ 3) pSize qSize⟩
+  have hT : T.card = 5 := by
+    dsimp [T]
+    rw [card_image_of_injective _ singleton_injective, card_univ, Fintype.card_fin]
+  have comp_inj : Function.Injective (@complement (Fin 5) _ _) :=
+    Function.Involutive.injective (fun A => complement_involutive A)
+  have hU : U.card = 5 := (card_image_of_injective T comp_inj).trans hT
+  have hQ : Q.card = P.card := card_image_of_injective P comp_inj
+  change (T ∪ U ∪ P ∪ Q).card = _
+  rw [card_union_of_disjoint hQ', card_union_of_disjoint hP', card_union_of_disjoint hTU, hT, hU, hQ]
+  omega
 
 /-- Every full, complement-closed proper compatible system of binary rank
 on five taxa is one of the fifteen literal two-cherry systems. -/
@@ -1911,7 +1981,7 @@ theorem five_system_classification (S : SplitSystem (Fin 5))
   exact five_compatible_twos_disjoint A (hP hA) B (hP hB) hAB
     (hcompat A (mem_filter.mp hA).1 B (mem_filter.mp hB).1)
 
-variable {α β : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} {β : Type v} [Fintype α] [DecidableEq α]
   [Fintype β] [DecidableEq β]
 
 theorem relabel_complement (e : α ≃ β) (A : Finset α) :
@@ -1934,10 +2004,10 @@ theorem relabel_structural (e : α ≃ β) (S : SplitSystem α)
   · intro y
     obtain ⟨x,rfl⟩ := e.surjective y
     constructor
-    · simpa only [Equiv.finsetCongr_apply,Finset.map_singleton] using (hm {x}).mpr (ht x).1
+    · simpa only [Equiv.finsetCongr_apply, Finset.map_singleton, Equiv.toEmbedding_apply] using (hm {x}).mpr (ht x).1
     · have hx := (hm (complement {x})).mpr (ht x).2
       rw [relabel_complement] at hx
-      simpa only [Equiv.finsetCongr_apply,Finset.map_singleton] using hx
+      simpa only [Equiv.finsetCongr_apply, Finset.map_singleton, Equiv.toEmbedding_apply] using hx
   · intro B hB
     obtain ⟨A,rfl⟩ := (Equiv.finsetCongr e).surjective B
     rw [← relabel_complement]

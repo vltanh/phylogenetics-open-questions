@@ -22,7 +22,7 @@ theorem bounded_product_difference {α : Type*} [DecidableEq α]
       _ = |f i * ((∏ j ∈ s, f j) - (∏ j ∈ s, g j)) +
           (f i - g i) * (∏ j ∈ s, g j)| := by congr 1; ring
       _ ≤ |f i * ((∏ j ∈ s, f j) - (∏ j ∈ s, g j))| +
-          |(f i - g i) * (∏ j ∈ s, g j)| := abs_add _ _
+          |(f i - g i) * (∏ j ∈ s, g j)| := abs_add_le _ _
       _ = |f i| * |(∏ j ∈ s, f j) - (∏ j ∈ s, g j)| +
           |f i - g i| * |∏ j ∈ s, g j| := by rw [abs_mul, abs_mul]
       _ ≤ |(∏ j ∈ s, f j) - (∏ j ∈ s, g j)| + |f i - g i| := by
@@ -89,7 +89,7 @@ theorem product_lipschitz_with_bound (a b c d B ε : ℝ)
     |a * b - c * d| ≤ 2 * B * ε := by
   calc
     _ = |(a - c) * b + c * (b - d)| := by congr 1; ring
-    _ ≤ |(a - c) * b| + |c * (b - d)| := abs_add _ _
+    _ ≤ |(a - c) * b| + |c * (b - d)| := abs_add_le _ _
     _ = |a - c| * |b| + |c| * |b - d| := by rw [abs_mul, abs_mul]
     _ ≤ |a - c| * B + B * |b - d| :=
       add_le_add (mul_le_mul_of_nonneg_left hb (abs_nonneg _))

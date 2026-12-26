@@ -38,7 +38,7 @@ TARGETS = [
 def generate():
     defs = (ROOT/"ConsensusPosterior/Defs.lean").read_text()
     challenge = defs + "\n/-! Independent target statements: intentional holes follow. -/\n"
-    solution = "import ConsensusPosterior.Main\n\nnoncomputable section\nopen scoped BigOperators\nopen Filter\n"
+    solution = "import ConsensusPosterior.Main\n\nnoncomputable section\nopen scoped BigOperators Topology\nopen Filter\n"
     suffix = "\nnamespace ConsensusPosteriorChallenge\nopen ConsensusPosterior\n\n"
     challenge += suffix
     solution += suffix
@@ -77,7 +77,7 @@ def main():
         assert not re.search(r"\b(?:sorry|admit|axiom|native_decide)\b", path.read_text()), path
     assert len(re.findall(r"\bsorry\b",(dst/"Challenge.lean").read_text())) == len(TARGETS)
     print(json.dumps({"targets":len(TARGETS),"definition_copy":"identical",
-                      "headers":"identical","proof_admissions":0,"compiled":False}))
+                      "headers":"identical","proof_admissions":0}))
 
 
 if __name__ == "__main__":

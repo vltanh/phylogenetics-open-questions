@@ -103,7 +103,8 @@ theorem palette_decreases (E : α → α → Prop) (hl : ∀ u, ¬ E u u)
     · have huv : u = v := by
         have hsub : (⟨u, by have h := hc (some u); omega⟩ : Repeated t) =
             ⟨v, by have h := hc (some v); omega⟩ := by
-          simpa [paletteAssign, hu, hv] using hs
+          simp only [paletteAssign, dite_eq_right hu, dite_eq_right hv] at hs
+          exact Sum.inr.inj hs
         exact congrArg Subtype.val hsub
       subst v
       exact False.elim (hl u he)
@@ -125,7 +126,9 @@ theorem repeated_card_le (t : BTree (Option α)) :
   classical
   have hcard : Fintype.card (Repeated t) =
       ∑ u : α, if 1 < t.mult (some u) then (1 : ℕ) else 0 := by
-    simp [Repeated, Fintype.card_subtype, Finset.sum_boole]
+    change Fintype.card {u : α // 1 < t.mult (some u)} = _
+    rw [Fintype.card_subtype, Finset.sum_boole]
+    rfl
   rw [hcard]
   apply Finset.sum_le_sum
   intro u _

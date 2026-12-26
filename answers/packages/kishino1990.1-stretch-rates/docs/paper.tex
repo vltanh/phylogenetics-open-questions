@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[left=1in,right=1in,top=0.88in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{Correlated indel rates in protein trees from ordered stretch reports}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A protein alignment can report a substitution column or the presence and absence of a whole stretch. We extend the likelihood of Kishino, Miyata and Hasegawa by letting the rate of the binary process persist or change along the sequence. Both constant binary patterns contribute to every substitution report. The likelihood sums out the rate history in linear time for fixed tree and class count. For a pair of taxa at positive distance and a nondegenerate mixture of at most $K$ rates with positive persistence, the population law of $2K-1$ consecutive discordance indicators recovers the persistence, the normalized rate distribution and the distance. This length is sharp for that binary statistic. For a separate model, GeoPIP, a geometric sum over unobserved segments gives a finite recurrence for the full marginal alignment likelihood.
+\end{abstract}
+
+\section{The observation at a stretch}
+
+Kishino, Miyata and Hasegawa \cite[pp.~154--155, 157--158]{KMH} give a binary character to a stretch with an informative indel pattern. They question the use of a common rate, particularly for tandem repeats. We combine their reporting rule with the device of retaining or redrawing a hidden rate class along a sequence \cite{FC}. Here the class controls insertion and deletion of a stretch. The number of amino acids in an affected stretch need not equal one.
+
+Fix a common leaf set of $N\ge2$ taxa. The data are $n$ ordered reports. A potential report occupies one position in this order. The position carries either an amino acid column $X$ on all leaves or a nonconstant binary pattern $Y$ on the leaves, indicating which taxa have a stretch. Supply the grouping of variable stretches and the order of the reports, including how the two kinds interleave. For instance, a column, a shared deletion of a ten-residue stretch and a column give the ordered types $X,Y,X$. The model generates the types as well as their values, conditional on the number of opportunities. It has no distribution for stretch boundaries, raw sequence lengths or residues inside a variable stretch. Selecting only positions with observed variation or conditioning on the type counts would require a separate sampling calculation.
+
+On a candidate tree with finite nonnegative branch times, use a stationary reversible amino acid model for the column probability $A(X)$, common to the classes. For example one may use a reversible generator $Q$ with edge matrices $\exp(tQ)$ and its stationary root law. The indel process in class $i$ has fair binary root, with insertion and deletion rates each $r_i/2$, $r_i\ge0$. On an edge of time $t$, the probability of changing state is
+\[
+ p(r_i,t)=\frac{1-\exp(-r_i t)}{2}.
+\]
+The other entry in each row is $1-p(r_i,t)$. Write $g_i$ for the resulting joint law of the leaf bits. Put
+\[
+ q_i=g_i(+,\ldots,+)+g_i(-,\ldots,-),\qquad
+ e_i(X)=q_i A(X),\qquad e_i(Y)=g_i(Y).
+\]
+Under the encoding, a constant binary draw triggers an independent amino acid draw even when the latent sign is minus. The latent sign in this case is discarded. This convention preserves exactly the constant-pattern factor in equation (30) of \cite{KMH}. It would be inappropriate for a sampling rule under which all-minus draws disappear from the data.
+
+To evaluate a pattern, place a state indicator at each leaf. At a parent in state $s$, multiply over children the sum of each child's likelihood in state $t'$ weighted by the edge probability from $s$ to $t'$. Average at the root. This recursion sums over all internal assignments by conditional independence. Replacing a child by a probability law for its leaf data preserves total mass under both this mixture and the product over child subtrees. Thus $g_i$ and $A$ are probability laws. The disjoint report types have masses $q_i$ and $1-q_i$, respectively.
+
+\section{Likelihood}
+
+Let $w$ be a probability vector on $K$ classes and $0\le b\le1$. Start in $w$. After each report, retain the current class with probability $b$ and otherwise draw afresh from $w$. Given the class path, reports are independent with the stated emissions. The class transition is
+\[
+ P_{ij}=b\,{\bf1}_{i=j}+(1-b)w_j.
+\]
+It preserves $w$. A redraw can itself return the same class. Thus every position has the same marginal distribution of rates, but rates along a record can differ. If $W_r$ is the total class weight at rate $r$, the probability that the rate changes at a step is $(1-b)(1-\sum_r W_r^2)$, by independence on a redraw. This gives spatial variation with positive persistence when $0<b<1$ and at least two rates have positive mass.
+
+\begin{theorem}\label{thm:lik}
+Initialize $\alpha=w$. At report $x$, form $u_i=\alpha_i e_i(x)$, then set
+\[
+ \alpha'_j=b u_j+(1-b)w_j\sum_i u_i .
+\]
+After the final update, $\sum_j\alpha'_j$ is the normalized marginal likelihood of the ordered record, with value one for the empty record. Common emissions give the product likelihood of equation (30). On each nonempty compact parameter domain with continuous $w,b,e_i(x)$ the likelihood attains its maximum.
+\end{theorem}
+\begin{proof}
+Given current class $i$, let $H_i$ be the probability of the remaining string. For no reports it equals one, and for a string $xs$ with first letter $x$ and suffix $s$,
+\[
+ H_i(xs)=e_i(x)\sum_j P_{ij} H_j(s).
+\]
+In $\sum_i\alpha_i H_i(xs)$ exchange the sums. The coefficient of $H_j(s)$ is exactly $\alpha'_j$. This accounts for the harmless transition after the final observation. Summing over all strings of fixed length gives one by induction using normalized emissions and transition rows. If $e_i$ is common, $H_i$ is the product of the letter probabilities regardless of the starting class. Finally, the finite sums and products in the recursion are continuous in the parameters under the given hypotheses. Apply the extreme value theorem.
+\end{proof}
+
+More generally, for a product of tests $\prod_{\ell=1}^n h_\ell(x_\ell)$ its expectation equals the same recursion with the emission at position $\ell$ replaced by $\sum_x e_i(x)h_\ell(x)$. Sum first over the reports at fixed class path. This includes a test identically one for an ignored position.
+
+\paragraph{Supplied annotations.}
+To allow differences in marginal probabilities too, supply an external nonnegative multiplier $c_\ell$ at each position, for instance a higher value in a repeat region specified independently of the reports. Use rate $c_\ell r_i$ in both $g_i$ and $q_i$ at that position. Conditional on these annotations, write the emission as $e_i(c_\ell,x)$ and use the same update. Each row sums to one over $x$ for every fixed $c_\ell$, so the induction proving normalization applies unchanged. The score is still continuous in continuous inputs. The identification and sharpness results below concern the model with all multipliers equal to one.
+
+With a fixed alphabet and $O(N)$ tree vertices, the pruning calculations cost $O(KN(n+1))$ operations, including the constant patterns, given the edge matrices. The forward pass costs $O(Kn)$ with $O(K)$ working storage beyond pruning and input. These bounds concern arithmetic at fixed parameters. Compare the maxima over any finite family of candidate topologies. One can enumerate a finite parameter grid exactly given exact score comparisons. Attainment on bounded closed parameter domains with continuous emissions gives no general finite algorithm for continuous global optimization.
+
+\section{Recovering a rate distribution}
+
+Fix a pair of leaves. Let $D$ be one if a variable report separates them and zero otherwise, including on every amino acid report. This test has the same expectation as disagreement on the original binary pattern because it vanishes on both constant patterns. Branches off the pair's connecting paths sum out. Consecutive binary matrices compose by adding times, since their nonconstant eigenvalue is $\exp(-r_i t)$. Given either state at the common ancestor, the probability of different bits after times $s,t$ is
+\[
+ p(r_i,s)(1-p(r_i,t))+(1-p(r_i,s))p(r_i,t)=p(r_i,s+t).
+\]
+Consequently $D$ has class probabilities $p_i=p(r_i,d)$ for path time $d$. The test identity of Section 2 applies simultaneously to all positions, with $1-D$ for a zero and the constant test for a skipped report.
+
+\begin{theorem}\label{thm:pair}
+Let $K\ge2$. Among models with at most $K$ classes, suppose $b>0$ and $\operatorname{Var}_w(p)>0$ in the generating model. Write $M_j$ for the probability of $j$ consecutive ones, $M_0=1$, and $L=\Pr(D_1=D_3=1)$. Then $L$ and $M_1,\ldots,M_{2K-1}$ determine $b$ and the law $\sum_i w_i\delta_{p_i}$. If the weighted mean rate is one, they determine $d$ and the rate distribution.
+\end{theorem}
+\begin{proof}
+Write $\mu_k=\sum_i w_i p_i^k$ and $m=\mu_1=M_1$. Over $s$ transitions the probability of no redraw is $b^s$. After a redraw the terminal class has distribution $w$ independent of the initial class. Hence
+\[
+ M_2-m^2=b(\mu_2-m^2),\qquad L-m^2=b^2(\mu_2-m^2).
+\]
+The ratio of the second covariance to the first gives $b$, also for a competing model with matching data, since the first covariance is nonzero.
+
+Let $H_i(j)$ be the conditional probability of a run of length $j$ starting in class $i$. Define $T_{k,j}=\sum_i w_i p_i^k H_i(j)$. The path recursion gives
+\[
+ T_{0,j}=M_j,\quad T_{k,1}=\mu_{k+1},\quad
+ T_{k,j+1}=b T_{k+1,j}+(1-b)M_j\mu_{k+1}.
+\]
+Starting with row zero through column $2K-1$, read $\mu_{k+1}$ from column one and solve for the next row through column $2K-2-k$. This gives all moments through order $2K-1$ including $\mu_0=1$.
+
+Take the union $S$ of the two candidate supports. For $x\in S$, integrate $\prod_{y\in S\setminus\{x\}}(z-y)$ against either law. The degree is at most $2K-1$, hence the integrals coincide. Each integral is the mass at $x$ times the same nonzero product at $x$. Thus every atom agrees, including the total mass of coincident classes.
+
+For $h(z)=-\log(1-2z)$ we have $h(p_i)=r_i d$. With mean rate one, $\sum_i w_i h(p_i)=d$. Positive variance forces $d>0$, so division recovers the distribution of $r_i$.
+\end{proof}
+
+This is identification from the population law. The unit of time here corresponds to mean binary rate one. Without a scale constraint only the products $r_i d$ follow from this pair. For $b=1$, a single long realization stays in its initial class. For $b=0$ all discordance indicators are independent Bernoulli variables with mean $m$ and cannot resolve the mixing law. If the variance vanishes, persistence is invisible to this test.
+
+For a common normalized mixture with at least two distinct rates of positive mass and $b>0$, each positive distance has positive variance by strict monotonicity. A zero distance is recognized by $M_1=0$ since some rate has positive mass and is positive. Thus the pair tests recover all distances. For clarity, the usual reconstruction from these additive distances follows directly. For a new leaf $a$ joining an existing subtree spanned by at least two leaves, the length to its attachment point is
+\[
+ \min_{u\ne v}\ (d_{au}+d_{av}-d_{uv})/2
+\]
+over old leaves. Each candidate is the distance to the path from $u$ to $v$, and some such path contains the attachment point. On a minimizing path it is at distance $d_{au}$ minus this minimum from $u$. Start with a path between two leaves and repeat. This recovers the unrooted metric tree with labels, contracting zero edges and suppressing unlabeled degree-two vertices. Coincident labels may share a point.
+
+\section{Sharpness for a pair}
+
+For general binary hidden Markov models, Sch\"onhuth \cite[eq.~(6.12)]{S} discusses generic identifiability from the full word law at length $2K-1$. Here the special transition matrix permits recovery from runs and a lagged joint probability under the explicit hypotheses of Theorem~\ref{thm:pair}. With $b=1$ the reports for a pair are conditionally independent draws from a common component. The length threshold in this setting is familiar from identifiability for grouped samples \cite{VS}. The next argument lets the rate change inside the observed window.
+
+\begin{theorem}
+For every $K\ge2$ and each fixed $0<b\le1$ there are distinct normalized parameter choices with $K$ distinct positive rates each and positive pair distances giving identical probabilities for every binary discordance word of length at most $2K-2$. The bound concerns this statistic alone.
+\end{theorem}
+\begin{proof}
+Choose $2K$ strictly increasing points $z_i$ in $(0,1/2)$, for example $z_i=i/(4K+2)$ for $1\le i\le 2K$. Let $c_i=1/\prod_{j\ne i}(z_i-z_j)$. Interpolate $z^k$ at these points and compare coefficients of degree $2K-1$. For $0\le k\le2K-2$ this gives $\sum_i c_i z_i^k=0$. The signs alternate with $c_1<0$, as each larger point contributes one negative factor. The negative and positive parts therefore each have $K$ atoms and equal total mass in absolute value. Normalize each part to get probability laws with disjoint supports and the same moments through $2K-2$. For each law take $d$ to be the mean of $h(z)$ and assign rate $h(z)/d$ to each atom. This gives positive distinct rates within each model, mean one and the specified discordance probabilities.
+
+For a word $s$ write $U_k(s)$ for the conditional probability of $s$ given the initial class $i$, weighted by $w_i p_i^k$ and summed over $i$. Put
+\[
+ B_k(s)=b U_k(s)+(1-b)U_0(s)\mu_k.
+\]
+Then $U_k(\varnothing)=\mu_k$, $U_k(1s)=B_{k+1}(s)$, and $U_k(0s)=B_k(s)-B_{k+1}(s)$ by conditioning on the first transition. Induction shows that $U_k(s)$ depends only on $b$ and moments through $k+|s|$. Taking $k=0$ proves equality for all the short words. The laws differ by length $2K-1$ by Theorem~\ref{thm:pair}, since their supports are disjoint.
+\end{proof}
+
+\section{Summing over segments in GeoPIP}
+
+The Poisson indel model of Zhai and Bouchard-C\^ot\'e \cite{ZB} has a different sample space. It generates an alignment as the concatenation of independent segments, each with single-residue indels. Their equation (3) assigns to $s\ge1$ segments $u_a$ with labels $j_a$ the joint mass
+\[
+ \rho(1-\rho)^{s-1}\prod_{a=1}^s w_{j_a}L_{j_a}(u_a),
+ \qquad 0<\rho\le1,
+\]
+where $w$ denotes the categorical label probabilities in this model and $L_j$ is the segment probability on a common tree. Treat these probabilities as inputs. The authors give a penalized maximum in Proposition 3 and discuss the infinite sum required for a marginal. We derive a finite evaluation for that sum.
+
+For a nonempty observed alignment with columns $x_1,\ldots,x_n$, write $u_{it}=x_{i+1}\cdots x_t$ and let $a_0=\rho$, $a_i=1-\rho$ for $i>0$. An empty segment can be removed without decreasing joint mass, since it contributes an extra factor $(1-\rho)w_j L_j(\varnothing)\le1$. Hence the maximum is $T_n$ given by
+\[
+ T_0=1,\qquad T_t=\max_{0\le i<t,\ j} T_i a_i w_j L_j(u_{it}).
+\]
+Indeed the last block extends an optimal prefix by a nonnegative factor, and each choice is attained. The boundary $i=0$ uses $\rho$ even for $t>1$. Applying the factor $1-\rho$ in the displayed matrix preceding equation (5) of the author manuscript \cite{ZB} to that row with $T_0=1$ would misweight a single long segment. In particular, $\rho=1$ allows a single segment of any length in its support.
+
+\begin{theorem}
+Let $f(u)=\sum_j w_j L_j(u)$, $e=f(\varnothing)$, and $\delta=1-(1-\rho)e$. For $n>0$ the marginal probability is $V_n$ where
+\[
+ V_0=1/\delta,\qquad
+ V_t=\sum_{0\le i<t} V_i\, a_i f(u_{it})/\delta .
+\]
+The probability of observing no columns is $\rho e/\delta$.
+\end{theorem}
+\begin{proof}
+Independent label sums replace each segment factor by $f$. Each segmentation of a nonempty observation has a unique ordered list of $m\ge1$ visible blocks and an empty-block count in every gap, including before and after the list. The total over counts for fixed visible blocks $v_1,\ldots,v_m$ is
+\[
+ \rho(1-\rho)^{m-1}\prod_{a=1}^m f(v_a)
+ \left(\sum_{z\ge0}((1-\rho)e)^z\right)^{m+1}
+ =\frac{\rho(1-\rho)^{m-1}\prod_{a=1}^m f(v_a)}{\delta^{m+1}}.
+\]
+All terms are nonnegative and $(1-\rho)e<1$. The initial factor $1/\delta$ accounts for the first gap. Appending the last visible block contributes its mass, the appropriate $a_i$ and the factor for its following gap. Summing over last cuts counts each visible partition once. If there are no visible blocks the segment count must still be positive. Summing $\rho(1-\rho)^{s-1}e^s$ over $s\ge1$ yields the stated empty probability.
+\end{proof}
+
+For $m'$ labels the recurrences use $O(m'n^2)$ operations given constant-time interval probabilities, and $O(n)$ storage beyond these inputs. For example, if the length factors and column probabilities of \cite{ZB} are available, accumulating backward column products at fixed right endpoint avoids division by zero. These are costs of segmentation. Evaluating segment laws on the tree is a separate step. The geometric sum requires the specified independent segment law and includes the possibility that a segment contributes no observed columns.
+
+\section{Verification scope}
+The accompanying Lean development treats tree calculations by stochastic kernels. It proves the laws of products and mixtures, the binary composition and pair formulas, the report test identity, normalization for position-dependent emissions, the forward and projection formulas and compact attainment given continuous inputs. It verifies the covariance, moment, atom, normalization and short-word arguments, including the signed interpolation construction. For given segment probabilities it proves that tables satisfying the recurrences give the maximum over visible blocks and the sum over visible cuts. It verifies independent label sums and the infinite series. The removal and enumeration of invisible blocks and the choice of ordered interpolation nodes are paper arguments. The biological encoding, application of the kernels to tree pruning, reconstruction from distances and operation counts are arguments in this paper. No empirical fit or choice of stretch boundaries is inferred.
+
+\begin{thebibliography}{9}
+\bibitem{KMH} H. Kishino, T. Miyata and M. Hasegawa.
+\href{https://doi.org/10.1007/BF02109483}{Maximum likelihood inference of protein phylogeny and the origin of chloroplasts}.
+J. Mol. Evol. 31 (1990), 151--160.
+\bibitem{FC} J. Felsenstein and G. A. Churchill.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025575}{A hidden Markov model approach to variation among sites in rate of evolution}.
+Mol. Biol. Evol. 13 (1996), 93--104.
+\bibitem{VS} R. A. Vandermeulen and C. D. Scott.
+\href{https://arxiv.org/abs/1502.06644}{On the identifiability of mixture models from grouped samples} (2015).
+\bibitem{S} A. Sch\"onhuth.
+\href{https://arxiv.org/abs/1101.3712}{Generic identification of binary-valued hidden Markov processes}.
+\bibitem{ZB} Y. Zhai and A. Bouchard-C\^ot\'e.
+\href{https://doi.org/10.1093/sysbio/syx033}{A Poissonian model of indel rate variation for phylogenetic tree inference}.
+Syst. Biol. 66 (2017), 698--714.
+\href{https://www.stat.ubc.ca/~bouchard/pub/Zhai2017Poissonian.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}

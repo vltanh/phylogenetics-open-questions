@@ -1,14 +1,12 @@
 import MultistateParsimony.Score
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
 
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0
-
-/-- A binary five-taxon tree consists of two disjoint cherries and the
-remaining leaf. This is the complete finite primitive split representation. -/
-
 
 /-- All fifteen five-taxon trees are retained, not just one tree shape. -/
 theorem five_tree_count : fiveCherries.card = 15 := by decide
@@ -18,14 +16,18 @@ incidence theorem. It contains all 225 ordered pairs, including equal trees. -/
 theorem five_witness_certificate :
     ∀ P ∈ fiveCherries, ∀ Q ∈ fiveCherries,
       2 * (missing (fiveSystem P) (fiveSystem Q)).card ≤
-        (witnesses (fiveSystem Q) (fiveSystem P)).card := by decide
+        (witnesses (fiveSystem Q) (fiveSystem P)).card := by
+  intro P hP Q hQ
+  fin_cases hP <;> fin_cases hQ <;> decide +kernel
 
 theorem five_split_and_deck_counts :
     ∀ P ∈ fiveCherries,
-      (fiveSystem P).card = 14 ∧ (deck (fiveSystem P)).card = 60 := by decide
+      (fiveSystem P).card = 14 ∧ (deck (fiveSystem P)).card = 60 := by
+  intro P hP
+  fin_cases hP <;> decide +kernel
 
 /-- The last ternary base case, with every interface premise explicit. -/
-theorem multistate_unique_five {γ : Type*} [DecidableEq γ]
+theorem multistate_unique_five {γ : Type w} [DecidableEq γ]
     (P Q : Finset (Finset (Fin 5))) (hP : P ∈ fiveCherries) (hQ : Q ∈ fiveCherries)
     (p : ScoreInterface (fiveSystem P) (fiveSystem Q) γ)
     (hd : 0 < (missing (fiveSystem P) (fiveSystem Q)).card)

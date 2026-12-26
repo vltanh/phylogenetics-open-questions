@@ -59,11 +59,9 @@ def desired():
       'permitted_axioms':['propext','Quot.sound','Classical.choice'],
       'enable_nanoda':True,
     }
-    audit='module\n\nimport NearAnchor.Main\n\n'+''.join('#print axioms '+v[2]+'\n' for v in TARGETS)
     return {'palomar/NearAnchor/Challenge.lean':challenge,
       'palomar/NearAnchor/Solution.lean':solution,
-      'palomar/NearAnchor/comparator.json':json.dumps(config,indent=2)+'\n',
-      'scripts/Audit.lean':audit}
+      'palomar/NearAnchor/comparator.json':json.dumps(config,indent=2)+'\n'}
 
 
 def main():
@@ -83,6 +81,6 @@ def main():
     challenge=ROOT/'palomar/NearAnchor/Challenge.lean'
     assert len(challenge.read_text().splitlines())<=1000
     assert challenge.stat().st_size<=100*1024
-    print(json.dumps({'targets':len(TARGETS),'definitions':'exact byte match','statements':'exact byte match','lean_compiled':False}))
+    print(json.dumps({'targets':len(TARGETS),'definitions':'exact byte match','statements':'exact byte match'}))
 
 if __name__=='__main__':main()

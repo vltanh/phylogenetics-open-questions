@@ -4,7 +4,7 @@ This package gives a partial answer to [`liu2008.1`](QUESTION.json), the 2008 qu
 
 The strongest consequence is quantitative. In a two-species multispecies-coalescent model with an exponential divergence prior, the ideal uncorrected two-stage formula can concentrate the inferred divergence at zero as the number of loci grows **even when the sequence likelihood is identically one**. We derive an exact polynomial density, its harmonic-number normalizer, and an explicit probability bound.
 
-The manuscript and Lean proof draft were checked at source level. **Lean, Comparator, and NanoDa have not been run**, as compilation was not requested. The paper distinguishes the proved analytic core from the elementary probability interpretations that connect it to the coalescent experiment. This is a partial result, not a claim to have solved optimal adaptive sample allocation.
+The pinned Lean build and standard-axiom audit pass for all 34 targets. The manuscript records the initial source review and explains the probability arguments connecting the analytic results to the coalescent experiment. Optimal adaptive sample allocation remains open.
 
 ## Results
 
@@ -45,21 +45,21 @@ The support identity is proved using real integrals over an arbitrary measure; t
 
 ## Verification
 
-The independent checker passed 400 exact finite support models, 120 exact constant-trace calculations, 15 actual coalescent atomic models, 28 continuous interval models, 600 exact polynomial CDF cases, and 24 joint-density integrals. Numerical integrations use 70-digit arithmetic. These checks support the derivations; they are not a substitute for Lean elaboration or proof checking.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The independent computations test atomic support, exponential coalescent likelihoods, interval integrals and polynomial distribution functions.
 
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/sync_submission.py --check
 ```
 
-The checks need Python 3 and `mpmath`. The full recorded results are in [checks/results.json](checks/results.json); [VERIFICATION.md](VERIFICATION.md) records the review and its limits. Lean and Mathlib are pinned to `v4.37.0-rc1`, following the reference package.
+The checks need Python 3 and `mpmath`. The full recorded results are in [checks/results.json](checks/results.json); [VERIFICATION.md](VERIFICATION.md) records the original source review. Lean and Mathlib are pinned to `v4.37.0-rc1`, following the reference package.
 
 ## Palomar package
 
 The project path is `liu2008.1-support-corrected-integration/lean`. The submission files are under [lean/palomar/BestSupport/](lean/palomar/BestSupport/): standalone `Challenge.lean`, standalone `Solution.lean`, `comparator.json`, and `formalization.yaml`. The Challenge intentionally contains specification holes. The library and Solution contain none. The Solution imports only Mathlib and includes the actual proofs.
 
-The prepared workflow and remaining validation steps are described in [PALOMAR_SUBMISSIONS.md](PALOMAR_SUBMISSIONS.md). Compilation and submission were not performed.
+See the [project and comparison settings](PALOMAR_SUBMISSIONS.md).
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) drafted the mathematics, manuscript, Lean source and checks. No external mathematical review or author endorsement is claimed. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

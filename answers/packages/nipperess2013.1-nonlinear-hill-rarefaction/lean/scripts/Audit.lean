@@ -11,11 +11,11 @@ import all HillRarefaction.Solution
 
 open Lean Elab Command
 
-/-! Supplied enforcing audit; not executed in this source-reviewed draft. -/
+/-! Enforce the permitted axioms throughout the proof library and Solution. -/
 elab "#auditHillRarefaction" : command => do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Quot.sound, ``Classical.choice]
-  let mut checked := 0
+  let mut checked : Nat := 0
   for m in env.header.moduleNames, d in env.header.moduleData do
     if (`HillRarefaction).isPrefixOf m && m != `HillRarefaction.Challenge then
       for n in d.constNames do

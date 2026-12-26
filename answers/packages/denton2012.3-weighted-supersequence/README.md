@@ -16,7 +16,7 @@ For uniform r-state composition the value is r^(-SCS length). The exact threshol
 
 **This is a verified Partial contribution to denton2012.3.** Denton and Wheeler's original qualitative TIA pathology is credited. The proposed new contribution is the all-input weighted global value, constructive equivalence, full finite equality characterization and exact hardness transfer. The weighted optimum need not have minimum length.
 
-The full pinned Lean build passes. Comparator accepts all 40 original targets with both NanoDa and Lean default kernels; the enforcing audit checks all 219 library/Solution declarations with only `propext`, `Classical.choice` and `Quot.sound`. All 75 original theorem statements and mathematical definition bodies are preserved. One elementary observed-component membership bridge was added to handle decidability-instance inference. Challenge placeholders are intentional specification holes. See [COVERAGE.md](COVERAGE.md), [VERIFICATION.md](VERIFICATION.md) and [RESEARCH.md](RESEARCH.md).
+Lean, NanoDa and verified Con-Ron accepted all 40 original targets. [COVERAGE.md](COVERAGE.md) maps the targets to the manuscript.
 
 ## Contents
 
@@ -47,6 +47,4 @@ The bundled example is `AAC`, `CAA` with π(A)=3/4 and π(C)=1/4. It returns `AA
 
 ## Formal verification and submission
 
-The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, following the reference directory. The lockfile pins transitive dependencies. To reproduce the completed formal checks, run `lake build`, `lake env lean scripts/Audit.lean` and `lake env lake comparator --config=palomar/TrivialAlignment/comparator.json` from `lean/`. The enforcing audit imports all library modules and Solution, excludes Challenge, and checks auxiliary declarations too. Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; `definition_names` is empty because concrete definitions are not holes.
-
-The ZIP contains the full one-question directory and is prepared for external Palomar review. Local compiler, audit and both-kernel Comparator checks passed on 30 November 2026; [docs/CREDITS.md](docs/CREDITS.md) records the work. No external submission, source-author endorsement or acceptance is asserted.
+The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Build the proofs with `lake build` from `lean/`. The [standalone archive](submission.zip) contains the manuscript, solver, checks and proof project. [Attribution](docs/CREDITS.md)

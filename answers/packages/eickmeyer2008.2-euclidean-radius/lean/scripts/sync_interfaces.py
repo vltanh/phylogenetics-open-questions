@@ -43,7 +43,7 @@ def main():
   else:path.write_text(s)
  # Proof admissions in Challenge are intentional; implementation and Solution
  # must contain no admissions, custom axioms, native evaluator or unsafe proof.
- for p in list((ROOT/'NJRadius').glob('*.lean'))+[ROOT/'palomar/NJRadius/Solution.lean']:
+ for p in list((ROOT/'NJRadius').rglob('*.lean'))+[ROOT/'palomar/NJRadius/Solution.lean']:
   src=p.read_text()
   assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',src),str(p)
  print('PASS: 14 literal target interfaces; canonical definitions copied; implementation and Solution admission scan clean')

@@ -1,0 +1,8 @@
+import GusfieldAlleleParity.Solution
+
+#print axioms GusfieldAlleleParityChallenge.anchor_bit_zero
+#print axioms GusfieldAlleleParityChallenge.phased_pair
+#print axioms GusfieldAlleleParityChallenge.compatible_laminar
+#print axioms GusfieldAlleleParityChallenge.fixed_splits_phase_equations
+#print axioms GusfieldAlleleParityChallenge.same_locus_parity
+#print axioms GusfieldAlleleParityChallenge.choice_bound

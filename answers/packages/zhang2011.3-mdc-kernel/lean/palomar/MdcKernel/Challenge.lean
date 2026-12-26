@@ -371,7 +371,6 @@ exact local MDC optimum, not merely the consistency of an abstract score table. 
 left child, right child, or neither is exactly 3^d. -/
  theorem split_assignment_count (d : ℕ) :
     Fintype.card (Fin d → Fin 3) = 3 ^ d := by simp
-  sorry
 
 end MdcKernelChallenge
 
@@ -386,6 +385,59 @@ def triplet2 : Tree (Fin 3) := .node (.node (.leaf 1) (.leaf 2)) (.leaf 0)
  theorem triplet_dc_table :
     (dc triplet0 triplet0, dc triplet0 triplet1, dc triplet0 triplet2) =
       (0, 1, 1) := by decide
+
+end MdcKernelChallenge
+
+
+namespace MdcKernelChallenge
+
+variable {α : Type*} [DecidableEq α]
+
+/-- Restriction with unary vertices suppressed. Only nonempty restrictions are scored. -/
+def restrictTo (u : Finset α) : Tree α → Tree α
+  | .leaf x => .leaf x
+  | .node l r =>
+      if leaves l ∩ u = ∅ then restrictTo u r
+      else if leaves r ∩ u = ∅ then restrictTo u l
+      else .node (restrictTo u l) (restrictTo u r)
+
+ theorem restriction_spec (u : Finset α) (s : Tree α) (hs : Valid s)
+    (hn : leaves s ∩ u ≠ ∅) :
+    Valid (restrictTo u s) ∧ leaves (restrictTo u s) = leaves s ∩ u ∧
+    ∀ a ∈ clades s, a ∩ u ≠ ∅ → a ∩ u ∈ clades (restrictTo u s) := by
+  sorry
+
+ theorem clade_laminar (s : Tree α) (hs : Valid s) {a b : Finset α}
+    (ha : a ∈ clades s) (hb : b ∈ clades s) : a ⊆ b ∨ b ⊆ a ∨ Disjoint a b := by
+  sorry
+
+def mixedBelow (g : Tree α) (a v : Finset α) : Finset (Finset α) :=
+  (clades g).filter fun b => b ⊂ v ∧ ¬ Disjoint a b ∧ ¬ b ⊆ a
+
+ theorem mixed_budget (g t : Tree α) (hg : Valid g) (ht : Valid t)
+    (he : leaves t = leaves g) (a : Finset α) (ha : a ∈ clades t) :
+    ∃ v ∈ clades g, a ⊆ v ∧ (mixedBelow g a v).card ≤ dc g t := by
+  sorry
+
+ theorem anchor_frontier (g s : Tree α) (hg : Valid g) (hs : Valid s)
+    (hc : leaves g ⊆ leaves s) (a : Finset α) (ha : a ∈ clades s)
+    (hn : a ∩ leaves g ≠ ∅) :
+    ∃ v ∈ clades g, a ∩ leaves g ⊆ v ∧
+      (mixedBelow g (a ∩ leaves g) v).card ≤ dc g (restrictTo (leaves g) s) := by
+  sorry
+
+ theorem anchor_average {ι : Type*} (f : ι → ℕ) (w : Finset ι)
+    (hn : w.Nonempty) (k : ℕ) (h : ∑ i ∈ w, f i ≤ k) :
+    ∃ i ∈ w, f i ≤ k / w.card := by
+  sorry
+
+def inducedCost (g t : Tree α) : ℕ :=
+  if leaves t ∩ leaves g = ∅ then 0 else dc g (restrictTo (leaves g) t)
+
+ theorem induced_join (g l r : Tree α) (hs : Valid (.node l r)) :
+    inducedCost g (.node l r) = inducedCost g l + inducedCost g r +
+      if leaves l ∩ leaves g = ∅ ∨ leaves r ∩ leaves g = ∅ then 0
+      else extra g ((leaves l ∪ leaves r) ∩ leaves g) := by
   sorry
 
 end MdcKernelChallenge

@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Gene-topology likelihoods for AUGIST resampling}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+AUGIST draws one genealogy per locus and repeats species-tree inference.
+Oliver proposed replacing the deep-coalescence score by a coalescent
+gene-tree likelihood once Mesquite could evaluate it. We supply a Mesquite
+tree-scoring module that holds a sampled block fixed across candidate
+evaluations. For a finite panel of candidate species trees and branch
+lengths, a separate exact procedure computes the full resampling
+distribution by merging proportionally equivalent vectors of likelihoods.
+The two procedures target replicate-wise optimization and clade
+frequencies conditional on the supplied gene-tree distributions.
+\end{abstract}
+
+\section{The score and the draw}
+Oliver~\cite{oliver}, Sections~2.1 and~3, draws one genealogy per
+unlinked locus, holds the selected genealogies fixed for one species
+tree search, and summarizes the resulting trees over replicates.
+The published implementation uses deep coalescences. The extension
+on p.~2933 asks for a score based on coalescent gene-tree
+probabilities, giving ESP-COAL as an example. Carstens and Knowles
+\cite{esp}, pp.~402--404, multiply COAL topology probabilities
+across estimated gene trees for each candidate species tree.
+Kubatko et al.~\cite{stem} instead use the likelihood of gene trees
+with branch lengths in STEM. Wu~\cite{wu} gives a maximum-likelihood
+approach using rooted gene \emph{topologies} in STELLS.
+
+Harris, Carling and Lovette~\cite{harris}, p.~505, already drew one
+posterior genealogy per locus in 100 replicates, analyzed each with
+STEM and STELLS, and formed majority-rule consensus trees. In that
+study, STELLS discarded gene branch lengths and STEM used clock-filtered
+gene trees. The source of the resampled gene trees was a joint
+\emph{*BEAST} analysis. Their description does not specify whether
+locus draws from that posterior were coupled by iteration. The
+procedural precedent already covers likelihood resampling outside
+Mesquite.
+
+For the present score, a candidate $s=(S,\boldsymbol t)$ is a rooted
+binary species tree and a vector of nonnegative population branch
+lengths in coalescent units. A rooted binary unranked gene topology $g$
+specifies uniquely labeled sampled lineages and their species association.
+A species can contribute several or no samples at a given locus.
+The ancestral population above the species root extends indefinitely.
+The model assumes neutral coalescence, a single genealogy per locus, no
+migration and independence of loci conditional on the species model.
+A branch length fixes integrated pairwise hazard. A branch length in
+substitution units needs an explicit conversion before use. Gene
+topology scoring itself needs no gene-tree clock or gene branch lengths.
+
+Let $p_s(g)$ denote the multispecies coalescent probability of the
+unranked topology $g$. For a block $g=(g_1,\ldots,g_L)$ and a shared
+species model, define
+\[
+ W_s(g)=\prod_{\ell=1}^{L}p_s(g_\ell).
+\]
+The product follows from independence conditional on $s$.
+One AUGIST replicate holds this block fixed and returns an optimizer of
+$W_s(g)$ over its candidate domain. If branch lengths are profiled over a
+panel, profile within each topology \emph{after} multiplying gene-tree
+terms, so all loci use the same candidate lengths. Next draw a new block
+from the supplied locus distributions. Their independence is a separate
+choice from independence in the likelihood model.
+
+\section{A rooted MSC topology kernel}
+We use ancestral configurations as in Wu~\cite{wu,wukernel}. A
+configuration is a collection of disjoint current lineages, each a
+specific gene node. A pair can merge without contradicting $g$ if
+the two lineages are sibling nodes. Their replacement is their parent
+in $g$. A nonmatching merge makes the target topology impossible.
+While $i$ lineages occupy a population, the waiting time for the next
+merge has rate $\lambda_i=\binom{i}{2}$ and the pair is uniform.
+The waiting time is independent of the pair, so the count process
+and the conditional sequence of compatible merges factor.
+
+\begin{theorem}[Branch and species-root recursion]\label{kernel}
+Let $A$ and $B$ be configurations of $i$ and $j$ lineages, with $i\ge j$.
+Write $h(A,B)$ for the total probability that the first $i-j$ pair
+choices in a single population are compatible and leave $B$. It is
+computed by starting with mass one at $A$ and, at level $k$, transferring
+mass divided by $\binom{k}{2}$ to each compatible successor. Let
+$g_{ij}(t)$ denote the pure-death probability of going from count $i$
+to count $j$ in a population of length $t$. The branch transition from
+$A$ to $B$ is $g_{ij}(t)h(A,B)$. Merging the configurations from child
+populations, applying this branch transition, and then using
+$h(A,\{r_g\})$ at the species root computes $p_s(g)$, where $r_g$ is
+the root node of $g$.
+\end{theorem}
+\begin{proof}
+Given the number of events on the branch, the ordered pairs are sampled
+uniformly at each count, independent of waiting times. Thus all paths that
+give the target configuration are counted once by $h$, and the number
+of events supplies the stated factor. At a species split, the two child
+populations' descendant allele sets are disjoint. Independent child
+probabilities multiply and configurations unite before entering the parent
+population. Above the species root all remaining lineages eventually
+merge almost surely. Hence only their compatible pair sequence factors
+remain. The singleton configuration must be the prescribed gene root.
+\end{proof}
+
+\begin{theorem}[Rational evaluation in branch retentions]\label{rational}
+Let $x=e^{-t}$ and denote the branch count transition by $g_{ij}(x)$.
+There are rational polynomial coefficients in $x$. The diagonal is
+$x^{\lambda_i}$. For $i>j\ge1$, if
+$g_{i-1,j}(x)=\sum_d c_d x^d$, then
+\[
+ g_{ij}(x)=
+ \sum_d c_d\,\frac{\lambda_i}{\lambda_i-d}
+                (x^d-x^{\lambda_i}).
+\]
+Zero lineages stay empty. Thus rational branch retentions give
+rational probabilities of rooted gene topologies.
+\end{theorem}
+\begin{proof}
+The first event at count $i$ occurs at rate $\lambda_i$. Condition on
+its waiting time $u$, giving the integral
+\[
+ g_{ij}(t)=\int_0^t \lambda_i e^{-\lambda_i u}g_{i-1,j}(t-u)\,du.
+\]
+The exponents in the latter polynomial are among
+$\lambda_j,\ldots,\lambda_{i-1}$ and differ from $\lambda_i$.
+Integrating each exponential gives the formula, with the initial
+case supplied by the exponential probability of no first event.
+The rationality claim then follows from Theorem~\ref{kernel}.
+The endpoint $x=0$ is the limit of an infinitely long population branch.
+\end{proof}
+
+\section{Exact finite-panel likelihood resampling}
+Let the candidate panel be $s_1,\ldots,s_m$, with a topology label on
+each entry. Different entries with the same label represent different
+branch-length settings. Locus $\ell$ has a finite weighted distribution
+$q_\ell$ on rooted topologies. Its score vector for a draw $g$ is
+$v_\ell(g)=(p_{s_j}(g))_{j=1}^m$. Normalize a nonzero nonnegative vector
+by dividing by its largest entry. Write $\nu(v)$ for the result and
+leave zero as zero. Let $\odot$ denote coordinatewise multiplication.
+For two finite distributions of normalized vectors, convolve them by
+multiplying pairs of probabilities and sending the pair of vectors
+$(a,b)$ to $\nu(a\odot b)$.
+
+\begin{theorem}[Replicate-law computation]\label{resample}
+Start with a unit atom at the all-ones vector. At each locus, convolve
+with the pushforward of $q_\ell$ under $\nu\circ v_\ell$. The resulting
+law is exactly the law of the normalized likelihood vector from one
+independent draw per locus. The maximizers in each nonzero vector give
+the winning topology labels, after deduplicating labels. Uniform division
+of that vector's mass among its distinct winning labels gives a
+tie-adjusted distribution on topologies. The zero vector marks
+replicates for which all candidates have zero likelihood.
+\end{theorem}
+\begin{proof}
+For nonzero input vectors, normalization changes each by a positive
+common scalar, so it commutes with componentwise multiplication up to
+a final normalization. The identity also holds when one input or
+their product is zero. Independence gives product probabilities.
+Induction therefore gives the normalized score-vector law. Scaling
+preserves the maximizing coordinates, so the last pushforward executes
+the chosen rule for tied topology labels. Deduplication avoids giving a
+topology extra weight merely because it has more maximizing length settings.
+\end{proof}
+
+The number of distinct score vectors can grow exponentially. Merging
+equal vectors is an exact reduction rather than a universal time bound.
+Alternatively, generate one ordinary sample from each locus with
+replacement and score it as one block. The clade frequencies are
+sums of topology frequencies over winning trees containing the clade.
+Two incompatible clades cannot both have frequency above one half
+because they never coexist in a tree.
+
+The product-draw law cannot in general be recovered for coupled data
+from only the marginal tree frequencies. For a three-species panel
+with the same positive internal length in every candidate, the
+matching topology has probability $1-\frac23 e^{-t}$ and either other
+topology has probability $\frac13 e^{-t}$. When each of three loci
+offers only $A$ or $B$, the winner is the majority topology. Suppose
+each locus has marginal $q(A)=2/5$. A joint law with mass $2/5$ on
+$AAA$ and $3/5$ on $BBB$ gives winner $A$ mass $2/5$. The law with mass
+$1/5$ on each of $AAB,ABA,BAA$ and $2/5$ on $BBB$ has the same marginals
+and gives winner $A$ mass $3/5$. The independent product gives $44/125$.
+One can use a supplied joint table directly and normalize each block's
+likelihood vector without convolving its marginals.
+
+These frequencies describe replicate-wise optima conditional on the
+input tree distributions and panel. To see why a Bayesian species
+posterior has a different fitting step, let $p_0(g)$ be an interim gene
+prior and $q_0(g\mid D)$ the corresponding posterior. If the
+conditional sequence likelihood given $g$ agrees in the interim and
+target models and $p_0$ supports the target, the sequence likelihood
+for a species model $s$ is proportional to
+$\mathbb E_{q_0}[p_s(g)/p_0(g)]$. This importance identity follows by
+substituting Bayes' rule. In models where sequence data depend on
+gene coalescence times, $g$ in the identity must retain the required
+latent data. This is separate from optimizing once per draw.
+Liu and Pearl~\cite{liu} and Heled and Drummond~\cite{heled} describe
+hierarchical approaches to integrating gene-tree uncertainty.
+
+\section{Implementation and checks}
+The Mesquite module \emph{MSC topology log likelihood (gene tree block)}
+implements the tree-number duty for one block supplied by a
+\emph{Tree Block Source}. It reads the taxon association and stores
+the block as immutable gene topologies while species candidates change.
+The score is a sum of log probabilities. Advancing the block index
+loads the next replicate. A partial species candidate in a stepwise
+search uses the restriction of each gene topology to the represented
+species. Full candidates use every observed lineage. Branch lengths
+must be in coalescent units. A user-set fallback is used for an
+unassigned branch. The scorer evaluates each supplied set of lengths.
+
+The Java calculation implements Theorem~\ref{kernel} with log-space
+arithmetic. For the count process it uses a uniformized series at a
+small duration followed by repeated squaring and row normalization.
+This is a numerical evaluator, not the rational certificate in
+Theorem~\ref{rational}. The independent Python driver evaluates exact
+rational branch retentions, computes the finite-panel law, and can
+export one stored rooted NEXUS tree block per random replicate for
+Mesquite. It implements finite-panel profiling and no continuous
+branch-length optimizer.
+
+Checks against Mesquite 4.03 build 1133 use actual trees and associations
+with headless fixture providers. They verify that two candidate evaluations
+use one fixed block and that changing its index changes the input.
+Analytic triplet checks, multiple sampled alleles, normalizations on
+larger gene-tree sets and direct enumeration of the finite resample
+law supplement those checks. The historical AUGIST download supplies
+compiled Mesquite 2.x components. Its GUI and compatibility with
+this modern Mesquite build have not been tested.
+
+\section*{Acknowledgements}
+Jeffrey C. Oliver posed the question and introduced AUGIST.
+The-Anh Vu-Le directed the catalogue work. OpenAI Codex assisted with
+the derivations, software, tests, manuscript and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{oliver} J. C. Oliver. AUGIST: inferring species trees while
+accommodating gene tree uncertainty. \emph{Bioinformatics} 24, 2932--2933 (2008).
+\href{https://doi.org/10.1093/bioinformatics/btn556}{doi:10.1093/bioinformatics/btn556}.
+\bibitem{esp} B. C. Carstens and L. L. Knowles. Estimating species
+phylogeny from gene-tree probabilities despite incomplete lineage sorting.
+\emph{Systematic Biology} 56, 400--411 (2007).
+\href{https://doi.org/10.1080/10635150701405560}{doi:10.1080/10635150701405560}.
+\bibitem{stem} L. S. Kubatko, B. C. Carstens and L. L. Knowles. STEM:
+species tree estimation using maximum likelihood for gene trees under
+coalescence. \emph{Bioinformatics} 25, 971--973 (2009).
+\href{https://doi.org/10.1093/bioinformatics/btp079}{doi:10.1093/bioinformatics/btp079}.
+\bibitem{wu} Y. Wu. Coalescent-based species tree inference from gene tree
+topologies under incomplete lineage sorting by maximum likelihood.
+\emph{Evolution} 66, 763--775 (2012).
+\href{https://doi.org/10.1111/j.1558-5646.2011.01476.x}{doi:10.1111/j.1558-5646.2011.01476.x}.
+\bibitem{wukernel} Y. Wu. An algorithm for computing the gene tree
+probability under the multispecies coalescent and its application in the
+inference of population tree. \emph{Bioinformatics} 32, i225--i233 (2016).
+\href{https://doi.org/10.1093/bioinformatics/btw261}{doi:10.1093/bioinformatics/btw261}.
+\bibitem{harris} R. B. Harris, M. D. Carling and I. J. Lovette.
+The influence of sampling design on species tree inference: a new
+relationship for the New World chickadees. \emph{Evolution} 68, 501--513 (2014).
+\href{https://doi.org/10.1111/evo.12280}{doi:10.1111/evo.12280}.
+\bibitem{liu} L. Liu and D. K. Pearl. Species trees from gene trees:
+reconstructing Bayesian posterior distributions of a species phylogeny
+using estimated gene tree distributions. \emph{Systematic Biology} 56,
+504--514 (2007).
+\href{https://doi.org/10.1080/10635150701429982}{doi:10.1080/10635150701429982}.
+\bibitem{heled} J. Heled and A. J. Drummond. Bayesian inference of
+species trees from multilocus data. \emph{Mol. Biol. Evol.} 27, 570--580 (2010).
+\href{https://doi.org/10.1093/molbev/msp274}{doi:10.1093/molbev/msp274}.
+\end{thebibliography}
+\end{document}

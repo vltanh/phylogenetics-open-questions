@@ -1,0 +1,9 @@
+import TerminalTriplets.Main
+
+#print axioms TerminalTriplets.outer_iff_nonbetweenness
+#print axioms TerminalTriplets.source_order_reduction
+#print axioms TerminalTriplets.outgroup_charge
+#print axioms TerminalTriplets.interval_iff_permitted_triplets
+#print axioms TerminalTriplets.captured_monotone
+#print axioms TerminalTriplets.total_loss_by_outgroup
+#print axioms TerminalTriplets.weighted_order_threshold

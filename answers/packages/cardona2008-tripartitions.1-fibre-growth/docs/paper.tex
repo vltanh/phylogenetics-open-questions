@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{The largest tripartition classes in binary tree-child networks}
+\author{Formal Phylogenetics research draft}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For unweighted arc tripartitions, the largest class with a common
+set or multiset among rooted binary tree-child networks on \(n\) taxa
+has size \(\exp(n\log n+O(n))\). The lower bound is \((n-2)!\)
+even for a common multiset and a common leaf-labelled reachability
+order. That example has an exactly counted class within its fixed
+reachability order. For the upper bound, the tripartitions determine
+the reachability order up to the lengths of certain chains, after
+which only the shortcuts vary. With unbounded hybrid indegree,
+one arc-set class can be infinite on four taxa and multiset class sizes
+are unbounded on the same fixed labels.
+\end{abstract}
+
+\section{Tripartitions and the extremal question}
+
+A rooted binary network on \(X\) is a finite acyclic directed graph of
+the following types. Its root has indegree zero and outdegree two.
+Its leaves have indegree one and are bijectively labelled by \(X\).
+Its other vertices have degree pairs \((1,2)\) or \((2,1)\), with the
+latter called reticulations. Each internal vertex of a tree-child
+network has a child of indegree one. We allow shortcuts, meaning
+arcs whose endpoints are already joined in the same direction by a
+path of length at least two. Isomorphisms preserve the leaf labels.
+
+At a vertex \(v\), let \(C(v)\) consist of its reachable leaves and
+\(A(v)\) of the leaves \(x\) such that every root-to-\(x\) path
+contains \(v\). Paths of length zero are allowed. Each arc \(u\to v\)
+contributes the unweighted tripartition
+\[
+ (A(v),\,C(v)\setminus A(v),\,X\setminus C(v)).
+\]
+These are the tripartitions of \cite[Sec.~3]{trip}. An arc set of
+tripartitions discards repeated triples and an arc multiset keeps
+them. For \(n=|X|\), let \(F_{\mathrm{set}}(n)\) and \(F_{\mathrm{multi}}(n)\)
+be the largest number of pairwise nonisomorphic binary tree-child
+networks with a common arc set or arc multiset of tripartitions,
+respectively.
+
+\begin{theorem}\label{thm:growth}
+For \(n\ge3\),
+\[
+ (n-2)!\ \le F_{\mathrm{multi}}(n)
+ \ \le F_{\mathrm{set}}(n)
+ \ \le 2^{8n}(4n)^{n-1}.
+\]
+In particular, the logarithm of each extremal class size is
+\(n\log n+O(n)\).
+\end{theorem}
+
+The 2008 paper asks for the discriminating power of tripartitions
+\cite[Sec.~10, p.~369]{trip}. Its Fig.~12 gives a failure of
+separation on tree-child networks. Its Theorem~8 and Corollary~9
+give separation when hybrid parents are incomparable in reachability,
+which forbids shortcuts. Theorem~\ref{thm:growth} quantifies the
+largest classes when shortcuts are allowed. The exact extremal binary
+class sizes are not determined here.
+
+\section{A factorial class with fixed reachability}
+
+Let \(k=n-2\ge1\). The leaf labels are \(a,c,d_1,\ldots,d_k\).
+Start with the following directed graph \(R_k\):
+\[
+\begin{gathered}
+ r\ \to\ x_1\ \to\ \cdots\ \to\ x_k\ \to\ p,
+ \qquad p\to a,\quad p\to g,\qquad
+ g\ \to\ u_1\ \to\ \cdots\ \to\ u_k\ \to\ c,\\
+ u_j\to h_j\to d_j\qquad(1\le j\le k).
+\end{gathered}
+\]
+Thus \(R_k\) is a rooted tree with some vertices of outdegree one.
+For each permutation \(\pi\) of \([k]\), form the network
+\(N_\pi\) by adding arcs \(r\to g\) and \(x_i\to h_{\pi(i)}\)
+for all \(i\). These arcs run forward along reachability in
+\(R_k\) and are redundant for that order. Each of \(r,x_i\)
+acquires a second child and keeps a tree child. Each of \(g,h_j\)
+acquires a second parent and retains its sole tree child.
+Consequently the networks \(N_\pi\) are binary and tree-child.
+
+\begin{theorem}\label{thm:fixed}
+There are exactly \((k+1)!\) binary tree-child networks, up to
+leaf-label-preserving isomorphism, with leaf-labelled reachability
+order isomorphic to that of \(R_k\). Among these networks, exactly
+\(k!\) have the tripartition set of \(N_{\mathrm{id}}\).
+They are the \(N_\pi\), and they all have the same tripartition
+multiset as \(N_{\mathrm{id}}\).
+\end{theorem}
+
+\begin{proof}
+All \(N_\pi\) have the same reachable leaf sets and indegrees.
+The sets of paths to \(a\) and \(c\) are independent of \(\pi\).
+For each \(j\), the only strict ancestors of \(d_j\) other than
+itself are \(r,h_j\). Indeed, the path through \(r\to g\) and
+the path along the donor chain followed by the shortcut into
+\(h_j\) have only \(r,h_j,d_j\) in common. Thus \(A(v)\) is
+independent of \(\pi\) for every vertex \(v\). As each triple is
+counted once per incoming arc of its vertex, the arc multisets agree.
+
+Every graph with the given reachability order must contain its
+Hasse arcs, and other arcs must be shortcuts. Here the Hasse arcs
+are exactly the arcs of \(R_k\). Use any leaf-label-preserving
+order isomorphism to pull the new arcs back to its named vertices.
+The degree constraints force a total of \(k+1\) new arcs.
+The root needs one more outgoing arc. The \(2k+1\) vertices
+\(x_i,g,h_j\) each have degree pair \((1,1)\) in \(R_k\), so
+each needs exactly one additional incidence. All others already
+have their required degrees. Each \(h_j\) must receive an arc
+because its only strict descendant is its existing child.
+
+Exactly one of \(x_1,\ldots,x_k,g\) must therefore receive an
+arc. If it were \(x_i\), its \(R_k\)-parent \(r\) or \(x_{i-1}\)
+would be a sender. Both of that parent's children would then
+be reticulations, since one is \(x_i\) and the extra arc always
+enters a vertex that receives an additional parent. This
+contradicts the tree-child condition. Thus \(g\) receives the
+remaining arc. All \((k+1)!\) bijections from the senders
+\(r,x_1,\ldots,x_k\) to the receivers \(g,h_1,\ldots,h_k\)
+are feasible. Each adds just shortcuts already allowed by the
+reachability relation, and every sender keeps a tree child.
+
+All completions fix the entire unique backward chain from \(a\)
+through \(p,x_k,\ldots,x_1,r\), since none of these vertices
+receive any new arcs. The parent \(h_j\) of each labelled leaf
+\(d_j\) is fixed as well. The remaining receiver \(g\) is the other
+child of \(p\). Hence distinct assignments of added arcs are
+nonisomorphic.
+
+If the additional parent of \(g\) is \(x_i\), every root-to-\(c\)
+path contains \(x_i\). It also dominates \(a\) and reaches all
+of \(X\). In each \(N_\pi\) the only nonroot vertices that reach
+all of \(X\) are \(p,x_1,\ldots,x_k\), and their strict sets
+are all \(\{a\}\). The pair \((C(x_i),A(x_i))\) in this
+completion therefore gives an arc tripartition absent in
+\(N_{\mathrm{id}}\). The completions with its tripartition set
+are exactly those with \(r\to g\), the claimed \(k!\) choices.
+\end{proof}
+
+\section{Bounding every class}
+
+Let \(t\) be the number of nonroot internal tree vertices and
+\(b\) the number of reticulations. The degree sum gives
+\(t=n+b-2\). Every one of the \(t+1+b\) internal vertices has
+at least one child of indegree one, and those children
+are all distinct across the parents. Since there are \(t+n\)
+vertices of indegree one, \(b\le n-1\). The total number of
+vertices is therefore at most \(4n-3\).
+
+Every vertex of a tree-child network is visible, meaning that
+its \(A\)-set is nonempty. To see this, repeatedly choose a
+child of indegree one until reaching a leaf. The resulting
+suffix occurs on every root path to that leaf. An arc tripartition
+set gives all distinct keys \((C,A)\) after adding the
+root's key \((X,X)\).
+
+We record the reachability information in these keys.
+If \(u\) reaches a leaf \(x\in A(v)\), then \(u,v\) lie on
+a common root-to-\(x\) path and hence are comparable.
+For \(C(v)\subsetneq C(u)\), this observation forces
+\(u\) to reach \(v\), and the reverse order is impossible.
+For \(C(u)=C(v)\), both vertices are comparable. If \(u\)
+reaches \(v\), append a path from \(v\) to a leaf of \(A(u)\)
+to any root-to-\(v\) path. The resulting path contains \(u\),
+so \(u\) dominates \(v\) and \(A(v)\subseteq A(u)\).
+Consequently the reachability of two different keys is determined
+by strict inclusion of their \(C\)-sets, or strict inclusion
+of their \(A\)-sets when the \(C\)-sets coincide. Each key
+class is itself a chain. This uses the visible comparison
+behind \cite[Lemma~33]{cluster} and gives the reachability part
+of the joint quotient in \cite{topology}.
+
+Choose a positive integer chain length for each key, summing
+to at most \(4n-3\). For any fixed ordering of the keys these
+lengths inject into subsets of \(\{1,\ldots,4n\}\) by taking
+their partial sums. There are at most \(2^{4n}\) choices.
+Given the lengths, the full leaf-labelled reachability order
+is fixed up to isomorphism: replace each key by its chain
+and keep all comparisons between different keys.
+The leaf of label \(x\) is the last vertex of the chain of
+key \((\{x\},\{x\})\). This fixes all leaf markings.
+
+For a fixed order of at most \(4n-3\) vertices, every graph
+must contain the Hasse arcs. Any other arc is a shortcut
+and enters a reticulation, since an alternate path must reach
+the same head by a different parent. Two shortcuts cannot
+enter the same reticulation: each alternate path would have
+to reach the other parent, contrary to acyclicity. Thus
+there are at most \(n-1\) shortcut heads. The head set has
+at most \(2^{4n}\) choices, and the tails at most
+\((4n)^{n-1}\) choices. Multiplying the bounds proves the
+upper estimate in Theorem~\ref{thm:growth}. Its lower estimate
+comes from Theorem~\ref{thm:fixed}. Using the elementary
+bounds \(\log(m!)=m\log m+O(m)\) gives the two logarithmic
+asymptotics.
+
+For comparison, Fuchs, Yu, and Zhang prove that the number of
+all binary tree-child networks has logarithm \(2n\log n+O(n)\)
+\cite[Theorem~1]{enumeration}. Their degree convention adds a
+planted root of outdegree one, which gives a bijection with
+the networks here on \(n\ge2\) leaves. Counting all networks
+alone therefore gives a weaker upper coefficient. The
+quantitative result above concerns unweighted arc tripartitions
+and the stated binary class.
+
+\section{Unbounded hybrid indegree}
+
+The original tree-child convention in \cite[Sec.~9]{trip}
+allows arbitrary hybrid indegree. To distinguish this from
+the binary bound, we retain outdegree two at the root and
+internal tree vertices and outdegree one at hybrids.
+
+\begin{theorem}\label{thm:nonbinary}
+On any fixed set of \(n\ge4\) leaf labels, that class contains
+an infinite arc-tripartition set class. Its arc-tripartition
+multiset class sizes are unbounded even with \(n\) fixed.
+\end{theorem}
+
+\begin{proof}
+Keep the \(k=n-2\) targets of \(R_k\) and \(r\to g\).
+Replace its donor chain by \(2m+k-2\) donors, for \(m\ge1\).
+Give each of the first \(2m\) donors one shortcut to one
+of \(h_1,h_2\), with precisely \(m\) donors sending to
+each. Each of the other \(k-2\) donors sends to a distinct
+one of \(h_3,\ldots,h_k\). The degree and tree-child checks
+are unchanged except that the first two targets now have
+indegree \(m+1\). For each target, a path through the root's
+arc to \(g\) and a path through one of its donor shortcuts
+still have only the root, target, and target leaf in common.
+The other leaf paths are independent of the assignment.
+All choices of the \(m\) donors for \(h_1\) therefore have
+equal multisets and the same anchored backward chain from
+\(a\) distinguishes every choice. This gives
+\(\binom{2m}{m}\) networks sharing a multiset for each \(m\).
+
+As \(m\) varies, only the repetitions of tripartitions change.
+All donors have \(C=X\) and \(A=\{a\}\), also the key of \(p\).
+The keys of the remaining vertices are unchanged.
+Taking one graph per \(m\) gives infinitely many vertex
+counts in a single arc-set class. Any particular arc
+multiset class is finite, since its cardinality fixes the
+number of arcs and each nonroot vertex has an incoming arc.
+\end{proof}
+
+\paragraph{Credits.}
+Gabriel Cardona, Francesc Rossell\'o, and Gabriel Valiente posed
+the question. The-Anh Vu-Le directed the Formal Phylogenetics
+investigation. OpenAI Codex developed the proofs, computational
+checks, and draft Lean source.
+
+\begin{thebibliography}{9}
+\bibitem{trip}
+G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+Tripartitions do not always discriminate phylogenetic networks.
+\emph{Math.\ Biosci.}, 211:356--370, 2008.
+\href{https://doi.org/10.1016/j.mbs.2007.11.003}{doi:10.1016/j.mbs.2007.11.003}.
+\bibitem{cluster}
+M.~Hellmuth, D.~Schaller, and P.~F.~Stadler.
+Clustering systems of phylogenetic networks.
+\emph{Theory Biosci.}, 142:301--358, 2023.
+\href{https://doi.org/10.1007/s12064-023-00398-w}{doi:10.1007/s12064-023-00398-w}.
+\bibitem{topology}
+Formal Phylogenetics.
+The topology determined by phylogenetic tripartitions.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/aba511c4aeb0b19dd46de0c28865d04d02d07d16/answers/packages/cardona2008-tripartitions.3-visible-topology}{Draft and source}.
+\bibitem{enumeration}
+M.~Fuchs, G.-R.~Yu, and L.~Zhang.
+On the asymptotic growth of the number of tree-child networks.
+\emph{European J. Combin.}, 93:103278, 2021.
+\href{https://doi.org/10.1016/j.ejc.2020.103278}{doi:10.1016/j.ejc.2020.103278}.
+\end{thebibliography}
+\end{document}

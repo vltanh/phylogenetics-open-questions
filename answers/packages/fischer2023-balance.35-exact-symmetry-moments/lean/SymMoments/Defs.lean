@@ -3,7 +3,7 @@ module
    commit 6d7b88a6a39edc263b0543400cf017fb90519945, Apache-2.0. -/
 public import Mathlib
 
-public noncomputable section
+@[expose] public noncomputable section
 namespace SymMoments
 open scoped BigOperators
 open Classical

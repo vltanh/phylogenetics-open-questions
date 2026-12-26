@@ -1,0 +1,272 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{Certified orienting leaves for sparse rooted neighbor joining}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+At one SRNJ centroid, assume a calibrated weighted backbone and
+a known absolute error bound for every queried least common
+ancestor depth. Each orienting leaf certifies a specific open
+descendant region under every permissible error. The regions are
+laminar. One probe of least cost for each maximal region is
+necessary and sufficient to certify every downward placement
+that any available probe can certify. With a budget of \(b\)
+probes and a prescribed insertion-location distribution, selecting
+the \(b\) regions of highest mass maximizes worst-case certified
+downward probability, including against adaptive selection.
+The selector uses the existing provider's one-pair query
+interface. A weighted example shows failure of nearest-distance
+selection under the same error bounds.
+\end{abstract}
+
+\section{Orientation at a rooted centroid}
+
+Zampinetti et al.~\cite{srnj} place each new leaf by recursively
+choosing one of the three components at a centroid of the current
+backbone. At each centroid, they select a leaf in each of the two
+child subtrees, then use the pair with greatest estimated LCA
+depth in the resulting triple to choose the next direction.
+This merge rule is the DLCA method of Gronau and Moran~\cite{dlca}.
+Section 2.2.2 and Section 3.4 examine random candidate pools,
+minimizing pair distance, maximizing estimated LCA depth, and
+cheap proxies. The analogous unrooted method of Kurt et
+al.~\cite[Section 3.2]{snj} samples close orienting leaves when
+forming quartets. The conclusion of the rooted paper asks how to
+improve orienting-leaf selection.
+
+Consider a fixed correctly resolved rooted backbone with positive
+edge lengths. Let \(h(v)\) be the depth of a vertex or point and
+let \(c\) be the centroid, with children in sides \(A\) and
+\(B\). A new leaf \(x\) is attached at an unknown interior
+point \(p\) of an old edge. Its pendant length can be arbitrary.
+For an available anchor leaf \(a\) below \(c\), the true
+root-to-LCA depth is
+\[
+   L_a(p)=h(\operatorname{lca}(p,a)).
+\]
+This is exactly the quantity in Eq.~(2) of~\cite{srnj}
+on the additive rooted metric. Let \(C=h(c)\). For a point in
+the child subtree containing \(a\), \(L_a(p)>C\).
+For a point in the other child subtree, \(L_a(p)=C\).
+For a point on the root side, \(L_a(p)<C\).
+These comparisons include points in the edges incident with \(c\).
+
+The search may query the estimate \(Y_a\) for any available
+anchor, with known bound \(|Y_a-L_a(p)|\le\varepsilon_a\).
+Assume finitely many anchors and \(\varepsilon_a>0\). The
+centroid depth is known for the optimality results. All claims
+of robustness are uniform over errors satisfying these bounds,
+which can be dependent and can vary with the actual attachment.
+The direction of a point is its true component at \(c\).
+A sound decision returns this direction or abstains for every
+possible point and permissible error.
+
+\section{Exact guard regions}
+
+There are two one-query certificates. If
+\(Y_a-\varepsilon_a>C\), route to the child side containing
+\(a\). If \(Y_a+\varepsilon_a<C\), route to the parent side.
+Both follow from the three cases above. Otherwise the query
+supplies neither certificate. In particular, a query at \(a\)
+guarantees the downward certificate throughout the region
+\[
+ U_a=\{p:L_a(p)>C+2\varepsilon_a\}.
+\tag{1}
+\]
+Let \(\tau_a=C+2\varepsilon_a\). When \(h(a)>\tau_a\),
+\(U_a\) consists of the points in the open descendant component
+of the path to \(a\) after cutting at depth \(\tau_a\).
+If \(\tau_a\) is a vertex depth, choose the outgoing component
+toward \(a\). With \(h(a)\le\tau_a\) the region is empty.
+These are laminar sets: two open descendant regions are disjoint
+or one contains the other. They can share a boundary excluded by
+the strict comparison.
+
+\begin{lemma}\label{lem:neutral}
+For any downward placement \(p\) outside the regions of all
+queried anchors, the transcript \(Y_a=C+\varepsilon_a\)
+is compatible with \(p\) and with a placement on the opposite
+child side. This holds even when the queries are chosen
+adaptively.
+\end{lemma}
+\begin{proof}
+At any queried anchor, \(C\le L_a(p)\le C+2\varepsilon_a\),
+so the given observation is allowed. In the opposite child
+direction choose an interior point on the edge out of \(c\)
+at depth \(C+\delta\), where \(\delta>0\) is at most
+\(2\min_a\varepsilon_a\) and less than the edge length.
+At that point every anchor has true score either \(C\) or
+\(C+\delta\). Hence the neutral transcript is identical.
+Since every reply is prescribed by the queried leaf, the same
+query choices occur along both realizations.
+\end{proof}
+
+\begin{theorem}\label{thm:cover}
+Let \(U_1,\ldots,U_g\) be the distinct nonempty maximal
+regions among the \(U_a\), and let an anchor have positive
+probe cost. To guarantee a sound decision at every downward
+point in their union under every allowed error, the minimum
+worst-case total cost is the sum over \(i\) of the cheapest
+probe with region \(U_i\). The minimum worst-case number of
+probes is \(g\).
+\end{theorem}
+\begin{proof}
+Probe one cheapest representative of each \(U_i\) and use
+the certificates. The true region of any detectable point
+is represented, and the certificate there is guaranteed.
+The procedure may stop on the first certificate.
+
+For the lower bound follow any deterministic policy along
+the neutral replies from Lemma~\ref{lem:neutral}. This
+transcript is feasible on a shallow placement by the same
+construction. If it queries no anchor with region exactly
+\(U_i\), every queried region that intersects \(U_i\) is a
+proper descendant region. Finitely many such regions leave
+an interior part of the first edge of \(U_i\) uncovered:
+their cut depths are strictly larger along that edge or they
+start farther down the subtree. A point there lies in
+\(U_i\) and in no queried region. The same transcript is
+possible in the opposite direction, so a sound policy must
+abstain on it. This contradicts guaranteed detection. Thus
+every maximal region is queried on this transcript.
+The argument applies to each fixed random seed of a
+randomized policy with the same uniform soundness and
+detection guarantees.
+\end{proof}
+
+\begin{theorem}\label{thm:budget}
+Let \(\mu\) be a prescribed probability distribution on
+downward attachment points. With at most \(b\) queries,
+the largest worst-case probability of giving a sound
+direction equals the sum of the \(b\) largest masses
+\(\mu(U_i)\), using all regions if fewer exist. This holds
+among adaptive and randomized policies that are sound for
+each realized sequence of choices.
+\end{theorem}
+\begin{proof}
+The nonadaptive plan that queries a representative of each
+of the \(b\) heaviest maximal regions attains their total
+mass for every error rule. For an upper bound fix the error
+rule, at each downward point \(p\), to return
+\[
+Y_a(p)=\max\{C+\varepsilon_a,L_a(p)-\varepsilon_a\}.
+\]
+Because \(L_a(p)\ge C\) on the two child directions, this
+rule is allowed. Its replies remain neutral until the first
+query with \(p\in U_a\). For fixed random choices, follow
+the neutral transcript and record the at most \(b\) queried
+regions. Any point outside their union produces the neutral
+transcript throughout, and by Lemma~\ref{lem:neutral} a
+sound decision cannot give a direction there. Each queried
+region is contained in a maximal region. Therefore the
+total mass on which a decision is possible is bounded by
+the sum of the \(b\) largest maximal masses. The error
+rule is independent of the policy's random choices, so
+averaging preserves the same upper bound.
+\end{proof}
+
+The same certificates remain sound if a known interval
+\([C_-,C_+]\) contains the true centroid depth. Replace
+the downward threshold by \(C_+\) and the upward one by
+\(C_-\). The optimality statements in
+Theorems~\ref{thm:cover} and~\ref{thm:budget} use the
+exact backbone depths. They make no assumption that
+the estimated copy-number distances in~\cite{srnj}
+come with such calibration.
+
+\section{Computing the panel and using it in SRNJ}
+
+For each anchor, find the unique edge with parent depth
+at most \(\tau_a\) and child depth above \(\tau_a\)
+on the path to the anchor. Ancestor jumps find that edge
+in logarithmic time after standard tree preprocessing.
+When several cuts lie on the same edge, the shallowest
+threshold gives the largest region, and ties retain
+the cheapest anchor. Traverse the two subtrees in root
+order and keep an edge with a retained cut only if
+no earlier cut dominates it. The retained regions are
+exactly the maximal ones. With finite target weights
+given by a list of attachment points, assign each point
+to its retained region, if any, and sort the sums.
+For \(n\) vertices, \(a\) anchors and \(q\) supplied
+points this takes \(O((n+a)\log n+q)\) elementary
+operations, including sorting the masses.
+
+The reference function queries \texttt{DistanceProvider.dist}
+for \((x,a)\) and uses its returned LCA depth. It can
+route the existing centroid recursion immediately on a
+certificate. Abstention leaves the choice of additional
+probes or the original orientation fallback to the caller.
+The pinned SRNJ implementation~\cite{software} builds its first merge on
+the largest off-diagonal LCA estimate and maps the two
+orienting-leaf choices to the two child neighbours.
+Its existing selector callback returns a pair only. To use
+abstention and the parent-side certificate, the caller
+uses the certified function at that decision point,
+before issuing the native triple query. The local method
+expects weighted backbone information supplied by the
+caller. If exact depths for the initial backbone are
+available, insertion splits one edge and adds one leaf,
+so only the new internal point and the new leaf need
+new heights. An exact LCA query between the new leaf
+and any old descendant on the lower half of the split
+edge supplies the new internal height.
+
+For a small example let \(C=1\). The first child is
+at depth \(5/4\) and has two leaves \(a,b\) at depths
+\(3/2,45/4\), respectively. The second child is leaf
+\(d\) at depth \(6\). Attach \(x\), of depth 5,
+on the edge toward \(b\) at depth 4. The exact
+pairwise distance from \(x\) to \(a\) is 4 and
+that to \(b\) is \(33/4\), so the min-distance
+selector takes \(a\). With all LCA error radii 1,
+the estimates \(Y_a=1/2,Y_d=1\) and
+\(\widehat L(a,d)=7/4\) are allowed. The native
+triple chooses the old pair and routes upward.
+The maximal region toward \(b\) selects \(b\);
+any allowed \(Y_b\) is at least 3 and certifies
+the correct child direction.
+
+\paragraph{Reproducibility and credits.}
+The package includes the exact rational solver and a finite
+test against every probe subset on 45 weighted trees. The
+tests also exercise the provider interface on the worked
+example. Vittorio Zampinetti, Harald Melin, Alva Hallin
+and Jens Lagergren posed the question. The-Anh Vu-Le
+directed the research. OpenAI Codex (GPT-6.2) assisted
+with source audit, proofs, code, checks and draft Lean targets.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{srnj}
+V. Zampinetti, H. Melin, A. Hallin and J. Lagergren.
+Scalable and robust phylogenetic tree reconstruction from
+copy-number data with Sparse Rooted Neighbor Joining.
+\emph{bioRxiv}, 2026.
+\href{https://doi.org/10.64898/2026.07.30.739152}{doi:10.64898/2026.07.30.739152}.
+\bibitem{dlca}
+I. Gronau and S. Moran.
+Neighbor joining algorithms for inferring phylogenies via LCA distances.
+\emph{Journal of Computational Biology} 14(1):1--15, 2007.
+\href{https://doi.org/10.1089/cmb.2006.0115}{doi:10.1089/cmb.2006.0115}.
+\bibitem{snj}
+S. Kurt, A. Bouchard-C\^ot\'e and J. Lagergren.
+Sparse Neighbor Joining: rapid phylogenetic inference using
+a sparse distance matrix.
+\emph{Bioinformatics} 40(12), btae701, 2024.
+\href{https://doi.org/10.1093/bioinformatics/btae701}{doi:10.1093/bioinformatics/btae701}.
+\bibitem{software}
+Lagergren Lab. \emph{srnj} source at commit
+\texttt{84dd7453ab2d66ae5c98ba361f34f279ccba97b5}.
+\href{https://github.com/Lagergren-Lab/srnj/tree/84dd7453ab2d66ae5c98ba361f34f279ccba97b5}{Source repository}.
+\end{thebibliography}
+\end{document}

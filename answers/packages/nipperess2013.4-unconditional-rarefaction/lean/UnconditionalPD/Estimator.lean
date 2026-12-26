@@ -1,6 +1,8 @@
 import UnconditionalPD.Probability
 import UnconditionalPD.Counting
 
+open scoped Classical
+
 namespace UnconditionalPD
 open Finset
 variable {I Ω E : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [DecidableEq Ω]

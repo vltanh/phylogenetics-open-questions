@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent rational hidden-state and inverse checks; not a Lean kernel run."""
+"""Independent rational hidden-state and inverse checks."""
 from fractions import Fraction as F
 from itertools import product
 from pathlib import Path

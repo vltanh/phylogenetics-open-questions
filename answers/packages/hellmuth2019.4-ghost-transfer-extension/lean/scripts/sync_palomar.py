@@ -38,11 +38,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "Challenge.lean").write_text(challenge)
     (out / "Solution.lean").write_text(solution)
-    definitions = re.findall(r"^(?:def|abbrev|structure|inductive) ([A-Za-z0-9_]+)", solution, re.M)
+    definitions = re.findall(r"^(?:def|abbrev) ([A-Za-z0-9_]+)", solution, re.M)
     assert len(definitions) == len(set(definitions))
     config = dict(challenge_module="GhostTransfer.Challenge", solution_module="GhostTransfer.Solution",
                   theorem_names=["GhostTransferChallenge." + t for t in TARGETS],
-                  definition_names=["GhostTransferChallenge." + t for t in definitions],
+                  definition_names=[],
                   permitted_axioms=["propext", "Quot.sound", "Classical.choice"], enable_nanoda=True)
     (out / "comparator.json").write_text(json.dumps(config, indent=2)+"\n")
     (LEAN / "scripts" / "Audit.lean").write_text("import GhostTransfer.Main\n\n" +

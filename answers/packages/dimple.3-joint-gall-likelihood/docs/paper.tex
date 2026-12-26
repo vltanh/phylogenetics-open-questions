@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Joint topology and inheritance scoring for a rooted gall}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+DIMPLE first assembles a backbone and then scores reticulation
+insertions. For an isolated rooted gall, we maximize a
+saturated, smoothed rooted-triplet pseudo-likelihood jointly
+over the hybrid port, the two parental orders and an
+inheritance grid. A subset dynamic program aggregates triples
+according to their first exit or their allocation across
+the two arms, and incorporates exact trinet constraints.
+The same states give a finite-length upper certificate for
+the unsmoothed multispecies network coalescent score.
+We also bound the loss from saturation and inheritance-grid
+discretization in the smoothed model. A four-taxon example
+quantifies the price of committing to a single optimal
+standalone tree before choosing the network.
+\end{abstract}
+
+\section{Joint candidate space}
+Guang et al.~\cite[Section 2.4.2 and Section 5]{dimple}
+construct a tree backbone from representative displayed
+trees and distances, then choose reticulation placements
+by log pseudo-likelihood. They propose joint inference of
+the two structures. Their Appendix B.2 fixes unit branch
+lengths when evaluating insertions and takes inheritance
+probabilities from the supplied subnetworks. We use the
+rooted-triplet product of Yu and Nakhleh~\cite[Methods]{yn}
+with nonnegative integer counts and the following restricted
+candidate space.
+
+Use one isolated rooted simple gall, with one taxon per exit,
+$|X|=n\ge3$. Choose the hybrid-descendant taxon $h\in X$
+and two ordered lists of the other taxa. One list attaches
+on each directed root-to-hybrid path, in root-to-hybrid order.
+A list may be empty. This represents every such resolution,
+with the two lists interchangeable if we simultaneously swap
+inheritance probabilities. Assign a probability $\gamma$ to
+the first parent of the hybrid and $1-\gamma$ to the other.
+It is enough to consider a finite set $\Gamma$ of values for
+$\gamma$. Both displayed trees and their possible backbones
+are determined by the candidate.
+
+For every triple $T$ of taxa let $c_T(u)$ count the observed
+rooted gene-tree triples with outgroup $u\in T$. Missing
+counts are zero. A binary rooted three-leaf gene tree is
+specified by its outgroup. Let $M=\sum_{T,u} c_T(u)$.
+We allow an optional required rooted trinet at selected
+triples. This is a hard feasibility predicate, evaluated
+on the topological restriction of the candidate under the
+standard lowest-stable-ancestor convention.
+
+\section{Triplet probability and local patterns}
+Choose a displayed tree by selecting the hybrid parent,
+and let $o_0(T)$ and $o_1(T)$ denote its two possible
+outgroups on $T$. The saturated match mass for $u$ is
+\[
+ r_T(u)=\gamma\mathbf1_{u=o_0(T)}+
+           (1-\gamma)\mathbf1_{u=o_1(T)} .
+\]
+For $0<\epsilon\le1$, score the triplet using
+$q_\infty(u\mid T)=\epsilon/3+(1-\epsilon)r_T(u)$.
+The pseudo-likelihood is the product of
+$q_\infty(u\mid T)^{c_T(u)}$ and the indicators of required
+trinets. Smoothing amounts to an independent uniform
+error in the recorded outgroup with probability $\epsilon$.
+It gives finite log scores on feasible candidates.
+
+Under finite-length MSNC, a triple without $h$ never enters
+the hybrid. If $h$ is present, precisely one lineage enters
+it. By conditioning on the selected hybrid parent, the
+finite-length probability for the triple is a mixture of
+the tree-coalescent probabilities for the two displays with
+their induced branch lengths. This argument uses one sampled
+lineage per taxon and no additional sampled taxa below the
+hybrid. It does not make an equivalence claim based on displayed
+trees for general networks or sample configurations.
+
+\begin{lemma}[Local scoring patterns]\label{lem:patterns}
+The ordered pair of displayed outgroups and the rooted trinet
+are functions of the following data.
+\begin{enumerate}
+\item For three ordinary taxa in a single arm, the first
+of the three exits is the outgroup in both displays.
+\item For three ordinary taxa split between arms, the unique
+one on its arm is the outgroup in both displays.
+\item For $h$ and two ordinary taxa on the same arm,
+their earlier exit is the outgroup when that arm is chosen
+and $h$ is the outgroup when the other arm is chosen.
+\item For $h$ and two ordinary taxa on opposite arms, the
+ordinary taxon on the unchosen arm is the outgroup.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Deleting one of the two hybrid-parent arcs puts the hybrid
+leaf below all the ordinary exits on the chosen arm.
+On each arm, the first retained exit separates before all
+later exits. Opposite arms separate at the root. This gives
+the displayed outgroups listed above. If $h$ is absent,
+the trinet is the rooted tree specified by the common
+outgroup. If $h$ is present, both hybrid paths survive and
+their ordered retained exits are exactly the two filtered
+arms. The filtered lists give the root-preserving trinet.
+\end{proof}
+
+Optional exact selected restrictions can be reduced to trinet
+constraints when the observations are recoverable rooted binary
+level-at-most-one networks and use this restriction convention.
+A restriction of a gall is a gall or a tree. Extracting all
+trinets on the selected labels from the given smaller network
+enforces its exact topology, by transitivity of rooted
+restriction and full trinet encoding for this
+class~\cite{trinet,gallcoverage}. Handle observations on one
+or two labels directly. For two labels there is one
+topological shape for any specified $h$ included in that
+pair, and a tree otherwise. Conflicting trinet requirements
+have no feasible solution in this branch of the search.
+
+\section{Exact joint search}
+The same optimization works for arbitrary nonnegative local
+triple factors with the pattern dependence in
+Lemma~\ref{lem:patterns}. Fix $h,\gamma$. For arm $p$ and
+subset $S$ of ordinary taxa, let $A_p(S)$ be the best product
+of all factors entirely in that arm, including triples with
+$h$ and two exits of the arm. Start with $A_p(\varnothing)=1$.
+For an ordinary exit $a\in S$ let $F_p(a,S-a)$ be the product
+of all factors involving $a$ and two distinct exits of
+$S-a$, or involving $h,a$ and one exit of $S-a$. Use the
+patterns with $a$ first. Then
+\[
+ A_p(S)=\max_{a\in S} \{ F_p(a,S-a)A_p(S-a)\}.
+\]
+For a split $S\mid(X-\{h\})\setminus S$ compute
+$C(S)$, the product of the cross-arm factors, with the two
+split-only patterns of Lemma~\ref{lem:patterns}.
+
+\begin{theorem}[Joint arm and hybrid optimum]\label{thm:optimal}
+For the rooted simple gall candidate space the maximum is
+\[
+ \max_{h,\,\gamma\in\Gamma,\,S\subseteq X\setminus\{h\}}
+ C(S) A_0(S) A_1((X\setminus\{h\})\setminus S).
+\]
+There is an exact algorithm costing
+$O(|\Gamma|n^4 2^n)$ arithmetic operations after compiling
+the local factor tables. It returns the hybrid taxon,
+inheritance parameter and both arm orders.
+\end{theorem}
+\begin{proof}
+The first exit charges exactly the factors that involve it
+and have other ordinary exits in the same arm. Removing it
+leaves the remaining factors unchanged. The recurrence
+therefore accounts for all within-arm triples, once each.
+All cross-arm factors depend on the split alone.
+Multiplying the optimal arm products and $C(S)$ accounts for
+every factor, and the candidate parametrization covers all
+rooted simple galls. The optimizing first exits and split
+allow recovery of the actual network. A zero product
+denotes infeasibility for the smoothed saturation score
+since every allowed triplet probability is positive.
+
+For fixed $h,\gamma$, there are $2^{n-1}$ subsets and at
+most $n-1$ first-exit choices at each subset. Computing
+each first-exit product takes $O(n^2)$ factor operations.
+The split costs take $O(n^3)$ operations per subset.
+Evaluate successive $h,\gamma$ pairs separately, keeping
+only the best decoded candidate. For rational probabilities
+and integer counts the products and comparisons are exact
+using rational arithmetic. Bit lengths depend on the
+counts and input precision; the stated bound counts
+arithmetic operations on the factor table.
+\end{proof}
+
+\paragraph{An obstruction to choosing a backbone first.}
+Let $X=\{0,1,2,3\}$ and use $\epsilon=1/10$ and
+$\gamma=1/2$. The observed outgroup counts are in order of
+the increasing taxon labels within each triple:
+\[
+\begin{array}{c|rrr}
+ T & \multicolumn{3}{c}{\text{counts}}\\\hline
+ 012 &3&2&1\\
+ 013 &4&2&1\\
+ 023 &1&5&3\\
+ 123 &4&5&1
+\end{array}
+\]
+There are 15 rooted binary trees on four taxa. Their
+standalone products increase with total outgroup match
+count, since the three-entry distribution has a fixed
+matched probability and a fixed mismatched probability.
+The unique best standalone tree has outgroups
+$(2,0,2,2)$ on the displayed triple order, with 15 matches.
+Fixing it as one of the two displays excludes the global
+joint optimum. The unrestricted optimum has $h=3$, arms
+$(1)$ and $(2,0)$, and counts $(7,23,2)$ assigned to
+zero, one or two matching displays. The best network
+forced to display the standalone optimum has $h=1$,
+arms $()$ and $(2,0,3)$ and counts $(9,18,5)$ in
+the same three categories. The associated probabilities
+are $1/30,29/60,14/15$. The likelihood ratio is
+$20511149/702464$, approximately $29.2$.
+The independent verifier enumerates all ordered gall
+candidates for this small example. This is a fixed-backbone
+restriction of the joint score, while DIMPLE's implemented
+backbone uses overlapping neighbour joining.
+
+\section{Finite branch lengths and continuous inheritance}
+Suppose every internal branch of each induced displayed
+three-taxon tree is at least $L$ coalescent units.
+This holds if each input edge has length at least $L$,
+because suppression replaces a series path by its sum.
+For an ordinary three-taxon species tree with internal
+length $t$, the gene-tree probabilities are
+$1-2e^{-t}/3$ for the matching outgroup and $e^{-t}/3$
+for each alternative. This follows by evaluating whether
+the two lineages coalesce before reaching the common
+ancestor of all three.
+
+\begin{theorem}[Finite-length upper envelope]\label{thm:finite}
+Let $\eta\in(0,1]$ bound $e^{-L}$ from above. In the
+unsmoothed finite-length model the outgroup probability
+is at most
+\[
+ q_{\mathrm{up}}(u\mid T)=r_T(u)+
+                  \frac{\eta}{3}(1-r_T(u)).
+\]
+Its smoothed analogue is
+$\epsilon/3+(1-\epsilon)q_{\mathrm{up}}(u\mid T)$.
+Maximizing the upper products by
+Theorem~\ref{thm:optimal} gives a global upper bound
+for the true finite-length maximum on the same
+topologies and inheritance grid.
+An evaluated feasible candidate gives a lower bound.
+\end{theorem}
+\begin{proof}
+The displays whose outgroup matches $u$ contribute at
+most their total weight $r_T(u)$. Each other display
+contributes at most $\eta/3$ times its weight. The
+joint product inequality follows from nonnegative
+counts and a common feasible class. The upper envelope
+has the same pattern dependence as the saturated
+table, so the same recurrence maximizes it. The table
+is an upper bound and need not itself be a probability
+distribution. For the unit-edge scoring convention,
+one can use the rational choice $\eta=3/8$.
+\end{proof}
+
+\begin{theorem}[Uniform finite-length and grid errors]\label{thm:gap}
+Let $0<\epsilon\le1$ and
+$E=2M(1-\epsilon)e^{-L}/\epsilon$.
+For every topology and inheritance parameter the
+smoothed finite-length and saturation log scores differ
+by at most $E$. If the inheritance interval endpoints
+are in $\Gamma$ and the largest grid spacing is
+$\Delta$, the saturated grid optimizer has
+finite-length log score at most
+\[
+ 2E+\frac{9M(1-\epsilon)^2}{8\epsilon^2}\Delta^2
+\]
+below the finite-length continuous-inheritance supremum
+over the same candidate topologies and length bounds.
+The evaluated optimizer may use any prescribed lengths
+respecting those bounds.
+\end{theorem}
+\begin{proof}
+For each display, the largest absolute probability
+difference from saturation is $2e^{-L}/3$. This bounds
+the difference of the mixture. Smoothing multiplies it
+by $1-\epsilon$ and bounds the probability below by
+$\epsilon/3$. The mean value estimate for $\log$
+gives $E$ after weighting and summing all counts.
+
+For each fixed topology the saturated smoothed
+probabilities are positive affine functions of
+$\gamma$ with absolute slope at most $1-\epsilon$.
+Its log score has absolute second derivative at most
+$9M(1-\epsilon)^2/\epsilon^2$. The best
+inheritance endpoint belongs to the grid if optimal.
+Otherwise an interior optimum has derivative
+zero, and a grid point within $\Delta/2$ loses
+at most that second derivative bound times
+$\Delta^2/8$. The estimate is uniform over the
+topologies. Passing to the finite-length score on
+both sides costs $2E$.
+\end{proof}
+
+\paragraph{Scope and checks.}
+The algorithm optimizes inside a fixed one-gall region
+with one representative per exit. It considers all
+topological arms and hybrid positions within that domain.
+Simultaneous changes to the tree of blobs, inference
+with several sampled descendants of one hybrid and
+unrestricted higher-level blobs require different
+arguments. The finite upper envelope also applies
+without smoothing and to the native unit-edge candidate
+class under the one-gall and sample assumptions.
+
+Independent checks evaluate literal displayed trees and
+rooted LCAs, enumerate network candidates and test the
+finite-length probability and log inequalities. Guang et
+al.\ posed the question. The-Anh Vu-Le directed the work.
+OpenAI Codex drafted the paper, reference, checks and
+Lean source.
+
+\begin{thebibliography}{9}
+\bibitem{dimple}
+Z. Guang, N. Sapoval, Z. Yan, M. Kessler and L. Nakhleh.
+DIMPLE: A tree-guided divide-and-conquer framework for
+ILS-aware phylogenetic network inference on large-scale data.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.12.758494}{doi:10.64898/2026.10.12.758494}.
+
+\bibitem{yn}
+Y. Yu and L. Nakhleh.
+A maximum pseudo-likelihood approach for phylogenetic networks.
+\emph{BMC Genomics} 16(Suppl 10), S10, 2015.
+\href{https://doi.org/10.1186/1471-2164-16-S10-S10}{doi:10.1186/1471-2164-16-S10-S10}.
+
+\bibitem{trinet}
+L. van Iersel and V. Moulton.
+Trinets encode tree-child and level-2 phylogenetic networks.
+\emph{Journal of Mathematical Biology} 68, 1707--1729, 2014.
+\href{https://arxiv.org/abs/1210.0362}{arXiv:1210.0362}.
+
+\bibitem{gallcoverage}
+T.-A. Vu-Le.
+Which selected subnetworks identify a rooted network?
+Research draft, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1853}{DIMPLE.1 package}.
+\end{thebibliography}
+\end{document}

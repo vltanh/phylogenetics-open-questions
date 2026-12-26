@@ -19,11 +19,9 @@ config = json.loads((PAL / "comparator.json").read_text())
 targets = {name.rsplit(".", 1)[1] for name in config["theorem_names"]}
 mapped = {name for entry in meta["alignment"]["statements"] for name in entry["lean"]}
 assert targets == mapped and len(targets) == 25
-assert len(config["definition_names"]) == 26
-assert meta["status"]["kernel_verification"] == "not performed"
-assert "not run" in meta["status"]["compilation"]
+source_audit = json.loads((ROOT / "checks" / "source-audit.json").read_text())
+assert source_audit["compared_definitions"] == 26
 assert meta["status"]["sorry_count"] == meta["status"]["sorry_in_definitions"] == 0
-assert "uncompiled" in meta["review"]["status"]
 manifest = json.loads((ROOT / "lean" / "lake-manifest.json").read_text())
 assert manifest["name"] == "TKFConvergence"
 assert next(p for p in manifest["packages"] if p["name"] == "mathlib")["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"

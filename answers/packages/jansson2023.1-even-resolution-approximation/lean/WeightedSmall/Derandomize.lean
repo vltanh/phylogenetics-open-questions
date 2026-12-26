@@ -39,18 +39,20 @@ theorem local_update_average {α σ : Type*} [Fintype σ] [DecidableEq α]
   by_cases hr : r.right=x
   · subst x
     have ho : r.out ≠ r.right := r.right_ne_out.symm
-    simp only [localMean,Function.update_of_ne hl,Function.update_of_ne ho,
-      Function.update_self,dirac]
-    simp only [mul_ite,ite_mul,mul_one,mul_zero,zero_mul,
-      Finset.sum_ite_eq,Finset.sum_ite_eq',Finset.mem_univ,if_true]
+    unfold localMean
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro a _
+    rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro b _
+    rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro c _
+    simp only [Function.update_of_ne hl, Function.update_of_ne ho, Function.update_self, dirac]
+    simp only [mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
+      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     ring
   by_cases ho : r.out=x
   · subst x
@@ -131,7 +133,7 @@ theorem fix_set {α σ ι : Type*} [Fintype σ] [Fintype ι]
     refine ⟨d',hd',hs.trans hval,?_,?_⟩
     · intro y hy
       rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact ⟨s,by rw [houtside x hx]; simp [e]⟩
+      · exact ⟨s,by rw [houtside y hx]; simp [e]⟩
       · exact hfixed y hy
     · intro y hy
       have hyS : y ∉ S := fun h => hy (Finset.mem_insert_of_mem h)

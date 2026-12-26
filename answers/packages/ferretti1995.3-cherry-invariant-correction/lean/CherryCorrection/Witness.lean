@@ -81,9 +81,8 @@ theorem coordinate_le_one (F : Spectrum ℝ) (hF : PositiveNormalized F) (i j : 
   have hrow : F i j ≤ ∑ k, F i k :=
     Finset.single_le_sum (fun k _ => le_of_lt (hF.1 i k)) (Finset.mem_univ j)
   have hall : (∑ k, F i k) ≤ total F := by
-    exact Finset.single_le_sum (f := fun k : Fin 4 => ∑ l, F k l)
-      (fun k _ => Finset.sum_nonneg (fun l _ => le_of_lt (hF.1 k l)))
-      (Finset.mem_univ i)
+    exact Finset.single_le_sum (f := fun k => ∑ l, F k l)
+      (fun k _ => Finset.sum_nonneg (fun l _ => le_of_lt (hF.1 k l))) (Finset.mem_univ i)
   rw [hF.2] at hall
   exact hrow.trans hall
 

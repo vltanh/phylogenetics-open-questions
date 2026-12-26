@@ -25,34 +25,34 @@ noncomputable def relaxedScore {ι α : Type*} [Fintype ι] [Nonempty ι]
   contextScore c (envelope g)
 
 /-- Jukes--Cantor transition with total substitution probability 3/8. -/
-def K (a b : State) : ℝ := if a = b then 5 / 8 else 1 / 8
+noncomputable def K (a b : State) : ℝ := if a = b then 5 / 8 else 1 / 8
 
 /-- Instantaneous transfer, exactly as in the source model. -/
 def identityChannel (a b : State) : ℝ := if a = b then 1 else 0
 
 /-- `false` selects the vertical edge y -> h; `true` selects x -> h. -/
-def inheritance (s : Bool) : ℝ := if s then 14 / 39 else 25 / 39
+noncomputable def inheritance (s : Bool) : ℝ := if s then 14 / 39 else 25 / 39
 
 /--
 Actual ancestral-state sum on the three-leaf gall. Its arcs are
 v->x, v->y, x->A, y->B, y->h, x->h, h->C. Observations are A=C=0, B=1.
 All ordinary arcs use K. The transfer x->h uses identityChannel.
 -/
-def gall (s : Bool) (v : State) : ℝ :=
+noncomputable def gall (s : Bool) (v : State) : ℝ :=
   ∑ x : State, ∑ y : State, ∑ h : State,
     K v x * K v y * K x 0 * K y 1 *
       (if s then identityChannel x h else K y h) * K h 0
 
-def weightedGall (s : Bool) (v : State) : ℝ := inheritance s * gall s v
+noncomputable def weightedGall (s : Bool) (v : State) : ℝ := inheritance s * gall s v
 
-def stem (f : Message) (a : State) : ℝ := ∑ b, K a b * f b
+noncomputable def stem (f : Message) (a : State) : ℝ := ∑ b, K a b * f b
 
-def mean (f : Message) : ℝ := (∑ a, f a) / 4
+noncomputable def mean (f : Message) : ℝ := (∑ a, f a) / 4
 
-def localUpper (v : State) : ℝ := max (weightedGall false v) (weightedGall true v)
+noncomputable def localUpper (v : State) : ℝ := max (weightedGall false v) (weightedGall true v)
 
 /-- Exact uniform multiplicative gap after one ordinary incoming edge. -/
-def amplification : ℝ := 8295 / 8176
+noncomputable def amplification : ℝ := 8295 / 8176
 
 /-- A full binary scaffold. Each bud is replaced by one copy of the gall. -/
 inductive Scaffold where
@@ -86,11 +86,11 @@ instance planFintype : (t : Scaffold) → Fintype (Plan t)
 Message across an incoming ordinary edge. At the root this edge is virtual:
 the uniform root distribution makes its removal leave `mean` unchanged.
 -/
-def eval : (t : Scaffold) → Plan t → Message
+noncomputable def eval : (t : Scaffold) → Plan t → Message
   | .bud, s => stem (weightedGall s)
   | .fork l r, s => stem (fun a => eval l s.1 a * eval r s.2 a)
 
-def upper : Scaffold → Message
+noncomputable def upper : Scaffold → Message
   | .bud => stem localUpper
   | .fork l r => stem (fun a => upper l a * upper r a)
 
@@ -300,13 +300,13 @@ theorem jc_stem_factor :
 /- END TARGET -/
 
 theorem eval_nonneg (t : Scaffold) (s : Plan t) (a : State) : 0 ≤ eval t s a := by
-  induction t generalizing s a with
+  induction t generalizing a with
   | bud => exact stem_nonneg _ (weightedGall_nonneg s) a
   | fork l r hl hr =>
       exact stem_nonneg _ (fun b => mul_nonneg (hl s.1 b) (hr s.2 b)) a
 
 theorem eval_pos (t : Scaffold) (s : Plan t) (a : State) : 0 < eval t s a := by
-  induction t generalizing s a with
+  induction t generalizing a with
   | bud => exact stem_pos _ (weightedGall_pos s) a
   | fork l r hl hr =>
       exact stem_pos _ (fun b => mul_pos (hl s.1 b) (hr s.2 b)) a
@@ -335,7 +335,7 @@ theorem scaffold_amplification (t : Scaffold) :
   have hp : ∀ s : Plan t, ∀ a : State,
       amplification ^ t.buds * eval t s a ≤ upper t a := by
     induction t with
-    | bud => simpa [Scaffold.buds, eval, upper] using jc_stem_factor.2.1
+    | bud => simpa only [Scaffold.buds, pow_one, eval, upper, Plan] using jc_stem_factor.2.1
     | fork l r hl hr =>
         intro s a
         have hmul : ∀ b,

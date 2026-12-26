@@ -4,17 +4,19 @@ open scoped BigOperators
 namespace RootingSamples
 -- BEGIN SHARED DEFINITIONS
 
-def Small (X Y r : ℝ) : ℝ := X * Y ^ 3 * (6 - r) / 90
-def Common (X Y r : ℝ) : ℝ := X / 3 - X * Y / 3 + Small X Y r
-def Major (X Y r : ℝ) : ℝ :=
+universe u
+
+noncomputable def Small (X Y r : ℝ) : ℝ := X * Y ^ 3 * (6 - r) / 90
+noncomputable def Common (X Y r : ℝ) : ℝ := X / 3 - X * Y / 3 + Small X Y r
+noncomputable def Major (X Y r : ℝ) : ℝ :=
   1 - 2 * X / 3 - 2 * Y / 3 + X * Y / 3 + Small X Y r
-def Low (X Y r : ℝ) : ℝ := X * Y / 6 - X * Y ^ 3 * (9 + r) / 90
-def High (X Y r : ℝ) : ℝ := Low X Y r + Y * (1 - X) / 3
-def Gap (X Y r : ℝ) : ℝ := X * Y ^ 3 * r / 18
+noncomputable def Low (X Y r : ℝ) : ℝ := X * Y / 6 - X * Y ^ 3 * (9 + r) / 90
+noncomputable def High (X Y r : ℝ) : ℝ := Low X Y r + Y * (1 - X) / 3
+noncomputable def Gap (X Y r : ℝ) : ℝ := X * Y ^ 3 * r / 18
 def Signal (X Y r : ℝ) : ℝ := X * Y ^ 5 * r ^ 2
 
 /-- The order is ADR Table 5, with zero-based indices in Lean. -/
-def leftLaw (X Y r : ℝ) : Fin 15 → ℝ :=
+noncomputable def leftLaw (X Y r : ℝ) : Fin 15 → ℝ :=
   ![Major X Y r, High X Y r, High X Y r + Gap X Y r,
     Common X Y r, Low X Y r, Low X Y r + Gap X Y r,
     Small X Y r, Small X Y r, Low X Y r + Gap X Y r,
@@ -28,7 +30,7 @@ def rootSwap : Fin 15 ≃ Fin 15 where
   left_inv i := by fin_cases i <;> rfl
   right_inv i := by fin_cases i <;> rfl
 
-def rightLaw (X Y r : ℝ) (i : Fin 15) : ℝ := leftLaw X Y r (rootSwap i)
+noncomputable def rightLaw (X Y r : ℝ) (i : Fin 15) : ℝ := leftLaw X Y r (rootSwap i)
 
 def Valid (X Y r : ℝ) : Prop :=
   0 < X ∧ X ≤ 1 ∧ 0 < Y ∧ Y ≤ 1 ∧ 0 < r ∧ r ≤ 1
@@ -36,10 +38,10 @@ def Valid (X Y r : ℝ) : Prop :=
 def Distribution {α : Type*} [Fintype α] (p : α → ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
 
-def Affinity {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ :=
+noncomputable def Affinity {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ :=
   ∑ i, Real.sqrt (p i) * Real.sqrt (q i)
 
-def Deficit (X Y r : ℝ) : ℝ :=
+noncomputable def Deficit (X Y r : ℝ) : ℝ :=
   (Real.sqrt (High X Y r + Gap X Y r) - Real.sqrt (High X Y r)) ^ 2 +
   2 * (Real.sqrt (Low X Y r + Gap X Y r) - Real.sqrt (Low X Y r)) ^ 2
 
@@ -52,7 +54,7 @@ def RightError {α : Type*} [Fintype α] (q t : α → ℝ) : ℝ :=
   ∑ i, q i * (1 - t i)
 def WorstError {α : Type*} [Fintype α] (p q t : α → ℝ) : ℝ :=
   max (LeftError p t) (RightError q t)
-def BayesError {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ :=
+noncomputable def BayesError {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ :=
   (∑ i, min (p i) (q i)) / 2
 
 /-- The symmetric likelihood-ratio test, randomized fairly at ties. -/
@@ -60,7 +62,7 @@ noncomputable def likelihoodTest {α : Type*} (p q : α → ℝ) (i : α) : ℝ 
   if p i < q i then 1 else if q i < p i then 0 else 1 / 2
 
 /-- A length-indexed full sequence of observations, retaining their order. -/
-def Sample (α : Type*) : ℕ → Type _
+def Sample (α : Type u) : ℕ → Type u
   | 0 => PUnit
   | n + 1 => α × Sample α n
 
@@ -104,11 +106,11 @@ def ternaryLaw (a b c : ℝ) : Fin 3 → ℝ := ![a, b, c]
 /-- Plus: ADR cells 6 and 9; minus: cells 5 and 12; neutral: every other cell. -/
 def signProjection : Fin 15 → Fin 3 := ![2, 2, 2, 2, 1, 0, 2, 2, 0, 2, 2, 1, 2, 2, 2]
 
-def signedLeft (X Y r : ℝ) : Fin 3 → ℝ :=
+noncomputable def signedLeft (X Y r : ℝ) : Fin 3 → ℝ :=
   ternaryLaw (2 * (Low X Y r + Gap X Y r)) (2 * Low X Y r)
     (1 - 4 * Low X Y r - 2 * Gap X Y r)
 
-def signedRight (X Y r : ℝ) : Fin 3 → ℝ :=
+noncomputable def signedRight (X Y r : ℝ) : Fin 3 → ℝ :=
   ternaryLaw (2 * Low X Y r) (2 * (Low X Y r + Gap X Y r))
     (1 - 4 * Low X Y r - 2 * Gap X Y r)
 
@@ -131,10 +133,10 @@ noncomputable def signTest (m : ℕ) (w : Sample (Fin 3) m) : ℝ :=
 open MeasureTheory
 
 /-- Rate of the first merger when there are `n + 3` lineages. -/
-def CollapseRate (n : ℕ) : ℝ := ((n : ℝ) + 3) * ((n : ℝ) + 2) / 2
+noncomputable def CollapseRate (n : ℕ) : ℝ := ((n : ℝ) + 3) * ((n : ℝ) + 2) / 2
 
 /-- The exponential-tail coefficient for `n + 2` entering lineages. -/
-def CollapseCoeff (n : ℕ) : ℝ := 3 * ((n : ℝ) + 1) / ((n : ℝ) + 3)
+noncomputable def CollapseCoeff (n : ℕ) : ℝ := 3 * ((n : ℝ) + 1) / ((n : ℝ) + 3)
 
 /-- Exact first-holding-time input for the Kingman survival probabilities.
 No collapse bound or statistical conclusion is included in these hypotheses. -/

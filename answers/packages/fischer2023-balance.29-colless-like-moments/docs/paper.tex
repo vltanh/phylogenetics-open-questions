@@ -23,7 +23,7 @@ dissimilarity in the worst case; the algorithm attains that bound.
 \section{The binary reduction and published recurrences}
 The fact sheet in Fischer et al.\ \cite[Ch.~16, p.~175]{survey}
 asks for the expected value and variance of the family introduced
-by Mir, Rosselló and Rotger \cite{mir} under Yule and uniform sampling.
+by Mir, Rotger and Rosselló \cite{mir} under Yule and uniform sampling.
 The models in Chapter~3 of \cite{survey} are rooted, binary and
 leaf-labelled. The uniform law is PDA (uniform on labelled topologies).
 For a symmetric dissimilarity \(D\) that is nonnegative and vanishes
@@ -84,7 +84,7 @@ individual clade probabilities by \(\binom nk\):
 \[
  A_Y(n,k)=\begin{cases}1&k=n,\\2n/[k(k+1)]&k<n,\end{cases}
  \qquad
- A_U(n,k)=\binom nk\frac{\phi(k)\phi(n-k+1)}{\phi(n)},.
+ A_U(n,k)=\binom nk\frac{\phi(k)\phi(n-k+1)}{\phi(n)}.
 \]
 Here \(\phi(k)=(2k-3)!!\) and \(\phi(1)=1\). The PDA formula also follows by contracting the specified clade and
 choosing its internal topology independently. Set
@@ -164,21 +164,42 @@ No deterministic exact oracle algorithm can terminate on the baseline
 without querying each of these pairs. This proves the lower bound.
 \end{proof}
 
-\paragraph{Exact checks.}
-For absolute, squared and nonscale-invariant rational split tolls we
-weighted all plane trees through ten leaves under both laws. Both
-moment formulas agree with enumeration. The clade sums agree with the
-recursions through fifty leaves, with exactly 600 unequal pairs for
-each run. Every single-coordinate perturbation changes the mean at
-the target size for both laws through fourteen leaves.
+\section{Daughter-count covariance}
+Bauman and Rosenberg \cite[Theorem 5.11, Eqs.~(5.22)--(5.25)]{br}
+give the Yule means and covariances of the daughter counts. If
+\(a(i,j)=t(i,j)\) is the coefficient vector, the variance is
+\(a^{\mathsf T}\Sigma a\), where \(\Sigma\) is their covariance matrix.
+The printed off-diagonal range in Eq.~(6.5) repeats some diagonal
+entries and omits some distinct pairs. With four leaves and just the
+coefficient at \((1,3)\) equal to one, the statistic is the indicator of
+a \((1,3)\) root split. Its variance is \(2/9\); the printed expression
+gives \(2/3\). The full quadratic form includes each covariance entry
+once for each ordered pair of addresses.
+
+\section{Lean formalization}
+The Lean model assigns unit weight to each plane shape under PDA and
+counts ranked histories under Yule. It proves that these normalizers
+are Catalan numbers and factorials respectively. Under Yule, a prefix
+sum solves the clade-count recurrence. Under PDA, cutting at a marked
+clade gives a plane tree with a marked leaf and an independently chosen
+subtree. The corresponding bijection gives
+\((n-k+1)C_{k-1}C_{n-k}/C_{n-1}\), which equals the stated PDA count.
+The library proves all eleven original statements, including the
+closed clade sums, the two variance bounds and the queries that
+determine the mean. The oracle proof in the manuscript applies this last
+statement to deterministic adaptive queries on lists of any length.
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the
+arguments, implementation and Lean formalization.
+
 \begin{thebibliography}{9}
 \bibitem{survey} M.~Fischer et al. \emph{Tree Balance Indices} (2023),
 \href{https://doi.org/10.1007/978-3-031-39800-1_16}{Chapter 16}.
-\bibitem{mir} A.~Mir, F.~Rosselló and L.~Rotger.
+\bibitem{mir} A.~Mir, L.~Rotger and F.~Rosselló.
 \href{https://doi.org/10.1371/journal.pone.0203401}{Sound
 Colless-like balance indices for multifurcating trees}, PLOS ONE (2018).
 \bibitem{thesis} T.~Martínez Coronado.
-\href{https://portalinvestigacio.uib.es/documentos/618a15fb284ce15c8f46422f}
+\href{https://repositori.uib.cat/items/a6cef9fb-3c0f-44ff-83fd-93c675fb5708}
 {New results on old and new balance indices}. Doctoral thesis,
 Universitat de les Illes Balears, 2020 (defended 2021).
 \bibitem{qc} T.~M.~Coronado et al.

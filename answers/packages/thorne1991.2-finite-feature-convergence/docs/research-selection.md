@@ -1,6 +1,6 @@
 # Research selection and scope
 
-Research date: 2026-11-29. Catalogue: [questions.tsv](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv). This note records selection decisions; it is not a claim that the catalogue's remaining rows are unsolved in the literature.
+Research date: 2026-11-29. Catalogue: [thorne1991.2](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/thorne1991.2.json). This note records selection decisions; it is not a claim that the catalogue's remaining rows are unsolved in the literature.
 
 ## Excluding previous attempts
 
@@ -28,7 +28,7 @@ The guarantee applies to exact global fixed-alignment fits on the stated paramet
 
 The younger `maiolo2018.1` track was pursued in parallel because its length-search heuristic admitted a direct practical question: when can a dynamic program safely stop? Its concrete positive-rate PIP family and certificate have immediate algorithmic consequences. Keeping that work in a separate directory and PR preserves the distinct questions and proof obligations.
 
-Three other tracks were stopped after bounded work: `thorne1991.5` overlapped substantial published confidence-set and graph-representation work; `chindelevitch2006.1` lacked a valid unit-cost binary-tree hardness gadget; and `chindelevitch2006.2` produced only exploratory small nonintegrality, with no broad approximation theorem. [checkpoint.md](checkpoint.md) records the sources, observations, and unresolved obstacles. No resolution is claimed for those questions.
+Three other tracks were stopped after bounded work: `thorne1991.5` overlapped substantial published confidence-set and graph-representation work; `chindelevitch2006.1` lacked a valid unit-cost binary-tree hardness gadget; and `chindelevitch2006.2` produced only exploratory small nonintegrality, with no broad approximation theorem. No resolution is claimed for those questions.
 
 ## Review boundary
 

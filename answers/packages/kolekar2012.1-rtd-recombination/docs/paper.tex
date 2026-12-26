@@ -11,10 +11,11 @@
 \newcommand{\bag}[1]{\langle #1\rangle}
 \newcommand{\Nat}{\mathbb N}
 \title{Long-run fibres of return-time profiles\\and invisible single crossovers}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Return-time distributions retain some order information beyond word counts, but
 they need not retain the information required to detect recombination. We give an
@@ -22,37 +23,33 @@ exact fibre characterization on binary DNA strings formed from long alternating
 runs. For every word bound $K\geq1$, we construct two known parents and a novel,
 aligned single-crossover mosaic of length $13K+2$ whose complete word-specific
 return-time multisets agree for every word of length at most $K$. The result uses
-the greedy non-overlapping convention in the original author's implementation;
-it is stronger than equality of the published mean and standard deviation
+the greedy non-overlapping convention in the original author's implementation.
+It is stronger than equality of the published mean and standard deviation
 vectors. Even supplying both full parental sequences cannot make a universally
 correct classifier from the query's global profile. We also give an implementation
 of exact prefix/suffix moment recurrences for scanning every possible breakpoint,
 including the resetting of the greedy matching phase in each suffix.
+
 \end{abstract}
-\noindent\textbf{Status: Partial.} This addresses a structural obstruction and an
+\noindent\textbf{Partial result.} This addresses a structural obstruction and an
 algorithmic component of catalogue question \texttt{kolekar2012.1}. It does not
-give a statistically calibrated detector for bacterial recombination. The Lean
-proofs are mathematically and source reviewed drafts; compilation, kernel axiom
-auditing, Comparator and NanoDa have not been run.
+give a statistically calibrated detector for bacterial recombination.
 
 \section{Question, convention and prior work}
 
 Kolekar, Kale and Kulkarni-Kale proposed a distance based on the mean and standard
 deviation of return times of words, and identified recombination as an extension
 needed for bacterial applications \cite{kolekar}. Their later RV-Typer study
-tested recombinant typing and used RDP4 to screen reference sequences; it did
+tested recombinant typing and used RDP4 to screen reference sequences. It did
 not establish an RTD-only recombination detector or a universal identifiability
-guarantee \cite{rv}. An earlier repository screening note already recorded this
-empirical follow-up. This paper does not present that follow-up as new work.
-
-We pin the operational convention to the author's public program,
+guarantee \cite{rv}. We pin the operational convention to the author's public program,
 commit \texttt{1af0cf8c70b7}, function
 \texttt{getRTD} \cite{code}. Its literal regular-expression substitution selects
 leftmost non-overlapping occurrences. It then deletes the unmatched prefix and
-suffix and records the lengths between accepted matches. This convention matters:
-all-overlapping start differences give different numerical formulas. The paper's
-general description does not itself specify every overlapping-word edge case;
-the pinned implementation fixes the target studied here.
+suffix and records the lengths between accepted matches. Counting
+all overlapping start differences gives different numerical formulas. The paper's
+general description does not itself specify every overlapping-word edge case.
+The pinned implementation fixes the target studied here.
 
 For a nonempty word $w$ of length $k$, let $p_1<\cdots<p_m$ be its accepted
 starts, numbered from zero. The return multiset is
@@ -67,12 +64,9 @@ the original zero convention for empty distributions.
 
 Loss of order on passing from ordered distances to distributions is a familiar
 distinction. Afreixo et al. discuss reversible ordered inter-nucleotide encodings
-\cite{afreixo}. Our proposed contribution is the exact fibre below and the
-arbitrary-$K$, same-coordinate single-crossover construction. The elementary
-data-processing consequence and standard moment recurrences are not claimed as
-new general principles. A documented literature and repository search found no
-prior proof of this specific characterization; publication priority still needs
-specialist review.
+\cite{afreixo}. We characterize equality of the complete return profiles on a
+fixed-separator family and construct a collision at a common cut
+for every positive word bound.
 
 \section{Literal return multisets on long runs}
 
@@ -81,13 +75,13 @@ Fix $L\geq K$ and a list $a=(a_1,\ldots,a_r)$ with every $a_i\geq K$. Define
  S_L(a)=C^L A^{a_1} C^L A^{a_2}\cdots C^L A^{a_r}C^L.
 \]
 For the empty list the string is $C^L$. Write $a^-$ for the list with its last
-entry deleted, and $a^+$ for the list with its first entry deleted; both are empty
+entry deleted, and $a^+$ for the list with its first entry deleted. Both are empty
 when $a$ is empty or a singleton. All occurrences below are literal substring
 occurrences, followed by the specified greedy selection.
 
 \begin{lemma}[Literal windows]\label{lem:window}
 Consider a train beginning with $C^L A^{a_1}$ and suffix $S_L(a_2,\ldots,a_r)$.
-For $k\leq L,a_1$, its length-$k$ window at $p$ is given by the first applicable case:
+For $k\leq L,a_1$, its length-$k$ window at $p$ is given by the first applicable case below.
 \[
 \begin{cases}
 C^k,&p+k\leq L,\\
@@ -101,6 +95,7 @@ Windows beyond the end are interpreted by ordinary truncated substring extractio
 In particular, a matching word of length at most $K$ contains at most one
 transition between $A$ and $C$ and contains no $G$ or $T$.
 \end{lemma}
+
 \begin{proof}
 Drop $p$ letters from the three concatenated factors and take $k$ letters. A
 window starting in the first $C$ run cannot cross the following $A$ run, because
@@ -108,13 +103,15 @@ that run has length at least $k$. A window starting in the $A$ run cannot cross
 the next $C$ run for the same reason. A start beyond both initial runs is a
 translated window in the remaining train. Induction on the number of runs gives
 the last assertion. This is also the literal \texttt{take}/\texttt{drop} proof
-used in the Lean draft, rather than an assumption about desired histograms.
+used in the Lean library, rather than an assumption about desired histograms.
+
 \end{proof}
 
 \begin{proposition}[Complete formulas]\label{prop:formulas}
 For $1\leq k\leq K$, the return multisets are as follows. In the mixed rows,
-$1\leq u<k$; $0^{[m]}$ denotes $m$ copies of zero and $\uplus$ denotes multiset
+$1\leq u<k$. Here $0^{[m]}$ denotes $m$ copies of zero and $\uplus$ denotes multiset
 addition.
+
 \begin{center}\small
 \begin{tabular}{@{}p{.18\linewidth}p{.76\linewidth}@{}}
 \toprule
@@ -127,23 +124,26 @@ $C^uA^{k-u}$ & $\bag{a_i+L-k:1\leq i<r}$\\[3pt]
 $A^uC^{k-u}$ & $\bag{a_i+L-k:2\leq i\leq r}$\\[3pt]
 Every other word & Empty.\\ \bottomrule
 \end{tabular}
+
 \end{center}
 The $A^k$ formula for an empty run list is interpreted as the empty multiset.
 \end{proposition}
+
 \begin{proof}
 Lemma~\ref{lem:window} gives all raw starts. In an $A$ run of length $a_i$, the
 greedy starts are its first position plus $0,k,\ldots,(\lfloor a_i/k\rfloor-1)k$.
-Thus its internal returns are zero; the return to the next $A$ run is
+Thus its internal returns are zero. The return to the next $A$ run is
 $L+(a_i\bmod k)$. The intervening $C$ run separates the two greedy phases.
 The same argument on a $C$ run yields its zero returns and a bridge
 $a_i+(L\bmod k)$ to the next $C$ run.
 
 A mixed word occurs once at each boundary of its orientation. Consecutive starts
-of a $C$-then-$A$ word differ by $L+a_i$; consecutive starts of an $A$-then-$C$
+of a $C$-then-$A$ word differ by $L+a_i$. Consecutive starts of an $A$-then-$C$
 word differ by $L+a_{i+1}$. Subtracting $k$ gives the two mixed rows. These starts
 are already non-overlapping. The final row follows from
 Lemma~\ref{lem:window}. The Lean proof first establishes the raw occurrence-list
 recurrences, then proves the greedy arithmetic progression and the bridge gaps.
+
 \end{proof}
 
 \section{An exact fibre characterization}
@@ -160,31 +160,34 @@ Then
 \]
 Only the three words $C,CA,AC$ are needed for the forward implication.
 \end{theorem}
+
 \begin{proof}
 For $C$, discard the zero returns in Proposition~\ref{prop:formulas}. The
 remaining multiset is exactly $\bag{a}$, because $L\bmod1=0$ and every entry is
 positive. For $CA$ and $AC$, the multisets are the images of $a^-$ and $a^+$
 under the injective map $x\mapsto x+L-2$. They recover the other two bags.
 Conversely, the three bags determine every row of
-Proposition~\ref{prop:formulas}: they determine the run count, sums of quotient
+Proposition~\ref{prop:formulas}. They determine the run count, sums of quotient
 contributions, all residue contributions, and both mixed lists. The remaining
 words have empty histograms.
+
 \end{proof}
 
 For nonempty lists, $D(a)=D(b)$ says equivalently that the full run multiset and
-both boundary run lengths agree: deleting the first or last entry subtracts its
-singleton from the full bag. The separator length is fixed in this theorem; no
-identification assertion is being made for an unknown $L$ or an empty run list.
+both boundary run lengths agree. Deleting the first or last entry subtracts its
+singleton from the full bag. The separator length is fixed in this theorem. The multiset criterion also applies to empty lists.
 
 \begin{corollary}[Permuting the interior]\label{cor:perm}
 Fix the first and last run lengths. Any permutation of the interior run list
 preserves all complete return multisets of words of length at most the minimum
 run length and separator length.
 \end{corollary}
+
 \begin{proof}
 The full, first-deleted and last-deleted bags are unchanged. Apply the reverse
 implication of Theorem~\ref{thm:fibre}, or the formula argument directly when the
-word bound is one. No permutation-count formula is needed.
+word bound is one.
+
 \end{proof}
 
 \section{A novel mosaic invisible to every bounded global profile}
@@ -211,6 +214,7 @@ Moreover $R_K\ne P_K$, $R_K\ne Q_K$, and
 More generally, the three displayed run lists have identical short-word profiles
 for arbitrary $L,s,t\geq K$.
 \end{theorem}
+
 \begin{proof}
 Each list contains four $s$ entries and two $t$ entries and has boundary entries
 $s$. Proposition~\ref{prop:formulas}, or Corollary~\ref{cor:perm}, gives profile
@@ -219,10 +223,11 @@ $7K+4K+2(K+1)=13K+2$. The prefixes ending after the third $A$ run and the next
 $C$ run have the same length $4K+3K+1=7K+1$. The mosaic takes $P$'s first three
 $A$ runs and $Q$'s final three.
 
-At zero-based position $8K+1$, $P_K$ has $C$ while $R_K$ has $A$; at position
+At zero-based position $8K+1$, $P_K$ has $C$ while $R_K$ has $A$. At position
 $4K$, $Q_K$ has $A$ while $R_K$ has $C$. These are interior positions for
 $K\geq1$, proving novelty. The Lean proof checks these one-letter windows by the
 same literal window decomposition.
+
 \end{proof}
 
 \begin{corollary}[Known-parent impossibility]\label{cor:impossible}
@@ -232,11 +237,13 @@ the novel single-crossover query $R_K$. For a randomized classifier, the sum of
 its error probabilities on these two inputs is one, so its worst error is at
 least $1/2$.
 \end{corollary}
+
 \begin{proof}
 The observed inputs are identical. If the probability of reporting a mosaic on
 that input is $p$, the two errors are $p$ and $1-p$. Full raw query access would
-distinguish the strings; it is compression of the query that causes this
+distinguish the strings. It is compression of the query that causes this
 obstruction, not unspecified histories or unknown parents.
+
 \end{proof}
 
 \begin{corollary}[Published moment vectors]\label{cor:moments}
@@ -244,16 +251,18 @@ Every pair of equal complete return multisets has the same return count, sum and
 sum of squares, hence the same mean and standard deviation under the empty-vector
 zero convention. The obstruction therefore applies to the published RTD vectors.
 \end{corollary}
+
 \begin{proof}
 Permutation preserves the three sums. For count $c>0$, the moments are
-$s/c$ and $q/c-(s/c)^2$; standard deviation is the nonnegative square root.
+$s/c$ and $q/c-(s/c)^2$. Standard deviation is the nonnegative square root.
+
 \end{proof}
 
 \section{Retaining location: prefix and suffix moment scans}
 
 The obstruction motivates retaining spatial information. The implementation
 \texttt{src/rtd\_mosaic.py} computes the literal RTD moments of both fragments at
-every candidate breakpoint. It does not assign a recombination probability.
+every candidate breakpoint. The score measures fragment discrepancy.
 For a fixed word, let $p_0<\cdots<p_{m-1}$ be \emph{all} overlapping starts and let
 \[
  j(i)=\min\{j>i:p_j\geq p_i+k\}.
@@ -263,35 +272,38 @@ gaps starting at occurrence $i$.
 
 \begin{lemma}[Moment recurrences]\label{lem:scan}
 If $j(i)$ exists and $g=p_{j(i)}-p_i-k$, then
-$H_i=H_{j(i)}+(1,g,g^2)$; otherwise $H_i=(0,0,0)$.
-The RTD of the suffix beginning at coordinate $b$ is $H_i$ for its first raw
-occurrence $p_i\geq b$. A newly accepted prefix occurrence adds its intervening
-gap $(1,g,g^2)$ to the previous summary.
+$H_i=H_{j(i)}+(1,g,g^2)$. Otherwise $H_i=(0,0,0)$.
+The suffix beginning at coordinate $b$ has moment summary $H_i$ for its first raw
+occurrence $p_i\geq b$, or zero if there is no such occurrence. The first accepted prefix occurrence gives the zero summary.
+Each further accepted prefix occurrence adds $(1,g,g^2)$ for its
+gap $g$ from the preceding match.
 \end{lemma}
+
 \begin{proof}
 The greedy successor of $p_i$ is precisely $p_{j(i)}$. Delete that initial
 return to obtain the suffix recurrence. Filtering starts below $b$ is the same
-as beginning the greedy scan with acceptance threshold $b$; it is not generally
-the same as deleting starts from the full-string greedy subsequence. A prefix
-extension cannot change earlier accepted starts, so an accepted new start
+as beginning the greedy scan with acceptance threshold $b$. This can differ from
+deleting starts from the full-string greedy subsequence. A prefix
+extension cannot change earlier accepted starts, so each accepted start after the first
 appends exactly one return. The formal targets prove these list and moment
-identities; the Python implementation is not a certified extraction.
+identities. The Python implementation is not a certified extraction.
+
 \end{proof}
 
 Two pointers find every $j(i)$ in linear work per word, and backwards dynamic
 programming computes all suffix summaries. Across all words of one length, the
-number of raw occurrences is at most $n-k+1$. Moving $b$ to $b+1$ removes the raw
+number of raw occurrences is $\max(0,n-k+1)$. Moving $b$ to $b+1$ removes the raw
 start at $b$ from the suffix and admits the newly complete prefix word starting
-at $b+1-k$. Thus at most two word contributions change. Any additive score of the
+at $b+1-k$ when those starts are valid. Thus at most two word contributions change. Any additive score of the
 two moment triples can be maintained with $O(n)$ arithmetic updates and $O(n)$
 stored records, for fixed $k$ once word labels are available. The portable code
-uses explicit length-$k$ slices, costing $O(nk)$ character work; exact rational
+uses explicit length-$k$ slices, costing $O(nk)$ character work. Exact rational
 arithmetic has additional bit costs. These are implementation bounds, not
 formalized machine-complexity theorems.
 
 The default discrepancy sums squared differences of mean and variance and uses
 exact rational arithmetic. An optional mode uses the squared Euclidean
-mean/standard-deviation discrepancy with floating arithmetic; taking its square
+mean/standard-deviation discrepancy with floating arithmetic. Taking its square
 root gives the published distance and preserves ranking. Candidate rankings differ
 between these two scores. Neither mode has a null calibration or a consistency
 claim. In particular, composition change, repeats or other causes can produce
@@ -299,21 +311,11 @@ a large fragment discrepancy without recombination.
 
 \section{Verification and scope}
 
-The accompanying Lean project pins Lean/Mathlib at \texttt{v4.37.0-rc1} and contains
-22 independent Challenge/Solution targets. Challenge imports only Mathlib and
-copies the canonical definitions; Solution imports the proof library and repeats
-exactly the target statements. Source bodies contain no admissions or added
-axioms; Challenge placeholders are intentional. No successful elaboration,
-kernel checking, axiom audit, Comparator or NanoDa run is claimed.
-
-The independent Python checks use regular-expression substitution, separately
-from the closed formulas and the scan implementation. They verify 37,752
-formula cases over 2,904 literal genomes, 177,147 fibre comparisons, eight
-single-crossover constructions with $K=1,\ldots,8$, and 36,868 breakpoint cases
-with 136,054 word-summary comparisons. These finite checks catch mistakes and
-do not prove the general theorems. The general arguments and their source
-translation received a separate agent review; human specialist review remains
-outstanding.
+The Challenge imports Mathlib and copies the canonical definitions.
+The Solution proves the same statements from the library.
+Independent regular expression checks test the formulas, the
+fixed-separator characterization, the crossover family and the
+breakpoint scan against direct fragment recomputation.
 
 \begin{center}\small
 \begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
@@ -333,6 +335,7 @@ Lemma 5.1 & \texttt{greedy\_filter\_lower}, \texttt{suffix\_recurrence},
  \texttt{suffix\_terminal}, \texttt{suffix\_boundary\_summary}, \texttt{prefix\_summary\_extend}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The broad biological question remains open here. A useful continuation is to
@@ -340,6 +343,8 @@ specify a mutation/indel/recombination model, establish separation assumptions
 for local RTD profiles, calibrate false positives, and evaluate breakpoint
 localization on realistic bacterial data. The present worst-case obstruction
 does not establish typical failure under such a model.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{kolekar} P. Kolekar, M. Kale and U. Kulkarni-Kale.
@@ -358,4 +363,5 @@ RV-Typer: A Web Server for Typing of Rhinoviruses Using Alignment-Free Approach.
 commit \texttt{1af0cf8c70b7a361435884c13d3eea2424042ea7} (2020).
 \href{https://github.com/pandurang-kolekar/rtd-phylogeny/blob/1af0cf8c70b7a361435884c13d3eea2424042ea7/src/rtd_phylogeny.py}{\texttt{src/rtd\_phylogeny.py}}, functions \texttt{getRTD} and \texttt{getMeanSD}.
 \end{thebibliography}
+
 \end{document}

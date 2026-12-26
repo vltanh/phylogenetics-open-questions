@@ -25,7 +25,7 @@ lemma mass_nonnegative {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (hp : Distribu
 /-- Finite push-forward identity, with the good event included in the cells. -/
 lemma partition_expectation {Ω ι : Type*} [Fintype Ω] [Fintype ι] [DecidableEq ι]
     (p : Ω → ℝ) (E : Ω → Prop) (index : Ω → ι) (f : ι → ℝ) :
-    (∑ ω, p ω * (if E ω then f (index ω) else 0)) =
+    (∑ ω, p ω * (@ite ℝ (E ω) (Classical.propDecidable (E ω)) (f (index ω)) 0)) =
       ∑ j, mass p (fun ω => E ω ∧ index ω = j) * f j := by
   classical
   calc
@@ -61,7 +61,7 @@ theorem finite_mixture_gap {Ω ι : Type*} [Fintype Ω] [Fintype ι] [DecidableE
     intro ω hω
     apply mul_le_mul_of_nonneg_left _ (hp.1 ω)
     by_cases h : E ω
-    · simp only [if_pos h, good ω h]
+    · simp [h, good ω h]
     · simpa only [if_neg h] using bad ω h
   have split : (∑ ω, p ω * (if E ω then f (index ω) else -B)) =
       (∑ ω, p ω * (if E ω then f (index ω) else 0)) - mass p (fun ω => ¬E ω) * B := by
@@ -105,9 +105,11 @@ lemma score_gap_of_good_graft {α : Type*} [DecidableEq α]
   cases kind
   · have heq := h.1
     rw [← (five_cost_table j).1, ← (five_cost_table j).2.1] at heq
+    simp only [scoreGap, coreScoreGap, trueCore]
     exact_mod_cast heq
   · have heq := h.2
     rw [← (five_cost_table j).2.2, ← (five_cost_table j).2.1] at heq
+    simp only [scoreGap, coreScoreGap, trueCore]
     exact_mod_cast heq
 
 lemma score_gap_bound {α : Type*} [DecidableEq α] (kind : CoreKind)
@@ -116,7 +118,7 @@ lemma score_gap_bound {α : Type*} [DecidableEq α] (kind : CoreKind)
     (g : Tree α) (vg : g.Valid) (hn : 2 ≤ (Tree.graft S fiveC).taxa.card) :
     |scoreGap kind S g| ≤ differenceBudget kind (Tree.graft S fiveC).taxa.card := by
   have h := Tree.full_umdc_budget separated kind g vg hn
-  cases kind <;> exact_mod_cast h
+  cases kind <;> simp only [scoreGap, differenceBudget] <;> exact_mod_cast h
 
 /-- This is the finite probability theorem for actual UMDC scores. On the good
     event the observed gene is a common-block graft, with arbitrary internal
@@ -162,15 +164,19 @@ theorem isolation_union_bound {Ω ι : Type*} [Fintype Ω] [Fintype ι]
     rw [Finset.sum_comm]
     apply Finset.sum_le_sum
     intro ω hω
+    have nonneg : ∀ j : ι, 0 ≤ (if failure j ω then p ω else 0) := by
+      intro j
+      by_cases hj : failure j ω <;> simp [hj, hp.1 ω]
     by_cases h : ∃ i, failure i ω
-    · obtain ⟨i, hi⟩ := h
-      simp only [if_pos ⟨i, hi⟩]
+    · rw [if_pos h]
+      obtain ⟨i, hi⟩ := h
       calc
         p ω = (if failure i ω then p ω else 0) := by simp [hi]
         _ ≤ ∑ j, if failure j ω then p ω else 0 :=
-          Finset.single_le_sum (fun j _ => by split_ifs <;> simp_all [hp.1 ω]) (Finset.mem_univ i)
-    · simp only [if_neg h]
-      exact Finset.sum_nonneg (fun j _ => by split_ifs <;> simp_all [hp.1 ω])
+          Finset.single_le_sum (f := fun j => if failure j ω then p ω else 0)
+            (fun j _ => nonneg j) (Finset.mem_univ i)
+    · rw [if_neg h]
+      exact Finset.sum_nonneg (fun j _ => nonneg j)
   calc
     mass p (fun ω => ∃ i, failure i ω) ≤ ∑ i, mass p (failure i) := hunion
     _ ≤ ∑ _i : ι, 3*Real.exp (-T) := Finset.sum_le_sum (fun i _ => tails i)

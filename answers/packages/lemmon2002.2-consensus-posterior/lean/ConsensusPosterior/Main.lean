@@ -2,7 +2,7 @@ import ConsensusPosterior.Integral
 import ConsensusPosterior.Probability
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 namespace ConsensusPosterior
@@ -96,7 +96,7 @@ theorem initial_unsettled_bound {n : ℕ} (q : Quartet → ℝ)
 theorem strict_tail {n : ℕ} (q : Quartet → ℝ)
     (hq0 : ∀ a, 0 ≤ q a) (hq1 : ∑ a, q a = 1) (t : ℕ) :
     expect (evolve strictRate (iid (n:=n) q) t) mixed ≤ (n:ℝ)*(1/2)^t := by
-  have h := (mixed_mass_bound strictRate strict_rate_bounds (1/2) (by norm_num)
+  have h := (mixed_mass_bound (n := n) strictRate strict_rate_bounds (1/2) (by norm_num)
     (fun _ _ _ => by norm_num [strictRate]) (iid q) (iid_nonneg q hq0) t).2
   have h' := mul_le_mul_of_nonneg_left (initial_unsettled_bound (n:=n) q hq0 hq1)
     (show 0 ≤ (1-(1/2:ℝ))^t by positivity)
@@ -107,7 +107,8 @@ theorem strict_tail {n : ℕ} (q : Quartet → ℝ)
 
 theorem pair_initial_formula : pairInitial = ![(5/9:ℝ), 2/9, 2/9] := by
   funext a
-  fin_cases a <;> norm_num [pairInitial, initialBest, Fin.sum_univ_succ]
+  have hcard : (Finset.univ.filter (fun x : Quartet => x = 0)).card = 1 := by decide
+  fin_cases a <;> norm_num [pairInitial, initialBest, Fin.sum_univ_succ, hcard]
 
 theorem population_limit (q : Quartet → ℝ)
     (h1 : 0 ≤ q 1) (h1' : q 1 < 1) (h2 : 0 ≤ q 2) (h2' : q 2 < 1) :
@@ -175,8 +176,9 @@ theorem symmetric_tv_limit (q : Quartet → ℝ)
 
 theorem saturation_error_limit :
     Tendsto (fun x : ℝ => 1-posterior0 x) (𝓝[>] (0:ℝ)) (𝓝 (2/3:ℝ)) := by
-  simpa using
-    (tendsto_const_nhds : Tendsto (fun _ : ℝ => (1:ℝ)) (𝓝[>] (0:ℝ)) (𝓝 1)).sub
-      posterior_saturation_limit
+  have h := (tendsto_const_nhds : Tendsto (fun _ : ℝ => (1:ℝ))
+    (𝓝[>] (0:ℝ)) (𝓝 1)).sub posterior_saturation_limit
+  rw [show (1 : ℝ) - 1/3 = 2/3 by norm_num] at h
+  exact h
 
 end ConsensusPosterior

@@ -36,7 +36,7 @@ lemma grid_strictMono (r : ℕ) : StrictMono (grid r) := by
   have hijv : i.val < j.val := hij
   have hij' : (i.val : ℝ) < (j.val : ℝ) := by exact_mod_cast hijv
   unfold grid
-  exact div_lt_div_of_pos_right (add_lt_add_right hij' 1) (by positivity)
+  exact div_lt_div_of_pos_right (by linarith) (by positivity)
 
 lemma frequency_edge_left {q r : ℕ} (i : Fin r) (e : AllelePair q) :
     frequency (.inr (i, e) : State q r) e.val.1 = grid r i := by

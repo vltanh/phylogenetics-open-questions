@@ -32,18 +32,18 @@ theorem uniform_reduction (x y z D : ℝ) (t : Edges) (ht : Legal t)
   let v := Real.sqrt P
   let w := t.e*v
   have hab0 : 0 ≤ t.a*t.b := mul_nonneg ha hb
-  have hab1 : t.a*t.b ≤ 1 := by nlinarith [mul_nonneg (1-t.a) t.b]
+  have hab1 : t.a*t.b ≤ 1 := by nlinarith [mul_nonneg (sub_nonneg.mpr ha1) hb]
   have habc0 : 0 ≤ t.a*t.b*t.c := mul_nonneg hab0 hc
-  have habc1 : t.a*t.b*t.c ≤ 1 := by nlinarith [mul_nonneg (1-t.a*t.b) t.c]
+  have habc1 : t.a*t.b*t.c ≤ 1 := by nlinarith [mul_nonneg (sub_nonneg.mpr hab1) hc]
   have hP : 0 ≤ P := mul_nonneg habc0 hd
   have hP1 : P ≤ 1 := by
     dsimp [P]
-    nlinarith [mul_nonneg (1-t.a*t.b*t.c) t.d]
+    nlinarith [mul_nonneg (sub_nonneg.mpr habc1) hd]
   have hv : 0 ≤ v := Real.sqrt_nonneg P
   have hv1 : v ≤ 1 := Real.sqrt_le_one.mpr hP1
   have hv2 : v^2 = P := Real.sq_sqrt hP
   have hw : 0 ≤ w := mul_nonneg he hv
-  have hwv : w ≤ v := by dsimp [w]; nlinarith [mul_nonneg (1-t.e) v]
+  have hwv : w ≤ v := by dsimp [w]; nlinarith [mul_nonneg (sub_nonneg.mpr he1) hv]
   have hx' : pairLoss x (t.a*t.b) (t.c*t.d) < x^2/2 := by
     dsimp [loss, pairLoss] at *
     nlinarith [sq_nonneg (t.a*t.c*t.e-y), sq_nonneg (t.b*t.d*t.e-y),
@@ -129,7 +129,7 @@ theorem uniform_strict (x y z D a b v w : ℝ) (ha : 0 ≤ a) (hab : b ≤ a)
   have hle : uniformLoss y x z D a b ≤ uniformLoss x y z D v w := le_of_not_gt h
   have heq : uniformLoss x y z D a b = uniformLoss x y z D v w := by linarith
   rcases uniform_min_eq x y z D a b v w ha hv hD hroot hw heq with ⟨rfl,rfl⟩
-  have hpos : 0 < 4*(v-w)*(x-y) :=
+  have hpos : 0 < 4*(a-b)*(x-y) :=
     mul_pos (mul_pos (by norm_num) (sub_pos.mpr hresolved)) (sub_pos.mpr hxy)
   linarith
 

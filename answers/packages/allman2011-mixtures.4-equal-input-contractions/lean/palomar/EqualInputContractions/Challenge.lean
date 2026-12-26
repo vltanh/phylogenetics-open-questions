@@ -1,6 +1,8 @@
 import Mathlib
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace EqualInputContractions
 
 @[ext] structure Mass where

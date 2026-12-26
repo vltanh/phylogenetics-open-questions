@@ -1,6 +1,6 @@
 # The one-third binet guarantee remains sharp on dense thin inputs
 
-**Question:** `vaniersel2017.4`. **Status:** the guaranteed-fraction part is settled negatively; improving approximation ratios relative to the optimum remains open. Lean proofs are source-audited drafts, uncompiled.
+**Question:** `vaniersel2017.4`. **Status:** the guaranteed-fraction part is settled negatively; improving approximation ratios relative to the optimum remains open.
 
 The [paper](docs/paper.pdf) proves that for every `ε > 0` and every sufficiently large number `n` of taxa, some dense thin binet collection has fewer than
 
@@ -41,27 +41,25 @@ These certificates do not store a particular large input or efficiently certify 
 - `lean/ThinBinets/Counting.lean`: finite exponential count and constructive prefix cover.
 - `lean/ThinBinets/Asymptotic.lean`: positive margin, negligible entropy, exact power certificate, and asymptotic one-third obstruction.
 - `lean/palomar/ThinBinets/`: independent Challenge, matching Solution, Comparator configuration, and v0.4 metadata.
-- `checks/verify.py`, `checks/verification.json`: independent exact finite checks and results.
-- `submission.zip`: prepared Palomar source package; not submitted.
+- `checks/verify.py` checks the finite identities, prefix decoding, and exact integer bounds.
+- [Standalone archive](submission.zip) with the manuscript, Lean project and checks.
 
 ```bash
 python checks/verify.py
 python lean/scripts/check_alignment.py
 ```
 
-The checks pass 24 finite moment identities, 66 bad-word inequalities, and 10,465 prefix roundtrips, and compare large integers for the displayed certificates. Their exact results are recorded in `checks/verification.json`. They corroborate the proof and do not replace its all-size argument.
+The checks pass 24 finite moment identities, 66 bad-word inequalities, and 10,465 prefix roundtrips, and compare large integers for the displayed certificates. They corroborate the proof and do not replace its all-size argument.
 
-The remaining machine-verification steps are:
+Build the Lean project with the pinned toolchain.
 
 ```bash
 cd lean
-lake update
+lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-# Run Palomar Comparator using palomar/ThinBinets/comparator.json.
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The library and Solution contain no admitted proofs or added axioms. The Challenge contains exactly twelve intentional theorem placeholders. **Compilation, kernel checking, and Palomar comparison have not been run.**
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The library and Solution contain no admitted proofs or added axioms. The Challenge contains exactly twelve intentional theorem placeholders. Lean, NanoDa and verified Con-Ron accepted all twelve targets.
 
 ## Paper–Lean correspondence
 

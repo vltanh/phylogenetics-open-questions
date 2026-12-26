@@ -4,6 +4,9 @@ noncomputable section
 namespace PosteriorEdge
 open scoped BigOperators
 
+local instance classicalOrientationDecidableEq (α : Type*) : DecidableEq α :=
+  Classical.decEq α
+
 theorem spin_not (b : Bool) : spin (!b) = -spin b := by cases b <;> norm_num [spin]
 
 /-- The usual CFN rooted-tree factor; the symmetry identity does not need acyclicity. -/
@@ -20,6 +23,7 @@ theorem graphWeight_flip {V E : Type*} [Fintype E] (ends : E → V × V)
 theorem marginal_flip {L H E : Type*} [Fintype H] [Fintype E]
     (ends : E → (L ⊕ H) × (L ⊕ H)) (r : E → ℝ) (x : L → Bool) :
     marginalWeight ends r (flipEquiv L x) = marginalWeight ends r x := by
+  classical
   unfold marginalWeight
   apply Fintype.sum_equiv (flipEquiv H)
   intro h
@@ -153,13 +157,13 @@ theorem reconstructed_rates_interior (a b c : ℝ)
   have ha2 : a^2 < (Real.sqrt (a*b/c))^2 := by
     rw [hu2]
     calc
-      a^2 = (a*b/c)*(a*c/b) := by field_simp [ne_of_gt hb,ne_of_gt hc]; ring
+      a^2 = (a*b/c)*(a*c/b) := by field_simp [ne_of_gt hb,ne_of_gt hc] <;> ring
       _ < (a*b/c)*1 := mul_lt_mul_of_pos_left hvb hv
       _ = a*b/c := mul_one _
   have hb2 : b^2 < (Real.sqrt (a*b/c))^2 := by
     rw [hu2]
     calc
-      b^2 = (a*b/c)*(b*c/a) := by field_simp [ne_of_gt ha,ne_of_gt hc]; ring
+      b^2 = (a*b/c)*(b*c/a) := by field_simp [ne_of_gt ha,ne_of_gt hc] <;> ring
       _ < (a*b/c)*1 := mul_lt_mul_of_pos_left hvc hv
       _ = a*b/c := mul_one _
   have hau : a < Real.sqrt (a*b/c) := by nlinarith

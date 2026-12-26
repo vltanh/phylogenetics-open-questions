@@ -4,7 +4,7 @@
 
 **Result:** a tree convolution evaluates the nonlinear statistic itself over all uniformly sampled labelled subsets. It gives every real order-one moment in **O(V m²)** scalar operations on an ultrametric tree. A sparse integer generating function gives **exact order-two moments and variance on arbitrary rational-length rooted trees**, using each sample's own mean-depth normalization. Conditioning on total sampled path length extends all real order-one moments to arbitrary rational-length trees with pseudopolynomial real-arithmetic cost. No taxon-count bound is imposed.
 
-**Status:** source-reviewed, uncompiled research draft. The mathematical arguments and paper–Lean correspondence were reviewed by the research agent and parent agent. The source contains no proof holes or custom axioms in the library or Solution. Lean elaboration, kernel checking, the enforcing axiom audit, and Palomar Comparator have **not** run. The manuscript and metadata use the same status.
+**Status:** AI reviewed and Lean verified. All 40 original targets passed Comparator with Lean, NanoDa, and verified con-ron. The enforcing axiom audit passed for the proof library and Solution.
 
 ## What is computed
 
@@ -25,16 +25,16 @@ The two-tip counts `(2,1)` at rarefaction depth two give `D̄₁=D̄₂∈{1,2}`
 
 The original [Nipperess–Matsen paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC3699894/) explicitly singles out these nonlinear expectations and variances. The definitions and the nonclock mean-depth correction follow [Chao–Chiu–Jost (2010), §4](https://pmc.ncbi.nlm.nih.gov/articles/PMC2982003/). This question is independent of the existing BWPD rarefaction work for `mccoy2013.1`.
 
-The generic convolution and sum-product principles are classical and credited in the paper. The contribution claimed in this draft is the direct nonlinear rarefaction computation and its stated guarantees. The [2017 Hsieh–Chao abstract](https://doi.org/10.1093/sysbio/syw073) and author PDF links were inspected; the full PDF could not be retrieved in this session. The catalogue's distinction between transformed expected entropy and expected sample Hill diversity is preserved. A comprehensive novelty review remains necessary before journal submission.
+The paper credits the classical convolution and sum-product principles. Its contribution is the direct nonlinear rarefaction computation and its stated guarantees. The comparison with [Hsieh–Chao (2017)](https://doi.org/10.1093/sysbio/syw073) draws on the abstract and the catalogue’s distinction between transformed expected entropy and expected sample Hill diversity.
 
 ## Files and reproduction
 
 - `docs/paper.pdf` and `docs/paper.tex`: manuscript with six numbered results, explicit proofs and scope.
 - `checks/solver.py`: normalized floating order-one DP and exact rational order-two DPs; standard library only.
 - `checks/verify.py`: independent exhaustive labelled-subset checks, numerical stability regression and a reproducible larger example.
-- `lean/HillRarefaction/`: definitions, core proof draft and nonclock packed-score extension.
+- `lean/HillRarefaction/`: definitions, core proofs and nonclock extensions.
 - `lean/palomar/HillRarefaction/`: independent Challenge/Solution, comparator configuration and schema-valid submission metadata.
-- `lean/scripts/`: literal signature/definition checks, target mapping and a supplied enforcing axiom audit.
+- `lean/scripts/`: literal signature/definition checks, target mapping and an enforcing axiom audit.
 
 ```sh
 python checks/verify.py
@@ -47,9 +47,9 @@ Verification performed: **216** clock cases with six comparisons each; **341** a
 
 ## Palomar handoff
 
-The submission project path is `nipperess2013.1-nonlinear-hill-rarefaction/lean`. It follows `fischer2025-perfect.3-fixing-taxon-extremum`: independent copied definitions, **40** literal-matched theorem targets, pinned Lean/Mathlib, metadata, Comparator configuration and audit. The library and Solution contain zero source proof holes; the Challenge intentionally contains one placeholder per target.
+The submission project is the `lean/` directory. It follows `fischer2025-perfect.3-fixing-taxon-extremum`: independent copied definitions, **40** literal-matched theorem targets, pinned Lean/Mathlib, metadata, Comparator configuration and audit. The library and Solution contain zero source proof holes; the Challenge intentionally contains one placeholder per target.
 
-The package is prepared for validation/submission; it has not been submitted. The remaining formal validation commands are:
+To reproduce the local formal validation, run the following commands.
 
 ```sh
 cd lean

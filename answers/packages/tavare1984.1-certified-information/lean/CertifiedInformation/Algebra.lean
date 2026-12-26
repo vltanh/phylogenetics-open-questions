@@ -77,14 +77,12 @@ theorem bracket_fisher {c u : ℝ} {x : Jet}
   · have hprod := mul_nonneg (sub_nonneg.mpr hx.2.2)
       (add_nonneg (mul_nonneg hu hp'.le) hd)
     have hc2 := mul_nonneg (sq_nonneg c) (sq_nonneg x.1)
-    dsimp [fisher] at *
     nlinarith
   · have hneg : 0 ≤ -x.2 := le_of_lt (neg_pos.mpr (lt_of_not_ge hd))
     have hlo : -x.2 ≤ c*x.1 := by linarith [hx.2.1]
     have hprod := mul_nonneg (sub_nonneg.mpr hlo)
       (add_nonneg (mul_nonneg hc hp'.le) hneg)
     have hu2 := mul_nonneg (sq_nonneg u) (sq_nonneg x.1)
-    dsimp [fisher] at *
     nlinarith
 
 theorem fisher_coarsening {ι : Type*} (s : Finset ι) (x : ι → Jet)
@@ -100,7 +98,7 @@ theorem fisher_coarsening {ι : Type*} (s : Finset ι) (x : ι → Jet)
       · simp [fisher, div_mul_cancel₀ _ h])
   dsimp [fisher]
   exact div_le_of_le_mul₀ (sum_nonneg hp)
-    (sum_nonneg fun i hi => fisher_nonneg (hp i hi)) (by simpa [mul_comm] using hc)
+    (sum_nonneg fun i hi => fisher_nonneg (hp i hi)) (by simpa [fisher, mul_comm] using hc)
 
 theorem active_bounds {d r : ℕ} (hr : r ≤ d+2) :
     0 ≤ active d r ∧ active d r ≤ 1 := by

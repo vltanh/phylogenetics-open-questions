@@ -98,7 +98,9 @@ theorem padded_forces_span (A B : R → I → Option ℤ) (K M : ℤ) (hM : 0 < 
     by_contra hn
     have hlt : x l + (K : ℝ) < x k₀ := lt_of_not_ge hn
     let r : Sum R (I × I) := .inr (k₀, l)
-    have ha := le_finiteMax (fun j => x j + (paddedA A M r j : ℝ)) k₀
+    have ha : x k₀ ≤ rowMax (fun r j => (paddedA A M r j : ℝ)) x r := by
+      simpa [r, paddedA, rowMax] using
+        le_finiteMax (fun j => x j + (paddedA A M r j : ℝ)) k₀
     have hab := hx r
     have hb : rowMax (fun r j => (paddedB B K M r j : ℝ)) x r < x k₀ := by
       apply (finiteMax_lt_iff _ _).mpr
@@ -110,8 +112,7 @@ theorem padded_forces_span (A B : R → I → Option ℤ) (K M : ℤ) (hM : 0 < 
         have hMr : 0 < (M : ℝ) := by exact_mod_cast hM
         simp only [r, paddedB, if_neg hj, Int.cast_neg]
         linarith
-    simp only [r, paddedA, if_pos rfl, Int.cast_zero, add_zero] at ha
-    linarith
+    exact (ha.trans (by simpa only [add_zero] using hab)).not_gt hb
   intro k l
   exact (hmax k).trans (hall l)
 
@@ -142,9 +143,9 @@ theorem finite_padding_equivalence (A B : R → I → Option ℤ) (W M : ℤ)
       have hbr : -(W : ℝ) ≤ (b : ℝ) := by
         have hbz : -W ≤ b := (abs_le.mp (hB r j b hb)).1
         exact_mod_cast hbz
-      have hright := le_finiteMax
-        (fun j => y j + (paddedB B K M (.inl r) j : ℝ)) j
-      simp only [paddedB, hb, Option.getD_some] at hright
+      have hright : y j + (b : ℝ) ≤ rowMax (fun r j => (paddedB B K M r j : ℝ)) y (.inl r) := by
+        simpa only [rowMax, paddedB, hb, Option.getD_some] using
+          le_finiteMax (fun j => y j + (paddedB B K M (.inl r) j : ℝ)) j
       have hleft : rowMax (fun r j => (paddedA A M r j : ℝ)) y (.inl r) ≤ y j + (b : ℝ) := by
         apply finiteMax_le
         intro k
@@ -157,12 +158,11 @@ theorem finite_padding_equivalence (A B : R → I → Option ℤ) (W M : ℤ)
           linarith
         | some a =>
           simpa [paddedA, hk] using hi k a hk
-      change rowMax (fun r j => (paddedA A M r j : ℝ)) y (.inl r) + 0 ≤ _
-      linarith
+      simpa only [add_zero] using hleft.trans hright
     | inr p =>
-      have hright := le_finiteMax
-        (fun j => y j + (paddedB B K M (.inr p) j : ℝ)) p.2
-      simp only [paddedB, if_pos rfl] at hright
+      have hright : y p.2 + (K : ℝ) ≤ rowMax (fun r j => (paddedB B K M r j : ℝ)) y (.inr p) := by
+        simpa [rowMax, paddedB] using
+          le_finiteMax (fun j => y j + (paddedB B K M (.inr p) j : ℝ)) p.2
       have hleft : rowMax (fun r j => (paddedA A M r j : ℝ)) y (.inr p) ≤ y p.2 + (K : ℝ) := by
         apply finiteMax_le
         intro j
@@ -174,8 +174,7 @@ theorem finite_padding_equivalence (A B : R → I → Option ℤ) (W M : ℤ)
           linarith
         · simp only [paddedA, if_neg heq, Int.cast_neg]
           linarith
-      change rowMax (fun r j => (paddedA A M r j : ℝ)) y (.inr p) + 0 ≤ _
-      linarith
+      simpa only [add_zero] using hleft.trans hright
   · rintro ⟨x, hx⟩
     have hspan := padded_forces_span A B K M hMpos x hx
     refine ⟨x, fun r => ?_⟩
@@ -183,7 +182,7 @@ theorem finite_padding_equivalence (A B : R → I → Option ℤ) (W M : ℤ)
       (fun j => x j + (paddedB B K M (.inl r) j : ℝ))
     have hjsome : ∃ b, B r j = some b := by
       cases hjB : B r j with
-      | some b => exact ⟨b, hjB⟩
+      | some b => exact ⟨b, rfl⟩
       | none =>
         obtain ⟨t, b, htb⟩ := hrows r
         have ht := le_finiteMax
@@ -198,13 +197,13 @@ theorem finite_padding_equivalence (A B : R → I → Option ℤ) (W M : ℤ)
     obtain ⟨b, hb⟩ := hjsome
     refine ⟨j, b, hb, ?_⟩
     intro k a ha
-    have hleft := le_finiteMax
-      (fun k => x k + (paddedA A M (.inl r) k : ℝ)) k
+    have hleft : x k + (a : ℝ) ≤ rowMax (fun r j => (paddedA A M r j : ℝ)) x (.inl r) := by
+      simpa only [rowMax, paddedA, ha, Option.getD_some] using
+        le_finiteMax (fun k => x k + (paddedA A M (.inl r) k : ℝ)) k
     have hrow := hx (.inl r)
     change rowMax (fun r j => (paddedB B K M r j : ℝ)) x (.inl r) =
       x j + (paddedB B K M (.inl r) j : ℝ) at hj
     rw [hj] at hrow
-    simp only [paddedA, ha, paddedB, hb, Option.getD_some] at hleft hrow
-    linarith
+    exact hleft.trans (by simpa only [add_zero, paddedB, hb, Option.getD_some] using hrow)
 
 end CladeClosure

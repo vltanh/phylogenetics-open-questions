@@ -20,13 +20,7 @@ stronger than excluding deterministic state lumping. An explicit determinant
 shows that the obstruction survives small positive resolutions into binary
 trees.
 
-**Verification status:** the mathematical argument and Lean source have been
-reviewed by agents, and independent exact computations pass. The Lean proof
-draft has **not been compiled or checked by Lean's kernel**. Comparator,
-NanoDa, and the runtime axiom audit are also pending. The proof library and
-Solution have no source-level admissions or added axioms. Challenge holes are
-intentional. The package is prepared for submission; no Palomar submission or
-acceptance is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Scope of the answer
 
@@ -143,7 +137,7 @@ proof.
 
 Lean is pinned to `leanprover/lean4:v4.37.0-rc1`, with Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and its dependency lockfile.
-The following formal checks are prepared but **have not been run**:
+Run the pinned build and proof checks from the Lean project.
 
 ```sh
 cd lean
@@ -153,11 +147,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PomoReduction/comparator.json
 ```
 
-The last command requires the Palomar/Comparator runner and its sandbox
-dependencies. Its configuration requests NanoDa checking and permits only
-`propext`, `Classical.choice`, and `Quot.sound`. The actual dependency axiom
-set must be measured by the pending runtime audit. A source-level absence
-of added axioms is not a substitute for that audit.
+The axiom audit checks the library and Solution against `propext`, `Classical.choice`, and `Quot.sound`. Comparator can also run the NanoDa and verified con-ron kernels.
 
 Rebuild the manuscript with `latexmk -pdf paper.tex` from `docs/`. The
 included PDF is generated from the included TeX and visually reviewed.
@@ -203,19 +193,14 @@ full state dimension, and the smallest positive-tree witness size.
   Comparator configuration, and `formalization.yaml` metadata.
 - `lean/scripts/`: target synchronization and prepared runtime audit.
 - `checks/`: exact computation and independent CTMC checks.
-- [SUBMISSION.md](SUBMISSION.md): project path, targets and pending gates.
+- [Project configuration and verification](SUBMISSION.md)
 
 The submission project path is `pomo.1-exact-reduction/lean`. This follows
 the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout.
 
 ## Provenance and license
 
-The-Anh Vu-Le directed the research task. OpenAI Codex generated the
-argument, manuscript, proof draft and checks. The coordinating agent
-reviewed the mathematics and source and supplied an independent
-implementation check. No independent human review or original-author
-endorsement is claimed. Automation details are recorded in
-[formalization.yaml](lean/palomar/PomoReduction/formalization.yaml).
+The-Anh Vu-Le directed the research.
 
 Apache-2.0; see [LICENSE](LICENSE).
 

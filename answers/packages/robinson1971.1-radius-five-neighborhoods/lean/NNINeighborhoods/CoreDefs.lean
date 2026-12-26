@@ -7,7 +7,7 @@ def maskSubset (a b : ℕ) : Bool := (a &&& b) == a
 
 def singletonMask (a : ℕ) : Bool := a != 0 && (a &&& (a - 1)) == 0
 
-def sortTree (t : CoreTree) : CoreTree := t.mergeSort (· ≤ ·)
+def sortTree (t : CoreTree) : CoreTree := t.insertionSort (· ≤ ·)
 
 def insertCoreLeaf (n p : ℕ) (t : CoreTree) : CoreTree :=
   let bit := 2 ^ n

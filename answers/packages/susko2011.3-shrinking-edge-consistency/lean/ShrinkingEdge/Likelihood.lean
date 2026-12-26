@@ -167,7 +167,7 @@ theorem l1_hellinger_bound {α : Type*} [Fintype α] (p q : α → ℝ)
   have hsum : hellingerSq p q + plus = 4 := by
     rw [hellingerSq, ← Finset.sum_add_distrib]
     calc
-      _ = ∑ a, 2 * q a + 2 * p a := by
+      _ = ∑ a, (2 * q a + 2 * p a) := by
         apply Finset.sum_congr rfl
         intro a _
         have h := rootRatio_square p q hp0 hq.1 a

@@ -100,7 +100,7 @@ theorem nextFactor_scaled_lower (L : RateLaw n) {c t F K : ℝ}
       (1 - Real.exp (-c * t)) + Real.exp (-c * t) * F := by
     calc
       _ = Real.exp (-c * t) * F + (F / K) * (1 - Real.exp (-c * t)) := by ring
-      _ ≤ Real.exp (-c * t) * F + 1 * (1 - Real.exp (-c * t)) := add_le_add_left hmul _
+      _ ≤ Real.exp (-c * t) * F + 1 * (1 - Real.exp (-c * t)) := add_le_add_right hmul _
       _ = _ := by ring
   have hh := mul_le_mul_of_nonneg_left hsmall (sq_nonneg (edgePass L t))
   calc

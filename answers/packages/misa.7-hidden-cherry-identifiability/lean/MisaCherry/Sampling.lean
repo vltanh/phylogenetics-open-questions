@@ -19,8 +19,19 @@ theorem six_reference_identifies {k : ℕ} (hk : 2 ≤ k) {u a b v c d : ℝ}
     intro i
     rcases h with ⟨hu, hu1, ha, ha1, hb, hb1⟩
     rcases h' with ⟨hv, hv1, hc, hc1, hd, hd1⟩
-    fin_cases i <;> simp only [slope, Matrix.cons_val_zero, Matrix.cons_val_succ,
-      Matrix.cons_val_fin_one] <;> positivity
+    fin_cases i
+    · change 0 ≤ 3 * u * a
+      positivity
+    · change 0 ≤ 3 * u * b
+      positivity
+    · change 0 ≤ 3 * u * (a * b)
+      positivity
+    · change 0 ≤ 3 * v * c
+      positivity
+    · change 0 ≤ 3 * v * d
+      positivity
+    · change 0 ≤ 3 * v * (c * d)
+      positivity
   have hdiff (z : ℝ) : Chebyshev.profile w slope k z =
       response k u a b z - response k v c d z := by
     simp [Chebyshev.profile, w, slope, Fin.sum_univ_succ, response]

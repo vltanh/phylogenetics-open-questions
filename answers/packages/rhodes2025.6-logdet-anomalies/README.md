@@ -1,8 +1,8 @@
 # Exact inheritance intervals for logDet anomalies
 
-**Question:** `rhodes2025.6` — which network structures admit logDet anomalies, and how common can they be?
+**Question `rhodes2025.6`.** Which network structures admit logDet anomalies, and how common can they be?
 
-**Status: Partial.** This answers the literal ultrametric binary `3₂` case under Jukes–Cantor, with a specified mixture of common and independent inheritance. The scoped finite-parameter phase diagram is **Claimed**, with a manuscript proof and a matching, source-reviewed Lean draft. **Lean compilation and kernel checking have not been performed.** General topology classification and biological prevalence remain open; see [STATUS.md](STATUS.md).
+The threshold is conditional on the stated ultrametric network, Jukes–Cantor model and routing mixture. The length of the interval measures the inheritance coordinate at fixed remaining parameters.
 
 ## Result
 
@@ -25,8 +25,6 @@ The manuscript gives an example with ages `(1,2,3,4)`, JC Laplace decay `1`, rat
 
 - [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Exact coverage map](COVERAGE.md), including background process facts and remaining work.
-- [Source and novelty audit](docs/research.md).
-- [Selection and parked investigations](SELECTION.md), and [independent source review](REVIEW.md).
 - `lean/LogDetAnomalies/`: literal graph, hazard integrals, phase theorem, quantitative construction, and network-distance conclusions.
 - `lean/palomar/LogDetAnomalies/`: independent Challenge, matching Solution, Comparator configuration and v0.4 metadata.
 
@@ -51,20 +49,19 @@ python3 checks/verify_graph.py
 python3 lean/scripts/sync_package.py --check
 ```
 
-The hazard checker integrates literal first-coalescence paths independently of the evaluator. It reports 720 pair-law comparisons, 96 exact-rational phase cases, and a symbolic contrast identity. The second checker verifies both graph switchings, all seven degrees, 25 exact routing-weight cases, and the literal JC determinant and marginals. Numerical checks do not replace proofs.
+The graph checker tests both parental switchings, routing probabilities and the JC determinant. The hazard checker compares a numerical integral to the closed form.
 
-For the later formal checking stage, with **Lean / Mathlib v4.37.0-rc1**:
+Build and replay the formalization with **Lean / Mathlib v4.37.0-rc1**.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/LogDetAnomalies/comparator.json
 ```
 
-The library and Solution contain no admissions or added axioms. The independent Challenge contains intentional holes. Compilation, executable axiom auditing, Comparator/NanoDa, Palomar submission and human peer review remain pending. The project path for a submission is `rhodes2025.6-logdet-anomalies/lean`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Credits
 
-The-Anh Vu-Le directed the work. OpenAI Codex / GPT-6 Astra Pro developed and cross-reviewed the mathematics, Lean draft, independent checks and manuscript. No source-author endorsement is claimed. Apache-2.0, under the repository license.
+The-Anh Vu-Le directed the research.

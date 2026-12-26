@@ -13,7 +13,7 @@ noncomputable def p_to_q (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
     intro x hx hy
     change pRaw j (j - 1 + 1) x at hx
     change pRaw j (j + 1) x at hy
-    simp only [pRaw] at hx hy
+    unfold pRaw at hx hy
     omega
   · intro r
     by_cases ha : r = a
@@ -21,21 +21,21 @@ noncomputable def p_to_q (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
       rw [Equiv.swap_apply_left]
       ext x
       change qRaw j (j - 1 + 1) x ↔ pRaw j (j + 1) x
-      simp only [qRaw, pRaw]
+      unfold qRaw pRaw
       omega
     · by_cases hb : r = b
       · subst r
         rw [Equiv.swap_apply_right]
         ext x
         change qRaw j (j + 1) x ↔ pRaw j (j - 1 + 1) x
-        simp only [qRaw, pRaw]
+        unfold qRaw pRaw
         omega
       · rw [Equiv.swap_apply_of_ne_of_ne ha hb]
         have hna : r.val ≠ j - 1 := by intro h; apply ha; apply Fin.ext; exact h
         have hnb : r.val ≠ j := by intro h; apply hb; apply Fin.ext; exact h
         ext x
         change qRaw j (r.val + 1) x ↔ pRaw j (r.val + 1) x
-        simp only [qRaw, pRaw]
+        unfold qRaw pRaw
         omega
 
 noncomputable def q_to_p (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
@@ -46,23 +46,24 @@ noncomputable def q_to_p (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
   · intro he
     have hh : 0 ∈ Q k j a ↔ 0 ∈ P k (j - 1) a := by rw [he]
     change qRaw j (j + 1) 0 ↔ pRaw (j - 1) (j + 1) 0 at hh
-    simp only [qRaw, pRaw] at hh
+    unfold qRaw pRaw at hh
     omega
   · intro x hx
     change qRaw j (j + 1) x at hx
     change qRaw j (j + 2) x
-    simp only [qRaw] at hx ⊢
+    unfold qRaw at hx ⊢
     omega
   · intro x hx
     change pRaw (j - 1) (j + 1) x at hx
     change qRaw j (j + 2) x
-    simp only [pRaw, qRaw] at hx ⊢
+    unfold pRaw at hx
+    unfold qRaw
     omega
   · intro r hr
     have hne : r.val ≠ j := by intro h; apply hr; apply Fin.ext; exact h
     ext x
     change pRaw (j - 1) (r.val + 1) x ↔ qRaw j (r.val + 1) x
-    simp only [pRaw, qRaw]
+    unfold pRaw qRaw
     omega
 
 noncomputable def p_to_h (k : ℕ) : NNIEdge (source k) (H k k) := by
@@ -72,23 +73,24 @@ noncomputable def p_to_h (k : ℕ) : NNIEdge (source k) (H k k) := by
   · intro he
     have hh : 1 ∈ source k a ↔ 1 ∈ H k k a := by rw [he]
     change pRaw k (k + 1) 1 ↔ hRaw k (k + 1) 1 at hh
-    simp only [pRaw, hRaw] at hh
+    unfold pRaw hRaw at hh
     omega
   · intro x hx
     change pRaw k (k + 1) x at hx
     change pRaw k (k + 2) x
-    simp only [pRaw] at hx ⊢
+    unfold pRaw at hx ⊢
     omega
   · intro x hx
     change hRaw k (k + 1) x at hx
     change pRaw k (k + 2) x
-    simp only [hRaw, pRaw] at hx ⊢
+    unfold hRaw at hx
+    unfold pRaw
     omega
   · intro r hr
     have hne : r.val ≠ k := by intro h; apply hr; apply Fin.ext; exact h
     ext x
     change hRaw k (r.val + 1) x ↔ pRaw k (r.val + 1) x
-    simp only [hRaw, pRaw]
+    unfold hRaw pRaw
     omega
 
 noncomputable def h_to_i (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
@@ -100,23 +102,24 @@ noncomputable def h_to_i (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
   · intro he
     have hh : 0 ∈ H k j a ↔ 0 ∈ I k j a := by rw [he]
     change hRaw j (j - 1 + 1) 0 ↔ iRaw j (j - 1 + 1) 0 at hh
-    simp only [hRaw, iRaw] at hh
+    unfold hRaw iRaw at hh
     omega
   · intro x hx
     change hRaw j (j - 1 + 1) x at hx
     change hRaw j (j + 1) x
-    simp only [hRaw] at hx ⊢
+    unfold hRaw at hx ⊢
     omega
   · intro x hx
     change iRaw j (j - 1 + 1) x at hx
     change hRaw j (j + 1) x
-    simp only [iRaw, hRaw] at hx ⊢
+    unfold iRaw at hx
+    unfold hRaw
     omega
   · intro r hr
     have hne : r.val ≠ j - 1 := by intro h; apply hr; apply Fin.ext; exact h
     ext x
     change iRaw j (r.val + 1) x ↔ hRaw j (r.val + 1) x
-    simp only [iRaw, hRaw]
+    unfold iRaw hRaw
     omega
 
 noncomputable def i_to_h (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
@@ -127,23 +130,24 @@ noncomputable def i_to_h (k j : ℕ) (hj : 1 ≤ j) (hjk : j ≤ k) :
   · intro he
     have hh : 1 ∈ I k j a ↔ 1 ∈ H k (j - 1) a := by rw [he]
     change iRaw j (j + 1) 1 ↔ hRaw (j - 1) (j + 1) 1 at hh
-    simp only [iRaw, hRaw] at hh
+    unfold iRaw hRaw at hh
     omega
   · intro x hx
     change iRaw j (j + 1) x at hx
     change iRaw j (j + 2) x
-    simp only [iRaw] at hx ⊢
+    unfold iRaw at hx ⊢
     omega
   · intro x hx
     change hRaw (j - 1) (j + 1) x at hx
     change iRaw j (j + 2) x
-    simp only [hRaw, iRaw] at hx ⊢
+    unfold hRaw at hx
+    unfold iRaw
     omega
   · intro r hr
     have hne : r.val ≠ j := by intro h; apply hr; apply Fin.ext; exact h
     ext x
     change hRaw (j - 1) (r.val + 1) x ↔ iRaw j (r.val + 1) x
-    simp only [hRaw, iRaw]
+    unfold hRaw iRaw
     omega
 
 noncomputable def h_zero_to_target (k : ℕ) : NNIEdge (H k 0) (target k) := by
@@ -157,18 +161,19 @@ noncomputable def h_zero_to_target (k : ℕ) : NNIEdge (H k 0) (target k) := by
   · intro x hx
     change hRaw 0 1 x at hx
     change hRaw 0 2 x
-    simp only [hRaw] at hx ⊢
+    unfold hRaw at hx ⊢
     omega
   · intro x hx
     change pRaw 0 1 x at hx
     change hRaw 0 2 x
-    simp only [pRaw, hRaw] at hx ⊢
+    unfold pRaw at hx
+    unfold hRaw
     omega
   · intro r hr
     have hne : r.val ≠ 0 := by intro h; apply hr; apply Fin.ext; exact h
     ext x
     change pRaw 0 (r.val + 1) x ↔ hRaw 0 (r.val + 1) x
-    simp only [pRaw, hRaw]
+    unfold pRaw hRaw
     omega
 
 theorem preserving_walk_aux (k j : ℕ) (hj : j ≤ k) :

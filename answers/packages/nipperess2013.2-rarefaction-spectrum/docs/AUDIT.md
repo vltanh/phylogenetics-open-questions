@@ -41,11 +41,11 @@ The algorithm operation counts describe the concrete arithmetic loops, not a ver
 ## Verification ledger
 
 - Completed: mathematical derivations, proof-source cross-review, cited source and Mathlib API inspection, 2,117 independent exact comparisons, 20 literal target signatures, copied-definition equality, admission/custom-axiom scan, metadata-schema validation, and PDF rendering/inspection.
-- Not run: Lean elaboration, kernel verification, executing `Audit.lean`, Comparator, NanoDa, or Palomar submission/acceptance.
+- The pinned Lean build and audit passed for 288 local declarations. Comparator accepted all 20 original targets with Lean, NanoDa and verified con-ron.
 - The only theorem placeholders are the intentional Challenge statements.
 - Pin: Lean/Mathlib `v4.37.0-rc1`, with the reference-layout dependency manifest. The inspected Mathlib source revision agrees with the pinned manifest.
 
-The generated audit traverses all imported proof-library declarations, not only selected theorem headers, and rejects axioms other than `propext`, `Classical.choice`, and `Quot.sound`. It must be executed during later compilation before making any kernel-validation claim.
+The generated audit traverses all imported proof-library declarations, not only selected theorem headers, and rejects axioms other than `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Remaining questions
 

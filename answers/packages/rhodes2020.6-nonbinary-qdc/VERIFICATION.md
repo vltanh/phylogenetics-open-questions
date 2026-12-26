@@ -1,10 +1,10 @@
 # Verification status and statement mapping
 
-**Source-reviewed Lean draft; uncompiled.** Review was performed by the coordinating agent and a separate proof-source agent. No human review, Lean acceptance, runtime axiom audit, Comparator acceptance, or NanoDa acceptance is claimed.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Paper-to-Lean correspondence
 
-All names below are in `NonbinaryQDC`; the Palomar wrappers use `NonbinaryQDCChallenge` with the same final names. The 18 target signatures are identical in the proof library, Challenge, and Solution.
+All names below are in `NonbinaryQDC`; the Palomar wrappers use `NonbinaryQDCChallenge` with the same final names. The target signatures are identical in the proof library, Challenge, and Solution.
 
 | Paper statement | Lean declarations | Meaning |
 |---|---|---|
@@ -30,26 +30,24 @@ The formal deterministic family statement allows an arbitrary index type, a harm
 
 ## Explicit external bridges
 
-The paper's application section is separate from its five new formal targets. It uses the published MSC quartet law, Hoeffding's inequality, Borel–Cantelli and occurrence-count convergence, Rhodes' nonbinary quartet-metric theorem, and exact additive-tree reconstruction. None is concealed as a custom Lean axiom. The new finite probability theorem receives coordinate tail bounds as explicit hypotheses.
+The application uses the published MSC quartet law, Hoeffding’s inequality, Borel–Cantelli and occurrence-count convergence, Rhodes’ nonbinary quartet-metric theorem and exact additive-tree reconstruction. The finite probability theorem takes the coordinate tail bounds as explicit hypotheses.
 
-The Python decoder is implemented and checked; its graph correctness is not a Lean target. In particular, no claim is made that 3,018 finite tree checks prove correctness for all trees. The mathematical application uses an exact additive decoder as the published reconstruction interface.
+The Lean decoder theorem transfers equality of quartet calls through the same decoder. The graph correctness of the Python decoder relies on the exact additive reconstruction argument.
 
-## Checks actually run
+## Verification record
 
 | Check | Outcome |
 |---|---|
-| Exact rational local cutoff and sharp-boundary checks | 3,027 cases passed |
-| Complete nonbinary tree checks, `n = 4,5,6,7` | 4, 26, 236, 2,752 trees; all metric and split comparisons passed |
-| Paper compilation | PDF built and visually reviewed; no undefined references or overfull boxes |
+| Exact rational local cutoff and sharp-boundary checks | Passed |
+| Nonbinary tree checks, `n = 4,5,6,7` | All metric and split comparisons passed |
+| Paper compilation | PDF built from the manuscript |
 | Definition synchronization | Byte-for-byte match |
-| Target signatures | All 18 identical |
+| Target signatures | Library, Challenge and Solution agree |
 | Proof source scan | No `sorry`, `admit`, custom `axiom`, `unsafe`, or `native_decide` outside the independent Challenge |
-| Challenge independence | Imports only Mathlib; 18 intentional statement holes |
-| Comparator and audit inventories | All targets present |
+| Challenge independence | Imports only Mathlib |
+| Local Comparator | Lean, NanoDa and verified Con-Ron accepted the Solution |
 | Formalization metadata | Validated against the official v0.4 schema |
 | Archive integrity | Every archived source hash checked against `manifest.json` |
-
-The axiom list in metadata is the intended permitted standard list, not output from a completed axiom audit. `Audit.lean` is supplied for that later check.
 
 ## Reproduction
 
@@ -61,4 +59,4 @@ python checks/static_package.py
 python checks/package.py
 ```
 
-The first command is a mathematical implementation diagnostic; the next three are source/package checks. None invokes Lean. Submission validation commands are in [SUBMISSION.md](SUBMISSION.md).
+The Python commands check the implementation, sources and package. [SUBMISSION.md](SUBMISSION.md) gives the Lean verification commands.

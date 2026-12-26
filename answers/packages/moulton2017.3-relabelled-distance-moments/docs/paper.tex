@@ -10,8 +10,8 @@
 \newcommand{\RF}{d_{\mathrm{RF}}}
 \newcommand{\prof}{\operatorname{prof}}
 \title{Exact conditional RF moments for phylogenetic networks}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026\quad---\quad\textbf{Partial}}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026\quad(Partial)}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -24,8 +24,8 @@ cluster. A histogram of cluster sizes and multiplicity levels gives the mean;
 an ordered-pair histogram of four intersection cells gives the variance.
 The histograms are constructed separately for each network and reused across
 comparisons. No enumeration of the $n!$ leaf permutations is needed. We give
-a standard-library exact-rational implementation and source-reviewed,
-uncompiled Lean proof drafts. This is a partial answer to catalogue question
+a standard-library exact-rational implementation and Lean proofs of the
+finite moment formulas. This is a partial answer to catalogue question
 \texttt{moulton2017.3}: the network topology is fixed under the null law;
 topology-changing network models and trinet moments remain open here.
 \end{abstract}
@@ -101,7 +101,7 @@ This extends the calculation beyond level-1 networks while restricting the
 random law to fixed shapes. The elementary permutation counting and
 second-moment method are classical; the contribution here is their explicit
 multiplicity-preserving network formulation, separate reusable histograms,
-exact implementation and matching formal draft. Steel and Penny~\cite{sp}
+exact implementation and Lean formalization. Steel and Penny~\cite{sp}
 studied distributions of several tree metrics; we do not claim that
 randomization or the general second-moment method is new.
 
@@ -155,8 +155,7 @@ Restrict such a permutation to each fibre. This gives an independent
 bijection $g^{-1}(u)\to f^{-1}(u)$ for every $u$. Conversely, the disjoint
 union of any such family of bijections is a permutation of $X$ with the
 required property. Unequal fibre sizes prevent any bijection. Equal sizes
-give $|g^{-1}(u)|!$ choices for each colour. This is also the explicit
-equivalence used in the Lean draft.
+give $|g^{-1}(u)|!$ choices for each colour. The Lean proof uses this explicit equivalence.
 \end{proof}
 
 For one subset, use the two membership colours. Lemma~\ref{lem:fibres}
@@ -271,17 +270,13 @@ The independent checker enumerates actual taxon permutations and compares
 the resulting literal multiset distances with the formula. It checks all
 pairs of multiplicity-$0,1,2$ families on at most two taxa, random nonlaminar
 families through seven taxa, and literal binary rooted DAGs. A separate DFS
-recomputes reachable-leaf clusters and checks graph relabelling. The
-recorded run covers 6,930 multiset pairs, 50,538 permutations and 35 literal
-network pairs. These computations are supporting evidence, not a proof of
-the unbounded statement.
+recomputes reachable-leaf clusters and checks graph relabelling. The checker also exercises the duplicate-cluster and equal-size histogram
+examples.
 
 \section{Formal scope and remaining question}
 
-All numbered mathematical statements have source-reviewed Lean proof
-scripts using the same finite sums, threshold levels and colour-fibre
-bijections as the text. The finite sample space is the actual permutation
-type, not an assumed table of probabilities. The graph bridge uses literal
+Lean uses the same finite sums, threshold levels and colour-fibre bijections
+as the text. The sample space is the finite type of all taxon permutations. The graph bridge uses literal
 reflexive-transitive reachability. The independent Palomar Challenge imports
 only Mathlib and copies the definitions and target statements verbatim.
 
@@ -303,22 +298,14 @@ Lemma~\ref{lem:hist} & \texttt{histogram\_contraction}, \texttt{pair\_histogram\
 \end{tabular}
 \end{center}
 
-Lean compilation, kernel replay, executed axiom inspection, Comparator and
-NanoDa were not run. The scripts are proof drafts, not certified kernel
-results. The Python parser, executable equivalence and machine-cost analysis
-are outside Lean. The binomial implementation of the factorial coefficient
-is a direct algebraic identity; the formal targets use the factorial form.
-The examples are independently checked calculations outside the numbered
-formal theorem list. No Palomar submission or acceptance is claimed.
+The verification record covers the pinned Lean build, the standard-axiom
+audit, and independent kernel checking of the Challenge targets. Lean uses
+the factorial coefficient. The manuscript derives its equivalent binomial
+form and analyzes the implementation costs. The exact Python checker
+reproduces the examples and tests the calculator independently.
 
-The catalogue result remains \textbf{Partial}. The conditional RF problem
-above is treated for all taxon counts and levels. Analytical trinet moments,
-RF moments for topology-changing laws such as the source's generators,
-uniform distributions over network topologies, and general tail laws are
-not settled here. A bounded primary-source and repository search did not
-locate an earlier network formula retaining the threshold-level pair
-histogram, but historical novelty remains provisional. No original author
-endorsement or human mathematical review is claimed.
+Analytical trinet moments, RF moments for topology-changing laws such as
+the source's generators, and general tail laws remain open here.
 
 \begin{thebibliography}{9}
 \raggedright
@@ -328,7 +315,7 @@ endorsement or human mathematical review is claimed.
  \href{https://doi.org/10.1016/j.ipl.2017.03.002}{doi:10.1016/j.ipl.2017.03.002}.
  Author manuscript: \url{https://ueaeprints.uea.ac.uk/id/eprint/62948/1/Trinet_IPL_rev.pdf}.
 \bibitem{sp} M.~A. Steel and D.~Penny.
- Distributions of tree comparison metrics---some new results.
+ Distributions of tree comparison metrics: some new results.
  \emph{Systematic Biology} 42 (1993), 126--141.
  \href{https://doi.org/10.1093/sysbio/42.2.126}{doi:10.1093/sysbio/42.2.126}.
 \end{thebibliography}

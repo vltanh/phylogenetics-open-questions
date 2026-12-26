@@ -1,0 +1,7 @@
+# State-dependent substitution destinations in Neyman's Model 1
+
+Neyman's Eqs. (11) and (12) give every state the same holding rate while allowing the jump destination to depend on the starting state. His closed forms specialize the destinations to equal off-diagonal probabilities. [Neyman, §4, p. 16](https://doi.org/10.1016/B978-0-12-307550-5.50005-8)
+
+The common-rate kernel \(\exp(\lambda t(R-I))\) follows from finite uniformization. Tavaré gives the four-state form of the Kaplan–Risko generator. Felsenstein's rooted likelihood computation supplies the labelled branch product and the sum over ancestral states. Grouping by Neyman's Eq. (1) then gives the cell probabilities with an arbitrary root distribution. [Published result](../../../answers/literature--neyman1971.6--finite-jump-uniformization.json) · [Tavaré, p. 66](https://www.columbia.edu/cu/simontavare/STpapers-pdf/T86.pdf#page=6) · [Rao and Teh, Proposition 1](https://www.jmlr.org/papers/volume14/rao13a/rao13a.pdf#page=6) · [Felsenstein, Eqs. (1) to (5)](https://doi.org/10.1007/BF01734359)
+
+The dedicated derivation gives the matrix-series equality and the explicit cell formula, recovers the symmetric source model and proves the sister-tip cell equality. Its exact checks compare independently evaluated matrix series with certified remainder bounds. [Directed model package](../../../answers/packages/neyman1971.6-directed-jump-matrix/README.md) · [Lean scope](../../../answers/packages/neyman1971.6-directed-jump-matrix/CLAIM_MAP.md)

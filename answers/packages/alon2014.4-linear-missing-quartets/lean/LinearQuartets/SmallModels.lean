@@ -18,13 +18,13 @@ private theorem cell6_injective : Function.Injective cell6 := by
   have hh : Function.Injective supports6 := by decide +kernel
   exact hh he
 
-private theorem cell5_surjective (c : Cell 5) : ∃ i : Fin 5, cell5 i = c := by
+theorem cell5_surjective (c : Cell 5) : ∃ i : Fin 5, cell5 i = c := by
   have h : ∀ s : Finset (Fin 5), s.card = 4 → ∃ i : Fin 5, taxa (cell5 i) = s := by
     decide +kernel
   obtain ⟨i,hi⟩ := h (taxa c) (taxa_card c)
   exact ⟨i,taxa_inj hi⟩
 
-private theorem cell6_surjective (c : Cell 6) : ∃ i : Fin 15, cell6 i = c := by
+theorem cell6_surjective (c : Cell 6) : ∃ i : Fin 15, cell6 i = c := by
   have h : ∀ s : Finset (Fin 6), s.card = 4 → ∃ i : Fin 15, supports6 i = s := by
     decide +kernel
   obtain ⟨i,hi⟩ := h (taxa c) (taxa_card c)
@@ -52,6 +52,8 @@ private theorem scope56_surjective (e : Scope 5 6) : ∃ a : Fin 6, a.succAboveO
 
 theorem five_indices_map (a : Fin 6) (j : Fin 5) :
     (cell5 j).trans a.succAboveOrderEmb = cell6 (fiveIndices a j) := by
+  apply taxa_inj
+  rw [cell6, taxa_order]
   fin_cases a <;> fin_cases j <;> decide
 
 set_option maxRecDepth 100000 in
@@ -69,7 +71,9 @@ private theorem five_rows_are_projections :
 theorem ofRow5_treeLike (r : Fin 15) : TreeLike (ofRow5 r) := by
   intro e
   rw [scope_self e]
-  exact ⟨r,by funext i; simp [row]⟩
+  refine ⟨r,?_⟩
+  funext i
+  exact ofRow5_cell r i
 
 theorem ofRow6_treeLike (r : Fin 105) : TreeLike (ofRow6 r) := by
   intro e
@@ -81,7 +85,7 @@ theorem ofRow6_treeLike (r : Fin 105) : TreeLike (ofRow6 r) := by
 
 theorem treeLike5_classification (Q : System 5) (hQ : TreeLike Q) :
     ∃ r : Fin 15, ∀ i : Fin 5, Q (cell5 i) = fiveRows r i := by
-  obtain ⟨r,hr⟩ := hQ (OrderEmbedding.refl (Fin 5))
+  obtain ⟨r,hr⟩ := hQ ((OrderIso.refl (Fin 5)).toOrderEmbedding)
   exact ⟨r, fun i => congrFun hr i⟩
 
 theorem treeLike6_classification (Q : System 6) (hQ : TreeLike Q) :
@@ -156,8 +160,7 @@ theorem local_five_exists (P : PartialSystem 5) (hP : ThreeCompatible P)
     intro c v hv
     obtain ⟨i,rfl⟩ := cell5_surjective c
     have hi : i ≠ m := by rintro rfl; rw [hm] at hv; contradiction
-    rw [ofRow5_cell,hr i (mem_erase.mpr ⟨hi,mem_univ i⟩),hv]
-    rfl
+    simp only [ofRow5_cell,hr i (mem_erase.mpr ⟨hi,mem_univ i⟩),hv,Option.getD_some]
   · have hd : ∀ i ∈ (univ : Finset (Fin 5)), P (cell5 i) ≠ none := by
       intro i _ hi
       exact hm ⟨i,hi⟩
@@ -165,8 +168,7 @@ theorem local_five_exists (P : PartialSystem 5) (hP : ThreeCompatible P)
     refine ⟨ofRow5 r,ofRow5_treeLike r,?_⟩
     intro c v hv
     obtain ⟨i,rfl⟩ := cell5_surjective c
-    rw [ofRow5_cell,hr i (mem_univ i),hv]
-    rfl
+    simp only [ofRow5_cell,hr i (mem_univ i),hv,Option.getD_some]
 
 /-- Four observed entries determine a five-taxon tree uniquely. -/
 theorem local_five_unique (P : PartialSystem 5)
@@ -208,7 +210,6 @@ theorem local_six_exists (P : PartialSystem 6) (hP : ThreeCompatible P)
   intro c v hv
   obtain ⟨i,rfl⟩ := cell6_surjective c
   have hi : i ≠ m := by rintro rfl; rw [hc] at hv; contradiction
-  rw [ofRow6_cell,hr i (mem_erase.mpr ⟨hi,mem_univ i⟩),hv]
-  rfl
+  simp only [ofRow6_cell,hr i (mem_erase.mpr ⟨hi,mem_univ i⟩),hv,Option.getD_some]
 
 end LinearQuartets

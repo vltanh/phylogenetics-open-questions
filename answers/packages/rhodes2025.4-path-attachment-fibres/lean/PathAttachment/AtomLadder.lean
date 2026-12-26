@@ -75,7 +75,7 @@ theorem fin_atoms_ladder_realizes {k : ℕ} (hk : 0 < k)
     have hemb : Function.Injective emb := by
       intro i l h
       apply Fin.ext
-      exact congrArg Fin.val h
+      exact congrArg (@Fin.val (2*k)) h
     let G : Fin (2 * k) → ℝ := fun s =>
       (if s.val < k then w s.val else 0) * |z s - t j|
     have hsum : (∑ i : Fin k, (A i).weight * |(A i).point t - t j|) = ∑ s, G s := by
@@ -136,7 +136,7 @@ theorem fin_atoms_ladder_realizes {k : ℕ} (hk : 0 < k)
     have hpoints : (A ⟨s.val, hslt⟩).point t = (A ⟨u.val, hult⟩).point t := by
       simpa [z, hslt, hult] using hzu
     have heq := hinj hpoints
-    exact Fin.ext (congrArg Fin.val heq)
+    exact Fin.ext (congrArg (@Fin.val k) heq)
 
 /-- Every positive finite physical atom law has a concrete binary ranked
 network realization with exactly one fewer reticulation than source sites. -/
@@ -157,7 +157,7 @@ theorem atom_ladder_realizes {ι : Type*} [Fintype ι]
   have hB : Valid n B := fun i => hA (E.symm i)
   have hBw : weight B = 1 := by
     change (∑ i : Fin (Fintype.card ι), (A (E.symm i)).weight) = 1
-    rw [E.symm.sum_comp]
+    rw [E.symm.sum_comp (fun i => (A i).weight)]
     exact hweight
   have hBi : Function.Injective (fun i => (B i).point t) := by
     intro i j hij
@@ -167,7 +167,7 @@ theorem atom_ladder_realizes {ι : Type*} [Fintype ι]
     funext j
     change c + (∑ i : Fin (Fintype.card ι), (A (E.symm i)).potential t j) =
       c + ∑ i : ι, (A i).potential t j
-    rw [E.symm.sum_comp]
+    rw [E.symm.sum_comp (fun i => (A i).potential t j)]
   have hr := fin_atoms_ladder_realizes hk n t ht c hc B hB hBw hBi
   rw [hprofile] at hr
   exact hr

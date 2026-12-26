@@ -37,7 +37,7 @@ theorem tilt_odds_dominates (k f : ℝ) (hk : 1 ≤ k) (hf : 0 ≤ f) :
   have hc : 3 ≤ k + 2 := by linarith
   have hm2 := mul_le_mul_of_nonneg_right hc hE
   have heq : (k + 2) / k * (k * (Real.exp f - 1)) =
-      (k + 2) * (Real.exp f - 1) := by field_simp [ne_of_gt hk0]; ring
+      (k + 2) * (Real.exp f - 1) := by field_simp [ne_of_gt hk0]
   rw [heq] at hm
   exact hm2.trans hm
 
@@ -53,7 +53,7 @@ theorem tilt_contrast_dominates (k f : ℝ) (hk : 1 ≤ k) (hf : 0 ≤ f) :
   rw [Real.exp_neg]
   apply (le_div_iff₀ hd).2
   have hE0 : Real.exp f ≠ 0 := ne_of_gt (Real.exp_pos f)
-  apply (mul_le_mul_right (Real.exp_pos f)).mp
+  apply (mul_le_mul_iff_left₀ (Real.exp_pos f)).mp
   have hid : ((1 - (Real.exp f)⁻¹) * (tiltOdds k f + 3)) * Real.exp f =
       tiltOdds k f * Real.exp f + 3 * (Real.exp f - 1) - tiltOdds k f := by
     field_simp [hE0]
@@ -71,7 +71,7 @@ theorem tilt_contrast_strict (k f : ℝ) (hk : 1 < k) (hf : 0 < f) :
   have hkp : 0 ≤ (k + 2) / k := by positivity
   have hm := mul_le_mul_of_nonneg_left hp hkp
   have heq : (k + 2) / k * (k * (Real.exp f - 1)) =
-      (k + 2) * (Real.exp f - 1) := by field_simp [ne_of_gt hk0]; ring
+      (k + 2) * (Real.exp f - 1) := by field_simp [ne_of_gt hk0]
   rw [heq] at hm
   have hstrict : 3 * (Real.exp f - 1) < (k + 2) * (Real.exp f - 1) :=
     mul_lt_mul_of_pos_right (by linarith) hE
@@ -81,7 +81,7 @@ theorem tilt_contrast_strict (k f : ℝ) (hk : 1 < k) (hf : 0 < f) :
   unfold mscContrast tiltContrast
   rw [Real.exp_neg]
   apply (lt_div_iff₀ hd).2
-  apply (mul_lt_mul_right (Real.exp_pos f)).mp
+  apply (mul_lt_mul_iff_left₀ (Real.exp_pos f)).mp
   have hE0 : Real.exp f ≠ 0 := ne_of_gt (Real.exp_pos f)
   have hid : ((1 - (Real.exp f)⁻¹) * (tiltOdds k f + 3)) * Real.exp f =
       tiltOdds k f * Real.exp f + 3 * (Real.exp f - 1) - tiltOdds k f := by

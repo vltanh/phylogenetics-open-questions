@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-! Definitions shared verbatim with the independent Palomar challenge.
 `Tree` records only the binary shape. Haar and Yule masses below are the mass
 of ONE labelled, nonplane topology having that shape, not shape probabilities.
@@ -155,7 +157,7 @@ theorem likelihood_eq_envelope_iff (t : Tree) :
 
 /-- Theorem 2.3, closed envelope. Intentional independent challenge placeholder. -/
 theorem envelope_formula (N : ℕ) :
-    envelope N = (2 : ℝ) ^ N * mersenne N /
+    envelope N = (2 : ℝ) ^ N * HaarCorrection.mersenne N /
       ((Nat.factorial (N + 1) : ℝ) * (Nat.factorial N : ℝ)) := by
   sorry
 

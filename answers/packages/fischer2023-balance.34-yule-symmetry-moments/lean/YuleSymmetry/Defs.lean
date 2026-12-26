@@ -17,6 +17,12 @@ def Shape.size : Shape → ℕ
   | .leaf => 1
   | .fork l r => l.size + r.size
 
+def Shape.unorderedIso : Shape → Shape → Prop
+  | .leaf, .leaf => True
+  | .fork l r, .fork a b =>
+      (l.unorderedIso a ∧ r.unorderedIso b) ∨ (l.unorderedIso b ∧ r.unorderedIso a)
+  | _, _ => False
+
 /-- Unordered binary shapes have equal codes exactly when they are isomorphic. -/
 def Shape.code : Shape → ℕ
   | .leaf => 0

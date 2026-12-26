@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\trans}{^{\mathsf T}}
+\title{Census reconstruction at the critical second eigenvalue}
+\author{}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite irreducible broadcast channel on the $b$-ary tree, census reconstruction fails at $b|\lambda_2|^2=1$. The maximum total variation distance between root-conditioned census laws is of order $n^{-1/2}$ at depth $n$. We give a pairwise Gaussian formula to error $O(\log n/n)$. A common bottom-block lattice controls all Fourier frequencies, including for channels with zero entries. A covariance Gramian controls Jordan blocks at modulus $b^{-1/2}$. The irreducibility underlying the original argument is material: a transient-state census is a supercritical one-type branching process in a reducible counterexample at the stated equality.
+\end{abstract}
+
+\section{Question and result}
+In the model of Mossel and Peres \cite[\S1]{mp}, each vertex has $b\ge2$ children and edges apply independent copies of a finite row-stochastic channel $M$. Write $C_n$ for the vector of type counts at depth $n$ and $P_n^i$ for its law given root type $i$. Census reconstruction fails when $\TV(P_n^i,P_n^j)\to0$ for all types $i,j$. The conjecture following their Theorem 1.5 and repeated at the start of \S7 asks whether this holds when $b|\lambda_2(M)|^2=1$, where $\lambda_2$ is the second eigenvalue in order of modulus. Their Theorem 1.6 covers asymmetric Ising and Potts channels in the intended setting. Their subcritical proof uses irreducibility and aperiodicity in Lemma 6.2. The introductory definition and displayed Theorem 1.5 give a stochastic matrix without explicitly requiring these properties. Mossel's subsequent survey \cite[\S2]{survey} makes the ergodicity assumption explicit.
+
+The equality case includes both signs and complex eigenvalues, zero entries, and nontrivial Jordan blocks for irreducible $M$. Irreducibility at this threshold implies aperiodicity, because a periodic irreducible chain has another eigenvalue of modulus one. The proof smooths over blocks of increasing depth, following the decomposition in Mossel and Peres's subcritical argument. Kesten and Stigum's weak limits \cite{ks} motivate the normal approximation. Kolesko and Sava-Huss \cite[Theorem 3.5]{ksh} give a modern branching-process central limit theorem that tracks polynomial corrections from Jordan blocks. The proof below obtains a total variation estimate and treats the exact observation lattice.
+
+We use $\pi$ for the stationary type vector as a column and write $d=q-1$ for $q$ types, with $q\ge2$. Fix linear coordinates $L$ on the sum-zero hyperplane of type counts. Extend $L$ to all count vectors by deleting the last coordinate and applying an invertible map on the first $d$ coordinates. We will specify the map using the support lattice. In these coordinates $A$ denotes the representation of $\sqrt b\,M\trans$ on the sum-zero hyperplane. Put $y_i=L(e_i-\pi)$, and let $W_i$ be the covariance of $L(e_X)$ when $X$ has distribution given by row $i$ of $M$. Define
+\[
+ W=\sum_i\pi_i W_i,\qquad
+ G_n=\sum_{\ell=0}^{n-1} A^\ell W(A^\ell)\trans .
+\]
+For a positive definite $G$, write $\|m\|_{G^{-1}}^2=m\trans G^{-1}m$. Write $\Phi_{\mathrm{N}}$ for the standard one-dimensional Gaussian distribution function.
+
+\begin{theorem}[Irreducible channels]\label{thm:main}
+Suppose $M$ is irreducible and $b|\lambda_2(M)|^2\le1$. Then $G_n$ is positive definite for sufficiently large $n$. For all pairs of root types,
+\[
+ \TV(P_n^i,P_n^j)=
+  2\Phi_{\mathrm{N}}\!\left(\frac{\|A^n(y_i-y_j)\|_{G_n^{-1}}}{2}\right)-1
+   +O_{M,b}\!\left(\frac{\log n}{n}\right).
+\]
+In particular the maximum root-pair distance is $O_{M,b}(n^{-1/2})$. At equality there is a fixed pair for which that distance is $\Omega_{M,b}(n^{-1/2})$.
+\end{theorem}
+
+A weak common limit does not by itself give this formula for discrete data. In the proof we first control characteristic functions on a torus adapted to the full-dimensional affine support, then average over a short initial segment of the tree.
+
+\section{A fixed common lattice and Fourier bounds}
+The common-support construction is from in \cite[Lemma 6.2]{mp}. By primitivity there is an $L_0\ge1$ such that every entry of $M^{L_0}$ is positive. Set $m_0=b^{L_0}$. A depth-$L_0$ tree started at any type can put all its leaves at any one type, by having every edge at each step follow the same allowed type transition. Let $\mathcal U$ be the finite union of the possible census vectors for depth $L_0$, and choose for each $u\in\mathcal U$ one root type that permits it.
+
+If a census $v$ occurs at depth $n\ge2L_0$, write it as
+$\sum_{u\in\mathcal U}c_u u$, partitioning into depth-$L_0$ terminal subtrees. Write $c_u=m_0 a_u+r_u$, with $0\le r_u<m_0$. Suppose $b^{n-2L_0}\ge (m_0-1)|\mathcal U|$. Starting at any other root type, take any allowed labeling to depth $n-2L_0$. Give one distinct subtree rooted there to each residual occurrence of $u$. Make all its depth-$L_0$ leaves equal to the chosen root type for $u$, and use one of them to produce $u$ in the last $L_0$ levels. All other subtrees at depth $n-L_0$ may be labeled with any pure census $m_0 e_t$, irrespective of their parent type. The needed residual census after the assigned $u$'s is $m_0\sum_u a_u u$. It has nonnegative coordinates and uses exactly the remaining subtrees since $|u|_1=m_0$. This proves root-independent support at every sufficiently large depth. Fix one such depth $H$.
+
+Delete the last coordinate of counts. The common depth-$H$ support $S$ contains $0$ and each $b^H e_\ell$, $1\le\ell\le d$. Its differences generate a full-rank sublattice $\Lambda$ of $\Z^d$. As $0\in S$, its affine coset is $\Lambda$ itself. Map a basis of $\Lambda$ to the standard basis in the definition of $L$. All depth-$h$ censuses with $h\ge H$ in these coordinates are integer-valued, since they sum depth-$H$ censuses. The lattice and its coset do not depend on the root or any conditioning above the last $H$ levels.
+
+\begin{lemma}[Fourier decay]\label{lem:fourier}
+There is $c>0$ such that the characteristic function $\phi_{h,i}$ of $L C_h$ under root type $i$ satisfies
+\[
+ |\phi_{h,i}(t)|\le
+ \exp\!\left[-c\,b^h\,\operatorname{dist}(t,2\pi\Z^d)^2\right]\qquad(h\ge H,\ t\in\R^d).
+\]
+The covariance of $b^{-h/2} L C_h$ is bounded below by a positive constant times the identity, uniformly over $i$ and $h\ge H$.
+\end{lemma}
+\begin{proof}
+At depth $H$, the characteristic function has modulus one exactly when all phases on the common support agree. This condition is exactly $t\in2\pi\Z^d$, since the support differences generate $\Z^d$ in the chosen coordinates. At every such point, periodicity reduces the near-point estimate to the expansion
+$|\phi_{H,i}(t)|^2=1-t\trans\Cov_i(L C_H)t+O(\|t\|^3)$ at zero. The covariance is positive definite because the support affinely spans $\R^d$. There are finitely many root types. On the compact torus away from fixed neighborhoods of the dual points the maximum modulus is strictly below one. These bounds give the stated estimate at depth $H$, absorbing the fixed factor $b^H$ into $c$. At depth $h$ condition on level $h-H$ and multiply the bounds for its $b^{h-H}$ independent depth-$H$ subtrees. Averaging preserves the resulting bound by the triangle inequality. Likewise the conditional covariance of their sum is at least $b^{h-H}\min_i\lambda_{\min}(\Cov_i(L C_H))$ times the identity. The law of total covariance gives the claimed lower bound after normalization.
+\end{proof}
+
+\section{Moments and a uniform Gaussian approximation}
+Put $Y_j=b^{-j/2}L(C_j-b^j\pi)$ and let $\mathcal F_j$ contain the first $j$ levels. Conditional on the preceding level, the individual child types are independent. Thus
+\[
+ Y_{j+1}=A Y_j+\xi_{j+1},\qquad
+ \E(\xi_{j+1}\mid\mathcal F_j)=0,\qquad
+ \Cov(\xi_{j+1}\mid\mathcal F_j)=\sum_i b^{-j}C_j(i)W_i .
+\]
+Each coordinate of $\xi_{j+1}$ is a sum of $b^{j+1}$ independent centered bounded terms divided by $b^{(j+1)/2}$. Expanding its fourth power leaves fourth moments and products of second moments, so $\E(\|\xi_{j+1}\|^4\mid\mathcal F_j)$ is uniformly bounded. The condition on $\lambda_2$ gives $\rho(A)\le1$. Jordan form bounds $\|A^\ell\|$ by a fixed polynomial in $\ell+1$, with no need for diagonalizability. Iterating the recursion, then using the triangle inequality for the $L^3$ norm, bounds $\E_i\|Y_j-\E_iY_j\|^3$ by a fixed polynomial in $j+1$, uniformly over $i$. The second moment $\E_i\|Y_j\|^2$ also has a polynomial bound. We use constants depending on the fixed channel, branching factor, and lattice basis throughout.
+
+Let $k=\lceil K\log_b n\rceil$, $h=n-k$, $m=b^k$, and $T=b^{n/2}$. Take $n$ sufficiently large that $h\ge H$. Conditional on $\mathcal F_k$, the dimension-$d$ count $L C_n$ is a sum of $m$ independent depth-$h$ counts. Write $u_k=A^h Y_k$ for the conditional mean of $Y_n$, and $V_k$ for the conditional covariance. For every possible upper census $V_k\succeq c I$ by Lemma~\ref{lem:fourier} and $m b^h=b^n$. Also $\|V_k\|$ is bounded by a polynomial in $n+1$ by the moment estimate.
+
+Define a fixed rounding map $R_n$ on $\R^d$ by assigning each cube of side $T^{-1}$ centered at $T^{-1}(z-b^n L\pi)$, $z\in\Z^d$, to the integer vector $z$. Use any consistent rule on cube boundaries. Apply $R_n$ also to the law of a random vector.
+
+\begin{lemma}[Conditional lattice approximation]\label{lem:local}
+For suitable fixed $K$, uniformly over the upper census,
+\[
+ \TV\big(\Law(L C_n\mid\mathcal F_k),\,R_n N(u_k,V_k)\big)=O(n^{-2}).
+\]
+\end{lemma}
+\begin{proof}
+For one block $X$ of height $h$, its contribution centered at its own mean and divided by $T$ has third absolute moment of its Euclidean norm bounded by $m^{-3/2}$ times a polynomial in $n$. The second moment is at most $m^{-1}$ times a polynomial. For $s\in\R^d$ with $\|s\|\le n$, the expansion of each centered block characteristic function has quadratic term $-\E[(s\cdot (X-\E X)/T)^2]/2$ and remainder bounded by $m^{-3/2}$ times a fixed polynomial in $n$. Each factor differs from one by $m^{-1}$ times a polynomial. For $K$ large, the logarithm series is valid for every factor uniformly in the array, and summing the logarithms yields
+\[
+ -\tfrac12 s\trans V_k s+O(n^B m^{-1/2})
+\]
+for some fixed $B$. This uses $m$ times the bound on the cubic remainders and $m$ times the square of the bound on the quadratic terms. The centered array characteristic function thus differs from the Gaussian one by $O(n^B m^{-1/2})$ on this ball.
+
+For the full Fourier cube $[-\pi T,\pi T]^d$ after rescaling, the product of the block modulus estimates in Lemma~\ref{lem:fourier} is bounded by $\exp(-c\|s\|^2)$. Indeed, $\operatorname{dist}(s/T,2\pi\Z^d)=\|s\|/T$ there. Centering only changes the phase. The Gaussian obeys the same bound with a possibly smaller constant since $V_k\succeq c I$. Both integrals outside $\|s\|\le n$ therefore have exponentially small tails. Lattice Fourier inversion on $\Z^d$ and real Fourier inversion now give the uniform pointwise error
+\[
+ \sup_{z\in\Z^d}
+ \left|\PP(L C_n=z\mid\mathcal F_k)-
+ T^{-d}g_{u_k,V_k}\!\left(T^{-1}(z-b^n L\pi)\right)\right|
+ \ \le\ C T^{-d}(n^{B+d}m^{-1/2}+e^{-c' n^2}),
+\]
+where $g_{u,V}$ is the Gaussian density on $\R^d$. Its gradient is uniformly bounded because $V_k\succeq c I$, so replacing the value times $T^{-d}$ by its cell integral adds $O(T^{-d-1})$ uniformly.
+
+To sum the pointwise error, take cells with centers within radius $n^D$ of $u_k$ in normalized coordinates. There are at most $C T^d n^{Dd}$ such cells. The probability outside this set is $O(n^{-2})$ for both laws by their polynomial variance bound and Chebyshev's inequality, for a fixed $D$ chosen sufficiently large. Increasing $K$ further makes the summed pointwise errors $O(n^{-2})$. All bounds are independent of the types of the individual block roots. The terminal support may be a proper sublattice in the original count coordinates. The Fourier cube above is for the lattice specified in \S2.
+\end{proof}
+
+\section{Controlling all covariance directions}
+If the initial root is drawn from $\pi$, then the expected type fractions at every level equal $\pi$ and the unconditional innovation covariance at every step is $W$. The martingale innovations are orthogonal between generations and to the initial state. Iterating the recursion therefore gives
+\[
+ G_j=\sum_i\pi_i\Cov_i(Y_j).
+\]
+This is the average conditional covariance with the initial root held fixed, so it omits the variance of the different initial means. Lemma~\ref{lem:fourier} yields $G_H\succ0$. A single-generation $W$ can be singular.
+
+\begin{lemma}[Late powers relative to the Gramian]\label{lem:gramian}
+For all sufficiently large $h$ and integers $0\le j\le h/2$,
+\[
+ A^{h+j}(A^{h+j})\trans \ \preceq\ \frac{C}{h}G_h .
+\]
+\end{lemma}
+\begin{proof}
+First, for every vector $v$ and $h\le r\le 3h/2$, we have
+\[
+ \|(A\trans)^r v\|^2
+ \le \frac{C}{h}\sum_{\ell=0}^{h-H}\|(A\trans)^\ell v\|^2 .
+\]
+To see this, take a fixed complex Jordan basis for $A\trans$ and use the equivalence of the Euclidean norm and its transported coordinate norm, in both directions, with constants independent of $h$ and $v$. Blocks of spectral radius less than one decay exponentially up to a polynomial factor, so the $\ell=0$ term alone suffices for them. On a block of eigenvalue $\zeta$ with $|\zeta|=1$, the coordinates of $\zeta^{-\ell}(A\trans)^\ell v$ in that block are polynomials in $\ell$ of degrees bounded by the block size minus one. For polynomials of any fixed bounded degree, the empirical squared norm on $\ell/h$, $0\le\ell\le h-H$, with weight $1/h$, bounds the supremum squared on $[0,2]$ up to a uniform constant. In the monomial basis the empirical Gram matrix converges to the positive definite Gram matrix for integration on $[0,1]$. The evaluations on $[0,2]$ are bounded linear forms in those coefficients. Apply this estimate to each polynomial after rescaling its argument by $h$.
+
+Finally, apply $G_H\succeq c I$ to $(A\trans)^\ell v$ at each $0\le\ell\le h-H$. The resulting sum of quadratic forms counts each term of $v\trans G_h v$ at most $H$ times. This shows $\sum_{\ell=0}^{h-H}\|(A\trans)^\ell v\|^2\le C\,v\trans G_h v$, proving the claimed matrix inequality in the original coordinates.
+\end{proof}
+
+Now let $f_i=b^{-k} C_k(i)$. We have $V_k=\sum_i f_i\Cov_i(Y_h)$ because each subtree contributes its normalized covariance with weight $b^{-k}$. If $\delta_k=\max_i|f_i/\pi_i-1|\le1/2$, then
+\[
+ (1-\delta_k)G_h\preceq V_k\preceq(1+\delta_k)G_h .
+\]
+The norm equivalence for the sum-zero subspace gives $\E_i\delta_k\le C b^{-k/2}(\E_i\|Y_k\|^2)^{1/2}=O(n^{-2})$, increasing $K$ if necessary. Here the moment bound polynomial in $k$ may also be bounded by a polynomial in $n$. With probability at most $2\E_i\delta_k$, the stated comparison event fails. On the comparison event the total variation between the two Gaussians of mean $u_k$ and covariances $V_k,G_h$ is $O(\delta_k)$. Indeed, in coordinates whitened by $G_h$ the relative eigenvalues are within $\delta_k$ of one, so each $x-1-\log x$ in the Gaussian relative entropy is $O(\delta_k^2)$. Pinsker's inequality gives the bound. Averaging and applying contraction of total variation under $R_n$ allow us to replace $V_k$ by $G_h$ in Lemma~\ref{lem:local}, with unconditional error $O(n^{-2})$.
+
+Conditional on root $i$, the same recursion and the uniform innovation covariance bound give
+\[
+ \E_i(Y_kY_k\trans)\preceq C\sum_{\ell=0}^k A^\ell(A^\ell)\trans .
+\]
+The first term from the initial condition is included at $\ell=k$. By Lemma~\ref{lem:gramian},
+\[
+ \E_i(u_k u_k\trans)\preceq C(k+1)G_h/h,\qquad
+ \E_i\|u_k-\E_i u_k\|_{G_h^{-1}}^2=O((k+1)/h).
+\]
+These estimates apply to subcritical directions and to every direction in a critical Jordan block.
+
+\section{The asymptotic formula}
+It remains to average over the random conditional mean. For the standard $d$-dimensional Gaussian density $\varphi$, its second directional derivative along $u$ has $L^1$ norm at most $2\|u\|^2$, since it is $((u\cdot x)^2-\|u\|^2)\varphi(x)$. Taylor's formula with remainder in integral form shows that a mixture of translates of $\varphi$ by a centered random $u$ differs from $\varphi$ in $L^1$ by at most $C\E\|u\|^2$. The first-order terms cancel on averaging. Whiten by $G_h$ and center at $\E_i u_k=A^n y_i$. The variance estimate above, the covariance replacement, and Lemma~\ref{lem:local} prove
+\[
+ \TV\big(\Law_i(L C_n),R_n N(A^ny_i,G_h)\big)=O(\log n/n).
+\]
+Also $0\preceq G_n-G_h=\sum_{\ell=h}^{n-1}A^\ell W(A^\ell)\trans\preceq (C k/h)G_h$ by Lemma~\ref{lem:gramian} and the fixed bound on $W$. By the same relative covariance argument we can use $G_n$ here with error $O(\log n/n)$.
+
+For a Gaussian with covariance at least $cI$, the $L^1$ norm of its gradient is uniformly bounded, independently of its mean. Replacing its density by its mean on each rounding cell changes it in $L^1$ by at most $C/T$. This follows by averaging along one coordinate at a time and bounding the integral of the difference by the cell side length times the integral of the absolute derivative in that coordinate. The total variation between cell-averaged densities equals that of the corresponding rounded laws. Thus rounding changes the pairwise Gaussian total variation by $O(b^{-n/2})$. For two equal-covariance Gaussians, their densities cross on a hyperplane perpendicular to their difference of means in whitened coordinates, which gives the expression $2\Phi_{\mathrm{N}}(\|A^n(y_i-y_j)\|_{G_n^{-1}}/2)-1$. The full count vector is determined by $L C_n$ since the total count is $b^n$. This proves the formula.
+
+Lemma~\ref{lem:gramian} with $h=n$ and $j=0$ gives the asserted upper bound. At criticality take a nonzero complex eigenvector $v$ of $A\trans$ with eigenvalue $\zeta$, $|\zeta|=1$. Some pair $i,j$ has $v^*(y_i-y_j)\ne0$, because the root differences span $\R^d$. We have $v^*G_n v=n\,v^*Wv$ with $v^*Wv>0$ by $G_H\succ0$, whereas $|v^*A^n (y_i-y_j)|=|v^*(y_i-y_j)|$. The Cauchy--Schwarz inequality in the complex extension of the Gramian norm gives
+\[
+ \|A^n(y_i-y_j)\|_{G_n^{-1}}
+ \ \ge\ \frac{|v^*(y_i-y_j)|}{\sqrt{n\,v^*Wv}}.
+\]
+The positive Gaussian density at zero and the $O(\log n/n)$ error give the lower bound of Theorem~\ref{thm:main}. This argument allows critical conjugate eigenpairs and repeated eigenvalues.
+
+\section{A reducible counterexample to the literal scope}
+\begin{theorem}[A transient type at criticality]\label{thm:reducible}
+Take $b\ge2$ and the two-type channel
+\[
+ M=\begin{pmatrix}\lambda&1-\lambda\\0&1\end{pmatrix},\qquad
+ \lambda=b^{-1/2}.
+\]
+Then $b|\lambda_2|^2=1$ and the root-conditioned census total variation tends to a strictly positive number. The same conclusion holds for $1/b<\lambda<b^{-1/2}$.
+\end{theorem}
+\begin{proof}
+Type $2$ is absorbing. With root type $2$, the number of type $1$ tips is always zero. With root type $1$, its count $Z_n$ is a Galton--Watson process starting from one, with offspring distribution $\mathrm{Binomial}(b,\lambda)$. Hence total variation is exactly $\PP(Z_n>0)=1-f^{\circ n}(0)$, where $f(s)=(1-\lambda+\lambda s)^b$. As $f'(1)=b\lambda>1$, there is an $s<1$ with $f(s)<s$. Iteration from zero is nondecreasing and bounded by this $s$, so its limit is less than one. The eigenvalues of the displayed matrix are $1$ and $\lambda$.
+\end{proof}
+
+The counterexample uses the paper's definition with fixed root states, or any initial distribution giving both states positive weight. It lies outside the ergodic class used in the subcritical proof. Under the later survey's ergodic convention, the answer to the equality conjecture is affirmative.
+
+\begin{thebibliography}{9}
+\bibitem{mp} E. Mossel and Y. Peres. Information flow on trees. \emph{Annals of Applied Probability} 13(3), 817--844 (2003). \href{https://doi.org/10.1214/aoap/1060202828}{DOI}.
+\bibitem{survey} E. Mossel. Survey: Information flow on trees. \emph{DIMACS Series in Discrete Mathematics and Theoretical Computer Science} 63, 155--170 (2004). \href{https://www.stat.berkeley.edu/~mossel/publications/inf_survey.pdf}{Author copy}.
+\bibitem{ks} H. Kesten and B. P. Stigum. Additional limit theorems for indecomposable multidimensional Galton--Watson processes. \emph{Annals of Mathematical Statistics} 37(6), 1463--1481 (1966). \href{https://doi.org/10.1214/aoms/1177699139}{DOI}.
+\bibitem{ksh} K. Kolesko and E. Sava-Huss. Limit theorems for discrete multitype branching processes counted with a characteristic. \emph{Stochastic Processes and their Applications} 162, 49--75 (2023). \href{https://arxiv.org/abs/2112.01862}{Preprint}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} Elchanan Mossel and Yuval Peres posed the conjecture and supplied the common-support and independent-subtree starting points. Kesten and Stigum established the multitype branching-process limit theory.
+\end{document}

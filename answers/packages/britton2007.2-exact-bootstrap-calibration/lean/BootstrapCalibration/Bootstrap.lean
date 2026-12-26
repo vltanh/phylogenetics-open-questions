@@ -26,7 +26,7 @@ theorem bootstrap_bounds {p q s : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     have h1 := ih i (j+1) k
     have h2 := ih i j (k+1)
     constructor
-    · positivity
+    · exact add_nonneg (add_nonneg (mul_nonneg hp h0.1) (mul_nonneg hq h1.1)) (mul_nonneg hs h2.1)
     · have h0' := mul_le_mul_of_nonneg_left h0.2 hp
       have h1' := mul_le_mul_of_nonneg_left h1.2 hq
       have h2' := mul_le_mul_of_nonneg_left h2.2 hs
@@ -76,7 +76,8 @@ theorem two_thirds_event {m : ℕ} (hm : 0 < m) :
   have hp : (1/3:ℝ)^(3*m) = (1/27:ℝ)^m := by
     rw [pow_mul]
     norm_num
-  simpa [twoThirdsBootstrap, hp] using he
+  rw [hp] at he
+  exact he
 
 theorem two_thirds_is_empirical {m : ℕ} (hm : 0 < m) :
     informativeBootstrap (2*m) m 0 = twoThirdsBootstrap m := by

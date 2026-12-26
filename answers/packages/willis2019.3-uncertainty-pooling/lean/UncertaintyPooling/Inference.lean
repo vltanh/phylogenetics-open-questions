@@ -39,14 +39,14 @@ theorem universal_pooling_iff_folded {R : Type*} [Fintype R] [DecidableEq R]
       refine ⟨le_of_lt ht, ?_, ?_⟩
       · intro hzero; linarith
       · intro hp
-        rw [hz]
-        simp only [if_pos rfl]
+        dsimp only
+        rw [hz j, ite_eq_left rfl]
         dsimp [t]
         ring
     have hother := (h z (1 / 2) (by norm_num) (by norm_num) j t).mp hmean
     have heq := hother.2.2 ht
-    rw [hz] at heq
-    simp only [if_pos rfl] at heq
+    dsimp only at heq
+    rw [hz j, ite_eq_left rfl] at heq
     dsimp [t] at heq
     linarith
   · intro h z w hw0 hw1 j r

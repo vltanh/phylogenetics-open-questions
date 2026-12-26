@@ -17,11 +17,13 @@ lemma integral_difference_product (μ : Measure ℝ) [IsProbabilityMeasure μ]
       (fun t => ((u * v - u * d t) - w t * v) + w t * d t) := by
     funext t
     ring
-  rw [heq, integral_add (((integrable_const (u * v)).sub (hd.const_mul u)).sub
-      (hw.mul_const v)) hwd,
-    integral_sub ((integrable_const (u * v)).sub (hd.const_mul u)) (hw.mul_const v),
-    integral_sub (integrable_const (u * v)) (hd.const_mul u),
-    integral_const_mul, integral_mul_const]
+  have hc : Integrable (fun _ : ℝ => u * v) μ := integrable_const _
+  have hd' : Integrable (fun t => u * d t) μ := hd.const_mul u
+  have hw' : Integrable (fun t => w t * v) μ := hw.mul_const v
+  have hsub : Integrable (fun t => u * v - u * d t) μ := hc.sub hd'
+  have hsub' : Integrable (fun t => u * v - u * d t - w t * v) μ := hsub.sub hw'
+  rw [heq, integral_add hsub' hwd, integral_sub hsub hw', integral_sub hc hd',
+    integral_const_mul u d, integral_mul_const v w]
   simp only [integral_const, probReal_univ, one_smul]
   ring
 
@@ -34,18 +36,24 @@ theorem associated_integral_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (∫ t, w t ∂μ) * (∫ t, d t ∂μ) ≤ ∫ t, w t * d t ∂μ := by
   have hinner (s : ℝ) : 0 ≤ w s * d s - w s * (∫ t, d t ∂μ) -
       d s * (∫ t, w t ∂μ) + (∫ t, w t * d t ∂μ) := by
-    have h := integral_nonneg (μ := μ) (horder s)
+    have h := integral_nonneg (μ := μ)
+      (f := fun t => (w s - w t) * (d s - d t)) (horder s)
     rw [integral_difference_product μ w d hw hd hwd (w s) (d s)] at h
     exact h
-  have houter := integral_nonneg (μ := μ) hinner
-  rw [integral_add
-      ((hwd.sub (hw.mul_const (∫ t, d t ∂μ))).sub (hd.mul_const (∫ t, w t ∂μ)))
-      (integrable_const (∫ t, w t * d t ∂μ)),
-    integral_sub (hwd.sub (hw.mul_const (∫ t, d t ∂μ)))
-      (hd.mul_const (∫ t, w t ∂μ)),
-    integral_sub hwd (hw.mul_const (∫ t, d t ∂μ)),
+  let W := ∫ t, w t ∂μ
+  let D := ∫ t, d t ∂μ
+  let Z := ∫ t, w t * d t ∂μ
+  have houter := integral_nonneg (μ := μ)
+    (f := fun s => w s * d s - w s * D - d s * W + Z) hinner
+  have hw' : Integrable (fun s => w s * D) μ := hw.mul_const D
+  have hd' : Integrable (fun s => d s * W) μ := hd.mul_const W
+  have hsub : Integrable (fun s => w s * d s - w s * D) μ := hwd.sub hw'
+  have hsub' : Integrable (fun s => w s * d s - w s * D - d s * W) μ := hsub.sub hd'
+  have hZ : Integrable (fun _ : ℝ => Z) μ := integrable_const Z
+  rw [integral_add hsub' hZ, integral_sub hsub hd', integral_sub hwd hw',
     integral_mul_const, integral_mul_const] at houter
   simp only [integral_const, probReal_univ, one_smul] at houter
+  dsimp [W, D, Z] at houter
   nlinarith [houter]
 
 theorem antitone_integral_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]

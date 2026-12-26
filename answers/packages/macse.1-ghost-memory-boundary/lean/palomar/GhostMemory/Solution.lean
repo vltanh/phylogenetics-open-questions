@@ -243,8 +243,10 @@ theorem score_projection {n : ℕ} (w : Penalties n) (q : State n)
 
 theorem canonical_idempotent {n : ℕ} (w : Penalties n) (p : Pair n) (m : Mode) :
     canonical w p (canonical w p m) = canonical w p m := by
-  unfold canonical
-  by_cases h : opening w p m = 0 <;> simp [h, opening]
+  cases m <;>
+    by_cases hl : w.leftOpen p = 0 <;>
+    by_cases hr : w.rightOpen p = 0 <;>
+    simp [canonical, opening, hl, hr]
 
 theorem eventCost_canonical {n : ℕ} (w : Penalties n) (p : Pair n)
     (old : Mode) (e : Option Mode) :
@@ -355,8 +357,16 @@ theorem relevant_card {n : ℕ} (w : Penalties n) (p : Pair n) :
   rw [Fintype.card_subtype]
   have hu : (Finset.univ : Finset Mode) = {.base, .left, .right} := by decide
   rw [hu]
-  by_cases hl : w.leftOpen p = 0 <;> by_cases hr : w.rightOpen p = 0 <;>
-    simp [opening, hl, hr]
+  by_cases hl : w.leftOpen p = 0
+  · by_cases hr : w.rightOpen p = 0 <;>
+      simp [Finset.filter_insert, Finset.filter_singleton, opening, hl, hr]
+  · by_cases hr : w.rightOpen p = 0
+    · simp [Finset.filter_insert, Finset.filter_singleton, opening, hl, hr]
+    · have allModes (m : Mode) : m = .base ∨ opening w p m ≠ 0 := by
+        cases m <;> simp [opening, hl, hr]
+      rw [Finset.filter_true_of_mem (fun m _ => allModes m)]
+      have card : ({Mode.base, .left, .right} : Finset Mode).card = 3 := by decide
+      simp [hl, hr, card]
 
 /-- Exact number of continuation classes for arbitrary directional opening costs. -/
 theorem canonical_card {n : ℕ} (w : Penalties n) :
@@ -386,7 +396,9 @@ def pairSigmaEquiv (n : ℕ) : Pair n ≃ (Σ j : Fin n, Fin j.val) where
 theorem pair_card (n : ℕ) : Fintype.card (Pair n) = n * (n - 1) / 2 := by
   rw [Fintype.card_congr (pairSigmaEquiv n), Fintype.card_sigma]
   simp only [Fintype.card_fin]
-  rw [Fin.sum_univ_eq_sum_range, Finset.sum_range_id]
+  change (∑ x : Fin n, id x.val) = _
+  rw [Fin.sum_univ_eq_sum_range id]
+  exact Finset.sum_range_id n
 
 /-- Uniform positive openings need exactly three states per unordered pair. -/
 theorem positive_card {n : ℕ} (w : Penalties n)
@@ -434,15 +446,16 @@ theorem supported_card {n : ℕ} (w : Penalties n) (active : Finset (Pair n))
 def crossPair (p q : ℕ) (x : Fin p × Fin q) : Pair (p + q) :=
   ⟨(⟨x.1.val, lt_of_lt_of_le x.1.isLt (Nat.le_add_right p q)⟩,
     ⟨p + x.2.val, Nat.add_lt_add_left x.2.isLt p⟩),
-    lt_of_lt_of_le x.1.isLt (Nat.le_add_right p x.2.val)⟩
+    show x.1.val < p + x.2.val from lt_of_lt_of_le x.1.isLt (Nat.le_add_right p x.2.val)⟩
 
 theorem crossPair_injective (p q : ℕ) : Function.Injective (crossPair p q) := by
   intro x y h
   apply Prod.ext
   · apply Fin.ext
-    exact congrArg (fun z : Pair (p + q) => z.val.1.val) h
+    simpa only [crossPair] using congrArg (fun z : Pair (p + q) => z.val.1.val) h
   · apply Fin.ext
-    have hh := congrArg (fun z : Pair (p + q) => z.val.2.val) h
+    have hh : p + x.2.val = p + y.2.val := by
+      simpa only [crossPair] using congrArg (fun z : Pair (p + q) => z.val.2.val) h
     exact Nat.add_left_cancel hh
 
 def crossPairs (p q : ℕ) : Finset (Pair (p + q)) :=
@@ -679,7 +692,9 @@ theorem clockHistory_run {n : ℕ} (τ : Fin n → ℕ) (b : ℕ) :
         funext i
         unfold clippedTime
         split_ifs <;> omega
-      simp [clockHistory, run, hz, timeState, timeMode, initial]
+      simp only [clockHistory, run, hz]
+      funext p
+      simp [timeState, timeMode, initial]
   | succ b ih =>
       rw [clockHistory, ordinary_run_append, ih]
       simp only [run]
@@ -784,7 +799,7 @@ def bestMerge {n : ℕ} {α β : Type*} (w : Penalties n)
         (moveCharge w shape extra q (.both a b) +
         bestMerge w shape extra (step q (shape (.both a b))) as bs))
 termination_by as.length + bs.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 theorem mergeScore_decomposition {n : ℕ} {α β : Type*} (w : Penalties n)
     (shape : Move α β → Column n) (extra : Move α β → ℕ)
@@ -840,19 +855,19 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
   cases as with
   | nil =>
     cases bs with
-    | nil => exact ⟨[], .nil, rfl⟩
+    | nil => exact ⟨[], .nil, by simp [bestMerge, mergeScore]⟩
     | cons b bs =>
       obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
         (step q (shape (.right b))) [] bs
-      exact ⟨.right b :: ms, .right hm, by simpa [bestMerge, mergeScore] using
-        congrArg (fun x => moveCharge w shape extra q (.right b) + x) hs⟩
+      refine ⟨.right b :: ms, .right hm, ?_⟩
+      rw [bestMerge, mergeScore, hs]
   | cons a as =>
     cases bs with
     | nil =>
       obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
         (step q (shape (.left a))) as []
-      exact ⟨.left a :: ms, .left hm, by simpa [bestMerge, mergeScore] using
-        congrArg (fun x => moveCharge w shape extra q (.left a) + x) hs⟩
+      refine ⟨.left a :: ms, .left hm, ?_⟩
+      rw [bestMerge, mergeScore, hs]
     | cons b bs =>
       let l := moveCharge w shape extra q (.left a) +
         bestMerge w shape extra (step q (shape (.left a))) as (b :: bs)
@@ -864,6 +879,7 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
       · obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
           (step q (shape (.left a))) as (b :: bs)
         refine ⟨.left a :: ms, .left hm, ?_⟩
+        rw [bestMerge]
         change min l (min r d) = _
         rw [min_eq_left hl]
         simpa [l, mergeScore] using congrArg
@@ -873,6 +889,7 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
         · obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
             (step q (shape (.right b))) (a :: as) bs
           refine ⟨.right b :: ms, .right hm, ?_⟩
+          rw [bestMerge]
           change min l (min r d) = _
           rw [min_eq_right hnl, min_eq_left hr]
           simpa [r, mergeScore] using congrArg
@@ -880,12 +897,13 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
         · obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
             (step q (shape (.both a b))) as bs
           refine ⟨.both a b :: ms, .both hm, ?_⟩
+          rw [bestMerge]
           change min l (min r d) = _
           rw [min_eq_right hnl, min_eq_right (le_of_lt (lt_of_not_ge hr))]
           simpa [d, mergeScore] using congrArg
             (fun x => moveCharge w shape extra q (.both a b) + x) hs
 termination_by as.length + bs.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 /-- Full optimality statement over actual profile interleavings. -/
 theorem bestMerge_exact {n : ℕ} {α β : Type*} (w : Penalties n)
@@ -947,13 +965,20 @@ theorem bestMerge_canonical {n : ℕ} {α β : Type*} (w : Penalties n)
         (mergeScore_canonical w shape extra q r h mq).symm
       _ = bestMerge w shape extra q as bs := eq.symm
 
+theorem castAddPairOrder {p q : ℕ} (r : Pair p) :
+    Fin.castAdd q r.val.1 < Fin.castAdd q r.val.2 :=
+  r.property
+
+theorem natAddPairOrder {p q : ℕ} (r : Pair q) :
+    Fin.natAdd p r.val.1 < Fin.natAdd p r.val.2 :=
+  Nat.add_lt_add_left r.property p
+
 /-- Internal row pairs are not affected by profile-only padding columns. -/
 def leftPair (p q : ℕ) (r : Pair p) : Pair (p + q) :=
-  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), r.property⟩
+  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), castAddPairOrder r⟩
 
 def rightPair (p q : ℕ) (r : Pair q) : Pair (p + q) :=
-  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2),
-    Nat.add_lt_add_left r.property p⟩
+  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2), natAddPairOrder r⟩
 
 theorem within_left_events {p q : ℕ} {as : List (Column p)}
     {bs : List (Column q)} {ms : List (Move (Column p) (Column q))}

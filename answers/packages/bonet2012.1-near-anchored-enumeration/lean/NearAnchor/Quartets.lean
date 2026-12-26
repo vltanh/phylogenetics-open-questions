@@ -135,7 +135,9 @@ theorem satisfies_iff_branch {k : ℕ} (R : Finset Triple) (E : Fin k → Quarte
     by_cases left : t.displaysTriple ⟨(E i).a,(E i).b,(E i).c⟩ ∧
       t.displaysTriple ⟨(E i).a,(E i).b,(E i).d⟩
     · simpa [choice,left] using left
-    · simpa [choice,left] using h.resolve_left left
+    · have chooseRight : choice i = true := by
+        simpa only [choice, decide_eq_true_eq] using left
+      simpa only [chooseRight, ite_true] using h.resolve_left left
   · rintro ⟨choice,h⟩
     obtain ⟨hR,hE⟩ := (displays_branch_iff R E choice t).mp h
     refine ⟨hR,fun i => (quartet_iff_two_branches t ht (E i)).mpr ?_⟩
@@ -167,7 +169,7 @@ theorem branch_proper {k : ℕ} (X : Finset ℕ) (R : Finset Triple)
     cases hc : choice i <;> simp [hc] at hi <;>
       rcases hi with rfl | rfl <;>
       simp only [Quartet.Proper,Triple.Proper,List.nodup_cons,List.mem_cons,
-        List.mem_singleton,List.not_mem_nil,List.nodup_nil,not_or] at * <;> aesop
+        List.mem_singleton,List.not_mem_nil,List.nodup_nil,not_or] at hp ⊢ <;> grind
 
 theorem branch_oracle_correct {k : ℕ} (oracle : Finset Triple → Bool)
     (X : Finset ℕ) (correct : CorrectRootOracle oracle X)

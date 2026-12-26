@@ -95,8 +95,8 @@ def liftedModel (u v : E → V) : PairModel (LiftVertex V E) (E × Fin 3) :=
   labelledModel (liftFirst u v) (liftSecond u v) (fun _ => 1) colour
 
 def liftCutValue (u v : E → V) (x : LiftVertex V E → Bool) : ℚ :=
-  ∑ e, cutBit (x (.original (u e))) (x (.left e)) +
+  ∑ e, (cutBit (x (.original (u e))) (x (.left e)) +
     cutBit (x (.left e)) (x (.right e)) +
-    cutBit (x (.right e)) (x (.original (v e)))
+    cutBit (x (.right e)) (x (.original (v e))))
 
 end BestSplitCuts

@@ -54,7 +54,6 @@ lemma split_unique {m : Mass} (hm : Good m) {u α : ℝ} (hs : Split m u α) :
   have he' : m.E*u*(m.D-u) = α*m.B*(m.D-u)+(m.A-α)*m.C*u := by
     field_simp [hu.ne', hv.ne'] at he
     nlinarith [he]
-  dsimp [splitAlpha]
   nlinarith [he']
 
 lemma split_admissible {m : Mass} (hm : Good m) {u α : ℝ} (hs : Split m u α) :
@@ -89,7 +88,7 @@ lemma blend_exists {A E p q : ℝ} (hA : 0 < A)
     (hb : (A*p < E ∧ E < A*q) ∨ (A*q < E ∧ E < A*p)) :
     ∃ α : ℝ, 0 < α ∧ α < A ∧ E = α*p+(A-α)*q := by
   rcases hb with ⟨hp,hq⟩ | ⟨hq,hp⟩
-  · have hpq : p < q := (mul_lt_mul_left hA).1 (lt_trans hp hq)
+  · have hpq : p < q := (mul_lt_mul_iff_right₀ hA).1 (lt_trans hp hq)
     let β := (E-A*p)/(q-p)
     have hd : 0 < q-p := sub_pos.mpr hpq
     have hβ : 0 < β := div_pos (sub_pos.mpr hp) hd
@@ -101,7 +100,7 @@ lemma blend_exists {A E p q : ℝ} (hA : 0 < A)
       dsimp [β]
       exact div_mul_cancel₀ _ hd.ne'
     nlinarith [hid]
-  · have hqp : q < p := (mul_lt_mul_left hA).1 (lt_trans hq hp)
+  · have hqp : q < p := (mul_lt_mul_iff_right₀ hA).1 (lt_trans hq hp)
     let α := (E-A*q)/(p-q)
     have hd : 0 < p-q := sub_pos.mpr hqp
     have hα : 0 < α := div_pos (sub_pos.mpr hq) hd
@@ -203,7 +202,7 @@ theorem reconstruction_correct {m : Mass} (hm : Good m) {u α : ℝ} (hs : Split
   have huB : 0 < u+m.B := add_pos hu hB
   have hvβ : 0 < m.D-u+(m.A-α) := add_pos hv hβ
   have hvC : 0 < m.D-u+m.C := add_pos hv hC
-  have hλ : 0 < (u+α)*(u+m.B)/u := div_pos (mul_pos huα huB) hu
+  have hWeight : 0 < (u+α)*(u+m.B)/u := div_pos (mul_pos huα huB) hu
   have hμ : 0 < (m.D-u+(m.A-α))*(m.D-u+m.C)/(m.D-u) :=
     div_pos (mul_pos hvβ hvC) hv
   have hcomp : 1-(u+α)*(u+m.B)/u =
@@ -219,7 +218,8 @@ theorem reconstruction_correct {m : Mass} (hm : Good m) {u α : ℝ} (hs : Split
   rcases component_id u α m.B hu.ne' huα.ne' huB.ne' with ⟨h1,h2,h3,h4⟩
   rcases component_id (m.D-u) (m.A-α) m.C hv.ne' hvβ.ne' hvC.ne'
     with ⟨h5,h6,h7,h8⟩
-  refine ⟨⟨⟨hλ,by linarith⟩,hx,hy,hz,hww⟩,?_,h1,h2⟩
+  have hWeightLt : (u+α)*(u+m.B)/u < 1 := by linarith only [hcomp, hμ]
+  refine ⟨⟨⟨hWeight,hWeightLt⟩,hx,hy,hz,hww⟩,?_,h1,h2⟩
   apply Mass.ext
   · dsimp [mixMass,reconstruct]
     rw [hcomp,h2,h6]
@@ -237,15 +237,15 @@ theorem reconstruction_correct {m : Mass} (hm : Good m) {u α : ℝ} (hs : Split
 
 lemma extract_split (p : Mix) (hp : Interior p) :
     Split (mixMass p) (extractU p) (extractAlpha p) := by
-  rcases hp with ⟨hλ,hx,hy,hz,hw⟩
-  have hμ : 0 < 1-p.wt := sub_pos.mpr hλ.2
+  rcases hp with ⟨hWeight,hx,hy,hz,hw⟩
+  have hμ : 0 < 1-p.wt := sub_pos.mpr hWeight.2
   have hnx : 0 < 1-p.x := sub_pos.mpr hx.2
   have hny : 0 < 1-p.y := sub_pos.mpr hy.2
   have hnz : 0 < 1-p.z := sub_pos.mpr hz.2
   have hnw : 0 < 1-p.w := sub_pos.mpr hw.2
-  have hu : 0 < p.wt*p.x*p.y := mul_pos (mul_pos hλ.1 hx.1) hy.1
+  have hu : 0 < p.wt*p.x*p.y := mul_pos (mul_pos hWeight.1 hx.1) hy.1
   have hv : 0 < (1-p.wt)*p.z*p.w := mul_pos (mul_pos hμ hz.1) hw.1
-  have hα : 0 < p.wt*p.x*(1-p.y) := mul_pos (mul_pos hλ.1 hx.1) hny
+  have hα : 0 < p.wt*p.x*(1-p.y) := mul_pos (mul_pos hWeight.1 hx.1) hny
   have hβ : 0 < (1-p.wt)*p.z*(1-p.w) := mul_pos (mul_pos hμ hz.1) hnw
   refine ⟨hu,by dsimp [mixMass,extractU]; linarith,hα,
     by dsimp [mixMass,extractAlpha]; linarith,?_⟩
@@ -253,16 +253,16 @@ lemma extract_split (p : Mix) (hp : Interior p) :
   have hv' : p.wt*p.x*p.y+(1-p.wt)*p.z*p.w-p.wt*p.x*p.y =
       (1-p.wt)*p.z*p.w := by ring
   rw [hv']
-  field_simp [hλ.1.ne',hx.1.ne',hy.1.ne',hμ.ne',hz.1.ne',hw.1.ne']
+  field_simp [hWeight.1.ne',hx.1.ne',hy.1.ne',hμ.ne',hz.1.ne',hw.1.ne']
   <;> ring
 
 theorem reconstruction_inverse (p : Mix) (hp : Interior p) :
     reconstruct (mixMass p) (extractU p) (extractAlpha p) = p := by
-  rcases hp with ⟨hλ,hx,hy,hz,hw⟩
-  have hμ : 0 < 1-p.wt := sub_pos.mpr hλ.2
+  rcases hp with ⟨hWeight,hx,hy,hz,hw⟩
+  have hμ : 0 < 1-p.wt := sub_pos.mpr hWeight.2
   have hny : 0 < 1-p.y := sub_pos.mpr hy.2
   have hnw : 0 < 1-p.w := sub_pos.mpr hw.2
-  have hu : 0 < p.wt*p.x*p.y := mul_pos (mul_pos hλ.1 hx.1) hy.1
+  have hu : 0 < p.wt*p.x*p.y := mul_pos (mul_pos hWeight.1 hx.1) hy.1
   have hv : 0 < (1-p.wt)*p.z*p.w := mul_pos (mul_pos hμ hz.1) hw.1
   have huA : p.wt*p.x*p.y+p.wt*p.x*(1-p.y) = p.wt*p.x := by ring
   have huB : p.wt*p.x*p.y+p.wt*(1-p.x)*p.y = p.wt*p.y := by ring
@@ -274,13 +274,13 @@ theorem reconstruction_inverse (p : Mix) (hp : Interior p) :
   have hvA : (1-p.wt)*p.z*p.w+(1-p.wt)*p.z*(1-p.w) = (1-p.wt)*p.z := by ring
   apply Mix.ext <;> dsimp [reconstruct,mixMass,extractU,extractAlpha]
   · rw [huA,huB]
-    field_simp [hλ.1.ne',hx.1.ne',hy.1.ne']
+    field_simp [hWeight.1.ne',hx.1.ne',hy.1.ne']
     <;> ring
   · rw [huB]
-    field_simp [hλ.1.ne',hy.1.ne']
+    field_simp [hWeight.1.ne',hy.1.ne']
     <;> ring
   · rw [huA]
-    field_simp [hλ.1.ne',hx.1.ne']
+    field_simp [hWeight.1.ne',hx.1.ne']
     <;> ring
   · rw [hvId,hvC]
     field_simp [hμ.ne',hw.1.ne']

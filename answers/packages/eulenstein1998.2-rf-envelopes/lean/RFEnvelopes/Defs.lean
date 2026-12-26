@@ -1,7 +1,7 @@
 import Mathlib
 
 /-! Concrete rooted binary trees and LCA depths. All integer scores agree with
-nonnegative counts on `SameTaxa` pairs. The package is source-reviewed, uncompiled. -/
+nonnegative counts on `SameTaxa` pairs. -/
 -- BEGIN SHARED DEFINITIONS
 namespace RFEnvelopes
 open scoped BigOperators

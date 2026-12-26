@@ -50,7 +50,7 @@ theorem gap_mono (a p q theta eta : ℝ) (ha : 0 ≤ a)
     channelGap a p q theta ≤ channelGap a p q eta := by
   have hC := channel_slope_nonnegative a p q ha ha1 hp hq
   unfold channelGap
-  exact add_le_add_right (mul_le_mul_of_nonneg_left ht hC) _
+  exact add_le_add_left (mul_le_mul_of_nonneg_left ht hC) _
 
 theorem hybrid_preserves_support (k f a p q : ℝ)
     (hk : 1 ≤ k) (hf : 0 ≤ f) (ha : 0 ≤ a) (ha1 : a ≤ 1)
@@ -182,7 +182,7 @@ theorem actual_hybrid_preserves_support (k f g a : ℝ) (p : Fin 3 → ℝ)
 theorem affine_threshold (C D theta : ℝ) (hC : 0 < C) :
     0 < C * theta + D ↔ -D / C < theta := by
   rw [div_lt_iff₀ hC]
-  nlinarith
+  constructor <;> intro h <;> nlinarith
 
 theorem affine_zero_slope (C D theta : ℝ) (hC : C = 0) :
     0 < C * theta + D ↔ 0 < D := by

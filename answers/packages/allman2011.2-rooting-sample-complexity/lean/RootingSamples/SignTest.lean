@@ -84,7 +84,7 @@ theorem ternary_likelihood_sign {a b c : ℝ} (hb : 0 < b) (hab : b < a) (hc : 0
       apply (Real.log_lt_log_iff hq hp).mp
       linarith
   unfold likelihoodTest signTest
-  rw [hneg, hpos]
+  simp only [hneg, hpos]
 
 theorem sign_is_test (m : ℕ) : Test (signTest m) := by
   intro w
@@ -150,17 +150,12 @@ theorem signed_exact_affinity {X Y r : ℝ} (h : Valid X Y r) :
   obtain ⟨hb, hab, hc⟩ := signed_cells h
   have hlo : 0 ≤ Low X Y r := by linarith
   have hhi : 0 ≤ Low X Y r + Gap X Y r := by linarith
-  have hscaled (a b : ℝ) :
-      Real.sqrt (2 * a) * Real.sqrt (2 * b) = 2 * (Real.sqrt a * Real.sqrt b) := by
-    rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2),
-      Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
-    calc
-      (Real.sqrt 2 * Real.sqrt a) * (Real.sqrt 2 * Real.sqrt b) =
-          (Real.sqrt 2 * Real.sqrt 2) * (Real.sqrt a * Real.sqrt b) := by ring
-      _ = _ := by rw [Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  have htwo := Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have hcross := congrArg (fun z : ℝ =>
+    z * Real.sqrt (Low X Y r) * Real.sqrt (Low X Y r + Gap X Y r)) htwo
   norm_num [Affinity, signedLeft, signedRight, ternaryLaw, Fin.sum_univ_succ]
-  simp only [hscaled, Real.mul_self_sqrt hc.le]
-  nlinarith [Real.sq_sqrt hlo, Real.sq_sqrt hhi]
+  simp only [Real.mul_self_sqrt hc.le]
+  nlinarith [Real.sq_sqrt hlo, Real.sq_sqrt hhi, hcross]
 
 theorem signed_affinity_upper {X Y r : ℝ} (h : Valid X Y r) :
     Affinity (signedLeft X Y r) (signedRight X Y r) ≤ 1 - Signal X Y r / 108 := by
@@ -175,7 +170,7 @@ theorem signed_affinity_upper {X Y r : ℝ} (h : Valid X Y r) :
     (show 0 ≤ X * Y / 6 - (Low X Y r + Gap X Y r) by linarith) hg
   have hid := gap_signal_identity X Y r
   have hscaled : X * Y * (Signal X Y r / 108) ≤ X * Y * (2 * g) := by nlinarith
-  have hdef := (mul_le_mul_left hk).mp hscaled
+  have hdef := (mul_le_mul_iff_right₀ hk).mp hscaled
   rw [signed_exact_affinity h]
   change 1 - 2 * g ≤ 1 - Signal X Y r / 108
   linarith
@@ -211,7 +206,8 @@ theorem parameter_free_expanded_upper {X Y r : ℝ} (h : Valid X Y r)
     WorstError (sampleLaw u m) (sampleLaw v m)
       (fun w => signTest m (sampleMap signProjection m (sampleMap π m w))) ≤
       (1 - Signal X Y r / 108) ^ m / 2 := by
-  rw [sample_risk_lift π hπp hπq]
+  rw [sample_risk_lift π hπp hπq m
+    (fun w => signTest m (sampleMap signProjection m w))]
   exact parameter_free_root_upper h m
 
 /-- The two hypotheses may have different unknown nuisance lengths.  A common

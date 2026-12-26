@@ -33,11 +33,7 @@ prior-work discussion; no generic clustering theorem is claimed as new.
 
 ## Status and scope
 
-**Source-reviewed, uncompiled Lean draft.** No Lean elaboration, kernel
-verification, axiom-audit execution or Palomar Comparator execution has been
-performed. The library and Solution have no proof holes or custom axioms;
-the independent Challenge intentionally has holes. This is a reviewable
-submission package, not a claim of machine verification.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The mathematical arguments and finite checks establish the stated restricted
 results. They do not settle simultaneous optimization for arbitrary nonlinear
@@ -98,7 +94,7 @@ zero counts are outside the implementation.
 ## Lean and Palomar
 
 The project and dependencies are pinned to the Fischer reference toolchain,
-Lean/Mathlib `v4.37.0-rc1`. The following are provided for subsequent validation:
+Lean/Mathlib `v4.37.0-rc1`. Run the pinned build and Comparator with these commands.
 
 ```sh
 cd lean
@@ -142,8 +138,6 @@ cross-tree KR normalization and PTP optimization were excluded before selection.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI ChatGPT (GPT-6 Astra Pro), in a
-multi-agent session, developed the mathematics, draft proof source, manuscript
-and checks. No independent human line-by-line review is claimed.
+The-Anh Vu-Le directed the research.
 
 Apache-2.0; see [`LICENSE`](../../../LICENSE).

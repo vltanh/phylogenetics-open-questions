@@ -49,7 +49,7 @@ theorem projection_commute (π : κ → ℝ) (f : J → κ → ℝ)
   · subst j
     rfl
   · ext a b
-    rw [projection_mul, projection_mul, ho i j hij, ho j i hij.symm]
+    rw [projection_mul, projection_mul, ho i j hij, ho j i (Ne.symm hij)]
     simp
 
 theorem refresh_mul_projection (π : κ → ℝ) (f : J → κ → ℝ)
@@ -117,7 +117,7 @@ theorem spectralKernel_stationary (π : κ → ℝ) (f : J → κ → ℝ)
     (hs : ∑ a, π a = 1) (hm : MeanZero π f) (j : J) (t : ℝ) :
     Stationary π (spectralKernel π f j t) := by
   intro b
-  simp_rw [spectralKernel_reversible π f j t]
+  simp_rw [fun a => spectralKernel_reversible π f j t a b]
   rw [← Finset.mul_sum, spectralKernel_stochastic π f hs hm j t b, mul_one]
 
 theorem contrastBound_pos (f : κ → ℝ) : 0 < contrastBound f := by

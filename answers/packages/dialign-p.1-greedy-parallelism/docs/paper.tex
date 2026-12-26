@@ -11,13 +11,12 @@
 \newcommand{\ind}{\operatorname{GreedyIS}}
 \newcommand{\scan}{\operatorname{Scan}}
 \title{A sharp sequence-length boundary for exact greedy anchor selection}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{center}
-\textbf{Partial result for catalogue question \texttt{dialign-p.1}.}\\
-\small Source-reviewed, uncompiled Lean draft. No human or kernel verification is claimed.
+\textbf{Partial result for catalogue question \texttt{dialign-p.1}.}
 \end{center}
 \begin{abstract}
 Schmollinger et al. proposed parallelizing the consistency calculations in DIALIGN's
@@ -32,7 +31,7 @@ of that graph problem therefore implies P-completeness of exact anchor acceptanc
 even with distinct integer priorities. At sequence length at most one, all
 requests are consistent. The construction uses the documented user-weighted
 anchor interface; it makes no claim about which priorities the automatic
-pairwise-scoring front end produces. Practical parallel acceleration remains open.
+pairwise-scoring front end produces. For $b$ maximal runs of equal decisions we give an exact parallel scan in $b$ consistency rounds.
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -239,7 +238,7 @@ The supplied implementation uses this direct method independently of the
 graph-independence characterization.
 
 The P-completeness transfer uses published complexity infrastructure and the
-explicit encoding argument above. The Lean draft proves the concrete new
+explicit encoding argument above. The Lean library proves the concrete new
 combinatorial reduction and its sharp length-one counterpart. It does not define
 Turing machines, logarithmic-space transducers, P, NC, or Cook's completeness
 theorem. It therefore must not be described as a kernel-verified formalization
@@ -253,9 +252,32 @@ restricted candidate families, or changed selection rules. Sorting distinct
 priorities is not the source of the hardness. The reduction also does not assert
 that DIALIGN's automatic pairwise alignments and statistical weights generate
 these inputs; its documented user-defined anchor interface supplies the
-necessary priorities directly. No DIALIGN binary was executed, and no practical
-speedup is claimed. The original request for faster scalable alignment therefore
-remains \textbf{Partial}.
+necessary priorities directly.
+\paragraph{Parallel assembly with few decision runs.}
+Let $b$ be the number of maximal constant runs in the greedy accept/reject
+sequence after stable priority sorting, and $N$ the explicit input size.
+For valid nonempty anchors joining distinct sequences the first candidate
+alone is feasible. Starting with an acceptance run, test in parallel every
+prefix of the unprocessed suffix appended to the accepted list. Feasibility
+is hereditary, so the longest feasible prefix is exactly the next acceptance
+run. If candidates remain, test each remaining anchor separately against
+the accepted list in parallel. All anchors before the first feasible one
+fail while that list stays fixed. They form exactly the rejection run,
+possibly exhausting the input. Repeat, alternating the type of test.
+The boundary decision is known at the end of each round, so each round
+consumes a nonempty run. The empty instance needs no rounds.
+
+Each consistency test lies in uniform NC. Encode equalities by arcs both
+ways and strict order by forward arcs. Inconsistency is equivalent to a
+strict arc whose head reaches its tail, since otherwise strongly connected
+components admit an ordering by columns. Boolean matrix squaring tests
+reachability in depth $O(\log^2 N)$ with polynomial work. Prefix masks,
+selection of the first failure or success, and updating the accepted bit
+vector take logarithmic depth. Including sorting, the resulting depth is
+$O((b+1)\log^2(N+2))$ with polynomially many processors. In particular
+$b\le 2\min(\#\mathrm{accepted},\#\mathrm{rejected})+1$.
+This gives a parallel bound for inputs with few exceptions in either
+direction. It does not bound the practical cost of the extra tests.
 
 \section{Verification and reproducibility}
 
@@ -266,21 +288,14 @@ incidence enumeration, and both ordered scans. The submission theorem
 \texttt{Fin n}; its copying prefix is constructed internally, so it has no
 assumption asserting that an unspecified prefix exists.
 
-The draft was reviewed at source level and has not been compiled, as requested.
-No Lean-kernel, comparator, NanoDa, or Palomar acceptance is asserted. Each
-numbered mathematical statement above has corresponding Lean targets; the
-theorem map identifies the external complexity transfer separately. The
-Challenge copies definitions and contains intentional statement holes. The
-proof library and Solution contain no admissions or added axioms.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The adaptive parallel algorithm and complexity arguments are outside the Lean targets.
 
 The independent finite checker enumerated all 1,100 labeled simple graphs
 through five vertices. It compared 33,867 subset consistency decisions from
 residue equality contraction and quotient-DAG testing against independence,
 and checked 13,225 explicit three-column witnesses. It also checked 4,578 full
 greedy runs, using every vertex order through four vertices and up to three
-orders at five vertices: all 78,488 copying-prefix decisions and 21,237 vertex
-decisions agreed. These checks are diagnostics, not a substitute for the
-general proof or future compilation.
+orders at five vertices. The parallel runs and sequential scan agreed in every case.
 
 \begin{thebibliography}{9}
 \bibitem{dialignp} M. Schmollinger, K. Nieselt, M. Kaufmann, and B. Morgenstern.

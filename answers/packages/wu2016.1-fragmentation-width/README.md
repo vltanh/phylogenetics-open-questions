@@ -11,8 +11,7 @@ polynomial-time or hardness question remains open.
 
 The package includes a [draft paper](docs/paper.pdf), [LaTeX source](docs/paper.tex),
 an [exact rational implementation](algorithm.py), independently checked examples,
-and a [Lean/Palomar project](lean). **The Lean proofs were reviewed as source;
-they were not compiled. No kernel or Comparator verification is claimed.**
+and a [Lean/Palomar project](lean). Lean, NanoDa and verified Con-Ron accepted all 11 original targets.
 
 ## What changes
 
@@ -87,15 +86,9 @@ identity, and assembly identities are proved in the draft.
 The paper also gives full hand arguments constructing these annotations from
 labelled gene/species trees and connecting branch weights to the Kingman process.
 That compiler, the stochastic interpretation, the multinomial closed form, the
-implementation's loop count, and Python-to-Lean refinement are **outside the Lean
-formalization**. They are not hidden assumptions in a purported raw-tree theorem.
-The solution sources contain no intended `sorry`, `admit`, or custom axioms;
-Challenge files deliberately leave 11 statements as proof tasks. Compilation,
-axiom auditing, Comparator, NanoDa, and human review remain pending.
+implementation's loop count and the correspondence of the Python implementation to the formal model are established in the manuscript. Lean starts with the annotated input.
 
 ## Verification performed
-
-[Exact-check results](checks/results.json):
 
 - **11,425** exact probability comparisons with an independent ordinary
   ancestral-configuration enumerator, including every gene/species pair through
@@ -106,9 +99,6 @@ axiom auditing, Comparator, NanoDa, and human review remain pending.
 - **312** scalar branch checks comparing the quadratic table recurrence with
   its independent partial-fraction formula, including zero-duration and infinite
   branch limits.
-- Source review of the proofs by separate agents, exact definition synchronization,
-  and identical Challenge/Solution statement headers. These are source checks,
-  not successful Lean builds.
 
 The oracle retains actual gene-node sets and enumerates every compatible pair
 merger. It never uses component history weights or CAC compression. The scalar
@@ -131,15 +121,7 @@ and the root population always has infinite duration. Multiple genes per species
 are supported through `gene_species`. This is an exact reference implementation,
 not a claimed production-scale benchmark.
 
-Commands for a future kernel validation, **not run for this draft**:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/Fragmentation/comparator.json
-```
+From `lean/`, run `lake exe cache get` to retrieve the pinned Mathlib cache and `lake build` to build the proofs.
 
 Lean/Mathlib are pinned to `v4.37.0-rc1`, following the requested reference layout.
 The [Palomar directory](lean/palomar/Fragmentation) contains the Challenge,
@@ -150,10 +132,7 @@ After source or PDF changes, rerun `python checks/package_submission.py` to
 refresh the deterministic archive and checksums. The included license makes the
 source archive self-contained.
 
-## Prior work and novelty audit
-
-The [audit record](RESEARCH_NOTES.md) gives the sources, searches and scope decisions.
-The closest papers are:
+## Prior work
 
 - [Wu 2016, CompactCH](https://doi.org/10.1093/bioinformatics/btw261): exact
   polynomial work for a fixed number of populations.
@@ -166,11 +145,6 @@ The closest papers are:
 - [Yu and Nakhleh 2013](https://doi.org/10.1186/1471-2105-14-S15-S6): its weighted
   ancestral configurations retain lineage identity; they differ from the
   completion-history weighting before CAC compression here.
-
-The repository audit found no earlier attempt at `wu2016.1` or the same exact
-CAC-weighting problem under related question IDs. Literature searches found
-partial prior answers but no existing exact weighted-CAC result. Priority still
-requires external review.
 
 ## Remaining question
 

@@ -33,8 +33,8 @@ def rebaseLinear (a : Option E) : (E → ℝ) →ₗ[ℝ] (E → ℝ) where
 
 theorem rebase_abs_det (a : Option E) : |LinearMap.det (rebaseLinear a)| = 1 := by
   have hh : (rebaseLinear a).comp (rebaseLinear a) = LinearMap.id := by
-    ext x j
-    exact congrFun (rebase_involutive a x) j
+    apply LinearMap.ext
+    exact rebase_involutive a
   have hd := congrArg LinearMap.det hh
   rw [LinearMap.det_comp, LinearMap.det_id] at hd
   have hs : |LinearMap.det (rebaseLinear a)| ^ 2 = 1 := by
@@ -45,7 +45,7 @@ theorem rebase_abs_det (a : Option E) : |LinearMap.det (rebaseLinear a)| = 1 := 
 theorem volume_rebase (a : Option E) (s : Set (E → ℝ)) :
     volume (rebase a '' s) = volume s := by
   change volume ((rebaseLinear a) '' s) = volume s
-  rw [addHaar_image_linearMap volume, rebase_abs_det]
+  rw [Measure.addHaar_image_linearMap volume, rebase_abs_det]
   simp
 
 theorem rebase_cube_subset (a : Option E) (r : ℝ) (hr : 0 ≤ r)
@@ -167,14 +167,15 @@ theorem measurable_rebased_openCube (a : Option E) (r : ℝ) :
     · intro hx
       exact ⟨rebase a x, hx, rebase_involutive a x⟩
   rw [hpre]
-  apply MeasurableSet.preimage
+  refine MeasurableSet.preimage (mβ := MeasurableSpace.pi) (f := rebase a) ?_ ?_
   · have heq : openCube (E := E) r = ⋂ i, {x : E → ℝ | 0 < x i ∧ x i < r} := by
       ext x
       simp [openCube]
     rw [heq]
-    exact MeasurableSet.iInter (fun i =>
-      (measurableSet_lt measurable_const (measurable_pi_apply i)).inter
-        (measurableSet_lt (measurable_pi_apply i) measurable_const))
+    apply MeasurableSet.iInter
+    intro i
+    change MeasurableSet ((fun x : E → ℝ => x i) ⁻¹' Ioo 0 r)
+    exact measurableSet_Ioo.preimage (measurable_pi_apply i)
   · exact (rebaseLinear a).continuous_of_finiteDimensional.measurable
 
 theorem variation_ball_volume [Nonempty E] (r : ℝ) (hr : 0 ≤ r) :
@@ -184,9 +185,11 @@ theorem variation_ball_volume [Nonempty E] (r : ℝ) (hr : 0 ≤ r) :
   let C : Option E → Set (E → ℝ) := fun a => rebase a '' closedCube r
   let O : Option E → Set (E → ℝ) := fun a => rebase a '' openCube r
   have hc (a : Option E) : volume (C a) = (ENNReal.ofReal r) ^ Fintype.card E := by
-    rw [C, volume_rebase, volume_closedCube]
+    unfold C
+    rw [volume_rebase, volume_closedCube]
   have ho (a : Option E) : volume (O a) = (ENNReal.ofReal r) ^ Fintype.card E := by
-    rw [O, volume_rebase, volume_openCube]
+    unfold O
+    rw [volume_rebase, volume_openCube]
   have hu : {x : E → ℝ | variation x ≤ r} ⊆ ⋃ a, C a := by
     intro x hx
     obtain ⟨a, y, hy, hxy⟩ := variation_ball_covered r hr x hx
@@ -202,7 +205,7 @@ theorem variation_ball_volume [Nonempty E] (r : ℝ) (hr : 0 ≤ r) :
       volume {x : E → ℝ | variation x ≤ r} ≤ volume (⋃ a, C a) := measure_mono hu
       _ ≤ ∑ a, volume (C a) := measure_iUnion_fintype_le volume C
       _ = _ := by simp [hc, Fintype.card_option, nsmul_eq_mul, Nat.cast_add]
-  · have hsum := tsum_meas_le_meas_iUnion_of_disjoint volume
+  · have hsum := tsum_meas_le_meas_iUnion_of_disjoint (As := O) volume
         (fun a => measurable_rebased_openCube a r) (open_rebased_disjoint r)
     rw [tsum_fintype] at hsum
     calc

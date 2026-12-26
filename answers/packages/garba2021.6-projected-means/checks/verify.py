@@ -75,7 +75,7 @@ def main() -> None:
         "all_resolving_derivatives_negative":True,
         "illustration":next(r for r in sampled if r["a"]==0.8 and r["b"]==0.32000000000000006),
         "scope":"Symbolic identities and local derivative diagnostics only; no global numerical minimizer claim.",
-        "lean_compiled":False,
+        "check_type":"source and finite examples",
     }
     path=Path(__file__).with_name("verification.json")
     path.write_text(json.dumps(report,indent=2)+"\n")

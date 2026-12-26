@@ -2,7 +2,7 @@
 
 ## Status
 
-**Mathematically and source-reviewed, uncompiled Lean proof drafts.** No elaboration, Lean kernel replay, executed axiom audit, Comparator, NanoDa, or external Palomar submission has been run.
+**Mathematically reviewed and Lean verified.** The pinned build and axiom audit checked 222 local declarations. Comparator accepted all 53 targets with Lean, NanoDa and verified con-ron. The file `checks/integration-verification.json` records the original static review.
 
 ## Passed checks
 
@@ -22,13 +22,13 @@
 | Exact correlated-rate reversal | 4 |
 | Literal finite-coordinate objective comparisons | 1,086 |
 
-The complete machine-readable receipt is `checks/verification.json`. These finite checks catch algebraic or implementation errors; the general proof remains the mathematical argument and its Lean proof draft.
+The complete machine-readable receipt is `checks/verification.json`. These finite checks catch algebraic or implementation errors; the general proof remains the mathematical argument and its Lean proofs.
 
 The coordinating agent independently wrote and ran `checks/independent_ctmc.py`. It constructs the **25-state literal four-lineage MSC partition process** with rate-one pair mergers and the unrooted pendant-length reward, without using the proposed expectation formula in its transition calculations. Exact symbolic matrix exponentiation passed both rooted species-quartet shapes at multipliers 0, 1, and 2: **six cases and eighteen topology moments**. The multiplier-zero cases are the unweighted boundary; the positive multipliers give positive metric input lengths. This independent test confirmed the moment inputs of both examples.
 
 `python checks/verify_weighting.py` adds **1,218 exact checks**: 18 symbolic identities for density transforms, normalization, conditional derivative and floor, cutoff integrals, and the sharp calibrated-channel witness; and 1,200 exact finite-probability association identities. It separately passes **15 numerical quadrature cases**, at 60-digit working precision and comparison tolerance `1e-40`: exponential, reciprocal, short cutoff, clipped noisy estimated length, and increasing tail cutoff weights at `f = 0.2, log(2), 2`. The three tail-cutoff cases verify a correct support winner and a strict weighted reversal using the literal score matrix. Numerical quadrature is cross-checking, not certified interval arithmetic. The receipt is `checks/weighting-verification.json`.
 
-`python lean/scripts/sync_targets.py --check` verifies **53** exactly synchronized Challenge/Solution target headers, byte-identical shared definitions, the mandatory first-line `module`, a Challenge of 462 lines/18,979 bytes, and zero proof-library/Solution admissions or custom axiom declarations. Intentional target holes occur only in Challenge. These source checks do not establish elaboration or kernel acceptance.
+`python lean/scripts/sync_targets.py --check` verifies **53** exactly synchronized Challenge/Solution target headers, byte-identical shared definitions, the mandatory first-line `module`, and zero proof-library/Solution admissions or custom axiom declarations. Intentional target holes occur only in Challenge. The pinned build and Comparator also check these targets.
 
 ## Independent source review
 

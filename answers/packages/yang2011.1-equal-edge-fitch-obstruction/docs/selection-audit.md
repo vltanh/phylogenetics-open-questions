@@ -79,6 +79,4 @@ the audited snapshot. Each package records its own additional primary-literature
 searches, theorem scope, failed approaches, and remaining work. This is a documented
 search, not a guarantee of exhaustive novelty or specialist peer review.
 
-Each selected question is delivered in its own directory and PR. Published
-results, conjectured extensions, and source-reviewed uncompiled Lean drafts are
-identified separately. No external Palomar submission or acceptance is claimed.
+The statement map distinguishes the finite-height theorem from the open asymptotic questions and the prior published results.

@@ -11,7 +11,7 @@ lemma grid_kernel_lower (hr : 0 < r) (hH : 2 ≤ H)
   split_ifs <;> linarith
 
 lemma grid_step_lower (hr : 0 < r) (hH : 2 ≤ H)
-    (hu : u ∈ edgeGrid H) (hx : ∀ j a, 0 ≤ x j a) (j : Fin k) (a : Fin r) :
+    (hu : u ∈ edgeGrid H) {x : Message k r} (hx : ∀ j a, 0 ≤ x j a) (j : Fin k) (a : Fin r) :
     (eta H/r)*(∑ b, x j b) ≤ step u x j a := by
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
@@ -22,7 +22,7 @@ lemma grid_prune_lower (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
     (hp : onGrid H t p) :
     (∀ j, (eta H/r)^(edges t) ≤ ∑ a, prune t p j a) ∧
     (0 < forks t → ∀ j a, (eta H/r)^(edges t) ≤ prune t p j a) := by
-  induction t generalizing p with
+  induction t with
   | leaf x =>
       constructor
       · intro j; simp [edges,prune]
@@ -34,7 +34,7 @@ lemma grid_prune_lower (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
       have hR := ihr q hq
       have L0 := (prune_bounds hr l p (grid_admissible hH _ _ hp)).1
       have R0 := (prune_bounds hr right q (grid_admissible hH _ _ hq)).1
-      have hd : 0 ≤ eta H / (r : ℝ) := by positivity
+      have hd : 0 ≤ eta H / (r : ℝ) := div_nonneg (eta_bounds hH).1.le (by positivity)
       have hall : ∀ j a, (eta H/r)^(edges (.fork l right)) ≤
           prune (.fork l right) (u,p,v,q) j a := by
         intro j a
@@ -104,7 +104,7 @@ lemma grid_message_range (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r) (p : Cfg t)
 -- TARGET table_feasible
 theorem table_feasible (t : Tree k r) (p : Cfg t) (hp : p ∈ table H B t) :
     onGrid H t p := by
-  induction t generalizing p with
+  induction t with
   | leaf x => trivial
   | fork l r ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
@@ -116,7 +116,7 @@ theorem table_feasible (t : Tree k r) (p : Cfg t) (hp : p ∈ table H B t) :
 lemma table_nonempty (hH : 2 ≤ H) (t : Tree k r) : (table H B t).Nonempty := by
   classical
   induction t with
-  | leaf x => exact ⟨(),by simp [table]⟩
+  | leaf x => exact ⟨(),by exact Finset.mem_singleton_self ()⟩
   | fork l r ihl ihr =>
       rcases ihl with ⟨p,hp⟩
       rcases ihr with ⟨q,hq⟩
@@ -136,12 +136,12 @@ theorem table_card_bound (t : Tree k r) :
   | leaf x =>
       simp only [table,Finset.card_singleton]
       have hpos : 0 < (B+2)^(k*r) := pow_pos (by omega) _
-      omega
-  | fork l r =>
+      exact hpos
+  | fork l right =>
       have h := trim_card_bound
-        (fun p => msgKey H B (prune (.fork l r) p))
-        (raw H (table H B l) (table H B r))
-      simpa [table,Fintype.card_fun,pow_mul] using h
+        (fun p => msgKey H B (prune (.fork l right) p))
+        (raw H (table H B l) (table H B right))
+      simpa [table,Fintype.card_fun,← pow_mul,Nat.mul_comm r k] using h
 
 -- TARGET table_coverage
 /-- Coverage follows from the recursive construction, not from an approximation
@@ -150,8 +150,8 @@ theorem table_coverage (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
     (hE : edges t ≤ E) (p : Cfg t) (hp : onGrid H t p) :
     ∃ q ∈ table H (binDepth r H E) t,
       dominates ((base H)^(forks t)) (prune t q) (prune t p) := by
-  induction t generalizing p with
-  | leaf x => exact ⟨(),by simp [table],by simp [dominates,prune,forks]⟩
+  induction t with
+  | leaf x => exact ⟨(),by exact Finset.mem_singleton_self (),by simp [dominates,prune,forks]⟩
   | fork l right ihl ihr =>
       rcases p with ⟨u,p,v,q⟩
       rcases hp with ⟨hu,hp,hv,hq⟩
@@ -179,10 +179,10 @@ theorem table_coverage (hr : 0 < r) (hH : 2 ≤ H) (t : Tree k r)
       have ha := (base_bounds hH).1
       have L0 := (prune_bounds hr l p (grid_admissible hH _ _ hp)).1
       have R0 := (prune_bounds hr right q (grid_admissible hH _ _ hq)).1
-      have SL := step_domination (pow_nonneg ha.le _) zero_le_one
+      have SL := step_domination (v := u) (pow_nonneg ha.le _) zero_le_one
         (he.le.trans huA.1) huA.2 (fun j a => (L0 j a).1)
         (fun a b => by simp) DL
-      have SR := step_domination (pow_nonneg ha.le _) zero_le_one
+      have SR := step_domination (v := v) (pow_nonneg ha.le _) zero_le_one
         (he.le.trans hvA.1) hvA.2 (fun j a => (R0 j a).1)
         (fun a b => by simp) DR
       simp only [one_mul] at SL SR
@@ -240,8 +240,9 @@ theorem continuous_coverage (hr : 0 < r) (hH : 2 ≤ H)
     intro a
     have hm := mul_le_mul_of_nonneg_left (Dgrid j a) (pow_nonneg ha.le (forks t))
     convert hm.trans (Dtable j a) using 1 <;> ring
-  have hs := Finset.sum_le_sum (fun a _ => hcoord a)
+  have hs := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin r))) (fun a _ => hcoord a)
   have hd := div_le_div_of_nonneg_right hs (by positivity : (0 : ℝ) ≤ r)
-  simpa [site,Finset.mul_sum,mul_div_assoc] using hd
+  rw [← Finset.mul_sum] at hd
+  simpa only [site,mul_div_assoc] using hd
 
 end PatternFPTAS

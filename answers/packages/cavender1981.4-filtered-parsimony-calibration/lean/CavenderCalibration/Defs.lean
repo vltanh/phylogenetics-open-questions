@@ -130,6 +130,10 @@ def selectedError (xs : List Pattern) (k : ℕ) : Prop :=
   (totalScore parsimonyB xs + k ≤ totalScore parsimonyTrue xs ∧
     totalScore parsimonyB xs + k ≤ totalScore parsimonyA xs)
 
+instance (xs : List Pattern) (k : ℕ) : Decidable (selectedError xs k) := by
+  unfold selectedError
+  infer_instance
+
 def errorProbability {n : ℕ} (E : Experiment n) (k : ℕ) : ℝ :=
   run E (fun xs => if selectedError xs k then 1 else 0)
 

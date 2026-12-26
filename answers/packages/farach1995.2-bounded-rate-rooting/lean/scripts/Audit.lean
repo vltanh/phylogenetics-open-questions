@@ -1,22 +1,12 @@
-module
-
-public meta import Lean.Elab.Command
-public meta import Lean.DocString
-import all BoundedRate.Defs
-import all BoundedRate.Rooted
-import all BoundedRate.Edge
-import all BoundedRate.Scan
-import all BoundedRate.Main
-import all BoundedRate.Solution
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
+import Lean.Elab.Command
+import Lean.DocString
+import BoundedRate.Defs
+import BoundedRate.Rooted
+import BoundedRate.Edge
+import BoundedRate.Scan
+import BoundedRate.Main
+import BoundedRate.Solution
+-- Import each proof library module and the Solution.
 
 /-!
 # Axiom and dependency audit
@@ -36,17 +26,7 @@ lemmas and stopping at numbered results, together with the TeX label that the re
 names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
 results that the paper's proofs cite.
 
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
+The library and Solution use plain imports, which expose proofs in this project.
 -/
 
 open Lean Elab Command
@@ -56,11 +36,11 @@ namespace Audit
 /-- The results from prior work, with a short label: the theorems proved in `External/` or, when
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
+def externalResults : List (String × Name) :=
   []
 
 /-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
+def paperResults : List (String × Name) :=
   [("Lemma 1: interval extension", ``BoundedRate.interval_sum),
    ("Theorem 2: every feasible root age", ``BoundedRate.feasible_age_iff),
    ("Theorem 2: simultaneous date feasibility", ``BoundedRate.feasible_iff_clock),
@@ -80,7 +60,7 @@ meta def paperResults : List (String × Name) :=
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
-meta def solutionResults : List Name :=
+def solutionResults : List Name :=
   [``BoundedRateChallenge.interval_sum,
    ``BoundedRateChallenge.feasible_age_iff,
    ``BoundedRateChallenge.feasible_iff_clock,
@@ -99,17 +79,17 @@ meta def solutionResults : List Name :=
    ``BoundedRateChallenge.global_computation]
 
 /-- Lean's standard axioms. -/
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 /-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
 the paper's library and the Solution), but not the Challenge. With several papers, under the root
 `ProjectName` or a paper's Solution:
 `` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-meta def isLibraryModule (m : Name) : Bool :=
+def isLibraryModule (m : Name) : Bool :=
   (`BoundedRate).isPrefixOf m && m != `BoundedRate.Challenge
 
 /-- The constants declared in the library. -/
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
+def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
   for m in env.header.moduleNames, d in env.header.moduleData do
     if isLibraryModule m then
@@ -118,7 +98,7 @@ meta def libraryConstants (env : Environment) : NameSet := Id.run do
   return s
 
 /-- The constants used by the type and the value of `c`. -/
-meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
   | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
@@ -130,7 +110,7 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
 /-- The external results reached from `root` through constants of the library, without looking
 inside the proofs of the external results themselves. `deps` caches the constants of the library
 that each constant uses, across calls. -/
-meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
+def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
     (root : Name) :
     List Name × NameMap (Array Name) := Id.run do
   let externals := externalResults.map (·.2)
@@ -157,11 +137,11 @@ meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (A
   return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
 
 /-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
+def routeFile : System.FilePath := ".lake/route_deps.tsv"
 
 /-- The numbered results that the proof of `root` uses: those reached from it through constants
 of the library, without looking inside the proofs of numbered results themselves. -/
-meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
   let mut stack : List Name := (usedConstants env root).toList
@@ -183,7 +163,7 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
 
 /-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
 TeX label. -/
-meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
+def docLabels (env : Environment) (c : Name) : IO (Array String) := do
   let some doc ← findDocString? env c | return #[]
   let mut out : Array String := #[]
   let mut inside := false

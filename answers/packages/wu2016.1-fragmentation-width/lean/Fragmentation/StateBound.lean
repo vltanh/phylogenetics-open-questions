@@ -4,6 +4,7 @@ open scoped BigOperators
 
 namespace Fragmentation
 
+open scoped Classical in
 /-- Paper Proposition 7(a): the exact number of possible count vectors. -/
 theorem state_count {ι : Type*} [Fintype ι] (capacity : ι → ℕ) :
     Fintype.card (CountState capacity) = volume capacity := by

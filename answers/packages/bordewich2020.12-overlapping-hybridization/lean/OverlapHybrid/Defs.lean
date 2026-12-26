@@ -42,6 +42,13 @@ def relTriples (A : Finset Arc) (Y : Finset ℕ) : Finset Triple := by
 def switching (N : Graph) (A : Finset Arc) : Prop :=
   A ⊆ N.arcs ∧ ∀ v ∈ N.vertices, v ≠ N.root → (pre A v).card = 1
 
+def reticulations (G : Graph) : Finset V :=
+  G.vertices.filter fun v => (pre G.arcs v).card = 2
+
+def allSwitchings (G : Graph) : Finset (Finset Arc) := by
+  classical
+  exact G.arcs.powerset.filter (switching G)
+
 structure InputTree where
   leaves : Finset ℕ
   G : Graph
@@ -130,7 +137,7 @@ def symbols (P : Profile) (K : Template) (c : ℕ) : Finset V :=
     ((Finset.univ : Finset Bool).filter fun b => K.donor j b = c).image (slot j))
 
 def LocalTriple (P : Profile) (K : Template) (c : ℕ) (x y z : V) : Prop :=
-  x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ i (hi : i < P.length),
+  x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ i : ℕ, ∃ hi : i < P.length,
     ∃ a ∈ reps K P[i] i c x, ∃ b ∈ reps K P[i] i c y,
     ∃ d ∈ reps K P[i] i c z, (a,b,d) ∈ relTriples P[i].G.arcs P[i].leaves
 

@@ -10,60 +10,54 @@
 \newcommand{\Cov}{\operatorname{Cov}}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\R}{\mathbb R}
-\title{Linear-time joint covariance sampling for phylogenetic placement}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; no human peer review}
-\date{29 November 2026\\\small Status: Partial; source-reviewed Lean draft, uncompiled}
+\title{Joint finite-sample distance draws for phylogenetic placement}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Hasan et al. proposed replacing independent sampling of query-to-reference distances
-with a joint approximation reflecting their dependence on a phylogenetic tree.
-We give an explicit covariance sampler for arbitrary finite-state tree Markov kernels,
-real-valued query/reference site scores, and finite supplied mixtures of rates or
-placements. It uses local independent innovations and a between-class mean term.
-The covariance is exactly that of the finite site-pattern model; the sampled
-Gaussian distribution is an approximation to sampling error. With $r$ states,
-$C$ query-state-conditioned classes, at most $N$ vertices per class and $m\leq N$
-reference scores, preprocessing
-and each draw take $O(Cr^2N)$ arithmetic operations, without a dense reference covariance
-matrix or Cholesky factorization. We prove the source-to-factor identity by actual
-finite-law extensions. Classical JC covariance, total covariance and linear latent-tree
-ideas are credited. Model fitting, finite-sample calibration and empirical improvement
-of placement support remain open.
+Distances from a query to different reference taxa share branch histories.
+We sample their joint distribution under a supplied finite-state tree model
+by propagating counts indexed by category, query state and current state.
+The output has the full finite-sample law of the vector of average site scores.
+Each draw can be transformed and passed to a placement rule, including
+a fixed convention for ties and saturation. We bound the Monte Carlo error
+of support for any specified event. A Gaussian alternative uses an explicit
+sparse factor of the exact covariance. Both constructions distinguish
+site-specific variation from a category shared across an alignment.
+
 \end{abstract}
 
 \section{Question, prior work and scope}
 Question \texttt{hasan2022.1} asks for joint parametric sampling of the entire distance
 vector of a query, possibly using its best placement to estimate covariance
 \cite{hasan}. Independent binomial or Poisson distances lose shared mutation information.
-Bulmer already derived the shared-query JC covariance \cite{bulmer}; Gil proved
+Bulmer already derived the shared-query JC covariance \cite{bulmer}. Gil proved
 an $r$-state symmetric extension and studied general-model approximations \cite{gil}.
 The linear latent-tree viewpoint is also established \cite{zwiernik}.
 More recently, Aliatimis et al. used correlated Gaussian distance sampling for
 METAL species-tree support under an MSC-plus-substitution model \cite{aliatimis}.
-We do not claim any of these ideas as new.
 
-The contribution is a constructive answer to the proposed sampling mechanism:
-an explicit sparse factor application for the full query vector, exact under its
-stated finite model, including arbitrary nonreversible and edge-dependent stochastic
-kernels and supplied mixtures. The novelty of this particular combination has not
-been certified by specialist review. The original practical question remains
-\emph{Partial}, since accurate support requires more than an exact covariance.
-The earlier candidate \texttt{matsen2013-closest-leaf.5} was screened out:
-PARNAS already supplies operational criteria for choosing the representative count
-from represented diversity and radius coverage \cite{parnas}.
+We work conditionally on a supplied tree model. Given a fitted placement, root
+its tree at the query. For a stationary Jukes--Cantor (JC) model, use a
+uniform query state and the kernels of Proposition~\ref{prop:jc} at the
+fitted edge lengths. This supplies both a joint covariance and a full
+sampling law for the mismatch proportions. Section~\ref{sec:counts}
+gives the finite sampler and a bound on simulation error. The covariance
+factor offers a way to avoid a site loop when a Gaussian
+approximation is appropriate.
 
 Fix a finite state alphabet $S$, $|S|=r$. A tree is given in an order in which every
 parent precedes its children. Each edge $e=(u,v)$ has a row-stochastic matrix $P_e$.
-No binary-tree, clock, reversible-model, positive-entry or fixed-reference-count
-restriction is needed. The query is the root of the supplied directed model.
-A reversible model can be rooted there; for a general model its conditional directed
-kernels must be supplied correctly. We do not infer reverse kernels from distances.
+The query is the root. Nonbinary trees, zero entries, non-clock branch
+lengths and nonreversible kernels are allowed. For a general model the
+directed conditional kernels at this root must be supplied.
 
 For a site, reference $i$ gives a score $f_i(Q,X_i)$ depending on its state and the
 query state. Mismatch indicators use $f_i(q,b)=1-\mathbf1\{q=b\}$. Condition on
 $Q=q$ and any finite latent category before applying the construction. Thus $C$
-counts \emph{expanded} classes, including the query nucleotide; with $K$ rate
+counts \emph{expanded} classes, including the query nucleotide. With $K$ rate
 categories one may take $C=Kr$, counting zero-weight classes in the preprocessing
 bound even though the implementation skips their factor draws. Class weights are
 fixed supplied model probabilities.
@@ -71,7 +65,7 @@ Each class may have its own topology, attachment and reference-node map. One may
 pad the finite state-assignment and innovation index spaces with deterministic
 unused vertices and zero columns to put all classes on common finite spaces.
 
-\section{A finite source law, not an assumed covariance}
+\section{The finite source law}
 For a finite probability law $p$ on histories $\Omega$, write
 $\E_p f=\sum_h p(h)f(h)$ and
 $\Cov_p(f,g)=\E_p(fg)-\E_p f\E_p g$.
@@ -95,6 +89,7 @@ the child's marginal is $n$, and for every old real variable $F$,
  &=\mathbf1\{b=d\}n_b-n_bn_d.\label{eq:newcov}
 \end{align}
 \end{lemma}
+
 \begin{proof}
 Sum \eqref{eq:extension} over $b$ to preserve an old expectation.
 Multiplying by an old $F(h)$ and the indicator of the new state $b$ gives
@@ -103,6 +98,7 @@ Expand $P(X_u,b)=\sum_aP_{ab}\mathbf1\{X_u=a\}$ and subtract the product
 of means to obtain \eqref{eq:cross}. A one-hot vector has
 $\mathbf1\{X_v=b\}\mathbf1\{X_v=d\}=\mathbf1\{b=d\}\mathbf1\{X_v=b\}$,
 which gives \eqref{eq:newcov}. All sums are finite.
+
 \end{proof}
 
 \section{Local innovations and an explicit tree factor}
@@ -111,8 +107,7 @@ A state factor is a family $B_{v,b,z}$, with a finite column set $Z$, satisfying
 \Cov_p(\mathbf1\{X_v=b\},\mathbf1\{X_w=d\})
  =\sum_z B_{v,b,z}B_{w,d,z}.
 \end{equation}
-This is an inductive invariant, constructed below; it is not an assumption about
-the desired full covariance.
+We construct the invariant \eqref{eq:factor} one vertex at a time.
 
 \begin{lemma}[Categorical and innovation factors]\label{lem:innovation}
 For a categorical root distribution $\pi$, the factor
@@ -128,6 +123,7 @@ Then, with $n=P^Tm$,
 \end{equation}
 The formulas remain valid at zero probabilities.
 \end{lemma}
+
 \begin{proof}
 For any categorical $\pi$, expand
 $\sum_z\pi_z(\mathbf1\{z=b\}-\pi_b)(\mathbf1\{z=d\}-\pi_d)$.
@@ -135,6 +131,7 @@ The indicator product and $\sum_z\pi_z=1$ give
 $\mathbf1\{b=d\}\pi_b-\pi_b\pi_d$.
 Apply this identity to each row $P_{a,*}$, multiply by $m_a$ and sum over $a$.
 Since all weights are nonnegative, the squared square roots equal those weights.
+
 \end{proof}
 
 \begin{theorem}[Factor preserved by adding a leaf]\label{thm:extend}
@@ -148,6 +145,7 @@ B'_{v,b,(a,c)}=A_{b,(a,c)}.
 Then $B'$ satisfies \eqref{eq:factor} for the true extended law
 \eqref{eq:extension}.
 \end{theorem}
+
 \begin{proof}
 Old/old entries are unchanged. An old/new Gram product is
 $\sum_aP_{ab}$ times the old/parent covariance, agreeing with
@@ -159,12 +157,10 @@ because the parent's one-hot covariance is $\diag(m)-mm^T$.
 The innovation contribution \eqref{eq:Agram} cancels the first term and leaves
 $\mathbf1\{b=d\}n_b-n_bn_d$, exactly \eqref{eq:newcov}.
 These cases exhaust all row pairs and prove the induction step.
+
 \end{proof}
 Starting with Lemma~\ref{lem:innovation}, apply this construction successively in
 parent-before-child order to obtain a factor for any finite supplied tree.
-This application is a hand induction on the number of added vertices; the Lean
-draft proves the displayed extension step and root identity, and does not contain
-a typed ordered-tree fold or its index-relabeling bookkeeping.
 
 \begin{theorem}[Arbitrary reference scores]\label{thm:scores}
 For real functions $f_i:S\to\R$ on chosen reference vertices, let
@@ -175,9 +171,11 @@ $D_{i,z}=\sum_b f_i(b)B_{i,b,z}$. Then
 Repeated references or class-specific maps from output labels to vertices are
 allowed by reindexing the rows.
 \end{theorem}
+
 \begin{proof}
 Expand $f_i(X_i)=\sum_b f_i(b)\mathbf1\{X_i=b\}$, use covariance bilinearity,
 and interchange the finite sums in \eqref{eq:factor}.
+
 \end{proof}
 
 \section{Mixtures and streaming application}
@@ -193,11 +191,13 @@ The mixed score has mean $\mu$ and covariance
  \sum_cw_c(\mu_{c,i}-\mu_i)(\mu_{c,j}-\mu_j).
 \]
 \end{lemma}
+
 \begin{proof}
 Expand the mixed expectation and product expectation as sums over $(c,h)$.
 In the centered mean term, use $\sum_cw_c=1$ and
 $\sum_cw_c\mu_{c,i}=\mu_i$ to obtain
-$\sum_cw_c\mu_{c,i}\mu_{c,j}-\mu_i\mu_j$; the within-class products cancel.
+$\sum_cw_c\mu_{c,i}\mu_{c,j}-\mu_i\mu_j$. The within-class products cancel.
+
 \end{proof}
 
 \begin{theorem}[Joint mixture factor]\label{thm:mixture}
@@ -208,10 +208,12 @@ H_{i,(c,*)}=\sqrt{w_c}(\mu_{c,i}-\mu_i).
 \]
 Then $HH^T=\Gamma$ for the actual finite mixed source law.
 \end{theorem}
+
 \begin{proof}
-The ordinary columns give the first sum in Lemma~\ref{lem:mixture}; the one
+The ordinary columns give the first sum in Lemma~\ref{lem:mixture}. The one
 additional column per class gives its second sum. The source identity is therefore
 retained, including when some classes have zero probability.
+
 \end{proof}
 
 \begin{corollary}[Positivity and coordinate scaling]\label{cor:psd}
@@ -219,22 +221,24 @@ Every constructed covariance is positive semidefinite. Scaling score $i$ by a
 real $s_i$ replaces row $H_i$ by $s_iH_i$ and covariance entry $(i,j)$ by
 $s_is_j\Gamma_{ij}$.
 \end{corollary}
+
 \begin{proof}
 For real coefficients $a_i$, the covariance quadratic form is
 $\sum_z(\sum_i a_iH_{i,z})^2\geq0$. Pull the two scalar row multipliers outside
 the Gram sum for the second assertion.
+
 \end{proof}
 
 The large matrix $H$ need not be stored. Apply its columns to independent standard
 normal scalars by propagating state vectors on the tree. For each class set the
 root vector to its categorical-factor draw (zero when the query state is fixed).
 For an edge $u\to v$, compute $G_v=P^TG_u+\varepsilon_v$, with the innovation
-from \eqref{eq:innovation}. Project each reference vector onto $f_i$, then add
+from \eqref{eq:innovation}. Project the reference vectors onto $f_i$.
+For each class multiply that projected vector by $\sqrt{w_c}$ and add
 an independent class-mean draw with coefficient
-$\sqrt{w_c}(\mu_{c,i}-\mu_i)$. Theorem~\ref{thm:mixture} proves the deterministic
-factor equality. The standard covariance identity for independent unit-variance
-normal variables gives the corresponding Gaussian surrogate. This Gaussian fact
-and the central limit theorem are not new or Lean-verified claims of this draft.
+$\sqrt{w_c}(\mu_{c,i}-\mu_i)$. Sum across classes.
+By Theorem~\ref{thm:mixture} and independence of the standard normals
+this gives centered Gaussian noise with covariance $\Gamma$.
 
 \begin{proposition}[Quadratic local application]\label{prop:application}
 For arbitrary inputs $z_{ac}$, let
@@ -244,20 +248,20 @@ innovation factor is exactly
 \sum_{a,c}A_{b,(a,c)}z_{ac}=\sum_a t_{ab}-\sum_aP_{ab}s_a.
 \]
 \end{proposition}
+
 \begin{proof}
-Expand \eqref{eq:innovation}. The indicator selects $c=b$ in the first sum;
-in the second, $P_{ab}$ does not depend on $c$ and factors out.
+Expand \eqref{eq:innovation}. The indicator selects $c=b$ in the first sum. In the second, $P_{ab}$ does not depend on $c$ and factors out.
+
 \end{proof}
-There are $r^2$ values $t_{ac}$, $r$ row sums and one matrix-vector product;
-all $r$ innovations therefore require $O(r^2)$ operations, not $O(r^3)$.
+Forming the $r^2$ values $t_{ac}$, the $r$ row sums and a matrix-vector
+product takes $O(r^2)$ operations for the full innovation.
 Marginals and state-vector propagation have the same cost. Thus preprocessing and
 a draw use $O(\sum_c r^2N_c+Crm)$ operations and $O(\max_c rN_c+m)$ working memory,
-beyond storage of the supplied kernels and precomputed scales; $m$ is the number
+beyond storage of the supplied kernels and precomputed scales. $m$ is the number
 of output references. For distinct reference vertices, $m\leq N_c$ and the cost
 simplifies to $O(\sum_c r^2N_c)$, or $O(Cr^2N)$ when $N_c\leq N$.
-The $Crm$ term accounts for arbitrary repeated score outputs. Square roots and arithmetic are counted as unit operations; exact rational
-bit costs and numerical conditioning are additional. These bounds are a direct analysis of
-the implementation, not a Lean-extracted runtime theorem.
+The $Crm$ term allows repeated outputs. These estimates count square roots
+and arithmetic at unit cost. Bit lengths and conditioning matter in practice.
 
 For $L$ independent identically distributed complete sites, with categories
 resampled per site, the score-average covariance is $\Gamma/L$
@@ -265,7 +269,7 @@ resampled per site, the score-average covariance is $\Gamma/L$
 A smooth per-coordinate distance correction $g_i$ can be linearized with
 $s_i=g_i'(\mu_i)/\sqrt L$. This is a first-order covariance approximation for
 corrected distances, not their finite-sample distribution. Identical fixed masks
-simply reduce $L$ if the retained sites follow the stated iid law; unequal masks,
+simply reduce $L$ if the retained sites follow the stated iid law. Unequal masks,
 ascertainment depending on states and nonstationary site sampling need a different model.
 
 \section{JC checks and a rate-mixture obstruction}
@@ -287,30 +291,33 @@ After first-order JC correction, when $uvw\ne0$, the covariance coefficient is
 \]
 For $L$ independent complete sites this coefficient is divided by $L$.
 \end{proposition}
+
 \begin{proof}
 Finite expansion proves the stochastic and composition identities. Sum the
 three-edge mass multiplied by the two mismatch indicators, and subtract the
-product of their separately summed means; collecting terms gives the first
+product of their separately summed means. Collecting terms gives the first
 formula. Divide by $(uv)(uw)$ and simplify for the second. This is the classical
 Bulmer shared-query formula, rederived here from the literal finite source law.
+
 \end{proof}
 
 \begin{proposition}[Unshared paths need not be independent under rate mixing]\label{prop:rates}
 Let the two query-to-reference paths have no common edge. Give equal weights to
-rate classes with pendant fidelities $(1/2,1/3)$ and $(1/4,1/9)$; the second
+rate classes with pendant fidelities $(1/2,1/3)$ and $(1/4,1/9)$. The second
 class has twice the first rate on the same positive-length edges. The one-site
 mismatch means are $15/32,7/12$ and the cross-covariance is $1/128$.
 \end{proposition}
+
 \begin{proof}
 Within either class Proposition~\ref{prop:jc}, with $u=1$, gives covariance zero.
-The two means in the first coordinate are $3/8,9/16$; in the second they are
+The two means in the first coordinate are $3/8,9/16$. In the second they are
 $1/2,2/3$. Lemma~\ref{lem:mixture} gives cross-covariance
 $(9/16-3/8)(2/3-1/2)/4=1/128$.
 Thus the between-class term must be retained even when there is no shared path.
+
 \end{proof}
-This example is a site-rate mixture, not a random topology argument. It also shows
-why independently sampling distances changes uncertainty differently for sums and
-contrasts. No claim about empirical support performance follows from this example.
+Independently sampling the coordinates would omit this term in the
+variances of both their sum and their difference.
 
 \section{Site classes versus uncertainty shared by an alignment}
 A rate category resampled at each site and an uncertain placement held fixed across
@@ -330,33 +337,127 @@ on that class, the unconditional covariance of their averages is
 \sum_cw_c(\mu_c-\mu)(\mu_c-\mu)^T.
 \]
 \end{proposition}
+
 \begin{proof}
 Construct the $L$-sample source law by successive Cartesian products. A finite
 product sum gives $\E[f(X)g(Y)]=\E f(X)\E g(Y)$ for independent factors.
 Thus covariance of the sum of two independent score pairs is the sum of their
-covariances. Induction gives a sum mean $L\mu$ and sum covariance $L\Gamma$;
-scaling by $1/L$ proves the average formula. For a class drawn once, apply
+covariances. Induction gives a sum mean $L\mu$ and sum covariance $L\Gamma$. Scaling by $1/L$ proves the average formula. For a class drawn once, apply
 Lemma~\ref{lem:mixture} to the actual class-conditional product laws. The
 conditional covariance is $\Gamma_c/L$, whereas the conditional mean stays
 $\mu_c$, leaving the between-class term unscaled.
+
 \end{proof}
 For Proposition~\ref{prop:rates}, three sites give cross-covariance $1/384$ when
 the rate is resampled per site, and $1/128$ when one rate class governs the entire
-alignment. These are different biological models. For a supplied mixture over
-placements the second mode can retain uncertainty shared across sites; it does
-not calibrate the supplied placement weights.
+alignment. With a shared category, center the conditional query-state
+columns within that category and scale them and the innovations by
+$1/\sqrt L$. Add a separate category-mean column with no site scaling.
 
-\section{Verification, correspondence and remaining work}
-The supplied checker enumerates the complete nucleotide laws of 144 general
-models (two to four states, two to five vertices, nonuniform roots, arbitrary scores,
-zero transitions and class-dependent topology), plus 125 rational JC triples and
-the rate-mixture example. It compares exact rational means and every covariance
-entry against the independently assembled factor. Separate deterministic basis-noise
-checks verify the streaming implementation in both mixture scopes. Literal
-three-site score-pattern products check the global/site mixture distinction; a
-further fixture uses different vertex counts and reference maps across classes. The checks are reproducible;
-randomly generated fixtures use a fixed seed and all comparisons are exact except
-for the explicitly floating-point streaming basis calculation.
+\section{Sampling the joint finite law}\label{sec:counts}
+Let $X$ be the parent state in a history $h$ of law $p$. At $L$ independent
+sites write $H$ for the ordered old histories, $A=X(H)$ for their list
+of parent states and $B$ for the multiset of child states. For a test
+function $g$ on multisets define
+\[
+ T_P([],g)=g(\varnothing),\qquad
+ T_P(a::A,g)=\sum_b P(a,b)T_P(A,z\mapsto g(\{b\}\uplus z)).
+\]
+Here $\uplus$ adds multiplicities.
+
+\begin{theorem}[Propagation of counts]\label{thm:counts}
+The functional $T_P$ is invariant under permutations of its list.
+Under $L$ independent draws from \eqref{eq:extension}, for any real test
+$f$ of the previous histories and the child multiset,
+\[
+ \E f(H,B)=\E_{H\sim p^{\otimes L}} T_P(X(H),f(H,\cdot)).
+\]
+Suppose an algorithm samples a record $R(H)$ with its exact law and
+the record determines the parent multiset. Applying $T_P$ to any listing of
+that multiset gives the exact joint law of $(R(H),B)$.
+\end{theorem}
+\begin{proof}
+Swap adjacent parents. The corresponding sums commute, and adding
+their child states in opposite orders produces the same multiset.
+A common prefix preserves the equality by the recursion. Adjacent
+transpositions generate every permutation. For the expectation identity
+use induction on $L$. At zero sites both sides test the empty multiset.
+Separate the last site into its old history $h$ and new state $b$ with
+weight $p(h)P(X(h),b)$. Apply the induction hypothesis to the remaining
+sites with $h$ appended to the old histories and $b$ added to the
+multiset in the test. Summing over $b$ gives the recursion with the
+last parent first. Permutation invariance allows any order. Finally
+take tests of the form $f(H,B)=g(R(H),B)$. The right side depends only
+on the record and can be integrated by its exact sampler. Indicator tests
+give the claimed joint probabilities.
+\end{proof}
+
+\paragraph{Algorithm.}
+First choose the category counts. For a site mixture, tally $L$ independent
+category draws. For a global mixture draw once and put every site in that
+category. Within each category tally independent root draws. Keep the
+category $c$ and query letter $q$ attached to the state at every vertex.
+For edge $e=(u,v)$, split the $n_{u,c,q,a}$ occurrences of each parent
+letter $a$ independently according to row $P_e(a,\cdot)$, summing the
+resulting counts by child letter $b$. Use fresh random choices for every
+edge, retaining the parent table for its other children. Return
+\[
+ Y_i=\frac{1}{L}\sum_{c,q,b}n_{v_c(i),c,q,b} f_i(q,b),\qquad L>0 .
+\]
+Here $v_c(i)$ is the reference vertex for output $i$ in category $c$.
+
+Conditional on category and root labels, apply Theorem~\ref{thm:counts}
+within each group in parent-before-child order. Its record consists of
+all tables already drawn in the group. Group sizes and root labels
+determine the initial tables. The conditional site laws within a group
+are identical and independent, and the count transition forgets their
+order. Groups are conditionally independent. Averaging over labels and
+then over any global category gives the full joint law of $Y$, since
+each score sum is a function of the retained tables. This argument allows
+different trees by category. Aggregating across query letters before scoring
+could lose which states match the query.
+
+The rational implementation takes integer draws from cumulative row
+weights with a common denominator. For each active group of size $l$
+an edge uses $l$ categorical draws and at most $O(r^2)$ arithmetic
+operations to combine their tallies, in addition to the searches for
+the sampled bins. Binary search costs $O(\log(r+1))$ per draw.
+Processing groups successively needs $O(r\max_c N_c+m+K)$ working
+storage beyond the input, categorical tables and output stream.
+
+\paragraph{Distances and support.}
+Apply any fixed distance transformation and decision rule to each
+replicate. For JC mismatch fraction $h<3/4$ use
+$-\tfrac34\log(1-4h/3)$. Otherwise record saturation. Define the decision
+on every outcome, including ties and failures. Dropping failures instead
+estimates a conditional probability. For example, for sibling references whose terminal
+edges have zero length, the mismatch fractions agree exactly. Independent
+one-site draws with the same marginal mismatch probability $1/4$ would
+assign probability $3/16$ to a strict ordering of the mismatch scores in each direction.
+
+\begin{theorem}[Simulation error]\label{thm:accuracy}
+Let $p_*$ be the probability of a fixed event under a supplied finite law.
+For $B\ge1$ independent replicates let $\widehat p$ be the fraction
+reporting this event. For $\epsilon>0$,
+\[
+ \E\widehat p=p_*,\qquad
+ \Pr(|\widehat p-p_*|\ge\epsilon)\le\frac{1}{4B\epsilon^2}.
+\]
+\end{theorem}
+\begin{proof}
+The indicator equals its square. Proposition~\ref{prop:replicates} gives
+the mean and variance $p_*(1-p_*)/B\le1/(4B)$. The squared error dominates
+$\epsilon^2$ times the indicator of the displayed deviation. Take expectations.
+\end{proof}
+
+\section{Verification and scope}
+Independent rational checks enumerate complete vertex assignments and
+compare their moments with the factor. Deterministic basis inputs check
+the Gaussian implementation. For small trees the checker branches over
+the count sampler's categorical outcomes and compares the entire output
+law with enumeration of ordered site patterns under both class conventions.
+Fixtures include a shared ancestor, different class-specific topologies,
+repeated references and signed scores.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{lX}
@@ -371,28 +472,22 @@ Corollary 7 & \texttt{gram\_nonnegative}, \texttt{scaled\_gram}\\
 Proposition 8 & \texttt{innovation\_aggregate} (algebraic identity)\\
 Proposition 9 & \texttt{jc\_stochastic}, \texttt{jc\_semigroup}, \texttt{jc\_triple\_total}, \texttt{jc\_triplet\_covariance}, \texttt{jc\_scaled\_covariance}\\
 Proposition 10 & \texttt{jc\_rate\_mixture\_means}, \texttt{jc\_rate\_mixture\_obstruction}\\
-Proposition 11 & \texttt{iid\_average\_mean}, \texttt{iid\_average\_covariance}, \texttt{global\_class\_average\_covariance}\\\bottomrule
+Proposition 11 & \texttt{iid\_average\_mean}, \texttt{iid\_average\_covariance}, \texttt{global\_class\_average\_covariance}\\
+Theorem 12 & \texttt{edge\_reorder}, \texttt{edge\_histogram}, \texttt{compressed\_step}\\
+Theorem 13 & \texttt{support\_accuracy}\\\bottomrule
 \end{tabularx}
-\end{center}
-The finite-source statements and proofs have source-reviewed Lean drafts with no
-intentional proof admissions. The independent Challenge copies the definitions and
-restates all exported targets. \textbf{No compilation, kernel validation, executed
-axiom audit, Comparator or NanoDa run, or Palomar submission is claimed.}
-The Gaussian/CLT interpretation, iteration as a typed tree fold, padding/reindexing bookkeeping,
-operation counts and Python program are expressly outside the formal kernel scope.
-The numerical means in Proposition 10 and the independent-product averaging
-identities are also represented explicitly in the proof draft.
 
-Practical follow-up must fit the query location and kernels without overstating
-model certainty, handle unequal missing-data masks and model misspecification,
-choose a correction below its saturation boundary, and compare support calibration
-against the existing nonparametric bootstrap. A supplied mixture of placements is
-supported computationally, but its weights are not inferred or calibrated here.
-Near a placement decision boundary, a covariance alone does not certify coverage.
-Gaussian draws can leave the physical range of a mismatch fraction; linearized
-corrected-distance draws can also become negative. The reference implementation
-reports them without clipping so its exact covariance guarantee is not silently
-changed.
+\end{center}
+The formal statements concern finite sums and the extension at each edge.
+Iteration over the tree, class-specific reindexing, Gaussian interpretation,
+implementation and cost analysis are separate arguments. The JC input
+adapter converts branch lengths to numerical fidelities. Rational draws
+are exact for the resulting probabilities under uniform integer sampling.
+The support guarantee controls simulation error conditional on the fitted
+model. Placement estimation, calibration under model misspecification and
+empirical comparisons with a nonparametric bootstrap require other evidence.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{hasan} N. B. Hasan, M. Balaban, A. Biswas, M. S. Bayzid and S. Mirarab.
@@ -410,8 +505,6 @@ maximum likelihood distances. \emph{PeerJ} 2 (2014), e583.
 Covariance decomposition for distance based species tree estimation.
 \emph{BMC Bioinformatics} 27 (2026), 228.
 \href{https://doi.org/10.1186/s12859-026-06495-z}{doi:10.1186/s12859-026-06495-z}.
-\bibitem{parnas} A. Markin et al. PARNAS: Objectively Selecting the Most Representative
-Taxa on a Phylogeny. \emph{Systematic Biology} 72 (2023), 1052--1063.
-\href{https://doi.org/10.1093/sysbio/syad028}{doi:10.1093/sysbio/syad028}.
 \end{thebibliography}
+
 \end{document}

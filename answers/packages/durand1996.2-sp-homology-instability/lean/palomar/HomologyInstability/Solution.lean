@@ -47,8 +47,8 @@ theorem diagonal_cost {k : ℕ} (hk : 0 < k) (n q : ℕ) :
 
 theorem shifted_pair_cost {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n)
     (hq : 0 < q) (i j : Fin k) (hij : i ≤ j) :
-    pairCost ((shiftedAlignment hk hn).cell i)
-      ((shiftedAlignment hk hn).cell j) = (q + 1) * (j.val - i.val) := by
+    pairCost ((shiftedAlignment (q := q) hk hn).cell i)
+      ((shiftedAlignment (q := q) hk hn).cell j) = (q + 1) * (j.val - i.val) := by
   exact HomologyInstability.shifted_pair_cost hk hn hq i j hij
 
 theorem shifted_cost {k n q : ℕ} (hk : 0 < k) (hn : k - 1 ≤ n) (hq : 0 < q) :

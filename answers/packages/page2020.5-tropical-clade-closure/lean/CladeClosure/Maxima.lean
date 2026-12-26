@@ -27,21 +27,21 @@ theorem internal_le_height (u : Dissimilarity X) {C : Finset X} (hC : HasPair C)
     {a b : X} (ha : a ∈ C) (hb : b ∈ C) (hab : a ≠ b) :
     u a b ≤ height u C hC := by
   exact Finset.le_sup' (fun p : X × X => u p.1 p.2)
-    (by simp [internalPairs, ha, hb, hab])
+    (s := internalPairs C) (b := (a, b)) (by simp [internalPairs, ha, hb, hab])
 
 theorem height_le (u : Dissimilarity X) {C : Finset X} (hC : HasPair C) (r : ℝ)
     (h : ∀ a ∈ C, ∀ b ∈ C, a ≠ b → u a b ≤ r) :
     height u C hC ≤ r := by
   apply Finset.sup'_le
   intro p hp
-  simp only [internalPairs, Finset.mem_filter, Finset.mem_product] at hp
+  simp only [internalPairs, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hp
   exact h p.1 hp.1.1 p.2 hp.1.2 hp.2
 
 theorem height_attained (u : Dissimilarity X) {C : Finset X} (hC : HasPair C) :
     ∃ a ∈ C, ∃ b ∈ C, a ≠ b ∧ height u C hC = u a b := by
   rcases Finset.exists_mem_eq_sup' (internalPairs_nonempty hC)
     (fun p : X × X => u p.1 p.2) with ⟨p, hp, heq⟩
-  simp only [internalPairs, Finset.mem_filter, Finset.mem_product] at hp
+  simp only [internalPairs, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product] at hp
   exact ⟨p.1, hp.1.1, p.2, hp.1.2, hp.2, heq⟩
 
 theorem height_mono (u : Dissimilarity X) {C D : Finset X}
@@ -62,8 +62,8 @@ theorem clade_iff_height (u : Dissimilarity X) {C : Finset X} (hC : HasPair C) :
     exact lt_of_le_of_lt (internal_le_height u hC ha hb hab) (h x hx y hy)
 
 theorem tropical_ultrametric (U : I → Dissimilarity X)
-    (hU : ∀ j, IsUltrametric (U j)) (λ : I → ℝ) :
-    IsUltrametric (tropical U λ) := by
+    (hU : ∀ j, IsUltrametric (U j)) (weights : I → ℝ) :
+    IsUltrametric (tropical U weights) := by
   constructor
   · intro a b
     apply congrArg finiteMax
@@ -73,16 +73,16 @@ theorem tropical_ultrametric (U : I → Dissimilarity X)
     apply finiteMax_le
     intro j
     have hj := (hU j).2 a b c hab hac hbc
-    have h₁ := le_finiteMax (fun i => λ i + U i a c) j
-    have h₂ := le_finiteMax (fun i => λ i + U i b c) j
-    change λ j + U j a b ≤ max (tropical U λ a c) (tropical U λ b c)
-    have hshift : λ j + max (U j a c) (U j b c) =
-        max (λ j + U j a c) (λ j + U j b c) := by
+    have h₁ := le_finiteMax (fun i => weights i + U i a c) j
+    have h₂ := le_finiteMax (fun i => weights i + U i b c) j
+    change weights j + U j a b ≤ max (tropical U weights a c) (tropical U weights b c)
+    have hshift : weights j + max (U j a c) (U j b c) =
+        max (weights j + U j a c) (weights j + U j b c) := by
       rw [add_max]
     calc
-      λ j + U j a b ≤ λ j + max (U j a c) (U j b c) := add_le_add_left hj _
-      _ = max (λ j + U j a c) (λ j + U j b c) := hshift
-      _ ≤ max (tropical U λ a c) (tropical U λ b c) := max_le_max h₁ h₂
+      weights j + U j a b ≤ weights j + max (U j a c) (U j b c) := add_le_add_right hj _
+      _ = max (weights j + U j a c) (weights j + U j b c) := hshift
+      _ ≤ max (tropical U weights a c) (tropical U weights b c) := max_le_max h₁ h₂
 
 theorem canonical_in_hull (U : I → Dissimilarity X) {C : Finset X} (hC : HasPair C) :
     InHull U (canonical U C hC) := by
@@ -104,27 +104,27 @@ theorem canonical_height (U : I → Dissimilarity X) {C : Finset X} (hC : HasPai
     change -height (U j) C hC + U j a b ≤ canonical U C hC a b at hj
     linarith
 
-theorem normalized_le_canonical (U : I → Dissimilarity X) (λ : I → ℝ)
+theorem normalized_le_canonical (U : I → Dissimilarity X) (weights : I → ℝ)
     {C : Finset X} (hC : HasPair C) (a b : X) :
-    tropical U λ a b - height (tropical U λ) C hC ≤ canonical U C hC a b := by
-  rcases finiteMax_attained (fun j => λ j + U j a b) with ⟨j, hj⟩
+    tropical U weights a b - height (tropical U weights) C hC ≤ canonical U C hC a b := by
+  rcases finiteMax_attained (fun j => weights j + U j a b) with ⟨j, hj⟩
   rcases height_attained (U j) hC with ⟨x, hx, y, hy, hxy, heq⟩
-  have hxy₁ := le_finiteMax (fun i => λ i + U i x y) j
-  have hxy₂ := internal_le_height (tropical U λ) hC hx hy hxy
+  have hxy₁ := le_finiteMax (fun i => weights i + U i x y) j
+  have hxy₂ := internal_le_height (tropical U weights) hC hx hy hxy
   have hab₁ := le_finiteMax (fun i => -height (U i) C hC + U i a b) j
-  change tropical U λ a b = λ j + U j a b at hj
-  change λ j + U j x y ≤ tropical U λ x y at hxy₁
+  change tropical U weights a b = weights j + U j a b at hj
+  change weights j + U j x y ≤ tropical U weights x y at hxy₁
   change -height (U j) C hC + U j a b ≤ canonical U C hC a b at hab₁
   linarith
 
 theorem canonical_is_greatest_normalized (U : I → Dissimilarity X)
     {C : Finset X} (hC : HasPair C) :
     height (canonical U C hC) C hC = 0 ∧
-      ∀ λ a b, height (tropical U λ) C hC ≤ 0 →
-        tropical U λ a b ≤ canonical U C hC a b := by
+      ∀ weights a b, height (tropical U weights) C hC ≤ 0 →
+        tropical U weights a b ≤ canonical U C hC a b := by
   refine ⟨canonical_height U hC, ?_⟩
-  intro λ a b h
-  have := normalized_le_canonical U λ hC a b
+  intro weights a b h
+  have := normalized_le_canonical U weights hC a b
   linarith
 
 theorem canonical_clade_iff (U : I → Dissimilarity X)
@@ -145,13 +145,13 @@ theorem canonical_clade_iff (U : I → Dissimilarity X)
 
 theorem realizable_iff_canonical (U : I → Dissimilarity X)
     {C : Finset X} (hC : HasPair C) :
-    (∃ λ, IsClade (tropical U λ) C) ↔ IsClade (canonical U C hC) C := by
+    (∃ weights, IsClade (tropical U weights) C) ↔ IsClade (canonical U C hC) C := by
   constructor
-  · rintro ⟨λ, hλ⟩
+  · rintro ⟨weights, isClade⟩
     apply (clade_iff_height _ hC).2
     intro x hx y hy
-    have hh := (clade_iff_height _ hC).1 hλ x hx y hy
-    have hd := normalized_le_canonical U λ hC x y
+    have hh := (clade_iff_height _ hC).1 isClade x hx y hy
+    have hd := normalized_le_canonical U weights hC x y
     rw [canonical_height]
     linarith
   · intro h
@@ -160,13 +160,13 @@ theorem realizable_iff_canonical (U : I → Dissimilarity X)
 variable [Fintype X]
 
 theorem separation_maximum (U : I → Dissimilarity X) {C : Finset X}
-    (hC : HasPair C) (hproper : ∃ y, y ∉ C) (λ : I → ℝ) :
-    separation (tropical U λ) C hC hproper ≤
+    (hC : HasPair C) (hproper : ∃ y, y ∉ C) (weights : I → ℝ) :
+    separation (tropical U weights) C hC hproper ≤
       separation (canonical U C hC) C hC hproper := by
   rcases Finset.exists_mem_eq_inf' (crossPairs_nonempty hC hproper)
     (fun p : X × X => canonical U C hC p.1 p.2) with ⟨p, hp, heq⟩
-  have hlo := Finset.inf'_le (fun q : X × X => tropical U λ q.1 q.2) hp
-  have hdom := normalized_le_canonical U λ hC p.1 p.2
+  have hlo := Finset.inf'_le (fun q : X × X => tropical U weights q.1 q.2) hp
+  have hdom := normalized_le_canonical U weights hC p.1 p.2
   unfold separation
   rw [canonical_height, heq]
   linarith
@@ -179,7 +179,7 @@ theorem clade_iff_positive_separation (u : Dissimilarity X) {C : Finset X}
   rw [sub_pos, Finset.lt_inf'_iff]
   constructor
   · intro h p hp
-    simp only [crossPairs, Finset.mem_product, Finset.mem_sdiff, Finset.mem_univ,
+    simp only [crossPairs, Finset.product_eq_sprod, Finset.mem_product, Finset.mem_sdiff, Finset.mem_univ,
       true_and] at hp
     exact h p.1 hp.1 p.2 hp.2
   · intro h x hx y hy

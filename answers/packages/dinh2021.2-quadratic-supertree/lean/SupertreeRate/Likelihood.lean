@@ -21,7 +21,7 @@ theorem half_affinity_identity {Ω : Type*} [MeasurableSpace Ω]
       ring
     dsimp [hellKernel]
     nlinarith
-  rw [heq, integral_add (hz.sub (hh.const_mul 2)) (integrable_const 1),
+  erw [heq, integral_add (hz.sub (hh.const_mul 2)) (integrable_const 1),
     integral_sub hz (hh.const_mul 2), integral_const_mul, hn]
   simp
   ring
@@ -45,11 +45,11 @@ theorem half_likelihood_moment_bound {I : Type*} [Fintype I]
     (hn : ∀ i, ∫ x, Real.exp (z i x) ∂μ i = 1) :
     (∫ x, ∏ i, Real.exp (z i (x i) / 2) ∂Measure.pi μ) ≤
       Real.exp (-(∑ i, ∫ x, hellKernel (z i x) ∂μ i) / 2) := by
-  rw [integral_fintype_prod_eq_prod]
+  rw [integral_fintype_prod_eq_prod (fun i x => Real.exp (z i x / 2))]
   calc
     (∏ i, ∫ x, Real.exp (z i x / 2) ∂μ i) ≤
         ∏ i, Real.exp (-(∫ x, hellKernel (z i x) ∂μ i) / 2) := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro i _
         exact integral_nonneg (fun x => (Real.exp_pos _).le)
       · intro i _
@@ -57,7 +57,7 @@ theorem half_likelihood_moment_bound {I : Type*} [Fintype I]
     _ = Real.exp (-(∑ i, ∫ x, hellKernel (z i x) ∂μ i) / 2) := by
       rw [← Real.exp_sum]
       congr 1
-      simp only [Finset.sum_div, Finset.sum_neg_distrib]
+      rw [← Finset.sum_div, Finset.sum_neg_distrib]
 
 /-- A quartet chosen for the candidate is sufficient. Its locus set may depend
     on that quartet; all other information contributions are only nonnegative. -/
@@ -116,7 +116,7 @@ theorem markov_exp_bound {Ω : Type*} [MeasurableSpace Ω]
     congr 1
     ring
   rw [← hc] at h
-  exact (mul_le_mul_left (Real.exp_pos _)).mp h
+  exact (mul_le_mul_iff_right₀ (Real.exp_pos _)).mp h
 
 theorem finite_net_event_bound {Ω J : Type*} [MeasurableSpace Ω] [Fintype J]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (F : J → Ω → ℝ) (far : J → Prop)
@@ -173,7 +173,7 @@ theorem mle_net_bound {I J Θ : Type*} [Fintype I] [Fintype J] [PseudoMetricSpac
   · intro j x
     exact Finset.prod_nonneg (fun i _ => (Real.exp_pos _).le)
   · intro j
-    exact Integrable.fintype_prod_dep (hh j)
+    exact Integrable.fintype_prod_dep (f := fun i x => Real.exp (z (net j) i x / 2)) (hh j)
   · intro j hj
     have hm := half_likelihood_moment_bound μ (z (net j)) (hz j) (hh j) (hn j)
     have hs := (sq_le_sq₀ hr (dist_nonneg : 0 ≤ dist (net j) truth)).2 hj

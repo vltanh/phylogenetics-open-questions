@@ -3,7 +3,7 @@ import PPMSubset.ProfileTwo
 open scoped BigOperators
 namespace PPMSubset.Profile
 noncomputable section
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 
 variable {α β γ σ : Type*} [Fintype α] [Fintype β] [Fintype γ]
   [DecidableEq α] [DecidableEq β] [DecidableEq γ]
@@ -55,14 +55,14 @@ theorem joinZero_mass_top (f : Option α → σ → ℚ) (p : α → Option α)
       then zeroExtension f (some x) s else 0) =
       ∑ a : α, if p a = t then f (some a) s else 0 := by
   rw [Fintype.sum_sum_type]
-  simp [joinZero, zeroExtension]
+  simp [joinZero, zeroExtension] <;> exact Finset.sum_eq_zero (fun _ _ => ite_self 0)
 
 theorem joinZero_mass_bottom (f : Option α → σ → ℚ) (p : α → Option α)
     (g : β → Option (α ⊕ β)) (b : β) (s : σ) :
     (∑ x : α ⊕ β, if joinZero p g x = some (.inr b)
       then zeroExtension f (some x) s else 0) = 0 := by
   rw [Fintype.sum_sum_type]
-  simp [joinZero, zeroExtension]
+  simp [joinZero, zeroExtension] <;> exact Finset.sum_eq_zero (fun _ _ => ite_self 0)
 
 theorem positive_part_feasible (f : Option α → σ → ℚ)
     (hn : ∀ a s, 0 ≤ f (some a) s) (hpos : ∀ a, ∃ s, 0 < f (some a) s)
@@ -81,7 +81,7 @@ theorem joinZero_top_reaches (p : α → Option α) (g : β → Option (α ⊕ �
     Cyclic.Reaches (joinZero p g) (embedTop z) := by
   induction h with
   | root => exact Cyclic.Reaches.root
-  | step a h ih => exact Cyclic.Reaches.step (.inl a) ih
+  | step a h ih => exact Cyclic.Reaches.step (p := joinZero p g) (Sum.inl a) ih
 
 theorem joinZero_rooted (p : α → Option α) (g : β → Option (α ⊕ β))
     (hp : RootedMap p) (hg : RootedMap (fun b => bottomProj (g b))) :
@@ -102,7 +102,7 @@ theorem joinZero_rooted (p : α → Option α) (g : β → Option (α ⊕ β))
       intro w hw
       have he : w = some (.inr b) := (bottomProj_some_iff w b).mp hw
       rw [he]
-      apply Cyclic.Reaches.step (.inr b)
+      apply Cyclic.Reaches.step (p := joinZero p g) (Sum.inr b)
       exact ih (g b) rfl
   intro x
   cases x with

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks. These complement, and do not compile, the Lean drafts."""
+"""Independent exact checks. These complement, and do not compile, the Lean project."""
 from fractions import Fraction as F
 from itertools import product
 import json

@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace ClockMixture
 
 abbrev Vec := Fin 3 → ℝ
@@ -17,14 +19,14 @@ def Ultra (a b c : ℝ) : Prop :=
   (a=b ∧ a≤c) ∨ (a=c ∧ a≤b) ∨ (b=c ∧ b≤a)
 
 def UVec (x : Vec) : Prop := Ultra (x 0) (x 1) (x 2)
-def Peak0 (x : Vec) : Prop := x 1=x 2 ∧ x 2<x 0
-def Peak1 (x : Vec) : Prop := x 0=x 2 ∧ x 2<x 1
+def Peak0 (x : Vec) : Prop := x 1=x 2 ∧ x 2 < x 0
+def Peak1 (x : Vec) : Prop := x 0=x 2 ∧ x 2 < x 1
 
 def score (M : Mat) : ℝ := M 0 0+M 1 1-M 0 1-M 1 0
 
 def Certificate (L R : Vec) (M : Mat) (z : ℝ) : Prop :=
-  L 2<L 0 ∧ L 2<L 1 ∧ R 2<R 0 ∧ R 2<R 1 ∧
-  0<score M ∧ z<L 2 ∧ z<R 2
+  L 2 < L 0 ∧ L 2 < L 1 ∧ R 2 < R 0 ∧ R 2 < R 1 ∧
+  0 < score M ∧ z < L 2 ∧ z < R 2
 
 /-- Left cherry 12 when `left=false`, 13 when `left=true`.
 Right cherry 56 when `right=false`, 46 when `right=true`. -/
@@ -45,8 +47,8 @@ structure Edges where
   right : ℝ
 
 def Positive (p : Edges) : Prop :=
-  (∀ i, 0<p.pendant i ∧ p.pendant i<1) ∧
-  0<p.left ∧ p.left<1 ∧ 0<p.central ∧ p.central<1 ∧ 0<p.right ∧ p.right<1
+  (∀ i, 0 < p.pendant i ∧ p.pendant i < 1) ∧
+  0 < p.left ∧ p.left < 1 ∧ 0 < p.central ∧ p.central < 1 ∧ 0 < p.right ∧ p.right < 1
 
 def leftCut (s : Shape) : Finset (Fin 6) := if s.left then {0,2} else {0,1}
 def rightCut (s : Shape) : Finset (Fin 6) := if s.right then {3,5} else {4,5}
@@ -73,7 +75,7 @@ def cross (s : Shape) (p : Edges) : ℝ := pair s p 0 5
 /-- Every molecular-clock CFN tree has this ultrametric similarity property.
 Only distinct, increasingly ordered triples are tested. -/
 def Clock (s : Shape) (p : Edges) : Prop :=
-  ∀ i j k : Fin 6, i<j → j<k → Ultra (pair s p i j) (pair s p i k) (pair s p j k)
+  ∀ i j k : Fin 6, i < j → j < k → Ultra (pair s p i j) (pair s p i k) (pair s p j k)
 
 /-- Pairwise means, four-point moments and the 1--6 moment of a mixture. -/
 def dataL (w : ℝ) (s t : Shape) (p q : Edges) := mean w (leftVec s p) (leftVec t q)
@@ -84,8 +86,8 @@ def dataZ (w : ℝ) (s t : Shape) (p q : Edges) := mix w (cross s p) (cross t q)
 
 /-- Strict error margins for the eleven-coordinate certificate. -/
 def Margin (e : ℝ) (L R : Vec) (M : Mat) (z : ℝ) : Prop :=
-  2*e<L 0-L 2 ∧ 2*e<L 1-L 2 ∧ 2*e<R 0-R 2 ∧ 2*e<R 1-R 2 ∧
-  4*e<score M ∧ 2*e<L 2-z ∧ 2*e<R 2-z
+  2*e < L 0-L 2 ∧ 2*e < L 1-L 2 ∧ 2*e < R 0-R 2 ∧ 2*e < R 1-R 2 ∧
+  4*e < score M ∧ 2*e < L 2-z ∧ 2*e < R 2-z
 
 def pulse0 (b a : ℝ) : Vec := ![b+a,b,b]
 def pulse1 (b a : ℝ) : Vec := ![b,b+a,b]
@@ -99,6 +101,6 @@ def centralEdges (s : Shape) (a b u v h : ℝ) : Edges where
   right := v/b
 
 def CentralDomain (a b u v h : ℝ) : Prop :=
-  0<h ∧ h<u ∧ u<a ∧ a<1 ∧ h<v ∧ v<b ∧ b<1
+  0 < h ∧ h < u ∧ u < a ∧ a < 1 ∧ h < v ∧ v < b ∧ b < 1
 
 end ClockMixture

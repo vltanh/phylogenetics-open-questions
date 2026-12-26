@@ -2,9 +2,7 @@
 
 ## Status
 
-The paper and Lean files are source-reviewed research drafts. No Lean executable, kernel, axiom audit, Comparator or NanoDa was run. No external Palomar submission was made. This distinction is also stated in the paper, README and registry metadata.
-
-Proof sources contain no `sorry`, `admit`, custom `axiom`, or `native_decide` outside the independent Challenge's 62 intentional statement holes. Source absence of admissions does not establish that Lean elaborates the draft.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 ## Mathematical and source review
 

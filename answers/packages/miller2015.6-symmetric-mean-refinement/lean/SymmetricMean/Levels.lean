@@ -13,9 +13,14 @@ lemma isAuto_symm (bs : List ℕ) (g : Equiv.Perm (Leaves bs)) (hg : IsAuto bs g
     obtain ⟨p,e,he,hform⟩ := hg
     refine ⟨p.symm, fun j => (e (p.symm j)).symm, fun j => ih _ (he _), ?_⟩
     intro x
+    change Equiv.Perm (Fin b × Leaves bs) at g
+    change Fin b × Leaves bs at x
     apply g.injective
-    rw [Equiv.apply_symm_apply, hform]
-    simp
+    calc
+      g (g.symm x) = x := g.apply_symm_apply x
+      _ = g (p.symm x.1, (e (p.symm x.1)).symm x.2) := by
+        exact (by simp : x = (p (p.symm x.1), e (p.symm x.1) ((e (p.symm x.1)).symm x.2))).trans
+          (hform (p.symm x.1, (e (p.symm x.1)).symm x.2)).symm
 
 /-- Every source cylinder has a depth, and every depth-clade is a cylinder. -/
 theorem cylinder_iff_level (bs : List ℕ) (S : Finset (Leaves bs)) :
@@ -68,8 +73,10 @@ theorem level_transitive (bs : List ℕ) (d : ℕ) (S T : Finset (Leaves bs))
       obtain ⟨e,he,heAB⟩ := ih d A B hA hB
       let p : Equiv.Perm (Fin b) := Equiv.swap i j
       refine ⟨Equiv.prodCongr p e,isAuto_prod b bs p e he,?_⟩
+      change ((A.image fun x : Leaves bs => (i,x)).image (Equiv.prodCongr p e)) =
+        B.image (fun x : Leaves bs => (j,x))
       rw [← heAB,Finset.image_image,Finset.image_image]
-      apply Finset.image_congr rfl
+      apply Finset.image_congr
       intro x hx
       simp [p]
 
@@ -100,8 +107,11 @@ theorem auto_image_level (bs : List ℕ) (d : ℕ) (S : Finset (Leaves bs))
       obtain ⟨i,A,hA,rfl⟩ := hS
       obtain ⟨p,e,he,hform⟩ := hg
       refine ⟨p i,A.image (e i),ih d A hA (e i) (he i),?_⟩
+      change ((A.image fun x : Leaves bs => (i,x)).image
+        (fun z : Fin b × Leaves bs => (g z : Fin b × Leaves bs))) =
+        (A.image (e i)).image (fun x : Leaves bs => (p i,x))
       rw [Finset.image_image,Finset.image_image]
-      apply Finset.image_congr rfl
+      apply Finset.image_congr
       intro x hx
       exact hform (i,x)
 
@@ -134,7 +144,8 @@ theorem fixed_tree_iff_levels (bs : List ℕ) (T : CladeTree (Leaves bs)) :
         intro hc
         have hh := auto_image_cylinder bs (S.image g) hc g.symm (isAuto_symm bs g hg)
         apply hS
-        simpa only [Finset.image_image,Equiv.symm_apply_apply,Finset.image_id] using hh
+        have identity : (⇑g.symm ∘ ⇑g) = id := funext g.symm_apply_apply
+        simpa only [Finset.image_image,identity,Finset.image_id] using hh
       have hiz : T.length (S.image g) = 0 := by
         apply le_antisymm _ (T.nonnegative _)
         exact le_of_not_gt (fun hp => hi (hsupport _ hp))

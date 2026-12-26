@@ -1,4 +1,7 @@
-import ThinBinets.Counting
+module
+public import ThinBinets.Counting
+
+@[expose] public section
 
 namespace ThinBinets
 
@@ -80,6 +83,7 @@ theorem power_certificate_of_entropy (n N k : ℕ) (hn : 1 ≤ n)
   have hc : (((2 * n - 1 : ℕ) : ℝ)) = 2 * (n : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega)]
     push_cast
+    rfl
   have hm : 0 < (((n + 2) ^ (2 * n - 1) : ℕ) : ℝ) := by positivity
   have hla : 0 ≤ Real.log (1 + ε) := Real.log_nonneg (by linarith)
   have hmul := mul_le_mul_of_nonneg_right hk hla

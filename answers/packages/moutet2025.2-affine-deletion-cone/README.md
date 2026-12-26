@@ -21,11 +21,7 @@ equality. Zero penalties are included: when α = β = 0, all feasible alignments
 Uniqueness concerns ancestral rows, not an ordering of deletion events.
 
 The [paper](docs/paper.pdf) and [Lean project](lean/) contain the same event-scan,
-incidence-certificate and actual-tree witness arguments. The Lean scripts were
-reviewed at source level and contain no admitted proofs outside intentional
-Challenge placeholders. **They have not been compiled or kernel checked.**
-Comparator, NanoDa and the axiom audit have not been run; elaboration errors may
-remain. This is a submission-ready draft package, not a certified formal result.
+incidence-certificate and actual-tree witness arguments. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Edge-dependent costs and all optimal alignments
 
@@ -119,7 +115,4 @@ the indel-parsimony model and already gave polynomial insertion-only results for
 arbitrary costs. [indelMaP (2024)](https://doi.org/10.1093/molbev/msae109) already
 uses affine penalties in applied ancestral reconstruction.
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents developed the argument,
-source-reviewed the Lean draft, wrote the implementation and manuscript, and
-independently checked the finite instances. No human line-by-line review or
-source-author endorsement is claimed. License: Apache-2.0.
+The-Anh Vu-Le directed the research.

@@ -21,6 +21,7 @@ def goodPotential (p : Point) : ℤ :=
   goodTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem good_certified : Certified 4 .triple goodWords goodPotential := by
+  unfold Certified
   decide
 
 def goodWitness : List Mask :=
@@ -47,6 +48,7 @@ def badPotential (p : Point) : ℤ :=
   badTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem bad_certified : Certified 4 .triple badWords badPotential := by
+  unfold Certified
   decide
 
 def badWitness : List Mask :=
@@ -73,6 +75,7 @@ def xyPotential (p : Point) : ℤ :=
   xyTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem xy_certified : Certified 4 .pair xyWords xyPotential := by
+  unfold Certified
   decide
 
 def xyWitness : List Mask :=
@@ -99,6 +102,7 @@ def xgPotential (p : Point) : ℤ :=
   xgTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem xg_certified : Certified 4 .pair xgWords xgPotential := by
+  unfold Certified
   decide
 
 def xgWitness : List Mask :=
@@ -125,6 +129,7 @@ def xbPotential (p : Point) : ℤ :=
   xbTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem xb_certified : Certified 4 .pair xbWords xbPotential := by
+  unfold Certified
   decide
 
 def xbWitness : List Mask :=
@@ -151,6 +156,7 @@ def ygPotential (p : Point) : ℤ :=
   ygTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem yg_certified : Certified 4 .pair ygWords ygPotential := by
+  unfold Certified
   decide
 
 def ygWitness : List Mask :=
@@ -177,6 +183,7 @@ def ybPotential (p : Point) : ℤ :=
   ybTable.getD (25*p.x+5*p.y+p.z) 0
 
 theorem yb_certified : Certified 4 .pair ybWords ybPotential := by
+  unfold Certified
   decide
 
 def ybWitness : List Mask :=

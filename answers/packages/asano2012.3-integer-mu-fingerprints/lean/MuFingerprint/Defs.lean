@@ -41,15 +41,18 @@ def Path [DecidableEq α] : {n : ℕ} → (N : Network α n) → Fin n → α �
 noncomputable instance pathFintype [DecidableEq α] {n : ℕ}
     (N : Network α n) (i : Fin n) (a : α) : Fintype (Path N i a) := by
   classical
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
-      · change Fintype ((if mark = some a then Unit else Empty) ⊕
-          (Σ c : {c // c ∈ children}, Path N c.1 a))
+      · rw [Path, Fin.lastCases_last]
         letI : (c : {c // c ∈ children}) → Fintype (Path N c.1 a) :=
           fun c => ih c.1
-        by_cases h : mark = some a <;> simp only [h, if_pos, if_neg] <;> infer_instance
+        by_cases h : mark = some a
+        · rw [if_pos h]
+          infer_instance
+        · rw [if_neg h]
+          infer_instance
       · simpa only [Path, Fin.lastCases_castSucc] using ih j
 
 /-- Actual numbers of marked paths, defined independently of the scalar DP. -/
@@ -76,7 +79,7 @@ def edgeCount : {n : ℕ} → Network α n → ℕ
   | _ + 1, .snoc N _ children => edgeCount N + children.card
 
 /-- One token per addition along a real graph edge. -/
-def additionTrace : {n : ℕ} → Network α n → List (ℕ × ℕ)
+noncomputable def additionTrace : {n : ℕ} → Network α n → List (ℕ × ℕ)
   | 0, .empty => []
   | n + 1, .snoc N _ children =>
       additionTrace N ++ children.toList.map (fun c => (n, c.val))

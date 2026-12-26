@@ -1,7 +1,7 @@
 import Mathlib
 
 /-! An elementary scalar barrier lemma. No topology or compactness is used.
-Source-reviewed draft; compilation has not been run. -/
+-/
 namespace ThreeStateFitch
 
 /-- A positive multiplicative step bound controls every finite prefix. -/

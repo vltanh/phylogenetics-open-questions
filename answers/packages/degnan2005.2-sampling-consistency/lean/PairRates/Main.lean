@@ -311,7 +311,7 @@ theorem component_edge_uniform {α : Type*} (q : α → α → ℝ)
   have hstar := component_star_uniform q hsym h i j k hij hik hcj hck
   have htriangle := clique_triangle_uniform q hsym h i k l hik hil hkl
     (hck.resolve_left hik) (hcl.resolve_left hil)
-  exact hstar.trans htriangle.2
+  exact hstar.trans (htriangle.1.trans htriangle.2)
 
 theorem different_components_zero {α : Type*} (q : α → α → ℝ)
     (hnonneg : ∀ i j, 0 ≤ q i j) (i j : α)

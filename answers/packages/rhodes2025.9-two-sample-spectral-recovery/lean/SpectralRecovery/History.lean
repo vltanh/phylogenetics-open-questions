@@ -43,7 +43,7 @@ theorem persistent_diagonal (κ : E → ℝ) (e : E) (b : ℝ) (B : PairState E)
   induction hh with
   | born => simp
   | flow t s P prev hs ih =>
-      simp only [survive, if_pos rfl, ih]
+      simp only [survive, if_true, ih]
       rw [mul_assoc, ← Real.exp_add]
       congr 2
       ring
@@ -93,7 +93,7 @@ theorem density_from_actual_histories (κ : E → ℝ)
     change κ e * P e e =
       (κ e * B e e e * Real.exp (κ e * birth e)) * Real.exp (-κ e * t)
     rw [hp]
-    exact absolute_density_term (κ e) (B e e e) (birth e) t
+    simpa only [mul_assoc] using absolute_density_term (κ e) (B e e e) (birth e) t
   · simp [ExpEdge.coeff, he, hz e he]
 
 /-- The model-derived density, not a free spectrum, uniquely determines all

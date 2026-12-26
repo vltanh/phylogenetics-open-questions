@@ -1,0 +1,23 @@
+# Source and proof review
+
+## Published question
+
+Urata, Yokoyama, Miyaji and Hayamizu, Theorem 4 and Algorithm 1, use distinct reticulations as representatives of cycle basis rows in binary orientations. Their conclusion asks both for an acceleration and for a non-binary extension. The pinned implementation constructs the minimum cycle basis, materializes the Cartesian product of its vertex lists, and tries the root edges using indegree two at the selected vertices. Distinct tuples can duplicate the same indegree prescription. [Paper](https://doi.org/10.1186/s13015-025-00282-w) · [Implementation](https://github.com/hayamizu-lab/tree-child-orienter/blob/85a62620f0184ab95bbbb0c577400e1ebd56ad0e/code/TC-orientation.py#L72-L102)
+
+The non-binary graph convention permits reticulations of outdegree greater than one. A membership test can impose additional properties. Huber et al., Theorem 2 and Algorithm 1, give a linear-time test with a unique acyclic orientation on success for the prescribed root edge and indegrees. [Paper](https://doi.org/10.1016/j.jcss.2023.103480)
+
+## Manuscript claims
+
+- The union of a subset of independent basis cycles has rank at least the cardinality of that subset. Edge subdivision at the root preserves independence. The acyclic restriction has a source in every component. Its rank is therefore bounded by the sum of the positive local indegree excesses, which is bounded by the global excess over the original vertices of the union. Hall matching into the excess slots fills every slot, since the sizes on both sides equal the cycle rank.
+- The flow construction puts a unit of supply on each basis cycle. The fixed-coordinate sink capacities and shared remaining capacity sum to the total supply. An integral saturating flow therefore matches each prescribed coordinate exactly, and each extending histogram supplies such a flow. In a depth-first traversal of extendible prefixes, the work between outputs consists of at most one ascent and one descent, each with polynomially many child tests. This gives worst-case delay. Every feasible orientation occurs in the resulting root-edge and histogram search, and uniqueness for prescribed indegrees eliminates duplicate trials for a fixed pair.
+- In the binary port-tree family, traversing the short connector with any other connector yields all cycles of length below the next possible connector cost. These cycles are independent, so they give the unique minimum cycle basis. Choosing unused vertices sequentially supplies an injective tuple lower bound. Encoding a histogram by its chosen shared vertices and the private choices of the other rows gives an upper bound on profiles. The diagonal of the squared exponential series bounds the overlap sum. The resulting ratio grows exponentially with the rank and dominates the polynomial overhead of exhaustive profile search. This is a worst-case family comparison with the source's tuple procedure, including the variant that discards repeated representatives.
+
+## Executable and formal evidence
+
+The exact [PR snapshot](https://github.com/vltanh/phylogenetics-open-questions/tree/1b92f397f11314598f0eb7b26c7188085aa215f4/answers/packages/urata2026.2-weighted-cycle-transversals) reproduces its Python fixture and archive checksum. Its Lean build stops on undeclared type variables with implicit declaration disabled. The theorem bodies in the snapshot are draft holes.
+
+The checks compare profile enumeration to the direct tuple definition, compare feasible orientations to complete edge-direction enumeration, and enumerate the cycle spaces of small port-tree examples to check the minimum-basis property and counts. The boundary fixtures cover an empty incidence row, reversal of undirected edge input with a supplied basis, and duplicate edge rejection. The non-binary example exercises indegree excess two at one vertex.
+
+[Lean's verified module](../lean/WeightedCycleOrientation/Verified.lean) covers the local rank inequality, total histogram count, Hall matching into dependent slots, equivalence of integral prefix assignments and profile completion, the tuple and parameter bounds, and the combinatorial and numerical estimates for common-candidate overlap. The graph cycle-space argument and minimum-basis construction, max-flow implementation, search correctness and end-to-end running times remain manuscript and executable claims. In particular, the finite prefix theorem concerns a saturated integral assignment, with the flow algorithm providing that witness.
+
+The source archive supports the Python replay, pinned Lake build, axiom audit and Comparator certification with Lean, NanoDa and verified Con-Ron.

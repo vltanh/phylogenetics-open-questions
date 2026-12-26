@@ -8,7 +8,7 @@ namespace NonlinearRarefaction
 variable {α : Type}
 
 /-- Exponentiating an additive tree score produces the local product used by the DP. -/
-theorem weight_exp_score (g : α → ℕ → ℝ) (t : Tree α) (s : ℝ)
+theorem weight_exp_score (g : α → ℕ → ℝ) (t : NonlinearRarefaction.Tree α) (s : ℝ)
     (S : Finset (Obs t)) :
     weight (fun a k => Real.exp (s * g a k)) t S = Real.exp (s * score g t S) := by
   induction t with
@@ -23,7 +23,7 @@ theorem pdOne_pos (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
 
 /-- Paper Theorem 5: every real moment, not merely a transform of a mean entropy. -/
 theorem exact_moment (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (s : ℝ) :
+    (t : NonlinearRarefaction.Tree α) (s : ℝ) :
     moment ell T m t s = momentDP ell T m t s := by
   classical
   have hp (S : Finset (Obs t)) :
@@ -68,7 +68,7 @@ theorem variance_eq {β : Type*} (U : Finset β) (hU : U.Nonempty) (X : β → �
 
 /-- Paper Lemma 6, specialization: two DP evaluations give the variance of realized q=1 diversity. -/
 theorem exact_variance (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t) :
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t) :
     variance (samples t m) (pdOne ell T m t) =
       momentDP ell T m t 2 - (momentDP ell T m t 1) ^ 2 := by
   rw [variance_eq _ (samples_nonempty t hm)]
@@ -85,7 +85,7 @@ theorem average_exp_le {β : Type*} (U : Finset β) (hU : U.Nonempty) (X : β �
   have hj := convexOn_exp.map_sum_le
     (t := U) (w := fun _ => (U.card : ℝ)⁻¹) (p := X)
     (fun _ _ => inv_nonneg.mpr hn.le) hw (fun _ _ => Set.mem_univ _)
-  simpa only [smul_eq_mul, ← Finset.mul_sum, average, div_eq_mul_inv, mul_comm] using hj
+  simpa only [smul_eq_mul, Finset.sum_mul, Finset.mul_sum, average, div_eq_mul_inv, mul_comm] using hj
 
 /-- Equality in the preceding inequality is exactly constancy of the score on all sampled subsets. -/
 theorem average_exp_eq_iff {β : Type*} (U : Finset β) (hU : U.Nonempty) (X : β → ℝ) :
@@ -96,12 +96,12 @@ theorem average_exp_eq_iff {β : Type*} (U : Finset β) (hU : U.Nonempty) (X : �
   have hj := strictConvexOn_exp.map_sum_eq_iff_of_pos
     (t := U) (w := fun _ => (U.card : ℝ)⁻¹) (p := X)
     (fun _ _ => inv_pos.mpr hn) hw (fun _ _ => Set.mem_univ _)
-  simpa only [smul_eq_mul, ← Finset.mul_sum, average, div_eq_mul_inv, mul_comm] using hj
+  simpa only [smul_eq_mul, Finset.sum_mul, Finset.mul_sum, average, div_eq_mul_inv, mul_comm] using hj
 
 /-- Paper Theorem 7: transforming the expected branch profile is downward biased
 relative to the actual rarefaction mean on a clock tree. Jensen's inequality is classical. -/
 theorem profile_le_mean (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t) :
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t) :
     transformedProfile ell T m t ≤ average (samples t m) (pdOne ell T m t) := by
   unfold transformedProfile pdOne
   rw [average_mul]
@@ -110,7 +110,7 @@ theorem profile_le_mean (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
 
 /-- Paper Theorem 7, sharp equality criterion. -/
 theorem profile_eq_mean_iff (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t) :
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t) :
     transformedProfile ell T m t = average (samples t m) (pdOne ell T m t) ↔
       ∀ ⦃S⦄, S ∈ samples t m → ∀ ⦃R⦄, R ∈ samples t m →
         score (entropyTerm ell T m) t S = score (entropyTerm ell T m) t R := by
@@ -120,7 +120,7 @@ theorem profile_eq_mean_iff (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
 
 /-- Paper Theorem 7, strict form for any two possible samples of unequal entropy. -/
 theorem profile_lt_mean (ell : α → ℝ) {T : ℝ} (hT : 0 < T) (m : ℕ)
-    (t : Tree α) (hm : m ≤ population t)
+    (t : NonlinearRarefaction.Tree α) (hm : m ≤ population t)
     (S R : Finset (Obs t)) (hS : S ∈ samples t m) (hR : R ∈ samples t m)
     (hne : score (entropyTerm ell T m) t S ≠ score (entropyTerm ell T m) t R) :
     transformedProfile ell T m t < average (samples t m) (pdOne ell T m t) := by

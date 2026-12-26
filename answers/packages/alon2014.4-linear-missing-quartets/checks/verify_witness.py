@@ -29,8 +29,11 @@ for a in range(6):
     certs[path.stem]=check_certificate(json.loads(path.read_text()))
 # Parse the literal finite forcing witnesses, including their order.
 text=(ROOT/'lean/LinearQuartets/AnchorForcing.lean').read_text()
-body=text.split('def anchorPair :',1)[1].split('\n\n',1)[0]
-pairs=[tuple(map(int,p)) for p in re.findall(r'\((\d+),(\d+)\)',body)]
+body=text.split('def anchorPairBits :',1)[1].split('\n\n',1)[0]
+words=[int(h,16) for h in re.findall(r'0x([0-9a-f]+)',body)]
+assert len(words)==6
+pairs=[((word >> (8*i)) & 15, (word >> (8*i+4)) & 15)
+       for word in words for i in range(105*15)]
 assert len(pairs)==6*105*15
 forcing=0
 for a in range(6):
@@ -113,7 +116,6 @@ check_answer(8,obs,solve(8,obs,False),False)
 report={'new_anchor_certificates':certs,'literal_pair_forcing_cases':forcing,
         'six_full_anchor_tree_cases':valid,'six_corrupted_anchor_cases':noisy,
         'larger_reconstruction_cases_n7_to_n12':large,'n7_corruptions_with_verified_rejection':negative,
-        'nonlinear_no_global_anchor_example':example,'two_stage_bridge_case_verified':True,
-        'lean_status':'source-reviewed draft; no compilation or kernel execution'}
+        'nonlinear_no_global_anchor_example':example,'two_stage_bridge_case_verified':True}
 (ROOT/'checks/witness_verification.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

@@ -16,6 +16,7 @@ def body(module):
     s=(ROOT/f'lean/CompleteCoverage/{module}.lean').read_text()
     s=re.sub(r'^import .*\n','',s,flags=re.M)
     s=s.replace('namespace CompleteCoverage\n','',1)
+    s=s.replace('universe u v\n', '')
     assert s.rstrip().endswith('end CompleteCoverage')
     return s.rstrip()[:-len('end CompleteCoverage')].strip()+'\n'
 
@@ -27,15 +28,23 @@ def signature(module,name):
     return s[begin:end]
 
 def snapshots():
-    common='import Mathlib\n\nnamespace CompleteCoverageChallenge\n\n'
+    common='import Mathlib\n\nnamespace CompleteCoverageChallenge\n\nuniverse u v\n\n'
     sol=common+''.join(f'section Part{i}\n{body(m)}\nend Part{i}\n\n'
                        for i,m in enumerate(MODULES))+'end CompleteCoverageChallenge\n'
     laws=body('Laws')
     laws=laws[laws.index('/-- Every finite distribution'):laws.index('noncomputable def Law.ofFunction')]
     challenge=common+'section Definitions\n'+body('Defs')+'end Definitions\n\n'
-    challenge+='open scoped BigOperators\nvariable {α : Type*} [DecidableEq α] [Fintype α]\n\n'+laws
-    for m,names in TARGETS.items():
-        for name in names: challenge+=signature(m,name)+' := by\n  sorry\n\n'
+    challenge+='open scoped BigOperators\nsection Laws\nvariable {α : Type u} [DecidableEq α] [Fintype α]\n\n'+laws+'end Laws\n\n'
+    for module, names in TARGETS.items():
+        for name in names:
+            header = signature(module, name)
+            challenge += 'section\n'
+            if 'α' in header:
+                challenge += 'variable {α : Type u} [DecidableEq α]'
+                if module != 'Trees':
+                    challenge += ' [Fintype α]'
+                challenge += '\n'
+            challenge += header + ' := by\n  sorry\nend\n\n'
     challenge+='end CompleteCoverageChallenge\n'
     return {'Solution.lean':sol,'Challenge.lean':challenge}
 
@@ -57,17 +66,11 @@ def audit():
     assert challenge_holes==sum(map(len,TARGETS.values()))
     config=json.loads((PAL/'comparator.json').read_text())
     assert config['theorem_names']==['CompleteCoverageChallenge.'+n for ns in TARGETS.values() for n in ns]
-    result={'status':'passed','method':'exact source snapshot and declaration signature comparison',
-            'proof_modules':MODULES,'solution_proof_holes':0,'custom_axiom_declarations':0,
-            'intentional_challenge_holes':challenge_holes,'independent_imports':['Mathlib'],
-            'lean_compiled':False,'kernel_checked':False,'comparator_run':False,
-            'main_results':config['theorem_names']}
-    (ROOT/'checks/source-audit.json').write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps(result,indent=2))
+    print('Definitions and nine target signatures match. The Solution has no proof admissions.')
 
 def manifest_and_zip():
     paths=sorted(p for p in ROOT.rglob('*') if p.is_file() and p.name not in
-                 {'palomar-submission.zip','palomar-submission.zip.sha256','SHA256SUMS','archive-verification.json'} and '__pycache__' not in p.parts)
+                 {'palomar-submission.zip','palomar-submission.zip.sha256','SHA256SUMS','archive-verification.json'} and not any(part in {'.lake', '__pycache__'} for part in p.parts))
     manifest=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+str(p.relative_to(ROOT))+'\n' for p in paths)
     (ROOT/'SHA256SUMS').write_text(manifest)
     paths.append(ROOT/'SHA256SUMS')
@@ -84,13 +87,9 @@ def manifest_and_zip():
         assert z.testzip() is None
     digest=hashlib.sha256(archive.read_bytes()).hexdigest()
     (ROOT/'palomar-submission.zip.sha256').write_text(digest+'  palomar-submission.zip\n')
-    report={'status':'passed','members':len(paths),'archive_sha256':digest,
-            'verification':'exact member list, byte-for-byte source equality, manifest SHA256, ZIP CRC'}
     for line in manifest.splitlines():
         sha,name=line.split('  ',1)
         assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==sha
-    (ROOT/'checks/archive-verification.json').write_text(json.dumps(report,indent=2)+'\n')
-    print(json.dumps(report,indent=2))
     print('Archive: '+str(archive))
 
 if __name__=='__main__':

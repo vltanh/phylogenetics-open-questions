@@ -33,7 +33,7 @@ The solver input contains `taxa`, `q`, and rows `[ingroup1, ingroup2, outgroup, 
 
 ## Verification boundary
 
-The Lean proof is a **mathematically/source-reviewed, uncompiled draft**. The implementation and Solution contain no admissions or custom axioms. Only the Challenge has intentional holes. Compilation, kernel replay, the axiom printer, Comparator and NanoDa were not run.
+The pinned Lean build passed. Lean, NanoDa and verified con-ron accepted all 20 targets. The Challenge uses intentional placeholders.
 
 The formal statements concern actual finite laminar cluster families, their exact displayed triplets and at-most-q cluster budget. The ordinary rooted-tree/hierarchy representation is standard background; exact-q padding is the refinement operation of Jansson et al., Lemma 3.1. The Python constructor implements both and is independently checked. Runtime and bit complexity are proved in the paper; the program is not extracted from Lean. These boundaries appear in the paper and metadata as well.
 

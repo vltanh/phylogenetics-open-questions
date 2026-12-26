@@ -2,6 +2,8 @@ module
 public import Mathlib
 @[expose] public section
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace BipartitionCover
 open scoped BigOperators
 
@@ -365,3 +367,5 @@ theorem perturbed_confidence_obstruction (k : ℕ) {p q β δ : ℝ}
   sorry
 
 end BipartitionCoverChallenge
+
+end

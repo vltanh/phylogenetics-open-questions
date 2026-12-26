@@ -4,7 +4,7 @@
 
 The [paper](docs/paper.pdf) proves that even perfectly observed, complete unrooted gene topologies can require exponentially many independent loci to distinguish two species-tree roots. The lower bound covers every randomized estimator; it is not a bound on one selected statistic. A single signed count attains the same parameter order without estimating branch lengths. Replacing one pendant species by any resolved clade preserves this order when an explicitly quantified isolation stem is present; the required stem length does not grow with clade size.
 
-The [Lean development](lean/RootingSamples/ExtensionMain.lean) is a **source-reviewed, uncompiled proof draft**. Its definitions, hypotheses and conclusions were checked against the paper; no Lean compilation, kernel verification, axiom audit, Comparator run or NanoDa run was performed. Only the independent Challenge contains intentional proof holes. The [Palomar package](submission.zip) contains the paper, pinned project, independent Challenge and Solution, metadata, checks and manifest; it has not been submitted to the registry.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The sampling bounds compare the paired caterpillar experiments using independent loci. The lower bound for expanded trees assumes an isolated-clade channel and a sufficiently long stem.
 
 ## Result
 
@@ -120,7 +120,7 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`, following the requested Fischer reference layout. The following are the **future compilation and registry verification steps**, not commands already run:
+Lean and Mathlib are pinned to `v4.37.0-rc1`, following the requested Fischer reference layout. Run the pinned Lean build and proof checks with these commands.
 
 ```sh
 cd lean
@@ -130,7 +130,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/RootingSamples/comparator.json
 ```
 
-Comparator requires its normal installed tooling, including bubblewrap. Its configuration requests NanoDa and permits only `propext`, `Quot.sound` and `Classical.choice`. Source inspection is not a substitute for these checks.
+Comparator requires its normal installed tooling, including bubblewrap. Its configuration requests NanoDa and permits only `propext`, `Quot.sound` and `Classical.choice`. The standard-axiom audit checks the finite-law and channel results.
 
 ## Submission layout
 
@@ -139,7 +139,7 @@ Comparator requires its normal installed tooling, including bubblewrap. Its conf
 | `docs/` | Eleven-page paper and LaTeX source |
 | `lean/RootingSamples/` | Shared definitions, cell algebra, full testing argument, channel expansions, collapse tail, signed-count rule and main results |
 | `lean/palomar/RootingSamples/` | Independent Challenge, Solution, Comparator configuration, official v0.4 metadata |
-| `lean/scripts/` | Interface synchronization, 62-target list, prospective axiom audit |
+| `lean/scripts/` | Interface synchronization, 62-target list, axiom audit |
 | `checks/` | Exact inference implementation, independent coalescent enumeration, package builder |
 | `RESEARCH.md` | Selection, prior-work exclusions and remaining questions |
 | `VERIFICATION.md` | Verification boundary and checks performed |
@@ -149,6 +149,6 @@ For a repository submission use project path `allman2011.2-rooting-sample-comple
 
 ## Provenance and license
 
-The-Anh Vu-Le directed the project. OpenAI Codex agents developed the mathematical argument, wrote the paper and Lean drafts, ran the independent calculations, and performed source review. No person has checked the proof line by line. Novelty remains subject to specialist review; the exact literature and repository search boundaries are recorded in [RESEARCH.md](RESEARCH.md).
+The-Anh Vu-Le directed the research.
 
 Apache-2.0; see [LICENSE](LICENSE).

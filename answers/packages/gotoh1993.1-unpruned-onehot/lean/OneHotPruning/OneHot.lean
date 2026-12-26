@@ -12,11 +12,6 @@ theorem pair_identity (u v δ : ℚ) (a b : ℕ) :
 variable {M N : Type*} [Fintype M] [Fintype N]
     [DecidableEq M] [DecidableEq N]
 
-theorem signature_covers (a : M → ℕ) (b : N → ℕ) : covers (timeSignature a b) := by
-  intro p
-  simp only [timeSignature, Finset.mem_filter, Finset.mem_univ, true_and]
-  exact le_total (b p.2) (a p.1)
-
 theorem loCount_time (a : M → ℕ) (b : N → ℕ) :
     loCount (timeSignature a b) = ∑ p : M × N, if b p.2 ≤ a p.1 then (1 : ℚ) else 0 := by
   classical
@@ -33,7 +28,7 @@ theorem cross_cost_identity (u v δ : ℚ) (a : M → ℕ) (b : N → ℕ) :
   classical
   simp only [crossCost, dScore, nodeBase, loCount_time, hiCount_time]
   simp_rw [pair_identity]
-  simp only [Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_add_distrib]
+  simp only [Finset.sum_sub_distrib, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
 
 /-- The common constant depends only on which rows have been consumed, hence only on the cell. -/
 theorem nodeBase_same_cell (u v δ : ℚ) (a a' : M → ℕ) (b b' : N → ℕ)

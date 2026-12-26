@@ -47,7 +47,7 @@ def bestMerge {n : ℕ} {α β : Type*} (w : Penalties n)
         (moveCharge w shape extra q (.both a b) +
         bestMerge w shape extra (step q (shape (.both a b))) as bs))
 termination_by as.length + bs.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 theorem mergeScore_decomposition {n : ℕ} {α β : Type*} (w : Penalties n)
     (shape : Move α β → Column n) (extra : Move α β → ℕ)
@@ -103,19 +103,19 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
   cases as with
   | nil =>
     cases bs with
-    | nil => exact ⟨[], .nil, rfl⟩
+    | nil => exact ⟨[], .nil, by simp [bestMerge, mergeScore]⟩
     | cons b bs =>
       obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
         (step q (shape (.right b))) [] bs
-      exact ⟨.right b :: ms, .right hm, by simpa [bestMerge, mergeScore] using
-        congrArg (fun x => moveCharge w shape extra q (.right b) + x) hs⟩
+      refine ⟨.right b :: ms, .right hm, ?_⟩
+      rw [bestMerge, mergeScore, hs]
   | cons a as =>
     cases bs with
     | nil =>
       obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
         (step q (shape (.left a))) as []
-      exact ⟨.left a :: ms, .left hm, by simpa [bestMerge, mergeScore] using
-        congrArg (fun x => moveCharge w shape extra q (.left a) + x) hs⟩
+      refine ⟨.left a :: ms, .left hm, ?_⟩
+      rw [bestMerge, mergeScore, hs]
     | cons b bs =>
       let l := moveCharge w shape extra q (.left a) +
         bestMerge w shape extra (step q (shape (.left a))) as (b :: bs)
@@ -127,6 +127,7 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
       · obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
           (step q (shape (.left a))) as (b :: bs)
         refine ⟨.left a :: ms, .left hm, ?_⟩
+        rw [bestMerge]
         change min l (min r d) = _
         rw [min_eq_left hl]
         simpa [l, mergeScore] using congrArg
@@ -136,6 +137,7 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
         · obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
             (step q (shape (.right b))) (a :: as) bs
           refine ⟨.right b :: ms, .right hm, ?_⟩
+          rw [bestMerge]
           change min l (min r d) = _
           rw [min_eq_right hnl, min_eq_left hr]
           simpa [r, mergeScore] using congrArg
@@ -143,12 +145,13 @@ theorem bestMerge_attained {n : ℕ} {α β : Type*} (w : Penalties n)
         · obtain ⟨ms, hm, hs⟩ := bestMerge_attained w shape extra
             (step q (shape (.both a b))) as bs
           refine ⟨.both a b :: ms, .both hm, ?_⟩
+          rw [bestMerge]
           change min l (min r d) = _
           rw [min_eq_right hnl, min_eq_right (le_of_lt (lt_of_not_ge hr))]
           simpa [d, mergeScore] using congrArg
             (fun x => moveCharge w shape extra q (.both a b) + x) hs
 termination_by as.length + bs.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 /-- Full optimality statement over actual profile interleavings. -/
 theorem bestMerge_exact {n : ℕ} {α β : Type*} (w : Penalties n)
@@ -210,13 +213,20 @@ theorem bestMerge_canonical {n : ℕ} {α β : Type*} (w : Penalties n)
         (mergeScore_canonical w shape extra q r h mq).symm
       _ = bestMerge w shape extra q as bs := eq.symm
 
+theorem castAddPairOrder {p q : ℕ} (r : Pair p) :
+    Fin.castAdd q r.val.1 < Fin.castAdd q r.val.2 :=
+  r.property
+
+theorem natAddPairOrder {p q : ℕ} (r : Pair q) :
+    Fin.natAdd p r.val.1 < Fin.natAdd p r.val.2 :=
+  Nat.add_lt_add_left r.property p
+
 /-- Internal row pairs are not affected by profile-only padding columns. -/
 def leftPair (p q : ℕ) (r : Pair p) : Pair (p + q) :=
-  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), r.property⟩
+  ⟨(Fin.castAdd q r.val.1, Fin.castAdd q r.val.2), castAddPairOrder r⟩
 
 def rightPair (p q : ℕ) (r : Pair q) : Pair (p + q) :=
-  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2),
-    Nat.add_lt_add_left r.property p⟩
+  ⟨(Fin.natAdd p r.val.1, Fin.natAdd p r.val.2), natAddPairOrder r⟩
 
 theorem within_left_events {p q : ℕ} {as : List (Column p)}
     {bs : List (Column q)} {ms : List (Move (Column p) (Column q))}

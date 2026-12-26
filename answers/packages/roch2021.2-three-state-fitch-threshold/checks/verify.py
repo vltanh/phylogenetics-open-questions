@@ -201,6 +201,79 @@ def algebraic_intervals():
             "q_rational_enclosure":["841600189488/10^12","841600189489/10^12"]}
 
 
+def decay_certificate():
+    """Check a rational sum of squares and nonnegative monomials on the cone."""
+    import sympy as S
+    variables = S.symbols('u v a b z')
+    u,v,a,b,z = variables
+    x,y,d,e = (a+u+v)/3,(b+2*v)/3,u+v,v
+    H = 3*x+3*y+z
+    g = (*variables,2*x-y,H-6*z)
+    initial = (x,y,z,d,e)
+    def potential(msg,h):
+        X,Y,_,D,E = msg
+        return (D*(10**8*h-36867457*3*X-23597293*3*Y)
+                + E*(89551256*h-52351765*3*X-30222695*3*Y)
+                + 581437*D**2+19391568*D*E+38364544*E**2)/10**8
+
+    squares = [
+        ((0, 0), [18801622, 11250184, -4008315, -2332379, 7843207]),
+        ((0, 1), [27197, 21527, -1163, -16512, 20633]),
+        ((0, 1), [18027232, -14172459, -2360201, 4752207, -5306242]),
+        ((0, 2), [28226212, -20933960, -5824939, 24821076, -34867340]),
+        ((0, 3), [9307591, -5986069, 2119238, -9665990, 12597985]),
+        ((0, 3), [-38105429, 25185728, 6925086, -20030808, 23586290]),
+        ((0, 4), [13751, 16111, 3527, 5703, -28106]),
+        ((0, 4), [6634422, -27479987, -18519032, 29304792, -8882979]),
+        ((0, 4), [-65382919, 20735444, -8897567, 23645872, -16421962]),
+        ((0, 5), [-15211, 9079, 3331, -16590, 24828]),
+        ((0, 5), [-27199, -43808, 6655, -544, -1901]),
+        ((0, 6), [-4922658, 133446, 1167714, -5601585, 2630366]),
+        ((0, 6), [-1453867, -4281062, -243955, 13656122, 26686476]),
+        ((0, 6), [-23696697, -76169888, 6382457, 11306879, -19237869]),
+        ((1, 1), [7243769, -21987890, 16176095, -28578169, 19030233]),
+        ((1, 2), [17637, 40771, -217, -8495, -1935]),
+        ((1, 2), [53773605, -20559191, -8157148, 21731536, -37555033]),
+        ((1, 3), [31676, -15598, 9316, -28965, 24474]),
+        ((1, 3), [-807527, 18452612, 1303718, -6549588, 4558013]),
+        ((1, 3), [-80160369, -26229658, 13016952, -24408773, 53189020]),
+        ((1, 4), [-27924, 30363, -7257, -6151, 23524]),
+        ((1, 4), [-4259109, -4589907, -42866418, 48297851, 273078]),
+        ((1, 4), [-182369724, -108018530, 54414630, 22255721, -54456061]),
+        ((1, 5), [20408, 25422, -1156, -4419, -2729]),
+        ((1, 5), [-61250, 49091, 9803, -29714, 43228]),
+        ((1, 6), [-22629108, 20365330, 3622008, -11892669, -9765001]),
+        ((1, 6), [-41326845, -85000228, 9695798, -18709569, -55119615]),
+    ]
+    products = [
+        ((0, 1, 4, 6), 32),
+        ((0, 2, 4, 6), 12954501),
+        ((0, 3, 4, 6), 9358898),
+        ((0, 4, 4, 6), 19),
+        ((0, 4, 6, 6), 13),
+        ((1, 1, 1, 6), 13),
+        ((1, 1, 4, 6), 13),
+        ((1, 2, 4, 6), 13),
+        ((1, 4, 4, 6), 11),
+        ((1, 4, 5, 6), 32),
+        ((1, 4, 6, 6), 1216151),
+    ]
+    image = step(S.Rational(1887,2500), initial)
+    remainder = S.Rational(9999,10000)*H**2*potential(initial,H)-potential(image,H**2)
+    for (i,j),row in squares:
+        assert len(row) == len(variables)
+        lin = sum(x*c for x,c in zip(variables,row))
+        remainder -= g[i]*g[j]*lin**2/10**16
+    for (i,j,k,l),c in products:
+        assert c>=0
+        remainder -= c*g[i]*g[j]*g[k]*g[l]/10**8
+    p = S.Poly(remainder,*variables)
+    assert p.is_homogeneous and p.total_degree()==4
+    assert min(p.coeffs()) > S.Rational(29,10**6)
+    return {"retention_upper":"1887/2500","rate":"9999/10000",
+            "minimum_residual_coefficient":str(min(p.coeffs()))}
+
+
 def main():
     identities=symbolic_checks()
     states,cases,ratios=rational_checks()
@@ -216,8 +289,9 @@ def main():
             "neutral_contraction_rational_cases":ratios,
             "hidden_state_histories":histories,
             "intervals":algebraic_intervals(),
-            "lean_compiled":False,
-            "scope":"Exact finite/symbolic checks supplement the hand proof; they do not certify Lean elaboration."}
+            "decay":decay_certificate(),
+
+            "scope":"Finite and symbolic checks of the recurrence and certificates."}
     (ROOT/'checks/results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 

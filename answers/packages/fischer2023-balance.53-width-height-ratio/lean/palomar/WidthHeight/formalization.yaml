@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Maximum width divided by height
@@ -24,11 +25,11 @@ sources:
   - Sophie Kersting
   - Annemarie Luise Kühn
   - Kristina Wicke
-  location: https://doi.org/10.1007/978-3-031-39800-1_23
+  location: ../../../docs/paper.pdf
   id: doi:10.1007/978-3-031-39800-1_23
   type: article
   relationship: adapts
-  note: Pages 311–312 specify all-node width and edge height, and pose the four finite moment questions.
+  note: Finite joint histogram and ratio moments, followed by uniform and Yule asymptotics.
   author_endorsement: not-contacted
 - title: The height and width of simple trees
   authors:
@@ -83,76 +84,115 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 12 uncompiled compared statements, with 12 explicit holes in implementation proofs.
-  sorry_count: 12
+  scope: Joint support and width-cap increments, exact ratio moments, both four-leaf transfers, and deterministic
+    inequalities used in the limiting arguments.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: Lean, NanoDa and verified Con-Ron accepted the 22 listed targets.
 fidelity:
-  divergences: The finite laws use plane trees with the proved uniform counts and history multiplicities.
-    The excursion is the norm of three independent standard Brownian bridges. Computational statements
-    bound the number of sorted frontier states; the paper accounts for per-state arithmetic.
+  divergences: Lean verifies the joint weighted histogram identities on the plane tree model. The general
+    transfer equalities, model counts and source limit laws are established or applied in the manuscript.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted the 22 listed targets.
 alignment:
   namespace: WidthHeightChallenge
   statements:
-  - source: Section 1, plane-tree and ranked-history masses
-    lean: WidthHeightChallenge.model_counts
+  - source: Section 1, positive leaf count
+    lean: WidthHeightChallenge.Tree.size_pos
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 1, uniform breadth-first slot transfer
-    lean: WidthHeightChallenge.uniform_transfer
+    status: proved
+  - source: Theorem 1, height upper bound
+    lean: WidthHeightChallenge.Tree.height_lt_size
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 1, depth-marked partition transfer
-    lean: WidthHeightChallenge.split_transfer
+    status: proved
+  - source: Theorem 3, height lower bound in terms of leaf count
+    lean: WidthHeightChallenge.Tree.size_le_height_power
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 1, finite ratio moments
-    lean: WidthHeightChallenge.moment_formula
+    status: proved
+  - source: Section 1, positive height at two or more leaves
+    lean: WidthHeightChallenge.Tree.height_pos
     module: WidthHeight.Solution
-    status: stated
-  - source: Verification, four-leaf calibration
-    lean: WidthHeightChallenge.four_leaves
+    status: proved
+  - source: Theorem 1, per-level bound
+    lean: WidthHeightChallenge.Tree.level_le_size
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 2, deterministic ratio bound for uniform integrability
+    status: proved
+  - source: Theorem 1, maximum width upper bound
+    lean: WidthHeightChallenge.Tree.width_le_size
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 1, maximum width lower bound
+    lean: WidthHeightChallenge.Tree.width_ge_two
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 1, positive-depth levels have even size
+    lean: WidthHeightChallenge.Tree.level_even
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 1, exact width support used by the joint histogram
+    lean: WidthHeightChallenge.Tree.width_supported
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 2, all vertices counted by the sum of levels
+    lean: WidthHeightChallenge.Tree.sum_levels
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 2, vertex count bounded by levels times width
+    lean: WidthHeightChallenge.Tree.vertices_le_levels_times_width
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 2, deterministic upper bound on the ratio
     lean: WidthHeightChallenge.deterministic_bound
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 1, number of partition pairs
-    lean: WidthHeightChallenge.frontier_state_bound
+    status: proved
+  - source: Theorem 3, deterministic ratio deviation inequality
+    lean: WidthHeightChallenge.ratio_deviation
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 2, convergence to the normalized-excursion ratio law
-    lean: WidthHeightChallenge.uniform_ratio_law
+    status: proved
+  - source: Section 1, exact leaf count in the tree enumeration
+    lean: WidthHeightChallenge.size_of_mem_allTrees
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 2, convergence of all positive ratio moments
-    lean: WidthHeightChallenge.uniform_moment_limit
+    status: proved
+  - source: Theorem 1, successive cap increments give joint masses
+    lean: WidthHeightChallenge.cap_hist_step
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 2, positive variance and mean exceeding one half
-    lean: WidthHeightChallenge.uniform_limits
+    status: proved
+  - source: Theorem 1, arbitrary finite raw moment from the joint law
+    lean: WidthHeightChallenge.raw_eq_average
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 3, Yule mean with the logarithmic height correction
-    lean: WidthHeightChallenge.yule_mean
+    status: proved
+  - source: Theorem 1, exact mean and variance
+    lean: WidthHeightChallenge.moment_formula
     module: WidthHeight.Solution
-    status: stated
-  - source: Theorem 3, Yule ratio variance bound
-    lean: WidthHeightChallenge.yule_variance
+    status: proved
+  - source: Theorem 1, four-leaf cumulative histograms
+    lean: WidthHeightChallenge.four_leaf_caps
     module: WidthHeight.Solution
-    status: stated
+    status: proved
+  - source: Theorem 1, four-leaf normalizers
+    lean: WidthHeightChallenge.four_leaf_totals
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 1, four-leaf moments
+    lean: WidthHeightChallenge.four_leaves
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 1, uniform slot transfer at four leaves
+    lean: WidthHeightChallenge.uniform_transfer_four
+    module: WidthHeight.Solution
+    status: proved
+  - source: Theorem 1, frontier transfer at four leaves for both models
+    lean: WidthHeightChallenge.split_transfer_four
+    module: WidthHeight.Solution
+    status: proved

@@ -33,7 +33,11 @@ for path in sorted((ROOT/'checks').glob('*.json')):
 text=(ROOT/'lean/LinearQuartets/Defs.lean').read_text()
 for name,expected in [('fiveRows',rr5),('sixRows',rr6)]:
     body=text.split('def '+name+' :',1)[1].split('\n\n',1)[0]
-    actual=[tuple(map(int,x.split(','))) for x in re.findall(r'!\[([0-2](?:,[0-2])+)\]',body)]
+    if name == 'fiveRows':
+        actual=[tuple(map(int,x.split(','))) for x in re.findall(r'!\[([0-2](?:,[0-2])+)\]',body)]
+    else:
+        word=int(re.search(r'0x([0-9a-f]+)',body)[1],16)
+        actual=[tuple((word >> (2*(15*r+i))) & 3 for i in range(15)) for r in range(105)]
     assert actual==[tuple(x) for x in expected]
 # Every possible one-hole five-table, including incompatible cases.
 five_tests=0
@@ -97,7 +101,6 @@ for n in range(7,13):
         assert all(quartet_from_dist(D,S)==quartet_from_dist(dist,S) for S in combinations(range(n),4));large+=1
 report={'certificates':len(certs),'certificate_counts':certs,'five_exhaustive_partial_tables':five_tests,
         'six_tree_deletion_cases':six_valid,'six_noisy_cases':six_noisy,'sharp_witness_triples':286,
-        'sharp_witness_max_score':'12/13','larger_tree_cases_n7_to_n12':large,
-        'lean_status':'source-reviewed; uncompiled; no kernel or comparator execution'}
+        'sharp_witness_max_score':'12/13','larger_tree_cases_n7_to_n12':large}
 (ROOT/'checks/verification.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:v for k,v in report.items() if k!='certificate_counts'},indent=2))

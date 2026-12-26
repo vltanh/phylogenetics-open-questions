@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\title{Distance trees and quartet support from alignment-integrated PAM marginals}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The posterior over PAM distance from a pairwise block aligner can inform tree reconstruction without selecting an alignment. We give a path-distance loss that uses the entire posterior from each pair and requires no assumptions about dependence among pairs. Quartet split probabilities require a joint law. We compute their sharp feasible bounds from finite marginals under tree-metric coherence, with a reduced linear program when the Cartesian product of distance supports satisfies the triangle inequalities. Explicit coherent couplings with identical pair marginals favor different quartets.
+\end{abstract}
+
+\section{Input and tree fitting}
+
+Zhu, Liu and Lawrence \cite[Sections~2.2, 2.3, 3.1, 3.2 and 5]{zhu} sum over block alignments $A$ and numbers of blocks $k$ to obtain a posterior mass function on scoring matrices. With the PAM series, the matrix label $x$ is measured in PAM units, and the marginal for pair $e$ has mass proportional to
+\[
+ P(x)\sum_k P(k)\sum_A P(A\mid k)\,P(R_e^{(1)},R_e^{(2)}\mid A,k,x).
+\]
+The method can align local homologous blocks and ignore other segments. The authors ask how to use its distance posterior in tree reconstruction without a selected alignment. We use one finite distance law $p_e$ for each unordered taxon pair on a common PAM scale. Interpreting the distance as a path length assumes the homologous material used for different pairs supports a shared evolutionary history. A local score-matrix posterior may fail that assumption. The constructions below treat the supplied marginals as inputs and give a compatibility check for quartets.
+
+For an unrooted topology $T$ with nonnegative edge lengths $w$, let $d_T(e)$ be the sum of edge lengths on the unique path between the two taxa in $e$. Choose the tree decision by minimizing the expected absolute path error
+\[
+ R(T,w)=\sum_e \alpha_e \sum_x p_e(x)|d_T(e)-x|,
+ \qquad \alpha_e>0.
+\]
+
+\begin{proposition}\label{prop:risk}
+The displayed $R$ is the expected additive absolute path loss under every joint law with marginals $p_e$. The lengths minimizing $R$ on a fixed tree are obtained by a linear program. A global minimizer exists over the finitely many unrooted binary topologies, with zero internal edge lengths allowed.
+\end{proposition}
+\begin{proof}
+Linearity of expectation gives the first statement. For one pair, sort its support as $x_1<\cdots<x_m$ and set $\mu=\sum_i p(x_i)x_i$, $F_k=\sum_{i\le k}p(x_i)$ and $M_k=\sum_{i\le k}p(x_i)x_i$, with $k=0$ empty. For any real $y$,
+\[
+ \sum_i p(x_i)|y-x_i|
+ =\max_{0\le k\le m}\{(2F_k-1)y+\mu-2M_k\}.
+\]
+Each affine expression uses a permitted sign for every absolute value and is at most the sum. Selecting $k$ at the last support value at most $y$ gives equality. Use one epigraph variable per pair, constrained above these affine expressions evaluated at $d_T(e)$, and minimize their weighted sum subject to $w\ge0$.
+
+Let $M$ be the largest distance with positive mass in any pair law. Clipping any branch above $M$ to $M$ can only decrease each affected distance toward $M$ and keep it at least $M$. Its absolute error cannot increase. Thus $[0,M]^{E(T)}$ contains a minimizer by continuity and compactness. The finite set of topologies has a global minimum.
+\end{proof}
+
+A deterministic start followed by strict nearest-neighbor improvements gives a local search using the fixed-topology LP at each move. A return to a topology would contradict the strict score decrease because its optimized score is fixed. The reference code uses this search with unit $\alpha_e$ and a floating-point LP solver. Its stopping test applies an improvement tolerance to the numerical scores. Squared path loss has the same minimizers as fitting the posterior mean distances by weighted least squares, since the sum of marginal variances is an additive constant. Absolute loss can give a different answer.
+
+\begin{example}\label{ex:mean}
+Give all four pendant edges length $10$. Draw split $02\mid13$ with probability $4/5$ and internal length $1$, and each other split with probability $1/10$ and internal length $8$. The six mean distances are all $108/5$, so their tree is a star. The pair marginals have a unique median at the corresponding distance on $02\mid13$ with internal length $1$, since each puts at least $4/5$ of its mass there. For a point with mass greater than $1/2$, moving from that point increases its own expected absolute-error contribution more than it can decrease the rest, by the triangle inequality. Thus that resolved distance matrix uniquely minimizes $R$.
+\end{example}
+
+\section{Quartet compatibility and sharp bounds}
+
+Order the six distances in three opposite-pair blocks, $(01,23)$, $(02,13)$ and $(03,12)$. Write $s_i$ for the sum of block $i$. A coherent joint law is supported on nonnegative quartet path-distance matrices. These are exactly the nonnegative distance vectors satisfying all triangle inequalities and having the two largest $s_i$ equal, by the four-point criterion \cite[pp.~48--49]{buneman}. Zero distances can be handled by identifying zero-distance leaves in the induced metric and attaching them back by edges of length zero. A quartet has resolved split $i$ when $s_i$ is strictly below the common value of the other two sums. Three equal sums describe a star.
+
+An exact LP has one nonnegative probability variable for each of the six-tuples of support values meeting these tests. For every coordinate and value, the sum of variables at that coordinate value equals its given mass. If feasible, this is exactly the compact polytope of coherent laws, since the full mass of every coordinate is one. The sum of variables of the desired split type is its probability. Its minimum and maximum are attained and give sharp bounds. This program may require the product of all six support sizes many variables.
+
+\begin{theorem}\label{thm:reduce}
+Suppose every six-tuple in the product of the six positive-mass supports satisfies the triangle inequalities. A reduced LP computes the same sharp quartet bounds. It has three tables $X_i(a,b)$, with the given two one-coordinate marginals for block $i$, and masses $Y(z)$ indexed by allowed triples of block sums $z=(s_0,s_1,s_2)$ with two largest entries equal. Its additional equalities are
+\[
+ \sum_{a+b=t}X_i(a,b)=\sum_{z:\,z_i=t}Y(z)\quad\text{for each block }i\text{ and sum }t.
+\]
+The objective for split $i$ is the sum of the $Y$ entries having that resolved type. Without the support-wide triangle hypothesis the same LP describes exactly the laws obeying the four-point sum condition. Its bounds then contain the coherent bounds whenever the latter exist.
+\end{theorem}
+\begin{proof}
+Project any feasible joint law onto its three block pairs and its sum triple to obtain $X$ and $Y$. Conversely, sample $z$ with probability $Y(z)$. For each block, independently conditional on $z$, draw $(a,b)$ with $a+b=z_i$ using probabilities $X_i(a,b)/\sum_{a'+b'=z_i}X_i(a',b')$. Every denominator for a positive-mass $z$ is positive by the equality constraints. The resulting law has each block joint law $X_i$, and therefore preserves all six input marginals. It also has sum law $Y$. Under the hypothesis all its realizations satisfy the triangles, so the law is coherent. The same construction without the hypothesis proves sharpness for the sum condition alone.
+\end{proof}
+
+The support-wide hypothesis can be checked by comparing the maximum of each side of each triangle with the sum of the minima of the other two sides. This is necessary and sufficient for the entire Cartesian product to satisfy that triangle inequality. In particular it holds when all distances lie in an interval $[L,2L]$ with $L>0$. If each pair has at most $m$ support points and their block sums collectively have at most $S$ distinct values, the reduced program uses at most $3m^2+S+3S(S-1)/2$ variables. A sum triple is specified either by its common sum or by the uniquely smaller block and two distinct sums. On a common arithmetic grid with $O(m)$ consecutive values this gives a quadratic number of variables, compared to up to $m^6$ in the direct program. The reduction also checks feasibility even when the input marginals are incompatible with the four-point sums. A feasible relaxation alone leaves triangle feasibility open. The reference solver rejects an unsupported positive-mass input atom by checking which marginal rows occur in any permitted column. In the reduced program, block entries whose sum occurs in no allowed triple can be omitted. Other feasibility decisions and interval endpoints from the reference solver are subject to its numerical tolerances.
+
+\begin{example}\label{ex:couplings}
+Let both distances in each of blocks 0 and 1 equal $20$ with probability $1/4$ and $30$ otherwise. Both distances in block 2 are always $30$. In one law, four equiprobable states lower both entries of block 0, only the first entry of block 1, only the second entry of block 1, or no entries from $30$ to $20$. Its split probabilities for $(0,1,2,\mathrm{star})$ are $(1/4,1/2,0,1/4)$. Swapping blocks 0 and 1 gives probabilities $(1/2,1/4,0,1/4)$ with identical marginals. The support-wide triangle condition holds. For either resolved block 0 or 1, its event is the union that at least one of its two distances is $20$. Hence each probability is between $1/4$ and $1/2$, with both endpoints attained above. Block 2 cannot resolve. The star probability ranges from $0$ (one lowered distance in each of four equiprobable states) to $1/2$ (the two distances in each lowered block always occur together).
+\end{example}
+
+\section{Relation to existing methods}
+
+Thorne and Kishino \cite[pp.~1148--1151]{tk} integrate over alignment histories before estimating pair distances by maximum likelihood. Bogusz and Whelan \cite[pp.~219--221]{bogusz} likewise use a pair HMM and feed optimized distances into BioNJ. These are important distance-based precedents for summing over alignment paths. Holder and Steel \cite[Sections~2.2 and 2.2.5]{holder} use posterior information about the actual number of substitutions for already aligned pairs and an edge-additive scoring scheme. Penn and coauthors \cite[Section~2]{penn} fit balanced minimum-evolution trees to posterior distance matrices drawn from a hierarchical model of aligned data. BAli-Phy and StatAlign \cite{redelings,novak} sample coherent joint posteriors for trees and alignments under their own evolutionary models.
+
+The expected-loss decision here can use the individual PAM posteriors directly. The quartet intervals are statements about compatible couplings of the six marginals on a quartet. A model for all sequences specifies additional dependence. Its distance marginals condition on all taxa and may differ from the pairwise posteriors used here. Separate compatible laws for different quartets need not agree on a shared whole-tree distribution.
+
+\begin{thebibliography}{9}
+\bibitem{zhu} J. Zhu, J. S. Liu and C. E. Lawrence. Bayesian adaptive sequence alignment algorithms. \emph{Bioinformatics} 14 (1998), 25--39. \href{https://doi.org/10.1093/bioinformatics/14.1.25}{DOI}.
+\bibitem{buneman} P. Buneman. A note on the metric properties of trees. \emph{Journal of Combinatorial Theory, Series B} 17 (1974), 48--50. \href{https://doi.org/10.1016/0095-8956(74)90047-1}{DOI}.
+\bibitem{tk} J. L. Thorne and H. Kishino. Freeing phylogenies from artifacts of alignment. \emph{Molecular Biology and Evolution} 9 (1992), 1148--1162. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040783}{DOI}.
+\bibitem{bogusz} M. Bogusz and S. Whelan. Phylogenetic tree estimation with and without alignment. \emph{Systematic Biology} 66 (2017), 218--231. \href{https://doi.org/10.1093/sysbio/syw074}{DOI}.
+\bibitem{holder} M. T. Holder and M. Steel. Estimating phylogenetic trees from pairwise likelihoods and posterior probabilities of substitution counts. \emph{Journal of Theoretical Biology} 280 (2011), 159--166. \href{https://doi.org/10.1016/j.jtbi.2011.04.005}{DOI}.
+\bibitem{penn} M. J. Penn, N. Scheidwasser, C. A. Donnelly, D. A. Duch\^ene and S. Bhatt. Bayesian inference of phylogenetic distances: revisiting the eigenvalue approach. \emph{Bulletin of Mathematical Biology} 87 (2025), 32. \href{https://doi.org/10.1007/s11538-024-01403-z}{DOI}.
+\bibitem{redelings} B. D. Redelings and M. A. Suchard. Joint Bayesian estimation of alignment and phylogeny. \emph{Systematic Biology} 54 (2005), 401--418. \href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\bibitem{novak} A. Nov\'ak, I. Mikl\'os, R. Lyngs\o\ and J. Hein. StatAlign: an extendable software package for joint Bayesian estimation of alignments and evolutionary trees. \emph{Bioinformatics} 24 (2008), 2403--2404. \href{https://doi.org/10.1093/bioinformatics/btn457}{DOI}.
+\end{thebibliography}
+\end{document}

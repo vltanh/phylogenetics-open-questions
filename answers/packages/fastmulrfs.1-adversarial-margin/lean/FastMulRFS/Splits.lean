@@ -52,7 +52,7 @@ theorem sdiff_pos_of_ne (A B : Finset β) (h : A.card = B.card) (hne : A ≠ B) 
     intro x hx
     by_contra hnx
     have : x ∈ A \ B := Finset.mem_sdiff.mpr ⟨hx,hnx⟩
-    simpa [hz] using this
+    simp [hz] at this
   exact hne (Finset.eq_of_subset_of_card_le hsub (by omega))
 
 theorem compatible_score (A : Finset β) (o : Observation β) (h : Compatible A o) :

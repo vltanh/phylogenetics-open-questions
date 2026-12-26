@@ -5,11 +5,11 @@ from math import comb
 import json
 import random
 from pathlib import Path
-from consensus import distance, solve, kendall, anchor_score, unfold, amplification
+from consensus import distance, solve, solve_rows, kendall, anchor_score, unfold, amplification
 
 
 def make_graph(order, sizes, hybrid_size):
-    """Literal mixed graph: cycle H,*order; two arrows enter vertex H."""
+    """Two arrows enter H in the cycle (H, *order)."""
     graph = defaultdict(set)
     leaves = {}
     ports = ("H",) + tuple(order)
@@ -137,6 +137,32 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
 def main():
     rng = random.Random(20261129)
     stats = {}
+    ports = tuple("abcde")
+    rows = [("abc", 9), ("acb", 8), ("abc", 1), ("dcb", 2),
+            ("abcd", 12), ("dcba", 1), ("acbd", 10), ("debc", 5), ("adec", 0)]
+
+    def direct(order):
+        score = 7
+        for word, weight in rows:
+            retained = [x for x in order if x in word]
+            if len(word) == 3:
+                agrees = retained[1] == word[1]
+            else:
+                agrees = set(retained[:2]) in (set(word[:2]), set(word[2:]))
+            if not agrees:
+                score += weight
+        return score
+
+    answer = solve_rows(ports, iter(rows), 7)
+    assert direct(answer["order"]) == answer["score"] == min(map(direct, permutations(ports)))
+    assert solve_rows(ports, [], 3)["score"] == 3
+    for bad in [[("aac", 1)], [("abf", 1)], [("abc", -1)], [("abc", True)], [("ab", 1)]]:
+        try:
+            solve_rows(ports, bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+    stats["weighted_rows_optimum"] = answer["score"]
     comparisons = 0
     restrictions = 0
     for n, h, size in [(3, 1, 1), (4, 1, 1), (3, 2, 2), (4, 2, 1)]:

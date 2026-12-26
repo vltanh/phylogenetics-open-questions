@@ -25,8 +25,7 @@ theorem log_atanh_bounds (r : ℝ) (hr : 0 < r) (n : ℕ) :
   have he : (1+z)/(1-z) = r := by
     apply (div_eq_iff (by linarith : 1-z ≠ 0)).mpr
     dsimp [z]
-    field_simp [ne_of_gt hd]
-    ring
+    field_simp [ne_of_gt hd] <;> ring
   have hb := Real.sum_range_sub_log_div_le hz n
   rw [he] at hb
   have hlo := (abs_le.mp hb).1
@@ -37,6 +36,7 @@ theorem log_atanh_bounds (r : ℝ) (hr : 0 < r) (n : ℕ) :
       2*|z|^(2*n+1)/(1-z^2) ≤ Real.log r ∧
     Real.log r ≤ 2 * (∑ i ∈ Finset.range n, z^(2*i+1)/(2*(i : ℝ)+1)) +
       2*|z|^(2*n+1)/(1-z^2)
+  rw [mul_div_assoc]
   constructor <;> linarith
 
 /-- Range reduction uses r/2^k; the witness has 1<=r<2, so eight terms suffice. -/

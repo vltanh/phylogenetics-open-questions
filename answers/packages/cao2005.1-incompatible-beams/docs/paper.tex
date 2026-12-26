@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{The source pair can change the final beam-through alignment}
+\author{Formal Phylogenetics research project}
+\date{December 2026 \quad Draft for review}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cao, Shen and Gong asked whether changing the pair of sequences used
+to generate beam sources can change their final alignment.
+Four short rows give two legal initial pair selections, one forcing
+an exact full-height \texttt{KQ} beam and the other forcing
+\texttt{LW}. The two beams have opposite relative order in two
+of the rows. No order-preserving alignment can retain both, so the
+choice already changes the set of possible final alignments before
+the first recursive call.
+\end{abstract}
+
+\section{The documented rule}
+
+Section 3 of Cao, Shen and Gong \cite[p.~5707]{cao} states source-pair
+independence for beams passing through all rows and leaves the final
+alignment under consideration. Definitions 1--3 on pp.~5705--5706
+describe a source as a continuous ungapped match in an optimal
+alignment of a chosen pair. Algorithm 1 selects source pairs and records
+the constituent matched runs and their positions. Algorithm 2 searches
+from the source position using displacements bounded by the Swing
+threshold $\theta$. Its exact case places identical occurrences in
+common columns. Stage zero looks for beams passing through every row.
+Once fixed, beams act as cuts for the recursive problem and as joining
+columns for the final alignment. Example 2 on p.~5710 illustrates
+the successive cuts, and p.~5711 explicitly keeps already found
+beams out of further consideration.
+
+We use exact segment matching, which is a case of the definitions.
+For a source at aligned column $j$ and a row, an exact channel
+occurrence is an identical substring starting within $\theta$
+positions of $j$. In the two pairs that supply the full-height
+beams below, the optimal alignments are ungapped, so the aligned
+column $j$ agrees with the residue coordinate in both seed rows.
+Each successful word has exactly one eligible occurrence per row.
+Thus the order of the Swing probes and tie-breaking between
+occurrences do not affect the witness.
+
+There are two descriptions of stage-zero source collection. Page 5711
+discusses a single source pair for full-height beams. Lines 1--6 of
+Algorithm 1 remove both chosen sequences and repeat pair collection.
+A literal reading of some loop bounds also leaves indexing and
+termination details unspecified. Our runs work under either
+single-pair collection or collection from the indicated disjoint
+pairs, which use every input row. We use the exact-channel rule and
+the cut-preserving composition described in the prose. The conclusion
+applies to any completion of the regions between fixed cuts.
+
+\section{Four sequences with incompatible forced cuts}
+
+Use the following rows, in residue coordinates starting at one, with
+Swing threshold $\theta=5$.
+\[
+\begin{array}{c lrr}
+\toprule
+ &\text{sequence}&\texttt{KQ}\text{ start}&\texttt{LW}\text{ start}\\
+\midrule
+ S_1 &\texttt{AAKQLWAA}&3&5\\
+ S_2 &\texttt{LWKQCCCC}&3&1\\
+ S_3 &\texttt{GGGGLWKQ}&7&5\\
+ S_4 &\texttt{CCCCKQLWGGGG}&5&7\\
+\bottomrule
+\end{array}
+\tag{1}
+\]
+The source score is the linear scheme in Example 1, p.~5706 of
+\cite{cao}: match $+8$, mismatch $-5$, and each indel $-3$.
+We consider two runs. Their initial pairs are $(1,2)$ and $(1,3)$,
+respectively. When all rows are paired for source collection the
+second pairs are respectively $(3,4)$ and $(2,4)$.
+
+\begin{lemma}\label{lem:pair}
+The four indicated source-pair alignments are unique global optima.
+The maximal exact runs in these optima are as follows.
+\[
+\begin{array}{c c r}
+\toprule
+ \text{pair} &\text{sole maximal run}&\text{score}\\
+\midrule
+ (1,2)&\texttt{KQ}&-14\\
+ (1,3)&\texttt{LW}&-14\\
+ (3,4)&\texttt{GGGG}&-4\\
+ (2,4)&\texttt{CCCC}&-4\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+For pair lengths $n_1,n_2$ let $M$ be the number of exact matches
+and $D$ the number of columns containing a residue in both rows.
+Gap-gap columns are excluded. There are $D-M$ mismatches and
+$n_1+n_2-2D$ indel columns. The score is therefore
+\begin{equation}
+ 13M+D-3(n_1+n_2). \label{eq:score}
+\end{equation}
+
+For $(1,2)$ and $(1,3)$, the only common symbols are those in
+\texttt{KQ} and \texttt{LW}, and the two blocks appear in opposite
+orders. No match in one block can accompany a match in the other.
+The ungapped alignment attains the two upper bounds $M=2$ and
+$D=8$. Since the coefficients in \eqref{eq:score} are positive,
+every optimum has both bounds, so contains no gaps.
+The exact run is \texttt{KQ} for $(1,2)$ and \texttt{LW} for $(1,3)$.
+
+For $(2,4)$ the \texttt{C} block in $S_2$ comes after both common
+words, while in $S_4$ it comes before both. For $(3,4)$ the
+\texttt{G} block in $S_3$ comes before both words, while in $S_4$
+it comes after both. In each pair \texttt{KQ} and \texttt{LW}
+also have opposite relative orders. Hence a strategy using a word
+match has at most two exact matches, and any strategy has at most
+four. Aligning the four fill characters gives $M=4$ and $D=4$.
+Any alignment with $M\le3$ has $D\le8$ and strictly lower score,
+since $13\cdot4+4>13\cdot3+8$.
+All four fill characters must be paired in order. In the unpadded
+rows the remaining letters are in opposite flanks, so every one
+must be aligned with a gap on its side of the run. This determines
+the alignment and gives score $-4$.
+\end{proof}
+
+\begin{proposition}[Compatibility of disjoint full-height beams]\label{prop:compat}
+Suppose two proposed beams each select one positive-width contiguous
+block of fixed width within every row. Suppose the two blocks do not
+overlap in any row. An order-preserving alignment can retain both beams
+exactly when their relative order is the same in every row. More
+generally, finitely many such pairwise-disjoint beams are jointly
+realizable if each pair has a consistent order across the rows.
+\end{proposition}
+\begin{proof}
+The column index of each residue increases strictly along its row.
+Thus two beams whose order is reversed in two rows would force their
+common alignment columns to occur in both orders. For the converse,
+sort the beams from left to right in the first row. The consistent
+order hypothesis gives the same sorted list in every row. Align each
+beam as its prescribed block, and fill the gaps between successive
+beams by independently padding each intervening interval. This
+constructs an alignment. The same construction gives a valid completion
+for any single beam.
+\end{proof}
+
+\begin{theorem}\label{thm:opposite}
+Under the exact Swing and beam-preserving composition of \cite{cao},
+the first run on (1) forces the \texttt{KQ} beam and the second
+run forces \texttt{LW}. This holds whether stage zero uses only
+the first pair or collects from both prescribed disjoint pairs.
+Each fixed beam has an alignment completion. Every completion of
+one run differs from every completion of the other.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:pair} the first pair of run one supplies
+\texttt{KQ} at column 3. Its starts in the four rows are
+$(3,3,7,5)$, with offsets $(0,0,4,2)$.
+The first pair of run two supplies \texttt{LW} at column 5,
+with starts $(5,1,5,7)$ and offsets $(0,-4,0,2)$.
+All relevant starts are strictly within the threshold, and each
+matching word is unique in its row. Thus each word has full height.
+Neither \texttt{GGGG} nor \texttt{CCCC} occurs in every row, and
+the same is true of all their positive-width substrings. If those
+second-pair sources are considered or split further, they cannot
+provide another full-height candidate. The two-letter source in
+each run is the only maximal full-height beam, or the unique
+strongest one if its subwords are also considered.
+
+A single beam is realizable by Proposition~\ref{prop:compat}.
+For example, the following two four-row alignments preserve the
+respective cuts. Their flanks are padded only to exhibit completion.
+\[
+\begin{array}{l@{\qquad}l}
+\texttt{AA----KQLWAA--} & \texttt{AAKQ--LWAA----}\\
+\texttt{LW----KQCCCC--} & \texttt{------LWKQCCCC}\\
+\texttt{GGGGLWKQ------} & \texttt{GGGG--LWKQ----}\\
+\texttt{CCCC--KQLWGGGG} & \texttt{CCCCKQLWGGGG--}
+\end{array}
+\]
+In $S_1$ the \texttt{KQ} occurrence precedes \texttt{LW},
+and in $S_2$ it follows \texttt{LW}. Proposition~\ref{prop:compat}
+therefore rules out a completion retaining both.
+Since further recursive alignment never cuts apart a fixed beam,
+the two possible final outputs cannot coincide.
+\end{proof}
+
+\section{Robustness and earlier work}
+
+\begin{proposition}\label{prop:padding}
+The forced-beam conclusion remains valid if every row is padded on
+each side by $N$ copies of a residue unique to that row and absent
+from the unpadded witness, for any integer $N\ge0$. It also holds for
+linear scores $(a,b,g)$ for match, mismatch and indel satisfying
+\[
+ b-2g>0,\qquad a-b>4(b-2g).
+\]
+The order obstruction is unchanged.
+\end{proposition}
+\begin{proof}
+Replacing $(8,-5,-3)$ by $(a,b,g)$ gives score
+$(a-b)M+(b-2g)D+g(n_1+n_2)$.
+Added residues cannot give new exact matches between two rows. The
+ungapped primary alignments still achieve the maximum $M=2$ and
+the maximum $D=8+2N$, hence are unique. For the two secondary
+pairs there is an alignment with $M=4$ and $D\ge4+2N$ by aligning
+padding against padding before and after the original alignments.
+Any alternative with at most three matches has $D\le 8+2N$.
+The strict score inequality therefore forces every optimum to
+use all four secondary fill matches. Its exact runs still
+contain only that fill residue, so none extends to full height.
+In both primary pairs the source column and every relevant
+occurrence start shift by $N$. Swing offsets and relative
+anchor orders stay unchanged.
+\end{proof}
+
+Morgenstern et al.~\cite{morgenstern} define order consistency for
+segment-based alignments. Proposition~\ref{prop:compat} uses its
+elementary special case with disjoint full-height blocks.
+Cao, Xiao and Peng \cite[Sections 2--4, pp.~36--39]{assessment}
+retain random source pairs in their later DC-BTA description and
+explicitly identify reversed coordinate order as a conflict between
+two beam candidates. Their filtering rule applies when conflicting
+candidates have both been collected. In this witness each run initially
+collects a different full-height candidate. Their later beam-area
+refinement describes selecting a better result across repeated runs.
+The 2010 implementation abstract \cite{implementation} discusses
+recursive cuts and Huffman-tree refinement. Neither is a proof of
+source-pair invariance for the 2005 beam-preserving procedure.
+The result here addresses the documented original cuts, with
+independent later reoptimization left outside its scope.
+
+The executable replay checks optimal alignment scores, path counts, and cuts under both pair-selection conventions. An independent oracle enumerates increasing residue matchings and counts gap interleavings. The Lean proof uses a verified score table to certify the unique optimal alignments, followed by exact channel checks and the crossing obstruction. It certifies the unpadded example at the source score and the completion and incompatibility statements for all padding lengths.
+
+\begin{thebibliography}{9}
+\bibitem{cao} Z. Cao, H. Shen, and L. Gong.
+A beam-through algorithm to compute multiple sequence alignment.
+\emph{Proc. Int. Conf. on Machine Learning and Cybernetics} (2005),
+5704--5712. \href{https://doi.org/10.1109/ICMLC.2005.1527954}{DOI}.
+\bibitem{morgenstern} B. Morgenstern, A. Dress, and T. Werner.
+Multiple DNA and protein sequence alignment based on segment-to-segment
+comparison. \emph{PNAS} 93 (1996), 12098--12103.
+\href{https://doi.org/10.1073/pnas.93.22.12098}{DOI}.
+\bibitem{assessment} Z. Cao, W. Xiao, and L. Peng.
+The performance assessment strategy in DC-BTA multiple sequence
+alignment. \emph{Key Engineering Materials} 439--440 (2010), 35--40.
+\href{https://www.scientific.net/KEM.439-440.35}{Publisher}.
+\bibitem{implementation} Z. Cao and W. Xiao.
+The implementation of beam through alignment.
+\emph{Proc. Second Int. Conf. on Computer Modeling and Simulation}
+(2010). \href{https://doi.org/10.1109/ICCMS.2010.26}{DOI}.
+\end{thebibliography}
+\end{document}

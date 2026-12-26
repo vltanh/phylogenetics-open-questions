@@ -11,7 +11,7 @@ theorem isClade_of_not_hasPair (u : Dissimilarity X) {C : Finset X}
 
 theorem input_clade_realizable (U : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) {C : Finset X} (j : I)
-    (hj : IsClade (U j) C) : ∃ λ, IsClade (tropical U λ) C := by
+    (hj : IsClade (U j) C) : ∃ weights, IsClade (tropical U weights) C := by
   by_cases hC : HasPair C
   · apply (realizable_iff_hullClosure U hU hC).2
     apply Finset.Subset.antisymm
@@ -23,7 +23,7 @@ theorem input_clade_realizable (U : I → Dissimilarity X)
 
 theorem coatom_input_of_realizable (U : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) (a : X)
-    (h : ∃ λ, IsClade (tropical U λ) (coatom a)) :
+    (h : ∃ weights, IsClade (tropical U weights) (coatom a)) :
     ∃ j, IsClade (U j) (coatom a) := by
   classical
   by_cases hC : HasPair (coatom a)
@@ -52,7 +52,7 @@ theorem coatom_input_of_realizable (U : I → Dissimilarity X)
 
 theorem universal_iff_coatoms (U : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) :
-    (∀ C : Finset X, ∃ λ, IsClade (tropical U λ) C) ↔
+    (∀ C : Finset X, ∃ weights, IsClade (tropical U weights) C) ↔
       ∀ a : X, ∃ j, IsClade (U j) (coatom a) := by
   constructor
   · intro h a
@@ -102,12 +102,13 @@ theorem distinct_coatoms_incompatible (u : Dissimilarity X) (hu : IsUltrametric 
   have hcb' : c ∈ coatom b := by simp [coatom, hcb]
   have h₁ := ha b hba c hca' hcb.symm c hca' a (by simp [coatom])
   have h₂ := hb a hab' c hcb' hca.symm c hcb' b (by simp [coatom])
-  rw [hu.1 b c, hu.1 a c] at h₁ h₂
+  rw [hu.1 b c] at h₁
+  rw [hu.1 a c] at h₂
   linarith
 
 theorem universal_card_lower (U : I → Dissimilarity X)
     (hU : ∀ j, IsUltrametric (U j)) (hcard : 3 ≤ Fintype.card X)
-    (h : ∀ C : Finset X, ∃ λ, IsClade (tropical U λ) C) :
+    (h : ∀ C : Finset X, ∃ weights, IsClade (tropical U weights) C) :
     Fintype.card X ≤ Fintype.card I := by
   classical
   have hcoat := (universal_iff_coatoms U hU).1 h
@@ -148,14 +149,18 @@ theorem universal_formula [Nonempty X] (C : Finset X) (a b : X) :
     by_cases hi : i ∈ C <;> by_cases ha : a ∈ C <;> by_cases hb : b ∈ C <;>
       by_cases hai : a = i <;> by_cases hbi : b = i <;>
       simp_all [universalWeights, coatomMetric, cladeMetric] <;> norm_num at *
-  · by_cases ha : a ∈ C
+  · unfold tropical
+    by_cases ha : a ∈ C
     · by_cases hb : b ∈ C
       · have h := le_finiteMax (fun i => universalWeights C i + coatomMetric i a b) a
-        simpa [universalWeights, coatomMetric, cladeMetric, ha, hb] using h
+        norm_num [universalWeights, coatomMetric, cladeMetric, ha, hb] at h ⊢
+        linarith
       · have h := le_finiteMax (fun i => universalWeights C i + coatomMetric i a b) b
-        simpa [universalWeights, coatomMetric, cladeMetric, ha, hb] using h
+        norm_num [universalWeights, coatomMetric, cladeMetric, ha, hb] at h ⊢
+        linarith
     · have h := le_finiteMax (fun i => universalWeights C i + coatomMetric i a b) a
-      simpa [universalWeights, coatomMetric, cladeMetric, ha] using h
+      norm_num [universalWeights, coatomMetric, cladeMetric, ha] at h ⊢
+      linarith
 
 theorem universal_family [Nonempty X] (C : Finset X) :
     IsClade (tropical coatomMetric (universalWeights C)) C := by
@@ -165,21 +170,22 @@ theorem universal_family [Nonempty X] (C : Finset X) :
   rw [heq]
   exact cladeMetric_clade C
 
-theorem two_tree_formula (U : Bool → Dissimilarity X) (λ : Bool → ℝ) (a b : X) :
-    tropical U λ a b = max (λ false + U false a b) (λ true + U true a b) := by
+theorem two_tree_formula (U : Bool → Dissimilarity X) (weights : Bool → ℝ) (a b : X) :
+    tropical U weights a b = max (weights false + U false a b) (weights true + U true a b) := by
   apply le_antisymm
   · apply finiteMax_le
     intro j
     cases j
     · exact le_max_left _ _
     · exact le_max_right _ _
-  · exact max_le (le_finiteMax _ false) (le_finiteMax _ true)
+  · exact max_le (le_finiteMax (fun j => weights j + U j a b) false)
+      (le_finiteMax (fun j => weights j + U j a b) true)
 
 theorem disjoint_clades_not_simultaneous {C D : Finset X}
     (hC : HasPair C) (hD : HasPair D) (hdisj : Disjoint C D) :
-    ¬∃ λ : Bool → ℝ,
-      IsClade (tropical (fun j => if j then cladeMetric D else cladeMetric C) λ) C ∧
-      IsClade (tropical (fun j => if j then cladeMetric D else cladeMetric C) λ) D := by
+    ¬∃ weights : Bool → ℝ,
+      IsClade (tropical (fun j => if j then cladeMetric D else cladeMetric C) weights) C ∧
+      IsClade (tropical (fun j => if j then cladeMetric D else cladeMetric C) weights) D := by
   rcases hC with ⟨a, ha, b, hb, hab⟩
   rcases hD with ⟨c, hc, d, hd, hcd⟩
   have hdj := Finset.disjoint_left.1 hdisj
@@ -187,30 +193,30 @@ theorem disjoint_clades_not_simultaneous {C D : Finset X}
   have hbD : b ∉ D := fun h => hdj hb h
   have hcC : c ∉ C := fun h => hdj h hc
   have hdC : d ∉ C := fun h => hdj h hd
-  rintro ⟨λ, h₁, h₂⟩
+  rintro ⟨weights, h₁, h₂⟩
   have hs := h₁ a ha b hb hab a ha c hcC
   have ht := h₂ c hc d hd hcd c hc a haD
-  have hs' : max (λ false + 1) (λ true + 2) <
-      max (λ false + 2) (λ true + 2) := by
+  have hs' : max (weights false + 1) (weights true + 2) <
+      max (weights false + 2) (weights true + 2) := by
     simpa [two_tree_formula, cladeMetric, ha, hb, hc, hd, haD, hbD, hcC, hdC] using hs
-  have ht' : max (λ false + 2) (λ true + 1) <
-      max (λ false + 2) (λ true + 2) := by
+  have ht' : max (weights false + 2) (weights true + 1) <
+      max (weights false + 2) (weights true + 2) := by
     simpa [two_tree_formula, cladeMetric, ha, hb, hc, hd, haD, hbD, hcC, hdC] using ht
-  rcases le_total (λ false) (λ true) with hle | hle
-  · have h₁ : λ false + 1 ≤ λ true + 2 := by linarith
-    have h₂ : λ false + 2 ≤ λ true + 2 := by linarith
+  rcases le_total (weights false) (weights true) with hle | hle
+  · have h₁ : weights false + 1 ≤ weights true + 2 := by linarith
+    have h₂ : weights false + 2 ≤ weights true + 2 := by linarith
     rw [max_eq_right h₁, max_eq_right h₂] at hs'
     exact lt_irrefl _ hs'
-  · have h₁ : λ true + 1 ≤ λ false + 2 := by linarith
-    have h₂ : λ true + 2 ≤ λ false + 2 := by linarith
+  · have h₁ : weights true + 1 ≤ weights false + 2 := by linarith
+    have h₂ : weights true + 2 ≤ weights false + 2 := by linarith
     rw [max_eq_left h₁, max_eq_left h₂] at ht'
     exact lt_irrefl _ ht'
 
 theorem disjoint_clade_obstruction {C D : Finset X}
     (hC : HasPair C) (hD : HasPair D) (hdisj : Disjoint C D) :
     let U : Bool → Dissimilarity X := fun j => if j then cladeMetric D else cladeMetric C
-    (∃ λ, IsClade (tropical U λ) C) ∧ (∃ λ, IsClade (tropical U λ) D) ∧
-      ¬∃ λ, IsClade (tropical U λ) C ∧ IsClade (tropical U λ) D := by
+    (∃ weights, IsClade (tropical U weights) C) ∧ (∃ weights, IsClade (tropical U weights) D) ∧
+      ¬∃ weights, IsClade (tropical U weights) C ∧ IsClade (tropical U weights) D := by
   dsimp only
   have hU : ∀ j : Bool, IsUltrametric (if j then cladeMetric D else cladeMetric C) := by
     intro j

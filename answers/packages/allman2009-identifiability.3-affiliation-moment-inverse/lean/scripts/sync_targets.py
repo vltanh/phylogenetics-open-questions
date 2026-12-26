@@ -32,7 +32,10 @@ def header(module,name):
     hit=re.search(r'(?m)^theorem '+re.escape(name)+r'\b',s)
     assert hit, name
     end=s.index(' := by',hit.start())
-    return s[hit.start():end]
+    result = s[hit.start():end]
+    if module == 'AtomicMoments':
+        result = re.sub(r'(?<!\.)\bmultiplicity\b', 'Atomic.multiplicity', result)
+    return result
 
 
 def canonical():
@@ -63,8 +66,8 @@ def targets(solution=False):
 
 
 def generated():
-    ch='import Mathlib\n\n/- Independent theorem-free canonical definitions. -/\n'+canonical()+'\n'+targets()
-    so='import AffiliationMoments.Main\n\n/- Complete uncompiled source proofs of the independent targets. -/\n'+targets(True)
+    ch='import Mathlib\n'+canonical()+'\n'+targets()
+    so='import AffiliationMoments.Main\n\nnoncomputable section\n\n'+targets(True)
     cfg={'challenge_module':'AffiliationMoments.Challenge',
          'solution_module':'AffiliationMoments.Solution',
          'theorem_names':['AffiliationMomentsChallenge.'+x[1] for x in TARGETS],

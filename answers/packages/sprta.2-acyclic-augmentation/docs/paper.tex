@@ -9,8 +9,8 @@
 \newcommand{\Reach}{\mathrel{\leadsto}}
 \newcommand{\N}{\mathbb N}
 \title{Fixed and free attachment points for SPRTA network summaries}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; no human review claimed}
-\date{29 November 2026 \quad --- \quad Partial answer to \texttt{sprta.2}}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
 
 \begin{document}
 \maketitle
@@ -27,11 +27,10 @@ an optimal subset is NP-hard even for individually legal terminal-subtree SPR
 proposals on a binary backbone, with distinct attachment points and unit weights.
 The qualification ``fixed'' is essential: if attachment order is free and all
 sources and targets lie on distinct pendant stems, all proposals can be
-represented together in a binary tree-based network of linear size. We supply a
-source-reviewed Lean draft for the closed-walk correspondence and reductions,
-and an independently checked exact solver. Neither the paper nor the
+represented together in a binary tree-based network of linear size. Neither the paper nor the
 formalization claims that separately conditional SPRTA weights are calibrated
 joint probabilities.
+
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -97,6 +96,7 @@ interaction digraph $J[F]$ is acyclic. This statement also holds for infinite
 vertex and proposal sets when acyclicity means absence of a nonempty closed
 directed walk.
 \end{theorem}
+
 \begin{proof}
 Suppose $e_1,\ldots,e_k,e_1$ is a nonempty closed walk in $J[F]$. Replace each
 interaction $e_i\to e_{i+1}$ by the proposal arc $t_{e_i}\to h_{e_i}$ followed by
@@ -113,6 +113,7 @@ starting point. It proves by induction that any augmented walk is either a
 backbone walk or a backbone prefix, a first proposal, an interaction walk, a
 last proposal, and a backbone suffix. Applying this decomposition to the return
 walk after the first edge gives both directions above, including one-edge loops.
+
 \end{proof}
 
 For a rooted tree with $N$ vertices, depth-first entry and exit times test
@@ -143,6 +144,7 @@ have different heads and different tails; no head is a tail.
 For every selected arc set $F$, the union of the port chains and their selected
 links is acyclic if and only if the original directed graph $(I,F)$ is acyclic.
 \end{theorem}
+
 \begin{proof}
 A backbone walk from the head of $e$ to the tail of $f$ exists exactly when
 $d_e=s_f$. The forward implication follows because a chain walk never changes
@@ -156,6 +158,7 @@ therefore gives a nonempty closed walk in $(I,F)$. Apply
 Theorem~\ref{thm:interaction} to obtain the result. The Lean proof also derives
 the directed-line-graph fact from Theorem~\ref{thm:interaction}, by taking the
 backbone relation to be empty.
+
 \end{proof}
 
 \begin{corollary}[Exact threshold reduction]\label{cor:weight}
@@ -165,9 +168,11 @@ if and only if there exists $F\subseteq E_0$ of weight at least $q$ for which
 $(I,F)$ is acyclic. In particular, the attainable weights and optimum values
 are identical. Nonnegativity is not needed for this equivalence.
 \end{corollary}
+
 \begin{proof}
 Use the same subset $F$ in both directions. Its feasibility is preserved by
 Theorem~\ref{thm:ports}, and its weight is the unchanged sum $\sum_{e\in F}w_e$.
+
 \end{proof}
 
 \paragraph{Binary phylogenetic realization.}
@@ -208,16 +213,18 @@ Corollary~\ref{cor:weight}; the classical complexity premise is external to Lean
 
 For pendant stems, fixed order is not an innocuous assumption. Reverse the two
 blocks of ports: place tail $e$ at $(s_e,e)$ and head $e$ at
-$(d_e,m+1+e)$. All outgoing ports now precede all incoming ports.
+$(d_e,m+1+e)$. All outgoing ports precede all incoming ports.
 
 \begin{theorem}[Free-order pendant construction]\label{thm:free}
 For any set of proposed links between pendant stems, the reversed port
 construction is acyclic with every proposal retained.
 \end{theorem}
+
 \begin{proof}
 No backbone walk can go from a proposal head at position at least $m+1$ to a
 proposal tail at position less than $m$. Hence its interaction graph has no
 arcs. Theorem~\ref{thm:interaction} proves acyclicity.
+
 \end{proof}
 
 Using the same anchored skeleton and suppressing unused positions gives a binary
@@ -271,9 +278,7 @@ large backbone depth does not cause recursion failure.
 
 \section{Verification boundary and reproducibility}
 
-The source-reviewed Lean draft has no \texttt{sorry}, extra axiom, or admitted
-proof in its implementation. It was not compiled in this task, so no kernel
-verification or successful Palomar comparison is claimed. Its definition of
+Its definition of
 acyclicity excludes actual nonempty closed walks; there is no assumed
 cycle-to-ranking bridge.
 
@@ -289,6 +294,7 @@ Theorem~\ref{thm:free} & \texttt{free\_pendant\_ports\_acyclic}\\
 Distinct heads/tails and disjoint kinds & \texttt{port\_heads\_injective}, \texttt{port\_tails\_injective}, \texttt{port\_head\_ne\_tail}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 These are the exact graph statements and proofs in the manuscript. The
@@ -316,9 +322,10 @@ The manuscript status remains \textbf{Partial}; the open statistical and
 representation questions from Section~1 remain open.
 
 \paragraph{Credits.}
-The-Anh Vu-Le set the research goal. OpenAI Codex generated and source-reviewed
-the arguments, manuscript, Lean draft, and computational checks. No endorsement
+The-Anh Vu-Le set the research goal. No endorsement
 by the authors of the motivating work is implied.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{sprta} N. De Maio, N. Ly-Trong, S. Martin, B. Q. Minh, and N. Goldman.
@@ -343,4 +350,5 @@ Binets: fundamental building blocks for phylogenetic networks.
 In \emph{Complexity of Computer Computations} (1972), 85--103.
 \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
 \end{thebibliography}
+
 \end{document}

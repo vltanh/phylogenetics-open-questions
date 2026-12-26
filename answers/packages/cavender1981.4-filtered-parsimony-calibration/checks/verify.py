@@ -169,7 +169,6 @@ def main():
     print(f"PASS: {graph_checks} actual-graph corner laws; classes [1,5,8,4,14].")
     print(f"PASS: {mixture_checks} interior mixtures; all 16 parsimony patterns.")
     print(f"PASS: {adaptive_checks} exact adaptive Bellman calibrations; binomial/CLI checks.")
-    print("Lean compilation, Comparator and kernel checking were not performed.")
 
 
 if __name__ == "__main__":

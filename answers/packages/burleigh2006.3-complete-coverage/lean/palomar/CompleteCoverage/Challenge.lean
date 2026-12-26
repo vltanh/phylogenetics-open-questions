@@ -2,6 +2,8 @@ import Mathlib
 
 namespace CompleteCoverageChallenge
 
+universe u v
+
 section Definitions
 /-!
 Finite, literal rooted binary trees, tree restriction, and the two-comb family.
@@ -9,15 +11,16 @@ The empty value is an internal convenience for pruning; valid nonempty values
 have exactly two nonempty children at every internal vertex.
 -/
 
+
 noncomputable section
 
-inductive Tree (α : Type*) where
+inductive Tree (α : Type u) where
   | empty : Tree α
   | leaf : α → Tree α
   | fork : Tree α → Tree α → Tree α
   deriving DecidableEq
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type u} [DecidableEq α]
 
 def join : Tree α → Tree α → Tree α
   | .empty, t => t
@@ -75,7 +78,7 @@ variable [Fintype α]
 
 def sign (b : α → Bool) : ℝ := ∏ x, factor (b x)
 
-def denominator (α : Type*) [Fintype α] : ℝ := 2 ^ Fintype.card α
+def denominator (α : Type u) [Fintype α] : ℝ := 2 ^ Fintype.card α
 
 /-- s is either 1 or -1; the two choices are uniform parity laws. -/
 def maskMass (s : ℝ) (b : α → Bool) : ℝ :=
@@ -113,11 +116,12 @@ end
 end Definitions
 
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+section Laws
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 /-- Every finite distribution on actual full-taxon valid rooted trees. Repeated
 atoms and zero weights are permitted; thus this includes every ordinary law. -/
-structure Law (α : Type*) [DecidableEq α] [Fintype α] where
+structure Law (α : Type u) [DecidableEq α] [Fintype α] where
   size : ℕ
   tree : Fin size → Tree α
   weight : Fin size → ℝ
@@ -138,47 +142,70 @@ def Identifiable (C : Finset α) (w : (α → Bool) → ℝ) : Prop :=
     P.expect (fun t => indicator (Clade C t)) =
       Q.expect (fun t => indicator (Clade C t))
 
+end Laws
+
+section
+variable {α : Type u} [DecidableEq α]
 theorem restrict_bicomb_flip (c d : List α) (b keep : α → Bool)
     (x : α) (hx : keep x = false) :
     restrict keep (bicomb c d (flip x b)) = restrict keep (bicomb c d b) := by
   sorry
+end
 
+section
+variable {α : Type u} [DecidableEq α]
 theorem bicomb_clade_rule (c d : List α) (b : α → Bool)
     (hc : 2 ≤ c.toFinset.card) (hd : d ≠ []) (hcd : List.Disjoint c d) :
     Clade c.toFinset (bicomb c d b) ↔
       ((∀ x ∈ c, b x = true) ∧ (∀ x ∈ d, b x = false)) ∨
       (∀ x ∈ c, b x = false) := by
   sorry
+end
 
+section
+variable {α : Type u} [DecidableEq α] [Fintype α]
 theorem proper_restrictions_equal (c d : List α) (keep : α → Bool)
     (x : α) (hx : keep x = false) (s : ℝ) (f : Tree α → ℝ) :
     maskExpectation s (fun b => f (restrict keep (bicomb c d b))) =
       maskExpectation (-s) (fun b => f (restrict keep (bicomb c d b))) := by
   sorry
+end
 
+section
+variable {α : Type u} [DecidableEq α] [Fintype α]
 theorem clade_gap (c d : List α)
     (hc : 2 ≤ c.toFinset.card) (hd : d ≠ []) (hcd : List.Disjoint c d)
     (hcover : ∀ x, x ∈ c ∨ x ∈ d) :
     cladeProbability c d (sign (targetMask c.toFinset)) -
       cladeProbability c d (-sign (targetMask c.toFinset)) = 2 / denominator α := by
   sorry
+end
 
+section
+variable {α : Type u} [DecidableEq α] [Fintype α]
 theorem complete_coverage_iff (c d : List α)
     (hn : (c ++ d).Nodup) (hc : 2 ≤ c.toFinset.card) (hd : d ≠ [])
     (hcover : ∀ x, x ∈ c ∨ x ∈ d) (w : (α → Bool) → ℝ) :
     Identifiable c.toFinset w ↔ w (fun _ => true) ≠ 0 := by
   sorry
+end
 
+section
 theorem majority_low_bound (m : ℕ) (hm : 0 < m) (p ε : ℝ)
     (hp : 0 ≤ p ∧ p ≤ 1) (hε : 0 < ε) (hsep : p ≤ 1/2-ε) :
     majoritySupport m p ≤ 1/(4*m*ε^2) := by
   sorry
+end
 
+section
 theorem majority_high_bound (m : ℕ) (hm : 0 < m) (p ε : ℝ)
     (hp : 0 ≤ p ∧ p ≤ 1) (hε : 0 < ε) (hsep : 1/2+ε ≤ p) :
     1-majoritySupport m p ≤ 1/(4*m*ε^2) := by
   sorry
+end
 
+section
+variable {α : Type u} [DecidableEq α] [Fintype α]
 theorem centered_witness (c d : List α)
     (hn : (c ++ d).Nodup) (hc : 2 ≤ c.toFinset.card) (hd : d ≠ [])
     (hcover : ∀ x, x ∈ c ∨ x ∈ d) (w : (α → Bool) → ℝ)
@@ -190,11 +217,14 @@ theorem centered_witness (c d : List α)
       Q.expect (fun t => indicator (Clade c.toFinset t)) =
         1/2-1/(2*denominator α) := by
   sorry
+end
 
+section
 theorem bootstrap_separation (m : ℕ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (hp : 0 ≤ 1/2-ε ∧ 1/2+ε ≤ 1) :
     majoritySupport m (1/2+ε) - majoritySupport m (1/2-ε) ≥
       1-1/(2*m*ε^2) := by
   sorry
+end
 
 end CompleteCoverageChallenge

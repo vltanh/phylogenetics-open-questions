@@ -30,8 +30,8 @@ def suffixKey {I V : Type*} [Fintype I] [DecidableEq V]
   ⟨(paths i).drop (cut i), Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩⟩
 
 def empiricalTable {I P S : Type*} [Fintype I] [DecidableEq P] [DecidableEq S]
-    (weight : I → ℚ) (prefix : I → P) (suffix : I → S) (p : P) (s : S) : ℚ :=
-  ∑ i, if prefix i = p then (if suffix i = s then weight i else 0) else 0
+    (weight : I → ℚ) («prefix» : I → P) (suffix : I → S) (p : P) (s : S) : ℚ :=
+  ∑ i, if «prefix» i = p then (if suffix i = s then weight i else 0) else 0
 
 def pathTable {I V : Type*} [Fintype I] [DecidableEq V]
     (weight : I → ℚ) (paths : I → List V) (cut : I → ℕ) :
@@ -124,7 +124,7 @@ def canonicalGenerate {A : Type*} [Fintype A] [DecidableEq A] (bound : ℕ) :
       languageMass bound (derivative law a) / languageMass bound law *
         canonicalGenerate bound (normalizeLaw bound (derivative law a)) word
 
-def BitPath (n : ℕ) := Fin n → Bool
+abbrev BitPath (n : ℕ) := Fin n → Bool
 
 def flip {n : ℕ} (b : BitPath n) : BitPath n := fun i => !(b i)
 
@@ -157,15 +157,15 @@ theorem path_prefix_suffix_rejoin {I V : Type*} [Fintype I] [DecidableEq V]
   sorry
 
 theorem empirical_row {I P S : Type*} [Fintype I] [Fintype S]
-    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) (prefix : I → P) (suffix : I → S)
+    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) («prefix» : I → P) (suffix : I → S)
     (p : P) :
-    rowMass (empiricalTable weight prefix suffix) p =
-      ∑ i, if prefix i = p then weight i else 0 := by
+    rowMass (empiricalTable weight «prefix» suffix) p =
+      ∑ i, if «prefix» i = p then weight i else 0 := by
   sorry
 
 theorem empirical_total {I P S : Type*} [Fintype I] [Fintype P] [Fintype S]
-    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) (prefix : I → P) (suffix : I → S) :
-    totalMass (empiricalTable weight prefix suffix) = ∑ i, weight i := by
+    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) («prefix» : I → P) (suffix : I → S) :
+    totalMass (empiricalTable weight «prefix» suffix) = ∑ i, weight i := by
   sorry
 
 theorem original_path_total {I V : Type*} [Fintype I] [DecidableEq V]

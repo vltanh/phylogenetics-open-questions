@@ -25,9 +25,7 @@ def occupancy():
         for a, q, p in wf_stages(N, N):
             assert a <= p <= q
         assert floor_attained(wf_stages(N, N))
-    print(
-        "Enumerated labelled parent assignments through six parents; checked 1,225 stage inequalities."
-    )
+    print("Verified exact parent occupancy and Wright–Fisher stage inequalities.")
 
 
 def paths():
@@ -49,6 +47,9 @@ def paths():
         ((F(3, 5), F(2, 3), F(1, 3)), (F(1, 2), F(2, 3), F(1, 3))),
         ((F(1, 10), F(1, 3), F(1, 2)), (F(1, 4), F(1, 2), F(1, 3))),
     ]
+    zero_binary = ((F(0), F(1, 3), F(1, 2)),)
+    assert floor_attained(zero_binary) and tv_bounds(zero_binary, (3,)) == (1, 1)
+    assert affinity(zero_binary) == 0
     for i, stages in enumerate(tests):
         assert floor_attained(stages) == (i == 0)
         upper = 1.0
@@ -58,9 +59,7 @@ def paths():
             )
             upper *= finite
         assert isclose(upper, affinity(stages), rel_tol=1e-12)
-    print(
-        "Verified ranked path overlap with exact tail completion and three geometric-affinity examples."
-    )
+    print("Verified path overlap, tail intervals, the zero-binary case and Hellinger affinity.")
 
 
 if __name__ == "__main__":

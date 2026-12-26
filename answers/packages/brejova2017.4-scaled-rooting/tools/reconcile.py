@@ -86,9 +86,6 @@ class Tree:
             return cls(adj, labels, root)
         if root in actual_leaves:
             raise ValueError('A nontrivial tree cannot be rooted at a leaf.')
-        for v in adj:
-            if v not in actual_leaves and len(adj[v]) < (2 if v == root else 3):
-                raise ValueError('Suppress degree-two vertices, except a prescribed root.')
         return cls(adj, labels, root)
 
     def distances(self):
@@ -274,22 +271,24 @@ def holds(inequalities, point):
 
 
 def make_cell(gene, species, mapping, gd, sd, gc, sc, dilation, fixed_scale=None):
-    gv = sorted(gene.labels)
-    ref = gv[0]
+    leaves = iter(gene.labels)
+    ref = next(leaves)
     ag, sg = gc.profile(gd, ref)
     bs, ts = sc.profile(sd, mapping[ref])
-    rows = []
-    for leaf in gv[1:]:
-        a, s = gc.profile(gd, leaf)
-        b, t = sc.profile(sd, mapping[leaf])
-        rows.append(((a - ag, s - sg, ts - t), b - bs))
-    if gc.v is None:
-        rows.append(((F(0), F(1), F(0)), F(0)))
-    if sc.v is None:
-        rows.append(((F(0), F(0), F(1)), F(0)))
-    if fixed_scale is not None:
-        rows.append(((F(1), F(0), F(0)), fixed_scale))
-    rows = reduce_rows(rows)
+
+    def equations():
+        for leaf in leaves:
+            a, s = gc.profile(gd, leaf)
+            b, t = sc.profile(sd, mapping[leaf])
+            yield (a - ag, s - sg, ts - t), b - bs
+        if gc.v is None:
+            yield (F(0), F(1), F(0)), F(0)
+        if sc.v is None:
+            yield (F(0), F(0), F(1)), F(0)
+        if fixed_scale is not None:
+            yield (F(1), F(0), F(0)), fixed_scale
+
+    rows = reduce_rows(equations())
     if rows is None:
         return None
     inequalities = [((F(-1), F(0), F(0)), F(0), True),

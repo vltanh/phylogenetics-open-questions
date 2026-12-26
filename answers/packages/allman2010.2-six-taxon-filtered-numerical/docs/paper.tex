@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\Mk}{\mathrm{M}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Numerical identification from six taxa under parsimony-informative filtering}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We consider the numerical question of Allman, Holder and Rhodes on known trees below their seven-taxon threshold. For three states, the conditional law on parsimony-informative patterns determines the entire leaf distribution on every six-taxon tree. An exact pivot formula and a twelve-row certificate give reconstruction for every admissible parameter. For two states, a six-leaf star has a continuous family of general Markov parameters with identical conditional law and different pendant determinants. On the same star, the symmetric continuous-time binary model is identifiable at every positive finite length vector.
+\end{abstract}
+
+\section{The filtered model}
+Following Allman, Holder and Rhodes~\cite[Section 2]{ahr}, a phylogenetic tree has labeled leaves and no degree-two vertices. It may have multifurcations. Root it at an internal vertex. Every entry of the root distribution and each edge transition matrix is strictly positive, and each transition matrix is nonsingular. In the general Markov model $\GM_k$, there are $k$ states. The continuous-time $\Mk_k$ submodel has uniform stationary distribution and a common rate for all off-diagonal transitions, with an independent length per edge. The labels at the leaves are fixed. For $\GM_k$, numerical identification is up to changing the root and permuting states at the internal vertices.
+
+Write $p(x)$ for the full probability of a word $x$. Let $I$ contain the words in which at least two distinct states each occur at least twice. Put $Z=\sum_{x\in I}p(x)>0$ and write $q(x)=p(x)/Z$ for every word, so the observed data are $q$ on $I$. A completed array $q$ gives $p=q/\sum_x q(x)$. Allman, Holder and Rhodes take this route in Theorem~6 and Appendices~C and E of~\cite{ahr}, proving identification on every known tree with at least seven leaves. They give generic binary recovery and exceptional general Markov fibres on the known resolved quintet in Corollary~15, Proposition~16, and Corollary~17. The five-leaf equal-cherry continuous-time binary draft~\cite{quintet} studies singular fibres within that symmetric submodel. A separate six-leaf topology draft~\cite{topology} uses rank on the observed entries to determine the splits. Here the tree is given, and the problem is to recover numerical parameters or exhibit indistinguishable ones on that tree.
+
+\section{Three states on any six-leaf tree}
+\begin{lemma}[A nonsingular pivot on an edge split]\label{lem:pivot}
+On either side of an edge, fix all leaves except one and vary the remaining leaf over all $k$ states to obtain a $k$-element set of side patterns. In a flattening of $q$ across this edge, any two such sets on opposite sides give a nonsingular $k\times k$ pivot. If its entries and the target row and column on the pivot are known, the target is uniquely reconstructed.
+\end{lemma}
+\begin{proof}
+Root at the endpoint on the row side. This is permissible even if the edge orientation was originally different, since reversing an edge with Bayes' rule conjugates the transpose by invertible diagonal matrices of vertex marginals. Let $H$ be the joint probability matrix of the two endpoint states. It is the root marginal diagonal times the edge matrix and is nonsingular. Let $F_L$ and $F_R$ be the arrays of side-pattern probabilities conditional on their own endpoint states, with side words indexing columns. Then the flattening is $F_L^{\mathsf T} H F_R/Z$ and has rank at most $k$.
+
+Restrict one such factor to columns lying in the selected set of side patterns. Along the path from the endpoint to the varying leaf, each fixed side subtree supplies a diagonal matrix of positive conditional likelihoods at its attachment. The restricted factor is the product of those diagonal matrices and the nonsingular transition matrices along the path. Thus both restricted factors are nonsingular, as is the corresponding pivot $U$. For a target row $r$ and column $c$, if $R,C$ index the pivot rows and columns, rank at most $k$ gives
+\[
+q(r,c)=q(r,C)\,U^{-1}\,q(R,c).
+\]
+This follows by taking the Schur complement, or by expressing the target column in the basis of pivot columns. The argument also works if edges inserted only to resolve multifurcations carry identity matrices. Any leaf evidence in a fixed subtree then has positive likelihood conditional on its attachment state. Assign a common state to each connected component of inserted edges, respecting the attachment state, and assign the observed states at the leaves. All original edges have positive transition probabilities and no leaf lies on an inserted edge.
+\end{proof}
+
+\begin{theorem}[Six taxa and three states]\label{thm:three}
+For every known six-leaf phylogenetic tree, including trees with multifurcations, the parsimony-informative law of any strictly positive nonsingular $\GM_3$ model determines its complete leaf distribution. It follows that numerical parameters are identifiable up to root placement and internal state labels. In particular, positive finite $\Mk_3$ branch lengths on the tree are identifiable.
+\end{theorem}
+\begin{proof}
+A fully resolved six-leaf tree has one of two shapes. Its internal vertices form either a four-vertex path or a three-leaf star. In the first case the nonsingleton edge splits, specified by one side, are $01$, $012$, and $45$ after numbering the leaves from 0 to 5. In the second they are $01$, $23$, and $45$. For a multifurcation, resolve it into a binary tree and assign identity matrices to the inserted edges. This leaves the joint leaf distribution unchanged and retains the hypotheses of Lemma~\ref{lem:pivot} for every split used below.
+
+Use alphabetical states $0,1,2$. A missing word has multiplicities $6$, $5+1$, or $4+1+1$. Its orbit under simultaneous state relabeling and leaf permutations preserving the splits has a representative in Table~\ref{tab:certificate}. The path permits swaps of leaves within the two cherries and reversal exchanging the ends. The three-cherry shape permits swapping leaves within each cherry and permuting the cherries. The representatives follow by considering a constant word, a single marked position, or an unordered pair of marked positions with distinct states. For the path, the single position is a cherry leaf or a singleton at an internal vertex of the path. The two positions can lie in one cherry, in distinct cherries, in the two singleton positions, or in a cherry and one singleton, with the two relative distances giving separate orbits in the last case. For three cherries, the single positions form one orbit and the two positions can be in the same cherry or different cherries.
+
+For a row of the table, the mask fixes the digits and lets each star vary over all three states. There is one star on each side of the split. To compute the target row on pivot columns, fix the target on the listed split side and use the mask on the other side. To compute the target column on pivot rows, fix the target on the other side and use the mask on the listed side. The full pivot consists of the nine words given by the mask alone. Every needed word in round 1 has at least two different repeated digits. In round 2 the pivot and margins consist of such words or nonconstant words with one or two marked positions, recovered in round 1. These assertions can be checked by testing the three substitutions at each star, as done in the exact certificate check. When applying a certificate to an orbit member, transform the split and mask by the same leaf and state permutations. This is a combinatorial statement about known entries and their positions and requires no symmetry of $p$. Lemma~\ref{lem:pivot} now computes every missing entry, so normalization recovers $p$.
+
+For the numerical conclusion use Chang's full reconstruction argument~\cite[Theorem 4.1 and its proof]{chang} in the form used by Allman, Holder and Rhodes~\cite[Appendix C]{ahr}. Here the internal state ambiguity can also be seen directly. For each internal vertex $v$ choose three leaves in distinct branches. Their three conditional transition products $A,B,C$ from $v$ are nonsingular. The two-leaf marginal in the first two views is $A^{\mathsf T}\diag(\pi_v) B$. Multiplying each third-leaf slice by the inverse of this matrix gives $A^{\mathsf T}\diag(C_{\cdot j})(A^{\mathsf T})^{-1}$. Since distinct rows of $C$ differ, the joint eigenlines determine the columns of $A^{\mathsf T}$, normalized by the fact that the entries sum to one, up to a single permutation. The first one-leaf marginal determines $\pi_v$, and two-leaf marginals involving a chosen leaf in a different branch then recover the conditional transition product to any other leaf. For each internal edge, take one leaf on either side and invert the endpoint-to-leaf products in their two-leaf marginal to obtain the edge joint matrix and hence the directed transition. Pendant edges are already recovered as transition products. This uses the original tree after completing the leaf distribution. In $\Mk_3$ the unique largest entry in each row occurs on the diagonal and a pendant/path matrix determines the ordering at its internal endpoint. Its nontrivial eigenvalue is a strictly decreasing function of length at the fixed rate scale, giving the length conclusion.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+Shape & Round & Target & Split side & Pivot mask \\
+\midrule
+Path & 1 & \texttt{000000} & $012$ & \texttt{*11*22} \\
+Path & 1 & \texttt{000001} & $01$ & \texttt{*1*122} \\
+Path & 1 & \texttt{000012} & $01$ & \texttt{*1*122} \\
+Path & 1 & \texttt{000100} & $01$ & \texttt{*1*122} \\
+Path & 1 & \texttt{000102} & $01$ & \texttt{*1*122} \\
+Path & 1 & \texttt{001002} & $01$ & \texttt{*1*122} \\
+Path & 1 & \texttt{001200} & $01$ & \texttt{*1*122} \\
+Path & 1 & \texttt{010002} & $012$ & \texttt{*11*22} \\
+Three cherries & 1 & \texttt{000001} & $01$ & \texttt{*1*122} \\
+Three cherries & 1 & \texttt{000012} & $01$ & \texttt{*1*122} \\
+Three cherries & 1 & \texttt{000102} & $01$ & \texttt{*1*122} \\
+Three cherries & 2 & \texttt{000000} & $01$ & \texttt{*1*001} \\
+\bottomrule
+\end{tabular}
+\caption{Pivot certificates for all missing three-state words.}\label{tab:certificate}
+\end{table}
+
+\section{General Markov fibres on the six-leaf star}
+\begin{theorem}[A continuous positive binary fibre]\label{thm:gm2}
+On the known six-leaf star there is a continuous one-parameter family of strictly positive nonsingular $\GM_2$ parameters giving exactly the same parsimony-informative law. The pendant determinants are positive and pairwise distinct across the family.
+\end{theorem}
+\begin{proof}
+Let every pendant matrix have rows $(1-a,a)$ and $(1-b,b)$, where $0<a<b<1$, and let the root weights be $\lambda,1-\lambda$. A retained word has $m=2,3,4$ ones. Put $u(x)=x^2(1-x)^2$ and $D=\lambda u(a)+(1-\lambda)u(b)>0$. With $W$ a two-point random variable on $a,b$ and weights $w=\lambda u(a)/D$ and $1-w$, the unfiltered probability of each word with $m$ ones is
+\[
+D\,\mathbb E[W^{m-2}(1-W)^{4-m}].
+\]
+The three expectations are determined by the first two moments of $W$. If those moments stay fixed, the factor $D$ cancels on conditioning on retention.
+
+For $r\in(1/4,1/2)$, take
+\[
+a=\tfrac12-r,\qquad b=\tfrac12+\tfrac{1}{16r},\qquad
+w=\frac{b-1/2}{b-a},\qquad
+\lambda=\frac{w/u(a)}{w/u(a)+(1-w)/u(b)} .
+\]
+Then $0<a<1/2<b<1$, $0<w,\lambda<1$, and $\mathbb E[W]=1/2$, $\operatorname{Var}(W)=(1/2-a)(b-1/2)=1/16$. The common pendant determinant is $b-a=r+1/(16r)$, strictly increasing on the given interval. The absolute determinant is unchanged by a hidden-state permutation, so these are pairwise different numerical parameters even after allowing the model symmetries. The center is the only internal vertex and can be used for all comparisons because rerooting and rerooting back preserves the conditional matrices. In fact each pendant matrix is a positive-time two-state transition matrix. Its stationary probability of state 1 is $a/(1-b+a)$, and its positive second eigenvalue $b-a$ lies in $(0,1)$, giving the required positive time for a generator with that stationary distribution.
+\end{proof}
+
+\section{The symmetric binary star}
+\begin{theorem}[All positive lengths on the binary star]\label{thm:mk2}
+On a known six-leaf star with a uniform binary root and independent symmetric pendant transitions given the root, the parsimony-informative law determines all six pendant fidelities $f_i\in(0,1)$. Thus it determines all finite positive branch lengths in the continuous-time $\Mk_2$ model at a fixed rate scale.
+\end{theorem}
+\begin{proof}
+Write $M_i$ for the symmetric transition matrix with diagonal $(1+f_i)/2$ and off-diagonal $(1-f_i)/2$. Outside a pair of distinct leaves $i,j$, fix any assignment $z$ with two zeros and two ones. For this assignment every pattern on $i,j$ is retained. The resulting observed $2\times2$ matrix is
+\[
+Q_z=M_i^{\mathsf T}\diag\bigl(\Pr(H=h,X_{-ij}=z)/Z\bigr)_{h=0,1}M_j,
+\]
+where $H$ is the center state. Each matrix is nonsingular. For two balanced assignments $z,z'$, the eigenlines of $Q_zQ_{z'}^{-1}$ determine the columns of $M_i^{\mathsf T}$ when the two eigenvalues differ. Normalize each eigenvector to have coordinate sum one. Its larger entry identifies the corresponding state at the root, since $f_i>0$. Transposing the two matrices yields the same recovery for $j$.
+
+The two eigenvalues differ precisely when the ratio of the anchor likelihoods under root states 0 and 1 changes between the assignments. Let $t_a=(1-f_a)/(1+f_a)$ for each anchor leaf $a$. That ratio is the product of $t_a$ over the ones divided by the product over the zeros. Swapping a one at one leaf with a zero at another changes the ratio by the square of their $t$-ratio. Thus the pair yields a separating matrix product for some two assignments exactly if the four anchor fidelities are not all equal. Both the test and the recovered pair fidelities are determined by the filtered law.
+
+If no value occurs on five or six leaves, the other five leaves after removing $i$ contain two with unequal fidelities. Choose $j$ distinct from these two. Each $i$ can therefore be recovered from a separating pair. If exactly five share a common fidelity, every one of these five can be paired with another of the five, with both a common-value leaf and the outlier among the anchors. The five values are therefore recovered, and agree in any rival with the same filtered law. Fix the states of these five in a 2:3 split. Both cells obtained by varying the remaining leaf are observed. Their normalized difference is $f_i\bigl(\Pr(H=0\mid X_{-i})-\Pr(H=1\mid X_{-i})\bigr)$. The factor is known and nonzero, since for five identical positive fidelities and a 2:3 split the likelihood ratio is $t$ or $1/t$ with $t\in(0,1)$. This recovers the remaining fidelity. Finally, if all six fidelities agree, no pair separates. Any unequal pair of fidelities in a rival could be included in the anchors for some test, so they all agree there too. The ratio of the probabilities of a word with two ones and a word with three ones is $(t+t^{-1})/2$, which is strictly decreasing in $t\in(0,1)$ and determines the common fidelity.
+\end{proof}
+
+The star counterexample shows why a uniform six-taxon theorem over all alphabet sizes and the full general Markov model cannot replace Theorem 6 of~\cite{ahr}. The results leave open the six-leaf binary case on fully resolved trees and other multifurcating trees, and the six-leaf case with four or more states. An exploratory closure using pivots with one varying leaf on each side found no initial fill for two states on either binary shape. For four states it left twenty missing state-label orbits for each shape.
+
+\paragraph{Credits.} Elizabeth S. Allman, Mark T. Holder, and John A. Rhodes formulated the problem and supplied the seven-taxon argument. The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed the arguments, exact checks, manuscript, and Lean draft for Formal Phylogenetics.
+
+\begin{thebibliography}{9}
+\bibitem{ahr} E. S. Allman, M. T. Holder, and J. A. Rhodes. Estimating trees from filtered data: Identifiability of models for morphological phylogenetics. \textit{Journal of Theoretical Biology}, 263 (2010), 108--119. \href{https://doi.org/10.1016/j.jtbi.2009.12.001}{doi:10.1016/j.jtbi.2009.12.001}.
+\bibitem{chang} J. T. Chang. Full reconstruction of Markov models on evolutionary trees: Identifiability and consistency. \textit{Mathematical Biosciences}, 137 (1996), 51--73. \href{https://doi.org/10.1016/S0025-5564(96)00075-2}{doi:10.1016/S0025-5564(96)00075-2}.
+\bibitem{quintet} Formal Phylogenetics. \textit{Identifiability in the equal-cherry exceptions for filtered binary data}. Draft, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/16}{PR 16}.
+\bibitem{topology} Formal Phylogenetics. \textit{Six taxa suffice for topology identification from parsimony-informative patterns}. Draft, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1292}{PR 1292}.
+\end{thebibliography}
+\end{document}

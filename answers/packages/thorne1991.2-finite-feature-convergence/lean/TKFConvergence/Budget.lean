@@ -24,7 +24,11 @@ theorem replicated_count {d : ℕ} (f : Fin d → ℕ) (i : Fin d) :
     intro s
     induction s using Finset.induction_on with
     | empty => simp
-    | @insert a s ha ih => simp [ha, ih, Multiset.count_replicate]
+    | @insert a s ha ih =>
+        by_cases h : a = i
+        · subst a
+          simp [ha, ih, Multiset.count_replicate]
+        · simp [ha, ih, h, Ne.symm h, Multiset.count_replicate]
   simpa using h Finset.univ
 
 theorem budgetMultiset_card {d s : ℕ} (f : BoundedFeature d s)
@@ -74,7 +78,7 @@ theorem realized_card_bound (x y : List Letter) :
     fun f => ⟨f.val, realized_budget x y f⟩
   have hi : Function.Injective enc := by
     intro f g hfg
-    exact Subtype.ext (congrArg Subtype.val hfg)
+    exact Subtype.ext (congrArg (fun q : BudgetFeature 6 (min x.length y.length) => q.val) hfg)
   exact (Fintype.card_le_of_injective enc hi).trans
     (budget_card_bound 6 (min x.length y.length))
 
@@ -92,7 +96,7 @@ theorem realized_jc_card_bound (x y : List Letter) :
     fun f => ⟨f.val, realized_jc_budget x y f⟩
   have hi : Function.Injective enc := by
     intro f g hfg
-    exact Subtype.ext (congrArg Subtype.val hfg)
+    exact Subtype.ext (congrArg (fun q : BudgetFeature 3 (min x.length y.length) => q.val) hfg)
   exact (Fintype.card_le_of_injective enc hi).trans
     (budget_card_bound 3 (min x.length y.length))
 

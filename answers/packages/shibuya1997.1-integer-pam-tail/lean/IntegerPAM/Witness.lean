@@ -21,7 +21,7 @@ def witnessCertificate : SpectralCertificate (Fin 2) where
   VU := by ext i j; fin_cases i <;> fin_cases j <;>
     norm_num [Matrix.mul_apply, Fin.sum_univ_two]
   reconstruct := by ext i j; fin_cases i <;> fin_cases j <;>
-    norm_num [witnessP, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal]
+    norm_num [witnessP, Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal, Matrix.vecHead, Matrix.vecTail]
 
  theorem witness_stochastic : ∀ i : Fin 2, ∑ j : Fin 2, witnessP i j = 1 := by
   intro i
@@ -54,9 +54,8 @@ def witnessLikelihood : FiveAlignment → ExpPoly
     eval (witnessLikelihood .gapsMiddle) n = 1/8 ∧
     eval (witnessLikelihood .gapsLast) n = 1/8 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-  simp [witnessLikelihood, eval_product, spectralTable, witnessCertificate,
-    eval, map_sum, Fin.sum_univ_two, MonoidAlgebra.lift_single, evalHom, powerHom,
-    Algebra.smul_def]
+  norm_num [witnessLikelihood, eval_product, spectralTable, witnessCertificate,
+    Fin.sum_univ_two]
   <;> ring
 
 /-- The upper-row A matches the later B at every odd time and the earlier A at
@@ -107,7 +106,6 @@ def witnessLikelihood : FiveAlignment → ExpPoly
 end IntegerPAM
 
 namespace IntegerPAM
-noncomputable section
 
 inductive Column
   | H | V | D

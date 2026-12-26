@@ -7,4 +7,4 @@
 - [Python counter](checks/count.py) and [independent adjacency enumeration](checks/verify.py)
 - [Lean definitions](lean/MultifurcatingCounts/Defs.lean), [theorem statements](lean/MultifurcatingCounts/Results.lean), and [Palomar sources](lean/palomar/MultifurcatingCounts)
 
-From the package root, run `python checks/verify.py`. For the full branching model with one indegree-two and one indegree-three reticulation on three labels, calling `count(3,(2,3),mixed=True)` returns 474. The seven library proofs remain unfinished. Lean compilation is deferred.
+From the package root, run `python checks/verify.py`. For the full branching model with one indegree-two and one indegree-three reticulation on three labels, calling `count(3,(2,3),mixed=True)` returns 474. The Lean proof of `home_bound` verifies the need for a distinct home leaf for the root and each reticulation. The coefficient recurrence, exact matrix sum, and asymptotic statements retain proof placeholders. The [proof audit](lean/scripts/AuditHomeBound.lean) and [scoped comparator](lean/palomar/MultifurcatingCounts/comparator-home-bound.json) cover the home-leaf bound.

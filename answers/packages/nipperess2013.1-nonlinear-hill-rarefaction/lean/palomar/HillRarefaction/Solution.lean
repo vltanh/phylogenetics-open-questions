@@ -6,7 +6,8 @@ public import HillRarefaction.Conditioned
 
 namespace HillRarefactionChallenge
 
-open HillRarefaction
+open HillRarefaction hiding Tree
+local notation "Tree" => HillRarefaction.Tree
 open scoped BigOperators
 
 theorem card_obs {A : Type*} (t : Tree A) : Fintype.card (Obs t) = population t := by

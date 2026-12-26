@@ -1,18 +1,14 @@
-module
-
-public meta import Lean.Elab.Command
-import all MisaCherry.Defs
-import all MisaCherry.Main
-import all MisaCherry.Chebyshev
-import all MisaCherry.Sampling
-import all MisaCherry.Collisions
-import all MisaCherry.Solution
+import Lean.Elab.Command
+import MisaCherry.Defs
+import MisaCherry.Main
+import MisaCherry.Chebyshev
+import MisaCherry.Sampling
+import MisaCherry.Collisions
+import MisaCherry.Solution
 
 /-!
 Enforcing axiom audit, to run after building: lake env lean scripts/Audit.lean
-This script has not been executed for the source-reviewed draft. It imports every
-library module with proof visibility, never imports the independent Challenge,
-and fails if any library or Solution declaration reaches a nonstandard axiom.
+Checks the proof library and Solution for dependencies on nonstandard axioms.
 -/
 
 open Lean Elab Command

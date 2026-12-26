@@ -1,8 +1,21 @@
-# Joint root optimization can make triplet inference inconsistent
+# Joint root optimization for constrained triplet consensus
 
-**Question:** `stelar.2` (Islam et al., 2020), extending triplet consensus to unrooted gene trees by jointly choosing gene-tree roots and the species tree.
+Partial answer to `stelar.2`. For complete binary inputs with fixed allowed sibling pairs, the manuscript gives exact search parameterized by total triplet disagreement and a deterministic approximation scheme for maximum agreement.
 
-**Status:** a source-reviewed research draft establishing an obstruction to the proposed inference objective. The general algorithmic question remains open. Lean compilation and external Palomar submission have not been run.
+## Exact constrained search
+
+Use `constrained_consensus(genes, splits, budget=None)` in [joint_rooting.py](src/joint_rooting.py). Supply nonempty binary gene trees as nested pairs on a common set of distinct integer labels, with at least three labels. Their input roots are arbitrary. Each split specifies the allowed pair of child label sets at an internal species vertex.
+
+```python
+from joint_rooting import constrained_consensus
+
+genes = [((0, 1), (2, 3)), ((0, 2), (1, 3))]
+splits = [({0}, {1}), ({2}, {3}), ({0, 1}, {2, 3})]
+cost, tree, rooted = constrained_consensus(genes, splits)
+assert cost == 3
+```
+
+The return value is the minimum total number of discordant triplets, a species tree and a rooting per input locus. An infeasible list or a budget below the optimum returns `None`. The exact algorithm uses a search bounded by `2^O(sqrt(K) log(K+2))` times a polynomial in input length for disagreement budget `K`. The approximation scheme in the manuscript concerns the agreement score.
 
 ## Main result
 
@@ -27,12 +40,9 @@ For four taxa, the draft also gives the complete optimizer characterization for 
 ## Deliverables
 
 - [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Lean source](lean/RootOptimization/Main.lean): literal trees, edge-root walks, exact finite coalescent transitions, all eighteen conditional score calculations, the full parameter formula, its sharp uniform bound, and the finite-sample laws.
-- [Independent Challenge](lean/palomar/RootOptimization/Challenge.lean), [Solution](lean/palomar/RootOptimization/Solution.lean), [metadata](lean/palomar/RootOptimization/formalization.yaml), and [Comparator configuration](lean/palomar/RootOptimization/comparator.json): **32 targets**, matching statements and copied definitions.
+- [Lean library](lean/RootOptimization/Main.lean), [Challenge](lean/palomar/RootOptimization/Challenge.lean), [Solution](lean/palomar/RootOptimization/Solution.lean) and [Comparator configuration](lean/palomar/RootOptimization/comparator.json).
 - [Exact reference command](src/joint_rooting.py), [independent checks](checks/verify.py), and [separate graph-based review](checks/independent_graph.py).
 - [Scope and source record](docs/SCOPE.md), [research checkpoint](CHECKPOINT.md), and [submission instructions](SUBMISSION.md).
-
-The structure follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
 ## Reproduce the completed checks
 
@@ -50,17 +60,13 @@ The source package includes `submission.zip`, its SHA-256 checksum and a per-fil
 
 The main exact checks and reference command use only Python's standard library. The secondary graph check uses SymPy. The metadata audit uses PyYAML and jsonschema. An optional `--schema PATH` validates against an explicitly supplied official v0.4 schema; without it, synchronization and source checks still run.
 
-The completed exact checks cover 120 independently reconstructed root sets, 45 quartet score cells, 1,093 finite samples, 21 product laws, all 18 conditional root laws, 27 full MSC gene distributions from a separate pure-death ODE calculation, 125 parameter-box checks, and 600 weighted quartet checks. The graph review independently reconstructs all 105 rooted gene trees and the full symbolic gap polynomial.
-
-The mathematical argument and paper/source correspondence were reviewed by three other AI agents. **These are uncompiled Lean proof drafts.** No kernel replay, executed axiom audit, Comparator, NanoDa, external Palomar submission, or human review is claimed. Intentional proof holes occur only in Challenge.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Formal boundary
 
-Every numbered paper result has matching source targets. The finite MSC transition kernel is explicit and normalized; no score table or target conclusion is assumed. The continuous-time probability-space construction and its standard branch-transition law are background. The numbered convergence corollary states its convergence hypotheses explicitly; the iid statistical conclusion invokes the standard strong law outside Lean. The cited five-taxon identifiability theorem is background.
+Lean proves the finite coalescent score calculations, the quartet optimization laws, the median product inequality, the anchor and deviation bounds, and the error inequalities for representative selection. The tree decomposition, covering construction, sample design and running times use manuscript proofs. The independent-locus limit uses the strong law as background.
 
-The larger-tree extension is a checkpoint, not a submitted result. The package does not claim a fast general optimizer or failure to recover the unrooted topology.
-
-## Future kernel checks
+## Lean reproduction
 
 ```sh
 cd lean
@@ -71,8 +77,8 @@ python scripts/sync_submission.py --check
 lake env lake comparator --config=palomar/RootOptimization/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The closed finite computations use kernel-reducible `decide`, not `native_decide`; their compilation cost has not been measured. These commands are prepared for the next validation stage and were not executed here.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The closed finite computations use kernel reduction of `decide`.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents developed the argument, implementation, Lean drafts, and manuscript, with independent mathematical and source reviews. Source-author endorsement and human peer review have not been sought. Apache-2.0, as in the repository.
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

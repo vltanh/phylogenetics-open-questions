@@ -5,9 +5,11 @@ project:
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
-  description: 'Partial result for grindstaff2019.2: sharp sqrt(m+1) ordinary sum-pruning modulus on every
-    polygonal BHV path; retained-subcomplex isometry; global coordinate relaxations and finite LP feasibility;
-    exact source-version-specific obstructions. Source-reviewed, uncompiled draft.'
+  description: At most m+1 nested surviving edges concatenate after removing m leaves. Cauchy-Schwarz bounds
+    the squared change of each sum by its multiplicity, and a ladder with equal changes realizes the factor.
+    In the local witness two increments of 1/6 have norm √2/6<1/4 and project to 1/3. The Lipschitz bound is
+    global for ordinary sum-pruning with a retained anchor. The explicit witness refutes the unscaled inclusion
+    even inside one positive orthant.
   responsible_maintainers:
   - The-Anh Vu-Le
 classification:
@@ -23,18 +25,17 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex in grindstaff2019.2-sharp-global-pruning
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Original mathematical draft and exact finite split-coordinate model; all numbered claims have
-    matching source-level Lean statements.
+  note: The formal targets model compatible clades, pruning on coordinates, orthant paths and the relaxation.
+    Relating the coordinate presentation to the usual geometric tree model is a separate interpretation.
 - title: Representations of Partial Leaf Sets in Phylogenetic Tree Space
   authors:
   - Gillian Grindstaff
   - Megan Owen
   id: doi:10.1137/18M1235855
   type: article
-  location: SIAM Journal on Applied Algebra and Geometry 3 (2019), 691–720; accessible primary preprint
-    arXiv:1807.04235v1
+  location: SIAM Journal on Applied Algebra and Geometry 3 (2019), 691–720; accessible primary preprint arXiv:1807.04235v1
   relationship: background
   note: Original open direction. Corrections are limited to the retrieved 2018 preprint, §§5–6, not asserted
     for the unobtained final publisher PDF.
@@ -59,8 +60,7 @@ sources:
   type: article
   location: Section IV and Discussion
   relationship: background
-  note: Already gives a two-extension-space distance algorithm. No first such algorithm claim is made
-    here.
+  note: Already gives a two-extension-space distance algorithm. No first such algorithm claim is made here.
   author_endorsement: not-contacted
 - title: Geometry of the space of phylogenetic trees with non-identical leaves
   authors:
@@ -74,10 +74,10 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Partial original research question. All main statements are represented by complete source-level
-    Lean proof drafts in the literal laminar orthant-complex model. No compilation, kernel verification,
-    runtime axiom audit, Comparator or NanoDa run is claimed. Intentional Challenge holes are excluded
-    from the proof-admission count.
+  scope: The formal targets model compatible clades, pruning on coordinates, orthant paths and the relaxation.
+    Relating the coordinate presentation to the usual geometric tree model is a separate interpretation. The
+    Lipschitz bound is global for ordinary sum-pruning with a retained anchor. The explicit witness refutes
+    the unscaled inclusion even inside one positive orthant.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -183,125 +183,120 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: Parallel topic research with coordinating mathematical/source review; primary-source retrieval;
-      exact Python graph enumeration; static Lean source/API and header checks. Lean was not compiled.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local container
-    prompting_notes: Choose an untouched theoretical problem, prioritize an unrestricted substantial result,
-      and prepare a faithful paper and Palomar-ready draft.
-  notes: The user directed the work. AI agents prepared the mathematics, proofs, checks and manuscript.
-    No human or source-author endorsement, external submission, or formal checker success is claimed.
+    prompting_notes: Sharp global stability of leaf pruning and all-orthant extension relaxations
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: No intended difference between paper statements and Lean targets. The formal object is
-    the split-coordinate BHV orthant complex, defined by polygonal paths. Standard graph/split reconstruction
-    is credited background, not a separately formalized graph library. Retained-subcomplex isometry is
-    proved explicitly. The original question remains Partial.
+  divergences: No intended difference between paper statements and Lean targets. The formal object is the split-coordinate
+    BHV orthant complex, defined by polygonal paths. Standard graph/split reconstruction is credited background,
+    not a separately formalized graph library. Retained-subcomplex isometry is proved explicitly. The original
+    question remains Partial.
 review:
-  status: agent-reviewed, uncompiled
-  reviewers:
-  - OpenAI Codex research agent
-  - OpenAI Codex coordinating agent
-  notes: Source-level review and exact independent finite checks; no Lean kernel or human proof review.
-    Required formal checking remains prospective.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: GlobalPruningChallenge
   statements:
   - source: 'Lemma 2: pruning fibers are chains'
     lean: GlobalPruningChallenge.fiber_comparable
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Lemma 2: at most m+1 source edges'
     lean: GlobalPruningChallenge.fiber_card_le
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Lemma 4: sharp orthant operator bound'
     lean: GlobalPruningChallenge.prune_norm_le
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Lemma 4: arbitrary segment endpoint differences'
     lean: GlobalPruningChallenge.prune_segment_le
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Theorem 1: every polygonal path'
     lean: GlobalPruningChallenge.chain_pruned_length_le
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Theorem 1: ambient path infimum'
     lean: GlobalPruningChallenge.global_pruning_lipschitz
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Lemma 3: literal retained subcomplex isometry'
     lean: GlobalPruningChallenge.retained_isometry
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Theorem 1: intrinsic reduced BHV distance'
     lean: GlobalPruningChallenge.retained_pruning_lipschitz
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Theorem 1: equality examples for every m'
     lean: GlobalPruningChallenge.sharp_family
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Theorem 1: no smaller universal constant'
     lean: GlobalPruningChallenge.sharp_factor
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 5: exact zero tolerance'
     lean: GlobalPruningChallenge.relaxed_zero_iff
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 5: nesting'
     lean: GlobalPruningChallenge.relaxed_monotone
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 5: global target perturbation'
     lean: GlobalPruningChallenge.relaxed_target_stability
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 5: all-radius neighborhood bound'
     lean: GlobalPruningChallenge.neighborhood_in_relaxation
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 5: candidate rejection certificate'
     lean: GlobalPruningChallenge.residual_certificate
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 5: extension pair distance certificate'
     lean: GlobalPruningChallenge.fiber_distance_certificate
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 6: exact all-orthant linear systems'
     lean: GlobalPruningChallenge.relaxed_iff_finite_lp
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 6: arbitrary finite common-anchor profiles'
     lean: GlobalPruningChallenge.simultaneous_relaxation_iff_lp
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Section 5: explicit logarithmic-factor obstruction'
     lean: GlobalPruningChallenge.sixty_four_taxon_witness
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 7: exact positive binary four-taxon distance'
     lean: GlobalPruningChallenge.local_distance
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 7: all projected coordinate residuals'
     lean: GlobalPruningChallenge.local_residual_formula
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 7: attained residual 1/3'
     lean: GlobalPruningChallenge.local_projected_residual
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 7: target lengths 2,1,1'
     lean: GlobalPruningChallenge.local_target_formula
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - source: 'Proposition 7: small-radius inclusion counterexample'
     lean: GlobalPruningChallenge.local_neighborhood_obstruction
     module: GlobalPruning.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
 acknowledgements: Lean 4, Mathlib, and the repository reference package fischer2025-perfect.3-fixing-taxon-extremum.

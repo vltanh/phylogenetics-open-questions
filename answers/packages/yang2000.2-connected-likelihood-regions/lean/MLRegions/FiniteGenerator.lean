@@ -1,7 +1,7 @@
 import MLRegions.Connectivity
 
 /-!
-A literal finite generative model: independent finite random choices followed
+The generator uses independent finite random choices followed
 by any fixed deterministic observation map. A rooted finite-state Markov tree
 has this form by pre-sampling the root and each edge's response to each possible
 parent state. The observation map evaluates these responses down the tree.
@@ -32,16 +32,22 @@ theorem emitted_probability (observe : (E → G) → O) (θ : E → G → ℝ)
     · exact le_rfl
   · unfold emitted
     rw [Finset.sum_comm]
-    simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rw [← Fintype.prod_sum]
     simp only [show ∀ e, (∑ g, θ e g) = 1 from fun e => (hθ e).2,
       Finset.prod_const_one]
 
+omit [Fintype O] in
 theorem emitted_continuous (observe : (E → G) → O) : Continuous (emitted observe) := by
   classical
   unfold emitted
-  fun_prop
+  apply continuous_pi
+  intro o
+  apply continuous_finsetSum
+  intro a _
+  by_cases ha : observe a = o <;> simp only [ha, ↓reduceIte] <;> fun_prop
 
+omit [Fintype E] in
 theorem productDomain_path_connected [Nonempty G] :
     IsPathConnected (productDomain : Set (E → G → ℝ)) := by
   classical
@@ -58,7 +64,11 @@ theorem productDomain_path_connected [Nonempty G] :
   intro θ hθ
   let f : ℝ → E → G → ℝ := fun t e => mix (θ₀ e) (θ e) t
   have hf : Continuous f := by
-    dsimp [f, mix]
+    apply continuous_pi
+    intro e
+    apply continuous_pi
+    intro g
+    simp only [f, mix]
     fun_prop
   apply JoinedIn.ofLine hf.continuousOn
     (by funext e g; simp [f]) (by funext e g; simp [f])
@@ -75,11 +85,11 @@ theorem finite_generator_region [Nonempty G] (observe : (E → G) → O)
   exact productDomain_path_connected.image (emitted_continuous observe)
 
 /-- A restricted family such as a clock or continuous-time model needs only a
-    connected parameter domain and continuous normalized random-choice laws. -/
+    path-connected parameter domain and continuous normalized random-choice laws. -/
 theorem restricted_generator_region {Θ : Type*} [TopologicalSpace Θ]
     (observe : (E → G) → O) {D : Set Θ} (hD : IsPathConnected D)
     (parameters : Θ → E → G → ℝ) (hpar : ContinuousOn parameters D)
-    (hnorm : ∀ θ ∈ D, parameters θ ∈ productDomain)
+    (_hnorm : ∀ θ ∈ D, parameters θ ∈ productDomain)
     {M : Set (O → ℝ)} (hM : ValidModel M)
     (hsub : ∀ θ ∈ D, emitted observe (parameters θ) ∈ M) :
     IsPathConnected (Region M ((emitted observe ∘ parameters) '' D)) := by

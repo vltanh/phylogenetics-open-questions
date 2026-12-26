@@ -59,7 +59,8 @@ lemma run_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
       by_cases hi : i ∈ S
       · have hm : ∀ x, mark i (S \ hits x) = if i ∉ hits x then 1 else 0 := by
           intro x; simp [mark, Finset.mem_sdiff, hi]
-        simp only [hm, mark, if_pos hi, one_mul, pow_succ]
+        have hmark : mark i S = 1 := by simp [mark, hi]
+        simp only [hm, hmark, one_mul, pow_succ]
         unfold missingMass
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -83,7 +84,9 @@ lemma run_pair_mark (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : ℕ)
           intro x
           by_cases hix : i ∈ hits x <;> by_cases hjx : j ∈ hits x <;>
             simp [mark, Finset.mem_sdiff, hi, hj, hix, hjx]
-        simp only [hm, mark, if_pos hi, if_pos hj, one_mul, pow_succ]
+        have hmarkI : mark i S = 1 := by simp [mark, hi]
+        have hmarkJ : mark j S = 1 := by simp [mark, hj]
+        simp only [hm, hmarkI, hmarkJ, one_mul, pow_succ]
         unfold jointMissingMass
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl
@@ -114,7 +117,10 @@ theorem second_moment_formula (μ : FiniteLaw Ω) (hits : Ω → Finset I) (k : 
   apply Finset.sum_congr rfl
   intro i hi
   rw [run_sum]
-  simp [run_pair_mark, mark]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [run_pair_mark]
+  simp [mark]
 
 lemma missing_nonneg (μ : FiniteLaw Ω) (hits : Ω → Finset I) (i : I) :
     0 ≤ missingMass μ hits i := by

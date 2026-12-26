@@ -31,7 +31,7 @@ theorem prune_fresh (t : Tree) (x : ℕ) (hx : x ∉ t.leaves) : t.prune x = som
 
 theorem inserted_leaves (t : Tree) (x : ℕ) {u : Tree} (hu : u ∈ t.insertions x) :
     u.leaves = insert x t.leaves := by
-  induction t with
+  induction t generalizing u with
   | leaf a =>
     simp only [insertions,List.mem_singleton] at hu
     subst u
@@ -46,7 +46,7 @@ theorem inserted_leaves (t : Tree) (x : ℕ) {u : Tree} (hu : u ∈ t.insertions
 
 theorem inserted_leafCount (t : Tree) (x : ℕ) {u : Tree} (hu : u ∈ t.insertions x) :
     u.leafCount = t.leafCount + 1 := by
-  induction t with
+  induction t generalizing u with
   | leaf a =>
     simp only [insertions,List.mem_singleton] at hu
     subst u
@@ -71,7 +71,7 @@ theorem insertion_count (t : Tree) (x : ℕ) :
 
 theorem prune_inserted (t : Tree) (x : ℕ) (hx : x ∉ t.leaves)
     {u : Tree} (hu : u ∈ t.insertions x) : u.prune x = some t := by
-  induction t with
+  induction t generalizing u with
   | leaf a =>
     simp only [insertions,List.mem_singleton] at hu
     subst u
@@ -88,7 +88,7 @@ theorem prune_inserted (t : Tree) (x : ℕ) (hx : x ∉ t.leaves)
 
 theorem inserted_legal (t : Tree) (ht : t.Legal) (x : ℕ) (hx : x ∉ t.leaves)
     {u : Tree} (hu : u ∈ t.insertions x) : u.Legal := by
-  induction t with
+  induction t generalizing u with
   | leaf a =>
     simp only [insertions,List.mem_singleton] at hu
     subst u
@@ -108,7 +108,7 @@ theorem inserted_legal (t : Tree) (ht : t.Legal) (x : ℕ) (hx : x ∉ t.leaves)
 
 theorem inserted_first (t : Tree) (x : ℕ) (hx : ∀ a ∈ t.leaves, a < x)
     {u : Tree} (hu : u ∈ t.insertions x) : u.first = t.first := by
-  induction t with
+  induction t generalizing u with
   | leaf a =>
     simp only [insertions,List.mem_singleton] at hu
     subst u
@@ -116,13 +116,13 @@ theorem inserted_first (t : Tree) (x : ℕ) (hx : ∀ a ∈ t.leaves, a < x)
   | fork l r il ir =>
     simp only [insertions,List.mem_append,List.mem_singleton,List.mem_map] at hu
     rcases hu with (rfl | ⟨v,hv,rfl⟩) | ⟨v,hv,rfl⟩
-    · exact min_eq_left (le_of_lt (hx _ (.fork l r).first_mem))
+    · exact min_eq_left (le_of_lt (hx _ (Tree.fork l r).first_mem))
     · simp only [first,il (fun a ha => hx a (mem_union_left _ ha)) hv]
     · simp only [first,ir (fun a ha => hx a (mem_union_right _ ha)) hv]
 
 theorem inserted_canonical (t : Tree) (ht : t.Canonical) (x : ℕ)
     (hx : ∀ a ∈ t.leaves, a < x) {u : Tree} (hu : u ∈ t.insertions x) : u.Canonical := by
-  induction t with
+  induction t generalizing u with
   | leaf a =>
     simp only [insertions,List.mem_singleton] at hu
     subst u
@@ -132,7 +132,7 @@ theorem inserted_canonical (t : Tree) (ht : t.Canonical) (x : ℕ)
     have hr := fun a ha => hx a (mem_union_right l.leaves ha)
     simp only [insertions,List.mem_append,List.mem_singleton,List.mem_map] at hu
     rcases hu with (rfl | ⟨v,hv,rfl⟩) | ⟨v,hv,rfl⟩
-    · exact ⟨ht,trivial,hx _ (.fork l r).first_mem⟩
+    · exact ⟨ht,trivial,hx _ (Tree.fork l r).first_mem⟩
     · exact ⟨il ht.1 hl hv,ht.2.1,by rw [inserted_first l x hl hv]; exact ht.2.2⟩
     · exact ⟨ht.1,ir ht.2.1 hr hv,by rw [inserted_first r x hr hv]; exact ht.2.2⟩
 

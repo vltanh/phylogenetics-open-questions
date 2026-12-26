@@ -1,14 +1,14 @@
 import Mathlib
 
--- Generated independent Challenge; see scripts/sync_package.py.
+-- Independent Challenge from scripts/sync_package.py.
 -- BEGIN INDEPENDENT PRELUDE
 /-! Finite graph coordinates for raw leaf deletion.
 
-An ordinary undirected edge contributes one to each off-diagonal arc;
-a loop contributes two to its diagonal arc. Thus row sums are degrees,
+An ordinary undirected edge contributes one to each off-diagonal arc.
+A loop contributes two to its diagonal arc. Thus row sums are degrees,
 and adding a suppression edge retains parallel-edge multiplicity.
-Integer coordinates permit literal subtraction in insertion formulas;
-nonnegativity is an explicit graph hypothesis, never implicit truncation.
+Integer coordinates permit literal subtraction in insertion formulas.
+Simplicity requires nonnegative entries.
 -/
 
 namespace TwoCard
@@ -87,13 +87,13 @@ def mark {G C : Graph} {x : ℕ} (d : LeafDeletion G x C) : Finset ℕ :=
   {d.left, d.right}
 
 /-- Both raw leaf-card rules. Retention is permitted precisely when the
-parent has degree at least four; no edge simplification is performed. -/
+parent has degree at least four. Suppression preserves multiplicities. -/
 inductive LeafCard (G : Graph) (x : ℕ) (C : Graph)
   | suppressed (deletion : LeafDeletion G x C)
   | retained (parent : ℕ) (leaf : Leaf G x parent)
       (high_degree : 4 ≤ degree G parent) (card : C = erase G {x})
 
-/-- Explicit finite-vertex graph isomorphism; unused natural names do not matter. -/
+/-- Explicit finite-vertex graph isomorphism. Unused natural names do not matter. -/
 structure Iso (X : Finset ℕ) (G H : Graph) where
   toFun : ℕ → ℕ
   invFun : ℕ → ℕ
@@ -181,6 +181,12 @@ abbrev OriginalStubs (Internal Label : Type*) := Label⊕(Internal×Fin 3)
 
 def FreeVertex {Internal Label : Type*} (p : Label↪Internal) :=
   {v : Internal // v∉Set.range p}
+
+noncomputable instance {Internal Label : Type*} [Fintype Internal]
+    (p : Label ↪ Internal) : Fintype (FreeVertex p) := by
+  classical
+  unfold FreeVertex
+  infer_instance
 
 abbrev StubCore {Internal Label : Type*} (p : Label↪Internal) :=
   FreeVertex p × Fin 3
@@ -284,7 +290,7 @@ section Coordinates
 
 variable {Core : Type*} [LinearOrder Core] (Q : Pairing Core)
 
-private theorem reverse_less (c : Core) (h : ¬c<Q.mate c) : Q.mate c<c :=
+theorem reverse_less (c : Core) (h : ¬c<Q.mate c) : Q.mate c<c :=
   lt_of_le_of_ne (le_of_not_gt h) (Q.noFixed c)
 
 def edgeEndpoint (e : EdgeRepresentative Q) (b : Bool) : Core :=
@@ -292,24 +298,22 @@ def edgeEndpoint (e : EdgeRepresentative Q) (b : Bool) : Core :=
 
 @[simp] theorem mate_edgeEndpoint (e : EdgeRepresentative Q) (b : Bool) :
     Q.mate (edgeEndpoint Q e b)=edgeEndpoint Q e (!b) := by
-  cases b <;> simp [edgeEndpoint,Q.involutive]
+  cases b <;> simp [edgeEndpoint,Q.involutive _]
 
 /-- Every actual paired stub is a canonical edge representative and one bit. -/
 noncomputable def pairingCoordinates : Core ≃ EdgeRepresentative Q × Bool where
   toFun c := if h : c<Q.mate c then (⟨c,h⟩,false)
-    else (⟨Q.mate c,by simpa only [Q.involutive] using reverse_less Q c h⟩,true)
+    else (⟨Q.mate c,by simpa only [Q.involutive _] using reverse_less Q c h⟩,true)
   invFun p := edgeEndpoint Q p.1 p.2
   left_inv c := by
     by_cases h : c<Q.mate c
     · simp [h,edgeEndpoint]
-    · simp [h,edgeEndpoint,Q.involutive]
+    · simp [h,edgeEndpoint,Q.involutive _]
   right_inv p := by
     rcases p with ⟨e,b⟩
     cases b
-    · simp [edgeEndpoint,e.2]
-    · have hn : ¬Q.mate e.1<Q.mate (Q.mate e.1) := by
-        simpa only [Q.involutive] using (not_lt_of_ge e.2.le)
-      simp [edgeEndpoint,hn,Q.involutive]
+    · simp [edgeEndpoint,e.2] <;> rfl
+    · simp [edgeEndpoint,Q.involutive _,not_lt_of_ge e.2.le]; rfl
 
 @[simp] theorem coordinates_endpoint (e : EdgeRepresentative Q) (b : Bool) :
     pairingCoordinates Q (edgeEndpoint Q e b)=(e,b) :=
@@ -342,7 +346,7 @@ theorem same_representative {c d : Core}
   · right
     apply (pairingCoordinates Q).injective
     rw [coordinates_mate]
-    apply Prod.ext h
+    refine Prod.ext h ?_
     cases hc : (pairingCoordinates Q c).2 <;>
       cases hd : (pairingCoordinates Q d).2 <;> simp_all
 
@@ -407,6 +411,61 @@ noncomputable def orbitBadProbability (G X : Type*)
 noncomputable def meanStabilizerExcess (G X : Type*)
     [Group G] [MulAction G X] [Fintype X] : ℝ :=
   (∑ x : X, ((stabilizerSize G x : ℝ)-1)) / (Fintype.card X : ℝ)
+
+abbrev InternalPerm (V S : Finset ℕ) := Equiv.Perm ↥(V \ S)
+
+def relabel {V S : Finset ℕ} (p : InternalPerm V S) (G : Graph) : Graph where
+  vertices := G.vertices
+  arc i j := G.arc ((Equiv.Perm.ofSubtype p)⁻¹ i) ((Equiv.Perm.ofSubtype p)⁻¹ j)
+
+inductive Built : Finset ℕ → Graph → Prop
+  | base {C : Graph} (hc : Simple C) (hr : Rigid ∅ C) : Built ∅ C
+  | step {C : Graph} {S : Finset ℕ} {a b p x : ℕ} (hist : Built S C)
+      (ins : EdgeInsertion C a b p x) : Built (insert x S) (insertEdge C a b p x)
+
+def SeparatedHistory (S : Finset ℕ) (D : Graph) : Prop :=
+  ∃ (Y : Finset ℕ) (C : Graph) (a b c d p q x y : ℕ), Built Y C ∧
+    TwoInsertions C a b c d p q x y ∧ S = insert x (insert y Y) ∧
+    D = insertEdge (insertEdge C c d q y) a b p x
+
+def Determines (S : Finset ℕ) (D : Graph) (x y : ℕ) : Prop :=
+  ∃ A B : Graph, Nonempty (LeafDeletion D x A) ∧ Nonempty (LeafDeletion D y B) ∧
+    ∀ G A' B' : Graph, Simple G → Simple A' → Simple B' →
+      LeafCard G x A' → LeafCard G y B' →
+      Iso (S.erase x) A' A → Iso (S.erase y) B' B → Equivalent S G D
+
+def HasPair (S : Finset ℕ) (D : Graph) : Prop :=
+  ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ Determines S D x y
+
+def DistinctMarks (S : Finset ℕ) (D : Graph) : Prop :=
+  ∃ (C : Graph) (a b p : ℕ → ℕ), Simple C ∧ Rigid ∅ C ∧
+    DecorationGeometry C S a b p ∧ S.card < (generatorEdges C).card ∧
+    D = decorate C S a b p
+
+def EveryPair (S : Finset ℕ) (D : Graph) : Prop :=
+  (∀ x ∈ S, ∀ y ∈ S, x ≠ y → Determines S D x y) ∧
+  (∀ x ∈ S, ∃ H A : Graph, Simple H ∧ H.vertices = D.vertices ∧
+    Nonempty (LeafDeletion D x A) ∧ Nonempty (LeafDeletion H x A) ∧ ¬ Equivalent S D H)
+
+noncomputable def freq (F : Finset Graph) (P : Graph → Prop) : ℝ := by
+  classical
+  exact ((F.filter P).card : ℝ) / (F.card : ℝ)
+
+abbrev Placement (S : Finset ℕ) (M : ℕ) := ↥S ↪ Fin M
+
+def Stock (S : Finset ℕ) (B F : Finset Graph) (M : ℕ) : Prop :=
+  ∃ a b p : ↥B → Placement S M → ℕ → ℕ,
+    (∀ C D : ↥B, Equivalent ∅ C D → C = D) ∧
+    (∀ C : ↥B, Simple C ∧ Rigid ∅ C ∧ (generatorEdges C).card = M) ∧
+    (∀ (C : ↥B) e, DecorationGeometry C S (a C e) (b C e) (p C e)) ∧
+    (∀ (C : ↥B) e e', (∀ x ∈ S, ({a C e x, b C e x} : Finset ℕ) =
+      {a C e' x, b C e' x}) → e = e') ∧
+    (∀ (C : ↥B) e, decorate C S (a C e) (b C e) (p C e) ∈ F)
+
+noncomputable def correction (l n : ℕ) : ℝ :=
+  ∏ i ∈ Finset.range l,
+    (6 * (2 + ((i:ℝ)+1)/n) * (3 - (i:ℝ)/n)) /
+      ((6 + (4*(i:ℝ)+1)/n) * (6 + (4*(i:ℝ)+3)/n))
 
 end TwoCard
 -- END INDEPENDENT PRELUDE
@@ -529,7 +588,7 @@ section
 theorem original_pairing_bijection (Internal Label : Type*) :
     Nonempty
       ({P : Pairing (OriginalStubs Internal Label) // OriginalEvent P} ≃
-        Σ p : Label↪Internal, Σ κ : Label→Fin 3, MarkedPairing (StubCore p) Label) := by
+        Σ p : Label↪Internal, Σ _κ : Label→Fin 3, MarkedPairing (StubCore p) Label) := by
   sorry
 
 end
@@ -591,7 +650,8 @@ section
 theorem fixed_mark_hit_probability_le {Core Label : Type*}
     [LinearOrder Core] [Fintype Core] [Fintype Label]
     (Q : Pairing Core) (D : Finset (EdgeRepresentative Q)) :
-    finiteProbability (MarkHit (Label := by
+    finiteProbability (MarkHit (Label := Label) Q D) ≤
+      (Nat.card Label : ℝ) * (D.card : ℝ) / (Nat.card Core / 2 : ℕ) := by
   sorry
 
 end
@@ -601,7 +661,9 @@ section
 theorem joint_mark_probability_eq {Core Label : Type*}
     [LinearOrder Core] [Fintype Core] [Fintype Label] [Fintype (Pairing Core)]
     (D : ∀ Q : Pairing Core, Finset (EdgeRepresentative Q)) :
-    finiteProbability (JointMarkHit (Label := by
+    finiteProbability (JointMarkHit (Label := Label) D) =
+      (∑ Q : Pairing Core, finiteProbability (MarkHit (Label := Label) Q (D Q))) /
+        (Nat.card (Pairing Core) : ℝ) := by
   sorry
 
 end
@@ -611,7 +673,9 @@ section
 theorem joint_mark_probability_le {Core Label : Type*}
     [LinearOrder Core] [Fintype Core] [Fintype Label] [Fintype (Pairing Core)]
     (D : ∀ Q : Pairing Core, Finset (EdgeRepresentative Q)) :
-    finiteProbability (JointMarkHit (Label := by
+    finiteProbability (JointMarkHit (Label := Label) D) ≤
+      (Nat.card Label : ℝ) / (Nat.card Core / 2 : ℕ) *
+        ((∑ Q : Pairing Core, ((D Q).card : ℝ)) / (Nat.card (Pairing Core) : ℝ)) := by
   sorry
 
 end
@@ -632,6 +696,7 @@ variable (G X : Type*) [Group G] [MulAction G X]
   [Fintype G] [Fintype X] [Fintype (OrbitSpace G X)]
 variable [Nonempty X]
 
+open scoped Classical in
 theorem orbit_bad_probability_identity (bad : OrbitSpace G X → Prop) :
     orbitBadProbability G X bad =
       (∑ x : X, if bad (classOf G x) then (stabilizerSize G x : ℝ) else 0) /
@@ -670,6 +735,219 @@ theorem orbit_probability_tendsto_zero
     Filter.Tendsto
       (fun n => orbitBadProbability (G n) (X n) (bad n))
       Filter.atTop (nhds 0) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem internal_vertex {V S : Finset ℕ} (p : InternalPerm V S) (v : ℕ) (hv : v ∈ V) :
+    Equiv.Perm.ofSubtype p v ∈ V := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem internal_iso {G H : Graph} {V S : Finset ℕ}
+    (hg : G.vertices = V) (hh : H.vertices = V)
+    (hs : Supported G) (ht : Supported H) :
+    Equivalent S G H ↔ ∃ p : InternalPerm V S, relabel p G = H := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem network_action (V S : Finset ℕ) (F : Finset Graph)
+    (hmem : ∀ G ∈ F, G.vertices = V ∧ Supported G)
+    (hc : ∀ p : InternalPerm V S, ∀ G ∈ F, relabel p G ∈ F) :
+    ∃ _act : MulAction (InternalPerm V S) ↥F,
+      (∀ p : InternalPerm V S, ∀ G : ↥F, (p • G : ↥F).val = relabel p G) ∧
+      (∀ G H : ↥F, classOf (InternalPerm V S) G = classOf (InternalPerm V S) H ↔
+        Equivalent S G H) ∧
+      (∀ G : ↥F, ∀ p : InternalPerm V S,
+        p ∈ MulAction.stabilizer (InternalPerm V S) G ↔ relabel p G = G.val) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem built_rigid {S : Finset ℕ} {D : Graph} (h : Built S D) :
+    Simple D ∧ Rigid S D ∧ S ⊆ D.vertices := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem separated_reconstructs {S : Finset ℕ} {D : Graph} (h : SeparatedHistory S D) :
+    HasPair S D := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem distinct_reconstructs {S : Finset ℕ} {D : Graph} (h : DistinctMarks S D) :
+    EveryPair S D := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem frequency_mono (F : Finset Graph) {P Q : Graph → Prop}
+    (h : ∀ G ∈ F, P G → Q G) : freq F P ≤ freq F Q := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem frequency_bound (F : Finset Graph) (P : Graph → Prop) :
+    0 ≤ freq F P ∧ freq F P ≤ 1 := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem distinguish_marks {C D : Graph} {S : Finset ℕ} {a b p c d q : ℕ → ℕ}
+    (hc : Simple C) (hd : Simple D) (g : DecorationGeometry C S a b p)
+    (g' : DecorationGeometry D S c d q) (T : Finset ℕ) (ht : T ⊆ S)
+    (f : Iso T (decorate C T a b p) (decorate D T c d q)) :
+    ∃ σ : Iso ∅ C D, (∀ i, σ.toFun i = f.toFun i) ∧
+      ∀ x ∈ T, ({a x, b x} : Finset ℕ).image σ.toFun = {c x, d x} := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem placement_count {S : Finset ℕ} {B F : Finset Graph} {M : ℕ}
+    (s : Stock S B F M) (hl : S.card < M) :
+    B.card * M.descFactorial S.card ≤
+      (F.filter (EveryPair S)).card := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem correction_limit (l : ℕ) :
+    Tendsto (correction l) atTop (nhds 1) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem fixed_leaf_limit (S : Finset ℕ) (B F : ℕ → Finset Graph)
+    (W a b : ℕ → ℝ) (c : ℝ) (hc : 0 < c)
+    (ha : Tendsto a atTop (nhds c)) (hb : Tendsto b atTop (nhds c))
+    (hs : ∀ᶠ n in atTop, Stock S (B n) (F n) (3*n))
+    (hl : ∀ᶠ n in atTop, a n * correction S.card n * W n ≤
+      ((B n).card : ℝ) * (3*n).descFactorial S.card)
+    (hu : ∀ᶠ n in atTop, ((F n).card : ℝ) ≤ b n * W n)
+    (hn : ∀ᶠ n in atTop, (F n).Nonempty) :
+    Tendsto (fun n => freq (F n) (EveryPair S)) atTop (nhds 1) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem parallel_penalty (M l : ℝ) (hM : 0 < M) (hl : 3 ≤ l) :
+    2*l / (M+l-1+l*(l-1)/2) ≤ 2 / Real.sqrt M := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem joint_bound (M l N B A T R H : ℝ)
+    (hM : 0 < M) (hl : 3 ≤ l) (hn : 0 < N) (ha : 0 < A) (ht : 0 < T)
+    (hr : 0 ≤ R) (hh : 0 ≤ H)
+    (hu : B ≤ R*T + H*T*(2*l/(M+l-1)))
+    (hd : A*T*(1+l*(l-1)/(2*(M+l-1))) ≤ N) :
+    B / N ≤ R / A + H / A * (2 / Real.sqrt M) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem joint_limit (M l N B A T R H : ℕ → ℝ) (K : ℝ)
+    (hm : Tendsto M atTop atTop) (hr : Tendsto (fun i => R i / A i) atTop (nhds 0))
+    (hh : ∀ᶠ i in atTop, H i / A i ≤ K)
+    (hp : ∀ᶠ i in atTop, 3 ≤ l i ∧ 0 < N i ∧ 0 < A i ∧ 0 < T i ∧
+      0 ≤ R i ∧ 0 ≤ H i ∧ 0 ≤ B i)
+    (hu : ∀ᶠ i in atTop, B i ≤ R i*T i + H i*T i*(2*l i/(M i+l i-1)))
+    (hd : ∀ᶠ i in atTop, A i*T i*(1+l i*(l i-1)/(2*(M i+l i-1))) ≤ N i) :
+    Tendsto (fun i => B i / N i) atTop (nhds 0) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem side_count (l M : ℕ) (hl : 1 ≤ l) (hm : 1 ≤ M) :
+    (M+l-1).descFactorial l = (M+l-1)*(M+l-2).descFactorial (l-1) := by
+  sorry
+
+end
+
+section
+open Filter
+open scoped Classical
+
+theorem joint_reconstruction (S : ℕ → Finset ℕ) (F : ℕ → Finset Graph)
+    (D : ℕ → Graph → Prop) (M A R H T : ℕ → ℝ) (K : ℝ)
+    (hm : Tendsto M atTop atTop)
+    (hr : Tendsto (fun i => R i / A i) atTop (nhds 0))
+    (hh : ∀ᶠ i in atTop, H i / A i ≤ K)
+    (hp : ∀ᶠ i in atTop, 3 ≤ ((S i).card : ℝ) ∧ (F i).Nonempty ∧
+      0 < A i ∧ 0 < T i ∧ 0 ≤ R i ∧ 0 ≤ H i)
+    (hu : ∀ᶠ i in atTop,
+      (((F i).filter (fun G => ¬(D i G ∨ SeparatedHistory (S i) G))).card : ℝ)
+        ≤ R i*T i + H i*T i*(2*(S i).card/(M i+(S i).card-1)))
+    (hd : ∀ᶠ i in atTop, A i*T i*
+      (1+((S i).card : ℝ)*((S i).card-1)/(2*(M i+(S i).card-1))) ≤ (F i).card) :
+    Tendsto (fun i => freq (F i) (fun G => D i G ∨ HasPair (S i) G)) atTop (nhds 1) := by
   sorry
 
 end

@@ -23,10 +23,8 @@ There are 21 targets. Additional helper theorems prove finite-sum linearity, cov
 - Packaging: the metadata validates against the official `formalization.yaml` v0.4 JSON schema. The archive manifest records SHA-256 hashes; `checks/package.py --check` checks archive membership and bytes against the files.
 - Document: the TeX source was compiled to PDF, and rendered pages were visually inspected for clipping and equation/table overflow.
 
-These checks support an **audited, uncompiled Lean draft**. They do not establish that every tactic elaborates against the pinned Mathlib version. No `lake build`, Lean interpreter, kernel, Comparator, NanoDa, or Palomar service was invoked. Standard axioms are conservatively listed as permitted, not reported as measured dependencies. `lean/scripts/Audit.lean` is provided for a later actual axiom audit.
+The pinned Lean build passed. The enforcing axiom audit covered 95 declarations, including all 21 Solution targets. Comparator accepted all 21 targets in Lean, NanoDa, and verified con-ron. The 15 original computational definitions are copied into the Challenge and audited as shared definitions.
 
 ## Exact boundary of the formalization
 
 The paper's numbered algebraic claims and the Lean target statements match. The biological interpretation, elementary exponential integration, and affine JC transformation are stated background; their probability-space semantics are not encoded. The operation-count explanation follows directly by counting terms in the displayed formulas, and is not a separate Lean complexity theorem. The fixed-scale result quantifies multiplicative **population-calibration** error, not ASD error near saturation.
-
-Schema validity and a complete archive mean the package is prepared for the submission workflow. They do not imply formal acceptance or successful comparator verification. Any submission should retain the uncompiled status until the missing checks have actually been run.

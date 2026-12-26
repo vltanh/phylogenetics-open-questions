@@ -127,7 +127,7 @@ def deleteAIndex : Fin 15 → Fin 35 :=
 
 theorem deleteA_I (l : Seven) (q : Fin 15) :
     catI (deleteA l) q = catSevenI l (deleteAIndex q) := by
-  fin_cases q <;> simp [catI, deleteA, catSevenI, deleteAIndex] <;> ring
+  fin_cases q <;> simp [catI, deleteA, catSevenI, deleteAIndex]
 
 theorem deleteA_P (l : Seven) (q : Fin 15) :
     catP (deleteA l) q = catSevenP l (deleteAIndex q) := by
@@ -152,7 +152,7 @@ def deleteGIndex : Fin 15 → Fin 35 :=
 
 theorem deleteG_I (l : Seven) (q : Fin 15) :
     catI (deleteG l) q = catSevenI l (deleteGIndex q) := by
-  fin_cases q <;> simp [catI, deleteG, catSevenI, deleteGIndex] <;> ring
+  fin_cases q <;> simp [catI, deleteG, catSevenI, deleteGIndex]
 
 theorem deleteG_P (l : Seven) (q : Fin 15) :
     catP (deleteG l) q = catSevenP l (deleteGIndex q) := by
@@ -206,8 +206,6 @@ theorem seven_chart_choice (l : Seven) :
     exact Or.inl (by simpa [deleteD] using hab)
 
 /-- The local normalized quartet weight, on positive internal and pendant lengths. -/
-noncomputable def localQuartetWeight (i p : ℝ) : ℝ := 2*i/(p+2*i)
-
 theorem localWeight_between {i p : ℝ} (hi : 0 < i) (hp : 0 < p) :
     0 < localQuartetWeight i p ∧ localQuartetWeight i p < 1 := by
   constructor

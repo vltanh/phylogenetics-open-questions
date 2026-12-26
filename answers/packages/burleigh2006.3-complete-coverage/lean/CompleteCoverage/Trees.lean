@@ -1,7 +1,9 @@
 import CompleteCoverage.Defs
 
 namespace CompleteCoverage
-variable {α : Type*} [DecidableEq α]
+
+universe u v
+variable {α : Type u} [DecidableEq α]
 
 @[simp] theorem leaves_join (s t : Tree α) :
     leaves (join s t) = leaves s ∪ leaves t := by
@@ -62,18 +64,25 @@ theorem valid_bicomb (c d : List α) (h : (c ++ d).Nodup) (b : α → Bool) :
   ext x
   simp only [bicomb, leaves_join, leaves_comb, Finset.mem_union,
     List.mem_toFinset, List.mem_filter, List.mem_append]
-  cases b x <;> simp_all
+  cases b x <;> simp_all [or_comm]
+
+@[simp] private theorem join_empty_right (t : Tree α) : join t .empty = t := by
+  cases t <;> rfl
 
 @[simp] theorem restrict_join (keep : α → Bool) (s t : Tree α) :
     restrict keep (join s t) = join (restrict keep s) (restrict keep t) := by
-  cases s <;> cases t <;> simp [join, restrict]
+  cases t with
+  | empty => simp only [join_empty_right, restrict]
+  | leaf a => cases s <;> rfl
+  | fork l r => cases s <;> rfl
 
 @[simp] theorem restrict_comb (keep : α → Bool) (xs : List α) :
     restrict keep (comb xs) = comb (xs.filter keep) := by
   induction xs with
   | nil => rfl
   | cons a xs ih =>
-      cases h : keep a <;> simp [comb, restrict, h, ih, join]
+      simp only [comb, restrict_join, restrict]
+      cases h : keep a <;> simp [comb, h, ih, join]
 
 @[simp] theorem restrict_all (t : Tree α) (h : Valid t) :
     restrict (fun _ => true) t = t := by
@@ -144,7 +153,7 @@ theorem no_clade_comb_tail {C : Finset α} (hC : 2 ≤ C.card) (p q : List α)
   | nil =>
       intro h
       have hc : C ⊆ q.toFinset := by simpa using clade_subset h
-      have he : C = ∅ := Finset.eq_empty_iff_forall_not_mem.mpr (by
+      have he : C = ∅ := Finset.eq_empty_iff_forall_notMem.mpr (by
         intro x hx
         exact Finset.disjoint_left.mp hd hx (hc hx))
       simp [he] at hC
@@ -204,7 +213,7 @@ theorem bicomb_clade_rule (c d : List α) (b : α → Bool)
       (∀ x ∈ c, b x = false) := by
   have hcn : c.toFinset.Nonempty := Finset.card_pos.mp (by omega)
   have hdis : Disjoint c.toFinset d.toFinset := by
-    simpa only [Finset.disjoint_left, List.mem_toFinset] using hcd
+    simpa only [Finset.disjoint_left, List.mem_toFinset, List.disjoint_left] using hcd
   have hdne : d.toFinset.Nonempty := by
     obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil d hd
     exact ⟨x, by simpa using hx⟩

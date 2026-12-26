@@ -1,8 +1,6 @@
-# Paper-to-Lean correspondence
+# Proofs and model assumptions
 
-The sixteen targets below use the same canonical definitions and exact theorem headers in the library, independent Challenge, and Solution. `lean/scripts/sync_interfaces.py --check` checks this correspondence byte for byte. All proof terms are **source-reviewed drafts; Lean has not been run**.
-
-The paper's numbered statements are the finite combinatorial and analytic results below. Its unnumbered continuous-time GDL specialization supplies the explicitly stated process-law inputs. This separation records the precise formal boundary; it does not assume consistency or a perfect duplication detector.
+Lean verifies the STRIDE lossless genealogy and root certificate, error and moment bounds, the QR comparisons, geometric estimates, normalization and strong laws under the stated hypotheses. The continuous-time construction, conditional Yule topology, DISCO restriction property, tree projections, central limit application and correspondence to software are manuscript arguments.
 
 | Paper | Library declaration in `StrideConsistency` | Meaning and hypotheses |
 |---|---|---|
@@ -13,7 +11,7 @@ The paper's numbered statements are the finite combinatorial and analytic result
 | Lemma 4 | `robust_batch` | A deterministic good-call score margin larger than the bad-call true-score budget guarantees a strict comparison. |
 | Lemma 5(a) | `detector_count_bound` | Any finite subset of literal vertex/pair/block call keys has cardinality at most `12nN`. |
 | Lemma 5(b) | `TimedTree.length_le_time_mul_tips` | A finite timed binary tree with nonnegative lengths and height at most `H` has total duration at most `H × tips`. |
-| Lemma 6 | `total_count_second_moment` | Square integrability and per-coordinate second-moment bounds imply the pooled `n²q` bound; coordinates need not be independent. |
+| Lemma 6 | `total_count_second_moment` | Square integrability and per-coordinate second-moment bounds imply the pooled `n²q` bound. Coordinates need not be independent. |
 | Lemma 7(a) | `poisson_weighted_error` | The exponential inequality bounds the count-weighted conditional loss probability pointwise. |
 | Lemma 7(b) | `integrated_loss_budget` | Given the stated integrability, sign, duration and moment hypotheses, integrates `CN(1−exp(−ρB))` and bounds it by `CρHQ`. |
 | Lemma 8(a) | `pointwise_score_gap` | Lossless soundness, a witness call split by the wrong root, and a true-score budget give the actual signed-score inequality. |
@@ -22,29 +20,42 @@ The paper's numbered statements are the finite combinatorial and analytic result
 | Theorem 9(b) | `explicit_margin_lower_bound` | The radius inequality gives the displayed positive scalar margin. Positivity is also derived in `explicit_margin_pos`. |
 | Theorem 10 | `all_roots_error_bound` | Square-integrable, pairwise-independent family gaps with bounded means and variances satisfy the finite-candidate Chebyshev/union bound. |
 | Theorem 11 | `iid_scores_eventually_unique` | Integrable, pairwise-independent, identically distributed actual score gaps with positive means yield almost-sure eventual strict score comparisons. |
+| Lemma 12 | `qr_table_true` | True profiles are constant within classes and weakly decrease along the arrows. |
+| Lemma 12 | `qr_table_wrong` | Every wrong singleton rooting has an excess of at least five units in the table scaled by 90. |
+| Lemma 12 | `qr_table_size` | The directed list contains at most 225 pairs. |
+| Lemma 12 | `qr_profile_total` | Each ideal vector has mass 90 in integer units. |
+| Lemma 13 | `qr_forced_cherry` | Only the displayed within-class and incoming arrow terms survive under forced-cherry support. Relabeling covers the other balanced root. |
+| Lemma 14 | `qr_caterpillar_rival` | For a rival caterpillar only the incoming comparisons with coordinate 2 contribute. |
+| Lemma 14 | `qr_strict_failure` | For unequal discordant counts the better pendant beats the reference cost with either invariant convention. |
+| Lemma 14 | `qr_rival_sum` | The ordered absolute-difference weights give strict improvement in the average of the pendant costs. |
+| Lemma 15 | `qr_upper` | A fitting root costs at most 900 times the coordinate error. |
+| Lemma 15 | `qr_nonnegative` | Each local cost is nonnegative. |
+| Lemma 15 | `qr_lower` | One violated comparison gives the lower bound for a wrong singleton root. |
+| Lemma 16 | `qr_rising` | The geometric expectation of the rising factorial is the benchmark. |
+| Lemma 16 | `qr_falling` | The falling factorial of the number of extra copies gives the lower benchmark. |
+| Lemma 16 | `qr_raw_upper` | Rising factorials dominate raw moments. |
+| Lemma 16 | `qr_clean_lower` | Bernoulli’s inequality and the next rising moment bound the clean-event series from below. |
+| Lemma 17 | `qr_envelope` | Each raw coordinate lies within the gap between the benchmark and clean mass. |
+| Lemma 17 | `qr_product` | Relative losses add in a lower bound for independent sides. |
+| Lemma 17 | `qr_normalized` | Division by the coordinate sum is continuous at a nonzero sum. |
+| Lemma 18 | `qr_separation` | The upper bound over the entire sample is less than the cost of a single witness for each competitor. |
+| Lemma 14 | `qr_beaten` | A strict inequality for the sum of rival totals implies a better rival. |
+| Lemma 17 | `qr_rescale` | The normalized clean mass controls the coordinate error after division by hit totals. |
+| Lemma 18 | `qr_rate_gap` | The rate inequality makes the comparison strict. |
+| Theorem 19 | `qr_eventual_unique` | The empirical costs eventually favor the true candidate almost surely for continuous transformations with the profile and witness bounds. |
 
-The Challenge/Solution declarations have namespace `StrideConsistencyChallenge`, with the same final declaration names. The target registry is `lean/scripts/targets.json`; it is also used to generate the Comparator target list and axiom-audit file.
+## STRIDE
 
-## The genealogy is explicit
+`NoLoss` builds a literal genealogy by tips, speciations and duplications. `Detected` carries the outside species set along each edge. Before any ancestral duplication it is the complement of the current clade. A duplication supplies a complete copy so that the outside set becomes the whole species set. `PairCall` permits all minimum blocks and `StrongPairCall` imposes occupancy and the local split test. The witness checks these stronger conditions. A pendant edge can be represented by its complementary block.
 
-`NoLoss` has three constructors: a tip, a species split, and duplication into two histories of the same species subtree. `Detected` traverses the resulting gene tree and carries the taxon set of the parent-side component. The central induction proves that this outside set is the current clade's complement until an ancestral duplication, and the entire species set afterwards. Thus soundness is derived from the gene history, not supplied as a perfect-oracle assumption.
+The continuous-time model supplies the isolated-birth density, Poisson thinning identity and the Yule law. At zero loss the coupling has no loss marks. The detector comparison uses [STRIDE](https://github.com/davidemms/STRIDE/tree/4bc570b3a1efffe96215eab185ef89b4271c375c) and the original graph checker in `checks/verify.py`. The numerical bound uses a balanced tree on four species with edge durations 1/2 and duplication rate 0.1.
 
-The necessary call test `PairCall` allows all cardinality-minimum containing blocks. `StrongPairCall` adds the actual local occupancy and first-split conditions used by STRIDE on a binary tree. The witness proves this stronger test for literal duplicated copies. The universal soundness result only needs the necessary test, so the stricter tests cannot introduce erroneous lossless calls.
+## Quintet Rooting
 
-`blocks` includes the full and empty sets for convenience. `PairCall` requires nonempty observed components and excludes the full set. These conventions add no proper root-informative calls. The two complementary blocks of an edge have the same conflict score. The necessity direction of Theorem 3 constructs an alternative grandchild edge and verifies its block membership explicitly.
+Lean indexes the ADR table from zero. The shapes in `qrClasses` have codes 0 for caterpillar, 1 for balanced and 2 for pseudo-caterpillar. `qrUnits` uses the labels a through e in order for singleton profiles, 5 for the forced de cherry with exchangeable abc and 6 for the uniform profile. `qrPairs` includes both orientations inside each class. For the ordered absolute-difference convention use twice the reciprocal class size on those directed hinges. Arrow weights use the lower class in the printed formula and the upper class in [the program](https://github.com/ytabatabaee/Quintet-Rooting/tree/70882c495e9f72b1464a050583518527e879cd7b). In the forced-cherry lemma `i,j` are the possible discordant entries after canonical relabeling. `qr_rival_sum` uses ordered differences.
 
-## Explicit background and application boundary
+The application identifies each induced rooting with a coordinate permutation, projects neighboring edges, and derives the clean profile by conditioning on Yule tips. [DISCO](https://github.com/JSdoubleL/DISCO/tree/e22ded463331fa3c9dac01ed9416fce9755045b5) tags by overlap and cuts subtrees in postorder. The argument uses leaf disjointness and preservation of single-copy trees. `qr_eventual_unique` takes counts indexed by root, quintet and canonical coordinate. Its expectation input is the integral of each coordinate. The transformation is identity for pooled scores or division by the hit mass for within-quintet scores. The prescribed witnesses all have one singleton and four labels spanning the other side. The strong law applies to independent families even when multiple trees come from one family. The central limit argument for failure and the coupling for continuity of rates are outside the Lean statements.
 
-The following are mathematically described and checked against the source, but are not themselves formalized as a continuous-time process or verified program:
+## Correspondence checks
 
-- The implementation correspondence from `SupportedHierachies`, `LocalCheck_clades`, `ParsimonyRoot`, and `GetRoot` at upstream commit `4bc570b3a1efffe96215eab185ef89b4271c375c` to the detector and score definitions. An independent graph checker compares finite outputs with the original routine.
-- Construction of the full lossless birth genealogy, independent rate-`ρ` Poisson marks, and thinning to edge-specific losses.
-- The conditional identity `E[CN 1_F] = E[CN(1−exp(−ρB))]`. Lemma 7(b) states the analytic bound on the right-hand expression, exactly as its Lean target does.
-- The one-species Yule law and its second moment `2 exp(2a)−exp(a)`, the exposure bound `a ≤ ΛH`, and the isolated-birth event-density formula. The paper gives the derivations; these are unnumbered process inputs to the formal analytic lemmas.
-- The application supplies standard measurability/integrability facts, derives `|D_R| ≤ CN`, and consequently bounds variance by `C²Q`. It instantiates the finite candidate type with the `2n−4` wrong edges of a binary unrooted species tree.
-
-The numbered transfer theorems state all their mathematical hypotheses. The paper verifies those hypotheses in the stated model; no assertion of STRIDE consistency is imported as an axiom. Constructing the full GDL probability space in Lean and formally verifying the Python implementation are additional projects.
-
-## Source review
-
-The parent agent reviewed the genealogy, root certificate, and actual GDL argument. An independent agent reviewed `Probability.lean`, the continuous-time model, event density, weighted-loss estimate, finite-sample bound, and strong law. Their requested changes were incorporated: explicit actual-edge necessity, a corrected subset inclusion in the necessity proof, and separation of the process identities from numbered analytic claims. The source scan found no proof admissions or custom axioms outside the intentionally open Challenge.
+`checks/quintets.py` generates ranked histories and relabelings and checks the score using exact rational arithmetic. The optional replay compares the canonical coordinates to the stored topology permutations and calls the pinned scoring function on the clean and forced-cherry profiles. The DISCO replay tests distinct and repeated species labels and verifies the retained leaf sets and unrooted splits. It uses unrooted input with no stem on the Newick root. TreeSwift can attach a synthetic `ROOT` tip when a rooted input carries a stem length. The verification concerns the exact mathematical rules. It does not certify parsers, floating-point arithmetic or error handling.

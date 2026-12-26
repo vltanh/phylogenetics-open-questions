@@ -9,7 +9,7 @@ saturated noise.
 Take any binary backbone on `r ≥ 2` leaves and replace each leaf by a balanced
 four-leaf subtree. The resulting tree has `n = 4r` taxa. Supply one binary
 homoplasy-free character for **every internal split** (`n−3` characters), then
-append **three independent uniform random binary characters**. The draft proves
+append **three independent uniform random binary characters**. The result is
 
 \[
 \Pr(T\text{ is globally maximum-parsimonious})\le(255/256)^r\to0.
@@ -43,14 +43,13 @@ the score over the entire balanced rearrangement family in `O(r · columns)` tim
   [v0.4 metadata](lean/palomar/ScotlandNoise/formalization.yaml).
 - [Paper/Lean correspondence](docs/theorem-map.md),
   [literature and scope](docs/literature.md),
-  [verification record](docs/verification.md), and
   [exact independent checker](checks/verify.py).
 - [Observed-data local optimizer](checks/repair.py), a reference Python program
   returning the chosen pairings and an exact score-improvement certificate.
 
 ## Scope and verification
 
-The Lean draft models actual binary trees, Fitch messages, all same-leaf-multiset
+The Lean development models actual binary trees, Fitch messages, all same-leaf-multiset
 competitors, explicit binary characters, and the uniform finite noise space. It
 proves the more general canonical-signal theorem with arbitrary characters that
 are constant within each quartet. Choosing the macro characters to be all
@@ -59,11 +58,7 @@ internal-split signal. Classical Fitch correctness, binary tree edge counts, and
 the splits-equivalence interpretation are cited background and are not claimed
 as newly formalized graph theorems.
 
-**Source-reviewed, uncompiled draft.** No Lean build, kernel axiom audit,
-Comparator run or NanoDa execution has been performed. No Palomar submission or
-acceptance is claimed. Proof libraries and the Solution contain no intended
-holes or added axioms; only the independent Challenge has deliberate theorem
-placeholders. The source checker matches all **20** target signatures exactly.
+**Verification status.** Lean, NanoDa and verified Con-Ron accepted all 20 targets under the pinned toolchain.
 
 The independent checker passed all 4096 local noise blocks, 2304 grafted score
 comparisons, 48 separate internal-state minimizations and four full-split graph
@@ -107,13 +102,12 @@ complete-signal example and returns an exact one-step improvement.
 It uses all columns, requires no hidden signal/noise partition, and is an
 independently checked reference program rather than Lean-extracted code.
 
-To perform the outstanding compilation and independent proof checks:
+Build the Lean project from its source directory.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/ScotlandNoise/comparator.json
 ```
 

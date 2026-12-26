@@ -1,8 +1,10 @@
 version: v0.4
 project:
   name: Local consensus from trinets of compressed 1-nested networks
-  description: Polynomial local network consensus preserving shared informative trinets,
-    with an exact minimum-information variant.
+  description: Least-rank admissibility, attainment in both variants, the disputed-cell
+    bound given invariant star status, the fixed score offset, conditional MinILC
+    equivalence, the unanimous recursion branch given uniqueness of restriction, and
+    the free-cell injection given a complete compatible coding.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -18,95 +20,85 @@ classification:
 sources:
 - title: Local consensus from trinets of compressed 1-nested networks
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Restriction lemma and Theorems 2 and 3.
 - title: Computing consensus networks for collections of 1-nested phylogenetic networks
   type: article
   id: doi:10.7155/jgaa.00633
   relationship: background
-  author_endorsement: not-contacted
-  note: Definitions and Section 6, p. 560.
+  location: Definition 2, Figure 4, Theorems 6 and 12, Lemma 21, and Section 6, p.
+    560
 - title: A classification of consensus methods for phylogenetics
   type: article
   id: doi:10.1090/dimacs/061/11
   relationship: background
-  author_endorsement: not-contacted
-  note: Section 2.3.1, BUILD local consensus.
+  location: Section 2.3.1, manuscript p. 8, and Appendix A
 - title: Inferring a tree from lowest common ancestors
   type: article
   id: doi:10.1137/0210030
   relationship: background
-  author_endorsement: not-contacted
-  note: Rooted triplet graph recurrence.
+  location: Rooted-triplet BUILD construction
 - title: Encoding and constructing 1-nested phylogenetic networks with trinets
   type: article
   id: doi:10.1007/s00453-012-9659-x
   relationship: background
-  author_endorsement: not-contacted
-  note: Definition 3.1, Lemma 3.2, Theorems 6.3 and 7.3.
+  location: Definition 3.1, Lemma 3.2 and Theorems 6.3 and 7.3
 - title: Minimal Phylogenetic Supertrees and Local Consensus Trees
   type: article
   id: doi:10.4230/LIPIcs.MFCS.2016.53
   relationship: background
-  author_endorsement: not-contacted
-  note: MinILC and Theorem 20.
-related_formalizations: []
+  location: Section 1.1, Corollary 10 and Theorem 20
 status:
-  scope: Eight uncompiled targets, all eight library proofs unfinished.
-  sorry_count: 8
-  sorry_in_definitions: 0
-  axioms: []
+  scope: Least-rank admissibility, attainment in both variants, the disputed-cell
+    bound given invariant star status, the fixed score offset, conditional MinILC
+    equivalence, the unanimous recursion branch given uniqueness of restriction, and
+    the free-cell injection given a complete compatible coding.
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+fidelity:
+  divergences: The model is the fully expanded rooted cactus. Restriction projectivity
+    and uniqueness, polynomial recursion existence and lock preservation, the BUILD
+    specialization, agreement of the tree feasibility predicates, complete trinet
+    coding, hardness and running time are manuscript scope.
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 family
-    framework: OpenAI Codex
-    tool_setup: A research agent studied the sources, constructed the algorithms,
-      and ran exhaustive small-network checks.
-fidelity:
-  divergences: The formal DAG is the canonical fully expanded representative. Local
-    consensus is a relation that retains medoid ties. The complexity arguments invoke
-    dense recognition and known tree hardness in the paper. The finite table target
-    gives the underlying injection modulo label-fixing isomorphism.
+    tool_setup: Pinned Lean, finite graph checks and Comparator.
 review:
   status: agent-reviewed
-  notes: Exhaustive four-taxon graph universe, 18096 projectivity cases, 325 independent
-    tree BUILD comparisons, 120 network profiles, and 40 exact MinILC profiles; static
-    verification only for Lean.
+  notes: The registered statements have kernel-checked proofs.
 alignment:
   namespace: TrinetLocalChallenge
   statements:
-  - source: Lemma 1, projection transitivity
-    lean: TrinetLocalChallenge.projection
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 2, local construction exists
-    lean: TrinetLocalChallenge.local_exists
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 2, source-class and unanimous trinet preservation
-    lean: TrinetLocalChallenge.local_preserves
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 2, unanimous profile
-    lean: TrinetLocalChallenge.local_unanimous
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 2, classical BUILD specialization
-    lean: TrinetLocalChallenge.tree_build
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, MinILC specialization
-    lean: TrinetLocalChallenge.minimum_tree
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, minimum score bounded by disputed cells
-    lean: TrinetLocalChallenge.bounded_extra
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
-  - source: Theorem 3, finite dense table certificate
-    lean: TrinetLocalChallenge.finite_tables
-    module: TrinetLocal.Solution
-    status: draft-uncompiled
+  - source: Theorem 2, branch selection under unanimous restriction
+    lean: TrinetLocalChallenge.unanimous_local
+    module: TrinetLocal.Results
+    status: verified
+  - source: Theorem 3, least-rank input is feasible
+    lean: TrinetLocalChallenge.input_admissible
+    module: TrinetLocal.Results
+    status: verified
+  - source: Theorem 3, minimum attained in both variants
+    lean: TrinetLocalChallenge.optimal_exists
+    module: TrinetLocal.Results
+    status: verified
+  - source: Theorem 3, extra score bound under invariant star status
+    lean: TrinetLocalChallenge.optimal_extras_le_disputed
+    module: TrinetLocal.Results
+    status: verified
+  - source: Theorem 3, additive score decomposition
+    lean: TrinetLocalChallenge.resolvedCount_eq_extras_add_locks
+    module: TrinetLocal.Results
+    status: verified
+  - source: Theorem 3, equality of minimizers under feasibility equivalence
+    lean: TrinetLocalChallenge.minimum_tree_of_feasible_equivalence
+    module: TrinetLocal.Results
+    status: verified
+  - source: Theorem 3, free-cell injection under a complete compatible coding
+    lean: TrinetLocalChallenge.finite_tables_of_encoding
+    module: TrinetLocal.Results
+    status: verified
+repository:
+  role: substantive-development

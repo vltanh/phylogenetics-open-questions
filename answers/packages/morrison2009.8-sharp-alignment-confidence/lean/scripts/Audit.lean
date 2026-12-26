@@ -1,0 +1,9 @@
+module
+import all AlignmentConfidence.Solution
+
+#print axioms AlignmentConfidence.grouped_partner_agreement
+#print axioms AlignmentConfidence.three_pair_interval
+#print axioms AlignmentConfidence.alignment_flow_representation
+#print axioms AlignmentConfidence.additive_arc_score
+#print axioms AlignmentConfidence.anchored_segment_interval
+#print axioms AlignmentConfidence.sharp_linear_range

@@ -1,9 +1,10 @@
 version: v0.4
 project:
   name: Persistent maximal degradation from a fixed GTM guide
-  description: Sharp n-4 two-block FN degradation and a forced wrong-guide fixed point under repeated
-    centroid decomposition, despite a perfect starting tree and exact constraint trees. Complete
-    source-reviewed Lean proof drafts; compilation and kernel verification have not been run.
+  description: A fixed guide can force every nontrivial split to be wrong at every positive iteration of GTM, even
+    from the true starting tree with exact subset trees. For $n=4k$ and $k\ge3$, the block orders $ABCD$ and $BDAC$
+    give normalized Robinson–Foulds error one under centroid decomposition with subset bound $k$. With two blocks
+    the sharp maximum is $n-4$ missing splits. The exact error is the sum of the two attachment-edge distances.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -17,14 +18,17 @@ classification:
   - 05C05
   - 92D15
 sources:
-- title: A fixed guide can maximally degrade iterative two-block GTM
+- title: Persistent maximal degradation from a fixed GTM guide
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
-  relationship: other
-  note: Accompanying research draft. The claimed contribution is sharp GTM degradation and persistent
-    centroid-iteration examples, not the previously published root-distance identity.
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean verifies the finite split identities, restrictions and diameter for two blocks. For four ordered blocks
+    it checks the segment sizes, centroid indices, prefix traces, absence of blending, disjoint internal splits
+    and persistent maximal error. The optimizer model allows any candidate family with the binary size bound containing
+    the admissible block concatenations. The graph interpretation of caterpillars, the pendant joins, the binary
+    edge count and published GTM optimality are mathematical inputs outside Lean.
 - title: Unblended disjoint tree merging using GTM improves species tree estimation
   authors:
   - Vladimir Smirnov
@@ -33,9 +37,8 @@ sources:
   type: article
   location: BMC Genomics 21(Suppl 2):235, 2020
   relationship: background
-  note: The Discussion asks the fixed-guide iteration question. Theorem 2 supplies GTM optimization
-    correctness, used when interpreting the formal exact-optimizer specification as native GTM. No
-    implementation is verified.
+  note: The Discussion asks the fixed-guide iteration question. Theorem 2 supplies GTM optimization correctness,
+    used when interpreting the formal exact-optimizer specification as native GTM. No implementation is verified.
   author_endorsement: not-contacted
 - title: 'Quintet Rooting: rooting species trees under the multi-species coalescent model'
   authors:
@@ -46,136 +49,262 @@ sources:
   type: article
   location: Bioinformatics 38(Suppl 1):i109-i117, 2022
   relationship: background
-  note: 'Supplementary Section S5 Lemma 1: clade distance equals twice root-edge distance. Credited
-    as prior work; the finite-set derivation in this package is provided for verification.'
+  note: Supplementary Section S5, Lemma 1 relates clade distance to twice the distance between root edges.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All new finite split-difference, restriction, cardinality, extremal-family, centroid and
-    iteration statements in the paper have complete proof-script drafts. Standard graph/split-hierarchy
-    correspondence, binary-tree edge count, and published GTM optimality are cited background. The
-    actual native GTM implementation, statistical estimation and graph-to-hierarchy conversion are
-    outside the Lean project. Lean compilation, kernel replay, executed axiom audit, Comparator and
-    NanoDa were not run.
+  scope: Lean verifies the finite split identities, restrictions and diameter for two blocks. For four ordered blocks
+    it checks the segment sizes, centroid indices, prefix traces, absence of blending, disjoint internal splits
+    and persistent maximal error. The optimizer model allows any candidate family with the binary size bound containing
+    the admissible block concatenations. The graph interpretation of caterpillars, the pendant joins, the binary
+    edge count and published GTM optimality are mathematical inputs outside Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  main_results:
+  - declaration: GuideDegradation.rootSides_sdiff
+    file: lean/GuideDegradation/Rooting.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.edgeLoss_formula
+    file: lean/GuideDegradation/Rooting.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.attachment_distance
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.merger_diameter
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.merge_restrict_left
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.merge_restrict_right
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.candidates_card
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.binary_degradation_bound
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.merge_centroid
+    file: lean/GuideDegradation/Merging.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.catEdges_hierarchy
+    file: lean/GuideDegradation/Caterpillar.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.catEdges_card
+    file: lean/GuideDegradation/Caterpillar.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.caterpillar_distance
+    file: lean/GuideDegradation/Caterpillar.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.sharp_degradation
+    file: lean/GuideDegradation/Caterpillar.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.centroid_step_singleton
+    file: lean/GuideDegradation/Iteration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.persistent_fixed_guide
+    file: lean/GuideDegradation/Iteration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.caterpillar_iterations
+    file: lean/GuideDegradation/Iteration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.extremalSequence_valid
+    file: lean/GuideDegradation/Iteration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.segment_size
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.spine_size
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.segment_is_block
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.forced_centroids
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.block_traces
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.no_blending
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.no_shared_split
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.full_loss
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.guide_selected
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.block_run_valid
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
+  - declaration: GuideDegradation.complete_degradation
+    file: lean/GuideDegradation/Four.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GuideDegradation/comparator.json
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: Parallel question selection; primary literature audit; direct mathematical derivation;
-      source-reviewed Lean drafts without compilation; independent literal-graph Python enumeration;
-      rendered LaTeX paper and deterministic archive.
-    prompting_notes: Choose an unworked theoretical supertree question, strengthen it toward the
-      original authors objective, and supply one separate paper/Lean/Palomar package.
-  notes: The user directed the work. No human proof review or external submission is claimed. Axiom
-    names list the permitted standard dependency basis; compiled transitive dependency audit is pending.
+    tool_setup: Lean, Mathlib, axiom collection, Comparator replay and independent tree and attachment checks.
 fidelity:
-  divergences: No mathematical target is weakened to a supplied FN certificate. Formal statements
-    use finite split hierarchies and exact optimizer specifications. The standard translation from
-    native graphs and the external GTM code are explicit interpretation boundaries. Root-distance
-    interpretation is credited background. The exploratory uniform-guide calculation is outside the
-    paper and target set.
+  divergences: Lean verifies the finite split identities, restrictions and diameter for two blocks. For four ordered
+    blocks it checks the segment sizes, centroid indices, prefix traces, absence of blending, disjoint internal
+    splits and persistent maximal error. The optimizer model allows any candidate family with the binary size bound
+    containing the admissible block concatenations. The graph interpretation of caterpillars, the pendant joins,
+    the binary edge count and published GTM optimality are mathematical inputs outside Lean.
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex research agent
-  - OpenAI Codex independent review agent
-  notes: Mathematical and source review by two separate agents plus independent literal-graph
-    checks. The second agent reviewed the paper and all five substantive Lean modules and found no
-    mathematical blocker. No Lean elaboration or human review. Exact target signatures and copied
-    definitions checked by sync_submission.py.
+  status: agent-reviewed
+  notes: The library and Solution pass the pinned Lake build and axiom audit. Comparator accepts the local exports
+    with the Lean kernel, NanoDa and verified con-ron. The proof map distinguishes the manuscript and computational
+    checks from the formal statements.
 alignment:
   namespace: GuideDegradationChallenge
-  proof_status: source-reviewed, uncompiled draft
   statements:
-  - source: 'Proposition 2.1: full literal split difference'
-    lean: GuideDegradationChallenge.rootSides_sdiff
-    library: GuideDegradation.rootSides_sdiff
-    module: GuideDegradation.Rooting
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Proposition 2.1: ancestor-incidence formula'
-    lean: GuideDegradationChallenge.edgeLoss_formula
-    library: GuideDegradation.edgeLoss_formula
-    module: GuideDegradation.Rooting
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Corollary 2.3: exact two-block FN'
-    lean: GuideDegradationChallenge.attachment_distance
-    library: GuideDegradation.attachment_distance
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Corollary 2.3: exact fixed-constraint diameter'
-    lean: GuideDegradationChallenge.merger_diameter
-    library: GuideDegradation.merger_diameter
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Proposition 2.2: left constraint recovery'
-    lean: GuideDegradationChallenge.merge_restrict_left
-    library: GuideDegradation.merge_restrict_left
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Proposition 2.2: right constraint recovery'
-    lean: GuideDegradationChallenge.merge_restrict_right
-    library: GuideDegradation.merge_restrict_right
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Proposition 2.2: distinct merger count'
-    lean: GuideDegradationChallenge.candidates_card
-    library: GuideDegradation.candidates_card
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 3.1: universal bound'
-    lean: GuideDegradationChallenge.binary_degradation_bound
-    library: GuideDegradation.binary_degradation_bound
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Lemma 4.1: unique centroid'
-    lean: GuideDegradationChallenge.merge_centroid
-    library: GuideDegradation.merge_centroid
-    module: GuideDegradation.Merging
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 3.1: literal caterpillar hierarchy'
-    lean: GuideDegradationChallenge.catEdges_hierarchy
-    library: GuideDegradation.catEdges_hierarchy
-    module: GuideDegradation.Caterpillar
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 3.1: binary cardinality'
-    lean: GuideDegradationChallenge.catEdges_card
-    library: GuideDegradation.catEdges_card
-    module: GuideDegradation.Caterpillar
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 3.1: endpoint distance'
-    lean: GuideDegradationChallenge.caterpillar_distance
-    library: GuideDegradation.caterpillar_distance
-    module: GuideDegradation.Caterpillar
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 3.1: attainment at every two block sizes'
-    lean: GuideDegradationChallenge.sharp_degradation
-    library: GuideDegradation.sharp_degradation
-    module: GuideDegradation.Caterpillar
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 4.2: unique step output'
-    lean: GuideDegradationChallenge.centroid_step_singleton
-    library: GuideDegradation.centroid_step_singleton
-    module: GuideDegradation.Iteration
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Theorem 4.2: every optimizer execution'
-    lean: GuideDegradationChallenge.persistent_fixed_guide
-    library: GuideDegradation.persistent_fixed_guide
-    module: GuideDegradation.Iteration
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Corollary 4.3: maximal error at every iterate'
-    lean: GuideDegradationChallenge.caterpillar_iterations
-    library: GuideDegradation.caterpillar_iterations
-    module: GuideDegradation.Iteration
-    proof_status: source-reviewed, uncompiled draft
-  - source: 'Corollary 4.3: explicit nonvacuous execution'
-    lean: GuideDegradationChallenge.extremalSequence_valid
-    library: GuideDegradation.extremalSequence_valid
-    module: GuideDegradation.Iteration
-    proof_status: source-reviewed, uncompiled draft
-acknowledgements: Lean 4, Mathlib and the cited phylogenetic literature.
+  - lean: GuideDegradationChallenge.rootSides_sdiff
+    source: Proposition 2.1, full literal split difference
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.edgeLoss_formula
+    source: Proposition 2.1, ancestor-incidence formula
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.attachment_distance
+    source: Corollary 2.3, exact two-block FN
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.merger_diameter
+    source: Corollary 2.3, exact fixed-constraint diameter
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.merge_restrict_left
+    source: Proposition 2.2, left constraint recovery
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.merge_restrict_right
+    source: Proposition 2.2, right constraint recovery
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.candidates_card
+    source: Proposition 2.2, distinct merger count
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.binary_degradation_bound
+    source: Theorem 3.1, universal bound
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.merge_centroid
+    source: Lemma 4.1, unique centroid
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.catEdges_hierarchy
+    source: Theorem 3.1, literal caterpillar hierarchy
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.catEdges_card
+    source: Theorem 3.1, binary cardinality
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.caterpillar_distance
+    source: Theorem 3.1, endpoint distance
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.sharp_degradation
+    source: Theorem 3.1, attainment at every two block sizes
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.centroid_step_singleton
+    source: Theorem 4.2, unique step output
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.persistent_fixed_guide
+    source: Theorem 4.2, every optimizer execution
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.caterpillar_iterations
+    source: Corollary 4.3, maximal error at every iterate
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.extremalSequence_valid
+    source: Corollary 4.3, explicit nonvacuous execution
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.segment_size
+    source: Theorem 5.1, sizes of half-open position intervals
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.spine_size
+    source: Theorem 5.1, distinct oriented split count
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.segment_is_block
+    source: Theorem 5.1, extraction of the prescribed blocks
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.forced_centroids
+    source: Theorem 5.1, unique balanced indices
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.block_traces
+    source: Theorem 5.1, restrictions to each block
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.no_blending
+    source: Theorem 5.1, at most one split block
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.no_shared_split
+    source: Theorem 5.1, disjoint internal split families
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.full_loss
+    source: Theorem 5.1, maximal loss in both directions
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.guide_selected
+    source: Theorem 5.1, uniqueness for every allowed candidate family
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.block_run_valid
+    source: Theorem 5.1, explicit execution
+    module: GuideDegradation.Solution
+    status: lean-verified
+  - lean: GuideDegradationChallenge.complete_degradation
+    source: Theorem 5.1, persistent complete degradation
+    module: GuideDegradation.Solution
+    status: lean-verified
+acknowledgements: Smirnov and Warnow posed the question. The proofs use Lean and Mathlib.

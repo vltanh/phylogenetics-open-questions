@@ -32,7 +32,7 @@ def rootContrast (π : κ → ℝ) (a : κ) (r : κ) : ℝ :=
 
 theorem rootContrast_mean (π : κ → ℝ) (hs : ∑ r, π r = 1) (a : κ) :
     ∑ r, π r * rootContrast π a r = 0 := by
-  simp [rootContrast, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul, hs]
+  simp [rootContrast, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hs]
 
 theorem rootContrast_abs (π : κ → ℝ) (hπ : ∀ a, 0 < π a)
     (hs : ∑ a, π a = 1) (a r : κ) : |rootContrast π a r| ≤ 1 := by
@@ -88,8 +88,8 @@ theorem perturb_good (π u : κ → ℝ) (v : ι → κ → ℝ)
         intro r _
         ring
       rw [hx, hu]
-      simp [Finset.sum_mul, hs]
-    · simp [perturb, hi, Finset.sum_mul, hs]
+      simp [← Finset.sum_mul, hs]
+    · simp [perturb, hi, ← Finset.sum_mul, hs]
 
 /-- Closed formula for every moment of a centered single-state indicator. -/
 theorem rootContrast_moment (π : κ → ℝ) (hs : ∑ r, π r = 1) (a : κ) (j : ℕ) :
@@ -101,7 +101,7 @@ theorem rootContrast_moment (π : κ → ℝ) (hs : ∑ r, π r = 1) (a : κ) (j
     linarith
   rw [moment, ← Finset.add_sum_erase (Finset.univ : Finset κ)
     (fun r => π r * rootContrast π a r ^ j) (Finset.mem_univ a)]
-  simp only [rootContrast, if_pos rfl, one_mul]
+  simp only [rootContrast, ↓reduceIte, one_mul]
   have he : (∑ r ∈ (Finset.univ : Finset κ).erase a,
       π r * ((if r = a then (1 : ℝ) else 0) - π a) ^ j) =
       (1 - π a) * (-π a) ^ j := by

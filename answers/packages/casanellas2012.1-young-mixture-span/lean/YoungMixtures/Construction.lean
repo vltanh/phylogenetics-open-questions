@@ -18,7 +18,9 @@ theorem uniform_total [Nonempty B] : ∑ b : B, (uniform b : K) = 1 := by
   simp [uniform, h]
 
 theorem uniform_invariant (G : Subgroup (Equiv.Perm B)) :
-    VectorInvariant G (uniform : B → K) := by intros; rfl
+    VectorInvariant G (uniform : B → K) := by
+  intro g hg b
+  rfl
 
 theorem colorUniform_total (color : B → C) (b : B) :
     ∑ s, (colorUniform color b s : K) = 1 := by
@@ -131,10 +133,10 @@ theorem cloneModel_spectrum (color : B → C) (b : B) (x : I → B) :
     (cloneModel (I := I) (K := K) color b).spectrum x =
       (1 / (colorSize color b : K)) * clusterFlag color b x := by
   let i₀ : I := Classical.choice inferInstance
-  change (Classical.choose (exists_copy_tree I)).distribution
-    (Classical.choice (Classical.choose_spec (exists_copy_tree I)).1)
-    (colorUniform color b) _ x = _
-  rw [copy_distribution _ _ _ x i₀]
+  let T := Classical.choose (exists_copy_tree I)
+  let e : T.Leaves ≃ I := Classical.choice (Classical.choose_spec (exists_copy_tree I)).1
+  change T.distribution e (colorUniform color b) T.identityParams x = _
+  rw [copy_distribution T e _ x i₀]
   by_cases hx : ∀ i, x i = x i₀
   · have heq : ∀ i j, x i = x j := fun i j => (hx i).trans (hx j).symm
     have hc : (∀ i, color (x i) = color b) ↔ color (x i₀) = color b :=
@@ -226,7 +228,7 @@ instance fiberNonempty (w : I → B) (b : Used w) : Nonempty (Fiber w b) := by
   exact ⟨⟨i,hi⟩⟩
 
 def fiberLabels (w : I → B) : (Sigma (Fiber w)) ≃ I :=
-  Equiv.sigmaSubtypeFiberEquiv w (Set.range w) (fun i => ⟨i,rfl⟩)
+  Equiv.sigmaSubtypeFiberEquiv w (fun b => b ∈ Set.range w) (fun i => ⟨i,rfl⟩)
 
 def flagScale (color : B → C) (w : I → B) : K :=
   ∏ b : Used w, 1 / (colorSize color b.val : K)
@@ -261,16 +263,32 @@ theorem clusters_iff_pattern (color : B → C) (w x : I → B) :
       exact he _ _ (i.property.trans j.property.symm)
 
 theorem flagModel_spectrum (color : B → C) (w : I → B) :
-    (flagModel (K := K) color w).spectrum = flagScale color w • flag color (pattern color w) := by
+    (flagModel (K := K) color w).spectrum =
+      (flagScale color w : K) • flag color (pattern color w) := by
   funext x
   rw [flagModel, Model.relabel_spectrum, Model.product_spectrum]
   simp_rw [cloneModel_spectrum]
   rw [Finset.prod_mul_distrib]
-  change flagScale color w * (∏ b : Used w,
-    if (∀ i : Fiber w b, color (x i.val) = color b.val) ∧
-       (∀ i j : Fiber w b, x i.val = x j.val) then (1 : K) else 0) = _
-  rw [prod_indicator, clusters_iff_pattern]
-  rfl
+  let P (b : Used w) :=
+    (∀ i : Fiber w b, color (x i.val) = color b.val) ∧
+      (∀ i j : Fiber w b, x i.val = x j.val)
+  change (flagScale color w : K) * (∏ b : Used w, if P b then (1 : K) else 0) =
+    (flagScale color w : K) * flag color (pattern color w) x
+  have eqPattern : (∀ b, P b) ↔ pattern color w ≤ pattern color x :=
+    clusters_iff_pattern color w x
+  congr 1
+  by_cases hp : pattern color w ≤ pattern color x
+  · have hc := eqPattern.mpr hp
+    calc
+      _ = ∏ _b : Used w, (1 : K) := Finset.prod_congr rfl (fun b _ => ite_eq_left (hc b))
+      _ = 1 := Finset.prod_const_one
+      _ = _ := by simp [flag, hp]
+  · obtain ⟨b, hb⟩ := not_forall.mp (fun h => hp (eqPattern.mp h))
+    trans (0 : K)
+    · apply Finset.prod_eq_zero (Finset.mem_univ b)
+      exact ite_eq_right hb
+    · simp [flag, hp]
+
 
 theorem flagModel_nonnegative (color : B → C) (w : I → B) :
     (flagModel (K := ℝ) color w).Nonnegative :=
@@ -290,7 +308,7 @@ theorem flags_mem_mixtureSpan (color : B → C) (p : Pattern (I := I) color) :
   rw [flagModel_spectrum] at h
   have hh := (mixtureSpan (I := I) (K := K) (youngGroup color)).smul_mem
     (flagScale color w)⁻¹ h
-  simpa only [smul_smul, inv_mul_cancel₀ (flagScale_ne_zero color w), one_smul] using hh
+  simpa only [smul_smul, inv_mul_cancel₀ (flagScale_ne_zero (K := K) color w), one_smul] using hh
 
 /-- Every colored flag is a nonzero multiple of an actual normalized tree spectrum. -/
 theorem flag_realized (color : B → C) (p : Pattern (I := I) color) :

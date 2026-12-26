@@ -53,7 +53,7 @@ theorem nonnegative_cauchy_linear (g : ℝ → ℝ) (hzero : g 0 = 0)
     0 ≤ g 1 ∧ ∀ x, 0 ≤ x → g x = g 1*x := by
   have hnonneg : ∀ x, 0 ≤ x → 0 ≤ g x := by
     intro x hx
-    have h := hmono (show (0 : ℝ) ∈ Ici 0 from le_rfl) hx hx
+    have h := hmono (show (0 : ℝ) ∈ Ici 0 from Set.mem_Ici.mpr (le_refl (0 : ℝ))) hx hx
     simpa only [hzero] using h
   let F : ℝ →+ ℝ := {
     toFun := oddExtension g

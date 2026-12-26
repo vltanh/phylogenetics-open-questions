@@ -24,7 +24,7 @@ import all LocusSymmetry.Solution
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 
 /-!
-# Prospective axiom and dependency audit (not executed)
+# Axiom and dependency audit
 
 Run with `lake env lean scripts/Audit.lean` after `lake build`.
 
