@@ -1,0 +1,373 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{d^-}
+\newcommand{\out}{d^+}
+\newcommand{\cardof}[2]{#1_{#2}}
+\newcommand{\Iso}{\cong}
+\title{Three raw leaf cards reconstruct\\directed phylogenetic networks}
+\author{The-Anh Vu-Le\\[2pt]\small Research and formal draft developed with OpenAI Codex}
+\date{29 November 2026\\[3pt]\small Claimed result under an explicit raw-deletion convention}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+We consider finite acyclic directed multigraphs whose sinks are distinct labelled leaves of
+indegree one, with no internal vertex of indegree and outdegree one. A raw leaf card deletes
+one labelled leaf and suppresses directed $(1,1)$ vertices. Unlabelled sinks, unary roots,
+and parallel arcs are retained. For at least four leaves, we prove that a suitable set of
+at most three cards determines the whole graph, without bounds on degrees, reticulation,
+or level. The proof applies even with multiple sources. A leaf with a parent of outdegree
+one gives a determining single card. Otherwise two witness cards identify a true sibling
+pair and decide how to reverse deletion in a third card. This addresses an explicit raw
+directed version of the question discussed by van Iersel and Moulton (2018); it does not
+apply to pruned subnet restriction, whose nonuniqueness was established by Huber et al.
+The accompanying Lean draft follows the proof from finite graph definitions and has
+been source-reviewed, but has not been compiled or checked by Lean's kernel.
+\end{abstract}
+
+\section{Result and scope}
+
+Let $X$ be a finite set of taxon labels. A \emph{valid diagram} consists of a finite set
+$V$ of internal vertices, disjoint from $X$, and directed arcs on $V\sqcup X$, allowing
+parallel arcs between internal vertices, subject to the following conditions. Every
+$x\in X$ is a sink with exactly one incoming arc, whose tail we denote by $p(x)\in V$.
+Every internal vertex has positive outdegree. No internal vertex has both indegree
+one and outdegree one. Finally, the directed graph is acyclic. Indegrees and outdegrees
+count arc multiplicity. There may be more than one source; requiring a unique source
+specializes the result to rooted diagrams.
+
+For $x\in X$, the \emph{raw card} $G_x$ is obtained by deleting $x$ and its incoming
+arc and suppressing any internal vertex with indegree and outdegree one. Suppression
+replaces the two arcs through such a vertex by one directed arc. Parallel arcs are not
+merged. Unlabelled sinks are not pruned, and sources of outdegree one are not removed.
+The cards need not themselves be valid diagrams. An isomorphism preserves directions,
+arc multiplicities, and each surviving leaf label. A set $D\subseteq X$ \emph{determines}
+$G$ if every valid diagram $H$ on $X$ with $H_x\Iso G_x$ for all $x\in D$ satisfies
+$H\Iso G$. The competing diagram has no imposed bound on its size or degrees.
+
+\begin{theorem}\label{thm:three}
+Every valid diagram with at least four labelled leaves has a determining set of
+at most three raw leaf cards.
+\end{theorem}
+
+\begin{corollary}\label{cor:deck}
+If valid diagrams $G,H$ have the same leaf set $X$, with $|X|\ge4$, and
+$G_x\Iso H_x$ for every $x\in X$, then $G\Iso H$.
+\end{corollary}
+
+The conclusion includes all rooted diagrams satisfying these hypotheses, and allows
+arbitrary internal indegree and outdegree, including vertices that both merge and branch.
+There is no assumption of being binary, tree-child, recoverable, or of bounded level.
+We do not assert that three cards are necessary, or settle orders below four.
+
+\paragraph{Which reconstruction question?}
+Section 10 of van Iersel and Moulton~\cite{vIM18} asks about directed leaf reconstruction,
+but does not specify a complete directed deletion convention. Their Section 3 uses raw
+deletion in the undirected setting, while Section 8 studies a separately cleaned deck.
+Huber et al.~\cite{HIMW15} prove nonuniqueness for a different observation: pruned induced
+subnets. That restriction discards material outside the paths to retained taxa and performs
+further cleanup. Erd\H{o}s et al.~\cite[Section 2.1]{EIJ19} explicitly explain why these
+rooted counterexamples do not immediately transfer to raw deletion: pruning can remove
+many vertices, whereas raw leaf deletion is local. Our theorem resolves the explicit
+raw directed model above. It neither contradicts their pruned-subnet result nor identifies
+the two conventions. Indegree one at labelled leaves is also part of our theorem.
+
+\section{Local deletion and terminal vertices}
+
+Write $\ind_G(v)$ and $\out_G(v)$ for the degrees of an internal vertex $v$.
+Deleting $x$ suppresses its parent precisely when
+\begin{equation}\label{eq:suppress}
+ \ind_G(p(x))=1 \quad\hbox{and}\quad \out_G(p(x))=2.
+\end{equation}
+Indeed only $p(x)$ loses an outgoing arc when the leaf is removed.
+
+\begin{lemma}\label{lem:degrees}
+If no suppression occurs in $G_x$, its internal vertex set is $V$, and
+\[
+ \ind_{G_x}(v)=\ind_G(v),\qquad
+ \out_{G_x}(v)+\mathbf1_{\{v=p(x)\}}=\out_G(v).
+\]
+If suppression occurs, its internal vertex set is $V\setminus\{p(x)\}$; for every
+remaining internal vertex $v$, both degrees equal their degrees in $G$.
+In either case, $G_x$ has no internal vertex of indegree and outdegree one.
+\end{lemma}
+
+\begin{proof}
+The first identities count the deleted arc. In the second case let $q$ be the
+unique parent of $p(x)$. After deletion, $p(x)$ has a unique outgoing arc, to a
+vertex $t$ or another labelled leaf. Suppression replaces $q\to p(x)\to t$ by
+$q\to t$. The outdegree of $q$ and the indegree of $t$ are unchanged, even if an
+arc $q\to t$ already exists, since multiplicities are retained. All other remaining
+degrees are unchanged. Acyclicity ensures $q\ne p(x)$ and prevents a loop in this
+replacement. In the first case a newly formed $(1,1)$ vertex could only be $p(x)$,
+and that is exactly condition~\eqref{eq:suppress}, excluded by the case assumption.
+In the second case the original exclusion of $(1,1)$ vertices applies. Thus the
+one local suppression completes the prescribed operation.
+\end{proof}
+
+Call distinct leaves $x,y$ \emph{siblings} if $p(x)=p(y)$. We do not require their
+common parent to have any specified degree.
+
+\begin{lemma}\label{lem:terminal}
+A valid diagram with at least one labelled leaf has either a leaf whose parent has outdegree one or a
+pair of sibling leaves.
+\end{lemma}
+
+\begin{proof}
+Choose an internal vertex $p$ of greatest height in a topological ordering.
+There is an internal vertex because every leaf has an internal parent. No arc
+from $p$ can end at an internal vertex: that vertex would have greater height.
+The positive outdegree of $p$ therefore counts its labelled leaf children.
+There is either one such child or at least two.
+\end{proof}
+
+\section{Recognizing a sibling pair and its parent degree}
+
+For two retained labels, parent equality is visible inside an individual card:
+it requires no matching of internal vertices between different cards.
+
+\begin{lemma}\label{lem:siblings}
+A genuine sibling pair $x,y$ remains a sibling pair in every card $G_z$ with
+$z\notin\{x,y\}$. A pair that is not a sibling pair in $G$ can be a sibling pair
+in at most one such card. Consequently, if $x,y$ are siblings in both $G_z$
+and $G_w$, where $x,y,z,w$ are distinct, then they are siblings in $G$.
+\end{lemma}
+
+\begin{proof}
+For a genuine pair, its parent cannot be suppressed when deleting $z$: if $z$
+also has that parent, the parent has at least three children, contrary to
+condition~\eqref{eq:suppress}. Thus the parent and its two leaf arcs survive.
+
+Now suppose $p(x)\ne p(y)$ but the pair becomes siblings in $G_z$. There must
+be a suppression, and its vertex must be one of $p(x),p(y)$. More precisely,
+one of the following holds:
+\[
+ \begin{array}{ll}
+ p(z)=p(x), & \text{the unique parent of }p(x)\text{ is }p(y),\\
+ p(z)=p(y), & \text{the unique parent of }p(y)\text{ is }p(x).
+ \end{array}
+\]
+There are no other possibilities, because the suppression redirects only arcs
+whose tail is the suppressed vertex. If another distinct leaf $w$ creates the
+pair in the first orientation as well, then $p(x)$ has the three leaf children
+$x,z,w$, contradicting its outdegree two. The same argument applies twice in the
+second orientation. Opposite orientations give arcs in both directions between
+$p(x)$ and $p(y)$, contradicting acyclicity. This proves uniqueness of the
+exceptional card, and hence the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:detect}
+Let $x,y,z,w$ be distinct leaves with $p(x)=p(y)=p$. In each of $G_z,G_w$, the
+common parent of $x,y$ is the retained vertex $p$. Deletion of $x$ suppresses $p$
+if and only if
+\begin{equation}\label{eq:detect}
+ \ind_{G_z}(p)=1,\qquad
+ \out_{G_z}(p)=2,\qquad
+ \out_{G_w}(p)=2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The survival statement was proved in Lemma~\ref{lem:siblings}. By
+Lemma~\ref{lem:degrees}, its indegree is unchanged in both cards, and
+\[
+ \out_{G_z}(p)+\mathbf1_{\{p(z)=p\}}=\out_G(p),\qquad
+ \out_{G_w}(p)+\mathbf1_{\{p(w)=p\}}=\out_G(p).
+\]
+These formulas also apply when deletion suppresses a different parent, because
+then the indicators vanish and all remaining degrees are unchanged.
+If~\eqref{eq:suppress} holds for $x$, neither $z$ nor $w$ can be a third child
+of $p$, so~\eqref{eq:detect} follows. Conversely suppose~\eqref{eq:detect}.
+The original indegree is one. If either $z$ or $w$ does not have parent $p$,
+the corresponding equation gives $\out_G(p)=2$. If both have parent $p$,
+the four distinct children $x,y,z,w$ force $\out_G(p)\ge4$, while either
+equation gives $\out_G(p)=3$, a contradiction. Thus the original outdegree
+is two, which proves~\eqref{eq:suppress}.
+\end{proof}
+
+\section{Inverting a determining card}
+
+\begin{proposition}\label{prop:one}
+If a leaf $x$ has a parent of outdegree one, then $\{x\}$ determines $G$.
+The inverse attaches $x$ to the unique unlabelled sink of $G_x$.
+\end{proposition}
+
+\begin{proof}
+Deletion of $x$ does not suppress its parent, since its original outdegree is
+one. That parent becomes an unlabelled sink; every other internal vertex still
+has positive outdegree. Conversely, for any valid diagram $H$, an internal sink
+in $H_x$ cannot arise in the suppression case, by Lemma~\ref{lem:degrees}.
+In the nonsuppression case it must be $p_H(x)$ and its original outdegree must
+have been one. Hence an isomorphism $G_x\Iso H_x$ matches these unique sinks.
+Adding the labelled leaf $x$ with its one incoming arc extends this isomorphism
+to $G\Iso H$.
+\end{proof}
+
+\begin{proposition}\label{prop:three}
+If $x,y$ are sibling leaves and $z,w$ are any two distinct leaves outside
+$\{x,y\}$, then the set $\{x,z,w\}$ determines $G$.
+\end{proposition}
+
+\begin{proof}
+Let $H$ be a valid diagram on the same labels with the three indicated cards
+isomorphic to those of $G$. In $H_z$ and $H_w$, the leaves $x,y$ are siblings,
+since this property is preserved by label-preserving isomorphism.
+Lemma~\ref{lem:siblings} therefore makes them siblings in $H$ itself.
+The two witness-card isomorphisms map the common parent in each card to its
+counterpart, preserving both degrees. Lemma~\ref{lem:detect} shows that
+deleting $x$ suppresses its common parent in $G$ if and only if it does so in $H$.
+
+If neither parent is suppressed, its identity is visible as the parent of $y$
+in $G_x$ or $H_x$. Attach $x$ to this vertex, and an isomorphism of these cards
+extends to the originals.
+
+If both parents are suppressed, each original parent has indegree one and
+exactly the two leaf children $x,y$. The inverse in either card subdivides the
+unique incoming arc of $y$ by one new vertex and attaches $x$ to that vertex.
+There are no other arcs incident from this new parent: its original outdegree
+was two. The isomorphism of the cards maps the parent of $y$ to the parent of
+$y$ and extends by matching the newly inserted vertices. It therefore again
+gives an isomorphism of the original diagrams.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three}]
+Apply Lemma~\ref{lem:terminal}. The outdegree-one alternative gives the
+determining singleton of Proposition~\ref{prop:one}. In the other alternative,
+choose sibling leaves $x,y$. Since $|X|\ge4$, there are two distinct labels
+$z,w$ outside this pair. Proposition~\ref{prop:three} supplies the determining
+set $\{x,z,w\}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:deck}]
+A full matching deck contains the determining set supplied by
+Theorem~\ref{thm:three}.
+\end{proof}
+
+\section{A decoder and independent finite checks}
+
+The proof gives the following decoder for an input known to be a raw deck of
+a valid diagram on at least four labels. First inspect its cards for an
+unlabelled sink. If one is present, attach the missing label there.
+Otherwise enumerate the pairs of leaves sharing a parent in each card, storing
+up to two distinct witnessing missing labels per pair. Lemmas~\ref{lem:terminal}
+and~\ref{lem:siblings} ensure that some pair has two witnesses. For such a pair
+$x,y$ with witnesses $z,w$, evaluate~\eqref{eq:detect} using the common parent
+in each witness card. Copy $G_x$, and either attach $x$ to the parent of $y$,
+or subdivide the incoming arc of $y$ and attach $x$ to the new vertex,
+according to the suppression test.
+
+This algorithm uses only within-card adjacency, degrees and labels; it makes
+no calls to a graph-isomorphism algorithm. With indexed vertices and labels,
+degree calculation and scanning cost $O(L)$, where $L$ is the total encoded
+size of the input cards, counting arcs with multiplicity. At most
+$n\binom{n-1}{2}=O(n^3)$ pair occurrences are generated for $n=|X|$.
+A table indexed by leaf pairs therefore gives time $O(L+n^3)$ and space
+$O(L+n^2)$ when the input is retained. These implementation bounds and the
+executable decoder are explanatory consequences of the reconstruction proof,
+not additional Lean theorem targets. The decoder assumes consistent input;
+we do not claim an efficient arbitrary-deck recognition procedure.
+
+The standard-library Python program \texttt{checks/raw\_decks.py} implements
+the decoder. Its test harness compares the algebraic card operation with a
+separate graph operation that literally deletes the leaf, then repeatedly
+suppresses $(1,1)$ vertices. Every test card is independently renamed before
+decoding. An independent exhaustive isomorphism search checks the reconstructed
+output against the original, using colour refinement only to prune that search.
+
+The recorded run has 6,542 valid-diagram round trips, including 4,228 one-card
+recoveries and 2,314 sibling recoveries. It checks 27,878 literal cards,
+47,031 sibling conditions and 26,527 suppression decisions. The families
+exhaust all forward-oriented simple cores of sizes up to four on four labels,
+up to three on five labels, and cores with multiplicities at most two up to
+size three on four labels, followed by 200 seeded larger cases. These counts
+are test instances, not nonisomorphic graphs. Finite tests do not establish
+the unbounded theorem; their purpose is to check the model and decoder
+independently of the written proof.
+
+\section{Formal draft and research status}
+
+The Lean model stores internal vertices and labels as separate finite sets of
+natural numbers. Internal incoming arcs are multisets of parent names, so
+multiplicity is literal. The leaf-parent function enforces one incoming arc
+per label. Validity states support, absence of internal sinks and $(1,1)$
+vertices, and the existence of a strictly increasing topological height.
+Thus acyclicity is a graph hypothesis, not a reconstruction assumption.
+The card definition deletes a label and performs exactly the local
+suppression in Lemma~\ref{lem:degrees}. Isomorphism is a permutation of
+internal names preserving the actual parent multisets and leaf labels.
+The proofs below follow the corresponding arguments of this paper.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{RawDeck}\\
+\midrule
+Theorem~\ref{thm:three} & \texttt{three\_card\_reconstruction}\\
+Corollary~\ref{cor:deck} & \texttt{full\_deck\_reconstruction}\\
+Lemma~\ref{lem:degrees} & \texttt{indegree\_card}, \texttt{outdegree\_nonsuppress},
+\texttt{outdegree\_suppress}, \texttt{card\_no\_unary}\\
+Lemma~\ref{lem:terminal} & \texttt{terminal\_alternative}\\
+Lemma~\ref{lem:siblings} & \texttt{siblings\_survive}, \texttt{false\_sibling\_unique},
+\texttt{two\_cards\_recognize}\\
+Lemma~\ref{lem:detect} & \texttt{witness\_degrees}, \texttt{detect\_suppression}\\
+Proposition~\ref{prop:one} & \texttt{card\_sink\_only}, \texttt{one\_card\_determines}\\
+Proposition~\ref{prop:three} & \texttt{lift\_retained}, \texttt{lift\_suppressed},
+\texttt{sibling\_three\_cards}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof library and Solution contain no intentional admissions or custom
+axioms. The independent Palomar Challenge copies the finite-graph definitions
+and uses intentional placeholders only for its theorem targets. Its statements
+and the Solution statements are checked textually. All Lean files are
+source-reviewed drafts: compilation, kernel replay, axiom-dependency checking,
+Comparator and NanoDa have \emph{not} been executed. We therefore report this
+as a claimed mathematical result with an uncompiled formal draft, not a
+machine-verified theorem.
+
+The repository audit found no prior approach to this exact directed raw-deck
+question among the inspected main tree, 307 visible branches, 285 open or closed
+pull requests and relevant research ledgers. Primary-source searches did not
+locate the present argument. The audit, its limits, and the already answered
+pruned-subnet variant are recorded in \texttt{docs/SOURCES.md}. Research
+priority remains subject to further review.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the research. OpenAI Codex developed the argument,
+formal draft, manuscript and computational checks, with parallel agent review.
+No independent human review or external Palomar acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{vIM18}
+L.~van Iersel and V.~Moulton,
+\emph{Leaf-Reconstructibility of Phylogenetic Networks},
+SIAM Journal on Discrete Mathematics \textbf{32} (2018), 2047--2066.
+\href{https://doi.org/10.1137/17M1111930}{doi:10.1137/17M1111930}.
+
+\bibitem{HIMW15}
+K.~T.~Huber, L.~van Iersel, V.~Moulton and T.~Wu,
+\emph{How Much Information Is Needed to Infer Reticulate Evolutionary Histories?},
+Systematic Biology \textbf{64} (2015), 102--111.
+Published online in 2014.
+\href{https://doi.org/10.1093/sysbio/syu076}{doi:10.1093/sysbio/syu076}.
+
+\bibitem{EIJ19}
+P.~L.~Erd\H{o}s, L.~van Iersel and M.~Jones,
+\emph{Not all phylogenetic networks are leaf-reconstructible},
+Journal of Mathematical Biology \textbf{79} (2019), 1623--1638.
+\href{https://doi.org/10.1007/s00285-019-01405-9}{doi:10.1007/s00285-019-01405-9}.
+\end{thebibliography}
+\end{document}
+
