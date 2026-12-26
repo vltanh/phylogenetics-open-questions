@@ -14,7 +14,7 @@ def subsets(nodes):
 def verify_graph(nodes, weight, threshold):
     def cuts(group):
         return [(part, sum(weight[u, v] for u in part for v in group - part))
-                for part in subsets(group) if part != group and min(group) in part]
+                for part in subsets(group) if part != group]
 
     @cache
     def outputs(group):
@@ -22,7 +22,7 @@ def verify_graph(nodes, weight, threshold):
         minimum = min((val for _, val in proposed), default=threshold + 1)
         if minimum > threshold:
             return {frozenset([group])}
-        return {left | right for side, cost in proposed if cost == minimum
+        return {left | right for side, cost in proposed if cost <= threshold
                 for left in outputs(side) for right in outputs(group - side)}
 
     accepted = [group for group in subsets(nodes)
@@ -74,7 +74,42 @@ def verify_ari(n):
     return count
 
 
+def check_cut_boundaries():
+    # Ordering the magnitudes fixes the sign of each pair sum from its larger term.
+    samples = list(product((-1, 1), repeat=3))
+    failures = sum(all(s[i] * 2**i + s[j] * 2**j > 0
+                       for i, j in combinations(range(3), 2)) for s in samples)
+    assert Q(failures, len(samples)) == Q(1, 4)
+
+    # Check the rounded tail constant using a binomial recurrence in log space.
+    from math import exp, floor, lgamma, log1p, pi, sqrt
+    c = 1.0
+    lo, hi = 1.0, 5.0
+    for _ in range(65):
+        a = (lo + hi) / 2
+        if a - c + c * log(c / a) > 1:
+            hi = a
+        else:
+            lo = a
+    for shift in (-1, 0, 1):
+        L = 600
+        inv = exp(-L)
+        t = c * L + log(L) / (2 * log(a / c))
+        k = floor(t) + shift
+        p = a * L * inv
+        scaled = exp(L + k * log(a * L) - lgamma(k + 1)
+                     + sum(log1p(-j * inv) for j in range(1, k + 1))
+                     + (1 / inv - 1 - k) * log1p(-p))
+        total = scaled
+        for j in range(k, 0, -1):
+            scaled *= j * (1 - p) / ((1 - j * inv) * a * L)
+            total += scaled
+        predicted = a / (a - c) * (a / c) ** (k - t) / sqrt(2 * pi * c)
+        assert abs(total / predicted - 1) < 0.02
+
+
 def main():
+    check_cut_boundaries()
     graphs = 0
     for n in range(2, 5):
         nodes = frozenset(range(n))
@@ -85,6 +120,11 @@ def main():
             for threshold in range(4):
                 verify_graph(nodes, weight, threshold)
                 graphs += 1
+    vertices = frozenset(range(3))
+    arcs = [(u, v) for u in vertices for v in vertices if u != v]
+    for values in product(range(3), repeat=len(arcs)):
+        for threshold in range(4):
+            verify_graph(vertices, dict(zip(arcs, values)), threshold)
     checks = sum(verify_ari(n) for n in range(3, 6))
     c = 1 / log(10)
     rate = lambda a: a - c + c * log(c / a)
