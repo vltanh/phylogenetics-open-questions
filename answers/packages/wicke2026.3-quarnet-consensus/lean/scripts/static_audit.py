@@ -28,11 +28,14 @@ def main():
     for path in library + [solution]:
         text = package.uncomment(path.read_text())
         assert not forbidden.search(text), f"admission/unchecked construct: {path}"
-        for module in re.findall(r"^import\s+([\w.]+)", text, re.M):
+        for module in re.findall(r"^(?:public )?import\s+([\w.]+)", text, re.M):
             if module.startswith("GallConsensus."):
                 assert (root / (module.replace(".", "/") + ".lean")).is_file(), module
     challenge_text = package.uncomment(challenge.read_text())
-    assert re.findall(r"^import\s+([\w.]+)", challenge_text, re.M) == ["Mathlib"]
+    assert re.findall(r"^(?:public )?import\s+([\w.]+)", challenge_text, re.M) == [
+        "GallConsensus.WordDefs", "GallConsensus.TaxonDefs", "GallConsensus.SliceDefs"]
+    for path in library:
+        assert f"import all GallConsensus.{path.stem}\n" in (root/"scripts/Audit.lean").read_text()
     assert len(re.findall(r"\bsorry\b", challenge_text)) == len(package.TARGETS)
     assert "Challenge" not in package.uncomment(solution.read_text()).split("\n", 1)[0]
     config = json.loads((package.OUT / "comparator.json").read_text())
@@ -57,7 +60,7 @@ def main():
     report = {
         "status": "source and package checks passed",
         "proof_modules": len(library),
-        "source_theorems": sum(d["kind"] == "theorem" for d in package.declarations().values()),
+        "source_theorems": sum(len(re.findall(r"^(?:private )?theorem ", package.uncomment(p.read_text()), re.M)) for p in library),
         "challenge_targets": len(package.TARGETS),
         "proof_admissions": 0,
         "custom_axiom_declarations": 0,

@@ -1,4 +1,8 @@
-import GallConsensus.Defs
+module
+
+public import GallConsensus.Defs
+
+@[expose] public section
 
 namespace GallConsensus
 open Finset
@@ -47,7 +51,7 @@ theorem best_le_route (step : Finset α → α → ℕ) (fuel : ℕ) (S R : Fins
             omega
           have low := ih (insert x S) (R.erase x) xs ht small
           have choose := inf'_le (fun y => step S y + best step k (insert y S) (R.erase y)) hx
-          simp only [best, dif_pos nh, routeCost]
+          simp only [best, dite_eq_left nh, routeCost]
           exact le_trans choose (Nat.add_le_add_left low _)
 
 theorem best_attained (step : Finset α → α → ℕ) (fuel : ℕ) (S R : Finset α)
@@ -68,7 +72,7 @@ theorem best_attained (step : Finset α → α → ℕ) (fuel : ℕ) (S R : Fins
           omega
         obtain ⟨xs, hs, hv⟩ := ih (insert x S) (R.erase x) small
         refine ⟨x :: xs, Completion.cons hx hs, ?_⟩
-        simp only [best, dif_pos nh, routeCost, hv]
+        simp only [best, dite_eq_left nh, routeCost, hv]
         exact chosen.symm
       · have hr : R = ∅ := not_nonempty_iff_eq_empty.mp nh
         subst R
@@ -86,6 +90,6 @@ theorem exact_optimum (step : Finset α → α → ℕ) (U : Finset α) :
   rw [hv]
   exact best_le_route step U.card ∅ U ys complete le_rfl
 
-theorem state_count (U : Finset α) : U.powerset.card = 2 ^ U.card := by simp
+theorem state_count {α : Type*} [DecidableEq α] (U : Finset α) : U.powerset.card = 2 ^ U.card := by simp
 
 end GallConsensus

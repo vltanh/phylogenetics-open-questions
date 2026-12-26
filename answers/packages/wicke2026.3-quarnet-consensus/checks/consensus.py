@@ -99,7 +99,7 @@ def solve_rows(ports, rows, fixed=0):
         if type(weight) is not int or weight < 0:
             raise ValueError("Row weights must be nonnegative integers")
         if (len(word) not in (3, 4) or len(set(word)) != len(word)
-                or not set(word) <= set(index)):
+                or any(x not in index for x in word)):
             raise ValueError("Expected a triple or quadruple of distinct ordinary ports")
         ids = tuple(index[x] for x in word)
         q = tuple(sorted(ids))

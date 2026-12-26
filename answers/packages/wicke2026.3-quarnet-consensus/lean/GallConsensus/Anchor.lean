@@ -1,4 +1,8 @@
-import GallConsensus.Amplification
+module
+
+public import GallConsensus.Amplification
+
+@[expose] public section
 
 namespace GallConsensus
 open Finset
@@ -14,7 +18,7 @@ theorem repairRank_injective (m o a b : ℕ) (ho : o ≤ m) (ha : a ≤ m) (hb :
   unfold repairRank at h
   split_ifs at h <;> omega
 
-/-- For a pair straddling O the old four-cycle has opposite port O and
+/-- For a pair straddling O the four-cycle has opposite port O and
 disagrees with every endpoint input. For a same-side pair unfolding preserves
 its opposite port. This is a pointwise statement, not an optimality assumption. -/
 theorem repair_pair_loss (m o a b u v : ℕ) (ho : o ≤ m) (ha : a ≤ m) (hb : b ≤ m)
@@ -25,10 +29,10 @@ theorem repair_pair_loss (m o a b u v : ℕ) (ho : o ≤ m) (ha : a ≤ m) (hb :
   unfold repairRank anchorCode between loss
   split_ifs <;> simp_all <;> omega
 
-theorem anchorCode_endpoint (a b : ℕ) (hne : a ≠ b) :
+theorem anchorCode_endpoint (a b : ℕ) (_hne : a ≠ b) :
     anchorCode 0 (a + 1) (b + 1) = if a < b then (1 : Fin 3) else 2 := by
   unfold anchorCode between
-  split_ifs <;> simp_all <;> omega
+  split_ifs <;> simp_all
 
 theorem variable_ne_anchor {m : ℕ} (g : Gall m) (a : Fin m) : g.variable a ≠ g.anchor := by
   intro h

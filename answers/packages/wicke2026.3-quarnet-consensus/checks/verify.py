@@ -5,6 +5,7 @@ from math import comb
 import json
 import random
 from pathlib import Path
+from check_level_one import verify as verify_level_one
 from consensus import distance, solve, solve_rows, kendall, anchor_score, unfold, amplification
 
 
@@ -46,7 +47,7 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
     """Apply actual gall pruning, 2-hybrid deletion, triangle contraction.
 
     The surviving cycle has one vertex per represented port. With <=3
-    represented ports it contracts completely; without H its 2-reticulation
+    represented ports it contracts completely. Without H its 2-reticulation
     is deleted. No assumed score formula is used by this graph evaluator.
     """
     graph, leaves, directed = make_graph(order, sizes, hybrid_size)
@@ -114,7 +115,7 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
             words.append(tuple(next(leaves[u] for u in graph[v] if u in leaves)
                                for v in sequence))
         return ("cycle", min(words, key=repr))
-    # Every remaining graph is a quartet tree; extract its unique 2|2 split.
+    # Extract the unique 2|2 split from the remaining quartet tree.
     assert sum(len(ns) for ns in graph.values()) // 2 == len(graph) - 1
     splits = set()
     for v in graph:
@@ -136,7 +137,9 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
 
 def main():
     rng = random.Random(20261129)
-    stats = {}
+    if not __debug__:
+        raise RuntimeError('Run without optimization to execute the assertions')
+    stats = verify_level_one()
     ports = tuple("abcde")
     rows = [("abc", 9), ("acb", 8), ("abc", 1), ("dcb", 2),
             ("abcd", 12), ("dcba", 1), ("acbd", 10), ("debc", 5), ("adec", 0)]
