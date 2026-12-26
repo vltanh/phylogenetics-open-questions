@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ps}{\operatorname{ps}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\title{Three random characters can defeat a complete homoplasy-free phylogenetic signal}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. OpenAI Codex drafted
+the argument, Lean source and manuscript. No independent human review is claimed.}}
+\date{Research draft --- 29 November 2026\\\textbf{Status: Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Scotland and Steel asked for a high-probability statement that saturated binary
+characters can make a generating tree fail to be a maximum-parsimony tree.
+We give an explicit growing-taxon family for which only three random characters
+suffice, even when every internal split has its own homoplasy-free character.
+Replace each of the $r\ge2$ leaves of any binary backbone by a balanced rooted
+four-leaf subtree. The resulting tree has $n=4r$ leaves. Append three independent
+uniform binary characters to the $n-3$ internal-split characters. The probability
+that the generating tree is globally most parsimonious is at most
+$(255/256)^r$, which tends to zero although the fraction of random characters is
+$3/n$. The bound is exact for survival against the $3^r$ independent balanced
+rearrangements. A deterministic repair lowers the score by exactly the number of
+locally defeated subtrees. The proof uses a finite Fitch-message identity and
+independence on disjoint taxon blocks. A matching Lean draft is supplied and
+source-reviewed; it has not been compiled.
+\end{abstract}
+
+\section{Question and scope}
+
+Scotland and Steel \cite{scotland} consider data comprising homoplasy-free binary
+characters and independent saturated binary characters, the latter assigning each
+taxon either state independently with probability $1/2$. Their Theorem~1(iii)
+gives a large expected number of trees that beat a generating tree. They explicitly
+observe that dependence among those events prevents an immediate high-probability
+conclusion, and request further analysis in the Discussion, p.~498.
+
+Our result answers that request on an infinite, explicit class of tree shapes and
+in a different signal regime: every internal split is represented, and the number
+of random characters is fixed. In particular, our signal is not required to be
+sublinear in the number of taxa. We do not prove the proposed conclusion for all
+binary shapes, nor do we show that an optimal tree loses every original split.
+The limit is taken as the number of taxa grows. It is not a claim about ordinary
+fixed-tree consistency under increasing i.i.d. sample size.
+
+The pure-noise problem has important earlier results. Fischer, Galla, Herbst and
+Steel \cite{fischer} show that two fixed trees' preference bias disappears with
+the number of random characters. They prove finite-sample shape bias and report
+simulations suggesting that shape bias can persist asymptotically. Their
+same-shape relabeling symmetry does not
+give the present fixed-noise, complete-signal conclusion. Wenzel and Siddall
+\cite{wenzel} studied the effect of appending random characters to signal matrices
+by simulation. Our contribution is the exact finite probability bound and its
+unbounded-taxon consequence, not the general observation that noise can mislead
+parsimony.
+
+\section{Trees, messages and the local experiment}
+
+We represent a binary tree by rooting at a subdivided edge. Its root has degree
+two; suppressing it gives the corresponding unrooted binary tree. For a binary
+character $\chi$, Fitch's recursion \cite{fitch} returns a nonempty state set
+$A\subseteq\{0,1\}$ and a cost $c$. A leaf returns its observed singleton and
+cost zero. Combining $(A,c)$ and $(B,d)$ returns
+\[
+ (A\cap B,c+d)\quad\text{if }A\cap B\ne\varnothing,
+ \qquad (A\cup B,c+d+1)\quad\text{otherwise}.
+\]
+The root cost is $\ps(T,\chi)$. Its equivalence to the minimum number of changes
+over all assignments of internal states is the classical Fitch theorem, cited
+background here. Both the manuscript and Lean source use this recursion as the
+definition of the score.
+
+Let $B$ be any rooted binary backbone whose leaf labels are the elements of a
+finite set $I$, each occurring once. Write $r=|I|$. At each leaf $i$ graft one of
+the following rooted balanced four-leaf trees:
+\[
+ Q_{i,0}=((i0,i1),(i2,i3)),\quad
+ Q_{i,1}=((i0,i2),(i1,i3)),\quad
+ Q_{i,2}=((i0,i3),(i1,i2)).
+\]
+The leaf set of the expanded tree is $I\times\{0,1,2,3\}$. A choice
+$\sigma:I\to\{0,1,2\}$ gives $T_\sigma$; the generating tree is $T_0$.
+The backbone is arbitrary: it need not be balanced and may, for example, be a
+caterpillar.
+
+For a four-bit pattern $v$, let $V_q(v)$ be one if it has its two zeroes and two
+ones on the split of $Q_q$, and zero otherwise. In particular, constants and
+three--one patterns have $V_q=0$ for all $q$.
+
+\begin{lemma}[Local message identity]\label{lem:message}
+For every four-bit pattern, all three balanced pairings return the same Fitch
+root state set. There is an integer $b(v)$ independent of $q$ such that
+\[
+ \ps(Q_q,v)=b(v)-V_q(v).
+\]
+Here $b(v)$ is zero on constants, one on three--one patterns, and two on
+two--two patterns.
+\end{lemma}
+\begin{proof}
+The complete table is as follows. In the last row the ``matching'' pairing is
+the one supported by the pattern.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Pattern type & Root state set & Matching cost & Other costs\\
+\midrule
+All equal & Observed singleton & 0 & 0\\
+Three--one & Majority singleton & 1 & 1\\
+Two--two & $\{0,1\}$ & 1 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+These exhaust the 16 patterns. The state-set assertion ensures that rearranging
+a gadget cannot change any Fitch operation above its root.
+\end{proof}
+
+For an alignment $D$, let
+$N_{i,q}(D)=\sum_{\chi\in D}V_q(\chi|_i)$, where $\chi|_i$ is the restriction
+to gadget $i$ and characters are counted with their multiplicities.
+
+\begin{lemma}[Exact score change]\label{lem:score}
+For every alignment and every simultaneous choice $\sigma$,
+\[
+ \ps(T_\sigma,D)-\ps(T_0,D)
+ =\sum_{i\in I}\bigl(N_{i,0}(D)-N_{i,\sigma(i)}(D)\bigr). \tag{1}
+\]
+Consequently, $T_0$ minimizes the score within this family if and only if
+$N_{i,q}(D)\le N_{i,0}(D)$ for every $i,q$. Every globally most-parsimonious
+$T_0$ must satisfy these inequalities.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:message} at each substituted leaf of the backbone.
+Induction up the backbone shows that identical messages contribute identical
+increments above the gadgets and that the changes in cost add. Sum over the
+characters. If all summands for all choices are nonnegative, (1) proves local
+optimality. Conversely, changing just one gadget isolates its summand. These
+trees have exactly the same leaf multiset, so global optimality implies local
+optimality.
+\end{proof}
+
+\section{An exact exponential probability bound}
+
+Fix any deterministic signal alignment $S$. First assume only the local budget
+condition
+\[
+ N_{i,0}(S)-N_{i,q}(S)\le2\qquad(i\in I,\ q\in\{0,1,2\}). \tag{2}
+\]
+This assumption is stated directly in terms of observed binary characters; it
+does not assert any probabilistic conclusion. Below we construct a fully
+homoplasy-free signal satisfying it with equality for $q=1,2$.
+
+Append three independent saturated characters, denoted $W$. Within gadget $i$,
+write $C_{i,q}=N_{i,q}(W)$. A necessary condition for global optimality, by (1)
+and (2), is
+\[
+ C_{i,q}\le C_{i,0}+2\quad\text{for every }i,q. \tag{3}
+\]
+Call a gadget \emph{safe} if its inequalities in (3) hold. This is a necessary
+local survival condition, not a claim that the entire tree is globally optimal.
+
+\begin{lemma}[The three-column experiment]\label{lem:count}
+A gadget is unsafe if and only if all three restricted noise characters support
+the same wrong pairing. Exactly 16 of its $16^3=4096$ equally likely ordered
+noise blocks are unsafe: eight for each wrong pairing. Its safety probability
+is therefore $4080/4096=255/256$.
+\end{lemma}
+\begin{proof}
+Each $C_{i,q}$ is a nonnegative integer and their sum is at most three. Hence
+$C_{i,q}>C_{i,0}+2$ can hold only when $C_{i,q}=3$ and $C_{i,0}=0$.
+For a specified pairing precisely two complementary four-bit patterns support
+it. Thus there are $2^3=8$ ordered triples supporting that pairing throughout.
+The two wrong-pairing events are disjoint.
+\end{proof}
+
+\begin{theorem}[Global survival bound and exact family survival]\label{thm:main}
+For any backbone and any deterministic signal satisfying (2),
+\[
+ \Prb\{T_0\text{ is a global MP tree for }S\cup W\}
+ \le \left(\frac{255}{256}\right)^r. \tag{4}
+\]
+If the signal satisfies the stronger exact condition
+\[
+ N_{i,0}(S)=2,\qquad N_{i,1}(S)=N_{i,2}(S)=0\quad(i\in I), \tag{5}
+\]
+then the probability that $T_0$ is optimal among the independent balanced
+rearrangements $T_\sigma$ equals the right side of (4). Ties count as survival.
+\end{theorem}
+\begin{proof}
+Global optimality implies safety of every gadget. Restrictions of uniform
+binary characters to disjoint taxon sets are independent, including across all
+three sites. Lemma~\ref{lem:count} therefore gives (4). Under (5), (3) is exactly
+the collection of local optimality inequalities in Lemma~\ref{lem:score}.
+
+Equivalently, the whole noise experiment is the uniform finite space
+$(\{0,1\}^{\{1,2,3\}\times\{0,1,2,3\}})^I$, of size $4096^r$.
+Its all-safe subset is the Cartesian product of $r$ sets of size 4080. The
+finite cardinality ratio proves both assertions without invoking an asymptotic
+independence approximation.
+\end{proof}
+
+\begin{theorem}[Constructive score improvement]\label{thm:repair}
+Under (5), change each unsafe gadget to the wrong pairing supported by all three
+noise characters, and leave every safe gadget unchanged. If $b$ gadgets are
+unsafe, the resulting tree has parsimony score exactly $b$ below that of $T_0$.
+The same choice can be made from the total observed split counts without knowing
+which columns are noise. More generally, for any alignment, choosing a
+largest-count pairing in every gadget minimizes the score over the entire
+balanced-rearrangement family.
+\end{theorem}
+\begin{proof}
+At an unsafe gadget the alternative loses the two units of signal support and
+gains three units of noise support, a net improvement of one. Safe gadgets are
+unchanged. Equation (1) adds these differences, regardless of the backbone or
+the characters outside a gadget. Under (5), the observed counts are
+$(2+C_{i,0},C_{i,1},C_{i,2})$. Choosing a largest count, retaining the original
+pairing on a tie, changes exactly the unsafe gadgets. For a general alignment,
+maximizing each selected count separately minimizes every summand in (1),
+proving the broader family-optimality claim. Computing all local counts takes
+$O(r\ell)$ time for $\ell$ observed columns once the quartet decomposition is
+supplied. No signal/noise labels are needed.
+\end{proof}
+
+\section{Complete signal and vanishing contamination}
+
+For each gadget include two characters: one is one precisely on its first
+cherry $\{i0,i1\}$, and the other is one precisely on its second cherry
+$\{i2,i3\}$. All other taxa are zero. Also include any chosen collection of
+\emph{macro characters}, each constant on every gadget but allowed to vary
+between gadgets.
+
+\begin{corollary}[Canonical signal, all sizes]\label{cor:canonical}
+This canonical signal satisfies (5), independently of the number and values of
+its macro characters. Consequently (4), exact family survival, and the repair
+formula apply. Such backbones exist for every positive integer $r$, for example
+the recursively constructed caterpillar. Moreover,
+$(255/256)^r\longrightarrow0$ as $r\longrightarrow\infty$.
+\end{corollary}
+\begin{proof}
+At gadget $i$, its two cherry characters both support pairing zero. Other
+gadgets' cherry characters and all macro characters restrict to constants.
+Thus they contribute no local vote. A recursively rooted caterpillar has each
+of its distinct leaf labels exactly once. The final assertion is the elementary
+limit of a geometric sequence with base strictly between zero and one.
+\end{proof}
+
+To obtain the promised complete homoplasy-free data, take $r\ge2$ and choose one
+macro character for every edge split of the unrooted backbone. For $r=2$ the
+backbone is a single edge. For $r\ge3$ it is any unrooted binary tree. The usual
+edge counts give $2r-3$ backbone edges, \emph{including its pendant edges}.
+After expansion these are all internal splits of the full tree. The remaining
+internal splits are its $2r$ cherry edges. Thus this particular canonical signal
+has
+\[
+ 2r+(2r-3)=4r-3=n-3
+\]
+characters, one for every distinct internal split of the expanded tree. Each
+character changes state once on its defining edge, and the complete split set
+identifies the binary tree by the standard splits-equivalence theorem
+\cite{semple}. These graph interpretations and standard tree counts are cited
+background, not new formal graph-theoretic claims. The Lean statement proves
+the probability bound for the explicit canonical character construction with
+arbitrary macro characters, a scope that includes this choice.
+
+The augmented alignment has $n$ columns, of which only three are random.
+Thus its contamination fraction is $3/n\to0$, while its chance of retaining the
+generating tree as an MP optimum tends to zero. Neither removal of globally
+constant characters nor arbitrary reordering of columns changes any score
+comparison. Scotland and Steel's compatibility results concern this same
+saturated-character model; we cite them for context and do not claim a new
+formalization of maximum-compatibility recovery here.
+
+\section{Formal correspondence and reproducibility}
+
+The submitted Lean draft uses actual binary tree syntax and the above Fitch
+recursion. Global MP quantifies over \emph{all} binary trees with the same leaf
+multiset. The backbone occurrence condition ensures that every gadget appears
+once. Noise is the explicit uniform finite space of independent bits; no
+independence assumption is hidden in a hypothesis about competing trees.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.30\linewidth}p{0.63\linewidth}}
+\toprule
+Paper result & Lean declaration in namespace \texttt{ScotlandNoise}\\
+\midrule
+Lemma~\ref{lem:message} & \texttt{quartet\_table}\\
+Lemma~\ref{lem:score} & \texttt{family\_cost\_difference}, \texttt{family\_optimal\_iff},
+\texttt{mp\_implies\_family}\\
+Lemma~\ref{lem:count} & \texttt{unsafe\_iff}, \texttt{local\_safe\_card}\\
+Theorem~\ref{thm:main} & \texttt{three\_noise\_mp\_bound}, \texttt{three\_noise\_family\_exact}\\
+Theorem~\ref{thm:repair} & \texttt{repair\_gain\_count}, \texttt{observed\_repair\_eq},
+\texttt{observed\_repair\_optimal}\\
+Corollary~\ref{cor:canonical} & \texttt{canonical\_exactSignal}, \texttt{canonical\_mp\_bound},
+\texttt{canonical\_family\_exact}, \texttt{comb\_unique},
+\texttt{every\_size\_bound}, \texttt{survival\_tends\_to\_zero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The standalone Palomar Challenge imports only Mathlib and copies the definitions
+verbatim under the same names; its Solution restates each target exactly.
+The proof library and Solution have no intentional proof holes or custom axioms.
+\textbf{Lean compilation, kernel checking, Comparator and NanoDa execution have
+not been performed.} ``Source-reviewed'' is not a kernel-verification claim.
+
+The independent Python checker enumerates all 4096 local noise blocks and all
+2304 eight-taxon pattern/rearrangement pairs. It checks the local Fitch result
+against a separate enumeration of internal vertex-state assignments. It also
+constructs full internal-split signals from actual graphs for several backbones
+and checks their counts and vote budgets. These checks support the draft;
+they do not replace the general proof.
+The reference program \texttt{checks/repair.py} implements the observed-count
+choice and returns its exact local score certificate. It is independently
+checked Python, not Lean-extracted or kernel-verified executable code.
+
+\section{Remaining scope}
+
+The theorem does not apply to arbitrary original shapes: an unexpanded caterpillar
+need not contain a single gadget. Arbitrary backbone shapes are allowed after
+quartet expansion. The precise regime of the source's Theorem~1(iii), and the
+stronger demand that every inferred split be wrong, remain open here.
+
+For more noise columns the local identity gives a multinomial survival probability
+with category probabilities $(1/8,1/8,1/8,5/8)$. An exact calculator is included,
+but only the three-column probability theorem is submitted in Lean. The stopped
+orbit approach and its overlap with \cite{fischer} are recorded in the literature
+notes.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{scotland} R. W. Scotland and M. Steel.
+Circumstances in Which Parsimony but not Compatibility will be Provably Misleading.
+\emph{Systematic Biology} 64 (2015), 492--504.
+\href{https://doi.org/10.1093/sysbio/syv008}{doi:10.1093/sysbio/syv008}.
+\bibitem{fischer} M. Fischer, M. Galla, L. Herbst and M. Steel.
+The most parsimonious tree for random data.
+\emph{Molecular Phylogenetics and Evolution} 80 (2014), 165--168.
+\href{https://doi.org/10.1016/j.ympev.2014.07.010}{doi:10.1016/j.ympev.2014.07.010}.
+\bibitem{wenzel} J. W. Wenzel and M. E. Siddall.
+Noise. \emph{Cladistics} 15 (1999), 51--64.
+\href{https://doi.org/10.1111/j.1096-0031.1999.tb00394.x}{doi:10.1111/j.1096-0031.1999.tb00394.x}.
+\bibitem{fitch} W. M. Fitch.
+Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology.
+\emph{Systematic Zoology} 20 (1971), 406--416.
+\href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
+\bibitem{semple} C. Semple and M. Steel.
+\emph{Phylogenetics}. Oxford University Press, 2003.
+\end{thebibliography}
+\end{document}
