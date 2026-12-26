@@ -1,9 +1,26 @@
-# Research and verification record
+# Source and test conventions
 
-Rhodes et al. §8 p. 21 asks for better decreasing T1 and star test levels with asymmetric edge losses, taxon counts and test multiplicity. Algorithm 7.1 first removes edges with star scores greater than beta. It then follows the post-star path and selects on the full tree T1 score. Early uses the first non-rejection and late the state after the last rejection. Theorem 8.2 proves a pointwise result with fixed log sample size likelihood-ratio cutoffs. The draft addresses exact risk under a stated finite law, including global schedule monotonicity, and a minimax obstruction when arbitrarily short branches are allowed. [Primary preprint](https://doi.org/10.64898/2026.05.28.728501)
+[Rhodes, Allman, Ané and Baños](https://doi.org/10.64898/2026.05.28.728501), May 31, 2026 preprint, Algorithm 7.1 on p. 18, first contract edges with combined star scores strictly greater than beta. Tree-level T1 scores use the resolved quartet panel on the current tree. The contraction path may recompute edge scores as the multipartitions change. The early rule uses the first non-rejection. The late rule uses the state after the last rejection. With no rejection the implementation here selects the initial post-star state. The question on p. 21 after Theorem 8.2 asks how taxon counts, multiplicity and asymmetric costs should affect the choice of decreasing levels.
 
-Mitchell et al. derive improved likelihood-ratio distributions near the T1 boundary. That work calibrates the elementary test. The original ECToBlob research repository compares alpha values with a fixed implementation. The all-state exact-ID and threshold searches found no prior record jointly optimizing the two paper levels and a sample-size schedule. [T1 paper](https://doi.org/10.1214/19-EJS1576), [source simulations](https://github.com/eallman/2026_ECToBlob_Sims)
+The optimization is conditional on valid scores and deterministic paths. For a particular calibration model the number of tests and their dependence enter through these scores. Lemma 6.1 requires an upper bound away from one for its small-score estimate with Cauchy combinations. The consistency-envelope discussion in the [manuscript](paper.pdf) makes its rate assumptions explicit. [Mitchell, Allman and Rhodes](https://doi.org/10.1214/19-EJS1576) study calibration near boundaries and singularities. [verify.py](../checks/verify.py) uses exact Pearson and Bonferroni count tests on the quartet example, separate from the likelihood-ratio approximations. [empirical.py](../checks/empirical.py) draws independent simulation records from the same finite laws and evaluates the fitted schedule by exact population summation.
 
-The pinned MSCquartets 3.3 release initializes its p-value list from the pre-star tree and scans the entire list for both returned indices. The early criterion is strict in the release. In the one-edge four-taxon case, an initial T1 p-value above alpha returns the binary input even after the star stage removes its edge. The draft audits the source statically and verifies the selector logic on the corresponding exact trace. It reports inconsistency for calibrated null T1 p-values with vanishing alpha. R execution was unavailable. [Pinned release p-list and selection code](https://github.com/cran/MSCquartets/blob/0b3cfb335de347e9268491c56d0a14631cacffa0/R/ECToBlob.R#L674), [release publication](https://doi.org/10.1093/bioinformatics/btag775)
+## MSCquartets 3.3
 
-The checker compares 48 exact two-stage schedules to exhaustive searches and 1,568 risk cells to direct replay. The complete 12-draw multinomial fixture uses exact Pearson star calibration and an exact Bonferroni T1-null calibration, rather than the released likelihood-ratio approximation. It checks cost-sensitive level changes and improved finite risk against the given default pair on those synthetic laws. No empirical performance claim is made. Lean and Comparator compilation are deferred.
+The [pinned release](https://github.com/cran/MSCquartets/blob/0b3cfb335de347e9268491c56d0a14631cacffa0/DESCRIPTION) stores a pre-star diagnostic score and scans from the beginning of the list. The early selector uses strict acceptance. Line references refer to [R/ECToBlob.R](https://github.com/cran/MSCquartets/blob/0b3cfb335de347e9268491c56d0a14631cacffa0/R/ECToBlob.R).
+
+| Variant | Diagnostic row | Post-star row | Index selection |
+| --- | --- | --- | --- |
+| bi | 676 | 834 | 1066–1070 |
+| quad | 1399 | 1526 | 1760–1764 |
+| mul | 2084 | 2265 | 2568–2572 |
+
+[replay_selector.R](../checks/replay_selector.R) verifies the source digest, parses the function bodies and evaluates the actual list assignments and index expressions with controlled inputs. On R 4.6.2, the diagnostic score above alpha yields indices (1,1), equality yields (2,1), and a diagnostic score below alpha yields (2,2), with post-star score one. This check concerns the selector only. In particular the mul variant collapses zero-length edges at line 2190 and iterates over `1:length(internalEdges)` at line 2209. When that vector is empty, the loop range is `1:0`, so list creation cannot be assumed to succeed.
+
+With a local copy of the pinned source, run the following commands from the package directory.
+
+```sh
+python -B checks/verify.py /path/to/ECToBlob.R
+Rscript --vanilla checks/replay_selector.R /path/to/ECToBlob.R
+```
+
+The R check requires `tools::sha256sum`. The expected source SHA-256 is `db11468fa4c5d7da8c226a4968e936ca2c4dd90163e87232f47df6b23ec8a1b1`.

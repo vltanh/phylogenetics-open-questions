@@ -10,7 +10,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from levels import (Batch, Scenario, Step, choose, optimal_schedule, risks_on_grid,
+from levels import (Batch, Scenario, Step, choose, geometric_schedule, optimal_schedule, risks_on_grid,
                     source_trace_from_release)
 
 
@@ -76,8 +76,6 @@ def brute_optimum(batches, rule):
 
 
 def check_grid():
-    surfaces = 0
-    samples = 0
     for rep in range(24):
         early_band = (Q(1,8),Q(7,8))
         later_band = (Q(1,4),Q(3,4))
@@ -94,15 +92,12 @@ def check_grid():
                                 and batch.beta_band[0] <= beta <= batch.beta_band[1]):
                             actual = independent_risk(batch,alpha,beta,rule)
                             assert grid[i][j] == actual
-                            samples += 1
                         else:
                             assert grid[i][j] is None
             fit = optimal_schedule(batches,rule)
             assert fit.risk == brute_optimum(batches,rule)
             assert fit.risk == sum(independent_risk(b,a,v,rule) for b,(a,v) in zip(batches,fit.levels))
             assert all(b[0] <= a[0] and b[1] <= a[1] for a,b in zip(fit.levels,fit.levels[1:]))
-            surfaces += 1
-    return surfaces, samples
 
 
 def triple_counts(n):
@@ -181,6 +176,42 @@ def check_cases():
         print(f"Costs {costs}, levels {fit.levels[0]}, loss {float(fit.risk):.8f}.")
 
 
+def geometric_prefix():
+    from dataclasses import replace
+
+    def stage(h):
+        width = Q(1, h+1)
+        band = (width**2, width)
+        def trace(active):
+            terminal = Step(frozenset(), Q(1))
+            return (Step(active, Q(1, h+2)), terminal) if active else (terminal,)
+        s = Scenario((("x", width),), frozenset({"x"}) if h % 2 else frozenset(),
+                     trace, Q(1))
+        return Batch((s,), band, band)
+
+    stages = tuple(stage(h) for h in range(1, 10))
+    for rule in ("early", "late"):
+        for ratio in (Q(1, 3), Q(4, 5)):
+            long, _ = geometric_schedule(stages, ratio, 1, rule)
+            for n in range(1, len(stages)):
+                fit, cap = geometric_schedule(stages[:n], ratio, 1, rule)
+                assert cap == ratio**n
+                extended = fit.levels + tuple((b.alpha_band[0], b.beta_band[0])
+                                             for b in stages[n:])
+                assert all(u >= v and x >= y for (u, x), (v, y) in
+                           zip(extended, extended[1:]))
+                cost = sum(independent_risk(replace(b, weight=(1-ratio)*ratio**i),
+                                            a, t, rule)
+                           for i, (b, (a, t)) in enumerate(zip(stages, extended)))
+                assert fit.risk <= long.risk <= cost <= fit.risk+cap
+    for args in ((stages[::-1], Q(1, 2), 1), (stages, Q(1, 2), 0), (stages, Q(1), 1)):
+        try:
+            geometric_schedule(*args)
+        except ValueError:
+            continue
+        raise AssertionError("accepted invalid prefix assumptions")
+
+
 def check_native_source(path):
     source = Path(path).read_bytes()
     declared = "db11468fa4c5d7da8c226a4968e936ca2c4dd90163e87232f47df6b23ec8a1b1"
@@ -190,12 +221,13 @@ def check_native_source(path):
     assert text.count("small = which(pTreeList < alpha)") == 3
     assert text.count("out$indexEarly = which(pTreeList > alpha)[1]") == 3
     assert text.count("out$indexLate = max(small) + 1") == 3
-    print("PASS: pinned release stores the pre-star row and scans it in all three variants.")
+    print("Verified the pinned score-list assignments and selector patterns.")
 
 
 if __name__ == "__main__":
-    surfaces, samples = check_grid()
+    check_grid()
     check_cases()
-    print(f"PASS: {surfaces} exact two-stage schedules and {samples} direct grid-risk checks.")
+    geometric_prefix()
+    print("Direct risk replay and exhaustive schedule optimization agree.")
     if len(sys.argv) == 2:
         check_native_source(sys.argv[1])

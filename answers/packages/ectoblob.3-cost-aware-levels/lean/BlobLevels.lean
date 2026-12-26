@@ -1,1 +1,3 @@
-import BlobLevels.Defs
+module
+
+public import BlobLevels.Main

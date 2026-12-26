@@ -1,6 +1,8 @@
-import Mathlib
+module
 
-noncomputable section
+public import Mathlib
+
+@[expose] public noncomputable section
 
 namespace BlobLevels
 

@@ -7,18 +7,18 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \begin{document}
-\title{Cost-optimal finite threshold schedules for ECToBlob}
-\author{Formal Phylogenetics research draft}
-\date{4 December 2026}
+\title{Cost-optimal threshold schedules for ECToBlob}
+\author{Formal Phylogenetics project}
+\date{}
 \maketitle
 
 \begin{abstract}
-We optimize the two ECToBlob test levels for a specified finite calibration law and asymmetric edge losses. Star contractions change the subsequent T1 path, so the optimizer enumerates their exact breakpoints and sweeps tree-level breakpoints within each path. A suffix-minimum dynamic program finds the least-risk nonincreasing schedule over sample sizes. We also give a sharp minimax obstruction without a positive separation between star and resolved quartet laws. A source audit identifies a pre-star selection discrepancy in MSCquartets 3.3 that can defeat threshold calibration and gives the post-star replay convention matching Algorithm 7.1.
+We optimize the two ECToBlob test levels for a specified finite calibration law and asymmetric edge losses. Star contractions change the subsequent T1 path, so the optimizer enumerates their exact breakpoints and sweeps tree-level breakpoints within each path. A suffix-minimum dynamic program finds the least-risk nonincreasing schedule over finitely many sample sizes. With vanishing closed bands and summable loss caps, an infinite optimal schedule exists and the remaining cap bounds the cost of truncation. For empirical calibration, each selected level pair can be read from at most two simulation records by a member of a finite list of rules. This yields an excess-risk bound for the schedule learned from the same simulations that generate its grid. We give a sharp minimax obstruction without a positive separation between star and resolved quartet laws. A source audit identifies a pre-star selection discrepancy in MSCquartets 3.3 that can defeat threshold calibration and gives the post-star replay convention matching Algorithm 7.1.
 \end{abstract}
 
 \section{Selection path and loss}
 
-Rhodes et al. \cite[\S8, p.\ 21]{blob} ask how to choose the decreasing ECToBlob levels $\alpha_n,\beta_n$, accounting for the number of tests and different costs of false discoveries and missed edges. Their Theorem 8.2 supplies consistent levels for fixed networks under Assumption 1. We optimize a finite expected edge loss, with the scenario law and costs stated explicitly. The star and T1 tests and their combinations can be supplied by Algorithm 7.1. The T1 likelihood ratio test targets the specified quartet-tree cone introduced in \cite{test}. Overlapping quartets in a scenario may be arbitrarily dependent.
+Rhodes et al. \cite[\S8, p.\ 21]{blob} ask how to choose the decreasing ECToBlob levels $\alpha_n,\beta_n$, accounting for the number of tests and different costs of false discoveries and missed edges. Their Theorem 8.2 addresses pointwise consistency under Assumption 1. The discussion below specifies the elementary score conditions used for asymptotic recommendations. We optimize a finite expected edge loss, with the scenario law and costs stated explicitly. The star and T1 tests and their combinations can be supplied by Algorithm 7.1. The T1 likelihood ratio test targets the specified quartet-tree cone introduced in \cite{test}. Overlapping quartets in a scenario may be arbitrarily dependent.
 
 A scenario is an observed table, a starting tree $T_0$, and its reference true tree of blobs. We work within the source assumption that $T_0$ resolves the true tree, and denote its candidate internal edges by $E$ and the true subset by $F\subseteq E$. Each candidate $e$ has a combined star score $s_e$ computed on the original quartet panel. At level $\beta$, the initial surviving set is
 \[
@@ -30,31 +30,36 @@ Thus a star score equal to $\beta$ leaves the edge in play. Starting at $S(\beta
 \]
 with tree-level scores $p_0,\ldots,p_K=1$. The contraction of all tied weakest edges is allowed. The path may recompute multipartition T1 scores at every step. With fixed test inputs and a fixed combination rule it depends on $\beta$ only through $S(\beta)$, and it is independent of $\alpha$.
 
-The paper's early selector returns the first index with $p_i\ge\alpha$. Its late selector returns one plus the largest index with $p_i<\alpha$, taking index zero if no score is below $\alpha$. The auxiliary pre-star tree is outside both selections. Tree scores need not be monotone. For example, scores $(1/2,1/4,1)$ at $\alpha=1/2$ give indices zero and two under early and late respectively.
+In Algorithm 7.1 the early selector returns the first index with $p_i\ge\alpha$. Its late selector returns one plus the largest index with $p_i<\alpha$, with the convention of index zero if no score is below $\alpha$. The auxiliary pre-star tree is outside both selections. Tree scores need not be monotone. For example, scores $(1/2,1/4,1)$ at $\alpha=1/2$ give indices zero and two under early and late respectively.
 
 We assign loss
 \[
              \ell(S)=c_+|S\setminus F|+c_-|F\setminus S|
 \]
-to retaining $S$, in the error convention of \cite{blob}. A false discovery retains a non-cut edge, and a missed edge contracts a true one. The costs may vary across scenarios. At each sample size $n_h$, the finite calibration law specifies weighted scenarios whose masses are nonnegative and sum to one. Let $R_h(\alpha,\beta)$ be the expected loss for the selected tree there. For sample sizes $n_1<\cdots<n_H$ with weights $w_h\ge0$, we minimize $\sum_h w_h R_h(\alpha_h,\beta_h)$ subject to two nonincreasing sequences and optional closed allowable bands $[L_{\alpha,h},U_{\alpha,h}]$ and $[L_{\beta,h},U_{\beta,h}]$ inside $(0,1)$. An omitted band allows the whole open interval. These are deterministic schedules designed before selecting a tree for a new observation.
+to retaining $S$, in the error convention of \cite{blob}. A false discovery retains a non-cut edge, and a missed edge contracts a true one. The nonnegative costs may vary across scenarios. At each sample size $n_h$, the finite calibration law specifies weighted scenarios whose masses are nonnegative and sum to one. Let $R_h(\alpha,\beta)$ be the expected loss for the selected tree there. For sample sizes $n_1<\cdots<n_H$ with weights $w_h\ge0$, we minimize $\sum_h w_h R_h(\alpha_h,\beta_h)$ subject to two nonincreasing sequences and optional closed allowable bands $[L_{\alpha,h},U_{\alpha,h}]$ and $[L_{\beta,h},U_{\beta,h}]$ inside $(0,1)$. An omitted band allows the whole open interval. Each level lies strictly between zero and one. A nonincreasing schedule allows equal levels at successive sizes. These are deterministic schedules designed before selecting a tree for a new observation.
 
 \section{Exact optimization}
 
 \begin{lemma}[Finite breakpoints]\label{lem:grid}
-Let $\mathcal B$ contain all interior combined star scores and the endpoints of any $\beta$ bands. For an unrestricted $\beta$, also include a single positive representative below every such breakpoint. For each sample size and each $\beta\in\mathcal B$ within its band, construct the post-star path for each scenario. Let $\mathcal A$ contain all interior tree scores on these paths and the endpoints of any $\alpha$ bands. For an unrestricted $\alpha$, also include a representative below one and above every such breakpoint. Any feasible real threshold schedule has a schedule in $\mathcal A\times\mathcal B$ with exactly the same selected outcomes and feasibility.
+Let $\mathcal B$ contain all interior combined star scores and the endpoints of any $\beta$ bands. For an unrestricted $\beta$, also include a single positive representative below every such breakpoint. For each sample size and each $\beta\in\mathcal B$ within its band, construct the post-star path for each scenario. Let $\mathcal A$ contain all interior tree scores on these paths and the endpoints of any $\alpha$ bands. For an unrestricted $\alpha$, also include a representative below one and above every such breakpoint. Here all grid points lie in \((0,1)\), taking \(1/2\) as the representative if there are no breakpoints on an unrestricted axis. Any feasible real threshold schedule has a schedule in $\mathcal A\times\mathcal B$ with exactly the same selected outcomes and feasibility.
 \end{lemma}
 \begin{proof}
-Round each $\beta$ down to the largest grid point no larger than it. If there is no such point, use the lowest representative from the same initial cell. This preserves all comparisons $s_e\le\beta$, including scores zero and one. This preserves each path. Round each $\alpha$ up to the smallest grid point no smaller than it. If there is no such point, use the highest representative from the same final cell. The comparisons $p_i\ge\alpha$ and $p_i<\alpha$ remain unchanged. The band endpoints ensure that neither rounding leaves the relevant closed band. Both rounding maps are monotone, so they preserve nonincreasing schedules.
+Round each $\beta$ down to the largest grid point no larger than it. If there is no such point, use the lowest representative from the same initial cell. This preserves all comparisons $s_e\le\beta$, including scores zero and one. The surviving sets therefore determine the same paths. Round each $\alpha$ up to the smallest grid point no smaller than it. If there is no such point, use the highest representative from the same final cell. The comparisons $p_i\ge\alpha$ and $p_i<\alpha$ remain unchanged. The band endpoints ensure that neither rounding leaves the relevant closed band. Both rounding maps are monotone, so they preserve nonincreasing schedules. Equivalently, rounding \(\alpha\) up rounds \(1-\alpha\) down on the complemented grid.
 \end{proof}
 
-Paths can be stored once per scenario and surviving edge set. A scenario with $E$ candidate edges has at most $|E|+1$ distinct post-star survivor sets as $\beta$ varies. A trace recording each retained split set and its combined T1 score works for the bi, quad and dynamic mul procedures.
+\begin{lemma}[Path sweep]\label{lem:sweep}
+For a scenario with \(E\) candidate edges there are at most \(E+1\) survivor sets and \((E+1)^2\) distinct tree scores across the paths. Early choices are given by strict prefix maxima and late changes by strict suffix minima.
+\end{lemma}
+\begin{proof}
+The survivor sets form a chain under inclusion, so their sizes distinguish them. Each path has at most \(E+1\) rows since each step removes at least one edge. This bounds the score count and permits caching by survivor set for bi, quad and dynamic mul procedures.
 
-For fixed $\beta$, the risk of an early selector is constant up to each strict prefix maximum of the path's scores. In order from left to right, a new record $p_i$ supplies the loss of $S_i$ on the interval ending at $p_i$, including equality there. This follows because every earlier score is no larger than the preceding record. To sweep the late selector, scan from right to left. A new strict suffix minimum $p_i$ supplies the loss of $S_{i+1}$ on the interval above $p_i$ up to and including the preceding suffix minimum. The initial loss applies up to the overall minimum. Only scores strictly below the cutoff cause rejection. This is why actual breakpoints and their open or closed ends matter with discrete tests.
+For fixed $\beta$, each scenario's early choice changes only at a strict prefix maximum of the path's scores. In order from left to right, a new record $p_i$ supplies the loss of $S_i$ on the interval ending at $p_i$, including equality there. This follows because every earlier score is no larger than the preceding record. To sweep the late selector, scan from right to left. A new strict suffix minimum $p_i$ supplies the loss of $S_{i+1}$ on the interval above $p_i$ up to and including the preceding suffix minimum. The initial loss applies up to the overall minimum. Only scores strictly below the cutoff cause rejection. The terminal score one ensures that a rejected row always has a successor.
+\end{proof}
 
-To form a column on the sorted $\alpha$ grid, add each weighted loss to its interval by a difference array and take cumulative sums. If a batch has $J$ scenarios and at most $E+1$ path entries each, this takes $O(J(E+1)\log|\mathcal A|+|\mathcal A|)$ operations, once traces are available. The binning uses binary search for the first grid point strictly greater than an interval's inclusive endpoint. This calculates the exact finite expectation without any quartet-independence approximation.
+To form a column on the sorted $\alpha$ grid, add each weighted loss to its interval by a difference array and take cumulative sums. If a batch has $J$ scenarios and at most $E+1$ path entries each, this takes $O(J(E+1)\log(1+|\mathcal A|)+|\mathcal A|)$ operations, once traces and their row losses are available. Computing losses directly by set differences can require \(O(E)\) operations per row. These bounds count arithmetic operations, without a bit-complexity estimate for exact rational scores. The binning uses binary search for the first grid point strictly greater than an interval's inclusive endpoint. This calculates the exact finite expectation without any quartet-independence approximation.
 
-\begin{theorem}[Optimal nonincreasing schedule]
-Given the finite laws, costs and bands, the breakpoint algorithm followed by a two-dimensional suffix-minimum dynamic program returns the minimum expected loss over all feasible real nonincreasing schedules. After forming the risk grids, the dynamic program takes $O(H|\mathcal A||\mathcal B|)$ operations.
+\begin{theorem}[Optimal nonincreasing schedule]\label{thm:optimal}
+Given the finite laws, costs and bands admitting a feasible schedule, the breakpoint algorithm followed by a two-dimensional suffix-minimum dynamic program returns the minimum expected loss over all feasible real nonincreasing schedules. After forming the risk grids, the dynamic program takes $O(H|\mathcal A||\mathcal B|)$ operations.
 \end{theorem}
 \begin{proof}
 Order both grids increasingly. Let $D_h(i,j)$ be the best accumulated risk up to $h$ among schedules ending at $(\mathcal A_i,\mathcal B_j)$. Assign infeasible entries $+\infty$. For the first batch use its weighted risk. The recurrence on later batches is
@@ -63,19 +68,59 @@ D_h(i,j)
    =w_h R_h(\mathcal A_i,\mathcal B_j)
       +\min_{\substack{i'\ge i\\j'\ge j}}D_{h-1}(i',j').
 \]
-This recurrence uses the complete set of admissible previous states because of monotonicity. Its suffix minima satisfy
+This recurrence uses the complete set of admissible previous states because of monotonicity. Equivalently, read batches backwards, minimize over the next earlier feasible pair dominating the current one, and start with lower bound \((0,0)\). For \(h=0\) the remaining cost is zero. Inductively each finite transition minimum is attained on a finite set and extends an attaining prefix. Every feasible grid schedule is among these choices. The suffix minima of the preceding table satisfy
 \[
    M(i,j)=\min\{D_{h-1}(i,j), M(i+1,j), M(i,j+1)\}
 \]
 with $+\infty$ outside the grids. Each table entry takes constant work and can store an attaining previous pair. Backtracking after minimizing the last table returns a minimizing sequence. Lemma~\ref{lem:grid} translates grid optimality to the real bands.
 \end{proof}
 
-The bands can enforce a consistency-compatible envelope. For example, $e^{-n^{2/3}}\le\alpha_n,\beta_n\le n^{-1/4}$ for $n\ge2$ ensures both levels vanish while their negative logarithms are $o(n)$. Under the elementary-test consistency conditions used by \cite[Theorem 8.2]{blob}, with null scores bounded away from both endpoints in probability and false-null scores exponentially small, the proof there gives correct combined tests for any such envelope. Its Lemma 6.1 bounds a combined true-null score below by its minimum and bounds a combined false-null score above by a constant multiple of its minimum when the maximum is bounded away from one. The source witness assumptions then give the correct post-star path selection. This observation is conditional on those elementary-test rates and the source topological assumptions. The finite optimizer itself only needs deterministic traces conditional on each scenario. The chosen calibration law determines which sample sizes, taxon counts and correlations it optimizes.
+If no feasible schedule exists, the minimum is infinite and the implementation reports infeasibility.
+
+The bands can enforce a consistency-compatible envelope. For example, $e^{-n^{2/3}}\le\alpha_n,\beta_n\le n^{-1/4}$ for $n\ge2$ ensures both levels vanish while their negative logarithms are $o(n)$. Both band endpoints decrease with \(n\). A feasible finite prefix obeying them extends by following the decreasing lower bound beyond its last scheduled size. Gaps between specified sizes can be filled by the larger of the next scheduled value and the current lower bound.
+
+Under the elementary-test consistency conditions used by \cite[Theorem 8.2]{blob}, with null scores bounded away from both endpoints in probability and false-null scores exponentially small, the proof there gives correct combined tests for any such envelope. Its Lemma 6.1 bounds a combined true-null score below by its minimum and bounds a combined false-null score above by a constant multiple of its minimum when the maximum is bounded away from one. Assume the topological witnesses of the source proof. With high probability the star step removes only false edges, each remaining false edge scores below all true edges throughout the relevant paths, and the tree-level score rejects until the last false edge is gone, then accepts. Both selectors therefore choose the target. For a fixed taxon set, all possible panels arising along contraction paths can be covered simultaneously by a finite union bound. The preceding argument is conditional on well-defined combination scores and the stated elementary rates. For Cauchy-based combinations requiring control near one, the rate condition must be justified separately when elementary scores can equal one. The finite optimizer only needs deterministic traces conditional on each scenario. The chosen calibration law determines which sample sizes, taxon counts and correlations it optimizes.
+
+\section{Learning levels from calibration simulations}
+The scenario masses can be unknown. Suppose a simulation record \(Z\) gives one labeled scenario for each of the \(H\) sample sizes. For example, these may be prefixes of the same simulated gene sample from a network with a known tree of blobs. Different stages of a record may be dependent. Draw \(m>0\) independent records from a common finite law, put empirical mass \(1/m\) on each scenario at its stage, and run Theorem~\ref{thm:optimal}. The bands, simulation law and selector are fixed before sampling. The optimizer can build its entire grid from these same records.
+
+At each stage \(h\), for a level pair \(u\) let \(L_h(Z,u)\in[0,1]\) be the loss, \(R_h(u)\) its expectation, and \(\widehat R_h(u)\) its empirical mean. Any known stage-specific upper bounds can be absorbed into the weights \(w_h\) by normalization. For example, a tree on \(d\) taxa with at most \(d-3\) candidate edges and costs at most \(C\) has loss bounded by \(C(d-3)\). A stage with identically zero loss can use normalized loss zero, keeping its schedule constraints. The next argument controls error on a random grid without a union bound over all possible data sets.
+
+\begin{lemma}[Proposals from sampled records]\label{lem:proposal}
+Fix a stage and a function \(q\) returning a level pair from specified sample positions \(S\subseteq\{1,\dots,m\}\) with \(|S|\le2\). For the resulting random pair \(U\) and \(t\ge0\),
+\[
+ \Pr\{|R_h(U)-\widehat R_h(U)|\ge t+2/m\}
+ \le 2\exp(-2mt^2).
+\]
+\end{lemma}
+\begin{proof}
+For fixed \(u\), replace each loss at a position of \(S\) by the constant \(R_h(u)\). The average changes by at most \(2/m\), and Hoeffding's inequality applies to the \(m\) independent bounded entries including the constants. Conditional on the records in \(S\), \(U\) is fixed and the remaining sample has its original law. Thus the same bound applies to the modified average at \(U\) conditional on these records. Sum over their values and use the deterministic comparison.
+\end{proof}
+
+\begin{theorem}[Excess risk of the empirical schedule]\label{thm:oracle}
+Let \(\widehat u\) be an empirical optimizer and \(v\) a fixed feasible comparison schedule, for example an optimizer under the true finite law. Suppose each selected pair is among the outputs of a fixed list of \(Q\) proposals as in Lemma~\ref{lem:proposal}. For every \(t\ge0\),
+\[
+ \Pr\left\{\sum_h w_h R_h(\widehat u_h)>
+   \sum_h w_h R_h(v_h)+(2t+2/m)\sum_h w_h\right\}
+ \le 2H(Q+1)e^{-2mt^2}.
+\]
+For the breakpoint grids consisting only of the specified scores, endpoints and midpoint representatives, with at most \(E\) internal candidate edges per scenario, one can take
+\[
+ A=2H((E+1)^2+2)+1,\quad B=2H(E+2)+1,\quad Q=m^2 AB.
+\]
+\end{theorem}
+\begin{proof}
+For each stage, use Lemma~\ref{lem:proposal} for each proposal and the ordinary Hoeffding inequality at \(v_h\) with tolerance \(t\). Outside the union of these failure events, the empirical risk at every selected pair differs from population risk by at most \(t+2/m\). The comparison pair at that stage costs at most another \(t\) in the opposite direction. Summing with the nonnegative weights and using empirical optimality proves the bound.
+
+For the proposal count, enumerate, within each single record, the possible score values at every stage. By Lemma~\ref{lem:sweep} there are at most \((E+1)^2\) tree scores per scenario across \emph{all} star survivor sets, even before restricting to those actually needed by the algorithm. They can be listed deterministically by increasing star score then by path index, with unused slots filled by a constant. There are at most \(E\) star scores. Include slots for the two band endpoints per coordinate per stage. Each non-sentinel grid value is therefore read by selecting a record, a stage and a slot. For the lower \(\beta\) representative take half the smallest interior breakpoint, or \(1/2\) when there is none. For the upper \(\alpha\) representative take the midpoint between the greatest interior breakpoint and one, or \(1/2\) when there is none. Thus each representative also comes from one slot with a fixed transformation or is a constant. Including both raw and transformed slots and a constant gives \(A,B\) as stated. A record index and slot for each coordinate specify one of \(m^2 AB\) fixed proposals. The learner may choose these indices adaptively because the bound is simultaneous.
+\end{proof}
+
+For failure probability \(\rho\in(0,1)\), set \(t=\sqrt{\log(2H(Q+1)/\rho)/(2m)}\). For fixed \(E,H\) and weights, taking \(\rho=m^{-2}\) for \(m\ge2\) yields almost sure convergence to the population optimum in risk. This compares with the best feasible schedule under the simulation law. A misspecified law or inaccurate reference trees can shift the optimum. The count uses deterministic test scores conditional on each record. Randomized test procedures must fix their randomness across evaluations, with a finite record space for this theorem.
 
 \section{Why separation or a finite law is needed}
 
-\begin{proposition}[Weighted one-quartet obstruction]
-Fix $n$, and compare a quartet star with unrooted topology probabilities $(1/3,1/3,1/3)$ to the resolved tree with probabilities $(1/3+\delta,1/3-\delta/2,1/3-\delta/2)$ for all sufficiently small $\delta>0$. For positive loss costs, the minimax risk over this family, allowing randomized decisions, is
+\begin{proposition}[Weighted one-quartet obstruction]\label{prop:obstruction}
+Fix $n$, and compare a quartet star with unrooted topology probabilities $(1/3,1/3,1/3)$ to the resolved tree with probabilities $(1/3+\delta,1/3-\delta/2,1/3-\delta/2)$ for $0<\delta<r\le2/3$. For positive loss costs, the minimax risk over this family, allowing randomized decisions, is
 \[
                     \frac{c_+c_-}{c_++c_-}.
 \]
@@ -88,30 +133,80 @@ The resolved probabilities are realized under the tree multispecies coalescent b
    P_0^n(A)+P_\delta^n(A^{\mathsf c})\ \ge\
    1-\operatorname{TV}(P_0^n,P_\delta^n).
 \]
-This inequality also holds for a randomized decision by adjoining its independent randomization. At fixed $n$ the total variation tends to zero as $\delta\downarrow0$. The constant randomized rule keeping an edge with probability $c_-/(c_++c_-)$ achieves the bound throughout this one-candidate family. For a quantitative version, the one-draw chi-square divergence is $9\delta^2/2$. Product factorization and Cauchy--Schwarz give
+For randomized decisions, write the conditional probability of keeping the edge at observation \(x\) as \(k(x)\in[0,1]\). The difference in keep probabilities is at most \(\sum_x(P_\delta^n(x)-P_0^n(x))_+=\operatorname{TV}(P_0^n,P_\delta^n)\), which proves the same inequality. At fixed $n$ the total variation tends to zero as $\delta\downarrow0$. The constant randomized rule keeping an edge with probability $c_-/(c_++c_-)$ achieves the bound throughout this one-candidate family. For a quantitative version, the one-draw chi-square divergence is $9\delta^2/2$. Indeed, for the iid laws on strings \(x\) of \(n\) quartet outcomes,
+\(\sum_x P_\delta^n(x)^2=(1/3+3\delta^2/2)^n\) by product factorization. Since \(P_0^n(x)=3^{-n}\), Cauchy\textendash{}Schwarz gives
 \[
        \operatorname{TV}(P_0^n,P_\delta^n)
           \le \tfrac12\sqrt{(1+9\delta^2/2)^n-1}.
 \]
-Thus the obstruction also describes the effect of sequences of short branches as sample size grows.
+In particular, \(\delta=o(n^{-1/2})\) drives this upper bound on TV to zero. The constant randomized rule is a benchmark among arbitrary decisions. The constrained ECToBlob selectors need not attain it.
 \end{proof}
 
-\section{Released selector and exact checks}
+\section{Selection in MSCquartets 3.3}
+The pinned source \cite{release} stores a diagnostic row for the original tree before star contraction, then a row for the post-star tree. For \texttt{bi}, \texttt{quad} and \texttt{mul}, the selector expressions use the entire score list. The early rule searches for \(p_i>\alpha\) and the late rule for the row after the last \(p_i<\alpha\), defaulting to the first row if none rejects. Algorithm 7.1 starts at the post-star tree and uses \(p_i\ge\alpha\) for the early rule.
 
-The pinned MSCquartets 3.3 code \cite{release} stores the original tree as the first row of \texttt{pTreeList} before applying star contraction. Its returned early and late indices both scan that original row. Moreover, the early selector uses $p_i>\alpha$ in place of the paper's $p_i\ge\alpha$. This differs from Algorithm 7.1, whose first selectable state is after the star step.
+\begin{proposition}[Diagnostic row]\label{prop:release}
+Suppose the star step removes the sole candidate edge, and the resulting score list including the diagnostic row is \((p,1)\) with \(p>\alpha\). With the diagnostic row both selectors return the original edge. On the post-star list both return the empty edge set.
+\end{proposition}
+\begin{proof}
+The first row passes the early test and neither row rejects. Deleting the diagnostic row leaves only the terminal tree. The conclusion holds for either early comparison at this strict inequality.
+\end{proof}
 
-For four taxa and a single candidate edge, suppose the star stage contracts it and the initial T1 value is above $\alpha$. The release list contains the original score and the terminal score one. Both returned indices then give the original binary tree. More generally, on the four-taxon star, whenever the original T1 score exceeds $\alpha$, every path score equals that score or one and both returned indices retain the candidate edge regardless of $\beta$. With calibrated T1 null scores and $\alpha_n\to0$, this event has probability tending to one. The replay helper discards the diagnostic pre-star row and applies the paper's endpoint rule to the remaining trace. The optimizer uses that post-star convention. R execution was unavailable, so the release finding is based on a pinned source check and an exact selector replay.
+If no star contraction occurs on that quartet the list is \((p,p,1)\), with the same initial decision when \(p>\alpha\). On a true star, assuming the list is constructed successfully and \(\Pr(p>\alpha_n)\to1\) for the original T1 score, these selectors retain the false edge with probability tending to one for every choice of \(\beta_n\). This statement is conditional on the null-score behavior at the T1 boundary.
 
-The synthetic checks compare 1,568 exact risk cells and 48 length-two schedules with explicit enumeration, including dynamic paths, ties and nonmonotone tree scores. A finite quartet example enumerates the complete multinomial count law at $n=12$, with equal prior mass on a star and a resolved quartet of probabilities $(1/2,1/4,1/4)$. For this replay the elementary star score is the exact Pearson tail under uniform probabilities. The T1-null score combines the exact conditional balancing test for the two discordant counts and the binomial lower-tail test for the predicted dominant count, with a factor-two Bonferroni correction. These are calibrated on the same null sets. They provide a finite synthetic input in place of the asymptotic default likelihood ratio calibrations.
+The R check parses the pinned file and executes the score-list assignments and returned index expressions on controlled inputs. With \(\alpha=0.05\), the score lists \((0.4,1)\), \((0.05,1)\), \((0.001,1)\) give one-based (early, late) indices \((1,1),(2,1),(2,2)\), respectively. This isolates selection. End-to-end package execution requires additional checks. In particular, \texttt{mul} uses \texttt{1:length(internalEdges)} after collapsing zero-length edges. With no internal edges that range is \texttt{1:0}, so successful list construction cannot be presumed. Given a valid trace, the replay helper drops the diagnostic row before applying the paper selectors.
 
-Within the bands $[0.01,0.99]$ and using early selection, costs $(1,5)$ give a minimizing pair $(1/64,55199/59049)$ and expected loss about $0.54682$. Costs $(5,1)$ give $(1/4,4159/59049)$ and expected loss about $0.44997$. Both improve on the default pair $(0.05,0.8)$ in their respective calibration law. The result concerns exact finite-law risk and the one-quartet minimax benchmark. Empirical risk estimation and unknown-network finite-sample tuning require a calibration law or separation information beyond the catalogue question's assumptions.
+\section{Optimal levels over an infinite sequence of sample sizes}
 
-\paragraph{Attribution.}
-John A. Rhodes, Elizabeth S. Allman, C\'ecile An\'e, and Hector Ba\~nos formulated ECToBlob and its level-choice question. Jonathan D. Mitchell, Elizabeth S. Allman, and John A. Rhodes developed the T1 test background. The-Anh Vu-Le directed this draft, and OpenAI Codex assisted with the mathematical proofs, code audit, implementation, checks and Lean statements.
+\begin{theorem}[Infinite schedule and truncation error]\label{thm:horizon}
+Let stages $h=1,2,\ldots$ have finite calibration laws and nonempty closed level bands within $(0,1)$. On each axis suppose the lower endpoints are nonincreasing and the upper endpoints tend to zero. Assume
+\[
+  0\le w_h R_h(u)\le C_h \quad\text{on the bands},
+  \qquad \sum_{h=1}^\infty C_h<\infty.
+\]
+There is a real nonincreasing schedule attaining the minimum of
+$\sum_{h\ge1}w_h R_h(u_h)$, and both levels tend to zero.
+Extend any optimal schedule for the first $N$ stages by the lower endpoints at all later stages. Its excess risk is at most $\sum_{h>N}C_h$.
+\end{theorem}
+\begin{proof}
+On each axis form a common set of points by taking all band endpoints and, from each stage, those of its breakpoints lying in its own band.
+For the tree scores use all paths arising within that stage's star band.
+An individual band has a positive lower endpoint, so only finitely many stages can contribute points inside it. Keep the common points inside each band as its finite grid. One may add the stage's own scores outside its band for score coverage in Lemma~\ref{lem:grid}. Since the endpoints are present, these extra scores cannot affect rounding of permitted levels.
+
+The adjacent grids agree within their band overlap. To verify order preservation, consider rounding down $x\le y$ on their respective bands. The rounded $x$ is at most $y$. If it lies below the lower endpoint of the band of $y$, it is at most the rounded $y$. Otherwise it is a common point in both bands, so rounding $y$ down cannot pass it. Apply this argument to $\beta$ and, with the stages interchanged, to $1-\alpha$. Thus rounding gives a feasible schedule of identical risk by the comparison identities of Lemma~\ref{lem:grid}. It suffices to minimize over the product of the finite permitted grids.
+
+In the product topology that product is compact. Adjacent order constraints define a closed subset, nonempty by the schedule of lower endpoints. On it each weighted stage loss is continuous because it factors through a finite coordinate. The summable caps give uniform convergence of the series. Its sum therefore attains its minimum. The upper endpoints force both levels to vanish.
+
+The finite prefix is feasible and its optimum can be computed by the suffix recursion. The extension by lower endpoints is nonincreasing. Its prefix cost is at most the prefix cost of any feasible infinite schedule. Its tail costs at most the sum of the remaining caps, while the comparison tail is nonnegative. This proves the excess bound.
+\end{proof}
+
+For instance, with per-stage loss bounded by $L$ and weights $(1-r)r^{h-1}$ for $0<r<1$, the truncation error is at most $Lr^N$. The function \texttt{geometric\_schedule} evaluates this certificate with exact rationals. The infinite optimum is an existence result. A prefix computation approximates its value to any specified positive tolerance using a computable tail bound. It need not identify a unique limiting sequence of minimizers. The vanishing bands can use the subexponential envelope above when pointwise consistency is required.
+
+\section{Numerical checks}
+Synthetic dynamic paths include tied contractions, repeated scores, nonmonotone tree scores and both selection rules. The checker compares interval risks and fitted schedules with direct enumeration at cell boundaries and interiors. A quartet example enumerates all multinomial counts from \(n=12\) loci, with equal prior mass on a star and a resolved quartet with probabilities \((1/2,1/4,1/4)\). The elementary star score is the exact Pearson tail under uniform probabilities. The T1 score is twice the smaller of the exact conditional two-sided balance tail of the discordant counts and the exact lower tail of the predicted dominant count under \(\operatorname{Bin}(n,1/3)\), clipped at one. Under the T1 null the discordant assignments conditional on their total are fair, and the dominant probability is at least \(1/3\), so Bonferroni gives a valid score. These synthetic calibrations use exact count tails in place of a likelihood-ratio approximation.
+
+With bands \([0.01,0.99]\) and early selection, costs \((1,5)\) give levels \((1/64,55199/59049)\) and expected loss \(0.546818\). Costs \((5,1)\) give \((1/4,4159/59049)\) and loss \(0.449972\). Both improve on the paper's default \((0.05,0.8)\) for their respective laws.
+
+For an empirical example use the same mixture at \(n=6,12\), weights \(w_1=w_2=1/2\) and costs \((1,5)\). The population schedule uses \(\alpha=(5/64,1/64)\) and common \(\beta=55199/59049\), with risk \(0.602333\). The scenario draws at different sizes are independent in this example. In the seeded run of \texttt{checks/empirical.py}, both fitted schedules have that same common \(\beta\). The true risks are evaluated by summing the exact multinomial laws. The final column uses Theorem~\ref{thm:oracle} with \(E=1\), loss cap \(5\) and \(\rho=0.05\) per fit.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+\(m\) & Fitted \(\alpha\) & Empirical risk & True risk & Excess & Bound\\
+\midrule
+256 & \((7/32,1/8)\) & 0.638672 & 0.607268 & 0.004935 & 2.076611\\
+2048 & \((7/32,1/64)\) & 0.600342 & 0.603201 & 0.000868 & 0.792592\\
+\bottomrule
+\end{tabular}
+\end{center}
+The simultaneous bound is conservative in this example. A separate truncation check uses one edge with alternating truth and bands $[(h+1)^{-2},(h+1)^{-1}]$. At each prefix it compares the cost of extending by lower endpoints with the optimum over a longer horizon and checks the geometric tail certificate for both selectors.
+
+\paragraph{Proof scope.}
+Lean proves the comparison and selection identities, risk-preserving rounding given grid coverage, dynamic-programming optimality, bounds on distinct score sets, concentration for proposals and learned schedules, the product quartet lower bound, the sharp minimax value and infinite attainment and truncation under the stated grid and risk hypotheses. The derivation of traces from ECToBlob, construction of the grids and the proposal functions from the counted slots, computational costs, consistency envelope, coalescent interpretation and software behavior are manuscript arguments or executable checks.
+
 
 \begin{thebibliography}{9}
 \bibitem{blob} J. A. Rhodes, E. S. Allman, C. An\'e, and H. Ba\~nos. Statistical inference of the Tree of Blobs of a phylogenetic network from quartet concordance factors. bioRxiv (2026). \url{https://doi.org/10.64898/2026.05.28.728501}.
-\bibitem{test} J. D. Mitchell, E. S. Allman and J. A. Rhodes. Hypothesis testing near singularities and boundaries. \emph{Electron. J. Stat.} 13 (2019), 2150--2193. \url{https://doi.org/10.1214/19-EJS1576}.
+\bibitem{test} J. D. Mitchell, E. S. Allman and J. A. Rhodes. Hypothesis testing near singularities and boundaries. \emph{Electron. J. Stat.} 13 (2019), 2150\textendash{}2193. \url{https://doi.org/10.1214/19-EJS1576}.
 \bibitem{release} MSCquartets release 3.3, pinned commit \texttt{0b3cfb335de3}, \texttt{R/ECToBlob.R}, including the initial and post-star list creation and early/late index selection. \url{https://github.com/cran/MSCquartets/blob/0b3cfb335de347e9268491c56d0a14631cacffa0/R/ECToBlob.R}.
 \end{thebibliography}
 \end{document}
