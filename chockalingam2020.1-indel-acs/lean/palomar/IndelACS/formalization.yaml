@@ -1,0 +1,206 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A tight interval representation for indel-aware ACS heuristics
+  description: Exact k+1 source-interval compression of bounded-edit alignments through an
+    exact anchor, literal transcript restriction, family aggregation and a sharp infinite
+    family. Complete source-reviewed draft; Lean was not run.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W32
+  - 68R15
+  - 92D15
+sources:
+- title: A tight interval representation for indel-aware Average Common Substring heuristics
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex in chockalingam2020.1-indel-acs
+  relationship: formalizes
+  note: Every numbered result has a matching source proof. Catalogue status Partial; scoped
+    interval theorem Claimed. No compilation or external novelty certification.
+- title: An alignment-free heuristic for fast sequence comparisons with applications to phylogeny
+    reconstruction
+  authors:
+  - Sriram P. Chockalingam
+  - Jodh Pannu
+  - Sahar Hooshmand
+  - Sharma V. Thankachan
+  - Srinivas Aluru
+  id: doi:10.1186/s12859-020-03738-5
+  type: article
+  location: BMC Bioinformatics 21(Suppl 6):404 (2020), conclusion
+  relationship: background
+  note: Source of chockalingam2020.1; requested indel/varying-length adaptation. Improved
+    tree accuracy remains unestablished.
+  author_endorsement: not-contacted
+- title: Algorithmic Framework for Approximate Matching Under Bounded Edits with Applications
+    to Sequence Analysis
+  authors:
+  - Sharma V. Thankachan
+  - Chaitanya Aluru
+  - Sriram P. Chockalingam
+  - Srinivas Aluru
+  id: doi:10.1007/978-3-319-89929-9_14
+  type: article
+  location: RECOMB 2018, LNCS 10812, pp. 211-224
+  relationship: background
+  note: Prior exact bounded-edit ACS in O(n log^k n) time and linear space; credited, not
+    claimed as new.
+  author_endorsement: not-contacted
+- title: Fast parallel and serial approximate string matching
+  authors:
+  - Gad M. Landau
+  - Uzi Vishkin
+  id: doi:10.1016/0196-6774(89)90010-2
+  type: article
+  location: Journal of Algorithms 10(2):157-169 (1989)
+  relationship: background
+  note: Classical bounded-edit diagonal frontier engine used by the executable; engine correctness
+    and Python refinement are outside the Lean proof scope.
+  author_endorsement: not-contacted
+- title: Revisiting O(n log log n) Chaining for Anchored Edit Distance
+  authors:
+  - Nicola Rizzo
+  - Ragnar Groot Koerkamp
+  id: doi:10.4230/LIPIcs.WABI.2026.13
+  type: article
+  location: WABI 2026, article 13, Definition 1
+  relationship: background
+  note: Different global chaining objective charges unsupported matches; the local ordinary-edit
+    interval closure here has zero-cost matching columns.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: All five numbered manuscript results over literal finite strings and unit-cost edit
+    transcripts. Finite extension maxima are proved attained. Source-reviewed, uncompiled.
+    Suffix-array construction, classical frontier correctness, and Python refinement are outside
+    scope. Twenty deliberate Challenge holes are excluded from the following counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One agent developed the theorem, proof, paper and executable; parent and independent
+      agents reviewed mathematical and source scope; independent finite dynamic programming
+      checked execution.
+    prompting_notes: Choose unworked theoretical alignment-free gene-tree questions; prepare
+      a separate paper, proof draft and Palomar package; prioritize complete scoped results
+      with explicit limitations.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+  notes: User-directed research with AI-written source proofs and agent review. No Lean compilation,
+    kernel axiom audit, Comparator or NanoDa run.
+fidelity:
+  divergences: Literal transcript and substring definitions match the manuscript. The formal
+    profile is source-subinterval closure; its maximum equals the suffix-trim maximum, which
+    is explained in prose. Empty target substrings and empty anchors are permitted in both.
+    The sharpness theorem applies even to feasible intervals that do not traverse the anchor.
+    Arithmetic state counting does not assert frontier-engine correctness.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex developing agent
+  - OpenAI Codex independent research agent
+  - OpenAI Codex parent agent
+  notes: Literal cuts, maxima attainment, budget-split domination, exact closure and universal
+    lower bound independently reviewed as source. No human review, kernel verification or
+    exhaustive novelty certification.
+alignment:
+  namespace: IndelACSChallenge
+  statements:
+  - source: 'Lemma 1: source-coordinate transcript cut'
+    lean: IndelACSChallenge.cut_script
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 1: actual substring restriction'
+    lean: IndelACSChallenge.realizable_restrict
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 1: feasible length bound'
+    lean: IndelACSChallenge.realizable_length_bound
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: candidate is anchored'
+    lean: IndelACSChallenge.candidate_anchored
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: actual concatenated edit witness'
+    lean: IndelACSChallenge.anchored_realizable
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: every anchored interval is dominated'
+    lean: IndelACSChallenge.anchored_dominated
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: exact interval closure'
+    lean: IndelACSChallenge.coverage_compression
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: every represented interval is feasible'
+    lean: IndelACSChallenge.covered_realizable
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: exact per-start profile'
+    lean: IndelACSChallenge.exactProfile_eq_compressed
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Corollary 3: finite anchor families'
+    lean: IndelACSChallenge.family_exactProfile_eq_compressed
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 2: k+1 upper bound'
+    lean: IndelACSChallenge.candidate_count
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 4: initial sweep bucket'
+    lean: IndelACSChallenge.prefixEndpoint_zero
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 4: prefix recurrence'
+    lean: IndelACSChallenge.prefixEndpoint_succ
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 4: sweep computes interval profile'
+    lean: IndelACSChallenge.interval_sweep
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 4: sweep for candidate intervals'
+    lean: IndelACSChallenge.compressed_sweep
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Lemma 4: arithmetic state count'
+    lean: IndelACSChallenge.frontier_state_count
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Corollary 3: mismatch baseline inclusion'
+    lean: IndelACSChallenge.mismatch_anchor_dominated
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 5: actual sharp-family intervals'
+    lean: IndelACSChallenge.sharp_interval
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 5: sharp-family profile'
+    lean: IndelACSChallenge.sharp_profile
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+  - source: 'Theorem 5: universal interval lower bound'
+    lean: IndelACSChallenge.sharp_minimum_interval_count
+    module: IndelACS.Solution
+    status: complete-proof-draft-uncompiled
+acknowledgements: Lean 4 and Mathlib; the original problem authors; Landau and Vishkin and
+  the cited approximate-matching literature.

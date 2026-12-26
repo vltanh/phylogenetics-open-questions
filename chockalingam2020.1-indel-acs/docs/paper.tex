@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ed}{\operatorname{ed}}
+\newcommand{\ACS}{\operatorname{ACS}}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\title{A tight interval representation for indel-aware Average Common Substring heuristics}
+\author{The-Anh Vu-Le\\\small Research draft prepared with AI assistance}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\noindent\textbf{Status: Partial.} Scoped exact interval theorem: \textbf{Claimed}.
+Source-reviewed Lean proof draft; compilation not run.
+\begin{abstract}
+Chockalingam et al. asked how to extend their bidirectional Average Common
+Substring heuristic from mismatches to insertions and deletions, where paired
+segments can have different lengths. For a fixed exact anchor and edit budget
+$k$, we prove that $k+1$ source intervals represent exactly all source
+subintervals of feasible alignments through that anchor. Each interval has a
+literal edit transcript, and the bound is sharp for every $k\ge0$. Classical
+bounded-edit extension supplies the two directional reaches; a prefix-maximum
+sweep then computes all source-start scores. With $A$ anchors and a
+constant-query LCE index built in linear time, the algorithm takes
+$O(n+A(k+1)^2)$ time. Our standard-library implementation uses a slower explicit
+suffix-array index and is checked against an independent edit-distance oracle.
+The contribution is the complete bidirectional aggregation and its tight
+representation theorem, not a new edit-distance search algorithm. The sparse
+anchor result is a heuristic for unrestricted edit-ACS. The original
+phylogenetic-performance question remains partial: no improvement in tree
+accuracy or evolutionary-distance calibration is claimed.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+The Average Common Substring approach averages, over source positions, the
+length of the longest source prefix matching some target substring. The
+heuristic of Chockalingam et al.~\cite{chockalingam} uses exact anchors and
+extends them both backward and forward with a bounded number of mismatches.
+Its conclusion explicitly asks for insertion/deletion support, identifying
+the unequal lengths of matched segments as the difficulty. This is catalogue
+question \texttt{chockalingam2020.1}. Their inspected public implementation
+still advances source and target positions in lockstep~\cite{adyar}.
+
+Bounded-edit search is classical~\cite{lv88,lv89}. Thankachan et
+al.~\cite{thankachan} already give an exact $k$-edit ACS framework with
+$O(n\log^k n)$ time and linear space for fixed $k$. We claim neither the
+first edit-aware ACS definition nor the first bounded-edit extension engine.
+Our object also differs from anchored edit distance in collinear chaining:
+there, unsupported matching columns carry a cost~\cite{rizzo}; here all
+matching columns have cost zero, and one selected local anchor is traversed.
+
+We retain the original heuristic's freedom to select a sparse anchor family.
+The result below is exact for that family's source-subinterval closure. Its
+maximum score at a source position is also the maximum over suffix trims of
+anchored alignments: shortening an additional right endpoint cannot improve
+the maximum. The result does not certify that a sparse anchor family finds
+the unrestricted optimum, and supplies no multiplicative approximation ratio.
+
+\section{Literal alignments and the represented score}
+
+Use zero-based half-open intervals. Let $X,Y$ be finite strings over any
+alphabet with decidable equality, and put $n=\len X+\len Y$. An edit transcript
+is a finite list of columns $(a,b)$, $(a,-)$, or $(-,b)$. Its source and target
+are obtained by deleting gaps. Matching paired columns cost zero; a mismatching
+pair, insertion, or deletion costs one. We write $U\sim_e V$ if a transcript
+of cost at most $e$ has source $U$ and target $V$. This is ordinary unit-cost
+edit feasibility, including empty strings.
+
+An anchor $a=(p,q,h)$ satisfies
+$X[p,p+h)=Y[q,q+h)=W$. Equivalently write
+\[
+ X=P_X W Q_X,\qquad Y=P_Y W Q_Y,
+ \quad \len{P_X}=p,\quad\len{P_Y}=q,\quad\len W=h.
+\]
+The theorem permits $h=0$; this gives a well-defined fallback when a source
+suffix has no nonempty exact match. An anchored feasible alignment consists
+of a suffix $U$ of $P_X$, a suffix $V$ of $P_Y$, a prefix $U'$ of $Q_X$, and a
+prefix $V'$ of $Q_Y$, together with
+\[
+ U\sim_e V,\qquad U'\sim_f V',\qquad e+f\le k.
+\]
+Its source interval is $[p-\len U,p+h+\len{U'})$. The matching transcript for
+$W$ is explicitly concatenated between the two extension transcripts.
+
+Call $[i,j)$ covered if it is contained in at least one such source interval.
+For one anchor define
+\[
+ H_a(i)=\max\bigl(\{j-i:[i,j)\text{ is covered}\}\cup\{0\}\bigr).
+\]
+All sets are finite, since endpoints lie in $X$. For a finite anchor family
+$\mathcal A$, put $H_{\mathcal A}(i)=\max_{a\in\mathcal A}H_a(i)$, with empty
+maximum zero, and average these values to obtain the directed heuristic ACS
+score. Target coordinates are retained in extension feasibility but are not
+forced to advance by the same amount as source coordinates.
+
+\begin{lemma}[Transcript restriction]\label{lem:restriction}
+Every source subinterval of a transcript has a target substring and an edit
+transcript of no greater cost. Any transcript of cost at most $k$ with source
+$U$ and target $V$ satisfies $\len U\le\len V+k$.
+\end{lemma}
+\begin{proof}
+Scan columns until exactly the requested number of source symbols have been
+consumed. Such a cut exists because a column consumes zero or one source
+symbol. Insertions at the cut can be assigned to either neighboring part.
+Two cuts isolate the requested source subinterval and the corresponding
+consecutive target symbols. The retained columns are a contiguous part of
+the original transcript, and costs are nonnegative. For the length bound,
+a paired column increases both lengths by one, a deletion increases source
+length and cost by one, and an insertion increases target length and cost
+by one. Summing these inequalities proves the claim.
+\end{proof}
+
+\section{The exact compression theorem}
+
+Define directional source reaches
+\begin{align*}
+ L_e&=\max\{\len U:U\text{ suffix of }P_X,\
+           V\text{ suffix of }P_Y,\ U\sim_e V\},\\
+ R_e&=\max\{\len U':U'\text{ prefix of }Q_X,\
+           V'\text{ prefix of }Q_Y,\ U'\sim_e V'\}.
+\end{align*}
+The empty extension is feasible, and each maximum is attained. These
+definitions are semantic maxima over actual transcripts; optimality is not
+an assumed property of a supplied oracle. For $0\le e\le k$, form
+\begin{equation}\label{eq:candidates}
+ I_e=[\ell_e,r_e)=[p-L_e,\ p+h+R_{k-e}).
+\end{equation}
+
+\begin{theorem}[Exact source-interval compression]\label{thm:compression}
+Each $I_e$ is the source interval of a feasible alignment through the anchor.
+For every $i\le j$,
+\[
+ [i,j)\text{ is covered}\quad\Longleftrightarrow\quad
+ \exists e\in\{0,\ldots,k\}:\ell_e\le i\le j\le r_e.
+\]
+Consequently every represented interval has a literal target substring
+within $k$ edits, and
+\begin{equation}\label{eq:profile}
+ H_a(i)=\max_{0\le e\le k}\begin{cases}
+             \max(0,r_e-i),&\ell_e\le i,\\
+             0,&\ell_e>i.
+          \end{cases}
+\end{equation}
+There are at most $k+1$ distinct candidate intervals.
+\end{theorem}
+\begin{proof}
+Choose transcripts attaining $L_e$ and $R_{k-e}$, and concatenate them with
+the matching transcript of $W$. Their target lengths may differ from their
+source lengths, but their target pieces occur on opposite sides of the same
+fixed anchor and concatenate without conflict. The total cost is at most
+$e+(k-e)=k$, proving candidate feasibility.
+
+Now take any anchored alignment, with left cost at most $e$ and right cost
+at most $f$, where $e+f\le k$. Its left source reach is at most $L_e$.
+Its right extension is feasible at budget $k-e$, so its right source reach
+is at most $R_{k-e}$. Thus its source interval is contained in $I_e$.
+Conversely, every $I_e$ is itself an anchored feasible interval. This proves
+the equivalence of covered source intervals. Lemma~\ref{lem:restriction}
+supplies actual edit witnesses for their subintervals. Taking maximum right
+endpoints proves~\eqref{eq:profile}; enumeration has $k+1$ budget splits.
+\end{proof}
+
+\begin{corollary}[Families and the mismatch baseline]\label{cor:family}
+Taking the maximum of~\eqref{eq:profile} over any finite anchor family gives
+its exact source-subinterval closure. For the same anchors and edit budget,
+this score dominates the score obtained by allowing only mismatches in the
+two extensions.
+\end{corollary}
+\begin{proof}
+The family closure is the union of the single-anchor closures, so its
+per-start maximum is the maximum of the individual scores. A mismatch-only
+alignment is a literal transcript consisting only of paired columns, with
+the same number of nonmatching columns as its edit cost. It is therefore
+among the alignments considered by Theorem~\ref{thm:compression}.
+\end{proof}
+
+\section{Computing the score}
+
+For a family of intervals $\mathcal I$, define the bucket and prefix endpoints
+\[
+ B(i)=\max(\{r:(i,r)\in\mathcal I\}\cup\{0\}),\qquad
+ E(i)=\max(\{r:(\ell,r)\in\mathcal I,\ell\le i\}\cup\{0\}).
+\]
+
+\begin{lemma}[Sweep and state counts]\label{lem:sweep}
+$E(0)=B(0)$ and $E(i+1)=\max(E(i),B(i+1))$. The score represented by
+$\mathcal I$ is $\max(0,E(i)-i)$. Furthermore,
+$\sum_{e=0}^k(2e+1)=(k+1)^2$.
+\end{lemma}
+\begin{proof}
+The intervals that have begun by $i+1$ are the union of those that have
+begun by $i$ and the new bucket. Subtraction by the same $i$, truncated at
+zero, preserves maxima. The final identity follows by summing the first
+$k+1$ odd integers, or by induction on $k$.
+\end{proof}
+
+We use the classical furthest-reaching diagonal method~\cite{lv88,lv89} to
+evaluate the reaches. On each side and each edit budget $e$, retain the
+furthest source coordinate on every reachable diagonal $d=i-j$, then extend
+matching columns by an LCE query. A substitution, deletion, and insertion
+give the three predecessor transitions. There are at most $2e+1$ diagonals.
+For backward extension use the reversed prefixes. Take the maximum source
+coordinate across diagonals for each budget. This is the standard bounded-edit
+engine, not a new recurrence claimed here.
+
+At physical string boundaries a predecessor must be clipped to coordinates
+where the selected edit is legal. Simply discarding a frontier whose furthest
+point has hit a boundary can lose valid shorter predecessors. Classical
+monotonicity along a unit-edit dynamic-programming diagonal permits this
+clipping. The executable makes it explicit and the verifier compares every
+reachable diagonal state with an independent Wagner--Fischer matrix.
+
+The complete procedure is: build forward/reverse LCE indexes; select anchors;
+compute both reach arrays; place the $k+1$ candidates of each anchor in the
+endpoint buckets; scan $E$; and average its truncated differences. With $A$
+selected anchors, a linear-construction, constant-query LCE index gives
+$O(n+A(k+1)^2)$ time and $O(n+A+k)$ space, or $O(n+k)$ working space if the
+anchors are streamed. The arithmetic state count and endpoint sweep are
+formalized; index construction and the classical frontier engine are background
+algorithmic ingredients.
+
+The supplied Python implementation uses comparison-based prefix-doubling
+suffix-array construction and a sparse RMQ table, so its stated bound is
+$O(n\log^2 n+A(k+1)^2)$ time and $O(n\log n+A+k)$ space. It selects one
+longest exact target match per source suffix using neighboring target suffixes
+in suffix-array order. Hence $A=\len X$ by default, including empty-anchor
+fallbacks. Retaining every tied occurrence can make $A$ quadratic and is not
+part of the linear-anchor guarantee. A user-specified anchor family is also
+supported by the Python API. No global multiple alignment is constructed.
+
+\section{Sharpness}
+
+\begin{theorem}[The $k+1$ bound is necessary]\label{thm:sharp}
+For every $k\ge0$, let $X=B^kAB^k$, $Y=A$, with distinct letters $A,B$, and
+use the central one-letter anchor. Its compressed score satisfies
+$H(i)=k+1$ for every $0\le i\le k$. Any family of feasible source intervals
+representing these scores has at least $k+1$ members, even if its intervals
+are not required to traverse the anchor.
+\end{theorem}
+\begin{proof}
+For each $i\in\{0,\ldots,k\}$, the interval $[i,i+k+1)$ contains the central
+$A$ and exactly $k$ copies of $B$. Delete those copies and match $A$.
+This uses $k-i$ deletions to the left and $i$ to the right, so it is an
+anchored feasible interval. Conversely every target substring has length at
+most one. Lemma~\ref{lem:restriction} bounds every feasible source interval's
+length by $k+1$.
+
+If a feasible interval $[\ell,r)$ yields score at least $k+1$ at start $i$,
+then $\ell\le i$, $r\ge i+k+1$, and $r-\ell\le k+1$. These inequalities
+force $\ell=i$ and $r=i+k+1$. Distinct starts therefore require distinct
+intervals. This proves both the profile and the universal lower bound.
+\end{proof}
+
+\section{Executable checks and formal scope}
+
+The independent verifier enumerates every pair of binary strings of length
+at most four, including empty strings, every legal exact anchor including
+empty anchors, and budgets zero through three. It evaluates all left and
+right source/target endpoint choices with Wagner--Fischer edit distance,
+then compares their complete per-start closure with the compressed result.
+The recorded run passes 91,260 anchor/budget comparisons, 317,080 profile
+entries, 14,384 diagonal-frontier states, and 3,844 default-heuristic profiles.
+It also checks the unrestricted edit optimum as an upper bound, equality at
+$k=0$, mismatch dominance, 13 sharp constructions, and five asymmetric
+boundary cases. These are reproducible finite checks, not substitutes for
+the theorem proofs.
+
+A small deterministic DNA benchmark independently inserts and deletes symbols
+with probability 0.03 each and substitutes retained symbols with probability
+0.02. It compares the two extension models using identical anchors. On one
+local Python 3.12.14 run, the 4,096/4,109-symbol pair at $k=5$ used 0.099 seconds
+for indexing/anchors and 0.496 seconds for indel extensions and aggregation.
+Its mean source score was 76.157, versus 28.678 for mismatch extensions.
+The longer score is expected from the larger feasible set and does not
+establish better phylogenetic inference. All six benchmark cases, exact
+parameters and timings are stored in \texttt{checks/benchmark\_results.json}.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}}
+\toprule
+Paper result & Lean declarations\\
+\midrule
+Lemma~\ref{lem:restriction} & \texttt{cut\_script}, \texttt{realizable\_restrict},
+\texttt{realizable\_length\_bound}\\
+Theorem~\ref{thm:compression} & \texttt{candidate\_anchored}, \texttt{anchored\_realizable},
+\texttt{anchored\_dominated}, \texttt{coverage\_compression},
+\texttt{covered\_realizable}, \texttt{exactProfile\_eq\_compressed},
+\texttt{candidate\_count}\\
+Corollary~\ref{cor:family} & \texttt{family\_exactProfile\_eq\_compressed},
+\texttt{mismatch\_anchor\_dominated}\\
+Lemma~\ref{lem:sweep} & \texttt{prefixEndpoint\_zero}, \texttt{prefixEndpoint\_succ},
+\texttt{interval\_sweep}, \texttt{compressed\_sweep}, \texttt{frontier\_state\_count}\\
+Theorem~\ref{thm:sharp} & \texttt{sharp\_interval}, \texttt{sharp\_profile},
+\texttt{sharp\_minimum\_interval\_count}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean draft uses literal finite lists and edit columns. Finite maxima are
+proved attained; the main statements do not assume a moment law, an extension
+optimality oracle, or an already-correct interval cover. Every numbered result
+above has a source proof following the paper's argument. The Python code,
+suffix-array construction, and classical bounded-edit recurrence are not
+proved refinements of the Lean definitions. Their checks and complexity
+discussion are explicitly separate. Lean compilation, kernel verification,
+axiom auditing, Comparator and NanoDa have not been run. The standalone
+Palomar Challenge imports only Mathlib; the Solution imports the proof library
+and restates its registered targets without admissions.
+
+The catalogue status remains \emph{Partial}. The exact interval theorem is a
+\emph{Claimed}, source-reviewed result; the implementation provides the
+requested indel-aware computational extension. Validation on gene-tree
+benchmarks, sensitivity to anchor selection and edit budget, and calibration
+of these scores to evolutionary distance remain open.
+
+\section*{Acknowledgements and disclosure}
+The repository maintainer directed the research. AI agents developed the
+proof draft, implementation and manuscript and performed source reviews.
+No human line-by-line review or external novelty certification is claimed.
+
+\begingroup
+\small\raggedright
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{chockalingam}
+S. P. Chockalingam, J. Pannu, S. Hooshmand, S. V. Thankachan and S. Aluru.
+An alignment-free heuristic for fast sequence comparisons with applications
+to phylogeny reconstruction. \emph{BMC Bioinformatics} 21(Suppl 6):404, 2020.
+\href{https://doi.org/10.1186/s12859-020-03738-5}{doi:10.1186/s12859-020-03738-5}.
+
+\bibitem{adyar}
+S. P. Chockalingam. \emph{adyar-rs}, inspected source commit
+\texttt{2a27fecdf1bee} (full revision in the source audit), 2020.
+\url{https://github.com/srirampc/adyar-rs}.
+
+\bibitem{thankachan}
+S. V. Thankachan, C. Aluru, S. P. Chockalingam and S. Aluru.
+Algorithmic framework for approximate matching under bounded edits with
+applications to sequence analysis. \emph{RECOMB 2018}, LNCS 10812,
+211--224, 2018.
+\href{https://doi.org/10.1007/978-3-319-89929-9_14}{doi:10.1007/978-3-319-89929-9\_14}.
+
+\bibitem{lv88}
+G. M. Landau and U. Vishkin. Fast string matching with $k$ differences.
+\emph{Journal of Computer and System Sciences} 37(1):63--78, 1988.
+\href{https://doi.org/10.1016/0022-0000(88)90045-1}{doi:10.1016/0022-0000(88)90045-1}.
+
+\bibitem{lv89}
+G. M. Landau and U. Vishkin. Fast parallel and serial approximate string
+matching. \emph{Journal of Algorithms} 10(2):157--169, 1989.
+\href{https://doi.org/10.1016/0196-6774(89)90010-2}{doi:10.1016/0196-6774(89)90010-2}.
+
+\bibitem{rizzo}
+N. Rizzo and R. Groot Koerkamp. Revisiting $O(n\log\log n)$ chaining for
+anchored edit distance. \emph{WABI 2026}, LIPIcs 390, article 13, 2026.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2026.13}{doi:10.4230/LIPIcs.WABI.2026.13}.
+\end{thebibliography}
+\endgroup
+\end{document}
