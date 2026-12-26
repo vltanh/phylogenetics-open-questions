@@ -1,0 +1,322 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\D}{\mathcal D}
+\title{Exact gap-state counts and probabilistic bounds\protect\\for aligning alignments}
+\author{The-Anh Vu-Le\thanks{Research direction. The proofs, source code and manuscript were
+developed with OpenAI agents. No human line-by-line review is claimed.}}
+\date{November 29, 2026\quad---\quad Research draft: Partial}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kececioglu and Starrett asked for an explanation of the small lists of gap states
+observed in exact profile alignment with dominance pruning. For any two fixed
+prefixes, we give the exact number of raw states: it is the Delannoy number
+$\D(r,s)$, where $r,s$ count distinct positive last-letter positions in the two
+prefixes. Consequently, gap runs bounded by $G,H$ give the sharp cap
+$\D(G+1,H+1)$, independent of the number of rows and columns. We also prove explicit
+bounds for every natural moment under independent Bernoulli columns conditioned
+to be nonempty. These bounds are polynomial in the number of rows for fixed gap
+probabilities and moment order, uniformly in the prefix lengths. The result is
+partial for the original question: it controls every pruned list from above,
+but does not determine the distribution after dominance pruning or the observed
+threshold near ten rows. Complete Lean proof sources and independent exact
+checks accompany the draft; Lean has not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question, scope and prior work}
+
+Aligning alignments merges the columns of two supplied multiple alignments while
+preserving the order within each input. The affine sum-of-pairs objective requires
+remembering which rows' final letters are flush and which overhang others.
+Kececioglu and Starrett encode this information by an ordered partition, called
+a \emph{shape}, and give an exact dynamic program with dominance and bound
+pruning~\cite{KS04}. Their worst-case count at a cell is
+$\D(\min\{k,i\},\min\{l,j\})$ for $k,l$ rows and prefix lengths $i,j$.
+Their experiments show substantially smaller lists, leading to catalogue
+question \texttt{kececioglu2004.3}. Starrett's dissertation gives further
+details of the same algorithm and experiments~\cite{Starrett08}.
+
+The ordered-partition state, the dynamic program, its correctness, and the fixed
+relative order of the blocks from each input are prior work. Our contribution
+is the exact count for a \emph{particular} pair of prefixes, its sharp gap-run
+consequence, and finite probability bounds that include conditioning on
+nonempty columns. We do not claim a new alignment objective, a new exact
+alignment algorithm, or a description of biological gap distributions.
+The literature and all-branch repository audit is recorded in
+\texttt{RESEARCH.md}; it found no previous attempt at this question identifier.
+
+\section{The exact count for fixed prefixes}
+
+Number columns of a prefix of length $N$ from $1$ through $N$. For each row $u$,
+let $a(u)$ be the position of its last letter, or zero if it has no letter yet.
+An \emph{anchor} is a distinct positive value of $a$. Rows with a common positive
+value form an anchor block. Let
+\[
+ r(a)=|\{a(u):a(u)>0\}|.
+\]
+The blocks are ordered by their original columns. All rows with value zero,
+from both inputs, occupy one fixed initial block when this block is nonempty.
+In particular, the zero block is not a separately movable anchor.
+
+Write $L,R,B$ for an output block containing, respectively, the next left
+anchor, the next right anchor, or both. A word in these symbols must use all
+left and right anchors once. Let $\D$ be defined by
+\[
+ \D(0,s)=\D(r,0)=1,\qquad
+ \D(r+1,s+1)=\D(r,s+1)+\D(r+1,s)+\D(r,s).
+\]
+This definition fixes the precise count used below; no asymptotic estimate of
+Delannoy numbers is needed.
+
+\begin{theorem}[Exact count]\label{thm:exact}
+For any two fixed prefixes with last-letter arrays $a,b$, their number of
+distinct realizable raw shapes is exactly $\D(r(a),r(b))$.
+This includes prefixes with empty rows and, if retained in the input,
+all-gap columns.
+\end{theorem}
+\begin{proof}
+In every original column erase every letter except those that are the last
+letters of their rows. Thus a column either contains its unique anchor block or
+is empty. Process any complete merge of the two original column lists. At each
+step retain $L,R$, or $B$ according to which input columns contain anchor blocks,
+and retain nothing when neither does. The result is an anchor word using exactly
+$r(a),r(b)$ blocks.
+
+Conversely, every such anchor word is realizable. Before taking its next anchor
+step, insert any intervening unoccupied columns of the relevant input; these
+columns emit no anchor symbol. Then take the requested left, right, or diagonal
+anchor step. Finish by inserting the remaining unoccupied columns. This is also
+expressed by a direct induction on the two column masks: when both leading
+columns are occupied the three first symbols give the usual recurrence; an
+unoccupied leading column may simply be consumed, and its other possible merges
+add no words outside that set.
+
+Decorate each word by its actual left and right row blocks. This is injective:
+every block is nonempty on exactly the side or sides named by its symbol, so
+reading those sides recovers the word. Adding the fixed initial zero block
+preserves injectivity. Finally the three possible first symbols are disjoint,
+so the number of words satisfies precisely the displayed recurrence.
+\end{proof}
+
+\begin{lemma}[Exponential majorant]\label{lem:majorant}
+If $x,y\ge1$ and $x+y+1\le xy$, then
+\[
+ \D(r,s)\le x^r y^s.
+\]
+In particular one may take $x=y=1+\sqrt2$, or the simpler $x=y=3$.
+\end{lemma}
+\begin{proof}
+The boundary values are at most $x^r y^s$. Induction and the recurrence bound
+the interior value by
+$x^r y^{s+1}+x^{r+1}y^s+x^r y^s
+=x^r y^s(x+y+1)\le x^{r+1}y^{s+1}$.
+\end{proof}
+
+\section{A sharp bound from gap runs}
+
+\begin{lemma}[Recent window]\label{lem:window}
+Fix $0\le L\le N$. Let $T$ be the number of rows with no letter in the final
+$L$ columns, including rows that have never had a letter. Then
+\[
+ r(a)\le L+T.
+\]
+\end{lemma}
+\begin{proof}
+At most $L$ anchors lie in columns $N-L+1,\ldots,N$. Every older positive
+anchor is the last position of at least one of the $T$ missing rows. Distinct
+older positions require distinct rows, proving the bound.
+\end{proof}
+
+\begin{theorem}[Bounded gaps, with equality]\label{thm:gap}
+Suppose the trailing gap after the last letter of every nonempty row has
+length at most $G$ in the first prefix and at most $H$ in the second.
+Then the number of raw shapes is at most $\D(G+1,H+1)$.
+The bound is attained for every pair of nonnegative integers $G,H$ by valid
+unary-letter profiles whose every gap run obeys the corresponding bound.
+\end{theorem}
+\begin{proof}
+Every positive last-letter index of the first prefix is between $N-G$ and $N$,
+so there are at most $G+1$ distinct such indices. The same argument applies to
+the second prefix. Delannoy numbers are nondecreasing in both arguments:
+prefixing an $L$ or $R$ is an injection into the next trace set. Apply
+Theorem~\ref{thm:exact}.
+
+For equality, take $G+1$ columns and rows. Row $u\in\{1,\ldots,G+1\}$ consists
+of $u$ copies of one letter, followed by $G+1-u$ gaps. There are no all-gap
+columns and all gap runs have length at most $G$. Its last-letter positions
+are precisely $1,\ldots,G+1$. Use the analogous profile for $H$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Common gap bound $G$ & 0 & 1 & 2 & 3 & 4 & 5\\
+Raw cap $\D(G+1,G+1)$ & 3 & 13 & 63 & 321 & 1,683 & 8,989\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This gives a deterministic state bound for every cell whenever all actual gap
+runs are bounded. The specified simulation generator in the source distributes
+gaps with lengths differing by at most one. At its stated spacer/startup
+densities $35\%/10\%$, that description gives runs of length three or four.
+Theorem~\ref{thm:gap} therefore bounds its raw lists by 1,683, independently of
+row count. This is a consequence of the \emph{published generator description};
+we have not inspected the historical generator code. It neither predicts the
+reported threshold near ten rows nor identifies which shapes dominance pruning
+retains. A bound on average density alone does not bound maximum gap length.
+
+For bounded $G,H$, the existing dynamic program thus has a constant number of
+states per cell. Its straightforward pairwise cost updates require polynomial
+work in the row counts; testing every pair of states introduces only the
+constant factor $\D(G+1,H+1)^2$. This is a parameter bound for the published
+algorithm, not a formal refinement or benchmark of its implementation.
+
+\section{Finite probability bounds on valid profiles}
+
+Fix $k\ge1$ and $0\le q<1$. Draw a column of $k$ independent gap indicators,
+each equal to one with probability $q$, and condition on the column not being
+all gaps. Draw columns independently from this conditioned law. The rows
+\emph{within} each conditioned column are dependent. Letters at the nongap
+positions may be arbitrary: none of the results below uses them.
+
+For a set $S$ of $j$ rows, its probability of being entirely gaps in one column
+is exactly
+\begin{equation}\label{eq:conditional}
+ \frac{q^j-q^k}{1-q^k}\le q^j.
+\end{equation}
+The denominator is positive. The inequality follows after multiplying by it,
+because $q^kq^j\le q^k$. Consequently, over a specified set of $L$ independent
+columns the joint missing probability is at most $q^{Lj}$.
+
+\begin{theorem}[Anchor moments]\label{thm:anchor}
+For a prefix of length $N$, every $0\le L\le N$, and every $b\ge1$,
+\begin{equation}\label{eq:anchor}
+ \E\bigl[b^{r(a)}\bigr]
+ \le F(k,q,b,L)
+ :=b^L\bigl(1+(b-1)q^L\bigr)^k.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $B$ be the random set of rows missing from the final $L$ columns and
+$T=|B|$. Expand
+\[
+ b^T=\prod_{u=1}^k\bigl(1+(b-1){\bf1}_{u\in B}\bigr)
+     =\sum_{S\subseteq[k]}(b-1)^{|S|}{\bf1}_{S\subseteq B}.
+\]
+All coefficients are nonnegative. Taking expectations, applying
+\eqref{eq:conditional} independently across columns, and summing gives
+$\E[b^T]\le(1+(b-1)q^L)^k$. Lemma~\ref{lem:window} supplies
+$b^{r(a)}\le b^Lb^T$. Empty prefixes and $L=0$ are included.
+\end{proof}
+
+\begin{theorem}[All natural state moments]\label{thm:moments}
+Let the two profiles be sampled independently with row counts $k,l\ge1$,
+prefix lengths $M,N$, and gap probabilities $q,r\in[0,1)$. Let $Z$ be their
+raw shape count. For every integer $p\ge0$, $L\le M$, $H\le N$, and
+$x,y\ge1$ satisfying $x+y+1\le xy$,
+\begin{equation}\label{eq:state}
+ \E[Z^p]\le F(k,q,x^p,L)F(l,r,y^p,H).
+\end{equation}
+The same upper bound holds for any retained count $Z'\le Z$, including
+the list after either of the published pruning procedures.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:exact} and Lemma~\ref{lem:majorant} give
+$Z^p\le(x^p)^{r(a)}(y^p)^{r(b)}$. Independence of the profiles factors the
+expectation. Apply Theorem~\ref{thm:anchor} twice. Monotonicity of natural
+powers proves the retained-count statement.
+\end{proof}
+
+Here is a finite certificate for the claimed polynomial growth. Choose integers
+$h,t$ with $q^h\le1/2$ and $k\le2^t$. Then
+$kq^{ht}\le1$. For a prefix of length at least $ht$, use $L=ht$ and
+$(1+u)^k\le\exp(ku)$ to obtain
+\begin{equation}\label{eq:budget}
+ \E[b^{r(a)}]\le b^{ht}\exp(b-1).
+\end{equation}
+For a shorter prefix, $r(a)\le N<ht$, giving the same bound. Choose fixed $h$
+for fixed $q<1$ and the least $t$ with $k\le2^t$; then $2^t\le2k$.
+For the second profile choose $g,u$ analogously. Taking $x=y=3$ gives the
+fully explicit certificate, valid at every pair of prefix lengths,
+\begin{equation}\label{eq:polynomial}
+ \E[Z^p]\le (2k)^{2hp}(2l)^{2gp}\exp\bigl(2(3^p-1)\bigr).
+\end{equation}
+Indeed $3^{pht}\le4^{pht}=(2^t)^{2hp}\le(2k)^{2hp}$.
+Geometric decay provides the required $h,g$ for any fixed gap probabilities
+less than one. This gives polynomial first and second state moments uniformly
+in prefix lengths. Summing the corresponding
+cell bounds controls total state visits and pairwise dominance-comparison
+budgets in the usual finite arithmetic-operation model. It does not claim
+constant expected lists, a sharp exponent, or a biological average-case model.
+
+\section{Verification and limits}
+
+The formalization uses concrete finite column masks, their complete merge
+recurrence, and decorated row-block shapes with an explicit inverse decoder.
+It includes zero-index rows, rather than presupposing an anchor-count identity.
+Probabilities are finite real-weighted sums. The conditioned column law and
+the independence across columns are constructed explicitly; the crucial
+joint-tail bound is proved, not an assumption of the random-model theorem.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.29\textwidth}p{0.63\textwidth}@{}}
+\toprule
+Paper result & Representative Lean declarations\\
+\midrule
+Theorem~\ref{thm:exact} & \texttt{mergeWords\_eq\_traces}, \texttt{card\_traces},
+\texttt{decode\_decorate}, \texttt{card\_full\_mask\_row\_shapes}\\
+Lemma~\ref{lem:majorant} & \texttt{delannoy\_le\_product}\\
+Lemma~\ref{lem:window} & \texttt{anchor\_window\_bound}\\
+Theorem~\ref{thm:gap} & \texttt{anchor\_gap\_bound}, \texttt{bounded\_gap\_states},
+\texttt{staircase\_bounded}, \texttt{bounded\_gap\_sharp}\\
+Equation~\eqref{eq:conditional} & \texttt{nonempty\_column\_joint\_exact},
+\texttt{nonempty\_prefix\_joint\_le}\\
+Theorem~\ref{thm:anchor} & \texttt{subset\_power\_expansion},
+\texttt{random\_anchor\_moment}\\
+Theorem~\ref{thm:moments} & \texttt{random\_shape\_moment},
+\texttt{pruned\_shape\_moment}\\
+Equations~\eqref{eq:budget}--\eqref{eq:polynomial} & \texttt{random\_anchor\_moment\_uniform},\newline
+\texttt{random\_shape\_moment\_polynomial}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent exact Python checks enumerate literal column merges and ending
+row partitions, including all-gap rows and columns. Separate rational checks
+enumerate the conditioned random laws and the subset expansion. These checkers
+are not substitutes for the proofs. The source files have undergone independent
+agent mathematical and API review, but have not been compiled, elaborated or
+kernel-verified. Palomar Challenge/Solution interfaces and metadata are supplied
+for downstream verification; no external submission is claimed.
+
+The overall catalogue status remains \textbf{Partial}. Still open here are a
+quantitative analysis of the actual dominance-pruned distribution, the
+experimental row threshold, sharper stochastic exponents, and realistic
+correlated gap models. Our exact raw-state count does not by itself determine
+the number of nondominated states. Source-to-program refinement and bit
+complexity of scoring arithmetic also lie outside this draft.
+
+\begin{thebibliography}{9}
+\bibitem{KS04}
+J. Kececioglu and D. Starrett.
+Aligning alignments exactly.
+\emph{Proceedings of RECOMB 2004}, 85--96, 2004.
+\href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\bibitem{Starrett08}
+D. M. Starrett.
+\emph{Optimal Alignment of Multiple Sequence Alignments}.
+Ph.D. dissertation, University of Arizona, 2008.
+\url{https://www2.cs.arizona.edu/~kece/papers/KS03.pdf}.
+The filename is historical; the document itself is dated 2008.
+\end{thebibliography}
+\end{document}
