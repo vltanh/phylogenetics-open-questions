@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RNNI}{\mathrm{RNNI}}
+\newcommand{\NNI}{\mathrm{NNI}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\cost}{\operatorname{cost}}
+\title{Every rank weight above one destroys the cluster property\newline in ranked tree space}
+\author{The-Anh Vu-Le\thanks{Research directed by the maintainer. Mathematical argument,
+Lean source, checks and draft text were prepared with OpenAI Codex.
+This is an AI-assisted research draft; no author endorsement or external review is claimed.}}
+\date{November 29, 2026\quad---\quad\textbf{Partial research result}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Collienne and Gavryushkin asked for which rank-move weights $\rho$ the weighted
+ranked nearest-neighbour interchange graph has the cluster property. The
+unweighted case $\rho=1$ was subsequently proved to have this property. We exclude
+every $\rho>1$, even under the weaker requirement that at least one shortest path
+preserve each shared cluster. For every integer $k\ge1$, we construct two ranked
+trees on $k+3$ taxa sharing a cherry. Every path preserving that cherry costs at
+least $k(1+\rho)$, and this bound is attained. A path of $2k+2$ NNI moves breaks and
+recreates the cherry. Thus preservation is strictly suboptimal whenever
+$k(\rho-1)>2$, and its additive penalty is unbounded for every fixed $\rho>1$.
+The paper gives literal clade formulas and complete proof drafts in Lean.
+The interval $0<\rho<1$ and the relationship with computational complexity remain
+open in this work. Lean sources have been reviewed but have not been compiled.
+\end{abstract}
+
+\section{Question and contribution}
+A ranked rooted binary phylogenetic tree on $n$ taxa has internal ranks
+$1,\ldots,n-1$, increasing along every path toward the root. In
+$\RNNI(\rho)$ an NNI on an edge joining consecutive ranks costs one, and an
+exchange of the ranks of two incomparable consecutive-ranked nodes costs
+$\rho\ge0$ \cite{cg2021}. A path costs the sum of these move costs.
+
+A shared cluster is a set of taxa that is the full descendant set of an internal
+node in both endpoints. The \emph{strong cluster property} requires every
+shortest path to preserve every shared cluster. The weaker existence property
+requires a preserving shortest path. Collienne and Gavryushkin posed the weighted
+question in Section 5 of \cite{cg2021}; it is catalogue question
+\texttt{collienne2021.2}. Collienne et al. proved the strong property when
+$\rho=1$ \cite[Theorem 2]{cefbg2021}.
+
+Our result settles the entire half-line $\rho>1$ negatively for both versions.
+It does not determine the remaining positive weights below one, nor prove a
+hardness classification. The failure of FindPath at weights other than one was
+already proved in \cite[Proposition 2]{cg2021}; that algorithm-specific statement
+is weaker than the obstruction proved here.
+
+For a common cluster $C$, write $d^C_\rho(T,R)$ for the minimum cost among paths
+preserving $C$, and $d_\rho(T,R)$ for the unrestricted distance. These are finite
+graph quantities. Our explicit paths establish finiteness where they are used;
+for positive weights a minimum can be chosen among simple paths.
+
+\section{Literal ranked hierarchies}
+We use the cluster representation from \cite[Section 1]{cg2021}. A tree with
+$N+1$ taxa is a sequence $K_1,\ldots,K_N$ of distinct nontrivial subsets of the
+taxon set, with $K_N$ equal to the full set. Whenever $r<s$, either
+$K_r\subset K_s$ or $K_r\cap K_s=\varnothing$. Thus ancestry is compatible with
+rank, not merely with an unranked hierarchy.
+
+To recover the ordinary tree, add the singleton taxa and order all sets by
+inclusion. Every set except the full set has a unique minimal strict superset.
+These relations form a rooted tree. Each nontrivial set has at least two children:
+its maximal proper subsets, including singleton subsets, partition it, and a
+single proper subset cannot cover it. There are $N$ internal vertices and $N+1$
+leaves, hence $2N$ edges. The sum of internal outdegrees is $2N$, so every internal
+outdegree is exactly two. This proves that the representation is a binary tree,
+with the stated ranking. Conversely, the internal clades of a ranked binary tree
+have exactly these properties.
+
+An NNI deletes one clade $K_r$ and replaces it by another, while keeping all other
+ranked clades fixed. Its parent is $K_{r+1}$ in both trees. Contracting the edge
+between ranks $r$ and $r+1$ deletes precisely $K_r$; the two contracted
+hierarchies therefore agree. This is exactly the contraction definition of a
+ranked NNI in \cite{cg2021}. A rank move interchanges two disjoint clades at
+consecutive positions. These are the definitions \texttt{NNIEdge} and
+\texttt{RankEdge} used by the Lean draft; no larger rearrangement is admitted.
+
+Fix $k\ge0$, put $N=k+2$, and label the $k+3$ taxa by $0,1,\ldots,k+2$. Define
+\[
+ C=\{0,1\},\qquad A_r=\{2,\ldots,r+2\},\qquad F_r=\{0,\ldots,r\}.
+\]
+For $0\le j\le k$, define the ranked clades of $P_j$ and $H_j$ by
+\[
+ P_j(r)=
+ \begin{cases}A_r&r\le j,\\ C&r=j+1,\\ F_r&r\ge j+2,\end{cases}
+ \qquad
+ H_j(r)=
+ \begin{cases}A_r&r\le j,\\ \{0\}\cup A_j&r=j+1,\\ F_r&r\ge j+2.\end{cases}
+ \tag{1}
+\]
+Here and below $1\le r\le k+2$; $A_0=\{2\}$. For $1\le j\le k$, also define
+\[
+ Q_j(r)=
+ \begin{cases}
+ A_r&r<j,\\ C&r=j,\\ A_j&r=j+1,\\ F_r&r\ge j+2,
+ \end{cases}
+ \qquad
+ I_j(r)=
+ \begin{cases}
+ A_r&r<j,\\ \{0\}\cup A_{j-1}&r=j,\\
+ \{0\}\cup A_j&r=j+1,\\ F_r&r\ge j+2.
+ \end{cases}
+ \tag{2}
+\]
+The endpoints are $T_k=P_k$ and $R_k=P_0$. Thus $T_k$ joins the outside
+caterpillar on $2,\ldots,k+2$ to the cherry $C$, whose rank is $k+1$.
+The target $R_k$ is the caterpillar whose rank-$r$ clade is $F_r$.
+
+\begin{lemma}[Validity and the common cherry]\label{lem:valid}
+All the hierarchies in (1)--(2) are ranked binary trees on the stated taxa.
+Every $P_j$ and every $Q_j$ contains $C$. In particular, $T_k$ and $R_k$ share $C$,
+at ranks $k+1$ and $1$, respectively.
+\end{lemma}
+\begin{proof}
+All displayed clades are nontrivial and lie in $\{0,\ldots,k+2\}$.
+The full set occurs last. In $P_j$, the clades $A_1,\ldots,A_j$ form a strict
+chain disjoint from $C$; subsequent clades form a strict chain containing both.
+The same verification applies to $Q_j$, with $C$ exchanged with the last outside
+clade. Every $H_j$ and $I_j$ is itself a strictly nested sequence of clades.
+The displayed endpoints of the intervals show that no two clades coincide.
+Their ranks increase under strict inclusion, so the hierarchy criterion applies.
+\end{proof}
+
+\section{Two explicit paths}
+\begin{lemma}[Preserving path]\label{lem:preserving}
+There is a $C$-preserving path from $T_k$ to $R_k$ with exactly $k$ rank moves
+and $k$ NNI moves. Its cost is $k(\rho+1)$.
+\end{lemma}
+\begin{proof}
+For $j=k,k-1,\ldots,1$, perform
+\[
+ P_j\ \xrightarrow{\text{rank}}\ Q_j\ \xrightarrow{\mathrm{NNI}}\ P_{j-1}.
+ \tag{3}
+\]
+The first move interchanges the disjoint clades $A_j$ and $C$ at ranks $j,j+1$.
+The second replaces the rank-$(j+1)$ clade $A_j$ by $F_{j+1}$, with parent
+$F_{j+2}$ at rank $j+2$. All other clades agree. Both endpoints of every step
+contain $C$, and Lemma~\ref{lem:valid} proves their validity.
+\end{proof}
+
+\begin{lemma}[Unrestricted shortcut]\label{lem:shortcut}
+There is a path from $T_k$ to $R_k$ consisting of exactly $2k+2$ NNI moves and
+no rank moves.
+\end{lemma}
+\begin{proof}
+First replace the rank-$(k+1)$ cherry $C$ by $\{0\}\cup A_k$, giving $H_k$.
+Its parent is the full set at rank $k+2$. Next, for $j=k,\ldots,1$, use
+\[
+ H_j\ \xrightarrow{\mathrm{NNI}}\ I_j\ \xrightarrow{\mathrm{NNI}}\ H_{j-1}.
+ \tag{4}
+\]
+The first step changes only rank $j$, replacing $A_j$ by
+$\{0\}\cup A_{j-1}$ beneath parent $\{0\}\cup A_j$ at rank $j+1$.
+The second changes only rank $j+1$, replacing $\{0\}\cup A_j$ by $F_{j+1}$
+beneath $F_{j+2}$. Finally, change the rank-one clade $\{0,2\}$ in $H_0$ into
+$C$ beneath the rank-two clade $F_2$, giving $R_k$.
+Every step changes exactly the specified proper subclade of its next-ranked
+parent, with the remaining ranked clades unchanged. The move count is
+$1+2k+1$. The cherry is absent between the first and last moves.
+\end{proof}
+
+For example, when $k=2$, the five-taxon endpoints are
+\[
+ T_2=[23,234,01,01234],\qquad
+ R_2=[01,012,0123,01234].
+ \tag{5}
+\]
+Here a string denotes a set of one-digit labels. The preserving path costs
+$2+2\rho$, and the six-step shortcut costs $6$.
+
+\section{The lower bound and uniform obstruction}
+\begin{lemma}[All preserving paths]\label{lem:lower}
+Every $C$-preserving path from $T_k$ to $R_k$ has at least $k$ NNI moves and at
+least $k$ rank moves. Consequently, for every $\rho\ge0$,
+\[
+ d^C_\rho(T_k,R_k)=k(\rho+1),\qquad d_\rho(T_k,R_k)\le2k+2.
+ \tag{6}
+\]
+\end{lemma}
+\begin{proof}
+For a ranked tree $V$, let $b(V)$ count its internal clades that exclude taxon
+$0$. Initially these are $A_1,\ldots,A_k$, so $b(T_k)=k$; every clade of $R_k$
+contains $0$, so $b(R_k)=0$. A rank move merely permutes clades and leaves $b$
+unchanged. An NNI changes exactly one clade, so it can reduce $b$ by at most one.
+There must therefore be at least $k$ NNI moves, irrespective of preservation.
+
+When $C$ is preserved, its rank is unambiguous because the clades are distinct.
+An NNI preserving $C$ cannot change its rank: it changes one clade at one fixed
+rank, and if that clade were $C$, the cherry would disappear. A rank move changes
+its rank by at most one. The rank falls from $k+1$ to $1$, forcing at least $k$
+rank moves. Nonnegative weights give the preserving lower bound; Lemma~\ref{lem:preserving}
+attains it. Lemma~\ref{lem:shortcut} gives the unrestricted upper bound.
+\end{proof}
+
+\begin{theorem}[Every $\rho>1$ fails]\label{thm:failure}
+If $\rho>1$ and $k(\rho-1)>2$, no shortest path between $T_k$ and $R_k$ preserves
+$C$. Hence $\RNNI(\rho)$ fails both versions of the cluster property for every
+$\rho>1$. A counterexample has $k+3$ taxa for any integer
+$k>2/(\rho-1)$.
+\end{theorem}
+\begin{proof}
+By (6), the preserving minimum is $k(\rho+1)$, whereas the explicit unrestricted
+path costs $2k+2$. Their difference is $k(\rho-1)-2>0$. An integer above
+$2/(\rho-1)$ exists by the Archimedean property.
+\end{proof}
+
+\begin{corollary}[Quantitative loss from preservation]\label{cor:gap}
+For $\rho\ge0$, every preserving path of cost $w$ satisfies
+\[
+ w-(2k+2)\ge k(\rho-1)-2,
+ \qquad
+ \frac{w}{2k+2}\ge\frac{\rho+1}{2}-\frac{\rho+1}{2k+2}.
+ \tag{7}
+\]
+For every fixed $\rho>1$ and every prescribed real $M$, some $k\ge1$ makes every
+preserving path cost more than $M$ above the explicit shortcut.
+\end{corollary}
+\begin{proof}
+Subtract $2k+2$ from, or divide the preserving bound in (6) by $2k+2>0$.
+For the last assertion choose $k$ with $k(\rho-1)>M+2$.
+\end{proof}
+
+The denominator in (7) is the cost of a known path; we do not claim an exact
+formula for $d_\rho(T_k,R_k)$. For $k\ge1$ the endpoints differ, so positive
+weights make the actual distance positive. The ratio
+$d^C_\rho(T_k,R_k)/d_\rho(T_k,R_k)$ is consequently at least the displayed bound,
+which approaches $(\rho+1)/2$ as $k$ grows. In particular, shared-cluster pruning
+can introduce an arbitrarily large additive error when rank changes cost more
+than topology changes. This conclusion by itself gives neither an efficient
+unrestricted algorithm nor an NP-hardness proof.
+
+\section{Formal correspondence and verification}
+The draft uses \texttt{Hierarchy N := Fin N -> Set Nat}; its finite-support and
+rank conditions are the fields of \texttt{Valid}. One-based mathematical rank
+$r$ corresponds to Lean index $r-1$. \texttt{Walk allow T R a b} records a literal
+sequence of valid NNI/rank moves with $a$ NNI moves, $b$ rank moves, and every
+vertex satisfying \texttt{allow}. Thus preservation is imposed on the whole
+path, not just its endpoints.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.29\linewidth}p{0.64\linewidth}@{}}
+\toprule
+Paper statement & Lean declarations in \texttt{WeightedCluster} \\
+\midrule
+Lemma~\ref{lem:valid} & \texttt{valid\_P}, \texttt{valid\_Q}, \texttt{valid\_H}, \texttt{valid\_I}, \texttt{contains\_P}, \texttt{contains\_Q} \\
+Lemma~\ref{lem:preserving} & \texttt{preserving\_walk} \\
+Lemma~\ref{lem:shortcut} & \texttt{shortcut\_walk} \\
+Lemma~\ref{lem:lower} & \texttt{preserving\_counts}, \texttt{preserving\_lower}, \texttt{preserving\_exact} \\
+Theorem~\ref{thm:failure} & \texttt{obstruction\_of\_gap}, \texttt{high\_weight\_cluster\_failure} \\
+Corollary~\ref{cor:gap} & \texttt{additive\_gap}, \texttt{ratio\_bound}, \texttt{arbitrarily\_large\_gap} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof of \texttt{preserving\_counts} uses the two potentials in the proof of
+Lemma~\ref{lem:lower} on arbitrary legal walks. Family validity and every local
+move are proved from the interval formulas. No hypothesis assumes shortest-path
+optimality, the desired obstruction, or an unproved tree-to-model bridge.
+The conversion from hierarchies to ordinary tree diagrams is the standard
+representation equivalence explained in Section 2; the formal objects and
+statements use that representation directly.
+
+The independent Python check reconstructs each binary tree by successive mergers
+of extant leaf blocks, generates neighbors by actual local rotations and
+incomparable adjacent swaps, and checks both symbolic paths. It also runs exact
+rational shortest-path searches over complete ranked-tree graphs on four through
+seven taxa. These checks validate the construction and small-instance distances;
+they do not replace the uniform proof. Exact output and reproduction instructions
+are included with the package.
+
+\textbf{Verification status.} The Lean library and independent Challenge/Solution
+are complete source-reviewed drafts, with no proof holes in proof-bearing files.
+Lean compilation, kernel verification, a runtime axiom audit, Comparator and
+NanoDa have not been run. The standalone Challenge contains intentional statement
+placeholders. The package is prepared for Palomar review; it has not been submitted
+or accepted. The result status is \textbf{Partial} because the original
+classification question remains unresolved for $0<\rho<1$ and its complexity
+component is not settled here.
+
+\section{Prior work and remaining scope}
+The unit-weight cluster theorem is credited to \cite{cefbg2021}; it is not a new
+result. The counterexamples to FindPath optimality in \cite{cg2021} do not prove
+failure of the cluster property: in particular, the high-weight four-taxon
+example there has no shared proper clade. The present family quantifies over all
+preserving paths and all fixed weights $\rho>1$.
+
+A primary-source search also located the author's 2020 lecture slides
+\cite{collienne2020}. Their displayed small-weight hardness threshold depends
+on the RNNI diameter, hence on the input size; shorthand later in the talk should
+not be read here as a theorem for every sufficiently small fixed positive weight.
+We make no new complexity claim. Searches of the repository's main tree, branch
+history and PRs found prior work on three discrete-coalescent distance questions,
+which were excluded before this question was selected. The search record and
+source links are in \texttt{docs/research-audit.md}.
+
+The remaining mathematical target is the weighted cluster classification for
+$0<\rho<1$. We also leave open the smallest number of taxa witnessing failure at
+a prescribed weight, and the exact unrestricted distance for the present family.
+The construction supplies a sufficient taxon count, not a minimality claim.
+
+\begin{thebibliography}{9}
+\bibitem{cg2021}
+L.~Collienne and A.~Gavryushkin.
+Computing nearest neighbour interchange distances between ranked phylogenetic trees.
+\emph{Journal of Mathematical Biology} 82, article 8 (2021).
+\href{https://doi.org/10.1007/s00285-021-01567-5}{doi:10.1007/s00285-021-01567-5}.
+\bibitem{cefbg2021}
+L.~Collienne, K.~Elmes, M.~Fischer, D.~Bryant and A.~Gavryushkin.
+Discrete coalescent trees.
+\emph{Journal of Mathematical Biology} 83, article 60 (2021).
+\href{https://doi.org/10.1007/s00285-021-01685-0}{doi:10.1007/s00285-021-01685-0}.
+\bibitem{collienne2020}
+L.~Collienne.
+The complexity of computing nearest neighbour interchange distances between ranked
+phylogenetic trees. University of Otago seminar slides, April 24, 2020.
+\url{https://lenacoll.de/talks/2020_CS_Otago.pdf}.
+\end{thebibliography}
+\end{document}
