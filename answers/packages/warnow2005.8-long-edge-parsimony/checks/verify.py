@@ -2,6 +2,7 @@
 
 from collections import deque
 from itertools import combinations, permutations, product
+from math import gcd
 from random import Random
 
 
@@ -43,12 +44,12 @@ def binary_extension(edges, leaves, column):
 
 def guarded(bits):
     return (1,) + tuple(value for i, bit in enumerate(bits)
-                        for value in ((-1 if bit else 1) * (2 * i + 2), 2 * i + 3))
+                        for value in ((1 if bit else -1) * (2 * i + 2), 2 * i + 3))
 
 
 def adjacencies(genome):
     return {
-        frozenset(((abs(a), a > 0), (abs(b), b < 0)))
+        frozenset(((abs(a), a < 0), (abs(b), b > 0)))
         for a, b in zip(genome, genome[1:] + genome[:1])
     }
 
@@ -114,35 +115,39 @@ def test_cut_counts():
     return cases
 
 
-def pad(step, prime, core_size):
+def pad(step, q, core_size):
     return ((core_size + 1,) +
-            tuple(core_size + 2 + i * step % prime for i in range(2, prime + 2)) +
-            (core_size + prime + 2,))
+            tuple(core_size + 2 + i * step % q for i in range(2, q + 2)) +
+            (core_size + q + 2,))
 
 
 def test_padding():
     rng = Random(608)
     cases = 0
-    for n, prime in ((3, 5), (4, 7), (5, 7), (6, 11)):
+    for n, q in ((3, 5), (4, 7), (5, 7), (6, 9), (6, 11), (5, 15)):
         leaves = list(range(n))
         for edges in trees(leaves):
+            steps = [d for d in range(1, q) if gcd(d, q) == 1]
+            assert len(steps) >= n
             core = 5
             columns = [tuple(rng.choice((False, True)) for _ in leaves) for _ in range(2)]
             extensions = [binary_extension(edges, leaves, c) for c in columns]
             terminals = {
-                v: guarded(tuple(A[v] for A in extensions)) + pad(v + 1, prime, core)
+                v: guarded(tuple(A[v] for A in extensions)) + pad(steps[v], q, core)
                 for v in leaves
             }
             parts = {
-                v: guarded(tuple(A[v] for A in extensions)) + pad(1, prime, core)
+                v: guarded(tuple(A[v] for A in extensions)) + pad(1, q, core)
                 for v in vertices(edges) if v < 0
             }
-            end_set = {(x, a) for x in range(core + 2, core + prime + 2)
-                       for a in (False, True)} | {(core + 1, True), (core + prime + 2, False)}
+            end_set = {(x, a) for x in range(core + 2, core + q + 2)
+                       for a in (False, True)} | {(core + 1, False), (core + q + 2, True)}
             for v, u in combinations(leaves, 2):
-                assert len(adjacencies(terminals[u]) - adjacencies(terminals[v])) >= prime + 1
+                hamming = sum(col[u] != col[v] for col in columns)
+                assert len(adjacencies(terminals[u]) - adjacencies(terminals[v])) == (
+                    q + 1 + 2 * hamming)
             optimum = 2 * sum(binary_optimum(edges, leaves, c) for c in columns)
-            optimum += (n - 1) * (prime + 1)
+            optimum += (n - 1) * (q + 1)
             full = terminals | parts
             assert sum(len(adjacencies(full[u]) - adjacencies(full[v]))
                        for u, v in edges) == optimum
@@ -154,14 +159,14 @@ def test_padding():
             private = {f for f in possible if f & end_set}
             assert all(sum(f in full[v] for v in leaves) <= 1 for f in private)
             assert sum(len((full[u] ^ full[v]) & private)
-                       for u, v in edges) >= (2 * n - 2) * (prime + 1)
+                       for u, v in edges) >= (2 * n - 2) * (q + 1)
             assert sum(len(full[u] - full[v]) for u, v in edges) >= optimum
             cases += 1
     return cases
 
 
 def test_graft():
-    # Three copies of leaf 0 add the clades {4,5} and {4,5,6}.
+    # Copies of leaf 0 carry the clades {4,5} and {4,5,6}.
     old = [(False, False, True, True), (False, True, False, True)] * 2
     leaves = list(range(7))
     duplicate = [col + (col[0],) * 3 for col in old]
@@ -205,7 +210,7 @@ def block_steiner(columns, weights):
     eligible = [
         row for row in product((False, True), repeat=len(columns))
         if all(any(t[i] == row[i] and t[j] == row[j] for t in terminals)
-               for i, j in combinations(range(len(columns)), 2))
+               for i, j in product(range(len(columns)), repeat=2))
     ]
     graph = []
     for a, b in combinations(eligible, 2):
@@ -232,10 +237,8 @@ def block_steiner(columns, weights):
 
 
 def test_block_formula():
-    # Two nontrivial mutually compatible groups, plus a trivial split.
     columns = [tuple(i in group for i in range(6))
                for group in ({1, 2}, {1, 3}, {0, 4}, {4, 5}, {0})]
-    # Use a known instance with separated groups inside disjoint triples.
     expected = [[0, 1], [2, 3], [4]]
     assert list(components(columns)) == expected
     for weights in ((1, 1, 1, 1, 1), (8, 8, 3, 9, 53), (3, 4, 1, 3, 9)):
@@ -247,7 +250,64 @@ def test_block_formula():
         assert projected == direct
 
 
+def test_cube_metric():
+    words = {bits: guarded(bits) + (-6,) for bits in product((False, True), repeat=2)}
+    for x, start in words.items():
+        dist = reversal_distances(start)
+        for y, end in words.items():
+            hamming = sum(a != b for a, b in zip(x, y))
+            assert dist[end] == hamming
+            assert len(adjacencies(start) - adjacencies(end)) == 2 * hamming
+    # Nonunit steps can repeat a marker. An even modulus can repeat the first joint.
+    assert len(set(pad(3, 9, 5))) < 11
+    assert pad(1, 8, 5)[:2] == pad(5, 8, 5)[:2]
+
+
+def test_eligible_minima():
+    for n in range(3, 6):
+        leaves = list(range(n))
+        columns = list(product((False, True), repeat=n))
+        for edges in trees(leaves):
+            inner = [u for u in vertices(edges) if u < 0]
+            assignments = []
+            for column in columns:
+                optimum = binary_optimum(edges, leaves, column)
+                candidates = [dict(zip(leaves + inner, column + labels))
+                              for labels in product((False, True), repeat=len(inner))]
+                minimizers = [a for a in candidates if change_count(edges, a) == optimum]
+                if optimum <= 1:
+                    assert len(minimizers) == 1
+                chosen = min(minimizers, key=lambda a: sum(x != column[0] for x in a.values()))
+                assignments.append(chosen)
+            for a, b in product(assignments, repeat=2):
+                allowed = {(a[i], b[i]) for i in leaves}
+                assert all((a[v], b[v]) in allowed for v in inner)
+
+
+def test_component_family():
+    # A strict subset of the true component would count the first split twice.
+    full_square = [(0, 0, 1, 1), (0, 1, 0, 1)]
+    assert list(components(full_square)) == [[0, 1]]
+    assert block_steiner(full_square, [1, 1]) == 3
+    assert block_steiner(full_square[:1], [1]) == 1
+    leaves = list(range(5))
+    splits = [(False,) + suffix for suffix in product((False, True), repeat=4)
+              if any(suffix)]
+    scores = [{c: binary_optimum(edges, leaves, c) for c in splits}
+              for edges in trees(leaves)]
+    for columns in combinations(splits, 3):
+        for weights in ((1, 3, 7), (0, 1, 4)):
+            direct = min(sum(w * s[c] for c, w in zip(columns, weights)) for s in scores)
+            projected = sum(block_steiner([columns[i] for i in C], [weights[i] for i in C])
+                            for C in components(columns))
+            assert direct == projected == block_steiner(columns, weights)
+
+
 if __name__ == "__main__":
+    test_cube_metric()
+    test_eligible_minima()
+    test_component_family()
+    print("Fixed suffixes, eligibility, split uniqueness and component families verified")
     print(f"{test_unrestricted_small()} exhaustive unrestricted ancestral cases")
     print(f"{test_cut_counts()} exhaustive vertex-cut cases")
     print(f"{test_padding()} realized pads and unrestricted mixed-label checks")

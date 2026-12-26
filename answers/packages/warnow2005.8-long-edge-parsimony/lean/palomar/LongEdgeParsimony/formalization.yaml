@@ -1,9 +1,14 @@
 version: v0.4
 project:
   name: Hard instances and an exact tractable class for long-distance genome parsimony
-  description: Distance promises and exact guarded genome parsimony.
+  description: For signed circular orders, breakpoint phylogeny remains NP-hard with pair distances at least $M-M^\epsilon$
+    on $M$ markers for every fixed $\epsilon>0$. Breakpoint and inversion phylogeny remain NP-hard with long reconstructed
+    distances on all pendant edges and any fixed fraction below one of the internal edges in every optimum. Guarded
+    orientation inputs admit exact all-topology optimization and ancestral reconstruction parameterized by the
+    largest incompatibility component of the distinct splits. Neutral padding by distinct unit steps modulo an
+    odd integer preserves the ranking of all topologies for breakpoint distance.
   authors:
-  - OpenAI Codex
+  - Formal Phylogenetics contributors
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -18,67 +23,128 @@ classification:
 sources:
 - title: Hard instances and an exact tractable class for long-distance genome parsimony
   authors:
-  - OpenAI Codex
+  - Formal Phylogenetics contributors
   type: original-proof
-  location: docs/paper.pdf, Lemmas 1–2 and Theorems 3 and 5–6
-  relationship: other
-- title: 'Disk Covering Methods: improving the accuracy and speed of large-scale phylogenetic
-    analyses'
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves matching and inversion bounds on signed circular orders, guarded distances and minima, neutral
+    padding for odd moduli with valid words, length bounds for displayed splits under core saturation, eligible
+    binary minima, weighted pruning on each fixed topology and the sum over exact incompatibility components.
+    The reductions, graft construction, Steiner witness conversion to a binary tree, reconstruction algorithm
+    and running time are manuscript arguments.
+- title: Large-scale Phylogenetic Analysis
   authors:
   - Tandy Warnow
-  type: chapter
-  location: Section 1.8, p. 1-21
+  type: book
+  location: Author's draft, Section 1.8, p. 1-21
   relationship: background
   author_endorsement: not-contacted
+  id: doi:10.1201/9781420036275.ch21
 status:
-  scope: Draft. Six unfinished proofs. Lean and Comparator were deferred.
-  sorry_count: 6
+  scope: The algorithm requires a supplied guarded layout, including the specified segment for padded breakpoint
+    inputs. The distance promises concern terminal pairs or optimal reconstructions. Efficient exact optimization
+    on unrestricted long-edge orders remains open. Lean proves matching and inversion bounds on signed circular
+    orders, guarded distances and minima, neutral padding for odd moduli with valid words, length bounds for displayed
+    splits under core saturation, eligible binary minima, weighted pruning on each fixed topology and the sum
+    over exact incompatibility components. The reductions, graft construction, Steiner witness conversion to a
+    binary tree, reconstruction algorithm and running time are manuscript arguments.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
-    framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical drafting and finite checks.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local machine
+    tool_setup: Lean proofs, finite combinatorial tests, declaration axiom collection and local Comparator replay.
 fidelity:
-  divergences: The Lean draft states the exact score transfers, padding, forced-edge
-    bounds conditional on the displayed splits, and the block score formula. Complexity
-    reductions, graft construction and output algorithm are in the paper.
+  divergences: Lean proves matching and inversion bounds on signed circular orders, guarded distances and minima,
+    neutral padding for odd moduli with valid words, length bounds for displayed splits under core saturation,
+    eligible binary minima, weighted pruning on each fixed topology and the sum over exact incompatibility components.
+    The reductions, graft construction, Steiner witness conversion to a binary tree, reconstruction algorithm
+    and running time are manuscript arguments.
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex
-  notes: Static statement alignment and finite checks. Lean compilation was deferred.
+  status: agent-reviewed
+  notes: The library and Solution pass the declaration audit. Comparator accepts the statements with Lean, NanoDa
+    and verified Con-Ron. Finite tests cover unrestricted ancestral orders, padding, displayed splits, eligibility
+    and weighted decomposition.
 alignment:
   namespace: LongEdgeParsimonyChallenge
   statements:
-  - source: Lemma 1, guarded optimal scores
-    lean: LongEdgeParsimonyChallenge.guarded_scores
+  - lean: LongEdgeParsimonyChallenge.guarded_scores
+    source: Lemma 1
     module: LongEdgeParsimony.Solution
-    status: stated
-  - source: Lemma 2, boundary identity
-    lean: LongEdgeParsimonyChallenge.boundary_identity
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.boundary_identity
+    source: Lemma 2
     module: LongEdgeParsimony.Solution
-    status: stated
-  - source: Theorem 3, endpoint budget
-    lean: LongEdgeParsimonyChallenge.private_endpoint_bound
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.private_endpoint_bound
+    source: Theorem 3
     module: LongEdgeParsimony.Solution
-    status: stated
-  - source: Theorem 3, modular padding
-    lean: LongEdgeParsimonyChallenge.padded_scores
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.padded_scores
+    source: Theorem 3
     module: LongEdgeParsimony.Solution
-    status: stated
-  - source: Theorem 5, displayed split edge lower bounds
-    lean: LongEdgeParsimonyChallenge.forced_edges
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.forced_edges
+    source: Theorem 5
     module: LongEdgeParsimony.Solution
-    status: stated
-  - source: Theorem 6, decomposition of weighted Steiner score
-    lean: LongEdgeParsimonyChallenge.component_sum
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.component_sum
+    source: Theorem 6
     module: LongEdgeParsimony.Solution
-    status: stated
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.inversion_reachable
+    source: Question and conventions
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.adjacent_matching
+    source: Question and conventions
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.breakpoint_eq
+    source: Question and conventions
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.breakpoint_le_inversion
+    source: Question and conventions
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.guarded_distances
+    source: Lemma 1
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.vertex_count
+    source: Lemma 2
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.pad_distances
+    source: Theorem 3
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.odd_padded_scores
+    source: Theorem 3
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.unique_extension
+    source: Theorem 5
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.eligible_minima
+    source: Theorem 6
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.eligible_path
+    source: Theorem 6
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.weighted_pruning
+    source: Theorem 6
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
+  - lean: LongEdgeParsimonyChallenge.saturated_split
+    source: Theorem 5
+    module: LongEdgeParsimony.Solution
+    status: lean-verified
