@@ -19,6 +19,12 @@ ARGS = {
     "reset_slope_bound": "s q u lambda t u0 kappa hq hu hu0 hkappa",
     "reset_log_time_bound": "s q u lambda pi t u0 kappa hlambda hpi ht hk0 hq hu hu0 hkappa",
     "rate_scaled_bound": "p dp B r t h",
+    "column_log_time_bound": "q π p lambda c κ T i hlambda hc hκ hT hsum hq hpos hexit hstart hmean hder",
+    "gtr_log_time_bound": "q π p lambda κ T i a hlambda hκ hT hπ hsum hq hbal hexit hstart hder",
+    "one_row_compare": "q P R π m T hT hq hm hi hP hR hdiag hbal i j",
+    "shorten_four": "P hp hs hd i j d s hd0 hl hh",
+    "profile_comparison": "A S p q shift hp hfactor hbound",
+    "profile_drift": "μ r u v hr hu hv hdir",
     "product_derivative": "s f d x hf",
     "product_score_bound": "s p d B hp hB hd",
     "product_constant_bound": "s p d B hp hB hd",
@@ -89,4 +95,4 @@ if __name__ == "__main__":
         expected_names = [f"GTRScoreChallenge.{name}" for name, _ in targets()]
         if json.loads(comparator.read_text())["theorem_names"] != expected_names:
             raise AssertionError("Comparator target drift")
-    print(f"PASS: {len(targets())} exact independent statement/definition matches; no admissions/custom axioms outside Challenge; Lean not run")
+    print(f"PASS: {len(targets())} exact independent statement/definition matches; no admissions/custom axioms outside Challenge")

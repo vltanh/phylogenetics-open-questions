@@ -140,6 +140,70 @@ def pmul(a,b):
     return c
 
 
+def from_normalized(left, right, q, w, r):
+    """Reconstruct both classes using reciprocal coordinates and normalized weights."""
+    assert 0 < q < 1 and 0 < w < 1 and 0 < r <= 1
+    probs = (w, 1-w)
+    norm = sum(p*math.prod(l)*math.prod(b) for p,l,b in zip(probs,left,right))
+    out = [w*math.prod(left[0])*math.prod(right[0])/norm]
+    for l,b,qi,wi in zip(left,right,(q,1-q),probs):
+        out.extend([1/l[1],1/l[0],1/b[1],1/b[0],r*qi/wi])
+    assert all(isinstance(a,F) and 0 < a <= 1 for a in out)
+    M,X,Y,Z = observe(out)
+    assert Z*norm == 1 and M[2][2] == r*Z
+    assert Y/Z == sum(p*math.prod(l) for p,l in zip(probs,left))
+    assert X/Z == sum(p*math.prod(b) for p,b in zip(probs,right))
+    for i,j in product(range(3),repeat=2):
+        assert M[i][j]/M[2][2] == sum(
+            p*(*l,1)[i]*(*b,1)[j] for p,l,b in zip((q,1-q),left,right))
+    return out
+
+
+def exceptional():
+    one = F(1)
+    # An affine product on each side gives an identically zero polynomial.
+    family = []
+    for t,u in product([F(1),F(2),F(3)],[-F(1),-F(2)]):
+        q = -u/(t-u)
+        family.append(from_normalized(((3+t,one),(3+u,one)),
+                                      ((one,3-1/u),(one,3-1/t)),q,q,F(2,3)))
+    assert len(set(map(tuple,family))) == len(family)
+    assert all(observe(a) == observe(family[0]) for a in family)
+    _,X,Y,Z = observe(family[0])
+    assert Z != X*Y
+    # Equal left products but distinct left vectors, including boundary factors.
+    for w in [F(1,3),F(1,2),F(2,3)]:
+        case = from_normalized(((2*one,one),(one,2*one)),((one,one),(2*one,2*one)),
+                               F(1,2),w,F(1,2))
+        M,X,Y,Z = observe(case)
+        assert Z == X*Y
+        assert M[0][0]*M[2][2] != M[0][2]*M[2][0]
+    # A rank-one matrix, all internal factors one, disjoint excess coordinates.
+    laws = [from_normalized(((one,one),)*2,((1+one/q,one),(one,1+one/(1-q))),q,q,one)
+            for q in (F(1,7),F(1,2),F(3,4))]
+    assert len(set(map(tuple,laws))) == len(laws)
+    assert all(observe(a) == observe(laws[0]) for a in laws)
+    cases = 0
+    for q0,r,x,y in product([F(1,5),F(1,2),F(4,5)],[F(1,7),one],
+                            [F(0),one,F(3,2)],[F(0),F(2,3),F(3)]):
+        def value(q,u,v,h):
+            w = r*q+(1-r)*h
+            return (w*(1+u/q)*(1+v/q)
+                    +(1-w)*(1+(x-u)/(1-q))*(1+(y-v)/(1-q)))
+        def corners(q):
+            return [value(q,u,v,h) for u,v,h in product([0,x],[0,y],[0,1])]
+        q = min(q0,1-q0)/2
+        J = 1+r*(x+y)
+        assert corners(q)[1::2] == [
+            J+r*x*y/(1-q), J+(1-r)*y/q, J+(1-r)*x/q,
+            J+(1-r)*(x+y)/q+(r*q+1-r)*x*y/q**2]
+        a,b = corners(q0),corners(q)
+        assert min(b) <= min(a) <= max(a) <= max(b)
+        assert min(a) <= value(q0,x/2,y/3,F(4,5)) <= max(a)
+        cases += 1
+    return cases
+
+
 def main():
     base=Path(__file__).parent
     cert=json.loads((base/'witness-exact.json').read_text())
@@ -200,7 +264,8 @@ def main():
         v=candidates[k]
         good += [tuple(v),tuple([1-v[0],*v[6:],*v[1:6]])]
     assert len(set(good))==6
-    print(json.dumps({"literal_JC_pattern_equalities":checks,
+    print(json.dumps({"exceptional_corner_checks":exceptional(),
+                      "literal_JC_pattern_equalities":checks,
                       "independent_Walsh_comparisons":checks,
                       "exact_quartic_factorizations":1,
                       "exact_root_count":4,

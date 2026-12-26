@@ -1,0 +1,10 @@
+import MutationHierarchy.Main
+
+#print axioms MutationHierarchy.parent_contribution
+#print axioms MutationHierarchy.code_agreement
+#print axioms MutationHierarchy.known_network_transfer
+#print axioms MutationHierarchy.exact_decode_test
+#print axioms MutationHierarchy.topology_transfer
+#print axioms MutationHierarchy.unordered_obstruction
+#print axioms MutationHierarchy.obstruction_literal_steps
+#print axioms MutationHierarchy.obstruction_no_relabeling

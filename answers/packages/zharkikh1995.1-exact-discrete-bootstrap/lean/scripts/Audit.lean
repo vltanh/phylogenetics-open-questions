@@ -1,6 +1,6 @@
 import DiscreteBootstrap.Main
 
--- This audit is supplied but has NOT been executed.
+
 #print axioms DiscreteBootstrap.coeff2_rivals_eq_enumeration
 #print axioms DiscreteBootstrap.dynamic_eq_coeff2
 #print axioms DiscreteBootstrap.algorithm_exact

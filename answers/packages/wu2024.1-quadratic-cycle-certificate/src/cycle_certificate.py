@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact quadratic certificate for a fixed ordered one-lineage sunlet.
+"""Quartet polynomials on ordered cycles and an exact singleton certificate.
 
 No numerical optimizer, topology search, or statistical acceptance threshold.
 The cycle order is [hybrid, path leaf 0, ..., path leaf n+2].
@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from fractions import Fraction as F
-from itertools import combinations
+from itertools import combinations, combinations_with_replacement, product
 import json
 from pathlib import Path
 
@@ -144,7 +144,137 @@ def check(T):
     z = [1 - a / g] + [1 - gap[i] for i in range(1, n + 1)] + [1 - b / (1 - g)]
     return {"accepted": True, **branch, "edge_survival": [str(x) for x in z],
             "observable_edges": [[T.labels[i + 1], T.labels[i + 2]] for i in range(n + 2)],
-            "scope": "fixed cycle order; one lineage per cycle vertex; finite nonnegative path lengths"}
+            "scope": "fixed cycle order, one lineage per cycle vertex, finite nonnegative path lengths"}
+
+
+
+# Sparse polynomials use a sorted tuple of variable names per monomial.
+def _add(a, b, scale=F(1)):
+    out = dict(a)
+    for key, value in b.items():
+        v = out.get(key, 0) + scale * value
+        if v:
+            out[key] = v
+        else:
+            out.pop(key, None)
+    return out
+
+
+def _multiply(a, b):
+    out = {}
+    for u, x in a.items():
+        for v, y in b.items():
+            w = tuple(sorted(u + v))
+            out[w] = out.get(w, 0) + x*y
+    return {w: x for w, x in out.items() if x}
+
+
+def quartet_polynomials(blocks):
+    """Return a dictionary keyed by (quartet, split index) in leaf traversal order.
+
+    Each block is a string label or a nested binary tuple. Block zero is
+    below the hybrid. The path runs through the remaining blocks in order.
+    """
+    if len(blocks) < 5:
+        raise ValueError("a cycle needs at least five blocks")
+    leaves, edges = [], []
+
+    def visit(t, name):
+        if isinstance(t, str):
+            leaves.append(t)
+            return {t}
+        if not isinstance(t, tuple) or len(t) != 2:
+            raise ValueError("use labels or binary tuples for each clade")
+        group = visit(t[0], name + "L") | visit(t[1], name + "R")
+        edges.append((name, group))
+        return group
+
+    groups = [visit(t, "s" + str(i)) for i, t in enumerate(blocks)]
+    if len(leaves) != len(set(leaves)):
+        raise ValueError("duplicate leaf label")
+    one = {(): F(1)}
+    gamma = {("g",): F(1)}
+    other = _add(one, gamma, -1)
+    result = {}
+    for q in combinations(leaves, 4):
+        selected = set(q)
+        hybrid = [v for v in q if v in groups[0]]
+
+        def process(events, mass, out):
+            for e, group in events:
+                pairs = list(combinations(sorted(group & selected), 2))
+                if not pairs:
+                    continue
+                survive = _multiply(mass, {(e,) * len(pairs): F(1)})
+                resolved = _add(mass, survive, -1)
+                for pair in pairs:
+                    side = set(pair) if q[0] in pair else selected - set(pair)
+                    k = q.index(next(x for x in side if x != q[0])) - 1
+                    out[k] = _add(out[k], resolved, F(1, len(pairs)))
+                mass = survive
+            return mass
+
+        answers = [{}, {}, {}]
+        base = process(edges, one, answers)
+        for choices in product((0, 1), repeat=len(hybrid)):
+            left, right = set(), set()
+            mass = base
+            for taxon, side in zip(hybrid, choices):
+                (left if side == 0 else right).add(taxon)
+                mass = _multiply(mass, gamma if side == 0 else other)
+            events = [("u", left), ("v", right)]
+            active = left
+            for i, block in enumerate(groups[1:-1]):
+                active = active | block
+                events.append(("z" + str(i), active))
+            unresolved = process(events, mass, answers)
+            for k in range(3):
+                answers[k] = _add(answers[k], unresolved, F(1, 3))
+        assert _add(answers[0], _add(answers[1], answers[2])) == one
+        result.update({(q, k): a for k, a in enumerate(answers)})
+    return result
+
+
+def invariant_basis(polynomials, degree):
+    """Yield sparse nullspace vectors on CF monomials through the given degree.
+
+    The empty tuple is the constant. Each nonempty key is a tuple of
+    observable keys in the order supplied by the input dictionary.
+    """
+    if not isinstance(degree, int) or degree < 0:
+        raise ValueError("expected a nonnegative degree")
+    pivots = {}
+    for size in range(degree + 1):
+        for term in combinations_with_replacement(polynomials, size):
+            col, vector = {(): F(1)}, {term: F(1)}
+            for obs in term:
+                col = _multiply(col, polynomials[obs])
+            while col:
+                row = min(col)
+                value = col[row]
+                if row not in pivots:
+                    pivots[row] = ({k: v/value for k, v in col.items()},
+                                   {k: v/value for k, v in vector.items()})
+                    break
+                pivot, witness = pivots[row]
+                col = _add(col, pivot, -value)
+                vector = _add(vector, witness, -value)
+            else:
+                yield vector
+
+
+def paired_contrasts(table, mismatches):
+    """Yield (mixed difference, product) for a fixed hybrid pair.
+
+    mismatches[i,j] is three times either cross-split probability.
+    Path vertices use the indexing of Table.H and Table.T.
+    """
+    L, R, _, _, _ = extracted(table)
+    for i, j, k, l in combinations(range(table.n + 3), 4):
+        delta = (mismatches[i, k] + mismatches[j, l]
+                 - mismatches[i, l] - mismatches[j, k])
+        weight = L[i, j] * 3 * table.T(i, j, k, l)[1] * R[k, l]
+        yield (i, j, k, l), delta, weight
 
 
 def main():

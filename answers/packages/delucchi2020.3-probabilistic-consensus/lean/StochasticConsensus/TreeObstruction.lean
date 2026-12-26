@@ -20,8 +20,22 @@ def BinaryOn (U : Cluster) (H : TreeState) : Prop :=
   HierarchyOn U H ∧ ∀ C ∈ H, 1 < C.card →
     ∃ A ∈ H, ∃ B ∈ H, A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = C
 
+set_option maxSynthPendingDepth 16 in
+instance (U : Cluster) (H : TreeState) : Decidable (HierarchyOn U H) := by
+  unfold HierarchyOn
+  infer_instance
+
+set_option maxSynthPendingDepth 16 in
+instance (U : Cluster) (H : TreeState) : Decidable (BinaryOn U H) := by
+  unfold BinaryOn
+  infer_instance
+
 def Displays (H : TreeState) (a b c : Taxon) : Prop :=
   ∃ C ∈ H, a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+instance (H : TreeState) (a b c : Taxon) : Decidable (Displays H a b c) := by
+  unfold Displays
+  infer_instance
 
 def restrictTree (V : Cluster) (H : TreeState) : TreeState :=
   H.image (fun C => C ∩ V)
@@ -181,7 +195,7 @@ theorem full_valid : BinaryProfile allTaxa fullProfile := by
   constructor
   · simp [fullProfile]
   · intro H hH
-    simp only [fullProfile, List.mem_cons, List.mem_singleton] at hH
+    simp only [fullProfile, List.mem_cons, List.not_mem_nil, or_false] at hH
     rcases hH with rfl | rfl | rfl <;> decide
 
 theorem abc_valid : BinaryProfile abcTaxa abcProfile := by
@@ -189,19 +203,19 @@ theorem abc_valid : BinaryProfile abcTaxa abcProfile := by
   · simp [abcProfile, fullProfile]
   · intro H hH
     simp only [abcProfile, fullProfile, List.map_cons, List.map_nil,
-      List.mem_cons, List.mem_singleton] at hH
+      List.mem_cons, List.not_mem_nil, or_false] at hH
     rcases hH with rfl | rfl | rfl <;> decide
 
 theorem abdPair_valid : BinaryProfile abdTaxa abdPair := by
   constructor
   · simp [abdPair]
   · intro H hH
-    simp only [abdPair, List.mem_cons, List.mem_singleton] at hH
+    simp only [abdPair, List.mem_cons, List.not_mem_nil, or_false] at hH
     rcases hH with rfl | rfl <;> decide
 
 theorem full_common_triple : ∀ H ∈ fullProfile, Displays H b c d := by
   intro H hH
-  simp only [fullProfile, List.mem_cons, List.mem_singleton] at hH
+  simp only [fullProfile, List.mem_cons, List.not_mem_nil, or_false] at hH
   rcases hH with rfl | rfl | rfl <;> decide
 
 def swapAB : Equiv.Perm Taxon := Equiv.swap a b

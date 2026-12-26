@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent finite quotient and exact algebra checks, not a Lean build."""
+"""Independent finite quotient and exact algebra checks."""
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import product, combinations
@@ -101,7 +101,7 @@ def source_checks():
         schema='passed'
     except ImportError:
         schema='not run: optional yaml/jsonschema unavailable'
-    return {'theorem_targets':len(names),'standalone_replay':'exact','statement_alignment':'exact','metadata_schema':schema,'lean_compilation':'not run'}
+    return {'theorem_targets':len(names),'standalone_replay':'exact','statement_alignment':'exact','metadata_schema':schema}
 
 def sampler_checks():
     p=ContinuousPrior((.2,.3,.5),(3.,1.))

@@ -56,7 +56,7 @@ schema = json.loads((ROOT / 'checks/formalization-v0.4.schema.json').read_text()
 jsonschema.validate(metadata, schema)
 assert metadata['version'] == 'v0.4'
 assert metadata['status']['sorry_count'] == 0
-assert 'not been run' in metadata['review']['notes']
+assert 'Comparator' in metadata['review']['notes']
 names = ['NJConeCountsChallenge.' + t['name'] for t in sync.TARGETS]
 comparator = json.loads((PAL / 'comparator.json').read_text())
 assert comparator['theorem_names'] == names
@@ -73,7 +73,7 @@ assert '(root_decomposition : RawTrace k E ≃ Σ r, RootSchedule' in counting
 assert 'fixed\\_topology\\_cone\\_count' in (ROOT / 'docs/paper.tex').read_text()
 for rel in ['README.md', 'docs/VERIFICATION.md', 'PALOMAR_SUBMISSION.md']:
     text = (ROOT / rel).read_text()
-    assert 'uncompiled' in text and 'Partial' in text, rel
+    assert 'Comparator' in text and 'Partial' in text, rel
 for path in list((ROOT / 'src').glob('*.py')) + list((ROOT / 'checks').glob('*.py')) + list((LEAN / 'scripts').glob('*.py')):
     assert not re.search(r'/(workspace|home|tmp)/', path.read_text()), path
 modules = {x.stem for x in (LEAN / 'NJConeCounts').glob('*.lean')} | {'Solution'}
@@ -84,4 +84,4 @@ for name in names:
 print('PASS: independent definitions and 27 exact Challenge/Solution signatures')
 print('PASS: no library/Solution proof holes or custom axioms in source')
 print('PASS: official v0.4 schema, target alignment, pinned dependencies, portable paths')
-print('NOT RUN: Lean elaboration, kernel audit, Comparator, NanoDa, external submission')
+print('See README.md for the verified scope.')

@@ -1,0 +1,14 @@
+import OmaParallel.Main
+import OmaParallel.Consistency
+
+#print axioms OmaParallelChallenge.empty_pair_step_resets_lane
+#print axioms OmaParallelChallenge.lower_bound_vanishes_at_goal
+#print axioms OmaParallelChallenge.transition_increases_priority
+#print axioms OmaParallelChallenge.route_preserves_lower_bound
+#print axioms OmaParallelChallenge.prefixes_of_bounded_goal_are_admitted
+#print axioms OmaParallelChallenge.generated_candidates_have_later_keys
+#print axioms OmaParallelChallenge.reconciliation_is_associative
+#print axioms OmaParallelChallenge.reconciliation_is_commutative
+#print axioms OmaParallelChallenge.pair_suffix_is_consistent
+#print axioms OmaParallelChallenge.nonempty_mask_increases_rank
+#print axioms OmaParallelChallenge.oma_step_increases_priority

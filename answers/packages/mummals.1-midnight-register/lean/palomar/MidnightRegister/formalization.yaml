@@ -1,0 +1,113 @@
+version: "v0.4"
+
+project:
+  name: "Limits of residue-pair recall at low identity in a hidden-register model"
+  description: "Residue-pair recall bounds, exact two-row inference, and finite-time likelihood under a synthetic latent core model."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM", "math.ST"]
+  msc2020: ["68W40", "62P10"]
+
+sources:
+  - title: "Limits of residue-pair recall at low identity in a hidden-register model"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Reference-support packing, expected Q and finite-time likelihood analysis."
+  - title: "MUMMALS: multiple sequence alignment improved by using hidden Markov models with local structural information"
+    authors: ["Jimin Pei", "Nick V. Grishin"]
+    id: "doi:10.1093/nar/gkl514"
+    type: article
+    location: "Page 4367 Q-score, Table 2, Table 4, and Discussion p. 4373"
+    relationship: background
+    note: "Defines the recall score and motivates the low-identity problem."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Twelve draft statements on reference supports, posterior recall, saturation, and the finite-time channel."
+  sorry_count: 12
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, independent exhaustive monotone alignments and likelihood checks, and a pinned Palomar source archive."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The upper bounds use a relaxation from realizable MSA pair sets
+    to all correctly labeled pair sets with the capacity bound.
+    The manuscript gives the realizable register construction.
+    Rational probability masses express the conditional scores.
+    The total variation bounds accept any rational nonnegative
+    majorant of the square-root expression. The manuscript describes
+    the asymptotic consequence and the algorithm runtimes, and the
+    executable checks cover the 20-letter numerical example.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean and Comparator compilation are deferred."
+
+alignment:
+  namespace: "MidnightRegisterChallenge"
+  statements:
+    - source: "Section 2 (reference cardinality and feasibility)"
+      lean: "MidnightRegisterChallenge.reference_size_and_capacity"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Section 2 (disjoint residue-pair sets)"
+      lean: "MidnightRegisterChallenge.register_disjoint"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Section 2 (closed capacity ratio)"
+      lean: "MidnightRegisterChallenge.capacity_identity"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Theorem 1 (posterior recall interval)"
+      lean: "MidnightRegisterChallenge.posterior_envelope"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Theorem 1 (exact two-row MAP rule)"
+      lean: "MidnightRegisterChallenge.two_row_map"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Theorem 2 (positive low-identity event)"
+      lean: "MidnightRegisterChallenge.saturated_low_identity"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Theorem 2 (uniform-register upper bound)"
+      lean: "MidnightRegisterChallenge.saturated_uniform_register"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Lemma 1 (single-column second moment)"
+      lean: "MidnightRegisterChallenge.refresh_column_moment"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Lemma 1 (full likelihood second moment)"
+      lean: "MidnightRegisterChallenge.refresh_joint_moment"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Theorem 3 (finite-time bound)"
+      lean: "MidnightRegisterChallenge.finite_signal_bound"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Theorem 3 (conditioned low-identity bound)"
+      lean: "MidnightRegisterChallenge.finite_low_identity_bound"
+      module: "MidnightRegister.Solution"
+      status: stated
+    - source: "Section 5 (two-row likelihood formula)"
+      lean: "MidnightRegisterChallenge.two_row_likelihood"
+      module: "MidnightRegister.Solution"
+      status: stated

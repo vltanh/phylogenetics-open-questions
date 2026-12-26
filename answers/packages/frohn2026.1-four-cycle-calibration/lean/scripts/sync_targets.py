@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate/check all public targets; headers stop at the first proof delimiter."""
+"""Generate and check the paper targets against their Lean declarations."""
 from pathlib import Path
 import argparse,re,json
 ROOT=Path(__file__).resolve().parents[1]
@@ -106,7 +106,14 @@ TARGETS={
 }
 source='\n'.join(p.read_text() for p in sorted((ROOT/'FourCycleCalibration').glob('*.lean')))
 names=re.findall(r'^theorem (\w+)\b',source,re.M)
-assert len(names)==len(set(names))==len(TARGETS)==99 and set(names)==set(TARGETS)
+SUPPORTING_LEMMAS = {
+    'response_sum', 'observe_emit', 'observe_pair_eq', 'observe_total_eq',
+    'observe_four_eq', 'observe_mixture', 'observe_triangle', 'cfnKernel_pos',
+    'observe_first_eq', 'first_swap_middle', 'marginal_expansion', 'marginal_of_moments',
+}
+assert not SUPPORTING_LEMMAS.intersection(TARGETS)
+assert len(names) == len(set(names))
+assert set(names) == set(TARGETS) | SUPPORTING_LEMMAS
 heads={}
 for n in TARGETS:
  m=re.search(r'^(theorem '+re.escape(n)+r'\b[\s\S]*?)\s:=\s*',source,re.M)
@@ -115,11 +122,11 @@ for n in TARGETS:
  assert len(re.findall(r'^theorem\b',h,re.M))==1,n
  heads[n]=h
 base='\nset_option autoImplicit false\nopen FourCycleCalibration\n\nnamespace FourCycleCalibrationChallenge\n\n'
-challenge='import FourCycleCalibration.FullCollisionDefs\n'+base+'\n\n'.join(heads[n]+' := by\n  sorry' for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
+challenge='import FourCycleCalibration.FullCollisionDefs\n\nnoncomputable section\n'+base+'\n\n'.join(heads[n]+' := by\n  sorry' for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
 solution='import FourCycleCalibration.Main\n'+base+'\n\n'.join(heads[n]+' := by\n  exact FourCycleCalibration.'+n+(' '+TARGETS[n] if TARGETS[n] else '') for n in TARGETS)+'\n\nend FourCycleCalibrationChallenge\n'
 for s in (challenge,solution):
  ns=re.findall(r'^theorem (\w+)\b',s,re.M)
- assert ns==list(TARGETS) and len(ns)==len(set(ns))==99
+ assert ns==list(TARGETS) and len(ns)==len(set(ns))==len(TARGETS)
 config={'challenge_module':'FourCycleCalibration.Challenge','solution_module':'FourCycleCalibration.Solution','theorem_names':['FourCycleCalibrationChallenge.'+n for n in TARGETS],'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
 audit=(ROOT/'scripts/Audit.template.txt').read_text()
 audit_imports=['import all FourCycleCalibration.'+p.stem
@@ -137,4 +144,4 @@ parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_tru
 for p,s in outputs.items():
  if args.check:assert p.read_text()==s,p
  else:p.write_text(s)
-print(('PASS' if args.check else 'WROTE')+':99 unique synchronized targets, complete public inventory')
+print(('PASS' if args.check else 'WROTE')+f': {len(TARGETS)} synchronized targets')

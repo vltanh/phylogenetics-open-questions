@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Estimating an invariable-site fraction from all-site pairwise distances}
+\author{The-Anh Vu-Le and OpenAI Codex}
+\date{Research draft for catalogue question \texttt{lockhart1994.4}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a stationary equal-input model with one global class of invariable sites sharing the same base distribution, we give an exact algorithm for finding every invariant weight consistent with pairwise divergence matrices. It uses $O(n^4)$ arithmetic operations and returns an interval, a finite set of at most three points, or the empty set. Five leaves generically suffice to recover the invariant weight from pairwise summaries by testing candidate cherries and solving one linear equation. Four leaves can admit two different positive binary trees at different invariant weights on an open set of parameters. In a positive-edge Jukes--Cantor quartet, conditioning on parsimony-informative columns can make LogDet choose the wrong split even when all six determinants are positive.
+\end{abstract}
+
+\section{Question and model}
+Lockhart et al.~\cite{lockhart}, Discussion p.~610 and Table~1, ask whether to use all columns, only parsimony sites, or a correction for sites that cannot change. They also ask what happens when the sites free to vary differ across lineages. We study independent columns, a single global invariable class, and a stationary equal-input variable class. In a column from the invariable class, a single state is drawn from $\pi$ and copied to every taxon. In a column from the variable class, the root state has the same distribution $\pi$, and each edge $e$ transmits by
+\[
+P_e=r_e I+(1-r_e)\mathbf 1\pi^\top,\qquad r_e=e^{-\ell_e}>0.
+\]
+Here $\pi$ has $k\ge2$ positive entries summing to one. This is the equal-input process of Felsenstein~\cite[Eq.~(7)]{fels81}, with Jukes--Cantor as its four-state uniform case. The invariant probability $c$ lies in $[0,1)$. We allow finite nonnegative edge lengths in the compatibility theorem and require all lengths positive in the generic binary theorem. Taxa have no missing or ambiguous states. Distinct taxa in the compatibility theorem have strictly positive pair distances.
+
+The projection $\mathbf 1\pi^\top$ and its complement are idempotent and annihilate each other, so edge retentions multiply. Stationarity and reversibility give, for the path product $q_{ij}$ and the observed retention $s_{ij}$,
+\begin{align}
+s_{ij}&=c+(1-c)q_{ij}, &q_{ij}&=\prod_{e\in\operatorname{path}(i,j)}r_e,\\
+F_{ij}&=s_{ij}\diag(\pi)+(1-s_{ij})\pi\pi^\top,
+&\det F_{ij}&=\Bigl(\prod_a\pi_a\Bigr)s_{ij}^{\,k-1}. \label{eq:pair}
+\end{align}
+For the determinant, factor out $\diag(\pi)$, leaving $s_{ij}I+(1-s_{ij})\mathbf1\pi^\top$, with eigenvalues $1,s_{ij},\ldots,s_{ij}$. Any row marginal gives $\pi$. Raw LogDet is $-(k-1)\log s_{ij}-\log\prod_a\pi_a$. For $b=\sum_a\pi_a^2$, matches have probability $b+(1-b)s_{ij}$. Hence the common composition and retentions encode the pairwise matrices.
+
+At the true $c$, subtracting $c\diag(\pi)$ from $F_{ij}$ and dividing by $1-c$ recovers the variable-class joint matrix. Waddell and Steel~\cite[pp.~403--404]{waddellsteel} give this correction with a possibly separate invariable composition; Waddell~\cite[\S3.5.1, Method (4)]{thesis} also proposes choosing the invariable diagonal numerically for best fit to a tree. The results below concern the exact feasible weights and what the all-site pairwise data identify. For $0<c<1$ and $0<q_{ij}<1$, strict convexity gives $-\log s_{ij}<(1-c)(-\log q_{ij})$. Even on the scale of mean substitutions across all sites, the raw centered distance underestimates change: the mean scales both sides by $1-b$ under the rate generator $\mathbf1\pi^\top-I$.
+
+\section{All compatible weights}
+Let $s$ be symmetric with $s_{ii}=1$ and $0<s_{ij}<1$ for distinct $i,j$, with $n\ge2$. If the input consists of exact pair matrices, first check that they have the common form~\eqref{eq:pair}. Put $s_*=\min_{i<j}s_{ij}$ and, for a candidate $t\in[0,s_*)$, set
+\[
+u_{ij}(t)=\frac{s_{ij}-t}{1-t},\qquad d_{ij}(t)=-\log u_{ij}(t).
+\]
+For a triple and a pairing of a quartet, define the affine functions
+\begin{align}
+T_{ijk}(t)&=s_{ik}-s_{ij}s_{jk}+t(s_{ij}+s_{jk}-s_{ik}-1),\\
+L_{ij\mid kl}(t)&=s_{ij}s_{kl}-t(s_{ij}+s_{kl}).
+\end{align}
+\begin{theorem}[Exact compatibility]\label{thm:fit}
+A candidate $t\in[0,s_*)$ admits an equal-input plus invariable-sites explanation on a weighted tree if and only if each ordered triple of distinct taxa has $T_{ijk}(t)\ge0$, and on every four-element subset the two smallest of $L_{ij\mid kl}(t)$, $L_{ik\mid jl}(t)$, and $L_{il\mid jk}(t)$ are equal. A strict maximum of these three lines gives the displayed quartet split. The feasible set can be found in $O(n^4)$ arithmetic operations and is empty, an interval, or a set of at most three points. Both the set's endpoints and the point candidates can be represented by rationals for rational $s$.
+\end{theorem}
+\begin{proof}
+Each $u_{ij}(t)$ for distinct taxa lies in $(0,1)$. The triangle inequality for $d_{ik}$ is equivalent to $u_{ij}u_{jk}\le u_{ik}$. After clearing positive denominators, the quadratic terms cancel and give $T_{ijk}\ge0$. In the four-point condition, the largest two sums of distances must coincide. Applying the decreasing exponential to those sums yields the smallest two products of $u$; clearing the common denominator $(1-t)^2$ and removing the common term $t^2$ gives the two smallest lines condition. A strict largest product corresponds to a strict smallest distance sum. Buneman's tree-metric theorem~\cite[Theorem~2]{buneman74} gives the required tree with nonnegative edges. Taking the edge retentions to be exponentials of its negated lengths realizes the matrices in~\eqref{eq:pair}.
+
+A triple gives a half-line, the whole line, or the empty set. For a quartet whose three lines are identical, every $t$ passes. If exactly two lines coincide identically, impose their common value $\le$ the third, another affine inequality. If all three lines are distinct, a passing $t$ must be among at most three intersections of nonparallel pairs. One scan intersects the bounds from triples and quartets with a repeated line, and records whether a quartet of three distinct lines occurs. If one occurs, keep only its at most three intersection points and test them all against the full list. Each constraint takes constant operations. If no such quartet occurs, the interval bounds alone are exact, including the open upper bound at $s_*$. An implementation can rescan input pairs in place instead of storing the constraints.
+\end{proof}
+
+\section{Generic recovery from five taxa}
+Fix five distinct leaves in a positive-edge binary tree and consider its induced, degree-two-suppressed tree. A cherry is a pair of leaves with a common immediate neighbor in that five-leaf tree. For a candidate pair $a,b$ and its other leaves $i,j,k$, define
+\begin{align}
+D_{ab}(i,j,k)&=(s_{ai}-s_{ak})(s_{bj}-s_{bk})-(s_{aj}-s_{ak})(s_{bi}-s_{bk}),\\
+A_{ab}(i,j)&=s_{ai}s_{bj}-s_{aj}s_{bi},\\
+B_{ab}(i,j)&=s_{ai}+s_{bj}-s_{aj}-s_{bi}.
+\end{align}
+Changing the reference outside leaf or permuting the outside leaves changes at most the sign of $D$.
+
+\begin{theorem}[Generic recovery]\label{thm:generic}
+For each positive-edge binary topology on $n\ge5$ taxa, outside a finite union of proper algebraic subsets of its invariant weight and edge retentions, the all-site pair matrices identify $c$, the unrooted topology, and every edge retention. The exceptional set has empty interior and measure zero in the parameter domain. On a fixed five-leaf restriction, its cherries are precisely the pairs with $D_{ab}=0$. For any such pair there are two outside leaves with $B_{ab}(i,j)\ne0$, and $c=A_{ab}(i,j)/B_{ab}(i,j)$. This obtains $c$ using the ten pair retentions of those five leaves. The remaining tree is reconstructed from all corrected distances.
+\end{theorem}
+\begin{proof}
+For a cherry, let $r_a,r_b$ be the two pendant retentions and $h_i$ the path retention from the shared neighbor to $i$. The two corrected rows are proportional because $q_{ai}=r_a h_i$ and $q_{bi}=r_b h_i$. Subtracting the same $c$ from the two original rows gives that proportionality as well. In particular $D=0$ and
+\[
+(s_{ai}-c)(s_{bj}-c)=(s_{aj}-c)(s_{bi}-c),\qquad A_{ab}(i,j)=cB_{ab}(i,j).
+\]
+The slope is $(1-c)(r_a-r_b)(h_i-h_j)$. For any chosen two distinct outside leaves, each $h_i$ contains a distinct free pendant parameter, so this slope is a nonzero polynomial in the parameters of the topology.
+
+For a noncherry $a,b$, the path between them has at least two internal vertices. Leaves outside the path project onto it by their attachment vertices. At least two outside leaves, say $i,j$, attach at different vertices, since from each internal vertex of the path the third edge leads to an outside leaf. There is also a third outside leaf $k$. The ratios $q_{ai}/q_{bi}$ and $q_{aj}/q_{bj}$ are unequal since these are ratios of path products to distinct attachment vertices separated by a positive length. Treat the three pendant retentions $r_i,r_j,r_k$ as independent variables. The determinant is $(1-c)^2$ times the same difference determinant formed with $q$. In its expansion there are the three distinct monomials $r_i r_j,r_i r_k,r_j r_k$. The coefficient of $r_i r_j$, after taking out $(1-c)^2$, is $(q_{ai}q_{bj}-q_{aj}q_{bi})/(r_i r_j)$ and is nonzero. Thus $D$ for that noncherry is also a nonzero polynomial. Finitely many exclusions suffice to enforce all these nonvanishing conditions.
+
+For any competing weighted tree, resolve polytomies by assigning zero length to refinement edges. Its induced five-leaf binary topology has a cherry, and the rank-one criterion holds for that cherry even with zero edge lengths. It is therefore a true cherry and its nonzero slope forces the same $c$. The unique tree for the true corrected metric follows from the uniqueness statement of Buneman~\cite{buneman}, with zero refinements discarded. For $n>5$, retentions in the induced tree are products over disjoint nonempty paths of the original edges. Every positive-edge parameter choice on the induced tree is realized by distributing the negated logs over its paths. The nonzero witness polynomials therefore remain nonzero after pullback to the larger topology.
+\end{proof}
+
+A quantitative version yields a plug-in estimator. Suppose $\hat s$ is projected coordinatewise to $[0,1]$ and $\|\hat s-s\|_\infty\le\epsilon$. Select a candidate pair with smallest $|\hat D|$ on the five leaves and choose its outside pair with largest $|\hat B|$. Let $\delta$ be the least $|D|$ among the noncherries, and $\beta$ the least, among cherries, of their maximum $|B|$ over outside pairs. Expanding differences of products gives $|\hat D-D|\le8\epsilon$, $|\hat A-A|\le4\epsilon$, and $|\hat B-B|\le4\epsilon$. Indeed all retentions and all absolute differences in $D$ are bounded by one. When $16\epsilon<\delta$ and $4\epsilon<\beta$, the selected pair is a cherry. Using $A=cB$ at its selected outside pair gives
+\begin{equation}\label{eq:stability}
+|\hat c-c|\le\frac{8\epsilon}{\beta-4\epsilon},\qquad
+\hat c=\text{the projection of }\hat A/\hat B\text{ to }[0,1].
+\end{equation}
+If $\epsilon+|\hat c-c|$ is below $\min_{i<j}(s_{ij}-c)$, the corrected distances are defined. If four times this error is smaller than the least true winning quartet-product margin for the products $(s_{ij}-c)(s_{kl}-c)$, every empirical winning split is correct. This follows because each product changes by at most $2(\epsilon+|\hat c-c|)$ when its factors lie in $[0,1]$. For fixed known $\pi$, estimate $s$ by normalizing match frequencies via Eq.~\eqref{eq:pair}. For $m$ independent columns the probability that the uniform error exceeds $\epsilon$ is at most
+\[
+2\binom n2\exp\bigl(-2m(1-b)^2\epsilon^2\bigr)
+\]
+by Hoeffding's inequality and a union bound. This argument allows dependence between estimates for different pairs. When $\pi$ is unknown, using any empirical leaf marginal gives consistency by continuity. The probability bound as stated is for known $\pi$.
+
+\begin{proposition}[Different compositions with at least three states]\label{prop:composition}
+Let $k\ge3$, let the stationary variable-class distribution $\pi$ have positive entries, and allow the invariable class to draw from an arbitrary probability vector $\nu$. With positive distances between distinct taxa, exact pair matrices determine $\pi$ and the full array of $s$. The compatible weights are those of Theorem~\ref{thm:fit} subject also to $\mu_a\ge(1-t)\pi_a$ for every state $a$, where $\mu$ is the common observed row marginal. For a positive compatible $t$ the invariable composition is determined. The generic conclusion of Theorem~\ref{thm:generic} for the invariant weight and tree thus holds for these full pair matrices too.
+\end{proposition}
+\begin{proof}
+Off the diagonal, $F_{ij}(a,b)=(1-c)(1-q_{ij})\pi_a\pi_b$. For a fixed pair of taxa, these entries are positive and ratios $F_{ij}(a,b)/F_{ij}(a_0,b)$ give $\pi_a/\pi_{a_0}$ by taking $b$ distinct from $a,a_0$. Normalization gives $\pi$. Dividing any off-diagonal entry by $\pi_a\pi_b$ gives $1-s_{ij}$. For data under this model, all pair matrices are symmetric, have common row marginal $\mu$, and have these off-diagonal entries. These properties can also be checked on input. For a positive candidate $t$ consistent with the scalar distances, the only possible invariable vector is $\nu=(\mu-(1-t)\pi)/t$. It sums to one and is nonnegative exactly under the stated additional inequalities. When $t=0$, the inequalities and normalization force $\mu=\pi$. In every case the off-diagonal entries and row marginals determine the full matrices. The constraints only add affine lower bounds and require $O(k)$ scalar tests after recovery of the arrays. Identifiability of the weight and tree follows by applying Theorem~\ref{thm:generic} to $s$.
+\end{proof}
+
+\section{Four-taxon and clocklike examples}
+\begin{proposition}[Four-taxon ambiguity]\label{prop:quartet}
+There is an open set of positive-edge four-taxon parameters for which a different positive-edge binary topology with a different invariant probability has exactly the same pairwise joint matrices.
+\end{proposition}
+\begin{proof}
+Use the split $12\mid34$ with pendant retentions $(4/5,7/10,1/5,3/5)$, internal retention $9/10$ and $c=1/5$. In pair order $12,13,14,23,24,34$ the retentions are
+\[
+\frac{1}{625}(405,197,341,188,314,185).
+\]
+At $t=10817/38125$, all corrected pair retentions are positive, and the three pairing products have a strict maximum at $13\mid24$, with the other two equal. For an exact check, write $m_{ij}=625s_{ij}$ and $v=625t=10817/61$. In the common scale $61(m_{ij}-v)$, the six factors are
+\[
+(13888,1200,9984,651,8337,468).
+\]
+The products $13888\cdot468$ and $9984\cdot651$ are equal and smaller than $1200\cdot8337$. The normalized factors have denominator $61\cdot625-10817=27308$. For every ordered triple of distinct indices, its two normalized factors have product strictly below the third. Equivalently one can compare the largest product of two factors to $27308$ times the smallest in each triple. Strict triangles make all pendants positive and the strict quartet gap makes its internal edge positive. The equality determining this $t$ has nonzero slope, so its solution varies continuously with the input. Its strict domain, triangle, and split inequalities and its separation from the generating $c$ persist in a neighborhood. Thus the ambiguity is between two positive binary trees on an open set. Either explanation can use the same $\pi$, so the full pair matrices coincide. Waddell~\cite[\S2.7]{thesis} previously reported different binary trees with identical pairwise distances under rate variation, and pointed to App.~A5.1.4 for the discussion of pairwise summaries and more taxa. The construction here gives explicit positive invariable weights with the same equal-input stationary composition and demonstrates persistence on an open set.
+\end{proof}
+
+An exceptional five-taxon family also exists. On a positive rooted clock tree, the true distances are ultrametric. For every $t\in[0,s_*)$, the correction is a strictly increasing function of the true distances, takes zero to zero, and therefore preserves the nested ultrametric clusters. These transformed distances again have a clock tree and keep all strict height differences. In this family the entire candidate interval can fit.
+
+\section{Conditioning on parsimony-informative columns}
+\begin{proposition}[Filtered quartet LogDet]\label{prop:filtered}
+For a four-leaf Jukes--Cantor tree, let $w_1,w_2,w_3$ be the relative probabilities of the three $2+2$ split-pattern classes conditional on a parsimony-informative site. The conditional pair matrix for either pair in split $S$ has retention $(4w_S-1)/3$. Conditional LogDet is defined on all pairs exactly when all $w_S>1/4$. In that domain it favors the same split or tied splits as maximum parsimony. Some positive-edge Jukes--Cantor quartet parameters give all $w_S>1/4$ and a uniquely favored wrong split. The conditional pattern law is independent of $c$.
+\end{proposition}
+\begin{proof}
+Each informative four-taxon pattern consists of two states with two copies of each. For a pair, its states coincide precisely in the pattern class paired by its split. State permutation symmetry makes the pair matrix uniform on its diagonal and uniform off it, so Eq.~\eqref{eq:pair} applies with $\pi$ uniform and $s=(4w_S-1)/3$. Its determinant has the sign of $s$. The two distances of a pairing agree and decrease with $w_S$. Its sum is minimized precisely at the largest $w_S$, as is the parsimony score since informative patterns cost one on their own split and two on the others. This is also the split selected by neighbor joining on a quartet.
+
+For split $12\mid34$, use pendant retentions $(1/10,4/5,3/5,2/5)$ and internal retention $7/10$. For $P_r(x,y)=r\mathbf 1_{x=y}+(1-r)/4$, evaluate the probabilities of $(0,0,1,1)$, $(0,1,0,1)$ and $(0,1,1,0)$ as
+\[
+\sum_{x,y=0}^3\frac14 P_{r_1}(x,a)P_{r_2}(x,b)P_z(x,y)P_{r_3}(y,d)P_{r_4}(y,e),
+\]
+where $(a,b,d,e)$ is the listed pattern and $z$ is the internal retention. Multiplying each probability by the same count of ordered distinct pairs of states and normalizing gives
+\[
+(w_1,w_2,w_3)=\frac{1}{37147}(12933,9657,14557).
+\]
+All weights exceed $1/4$ and split $14\mid23$ wins. The signs and winner persist under small changes of edge parameters. Felsenstein's binary parsimony counterexamples~\cite[pp.~406--407]{fels78} give the historical mechanism. Here the calculation concerns four-state conditional LogDet and includes the positive-determinant requirement.
+
+The invariable class has zero probability of producing a parsimony-informative pattern. A factor $1-c$ cancels from every conditional probability. If only the conditional law is available, it provides no information about $c$. Knowing how many of the original columns survived gives a separate unconditional observation to which this cancellation claim does not apply.
+\end{proof}
+
+\section{Comparison with prior methods and scope}
+Steel et al.~\cite[pp.~226--229, Eqs.~(1)--(8)]{steel} estimate an invariant fraction by capture--recapture. They record joint variation events on two pairs from the same columns, information suppressed by retaining only separate pair matrices. Their exact conditional-independence argument covers symmetric models such as Kimura 3ST on disjoint paths, and Table~2 and Fig.~2 relate invariable-site estimates to sensitive empirical splits. Allman and Rhodes~\cite[Proposition~12 and Theorem~13]{gm} identify general Markov plus invariable trees from the full leaf pattern distribution. This allows a broader process and a larger observation than the pairwise summaries here. Allman, Holder and Rhodes~\cite[Theorems~4 and 6]{filtered} prove identification from a full parsimony-informative pattern distribution for ordinary Markov models, with at least eight taxa for topology and at least seven for numerical parameters on a given tree. Their inference uses the conditional pattern distribution, including relations that the pair summaries can lose. The invariable weight still cancels from the conditional distribution in the present mixture. Schulmeister~\cite[pp.~521--523]{schulmeister} analyzes the five-parameter parsimony inconsistency mechanism for arbitrary numbers of states. Proposition~\ref{prop:filtered} relates this ranking to conditional LogDet and certifies that all logarithms can be defined in the misleading case.
+
+Under the stationary equal-input model, use all aligned columns to estimate the pair summaries and remove the inferred invariant contribution at the population level. The all-site summaries suffice generically on five or more leaves, and the exact test identifies when they leave multiple fits. If the classes have distinct compositions, Proposition~\ref{prop:composition} uses the full matrices to identify the variable composition as well. The results leave open how to select or weight sites when the variable process has lineage-specific composition, multiple variable rates, or lineage-specific sets of invariable sites. Those departures matter for the biological examples in the original question.
+
+\paragraph{Contributions.} The-Anh Vu-Le directed the research. OpenAI Codex developed the arguments and exact checks, wrote the draft, and prepared the draft Lean statements. The underlying distance, correction, tree-metric theorem, and earlier identifiability results are credited to their authors. This draft has no claimed endorsement by the cited authors.
+
+\begin{thebibliography}{99}
+\bibitem{lockhart} P.~J. Lockhart, M.~A. Steel, M.~D. Hendy, and D. Penny. Recovering evolutionary trees under a more realistic model of sequence evolution. \emph{Mol. Biol. Evol.} 11 (1994), 605--612. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{DOI}.
+\bibitem{fels81} J. Felsenstein. Evolutionary trees from DNA sequences: A maximum likelihood approach. \emph{J. Mol. Evol.} 17 (1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences}, Edinburgh University Press, 1971, 387--395. \href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Publication record}.
+\bibitem{buneman74} P. Buneman. A note on the metric properties of trees. \emph{J. Combin. Theory Ser. B} 17 (1974), 48--50. \href{https://doi.org/10.1016/0095-8956(74)90047-1}{DOI}.
+\bibitem{waddellsteel} P.~J. Waddell and M.~A. Steel. General time-reversible distances with unequal rates across sites: Mixing $\Gamma$ and inverse Gaussian distributions with invariant sites. \emph{Mol. Phylogenet. Evol.} 8 (1997), 398--414. \href{https://doi.org/10.1006/mpev.1997.0452}{DOI}.
+\bibitem{thesis} P.~J. Waddell. \emph{Statistical Methods of Phylogenetic Analysis, Including Hadamard Conjugations, LogDet Transforms, and Maximum Likelihood}. Doctoral thesis, Massey University, 1995. \href{https://hdl.handle.net/10179/4127}{University archive}.
+\bibitem{steel} M. Steel, D. Huson, and P.~J. Lockhart. Invariable sites models and their use in phylogeny reconstruction. \emph{Syst. Biol.} 49 (2000), 225--232. \href{https://doi.org/10.1093/sysbio/49.2.225}{DOI}.
+\bibitem{gm} E.~S. Allman and J.~A. Rhodes. Identifying evolutionary trees and substitution parameters for the general Markov model with invariable sites. \emph{Math. Biosci.} 211 (2008), 18--33. \href{https://arxiv.org/abs/q-bio/0702050}{Author preprint}.
+\bibitem{filtered} E.~S. Allman, M.~T. Holder, and J.~A. Rhodes. Estimating trees from filtered data: Identifiability of models for morphological phylogenetics. \emph{J. Theor. Biol.} 263 (2010), 108--119. \href{https://arxiv.org/abs/0905.4542}{Author preprint}.
+\bibitem{fels78} J. Felsenstein. Cases in which parsimony or compatibility methods will be positively misleading. \emph{Syst. Zool.} 27 (1978), 401--410. \href{https://doi.org/10.1093/sysbio/27.4.401}{DOI}.
+\bibitem{schulmeister} S. Schulmeister. Inconsistency of maximum parsimony revisited. \emph{Syst. Biol.} 53 (2004), 521--528. \href{https://doi.org/10.1080/10635150490445788}{DOI}.
+\end{thebibliography}
+\end{document}

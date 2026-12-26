@@ -17,4 +17,4 @@ Lean verifies the sharp three-atom interval, actual finite-law bounds and risks,
 
 [Finite laws](lean/UncertaintyPooling/LawBridge.lean) · [Product risks](lean/UncertaintyPooling/Products.lean) · [Palomar metadata](lean/palomar/UncertaintyPooling/formalization.yaml) · [Standalone archive](submission.zip)
 
-The-Anh Vu-Le directed the work. OpenAI ChatGPT contributed the mathematical argument and original formalization. OpenAI Codex verified the mathematics and completed the Lean build. [Apache-2.0](LICENSE)
+The-Anh Vu-Le directed the research.

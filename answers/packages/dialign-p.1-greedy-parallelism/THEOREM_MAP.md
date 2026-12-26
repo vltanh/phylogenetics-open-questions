@@ -1,13 +1,13 @@
-# Paper–Lean correspondence
+# Paper and Lean correspondence
 
-All listed declarations are **proof drafts, source-reviewed and uncompiled**.
-The submitted declarations are in namespace `GreedyAnchorsChallenge`; they
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+The exported declarations are in namespace `GreedyAnchorsChallenge`; they
 delegate to the identically named theorems in `GreedyAnchors.Main`.
 Challenge definitions are copied verbatim from `Defs.lean`, and Solution imports
 the proof library without importing Challenge.
 
 | Paper statement | Lean target(s) | Exact correspondence |
-| --- | --- | --- |
+|. |. |. |
 | Theorem 1, length-one regime | `length_one_feasible` | Constant-zero map for arbitrary sequence families of length ≤1 and arbitrary unit equality requests. The all-accepted observation is an explanatory consequence, not an additional numbered theorem. |
 | Lemma 2, literal restrictions | `sequence_short`, `requested_crosses_sequences` | Length bound on actual sequence lists; distinct owners of the two positions of every requested fragment. Unit length is built into `Fragment`. |
 | Lemma 2, finite enumeration and counts | `anchorPrefix_spec`, `reduction_sequence_count`, `reduction_residue_count`, `reduction_input_length` | All directed incidences explicitly enumerated; exact counts in terms of `n` and list length `d`. The paper's `d=2m` is ordinary undirected-edge counting. |

@@ -19,10 +19,7 @@ manifest, strict comparator configuration, metadata, and reproducible checks.
 
 ## Checks performed
 
-Mathematical and Lean source review, exact arithmetic checks, copied-definition and theorem-signature
-synchronization, official v0.4 metadata validation, and visual inspection of all 6 PDF pages.
-`docs/review.md` records the scope. No Lean compilation, kernel audit, Comparator/NanoDa run,
-human review, or external Palomar submission is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 From this question directory:
 

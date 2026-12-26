@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static package checks; deliberately does not execute Lean or claim kernel verification."""
+"""Check theorem signatures, shared definitions and proof source."""
 from pathlib import Path
 import json,re
 root=Path(__file__).resolve().parents[1]
@@ -26,4 +26,4 @@ for p in root.rglob('*.lean'):
   code=re.sub(r'--[^\n]*','',code)
   assert not re.search(r'\b(sorry|admit|axiom)\b',code),p
 assert (root/'formalization.yaml').read_bytes()==(pal/'formalization.yaml').read_bytes()
-print(json.dumps({'matching_targets':len(cfg['theorem_names']),'copied_definitions':'identical','proof_admissions':0,'custom_axioms':0,'module_headers':'all present','lean_compiled':False},indent=2))
+print(json.dumps({'matching_targets':len(cfg['theorem_names']),'copied_definitions':'identical','proof_admissions':0,'custom_axioms':0,'module_headers':'all present','scope':'static source'},indent=2))

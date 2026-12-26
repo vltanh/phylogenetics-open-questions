@@ -32,7 +32,7 @@ theorem physical_time_pos {rho b : ℝ} (hr : 0 < rho) (hr1 : rho < 1)
 theorem scalePoint_continuous {rho b c : ℝ} (hb1 : b < 1) :
     ContinuousAt (scalePoint rho b c) 1 := by
   have hd : 1 - (1 : ℝ) * b ≠ 0 := by linarith
-  dsimp [scalePoint, scaledRho]
+  unfold scalePoint scaledRho
   fun_prop
 
 /-- Physical interior inequalities persist along the exact scaling curve. -/
@@ -57,7 +57,7 @@ theorem scalePoint_eventually_feasible {rho b c : ℝ}
   have hp : ContinuousAt
       (fun s => survival (scalePoint rho b c s).1 (scalePoint rho b c s).2.1) 1 := by
     dsimp [survival]
-    apply ContinuousAt.exp
+    apply ContinuousAt.rexp
     exact (hu.log (by simpa only [hval] using ne_of_gt hu0)).div
       (continuousAt_const.sub hr) (by simpa only [hval] using (show 1 - rho ≠ 0 by linarith))
   have hcap : ContinuousAt
@@ -90,12 +90,12 @@ theorem interior_local_max_ratio {α : Type*} (R : α → α → ℝ) (x y : Lis
       (𝓝[feasible] (rho, b, c)) := by
     apply tendsto_nhdsWithin_iff.mpr
     constructor
-    · simpa only [hval] using (scalePoint_continuous (rho := rho) (b := b) (c := c) hb1)
+    · simpa only [ContinuousAt, hval] using (scalePoint_continuous (rho := rho) (b := b) (c := c) hb1)
     · exact scalePoint_eventually_feasible h
   have hmc : IsLocalMax (fun s => pointLikelihood R x y (scalePoint rho b c s)) 1 := by
     change IsMaxFilter _ (𝓝 (1 : ℝ)) 1
     have hm' : IsMaxFilter (pointLikelihood R x y) (𝓝[feasible] (scalePoint rho b c 1))
-        (scalePoint rho b c 1) := by simpa only [hval] using hm
+        (scalePoint rho b c 1) := by simpa only [IsLocalMaxOn, hval] using hm
     exact hm'.comp_of_tendsto (by simpa only [hval] using ht)
   have hden : ∀ᶠ s in 𝓝 (1 : ℝ), 1 - s * b ≠ 0 := by
     have ht' : ContinuousAt (fun s : ℝ => 1 - s * b) 1 := by fun_prop

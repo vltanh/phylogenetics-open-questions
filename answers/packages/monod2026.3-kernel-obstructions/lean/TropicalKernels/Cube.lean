@@ -6,13 +6,13 @@ noncomputable section
 
 /-- Paired half-coordinates turn the supremum distance into oscillation distance. -/
 def cubeCoordinates (x : Fin 3 → ℝ) : Fin 6 → ℝ :=
-  ![x 0 / 2, -x 0 / 2, x 1 / 2, -x 1 / 2, x 2 / 2, -x 2 / 2]
+  ![x 0 / ((2 : ℕ) : ℝ), -x 0 / ((2 : ℕ) : ℝ), x 1 / ((2 : ℕ) : ℝ), -x 1 / ((2 : ℕ) : ℝ), x 2 / ((2 : ℕ) : ℝ), -x 2 / ((2 : ℕ) : ℝ)]
 
 def cubeDistance (x y : Fin 3 → ℝ) : ℝ :=
   max |x 0 - y 0| (max |x 1 - y 1| |x 2 - y 2|)
 
 def cubeIndex {q : ℕ} (k : Fin q) : Fin 6 :=
-  if hk : k.val < 6 then ⟨k.val, hk⟩ else 0
+  if hk : k.val < 6 then ⟨k.val, hk⟩ else ⟨0, Nat.zero_lt_succ 5⟩
 
 def cubeHeights {q : ℕ} (x : Fin 3 → ℝ) (R : ℝ) (k : Fin q) : ℝ :=
   (R + 1) * ((k.val : ℝ) + 1) + R + cubeCoordinates x (cubeIndex k)
@@ -42,23 +42,29 @@ theorem cube_certificate (x y : Fin 3 → ℝ) :
       · rw [abs_of_nonneg hs] at hk
         fin_cases k
         · refine ⟨0, 1, ?_⟩
+          change (x 0 - y 0) = cubeDistance x y at hk
           norm_num [cubeCoordinates]
           linarith
         · refine ⟨2, 3, ?_⟩
+          change (x 1 - y 1) = cubeDistance x y at hk
           norm_num [cubeCoordinates]
           linarith
         · refine ⟨4, 5, ?_⟩
+          change (x 2 - y 2) = cubeDistance x y at hk
           norm_num [cubeCoordinates]
           linarith
       · rw [abs_of_nonpos (le_of_lt (lt_of_not_ge hs))] at hk
         fin_cases k
         · refine ⟨1, 0, ?_⟩
+          change -(x 0 - y 0) = cubeDistance x y at hk
           norm_num [cubeCoordinates]
           linarith
         · refine ⟨3, 2, ?_⟩
+          change -(x 1 - y 1) = cubeDistance x y at hk
           norm_num [cubeCoordinates]
           linarith
         · refine ⟨5, 4, ?_⟩
+          change -(x 2 - y 2) = cubeDistance x y at hk
           norm_num [cubeCoordinates]
           linarith
     by_cases h : |x 0 - y 0| ≤ max |x 1 - y 1| |x 2 - y 2|

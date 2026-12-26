@@ -18,9 +18,12 @@ Theorem 2 locates the dominant singularity at fixed reticulation profile. It giv
 
 The graph definition fixes the plant and leaf labels and minimizes an adjacency code under remaining vertex permutations. The contracted model is represented by its unique separated expansion. The finite enumeration bounds in the definitions follow from summing outdegree minus one at internal vertices: there are at most n+r−1 branching vertices in a graph with n leaves and excess r, plus at most k unary reticulations. The series implementation uses rational coefficients in the exponential leaf variable and ordinary mark variables. A local tree with n leaves and m marks has at most n−1 branching vertices and m unary donor vertices, so the finite height truncation reaches every required coefficient.
 
-## Checks performed
+## Verification
 
-- Tectonic compiled the five-page PDF. PDF metadata and extracted text were checked.
-- The component recurrence and independent exhaustive adjacency enumerator agreed on 50 counts. There were 13 unrestricted leaf-count/profile cases and six further cases for each allowed degree set {2} and {2,4}, each tested in the unary and mixed models. The direct enumerator builds mixed DAGs directly. It divides the occurrences of each unordered DAG by its number of internal topological orders. The first seven labelled hierarchy counts also matched.
-- An independent research agent reviewed the home-component decomposition, division for equal-degree indices and branching-reticulation contraction argument.
-- The registry metadata parser, static Lean source requirements and seven-way target-signature comparison passed. Each of the seven library theorems still has an explicit `sorry`. The seven challenge placeholders are separate. Lean compilation, the kernel proof check and the executable Palomar comparator were deferred.
+Run `python checks/verify.py` from the package root to compare the rational component counter with exhaustive adjacency enumeration. The verifier enumerates separated, mixed and fully contracted DAGs independently of the component recurrence, including restrictions on permitted outdegrees.
+
+The Lean and Mathlib pins are `leanprover/lean4:v4.36.0` and `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The complete draft elaborates with proof placeholders in the coefficient recurrence, the matrix count and the asymptotic statements.
+
+The proof of `home_bound` follows nonreticulation children to a terminal leaf. Each such child has a unique incoming edge, so a terminal leaf cannot be shared by distinct home origins. The plant and every reticulation therefore require distinct leaf labels. The formal theorem derives the vanishing network count for profiles with as many reticulations as leaves or more, using the manuscript's simple directed graph model.
+
+From the Lean project directory, `lake env lean scripts/AuditHomeBound.lean` checks the dependencies of the library theorem and its Solution wrapper. The [scoped comparator](../lean/palomar/MultifurcatingCounts/comparator-home-bound.json) matches the standalone Challenge statement and checks that proof independently. The finite arithmetic tests and the manuscript argument supply evidence for the remaining mathematical claims.

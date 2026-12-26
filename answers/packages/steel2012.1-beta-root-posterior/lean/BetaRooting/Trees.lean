@@ -65,8 +65,7 @@ theorem mass_score (w z : ℕ → ℝ) (hw1 : w 1 = 1)
       have hr := leaves_pos r
       simp only [mass, score, leaves, il, ir]
       field_simp [hw _ hl, hw _ hr, hw (l.leaves + r.leaves) (by omega),
-        hz (l.leaves + r.leaves) (by omega)]
-      ring
+        hz (l.leaves + r.leaves) (by omega)] <;> ring
 
 theorem beta_mass_score {b : ℝ} (hb : 0 < b) (t : Tree α) :
     mass (weight b) (normalizer b) t = score (psi b) t / weight b t.leaves := by
@@ -89,8 +88,7 @@ theorem root_move_ratio {p : ℕ → ℝ} (hp : ∀ n, 0 < p n) (a c d : Tree α
   have hc := ne_of_gt (score_pos hp c)
   have hd := ne_of_gt (score_pos hp d)
   simp only [score, leaves, Nat.add_assoc]
-  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)]
-  ring
+  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)] <;> ring
 
 lemma child_scale {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
     (a c d t : Tree α) (current : ℝ) :
@@ -101,8 +99,7 @@ lemma child_scale {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
   have hc := ne_of_gt (score_pos hp c)
   have hd := ne_of_gt (score_pos hp d)
   simp only [score, leaves, Nat.add_assoc]
-  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)]
-  ring
+  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)] <;> ring
 
 /-- Every propagated value equals the corresponding literal rooted-tree score. -/
 theorem branchScores_correct {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)

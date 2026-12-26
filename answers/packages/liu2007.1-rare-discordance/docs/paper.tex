@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.79in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A bounded-discordance extension of Bayesian species-tree inference}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Liu and Pearl ask how to protect Bayesian species-tree inference
+and assess model adequacy when rare transfer or duplication and
+loss add gene-tree discordance. We treat an affected locus as
+drawn from an unrestricted additional topology law. A finite
+hierarchical model integrates that law exactly by a count
+recursion and gives posterior probabilities for affected loci.
+A binomial tail certifies truncation to few events. The usual
+contamination-neighborhood overlap criterion gives an exact
+identifiability boundary and a nonasymptotic estimator for
+separated finite species law menus. For rooted three-species
+gene topologies with internal length at least $t_0$, the sharp
+cutoff for tolerable contamination is
+$(1-e^{-t_0})/(2-e^{-t_0})$.
+\end{abstract}
+
+\section{The question and the model}
+Liu and Pearl \cite{liu}, Abstract and Discussion pp.~512--513,
+ask to extend their Bayesian species-tree model to discordance
+beyond lineage sorting, with diagnostics and recovery when
+those processes are rare. Their hierarchy relates a species
+tree to gene genealogies under the multispecies coalescent
+and the gene genealogies to sequence data.
+
+Here the model class is a finite set $\mathcal S$ of candidate
+species hypotheses, including any desired finite menu of branch
+parameters. An underlying topology class $g$ belongs to a
+finite alphabet $\mathcal G$ of $m$ possible gene histories.
+A candidate $s$ supplies a clean distribution $P_s(g)$. The
+loci are conditionally independent. At each locus, a Bernoulli
+indicator of probability $\epsilon$ selects the affected
+regime, from which $g$ has law $H$ shared across loci.
+Unaffected loci have the coalescent law $P_s$.
+Conditional clean coalescence is a modeling assumption. The
+affected law may encompass multiple mechanisms with the same
+collapsed observable effect. We can include a constrained
+alphabet of finite genealogy states if the data likelihood
+requires information beyond topology.
+
+Each locus has a likelihood table $\ell_i(g)\ge0$ on
+$\mathcal G$. For an observed exact topology it is an
+indicator. For uncertain data it is a conditional likelihood
+from the chosen finite model. Conditional on $s,\epsilon,H$,
+the data likelihood is
+\[
+ L(s,\epsilon,H)=\prod_{i=1}^{n}
+  \left((1-\epsilon)\sum_g P_s(g)\ell_i(g)
+             +\epsilon\sum_g H(g)\ell_i(g)\right).
+\]
+The $m$-category distribution $H$ has a Dirichlet prior with
+positive shapes $\alpha_g$. A finite prior on $\epsilon$
+restricts it to any specified rare-event range, and a prior on
+$s$ supplies the species tree and branch probabilities. Point
+mass at $\epsilon=0$ includes the clean model. The
+finite likelihood tables and the model on affected loci are
+explicit parts of this extension.
+
+\section{Exact Bayes and a certified small-count cutoff}
+For a vector $\mathbf d$ of affected-locus counts by gene
+history, write $z^{\mathbf d}=\prod_g z_g^{d_g}$ and
+$|\mathbf d|=\sum_g d_g$. Define coefficients $F_i(\mathbf d)$
+of the polynomial through locus $i$, with $z_g$ in place of
+$H(g)$. Set $F_0(\mathbf 0)=1$, with invalid indices zero, and
+write $C_i=(1-\epsilon)\sum_g P_s(g)\ell_i(g)$.
+
+\begin{theorem}\label{thm:collapse}
+The recursion
+\[
+ F_i(\mathbf d)=C_iF_{i-1}(\mathbf d)
+     +\epsilon\sum_g\ell_i(g)F_{i-1}(\mathbf d-\mathbf e_g)
+\]
+gives the integrated likelihood as
+\[
+ \sum_{\mathbf d}F_n(\mathbf d)
+        \frac{\prod_g(\alpha_g)_{d_g}}
+             {(\sum_g\alpha_g)_{|\mathbf d|}},
+\]
+where $(a)_j$ is the rising factorial. Grouping the terms by
+$|\mathbf d|$ gives the joint weight for the affected-locus
+count and the data. Omitting the clean term at locus $i$
+gives the numerator for the posterior probability that locus
+$i$ is affected. Averaging each expression over the finite
+prior menu and normalizing gives exact posterior quantities.
+\end{theorem}
+\begin{proof}
+At step $i$, multiplying by the clean term keeps the exponents
+fixed, and multiplying by $\epsilon\ell_i(g)z_g$ adds one
+unit to $d_g$. Thus the recursion expands the full likelihood
+with all terms nonnegative. The Dirichlet mixed moment is the
+displayed factorial ratio, so substitution and integration
+gives the claimed likelihood. The exponent sum counts affected
+loci. Deleting one clean term retains exactly the flag
+configurations in which the specified locus is affected.
+\end{proof}
+
+To keep only $|\mathbf d|\le b$ at every step, note that the
+count can only increase. This takes at most
+$O(nm\binom{m+b}{b})$ updates using two layers of count states.
+The cap controls tractability at a fixed alphabet size. The
+alphabet itself can be very large for many samples.
+
+\begin{proposition}\label{prop:tail}
+Let $\widehat L_b$ be the integrated likelihood retaining
+only $|\mathbf d|\le b$ and let $M_i=\max_g\ell_i(g)$.
+The error obeys
+\[
+ 0\le L-\widehat L_b
+ \le \left(\prod_i M_i\right)
+      \Pr\{\mathrm{Bin}(n,\epsilon)>b\}.
+\]
+The prior-weighted sums of these bounds give componentwise
+posterior evidence enclosures.
+\end{proposition}
+\begin{proof}
+Conditional on each history and flag vector, its likelihood
+is bounded by $\prod_i M_i$. The prior flag count at fixed
+$\epsilon$ is binomial for all $H,s$. Integrate the excluded
+terms. All terms are nonnegative, so each candidate and
+normalizer can be bounded and the ratio enclosed whenever the
+lower bound on the normalizer is positive.
+\end{proof}
+The posterior fraction of affected loci responds to excess
+discordance at a given clean candidate. That fraction depends
+on the clean model, the likelihoods and the prior. Distinct
+affected mechanisms with weights $\epsilon_j$ and laws $H_j$
+reduce exactly to $\epsilon=\sum_j\epsilon_j$ and
+$H=\sum_j\epsilon_jH_j/\epsilon$ for $\epsilon>0$.
+Consequently this likelihood cannot separately identify
+weights by mechanism. The diagnostic reports extra
+discordance under the stated assumptions.
+
+\section{Diagnostic certificates and sharp topology limits}
+For an observed topology population law $R$ and fixed clean
+candidate $P$, define
+\[
+ \epsilon_{\min}(P,R)=
+ \max_{g:P(g)>0}\left\{1-\frac{R(g)}{P(g)}\right\}.
+\]
+The expression is nonnegative by normalization. The requirement
+$R=(1-\epsilon)P+\epsilon H$ is equivalent to the pointwise
+dominance $R\ge(1-\epsilon)P$. For $\epsilon>0$ the remaining
+mass divided by $\epsilon$ is an explicit law $H$. At $\epsilon=0$
+dominance entails $R=P$. Thus $\epsilon_{\min}$ is a sharp
+population diagnostic for the least affected proportion needed
+by this clean candidate. For $n$ directly observed gene
+topologies let $\widehat R$ be their empirical law. If
+\[
+  \delta=\sqrt{\log(m/\eta)/(2n)},\qquad
+   \widehat R(g)+\delta < (1-\epsilon)P(g)
+\]
+for any $g$, then reject this candidate at that allowed
+proportion. Hoeffding and a union bound give probability at
+most $\eta$ of excluding the true clean candidate when the
+mixture assumptions hold.
+
+\begin{theorem}\label{thm:overlap}
+The $\epsilon$-contamination families around $P,Q$ intersect
+if and only if
+$\operatorname{TV}(P,Q)\le\epsilon/(1-\epsilon)$, for
+$0\le\epsilon<1$. For separated candidates put
+$\Delta=(1-\epsilon)\operatorname{TV}(P,Q)-\epsilon>0$.
+There is a test with each error probability at most
+$\exp(-n\Delta^2/2)$ on independent exact gene topology
+observations, uniformly over the affected law.
+\end{theorem}
+\begin{proof}
+An observed law lies in the intersection exactly when it
+dominates $(1-\epsilon)\max(P,Q)$ coordinatewise. That
+lower envelope has total mass
+$(1-\epsilon)(1+\operatorname{TV}(P,Q))$. If its mass is
+at most one, distribute the unused mass arbitrarily to obtain
+a probability law. This proves the overlap criterion.
+Take the event $A=\{g:P(g)>Q(g)\}$. All mixtures around $P$
+have mass at least $(1-\epsilon)P(A)$ there; around $Q$ the
+mass is at most $(1-\epsilon)Q(A)+\epsilon$. Their gap is
+$\Delta$. Test the sample proportion at the midpoint and apply
+Hoeffding to the indicator of $A$. The bound is independent
+of how the affected mass is allocated.
+\end{proof}
+This is the finite form of the classical robust testing and
+identifiability condition \cite{chen}. In a finite menu with
+positive minimum pairwise gap, compare every pair and select a
+candidate that beats every other candidate when one exists.
+With $K$ candidates and minimum gap $\Delta_*$, the true
+candidate beats all others with probability at least
+$1-(K-1)e^{-n\Delta_*^2/2}$. The guarantee applies to this
+test, with the clean candidate included in the menu. The
+posterior procedure also reports uncertainty when likelihoods
+are weak or the scientific prior favors a different clean
+candidate.
+
+For three taxa with one lineage per species, the clean rooted
+triple law for topology $i$ at internal length $t$ in coalescent
+units has probability $1-2e^{-t}/3$ on $i$ and probability
+$e^{-t}/3$ on each alternative \cite{ds}. If $t\ge t_0$
+and two clean topologies differ, their TV distance is at least
+$1-e^{-t_0}$, by evaluating the difference on the first
+topology alone. Equality holds at $t=t_0$ for both.
+It follows that the sharp threshold for population
+identifiability uniformly over this class is
+\[
+   \epsilon < \frac{1-e^{-t_0}}{2-e^{-t_0}} .
+\]
+At or above the threshold distinct clean topologies can
+produce the same exact population law. At $t_0=\log 2$
+and $\epsilon=1/3$ the clean laws
+$(2/3,1/6,1/6)$ and $(1/6,2/3,1/6)$ coincide after
+mixtures with point masses on the other candidate's topology.
+Both yield $(4/9,4/9,1/9)$. If $t_0$ can be arbitrarily
+small, some pair of distinct generators is indistinguishable
+at any positive allowed affected fraction.
+
+\section{Prior results and verification}
+DLCoal \cite{rk} and MLMSC \cite{mlmsc} give richer stochastic
+models of gene-family evolution. Wen and Nakhleh \cite{wen}
+jointly infer a reticulate species history and gene histories
+under a network coalescent. Posterior predictive diagnostics
+for a clean coalescent model are implemented in P2C2M
+\cite{p2c2m}, and Steel et al.\ \cite{steel} give consistency
+at low rates under a specified transfer model. The bounds here
+concern arbitrary affected topology laws at a bounded fraction.
+Precise event mechanisms and scalable continuous
+branch-time inference remain open in this experiment.
+
+Exact rational checks compare the recursion with literal assignment
+enumeration and sequential Dirichlet prediction on 72 instances,
+172 locus flags and 244 cutoff bounds. They test 200 intersections
+of candidate families. In a synthetic eleven-locus case with
+noisy topology likelihoods, the posterior tree probabilities
+are approximately $(.958414,.036465,.005121)$ and the
+posterior expected affected fraction is $.089787$.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{liu} L. Liu and D. K. Pearl. Species trees from gene
+trees. \emph{Syst. Biol.} 56, 504--514, 2007.
+\href{https://doi.org/10.1080/10635150701429982}{DOI}.
+\bibitem{chen} M. Chen, C. Gao and Z. Ren. A general decision
+theory for Huber's contamination model. \emph{Electron. J.
+Stat.} 10, 3752--3774, 2016.
+\href{https://doi.org/10.1214/16-EJS1216}{DOI}.
+\bibitem{ds} J. H. Degnan and L. A. Salter. Gene tree
+distributions under the coalescent process. \emph{Evolution} 59,
+24--37, 2005. \href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{DOI}.
+\bibitem{rk} M. D. Rasmussen and M. Kellis. Unified modeling of
+gene duplication, loss, and coalescence using a locus tree.
+\emph{Genome Res.} 22, 755--765, 2012.
+\href{https://doi.org/10.1101/gr.123901.111}{DOI}.
+\bibitem{mlmsc} Q. Li, C. Scornavacca, N. Galtier and Y.-B. Chan.
+The multilocus multispecies coalescent: A flexible new model of gene family evolution. \emph{Syst. Biol.} 70,
+822--837, 2021. \href{https://doi.org/10.1093/sysbio/syaa084}{DOI}.
+\bibitem{wen} D. Wen and L. Nakhleh. Coestimating reticulate
+phylogenies and gene trees from multilocus sequence data.
+\emph{Syst. Biol.} 67, 439--457, 2018.
+\href{https://doi.org/10.1093/sysbio/syx085}{DOI}.
+\bibitem{p2c2m} M. Gruenstaeudl, N. M. Reid, G. L. Wheeler and
+B. C. Carstens. Posterior predictive checks of coalescent models.
+\emph{Mol. Ecol. Resour.} 16, 193--205, 2016.
+\href{https://doi.org/10.1111/1755-0998.12435}{DOI}.
+\bibitem{steel} M. Steel, S. Linz, D. H. Huson and M. J. Sanderson.
+Identifying a species tree subject to random lateral gene transfer.
+\emph{J. Theor. Biol.} 322, 81--93, 2013.
+\href{https://pubmed.ncbi.nlm.nih.gov/23340439/}{PubMed}.
+\end{thebibliography}
+\end{document}

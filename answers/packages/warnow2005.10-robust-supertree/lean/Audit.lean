@@ -1,0 +1,28 @@
+module
+
+import RobustSupertree.Solution
+
+#print axioms RobustSupertree.witness_subset_rejected_or_wrong
+#print axioms RobustSupertree.lifted_witnesses
+#print axioms RobustSupertree.transformed_errors_only_shrink
+#print axioms RobustSupertree.admissible_exactly_for_cherries
+#print axioms RobustSupertree.construct_ambiguous_word
+#print axioms RobustSupertree.universal_criterion
+#print axioms RobustSupertree.minimum_refutation_correct
+#print axioms RobustSupertree.erasure_radius
+#print axioms RobustSupertree.restore_chain
+#print axioms RobustSupertree.witness_cover_iff
+#print axioms RobustSupertree.erasure_cover_iff
+#print axioms RobustSupertree.uncovered_witnesses_of_projection
+#print axioms RobustSupertreeChallenge.witness_subset_rejected_or_wrong
+#print axioms RobustSupertreeChallenge.lifted_witnesses
+#print axioms RobustSupertreeChallenge.transformed_errors_only_shrink
+#print axioms RobustSupertreeChallenge.admissible_exactly_for_cherries
+#print axioms RobustSupertreeChallenge.construct_ambiguous_word
+#print axioms RobustSupertreeChallenge.universal_criterion
+#print axioms RobustSupertreeChallenge.minimum_refutation_correct
+#print axioms RobustSupertreeChallenge.erasure_radius
+#print axioms RobustSupertreeChallenge.restore_chain
+#print axioms RobustSupertreeChallenge.witness_cover_iff
+#print axioms RobustSupertreeChallenge.erasure_cover_iff
+#print axioms RobustSupertreeChallenge.uncovered_witnesses_of_projection

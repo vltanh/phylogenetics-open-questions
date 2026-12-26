@@ -48,7 +48,7 @@ lemma graft_taxa (blocks : β → Tree α) (t : Tree β) :
     (graft blocks t).taxa = t.taxa.biUnion (fun i => (blocks i).taxa) := by
   induction t with
   | leaf i => simp [graft, taxa]
-  | node l r il ir => simp [graft, taxa, il, ir, Finset.biUnion_union]
+  | node l r il ir => simp [graft, taxa, il, ir, Finset.union_biUnion]
 
 lemma graft_valid {blocks : β → Tree α}
     (separated : Pairwise (fun i j => Disjoint (blocks i).taxa (blocks j).taxa))
@@ -133,14 +133,16 @@ theorem lineages_graft_union {blocks : β → Tree α}
   | node l r il ir =>
       have test : (graft blocks l).taxa ∪ (graft blocks r).taxa ⊆
           I.biUnion (fun i => (blocks i).taxa) ↔ l.taxa ∪ r.taxa ⊆ I := by
-        change (graft blocks (.node l r)).taxa ⊆ _ ↔ (.node l r).taxa ⊆ I
+        change (graft blocks (.node l r)).taxa ⊆ _ ↔ (Tree.node l r).taxa ⊆ I
         rw [graft_subset_iff]
         constructor
         · intro h i hi; exact (block_subset_union_iff separated I i).1 (h i hi)
         · intro h i hi; exact (block_subset_union_iff separated I i).2 (h hi)
-      simp only [graft, lineages]
-      rw [test]
-      split_ifs <;> simp_all
+      by_cases h : l.taxa ∪ r.taxa ⊆ I
+      · simp only [graft, lineages, if_pos h, if_pos (test.mpr h)]
+      · have hn : ¬(graft blocks l).taxa ∪ (graft blocks r).taxa ⊆
+            I.biUnion (fun i => (blocks i).taxa) := fun he => h (test.mp he)
+        simp only [graft, lineages, if_neg h, if_neg hn, il, ir]
 
 /-- With unique macro labels, a subset of one block has the same lineage count
     inside every core rooting, regardless of the topology inside that block. -/
@@ -252,8 +254,11 @@ theorem clamp_grafted_placements {blocks : β → Tree α} {s : Tree α}
       · exact ⟨node (node a b) out, self_mem_placements _ _, le_rfl⟩
       · obtain ⟨q, hq, hcost⟩ := ia (.node b out) (valid_rotation vg) h
         exact ⟨q, Finset.mem_insert_of_mem (Finset.mem_union_left _ hq), hcost⟩
-      · have vg' : (node (node (graft blocks b) (graft blocks a)) (graft blocks out)).Valid :=
-          ⟨valid_node_comm vg.1, vg.2.1, by simpa [taxa, Finset.union_comm] using vg.2.2⟩
+      · have vg' : (node (node (graft blocks b) (graft blocks a)) (graft blocks out)).Valid := by
+          refine ⟨valid_node_comm vg.1, vg.2.1, ?_⟩
+          change Disjoint ((graft blocks b).taxa ∪ (graft blocks a).taxa) (graft blocks out).taxa
+          rw [Finset.union_comm]
+          exact vg.2.2
         obtain ⟨q, hq, hcost⟩ := ib (.node a out) (valid_rotation vg') h
         exact ⟨q, Finset.mem_insert_of_mem (Finset.mem_union_right _ hq), hcost⟩
 
@@ -282,7 +287,6 @@ theorem umdc_graft [Fintype β] {G S : β → Tree α}
     exact graft_clade (by rw [fulls]; exact Finset.mem_univ i)
   have cover {q : Tree β} (hq : q ∈ rootings (.node l r)) : s.taxa ⊆ q.taxa := by
     rw [rootings_taxa hq, fullg, fulls]
-    exact Finset.Subset.refl _
   apply Nat.le_antisymm
   · obtain ⟨q, hq, heq⟩ := umdc_attained (.node l r) s
     have hq' : graft G q ∈ rootings (graft G (.node l r)) := by

@@ -20,7 +20,7 @@ theorem finite_error_bound {e : ℕ → ℝ} {q δ : ℝ} {m : ℕ}
       calc
         e (j + 1) ≤ q * e j + δ := hstep j hjm
         _ ≤ q * ((j : ℝ) * δ * q ^ j) + δ := by
-          exact add_le_add_right (mul_le_mul_of_nonneg_left hprev (by linarith)) δ
+          exact add_le_add_left (mul_le_mul_of_nonneg_left hprev (by linarith : 0 ≤ q)) δ
         _ ≤ q * ((j : ℝ) * δ * q ^ j) + δ * q ^ (j + 1) := by
           have hδp : δ ≤ δ * q ^ (j + 1) := by
             nlinarith [mul_le_mul_of_nonneg_left hp hδ]

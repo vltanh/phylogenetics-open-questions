@@ -1,0 +1,14 @@
+import AlternativePenalties.Solution
+
+#print axioms AlternativePenalties.homogeneous_raw_entropy_differs
+#print axioms AlternativePenalties.entropy_center_identity
+#print axioms AlternativePenalties.centered_entropy_zero
+#print axioms AlternativePenalties.marginal_entropy_gap
+#print axioms AlternativePenalties.hard_marginal_disagreement
+#print axioms AlternativePenalties.olsen_profile
+#print axioms AlternativePenalties.olsen_zero_iff_proportional
+#print axioms AlternativePenalties.enough_moments
+#print axioms AlternativePenalties.too_few_moments
+#print axioms AlternativePenalties.conditional_gradient_certificate
+#print axioms AlternativePenalties.marginal_mixture_optimizer
+#print axioms AlternativePenalties.quantized_rate_law_bound

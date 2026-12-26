@@ -17,9 +17,9 @@ lemma shape_poly_zero (n : ℕ) :
 lemma logScale_eq (s t : ℝ) (hs : 0 < s) :
     Real.log (1+s/shape t) = logScale s t := by
   have ha := shape_pos t
-  have heq : 1+s/shape t = (s+shape t)/shape t := by field_simp [ha.ne']; ring
+  have heq : 1+s/shape t = (s+shape t)/shape t := by field_simp [ha.ne'] <;> ring
   rw [heq, Real.log_div (add_pos hs ha).ne' ha.ne']
-  simp [logScale, shape]
+  simp [logScale, shape, add_comm]
 
 lemma gammaDeficit_eq (s t : ℝ) (hs : 0 < s) :
     gammaDeficit s t = 1-Real.exp (-shape t*logScale s t) := by
@@ -36,8 +36,11 @@ theorem deficit_hasDerivAt (s alpha : ℝ) (hs : 0 < s) (ha : 0 < alpha) :
   have he := (((hasDerivAt_id alpha).mul hd).neg).exp
   have hf := (hasDerivAt_const alpha (1 : ℝ)).sub he
   convert hf using 1
-  · rfl
-  · field_simp [ha.ne', (add_pos hs ha).ne', harg]
+  · funext x
+    simp [deficit, neg_mul]
+  · simp only [Pi.sub_apply, Pi.add_apply, Pi.div_apply, Pi.mul_apply, Pi.neg_apply, id_eq,
+      neg_mul]
+    field_simp [ha.ne', (add_pos hs ha).ne', harg]
     <;> ring
 
 theorem slope_hasDerivAt (s t : ℝ) (hs : 0 < s) :
@@ -48,7 +51,7 @@ theorem slope_hasDerivAt (s t : ℝ) (hs : 0 < s) :
 lemma log_increment_bounds (s a : ℝ) (hs : 0 < s) (ha : 0 < a) :
     0 ≤ Real.log (s+a)-Real.log s ∧
       Real.log (s+a)-Real.log s ≤ a/s := by
-  have heq : 1+a/s = (s+a)/s := by field_simp [hs.ne']; ring
+  have heq : 1+a/s = (s+a)/s := by field_simp [hs.ne'] <;> ring
   have hlog : Real.log (s+a)-Real.log s = Real.log (1+a/s) := by
     rw [heq, Real.log_div (add_pos hs ha).ne' hs.ne']
   rw [hlog]
@@ -130,7 +133,7 @@ lemma scaled_exp_remainder_zero (s : ℝ) (hs : 0 < s) :
     t/shape t*|Real.exp (-shape t*logScale s t)-1-(-shape t*logScale s t)|
         ≤ t/shape t*(-shape t*logScale s t)^2 :=
       mul_le_mul_of_nonneg_left he (div_pos ht ha).le
-    _ = shape t*t*(logScale s t)^2 := by field_simp [ha.ne']; ring
+    _ = shape t*t*(logScale s t)^2 := by field_simp [ha.ne'] <;> ring
 
 /-- Lemma 3.1(b): cancellation-safe gamma probability expansion, proved analytically. -/
 theorem gamma_probability_remainder (s : ℝ) (hs : 0 < s) :
@@ -165,18 +168,19 @@ lemma scaled_exp_difference_zero (s : ℝ) (hs : 0 < s) :
 lemma slope_factor_div_limit (s : ℝ) (hs : 0 < s) :
     Tendsto (fun t => (logScale s t-s/(s+shape t))/t) atTop (𝓝 1) := by
   have hd : Tendsto (fun t => s/(s+shape t)) atTop (𝓝 1) := by
-    have h := tendsto_const_nhds.div (tendsto_const_nhds.add shape_zero) hs.ne'
-    simpa using h
+    have h := (tendsto_const_nhds (x := s)).div
+      ((tendsto_const_nhds (x := s)).add shape_zero) (by simpa using hs.ne')
+    simpa [hs.ne'] using! h
   have h := (logScale_div_limit s hs).sub (hd.mul tendsto_inv_atTop_zero)
-  simpa [sub_div, div_eq_mul_inv] using h
+  simpa [sub_div, div_eq_mul_inv, sub_mul] using h
 
 /-- Lemma 3.1(c): cancellation-safe expansion of the true shape derivative. -/
 theorem gamma_derivative_remainder (s : ℝ) (hs : 0 < s) :
     Tendsto (fun t => t*(slope s t-t-Real.log s+1)) atTop (𝓝 0) := by
   have hprod := (scaled_exp_difference_zero s hs).mul (slope_factor_div_limit s hs)
   have hfrac : Tendsto (fun t => t*shape t/(s+shape t)) atTop (𝓝 0) := by
-    have h := (shape_poly_zero 1).div (tendsto_const_nhds.add shape_zero) hs.ne'
-    simpa [mul_comm] using h
+    have h := (shape_poly_zero 1).div ((tendsto_const_nhds (x := s)).add shape_zero) (by simpa using hs.ne')
+    simpa [mul_comm] using! h
   have h := (hprod.add (scaled_log_increment_zero s hs)).add hfrac
   simp only [zero_mul, zero_add] at h
   apply h.congr'

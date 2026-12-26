@@ -70,6 +70,7 @@ theorem triple_polynomial_zero_iff {a b x y z w : ℝ}
     have hzw : 0 ≤ (b*z-a*w)*(b*w-a*z) :=
       mul_nonneg (band_factor_nonneg ha.le hab.le hz hw')
         (band_factor_nonneg ha.le hab.le hw hz')
+    have hbpos : 0 < b := ha.trans hab
     have hs : 0 ≤ a*b*(x+y-z-w)^2 := by positivity
     rw [triple_sos] at heq
     have hxy0 : (b*x-a*y)*(b*y-a*x) = 0 := by linarith
@@ -109,6 +110,7 @@ theorem component_triple_bound {a b lo c : ℝ} {p : Edges}
     2*a*b*(scoreTotal (fourier T p)-score (fourier T p) T) ≤
       c*(a+b)^2*score (fourier T p) T := by
   rcases hband with ⟨ha,hab,hb,hlo,hlc,hc⟩
+  have hbpos : 0 < b := ha.trans hab
   rw [other_scores, own_score]
   have hc0 : 0 ≤ c := le_trans hlo.le hlc
   have hs : 0 ≤ (p.x+p.y)*(p.z+p.w) := by
@@ -131,6 +133,7 @@ theorem component_equality {a b lo c : ℝ} {p : Edges}
     p.t = c ∧ ((p.x=a ∧ p.y=b) ∨ (p.x=b ∧ p.y=a)) ∧
       ((p.z=a ∧ p.w=b) ∨ (p.z=b ∧ p.w=a)) := by
   rcases hband with ⟨ha,hab,hb,hlo,hlc,hc⟩
+  have hbpos : 0 < b := ha.trans hab
   rw [other_scores, own_score] at heq
   have hc0 : 0 < c := lt_of_lt_of_le hlo hlc
   have hx0 := lt_of_lt_of_le ha hp.xa

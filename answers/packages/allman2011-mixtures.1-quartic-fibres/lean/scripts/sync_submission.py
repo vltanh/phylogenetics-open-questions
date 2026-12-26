@@ -35,6 +35,14 @@ TARGETS = [
     ("Witness", "six_preimages_exact", "v"),
     ("Witness", "witness_interior", "v hv"),
     ("Witness", "six_full_fourier_preimages", "v"),
+    ("Main", "reciprocal_pair", "q t u y z ht hu hx hy hc"),
+    ("Main", "opposite_moment", "a b c d w"),
+    ("Main", "singular_affine", "a b c d e f t u h0 h1 h2 h3 h4 h"),
+    ("Main", "opposite_root_bound", "F hF hd s hs"),
+    ("Main", "affine_corner", "a b x hx hx'"),
+    ("Main", "rank_one_minimum", "q r x y hq hr hr' hx hy"),
+    ("Main", "singular_weights", "t u b q w ht hb hm hw"),
+    ("Main", "rank_one_box", "x y z F hx hx' hy hy' hz hz' h₁ h₂ h₃"),
 ]
 
 
@@ -73,8 +81,8 @@ def outputs():
     }
     audit = (
         "import JCFibres.Main\n\n"
-        "/-! Run later with `lake env lean scripts/Audit.lean`.\n"
-        "These commands have not been executed for this uncompiled draft. -/\n\n"
+        "/-! Run with `lake env lean scripts/Audit.lean`.\n"
+        "-/\n\n"
         + "".join(f"#print axioms JCFibres.{name}\n" for _, name, _ in TARGETS)
     )
     return {

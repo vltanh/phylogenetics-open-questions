@@ -6,30 +6,30 @@ import json
 import re
 
 ROOT=Path(__file__).resolve().parents[1]
-TARGETS={
-'walsh_linear':'n a b f g x',
-'walsh_double':'n f x',
-'walsh_constant':'n c x',
-'walsh_maskDelta':'n s c x',
-'walsh_shift':'n f s x',
-'spectrum_positive':'n t x',
-'spectrum_normalized':'n t',
-'recoverLog_spectrum':'n t ht',
-'spectrum_recoverLog':'n q hq hzero',
-'spectrum_injective':'n t u ht hu h',
-'sparse_membership':'n allowed q hq hzero',
-'admissible_sparse_membership':'n allowed q hq hzero',
-'flipProcess_transform':'n channels x',
-'logProcess_spectrum':'n channels',
-'physical_recovery':'n channels h',
-'logProcess_nonnegative':'n channels h x',
-'logProcess_mass':'n channels',
-'k3p_recovery':'a b c',
-'k3p_probability_sum':'a b c',
-'k3p_inverse':'p hp',
-'k3p_stochastic_iff':'a b c',
-'k3p_log_channels':'u v w',
-}
+TARGETS = (
+    'walsh_linear',
+    'walsh_double',
+    'walsh_constant',
+    'walsh_maskDelta',
+    'walsh_shift',
+    'spectrum_positive',
+    'spectrum_normalized',
+    'recoverLog_spectrum',
+    'spectrum_recoverLog',
+    'spectrum_injective',
+    'sparse_membership',
+    'admissible_sparse_membership',
+    'flipProcess_transform',
+    'logProcess_spectrum',
+    'physical_recovery',
+    'logProcess_nonnegative',
+    'logProcess_mass',
+    'k3p_recovery',
+    'k3p_probability_sum',
+    'k3p_inverse',
+    'k3p_stochastic_iff',
+    'k3p_log_channels',
+)
 
 def signature(source,name):
     match=re.search(r'(?ms)^theorem '+re.escape(name)+r'\b(.*?)\s*:=',source)
@@ -41,11 +41,11 @@ def build():
     block=defs.split('namespace PositiveSplitRecovery\n',1)[1].rsplit('end PositiveSplitRecovery',1)[0].strip()
     source=(ROOT/'PositiveSplitRecovery/Main.lean').read_text()
     challenge='import Mathlib\n\nnoncomputable section\n\nnamespace PositiveSplitRecoveryChallenge\n\n'+block+'\n\n'
-    solution='import PositiveSplitRecovery.Main\n\nnoncomputable section\n\nnamespace PositiveSplitRecoveryChallenge\n\n'+block+'\n\n'
-    for name,args in TARGETS.items():
+    proofs=source.split('namespace PositiveSplitRecovery\n',1)[1].rsplit('end PositiveSplitRecovery',1)[0].strip()
+    solution=challenge+proofs+'\n\n'
+    for name in TARGETS:
         sig=signature(source,name)
         challenge+=sig+' := by\n  sorry\n\n'
-        solution+=sig+' := by\n  exact PositiveSplitRecovery.'+name+' '+args+'\n\n'
     challenge+='end PositiveSplitRecoveryChallenge\n'
     solution+='end PositiveSplitRecoveryChallenge\n'
     audit='import PositiveSplitRecovery.Main\nimport PositiveSplitRecovery.Solution\n\n'
@@ -68,4 +68,4 @@ if __name__=='__main__':
     for path,content in build().items():
         if args.check: assert path.read_text()==content, f'out of sync: {path}'
         else: path.write_text(content)
-    print(f'{len(TARGETS)} definition/signature targets '+('checked' if args.check else 'generated'))
+    print('Definition and theorem targets '+('checked' if args.check else 'generated'))

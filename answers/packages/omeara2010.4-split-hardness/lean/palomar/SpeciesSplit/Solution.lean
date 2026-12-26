@@ -208,7 +208,7 @@ theorem represented_uncut_lower (I : Finset ι) (u v : ι → α)
 
 theorem cutMass_eq_cast (I : Finset ι) (u v : ι → α) (color : α → Bool) :
     cutMass I u v color = (cutCount I u v color : ℚ) := by
-  exact SpeciesSplit.cutMass_eq_cast I u v color cutCount I u v color
+  exact SpeciesSplit.cutMass_eq_cast I u v color
 
 theorem padded_card (I : Finset ι) (L : ℕ) : (paddedEdges I L).card = I.card + L := by
   exact SpeciesSplit.padded_card I L
@@ -217,17 +217,17 @@ theorem padded_cut_extension (I : Finset ι) (u v : ι → α)
     (L : ℕ) (color : α → Bool) :
     cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true)
       (paddedColor L color) = cutMass I u v color + (L : ℚ) := by
-  exact SpeciesSplit.padded_cut_extension I u v L color L
+  exact SpeciesSplit.padded_cut_extension I u v L color
 
 theorem padded_cut_bound (I : Finset ι) (u v : ι → α) (L : ℕ)
     (color : α ⊕ (Fin L × Bool) → Bool) :
     cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true) color ≤
       cutMass I u v (fun a => color (Sum.inl a)) + (L : ℚ) := by
-  exact SpeciesSplit.padded_cut_bound I u v L color L
+  exact SpeciesSplit.padded_cut_bound I u v L color
 
 theorem polynomial_padding_size (m : ℕ) :
     (m : ℚ) + ((m * m + 1 : ℕ) : ℚ) = (m : ℚ) ^ 2 + (m : ℚ) + 1 := by
-  exact SpeciesSplit.polynomial_padding_size m m m m
+  exact SpeciesSplit.polynomial_padding_size m
 
 theorem represented_padding_reduction (I : Finset ι) (u v : ι → α) (L K : ℕ)
     (hK : 0 < K) (hKm : K ≤ I.card)
@@ -238,6 +238,6 @@ theorem represented_padding_reduction (I : Finset ι) (u v : ι → α) (L K : �
         representedCloneScore (paddedEdges I L) (paddedEndpoint u L false)
           (paddedEndpoint v L true) (1 / 2) color clone ≤
           representedThreshold ((I.card : ℚ) + (L : ℚ)) ((I.card : ℚ) - (K : ℚ)) := by
-  exact SpeciesSplit.represented_padding_reduction I u v L K hK hKm hlarge L K L K
+  exact SpeciesSplit.represented_padding_reduction I u v L K hK hKm hlarge
 
 end SpeciesSplitChallenge

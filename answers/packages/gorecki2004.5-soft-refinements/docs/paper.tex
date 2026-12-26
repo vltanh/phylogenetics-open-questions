@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.88in,bottom=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Reconciliation on a fixed transfer graph with unresolved and simultaneous branchings}
+\date{Draft}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A nonbinary vertex can represent uncertain branching order or simultaneous divergence. We allow both interpretations independently at gene and species vertices in a fixed duplication, loss and transfer problem. A simultaneous gene event allocates descendants to ancestral copies at the least common ancestor of the child images. Its cost reduces to capacitated assignment with a discretely convex optimum as the capacity varies. This gives polynomial time for arbitrary simultaneous degrees. Unresolved species vertices admit shared resolutions, and unresolved gene vertices use subset dynamic programming.
+\end{abstract}
+
+\section{Input and result}
+G\'orecki \cite[Section 6]{g} asks for reconciliation on nonbinary gene trees and species graphs. We specify an extension, including its loss and duplication conventions. Let $G$ be a rooted gene tree whose leaf occurrences carry species names, possibly repeated. The host is a supplied species graph as in \cite[Sections 3.2 and 3.4]{g}, restricted to the family before scoring when required. Its vertical rooted tree has distinct leaf labels. Ordinary gene and species branchings have at least two children. Mark a branching as soft to permit all rooted binary resolutions of its child positions, or hard to retain a simultaneous event. A binary branching has identical interpretations.
+
+Keep the source restrictions on transfer hypotheses, including disjoint endpoints on vertical branches, strictly increasing times down vertical edges, and a distinct common endpoint time for each transfer. Suppress unary recipients, marking each resulting horizontal exit. A donor has a vertical and a horizontal exit, in that order. Ordinary branchings have only vertical exits. The resulting directed acyclic graph has a rooted unfolding by paths. In particular, two exits with overlapping reachable labels lead to distinct copies. Transfers are available only where supplied. We use nonnegative rational weights $D,L,T$ for duplication, loss and horizontal passage. All scores may be scaled to integers.
+
+A scenario assigns each gene leaf occurrence a matching unfolded leaf, allowing repeated use. Map each internal gene vertex to the least common ancestor (LCA) of its children's images. There is no cost above the root image. Each original soft species vertex has a single resolution for the entire scenario, shared by every unfolded copy. The event score is defined in Section 2.
+\begin{theorem}\label{result}
+The minimum score and an attaining resolution and scenario, when feasible, can be computed without constructing the unfolding. Let $S$ bound the size in vertices and exits of a resolved host. Put $P=\prod_v(2d_v-3)!!$ over soft species branchings of degrees $d_v$, and $r=\sum_v(d_v-2)$ over them. For gene degrees $k_g$, a bound in elementary cost operations is
+\[
+ O\left(P S\left(1+r+|G|+
+   \sum_{g\ \mathrm{soft}} 3^{k_g}+
+   \sum_{g\ \mathrm{hard}} k_g^3\log(k_g+1)\right)\right).
+\]
+In particular, simultaneous branchings can have unbounded degree. The parameters for fixed-parameter tractability are $r$ and maximum soft gene degree.
+\end{theorem}
+
+\section{A simultaneous event}
+At an exact gene image $s$ let $k$ be the gene arity. Each child stays at $s$ or descends through a particular exit. Write $r_0$ for the number staying and $n_p$ for the number using exit $p$. The LCA condition is that some child stays or that at least two different exits are used. Equivalently
+\[
+ m=\max(\{0\}\cup\{n_p\})<k .
+\]
+Give each staying child an independent lineage. The departing children are allocated to $m$ parental copies, at most one child from a given copy through any one exit. This is the minimum possible number of departing copies. An exit of load $m$ requires them all, and assigning each exit's list injectively to rows $1,\dots,m$ suffices. Each row is an independent simultaneous event. We allow several rows at a single gene vertex, including coexistence with staying lineages. This models copies present at the same branching time. It does not insert a temporal sequence of binary speciations.
+
+Charge $r_0+m-1$ duplications for the copies beyond the first. At an ordinary host of degree $d$ each departing copy loses each unused daughter. Its total local event cost, summed over copies and including duplications, is
+\begin{equation}\label{ord}
+ D(r_0+m-1)+L(dm-(k-r_0)).
+\end{equation}
+At a terminal all children stay. At a donor write $v,h$ for the vertical and horizontal loads. Each horizontal use costs a transfer. Each row lacking a vertical continuation loses it at price $L_0$. Thus the cost is
+\begin{equation}\label{don}
+ D(r_0+m-1)+L_0(m-v)+Th .
+\end{equation}
+Use $L_0=L$ for the later convention \cite{m,my}, or $L_0=0$ for the extension of the displayed cases of \cite[Section 3.4.3]{g} read at the species image. Along the interior of a path a single lineage pays $(d-1)L$ at an ordinary branching, zero for a vertical donor exit and $T+L$ for a horizontal one under either convention. The local event already covers the initial exits.
+
+For binary inputs both stays cost $D$, a stay with a departure costs $D$ plus its initial toll, and two distinct departures cost zero at an ordinary branching and $T$ at a donor. The initial toll is $L$ at an ordinary split, zero at a donor for the vertical exit and $T+L_0$ for the horizontal one. These are precisely the binary cases. On the source example \cite[Appendix A]{g}, the later convention gives 13 as printed, while the displayed-case reading gives 12. The donor distinction affects only the initial charge.
+
+For unit costs take a hard species star on $a,b,c$. The matching hard gene star has score zero. A soft gene star requires a binary resolution. Its cherry must use the species root and miss one exit. The gene root then has one stay and one departure, costing three more, for total four. This difference follows from the event definitions.
+
+\section{The local assignment problem}
+At gene child $i$ let $E_i(s)$ be the optimal score with image exactly $s$, and $B_i(t_p)$ the optimal score below or at the endpoint of exit $p$, including the path toll from that endpoint. A state of infinite cost is forbidden. For a trial integer $0\le b<k$, give the stay option $k$ slots and each exit $b$ slots. Assign each child to one distinct slot. For an ordinary branching give stays price $E_i(s)+D$ and departures price $B_i(t_p)-L$, and add $(D+dL)b-D$. For a donor give stays the same price, vertical departures price $B_i(t_p)-L_0$ and horizontal departures price $B_i(t_p)+T$, and add $(D+L_0)b-D$.
+
+By \eqref{ord} and \eqref{don} these are exactly the subtree costs with $b$ substituted for $m$. Any assignment has $m\le b$, hence the LCA condition, and lowering $b$ to $m$ can only improve its value. Conversely every admissible event fits at $b=m$. This proves equality of the optimum with the minimum over the trial capacities, even for zero weights. When a minimizing assignment uses surplus slots, pack it at its actual maximum load for traceback.
+
+\begin{lemma}\label{convex}
+Feasible capacities form a suffix of the trial interval. For the fixed-capacity optimum $C$, whenever $l+r=2b$ and both endpoints are feasible,
+\[
+ 2C(b)\le C(l)+C(r).
+\]
+\end{lemma}
+\begin{proof}
+Feasibility is monotone by inclusion. Take optimal routings for the endpoints. Form a multigraph on options, including stay, with one edge joining the choices of each child. Orient its edges so that indegree and outdegree differ by at most one at every option. Indeed, discard loops temporarily. If two edges meet, replace the path through their common endpoint by an edge joining the other ends, possibly a loop. Induct on the number of edges, then expand the edge to a directed path. The balance is unchanged, and when no edges meet any orientation works.
+
+Take tails as one new routing and heads as the other. The total load at an exit in the pair is at most $2b$ and differs by at most one between routings, so each load is at most $b$. Child prices are preserved in sum, since each child uses its original two choices. The additive affine terms are preserved as well. Both routings are feasible at $b$.
+\end{proof}
+
+First differences are therefore nondecreasing on the feasible suffix. Compare the midpoint with its successor and discard the half that cannot improve on the retained boundary. An infeasible midpoint eliminates everything to its left, including itself. If the final candidate is infeasible the state is impossible. This uses $O(\log(k+1))$ assignments.
+
+Use rectangular Hungarian search with forbidden entries omitted. For costs $w_{ij}$ on allowed slots, row and column prices satisfy $u_i+v_j\le w_{ij}$, with $v_j\le0$. At termination all selected pairs are tight and unused columns have zero price. This certifies the minimum, since any injection costs at least $\sum u_i+\sum v_j$. For completeness, initialize rows by their minima and columns by zero. An empty row fails. Grow a tight alternating tree from the next unmatched row. Increase tree row prices and decrease tree column prices by the smallest slack to an outside column. The tree edges stay tight and no inequality fails. Add the reached column and its matched row or augment at a free column. In the absence of an outgoing allowed edge, the reached rows have fewer available columns than rows. No complete matching exists. Augmentation preserves tightness and leaves unused columns at zero. Maintaining minimum slacks uses $O(k^2 N)$ operations for $N$ columns, since each of the $k$ searches reaches at most $k$ rows and scans the columns per row. Here $N\le k(1+d)$.
+
+\section{Global dynamic program}
+\begin{proof}[Proof of Theorem~\ref{result}]
+Fix a resolution of the soft species vertices. All copies of a host vertex induce identical decorated descendant trees. Compute tables in gene postorder and, within each table, host postorder. A matching leaf has exact value zero and all other leaf placements are infeasible. For a hard gene branching compute $E_g(s)$ by Section 3. In each table put
+\[
+ B_g(s)=\min\left(\{E_g(s)\}\cup
+     \{\operatorname{pass}(s,p)+B_g(t_p):p\text{ exits }s\}\right),
+\]
+with the interior tolls of Section 2. Every placement below a host copy either stops there or passes through a particular exit. At an exact event the first steps or stays determine the local fee. Their remaining scenarios can be optimized independently. They can be realized under the same host copy even when they use the same exit, since copies of a gene impose no mutual exclusion on the descendant paths. This gives both inequalities in the recurrence by induction.
+
+At a soft gene branching build tables for nonempty subsets of its distinct child positions. Singleton subsets inherit the child tables. For a larger subset try every unordered partition into nonempty sides and use the hard rule of arity two on their tables. Take the pointwise minimum of exact entries and of below entries. Every binary resolution has such a top partition, and choices on disjoint sides can be joined. Induction on the subset size proves that each entry attains the minimum over all compatible resolutions. Only the chosen entry needs to be realized in a traceback. For a root take the least exact entry over all host vertices. Every such vertex is reachable.
+
+Finally minimize over global host resolutions. Each choice is time-consistent. Keep the original branching as the root of its resolution and insert its extra vertices at increasing times before the earliest original child, including the original transfer endpoints in this ordering before suppression. Scale times to provide the finite gaps. This leaves transfer directions and times intact. One cannot take the minimum over host resolutions separately for the children. For example, on the soft species star with labels $a,b,c$, the gene subtrees $(a,(b,c))$ and $(b,(a,c))$ individually attain zero for unit costs. Each requires a different species resolution for zero cost. Both use all labels so their common gene parent duplicates at the species root and the total strictly exceeds one.
+
+The number of rooted binary resolutions on $d$ positions follows by inserting the last leaf on any edge or above the root of the tree on $d-1$ leaves. This gives $2d-3$ choices with unique deletion. Host choices are streamed. A generation bound of $O(PS(1+r))$ allows copying a host at each unresolved vertex and traversing a shape per choice. For a fixed host, summing $1+d$ over its vertices costs $O(S)$. Apply the assignment bound to hard vertices. Each soft gene vertex has at most $3^{k_g}$ choices of two disjoint sides across all subsets, by assigning each position to a side or to neither. The binary join takes $O(S)$ operations. Adding leaf initialization gives the stated bound. The number and degrees of soft species vertices of degree above two are bounded in terms of $r$, hence so is $P$.
+
+Retain one minimizer per entry, with child occurrence IDs, selected exits and pass steps, and the attaining host. Tracing these pointers and prepending any path to the selected root copy gives a scenario in the unfolding.
+\end{proof}
+
+\section{Scope and verification}
+The soft gene subset argument is related to the resolution approach of Jacox et al. \cite{sj}. Nonbinary species reconciliation also has models involving lineage sorting \cite{st}. Here the supplied transfer graph, optional use of its horizontal edges and the simultaneous row costs specify the optimization problem. The theorem does not infer transfer hypotheses or select a unique biological convention.
+
+The Lean formalization uses integer costs after common scaling. It proves the LCA and packing criteria, binary specializations, reduction of the hard event to affine capacitated assignment, orientation and midpoint inequalities, search cuts, dual verification, minimization over independent children and alternatives, and the common-choice lower bound. It represents feasible child scores by sets, with the empty set for infeasibility. The graph-to-state argument, subset and host enumeration, Hungarian implementation, time bound and traceback are manuscript arguments. The executable checks compare with explicit unfolded placements and recompute the costs of returned witnesses.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{g} P. G\'orecki. Reconciliation problems for duplication, loss and horizontal gene transfer. RECOMB (2004). \href{https://doi.org/10.1145/974614.974656}{doi:10.1145/974614.974656}.
+\bibitem{m} A. Mykowiecka, A. Muszewska and P. G\'orecki. Inferring time-consistent and well-supported horizontal gene transfers. BIBM (2018). \href{https://doi.org/10.1109/BIBM.2018.8621558}{doi:10.1109/BIBM.2018.8621558}.
+\bibitem{my} A. Mykowiecka. \href{https://mimuw.edu.pl/media/uploads/doctorates/thesis-agnieszka-mykowiecka.pdf}{Inference of credible associations between genes and genomes}. PhD thesis, University of Warsaw (2022), Chapter 4.
+\bibitem{sj} E. Jacox, M. Weller, E. Tannier and C. Scornavacca. \href{https://academic.oup.com/bioinformatics/article/33/7/980/2883389}{Resolution and reconciliation of non-binary gene trees with transfers, duplications and losses}. Bioinformatics 33 (2017).
+\bibitem{st} M. Stolzer et al. Inferring duplications, losses, transfers and incomplete lineage sorting with nonbinary species trees. Bioinformatics (2012). \href{https://doi.org/10.1093/bioinformatics/bts386}{doi:10.1093/bioinformatics/bts386}.
+\end{thebibliography}
+\end{document}

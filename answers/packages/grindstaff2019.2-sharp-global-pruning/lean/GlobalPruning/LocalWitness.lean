@@ -17,7 +17,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
   · simp [prune, ht]
 
  theorem local_ladder_subset : ladder 1 ⊆ localSupport := by decide
- theorem local_support_laminar : Laminar localSupport := by decide
+ theorem local_support_laminar : Laminar localSupport := by unfold Laminar; decide
  theorem local_support_nonempty : ∅ ∉ localSupport := by decide
 
  theorem localBase_isTree : IsTree localBase :=
@@ -63,7 +63,9 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
       if t = {0} then (1 / 3 : ℝ) else 0 := by
   rw [localPerturbed_eq, prune_add_smul]
   rw [prune_indicator_single _ {0} (Finset.singleton_nonempty _) (ladder_restriction 1)]
-  by_cases ht : t = {0} <;> norm_num [ht, ladder_card]
+  by_cases ht : t = {0}
+  · subst t; norm_num [ladder_card]
+  · norm_num [ht, ladder_card]
 
  theorem local_projected_residual :
     |prune (ladderRetained 1) localPerturbed {0} -
@@ -83,16 +85,16 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
   rw [hL]
   by_cases h0 : t = {0}
   · subst t
-    norm_num [fiber, localSupport, indicator]
+    norm_num [fiber, localSupport, indicator] <;> norm_cast <;> decide
   · by_cases h2 : t = {2}
     · subst t
-      norm_num [fiber, localSupport, indicator]
+      norm_num [fiber, localSupport, indicator, h0] <;> norm_cast <;> decide
     · by_cases hL' : t = ({0, 2} : Finset (Fin 3))
       · subst t
-        norm_num [fiber, localSupport, indicator]
+        norm_num [fiber, localSupport, indicator, h0] <;> norm_cast <;> decide
       · by_cases he : t = ∅
         · subst t
-          simp [fiber, localSupport, indicator]
+          simp [fiber, localSupport, indicator, h0, h2, hL']
         · simp [fiber, localSupport, indicator, h0, h2, hL', he,
             Ne.symm h0, Ne.symm h2, Ne.symm hL', Ne.symm he]
 

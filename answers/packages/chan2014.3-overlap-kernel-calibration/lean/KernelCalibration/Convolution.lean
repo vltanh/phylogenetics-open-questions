@@ -64,10 +64,10 @@ theorem convolution_distance_expansion {L k : ℕ} (h : k ≤ L)
   simp_rw [convolution_profile_expansion, ← Finset.sum_sub_distrib]
   have term (z : Word k) :
       (∑ a : Word k,
-        (coefficient g a * ∑ i : Fin (L - k + 1), character a (window h i x)) *
+        ((coefficient g a * ∑ i : Fin (L - k + 1), character a (window h i x)) *
             character a z -
         (coefficient g a * ∑ i : Fin (L - k + 1), character a (window h i y)) *
-            character a z) =
+            character a z)) =
       ∑ a : Word k,
         (coefficient g a * ((∑ i : Fin (L - k + 1), character a (window h i x)) -
           (∑ i : Fin (L - k + 1), character a (window h i y)))) * character a z := by
@@ -76,7 +76,7 @@ theorem convolution_distance_expansion {L k : ℕ} (h : k ≤ L)
     ring
   simp_rw [term]
   rw [spectral_square]
-  simp only [mul_pow]
+  simp only [mul_pow, Finset.sum_sub_distrib]
 
 theorem convolution_moment_formula {L k : ℕ} (h : k ≤ L)
     (g : Word k → ℝ) (ρ : ℝ) :
@@ -84,7 +84,7 @@ theorem convolution_moment_formula {L k : ℕ} (h : k ≤ L)
       ∑ a : Word k, (coefficient g a)^2 * (1 - ρ ^ degree a) := by
   unfold convolutionMoment
   simp_rw [convolution_distance_expansion, Finset.mul_sum]
-  rw [Finset.sum_comm]
+  conv_lhs => arg 1; ext x; rw [Finset.sum_comm]
   rw [average_sum]
   have step (a : Word k) :
       average (fun x => ∑ y : Word L, wordTransition ρ x y *
@@ -102,7 +102,6 @@ theorem convolution_moment_formula {L k : ℕ} (h : k ≤ L)
     intro y _
     ring
   simp_rw [step]
-  simp only [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a _
   ring
@@ -113,8 +112,7 @@ theorem mismatch_moment_formula {L k : ℕ} (h : k ≤ L) (r : ℕ) (ρ : ℝ) :
   rw [convolution_moment_formula]
   simp only [coefficient, average, ballEigenvalue]
   simp_rw [div_pow, div_mul_eq_mul_div, ← Finset.sum_div]
-  field_simp
-  ring
+  field_simp <;> ring
 
 theorem full_ball_constant {k : ℕ} (w : Word k) : ball k w = 1 := by
   simp [ball, degree_le]

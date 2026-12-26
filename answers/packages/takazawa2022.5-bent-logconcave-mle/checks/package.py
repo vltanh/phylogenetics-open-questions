@@ -12,7 +12,7 @@ EXCLUDED = {'submission.zip', 'submission.sha256', 'SHA256SUMS'}
 
 def files():
     return [p for p in sorted(ROOT.rglob('*')) if p.is_file()
-            and p.name not in EXCLUDED and '__pycache__' not in p.parts
+            and p.name not in EXCLUDED and '__pycache__' not in p.parts and '.lake' not in p.parts and '.git' not in p.parts
             and p.suffix not in {'.pyc', '.aux', '.log', '.out', '.toc', '.fls', '.fdb_latexmk'}]
 
 

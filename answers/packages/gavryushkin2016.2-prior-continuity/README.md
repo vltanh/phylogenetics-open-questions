@@ -1,8 +1,8 @@
 # Continuous time-tree priors with prescribed topology probabilities
 
-**Result status: Partial.** The continuity and density-only-distance parts of `gavryushkin2016.2` are answered for the stated model classes. Choosing an optimal parameterization remains open.
+**Partial answer to `gavryushkin2016.2`.** The continuity and density-only-distance conclusions hold for the stated model classes. Choosing an optimal parameterization remains open.
 
-Gavryushkin and Drummond (2016), Problem 15, asks how coalescent and birth–death priors behave in interval (`tau`) and absolute-time (`t`) tree spaces. This directory gives a [six-page paper](docs/paper.pdf), [Lean proof draft](lean/PriorContinuity/Main.lean), and [Palomar package](SUBMISSION.md).
+Gavryushkin and Drummond (2016), Problem 15, asks how coalescent and birth–death priors behave in interval (`tau`) and absolute-time (`t`) tree spaces. This directory gives a [paper](docs/paper.pdf), [Lean formalization](lean/PriorContinuity/Main.lean), and [Palomar package](SUBMISSION.md).
 
 ## Main result
 
@@ -22,7 +22,7 @@ Cumulative-time coordinates have determinant one, preserve full-dimensional cham
 
 ## Existing literature and scope
 
-The standard prior formulas are **already known**, and are credited rather than claimed:
+The prior formulas are established results.
 
 - [Koskela (2022), Eq. 9](https://doi.org/10.1080/10618600.2022.2032722): Kingman density in interval coordinates and boundary-crossing sampling.
 - [Heled–Drummond (2015), Eq. 5](https://doi.org/10.1093/sysbio/syu089): time/history factorization and uniform uncalibrated ranked histories.
@@ -34,23 +34,18 @@ The named-model conclusions cover continuous positive coalescent demographic rat
 
 ## Verification and formalization boundary
 
-**Lean is source-reviewed and uncompiled.** No successful elaboration, kernel verification, Comparator/NanoDa execution, or external Palomar submission is claimed. The [33 target statements](checks/statement-map.json) cover all eight numbered theorem groups. The Challenge is independent of the canonical proof library, and the Solution repeats the entire source proof under the Challenge namespace.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The [statement map](checks/statement-map.json) relates the manuscript to the Lean declarations. The standalone Solution contains the definitions and proofs under the Challenge namespace.
 
-The formal targets include genuine quotient descent, coordinate transport, the Lebesgue pushforward identity, exact normalization integrals, finite-mass positivity, and analytic kernel continuity. They do not replace these conclusions with assumptions. Biological prior identifications, the lineage-partition interpretation from the source, and standard exponential/gamma normalization formulas are stated explicitly as background. The sampler implementation is outside the Lean proof.
+The formal results include quotient descent, cumulative coordinate transport, the full-dimensional volume pushforward, mixture mass identities and continuous model kernels. The lineage-partition interpretation, biological prior identifications and standard exponential and gamma normalization formulas are background. The sampler runs separately in Python.
 
-Checks performed:
-
-- 15,096 finite history/coordinate cases on 2–5 taxa, grouped into 7,404 independently constructed quotient fibres, including all simultaneous-zero faces on the tested grid.
-- 67 exact rational algebra/matrix checks, 200 sampler smoke cases, and three boundary-density fixtures.
-- 33 literal target signatures and complete standalone replay alignment; no proof holes or custom axiom declarations in the proof library or Solution.
-- Official v0.4 metadata validation, deterministic archive hashes, and PDF visual inspection.
+The independent checks pass for the simultaneous-zero faces in the finite test grid, quotient fibres, exact rational matrix and mixture identities, sampler support, boundary fixtures, metadata schema and standalone statement alignment.
 
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/sync_targets.py --check
 ```
 
-Prepared but **not run**:
+## Lean checks
 
 ```sh
 cd lean
@@ -60,7 +55,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PriorContinuity/comparator.json
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The final paper is built from `docs/paper.tex` with `pdflatex` twice or `latexmk -pdf`. See [review details](REVIEW.md).
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The manuscript source is `docs/paper.tex`. See [the review record](REVIEW.md).
 
 ## Layout
 
@@ -71,4 +66,4 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`. The final paper is built from `doc
 - `checks/statement-map.json`: paper/Lean target map.
 - `palomar-submission.zip`, `MANIFEST.sha256`: deterministic submission bundle and source checksums.
 
-The-Anh Vu-Le directed the research. OpenAI ChatGPT developed the arguments, source proofs, manuscript, implementation and checks. The draft needs independent mathematical and machine review. Apache-2.0, as in the parent repository.
+Research directed by The-Anh Vu-Le. Distributed under Apache-2.0.

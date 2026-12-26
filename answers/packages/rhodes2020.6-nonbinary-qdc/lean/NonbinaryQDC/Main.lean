@@ -2,8 +2,8 @@ module
 
 public import NonbinaryQDC.Defs
 
-/-! Source-reviewed, uncompiled draft. Probability tails, MSC sampling and exact additive
-tree reconstruction are explicit external bridges, not axioms hidden in these definitions. -/
+/-! Probability tail bounds, MSC sampling and exact additive tree reconstruction
+are external inputs to the finite-sample argument. -/
 
 @[expose] public section
 noncomputable section
@@ -48,7 +48,7 @@ theorem resolved_probability (r : Quartet) {g : ℝ} (hg : 0 ≤ g) (hg1 : g ≤
 theorem star_no_call {h : Frequencies} {ε : ℝ} (hε : 0 ≤ ε)
     (hc : Close h starLaw ε) : calls h ε = ∅ := by
   classical
-  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  apply Finset.eq_empty_of_forall_notMem
   intro i hi
   have hlt := mem_calls.mp hi
   have hu := close_upper hc i
@@ -78,7 +78,7 @@ theorem resolved_exact_calls {h : Frequencies} {r : Quartet} {g ε : ℝ}
     subst i
     apply mem_calls.mpr
     have hl := close_lower hc r
-    simp only [resolvedLaw, if_pos rfl] at hl
+    simp only [resolvedLaw, ↓reduceIte] at hl
     linarith
 
 theorem model_calls_sound {truth : Option Quartet} {h : Frequencies} {g ε : ℝ}
@@ -89,7 +89,6 @@ theorem model_calls_sound {truth : Option Quartet} {h : Frequencies} {g ε : ℝ
       have hs := star_no_call hε hc
       change calls h ε ⊆ ∅
       rw [hs]
-      exact fun _ hmem => hmem
   | some r => exact resolved_calls_sound hg hε hc
 
 theorem exact_calls {truth : Option Quartet} {h : Frequencies} {g ε : ℝ}
@@ -134,7 +133,7 @@ theorem midpoint_probability (r : Quartet) {g : ℝ} (hg : 0 ≤ g) (hg1 : g ≤
     linarith
   · calc
       (∑ i, midpoint r g i) = ((∑ i, starLaw i) + (∑ i, resolvedLaw r g i)) / 2 := by
-        simp only [midpoint, Finset.sum_div, Finset.sum_add_distrib]
+        simp only [midpoint, ← Finset.sum_div, Finset.sum_add_distrib]
       _ = 1 := by rw [star_probability.2, hp.2]; norm_num
 
 theorem midpoint_indistinguishable (r : Quartet) {g : ℝ} (hg : 0 ≤ g) :
@@ -162,11 +161,11 @@ theorem midpoint_coordinate_distances (r : Quartet) {g : ℝ} (hg : 0 ≤ g) :
   have hpos : 0 ≤ g / 3 := by positivity
   constructor
   · have heq : midpoint r g r - starLaw r = g / 3 := by
-      simp only [midpoint, starLaw, resolvedLaw, if_pos rfl]
+      simp only [midpoint, starLaw, resolvedLaw, ↓reduceIte]
       ring
     rw [heq, abs_of_nonneg hpos]
   · have heq : midpoint r g r - resolvedLaw r g r = -(g / 3) := by
-      simp only [midpoint, starLaw, resolvedLaw, if_pos rfl]
+      simp only [midpoint, starLaw, resolvedLaw, ↓reduceIte]
       ring
     rw [heq, abs_neg, abs_of_nonneg hpos]
 
@@ -224,7 +223,10 @@ theorem eventMass_union_bound {Ω I : Type*} [Fintype Ω] [Fintype I]
     eventMass weight (fun ω => ∃ i, bad i ω) ≤
         ∑ ω, ∑ i, if bad i ω then weight ω else 0 := by
       unfold eventMass
-      exact Finset.sum_le_sum (fun ω _ => pointwise ω)
+      apply Finset.sum_le_sum
+      intro ω _
+      convert pointwise ω using 1
+      congr 1
     _ = ∑ i, eventMass weight (bad i) := by
       unfold eventMass
       exact Finset.sum_comm
@@ -297,7 +299,6 @@ theorem eventual_family_recovery {Q Output : Type*} [Fintype Q]
     | none =>
         refine ⟨0, ?_⟩
         intro m hm r hr
-        rw [ht] at hr
         cases hr
     | some r =>
         obtain ⟨N, hN⟩ := hgap q r ht

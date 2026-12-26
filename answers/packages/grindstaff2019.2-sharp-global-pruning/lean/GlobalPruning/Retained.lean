@@ -66,7 +66,8 @@ noncomputable def Chain.erased (L : Finset α) {x y : Weight α} (p : Chain x y)
     ∃ q : Chain x y, q.Confined L ∧ q.length ≤ p.length := by
   have h : ∃ q : Chain (erase L x) (erase L y), q.Confined L ∧ q.length ≤ p.length :=
     ⟨p.erased L, p.erased_confined L, p.erased_length_le L⟩
-  simpa only [erase_fixed L hx, erase_fixed L hy] using h
+  rw [erase_fixed L hx, erase_fixed L hy] at h
+  exact h
 
 /-- Coordinate deletion proves the retained subcomplex is isometrically embedded;
 paths reactivating absent taxa cannot shorten its intrinsic distance. -/

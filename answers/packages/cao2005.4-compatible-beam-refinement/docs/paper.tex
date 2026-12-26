@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Exact refinement from a pool of beam-through candidates}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cao, Shen and Gong's beam-through alignment uses matching fragments as
+recursive cuts. Given their candidate placements, we optimize the later
+DC-BTA beam area rate exactly when all selected beams span all rows.
+For candidate pools whose intervals in each row are disjoint, we
+characterize compatibility by a beam-order digraph and give a compressed
+exact algorithm for the additive area objective. Partial-height
+selection is NP-complete for either objective, even with width-one
+beams of equal height. Taking the strongest candidate first can retain
+an arbitrarily small fraction of the available beam area.
+\end{abstract}
+
+\section{Candidates and objectives}
+
+The 2005 paper~\cite{cao}, Definitions 6--7 and Algorithm 3, extracts
+continuous matching fragments, expands them to candidate occurrences in
+several rows, and recursively cuts at the strongest beam. Its conclusion
+on p.~5711 asks for alignment refinement and further improvement to
+the algorithm. Cao and Xiao's implementation abstract~\cite{implementation}
+reports recursive cuts and Huffman-tree refinement. Cao, Xiao and
+Peng~\cite{assessment}, \S 2.3, reject one of two reversed-order
+candidates in favor of the stronger or longer candidate and describe
+beam-area-based iterative refinement in \S\S 3--4. They also allow
+expert-supplied candidates. We optimize the selection step for a supplied
+pool. Candidate detection by Find-BS and Swing-BS can supply that pool.
+
+Row $r$ has length $n_r$. There are $k\ge 2$ rows and $N=\sum_r n_r>0$
+residues. A candidate $b$ specifies a set $R_b$ of at least two rows,
+a starting residue index $s_r(b)$ in each such row, and a positive
+width $w_b$. Its interval in row $r$ is
+$[s_r(b),s_r(b)+w_b)$ in zero-based indexing. The selected fragments are
+placed in the same $w_b$ consecutive alignment columns, matching offsets
+within their intervals. Other rows may have gaps or residues in those
+columns. Each selected beam uses its own residues. Thus two chosen beams
+cannot overlap in a shared row, although the candidate pool itself may
+contain alternative overlapping occurrences. Any two beams on disjoint
+sets of rows may use some of the same alignment columns.
+An alignment preserves each row's residue order and has no all-gap columns.
+Eligibility under a chosen letter-distance threshold is checked when the
+pool is assembled. The proofs use only the fixed coordinates.
+
+For a selected set $B$ and an alignment of length $L$, the two objectives are
+\[
+ A(B)=\sum_{b\in B} |R_b|w_b,\qquad
+ \mathrm{BAR}(B,L)=\frac{A(B)}{kL}.
+\]
+These are the numerator and the ratio in \cite[Eq.~(2)]{assessment}.
+We credit only selected beams. The disjoint residue rule makes $\mathrm{BAR}$
+at most one. On genuinely fixed-width alignments the two objectives agree.
+When the alignment can change length, the beam count and width alone do
+not determine the rate.
+
+\section{Full-height candidates}
+
+Call $b$ full-height if $R_b$ contains every row. For full-height
+candidates write $a\prec b$ if $s_r(a)+w_a\le s_r(b)$ in every row.
+Add a start and an end sentinel. For a selected chain
+$b_1\prec \cdots\prec b_t$, the minimum possible $L$ is
+\begin{equation}
+ L=\sum_{j=1}^t w_{b_j}
+   +\sum_{\text{successive cuts }a,b}
+          \max_r \big(s_r(b)-e_r(a)\big),\qquad e_r(a)=s_r(a)+w_a.
+ \label{eq:minlength}
+\end{equation}
+Use $e_r(\mathrm{start})=0$ and $s_r(\mathrm{end})=n_r$.
+
+\begin{theorem}[Exact area and rate]\label{t:full}
+For $m$ full-height candidates, maximum area can be found in
+$O(k(m+1)^2)$ arithmetic operations. Maximum $\mathrm{BAR}$ can
+be found in $O((m+1)^2(k+\log(N+1)))$ arithmetic operations.
+Either calculation gives a feasible optimizing chain and a recipe
+for a shortest completing alignment.
+\end{theorem}
+
+\begin{proof}
+Every compatible selected set is a chain. Its beam columns occur in the
+same order in all rows, and one beam ends before the next begins.
+Conversely, a chain is realized by its beam columns joined by gap-filled
+intervals. An interval between successive cuts needs at least as many
+columns as its longest row. Left-aligning its rows achieves exactly
+that length without imposing any new beam constraint. This proves
+\eqref{eq:minlength}.
+
+Build the DAG with the two sentinels and edge $a\to b$ for each
+$a\prec b$, including sentinels as allowed. Give the edge length
+$\max_r(s_r(b)-e_r(a))+w_b$ and reward $w_b$, where $w_{\mathrm{end}}=0$.
+For any start-to-end path the total reward $W$ is the total selected
+width and the total length is the minimum alignment length in
+\eqref{eq:minlength}. Maximizing $W$ gives maximum area $kW$.
+For any rational $q$, a longest-path computation on edge weights
+$w_b-q(\max_r(s_r(b)-e_r(a))+w_b)$ computes
+$\max_{\rm paths}(W-qL)$. It decides whether any $\mathrm{BAR}=W/L$
+is at least $q$ and produces a witnessing path if one exists.
+All lengths are between one and $N$. Distinct ratios with denominators
+at most $N$ are separated by at least $1/N^2$, since a nonzero difference
+has integer numerator over a product of two denominators. Bisect
+$[0,1]$, retaining a witness at the lower endpoint, until the interval
+has width less than $1/N^2$. Its witness must have the optimum ratio.
+Constructing edges costs $O(k(m+1)^2)$. The number of DAG scans in the
+ratio search is $O(\log(N+1))$. All arithmetic in the decision tests
+can use integer cross products.
+\end{proof}
+
+\begin{proposition}[Different objectives]\label{p:objectives}
+Two rows of length ten suffice for the maximum-area and maximum-rate
+beam selections to be different.
+\end{proposition}
+
+\begin{proof}
+Use the two fixed beams with start vectors $(0,7)$ and $(4,4)$ and
+widths three and two, respectively. For example, the rows
+\texttt{ABCxDEyyyy} and \texttt{ppppDEqABC} give the exact matched
+blocks \texttt{ABC} and \texttt{DE}. The reversed order prevents selecting
+both. Formula~\eqref{eq:minlength} gives shortest lengths 17 and 10.
+The first beam has greater area, whereas $3/17 < 2/10$.
+\end{proof}
+
+\section{Disjoint candidate occurrences in partial-height pools}
+
+Suppose that in each row all candidate intervals in the given pool
+are pairwise disjoint. Form a directed graph $G$ on candidates. For
+each row, put an arc from every candidate in that row to every
+later candidate in the same row. Opposite arcs are possible.
+
+\begin{theorem}[Compatibility]\label{t:order}
+A selected set $B$ in a disjoint-occurrence pool is realizable if and
+only if $G[B]$ is acyclic.
+\end{theorem}
+
+\begin{proof}
+Every arc between selected beams puts all columns of the first beam
+strictly before those of the second, because the two beams use disjoint
+intervals in a shared row. A directed cycle is impossible.
+For the converse take a topological order of $G[B]$. Before emitting
+the next beam in this order, emit as singleton columns all not-yet-used
+residues before it in each of its participating rows. Every earlier
+selected beam in each of those rows has already been emitted. Emit the
+fixed beam columns together, with gaps in nonparticipants. After all
+beams, emit all remaining residues as singleton columns. The result
+has legal row order and realizes each selected beam consecutively.
+\end{proof}
+
+On three rows with strings \texttt{AB}, \texttt{BC}, \texttt{CA},
+let each letter define one width-one beam across the two rows where it
+occurs. Every pair of beams is compatible, while all three impose a
+cycle. Checking only reversed order between pairs misses this obstruction
+even if the pairwise comparisons are otherwise exact.
+
+\begin{theorem}[Compressed exact area search]\label{t:scc}
+Let $M=\sum_b|R_b|$ be the number of row incidences, and let $C$ range over
+the strongly connected components of $G$. The maximum area for a
+disjoint-occurrence pool can be found from interval endpoints, without
+expanding individual beam residues. With component masks fitting in a
+machine word, the cost is
+\[
+ O\!\left(k+M\log(M+1)+\sum_C |C|\,2^{|C|}\right)
+\]
+word operations, assuming word-size input coordinates and sums.
+With multiple-word masks, multiply the mask costs for a component
+by its mask's word length. A feasible completing alignment can then
+be emitted as sparse columns in $O(N+k+M)$ operations given the sorted incidences.
+\end{theorem}
+
+\begin{proof}
+First sort the candidate occurrences in each row. Connect only consecutive
+occurrences at this stage. This sparse graph has the same reachability as
+$G$, because the arc between any two occurrences in a row can be
+replaced by the chain of consecutive arcs. Its components can be found
+in $O(k+M)$ time. A cycle in any selected induced subgraph of $G$
+must be in one original component. By Theorem~\ref{t:order} the
+maximum-area decisions therefore factor by component.
+
+Within each component we must still compare every ordered pair that
+shares a row, even if an intervening candidate might be dropped.
+Assign bit indices to a component's vertices. Scan the row incidences
+backward, keeping a suffix mask for each component occurring in that row.
+At vertex $b$, union that component's current suffix mask into the
+stored outgoing mask for $b$, then insert $b$ into the suffix mask.
+This computes every within-component out-neighbor mask in $O(M)$
+single-word operations, using hashed row and component lookups or
+indexed arrays with per-row initialization of just the touched entries.
+
+For each component, compute an acyclicity flag for subsets in increasing
+integer mask order. The empty subset is acyclic. If a nonempty subset
+has no sink it is cyclic. Otherwise any one of its sinks can be deleted,
+and the subset has the same acyclicity flag as the smaller subset, since
+a sink belongs to no cycle. Test sinks using the stored outgoing masks.
+Compute additive area simultaneously and select the best acyclic
+subset. This yields the stated bound. To reconstruct one legal completion,
+keep only selected occurrences in the row lists, create arcs between
+consecutive retained occurrences and topologically sort. These arcs
+suffice for the final ordering by the same sparse reachability argument.
+Emit the alignment as in Theorem~\ref{t:order}.
+\end{proof}
+
+\section{Hardness and a greedy failure}
+
+\begin{theorem}[Partial-height hardness]\label{t:hard}
+The decision problem for maximum additive area in a supplied
+partial-height pool is NP-complete even when all candidates have width
+one and height six, all rows have length at most two, and candidate
+occurrences are disjoint. The corresponding maximum-$\mathrm{BAR}$
+decision problem remains NP-complete when one additional row is allowed
+to be longer and participates in no candidate. Both restrictions
+allow a one-letter alphabet for explicitly placed candidates.
+\end{theorem}
+
+\begin{proof}
+A selected subset and its alignment form a certificate, since there are
+at most $N$ nonempty columns. For hardness take a simple graph $H$ of
+maximum degree three. Its Independent Set problem is NP-hard by
+Alimonti and Kann~\cite[Theorem 3.2]{alimonti}. Create a unit-width
+candidate $b_v$ for each vertex. For each edge $uv$ use two new rows
+with occurrences of $b_u,b_v$ in opposite order. These represent exactly
+two opposite precedence arcs. Add $6-2\deg(v)$ rows of length one
+used only by $b_v$, giving every candidate height six. The symbols can
+all be identical because the positions are supplied. Candidates share
+no residue. The induced digraph on a selected set is acyclic exactly
+when no adjacent vertices of $H$ are selected. Theorem~\ref{t:order}
+then gives a feasible completion, and the area is six times the
+independent set cardinality.
+
+For the rate, append an unanchored row whose length is the total $N_0$
+of all the preceding row lengths. Every alignment needs at least $N_0$
+columns. A feasible old subset always has a completion of length at most
+$N_0$. Overlay the extra row in all its columns, and append any remaining
+letters of the extra row as singleton columns. The minimum length is
+now exactly $N_0$ for every feasible subset and older beam placements
+stay consecutive. If $k'$ is the new row count, attaining independent
+set size $h$ is equivalent to achieving rate at least $6h/(k'N_0)$.
+The input expansion is polynomial.
+\end{proof}
+
+The area reduction is value-preserving up to a fixed factor six.
+The same holds for $\mathrm{BAR}$ up to the known input-dependent factor
+$6/(k'N_0)$. Thus a PTAS for either restricted problem would give a
+PTAS for the degree-three Independent Set problem.
+For a source-collection interpretation one can instead label each vertex
+with its own distinct symbol, use the rows $uv$ and $vu$ on an edge,
+and give each vertex two additional private seed rows of that symbol.
+Using enough singleton rows to bring the height to eight, each source
+symbol is supported exactly on its intended rows and has a unique
+occurrence in each. The private seed pair aligns uniquely with the
+positive exact-match and negative gap scores of Cao et al. The supported
+indices differ by at most one. The private seed pairs certify an eligible fixed candidate pool for the
+randomized source-selection procedure.
+
+\begin{proposition}[Strongest-first]\label{p:greedy}
+For any $h\ge 3$ there is a disjoint-occurrence pool of $h+1$ beams
+of equal height in rows of length at most three where keeping the
+unique widest beam first gives a $2/h$ fraction of the optimal area.
+\end{proposition}
+
+\begin{proof}
+Use a central beam of width two and $h$ leaves of width one.
+For each leaf insert two rows containing the central interval and that
+leaf's interval in opposite order. The center has height $2h$.
+Pad each leaf to height $2h$ using private one-residue rows.
+The center is widest and conflicts with every leaf. No two leaves share a
+row. Taking the center gives $4h$ cells; taking all leaves gives
+$2h^2$. The ratio follows, and the unanchored-row construction from
+Theorem~\ref{t:hard} also gives this ratio for $\mathrm{BAR}$.
+\end{proof}
+
+\section{Prior alignment optimization and scope}
+
+Kececioglu~\cite{trace}, \S\S 2--3, characterizes feasible traces
+by the absence of mixed cycles and proves hardness for pairwise edge
+weights even on rows of length two. Kececioglu et al.~\cite{gmt},
+\S 2 and Theorem~2, define Generalized Maximum Trace, which rewards a
+block of matched pairs only when the entire block is realized.
+For our disjoint-occurrence pool, replace each beam by one weighted
+block consisting of all the pairs tying each offset to one reference
+row of the beam. These edge blocks are disjoint. Theorem~\ref{t:order}
+shows that a trace realizing these equalities can be replaced by a
+consecutive-beam completion, since its common-row orders imply the
+same acyclic graph. Thus their general optimizer already applies to the
+additive objective in this class. Our result gives a direct compressed
+method with an explicit component-size bound, a restricted hardness
+construction for the BTA placements and normalization, and an exact
+rate calculation for all-row cuts. The chain method for area uses the
+usual fragment-chaining principle (e.g.~\cite[\S 2.1]{mincut}).
+
+The source-pair counterexample in repository PR
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1320}{1320}
+concerns what happens when competing beams are harvested in different
+runs. This optimization compares placements collected in a common pool.
+The biological selection of candidates and the resulting alignment
+accuracy remain separate questions. Acyclic selection with a general partial-height rate objective
+and overlapping partial-height candidate intervals is outside the
+tractable algorithms proved here.
+
+\begin{thebibliography}{9}
+\bibitem{cao}
+Z. Cao, H. Shen and L. Gong.
+A beam-through algorithm to compute multiple sequence alignment.
+\emph{Proc. ICMLC}, 5704--5712, 2005.
+\href{https://doi.org/10.1109/ICMLC.2005.1527954}{DOI}.
+\bibitem{implementation}
+Z. Cao and W. Xiao.
+The implementation of beam through alignment.
+\emph{Proc. ICCMS}, 2010.
+\href{https://doi.org/10.1109/ICCMS.2010.26}{DOI}.
+\bibitem{assessment}
+Z. Cao, W. Xiao and L. Peng.
+The performance assessment strategy in DC-BTA multiple sequence alignment.
+\emph{Key Engineering Materials} 439--440, 35--40, 2010.
+\href{https://doi.org/10.4028/www.scientific.net/KEM.439-440.35}{DOI}.
+\bibitem{alimonti}
+P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theoretical Computer Science} 237, 123--134, 2000.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{DOI}.
+\bibitem{trace}
+J. Kececioglu.
+The maximum weight trace problem in multiple sequence alignment.
+\emph{Proc. CPM}, LNCS 684, 106--119, 1993.
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author PDF}.
+\bibitem{gmt}
+J. Kececioglu, H.-P. Lenhof, K. Mehlhorn, P. Mutzel, K. Reinert and M. Vingron.
+A polyhedral approach to sequence alignment problems.
+\emph{Discrete Applied Mathematics} 104, 143--186, 2000.
+\href{https://doi.org/10.1016/S0166-218X(00)00194-3}{DOI}.
+\bibitem{mincut}
+E. Corel, F. Pitschi and B. Morgenstern.
+A min-cut algorithm for the consistency problem in multiple sequence alignment.
+\emph{Bioinformatics} 26, 1015--1021, 2010.
+\href{https://doi.org/10.1093/bioinformatics/btq082}{DOI}.
+\end{thebibliography}
+\end{document}

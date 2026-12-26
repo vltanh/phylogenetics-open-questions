@@ -26,6 +26,8 @@ def signature(text, name):
 
 defs = (ROOT / "TailRate/Defs.lean").read_text()
 shared = defs.split("-- BEGIN SHARED DEFINITIONS\n", 1)[1].split("-- END SHARED DEFINITIONS", 1)[0]
+fixed = re.findall(r"^(?:noncomputable )?(?:def|structure)\s+(\w+)\b", shared, re.MULTILINE)
+assert fixed and len(fixed) == len(set(fixed))
 prefix = "import Mathlib\n\nopen MeasureTheory Filter Set\nopen scoped BigOperators\n\n"
 challenge = prefix + "-- BEGIN SHARED DEFINITIONS\n" + shared + "-- END SHARED DEFINITIONS\n\n"
 challenge += "namespace TailRateChallenge\nopen TailRate\n\n"
@@ -46,8 +48,7 @@ solution += "end TailRateChallenge\n"
 (ROOT / "palomar/TailRate/comparator.json").write_text(json.dumps({
     "challenge_module": "TailRate.Challenge", "solution_module": "TailRate.Solution",
     "theorem_names": [r["target"] for r in mapping],
-    "definition_names": ["TailRate."+n for n in ["tailIntegral", "amplitude", "spectralFactor",
-        "rankTwoLeading", "rankTwoTail", "centering", "starDepths", "centeredStar", "starMatrix", "TailInputs"]],
+    "definition_names": [],
     "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": True
 }, indent=2) + "\n")
 audit = "import TailRate.Main\n\n" + "\n".join("#print axioms "+r["declaration"] for r in mapping) + "\n"

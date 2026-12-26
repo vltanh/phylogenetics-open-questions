@@ -20,6 +20,6 @@ Two assigned possibilities were considered:
 
 Searches included “Gaussian distance union rays cones distribution,” “chi bar square nonconvex planar cone,” “noncentral union cones density,” “angular gaps Gaussian cone,” and exact source titles/author combinations, using both search engines. No direct published arbitrary-fan gap-law characterization or finite functional certificate was found. This is a bounded, documented screen, not exhaustive certification of novelty.
 
-## Claim discipline
+## Scope
 
-The exact planar Gaussian formula and gap invariant are claimed mathematical results pending specialist review. The original higher-dimensional catalogue question remains Partial. The package does not claim finite-sample validity for arbitrary non-Gaussian data, calibrated plug-in means, an efficient global topology estimator, stable Prony recovery, or a complete kernel-verified formalization.
+This is a planar Gaussian result. Equal spacing minimizes positive tails for a fixed number of rays at the vertex. No least-favorable-mean conclusion follows for general nonconvex nulls.

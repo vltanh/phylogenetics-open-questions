@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\best}{\operatorname*{arg\,max}}
+\title{Two-sided signed profile refinement of seeded protein-domain boundaries}
+\author{Codex \and vltanh (research direction)}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Thompson et al.\ proposed local sequence alignment followed by bidirectional signed profile scoring to refine shared domain boundaries. Given one local matched seed per homologue of a query domain, a two-sided affine alignment recurrence finds exact common query boundaries and separate boundaries in each homologue. The procedure represents all maximizing boundary tuples without enumerating them. It also gives a deterministic uncertainty band under bounded score perturbations. The result concerns contiguous intervals for a proposed homologous group. Physical domains and the grouping of repeated or unseeded regions require additional evidence.
+\end{abstract}
+
+\section{Historical proposal and prior methods}
+Clustal X compares each aligned row to a weighted signed substitution profile of the other rows. In each direction the algorithm sums profile scores, resets positive totals to zero, and strips positive-score edges from the resulting low-scoring segments. The displayed marks are the intersection of the two directional calls \cite[pp.~4878--4880]{thompson}. In the final Discussion paragraph on p.~4882 the authors propose using Smith--Waterman local hits to locate approximate homologous domains, then scanning both directions and summing both positive and negative scores to sharpen those limits. This is a domain-boundary question for otherwise partially related proteins. Clipping an existing alignment's external ends is a separate application on the same page.
+
+ProDA is a close published treatment of proteins with repeats, rearrangements and missing domains. Its first stage iterates pairwise local alignment, using a Viterbi decoder or forward/backward posteriors of match and flank events. Its block step initially averages the endpoints of compatible local hits, builds a guide tree and aligns the fragments progressively. The final block runs from the first to the last column occupied in every retained fragment \cite[Methods, Steps 1, 3--6 and Fig.~7]{proda}. The experiments on BAliBASE reference set 6 report detection and clustering of conserved regions. In Fig.~3 the inferred blocks C and D together correspond to one annotated kinase domain in two proteins. Thus a scored shared alignment block can have endpoints distinct from a structural or curated domain. ProDA's final boundary operation is based on gap occupancy. Here the endpoints optimize a weighted sum of bidirectional signed profile gains.
+
+Thompson's RASCAL identifies global and subfamily core blocks with NorMD and realigns intervening and terminal regions \cite[pp.~1156--1157]{rascal}. LEON chains corresponding conserved blocks using normalized profile scores, thresholds and distances to a query \cite[pp.~1300--1301 and Fig.~2]{leon}. ProDom detects boundaries by all-against-all similarity and sequence ends, tandem repeats and changes in sequence context among local matches \cite[Building the Database, Method]{prodom}. ThreaDom uses domain links and gaps projected from threaded structural templates \cite[\S\S2.3--2.5]{threedom}. These models supply useful evidence for assigning candidate groups and assessing domain limits. The result below isolates the signed refinement stage conditional on a proposed group.
+
+\section{Seeded alignment model}
+Let a query contain $m>0$ residues. Fix a group of $h\ge1$ selected target occurrences, with target $i$ of length $n_i>0$. A target can be a complete sequence or a specified window around a candidate occurrence. Supply a matched seed $(u_i,v_i)$ per target, where positions range from zero through $m-1$ and $n_i-1$. Each seed can be taken from one best positive affine Smith--Waterman hit \cite[pp.~195--196]{sw}\cite[pp.~705--706]{gotoh}, or from a supplied set of local hits when there are several copies. Once a group is selected, the seed positions stay fixed. For an example of automatic seeding, take the middle matched pair on a chosen best traceback. This step creates a seed for each target with a positive hit. A separate assignment groups occurrences believed to be homologous when there are repetitions or different architectures.
+
+Fix positive target weights $w_i$, a signed match score $s_i(j,k)$ for query position $j$ and target position $k$, and nonnegative affine costs $o_{Q,i},e_{Q,i},o_{T,i},e_{T,i}$ for opening and extending a run consuming only query or only target residues. Each run of length $r$ contributes $-o-(r-1)e$. Opposite gap steps cannot immediately follow one another. A permitted local path begins and ends with a matched pair and contains its supplied matched seed. The chosen paths must share a query start $a$ and end $b$ inclusive. Target starts $c_i$ and ends $d_i$ are allowed to differ. We maximize the weighted sum of path scores. All positions between the first and last matched pairs in either string are consumed by that path, including insertions, so each output target interval is contiguous.
+
+The signed match score can use a substitution matrix directly. For a Clustal-X-inspired profile, project provisional alignments to fixed query positions and let $z_{k,j}$ be target $k$'s residue aligned at query position $j$ or a gap. For $h\ge2$, one choice is
+\[
+s_i(j,t)= \frac{\sum_{k\ne i}w_k C(z_{k,j},y_{i,t})}{\sum_{k\ne i} w_k},
+\qquad C(-,x)=0.
+\]
+This uses an explicitly supplied score for query positions that are weak or absent in the provisional profile, here zero if no other target contributes. A fractional support requirement can instead be built into the profile before refinement. These are fixed scores throughout the proof. The new objective uses both positive and negative contributions away from the seed and does not reset their sums in the refinement. An intervening low-scoring region is retained when stronger flanking evidence repays its cost. Source-specific profiles, optional background offsets, and score preprocessing are inputs to this stage.
+
+\section{Oriented affine recurrence and group endpoints}
+Let $L_i(a,c)$ be the best score before seed $i$ from first matched pair $(a,c)$ to the seed, excluding the seed's contribution. Let $R_i(b,d)$ be the best score after seed $i$ to last matched pair $(b,d)$ with the same exclusion. Unreachable scores are $-\infty$. In either orientation use displacement coordinates $(j,k)$ from the seed. For the right table they increase in the direction of the sequences and for the left table they increase in reverse. Both begin with
+\[
+M_{0,0}=0,\qquad X_{0,0}=Y_{0,0}=-\infty.
+\]
+For every other coordinate,
+\begin{align*}
+M_{j,k} &= \widetilde{s}(j,k)+\max(M_{j-1,k-1},X_{j-1,k-1},Y_{j-1,k-1})&& (j,k>0),\\
+X_{j,k} &= \max(M_{j-1,k}-o_Q,X_{j-1,k}-e_Q)&& (j>0),\\
+Y_{j,k} &= \max(M_{j,k-1}-o_T,Y_{j,k-1}-e_T)&& (k>0).
+\end{align*}
+Here $X,Y$ consume only query or target, respectively, and $\widetilde{s}$ reads the signed match score at the coordinate in the chosen orientation. Missing terms are $-\infty$. The final state must be $M$. Tracing the predecessor choices is optional when only the boundary coordinates are needed.
+
+\begin{theorem}[Exact scores and all boundary ties]\label{thm:exact}
+The oriented recurrence gives $L_i$ and $R_i$ at their valid endpoints. Define
+\[
+A(a)=\sum_{i=1}^h w_i\max_c L_i(a,c),\qquad
+B(b)=\sum_{i=1}^h w_i\max_d R_i(b,d),\qquad
+S=\sum_{i=1}^h w_i s_i(u_i,v_i),
+\]
+where a missing finite term makes the sum infeasible. If either side has no finite value there is no permitted group interval. Otherwise the optimum equals
+\[
+S+\max_a A(a)+\max_b B(b).
+\]
+All optimal tuples consist precisely of $a\in\best A$, $b\in\best B$, with $c_i\in\best_c L_i(a,c)$ and $d_i\in\best_d R_i(b,d)$ independently for each $i$. These sets, including the target choices conditioned on each common query endpoint, are computable in $O(\sum_i m n_i)$ arithmetic and comparisons.
+\end{theorem}
+\begin{proof}
+The recurrence conditions on the last alignment operation. Induction by $j+k$ gives the best score over all anchored paths with that location and state. Reversal of the sequence of alignment columns preserves the sum of match scores and the number and lengths of gap runs. A prefix read from the seed therefore has the same optimum as a suffix of the reversed oriented grid with the seed contribution excluded.
+
+Splitting at a matched seed keeps affine gap runs wholly on one side. Conversely, any prefix and suffix ending at the correct matched boundaries concatenate at the seed without joining two gap runs. Thus for fixed $(a,b,(c_i),(d_i))$ the score is the seed contribution plus the sum over the independently optimized sides. Any finite pair of query side values satisfies $a\leq u_i\leq b$ for every $i$, hence $a\leq b$ because the group is nonempty. The analogous target inequality holds for each seed. All feasible combinations of finite left and right choices can therefore be joined. Maximization separates as stated. Since all weights are positive, equality in the sum of individual upper bounds requires each target's endpoint to achieve its own maximum. The same argument for the two common endpoint scores establishes the whole tie set.
+
+Each pair of oriented quadrants has $O(m n_i)$ cells. Maximizing over target coordinates and recording tied choices requires at most one scan per quadrant. Summing the row maxima and maximizing over common query positions costs at most $O(hm)$ additional operations. The factorized representation can be stored in $O(\sum_i m n_i)$ space even if expanding all ties takes exponential space.
+\end{proof}
+
+\paragraph{Illustration.}
+Use one query and two targets of length seven, equal weights, and seeds $(3,3)$ in both targets. The diagonal match scores are $(-5,3,-1,4,-2,4,-5)$ and $(-5,1,-2,4,-1,1,-5)$. Off-diagonal scores are $-100$ and every gap cost is $100$. Individually the second target starts at the seed and is tied between query ends $3$ and $5$. The common query start is $1$ with gain $1$ on the left. Its common end is $5$ with gain $2$ on the right. The group score is $11$. The extended interval crosses negative-scoring positions on both sides.
+
+\section{Boundary change under bounded score error}
+Hold the seeds, costs' affine form, permitted moves, target weights, and input dimensions fixed. One may replace the matrix and costs by alternative estimates if every match entry and every gap cost for target $i$ changes by at most $\varepsilon_i\ge0$. Write
+\[
+E_L=\sum_i w_i (u_i+v_i)\varepsilon_i,\qquad
+E_R=\sum_i w_i (m-1-u_i+n_i-1-v_i)\varepsilon_i.
+\]
+
+\begin{theorem}[Deterministic boundary bands]\label{thm:bands}
+Feasible endpoints are unchanged by such perturbations. Each finite common score changes by at most $E_L$ on the left and $E_R$ on the right. Every perturbed optimal query start $a'$ satisfies
+\[
+ A(a')\geq \max_a A(a)-2E_L ,
+\]
+and the analogous inequality holds for every perturbed optimal end with $B$ and $E_R$. If one boundary uniquely maximizes its original common score by a margin exceeding $2E$ for that side, that boundary is also the unique optimum after every allowed perturbation.
+\end{theorem}
+\begin{proof}
+In either oriented grid, a path reaching displacement $(j,k)$ has at most $j+k$ steps, since each step advances at least one position. Its score changes by at most $(j+k)\varepsilon_i$. A uniform bound for all permitted paths also bounds the change of their maximum, because the unchanged path set supports comparison in both directions. Taking the largest displacement bounds in each orientation, maximizing over target endpoints, and summing with the fixed weights give $E_L,E_R$. For the left end, let $a$ maximize $A$, and $a'$ maximize the perturbed score $A'$. Then $A(a)\leq A'(a)+E_L\leq A'(a')+E_L\leq A(a')+2E_L$. The right end is identical with $B,E_R$. If only one boundary lies in the band, the perturbation cannot select another.
+\end{proof}
+
+The bands apply to a fixed group with fixed matched seeds. Changes in the local hit, switching between repeated occurrences, uncertain scoring support, and re-estimation from newly aligned targets may change the model. The method provides contiguous score-defined regions and exact ties. Discontinuous domains, physical structural boundaries, and complete assignment of all domain copies remain outside this result.
+
+\section*{Attribution}
+Julie D. Thompson, Toby J. Gibson, Fr\'ed\'eric Plewniak, Fran\c{c}ois Jeanmougin and Desmond G. Higgins proposed the problem. Codex devised the conditional factorization and error bounds, wrote the manuscript and executable checks, and drafted the Lean and Palomar source under vltanh's research direction. Lean proof completion and compilation are deferred.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{thompson} J.~D. Thompson, T.~J. Gibson, F. Plewniak, F. Jeanmougin and D.~G. Higgins. The CLUSTAL\_X windows interface. \emph{Nucleic Acids Research} 25(24):4876--4882, 1997. \href{https://doi.org/10.1093/nar/25.24.4876}{doi:10.1093/nar/25.24.4876}.
+\bibitem{proda} T.~M. Phuong, C.~B. Do, R.~C. Edgar and S. Batzoglou. Multiple alignment of protein sequences with repeats and rearrangements. \emph{Nucleic Acids Research} 34(20):5932--5942, 2006. \href{https://doi.org/10.1093/nar/gkl511}{doi:10.1093/nar/gkl511}.
+\bibitem{rascal} J.~D. Thompson, J.~C. Thierry and O. Poch. RASCAL. \emph{Bioinformatics} 19(9):1155--1161, 2003. \href{https://doi.org/10.1093/bioinformatics/btg133}{doi:10.1093/bioinformatics/btg133}.
+\bibitem{leon} J.~D. Thompson, V. Prigent and O. Poch. LEON. \emph{Nucleic Acids Research} 32(4):1298--1307, 2004. \href{https://doi.org/10.1093/nar/gkh294}{doi:10.1093/nar/gkh294}.
+\bibitem{prodom} F. Corpet, J. Gouzy and D. Kahn. The ProDom database of protein domain families. \emph{Nucleic Acids Research} 26(1):323--326, 1998. \href{https://doi.org/10.1093/nar/26.1.323}{doi:10.1093/nar/26.1.323}.
+\bibitem{threedom} Z. Xue, D. Xu, Y. Wang and Y. Zhang. ThreaDom. \emph{Bioinformatics} 29(13):i247--i256, 2013. \href{https://doi.org/10.1093/bioinformatics/btt209}{doi:10.1093/bioinformatics/btt209}.
+\bibitem{sw} T.~F. Smith and M.~S. Waterman. Identification of common molecular subsequences. \emph{Journal of Molecular Biology} 147(1):195--197, 1981. \href{https://doi.org/10.1016/0022-2836(81)90087-5}{doi:10.1016/0022-2836(81)90087-5}.
+\bibitem{gotoh} O. Gotoh. An improved algorithm for matching biological sequences. \emph{Journal of Molecular Biology} 162(3):705--708, 1982. \href{https://doi.org/10.1016/0022-2836(82)90398-9}{doi:10.1016/0022-2836(82)90398-9}.
+\end{thebibliography}
+\end{document}

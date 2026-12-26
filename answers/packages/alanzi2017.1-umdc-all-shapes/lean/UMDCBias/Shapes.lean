@@ -101,7 +101,7 @@ theorem prunes_height_le {s t : Shape} (h : Prunes s t) : t.height ≤ s.height 
       change 0 ≤ s.height
       exact Nat.zero_le _
   | node hl hr ihl ihr =>
-      simpa only [Tree.height] using add_le_add_left (max_le_max ihl ihr) 1
+      simpa only [Tree.height] using add_le_add_right (max_le_max ihl ihr) 1
   | swap h ih =>
       simpa only [Tree.height, Nat.max_comm] using ih
 

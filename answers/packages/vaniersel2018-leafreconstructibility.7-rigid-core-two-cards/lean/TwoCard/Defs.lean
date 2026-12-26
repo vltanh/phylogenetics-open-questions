@@ -2,11 +2,11 @@ import Mathlib
 
 /-! Finite graph coordinates for raw leaf deletion.
 
-An ordinary undirected edge contributes one to each off-diagonal arc;
-a loop contributes two to its diagonal arc. Thus row sums are degrees,
+An ordinary undirected edge contributes one to each off-diagonal arc.
+A loop contributes two to its diagonal arc. Thus row sums are degrees,
 and adding a suppression edge retains parallel-edge multiplicity.
-Integer coordinates permit literal subtraction in insertion formulas;
-nonnegativity is an explicit graph hypothesis, never implicit truncation.
+Integer coordinates permit literal subtraction in insertion formulas.
+Simplicity requires nonnegative entries.
 -/
 
 namespace TwoCard
@@ -85,13 +85,13 @@ def mark {G C : Graph} {x : ℕ} (d : LeafDeletion G x C) : Finset ℕ :=
   {d.left, d.right}
 
 /-- Both raw leaf-card rules. Retention is permitted precisely when the
-parent has degree at least four; no edge simplification is performed. -/
+parent has degree at least four. Suppression preserves multiplicities. -/
 inductive LeafCard (G : Graph) (x : ℕ) (C : Graph)
   | suppressed (deletion : LeafDeletion G x C)
   | retained (parent : ℕ) (leaf : Leaf G x parent)
       (high_degree : 4 ≤ degree G parent) (card : C = erase G {x})
 
-/-- Explicit finite-vertex graph isomorphism; unused natural names do not matter. -/
+/-- Explicit finite-vertex graph isomorphism. Unused natural names do not matter. -/
 structure Iso (X : Finset ℕ) (G H : Graph) where
   toFun : ℕ → ℕ
   invFun : ℕ → ℕ

@@ -5,89 +5,226 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Lineage-marginal lower bounds for parental parsimony}
-\author{Formal Phylogenetics research draft\\Mathematical derivation and checks by OpenAI Codex, directed by vltanh}
-\date{December 4, 2026}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We extend tree-label marginals to the native lineage-set parental parsimony problem. The LP over local lineage tuples dominates Frohn's native relaxation, including after forcing any collection of state-presence indicators in a branch. On bags of a decomposition of the moral graph, separator consistency makes the formulation exact. The min-sum messages supply lower-bound certificates, and a cached implementation updates only one bag-to-root path after a branch pin. The base LP removes the exponential native gap on a stacked-triangle family but still has an unbounded gap on a family of normal networks.
+A local linear program over lineage sets strengthens Frohn's parental parsimony relaxation under any joint collection of indicator pins. Its projection preserves the objective, and on a tree it reduces to consistent edge-label marginals. On a junction tree an upward pass certifies the exact optimum. A downward pass then gives the exact optima for \emph{every} additional state inclusion or exclusion, even when the pins rule out all solutions. Given a bounded-width elimination order for the moral graph and a fixed alphabet, the work is linear in network size. Without width or alphabet restrictions, a projection distinguishing one state at a time gives certified lower bounds for all trials in $O(|V|p+|H|)$ time for $p$ states and pins $H$. This screen can eliminate every trial on networks of arbitrarily large width. A stack of triangles separates the local and native bounds exponentially. A family of normal networks of moral width three separates the local and exact bounds by an unbounded factor.
 \end{abstract}
 
-\section{From tree labels to lineage sets}
-Frohn asks whether Schmidt and Raphael's softwired parsimony formulation can be extended to give better lower bounds for the parental parsimony problem (PPS), within Algorithm 4 \cite[\S4 and \S6]{frohn}. Schmidt and Raphael associate joint label variables to tree edges and enforce equality of the implied vertex distributions at incident edges \cite[equation (5), Formulation (Q) and Corollary 3]{sr}. Their switches select one incoming arc at a hybrid for softwired parsimony. For PPS the local state is a set of lineages and the cost of a hybrid depends jointly on both parents, so the region for a hybrid uses three vertices.
+\section{Branching on lineage sets}
 
-Consider a rooted binary tree-child network $N$ with alphabet $S$, $p=|S|$, and a single observed state at each leaf. Frohn's integer formulation is equivalent to a lineage assignment $A_v\subseteq S$ at each vertex. The root has one state, the leaves have their prescribed singletons, and each nonroot vertex has local capacity and charge
-\[
- |A_v|\le\sum_{u\in P(v)}|A_u|,\qquad
- d_v(A)=\left|A_v\setminus\bigcup_{u\in P(v)}A_u\right|,
- \tag{1}
-\]
-where $P(v)$ is its parent set. Every state set is nonempty because in a tree-child network every vertex has a tree-only path to a pinned leaf. Let $b_v$ be the number of directed root-to-$v$ paths truncated at $p$. Capacity and induction imply $|A_v|\le b_v$. Thus use the domain of nonempty subsets of size at most $b_v$ at each vertex, additionally respecting the pins at the root or leaves. Let $q$ be the largest domain size, at most $2^p-1$. A node of Algorithm 4 fixes some indicators $[s\in A_v]$ to zero or one, which further restricts those domains. We treat an infeasible branch as having value $+\infty$.
+Frohn asks whether the softwired parsimony model of Schmidt and Raphael can give efficient lower bounds for parental parsimony (PPS) in Algorithm~4 \cite[\S\S4,6]{frohn}. In the strong branching step, a trial forces one fractional state indicator to one. Solving auxiliary LPs separately can be expensive. Schmidt and Raphael \cite[equation (5), Formulation (Q) and Corollary 3]{sr} impose consistency of joint edge-label distributions at shared vertices and use switches for incoming arcs at a hybrid. For PPS, both parents can contribute states. The analogous local object is a joint table for the parent sets of states and the child's set.
 
-The existing PPS algorithms of Scornavacca and Weller \cite[Theorem 3 and Corollary 3]{sw} already exploit bounded treewidth of the underlying undirected network. We develop a relaxation with an explicit projection to Frohn's LP and an exact bag formulation with certificates and incremental branch updates. We use the moral graph, where every variable scope $F_v=\{v\}\cup P(v)$ is a clique. For the singleton root scope set $d_\rho=0$.
+Consider a rooted binary tree-child network $N$ with vertices $V$, root $\rho$, parent sets $P(v)$ and a finite alphabet $S$ of size $p$. Each internal vertex has a child of indegree one. Each leaf $l$ has observed state $s_l\in S$. Assign each vertex a nonempty set $A_v\subseteq S$. Require $|A_\rho|=1$ and $A_l=\{s_l\}$. For $v\ne\rho$ impose the capacity and charge
+\begin{equation}
+ |A_v|\le\sum_{u\in P(v)} |A_u|,\qquad
+ d_v(A)=\left|A_v\setminus\bigcup_{u\in P(v)} A_u\right|.
+ \label{eq:capacity}
+\end{equation}
+Set $d_\rho=0$. Minimize $\sum_v d_v$. A pin $(v,s,b)$ on an internal vertex prescribes $[s\in A_v]=b$, where $b\in\{0,1\}$ and $s\in S$. Write $H$ for the set of pins. A legal assignment obeys all these rules. Infeasibility has value $+\infty$.
 
-\section{The local lineage LP}
-For each $v$ introduce a probability distribution $\mu_v$ on the assignments to $F_v$ allowed by its domains and capacity (1). Require equal marginals on overlaps $F_v\cap F_w$ for every pair of scopes. Minimize
-\[
-    \sum_v \sum_{\sigma} \mu_v(\sigma)d_v(\sigma).
-    \tag{2}
-\]
-All scopes have at most three vertices, and different scopes cannot coincide as size-three sets in a DAG, since the last topological vertex identifies the head. One can enforce overlap consistency using shared singleton marginals and shared pair marginals, with one link per repeated subset per scope. This uses $O(|V|q^3)$ variables and sparse coefficients and $O(|V|q^2)$ normalization and consistency rows. Thus this LP has polynomial size for a fixed alphabet. On a tree every allowed lineage set is a singleton, and the local distributions reduce to the edge-label and vertex consistency variables of Schmidt and Raphael.
+The native model (Formulation~1 in \cite{frohn}) has internal membership indicators $a_v^s$, internal nonroot change flags $c_v^s$ and leaf change flags $c_l$. Write $M_v=\sum_s a_v^s$. Its objective is the sum of the change flags, with rows
+\begin{align*}
+ M_\rho&\le 1,\\
+ M_v&\le \sum_{u\in P(v)} M_u,\qquad
+ c_v^s\ge a_v^s-\sum_{u\in P(v)}a_u^s
+ &&(v\text{ internal},\ v\ne\rho),\\
+ M_u&\ge 1,\qquad c_l\ge 1-a_u^{s_l}
+ &&(u\text{ the parent of leaf }l).
+\end{align*}
+Relax bits to $[0,1]$ for the native LP. Pins fix the corresponding $a$ entries. When comparing optima to the native model, take $\rho$ internal. A single observed vertex has lineage cost zero and needs no native model. This convention avoids an unconstrained leaf flag in a literal extension of the displayed rows.
 
-\begin{theorem}[Projection to native rows]\label{thm:dominate}
-The lineage LP lower bound is at least the lower bound from Frohn's original PPS LP. The comparison holds after any common set of branch indicator pins. Every deterministic legal lineage assignment induces a feasible solution of the lineage LP with its actual PPS cost.
+\section{Local distributions and projection}
+
+A region $i$ has a bag $B_i\subseteq V$ and a probability table $\mu_i$ on rows $x\subseteq B_i\times S$, encoding the sets at its vertices. The scope $F_v=P(v)\cup\{v\}$ must lie in a designated home bag for $v$. Require all rules at $v$, including its pins, on each positive row of that bag. Its charge contributes once to that bag's cost $\ell_i$. For each link between regions require equality of the full marginal distributions on their intersection. The LP minimizes
+\begin{equation}
+ \sum_i\sum_x\mu_i(x)\ell_i(x).
+ \label{eq:objective}
+\end{equation}
+The \emph{local} LP uses $B_v=F_v$ with $v$ at home there, linking every pair. On a tree, capacity propagates singleton sets, yielding ordinary edge-label consistency. At a hybrid a joint distribution on both parents matters even when the single-vertex marginals agree.
+
+\begin{theorem}[Projection and integer decoding]\label{thm:dominate}
+Every feasible local solution projects to a native LP point with the same pins and objective. Every legal assignment lifts with its cost to any region system covering the scopes. In the native model every internal $M_v$ is at least one, even with fractional variables. For an internal root, the native integer model admits a point of cost at most $t$ if and only if there is a legal assignment of cost at most $t$. In particular the local bound lies between the native LP and integer values, for all $H$.
 \end{theorem}
 \begin{proof}
-Singleton consistency gives well-defined $a_v^s=\Pr(s\in A_v)$. Taking expectations in (1) gives the native cardinality upper bound, and the root domains give $\sum_s a_\rho^s=1$. At each internal nonroot vertex define
+Consistency fixes $a_v^s=\Pr(s\in A_v)$ independent of the chosen occurrence. Take expectations in \eqref{eq:capacity} for the internal mass rows. The root has mass one. At an internal nonroot vertex set
 \[
- c_v^s=\Pr_{\mu_v}\left(s\in A_v,\; s\notin A_u\ \forall u\in P(v)\right).
+ c_v^s=\Pr_{\mu_v}\bigl(s\in A_v,\ s\notin A_u\ \text{for all }u\in P(v)\bigr).
 \]
-The union bound yields $c_v^s\ge a_v^s-\sum_{u\in P(v)}a_u^s$, which is native constraint (4). At a leaf of state $s$ set its charge to $1-a_u^s$ at its single parent $u$. The parent set at every supported tuple is nonempty, giving the native leaf cardinality constraint. The projected objective is exactly (2), and all required indicator fixes are preserved by their supported domains. This proves feasibility and the objective comparison. Conversely a point mass at each restricted deterministic assignment has matching overlaps and the same charge.
+The union bound gives the native change inequality. At a leaf set $c_l=1-a_u^{s_l}$, where $u$ is its parent. That parent's distribution is supported on nonempty sets. Thus the leaf rows hold. These probabilities sum to \eqref{eq:objective}. For a singleton network take the root's observed singleton and zero change. The lift places a point mass at each restriction of a legal assignment. These point masses agree on all intersections and count each charge once. Projection of the local lift gives integral flags.
+
+For the converse, follow indegree-one children from any internal vertex to a leaf. Its parent's mass is at least one, and the internal capacity rows propagate this bound backwards along the path. Thus the integral membership sets are nonempty, with a singleton at the root. Give leaves their observed sets. Each newly present state forces the associated change flag to one, including a leaf state absent at its parent. Extra flags can only increase the objective. This gives the threshold equivalence.
 \end{proof}
 
-\section{Exact bag LPs and branch updates}
-Use a tree decomposition of the moral graph. Each scope $F_v$ fits in a bag, because the scopes are cliques. Assign its cost and capacity rule to one such bag. Introduce one distribution over the allowed assignments of each bag and equate the full marginal tables on separators of adjacent bags. This extends the ordinary tree and local-factor constructions.
+\paragraph{Sparse local tables.}
+Let $b_v$ be the number of directed root-to-$v$ paths capped at $p$. Then $|A_v|\le b_v$ by capacity and induction. This holds on all positive local rows too. Indeed, a parent set on such a row has positive marginal probability in its own home bag. One can therefore restrict to nonempty sets of at most $b_v$ states and the prescribed leaf singletons. Let $q\le 2^p-1$ be the largest resulting domain size. The scopes have size at most three. Different triples cannot coincide because the last vertex in a topological ordering identifies the head. Use common marginal tables for repeated singletons and pairs, linking each occurrence once. This realizes all intersection equations with $O(|V|q^3)$ variables and nonzero coefficients and $O(|V|q^2)$ rows. Thus the bound is polynomial in network size for fixed alphabet without a width restriction.
 
-\begin{theorem}[Exactness and certificates]\label{thm:tree}
-For a moral-graph tree decomposition of width $w$, the bag LP is exact for PPS, even after any indicator pins. With a fixed alphabet, the exact value and an optimizing assignment can also be computed by min-sum messages using $O(q^{w+1})$ states per bag. These messages certify the LP lower bound.
-\end{theorem}
-\begin{proof}
-Start with any feasible bag marginals. Sample the root bag from its distribution. Recursively sample each child bag conditional on its separator with its parent. The separator marginals agree, so conditioning is defined for every separator realization of positive probability, and the running intersection property gives one global assignment. Its marginal on each bag is the proposed distribution. Each assigned local capacity rule is satisfied almost surely; its expected cost is the LP objective. Therefore at least one feasible assignment costs at most this objective. The reverse inequality follows by putting point masses on an optimal assignment. This is the usual junction-tree gluing argument \cite[Proposition 2.1]{wj}, applied here to lineage-set configurations and their capacity rules.
+\section{Certificates and conditional minima}
 
-For completeness, root the decomposition and write $m_B(s)$ for the minimum cost in the descendants of bag $B$ including $B$, conditional on its separator assignment $s$ with its parent. For a locally allowed bag assignment $x_B$ the candidate is the bag's assigned charge plus the sum of the corresponding child messages. Minimize it over extensions of $s$. Store a minimizing row, when finite, to reconstruct a full solution. These tables satisfy a collection of inequalities of the form
-\[
- m_B(x_{B\cap\operatorname{parent}(B)})\le
- \text{charge}_B(x_B)+\sum_{C\text{ child of }B}m_C(x_{B\cap C}).
- \tag{3}
-\]
-A separator assignment without a feasible continuation has no support in any feasible bag LP. On finite supports, average (3) with respect to the bag marginals and sum over bags. The message terms cancel on every edge by separator consistency, leaving the root message as a lower-bound certificate. Point masses at a reconstructed minimizer attain it.
-\end{proof}
+Say that regions have running intersection if the bags containing each vertex are connected by links within that collection. A junction tree has this property, covers all scopes and uses the edges of a rooted tree as links. Write $o$ for its root, $\pi(i)$ for a nonroot bag's parent, $C(i)$ for the children, and $D_i=B_i\cap B_{\pi(i)}$, with $D_o=\varnothing$. Write $x|_D$ for restriction of a row to $D$.
 
-For each variable $v$, choose a home bag containing it. A branch constraint on state inclusion at $v$ can be imposed only at that bag, since consistency on the path of all bags containing $v$ then enforces it everywhere. For the exact DP, a change to one home bag alters only its messages to the root. Store, for each bag assignment, the sum of its finite child messages and the number of infinite child messages. If a child message changes, subtract its old contribution and add its new one or adjust the count. Refreshing the parent then scans its configurations once. For fixed state alphabet and width, updating a branch pin or undoing it uses $O(dq^{w+1})$ operations when $d$ bags lie on the home-to-root path, after the initial messages. This handles infeasible branches without subtracting infinities. Comparing two proposed indicator pins in strong branching reuses the same unchanged messages outside the path.
-
-\begin{lemma}[Available decompositions]\label{lem:width}
-A width-$t$ decomposition of the underlying undirected binary network yields a width-at-most-$(2t+1)$ decomposition of the moral graph. A binary level-one network has moral treewidth at most two, and a corresponding decomposition can be found by repeated degree-two elimination with fill.
+\begin{lemma}[Propagation and separator certificates]\label{lem:certificate}
+In any running-intersection system, a pin enforced at its home holds on every positive row at every occurrence of the vertex. On a junction tree let $m_i$ be any rational tables on separator rows satisfying
+\begin{equation}
+ m_i(x|_{D_i})\le \ell_i(x)+\sum_{j\in C(i)}m_j(x|_{D_j})
+ \label{eq:cert}
+\end{equation}
+on all positive rows of a given feasible solution. Then $m_o(\varnothing)$ is at most that solution's cost.
 \end{lemma}
 \begin{proof}
-For each reticulation choose one parent and include it in every existing bag containing that reticulation. A new bag has at most twice its former cardinality. The bags containing an added parent are a union of its original connected occurrence subtree and occurrence subtrees of reticulations, each intersecting the original subtree at a bag containing their network edge. Thus running intersection holds. A bag containing a reticulation and its other parent now contains the whole three-vertex scope. Every tree edge was already covered.
-
-For level one, each nontrivial undirected block is a cycle with one reticulation. Moralization inserts an edge between the neighbors of that reticulation in the cycle. First eliminate the reticulation within the block, then triangulate the remaining cycle. This produces bags of at most three vertices, and the block decompositions can be joined over bridge edges and common vertices. This width fact is also identified by Teo, Bastide and Ané \cite[\S5]{tba}. A width-two graph has a vertex of degree at most two, and deleting such a vertex and joining its two neighbors produces a minor, so retains width at most two. Iteration therefore succeeds. The bags of a vertex and its remaining neighbors give the decomposition, with each bag attached to the earliest eliminated remaining neighbor's bag. This contains the separator because of the fill edge.
+The probability of violating a pin is zero at home. Each link within the occurrence set preserves this probability, by summing equal intersection marginals. Nonnegativity excludes any violating row of positive mass. For the certificate average \eqref{eq:cert} in each bag, then sum. Each nonroot message has equal expectation at the child and the parent. These terms cancel, and the root distribution has mass one.
 \end{proof}
 
-For a fixed alphabet the level-one implementation needs constant-size per-bag tables after preprocessing. The general width bound in Lemma~\ref{lem:width} also yields an exact method with a bounded exponential dependence on width and the alphabet. The algorithm here solves the exact bag bound for moral width at most two and computes the cheaper factor bound on arbitrary binary tree-child inputs. The branch tests compare with the literal native integer program; a general wall-clock claim about Algorithm 4 would additionally depend on network width, character size and the choice of search strategy.
+For the passes alone, let the links form any rooted tree of bags. Neither scope coverage nor running intersection is needed. Use arbitrary rational costs $w_i(x)$ on \emph{all} bag rows, including sets that may be empty. Define an upward pass and residuals by
+\begin{align}
+ U_i(x)&= w_i(x)+\sum_{j\in C(i)}m_j(x|_{D_j}),&
+ m_i(s)&=\min_{x|_{D_i}=s} U_i(x),&
+ r_i(x)&=U_i(x)-m_i(x|_{D_i}).\label{eq:up}
+\end{align}
+The downward pass begins with $L_o(x)=r_o(x)$ and uses
+\begin{equation}
+ L_i(x)=r_i(x)+\min_{y|_{D_i}=x|_{D_i}} L_{\pi(i)}(y)\qquad(i\ne o),
+ \label{eq:down}
+\end{equation}
+where $y$ ranges over parent rows. A section $z$ selects one row per bag. It is coherent if adjacent rows match on their separator.
 
-\section{Strict improvements and a boundary}
-An alternating triangle spine has successive state-one and state-zero hybrid exit leaves and a final state-zero spine leaf. With $m$ triangular blocks, its native LP value is $1/2$ and its integer value $\lceil m/2\rceil$ \cite{gap}. The local lineage LP is exact here: the parent's pair factor inside each triangle is contained in the reticulation's size-three bag, and the incoming, outgoing and leaf factors connect these bags by separators on the tree of blocks. The full pair marginals agree on the overlapping parent states. This also applies to a depth-$r$ stack of triangles continuing below each hybrid, with zero side leaves and one final state-one leaf. There the native optimum $2^{-r}$ becomes the exact integer value one in the lineage LP. The bag LP handles diamonds by adding the remaining width-two bags and is exact on both shapes.
+\begin{theorem}[All prescribed rows]\label{thm:sweep}
+On every such tree the passes exist. For every bag $i$ and every row $x$, the least total cost $\sum_j w_j(z_j)$ among coherent sections with $z_i=x$ is
+\[
+ W_i(x)=m_o(\varnothing)+L_i(x).
+\]
+\end{theorem}
+\begin{proof}
+Each separator row extends to either incident bag, so all minima in \eqref{eq:up} and \eqref{eq:down} exist by finite induction from the leaves and from the root, respectively. The residuals are nonnegative. On a coherent section the messages telescope to give
+\[
+ \sum_j w_j(z_j)=m_o(\varnothing)+\sum_j r_j(z_j).
+\]
+The recurrence \eqref{eq:down} bounds $L_i(z_i)$ by the sum of residuals on the path from $o$ to $i$, hence by the full sum.
 
-The local factor LP still has an unbounded gap on a separate family. Use three root tree spines, each ending in a state-zero leaf. In every segment, each pair of spines feeds one state-zero and one state-one hybrid exit, with fresh parents at every event. For each spine tree-edge factor put equal probability on the two equal singleton pairs. Give each reticulation factor a joint distribution with opposite parental singleton states of equal probability and both states present at the reticulation. Hybrid exit leaves then cost zero. The three terminal spine leaves cost a total of $3/2$. Any nontrivial overlap of two original scopes is a singleton, so the construction satisfies all overlap equations. In an integer solution either a spine changes state within a segment, or at least one spine pair has equal states and its opposite exit incurs a change. Distinct segments count disjoint costs, yielding an integer value at least the number of segments. Thus the cheaper lifted bound has the same unbounded-ratio obstruction on this family as the native LP. Choosing bags with the requisite separators gives a stronger exact treatment when the moral width permits it.
+For attainment, any coherent choice on a parent-closed set of bags can be completed using zero residual at every remaining bag. Process parents before children and take a minimizing row for the prescribed separator. In particular this proves the claim at the root by prescribing $x$ there. For a nonroot $i$ choose a minimizing parent row $y$ in \eqref{eq:down}. By induction take an attaining section for the parent prescribed to $y$. Retain its rows at strictly smaller depth than $i$ and set $z_i=x$. Complete the other bags at zero residual. The retained residuals sum to at most $L_{\pi(i)}(y)$ by nonnegativity, so the total is at most $W_i(x)$. The lower bound gives equality.
+\end{proof}
+
+\begin{theorem}[Exact junction bound]\label{thm:tree}
+For any valid pins and any junction tree, a feasible bag solution of cost at most $t$ exists exactly when a legal assignment of cost at most $t$ exists. This statement for the lineage rules requires only scope coverage and the junction conditions, even without the binary tree-child hypotheses.
+\end{theorem}
+\begin{proof}
+Price a locally allowed row at $\ell_i(x)$ and every forbidden row at a common $B>\max\{0,t\}$. Apply Theorem~\ref{thm:sweep}. On positive rows of any feasible bag solution the prices equal the costs, so \eqref{eq:up} implies \eqref{eq:cert}. Lemma~\ref{lem:certificate} bounds $m_o(\varnothing)$ by its objective. If the objective is at most $t$, attain $m_o(\varnothing)$ by taking zero residual everywhere, beginning at the root. All prices are nonnegative, hence the attaining section avoids forbidden rows. Coherence and running intersection make the chosen sets agree everywhere. Taking each vertex's set at home gives a legal assignment of the same cost. The point-mass lift in Theorem~\ref{thm:dominate} proves the converse under scope coverage alone.
+\end{proof}
+
+The argument proves exactness by a finite lower certificate and a matching assignment. General junction-tree marginal extension is treated in \cite[Proposition 2.1]{wj}. Throughout, the threshold tests can use rational $t$ and rational tables. For these finite LPs with rational data a nonempty feasible polytope has a rational optimizer, so the values agree with real LP values.
+
+\begin{theorem}[Simultaneous branch bounds]\label{thm:branch}
+On a junction tree choose $B>|V|p$. Price rows using the current pins $H$ as above. A single pair of passes gives the exact bag LP value for every additional pin $(v,s,b)$ as
+\begin{equation}
+ \min\{W_i(x)\mid [s\in x(v)]=b,\ W_i(x)<B\},
+ \qquad v\in B_i ,
+ \label{eq:branch}
+\end{equation}
+where $x(v)$ denotes the set at $v$ and the empty minimum is $+\infty$. Any occurrence bag may be used. Under the binary tree-child hypotheses with internal root, this value is the pinned native integer optimum.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:relax} below gives the lower bound directly from the residual recursion. Conversely take a row counted in \eqref{eq:branch}. Along its path to the root choose successive minimizing parent rows in \eqref{eq:down}. Complete the other bags in parent order by \eqref{eq:up} with zero residual. The resulting section has cost $W_i(x)$ and therefore uses no forbidden row. It gives a legal assignment under $H$, and the occurrence at $i$ enforces the new pin. Theorem~\ref{thm:tree} identifies this threshold test with the bag LP, and Theorem~\ref{thm:dominate} identifies it with native integer feasibility at the same threshold.
+\end{proof}
+
+\section{Screening without a width bound}
+
+\begin{theorem}[Trial certificate on a tree of scopes]\label{thm:relax}
+Let the links form a rooted tree covering the scopes. Running intersection is optional. Price the rows at their home costs under $H$ and use penalty $B>|V|p$ as above. For any trial, \eqref{eq:branch} is a lower bound on the legal optimum with that trial. Suppose $a$ bounds the optimum under $H$ from below and $I$ is an incumbent cost. If
+\[
+ I\le \max\{a,W_i(x)\}
+\]
+for every row in the minimum, then the trial cannot improve the incumbent.
+\end{theorem}
+\begin{proof}
+Restrict a legal trial assignment to the bags. The restrictions match on every link. Coverage makes the sum of their prices exactly the assignment cost, at most $|V|p$. In this sum the child messages cancel their subtractions in the residuals, leaving the root minimum plus all residuals. Applying \eqref{eq:down} up the path from $i$ bounds $L_i$ at the chosen row by the residuals on the path. All other residuals are nonnegative. Hence this row passes the threshold and the trial test, with $W_i$ no larger than the assignment cost. That cost is also at least $a$. The conclusion includes the case of an empty minimum.
+\end{proof}
+
+Use a bag $F_v$ for every vertex and put the factor at $v$ there. For each nonroot $v$ select as parent a bag $F_u$ with $u\in P(v)$ maximizing $|F_v\cap F_u|$, breaking ties by vertex index. Every parent step follows an arc backwards, so all paths reach $F_\rho$. Call the resulting relaxation \texttt{ScopeTree}. Its coherent rows may disagree at occurrences separated by a bag omitting the vertex. Query a trial at home. For the full lineage domains this value is at most the local LP value with that trial. Indeed, sample a root row from the LP and each child row conditionally on agreement with the parent separator. Marginal equality gives each child its prescribed distribution, with zero-probability separators never visited. The resulting section obeys the home trial and has expected price equal to the LP cost, so some section costs at most that much. For fixed alphabet this method takes $O(|V|q^3)$ row visits, even for networks with large moral cliques as minors.
+
+\begin{theorem}[Projection for a distinguished state]\label{thm:binary}
+Fix $s\in S$. Let $f_s(t)=[t=s]$. For any legal assignment put
+\[
+ C_v=f_s(A_v),\qquad h_v=\min\{2,|A_v|\},
+\]
+where $f_s(A_v)$ is the image set. Then $\varnothing\ne C_v\subseteq\{0,1\}$, $|C_v|\le h_v\le 2$, and $C_v=\{1\}$ implies $h_v=1$. The root has $h_\rho=1$. Each leaf has $C_l=\{f_s(s_l)\}$ and $h_l=1$. At nonroot vertices $h_v\le \sum_{u\in P(v)}h_u$. Membership of $1$ in $C_v$ is equivalent to membership of $s$ in $A_v$, and
+\[
+ \sum_{v\ne\rho}\left|C_v\setminus\bigcup_{u\in P(v)} C_u\right|
+ \le \sum_{v\ne\rho} d_v(A).
+\]
+\end{theorem}
+\begin{proof}
+Image size is bounded by both domain size and the number of colors. Only $s$ maps to one, proving the membership assertion and the size rule for $\{1\}$. The endpoint conditions follow from singletons. Apply the increasing function $x\mapsto\min\{2,x\}$ to capacity and use its subadditivity on nonnegative integers. Each color missing from all parents but present at $v$ belongs to the image of the states newly present at $v$. Taking cardinalities and summing proves the inequality.
+\end{proof}
+
+\paragraph{Linear work in the output size.}
+For each $s$ use these projected labels and charges on the same tree of scopes. The possible labels $(C,h)$ are
+\[
+ (\{0\},1),\quad(\{1\},1),\quad(\{0,1\},2),\quad(\{0\},2).
+\]
+The last label permits two different states other than $s$ at a parent. Simply identifying those states and counting the colors as its capacity could rule out a child carrying both colors. Omit the last label for $p=2$ and keep only $(\{1\},1)$ for $p=1$. Restrict $h$ by the capped path count. Enforce the endpoint and capacity rules, and retain all current pins on $s$ at their homes. A trial on $s$ tests for color one there. An original assignment respecting the trial projects to a coherent section of no greater price by Theorem~\ref{thm:binary}. The row minimization in Theorem~\ref{thm:sweep} applies to these finite tables by encoding each label as a separate symbol and forbidding every other encoding by penalty $B$. Thus the same screen is sound. Combine each conditional bound by maximum with the inherited bound and all the unconditioned projected minima, since any trial solution must satisfy the current pins. Conflicting current pins certify infeasibility directly.
+
+Index vertices and states by consecutive integers. Bucket the pins by state once. For each state the bag size is at most three and each vertex has constant domain size. Both passes and the grouping of conditional values by membership take $O(|V|)$ work per state plus processing its pins. The total is $O(|V|p+|H|)$ time and space with direct indexing and word-size integer costs, including the output. With the pin lists and output stored separately the working tables need $O(|V|)$ words. Binary tree-child networks with internal root have $\Theta(|V|)$ internal vertices, so writing all indicator bounds already takes $\Omega(|V|p)$ time. This procedure never constructs the full lineage domains.
+
+\section{Implementation and cost}
+
+\paragraph{Elimination orders.}
+In the moral graph join every pair in each scope. For a supplied vertex permutation, eliminate each vertex $v$ by filling all edges among its later neighbors, then removing it. Bag $B_v$ consists of $v$ and those neighbors. If any remain, the first among them is its parent in the elimination tree. Fill preserves connectivity on the remaining vertices and puts the whole separator in the parent bag. Following parents thus connects every occurrence of a vertex to its own bag. Each scope lies in the bag of its first eliminated member. Place its charge and capacity there. A pin can be checked in the bag of its vertex since Lemma~\ref{lem:certificate} and coherence propagate membership either way. The maximum bag size minus one is the width $w$ of the order.
+
+\paragraph{Width bounds.}
+Scornavacca and Weller \cite[Theorem 3 and Corollary 3]{sw} give fixed-parameter PPS algorithms using underlying undirected treewidth. For a binary network, a width-$t$ decomposition of the underlying graph gives a moral decomposition of width at most $2t+1$. For each reticulation, add one of its parents to every bag containing the reticulation. The occurrence subtree thus added meets the parent's own subtree at a bag covering their edge. A bag containing the other parent and the reticulation covers the scope, and bag size at most doubles.
+
+A level-one binary network has moral width at most two \cite[\S5]{tba}. In each cycle block, moralization joins the reticulation's neighbors on the cycle. Within the block eliminate the reticulation, then triangulate the remaining cycle, and join the block decompositions at shared vertices or along bridges. The width-two implementation repeatedly takes any vertex of degree at most two and fills its neighborhood. Such a vertex exists in every nonempty graph of width at most two, as seen at a leaf of a decomposition with redundant bags removed. This elimination gives a minor by deletion or edge contraction, preserving the width bound. If it gets stuck, a supplied wider order can still be used.
+
+\paragraph{A batch of trial pins.}
+Under the pruned domains each bag has at most $q^{w+1}$ rows. Evaluation can simply omit forbidden choices. The exact minimum is unchanged for legal assignments since they all survive pruning. Write $+\infty$ for missing continuations. Cache each finite separator minimum and a witnessing row in the upward pass. Reconstruct a minimizer from the root if the value is finite. In the downward pass initialize $W_o=U_o$ and group parent $W$ values by the child's separator key to find their minima in a single parent scan. To obtain $W_i(x)$ add the child's residual to the corresponding parent minimum, using \eqref{eq:down}. A finite $U_i(x)$ guarantees a finite $m_i(x|_{D_i})$. Otherwise $W_i(x)=+\infty$. This is the same conditional minimization restricted to feasible continuations and never subtracts infinities.
+
+Group each vertex bag's $W$ values by the set at that vertex. Scanning the resulting table for each state yields both trials in \eqref{eq:branch}. There are $O(|V|q^{w+1})$ row visits across the passes since each tree edge requires only a constant number of scans of the incident bags. Assigning the local terms costs at most $O(|V|q^{w+1})$ term evaluations. Branch aggregation takes $O(|V|pq)$ membership tests after grouping. At fixed $w,p$, direct indexing by row and separator keys, word-size scores and a supplied order give linear time and space, including fill and all outputs. This dependence on network size is optimal for explicitly listing all trials at a fixed nonempty alphabet. Wider orders and large alphabets can make the tables impractical.
+
+\paragraph{Changing a current pin.}
+Store at each row the sum of finite child messages and the number of infinite ones. When a message changes, remove its former contribution and add the updated one, adjusting the count when necessary. Setting, replacing or releasing one pin changes upward messages only on its path to the root. For a path of $d$ bags this takes $O(dq^{w+1})$ row visits. A fresh downward pass yields all conditional optima under the revised pins. These are different operations. For example, on an elimination path, separately testing and undoing pins at all internal bags can require quadratically many upward refreshes, whereas a batch uses linear work for fixed width and alphabet.
+
+\paragraph{Scope of the comparison.}
+Algorithm~4 tests each proposed inclusion by solving an LP and computing an approximate assignment before updating its scores \cite[lines 22 to 28]{frohn}. First compare the current node bound with the incumbent. If it reaches the incumbent, discard the node. Otherwise use the conditional bounds to discard individual nonimproving children. Compute the original LP and approximation on surviving proposals and update the corresponding counters from these evaluations alone. A screened child supplies no observation of the LP or approximation score. Any choice of a branching family must still cover all improving assignments. For example, branch on inclusion versus exclusion at a free indicator, discarding each side certified nonimproving. This yields a finite exact search, since every step fixes a free indicator and fully fixed states can be checked directly. At tractable widths the junction passes can solve the entire node. The savings proved here concern bound evaluations and pruning. The running time of the full search depends on its branching and approximation policies.
+
+\section{Separations for a binary alphabet}
+
+\paragraph{Stacked triangles.}
+Start at the root $u$. Make $v$ a child of $u$, add a state-zero leaf at $v$, and make $h$ a hybrid of $u,v$. Continue with the next source as a child of $h$, and after $r\ge1$ blocks give the final hybrid a state-one leaf. The native LP value is $2^{-r}$. For the upper bound put state-one mass $\epsilon=2^{-r}$ at the root and the remaining mass on zero. Copy these masses at the first middle vertex. At hybrid $j$ set the masses of zero and one to $1,2^j\epsilon$ respectively. Copy them down tree edges to the next source and middle vertex. All change flags may vanish except the first side-leaf flag $\epsilon$.
+
+For the lower bound, the first side-leaf inequality gives $a_\rho^1\le c_v^0+c_{\rm side}$ using $a_\rho^0+a_\rho^1\le1$ and the middle change row. Starting with $1\le a_{h_{\rm last}}^1+c_{\rm last}$, repeatedly substitute $a_z^1\le\sum_{u\in P(z)}a_u^1+c_z^1$. Coefficients count paths to the last leaf and are at most $2^r$. Replacing the root mass by the side bound uses distinct flags. Hence the objective is at least $2^{-r}$. With a diamond in each block, use two middle vertices with zero side leaves and make them the hybrid's parents. Both side bounds hold, so the root coefficient $2^r$ can be split in half between them. Every other coefficient is at most $2^{r-1}$. The same construction pays both initial side charges, giving value $2^{1-r}$.
+
+Any zero-cost assignment would propagate the root singleton to every leaf. Assigning all internal vertices zero shows the integer value is one. For triangles the original factors form a junction tree by linking the pair $\{u,v\}$ to the triple $\{u,v,h\}$, attaching the side-leaf pair at $\{u,v\}$, and joining successive triples by the intervening tree-edge scopes. Attach the root and last leaf at their incident blocks. The local LP requires all these consistencies and is exact by Theorem~\ref{thm:tree}. For diamonds the width-two bag method is exact.
+
+\paragraph{Alternating exits.}
+In a second triangle chain continue the spine below $v$, with a single exit leaf below each $h$ alternating $1,0,1,0,\ldots$ and a final zero spine leaf. For $m\ge1$ blocks the local value is $\lceil m/2\rceil$. Indeed the same scope construction works along the spine. Each successive disjoint pair of blocks costs at least one, counting the spine changes between its first and last parent and its own hybrid and exit charges. Without a spine change one exit disagrees. An unpaired final one exit and the final zero leaf likewise require a unit. All internal zeros attain this value. The native relaxation can keep both spine masses at $1/2$, both hybrid masses at one, and pay only $1/2$ at the final leaf. Conversely the state-one mass at any spine vertex is bounded by the subsequent zero change charges and terminal leaf charge, by tracing state zero backwards. At the first one exit the two parental one masses plus the hybrid one charge and exit charge must sum to at least one, proving the matching lower bound $1/2$.
+
+\paragraph{Pruning inside a blob of unbounded width.}
+Start $k\ge3$ spines at the tips of a binary tree. For each unordered pair put an event on the participating spines, using each spine's current tip as a parent of a shared hybrid with a zero leaf. Extend both spines by a fresh tip. Start with pair $(1,2)$. Between this event and the next participation of spine $1$, insert $m\ge3$ alternating triangle exits as above on that spine. Finish by labeling every remaining tip zero. Each event parent has a tree child, and the network is binary and tree-child. The moral graph contains a $K_k$ minor by contracting each spine. The internal undirected graph after removing the observed leaves is connected and has no bridges. Indeed, each hybrid edge lies on a cycle through the tree path between its parents. Each edge splitting the initial tree is crossed by a pair event, and each edge on a spine up to its last pair event is crossed by a later pair event via the initial tree. Since the maximum degree is three, a cut vertex would force a bridge. The alternating exits and the clique minor therefore occur in the same blob.
+
+The native LP has a feasible solution of cost at most one. Use zero throughout except on spine $1$ from the first alternating source onwards, where the spine masses are half each, and use both unit masses at the triangle hybrids. Pair hybrids can always take zero from the other spine. Pay one half entering the alternating part and one half at the terminal leaf. In contrast, \texttt{ScopeTree} selects the middle parent at every triangle since its bag shares both parents with the hybrid bag. All successive spine occurrences agree, and both parents in each triangle agree with their occurrences on the spine. Hence the alternating pair argument charges at least $\lceil m/2\rceil$, including any spine changes between the final exit and the terminal leaf. The projection distinguishing state one gives the same bound since all spine sizes are forced to one. All internal sets equal to $\{0\}$ attain this cost. With this incumbent the screen prunes the node and every trial, while the native LP alone leaves a strict gap.
+
+\paragraph{Normal networks of width three.}
+Start three tree spines at a binary fork. The root feeds spine $1$ and a child feeding spines $2,3$. For each of $m\ge1$ segments take the pairs $(1,2),(1,3),(2,3)$ in order. For each pair make a zero event and then a one event. An event extends each participating spine by a fresh vertex, makes these vertices parents of a hybrid, and puts a leaf of the event state below the hybrid. Finish each spine with a zero leaf. This network is tree-child and has no shortcut arcs because the hybrid parents lie on different spines. Its moral graph contains a $K_4$ minor by contracting the root and fork together and each spine separately. For the upper bound eliminate each exit leaf and hybrid, then the root and fork. The first remaining vertices of the spines form a clique. In event order eliminate each fresh pair successively. Each eliminated vertex sees at most the other two frontier vertices and its successor, which replaces it in the frontier clique. This includes terminal leaves as successors. Thus the moral width is exactly three.
+
+The native and local LPs both have value $3/2$. For the local upper bound use fair singleton states copied along each internal tree edge. At each hybrid factor couple the parents as opposite fair singletons and give the hybrid both states. The exit leaves cost zero and the final leaves cost $3/2$. Distinct scopes overlap in at most one vertex. For the native lower bound consider the last segment's one event on each pair. Each requires at least one in the sum of the parental one masses, hybrid one charge and exit charge. Each parent mass is bounded by the subsequent spine zero charges and the terminal charge as above. Each spine is used twice and each event once, so three is a lower bound on twice the objective. Theorem~\ref{thm:dominate} gives equality for both LPs.
+
+Here the scope tree without an inherited bound has value zero. Set every spine to zero. At each one event choose state one for the parent occurrence disconnected from its home, and copy one to the hybrid and its leaf. At zero events use zero throughout. This explains the use of a maximum with any independently certified lower bound.
+
+The integer value is $m+2$. Each spine vertex is a singleton by capacity. Charge each segment for its fresh spine vertices and its events. A segment costs at least one since a constant triple of spine states has an equal pair. The first segment together with the fork costs at least two. If the fork changes state, this follows at once. Otherwise the starting triple is uniform. With no spine change each pair misses an event. With just one change the untouched pair still misses an event. If any final spine state is one, the terminal leaves therefore give the claimed lower bound.
+
+Suppose instead the last segment ends at $000$. Its last one event on $(2,3)$ has both parents zero, so costs at least one. The one event on $(1,3)$ has parent $1$ at its final zero and therefore either costs a unit or requires a subsequent drop to zero on spine $3$. The one event on $(1,2)$ either costs a unit or requires a subsequent drop on spine $1$ or $2$. These charges are disjoint, so this last segment costs at least three, again sufficient. For attainment take the root and fork zero, spine $1$ constantly one and the others zero. This costs one on entering spine $1$, one at its terminal leaf, and one per segment for the equal pair's one exit. Each hybrid can carry its parents' union.
+
+\paragraph{Checks and formal scope.}
+The Lean statements concern finite rational LP thresholds, certificates, the conditional minima, their relation to the native integer model, the trial screen on trees without running intersection and the distinguished-state projection. The application of the generic passes to encoded projected labels is a mathematical consequence. The decomposition, size estimates and separating examples above are mathematical arguments outside those statements. The accompanying finite checks compare native LP and integer models, continuous region LPs and cached exact scores. They enumerate small assignments without path pruning to check every prescribed row, including impossible rows, and compare both trials under active and contradictory pins. They check the normal-spine transition costs, binary degrees and tree-child conditions in the wide family, and projected bounds against exact conditional costs on small alphabets.
 
 \begin{thebibliography}{9}
-\bibitem{frohn} M. Frohn. The parental parsimony problem on binary, tree-child phylogenetic networks. \href{https://doi.org/10.2139/ssrn.7070483}{SSRN 7070483}, Formulation 1, Algorithm 4, and \S6.
+\bibitem{frohn} M. Frohn. The parental parsimony problem on binary, tree-child phylogenetic networks. \href{https://doi.org/10.2139/ssrn.7070483}{SSRN 7070483}, Formulation 1, Algorithm 4, and \S6. See also \href{https://arxiv.org/abs/2606.26919}{arXiv:2606.26919}.
 \bibitem{sr} H. Schmidt and B. J. Raphael. The tree labeling polytope: a unified approach to ancestral reconstruction problems. \emph{Cell Systems} 17 (2026), 101615. \href{https://doi.org/10.1016/j.cels.2026.101615}{DOI:10.1016/j.cels.2026.101615}.
 \bibitem{sw} C. Scornavacca and M. Weller. Treewidth-based algorithms for the small parsimony problem on networks. \emph{Algorithms for Molecular Biology} 17 (2022). \href{https://doi.org/10.1186/s13015-022-00216-w}{DOI:10.1186/s13015-022-00216-w}, Theorem 3 and Corollary 3.
-\bibitem{wj} M. Wainwright and M. Jordan. Graphical models, exponential families, and variational inference. \emph{Foundations and Trends in Machine Learning} 1 (2008), 1--305. \href{https://www.cs.princeton.edu/courses/archive/fall11/cos597C/reading/WainwrightJordan2008.pdf}{Proposition 2.1}.
+\bibitem{wj} M. Wainwright and M. Jordan. Graphical models, exponential families, and variational inference. \emph{Foundations and Trends in Machine Learning} 1 (2008), 1–305. \href{https://www.cs.columbia.edu/~blei/fogm/2020F/readings/WainwrightJordan2008.pdf}{Proposition 2.1}.
 \bibitem{tba} B. Teo, P. Bastide and C. An\'e. Leveraging graphical model techniques to study evolution on phylogenetic networks. \emph{Philosophical Transactions of the Royal Society B} 380 (2025), 20230310. \href{https://doi.org/10.1098/rstb.2023.0310}{DOI:10.1098/rstb.2023.0310}.
-\bibitem{gap} Formal Phylogenetics research draft. Integrality gaps of the parental and softwired parsimony relaxations. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1955}{PR 1955}.
 \end{thebibliography}
 \end{document}

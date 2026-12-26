@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\proj}{\operatorname{proj}}
+\title{Joint calibration of constrained least-squares branch tests}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We derive the joint Gaussian cone law of distance-based branch-collapse tests on a fixed topology with nonnegative fitted lengths. In a five-taxon star with independent Gaussian distance errors, Dunn--\v{S}id\'ak is anti-conservative even with exact marginal calibration. With power-law distance weights, the original chi-square reference can also give anti-conservative family error. We give a joint maximum calibration for a specified null face and a strong familywise alternative using signed unconstrained branch estimates.
+\end{abstract}
+
+\section{Source and scope}
+
+Sanju\'an and Wr\'obel~\cite[Eq.~(6) and Correcting for Multiple Tests, p.~220]{sw} test a branch by comparing weighted least squares on a binary tree and on its contraction. Their reported fits exclude negative branch lengths. Their multiplicity adjustment uses Dunn--\v{S}id\'ak and treats independence as conservative when dependence is unknown. \v{S}id\'ak's rectangle theorem~\cite[Theorem~1]{s} gives that conclusion for centered Gaussian coordinates with two-sided thresholds. The constrained branch-collapse statistics have a different joint law.
+
+Earlier work explains boundary likelihood limits by projections onto tangent cones~\cite{self,drton,mitchell}. Susko~\cite[The $\chi^2$ Test and The Chi-Bar Test]{susko} treats simultaneous collapse of selected edges for comparison of two likelihood topologies. In the present setting we have a vector of separate single-edge collapses sharing the same full fit. We use the paper's working Gaussian independence model with correctly specified weights and a fixed reference topology. Selection of the topology from those same distances has separate effects.
+
+\section{The joint cone law}
+
+Let $A$ be the path-incidence design from edges to pairwise distances with full column rank. Suppose $D=A\beta+\sigma\epsilon$, $\beta\ge0$, and $\epsilon$ is centered Gaussian with covariance $W^{-1}$ for positive diagonal $W$. Use known $W,\sigma>0$, or their large-sample analogues under consistent estimation. Let $B$ index the edges with positive true lengths and $I$ the zero edges. A test for $i\in I$ sets its length to zero and refits all other nonnegative lengths on the same topology.
+
+Write $\widetilde A=W^{1/2}A$ and let $P_B$ project orthogonally onto the span of its positive nuisance columns. Put $V=(1-P_B)\widetilde A_I$, $C=V\mathbb R_+^I$, and $C_i=V\{x\ge0:x_i=0\}$. Use Euclidean coordinates on the span of $V$ and let $Z$ be a standard normal vector there.
+
+\begin{theorem}[Simultaneous null law]\label{thm:cone}
+As $\sigma\downarrow0$, the vector of weighted residual-sum-of-squares increases from the separate edge collapses, divided by $\sigma^2$, converges in distribution to
+\[
+ T_i=\|\proj_C Z\|^2-\|\proj_{C_i}Z\|^2,\qquad i\in I.
+\]
+If nuisance coefficients are fitted without sign constraints, this law is exact at all $\sigma$. For a given null face, calibrating $\max_{i\in I}T_i$ gives joint level control. A Monte Carlo rank against iid draws of this maximum is exact at a simple null with unconstrained nuisance when ties are randomized.
+\end{theorem}
+\begin{proof}
+After whitening and orthogonally eliminating the free nuisance coefficients, the projected mean under $\beta_I=0$ is zero. The error orthogonal to the span of $V$ contributes the same residual to both fits. The remaining fits project the same Gaussian onto $C$ and $C_i$. For a cone, the optimal residual is orthogonal to the projection, so the residual difference is the displayed norm difference.
+
+For constrained positive nuisance lengths, their true fixed positive components diverge after standardizing by $1/\sigma$. The standardized unconstrained-nuisance fits in the full and all collapsed problems differ from these components by tight quantities, by the projected fits and the least-squares solution on $B$. With probability tending to one all these fitted nuisance lengths are positive. On this event they are also the constrained fits. The maximum quantile controls the event of any rejection. The simple-null observed maximum and simulated maxima are exchangeable, giving a discrete uniform rank with independent uniform tie breaking.
+\end{proof}
+
+With two zero edges, normalize the projected rays to unit vectors at angles $0,\theta$ with $0<\theta<\pi$. Write $Z=R(\cos\phi,\sin\phi)$, with $R^2$ chi-square with two degrees of freedom and $\phi$ uniform and independent. Let $v_\theta(\phi)$ be the squared cone projection norm of a unit vector. It equals one in $[0,\theta]$ and otherwise is the larger squared positive projection onto the two rays. Set
+\[
+ g_1(\phi)=v_\theta(\phi)-\cos_+^2(\phi-\theta),\qquad
+ g_2(\phi)=v_\theta(\phi)-\cos_+^2\phi ,
+\]
+where $\cos_+ x=\max(0,\cos x)$. Then $T_i=R^2g_i(\phi)$ and
+\[
+ \Prb(\max_i T_i>c)
+   =\frac1{2\pi}\int_{-\pi/2}^{\theta+\pi/2}
+           \exp\big[-c/(2\max_i g_i(\phi))\big]\,d\phi,\qquad c>0.
+\]
+The integrand is zero at zero denominator. Replacing the maximum by $g_i$ or the minimum gives the single-branch or joint-exceedance probability.
+
+\section{Five-taxon counterexamples}
+
+Take the binary refinement of a five-leaf star whose two tested splits isolate cherries $\{a,b\}$ and $\{d,e\}$, with remaining central leaf $c$. The star has positive pendant lengths and both tested lengths zero.
+
+\begin{proposition}[Angle under power-law distance weights]\label{prop:gram}
+If pairs involving $c$ have weight $t>0$ and all other pairs have weight one, up to a common positive scalar, the Gram matrix of the two internal columns after removing the five pendant columns is
+\[
+ H=\frac{2}{3(t+2)}
+ \begin{pmatrix}5t+4&4-t\\4-t&5t+4\end{pmatrix},\qquad
+ \cos\theta=\frac{4-t}{5t+4}.
+\]
+\end{proposition}
+\begin{proof}
+Let $B$ be the pendant incidence and $E$ the internal incidence. Then
+$H=E^{\mathsf T}WE-E^{\mathsf T}WB(B^{\mathsf T}WB)^{-1}B^{\mathsf T}WE$.
+The first matrix has diagonal $4+2t$ and off-diagonal $4$. In $B^{\mathsf T}WB$ the four noncentral indices have common diagonal $3+t$, mutual off-diagonal $1$, and entries $t$ against the central index, whose diagonal is $4t$. For the first column of $B^{\mathsf T}WE$, the first cherry entries are $2+t$, the second are $2$, and the central entry is $2t$. The second column reverses the cherries. Inverting on this three-dimensional symmetric subspace gives the formula.
+\end{proof}
+
+\begin{theorem}[Failure even with exact marginal calibration]\label{thm:acute}
+With equal distance variances, Dunn--\v{S}id\'ak applied to the exactly calibrated marginal tests of the two zero branches is anti-conservative at all sufficiently small positive family levels. It is anti-conservative at level $0.05$ in the Gaussian cone experiment.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:gram}, $\cos\theta=1/3$, so the cone is acute. For an acute cone the maximum of either $g_i$ is $\sin\theta$. Inside the wedge the gaps are $\sin^2(\theta-\phi)$ and $\sin^2\phi$, bounded by $\sin^2\theta$. On the outer side near its own ray, $g_1=\cos^2\phi-\cos_+^2(\phi-\theta)$. When both terms are positive this is $-\sin(2\phi-\theta)\sin\theta$, attaining $\sin\theta$ at $\phi=(\theta-\pi/2)/2$. When the second term vanishes the first is at most $\sin^2\theta$. On the other outer side $g_1=0$. The argument reflects for $g_2$. Both gaps are positive only inside the cone, where the maximum of their minimum is $\sin^2(\theta/2)$.
+
+For a continuous angular function with positive maximum $b$, the logarithm of its tail integral divided by $c$ tends to $-1/(2b)$. Bound the integrand above using $b$ and below on a positive-length neighborhood where the function is at least $b-\delta$, then let $\delta$ decrease. If $p$ is the single-edge tail and $u$ the joint exceedance, then
+\[
+ -c^{-1}\log p^2\longrightarrow\frac{1}{\sin\theta},\qquad
+ -c^{-1}\log u\longrightarrow\frac{1}{1-\cos\theta}.
+\]
+Since $1-\cos\theta<\sin\theta$, ultimately $u<p^2$. The union probability $2p-u$ then exceeds $2p-p^2$.
+
+At $c=81/25$ the single-edge tail is less than $0.02530$ and the union probability exceeds $0.05024$, by the executable interval check. The projection norm square and each squared ray projection are 1-Lipschitz in the angle, so each gap and their maximum are 2-Lipschitz. For $h=c/2$ the function $\exp(-h/g)$ with value zero at zero has derivative bounded by $4/(e^2h)$. Thus the normalized midpoint error on $[-1.572,2.802]$, containing the support, is bounded by $0.7(4.374)^2/(8\pi N)$ for $N=8192$. The code encloses all midpoint evaluations with directed interval arithmetic. The true marginal cutoff at family level $0.05$ is below $81/25$ since $1-\sqrt{0.95}>0.02530$. The union tail at its cutoff therefore exceeds $0.05$. The strict discrepancy persists in the limit of small noise with positive pendant constraints by Theorem~\ref{thm:cone}.
+\end{proof}
+
+\begin{theorem}[Failure of the original nominal reference]\label{thm:obtuse}
+For the same five-taxon star with noncentral pendant lengths $3$, central length $1$, and weights proportional to $d_{ij}^{-4}$, Dunn--\v{S}id\'ak with a nominal $\chi^2_1$ tail is anti-conservative at all sufficiently small positive family levels in the cone experiment.
+\end{theorem}
+\begin{proof}
+The two types of true distance are $6$ and $4$, giving $t=(6/4)^4=81/16>4$. The power-law weights are of the form considered by Sanju\'an and Wr\'obel~\cite[Eq.~(5)]{sw}. The two-ray angle is obtuse by Proposition~\ref{prop:gram}. For $0<\phi<\theta-\pi/2$ the point is inside the cone and its projection onto the second ray is zero. Thus $T_1=R^2$ throughout an angular sector of fraction $b=(\theta-\pi/2)/(2\pi)>0$ and
+\[
+  \Prb(T_1>c)\ge b e^{-c/2}.
+\]
+For $q(c)=\Prb(\chi^2_1>c)$ the normal Mills bound gives
+$q(c)\le\sqrt{2/(\pi c)}\,e^{-c/2}$. If the power weights instead use observed distances in Eq.~(5), they converge to the same weights, since all true distances are positive. At the nominal two-test family level $2q(c)-q(c)^2$, the procedure uses cutoff $c$ for each branch hypothesis. For all sufficiently large $c$, even the first marginal rejection probability exceeds $2q(c)$, so the family error exceeds its nominal level.
+\end{proof}
+
+\section{Calibration on a fixed topology}
+
+For a specified null face, simulate independently from the Gaussian vector in Theorem~\ref{thm:cone}, project onto the full cone and each collapse face, and compute the maximum. An upper quantile of this joint maximum calibrates the separate constrained tests on that face. It accounts for the shared full fit. With consistent covariance estimates the same construction applies pointwise wherever the limiting distribution is continuous at the selected threshold. This procedure needs the face and the covariance specified for the Gaussian calibration.
+
+There is also a strong-control option when the face is unknown. Use the signed unconstrained weighted least-squares estimate $\widehat\beta=(A^{\mathsf T}WA)^{-1}A^{\mathsf T}WD$ with known standard errors $s_i>0$. Under the stated Gaussian model the centered vector $G_i=(\widehat\beta_i-\beta_i)/s_i$ has a completely specified joint normal law, independent of $\beta$. Choose an upper level-$\alpha$ critical value $c_\alpha$ for the maximum of all candidate $G_i$ and reject $H_i:\beta_i=0$ when $\widehat\beta_i/s_i>c_\alpha$. For any configuration of positive lengths and any true-null set $I$ the probability of at least one erroneous rejection is
+\[
+ \Prb\big(\max_{i\in I}G_i>c_\alpha\big)
+ \le \Prb\big(\max_{i}G_i>c_\alpha\big)\le\alpha .
+\]
+An analogous construction uses $\max_i|G_i|$ for two-sided reporting, where the classical Gaussian rectangle theorem also justifies Dunn--\v{S}id\'ak. Holm's procedure~\cite{holm} gives a further option using valid individual $p$-values under arbitrary dependence.
+
+The analysis resolves how the correction can fail and how to calibrate in the working fixed-topology Gaussian model. Estimating a topology from the same distances, or specifying the covariance structure of distances inferred jointly from sequence data, requires additional analysis.
+
+\paragraph{Attribution.} Rafael Sanju\'an and Borys Wr\'obel posed the original significance question. OpenAI Codex derived the draft results and prepared the companion code with research direction from The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{sw} R. Sanju\'an and B. Wr\'obel.
+Weighted least-squares likelihood ratio test for branch testing in phylogenies reconstructed from distance measures.
+\emph{Systematic Biology} 54(2), 218--229, 2005.
+\href{https://doi.org/10.1080/10635150590923308}{doi:10.1080/10635150590923308}.
+\bibitem{s} Z. \v{S}id\'ak.
+Rectangular confidence regions for the means of multivariate normal distributions.
+\emph{Journal of the American Statistical Association} 62(318), 626--633, 1967.
+\href{https://doi.org/10.1080/01621459.1967.10482935}{doi:10.1080/01621459.1967.10482935}.
+\bibitem{self} S. G. Self and K.-Y. Liang.
+Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard conditions.
+\emph{Journal of the American Statistical Association} 82(398), 605--610, 1987.
+\href{https://doi.org/10.1080/01621459.1987.10478472}{doi:10.1080/01621459.1987.10478472}.
+\bibitem{drton} M. Drton. Likelihood ratio tests and singularities.
+\emph{Annals of Statistics} 37(2), 979--1012, 2009.
+\href{https://doi.org/10.1214/07-AOS571}{doi:10.1214/07-AOS571}.
+\bibitem{mitchell} J. D. Mitchell, E. S. Allman, and J. A. Rhodes.
+Hypothesis testing near singularities and boundaries.
+\emph{Electronic Journal of Statistics} 13(1), 2150--2193, 2019.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC7643865/}{Full text}.
+\bibitem{susko} E. Susko.
+Tests for two trees using likelihood methods.
+\emph{Molecular Biology and Evolution} 31(4), 1029--1039, 2014.
+\href{https://academic.oup.com/mbe/article/31/4/1029/1104153}{Full text}.
+\bibitem{holm} S. Holm.
+A simple sequentially rejective multiple test procedure.
+\emph{Scandinavian Journal of Statistics} 6(2), 65--70, 1979.
+\href{https://www.jstor.org/stable/4615733}{JSTOR 4615733}.
+\end{thebibliography}
+\end{document}

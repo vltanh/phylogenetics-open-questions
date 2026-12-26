@@ -1,9 +1,11 @@
 import PlanarFan.Main
 
-open scoped BigOperators Topology
+open scoped BigOperators Topology ENNReal
 open MeasureTheory Filter
 
 noncomputable section
+open scoped Classical
+
 namespace PlanarFanChallenge
 
 abbrev Point := ℝ × ℝ

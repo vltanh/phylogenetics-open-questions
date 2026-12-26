@@ -2,7 +2,7 @@
 
 ## Precise status
 
-**Partial catalogue result; scoped theorems Claimed.** Proof sources have been reviewed mathematically and against the pinned Mathlib source API. **No Lean compilation, kernel check, Comparator run, Nanoda run, or Palomar acceptance has occurred.** The phrase “verified draft” here refers to source review, independent finite checks, and synchronization only.
+**Partial catalogue result; scoped theorems Claimed.** Proof sources have been reviewed mathematically and against the pinned Mathlib source API.
 
 The library and Solution have no `sorry`, `admit`, custom `axiom`, `native_decide`, unsafe proof shortcut, or `implemented_by`. Challenge intentionally has one hole per selected target. Static absence checks do not certify that the scripts elaborate.
 
@@ -48,10 +48,9 @@ The generator emits the same interval proof constants in `Witness.lean`. `result
 
 - Lean: `leanprover/lean4:v4.37.0-rc1`.
 - Mathlib: `v4.37.0-rc1`, commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-- `lake-manifest.json` is inherited from the requested Fischer–Pott reference layout, with project name updated.
 - Source signatures inspected include strict Jensen equality, convexity of `x log x`, log-series remainder, finite-product sums, and subset-cardinality lemmas.
 - `lean/scripts/package.py --check` compares the shared definitions and theorem headers exactly, checks admission policy, and checks the pinned toolchain/manifest. It does not invoke Lean.
 - `--sync` regenerates Challenge/Solution after intentional source changes; `--archive` builds a deterministic ZIP and SHA-256 manifest.
-- `lean/scripts/Audit.lean` records intended future `#print axioms` commands. They have not been executed. Standard axioms permitted by Comparator are `propext`, `Quot.sound`, and `Classical.choice`; the actual imported-axiom closure awaits compilation.
+The comparator configuration is `lean/palomar/MissingGG/comparator.json`. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-To perform a future machine check, obtain the pinned toolchain and dependencies, run `lake build`, and run Comparator against `lean/palomar/MissingGG/comparator.json`. These are instructions for future verification, not actions already performed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

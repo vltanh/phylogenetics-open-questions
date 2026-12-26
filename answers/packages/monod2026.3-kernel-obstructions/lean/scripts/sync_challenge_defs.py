@@ -42,7 +42,7 @@ def generated():
         challenge += definition_block(module)
         challenge += f'-- END SHARED DEFINITIONS {module}\n\n'
     challenge += common
-    solution = 'import TropicalKernels\n\n/-! Source-reviewed proofs; uncompiled. Do not import Challenge here. -/\n\n' + common
+    solution = 'import TropicalKernels\n\n/-! Proofs for the tropical kernel statements. -/\n\n' + common
     for target in TARGETS:
         sig = statement(target)
         challenge += sig + ' := by\n  sorry\n\n'

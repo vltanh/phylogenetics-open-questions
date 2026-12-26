@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\tw}{\operatorname{tw}}
+\title{Fixed-parameter quartet repair for unrooted supertree profiles}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For \(k\) unrooted source trees with possibly overlapping leaf sets,
+we seek one supertree that disagrees with at most \(b\) of their
+resolved quartet occurrences. The problem is fixed-parameter
+tractable in \(k+b\), and also in \(w+b\) where \(w\) is the
+treewidth of the original display graph. A missing source split has a private witness
+among the violated quartets, which bounds the treewidth of the
+original display graph. A finite collection of virtual restrictions
+expresses all unmarked quartets using the original graph, without
+building the quartet display graph. The same argument gives a
+companion algorithm for a budget of input-edge contractions.
+\end{abstract}
+
+\section{Two notions of almost display}
+
+Bryant and Lagergren \cite[Sect.~5, p.~301]{bl} ask for efficient
+algorithms for trees that almost display all input trees and
+leave the choice of error criterion open. More precisely, their
+input is a profile \(\mathcal T=(T_1,\ldots,T_k)\) of unrooted
+phylogenetic trees, allowed to have different leaf sets and
+unresolved vertices. For a tree \(S\) whose leaf set contains
+that of \(T\), write \(S|L(T)\) for the induced subtree after
+suppressing degree-two vertices. The display relationship means
+that this restriction refines \(T\), so a contraction of some
+of its internal edges gives \(T\).
+
+Write \(Q(T_i)\) for the resolved quartets displayed by \(T_i\).
+Our main objective assigns one unit of loss to each input
+occurrence \((i,q)\) with \(q\in Q(T_i)\setminus Q(S)\).
+A quartet with the same resolution in two input trees has
+two occurrences. An unresolved quartet of a source tree imposes
+no condition. We ask whether the total loss is at most \(b\)
+on the union of the leaf sets, and seek a witnessing tree.
+The output can be taken binary, since refining any supertree
+preserves its displayed quartets and splits.
+
+A second objective pays one for contracting one internal edge
+of a source tree and asks whether the resulting profile is
+compatible. Equivalently it counts incoming internal splits
+that \(S|L(T_i)\) fails to display. Input leaf occurrences
+are kept. Both objectives count errors relative to the given
+profile. Additional candidate resolutions carry zero cost.
+
+\section{Quartet witnesses and treewidth}
+
+The display graph \(G(\mathcal T)\) is obtained from the disjoint
+union of the trees by identifying equally labelled leaves;
+internal vertices remain distinct across trees. Bryant and
+Lagergren's Theorem~1 \cite{bl} bounds its treewidth by \(k\)
+for a compatible profile.
+
+\begin{lemma}[A private quartet at each lost split]\label{lem:private}
+Fix a source tree \(T\) and a supertree candidate \(S\). For every
+internal edge \(e\) whose split is absent from \(S|L(T)\), there
+exists a quartet in \(Q(T)\setminus Q(S)\) whose central path in
+\(T\) consists of \(e\) alone. Such witnesses for distinct edges
+are distinct.
+\end{lemma}
+\begin{proof}
+Let \(A|B\) be the split of \(e\). Use the tree \(S|L(T)\)
+throughout. The minimal subtrees spanning \(A\) and \(B\)
+must intersect. If they were disjoint, an edge on their connecting
+path would separate all of \(A\) from all of \(B\).
+Choose a point \(v\) in their intersection, which can be a vertex
+and cannot be a leaf because the two sets of labels are disjoint.
+
+At the \(A\) end of \(e\) there are at least two branches of \(T\)
+other than \(e\). Their leaf sets partition \(A\). Since \(v\) is
+in the minimal \(A\)-subtree of \(S|L(T)\), there are \(A\)-leaves
+\(a,a'\) in two different components after deleting \(v\).
+If they occupy different \(A\)-branches of \(T\), keep them.
+Otherwise take any \(A\)-leaf \(a''\) in a different branch of \(T\).
+At least one of \(a,a'\) lies in a component different from
+the component of \(a''\). Keeping that leaf and \(a''\) gives
+a pair in distinct \(T\)-branches and in distinct components
+of \(S|L(T)-v\). The same argument at the \(B\) end yields
+a pair \(b,b'\).
+
+In \(T\) the two within-pair paths have their attachment points
+at the ends of \(e\), and their connecting path is just \(e\).
+In the candidate the within-pair paths both contain \(v\), so
+the candidate does not display \(aa'|bb'\). A quartet in \(T\)
+has a unique central path, proving distinctness of witnesses.
+\end{proof}
+
+In particular a candidate displaying every resolved quartet of
+a source tree also displays its splits, and thus displays the
+source tree. Display of a contraction retains exactly those splits
+carried by the surviving internal edges. These facts also prove
+that the contraction optimum is at most the quartet-loss optimum.
+
+\begin{lemma}[Lifting a tree decomposition]\label{lem:width}
+If a supertree can achieve either objective with at most \(b\)
+errors or contractions, then
+\(\tw(G(\mathcal T))\le k+b\).
+\end{lemma}
+\begin{proof}
+For quartet loss, contract every split absent from the candidate.
+Lemma~\ref{lem:private} bounds the count by \(b\), and the
+candidate displays the resulting profile. For a contraction
+witness we already have that compatible profile. Its display
+graph is the original graph with the selected edges contracted,
+since no selected edge touches a labelled leaf and internal
+vertices of different sources are distinct. The selected edges
+form a forest. In a tree decomposition of the quotient, replace
+each quotient vertex by all its preimage vertices in every bag.
+Every edge is covered: an edge either survived in the quotient
+or both its ends are in the same preimage. Each original vertex
+occurs in the same connected bag set as its quotient vertex.
+Every bag grows by at most the sum of the sizes of the contracted
+components less their number, which is at most \(b\).
+Theorem~1 of \cite{bl} gives quotient width at most \(k\).
+\end{proof}
+
+\section{Virtual restrictions implement quartet deletion}
+
+Fix at most \(b\) marked occurrences, each recorded by its source
+index \(i\) and its four-element support. Its topology is implicit
+in the corresponding source tree, required to resolve the quartet.
+For each source tree form a family of restrictions by choosing one
+taxon from every marked support in that tree and removing all
+chosen taxa. One source with \(b_i\) marks has at most \(4^{b_i}\)
+members, including repetitions. If the source has no marks its
+only member is unchanged.
+
+\begin{lemma}[Exactly the unmarked constraints]\label{lem:cover}
+The union of resolved quartets in the restrictions of source \(i\)
+is exactly \(Q(T_i)\) with its marked occurrences removed.
+\end{lemma}
+\begin{proof}
+Every restriction removes at least one leaf of each marked
+support, so none contains a marked occurrence. Restriction
+cannot change the resolution of any quartet it retains.
+For an unmarked quartet of source \(i\), each marked support
+has a taxon outside that quartet because its support is distinct
+and the two supports have size four. Choosing such a taxon
+from every mark retains the unmarked quartet in at least one
+restriction.
+\end{proof}
+
+Consequently the unmarked quartet constraints have a simultaneous
+witness if and only if the profile of all those restrictions is
+compatible. This construction concerns marked occurrences of
+a quartet in a source, and leaves equal observations from other
+sources in effect unless they are also marked.
+
+\section{An MSO decision and witness algorithm}
+
+We describe the logic on the original display graph using MSO2,
+which permits sets of vertices and edges. The incidence structure
+has a unary predicate for the taxon vertices. Connectivity in the
+subgraph formed by a specified set of edges is definable by
+requiring a crossing edge for every vertex cut separating two
+vertices. Paths and separator tests restricted to an input tree are
+therefore definable once its edges have been located. The
+edge-incidence structure can be treated as a subdivided and
+coloured graph for model checking.
+
+Trees with at most three taxa contribute no resolved quartets or
+internal source splits. Omit them before the test and remember
+their labels for final reconstruction. The internal vertices of
+each remaining source are then exactly one connected component
+of the graph induced by the unlabelled vertices. Indeed this is
+a connected subtree in each source, and no two of these
+components are connected without passing through a taxon vertex.
+A source can be referred to by any internal vertex in that
+component. Its edges are all those incident with at least one
+vertex in its component, and its taxa are the adjacent labelled
+vertices. This description uses ordinary MSO2 connectivity
+without assigning a separate colour to each source.
+
+Fix the number \(d\le b\) in a disjunction. For each mark,
+existentially choose a source representative and its four
+labelled vertices. Check that the marks have distinct
+supports within each source and that their source resolves them.
+To check resolution, require a source edge separating the two
+within-pair sets for some ordering of the four vertices.
+
+For each of the \(4^d\) choices of one position in every marked
+support, define one family of virtual restrictions. For an
+arbitrary source representative, retain its leaves other
+than the chosen taxon at each mark that belongs to its source.
+The virtual copies need no new vertices. For each choice
+index, existentially quantify a vertex set and an edge set
+for root positions. In any source of which this copy has
+at least four leaves, require exactly one position from these
+sets. An allowed root position is either an original vertex on
+a between-leaf path of retained taxa, other than a labelled leaf,
+or an original edge that separates retained taxa. Whether a
+vertex lies on such a path is definable by connectivity
+after deleting the vertex. The root vertex is exempt from
+degree-two suppression. Every root at an internal vertex or
+edge of the restriction has a representative of this form.
+Every root position belongs to at most one source because
+source internal vertices and source edges are disjoint.
+Several indices can encode the same restriction without
+changing feasibility.
+
+Here is an explicit root-sensitive triple test using only original
+vertices and edges. For the copy of source \(i\) rooted at
+\(r\), require \(x,y,z\) to be retained labels. The triple
+\(xy|z\) is present precisely when some edge \(f\) of source \(i\)
+separates \(x,y\) on one side from \(z\) on the other, and the root
+is on the \(z\)-side of \(f\), or \(f\) is itself the root edge.
+For \(f=r\) an edge, the half of the subdivided root edge on the
+\(x,y\) side witnesses the triple. For different edges the two ends
+of \(r\) are on the same side of \(f\), which makes the side test
+definable with one endpoint. For a root vertex use that vertex
+directly in the side test. Any separating edge for these leaves
+lies in their spanning subtree and gives the same triple after
+restriction. This formula is therefore valid on each virtual copy.
+
+Take the disjunction over choice indices and existentially quantify a source representative for each asserted triple.
+Use Bryant and Lagergren's Lemma~2 \cite{bl} in its cut form:
+for every taxon set \(U\) of size at least two, require a nonempty
+proper \(A\subset U\) for which no asserted triple \(xy|z\) has
+\(x\in A\), \(y\in U\setminus A\), \(z\in U\).
+This is the rooted BUILD criterion. It also allows labels missing
+from all copies. For the rooting bridge, in the spirit of
+Observation~2 of \cite{bl}, root any compatible unrooted
+supertree in the interior of an edge. For each source copy,
+restrict the supertree to the retained taxa with root at the
+nearest point of their spanning subtree. A contraction onto the
+source copy sends the root to an internal vertex or to a point
+of a retained edge. With that choice the copy is rooted-displayed
+by the supertree. Conversely forgetting the root of a rooted
+witness preserves unrooted display. Thus the resulting
+MSO2 sentence asserts exactly the existence of a marked repair
+of size at most \(b\). Its size depends only on \(b\).
+
+\begin{theorem}[Fixed-parameter quartet repair]\label{thm:fpt}
+Deciding whether the total quartet-occurrence loss is at most \(b\)
+takes \(f(k,b)N\) time for some computable \(f\), where \(N\)
+is the total size of the input trees. It also takes
+\(g(w,b)N\) time with \(w=\tw(G(\mathcal T))\), independently
+of the source count in the parameter function. The algorithm
+applies to unresolved sources and arbitrarily overlapping leaf
+sets. A witnessing supertree and its marked occurrences can
+be constructed in fixed-parameter time.
+\end{theorem}
+\begin{proof}
+Use a fixed-parameter linear-time treewidth algorithm
+\cite{bod} with bound \(k+b\) on the original graph. Reject on
+failure by Lemma~\ref{lem:width}. Evaluate the sentence by
+bounded-treewidth MSO model checking \cite{cou,bl}. Its formula
+size depends only on \(b\). With width \(w\) one can use
+a decomposition of width \(w\), finding it by testing bounds
+in increasing order if it was not supplied. The proof of the
+sentence and Lemma~\ref{lem:cover} give equivalence even when
+different sources report different topologies on a support or
+have missing taxa. Witness assignments to the existential mark
+and root variables can be recovered in the tree-decomposition
+evaluation, including the free root-position sets. A
+self-reduction can also fix each mark and every member of
+each root set in turn by making trial queries, using unary
+input predicates to force the decisions already made.
+Build the witnessing restricted rooted profile
+and apply BUILD \cite{aho}; then forget the root, reattach
+any unused labels and refine the output if desired. This is
+fixed-parameter even when one explicitly enumerates all rooted
+triples of the restrictions. A faster rooted compatibility
+algorithm \cite{deng} can instead use the tree profile directly.
+\end{proof}
+
+\begin{corollary}[Input contraction repair]\label{cor:contract}
+Compatibility after contracting at most \(b\) source internal
+edges is decidable in \(f'(k,b)N\) or \(g'(w,b)N\) time, with
+constructive fixed-parameter versions.
+\end{corollary}
+\begin{proof}
+Use the same width bound. In the sentence, mark at most \(b\)
+distinct internal edges instead of quartet supports. Each source
+is rooted on a retained edge or at an original internal vertex
+representing a quotient vertex. In the rooted triple test
+use only retained separating edges \(f\). Every retained edge
+gives the same split in the quotient, and the side of \(f\)
+containing a root position different from \(f\) is also preserved. Thus the cut
+test now certifies compatibility of the contracted profile.
+The same model checking and witness reconstruction apply.
+If a bounded-width decomposition is supplied, one may also
+minimize the number of marked edges without the budget
+predicate, by using standard MSO optimization over the
+free set of contracted edges \cite{cm}. This uses width as
+the parameter. The finite automaton for the formula can
+store the least number of marks realizing each state in a
+decomposition bag.
+\end{proof}
+
+Trying budgets in increasing order gives an exact optimization
+algorithm parameterized by the optimal budget as well as \(k\).
+With no bound on source count or display-graph width, the
+problem is NP-hard already at zero loss, since arbitrary incomplete quartet tables
+can be represented by one four-leaf input per quartet
+\cite{steel,gn}. The parameter dependence is that of bounded-width MSO
+model checking. The reference program exhaustively checks the
+logical condition and the private-witness lemma on small profiles.
+
+\section{Relation to earlier algorithms}
+
+Gramm and Niedermeier \cite[Theorem~3]{gn} solve minimum
+quartet inconsistency in \(O(4^b n+n^4)\) when the input table
+contains exactly one resolution for every four-set. This is
+already a direct answer for complete singly resolved quartet
+input in the sense of one of the proposed relaxations, and
+Chang et al.\ \cite{clr} improve the parameter dependence for
+that setting. Our theorem allows several or no quartet
+observations per support, and exploits the number of source
+trees defining the observations. The dense case has its own explicit exponential bound
+that uses only the error budget as parameter.
+
+Fern\'andez-Baca and Vakati \cite{fv} study unrooted profile
+compatibility, edge contraction and tree deletion. The
+present quartet criterion allows retaining many quartet
+constraints that could disappear under a single edge contraction.
+Fern\'andez-Baca et al.\ \cite{fgsv} give an FPT edge-contraction
+repair algorithm for rooted agreement, in which restrictions
+must equal the contracted inputs. Here sources are unrooted and
+the fitted copy is allowed to refine its input. For example, two
+same-leaf-set sources with different resolutions have a
+different meaning under agreement and compatibility if
+one source has an unresolved vertex.
+Rooted agreement supertrees \cite{jj} and
+maximum compatible supertrees after leaf deletion
+\cite{bn} use other objectives.
+
+\section*{Attribution}
+David Bryant and Jens Lagergren posed the supertree question
+and established the compatibility results used here. The-Anh
+Vu-Le directed the investigation for Formal Phylogenetics.
+OpenAI Codex developed the new results, checks and draft Lean
+statements. Lean and Comparator execution were deferred.
+
+\begin{thebibliography}{12}
+\bibitem{bl} D. Bryant and J. Lagergren. Compatibility of unrooted
+phylogenetic trees is FPT. \emph{Theor. Comput. Sci.} 351 (2006),
+296--302.
+\href{https://doi.org/10.1016/j.tcs.2005.10.033}{doi:10.1016/j.tcs.2005.10.033}.
+\bibitem{gn} J. Gramm and R. Niedermeier. A fixed-parameter algorithm
+for minimum quartet inconsistency. \emph{J. Comput. Syst. Sci.}
+67 (2003), 723--741.
+\href{https://doi.org/10.1016/S0022-0000(03)00077-1}{doi:10.1016/S0022-0000(03)00077-1}.
+\bibitem{clr} M.-S. Chang, C.-C. Lin and P. Rossmanith. New
+fixed-parameter algorithms for the minimum quartet inconsistency
+problem. \emph{Theory Comput. Syst.} 47 (2010), 342--367.
+\href{https://doi.org/10.1007/s00224-009-9165-y}{doi:10.1007/s00224-009-9165-y}.
+\bibitem{steel} M. Steel. The complexity of reconstructing trees
+from qualitative characters and subtrees. \emph{J. Classification}
+9 (1992), 91--116.
+\href{https://doi.org/10.1007/BF02618470}{doi:10.1007/BF02618470}.
+\bibitem{fv} D. Fern\'andez-Baca and S. Vakati. On compatibility and
+incompatibility of collections of unrooted phylogenetic trees.
+\emph{Discrete Appl. Math.} 245 (2018), 42--58.
+\href{https://doi.org/10.1016/j.dam.2017.05.002}{doi:10.1016/j.dam.2017.05.002}.
+\bibitem{fgsv} D. Fern\'andez-Baca, S. Guillemot, B. Shutters and
+S. Vakati. Fixed-parameter algorithms for finding agreement supertrees.
+\emph{SIAM J. Comput.} 44 (2015), 384--410.
+\href{https://doi.org/10.1137/120897559}{doi:10.1137/120897559}.
+\bibitem{bn} V. Berry and F. Nicolas. Maximum agreement and
+compatible supertrees. \emph{J. Discrete Algorithms} 5 (2007), 564--591.
+\href{https://doi.org/10.1016/j.jda.2006.08.005}{doi:10.1016/j.jda.2006.08.005}.
+\bibitem{jj} J. Jansson, J.-H. Ng, K. Sadakane and W.-K. Sung.
+Rooted maximum agreement supertrees. \emph{Algorithmica}
+43 (2005), 293--307.
+\href{https://doi.org/10.1007/s00453-004-1147-5}{doi:10.1007/s00453-004-1147-5}.
+\bibitem{aho} A. V. Aho, Y. Sagiv, T. G. Szymanski and J. D. Ullman.
+Inferring a tree from lowest common ancestors with an application
+to the optimization of relational expressions.
+\emph{SIAM J. Comput.} 10 (1981), 405--421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{bod} H. L. Bodlaender. A linear-time algorithm for
+finding tree-decompositions of small treewidth.
+\emph{SIAM J. Comput.} 25 (1996), 1305--1317.
+\href{https://doi.org/10.1137/S0097539793251219}{doi:10.1137/S0097539793251219}.
+\bibitem{cou} B. Courcelle. The monadic second-order logic of
+graphs I. Recognizable sets of finite graphs.
+\emph{Inform. Comp.} 85 (1990), 12--75.
+\href{https://doi.org/10.1016/0890-5401(90)90043-H}{doi:10.1016/0890-5401(90)90043-H}.
+\bibitem{cm} B. Courcelle and M. Mosbah. Monadic second-order
+evaluations on tree-decomposable graphs.
+\emph{Theor. Comput. Sci.} 109 (1993), 49--82.
+\href{https://doi.org/10.1016/0304-3975(93)90064-Z}{doi:10.1016/0304-3975(93)90064-Z}.
+\bibitem{deng} Y. Deng and D. Fern\'andez-Baca. Fast compatibility
+testing for rooted phylogenetic trees. \emph{Algorithmica}
+80 (2018), 2453--2477.
+\href{https://arxiv.org/abs/1510.07758}{Author manuscript}.
+\end{thebibliography}
+\end{document}

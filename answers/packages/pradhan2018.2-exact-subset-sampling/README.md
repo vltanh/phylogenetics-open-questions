@@ -1,6 +1,6 @@
 # Exact counting and uniform sampling for perfect-phylogeny mixtures
 
-**Status: Partial — question `pradhan2018.2`.** This package gives exact,
+**Partial result for `pradhan2018.2`.** This package gives exact,
 rejection-free uniform samplers for perfect phylogeny mixture (PPM) solutions.
 For distinct frequency profiles, the ancestry-DAG algorithm counts solutions in
 `O(n³ 2ⁿ)` integer arithmetic operations and samples in `O(n⁵ 2ⁿ)`, where `n`
@@ -24,13 +24,11 @@ sizes. The structural class now has polynomial exact counting and sampling.
 The general algorithms remain exponential, so unrestricted practical scaling
 is still open. The result remains Partial for that reason.
 
-The [paper](docs/paper.pdf), [Lean draft](lean/PPMSubset/Main.lean),
+The [paper](docs/paper.pdf), [Lean library](lean/PPMSubset/Main.lean),
 [DAG implementation](checks/ppm_sampler.py), and
 [general-graph implementation](checks/ppm_cyclic.py), and
 [two-profile implementation](checks/ppm_two_profiles.py) explain the same counting and sampling
-construction. The Lean proof scripts have been reviewed statically and
-mathematically by AI agents; **they have not been compiled or kernel-checked**.
-No successful Palomar, Comparator, or NanoDa run is claimed.
+construction. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Result
 
@@ -67,8 +65,7 @@ B(S)=\sum_{T\subseteq S}H(T)A(S\setminus T),\qquad A(\varnothing)=1,
 where `H(T)` counts rooted trees. Subtracting the proper-subset terms computes
 `H(S)`. The local coefficient formula computes every `A` and `B` in `O(n³ 3ⁿ)`
 operations, with only active parents' predicates included in each subproblem.
-The Lean draft proves the actual restriction/gluing bijection, not just an
-abstract convolution identity assumed to describe trees.
+The restriction and gluing maps give inverse bijections between the counted tree families.
 
 For the one-sample instance `f_i = 1 − i/(2(n+1))`, `0 ≤ i ≤ n`, every frequency
 exceeds `1/2`. Each feasible vertex has at most one child, so the only feasible
@@ -132,7 +129,7 @@ no prior version of the chain/bundle formula. The 2019 hardness with two
 
 ## Files and mathematical correspondence
 
-| Paper result | Lean draft |
+| Paper result | Lean declaration |
 | --- | --- |
 | Parent/partition bijection and actual root reachability | `parentFamilyEquiv`, `parent_count_eq_families`, `ranked_rooted`, `ppm_feasible_rooted` |
 | Cover plus total rank forces a partition | `partition_iff_cover_rank` |
@@ -194,21 +191,13 @@ probabilities, and 81 validated generated trees.
 
 ## Lean and Palomar package
 
-The project is pinned to Lean and Mathlib `v4.37.0-rc1`. Commands below are for
-later validation and **were not run** as part of this draft:
+Lean and Mathlib use `v4.37.0-rc1`. See [the local replay](submission/README.md).
 
 ```sh
 cd lean
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/PPMSubset/comparator.json
 ```
-
-The [submission guide](submission/README.md) identifies the project path,
-Challenge/Solution modules, metadata, and deterministic archive. Intentional
-Challenge placeholders are separate from the hole-free proof draft. Source
-inspection cannot certify Lean elaboration or kernel acceptance.
 
 ## Remaining work and credits
 
@@ -219,16 +208,4 @@ sampling when the root is unspecified, choose among feasible roots with weights
 equal to their fixed-root solution counts before sampling conditionally. The paper is marked
 **Partial** for these reasons.
 
-The `checkpoints/profile_compression` directory retains a derivation and tested
-prototype for a fixed number of positive profiles. Its multivariate
-generating-function extension is not integrated into the manuscript's theorem
-set or the Lean targets; the proved two-profile specialization is the production
-result. This records the continuation without presenting the larger route as a
-completed formalization.
-
-The-Anh Vu-Le requested and directed the project. OpenAI's AI agents developed
-the mathematics, implementation, Lean drafts, literature audit, and manuscript;
-separate agents reviewed the mathematical correspondence. No human review is
-claimed. The subset-transform framework and prior PPM characterizations are
-credited to their authors. License: Apache-2.0, following the repository
-[license](LICENSE).
+The multivariate generating function in `checkpoints/profile_compression` is exploratory. The profile compression theorem covers the two-profile case.

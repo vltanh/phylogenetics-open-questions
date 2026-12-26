@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.9in,bottom=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\xor}{\mathbin{\oplus}}
+\title{Genotype removal when repeated site pairs share a pivot}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose there is a site whose removal from the heterozygous supports leaves any two originally distinct supports meeting in at most one site. We solve Minimum Genotype Removal in $O(4^k\operatorname{poly}(n,m))$ time and polynomial space, retaining the site in the phylogeny. The class includes arbitrary odd cycles of overlapping supports and need not have bounded obstruction size. The algorithm combines local infeasibility tests with signed vertex deletion. A separate phase choice handles a second site shared by all surviving rows heterozygous at the pivot.
+\end{abstract}
+
+\section{Problem and theorem}
+A row of a completely observed ternary matrix represents a pair of binary strings. At a 0 or 1 both bits equal the given bit. At a 2 the bits differ. Write $H_i$ for the support of row $i$, the set of its 2 entries. A deletion removes an individual, so repeated rows have separate costs. A solution must resolve the surviving rows into strings admitting a binary perfect phylogeny. An optional prescribed ancestral string is included as an immutable binary row. The tree test is that on each pair of sites some gamete (binary pattern) is absent \cite{ehk}. Indeed, root at an observed string and recode its bits to zero. The sets of strings with derived bits are laminar precisely when no pair exhibits all of $01,10,11$. Their inclusion tree realizes the strings, allowing several sites on an edge. An empty sample fits.
+
+\begin{theorem}\label{main}
+Suppose the $n$ rows on $m$ sites have a site $z$ such that
+\begin{equation}\label{pivot}
+ H_i\ne H_j\quad\Longrightarrow\quad |(H_i\cap H_j)\setminus\{z\}|\le1 .
+\end{equation}
+A repair by at most $k$ row deletions, including a resolution of the survivors, can be found or ruled out in $O(4^k\operatorname{poly}(n,m))$ time using polynomial space. This holds with a free or prescribed ancestor.
+\end{theorem}
+Test each possible pivot directly. With no sites the instance fits. Condition \eqref{pivot} concerns the intersection of the original supports, even when removing $z$ would make them identical. All sites remain in the output. The unrestricted question of Gramm \cite[p.~173]{gramm} remains open here.
+
+Rows with supports $\{z,u,v\}$ and zeros elsewhere allow arbitrary graphs on the nonpivot sites, using a row for each edge $uv$. In particular the rows of an odd cycle of length at least five are minimally infeasible even with a free ancestor. Orient every row by its bit at $z$. A vertex must receive the same phase on both incident edges, since conflicting choices exhibit all four gametes with $z$. The neighboring edges supply $10,01$ at the endpoints of any edge, forcing opposite phases. After any edge deletion a proper coloring assigns phases, omitting $11$ on nonpivot pairs and one pattern on every pivot pair. Zero ancestry preserves this solution. Thus an approach based solely on uniformly small forbidden restrictions cannot handle \eqref{pivot}.
+
+\section{Local tests and fixed phases}
+A row forces its projections on a pair of sites unless both calls there are 2. In the latter case it contributes one diagonal, the two gametes of the same parity. Every such row must use the same diagonal on that pair. For feasibility introduce a bit $d_{ij}$ per pair and impose
+\[
+ b_{ri}\xor b_{rj}=d_{ij}\qquad(i,j\in H_r),
+\]
+where $b$ is the first string's bit. Require $d_{ij}=e$ whenever the forced projections contain both gametes of parity $e$. Binary elimination gives an exact feasibility test. Necessity follows from a missing gamete of parity $1-d_{ij}$. Conversely the forced gametes lack at least one gamete of that parity and the chosen diagonals avoid it. This includes pairs with no phase choices. A fixed phase on $z,x$ is imposed only if there is a surviving row heterozygous at both sites. Parity constraints in recognition also occur in \cite{elberfeld}.
+
+\begin{lemma}\label{fixed}
+Suppose every site pair lies in at most one distinct support, except possibly a designated pair with prescribed phase. Failure has a witness of at most four individuals, with the immutable ancestor understood throughout.
+\end{lemma}
+\begin{proof}
+Assume every such restriction fits. A violation by forced gametes alone is witnessed by choosing their owners. Treat the prescribed diagonal on the designated pair as forced by an owner heterozygous there if one exists. Fix a support $H$ of size at least two and an anchor row having it. Each exterior row, meaning one of different support, has a fixed unordered pair of projections on $H$. Indeed any double overlap can involve only the designated pair, with known phase. Collect the exterior profiles in $P$. A phase vector $c$ on $H$ provides the anchor and its complement. For each $u,v\in P$ differing at both $i,j$, the supplied diagonal requires
+\begin{equation}\label{diag}
+ c_i\xor u_i=c_j\xor u_j .
+\end{equation}
+These conditions suffice on every pair in $H$, by the diagonal test.
+
+For $P\ne\varnothing$ take a farthest pair $p,q$ in Hamming distance, allowing equality. Every exterior profile $w$ agrees wherever $p,q$ agree. Otherwise, at some coordinate only $w$ differs. There must also be a coordinate on which only $p$ differs, since in its absence the distance from $q$ to $w$ would strictly exceed that from $p$ to $q$. Likewise there is a coordinate where only $q$ differs. On those three coordinates \eqref{diag} for $p,q$, $p,w$ and $q,w$ gives a contradiction. Indeed the first two equations equate the values $c_i\xor p_i$ on all three coordinates, while the last requires opposite values on the coordinates unique to $q$ and $w$. The anchor and the owners fit within the witness bound.
+
+Take the phase from a solution on the anchor and the owners of $p,q$. On any site pair varying in both coordinates among exterior profiles, $p,q$ already supply a complete diagonal. A different complete diagonal would give a forced failure, so \eqref{diag} holds for every exterior pair. If $P$ is empty use any phase respecting the prescription. Copy the chosen phase to every owner of $H$. Choices on separate supports agree on the only possible shared pair. All other site pairs are covered by their unique support or the forced check. This gives a joint solution.
+\end{proof}
+The same argument applies separately to any support sharing no site pair with another distinct support. In particular it handles all supports missing $z$ under \eqref{pivot}. Without the designated pair the bound is sharp. The rows $222,100,010,001$ violate the three-coordinate condition, while every proper restriction fits, even with the zero ancestor. For instance, after deleting a unit vector choose one remaining unit vector as the first anchor string. Without the anchor the unit vectors form a star.
+
+\section{Local constraints at the pivot}
+Work at a search node where every restriction to at most four individuals fits. Call a row with $z\in H_i$ a pivot row. Other rows, including any prescribed ancestor, are exterior in this section. The distinct sets $H_i\setminus\{z\}$ of pivot rows will be called petals. Distinct petals meet in at most one site. Assume there are pivot rows and their petals have empty intersection. Thus each nonpivot site is homozygous in some pivot row. These homozygous calls must agree at that site, since two contrary calls force all four gametes with $z$. Recode them to zero, flipping the same column throughout the matrix if necessary.
+
+A pivot row chooses a bit $c_x$ at each site $x$ in its petal, namely the bit at $z$ on the string carrying 1 at $x$. This color is shared across all such rows by the diagonal test. For each petal $H$, each exterior row has fixed projected profiles on $H$, with a fixed bit $b$ at $z$. A profile hits $x$ if it has a 1 there. A hit forces $c_x=b$ whenever there is a pivot row containing $x$ and one missing it. Indeed the latter supplies both $z$ bits with $x=0$. Opposite exterior requests at a site in a petal are therefore impossible by the local tests.
+
+Mark as shared the sites of $H$ in another distinct petal at this node. The remaining sites are private. Keep these marks fixed during the signed graph computation, even if some rows are removed. For each shared $x$ a pivot row in another petal supplies the unit vector at $x$ on $H$ as well as zero.
+\begin{lemma}\label{local}
+The following properties hold at the node and for any subcollection of its exterior profiles.
+\begin{enumerate}
+\item Each petal has at most two marked sites. No profile hits both marked sites. If there are two, every profile hitting the petal hits one of them.
+\item For a marked $x$ and any other $y$ in the petal, if any profile hits both, then every profile hitting $y$ hits $x$.
+\item If $x$ is the only marked site, all profiles hitting the petal but missing $x$ carry the same $z$ bit.
+\item On a private pair $x,y$, exterior profiles giving $10$ and $01$ respectively carry different $z$ bits.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A pivot owner of $H$ and unit witnesses for three marked sites force pairwise different colors, impossible. The same argument applies to two marked sites and a profile missing both but hitting a third. A joint hit on two marked sites completes the four gametes together with their unit witnesses. For the second assertion use the zero and unit profiles from the witness for $x$, a joint hit and the profile giving $01$.
+
+For the third assertion include the owner, the unit witness for $x$ and the owners of the two requests. Each hit on another site $y$ pins its color by the unit witness, which misses $y$. Patterns $10$ and $01$ on $x,y$ force $c_x$ to be opposite that pin. For the last assertion use the owner, any pivot row of another petal and both exterior owners. The other petal misses both private sites and allows both pins. The displayed patterns force different colors. Each argument uses at most four rows.
+\end{proof}
+
+\section{The signed graph}
+Use a protected reference vertex colored zero, protected site vertices for all sites occurring in petals, and a vertex for every row. Only individual vertices can be deleted. Edges specify equality or inequality.
+\begin{itemize}
+\item Fix each exterior row vertex to its $z$ bit relative to the reference. Join it by equality to every site it hits in any projected profile.
+\item In a petal with two marked sites, join each pivot owner by equality to one site and inequality to the other.
+\item For a petal with just one marked site $x$, join each pivot owner by inequality to $x$. Join that owner by equality to each exterior row with a profile hitting the petal but missing $x$.
+\end{itemize}
+A pivot owner of an unmarked petal needs no edges. An ancestor vertex is protected. Complementing a whole coloring permits the reference normalization.
+
+\begin{lemma}\label{reduce}
+If the graph after a set of individual deletions is colorable, the surviving matrix fits. The converse holds whenever the surviving pivot rows have petals with empty intersection and at least one pivot row remains.
+\end{lemma}
+\begin{proof}
+In a surviving petal $H$ call a site live if another surviving distinct petal contains it or a surviving exterior profile hits it. On a pair $x,y$ in $H$, the owner contributes a diagonal of parity $c_x\xor c_y$. All other projections come from exterior profiles, zero and unit profiles of other petals. Subject to the pins, the precise remaining requirement is
+\begin{equation}\label{live}
+ \text{live sites with no joint exterior hit must receive distinct colors.}
+\end{equation}
+Indeed, if both are live with no joint hit then $10$ and $01$ occur and $11$ is absent outside the owners. An inactive site has no outside 1, leaving either diagonal possible. A joint hit pins both sites alike. In that case $10$ and $01$ cannot both occur. For a marked site this follows from Lemma~\ref{local}(1,2), and for two private sites from the contrary pins required by part 4. This reasoning permits including zero among the outside profiles even when it was absent.
+
+From a graph coloring, use the site colors in all surviving pivot rows. Pins hold even if some pivot witnesses have disappeared. For two private live sites without a joint hit, part 4 implies \eqref{live}. Two marked sites have opposite colors by their owner's edges. If $x$ is marked and $y$ private, a hit on $y$ missing $x$ either makes the inequality request via the owner or hits the other marked site by part 1. In both cases $c_y\ne c_x$. Thus \eqref{live} holds. On a pair $z,x$ the pins and common color leave a gamete absent. Pairs belonging to no surviving support pass the forced test by heredity, and the supports missing $z$ use the independent argument of Lemma~\ref{fixed}. This gives a simultaneous resolution.
+
+Conversely assume the stated survivor condition and take colors from a solution. Then each exterior request on a site still in a petal is realized. For sites absent from all remaining petals, assign any requested color, possible by the original local tests. On a petal with two marked sites, if both are live they are opposite. If one is inactive choose its color opposite the other, choosing either orientation if both are inactive. In a petal with one marked site $x$, a request hitting $y$ but missing $x$ precludes any joint hit by part 2. If $x$ is live then \eqref{live} makes its color opposite the request. If it is inactive we can set it opposite to all such requests by part 3. An inactive site is unpinned and belongs to just one surviving distinct petal. Hence the changes can be made independently, using the same values for duplicate owners. The owner vertices can be colored as prescribed.
+\end{proof}
+
+\section{Algorithm and analysis}
+\begin{proof}[Proof of Theorem~\ref{main}]
+In a general search, branch on a failing restriction of at most four individuals by deleting one of its members. Exhaustive search for such a restriction is polynomial. Return a resolution as soon as the current matrix fits. When no small obstruction remains and the pivot hypothesis of Section 3 holds, solve the signed vertex deletion problem of Section 4 on the remaining budget. On success recompute the strings by elimination. By Lemma~\ref{reduce} this covers every solution leaving pivot rows with empty petal intersection. If a solution deletes every pivot row, its deletion set also leaves a colorable graph since the exterior pins have no disagreement. If the current node has no pivot rows, Lemma~\ref{fixed} applies directly.
+
+Separately, for each $x\ne z$ and each phase on $z,x$, pay for deleting every pivot row missing $x$. Search on the other rows using the fixed-phase test of Section 2. The only possible pair shared by distinct supports is $z,x$ because the remaining pivot rows all contain $x$ and \eqref{pivot} holds. Thus the bounded search is complete by Lemma~\ref{fixed}. This covers a solution whose surviving pivot rows share some $x$, as well as deletion of every pivot row when there is another site. With at most one site every instance fits.
+
+For clarity, use iterative compression for the signed graph, following the odd cycle transversal method \cite{rsv,cygan}. First test the protected subgraph. Add deletable vertices successively. A deletion set for the previous prefix together with the new vertex gives a set $Y$ of size at most $b+1$ at budget $b$, with a fixed consistent base coloring outside $Y$. If necessary, guess for each member of $Y$ deletion or either color, rejecting excess deletions or inconsistent retained edges inside $Y$. A coloring on the surviving outside vertices differs from the base by a bit constant on each connected component. A retained edge from a guessed vertex $u$ to an outside vertex $v$ of sign $e$ requires the flip at $v$ to be its base color plus the guessed color and $e$, modulo two. Hence separate demands of opposite bits by deleting outside vertices. This equivalence holds in both directions by assigning a component its demanded flip or zero when unconstrained.
+
+Split each outside vertex into an input and output with capacity one between them for an individual and $b+1$ for a protected vertex. Represent adjacency in both directions from outputs to inputs with capacity $b+1$. Attach the source to inputs demanding zero and outputs demanding one to the sink at that capacity. A cut within budget corresponds precisely to a separating deletion set. Integral augmenting paths suffice, stopping after more flow than the remaining budget. This gives $O(3^b\operatorname{poly}(n,m))$ time per graph and polynomial space.
+
+At search depth $j$ the cost is bounded by $4^j3^{k-j}$ times a polynomial. Summing the geometric series and allowing the polynomially many initial guesses proves the bound. Use depth-first search and cap $k$ at $n$.
+\end{proof}
+
+\paragraph{Formal scope.}
+Lean checks the phase criterion for projected binary profiles, the farthest-pair argument, the local implications from sampled unit and exterior profiles, the signed reduction with inactive-site extension, the flip criterion for the separator and the deletion branch equivalence. In the local model the marks are fixed before deletions, the exterior profiles and other surviving petals refer to the survivors, and the unit witnesses in the sample test come from the original node. In the global model the site set can be common to all petals, with sites outside each petal inactive and unmarked there. The matrix interpretation, construction of the samples, graph and cut networks, tree interpretation, elimination algorithm and running time are manuscript arguments.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation (2003). \url{https://d-nb.info/973911271/34}.
+\bibitem{ehk} E. Eskin, E. Halperin and R. M. Karp. \href{https://doi.org/10.1142/S0219720003000174}{Efficient reconstruction of haplotype structure via perfect phylogeny}. Journal of Bioinformatics and Computational Biology (2003).
+\bibitem{elberfeld} M. Elberfeld. \href{https://arxiv.org/abs/0905.0602}{Perfect phylogeny haplotyping is complete for logspace} (2009).
+\bibitem{rsv} B. Reed, K. Smith and A. Vetta. \href{https://www.sciencedirect.com/science/article/abs/pii/S0167637703001482}{Finding odd cycle transversals}. Operations Research Letters (2004).
+\bibitem{cygan} M. Cygan et al. \href{https://www.mimuw.edu.pl/~malcin/book/parameterized-algorithms.pdf}{Parameterized Algorithms}. Springer (2015), Section 4.4.
+\end{thebibliography}
+\end{document}

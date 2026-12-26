@@ -1,26 +1,10 @@
-# A topology-and-transfer heuristic for General-DLT
+# Ranked species-tree and transfer search for General-DLT
 
-**Resolution of the heuristic request `gorecki2004.3`.** Given rooted binary gene trees, `search.py` returns one ranked species tree with a shared set of time-consistent transfer hypotheses and the sum of the minimum reconciliation costs on that graph. It optimizes the original objective within an explicitly bounded search, allowing moves of the species-tree backbone. No approximation factor or general global optimum is claimed. [Górecki, §3.6, Problem 1, and §6, p. 324](https://doi.org/10.1145/974614.974656)
+This heuristic searches rooted species backbones and shared time-consistent transfer decorations. Each evaluated graph receives an exact summed reconciliation score under the selected loss convention.
 
-The ranked binary tree gives its internal nodes successive ranks from root to tip in a deterministic preorder. All extant leaves lie below the last speciation. An open interval between consecutive ranks, including the interval from the last speciation to the leaves, is a slot. A transfer candidate names a slot and an ordered pair of distinct vertical branches crossing it. Subdivide each branch with its own new endpoint and give the two new vertices the same intermediate time. Use at most one transfer per slot. Vertical times then increase strictly, the endpoints of different transfers are distinct and their transfer times differ, as required by §3.2 (H1)–(H6). Transfers in the output use the IDs of the lower endpoints of the original vertical branches; `vertical_children` and `species_labels` identify those branches.
+- [Algorithm and correctness](docs/paper.md)
+- [Reference search](search.py)
+- [Independent finite checks](review.py)
+- [Lean alignment and verification scope](lean/palomar/RankedDLT/formalization.yaml)
 
-For a fixed topology evaluate the undecorated tree first. At depth $j$ extend each current candidate by every legal transfer using a free slot, deduplicate equal decorations, evaluate them, and retain the lowest-scoring $B$ candidates for the next depth. Record the best seen at *any* depth up to the transfer cap $R$. Allowing ties and temporary non-improvement inside the beam can expose improvements requiring more than one edge. For each gene family take the vertical subtree connecting its sampled species, retain a horizontal edge only if both endpoints are in that subtree, and suppress inessential unary nodes before scoring (§3.4.1). The fixed-graph dynamic program computes a separate minimum for each family. Thus families can use the shared hypotheses differently. The displayed-case and table-verified loss conventions are explained in the scorer package. [Fixed-graph scorer](../gorecki2004.4-leaf-occurrences/README.md)
-
-Start from the caterpillar on sorted taxon names. Evaluate every rooted nearest-neighbour interchange of the current backbone by running the decoration search again. Accept the best strict improvement and continue for up to the requested number of rounds. The search can return the initial tree or a different topology. The budgets and deterministic ranking restrict the search, in particular to one transfer per slot and one ranking per topology. They are options of this heuristic. The General-DLT instances themselves may have any valid transfer schedule. For $n$ species there are $O(n^3)$ possible one-edge additions per candidate, and $O(n)$ neighbouring backbones per round. Each fixed-graph score costs polynomial time in the total size of the input trees and the decorated host. With fixed beam, depth and round budgets the whole method is polynomial.
-
-## Prior approaches and evidence
-
-Fang's Hytree searches species topologies with a summed per-family reconciliation fitness, using crossover and mutation. Its individuals are trees in the General-SDLT model. Mykowiecka, Muszewska and Górecki insert horizontal edges on a supplied species-tree backbone, using transfer support from sampled trees. Here both the backbone and one shared explicit transfer set are candidates, and each candidate receives the original summed parsimony score. Searches of the local catalogue, answer packages and open and closed PRs for these three Górecki IDs found no earlier submission for General-DLT heuristics. [Fang, §§2.4.1–2.4.2, Algorithm 2.1](https://newtraell.cs.uchicago.edu/files/phd_paper/fangfang.pdf#page=33) · [Mykowiecka, §4.6, Algorithm 2](https://mimuw.edu.pl/media/uploads/doctorates/thesis-agnieszka-mykowiecka.pdf) · [BIBM article](https://doi.org/10.1109/BIBM.2018.8621558)
-
-Run from this directory:
-
-```sh
-python search.py example.json --transfers 2 --width 2 --rounds 2
-python verify.py
-```
-
-The optional `--costs` argument accepts exact decimal or rational duplication, loss and transfer weights in that order. The JSON output gives integral scores as numbers and other rational scores as fraction strings.
-
-The example has two gene trees $ab|c$ and one $bc|a$. The search returns the $ab|c$ backbone and one transfer, with total unit cost 1. This example's optimum is exactly 1: cost zero would force each complete, singly labelled gene tree to match the backbone without duplication, loss or transfer, contradicting their different rooted triples. The checks also exercise a topology move with transfers disabled, repeated leaves, and the species restriction for an incomplete family. They passed. The example establishes no empirical performance claim on larger problems.
-
-The original General-DLT objective is due to Paweł Górecki. The fixed-graph algorithm, Hytree and transfer-insertion precedents are credited above. Using the Formal Phylogenetics catalogue, OpenAI Codex developed and tested this joint search at the user's direction. No independent assessment has been recorded.
+From this directory run `python search.py example.json --transfers 2 --width 2 --rounds 2`, `python verify.py` and `python review.py`. The standalone archive preserves the search package and its sibling fixed-graph scorer. Run `lake build` from the search package's `lean/` directory.

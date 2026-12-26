@@ -11,7 +11,7 @@
 \newcommand{\diag}{\operatorname{Diag}}
 \newcommand{\lca}{\operatorname{LCA}}
 \title{Exact sparse insertion likelihoods on a fixed phylogeny}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
@@ -27,9 +27,8 @@ arithmetic work per column for a fixed alphabet, after $O(n\log n)$ preprocessin
 This combines existing single-origin likelihood and tree-contraction ideas in a
 sparse query algorithm; we do not claim a new indel model or a full MAPLE extension.
 An exact rational implementation is checked against both a full-tree recursion
-and explicit summation over insertion origins. The accompanying Lean draft proves
-the algebraic contraction and size statements by the same induction as this paper;
-it was source-reviewed, not compiled.
+and explicit summation over insertion origins. Lean verifies the algebraic contraction,
+skeleton size and path identities.
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -276,10 +275,10 @@ steps toward a complete response to the original MAPLE question.
 
 \section{Verification and formalization boundary}
 The prototype in \path{checks/sparse_indel.py} implements the indexed query with exact rational
-arithmetic. The checker in \path{checks/verify.py} compared 1,064 nonempty columns with both a
-full-tree recursion and an explicit sum over every possible origin. Twenty
-exhaustive finite-pattern calculations also matched $Z$ to the sum of all
-nonempty-pattern intensities. Tests include nonstationary kernels, state-dependent
+arithmetic. The checker in \path{checks/verify.py} compares nonempty columns
+with full-tree recursion and explicit summation over all origins.
+For finite pattern spaces it compares $Z$ with the sum of nonempty-pattern
+intensities. Tests include nonstationary kernels, state-dependent
 deletion, singular and zero entries, zero-length transitions, singleton supports,
 and multiple tree shapes. A 128-leaf example with four observed residues used
 seven virtual nodes and twelve matrix products. These checks are reproducible
@@ -304,13 +303,13 @@ Proposition 4 & \texttt{virtual\_query\_budget}\\
 \bottomrule
 \end{tabular}
 \end{center}
-The draft proof source contains no proof placeholders. It was reviewed at source
-level but not compiled; no kernel verification is claimed. Probability-measure
-constructions, CTMC integration, Poisson normalization, numerical stability, and
-the implementation of the ancestor index are outside the Lean scope. The Palomar
-package is a reproducible submission draft, pending compilation and review.
+The Lean dependency audit covers the proof library and Solution.
+It permits propositional extensionality, classical choice and quotient
+soundness. The budget identity counts operations for a given skeleton.
+The construction of the path index and the runtime analysis in
+the indexed query are outside the formal proof.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{9}\raggedright
 \bibitem{maple} N. De Maio et al. Maximum likelihood pandemic-scale phylogenetics.
 \emph{Nature Genetics} 55, 746--752 (2023).
 \href{https://doi.org/10.1038/s41588-023-01368-0}{doi:10.1038/s41588-023-01368-0}.

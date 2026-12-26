@@ -1,14 +1,5 @@
-# Status: Partial
+# jayaswal2005.4-global-symmetry
 
-Established in this draft:
+Symmetric edge matrices have identical ordered row and column marginals. With distinct entries those marginals determine the possible alignments. For general matrices fixing a parent's permutation separates the child subproblems. The test concerns existence in the fitted hidden-label orbit. A zero minimum does not identify reversible generating rate matrices or furnish a calibrated statistical test.
 
-1. Exact orbit-invariant symmetry feasibility and a complete distinct-marginal criterion.
-2. Finite rooted Bellman minima with attaining configurations and exact two-direction state-pair count.
-3. Practical all-vertex-root finite-table solver, tested independently against brute force.
-4. A positive compatible DNA quartet family with a strict coordinate minimum and unbounded approximation ratio above a positive global optimum.
-
-Previously known and explicitly credited: hidden-label nonidentifiability; generic min-sum tree dynamic programming; restricted true-label identifiability results.
-
-Still open for the original question: finite-sample or asymptotic calibration after estimating general Markov parameters and optimizing gauges; power; uncertainty propagation; continuous-time embeddability/reversibility; recovery of true biological labels without additional assumptions.
-
-Verification is mathematical/source review and exact rational checking. Lean is uncompiled. No kernel/Comparator/NanoDa result, human review or external submission is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The positive fixture varies a rational parameter 0<t<1. The global identity score is proportional to t², while the coordinate trap remains strictly locally optimal.

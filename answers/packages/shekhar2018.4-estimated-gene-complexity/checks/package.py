@@ -21,7 +21,7 @@ def main():
     manifest = {
         "question": "shekhar2018.4",
         "status": "Partial",
-        "verification": "source-reviewed Lean draft; uncompiled",
+        "verification": "See README.md for the verified scope.",
         "files": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                   for p in paths},
     }

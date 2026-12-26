@@ -96,7 +96,7 @@ theorem power_crossing_formula {m : ℕ} (i j : Fin m) (hij : i < j) :
     ring
   unfold pairTime crossing
   rw [hden]
-  field_simp [hd, hn] <;> ring
+  field_simp [hd, hn]
 
 /-- Every inverted pair is a distinct isolated event in the explicit family. -/
 theorem power_crossings_injective (m : ℕ) :

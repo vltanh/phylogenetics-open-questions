@@ -238,7 +238,7 @@ def main():
     check(witness, module.compose(witness)["joined"], tuple("abcd"))
     report = {"status": "pass", "counts": dict(sorted(counts.items())),
               "oracle": "explicit parent-pointer species-tree LCA", "seed": 20052014,
-              "lean_compiled": False}
+    }
     (ROOT / "checks/results.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

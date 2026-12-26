@@ -1,5 +1,7 @@
 import BoundedCFN.Defs
 
+noncomputable section
+
 /-! Independent statements, with intentional challenge proof holes only. -/
 namespace BoundedCFNChallenge
 open BoundedCFN

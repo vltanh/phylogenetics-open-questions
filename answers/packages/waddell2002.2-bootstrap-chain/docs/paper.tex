@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\title{Bootstrap support from a single chain on cached tree likelihoods}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct one reversible chain that resamples sites while maintaining a cheap exact conditional distribution on a finite list of candidate trees with fixed site log likelihoods. A block refresh changes the scores in arithmetic time proportional to the number of refreshed sites times the number of candidates. The marginal is the bagged power posterior, with an exact cold limit equal to the resampling estimated log likelihoods (RELL) winner distribution under the stated tie convention. A spectral formula quantifies the dependence from partial refresh. A binary-state quartet gives a uniform positive lower bound on the error of any nonnegative likelihood power on the unresampled alignment and shows that direct pairwise bootstrap acceptance can yield a nonreversible chain with a different stationary law.
+\end{abstract}
+
+\section{Question, target and scope}
+Waddell, Kishino and Ota \cite[\S3.3, pp.~87--89]{wko} propose sampling tree support in one chain with an acceptance rule that incorporates empirical site variability. They suggest using the Kishino--Hasegawa statistic for worse trees, rescaling likelihood differences, or changing the resampled characters within the chain. Their discussion also averages over datasets with the original alignment appended to a resample. Huggins and Miller \cite[Eq.~(2), Theorems 3.1--3.2 and \S5]{hm}, building on \cite{wko,douady}, analyze averaging posterior probabilities over bootstrap alignments, including an application that runs full inference on each replicate. They also discuss shorter chains initialized by a single full-data chain in a separate parameter-inference study \cite[Appendix A.2]{param}. We target an exactly normalized bootstrap mixture on fixed scores, as in RELL \cite{rell}, and characterize the effect of changing a subset of the resampled characters.
+
+Let \(n\ge1\) be the alignment length and \(K\ge1\) the number of fitted candidate trees. Let \(\ell_{ji}\in\mathbb R\) be the log likelihood of site \(i\) on tree \(j\) at its fixed parameters. Let \(b_j\in\mathbb R\) be an optional fixed score, and \(\rho_j>0\) be prior weights. For a bootstrap sample of size \(m\ge1\), let \(W=(W_1,\dots,W_m)\) be an ordered vector of iid uniform indices from \([n]\), with law \(\mu\). Set
+\[
+ S_j(w)=b_j+\sum_{h=1}^m \ell_{j,w_h},
+ \qquad
+ \pi_\beta(j\mid w)=\frac{\rho_j e^{\beta S_j(w)}}{\sum_{k=1}^K\rho_k e^{\beta S_k(w)}}\quad(0\le\beta<\infty).
+\]
+Using \(b_j=0\) and \(\beta=1\) averages the ordinary conditional posterior for the cached table. Taking \(b_j=\sum_i\ell_{ji}\) includes the original alignment with every resample. Neither definition reoptimizes branch lengths. The RELL target \(\pi_\infty(\cdot\mid w)\) chooses a maximizing \(j\), with probabilities proportional to \(\rho_j\) among maximizers. With equal prior weights this selects uniformly among tied winners.
+
+\section{One chain and its dependence}
+Choose an integer \(r\) between 1 and \(m\). A transition selects a uniformly random subset of \(r\) distinct bootstrap positions, replaces their indices by fresh independent uniform indices, and resamples the tree from \(\pi_\beta(\cdot\mid W')\) on the updated vector \(W'\). A clade summary can instead use its conditional probability under \(\pi_\beta(\cdot\mid W')\).
+
+\begin{theorem}[Exact stationary target]\label{thm:chain}
+For \(0\le\beta\le\infty\), the chain is reversible with respect to \(\mu(w)\pi_\beta(j\mid w)\), and converges from any state to this distribution. If \(W\) starts under \(\mu\) and the first tree is sampled conditionally, all samples have the target marginal. From an arbitrary starting joint state the distance from stationarity after \(t\ge1\) transitions is at most \(m(1-r/m)^t\). Once the scores have been initialized, a transition uses \(O(rK+K+r)\) arithmetic and stored-score operations, in addition to drawing the refresh subset and fresh indices.
+\end{theorem}
+\begin{proof}
+For each choice of positions, the index transition leaves the other positions fixed and replaces the chosen positions by independent uniforms. It is symmetric in its two index vectors and reversible under \(\mu\). Writing its mixture as \(Q(w,w')\), the joint detailed-balance expression factors as
+\[
+ \mu(w)Q(w,w')\pi_\beta(j\mid w)\pi_\beta(j'\mid w').
+\]
+It is symmetric on interchanging the two joint states. For the bound, use the same subsets and replacement values in a copy started at stationarity. The index vectors coalesce when all positions have been refreshed, and common conditional randomness then couples the tree draws. The union bound gives \(m(1-r/m)^t\). The computation replaces \(S_j\) by \(S_j+\sum_{h\in R}(\ell_{j,W'_h}-\ell_{j,W_h})\) for each \(j\), then evaluates the conditional probabilities or selects among winners in one pass.
+\end{proof}
+
+There is also a conditional acceptance variant. At fixed \(j\), propose the same index refresh and use acceptance \(\min\{1,\pi_\beta(j\mid w')/\pi_\beta(j\mid w)\}\) when the current state has positive target mass. Alternate with any kernel on tree indices that preserves \(\pi_\beta(\cdot\mid w)\). This preserves the joint target by conditional detailed balance. In the finite case its score ratio contains the factor \(Z_\beta(w)/Z_\beta(w')\) with \(Z_\beta(w)=\sum_k\rho_k e^{\beta S_k(w)}\). Omitting that factor in the joint acceptance instead preserves the unnormalized joint weights \(\mu(w)\rho_j e^{\beta S_j(w)}\), which give the index vector mass proportional to \(\mu(w)Z_\beta(w)\). These are different sampling laws unless all normalizers agree.
+
+For any real function \(g\) of the index vector, write its product-space decomposition as
+\[
+ g_A=\sum_{B\subseteq A}(-1)^{|A|-|B|}\E[g(W)\mid W_B],
+ \qquad g=\sum_{A\subseteq[m]}g_A.
+\]
+This includes functions \(g(w)=\sum_j\pi_\beta(j\mid w)h(j)\) where \(h\) records a clade. Put \(\theta_d=\binom{m-d}{r}/\binom mr\), with a zero numerator if \(r>m-d\).
+
+\begin{theorem}[Exact autocovariance]\label{thm:spectrum}
+Under the stationary index chain, for every \(t\ge0\),
+\[
+ \operatorname{Cov}(g(W_0),g(W_t))=\sum_{\varnothing\ne A\subseteq[m]}\theta_{|A|}^{\,t}\E[g_A^2].
+\]
+The asymptotic variance multiplier relative to independent replicates at component \(A\) is \((1+\theta_{|A|})/(1-\theta_{|A|})\). In particular the variance of a mean of \(L\ge1\) observations is at most \((2m/r-1)\operatorname{Var}(g)/L\). Every nonzero first-order component attains the bound on the asymptotic multiplier.
+\end{theorem}
+\begin{proof}
+For \(h\in A\), integrating \(g_A\) over coordinate \(h\) gives zero by cancellation of paired terms in the defining sum. The components are orthogonal since for distinct \(A,B\) one set contains a coordinate the other lacks. For a fixed refresh subset, conditional expectation of \(g_A\) is zero if a position in \(A\) is replaced and is unchanged otherwise. Its eigenvalue is thus \(\theta_{|A|}\). The covariance formula follows by expansion in this orthogonal decomposition. For a mean of \(L\) stationary values, each eigenspace contributes \(\E[g_A^2](1+2\sum_{t=1}^{L-1}(1-t/L)\theta_{|A|}^t)/L\). Summing the full geometric series gives the multiplier, bounded by \(2m/r-1\) since \(0\le\theta_d\le\theta_1=1-r/m\) for \(d\ge1\).
+\end{proof}
+
+\section{Calibration to the RELL target}
+Write \(\bar\pi_\beta=\E_\mu\pi_\beta(\cdot\mid W)\). For each vector \(w\), let \(G(w)\) be the set of score maximizers. The gap \(\Delta(w)\) is the score difference between the best and the best nonmaximizer, or \(+\infty\) if all candidates tie. Let \(\rho_\Sigma=\sum_j\rho_j\) and \(\rho_{\min}=\min_j\rho_j\).
+
+\begin{theorem}[Cold-limit error]\label{thm:cold}
+For any \(\delta>0\) and finite \(\beta\ge0\),
+\[
+ \TV(\bar\pi_\beta,\bar\pi_\infty)
+ \le \mu(\Delta<\delta)+ (\rho_\Sigma/\rho_{\min}-1)e^{-\beta\delta}.
+\]
+In particular the marginal tends to the RELL winner distribution as \(\beta\to\infty\) for equal prior weights, even when scores tie.
+\end{theorem}
+\begin{proof}
+Conditionally on \(w\), the distribution of \(\pi_\beta\) restricted to \(G(w)\) equals \(\pi_\infty\). The conditional distance is the mass outside \(G(w)\). For \(\Delta(w)\ge\delta\) this mass is bounded by \(e^{-\beta\delta}\) times the ratio of the total weight outside \(G(w)\) to that inside. The other vectors contribute at most their probability. Convexity of total variation under mixing gives the inequality. The finite sample space has a positive minimum finite gap whenever it has any finite gaps, so a positive \(\delta\) can eliminate the first term.
+\end{proof}
+
+\section{A quartet obstruction to direct rescaling or acceptance}
+Consider the stationary binary symmetric channel with edge fidelity \(a\in(0,1)\), so a child copies its parent's state with probability \((1+a)/2\). Take each of three candidates at the specified parameters. In the table, each split lists its paired taxa in the order used for the four pendant fidelities. The fifth fidelity is internal. Summing over the two internal states with uniform root gives the following likelihoods for two observed columns.
+\[
+\begin{array}{cclrr}
+ &\text{split}&\text{fidelities}&P(0001)&P(0010)\\\hline
+ A&12\mid34&(1/5,4/5,1/5,1/10,4/5)&1521/20000&1321/20000\\
+ B&13\mid24&(1/5,9/10,7/10,3/10,1/2)&5761/80000&3211/80000\\
+ C&14\mid23&(4/5,4/5,3/5,2/5,7/10)&279/10000&919/10000
+\end{array}
+\]
+
+\begin{proposition}[Power and pairwise limits on this quartet]\label{thm:example}
+With equal priors, the RELL bootstrap winner law for two sampled columns is \((3/4,0,1/4)\) on \((A,B,C)\). Every nonnegative power of the unresampled likelihood has distance at least \(1/8\) from this law. A chain with symmetric uniform proposals to the other two trees, accepting all observed improvements and accepting a worse tree with the probability it wins the pairwise two-column bootstrap, has stationary law \((4/5,4/45,1/9)\) and is nonreversible.
+\end{proposition}
+\begin{proof}
+The full-data product ranks \(A>B>C\). Tree \(A\) exceeds \(B\) at either observed column, and \(C\) wins the three-tree comparison only when the second column is sampled twice. Every unresampled nonnegative likelihood power puts at least as much mass on \(B\) as on \(C\), so the sum of their absolute errors relative to \((0,1/4)\) is at least \(1/4\). For the local rule, the \(A\) to \(B\) acceptance is zero while the reverse acceptance is one. A proposal from \(A\) or \(B\) to \(C\) is accepted when the second column is sampled twice. The transition matrix is
+\[
+ \begin{pmatrix}7/8&0&1/8\\1/2&3/8&1/8\\1/2&1/2&0\end{pmatrix}.
+\]
+The claimed strictly positive invariant row follows by multiplication. The chain is irreducible, and the asymmetric support on the \(A,B\) edge violates detailed balance. This example addresses the particular pairwise acceptance rule above, not every function of a KH statistic.
+\end{proof}
+
+In general a symmetric-proposal rule that always accepts an increase, with reverse acceptance \(a_{vu}>0\) when \(v\) is better than \(u\), is reversible for a positive distribution only if the ratios multiply along cycles. For three ordered candidates this requires \(a_{31}=a_{32}a_{21}\), by multiplying the two intermediate detailed-balance equations. A common exponential dependence on score differences satisfies this condition, but it enforces the ordering used in Proposition~\ref{thm:example}. Matching each pairwise acceptance in isolation therefore does not ensure a joint calibration.
+
+The joint bootstrap chain makes the desired support explicit for a finite candidate table. The spectral calculation accounts for its dependent output. Any savings in arithmetic per transition need to be evaluated together with this dependence and the cost of fitting the candidates. Extending the same accuracy and computational guarantees to a full topology search with reoptimized parameters on each resample remains open.
+
+\begin{thebibliography}{9}
+\bibitem{wko} P. J. Waddell, H. Kishino and R. Ota. Very fast algorithms for evaluating the stability of ML and Bayesian phylogenetic trees from sequence data. \emph{Genome Informatics} 13 (2002), 82--92. \href{https://doi.org/10.11234/gi1990.13.82}{DOI}.
+\bibitem{rell} H. Kishino, T. Miyata and M. Hasegawa. Maximum likelihood inference of protein phylogeny and the origin of chloroplasts. \emph{J. Mol. Evol.} 31 (1990), 151--160. \href{https://doi.org/10.1007/BF02109483}{DOI}.
+\bibitem{douady} C. J. Douady, F. Delsuc, Y. Boucher, W. F. Doolittle and E. J. P. Douzery. Comparison of Bayesian and maximum likelihood bootstrap measures of phylogenetic reliability. \emph{Mol. Biol. Evol.} 20 (2003), 248--254. \href{https://academic.oup.com/mbe/article/20/2/248/1003367}{Publisher}.
+\bibitem{hm} J. H. Huggins and J. W. Miller. Reproducible model selection using bagged posteriors. \emph{Bayesian Analysis} 18 (2023), 79--104. \href{https://doi.org/10.1214/21-BA1301}{DOI}.
+\bibitem{param} J. H. Huggins and J. W. Miller. Reproducible parameter inference using bagged posteriors. \emph{Electron. J. Stat.} 18 (2024), 1549--1585. \href{https://doi.org/10.1214/24-EJS2237}{DOI}.
+\end{thebibliography}
+\noindent\textbf{Attribution.} Peter J. Waddell, Hirohisa Kishino and Rissa Ota posed the question. OpenAI Codex developed the draft, verification code and Lean statements under The-Anh Vu-Le's research direction. The Lean draft identifies its unfinished proofs.
+\end{document}

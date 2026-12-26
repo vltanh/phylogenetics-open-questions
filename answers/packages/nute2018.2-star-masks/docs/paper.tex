@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{Which coverage patterns preserve STAR?}
+\author{Draft for \texttt{nute2018.2}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For an exchangeable sample of taxa from at least five species, ordinary
+available-pair STAR is universally consistent for the unrooted tree
+exactly when complete loci have positive probability and every incomplete
+locus has at most two taxa almost surely. We characterize additive depth
+rules for rooted UPGMA at fixed species count. Under arbitrary coverage
+independent of the genealogy we derive a correction by inclusion and
+exclusion, its coverage requirement and a sharp lower bound on the
+magnitude of complete-locus weights.
+\end{abstract}
+
+\section{Setting}
+Nute et al.\ \cite[pp.~6, 7 and 13]{n} ask whether Type 2 methods,
+including STAR, tolerate independent deletion. A summary for a tuple
+is Type 2 if it can change on deletion outside that tuple. Consider
+a rooted binary species tree on $n\ge3$ taxa with positive finite
+internal lengths. Gene trees are correctly rooted and drawn under the
+multispecies coalescent with one lineage per species. At each independent
+identically distributed locus, a random mask retains some subset of
+the taxa independently of the genealogy. Assume all pairs have positive
+inclusion probabilities. The first results assume exchangeability of
+the mask, meaning a uniform subset given its size $K$. This includes
+independent common retention with $0<p<1$.
+
+Restrict the rooted tree and suppress unary vertices. For pair $i,j$
+use only loci covering the pair. Ordinary STAR uses $K$ minus the
+depth of the pair's most recent common ancestor, in half-distance
+units. The companion study \cite{d} gives the minimal five-taxon
+counterexample for independent retention and analyzes fixed weights
+across tree sizes. Here $n$ is fixed. On the full path to the pair
+ancestor, each strict ancestor has a side block of leaves $B$ off
+the path. Write $U$ for all taxa other than the pair, $M\subseteq U$
+for those observed besides the pair and $R=B\cap M$. An ancestor
+contributes one to ordinary restricted depth exactly when $R$ is
+nonempty. A weighted rule adds $w_M(R)$ per block, where
+$w_M(\varnothing)=0$. These inputs are observable for each surviving
+block. Masks and weights in this notation are conditional on observing
+the pair. The weighted dissimilarity is a root number minus the sum.
+For exchangeable masks take the root number $K$ or a common constant.
+For general masks use a common constant.
+
+Across loci, numerator and denominator sample means converge almost
+surely to their expectations for every pair, and the denominator limit
+is positive. Thus the observed averages converge simultaneously to
+the corresponding conditional means. The expected root term is common
+to all pairs under the stated conventions. We subtract it in population
+calculations. Positive scaling and common shifts preserve the joins of
+neighbor joining (NJ) and UPGMA \cite[Section 1]{d}.
+
+\section{Consistency at fixed size}
+For exchangeable masks assume $w_M(R)$ depends only on $|M|,|R|$,
+with the same rule for all pairs. For the conditional mass $P(M)$,
+\[
+ G(B)=\sum_{M\subseteq U} P(M)w_M(B\cap M)=g(|B|).
+\]
+
+\begin{theorem}\label{root}
+If $g(1)>0$, the rule with UPGMA is consistent for the rooted topology
+on every such species tree of size $n$ exactly when $g$ is constant on
+$1,\ldots,n-2$. In that case NJ is consistent for the unrooted tree.
+\end{theorem}
+\begin{proof}
+Constancy makes the conditional mean depth given the full gene tree a
+positive multiple of its ordinary full depth. Use complete-data STAR
+consistency and strict ultrametric fit \cite[Theorem 3.2 and Corollary
+3.3]{a}.
+
+For necessity suppose $y=g(m)\ne x=g(1)$, $2\le m\le n-2$.
+Take singleton taxa $A,B$, a clade $C$ of size $m$, and, if there
+are leftover leaves, an outgroup clade $O$ containing all of them.
+Use the ingroup $((A,C),B)$ when $y>x$ and $((A,B),C)$ when $y<x$.
+Give $C$, the outgroup when present, and the ingroup when below
+the root long stems. The edge immediately above the first ingroup pair
+is short. Use any fixed positive binary crowns. In the ideal experiment
+each long stem achieves complete coalescence, and there is no short-edge
+merger. The ingroup lineages merge exchangeably, as in \cite[Section 3]{d}.
+Put $z=g(|O|)$ when present and zero otherwise. Centered distances are
+\[
+ a=d_{AB}=-(z+y/3),\qquad u_i=d_{Ai}=-(z+x/3),\quad i\in C .
+\]
+Only when the pair's two groups merge first does the third group
+contribute a side block. For $y>x$, $AB$ is closer than $AC$ even
+after averaging over $C$. For $y<x$, $AB$ loses to each $Ai$ and
+hence to every cluster average of them. While more than one ingroup
+cluster remains, no join to $O$ can be correct. Internal joins of
+$C$ and $O$ cannot avoid the required first join between ingroup
+groups. Its strict defeat precludes the true rooted tree.
+This comparison needs no sign condition on $z$.
+
+In either case entry errors below $|y-x|/6$ preserve the comparison.
+The expected time to coalesce from any finite number of lineages is
+below two in coalescent units. Each long stem fails with probability
+at most two divided by its length, and conditional on previous
+success the short-edge merger probability is at most its length.
+A coupling using identical masks and coalescent draws thus fails
+with arbitrarily small probability, including conditional on any pair.
+All scores are bounded for fixed $n$ and fixed weights. Consequently
+finite positive lengths suffice and the exclusion holds almost surely
+eventually.
+\end{proof}
+
+\begin{theorem}\label{ordinary}
+Let $n\ge5$. Under exchangeable retention, ordinary STAR with NJ or
+UPGMA is universally consistent for the unrooted tree if and only if
+$\Pr(K=n)>0$ and $\Pr(3\le K<n)=0$.
+\end{theorem}
+\begin{proof}
+Here $g(|B|)=\Pr(M\cap B\ne\varnothing)$ conditionally on the pair.
+With only complete or pair observations contributing, this is constant
+on nonempty blocks and positive if complete observations occur.
+If all observed loci have size at most two, their distribution contains
+no tree information.
+
+Otherwise some proper nonempty $M\subset U$ has positive mass.
+Choose $i\in U\setminus M$ and $j\in M$. Since $|U|\ge3$, one can
+remove a third element to form $B\subset U$ containing $i,j$ with
+$|B|=n-3$. Hitting $B$ is strictly more probable than hitting
+$\{i\}$, witnessed by $M$. Thus $y=g(n-3)>x=g(1)>0$.
+Take $m=n-3$ in the preceding construction, so $O$ is a singleton.
+The true group split is $AC|BO$. As long as joins occur within $C$,
+write $u_i=d_{Ai}$, $v_i=d_{Oi}$ for the active $C$ labels and
+$o=d_{BO}$. Initially $v_i=o=0$ in the ideal matrix. Direct subtraction
+of the NJ row sums gives
+\[
+ Q(B,O)-Q(A,B)=\sum_i(o-a+u_i-v_i).
+\]
+Each summand starts at $(y-x)/3>0$ and a reduction replaces the
+merged summands by their arithmetic mean. Therefore $BO$ cannot
+win. For UPGMA $a<o$ and $a<u_i$ persist by averaging. Before the
+last quartet the only correct cherry outside $C$ is $BO$. At that
+quartet $AC$ is possible as well, but it ties $BO$ in NJ score and
+loses to $AB$ in UPGMA. Errors below $(y-x)/12$ preserve these
+strict exclusions. The finite-length and convergence arguments above
+apply. Positive probability of an intermediate size gives the
+required conditional mask by exchangeability. This covers independent
+common retention in particular.
+\end{proof}
+
+\section{Arbitrary masks and an exact correction}
+Drop exchangeability. Fix a pair and let $\pi(S)=\Pr(S\subseteq M)$
+under the conditional law. For $S\subseteq U$ write
+\[
+ A_S(f)=\sum_{B\subseteq S}(-1)^{|B|} f(B).
+\]
+These contrasts determine $f$ inductively by size since the coefficient
+of $f(S)$ is a sign. A function unchanged on insertion of one element
+of $S$ has zero contrast, by pairing subsets. Thus
+\[
+ A_S(G)=\sum_{M\supseteq S}P(M)A_S(w_M).
+ \tag{1}
+\]
+Indeed the mask contribution vanishes from the contrast when any
+element of $S$ is missing. The target $h(B)=\mathbf{1}_{B\ne\varnothing}$
+has contrast $-1$ for every nonempty $S$.
+
+\begin{theorem}\label{coverage}
+Weights with $G=h$ exist exactly when $q=P(U)>0$. In that case
+the unique choice using only the visible block $R$ for the given pair
+is
+\[
+ w(R)=\sum_{\varnothing\ne S\subseteq R}
+          \frac{(-1)^{|S|+1}}{\pi(S)}.
+ \tag{2}
+\]
+\end{theorem}
+\begin{proof}
+At $S=U$, equation (1) requires $q A_U(w_U)=-1$.
+Conversely $\pi(S)\ge q$ so every term in (2) is defined. When
+$R=B\cap M$, a term indexed by $S\subseteq B$ appears with
+probability $\pi(S)$. The expected sum is $h(B)$ by the binomial
+theorem. In the block-only system the coefficient of $w(B)$ in
+$G(B)$ is $\pi(B)>0$ and all other terms have smaller arguments.
+This proves uniqueness on subsets of $U$.
+\end{proof}
+
+The condition $q>0$ means precisely that the full locus occurs with
+positive probability. Under exchangeability (2) depends only on $|R|$.
+Combined with Theorem~\ref{root}, this shows that no additive rule of
+that theorem, even using total retained size, is universally consistent
+for rooted UPGMA without complete coverage. Indeed rescale by $g(1)$
+to get $G=h$. This converse for rooted UPGMA assumes the stated size
+symmetry. For arbitrary masks (2) still gives consistency of both
+decoders by the full-data argument, using a common fixed root number.
+Under independent retention at taxon probabilities $p_i>0$, (2)
+factors as $1-\prod_{i\in R}(1-1/p_i)$. Common retention gives the
+weights in \cite{d}. Empirical conditional inclusion frequencies
+can replace positive probabilities. The strong law gives joint almost
+sure convergence for the finitely many subsets, so the maximum score
+perturbation per pair tends to zero. One can use any interim convention
+for unsampled denominators.
+
+\section{A sharp cost on complete observations}
+\begin{theorem}
+Set $u=|U|\ge1$. Every correction satisfying $G=h$ obeys
+\[
+ \max_{\varnothing\ne B\subseteq U}|w_U(B)|
+ \ \ge\ t=\frac{1}{q(2^u-1)} .
+\]
+If every mask has positive probability, this bound is attained, even
+within the size-dependent class when the mask law is exchangeable.
+\end{theorem}
+\begin{proof}
+Apply the triangle inequality to $q A_U(w_U)=-1$ and use
+$w_U(\varnothing)=0$. For equality assign
+$w_U(B)=(-1)^{|B|+1}t$ at every nonempty $B$.
+For proper nonempty masks $M$, set all weights zero except
+\[
+ w_M(M)=\frac{(-1)^{|M|}}{P(M)}
+          \big[-1+q(2^{|M|}-1)t\big].
+\]
+Give empty arguments zero weight. For nonempty $S$ the contribution
+of $U$ to (1) is $-q(2^{|S|}-1)t$. If $S$ is proper, the only other
+possible contribution comes from $M=S$, giving exactly the remainder
+needed for $-1$. For $S=U$ the complete term suffices. At the empty
+set both responses vanish. Contrast injectivity proves the claim.
+\end{proof}
+
+This optimizes the largest absolute weight on a complete observation
+only. Rare incomplete masks can incur large weights. For some block
+the second moment is at least $q t^2$, by the complete event alone.
+
+\section{Recovery with only triple coverage}
+The obstruction in Theorem~\ref{coverage} concerns unbiased contributions
+per full side block. For contrast, assume every triple has positive
+coverage and no dependence on genealogy. The rooted triple principle
+of $R^*$ consensus \cite{r} and the rooted triple metrization of
+Rhodes \cite{rh} give a consistent alternative. For each pair compute
+\[
+ 2+\#\{k\in U:\widehat T_{ij|k}<1/3\},
+\]
+where $\widehat T_{ij|k}$ is sister frequency among loci with that
+triple. Its pair summary is Type 2 since removing an outside taxon
+can reduce the count. For an induced species triple with internal
+length $s>0$, the true sister probability is $1-2e^{-s}/3$ and
+each other probability is $e^{-s}/3$. All threshold classifications
+therefore hold almost surely eventually. The counted taxa are exactly
+those other descendants of the species ancestor of $i,j$, since
+each lies on the side of one of the two leaves. The score is then
+the size of the smallest species clade containing the pair, a strict
+ultrametric determining the rooted topology. This works even under
+uniform sampling of triples alone. At independent common retention,
+both the negative STAR result and the positive corrections apply.
+Type 2 membership alone cannot decide consistency.
+
+\section{Verification scope}
+The Lean development proves the mask and contrast identities, existence
+and uniqueness statements of Theorem~\ref{coverage}, the bound and
+attainment equations, the strict growth witness, the join inequalities
+and the threshold count from the clade membership conditions. The tree
+constructions, coupling, interpretation of the coalescent probabilities,
+complete-data result, convergence argument and assembly of the topology
+claims are mathematical arguments here and in the references. The
+companion proof gives the NJ score subtraction and available-pair
+strong law. The executable checks enumerate finite examples separately.
+
+\begin{thebibliography}{9}
+\bibitem{n} M. Nute, J. Chou, E. K. Molloy and T. Warnow.
+\href{https://doi.org/10.1186/s12864-018-4619-8}{The performance of
+coalescent-based species tree estimation methods under models of missing data}.
+BMC Genomics, 2018.
+\bibitem{d} \href{https://github.com/vltanh/phylogenetics-open-questions/tree/7369969f2d55f81968c440924dc1267485a06400/answers/packages/nute2018.2-star-deletion}{When does STAR survive independent taxon deletion?}
+Companion draft and Lean package.
+\bibitem{a} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+\href{https://arxiv.org/abs/1204.4413}{Species tree inference by the STAR
+method, and generalizations}. arXiv:1204.4413.
+\bibitem{r} J. H. Degnan, M. DeGiorgio, D. Bryant and N. A. Rosenberg.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2909780/}{Properties of
+consensus methods for inferring species trees from gene trees}.
+Systematic Biology, 2009.
+\bibitem{rh} J. A. Rhodes.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC7650847/}{Topological
+metrizations of trees, and new quartet methods of tree inference}.
+IEEE/ACM Transactions on Computational Biology and Bioinformatics, 2020.
+\end{thebibliography}
+\end{document}

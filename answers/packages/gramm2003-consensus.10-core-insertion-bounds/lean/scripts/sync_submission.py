@@ -49,9 +49,9 @@ for file in sorted(LIB.glob('*.lean')):
         name,header=match.group(1),match.group(2).rstrip()
         records.append({'name':name,'header':header,'module':'CoreBounds.'+file.stem,'arguments':binders(header)})
 assert records
-head='module\npublic import Mathlib\n\n/-! # Independent core-insertion statement of record\n\nStatus: Partial. Source-reviewed and deliberately uncompiled. The copied\ndefinitions contain no project-proof imports; target holes are intentional.\n-/\n@[expose] public section\n\n'
+head='module\npublic import Mathlib\n\n/-! # Independent core-insertion statement of record\n\nThe Challenge fixes the definitions and leaves the theorem bodies open.\n-/\n@[expose] public section\n\n'
 challenge=head+'\n'.join(SHARED)+'\nnamespace CoreBoundsChallenge\nopen CoreBounds\nopen scoped BigOperators\n\n'
-solution='module\npublic import CoreBounds.Main\n'+('public import CoreBounds.Realization\n' if (LIB/'Realization.lean').exists() else '')+'\n/-! # Matching proof applications; uncompiled draft -/\n@[expose] public section\nnamespace CoreBoundsChallenge\nopen CoreBounds\nopen scoped BigOperators\n\n'
+solution='module\npublic import CoreBounds.Main\n'+('public import CoreBounds.Realization\n' if (LIB/'Realization.lean').exists() else '')+'\n/-! # Proofs for the core-insertion bounds -/\n@[expose] public section\nnamespace CoreBoundsChallenge\nopen CoreBounds\nopen scoped BigOperators\n\n'
 audit='module\npublic import CoreBounds.Main\n'+('public import CoreBounds.Realization\n' if (LIB/'Realization.lean').exists() else '')+'\n/-! Run only after building; no executed axiom audit is claimed. -/\n'
 for r in records:
     declaration='theorem '+r['name']+r['header']

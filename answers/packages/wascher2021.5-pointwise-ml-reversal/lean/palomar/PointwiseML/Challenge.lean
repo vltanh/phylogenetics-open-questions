@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
 namespace PointwiseML
@@ -36,65 +40,65 @@ def constantAlignment (a b c d e : ℝ) (k : ℕ) : ℝ :=
   (agreement a b c d e / 4) ^ k
 
 /-- Timed ranked-genealogy density on the event that all mergers occur after T.
-Each of the three specified pair mergers has rate λ. -/
-def lateDensity (λ η T t₁ t₂ t₃ : ℝ) : ℝ :=
-  λ ^ 3 * Real.exp (-2 * λ * η - 6 * λ * (t₁ - T) -
-    3 * λ * (t₂ - t₁) - λ * (t₃ - t₂))
+Each of the three specified pair mergers has rate rate. -/
+def lateDensity (rate η T t₁ t₂ t₃ : ℝ) : ℝ :=
+  rate ^ 3 * Real.exp (-2 * rate * η - 6 * rate * (t₁ - T) -
+    3 * rate * (t₂ - t₁) - rate * (t₃ - t₂))
 
 /-- No gene merger before the older root, for m independent loci. -/
-def lateMass (λ η Δ : ℝ) (m : ℕ) : ℝ :=
-  Real.exp (-(m : ℝ) * (2 * λ * η + 6 * λ * Δ))
+def lateMass (rate η Δ : ℝ) (m : ℕ) : ℝ :=
+  Real.exp (-(m : ℝ) * (2 * rate * η + 6 * rate * Δ))
 
 /-- Integrated hazard differences on the three possible compatible histories.
 There are zero, one, or two permitted cherry mergers in the older interval.
 x,y are merger times measured from its beginning. -/
-def hazardGap (λ η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
-  if mergers = 0 then 6 * λ * Δ
-  else if mergers = 1 then λ * (6 * Δ - 2 * η + 2 * x)
-  else λ * (6 * Δ - 3 * η + 2 * x + y)
+def hazardGap (rate η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
+  if mergers = 0 then 6 * rate * Δ
+  else if mergers = 1 then rate * (6 * Δ - 2 * η + 2 * x)
+  else rate * (6 * Δ - 3 * η + 2 * x + y)
 
 /-- Actual available-pair exposure under the younger species tree, up to the
 older root. Before the older cherry interval: 2η+6(Δ−η). Within it: 6,3,1
 available pairs after zero, one, or two gene mergers. -/
-def youngerExposure (λ η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
-  λ * (2 * η + 6 * (Δ - η) +
+def youngerExposure (rate η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
+  rate * (2 * η + 6 * (Δ - η) +
     if mergers = 0 then 6 * η
     else if mergers = 1 then 6 * x + 3 * (η - x)
     else 6 * x + 3 * (y - x) + (η - y))
 
 /-- Under the older tree only the two prescribed cherry pairs may merge:
 2,1,0 available pairs after zero, one, or two permitted mergers. -/
-def olderExposure (λ η : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
-  λ * (if mergers = 0 then 2 * η
+def olderExposure (rate η : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
+  rate * (if mergers = 0 then 2 * η
     else if mergers = 1 then 2 * x + (η - x)
     else 2 * x + (y - x))
 
 /-- A killed Kingman chain: zero permitted cherry mergers. -/
-def killed₀ (λ t : ℝ) : ℝ := Real.exp (-6 * λ * t)
+def killed₀ (rate t : ℝ) : ℝ := Real.exp (-6 * rate * t)
 
 /-- A killed Kingman chain: exactly one permitted cherry merger. -/
-def killed₁ (λ t : ℝ) : ℝ :=
-  (2 / 3 : ℝ) * (Real.exp (-3 * λ * t) - Real.exp (-6 * λ * t))
+def killed₁ (rate t : ℝ) : ℝ :=
+  (2 / 3 : ℝ) * (Real.exp (-3 * rate * t) - Real.exp (-6 * rate * t))
 
 /-- A killed Kingman chain: both permitted disjoint cherry mergers. -/
-def killed₂ (λ t : ℝ) : ℝ :=
-  (1 / 5 : ℝ) * Real.exp (-λ * t) - (1 / 3 : ℝ) * Real.exp (-3 * λ * t) +
-    (2 / 15 : ℝ) * Real.exp (-6 * λ * t)
+def killed₂ (rate t : ℝ) : ℝ :=
+  (1 / 5 : ℝ) * Real.exp (-rate * t) - (1 / 3 : ℝ) * Real.exp (-3 * rate * t) +
+    (2 / 15 : ℝ) * Real.exp (-6 * rate * t)
 
-def cherrySurvival (λ t : ℝ) : ℝ :=
-  killed₀ λ t + killed₁ λ t + killed₂ λ t
+def cherrySurvival (rate t : ℝ) : ℝ :=
+  killed₀ rate t + killed₁ rate t + killed₂ rate t
 
 /-- Exact one-locus compatible-support probability when Δ≥η. -/
-def compatibilityMass (λ η Δ : ℝ) : ℝ :=
-  Real.exp (4 * λ * η - 6 * λ * Δ) * cherrySurvival λ η
+def compatibilityMass (rate η Δ : ℝ) : ℝ :=
+  Real.exp (4 * rate * η - 6 * rate * Δ) * cherrySurvival rate η
 
-def geneRisk (λ η Δ : ℝ) (m : ℕ) : ℝ := compatibilityMass λ η Δ ^ m
+def geneRisk (rate η Δ : ℝ) (m : ℕ) : ℝ := compatibilityMass rate η Δ ^ m
 
 /-- Kingman expected length from k=4 ancestral lineages. -/
-def postRootLengthBound (λ : ℝ) : ℝ :=
-  4 / (6 * λ) + 3 / (3 * λ) + 2 / λ
+def postRootLengthBound (rate : ℝ) : ℝ :=
+  4 / (6 * rate) + 3 / (3 * rate) + 2 / rate
 
-def totalLengthBound (λ T : ℝ) : ℝ := 4 * T + postRootLengthBound λ
+def totalLengthBound (rate T : ℝ) : ℝ := 4 * T + postRootLengthBound rate
 
 def witnessDuration (ε : ℝ) (m : ℕ) : ℝ := ε / (16 * (m : ℝ))
 
@@ -165,103 +169,103 @@ theorem physical_agreement_retention {ν a b c d e : ℝ}
         (Real.exp (-ν * c)) (Real.exp (-ν * d)) (Real.exp (-ν * e)) := by
   sorry
 
-theorem late_density_ratio (λ η T Δ t₁ t₂ t₃ : ℝ) :
-    lateDensity λ η (T + Δ) t₁ t₂ t₃ =
-      Real.exp (6 * λ * Δ) * lateDensity λ η T t₁ t₂ t₃ := by
+theorem late_density_ratio (rate η T Δ t₁ t₂ t₃ : ℝ) :
+    lateDensity rate η (T + Δ) t₁ t₂ t₃ =
+      Real.exp (6 * rate * Δ) * lateDensity rate η T t₁ t₂ t₃ := by
   sorry
 
-theorem late_density_strict {λ η T Δ t₁ t₂ t₃ : ℝ}
-    (hλ : 0 < λ) (hΔ : 0 < Δ) :
-    lateDensity λ η T t₁ t₂ t₃ < lateDensity λ η (T + Δ) t₁ t₂ t₃ := by
+theorem late_density_strict {rate η T Δ t₁ t₂ t₃ : ℝ}
+    (hrate : 0 < rate) (hΔ : 0 < Δ) :
+    lateDensity rate η T t₁ t₂ t₃ < lateDensity rate η (T + Δ) t₁ t₂ t₃ := by
   sorry
 
-theorem compatible_hazard_gap_positive {λ η Δ x y : ℝ}
-    (hλ : 0 < λ) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (mergers : Fin 3) : 0 < hazardGap λ η Δ mergers x y := by
+theorem compatible_hazard_gap_positive {rate η Δ x y : ℝ}
+    (hrate : 0 < rate) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (mergers : Fin 3) : 0 < hazardGap rate η Δ mergers x y := by
   sorry
 
-theorem hazard_gap_identity (λ η Δ x y : ℝ) (mergers : Fin 3) :
-    youngerExposure λ η Δ mergers x y - olderExposure λ η mergers x y =
-      hazardGap λ η Δ mergers x y := by
+theorem hazard_gap_identity (rate η Δ x y : ℝ) (mergers : Fin 3) :
+    youngerExposure rate η Δ mergers x y - olderExposure rate η mergers x y =
+      hazardGap rate η Δ mergers x y := by
   sorry
 
-theorem compatible_density_ratio (λ η Δ x y c : ℝ) (mergers : Fin 3) :
-    c * Real.exp (-olderExposure λ η mergers x y) =
-      Real.exp (hazardGap λ η Δ mergers x y) *
-        (c * Real.exp (-youngerExposure λ η Δ mergers x y)) := by
+theorem compatible_density_ratio (rate η Δ x y c : ℝ) (mergers : Fin 3) :
+    c * Real.exp (-olderExposure rate η mergers x y) =
+      Real.exp (hazardGap rate η Δ mergers x y) *
+        (c * Real.exp (-youngerExposure rate η Δ mergers x y)) := by
   sorry
 
-theorem compatible_density_strict {λ η Δ x y f : ℝ}
-    (hλ : 0 < λ) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
+theorem compatible_density_strict {rate η Δ x y f : ℝ}
+    (hrate : 0 < rate) (hη : 0 < η) (hΔ : η ≤ Δ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hf : 0 < f) (mergers : Fin 3) :
-    f < Real.exp (hazardGap λ η Δ mergers x y) * f := by
+    f < Real.exp (hazardGap rate η Δ mergers x y) * f := by
   sorry
 
-theorem killed_chain_initial (λ : ℝ) :
-    killed₀ λ 0 = 1 ∧ killed₁ λ 0 = 0 ∧ killed₂ λ 0 = 0 := by
+theorem killed_chain_initial (rate : ℝ) :
+    killed₀ rate 0 = 1 ∧ killed₁ rate 0 = 0 ∧ killed₂ rate 0 = 0 := by
   sorry
 
-theorem killed_chain_derivatives (λ t : ℝ) :
-    HasDerivAt (killed₀ λ) (-6 * λ * killed₀ λ t) t ∧
-    HasDerivAt (killed₁ λ) (2 * λ * killed₀ λ t - 3 * λ * killed₁ λ t) t ∧
-    HasDerivAt (killed₂ λ) (λ * killed₁ λ t - λ * killed₂ λ t) t := by
+theorem killed_chain_derivatives (rate t : ℝ) :
+    HasDerivAt (killed₀ rate) (-6 * rate * killed₀ rate t) t ∧
+    HasDerivAt (killed₁ rate) (2 * rate * killed₀ rate t - 3 * rate * killed₁ rate t) t ∧
+    HasDerivAt (killed₂ rate) (rate * killed₁ rate t - rate * killed₂ rate t) t := by
   sorry
 
-theorem killed_chain_unique (λ : ℝ) (p₀ p₁ p₂ : ℝ → ℝ)
+theorem killed_chain_unique (rate : ℝ) (p₀ p₁ p₂ : ℝ → ℝ)
     (hinit : p₀ 0 = 1 ∧ p₁ 0 = 0 ∧ p₂ 0 = 0)
-    (h₀ : ∀ t, HasDerivAt p₀ (-6 * λ * p₀ t) t)
-    (h₁ : ∀ t, HasDerivAt p₁ (2 * λ * p₀ t - 3 * λ * p₁ t) t)
-    (h₂ : ∀ t, HasDerivAt p₂ (λ * p₁ t - λ * p₂ t) t) :
-    p₀ = killed₀ λ ∧ p₁ = killed₁ λ ∧ p₂ = killed₂ λ := by
+    (h₀ : ∀ t, HasDerivAt p₀ (-6 * rate * p₀ t) t)
+    (h₁ : ∀ t, HasDerivAt p₁ (2 * rate * p₀ t - 3 * rate * p₁ t) t)
+    (h₂ : ∀ t, HasDerivAt p₂ (rate * p₁ t - rate * p₂ t) t) :
+    p₀ = killed₀ rate ∧ p₁ = killed₁ rate ∧ p₂ = killed₂ rate := by
   sorry
 
-theorem cherry_survival_expansion (λ t : ℝ) :
-    cherrySurvival λ t =
-      (1 / 5 : ℝ) * Real.exp (-λ * t) +
-      (1 / 3 : ℝ) * Real.exp (-3 * λ * t) +
-      (7 / 15 : ℝ) * Real.exp (-6 * λ * t) := by
+theorem cherry_survival_expansion (rate t : ℝ) :
+    cherrySurvival rate t =
+      (1 / 5 : ℝ) * Real.exp (-rate * t) +
+      (1 / 3 : ℝ) * Real.exp (-3 * rate * t) +
+      (7 / 15 : ℝ) * Real.exp (-6 * rate * t) := by
   sorry
 
-theorem cherry_survival_lower {λ t : ℝ} (hλ : 0 ≤ λ) (ht : 0 ≤ t) :
-    Real.exp (-6 * λ * t) ≤ cherrySurvival λ t := by
+theorem cherry_survival_lower {rate t : ℝ} (hrate : 0 ≤ rate) (ht : 0 ≤ t) :
+    Real.exp (-6 * rate * t) ≤ cherrySurvival rate t := by
   sorry
 
-theorem compatibility_mass_expansion (λ η Δ : ℝ) :
-    compatibilityMass λ η Δ =
-      (1 / 5 : ℝ) * Real.exp (3 * λ * η - 6 * λ * Δ) +
-      (1 / 3 : ℝ) * Real.exp (λ * η - 6 * λ * Δ) +
-      (7 / 15 : ℝ) * Real.exp (-2 * λ * η - 6 * λ * Δ) := by
+theorem compatibility_mass_expansion (rate η Δ : ℝ) :
+    compatibilityMass rate η Δ =
+      (1 / 5 : ℝ) * Real.exp (3 * rate * η - 6 * rate * Δ) +
+      (1 / 3 : ℝ) * Real.exp (rate * η - 6 * rate * Δ) +
+      (7 / 15 : ℝ) * Real.exp (-2 * rate * η - 6 * rate * Δ) := by
   sorry
 
-theorem compatibility_mass_positive (λ η Δ : ℝ) : 0 < compatibilityMass λ η Δ := by
+theorem compatibility_mass_positive (rate η Δ : ℝ) : 0 < compatibilityMass rate η Δ := by
   sorry
 
-theorem compatibility_mass_le_one {λ η Δ : ℝ}
-    (hλ : 0 ≤ λ) (hη : 0 ≤ η) (hΔ : η ≤ Δ) :
-    compatibilityMass λ η Δ ≤ 1 := by
+theorem compatibility_mass_le_one {rate η Δ : ℝ}
+    (hrate : 0 ≤ rate) (hη : 0 ≤ η) (hΔ : η ≤ Δ) :
+    compatibilityMass rate η Δ ≤ 1 := by
   sorry
 
-theorem gene_risk_late_lower {λ η Δ : ℝ} (m : ℕ)
-    (hλ : 0 ≤ λ) (hη : 0 ≤ η) : lateMass λ η Δ m ≤ geneRisk λ η Δ m := by
+theorem gene_risk_late_lower {rate η Δ : ℝ} (m : ℕ)
+    (hrate : 0 ≤ rate) (hη : 0 ≤ η) : lateMass rate η Δ m ≤ geneRisk rate η Δ m := by
   sorry
 
-theorem post_root_length_exact {λ : ℝ} (hλ : λ ≠ 0) :
-    postRootLengthBound λ = 11 / (3 * λ) := by
+theorem post_root_length_exact {rate : ℝ} (hrate : rate ≠ 0) :
+    postRootLengthBound rate = 11 / (3 * rate) := by
   sorry
 
-theorem smaller_post_root_bounds {λ : ℝ} (hλ : 0 < λ) :
-    0 ≤ postRootLengthBound λ ∧ 2 / λ ≤ postRootLengthBound λ ∧
-      3 / λ ≤ postRootLengthBound λ := by
+theorem smaller_post_root_bounds {rate : ℝ} (hrate : 0 < rate) :
+    0 ≤ postRootLengthBound rate ∧ 2 / rate ≤ postRootLengthBound rate ∧
+      3 / rate ≤ postRootLengthBound rate := by
   sorry
 
 theorem exponential_tail {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
     (ProbabilityTheory.expMeasure r).real (Set.Ioi t) = Real.exp (-r * t) := by
   sorry
 
-theorem late_survival_product {λ η Δ : ℝ}
-    (hλ : 0 < λ) (hη : 0 ≤ η) (hΔ : 0 ≤ Δ) :
-    ((ProbabilityTheory.expMeasure λ).real (Set.Ioi η)) ^ 2 *
-      (ProbabilityTheory.expMeasure (6 * λ)).real (Set.Ioi Δ) = lateMass λ η Δ 1 := by
+theorem late_survival_product {rate η Δ : ℝ}
+    (hrate : 0 < rate) (hη : 0 ≤ η) (hΔ : 0 ≤ Δ) :
+    ((ProbabilityTheory.expMeasure rate).real (Set.Ioi η)) ^ 2 *
+      (ProbabilityTheory.expMeasure (6 * rate)).real (Set.Ioi Δ) = lateMass rate η Δ 1 := by
   sorry
 
 theorem ml_error_is_support {Ω : Type*} [MeasurableSpace Ω]

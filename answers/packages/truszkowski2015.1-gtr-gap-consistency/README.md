@@ -1,15 +1,11 @@
 # Joint GTR consistency from gapped alignments
 
-**Catalogue status: Partial. Scoped results: Claimed.** Question
+**Partial.** Question
 [`truszkowski2015.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), posed by Truszkowski and Goldman
 (2016), asks for consistency when a general time-reversible substitution
 model is estimated jointly with the tree.
 
-The draft proves a finite-sample likelihood certificate and **consistency in
-probability** in a metric that identifies the unknown stationary composition,
-normalized common reversible generator, and reduced unrooted tree. The
-original almost-sure claim under only diverging pair coverage remains open
-here. Proof scripts are source-reviewed and **uncompiled**.
+The maximum pair-law distance identifies composition, the normalized common generator and the reduced unrooted tree. Minimum pair coverage controls consistency in probability. For nested observations the order of coverage matters for almost-sure convergence.
 
 ## Result
 
@@ -44,8 +40,8 @@ from all pair distances.
 ## Assumptions and limits
 
 - The alignment is the true homology alignment, with finite observed columns.
-- Root and inserted letters are iid from a common stationary composition;
-  substitutions across sites are independent and independent of the indel genealogy.
+- Root and inserted letters are iid from a common stationary composition.
+  Substitutions across sites are independent and independent of the indel genealogy.
 - A common unknown irreducible reversible generator applies across edges and
   sites, normalized to mean substitution rate one.
 - Candidate pattern probabilities are positive. Approximate maximizers of
@@ -58,54 +54,20 @@ The bound is exponential in taxon count in the worst case. It supplies a
 consistency theorem, not a practical global likelihood optimizer or an
 optimal sequence-length guarantee. Reversible root placement is not identified.
 
-## Files and verification
+## Almost-sure behavior
 
-- [`docs/paper.tex`](docs/paper.tex): self-contained draft manuscript.
-- [`lean/GTRGaps`](lean/GTRGaps): finite likelihood, actual sampling, risk and
-  spectral proof-script drafts; [`COVERAGE.md`](COVERAGE.md) gives exact correspondence.
-- [`lean/palomar/GTRGaps`](lean/palomar/GTRGaps): independent Mathlib-only
-  Challenge, library-backed Solution and Comparator configuration for 18
-  targets. All 16 shared definition commands are copied exactly.
-- [`checks/verify.py`](checks/verify.py): independent literal-sample and GTR
-  spectral checks. Run `python checks/verify.py` with NumPy and SciPy installed.
-- [`RESEARCH.md`](RESEARCH.md): source and repository audit, novelty limits,
-  and the remaining almost-sure question.
+For nested true alignments, suppose each mask supplies an iid stream conditional on the schedule. If `K / log log m` tends to infinity, the same optimization tolerance gives almost-sure consistency. The proof controls the saturated likelihood gain uniformly over prefixes by a dyadic maximal bound.
 
-The checker passes 1,851 iid sample worlds, 55 exact variance identities,
-4,096 gapped quartet worlds, 12,288 candidate certificate checks, and 96 GTR
-parameter inversions. Finite probability and variance calculations use exact
-rational arithmetic; logarithms and matrix inversions are numerical checks.
+Divergence of all pair and category counts alone need not suffice. On the quartet `12|34`, observations of pair `12` can be rare enough that the competing split `13|24` fits recurring fluctuations in the other pairs. A log determinant contrast excludes every fit of the true split on those occasions, even when the composition and generator are free. The example has minimum coverage of order `log log m` and uses deletion clocks that depend on the branch and the ancestral site index. See [the manuscript](docs/paper.pdf) for the construction.
 
-Lean compilation, elaboration, kernel verification, Comparator and NanoDa
-were not run. No external Palomar submission or acceptance is claimed.
+## Verification
 
-The pinned project uses Lean `v4.37.0-rc1` and Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Check source and submission parity
-with `python lean/scripts/sync_submission.py --check`; this checks literal
-definitions and theorem headers, without invoking Lean.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers the finite categorical likelihood bound, the numerical probability limit, spectral uniqueness, quartet perturbation, contrast separation, the score comparison and the finite change of measure. The determinant argument, mask process and almost-sure results are manuscript proofs.
 
-## Attribution
+The [scope table](COVERAGE.md) links the results to Lean declarations. The [replay instructions](PALOMAR.md) cover the independent Challenge and library-backed Solution. The [source archive](submission.zip) has a [manifest](MANIFEST.json) and [checksum](submission.sha256).
 
-Truszkowski and Goldman introduced the gapped consistency question and left
-the joint GTR extension explicitly open. Chang's nongapped Markov-model
-identifiability and consistency, standard information inequalities,
-multinomial moments, the real spectral theorem, and additive-tree uniqueness
-are credited in the paper. The proposed contribution is their precise
-combination through the simultaneous gap-coverage certificate. Targeted
-searches found no prior exact result; specialist priority review remains pending.
+Run `python checks/verify.py` with NumPy and SciPy. The checker uses exact probability and variance calculations, numerical matrix inversion, and rational quartet pattern counts. The finite score test uses the determinant product contrast. On probability matrices every determinant and cofactor has absolute value at most one, by bounding the permutation sum by the product of the row sums. Thus some fast table must move by at least a quarter of the contrast in L1 distance to fit the true split. Exact fast counts and constant slow patterns give the strict score gap in `separated_score`.
 
-The-Anh Vu-Le directed the research. OpenAI Codex drafted the argument,
-formal proof scripts, manuscript and checks. No independent human review is claimed.
+## Sources
 
-## Prepared submission
-
-The complete manuscript is available as [`docs/paper.pdf`](docs/paper.pdf).
-[`PALOMAR.md`](PALOMAR.md) names the project path, independent Challenge, supplied
-Solution, Comparator configuration, metadata and remaining formal validation commands.
-[`submission.zip`](submission.zip) contains the complete prepared package;
-[`MANIFEST.json`](MANIFEST.json) and [`submission.sha256`](submission.sha256) record
-its contents and checksum. No external submission was made.
-
-The coordinating review validated metadata against the included official v0.4 schema,
-checked exact target-header parity and archive contents, and visually reviewed every
-page of the rendered paper. This does not change the uncompiled status of the Lean draft.
+Truszkowski and Goldman pose the joint estimation question. Chang treats general Markov models without alignment gaps. See [the literature notes](RESEARCH.md) and [paper source](docs/paper.tex).

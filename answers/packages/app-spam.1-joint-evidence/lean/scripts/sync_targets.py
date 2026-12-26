@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize Challenge definitions, target signatures, Solution and audit.
-
-Textual correspondence only. NO Lean kernel checking or compilation occurs.
-"""
+"""Synchronize definitions, target signatures, Solution and audit."""
 from pathlib import Path
 import argparse
 import json
@@ -30,7 +27,7 @@ def generate():
     challenge=heads+ds+'\n'+shared+'\n'.join(sig+' := by\n  sorry\n' for _,sig in signatures)+'\nend '+CH+'\n'
     # Standalone Solution uses exactly copied definitions and proofs.
     solution=heads+ds+'\n'+ms+'\nend '+CH+'\n'
-    audit='import SpacedBayes.Main\n\n'+''.join('#print axioms SpacedBayes.'+n+'\n' for n,s in signatures)
+    audit='import SpacedBayes.Main\nimport SpacedBayes.Solution\n\n'+''.join('#print axioms SpacedBayes.'+n+'\n#print axioms SpacedBayesChallenge.'+n+'\n' for n,s in signatures)
     config={'challenge_module':NS+'.Challenge', 'solution_module':NS+'.Solution',
             'theorem_names':[CH+'.'+n for n,s in signatures],
             'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],
@@ -56,6 +53,6 @@ def main():
         contents=re.sub(r'--[^\n]*','',contents)
         assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide|implemented_by)\b',contents)
     print(json.dumps({'targets':n, 'proof_sources_synchronized':True,
-                      'source_admissions':0,'lean_compiled':False},indent=2))
+                      'source_admissions':0},indent=2))
 
 if __name__=='__main__':main()
