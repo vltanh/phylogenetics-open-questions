@@ -1,15 +1,12 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact NJMerge by quartet compatibility and the cost of testing a proposal
-  description: A compatible terminal profile lifts to each prefix by expanding fibers into trees. Thus an oracle
-    queried only until the first rejection is always within the promise. The split recurrence propagates a row
-    precisely when at least three labels are present. A private label can be restored next to its mate. A cherry
-    of any displaying tree supplies a passing pair since no singleton witnesses a row with distinct labels.
-    The claimed time counts mask operations per test. Independent enumeration checks the decisions and the reconstructed
-    outputs. The exact quartet rule always makes progress on compatible inputs. It addresses the failure mechanism
-    in NJMerge and gives a test parameterized by the residual taxon set. Worst-case scalability and performance
-    on large empirical data remain unresolved.
+  description: A quartet proposal passes the exact NJMerge test precisely when a displaying tree can realize the
+    pair as siblings. Every maximal sequence of accepted joins on a compatible input reconstructs a displaying
+    tree. Removing labels whose occurrences share a fixed mate can reduce the search even when no label is private.
+    Every pairwise-compatible quartet profile is reachable under the pairwise heuristic with unique minima from
+    an integer strict metric. A polynomial exact next-proposal test under a compatible-history promise would imply
+    P = NP.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -31,10 +28,10 @@ sources:
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: The formal construction covers occurrence maps, actual binary trees, integer-valued forcing matrices,
-    compatible prefixes and the first incompatible update. The formal test gives the split equivalence, private-label
-    removal, collapsed row rules, progress and lifting on quartet profiles. The reduction to typed schedules,
-    complexity arguments, binary input encoding and Python implementation are paper-level steps.
+  note: Lean verifies occurrence maps, strict integer metric forcing for typed schedules, compatible prefixes,
+    the first incompatible update, the split recurrence, fixed-mate elimination, the cherry criterion and reconstruction
+    for maximal histories. The paper assembles the schedule, gives the complexity reductions and explains larger
+    tree encodings. The Python implementation and performance are external.
 - title: Statistically consistent divide-and-conquer pipelines for phylogeny estimation using NJMerge
   authors:
   - Erin K. Molloy
@@ -74,13 +71,12 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: The formal construction covers occurrence maps, actual binary trees, integer-valued forcing matrices,
-    compatible prefixes and the first incompatible update. The formal test gives the split equivalence, private-label
-    removal, collapsed row rules, progress and lifting on quartet profiles. The reduction to typed schedules,
-    complexity arguments, binary input encoding and Python implementation are paper-level steps. The exact quartet
-    rule always makes progress on compatible inputs. It addresses the failure mechanism in NJMerge and gives
-    a test parameterized by the residual taxon set. Worst-case scalability and performance on large empirical
-    data remain unresolved.
+  scope: The exact subset recurrence is exponential in the remaining labels. Encoding larger binary trees by quartets
+    can take quartic space. Practical scalability remains open. Lean verifies occurrence maps, strict integer
+    metric forcing for typed schedules, compatible prefixes, the first incompatible update, the split recurrence,
+    fixed-mate elimination, the cherry criterion and reconstruction for maximal histories. The paper assembles
+    the schedule, gives the complexity reductions and explains larger tree encodings. The Python implementation
+    and performance are external.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -90,145 +86,149 @@ status:
 automation:
   methods:
   - method: agent
-    models:
-    - OpenAI Codex (exact backend not logged in this package)
-    framework: OpenAI Codex
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Exact NJMerge by quartet compatibility and the cost of testing a proposal
-  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+    tool_setup: Lean proofs, graph enumeration, metric and score calculations and local Comparator replay.
 fidelity:
-  divergences: The formal construction covers occurrence maps, actual binary trees, integer-valued forcing matrices,
-    compatible prefixes and the first incompatible update. The formal test gives the split equivalence, private-label
-    removal, collapsed row rules, progress and lifting on quartet profiles. The reduction to typed schedules,
-    complexity arguments, binary input encoding and Python implementation are paper-level steps. The exact quartet
-    rule always makes progress on compatible inputs. It addresses the failure mechanism in NJMerge and gives
-    a test parameterized by the residual taxon set. Worst-case scalability and performance on large empirical
-    data remain unresolved.
+  divergences: Lean verifies occurrence maps, strict integer metric forcing for typed schedules, compatible prefixes,
+    the first incompatible update, the split recurrence, fixed-mate elimination, the cherry criterion and reconstruction
+    for maximal histories. The paper assembles the schedule, gives the complexity reductions and explains larger
+    tree encodings. The Python implementation and performance are external.
 review:
   status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  notes: The proof map covers the quartet model and reconstruction under arbitrary admissible choices. Comparator
+    accepts local exports with Lean, NanoDa and verified con-ron.
 alignment:
   namespace: ReachableNJChallenge
   statements:
-  - source: Lemma 3, Q-score invariance
-    lean: ReachableNJChallenge.qScore_pendant
+  - lean: ReachableNJChallenge.qScore_pendant
+    source: Lemma 3, pendant score invariance
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 3, covariance of NJ reduction
-    lean: ReachableNJChallenge.reduce_pendant
+  - lean: ReachableNJChallenge.reduce_pendant
+    source: Lemma 3, covariance under reduction
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 4, unique reverse-step minimum
-    lean: ReachableNJChallenge.forces_expand
+  - lean: ReachableNJChallenge.forces_expand
+    source: Lemma 4, literal row and Q formulas, strict forcing
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Proposition 5, integer strict metric and finite bounds
-    lean: ReachableNJChallenge.strict_metric_realization
+  - lean: ReachableNJChallenge.strict_metric_realization
+    source: Proposition 5, arbitrary schedules, integer strict metrics and amplitude/length bounds
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, disjoint initial occurrence labels
-    lean: ReachableNJChallenge.disjoint_initial_occurrences
+  - lean: ReachableNJChallenge.disjoint_initial_occurrences
+    source: Lemma 2, disjoint initial occurrence copies
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, literal occurrence contraction
-    lean: ReachableNJChallenge.label_transition
+  - lean: ReachableNJChallenge.label_transition
+    source: Lemma 2, explicit step
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, silent first-occurrence stages
-    lean: ReachableNJChallenge.first_step_unchanged
+  - lean: ReachableNJChallenge.first_step_unchanged
+    source: Lemma 2, skipped first occurrences
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, both nontrivially merged labels occur
-    lean: ReachableNJChallenge.nonfirst_step_labels
+  - lean: ReachableNJChallenge.nonfirst_step_labels
+    source: Lemma 2, both merged labels are present
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, no input row contains both merged labels
-    lean: ReachableNJChallenge.no_row_contains_both
+  - lean: ReachableNJChallenge.no_row_contains_both
+    source: Lemma 2, no input row contains both labels
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, actual binary tree for every intermediate pair
-    lean: ReachableNJChallenge.current_pair_tree
+  - lean: ReachableNJChallenge.current_pair_tree
+    source: Lemma 2, actual binary tree for every intermediate pair
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 2, exact endpoint compatibility
-    lean: ReachableNJChallenge.terminal_compatibility_iff
+  - lean: ReachableNJChallenge.terminal_compatibility_iff
+    source: Lemma 2, source/terminal compatibility equivalence
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 7, splitting labels
-    lean: ReachableNJChallenge.compatible_preimage
+  - lean: ReachableNJChallenge.compatible_preimage
+    source: Lemma 7, splitting labels
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 7, disjoint input compatibility
-    lean: ReachableNJChallenge.initial_compatible
+  - lean: ReachableNJChallenge.initial_compatible
+    source: Lemma 7, disjoint input compatibility
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 7, compatible prefixes
-    lean: ReachableNJChallenge.compatible_prefix
+  - lean: ReachableNJChallenge.compatible_prefix
+    source: Lemma 7, compatible prefixes
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 7, first incompatible update
-    lean: ReachableNJChallenge.first_bad_update
+  - lean: ReachableNJChallenge.first_bad_update
+    source: Lemma 7, first incompatible update
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Proposition 9, singleton
-    lean: ReachableNJChallenge.feasible_singleton
+  - lean: ReachableNJChallenge.feasible_singleton
+    source: Proposition 9, singleton
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Proposition 9, split recurrence
-    lean: ReachableNJChallenge.feasible_split
+  - lean: ReachableNJChallenge.feasible_split
+    source: Proposition 9, split recurrence
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Proposition 9, full profile
-    lean: ReachableNJChallenge.compatible_feasible
+  - lean: ReachableNJChallenge.private_reduction
+    source: Lemma 10, private label elimination
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Theorem 11, existence of an admissible pair
-    lean: ReachableNJChallenge.exact_progress
+  - lean: ReachableNJChallenge.exact_progress
+    source: Theorem 11, existence of an admissible pair
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Theorem 11, reconstruction of the previous profile
-    lean: ReachableNJChallenge.exact_lift
+  - lean: ReachableNJChallenge.exact_lift
+    source: Theorem 11, reconstruction of the previous profile
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Theorem 11, redundant row
-    lean: ReachableNJChallenge.collapsed_side
+  - lean: ReachableNJChallenge.compatible_feasible
+    source: Proposition 9, full profile
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Theorem 11, conflicting row
-    lean: ReachableNJChallenge.collapsed_conflict
+  - lean: ReachableNJChallenge.collapsed_side
+    source: Theorem 11, redundant row
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
-  - source: Lemma 10, private label elimination
-    lean: ReachableNJChallenge.private_reduction
+  - lean: ReachableNJChallenge.collapsed_conflict
+    source: Theorem 11, conflicting row
     module: ReachableNJ.Solution
     status: lean-verified
-    note: The Solution proves the independent Challenge statement.
+  - lean: ReachableNJChallenge.pairwise_tree_iff
+    source: Lemma 2, pairwise criterion
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.obstruction_incompatible
+    source: Corollary 6, five-label obstruction
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.allowed_iff_surviving
+    source: Theorem 11, surviving rows
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.graft_witness
+    source: Theorem 11, expansion of a given reduced tree
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.allowed_iff_siblings
+    source: Theorem 11, cherry characterization
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.active_compatibility_iff
+    source: Proposition 9, unused labels and empty profiles
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.maximal_run_exists
+    source: Theorem 11, maximal histories
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.exact_run_iff
+    source: Theorem 11, completion and reconstruction
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.fixed_mate_allowed
+    source: Lemma 10, admitting a fixed mate
+    module: ReachableNJ.Solution
+    status: lean-verified
+  - lean: ReachableNJChallenge.fixed_mate_reduction
+    source: Lemma 10, simultaneous row removal
+    module: ReachableNJ.Solution
+    status: lean-verified
 acknowledgements: Lean 4, Mathlib, and the credited prior phylogenetic literature.

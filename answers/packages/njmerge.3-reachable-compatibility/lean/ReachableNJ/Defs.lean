@@ -1,10 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 Finite semantics for the NJMerge reachability note.  A matrix has a zero
 diagonal when `HollowSymmetric` holds.  `Forces` compares the distinguished
 unordered pair with every other unordered pair.  The `Schedule` bijections
-record ordinary changes of the active labels, not additional NJ operations.
+record changes of the active labels.
 -/
 -- BEGIN SHARED DEFINITIONS
 namespace ReachableNJ
@@ -158,7 +162,56 @@ def Allowed (Q : ι → Quartet α) (S : Finset α) (x y : α) : Prop :=
   ∃ t : Tree α, t.WellFormed ∧ t.leaves = S.erase y ∧
     ∀ i, t.Displays (Quartet.map (identify x y) (Q i))
 
+/-- The two sides of a row must remain disjoint after a contraction. -/
+def Apart (q : Quartet α) : Prop :=
+  q 0 ≠ q 2 ∧ q 0 ≠ q 3 ∧ q 1 ≠ q 2 ∧ q 1 ≠ q 3
+
+/-- Keep exactly the rows whose mapped labels are still distinct. -/
+def surviving (Q : ι → Quartet α) (x y : α) :
+    {i // Quartet.Good (Quartet.map (identify x y) (Q i))} → Quartet α :=
+  fun i => Quartet.map (identify x y) (Q i.1)
+
+def Tree.graft (x y : α) : Tree α → Tree α
+  | .leaf z => if z = x then .node (.leaf x) (.leaf y) else .leaf z
+  | .node l r => .node (Tree.graft x y l) (Tree.graft x y r)
+
+def Tree.Siblings (x y : α) : Tree α → Prop
+  | .leaf _ => False
+  | .node l r => (l = .leaf x ∧ r = .leaf y) ∨ (l = .leaf y ∧ r = .leaf x) ∨
+      Tree.Siblings x y l ∨ Tree.Siblings x y r
+
+/-- Joins retain the first label. Reversing them restores the recorded cherries. -/
+def rebuild (z : α) : List (α × α) → Tree α
+  | [] => .leaf z
+  | (x,y) :: rest => Tree.graft x y (rebuild z rest)
+
+def PairedWith (q : Quartet α) (x y : α) : Prop :=
+  (q 0 = x ∧ q 1 = y) ∨ (q 1 = x ∧ q 0 = y) ∨
+  (q 2 = x ∧ q 3 = y) ∨ (q 3 = x ∧ q 2 = y)
+
+def withoutLabel (Q : ι → Quartet α) (y : α) :
+    {i // y ∉ Quartet.taxa (Q i)} → Quartet α :=
+  fun i => Q i.1
+
 end Subproblems
+
+universe u v
+
+/-- A history can stop only when no distinct active labels pass the test. -/
+inductive ExactRun {α : Type u} [DecidableEq α] :
+    {ι : Type v} → (ι → Quartet α) → Finset α → List (α × α) → α → Prop
+  | stop {ι : Type v} {Q : ι → Quartet α} {S : Finset α} {z : α}
+      (active : z ∈ S)
+      (blocked : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → ¬ Allowed Q S x y) :
+      ExactRun Q S [] z
+  | join {ι : Type v} {Q : ι → Quartet α} {S : Finset α} {x y z : α}
+      {rest : List (α × α)} (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y)
+      (permit : Allowed Q S x y)
+      (tail : ExactRun (surviving Q x y) (S.erase y) rest z) :
+      ExactRun Q S ((x,y) :: rest) z
+
+def obstruction : Fin 3 → Quartet (Fin 5) :=
+  ![![0,1,2,3], ![0,1,2,4], ![0,3,1,4]]
 
 end ReachableNJ
 -- END SHARED DEFINITIONS

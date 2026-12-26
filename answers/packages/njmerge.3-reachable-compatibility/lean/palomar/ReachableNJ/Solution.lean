@@ -1,4 +1,10 @@
-import ReachableNJ.Main
+module
+
+public import ReachableNJ.Pairs
+public import ReachableNJ.Run
+public import ReachableNJ.Mate
+
+public section
 
 namespace ReachableNJChallenge
 open ReachableNJ
@@ -43,33 +49,33 @@ theorem strict_metric_realization {n : ℕ} (s : Schedule n) (hn : 4 ≤ n) :
 end ScheduleTargets
 
 section OccurrencesTargets
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*}
 
-theorem disjoint_initial_occurrences {m : ℕ} (taxon : ℕ → α) :
+theorem disjoint_initial_occurrences [DecidableEq α] {m : ℕ} (taxon : ℕ → α) :
     Function.Injective (fun p : Fin m × Fin 4 =>
       occurrenceLabel taxon 0 (occurrence p.1 p.2)) := by
   exact ReachableNJ.disjoint_initial_occurrences taxon
 
-theorem label_transition (taxon : ℕ → α) (p i : ℕ) :
+theorem label_transition [DecidableEq α] (taxon : ℕ → α) (p i : ℕ) :
     occurrenceLabel taxon (p + 1) i = absorb (taxon p) p (occurrenceLabel taxon p i) := by
   exact ReachableNJ.label_transition taxon p i
 
-theorem first_step_unchanged (taxon : ℕ → α) (p : ℕ) (hp : FirstOccurrence taxon p) :
+theorem first_step_unchanged [DecidableEq α] (taxon : ℕ → α) (p : ℕ) (hp : FirstOccurrence taxon p) :
     occurrenceLabel taxon (p + 1) = occurrenceLabel taxon p := by
   exact ReachableNJ.first_step_unchanged taxon p hp
 
-theorem nonfirst_step_labels (taxon : ℕ → α) (p : ℕ) (hp : ¬FirstOccurrence taxon p) :
+theorem nonfirst_step_labels [DecidableEq α] (taxon : ℕ → α) (p : ℕ) (hp : ¬FirstOccurrence taxon p) :
     occurrenceLabel taxon p p = (taxon p, some p) ∧
       ∃ j < p, occurrenceLabel taxon p j = (taxon p, none) := by
   exact ReachableNJ.nonfirst_step_labels taxon p hp
 
-theorem no_row_contains_both {m : ℕ} (taxon : ℕ → α) (s p : ℕ) (i : Fin m)
+theorem no_row_contains_both [DecidableEq α] {m : ℕ} (taxon : ℕ → α) (s p : ℕ) (i : Fin m)
     (hi : Quartet.Good (sourceProfile taxon i)) :
     ¬ ((taxon p, none) ∈ Quartet.taxa (currentProfile taxon s i) ∧
       (taxon p, some p) ∈ Quartet.taxa (currentProfile taxon s i)) := by
   exact ReachableNJ.no_row_contains_both taxon s p i hi
 
-theorem current_pair_tree {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
+theorem current_pair_tree [DecidableEq α] {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
     (hi : Quartet.Good (sourceProfile taxon i)) (hj : Quartet.Good (sourceProfile taxon j))
     (hs : Quartet.SideSeparated (sourceProfile taxon i) (sourceProfile taxon j)) :
     ∃ t : ReachableNJ.Tree (α × Option ℕ), t.WellFormed ∧
@@ -78,7 +84,7 @@ theorem current_pair_tree {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
       t.Displays (currentProfile taxon s i) ∧ t.Displays (currentProfile taxon s j) := by
   exact ReachableNJ.current_pair_tree taxon s i j hi hj hs
 
-theorem terminal_compatibility_iff {m : ℕ} (taxon : ℕ → α) :
+theorem terminal_compatibility_iff [DecidableEq α] {m : ℕ} (taxon : ℕ → α) :
     Compatible (currentProfile (m := m) taxon (4 * m)) ↔
       Compatible (sourceProfile (m := m) taxon) := by
   exact ReachableNJ.terminal_compatibility_iff taxon
@@ -168,5 +174,93 @@ theorem collapsed_conflict (t : ReachableNJ.Tree α) (q : Quartet α) (h : q 0 =
   exact ReachableNJ.collapsed_conflict t q h
 
 end MainTargets
+
+section PairsTargets
+variable {α : Type*} [DecidableEq α]
+
+theorem pairwise_tree_iff (q r : Quartet α) (hq : Quartet.Good q) (hr : Quartet.Good r) :
+    Quartet.SideSeparated q r ↔
+      ∃ t : ReachableNJ.Tree α, t.WellFormed ∧ t.leaves = Quartet.taxa q ∪ Quartet.taxa r ∧
+        t.Displays q ∧ t.Displays r := by
+  exact ReachableNJ.pairwise_tree_iff q r hq hr
+
+theorem obstruction_incompatible :
+    (∀ i, Quartet.Good (obstruction i)) ∧
+    (∀ i j, Quartet.SideSeparated (obstruction i) (obstruction j)) ∧
+    ¬ Compatible obstruction := by
+  exact ReachableNJ.obstruction_incompatible
+
+end PairsTargets
+
+section UpdateTargets
+variable {α ι : Type*} [DecidableEq α]
+
+theorem allowed_iff_surviving (Q : ι → Quartet α) (S : Finset α) (x y : α)
+    (hx : x ∈ S) (hne : x ≠ y) (hm : ∀ i j, Q i j ∈ S) :
+    Allowed Q S x y ↔
+      (∀ i, Apart (Quartet.map (identify x y) (Q i))) ∧
+      Feasible (surviving Q x y) (S.erase y) := by
+  exact ReachableNJ.allowed_iff_surviving Q S x y hx hne hm
+
+end UpdateTargets
+
+section CherryTargets
+variable {α ι : Type*} [DecidableEq α]
+
+theorem graft_witness (Q : ι → Quartet α) (S : Finset α) (x y : α)
+    (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y) (hm : ∀ i j, Q i j ∈ S)
+    (apart : ∀ i, Apart (Quartet.map (identify x y) (Q i)))
+    (t : ReachableNJ.Tree α) (ht : t.WellFormed) (he : t.leaves = S.erase y)
+    (hd : ∀ i, t.Displays (surviving Q x y i)) :
+    (Tree.graft x y t).WellFormed ∧ (Tree.graft x y t).leaves = S ∧
+      Tree.Siblings x y (Tree.graft x y t) ∧ ∀ i, (Tree.graft x y t).Displays (Q i) := by
+  exact ReachableNJ.graft_witness Q S x y hx hy hne hm apart t ht he hd
+
+theorem allowed_iff_siblings (Q : ι → Quartet α) (S : Finset α) (x y : α)
+    (hx : x ∈ S) (hy : y ∈ S) (hne : x ≠ y)
+    (hg : ∀ i, Quartet.Good (Q i)) (hm : ∀ i j, Q i j ∈ S) :
+    Allowed Q S x y ↔ ∃ t : ReachableNJ.Tree α, t.WellFormed ∧ t.leaves = S ∧
+      Tree.Siblings x y t ∧ ∀ i, t.Displays (Q i) := by
+  exact ReachableNJ.allowed_iff_siblings Q S x y hx hy hne hg hm
+
+end CherryTargets
+
+section RunTargets
+variable {α ι : Type*} [DecidableEq α]
+
+theorem active_compatibility_iff [Fintype ι] (Q : ι → Quartet α) (S : Finset α)
+    (ne : S.Nonempty) (hm : ∀ i j, Q i j ∈ S) :
+    Feasible Q S ↔ IsEmpty ι ∨ Compatible Q := by
+  exact ReachableNJ.active_compatibility_iff Q S ne hm
+
+theorem maximal_run_exists (Q : ι → Quartet α) (S : Finset α) (ne : S.Nonempty) :
+    ∃ joins z, ExactRun Q S joins z := by
+  exact ReachableNJ.maximal_run_exists Q S ne
+
+theorem exact_run_iff (Q : ι → Quartet α) (S : Finset α)
+    (hg : ∀ i, Quartet.Good (Q i)) (hm : ∀ i j, Q i j ∈ S)
+    (joins : List (α × α)) (z : α) (run : ExactRun Q S joins z) :
+    Feasible Q S ↔ joins.length + 1 = S.card ∧ (rebuild z joins).WellFormed ∧
+      (rebuild z joins).leaves = S ∧ ∀ i, (rebuild z joins).Displays (Q i) := by
+  exact ReachableNJ.exact_run_iff Q S hg hm joins z run
+
+end RunTargets
+
+section MateTargets
+variable {α ι : Type*} [DecidableEq α]
+
+theorem fixed_mate_allowed (Q : ι → Quartet α) (S : Finset α) (x y : α)
+    (hx : x ∈ S) (hne : x ≠ y) (hg : ∀ i, Quartet.Good (Q i)) (hm : ∀ i j, Q i j ∈ S)
+    (mate : ∀ i, y ∈ Quartet.taxa (Q i) → PairedWith (Q i) x y) :
+    Allowed Q S x y ↔ Feasible (withoutLabel Q y) (S.erase y) := by
+  exact ReachableNJ.fixed_mate_allowed Q S x y hx hne hg hm mate
+
+theorem fixed_mate_reduction (Q : ι → Quartet α) (S : Finset α) (x y : α)
+    (hx : x ∈ S) (hne : x ≠ y) (hg : ∀ i, Quartet.Good (Q i)) (hm : ∀ i j, Q i j ∈ S)
+    (mate : ∀ i, y ∈ Quartet.taxa (Q i) → PairedWith (Q i) x y) :
+    Feasible Q S ↔ Feasible (withoutLabel Q y) (S.erase y) := by
+  exact ReachableNJ.fixed_mate_reduction Q S x y hx hne hg hm mate
+
+end MateTargets
 
 end ReachableNJChallenge

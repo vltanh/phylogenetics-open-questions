@@ -1,4 +1,8 @@
-import ReachableNJ.Defs
+module
+
+public import ReachableNJ.Defs
+
+@[expose] public section
 
 namespace ReachableNJ
 
@@ -7,13 +11,13 @@ variable {α β : Type*}
 
 theorem side_subset [DecidableEq α] (q : Quartet α) (b : Bool) : side q b ⊆ taxa q := by
   intro x hx
-  cases b <;> simp only [side, Bool.false_eq_true, if_false, if_true,
+  cases b <;> simp only [side, Bool.false_eq_true, ite_false, ite_true,
     Finset.mem_insert, Finset.mem_singleton] at hx
   all_goals rcases hx with rfl | rfl <;> simp [taxa]
 
 theorem side_map [DecidableEq α] [DecidableEq β]
     (f : α → β) (q : Quartet α) (b : Bool) : side (map f q) b = (side q b).image f := by
-  cases b <;> simp [side, map, Function.comp_def]
+  cases b <;> simp [side, map]
 
 theorem good_of_map (f : α → β) (q : Quartet α) (h : Good (map f q)) : Good q := by
   intro i j hij
@@ -96,7 +100,7 @@ theorem leaves_extend [DecidableEq α] (xs : List α) (t : Tree α) :
     leaves (extend xs t) = xs.toFinset ∪ leaves t := by
   induction xs with
   | nil => simp [extend]
-  | cons x xs ih => simp [extend, leaves, show leaves (List.foldr (fun x u => (leaf x).node u) t xs) = _ from ih, Finset.union_assoc]
+  | cons x xs ih => simp [extend, leaves, show leaves (List.foldr (fun x u => (leaf x).node u) t xs) = _ from ih]
 
 theorem displays_extend [DecidableEq α] (xs : List α) (t : Tree α) (q : Quartet α)
     (h : Displays t q) : Displays (extend xs t) q := by
@@ -208,7 +212,7 @@ theorem relift_tree {α : Type*} [DecidableEq α] (t : Tree (α × Option ℕ))
   | leaf x =>
     have hx := h x (by simp [Tree.leaves])
     rcases x with ⟨a, b⟩
-    simp only [Prod.snd] at hx
+    change b = none at hx
     subst b
     rfl
   | node l r ihl ihr =>

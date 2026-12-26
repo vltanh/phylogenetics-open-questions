@@ -26,12 +26,18 @@ def main():
         assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b', text), path
     challenge = ROOT/'lean/palomar/ReachableNJ/Challenge.lean'
     ctext = uncomment(challenge.read_text())
-    assert re.findall(r'^import (.*)$', ctext, re.M) == ['Mathlib']
+    assert re.findall(r'^(?:public )?import (.*)$', ctext, re.M) == ['Mathlib']
     holes = len(re.findall(r'\bsorry\b', ctext))
     config = json.loads((ROOT/'lean/palomar/ReachableNJ/comparator.json').read_text())
     assert len(config['theorem_names']) == len(set(config['theorem_names'])) == holes > 0
     assert config['permitted_axioms'] == ['propext', 'Quot.sound', 'Classical.choice']
     assert config['enable_nanoda'] is True
+    audit = (ROOT/'lean/scripts/Audit.lean').read_text()
+    imports = re.findall(r'^import all ReachableNJ\.(\w+)$', audit, re.M)
+    assert sorted(imports) == sorted(f.stem for f in library+[solution])
+    required = next(line for line in audit.splitlines() if 'let required : List Name' in line)
+    assert re.findall(r'ReachableNJChallenge\.\w+', required) == config['theorem_names']
+    assert 'collectAxioms' in audit and audit.rstrip().endswith('audit_reachable_nj')
     metadata = yaml.safe_load((ROOT/'lean/palomar/ReachableNJ/formalization.yaml').read_text())
     schema = json.loads((ROOT/'checks/v0.4.schema.json').read_text())
     jsonschema.Draft202012Validator(schema).validate(metadata)

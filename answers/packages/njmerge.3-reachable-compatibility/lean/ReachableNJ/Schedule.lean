@@ -1,4 +1,8 @@
-import ReachableNJ.Force
+module
+
+public import ReachableNJ.Force
+
+@[expose] public section
 
 namespace ReachableNJ
 

@@ -209,6 +209,8 @@ def test_exact(counts):
     six = trees(6)
     rows = [q for s in combinations(range(6), 4) for q in quartet_choices(s)]
     masks = {q: sum(1 << i for i, t in enumerate(six) if displays(t, q)) for q in rows}
+    cherry = {(x, y): sum(1 << i for i, tree in enumerate(six) if tree[x] & tree[y])
+              for x, y in combinations(range(6), 2)}
     for q, r in combinations(rows, 2):
         assert reduction.exact_compatible([q, r]) == bool(masks[q] & masks[r])
     for size in range(15):
@@ -218,6 +220,10 @@ def test_exact(counts):
             for q in profile:
                 witness &= masks[q]
             assert reduction.exact_compatible(profile) == bool(witness)
+            for (x, y), mask in cherry.items():
+                expected = bool(witness & mask)
+                assert (reduction.proposal(profile, x, y, 6) is not None) == expected
+                counts['exact_cherry_checks'] += 1
             metric = [[abs(i-j) for j in range(6)] for i in range(6)]
             data = dict(initial_labels=list(range(6)), initial_quartets=profile, metric=metric)
             assert replay_exact(data) == bool(witness)
@@ -240,6 +246,18 @@ def test_exact(counts):
     assert reduction.exact_compatible(private)
     assert not reduction.exact_compatible(private + example)
     counts['private_chain_rows'] = len(private)
+    n = 10000
+    ring = [(2*i, 2*i+1, (2*i+2) % (2*n), (2*i+3) % (2*n)) for i in range(n)]
+    assert set(Counter(label for row in ring for label in row).values()) == {2}
+    assert reduction.residual(ring) == []
+    assert reduction.exact_compatible(ring)
+    assert not reduction.exact_compatible(ring + example)
+    counts['fixed_mate_cycle_rows'] = len(ring)
+    for labels in ([0], [0, 'a'], ['x', 3, '4']):
+        data = dict(initial_labels=labels, initial_quartets=[],
+                    metric=[[0 for _ in labels] for _ in labels])
+        assert replay_exact(data)
+    assert reduction.exact_compatible([])
 
 
 def main():

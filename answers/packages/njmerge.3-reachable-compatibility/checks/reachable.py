@@ -157,23 +157,31 @@ def validate_rows(profile):
 
 
 def residual(profile):
-    """Peel a row whenever it has a private label."""
+    """Remove all rows of a label whose surviving occurrences have a fixed mate."""
     incident = {}
+    multiplicity = {}
     for i, row in enumerate(profile):
-        for x in row:
-            incident.setdefault(x, set()).add(i)
-    todo = [x for x, rows in incident.items() if len(rows) == 1]
+        for slot, label in enumerate(row):
+            incident.setdefault(label, set()).add(i)
+            counts = multiplicity.setdefault(label, {})
+            mate = row[slot ^ 1]
+            counts[mate] = counts.get(mate, 0) + 1
+    todo = [x for x in incident if len(multiplicity[x]) == 1]
     active = set(range(len(profile)))
     while todo:
         x = todo.pop()
-        if not incident[x]:
-            continue
-        i, = incident[x]
-        active.remove(i)
-        for y in profile[i]:
-            incident[y].remove(i)
-            if len(incident[y]) == 1:
-                todo.append(y)
+        for i in tuple(incident[x]):
+            active.remove(i)
+            row = profile[i]
+            for slot, label in enumerate(row):
+                incident[label].remove(i)
+                counts = multiplicity[label]
+                mate = row[slot ^ 1]
+                counts[mate] -= 1
+                if counts[mate] == 0:
+                    del counts[mate]
+                    if len(counts) == 1:
+                        todo.append(label)
     return [profile[i] for i in active]
 
 

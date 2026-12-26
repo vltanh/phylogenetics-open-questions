@@ -1,5 +1,9 @@
-import ReachableNJ.Schedule
-import ReachableNJ.Occurrences
+module
+
+public import ReachableNJ.Schedule
+public import ReachableNJ.Occurrences
+
+@[expose] public section
 
 namespace ReachableNJ
 
