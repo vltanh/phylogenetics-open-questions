@@ -5,8 +5,8 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \title{Species-tree recovery from alignments and quartet laws under replacement transfer}
-\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
-\date{December 3, 2026}
+\author{Formal Phylogenetics project}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -19,8 +19,11 @@ with a polynomial number of sites per locus. The contracted
 trees are inputs to Daskalakis and Roch's published reconstruction.
 For an alternative four-taxon model with unknown donor-specific
 rates during a common terminal time window, we characterize the
-entire unrooted gene-quartet probability region. Recovery has
-a sharp intensity threshold of $\log 2$ in this model.
+entire unrooted gene-quartet probability region. Unweighted quartets have
+a sharp intensity threshold of $\log 2$. With shared
+species-edge substitution rates, a separate estimator
+based on repeated mismatch vectors is consistent at every
+finite replacement intensity, including on internal edges.
 \end{abstract}
 
 \section{Original question and prior results}
@@ -48,7 +51,7 @@ short edges, retains all taxa and takes unweighted
 unrooted inputs. Their Section~4.4 reconstruction ends
 by joining two partial subtrees by an edge, giving
 the unrooted topology. We use this conclusion.
-The extended abstract is~\cite{drsoda}. Their Definition~7
+The conference account~\cite{drsoda} treats distorted metrics. Their Definition~7
 also explicitly points to Daskalakis, Mossel and Roch's
 earlier method~\cite{dmr} for estimating contracted
 gene trees from sequences. We give a separate elementary
@@ -58,7 +61,7 @@ splits, and supply the resulting site count.
 \section{A certified contraction from pairwise distances}
 Let $d$ be the additive leaf metric of an unrooted binary
 gene tree with positive edge lengths on taxa $X$.
-For a symmetric estimate $D$ and a split $A\mid B$ with
+For a symmetric zero-diagonal estimate $D$ and a split $A\mid B$ with
 both sides of size at least two, define
 \[
  I_D(A\mid B)=\frac12 \min_{\substack{a\ne a'\in A\\b\ne b'\in B}}
@@ -82,13 +85,13 @@ Each of the two cross sums and the within sum has
 error less than $2\xi$. Both maximum and minimum are
 1-Lipschitz in the sup norm. On a true split the two
 cross sums agree, and their excess over the within sum
-is twice the length of the bridge between $a$--$a'$ and
-$b$--$b'$ paths. That bridge must include the split
+is twice the length of the bridge between the path joining $a$ to $a'$ and
+the path joining $b$ to $b'$. That bridge must include the split
 edge. Taking leaves in its four incident components
 makes the bridge exactly the edge. For a false split,
 binary maximality gives a true split with all four
 intersections nonempty. On its transversal the true
-quartet differs from $aa'\mid bb'$; the within sum
+quartet differs from $aa'\mid bb'$. The within sum
 then equals one of the maximal sums and the
 bracket vanishes. The bracket is nonnegative for
 every quartet by the four-point condition.
@@ -126,8 +129,8 @@ history lie in $[\mu_-,\mu_+]$ with $\mu_->0$ and may vary
 by species edge and locus. The transfer rates satisfy
 their Definition~8 and are below the sufficiently small
 constant of their Theorem~1. There are no other causes of
-gene-tree discordance. Conditional on the gene histories,
-each locus supplies $L$ independent complete homologous
+gene-tree discordance. The loci are independent, including the sequence draws.
+Conditional on the gene histories, each locus supplies $L$ independent complete homologous
 Jukes--Cantor sites on its gene tree, with lengths
 measured in expected substitutions.
 
@@ -156,8 +159,7 @@ and set
 \[
  D=-\tfrac34\log(1-\tfrac43\widehat p).
 \]
-If any logarithm is undefined, the algorithm may
-return an arbitrary gene tree for that locus.
+If any logarithm is undefined, return an arbitrary gene tree for that locus or record a failure.
 
 \begin{theorem}\label{thm:alignment}
 Across $N$ loci, the probability that any estimated
@@ -208,8 +210,7 @@ edge to $a$, with successive heights one, two and three.
 Both clocks have durations in $[1,3]$, and zero transfer
 gives identical unrooted gene topology observations.
 Even JC alignments have the same law in these two
-zero-transfer cases when edge-specific rates are allowed:
-scale each pendant and the unrooted interior edge
+zero-transfer cases when edge-specific rates are allowed. Scale each pendant and the unrooted interior edge
 to length three, splitting the root edge to give
 two lengths $3/2$ before root suppression. The required
 substitution rates lie in $[1/2,3]$. This matches the
@@ -221,7 +222,8 @@ observation model.
 \section{A sharp four-taxon boundary under donor bias}
 Consider any dated binary species tree on four taxa.
 During a fixed interval strictly between the present and
-the first species coalescence backward in time, each
+the first species coalescence backward in time (endpoints
+may coincide with these times and have zero event probability), each
 ordered pair of different contemporaneous terminal
 lineages has a Poisson transfer process with a constant
 rate, independent across pairs. There are no transfers outside the interval. The rates are
@@ -287,14 +289,147 @@ $e^{-\Lambda}$ and the two Hoeffding comparisons give
 error at most $2\exp[-Ne^{-2\Lambda}/2]$.
 These collision and recovery statements concern unweighted
 unrooted quartet observations in the terminal-window model.
-They impose no restriction on branch metrics outside that
-window and leave open identifiability from the entire metric
-gene histories or site-pattern laws in this donor-biased model.
 The construction changes the donor kernel and time scope
 from the uniform contemporaneous-donor model of
 Daskalakis and Roch. Their large-rate Theorem~3 gives
 a finite-sample obstruction for that other model and
 explicitly leaves general identifiability open.
+
+\section{Identifying the vertical metric at arbitrary finite intensity}
+
+The quartet collision concerns unweighted topologies. Alignments
+can distinguish the same donor-biased models under a shared
+substitution convention. In fact the following argument allows
+transfer on internal edges as well.
+
+Fix a dated binary species tree on $n\ge4$ extant leaves. Gene
+histories evolve independently by replacement transfer, with a
+single genealogy per locus. Between successive species node times,
+allow each ordered pair of distinct contemporaneous branches its
+own independent Poisson process with a bounded time-dependent rate.
+Write $e$ for an ordered pair within one such time interval, and
+$\lambda_e(u)$ for its rate at age $u$ before the present. Put
+\[
+ \Lambda=\sum_e\int\lambda_e(u)\,du,\qquad
+ q=e^{-\Lambda},\qquad R=\sum_e\sup_u\lambda_e(u).
+\]
+Zero and arbitrarily large finite intensities are allowed.
+Assume fixed species-edge substitution rates in
+$[\mu_-,\mu_+]$, with $\mu_->0$, shared across loci, and
+no extra substitution length at transfer. Edge rates need
+not be equal. Use complete conditionally independent JC
+sites as in Theorem~\ref{thm:alignment}. Let $D=2\mu_+ H$
+for root height $H$ and $c=2\mu_-\exp(-4D/3)$.
+
+For the $m=\binom n2$ pairs, write $a$ for the vector of
+vertical mismatch probabilities, $Y$ for those of a random
+gene and $X$ for its empirical mismatch vector at $L$ sites.
+Use the sup norm throughout. With $K$ pilot loci and $N$
+independent validation loci, take each pilot vector as a proposal.
+Give a proposal one vote per validation vector at distance
+at most $2t$ from it, for a chosen tolerance $t>0$.
+Select any proposal with the most votes. Correct its entries
+by JC and apply neighbor joining. An inadmissible logarithm
+counts as failure.
+
+\begin{theorem}\label{thm:pilot}
+The law of $Y$ has a unique atom, at $a$, of mass $q$.
+Let
+\[
+ \beta=2m e^{-2Lt^2},\qquad r=6tR/c,\qquad
+ g=q-2\beta-r .
+\]
+If $g>0$ the probability of selecting a vector farther than
+$3t$ from $a$ is at most
+\[
+ (1-q+\beta)^K+K\exp(-Ng^2/2).
+\]
+This bounds the unrooted topology error if every internal
+vertical edge has length at least $w>0$ and
+$3t\le e^{-4D/3}\min(1,w/5)/4$.
+For fixed model parameters, $K=N$ and $t=L^{-1/4}$ give
+consistency as $L,N\to\infty$ without any relative growth
+condition.
+\end{theorem}
+\begin{proof}
+A history with no transfer has $Y=a$. Consider the most
+recent transfer, of type $e$ at age $u$. Its unconditional
+density, including the type, is bounded by $\lambda_e(u)$,
+since the probability of no more recent event is at most
+one. For this type choose a fixed leaf below each of the two
+branches. Both branches carry descendants because all more
+recent evolution is vertical. Backwards in time their chosen
+lineages merge at the transfer. Older events cannot change
+the distance of this pair.
+
+Within the time interval of type $e$ this distance $d_e(u)$
+has slope at least $2\mu_-$. In particular for $u<v$,
+\[
+ \phi(d_e(v))-\phi(d_e(u))\ge c(v-u),
+ \qquad \phi(d)=\tfrac34(1-e^{-4d/3}).
+\]
+Indeed $\phi'(d)=e^{-4d/3}$ and all path lengths are at
+most $D$. Thus hitting a ball of radius $3t$ about any fixed
+vector requires $u$ in a set of diameter at most $6t/c$,
+by considering just this pair. Integrating the density and
+summing over types gives
+\[
+ \Pr(\text{some transfer},\ \|Y-z\|_\infty\le3t)\le r
+\]
+for every $z$. Sending $t$ to zero rules out any atom
+contributed by histories with transfer, even at $a$.
+
+Conditionally on the history, Hoeffding and a union bound
+give $\Pr(\|X-Y\|_\infty>t)\le\beta$. A pilot therefore
+lies within $t$ of $a$ with probability at least $q-\beta$.
+The first term in the risk bound pays for missing all such
+pilots. Otherwise condition on the entire pilot list and
+fix one such proposal $b$. A validation vector votes for
+$b$ with probability at least $q-\beta$. If a proposal $z$
+is farther than $3t$ from $a$, a vote for it requires
+either an error exceeding $t$ or a true vector within $3t$
+of $z$. The latter ball excludes $a$, so this vote has
+probability at most $r+\beta$. Subtracting the vote for
+$b$ from the vote for $z$ gives a variable in $[-1,1]$
+of mean at most $-g$. The validation loci are independent.
+Hoeffding bounds the chance of a tie or win for $z$ by
+$\exp(-Ng^2/2)$. Summing over proposals proves the bound.
+
+On the complementary event the JC calculation in
+Theorem~\ref{thm:alignment} with $\xi=w/5$ puts every
+distance error below $w/5$. The edge radius used in
+Theorem~\ref{thm:contract} therefore recovers all internal
+edges. With the stated choices $\beta,r\to0$ and $g\to q>0$,
+so both risk terms vanish.
+\end{proof}
+
+Comparing proposals takes $O(KNm)$ time once the mismatch
+vectors are available. The rule uses no knowledge of the
+rates, tree height or edge lengths. With a common molecular
+clock the closest pair in each triple identifies its rooted
+pairing. Positive time edges and uniform distance convergence
+therefore give rooted consistency in that case. With exact
+gene distances, an even simpler procedure takes the first
+repeated vector. Independent non-atomic draws almost surely
+never repeat. For $J\ge2$ loci the chance of having no
+repeat is $(1-q)^J+Jq(1-q)^{J-1}$.
+
+The dependence on $q$ can make the required sample very large.
+This is a fixed-tree consistency guarantee. It gives no
+polynomial bound as total exposure grows with $n$.
+If vertical substitution lengths vary freely by locus,
+the common atom need not exist. Discrete transfer pulses
+can create other atoms. These cases and unrestricted
+mechanisms of horizontal transfer remain open.
+
+\paragraph{Formal scope.}
+Lean treats the split identities and filter, JC perturbation
+and site concentration, the terminal quartet recurrence and
+probability regions, the transfer-time width estimate and
+the conditional validation bound. The tree and Poisson
+interpretations, the pilot existence probability, the
+published reconstruction algorithms and the limits are
+manuscript arguments.
 
 \begin{thebibliography}{10}
 \bibitem{warnow} T. Warnow. Large-Scale Multiple Sequence Alignment
