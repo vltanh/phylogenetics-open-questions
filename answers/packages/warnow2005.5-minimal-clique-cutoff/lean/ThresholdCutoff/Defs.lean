@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-! Cutoff, closure, and positive-tree completion definitions for warnow2005.5. -/
 
