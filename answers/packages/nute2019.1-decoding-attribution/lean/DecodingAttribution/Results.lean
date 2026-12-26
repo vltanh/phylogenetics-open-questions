@@ -5,6 +5,7 @@ public import DecodingAttribution.WindowDefs
 public import DecodingAttribution.Toy
 public import DecodingAttribution.Partition
 public import DecodingAttribution.Optimal
+public import DecodingAttribution.WindowGeneral
 public import DecodingAttribution.Window
 public import DecodingAttribution.WindowOptimal
 public import DecodingAttribution.Severity
@@ -14,3 +15,4 @@ public import DecodingAttribution.Draws
 public import DecodingAttribution.Calibration
 public import DecodingAttribution.Chain
 public import DecodingAttribution.Conflict
+public import DecodingAttribution.Robust

@@ -132,6 +132,10 @@ def window(n):
         assert length_vector(row) == (2, 2)+(1,)*(n-2)
         assert len(row) == 3+(j > 1)+(j+1 < n)
         assert 4*len(pairs(row)) == 4+(n-2)*(n-4)+(2*j-n)**2
+        lower = 4+(n-2)*(n-4)+n%2
+        assert 4*len(pairs(row)) >= lower
+        if j == n//2:
+            assert 4*len(pairs(row)) == lower and len(row) == 5
         if n == 25:
             assert 122 <= len(pairs(row))
         k = 0
@@ -167,3 +171,5 @@ if __name__ == "__main__":
     for n in range(4, 51):
         window(n)
     verify_conflicts()
+    from family import verify as verify_spread
+    verify_spread()

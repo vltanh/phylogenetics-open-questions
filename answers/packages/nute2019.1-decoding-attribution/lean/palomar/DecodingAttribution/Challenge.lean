@@ -387,4 +387,218 @@ theorem conflict_bound {m : ℕ} {ι : Type} [DecidableEq ι]
   sorry
 end
 
+section
+open DecodingAttribution
+theorem allWindowsValid (n : ℕ) (hn : 4 ≤ n) :
+    ∀ A ∈ windowDecode n :: windowDraws n, Valid (windowLengths n) A := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsFeasible (n : ℕ) (hn : 4 ≤ n) :
+    Feasible (windowLengths n) (windowDraws n) (windowDecode n) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsFrequency (n : ℕ) (hn : 4 ≤ n) :
+    ∀ A ∈ windowDraws n, ∀ C ∈ A, C ≠ windowAnchor n →
+      ((windowDraws n).filter fun D => decide (C ∈ D)).length =
+        if C.card = 1 then 2 else 1 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsAnchored (n : ℕ) (hn : 4 ≤ n) :
+    ∀ A ∈ windowDraws n, ∃ T, A = windowAnchor n :: T ∧ windowAnchor n ∉ T := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsScore (n : ℕ) (hn : 4 ≤ n) :
+    weightedScore (windowDraws n) (windowDecode n) = 2*(n-1) + 2*n := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsOptimal (n : ℕ) (hn : 4 ≤ n) :
+    Maximizes (windowLengths n) (windowDraws n) (windowDecode n) ∧
+      ∀ B : Alignment n, Maximizes (windowLengths n) (windowDraws n) B →
+        weightedScore (windowDraws n) B = 2*(n-1) + 2*n ∧ B.length = n+1 ∧
+        pairs B = pairs [windowAnchor n] := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsPairCount (n j : ℕ) (hn : 4 ≤ n) (hj : j+2 ≤ n) :
+    (pairs (windowDraw n j)).card = 1 + j.choose 2 + (n-j-2).choose 2 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsMetrics (n : ℕ) (hn : 4 ≤ n) :
+    (pairs [windowAnchor n]).card = 1 ∧
+      ∀ R ∈ windowDraws n, pairs [windowAnchor n] ⊆ pairs R ∧
+        4 + (n-2)*(n-4) ≤ 4*(pairs R).card ∧ 1 ≤ R.length ∧ R.length ≤ 5 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsMaximizer (n : ℕ) (hn : 4 ≤ n) :
+    Maximizes (windowLengths n) (windowDraws n) (windowDecode n) ∧
+      ∀ B : Alignment n, Maximizes (windowLengths n) (windowDraws n) B →
+        weightedScore (windowDraws n) B = 2*(n-1) + 2*n ∧ B.length = n+1 ∧
+        pairs B = pairs [windowAnchor n] ∧
+        ∀ R ∈ windowDraws n, ((n : ℚ)+1)/5 ≤ expansion B R ∧
+          precision B R = 1 ∧ «recall» B R ≤ 4 / (4 + ((n-2 : ℕ) : ℚ) * (n-4 : ℕ)) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem allWindowsLength (n j : ℕ) (hj : j+2 ≤ n) :
+    (windowDraw n j).length =
+      3 + (if 0 < j then 1 else 0) + (if j+2 < n then 1 else 0) := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem windowExtrema (n : ℕ) (hn : 4 ≤ n) (B : Alignment n)
+    (opt : Maximizes (windowLengths n) (windowDraws n) B) :
+    let k := 4 + (n-2)*(n-4) + n%2
+    let R := windowDraw n (n/2-1)
+    R ∈ windowDraws n ∧ expansion B R = ((n : ℚ)+1)/5 ∧ «recall» B R = 4 / k ∧
+      ∀ A ∈ windowDraws n, expansion B R ≤ expansion B A ∧ «recall» B A ≤ «recall» B R := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omissionFloor_le {α γ : Type} [DecidableEq α] (F : Finset α) (G : Finset γ)
+    (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (O : Finset α) (hO : O ⊆ F) (hq : O.card ≤ q) :
+    omissionFloor F G families lower q ≤ remaining G families lower O := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omissionFloor_attained {α γ : Type} [DecidableEq α] (F : Finset α) (G : Finset γ)
+    (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ) :
+    ∃ O ⊆ F, O.card ≤ q ∧ omissionFloor F G families lower q = remaining G families lower O := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_residual {α γ ι : Type} [DecidableEq α]
+    (F : Finset α) (G : Finset γ) (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (outside : γ → Finset ι) (owner : γ → ι → α)
+    (O : Finset α) (hO : O ⊆ F) (hq : O.card ≤ q)
+    (localBound : ∀ g ∈ G, Disjoint (families g) O → lower g ≤ (outside g).card)
+    (incidence : ∀ g ∈ G, ∀ t ∈ outside g, owner g t ∈ families g) :
+    omissionFloor F G families lower q ≤
+      ∑ g ∈ G, ((outside g).filter (fun t => owner g t ∉ O)).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_spread {α γ ι : Type} [DecidableEq α]
+    (F : Finset α) (G : Finset γ) (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (outside : γ → Finset ι) (owner : γ → ι → α)
+    (localBound : ∀ g ∈ G, lower g ≤ (outside g).card)
+    (incidence : ∀ g ∈ G, ∀ t ∈ outside g, owner g t ∈ families g)
+    (within : ∀ g ∈ G, families g ⊆ F)
+    (pos : 0 < omissionFloor F G families lower q) :
+    q < (G.biUnion fun g => (outside g).image (owner g)).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_sharp {α γ : Type} [DecidableEq α] (F : Finset α) (G : Finset γ)
+    (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (hne : ∀ g, (families g).Nonempty) :
+    ∃ O ⊆ F, O.card ≤ q ∧ ∃ f : γ → α, (∀ g, f g ∈ families g) ∧
+      omissionFloor F G families lower q =
+        ∑ g ∈ G, if f g ∉ O then lower g else 0 := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_combine {α γ : Type} [DecidableEq α] [DecidableEq γ]
+    (F J : Finset α) (G H : Finset γ) (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (left : ∀ g ∈ G, families g ⊆ F)
+    (right : ∀ g ∈ H, families g ⊆ J) (hv : Disjoint F J) (he : Disjoint G H) :
+    omissionFloor (F ∪ J) (G ∪ H) families lower q =
+      combineFloors (omissionFloor F G families lower) (omissionFloor J H families lower) q := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_zero_iff {α γ : Type} [DecidableEq α]
+    (F : Finset α) (G : Finset γ) (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ) :
+    omissionFloor F G families lower q = 0 ↔
+      ∃ O ⊆ F, O.card ≤ q ∧ ∀ g ∈ G, 0 < lower g → ∃ a ∈ families g, a ∈ O := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem robust_conflict {α γ ι : Type} [DecidableEq α] [DecidableEq ι]
+    (F : Finset α) (G : Finset γ) (families : γ → Finset α) (q : ℕ)
+    (lengths : γ → Counts 2) (E : γ → Alignment 2) (valid : ∀ g ∈ G, Valid (lengths g) (E g))
+    (S : γ → Finset ι) (x y rank : γ → ι → ℕ) (K : γ → ℕ) (owner : γ → ι → α)
+    (bounded : ∀ g ∈ G, ∀ t ∈ S g, rank g t < K g)
+    (separate : ∀ g ∈ G, ∀ t ∈ S g, ∀ u ∈ S g, rank g t = rank g u →
+      ((x g t < x g u ∧ y g t < y g u) ∨ (x g t = x g u ∧ y g t = y g u) ∨
+        (x g u < x g t ∧ y g u < y g t)) → t = u)
+    (incidence : ∀ g ∈ G, ∀ t ∈ S g, owner g t ∈ families g)
+    (O : Finset α) (hO : O ⊆ F) (hq : O.card ≤ q) :
+    omissionFloor F G families (fun g => (S g).card - K g) q ≤
+      ∑ g ∈ G, ((S g).filter (fun t =>
+        ((0,x g t),(1,y g t)) ∉ pairs (E g) ∧ owner g t ∉ O)).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_tradeoff {α γ ι : Type} [DecidableEq α]
+    (F : Finset α) (G : Finset γ) (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (outside other : γ → Finset ι) (owner : γ → ι → α)
+    (O : Finset α) (hO : O ⊆ F) (hq : O.card ≤ q)
+    (localBound : ∀ g ∈ G, Disjoint (families g) O → lower g ≤ (outside g).card)
+    (incidence : ∀ g ∈ G, ∀ t ∈ outside g, owner g t ∈ families g)
+    (covered : ∀ g ∈ G, ∀ t ∈ outside g, owner g t ∈ O ∨ t ∈ other g) :
+    omissionFloor F G families lower q ≤
+      ∑ g ∈ G, ((other g).filter (fun t => owner g t ∉ O)).card := by
+  sorry
+end
+
+section
+open DecodingAttribution
+theorem omission_dichotomy {α γ ι : Type} [DecidableEq α]
+    (F : Finset α) (G : Finset γ) (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ)
+    (outside : γ → Finset ι) (owner : γ → ι → α)
+    (localBound : ∀ g ∈ G, lower g ≤ (outside g).card)
+    (incidence : ∀ g ∈ G, ∀ t ∈ outside g, owner g t ∈ families g)
+    (within : ∀ g ∈ G, families g ⊆ F)
+    (A B : Finset α) (covered : ∀ g ∈ G, ∀ t ∈ outside g, owner g t ∈ A ∪ B)
+    (pos : 0 < omissionFloor F G families lower (2*q)) :
+    q < A.card ∨ q < B.card := by
+  sorry
+end
+
 end DecodingAttributionChallenge

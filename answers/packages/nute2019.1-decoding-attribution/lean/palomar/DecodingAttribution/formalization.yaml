@@ -1,11 +1,12 @@
 version: v0.4
 project:
   name: Decoder-induced underalignment and the attribution of missed protein homologies
-  description: The historical BAli-Phy weighted column decoder can have arbitrarily low recall and arbitrarily
-    high expansion even when the finite posterior and reference are correct. A single family's point scores leave
-    the attribution of missed pairs unidentified. Across repeated sequence pairs in the study project, at least
-    17.3% of reference-link occurrences missed by posterior decoding must fall outside any shared order-preserving
-    evolutionary relation if matching original labels and sequences identify the same molecules.
+  description: Even with a correct finite posterior and reference, the weighted decoder can have arbitrarily low
+    recall and high expansion. For a single family, point scores leave the attribution of misses unidentified. In
+    the study project intersection, at least 17.3% of missed reference links among repeated pairs fall outside any
+    common order-preserving evolutionary relation if the original labels and sequences identify the same molecules.
+    These disagreements must reach at least 63 families. If one of reference error or structural disagreement accounts
+    for misses in at most ten families, the other accounts for at least 8,341 missed occurrences elsewhere.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -25,11 +26,10 @@ sources:
   - The-Anh Vu-Le
   relationship: formalizes
   location: ../../../docs/paper.pdf
-  note: Lean proves the finite decoder examples, the general singleton criterion, the frequency and severity bounds
-    and their limits, the refinement criterion, mixture witnesses, signed identities, exchangeability and tail
-    bounds, and the rank certificate. The paper supplies the history models, the general path construction, the
-    application to the study and the interpretation of software and data. Python checks the empirical inputs and
-    arithmetic.
+  note: Lean proves path validity, scores and optimizer bounds for all window sizes, simultaneous extrema, the refinement
+    and mixture results, signed identities, exchangeability and tail bounds, the conflict certificate and the family
+    omission inequalities. The paper supplies the history models and the interpretation of the software and study.
+    Python evaluates the archived summary tables.
 - title: Evaluating Statistical Multiple Sequence Alignment in Comparison to Other Alignment Methods on Protein
     Data Sets
   authors:
@@ -41,15 +41,19 @@ sources:
   relationship: background
   location: Systematic Biology 68 (2019), 396–411, Evaluation Criteria and Conclusions
   author_endorsement: not-contacted
+  note: The biological and simulation comparison and the attribution question appear in the evaluation and conclusions.
 related_formalizations: []
 status:
-  scope: Lean proves the finite decoder examples, the general singleton criterion, the frequency and severity
-    bounds and their limits, the refinement criterion, mixture witnesses, signed identities, exchangeability and
-    tail bounds, and the rank certificate. The paper supplies the history models, the general path construction,
-    the application to the study and the interpretation of software and data. Python checks the empirical inputs
-    and arithmetic.
+  scope: Lean proves path validity, scores and optimizer bounds for all window sizes, simultaneous extrema, the
+    refinement and mixture results, signed identities, exchangeability and tail bounds, the conflict certificate
+    and the family omission inequalities. The paper supplies the history models and the interpretation of the software
+    and study. Python evaluates the archived summary tables.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
   main_results:
   - declaration: DecodingAttribution.toyPaths
     file: lean/DecodingAttribution/Toy.lean
@@ -211,21 +215,105 @@ status:
     file: lean/DecodingAttribution/Conflict.lean
     sorry_count: 0
     comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsValid
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsFeasible
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsFrequency
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsAnchored
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsScore
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsOptimal
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsPairCount
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsMetrics
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsMaximizer
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.allWindowsLength
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.windowExtrema
+    file: lean/DecodingAttribution/WindowGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omissionFloor_le
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omissionFloor_attained
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_residual
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_spread
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_sharp
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_combine
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_zero_iff
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.robust_conflict
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_tradeoff
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
+  - declaration: DecodingAttribution.omission_dichotomy
+    file: lean/DecodingAttribution/Robust.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DecodingAttribution/comparator.json
 automation:
   methods:
   - method: agent
-    tool_setup: Lean, Mathlib, independent kernel replay, emitted path tests, paired alignment and conflict checks
-      and metadata validation.
+    tool_setup: Lean, Mathlib, axiom collection, Comparator replay and exact decoder calculations and family omission
+      bounds.
 fidelity:
-  divergences: Lean proves the finite decoder examples, the general singleton criterion, the frequency and severity
-    bounds and their limits, the refinement criterion, mixture witnesses, signed identities, exchangeability and
-    tail bounds, and the rank certificate. The paper supplies the history models, the general path construction,
-    the application to the study and the interpretation of software and data. Python checks the empirical inputs
-    and arithmetic.
+  divergences: Lean proves path validity, scores and optimizer bounds for all window sizes, simultaneous extrema,
+    the refinement and mixture results, signed identities, exchangeability and tail bounds, the conflict certificate
+    and the family omission inequalities. The paper supplies the history models and the interpretation of the software
+    and study. Python evaluates the archived summary tables.
 review:
   status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  notes: The library and Solution pass the pinned Lake build and axiom audit. Comparator accepts the local exports
+    with the Lean kernel, NanoDa and verified con-ron. The proof map distinguishes the manuscript and computational
+    checks from the formal statements.
 alignment:
   namespace: DecodingAttributionChallenge
   statements:
@@ -389,4 +477,88 @@ alignment:
     source: Theorem 3
     module: DecodingAttribution.Solution
     status: lean-verified
-acknowledgements: Lean, Mathlib and the authors of the alignment methods cited in the manuscript.
+  - lean: DecodingAttributionChallenge.allWindowsValid
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsFeasible
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsFrequency
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsAnchored
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsScore
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsOptimal
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsPairCount
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsMetrics
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsMaximizer
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.allWindowsLength
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.windowExtrema
+    source: Proposition 1
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omissionFloor_le
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omissionFloor_attained
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_residual
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_spread
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_sharp
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_combine
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_zero_iff
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.robust_conflict
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_tradeoff
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+  - lean: DecodingAttributionChallenge.omission_dichotomy
+    source: Theorem 4
+    module: DecodingAttribution.Solution
+    status: lean-verified
+acknowledgements: Nute, Saleh and Warnow posed the question. The proofs use Lean and Mathlib.

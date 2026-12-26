@@ -13,7 +13,7 @@
 \maketitle
 
 \begin{abstract}
-Why did BAli-Phy underalign biological protein benchmarks but show little such tendency in simulations? The historical weighted decoder can produce arbitrarily low recall and arbitrarily high expansion even with a correct finite posterior and an exact reference. For a single family, unrestricted latent structural and evolutionary alignments can explain the same omissions in incompatible ways. Cross-family constraints carry information. Among repeated sequence pairs in the study project's biological files, at least 17.3\% of the reference-link occurrences missed by posterior decoding must fall outside any one common order-preserving evolutionary relation, conditional on identifying molecules by label and sequence. The bound leaves reference errors and structural disagreement confounded. Family-matched point estimates differ substantially in precision and expansion despite nearly equal mean recall. Estimating the effect of decoding requires the effective posterior draws.
+Why did BAli-Phy underalign biological protein benchmarks but show little such tendency in simulations? The historical weighted decoder can produce arbitrarily low recall and arbitrarily high expansion even with a correct finite posterior and an exact reference. For a single family, unrestricted latent structural and evolutionary alignments can explain the same omissions in incompatible ways. Cross-family constraints carry information. Among repeated sequence pairs in the study project's biological files, at least 17.3\% of the reference-link occurrences missed by posterior decoding must fall outside any one common order-preserving evolutionary relation, conditional on identifying molecules by label and sequence. The conflicts must reach at least 63 families. If either reference error or structural disagreement accounts for misses in at most ten families, the other must account for at least 8,341 occurrences elsewhere. Family-matched point estimates differ substantially in precision and expansion despite nearly equal mean recall. Estimating the effect of decoding requires the effective posterior draws.
 \end{abstract}
 
 \section{The observation and the evidence}
@@ -52,7 +52,15 @@ Each singleton tail column occurs twice and each paired tail column once, so eac
 For each supported truth the mean draw precision and recall are both $25/28$, since one quarter of the draws recovers its tail pair. Decoding lowers recall by $1/28$ and increases expansion by $1/4$. If all draws equal the truth, only the truth is feasible. Thus two regimes can differ through ambiguity alone.
 
 \begin{proposition}[Severity at fixed and growing taxon counts]\label{prop:window}
-For every $n\ge4$ there is a calibrated finite posterior on $n$ sequences such that, against any supported truth, every optimum has precision one, expansion at least $(n+1)/5$ and recall at most $4/(4+(n-2)(n-4))$. At $n=25$, expansion is at least $26/5$ and recall is at most $1/122$.
+For every $n\ge4$ there is a calibrated finite posterior on $n$ sequences
+such that every optimum has precision one against every supported truth.
+For each optimum $B$, as the truth $R$ varies over the support,
+\[
+ \min_R \frac{L(B)}{L(R)}=\frac{n+1}{5},\qquad
+ \max_R \score(B,R)=\frac{4}{4+(n-2)(n-4)+(n\bmod 2)}.
+\]
+The same truth attains both extrema. At $n=25$, expansion is at least
+$26/5$ and recall is at most $1/122$.
 \end{proposition}
 \begin{proof}
 Give rows 1 and 2 a shared anchor \texttt{G}, followed by one \texttt{A} in every row, including rows 1 and 2. For $j$ uniform on $1,\ldots,n-1$, put the anchor first and use tail columns
@@ -68,7 +76,13 @@ A draw has length $d=3+\mathbf1_{\{j>1\}}+\mathbf1_{\{j+1<n\}}$ between four and
  k=1+\binom{j-1}{2}+\binom{n-j-1}{2},
  \qquad 4k=4+(n-2)(n-4)+(2j-n)^2 .
 \]
-Recall is $1/k$. For $n=25$ the square is at least one, hence $k\ge122$. The expansion bound diverges and the recall bound tends to zero. This limit concerns the objective with the full support retained, requiring a sample cap of at least $n-1$ if a cap is used.
+Recall is $1/k$. The square is at least $n\bmod 2$, with equality at
+$j=\lfloor n/2\rfloor$. At this index both outer intervals are nonempty,
+so $d=5$. This draw minimizes $k$ and maximizes $d$. For $n=25$ the
+minimum $k$ is 122. The minimum expansion diverges while the maximum
+recall tends to zero, since it is at most $4/(4+(n-2)(n-4))$. This
+limit concerns the objective with the full support retained, requiring
+a sample cap of at least $n-1$ if a cap is used.
 \end{proof}
 
 \section{Limits of attribution from point alignments}
@@ -175,6 +189,94 @@ To construct ranks, order by increasing $x$, then decreasing $y$. Enumerate copi
 In the project intersection the repeated pairs contribute 302,027 missed occurrences. The sums of $T-K$ are 52,272 for BAliBASE and 26 for Mattbench. The other databases contribute none under the stated matching rule. At least 52,298 of the 302,027 repeated-pair misses (about 17.32\%) must fall outside the shared evolutionary relation. Across all 6,503,175 missed occurrences, this guarantees at least 0.80\% under the same assumptions. These fractions weight occurrences, whereas the preceding table weights families. Excluding pairs with either identifier beginning with \texttt{seq} irrespective of case gives $52{,}038/300{,}620$ in the restricted subset. Even deleting all certificates involving any one omitted BAliBASE family leaves a lower bound of 29,522 occurrences.
 
 These exclusions place mass in the union of the first two categories in Section 3. A disagreement can reflect the reference, the structural target or failure of the common-molecule or alignment assumptions. For example, label reuse and rearrangements require separate checks. The bound gives no partition of the remaining mass.
+
+\subsection{How many families must carry disagreements?}
+
+Let $F$ be the project families. For a repeated molecule pair $g$, let
+$F_g\subseteq F$ consist of all families containing that pair, and let
+$c_g$ be its nonnegative lower bound from Theorem~\ref{thm:rank}.
+Weights add when several pairs have the same set of families. For a
+set $O$ of families and an integer budget $q\ge0$, put
+\[
+ W(O)=\sum_{g:F_g\cap O=\varnothing} c_g,
+ \qquad
+ W^*(q)=\min_{\substack{O\subseteq F\\|O|\le q}}W(O).
+\]
+Selecting a family discards the entire bound for each pair occurring in it. It requires no distributional assumption about
+the locations of that pair's incompatible occurrences.
+
+\begin{theorem}[Family spread and tradeoff]\label{thm:spread}
+Under the shared-molecule and order assumptions, for every $O$ of at
+most $q$ families at least $W^*(q)$ missed occurrences outside $O$ lie
+outside the common evolutionary relations. If one of the first two
+categories in Section~3 is confined to $O$, at least $W^*(q)$ such
+occurrences belong to the other category. If $W^*(q)>0$, more than $q$
+families carry incompatible occurrences. If $W^*(2q)>0$, one of those
+categories occurs in more than $q$ families.
+
+The first budget with $W^*(q)=0$ is the minimum number of families
+meeting every $F_g$ of positive weight. The bound $W^*(q)$ is sharp in
+the relaxation that permits the required $c_g$ occurrences to be
+allocated freely among the families in $F_g$.
+\end{theorem}
+\begin{proof}
+For $F_g\cap O=\varnothing$, all $c_g$ guaranteed occurrences lie
+outside $O$. Tokens for different molecule pairs are distinct, so
+summing gives at least $W(O)\ge W^*(q)$. Only groups disjoint from $O$
+need valid lower bounds. Any token outside the common relation
+either lacks support under the structural criterion or has such
+support without evolutionary agreement. This proves the tradeoff.
+If at most $q$ families had any such tokens, selecting them would
+leave none. Likewise, if both categories appeared in at most $q$
+families each, selecting their union would suffice at budget $2q$.
+
+The sum $W(O)$ vanishes precisely when $O$ meets every positive-weight
+set. For sharpness, take a minimizing $O$ and assign the full $c_g$
+to an arbitrary family of $F_g\cap O$ when possible, and to any family
+of $F_g$ otherwise. Exactly $W^*(q)$ units remain outside $O$. The
+relaxation ignores the individual family capacities and the positions
+of the links, so the actual incompatibilities could be more widespread.
+\end{proof}
+
+To evaluate $W^*$, connect families that occur together in some
+positive-weight $F_g$. Within each connected component enumerate the
+subsets and minimize $W$ for each budget, counting only its groups.
+Selecting extra families cannot raise $W$. Isolated families with no
+positive weight may therefore be ignored. If two disjoint collections
+of components have curves $W^*_1,W^*_2$, their union has curve
+\[
+ W^*(q)=\min_{0\le i\le q}\{W^*_1(i)+W^*_2(q-i)\}.
+\]
+Indeed every selection splits between the two collections, and any
+two local minimizing selections at these budgets have a feasible
+union. The resulting bounds from the project intersection are
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Budget $q$ & 0 & 1 & 5 & 10 & 20 & 40 & 62 & 63\\
+\midrule
+All repeated pairs & 52,298 & 29,522 & 14,764 & 8,341 & 3,747 & 430 & 1 & 0\\
+Excluding \texttt{seq} labels & 52,038 & 29,262 & 14,504 & 8,081 & 3,487 & 373 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the restricted set $W^*(61)=1$. The certificates thus force
+incompatible misses in at least 63 families overall and 62 after
+the label exclusion. In the full set, at least one category occurs
+in 32 or more families. If reference errors among the misses occur
+in at most ten families, there are at least 8,341 structurally
+supported misses without evolutionary agreement elsewhere. The
+converse tradeoff uses the same bound. These are deterministic
+restrictions on the project intersection, conditional on the identity
+and order assumptions.
+
+Lean proves the conflict bound, the omission inequalities, the
+component recurrence and sharpness in the allocation relaxation.
+The numerical evaluation uses the archived conflict summary. A
+second calculation branches on whether to select a family, discarding
+its incident groups if selected and removing it from their available
+family sets otherwise. An empty family set then incurs its full cost.
 
 \section{What remains to measure}
 
