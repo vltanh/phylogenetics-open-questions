@@ -1,140 +1,176 @@
-{
-  "version": "v0.4",
-  "project": {
-    "name": "Site lower bounds for fixed split recall",
-    "description": "Polynomial minimax sample lower bounds for fixed full-label split recall and a matching estimator on a disclosed CFN family.",
-    "authors": [
-      "OpenAI Codex",
-      "The-Anh Vu-Le (direction)"
-    ],
-    "license": "Apache-2.0",
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ]
-  },
-  "classification": {
-    "arxiv": [
-      "math.ST",
-      "q-bio.PE"
-    ],
-    "msc2020": [
-      "62C20",
-      "60J10",
-      "92D15"
-    ]
-  },
-  "sources": [
-    {
-      "title": "Polynomial sequence length for fixed split recall on long-branch phylogenies",
-      "authors": [
-        "OpenAI Codex"
-      ],
-      "type": "original-proof",
-      "relationship": "other",
-      "location": "docs/paper.pdf"
-    },
-    {
-      "title": "Large-Scale Multiple Sequence Alignment and Phylogeny Estimation",
-      "authors": [
-        "Tandy Warnow"
-      ],
-      "id": "doi:10.1007/978-1-4471-5298-9_6",
-      "type": "article",
-      "relationship": "background",
-      "location": "Section 6.5.2.2, p. 127",
-      "author_endorsement": "not-contacted"
-    }
-  ],
-  "status": {
-    "scope": "Ten unfinished declarations for graph splits, stationary-channel information, sample bounds and finite split counts.",
-    "sorry_count": 10,
-    "sorry_in_definitions": 0,
-    "axioms": []
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "GPT-6.2"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "Proof derivation, TeX and Lean draft, independent graph and finite-state checks."
-      }
-    ],
-    "notes": "The-Anh Vu-Le directed the work. Lean and Comparator compilation are deferred."
-  },
-  "fidelity": {
-    "divergences": "The graph and leaf probability laws are finite and named explicitly. The declarations cover the finite lower bound, supplied-family upper bound, and split-ball counting. The asymptotic steps and cited whole-tree upper bounds are given in TeX."
-  },
-  "review": {
-    "status": "self-assessed",
-    "notes": "Statements were compared to the draft by the drafting agent."
-  },
-  "alignment": {
-    "namespace": "SplitRecallChallenge",
-    "statements": [
-      {
-        "source": "Lemma 1, disjoint central split sets",
-        "lean": "SplitRecallChallenge.central_split_family",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Lemma 1, packing bound for reports",
-        "lean": "SplitRecallChallenge.report_packing",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Lemma 2, CFN entropy contraction",
-        "lean": "SplitRecallChallenge.cfn_entropy_contraction",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Lemma 3, common leaf law",
-        "lean": "SplitRecallChallenge.common_leaf_law",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Theorem 4, hard-family parameters",
-        "lean": "SplitRecallChallenge.hard_family_parameters",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Theorem 4, finite-sample minimax lower bound",
-        "lean": "SplitRecallChallenge.polynomial_recall_lower",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Section 3, equal-input consequence",
-        "lean": "SplitRecallChallenge.equal_input_contraction",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Proposition 5, anchor--block moments",
-        "lean": "SplitRecallChallenge.marker_score_bounds",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Proposition 5, exact recovery on the disclosed family",
-        "lean": "SplitRecallChallenge.anchored_recovery",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Proposition 6, finite split-ball bound",
-        "lean": "SplitRecallChallenge.split_ball_count",
-        "module": "SplitRecall.Solution",
-        "status": "stated"
-      }
-    ]
-  },
-  "acknowledgements": "Tandy Warnow posed the question. Earlier broadcast and forest results are credited in the manuscript."
-}
+version: v0.4
+project:
+  name: Polynomial sequence length for fixed split recall on long-branch phylogenies
+  description: For every fixed positive fraction of full-label internal splits and homogeneous CFN correlation
+    $0<2\theta^2<1$, uniform success probability $2/3$ requires $\Omega(n^{\log_2(1/(2\theta^2))})$ sites. A disclosed
+    family attains the bound and has matching logarithmic order at criticality. A reverse-channel contraction
+    gives stationary-model lower bounds. For $2\theta^2>1$ a report-counting bound and published exact recovery
+    give logarithmic optimal order on the unrestricted homogeneous class.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62C20
+  - 60J10
+  - 92D15
+sources:
+- title: Polynomial sequence length for fixed split recall on long-branch phylogenies
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The graph product equals the recursive marginal. Lean proves split packing, entropy contraction, finite
+    CFN and stationary-channel lower bounds, recovery on a disclosed family and the finite compatible split count
+    for randomized reports. Pair indices start at zero. The hard-family parameter theorem gives existence with
+    explicit inequalities. The finite lower bounds hold on that family, and the decoder assumes the candidates
+    and channel are supplied. The split count uses oriented compatible encodings. The passage from graph topologies
+    to these encodings, the total number of topologies, asymptotic consequences and cited reconstruction results
+    are outside Lean.
+- title: Large-Scale Multiple Sequence Alignment and Phylogeny Estimation
+  authors:
+  - Tandy Warnow
+  id: doi:10.1007/978-1-4471-5298-9_6
+  type: book
+  relationship: background
+  location: Section 6.5.2.2, p. 127
+  author_endorsement: not-contacted
+- title: Phase transitions in phylogeny
+  authors:
+  - Elchanan Mossel
+  id: doi:10.1090/S0002-9947-03-03382-8
+  type: article
+  location: Theorem 1.4 and Lemma 3.1
+  relationship: background
+  note: Exact reconstruction lower bound and binary broadcast information estimate.
+  author_endorsement: not-contacted
+status:
+  scope: The matching long-branch and critical estimators know the candidate assignments and the channel. The
+    unrestricted long-branch exponent, unrestricted critical order and richer evolutionary models remain open.
+    The graph product equals the recursive marginal. Lean proves split packing, entropy contraction, finite CFN
+    and stationary-channel lower bounds, recovery on a disclosed family and the finite compatible split count
+    for randomized reports. Pair indices start at zero. The hard-family parameter theorem gives existence with
+    explicit inequalities. The finite lower bounds hold on that family, and the decoder assumes the candidates
+    and channel are supplied. The split count uses oriented compatible encodings. The passage from graph topologies
+    to these encodings, the total number of topologies, asymptotic consequences and cited reconstruction results
+    are outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean proof development, a pinned Lake build, axiom audit and local Comparator.
+fidelity:
+  divergences: The graph product equals the recursive marginal. Lean proves split packing, entropy contraction,
+    finite CFN and stationary-channel lower bounds, recovery on a disclosed family and the finite compatible split
+    count for randomized reports. Pair indices start at zero. The hard-family parameter theorem gives existence
+    with explicit inequalities. The finite lower bounds hold on that family, and the decoder assumes the candidates
+    and channel are supplied. The split count uses oriented compatible encodings. The passage from graph topologies
+    to these encodings, the total number of topologies, asymptotic consequences and cited reconstruction results
+    are outside Lean.
+review:
+  status: self-assessed
+  notes: The kernel axiom audit covers the proof modules and all Solution targets.
+alignment:
+  namespace: SplitRecallChallenge
+  statements:
+  - lean: SplitRecallChallenge.central_split_family
+    source: Lemma 1, distinct central split sets and split budget
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.report_packing
+    source: Lemma 1, packing bound for reports
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.cfn_entropy_contraction
+    source: Lemma 2, CFN entropy contraction
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.common_leaf_law
+    source: Lemma 3, common law bound without the stem factor
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.hard_family_parameters
+    source: Theorem 4, finite parameter selection
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.polynomial_recall_lower
+    source: Theorem 4, finite lower bound with positive entropy
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.equal_input_contraction
+    source: Section 3, equal-input contraction
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.marker_score_bounds
+    source: Proposition 5, moments in the long-branch regime
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.anchored_recovery
+    source: Proposition 5, long-branch exact recovery on the disclosed family
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.split_ball_count
+    source: Proposition 6, split count with a power of two
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.leafLaw_eq_graph
+    source: Section 3, hidden-state product and recursive marginal
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.common_leaf_law_stem
+    source: Lemma 3, contraction at the stem edge
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.polynomial_recall_stem
+    source: Theorem 4, stationary-channel bound with stem contraction
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.cfn_entropy_remainder
+    source: Lemma 2, quadratic remainder in relative entropy
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.cfn_block_information
+    source: Lemma 2, CFN information at finite depth
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.cfn_recall_lower
+    source: Theorem 4, CFN bound at all correlations in the open unit interval
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.critical_recall_lower
+    source: Theorem 4, critical CFN lower bound
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.marker_score_exact
+    source: Proposition 5, exact moments at finite depth
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.anchored_recovery_exact
+    source: Proposition 5, exact recovery with the finite geometric sum
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.critical_recovery
+    source: Proposition 5, critical recovery on the disclosed family
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.split_ball_choose
+    source: Proposition 6, binomial split count
+    module: SplitRecall.Solution
+    status: lean-verified
+  - lean: SplitRecallChallenge.finite_report_bound
+    source: Proposition 6, randomized reports and arbitrary finite observations
+    module: SplitRecall.Solution
+    status: lean-verified
+acknowledgements: Tandy Warnow posed the question. The manuscript cites prior work on information and reconstruction
+  on trees.
