@@ -1,0 +1,194 @@
+version: v0.4
+project:
+  name: Quadratic endpoint compression for weighted noncollinear anchoring
+  description: An exact quadratic candidate family for preprocessed all-genome noncollinear anchoring,
+    with arbitrary rational scores and nonnegative block thresholds. Includes a longest-chain recurrence,
+    optimum correspondence, and compact binary formulation. Source-reviewed research draft; Lean compilation
+    and external validation have not been run.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.GN
+  msc2020:
+  - 68W05
+  - 92D20
+sources:
+- title: Quadratic endpoint compression for weighted noncollinear anchoring
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: Companion draft. Numbered results are mapped below; standard LCB/component representation is credited
+    background rather than a separate Lean graph-component formalization.
+- title: 'Mauve: multiple alignment of conserved genomic sequence with rearrangements'
+  authors:
+  - Aaron C. E. Darling
+  - Bob Mau
+  - Frederick R. Blattner
+  - Nicole T. Perna
+  id: doi:10.1101/gr.2289704
+  type: article
+  location: https://doi.org/10.1101/gr.2289704
+  relationship: background
+  author_endorsement: not-contacted
+  note: Question darling2004.1; source scope is nonoverlapping, all-genome anchors after preprocessing.
+- title: Inapproximability of maximal strip recovery
+  authors:
+  - Minghui Jiang
+  id: arxiv:0912.4935
+  type: article
+  location: https://arxiv.org/abs/0912.4935
+  relationship: background
+  author_endorsement: not-contacted
+  note: Existing hardness and interval-packing methods; Section 7 uses cubic short-strip enumeration for
+    minimum-length-two MSR. No new hardness claim.
+- title: 'Maximal strip recovery problem with gaps: hardness and approximation algorithms'
+  authors:
+  - Laurent Bulteau
+  - Guillaume Fertin
+  - Irena Rusu
+  id: doi:10.1016/j.jda.2012.12.006
+  type: article
+  location: https://doi.org/10.1016/j.jda.2012.12.006
+  relationship: background
+  author_endorsement: not-contacted
+  note: The general prestrip-to-interval-packing framework is prior work.
+status:
+  scope: Complete source proofs of finite block-cover endpoint compression, attainable maxima, cheap endpoint
+    feasibility, DP recurrence and uniqueness, exact optimum, triangular candidate count, interval-clique
+    constraints, threshold reuse and approximation transfer. Individual scores may be signed. Coarsening
+    threshold proof is included. The standard original maximal-LCB/strip-cover representation is explained
+    mathematically and credited, not formalized as a graph-component library. Exact operation-count loop
+    bounds are formalized, but no machine-cost semantics or Python refinement proof. No source admissions
+    outside the intentional Challenge holes. Kernel compilation and runtime dependency audit not run.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents; one developed the endpoint compression, proof sources and solver;
+      coordinating and independent agents reviewed source fidelity and proofs, and independently enumerated
+      small signed cases.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local container
+    prompting_notes: Choose previously unworked theoretical general and specialized alignment questions,
+      prioritize substantive algorithmic results, prepare one directory/PR per question and uncompiled
+      Lean/Palomar package.
+  spend_usd: not tracked
+  notes: AI-authored draft under user direction. No human expert review, Lean compilation, Comparator,
+    NanoDa, runtime axiom audit, external submission or acceptance is claimed.
+fidelity:
+  divergences: The Lean model is the normalized signed-order strip-cover formulation. Source preprocessing
+    and the standard equivalence to maximal common-adjacency LCBs remain explicitly credited mathematical
+    background. The finite signed-score coarsening theorem is proved. The DP is characterized by its recurrence
+    and uniqueness; implementation refinement and machine cost are not formalized.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex coordinating agent
+  - OpenAI Codex independent source/mathematics reviewer
+  notes: Source-level internal review only. Separate exhaustive-subset checker passed 5120 signed cases.
+    See REVIEW.md and VERIFICATION.md. No human endorsement or kernel verification.
+alignment:
+  namespace: EndpointAnchoringChallenge
+  statements:
+  - source: 'Theorem 1 proof: unique endpoints'
+    lean: EndpointAnchoringChallenge.valid_endpoints_unique
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: attained endpoint maximizer'
+    lean: EndpointAnchoringChallenge.best_spec
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Lemma 2: heavy singleton handling'
+    lean: EndpointAnchoringChallenge.best_diagonal
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Lemma 2: constant-table feasibility test'
+    lean: EndpointAnchoringChallenge.hasBlock_characterization
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Lemma 2: physical endpoint hull containment'
+    lean: EndpointAnchoringChallenge.inside_hull
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: triangular candidate count'
+    lean: EndpointAnchoringChallenge.sharp_candidate_count
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: no double counting of retained anchors'
+    lean: EndpointAnchoringChallenge.retained_score
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: dominance replacement'
+    lean: EndpointAnchoringChallenge.compress_feasible
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: score-preserving expansion'
+    lean: EndpointAnchoringChallenge.expand_packed
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: exact decision correspondence'
+    lean: EndpointAnchoringChallenge.exact_score_correspondence
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 1: attained unrestricted block-cover optimum'
+    lean: EndpointAnchoringChallenge.exact_optimum
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 3: longest-chain recurrence'
+    lean: EndpointAnchoringChallenge.endpoint_recurrence
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 3: computed table is exact'
+    lean: EndpointAnchoringChallenge.recurrence_unique
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 3: finite loop counts'
+    lean: EndpointAnchoringChallenge.preprocessing_loop_count
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 4: interval-clique characterization'
+    lean: EndpointAnchoringChallenge.compact_binary_model
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Theorem 4: at most n constraints per genome'
+    lean: EndpointAnchoringChallenge.samplePoints_bound
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Section 1: signed-score coarsening argument'
+    lean: EndpointAnchoringChallenge.coarsening_preserves_threshold
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Corollary 5: universal candidate reuse'
+    lean: EndpointAnchoringChallenge.threshold_family_equal
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Corollary 5: unchanged thresholds preserve optimum'
+    lean: EndpointAnchoringChallenge.threshold_optimum_equal
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Corollary 5: threshold monotonicity'
+    lean: EndpointAnchoringChallenge.threshold_antitone
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Corollary 5: approximation preservation'
+    lean: EndpointAnchoringChallenge.approximation_transfer
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+  - source: 'Section 5: interval-relaxation upper bounds'
+    lean: EndpointAnchoringChallenge.per_genome_relaxation
+    module: EndpointAnchoring.Solution
+    status: source-reviewed, uncompiled
+acknowledgements: Lean 4 and Mathlib; prior MSR and split-interval scheduling literature.
