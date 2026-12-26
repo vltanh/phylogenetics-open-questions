@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb E}
+\title{An exact consistency criterion for matrix representation with parsimony}
+\author{Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Under the independent exponential tree-error model of Steel and Rodrigo, we characterize consistency of matrix representation with parsimony for a fixed finite taxon set, any tree metric and arbitrary deterministic source subsets and error parameters. Against each rival, the cumulative expected score advantage of the generating tree divided by one plus its cumulative standard deviation must tend to positive infinity. The criterion includes vanishing advantages, oscillating schedules and summable variances. For ordinary Robinson--Foulds error we give finite moment formulas using split refinements. On six taxa a single cubic determines the exact consistency threshold for caterpillar truth, including the limiting probability of one half at equality. Three-cherry truth is consistent for every fixed positive parameter.
+\end{abstract}
+
+\section{Model and score contrasts}
+Steel and Rodrigo~\cite[eq.~(1), Theorem 4 and remarks]{sr} fix a finite taxon set $X$, a generating tree $T_0$, and deterministic source subsets $Y_i\subseteq X$. Independently for each $i$, a fully resolved input $U_i$ on $Y_i$ is sampled with probabilities
+\begin{equation}\label{eq:law}
+ p_i(U)=\frac{\exp(-\beta_i d(U,T_0|Y_i))}{\sum_{V}\exp(-\beta_i d(V,T_0|Y_i))}.
+\end{equation}
+Here $d$ is the specified metric on trees on the source set. The parameter $\beta_i$ is finite and positive in the original model. We allow $\beta_i=0$ for uniform draws. The question after Theorem 4 asks for the exact condition for MRP inconsistency. Their proof exhibits small-positive-parameter failure by continuity, using expected loss in equation (10). The normalizer depends on the source and its generating restriction. Its dependence on tree shape was pointed out by Bryant and Steel~\cite[Sec.~3]{bs}.
+
+For unrooted trees, each internal source split is one binary character, missing outside $Y_i$. Its parsimony score on a candidate $T$ equals its parsimony score on $T|Y_i$. To see this, first minimize on the minimal subtree spanning $Y_i$. Along any path suppressed to an edge, the minimum change count between two fixed endpoint states is zero if the states agree and one if they differ. Outside this subtree each further component can be assigned the state at its attachment. For rooted MRP with the common zero-coded outgroup, adjoin that outgroup to the source and candidate trees before taking splits. Pruning missing leaves then keeps the shared outgroup, and the same argument applies. Singleton-side characters have constant score and can be omitted. The single-input score $\ell(U,S)$ on a candidate restriction $S$ is uniquely minimized at $S=U$. In fact, a nontrivial split character costs at least one change and costs exactly one if and only if $S$ displays the split. All resolved trees on the same set have the same number of nontrivial splits, which determine their topology.
+
+For each fixed rival $T\ne T_0$, define the score contrast and its cumulative moments by
+\begin{equation}\label{eq:contrast}
+ D_i(T)=\ell(U_i,T|Y_i)-\ell(U_i,T_0|Y_i),\qquad
+ M_n(T)=\sum_{i\le n}\E D_i(T),\qquad V_n(T)=\sum_{i\le n}\Var D_i(T).
+\end{equation}
+Positive contrast favors truth. A distinguishing source is one on which $T|Y_i\ne T_0|Y_i$. On other sources the contrast is zero. The contrasts for any fixed rival are independent and uniformly bounded integers, as $X$ is finite. We say MRP is consistent at $T_0$ when the probability of the unique optimal candidate being $T_0$ tends to one.
+
+\begin{theorem}\label{thm:criterion}
+Under~\eqref{eq:law}, MRP is consistent at $T_0$ if and only if for every $T\ne T_0$,
+\begin{equation}\label{eq:criterion}
+ \frac{M_n(T)}{1+\sqrt{V_n(T)}}\longrightarrow +\infty.
+\end{equation}
+If $V_n(T)\to\infty$, the probability that $T_0$ has strictly lower score than $T$ is
+\begin{equation}\label{eq:clt}
+ \Phi\bigl(M_n(T)/\sqrt{V_n(T)}\bigr)+o(1),
+\end{equation}
+where $\Phi$ is the standard normal distribution function. Ties between these two candidates then have probability tending to zero. If $V_n(T)$ stays bounded and there are infinitely many distinguishing sources, both sides of the consistency test for this rival hold automatically. Under the covering property of Steel and Rodrigo, every rival has infinitely many distinguishing sources.
+\end{theorem}
+\begin{proof}
+Let $S_n=\sum_{i\le n}D_i(T)$ and fix one rival. When $V_n\to\infty$, the centered and standardized sum converges in distribution to the standard normal. Indeed the triangular array consists of independent centered contrasts divided by $\sqrt{V_n}$, has total variance one, and its largest absolute summand tends to zero because the original contrasts are uniformly bounded. This is the Lindeberg condition~\cite[Thm.~27.2]{billingsley}. Convergence of the distribution functions to a continuous limit is uniform. Evaluating at $-M_n/\sqrt{V_n}$ gives~\eqref{eq:clt}, also for a moving threshold. The jump at any point of the standardized distribution tends to zero. Equation~\eqref{eq:clt} tends to one precisely when $M_n/\sqrt{V_n}\to+\infty$.
+
+For bounded variance, let $d_i^0$ be the contrast if the input equals $T_0|Y_i$. This is zero on nondistinguishing sources and at least one on distinguishing sources. Let $N$ be the maximum number of possible inputs on any source subset. The true restriction has probability at least $1/N$ in~\eqref{eq:law}. Using an independent copy $D_i'$ in $\Var D_i=\E[(D_i-D_i')^2]/2$ and the integral scores gives
+\[
+ \Var D_i\ \geq\ \Pr(D_i=d_i^0)\Pr(D_i\ne d_i^0)\ \geq\ N^{-1}\Pr(D_i\ne d_i^0).
+\]
+Thus the deviations from $d_i^0$ occur only finitely often almost surely, and $M_n-\sum_{i\le n}d_i^0$ stays bounded by absolute summability of the expected deviations. With infinitely many distinguishing sources both $S_n$ and $M_n$ diverge to $+\infty$. With finitely many, $M_n$ is bounded. If there are none, $S_n=0$ always. Otherwise the event that each distinguishing source equals $T|Y_i$ has positive probability by full support and independence, and on that event $S_n<0$ from then on. This proves necessity and sufficiency also when variance is bounded. There are only finitely many rivals, so the individual conclusions give the simultaneous one. Under the source covering property, every disagreeing quartet, or rooted triplet, is included infinitely often and all those sources distinguish the rival. Positive lower asymptotic coverage as in their equation (2) implies this infinite occurrence property.
+\end{proof}
+
+For finite $Y_i$, every term in~\eqref{eq:contrast} is an explicit exponential sum divided by its input normalizer. If one rival has $M_n/\sqrt{V_n}\to-\infty$ with divergent variance, the probability that truth is an MRP optimum tends to zero. If the criterion merely fails, consistency fails, which also encompasses critical and oscillating schedules. With the covering property, failure yields a positive lower bound, along a subsequence, on the probability of a strict loss to some rival. Thus it cannot be repaired by a tie-breaking rule under that property. In the identical-source, identical-parameter case the exact test reduces to strict positivity of every expected contrast. A zero expected gap has nonzero variance since the two different restrictions both have positive probability.
+
+\section{RF moments from split refinements}
+Use the full symmetric-difference Robinson--Foulds distance on fully resolved unrooted trees. Write $C(U)$ for the nontrivial splits of $U$ and put $q=\exp(2\beta)$ and $v=q-1$. The factor common to all raw weights cancels, leaving $q^{|C(U)\cap C(U_0)|}$ for truth $U_0$. A prescribed set $B$ of nontrivial splits has $r(B)$ binary refinements. If $B$ is incompatible, set $r(B)=0$. Otherwise it is the product of $(2d_w-5)!!$ over the internal vertices of the partially resolved tree determined by $B$, where $d_w$ is its degree. The product counts independently the binary resolutions at its vertices. For a set $S$ of zero, one or two splits, put
+\begin{equation}\label{eq:weights}
+ W_S(q)=\sum_{B\subseteq C(U_0)} v^{|B|}r(B\cup S).
+\end{equation}
+Expanding $q^{|C(U)\cap C(U_0)|}=(1+v)^{|C(U)\cap C(U_0)|}$ shows that $W_S$ sums the raw weights of all inputs displaying $S$. This is the refinement-count expansion of Bryant and Steel~\cite[Sec.~2]{bs} with the extra prescribed splits. The normalizer is $W_\varnothing$.
+
+For a fixed source and rival let $g_\sigma$ be the difference of the scores of a single split character on the rival and truth restrictions. Then the numerator of the mean contrast is $\sum_\sigma g_\sigma W_{\{\sigma\}}(q)$, and the numerator of the second moment is $\sum_{\sigma,\tau} g_\sigma g_\tau W_{\{\sigma,\tau\}}(q)$. The denominators are $W_\varnothing$. Formula~\eqref{eq:weights} directly computes either moment without enumerating fully resolved input trees. On $m$ leaves there are fewer than $2^m$ possible split characters and $2^{m-3}$ subsets of the truth's splits. One may test compatibility and count $r(B)$ in polynomial time by orienting each split away from a fixed leaf and forming the resulting nested sets. An incompatible pair contributes zero. After splitting into the nested and disjoint cases, any compatible ordered pair of oriented split sets is determined by assigning each leaf to one of three regions. Enumerating only those assignments gives $O(6^m \operatorname{poly}(m))$ arithmetic operations per source type and rival, including the second moment. It does not remove the need to examine rivals for general $X$. In homogeneous consensus, exact real-root isolation of the integer mean numerators partitions all $q>1$ into cells and tests consistency on every cell and endpoint.
+
+\section{The exact six-taxon RF transition}
+Use bit masks on taxa $0,\ldots,5$, oriented to exclude taxon 5. Let the caterpillar truth have splits $\{17,25,29\}$ and write $T_1$ for the three-cherry NNI neighbor with splits $\{12,17,29\}$. Every labeled caterpillar is a relabeling of this example. The normalizer and the mean and second-moment numerators for $T_1$ are
+\begin{align}
+ Z(q)&=74+24q+6q^2+q^3,\
+ P(q)&=-10+3q^2+q^3,\
+ Q(q)&=10+8q+5q^2+q^3.
+\end{align}
+Here the contrast is the score of $T_1$ minus the score of truth. Table~\ref{tab:finite} records exact comparisons for all competing trees, including the other truth shape and the smaller orders. The following enumeration yields the table. Root the unrooted tree at the edge leading to its highest labeled leaf and enumerate unordered rooted binary trees on the remaining leaves. Recursively split a nontrivial leaf set in two, put its least leaf in the first part, and combine independently enumerated trees on the two parts. The proper nonsingleton clusters relative to this rooting are the internal splits. For each character, the Fitch score increments by one at precisely those merges where the two state sets are disjoint, so the whole sum is computed with integer additions. Gather the raw contrast coefficients by the size of $C(U)\cap C(U_0)$ and use binomial expansion to rewrite them in $v=q-1$. This gives the coefficient minima and the strictly positive minimum evaluated at $v=1$ in the table. The final column therefore ensures that, in the only row where the coefficient minima are all zero, no competing difference is identically zero. The standalone exact checker implements the recursion and reproduces the table.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Truth & Subtract & Minima by degree in $v$ & Min. at $v=1$\\
+\midrule
+Four leaves & 0 & $(0,1)$ & 1\\
+Five leaves & 0 & $(0,3,1)$ & 4\\
+Six leaves, three cherries & 0 & $(0,15,6,1)$ & 28\\
+Six leaves, caterpillar & $P$ & $(0,0,0,0)$ & 6\\
+\bottomrule
+\end{tabular}
+\caption{Coefficient-wise minima of all rival numerators after the indicated subtraction. In the caterpillar row, the single rival with numerator $P$ is omitted.}\label{tab:finite}
+\end{table}
+
+\begin{theorem}\label{thm:six}
+For identical unrooted source sets on four or five taxa, or on six taxa with three-cherry truth, MRP under RF exponential error is consistent at every fixed $\beta>0$. For six-taxon caterpillar truth, let $q_*>1$ be the unique root of $P(q)=0$ and put $\beta_*=\tfrac12\log q_*\approx0.20007$. When $0\le\beta<\beta_*$ the probability that truth is an MRP optimum tends to zero. At $\beta=\beta_*$ both the probability that truth is an optimum and the probability that it is uniquely optimal tend to $1/2$. For $\beta>\beta_*$ the truth is uniquely optimal with probability tending to one.
+\end{theorem}
+\begin{proof}
+The coefficient tests in Table~\ref{tab:finite} give strict positivity for $q>1$ in the first three rows. In the caterpillar case all contrasts other than that for $T_1$ have numerator strictly above $P(q)$ for $q>1$. The polynomial $P$ is strictly increasing on $q\ge1$ and changes sign between 1 and 2. Thus its sign gives the result away from the root by Theorem~\ref{thm:criterion}. At the root all other rivals have strictly positive mean. The contrast against $T_1$ has zero mean and positive variance because the two generating and rival inputs have opposite signs. Theorem~\ref{thm:criterion} gives the limiting probability $1/2$ and vanishing tie probability against $T_1$. Against the other rivals the strict wins occur with probability tending to one.
+\end{proof}
+
+The uniform-input total score is 627 on the six-leaf caterpillar and 621 on the three-cherry shape~\cite{largen}. Theorem 4 of Steel and Rodrigo therefore uses caterpillar truth and a three-cherry rival in the continuity argument. The appendix's named ordering reverses this comparison. Kupczok~\cite{kupczok} compares the shape biases induced by several null models.
+
+\begin{corollary}\label{cor:hetero}
+On six taxa with the same source set throughout and arbitrary $q_i=e^{2\beta_i}\ge1$, the caterpillar is consistently recovered if and only if
+\[
+ \frac{\displaystyle \sum_{i\le n} P(q_i)/Z(q_i)}{\displaystyle 1+\sqrt{\sum_{i\le n}q_i^{-1}}}\longrightarrow +\infty.
+\]
+For the three-cherry truth, and for the four- or five-taxon truth, the corresponding condition is $\sum_{i\le n}\min(\beta_i,1)/\sqrt n\to+\infty$.
+\end{corollary}
+\begin{proof}
+The caterpillar rival $T_1$ minimizes the expectation at each $q_i\ge1$. Its variance is bounded below by a fixed positive multiple of $1/q_i$. In fact contrast $+1$ occurs at truth with weight $q_i^3$, and contrast $-1$ occurs at $T_1$ with weight $q_i^2$. Using the variance formula with two independent copies and $Z(q_i)\le105q_i^3$ proves the bound. Every rival has variance at most a fixed multiple of $1/q_i$, since the total probability of any input other than truth is at most $104/q_i$ and the contrast is uniformly bounded. Summation and Theorem~\ref{thm:criterion} give the first equivalence.
+
+For the other shapes in the table, every contrast mean lies between positive multiples of $\min(\beta_i,1)$, with fixed constants. This follows from the positive linear coefficients in $v$, the strictly positive contrast limit as $\beta_i\to\infty$, and continuity on intermediate compact intervals. The variance is uniformly bounded, giving sufficiency. If the stated ratio fails to diverge, along some subsequence the sum is $O(\sqrt n)$. Along that subsequence all but $O(\sqrt n)$ of the parameters are at most 1. The variance of any fixed rival is uniformly bounded away from zero on that compact interval by full support and its two opposite contrast values. Thus $V_n$ is of order $n$ and the mean is at most of order $\sqrt n$ there. Necessity follows from the theorem.
+\end{proof}
+
+Identical quartet sources with $\beta_i=1/i$ satisfy equation (2) of Steel and Rodrigo, while the uniform centrality inequality in their equation (3) fails. Here $\sum_{i\le n}\min(\beta_i,1)=O(\log n)$, so MRP is inconsistent despite the quartet source design and pointwise positive error parameters.
+
+\begin{thebibliography}{9}
+\bibitem{sr} M. Steel and A. Rodrigo. Maximum Likelihood Supertrees. \emph{Syst. Biol.} 57 (2008), 243--250. \href{https://doi.org/10.1080/10635150802033014}{DOI}.
+\bibitem{bs} D. Bryant and M. Steel. Computing the distribution of a tree metric. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 6 (2009), 420--426. \href{https://doi.org/10.1109/TCBB.2009.32}{DOI}.
+\bibitem{kupczok} A. Kupczok. Consequences of Different Null Models on the Tree Shape Bias of Supertree Methods. \emph{Syst. Biol.} 60 (2011), 218--225. \href{https://doi.org/10.1093/sysbio/syq086}{DOI}.
+\bibitem{billingsley} P. Billingsley. \emph{Probability and Measure}. Third edition, Wiley, 1995, Sec.~27. \href{https://www.colorado.edu/amath/sites/default/files/attached-files/billingsley.pdf}{Text}.
+\bibitem{largen} Formal Phylogenetics. MRP has no uniform RF consistency threshold. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/48}{PR 48} and its \texttt{steel2008.2} package.
+\end{thebibliography}
+\end{document}

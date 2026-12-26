@@ -1,0 +1,492 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\DeclareMathOperator{\Seg}{Seg}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Flat}{Flat}
+\title{Identifying phylogenetic mixtures with one common split}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A mixture on binary trees can generically be recovered when the component
+trees share a single nontrivial split. For general Markov models on
+$q\ge4$ states, this holds for $r$ classes with
+$r q\le(q-1)^2$. For stationary four-state GTR with a separate homogeneous
+generator in each class, it holds for two classes. The split may be
+unknown, and the competing trees may lack any common split. The
+statements include the topology, class weights, and component numerical
+parameters.
+\end{abstract}
+
+\section{Model and scope}
+Allman, Petrovi\'c, Rhodes, and Sullivant prove generic identification
+of the unordered two-tree topology for JC and K2P on $n\ge4$ binary
+leaf-labelled trees \cite[Theorem~10 and Corollary~11]{aprs}.
+Their numerical claims have separate hypotheses
+\cite[Theorems~23 and~31]{aprs}. In particular, Theorem~23 treats JC
+except for two copies of the same quartet and relies in part on
+computations the paper explicitly describes as probabilistic.
+Their question about extending these results to other models
+\cite[\S1, p.~711]{aprs} is \texttt{allman2011-mixtures.7}.
+
+Rhodes and Sullivant's GM results allow distinct topologies when there
+are two shared splits of suitable depth \cite[Theorems~4.6--4.7]{rs}.
+Kagy and Sullivant's Corollary~2.7 gives tree and numerical
+identifiability for four-state equivariant models, including strand
+symmetric, within a class with a sufficiently large common
+tripartition \cite{ks}. Hollering and Sullivant prove unrestricted
+two-tree topology identifiability for K3P \cite[Theorem~4.7]{hs}.
+The present hypotheses use a single shared nontrivial split. In
+particular a repeated quartet has just one nontrivial split. Our
+conclusions for distinct topologies include five-leaf pairs with
+only one common cherry.
+
+Let $X$ be the $n$ observed leaves of an unrooted binary phylogenetic
+tree, with $n\ge4$. A GM($q$) class uses a root distribution and a
+row-stochastic $q\times q$ transition matrix on each edge directed
+away from an internal root. A mixture of $r$ classes has leaf law
+$P=\sum_{s=1}^r\lambda_s P_s$ with nonnegative weights summing to one.
+The source domain for genericity is strictly positive. GM roots can
+be changed using Bayes' rule. For comparing parameters, root each
+topology at the internal neighbor of one fixed observed leaf.
+Equivalence then allows permutation of the classes and renumbering
+the states independently at every hidden vertex.
+
+A stationary GTR class uses a strictly positive stationary law $\pi$
+and a rate matrix $Q$ with $Q_{ij}=s_{ij}\pi_j$ for $i\ne j$,
+$s_{ij}=s_{ji}>0$, and row sums zero. Normalize
+$-\sum_i\pi_i Q_{ii}=1$. The matrix on edge $e$ is $\exp(t_e Q)$ with
+$t_e>0$. Each class has its own $\pi,Q,$ and edge lengths. Equivalence
+is permutation of the classes with the observed alphabet held fixed.
+
+GM genericity means off a proper algebraic subset in the free affine
+stochastic coordinates for each fixed topology list. For stationary
+GTR, genericity means off a Lebesgue-null set in the normalized rate,
+length, and weight coordinates.
+
+\begin{theorem}[General Markov mixtures]\label{thm:gm}
+Let $r\ge2$, $q\ge4$, and $rq\le(q-1)^2$. If the source $r$ binary
+trees on $X$ share an internal split, generic GM($q$) parameters
+are identifiable up to the stated equivalence among all stochastic
+$r$-class GM($q$) mixtures on $X$.
+\end{theorem}
+
+\begin{theorem}[Four-state GTR mixtures]\label{thm:gtr}
+If the source two binary trees on $X$ share an internal split, generic
+stationary GTR parameters are identifiable up to class permutation
+among all two-class stationary GTR mixtures on $X$.
+\end{theorem}
+
+\section{A common cherry}\label{sec:cherry}
+Suppose first that the two leaves in $A=\{a,b\}$ form a common
+cherry and $B=X\setminus A$. For each class root at its cherry
+vertex. With $i$ ranging over the hidden states there, write
+\begin{equation}\label{eq:cherry}
+  \Flat_{A|B}(P)=\sum_{s,i} U_{si}R_{si}^{\mathsf T},\qquad
+  U_{si}=u_{si}\otimes v_{si},\qquad
+  R_{si}=\lambda_s\pi_{si}P_s(X_B\mid i).
+\end{equation}
+Here $u_{si}$ and $v_{si}$ are the stochastic rows to leaves $a,b$.
+Let $m=rq$. We first use two conditions: the span of the $m$
+columns $U_{si}$ has dimension $m$ and contains just those $m$
+rank-one lines, and the $R_{si}$ columns are independent. Under
+these conditions the column space of the flattening gives the
+$U_{si}$, by intersecting with the Segre variety and scaling each
+line to sum one. The linear equation \eqref{eq:cherry} gives the
+$R_{si}$ in the same order. Any competing stochastic representation
+on trees with this cherry also has $m$ summands. Since the
+flattening has rank $m$, all its columns $U_{si}$ are independent,
+and its normalized $U_{si}$ and $R_{si}$ must be the same up to a
+simultaneous permutation. The issue is to group the recovered terms
+into their classes.
+
+For GM, the rank-one line condition is generic. The stochastic
+pendant rows give independent general points of the Segre variety
+$\Seg(\mathbb P^{q-1}\times\mathbb P^{q-1})$ in
+$\mathbb P^{q^2-1}$, using the dense open chart with nonzero
+coordinate sums. The generalized trisecant lemma applies because
+$m\le(q-1)^2$, the codimension of the Segre variety
+\cite[Theorem~1.1]{rws}. Independence of the $R_{si}$ is also
+generic. Choose two distinct leaves in $B$. Set all interior
+matrices to identity and choose pendant permutations so that the
+conditional observations at those two leaves are $(i,i+s)$, using
+states modulo $q$ and distinct shifts $s$. This is possible because
+$r<q$. The pair marginals of the $R_{si}$ are then nonzero multiples
+of distinct coordinate vectors. This stochastic boundary
+specialization certifies a nonzero minor on the positive domain.
+
+If $|B|=2$, the trees are two or more copies of the same quartet.
+Apply the same rank-one line recovery also to the row space. To
+see this, express the flattening as $U\operatorname{diag}(W_1,
+\ldots,W_r)V^{\mathsf T}$, where $V$ consists of the $m$ product
+columns from the opposite cherry, and $W_s$ is the joint hidden
+state matrix at the two ends of the split, times $\lambda_s$.
+Generically $U,V$ have rank $m$ and each $W_s$ is invertible and
+strictly positive. The coefficient matrix in the recovered
+product bases is unique. Its nonzero entries form $r$ complete
+bipartite connected components, each with $q$ vertices on either
+side. Every competitor with the same split needs $r$ blocks of
+size $q$ by $q$, so cannot divide or merge these connected
+components. This is the repeated-quartet inversion also used
+in the repository draft \cite{quartetdraft}.
+
+For $|B|\ge3$ the following lemma groups the terms without a
+second common split. Fix a triple of leaves $c,d,e$ in $B$.
+In each class let $z$ be their median, and orient the tree away
+from the cherry vertex $u$.
+
+\begin{lemma}[Grouping through triple marginals]\label{lem:group}
+For positively weighted classes with positive nonsingular
+transitions, the normalized triple marginal of each $R_{si}$
+has a unique stochastic decomposition into $q$ products of
+three one-leaf laws, up to simultaneous permutation. At least
+two of its three sets of mode factors are identical across all
+rows $i$ from class $s$. Generically in GM, no two rows from
+different classes share a mode-factor set in any observed mode.
+Under these generic conditions the row groups are identifiable
+even against stochastic competitors sharing the cherry.
+\end{lemma}
+\begin{proof}
+Conditioning at $u=i$, and then at $z$, gives the product
+decomposition. At least two of the three paths from $z$ to
+$c,d,e$ leave away from the path to $u$. In these modes the
+factor matrices are just the stochastic path products from $z$,
+and they are unchanged across the rows of this class.
+In the third mode, let $w$ be the common junction of $u,z$
+and the third leaf $f$, possibly $z$. The conditional joint
+matrix of $(X_z,X_f)$ given $X_u=i$ is
+\[
+  M_{w\to z}^{\mathsf T}\operatorname{diag}(\rho_i)M_{w\to f},
+\]
+where $\rho_i=P(X_w\mid X_u=i)$. As the three leaves lie outside
+the cherry, $w\ne u$, so $\rho_i$ is positive. The path matrices
+are nonsingular. Dividing each row by its positive sum gives
+the third factor matrix, also nonsingular. Kruskal's theorem
+applies since $3q\ge2q+2$ \cite[Theorem~4a]{kruskal}. It gives
+tensor rank $q$ and uniqueness with products normalized to
+stochastic factors.
+
+For cross-class distinctness it suffices to exclude equality
+of even one normalized factor row in the same mode between
+different classes. These row equalities are polynomial after
+clearing the conditional probability denominators. There is
+a positive nonsingular specialization breaking each equality.
+In the first class make the pendant transition on the tested
+leaf close to the uniform-row matrix, using positive
+nonsingular matrices. Its conditional factor rows approach
+uniform, regardless of the other matrices. In the second
+class set the paths from the relevant junction to the median
+and the tested leaf close to identity. If the path towards
+$u$ enters the median on the tested-leaf side, the junction
+is $w$ and the $u$-to-$w$ path can remain positive, as above.
+Otherwise take $w=z$ and keep the path from $u$ to $z$
+positive. The second-class tested rows approach distinct point
+masses. The finite set of prohibited equalities can therefore
+be excluded generically.
+
+Connect two recovered rows when their normalized triple
+decompositions have an identical set of factors for at least
+two of the three modes. The connected components are the true
+groups of size $q$. Even a nongeneric competing stochastic
+class with the cherry would supply decompositions into at most
+$q$ products, so must reproduce the unique decompositions of
+each of its rows. Their tensor rank $q$ forces positive
+conditional median weights. In the two modes away from its
+own cherry path, its factor sets must again be identical
+across its group. Thus no competing class can mix rows from
+different groups. Summing $U_{si}R_{si}^{\mathsf T}$ over each
+group recovers $\lambda_s P_s$, and summing that tensor gives
+$\lambda_s$.
+\end{proof}
+
+\section{One common split}\label{sec:split}
+Let the shared split be $A|B$ with both parts of size at least
+two, and suppose first that it is known to be shared by a
+competing mixture as well. For any two leaves $a,b\in A$ the
+restriction to $\{a,b\}\cup B$ has a shared cherry in those
+leaves, so the previous section recovers the weighted
+component marginals. Do the same after transposing $A$ and
+$B$. The generic conditions used in the restricted GM models
+hold simultaneously on the full topology tuple. A restricted
+tree is obtained by pruning outside leaves and multiplying
+transition matrices along paths of degree-two vertices. Any
+restricted parameters can be realized by placing the desired
+edges along those paths and using identities on remaining
+path segments, with a root at an appropriate internal
+vertex. Hence each open condition pulls back to a nonempty
+open condition. Class weights are generically distinct, so
+the class matching over all restrictions is determined.
+
+Each component quartet or triple marginal lies in some such
+restriction. A quartet with at most two leaves from one part
+fits in a restriction retaining the other part and at most
+two leaves from that part. On a quartet the displayed edge
+gives flattening rank at most $q$, and the two crossed
+flattenings have rank $q^2$ for the positive nonsingular
+component. For a crossed flattening, its central joint
+matrix entries occur on the diagonal in the hidden state
+pair coordinates, followed on each side by invertible
+Kronecker products of the pendant matrices. This proves
+the rank claim and determines the displayed quartet,
+including against a degenerate rival. The induced quartets
+determine the labelled binary topology \cite[Theorem~6.3.7]{ss}.
+
+For completeness the triple marginals and topology determine
+the numerical parameters by the usual three-leaf argument
+\cite[\S4.2]{chang}. At an internal vertex $v$, choose a triple
+with one leaf in each incident direction. Its rank-$q$
+product decomposition recovers the hidden marginal $\pi_v$
+and three path matrices by Kruskal. Changing one chosen leaf
+and retaining the other two gives all the leaf path matrices
+$M_{v\to a}$, synchronized by any shared invertible path
+matrix. For an interior edge $v w$ and leaves $a,b$ in its
+opposite components, the pair marginal is
+\[
+  P_{ab}=M_{v\to a}^{\mathsf T}\operatorname{diag}(\pi_v)
+             M_{v\to w} M_{w\to b}.
+\]
+The known factors are invertible, giving $M_{v\to w}$.
+Pendant matrices are already leaf path matrices. An
+alternative representation of the recovered marginals
+cannot have a singular edge or a hidden node with a zero
+marginal entry, as a pair spanning that edge or node then
+has singular pair marginal. Thus the comparisons preserve
+the allowed hidden permutations and recover the parameters
+even against boundary representations sharing the split.
+
+Now allow an arbitrary competing topology tuple. Every source
+law has $\rank\Flat_{A|B}(P)\le rq$. For a competing tuple
+missing $A|B$ in some class, its variety has a point with
+rank at least $q^2>rq$. Indeed, a missing split yields a
+quartet with two leaves from each side that does not display
+the split \cite[proof of Lemma~4.1]{rs}. Place all mixture
+weight on that class and choose positive nonsingular matrices.
+The corresponding crossed quartet flattening has rank
+$q^2$ and is a linear marginal of the full flattening on
+its two sides. Its rank lower-bounds the full rank.
+
+For GM all tuples have the same affine parameter dimension
+$d=r[(q-1)+(2n-3)q(q-1)]+r-1$. The source image closure is
+irreducible and has dimension $d$. To see the latter, the
+positive open set just inverted has finite fibers within the
+source tuple, up to finitely many hidden permutations and
+class permutations. If the maximum real differential rank
+were less than $d$, the constant rank theorem on an open
+maximal-rank locus would give positive-dimensional local
+fibers. Thus some differential has rank $d$, which implies
+the assertion for the complex polynomial image closure.
+Each competitor has irreducible closure of dimension at
+most $d$. Containing the source closure would force equality,
+which is impossible by the flattening rank witness. The
+intersection with the source closure is therefore proper
+and pulls back to a proper algebraic subset of source
+parameters. There are finitely many tuples. This proves
+Theorem~\ref{thm:gm}.
+
+\section{Stationary GTR}\label{sec:gtr}
+Genericity established for GM does not by itself ensure
+genericity on a lower-dimensional submodel. We provide
+a four-state witness that transfers the cherry argument.
+
+\begin{lemma}[Four-state rank-one witness]\label{lem:gtrwitness}
+There is a nonempty Zariski-open condition on two four-state
+stochastic pendant pairs ensuring that the eight joint
+conditional vectors span eight dimensions and meet the
+Segre variety in exactly their eight lines. This open
+condition contains a pair of algebraic K3P parameters.
+\end{lemma}
+\begin{proof}
+Label the states by $G=\mathbb Z_2^2$ and choose two
+independent translations $g,h$. For class one take the
+pendant matrices $I,I$. For class two take
+$A=(2I+P_g)/3$ and $B=(2I+P_h)/3$ where $(P_g)_{ij}$
+is one when $j=i+g$. In the $4\times4$ matrix of coordinates
+the class-two row product from state $i$ occupies the block
+with row coset $i+\langle g\rangle$ and column coset
+$i+\langle h\rangle$. These four blocks partition the matrix
+and each contains exactly the class-one unit $E_{ii}$.
+The two generators in each block are independent. The
+determinant of $\alpha E_{ii}+\beta A_{i*}^{\mathsf T} B_{i*}$
+in its block is a nonzero constant times $\alpha\beta$.
+Hence a rank-one matrix in the full span uses in each nonzero
+block exactly one of the two generators. Two blocks in the
+same row coset cannot both be used: their column-space lines
+are different, whether they use the two coordinate units,
+one coordinate unit, or the two full product generators.
+Indeed the relevant two rows of $A$ on that coset are
+independent. The same holds for blocks in the same column
+coset using $B$. A rank-one matrix that is nonzero in
+diagonally opposite blocks would also be nonzero in both
+other blocks, so exactly one block is nonzero.
+
+The scheme intersection is reduced. At $x y^{\mathsf T}$
+the affine tangent space of the rank-one cone consists of
+$x v^{\mathsf T}+u y^{\mathsf T}$. In another block of the
+same row or column coset it must have column line $x$ or row
+line $y$, respectively, if nonzero. The block calculation
+just proved excludes these possibilities. In the opposite
+block the tangent vanishes. In its own block the derivative
+of the determinant $c\alpha\beta$ reduces the tangent to
+the given line. Hence the projective intersection has zero
+tangent at each of its eight points.
+
+On the open set where the eight vectors are independent,
+the Segre intersections give a projective incidence over
+the pendant parameters. The fiber at this witness has
+dimension zero, so after restricting to an open neighborhood
+the incidence is finite. For a finite morphism the fiber
+length is upper semicontinuous, by the fiber dimension of
+its finite module. Restrict further to length at most eight.
+The eight distinct planted sections give length at least
+eight, hence exactly these eight points throughout that
+open neighborhood. Both class-two matrices are algebraic
+K3P matrices.
+\end{proof}
+
+We can use this witness for genuine homogeneous GTR. Fix
+a stationary K3P generator with positive rates whose three
+nonzero eigenvalues $\mu_1,\mu_2,\mu_3$ are rationally
+independent. Such choices exist because the linear map
+from the three positive K3P exchange rates to these
+eigenvalues is invertible. Normalization rescales all
+eigenvalues together and preserves this independence.
+The curve $t\mapsto(e^{t\mu_1},e^{t\mu_2},e^{t\mu_3})$,
+$t>0$, is Zariski dense in the eigenvalue torus: a Laurent
+polynomial vanishing on it would be a linear combination of
+distinct exponentials with zero coefficients, as follows
+by taking derivatives or using a Vandermonde matrix. The
+parameters for any finite list of edges vary independently,
+so their product of curves is dense in the product torus.
+Each witness pendant matrix has nonzero eigenvalues, and
+using an independent length on each edge puts the tuple
+of witness matrices in the Zariski closure of the GTR
+parameters. The same argument allows any finite tuple of
+invertible algebraic K3P edge matrices as a rank witness,
+even if they are not realized simultaneously by one
+generator at actual lengths.
+
+For the two right-side conditional row ranks in the cherry
+argument, use the same witness pairs at any two pendant
+leaves of $B$, take all other matrices to be identities,
+and use positive root weights. The $R_{si}$ marginal columns
+then have rank eight. In the repeated quartet case both
+Segre conditions and an invertible hidden joint matrix are
+generic by the same reasoning. For the triple grouping
+lemma the witnesses can be taken in genuine GTR by using a
+JC generator. In the first class take a long pendant edge
+on the tested mode to make all normalized factor rows
+near uniform. In the second class take the relevant
+paths out of the junction short to approach distinct
+point masses, retaining a positive-length path from $u$
+to the junction for the conditional weights. Each required
+closed failure condition therefore pulls back into the
+zero set of a nonzero real-analytic function on the
+connected positive GTR parameter domain.
+For the restrictions used in Section~\ref{sec:split},
+suppressing degree-two vertices adds their lengths, and
+any positive restricted edge length can be split into
+positive lengths along its full-tree path. Thus the needed
+conditions hold simultaneously away from a Lebesgue-null
+set with genuine positive lengths.
+
+Under the recovered component marginals, generic GTR
+parameters are unique wherever the observed stationary
+frequencies are pairwise distinct. The GM reconstruction
+gives the hidden marginal $\pi$ up to permutation at each
+vertex. Distinct stationary labels identify those
+permutations against the observed marginal. Each recovered
+edge matrix is similar by the stationary diagonal change of
+basis to a positive-definite symmetric matrix. Its unique
+symmetric logarithm in those coordinates recovers $t_eQ$.
+The rate normalization recovers $t_e$ as
+$-\sum_i\pi_i(\log M_e)_{ii}$, and then recovers $Q$.
+
+To discard a competing tuple that lacks the shared split,
+use analytic rather than algebraic dimension because GTR
+lengths enter through matrix exponentials. The normalized
+parameter domain of each two-class topology tuple is a
+connected positive real chart of dimension
+$d=2[3+5+(2n-3)]+1$. Full differential rank $d$ occurs at
+some source parameter by the same finite-fiber and
+constant-rank argument. Its rank-deficient locus has
+measure zero, since it lies in the zero set of a nonzero
+analytic minor. For each competing tuple missing the split,
+the locus where the flattening has rank at most eight is
+also contained in the zero set of a nonzero analytic
+minor. For a witness use an offending quartet and a
+single JC class there, then take the two-class weights
+arbitrarily close to that class. On countably many compact
+coordinate neighborhoods the competing analytic map is
+Lipschitz. The image of its null locus has zero
+$d$-dimensional Hausdorff measure. The full-rank source
+map has local Lipschitz inverses on its image by a suitable
+coordinate projection. The preimage of that competitor
+image is thus Lebesgue null. A finite union over competitor
+tuples proves Theorem~\ref{thm:gtr}.
+
+\section{Reconstruction and limits}
+The arguments yield reconstruction from the exact
+distribution. Enumerate splits and retain those passing
+the flattening rank test. For each candidate, extract
+rank-one lines for the indicated cherry marginals, group
+by triples or the opposite cherry, match by weight, and
+reconstruct component models. Check the resulting
+distribution against the input. For the generic source
+covered by the theorems, at least one split succeeds and
+every successful full-model check must return that source
+up to equivalence. The arguments do not give a
+finite-sample error rate or a polynomial running time.
+Mixtures whose component trees have no shared internal
+split remain outside these proofs. In particular the
+distinct quartet pairs from the original general-model
+question remain open here.
+
+\paragraph{Credits.}
+The original question is due to Elizabeth S. Allman, Sonja
+Petrovi\'c, John A. Rhodes, and Seth Sullivant. The-Anh Vu-Le
+directed research for the Formal Phylogenetics project.
+OpenAI Codex developed the argument and drafted the manuscript,
+Lean statements, and checks.
+
+\begin{thebibliography}{9}
+\bibitem{aprs} E. S. Allman, S. Petrovi\'c, J. A. Rhodes, and S. Sullivant.
+\emph{Identifiability of two-tree mixtures for group-based models}.
+IEEE/ACM TCBB 8, 710--722, 2011.
+\href{https://doi.org/10.1109/TCBB.2010.79}{DOI}.
+\bibitem{rs} J. A. Rhodes and S. Sullivant.
+\emph{Identifiability of large phylogenetic mixture models}.
+Bull. Math. Biol. 74, 212--231, 2012.
+\href{https://doi.org/10.1007/s11538-011-9672-2}{DOI}.
+\bibitem{ks} B. Kagy and S. Sullivant.
+\emph{Identifiability of large phylogenetic mixtures for many phylogenetic model structures}.
+Bull. Math. Biol., 2026.
+\href{https://doi.org/10.1007/s11538-026-01782-5}{DOI}.
+\bibitem{hs} B. Hollering and S. Sullivant.
+\emph{Identifiability in phylogenetics using algebraic matroids}.
+J. Symbolic Comput. 104, 142--158, 2021.
+\href{https://arxiv.org/abs/1909.13754}{Author preprint}.
+\bibitem{rws} K. Ranestad, A. Seigal, and K. Wang.
+\emph{A real generalized trisecant trichotomy}.
+J. Algebra 694, 703--729, 2026.
+\href{https://doi.org/10.1016/j.jalgebra.2026.02.001}{DOI}.
+\bibitem{kruskal} J. B. Kruskal.
+\emph{Three-way arrays: rank and uniqueness of trilinear decompositions}.
+Linear Algebra Appl. 18, 95--138, 1977.
+\href{https://doi.org/10.1016/0024-3795(77)90069-6}{DOI}.
+\bibitem{chang} J. T. Chang.
+\emph{Full reconstruction of Markov models on evolutionary trees}.
+Math. Biosci. 137, 51--73, 1996.
+\href{https://doi.org/10.1016/S0025-5564(96)00075-2}{DOI}.
+\bibitem{ss} C. Semple and M. Steel.
+\emph{Phylogenetics}. Oxford University Press, 2003.
+\bibitem{quartetdraft} Formal Phylogenetics project.
+\emph{Numerical identifiability for known quartet mixtures}.
+Draft, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1216}{PR \#1216}.
+\end{thebibliography}
+\end{document}

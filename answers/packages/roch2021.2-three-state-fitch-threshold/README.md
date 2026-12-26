@@ -1,53 +1,22 @@
-# Three-state Fitch reconstruction below the linear instability boundary
+# Three-state Fitch reconstruction and decay to chance
 
-**Catalogue question:** `roch2021.2`
+**Partial result for roch2021.2.** For ordinary Fitch reconstruction on complete binary trees with the symmetric three-state channel, exact leaves and uniform ties, the accuracy advantage over $1/3$ is between zero and $2(9999/10000)^n$ at height $n$ for $0\le\theta\le1887/2500$. It is uniformly positive in height for $19/25\le\theta\le1$, with accuracy at least $9/20$ on $[19/25,61/80]$.
 
-**Original question: Partial. Restricted theorems: Claimed.**
+The results concern Fitch reconstruction on complete binary trees. They leave the interval between 0.7548 and 0.76, irregular cutsets, general edge assignments and other alphabets open. The negative result does not rule out other estimators.
 
-**Lean:** mathematically and source-reviewed, uncompiled proof draft.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean proves both bounds and the limit at low retention for the finite recursive tree law with constant retention. The rational contraction identity, trajectory from exact leaves and accuracy formula are part of the proofs. The observation about varying retention across levels is a manuscript consequence.
 
-The strengthened result proves ordinary Fitch reconstruction succeeds uniformly
-over every complete binary-tree height whenever the common edge retention is
+## Channel and estimator
 
-```
-theta >= 19/25 = 0.76,
-```
+On each edge the child copies the parent with probability `theta` and otherwise draws a uniform state. Thus the conservation probability is `(1+2 theta)/3`. Fitch reconstruction uses intersections when possible and unions otherwise. Ties at the root are broken uniformly.
 
-or equivalently the conservation probability is `q >= 21/25 = 0.84`. The
-channel copies its parent state with probability `theta` and otherwise draws
-one of three states uniformly. Leaves are observed exactly and root ties are
-broken uniformly.
+## Accuracy bounds
 
-On the whole interval `19/25 <= theta <= 61/80`, the bound is explicit:
-**accuracy is at least 9/20 = 45% at every height**, versus a chance level of 1/3.
-A 117-frame exact rational certificate proves entry into and preservation of a
-parameter-dependent region. It checks the actual recurrence; it assumes no
-limiting orbit or convergence.
+- For `theta <= 1887/2500 = 0.7548` and nonnegative retention, a quadratic potential dominates half the singleton signal and contracts by a factor of at most `9999/10000`. The Lean proof and the independent checker verify an exact polynomial decomposition into nonnegative terms.
+- For `theta >= 19/25 = 0.76` the advantage is positive uniformly in height. A rational enclosure tracks the leaf-generated trajectory up to an invariant region throughout `[19/25,61/80]`. It gives accuracy at least 45% in this interval, including the linear critical point near 0.762400284233.
+- Above the linear instability value, attraction in the blind subsystem and the lower bound on recent signal transfer local growth to a positive margin at every height.
 
-The earlier algebraic linear-instability boundary is
-`theta_star =0.762400284233...`. The certified interval contains that point
-and extends below it. Thus **linear instability is not necessary**: the
-left endpoint satisfies `theta*kappa<1` while retaining the explicit accuracy
-advantage. The same bound resolves the old linear critical equality case.
-The true global phase transition is still not identified.
-
-## What the proof adds
-
-[Yang et al. (2011)](https://doi.org/10.1186/1471-2105-12-18) already studied the
-multistate recurrence and numerical thresholds.
-[Roch and Wang (2021)](https://doi.org/10.1214/21-ECP423) proposed extending their
-fixed-point method beyond two states. The first part of this draft proves an
-exact algebraic sufficient condition using the literal seven-set law, an
-invariant region, uniform blind attraction and a persistence argument.
-
-The continuation adds the exact rational interval certificate. It covers all
-real parameters in the interval and all natural heights, including zero.
-Combining that theorem with the original strict-instability result gives the
-simple sufficient condition `q>=0.84`; the explicit 45% bound is asserted only
-on the certified parameter interval.
-
-Unequal edges, arbitrary cutsets, other alphabets, convergence of the
-informative orbit and the true sharp threshold remain outside the result.
+[Yang et al. (2011)](https://doi.org/10.1186/1471-2105-12-18) study the multistate recurrence and numerical thresholds. [Roch and Wang (2021)](https://doi.org/10.1214/21-ECP423) propose extending their fixed-point method beyond two states.
 
 ## Deliverables
 
@@ -55,7 +24,7 @@ informative orbit and the true sharp threshold remain outside the result.
 - [Lean project](lean/), including the complete finite-law bridge and polynomial
   certificate soundness proof.
 - [Independent Palomar Challenge and Solution](lean/palomar/ThreeStateFitch/):
-  26 paired targets, Comparator configuration and official v0.4 metadata.
+  paired targets, Comparator configuration and official v0.4 metadata.
 - [Coverage](COVERAGE.md), [verification](VERIFICATION.md), [status](STATUS.md)
   and [submission instructions](SUBMISSION.md).
 - [Selection audit](docs/SELECTION_AUDIT.md), [primary-source review](docs/SOURCE_REVIEW.md)
@@ -75,13 +44,3 @@ python3 lean/scripts/sync_submission.py --check
 python3 checks/make_submission.py
 python3 checks/check_package.py
 ```
-
-The initial exact checks cover 19 symbolic identity families, 4,850 rational
-law/channel cases, 198 contraction cases and 4,434 full hidden-state assignments.
-The continuation checks 117 frames, 468 coordinate transitions, 32 inverse-matrix
-identities and 117 accuracy inequalities using exact fractions.
-
-Lean and Mathlib are pinned to `v4.37.0-rc1`. No compilation, kernel replay,
-executed axiom audit, Comparator, NanoDa, external Palomar submission or
-acceptance is claimed. The package contains reviewed proof source prepared
-for those subsequent checks.

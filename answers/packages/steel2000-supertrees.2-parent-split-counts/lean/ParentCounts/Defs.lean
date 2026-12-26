@@ -1,10 +1,10 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 -- BEGIN SHARED DEFINITIONS
 namespace ParentCounts
 open Finset
-local attribute [instance] Classical.propDecidable
+attribute [local instance] Classical.propDecidable
 
 abbrev Side := Finset ℕ
 abbrev Hierarchy := Finset Side

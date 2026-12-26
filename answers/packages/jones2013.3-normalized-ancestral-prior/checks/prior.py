@@ -1,4 +1,4 @@
-"""Exact finite-history reference scorer for the paper and uncompiled Lean draft model.
+"""Exact finite-history reference scorer for the paper and Lean model.
 
 No dependencies. The structural network chart has ranked D/T/H event vertices,
 labelled sampled tips, and two donor feet per H event. diprootisroot is not imposed.

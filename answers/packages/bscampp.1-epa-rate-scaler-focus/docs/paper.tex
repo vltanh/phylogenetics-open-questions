@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\title{A site-by-rate scaling error in EPA-ng fragment placement}
+\author{Formal Phylogenetics contributors}
+\date{December 2026}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+EPA-ng v0.3.8 switches automatically to per-rate scaling above 2,000 tips. When the first retained base of a query lies after the first column of a shared alignment, the focused evaluator can combine conditional likelihood vectors with the wrong scale counters. We bound the change in the log score, including the cap on relative counters. A stride-only intervention restores the copied-tip placement in an exhaustive synthetic test. In a paired experiment with short fragments held out of the BSCAMPP example, mean delta error at 5,000 tips falls from \(147/64\) to \(34/64\). The intervention makes no difference at 2,000 tips under automatic scaling. The size of this effect on the historical batches remains open.
+\end{abstract}
+
+\section{Original observation and comparison}
+
+Wedell, Shen and Warnow~\cite[\S\S II, VI, p.~1603]{bscampp} report increased EPA-ng placement delta error as RNASim backbones increase from 2,000 to 5,000 tips. The increase is larger for fragments of about 10\% of full length. They ask whether numerical issues explain it. Their earlier manuscript~\cite[\S2, Fig.~1]{earlier} compares 200 independently placed queries with a joint batch of those queries. The jump appeared in the short-query batch, while their one-by-one placements improved with taxon count. Their published major experiments used EPA-ng v0.3.8 and tailored model and branch-length estimates (\S IV-A--B). They also found a gap between full-tree EPA-ng and placement-subtree pipelines on a 180,000-tip reference (\S V-E and Fig.~7). Benchmark comparisons can change estimated backbone parameters, permitted edges, query masks and batch composition. We use controlled comparisons to isolate the arithmetic defect.
+
+Numerical underflow under joint rate scaling is a known issue in likelihood-based inference. Izquierdo-Carrasco, Smith and Stamatakis~\cite[\S Numerical scaling]{scale} explain that rates can differ enough that a common counter cannot represent all category likelihoods. The defect here is in reading counters themselves once the per-rate representation is in use. The SCAMPP/SCAMPP+FastTree studies concern scalability, including numerical difficulties in pplacer and a dependence on the parameters supplied to pplacer~\cite{scampp,fasttree}.
+
+\section{The v0.3.8 execution path}
+
+EPA-ng v0.3.8 is pinned at \texttt{cff6a47}~\cite{epacode}. The command-line default \verb|--rate-scalers auto| selects per-rate counters when \path{Tree_Numbers::large_tree()} reports strictly more than 2,000 reference tips. This is implemented by \path{src/tree/Tree_Numbers.hpp} and \verb|make_partition| in \path{src/io/file_io.cpp}. The latter assigns the scaler bit in place of the detected architecture bits, potentially changing the kernel configuration. A comparison of \verb|on| and \verb|off| alone therefore changes more than the scaler stride.
+
+For DNA with A, C, G, T and dashes, default \verb|main.cpp| merges all-gap masks across reference and query alignments with \path{MSA_Info::or_mask}. In this union, a column is dropped if it is all-gap in the reference or all-gap across the query file. A single-query file drops that query's leading gaps, so its first nongap symbol has offset zero after masking. In a batch, earlier columns can remain because other queries have bases there. Then \path{Tiny_Tree::place} derives a range from the first and last nongap characters and calls \path{call_focused} for branch optimization. The routine \path{shift_partition_focus} advances pointers by the start of that range and restores them on return. In fast prescoring the lookup uses the range as an index into previously computed likelihoods instead. The global mask recognizes the Genesis character set \verb|NOX.-?|, whereas range trimming skips only literal dashes. The thorough placement path is enough to demonstrate the error, including when \verb|--no-heur| evaluates every candidate.
+
+\begin{proposition}[Scaler layout]\label{prop:index}
+Let \(R\ge1\) be the number of rate categories, \(b\ge0\) the focused interval start, and \(i\ge0\) a local site index. For \(0\le r<R\), the proper global counter address for \((i,r)\) with per-rate scalers is \((b+i)R+r\). In v0.3.8 the focused evaluator accesses \(b+iR+r\). The addresses agree for every local coordinate exactly when \(b=0\) or \(R=1\).
+\end{proposition}
+\begin{proof}
+A site contributes \(R\) consecutive counters with rates indexed from zero. The proper pointer offset is therefore \(bR\), while the code adds \(b\). After shifting, libpll's \path{core_likelihood.c} uses local indexing \verb|n*rate_cats+i|. The difference between the proper and actual global addresses is \((R-1)b\). For site-only scalers the stride is one, and the original shift is correct.
+\end{proof}
+
+For example, when \(R=4\) and \(b=20\), the first focused site's four correct counter indices are 80--83. In a reference child buffer the focused view reads 20--23, the counters for site 5. The conditional likelihood vector advances to site 20. During \path{optimize_branch_triplet}, \path{traverse_update_partials} recomputes the working partial. In \path{core_partials.c}, \path{fill_parent_scaler} takes the available shifted child counters before local scaling. A newly computed parent counter can thus inherit a wrong exponent. Counter values can coincide by accident and avoid a score change. The intervention multiplies the signed scaler offset by \(R\) in per-rate mode and by one otherwise. In the integer model the return displacement is the negative of the forward displacement, so the sum is zero.
+
+This identity concerns arithmetic. The C++14 caller negates an unsigned \path{range.begin} before converting to \texttt{int}. The tested GNU build gives the intended signed values at these offsets, but the conversion is implementation-defined. The routine also shifts conditional likelihood vector slots and the invariant pointer, even where those buffers may be unallocated. The experiment leaves this code, mode dispatch, masks, candidate selection and optimizer unchanged. It does not certify the routine's pointer operations.
+
+\section{Effect on the score}
+
+Consider a fixed site without an invariant component and with a finite nonempty set of rates. Counters, counter errors and their bounds are integers. Write \(S>1\) for the scale factor and \(q_r>0\) for a rate contribution including its weight. The stored contribution is \(x_r=S^{c_r}q_r\) when the scaling exponent is \(c_r\). Without a cap, reading \(d_r=c_r+\delta_r\) yields \(x_r S^{-d_r}=q_r S^{-\delta_r}\). Thus for \(m\le\delta_r\le M\) the ratio to the original mixture lies in \([S^{-M},S^{-m}]\), by averaging with weights \(q_r/\sum_j q_j\).
+
+The scalar tip likelihood in the pinned libpll~\cite{pllcode} uses \(S=2^{256}\), factors out the minimum counter, then caps the relative differences at \(K=4\). For any integer array \(c\) on a nonempty rate set and integer \(K\ge0\) define
+\[
+ a(c)=\min_j c_j,\qquad
+ h_r(c)=a(c)+\min(c_r-a(c),K)=\min(c_r,a(c)+K).
+\]
+In exact arithmetic the capped site likelihood is \(L(c)=\sum_r x_r S^{-h_r(c)}\). This is a model of the score at a fixed evaluation. The comparison holds the stored contributions fixed. Iterative updates, invariant mixtures, machine overflow, rounding and underflow are outside the model.
+
+\begin{proposition}[Capped counter error]\label{prop:bound}
+Suppose \(x_r\ge0\), \(\sum_r x_r>0\), and \(m\le d_r-c_r\le M\) for every rate. Then
+\[
+ m\le h_r(d)-h_r(c)\le M,\qquad
+ -M\log S\le\log L(d)-\log L(c)\le-m\log S .
+\]
+For a constant error \(\delta\), the log difference is exactly \(-\delta\log S\).
+\end{proposition}
+\begin{proof}
+Taking minima in \(c_r+m\le d_r\le c_r+M\) puts \(a(d)\) between \(a(c)+m\) and \(a(c)+M\). The defining minimum for \(h\) preserves order and commutes with adding a constant. Each term at \(d\) lies between the corresponding term at \(c\) multiplied by \(S^{-M}\) and by \(S^{-m}\). Sum the inequalities and take logs of positive quantities. Setting \(m=M=\delta\) gives equality.
+\end{proof}
+
+One common counter step gives \(256\log 2\approx177.45\) log units. For nonnegative pattern weights \(w_i\), summing the weighted bounds gives lower and upper errors \(\ell=-\sum_i w_i M_i\log S\) and \(u=-\sum_i w_i m_i\log S\). The comparison is to the correctly indexed \emph{capped} score, which may itself differ from uncapped compensation.
+
+\begin{proposition}[Edge ranking]
+For edge \(e\) let \(f_e,g_e\) be the reference and perturbed log scores on a common nonempty parameter domain. Suppose \(f_e\) is bounded above and \(\ell_e\le g_e(x)-f_e(x)\le u_e\) everywhere. Write \(F_e=\sup_x f_e(x)\) and \(G_e=\sup_x g_e(x)\). Then \(G_e\) is finite and \(\ell_e\le G_e-F_e\le u_e\). Edge \(b\) wins strictly under \(G\) if \(F_b-F_e>u_e-\ell_b\) for every \(e\ne b\). For absolute optimized-score errors bounded by \(E\ge0\), a strict margin above \(2E\) suffices.
+\end{proposition}
+\begin{proof}
+The inequalities \(g_e(x)\le F_e+u_e\) and \(f_e(x)\le G_e-\ell_e\) pass to suprema in this order. Subtract the upper bound for \(G_e\) from the lower bound for \(G_b\). For the symmetric case take the interval \([-E,E]\) at the optimized scores.
+\end{proof}
+
+These hypotheses require bounds uniform in the optimizer's parameters. They give no guarantee that a heuristic attains a supremum or evaluates the same candidates. A change common to every edge and parameter can cancel in all comparisons.
+
+There is a separate mask effect. Suppose an unknown query contributes a transition \(T\) with row sums one, and a reference edge with transition \(C\) is divided with \(AB=C\). For any endpoint weights \(f_i,g_k\),
+\[
+ \sum_{i,k} f_i \bigg(\sum_j A_{ij}B_{jk}\sum_h T_{jh}\bigg)g_k
+ =\sum_{i,k} f_i C_{ik}g_k .
+\]
+Indeed the query factor is one and the remaining sum composes the transitions. With the rest of the reference likelihood fixed, omitting an unknown column can therefore change the score by a common term. Independent optimization of the split lengths need not preserve \(AB=C\). A raw batch versus singleton score difference alone is inconclusive.
+
+\section{Controlled placement evidence}
+
+We compare the unmodified EPA-ng source to a build changing only the scaler increment. The synthetic comparison uses the same libpll pin, CMake and GNU compilers, CPU and single worker. A deterministic fixture uses 40 reference columns, 20 for each of two disjoint query fragments. The later query copies the corresponding 20 columns from tip \(\lfloor n/2\rfloor\). The trees are reference-balanced with lengths 0.12 and the model is \verb|GTR+G4{0.5}|. Both searches use \verb|--no-heur|. The table reports the chosen edge and log likelihood for the later query. The edge number belonging to the copied tip is reported from each emitted jplace tree.
+
+\begin{center}
+\begin{tabular}{rlrrr}
+\toprule
+Tips & setting & batch edge & singleton edge & batch minus singleton log score \\
+\midrule
+2,000 & original, auto & 1997 & 1997 & 0 \\
+2,000 & original, on   & 3996 & 1997 & 42680.97 \\
+2,001 & original, auto & 3998 & 1998 & 42659.01 \\
+2,001 & original, off  & 1998 & 1998 & 0 \\
+2,001 & stride fixed, auto & 1998 & 1998 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 2,001 tips the affected run reports a finite score and rounds its best-edge likelihood weight to one, even though its own corrected run places the query on the copied-tip edge. A negative-infinite log-likelihood check would miss this example. The v0.3.8 executable distributed by BSCAMPP reproduces the controlled original-auto result on this platform. The repair matches the singleton log likelihood to all printed digits in the controlled run. The first query starts at offset zero. Its chosen edge, printed score and weight agree between batch and singleton in each configuration. The disjoint blocks leave the same original columns for the corresponding focused query. The copied-tip target is a designed placement control, without a stochastic generating tree for the queries.
+
+\section{Public example and placement error}
+
+The RNAsim-VS example distributed with BSCAMPP~\cite{example} supplies a 10,000-tip tree with FastTree lengths, a substitution model and aligned fragments. We use automatic scaling and default prescoring. In a batch of the first 12 records of \path{query100.fa.gz}, the stride correction changes six choices. For \verb|L126660| the stock batch selects edge 4038 while the corrected batch and both singletons choose 4039. With the full file the stock batch selects 4040 for this same query. At full size the original and corrected singleton runs agree for every record. Relative to these singleton edges the original batch disagrees on 49 of 100 queries and the corrected batch agrees throughout. The optimized log scores differ between corrected batch and singleton for every query. Different masks can leave distinct columns within a fragment. The edge comparison measures reproducibility without a truth label.
+
+\subsection{Paired deletion experiment}
+
+To measure placement error, we withhold 64 leaves from the example reference alignment. A fixed shuffle of sorted labels with Python seed 73419 selects these leaves followed by nested backbones. Each query retains a window from a uniformly drawn start in its ungapped sequence through the 150th base inclusive, in alignment coordinates. We restrict \path{ref10000.fasttree.tre} to each backbone, adding lengths when suppressing degree-two vertices. We use the supplied model throughout. This is a controlled deletion experiment. The full tree and model may carry information from the withheld sequences. The supplied \path{ref10000.tre} defines the evaluation topology, without any assumption about its provenance. Its restrictions have the same unrooted splits as the placement backbones.
+
+Following the delta-error criterion of \cite[\S IV-G]{bscampp}, subtract the number of missing reference splits before insertion from the number missing after adding the query to the target set. Both reference trees are restrictions of the evaluation topology. For each placement use the edge label in the output tree. Orient split sides away from a fixed backbone leaf. When inserting \(q\) on side \(s\), add \(q\) to each side containing \(s\), retain \(s\) separately, and add \(\{q\}\). Indeed, an ancestral edge subtends the query precisely above its insertion, and the split edge has sides \(s\) and \(s\cup\{q\}\) in this orientation. Pendant splits are common to both trees and cancel.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+Tips & Stock mean & Stride mean & Lower & Equal & Higher\\
+\midrule
+2,000 & \(53/64\) & \(53/64\) & 0 & 64 & 0\\
+2,001 & \(162/64\) & \(53/64\) & 35 & 22 & 7\\
+5,000 & \(147/64\) & \(34/64\) & 37 & 24 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The final columns classify the change in delta error from the stock to the stride build for the same fragments. At 2,000 tips the printed placements coincide. The stock mean increases across the cutoff. The corrected means at 2,000 and 2,001 tips agree. Some individual errors increase. The comparisons are paired within size, and the backbone itself changes across sizes.
+
+\section{Historical attribution and formal scope}
+
+The addressing defect has the threshold and batch asymmetry described by Wedell, Shen and Warnow. It causes an increase in mean delta error in the deletion experiment. The historical study used its own sampled trees, model estimates, fragments and batches. The 180,000-tip comparison also changes the search space. Quantifying historical attribution requires rerunning those inputs with the same masks and candidates, changing the stride alone, and comparing missing reference splits with the same labels. The paired measurements above establish neither that fraction nor a guarantee for other data.
+
+Lean checks the layout and signed restoration, the exact compensation identity, mixture and capped bounds, their weighted sum, the supremum and ranking arguments and the transition identity. The correspondence with the pinned sources, binary runs, tree restrictions and measurement of delta error are empirical or source-level checks outside Lean.
+
+\begin{thebibliography}{9}
+\bibitem{bscampp} E. Wedell, C. Shen and T. Warnow. BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees. \emph{IEEE Trans. Comput. Biol. Bioinform.} 22 (2025), 1593--1605. \href{https://doi.org/10.1109/TCBBIO.2025.3562281}{DOI}.
+\bibitem{earlier} E. Wedell, C. Shen and T. Warnow. BATCH-SCAMPP: Scaling phylogenetic placement methods to place many sequences. \href{https://doi.org/10.1101/2022.10.26.513936}{Preprint DOI}. \href{https://www.eleanorwedell.com/assets/PDFs/WABI.pdf}{Author copy}.
+\bibitem{scale} F. Izquierdo-Carrasco, S. A. Smith and A. Stamatakis. Algorithms, data structures, and numerics for likelihood-based phylogenetic inference of huge trees. \emph{BMC Bioinformatics} 12 (2011), 470. \href{https://doi.org/10.1186/1471-2105-12-470}{DOI}.
+\bibitem{scampp} E. Wedell et al. SCAMPP: Scaling alignment-based phylogenetic placement to large trees. \href{https://doi.org/10.1109/TCBB.2022.3170386}{DOI}.
+\bibitem{fasttree} C. Chu and T. Warnow. SCAMPP+FastTree: Improving scalability for likelihood-based phylogenetic placement. \href{https://doi.org/10.1093/bioadv/vbad008}{DOI}.
+\bibitem{epacode} P. Barbera et al. EPA-ng v0.3.8. \href{https://github.com/pierrebarbera/epa-ng/tree/cff6a476ae2a7183d1b46a9000fb64c2878d322d}{Pinned source}.
+\bibitem{pllcode} T. Flouri, A. Kozlov et al. libpll-2, commit \texttt{69411e4b217a3de9940c96ffccc77916702bae92}. \href{https://github.com/xflouris/libpll-2/blob/69411e4b217a3de9940c96ffccc77916702bae92/src/core_likelihood.c}{Likelihood kernel}.
+\bibitem{example} E. Wedell et al. \href{https://github.com/ewedell/BSCAMPP/tree/ea75e981438d787361c50f49200b3ba52fef39ec/examples/data}{BSCAMPP example data and model}.
+\end{thebibliography}
+\end{document}

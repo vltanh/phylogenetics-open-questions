@@ -92,7 +92,7 @@ theorem survivors_equality_iff (t : Tree) :
             caterpillarSurvivors (1+r.leaves) ↔ r.Caterpillar
           rw [← ir]
           dsimp [caterpillarSurvivors]
-          constructor <;> intro h <;> linarith
+          constructor <;> intro h <;> simp only [leaves, Nat.cast_add, Nat.cast_one] at h ⊢ <;> linarith
       | fork ll lr =>
           cases r with
           | leaf =>
@@ -104,7 +104,7 @@ theorem survivors_equality_iff (t : Tree) :
                   (Tree.fork ll lr).Caterpillar
               rw [← il]
               dsimp [caterpillarSurvivors]
-              constructor <;> intro h <;> linarith
+              constructor <;> intro h <;> simp only [leaves, Nat.cast_add, Nat.cast_one] at h ⊢ <;> linarith
           | fork rl rr =>
               have hl : 1 < (Tree.fork ll lr).leaves := by
                 have := leaves_pos ll

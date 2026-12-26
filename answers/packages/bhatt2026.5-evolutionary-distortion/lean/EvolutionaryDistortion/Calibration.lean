@@ -112,9 +112,9 @@ theorem secants_iff_derivatives (g g' : ℝ → ℝ) (L H a b : ℝ)
       have h := (hs s t hS.1 hst hT.2).2
       nlinarith
     have hd₁ : HasDerivAt (fun t => g t-a*t) (g' x-a) x := by
-      simpa using (hg x hx).sub ((hasDerivAt_id x).const_mul a)
+      simpa using (hg x hx).fun_sub ((hasDerivAt_id x).const_mul a)
     have hd₂ : HasDerivAt (fun t => b*t-g t) (b-g' x) x := by
-      simpa using ((hasDerivAt_id x).const_mul b).sub (hg x hx)
+      simpa using ((hasDerivAt_id x).const_mul b).fun_sub (hg x hx)
     have h₁ := hlow.derivWithin_nonneg (x := x)
     have h₂ := hupp.derivWithin_nonneg (x := x)
     rw [hd₁.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc hLH x hx)] at h₁

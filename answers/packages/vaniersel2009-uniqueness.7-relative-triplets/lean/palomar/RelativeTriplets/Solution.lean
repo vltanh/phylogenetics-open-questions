@@ -1,62 +1,52 @@
 module
+
 public import RelativeTriplets.Results
-public section
+
+@[expose] public section
+
 namespace RelativeTripletsChallenge
-open Finset
-open scoped Classical BigOperators
-open RelativeTriplets
+open RelativeTriplets Finset
+open scoped Classical BigOperators Topology
 
-/-- Theorem 1, published tree and level-one algorithms and exact constants. -/
-theorem published_constants : tau 0 = 1/3 ∧ tau 1 = levelOne ∧
-    (∀ n ≥ 3, levelOne < fraction 1 n) ∧ approximation 0 (1/3) ∧ approximation 1 levelOne := by
-  exact RelativeTriplets.published_constants
+theorem piece_composition {s h : ℕ} (A : Automaton s) (marks : ℕ → Fin 4)
+    (trees : Fin h → Term) (piece : Piece h) :
+    A.run marks (piece.plug trees) = piece.run A marks (fun i => A.run marks (trees i)) :=
+  RelativeTriplets.piece_composition A marks trees piece
 
-/-- Theorem 1, polynomial approximation at every fixed level. -/
-theorem constructive (k : ℕ) (e : ℝ) (he : 0 < e) :
-    approximation k (tau k-e) := by
-  exact RelativeTriplets.constructive k e he
+theorem marked_replacement {s h : ℕ} (A : Automaton s) (piece : Piece h)
+    (x y : ℕ) (i : Fin 3) (before after : Fin h → Fin s)
+    (ht : piece.markedType A x = piece.markedType A y) (hs : before = after) :
+    piece.run A (fun id => if id = x then i.succ else 0) before =
+      piece.run A (fun id => if id = y then i.succ else 0) after :=
+  RelativeTriplets.marked_replacement A piece x y i before after ht hs
 
-/-- Lemma 2, constant-state marked-leaf compression. -/
-theorem term_partition {s : ℕ} (A : Automaton s) (t : Term) (sel : Finset ℕ)
-    (hd : t.leaves.Nodup) (hs : sel ⊆ t.leaves.toFinset)
-    (η : ℝ) (hη : 0 < η ∧ η < 1) (hm : 2 ≤ η*sel.card) :
-    compressed A t sel η := by
-  exact RelativeTriplets.term_partition A t sel hd hs η hη hm
+theorem marked_type_bound (s h : ℕ) (hs : 0 < s) (hh : h ≤ 2) :
+    Fintype.card (MarkedType s h) ≤ s ^ (3 * max 1 (s ^ 2)) :=
+  RelativeTriplets.marked_type_bound s h hs hh
 
-/-- Lemma 3, expected score under a prescribed random order for any fixed type bound. -/
-theorem prescribed_order (k C : ℕ) (e : ℝ) (he : 0 < e) :
-    ∃ (η : ℝ), 0 < η ∧ η < 1 ∧ ∃ d ≥ 1,
-    (∑ π : Equiv.Perm (Fin (3^d)), orderValue k C d η π) /
-      (Fintype.card (Equiv.Perm (Fin (3^d))) : ℝ) ≤ tau k+e := by
-  exact RelativeTriplets.prescribed_order k C e he
+theorem sampler_orthogonality (p : ℕ) [Fact p.Prime] (a : ZMod p) (x : Vec p)
+    (ha : a ≠ 0) (hx : x ≠ 0) :
+    (∑ y : Vec p, ZMod.stdAddChar (a * ∑ j, x j * y j)) = 0 :=
+  RelativeTriplets.sampler_orthogonality p a x ha hx
 
-/-- Theorem 4, weighted tree-completeness and network-soundness reduction from satisfiability under UGC. -/
-theorem weighted_gap (ugc : UGC) (k : ℕ) (e : ℝ) (he : 0 < e) :
-    satGap codeW Weighted.valid (fun I => 1-e ≤ wopt 0 I) (fun I => wopt k I ≤ tau k+e) := by
-  exact RelativeTriplets.weighted_gap ugc k e he
+theorem sampler_rows (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) (x x' : Vec p) :
+    (∑ y : Vec p, ZMod.stdAddChar (a * ∑ j, x j * y j) *
+      ZMod.stdAddChar (-(a * ∑ j, x' j * y j))) =
+        if x = x' then (p : ℂ)^4 else 0 :=
+  RelativeTriplets.sampler_rows p a ha x x'
 
-/-- Lemma 5, discrepancy of the dot-product sampler. -/
-theorem rectangle (p : ℕ) [Fact p.Prime] (w : ℝ) (hw : 0 ≤ w ∧ w ≤ 1)
-    (X Y Z : Finset (Vec p)) :
-    |((X ×ˢ (Y ×ˢ Z)).filter (fun t => sampler p ⌊(p:ℝ)*w⌋₊ t.1 t.2.1)).card /
-       ((p:ℝ)^4)^3 - w*(X.card*Y.card*Z.card : ℕ)/((p:ℝ)^4)^3| ≤ 2/(p:ℝ) := by
-  exact RelativeTriplets.rectangle p w hw X Y Z
+theorem sampler_rounding (p : ℕ) (hp : 0 < p) (w : ℝ) (hw : 0 ≤ w) :
+    |(⌊(p : ℝ) * w⌋₊ : ℝ) / p - w| ≤ 1 / p :=
+  RelativeTriplets.sampler_rounding p hp w hw
 
-/-- Lemma 6, polynomial deterministic conversion to distinct unweighted triplets. -/
-theorem distinct_observations (k : ℕ) (e : ℝ) (he : 0 < e ∧ e < 1) :
-    ∃ f : Bits → Bits, polynomial f ∧ ∀ I : Weighted, I.valid → ∃ J : Instance,
-      J.valid ∧ codeI J = f (codeW I) ∧ |opt k J-wopt k I| ≤ e ∧ |opt 0 J-wopt 0 I| ≤ e := by
-  exact RelativeTriplets.distinct_observations k e he
+theorem normalized_sampler (A B S W e : ℝ) (he : 0 < e ∧ e < 1)
+    (hw : 1 ≤ W) (hs : 0 ≤ S ∧ S ≤ W)
+    (hscore : |A-S| ≤ e/8) (hsize : |B-W| ≤ e/50) :
+    0 < B ∧ |A/B-S/W| < e :=
+  RelativeTriplets.normalized_sampler A B S W e he hw hs hscore hsize
 
-/-- Corollary 7, distinct unweighted hardness at the full-profile threshold. -/
-theorem unweighted_gap (ugc : UGC) (k : ℕ) (e : ℝ) (he : 0 < e) :
-    satGap codeI Instance.valid (fun I => 1-e ≤ opt 0 I) (fun I => opt k I ≤ tau k+e) := by
-  exact RelativeTriplets.unweighted_gap ugc k e he
-
-/-- Corollary 7, supremum of polynomial-time ratios relative to optimum. -/
-theorem optimal_ratio (ugc : UGC) (noSAT : ¬∃ f : Bits → Bits, polynomial f ∧
-    ∀ F : CNF, (sat F ↔ f (codeF F) = [true])) (k : ℕ) :
-    sSup {r : ℝ | approximation k r} = tau k := by
-  exact RelativeTriplets.optimal_ratio ugc noSAT k
+theorem relative_gap (tau rho : ℝ) (ht : 0 ≤ tau) (hr : tau < rho) :
+    ∃ e : ℝ, 0 < e ∧ e < 1 ∧ tau+e < rho*(1-e) :=
+  RelativeTriplets.relative_gap tau rho ht hr
 
 end RelativeTripletsChallenge

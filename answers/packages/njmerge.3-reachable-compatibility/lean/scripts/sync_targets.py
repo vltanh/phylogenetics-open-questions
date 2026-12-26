@@ -26,6 +26,28 @@ GROUPS = [
         ('current_pair_tree', 'taxon s i j hi hj hs'),
         ('terminal_compatibility_iff', 'taxon'),
     ]),
+    ('Main', 'variable {α β ι : Type*} [DecidableEq α] [DecidableEq β]\n', [
+        ('compatible_preimage', 'Q f h'),
+    ]),
+    ('Main', 'variable {α : Type*} [DecidableEq α]\n', [
+        ('initial_compatible', 'taxon hm'),
+        ('compatible_prefix', 'taxon s h'),
+        ('first_bad_update', 'taxon hm'),
+    ]),
+    ('Main', 'variable {α ι : Type*} [DecidableEq α]\n', [
+        ('feasible_singleton', 'Q h x'),
+        ('feasible_split', 'Q S hs'),
+        ('private_reduction', 'Q S q hgood hq hrest'),
+        ('exact_progress', 'Q S hg hm hn hf'),
+        ('exact_lift', 'Q S x y hx hne hm ha'),
+    ]),
+    ('Main', 'variable {α ι : Type*} [DecidableEq α]\n', [
+        ('compatible_feasible', 'Q'),
+    ]),
+    ('Main', 'variable {α : Type*} [DecidableEq α]\n', [
+        ('collapsed_side', 't q h hm h2 h3'),
+        ('collapsed_conflict', 't q h'),
+    ]),
 ]
 
 
@@ -70,7 +92,7 @@ def main():
             assert path.read_text() == text, f'Out of sync: {path}'
         else:
             path.write_text(text)
-    print('PASS: 11 literal source signatures and independent definition snapshot')
+    print('PASS: synchronized signatures and definitions')
 
 
 if __name__ == '__main__':

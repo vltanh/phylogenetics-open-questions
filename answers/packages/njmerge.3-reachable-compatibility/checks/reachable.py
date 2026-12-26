@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Exact occurrence-cloning reduction for NJMerge compatibility.
+"""NJMerge compatibility reduction, exact quartet test and Q-ordered construction.
 
-Input is a JSON list of quartets [a,b,c,d], denoting ab|cd. Taxa must
-be JSON strings. This implementation uses only the Python standard library.
+Quartets [a,b,c,d] denote ab|cd. The NJ mode accepts an initial quartet
+profile, leaf names and distance matrix as in example-certificate.json. This implementation uses only the Python standard library.
 """
 from __future__ import annotations
 
@@ -147,15 +147,162 @@ def serializable(profile, artifact):
     }
 
 
+def validate_rows(profile):
+    if not isinstance(profile, (tuple, list)):
+        raise ValueError("expected a list of quartets")
+    for q in profile:
+        if (not isinstance(q, (list, tuple)) or len(q) != 4 or
+                not all(type(x) in (int, str) for x in q) or len(set(q)) != 4):
+            raise ValueError("every row must give four distinct string or integer identifiers")
+
+
+def residual(profile):
+    """Peel a row whenever it has a private label."""
+    incident = {}
+    for i, row in enumerate(profile):
+        for x in row:
+            incident.setdefault(x, set()).add(i)
+    todo = [x for x, rows in incident.items() if len(rows) == 1]
+    active = set(range(len(profile)))
+    while todo:
+        x = todo.pop()
+        if not incident[x]:
+            continue
+        i, = incident[x]
+        active.remove(i)
+        for y in profile[i]:
+            incident[y].remove(i)
+            if len(incident[y]) == 1:
+                todo.append(y)
+    return [profile[i] for i in active]
+
+
+def exact_compatible(profile):
+    """Decide the quartet profile, including empty and disconnected inputs."""
+    validate_rows(profile)
+    core = residual(profile)
+    if not core:
+        return True
+    bit = {}
+    masks = []
+    for a, b, c, d in core:
+        for x in (a, b, c, d):
+            if x not in bit:
+                bit[x] = 1 << len(bit)
+        l, r = bit[a] | bit[b], bit[c] | bit[d]
+        masks.append((l, r, l | r))
+
+    def split_ok(S, A, B):
+        for l, r, both in masks:
+            if (S & both).bit_count() < 3:
+                continue
+            a, b = A & both, B & both
+            if a.bit_count() >= 3 or b.bit_count() >= 3 or a in (l, r) or b in (l, r):
+                continue
+            return False
+        return True
+
+    feasible = {b: True for b in bit.values()}
+
+    def solve(S):
+        if S in feasible:
+            return feasible[S]
+        # One side omits the lowest bit, so symmetric splits are tested once.
+        rest = S & (S - 1)
+        A = rest
+        while A:
+            B = S ^ A
+            if split_ok(S, A, B) and solve(A) and solve(B):
+                feasible[S] = True
+                return True
+            A = (A - 1) & rest
+        feasible[S] = False
+        return False
+
+    return solve((1 << len(bit)) - 1)
+
+
+def proposal(profile, x, y, z):
+    """Return the compatible reduced profile, or None to reject the proposed pair."""
+    if x == y or z in (x, y) or any(z in q for q in profile):
+        raise ValueError("the proposed pair must be distinct and the replacement fresh")
+    updated = []
+    for q in profile:
+        if x in q and y in q:
+            if (x in q[:2]) != (y in q[:2]):
+                return None
+            continue
+        updated.append(tuple(z if a in (x, y) else a for a in q))
+    return updated if exact_compatible(updated) else None
+
+
+def exact_njmerge(data):
+    """Scan NJ proposals in Q order on a quartet encoding of the constraints."""
+    labels = data["initial_labels"]
+    rows = data["initial_quartets"]
+    validate_rows(rows)
+    if (not labels or not all(type(a) in (int, str) for a in labels)
+            or len(set(labels)) != len(labels)):
+        raise ValueError("expected distinct initial labels")
+    index = {x: i for i, x in enumerate(labels)}
+    if any(x not in index for q in rows for x in q):
+        raise ValueError("unknown label in constraint")
+    profile = [tuple(index[x] for x in q) for q in rows]
+    n = len(labels)
+    active = list(range(n))
+    raw = data["metric"]
+    if len(raw) != n or any(len(row) != n for row in raw):
+        raise ValueError("wrong distance matrix dimension")
+    if any(F(raw[i][i]) for i in active):
+        raise ValueError("nonzero diagonal")
+    matrix = {(i, j): F(raw[i][j]) for i in active for j in active if i != j}
+    if any(v < 0 or matrix[j, i] != v for (i, j), v in matrix.items()):
+        raise ValueError("expected a symmetric nonnegative matrix")
+    if not exact_compatible(profile):
+        return {"compatible": False}
+    joins = []
+    rejected = 0
+    while len(active) > 1:
+        scores = q_scores(active, matrix)
+        z = n + len(joins)
+        for x, y in sorted(scores, key=lambda pair: (scores[pair], pair)):
+            candidate = proposal(profile, x, y, z)
+            if candidate is None:
+                rejected += 1
+                continue
+            joins.append({"x": x, "y": y, "z": z})
+            profile = candidate
+            active, matrix = reduce_matrix(active, matrix, x, y, z)
+            break
+        else:
+            raise AssertionError("compatible profile has no feasible pair")
+    return {"compatible": True, "leaves": labels, "joins": joins,
+            "rejected_proposals": rejected, "root": active[0]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="JSON list of ordered quartets ab|cd")
     parser.add_argument("--output", help="write explicit metric and merge schedule")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--exact", action="store_true", help="test exact compatibility")
+    mode.add_argument("--nj", action="store_true", help="run the exact NJMerge rule")
     args = parser.parse_args()
     with open(args.input) as handle:
         profile = json.load(handle)
+    if args.nj or args.exact:
+        result = exact_njmerge(profile) if args.nj else {"compatible": exact_compatible(profile)}
+        text = json.dumps(result, indent=2)
+        if args.output:
+            with open(args.output, "w") as out:
+                print(text, file=out)
+        print(text)
+        return
+    validate_rows(profile)
+    if not profile or not all(isinstance(x, str) for q in profile for x in q):
+        raise ValueError("the certificate requires a nonempty profile of string labels")
     if not pairwise_ok(profile):
-        raise SystemExit("Incompatible pair detected; the source is already a NO instance.")
+        raise SystemExit("Incompatible pair detected.")
     artifact = build(profile)
     gaps = replay(profile, artifact)
     result = serializable(profile, artifact)

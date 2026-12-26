@@ -1,9 +1,6 @@
 # Rigidity of independent calibrations of circular quartet weights
 
-**Question: `qnet.1` (2007). Status: Partial.** The classification below is a
-**Claimed** result. The broader problem of deriving better quartet weights from
-sequence data remains open. Lean proofs are source-reviewed drafts; they have
-not been compiled or kernel checked.
+**Partial result for `qnet.1`.** The classification concerns independent calibration maps. Deriving improved weights from sequence data remains open.
 
 For a fixed circular order on **any number of taxa `n ≥ 5`**, a family of
 independent functions `F_q : ℝ≥0 → ℝ≥0`, each fixing zero, preserves every
@@ -101,10 +98,9 @@ python3 checks/verify.py
 python3 lean/scripts/check_interfaces.py
 ```
 
-These are source and mathematical audits, not Lean kernel verification.
-Compilation, runtime axiom inspection, Comparator/NanoDa and human expert
-review remain pending. The package is prepared for submission; no external
-Palomar submission has been made. Lean and Mathlib are pinned at
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
+
+Lean and Mathlib are pinned at
 `v4.37.0-rc1`, with the exact Mathlib revision in the manifest.
 
 ## Remaining work

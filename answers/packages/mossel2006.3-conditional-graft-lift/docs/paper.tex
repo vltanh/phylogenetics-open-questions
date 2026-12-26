@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Likelihood barriers survive common grafts in CFN mixtures}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give sufficient conditions for a five-taxon likelihood barrier
+to persist after adding arbitrarily many taxa. A bound on the fitted
+conditional Kullback--Leibler loss suffices. We control that loss
+for modules attached at arbitrary positions across noisy stems,
+and for informative common grafts with matching rooted kernels.
+The tree-move obstruction survives restriction to the original
+five leaves.
+\end{abstract}
+
+\section{Scope and source}
+
+In Section~1.1 after Remark~2, Mossel and Vigoda
+ask whether a uniform two-tree mixture on more than five taxa
+necessarily gives an exponential mixing time whenever a common
+five-leaf subset restricts to their two specified CFN generators
+with internal probabilities $a$ and pendant probabilities $a^2$
+for small $a$~\cite[p.~2220]{MV}. In their Figure~3 the two
+pairs of cherries are $12,45$ and $15,24$. Call their topologies
+$A$ and $B$ and their five-leaf set $S$. Induced probabilities
+are defined by suppressing degree-two vertices and multiplying
+edge fidelities $1-2p$ along a compressed path.
+
+The earlier Science report states an extension for larger trees.
+Corollary~2 of its supplement repeats the induced-subtree claim
+for NNI and SPR~\cite{Sci}. That supplement's $T_1,T_2$ conductance
+argument concludes the five-leaf Theorem~1 without proving the
+larger-tree likelihood comparison. Its version of the second tree
+has cherries $14,25$, which becomes $15,24$ by interchanging leaves
+4 and 5 in both trees. The later Annals paper explicitly asks the
+larger-tree question. We treat the arbitrary-extension statement
+as open here and give conditions that justify a full-data comparison.
+
+\section{A conditional loss criterion}
+
+Let $X$ be the observed states on $S$ and $Y$ the states on all
+additional leaves. Write $D$ for their joint law, $D_X$ for the
+marginal, and $H_D(Y\mid X)$ for conditional entropy, using natural
+logs. Candidate laws are single-tree CFN distributions. The fitted
+probabilities range over the closed cube $[0,1/2]$ on every
+edge; positive-probability witnesses on its boundary can be
+approached from the open cube. Patterns of positive data mass
+with zero candidate probability give log likelihood $-\infty$.
+
+For any candidate joint law $Q$ with positive support,
+\begin{equation}\label{eq:chain}
+ \ell_D(Q)=\ell_{D_X}(Q_X)-H_D(Y\mid X)
+ -\sum_x D_X(x)\operatorname{KL}\bigl(D(Y\mid x)\Vert Q(Y\mid x)\bigr).
+\end{equation}
+Here $\ell$ denotes expected log likelihood per site.
+The marginal of a candidate CFN law on $S$ is CFN on the
+induced topology with composed edge probabilities.
+
+Assume both five-leaf generating topologies have positive-support
+candidate laws $Q_A^0,Q_B^0$ with scores at least $u+g$, where
+$g>0$. Assume every candidate on a third five-leaf topology has
+score at most $u$. We call $g$ a five-leaf margin.
+
+\begin{theorem}[Conditional lift]\label{thm:lift}
+Suppose each $Q_i^0$, $i\in\{A,B\}$, extends in a topology fiber
+restricting to $i$ by the law $Q_i^0(x)K_i(y\mid x)$, with
+\[
+ \sum_x D_X(x)\operatorname{KL}\bigl(D(Y\mid x)\Vert K_i(Y\mid x)\bigr)<g .
+\]
+Assume the full data law has positive support. Then the best
+score in each peak fiber strictly exceeds every score in the
+remaining fibers. The local posterior chains with NNI, SPR or
+TBR moves and a regular prior have worst-start mixing time
+$\exp(\Omega(N))$ with probability $1-\exp(-\Omega(N))$ from
+$N$ independent sites. The prior must assign positive mass to each
+interior parameter neighborhood in each topology.
+\end{theorem}
+\begin{proof}
+For each competitor, use~\eqref{eq:chain}, nonnegativity of relative
+entropy, and the restriction marginal to get the uniform upper
+bound $u-H_D(Y\mid X)$. In either fiber its chosen extension beats
+that bound by the hypothesis. Even when some witness probabilities
+are $0$ or $1/2$ on edges, its positive leaf-pattern probabilities
+make a nearby interior neighborhood retain a strict gap.
+
+Restriction cannot turn a full-tree TBR move into more than one
+TBR move. The cut separates two pieces. If only one has retained
+leaves the induced topology is unchanged. Otherwise, restrict the
+two pieces separately, and the new topology joins them by
+reattaching at the restricted attachment positions. Thus on $S$
+the restricted move is either trivial or TBR. The trees $A,B$
+do not share a nontrivial split. A five-leaf TBR cutting a
+$2\mid3$ split would preserve that split, and a TBR cutting off
+one leaf would preserve its complementary quartet. For deletion
+of leaves $1,2,3,4,5$, the five quartets of $A$ are respectively
+$23\mid45$, $13\mid45$, $12\mid45$, $12\mid35$, $12\mid34$;
+those of $B$ are $24\mid35$, $15\mid34$, $15\mid24$,
+$15\mid23$, $13\mid24$. None agree. Consequently no local move
+directly joins the two peak fibers.
+
+Choose a relative tolerance for the finitely many positive pattern
+frequencies small enough to retain the strict score gap.
+Because log probabilities are nonpositive, a relative error in
+positive data frequencies controls all candidate upper bounds,
+including near the cube boundary. A union of binomial concentration
+bounds fails with probability exponentially small in $N$.
+Integrate the empirical lower bounds over positive-prior boxes
+in the peak fibers and the upper bound over all other fibers.
+The other-fiber posterior mass is exponentially small relative
+to either peak. The first-exit argument of Mossel and Vigoda's
+Lemma~22 applies to the smaller peak~\cite{MV}.
+\end{proof}
+
+\section{Arbitrarily placed, weakly coupled grafts}
+
+Suppose the additional leaves split into fixed nonempty modules
+$Y_1,\ldots,Y_m$. In each generator a module is a pendant subtree,
+with the same rooted shape and edge probabilities beyond its stem
+in both generators. The attachment positions on the core can
+differ. Write $p_{ij}$ for the flip probability on the stem of
+module $j$ in component $i\in\{A,B\}$. Let
+\[
+ h(p)=-p\log p-(1-p)\log(1-p).
+\]
+For each peak choose the product-graft candidate $Q_i^0(x)\prod_j R_j(y_j)$,
+where $R_j$ is the common distribution from a uniform downstream
+module root. This can be realized at the boundary of the candidate
+cube by stems with flip probability $1/2$. Attaching the modules
+to subdivided core edges and choosing zero probabilities on
+the extra subdivision segments leaves the required core law unchanged.
+
+\begin{theorem}[Weak stems]\label{thm:weak}
+The conditional lift holds if
+\[
+ \sum_{j=1}^m\frac12\sum_{i\in\{A,B\}}
+     \bigl(\log2-h(p_{ij})\bigr)<g .
+\]
+In particular it is sufficient that
+$\sum_j\frac12\sum_i(1-2p_{ij})^2<g$.
+\end{theorem}
+\begin{proof}
+Condition on the observed core $X$, the component indicator
+and the pre-stem spins $H_j$. The post-stem spins $Z_j$ are
+independent binary symmetric channel outputs. Given all $Z_j$,
+the downstream graft kernels are fixed and common across components.
+Convexity of relative entropy in its first argument and data
+processing bound the conditional loss to $\prod_j R_j$ by the
+average relative entropy of the conditional $Z$ law to independent
+uniform bits. This is exactly the displayed entropy sum, by
+conditional independence and the probability $1/2$ of each component.
+For a Bernoulli law the same divergence is bounded above by its
+chi-square divergence to uniform, equal to $(1-2p)^2$, using
+$\log t\le t-1$. Apply Theorem~\ref{thm:lift}.
+\end{proof}
+
+For a single graft the criterion also follows from
+$K_i(y\mid x)=R_1(y)$, whose conditional loss is
+$I_D(X;Y)+\operatorname{KL}(D_Y\Vert R_1)$. In this case
+$D_Y=R_1$. The channel bound gains no factor depending on the number
+of leaves in the graft.
+
+\section{Informative grafts with common rooted kernels}
+
+Fix an original labelled leaf $s_j$ as an anchor for each module.
+The source attachments may be at any positions on either core.
+The rooted kernel $K_j(Y_j\mid H_j)$ from the attachment spin $H_j$ is
+common, including its stem with probability $r_j>0$.
+Let $\delta_{ij}$ be the composed probability of disagreement
+between $H_j$ and original leaf $s_j$ in component $i$. Candidate
+joint laws in either peak fiber can use $\prod_j K_j(y_j\mid x_{s_j})$
+as a common conditional. To see this, place each fitted graft on its anchor pendant. Retain the anchor leaf
+by a zero-probability edge from the fitted graft attachment, set all
+extra segments between attachments along that pendant to zero,
+and put the original pendant probability on the segment adjoining
+the rest of the core. The split core still gives $Q_i^0$.
+All grafts are conditionally independent given $X$. Multiple
+modules can be attached to the same pendant by inserting successive
+vertices.
+
+\begin{theorem}[Anchored grafts]\label{thm:tip}
+If
+\[
+ \sum_{j=1}^m \frac{\delta_{Aj}+\delta_{Bj}}2
+     (1-2r_j) \log\frac{1-r_j}{r_j}<g ,
+\]
+then the conditional lift holds. With the exact original $a,a^2$
+restrictions, fixed module count, and stems bounded away from zero,
+the inequality holds for all sufficiently small $a$ at any source
+attachment positions. The required smallness is independent of the
+number of leaves in each module. If the source attachments also lie
+along the anchor pendants, $\delta_{ij}\le a^2$.
+\end{theorem}
+\begin{proof}
+Given $X$, the component indicator and all attachment spins,
+the observed graft law is a product of the fixed kernels
+$K_j(\cdot\mid H_j)$. By convexity of relative entropy and the
+product identity, its averaged relative entropy to
+$\prod_j K_j(\cdot\mid X_{s_j})$ bounds the conditional loss.
+Terms with $H_j=X_{s_j}$ are zero. For unequal bits, data processing
+bounds each divergence by the divergence after the stem,
+$(1-2r_j)\log((1-r_j)/r_j)$. The unconditional chance
+of a disagreement given component $i$ is $\delta_{ij}$.
+This proves the bound. Each path from a source attachment to its
+anchor uses subsections of the induced core edges. The compressed
+path flip probability is bounded by the sum of the flip probabilities
+of the core edges used, by the union bound and path fidelity
+monotonicity, so $\delta_{ij}\le 2a+5a^2$. This gives an $O(a)$ loss
+for fixed module count and stems bounded away from zero. On a subdivided pendant, deleting part
+of the path can only increase fidelity since every fidelity lies in
+$[0,1]$. Thus the original pendant probability $a^2$ controls
+every $\delta_{ij}$.
+\end{proof}
+
+For completeness, the original five-leaf margin can be taken
+at least $\tfrac14 a\log(1/a)$ for sufficiently small $a$.
+Work modulo simultaneous complementation. The constant pattern
+class has mass $1-2a+O(a^2)$, and each of the four generator-cherry
+classes has mass $a/2+O(a^2)$. All other classes together have
+mass $O(a^2)$. These estimates follow by counting single
+internal flips. Fit a generator with probability $a$ on all seven
+edges. Its two displayed cherry classes have candidate probability
+$\Theta(a)$ and the other two have probability $\Theta(a^2)$.
+Every class is attainable using pendant flips, so its fitted mass is
+at least a fixed power of $a$. The remaining classes therefore
+contribute $o(a\log(1/a))$, and the constant
+class contributes $O(a)$. The score is therefore
+$-(3+o(1))a\log(1/a)$.
+For a competing tree, an edge with $p\ge 5a\log(1/a)$ forces
+constant class probability at most $1-p$, by conditioning on all
+other flips. Otherwise all probabilities are
+$O(a\log(1/a))$. At most one generator cherry is displayed; each
+missing cherry must use at least two flips. This upper-bounds
+the score by $-(3.5-o(1))a\log(1/a)$, uniformly over competitors.
+This direct CFN form of the original gap argument proves the
+stated margin and finishes the small-$a$ assertion in
+Theorem~\ref{thm:tip}.
+
+\paragraph{Scope and credit.}
+The new bounds cover common graft modules with explicit conditional
+loss budgets. Arbitrary joint extensions can fail these sufficient
+conditions. The universal mixing question remains open here.
+Mossel and Vigoda posed it and supplied the original likelihood and
+Markov chain argument. The-Anh Vu-Le directed the investigation.
+OpenAI Codex derived the conditional loss bounds and drafted the
+paper, checks and uncompiled Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{MV} E. Mossel and E. Vigoda, Limitations of Markov chain
+Monte Carlo algorithms for Bayesian inference of phylogeny,
+\emph{Ann. Appl. Probab.} 16(4), 2215--2234, 2006.
+\href{https://doi.org/10.1214/105051600000000538}{DOI}.
+\bibitem{Sci} E. Mossel and E. Vigoda, Phylogenetic MCMC
+algorithms are misleading on mixtures of trees, \emph{Science}
+309, 2207--2209, 2005, and Supporting Online Material.
+\href{https://doi.org/10.1126/science.1115493}{DOI} and
+\href{https://www2.stat.duke.edu/~scs/Projects/Trees/Theory/MosselVigodaScience.pdf}{supplement}.
+\end{thebibliography}
+\end{document}

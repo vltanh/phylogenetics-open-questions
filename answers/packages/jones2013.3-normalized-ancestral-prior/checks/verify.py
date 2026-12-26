@@ -85,7 +85,7 @@ def main():
     assert isinstance(log_density(2, 2, witness, [0.1] * len(witness), 1.5, 2/3), float)
     result = {'status': 'passed', 'marked_histories': total, 'unmarked_charts': groups,
               'rational_count_parameter_cases': count_cases, 'graph_cases': graph_cases,
-              'lean_compiled': False, 'comparator_run': False}
+    }
     print(json.dumps(result, indent=2))
 
 if __name__ == '__main__': main()

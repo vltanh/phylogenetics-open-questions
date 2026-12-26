@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Parallel offspring evaluation with ordered acceptance in MSAbyGA}
+\author{The-Anh Vu-Le}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+MSAbyGA selects parents from a previous generation, evaluates offspring by
+an alignment score and discards duplicate offspring. We give a parallel
+implementation that preserves both the order of accepted alignments and
+the logical stopping attempt. With batches of at most $B$ attempts it
+evaluates at most $B-1$ extra offspring attempts. The schedule applies
+to arbitrary deterministic scoring, crossover and mutation given a
+fixed parent population and an indexed random tape. An implementation
+uses the one- and two-cut crossovers and bounded profile mutation on
+aligned matrices. On the synthetic benchmark, the median time was
+0.918 seconds for serial evaluation and 0.437 seconds on eight workers,
+with identical committed outputs.
+\end{abstract}
+
+\section{Question and serial policy}
+Liu, Huo and Wang \cite[\S V, p.~997]{liu} ask how to run MSAbyGA in
+parallel. Their pseudocode initializes parents once each generation,
+chooses crossover or mutation, evaluates the child, and continues to
+population capacity \cite[\S III, p.~995]{liu}. Their two crossover
+operators consider two children and keep the fitter one if distinct;
+mutation realigns a segment of length 2 to 60 after splitting the rows
+\cite[\S III.B--D, pp.~996--997]{liu}. Elite alignment matrices pass
+from the old generation, and roulette selection draws the remaining
+parents from that generation. We use ordered ties, exact matrix
+identity for duplicates, and the stated search width limit of twice the
+longest unaligned sequence. Section III.A sets a separate width of
+$\lceil1.2\,l_{\max}\rceil$ for random initialization. Our sample takes
+the seed population as input. We make the attempt cap explicit so an
+input with too few attainable distinct offspring returns a certified
+prefix.
+
+Earlier parallel GA aligners include the isolated subpopulations of
+Anbarasu et al.\ \cite[p.~130, Abstract]{anbarasu} and the coarse-grained
+PHGA of Nguyen et al.\ \cite[\S\S 3.1, 3.6 and 4.2]{nguyen}. The latter
+uses a path chromosome, GENITOR replacement and migrating subpopulations;
+Liu et al. cite it in their introduction. Liu, Huo and Wang’s own
+HGA-COFFEE follow-up \cite[\S 5, p.~472]{hga} again lists parallel
+execution as future work. The previous parallel methods partition
+evolving populations. Here processors all evaluate attempts from one frozen pool
+and the coordinator preserves the first-appearance rule. The use of
+random draws indexed by independent logical work items follows the
+general parallel sampling approach of Salmon et al.\ \cite[\S 1]{random}.
+
+Fix one parent population $P$, an ordered elite list $E$, a quota $q$,
+and a maximum $H$ of allowed attempts. For each attempt $i$ from $0$
+to $H-1$, an indexed random tape and $P$ determine $x_i$. The value is
+an eligible child matrix or a rejection symbol $\bot$. Each worker
+runs the chosen crossover, deterministic fallback or profile mutation,
+applies the width test, and ranks eligible siblings by score with a
+fixed tie order. The coordinator accepts $x_i$ precisely when it is
+nonempty and differs from every elite and already accepted child.
+The serial algorithm consumes attempts in increasing order and stops
+when it has added $q$ children or exhausted the tape. An unfilled
+prefix ends the implementation's search. When using an uncapped
+proposal mechanism, the same claim applies on every tape that fills
+the quota in finitely many attempts. For the special case $q=0$ it
+consumes no attempts.
+
+\section{Schedule and exact replay}
+\begin{theorem}[First appearances and replay]\label{thm:replay}
+Let $F$ list the indices $i$ in increasing order for which
+$x_i\ne\bot$, $x_i$ is absent from $E$, and no earlier $x_j$ equals
+$x_i$. The added children are the values at the first $q$ indices of
+$F$, taking all if fewer exist. The consumed count is zero for
+$q=0$, one plus the $q$th index of $F$ if it exists and $q>0$, and $H$
+otherwise. Evaluating the tape in any partition of contiguous blocks,
+then committing within each block in attempt order, gives the same
+children and consumed count. If blocks have length at most $B\ge1$,
+at most $B-1$ evaluated attempts are unconsumed. The bound is attained
+when the first attempt of a full block supplies the final fresh child.
+\end{theorem}
+\begin{proof}
+Before the quota fills, the seen set equals the union of $E$ and the
+nonempty values in the consumed prefix. This holds initially and is
+preserved by each rejection or acceptance. The values entering for the
+first time are therefore exactly those indexed by $F$. The consumed
+count follows from the stopping rule. Each block evaluator returns the
+same values as serial evaluation because all proposal inputs are frozen.
+When the coordinator receives a block it applies the same seen-set
+transitions as serial evaluation. Induction over the blocks proves
+replay. At quota completion only the suffix of the last evaluated
+block can be extra. With no completion all attempts are consumed.
+\end{proof}
+
+\begin{theorem}[Generation trajectory]\label{thm:trajectory}
+Fix the first population and a policy in which each generation's
+proposal tape, elite choice, stopping rule and any operator adaptation
+are deterministic functions of the generation index and the state
+committed so far. Then worker count and partition into blocks leave
+the trajectory of committed populations and logical stopping attempts
+unchanged whenever proposals inside a generation use its frozen state.
+The same equality holds for the law of those outputs under a shared
+random tape sampled once before execution.
+\end{theorem}
+\begin{proof}
+Induct on the generation index. Equal state fixes equal proposals and
+elites in the next generation. Theorem~\ref{thm:replay} fixes the new
+population and stopping attempt, so the next deterministic state and
+stopping decision agree. Coupling by the same random tape gives
+equality in distribution as an immediate consequence.
+\end{proof}
+
+The Python code commits with a hash set, using full matrix equality to
+resolve collisions. Its indexed random streams use seed, generation and
+attempt as input. Any implementation using a single historical RNG
+stream with value-dependent consumption must supply the same proposal
+values to make the same replay guarantee. The benchmark evaluates this indexed-tape implementation. Replaying
+the 2004 executable requires its exact random-number choices.
+
+\begin{theorem}[Scheduling cost]\label{thm:load}
+If one block has job lengths $g_1,\ldots,g_m$, greedy list scheduling
+on $p\ge1$ workers finishes its proposal evaluations in time at most
+\[
+\frac{\sum_i g_i}{p} + \left(1-\frac{1}{p}\right)\max_i g_i.
+\]
+For an empty block take its cost to be zero. The generation cost is the
+sum of these bounds over the evaluated blocks plus the coordinator's
+ordered acceptance, elite scoring, and actual implementation overhead.
+\end{theorem}
+\begin{proof}
+If the last-finishing job has length $g$, its worker had minimum load
+before it was assigned. That load was at most the sum of costs assigned
+so far divided by $p$, which is at most $(\sum_i g_i-g)/p$. Adding $g$
+and bounding it by the largest length proves the formula.
+\end{proof}
+
+The bound does not require independent job costs. Work includes at
+most one block's speculative suffix. The implementation buffers at
+most $B$ result matrices in the coordinator in addition to the two
+populations and per-worker temporary data. The serial commitment may
+dominate when proposals are cheap. Schedules that discard the first
+duplicate to finish or admit later completions before the quota can
+change the population even at constant worker count.
+
+\section{Matrix operators and checks}
+At a column boundary define the cut vector to count residues consumed
+in each row. For one-point or two-point crossover use cut vectors
+shared by both parents. For each row equal cut coordinates give equal
+ungapped prefixes of the fixed original sequence. Splicing the
+interval from the other parent between shared cut vectors therefore
+preserves the same ungapped row. All-gap columns are removed from the
+initial alignments, so each successive cut vector advances in at
+least one row and a shared vector has a unique boundary per parent.
+
+Mutation splits the rows of a chosen 2--60 column segment into two
+nonempty profiles, deletes columns made empty by the split, and
+realigns the profiles by global dynamic programming. In the
+implementation, a matched profile column pair scores the sum over
+cross-profile symbol pairs. A column aligned to an all-gap column
+scores the corresponding sum of gap penalties. The usual three
+moves cover all profile interleavings. Within-profile pair terms are
+constant because added gap-gap columns score zero. This sample uses
+an integer linear-gap sum-of-pairs matrix and stores the small dynamic
+program directly. A substitution matrix and a linear-space mutation
+routine can be substituted at the proposal interface; the replay proof
+uses only deterministic proposals.
+
+The executable checks compare finite tapes with serial first-occurrence
+scans, including rejections, elite duplicates, quota zero and exhaustion.
+They compare the profile dynamic program with exhaustive interleavings
+and compare process-pool generation traces by ordered populations and
+logical stopping attempts. The matrix checks cover row preservation for
+crossover and mutation.
+
+\begin{center}
+\begin{tabular}{r@{\quad}r@{\quad}r@{\quad}r}
+\toprule
+Processes & Batch size & Median wall seconds & Relative speed \\
+\midrule
+1 & 1 & 0.918 & 1.00 \\
+1 & 24 & 1.073 & 0.85 \\
+2 & 24 & 0.707 & 1.30 \\
+4 & 24 & 0.497 & 1.84 \\
+8 & 24 & 0.437 & 2.10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Each timing is the median of three runs of one synthetic generation
+on the same machine on December 7, 2026, including initial fitness
+and process startup.
+The 96 parent alignments comprise 24 rows with 200 ungapped symbols
+per row. Every timing returned the same population and consumed 97
+attempts. Serial evaluation evaluated exactly 97 attempts. The
+batched runs evaluated 120 attempts. Speed depends on problem
+size, batch size and system. Measuring the BAliBASE accuracy and runtime of the 2004 executable
+remains open.
+
+\section*{Credits}
+Li-fang Liu, Hong-wei Huo and Bao-shu Wang posed the question and
+developed MSAbyGA. The-Anh Vu-Le directed the research.
+\begin{thebibliography}{9}
+\bibitem{liu} L.-F. Liu, H.-W. Huo and B.-S. Wang. Aligning multiple
+sequences by genetic algorithm. \emph{ICCCAS}, vol. 2, pp. 994--998,
+2004. \href{https://doi.org/10.1109/icccas.2004.1346346}{DOI}.
+\bibitem{anbarasu} L. A. Anbarasu, P. Narayanasamy and V. Sundararajan.
+Multiple sequence alignment using parallel genetic algorithms.
+\emph{LNCS} 1585, pp. 130--137, 1999.
+\href{https://doi.org/10.1007/3-540-48873-1_18}{DOI}.
+\bibitem{nguyen} H. D. Nguyen, I. Yoshihara, K. Yamamori and M. Yasunaga.
+Aligning multiple protein sequences by parallel hybrid genetic
+algorithm. \emph{Genome Informatics} 13, pp. 123--132, 2002.
+\href{https://pubmed.ncbi.nlm.nih.gov/14571381/}{PMID 14571381}.
+\bibitem{hga} L.-F. Liu, H.-W. Huo and B.-S. Wang. HGA-COFFEE:
+Aligning Multiple Sequences by Hybrid Genetic Algorithm. \emph{LNCS}
+3584, pp. 464--473, 2005.
+\href{https://doi.org/10.1007/11527503_56}{DOI}.
+\bibitem{random} J. K. Salmon, M. A. Moraes, R. O. Dror and D. E. Shaw.
+Parallel random numbers: As easy as 1, 2, 3. \emph{SC}, 2011.
+\href{https://doi.org/10.1145/2063384.2063405}{DOI}.
+\end{thebibliography}
+\end{document}

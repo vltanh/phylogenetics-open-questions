@@ -1,11 +1,15 @@
 module
 public import LinearQuartets.Certificate
 
-@[expose] public section
+public section
 namespace LinearQuartets
 open Finset
 set_option autoImplicit false
-def SixHole11Constraints : Finset (Finset (Fin 15)) := {{0,1,2},{0,1,3},{0,1,4},{0,1,5},{0,1,6},{0,1,7},{0,1,8},{0,1,9},{0,1,10},{0,1,12},{0,1,13},{0,1,14},{0,2,3},{0,2,4},{0,2,5},{0,2,6},{0,2,7},{0,2,8},{0,2,9},{0,2,10},{0,2,12},{0,2,13},{0,2,14},{0,3,4},{0,3,5},{0,3,6},{0,3,7},{0,3,8},{0,3,9},{0,3,10},{0,3,12},{0,3,13},{0,3,14},{0,4,5},{0,4,6},{0,4,7},{0,4,8},{0,4,9},{0,4,10},{0,4,12},{0,4,13},{0,4,14},{0,5,6},{0,5,7},{0,5,8},{0,5,9},{0,5,10},{0,5,12},{0,5,13},{0,5,14},{0,6,7},{0,6,8},{0,6,9},{0,6,10},{0,6,12},{0,6,13},{0,6,14},{0,7,8},{0,7,9},{0,7,10},{0,7,12},{0,7,13},{0,7,14},{0,8,9},{0,8,10},{0,8,12},{0,8,13},{0,8,14},{0,9,10},{0,9,12},{0,9,13},{0,9,14},{0,10,12},{0,10,13},{0,10,14},{0,12,13},{0,12,14},{0,13,14},{1,2,3},{1,2,4},{1,2,5},{1,2,6},{1,2,7},{1,2,8},{1,2,9},{1,2,10},{1,2,12},{1,2,13},{1,2,14},{1,3,4},{1,3,5},{1,3,6},{1,3,7},{1,3,8},{1,3,9},{1,3,10},{1,3,12},{1,3,13},{1,3,14},{1,4,5},{1,4,6},{1,4,7},{1,4,8},{1,4,9},{1,4,10},{1,4,12},{1,4,13},{1,4,14},{1,5,6},{1,5,7},{1,5,8},{1,5,9},{1,5,10},{1,5,12},{1,5,13},{1,5,14},{1,6,7},{1,6,8},{1,6,9},{1,6,10},{1,6,12},{1,6,13},{1,6,14},{1,7,8},{1,7,9},{1,7,10},{1,7,12},{1,7,13},{1,7,14},{1,8,9},{1,8,10},{1,8,12},{1,8,13},{1,8,14},{1,9,10},{1,9,12},{1,9,13},{1,9,14},{1,10,12},{1,10,13},{1,10,14},{1,12,13},{1,12,14},{1,13,14},{2,3,4},{2,3,5},{2,3,6},{2,3,7},{2,3,8},{2,3,9},{2,3,10},{2,3,12},{2,3,13},{2,3,14},{2,4,5},{2,4,6},{2,4,7},{2,4,8},{2,4,9},{2,4,10},{2,4,12},{2,4,13},{2,4,14},{2,5,6},{2,5,7},{2,5,8},{2,5,9},{2,5,10},{2,5,12},{2,5,13},{2,5,14},{2,6,7},{2,6,8},{2,6,9},{2,6,10},{2,6,12},{2,6,13},{2,6,14},{2,7,8},{2,7,9},{2,7,10},{2,7,12},{2,7,13},{2,7,14},{2,8,9},{2,8,10},{2,8,12},{2,8,13},{2,8,14},{2,9,10},{2,9,12},{2,9,13},{2,9,14},{2,10,12},{2,10,13},{2,10,14},{2,12,13},{2,12,14},{2,13,14},{3,4,5},{3,4,6},{3,4,7},{3,4,8},{3,4,9},{3,4,10},{3,4,12},{3,4,13},{3,4,14},{3,5,6},{3,5,7},{3,5,8},{3,5,9},{3,5,10},{3,5,12},{3,5,13},{3,5,14},{3,6,7},{3,6,8},{3,6,9},{3,6,10},{3,6,12},{3,6,13},{3,6,14},{3,7,8},{3,7,9},{3,7,10},{3,7,12},{3,7,13},{3,7,14},{3,8,9},{3,8,10},{3,8,12},{3,8,13},{3,8,14},{3,9,10},{3,9,12},{3,9,13},{3,9,14},{3,10,12},{3,10,13},{3,10,14},{3,12,13},{3,12,14},{3,13,14},{4,5,6},{4,5,7},{4,5,8},{4,5,9},{4,5,10},{4,5,12},{4,5,13},{4,5,14},{4,6,7},{4,6,8},{4,6,9},{4,6,10},{4,6,12},{4,6,13},{4,6,14},{4,7,8},{4,7,9},{4,7,10},{4,7,12},{4,7,13},{4,7,14},{4,8,9},{4,8,10},{4,8,12},{4,8,13},{4,8,14},{4,9,10},{4,9,12},{4,9,13},{4,9,14},{4,10,12},{4,10,13},{4,10,14},{4,12,13},{4,12,14},{4,13,14},{5,6,7},{5,6,8},{5,6,9},{5,6,10},{5,6,12},{5,6,13},{5,6,14},{5,7,8},{5,7,9},{5,7,10},{5,7,12},{5,7,13},{5,7,14},{5,8,9},{5,8,10},{5,8,12},{5,8,13},{5,8,14},{5,9,10},{5,9,12},{5,9,13},{5,9,14},{5,10,12},{5,10,13},{5,10,14},{5,12,13},{5,12,14},{5,13,14},{6,7,8},{6,7,9},{6,7,10},{6,7,12},{6,7,13},{6,7,14},{6,8,9},{6,8,10},{6,8,12},{6,8,13},{6,8,14},{6,9,10},{6,9,12},{6,9,13},{6,9,14},{6,10,12},{6,10,13},{6,10,14},{6,12,13},{6,12,14},{6,13,14},{7,8,9},{7,8,10},{7,8,12},{7,8,13},{7,8,14},{7,9,10},{7,9,12},{7,9,13},{7,9,14},{7,10,12},{7,10,13},{7,10,14},{7,12,13},{7,12,14},{7,13,14},{8,9,10},{8,9,12},{8,9,13},{8,9,14},{8,10,12},{8,10,13},{8,10,14},{8,12,13},{8,12,14},{8,13,14},{9,10,12},{9,10,13},{9,10,14},{9,12,13},{9,12,14},{9,13,14},{10,12,13},{10,12,14},{10,13,14},{12,13,14}}
+
+private def domain : Finset (Fin 15) := {0,1,2,3,4,5,6,7,8,9,10,12,13,14}
+@[expose] def SixHole11Constraints : Finset (Finset (Fin 15)) := triples ({0,1,2,3,4,5,6,7,8,9,10,12,13,14} : Finset (Fin 15))
+private def allow (S : Finset (Fin 15)) : Bool := decide (S ⊆ domain ∧ S.card = 3)
+
 private def c0 : Certificate 15 105 := .leaf 52
 private def c1 : Certificate 15 105 := .bad {6,9,14}
 private def c2 : Certificate 15 105 := .bad {6,9,14}
@@ -1549,10 +1553,1159 @@ private def c1539 : Certificate 15 105 := .bad {0,1,10}
 private def c1540 : Certificate 15 105 := .split 10 c1537 c1538 c1539
 private def c1541 : Certificate 15 105 := .split 1 c1112 c1221 c1540
 private def c1542 : Certificate 15 105 := .split 0 c501 c1003 c1541
+
 def SixHole11Certificate : Certificate 15 105 := c1542
-set_option maxRecDepth 100000 in
+
+private def p1542 : Fin 15 → Option (Fin 3) := fun _ => none
+private def p501 : Fin 15 → Option (Fin 3) := Function.update p1542 0 (some 0)
+private def p294 : Fin 15 → Option (Fin 3) := Function.update p501 1 (some 0)
+private def p291 : Fin 15 → Option (Fin 3) := Function.update p294 3 (some 0)
+private def p204 : Fin 15 → Option (Fin 3) := Function.update p291 2 (some 0)
+private def p201 : Fin 15 → Option (Fin 3) := Function.update p204 4 (some 0)
+private def p198 : Fin 15 → Option (Fin 3) := Function.update p201 5 (some 0)
+private def p63 : Fin 15 → Option (Fin 3) := Function.update p198 6 (some 0)
+private def p60 : Fin 15 → Option (Fin 3) := Function.update p63 10 (some 0)
+private def p27 : Fin 15 → Option (Fin 3) := Function.update p60 7 (some 0)
+set_option maxRecDepth 30000 in
 set_option maxHeartbeats 0 in
+private theorem checked27 : checkCertificateUsing sixRows domain allow p27 c27 = true := by
+  decide +kernel
+
+private def p43 : Fin 15 → Option (Fin 3) := Function.update p60 7 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked43 : checkCertificateUsing sixRows domain allow p43 c43 = true := by
+  decide +kernel
+
+private def p59 : Fin 15 → Option (Fin 3) := Function.update p60 7 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked59 : checkCertificateUsing sixRows domain allow p59 c59 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked60 : checkCertificateUsing sixRows domain allow p60 c60 = true := by
+  change (checkCertificateUsing sixRows domain allow p27 c27 && checkCertificateUsing sixRows domain allow p43 c43 && checkCertificateUsing sixRows domain allow p59 c59) = true
+  simp only [checked27, checked43, checked59] <;> rfl
+
+private def p61 : Fin 15 → Option (Fin 3) := Function.update p63 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked61 : checkCertificateUsing sixRows domain allow p61 c61 = true := by
+  decide +kernel
+
+private def p62 : Fin 15 → Option (Fin 3) := Function.update p63 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked62 : checkCertificateUsing sixRows domain allow p62 c62 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked63 : checkCertificateUsing sixRows domain allow p63 c63 = true := by
+  change (checkCertificateUsing sixRows domain allow p60 c60 && checkCertificateUsing sixRows domain allow p61 c61 && checkCertificateUsing sixRows domain allow p62 c62) = true
+  simp only [checked60, checked61, checked62] <;> rfl
+
+private def p127 : Fin 15 → Option (Fin 3) := Function.update p198 6 (some 1)
+private def p64 : Fin 15 → Option (Fin 3) := Function.update p127 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked64 : checkCertificateUsing sixRows domain allow p64 c64 = true := by
+  decide +kernel
+
+private def p125 : Fin 15 → Option (Fin 3) := Function.update p127 10 (some 1)
+private def p80 : Fin 15 → Option (Fin 3) := Function.update p125 7 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked80 : checkCertificateUsing sixRows domain allow p80 c80 = true := by
+  decide +kernel
+
+private def p108 : Fin 15 → Option (Fin 3) := Function.update p125 7 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked108 : checkCertificateUsing sixRows domain allow p108 c108 = true := by
+  decide +kernel
+
+private def p124 : Fin 15 → Option (Fin 3) := Function.update p125 7 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked124 : checkCertificateUsing sixRows domain allow p124 c124 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked125 : checkCertificateUsing sixRows domain allow p125 c125 = true := by
+  change (checkCertificateUsing sixRows domain allow p80 c80 && checkCertificateUsing sixRows domain allow p108 c108 && checkCertificateUsing sixRows domain allow p124 c124) = true
+  simp only [checked80, checked108, checked124] <;> rfl
+
+private def p126 : Fin 15 → Option (Fin 3) := Function.update p127 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked126 : checkCertificateUsing sixRows domain allow p126 c126 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked127 : checkCertificateUsing sixRows domain allow p127 c127 = true := by
+  change (checkCertificateUsing sixRows domain allow p64 c64 && checkCertificateUsing sixRows domain allow p125 c125 && checkCertificateUsing sixRows domain allow p126 c126) = true
+  simp only [checked64, checked125, checked126] <;> rfl
+
+private def p197 : Fin 15 → Option (Fin 3) := Function.update p198 6 (some 2)
+private def p128 : Fin 15 → Option (Fin 3) := Function.update p197 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked128 : checkCertificateUsing sixRows domain allow p128 c128 = true := by
+  decide +kernel
+
+private def p129 : Fin 15 → Option (Fin 3) := Function.update p197 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked129 : checkCertificateUsing sixRows domain allow p129 c129 = true := by
+  decide +kernel
+
+private def p196 : Fin 15 → Option (Fin 3) := Function.update p197 10 (some 2)
+private def p145 : Fin 15 → Option (Fin 3) := Function.update p196 7 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked145 : checkCertificateUsing sixRows domain allow p145 c145 = true := by
+  decide +kernel
+
+private def p161 : Fin 15 → Option (Fin 3) := Function.update p196 7 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked161 : checkCertificateUsing sixRows domain allow p161 c161 = true := by
+  decide +kernel
+
+private def p195 : Fin 15 → Option (Fin 3) := Function.update p196 7 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked195 : checkCertificateUsing sixRows domain allow p195 c195 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked196 : checkCertificateUsing sixRows domain allow p196 c196 = true := by
+  change (checkCertificateUsing sixRows domain allow p145 c145 && checkCertificateUsing sixRows domain allow p161 c161 && checkCertificateUsing sixRows domain allow p195 c195) = true
+  simp only [checked145, checked161, checked195] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked197 : checkCertificateUsing sixRows domain allow p197 c197 = true := by
+  change (checkCertificateUsing sixRows domain allow p128 c128 && checkCertificateUsing sixRows domain allow p129 c129 && checkCertificateUsing sixRows domain allow p196 c196) = true
+  simp only [checked128, checked129, checked196] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked198 : checkCertificateUsing sixRows domain allow p198 c198 = true := by
+  change (checkCertificateUsing sixRows domain allow p63 c63 && checkCertificateUsing sixRows domain allow p127 c127 && checkCertificateUsing sixRows domain allow p197 c197) = true
+  simp only [checked63, checked127, checked197] <;> rfl
+
+private def p199 : Fin 15 → Option (Fin 3) := Function.update p201 5 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked199 : checkCertificateUsing sixRows domain allow p199 c199 = true := by
+  decide +kernel
+
+private def p200 : Fin 15 → Option (Fin 3) := Function.update p201 5 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked200 : checkCertificateUsing sixRows domain allow p200 c200 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked201 : checkCertificateUsing sixRows domain allow p201 c201 = true := by
+  change (checkCertificateUsing sixRows domain allow p198 c198 && checkCertificateUsing sixRows domain allow p199 c199 && checkCertificateUsing sixRows domain allow p200 c200) = true
+  simp only [checked198, checked199, checked200] <;> rfl
+
+private def p202 : Fin 15 → Option (Fin 3) := Function.update p204 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked202 : checkCertificateUsing sixRows domain allow p202 c202 = true := by
+  decide +kernel
+
+private def p203 : Fin 15 → Option (Fin 3) := Function.update p204 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked203 : checkCertificateUsing sixRows domain allow p203 c203 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked204 : checkCertificateUsing sixRows domain allow p204 c204 = true := by
+  change (checkCertificateUsing sixRows domain allow p201 c201 && checkCertificateUsing sixRows domain allow p202 c202 && checkCertificateUsing sixRows domain allow p203 c203) = true
+  simp only [checked201, checked202, checked203] <;> rfl
+
+private def p247 : Fin 15 → Option (Fin 3) := Function.update p291 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked247 : checkCertificateUsing sixRows domain allow p247 c247 = true := by
+  decide +kernel
+
+private def p290 : Fin 15 → Option (Fin 3) := Function.update p291 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked290 : checkCertificateUsing sixRows domain allow p290 c290 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked291 : checkCertificateUsing sixRows domain allow p291 c291 = true := by
+  change (checkCertificateUsing sixRows domain allow p204 c204 && checkCertificateUsing sixRows domain allow p247 c247 && checkCertificateUsing sixRows domain allow p290 c290) = true
+  simp only [checked204, checked247, checked290] <;> rfl
+
+private def p292 : Fin 15 → Option (Fin 3) := Function.update p294 3 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked292 : checkCertificateUsing sixRows domain allow p292 c292 = true := by
+  decide +kernel
+
+private def p293 : Fin 15 → Option (Fin 3) := Function.update p294 3 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked293 : checkCertificateUsing sixRows domain allow p293 c293 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked294 : checkCertificateUsing sixRows domain allow p294 c294 = true := by
+  change (checkCertificateUsing sixRows domain allow p291 c291 && checkCertificateUsing sixRows domain allow p292 c292 && checkCertificateUsing sixRows domain allow p293 c293) = true
+  simp only [checked291, checked292, checked293] <;> rfl
+
+private def p397 : Fin 15 → Option (Fin 3) := Function.update p501 1 (some 1)
+private def p295 : Fin 15 → Option (Fin 3) := Function.update p397 3 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked295 : checkCertificateUsing sixRows domain allow p295 c295 = true := by
+  decide +kernel
+
+private def p395 : Fin 15 → Option (Fin 3) := Function.update p397 3 (some 1)
+private def p296 : Fin 15 → Option (Fin 3) := Function.update p395 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked296 : checkCertificateUsing sixRows domain allow p296 c296 = true := by
+  decide +kernel
+
+private def p297 : Fin 15 → Option (Fin 3) := Function.update p395 6 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked297 : checkCertificateUsing sixRows domain allow p297 c297 = true := by
+  decide +kernel
+
+private def p394 : Fin 15 → Option (Fin 3) := Function.update p395 6 (some 2)
+private def p298 : Fin 15 → Option (Fin 3) := Function.update p394 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked298 : checkCertificateUsing sixRows domain allow p298 c298 = true := by
+  decide +kernel
+
+private def p299 : Fin 15 → Option (Fin 3) := Function.update p394 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked299 : checkCertificateUsing sixRows domain allow p299 c299 = true := by
+  decide +kernel
+
+private def p393 : Fin 15 → Option (Fin 3) := Function.update p394 10 (some 2)
+private def p330 : Fin 15 → Option (Fin 3) := Function.update p393 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked330 : checkCertificateUsing sixRows domain allow p330 c330 = true := by
+  decide +kernel
+
+private def p367 : Fin 15 → Option (Fin 3) := Function.update p393 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked367 : checkCertificateUsing sixRows domain allow p367 c367 = true := by
+  decide +kernel
+
+private def p392 : Fin 15 → Option (Fin 3) := Function.update p393 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked392 : checkCertificateUsing sixRows domain allow p392 c392 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked393 : checkCertificateUsing sixRows domain allow p393 c393 = true := by
+  change (checkCertificateUsing sixRows domain allow p330 c330 && checkCertificateUsing sixRows domain allow p367 c367 && checkCertificateUsing sixRows domain allow p392 c392) = true
+  simp only [checked330, checked367, checked392] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked394 : checkCertificateUsing sixRows domain allow p394 c394 = true := by
+  change (checkCertificateUsing sixRows domain allow p298 c298 && checkCertificateUsing sixRows domain allow p299 c299 && checkCertificateUsing sixRows domain allow p393 c393) = true
+  simp only [checked298, checked299, checked393] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked395 : checkCertificateUsing sixRows domain allow p395 c395 = true := by
+  change (checkCertificateUsing sixRows domain allow p296 c296 && checkCertificateUsing sixRows domain allow p297 c297 && checkCertificateUsing sixRows domain allow p394 c394) = true
+  simp only [checked296, checked297, checked394] <;> rfl
+
+private def p396 : Fin 15 → Option (Fin 3) := Function.update p397 3 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked396 : checkCertificateUsing sixRows domain allow p396 c396 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked397 : checkCertificateUsing sixRows domain allow p397 c397 = true := by
+  change (checkCertificateUsing sixRows domain allow p295 c295 && checkCertificateUsing sixRows domain allow p395 c395 && checkCertificateUsing sixRows domain allow p396 c396) = true
+  simp only [checked295, checked395, checked396] <;> rfl
+
+private def p500 : Fin 15 → Option (Fin 3) := Function.update p501 1 (some 2)
+private def p398 : Fin 15 → Option (Fin 3) := Function.update p500 3 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked398 : checkCertificateUsing sixRows domain allow p398 c398 = true := by
+  decide +kernel
+
+private def p399 : Fin 15 → Option (Fin 3) := Function.update p500 3 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked399 : checkCertificateUsing sixRows domain allow p399 c399 = true := by
+  decide +kernel
+
+private def p499 : Fin 15 → Option (Fin 3) := Function.update p500 3 (some 2)
+private def p400 : Fin 15 → Option (Fin 3) := Function.update p499 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked400 : checkCertificateUsing sixRows domain allow p400 c400 = true := by
+  decide +kernel
+
+private def p401 : Fin 15 → Option (Fin 3) := Function.update p499 6 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked401 : checkCertificateUsing sixRows domain allow p401 c401 = true := by
+  decide +kernel
+
+private def p498 : Fin 15 → Option (Fin 3) := Function.update p499 6 (some 2)
+private def p402 : Fin 15 → Option (Fin 3) := Function.update p498 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked402 : checkCertificateUsing sixRows domain allow p402 c402 = true := by
+  decide +kernel
+
+private def p403 : Fin 15 → Option (Fin 3) := Function.update p498 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked403 : checkCertificateUsing sixRows domain allow p403 c403 = true := by
+  decide +kernel
+
+private def p497 : Fin 15 → Option (Fin 3) := Function.update p498 10 (some 2)
+private def p434 : Fin 15 → Option (Fin 3) := Function.update p497 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked434 : checkCertificateUsing sixRows domain allow p434 c434 = true := by
+  decide +kernel
+
+private def p459 : Fin 15 → Option (Fin 3) := Function.update p497 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked459 : checkCertificateUsing sixRows domain allow p459 c459 = true := by
+  decide +kernel
+
+private def p496 : Fin 15 → Option (Fin 3) := Function.update p497 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked496 : checkCertificateUsing sixRows domain allow p496 c496 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked497 : checkCertificateUsing sixRows domain allow p497 c497 = true := by
+  change (checkCertificateUsing sixRows domain allow p434 c434 && checkCertificateUsing sixRows domain allow p459 c459 && checkCertificateUsing sixRows domain allow p496 c496) = true
+  simp only [checked434, checked459, checked496] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked498 : checkCertificateUsing sixRows domain allow p498 c498 = true := by
+  change (checkCertificateUsing sixRows domain allow p402 c402 && checkCertificateUsing sixRows domain allow p403 c403 && checkCertificateUsing sixRows domain allow p497 c497) = true
+  simp only [checked402, checked403, checked497] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked499 : checkCertificateUsing sixRows domain allow p499 c499 = true := by
+  change (checkCertificateUsing sixRows domain allow p400 c400 && checkCertificateUsing sixRows domain allow p401 c401 && checkCertificateUsing sixRows domain allow p498 c498) = true
+  simp only [checked400, checked401, checked498] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked500 : checkCertificateUsing sixRows domain allow p500 c500 = true := by
+  change (checkCertificateUsing sixRows domain allow p398 c398 && checkCertificateUsing sixRows domain allow p399 c399 && checkCertificateUsing sixRows domain allow p499 c499) = true
+  simp only [checked398, checked399, checked499] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked501 : checkCertificateUsing sixRows domain allow p501 c501 = true := by
+  change (checkCertificateUsing sixRows domain allow p294 c294 && checkCertificateUsing sixRows domain allow p397 c397 && checkCertificateUsing sixRows domain allow p500 c500) = true
+  simp only [checked294, checked397, checked500] <;> rfl
+
+private def p1003 : Fin 15 → Option (Fin 3) := Function.update p1542 0 (some 1)
+private def p604 : Fin 15 → Option (Fin 3) := Function.update p1003 1 (some 0)
+private def p502 : Fin 15 → Option (Fin 3) := Function.update p604 3 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked502 : checkCertificateUsing sixRows domain allow p502 c502 = true := by
+  decide +kernel
+
+private def p503 : Fin 15 → Option (Fin 3) := Function.update p604 3 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked503 : checkCertificateUsing sixRows domain allow p503 c503 = true := by
+  decide +kernel
+
+private def p603 : Fin 15 → Option (Fin 3) := Function.update p604 3 (some 2)
+private def p504 : Fin 15 → Option (Fin 3) := Function.update p603 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked504 : checkCertificateUsing sixRows domain allow p504 c504 = true := by
+  decide +kernel
+
+private def p601 : Fin 15 → Option (Fin 3) := Function.update p603 6 (some 1)
+private def p505 : Fin 15 → Option (Fin 3) := Function.update p601 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked505 : checkCertificateUsing sixRows domain allow p505 c505 = true := by
+  decide +kernel
+
+private def p599 : Fin 15 → Option (Fin 3) := Function.update p601 10 (some 1)
+private def p542 : Fin 15 → Option (Fin 3) := Function.update p599 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked542 : checkCertificateUsing sixRows domain allow p542 c542 = true := by
+  decide +kernel
+
+private def p573 : Fin 15 → Option (Fin 3) := Function.update p599 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked573 : checkCertificateUsing sixRows domain allow p573 c573 = true := by
+  decide +kernel
+
+private def p598 : Fin 15 → Option (Fin 3) := Function.update p599 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked598 : checkCertificateUsing sixRows domain allow p598 c598 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked599 : checkCertificateUsing sixRows domain allow p599 c599 = true := by
+  change (checkCertificateUsing sixRows domain allow p542 c542 && checkCertificateUsing sixRows domain allow p573 c573 && checkCertificateUsing sixRows domain allow p598 c598) = true
+  simp only [checked542, checked573, checked598] <;> rfl
+
+private def p600 : Fin 15 → Option (Fin 3) := Function.update p601 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked600 : checkCertificateUsing sixRows domain allow p600 c600 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked601 : checkCertificateUsing sixRows domain allow p601 c601 = true := by
+  change (checkCertificateUsing sixRows domain allow p505 c505 && checkCertificateUsing sixRows domain allow p599 c599 && checkCertificateUsing sixRows domain allow p600 c600) = true
+  simp only [checked505, checked599, checked600] <;> rfl
+
+private def p602 : Fin 15 → Option (Fin 3) := Function.update p603 6 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked602 : checkCertificateUsing sixRows domain allow p602 c602 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked603 : checkCertificateUsing sixRows domain allow p603 c603 = true := by
+  change (checkCertificateUsing sixRows domain allow p504 c504 && checkCertificateUsing sixRows domain allow p601 c601 && checkCertificateUsing sixRows domain allow p602 c602) = true
+  simp only [checked504, checked601, checked602] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked604 : checkCertificateUsing sixRows domain allow p604 c604 = true := by
+  change (checkCertificateUsing sixRows domain allow p502 c502 && checkCertificateUsing sixRows domain allow p503 c503 && checkCertificateUsing sixRows domain allow p603 c603) = true
+  simp only [checked502, checked503, checked603] <;> rfl
+
+private def p899 : Fin 15 → Option (Fin 3) := Function.update p1003 1 (some 1)
+private def p896 : Fin 15 → Option (Fin 3) := Function.update p899 6 (some 0)
+private def p647 : Fin 15 → Option (Fin 3) := Function.update p896 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked647 : checkCertificateUsing sixRows domain allow p647 c647 = true := by
+  decide +kernel
+
+private def p852 : Fin 15 → Option (Fin 3) := Function.update p896 2 (some 1)
+private def p849 : Fin 15 → Option (Fin 3) := Function.update p852 7 (some 0)
+private def p846 : Fin 15 → Option (Fin 3) := Function.update p849 8 (some 0)
+private def p711 : Fin 15 → Option (Fin 3) := Function.update p846 3 (some 0)
+private def p708 : Fin 15 → Option (Fin 3) := Function.update p711 10 (some 0)
+private def p675 : Fin 15 → Option (Fin 3) := Function.update p708 4 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked675 : checkCertificateUsing sixRows domain allow p675 c675 = true := by
+  decide +kernel
+
+private def p691 : Fin 15 → Option (Fin 3) := Function.update p708 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked691 : checkCertificateUsing sixRows domain allow p691 c691 = true := by
+  decide +kernel
+
+private def p707 : Fin 15 → Option (Fin 3) := Function.update p708 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked707 : checkCertificateUsing sixRows domain allow p707 c707 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked708 : checkCertificateUsing sixRows domain allow p708 c708 = true := by
+  change (checkCertificateUsing sixRows domain allow p675 c675 && checkCertificateUsing sixRows domain allow p691 c691 && checkCertificateUsing sixRows domain allow p707 c707) = true
+  simp only [checked675, checked691, checked707] <;> rfl
+
+private def p709 : Fin 15 → Option (Fin 3) := Function.update p711 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked709 : checkCertificateUsing sixRows domain allow p709 c709 = true := by
+  decide +kernel
+
+private def p710 : Fin 15 → Option (Fin 3) := Function.update p711 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked710 : checkCertificateUsing sixRows domain allow p710 c710 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked711 : checkCertificateUsing sixRows domain allow p711 c711 = true := by
+  change (checkCertificateUsing sixRows domain allow p708 c708 && checkCertificateUsing sixRows domain allow p709 c709 && checkCertificateUsing sixRows domain allow p710 c710) = true
+  simp only [checked708, checked709, checked710] <;> rfl
+
+private def p775 : Fin 15 → Option (Fin 3) := Function.update p846 3 (some 1)
+private def p712 : Fin 15 → Option (Fin 3) := Function.update p775 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked712 : checkCertificateUsing sixRows domain allow p712 c712 = true := by
+  decide +kernel
+
+private def p713 : Fin 15 → Option (Fin 3) := Function.update p775 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked713 : checkCertificateUsing sixRows domain allow p713 c713 = true := by
+  decide +kernel
+
+private def p774 : Fin 15 → Option (Fin 3) := Function.update p775 10 (some 2)
+private def p729 : Fin 15 → Option (Fin 3) := Function.update p774 4 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked729 : checkCertificateUsing sixRows domain allow p729 c729 = true := by
+  decide +kernel
+
+private def p757 : Fin 15 → Option (Fin 3) := Function.update p774 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked757 : checkCertificateUsing sixRows domain allow p757 c757 = true := by
+  decide +kernel
+
+private def p773 : Fin 15 → Option (Fin 3) := Function.update p774 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked773 : checkCertificateUsing sixRows domain allow p773 c773 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked774 : checkCertificateUsing sixRows domain allow p774 c774 = true := by
+  change (checkCertificateUsing sixRows domain allow p729 c729 && checkCertificateUsing sixRows domain allow p757 c757 && checkCertificateUsing sixRows domain allow p773 c773) = true
+  simp only [checked729, checked757, checked773] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked775 : checkCertificateUsing sixRows domain allow p775 c775 = true := by
+  change (checkCertificateUsing sixRows domain allow p712 c712 && checkCertificateUsing sixRows domain allow p713 c713 && checkCertificateUsing sixRows domain allow p774 c774) = true
+  simp only [checked712, checked713, checked774] <;> rfl
+
+private def p845 : Fin 15 → Option (Fin 3) := Function.update p846 3 (some 2)
+private def p776 : Fin 15 → Option (Fin 3) := Function.update p845 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked776 : checkCertificateUsing sixRows domain allow p776 c776 = true := by
+  decide +kernel
+
+private def p843 : Fin 15 → Option (Fin 3) := Function.update p845 10 (some 1)
+private def p792 : Fin 15 → Option (Fin 3) := Function.update p843 4 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked792 : checkCertificateUsing sixRows domain allow p792 c792 = true := by
+  decide +kernel
+
+private def p808 : Fin 15 → Option (Fin 3) := Function.update p843 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked808 : checkCertificateUsing sixRows domain allow p808 c808 = true := by
+  decide +kernel
+
+private def p842 : Fin 15 → Option (Fin 3) := Function.update p843 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked842 : checkCertificateUsing sixRows domain allow p842 c842 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked843 : checkCertificateUsing sixRows domain allow p843 c843 = true := by
+  change (checkCertificateUsing sixRows domain allow p792 c792 && checkCertificateUsing sixRows domain allow p808 c808 && checkCertificateUsing sixRows domain allow p842 c842) = true
+  simp only [checked792, checked808, checked842] <;> rfl
+
+private def p844 : Fin 15 → Option (Fin 3) := Function.update p845 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked844 : checkCertificateUsing sixRows domain allow p844 c844 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked845 : checkCertificateUsing sixRows domain allow p845 c845 = true := by
+  change (checkCertificateUsing sixRows domain allow p776 c776 && checkCertificateUsing sixRows domain allow p843 c843 && checkCertificateUsing sixRows domain allow p844 c844) = true
+  simp only [checked776, checked843, checked844] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked846 : checkCertificateUsing sixRows domain allow p846 c846 = true := by
+  change (checkCertificateUsing sixRows domain allow p711 c711 && checkCertificateUsing sixRows domain allow p775 c775 && checkCertificateUsing sixRows domain allow p845 c845) = true
+  simp only [checked711, checked775, checked845] <;> rfl
+
+private def p847 : Fin 15 → Option (Fin 3) := Function.update p849 8 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked847 : checkCertificateUsing sixRows domain allow p847 c847 = true := by
+  decide +kernel
+
+private def p848 : Fin 15 → Option (Fin 3) := Function.update p849 8 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked848 : checkCertificateUsing sixRows domain allow p848 c848 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked849 : checkCertificateUsing sixRows domain allow p849 c849 = true := by
+  change (checkCertificateUsing sixRows domain allow p846 c846 && checkCertificateUsing sixRows domain allow p847 c847 && checkCertificateUsing sixRows domain allow p848 c848) = true
+  simp only [checked846, checked847, checked848] <;> rfl
+
+private def p850 : Fin 15 → Option (Fin 3) := Function.update p852 7 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked850 : checkCertificateUsing sixRows domain allow p850 c850 = true := by
+  decide +kernel
+
+private def p851 : Fin 15 → Option (Fin 3) := Function.update p852 7 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked851 : checkCertificateUsing sixRows domain allow p851 c851 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked852 : checkCertificateUsing sixRows domain allow p852 c852 = true := by
+  change (checkCertificateUsing sixRows domain allow p849 c849 && checkCertificateUsing sixRows domain allow p850 c850 && checkCertificateUsing sixRows domain allow p851 c851) = true
+  simp only [checked849, checked850, checked851] <;> rfl
+
+private def p895 : Fin 15 → Option (Fin 3) := Function.update p896 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked895 : checkCertificateUsing sixRows domain allow p895 c895 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked896 : checkCertificateUsing sixRows domain allow p896 c896 = true := by
+  change (checkCertificateUsing sixRows domain allow p647 c647 && checkCertificateUsing sixRows domain allow p852 c852 && checkCertificateUsing sixRows domain allow p895 c895) = true
+  simp only [checked647, checked852, checked895] <;> rfl
+
+private def p897 : Fin 15 → Option (Fin 3) := Function.update p899 6 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked897 : checkCertificateUsing sixRows domain allow p897 c897 = true := by
+  decide +kernel
+
+private def p898 : Fin 15 → Option (Fin 3) := Function.update p899 6 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked898 : checkCertificateUsing sixRows domain allow p898 c898 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked899 : checkCertificateUsing sixRows domain allow p899 c899 = true := by
+  change (checkCertificateUsing sixRows domain allow p896 c896 && checkCertificateUsing sixRows domain allow p897 c897 && checkCertificateUsing sixRows domain allow p898 c898) = true
+  simp only [checked896, checked897, checked898] <;> rfl
+
+private def p1002 : Fin 15 → Option (Fin 3) := Function.update p1003 1 (some 2)
+private def p900 : Fin 15 → Option (Fin 3) := Function.update p1002 3 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked900 : checkCertificateUsing sixRows domain allow p900 c900 = true := by
+  decide +kernel
+
+private def p901 : Fin 15 → Option (Fin 3) := Function.update p1002 3 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked901 : checkCertificateUsing sixRows domain allow p901 c901 = true := by
+  decide +kernel
+
+private def p1001 : Fin 15 → Option (Fin 3) := Function.update p1002 3 (some 2)
+private def p902 : Fin 15 → Option (Fin 3) := Function.update p1001 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked902 : checkCertificateUsing sixRows domain allow p902 c902 = true := by
+  decide +kernel
+
+private def p903 : Fin 15 → Option (Fin 3) := Function.update p1001 6 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked903 : checkCertificateUsing sixRows domain allow p903 c903 = true := by
+  decide +kernel
+
+private def p1000 : Fin 15 → Option (Fin 3) := Function.update p1001 6 (some 2)
+private def p904 : Fin 15 → Option (Fin 3) := Function.update p1000 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked904 : checkCertificateUsing sixRows domain allow p904 c904 = true := by
+  decide +kernel
+
+private def p998 : Fin 15 → Option (Fin 3) := Function.update p1000 10 (some 1)
+private def p929 : Fin 15 → Option (Fin 3) := Function.update p998 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked929 : checkCertificateUsing sixRows domain allow p929 c929 = true := by
+  decide +kernel
+
+private def p960 : Fin 15 → Option (Fin 3) := Function.update p998 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked960 : checkCertificateUsing sixRows domain allow p960 c960 = true := by
+  decide +kernel
+
+private def p997 : Fin 15 → Option (Fin 3) := Function.update p998 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked997 : checkCertificateUsing sixRows domain allow p997 c997 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked998 : checkCertificateUsing sixRows domain allow p998 c998 = true := by
+  change (checkCertificateUsing sixRows domain allow p929 c929 && checkCertificateUsing sixRows domain allow p960 c960 && checkCertificateUsing sixRows domain allow p997 c997) = true
+  simp only [checked929, checked960, checked997] <;> rfl
+
+private def p999 : Fin 15 → Option (Fin 3) := Function.update p1000 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked999 : checkCertificateUsing sixRows domain allow p999 c999 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1000 : checkCertificateUsing sixRows domain allow p1000 c1000 = true := by
+  change (checkCertificateUsing sixRows domain allow p904 c904 && checkCertificateUsing sixRows domain allow p998 c998 && checkCertificateUsing sixRows domain allow p999 c999) = true
+  simp only [checked904, checked998, checked999] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1001 : checkCertificateUsing sixRows domain allow p1001 c1001 = true := by
+  change (checkCertificateUsing sixRows domain allow p902 c902 && checkCertificateUsing sixRows domain allow p903 c903 && checkCertificateUsing sixRows domain allow p1000 c1000) = true
+  simp only [checked902, checked903, checked1000] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1002 : checkCertificateUsing sixRows domain allow p1002 c1002 = true := by
+  change (checkCertificateUsing sixRows domain allow p900 c900 && checkCertificateUsing sixRows domain allow p901 c901 && checkCertificateUsing sixRows domain allow p1001 c1001) = true
+  simp only [checked900, checked901, checked1001] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1003 : checkCertificateUsing sixRows domain allow p1003 c1003 = true := by
+  change (checkCertificateUsing sixRows domain allow p604 c604 && checkCertificateUsing sixRows domain allow p899 c899 && checkCertificateUsing sixRows domain allow p1002 c1002) = true
+  simp only [checked604, checked899, checked1002] <;> rfl
+
+private def p1541 : Fin 15 → Option (Fin 3) := Function.update p1542 0 (some 2)
+private def p1112 : Fin 15 → Option (Fin 3) := Function.update p1541 1 (some 0)
+private def p1004 : Fin 15 → Option (Fin 3) := Function.update p1112 3 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1004 : checkCertificateUsing sixRows domain allow p1004 c1004 = true := by
+  decide +kernel
+
+private def p1110 : Fin 15 → Option (Fin 3) := Function.update p1112 3 (some 1)
+private def p1005 : Fin 15 → Option (Fin 3) := Function.update p1110 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1005 : checkCertificateUsing sixRows domain allow p1005 c1005 = true := by
+  decide +kernel
+
+private def p1108 : Fin 15 → Option (Fin 3) := Function.update p1110 6 (some 1)
+private def p1006 : Fin 15 → Option (Fin 3) := Function.update p1108 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1006 : checkCertificateUsing sixRows domain allow p1006 c1006 = true := by
+  decide +kernel
+
+private def p1106 : Fin 15 → Option (Fin 3) := Function.update p1108 10 (some 1)
+private def p1043 : Fin 15 → Option (Fin 3) := Function.update p1106 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1043 : checkCertificateUsing sixRows domain allow p1043 c1043 = true := by
+  decide +kernel
+
+private def p1068 : Fin 15 → Option (Fin 3) := Function.update p1106 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1068 : checkCertificateUsing sixRows domain allow p1068 c1068 = true := by
+  decide +kernel
+
+private def p1105 : Fin 15 → Option (Fin 3) := Function.update p1106 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1105 : checkCertificateUsing sixRows domain allow p1105 c1105 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1106 : checkCertificateUsing sixRows domain allow p1106 c1106 = true := by
+  change (checkCertificateUsing sixRows domain allow p1043 c1043 && checkCertificateUsing sixRows domain allow p1068 c1068 && checkCertificateUsing sixRows domain allow p1105 c1105) = true
+  simp only [checked1043, checked1068, checked1105] <;> rfl
+
+private def p1107 : Fin 15 → Option (Fin 3) := Function.update p1108 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1107 : checkCertificateUsing sixRows domain allow p1107 c1107 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1108 : checkCertificateUsing sixRows domain allow p1108 c1108 = true := by
+  change (checkCertificateUsing sixRows domain allow p1006 c1006 && checkCertificateUsing sixRows domain allow p1106 c1106 && checkCertificateUsing sixRows domain allow p1107 c1107) = true
+  simp only [checked1006, checked1106, checked1107] <;> rfl
+
+private def p1109 : Fin 15 → Option (Fin 3) := Function.update p1110 6 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1109 : checkCertificateUsing sixRows domain allow p1109 c1109 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1110 : checkCertificateUsing sixRows domain allow p1110 c1110 = true := by
+  change (checkCertificateUsing sixRows domain allow p1005 c1005 && checkCertificateUsing sixRows domain allow p1108 c1108 && checkCertificateUsing sixRows domain allow p1109 c1109) = true
+  simp only [checked1005, checked1108, checked1109] <;> rfl
+
+private def p1111 : Fin 15 → Option (Fin 3) := Function.update p1112 3 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1111 : checkCertificateUsing sixRows domain allow p1111 c1111 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1112 : checkCertificateUsing sixRows domain allow p1112 c1112 = true := by
+  change (checkCertificateUsing sixRows domain allow p1004 c1004 && checkCertificateUsing sixRows domain allow p1110 c1110 && checkCertificateUsing sixRows domain allow p1111 c1111) = true
+  simp only [checked1004, checked1110, checked1111] <;> rfl
+
+private def p1221 : Fin 15 → Option (Fin 3) := Function.update p1541 1 (some 1)
+private def p1113 : Fin 15 → Option (Fin 3) := Function.update p1221 3 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1113 : checkCertificateUsing sixRows domain allow p1113 c1113 = true := by
+  decide +kernel
+
+private def p1219 : Fin 15 → Option (Fin 3) := Function.update p1221 3 (some 1)
+private def p1114 : Fin 15 → Option (Fin 3) := Function.update p1219 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1114 : checkCertificateUsing sixRows domain allow p1114 c1114 = true := by
+  decide +kernel
+
+private def p1217 : Fin 15 → Option (Fin 3) := Function.update p1219 6 (some 1)
+private def p1115 : Fin 15 → Option (Fin 3) := Function.update p1217 10 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1115 : checkCertificateUsing sixRows domain allow p1115 c1115 = true := by
+  decide +kernel
+
+private def p1116 : Fin 15 → Option (Fin 3) := Function.update p1217 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1116 : checkCertificateUsing sixRows domain allow p1116 c1116 = true := by
+  decide +kernel
+
+private def p1216 : Fin 15 → Option (Fin 3) := Function.update p1217 10 (some 2)
+private def p1141 : Fin 15 → Option (Fin 3) := Function.update p1216 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1141 : checkCertificateUsing sixRows domain allow p1141 c1141 = true := by
+  decide +kernel
+
+private def p1178 : Fin 15 → Option (Fin 3) := Function.update p1216 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1178 : checkCertificateUsing sixRows domain allow p1178 c1178 = true := by
+  decide +kernel
+
+private def p1215 : Fin 15 → Option (Fin 3) := Function.update p1216 2 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1215 : checkCertificateUsing sixRows domain allow p1215 c1215 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1216 : checkCertificateUsing sixRows domain allow p1216 c1216 = true := by
+  change (checkCertificateUsing sixRows domain allow p1141 c1141 && checkCertificateUsing sixRows domain allow p1178 c1178 && checkCertificateUsing sixRows domain allow p1215 c1215) = true
+  simp only [checked1141, checked1178, checked1215] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1217 : checkCertificateUsing sixRows domain allow p1217 c1217 = true := by
+  change (checkCertificateUsing sixRows domain allow p1115 c1115 && checkCertificateUsing sixRows domain allow p1116 c1116 && checkCertificateUsing sixRows domain allow p1216 c1216) = true
+  simp only [checked1115, checked1116, checked1216] <;> rfl
+
+private def p1218 : Fin 15 → Option (Fin 3) := Function.update p1219 6 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1218 : checkCertificateUsing sixRows domain allow p1218 c1218 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1219 : checkCertificateUsing sixRows domain allow p1219 c1219 = true := by
+  change (checkCertificateUsing sixRows domain allow p1114 c1114 && checkCertificateUsing sixRows domain allow p1217 c1217 && checkCertificateUsing sixRows domain allow p1218 c1218) = true
+  simp only [checked1114, checked1217, checked1218] <;> rfl
+
+private def p1220 : Fin 15 → Option (Fin 3) := Function.update p1221 3 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1220 : checkCertificateUsing sixRows domain allow p1220 c1220 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1221 : checkCertificateUsing sixRows domain allow p1221 c1221 = true := by
+  change (checkCertificateUsing sixRows domain allow p1113 c1113 && checkCertificateUsing sixRows domain allow p1219 c1219 && checkCertificateUsing sixRows domain allow p1220 c1220) = true
+  simp only [checked1113, checked1219, checked1220] <;> rfl
+
+private def p1540 : Fin 15 → Option (Fin 3) := Function.update p1541 1 (some 2)
+private def p1537 : Fin 15 → Option (Fin 3) := Function.update p1540 10 (some 0)
+private def p1264 : Fin 15 → Option (Fin 3) := Function.update p1537 2 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1264 : checkCertificateUsing sixRows domain allow p1264 c1264 = true := by
+  decide +kernel
+
+private def p1307 : Fin 15 → Option (Fin 3) := Function.update p1537 2 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1307 : checkCertificateUsing sixRows domain allow p1307 c1307 = true := by
+  decide +kernel
+
+private def p1536 : Fin 15 → Option (Fin 3) := Function.update p1537 2 (some 2)
+private def p1533 : Fin 15 → Option (Fin 3) := Function.update p1536 12 (some 0)
+private def p1380 : Fin 15 → Option (Fin 3) := Function.update p1533 3 (some 0)
+private def p1377 : Fin 15 → Option (Fin 3) := Function.update p1380 6 (some 0)
+private def p1338 : Fin 15 → Option (Fin 3) := Function.update p1377 4 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1338 : checkCertificateUsing sixRows domain allow p1338 c1338 = true := by
+  decide +kernel
+
+private def p1357 : Fin 15 → Option (Fin 3) := Function.update p1377 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1357 : checkCertificateUsing sixRows domain allow p1357 c1357 = true := by
+  decide +kernel
+
+private def p1376 : Fin 15 → Option (Fin 3) := Function.update p1377 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1376 : checkCertificateUsing sixRows domain allow p1376 c1376 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1377 : checkCertificateUsing sixRows domain allow p1377 c1377 = true := by
+  change (checkCertificateUsing sixRows domain allow p1338 c1338 && checkCertificateUsing sixRows domain allow p1357 c1357 && checkCertificateUsing sixRows domain allow p1376 c1376) = true
+  simp only [checked1338, checked1357, checked1376] <;> rfl
+
+private def p1378 : Fin 15 → Option (Fin 3) := Function.update p1380 6 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1378 : checkCertificateUsing sixRows domain allow p1378 c1378 = true := by
+  decide +kernel
+
+private def p1379 : Fin 15 → Option (Fin 3) := Function.update p1380 6 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1379 : checkCertificateUsing sixRows domain allow p1379 c1379 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1380 : checkCertificateUsing sixRows domain allow p1380 c1380 = true := by
+  change (checkCertificateUsing sixRows domain allow p1377 c1377 && checkCertificateUsing sixRows domain allow p1378 c1378 && checkCertificateUsing sixRows domain allow p1379 c1379) = true
+  simp only [checked1377, checked1378, checked1379] <;> rfl
+
+private def p1459 : Fin 15 → Option (Fin 3) := Function.update p1533 3 (some 1)
+private def p1381 : Fin 15 → Option (Fin 3) := Function.update p1459 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1381 : checkCertificateUsing sixRows domain allow p1381 c1381 = true := by
+  decide +kernel
+
+private def p1457 : Fin 15 → Option (Fin 3) := Function.update p1459 6 (some 1)
+private def p1400 : Fin 15 → Option (Fin 3) := Function.update p1457 4 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1400 : checkCertificateUsing sixRows domain allow p1400 c1400 = true := by
+  decide +kernel
+
+private def p1437 : Fin 15 → Option (Fin 3) := Function.update p1457 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1437 : checkCertificateUsing sixRows domain allow p1437 c1437 = true := by
+  decide +kernel
+
+private def p1456 : Fin 15 → Option (Fin 3) := Function.update p1457 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1456 : checkCertificateUsing sixRows domain allow p1456 c1456 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1457 : checkCertificateUsing sixRows domain allow p1457 c1457 = true := by
+  change (checkCertificateUsing sixRows domain allow p1400 c1400 && checkCertificateUsing sixRows domain allow p1437 c1437 && checkCertificateUsing sixRows domain allow p1456 c1456) = true
+  simp only [checked1400, checked1437, checked1456] <;> rfl
+
+private def p1458 : Fin 15 → Option (Fin 3) := Function.update p1459 6 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1458 : checkCertificateUsing sixRows domain allow p1458 c1458 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1459 : checkCertificateUsing sixRows domain allow p1459 c1459 = true := by
+  change (checkCertificateUsing sixRows domain allow p1381 c1381 && checkCertificateUsing sixRows domain allow p1457 c1457 && checkCertificateUsing sixRows domain allow p1458 c1458) = true
+  simp only [checked1381, checked1457, checked1458] <;> rfl
+
+private def p1532 : Fin 15 → Option (Fin 3) := Function.update p1533 3 (some 2)
+private def p1460 : Fin 15 → Option (Fin 3) := Function.update p1532 6 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1460 : checkCertificateUsing sixRows domain allow p1460 c1460 = true := by
+  decide +kernel
+
+private def p1461 : Fin 15 → Option (Fin 3) := Function.update p1532 6 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1461 : checkCertificateUsing sixRows domain allow p1461 c1461 = true := by
+  decide +kernel
+
+private def p1531 : Fin 15 → Option (Fin 3) := Function.update p1532 6 (some 2)
+private def p1480 : Fin 15 → Option (Fin 3) := Function.update p1531 4 (some 0)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1480 : checkCertificateUsing sixRows domain allow p1480 c1480 = true := by
+  decide +kernel
+
+private def p1499 : Fin 15 → Option (Fin 3) := Function.update p1531 4 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1499 : checkCertificateUsing sixRows domain allow p1499 c1499 = true := by
+  decide +kernel
+
+private def p1530 : Fin 15 → Option (Fin 3) := Function.update p1531 4 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1530 : checkCertificateUsing sixRows domain allow p1530 c1530 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1531 : checkCertificateUsing sixRows domain allow p1531 c1531 = true := by
+  change (checkCertificateUsing sixRows domain allow p1480 c1480 && checkCertificateUsing sixRows domain allow p1499 c1499 && checkCertificateUsing sixRows domain allow p1530 c1530) = true
+  simp only [checked1480, checked1499, checked1530] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1532 : checkCertificateUsing sixRows domain allow p1532 c1532 = true := by
+  change (checkCertificateUsing sixRows domain allow p1460 c1460 && checkCertificateUsing sixRows domain allow p1461 c1461 && checkCertificateUsing sixRows domain allow p1531 c1531) = true
+  simp only [checked1460, checked1461, checked1531] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1533 : checkCertificateUsing sixRows domain allow p1533 c1533 = true := by
+  change (checkCertificateUsing sixRows domain allow p1380 c1380 && checkCertificateUsing sixRows domain allow p1459 c1459 && checkCertificateUsing sixRows domain allow p1532 c1532) = true
+  simp only [checked1380, checked1459, checked1532] <;> rfl
+
+private def p1534 : Fin 15 → Option (Fin 3) := Function.update p1536 12 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1534 : checkCertificateUsing sixRows domain allow p1534 c1534 = true := by
+  decide +kernel
+
+private def p1535 : Fin 15 → Option (Fin 3) := Function.update p1536 12 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1535 : checkCertificateUsing sixRows domain allow p1535 c1535 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1536 : checkCertificateUsing sixRows domain allow p1536 c1536 = true := by
+  change (checkCertificateUsing sixRows domain allow p1533 c1533 && checkCertificateUsing sixRows domain allow p1534 c1534 && checkCertificateUsing sixRows domain allow p1535 c1535) = true
+  simp only [checked1533, checked1534, checked1535] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1537 : checkCertificateUsing sixRows domain allow p1537 c1537 = true := by
+  change (checkCertificateUsing sixRows domain allow p1264 c1264 && checkCertificateUsing sixRows domain allow p1307 c1307 && checkCertificateUsing sixRows domain allow p1536 c1536) = true
+  simp only [checked1264, checked1307, checked1536] <;> rfl
+
+private def p1538 : Fin 15 → Option (Fin 3) := Function.update p1540 10 (some 1)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1538 : checkCertificateUsing sixRows domain allow p1538 c1538 = true := by
+  decide +kernel
+
+private def p1539 : Fin 15 → Option (Fin 3) := Function.update p1540 10 (some 2)
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1539 : checkCertificateUsing sixRows domain allow p1539 c1539 = true := by
+  decide +kernel
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1540 : checkCertificateUsing sixRows domain allow p1540 c1540 = true := by
+  change (checkCertificateUsing sixRows domain allow p1537 c1537 && checkCertificateUsing sixRows domain allow p1538 c1538 && checkCertificateUsing sixRows domain allow p1539 c1539) = true
+  simp only [checked1537, checked1538, checked1539] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1541 : checkCertificateUsing sixRows domain allow p1541 c1541 = true := by
+  change (checkCertificateUsing sixRows domain allow p1112 c1112 && checkCertificateUsing sixRows domain allow p1221 c1221 && checkCertificateUsing sixRows domain allow p1540 c1540) = true
+  simp only [checked1112, checked1221, checked1540] <;> rfl
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 0 in
+private theorem checked1542 : checkCertificateUsing sixRows domain allow p1542 c1542 = true := by
+  change (checkCertificateUsing sixRows domain allow p501 c501 && checkCertificateUsing sixRows domain allow p1003 c1003 && checkCertificateUsing sixRows domain allow p1541 c1541) = true
+  simp only [checked501, checked1003, checked1541] <;> rfl
+
 theorem SixHole11_checked :
     checkCertificate sixRows {0,1,2,3,4,5,6,7,8,9,10,12,13,14} SixHole11Constraints
-      (fun _ => none) SixHole11Certificate = true := by decide +kernel
+      (fun _ => none) SixHole11Certificate = true := by
+  rw [SixHole11Constraints, checkCertificate_triples]
+  exact checked1542
+
 end LinearQuartets

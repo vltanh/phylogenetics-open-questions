@@ -18,18 +18,18 @@ theorem same_data_formulas (L k : ℕ) (as bs : List ℕ) (hd : SameRunData as b
     congrArg (Multiset.map f) ht
   have hml (f : ℕ→ℕ) : (as.dropLast.map f : Multiset ℕ)=(bs.dropLast.map f : Multiset ℕ) :=
     congrArg (Multiset.map f) hl
-  simp [formulaA, formulaC, formulaCA, formulaAC, hs, hp.length_eq, hm, hmt, hml]
+  simp only [formulaA, formulaC, formulaCA, formulaAC, hs, hp.length_eq, hm, hmt, hml, and_self]
 
 theorem same_data_short_equal (K L : ℕ) (as bs : List ℕ)
-    (hL : K≤L) (ha : ∀ a∈as,K≤a) (hb : ∀ b∈bs,K≤b)
+    (hL : K ≤ L) (ha : ∀ a∈as,K ≤ a) (hb : ∀ b∈bs,K ≤ b)
     (hd : SameRunData as bs) : ShortEqual K (train L as) (train L bs) := by
   intro w hwK
   by_cases hw : w=[]
   · subst w; simp [returnHistogram, literalReturns]
   have hk : 0<w.length := List.length_pos_iff.mpr hw
-  have hL' : w.length≤L := le_trans hwK hL
-  have ha' : ∀ a∈as,w.length≤a := fun a ha₁ => le_trans hwK (ha a ha₁)
-  have hb' : ∀ b∈bs,w.length≤b := fun b hb₁ => le_trans hwK (hb b hb₁)
+  have hL' : w.length ≤ L := le_trans hwK hL
+  have ha' : ∀ a∈as,w.length ≤ a := fun a ha₁ => le_trans hwK (ha a ha₁)
+  have hb' : ∀ b∈bs,w.length ≤ b := fun b hb₁ => le_trans hwK (hb b hb₁)
   by_cases hs : simpleWord w
   · obtain ⟨u,v,hshape⟩ := hs
     rcases hshape with hshape|hshape
@@ -76,25 +76,30 @@ theorem positive_filter_formulaC_one (L : ℕ) (as : List ℕ)
     (ha : ∀ a∈as,0<a) : (formulaC L 1 as).filter (fun a => 0<a) = (as : Multiset ℕ) := by
   simp only [formulaC, Nat.div_one, Nat.mod_one, Nat.add_zero, List.map_id,
     Multiset.filter_add]
-  simp only [Multiset.filter_replicate, Nat.lt_irrefl, if_false, zero_add]
-  exact Multiset.filter_eq_self.mpr (by simpa using ha)
+  have hf (n : ℕ) : (Multiset.replicate n 0).filter (fun a : ℕ => 0 < a) = 0 := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [Multiset.replicate_succ, ih]
+  rw [hf, zero_add, show (as.map (fun a => a)) = as from List.map_id _]
+  apply Multiset.filter_eq_self.mpr
+  simpa using ha
 
 /-- Exact fibre characterization for a fixed separator length. The implication
     from observations to data uses only the words C, CA and AC. -/
 theorem short_profile_fibre (K L : ℕ) (as bs : List ℕ)
-    (hK : 2≤K) (hL : K≤L) (ha : ∀ a∈as,K≤a) (hb : ∀ b∈bs,K≤b) :
+    (hK : 2 ≤ K) (hL : K ≤ L) (ha : ∀ a∈as,K ≤ a) (hb : ∀ b∈bs,K ≤ b) :
     ShortEqual K (train L as) (train L bs) ↔ SameRunData as bs := by
   constructor
   · intro h
     have hC := h [Base.C] (by simp; omega)
     have hCA := h [Base.C,Base.A] (by simp; omega)
     have hAC := h [Base.A,Base.C] (by simp; omega)
-    have h1L : 1≤L := by omega
-    have h1a : ∀ a∈as,1≤a := by intro a h; have := ha a h; omega
-    have h1b : ∀ b∈bs,1≤b := by intro b h; have := hb b h; omega
-    have h2L : 1+1≤L := by omega
-    have h2a : ∀ a∈as,1+1≤a := by intro a h; have := ha a h; omega
-    have h2b : ∀ b∈bs,1+1≤b := by intro b h; have := hb b h; omega
+    have h1L : 1 ≤ L := by omega
+    have h1a : ∀ a∈as,1 ≤ a := by intro a h; have := ha a h; omega
+    have h1b : ∀ b∈bs,1 ≤ b := by intro b h; have := hb b h; omega
+    have h2L : 1+1 ≤ L := by omega
+    have h2a : ∀ a∈as,1+1 ≤ a := by intro a h; have := ha a h; omega
+    have h2b : ∀ b∈bs,1+1 ≤ b := by intro b h; have := hb b h; omega
     change returnHistogram (train L as) (List.replicate 1 Base.C) =
       returnHistogram (train L bs) (List.replicate 1 Base.C) at hC
     rw [histogram_c L 1 as (by omega) h1L h1a,
@@ -110,7 +115,7 @@ theorem short_profile_fibre (K L : ℕ) (as bs : List ℕ)
     rw [histogram_ac L 1 1 as (by omega) (by omega) h2L h2a,
       histogram_ac L 1 1 bs (by omega) (by omega) h2L h2b] at hAC
     have hinj : Function.Injective (fun a : ℕ => a+L-(1+1)) := by
-      intro a b hab; omega
+      intro a b hab; dsimp only at hab; omega
     exact ⟨hbag, Multiset.map_injective hinj hAC, Multiset.map_injective hinj hCA⟩
   · exact same_data_short_equal K L as bs hL ha hb
 
@@ -142,20 +147,21 @@ theorem interior_permutation_data (first last : ℕ) (xs ys : List ℕ)
 
 theorem witness_run_data (s t : ℕ) :
     SameRunData (pRuns s t) (rRuns s t) ∧ SameRunData (qRuns s t) (rRuns s t) := by
+  have hcons (x : ℕ) (l : List ℕ) : (↑(x::l) : Multiset ℕ) = {x} + (l : Multiset ℕ) := by simp
   simp only [SameRunData, pRuns, qRuns, rRuns, List.tail_cons, List.dropLast_cons_cons,
-    List.dropLast_singleton, Multiset.coe_cons, Multiset.coe_nil]
+    List.dropLast_singleton, hcons, Multiset.coe_nil]
   constructor <;> constructor
   all_goals first | ac_rfl | (constructor <;> ac_rfl)
 
 /-- Arbitrary word bound and arbitrary genome lengths: these are literal DNA
     observations, not the closed histogram formulas used as definitions. -/
 theorem arbitrary_bound_mosaic_profiles (K L s t : ℕ)
-    (hL : K≤L) (hs : K≤s) (ht : K≤t) :
+    (hL : K ≤ L) (hs : K ≤ s) (ht : K ≤ t) :
     ShortEqual K (train L (pRuns s t)) (train L (rRuns s t)) ∧
     ShortEqual K (train L (qRuns s t)) (train L (rRuns s t)) := by
-  have hp : ∀ a∈pRuns s t,K≤a := by simp [pRuns]; omega
-  have hq : ∀ a∈qRuns s t,K≤a := by simp [qRuns]; omega
-  have hr : ∀ a∈rRuns s t,K≤a := by simp [rRuns]; omega
+  have hp : ∀ a∈pRuns s t,K ≤ a := by simp [pRuns]; omega
+  have hq : ∀ a∈qRuns s t,K ≤ a := by simp [qRuns]; omega
+  have hr : ∀ a∈rRuns s t,K ≤ a := by simp [rRuns]; omega
   exact ⟨same_data_short_equal K L _ _ hL hp hr (witness_run_data s t).1,
     same_data_short_equal K L _ _ hL hq hr (witness_run_data s t).2⟩
 

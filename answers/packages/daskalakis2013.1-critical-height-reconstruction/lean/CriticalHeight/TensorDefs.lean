@@ -9,8 +9,8 @@ namespace Law
 
 def unit : Law PUnit := ⟨fun _ => 1, by simp, by simp⟩
 
-def map {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (f : Ω → Σ) : Law Σ := by
+def map {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (f : Ω → Ξ) : Law Ξ := by
   classical
   refine ⟨fun y => ∑ x, if f x = y then p.weight x else 0, ?_, ?_⟩
   · intro y
@@ -23,8 +23,8 @@ def map {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
     simpa using p.total
 
 /-- A finite probability kernel, sampled after its first coordinate. -/
-def joint {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Ω → Law Σ) : Law (Ω × Σ) :=
+def joint {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Ω → Law Ξ) : Law (Ω × Ξ) :=
   ⟨fun z => p.weight z.1 * (q z.1).weight z.2,
     by intro z; exact mul_nonneg (p.nonneg _) ((q _).nonneg _),
     by
@@ -32,8 +32,8 @@ def joint {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
       simp_rw [← Finset.mul_sum, Law.total, mul_one]
       exact p.total⟩
 
-def prod {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) : Law (Ω × Σ) := joint p (fun _ => q)
+def prod {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) : Law (Ω × Ξ) := joint p (fun _ => q)
 
 /-- A genuine finite independent product law, including heterogeneous spaces. -/
 def tensor {I : Type*} [Fintype I] {Ω : I → Type*} [∀ i, Fintype (Ω i)]
@@ -66,8 +66,8 @@ def TensorSpace (Ω : Type u) : ℕ → Type u
   | 0 => PUnit
   | n + 1 => Ω × TensorSpace Ω n
 
-def tensorSpaceFintype (Ω : Type u) [Fintype Ω] : (n : ℕ) → Fintype (TensorSpace Ω n)
-  | 0 => inferInstance
+@[instance_reducible] def tensorSpaceFintype (Ω : Type u) [Fintype Ω] : (n : ℕ) → Fintype (TensorSpace Ω n)
+  | 0 => PUnit.fintype
   | n + 1 => by
       letI := tensorSpaceFintype Ω n
       exact instFintypeProd Ω (TensorSpace Ω n)
@@ -78,7 +78,9 @@ instance {Ω : Type u} [Fintype Ω] (n : ℕ) : Fintype (TensorSpace Ω n) :=
 /-- Site draws are independent; the Boolean records only homology, never states. -/
 def blockLaw {Ω : Type u} [Fintype Ω] (site : Bool → Law Ω) :
     (paired : List Bool) → Law (TensorSpace Ω paired.length)
-  | [] => Law.unit
+  | [] => by
+      change @Law PUnit PUnit.fintype
+      exact Law.unit
   | b :: bs => Law.prod (site b) (blockLaw site bs)
 
 def blockSum {Ω : Type u} (f : Ω → ℝ) : (n : ℕ) → TensorSpace Ω n → ℝ

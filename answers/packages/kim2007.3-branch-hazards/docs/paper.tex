@@ -1,0 +1,330 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Nonlinear branch probabilities for Indelign widgets}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Indelign uses a linear dependence of insertion and deletion
+probabilities on branch length. We give a bounded exponential
+alternative, with a maximum-likelihood update using every
+eligible decision in an annotated tree. Two exposure bounds and
+certified trisection give the fitted rate. We distinguish such
+a probability substitution from composing sequence kernels
+across branches. For pure insertions, any fixed positive
+insertion-length law is incompatible with exact subdivision
+in the original widget family. A time-dependent geometric
+law gives the exact unit-birth kernel.
+\end{abstract}
+
+\section{The original branch probabilities}
+For each branch $e$ of length $t_e$, Indelign
+Fig.~1C inserts a block before a visited parent position
+with probability $p_I(t_e)$, then starts a deletion
+with probability $p_D(t_e)$ or passes to alignment.
+A deletion skips parent positions. The terminal widget
+offers an insertion only. Equation~(2) gives the factors
+for attained and omitted decisions, and the positive
+length weights of the actual events. Section~3.2
+uses $p_I(t_e)=c_I t_e$ and $p_D(t_e)=c_D t_e$,
+with rates estimated from events inferred on branches
+to the closest sibling species in Eq.~(7). Kim and
+Sinha~\cite[p.~294]{kim} explicitly suggest nonlinear
+relationships. We keep the same eligible decisions
+and change their probabilities.
+
+Several published models have nonlinear finite-time
+transition probabilities. TKF91~\cite[pp.~117--119]{tkf}
+derives these under a continuous-time birth--death model,
+including distinct descendant laws conditional on whether
+an ancestral link survives. Holmes~\cite{holmes} estimates
+TKF91 rates using time-integrated expected sequence lengths
+and event counts. Rivas and Eddy~\cite[Figs.~2--4]{rivas}
+derive time-dependent gap opening and extension for
+evolutionary aligners. De Maio~\cite[Eqs.~(3)--(6), Fig.~5]{demaio}
+derives cumulative gap distributions and approximates
+their joint effects in a pair HMM. Ezawa~\cite{ezawa}
+compares history-summed probabilities with the Indelign HMM
+in the short-branch limit. The 2010 Indelign modification
+in~\cite[p.~11]{kim10} changes how dependent blocks are
+partitioned for annotation. Our proposal addresses the
+completed Indelign Bernoulli decisions directly.
+
+\section{A bounded link and its fit}
+For an eligible decision of either type, use
+$p_c(t)=1-e^{-ct}$ with $c\ge0$. It is bounded by one
+and has first-order slope $c$ at zero.
+It is the probability of at least one arrival before
+$t$ in an exponential waiting-time model for a single
+opportunity. Its omission probability composes
+multiplicatively in time. If a continuous positive
+omission law $S$ satisfies $S(0)=1$,
+$S(t+s)=S(t)S(s)$, and has derivative $-c$ at zero,
+$S(t)=S(t/n)^n$ tends to $e^{-ct}$ as $n$ grows. Thus the link is uniquely determined
+by that one-opportunity model. The familiar
+complementary log-log form~\cite{prentice} here
+has predictor $\log c+\log t$ for $c,t>0$.
+
+Let $S_e$ count successes and $F_e$ omissions for a
+fixed type in a completed annotation. Count one
+insertion trial per visited widget, including the
+terminal one. Count deletion trials only at visited
+nonterminal widgets. For example an insertion followed
+by a deletion of length five uses one insertion trial
+and one deletion trial. The four skipped positions
+provide no trials on that branch. The inherited
+branch lengths are fixed. With all other factors
+constant for that annotation, the log likelihood is
+\[
+ \ell(c)=\sum_{e:t_e>0}S_e\log(1-e^{-ct_e})
+                   -c \sum_e F_e t_e .
+\]
+A success at zero length makes the history impossible
+under this model. Omitted trials at zero length
+have factor one. Thus they are removed before fitting.
+Only the success factors or only the omission factors
+may remain.
+
+\begin{theorem}\label{thm:mle}
+Let $S=\sum_{e:t_e>0}S_e$, $F_1=\sum_e F_e t_e$ and
+$E_1=\sum_e(S_e+F_e)t_e$ for a feasible history.
+If $S,F_1>0$, there is a unique finite MLE $\widehat c$,
+with
+\[
+             \frac{S}{E_1}<\widehat c<\frac{S}{F_1}.
+\]
+Let $\underline t$ and $\overline t$ be the minimum and
+maximum positive lengths among branches with successes.
+Then
+\[
+ \frac{\log(1+S\overline t/F_1)}{\overline t}
+ \le\widehat c\le
+ \frac{\log(1+S\underline t/F_1)}{\underline t}.
+\]
+If $S=0<F_1$ the optimum is zero. If $F_1=0<S$
+the supremum is reached at infinity on the extended
+rate domain. If $S=F_1=0$ the likelihood is constant.
+\end{theorem}
+\begin{proof}
+For $c>0$ the derivatives are
+\[
+ \ell'(c)=\sum_{e:t_e>0}\frac{S_e t_e}{e^{ct_e}-1}-F_1,
+ \qquad
+ \ell''(c)=-\sum_{e:t_e>0}
+       \frac{S_e t_e^2e^{ct_e}}{(e^{ct_e}-1)^2}.
+\]
+If both kinds of evidence occur, the score decreases
+strictly from $+\infty$ to $-F_1$. Its root maximizes
+the likelihood. For $x>0$,
+$1/x-1<1/(e^x-1)<1/x$ by the strict exponential
+inequality for $x$ and $-x$. Applying this to the
+score yields the exposure brackets. The function
+$t/(e^{ct}-1)$ decreases with $t>0$ at fixed $c>0$.
+Replacing all success times by their extreme values
+gives the logarithmic brackets. In the equal-time
+case they coincide. The remaining cases follow by
+setting the corresponding sums to zero.
+\end{proof}
+
+The enclosed score is evaluated with rational
+exponential bounds. For $x\ge0$, range-reduce to
+$y=x/2^k\le1$. A Taylor sum through order $n$ bounds
+$e^y$ from below. The omitted tail is at most its
+first omitted term divided by $1-y/(n+2)$. Repeated
+squaring bounds $e^x$. In the derivative, the positive
+summand decreases as its denominator increases. One
+can bypass very large exponential arguments with
+$e^x>2^b$ for $x\ge b>0$. This gives a direct upper
+bound on the small summand.
+Starting at the exposure bracket, probe its two
+interior trisection points and refine the signs.
+At most one probe can be the maximizer, so a
+strict sign is eventually certified at one probe.
+Using the sign to choose a new bracket removes at
+least one third of the interval. Scoring a probe
+uses one pass through the nonzero-exposure branches.
+
+If an incumbent rate lies below the certified lower
+endpoint, moving it to that endpoint improves the
+completed-history likelihood. The upper endpoint gives
+the analogous update from above. A rate inside the
+bracket may be retained or tested with a narrower bracket.
+Insertions and deletions contribute separate factors
+and can be fitted independently at fixed annotation.
+With $L(h,c_I,c_D)$ the likelihood of a completed
+annotation, the fixed-alignment score is
+$M(c_I,c_D)=\max_h L(h,c_I,c_D)$.
+If $h$ is an exact incumbent maximizer, any nondecreasing
+rate update at fixed $h$ gives
+\[
+ M(c_I',c_D')\ge L(h,c_I',c_D')\ge L(h,c_I,c_D)=M(c_I,c_D).
+\]
+This is ascent for the maximized-annotation score.
+At infinite rates, interpret zero-time probabilities
+as zero and all positive-time success probabilities
+as one. Refitting extra parameters requires its own
+nondecreasing update for the same guarantee.
+
+There is also a convex class of more flexible links.
+Choose nonnegative basis exposures $x_e$ and
+nonnegative coefficients $\theta$ and use
+$p_e=1-e^{-x_e^T\theta}$. For each success-bearing row
+require $x_e^T\theta>0$. The Hessian on this convex
+domain is
+\[
+  -\sum_e S_e\frac{e^{x_e^T\theta}}{(e^{x_e^T\theta}-1)^2}
+                x_e x_e^T,
+\]
+summing over positive-success rows. Thus it is negative
+semidefinite, and strict concavity holds when the success
+rows span the coefficient space. With nonzero success
+exposure rows and strictly positive components of
+$\sum_e F_e x_e$, the objective is coercive on the
+nonnegative orthant and the MLE exists. In the spanning
+case it is unique. To see existence, extend the
+likelihood by zero when a positive success has zero
+probability. It is continuous on the closed orthant,
+positive at some point, and tends to zero at infinity
+by the omission factor.
+
+\section{When a sequence kernel can compose}
+Multiplicative single-opportunity omission does not give
+the full sequence process a Chapman--Kolmogorov law.
+Consider pure insertion, with no deletion and a fixed
+probability generating function $F(z)$ for the
+positive length of an insertion block. A parent word
+of length $n$ has $n+1$ independent insertion slots.
+Each slot adds $0$ or a positive block with PGF
+$H_t(z)=1-p(t)+p(t)F(z)$. Let
+$h_t(z)=z H_t(z)$ be the PGF of the offspring
+count of one link, including the link itself.
+The child length plus one from parent length $n$
+has PGF $h_t(z)^{n+1}$. Consequently the kernels
+compose exactly if $h_{t+s}=h_t\circ h_s$.
+
+\begin{theorem}\label{thm:obstruct}
+A pure-insertion widget family with any fixed length law
+supported on positive lengths, $p(0)=0$, and finite strictly
+positive right derivative $p'_+(0)$ cannot have the
+composition law for all nonnegative branch lengths.
+\end{theorem}
+\begin{proof}
+Set $f(z)=z(F(z)-1)$, so $h_t(z)=z+p(t)f(z)$ and
+$f(z)<0$ for $0<z<1$. Write $a=p'_+(0)$. Comparing
+$h_{t+s}$ with $h_s\circ h_t$ and differentiating from
+the right at $s=0$ yields
+$p'_+(t) f(z)=a f(z+p(t)f(z))$. The ratio on the
+right after division by $a f(z)$ is independent
+of $z$. Subtract one and divide by $p(t)$. Its
+limit for $t\downarrow0$ is $f'(z)$, so $f'$
+must be constant on $(0,1)$. But $f$ extends
+continuously to $f(0)=f(1)=0$ and is strictly negative
+inside. This contradicts affinity.
+\end{proof}
+
+For any constant finite maximum allowed insertion
+size $K>0$ with positive mass at $K$, there is a
+simpler obstruction, including with deletion.
+With empty input one direct edge can produce at most
+$K$ tokens. Two positive-length edges can first
+insert $K$, then keep all of them and add $K$ at
+the terminal slot. If insertion and deletion
+probabilities are less than one and the terminal
+insertions have positive probability, that path
+has strictly positive mass on length $2K$. If the
+two kernels are normalized, the mass is a lower
+bound on the total variation defect of subdivision.
+For $p_I(t)=1/3$ and $p_I(s)=1/4$ in the pure
+unit-insertion widget, the two-edge probability
+of length two is $1/8$, absent in any direct
+one-slot widget with fixed unit lengths.
+
+\begin{proposition}\label{prop:exact}
+Let $a>0$ and $u=e^{-at}$. In pure insertion, set
+$p_I(t)=1-u$ and the positive conditional length law
+$f_t(k)=u(1-u)^{k-1}$ for $k\ge1$. The resulting widget
+kernel equals the pure unit-birth process with rate $a$
+per available gap. In pure unit deletion, set
+$p_D(t)=1-e^{-dt}$ and $p_I(t)=0$. This gives the
+independent pure-death kernel with rate $d$ per residue.
+Both kernels satisfy branch subdivision.
+\end{proposition}
+\begin{proof}
+For insertion, $H_t(z)=u/[1-(1-u)z]$ and
+$h_t(z)=uz/[1-(1-u)z]$. The latter is the PGF of a
+linear unit-birth process started with one surviving link,
+as follows by solving the backward equation
+$\partial_t h=a(h^2-h)$ with $h_0(z)=z$.
+The $n+1$ original gaps have independent link lineages.
+The descendants of each gap stay between its original
+neighboring residues, so their extras are contiguous
+relative to the old word and have the stated geometric
+conditional length. Composition also follows directly
+by substituting the fractional-linear expressions
+for $h$. For deletion the native widget consumes
+one old position for either outcome. The survival
+probabilities multiply across branches and are independent
+between positions. The resulting ordered survivors
+therefore compose.
+\end{proof}
+For example the exact pure-birth length transition
+probability from $n$ to $m\ge n$ is
+$\binom mn u^{n+1}(1-u)^{m-n}$. The time dependence
+in the conditional block length is essential here.
+The proposition gives exact one-directional models.
+For the proposed two-sided hazard fit with fixed
+length distributions, the inference target is the
+completed Indelign decision model.
+
+\section{Finite checks}
+The verifier counts decisions on a literal branch containing
+matched positions, long skips and a terminal insertion.
+It confirms 35 heterogeneous and equal-branch-time fits,
+140 derivative enclosures and 140 strict monotone steps
+against independent high-precision evaluation. Boundary
+cases include impossible zero-time successes.
+Exact convolution checks 1,275 birth and 525 death
+subdivision identities and the fixed-length obstruction.
+Experiments use synthetic histories.
+
+\begin{thebibliography}{9}
+\bibitem{kim} J. Kim and S. Sinha.
+Indelign: a probabilistic framework for annotation of insertions and
+deletions in a multiple alignment. \emph{Bioinformatics} 23, 289--297 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btl578}{DOI}.
+\bibitem{tkf} J. L. Thorne, H. Kishino and J. Felsenstein.
+An evolutionary model for maximum likelihood alignment of DNA sequences.
+\emph{J. Mol. Evol.} 33, 114--124 (1991).
+\href{https://doi.org/10.1007/BF02193625}{DOI}.
+\bibitem{holmes} I. Holmes. Using evolutionary Expectation
+Maximization to estimate indel rates.
+\emph{Bioinformatics} 21, 2294--2300 (2005).
+\href{https://doi.org/10.1093/bioinformatics/bti177}{DOI}.
+\bibitem{rivas} E. Rivas and S. R. Eddy.
+Parameterizing sequence alignment with an explicit evolutionary model.
+\emph{BMC Bioinformatics} 16, 406 (2015).
+\href{https://doi.org/10.1186/s12859-015-0832-5}{DOI}.
+\bibitem{demaio} N. De Maio. The cumulative indel model:
+fast and accurate statistical evolutionary alignment.
+\emph{Syst. Biol.} 70, 236--257 (2021).
+\href{https://doi.org/10.1093/sysbio/syaa050}{DOI}.
+\bibitem{ezawa} K. Ezawa. General continuous-time Markov model of
+sequence evolution via insertions/deletions: local alignment
+probability computation.
+\emph{BMC Bioinformatics} 17, 397 (2016).
+\href{https://doi.org/10.1186/s12859-016-1167-6}{DOI}.
+\bibitem{kim10} J. Kim and S. Sinha. Towards realistic benchmarks
+for multiple alignments of non-coding sequences.
+\emph{BMC Bioinformatics} 11, 54 (2010).
+\href{https://doi.org/10.1186/1471-2105-11-54}{DOI}.
+\bibitem{prentice} R. L. Prentice and L. A. Gloeckler.
+Regression analysis of grouped survival data with application to
+breast cancer data. \emph{Biometrics} 34, 57--67 (1978).
+\href{https://pubmed.ncbi.nlm.nih.gov/630037/}{PubMed}.
+\end{thebibliography}
+\end{document}

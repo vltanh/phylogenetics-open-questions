@@ -1,55 +1,13 @@
-module
+import Lean.Elab.Command
+import Lean.DocString
+import DatedProjection.Defs
+import DatedProjection.Heights
+import DatedProjection.Selection
+import DatedProjection.Projection
+import DatedProjection.Geometry
+import DatedProjection.Solution
 
-public meta import Lean.Elab.Command
-public meta import Lean.DocString
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
-
-
-import all DatedProjection.Defs
-import all DatedProjection.Heights
-import all DatedProjection.Selection
-import all DatedProjection.Projection
-import all DatedProjection.Geometry
-import all DatedProjection.Solution
-
-/-!
-# Axiom and dependency audit
-
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
--/
+/-! Run the declaration and target axiom audit with lake env lean scripts/Audit.lean. -/
 
 open Lean Elab Command
 
@@ -58,11 +16,11 @@ namespace Audit
 /-- The results from prior work, with a short label: the theorems proved in `External/` or, when
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
-meta def externalResults : List (String × Name) :=
+def externalResults : List (String × Name) :=
   []
 
 /-- The numbered results of the paper, in the order of the paper. -/
-meta def paperResults : List (String × Name) :=
+def paperResults : List (String × Name) :=
   [("Theorem 1", ``DatedProjection.dated_diagonal),
    ("Theorem 1", ``DatedProjection.dated_off_diagonal),
    ("Theorem 1", ``DatedProjection.dated_feasible),
@@ -94,11 +52,22 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 5 / Corollary 6", ``DatedProjection.product_geodesic_sq),
    ("Theorem 5 / Corollary 6", ``DatedProjection.product_distance_zero_dates),
    ("Theorem 5 / Corollary 6", ``DatedProjection.retraction_distance_to_fixed),
-   ("Theorem 5 / Corollary 6", ``DatedProjection.retraction_objective)]
+   ("Theorem 5 / Corollary 6", ``DatedProjection.retraction_objective),
+   ("Theorem 7", ``DatedProjection.split_residual),
+   ("Theorem 7", ``DatedProjection.span_nonnegative),
+   ("Theorem 7", ``DatedProjection.charge_bound),
+   ("Theorem 7", ``DatedProjection.level_nested),
+   ("Theorem 7", ``DatedProjection.ramp_integral),
+   ("Theorem 7", ``DatedProjection.hinge_integral),
+   ("Theorem 7", ``DatedProjection.hinge_cut),
+   ("Theorem 7", ``DatedProjection.loss_integral),
+   ("Theorem 7", ``DatedProjection.schedule_optimal),
+   ("Theorem 7", ``DatedProjection.cut_schedule),
+   ("Theorem 7", ``DatedProjection.joint_minimum)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
-meta def solutionResults : List Name :=
+def solutionResults : List Name :=
   [``DatedProjectionChallenge.dated_diagonal,
    ``DatedProjectionChallenge.dated_off_diagonal,
    ``DatedProjectionChallenge.dated_feasible,
@@ -130,20 +99,27 @@ meta def solutionResults : List Name :=
    ``DatedProjectionChallenge.product_geodesic_sq,
    ``DatedProjectionChallenge.product_distance_zero_dates,
    ``DatedProjectionChallenge.retraction_distance_to_fixed,
-   ``DatedProjectionChallenge.retraction_objective]
+   ``DatedProjectionChallenge.retraction_objective,
+   ``DatedProjectionChallenge.split_residual,
+   ``DatedProjectionChallenge.span_nonnegative,
+   ``DatedProjectionChallenge.charge_bound,
+   ``DatedProjectionChallenge.level_nested,
+   ``DatedProjectionChallenge.ramp_integral,
+   ``DatedProjectionChallenge.hinge_integral,
+   ``DatedProjectionChallenge.hinge_cut,
+   ``DatedProjectionChallenge.loss_integral,
+   ``DatedProjectionChallenge.schedule_optimal,
+   ``DatedProjectionChallenge.cut_schedule,
+   ``DatedProjectionChallenge.joint_minimum]
 
 /-- Lean's standard axioms. -/
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
-meta def isLibraryModule (m : Name) : Bool :=
+def isLibraryModule (m : Name) : Bool :=
   (`DatedProjection).isPrefixOf m && m != `DatedProjection.Challenge
 
 /-- The constants declared in the library. -/
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
+def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
   for m in env.header.moduleNames, d in env.header.moduleData do
     if isLibraryModule m then
@@ -152,7 +128,7 @@ meta def libraryConstants (env : Environment) : NameSet := Id.run do
   return s
 
 /-- The constants used by the type and the value of `c`. -/
-meta def usedConstants (env : Environment) (c : Name) : Array Name :=
+def usedConstants (env : Environment) (c : Name) : Array Name :=
   match env.find? c with
   | some (.thmInfo t) => t.type.getUsedConstants ++ t.value.getUsedConstants
   | some (.defnInfo d) => d.type.getUsedConstants ++ d.value.getUsedConstants
@@ -164,7 +140,7 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
 /-- The external results reached from `root` through constants of the library, without looking
 inside the proofs of the external results themselves. `deps` caches the constants of the library
 that each constant uses, across calls. -/
-meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
+def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
     (root : Name) :
     List Name × NameMap (Array Name) := Id.run do
   let externals := externalResults.map (·.2)
@@ -191,11 +167,11 @@ meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (A
   return (externalResults.filterMap fun (_, n) => if found.contains n then some n else none, deps)
 
 /-- Where `#audit` writes the routes, relative to the project root (`.lake/` is not committed). -/
-meta def routeFile : System.FilePath := ".lake/route_deps.tsv"
+def routeFile : System.FilePath := ".lake/route_deps.tsv"
 
 /-- The numbered results that the proof of `root` uses: those reached from it through constants
 of the library, without looking inside the proofs of numbered results themselves. -/
-meta def resultUses (env : Environment) (library results : NameSet) (root : Name) :
+def resultUses (env : Environment) (library results : NameSet) (root : Name) :
     Array Name := Id.run do
   let mut visited : NameSet := {}
   let mut stack : List Name := (usedConstants env root).toList
@@ -217,7 +193,7 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
 
 /-- The code spans of the docstring of `c` that contain no space or comma: the candidates for its
 TeX label. -/
-meta def docLabels (env : Environment) (c : Name) : IO (Array String) := do
+def docLabels (env : Environment) (c : Name) : IO (Array String) := do
   let some doc ← findDocString? env c | return #[]
   let mut out : Array String := #[]
   let mut inside := false
@@ -239,7 +215,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "None" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do

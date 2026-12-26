@@ -1,7 +1,6 @@
 module
 public import DuplicateQuotient.Main
 
--- Future kernel dependency check; not executed by this script.
 #print axioms DuplicateQuotient.sum_over_constant_fibres
 #print axioms DuplicateQuotient.constant_fibre_card
 #print axioms DuplicateQuotient.continuous_chart_lift
@@ -10,6 +9,7 @@ public import DuplicateQuotient.Main
 #print axioms DuplicateQuotient.edge_mass_symmetry
 #print axioms DuplicateQuotient.coloured_edge_reciprocity
 #print axioms DuplicateQuotient.mh_flow_balance
+#print axioms DuplicateQuotient.mh_acceptance_flow
 #print axioms DuplicateQuotient.raw_nni_ratio
 #print axioms DuplicateQuotient.profile_choice_card
 #print axioms DuplicateQuotient.hypergeometric_fibre_identity

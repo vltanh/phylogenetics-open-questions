@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Source-reviewed draft. No compilation or kernel replay has been performed. -/
+/-! Binary histories, transition weights and weighted score histograms. -/
 
 -- BEGIN SHARED DEFINITIONS
 namespace CompleteHistory
@@ -60,7 +60,7 @@ def changes : (T : Tree) → Obs T → Ext T → ℕ
       different h.1 (rootState l o.1 h.2.1) +
       different h.1 (rootState r o.2 h.2.2)
 
-/-- A Boolean for each edge: endpoint disagreement, not a mutation-event count. -/
+/-- Each edge records whether its endpoints differ. -/
 def EdgeRecord : Tree → Type
   | .leaf => PUnit
   | .fork l r => (Bool × Bool) × EdgeRecord l × EdgeRecord r
@@ -183,6 +183,73 @@ def accuracy (p : ℝ) : ℕ → ℝ
 
 def root (p : ℝ) : ℝ :=
   (coeffA p + Real.sqrt ((coeffA p) ^ 2 + 4 * coeffB p)) / 2
+
+structure PriorHist where
+  negTwo : ℝ
+  negOne : ℝ
+  zero : ℝ
+  posOne : ℝ
+  posTwo : ℝ
+
+def PriorHist.negative (H : PriorHist) : ℝ := H.negTwo + H.negOne
+def PriorHist.positive (H : PriorHist) : ℝ := H.posOne + H.posTwo
+
+/-- The signs of the child cost gaps determine the gap at the parent. -/
+def priorCombine (t : ℝ) (L R : PriorHist) : PriorHist where
+  negTwo := L.negative * R.negative
+  negOne := L.negative * R.zero + L.zero * R.negative
+  zero := L.zero * R.zero +
+    t * (L.positive * R.negative + L.negative * R.positive)
+  posOne := L.positive * R.zero + L.zero * R.positive
+  posTwo := L.positive * R.positive
+
+/-- Leaf entries encode signs. Root cost differences at forks lie in [-2,2]. -/
+def priorHist (t : ℝ) : Tree → PriorHist
+  | .leaf => ⟨0, 1, 0, 1, 0⟩
+  | .fork l r => priorCombine t (priorHist t l) (priorHist t r)
+
+/-- q^(number of edges) times the weighted one-history MAP mass. -/
+def priorHistogramAccuracy (p alpha : ℝ) (T : Tree) : ℝ :=
+  if T = .leaf then 1 else
+    let t := p / (1 - p)
+    let H := priorHist t T
+    (1 - p) ^ edgeCount T *
+      (H.negTwo * max (alpha * t ^ 2) (1 - alpha) +
+       H.negOne * max (alpha * t) (1 - alpha) +
+       H.zero * max alpha (1 - alpha) +
+       H.posOne * max alpha ((1 - alpha) * t) +
+       H.posTwo * max alpha ((1 - alpha) * t ^ 2))
+
+def priorMass (p a : ℝ) (T : Tree) (o : Obs T) (h : Ext T) : ℝ :=
+  rawMass p T o h * (if rootState T o h then 1-a else a)
+
+def priorTable (t a : ℝ) (s u : RootSet) : ℝ :=
+  max (t ^ (outside s false + outside u false) * a)
+      (t ^ (outside s true + outside u true) * (1-a))
+
+def priorBest (p a : ℝ) : (T : Tree) → Obs T → ℝ
+  | .leaf, o => if rootState .leaf o PUnit.unit then 1-a else a
+  | .fork l r, o =>
+    let t := p/(1-p)
+    (1-p)^edgeCount (.fork l r) * (t^fitchScore l o.1 * t^fitchScore r o.2 *
+      priorTable t a (fitchSet l o.1) (fitchSet r o.2))
+
+def withParent (T : Tree) (o : Obs T) (b : Bool) : ℕ :=
+  fitchScore T o + outside (fitchSet T o) b
+
+def pairGain (a u : ℝ) := max 1 (max a (1-a) * (1+u))
+
+inductive Envelope (r : ℝ) : ℕ → ℝ → ℝ → Prop
+  | value {x : ℝ} (hx : 0 ≤ x) : Envelope r 0 x x
+  | relax {n m : ℕ} {x y : ℝ} (h : Envelope r n x y) (hn : n ≤ m) : Envelope r m x y
+  | add {n : ℕ} {x y z w : ℝ} (h : Envelope r n x y) (g : Envelope r n z w) :
+      Envelope r n (x+z) (y+w)
+  | best {n : ℕ} {x y z w : ℝ} (h : Envelope r n x y) (g : Envelope r n z w) :
+      Envelope r n (max x z) (max y w)
+  | times {n m : ℕ} {x y z w : ℝ} (h : Envelope r n x y) (g : Envelope r m z w) :
+      Envelope r (n+m) (x*z) (y*w)
+  | roundDown {n : ℕ} {x y z : ℝ} (h : Envelope r n x y) (lo : r*y ≤ z) (hi : z ≤ y) :
+      Envelope r (n+1) x z
 
 end
 end CompleteHistory

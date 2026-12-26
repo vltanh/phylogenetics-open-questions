@@ -11,16 +11,16 @@
 \newcommand{\T}{\mathcal T}
 \newcommand{\C}{\mathcal C}
 \title{Sharp error budgets for quartet reticulation signals}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\author{The-Anh Vu-Le\\\small Research prepared with OpenAI Codex}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Gene-tree estimation error can be confused with reticulation in methods based on quartet concordance factors. We give an exact sensitivity analysis for a single quartet when its unknown confusion matrix has conditional misclassification probability at most $\e$ in every true topology. For an observed probability vector with ordered entries $q_{(1)}\le q_{(2)}\le q_{(3)}$, the least such error budget permitting a true tree is $q_{(2)}-q_{(1)}$; for the cut-CF equality locus it is the smaller adjacent gap. We characterize every attainable observation from a specified interval of true minor-quartet probabilities and construct attaining stochastic channels. Coordinate uncertainty of radius $\eta$ reduces either sharp margin exactly to its positive part after subtracting $2\eta$. Every positive vector with distinct entries also has an explicit positive 4-cycle realization, so the tree/error ambiguity is attained inside the standard phylogenetic models. We also classify every stochastic channel preserving the tree or cut locus, including singular channels, give ten exact diagnostic probes, and prove sharp error cutoffs below which preservation forces symmetric errors. The result is a complete local error-region and channel-classification calculation, not an estimator of the error rate or a whole-network consistency theorem. The accompanying Lean proof scripts are reviewed drafts; they have not been compiled.
+Gene-tree estimation error can be confused with reticulation in methods based on quartet concordance factors. We give an exact sensitivity analysis for a single quartet when its unknown confusion matrix has conditional misclassification probability at most $\e$ in every true topology. For an observed probability vector with ordered entries $q_{(1)}\le q_{(2)}\le q_{(3)}$, the least such error budget permitting a true tree is $q_{(2)}-q_{(1)}$; for the cut-CF equality locus it is the smaller adjacent gap. We characterize every attainable observation from a specified interval of true minor-quartet probabilities and construct attaining stochastic channels. Coordinate uncertainty of radius $\eta$ reduces either sharp margin exactly to its positive part after subtracting $2\eta$. Every positive vector with distinct entries also has an explicit positive 4-cycle realization, so the tree/error ambiguity is attained inside the standard phylogenetic models. We also classify every stochastic channel preserving the tree or cut locus, including singular channels, give ten exact diagnostic probes, and prove sharp error cutoffs below which preservation forces symmetric errors. The result treats a single quartet. Estimating the error rate and proving whole-network consistency remain open.
 \end{abstract}
 
 \section{Question, model and scope}
-Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors, and determine exactly when symmetry is forced by universal preservation. The overall catalogue status is \textbf{Partial}; all mathematical results below are claims supported by reviewed proof-script drafts, with kernel validation pending.
+Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors, and determine exactly when symmetry is forced by universal preservation. The overall catalogue question remains open.
 
 Write $\D=\{p\in\mathbb R_{\ge0}^3:p_0+p_1+p_2=1\}$. A row-stochastic matrix $M$ represents the conditional probability of reporting topology $j$ when the true topology is $i$; thus
 \[
@@ -202,7 +202,7 @@ Necessity is immediate. For sufficiency the four parameter values used in Theore
 \end{proof}
 The Lean predicate indexes twelve probes by $(i,n)\in\{0,1,2\}\times\{0,1,2,3\}$ with $s=n/3$; the three copies at $n=0$ are the same vector $u$. The probes concern the closed loci defined above. Six probes have positive finite tree lengths; the remaining four are the star and three infinite-length limits. A returned boundary probe is labeled as such; it is not presented as a finite-positive parameter witness.
 
-\begin{corollary}[Universal safety at small error]\label{cor:symmetric}
+\begin{corollary}[Preservation at small error]\label{cor:symmetric}
 Suppose $M$ is row-stochastic and $M_{ii}\ge1-\e$ for every $i$.
 \begin{enumerate}
 \item If $0\le\e<2/3$, then $\T M\subseteq\T$ exactly when
@@ -235,7 +235,7 @@ Existing quartet error models already include retaining the true topology with o
 \section{Implementation, verification and remaining work}
 The exact-rational program \texttt{checks/error\_regions.py} returns the three fixed-topology thresholds, both overall margins, interval-feasibility witnesses including their full confusion matrices, box corrections and a 4-cycle witness when applicable. It takes a constant number of arithmetic operations per quartet. It expects population probabilities or a separately supplied coordinate uncertainty bound; its output is not a $p$-value. The exact-rational program \texttt{checks/classify\_channels.py} identifies every collapse or scalar-permutation representation and returns a failed probe when preservation fails, labeling its parameter as finite or boundary.
 
-Independent checks compare 7,644 interval instances with direct elimination of the one-variable survival inequalities, replay 3,681 explicit stochastic channels, verify 17,290 box relations, and replay 45 positive 4-cycle inverses. The preserver checker additionally tests 4,618 stochastic channels (1,438 singular), 228 parameterized family cases, 8,982 counterexample probes, and both cutoff examples. Exact rational row reduction verifies all 81 four-sample label patterns and all 27 spoke assignments used in the source proof. These are error-detection and algebraic-certificate checks, not replacements for kernel verification. Every numbered statement above has the following matching Lean declaration. The only trusted model input is the explicitly stated local CF law.
+The Lean model uses three resolved quartet topologies, the exact conditional channel law, and the explicit tree and four-cycle formulas. Each numbered result has a matching declaration.
 
 \begin{center}\small
 \begin{tabular}{@{}p{0.13\linewidth}p{0.80\linewidth}@{}}
@@ -255,11 +255,14 @@ Corollary 11 & \texttt{tree\_preserver\_small\_error\_iff}, \texttt{cut\_preserv
 Prop. 12 & \texttt{tree\_preserver\_cutoff\_sharp}, \texttt{cut\_preserver\_cutoff\_sharp}\\\bottomrule
 \end{tabular}
 \end{center}
-The Lean sources contain complete proof-script drafts and no proof admissions outside the separate Challenge statements. They are mathematically and statically reviewed, but Lean elaboration, kernel checking, Comparator and NanoDa have not been run. The paper's proofs are the intended formal proofs, including the explicit stochastic channel; no result is obtained by assuming its desired conclusion.
+Lean, NanoDa and verified Con-Ron accepted all 24 original targets.
+The standalone archive builds with \texttt{lake build} in the \texttt{lean} directory.
 
-This is a partial answer to \texttt{nanuq-plus.3}: it solves the local conditional-error-budget problem and the classification of all fixed locus-preserving stochastic channels exactly. Estimating defensible error budgets from sequences, allowing unresolved gene trees as a fourth output state, modeling missingness, enforcing a common whole-tree estimation mechanism, and propagating local sensitivity through full network reconstruction remain open. The original general question is not marked solved.
+Estimating error budgets from sequences, allowing unresolved gene trees, modeling
+missingness, and propagating local sensitivity through full-network reconstruction remain open.
 
-\paragraph{Acknowledgments and disclosure.} The user directed the question selection and requested parallel research and formal drafts. OpenAI Codex developed the arguments, implementation and manuscript; a separate coordinating agent reviewed the mathematics and source correspondence. No original-author endorsement or independent human review is claimed.
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical
+arguments, implementation and Lean formalization.
 
 \begin{thebibliography}{9}
 \bibitem{nanuqplus} E.~S.~Allman, H.~Ba\~nos, J.~A.~Rhodes and K.~Wicke. NANUQ$^+$: A divide-and-conquer approach to network estimation. \emph{Algorithms for Molecular Biology} 20, 14 (2025). \href{https://doi.org/10.1186/s13015-025-00274-w}{doi:10.1186/s13015-025-00274-w}.

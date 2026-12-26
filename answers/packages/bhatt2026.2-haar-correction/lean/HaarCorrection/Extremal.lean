@@ -47,7 +47,7 @@ theorem chain_multiply_le {f : ℕ → ℝ}
           mul_le_mul_of_nonneg_left ih (le_of_lt (hf _ (by omega)))
         _ ≤ f (a + b + 1) * chain f (a + b) :=
           mul_le_mul_of_nonneg_right hstep (le_of_lt hp)
-        _ = chain f (a + (b + 1)) := by rw [Nat.add_succ, chain]
+        _ = chain f (a + (b + 1)) := by simp only [← Nat.add_assoc, chain] <;> rfl
 
 theorem chain_multiply_strict {f : ℕ → ℝ}
     (hf : ∀ k, 1 ≤ k → 0 < f k)
@@ -64,7 +64,7 @@ theorem chain_multiply_strict {f : ℕ → ℝ}
       mul_le_mul_of_nonneg_left hle (le_of_lt (hf _ (by omega)))
     _ < f (a + j + 1) * chain f (a + j) :=
       mul_lt_mul_of_pos_right hlt (chain_pos hf _)
-    _ = chain f (a + (j + 1)) := by rw [Nat.add_succ, chain]
+    _ = chain f (a + (j + 1)) := by simp only [← Nat.add_assoc, chain] <;> rfl
 
 /-- The product version of the standard increasing-subtree-size extremum principle. -/
 theorem product_le_chain {f : ℕ → ℝ}
@@ -238,7 +238,7 @@ theorem chain_factor_formula (N : ℕ) :
       <;> ring
 
 theorem envelope_formula (N : ℕ) :
-    envelope N = (2 : ℝ) ^ N * mersenne N /
+    envelope N = (2 : ℝ) ^ N * HaarCorrection.mersenne N /
       ((Nat.factorial (N + 1) : ℝ) * (Nat.factorial N : ℝ)) := by
   rw [envelope, normalizer, chain_factor_formula]
   ring
@@ -285,8 +285,9 @@ theorem scaled_mersenne_lower (N : ℕ) :
       have hpow : 0 < (2 : ℝ) ^ N := by positivity
       have hmul := mul_le_mul_of_nonneg_left ih (show (0 : ℝ) ≤ 2 ^ (N + 1) by positivity)
       rw [triangle, show triangle N + N + 1 = triangle N + (N + 1) by omega,
-        pow_add, mersenne, pow_succ]
-      nlinarith [mul_nonneg (show (0 : ℝ) ≤ 2 ^ (N + 1) - 2 by linarith)
+        pow_add, mersenne]
+      rw [pow_succ (2:ℝ) N] at hmul htwo ⊢
+      nlinarith [mul_nonneg (show (0 : ℝ) ≤ 2 ^ N * 2 - 2 by linarith)
         (le_of_lt (mul_pos hpow hmp))]
 
 theorem envelope_explicit_lower (N : ℕ) :

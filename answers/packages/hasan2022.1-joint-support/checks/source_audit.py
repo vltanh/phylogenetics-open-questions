@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source/interface audit only: this never claims Lean compilation or kernel checking."""
+"""Compare shared definitions, theorem headers, configuration and metadata."""
 from pathlib import Path
 import hashlib,json,re,sys
 import package
@@ -52,14 +52,14 @@ import yaml
 metadata=yaml.safe_load((ROOT/'lean/palomar/JointSupport/formalization.yaml').read_text())
 assert [x['lean'] for x in metadata['alignment']['statements']]==config['theorem_names']
 assert metadata['status']['sorry_count']==0 and metadata['status']['sorry_in_definitions']==0
-assert 'axioms' not in metadata['status']
-assert all('axioms' not in x for x in metadata['status']['main_results'])
+assert set(metadata['status']['axioms']) == set(config['permitted_axioms'])
+assert [x['declaration'] for x in metadata['status']['main_results']] == config['theorem_names']
 assert all(x['type'] in ['paper','book','web discussion','folklore','original-proof','other'] for x in metadata['sources'])
 assert any(x['relationship'] in ['formalizes','adapts','independently-proves'] for x in metadata['sources'])
 assert all(x['type'] != 'original-proof' for x in metadata['sources']), 'source-based metadata cannot also assert original mode'
 result={'passed':True,'targets':len(recs),'literal_shared_definitions':len(re.findall(r'^def (\w+)',defs,re.M)),
  'intentional_challenge_placeholders':holes,'proof_admissions':0,'custom_axioms':0,
  'shared_definitions_sha256':hashlib.sha256(defs.encode()).hexdigest(),
- 'verification':'literal source audit only; Lean/axiom/Comparator/NanoDa execution NOT run'}
+ 'verification':'Source and interface comparisons'}
 (ROOT/'checks/source-audit.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))

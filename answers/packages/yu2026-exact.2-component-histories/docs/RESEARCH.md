@@ -1,0 +1,9 @@
+# Source and proof coverage
+
+Yu, Fuchs, Yu and Zhang define tree-component graphs in Section 2.1, pp. 387–388. Removing incoming arcs of reticulations gives one rooted component for each reticulation and one for the network root. The component graph preserves parallel arcs, and a stacked reticulation can form a singleton component. The conclusion on p. 399 asks whether the method can calculate distributions of coalescence histories. [Yu et al.](https://doi.org/10.1177/15578666251400786)
+
+The calculation keeps the configurations and attachment vertices of individual reticulate arcs. A single routing factor supplies both parent configurations from one incoming collection. The coefficients give unranked gene-tree topologies with merger-edge assignments and optional route marks, with event times integrated out. Earlier network coalescent methods sum compatible histories for topology probabilities, group states in ancestral configurations, and compute densities for dated gene trees. [Topology probabilities](https://doi.org/10.1371/journal.pgen.1002660) [Ancestral configurations](https://doi.org/10.1186/1471-2105-14-S15-S6) [Dated likelihood](https://doi.org/10.1073/pnas.1407950111)
+
+The finite checks cover closed-form tree and gall laws, normalization and composition of edge weights, correlated routed messages, and agreement with direct ungrouped elimination. The component assignment traverses a valid rooted DAG in parent order and rejects a disconnected cycle. The Star quotient example establishes unbounded expanded treewidth and the complexity bound concerns arithmetic circuits for a fixed network and locus.
+
+Lean verifies the one-edge forward equation, reticulation normalization, summation across one common configuration, and extraction of a polynomial coefficient for a prescribed marker. The manuscript gives the Kingman derivation, full graph and probability semantics, and the complexity analysis.

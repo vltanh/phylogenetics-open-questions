@@ -1,6 +1,6 @@
 import HaarCorrection.Main
 
--- To execute after a successful build. Not run in this draft.
+
 #print axioms HaarCorrection.forks_comb
 #print axioms HaarCorrection.forks_eq_zero
 #print axioms HaarCorrection.caterpillar_comb

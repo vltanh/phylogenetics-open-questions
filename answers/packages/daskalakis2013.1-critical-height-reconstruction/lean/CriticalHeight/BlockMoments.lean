@@ -5,54 +5,57 @@ open scoped BigOperators Classical
 
 namespace CriticalHeight
 
-theorem mean_prod_add {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (f : Ω → ℝ) (g : Σ → ℝ) :
+theorem mean_prod_add {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (f : Ω → ℝ) (g : Ξ → ℝ) :
     mean (Law.prod p q) (fun z => f z.1 + g z.2) = mean p f + mean q g := by
   rw [mean_add, mean_prod_left, mean_prod_right]
 
-theorem mean_prod_add_square {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (f : Ω → ℝ) (g : Σ → ℝ) :
+theorem mean_prod_add_square {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (f : Ω → ℝ) (g : Ξ → ℝ) :
     mean (Law.prod p q) (fun z => (f z.1 + g z.2) ^ 2) =
       mean p (fun x => f x ^ 2) + 2 * mean p f * mean q g + mean q (fun y => g y ^ 2) := by
-  have he : (fun z : Ω × Σ => (f z.1 + g z.2) ^ 2) =
+  have he : (fun z : Ω × Ξ => (f z.1 + g z.2) ^ 2) =
       (fun z => f z.1 ^ 2 + (f z.1 * g z.2) * 2 + g z.2 ^ 2) := by
     funext z
     ring
   rw [he]
-  simp only [mean_add, mean_mul_const, mean_prod, mean_prod_left, mean_prod_right]
+  simp only [mean_add, mean_mul_const, mean_prod p q f g,
+    mean_prod_left p q (fun x => f x ^ 2), mean_prod_right p q (fun y => g y ^ 2)]
   ring
 
-theorem mean_prod_add_fourth {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (f : Ω → ℝ) (g : Σ → ℝ)
+theorem mean_prod_add_fourth {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (f : Ω → ℝ) (g : Ξ → ℝ)
     (hf : mean p f = 0) (hg : mean q g = 0) :
     mean (Law.prod p q) (fun z => (f z.1 + g z.2) ^ 4) =
       mean p (fun x => f x ^ 4) +
         6 * mean p (fun x => f x ^ 2) * mean q (fun y => g y ^ 2) +
         mean q (fun y => g y ^ 4) := by
-  have he : (fun z : Ω × Σ => (f z.1 + g z.2) ^ 4) =
+  have he : (fun z : Ω × Ξ => (f z.1 + g z.2) ^ 4) =
       (fun z => f z.1 ^ 4 + (f z.1 ^ 3 * g z.2) * 4 +
         (f z.1 ^ 2 * g z.2 ^ 2) * 6 + (f z.1 * g z.2 ^ 3) * 4 + g z.2 ^ 4) := by
     funext z
     ring
   rw [he]
-  simp only [mean_add, mean_mul_const, mean_prod, mean_prod_left, mean_prod_right]
-  rw [hf, hg]
+  simp only [mean_add, mean_mul_const, mean_prod p q (fun x => f x ^ 3) g,
+    mean_prod p q (fun x => f x ^ 2) (fun y => g y ^ 2),
+    mean_prod p q f (fun y => g y ^ 3), mean_prod_left p q (fun x => f x ^ 4),
+    mean_prod_right p q (fun y => g y ^ 4), hf, hg]
   ring
 
-theorem mean_prod_add_cross {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (f u : Ω → ℝ) (g v : Σ → ℝ)
+theorem mean_prod_add_cross {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (f u : Ω → ℝ) (g v : Ξ → ℝ)
     (hf : mean p f = 0) (hu : mean p u = 0)
     (hg : mean q g = 0) (hv : mean q v = 0) :
     mean (Law.prod p q) (fun z => (f z.1 + g z.2) * (u z.1 + v z.2)) =
       mean p (fun x => f x * u x) + mean q (fun y => g y * v y) := by
-  have he : (fun z : Ω × Σ => (f z.1 + g z.2) * (u z.1 + v z.2)) =
+  have he : (fun z : Ω × Ξ => (f z.1 + g z.2) * (u z.1 + v z.2)) =
       (fun z => f z.1 * u z.1 + f z.1 * v z.2 + u z.1 * g z.2 + g z.2 * v z.2) := by
     funext z
     ring
   rw [he]
-  simp only [mean_add, mean_prod, mean_prod_left, mean_prod_right]
-  rw [hf, hu, hg, hv]
-  ring
+  simp only [mean_add, mean_prod p q f v, mean_prod p q u g,
+    mean_prod_left p q (fun x => f x * u x), mean_prod_right p q (fun y => g y * v y),
+    hf, hu, hg, hv, zero_mul, mul_zero, add_zero]
 
 /-- All seven block identities are derived by induction over actual independent
 site draws. No moment of a block is an assumption. -/
@@ -81,23 +84,28 @@ theorem independent_block_moments {Ω : Type*} [Fintype Ω]
   | cons b bs ih =>
       rcases ih with ⟨hml, hmr, hs2l, hs2r, hs4l, hs4r, hcross⟩
       simp only [blockLaw, blockSum, List.length_cons, Nat.cast_succ, Nat.cast_add, Nat.cast_one]
-      constructor
-      · rw [mean_prod_add, hl0, hml, zero_add]
-      constructor
-      · rw [mean_prod_add, hr0, hmr, zero_add]
-      constructor
-      · rw [mean_prod_add_square, hl2, hl0, hml, hs2l]
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · refine (mean_prod_add (site b) (blockLaw site bs) left (blockSum left bs.length)).trans ?_
+        rw [hl0, hml, zero_add]
+      · refine (mean_prod_add (site b) (blockLaw site bs) right (blockSum right bs.length)).trans ?_
+        rw [hr0, hmr, zero_add]
+      · refine (mean_prod_add_square (site b) (blockLaw site bs) left (blockSum left bs.length)).trans ?_
+        rw [hl2, hl0, hml, hs2l]
         ring
-      constructor
-      · rw [mean_prod_add_square, hr2, hr0, hmr, hs2r]
+      · refine (mean_prod_add_square (site b) (blockLaw site bs) right (blockSum right bs.length)).trans ?_
+        rw [hr2, hr0, hmr, hs2r]
         ring
-      constructor
-      · rw [mean_prod_add_fourth _ _ _ _ (hl0 b) hml, hl4, hl2, hs2l, hs4l]
+      · refine (mean_prod_add_fourth (site b) (blockLaw site bs) left (blockSum left bs.length)
+          (hl0 b) hml).trans ?_
+        rw [hl4, hl2, hs2l, hs4l]
         ring
-      constructor
-      · rw [mean_prod_add_fourth _ _ _ _ (hr0 b) hmr, hr4, hr2, hs2r, hs4r]
+      · refine (mean_prod_add_fourth (site b) (blockLaw site bs) right (blockSum right bs.length)
+          (hr0 b) hmr).trans ?_
+        rw [hr4, hr2, hs2r, hs4r]
         ring
-      · rw [mean_prod_add_cross _ _ _ _ _ _ (hl0 b) (hr0 b) hml hmr, hlr, hcross]
+      · refine (mean_prod_add_cross (site b) (blockLaw site bs) left right
+          (blockSum left bs.length) (blockSum right bs.length) (hl0 b) (hr0 b) hml hmr).trans ?_
+        rw [hlr, hcross]
         cases b <;> simp [sharedCount] <;> ring
 
 /-- The site assumptions above are discharged from stationary Markov kernels

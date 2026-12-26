@@ -1,0 +1,83 @@
+version: v0.4
+project:
+  name: Zero-length slicing constraints in one run of MSA
+  description: An exact required-slice extension to archived MSA under quasi-natural costs.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W32
+  - 92D20
+sources:
+- title: Zero-length slicing constraints in one run of MSA
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: Improving the divide-and-conquer approach to sum-of-pairs multiple sequence alignment
+  authors:
+  - Jens Stoye
+  - Sören W. Perrey
+  - Andreas W. M. Dress
+  type: article
+  id: doi:10.1016/S0893-9659(97)00013-X
+  location: Section 5, p. 70
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Cut-visit equivalence, active-box edge bounds, pair-face interval geometry, score decomposition,
+    and incumbent pruning.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: The Lean model uses a finite natural-valued score and mathematical paths. The
+    C adaptation of the archived MSA solver and its operational bounds are established in the
+    manuscript and checked on the compiled binary.
+review:
+  status: independently-verified
+  notes: The extracted archive is checked by Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: SlicedMSAChallenge
+  statements:
+  - source: Section 3, outgoing transitions are capped by the current box
+    lean: SlicedMSAChallenge.active_box_edge_cap
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Section 3, every retained path projects to the pair faces
+    lean: SlicedMSAChallenge.face_no_pruning
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Theorem 2, numerical scoring composes across cuts with boundary history
+    lean: SlicedMSAChallenge.score_preserves_boundary_mask
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Theorem 1, a nonnegative prefix score is bounded by the full path score
+    lean: SlicedMSAChallenge.prefix_cost_le
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Section 4, explicit gap opening correction in the charged mode fixture
+    lean: SlicedMSAChallenge.cross_cut_example
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Lemma 1, the box-edge and cut-visit path characterizations
+    lean: SlicedMSAChallenge.path_cut_equivalence
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Theorem 2, safe incumbent threshold and exact restricted minimum
+    lean: SlicedMSAChallenge.nonnegative_incumbent_is_safe
+    module: SlicedMSA.Solution
+    status: proved
+  - source: Section 3, the union of pair faces is an interval row by row
+    lean: SlicedMSAChallenge.face_row_interval
+    module: SlicedMSA.Solution
+    status: proved

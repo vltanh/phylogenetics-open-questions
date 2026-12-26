@@ -127,8 +127,7 @@ def main():
     assert direct_posterior(u, aligned)[0] == Q(169, 234)
     assert direct_posterior(u, split)[0] == Q(169, 225)
     counts["example_posteriors"] = ["169/234", "169/225"]
-    print(json.dumps({"result": "PASS", "checks": counts,
-                      "lean_compiled": False}, indent=2, sort_keys=True))
+    print(json.dumps({"result": "PASS", "checks": counts}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

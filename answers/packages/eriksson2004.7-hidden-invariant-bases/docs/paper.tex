@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\title{Exact polynomial invariants for the binary\\homogeneous tree model with hidden vertices}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two exact algorithms for the fully homogeneous binary model on a
+rooted tree with arbitrary partially observed vertices. The first gives a
+basis for the invariants of any prescribed homogeneous degree by pruning
+coefficient arrays and taking a nullspace. The second returns generators
+for the full ideal after eliminating linear dependencies before implicitization.
+The algorithms use one transition matrix across all edges, including those
+adjacent to hidden vertices.
+\end{abstract}
+
+\section{Model and prior work}
+
+Let $T$ be a finite rooted tree, let $O$ be a subset of its vertices,
+and let $a=(a_{00},a_{01},a_{10},a_{11})$ denote four independent
+parameters. Use Eriksson's Equation~(1) and the omitted constant for the
+uniform root \cite{eriksson}. The image of the coordinate for a pattern
+$\tau:O\to\{0,1\}$ is
+\[
+ P_\tau(a)=\sum_{\sigma:V(T)\to\{0,1\},\;\sigma|_O=\tau}
+         \prod_{u\to v\in E(T)} a_{\sigma(u),\sigma(v)}.
+\]
+Write $I_{T,O}=\ker(\C[p_\tau]\to\C[a],\ p_\tau\mapsto P_\tau)$.
+It is the ideal of all polynomial equalities on the complex model, or on
+its Zariski closure. This is the hidden-vertex formulation of Eriksson's
+question in Section~1, p.~150. The uniform root factor can instead be
+retained by replacing $P_\tau$ by $P_\tau/2$. The result below uses the
+algebraic relaxation with independent entries, as in the posing paper.
+
+Pachter and Sturmfels give the sum--product principle and a Newton-polytope vertex
+bound for the homogeneous hidden model \cite[\S5,
+Proposition~14]{pachter}. The bound concerns vertices of Newton
+polytopes. Here we use all coefficients to determine the kernel and
+remove linear dependencies before implicitization. Eriksson, Ranestad,
+Sturmfels and Sullivant later asked for linear and quadratic bases on
+trees of up to eight leaves \cite[Problem~5.11]{ag}; the degree-wise
+procedure covers any observation set, including that range.
+The generators of Allman and Rhodes \cite[Theorem~4]{allman} allow a
+separate transition matrix on each edge and arbitrary root parameters.
+The edge flattening minors remain valid after tying the matrices because
+the flattening factors through the binary edge state. The shared entries
+and uniform root introduce further equalities.
+
+\section{Exact degrees by pruning and linear algebra}
+
+For a vertex $u$ let $L_u(i)=0$ if $u\in O$ and $\tau(u)\ne i$,
+and $L_u(i)=1$ otherwise. In a reverse topological pass define
+\[
+ F_u(i)=L_u(i)\prod_{v\text{ child of }u}
+    \big(a_{i0}F_v(0)+a_{i1}F_v(1)\big).
+\]
+All operations can use finite arrays indexed by four nonnegative
+exponents. For empty products use one.
+
+\begin{theorem}\label{t:prune}
+For every rooted tree and observation set, $P_\tau=F_r(0)+F_r(1)$,
+where $r$ is the root. If $e=|E(T)|$, each $P_\tau$ has degree $e$
+and uses at most $\binom{e+3}{3}$ coefficients.
+\end{theorem}
+\begin{proof}
+For each fixed state of $u$, induction over the subtree expresses
+$F_u(i)$ as the sum over its compatible state assignments, with the
+edge weights of that subtree. Child subtrees have disjoint state
+assignments once $u$ is fixed, so their sums multiply. Summing both
+root states completes the calculation. Every complete labelling
+contributes one degree-$e$ monomial in four variables. The coefficient
+count follows from stars and bars.
+\end{proof}
+
+For a nonnegative degree $b$, index a matrix $M_b$ by the four-entry
+vectors of weight $eb$ in its rows and by the degree-$b$ monomials
+$m=p^\alpha$ in its columns. Set the column indexed by $m$ to the
+coefficient vector of $\prod_\tau P_\tau^{\alpha_\tau}$.
+
+\begin{theorem}\label{t:rank}
+The nullspace of $M_b$ gives every homogeneous degree-$b$ invariant.
+A rational nullspace basis is a basis over $\C$ as well. If $e>0$,
+an arbitrary polynomial is an invariant exactly when its homogeneous
+pieces belong to these nullspaces. The matrix has at most
+$\binom{eb+3}{3}$ rows and exactly $\binom{s+b-1}{b}$ columns for
+$s=2^{|O|}$.
+\end{theorem}
+\begin{proof}
+The coefficient vector of a polynomial's image is the corresponding
+linear combination of the columns. A matrix with rational entries
+has the same pivots over $\Q$ and $\C$. Distinct source degrees have
+distinct image degrees when $e>0$. The counts follow by enumerating
+weak compositions in four dimensions and then in $s$ dimensions.
+\end{proof}
+
+This procedure computes, for example, the complete quadratic vector
+space while keeping at most $\binom{2e+3}{3}$ target coordinates.
+Each pruning step uses only sums and polynomial products in the
+four parameters. With naive multiplication, each product takes at
+most $\binom{e+3}{3}^2$ coefficient operations for a pattern, and
+the number of products is linear in the number of vertices. The cost
+does not contain a separate exponential enumeration of hidden states.
+The observable monomial count can still be large.
+
+\section{A finite generating set}
+
+Compute the pivots of $M_1$ over $\Q$ and keep their observed
+variables $y_1,\ldots,y_r$ and images $Q_1,\ldots,Q_r$. For each
+discarded observed variable $p_\tau$ express its image as
+$P_\tau=\sum_i c_{\tau i}Q_i$. Form the graph ideal
+\[
+ J=(y_i-Q_i(a):1\le i\le r)\subseteq\Q[a,y].
+\]
+Take a Gr\"obner basis $G_J$ for a block order eliminating the
+four $a$ variables.
+
+\begin{theorem}\label{t:generators}
+The discarded-coordinate linear relations $p_\tau-\sum_i c_{\tau i}y_i$,
+together with the elements of $G_J$ involving only $y$, generate
+$I_{T,O}$ over $\C$. The number of variables in the graph computation
+is $r+4$, with $r\le\binom{e+3}{3}$.
+\end{theorem}
+\begin{proof}
+Quotienting by the given linear relations substitutes out each
+discarded variable, leaving a polynomial ring in $y$. The image map
+on this quotient sends $y_i$ to $Q_i$. Substitution identifies the
+quotient $\C[a,y]/J\C[a,y]$ with $\C[a]$, so the kernel on the
+remaining ring is $J\C[a,y]\cap\C[y]$. For an elimination order,
+division of a $y$-polynomial in the graph ideal can only use
+basis elements with leading monomials in $y$. Because all
+monomials involving an $a$ are larger, those elements belong to
+$\C[y]$. The rational Gr\"obner basis stays a Gr\"obner basis over
+$\C$, as its leading coefficients and reductions are unchanged.
+This proves the description. The rank bound follows from $M_1$.
+The graph step also handles the zero-edge case when affine constant
+relations may be needed.
+\end{proof}
+
+\paragraph{Examples.}
+For a hidden-root cherry with both leaves observed, the full ideal
+is $(p_{10}-p_{01})$. The three remaining image coordinates are the
+Gram entries of two vectors with two components. At the identity
+matrix their Jacobian has rank three, proving algebraic independence.
+For a hidden-root four-leaf star, identify patterns with the same
+number $j$ of ones and write their coordinates $z_j$. The remaining
+ideal is the principal ideal of the Hankel cubic
+$\det((z_{i+j})_{0\le i,j\le 2})$.
+Indeed $z_j=a_{00}^{4-j}a_{01}^j+a_{10}^{4-j}a_{11}^j$
+gives a sum of two rank-one Hankel matrices. The determinant is
+linear in $z_4$ with irreducible coefficient $z_0z_2-z_1^2$,
+which does not divide the constant term (set $z_0=1,z_1=z_2=0$).
+It is therefore irreducible. The Jacobian of $z_0,z_1,z_3,z_4$
+at the identity has rank four, so the image ideal has height one
+and equals the principal ideal of the determinant. Equivalently, the
+coordinates range over sums of two points on the cone over the rational
+normal quartic. The two secant coefficients can be absorbed into the
+complex fourth roots rescaling the two vectors. The ideal is the
+classical Hankel ideal of that secant variety \cite[Section~1]{raicu}.
+
+The complete algorithm yields a finite generating set for every
+input tree. Its elimination step retains the possible high cost
+of general Gr\"obner computation. The degree-wise procedure can
+be used independently when only low-degree invariants are required.
+The coefficient check compares pruning with exhaustive assignments
+on rooted trees with different observed subsets and recovers the example
+ideals. For the balanced binary quartet with only leaves observed,
+a modular rank certificate verifies the nullspace calculation before
+discarding the linear dependencies.
+
+\paragraph{Credit.}
+Nicholas Eriksson posed the question and defined the homogeneous model.
+The-Anh Vu-Le directed the study.
+
+\begin{thebibliography}{9}
+\bibitem{eriksson}
+N. Eriksson. Toric ideals of homogeneous phylogenetic models.
+ISSAC 2004, pp.~149--154.
+\href{https://doi.org/10.1145/1005285.1005308}{doi:10.1145/1005285.1005308}.
+\bibitem{pachter}
+L. Pachter and B. Sturmfels. Tropical geometry of statistical models.
+\emph{PNAS} 101 (2004), 16132--16137.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC528960/}{Author article}.
+\bibitem{ag}
+N. Eriksson, K. Ranestad, B. Sturmfels and S. Sullivant.
+Phylogenetic algebraic geometry.
+\href{https://www.nickeriksson.com/pdf/phylogeneticAG.pdf}{Author copy}, p.~14.
+\bibitem{allman}
+E. S. Allman and J. A. Rhodes. Phylogenetic ideals and varieties for
+the general Markov model. \emph{Advances in Applied Mathematics}
+40 (2008), 127--148.
+\href{https://arxiv.org/abs/math/0410604}{arXiv:math/0410604}.
+\bibitem{raicu}
+C. Raicu. $3\times3$ minors of catalecticants.
+\emph{Mathematical Research Letters} 20:745--756, 2013.
+\href{https://doi.org/10.4310/MRL.2013.v20.n4.a10}{DOI}.
+
+\end{thebibliography}
+\end{document}

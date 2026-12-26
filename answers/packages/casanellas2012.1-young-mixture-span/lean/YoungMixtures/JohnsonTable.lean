@@ -1,4 +1,5 @@
 import YoungMixtures.JohnsonPairs
+import YoungMixtures.JohnsonStates
 
 noncomputable section
 open scoped BigOperators Classical
@@ -74,7 +75,8 @@ def orbital {α K : Type} [Fintype α] [Zero K] [One K]
 theorem orbital_invariant {α K : Type} [Fintype α] [Zero K] [One K] (r : Fin 3) :
     MatrixInvariant group (orbital (α := α) (K := K) r) := by
   rintro g ⟨σ,rfl⟩ a b
-  simp [orbital]
+  change orbital r (statePerm σ a) (statePerm σ b) = orbital r a b
+  simp only [orbital, overlap_statePerm]
 
 def starColumn {K : Type} [CommSemiring K] (q : ℕ) (t : Fin 27) :
     Tensor (JState q) (Fin 3) K :=
@@ -118,19 +120,68 @@ def mixedCounts : Fin 16 → Fin 27 → ℕ :=
   ![1, 1, 0, 1, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   ![0, 2, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
 
+private def internalPairs : Fin 15 → State (Fin 6) :=
+  ![baseEdge 0 1 (by decide), baseEdge 0 2 (by decide), baseEdge 0 3 (by decide),
+    baseEdge 0 4 (by decide), baseEdge 0 5 (by decide), baseEdge 1 2 (by decide),
+    baseEdge 1 3 (by decide), baseEdge 1 4 (by decide), baseEdge 1 5 (by decide),
+    baseEdge 2 3 (by decide), baseEdge 2 4 (by decide), baseEdge 2 5 (by decide),
+    baseEdge 3 4 (by decide), baseEdge 3 5 (by decide), baseEdge 4 5 (by decide)]
+
+private def internalCodes : Fin 15 → ℕ :=
+  ![3, 5, 9, 17, 33, 6, 10, 18, 34, 12, 20, 36, 24, 40, 48]
+
+private theorem internalPairs_code (i : Fin 15) :
+    (∑ a ∈ (internalPairs i).val, 2^a.val) = internalCodes i := by
+  fin_cases i <;> norm_num [internalPairs, internalCodes, baseEdge,
+    Finset.sum_insert, Finset.sum_singleton]
+
+private theorem internalCodes_injective : Function.Injective internalCodes := by decide
+
+private def internalPairEquiv : Fin 15 ≃ State (Fin 6) := by
+  apply Equiv.ofBijective internalPairs
+  apply (Fintype.bijective_iff_injective_and_card _).mpr
+  constructor
+  · intro i j h
+    apply internalCodes_injective
+    rw [← internalPairs_code i, ← internalPairs_code j, h]
+  · norm_num [card_state, Nat.choose]
+
+private def overlapCount (a b : State (Fin 6)) : ℕ :=
+  ∑ i : Fin 6, if i ∈ a.val ∧ i ∈ b.val then 1 else 0
+
+private theorem overlapCount_eq (a b : State (Fin 6)) :
+    overlapCount a b = (overlap a b).val := by
+  simp only [overlapCount, Finset.sum_boole, overlap, Nat.cast_id]
+  apply congrArg Finset.card
+  ext i
+  simp
+
+private theorem internalCounts_check :
+    ∀ (r : Fin 16) (t : Fin 27),
+      (∑ j : Fin 15, ∏ i : Fin 3,
+        if overlapCount (internalPairs j) (baseRepresentative r i) = (columns t i).val
+        then (1 : ℕ) else 0) = internalCounts r t := by decide +kernel
+
 /-- These finite sums enumerate actual pairs among six ground symbols. -/
-set_option maxHeartbeats 0 in
 theorem internalCounts_exact (r : Fin 16) (t : Fin 27) :
     (∑ h : State (Fin 6), ∏ i, orbital (K := ℕ) (columns t i) h
       (baseRepresentative r i)) = internalCounts r t := by
-  fin_cases r <;> fin_cases t <;> decide
+  rw [← Equiv.sum_comp internalPairEquiv]
+  change (∑ j : Fin 15, ∏ i, orbital (K := ℕ) (columns t i) (internalPairs j)
+    (baseRepresentative r i)) = _
+  simpa only [orbital, overlapCount_eq, Fin.ext_iff] using internalCounts_check r t
 
-set_option maxHeartbeats 0 in
+private theorem mixedCounts_check :
+    ∀ (r : Fin 16) (t : Fin 27),
+      (∑ a : Fin 6, ∏ i : Fin 3,
+        if (if a ∈ (baseRepresentative r i).val then (1 : Fin 3) else 0) = columns t i
+        then (1 : ℕ) else 0) = mixedCounts r t := by decide +kernel
+
 theorem mixedCounts_exact (r : Fin 16) (t : Fin 27) :
     (∑ a : Fin 6, ∏ i : Fin 3,
       if (if a ∈ (baseRepresentative r i).val then (1 : Fin 3) else 0) = columns t i
-      then (1 : ℕ) else 0) = mixedCounts r t := by
-  fin_cases r <;> fin_cases t <;> decide
+      then (1 : ℕ) else 0) = mixedCounts r t :=
+  mixedCounts_check r t
 
 theorem outside_product {K : Type} [CommSemiring K] (t : Fin 27) :
     (∏ i : Fin 3, if (0 : Fin 3) = columns t i then (1 : K) else 0) =
@@ -159,8 +210,23 @@ theorem starColumn_nat_representative (q : ℕ) (r : Fin 16) (t : Fin 27) :
   rw [hin,Fintype.sum_prod_type]
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,
     outside_product,card_state]
-  rw [← Finset.mul_sum,mixedCounts_exact]
-  omega
+  have hm : (∑ a : Fin 6, ∑ _b : Fin q, ∏ i : Fin 3,
+      if (if a ∈ (baseRepresentative r i).val then (1 : Fin 3) else 0) = columns t i
+      then (1 : ℕ) else 0) = q * mixedCounts r t := by
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [← Finset.mul_sum, mixedCounts_exact]
+    rfl
+  change internalCounts r t + (_ + q.choose 2 * (if t = 0 then 1 else 0)) = _
+  rw [← hm]
+  rw [Nat.add_assoc]
+  apply congrArg (fun n : ℕ => internalCounts r t + (n + q.choose 2 * (if t = 0 then 1 else 0)))
+  apply Finset.sum_congr rfl
+  intro a _
+  apply Finset.sum_congr rfl
+  intro b _
+  apply Finset.prod_congr rfl
+  intro i _
+  by_cases h : a ∈ (baseRepresentative r i).val <;> simp [h]
 
 /-- The orbital star matrix is a quadratic polynomial in the number of extra symbols. -/
 def table {K : Type} [Field K] (z : K) : Matrix (Fin 16) (Fin 27) K :=
@@ -170,7 +236,13 @@ def table {K : Type} [Field K] (z : K) : Matrix (Fin 16) (Fin 27) K :=
 theorem starColumn_cast {K : Type} [CommSemiring K] (q : ℕ) (t : Fin 27)
     (x : Fin 3 → JState q) :
     starColumn (K := K) q t x = (starColumn (K := ℕ) q t x : K) := by
-  simp [starColumn,orbital]
+  unfold starColumn orbital
+  push_cast
+  apply Finset.sum_congr rfl
+  intro h _
+  apply Finset.prod_congr rfl
+  intro i _
+  split_ifs <;> simp
 
 theorem starColumn_representative {K : Type} [Field K] [CharZero K]
     (q : ℕ) (r : Fin 16) (t : Fin 27) :
@@ -178,7 +250,6 @@ theorem starColumn_representative {K : Type} [Field K] [CharZero K]
   rw [starColumn_cast,starColumn_nat_representative]
   push_cast
   simp only [cast_choose_two,table]
-  split_ifs <;> simp
 
 theorem weights_total {K : Type} [Ring K] : (∑ r, (weights r : K)) = 0 := by
   norm_num [weights,Fin.sum_univ_succ]

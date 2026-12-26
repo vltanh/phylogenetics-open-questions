@@ -1,0 +1,6 @@
+# Sources
+
+- Cao, Shen and Gong, pp. 5705–5707, define continuous pairwise sources, the exact case of Swing, and the stage-zero search. Example 1 gives the match, mismatch and indel scores. Algorithm 1 specifies selecting and removing pairs, and Section 5 discusses a single pair for a full-height beam. Section 4 and the complexity discussion preserve selected beams as recursive cuts and merge columns. [Original BTA paper](https://doi.org/10.1109/ICMLC.2005.1527954)
+- Cao, Xiao and Peng, Sections 2.1 to 2.3, collect source pairs randomly and identify opposite orders of start coordinates as a conflict. Sections 3 and 4 describe beam-weight-guided selection and comparison of alignments by beam area. [DC-BTA assessment paper](https://doi.org/10.4028/www.scientific.net/KEM.439-440.35)
+- The abstract of Cao and Xiao's implementation paper describes recursive cuts and a Huffman-tree refinement. The witness concerns the fixed-cut procedure defined in the 2005 paper. [Implementation abstract](https://doi.org/10.1109/ICCMS.2010.26)
+- Morgenstern, Dress and Werner, Section 4, give the order-consistency condition for segment-based alignment. [DIALIGN paper](https://doi.org/10.1073/pnas.93.22.12098)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Exact quadratic inverse for the prescribed positive six-component BROOQS model.
+"""Exact rational inverse for the prescribed positive six-component BROOQS model.
 
 The F construction enumerates the 15 quartets independently of the contrast
-formulas. Exact rational/quadratic-algebraic arithmetic uses SymPy.
+formulas. Exact rational arithmetic uses SymPy.
 """
 from functools import lru_cache
 from itertools import combinations
@@ -66,7 +66,7 @@ def formula(g, x1, x2, x3, x4):
     return {k: sp.factor(v) for k,v in {"A":A,"B":B,"C":C,"D":D,"E":E,"J":J,"G":G,"H":H,"I":I}.items()}
 
 def recover(F):
-    """Recognize exact model membership in this orientation; at most one result."""
+    """Recognize exact model membership in this orientation. At most one result."""
     F = sp.Matrix(F)
     if F.shape != (6, 6) or F != F.T or any(F[i, i] != 0 for i in range(6)):
         raise ValueError("Expected a symmetric 6x6 zero-diagonal matrix")
@@ -75,36 +75,37 @@ def recover(F):
     c = contrasts(F)
     if c["E"] != 0 or any(not positive(c[k]) for k in "ABCDJGHI"):
         return []
-    R, S = c["J"] / c["D"], c["C"] / c["G"]
-    aa = sp.factor((R + 3)*(S + 3))
-    bb = sp.factor(12*(R + S + 6) - (R - 5)*(S - 5))
-    disc = sp.factor(bb*bb - 576*aa)
-    if disc.is_negative:
+    candidate = rational_candidate(c)
+    if candidate is None:
         return []
-    if disc.is_nonnegative is None:
-        raise ValueError("Unable to certify discriminant sign")
-    results = []
-    for t in [(-bb + sp.sqrt(disc))/(2*aa), (-bb - sp.sqrt(disc))/(2*aa)]:
-        u = sp.simplify(((R+3)*t+12)/(R-5))
-        v = sp.simplify(((S+3)*t+12)/(S-5))
-        if not all(positive(z) for z in (u, 1-u, v, 1-v)):
-            continue
-        x1 = sp.simplify((c["I"]/c["D"]-5-12/u)/(c["I"]/c["D"]+3))
-        x4 = sp.simplify((c["A"]/c["G"]-5-12/v)/(c["A"]/c["G"]+3))
-        if not all(positive(z) for z in (x1, 1-x1, x4, 1-x4)):
-            continue
-        g = sp.simplify(3*c["D"]/(u*(1-x1)*(1-v)))
-        h = sp.simplify(3*c["G"]/(v*(1-u)*(1-x4)))
-        if not positive(g) or not positive(1-g) or sp.simplify(g+h-1) != 0:
-            continue
-        candidate = (g, x1, u, v, x4)
-        M = forward(*candidate)
-        if all(sp.simplify(F[i,j]-M[i,j]) == 0
-               for i in range(6) for j in range(i+1,6)):
-            if not any(all(sp.simplify(a-b) == 0 for a,b in zip(candidate,old))
-                       for old in results):
-                results.append(candidate)
-    return results
+    M = forward(*candidate)
+    return [candidate] if M == F else []
+
+def rational_candidate(c):
+    """Solve the contrast equations using the sum of the inheritance weights."""
+    A, C, D, J, G, I = (c[name] for name in "ACDJGI")
+    if not all(z > 0 for z in (A,C,D,J,G,I)):
+        return None
+    left, k = 4*D/(I+3*D), 4*D/(J+3*D)
+    right, l = 4*G/(A+3*G), 4*G/(C+3*G)
+    if any(5*z >= 1 for z in (left,k,right,l)):
+        return None
+    L, R = D/(left*k), G/(right*l)
+    a, b = L*(3-10*k+8*k*l)/(5*(1-2*l)), R*(3-10*l+8*l*k)/(5*(1-2*k))
+    c1, d1 = 1-2*k, 1-2*l
+    determinant = a*c1 + b*d1
+    total = 1-2*(L*k+R*l)/5
+    s = (c1*total + b*(k-l))/determinant
+    t = (d1*total - a*(k-l))/determinant
+    if not (0 < 5*s < 1 and 0 < 5*t < 1):
+        return None
+    u, v = 3*s/(1-2*s), 3*t/(1-2*t)
+    g, h = L*s*(1-2*s), R*t*(1-2*t)
+    x1, x4 = 1-left/s, 1-right/t
+    if not (0 < x1 < 1 and 0 < x4 < 1 and g+h == 1):
+        return None
+    return g, x1, u, v, x4
+
 
 def main():
     data = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else json.load(sys.stdin)
@@ -118,8 +119,7 @@ def main():
     print(json.dumps({
         "status": "valid" if len(result) == 1 else "outside_exact_positive_six_cycle_image",
         "solutions": [[str(x) for x in row] for row in result],
-        "arithmetic": "exact rational and quadratic algebraic",
-        "Lean_compiled": False
+        "arithmetic": "exact rational"
     }, indent=2))
 
 if __name__ == "__main__":

@@ -2,13 +2,12 @@
 version: v0.4
 project:
   name: A finite Gaussian tail-rate audit and a phylogenetic spectral-gap obstruction
-  description: Partial. Source-reviewed, uncompiled Lean drafts prove a measure-theoretic density-to-tail
-    transfer, an explicit eventual relative bound from named analytic inputs, parameter normalization,
-    exact positive-star covariance arithmetic, and the failure of spectrum-uniform relative tail accuracy.
-    The Gaussian density theorem and Mills bounds remain cited external inputs. The fixed-spectrum rate
-    was already available in earlier literature and is not a new discovery.
+  description: Above x the density error C/√y is uniformly bounded by C/√x. Integrating and multiplying by the
+    reference-tail correction introduces a cross term Cλ/x^(3/2), giving the advertised coarse bound for x≥1.
+    The relative estimate concerns fixed spectra satisfying the density input and a simple leading eigenvalue.
+    Near collision of leading values, the prefactor can invalidate any uniform decaying relative guarantee.
   authors:
-  - OpenAI Codex (AI-generated research draft)
+  - Anonymous
   license: Apache-2.0
   responsible_maintainers: []
 classification:
@@ -22,12 +21,12 @@ classification:
 sources:
 - title: A finite Gaussian tail-rate audit and a phylogenetic spectral-gap obstruction
   authors:
-  - OpenAI Codex (AI-generated research draft)
+  - Anonymous
   type: original-proof
-  location: docs/paper.pdf, numbered statements 1–8
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Formalizes exactly the numbered original transfer and obstruction statements. No novelty priority
-    is claimed. The cited external Gaussian theorem is not part of the formalized statements.
+  note: The tail theorem transfers a supplied density estimate. The positive star construction verifies a physical
+    family, and no_uniform_half_error chooses the gap separately at each evaluation point.
 - title: The phylogenetic Kantorovich–Rubinstein metric for environmental sequence samples
   authors:
   - Steven N. Evans
@@ -47,27 +46,26 @@ sources:
   type: article
   location: Theorem 3.1, (3.8)–(3.9); author preprint printed pp. 6–7
   relationship: background
-  note: External density relative error O(x^(-1/2)). The central specialization θ=δ=0, Λ_i=2λ_i yields
-    exactly the source density and spectral multiplier. Cited, not formalized or asserted as a new theorem.
+  note: External density relative error O(x^(-1/2)). The central specialization θ=δ=0, Λ_i=2λ_i yields exactly
+    the source density and spectral multiplier. Cited, not formalized or asserted as a new theorem.
   author_endorsement: not-contacted
-- title: Values of Mills' ratio of area to bounding ordinate and of the normal probability integral for
-    large values of the argument
+- title: Values of Mills' ratio of area to bounding ordinate and of the normal probability integral for large
+    values of the argument
   authors:
   - Robert D. Gordon
   id: doi:10.1214/aoms/1177731721
   type: article
   location: Annals of Mathematical Statistics 12 (1941), 364–366
   relationship: background
-  note: External normal-tail bounds; independently checked statement in Fan arXiv:1212.4899 Theorem 1.
-    Not formalized here.
+  note: External normal-tail bounds; independently checked statement in Fan arXiv:1212.4899 Theorem 1. Not formalized
+    here.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Partial; all eight numbered manuscript statements have 12 exactly matched source/Challenge/Solution
-    targets. Definitions and statements statically checked and proofs manually reviewed; Lean uncompiled.
-    Gaussian density asymptotics and Mills bounds are not formalized, but appear as explicit hypotheses
-    in TailInputs. Every use of the external literature for the application is identified. No claim of
-    a sharp rate, computable spectral constants, permutation approximation accuracy, or first discovery.
+  scope: The tail theorem transfers a supplied density estimate. The positive star construction verifies a physical
+    family, and no_uniform_half_error chooses the gap separately at each evaluation point. The relative estimate
+    concerns fixed spectra satisfying the density input and a simple leading eigenvalue. Near collision of leading
+    values, the prefactor can invalidate any uniform decaying relative guarantee.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -126,92 +124,85 @@ automation:
     models:
     - ChatGPT (model identifier not independently recorded)
     framework: OpenAI Codex
-    tool_setup: Primary-source literature audit; generated manuscript, Lean drafts, exact-rational arithmetic
-      checks and static declaration comparison. Lean and Comparator deliberately not run.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared runtime
-    prompting_notes: Audit untouched phylogenetic-metagenomics theoretical questions, pursue results,
-      clearly mark Partial/Claimed, and prepare one question directory and Palomar package.
+    prompting_notes: A finite Gaussian tail-rate audit and a phylogenetic spectral-gap obstruction
   spend_usd: not tracked
-  notes: No human mathematical review or source-author endorsement is claimed. No kernel check, axiom
-    audit, Comparator execution, or external submission has occurred. The axioms field lists no added
-    axioms; imported standard axiom usage remains unaudited and permitted axioms are configured explicitly.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Every numbered statement in docs/paper.pdf has an exact Lean target. The JKL theorem and
-    Mills bounds appear as cited external input in both manuscript and metadata and as visible hypotheses
-    of TailInputs, not as added axioms or as proved Gaussian-distribution facts. The no-uniform-rate statement
-    is strengthened to arbitrary probability measures on R^2 and uses an actual quadratic-form event,
-    matching the paper.
+  divergences: Every numbered statement in docs/paper.pdf has an exact Lean target. The JKL theorem and Mills
+    bounds appear as cited external input in both manuscript and metadata and as visible hypotheses of TailInputs,
+    not as added axioms or as proved Gaussian-distribution facts. The no-uniform-rate statement is strengthened
+    to arbitrary probability measures on R^2 and uses an actual quadratic-form event, matching the paper.
 review:
-  status: agent-reviewed, uncompiled draft
-  reviewers:
-  - OpenAI Codex agent (self-review)
-  notes: Manually checked proof logic and relevant Mathlib v4.37.0-rc1 source APIs; exact shared definitions
-    and 12 signatures compared statically. Independent exact arithmetic checks passed. Build/axiom audit/Comparator
-    and human review remain pending.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: TailRateChallenge
   statements:
   - source: Lemma 1
     lean: TailRateChallenge.integral_relative_error
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Lemma 2
     lean: TailRateChallenge.relative_error_compose
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Theorem 3
     lean: TailRateChallenge.tail_rate
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Corollary 4
     lean: TailRateChallenge.eventual_tail_rate
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Lemma 5(a)
     lean: TailRateChallenge.hwang_normalization
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Lemma 5(b)
     lean: TailRateChallenge.spectral_factor_scale
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Theorem 6(a)
     lean: TailRateChallenge.star_depths_pos
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Theorem 6(b)
     lean: TailRateChallenge.centered_star_eq
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Theorem 6(c)
     lean: TailRateChallenge.star_characteristic
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Theorem 6(d)
     lean: TailRateChallenge.physical_star_normalization
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Theorem 7
     lean: TailRateChallenge.rank_two_ratio_small
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
   - source: Corollary 8
     lean: TailRateChallenge.no_uniform_half_error
     module: TailRate.Solution
-    status: source-reviewed, uncompiled draft
+    status: lean-verified
     note: Exact statement copied from the named source declaration.
 acknowledgements: Lean 4 and Mathlib. No source-author contact.

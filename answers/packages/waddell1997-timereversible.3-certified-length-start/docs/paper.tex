@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Certified branch-length starts from unequal-rate reversible distances}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Waddell and Steel proposed fitting unequal-rate reversible
+distances to obtain initial branch lengths for maximum likelihood.
+We give a nonnegative weighted least-squares initializer on a
+fixed topology with a known stationary distribution and site-rate
+law. An observed spectral margin identifies sample pairs for
+which the rate correction has a finite error bound. Retained
+pairs suffice whenever their path incidence matrix has full
+column rank. We obtain simultaneous finite-sample error bars
+in expected events per site. The alternative based on imputing
+ancestral states by parsimony can underestimate every edge
+even at the population level under an unequal-rate
+Jukes--Cantor model.
+\end{abstract}
+
+\section{Initialization and the common-rate model}
+Waddell and Steel \cite[p.~411]{ws} propose weighted
+least squares (WLS) on their Eq.~(2) distances, or applying
+the same inverse rate transform to transition tables estimated
+edge by edge using generalized parsimony. The proposal is
+about a starting vector before the first likelihood iteration.
+They report implementing the distance in PAUP*.
+The PAUP* command reference \cite[\texttt{DSET} and
+\texttt{LSET}]{paup} documents gamma-corrected GTR distances,
+an all-sites length convention and WLS for distance analyses.
+It also documents least-squares and Rogers--Swofford options
+for likelihood starts. Its description of the internal
+least-squares option leaves the exact distance used there
+unspecified. Adachi and Hasegawa \cite[\S3.2.5]{molphy}
+give an explicit distance/OLS initializer for likelihood
+in MOLPHY. Rogers and Swofford \cite[pp.~78--82]{rs}
+use selected parsimony reconstructions to initialize
+branch lengths. The implementation exercises below fit
+the specific shared unequal-rate distance with a stated
+sample bound.
+
+Work on a fixed unrooted tree on at least three leaves.
+Suppress degree-two vertices and denote its nonnegative
+length vector by $\ell$. The same stationary reversible
+generator $Q$ is used on all edges. Write $\pi$ for its
+positive stationary distribution, $\Pi=\operatorname{diag}(\pi)$,
+and normalize $-\operatorname{tr}(\Pi Q)=1$.
+At each independent site, draw $R\ge0$ with known law
+and $\mathbb E R=1$. The value of $R$ is shared across
+the whole tree at that site. Put $p_0=\Pr(R=0)$,
+$M(x)=\mathbb E e^{Rx}$ for $x\le0$, and $g=M^{-1}$
+on $(p_0,1]$. Branch lengths are expected state changes
+per site averaged over the full site population.
+
+For leaves $i,j$ at path length $d_{ij}$,
+conditional on $R=r$, reversibility and the semigroup
+property give joint table $\Pi e^{rQd_{ij}}$. Integrating
+gives $F_{ij}=\Pi M(Qd_{ij})$. This is the population
+identity used in Appendix 2 of Waddell and Steel.
+The mixture must follow the product of the conditional
+transitions, since the same $R$ is used on both
+segments. For example in a nonconstant rate mixture,
+$\mathbb E e^{2Rx}-(\mathbb E e^{Rx})^2$ is the positive
+variance of $e^{Rx}$ for $x<0$.
+The symmetric matrix
+$S=\Pi^{-1/2}F_{ij}\Pi^{-1/2}$ has stationary
+eigenvector $v=\sqrt\pi$ of length one and eigenvalue
+one. The corrected distance is
+$-\operatorname{tr}(\Pi g(S))=d_{ij}$ by generator
+normalization and $\mathbb E R=1$. This remains valid
+across finite state counts with the common model
+\cite[\S2]{steel}.
+
+\section{An observed spectral guard and a distance bound}
+Let $B$ have orthonormal columns spanning $v^\perp$.
+Put $Z=B^\top S B$, $H=B^\top\Pi B$. Since $g(1)=0$,
+$d_{ij}=-\operatorname{tr}(H g(Z))$. Let $\widehat F$ be
+the pairwise frequency matrix and use its symmetric part
+$\widehat F^\#$. Compress it in the same way to
+$\widehat Z=B^\top\Pi^{-1/2}\widehat F^\#\Pi^{-1/2}B$.
+With frequency radius $b$, assume
+$\|\widehat F-F_{ij}\|_F\le b$ and set
+$\eta=b/\pi_{\min}$. Then $\|\widehat Z-Z\|_F\le\eta$
+by symmetrization, orthogonal compression and scaling.
+
+Use the empirical lower bound
+\[
+ a=\min\{1,\lambda_{\min}(\widehat Z)-\eta\}
+\]
+or increase $a$ with a separately known model lower
+bound on $\lambda_{\min}(Z)$. If $a\le p_0$, leave the
+pair out of the fit. Otherwise clip the eigenvalues of
+$\widehat Z$ to $[a,1]$ to form $\widetilde Z$.
+This procedure fixes the stationary direction and
+keeps the remaining eigenvalues away from the lower
+limit of the inverse.
+
+\begin{theorem}\label{t:spectral}
+For each accepted pair, put $\widehat d=-\operatorname{tr}
+(H g(\widetilde Z))$ and
+$\kappa(a)=1/M'(g(a))$. Then
+\[
+          |\widehat d-d_{ij}|
+             \le \|H\|_F\,\kappa(a)\, b/\pi_{\min}.
+\]
+The bound also applies to repeated eigenvalues.
+\end{theorem}
+\begin{proof}
+The spectral norm is at most the Frobenius norm,
+so the smallest eigenvalue variational bound gives
+$Z\succeq aI$. The true spectrum also lies at most
+one. Clipping is orthogonal projection in the Frobenius
+metric onto the closed convex set $aI\preceq C\preceq I$.
+To see this, diagonalize $\widehat Z$, and note that
+the diagonal of any feasible $C$ in that basis has
+entries in $[a,1]$. Their scalar projections minimize
+the diagonal loss, and taking all off-diagonals zero
+minimizes the remaining loss. Thus
+$\|\widetilde Z-Z\|_F\le\eta$.
+
+The scalar derivative $g'(y)=1/M'(g(y))$ is positive
+and maximal over this interval at $a$, because $M'$
+is increasing. Differentiation from the left at zero
+uses $\mathbb E R=1$. For symmetric matrices $C,D$
+with eigenpairs $(c_i,u_i),(d_j,w_j)$, expansion in
+the two orthonormal bases gives
+\[
+ \|g(C)-g(D)\|_F^2=
+ \sum_{ij}|g(c_i)-g(d_j)|^2|u_i^\top w_j|^2 .
+\]
+The corresponding identity for $g(x)=x$ proves
+$\|g(C)-g(D)\|_F\le\kappa(a)\|C-D\|_F$.
+Apply Frobenius Cauchy--Schwarz against $H$.
+\end{proof}
+
+A useful common radius for $N$ complete sites,
+$m$ leaf pairs and a chosen risk $\delta\in(0,1)$
+is
+\[
+               b=\frac{1+\sqrt{\log(m/\delta)}}{\sqrt N}.
+\]
+For a fixed pair the mean squared norm of
+$\widehat F-F$ is $(1-\|F\|_F^2)/N\le1/N$.
+Changing one independent site changes the norm by at
+most $\sqrt2/N$. McDiarmid's bounded differences
+inequality \cite{mcdiarmid} bounds the probability of
+exceeding its expectation by $t$ by $e^{-Nt^2}$.
+The union bound gives coverage $1-\delta$ for all
+pairs simultaneously, with no independence assumption
+between pairs. Pair screening can therefore use the
+same data and retains the simultaneous guarantee.
+The edge-length error guarantee is unconditional on
+the event of reporting an initializer, in the sense
+that the joint event of a report and a false error
+bar has probability at most $\delta$.
+
+The code implements gamma, inverse Gaussian and finite
+discrete rate laws. With invariant probability $p_0$,
+write $q=1-p_0$ and divide the variable-class rate
+of mean one by $q$ to get all-sites mean one.
+For gamma shape $\alpha$,
+\[
+ M(x)=p_0+q(1-x/(q\alpha))^{-\alpha},\qquad
+ g(y)=q\alpha\{1-[(y-p_0)/q]^{-1/\alpha}\}.
+\]
+Using variable-site lengths with that scaling omitted
+would require multiplication by $q$ before passing
+the lengths to an all-site likelihood convention.
+For discrete-gamma likelihood a known finite rate
+mixture can be passed directly. Inversion of a
+continuous gamma is a different law from inversion of
+its numerical discrete approximation.
+
+\section{Certified weighted least squares}
+For the retained pairs let $A$ be the path incidence
+matrix, $\widehat d$ the corrected distances, $b_j$ their
+bounds from Theorem~\ref{t:spectral}, and $W$ a diagonal
+matrix of positive pair weights. A fitted vector is
+\[
+ \widehat\ell=\arg\min_{x\ge0}\|W^{1/2}(Ax-\widehat d)\|_2^2 .
+\]
+The model implies $d=A\ell$. With all pairs, $A$
+has full column rank for trees without degree-two
+vertices. For a pendant edge to leaf $a$, choose $b,c$
+from distinct side branches at its internal endpoint.
+Its length is $(d_{ab}+d_{ac}-d_{bc})/2$. For an
+interior edge, choose $a,a'$ from distinct side branches
+at one endpoint and $b,b'$ from distinct side branches
+at the other. Its length is
+$(d_{ab}+d_{a'b'}-d_{aa'}-d_{bb'})/2$. These functions
+of complete distances are a left inverse. The retained
+pairs may lose rank, so the tool checks it directly.
+WLS on fixed phylogenies is established, including
+fast algorithms of Bryant and Waddell \cite{bw}.
+
+\begin{theorem}\label{t:wls}
+Suppose the retained incidence matrix has full column
+rank. There is a unique nonnegative WLS solution.
+For each edge $e$ it satisfies
+\[
+ |\widehat\ell_e-\ell_e|
+  \le \sqrt{[(A^\top WA)^{-1}]_{ee}}
+       \left(\sum_j W_{jj}b_j^2\right)^{1/2}.
+\]
+This statement holds also when a nonnegative
+constraint becomes active. If the unconstrained WLS
+solution is nonnegative, the row-wise bound
+$\sum_j |[(A^\top WA)^{-1}A^\top W]_{ej}|b_j$
+is also valid.
+\end{theorem}
+\begin{proof}
+Write $K=W^{1/2}A$ and $y=W^{1/2}\widehat d$. The
+fitted $K\widehat\ell$ is the Euclidean projection
+onto the closed convex cone $\{Kx:x\ge0\}$.
+The true $K\ell$ belongs to the cone, so
+$\|K(\widehat\ell-\ell)\|\le\|y-K\ell\|\le
+(\sum_j W_{jj}b_j^2)^{1/2}$.
+The squared norm of row $e$ of the left pseudoinverse
+$(K^\top K)^{-1}K^\top$ is exactly
+$[(A^\top WA)^{-1}]_{ee}$. The left inverse is continuous, so the image cone is closed.
+Full rank gives strict convexity and the coordinate error bound.
+If the unconstrained solution is feasible, it equals
+the constrained one and the exact linear error formula
+gives the stated row-wise sum.
+\end{proof}
+
+The intervals intersect these symmetric bounds with
+$\ell_e\ge0$. A positive lower endpoint certifies
+a positive edge under the sampling model.
+For any fixed correctly specified tree with finite
+lengths, every population nonstationary eigenvalue
+exceeds $p_0$. The frequency radius tends to zero, and
+the strong law gives simultaneous almost-sure convergence
+of the empirical tables on this finite leaf set. All pairs
+therefore pass the guard eventually almost surely. With
+fixed positive weights, continuity of the rate inverse
+and the projection bound give almost-sure convergence
+of the fitted lengths to the generating lengths.
+Known true $\pi$ and rate law are hypotheses of
+the confidence statement. Estimating either from
+the same sample or optimizing topology introduces
+additional uncertainty. Steel's unknown-shape example
+\cite[\S3]{steel} gives identical pair distributions on
+different topologies with different gamma shapes. The initializer gives a
+length vector and Newick input for a likelihood
+program using that convention, such as BASEML's
+\texttt{fix\_blength=1} option \cite{paml}. Likelihood basins and iteration counts require separate analysis.
+
+\section{Population bias in the parsimony-table alternative}
+Consider a three-leaf star with three equal positive
+lengths $t$, the four-state Jukes--Cantor process
+normalized to one expected change per unit length
+and any shared site-rate law from Section 1. Use a
+minimum-change root state for each site and average
+uniformly over tied minimizers. This preserves
+exchangeability of the tips and permutation symmetry
+of the state labels. The estimated root--tip tables
+therefore have uniform marginals and are Jukes--Cantor
+transition tables. Let $p$ be the true probability of
+a root--tip difference and $p_{\rm pars}$ the probability
+of a difference after the root is imputed. The imputation
+uses no more changes than the true root state at any
+site. There is strict improvement when all three tips
+have the same state that differs from the true root.
+This has positive probability because $\Pr(R>0)>0$
+and each positive-rate transition over a positive
+length has positive entries. By symmetry each edge
+has the same expected number of reconstructed changes.
+Hence $p_{\rm pars}<p$. The observed table's
+nonstationary eigenvalue $1-4p_{\rm pars}/3$ is strictly
+larger than $M(-4t/3)$. Applying the \emph{correct} inverse
+$g$ gives a strictly smaller length than $t$.
+For example the checker obtains about $0.29274$
+for true length $0.4$ with a four-class mixture.
+
+This supplies a particular generalized-parsimony rule
+and model for which the proposed edgewise transform
+remains biased with unlimited sites. Its possible use
+as a heuristic start, as in the related published
+experiments, is compatible with the example.
+
+\begin{thebibliography}{9}
+\bibitem{ws} P. J. Waddell and M. A. Steel. General time-reversible
+distances with unequal rates across sites.
+\emph{Mol. Phylogenet. Evol.} 8, 398--414, 1997.
+\href{https://doi.org/10.1006/mpev.1997.0452}{DOI}.
+\bibitem{paup} D. L. Swofford. \emph{PAUP* 4.0 Beta Command
+Reference}. \href{https://www.phylo.org/sub_sections/PAUP_Cmd_ref_v2.pdf}{Manual}.
+\bibitem{molphy} J. Adachi and M. Hasegawa. \emph{MOLPHY Version 2.3}.
+Institute of Statistical Mathematics, 1996.
+\href{https://stat.sys.i.kyoto-u.ac.jp/titech/class/doc/csm96.pdf}{Manual}.
+\bibitem{rs} J. S. Rogers and D. L. Swofford. A fast method for
+approximating maximum likelihoods of phylogenetic trees from
+nucleotide sequences. \emph{Syst. Biol.} 47, 77--89, 1998.
+\href{https://doi.org/10.1080/106351598261049}{DOI}.
+\bibitem{steel} M. Steel. A basic limitation on inferring
+phylogenies by pairwise sequence comparisons.
+\emph{J. Theor. Biol.} 256, 467--472, 2009.
+\href{https://doi.org/10.1016/j.jtbi.2008.10.010}{DOI}.
+\bibitem{mcdiarmid} C. McDiarmid. On the method of bounded
+differences. In \emph{Surveys in Combinatorics}, 148--188, 1989.
+\href{https://doi.org/10.1017/CBO9781107359949.008}{DOI}.
+\bibitem{bw} D. Bryant and P. J. Waddell. Rapid evaluation of
+least-squares and minimum-evolution criteria on phylogenetic
+trees. \emph{Mol. Biol. Evol.} 15, 1346--1359, 1998.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025863}{DOI}.
+\bibitem{paml} Z. Yang. \emph{PAML Manual}, version 4.9j,
+\href{https://gensoft.pasteur.fr/docs/paml/4.9j/pamlDOC.pdf\#page=26}{BASEML control variables}.
+\end{thebibliography}
+\end{document}

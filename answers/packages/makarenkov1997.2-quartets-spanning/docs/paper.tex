@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Quartets, splits, and spanning paths in Yushmanov orders}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The known quartet test and split characterization for circular
+orders give exact criteria for Yushmanov orders of tree metrics.
+For a fixed anchor, these orders also correspond exactly to the
+minimum spanning trees that are paths in Leclerc's anchored
+ultrametric. Requiring every greedy path on every induced
+subset to be optimal characterizes the tree metrics and has
+a four-label witness. We show a sharp half-internal-edge
+stability bound for all runs. An ordinary distance MST may
+lie outside every Yushmanov distance basis, even on a positive
+tree metric. We describe its linear-time construction given the
+Yushmanov encoding.
+\end{abstract}
+
+\section{Quartets, splits, and crossing inequalities}
+Let $X$ be a finite set of at least four leaves. We use the reduced
+leaf-labeled tree $T$ of a tree metric $d$, with positive internal
+edge lengths after contracting zero internal edges and suppressing
+degree-two vertices. An anchor $r$ is the first label of the
+Yushmanov order. If the backward walk is $P=(y_1,\ldots,y_m)$,
+$m=|X|-1$, the forward order is $(r,y_m,\ldots,y_1)$.
+For each current $u$ the walk chooses an unused $v$ maximizing
+$d(r,v)-d(u,v)$, with arbitrary maximizers as in Algorithm~1
+of Makarenkov and Leclerc \cite{ml}.
+
+Colonius and Schulze's strict relation $abH^*cd$ on four distinct
+leaves holds precisely when
+\[
+   d(a,b)+d(c,d)<\min\{d(a,c)+d(b,d),d(a,d)+d(b,c)\}.
+\]
+For a tree metric the two right-hand sums must coincide; the
+relation denotes the resolved quartet $ab\mid cd$
+\cite[Lemma~2, Theorem~2 and Remark~3]{cs}. An unresolved quartet
+gives no strict relation. By Makarenkov and Leclerc
+\cite[Theorem~3.4]{ml}, a Yushmanov order is exactly a circular
+order of $T$. Semple and Steel \cite[Theorem~3.4]{ss}
+characterize these by their restrictions to all four-element
+sets. Thus a cyclic order is Yushmanov exactly when it never
+alternates the sides of any strict $H^*$ relation. On a cyclic
+quadruple $(a,b,c,d)$ this is also the Kalmanson condition that
+the crossing sum $d(a,c)+d(b,d)$ is at least both other sums:
+in a resolved induced tree only its split's sum is strictly
+smaller, and in an unresolved one all three coincide.
+
+Equivalently, the two sides of every Buneman edge split \cite{bun} are cyclic
+intervals \cite[\S2 and Theorem~3.2]{ss}. A split is an edge
+split precisely when its sides are intervals in \emph{every}
+Yushmanov order. For the converse, take the tree with just that
+one nontrivial internal split and all terminal splits. The
+inclusion of circular order sets reverses the inclusion of edge
+split sets by Semple and Steel's Corollary~3.5, so the split
+belongs to $T$. Terminal splits are automatic. The restrictions
+of all circular orders to a four-set give all circular orders of
+the restricted tree \cite[remark following Lemma~3.3]{ss}.
+Consequently the strict relation on a quartet can also be
+recovered from the family of Yushmanov orders by forbidding
+pairings that never occur as the crossing pairing. A resolved
+quartet forbids exactly one pairing, and an unresolved one
+forbids none. Rotating each circular order to a single prescribed
+anchor loses none of this information. An individual order
+generally specifies neither a unique quartet system nor a unique
+tree.
+
+The Kalmanson condition alone has a larger domain. Chepoi and
+Fichet \cite[Theorem, p.~238]{cf} equate it for a specified
+cyclic order with nonnegative circular split decomposition.
+On $(r,u,v,w)$ give weight $1$ to $ru\mid vw$, weight $2$ to
+$rw\mid uv$, and weight $1$ to each singleton split. The resulting
+metric is Kalmanson in this order. Its three opposite sums
+for $ru\mid vw,rw\mid uv,rv\mid uw$ are $8,6,10$. With anchor
+$r$ and current $v$, Algorithm~1 chooses $u$ before $w$
+without a tie. The resulting order $(r,w,u,v)$ has crossing
+sum $8$, below $10$. Thus even a circularly decomposable metric
+can have a Yushmanov walk incompatible with its Kalmanson order.
+
+\section{Exactly the spanning paths for the anchored transform}
+For any symmetric dissimilarity, write $Y=X\setminus\{r\}$,
+$h_x=d(r,x)$, and use the similarity on distinct $x,y\in Y$
+\[
+        g(x,y)=\frac{h_x+h_y-d(x,y)}2 .
+\]
+Maximizing $g(u,\cdot)$ at fixed $u$ gives exactly Algorithm~1.
+Leclerc and Makarenkov \cite[\S4.2.1]{lm} use the edge weights
+$-2g$ and their minimum spanning trees to encode the distances.
+For a tree metric, $g(x,y)$ is the common depth of the routes
+from $r$ to $x,y$. For distinct $x,y,z$ it satisfies
+\begin{equation}\label{eq:ultra}
+       g(x,z)\ge\min\{g(x,y),g(y,z)\}.
+\end{equation}
+Equivalently $C-g$ is an ultrametric on $Y$ after setting the
+diagonal to zero and taking $C>\max g$. Petrov \cite[Algorithm~2, Proposition~2.5 and Remarks~2.2, 2.6]{dp}
+proves that each nearest-unvisited path is a minimum spanning
+tree. His minimax property gives the converse: if a later point
+were nearer than the successor of a given point, the subpath
+to the later point would include an edge longer than their
+distance. The threshold argument below gives the equivalence
+and the basis for the hereditary converse.
+
+\begin{theorem}\label{t:mst}
+Suppose $g$ satisfies \eqref{eq:ultra}. An order of $Y$ is a
+possible greedy backward walk exactly when every equivalence
+class of $g(x,y)\ge t$ is an interval in the order for every real
+$t$, where each label is equivalent to itself. These orders are
+exactly those whose consecutive edges give a maximum spanning
+tree of the complete graph on $Y$ with weight $g$, or a minimum
+spanning tree for $-2g$. Both orientations of every such path
+are allowed.
+\end{theorem}
+\begin{proof}
+The threshold relation is an equivalence by \eqref{eq:ultra}.
+Once a greedy walk has entered a class, it cannot leave while
+a class member remains unvisited because inside preferences are
+at least $t$ and outside preferences are below $t$. Conversely,
+if all classes are intervals and a later vertex $w$ beats the next
+vertex $v$ at current $u$, use $t=g(u,w)$. The class includes $u,w$
+and excludes $v$, contradicting contiguity.
+
+For each threshold $t$, the edges at weight at least $t$ form
+a disjoint union of complete graphs on the classes. A spanning
+tree can take at most $\sum_A(|A|-1)$ of them. A path reaches
+this bound exactly when every class is contiguous in its order.
+For $|Y|\ge 2$, write the distinct edge levels as $g_1<\cdots<g_k$. The weight of
+a spanning tree is $(|Y|-1)g_1$ plus the sum over $j\ge2$ of the
+number of its edges at or above $g_j$ times $g_j-g_{j-1}$.
+A greedy walk attains every threshold bound at once. Since the
+increments are positive, any maximum path attains every bound,
+and hence all its classes are intervals. The class criterion
+is unchanged by reversal.
+\end{proof}
+
+For a tree metric these nested classes are precisely the clades
+obtained from its edge splits after rooting at $r$ (with the side
+away from $r$), together with the full set and singletons.
+Internal edges have positive lengths, so the lower and upper
+depths of each internal edge can be separated by a threshold.
+The rooted formulation explains why only quartets containing $r$
+are needed to test contiguity. For three nonanchor labels $a,b,c$
+in that order, $rb\mid ac$ is the alternating split. Its opposite
+sum is strictly smallest exactly when $g(a,c)$ is strictly
+largest, since each opposite sum equals $h_a+h_b+h_c$ minus
+twice its nonanchor similarity. Such a triple violates a
+threshold interval, and any violated interval contains such
+a triple.
+
+\begin{theorem}[Hereditary converse]\label{t:hered}
+For an arbitrary symmetric similarity $g$, \eqref{eq:ultra}
+holds if and only if every greedy walk on every induced
+subset of $Y$ gives a maximum spanning tree. It suffices to
+test subsets of size three. If $g$ comes from a metric $d$ and one
+fixed anchor $r$, these conditions characterize tree metrics.
+\end{theorem}
+\begin{proof}
+The forward implication is Theorem~\ref{t:mst} on the subset.
+A violation $g(x,z)<\min\{g(x,y),g(y,z)\}$ gives a failure on
+$\{x,y,z\}$. Starting at $y$ and taking either greedy first step,
+the second step uses the strictly lightest edge. A spanning tree
+using the two heavier edges is better.
+
+For the last assertion, metric triangles at $r$ give
+$0\le g(x,y)\le\min(h_x,h_y)$. Represent the laminar threshold
+classes by inclusion. An internal class $A$ has depth
+$\min_{x\ne y\in A}g(x,y)$, and a singleton $\{x\}$ has depth
+$h_x$. These depths are nondecreasing along every root-to-leaf
+path. Attach the anchor as a leaf of depth $0$ by an edge to the
+largest class, and give each class edge its depth difference.
+The least common class for $x,y$ has depth $g(x,y)$, so the path
+length is $h_x+h_y-2g(x,y)$ and the distance from $r$ is $h_x$.
+The realization has nonnegative pendant lengths. Contract zero
+interior lengths and suppress degree-two vertices as needed.
+Conversely, the common-depth formula on a tree gives
+\eqref{eq:ultra}.
+\end{proof}
+
+Testing only the full label set is weaker. On four nonanchor
+labels give $d=5$ on cycle edges and $d=7$ on diagonals, and put
+$d(r,x)=4$ for each label. All triangles are strict. Each greedy
+full walk stays on the higher-similarity cycle until it is
+complete, so all full walks are maximum. Three consecutive cycle
+vertices yield a violation of \eqref{eq:ultra}.
+
+\section{A sharp perturbation bound}
+\begin{theorem}\label{t:noise}
+Let $d_0$ be a tree metric with reduced tree $T$ having at least one
+internal edge and minimum internal edge length $\lambda>0$.
+If a symmetric dissimilarity $d$ obeys
+$\|d-d_0\|_\infty<\lambda/2$, every Algorithm~1 run on $d$ is a
+circular order of $T$, for every anchor, initial endpoint and
+tie choice. The constant $1/2$ is sharp even for metric inputs.
+For a star, every order is circular without a perturbation bound.
+\end{theorem}
+\begin{proof}
+If two candidates have distinct true common depths with current
+label $u$, those points on the path from $r$ to $u$ are internal
+vertices. They therefore differ in depth by at least $\lambda$.
+In a comparison $g(u,v)-g(u,w)$ the contribution $d(r,u)/2$
+cancels, and the remaining four matrix entries enter with
+coefficients $\pm1/2$, so the error is at most
+$2\|d-d_0\|_\infty$. All strict comparisons are preserved.
+Each greedy step on $d$ selects a true maximizer for its current
+remaining set. The resulting order is circular by Theorem~3.4
+of \cite{ml}.
+
+For sharpness take $ru\mid vw$ with pendant lengths $2$ and
+internal length $2$. At anchor $r$ and current $v$ the true
+difference prefers $w$ to $u$. Decrease $d(r,w)$ and $d(v,u)$
+by $1$, and increase $d(v,w)$ and $d(r,u)$ by $1$. Leave the
+other pairs unchanged. All resulting distances are $5$ or $6$,
+so they are a metric. The two choices now tie; taking $u$ yields
+$(r,w,u,v)$, which alternates the true split.
+\end{proof}
+
+\section{Minimum spanning trees for the original distances}
+Leclerc's \cite{lec} original-distance abridgement contains an
+MST for weights $d$, with auxiliary local comparisons as described
+in \cite[\S4.2.2]{lm}. The fan of Yushmanov encoding pairs
+consists of all anchor pairs and the consecutive pairs of the
+backward walk. This fan has at most one vertex of degree greater
+than three. For a positive tree metric two vertices can have
+degree four in its unique original-distance MST. To see this, join two
+interior vertices by a length-$2$ edge. At each interior
+vertex attach one short leaf of pendant length $1$ and three long
+leaves of pendant length $3$. Each long leaf has a unique
+nearest neighbor, its own short leaf, so the corresponding edge
+belongs to every MST by the cut property. The unique minimum
+crossing edge between the two four-leaf sets joins the two short
+leaves. The forced edges give the claimed MST and
+show that no Yushmanov fan contains it.
+
+Nevertheless the encoding computes an MST for $d$ in linear time
+on a positive tree metric. The input consists of one Yushmanov
+order and its $2|X|-3$ encoded distances. Reconstruct $T$ by
+Makarenkov and Leclerc's linear Algorithm~2 \cite[\S3.1]{ml}.
+Assign each vertex to a nearest leaf, breaking ties by one fixed
+leaf order. This is the tree case of Mehlhorn's terminal
+partition \cite[\S2 and Lemma~2.2]{meh}. The
+nearest leaf and distance for each vertex can be computed in
+two tree passes. At a vertex the bottom-up pass finds the best
+descendant leaf; the top-down pass combines the parent's outside
+candidate with the best sibling candidate and the parent if it
+is a leaf. Keeping the best and second best across child branches
+allows all these computations in total linear time, including
+at multifurcations.
+
+The vertices assigned to any leaf form a connected region.
+If $v$ is assigned to $a$, then every vertex on $v$--$a$ also
+prefers $a$. A better leaf there would give a no greater
+distance at $v$, and a better tie rank there would also break
+a tie at $v$. Each leaf retains its own vertex by positivity.
+Collapse these connected regions. The quotient is a tree on
+the leaves. Each edge $uv$ of $T$ between regions of $a,b$
+produces a quotient edge with weight
+$d_T(a,u)+d_T(u,v)+d_T(v,b)=d(a,b)$. The cut at $uv$ separates
+the regions. Any leaf pair crossing that cut has distance at
+least this value by the two nearest-leaf inequalities at $u,v$.
+Thus each quotient edge minimizes its fundamental cut in the
+complete leaf graph. The exchange criterion for MSTs proves
+the quotient optimal. It can be output in a single edge scan.
+
+\begin{thebibliography}{9}
+\bibitem{ml} V. Makarenkov and B. Leclerc. Circular orders of tree metrics,
+and their uses for the reconstruction and fitting of phylogenetic trees.
+In \emph{Mathematical Hierarchies and Biology}, 183--208, 1997.
+\href{https://doi.org/10.1090/dimacs/037/11}{DOI}.
+\bibitem{cs} H. Colonius and H. H. Schulze. Tree structures for proximity
+data. \emph{British Journal of Mathematical and Statistical Psychology}
+34, 167--180, 1981. \href{https://uol.de/f/6/dept/psycho/ag/kogn/colonius/Tree_structures_for_proximity_data_complete.pdf}{Article}.
+\bibitem{bun} P. Buneman. The recovery of trees from measures of dissimilarity.
+In \emph{Mathematics in the Archaeological and Historical Sciences},
+387--395, 1971. \href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Catalogue record}.
+\bibitem{ss} C. Semple and M. Steel. Cyclic permutations and evolutionary
+trees. \emph{Advances in Applied Mathematics} 32, 669--680, 2004.
+\href{https://doi.org/10.1016/S0196-8858(03)00098-8}{DOI}.
+\bibitem{cf} V. Chepoi and B. Fichet. A note on circular decomposable
+metrics. \emph{Geometriae Dedicata} 69, 237--240, 1998.
+\href{https://doi.org/10.1023/A:1004907919611}{DOI}.
+\bibitem{lm} B. Leclerc and V. Makarenkov. On some relations between
+2-trees and tree metrics. \emph{Discrete Mathematics} 192, 223--249, 1998.
+\href{https://doi.org/10.1016/S0012-365X(98)00073-9}{DOI}.
+\bibitem{dp} E. Petrov. Minimum spanning paths and
+Hausdorff distance in finite ultrametric spaces.
+\emph{P-Adic Numbers, Ultrametric Analysis and Applications} 14, 145--156, 2022.
+\href{https://doi.org/10.1134/S2070046622020054}{DOI}.
+\href{https://arxiv.org/abs/2412.17416}{Open manuscript}.
+\bibitem{lec} B. Leclerc. Minimum spanning trees for tree metrics:
+abridgements and adjustments. \emph{Journal of Classification} 12,
+207--241, 1995. \href{https://doi.org/10.1007/BF03040856}{DOI}.
+\bibitem{meh} K. Mehlhorn. A faster approximation algorithm for the
+Steiner problem in graphs. \emph{Information Processing Letters} 27,
+125--128, 1988. \href{https://doi.org/10.1016/0020-0190(88)90066-X}{DOI}.
+\end{thebibliography}
+\end{document}

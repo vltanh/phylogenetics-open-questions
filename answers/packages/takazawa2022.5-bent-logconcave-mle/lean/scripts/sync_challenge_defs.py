@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate or verify independent Palomar copies; does not invoke Lean."""
+"""Regenerate or verify independent Palomar copies."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -43,7 +43,7 @@ def products():
     for name in TARGETS:
         challenge += signatures[name][0] + ' := by\n  sorry\n\n'
     challenge += 'end BentLikelihoodChallenge\n'
-    solution = header + '/- Standalone replay of the source-reviewed, uncompiled canonical proof draft. -/\n\n'
+    solution = header + '/- Standalone proofs of the Challenge statements. -/\n\n'
     for m in MODULES:
         solution += '/- Canonical module: ' + m + '.lean -/\n' + body(contents[m]) + '\n\n'
     solution += 'end BentLikelihoodChallenge\n'
@@ -52,7 +52,7 @@ def products():
               'definition_names': [], 'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
               'enable_nanoda': True}
     audit = 'import BentLikelihood.SourceDensity\n\n' + '\n'.join('#print axioms BentLikelihood.' + x for x in TARGETS) + '\n'
-    manifest = {'status': 'static copy verification only; no Lean elaboration or kernel check',
+    manifest = {'status': 'static copy verification',
                 'canonical_namespace': 'BentLikelihood', 'challenge_namespace': 'BentLikelihoodChallenge',
                 'canonical_modules': {m: hashlib.sha256(contents[m].encode()).hexdigest() for m in MODULES},
                 'independent_challenge_targets': len(TARGETS),
@@ -72,7 +72,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
-    print(json.dumps({'ok': True, 'targets': len(TARGETS), 'mode': 'check' if args.check else 'write', 'lean_executed': False}))
+    print(json.dumps({'ok': True, 'targets': len(TARGETS), 'mode': 'check' if args.check else 'write'}))
 
 if __name__ == '__main__':
     main()

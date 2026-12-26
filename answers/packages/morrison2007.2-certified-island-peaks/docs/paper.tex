@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\one}{\mathbf{1}}
+\title{Certifying the peak of a likelihood island after a ratchet search}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A ratchet search can return a local optimum below the best topology on
+its likelihood island. We give a post-search audit using rigorous
+topology-score intervals. Two component searches identify the topologies
+that are certainly or possibly on the island and give sharp bounds on
+its peak and on each proposed peak's worst-case loss. Under F81 with fixed
+frequencies, an entrywise matrix envelope gives continuous branch-length
+bounds, and a tree dynamic program computes exact one-site profiles.
+The audit includes unresolved threshold cases and accepts output from
+any weighted search program.
+\end{abstract}
+
+\section{The unweighted island after a ratchet round}
+Morrison~\cite{morrison}, p.~1000 and Fig.~3, defines an island relative to
+a specified rearrangement and likelihood cutoff. A connected component
+can contain several peaks. Page~1006 asks how to handle suboptimal
+island representatives when replacing the PAUP* likelihood ratchet by
+faster software that accepts character weights. Morrison's weighted
+phase perturbs the topology, after which the unweighted phase searches
+from that point. We use the tree returned by either phase as a seed,
+with the audit's score always the chosen common unweighted likelihood.
+Its branch lengths can serve as a feasible score witness. The algorithm
+also applies to any specified nonnegative site weights.
+
+Serra Silva and Wilkinson~\cite{silva}, section on redefining islands,
+describe components of sufficiently optimal trees for various
+tree-to-tree distances. Whidden et al.~\cite{whidden}, Methods, traverse
+NNI neighbors and continue through high-scoring trees under a cutoff
+relative to the best observed tree. Their method estimates topology
+profiles numerically. Here the water level is fixed, the graph may use
+SPR, and numerical uncertainty enters both the island membership and
+which tree is best. The related draft for \texttt{morrison2007.1}
+reuses costs for capped ratchet-ascent paths. Such a path can stop
+before reaching a better topology across a dip above the water level.
+
+\section{Sharp conclusions from score intervals}
+Let $G=(V,E)$ be a finite undirected graph of topologies with adjacency
+given by one allowed rearrangement. Let $f(v)$ be the topology profile,
+and fix a water level $\tau>0$. For a real score function $g$ write
+$C_g(s)$ for the set of vertices reachable from $s$ by a path all of
+whose vertices satisfy $g\ge\tau$. We use a closed threshold throughout.
+Suppose $0\le l(v)\le f(v)\le u(v)$ and $l(s)\ge\tau$.
+Set $C^-=C_l(s)$ and $C^+=C_u(s)$.
+
+\begin{theorem}[Island and peak certificates]\label{island}
+For every admissible $f$,
+\[
+ C^-\subseteq C_f(s)\subseteq C^+,\qquad
+ \max_{v\in C^-} l(v)\le \max_{v\in C_f(s)}f(v)
+                       \le\max_{v\in C^+}u(v).
+\]
+Both component bounds and both peak bounds are sharp over the product of
+the intervals. For a candidate $p\in C^-$, the exact worst-case relative
+loss over this same product is
+\[
+ \max_{l\le f\le u}\frac{\max_{v\in C_f(s)}f(v)}{f(p)}
+  =\max\left\{ 1,\ \max_{v\in C^+\setminus\{p\}}\frac{u(v)}{l(p)}\right\},
+\]
+where the second maximum for an empty set is zero.
+\end{theorem}
+\begin{proof}
+Every lower-certifiable path is also present for $f$, and every actual
+path is present for the upper scores. The choices $f=l$ and $f=u$
+attain the corresponding bounds. For the ratio, the candidate itself
+contributes one and all other vertices contribute at most the displayed
+maximum. Choose $f(p)=l(p)$ and $f(v)=u(v)$ elsewhere. The candidate is
+still above the threshold and hence the reachable component is exactly
+$C^+$. This attains the ratio. These extremizers use only the supplied
+interval information. They need not themselves be likelihood profiles.
+\end{proof}
+
+Explore the upper component by breadth-first search, scoring neighbors
+on first encounter. Its visited vertices and one dry boundary layer
+suffice. A second traversal tests which vertices have lower scores at
+least $\tau$. A tree in $C^-$ with minimal worst-case loss gives the
+best interval-only peak guarantee. The largest and second-largest
+upper endpoints in $C^+$ suffice to evaluate all candidate ratios.
+A ratio of one proves exact island optimality, and a ratio at most
+$\exp(\epsilon)$ certifies log-likelihood loss at most $\epsilon$.
+If two seeds are connected in the lower graph, their islands are
+identical. If they lie in distinct upper components, the islands are
+distinct. Other cases can stay unresolved as score intervals narrow.
+
+Refine profile intervals and repeat as needed. If no true score equals
+$\tau$, finite topology space gives a positive distance from the
+threshold. Arbitrarily tight profile intervals eventually identify
+the entire seed component. With $\tau>0$ they then give any prescribed
+positive log-likelihood tolerance for the peak. At a level exactly
+equal to an unresolved profile, retain the uncertainty bracket rather
+than certifying a component using a numerical tie. Cost is in the size
+of the possible component, its boundary and the work spent on the
+score evaluations. A whole component can be large.
+
+\section{Pruning bounds for continuous F81 branches}
+Fix a strictly positive stationary vector $\pi$ on $q\ge2$ states.
+Under F81 with fixed frequencies, a branch has retention parameter
+$x\in[0,1]$ and transition matrix
+$P(x)_{ij}=x\,\one_{i=j}+(1-x)\pi_j$~\cite{felsenstein}.
+The compact interval includes the limit at infinite length. The
+profile on this cube equals the supremum over ordinary branch
+lengths by continuity. Site likelihood is the sum of nonnegative
+products over latent states, with root weights $\pi_i$ and leaf
+observations. The alignment likelihood multiplies these site
+likelihoods to specified nonnegative integer powers with sum $W$.
+
+\begin{theorem}[Matrix envelope and uniform refinement]\label{env}
+For a branch interval $[a,b]\subseteq[0,1]$, let $M$ have the diagonal
+of $P(b)$ and off-diagonal entries of $P(a)$. For
+$m=\min_i\pi_i$, set
+\[
+ \rho=1+(1-m)(b-a),\qquad
+ x_*=\frac{a+(1-m)(b-a)}{\rho}.
+\]
+For every $a\le x\le b$, one has $P(x)\le M\le\rho P(x_*)$ entrywise,
+with $x_*\in[a,b]$. No smaller scalar works for $M\le \rho P(z)$
+at any $z\in[a,b]$.
+
+For a box of branch intervals, let $L_*$ be the likelihood at the
+pilot points $x_*$ and $U$ the pruning value with the envelope matrices
+substituted into the same recurrence. Every likelihood on the box is
+at most $U$, and
+\[
+ L_*\le \max_{\text{box}} L\le U\le L_*\prod_e
+     [1+(1-m)(b_e-a_e)]^W.
+\]
+\end{theorem}
+\begin{proof}
+Diagonal entries increase with $x$, and off-diagonal entries decrease.
+The pilot satisfies $\rho(1-x_*)=1-a$ and
+$\rho[m+(1-m)x_*]=m+(1-m)b$. For $\pi_i\ge m$, the second identity
+gives $\rho[\pi_i+(1-\pi_i)x_*]\ge\pi_i+(1-\pi_i)b$, since
+$\rho(1-x_*)=1-a\ge1-b$. For any competing scalar and pilot, summing
+the upper domination inequalities over a row with $\pi_i=m$ yields at
+least the row sum of $M$, namely $\rho$. The alignment inequality
+follows termwise in the latent-state sum and then by multiplying the
+site factors, with one factor $\rho_e$ per edge per site.
+\end{proof}
+
+A branch-and-bound procedure keeps feasible lower scores and retains only
+boxes with upper score exceeding the best lower score. Bisect a widest
+coordinate of a box with maximal upper score. Any nested chain of these
+bisections has its maximum width tending to zero. In particular, uniformly
+bounding each width by $d$ bounds the log gap by $W(1-m)|E(T)|d$.
+A finite bisection depth suffices for any strictly positive tolerance,
+although the number of boxes can grow exponentially. A work cap leaves
+a valid interval.
+
+\paragraph{Fixed finite rate mixtures.}
+The component and peak certificate is independent of the scoring
+model. For example, it can use arbitrarily tight intervals for a fixed
+reversible generator $Q$ with strictly positive off-diagonal rates,
+fixed positive stationary $\pi$, and finitely many fixed nonnegative
+rate categories. To see effective tightness for unbounded branch
+lengths, let $J_{ij}=\pi_j$ and
+$\lambda=\min_{i\ne j} Q_{ij}/\pi_j>0$. Then
+$\widetilde Q=Q-\lambda(J-I)$ is a stationary generator commuting with
+$J$, and
+$e^{tQ}=(1-e^{-\lambda t})J+e^{-\lambda t}e^{t\widetilde Q}$.
+For a positive rate $r$, every transition at times $t\ge B$ is within
+$e^{-\lambda r B}$ of $J$ entrywise. Zero-rate transitions stay at the
+identity. On finite intervals $[0,B]$, matrices can be enclosed by the
+uniformization series
+$e^{rQt}=e^{-\mu rt}\sum_{j\ge0}(\mu rt)^j (I+Q/\mu)^j/j!$
+for $\mu\ge\max_i(-Q_{ii})$ positive. Its entrywise truncation error is
+at most the associated Poisson tail. At finite witness times the
+series gives arbitrarily tight values. Between witnesses,
+$|\frac{d}{dt}(e^{rQt})_{ij}|\le r\max_i(-Q_{ii})$ by the generator
+identity and the stochastic matrix entry bounds.
+Pruning with entrywise envelopes for each category and then mixing
+site probabilities preserves the bounds. A fine finite grid plus the
+tail box therefore gives arbitrarily tight profiles by continuity of
+the finite likelihood expression. This extension fixes all substitution
+and mixture parameters. The reference implementation below uses F81.
+
+\section{Exact single-pattern caps}
+An F81 edge independently either keeps its parent state, with
+probability $x$, or draws a fresh state from $\pi$. On fixing all
+keep/reset outcomes, delete reset edges. Each connected component
+gets an independent state with distribution $\pi$. A component that
+contains contradictory observations has weight zero, one with observed
+state $j$ has weight $\pi_j$, and one with no observations has weight one.
+
+\begin{theorem}[Single-pattern profile]\label{site}
+The maximum of a single F81 site's likelihood on the whole branch
+cube equals the maximum, over all edge deletions, of the product of
+these component weights. This maximum can be computed in $O(|E(T)|q^2)$
+arithmetic operations. Consequently the product of the single-pattern
+maxima to the site weights is a valid cap on the shared-branch
+alignment profile, with equality for repeated copies of one pattern.
+\end{theorem}
+\begin{proof}
+The site likelihood is a mixture of the deletion weights, so it is at
+most their maximum. A maximizing deletion set is attained at a
+deterministic keep/reset corner. For the dynamic program, root the
+tree. For each subtree, store the best product of weights of closed
+components for each status of its open root component. A status is
+blank or one observed state. Initialize these tables using the
+observation at the current vertex, if any. For each child, a reset
+closes the child's open component at weight $\pi_j$ or one
+according to its status. A kept edge joins compatible open states
+with zero or one distinct observed state. Taking the larger products
+for each resulting status and closing the root's open component
+at the end gives the optimum by induction. There are at most
+$(q+1)^2$ pairs of statuses per child. The bound for many sites follows
+by multiplication and becomes equality if all sites share a
+maximizing deletion configuration, in particular for copies of one site.
+\end{proof}
+
+With uniform frequencies and complete observations, the component maximum agrees with the
+symmetrical single-character likelihood formula of
+Tuffley and Steel~\cite{tuffley}, Theorem~1. Their choice of separately
+optimized branches for every character makes the product exact under
+no common mechanism. We use the unequal-frequency, missing-state
+component calculation as a cap when all characters share branch lengths.
+
+\section{Reproducibility and scope}
+The companion code implements unrooted SPR, interval component search,
+matrix-envelope bisection and the single-pattern dynamic program with
+exact rational arithmetic. In a synthetic four-taxon symmetric binary
+example, two copies of a split character and one constant character give
+a feasible likelihood $1/64$ on the matching split and upper bounds
+$1/128$ on both alternatives, with corresponding values $1/4096$
+and $1/16384$ under the four-state Jukes--Cantor model. All three are
+connected at the specified low cutoff, certifying the unique island
+maximizer even though its profile value is only enclosed. The checks also compare the caps with
+full corner enumeration, and the interval conclusions with all endpoint
+assignments on a synthetic graph. Native RAxML/TreeFinder integration
+and speed at Morrison's empirical scale remain untested.
+
+\section*{Acknowledgements}
+David A. Morrison posed the question. The-Anh Vu-Le directed the
+catalogue work. OpenAI Codex assisted with the arguments, checks,
+manuscript and Lean draft. This is an unreviewed research draft.
+
+\begin{thebibliography}{9}
+\bibitem{morrison} D. A. Morrison. Increasing the efficiency of searches
+for the maximum likelihood tree in a phylogenetic analysis of up to
+150 nucleotide sequences. \emph{Systematic Biology} 56, 988--1010 (2007).
+\href{https://doi.org/10.1080/10635150701779808}{doi:10.1080/10635150701779808}.
+\bibitem{silva} A. Serra Silva and M. Wilkinson. On defining and finding
+islands of trees and mitigating large island bias. \emph{Systematic Biology}
+70, 1282--1294 (2021). \href{https://doi.org/10.1093/sysbio/syab015}{doi:10.1093/sysbio/syab015}.
+\bibitem{whidden} C. Whidden et al. Systematic exploration of the high
+likelihood set of phylogenetic tree topologies. \emph{Systematic Biology}
+69, 280--293 (2020). \href{https://doi.org/10.1093/sysbio/syz047}{doi:10.1093/sysbio/syz047}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA
+sequences: a maximum likelihood approach. \emph{J. Mol. Evol.}
+17, 368--376 (1981). \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{tuffley} C. Tuffley and M. Steel. Links between maximum
+likelihood and maximum parsimony under a simple model of site
+substitution. \emph{Bull. Math. Biol.} 59, 581--607 (1997).
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\end{thebibliography}
+\end{document}

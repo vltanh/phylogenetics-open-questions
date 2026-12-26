@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: The phylogenetic ŝ-shape statistic as a binary-search-tree functional
-  description: Exact finite moments, published uniform variance and Gaussian laws, and an exponential-risk
-    test.
+  description: Exact finite Yule and uniform labelled moments, the key-count shift and the pointwise score
+    identity, plane likelihoods, equal-prior optimality, and comparison of the two errors.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -32,66 +33,92 @@ sources:
   type: article
   relationship: background
   id: doi:10.1007/s11538-025-01522-1
+- title: Basis statistics for phylogenetic tree shape
+  id: arxiv:2610.40894
+  relationship: background
+  type: preprint
+  location: https://arxiv.org/abs/2610.40894v1
+  note: Unreviewed v1, October 29, 2026. Theorem 6.2 and Appendix A.5 include the root log(n−1). Theorem 5.10
+    and Eq. (6.4), with identical coefficient vectors, give the finite Yule variance.
+- title: The mean, variance and limiting distribution of two statistics sensitive to phylogenetic tree balance
+  type: article
+  relationship: background
+  id: doi:10.1214/105051606000000547
+  note: Remark 5 and Section 3, Lemmas 1 and 2, establish the tree-model transfer and identify the likelihood
+    test.
+- title: On joint subtree distributions under two evolutionary models
+  type: article
+  relationship: background
+  id: doi:10.1016/j.tpb.2015.11.004
+  note: Theorem 6 and equation (20) give the rooted PDA cherry probability.
 related_formalizations: []
 status:
-  scope: 9 uncompiled compared statements, with 9 explicit holes in implementation proofs.
-  sorry_count: 9
+  scope: Exact finite Yule and uniform labelled moments, the key-count shift and the pointwise score identity,
+    plane likelihoods, equal-prior optimality, and comparison of the two errors.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: The finite model proofs adapt the Apache-2.0 Colless-like moments package.
 fidelity:
-  divergences: Finite ordered tree weights implement the sampling laws. The actual hook product determines
-    the rule independent of the chosen logarithm base. The source uses natural logarithms, and the manuscript
-    spells out base conversions.
+  divergences: The formal models are ordered full binary trees with exact weights. The manuscript connects
+    these models to labelled phylogenies, proves the cherry enumeration and concentration bound, and derives
+    the limiting laws from the primary papers.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all eleven targets.
 alignment:
   namespace: SShapeChallenge
   statements:
   - source: Section 1, identity of the statistic with the natural logarithm of the hook product.
     lean: SShapeChallenge.hook_identity
     module: SShape.Solution
-    status: stated
+    status: proved
   - source: Section 3, Yule plane likelihood and the equal-prior decision.
     lean: SShapeChallenge.yule_probability
     module: SShape.Solution
-    status: stated
+    status: proved
   - source: Section 2, exact root-inclusive clade sum under either model.
     lean: SShapeChallenge.finite_mean
     module: SShape.Solution
-    status: stated
+    status: proved
   - source: Section 2, exact clade sum of conditional split variances.
     lean: SShapeChallenge.finite_variance
     module: SShape.Solution
-    status: stated
-  - source: Section 2, Fill–Kapur Equation (4.2) after the internal-key substitution.
-    lean: SShapeChallenge.uniform_mean_expansion
+    status: proved
+  - source: Section 1, leaf completion after deletion
+    lean: SShapeChallenge.externalTree_skeleton
     module: SShape.Solution
-    status: stated
-  - source: Section 2, Fill–Kapur Equation (4.6) and the corrected variance constant.
-    lean: SShapeChallenge.uniform_variance_limit
+    status: proved
+  - source: Section 1, deletion after leaf completion
+    lean: SShapeChallenge.skeleton_externalTree
     module: SShape.Solution
-    status: stated
-  - source: Section 2, Fill (1996) and Fill–Kapur Theorem 4.2 under the two models.
-    lean: SShapeChallenge.standardized_limits
+    status: proved
+  - source: Section 1, the shift by one between leaves and keys
+    lean: SShapeChallenge.skeleton_key_count
     module: SShape.Solution
-    status: stated
-  - source: Theorem 1 proof, the exact Catalan cherry marginal in leaf coordinates.
-    lean: SShapeChallenge.plane_cherries
+    status: proved
+  - source: Section 1, pointwise identity of the scores under leaf deletion
+    lean: SShapeChallenge.skeleton_score
     module: SShape.Solution
-    status: stated
-  - source: Theorem 1, exponentially decreasing error for the shape-only rule under each model.
-    lean: SShapeChallenge.exponential_test
+    status: proved
+  - source: Section 3, reciprocal Catalan probability for a plane shape
+    lean: SShapeChallenge.uniform_probability
     module: SShape.Solution
-    status: stated
+    status: proved
+  - source: Section 3, equal-prior optimality of the score test
+    lean: SShapeChallenge.likelihood_optimal
+    module: SShape.Solution
+    status: proved
+  - source: Section 3, transfer of a common alternative-test risk bound
+    lean: SShapeChallenge.add_errors_transfer
+    module: SShape.Solution
+    status: proved

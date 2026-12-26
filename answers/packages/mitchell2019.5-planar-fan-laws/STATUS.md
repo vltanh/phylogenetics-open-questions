@@ -1,15 +1,5 @@
-# Status
+# mitchell2019.5-planar-fan-laws
 
-**Original question: Partial. Planar mathematical theorems: Claimed.**
+Within a complementary angular gap the nearest projection lies on an endpoint ray or, for the excess beyond π, at the origin. The centered law depends on the gap multiset. At most one gap can be wider than π. This is a planar Gaussian result. Equal spacing minimizes positive tails for a fixed number of rays at the vertex. No least-favorable-mean conclusion follows for general nonconvex nulls.
 
-Completed as mathematical drafts:
-
-1. Arbitrary-mean Gaussian squared-distance density for every nonzero finite planar fan, including nonconvex unions and sectors, with its atom.
-2. Complete characterization of equal central laws by unordered angular gaps.
-3. Exact finite functional certificate from Vandermonde identifiability.
-4. Sharp stochastic optimality of equally spaced rays for each fixed ray count.
-5. Practical density/tail/critical-value calculator with known-covariance whitening.
-
-Formal source status: 18 synchronized independent Palomar targets with complete source-reviewed proof drafts. No compilation, kernel acceptance, runtime axiom audit, Comparator or NanoDa execution. The actual projection, scalar Gaussian calculus, polar rejection-mass equality and grouped-profile uniqueness are covered. Full angular/Fubini assembly, the atom, radial antiderivative, gap reconstruction and Jensen comparison remain mathematical-only bridges; see the paper and README.
-
-Remaining research: higher dimensions, uniform non-Gaussian approximation, nuisance calibration, stable inverse gap estimation and certified quadrature. No external submission or author endorsement.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The formal analysis covers local endpoint cells, radial derivatives and profile identification. The complete angular decomposition and Gaussian integration across the fan are paper arguments.

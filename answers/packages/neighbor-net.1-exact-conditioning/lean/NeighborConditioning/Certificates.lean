@@ -162,7 +162,7 @@ theorem fitted_nonexpansive (M : Matrix J I ℝ) (d e : J → ℝ)
   · simpa only [hzero] using hD
   · have hpos : 0 < sqNorm (M.mulVec (w-z)) :=
       lt_of_le_of_ne hX (Ne.symm hzero)
-    exact (mul_le_mul_right hpos).mp hprod
+    exact (mul_le_mul_iff_left₀ hpos).mp hprod
 
 theorem coefficient_stability (M : Matrix J I ℝ) (d e : J → ℝ)
     {w z : I → ℝ} {mu : ℝ} (hw : kkt M d w) (hz : kkt M e z)

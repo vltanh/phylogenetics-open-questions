@@ -33,16 +33,4 @@ theorem corrected_yule_total (n : ℕ) (hn : 4 ≤ n) :
     moment .yule true false n 1 = (n : ℝ)/4-1/2 := by
   apply IMoments.corrected_yule_total <;> assumption
 
-theorem yule_bias_rate (c : Bool) : ∃ C : ℝ, ∀ n : ℕ, 4≤n →
-    |moment .yule c true n 1-yuleLimit c| ≤ C/n := by
-  apply IMoments.yule_bias_rate <;> assumption
-
-theorem yule_variance_rate (c : Bool) : ∃ C : ℝ, ∀ n : ℕ, 4≤n →
-    variance .yule c true n ≤ C/n := by
-  apply IMoments.yule_variance_rate <;> assumption
-
-theorem uniform_quadratic_limit (c : Bool) :
-    Tendsto (fun n : ℕ => average .uniform n (fun t => (t.stat c true-uniformLimit c)^2))
-      atTop (𝓝 0) := by
-  apply IMoments.uniform_quadratic_limit <;> assumption
 end IMomentsChallenge

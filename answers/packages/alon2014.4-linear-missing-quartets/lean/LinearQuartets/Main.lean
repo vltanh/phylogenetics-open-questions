@@ -6,16 +6,11 @@ namespace LinearQuartets
 open Finset
 set_option autoImplicit false
 
-private theorem trans_right_injective {j k n : ℕ} (e : Scope k n)
-    {a b : Scope j k} (h : a.trans e = b.trans e) : a = b := by
-  ext i
-  exact e.injective (congrArg (fun f : Scope j n => f i) h)
-
 private theorem local_holes_unique {k n : ℕ} (P : PartialSystem n)
     (hP : LinearHoles P) (e : Scope k n) (hk : k ≤ 6) :
     ∀ a b : Cell k, partialPull P e a = none → partialPull P e b = none → a = b := by
   intro a b ha hb
-  apply trans_right_injective e
+  apply trans_scope_injective e
   exact holes_unique_in_scope P hP e hk (a.trans e) (b.trans e)
     (taxa_trans_subset a e) (taxa_trans_subset b e) ha hb
 
@@ -68,7 +63,7 @@ theorem five_patches_coherent {n : ℕ} (hn : 6 ≤ n) (P : PartialSystem n)
         (local_holes_unique P hP b (by decide)) B (pull Q f) hB.1
         (pull_treeLike Q f hQt) hB.2 (restrict_local_extension P e b f hf Q hQe)
       have hdf : ca.trans d = cb.trans f := by
-        apply trans_right_injective e
+        apply trans_scope_injective e
         change ca.trans (d.trans e) = cb.trans (f.trans e)
         rw [hd,hf]
         exact he
@@ -99,7 +94,7 @@ theorem linear_local_completion {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
         (coord (c.trans e)) c (hcoord (c.trans e))
     refine ⟨Q,?_,?_⟩
     · intro e
-      obtain ⟨r,hr⟩ := (hW e).1 (OrderEmbedding.refl (Fin 5))
+      obtain ⟨r,hr⟩ := (hW e).1 ((OrderIso.refl (Fin 5)).toOrderEmbedding)
       refine ⟨r,?_⟩
       funext i
       have hh := congrFun (hrestrict e) (cell5 i)
@@ -111,8 +106,8 @@ theorem linear_local_completion {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
       exact hv
   · have hn5 : n = 5 := by omega
     subst n
-    have hh := local_five_for_scope P hP hl (OrderEmbedding.refl (Fin 5))
-    simpa only [LocalExtension,partialPull] using hh
+    have hh := local_five_for_scope P hP hl ((OrderIso.refl (Fin 5)).toOrderEmbedding)
+    exact hh
 
 /-- Once a compatible completion exists, linear holes force its uniqueness. -/
 theorem linear_completion_unique {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)

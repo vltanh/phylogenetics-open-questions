@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{Minimum cuts for structured affine indel parsimony}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We exploit two forms of opening-charge structure in Chindelevitch,
+Li, Blais and Blanchette's affine Indel Parsimony Problem.
+Within intervals between mandatory anchors, a direction's charge can
+sometimes be represented by a run of binary transitions or by an
+activation of several equal-polarity literals. Once these conditions
+hold, one minimum cut on a graph linear in the input size gives an
+exact reconstruction, even with both insertion and deletion costs.
+For a forced-present root, fixing one endpoint profile on each
+positive-opening edge suffices. A weighted vertex cover of the tree
+minimizes the number of initially free bits guessed by that strategy.
+A non-submodular example explains why the general opening cost does
+not admit the same representation.
+\end{abstract}
+
+\section{The original ILP and feasible states}
+
+Chindelevitch et al.~\cite[Section 10, p.~735]{original} ask whether
+the regular structure of their 0--1 ILP can be exploited. Section 6
+and Table 1 repeat the same variables and local clauses for every
+branch and column. The node states are $X$. Each $U^{ab}$ identifies
+an endpoint pair. For each mismatch direction a $V$ bit records
+whether that direction has appeared since the last $11$, and a $W$
+bit charges the first such appearance. The displayed objective charges
+edge- and direction-dependent slopes and opening weights.
+We use the Boolean definitions and the displayed objective.
+Repository PR
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1296}{1296}
+documents discrepancies between the Boolean clauses and some literal
+inequalities in the available table.
+
+The input is a rooted tree with $N$ vertices and a binary leaf
+alignment of $L$ columns. An admissible extension must label every
+vertex on the hull of present leaves by one in each column.
+For an oriented edge, $11$ is an anchor, $01$ is an insertion and
+$10$ is a deletion. For each direction $d$, the cost on that edge is
+its slope $a_d$ times the total number of direction-$d$ columns,
+plus its weight $b_d$ times the number of nonempty occurrences of
+direction $d$ between consecutive anchors. Thus a gap interval with
+several $d$ columns incurs one opening. The parameters are nonnegative
+and can differ for every edge and direction. There are all-present
+sentinels at both ends. These account for the first and final
+intervals.
+
+It suffices to solve the \emph{connected} model. In each column keep
+only the component of present vertices containing the hull, or set
+the entire column to zero if it has no present leaves. Along any
+edge an old mismatch retains its direction or disappears, and an
+old anchor is retained or becomes $00$. Removing anchors merges
+intervals and removing mismatches cannot add a charged interval.
+Thus trimming cannot increase any term of the nonnegative affine cost.
+This is the reduction in the preceding cut-decomposition draft
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1354}{1354}.
+We use it here as a preprocessing lemma.
+
+For a nonempty column, orient each edge outside its present hull
+away from that hull. A connected labeling extending the leaf bits
+is exactly an assignment with the hull forced to one and the
+outside bits monotone, so
+\[
+                     X_{\rm outer}\le X_{\rm inner}.
+\]
+This condition makes every present vertex connect to the hull and
+is necessary for connectivity. The condition concerns feasibility.
+The original root still determines which mismatch is an insertion
+and which is a deletion. Additional fixed bits can be propagated by
+moving ones toward the hull and zeros away from the hull. If this
+does not conflict with another fixed bit, the remaining bits are
+free subject to the same edge implications. On an edge, the allowed
+endpoint pairs are then exactly the pairs consistent with the endpoint
+domains and their implication. To see sufficiency, set the entire
+path to the hull to one for any endpoint specified as one. This
+does not cross a forced zero by propagation and the local implication.
+Add the same paths for any forced ones, leaving every other
+unspecified vertex at zero.
+
+\section{Two encodings of a directional opening}
+
+For one edge, partition its columns at the \emph{mandatory anchors},
+where the only allowed endpoint pair is $11$. This step is
+specific to each edge. Inside one interval, fix a direction $d$ and
+interpret a $d$ column as a hit and a $11$ column as a reset.
+All other statuses are neutral. The charge is $b_d$ for a first
+hit since a reset. Neutral symbols neither open nor reset.
+A direction with no possible hits can be discarded.
+
+Use a source-side bit of one in the cut graph. An arc from bit $p$
+to bit $q$ of capacity $c$ charges $c[p=1,q=0]$. The two terminals
+serve as constants one and zero.
+
+\begin{proposition}[Projected runs]\label{p:runs}
+Suppose every column of the interval is either always neutral for
+$d$ or has possible statuses contained in $\{d,11\}$. Its opening
+charge has a directed cut representation with at most one arc per
+nonneutral column.
+\end{proposition}
+
+\begin{proof}
+Remove the always-neutral columns. In the resulting word, every
+nonconstant position is reset if its endpoint bit on the zero side
+of $d$ is one, and a hit if that bit is zero. The other endpoint
+at that position is fixed present. A position may also have a
+constant reset or hit. Denote these reset bits by $z_1,\ldots,z_m$
+and use a leading $z_0=1$. A charge occurs exactly when the previous
+symbol is a reset and the current one a hit. Its total is
+$b_d\sum_{i=1}^m[z_{i-1}=1,z_i=0]$, implemented by directed arcs
+along this sequence.
+\end{proof}
+
+\begin{proposition}[One activation]\label{p:or}
+Suppose no column strictly between the first and last possible hit
+can be a reset. If one hit is forced, the charge is constant.
+Otherwise suppose every possible-hit indicator is a single endpoint
+literal on its allowed statuses, with the same polarity at every
+such position. The charge has a directed cut representation with
+one auxiliary bit and at most one hard implication per possible-hit
+position.
+\end{proposition}
+
+\begin{proof}
+A reset outside the strict span of the potential hits cannot separate
+two actual hits. Even a reset at either extremity cannot do so,
+because that position itself cannot be both reset and hit.
+Thus the entire interval pays once exactly when any hit occurs.
+With a forced hit this is constant. For positive literals $x$,
+introduce $z$ and require $x\le z$ for each literal. Put cost $b_d$
+on $z=1$. If any hit occurs, $z=1$ is mandatory. Otherwise the
+minimum over $z$ is zero. For negative literals $1-x$, require
+$z\le x$ for each corresponding endpoint and put cost $b_d$ on
+$z=0$. All present endpoints permit cost zero, and any absent
+endpoint forces the charge.
+\end{proof}
+
+The literal checks are local truth tables on at most four endpoint
+states. Fixed endpoints need not come from the same row throughout
+an entire interval. A direction can satisfy one of the tests while
+the opposite direction satisfies the other. An opening with weight
+zero needs neither test.
+
+\begin{theorem}[Exact affine cut solver]\label{t:cut}
+If every positive opening on every mandatory-anchor interval has
+one of the representations in Propositions~\ref{p:runs}--\ref{p:or},
+the original affine indel parsimony optimum is the value of a single
+minimum cut. The graph has $O(NL)$ vertices and arcs and can be
+built in $O(NL)$ arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+Use one bit per vertex and column. For leaf states and hull
+implications add hard arcs. For each oriented edge $u\to v$ and
+column use arc $v\to u$ with the insertion slope and $u\to v$
+with the deletion slope. These charge the two prescribed length
+terms. The two opening encodings contribute exactly the remaining
+cost after minimizing their auxiliary bits. These auxiliaries are
+private to their terms. Represent constants by terminal arcs and
+hard constraints by arcs of capacity greater than the sum of all
+finite capacities. Because a feasible trimmed labeling is available,
+an optimum cut never crosses a hard arc. If extra fixed states were
+supplied, either a feasible labeling gives the same guarantee or
+the solver reports that the branch is infeasible.
+
+Computing hulls, endpoint domains, edge categories and mandatory
+anchors takes linear work per column. A scan of the statuses in each
+interval suffices to check either encoding and emit at most a
+constant number of arcs per input position. This proves both size
+bounds. Recover the ancestral bits from the cut and obtain the
+optimum over the original admissible model by the trimming lemma.
+\end{proof}
+
+\section{A forced-root affine algorithm with a profile cover}
+
+Suppose some vertex $r$ lies in the hull of every nonempty column.
+Rerooting there makes every connected solution monotone on each
+branch for every column, after reversing the original cost roles
+on the edges whose orientation changes. Thus all mismatches are
+deletions in the new orientation. This is the forced-root condition
+used for unit costs by Moutet, Rivals and Pardi~\cite[Section 7]{dpp}.
+They leave the general affine extension of DPP open.
+
+\begin{theorem}[Affine profile cover]\label{t:cover}
+On such a forced-root instance, let $F$ be a minimum-weight
+vertex cover of the forest of positive-opening edges for which both
+endpoint profiles have at least one free position. The weight of a
+vertex is its number of free positions. With $h$ the weight of $F$,
+the full edge-dependent affine optimum is found by at most $2^h$
+minimum cuts on graphs of size $O(NL)$. In particular, a single
+cut suffices when each positive-opening edge already has a fixed
+endpoint profile.
+\end{theorem}
+
+\begin{proof}
+Fix a profile of each vertex in the cover by branching on its free
+bits. Together with the profiles fixed from the input, every
+positive-opening edge now has at least one fixed profile.
+For a fixed parent, ignore its zero positions. At its one positions
+the child is either one (reset) or zero (deletion hit). This is
+Proposition~\ref{p:runs}. For a fixed child, the child-one positions
+are mandatory anchors by the deletion-only inequalities. Between
+these anchors, a hit occurs precisely when the parent is one.
+There is no optional reset there, so Proposition~\ref{p:or} applies.
+The cuts solve each feasible branch by Theorem~\ref{t:cut}. Every
+trimmed optimum appears in one branch. On a forest the minimum
+weighted cover is computed by a bottom-up recursion with two costs
+per vertex, for including it or excluding it and requiring all its
+children. Its weight minimizes the number of initially free bits
+guessed by that endpoint-profile strategy.
+\end{proof}
+
+\section{Examples and a limit of cut representability}
+
+\paragraph{Both directions, without a common forced root.}
+Take a root whose left child has leaves $A,B$, and whose right child
+has one leaf $C$ and a second child $w$ with leaves $D,E$.
+Use three columns with present leaf sets $\{A,B\}$, $\{C,D\}$ and
+$\{D\}$. Leaf $E$ is always absent. Give the edges to $A,B,C,D$
+insertion opening weight one and all other insertion terms cost
+zero. On $wE$ give deletion slope ten and opening weight one.
+Every other deletion cost is zero. A positive insertion opening
+has its present-side endpoint fixed, so it uses projected runs.
+The deletion at $wE$ has no possible anchor and uses one activation.
+The hulls of the first two columns are disjoint. In column two
+$w$ is forced present, and deleting at $wE$ costs at least eleven.
+If $w$ is present in column three then its additional deletion
+length costs ten, whereas setting it absent gives one insertion
+on $wD$. One can realize that assignment and cost twelve by
+labeling only the hull vertices one in each column. The optimum
+therefore uses both a paid deletion and a paid insertion.
+
+\paragraph{Many live flags in one dependency component.}
+Give the root a permanently present leaf as one child. Its other
+child has a permanently present leaf and the root of a perfect
+binary subtree $U$. Alternate columns with zero present leaves in
+$U$ and columns with one specified leaf of $U$ present. Give every
+edge positive length slopes. Put positive deletion openings on the
+pendant edges to all leaves of $U$ except the specified leaf, and
+zero openings elsewhere. There is a common forced root, and each
+positive-opening edge has a fixed, absent child. A single cut
+handles the instance.
+
+In the first column the original dependency graph of \cite[Section~8]{original}
+connects the branch--column pairs in $U$ through its optional
+internal vertices. For every leaf of $U$ except the specified leaf
+and its sibling, its parent can be zero or one on both sides of
+the first cut. An absent leaf gives no anchor. Its directional
+opening flag is therefore live in the sense of PR
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1354}{1354}.
+All these live flags occur in one dependency component. Increasing
+the size of $U$ gives arbitrarily large temporal width for that
+sweep, while the graph in Theorem~\ref{t:cut} stays linear in the
+matrix size. Alternating columns can make the number of distinct
+runs arbitrarily large as well.
+
+\begin{proposition}[Non-submodular opening]\label{p:obstruction}
+The general affine opening objective on ancestral bits need not be
+submodular, even within deletion-only connected labelings.
+\end{proposition}
+
+\begin{proof}
+On one edge give the single deletion opening weight one and the
+slope zero. Consider two columns with edge states $00,11$ in
+labeling $A$, and $10,10$ in labeling $B$. They cost zero and one,
+respectively. The componentwise union has states $10,11$ and the
+intersection has $00,10$. Each costs one. The sum on union and
+intersection thus exceeds the sum on $A,B$.
+
+This is an instance on a full binary tree. Take a forced-present
+spine using two permanently present observed leaves, with a
+separate subtree whose observed leaves are all absent in those
+columns. Use an interior edge of that subtree as the scored edge,
+and give all other costs zero. Every listed labeling on that edge
+extends to a connected deletion-only labeling by setting the
+support to the hull and paths to the indicated present endpoints.
+Take those minimal extensions for $A$ and $B$. Their union and
+intersection remain feasible. A graph cut with additional variables
+would give a submodular objective on these feasible bits, because
+partial minimization preserves the submodular inequality. This
+rules out such a representation of the general cost in the
+original bits.
+\end{proof}
+
+\section{Related formulations and verification}
+
+The deletion-only algorithm of Moutet et al.~\cite{dpp} handles unit
+or, in its supplement, edge-dependent opening costs. It also represents
+all of its optimal solutions, whereas the present method recovers one
+optimum for a structured affine class. Tule et al.~\cite{tule} give an
+exact MIP under a different gap-event count. Moutet et al., \S 8,
+compare that objective with the anchor-delimited event count used here.
+Earlier generic graph representations for submodular objectives include
+Kolmogorov and Zabih~\cite{kz}. The contribution here is the reduction
+of the original directional opening behavior in the stated cases.
+
+The reference solver independently checks each directional factor's
+truth table, computes the profile cover and reconstructs ancestral
+bits from a cut. Its tests compare small instances with exhaustive
+enumeration of weakly admissible reconstructions. The full nonregular
+affine problem and an end-to-end comparison with optimized ILP solvers
+remain open.
+
+\begin{thebibliography}{9}
+\bibitem{original}
+L. Chindelevitch, Z. Li, E. Blais and M. Blanchette.
+On the inference of parsimonious indel evolutionary scenarios.
+\emph{J. Bioinform. Comput. Biol.} 4(3), 721--744, 2006.
+\href{https://doi.org/10.1142/S0219720006002168}{DOI}.
+\bibitem{dpp}
+J. Moutet, E. Rivals and F. Pardi.
+Algorithms to reconstruct past indels: the deletion-only parsimony problem.
+\emph{PLOS Comput. Biol.} 21(7), e1012585, 2025.
+\href{https://doi.org/10.1371/journal.pcbi.1012585}{DOI}.
+\bibitem{tule}
+S. Tule, G. Foley, C. Zhao, M. Forbes and M. Bod\'en.
+Optimal phylogenetic reconstruction of insertion and deletion events.
+\emph{Bioinformatics} 40(Suppl. 1), i277--i286, 2024.
+\href{https://doi.org/10.1093/bioinformatics/btae254}{DOI}.
+\bibitem{kz}
+V. Kolmogorov and R. Zabih.
+What energy functions can be minimized via graph cuts?
+\emph{IEEE Trans. Pattern Anal. Mach. Intell.} 26(2), 147--159, 2004.
+\href{https://doi.org/10.1109/TPAMI.2004.1262177}{DOI}.
+\end{thebibliography}
+\end{document}

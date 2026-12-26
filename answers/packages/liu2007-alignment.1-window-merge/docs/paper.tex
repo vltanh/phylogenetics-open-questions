@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Selective reopening of group alignments for Divide-ant-msa}
+\author{OpenAI Codex \\ Research direction and review coordination: The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Liu, Chen and Chen proposed partitioning the input rows before running Divide-ant-msa. We study how to merge the resulting group alignments under their native sum-of-pairs objective. A two-letter family gives a quadratic loss in row count even with optimal group alignments and an optimal merge that preserves them. We give a product dynamic program that reopens selected group windows and leaves all other within-group columns intact. Its state count depends on distinct window words after an exact duplicate-compression step. Reopening just one column in the counterexample recovers the global optimum in a constant-size product table. We also give a work bound that accounts for group alignment and subsequent merging.
+\end{abstract}
+
+\section{Source problem}
+Divide-ant-msa recursively cuts each word by position and concatenates ant-optimized alignments of the resulting blocks \cite{liu}, pp.~620--624. In the last paragraph of the experiments, p.~625, the authors propose splitting the \emph{set of rows} into groups, running Divide-ant-msa separately within each group, and assembling the group alignments as in progressive alignment. They leave the merge and the accuracy--runtime tradeoff unspecified. The predecessor \cite{chen} also makes positional cuts. Wheeler and Kececioglu \cite{opal} study exact fixed-profile merging with affine gap costs, building on Kececioglu and Starrett \cite{alignalign}. PASTA \cite{pasta} demonstrates row-group alignment on large data with other group aligners and a transitivity merge. Here we ask how much native score a frozen merge can lose and how to relax just part of each group.
+
+A legal alignment inserts gaps into each input word and has equal-length rows. The score in \cite{liu}, p.~623 Eqs.~(4)--(5), is the sum over columns and unordered row pairs of
+\[
+ p(a,b)=
+ \begin{cases}
+ 2 & a=b\in\Sigma,\\
+ -1 & a\ne b,\ a,b\in\Sigma,\\
+ -2 & \text{exactly one is a gap},\\
+ 0 & \text{both are gaps}.
+ \end{cases}
+\]
+We maximize this $SP$ score. All-gap columns may be removed without affecting feasibility or score. These are linear per-entry gap costs. Writing $a_0=1$ for a residue and $a_0=0$ for a gap, the entry score is $p(a,b)=a_0+b_0-3\mathbf{1}_{a\ne b}$. Hence maximizing the native score is equivalent to minimizing the unit-metric sum of pairs for fixed input words. As usual, the projection of an alignment to a row group removes columns that are all gaps on that group. We treat reference accuracy and timing on actual software as empirical outcomes.
+
+\section{A quadratic obstruction to frozen merging}
+For positive integers $r,t$, let group $X$ have $r$ copies of the one-letter word $A$ and $r$ copies of $B$. Let group $Y$ have $t$ copies of $AB$. Up to all-gap columns, the unique optimal profiles put all of $X$ in one column and use a common $AB$ alignment for $Y$. For the first group, every pair gets its individual optimum only if the two residues coincide, and all these optima are attainable in one column. For the second group every pair attains its maximum of four only by matching both letters, which all rows can do simultaneously.
+
+\begin{theorem}[Exact score loss]\label{thm:loss}
+Put $K=4\binom r2+4\binom t2-4r^2$. The optimal unrestricted score and the optimal score keeping both group profiles fixed are respectively
+\[
+ K+3r\max(0,r-t),\qquad K+3r(r-t).
+\]
+Thus for $t>r$ the loss is $3r(t-r)$. For $t=2r$ the loss is $3N^2/16$ in $N=4r$ rows, all of length at most two.
+\end{theorem}
+\begin{proof}
+Let $x$ be the number of $A$-only and $B$-only row pairs sharing a column. Their sum of scores is $-4r^2+3x$. The same-letter singleton pairs contribute at most $4\binom r2$, and the pairs of $AB$ rows at most $4\binom t2$.
+
+Fix one $AB$ row $z$. Each singleton scores at most zero against $z$, since a match leaves the other letter unpaired. If an $A$-only and a $B$-only row share their column, at most one matches a letter of $z$. Aligning these two rows simultaneously to one of its letters gives the other row a mismatch, so the sum of both pair scores is at most $-3$. If their shared column is opposite a gap of $z$, the sum is still smaller. Summing this bound over the $r^2$ ordered choices of an $A$-only and a $B$-only row counts every singleton pair score against $z$ exactly $r$ times. Therefore the combined score against all $AB$ rows is at most $-3tx/r$. The total is bounded by $K+3x(1-t/r)$.
+
+The two endpoints $x=0$ and $x=r^2$ both attain that bound. For $x=0$ synchronize all copies of $AB$ and place each singleton on its matching letter. For $x=r^2$ synchronize all copies of $AB$ and place the shared singleton column on either letter. The latter respects the unique optimal group profiles. The maximum over $0\le x\le r^2$ is at the appropriate endpoint, proving both formulas.
+\end{proof}
+
+\section{Opening selected profile windows}
+Let the two input profiles come from any group aligner, including Divide-ant-msa. A profile has one row per word in its group and no group-wide all-gap columns. Select disjoint nonempty contiguous windows of the profile's columns. The other columns are locked. An admissible group projection is formed by replacing each window with any legal alignment of the row fragments in that window, then concatenating in the original block order. Locked columns retain their exact row entries. Window lengths in the output can change. A locked column can merge with a column emitted by the other group at that same step. Interleaving the block schedules of different groups is allowed. Every frozen merge is admissible.
+
+\begin{lemma}[Exact duplicate compression]\label{lem:clone}
+In every optimal admissible merger, all rows with the same nonempty word in a given open window place that word identically within that window. This holds simultaneously in all windows of both input profiles.
+\end{lemma}
+\begin{proof}
+Bonizzoni and Della Vedova \cite{bonizzoni}, Lemma~3, prove that identical full words are synchronized in metric sum-of-pairs optima. We localize their copy argument to one admissible window. Start from an optimal admissible merger and fix any schedule for the blocks. In one group window, consider a class of $m$ equal fragments. Restrict attention to the global columns used during that window, which may include emissions by the other group. Ignore any all-gap columns after editing. Holding the other rows fixed, choose a member whose positions give the maximum sum of its pair scores against rows outside the class over these columns. Copy its positions to all $m$ members, leaving the other blocks unchanged. The external contribution is now $m$ times the chosen maximum and cannot decrease. Between two class members the new score is $2L$, with $L$ the fragment length, because letters occupy identical positions. This is the highest possible score, since each member emits $L$ residues, matches are at most two points each, and gap-residue pairs are negative. If two members initially placed their identical words differently, they differ at some gap-residue position, making the within-class increase strict.
+
+The edit preserves all window words and their order relative to locked columns and other windows. It preserves all rows of the opposite group. A strict increase would contradict optimality. The argument applies to every class and window.
+\end{proof}
+
+\begin{theorem}[Optimal window merger]\label{thm:dp}
+For each group make a directed acyclic graph which emits one group column per edge. Append one edge for each locked column. In each open window use prefix-length states indexed by its distinct nonempty row fragments and one edge per nonempty subset of unexhausted fragments, advancing and emitting their next letters simultaneously. Coordinate multiplicities represent the duplicate rows. Identify consecutive block exit and entry states. The maximum-score path from the two initial vertices to the two terminal vertices in the product graph is the optimal admissible merger. A product step advances an edge of either group or both. The nonadvancing group emits gaps.
+\end{theorem}
+\begin{proof}
+Without compression, the prefixes and steps for open windows enumerate all normalized alignments of the window words. Locked edges enforce their exact columns. By Lemma~\ref{lem:clone}, compression retains an optimum. In a complete normalized alignment, each column advances at least one group projection. The two compressed emission paths and their columns therefore give a product path. Conversely, a product path provides all residues in order, respects both block schedules, and emits each locked column exactly once. These transformations preserve the score by construction. Ordering product vertices lexicographically in the two topological orders makes the maximum-score recurrence acyclic. Recovering the realizing path gives the merged alignment.
+\end{proof}
+
+The exact optimum is monotone as blocks are opened or adjacent open windows are coalesced. Fully opening both profiles yields an unrestricted MSA, at the cost of potentially many prefix states. For Theorem~\ref{thm:loss}, it suffices to open the one column of $X$ while keeping both columns of $Y$ locked. There are two distinct singleton words in the open window, giving four states in $X$ and three states in $Y$, independently of $r,t$. Both endpoint alignments from the proof are admissible.
+
+\paragraph{Choosing one window.}
+If the right profile is to remain locked, all candidate single windows of the left profile can share the frozen prefix and suffix computations. Let $F(a,j)$ be the optimum to vertex $(a,j)$ of the frozen grid and $R(b,k)$ the optimum from $(b,k)$ to its terminal state. For candidate $[a,b)$ start its local product table with score $F(a,j)$ at its window entry vertex for every right prefix $j$. Run the same product recurrence against the full right profile. For each exit on right prefix $k$, add $R(b,k)$ and take the best total. Every admissible path splits into those three parts, and every such concatenation is admissible. The recurrence therefore ranks these windows by their exact conditional optima. It also gives the exact best action if a no-opening option is retained.
+
+Computing the two frozen tables costs $O(q(u+1)(v+1))$ for profile widths $u,v$. Each candidate uses $O(q(v+1)S_w(B_w+1))$ operations with window vertex count $S_w$ and outdegree bound $B_w$, apart from its graph construction. One may rank first and reconstruct only the chosen candidate.
+
+\section{Work accounting}
+An open window $w$ with $d_w$ distinct nonempty words of lengths $L_{w,i}$ contributes $\prod_{i=1}^{d_w}(L_{w,i}+1)-1$ new vertices to the group graph. A locked column contributes one. For group $g$, write $S_g$ for its resulting vertex count and $B_g=\max(1,\max_w(2^{d_w}-1))$ for its outdegree bound. All emission edges can record their nongap symbol counts. With $q=|\Sigma|$ and $N$ group rows combined, a product transition uses $O(q)$ work given the two histograms. For combined nongap counts $c_a$ and $z=\sum_a c_a$, the column score is
+\[
+ 3\sum_{a\in\Sigma}\binom{c_a}{2}-\binom z2-2z(N-z).
+\]
+The product computation thus takes $O(qS_XS_Y(B_X+1)(B_Y+1))$ arithmetic operations, apart from building the two graphs and writing the answer. It stores $O(S_XS_Y)$ scores and predecessor edges for traceback, plus the input and group graphs. The formula includes the two-profile grid when every column is locked.
+
+To compare with the original ant work, take the $O(CN^2W)$ accounting in \cite{liu}, p.~624, for a leaf computation with $C$ cycles and alignment-width parameter $W$. It can be used for literal score evaluations by accumulating column counts within each candidate alignment and treating the alphabet as fixed. Summing this leaf work over a group's positional subproblems gives $O(\sum_j C_{g,j}n_g^2 W_{g,j})$. If $\sum_j C_{g,j}W_{g,j}\le CW$ for every row group of size $n_g\le b$, the total work in the ant alignment phases is bounded by $O(CW b N)$. This uses $\sum_g n_g^2\le bN$. Group selection and cut search incur separate costs. For a binary merge hierarchy over $G$ groups with every input profile width at most $V$, frozen merging adds $O(qGV^2)$ arithmetic operations, plus materialization. Selected openings replace this profile-grid work by the explicit product-graph counts at each merge. With bounded $b,V,q,C,W$ and bounded group graph sizes the ant and merge arithmetic grow linearly with $N$. A balanced merge hierarchy uses at most $O(NV\log G)$ work to materialize the intermediate alignments. The width and ant-budget conditions are needed for this estimate. Grouping by itself need not make the whole pipeline faster.
+
+The implementation independently verifies small constrained optima and the duplicate-row family. It measures the objective fixed by the original paper's scoring rule. BAliBASE reference accuracy, group and window choice on those data, and implementation timing for a modified Divide-ant-msa remain open.
+
+\begin{thebibliography}{9}
+\bibitem{liu} W. Liu, L. Chen and J. Chen. An efficient algorithm for multiple sequence alignment based on ant colony optimisation and divide-and-conquer method. \emph{N. Z. J. Agric. Res.} 50 (2007), 617--626. \url{https://doi.org/10.1080/00288230709510330}.
+\bibitem{chen} Y. Chen, Y. Pan, J. Chen, W. Liu and L. Chen. Multiple sequence alignment by ant colony optimization and divide-and-conquer. \emph{ICCS 2006}, pp. 646--653. \url{https://doi.org/10.1007/11758525_88}.
+\bibitem{opal} T. Wheeler and J. Kececioglu. Multiple alignment by aligning alignments. \emph{Bioinformatics} 23 (2007), i559--i568. \url{https://doi.org/10.1093/bioinformatics/btm226}.
+\bibitem{alignalign} J. Kececioglu and D. Starrett. Aligning alignments exactly. \emph{RECOMB 2004}, pp. 85--96. \url{https://doi.org/10.1145/974614.974626}.
+\bibitem{bonizzoni} P. Bonizzoni and G. Della Vedova. The complexity of multiple sequence alignment with SP-score that is a metric. \emph{Theor. Comput. Sci.} 259 (2001), 63--79. Lemma 3. \url{https://doi.org/10.1016/S0304-3975(99)00324-2}.
+\bibitem{pasta} S. Mirarab et al. PASTA: ultra-large multiple sequence alignment for nucleotide and amino-acid sequences. \emph{J. Comput. Biol.} 22 (2015), 377--386. \url{https://doi.org/10.1089/cmb.2014.0156}.
+\end{thebibliography}
+\end{document}

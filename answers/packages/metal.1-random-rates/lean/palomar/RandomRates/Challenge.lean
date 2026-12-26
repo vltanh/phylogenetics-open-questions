@@ -632,7 +632,7 @@ independent-sum closure, and Chernoff bound, rather than assuming a tail bound.
 namespace RandomRatesChallenge
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 noncomputable section
 
@@ -644,7 +644,7 @@ theorem weighted_centered_subgaussian (X : ι → Ω → ℝ) (a : ι → ℝ)
     (hb : ∀ i, ∀ᵐ ω ∂μ, X i ω ∈ Set.Icc (0 : ℝ) 1) :
     HasSubgaussianMGF
       (fun ω => ∑ i, a i * (X i ω - ∫ x, X i x ∂μ))
-      (∑ i, (⟨a i ^ 2, sq_nonneg (a i)⟩ : ℝ≥0) * (1 / 4)) μ := by
+      (∑ i, NNReal.mk (a i ^ 2) (sq_nonneg (a i)) * (1 / 4)) μ := by
   sorry
 
 theorem weighted_hoeffding (X : ι → Ω → ℝ) (a : ι → ℝ)

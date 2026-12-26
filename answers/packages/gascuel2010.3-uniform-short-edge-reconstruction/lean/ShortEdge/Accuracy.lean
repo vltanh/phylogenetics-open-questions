@@ -80,7 +80,7 @@ theorem transport_effective (K : Kernel A) (P : A → Law (Finset A)) (s : A)
       simp only [div_eq_mul_inv, expectation_mul_const, expectation_add,
         expectation_const, failure]
     rw [he] at h
-    linarith [(hP t).1]
+    exact h.trans (by linarith [(hP t).1])
   have hh := expectation_two_level_bound (K s) s
     (fun t => effectiveExclusion (P t) s) c ((1 + d) / 2) hdiag hall
   have hgap : 0 ≤ (1 + d) / 2 - c := by linarith [hbox.2.1, hbox.2.2]
@@ -100,6 +100,7 @@ theorem effective_transport_box {p d c : ℝ}
   have hm₂ := mul_nonneg hp0 (sub_nonneg.mpr hbox.2.2)
   refine ⟨?_, ?_, (transported_unit hp0 hp1 hd0 hbox.2.2).2⟩
   · dsimp [effectiveTransport]
+    have hc := hbox.1
     positivity
   · dsimp [effectiveTransport, transported]
     nlinarith
@@ -131,7 +132,7 @@ theorem uniform_risk_indicator_bound (s : A) (S T : Finset A) :
       simpa [mergeFailure, failureIndicator, effectiveIndicator, indicator]
         using singleton_uniform_risk s S
     · have h := uniformReward_nonneg s (fitch S T)
-      simp only [mergeFailure, failureIndicator, indicator, hS, hT, if_true]
+      simp only [mergeFailure, failureIndicator, indicator, ne_eq, hS, hT, not_false_eq_true, ite_true]
       linarith
 
 theorem merge_uniform_risk_bound (P Q : Law (Finset A)) (s : A) :
@@ -222,12 +223,12 @@ theorem singleton_pair_uniform_reward (a b s : A) :
       (indicator (a = s) + indicator (b = s)) / 2 := by
   by_cases hab : a = b
   · subst b
-    by_cases ha : a = s <;> simp_all [fitch, uniformReward, indicator] <;> norm_num
+    by_cases ha : a = s <;> simp_all [fitch, uniformReward, indicator] <;> norm_num <;> aesop
   · have hint : ({a} : Finset A) ∩ {b} = ∅ :=
       singleton_inter_of_notMem (by simpa using hab)
     rw [fitch, if_pos hint]
     by_cases ha : a = s <;> by_cases hb : b = s <;>
-      simp_all [uniformReward, indicator] <;> norm_num
+      simp_all [uniformReward, indicator] <;> norm_num <;> aesop
 
 /-- Exact ordinary accuracy on a cherry, for arbitrary child channels. -/
 theorem cherry_ordinary_accuracy (K L : Kernel A) (s : A) :

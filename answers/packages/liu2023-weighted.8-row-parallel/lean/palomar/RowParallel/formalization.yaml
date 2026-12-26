@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Parallel weighted internode distances without worker-local matrices
+  description: Exact reduction of weighted locus statistics and the finite scheduling inequalities.
+  authors: [Formal Phylogenetics project]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+classification:
+  arxiv: [q-bio.PE, cs.DS]
+  msc2020: [92D15, 68W10]
+sources:
+  - title: Parallel weighted internode distances without worker-local matrices
+    authors: [Formal Phylogenetics project]
+    type: original-proof
+    location: docs/paper.pdf
+    relationship: other
+    note: Sections 2 and 3 give the reduction, the diameter-endpoint argument and the scheduling inequalities.
+  - title: 'Weighted ASTRID: fast and accurate species trees from weighted internode distances'
+    authors: [Baqiao Liu, Tandy Warnow]
+    id: doi:10.1186/s13015-023-00230-6
+    type: article
+    relationship: background
+    note: Theorem 2 gives the serial bound and page 18 poses the parallel matrix problem.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Shard statistic reduction, the diameter-endpoint inference from the four-point inequality, and the finite bucket-load, shard-count and base-two logarithm bounds.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      tool_setup: Primary-source comparison, exact rational and C++ checks, and independent kernel replay.
+fidelity:
+  divergences: The matrix theorem assumes correct per-locus traversal distances, and the diameter theorem assumes the four-point inequality. The traversal, geometric four-point identity, incidence index and parallel machine complexity have manuscript proofs. The C++ prototype implements intact rows.
+review:
+  status: agent-reviewed
+  notes: Primary-source and mathematical review, synthetic executable checks and archived proof replay.
+alignment:
+  namespace: RowParallel
+  statements:
+    - source: Sections 2 and 3, exact matrix equality conditional on correct traversal distances
+      lean: RowParallel.mean_from_shards
+      module: RowParallel.Solution
+      status: proved
+    - source: Theorem 1, diameter endpoint deduced from the four-point inequality
+      lean: RowParallel.farthest_from_four_point
+      module: RowParallel.Solution
+      status: proved
+    - source: Section 3, starting-prefix load bound
+      lean: RowParallel.bucket_load_bound
+      module: RowParallel.Solution
+      status: proved
+    - source: Theorem 1, total number of group rows
+      lean: RowParallel.shard_count_bound
+      module: RowParallel.Solution
+      status: proved
+    - source: Theorem 1, simplification for trees of linear size
+      lean: RowParallel.small_tree_time_bound
+      module: RowParallel.Solution
+      status: proved

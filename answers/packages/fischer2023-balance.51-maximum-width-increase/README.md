@@ -1,13 +1,23 @@
 # The largest increase between successive widths
 
-**Claimed for fischer2023-balance.51.** Integer recurrences give the exact distribution and the two requested moments of the modified maximum difference in widths, at every leaf count (nge2). They count signed increases of the full level sizes. At four leaves the mean and variance are (6/5,4/25) under uniform labelled sampling and (4/3,2/9) under Yule sampling. [Original question, p. 307](https://doi.org/10.1007/978-3-031-39800-1_23)
+The package computes the exact distribution, mean and variance of the largest signed increase between successive levels of a rooted binary tree under uniform labelled and Yule sampling. It covers every leaf count of two or more. The manuscript also gives a consistent test that chooses Yule when the increase exceeds the square root of the leaf count.
 
-A uniform tree's signed gain has (p)-th moment at most a constant times (n^{p/4}(\log n)^{p/2}). The Yule lower scale exceeds (n^{1/2}) with probability tending to one. This gives a consistent test for the two laws from one observed gain. [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Research and verification audit](docs/REPORT.md) · [Width PR](https://github.com/vltanh/phylogenetics-open-questions/pull/607) · [Width-to-height PR](https://github.com/vltanh/phylogenetics-open-questions/pull/608)
+## Evaluate the moments
 
-```sh
-python3 checks/gain.py 100 uniform
-python3 checks/gain.py 32 yule
-python3 checks/verify.py
-```
+    python3 checks/gain.py 4 uniform
+    python3 checks/gain.py 4 yule
 
-The [Palomar sources](lean/palomar/WidthIncrease/) include eleven compared statements. Each implementation proof remains an explicit hole. Lean compilation and kernel checking were deferred.
+At four leaves the uniform mean and variance are 6/5 and 4/25. The Yule values are 4/3 and 2/9.
+
+## Manuscript and Lean
+
+[Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
+
+Lean verifies the signed statistic, its support, both normalizers, and the exact moment formulas from cumulative counts. It checks the uniform transfer at four leaves and the frontier cap rejection rule and verifies the deterministic bounds used in the asymptotic arguments. The manuscript proves the general transfer equalities and probability bounds.
+
+    cd lean
+    lake build
+
+[Finite moments](lean/WidthIncrease/Main.lean) · [Breadth-first signs](lean/WidthIncrease/SignWord.lean) · [Palomar metadata](lean/palomar/WidthIncrease/formalization.yaml) · [Standalone archive](submission.zip)
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)

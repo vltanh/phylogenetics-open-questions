@@ -154,7 +154,7 @@ def main():
     interval = hull(ray, [(2,), (5,)])
     assert not interval['origin'] and interval['polygons'] == {(0,): [(F(2),), (F(5),)]}
     output = {
-        "status": "exact rational checks passed; Lean not executed",
+        "status": "exact rational checks passed",
         "triangle_free_links": len(graphs), "random_hull_cases": cases,
         "origin_absent_cases": origin_absent,
         "two_step_original_seed_absorptions": absorbs,

@@ -22,7 +22,7 @@ The five-taxon example has coefficient `-1/2`. A different choice of right inver
 ## Deliverables
 
 - `docs/paper.tex` and `docs/paper.pdf`: manuscript with full proofs and paper-to-Lean map.
-- `lean/NegativePauplin/`: theorem statements and proof draft.
+- `lean/NegativePauplin/`: cut matrix definitions and proofs.
 - `lean/palomar/NegativePauplin/`: independent Challenge, Solution, comparator configuration and v0.4 metadata.
 - `checks/verify.py`: independent exact-rational construction of literal cut matrices, inversion checks, positive-weight examples, and bounded enumeration.
 - `SELECTION.md`: repository and literature audit, limitations, and parked Coronado investigation.
@@ -30,30 +30,6 @@ The five-taxon example has coefficient `-1/2`. A different choice of right inver
 
 ## Verification
 
-**Lean status: source-reviewed, uncompiled.** No Lean kernel, Comparator, NanoDa, or axiom audit was run. No external Palomar submission has occurred. The canonical proofs and Solution have no intentional holes or custom axioms; the Challenge deliberately leaves proof goals open.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-`python3 checks/verify.py` passes exact cut-matrix checks for `3 <= n <= 14` and 144 arbitrary-right-hand-side reconstructions. It also checks all seven four-taxon bases and all 252 five-taxon bases containing all singletons and five pair splits: 162 are independent, 12 nonnegative, exactly the 12 full circular systems. Those finite computations are supplementary; the all-n theorem is proved algebraically.
-
-Prepared at the direction of The-Anh Vu-Le, with AI-assisted mathematics, source review and drafting. No human endorsement or certified publication-priority claim is made. License: Apache-2.0, as in the repository.
-
-### Reproduce the prepared checks
-
-```sh
-python3 checks/verify.py
-python3 lean/scripts/sync_interfaces.py --check
-python3 submission/build.py --check
-```
-
-The first two checks passed during preparation. The last checks archive reproducibility and its manifest. The pinned project and its enforcing audit are ready for a later Lean/Palomar run:
-
-```sh
-cd lean
-lake build
-lake env lean scripts/Audit.lean
-```
-
-These Lean commands have **not** been run. The 53 comparator targets include the literal pair enumeration, proper/distinct split representatives, actual matrix independence, source right-inverse coefficient formula, the density obstruction on literal simple-pair cuts, and the complete singleton-and-pair positivity criterion for actual source right inverses. `lean/scripts/targets.json` is the complete paper-to-interface map.
-
-## Remaining gap
-
-The broader catalogue question remains **Partial**. For full all-singleton systems allowing larger splits, we have not established whether positivity forces circularity. Bounded searches found no counterexample, but a structural proof is missing: unit values on the selected cuts do not by themselves justify assuming every other cut has weight at least one. `SELECTION.md` records the bounded continuation and the precise gap.
+The rational checker constructs the split matrix directly and tests reconstruction. It enumerates the four-taxon bases and the five-taxon bases containing every singleton and five pair splits.

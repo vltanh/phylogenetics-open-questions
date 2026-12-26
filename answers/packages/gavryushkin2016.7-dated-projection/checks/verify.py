@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; no Lean compiler and no floating optimization."""
+"""Exact rational checks of fixed and variable-date projections."""
 from fractions import Fraction as Q
 from itertools import combinations, product
 from random import Random
@@ -31,6 +31,65 @@ def assign(shape, times):
         cs = tuple(rec(c) for c in t)
         return Node(next(it), cs)
     return rec(shape)
+
+
+def joint_checks():
+    """Compare with every label subset and a separate exact distance calculation."""
+    from projection import joint_project, integer_tree, cutoff
+    from itertools import chain
+    def clade_terms(v,parent):
+        birth = Q(0) if isinstance(v,int) else v.time
+        yield leaves(v),birth,parent
+        if not isinstance(v,int):
+            for child in v.children:
+                yield from clade_terms(child,birth)
+    rng = Random(508)
+    trials = 0
+    for n in range(2,7):
+        labels = range(n)
+        subsets = [frozenset(x) for j in range(n+1) for x in combinations(labels,j)]
+        for trial in range(12):
+            tree = (Node(Q(0),tuple(labels)) if trial == 0 else
+                    dated(rng.choice(topologies(labels)),scale=1))
+            dates = {i: Q(rng.randint(0,4*n),rng.randint(1,5)) for i in labels}
+            if trial == 0:
+                dates = {i:Q(0) for i in labels}
+            result = joint_project(tree,dates)
+            p = result["dates"]
+            assert all(0 <= p[i] <= dates[i] for i in labels)
+            assert joint_project(result["tree"],p)["squared_distance"] == 0
+            scale,cap,nodes,scaled = integer_tree(tree,dates)
+            terms = list(clade_terms(tree,Q(cap,scale)))
+            # At all breakpoints and their midpoints every competing cost is affine between tests.
+            levels = sorted(set(p.values()) | {x for S,a,b in terms for x in (a,b)})
+            for t in chain(levels, ((a+b)/2 for a,b in zip(levels,levels[1:]))):
+                scores = {}
+                for A in subsets:
+                    scores[A] = sum(2*t-dates[i] for i in A) - sum(
+                        max(t-a,0)-max(t-b,0) for S,a,b in terms if S<=A)
+                best = min(scores.values())
+                late = frozenset(i for i in labels if p[i] >= t)
+                assert scores[late] == best
+                for i in labels:
+                    cost,chosen = cutoff(nodes,scaled,t*scale,i)
+                    assert cost == best*scale and chosen == (i in late)
+            loss = sum((p[i]-dates[i])**2+p[i]**2 for i in labels)
+            for S,a,b in terms:
+                m = min(p[i] for i in S)
+                loss -= max(m-a,0)**2 - max(m-b,0)**2
+            assert loss == result["squared_distance"]
+            trials += 1
+    demo=Node(Q(5),(Node(Q(2),(0,1)),2))
+    dates={0:Q(0),1:Q(7),2:Q(1)}
+    result=joint_project(demo,dates)
+    assert result["dates"] == {0:0,1:Q(9,2),2:1}
+    assert result["squared_distance"] == Q(25,2)
+    # Shared thresholds when the first label alone cannot stay late.
+    both=joint_project(Node(Q(0),(0,1)),{0:6,1:7})
+    assert set(both["dates"].values()) == {Q(13,3)}
+    flip=joint_project(demo,{0:0,1:11,2:1})
+    assert flip["dates"][1] == Q(13,2) and matrix(flip["tree"])[0,2] == 5
+    return trials
 
 
 def main():
@@ -125,6 +184,7 @@ def main():
         h=matrix(out["tree"])
         assert all(h[u,v]==max(dates[u],dates[v]) for u,v in combinations(range(n),2))
         counts["boundary_and_demo_cases"]+=1
+    counts["joint_projection_cases"]=joint_checks()
     print(json.dumps(counts,indent=2,sort_keys=True))
     return counts
 

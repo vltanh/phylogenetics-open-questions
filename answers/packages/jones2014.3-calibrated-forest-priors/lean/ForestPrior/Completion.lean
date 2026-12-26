@@ -6,7 +6,7 @@ namespace ForestPrior
 theorem history_cardinality (rs : List Bool) (b : ℕ) :
     Fintype.card (History rs b) = completionCount rs b := by
   induction rs generalizing b with
-  | nil => simp [History, completionCount]
+  | nil => change Fintype.card Unit = 1; exact Fintype.card_unique
   | cons r rs ih =>
     change Fintype.card
       ((Fin (oldChoices r b) × History rs b) ⊕ History rs (b + 1)) = _

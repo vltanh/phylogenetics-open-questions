@@ -11,8 +11,8 @@ theorem bounded_product_error {a b A B η : ℝ}
   have hid : a*b-A*B = (a-A)*b+A*(b-B) := by ring
   rw [hid]
   calc
-    |(a-A)*b+A*(b-B)| ≤ |(a-A)*b|+|A*(b-B)| := abs_add _ _
-    _ = |a-A|*|b|+|A|*|b-B| := by rw [abs_mul,abs_mul]
+    |(a-A)*b+A*(b-B)| ≤ |(a-A)*b|+|A*(b-B)| := abs_add_le _ _
+    _ = |a-A| * |b| + |A| * |b-B| := by rw [abs_mul,abs_mul]
     _ ≤ (2*η)*1+1*(2*η) := add_le_add
       (mul_le_mul haA hb (abs_nonneg _) (by positivity))
       (mul_le_mul hA hbB (abs_nonneg _) (by norm_num))

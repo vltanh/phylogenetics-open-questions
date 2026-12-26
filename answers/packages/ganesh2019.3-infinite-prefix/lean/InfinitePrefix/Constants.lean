@@ -15,7 +15,7 @@ theorem illustrative_ks :
     (1+(3/4 : ℝ)) / (1-2*(1/64 : ℝ))^2 = 1792/961 ∧
     (1792/961 : ℝ) < 2 := by norm_num
 
-def nearDelta (r : ℕ) : ℝ := ((2 : ℝ)^r)⁻¹
+def nearDelta (r : ℕ) : ℝ := (((2 : ℕ) : ℝ)^r)⁻¹
 def nearInsertion (r : ℕ) : ℝ := 1-nearDelta r
 def nearSubstitution (r : ℕ) : ℝ := nearDelta r/16
 

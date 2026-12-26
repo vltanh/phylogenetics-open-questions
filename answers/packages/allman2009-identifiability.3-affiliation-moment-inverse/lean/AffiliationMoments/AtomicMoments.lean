@@ -128,7 +128,7 @@ theorem mass_recovered (w x : ι → ℝ) (v y : κ → ℝ) (s : Finset ℝ)
       (vanishing (s.erase a)) hdeg
     rw [selector_expectation w x s a hx, selector_expectation v y s a hy] at he
     have hne : (vanishing (s.erase a)).eval a ≠ 0 := by
-      rw [vanishing_eval_zero_iff]
+      rw [ne_eq, vanishing_eval_zero_iff]
       exact Finset.notMem_erase a s
     exact mul_left_cancel₀ hne he
   · have hxne : ∀ i, x i ≠ a := by

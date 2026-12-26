@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{A four-taxon consistency boundary for disk covering\\with parsimony refinement and selection}
+\author{vltanh (research direction) \and OpenAI Codex (proof and draft)}
+\date{December 2026}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\begin{document}
+\maketitle
+\begin{abstract}
+For JC69 on a quartet with alternating short and long pendant edges,
+a nearly complete threshold graph has two triangle cliques. Strict
+Consensus Merger collapses their two correct restrictions to the
+four-leaf star. Parsimony refinement then introduces the population
+maximum-parsimony quartet into the candidate set. This can make the
+final selection inconsistent even if a complete threshold also
+supplies the true quartet. We give an exact consistency boundary in
+this three-parameter family, an interior rational counterexample,
+finite concentration bounds, and a consistent distance-based filter
+that retains parsimony as a tie breaker.
+\end{abstract}
+
+\section{Question and algorithm}
+Warnow \cite[\S1.7.4, p.~1-20]{warnow} questions the statistical
+consistency of \(DCM1_{\rm NJ}+{\rm MP}\). In the chapter, \(TG(d,q)\)
+joins taxa at estimated distance at most \(q\). The method makes it
+chordal, computes neighbor-joining (NJ) trees on its maximal cliques,
+merges them by Strict Consensus Merger (SCM), and chooses a candidate
+by parsimony. The implementation discussed in \S1.7.3 uses a sample of
+thresholds. The descriptions in \cite[\S3.3]{psb} and
+\cite[\S3.5]{wabi} include a binary refinement heuristic after merging
+and before parsimony selection.
+
+We study this scheme whenever the thresholds include the second
+largest observed pairwise distance and any four-leaf star produced
+by the merger is refined by minimum parsimony. A quartet refinement
+scores only three trees. Equivalently, a complete quartet polytomy
+can supply all its binary refinements for the final parsimony
+comparison. The theorem permits any additional candidates and
+any tie rule. A threshold with a complete graph supplies the
+ordinary NJ tree. We use correctly specified JC69 pair distances
+and accept only binary output quartets. This precisely specifies
+the aspects of threshold selection and refinement needed by the proof.
+
+\section{The threshold and the score}
+Let the true quartet be \(ab\mid cd\). Use pendant fidelities
+\(h,s,h,s\) on \(a,b,c,d\), with \(0<h<s<1\), and internal fidelity
+\(r\in(0,1)\). The transition matrix on an edge of fidelity \(u\) is
+\[
+ M_u(x,y)=u\,{\boldsymbol 1}_{\{x=y\}}+(1-u)/4.
+\]
+A uniform root gives the stationary JC69 model. The pair mismatch
+probability is \(3(1-\prod_{e\in P}u_e)/4\). The corrected distance
+is \(-\frac34\log(\prod_{e\in P}u_e)\), which is strictly increasing
+in the mismatch probability.
+
+\begin{lemma}\label{lem:graph}
+For \(0<h<s<1\) and \(0<r<1\), \(ac\) is the unique farthest pair.
+If the observed distance order preserves this maximum, the graph at
+the second-largest distance is \(K_4\) with the single edge \(ac\)
+removed. This graph is chordal. The maximal cliques are
+\(\{a,b,d\}\) and \(\{b,c,d\}\), and SCM of the corresponding NJ
+trees is the unresolved four-leaf star.
+\end{lemma}
+\begin{proof}
+The \(ac\) fidelity is \(h^2r\), strictly below \(hs,\ hsr\), and
+\(s^2r\), which are the other pair fidelities. The two clique
+trees are unique three-leaf trees. On their common leaves
+\(b,d\) the SCM backbone is a single edge. The two distinct taxa
+attach to that edge, so SCM attaches both at the same new
+subdivision vertex. There is only one merge to perform. The
+chordal graph needs no fill.
+\end{proof}
+
+For a split \(j\), let \(P_j\) be the probability of a site
+with exactly two states, each repeated twice, displaying \(j\).
+Every other site pattern costs the same on all three quartet
+topologies. On an informative site, the displayed topology
+costs one and either other topology costs two. Therefore
+minimizing mean parsimony score is equivalent to maximizing \(P_j\).
+
+\begin{lemma}\label{lem:mp}
+Under the specified JC69 quartet,
+\[
+\begin{split}
+ P_{ac\mid bd}-P_{ab\mid cd}
+   &=\frac{3}{16}\left[r(s-h)^2-2(1-r)hs(1+hs)\right],\\
+ P_{ab\mid cd}-P_{ad\mid bc}
+   &=\frac{3}{8}(1-r)hs(1+hs),\\
+ P_{ac\mid bd}-P_{ad\mid bc}
+   &=\frac{3}{16}r(s-h)^2.
+\end{split}
+\]
+\end{lemma}
+\begin{proof}
+Write the central-edge transition as a mixture: with probability
+\(r\), the two ancestors share one uniform state \(U\); otherwise
+they draw independent uniform states. In the independent case
+the pair \(a,b\) and the pair \(c,d\) are independent.
+Their probabilities of a specified equal-state outcome and
+a specified unequal-state outcome are respectively
+\(A=(1+3hs)/16\) and \(B=(1-hs)/16\). The informative
+probabilities are \(12A^2\) on \(ab\mid cd\) and \(12B^2\) on
+either alternative. The difference \(12(A^2-B^2)\) is
+\(3hs(1+hs)/8\).
+
+In the shared case, write \(H_x=M_h(U,x)\) and \(S_x=M_s(U,x)\).
+Symmetry in the two \(s\)-leaves makes the probabilities of
+\(ab\mid cd\) and \(ad\mid bc\) equal. The difference between the
+other split and \(ab\mid cd\), conditional on \(U\), is
+\(\tfrac12\sum_{x\ne y}(H_xS_y-H_yS_x)^2\).
+The six nonzero terms have one state \(U\); their squared
+difference is \((h-s)^2/16\). Mixing the two cases proves
+all three identities.
+\end{proof}
+
+\begin{theorem}[Exact population phase]\label{thm:phase}
+With the threshold and refinement rule above, and \(L\) i.i.d.\
+JC69 sites, the probability of returning \(ab\mid cd\) tends to
+\(1,\tfrac12,\) or \(0\) according as \(r<r_*, r=r_*,\) or \(r>r_*\), where
+\[
+ r_*=\frac{2hs(1+hs)}{(s-h)^2+2hs(1+hs)}.
+\]
+When \(r>r_*\), \(ac\mid bd\) is returned with probability tending to one.
+All edge parameters of a counterexample can be strictly interior.
+\end{theorem}
+\begin{proof}
+All pair mismatch probabilities are strictly below \(3/4\).
+With probability tending to one, the corrected distances
+exist and the maximum is \(ac\). On this event the penultimate
+threshold supplies the star. Its exact MP refinement adds an
+unconstrained MP optimum to the candidate set, hence every
+phase-two output is globally MP-optimal on the quartet.
+Lemma~\ref{lem:mp} and the law of large numbers give both strict
+cases. At equality the two leading informative pattern types
+have the same positive probability. Their empirical counts
+are exchangeable. Conditional on their total count, one count
+is binomial with parameter \(1/2\), so ties have probability
+tending to zero as the count tends to infinity. The third
+topology is strictly worse in expectation, giving the limit
+\(1/2\). With \((h,s,r)=(1/4,7/8,15/16)\), the three
+informative probabilities in the order \(ab\mid cd,ac\mid bd,ad\mid bc\)
+are \((5583,21945,3945)/262144\). This also gives an open set of
+counterexamples by continuity.
+\end{proof}
+
+In either strict case let \(\Delta>0\) be the smallest
+difference between the leading informative probability
+and another one. Let \(m_{ij}\) be the pair mismatch probabilities and set
+\[
+ \eta=\min\left\{\frac{3/4-m_{ac}}2,\
+                   \frac{\min_{ij\ne ac}(m_{ac}-m_{ij})}3\right\}>0.
+\]
+With probability at least
+\(1-12e^{-2L\eta^2}-2e^{-L\Delta^2/2}\), the output is
+the leading population split. For the first term bound the
+six mismatch means and use the union bound. The second term
+uses the two differences of informative counts, each an average
+of variables in \([-1,1]\). This estimate does not require
+independence between different pair means or split counts.
+
+\section{A consistent selection rule}
+Include the complete threshold and compute NJ as usual. For each
+candidate \(T\) assign its maximum empirical quartet regret:
+for each quartet compare the sum of its two within-pair distances
+under \(T\) with the minimum of the three such sums; take the largest
+nonnegative difference. Select minimum regret, using MP within
+the minimum-regret class. If the true additive distance \(d\) has
+minimum edge \(f>0\) and
+\(\|\hat d-d\|_\infty<f/2\), all empirical four-point preferences
+are correct: an incorrect quartet sum is separated by at least \(2f\)
+on the population matrix, and the difference changes by at most
+\(4\|\hat d-d\|_\infty\). The true tree has regret zero and every
+wrong binary tree has positive regret. The NJ candidate at the
+complete threshold is the true tree by Atteson's radius
+\cite{atteson}. Hence the filtered procedure is
+consistent wherever the distance estimator is consistent for a
+strictly positive additive tree. This rule addresses consistency
+and makes no absolute fast-convergence claim. For the quartet
+phase above, the original MP rule is itself consistent exactly
+on the open side \(r<r_*\).
+
+\section{Prior work and scope}
+Felsenstein \cite{felsenstein} identifies long-branch attraction
+for parsimony. Nakhleh et al.\ \cite[\S4]{diameter} already state
+that parsimony can lead to inconsistency for this DCM pipeline,
+but do not there establish that a competing tree with a better
+score is generated by the first phase. Lemma~\ref{lem:graph}
+supplies the missing candidate-generation argument for the
+declared refinement rule. The historical programs did not
+specify all choices of binary refinement and threshold subsampling
+in the cited passages. The theorem covers runs that encounter the
+penultimate threshold and refine its star by exact quartet
+parsimony. Consistency for other choices of threshold and
+refinement policies is left open.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow. Large-scale phylogenetic analysis.
+\emph{Handbook of Computational Molecular Biology}, 2005. Author draft
+\href{https://tandy.cs.illinois.edu/dcm-chapter.pdf}{Disk Covering Methods: improving the accuracy and speed of large-scale phylogenetic analyses}.
+\bibitem{psb} L. Nakhleh et al. The accuracy of fast phylogenetic methods
+for large datasets. \emph{Pacific Symposium on Biocomputing}
+(2002), 211--222.
+\href{https://www.cs.unm.edu/~moret/psb02b.pdf}{Author PDF}.
+\bibitem{wabi} B. M. E. Moret, U. Roshan and T. Warnow.
+Sequence-length requirements for phylogenetic methods. WABI (2002),
+343--356. \href{https://www.cs.unm.edu/~moret/wabi02b.pdf}{Author PDF}.
+\bibitem{diameter} L. Nakhleh et al. The performance of phylogenetic
+methods on trees of bounded diameter. WABI (2001), 214--226.
+\href{https://citeseerx.ist.psu.edu/document?doi=00508dcaf4ff3e5517cecd447b8c9fda5c0fc30b}{Author manuscript}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining
+methods of phylogenetic reconstruction. \emph{Algorithmica}
+25 (1999), 251--278.
+\href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\bibitem{felsenstein} J. Felsenstein. Cases in which parsimony
+or compatibility methods will be positively misleading.
+\emph{Systematic Zoology} 27 (1978), 401--410.
+\href{https://doi.org/10.2307/2412923}{doi:10.2307/2412923}.
+\end{thebibliography}
+\end{document}

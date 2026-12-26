@@ -1,29 +1,39 @@
-# Stack-free orientations with few leaves
+# Stack-free orientation of binary phylogenetic networks is NP-complete
 
-This directory advances `bordewich2020.9` and the stack-free half of `huber2023-orienting.2`. **Partial.** Stack-free orientation can be decided in fixed-parameter time in the leaf count. The unrestricted complexity remains open.
+[Dagstuhl item 7](../../../questions/bordewich2020.9.json) asks whether choosing the root edge and orienting a binary network without adjacent reticulations can be done in polynomial time. [Theorem 9](docs/paper.pdf) gives an NP-completeness proof. It applies even when an ordinary rooted orientation exists and when the root edge is prescribed. This settles the stack-free part of the [Huber et al. question](../../../questions/huber2023-orienting.2.json).
 
-For a binary network on (L) leaves and a budget of (s) arcs between reticulations, every topological prefix of a feasible orientation has at most (2L+s) crossing edges. A tree-decomposition algorithm computes the minimum number of stack arcs and returns a rooted orientation. The proof gives examples with just two leaves and arbitrarily large level.
+## Why the root choice matters
 
-- [Manuscript (PDF)](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Proof and verification report](docs/REPORT.md) and [credits](docs/CREDITS.md)
-- [Reference implementation](checks/orient.py) and [independent enumeration](checks/verify.py)
-- [Lean definitions](lean/StackOrientation/Defs.lean), [theorem drafts](lean/StackOrientation/Results.lean), and [Palomar source](lean/palomar/StackOrientation)
+A triangle with an incoming edge has to send both remaining external edges out. A chain of triangles feeds variable cycles. The stack condition keeps each variable's bit constant around its cycle. A clause is a tree that accepts exactly when a true literal enters it. Joining copies by a bridge ensures that wherever the root is placed, an intact copy must still encode a satisfying assignment.
 
-## Running the algorithm
+For bounded leaf count, the [manuscript](docs/paper.tex) gives a constructive algorithm. With L leaves, q leaves having a reticulation parent and s stack arcs, at most L + q + s edges cross any topological prefix. The resulting width bound permits optimization by a tree decomposition.
 
-From the package root, run `python3 checks/verify.py` for the exhaustive checks. The solver accepts undirected edges on integer vertices. Each vertex has degree one or three. The returned tuple contains the minimum, the selected root edge, and all directed arcs after subdivision. The root is the largest vertex identifier plus one. An infeasible input returns `None`.
+## Reproduce
+
+The [algorithm](checks/orient.py) takes integer edge pairs and returns the minimum stack count, root edge and arc set, or `None` for an infeasible input. To use an existing decomposition, pass `decomposition=(bags, parents)` with children before parents and the root last. The default uses minimum-degree elimination. The uniform time bound in the paper uses the cited treewidth approximation.
 
 ```python
 import sys
 sys.path.insert(0, "checks")
-from orient import minimum_stacks
+from orient import minimum_stacks, sat_network
 
-minimum, root_edge, arcs = minimum_stacks([(0, 1), (0, 2), (0, 3)])
-assert minimum == 0
+cost, root, arcs = minimum_stacks([(0, 1), (0, 2), (0, 3)])
+assert cost == 0
+edges, bridge, witness = sat_network([(1, -2, 3)], {1: True})
 ```
 
-Pass `decomposition=(bags, parents)` to use an existing tree decomposition. Each bag is a set of vertex identifiers. List each child before its parent and use `None` for the parent of the last bag. The solver validates coverage and connected occurrences. By default it uses minimum-degree elimination. Runtime depends on the width obtained. The paper's uniform FPT bound uses the cited treewidth approximation as a preprocessing algorithm.
+The [exhaustive oracle](checks/verify.py) uses the Python standard library. The [reduction test](checks/reduction.py) requires `z3-solver`. It compares truth tables with independent edge-list constraints, both at the bridge and over all root choices.
 
-## Lean and Palomar
+```sh
+python3 -B checks/verify.py
+python3 -B checks/reduction.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-The Lake workspace is in `lean/`. Palomar's challenge, solution wrapper, alignment metadata and comparator configuration are in `lean/palomar/StackOrientation/`. The nine theorem signatures have been compared statically. Eight library proofs remain open. Lean, the Comparator and kernel checks were deferred.
+## Formal scope
+
+Lean proves that the generated network has valid incidences and admits an ordinary orientation, and that stack-free orientation is equivalent to satisfiability with either root policy. The reduction uses cyclic lists of occurrences and port incidences with rank certificates. The cut bounds, example families and exact table recurrence use finite edge sets. The paper gives the translations between encodings, the starting complexity of 3-SAT, the decomposition algorithm reference and the time analysis.
+
+The [statement map](lean/palomar/StackOrientation/formalization.yaml) identifies the paper results. See the [proof guide](docs/REPORT.md), [credits](docs/CREDITS.md) and [Comparator configuration](lean/palomar/StackOrientation/comparator.json).

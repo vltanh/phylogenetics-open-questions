@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Sparse dynamic programming for maximum agreement of level-one networks}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The standard maximum agreement subnetwork algorithm for two rooted
+level-one phylogenetic networks fills a quadratic table. We enumerate
+only state pairs sharing a reachable leaf. If there are $K$ such pairs
+and $n$ common input labels, the exact score and an agreement tree take
+$O(n+K)$ deterministic time and space with integer-indexed labels.
+For longest root-to-leaf path lengths $h_1,h_2$ we have
+$K\le16n(h_1+1)(h_2+1)$. This makes the algorithm subquadratic on
+shallow inputs, allowing a linear number of reticulations.
+\end{abstract}
+
+\section{Problem and scope}
+An input network is a rooted simple directed acyclic graph, with
+all vertices reachable from the root, outdegree at most two, and
+nonroot indegree one or two. No nonroot vertex has indegree and
+outdegree both one. Leaves have distinct labels in $\{1,\ldots,n\}$,
+with both inputs using all the labels. A reticulation has indegree two.
+The network is level one if each undirected biconnected component
+contains at most one reticulation. We count height in edges.
+
+We use topological agreement, with suppression after an edge deletion,
+as in Jansson and Sung \cite[\S1.1]{js}. A network can be switched by
+keeping one incoming arc at each reticulation. In its resulting rooted
+tree, restrict to a subset of leaf labels by taking the union of paths
+to those labels and then suppressing unary vertices, including a unary
+root. An agreement tree is a rooted binary leaf-labelled tree
+obtained in this way from each input. Equivalently, its edges can be
+represented by directed paths in each input, with
+such paths meeting only at the endpoints required by the tree.
+An optimal topological agreement subnetwork can be taken to be a
+tree: turn it into a switching and restrict to its original labelled
+leaves \cite[Lemma~9, proof]{js}. Thus the objective is the largest
+number of leaves of an agreement tree. An empty tree has score zero.
+
+Choy et al.\ \cite[\S5, p.~146]{choy} ask whether the quadratic
+algorithm of their Theorem 3.4 for two level-one networks can be
+improved. The same question appears in their journal version
+\cite[Theorem~5 and \S5]{choyj}. The dynamic programming recurrence
+is topological, as the proof in \cite[Lemma~9]{js} makes explicit.
+The term \emph{subgraph} in \cite[\S1.1]{choy,choyj} also admits a
+literal reading with no further suppression. This changes the
+objective. For example, the triangle with arcs
+$r\to h$, $r\to x$, $x\to h$, $x\to a$, $h\to b$ has an agreement
+cherry on $a,b$ after keeping $x\to h$ and suppressing $r$ and $h$.
+The initial topological restriction to $\{a,b\}$ leaves the gall
+intact, and no vertex has the two arcs of the cherry to $a,b$.
+The results below concern the topological recurrence. Landry,
+Tremblay-Savard and Lafond's cherry-reduced agreement
+\cite{ltl} and Marchand et al.'s common contractions \cite{mcc}
+use different operations and objectives.
+
+\section{A finite set of states}
+Each nontrivial undirected block is a cycle. Within a block with $b$
+vertices, every undirected degree is at least two, so it has at least
+$b$ edges. Acyclicity gives a source in the directed block. Since
+only one vertex can have indegree two, summing the block indegrees
+gives at most $b$ edges. Equality forces an undirected cycle with one
+source $s$ and one sink $h$. Its arcs are two directed arms from $s$
+to $h$. We call the block a gall. Two such cycles cannot share a
+vertex. A shared vertex would require degree at least four, hence
+indegree two in the network and therefore it would count as a
+reticulation in both blocks. Each block's unique reticulation is its
+sink and uses two distinct incoming arcs, requiring indegree four at
+the shared vertex.
+
+A full state at a vertex includes all of its descendants. At a proper
+arm vertex a trimmed state cuts away the descendants of the gall's
+hybrid sink, including the sink itself. When assigning a trim to
+a child which is already that sink, use an empty state. We represent
+empty alternatives by the absence of a state. Each state either has a
+literal label or permits moving to one of finitely many descending
+states and, where possible, joining two disjoint descendants as
+a binary branch. At an ordinary vertex use its two child states (a
+missing child supplies no join). In a trimmed state on an arm, the
+arm continuation inherits the trim and an off-arm child is full.
+At a gall's split, use either full arm for a single descent. For a
+binary join either arm can be full, with the other trimmed at the
+hybrid. A direct arc to the hybrid therefore contributes an empty
+trimmed choice. Endpoints of a binary join can also be added as
+single-descent moves, since they are valid restrictions of an already
+allowed descent. All state arcs follow original child edges and both
+the incoming and outgoing state degrees are bounded by absolute
+constants.
+
+These states can be constructed in linear time. A biconnected-component
+traversal (or the postorder in \cite[Theorem~6]{js} with nesting depth
+at most one) names each arm and sink. A state descriptor uses only its
+local child pointers and the flags for that gall. The input has
+$O(n)$ vertices by \cite[Lemma~2]{choyj} or
+\cite[Theorem~5]{js} at nesting depth at most one.
+
+\begin{lemma}\label{lem:score}
+For each pair of states $(u,v)$ the following recurrence gives the
+maximum agreement tree size. A literal pair with the same label
+gives one. A single descent in either state preserves the
+best obtained score. A binary join in both states contributes the sum
+of the scores of the two child pairs, with either pairing of the two
+children. Take the maximum of these options and zero.
+The result is positive precisely when the two states have a reachable
+label in common.
+\end{lemma}
+
+\begin{proof}
+Use induction on a child-first order. An embedded tree whose root falls
+below a child can descend. Otherwise the root uses both child arcs.
+In a full gall, only one arm can supply any descendants of the hybrid:
+the two root branches of an embedded tree cannot share that vertex.
+The other arm can be trimmed. If no root branch uses the hybrid
+descendants, either allocation is valid. In the trimmed and ordinary
+cases the two chosen child states are already disjoint. These are
+precisely the possibilities considered by the recurrence. Conversely,
+joining two embedded child trees from the disjoint choices gives an
+embedded tree, and a single descent preserves an embedding. A literal
+label is admissible on both sides exactly when it is reachable in both.
+A positive tree has at least one such label.
+\end{proof}
+
+\section{Sparse evaluation}
+Let $\Lambda(u)$ be the set of labels reachable from a state by
+single-descents, including its own label if present. Write
+\[
+K=|\{(u,v):\Lambda(u)\cap\Lambda(v)\ne\varnothing\}|.
+\]
+A row stores only entries with strictly positive score, each paired
+with its second state. All other entries are interpreted as zero.
+
+\begin{theorem}\label{thm:sparse}
+With labels given as common integer indices, the maximum topological
+agreement score and an agreement tree for two level-one networks can be
+computed deterministically in $O(n+K)$ time and $O(n+K)$ space on a
+word RAM. If their heights are $h_1,h_2$, then
+\[
+K\le16n(h_1+1)(h_2+1).
+\]
+In particular, if both heights are $O(\log n)$, the time and space
+bounds are $O(n\log^2 n)$.
+\end{theorem}
+
+\begin{proof}
+Process states of the first network in child-first order. For row $u$,
+use as seeds every second state that occurs in a stored child row of
+$u$. If $u$ is a literal, also seed the uniquely indexed literal state
+for its label in the second network. Search the reversal of the second
+state graph from these seeds. By induction on the first state and the
+definition of $\Lambda$, its visited vertices are exactly the second
+states with a label in common with $u$. A depth-first search yields
+a child-first ordering on these vertices by reversing its finishing
+order in the reversed graph. This makes every within-row recurrence
+dependency available when it is used. A dependency on a state outside
+this searched set has score zero by Lemma~\ref{lem:score}.
+
+For direct-address lookups, use one array indexed by the second
+states for the current row and a constant number of reusable arrays
+for the stored child rows. Load each child row by traversing its list
+of entries. Use stamps to distinguish a value written for this row from
+a stale one, so there is no full-array initialization per row. A stamp
+also marks visits in the search. The cost of seeding and loading a row
+over all its parents is bounded by a constant times its stored size
+because the first state graph has bounded indegree. At each visited
+second state there are a bounded number of reversed arcs and recurrence
+options. Therefore the total number of operations is $O(n+K)$ and the
+storage is the size of the sparse rows plus $O(n)$ reusable words.
+Scores, labels, stamps and pointers fit in a constant number of
+$O(\log(n+1))$-bit words.
+
+An entry can store an immutable witness pointer. A literal allocates
+one leaf, a descent reuses its witness, and a join with two positive
+scores allocates one binary node and points to two earlier witnesses.
+A join with only one positive score reuses that witness.
+This adds constant work per entry. Lemma~\ref{lem:score} ensures that
+the child label sets of a retained join are disjoint. The final tree
+can therefore be expanded from its witness pointer in $O(n)$ time.
+
+For the height bound, fix a label $a$. All root-to-$a$ paths in an
+undirected block decomposition follow the same chain of blocks.
+Within each gall along this chain there are at most two local path
+choices. Concatenating the first choice at every block gives one
+root-to-$a$ path and concatenating the second (or the same path if
+there is only one choice) gives another. Their union contains every
+vertex on a directed root-to-$a$ path. There are thus at most
+$2(h_i+1)$ ancestor vertices and at most $4(h_i+1)$ states whose
+reachable labels include $a$ in network $i$. Each compatible pair is
+counted for at least one $a$. Summing the product bound over $n$ labels
+proves the inequality.
+\end{proof}
+
+Caterpillars can have $K=\Theta(n^2)$. Two copies with the same
+label order have quadratically many pairs from the ancestor states
+of a deepest labelled leaf. The theorem therefore leaves open a
+worst-case subquadratic algorithm on all inputs. The executable check
+compares the sparse recurrence and its witness against explicit
+switchings and every leaf subset on small graphs.
+
+The-Anh Vu-Le directed this contribution. OpenAI Codex developed the
+sparse algorithm and proof, checked the source formulations, and prepared
+the paper, executable checks, and Lean statement draft.
+
+\begin{thebibliography}{9}
+\bibitem{choy} C. Choy, J. Jansson, K. Sadakane and W.-K. Sung.
+Computing the maximum agreement of phylogenetic networks.
+\emph{Electronic Notes in Theoretical Computer Science} 91 (2004), 134--147.
+\href{https://doi.org/10.1016/j.entcs.2003.12.009}{doi:10.1016/j.entcs.2003.12.009}.
+
+\bibitem{choyj} C. Choy, J. Jansson, K. Sadakane and W.-K. Sung.
+Computing the maximum agreement of phylogenetic networks.
+\emph{Theoretical Computer Science} 335 (2005), 93--107.
+\href{https://doi.org/10.1016/j.tcs.2004.12.012}{doi:10.1016/j.tcs.2004.12.012}.
+
+\bibitem{js} J. Jansson and W.-K. Sung.
+The maximum agreement of two nested phylogenetic networks.
+In \emph{New Topics in Theoretical Computer Science},
+Nova Science Publishers (2008), 119--141.
+\href{https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected.pdf}{Corrected author manuscript}.
+
+\bibitem{ltl} K. Landry, O. Tremblay-Savard and M. Lafond.
+Finding agreement cherry-reduced subnetworks in level-1 networks.
+\href{https://arxiv.org/abs/2305.00033}{arXiv:2305.00033}.
+
+\bibitem{mcc} M. Marchand et al.
+Finding maximum common contractions between phylogenetic networks.
+\emph{Algorithms for Molecular Biology} (2025).
+\href{https://doi.org/10.1186/s13015-025-00283-9}{doi:10.1186/s13015-025-00283-9}.
+\end{thebibliography}
+\end{document}

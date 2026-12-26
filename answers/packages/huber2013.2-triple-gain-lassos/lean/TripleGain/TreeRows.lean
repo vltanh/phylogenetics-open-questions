@@ -38,8 +38,8 @@ theorem baseEval_injective (c : ℝ) (hc : c ≠ 0) (hp : c + 1 ≠ 0) :
   have e2 : x 2 = y 2 := sub_eq_zero.mp ((mul_eq_zero.mp hx2).resolve_left hp)
   have hx3 : c * (x 3 - y 3) = 0 := by nlinarith only [h1, e2]
   have e3 : x 3 = y 3 := sub_eq_zero.mp ((mul_eq_zero.mp hx3).resolve_left hc)
-  have e0 : x 0 = y 0 := by nlinarith only [h0, e3]
-  have e1 : x 1 = y 1 := by nlinarith only [h3, e2]
+  have e0 : x 0 = y 0 := by rw [e3] at h0; exact add_right_cancel h0
+  have e1 : x 1 = y 1 := by rw [e2] at h3; exact add_right_cancel h3
   funext i
   fin_cases i
   · exact e0

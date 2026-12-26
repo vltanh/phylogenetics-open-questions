@@ -5,8 +5,8 @@ import all JointSummary.Recursion
 import all JointSummary.Main
 import all JointSummary.Solution
 
-/-! Pending executable audit. It rejects target proofs using any axiom
-other than the three standard Lean axioms. This file was not executed. -/
+/-! Kernel audit. It rejects target proofs using any axiom
+other than the permitted standard Lean axioms. -/
 open Lean Elab Command
 
 elab "#audit_joint_summary" : command => do

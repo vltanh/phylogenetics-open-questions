@@ -1,0 +1,70 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which weighted Horton stream counts measure phylogenetic balance?}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+For every sequence of nonnegative weights on Horton stream orders we characterize exactly when its weighted branch count is a binary tree balance index. We give linear-time extremal optimization for signed weights and compute finite moments in three tree models by marking the order at which each branch is born.
+\end{abstract}
+Fischer et al.\ [1, p.~373] ask which ideas from hydrology lead to phylogenetic balance statistics, citing Smart [2, pp.~307--313]. The tree shapes are rooted and full binary, with unordered children. Assign leaves Horton--Strahler order one. At a fork, unequal child orders propagate their maximum; two equal orders $j$ produce $j+1$. A stream is a maximal connected chain of a fixed order, allowing the root stream to end at the root. Let $b_j$ be the number of order-$j$ streams; $b_1=n$ is the leaf count. Orders above the root order have $b_j=0$. For real weights $w_j$ define
+\[
+ A_w(T)=\sum_{j\ge2}w_j b_j(T).
+\]
+An order is created once at the lower end of each stream. Thus a postorder traversal evaluates $A_w$ in linear time. The survey's Definition~4.1 requires a unique caterpillar minimum at all leaf counts and a unique perfect-tree maximum at powers of two.
+
+\paragraph{Known hydrological enumeration.}
+Pruning off all leaves and suppressing unary vertices gives a full binary tree with $b_2$ leaves and stream counts $b_2,b_3,\ldots$. A single leaf prunes to the empty tree. The possible positive profiles have final term one and $1\le b_{j+1}\le\lfloor b_j/2\rfloor$ until then. Conversely, reverse one pruning of an $m$-leaf tree by replacing the $m$ leaves by cherries, and insert $s-2m$ singleton leaves along the $2m-1$ incoming stem or edge positions, in chains. This realizes every $s\ge2m$. For an ordered pruned tree the number of preimages is $2^{s-2m}\binom{s-2}{2m-2}$. Shreve's enumeration, reproduced by Chunikhina [3, Lemma~1], gives the product of these factors for a whole profile. Planting contributes only the formal stem. Under PDA (uniform labelled nonplane topology), random orientation gives a uniform plane shape. Consequently this product already determines the joint PDA law after division by the Catalan count. Hackl, Heuberger and Prodinger [4, Props.~2.5, 2.7--2.8, Thms.~1--3] give sharp ranges and random-plane-tree results for individual orders and for the unweighted total. Their size counts internal vertices, and their order zero is our order one.
+
+\begin{theorem}\label{t:class}
+For $w_j\ge0$, $A_w$ is a binary balance index if and only if
+\[
+ w_h+w_{h+1}>0\qquad\text{for every }h\ge2 .
+\]
+For every $n\ge2$ its minimum is $w_2$ and its maximum is
+$\sum_{j\ge2}w_j\lfloor n/2^{j-1}\rfloor$.
+\end{theorem}
+\begin{proof}
+Every tree of at least two leaves has a cherry. A tree has only one cherry precisely when it is a caterpillar: upon pruning it becomes a single leaf, whose inverse prunings are exactly chains ending in a cherry. Every noncaterpillar has at least two cherries and has an order-three branch. Thus $w_2+w_3>0$ gives a unique minimum. If both vanish, the two four-leaf shapes tie.
+Repeated halving gives the coordinatewise upper bounds. The full positive sequence $b_j=\lfloor n/2^{j-1}\rfloor$ is feasible by inverse pruning, proving sharpness simultaneously. For $n=2^h$, a branch of order $h+1$ needs at least $2^h$ leaves beneath its birth, and equality forces the perfect subtree by induction on order. Two order-$h$ births have disjoint descendant leaf sets: neither birth can descend from the other because both children at birth have order $h-1$. They require at least $2^{h-1}$ leaves each. At $n=2^h$ they therefore exhaust all leaves, are perfect subtrees, and are joined at the root. Hence equality in either of the last two bounds forces the perfect tree. If $w_h=w_{h+1}=0$, replace the four-leaf perfect skeleton by the four-leaf caterpillar, grafting a perfect tree with $2^{h-2}$ leaves at each skeleton leaf in both cases. Their counts agree below $h$, and vanish above $h+1$. Both then maximize. The one- and two-leaf cases have a single shape.
+\end{proof}
+The root order itself satisfies the binary balance definition: order two characterizes caterpillars for $n\ge2$, and order $h+1$ at $n=2^h$ forces perfection. Under the general Strahler rule (increase once when at least two children tie for the highest order), a multifurcating star and a binary caterpillar both have order two, so the criterion on arbitrary trees fails. The bifurcation ratio $b_1/b_2$ fails even on binary trees: at eight leaves the perfect tree and a four-cherry expansion of the four-leaf caterpillar both attain its minimum two. It cannot be a balance index either, since its value is largest on caterpillars. Ratios of physical stream lengths depend on the choice of edge lengths.
+
+\begin{theorem}\label{t:dp}
+For arbitrary signed weights both extrema of $A_w$ at a specified leaf count $n$, and a profile attaining each, take $O(n)$ arithmetic and comparison operations.
+\end{theorem}
+\begin{proof}
+Set $w_1=0$. In order layer $j$ let $V_j(1)=w_j$ and for $s\ge2$ let
+\[
+ V_j(s)=s w_j+\max_{1\le m\le\lfloor s/2\rfloor}V_{j+1}(m).
+\]
+The pruning characterization proves that $V_1(n)$ is the maximum. Replace max by min for the minimum. At layer $j$ only $1\le s\le\lfloor n/2^{j-1}\rfloor$ occur. A prefix maximum and an attaining index give every transition in constant amortized time. Sum the geometric layer sizes and backtrack the choices to obtain a profile.
+\end{proof}
+
+\paragraph{Three moment calculations.}
+Let $j$ denote the exact root order. Mark every tree by $e^{tA_w}$. For uniform plane shapes (PDA), and for uniform unordered unlabelled shapes, let $F_j$ be the ordinary series with size variable $z$ counting leaves. Let $Y_j$ record Yule--Harding expectation on the event of root order $j$, with size $n$ at $z^{n-1}$. Write $S_j=\sum_{a<j}F_a$, $Q_j=\sum_{a<j}Y_a$. For $j=1$ the series are $F_1=z$, $Y_1=1$.
+\begin{theorem}\label{t:gf}
+For $j\ge2$, the two ordinary series and the Yule series are determined by
+\begin{align*}
+ F_j^{\rm plane}&=\frac{e^{tw_j}(F_{j-1}^{\rm plane})^2}{1-2S_j^{\rm plane}},\\
+ F_j^{\rm unordered}&=\frac{e^{tw_j}\big(F_{j-1}(z,t)^2+F_{j-1}(z^2,2t)\big)}{2(1-S_j)},\\
+ \partial_zY_j&=2Q_jY_j+e^{tw_j}Y_{j-1}^2,\qquad Y_j(0,t)=0 .
+\end{align*}
+For all sizes through $N$, summing only $1\le j\le1+\lfloor\log_2N\rfloor$ suffices. For each fixed moment order the output costs $O(M(N)\log N)$ coefficient operations with standard fast series multiplication, inversion and exponentiation; the underlying coefficient field has characteristic zero and contains the weights.
+\end{theorem}
+\begin{proof}
+A root of order $j$ either propagates that order from exactly one child (the other has smaller order), or creates it by pairing two order-$(j-1)$ children, gaining $w_j$. Propagation contributes two orientations in the plane case and one in the unordered case. A repeated unordered pair doubles every mark, yielding $F_{j-1}(z^2,2t)$. Under Yule the ordered daughter sizes are uniform over $i,n-i$, $1\le i\le n-1$, and the daughters are independent conditional on these sizes. Multiplying by $n-1$ gives the displayed differential equation. For fixed moment order $k$ work in the truncated ring in $t$ modulo $t^{k+1}$. Each order uses a constant number of series operations; the linear differential equation is solved by an integrating factor. The needed divisions are by positive integers or by series with nonzero constant term. The first $k$ derivatives at zero of the normalized size coefficient of the total give its moments. The order bound follows from the minimal leaf count at a birth. For mixed moments replace $tw_j$ by a linear form in a fixed number of marks.
+\end{proof}
+This computes every variance or covariance of fixed weighted stream counts in particular. The named PDA statistics in [3,4] retain their earlier enumeration and asymptotic results. The unordered diagonal term accounts for pairs of equal shapes. The Yule differential equation incorporates the conditional daughter-size law. Lean checks the leaf bound underlying the order cutoff and the failure of both signs of the bifurcation ratio as balance indices.
+
+\begin{thebibliography}{9}\small
+\bibitem{f} M. Fischer et al., \emph{Tree Balance Indices}, Definition 4.1 and \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Section 28.2}, 2023.
+\bibitem{s} J. S. Smart, \emph{Channel networks}, Advances in Hydroscience 8 (1972), 305--346.
+\bibitem{c} E. V. Chunikhina, \href{https://doi.org/10.1063/1.5048965}{Entropy rates for Horton self-similar trees}, Chaos 28 (2018), 081104. Lemma 1, credited therein to R. L. Shreve (1966).
+\bibitem{h} B. Hackl, C. Heuberger and H. Prodinger, \href{https://arxiv.org/abs/1612.07286}{Reductions of binary trees and lattice paths induced by the register function}, Theor. Comput. Sci. (2018).
+\end{thebibliography}
+\end{document}

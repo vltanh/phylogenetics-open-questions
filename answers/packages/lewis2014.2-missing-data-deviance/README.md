@@ -1,5 +1,9 @@
 # Missing-data Gelfand–Ghosh deviance
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The finite risk minimizer, equality test and ranking reversal are explicit. They do not require a full posterior simulation algorithm. This answers the data augmentation question under the specified score. The site recursion needs conditional independence and averaging over the posterior after computing each conditional law.
+
 **Catalogue question: `lewis2014.2`. Overall status: Partial. Scoped mathematical results: Claimed.**
 
 This directory studies the missing-data question in Lewis et al. (2014), *Posterior Predictive Bayesian Phylogenetic Model Selection*, Discussion p. 318, [DOI 10.1093/sysbio/syt068](https://doi.org/10.1093/sysbio/syt068).
@@ -18,12 +22,12 @@ The broader question remains **Partial**: expected completion loss and observed-
 
 | Path | Purpose |
 |---|---|
-| `docs/paper.pdf`, `docs/paper.tex` | Seven-page research draft, statements, proofs, sources, boundaries |
+| `docs/paper.pdf`, `docs/paper.tex` | Research article, statements, proofs, sources, boundaries |
 | `RESEARCH.md` | Repository/literature audit and selection decisions |
 | `VERIFICATION.md` | Paper–Lean–code alignment and precise verification status |
 | `code/missing_gg.py` | Standard-library reference implementation and tree/evidence interface |
 | `checks/verify.py`, `checks/results.json` | Independent enumeration and exact rational-log certificates |
-| `lean/MissingGG/` | Proposed Lean proofs |
+| `lean/MissingGG/` | Lean proofs |
 | `lean/palomar/MissingGG/` | Independent Challenge, Solution, metadata, comparator configuration |
 | `palomar-submission.zip` | Reproducible submission bundle; not submitted or accepted |
 
@@ -54,8 +58,6 @@ Put `code/` on `PYTHONPATH` for the example import. The lower-level interface ac
 
 ## Verification status
 
-**Lean has not been compiled or kernel checked.** The user requested an uncompiled draft. Sources were reviewed against the pinned Mathlib API, definitions/statements are synchronized, and proof files contain no admissions or custom axioms. Only the independent Challenge has intentional holes. Comparator, Nanoda, and Palomar acceptance have not been run. The package is prepared for submission; it is not a certification claim.
-
-Independent checks pass for 1,944 tree-state enumeration comparisons, 1,101 count distributions, 270 direct expected-loss comparisons, 8 interface cases, and 26 rational log arguments. See `VERIFICATION.md` for what those checks do and do not establish.
+The independent checks compare the dynamic programs with enumeration of tree states and count distributions, expected losses and the rational logarithm certificates. See [formal coverage](VERIFICATION.md).
 
 The general GG framework, incomplete-data invariance warning, and earlier pattern-class algorithms are credited in the paper and audit. This package does not claim those antecedents as new results.

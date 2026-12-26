@@ -1,14 +1,27 @@
-# Proof and verification report
+# Verification
 
-Dagstuhl §5.1 item 6, p. 150 asks for polynomial-time decision on unrestricted profiles of at least three full binary trees. Both network and input degree restrictions matter. Wu and Zhang restate the decision problem in 2022, prove cherry obstructions and provide a same-taxon, binary normalization into paths. Bulteau and Zhang study optimizing a numerical hybridization bound for networks allowing nonbinary reticulations. The polynomial normal-network result of Bordewich, Linz and Semple concerns reconstructing the complete display set. Searches of the repository, all-state PR titles and bodies, and primary literature found no resolution of unrestricted binary subset display.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The new result is a constructive polynomial algorithm for each fixed cherry deficit. Its exponent depends on that deficit. The pure cherry characterization and explicit network construction are independent of any deficit restriction. The common-order consistency test for repeated attachment slots builds one order per path valid for every input tree.
+## Scope
 
-## Verification
+Lean proves the reduction from triples of signed literals to co-display by a binary tree-child network, output size bounds, path normalization and expansion, the cherry characterization, and the completion and stage criteria. The manuscript supplies the complexity analysis, invokes the NP-completeness of 3-SAT, and proves the greedy scheduling rule. The result concerns subset display by a rooted binary tree-child network on the original leaf set. The input has at least three trees and its size can grow. A fixed family size or an upper bound on reticulations would give a different question.
 
-- Tectonic rebuilt the four-page PDF. PDF text extraction checked theorem and bibliography output.
-- For three taxa, the independent oracle enumerated 60 ordered component diagrams and checked the single three-tree profile. For four taxa it enumerated 6,720 diagrams with every receiving pair and every donor order, and directly switched all their network arcs. Across all 32,647 subsets of the 15 full binary trees of size at least three, the proposed solver gave the same decision. Exactly 3,834 profiles were feasible. Every positive solution returned by the solver was switched independently to verify that every requested complete tree appeared.
-- Every one of the 33,866 labelled simple graphs on two through six taxa was checked against a brute-force induced-subgraph degeneracy criterion. For every graph accepted, all requested pairs occurred as genuine cherries in switchings of the constructed network.
-- Compared 400 additional donor-row instances against all distinct permutations of the allowed slot multiset. Checked returned slot counts and each requested subsequence.
-- The nine library, Challenge and Solution statements match statically. The Palomar metadata and source-policy checks ran. The implementation uses eight explicit proof holes for `normalize`, `expand`, `cherry_criterion`, `cherry_count`, `lineage_iff`, `stage_iff`, `orientation_unique` and `deficit_iff`. The multiset-guess counting theorem has a proof script.
-- Lean, Comparator, NanoDa, and kernel audits were deferred. The Lean model encodes actual network degrees, switchings and displayed trees, including unary suppression, separately from the path diagrams and algorithm certificates. The time accounting and greedy solver implementation remain in the manuscript and Python.
+## Argument
+
+Each continuing arc has a child of indegree one, so every switching retains it. Recording remaining arcs between paths and padding missing slots preserves every input. The reverse construction gives the network and both directions of the switching equivalence. Minimum labels recover the rows. Private odd stages and ordered singleton gaps recover an actual permutation. The reduction extracts ranks from the unique available positions in a copy clear of the root exceptions.
+
+## From the graph to a switching
+
+[Defs](../lean/CherryDeficit/Defs.lean) models directed graphs with vertex and arc sets. Roots, tree vertices, reticulations and leaves satisfy explicit degree conditions. [Balance](../lean/CherryDeficit/Balance.lean) shows that a switching reads every leaf exactly once. [Normalize](../lean/CherryDeficit/Normalize.lean) passes to a path diagram and [Expand](../lean/CherryDeficit/Expand.lean) constructs a graph from one. Branch order is immaterial because a fork in a read permits either ordering of the two children.
+
+[Cover](../lean/CherryDeficit/Cover.lean) proves Theorem 1 by placing the slots for the second component at opposite ends of the root path. [Lineage](../lean/CherryDeficit/Lineage.lean) proves Lemma 2 for a fixed diagram. [Stage](../lean/CherryDeficit/Stage.lean) proves the permutation criterion of Lemma 3. [Mass](../lean/CherryDeficit/Mass.lean) and [Forced](../lean/CherryDeficit/Forced.lean) prove uniqueness of the orientation and the exact completion criterion of Theorem 4.
+
+## Hardness
+
+The entry point for Theorem 5 is `binary_reduction` in [Expand](../lean/CherryDeficit/Expand.lean). [Color](../lean/CherryDeficit/Color.lean) proves Lemma 6 with signed literals, fresh occurrence vertices and integer ranks. [Reduce](../lean/CherryDeficit/Reduce.lean) proves the diagram equivalence of Lemma 7. [Escape](../lean/CherryDeficit/Escape.lean) finds a copy unaffected by the component order. [Extract](../lean/CherryDeficit/Extract.lean) converts its forced slot positions to ranks. [Layout](../lean/CherryDeficit/Layout.lean) and [Fit](../lean/CherryDeficit/Fit.lean) give the reverse implication. [Size](../lean/CherryDeficit/Size.lean) bounds the output in terms of the number of indices. The paper counts arcs for the sharper bound.
+
+The set of concrete trees in Lean has cardinality at least three. The base and the joined and apart tests for one index are distinct even after ignoring child order by the root and cherry argument of Section 5. Enumeration of the finite index set in Lean need not be executable. The construction works for any fixed enumeration, as illustrated by the integer indexing in [reduction.py](../checks/reduction.py).
+
+## Finite checks
+
+[verify.py](../checks/verify.py) compares the solver against explicit switchings of path diagrams on small taxon sets, tests the cherry construction by induced subgraphs and compares row feasibility against permutations. [gadgets.py](../checks/gadgets.py) checks colorings against topological orders, tests repeated literals and reconstructs the displayed trees from switching choices.

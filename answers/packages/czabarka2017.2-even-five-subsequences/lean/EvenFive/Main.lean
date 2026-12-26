@@ -1,9 +1,6 @@
-import EvenFive.AllSizes
+import EvenFive.Selections
 
-/-! Question czabarka2017.2: a partial solution of the finite even-tree
-inducibility conjecture at two infinite host-size subsequences, for k=5.
-All statements involve actual primitive recursive tree pattern counts;
-no optimality assumption is included in the hypotheses. -/
+/-! Five-leaf equality classes and exact extremal values. -/
 namespace EvenFive
 
 /-- At every size 4*2^h, every tree has no more E5 copies than the even host.
@@ -35,8 +32,7 @@ theorem finite_even_tree_triple_power_two (h : ℕ) (t : RTree)
   rw [ht] at hh
   simpa only [he] using hh
 
-/-- The complete k=5 finite even-tree optimality theorem, with equality
-characterization, at every host size. The all-k conjecture is still open. -/
+/-- Five-leaf optimality and equality at every host size. -/
 theorem finite_even_tree_five_all_host_sizes (e t : RTree)
     (he : IsEven e) (hn : leaves t=leaves e) :
     q5 t≤q5 e ∧ (q5 t=q5 e ↔ BalancedFromFive t) := by

@@ -3,7 +3,7 @@ import SpiderPCA.Envelope
 
 noncomputable section
 namespace SpiderPCA
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 lemma score_nonneg (D : List (Datum α)) (hD : Valid D) (i : α) : 0 ≤ score D i := by
   apply List.sum_nonneg
@@ -47,7 +47,7 @@ theorem top_pair_iff (s : α → ℝ) (i j : α) (hij : i ≠ j) :
             linarith
 
 /-- A maximizing ray pair exists for every finite spider with at least two rays. -/
-theorem top_pair_exists [Fintype α] (s : α → ℝ) (i j : α) (hij : i ≠ j) :
+theorem top_pair_exists [instFintypeα : Fintype α] (s : α → ℝ) (i j : α) (hij : i ≠ j) :
     ∃ a b, TopPair s a b := by
   let pairs : Finset (α × α) := Finset.univ.filter fun p => p.1 ≠ p.2
   have hp : pairs.Nonempty := ⟨(i,j), by simp [pairs, hij]⟩

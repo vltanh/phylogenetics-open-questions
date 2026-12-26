@@ -9,7 +9,7 @@ abbrev Vec (d : ℕ) := Fin d → ℝ
 abbrev Chart (d : ℕ) := Vec d × ℝ
 
 /-- The finite binary convex-combination closure of a set. -/
-inductive Hull {E : Type*} [AddCommGroup E] [Module ℝ E]
+inductive Hull {E : Type*} [instAddCommGroupE : AddCommGroup E] [instModuleE : Module ℝ E]
     (S : Set E) : E → Prop
   | point {x : E} (hx : x ∈ S) : Hull S x
   | mix {x y : E} (hx : Hull S x) (hy : Hull S y)
@@ -86,11 +86,11 @@ def sqDist {d : ℕ} (p q : Chart d) : ℝ :=
 def ProjectionCertificate {d : ℕ} (S : Set (Chart d)) (z y : Chart d) : Prop :=
   Hull S y ∧ ∀ v ∈ S, 0 ≤ dot (y - z) (v - y)
 
-def foldedTarget {d : ℕ} {K : Type*} [DecidableEq K]
+def foldedTarget {d : ℕ} {K : Type*} [instDecidableEqK : DecidableEq K]
     (targetPage page : K) (z : Chart d) : Chart d :=
   (z.1, if page = targetPage then z.2 else -z.2)
 
-def bookSqDist {d : ℕ} {K : Type*} [DecidableEq K]
+def bookSqDist {d : ℕ} {K : Type*} [instDecidableEqK : DecidableEq K]
     (targetPage : K) (z : Chart d) (page : K) (p : Chart d) : ℝ :=
   sqDist (foldedTarget targetPage page z) p
 
@@ -147,7 +147,7 @@ def TwoStepReturnSeeds {V E I : Type*} (G : AffineNetwork V E I) : Prop :=
     ∀ x, min x (G.seedValue i) ≤ affineEval G f (affineEval G e x) ∧
       affineEval G f (affineEval G e x) ≤ max x (G.seedValue i)
 
-def affineRank {V : Type*} [Fintype V] (x : V → ℝ) (v : V) : ℕ := by
+def affineRank {V : Type*} [instFintypeV : Fintype V] (x : V → ℝ) (v : V) : ℕ := by
   classical
   exact (Finset.univ.filter (fun w => x w < x v)).card
 
@@ -159,7 +159,7 @@ def affineBoundedValues {V E I : Type*} (G : AffineNetwork V E I)
 section ReplayHull
 
 section OrdinaryHull
-variable {E : Type*} [AddCommGroup E] [Module ℝ E] {S T : Set E}
+variable {E : Type*} [instAddCommGroupE : AddCommGroup E] [instModuleE : Module ℝ E] {S T : Set E}
 
 theorem hull_convex : Convex ℝ {x | Hull S x} := by
   intro x hx y hy a b ha hb hab
@@ -194,7 +194,7 @@ theorem cross_lift (x : Vec d) (q : Chart d) (hq : 0 < q.2) :
     cross (lift x) q = x := by
   ext i
   dsimp [cross, lift]
-  field_simp [ne_of_gt hq]
+  field_simp [ne_of_gt hq] <;> ring
 
 theorem lift_fst_of_snd_eq_zero (p : Chart d) (hz : p.2 = 0) : lift p.1 = p := by
   apply Prod.ext
@@ -337,7 +337,7 @@ theorem cross_page_original (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
         · exact h
         · exact False.elim (hz h.symm)
       exact original_cross_mem i j p q hij hp hq hpr hqr
-  · simpa only [cross_lift _ _ hqr] using hx
+  · simpa only [cross_lift _ _ hqr] using! hx
 
 theorem cross_pages (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
     (p q : Chart d) (hp : p ∈ pageHull A i) (hq : q ∈ pageHull A j)
@@ -356,7 +356,7 @@ theorem cross_pages (hA : Nonnegative A) (i j : K) (hij : i ≠ j)
         · exact False.elim (hz h.symm)
       rw [cross_symm q p]
       exact cross_page_original hA i j hij q hq hqr' hp
-  · simpa only [cross_lift _ _ hpr] using hx
+  · simpa only [cross_lift _ _ hpr] using! hx
 
 theorem pageHull_bookConvex (hA : Nonnegative A) : BookConvex (pageHull A) where
   nonnegative := pageHull_nonnegative hA
@@ -474,8 +474,8 @@ variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 theorem cross_mem_affine (Q : AffineSubspace ℝ (Vec d)) (p q : Chart d)
     (hp : p.1 ∈ Q) (hq : q.1 ∈ Q) (hr : p.2 + q.2 ≠ 0) : cross p q ∈ Q := by
   have h := Q.smul_vsub_vadd_mem (p.2 / (p.2 + q.2)) hq hp hp
-  change p.2 / (p.2 + q.2) • (q.1 - p.1) + p.1 ∈ Q at h
-  have heq : cross p q = p.2 / (p.2 + q.2) • (q.1 - p.1) + p.1 := by
+  change (p.2 / (p.2 + q.2)) • (q.1 - p.1) + p.1 ∈ Q at h
+  have heq : cross p q = (p.2 / (p.2 + q.2)) • (q.1 - p.1) + p.1 := by
     ext i
     change (q.2 * p.1 i + p.2 * q.1 i) / (p.2 + q.2) =
       p.2 / (p.2 + q.2) * (q.1 i - p.1 i) + p.1 i
@@ -556,7 +556,7 @@ theorem spine_affineSpan_eq (hA : Nonnegative A) (T : ThreePages A) :
 theorem affine_lift_into_page (j : K) {x : Vec d}
     (hx : x ∈ affineSpan ℝ (spineHull A)) :
     lift x ∈ affineSpan ℝ (pageHull A j) := by
-  apply affineSpan_induction hx
+  refine affineSpan_induction (p := fun x => lift x ∈ affineSpan ℝ (pageHull A j)) hx ?_ ?_
   · intro x hx
     exact subset_affineSpan ℝ _ (spine_mem_page j hx)
   · intro c u v w hu hv hw
@@ -580,7 +580,7 @@ theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
     p ∈ affineSpan ℝ (pageHull A j) ↔ p.1 ∈ affineSpan ℝ (projections A) := by
   constructor
   · intro hp
-    apply affineSpan_induction hp
+    refine affineSpan_induction (p := fun p => p.1 ∈ affineSpan ℝ (projections A)) hp ?_ ?_
     · intro p hp
       exact page_projection_mem_affine j hp
     · intro c u v w hu hv hw
@@ -589,20 +589,21 @@ theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
     have hpa : lift p.1 ∈ affineSpan ℝ (pageHull A j) :=
       affine_lift_into_page j (by simpa [spine_affineSpan_eq hA T] using hp)
     have haa : lift a.1 ∈ affineSpan ℝ (pageHull A j) :=
-      affine_lift_into_page j (by rw [spine_affineSpan_eq hA T];
+      affine_lift_into_page j (by
+        rw [spine_affineSpan_eq hA T]
         exact subset_affineSpan ℝ _ ⟨j, a, ha, rfl⟩)
     have ha' : a ∈ affineSpan ℝ (pageHull A j) :=
       subset_affineSpan ℝ _ (Hull.point (Or.inl ha))
     have h := (affineSpan ℝ (pageHull A j)).smul_vsub_vadd_mem
       (p.2 / a.2) ha' haa hpa
-    change p.2 / a.2 • (a - lift a.1) + lift p.1 ∈ affineSpan ℝ (pageHull A j) at h
-    have heq : p.2 / a.2 • (a - lift a.1) + lift p.1 = p := by
+    change (p.2 / a.2) • (a - lift a.1) + lift p.1 ∈ affineSpan ℝ (pageHull A j) at h
+    have heq : (p.2 / a.2) • (a - lift a.1) + lift p.1 = p := by
       apply Prod.ext
       · ext i
         change p.2 / a.2 * (a.1 i - a.1 i) + p.1 i = p.1 i
         ring
       · change p.2 / a.2 * (a.2 - 0) + 0 = p.2
-        field_simp [ne_of_gt har]
+        field_simp [ne_of_gt har] <;> ring
     simpa only [heq] using h
 
 theorem page_affineSpan_product (hA : Nonnegative A) (T : ThreePages A)
@@ -709,7 +710,7 @@ theorem projection_certificate_sound {S : Set (Chart d)} (z y : Chart d)
   have hd := sqDist_nonnegative p y
   linarith
 
-theorem global_certificate_sound {K : Type*} [DecidableEq K]
+theorem global_certificate_sound {K : Type*} [instDecidableEqK : DecidableEq K]
     {A : K → Set (Chart d)} (hA : Nonnegative A) (targetPage : K)
     (z : Chart d) (y : K → Chart d)
     (hc : ∀ j, (bookHull A j).Nonempty → ProjectionCertificate (finitePageSeeds A j)
@@ -726,7 +727,7 @@ theorem global_certificate_sound {K : Type*} [DecidableEq K]
     have hp' : Hull (finitePageSeeds A j) p := by
       have heq := bookHull_polytope hA j
       rw [← hull_eq_convexHull] at heq
-      simpa only [heq] using hp
+      simpa only [heq] using! hp
     exact (hbest j ⟨p, hp⟩).trans (projection_certificate_sound _ _ (hc j ⟨p, hp⟩) hp')
 
 end ReplayProjection
@@ -835,7 +836,7 @@ theorem affine_two_ray_extreme_domination (hreturn : TwoStepReturnSeeds G)
       (∃ k y, k ≤ 1 ∧ AffineWalk G k v y ∧ x ≤ y) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro v x hw
       by_cases hn : n ≤ 1
       · exact ⟨⟨n, x, hn, hw, le_rfl⟩, ⟨n, x, hn, hw, le_rfl⟩⟩
@@ -892,11 +893,11 @@ theorem affine_attained_certificate_sound (z : V → ℝ)
     | seed i => exact hseed i
     | step e h ih =>
       apply le_trans (hedge e)
-      exact add_le_add_right (mul_le_mul_of_nonneg_left ih
+      exact add_le_add_left (mul_le_mul_of_nonneg_left ih
         (le_of_lt (G.slope_pos e))) _
   obtain ⟨n, hn⟩ := hwitness v
   apply le_antisymm (affine_inf_le_walk G hn)
-  apply le_csInf ⟨z v, n, hn⟩
+  apply le_csInf (s := affineValues G v) ⟨z v, n, hn⟩
   rintro y ⟨m, hy⟩
   exact hbound m v y hy
 
@@ -917,7 +918,7 @@ lemma affine_inf_le_update (hne : ∀ v, (affineValues G v).Nonempty) (e : E) :
   dsimp [affineEval] at hlo
   nlinarith
 
-lemma affine_candidates_finite [Fintype E] [Fintype I] (v : V) :
+lemma affine_candidates_finite [instFintypeE : Fintype E] [instFintypeI : Fintype I] (v : V) :
     (affineCandidates G v).Finite := by
   apply ((Set.finite_range G.seedValue).union
     (Set.finite_range (fun e => affineEval G e (affineInf G (G.src e))))).subset
@@ -935,7 +936,7 @@ lemma affine_candidates_nonempty (hne : ∀ v, (affineValues G v).Nonempty) (v :
 
 /-- Bellman's finite minimum is proved from the inductively defined walk set;
 it is not supplied as an optimizer assumption. -/
-theorem affine_bellman_minimum [Fintype E] [Fintype I]
+theorem affine_bellman_minimum [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (v : V) :
     affineInf G v ∈ affineCandidates G v ∧
       ∀ y ∈ affineCandidates G v, affineInf G v ≤ y := by
@@ -950,18 +951,18 @@ theorem affine_bellman_minimum [Fintype E] [Fintype I]
     rintro y ⟨n, hy⟩
     cases hy with
     | seed i => exact hmin _ (Or.inl ⟨i, rfl, rfl⟩)
-    | step e h =>
+    | @step e n x h =>
       have hfirst := hmin _ (Or.inr ⟨e, rfl, rfl⟩)
       have hsource := affine_inf_le_walk G h
-      have hmono : affineEval G e (affineInf G (G.src e)) ≤ affineEval G e _ := by
+      have hmono : affineEval G e (affineInf G (G.src e)) ≤ affineEval G e x := by
         dsimp [affineEval]
-        exact add_le_add_right (mul_le_mul_of_nonneg_left hsource
+        exact add_le_add_left (mul_le_mul_of_nonneg_left hsource
           (le_of_lt (G.slope_pos e))) _
       exact le_trans hfirst hmono
   have heq : m = affineInf G v := le_antisymm hmle (hbelow m hm)
   exact ⟨heq ▸ hm, hbelow⟩
 
-lemma affine_inf_pos [Fintype E] [Fintype I]
+lemma affine_inf_pos [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (v : V) : 0 < affineInf G v := by
   rcases (affine_bellman_minimum G hne v).1 with
     ⟨i, hi, heq⟩ | ⟨e, he, heq⟩
@@ -972,7 +973,7 @@ lemma affine_inf_pos [Fintype E] [Fintype I]
       (mul_nonneg (le_of_lt (G.slope_pos e)) (affine_inf_nonneg G hne (G.src e)))
       (G.offset_pos e)
 
-lemma affine_bellman_predecessor [Fintype E] [Fintype I]
+lemma affine_bellman_predecessor [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (v : V)
     (hnot : ¬ affineSeedTight G v) :
     ∃ e, G.dst e = v ∧ affineEval G e (affineInf G (G.src e)) = affineInf G v := by
@@ -983,7 +984,7 @@ lemma affine_bellman_predecessor [Fintype E] [Fintype I]
 
 /-- The novel cycle obstruction: two tight predecessor steps at an unseeded
 vertex strictly decrease the positive infimum. -/
-theorem affine_two_step_rank_descent [Fintype E] [Fintype I]
+theorem affine_two_step_rank_descent [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G)
     (v : V) (hnot : ¬ affineSeedTight G v) (e f : E)
     (he : G.dst e = v) (hf : G.dst f = G.src e)
@@ -1002,7 +1003,7 @@ theorem affine_two_step_rank_descent [Fintype E] [Fintype I]
     simpa [hiv] using affine_inf_le_seed G i
   exact hnot ⟨i, hiv, le_antisymm hival hlow⟩
 
-lemma affine_rank_strict [Fintype V] (x : V → ℝ) {u v : V} (h : x u < x v) :
+lemma affine_rank_strict [instFintypeV : Fintype V] (x : V → ℝ) {u v : V} (h : x u < x v) :
     affineRank x u < affineRank x v := by
   classical
   apply Finset.card_lt_card
@@ -1016,7 +1017,7 @@ lemma affine_rank_strict [Fintype V] (x : V → ℝ) {u v : V} (h : x u < x v) :
     rw [← heq] at hu
     simpa using hu
 
-lemma affine_rank_lt_card [Fintype V] (x : V → ℝ) (v : V) :
+lemma affine_rank_lt_card [instFintypeV : Fintype V] (x : V → ℝ) (v : V) :
     affineRank x v < Fintype.card V := by
   classical
   apply Finset.card_lt_card
@@ -1028,7 +1029,7 @@ lemma affine_rank_lt_card [Fintype V] (x : V → ℝ) (v : V) :
 
 /-- Strong induction on the number of strictly smaller infima constructs a
 finite exact minimizer. Each induction step appends two actual network edges. -/
-theorem affine_minimum_attained_rank [Fintype V] [Fintype E] [Fintype I]
+theorem affine_minimum_attained_rank [instFintypeV : Fintype V] [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G) (v : V) :
     ∃ n, n ≤ 2 * affineRank (affineInf G) v + 1 ∧
       AffineWalk G n v (affineInf G v) := by
@@ -1038,7 +1039,7 @@ theorem affine_minimum_attained_rank [Fintype V] [Fintype E] [Fintype I]
         AffineWalk G n v (affineInf G v) := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
       intro v hv
       by_cases ht : affineSeedTight G v
       · obtain ⟨i, hi, hix⟩ := ht
@@ -1064,7 +1065,7 @@ theorem affine_minimum_attained_rank [Fintype V] [Fintype E] [Fintype I]
 
 /-- Every reachable reciprocal minimum is achieved after fewer than 2|V|
 updates. This is the finite bound used by the manuscript and reference solver. -/
-theorem affine_finite_stabilization [Fintype V] [Fintype E] [Fintype I]
+theorem affine_finite_stabilization [instFintypeV : Fintype V] [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G) (v : V) :
     ∃ n, n < 2 * Fintype.card V ∧ AffineWalk G n v (affineInf G v) ∧
       ∀ m y, AffineWalk G m v y → affineInf G v ≤ y := by
@@ -1074,7 +1075,7 @@ theorem affine_finite_stabilization [Fintype V] [Fintype E] [Fintype I]
 
 /-- The actual finite-horizon minimum equals the unrestricted infimum at every
 round at or beyond 2|V|; later geodesic updates cannot improve any outer endpoint. -/
-theorem affine_round_minimum_stable [Fintype V] [Fintype E] [Fintype I]
+theorem affine_round_minimum_stable [instFintypeV : Fintype V] [instFintypeE : Fintype E] [instFintypeI : Fintype I]
     (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G)
     (rounds : ℕ) (hrounds : 2 * Fintype.card V ≤ rounds) (v : V) :
     sInf (affineBoundedValues G rounds v) = affineInf G v := by

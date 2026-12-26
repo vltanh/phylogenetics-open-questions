@@ -95,4 +95,100 @@ theorem other_middle_root (u v : ℝ) (hu : 0 < u) (hu1 : u < 1)
     poly (centerR u v) (centerS u v) (flip u * flip v) = 0 := by
   exact SixCycle.other_middle_root u v hu hu1 hv hv1
 
+theorem aggregate_A (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 0 3 + rawSix g x1 x2 x3 x4 1 2 -
+      rawSix g x1 x2 x3 x4 0 2 - rawSix g x1 x2 x3 x4 1 3 =
+      obsA g x1 x2 x3 x4 := by
+  exact SixCycle.aggregate_A g x1 x2 x3 x4
+
+theorem aggregate_B (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 0 4 + rawSix g x1 x2 x3 x4 1 3 -
+      rawSix g x1 x2 x3 x4 0 3 - rawSix g x1 x2 x3 x4 1 4 =
+      4*(1-g)*(1-x3)*(x2+x4+3)/3 := by
+  exact SixCycle.aggregate_B g x1 x2 x3 x4
+
+theorem aggregate_C (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 0 5 + rawSix g x1 x2 x3 x4 1 4 -
+      rawSix g x1 x2 x3 x4 0 4 - rawSix g x1 x2 x3 x4 1 5 =
+      obsC g x1 x2 x3 x4 := by
+  exact SixCycle.aggregate_C g x1 x2 x3 x4
+
+theorem aggregate_D (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 1 4 + rawSix g x1 x2 x3 x4 2 3 -
+      rawSix g x1 x2 x3 x4 1 3 - rawSix g x1 x2 x3 x4 2 4 =
+      obsD g x1 x2 x3 x4 := by
+  exact SixCycle.aggregate_D g x1 x2 x3 x4
+
+theorem aggregate_E (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 1 5 + rawSix g x1 x2 x3 x4 2 4 -
+      rawSix g x1 x2 x3 x4 1 4 - rawSix g x1 x2 x3 x4 2 5 =
+      0 := by
+  exact SixCycle.aggregate_E g x1 x2 x3 x4
+
+theorem aggregate_J (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 0 1 + rawSix g x1 x2 x3 x4 2 5 -
+      rawSix g x1 x2 x3 x4 1 5 - rawSix g x1 x2 x3 x4 0 2 =
+      obsJ g x1 x2 x3 x4 := by
+  exact SixCycle.aggregate_J g x1 x2 x3 x4
+
+theorem aggregate_G (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 2 5 + rawSix g x1 x2 x3 x4 3 4 -
+      rawSix g x1 x2 x3 x4 2 4 - rawSix g x1 x2 x3 x4 3 5 =
+      obsG g x1 x2 x3 x4 := by
+  exact SixCycle.aggregate_G g x1 x2 x3 x4
+
+theorem aggregate_H (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 0 2 + rawSix g x1 x2 x3 x4 3 5 -
+      rawSix g x1 x2 x3 x4 2 5 - rawSix g x1 x2 x3 x4 0 3 =
+      4*g*(1-x2)*(x1+x3+3)/3 := by
+  exact SixCycle.aggregate_H g x1 x2 x3 x4
+
+theorem aggregate_I (g x1 x2 x3 x4 : ℝ) :
+    rawSix g x1 x2 x3 x4 0 3 + rawSix g x1 x2 x3 x4 4 5 -
+      rawSix g x1 x2 x3 x4 3 5 - rawSix g x1 x2 x3 x4 0 4 =
+      obsI g x1 x2 x3 x4 := by
+  exact SixCycle.aggregate_I g x1 x2 x3 x4
+
+theorem mass_chart (m p q r : ℝ) (h : HalfValid m p q r) :
+    4*halfT m p q r/(halfW m p q r + 3*halfT m p q r) = inner q p ∧
+    4*halfT m p q r/(halfU m p q r + 3*halfT m p q r) = inner q r ∧
+    m = halfT m p q r/(inner q p*inner q r) * (coord q*(1-2*coord q)) := by
+  exact SixCycle.mass_chart m p q r h
+
+theorem chart_bounds (u v : ℝ) (hu : 0 < u) (hu1 : u < 1)
+    (hv : 0 < v) (hv1 : v < 1) :
+    0 < coord u ∧ coord u < 1/5 ∧ 0 < inner u v ∧ inner u v < 1/5 ∧
+    3*coord u/(1-2*coord u) = u := by
+  exact SixCycle.chart_bounds u v hu hu1 hv hv1
+
+theorem chart_link (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
+    (1-2*inner v u)*coord u - (1-2*inner u v)*coord v = inner u v - inner v u := by
+  exact SixCycle.chart_link u v hu hv
+
+theorem chart_affine (u v : ℝ) (hu : 0 < u) (hu1 : u < 1) (hv : 0 < v) (hv1 : v < 1) :
+    0 < slope (inner u v) (inner v u) ∧
+    coord u*(1-2*coord u) = slope (inner u v) (inner v u)*coord u + 2*inner u v/5 := by
+  exact SixCycle.chart_affine u v hu hu1 hv hv1
+
+theorem rational_middle (s t a b c d e r : ℝ)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hm : a*s+b*t = r) (hl : d*s-c*t = e) :
+    0 < a*c+b*d ∧ (c*r+b*e)/(a*c+b*d) = s ∧ (d*r-a*e)/(a*c+b*d) = t := by
+  exact SixCycle.rational_middle s t a b c d e r ha hb hc hd hm hl
+
+theorem recover_centers (u v L R : ℝ) (hu : 0 < u) (hu1 : u < 1)
+    (hv : 0 < v) (hv1 : v < 1) (hL : 0 < L) (hR : 0 < R)
+    (hm : L*(coord u*(1-2*coord u)) + R*(coord v*(1-2*coord v)) = 1) :
+    let k := inner u v
+    let l := inner v u
+    let a := L * slope k l
+    let b := R * slope l k
+    let c := 1-2*k
+    let d := 1-2*l
+    let r := 1-2*(L*k + R*l)/5
+    let s := (c*r+b*(k-l))/(a*c+b*d)
+    let t := (d*r-a*(k-l))/(a*c+b*d)
+    0 < a*c+b*d ∧ 3*s/(1-2*s) = u ∧ 3*t/(1-2*t) = v := by
+  exact SixCycle.recover_centers u v L R hu hu1 hv hv1 hL hR hm
+
 end SixCycleChallenge

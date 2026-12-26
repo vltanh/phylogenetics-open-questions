@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
 namespace CherryDeficit
 
@@ -130,5 +130,69 @@ def StageWitness (words : List (List ℕ)) (slots : List ℕ) : Prop :=
       ∀ k (hk : k < words[i].length), j < k →
         stage i j < stage i k ∨ (stage i j = stage i k ∧ slots.count v = 1 ∧
           slots.count words[i][k] = 1 ∧ singles.idxOf v < singles.idxOf words[i][k])
+
+def twoAcyclic {ι : Type} (E : ι → ι → Prop) :=
+  ∃ (c : ι → Bool) (r : ι → ℤ), ∀ i j, E i j → c i = c j → r i < r j
+
+abbrev Formula (V C : Type) := C → Fin 3 → V × Bool
+
+def sat {V C : Type} (f : Formula V C) :=
+  ∃ w : V → Bool, ∀ k, ∃ i, w (f k i).1 = (f k i).2
+
+abbrev Hub (V : Type) := Option V × Bool
+abbrev Node (V C : Type) := Hub V ⊕ C × Fin 4
+
+def negHub {V : Type} (h : Hub V) : Hub V := (h.1,!h.2)
+
+def literal {V C : Type} (f : Formula V C) (k : C) : Fin 4 → Hub V :=
+  Fin.cases (none,true) fun j => (some (f k j).1,(f k j).2)
+
+def circuit {V C : Type} (f : Formula V C) : Node V C → Node V C → Prop
+  | .inl h, .inl g => g = negHub h
+  | .inl h, .inr (k,i) | .inr (k,i), .inl h => h = negHub (literal f k i)
+  | .inr (k,i), .inr (l,j) => k = l ∧ j = i+1
+
+open CherryDeficit.Tree List
+variable {ι : Type} [Fintype ι]
+
+def left (i : ι) := 2*(Fintype.equivFin ι i).val + 2
+def right (i : ι) := left i + 1
+
+def pairTree (i : ι) := fork (leaf (left i)) (leaf (right i))
+
+def pendants : List ι → Tree
+  | [] => leaf 1
+  | i :: l => fork (pendants l) (pairTree i)
+
+def joined (i : ι) := fork (leaf 0) (pairTree i)
+
+def apart (i : ι) := fork (fork (leaf 0) (leaf (right i))) (leaf (left i))
+
+def arrow (i j : ι) :=
+  fork (fork (fork (leaf 0) (leaf (right i))) (pairTree j)) (leaf (left i))
+
+def taxa (ι : Type) [Fintype ι] : Finset ℕ :=
+  insert 0 (insert 1 ((Finset.univ.image (left (ι:=ι))) ∪ (Finset.univ.image (right (ι:=ι)))))
+
+abbrev Copy (ι : Type) := Fin 4 × ι
+
+def parallel (E : ι → ι → Prop) (i j : Copy ι) := i.1 = j.1 ∧ E i.2 j.2
+
+def indices (ι : Type) [Fintype ι] := (Finset.univ : Finset ι).toList
+
+open Classical in
+def displayTest (E : ι → ι → Prop) (D : Diagram) :=
+  Matches D (fork (.leaf 0) (pendants (indices ι))) ∧
+  (∀ i : ι, Matches D (fork (joined i) (pendants ((indices ι).erase i))) ∧
+    Matches D (fork (apart i) (pendants ((indices ι).erase i)))) ∧
+  ∀ i j, E i j → Matches D (fork (arrow i j) (pendants (((indices ι).erase i).erase j)))
+
+open Classical in
+def tests (E : ι → ι → Prop) : Finset Tree :=
+  insert (fork (leaf 0) (pendants (indices ι))) (Finset.univ.biUnion fun i =>
+    let t := (indices ι).erase i
+    insert (fork (joined i) (pendants t))
+      (insert (fork (apart i) (pendants t))
+        ((Finset.univ.filter (E i)).image fun j => fork (arrow i j) (pendants (t.erase j)))))
 
 end CherryDeficit

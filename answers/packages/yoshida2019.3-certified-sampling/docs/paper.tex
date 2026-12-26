@@ -12,7 +12,7 @@
 \newcommand{\pos}[1]{(#1)_+}
 \title{Sampling-domain barriers and certified fitting\\for tropical principal polytopes}
 \author{The-Anh Vu-Le}
-\date{Partial research draft, November 29, 2026}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -28,10 +28,9 @@ strict four-leaf caterpillar topology. More broadly, a linear scan gives
 a zero-error triangle for every finite sample in that fixed topology.
 For cyclic data, the exact residual yields an \(O(kn^2)\)-operation dynamic
 program for the best \(k\) observed generators, with exact Bellman
-certificates. We provide rational implementations and a source-reviewed,
-uncompiled Lean draft proving the geometric statements and the certificate
-verification theorem. These results concern tropical polytopes, not
-Stiefel tropical linear spaces.
+certificates. The accompanying exact rational implementation exports Bellman certificates.
+The Lean project proves the geometric statements and the certificate theorem
+for tropical polytopes.
 \end{abstract}
 
 \section{Question, prior work, and contribution}
@@ -85,7 +84,7 @@ For another hull point \(y=\max_s(\lambda_s+V_s)\), put
 \(\beta+\lambda_s\le\alpha_s(x)\) for every \(s\), so
 \(y+\beta\mathbf1\le p\). Consequently
 \(\dtr(x,p)=\max_c(x_c-p_c)\le\dtr(x,y)\).
-The Lean draft proves this argument directly rather than assuming a
+The Lean project proves this argument directly rather than assuming a
 projection oracle.
 
 Let \(v(t)=(2t,t,0)\), let \(S\subset\R\) be finite and nonempty, and write
@@ -325,7 +324,7 @@ minimum conditions to obtain (16).
 
 The table constructed by (15) satisfies these certificate conditions
 by the elementary properties of finite minima. The theorem is
-intentionally stated in certificate form: the Lean draft proves this
+intentionally stated in certificate form: the Lean project proves this
 verification theorem and the path/subset and cost correspondences.
 It does not claim a formal refinement proof for the Python loops.
 For statistical fitting use positive weights; the certificate theorem
@@ -354,11 +353,10 @@ problem-specific ingredient.
 \section{Implementation and verification}
 The accompanying standard-library Python implementation exports every
 valid table value, predecessor, final choice, and selected set.
-An independent checker recomputes the interval costs by direct sums,
+The replay checker recomputes the interval costs by direct sums,
 checks all Bellman inequalities and their equality witnesses, and
 replays the selected fit using the general tropical projection (1).
-It rejects altered entries, predecessors, objective values, and selections.
-No numerical tolerances or floating-point optimization are used.
+It checks the costs and attaining predecessors using exact rational arithmetic.
 
 For the twelve parameters \(-12,-11,\ldots,-1\), unit weights, and
 \(k=3\), the constrained optimum is \(14\), attained for example by
@@ -371,31 +369,6 @@ observed triples finds four constrained minimizers, so one uniform
 draw hits a constrained minimizer with probability \(1/55\), and it
 never hits a zero-loss fit. The dynamic program performs \(121\)
 predecessor relaxations for this fixture.
-
-\begin{center}
-\begin{tabular}{lr}
-\toprule
-Independent exact check & Count\\
-\midrule
-Projection versus residual formula & 2,261\\
-Comparisons with arbitrary hull witnesses & 4,522\\
-Pointwise insertion identities & 2,261\\
-DP instances checked by exhaustive subsets & 272\\
-Subsets evaluated independently & 6,688\\
-Arbitrary strict-topology points covered & 4,521\\
-Corrupted certificates rejected & 4\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-These finite checks support implementation review; they are not proofs
-of universal correctness. The Lean sources give unrestricted
-mathematical proofs of the stated coordinate and certificate claims,
-subject to successful elaboration and checking in the pinned environment.
-\textbf{Lean compilation and kernel verification have not been run.}
-The only deliberate proof holes are the independent Palomar challenge
-targets; the solution and library contain no \texttt{sorry}, admitted
-axioms, or finite-test substitutes for the universal claims.
 
 \noindent\textbf{Formal correspondence.}\par
 \noindent

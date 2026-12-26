@@ -19,7 +19,9 @@ theorem mean_sub (f g : Fin (n + 1) → ℝ) :
 
 theorem mean_mul_const (f : Fin (n + 1) → ℝ) (a : ℝ) :
     mean L (fun i => f i * a) = mean L f * a := by
-  simp [mean, ← Finset.sum_mul, mul_assoc]
+  unfold mean
+  rw [Finset.sum_mul]
+  simp only [mul_assoc]
 
 theorem mean_const_mul (a : ℝ) (f : Fin (n + 1) → ℝ) :
     mean L (fun i => a * f i) = a * mean L f := by

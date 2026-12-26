@@ -25,10 +25,13 @@ def mixtureSlope {ι : Type*} (s : Finset ι) (c d : ι → ℝ) : ℝ :=
   ∑ i ∈ s, c i * d i
 
 def radialScore {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (w g : E) : ℝ := ⟪w, g⟫_ℝ / ‖w‖
+    (w g : E) : ℝ := ⟪w, g⟫ / ‖w‖
 
 def contourScore {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (w g : E) : ℝ := ⟪w, g⟫_ℝ / (‖w‖ * ‖g‖)
+    (w g : E) : ℝ := ⟪w, g⟫ / (‖w‖ * ‖g‖)
+
+def moveFactor (u : ℝ) : ℝ :=
+  Real.exp (-|u| / 2) + 1 - min 1 (Real.exp u)
 -- END SHARED DEFINITIONS
 
 theorem damped_linear (x : ℝ) :
@@ -74,6 +77,81 @@ theorem rate_scaled_bound (p dp B r t : ℝ)
     |t * (r * dp)| ≤ B * p := by
   exact GTRScore.rate_scaled_bound p dp B r t h
 
+theorem column_log_time_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (q : ι → ι → ℝ → ℝ) (π : ι → ℝ) (p : ι → ℝ → ℝ)
+    (lambda c κ T : ℝ) (i : ι)
+    (hlambda : 0 < lambda) (hc : 0 < c) (hκ : 0 ≤ κ) (hT : 0 ≤ T)
+    (hsum : ∑ k, π k = 1)
+    (hq : ∀ j k, k ≠ j → ∀ t ∈ Set.Icc 0 T, lambda * π k ≤ q j k t)
+    (hpos : ∀ k, k ≠ i → 0 ≤ q i k T)
+    (hexit : ∑ k ∈ Finset.univ.erase i, q i k T ≤ κ)
+    (hstart : ∀ j, p j 0 ∈ Set.Icc (0 : ℝ) 1)
+    (hmean : ∀ t ∈ Set.Icc 0 T, ∑ k, π k * p k t = c)
+    (hder : ∀ j t, t ∈ Set.Icc 0 T → HasDerivAt (p j)
+      (∑ k ∈ Finset.univ.erase j, q j k t * (p k t - p j t)) t) :
+    |T * deriv (p i) T| ≤ (κ / (lambda * c)) * p i T := by
+  exact GTRScore.column_log_time_bound q π p lambda c κ T i hlambda hc hκ hT hsum hq hpos hexit hstart hmean hder
+
+theorem gtr_log_time_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (q : ι → ι → ℝ → ℝ) (π : ι → ℝ) (p : ι → ℝ → ℝ)
+    (lambda κ T : ℝ) (i a : ι)
+    (hlambda : 0 < lambda) (hκ : 0 ≤ κ) (hT : 0 ≤ T)
+    (hπ : ∀ j, 0 < π j) (hsum : ∑ k, π k = 1)
+    (hq : ∀ j k, k ≠ j → ∀ t ∈ Set.Icc 0 T, lambda * π k ≤ q j k t)
+    (hbal : ∀ j k, ∀ t ∈ Set.Icc 0 T, π j * q j k t = π k * q k j t)
+    (hexit : ∑ k ∈ Finset.univ.erase i, q i k T ≤ κ)
+    (hstart : ∀ j, p j 0 = if j = a then 1 else 0)
+    (hder : ∀ j t, t ∈ Set.Icc 0 T → HasDerivAt (p j)
+      (∑ k ∈ Finset.univ.erase j, q j k t * (p k t - p j t)) t) :
+    |T * deriv (p i) T| ≤ (κ / (lambda * π a)) * p i T := by
+  exact GTRScore.gtr_log_time_bound q π p lambda κ T i a hlambda hκ hT hπ hsum hq hbal hexit hstart hder
+
+theorem one_row_compare {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (q : ι → ι → ℝ) (P R : ι → ι → ℝ → ℝ) (π : ι → ℝ) (m : ι) (T : ℝ)
+    (hT : 0 ≤ T) (hq : ∀ j k, k ≠ j → 0 ≤ q j k) (hm : 1/4 ≤ π m)
+    (hi : ∀ i j, P i j 0 ≤ 7 * R i j 0)
+    (hP : ∀ i j t, t ∈ Set.Icc 0 T → HasDerivAt (P i j)
+      (∑ k ∈ Finset.univ.erase i, q i k * (P k j t - P i j t)) t)
+    (hR : ∀ i j, ∃ r : ι → ℝ, (i ≠ m → r = q i) ∧
+      ∀ t ∈ Set.Icc 0 T, HasDerivAt (R i j)
+        (∑ k ∈ Finset.univ.erase i, r k * (R k j t - R i j t)) t)
+    (hdiag : ∀ t ∈ Set.Icc 0 T, P m m t ≤ 1 ∧ 1/7 ≤ R m m t)
+    (hbal : ∀ j, j ≠ m → ∀ t ∈ Set.Icc 0 T,
+      π j * P j m t = π m * P m j t ∧
+      π j * R j m t = (π m - 1/8) * R m j t ∧ 0 ≤ π j ∧ 0 ≤ R m j t)
+    (i j : ι) : P i j T ≤ 7 * R i j T := by
+  exact GTRScore.one_row_compare q P R π m T hT hq hm hi hP hR hdiag hbal i j
+
+theorem shorten_four (P : Fin 4 → Fin 4 → ℝ → ℝ)
+    (hp : ∀ i j t, 0 ≤ t → 0 ≤ P i j t)
+    (hs : ∀ i j t u, 0 ≤ t → 0 ≤ u →
+      P i j (t + u) = ∑ k, P i k t * P k j u)
+    (hd : ∀ i s t, 0 ≤ s → s ≤ t → P i i t ≤ P i i s)
+    (i j : Fin 4) (d s : ℝ) (hd0 : 0 ≤ d) (hl : 3 * d ≤ s) (hh : s ≤ 4 * d) :
+    P i j (4 * d) ≤ 64 * P i j s := by
+  exact GTRScore.shorten_four P hp hs hd i j d s hd0 hl hh
+
+theorem profile_comparison {Θ X F : Type*} [Nonempty Θ] (A : Finset X) (S : Finset F)
+    (p q : Θ → X → F → ℝ) (shift : Θ → Θ)
+    (hp : ∀ b x f, x ∈ A → f ∈ S → 0 ≤ p b x f)
+    (hfactor : ∀ b x f, x ∈ A → f ∈ S → p b x f ≤ 448 * q (shift b) x f)
+    (hbound : BddAbove (Set.range (fun b => ∑ x ∈ A, ∏ f ∈ S, q b x f))) :
+    (⨆ b, ∑ x ∈ A, ∏ f ∈ S, p b x f) ≤
+      448 ^ S.card * (⨆ b, ∑ x ∈ A, ∏ f ∈ S, q b x f) := by
+  exact GTRScore.profile_comparison A S p q shift hp hfactor hbound
+
+theorem profile_drift {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (r : ℕ → ℝ) (u v : ℕ → Ω → ℝ)
+    (hr : Filter.Tendsto r Filter.atTop Filter.atTop)
+    (hu : ∀ n, Measurable (u n)) (hv : ∀ n, Measurable (v n))
+    (hdir : ∀ᵐ z ∂μ, ∃ a : ℝ, a ≠ 0 ∧
+      Filter.Tendsto (fun n => u n z / r n) Filter.atTop (nhds a) ∧
+      Filter.Tendsto (fun n => v n z / r n) Filter.atTop (nhds (-a))) :
+    Filter.Tendsto (fun n =>
+      ∫ z, (moveFactor (u n z) + moveFactor (v n z)) / 2 ∂μ)
+      Filter.atTop (nhds (1 / 2 : ℝ)) := by
+  exact GTRScore.profile_drift μ r u v hr hu hv hdir
+
 theorem product_derivative {ι : Type*} [DecidableEq ι]
     (s : Finset ι) (f : ι → ℝ → ℝ) (d : ι → ℝ) (x : ℝ)
     (hf : ∀ i ∈ s, HasDerivAt (f i) (d i) x) :
@@ -117,9 +195,9 @@ theorem normalized_score_bound (p d B : ℝ) (hp : 0 < p)
 theorem gaussian_radial_bound {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (w v h g : E) (a C : ℝ)
     (hscore : g = -v + h)
-    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫_ℝ)
+    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫)
     (herror : ‖h‖ ≤ C) :
-    ⟪w, g⟫_ℝ ≤ -a * ‖w‖ ^ 2 + C * ‖w‖ := by
+    ⟪w, g⟫ ≤ -a * ‖w‖ ^ 2 + C * ‖w‖ := by
   exact GTRScore.gaussian_radial_bound w v h g a C hscore hcoercive herror
 
 theorem gaussian_norm_bound {E : Type*} [NormedAddCommGroup E]
@@ -141,7 +219,7 @@ theorem gaussian_thresholds {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (w v h g : E) (a b C M : ℝ)
     (ha : 0 < a) (hb : 0 ≤ b) (hC : 0 ≤ C) (hM : 0 ≤ M)
     (hscore : g = -v + h)
-    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫_ℝ)
+    (hcoercive : a * ‖w‖ ^ 2 ≤ ⟪w, v⟫)
     (hop : ‖v‖ ≤ b * ‖w‖) (herror : ‖h‖ ≤ C)
     (hcut : max 1 (max (2 * C / a) (2 * M / a)) ≤ ‖w‖) :
     g ≠ 0 ∧ radialScore w g ≤ -M ∧
@@ -152,7 +230,7 @@ theorem posterior_tail_certificate {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (v h g : E → E) (a b C : ℝ)
     (ha : 0 < a) (hb : 0 ≤ b) (hC : 0 ≤ C)
     (hscore : ∀ w, g w = -v w + h w)
-    (hcoercive : ∀ w, a * ‖w‖ ^ 2 ≤ ⟪w, v w⟫_ℝ)
+    (hcoercive : ∀ w, a * ‖w‖ ^ 2 ≤ ⟪w, v w⟫)
     (hop : ∀ w, ‖v w‖ ≤ b * ‖w‖)
     (herror : ∀ w, ‖h w‖ ≤ C) :
     (∀ M : ℝ, 0 < M → ∃ R : ℝ, 0 < R ∧

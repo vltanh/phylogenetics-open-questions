@@ -46,3 +46,9 @@ import MdcKernel.Main
 #print axioms MdcKernel.bellman_mdc_certificate
 #print axioms MdcKernel.split_assignment_count
 #print axioms MdcKernel.triplet_dc_table
+#print axioms MdcKernel.restriction_spec
+#print axioms MdcKernel.clade_laminar
+#print axioms MdcKernel.mixed_budget
+#print axioms MdcKernel.anchor_frontier
+#print axioms MdcKernel.anchor_average
+#print axioms MdcKernel.induced_join

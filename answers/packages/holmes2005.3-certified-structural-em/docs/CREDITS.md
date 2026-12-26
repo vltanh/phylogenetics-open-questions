@@ -1,0 +1,4 @@
+- Ian Holmes posed the joint optimization question and developed the evolutionary EM rate score.
+- Nir Friedman, Matan Ninio, Itsik Pe'er and Tal Pupko developed the structural EM surrogate on shared labelled ancestral states.
+- Joseph L. Thorne, Hirohisa Kishino and Joseph Felsenstein introduced TKF91.
+- OpenAI Codex drafted the certificate, bridge and constrained rate analyses, checks and Lean source. The-Anh Vu-Le directed the catalogue research and maintains the repository.

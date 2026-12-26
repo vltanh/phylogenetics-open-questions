@@ -77,6 +77,4 @@ published work or not to have a clear new algorithmic advance.
 11. Allman, Baños, Garrote-Lopez and Rhodes (2024),
     [Identifiability of level-1 species networks from gene tree quartets](https://doi.org/10.1007/s11538-024-01339-4).
 
-Each question package adds its own exact theorem scope, source notes, verification
-record and remaining work. Source-reviewed Lean drafts are not described as
-kernel-verified; no compilation or external Palomar submission is asserted.
+The [README](README.md) gives the theorem scope, verification record and open questions for this package.

@@ -4,9 +4,12 @@ public import HDPermutation.Automaton
 
 @[expose] public section
 
+noncomputable section
+
+open scoped Classical
+
 namespace HDPermutation
 
-noncomputable section
 
 theorem arcRow_h_iff {V : Type*} [DecidableEq V] (e : V × V) (v : V) :
     arcRow e v = .h ↔ v = e.1 := by

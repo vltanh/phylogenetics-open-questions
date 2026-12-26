@@ -1,35 +1,7 @@
-# Status
+# Fitch reconstruction
 
-- **Original question `roch2021.2`: Partial.**
-- **Restricted all-height reconstruction theorems: Claimed.**
-- **Lean: mathematically and source-reviewed, uncompiled proof drafts.**
+For ordinary Fitch reconstruction on complete binary trees with the symmetric three-state channel, exact leaves and uniform ties, the accuracy advantage over $1/3$ is between zero and $2(9999/10000)^n$ at height $n$ for $0\le\theta\le1887/2500$. It is uniformly positive in height for $19/25\le\theta\le1$, with accuracy at least $9/20$ on $[19/25,61/80]$.
 
-## Established
+The results concern Fitch reconstruction on complete binary trees. They leave the interval between 0.7548 and 0.76, irregular cutsets, general edge assignments and other alphabets open. The negative result does not rule out other estimators.
 
-For exact observations on complete binary trees, identical three-state
-symmetric edge channels and ordinary Fitch merging with uniform root ties:
-
-1. Every `theta` in `[19/25,61/80]` has accuracy at least `9/20` at every height.
-2. Every `theta >=19/25` up to 1 has a positive accuracy advantage bounded away
-   from chance over all heights. Equivalently, conservation `q >=21/25` suffices.
-3. Linear instability is not necessary: at `theta=19/25`, `theta*kappa<1`
-   but the explicit advantage holds.
-4. At the old linear critical point `theta=1/kappa`, accuracy is also at least
-   `9/20` at every height.
-
-The explicit 45% lower bound is restricted to the certified interval. The
-result for larger theta uses the prior algebraic sufficient theorem and gives
-an existential positive advantage. No monotonicity claim is assumed.
-
-## Remaining
-
-- The true sharp global boundary and nonreconstruction below it.
-- Convergence or full classification of informative orbits.
-- Other alphabet sizes, unequal edges and arbitrary cutsets or tree shapes.
-- Lean elaboration/kernel replay, executed axiom checks, Comparator, NanoDa
-  and specialist review.
-
-The continuation closes the equality case at the *linear* boundary and proves
-that boundary is not the global transition. The original wider question
-remains Partial. Prior recurrences and numerical observations are credited
-to Yang et al.; no external submission or acceptance is claimed.
+Lean proves both bounds and the limit at low retention for the finite recursive tree law with constant retention. The rational contraction identity, trajectory from exact leaves and accuracy formula are part of the proofs. The observation about varying retention across levels is a manuscript consequence.

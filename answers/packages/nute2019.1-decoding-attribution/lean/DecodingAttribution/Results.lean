@@ -1,0 +1,16 @@
+module
+
+public import DecodingAttribution.Defs
+public import DecodingAttribution.WindowDefs
+public import DecodingAttribution.Toy
+public import DecodingAttribution.Partition
+public import DecodingAttribution.Optimal
+public import DecodingAttribution.Window
+public import DecodingAttribution.WindowOptimal
+public import DecodingAttribution.Severity
+public import DecodingAttribution.Overlap
+public import DecodingAttribution.Bounds
+public import DecodingAttribution.Draws
+public import DecodingAttribution.Calibration
+public import DecodingAttribution.Chain
+public import DecodingAttribution.Conflict

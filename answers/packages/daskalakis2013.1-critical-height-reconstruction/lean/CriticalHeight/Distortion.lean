@@ -4,8 +4,6 @@ noncomputable section
 
 namespace CriticalHeight
 
-def clipUnit (x : ℝ) : ℝ := min 1 (max 0 x)
-
 theorem clip_error (x t ε : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
     (hε : 0 ≤ ε) (h : |x - t| ≤ ε) : |clipUnit x - t| ≤ ε := by
   rcases abs_le.mp h with ⟨hlo, hhi⟩

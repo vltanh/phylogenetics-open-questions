@@ -122,7 +122,7 @@ variable {α ι : Type*} [DecidableEq α] [Fintype ι]
     (d : J → ℕ) (hd : ∀ j, 3 ≤ d j) (j : J) :
     d j ≤ (∑ a, (d a - 2)) + 2 := by
   have hsum : d j - 2 ≤ ∑ a, (d a - 2) :=
-    Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
+    Finset.single_le_sum (f := fun i => d i - 2) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
   have h := hd j
   omega
 

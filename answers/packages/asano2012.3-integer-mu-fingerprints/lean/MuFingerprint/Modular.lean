@@ -13,7 +13,7 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
 theorem modular_eval_eq {n p : ℕ} (N : Network α n) (w : α → Fin p) (i : Fin n) :
     eval N (fun a => ((w a).val : ZMod p)) i = modularHash p (pathCount N i) w := by
   classical
-  induction N generalizing i with
+  induction N with
   | empty => exact Fin.elim0 i
   | @snoc n N mark children ih =>
       refine Fin.lastCases ?_ (fun j => ?_) i
@@ -58,7 +58,7 @@ theorem bad_prime_index_count (P : PrimePool) {D M : ℕ}
     intro x y h
     apply Subtype.ext
     apply Subtype.ext
-    exact congrArg Subtype.val h
+    exact congrArg (fun p : {p // p ∈ D.primeFactors} => p.val) h
   have hc := Fintype.card_le_of_injective f hf
   have hb : B.card ≤ D.primeFactors.card := by simpa using hc
   exact hb.trans (prime_divisor_count hD hbound)
@@ -75,7 +75,7 @@ theorem modular_hash_update {p : ℕ} (v : Vector α) (w : α → Fin p)
       apply Finset.sum_congr rfl
       intro b _
       by_cases h : b = a
-      · subst b; simp only [Function.update_self, if_pos rfl]; ring
+      · subst b; simp only [Function.update_self, ite_true]; ring
       · simp [Function.update_apply, h, Ne.symm h]
     _ = _ := by rw [Finset.sum_add_distrib]; simp
 
@@ -278,9 +278,9 @@ theorem modular_network_failure_count (P : PrimePool) {m n : ℕ}
     intro i
     refine Fin.addCases ?_ ?_ i
     · intro j a
-      exact pathCount_le_power N (by omega) j a
+      simpa [jointFamily] using pathCount_le_power (M := m + n) N (by omega) j a
     · intro j a
-      exact pathCount_le_power N' (by omega) j a
+      simpa [jointFamily] using pathCount_le_power (M := m + n) N' (by omega) j a
   exact (Nat.mul_le_mul_right _ (Finset.card_le_card hsub)).trans
     (prime_bad_sample_count P hsize t (jointFamily N N') hv)
 

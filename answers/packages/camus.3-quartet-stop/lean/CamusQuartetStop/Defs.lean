@@ -2,11 +2,11 @@ module
 
 public import Mathlib
 
+open scoped Classical
+
 @[expose] public section
 
 open scoped BigOperators
-
-attribute [local instance] Classical.propDecidable
 
 noncomputable section
 
@@ -124,6 +124,13 @@ def displayed (parent : Fin 16 → Option (Fin 16)) (q : Split) : Prop :=
 def targets : Finset Split :=
   {⟨0, 3, 1, 2⟩, ⟨1, 7, 2, 5⟩, ⟨1, 7, 5, 6⟩, ⟨2, 4, 3, 5⟩}
 
+instance (e : Addition) : Decidable (legal e) := by unfold legal; infer_instance
+
+instance (parent : Fin 16 → Option (Fin 16)) (q : Split) : Decidable (displayed parent q) := by
+  unfold displayed
+  dsimp only
+  infer_instance
+
 def plateauGain (e : Addition) : Finset Split :=
   targets.filter (fun q => displayed (switchedParent e) q ∧ ¬ displayed caterpillarParent q)
 
@@ -131,7 +138,7 @@ def plateauEdges : Finset Addition :=
   Finset.univ.filter (fun e => legal e ∧ (plateauGain e).Nonempty)
 
 def cyclePath (e : Addition) : Finset (Fin 16) :=
-  let a := oldPath ((caterpillarParent e.1).getD 14)
+  let a := if e.1 ∈ oldPath e.2 then oldPath e.1 else oldPath ((caterpillarParent e.1).getD 14)
   let b := oldPath ((caterpillarParent e.2).getD 14)
   let lca := (a ∩ b).min
   (a \ b) ∪ (b \ a) ∪ (Finset.univ.filter (fun u => (u : WithTop (Fin 16)) = lca))
@@ -139,8 +146,12 @@ def cyclePath (e : Addition) : Finset (Fin 16) :=
 def plateauCompatible (F : Finset Addition) : Prop :=
   ∀ e ∈ F, ∀ f ∈ F, e ≠ f → Disjoint (cyclePath e) (cyclePath f)
 
-def survivalMixture (λ x y : ℝ) : ℝ :=
-  (1 - λ) * Real.exp (-x) + λ * Real.exp (-(x+y))
+instance (F : Finset Addition) : Decidable (plateauCompatible F) := by
+  unfold plateauCompatible
+  infer_instance
+
+def survivalMixture («λ» x y : ℝ) : ℝ :=
+  (1 - «λ») * Real.exp (-x) + «λ» * Real.exp (-(x+y))
 
 def stemLaw {Ω : Type*} (joined separate : Ω → ℝ) (survival : ℝ) (ω : Ω) : ℝ :=
   (1 - survival) * joined ω + survival * separate ω
