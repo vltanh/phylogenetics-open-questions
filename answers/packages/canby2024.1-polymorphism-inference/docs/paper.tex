@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\title{Tree and parameter inference for set-valued lexical characters}
+\author{Codex (OpenAI), directed by vltanh}
+\date{3 December 2026 \quad Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Canby, Evans, Ringe, and Warnow ask whether their set-valued lexical model supports inference beyond parsimony, especially joint tree and parameter inference by likelihood. Under a clock without borrowing or homoplasy, we show that exact-match and Jaccard UPGMA, two methods already tried in their experiments, consistently reconstruct the rooted genetic tree. We give finite-character guarantees, including under sufficiently rare borrowing or homoplasy. We also give a certified likelihood approximation for the set-valued process with contact and specified homoplasy rules, and characterize two exact confoundings of the numerical parameters.
+\end{abstract}
+
+\section{Source and scope}
+Canby et al.\ \cite[§3.2 and §7, author PDF pp.\ 10--11 and 22]{canby} model a character by a nonempty set of cognate classes. Each character starts with a singleton at the root, passes its set to each child at a split, gives birth at rate $\lambda$, and loses a uniformly selected state at total rate $i\mu$ at size $i>1$. Death at size one is suppressed. Birth can introduce a globally fresh cognate or a previously seen cognate eligible for homoplasy. At a dated contact, a uniformly sampled cognate from the donor can be added to the recipient. Their simulator also permits size-dependent death exponents and edge-rate multipliers \cite{source}. The later correction reruns binary-encoding simulations and retains this generative model \cite{correction}.
+
+Stochastic Dollo likelihoods also have unique origins, but their per-cognate disappearance process on a branch and their ascertainment model differ from suppression of the final death in every semantic slot \cite[§§2--3]{dollo}. The additive Dollo distance uses presence--absence counts under a Dollo process \cite[pp.\ 64--66]{add}; its additivity result does not establish consistency for these set similarities. We keep whole observed sets and require independence across semantic characters only.
+
+\section{A population clock from set similarities}
+Let the rooted binary tree have root depth zero, all tips at depth $H>0$, and positive internal edge lengths. For each character first set borrowing and homoplasy to zero and use the same rates along all edges. Let $d_2$ be the total death rate at size two, $2\mu$ in the paper. More generally, allow arbitrary finite size-specific death rates with death zero at size one and constant birth rate $\lambda>0$. One may suppress birth at a fixed cap of at least two. The process is nonexplosive: on a finite path births are bounded by a Poisson variable and the number of deaths is at most the initial size plus the number of births. Fresh labels are unique across branches. In computations one need only preserve equality of these labels within a character.
+
+For nonempty finite sets $A,B$ put
+\[
+ K_{\rm E}(A,B)=\one[A=B],\qquad
+ K_{\rm J}(A,B)=\frac{|A\cap B|}{|A\cup B|},\qquad
+ K_{\rm U}(A,B)=\frac{|A\cap B|}{|A||B|}.
+\]
+The first two are complements of Canby et al.'s distances in Appendix A.1. The last is the chance that independent uniform draws from the two sets agree. Use average linkage on the complement $1-K$ averaged over characters. As usual set the dissimilarity diagonal to zero. The theorem concerns off-diagonal entries.
+
+\begin{theorem}[Strict ordering of shared ancestry]\label{th:clock}
+For any of the three similarities the population mean of a tip pair is $S_K(t)$, where $t$ is the depth of its last common ancestor. For every $0\le u<v\le H$,
+\[
+ S_K(v)-S_K(u)\ \ge\
+ c_K\lambda(v-u)\exp\{-2(\lambda+d_2)H\},
+ \qquad (c_{\rm E},c_{\rm J},c_{\rm U})=(1,\tfrac12,\tfrac14).
+\]
+Population average linkage therefore returns the rooted genetic tree.
+\end{theorem}
+
+\begin{proof}
+On a single lineage let $\mathcal F_t$ record its history up to $t$, including independent continuous random ranks for cognates born by $t$ in the Jaccard case. Ranks are attached at birth and shared by descendants carrying that cognate. Given observed sets, the least-ranked member of their union is uniform over that union, so equality of their selected labels is exactly the Jaccard event \cite[§3]{broder}. In the exact-match case the terminal outcome is its entire set. In the uniform case it is one random member, selected independently on each tip. In all cases $K$ is the probability that these two outcomes agree.
+
+Let $I_t$ be the finite set of outcomes that use only labels present at $t$: all nonempty subsets for exact match and the individual cognates for the other two scores. For $a\in I_t$, let $p_t(a)$ be the probability of terminal outcome $a$ conditional on $\mathcal F_t$. Set $p_t(a)=0$ for any previously available outcome containing a label that has since disappeared. Any matching pair of terminal outcomes uses only labels present when the lineages diverge, since fresh labels born in different descendants never agree. Conditional independence of the two same-duration descendants, with their inherited ranks, gives
+\[
+ S_K(t)=\EE\sum_{a\in I_t}p_t(a)^2.
+\]
+The random finite set $I_u$ is known at $u$. For each of its elements the tower property gives $p_u(a)=\EE[p_v(a)\mid\mathcal F_u]$, with the zero convention. Subtracting the two squared sums gives the exact identity
+\[
+ S_K(v)-S_K(u)=\EE\left[
+ \sum_{a\in I_u}\operatorname{Var}(p_v(a)\mid\mathcal F_u)
+ +\sum_{a\in I_v\setminus I_u}p_v(a)^2\right].
+\]
+The sums of probability squares are bounded by one. All terms are nonnegative.
+
+Consider the event of no birth before $u$ and exactly one birth and no death on $(u,v]$. The probability is at least $\lambda(v-u)\exp[-\lambda v-d_2(v-u)]$. This also holds with cap two, since suppressing later births increases the probability of no further event on the two-state segment. Let the new label be $b$. For exact match the new outcome is the two-element set, and for uniform sampling it is $b$. With no further events on the terminal branch their conditional probabilities are at least $e^{-(\lambda+d_2)(H-v)}$ and half that quantity, respectively. For Jaccard the new outcome is $b$ on the additional event that its rank is lower than the root label's rank, an independent event of probability $1/2$. The new-outcome term thus yields the bound because $\lambda v+d_2(v-u)+2(\lambda+d_2)(H-v)\le 2(\lambda+d_2)H$. A pair of tips depends only on the shared prefix length by the clock and the absence of contact. Side branches cannot affect its character law.
+\end{proof}
+
+\begin{proposition}[Finite characters and perturbations]\label{prop:sample}
+Let $m\ge1$ independent characters have potentially different clock rates or death laws on the same tree. Let $g>0$ be the smallest difference in average clean population similarity between the closer pair in any triple and either other pair. Each character's clean margin admits the bound in Theorem~\ref{th:clock} with $v-u$ at least the shortest internal edge; average these bounds to lower-bound $g$. For each $c$, suppose the actual character can be coupled to the clean character with probability of disagreement at most $\eta_c$. If $g>2\bar\eta$, average linkage has error probability at most
+\[
+ 2\binom{n}{2}\exp\{-m(g-2\bar\eta)^2/2\},
+ \qquad \bar\eta=m^{-1}\sum_c\eta_c .
+\]
+For example, with clean birth rates $\lambda_c$, a homoplasy probability bounded by $p_c$ per birth, genetic length $L$, and transmission probability $b_{ce}$ at each contact $e$, one can take $\eta_c\le\min\{1,\lambda_c p_c L+\sum_e b_{ce}\}$.
+\end{proposition}
+
+\begin{proof}
+Couple event clocks, label choices and deaths until the first homoplastic or transferred cognate. The union bound and Poisson birth-attempt expectation bound the probability of a discrepancy, even when some attempts are rejected. This example assumes that the two coupled parameterizations use the same branch lengths and the same root singleton up to relabeling. A coupling of bounded similarities changes each population entry by at most $\bar\eta$. By Hoeffding \cite[Theorem~2]{hoeffding}, all empirical similarities differ from their actual means by less than $(g-2\bar\eta)/2$ except with the displayed probability. Every closer pair in a rooted triple then has strictly greater empirical similarity than either comparison pair.
+
+For completeness, at each average-linkage step suppose the existing clusters are true clades. If two candidate clades $A,B$ fail to be the two child clades of their common ancestor, the same child branch as one of them, say $A$, contains another current clade $C$. Every within-side comparison $a,c$ beats every cross-clade comparison sharing $a$ and any $b\in B$ by the triple test. Averaging over $a,b,c$ shows the score of merging $A,C$ exceeds that of merging $A,B$. Hence the selected merge is a true clade, and induction recovers the tree. This argument does not require an ordering between incomparable internal nodes. The bounds also prove consistency for any sequence of independent classes having a uniform positive excess margin.
+\end{proof}
+
+\section{Certified likelihood evaluation and joint fitting}
+The likelihood uses the equality pattern within each observed character, namely the multiset of taxon-incidence sets of its cognates. If any cognates have externally designated meaning in the transition rules and are supplied as observed marks, preserve those marks in the pattern test. Columns are independent. Suppose a finite ordered list of contact and splitting times is specified for each candidate history. A contact updates sets with the given finite probability kernel. Specify any past-dependent homoplasy rule using the full finite list of births and the current sets, with rates between deterministic boundaries depending only on the finite state description. The simulator's rule with one designated reusable label is one such specification. An unspecified distribution over eligible origins is not itself a numerical likelihood.
+
+\begin{theorem}[Uniform likelihood approximation]\label{th:like}
+Suppose the candidate list of binary topologies and of contact and splitting event orders is finite. On each such order let the numerical parameters range over a compact box or ordered polytope with computable rational meshes, with effective continuous rates and contact probabilities and computable uniform moduli on each finite truncation. Suppose these kernels treat fresh labels up to their order of birth, and the total birth-attempt rate integrated over all active lineages on the genetic tree is bounded above by a known number $M$ for each character. Then one can uniformly enclose the conditional probability of any finite character matrix in intervals of arbitrarily small length. Minimizing the resulting uniform error and maximizing over a finite mesh gives a certified additive-$\epsilon$ joint maximum-likelihood fit for every $\epsilon>0$.
+\end{theorem}
+
+\begin{proof}
+First stop a character when the global birth-attempt count exceeds $b$. The probability of stopping is at most $\PP\{\operatorname{Pois}(M)>b\}$ by thinning a dominating birth-attempt process. At most $b$ fresh labels and the root label can be available, with any finitely many designated special labels also included. Each lineage carries a subset of these labels. Previously seen labels and contact decisions required by the model can be stored in the finite state. Between consecutive fixed events this is a finite generator $Q$. At each fixed event apply the deterministic copying kernel or the stochastic contact kernel. Keep the extra cemetery state and at the tips sum over the target equality pattern, allowing all temporary codings of that pattern.
+
+For an interval of length $t$, choose $R\ge\max_x(-Q_{xx})$ with $R>0$. The transition matrix is
+\[
+ e^{tQ}=\sum_{j=0}^\infty e^{-Rt}\frac{(Rt)^j}{j!}(I+Q/R)^j.
+\]
+Truncating the sum at $J$ omits mass at most $\PP\{\operatorname{Pois}(Rt)>J\}$ from any starting state. Summing these omissions over intervals and adding the birth-attempt tail certifies the column accuracy. Finite matrix operations and series for exponentials can be enclosed with rational arithmetic. For independent columns the absolute product error is at most the sum of their errors.
+
+For fixed $b$ the kernels for a given order have a computable uniform modulus. For instance, the row-sum norm of the matrix exponential difference is at most $t\|Q-\widetilde Q\|_\infty$ at equal times by Duhamel's formula and contraction of stochastic matrices. Changing a duration from $t$ to $s$ costs at most $|t-s|\|Q\|_\infty$. Bounds add on multiplying stochastic kernels and on computing the product likelihood. Choose the combined truncation and numerical error at each mesh point below $\epsilon/4$, and choose the mesh so that the truncated likelihood changes by at most $\epsilon/4$ between a parameter and its mesh representative. A maximizer of the computed finite mesh likelihood is within $\epsilon$ of the global supremum, by first comparing an arbitrary parameter with its representative and then using the certified uniform errors. Boundary orders may be evaluated separately with a prescribed convention at simultaneous events.
+\end{proof}
+
+\begin{proposition}[Two exact parameter confoundings]\label{prop:sym}
+When absolute times are unconstrained, multiplying all durations and contact dates measured from the root by $a>0$ and dividing all per-time birth and death rates by $a$ preserves the law. When transmission is parameterized only by $\kappa_e\pi_c$, replacing all $\kappa_e$ by $r\kappa_e$ and all $\pi_c$ by $\pi_c/r$ preserves the law whenever the rescaled values remain in $[0,1]$. On classes allowing two distinct rescalings, the parameters before normalization cannot all be estimated consistently.
+\end{proposition}
+
+\begin{proof}
+The timed kernels depend on duration times generator, and the contact kernels depend only on the products. Rescaling preserves every factor and the terminal observation map. The two distinct parameter points therefore induce the same sampling laws for every number of characters. Under identical sampling laws a sequence of estimates cannot converge in probability to distinct parameter vectors.
+\end{proof}
+
+The likelihood result establishes computability on bounded parameter domains. Its state space and mesh may grow exponentially. The consistency result for the distance method imposes a common genetic clock and controls departure from the no-contact, no-homoplasy process by an explicit gap. General identifiability after normalization, useful joint likelihood computation at realistic scale, and recovery under unrestricted contact or lineage-specific rates remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{canby} M. E. Canby, S. N. Evans, D. Ringe, and T. Warnow. Addressing polymorphism in linguistic phylogenetics. \emph{Transactions of the Philological Society} 122(2), 191--222, 2024. \href{https://doi.org/10.1111/1467-968X.12289}{DOI}.
+\bibitem{correction} M. E. Canby, S. N. Evans, D. Ringe, and T. Warnow. Correction to Addressing polymorphism in linguistic phylogenetics. \emph{Transactions of the Philological Society} 124(1), 257--260, 2026. \href{https://doi.org/10.1111/1467-968x.70018}{DOI}.
+\bibitem{source} M. Canby. LingPhyloSimulator, \href{https://github.com/marccanby/LingPhyloSimulator/blob/b61121e3e9a5660f9f10b9a4162eb5793e68a4f3/Main/PolymorphicCharacter.java}{pinned implementation of the character model}.
+\bibitem{dollo} G. K. Nicholls and R. D. Gray. Dated ancestral trees from binary trait data and their application to the diversification of languages. \emph{JRSS B} 70(3), 545--566, 2008. \href{https://doi.org/10.1111/j.1467-9868.2007.00648.x}{DOI}.
+\bibitem{add} M. Woodhams et al. Novel distances for Dollo data. \emph{Systematic Biology} 62(1), 62--77, 2013. \href{https://doi.org/10.1093/sysbio/sys071}{DOI}.
+\bibitem{broder} A. Z. Broder. On the resemblance and containment of documents. \emph{Compression and Complexity of Sequences}, 21--29, 1997. \href{https://doi.org/10.1109/SEQUEN.1997.666900}{DOI}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{JASA} 58(301), 13--30, 1963. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\end{thebibliography}
+\end{document}
