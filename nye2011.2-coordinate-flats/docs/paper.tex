@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{hidelinks}
+\emergencystretch=2em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\title{Exact nested principal flats on products of metric spiders\\and instability at partly sticky centers}
+\author{Research draft, prepared with AI assistance}
+\date{30 November 2026 \quad Status: Partial}
+\begin{document}
+\maketitle
+\begin{abstract}
+A 2011 question of Nye requests higher-dimensional analogues of geodesic principal components in phylogenetic tree space. On arbitrary finite products of metric spiders, we identify a family of genuine geodesically convex Euclidean flats of every dimension, constrained to contain the Fr\'echet mean. We derive the exact global optimum within this coordinate-aligned family from per-ray first and second moments; all ranks admit nested optimizers, and rational data require one scan and sorting. A distribution-free excess-risk bound gives consistency away from partly sticky Fr\'echet-mean boundaries. At such a boundary, we give a three-atom distribution with a unique population-optimal line but a two-atom limiting sample optimum and inconsistent line selection, despite consistency of the sample Fr\'echet mean. Finally, diagonal examples show that coordinate flats cannot uniformly approximate unrestricted PCA. This is a complete answer for a specified restricted class, not a resolution of arbitrary higher-dimensional PCA in BHV space.
+\end{abstract}
+
+\section{Question, geometric class, and prior work}
+Nye~\cite{nye11}, Section 6, asks for two-dimensional geodesically convex objects acting as second principal components. The later weighted-Fr\'echet-mean locus construction of Nye et al.~\cite{nye17} offers higher-order descriptors; these loci need not themselves be geodesically convex. Lin et al.~\cite{lin17} already show that the geodesic convex hull of three points in general BHV space may have arbitrarily high dimension. Those findings are not rediscovered here. Product flats provide one deliberately narrower, computationally exact answer: selecting independent branching directions at different unresolved tree vertices. This does not make every BHV space a product of spiders.
+
+Hotz et al.~\cite{hotz13} already developed sticky and partly sticky Fr\'echet-mean theory on open books. The deterministic top-two-ray PC1 reduction on a spider is recorded in this repository's prior question \texttt{nye2017.5} (PR\,373). We use those ingredients, but explicitly distinguish unrestricted lines from lines required to contain a data-dependent center. The proposed contribution is the centered product-flat optimization, its nested construction, quantitative stability, and a precise partly-sticky PCA instability. No general novelty or peer-review certification is asserted.
+
+A metric spider $S_k$ is the union of $k\ge2$ copies of $[0,\infty)$ glued at zero. The distance between $(i,r)$ and $(j,t)$ is $|r-t|$ when $i=j$ and $r+t$ otherwise. A complete geodesic line is the union of two distinct entire rays, including their shared origin. Consider
+\[
+  X=\prod_{h=1}^m S_{k_h},\qquad
+  d_X(x,y)^2=\sum_{h=1}^m d_h(x_h,y_h)^2.
+\]
+This is a CAT(0) product. Its natural low-dimensional Euclidean \emph{coordinate flats} are obtained by selecting $s$ factors and using an entire two-ray line in each selected factor, while fixing all unselected coordinates to a common center. Each is closed, geodesically convex, and isometric to $\R^s$.
+
+\section{A closed formula for Fr\'echet-centered PCA}
+Let observations $x_t=(j_{th},r_{th})_{h=1}^m$, with radii $r_{th}\ge0$ and weights $w_t\ge0$, have total positive weight $W=\sum_t w_t$. For each factor put
+\[
+ A_{hj}=\sum_{t:j_{th}=j}w_t r_{th},\qquad
+ S_{hj}=\sum_{t:j_{th}=j}w_t r_{th}^{2},\qquad
+ Q_h=\sum_j S_{hj},\quad A_h=\sum_j A_{hj}.
+\]
+Define $b_{hj}=2A_{hj}-A_h$ and $d_h=\max(0,\max_j b_{hj})$.
+
+\begin{lemma}[Exact product Fr\'echet mean]\label{lem:center}
+The unique weighted Fr\'echet mean $\mu=(\mu_h)$ has $\mu_h=0$ when $d_h=0$. If $d_h>0$, there is a unique ray $c_h$ with $b_{hc_h}>0$, and $\mu_h=(c_h,d_h/W)$. The minimum factor loss is
+\[
+ F_h=Q_h-d_h^2/W.
+\]
+\end{lemma}
+\begin{proof}
+For a center at radius $z\ge0$ on ray $j$, expand the spider distance:
+\[
+ \sum_t w_t d_h(x_{th},(j,z))^2
+ = Q_h+Wz^2-2b_{hj}z.
+\]
+Completing the square yields $z=(b_{hj})_+/W$ and minimum $Q_h-(b_{hj})_+^2/W$. Since $A_{hj}\ge0$, two different ray indices cannot both satisfy $2A_{hj}>A_h$; thus a positive center ray is unique. If every $b_{hj}\le0$, each ray has its unique minimum at the common origin. Summing over factors proves the claim.
+\end{proof}
+
+For each $h$, define the \emph{eligible pairs}
+\[
+ \mathcal P_h=\begin{cases}
+  \{\{i,j\}:i\ne j\},&d_h=0,\\
+  \{\{c_h,j\}:j\ne c_h\},&d_h>0.
+ \end{cases}
+\]
+A complete two-ray line contains $\mu_h$ exactly when its pair is eligible. Set
+\[
+ T_h=\max_{\{i,j\}\in\mathcal P_h}(S_{hi}+S_{hj}),\qquad
+ g_h=T_h-d_h^2/W.
+\]
+Every $g_h\ge0$, since the projection error onto any line containing $\mu_h$ is no greater than the error to $\mu_h$. (The inequality also follows from Cauchy--Schwarz.)
+
+\begin{theorem}[Complete coordinate-flat optimization and nestedness]\label{thm:opt}
+For every integer $0\le s\le m$, the best dimension-$s$ coordinate flat through $\mu$ has weighted squared projection loss
+\begin{equation}\label{eq:opt}
+ E_s=\sum_{h=1}^{m}F_h-\sum_{a=1}^{s}g_{(a)},
+\end{equation}
+where $g_{(1)}\ge\cdots\ge g_{(m)}$ are the ordered factor gains. Every optimal flat selects $s$ factors maximizing the sum of their gains and an eligible maximizing ray pair in each selected factor. A deterministic tie-breaking rule produces optimizers $C_0\subset C_1\subset\cdots\subset C_m$, with $C_s$ isometric to $\R^s$. The marginal improvement $E_{s-1}-E_s=g_{(s)}$ is nonincreasing.
+\end{theorem}
+\begin{proof}
+On a two-ray line, projection maps every point on the selected rays to itself and every omitted-ray point to the spine. Its factor residual is therefore $Q_h-S_{hi}-S_{hj}$. A factor fixed at $\mu_h$ contributes $F_h$. Independence of coordinates in the squared product metric gives total flat loss
+\[
+ \sum_h F_h-\sum_{h\in I}(S_{hi_h}+S_{hj_h}-d_h^2/W).
+\]
+Choose the maximal eligible pair separately in each selected factor; then choose the $s$ largest gains. Fixed factor tie-breaking preserves earlier choices when $s$ increases. Every selected line passes through its mean, so the resulting flats are nested and geodesically convex. Equation~\eqref{eq:opt} and the scree formula follow.
+\end{proof}
+
+For $n$ observations, collecting $A_{hj}$ and $S_{hj}$ costs $O(nm)$ arithmetic operations with array-indexed rays. Finding the two leading second moments for a sticky factor, or the best partner of a nonsticky center ray, takes $O(k_h)$ operations. Sorting the gains costs $O(m\log m)$. The total arithmetic complexity is
+\[
+ O\bigl(nm+\sum_h k_h+m\log m\bigr),
+\]
+with rational outputs for rational input. Enumerating ties takes additional output-dependent time. In particular, for $m\ge2$, $C_2$ is an exact geodesically convex two-dimensional principal surface \emph{within the coordinate-flat family}.
+
+\section{Stability and sampling guarantees}
+We now normalize to $W=1$. Let $X_t$ be iid product-spider observations whose factor radii are bounded by $R>0$. Write
+\[
+ b_{hj}=\E[(2\one\{J_h=j\}-1)R_h],\qquad
+ S_{hj}=\E[R_h^2\one\{J_h=j\}],\qquad K=\sum_h k_h.
+\]
+Write hats for empirical moments and let $\gamma=\min_h|\max_j b_{hj}|$. The strict condition $\gamma>0$ excludes partly sticky boundaries, but allows both strictly sticky and nonsticky factors.
+
+\begin{theorem}[Finite-sample centered-flat excess risk]\label{thm:sample}
+For $0<\delta<1$, set
+\[
+ e_b=R\sqrt{\frac{2\log(4K/\delta)}n},\qquad
+ e_s=R^2\sqrt{\frac{\log(4K/\delta)}{2n}}.
+\]
+If $e_b<\gamma$, then, with probability at least $1-\delta$, every estimated center has the same positive ray or the same spine status as the population center. Simultaneously for every rank $s$, a flat fitted using the empirical Fr\'echet mean and the exact rule of Theorem~\ref{thm:opt} satisfies
+\[
+ 0\le \mathcal R(\widehat C_s)-E_s^{\mathrm{pop}}
+ \le 4s(e_s+Re_b)+(m-s)e_b^2.
+\]
+Here $E_s^{\mathrm{pop}}$ is the population optimum among dimension-$s$ coordinate flats through the population Fr\'echet mean, and $\mathcal R$ is the true expected squared distance to the fitted flat.
+\end{theorem}
+\begin{proof}
+The first-moment contrast summand lies in $[-R,R]$ and each second-moment summand lies in $[0,R^2]$. Hoeffding's inequality and a union bound over $K$ rays give the simultaneous bounds $\max|\widehat b-b|\le e_b$ and $\max|\widehat S-S|\le e_s$ with probability at least $1-\delta$. A positive $\max_j b_{hj}$ has a unique index $c_h$ and every competing $b_{hj}\le-b_{hc_h}$, so the condition $e_b<\gamma$ preserves the eligible pairs in every factor; the strictly negative case remains at the spine. Also $|\widehat d_h-d_h|\le e_b$ and $0\le d_h,\widehat d_h\le R$. Consequently every eligible pair gain differs from its empirical counterpart by at most $2e_s+2Re_b$. Comparing empirical and population maximizers gives at most twice this error for each of $s$ selected factors. For an inactive nonsticky factor, population quadratic loss at the empirical center exceeds its minimum by exactly $(\widehat d_h-d_h)^2\le e_b^2$; for an inactive strictly sticky factor both centers equal the spine. Add these penalties to obtain the stated bound. The same concentration event works for every rank.
+\end{proof}
+
+The theorem does not give a uniform guarantee as $\gamma\downarrow0$. Its dependence on the specified coordinate-flat family and known radius bound is essential.
+
+\section{A partly sticky boundary forces PCA inconsistency}
+\begin{theorem}[A unique population line with inconsistent empirical selection]\label{thm:jump}
+On the three-ray spider, assign masses $4/5,1/10,1/10$ to radii $5/2,10,10$ on rays $0,1,2$, respectively. The unique Fr\'echet mean is the spine, and the unique population-optimal full line constrained to contain it uses rays $\{1,2\}$, with risk $5$. Let $\widehat L_n$ minimize the analogous empirical risk among lines containing the empirical Fr\'echet mean and let $\widehat E_n$ denote that empirical minimum. Then
+\[
+ \widehat E_n\ \Longrightarrow\ \tfrac12\delta_{5}+\tfrac12\delta_{10},\qquad
+ \Pp\{\widehat L_n=L_{12}\}\longrightarrow\tfrac12.
+\]
+Thus this natural Fr\'echet-centered PC1 is not even selection-consistent at a distribution with a unique population-optimal line, though the empirical Fr\'echet means converge almost surely to the true mean.
+\end{theorem}
+\begin{proof}
+The population first-moment totals are $(2,1,1)$, so $b=(0,-2,-2)$; the population second moments are $(5,10,10)$. Theorem~\ref{thm:opt} gives the stated population optimum. If $N_0$ is the number of radius-$5/2$ observations, the empirical center is positive on ray $0$ exactly when $N_0/n>4/5$, apart from events of vanishing probability where a competing ray can become positive. When the center is on the spine, the empirical maximizing line uses $\{1,2\}$ and its risk tends to $5$; when it is positive on ray $0$, every admissible line contains ray $0$ and the empirical optimal risk tends to $10$. The binomial central limit theorem gives $\Pp\{N_0/n>4/5\}\to1/2$; sample second moments converge almost surely. This proves both limits. The sample mean radius tends to zero because the only potentially positive folded moment tends to zero, so its consistency does not prevent the discontinuity.
+\end{proof}
+
+The phenomenon is a consequence of a noncontinuous constraint on admissible lines, not a failure of the Fr\'echet-mean law of large numbers. It is related to, but distinct from, the classic partly sticky central limit behavior~\cite{hotz13} and to the consensus-anchor discontinuity under a specific coalescent model studied separately in this repository.
+
+\section{The boundary of the result and formal correspondence}
+The proposed coordinate-flat PCA is not an approximation scheme for unrestricted higher-dimensional geodesic PCA. Indeed, let $k_h=2$ for every $h$, so that $X\cong\R^m$, and take two equally weighted observations $\pm(1,\ldots,1)$. Their Fr\'echet mean is the origin. A rank-$s$ coordinate flat has loss $m-s$ and explains $s$ units of the total second moment $m$. Yet a general $s$-dimensional Euclidean flat containing the diagonal line has zero loss for every $s\ge1$. Thus the explained-variance ratio can be as small as $s/m$. No dimension-independent constant-factor claim is valid.
+
+The Lean draft matches the literal first/second-moment algebra, scalar mean minimization, center-ray uniqueness, moment-error inequalities, gain/order comparison and the critical rational witness. It does not fully implement a quotient metric-space instance of each spider, the product isometry, the iid Hoeffding bound, or the binomial central limit theorem; these are clearly stated geometric and probabilistic bridges rather than custom axioms. Independent Challenge and Solution signatures are synchronized; Lean is \emph{uncompiled and not kernel verified}. Source review and exact rational tests are not substitutes for that verification. The companion Palomar package is a reproducible handoff, not an external submission.
+
+\begin{thebibliography}{9}
+\bibitem{nye11} T. M. W. Nye, Principal components analysis in the space of phylogenetic trees, \emph{Annals of Statistics} 39 (2011), 2716--2739, \href{https://doi.org/10.1214/11-AOS915}{doi:10.1214/11-AOS915}.
+\bibitem{nye17} T. M. W. Nye, X. Tang, G. Weyenberg, R. Yoshida, Principal component analysis and the locus of the Fr\'echet mean in the space of phylogenetic trees, \emph{Biometrika} 104 (2017), 901--922, \href{https://doi.org/10.1093/biomet/asx047}{doi:10.1093/biomet/asx047}.
+\bibitem{lin17} B. Lin, B. Sturmfels, X. Tang, R. Yoshida, Convexity in tree spaces, \emph{SIAM J. Discrete Math.} 31 (2017), 2015--2038, \href{https://arxiv.org/abs/1510.08797}{arXiv:1510.08797}.
+\bibitem{hotz13} T. Hotz et al., Sticky central limit theorems on open books, \emph{Annals of Applied Probability} 23 (2013), 2238--2258, \href{https://doi.org/10.1214/12-AAP899}{doi:10.1214/12-AAP899}.
+\end{thebibliography}
+\end{document}
