@@ -1,0 +1,439 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\title{Two reserved positions for calibrating filtered spaced-word matches}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI ChatGPT agents}
+\date{29 November 2026\\\small Partial result for catalogue question \texttt{leimeister2017.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Filtered spaced-word matches estimate divergence from the same positions used to
+select high-scoring candidates. Their threshold can both retain background
+matches and censor low-scoring homologies. We analyze a modified experiment:
+reserve two observations that the entire selection mechanism cannot inspect.
+Conditional on a homogeneous latent class, the reserved observations are
+independent with an arbitrary finite-alphabet law. With known background, or
+an unknown product background sharing the signal's letter marginals, the
+retained joint distribution identifies the complete homologous law
+and the retained homology fraction whenever homology survives selection and its
+law differs from background. An explicit event-contrast formula performs the
+recovery and gives a deterministic perturbation certificate. One full DNA-pair
+observation is insufficient, and a literal counterexample demonstrates failure
+when the selector uses reserved information. The mixture inversion is elementary
+background mathematics; the contribution under investigation is its precise
+integration into a modified spaced-word procedure. Whole-genome dependence,
+heterogeneity, unrestricted unknown background and original FSWM greedy assignment remain
+outside the result. All new finite statements have matching, uncompiled Lean
+proof drafts.
+\end{abstract}
+
+\section{Question, prior work and scope}
+
+Leimeister, Sohrabi-Jahromi and Morgenstern's FSWM method \cite{fswm}
+uses a spaced pattern with exact seed positions and other positions at which
+substitutions are scored. Low-scoring matches are removed; the mismatch
+frequency in retained matches is converted into a phylogenetic distance.
+Their discussion identifies a tradeoff: a permissive threshold admits random
+matches, while an aggressive threshold removes low-scoring homologies. They
+ask whether better statistical separation can reduce underestimation at large
+divergence. This is catalogue question \texttt{leimeister2017.1}.
+
+Mixture-based separation of significant and spurious genomic matches predates
+FSWM: Devillers and Schbath \cite{devillers} use geometric mixtures for maximal
+exact-match lengths. Read-SpaM \cite{readspam} discusses both residual background
+and preferential sampling of conserved regions and uses fragment averaging as
+a rough correction. App-SpaM \cite{appspam} retains score filtering and explicitly
+recognizes its bias. Those methods do not establish the reserved-position
+calibration proved here. General identifiability from grouped observations is
+well established \cite{grouped}; with one known component, the two-observation
+inversion below is an elementary specialization. We do not claim a new general
+mixture-identifiability principle.
+
+The result concerns a \emph{modified} observation protocol. It recovers
+population frequencies in an explicit finite product model and supplies a
+reference collector and estimator. It is not a consistency theorem for
+FSWM as implemented, a proof of improved empirical tree accuracy, or a complete
+answer for indel-rich heterogeneous genomes. A search of the repository's
+309 remote references and 286 pull requests at the audit snapshot found no prior
+attempt for this question. The separately developed mismatch-survival question
+\texttt{bromberg2016.2} was excluded from this work; its finite-mixture results
+are not presented as contributions here. Search details and the precise source
+boundary are recorded in \texttt{docs/SOURCES.md}.
+
+\section{A finite experiment with selection}
+
+Let $\mathcal A$ be a finite alphabet of probe observations. For DNA,
+$\mathcal A=\{A,C,G,T\}^2$ records the two letters compared at one position.
+Let $P$ be an unknown homologous probe law and let $Q$ be a known background
+probe law. A latent class is homologous with probability $\pi$ and background
+with probability $1-\pi$. A selection variable $Z$ takes values in a finite
+set $\mathcal Z$, with normalized laws $H$ and $B$ in the respective classes.
+Conditional on the class, the two reserved observations $X,Y$ are independent,
+have law $P$ or $Q$, and are independent of $Z$. Thus the joint mass is literally
+\begin{equation}\label{eq:raw}
+ \pi H(z)P(x)P(y)+(1-\pi)B(z)Q(x)Q(y).
+\end{equation}
+A randomized selector accepts with probability $k(z)\in[0,1]$. Deterministic
+seed and score rules are the special case $k(z)\in\{0,1\}$. Define
+\[
+ h=\pi\sum_z k(z)H(z),\qquad
+ b=(1-\pi)\sum_z k(z)B(z),\qquad T=h+b.
+\]
+We require $T>0$. The retained homology fraction is $\lambda=h/T$.
+It need not equal $\pi$, and this work does not recover $\pi$ without additional
+information about acceptance probabilities.
+
+The independence in \eqref{eq:raw} is a model condition, not an inference from
+the observed histogram. For a literal iid word of probe symbols, write its
+coordinates as a prefix $z$ followed by two reserved positions $x,y$.
+If $W_P(w)=\prod_i P(w_i)$, then
+\[
+ W_P(z\mathbin{+\!+}[x,y])=W_P(z)P(x)P(y).
+\]
+This identity directly embeds iid word blocks into \eqref{eq:raw}, with $H$ and
+$B$ the corresponding prefix laws. The finite model begins with normalized
+$H,B,P,Q$; the Lean word-append lemma proves the displayed pointwise product
+identity. It does not construct a stochastic process for an entire genome.
+The prefix may include the seed positions and all scored positions, in any
+fixed order. Reserved positions cannot be reused through a competitor's score,
+a global assignment rule, or a data-dependent selection step.
+
+\begin{theorem}[Selection factorization]\label{thm:selection}
+Under the finite experiment above, the retained joint law is
+\begin{equation}\label{eq:J}
+ J(x,y)=\frac{hP(x)P(y)+bQ(x)Q(y)}{T}.
+\end{equation}
+It is nonnegative and has total mass one. For events $E,A\subseteq\mathcal A$,
+write $p_E=P(E)$, $q_E=Q(E)$. Its marginal and cross-event probabilities are
+\begin{align}
+ m_E&=\lambda p_E+(1-\lambda)q_E,\label{eq:m}\\
+ c_{E,A}&=\lambda p_Ep_A+(1-\lambda)q_Eq_A.\label{eq:c}
+\end{align}
+The two probe marginals coincide at the population level.
+\end{theorem}
+\begin{proof}
+Multiply \eqref{eq:raw} by $k(z)$ and sum over $z$. The factors involving
+$x,y$ are constant in that sum, yielding the numerator of \eqref{eq:J}.
+Summing over $x,y$ gives $h+b=T$, because $P,Q$ are normalized.
+Dividing by $T$ proves the first claim and normalization; nonnegativity follows
+from the nonnegative factors. Summing over $E\times A$ factors the products
+into $P(E)P(A)$ and $Q(E)Q(A)$, proving \eqref{eq:c}; take
+$A=\mathcal A$ to obtain \eqref{eq:m}. Symmetry of \eqref{eq:J} gives the same
+second marginal.
+\end{proof}
+
+\section{Identification of the full homologous law}
+
+An \emph{anchor event} $A$ is any event with observed contrast
+$d_A=m_A-q_A\ne0$. It may be the event of equal DNA letters, or a singleton
+ordered letter pair. Its choice concerns a statistic; it is unrelated to
+alignment anchor points.
+
+\begin{theorem}[Two-observation recovery]\label{thm:recovery}
+Suppose $h>0$ and $P\ne Q$. There exists a singleton anchor event. Every anchor
+event permits recovery of every event probability and of the retained
+homology fraction:
+\begin{align}
+ p_E&=\frac{c_{E,A}-q_A m_E}{m_A-q_A},\label{eq:recover}\\
+ \lambda&=\frac{(m_A-q_A)^2}{c_{A,A}-2q_A m_A+q_A^2}.\label{eq:lambda}
+\end{align}
+In particular, the known law $Q$ and the retained joint law $J$ uniquely
+determine $P$ and $\lambda$ within this nondegenerate two-class model.
+For $h>0$, a symbol is an observable anchor exactly when its probability under
+$P$ differs from that under $Q$.
+\end{theorem}
+\begin{proof}
+Equations \eqref{eq:m} and \eqref{eq:c} give
+\begin{align*}
+ d_A&=\lambda(p_A-q_A),\\
+ c_{E,A}-q_A m_E&=p_Ed_A,\\
+ c_{A,A}-2q_A m_A+q_A^2&=\lambda(p_A-q_A)^2.
+\end{align*}
+The assumptions make the relevant denominators nonzero. Division yields
+\eqref{eq:recover} and \eqref{eq:lambda}. Since $P\ne Q$, some symbol has
+unequal probabilities; since $\lambda>0$, precisely these symbols have
+nonzero observed contrast. Applying \eqref{eq:recover} to every singleton
+recovers the complete probability vector. Two models with the same $J$ have
+the same marginals and the same observable anchor. Applying these formulas
+to that anchor proves equality of both their laws and retained fractions.
+\end{proof}
+
+This result allows nonuniform composition and arbitrary homologous
+substitution-pair distributions: $P$ need not be a JC law or even a symmetric
+table. It still requires a single $P$ across the retained homologous class and
+two conditionally independent reserved positions. A known $Q$ can be a
+nonuniform product of independently specified background compositions.
+The following result removes external knowledge of the background in an
+important product-composition class.
+
+\begin{theorem}[Unknown common compositions]\label{thm:composition}
+Let the probe alphabet be $\mathcal U\times\mathcal V$. Suppose
+$Q(a,b)=\mu(a)\nu(b)$ for normalized letter laws $\mu,\nu$, and the homologous
+law $P$ has these same row and column marginals. The retained one-probe table
+$M$ then has row marginal $\mu$ and column marginal $\nu$. Consequently
+\[
+ Q(a,b)=\left(\sum_v M(a,v)\right)\left(\sum_u M(u,b)\right)
+\]
+is determined by the observations. If $h>0$ and $P\ne Q$, the two-probe law
+therefore identifies $P$, $Q$ and $\lambda$, even though the compositions
+$\mu,\nu$ are unknown.
+\end{theorem}
+\begin{proof}
+The product law $Q$ has row marginal $\mu$ and column marginal $\nu$.
+Summing $M=\lambda P+(1-\lambda)Q$ along a row gives
+$\lambda\mu(a)+(1-\lambda)\mu(a)=\mu(a)$, and the column calculation is
+identical. Their product recovers $Q$. Substitute that observable law into
+Theorem~\ref{thm:recovery}.
+\end{proof}
+
+The two sequences may have different nonuniform compositions. The necessary
+restriction is that each sequence's composition is the same in the homologous
+and background classes. Class-specific composition shifts invalidate this
+inference; a counterexample is included in the exact checks. This is still a
+homogeneous block model, not an estimated background for arbitrary genomes.
+
+\section{A deterministic accuracy certificate}
+
+For a fixed event $E$ and anchor $A$, abbreviate their exact observables as
+$m_x,m_a,c$ and put $q=Q(A)$, $p=P(E)$. For estimated observables
+$\widehat m_x,\widehat m_a,\widehat c$, define
+\[
+ \widehat p=\frac{\widehat c-q\widehat m_x}{\widehat m_a-q}.
+\]
+The empirical probe marginals need not be equal; use the first probe for
+$\widehat m_x$ and the second for $\widehat m_a$.
+
+\begin{theorem}[Perturbation certificate]\label{thm:stability}
+Assume $c-qm_x=p(m_a-q)$ and $\widehat m_a-q\ne0$. Then
+\begin{equation}\label{eq:error}
+ \widehat p-p=
+ \frac{(\widehat c-c)-q(\widehat m_x-m_x)-p(\widehat m_a-m_a)}
+ {\widehat m_a-q}.
+\end{equation}
+If the three absolute observation errors are at most $e_c,e_x,e_a$, respectively,
+\[
+ |\widehat p-p|\le
+ \frac{e_c+|q|e_x+|p|e_a}{|\widehat m_a-q|}.
+\]
+For probability values $0\le p\le1$, $q\ge0$ and a common error allowance
+$\varepsilon\ge0$, this is at most
+$(2+q)\varepsilon/|\widehat m_a-q|$.
+If $q$ is itself estimated by $\widehat q$, the error numerator instead gains
+$(\widehat q-q)(p-\widehat m_x)$ and the denominator is
+$\widehat m_a-\widehat q$. If $p,q,\widehat m_x\in[0,1]$,
+$|\widehat q-q|\le\eta$, and the three observation errors are bounded by
+$\varepsilon$, then
+\[
+ |\widehat p-p|\le
+ \frac{3\varepsilon+\eta}{|\widehat m_a-\widehat q|}.
+\]
+For an inferred product background, coordinate-wise row and column errors at
+most $\varepsilon$ imply cell errors at most $2\varepsilon$, and therefore
+$\eta=2|A|\varepsilon$ suffices for any anchor event $A$.
+\end{theorem}
+\begin{proof}
+Subtract $p(\widehat m_a-q)$ from the estimated numerator and use
+$c-qm_x=p(m_a-q)$. This proves \eqref{eq:error}. Apply the triangle inequality
+and the three error bounds, then use $|p|\le1$ and $|q|=q$.
+With estimated background, expanding the numerator yields the additional
+term displayed above; $|p-\widehat m_x|\le1$ gives its bound. For a product
+cell, write $\widehat u\widehat v-uv=
+\widehat u(\widehat v-v)+v(\widehat u-u)$ and use probability values in
+$[0,1]$. Summing cell-error bounds over the anchor proves the last claim.
+\end{proof}
+
+\paragraph{Independent-record interpretation (external probability input).}
+If the retained records are iid from $J$, empirical event probabilities are
+means of bounded independent variables. Classical Hoeffding bounds and a
+union bound \cite{hoeffding} give simultaneous error at most
+$\varepsilon=\sqrt{\log(2M/\delta)/(2N)}$ for $M$ specified bounded statistics
+from $N$ records, with failure probability at most $\delta$.
+Theorem~\ref{thm:stability} then converts these moment intervals to parameter
+intervals. This is a use of a cited background probability theorem; only
+the deterministic conversion is part of the Lean proof draft. For a fixed
+anchor and $d=|\mathcal A|$, $2d+3$ statistics conservatively cover the reported
+cell estimates and anchor moments. If the anchor is chosen among singletons
+after inspection, covering all $d^2+2d$ table and marginal entries suffices.
+For inferred DNA product background, the implementation additionally covers
+the four row and four column frequencies and uses the last bound of
+Theorem~\ref{thm:stability}.
+No iid confidence guarantee is assigned automatically to overlapping windows.
+
+Small observable contrast makes the certificate weak. At large divergence,
+both the homologous-background separation and the retained homology fraction
+may be small. The formulas remove population bias in the model; they do not
+create information absent from a sample.
+
+\section{DNA specialization and necessary boundaries}
+
+\begin{proposition}[Literal DNA comparisons]\label{thm:dna}
+On the 16 ordered DNA pairs, define
+\[
+ P_p(a,b)=\begin{cases}p/4,&a=b,\\(1-p)/12,&a\ne b.\end{cases}
+\]
+For $0\le p\le1$ this is a probability law, and its equal-letter event has
+mass $p$. At $p=1/4$, every ordered pair has mass $1/16$. Thus, for this
+homogeneous model with known uniform background, the equal-letter anchor in
+Theorem~\ref{thm:recovery} gives
+\[
+ p=\frac{c_{A,A}-\tfrac14m_A}{m_A-\tfrac14}.
+\]
+\end{proposition}
+\begin{proof}
+There are four equal and twelve unequal ordered pairs. Their total mass is
+$4p/4+12(1-p)/12=1$; the four equal pairs have mass $p$. Both cases of the
+definition equal $1/16$ at $p=1/4$. The final formula is
+Theorem~\ref{thm:recovery}.
+\end{proof}
+Under the usual homogeneous JC substitution interpretation, the recovered
+match probability gives the standard distance
+$-\tfrac34\log((4p-1)/3)$ for $1/4<p\le1$. This familiar substitution-model
+conversion is not a newly proved theorem here; the Lean statements end at
+the exact finite match probability and full pair law.
+
+\begin{proposition}[Insufficiency and leakage]\label{thm:boundaries}
+One full DNA-pair observation does not identify the signal law or retained
+fraction: $(P,\lambda)=(P_{3/4},1/2)$ and $(P_{1/2},1)$ have the same
+one-observation law with background $P_{1/4}$, but their two-observation
+equal-letter probabilities are $5/16$ and $1/4$.
+If $h=0$ or $P=Q$, the retained joint law equals $Q\otimes Q$ and the pair
+$(P,\lambda)$ is not identified: at $h=0$ the law $P$ is unobservable, while
+at $P=Q$ the retained fraction is unobservable. Finally, the reserved-information condition cannot be
+dropped: let independent Bernoulli$(1/2)$ probes be retained exactly when
+they agree. Their retention probability is $1/2$, each retained marginal is
+$1/2$, and their retained joint-success probability is $1/2$. The recovery
+formula with $q=1/4$ returns $3/2$.
+\end{proposition}
+\begin{proof}
+The map $p\mapsto P_p(a,b)$ is affine for every ordered pair, so
+$(P_{3/4}+P_{1/4})/2=P_{1/2}$ cell by cell. The joint-success values follow by
+squaring the class-specific match probabilities before mixing. Substitution
+in \eqref{eq:J} proves the degenerate cases. For the last claim, the two
+retained binary outcomes are $(0,0)$ and $(1,1)$, each with unnormalized mass
+$1/4$. Normalizing gives the stated moments, and
+$(1/2-(1/4)(1/2))/(1/2-1/4)=3/2$.
+\end{proof}
+
+\section{Reference procedure, checks and remaining work}
+
+The reference collector uses a pattern over three symbols: \texttt{1} marks
+exact seeds, \texttt{0} marks scored positions, and exactly two \texttt{?}
+positions are reserved. It indexes target windows by their seed letters,
+enumerates matching seed pairs, sums the FSWM nucleotide scores only at
+\texttt{0} positions, and records the two ordered letter pairs only when the
+score exceeds the threshold. It accumulates a $16\times16$ histogram.
+It makes no greedy one-to-one assignment. This is a deliberate modified
+procedure: original FSWM ranks competing occurrences by score
+\cite[Section 2.2]{fswm}; overlapping competitors can expose nominally reserved
+information, so merely deleting two positions from each local score is not
+by itself a proof of the global independence condition.
+
+The calibration script operates on any finite alphabet and known background
+law; its optional DNA product-background mode implements
+Theorem~\ref{thm:composition}. A fixed equal-letter event, a supplied event, or an empirically chosen
+singleton can serve as anchor. It returns raw exact rational estimates and
+flags violations of probability constraints; it does not silently clip a
+failed estimate into a valid-looking answer. Optional confidence radii require
+an explicit iid-record assumption. The collector's worst-case candidate count
+can be quadratic; no genome-scale speed or accuracy superiority is claimed.
+For the empirical selected fraction, the script uses
+$(\widehat m_{1,A}-q_A)(\widehat m_{2,A}-q_A)/
+[\widehat c_{A,A}-q_A(\widehat m_{1,A}+\widehat m_{2,A})+q_A^2]$,
+which reduces to \eqref{eq:lambda} when the two marginals coincide.
+
+Exact arithmetic checks cover 87 literal short-word models and 1,008 recovered
+law cells, 9,316 comparisons of the indexed collector against independent
+all-pairs enumeration, and 47,250 perturbation cases. A separate agent's
+independent enumeration covers 60 literal selected laws and 4,770 recovered
+cell-anchor pairs, including nonuniform laws, zero masses and endpoint priors.
+Both checks derive observations from complete finite outcomes rather than
+assuming the recovery formula. Finite checks do not prove the general results.
+The unknown-composition extension additionally passes nine complete finite
+word experiments, 2,304 recovered cells and 18,216 background-perturbation cases.
+
+The original question remains \textbf{Partial}. Important next steps are an
+efficient selection protocol with a rigorously justified whole-genome law,
+control of cross-candidate dependence, background models beyond the shared
+composition product class, heterogeneous rates and partial homology, indels, and evaluation
+against FSWM at large distances. Independent human and publication-priority
+review are also outstanding.
+
+\section{Paper-to-Lean correspondence and verification status}
+
+The independent Palomar Challenge contains 47 targets with definitions copied
+from the canonical \texttt{Defs.lean} module; its Solution proves the same
+statements from \texttt{Main.lean}. The complete declaration map is in
+\texttt{docs/PAPER\_MAP.md}. The main correspondence is:
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.70\linewidth}}
+\toprule
+Paper & Lean declarations\\\midrule
+Theorem 1 & \texttt{literal\_word\_mixture}, \texttt{accepted\_mass\_factorization},
+\texttt{selected\_joint\_factorization}, \texttt{joint\_event\_formula},
+\texttt{marginal\_event\_formula}, \texttt{joint\_total}, \texttt{joint\_nonneg}\\
+Theorem 2 & \texttt{recover\_event}, \texttt{recover\_selected\_weight},
+\texttt{observable\_contrast\_iff}, \texttt{singleton\_recovery},
+\texttt{joint\_identifies\_law\_and\_weight}\\
+Theorem 3 & \texttt{infer\_product\_background},
+\texttt{recover\_inferred\_product\_background}\\
+Theorem 4 & \texttt{perturbation\_identity}, \texttt{perturbation\_bound},
+\texttt{uniform\_perturbation\_bound}, \texttt{background\_perturbation\_bound},
+\texttt{product\_cell\_error\_bound}, \texttt{finite\_event\_error\_bound}\\
+Proposition 5 & \texttt{dna\_pair\_total}, \texttt{dna\_pair\_nonneg},
+\texttt{dna\_match\_mass}, \texttt{dna\_background\_uniform}\\
+Proposition 6 & \texttt{full\_dna\_one\_probe\_ambiguity},
+\texttt{one\_probe\_ambiguity}, \texttt{no\_signal\_joint},
+\texttt{identical\_laws\_joint}, \texttt{literal\_leaked\_selector}\\\bottomrule
+\end{tabular}
+\end{center}
+The formal model uses explicit real weights on finite spaces; positivity and
+normalization are stated where needed. Algebraic identities are often more
+general than their probability interpretations. The word bridge proves the
+literal product decomposition, with normalized selection laws supplied as in
+the paper. All new numbered finite claims are represented. The cited
+Hoeffding inequality, standard JC logarithmic interpretation, Python
+implementation refinement and whole-genome process construction are not
+claimed as formalized.
+
+\textbf{Lean compilation was not run.} The files are mathematically reviewed
+and statically audited proof drafts, not kernel-verified certificates.
+The solution sources contain no admissions or custom axioms; Challenge holes
+are intentional. Elaboration, the axiom-dependency audit, Comparator and NanoDa
+remain to be run on the pinned Lean/Mathlib environment. No external Palomar
+submission or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{fswm} C.-A. Leimeister, S. Sohrabi-Jahromi and B. Morgenstern.
+Fast and accurate phylogeny reconstruction using filtered spaced-word matches.
+\emph{Bioinformatics} 33 (2017), 971--979.
+\href{https://doi.org/10.1093/bioinformatics/btw776}{doi:10.1093/bioinformatics/btw776}.
+\bibitem{devillers} H. Devillers and S. Schbath.
+Separating significant matches from spurious matches in DNA sequences.
+\emph{Journal of Computational Biology} 19 (2012), 1--12.
+\href{https://doi.org/10.1089/cmb.2011.0070}{doi:10.1089/cmb.2011.0070}.
+\bibitem{readspam} A.-K. Lau, S. D\"orrer, C.-A. Leimeister, C. Bleidorn and
+B. Morgenstern. Read-SpaM: assembly-free and alignment-free comparison of
+bacterial genomes with low sequencing coverage. \emph{BMC Bioinformatics} (2019).
+\href{https://doi.org/10.1186/s12859-019-3205-7}{doi:10.1186/s12859-019-3205-7}.
+\bibitem{appspam} M. Blanke and B. Morgenstern. App-SpaM: phylogenetic placement of short reads without
+sequence alignment. \emph{Bioinformatics Advances} (2021).
+\href{https://doi.org/10.1093/bioadv/vbab027}{doi:10.1093/bioadv/vbab027}.
+\bibitem{grouped} R. A. Vandermeulen and C. D. Scott.
+On the identifiability of mixture models from grouped samples.
+\href{https://arxiv.org/abs/1502.06644}{arXiv:1502.06644} (2015; revised 2022).
+Subsumed by their work on operator-theoretic nonparametric mixture models.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of bounded
+random variables. \emph{Journal of the American Statistical Association}
+58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}
