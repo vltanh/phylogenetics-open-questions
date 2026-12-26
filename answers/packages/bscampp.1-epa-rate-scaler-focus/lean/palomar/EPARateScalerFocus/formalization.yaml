@@ -1,118 +1,242 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-{
-  "version": "v0.4",
-  "project": {
-    "name": "A site-by-rate scaling error in EPA-ng fragment placement",
-    "description": "Algebraic statements identifying a per-rate scaler offset error and bounding its effect on exact score compensation and ranking.",
-    "authors": [
-      "OpenAI Codex",
-      "The-Anh Vu-Le (direction)"
-    ],
-    "license": "Apache-2.0",
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ]
-  },
-  "classification": {
-    "arxiv": [
-      "math.NA",
-      "q-bio.PE"
-    ],
-    "msc2020": [
-      "65G50",
-      "92D15"
-    ]
-  },
-  "sources": [
-    {
-      "title": "A site-by-rate scaling error in EPA-ng fragment placement",
-      "authors": [
-        "OpenAI Codex"
-      ],
-      "type": "original-proof",
-      "relationship": "other",
-      "location": "docs/paper.pdf"
-    },
-    {
-      "title": "BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees",
-      "authors": [
-        "Eleanor Wedell",
-        "Chengze Shen",
-        "Tandy Warnow"
-      ],
-      "id": "doi:10.1109/TCBBIO.2025.3562281",
-      "type": "article",
-      "relationship": "background",
-      "location": "Sections II and VI, p. 1603",
-      "author_endorsement": "not-contacted"
-    }
-  ],
-  "status": {
-    "scope": "Six unfinished declarations for indexing, compensation and ranking. The draft does not formalize libpll or the saved binary execution results.",
-    "sorry_count": 6,
-    "sorry_in_definitions": 0,
-    "axioms": []
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "GPT-6.2"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "Source inspection, controlled paired executions, manuscript and draft Lean statements."
-      }
-    ],
-    "notes": "The-Anh Vu-Le directed the work. Lean and Comparator compilation are deferred."
-  },
-  "fidelity": {
-    "divergences": "The ranking result assumes the uniform bound on optimized scores. The paper derives this bound from uniform pointwise errors. Binary tests and benchmark attribution are outside formal scope."
-  },
-  "review": {
-    "status": "self-assessed",
-    "notes": "The draft agent compared each declaration to the manuscript."
-  },
-  "alignment": {
-    "namespace": "EPARateScalerFocusChallenge",
-    "statements": [
-      {
-        "source": "Proposition 1, the global-address relation",
-        "lean": "EPARateScalerFocusChallenge.scaler_index_relation",
-        "module": "EPARateScalerFocus.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Proposition 1, exact conditions for equal addresses",
-        "lean": "EPARateScalerFocusChallenge.scaler_layout_agrees",
-        "module": "EPARateScalerFocus.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Section 2, signed restoration of a focused partition",
-        "lean": "EPARateScalerFocusChallenge.scaler_shift_round_trip",
-        "module": "EPARateScalerFocus.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Section 3, likelihood scale compensation identity",
-        "lean": "EPARateScalerFocusChallenge.exact_compensation",
-        "module": "EPARateScalerFocus.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Proposition 2, bounds on the mixture likelihood ratio",
-        "lean": "EPARateScalerFocusChallenge.mixture_score_bounds",
-        "module": "EPARateScalerFocus.Solution",
-        "status": "stated"
-      },
-      {
-        "source": "Proposition 2, strict ranking margin under optimized-score errors",
-        "lean": "EPARateScalerFocusChallenge.strict_rank_stability",
-        "module": "EPARateScalerFocus.Solution",
-        "status": "stated"
-      }
-    ]
-  },
-  "acknowledgements": "Question by Eleanor Wedell, Chengze Shen and Tandy Warnow. EPA-ng, Lean 4 and Mathlib."
-}
+version: v0.4
+project:
+  name: A site-by-rate scaling error in EPA-ng fragment placement
+  description: EPA-ng v0.3.8 automatically switches to per-rate counters above 2,000 tips. A focused interval starting
+    at site $b$ advances the counter pointer by $b$ instead of $bR$ for $R$ rates. For equal pendant lengths a bound
+    from mismatched sibling pairs excludes the affected synthetic scores by over 1,200 log units. Correcting only
+    this increment restores the singleton edge and score in an exhaustive synthetic example. In paired placements
+    of 150-base fragments held out of the BSCAMPP example, mean delta error is $53/64$ under both builds at 2,000
+    tips. At 2,001 tips it falls from $162/64$ to $53/64$. At 5,000 tips it falls from $147/64$ to $34/64$.
+  authors:
+  - Formal Phylogenetics contributors
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.NA
+  - q-bio.PE
+  msc2020:
+  - 65G50
+  - 92D15
+sources:
+- title: A site-by-rate scaling error in EPA-ng fragment placement
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the offset identities, capped and uncapped score bounds, optimization guarantees and unknown-query
+    transition identity. It bounds likelihoods for mixtures of conditional sibling products and excludes the reported
+    scores given the bit and reading thresholds. It proves the missing-split increment for oriented side families
+    and the placement loss bound under a score margin. Source interpretation, floating-point execution, fixture
+    counts, tree restrictions and empirical comparisons are outside Lean.
+- title: 'BSCAMPP: Batch-Scaled Phylogenetic Placement on Large Trees'
+  authors:
+  - Eleanor Wedell
+  - Chengze Shen
+  - Tandy Warnow
+  id: doi:10.1109/TCBBIO.2025.3562281
+  type: article
+  relationship: background
+  location: Sections II and VI, p. 1603
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean proves the offset identities, capped and uncapped score bounds, optimization guarantees and unknown-query
+    transition identity. It bounds likelihoods for mixtures of conditional sibling products and excludes the reported
+    scores given the bit and reading thresholds. It proves the missing-split increment for oriented side families
+    and the placement loss bound under a score margin. Source interpretation, floating-point execution, fixture
+    counts, tree restrictions and empirical comparisons are outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: EPARateScalerFocus.scaler_index_relation
+    file: lean/EPARateScalerFocus/Layout.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.scaler_layout_agrees
+    file: lean/EPARateScalerFocus/Layout.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.scaler_shift_round_trip
+    file: lean/EPARateScalerFocus/Layout.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.exact_compensation
+    file: lean/EPARateScalerFocus/Layout.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.mixture_score_bounds
+    file: lean/EPARateScalerFocus/Layout.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.strict_rank_stability
+    file: lean/EPARateScalerFocus/Layout.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.effective_range
+    file: lean/EPARateScalerFocus/Capped.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.capped_log_bounds
+    file: lean/EPARateScalerFocus/Capped.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.capped_common_error
+    file: lean/EPARateScalerFocus/Capped.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.optimized_bounds
+    file: lean/EPARateScalerFocus/Optimum.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.optimized_ranking
+    file: lean/EPARateScalerFocus/Optimum.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.unknown_extension
+    file: lean/EPARateScalerFocus/Optimum.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.capped_total_bounds
+    file: lean/EPARateScalerFocus/Main.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.relative_cap
+    file: lean/EPARateScalerFocus/Main.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.heavy_pair_unique
+    file: lean/EPARateScalerFocus/Cherry.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.cherry_product_bound
+    file: lean/EPARateScalerFocus/Cherry.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.cherry_log_bound
+    file: lean/EPARateScalerFocus/Cherry.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.synthetic_score_exclusion
+    file: lean/EPARateScalerFocus/Cherry.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.missing_split_increment
+    file: lean/EPARateScalerFocus/Delta.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.placement_loss_bound
+    file: lean/EPARateScalerFocus/Delta.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+  - declaration: EPARateScalerFocus.placement_margin
+    file: lean/EPARateScalerFocus/Delta.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/EPARateScalerFocus/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean, Mathlib, axiom collection, Comparator replay and paired EPA-ng placements.
+fidelity:
+  divergences: Lean proves the offset identities, capped and uncapped score bounds, optimization guarantees and
+    unknown-query transition identity. It bounds likelihoods for mixtures of conditional sibling products and excludes
+    the reported scores given the bit and reading thresholds. It proves the missing-split increment for oriented
+    side families and the placement loss bound under a score margin. Source interpretation, floating-point execution,
+    fixture counts, tree restrictions and empirical comparisons are outside Lean.
+review:
+  status: agent-reviewed
+  notes: The library and Solution pass the pinned Lake build and axiom audit. Comparator accepts the local exports
+    with the Lean kernel, NanoDa and verified con-ron. The proof map distinguishes the manuscript and computational
+    checks from the formal statements.
+alignment:
+  namespace: EPARateScalerFocusChallenge
+  statements:
+  - lean: EPARateScalerFocusChallenge.scaler_index_relation
+    source: Proposition 1, address difference
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.scaler_layout_agrees
+    source: Proposition 1, equality
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.scaler_shift_round_trip
+    source: Section 2, signed displacement
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.exact_compensation
+    source: Section 3, uncapped site compensation
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.mixture_score_bounds
+    source: Section 3, ratio of uncapped mixtures
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.strict_rank_stability
+    source: Proposition 3, symmetric score error
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.effective_range
+    source: Section 3, capped counter errors
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.capped_log_bounds
+    source: Section 3, capped counter errors
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.capped_common_error
+    source: Section 3, capped counter errors
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.optimized_bounds
+    source: Proposition 3, uniform error and suprema
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.optimized_ranking
+    source: Proposition 3, edge ranking
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.unknown_extension
+    source: Section 3, composition across an unknown query
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.capped_total_bounds
+    source: Section 3, relative counters and weighted site scores
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.relative_cap
+    source: Section 3, relative counters and weighted site scores
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.heavy_pair_unique
+    source: Proposition 4, uniqueness above one eighth
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.cherry_product_bound
+    source: Proposition 4, conditional mismatch product
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.cherry_log_bound
+    source: Section 4.1, mixture bound and log sum
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.synthetic_score_exclusion
+    source: Section 4.1, exclusion given the bit and score thresholds
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.missing_split_increment
+    source: Proposition 5, exact missing-split increment
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.placement_loss_bound
+    source: Section 5.1, change in loss against a fixed target
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+  - lean: EPARateScalerFocusChallenge.placement_margin
+    source: Section 5.1, error radius under a score margin
+    module: EPARateScalerFocus.Solution
+    status: lean-verified
+acknowledgements: Wedell, Shen and Warnow posed the question. The proofs use Lean and Mathlib.
