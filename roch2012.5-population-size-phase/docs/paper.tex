@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ph}{\varphi_{\theta,x}}
+\title{A population-size phase transition in the large-deviation comparison of species-tree methods}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le; draft mathematics, Lean sources, and software prepared with OpenAI Codex. No independent human review is claimed.}}
+\date{November 29, 2026\\\small Partial answer to catalogue question \texttt{roch2012.5}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Roch compared species-tree estimators on three taxa with one perfectly observed genealogy per locus and a common population size. We allow different positive population sizes on the internal and root populations. An explicit moment-generating function gives the exact STEAC error exponent. We prove a complete eventual ranking: for sufficiently long internal branches, STEAC has a larger error exponent than rooted-triple plurality exactly when the root population is at most twice the internal population. The equality case is on the STEAC side. Explicit finite-length certificates prove all three regimes. A rationally certified example with population ratio $201/100$ nevertheless favors STEAC at an intermediate length, so the eventual ranking does not determine every finite-length comparison. The accompanying Lean draft proves every numbered deterministic result, without assuming an optimizer or an asymptotic expansion. The MSC conditioning calculation and standard Cram\'er theorem connecting these functions to stochastic error exponents are stated separately. The broader catalogue question about larger taxon sets remains open.
+\end{abstract}
+
+\section{Model, exact coefficient, and main result}
+The species tree is $AB\mid C$. There is one sampled lineage from each species and independent loci. Gene topologies and all coalescence times are observed exactly in common time units. Write $t>0$ for the time between the two species divergences, $a>0$ for the pairwise coalescence rate in population $AB$, and $b>0$ for that rate in the ancestral root population. Both populations are unstructured and their rates are constant within populations. Put
+\[
+ \theta=a/b=N_{ABC}/N_{AB},\qquad x=bt,\qquad q=e^{-\theta x}.
+\]
+The same ratio holds with the common diploid scaling convention. Population sizes on terminal branches have no effect with one lineage per species. This changes population sizes, not the observation model or mutation-rate assumptions.
+
+Let $Y=b(T_{AB}-T_{AC})$. Conditioning directly on the first coalescence yields the following law. With density $\theta e^{-\theta u}\,du$ for $0<u<x$, the $AB$ lineages coalesce internally and $Y=u-x-W$, where $W$ is an independent exponential variable of rate one. Otherwise, with probability $q$, all three lineages enter the root. The first root pair is uniform and $Y$ is respectively $-W,+W,0$. The time to the first root merger cancels from the contrast. Consequently, for $-1<z<1$,
+\begin{equation}\label{eq:mgf}
+ \ph(z)=\frac{\theta}{1+z}\,J_{\theta,x}(z)+q B(z),\qquad
+ B(z)=\frac{1+(1+z)^{-1}+(1-z)^{-1}}3,
+\end{equation}
+where
+\[
+ J_{\theta,x}(z)=
+ \begin{cases}
+ (e^{-zx}-q)/(\theta-z),&z\ne\theta,\\
+ xq,&z=\theta.
+ \end{cases}
+\]
+Indeed $J$ is $\int_0^x e^{-\theta u}e^{z(u-x)}\,du$. This derivation uses the actual three-lineage MSC, rather than an assumed error channel. At $\theta=1$, \eqref{eq:mgf} reduces exactly to Roch's coefficient
+$(3e^{-zx}-z^2e^{-x})/[3(1-z^2)]$ \cite{roch}.
+
+Define the deterministic coefficients and exponents
+\begin{equation}\label{eq:coeff}
+ M(\theta,x)=\inf_{0<z<1}\ph(z),\quad
+ R(q)=\frac q3+2\sqrt{\frac q3\left(1-\frac{2q}3\right)},\quad
+ \alpha_S=-\log M,\quad\alpha_R=-\log R(q).
+\end{equation}
+The subscript $S$ refers to STEAC/SC, and $R$ to R*/STAR/MDC in this three-taxon, one-allele setting. These equivalences are those used by Roch; no equivalence with variable-population maximum likelihood is asserted.
+
+\paragraph{Stochastic interpretation.}
+The derivative at zero is
+\[
+ \ph'(0)=\frac{1-q}{\theta}-x-(1-q)<0.
+\]
+The inequality follows from $1-e^{-\theta x}<\theta x$. The displayed conditional law has both positive and negative continuous tails and a finite MGF in a neighborhood of zero. Standard Cram\'er theory therefore makes $-\log M$ the decay rate of the wrong $AB$ versus $AC$ comparison. The STEAC error event is the union of this event and the symmetric $AB$ versus $BC$ event; probabilities between one and twice the single-comparison probability have the same exponent. Ties do not change that exponent. The usual three-category calculation gives $-\log R$ for plurality, as in \cite{roch}. This probabilistic construction, the elementary integral calculation, and the standard large-deviation theorem are paper-level foundations; the Lean declarations begin with the literal functions in \eqref{eq:mgf}--\eqref{eq:coeff}.
+
+\begin{theorem}[Complete eventual population phase]\label{thm:phase}
+For every $\theta>0$ there is an explicit $H(\theta)>0$ such that, for every $x\ge H(\theta)$,
+\[
+ \alpha_R(\theta,x)<\alpha_S(\theta,x)\quad\Longleftrightarrow\quad\theta\le2.
+\]
+For $\theta>2$ the reverse inequality is strict. Thus, for sufficiently long internal branches, STEAC is more accurate in the exponential-decay sense exactly when $N_{ABC}\le2N_{AB}$.
+\end{theorem}
+The result concerns the exponent as the number of independent loci tends to infinity, at each fixed species tree. Increasing $x$ then compares these exponents across species trees. It is not a claim that one method has smaller error at every finite locus count.
+
+The next section gives a constructive proof and explicit horizons. The coarse constants deliberately keep the proofs elementary. No location or asymptotic expansion of the minimizing tilt is assumed.
+
+\section{Finite certificates for all three regimes}
+All coefficients in \eqref{eq:mgf} are positive on their probabilistic domains. In particular $\ph(z)\ge q/3$ for $0<z<1$, so $M>0$. A witness tilt bounds $M$ from above; a uniform bound in $z$ bounds it from below.
+
+\begin{lemma}[Plurality bounds]\label{lem:plurality}
+If $0\le q\le1$ and $y\ge0$ with $y^2=q$, then
+\[
+ 2y/3\le R(q)\le2y.
+\]
+If additionally $q\le1/16$, then $9y/8\le R(q)$.
+\end{lemma}
+\begin{proof}
+Write $s=\sqrt{q/3-2q^2/9}$. Squaring nonnegative quantities gives $y/3\le s\le2y/3$. Also $q\le y$. Substitution into $R=q/3+2s$ proves the first pair. If $q\le1/16$, then
+$1/3-2q/9\ge81/256$, whence $s\ge9y/16$ and the last bound follows.
+\end{proof}
+
+For $0<\theta<2$, set
+\[
+ z_\theta=\frac{2\theta}{\theta+2},\quad d=z_\theta-\theta/2,\quad
+ A=\frac{\theta}{(1+z_\theta)(\theta-z_\theta)},\quad B=B(z_\theta).
+\]
+Here $0<z_\theta<\min(1,\theta)$ and $d,A,B>0$. Define
+\begin{equation}\label{eq:lowH}
+ H_<(\theta)=\max\left\{1,\frac{\log(6A)}d,
+                       \frac{\log(6B)}{\theta/2}\right\}.
+\end{equation}
+\begin{theorem}[Below the threshold]\label{thm:low}
+If $0<\theta<2$ and $x\ge H_<(\theta)$, then
+\[
+ \ph(z_\theta)\le\tfrac13 e^{-\theta x/2}
+ <R(e^{-\theta x}),
+\]
+so $\alpha_S>\alpha_R$.
+\end{theorem}
+\begin{proof}
+The two logarithmic conditions give $Ae^{-dx}\le1/6$ and
+$Be^{-\theta x/2}\le1/6$. Since $Aq\ge0$,
+\[
+ \ph(z_\theta)=A(e^{-z_\theta x}-q)+Bq
+ \le e^{-\theta x/2}(Ae^{-dx}+Be^{-\theta x/2})
+ \le e^{-\theta x/2}/3.
+\]
+Lemma~\ref{lem:plurality} bounds $R$ below by twice this last quantity.
+\end{proof}
+
+For $\theta>2$, define
+\begin{equation}\label{eq:highH}
+ H_>(\theta)=\max\left\{1,\frac{\log16}{\theta/2-1}\right\}.
+\end{equation}
+\begin{theorem}[Above the threshold]\label{thm:high}
+If $\theta>2$ and $x\ge H_>(\theta)$, then for every $0<z<1$,
+\[
+ R(e^{-\theta x})\le e^{-x}/8
+ <15e^{-x}/32\le\ph(z).
+\]
+Thus $\alpha_S<\alpha_R$.
+\end{theorem}
+\begin{proof}
+Put $u=e^{-x}$ and $y=e^{-\theta x/2}$. The horizon gives $16y\le u$, while $q=y^2\le y$. Hence $R(q)\le2y\le u/8$. For every admissible tilt, $e^{-zx}\ge u$ and
+\[
+ A_z=\frac{\theta}{(1+z)(\theta-z)}\ge\frac12,
+\]
+because $(1+z)(\theta-z)\le2\theta$. All root terms are nonnegative. It follows that
+$\ph(z)\ge(u-q)/2\ge15u/32$. Taking the infimum preserves this uniform lower bound.
+\end{proof}
+
+\begin{theorem}[The equality case]\label{thm:boundary}
+Let $\theta=2$, $x\ge64$, and $z=1-1/(64x)$. Then
+\[
+ \varphi_{2,x}(z)<35e^{-x}/32<9e^{-x}/8\le R(e^{-2x}).
+\]
+In particular $\alpha_S(2,x)>\alpha_R(2,x)$.
+\end{theorem}
+\begin{proof}
+Put $u=e^{-x}$, so $q=u^2$. The selected tilt satisfies
+\[
+ A_z=\frac2{(1+z)(2-z)}\le1,\qquad
+ B(z)\le\frac{2+64x}{3},\qquad e^{-zx}=u e^{1/64}.
+\]
+Moreover $e^{1/64}<17/16$. One can use $e^r\le1/(1-r)$ for $0\le r<1$; the source draft alternatively obtains the stated strict rational bound from $e<3$ by raising to the 64th power. From $e^{x/4}\ge x/4$,
+$e^x\ge x^4/256$. For $x\ge64$,
+\[
+ 8192(2+64x)\le3x^4,
+ \qquad u(2+64x)/3\le1/32.
+\]
+Dropping the negative term $-A_zq$ now gives
+$\ph(z)<17u/16+u/32=35u/32$.
+Also $e^x\ge1+x\ge65$, so $u\le1/4$ and $q\le1/16$. Apply the last part of Lemma~\ref{lem:plurality}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:phase}]
+Choose $H=H_<,64,H_>$ in the three cases respectively. Theorems~\ref{thm:low}--\ref{thm:boundary} compare positive coefficients; the strictly decreasing function $-\log$ reverses their inequalities. These are exactly the three cases of the stated equivalence.
+\end{proof}
+
+\section{A strict ranking reversal at a fixed population ratio}
+The eventual phase is not a universal finite-length ranking. Even on the side where STEAC eventually loses, it can win at an intermediate length.
+
+\begin{theorem}[Interior winning point and later reversal]\label{thm:witness}
+At $\theta=201/100$ and $x=8$, $\alpha_S>\alpha_R$. For the same $\theta$, there is an explicit $H>8$ such that $\alpha_S<\alpha_R$ for every $x\ge H$.
+\end{theorem}
+\begin{proof}
+Use the rational tilt $z=199/200$. Its coefficients obey $A_z<1$ and $B(z)<68$. Exact exponential bounds are
+\[
+ e^{-199/25}<7/20000,\quad e^{-402/25}<11/10^8,
+ \quad e^{-201/25}>8/25000.
+\]
+They imply
+\[
+ \ph(z)<\frac7{20000}+68\frac{11}{10^8}
+ <\frac9{25000}<\frac98 e^{-201/25}\le R(e^{-402/25}).
+\]
+For completeness, all three exponential bounds follow using only
+$1957/720<e<68/25$, $e^{-1/25}\ge24/25$,
+$e^{1/25}\le25/24$, and $e^{2/25}\ge27/25$.
+The rational comparisons
+\[
+ (1957/720)^8(24/25)>20000/7,\quad
+ (1957/720)^{16}(27/25)>10^8/11,\quad
+ (68/25)^8(25/24)<3125
+\]
+finish the certificate. The later strict reverse ordering follows from Theorem~\ref{thm:high}, taking $H=\max\{9,H_>(201/100)\}$.
+\end{proof}
+
+\section{Evaluation, scope, and formal correspondence}
+The closed MGF provides a practical one-dimensional evaluator. Strict convexity follows directly from $\ph''(z)=\E[Y^2e^{zY}]>0$; the root component alone makes the expectation positive. Its derivative is negative at zero and tends to positive infinity at one. Therefore a unique minimizer lies in $(0,1)$. Bisection on the derivative gives brackets. If $l<z_*<h$, supporting lines give the lower bounds
+\[
+ \ph(l)+\ph'(l)(h-l),\qquad
+ \ph(h)-\ph'(h)(h-l),
+\]
+and $\min(\ph(l),\ph(h))$ is an upper bound. The implementation in \texttt{checks/certified.py} encloses these quantities with rational arithmetic and directed dyadic rounding. Exponential enclosures use a positive Taylor sum, a geometric tail bound, and repeated squaring. The removable case $z=\theta$ has its own value and derivative formulas.
+
+This numerical implementation is not a Lean refinement theorem. Its exact rational certificates and the independently evaluated conditional-law integrals provide reproducible checks. None of the proofs of the numbered results uses its output. At $x=8$, the exponents illustrate the threshold:
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$\theta$ & STEAC exponent & Plurality exponent\\\midrule
+$1/2$ & 2.966682 & 1.823746\\
+$1$ & 5.668625 & 3.850997\\
+$3/2$ & 7.310935 & 5.855446\\
+$2$ & 7.943451 & 7.856062\\
+$3$ & 8.286418 & 11.856157\\
+$5$ & 8.470003 & 19.856159\\\bottomrule
+\end{tabular}
+\end{center}
+The table is illustrative numerical evaluation, not a parameter classification inferred from a grid.
+
+\paragraph{Prior work and novelty boundary.}
+Roch's 2012 preprint, published in the 2013 PSB proceedings, supplies the constant-population comparison and explicitly proposes varying population sizes \cite{roch}. Liu et al. introduce STEAC and STAR \cite{liu}. Helmkamp et al. analyze distance-estimator biases and corrections \cite{helmkamp}, whereas DeGiorgio and Rosenberg study subdivided ancestral populations and inconsistency \cite{degiorgio}. Those are distinct mechanisms and conclusions. A targeted repository audit of the main tree, 308 remote branches, and 286 PR descriptions found no earlier work on \texttt{roch2012.5}; searches of these primary sources and later literature found no version of the population-ratio phase or the exact reversal certificate. This is a documented search, not an exhaustive novelty guarantee.
+
+\paragraph{Formal correspondence.}
+The Lean model uses exactly \eqref{eq:mgf}--\eqref{eq:coeff}, including the continuous divided-exponential definition. The nonempty infimum and a positive uniform lower bound are proved explicitly. All numbered deterministic statements above have complete proof drafts:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper & Lean declarations\\\midrule
+Theorem~\ref{thm:phase} & \texttt{eventual\_population\_phase}\\
+Lemma~\ref{lem:plurality} & \texttt{plurality\_bounds}, \texttt{plurality\_boundary\_lower}\\
+Theorem~\ref{thm:low} & \texttt{low\_rate\_certificate}, \texttt{low\_rate\_phase}\\
+Theorem~\ref{thm:high} & \texttt{high\_rate\_certificate}, \texttt{high\_rate\_phase}\\
+Theorem~\ref{thm:boundary} & \texttt{boundary\_certificate}, \texttt{boundary\_phase}\\
+Theorem~\ref{thm:witness} & \texttt{fixed\_population\_ranking\_reversal}\\\bottomrule
+\end{tabular}
+\end{center}
+The stochastic probability-space construction, integration and Cram\'er theorem, and the software's numerical enclosure procedure are explicitly outside these Lean targets. The deterministic phase proof does not assume derivative signs, optimizer existence, asymptotic comparisons, or the desired inequalities. Lean compilation and kernel checking have not been run; ``source-reviewed draft'' does not mean kernel verified.
+
+\paragraph{Remaining original question.}
+This is a partial answer to \texttt{roch2012.5}: the variable-size three-taxon class is covered, but the larger-taxon comparison, rates varying within populations, estimation error, multiple alleles, and full-likelihood ranking under unequal populations remain unproved here. In particular, neither finite-locus dominance nor a single-crossover property is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{roch} S. Roch. An analytical comparison of multilocus methods under the multispecies coalescent: the three-taxon case. \emph{Pacific Symposium on Biocomputing}, 297--306, 2013. \href{https://doi.org/10.1142/9789814447973_0029}{doi:10.1142/9789814447973\_0029}. Preprint \href{https://arxiv.org/abs/1207.4074}{arXiv:1207.4074}, 2012.
+\bibitem{liu} L. Liu, L. Yu, D. K. Pearl, and S. V. Edwards. Estimating species phylogenies using coalescence times among sequences. \emph{Systematic Biology} 58, 468--477, 2009. \href{https://doi.org/10.1093/sysbio/syp031}{doi:10.1093/sysbio/syp031}.
+\bibitem{helmkamp} L. J. Helmkamp, E. M. Jewett, and N. A. Rosenberg. Improvements to a class of distance matrix methods for inferring species trees from gene trees. \emph{Journal of Computational Biology} 19, 632--649, 2012. \href{https://doi.org/10.1089/cmb.2012.0042}{doi:10.1089/cmb.2012.0042}.
+\bibitem{degiorgio} M. DeGiorgio and N. A. Rosenberg. Consistency and inconsistency of consensus methods for inferring species trees from gene trees in the presence of ancestral population structure. \emph{Theoretical Population Biology} 110, 12--24, 2016. \href{https://doi.org/10.1016/j.tpb.2016.02.002}{doi:10.1016/j.tpb.2016.02.002}.
+\end{thebibliography}
+\end{document}
