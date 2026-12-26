@@ -138,19 +138,64 @@ def canonical(order):
     return tuple(map(min,min(seq, seq[:1]+seq[:0:-1],key=lambda x: tuple(map(min,x)))))
 
 
+def error_bounds(n, trees):
+    c = Q(comb(n-2, 2), 3)
+    quadratic = product_error = Q(0)
+    for w, masks in trees:
+        tau = sum(masks.values(), Q(0))
+        defect = tau - 1 + prod(1-e for e in masks.values())
+        assert 0 <= 2*defect <= tau**2
+        quadratic += w * c * tau**2
+        product_error += 2*w*c*defect
+    return product_error, quadratic
+
+
+def check_circular_indices():
+    # Enumerate all internal splits, including those outside the circular family.
+    for n in range(4, 9):
+        labels = frozenset(range(n))
+        intervals = [frozenset(range(i, j)) for i in range(1, n-1)
+                     for j in range(i+2, n+1) if j-i < n-1]
+        for omit in (False, True):
+            weights = {s: Q(k+1, 37) for k, s in enumerate(intervals) if not omit or k % 2}
+            u = [Q(i % 3, 7) for i in range(n)]
+            D = [[0 if i == j else u[i]+u[j]+sum(
+                w for s, w in weights.items() if (i in s) != (j in s)
+            ) for j in labels] for i in labels]
+            for k in range(2, n-1):
+                for subset in combinations(range(1,n), k):
+                    side = frozenset(subset)
+                    assert isolation(D, side, labels-side) == weights.get(side, 0)
+
+
 def verify():
+    check_circular_indices()
+    n, _, _, trees = make_network((4,), False, Q(4,5))
+    D = distance_from_f(forward(n, trees))
+    target, weights = template(n, trees)
+    P, E = error_bounds(n, trees)
+    assert D == target and 4*P == 0 < min(weights.values()) <= 4*E
+    assert {s for s in incremental_splits(D, 0) if len(s) == 2} == set(weights)
+    for s, w in weights.items():
+        assert s not in incremental_splits(D, w)
+
     for lengths,extra in (((4,),False),((5,),False),((6,),True),((5,6),False),
                           ((4,4),True),((5,5,5),False)):
         n, cycles, graph, trees = make_network(lengths,extra,Q(1,10**6))
         D = distance_from_f(forward(n,trees))
         approximation,weights = template(n,trees)
         error = max(abs(D[i][j]-approximation[i][j]) for i,j in combinations(range(n),2))
-        τ = max(sum(s.values()) for _,s in trees)
-        assert error <= Q(comb(n-2,2),3)*τ**2
-        threshold = 2 * Q(comb(n-2,2),3)*τ**2
+        P, E = error_bounds(n, trees)
+        assert error <= P <= E
+        threshold = 2*P
         assert min(weights.values()) > 2*threshold
         splits = incremental_splits(D,threshold)
         assert {side for side in splits if 1 < len(side) < n-1} == weights.keys()
+        r = (min(weights.values()) - 4*P)/5
+        perturbed = [[x if i == j else x+(-1)**(i+j)*r for j, x in enumerate(row)]
+                     for i, row in enumerate(D)]
+        noisy = incremental_splits(perturbed, 2*(P+r))
+        assert {s for s in noisy if 1 < len(s) < n-1} == set(weights)
         for side,w in splits.items():
             assert w == isolation(D,side,set(range(n)) - side)
         cuts, inferred = decode_f(forward(n,trees),threshold)
@@ -162,7 +207,7 @@ def verify():
             groups = real_groups(n,cyc,graph)
             expected.add((canonical(groups),groups[0] if len(cyc)>4 else None))
         assert observed == expected
-        print(f"Exact F recovery on {n} taxa with cycles {lengths}: {len(weights)} splits")
+        print(f"Exact and perturbed recovery on {n} taxa with cycles {lengths}")
 
     rng = Random(1778)
     for n in range(4, 8):
@@ -180,7 +225,7 @@ def verify():
                     if w>threshold:
                         all_heavy[S]=w
             assert incremental_splits(D,threshold) == all_heavy
-    print("Verified 80 incremental versus exhaustive decompositions.")
+    print("Incremental and exhaustive decompositions agree.")
 
 
 if __name__ == "__main__":

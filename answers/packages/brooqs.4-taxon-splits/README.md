@@ -1,23 +1,30 @@
-# Direct split recovery from the taxon-index BROOQS matrix
+# Recovering displayed splits from the taxon-index BROOQS matrix
 
-This package partially answers brooqs.4. With short internal coalescent branches, the full taxon F-matrix gives an explicit quadratic approximation to a circular split metric. Each displayed internal split has a first-order scale factor independent of how balanced it is. When each hybrid vertex has a single sampled descendant and the split weights separate from the error bound, the split union, tree of blobs and cycle orders are recovered without a supplied component partition. Hybrids are identified in cycles of size at least five.
+Partial answer to [brooqs.4](../../../questions/brooqs.4.json). The taxon-index BROOQS matrix recovers the displayed splits of a circular tree mixture when the minimum positive split weight exceeds four times the combined product, sampling and spectral error. A shifted spectral approximation can retain this entire split system. A separate sign test certifies a dominant split.
 
-The companion spectral rule gives the split of a one-internal-edge tree at every positive length. It also certifies the sign split of the leading centered eigenvector when one weighted split dominates the other split terms and the remainder.
+For binary level-one networks with cycles of size at least four and a single sampled descendant per hybrid, the separated split system gives the tree of blobs, cycle orders and hybrid blocks on cycles of size at least five. General long-branch recovery, several sampled descendants per hybrid and choosing a cutoff without a certified margin remain open.
 
-- [Paper in PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Prior-work audit](SOURCE_AUDIT.md)
-- [Python implementation](checks/taxon_splits.py) and [rational verification](checks/verify.py)
-- [Lean statements](lean/TaxonSplits/Main.lean) and [Palomar targets](lean/palomar/TaxonSplits/formalization.yaml)
-- [Pinned source archive](submission/palomar-submission.tar.gz) and [SHA-256](submission/SHA256SUMS)
+- [Manuscript](docs/paper.pdf) and [TeX](docs/paper.tex)
+- [Source comparison](SOURCE_AUDIT.md) and [proof map](docs/FORMALIZATION.md)
+- [Decoder](checks/taxon_splits.py) and [Lean statements](lean/TaxonSplits/Main.lean)
+- [Comparator configuration](lean/palomar/TaxonSplits/comparator.json) and [alignment](lean/palomar/TaxonSplits/formalization.yaml)
+- [Source archive](submission/palomar-submission.tar.gz) and [checksum](submission/SHA256SUMS)
 
-The exact implementation requires Python 3.11 or later and no third-party package. Give decode_f a square symmetric F represented as a list of rows, with leaves identified by row numbers. Input Fractions are preserved exactly. The threshold is a supplied isolation-index cutoff satisfying the separation bound in the paper. The output contains the nontrivial cut splits (each coded by its side excluding leaf 0) and the ordered taxon blocks at every inferred cycle, with the hybrid block when available. The cut splits encode the tree of blobs.
+## Decoding
 
-    python checks/verify.py
+Give `decode_f(f, threshold)` a symmetric zero-diagonal matrix of quartet sums indexed by taxa and a nonnegative isolation cutoff. Use Python fractions for exact arithmetic. The output consists of the nontrivial cut splits, represented by the side avoiding taxon zero, and ordered cycle blocks with their hybrid block where identifiable. For a spectral approximation, `spectral_proxy(f, rank)` returns the reconstructed matrix, truncation radius, shift, signed coefficients and directions. Include the radius in the error budget. Numerical rounding needs its own allowance. A leading eigenvector alone gives a sign partition under the dominant-split condition.
 
-The optional spectral demonstration uses NumPy 2.4.4.
+## Local checks
 
-    python checks/replay_spectral.py
+The rational checks use the Python standard library. The spectral experiments use [NumPy](checks/requirements.txt). Run from the package directory.
 
-The guarantees cover the stated short-edge class and bounded observation errors. Long-branch general identification, unknown tuning without a separation estimate, multiple sampled descendants in a hybrid component and a general purely spectral reconstruction remain open. All seven Lean targets have unfinished proofs. They formalize the matrix and threshold statements with the circular isolation identity supplied as a hypothesis. Network mixture and split-topology bridges are in the manuscript. Lean compilation, Comparator, and independent review are deferred.
+```sh
+python3 -B checks/verify.py
+python3 -B checks/replay_spectral.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/package_submission.py
+(cd submission && sha256sum -c SHA256SUMS)
+```
 
-Shayesteh Arasti and Siavash Mirarab posed the question. OpenAI Codex derived the formulas and recovery results and drafted the Lean under vltanh's direction.
+Lean proves the quartet expansion, isolation identity for circular splits, recovery, spectral truncation and sign criteria, and a joint finite-sample guarantee. The biological reduction to a tree mixture, the graph interpretation of the split union and the eigensolver are outside the formalization. The local replay uses the pinned toolchain and manifest. The Challenge contains comparison placeholders. The library and Solution are audited separately.

@@ -163,17 +163,57 @@ def decode_f(f, threshold):
     return cuts, [restore_cycle(c,labels) for c in cycle_splits]
 
 
+def _centered_eigensystem(f):
+    import numpy as np
+
+    matrix = np.asarray(f, dtype=float)
+    if (matrix.ndim != 2 or len(matrix) < 4 or matrix.shape[0] != matrix.shape[1]
+            or not np.isfinite(matrix).all() or not np.array_equal(matrix, matrix.T)
+            or matrix.diagonal().any()):
+        raise ValueError("need a finite symmetric hollow matrix on at least four taxa")
+    n = len(matrix)
+    basis = np.zeros((n, n-1))
+    for j in range(1, n):
+        scale = (j*(j+1))**0.5
+        basis[:j, j-1] = 1/scale
+        basis[j, j-1] = -j/scale
+    values, vectors = np.linalg.eigh(basis.T @ matrix @ basis)
+    return values, basis @ vectors
+
+
 def spectral_partition(f):
     """Numerical leading centered F eigenvector and its sign partition."""
     import numpy as np
 
-    matrix = np.array(f, dtype=float)
-    n = len(matrix)
-    basis = np.zeros((n,n-1))
-    for j in range(1,n):
-        scale = (j*(j+1))**0.5
-        basis[:j,j-1] = 1/scale
-        basis[j,j-1] = -j/scale
-    eigenvalues, vectors = np.linalg.eigh(basis.T @ matrix @ basis)
-    direction = basis @ vectors[:,-1]
-    return frozenset(np.flatnonzero(direction > 0).tolist()), eigenvalues[-1]-eigenvalues[-2]
+    values, directions = _centered_eigensystem(f)
+    return frozenset(np.flatnonzero(directions[:, -1] > 0).tolist()), values[-1]-values[-2]
+
+
+def spectral_proxy(f, rank):
+    """Return the hollow approximation, omitted radius, shift and retained spectrum.
+
+    The radius controls truncation in exact arithmetic. Floating point errors
+    in the eigendecomposition and reconstruction require a separate allowance.
+    """
+    import numpy as np
+
+    values, directions = _centered_eigensystem(f)
+    d = len(values)
+    if not isinstance(rank, int) or isinstance(rank, bool) or not 0 <= rank <= d:
+        raise ValueError("rank must be an integer between zero and n-1")
+    keep = np.ones(d, dtype=bool)
+    shift = radius = 0.0
+    if rank < d:
+        width = d-rank
+        start = int(np.argmin(values[width-1:] - values[:rank+1]))
+        stop = start + width
+        shift = (values[start] + values[stop-1])/2
+        radius = (values[stop-1] - values[start])/2
+        keep[start:stop] = False
+    rho = values[keep] - shift
+    u = directions[:, keep]
+    kernel = (u * rho) @ u.T
+    offsets = kernel.diagonal()/2
+    proxy = (kernel + kernel.T)/2 - shift - (offsets[:, None] + offsets[None, :])
+    np.fill_diagonal(proxy, 0)
+    return proxy, radius, shift, rho, u
