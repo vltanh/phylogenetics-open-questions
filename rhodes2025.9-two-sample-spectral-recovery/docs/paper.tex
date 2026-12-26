@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\title{Two-sample spectral recovery of ancestral phylogenetic networks}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. The construction, arguments, proof drafts and manuscript were developed with OpenAI ChatGPT agents. No human line-by-line review is claimed.}}
+\date{Draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sampling one individual from a hybrid taxon can leave an arbitrarily complicated ancestral funnel indistinguishable from a single hybridization. We give an exact reconstruction theorem for two individuals under a separated constant-population model. All internal vertex ages are distinct, every population edge has positive duration, and its positive coalescent rate is constant and different from every other edge rate. The distribution of the pair's coalescence time identifies the entire ancestral population DAG of the sampled taxon, its event times and rates, and both inheritance parameters at every hybrid. The proof recovers the lifetime of every positive exponential component in the pair-time density. Complexity and level are unrestricted. We then pass to sequence data: under a known Jukes--Cantor clock and conditional independence of sites sharing one locus genealogy, the exact distribution of a linked block of $8B^2-1$ sites suffices when each candidate ancestral graph has at most $B$ edges, including the root stem. The finite bound follows by clearing the edgewise Laplace denominators and deriving a finite forward recurrence. This is population-law identifiability within the stated class, not a finite-locus accuracy guarantee or uniqueness against arbitrary time-varying population sizes.
+\end{abstract}
+
+\section{Question, scope and prior work}
+
+Rhodes, Ba\~nos, Xu and An\'e construct networks with funnels ancestral only to a hybrid taxon $h$ that have identical metric gene-tree laws when one individual is sampled per taxon \cite{rhodes}. Their Section~7.3 asks what the extra samples from $h$ can identify; catalogue entry \texttt{rhodes2025.9} records that question. Two-sample improvements themselves are established: Yu, Degnan and Nakhleh use mixtures of coalescence-time distributions to distinguish particular models \cite{yu}; Zhu and Degnan distinguish specific networks with repeated sampling \cite{zhu}; Yang and Flouri discuss parameter recovery in particular introgression models \cite{yang}. The contribution proposed here is a uniform reconstruction argument for arbitrary finite ancestral DAGs under explicit separation assumptions.
+
+\paragraph{Status.} Catalogue question \texttt{rhodes2025.9}: \textbf{Partial}. The separated-rate reconstruction results below: \textbf{Claimed}, with complete mathematical arguments and source-reviewed, uncompiled Lean drafts. The unrestricted question is not declared solved.
+
+The initial observation is the exact distribution of the time $T_h$ to the common ancestor of two contemporaneous sampled gene copies from $h$. It is a marginal of metric genealogies. Under a common known mutation clock, a two-leaf genealogy has distance $2\mu T_h$. Section~\ref{sec:sequence} replaces this input by the exact distribution of a fixed finite linked sequence block in a bounded-complexity class. Arbitrary gene-specific clock mixtures, unknown lineage-specific rates and a guarantee from finitely many realised loci are outside the result.
+
+The restrictions on population histories matter. The IICR construction shows that a structured model's two-copy coalescence-time distribution can be reproduced by a panmictic model with a suitably time-varying population size \cite{mazet,rodriguez}. Our comparison class requires a finite network and a constant rate on each edge. We also require different rates on different edges. Thus the theorem neither contradicts IICR equivalence nor establishes uniqueness among all possible demographic models. On each fixed finite dated topology with freely varying positive edge rates and vertex ages, the strict separation conditions form an open dense subset of its positive parameter domain. Models with forced simultaneous events or fixed equal population sizes are not covered by that statement.
+
+\section{The model and its finite event representation}
+
+Time increases into the past. Take a finite rooted binary population network and restrict it to vertices and edges ancestral to $h$. Retain all population boundaries, including vertices of degree two created by this restriction. Call the resulting graph $A_h$. Attach the ancestral population above its root as a stem with infinite upper endpoint. A finite edge $e$ runs from age $b_e$ at its younger endpoint to age $d_e>b_e$ at its older endpoint; the root stem has $d_e=\infty$. Assume:
+\begin{enumerate}
+\item all nonleaf vertex ages are distinct;
+\item every finite edge has strictly positive duration;
+\item its coalescent rate $\kappa_e>0$ is constant, and the rates of all edges, including the root stem, are pairwise distinct;
+\item every binary inheritance probability satisfies $0<\gamma_v<1$.
+\end{enumerate}
+No bound is imposed on the number of vertices, reticulations, or the level. Unsampled exterior branches and their labels do not belong to $A_h$ and are not recovered from $T_h$ alone.
+
+At a hybrid vertex, allow a local pair-inheritance correlation $0\leq\rho_v\leq1$. If both uncoalesced lineages arrive together, their ordered parent choices have probabilities
+\begin{align}
+q_{LL}&=\gamma^2+\rho\gamma(1-\gamma),&
+q_{RR}&=(1-\gamma)^2+\rho\gamma(1-\gamma),\label{eq:joint}\\
+q_{LR}&=q_{RL}=(1-\rho)\gamma(1-\gamma).\nonumber
+\end{align}
+If just one lineage arrives, its parent marginal is $(\gamma,1-\gamma)$. Local inheritance draws are independent across vertices conditional on the incoming lineage states, as in the usual model. This is the two-copy marginal of the correlated-inheritance model of Fogg, Allman and An\'e \cite{fogg}. Independent inheritance is $\rho=0$ and common inheritance is $\rho=1$. Allowing vertex-specific $\rho_v$ only strengthens the inverse problem treated below.
+
+For two labelled uncoalesced lineages let $P_{ij}$ be their unnormalised probability of occupying ordered population edges $(i,j)$. At the present, both occupy the pendant edge at $h$ with probability one. On an event-free interval of length $s$ the exact update is
+\begin{equation}
+P_{ij}\longmapsto
+\begin{cases}
+P_{ii}e^{-\kappa_i s},&i=j,\\
+P_{ij},&i\ne j.
+\end{cases}\label{eq:flow}
+\end{equation}
+Only colocated lineages can coalesce, and their rate is $\kappa_i$. At a tree vertex, each lineage in a child edge moves deterministically into the parent edge. At a hybrid, apply \eqref{eq:joint} if both lineages are in its child edge, and the parent marginal separately for a single arriving lineage. In either case the update has the explicit finite form
+\begin{equation}
+P'_{uv}=\sum_{i,j}P_{ij}K_{ij,uv}.\label{eq:push}
+\end{equation}
+The kernel $K$ is precisely the deterministic or inheritance rule just described. All other active edges are unchanged. Sorting vertices by age gives this finite event representation of every $A_h$ in the class; conversely its starts and ends record the graph's actual edges and vertices.
+
+\begin{lemma}[Positive visibility and edge amplitudes]\label{lem:visibility}
+At every finite time in the interior of an active edge $e$ of $A_h$, the unnormalised diagonal probability $P_{ee}$ is positive. There is a constant $A_e>0$ for each edge such that the density of $T_h$, away from vertex ages, is
+\begin{equation}
+f_h(t)=\sum_e A_e e^{-\kappa_e t}\ind_{\{b_e<t<d_e\}},
+\qquad A_e=\kappa_e p_e e^{\kappa_e b_e},\label{eq:density}
+\end{equation}
+where $p_e$ is the diagonal probability immediately after the birth of edge $e$ in backward time. For the pendant edge $p_e=1$.
+\end{lemma}
+\begin{proof}
+Start with the positive diagonal at $h$. Equation~\eqref{eq:flow} multiplies positive diagonal masses by a strictly positive exponential and preserves nonnegativity. At a tree vertex, the new parent diagonal is the sum of $P_{ij}$ over its child edges. It includes a positive child diagonal. At a hybrid, its two fresh parent diagonals are exactly $p\,q_{LL}$ and $p\,q_{RR}$, where $p>0$ is the child diagonal just before the event. Both factors are positive since $\gamma^2>0$ and $(1-\gamma)^2>0$. An untouched edge retains its old diagonal. Induction proves positivity on every active edge; in particular no ancestral edge is absent from the density because of a zero coefficient.
+
+While $e$ persists, no later vertex inserts a lineage into its interior. Its diagonal mass therefore equals $p_e e^{-\kappa_e(t-b_e)}$. Its instantaneous contribution to the coalescence density is $\kappa_e$ times this mass. Summing over the only states in which a coalescence can occur proves \eqref{eq:density}. Untouched-event invariance and the identity $e^{-\kappa s}e^{\kappa(b+s)}=e^{\kappa b}$ show that $A_e$ is constant even across events elsewhere in the network.
+\end{proof}
+
+\section{Recovering the edges and their incidence}
+
+We state the elementary spectral step explicitly. Its Vandermonde argument is classical; it is not claimed as a new mixture-identifiability theorem.
+
+\begin{lemma}[Local spectral uniqueness]\label{lem:spectrum}
+Let $\lambda_1,\ldots,\lambda_m$ be distinct real numbers. If
+$\sum_{i=1}^m c_i e^{\lambda_i t}=0$ throughout a nonempty open interval, then every $c_i=0$. Consequently two finite positive exponential sums that agree on an open interval have the same exponents and coefficients.
+\end{lemma}
+\begin{proof}
+Choose $m$ equally spaced points $t_j=a+(j+1)\delta$ inside the interval, with $\delta>0$. Put $x_i=e^{\lambda_i\delta}$ and $w_i=c_i e^{\lambda_i(a+\delta)}$. The equations become $\sum_i w_i x_i^j=0$ for $0\leq j<m$. The $x_i$ are distinct; the Vandermonde determinant is nonzero. Hence $w_i=0$ and $c_i=0$. To compare two sums, collect coefficients on the finite union of their exponent sets and apply the first statement.
+\end{proof}
+
+\begin{theorem}[Spectral interval recovery]\label{thm:interval}
+Consider any two finite families of records $(\kappa_e,A_e,b_e,d_e)$ with positive rates and amplitudes, nonempty edge intervals, and pairwise-distinct rates within each family. If their densities \eqref{eq:density} agree away from their endpoint sets, then the two families have the same records, up to permutation.
+\end{theorem}
+\begin{proof}
+Partition the real line using the finite union of both families' finite endpoints. On every open cell, each summand is either active throughout or absent throughout. Lemma~\ref{lem:spectrum} identifies the active rate set and its amplitude on that cell. Every edge is active on at least one cell, so its rate and amplitude occur in both families. Global rate separation means the same rate cannot label two different edges in either family. The union of cells on which that rate is active has the same lower and upper endpoint in both families. These endpoints are exactly $b_e$ and $d_e$, with an unbounded upper endpoint identifying $d_e=\infty$. Thus its complete record agrees.
+\end{proof}
+
+\begin{theorem}[Two-sample ancestral-network recovery]\label{thm:main}
+Within the separated constant-rate class of Section~2, the distribution of $T_h$ identifies $A_h$ up to an isomorphism fixing $h$, with its vertex ages, edge rates, and all binary inheritance probabilities and local pair-inheritance correlations. Its nontrivial blobs may have arbitrary level and size.
+\end{theorem}
+\begin{proof}
+The distribution determines the density on every event-free open interval. If two distributions agree, their continuously differentiable distribution functions have equal derivatives on all such intervals; equivalently their continuous densities agree there. Lemma~\ref{lem:visibility} and Theorem~\ref{thm:interval} recover every edge record.
+
+Create a vertex for each distinct finite endpoint age, together with the terminal vertex $h$ at time zero. A finite edge runs from its recovered older endpoint $d_e$ to its younger endpoint $b_e$ in the forward network. The root stem is the unique edge with an infinite upper endpoint. Distinct vertex ages make this gluing unambiguous. Retained unary population boundaries are kept. Therefore the recovered endpoint records reconstruct precisely $A_h$, rather than a collection of disconnected local models.
+
+For an edge with record $(\kappa,A,b,d)$, its uncoalesced diagonal mass at an endpoint time $t$ is the appropriate one-sided value
+\begin{equation}
+m_e(t)=\frac{A}{\kappa}e^{-\kappa t}.\label{eq:mass}
+\end{equation}
+At a hybrid vertex of age $t$, let $c$ be its younger child edge and $L,R$ its older parent edges. The child mass is positive. Define $u=m_L(t)/m_c(t)$ and $v=m_R(t)/m_c(t)$. The literal transition gives $u=q_{LL}$ and $v=q_{RR}$. Consequently
+\begin{equation}
+\boxed{\quad
+\gamma=\frac{1+u-v}{2},\qquad
+\rho=1-\frac{1-u-v}{2\gamma(1-\gamma)}.
+\quad}\label{eq:inverse}
+\end{equation}
+The denominator is nonzero. These formulas recover both parameters, including the independent and common inheritance endpoints. Interchanging the two parent labels replaces $\gamma$ with $1-\gamma$, as required by graph isomorphism.
+\end{proof}
+
+\paragraph{What the single-pair theorem does not label.}
+The theorem recovers all edges ancestral to $h$ and their internal incidence. It cannot name the exterior taxon attached at a unary boundary, infer branches not ancestral to $h$, or decide whether a unary population boundary is an unsampled speciation or an independently allowed demographic change. Those distinctions require extra observations or model restrictions. In the funnel examples of \cite{rhodes}, the whole funnel is ancestral to $h$, so its internal topology lies inside the reconstructed graph; matching its boundary to named exterior taxa is a separate issue.
+
+\begin{corollary}[All-leaf assembly]\label{cor:all}
+Suppose a full binary network satisfies the same age and global-rate separation assumptions. The collection of within-taxon pair-time laws $(T_h)_{h\in X}$ identifies its full leaf-labelled population network and its numerical parameters, within that class.
+\end{corollary}
+\begin{proof}
+Recover each $A_h$ by Theorem~\ref{thm:main}. Every original edge is ancestral to at least one leaf, so it occurs in at least one recovered graph. Equal rate labels identify exactly the copies of the same original edge across different $A_h$. Take their union, gluing common nonleaf endpoint ages and retaining the known leaf labels at age zero. Every original edge, vertex and hybrid parameter is then present. No assertion about the number of independent loci follows from this assembly.
+\end{proof}
+
+\section{An exact reconstruction procedure}
+
+The preceding proof gives a population-law reconstruction procedure. It uses the complete density, not estimated moments with an unstated precision guarantee.
+
+\begin{corollary}[Detection by the first three one-sided jets]\label{cor:jets}
+For a binary $A_h$, every positive vertex age is a failure of at least one of the matching conditions for the one-sided values of $f_h,f_h',f_h''$. Conversely, all three match away from vertex ages.
+\end{corollary}
+\begin{proof}
+Across a vertex all untouched edges have identical analytic contributions. The difference of the two analytic continuations therefore contains only its incident edges: at most three distinct exponents, each with a nonzero coefficient by Lemma~\ref{lem:visibility}. If all three jets matched, their coefficients would obey three homogeneous power-moment equations. The corresponding Vandermonde matrix is nonsingular. With one or two incident terms, its initial square submatrix suffices. Hence all coefficients would vanish, a contradiction. Between vertices the finite exponential sum is analytic.
+\end{proof}
+
+After locating event ages, recover the exponential spectrum separately on each open epoch. If an upper bound $W$ on the number of active edges is known, $2W+1$ exact equally spaced density values inside an epoch suffice for the classical finite moment/Prony step \cite{potts}. Indeed, write the values as $y_j=\sum_i w_i x_i^j$ with $w_i>0$ and $x_i=e^{-\kappa_i\delta}\in(0,1)$. The rank of the Hankel moment matrix gives the number of components; its annihilating polynomial has roots $x_i$, and a Vandermonde solve gives $w_i$. This is the standard constructive finite-moment argument. The accompanying \texttt{checks/spectral\_decoder.py} implements the exact algebraic stage using SymPy, and its checks use exact rational samples. It does not implement exact arithmetic for arbitrary real inputs.
+
+Convert each component to its rate and absolute amplitude, track its first and last epoch, glue the resulting endpoints, and apply \eqref{eq:inverse}. The comparison proof does not require a known bound $W$: two competing finite networks always have a finite union of rates. The finite-value description assumes the epoch locations and a component bound; it is not a claim that a predetermined finite set of time queries detects arbitrarily short unknown epochs.
+
+\section{Identification from finite linked sequence blocks}\label{sec:sequence}
+
+At each locus sample two gene copies from $h$, evolving under a common known Jukes--Cantor mutation rate $\mu>0$ per lineage. All sites in that locus share the same genealogy, with no within-locus recombination, and evolve conditionally independently given it. For the full pair-state kernel take a stationary uniform ancestral base distribution. The match probability used below is independent of the ancestral base even without that stationarity assumption. Different loci are independent for the statistical interpretation; the identifiability statement concerns their exact population distribution. Put $\nu=8\mu/3$.
+
+\begin{lemma}[Linked match moments]\label{lem:linked}
+For site $\ell$ let $I_\ell$ indicate that the two copies match and let
+$Y_\ell=(4I_\ell-1)/3$. For every $k\geq0$,
+\begin{equation}
+\E\!\left[\prod_{\ell=1}^kY_\ell\,\middle|\,T_h\right]
+=e^{-\nu kT_h},\qquad
+m_k:=\E\!\left[\prod_{\ell=1}^kY_\ell\right]
+=\E[e^{-\nu kT_h}].\label{eq:linked}
+\end{equation}
+Consequently a block law of length $L$ determines $m_0,\ldots,m_L$.
+\end{lemma}
+\begin{proof}
+For $z=e^{-\nu T_h}$, the stationary pair-state probabilities are $(1+3z)/16$ for each of the four equal-base pairs and $(1-z)/16$ for each of the twelve unequal pairs. Summing gives
+$\Pr(I_\ell=1\mid T_h)=(1+3z)/4$ and hence
+$\E[Y_\ell\mid T_h]=z$. Conditional independence gives the product identity, including the empty product for $k=0$. Integrating over $T_h$ gives the second equality. Taking a block marginal supplies any $k\leq L$.
+\end{proof}
+
+The relation between linked-site likelihoods and coalescent Laplace transforms is established background \cite{lohse}; it is not claimed as new. Compact-interval moment uniqueness is also classical \cite{hausdorff}. Finite-complexity identifiability through finitely many Laplace samples has precedents in demographic inference \cite{bhaskar}. The following bound is obtained from the actual endpoint structure of the network profiles in \eqref{eq:density}.
+
+\begin{lemma}[Finite determination of profile Laplace samples]\label{lem:finite}
+Let two finite positive edge profiles have at most $B$ edges each, including their infinite root stems, and positive rates. Their rate sets need not be known or disjoint. For a fixed $\nu>0$, agreement of their Laplace samples $m_k$ for $0\leq k<8B^2$ implies agreement for every integer $k\geq0$.
+\end{lemma}
+\begin{proof}
+An edge with record $(\kappa,A,b,d)$ contributes
+\begin{equation}
+\frac{A}{\kappa+\nu k}
+\left(e^{-(\kappa+\nu k)b}-e^{-(\kappa+\nu k)d}\right)\label{eq:laplace}
+\end{equation}
+to the sample; the term at $d=\infty$ is omitted. This follows by integrating its density component against $e^{-\nu kt}$. Write $\lambda=\kappa/\nu$, $x=e^{-\nu b}$, $a=(A/\nu)e^{-\kappa b}$, and, for finite $d$, $y=e^{-\nu d}$ and $c=(A/\nu)e^{-\kappa d}$. Thus the contribution is $(ax^k-cy^k)/(k+\lambda)$. For an infinite endpoint set $c=0$ and take an arbitrary node, say $y=1$.
+
+Let $M\leq2B$ be the total number of edges in the two compared profiles, counting edges separately even if they have the same rate. Absorb the sign of the second profile into its coefficients. The common denominator
+$D(k)=\prod_{j=1}^M(k+\lambda_j)$ is strictly positive for all $k\geq0$. Multiplying the sample difference by $D(k)$ gives $2M$ endpoint terms, each of the form
+\[
+c_i x_i^k\prod_{j\ne e(i)}(k+\lambda_j).
+\]
+Repeated nodes and rates, and zero endpoint coefficients, cause no difficulty. Each polynomial factor has degree $M-1$.
+
+Let $E$ be the forward shift, $(Eu)_k=u_{k+1}$. The filter $E-x$ maps $x^kp(k)$ to $x^{k+1}(p(k+1)-p(k))$ and lowers its polynomial degree. Thus $(E-x_i)^M$ annihilates the $i$th endpoint term. These filters commute. Their product annihilates the whole cleared sequence and is monic of order $R=2M^2\leq8B^2$. A sequence satisfying a monic forward recurrence of order $R$ is determined by its first $R$ values, by induction. The assumed zeros therefore force every cleared value to be zero. Division by $D(k)>0$ proves the claim. The empty-family case has zero sequence directly. The Lean draft derives the same filter identity for literal products of affine factors and constructs the cleared terms recursively; no recurrence is taken as an extra hypothesis.
+\end{proof}
+
+\begin{theorem}[Fixed-block sequence identifiability]\label{thm:sequence}
+Fix $B\geq1$ and a known mutation rate $\mu>0$. Within the separated constant-rate model of Section~2, restricted to ancestral graphs $A_h$ with at most $B$ population edges including the root stem, the exact two-copy sequence distribution for one linked block length
+\[
+L=8B^2-1
+\]
+identifies $A_h$, its event ages and rates, and both inheritance parameters at each hybrid, up to the same isomorphisms as Theorem~\ref{thm:main}. The corresponding collection of block laws over all labelled taxa identifies the full network as in Corollary~\ref{cor:all}, provided each ancestral graph obeys the bound.
+\end{theorem}
+\begin{proof}
+Equal block laws give $m_k=m_k'$ for $0\leq k\leq L$ by Lemma~\ref{lem:linked}. Lemma~\ref{lem:finite} extends equality to every $k\geq0$. These are the ordinary moments of $Z=e^{-\nu T_h}$ and $Z'=e^{-\nu T_h'}$ on $[0,1]$. The classical Hausdorff uniqueness argument applies: equal moments give equal integrals of polynomials; uniform polynomial approximation gives equal integrals of every continuous function on $[0,1]$; uniqueness of finite Borel measures gives equality of the two laws. The positive root-stem rate makes $T_h$ and $T_h'$ finite almost surely. Their transformed laws therefore have no atom at zero, and applying $z\mapsto-\log(z)/\nu$ recovers equal coalescence-time laws. Theorem~\ref{thm:main} and Corollary~\ref{cor:all} now give the asserted network recovery.
+\end{proof}
+
+Without a known bound on the number of edges, the collection of all finite linked-block laws still determines all the moments and hence the network. The fixed-block theorem makes the stronger finite observation statement when a bound is supplied. It does not provide an efficient numerical decoder from block probabilities, and the bound $8B^2-1$ is not asserted to be sharp. In particular, it is a bound on sites sharing one genealogy, not on the number of independent loci needed in practice.
+
+\begin{corollary}[One unknown global clock]\label{cor:clock}
+If the positive Jukes--Cantor rate is unknown but is a single common constant across all edges, sites and loci, the same fixed-block law identifies topology, inheritance probabilities and pair correlations. It identifies event ages and coalescent rates in mutation-time units: with $\nu=8\mu/3$, these are $\nu b_e$, $\nu d_e$ and $\kappa_e/\nu$. Only the common absolute time scale remains undetermined.
+\end{corollary}
+\begin{proof}
+Set $U=\nu T_h$. Multiplication of every event age by $\nu$ and division of every coalescent rate by $\nu$ preserve all survival factors and inheritance kernels, and preserve the separation assumptions. The density profile becomes $\sum_e(A_e/\nu)e^{-(\kappa_e/\nu)u}\ind_{\{\nu b_e<u<\nu d_e\}}$. Its clock contrast is $e^{-U}$, so Theorem~\ref{thm:sequence} applies with normalized $\nu=1$. The accompanying edge-rescaling identity proves directly that the endpoint samples agree. Conversely, multiplying all times by a common $c>0$ and dividing both mutation and coalescent rates by $c$ preserves the sequence law. Thus no absolute time unit is recovered. This statement permits one global unknown constant, not site-, locus- or lineage-specific clock variation.
+\end{proof}
+
+For estimation from $m$ independent loci, maintain the successive products of $Y_1,\ldots,Y_L$ within each locus and average each prefix across loci. This computes all $L$ empirical moments in $O(mL)$ arithmetic operations and $O(L)$ memory, without a table of all nucleotide patterns. Each product has absolute value at most one, so the estimates are unbiased. The standard Hoeffding inequality and a union bound \cite{hoeffding} give
+\[
+\Pr\!\left(\max_{1\leq k\leq L}|\widehat m_k-m_k|>\varepsilon\right)
+\leq 2L\exp(-m\varepsilon^2/2).
+\]
+This is a standard bounded-moment estimation guarantee, not a new concentration theorem or a network-reconstruction guarantee. Nearly equal rates, short edges and tiny component weights can make distinguishing laws arbitrarily difficult. Unlinked sites with a fresh genealogy at every site do not provide the higher moments through this product argument.
+
+\section{Verification, formal scope and remaining problems}
+
+The proof draft explicitly encodes uncoalesced ordered-pair states, exponential killing, actual tree and hybrid routing kernels, finite transport, positivity at every active edge, unchanged-edge diagonals, absolute edge amplitudes, spectral uniqueness, interval recovery and the inheritance inverse. Its integrated recovery statement takes chronological edge-history certificates built from those literal operations and derives the spectral density; it does not assume a free spectral representation. Translating an external graph representation into these histories is the chronological construction in Section~2, not an implemented graph parser. The sequence extension formalizes the sixteen-cell Jukes--Cantor pair kernel, its match marginal, finite linked-product expectation, score bound, literal endpoint fractions, denominator clearing, filter annihilation, zero propagation and finite-to-all-sample determination for the actual edge records. The main statements and their exact scope are mapped to declarations in \texttt{COVERAGE.md}.
+
+Continuous probability-space construction and the interpretation of the finite event recurrence as the NMSC use the standard coalescent model; no complete measure-theoretic NMSC implementation is claimed. Equality of exact genealogy laws gives equality of continuous epoch densities by standard differentiation. For the sequence theorem, integration of the finite conditional identity, elementary exponential integration in \eqref{eq:laplace}, and Hausdorff measure uniqueness are the standard handwritten interfaces proved or cited above; they are not presented as compiled Lean measure-theory statements. The finite recurrence and the actual edge-to-endpoint normalization are fully supplied as source proofs.
+
+Independent exact checks construct event DAGs and enumerate the labelled-pair transitions, then recover each local spectrum by a separate Prony calculation. Across 12 networks these checks cover 72 epochs, 370 pair-state transitions, 30 hybrid inversions and 102 reconstructed edge intervals. A further 180 rational parameter cases check \eqref{eq:inverse}, including $\rho=0,1$. They support, but do not replace, the arguments for arbitrary finite networks.
+
+The sequence checks enumerate 1,275 linked match patterns, verify 40 conditional and eight mixed moments, and construct six actual piecewise-constant population-chain profiles. Independent flat endpoint expansion verifies 288 denominator-clearing samples and six complete forward annihilators, of order up to 72, including shared rates and nodes. These checks use exact rational arithmetic and include a zero-coefficient root endpoint.
+
+All Lean files are source-reviewed drafts. Lean compilation, kernel replay, executable axiom auditing, Comparator/NanoDa and external Palomar submission have not been run. The Challenge has independent model definitions and matching target statements. Its intentional holes do not occur in the implementation or Solution.
+
+The main unresolved directions are equal or time-varying population rates, simultaneous events and zero-duration hybrid edges; recovery from finite sequences with unknown mutation-rate variation; and stable inference when rates nearly coincide or some visible amplitudes are tiny. The latter issue is substantial: a positive spectral component can have arbitrarily small weight. The theorem proves exact identifiability within the stated class, not a uniform practical sample bound or unrestricted network identifiability.
+
+\begin{thebibliography}{99}
+\bibitem{rhodes} J.~A.~Rhodes, H.~Ba\~nos, J.~Xu and C.~An\'e.
+Identifying circular orders for blobs in phylogenetic networks.
+\emph{Advances in Applied Mathematics} (2025).
+\href{https://doi.org/10.1016/j.aam.2024.102804}{doi:10.1016/j.aam.2024.102804}.
+\bibitem{yu} Y.~Yu, J.~H.~Degnan and L.~Nakhleh.
+The probability of a gene tree topology within a phylogenetic network with applications to hybridization detection.
+\emph{PLoS Genetics} 8, e1002660 (2012).
+\href{https://doi.org/10.1371/journal.pgen.1002660}{doi:10.1371/journal.pgen.1002660}.
+\bibitem{zhu} S.~Zhu and J.~H.~Degnan.
+Displayed trees do not determine distinguishability under the network multispecies coalescent.
+\emph{Systematic Biology} 66, 283--298 (2017).
+\href{https://doi.org/10.1093/sysbio/syw097}{doi:10.1093/sysbio/syw097}.
+\bibitem{yang} Z.~Yang and T.~Flouri.
+Estimation of cross-species introgression rates using genomic data despite model unidentifiability.
+\emph{Molecular Biology and Evolution} 39, msac083 (2022).
+\href{https://doi.org/10.1093/molbev/msac083}{doi:10.1093/molbev/msac083}.
+\bibitem{fogg} J.~Fogg, E.~S.~Allman and C.~An\'e.
+PhyloCoalSimulations: a simulator for network multispecies coalescent models, including a new extension for the inheritance of gene flow.
+\emph{Systematic Biology} 72, 1171--1179 (2023).
+\href{https://doi.org/10.1093/sysbio/syad030}{doi:10.1093/sysbio/syad030}.
+\bibitem{mazet} O.~Mazet, W.~Rodr\'iguez, S.~Grusea, S.~Boitard and L.~Chikhi.
+On the importance of being structured: instantaneous coalescence rates and human evolution---lessons for ancestral population size inference?
+\emph{Heredity} 116, 362--371 (2016).
+\href{https://doi.org/10.1038/hdy.2015.104}{doi:10.1038/hdy.2015.104}.
+\bibitem{rodriguez} W.~Rodr\'iguez et al.
+The IICR and the non-stationary structured coalescent: towards demographic inference with arbitrary changes in population structure.
+\emph{Heredity} 121, 663--678 (2018).
+\href{https://doi.org/10.1038/s41437-018-0148-0}{doi:10.1038/s41437-018-0148-0}.
+\bibitem{potts} D.~Potts and M.~Tasche.
+Parameter estimation for nonincreasing exponential sums by Prony-like methods.
+\emph{Linear Algebra and its Applications} 439, 1024--1039 (2013).
+\href{https://doi.org/10.1016/j.laa.2012.10.036}{doi:10.1016/j.laa.2012.10.036}.
+\bibitem{lohse} K.~Lohse, R.~J.~Harrison and N.~H.~Barton.
+A general method for calculating likelihoods under the coalescent process.
+\emph{Genetics} 189, 977--987 (2011).
+\href{https://doi.org/10.1534/genetics.111.129569}{doi:10.1534/genetics.111.129569}.
+\bibitem{bhaskar} A.~Bhaskar and Y.~S.~Song.
+Descartes' rule of signs and the identifiability of population demographic models from genomic variation data.
+\emph{Annals of Statistics} 42, 2469--2493 (2014).
+\href{https://doi.org/10.1214/14-AOS1264}{doi:10.1214/14-AOS1264}.
+\bibitem{hausdorff} F.~Hausdorff.
+Summationsmethoden und Momentfolgen. I.
+\emph{Mathematische Zeitschrift} 9, 74--109 (1921).
+\href{https://doi.org/10.1007/BF01378337}{doi:10.1007/BF01378337}.
+\bibitem{hoeffding} W.~Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58, 13--30 (1963).
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}
