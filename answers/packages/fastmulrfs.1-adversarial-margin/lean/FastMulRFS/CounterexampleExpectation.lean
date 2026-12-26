@@ -43,7 +43,7 @@ theorem slice_score_marginals (μ : FamilyLaw Ω) (P : Ω → Prop)
     intro x
     by_cases hx : P x
     · rw [score_as_split_sum A (obs x) R (hvalid x hx)]
-      simp only [indicator,hx,true_and,ite_true,one_mul,mul_one,Finset.mul_sum]
+      simp only [indicator,hx,true_and,ite_true,mul_one,Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro s _
       by_cases hs : s ∈ (obs x).splits <;> simp [hs]
@@ -90,7 +90,8 @@ theorem slice_difference (μ : FamilyLaw Ω) (P : Ω → Prop)
   rw [← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro x _
-  by_cases hx : P x <;> simp [indicator,hx,scoreDifference,Int.cast_sub] <;> ring
+  by_cases hx : P x <;> simp [indicator,hx,scoreDifference,Int.cast_sub]
+  ring
 
 /-- Partition the partial-family contribution by the actual retained
 species set. Exchangeability is used only within each such class. Formal part of `lem:yhk`. -/
@@ -103,7 +104,7 @@ theorem partial_exchangeable_cancellation (μ : FamilyLaw Ω) (P : Ω → Prop)
         sliceMarginal μ (fun x => P x ∧ present x = R) obs s = κ) :
     (∑ x, μ.mass x*(if P x then (scoreDifference (obs x) : ℝ) else 0)) = 0 := by
   classical
-  letI (R : Finset Taxon) (x : Ω) : Decidable (P x ∧ present x = R) :=
+  let decideSlice (R : Finset Taxon) (x : Ω) : Decidable (P x ∧ present x = R) :=
     Classical.propDecidable _
   have hs : ∀ R : Finset Taxon,
       (∑ x, μ.mass x*(if P x ∧ present x = R then
@@ -179,7 +180,7 @@ theorem full_six_expectation (μ : FamilyLaw Ω) (P : Ω → Prop)
       μ.mass x*indicator (P x ∧ splitThree ∈ (obs x).splits) := by
     intro x
     by_cases hx : P x
-    · rw [if_pos hx,full_six_score_difference (obs x) (hvalid x hx)]
+    · rw [ite_eq_left hx,full_six_score_difference (obs x) (hvalid x hx)]
       simp [indicator,hx,mul_sub]
     · simp [indicator,hx]
   simp_rw [hp]

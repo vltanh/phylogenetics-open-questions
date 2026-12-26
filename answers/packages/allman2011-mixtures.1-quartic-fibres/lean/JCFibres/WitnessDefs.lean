@@ -1,8 +1,7 @@
 import JCFibres.Defs
 
-namespace JCFibres
-
 noncomputable section
+namespace JCFibres
 
 def sample : Params := ⟨1/20,1/30,1/40,2/5,1/60,1/300,1/12,1/6,1/40,3/10,2/5⟩
 def sampleObs : Obs := observe sample

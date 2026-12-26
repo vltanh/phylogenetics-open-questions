@@ -1,0 +1,6 @@
+# Source and prior work for `pip.5`
+
+- The final paragraph of Section 5, p. 1165, asks for a prior on the tree-wide insertion mean measure. Section 2.2 and Theorem 1 give the original measure, with length-proportional edge intensity and root mass equal to insertion rate over deletion rate. Section 3, pp. 1162–1163, and Supplemental Section 2 provide the ordered-alignment likelihood and single-column pruning. The Cox model uses the same order convention and single-character propagation model. [Bouchard-Côté and Jordan (2013)](https://doi.org/10.1073/pnas.1220450110)
+- Use the corrected product of child sums and the negative sign in the Poisson exponent from Section 4, p. 2, of the author's errata. [Author's errata](https://www.stat.ubc.ca/~bouchard/pub/errata.pdf)
+- GeoPIP on pp. 700–702 uses a geometric segment count and categorical pairs of insertion and deletion rates. Conditional on the category it uses ordinary PIP, with a common rate across the tree within the segment. The gamma prior assigns a vector of branch rates to each block. [Zhai and Bouchard-Côté (2017)](https://doi.org/10.1093/sysbio/syx033)
+- ARPIP Appendix S1 uses ordinary PIP source weights. Its ancestral reconstruction addresses a different inference target. [Jowkar et al. (2023)](https://doi.org/10.1093/sysbio/syac050)

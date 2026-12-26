@@ -1,34 +1,9 @@
-# Palomar handoff — not externally submitted
+# Local verification
 
-**Mathematical status:** Partial for `app-spam.1`, exact finite-model theorems proved on paper.
-**Formal status:** 23 matching, source-reviewed, **uncompiled** Lean draft targets. No kernel verification or external Palomar submission has taken place.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-- Project: `app-spam.1-joint-evidence/lean`.
-- Canonical sources: `SpacedBayes/Defs.lean`, `SpacedBayes/Main.lean`.
-- Independent challenge: `palomar/SpacedBayes/Challenge.lean`.
-- Independent solution: `palomar/SpacedBayes/Solution.lean`.
-- Comparator: `palomar/SpacedBayes/comparator.json`.
-- Metadata: `palomar/SpacedBayes/formalization.yaml` (official v0.4 schema).
-- Pin: Lean/Mathlib `v4.37.0-rc1`, explicit `lake-manifest.json`.
-- Axiom-audit text: `scripts/Audit.lean`; not executed.
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-Run the completed finite tests and static synchronization first:
+- `lean/palomar/SpacedBayes/comparator.json`
 
-```sh
-python3 checks/verify.py
-python3 lean/scripts/sync_targets.py --check
-python3 checks/check_metadata.py
-python3 checks/build_submission.py
-```
-
-Recipient's **unexecuted** formal checks:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-# Invoke Comparator / NanoDa with palomar/SpacedBayes/comparator.json
-```
-
-The submission ZIP contains the paper, complete Lean source and independent Challenge/Solution, executable, checks, prior-source audit, and metadata. SHA-256 manifest and archive digest detect changed bytes. Neither successful elaboration nor Comparator/NanoDa acceptance is claimed. No independent human review is claimed.
+Lean treats finite rational probabilities. Given equal slot marginals and a fixed label histogram, exchangeable_labels derives the conditional test-label law. Theorems rank_identity, rank_coverage and exchangeable_coverage prove the resulting miss bound. The library treats fitted risk, posterior calibration, histogram factorization and the strict example. The paper explains the symmetry under conditioning, the multinomial counting factor and the interpretation of sequence summaries. The executable is tested separately.

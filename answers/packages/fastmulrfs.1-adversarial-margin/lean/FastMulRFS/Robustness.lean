@@ -26,14 +26,14 @@ theorem full_pointwise (A B : Finset β) (hcard : A.card = B.card)
   classical
   by_cases hw : FullWitness A o
   · have hc := full_witness_compatible A o hw
-    simp only [indicator,if_pos hw,if_neg (not_not.mpr hc),sub_zero,mul_one]
+    simp only [indicator,ite_eq_left hw,ite_eq_right (not_not.mpr hc),sub_zero,mul_one]
     exact le_of_eq (full_witness_gap A B o hw).symm
   · by_cases hc : Compatible A o
     · simpa [indicator,hw,hc] using compatible_gap_nonneg A B o hc
     · have hg := score_gain_le A B o
       rw [← sdiff_card_eq_of_card_eq A B hcard] at hg
       have hgr : (score B o : ℝ) ≤ score A o + (A \ B).card := by exact_mod_cast hg
-      simp only [indicator,if_neg hw,if_pos hc,not_false_eq_true,if_true]
+      simp only [indicator,ite_eq_right hw,ite_eq_left hc]
       linarith
 
 /-- Exact weighted profile certificate; there is no factor depending on species count. Formal part of `thm:full`. -/
@@ -75,8 +75,8 @@ theorem split_pointwise (A B : Finset β) (hcard : A.card = B.card)
   · have hg := score_gain_le A B o
     rw [← sdiff_card_eq_of_card_eq A B hcard] at hg
     have hgr : (score B o : ℝ) ≤ score A o + (A \ B).card := by exact_mod_cast hg
-    simp only [SplitWitness,hc,and_false,false_and,indicator,if_false,not_false_eq_true,
-      if_true,Finset.sum_const_zero,mul_one,zero_sub]
+    simp only [SplitWitness,hc,and_false,false_and,indicator,ite_false,not_false_eq_true,
+      ite_true,Finset.sum_const_zero,mul_one,zero_sub]
     linarith
 
 /-- Formal part of `thm:split`. -/

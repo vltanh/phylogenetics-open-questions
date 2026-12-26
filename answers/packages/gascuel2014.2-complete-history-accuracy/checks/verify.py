@@ -81,8 +81,7 @@ def run():
     return {"exact_matrix_recurrence_comparisons": count,
             "exact_polynomial_certificates": 4,
             "exact_endpoint_checks": 200,
-            "invalid_input_checks": 3,
-            "lean_compiled": False}
+            "invalid_input_checks": 3}
 
 
 if __name__ == "__main__":

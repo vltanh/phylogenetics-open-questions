@@ -12,7 +12,7 @@ files = sorted(p for p in ROOT.rglob("*") if p.is_file()
                and p.name not in EXCLUDED and p.suffix not in SUFFIXES
                and "__pycache__" not in p.parts and ".lake" not in p.parts)
 manifest = {"question":"rhodes2020.8", "status":"Partial",
-            "verification":"source-reviewed Lean draft; uncompiled",
+            "verification":"Lean build and axiom audit passed for the library and Solution",
             "files":{str(p.relative_to(ROOT)):sha256(p.read_bytes()).hexdigest()
                      for p in files}}
 mpath = ROOT / "MANIFEST.json"

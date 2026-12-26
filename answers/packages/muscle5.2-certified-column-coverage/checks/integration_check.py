@@ -48,4 +48,17 @@ with tempfile.TemporaryDirectory(prefix="muscle-review-") as td:
     assert report["certificate"] is None
     assert report["replicates"] == 28
     assert report["distinct_columns"] == 3
-print("Independent acceptance, frozen-batch, cache, budget and old-EFA checks passed.")
+    mutating = p / "mutating-muscle.py"
+    mutating.write_text(fake.read_text() +
+                       "i=pathlib.Path(a[a.index('-align')+1])\n"
+                       "i.write_text(i.read_text()+'\\n')\n")
+    mutating.chmod(0o755)
+    cmd = [str(mutating) if arg == str(fake) else arg for arg in common]
+    result = subprocess.run(cmd + ["--outdir", str(p / "changed-input")],
+                            text=True, capture_output=True)
+    assert result.returncode == 2
+    report = json.loads((p / "changed-input/report.json").read_text())
+    assert report["status"] == "failed"
+    assert report["certificate"] is None
+    assert "Canonical input changed" in report["error"]
+print("Independent acceptance, frozen-batch, cache, budget, old-EFA and file-integrity checks passed.")

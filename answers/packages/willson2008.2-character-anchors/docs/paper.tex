@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Character certificates for terminal hybrid parents}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Under Willson's Simple Homoplasy Model, a character observed at just one base vertex identifies an originating mutation at a leaf. A character observed at just a hybrid leaf and one other sampled vertex identifies a parent of the leaf up to a normal path. When both parents are sampled, such characters identify the parent labels. More generally, two characters with distinct sole carriers in a complete candidate parent pool certify a hybrid and both parents. Given a fixed backbone, explicit local tests enumerate exactly the legal terminal attachments. An ambiguity example shows why normal-path anchors alone cannot distinguish a hidden parent.
+\end{abstract}
+
+\section{Source and assumptions}
+Willson~\cite[\S5, p.~348]{willson} asks for another way to recognize a hybrid vertex $x$ and its two parents $p,q$ in the base set. The criterion in Lemmas~4.14--4.15 is used in the reconstruction induction of Theorem~4.1. It requires a unique pair of genomes covering the terminal hybrid genome, an additional genome-noncontainment condition, and hypotheses (A5)--(A8) on hybrid separation, losses and pseudocycles. We use individual character-support sets to certify the terminal step with different observational hypotheses. Related reconstruction methods based on accumulation~\cite{baroni} or weighted distances~\cite{dist} use different inputs or transmission rules.
+
+Let $N$ be a finite rooted directed acyclic graph without redundant arcs, and let $X$ be a base set containing the root, leaves and outdegree-one vertices. Normal means that every vertex has a path to $X$ on which every vertex after the start has indegree one. The path may be trivial. A normal vertex has indegree at most one, and a hybrid has indegree at least two. Write $M(v)$ for the mutated binary characters at $v$, and $O(v)$ for those that originate there. We use Willson's axioms (SH1)--(SH5). In particular, a character originates at most once, is inherited by each normal child, and is passed to a hybrid child if it originates at one of that child's parents. A character gained at a hybrid either originates there or is present in an immediate parent. The root has no mutated characters. Only where stated do we require (A4), positivity of $O(v)$ at every nonroot normal vertex, or (A3), indegree two for hybrids.
+
+For each character $i$ define its observed support $S(i)=\{v\in X:i\in M(v)\}$. The private characters of $x$ have $S(i)=\{x\}$. A character observed at exactly $x$ and $a$ will be called a pair-support character.
+
+\section{Private and pair-support characters}
+If a vertex carries $i$, some path from the origin of $i$ to the vertex carries it at every step: trace an immediate carrier backwards using (SH4)--(SH5). An originating mutation is carried by every child, including hybrid children, by (SH4) and (SH5c). It then survives down every normal path from such a child. If two children of the origin have normal paths to sampled endpoints, those endpoints are distinct. Indeed, tracing back from a common endpoint along its unique normal parents would force one path to pass through the other child, producing a redundant arc from the origin. This is Willson's Lemma~3.3.
+
+\begin{theorem}\label{thm:private}
+A private character of $x$ originates at $x$, and $x$ is a leaf. Conversely, the mutations originating at a leaf are exactly its private characters.
+\end{theorem}
+\begin{proof}
+An observed origin of a private character must be $x$ itself. An unobserved origin has at least two children by the base-set property. Each child carries the character and has a normal path to a different sampled endpoint, contradicting privacy. If $x$ has any child, that child and its normal path give a sampled carrier strictly below $x$, again a contradiction. Conversely any mutation originating at a leaf can only be carried by the leaf itself.
+\end{proof}
+
+For $|X|\geq3$, Willson's stem $d(x)=\bigcap_{a,b}d(x;a,b)$ is precisely this private set. Thus it equals $O(x)$ at each leaf and vanishes at every observed internal vertex under the stated assumptions. In particular, when (A4) holds, a known nonroot leaf with an empty private set is hybrid.
+
+\begin{theorem}\label{thm:anchors}
+Let $x$ be a hybrid leaf. If $S(i)=\{x,a\}$ for $a\ne x$, then the origin $u$ of $i$ is a parent of $x$ and has a normal path to $a$. The distinct labels $a$ identified by pair-support characters correspond to distinct parents. If every parent of $x$ belongs to $X$, the parent identified by this support is $a$ itself.
+\end{theorem}
+\begin{proof}
+The origin cannot be $x$, since the other carrier $a$ is observed and $x$ is terminal. Suppose first that the origin $u$ is observed, so $u=a$. There is a path of carriers from $a$ to $x$. Any internal vertex on that path has a normal path to an observed carrier. Such a path cannot end at $a$, which is a strict ancestor of the internal vertex, or at $x$, which is hybrid. This contradiction shows that $a$ is a parent.
+
+Suppose now that $u\notin X$. Its normal path to a sampled carrier cannot end at the hybrid $x$, so it ends at $a$. Let $c$ be its first child on that path. There is a second child $d$, since $u$ is outside the base set. The originating mutation passes to $d$ and then along a normal path to an observed vertex. The two endpoints are different by Lemma~3.3, so this new endpoint is $x$. As no positive-length normal path ends at a hybrid vertex, $d=x$. This proves the claim.
+
+Any two mutations originating at the same $u$ are both carried along every normal path from $u$, including to $a$. Thus distinct support labels $a$ cannot use the same parent origin. If all parents are sampled, only the first case is possible.
+\end{proof}
+
+In particular, a known leaf with an empty private set and two distinct pair-support labels has both parents recognized whenever its parents are sampled and (A3)--(A4) hold. If a sampled parent has $x$ as its only child and has a nonempty origin set, each of its originating mutations has pair support $\{p,x\}$. This recovers the two parents in the terminal sole-child situation used by Willson, even when other sampled vertices have private characters. Parental loss, separation of hybrid events, and the absence of pseudocycles are unnecessary for this certificate.
+
+\section{Candidate pools and exact attachments}
+Now let $x$ be a known nonroot leaf and let $Y\subseteq X\setminus\{x\}$ be any supplied pool containing all its actual parents. Let $Q$ be the private character set at $x$ and $I=M(x)\setminus Q$. Require (A3)--(A4) in this section. If $x$ has one parent $p$, then $Q\ne\varnothing$ and $M(p)=I$. If $x$ is hybrid, its parents cover $I$, meaning $I\subseteq M(p)\cup M(q)$. These are necessary tests using only the observed table.
+
+\begin{theorem}\label{thm:pool}
+For $i\in I$, if $S(i)\cap Y=\{p\}$ then $p$ is an actual parent. In particular two such characters with distinct sole pool carriers identify a hybrid and its two parents, with no private-character condition. More generally, if the necessary single-parent list is empty and the necessary pair-cover list contains exactly one pair, it identifies the hybrid and its parents.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:private}, $i$ originated outside $x$ since it is present at another observed vertex. It must be inherited from an immediate parent. The only possible one in the pool is $p$. Two distinct forced parents imply a hybrid with exactly those parents by (A3). The true parent configuration is in at least one of the necessary lists by (SH4)--(SH5), proving the last claim.
+\end{proof}
+
+As an example, take root children $p,q,s$ and two hybrid leaves with parent pairs $\{p,q\}$ and $\{p,s\}$. Put distinct markers at $p,q,s$ and transmit both parental markers to each hybrid. Take the pool $\{p,q,s\}$. The character from $p$ is shared between both hybrids but forces $p$ at either leaf. This illustrates that the pool test permits multiple hybrid children per parent and full inheritance. The argument also applies to a positive hybrid leaf.
+
+The necessary lists become exact with a known backbone. Suppose all vertices except the new leaf $x$ form a given normal backbone satisfying (SH1)--(SH5) and (A3)--(A4), with sampled set $X_0$. Parents are to be chosen in $Y\subseteq X_0$. If only backbone genomes on $X_0$ are supplied, Willson's Theorem~3.1 recovers the other genomes. Calculate the origins from
+\[
+ O(v)=M(v)\setminus\bigcup_{u:(u,v)\text{ an arc}}M(u).
+\]
+Every character carried anywhere in the backbone is observed in $X_0$ by the normal-path property. Hence the private characters of the new leaf, computed against $X_0$, are absent from the entire backbone.
+
+\begin{theorem}\label{thm:attachment}
+A single-parent attachment at $p\in Y$ is legal precisely when $Q\ne\varnothing$ and $M(p)=I$. A two-parent attachment at distinct $p,q\in Y$ is legal precisely when
+\[
+ I\subseteq M(p)\cup M(q),\qquad
+ O(p)\cup O(q)\subseteq M(x),\qquad
+ p,q\text{ are incomparable by backbone ancestry}.
+\]
+Thus the exact list and any uniquely determined attachment are computable in polynomial time.
+\end{theorem}
+\begin{proof}
+The single-parent conditions are (SH4) and (A4). The first two conditions for a pair are exactly the coverage and immediate inheritance requirements in (SH5). Incomparability is necessary to avoid a redundant arc into $x$. For sufficiency set $O(x)=Q$. These are genuinely new mutations. For a pair, use inherited sets $M(x)\cap M(p)$ and $M(x)\cap M(q)$. The conditions imply all parts of (SH5); for a single parent use (SH4). The new leaf changes no other ancestry or genome, and all old vertices retain their normal paths to sampled vertices. Any newly required unary sample was already in $Y$. This proves legality. Given the backbone reachability relation, the two lists can be tested by $O(|Y|^2|C|)$ character comparisons, where $C$ is the binary character set.
+\end{proof}
+
+\section{An ambiguity with a hidden parent}
+The sampled-parent qualifier in Theorem~\ref{thm:anchors} is essential. Use observed set $X=\{r,s,p,q,w,x,y\}$ and one hidden vertex $u$. In both networks use arcs
+\[
+ r\to s,\quad s\to u,q,w,\quad u\to p,\quad q\to x,\quad w\to y.
+\]
+In the first add $p\to x,\ u\to y$. In the second add $u\to x,\ p\to y$. The same observed genomes in both are
+\[
+\begin{array}{c|ccccccc}
+v&r&s&p&q&w&x&y\\ \hline
+M(v)&\varnothing&\rho&\rho\alpha\delta&\rho\beta&\rho\gamma&\alpha\beta&\delta\gamma.
+\end{array}
+\]
+Here juxtaposition denotes a set. The origins of $\rho,\beta,\gamma$ are $s,q,w$. In the first network $\delta$ originates at $u$ and $\alpha$ at $p$, and in the second the two are exchanged. Each hybrid inherits the immediate origins of both parents and loses $\rho$. The hidden vertex $u$ has a normal path to $p$. Both networks satisfy (A1)--(A5), (A7) and (A8). For (A8), place $u,w$ earlier than $p,q$ in the first and $u,q$ earlier than $p,w$ in the second, assigning the co-parents of each hybrid the same time and giving the hybrids later times. Condition (A6) fails at the hybrid whose parent is $p$, because $u$'s other child is hybrid.
+
+The leaf $x$ has pair-support labels $p,q$ in both networks. Its true parent pair is $\{p,q\}$ in the first and $\{u,q\}$ in the second. Thus the raw table identifies the normal-path anchor $p$ but cannot certify that the path starts there. Detection when terminal status or parental sampling is unknown, and a full reconstruction theorem with these weaker hypotheses, remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{willson} S.~J.~Willson. Reconstruction of certain phylogenetic networks from the genomes at their leaves. \emph{J. Theor. Biol.} 252(2), 338--349, 2008. \href{https://doi.org/10.1016/j.jtbi.2008.02.015}{Journal}.
+\bibitem{baroni} M.~Baroni and M.~Steel. Accumulation Phylogenies. \emph{Ann. Comb.} 10, 19--30, 2006. \href{https://doi.org/10.1007/s00026-006-0271-0}{Journal}.
+\bibitem{dist} S.~J.~Willson. Reconstruction of some hybrid phylogenetic networks with homoplasies from distances. \emph{Bull. Math. Biol.} 69, 2561--2590, 2007. \href{https://doi.org/10.1007/s11538-007-9232-y}{Journal}.
+\end{thebibliography}
+\paragraph{Attribution.} Stephen J. Willson posed the question and gave the Simple Homoplasy Model. The-Anh Vu-Le directed this work. OpenAI Codex drafted the proofs, implementation, checks and formal statements. The cited authors have not endorsed this draft.
+\end{document}

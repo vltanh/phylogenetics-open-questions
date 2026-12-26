@@ -1,9 +1,10 @@
 import PPMSubset.ProfileDefs
 
 open scoped BigOperators
+open Classical
 namespace PPMSubset.Profile
 noncomputable section
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 
 variable {α β γ σ : Type*} [Fintype α] [Fintype β] [Fintype γ]
   [DecidableEq α] [DecidableEq β] [DecidableEq γ]
@@ -65,7 +66,7 @@ theorem localSC_edge (f : Option α → σ → ℚ) (p : α → Option α)
   have ht : f (some x) s ≤ ∑ y, if p y = p x then f (some y) s else 0 := by
     calc
       _ = (if p x = p x then f (some x) s else 0) := by simp
-      _ ≤ _ := Finset.single_le_sum (by
+      _ ≤ _ := Finset.single_le_sum (f := fun y => if p y = p x then f (some y) s else 0) (by
         intro y hy
         split_ifs <;> first | exact hn y s | exact le_rfl) (Finset.mem_univ x)
   exact ht.trans (h (p x) s)
@@ -122,7 +123,7 @@ theorem assemble_top_reaches (f : α → Option α) (g : β → Option β)
     Cyclic.Reaches (assemble f g) (embedTop z) := by
   induction h with
   | root => exact Cyclic.Reaches.root
-  | step a h ih => exact Cyclic.Reaches.step (.inl a) ih
+  | step a h ih => exact Cyclic.Reaches.step (p := assemble f g) (Sum.inl a) ih
 
 theorem assemble_rooted (f : α → Option α) (g : β → Option β)
     (hf : RootedMap f) (hg : RootedMap g) : RootedMap (assemble f g) := by
@@ -137,8 +138,8 @@ theorem assemble_rooted (f : α → Option α) (g : β → Option β)
     induction hz with
     | root => exact ht
     | step b h ih =>
-      apply Cyclic.Reaches.step (.inr b)
-      simpa only [assemble] using ih
+      apply Cyclic.Reaches.step (p := assemble f g) (Sum.inr b)
+      cases he : g b <;> simp [assemble, he] at ih ⊢ <;> exact ih
   intro x
   cases x with
   | inl a => exact assemble_top_reaches f g (some a) (hf a)

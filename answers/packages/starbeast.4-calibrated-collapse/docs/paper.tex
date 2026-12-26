@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Pairwise species evidence in a collapse-tree coalescent analysis}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A species-delimitation prior elicited from morphology and geography is a
+distribution on partitions of individuals. A collapse-tree prior already
+induces a different partition distribution. The labelled partition law in the DISSECT supplement gives the induced
+mass for uniform tip order and independent identically distributed gap
+heights. The ratio of the prescribed partition probability to this mass
+replaces the partition prior in a joint multilocus coalescent analysis.
+The correction preserves the conditional state law and the chosen
+hyperprior. The correction is
+explicit even at a positive collapse threshold, where ordinary divergence
+heights can also fall below the threshold.
+\end{abstract}
+
+\section{Question and model}
+
+Heled and Drummond~\cite[p.~579]{heled} ask for Bayesian estimation of
+species assignment and count together with the species tree, divergence
+times and population sizes, using pairwise same-species probabilities from
+morphology and geography. DISSECT~\cite[Sec.~2]{dissect} and
+STACEY~\cite[Sec.~1.2]{stacey} sample a time tree on minimal clusters,
+with singleton individuals as the most flexible choice. A small height
+threshold turns each sampled tree into a partition. The multispecies
+coalescent uses this tree to relate the locus genealogies. Input minimal
+clusters can be merged, so departures from an original input group require
+using individual tips or otherwise refining that group.
+
+We use the conditional gap construction described in
+DISSECT~\cite[Eqs.~(1)--(2), Fig.~2]{dissect}, related to the
+birth--death point process in Gernhard~\cite[Thm.~2.5]{gernhard}.
+There are $n\ge 1$ extant individuals. A parameter $\theta$ determines a
+continuous height distribution $F_\theta$ and $\varepsilon>0$ is fixed.
+Choose a permutation of the $n$ individuals uniformly, independently of
+$n-1$ independent heights with law $F_\theta$. The heights are gaps in the
+ordered tip list. Recursively split at the greatest gap to obtain an
+ultrametric rooted tree, with leaves at height zero. Equal heights
+have probability zero. The partition $C$ consists of consecutive runs
+between gaps larger than $\varepsilon$. Equivalently, two individuals
+share a block exactly when the height of their common ancestor is at most
+$\varepsilon$. This equivalence holds because the height of their common
+ancestor is the largest intervening gap, by the recursive construction.
+
+Write $q_\theta=F_\theta(\varepsilon)$ and assume $0<q_\theta<1$ on
+the hyperprior support. In the DISSECT mixture of weight $\omega$ on the
+uniform spike in $[0,\varepsilon]$ and weight $1-\omega$ on a
+conditional reconstructed birth--death height with origin $t>\varepsilon$,
+use $q_\theta=\omega+(1-\omega)F_{\rm BD}(\varepsilon\mid t,\lambda,\mu)$.
+The second term accounts for birth--death nodes below the threshold.
+A proper hyperprior must have support where $0<q_\theta<1$. If $t\leq
+\varepsilon$, the birth--death heights are at most $\varepsilon$ and all
+tips are in the same block. Thus the unrestricted origin distribution in
+DISSECT Eq.~(6) can need restriction to $t>\varepsilon$ before applying the
+correction to arbitrary target partitions. Calibration constraints or a
+different tree-height mechanism require the masses for that model.
+
+\section{The induced partition prior}
+
+DISSECT Supplementary Information, Section~9~\cite{dissect}, gives the
+probability of a specified labelled partition conditional on its number
+$k$ of blocks as $k!\prod_{B\in P}|B|!/(n!\binom{n-1}{k-1})$.
+The number of gaps above the threshold has distribution
+$\operatorname{Binomial}(n-1,1-q_\theta)$. Combining the laws yields the
+mass used for calibration. The following count gives the mass and the
+associated conditional sampler directly.
+
+\begin{lemma}\label{lem:partition}
+The conditional mass of a specified partition $P$ with $k$ nonempty blocks
+is
+\[
+ b_\theta(P)=\frac{k!\prod_{B\in P}|B|!}{n!}
+                 q_\theta^{n-k}(1-q_\theta)^{k-1}.
+\]
+Conditional on $C=P$ and $\theta$, uniformly order the blocks, uniformly
+and independently permute the labels within each block, and concatenate.
+Heights are independent with their original law truncated to
+$[0,\varepsilon]$ within blocks and to $(\varepsilon,\infty)$ between
+blocks.
+\end{lemma}
+
+\begin{proof}
+A permutation can realize $P$ exactly when every block is contiguous.
+There are $k!$ block orders and $|B|!$ orders within each block $B$.
+For every such permutation the cutting pattern is unique. It has $n-k$
+gaps at most $\varepsilon$ and $k-1$ gaps above $\varepsilon$. Independence
+gives the same probability $q_\theta^{n-k}(1-q_\theta)^{k-1}$ for every
+matching permutation. Dividing the number of matching permutations by
+$n!$ gives the claimed mass, and the equality of these probabilities
+gives the conditional permutation law. Conditioning the independent heights
+on their respective allowed intervals gives the stated truncated laws.
+\end{proof}
+
+\section{Joint analysis with a specified partition prior}
+
+Let $\nu$ be a proper hyperprior for $\theta$. Let $\mu_\theta$ be the
+baseline probability kernel for the tree and all remaining parameters
+$x$, including the populations and gene trees under the chosen
+multispecies coalescent. Assume all the evaluations
+$	heta\mapsto\mu_	heta(E)$ on measurable $E$ are measurable. The partition map $C(x)$ is measurable and its
+mass under $\mu_\theta$ is $b_\theta$. Let $\pi$ be any probability on the
+partitions, held fixed as $\theta$ varies. In particular, $\pi$ can be
+constructed from externally supplied morphology and geography. Jones
+~\cite[Eqs.~(1)--(2), pp.~2--4]{jonesnote} assigns weights by a sum over
+spanning trees of the elicitation graph. His example illustrates that
+the resulting marginals can differ from the supplied numbers. Exact
+calibration can instead use the existing forest construction
+~\cite{forest}, with a forest of elicited pairs. The analysis below does
+not require a forest. Any finite law realizing coherent dense marginals
+can be supplied. The input probabilities and their coherence are part
+of prior elicitation.
+
+\begin{theorem}\label{thm:tilt}
+Multiply the baseline conditional density or measure by
+$\pi(C(x))/b_\theta(C(x))$. The resulting conditional law given
+$\theta$ is normalized and assigns each $P$ mass $\pi(P)$.
+For $\pi(P)>0$ it keeps the conditional law of $x$ given $C=P$ and
+$\theta$. The joint prior still has hyperprior $\nu$, and $C$ is
+independent of $\theta$ with prior $\pi$. Hence it preserves every
+same-species marginal of $\pi$.
+
+For observed independent locus alignments use the same measurable baseline
+likelihood $L(D\mid x,\theta)$ with this corrected prior. If its
+evidence is positive and finite, the resulting posterior is proper
+and jointly estimates the partition, its block count, the tree
+obtained by collapsing below $\varepsilon$, divergence times and
+the population parameters in $x$.
+\end{theorem}
+
+\begin{proof}
+For each measurable $E$ and partition $P$, the weighted measure gives
+\[
+ \mu_\theta^\pi(E\cap\{C=P\})=
+ \frac{\pi(P)}{b_\theta(P)}\mu_\theta(E\cap\{C=P\}).
+\]
+All denominators are positive by Lemma~\ref{lem:partition}.
+Taking the whole space for $E$, then summing over partitions, gives
+the claimed normalization and marginal. Dividing by $\pi(P)>0$
+proves equality of the conditional laws. Summing the identity over the finite set of partitions also yields
+measurability of the corrected kernel, since all denominators are positive
+and the baseline kernel is measurable. Integrating over a measurable
+hyperparameter event shows that the joint marginal law of
+$(\theta,C)$ is $\nu\otimes\pi$. Summing over partitions sharing a
+specified pair gives their prescribed probability under $\pi$.
+Multiplication by the likelihood and division by its evidence is
+Bayes' rule. The stated quantities are functions of the jointly
+sampled state.
+\end{proof}
+
+\paragraph{Implementation.}
+A tree traversal cuts each lineage at $\varepsilon$ and finds its
+descendants' block sizes. Given $\log\pi(P)$, the log-prior correction is
+\[
+ \log\pi(P)+\log(n!)-\log(k!)-\sum_{B\in P}\log(|B|!)
+ -(n-k)\log q_\theta-(k-1)\log(1-q_\theta).
+\]
+The traversal and correction take $O(n)$ arithmetic operations with
+precomputed log factorials, excluding evaluation of $\pi$ and the
+univariate height probability. The term can be included in existing
+Metropolis--Hastings acceptance ratios. If $\pi$ places zero mass on some
+partitions, use proposals irreducible on the posterior support.
+A conditional prior sampler can draw $\theta$ and $P$ independently and
+use Lemma~\ref{lem:partition}. A prior independence proposal can reach
+any state set of positive posterior mass, though its acceptance may be low.
+An uncorrected multiplication by $\pi(C(x))$ would instead give masses
+proportional to $b_\theta(P)\pi(P)$.
+
+\paragraph{Scope.}
+Yang and Rannala~\cite[pp.~3129--3134]{yang} count labelled histories for
+prior choices in unguided delimitation and discuss changing model priors.
+The induced mass uses a finite threshold and is conditional on the
+collapse-tree hyperparameters. The correction preserves the baseline
+collapse-tree approximation and its subthreshold branches. Posterior
+pairwise probabilities additionally depend on the likelihood. The model
+assumes independent loci and the specified baseline coalescent. The
+reference implementation checks the partition law and correction on
+synthetic examples.
+
+\paragraph{Credit.}
+Heled and Drummond posed the question. Jones, Aydin and Oxelman supplied the collapse-tree model and the
+labelled partition law conditional on block count.
+
+\begin{thebibliography}{9}
+\bibitem{heled} J. Heled and A. J. Drummond. Bayesian inference of species
+trees from multilocus data. \emph{Mol. Biol. Evol.} 27 (2010), 570--580.
+\href{https://doi.org/10.1093/molbev/msp274}{doi:10.1093/molbev/msp274}.
+\bibitem{dissect} G. Jones, Z. Aydin and B. Oxelman. DISSECT.
+\emph{Bioinformatics} 31 (2015), 991--998.
+\href{https://doi.org/10.1093/bioinformatics/btu770}{doi:10.1093/bioinformatics/btu770}.
+\bibitem{stacey} G. Jones. Algorithmic improvements to species delimitation
+and phylogeny estimation under the multispecies coalescent.
+\emph{J. Math. Biol.} 74 (2017), 447--467.
+\href{https://doi.org/10.1007/s00285-016-1034-0}{doi:10.1007/s00285-016-1034-0}.
+\bibitem{gernhard} T. Gernhard. The conditioned reconstructed process.
+\emph{J. Theor. Biol.} 253 (2008), 769--778.
+\href{https://doi.org/10.1016/j.jtbi.2008.04.005}{doi:10.1016/j.jtbi.2008.04.005}.
+\bibitem{jonesnote} G. Jones. Specifying expert priors for species delimitation.
+\href{https://indriid.com/2016/2016-04-18-priors-pairs.pdf}{Technical note}, 2016.
+\bibitem{forest} Formal Phylogenetics. Exactly calibrated expert priors on
+forests. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/344}{Research draft}, catalogue \texttt{jones2014.3}.
+\bibitem{yang} Z. Yang and B. Rannala. Unguided species delimitation using DNA
+sequence data from multiple loci. \emph{Mol. Biol. Evol.} 31 (2014), 3125--3135.
+\href{https://doi.org/10.1093/molbev/msu279}{doi:10.1093/molbev/msu279}.
+\end{thebibliography}
+\end{document}

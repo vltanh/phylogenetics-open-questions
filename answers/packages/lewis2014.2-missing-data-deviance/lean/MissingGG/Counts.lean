@@ -17,7 +17,7 @@ theorem word_count_le : ∀ {n : ℕ} (w : Words n), wordCount w ≤ n := by
 
 theorem word_weight_total (p : List ℝ) : ∑ w : Words p.length, wordWeight p w = 1 := by
   induction p with
-  | nil => simp [Words, wordWeight]
+  | nil => simp [Words, wordWeight] <;> rfl
   | cons x xs ih =>
     change (∑ w : Bool × Words xs.length,
       (if w.1 then x else 1-x) * wordWeight xs w.2) = 1
@@ -42,7 +42,8 @@ theorem coeff_eq_enumeration (p : List ℝ) (k : ℕ) :
     coeff p k = ∑ w : Words p.length,
       wordWeight p w * (if wordCount w = k then 1 else 0) := by
   induction p generalizing k with
-  | nil => cases k <;> simp [coeff, Words, wordWeight, wordCount]
+  | nil => cases k <;> simp [coeff, Words, wordWeight, wordCount] <;> change (1 : ℝ) = ↑(1 : ℕ)
+           norm_num
   | cons x xs ih =>
     cases k with
     | zero =>

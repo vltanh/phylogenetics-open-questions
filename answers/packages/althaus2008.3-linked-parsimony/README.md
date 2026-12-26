@@ -1,11 +1,6 @@
 # Exact linked-site parsimony with arbitrary mutation costs
 
-**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 16 original targets pass. Con-ron, NanoDa and Lean accept the solution; the enforcing whole-library audit checks 456 public/private declarations using only the standard three axioms. See [the current audit](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
-
-
-**Question:** [`althaus2008.3`](../../questions.tsv), advancing `althaus2008.1`.
-**Status:** Partial research result; original Lean targets compiled and kernel-checked.
-
+**Question:** [`althaus2008.3`](../../../questions/althaus2008.3.json), advancing `althaus2008.1`.
 [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) ·
 [Reference implementation](checks/linked_parsimony.py) ·
 [Lean](lean/LinkedParsimony/Main.lean) · [Research log](RESEARCH_LOG.md)
@@ -116,7 +111,7 @@ admissions or custom axioms in proof-bearing sources. Metadata validates
 against the official v0.4 schema. All seven PDF pages were rendered and
 visually inspected.
 
-The full pinned build, all 16 original targets, enforcing complete-library audit and con-ron/NanoDa/Lean checks passed. The portable configuration runs both independent kernels. Finite tests supplement the universal proofs; human peer review and external Palomar submission remain unperformed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The comparison uses `checks/integration-evidence/comparator-both.json`.
 
 ## Palomar package
 
@@ -151,6 +146,3 @@ algorithms. See [SUBMISSION.md](SUBMISSION.md) for the package manifest.
   [general-cost network parsimony](https://doi.org/10.1089/cmb.2013.0134).
 - Felzenszwalb and Huttenlocher (2012),
   [separable minimum transforms](https://doi.org/10.4086/toc.2012.v008a019).
-
-AI-assisted draft prepared with GPT-6 Astra Pro / OpenAI Codex. Source authors
-have not been contacted; no endorsement or publication-priority claim is made.

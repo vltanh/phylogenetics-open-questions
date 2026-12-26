@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Certifying divide-and-conquer cuts for incremental quasi-affine multiple alignment"
+  description: "Exact all-row separators from requiring and avoiding pair matches."
+  authors: ["Formal Phylogenetics"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "90C39", "92D20"]
+sources:
+  - title: "Certifying divide-and-conquer cuts for incremental quasi-affine multiple alignment"
+    authors: ["Formal Phylogenetics"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The manuscript, pinned incremental solver and exact synthetic checks are bundled."
+  - title: "Optimal Sum-of-Pairs Multiple Sequence Alignment Using Incremental Carrillo and Lipman Bounds"
+    authors: ["Arun S. Konagurthu", "Peter J. Stuckey"]
+    type: article
+    id: "doi:10.1089/cmb.2006.13.668"
+    location: "Sections 4, 5, 8 and 9"
+    relationship: background
+    note: "Proposes combining incremental quasi-affine alignment with divide-and-conquer."
+    author_endorsement: not-contacted
+status:
+  scope: Projected-reset deletion, partition and cut bounds, strict forcing, gap boundary factorization and independent block costs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      tool_setup: Source and proof review, exact synthetic replay, and independent kernel comparison.
+fidelity:
+  divergences: The Lean targets use integer costs and an abstract conditioned pair interface. The manuscript gives the pair tables, subset optimization, complexity and incremental solver integration.
+review:
+  status: agent-reviewed
+  notes: Primary-source comparison, exhaustive small synthetic replay, statement alignment and archived solution audit.
+alignment:
+  namespace: "AnchorCutsChallenge"
+  statements:
+    - source: "Lemma 1, erasing a reset weakens a pair lower bound"
+      lean: "AnchorCutsChallenge.eraseProjectedReset"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Lemma 1, deletion of all projected resets"
+      lean: "AnchorCutsChallenge.eraseAllProjectedResets"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Theorem 2, sum of exact conditioned pair lower bounds"
+      lean: "AnchorCutsChallenge.conditionedPairSum"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Section 2, avoid-only cut is a lower bound"
+      lean: "AnchorCutsChallenge.cutLowerBoundsPartition"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Theorem 2, strict dominance forces an anchor"
+      lean: "AnchorCutsChallenge.strictAnchorForcing"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Proposition 3, cost decomposition by first block"
+      lean: "AnchorCutsChallenge.partitionBlockRecurrence"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Section 4, two best distinct partner labels"
+      lean: "AnchorCutsChallenge.differentPartnerMinimum"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Theorem 5, exact quasi-affine boundary factorization"
+      lean: "AnchorCutsChallenge.allRowAnchorScoreSplit"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Theorem 5, independent block minimization"
+      lean: "AnchorCutsChallenge.independentBlockOptima"
+      module: "AnchorCuts.Solution"
+      status: proved
+    - source: "Proposition 4, strict partition-over-cut example"
+      lean: "AnchorCutsChallenge.singletonStrictWitness"
+      module: "AnchorCuts.Solution"
+      status: proved
+acknowledgements: "Konagurthu, Stuckey, Carrillo, Lipman, Stoye, Reinert, Will, the two earlier Formal Phylogenetics drafts, Lean and Mathlib."

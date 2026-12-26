@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{Likelihood certificates for rate-normalized training of matrix mixtures}
+\author{Formal Phylogenetics research draft}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Unsupervised training of substitution matrix mixtures can return
+different solutions from different starts. We study the conditional
+training objective with family trees and site rates fixed and the
+mixture mean rate constrained to one. An improving direction in the
+mixture relaxation, when one exists, can be specified by one unit-rate
+matrix or by two matrices whose rates straddle one. The corresponding
+linear score gives an upper bound on the improvement of a fit,
+including against a fixed component cap. For a finite matrix bank
+we give a global conditional optimizer for at most two classes.
+Reversible flux coordinates, rational uniformization, and an explicit
+mesh error permit a certificate against bounded continuous matrix
+families as well.
+\end{abstract}
+
+\section{The conditional training problem}
+
+Le, Lartillot and Gascuel \cite[\S 7, p.\ 3975]{le} ask for
+refinements of their unsupervised training to cope with the
+local optima found when estimating multiple replacement matrices.
+Their Section~5 and Table~2 compare different initializations and
+two different strategies. The reported AIC gains evaluate the
+resulting models on test alignments. They are not certificates
+for the maximum training likelihood. We study the mixed XRATE step
+in Equation~(5.1), after the family trees and the maximum posterior
+rate choices have been held fixed. The class probabilities are
+shared across training families and the expected substitution
+rate across the mixture is one. The alternative MAP strategy also
+assigns matrix classes and can optimize their proportions by family.
+The results below are for the mixed step.
+
+Index distinct observed pattern-and-tree contexts by $i$ and let
+$n_i>0$ be their counts, with $N=\sum_i n_i$. Incorporate the
+site rate in the branch times for each context. For a candidate
+matrix $Q$ let $v_i(Q)$ be its pruned probability of pattern $i$,
+and let $r(Q)$ be its stationary mean substitution rate. Given
+matrices $Q_j$ and weights $w_j$, the objective and constraints are
+\[
+ z_i=\sum_j w_j v_i(Q_j),\qquad
+ \ell(z)=\sum_i n_i\log z_i,\qquad
+ w_j\ge0,\quad \sum_j w_j=1,\quad \sum_j w_j r(Q_j)=1.
+ \tag{1}
+\]
+A probability zero at an observed site gives log likelihood
+$-\infty$. Throughout, the incumbent $z$ is feasible and has all $z_i>0$.
+
+LG4X also learns several matrices by an iterative approximation
+involving site rate categories \cite[model estimation]{lg4x}.
+QMaker alternates family-specific branch lengths with a common
+empirical replacement matrix \cite[Fig.\ 1 and Eq.\ (1)]{qmaker}.
+The UDM approach estimates profile mixtures efficiently from
+clustered site-profile draws, with exchangeabilities shared in the
+phylogenetic profile model \cite{udm}. GTRspmix uses profile
+clustering to assign several exchangeability matrices and
+optimizes with a rounded soft-assignment approximation to EM
+\cite[estimation Steps 1--4]{gtrspmix}. These are practical
+estimators with different parameter blocks or optimization
+guarantees. The mixture likelihood geometry behind the certificate
+below is classical \cite[Theorem~2.1 and \S 3]{lindsay}.
+Dropping the support cap to bound a finite mixture likelihood
+was also studied by Mezuman and Weiss \cite[\S II]{mezuman}.
+Our use of these ideas retains the source's mean-rate constraint
+and its fixed-tree pattern likelihoods.
+
+\section{A rate-preserving support check}
+
+A feasible group of at most two matrices takes one of two forms
+for the linear optimization needed below. It can be a single
+matrix of rate one. Otherwise it uses $r_-<1<r_+$ with weights
+\[
+       \omega_-=\frac{r_+-1}{r_+-r_-},\qquad
+       \omega_+=\frac{1-r_-}{r_+-r_-}.
+       \tag{2}
+\]
+Write $\mathcal B$ for these feasible likelihood vectors.
+A mixture of two unit-rate matrices can have free weights and
+is a convex combination of two singleton members of $\mathcal B$.
+
+For a candidate vector $u$, define
+$D_z(u)=\sum_i n_i u_i/z_i$. Let $M=\sup_{b\in\mathcal B}D_z(b)$.
+
+\begin{theorem}[Direction and global bound]\label{t:direction}
+Every vector from a feasible finite mixture in (1) is a convex
+combination of vectors in $\mathcal B$. Therefore $M\ge N$, and
+every feasible $u$ obeys
+\[
+       \ell(u)-\ell(z)\ \le\ N\log(M/N).
+       \tag{3}
+\]
+If $M>N$, some member $b$ of $\mathcal B$ gives a strict increase
+along $(1-\eta)z+\eta b$ for all sufficiently small $\eta>0$.
+If $M=N$, $z$ is globally optimal for any support cap that
+includes the incumbent.
+\end{theorem}
+\begin{proof}
+Consider the feasible weight polytope after fixing the
+matrices of an arbitrary finite mixture. Any vector of weights
+with at least three positive entries has a nonzero perturbation
+supported there satisfying both homogeneous equalities
+$\sum_j \Delta_j=0$ and $\sum_j r_j\Delta_j=0$.
+Walking in both directions to the first zero weight writes it
+as a convex combination of two weight vectors with fewer positive
+entries. Iteration leaves singleton unit-rate vectors or
+strictly straddling pairs. Two positive unit-rate entries can
+likewise be split into singletons.
+
+The derivative of $\ell((1-\eta)z+\eta b)$ at zero equals
+$D_z(b)-N$. Also $D_z(z)=N$. For any $u$ with positive entries,
+Jensen's inequality gives
+\[
+ \frac{\ell(u)-\ell(z)}N
+ \le \log\!\left(\sum_i\frac{n_i}{N}\frac{u_i}{z_i}\right)
+ \le \log(M/N).
+\]
+A zero entry of $u$ gives a trivial log bound. These facts prove
+the conclusions.
+\end{proof}
+
+For a finite bank, the upper convex hull of the points
+$(r(Q),D_z(v(Q)))$, evaluated at rate one, gives $M$.
+At duplicate rates only the best score matters.
+Sorting and one upper hull pass take $O(B\log(2+B))$ when
+the $B$ scores have already been computed. An exposed edge
+supplies the two weights in (2).
+Strict improvement can also be found by adding the selected
+matrices and reoptimizing the shared weights, a concave finite
+problem with two linear equalities. The segment improves the
+fit when the needed one or two additional components fit under
+the cap. At a full cap the move may exceed it, and (3) remains
+an upper bound even in that case. If entries are given by
+intervals, use lower atom probabilities and upper incumbent
+probabilities for certifying a positive direction. Use upper
+atom probabilities and lower incumbent probabilities for
+certifying (3).
+
+\section{At most two matrices from a finite bank}
+
+\begin{theorem}[A global two-matrix subproblem]\label{t:two}
+The optimal conditional likelihood over at most two matrices
+in a finite bank is the greatest among the singleton likelihoods
+of unit-rate matrices, the likelihoods of the strictly straddling
+pairs with weights (2), and the optimized likelihoods of
+unit-rate pairs. For each unit-rate pair the optimum can be
+enclosed to any precision using rational bisection if the
+per-pattern probabilities are rational, or using converging
+rational enclosures for those probabilities.
+\end{theorem}
+\begin{proof}
+The weight sum and rate moment determine all feasible supports
+of size at most two. A unit-rate pair with pattern vectors $a,b$
+has log likelihood $\ell(ta+(1-t)b)$, concave on the part
+of $[0,1]$ where the site probabilities are positive. Its slope
+there is
+\[
+       \sum_i n_i\,\frac{a_i-b_i}{ta_i+(1-t)b_i}.
+\]
+If both entries at a site vanish the whole segment has zero
+likelihood. Otherwise all entries are positive in the open
+segment. A zero probability at the left or right endpoint
+gives the appropriate positive or negative infinite one-sided
+slope, respectively. Endpoint tests and bisection on the
+nonincreasing interior slope maintain a bracket on a maximizer.
+The product likelihood at a point in the bracket is a lower
+bound. The product of the powers of the coordinatewise maxima
+over that bracket is an upper bound and converges as the
+bracket shrinks.
+
+With interval input, run the bracket procedure for both the
+vector of lower probabilities and the vector of upper probabilities.
+Coordinatewise monotonicity brackets the true optimum. The
+lower optimizer specifies a feasible candidate. As the input
+enclosures shrink their product likelihoods converge uniformly
+on the segment by boundedness and the finite number of observations.
+Take the maximum across the bank cases.
+\end{proof}
+
+The two-matrix enumeration uses at most a quadratic number of
+bank pairs and a scalar score solve per unit-rate pair.
+It can be used to generate starts, improve a stalled conditional
+fit, or compare against a local fit on the same bank. The
+unbounded support oracle in Theorem~\ref{t:direction} is cheaper
+but its maximizing fit can need more than two matrices.
+For example, a bank of three unit-rate pattern vectors supported
+on three distinct observed pattern coordinates needs all three
+to assign positive probability to all the observations.
+
+\section{Certificates against bounded continuous families}
+
+\paragraph{Matrix parameters.}
+For $d$ states, let $\pi_i\ge\epsilon>0$, $\sum_i\pi_i=1$,
+and let $f_{ij}\ge0$ for each unordered pair with
+$\sum_{i<j} f_{ij}=1$. Use
+\[
+  Q_{ij}=\frac{r f_{ij}}{2\pi_i}\quad(i\ne j),\qquad
+  Q_{ii}=-\sum_{j\ne i}Q_{ij}.
+  \tag{4}
+\]
+This has detailed balance and $\sum_i\pi_i(-Q_{ii})=r$.
+Conversely, each reversible matrix of positive rate with
+stationary $\pi$ has these normalized symmetric fluxes.
+The $r=0$ boundary is the zero generator. We use a bounded
+rate interval $0\le r_{\min}\le1\le r_{\max}$.
+
+\paragraph{Rational pruning.}
+For a rational generator pick $\lambda\ge\max_i(-Q_{ii})$.
+For $\lambda>0$, $P=I+Q/\lambda$ is stochastic, and
+$e^{tQ}=e^{-x}\sum_{k\ge0}x^kP^k/k!$ for $x=t\lambda$.
+A zero time or generator gives the identity. For
+$J+2>x$ let $S_J=\sum_{k=0}^J x^k/k!$ and let
+$R_J=x^{J+1}/((J+1)!(1-x/(J+2)))$.
+Ratios of successive terms in the tail are at most $x/(J+2)$,
+so $e^x\in[S_J,S_J+R_J]$. Write
+$A_{J,ij}=\sum_{k=0}^J x^k(P^k)_{ij}/k!$. Stochasticity
+bounds the residual unnormalized mass by $R_J$ in each
+entry. Therefore the transition encloses entrywise as
+\[
+       \frac{A_{J,ij}}{S_J+R_J}
+       \ \le (e^{tQ})_{ij}\le
+       \min\{1,(A_{J,ij}+R_J)/S_J\}.
+       \tag{5}
+\]
+Felsenstein pruning uses sums and products of nonnegative terms
+and hence propagates these bounds to each $v_i(Q)$.
+An unobserved leaf uses an all-ones indicator vector.
+This rational scheme includes zero transitions.
+
+\begin{theorem}[Continuous certificate from a grid]\label{t:cover}
+Suppose each admissible $(r,\pi,f)$ has a grid point at distances
+at most $\delta_r$, $\delta_\pi$ in coordinate sup norm for
+$\pi$, and $\delta_f$ in $1$-norm for $f$. Let $T_i$ be the total
+fixed branch time for pattern context $i$. Set
+\[
+  e_i=\min\!\left\{1,\frac{d\delta_\pi
+    +T_i\big((\delta_r+r_{\max}\delta_f)/\epsilon
+            +r_{\max}\delta_\pi/\epsilon^2\big)}2\right\}.
+\]
+For any real $b$, let $\overline v_i(g)$ be a certified upper
+likelihood for grid matrix $g$ and $z_i^->0$ a lower bound
+for the incumbent's likelihood. The quantity
+\[
+ U=\max_g \left[\sum_i \frac{n_i}{z_i^-}
+     \min\{1,\overline v_i(g)+e_i\}-b(r(g)-1)\right]+|b|\delta_r
+ \tag{6}
+\]
+bounds $D_z(u)$ for every feasible mixture $u$ of admissible
+matrices. In (3), $M$ can be replaced by $U$.
+\end{theorem}
+\begin{proof}
+For two generators with matched parameters, expanding the numerator
+and denominator differences in (4) gives
+\[
+ \|Q-Q'\|_\infty
+ \le (\delta_r+r_{\max}\delta_f)/\epsilon
+       +r_{\max}\delta_\pi/\epsilon^2,
+\]
+where the norm is the maximum absolute row sum. The diagonal
+difference in each row is bounded by the sum of its off-diagonal
+differences. Duhamel's identity and stochasticity give
+$\|e^{tQ}-e^{tQ'}\|_\infty\le t\|Q-Q'\|_\infty$.
+A coupling first draws roots with disagreement probability at
+most $d\delta_\pi/2$, then couples outgoing states as long as
+parents agree. Each edge contributes at most half the row norm
+bound. The total variation bound $e_i$ also bounds the absolute
+difference of any observed pattern probability.
+
+For each matrix $Q$ use its covering grid point and bound
+$D_z(v(Q))-b(r(Q)-1)$ by (6). Averaging with the mixture weights
+cancels the multiplier term by rate normalization, giving
+$D_z(u)\le U$. The log bound follows as before.
+\end{proof}
+
+A grid with simplex mesh $1/m$ can be generated for
+$f$ and for $\eta$ in $\pi_i=\epsilon+(1-d\epsilon)\eta_i$.
+Rounding down all coordinates and allocating remaining units
+of mass by largest fractional parts keeps every difference
+at most $1/m$. Thus $\delta_\pi=(1-d\epsilon)/m$ and
+$\delta_f=\binom d2/m$ are valid. A uniform rate grid including
+one has $\delta_r=(r_{\max}-r_{\min})/m$.
+The covering bound is uniform as the mesh and
+uniformization remainder shrink. For a compact atom family
+with $r_{\min}<1<r_{\max}$, the upper hull of $(r,D_z(v))$
+has a supporting line at rate one. Its slope can be used
+for $b$ to make the limiting bound $M$. Any finite choice of
+$b$ still gives a certificate. Mesh enumeration can be very
+large when $d=20$ or the frequency floor is small.
+Equation~(6) certifies a conditional bound across the continuous
+family. The finite-bank optimum alone does not certify an exact
+two-matrix maximum over the whole continuous space.
+
+\section{Example and scope}
+
+Use a binary alphabet on a two-tip tree with both branch
+times $1/8$, and positive counts of both constant patterns in
+equal proportion. Take a unit-rate matrix with profile
+$(1/2,1/2)$, a rate-$1/2$ matrix with profile $(9/10,1/10)$,
+and a rate-$3/2$ matrix with profile $(1/10,9/10)$.
+Each binary flux simplex is a point. The rational code
+certifies that the last two matrices at equal weights have
+a positive directional score from the first fit and are the
+best two-matrix fit within this bank. Neither can be added
+alone while holding the current unit-rate components fixed
+and retaining mean rate one. The example is at strictly
+positive branch times and stationary frequencies.
+
+The package partially answers \texttt{le2008-mixture.8}. It
+addresses an observed-pattern conditional training step,
+including exact finite-bank two-component optimization and
+continuous certificates for positive stationary frequency floors
+and bounded rates. Joint optimization of family trees,
+rate categories and several unrestricted continuous classes,
+and empirical scalability to the original training corpus,
+remain open here.
+
+\paragraph{Credits.}
+Si Quang Le, Nicolas Lartillot and Olivier Gascuel posed
+the question. The project lead directed the work. OpenAI
+Codex assisted with the mathematical derivations, source review,
+implementation, verification and draft Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{le}
+S.~Q.~Le, N.~Lartillot and O.~Gascuel.
+Phylogenetic mixture models for proteins.
+\emph{Phil. Trans. R. Soc. B}, 363:3965--3976, 2008.
+\href{https://doi.org/10.1098/rstb.2008.0180}{doi:10.1098/rstb.2008.0180}.
+\bibitem{lg4x}
+S.~Q.~Le, C.~C.~Dang and O.~Gascuel.
+Modeling protein evolution with several amino acid replacement matrices depending on site rates.
+\emph{Mol. Biol. Evol.}, 29:2921--2936, 2012.
+\href{https://doi.org/10.1093/molbev/mss112}{doi:10.1093/molbev/mss112}.
+\bibitem{qmaker}
+B.~Q.~Minh, C.~C.~Dang, L.~S.~Vinh and R.~Lanfear.
+QMaker: Fast and accurate method to estimate empirical models of protein evolution.
+\emph{Syst. Biol.}, 70:1046--1060, 2021.
+\href{https://doi.org/10.1093/sysbio/syab010}{doi:10.1093/sysbio/syab010}.
+\bibitem{udm}
+D.~Schrempf, N.~Lartillot and G.~J.~Sz\"oll\H{o}si.
+Scalable empirical mixture models that account for across-site compositional heterogeneity.
+\emph{Mol. Biol. Evol.}, 37:3616--3631, 2020.
+\href{https://doi.org/10.1093/molbev/msaa145}{doi:10.1093/molbev/msaa145}.
+\bibitem{gtrspmix}
+R.~Harada et al.
+GTRspmix: Capturing heterogeneity of exchangeabilities across sites to improve protein phylogenetics.
+\emph{bioRxiv}, 2026.
+\href{https://doi.org/10.64898/2026.06.18.729217}{doi:10.64898/2026.06.18.729217}.
+\bibitem{lindsay}
+B.~G.~Lindsay.
+The geometry of mixture likelihoods: A general theory.
+\emph{Ann. Statist.}, 11:86--94, 1983.
+\href{https://doi.org/10.1214/aos/1176346059}{doi:10.1214/aos/1176346059}.
+\bibitem{mezuman}
+E.~Mezuman and Y.~Weiss.
+A tight convex upper bound on the likelihood of a finite mixture.
+\emph{arXiv}:1608.05275, 2016.
+\href{https://arxiv.org/abs/1608.05275}{arXiv:1608.05275}.
+\end{thebibliography}
+\end{document}

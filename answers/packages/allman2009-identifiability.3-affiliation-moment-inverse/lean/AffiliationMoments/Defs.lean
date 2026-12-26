@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-!
 Finite population moments of the binary affiliation random-graph model.
 The latent labels are iid with probabilities `p`; conditional edges are independent,

@@ -3,7 +3,7 @@ import PPMSubset.ProfileBase
 open scoped BigOperators
 namespace PPMSubset.Profile
 noncomputable section
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 
 variable {α β σ : Type*} [Fintype α] [Fintype β]
   [DecidableEq α] [DecidableEq β]
@@ -73,10 +73,10 @@ theorem bottom_attaches_terminal (u v : σ → ℚ) (H : TwoProfiles u v)
     p (.inr b) = embedTop (terminal (topPart p)) := by
   have hex : ∃ t : Option α, p (.inr b) = embedTop t := by
     cases he : p (.inr b) with
-    | none => exact ⟨none, he⟩
+    | none => exact ⟨none, rfl⟩
     | some x =>
       cases x with
-      | inl a => exact ⟨some a, he⟩
+      | inl a => exact ⟨some a, rfl⟩
       | inr c => simp [bottomPart, bottomProj, he] at hb
   obtain ⟨t, ht⟩ := hex
   have hu : ∀ a, topPart p a ≠ t := by
@@ -125,7 +125,7 @@ theorem terminal_mass (u v : σ → ℚ) (f : α → Option α) (g : β → Opti
       then twoFreq u v (some x) s else 0) = ∑ b ∈ Roots g, v s := by
   rw [Fintype.sum_sum_type]
   have ha : (∑ a : α, if assemble f g (.inl a) = embedTop (terminal f)
-      then twoFreq u v (some (.inl a)) s else 0) = 0 := by
+      then twoFreq (α := α) (β := β) u v (some (.inl a)) s else 0) = 0 := by
     apply Finset.sum_eq_zero
     intro a ha
     simp [assemble, terminal_unused f hi a]
@@ -134,7 +134,7 @@ theorem terminal_mass (u v : σ → ℚ) (f : α → Option α) (g : β → Opti
   rw [Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro b hb
-  cases hg : g b <;> simp [assemble, hg, twoFreq, ne_comm]
+  cases hg : g b <;> simp [assemble, hg, twoFreq, eq_comm, ne_comm] <;> exact fun he => (embedTop_ne_bottom _ _ he.symm).elim
 
 theorem other_top_mass (u v : σ → ℚ) (f : α → Option α) (g : β → Option β)
     (t : Option α) (ht : t ≠ terminal f) (s : σ) :
@@ -143,10 +143,10 @@ theorem other_top_mass (u v : σ → ℚ) (f : α → Option α) (g : β → Opt
       ∑ a : α, if f a = t then u s else 0 := by
   rw [Fintype.sum_sum_type]
   have hb : (∑ b : β, if assemble f g (.inr b) = embedTop t
-      then twoFreq u v (some (.inr b)) s else 0) = 0 := by
+      then twoFreq (α := α) (β := β) u v (some (.inr b)) s else 0) = 0 := by
     apply Finset.sum_eq_zero
     intro b hb
-    cases hg : g b <;> simp [assemble, hg, ht, Ne.symm ht, ne_comm]
+    cases hg : g b <;> simp [assemble, hg, ht, Ne.symm ht, ne_comm] <;> exact fun he => (embedTop_ne_bottom _ _ he.symm).elim
   rw [hb, add_zero]
   simp [assemble, twoFreq]
 
@@ -157,7 +157,7 @@ theorem bottom_mass (u v : σ → ℚ) (f : α → Option α) (g : β → Option
       ∑ b : β, if g b = some c then v s else 0 := by
   rw [Fintype.sum_sum_type]
   have ha : (∑ a : α, if assemble f g (.inl a) = some (.inr c)
-      then twoFreq u v (some (.inl a)) s else 0) = 0 := by
+      then twoFreq (α := α) (β := β) u v (some (.inl a)) s else 0) = 0 := by
     apply Finset.sum_eq_zero
     intro a ha
     simp [assemble]

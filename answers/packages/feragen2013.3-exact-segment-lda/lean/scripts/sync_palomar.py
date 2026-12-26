@@ -51,4 +51,4 @@ if __name__=='__main__':
         s=re.sub(r'/\-.*?\-/','',s,flags=re.S)
         s=re.sub(r'--[^\n]*','',s)
         if re.search(r'\b(sorry|admit|axiom|opaque)\b',s): raise SystemExit('forbidden declaration/proof token: '+name)
-    print(json.dumps({'mode':'check' if check else 'generate','targets':len(collect()[0]),'definitions':'identical','solution':'standalone full replay','Lean':'uncompiled'},indent=2))
+    print(json.dumps({'mode':'check' if check else 'generate','targets':len(collect()[0]),'definitions':'identical','solution':'standalone full replay'},indent=2))

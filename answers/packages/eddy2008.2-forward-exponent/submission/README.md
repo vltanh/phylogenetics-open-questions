@@ -1,0 +1,1 @@
+The archive contains the pinned Lean project, Challenge and Solution modules, Comparator manifest, manuscript and exact synthetic-word checks. Verify the compressed archive with `sha256sum -c SHA256SUMS`. The finite theorem scope is listed in `lean/palomar/ForwardExponent/formalization.yaml`.

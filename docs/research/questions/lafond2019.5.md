@@ -1,0 +1,5 @@
+# Exact quartet consensus from strict-consensus refinements
+
+Lafond and Scornavacca give exact algorithms using dominant quartet counts and ask for additional consensus structure suitable for fixed-parameter optimization. Bryant and Steel and the ASTRAL papers give the split-based and tripartition recurrences. [Source question and Corollary 3](https://doi.org/10.1016/j.tcs.2018.10.005) · [Published scope](../../../answers/packages/lafond2019.5-published-quartet-dp/README.md)
+
+The draft shows that every optimum on complete common-taxon binary inputs preserves all input-unanimous splits. Optimizing the refinements of each strict-consensus vertex independently gives the best score and the total number of optimal labelled trees. The maximum vertex degree controls the local subset search. The Lean proofs cover the numerical projection and partition implications, independent optimum counts and the exact local recurrence. [Draft and solver](../../../answers/packages/lafond2019.5-consensus-components/README.md) · [Lean claim map](../../../answers/packages/lafond2019.5-consensus-components/CLAIM_MAP.md)

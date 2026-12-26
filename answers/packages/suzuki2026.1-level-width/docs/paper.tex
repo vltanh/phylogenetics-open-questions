@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Width-parameterized algorithms for support network level minimization}
+\author{The-Anh Vu-Le \quad with OpenAI Codex assistance}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact XP algorithm and an FPT approximation scheme for Level Minimization with input treewidth as parameter. The algorithm tracks the largest reticulation witness per state of a finite decomposition automaton. Capping counts yields exact FPT decision with the level threshold as a second parameter. These bounds also apply with input scanwidth as the width parameter. Binary networks with treewidth two and scanwidth at most five can have arbitrarily large base level, so the threshold is not bounded by either width. A connection to the quantitative CMSO meta-theorems of Dreier, Ganian and Hamm gives a second route to the width-only guarantees.
+\end{abstract}
+
+\section{Source problem and graph predicates}
+
+Suzuki \cite[Problem 1 and Section 7]{Suzuki} asks for the parameterized complexity of computing a minimum-level spanning support of a rooted almost-binary phylogenetic network. The input is a simple directed acyclic graph $N=(V,E)$ with a single root, a specified leaf set, and all internal in- and out-degrees in $\{1,2\}$. The root has in-degree zero and out-degree one or two, and leaves have in-degree one and out-degree zero. A support selects an arc set $S\subseteq E$, keeps all vertices, and has the same root and leaf set. A reticulation of the support has in-degree two in $S$. A block of the undirected support is a maximal connected subgraph with no cut vertex, including bridges as two-vertex blocks. The level is the maximum number of support reticulations contained in a block. The base level is the minimum of this level over supports. Suzuki proves that decision at each fixed positive threshold is NP-complete on general binary inputs and suggests treewidth or scanwidth as input parameters.
+
+For monadic second-order logic we represent each original arc $u\to v$ by an undirected path $u-t_e-e-h_e-v$ with distinct new vertices. There are fixed unary types for original vertices, tail ports, arc centers and head ports, and markers for the root and leaves. A selected set of arc centers specifies $S$. The undirected support adjacency on original vertices and the directed incidence of selected arcs are definable from the path, the types and $S$. This encoding is a subdivision of the underlying graph, so its treewidth is at most $\max\{2,w\}$ for input treewidth $w$. For example, augment an original bag containing $u,v$ with a chain of width-two bags for the new path.
+
+The predicate $\operatorname{Support}(S)$ requires at least one incoming selected arc at each nonroot, at least one outgoing selected arc at each nonleaf, and selection only of arc centers. Upper bounds on degrees, absence of incoming arcs at the root and absence of outgoing arcs at leaves are inherited from $N$. Every nonroot can be traced backwards along selected arcs. Acyclicity forces the trace to end at the unique root. Thus these local conditions precisely characterize supports, including connectedness. The predicate $\operatorname{Retic}(S,v)$ tests for two distinct selected in-arcs at $v$.
+
+For distinct $u,v\in V$ define $\operatorname{SameBlock}(S,u,v)$ by requiring an undirected support path from $u$ to $v$ and such a path after removing any third original vertex. Reachability without a removed vertex is monadic second-order definable. Among sets of vertices containing $u$ and avoiding the removed vertex and $v$, require each set to have a selected support adjacency to its complement in the remaining vertex set. Connectedness without a removal is the analogous cut predicate.
+
+\begin{lemma}[Witness for the level]\label{lem:witness}
+For a connected support, $\operatorname{SameBlock}(S,u,v)$ holds precisely when $u,v$ belong to a common block. A vertex set $R$ all of whose distinct pairs satisfy this predicate is contained in some block. Consequently the level of a support is
+\[
+ \max\{|R|:\operatorname{Witness}(S,R)\},
+\]
+where $\operatorname{Witness}(S,R)$ requires a valid support, all members of $R$ to be support reticulations, and all distinct pairs in $R$ to satisfy $\operatorname{SameBlock}$. The empty set is allowed.
+\end{lemma}
+\begin{proof}
+Vertices of one block stay connected within it after removing any third vertex. For a bridge the direct edge itself suffices. If two vertices share no block, the block--cut tree has an intermediate articulation separating them. For the set assertion, fix distinct members $u,v$ and let $B$ be their common block. A vertex outside $B$ attaches to it at one articulation along the block--cut tree. Removing that articulation separates the outside vertex from at least one of $u,v$, so the outside vertex cannot belong to $R$. The singleton and empty cases are immediate. The maximal witnesses therefore have precisely the largest block reticulation count.
+\end{proof}
+
+\section{Exact computation with two marked sets}
+
+For a fixed width bound on the encoding, apply finite-state recognizability for monadic second-order properties on tree decompositions \cite{Courcelle,CM}. Use a deterministic bottom-up automaton for $\operatorname{Witness}(S,R)$ on terms for a nice tree decomposition, with unary annotations for the two marked sets. Use states that record the membership bits of boundary vertices. Boundary bits of both sets must agree at joins. The usual introduce, forget, add-edge and join operations on boundaried graphs suffice. For a fixed term and compatible assignments, the automaton's state is determined by its child states, the local graph operation, and any new membership bits. Let $s$ be the number of states including the boundary bits, with a padding convention for smaller bags. It depends only on the width bound and the fixed formula.
+
+For every fixed marking $S$ in a subterm, store a vector with one entry per state $q$. The entry $F_S(q)$ is the largest number of already forgotten vertices marked $R$ over all assignments to $R$ attaining state $q$. Use $-\infty$ for an unattainable state. Internal vertices from the two subterms of a join are disjoint. A vertex is counted at its unique forget operation, even if it was introduced in both subterms of a join. At a unary operation, take the maximum over transitions from child states, adding one when a marked $R$ vertex is forgotten. At a join, for each parent state take the maximum of $F_{S_1}(q_1)+F_{S_2}(q_2)$ over compatible states with that image. At a leaf with no forgotten vertices, every attainable state has value zero.
+
+\begin{theorem}[Exact and threshold algorithms]\label{thm:xp}
+Level Minimization on input treewidth $w$ takes $f(w)n^{g(w)}$ time and returns a support of minimum level, for computable functions $f,g$ and input encoding size $n$. Level Decision is FPT in $w+k$ for threshold $k$, and an affirmative answer gives a support of level at most $k$.
+\end{theorem}
+\begin{proof}
+Compute a nice decomposition of the encoding at width bounded by a function of $w$, using a standard FPT decomposition algorithm \cite{BDD}. At each term node store the set of all vectors realized by support mark assignments, also keyed by the $S$ bits of the boundary. At an introduction enumerate possible new $S$ bits. At a join enumerate pairs of entries with consistent $S$ bits. Once an $S$ choice is fixed, its $R$ choices are evaluated by the maximum operations above. Because the automaton's state records the $R$ boundary bits, every pair summarized by compatible child states can be combined. Thus the join recurrence gives precisely the vector of the combined $S$ marking. The unary recurrences are justified by the same transition argument. Store one representative $S$ derivation per equal vector and boundary key: the vector determines all its possible future transitions and their values. This yields exact vectors and a support witness by induction.
+
+At the root, maximize a vector over accepting states to obtain the level of its representative by Lemma~\ref{lem:witness}. Ignore vectors that have $-\infty$ in all accepting states, which represent invalid supports. Every valid support allows the empty witness $R$, so it yields at least one finite accepting entry. Minimize the resulting level over the retained vectors and trace back its support. Each counter lies in $\{-\infty,0,1,\ldots,n\}$, so there are at most $(n+2)^s$ vectors per boundary key. Pair enumeration at a join gives the XP bound.
+
+For threshold $k$, replace every nonnegative vector entry $j$ by $\min\{j,k+1\}$ during the recursion. Capping commutes with all maxima and addition of nonnegative counts, and preserves the $-\infty$ convention. This retains exactly the information for threshold decision with at most $(k+3)^s$ vectors per boundary key. Use the same derivations to recover a support. This bounding argument handles the threshold as a second parameter. With $w$ dropped, the source's hardness already applies at $k=1$.
+\end{proof}
+
+\section{Approximation using rounded maxima}
+
+\begin{theorem}[A parameterized approximation scheme]\label{thm:approx}
+For rational $0<\epsilon\le1$, a support of level at most $(1+\epsilon)$ times the base level can be computed in $f(w,1/\epsilon)n^{O(1)}$ time. A level-zero support is recovered whenever one exists.
+\end{theorem}
+\begin{proof}
+Balance the tree decomposition using Bodlaender and Hagerup \cite[Lemma 2.2]{BH}, giving logarithmic depth and width $O(w+1)$. Normalize to nice operations and obtain a height $d=O_w(\log(n+1))$, since the operations per bag and bag transition can be bounded as a function of width. Assume $d\ge1$ and set $b=1+\epsilon/(2d)$. Round every positive entry up to the least power $b^j$ at least that entry after each operation. Leave $0$ and $-\infty$ unchanged. Since original positive counts are at least $1$, all used powers have $j\ge0$. As in the exact algorithm, store a representative of each rounded vector and boundary key.
+
+For a fixed $S$ marking, the set of attainable states is unchanged. At every node of height $h$, each exact finite count is bounded above by its rounded count, and the rounded count is at most $b^h$ times the exact count. Index heights so the empty leaf states are initialized without rounding, or include one level for initialization. The invariant follows since addition of nonnegative counts, addition of one, and the maximum over transitions preserve a common multiplicative upper bound, and rounding introduces at most one factor $b$. In particular zero is preserved. Applying the same argument at a join uses the larger height of its two children rather than their sum. Replacing a support marking by another representative with the same rounded vector leaves all future rounded operations unchanged. Hence all realizable rounded vectors are computed, including that of an optimum support. The retained representative of the smallest accepting rounded value has true level at most that value, which is at most $b^d$ times the optimum. Since $b^d\le e^{\epsilon/2}\le1+\epsilon$ for $0<\epsilon\le1$, this is the required approximation.
+
+Positive entries stay below $(1+\epsilon)n$. There are $O(d\log(n+1)/\epsilon)$ buckets per state, plus $0$ and $-\infty$. The total vector and join work is bounded by $n$ times a polynomial in $\log(n+1)$ whose exponent depends on the width and whose coefficients may depend on $1/\epsilon$. For any fixed $a>0$, $\log(n+1)^a\le f(a)(n+1)$, making the bound FPT. Bucket powers can be represented as rationals of polynomial bit length and compared directly. Backtrack the retained representative to return its support.
+\end{proof}
+
+The quantitative CMSO theorems of Dreier, Ganian and Hamm \cite[Theorems 11--12 of the extended version]{DGH} give another route to the width-only results. Encode the threshold $k$ as a vertex weight on the unique root and add a free set $Z$ constrained to be that singleton. The query is
+\[
+ \operatorname{Support}(S)\ \land\ Z=\{\text{root}\}\ \land\
+ \forall R\,(\neg\operatorname{Witness}(S,R)\ \lor\ |R|\le \omega(Z)).
+\]
+Here $\omega(Z)$ is the weight of $Z$, equal to $k$. This is a single universal block, and uses only one comparison on a term containing the universal set. The formula length is fixed, and the largest weight is at most $n$ after discarding larger thresholds. Their exact theorem gives XP decision and a support witness. Their approximate answer has a relaxed witness of level at most $(1+\eta)^2 k$ whenever threshold $k$ is feasible, because the relaxed comparison can divide the left side by $1+\eta$ and multiply the right side by $1+\eta$. The unweighted support and witness constraints are unchanged. Scan integer thresholds $0$ through $n$ and use the first returned relaxed witness. Choosing $\eta$ with $(1+\eta)^2\le1+\epsilon$ gives an FPT approximation. The construction above specializes this evaluation and gives a direct cap and backtracking procedure. The ordinary bounded-treewidth optimality predicates of Gima \cite[Theorem 2 and Section 5]{Gima} do not directly implement this nested objective, since the definition of the maximum witness depends on the externally chosen support $S$.
+
+\section{Transfer to scanwidth and an unbounded-level family}
+
+For a directed graph, Berry, Scornavacca and Weller \cite[Proposition 1]{Berry} identify scanwidth with the least maximum number of arcs $(u,v)$ crossing a vertex $x$ of a tree extension, where $u$ is a strict ancestor of $x$ and $x$ is an ancestor of or equal to $v$. For such an extension, form a bag at $x$ consisting of $x$ and the tails of these arcs. The bag at $v$ covers every arc entering $v$. For any vertex $u$, all bags containing $u$ are its own bag and paths descending from $u$ toward the heads of its outgoing arcs, hence connected in the tree extension. The treewidth of the underlying undirected graph is thus at most the scanwidth. Theorems~\ref{thm:xp} and \ref{thm:approx} apply directly with scanwidth as the parameter.
+
+\begin{theorem}[Unbounded base level at width two]\label{thm:ladder}
+For every $m\ge3$ there is a rooted binary network of treewidth two and scanwidth at most five whose base level is $m-1$.
+\end{theorem}
+\begin{proof}
+Start with the two-by-$m$ directed ladder with top rail $a_1,\ldots,a_m$, bottom rail $b_1,\ldots,b_m$, rails pointing from index $i$ to $i+1$, and rungs $a_i\to b_i$. Attach one leaf to $b_m$, and suppress the two subdivision vertices $b_1$ and $a_m$. The result is simple for $m\ge3$. Its unique root is $a_1$. Its $m-1$ reticulations are $b_2,\ldots,b_m$, all in one nontrivial block, since suppressing these vertices in the original undirected ladder retains a subdivision-equivalent biconnected core. The underlying skeleton has treewidth at most two by the standard square-by-square ladder bags and by contraction of the suppressed edges. The order $a_1,b_1,a_2,b_2,\ldots,a_m,b_m$, with the terminal leaf last, has at most three arcs crossing any cut. Suppressing the two vertices in this order preserves the upper bound.
+
+Replace every skeletal arc $(u,v)$ by a fresh directed gadget with arcs
+\[
+ u\to p,\quad p\to q,\quad p\to r,\quad q\to r,\quad r\to v,\quad q\to\ell .
+\]
+Here $\ell$ is a separate leaf. Nodes $p,q$ are tree vertices and $r$ is a reticulation, and all original degrees are unchanged. In any spanning support, $u\to p$ is forced by the in-degree at $p$, and $r\to v$ by the out-degree at $r$. The arc $p\to q$ is forced by the in-degree at $q$ and at least one of $p\to r,q\to r$ must remain. Thus every original arc is represented by a directed path in every support, and the original reticulations still have both incoming paths. Taking one path for every original arc embeds a subdivision of the original block. It is a biconnected subgraph, so some block in the support contains all $m-1$ original reticulations. Conversely, in each gadget discard only $q\to r$. The resulting support is a subdivision of the original ladder with attached pendant paths. No new reticulation remains. This proves the base level claim.
+
+At a width-two bag containing the ends $u,v$ of each original arc, attach the three bags $\{u,v,p\}$, $\{p,v,r\}$, $\{p,r,q\}$ in a chain, plus $\{q,\ell\}$ at its end. These bags cover the gadget and give width two. A cycle remains, so the treewidth is exactly two. For the directed order, process each gadget in order $p,q,\ell,r$ immediately after processing its old tail. Only one gadget is partly processed at a time. Its cut contribution is at most three arcs instead of the one corresponding skeletal arc; all other gadgets contribute either zero or one. Therefore the enlarged directed cutwidth is at most five. The sets defining scanwidth for the reversed topological order are subsets of those cut arcs, so scanwidth is at most five.
+\end{proof}
+
+\section{Scope and checks}
+
+The draft places exact width-only optimization in XP and gives an FPT approximation scheme and FPT threshold algorithm. It leaves exact FPT versus parameterized hardness for width alone open. The bounded-width family shows that the exact threshold parameter cannot be replaced by a bound depending only on input width. The reference checks exercise finite-state max profiles with joins, capping and rounding against direct enumeration, and verify the binary construction on small ladders. They do not compile a full monadic second-order automaton. The four Lean statements concern the finite maxima arithmetic and the forced path property of the gadget. The logic translation, decomposition and complexity bounds remain paper-level.
+
+\begin{thebibliography}{9}
+\bibitem{Suzuki} T. Suzuki. \emph{Recognizing Level-$k$-Based Phylogenetic Networks is NP-Complete}.
+Bulletin of Mathematical Biology 88, 223, 2026. \href{https://doi.org/10.1007/s11538-026-01789-y}{doi:10.1007/s11538-026-01789-y}.
+\bibitem{Courcelle} B. Courcelle. \emph{The monadic second-order logic of graphs I: Recognizable sets of finite graphs}.
+Information and Computation 85, 12--75, 1990. \href{https://doi.org/10.1016/0890-5401(90)90043-H}{Publisher record}.
+\bibitem{CM} B. Courcelle and M. Mosbah. \emph{Monadic second-order evaluations on tree-decomposable graphs}.
+Theoretical Computer Science 109, 49--82, 1993. \href{https://doi.org/10.1016/0304-3975(93)90064-Z}{Publisher record}.
+\bibitem{BDD} H. L. Bodlaender, P. G. Drange, M. S. Dregi, F. V. Fomin, D. Lokshtanov, and M. Pilipczuk.
+\emph{A $c^kn$ 5-approximation algorithm for treewidth}. \href{https://arxiv.org/abs/1304.6321}{arXiv:1304.6321}.
+\bibitem{BH} H. L. Bodlaender and T. Hagerup. \emph{Parallel algorithms with optimal speedup for bounded treewidth}.
+SIAM Journal on Computing 27, 1725--1746, 1998. \href{https://doi.org/10.1137/S0097539795289859}{Publisher record}.
+\bibitem{DGH} J. Dreier, R. Ganian, and T. Hamm. \emph{Approximate evaluation of quantitative second order queries}.
+LICS 2025, pp.~664--677. \href{https://doi.org/10.1109/LICS65433.2025.00056}{Publisher record},
+\href{https://arxiv.org/abs/2305.02056}{extended version}.
+\bibitem{Gima} T. Gima. \emph{Extending Courcelle's theorem with optimality predicates}.
+\href{https://arxiv.org/abs/2608.20175v2}{arXiv:2608.20175v2}.
+\bibitem{Berry} V. Berry, C. Scornavacca, and M. Weller. \emph{Scanning phylogenetic networks is NP-hard}.
+SOFSEM 2020, pp.~519--530. \href{https://doi.org/10.1007/978-3-030-38919-2_42}{Publisher record}.
+\end{thebibliography}
+\end{document}

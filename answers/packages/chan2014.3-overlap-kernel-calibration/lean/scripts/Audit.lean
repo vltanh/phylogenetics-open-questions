@@ -1,6 +1,6 @@
 import KernelCalibration.Main
 
--- Pending compilation: this file is a runnable audit, not a recorded kernel result.
+
 #print axioms KernelCalibration.character_orthogonal
 #print axioms KernelCalibration.fourier_inversion
 #print axioms KernelCalibration.noise_character
@@ -32,3 +32,23 @@ import KernelCalibration.Main
 #print axioms KernelCalibration.curve_inverse_error
 #print axioms KernelCalibration.bisect_brackets
 #print axioms KernelCalibration.bisect_width
+#print axioms KernelCalibration.lag_degree
+#print axioms KernelCalibration.lag_embedding
+#print axioms KernelCalibration.lag_character
+#print axioms KernelCalibration.lag_projection
+#print axioms KernelCalibration.projected_eq
+#print axioms KernelCalibration.radius_one_lag
+#print axioms KernelCalibration.joint_pair
+#print axioms KernelCalibration.lag_mean
+#print axioms KernelCalibration.lag_coincidence
+#print axioms KernelCalibration.disjoint_lags
+#print axioms KernelCalibration.lag_covariance
+#print axioms KernelCalibration.budget_row
+#print axioms KernelCalibration.sum_lag_budget
+#print axioms KernelCalibration.lag_second
+#print axioms KernelCalibration.projected_mean
+#print axioms KernelCalibration.projected_mse
+#print axioms KernelCalibration.projected_tail
+#print axioms KernelCalibration.root_bound
+#print axioms KernelCalibration.risk_bound
+#print axioms KernelCalibration.estimator_consistent

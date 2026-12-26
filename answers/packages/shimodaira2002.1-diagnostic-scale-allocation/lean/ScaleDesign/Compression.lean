@@ -15,9 +15,9 @@ theorem between_weights {C l h T : ℝ} (hC : 0 < C)
       field_simp [ne_of_gt hd] <;> ring
 
 theorem line_compression_y {ι : Type*} [Fintype ι]
-    (w a b : ι → ℝ) {C x y λ : ℝ}
+    (w a b : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hC : 0 < C) (hs : ∑ i, w i = C)
-    (hy : y ≠ 0) (hl : ∀ i, 0 < w i → x*a i+y*b i=λ) :
+    (hy : y ≠ 0) (hl : ∀ i, 0 < w i → x*a i+y*b i=rate) :
     ∃ i j : ι, ∃ α β : ℝ,
       0 < w i ∧ 0 < w j ∧ 0 ≤ α ∧ 0 ≤ β ∧ α+β=C ∧
       α*a i+β*a j=∑ k, w k*a k ∧ α*b i+β*b j=∑ k, w k*b k := by
@@ -55,21 +55,21 @@ theorem line_compression_y {ι : Type*} [Fintype ι]
       simp [hz]
   obtain ⟨α, β, hα, hβ, hab, hfirst⟩ :=
     between_weights hC (himin j hj) hmin hmax
-  have hsumline : x*(∑ k, w k*a k)+y*(∑ k, w k*b k)=C*λ := by
+  have hsumline : x*(∑ k, w k*a k)+y*(∑ k, w k*b k)=C*rate := by
     calc
       _ = ∑ k, w k*(x*a k+y*b k) := by
         simp only [mul_add, Finset.mul_sum, Finset.sum_add_distrib]
         congr 1 <;> apply Finset.sum_congr rfl <;> intro k hk <;> ring
-      _ = ∑ k, w k*λ := by
+      _ = ∑ k, w k*rate := by
         apply Finset.sum_congr rfl
         intro k hk
         by_cases hkpos : 0 < w k
         · rw [hl k hkpos]
         · have hz : w k=0 := by linarith [hw k]
           simp [hz]
-      _ = C*λ := by rw [← Finset.sum_mul, hs]
-  have hpairline : x*(α*a i+β*a j)+y*(α*b i+β*b j)=C*λ := by
-    linear_combination α*(hl i hiw)+β*(hl j hjw)+λ*hab
+      _ = C*rate := by rw [← Finset.sum_mul, hs]
+  have hpairline : x*(α*a i+β*a j)+y*(α*b i+β*b j)=C*rate := by
+    linear_combination α*(hl i hiw)+β*(hl j hjw)+rate*hab
   have hzero : y*((α*b i+β*b j)-(∑ k, w k*b k))=0 := by
     rw [hfirst] at hpairline
     nlinarith
@@ -77,9 +77,9 @@ theorem line_compression_y {ι : Type*} [Fintype ι]
   exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left hy)
 
 theorem line_compression {ι : Type*} [Fintype ι]
-    (w a b : ι → ℝ) {C x y λ : ℝ}
+    (w a b : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hC : 0 < C) (hs : ∑ i, w i = C)
-    (hxy : x ≠ 0 ∨ y ≠ 0) (hl : ∀ i, 0 < w i → x*a i+y*b i=λ) :
+    (hxy : x ≠ 0 ∨ y ≠ 0) (hl : ∀ i, 0 < w i → x*a i+y*b i=rate) :
     ∃ i j : ι, ∃ α β : ℝ,
       0 < w i ∧ 0 < w j ∧ 0 ≤ α ∧ 0 ≤ β ∧ α+β=C ∧
       α*a i+β*a j=∑ k, w k*a k ∧ α*b i+β*b j=∑ k, w k*b k := by
@@ -92,28 +92,28 @@ theorem line_compression {ι : Type*} [Fintype ι]
     exact ⟨i,j,α,β,hi,hj,ha,hb,hab,ha',hb'⟩
 
 theorem certificate_optimal {ι : Type*} [Fintype ι]
-    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y λ : ℝ}
+    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i=C)
-    (hc : Certificate M u v w x y λ) :
+    (hc : Certificate M u v w x y rate) :
     ∀ w' : ι → ℝ, (∀ i, 0 ≤ w' i) → (∑ i, w' i=C) →
       value (info M u v w) ≤ value (info M u v w') := by
   intro w' hw' hs'
   rcases hc with ⟨hsolve, hub, hactive⟩
-  have heq : (∑ i, w i*score (u i) (v i) x y)=C*λ := by
+  have heq : (∑ i, w i*score (u i) (v i) x y)=C*rate := by
     calc
-      _ = ∑ i, w i*λ := by
+      _ = ∑ i, w i*rate := by
         apply Finset.sum_congr rfl
         intro i hi
         by_cases hp : 0 < w i
         · rw [hactive i hp]
         · have hz : w i=0 := by linarith [hw i]
           simp [hz]
-      _ = C*λ := by rw [← Finset.sum_mul, hs]
-  have hle : (∑ i, w' i*score (u i) (v i) x y) ≤ C*λ := by
+      _ = C*rate := by rw [← Finset.sum_mul, hs]
+  have hle : (∑ i, w' i*score (u i) (v i) x y) ≤ C*rate := by
     calc
-      _ ≤ ∑ i, w' i*λ := Finset.sum_le_sum
+      _ ≤ ∑ i, w' i*rate := Finset.sum_le_sum
         (fun i _ => mul_le_mul_of_nonneg_left (hub i) (hw' i))
-      _ = C*λ := by rw [← Finset.sum_mul, hs']
+      _ = C*rate := by rw [← Finset.sum_mul, hs']
   have hq : quad (info M u v w) x y=x-y := by
     rcases hsolve with ⟨h1,h2⟩
     unfold quad
@@ -126,16 +126,16 @@ theorem certificate_optimal {ι : Type*} [Fintype ι]
   linarith
 
 theorem certificate_lower_bound {ι : Type*} [Fintype ι]
-    {M : Sym2} (hM : PD M) (u v w w' : ι → ℝ) {C x y λ : ℝ}
+    {M : Sym2} (hM : PD M) (u v w w' : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hw' : ∀ i, 0 ≤ w' i) (hs' : ∑ i, w' i=C)
     (hsolve : solves (info M u v w) x y)
-    (hub : ∀ i, score (u i) (v i) x y ≤ λ) :
-    2*value (info M u v w)-quad M x y-C*λ ≤ value (info M u v w') := by
-  have hle : (∑ i, w' i*score (u i) (v i) x y) ≤ C*λ := by
+    (hub : ∀ i, score (u i) (v i) x y ≤ rate) :
+    2*value (info M u v w)-quad M x y-C*rate ≤ value (info M u v w') := by
+  have hle : (∑ i, w' i*score (u i) (v i) x y) ≤ C*rate := by
     calc
-      _ ≤ ∑ i, w' i*λ := Finset.sum_le_sum
+      _ ≤ ∑ i, w' i*rate := Finset.sum_le_sum
         (fun i _ => mul_le_mul_of_nonneg_left (hub i) (hw' i))
-      _ = C*λ := by rw [← Finset.sum_mul,hs']
+      _ = C*rate := by rw [← Finset.sum_mul,hs']
   have hb := variational_bound (info_pd hM u v w' hw') x y
   have hv := value_of_solves (ne_of_gt (pd_det (info_pd hM u v w hw))) hsolve
   rw [quad_info] at hb
@@ -143,9 +143,9 @@ theorem certificate_lower_bound {ι : Type*} [Fintype ι]
   linarith
 
 theorem compress_certificate {ι : Type*} [Fintype ι]
-    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y λ : ℝ}
+    {M : Sym2} (hM : PD M) (u v w : ι → ℝ) {C x y rate : ℝ}
     (hw : ∀ i, 0 ≤ w i) (hC : 0 < C) (hs : ∑ i, w i=C)
-    (hc : Certificate M u v w x y λ) :
+    (hc : Certificate M u v w x y rate) :
     ∃ i j : ι, ∃ α β : ℝ,
       0 ≤ α ∧ 0 ≤ β ∧ α+β=C ∧
       value (pairInfo M (u i) (v i) (u j) (v j) α β)=value (info M u v w) := by
@@ -156,7 +156,7 @@ theorem compress_certificate {ι : Type*} [Fintype ι]
     simp [hn.1,hn.2] at h
   let a := fun i => u i*(u i*x+v i*y)
   let b := fun i => v i*(u i*x+v i*y)
-  have hl : ∀ i, 0 < w i → x*a i+y*b i=λ := by
+  have hl : ∀ i, 0 < w i → x*a i+y*b i=rate := by
     intro i hi
     have hh := hc.2.2 i hi
     dsimp [a,b]

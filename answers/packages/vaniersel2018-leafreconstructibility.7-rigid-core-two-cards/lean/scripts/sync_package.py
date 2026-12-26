@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Synchronize independent primitive definitions and exact target statements.
 
-This checks source bytes only. It neither runs Lean nor establishes that the
-drafts elaborate. Constructed reduction maps are not replaced by hypotheses:
-targets use primitive-model bijections/counts, while the full library retains
-the actual reduction and its proved constant fibres.
+The source check compares the definitions and statements byte for byte.
+The targets state bijections and counts for the primitive model. The library
+constructs the reduction and proves that its fibres have constant size.
 """
 from pathlib import Path
 import argparse
@@ -32,13 +31,30 @@ TARGETS = [
     ("ConfigurationCount", "original_canonical_bijection", "Internal Label", ""),
     ("ConfigurationCount", "original_event_count", "Internal Label", ""),
     ("Main", "primitive_configuration_graph", "S P hE internalName", ""),
-    ("Probability", "fixed_mark_hit_probability_le", "Q D", ""),
-    ("Probability", "joint_mark_probability_eq", "D", ""),
-    ("Probability", "joint_mark_probability_le", "D", ""),
+    ("Probability", "fixed_mark_hit_probability_le", "(Label := Label) Q D", ""),
+    ("Probability", "joint_mark_probability_eq", "(Label := Label) D", ""),
+    ("Probability", "joint_mark_probability_le", "(Label := Label) D", ""),
     ("OrbitTransfer", "stabilizer_weighted_sum", "G X f", ORBIT),
     ("OrbitTransfer", "orbit_bad_probability_identity", "G X bad", ORBIT + "variable [Nonempty X]\n"),
     ("OrbitTransfer", "orbit_bad_probability_le", "G X bad", ORBIT + "variable [Nonempty X]\n"),
     ("OrbitTransfer", "orbit_probability_tendsto_zero", "G X bad hl ha", ""),
+    ("Main", "internal_vertex", "p v hv", "open Filter\nopen scoped Classical\n"),
+    ("Main", "internal_iso", "hg hh hs ht", "open Filter\nopen scoped Classical\n"),
+    ("Main", "network_action", "V S F hmem hc", "open Filter\nopen scoped Classical\n"),
+    ("Main", "built_rigid", "h", "open Filter\nopen scoped Classical\n"),
+    ("Main", "separated_reconstructs", "h", "open Filter\nopen scoped Classical\n"),
+    ("Main", "distinct_reconstructs", "h", "open Filter\nopen scoped Classical\n"),
+    ("Main", "frequency_mono", "F h", "open Filter\nopen scoped Classical\n"),
+    ("Main", "frequency_bound", "F P", "open Filter\nopen scoped Classical\n"),
+    ("Main", "distinguish_marks", "hc hd g g\x27 T ht f", "open Filter\nopen scoped Classical\n"),
+    ("Main", "placement_count", "s hl", "open Filter\nopen scoped Classical\n"),
+    ("Main", "correction_limit", "l", "open Filter\nopen scoped Classical\n"),
+    ("Main", "fixed_leaf_limit", "S B F W a b c hc ha hb hs hl hu hn", "open Filter\nopen scoped Classical\n"),
+    ("Main", "parallel_penalty", "M l hM hl", "open Filter\nopen scoped Classical\n"),
+    ("Main", "joint_bound", "M l N B A T R H hM hl hn ha ht hr hh hu hd", "open Filter\nopen scoped Classical\n"),
+    ("Main", "joint_limit", "M l N B A T R H K hm hr hh hp hu hd", "open Filter\nopen scoped Classical\n"),
+    ("Main", "side_count", "l M hl hm", "open Filter\nopen scoped Classical\n"),
+    ("Main", "joint_reconstruction", "S F D M A R H T K hm hr hh hp hu hd", "open Filter\nopen scoped Classical\n"),
 ]
 
 
@@ -47,7 +63,7 @@ def source(module):
 
 
 def statement(module, name):
-    match = re.search(rf"^theorem {re.escape(name)}\b([\s\S]*?) :=", source(module), re.M)
+    match = re.search(rf"^theorem {re.escape(name)}\b([\s\S]*?) :=(?= by\b|\n)", source(module), re.M)
     if not match:
         raise ValueError(f"cannot locate {module}.{name}")
     return "theorem " + name + match.group(1) + " :="
@@ -87,25 +103,29 @@ def primitive_prelude():
                     marking.index("private def toggle")] + "end Markings\n\n"
     text += shared_block("Probability", "PROBABILITY") + "\n"
     text += shared_block("OrbitTransfer", "ORBIT") + "\n"
+    for block in ("NAMES", "ROUTES", "PLACEMENTS", "RATIOS"):
+        text += shared_block("Main", block) + "\n"
     text += "end TwoCard\n"
     return text
 
 
 def rendered():
-    challenge = "import Mathlib\n\n-- Generated independent Challenge; see scripts/sync_package.py.\n"
+    challenge = "import Mathlib\n\n-- Independent Challenge from scripts/sync_package.py.\n"
     challenge += "-- BEGIN INDEPENDENT PRELUDE\n" + primitive_prelude()
     challenge += "-- END INDEPENDENT PRELUDE\n\n"
     solution = "import TwoCard.Main\n\n"
     variables = "namespace RigidCoreTwoCardsChallenge\n\nopen TwoCard\nopen scoped BigOperators\n\n"
     challenge += variables
     solution += variables
-    audit = "import TwoCard.Main\n\n"
+    audit = "import RigidCoreTwoCards.Solution\n\n"
     for module, name, args, context in TARGETS:
         stmt = statement(module, name)
+        if name == "orbit_bad_probability_identity":
+            stmt = "open scoped Classical in\n" + stmt
         for_file = "section\n" + context + "\n" + stmt
         challenge += for_file + " by\n  sorry\n\nend\n\n"
         solution += for_file + " by\n  exact TwoCard." + name + " " + args + "\n\nend\n\n"
-        audit += "#print axioms TwoCard." + name + "\n"
+        audit += "#print axioms TwoCard." + name + "\n#print axioms RigidCoreTwoCardsChallenge." + name + "\n"
     challenge += "end RigidCoreTwoCardsChallenge\n"
     solution += "end RigidCoreTwoCardsChallenge\n"
     config = {

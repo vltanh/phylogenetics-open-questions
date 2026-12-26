@@ -1,4 +1,8 @@
-import ReachableNJ.Matrix
+module
+
+public import ReachableNJ.Matrix
+
+@[expose] public section
 
 namespace ReachableNJ
 open scoped BigOperators
@@ -16,18 +20,18 @@ theorem sum_bounds (f : α → ℚ) (B : ℚ) (h : ∀ i, -B ≤ f i ∧ f i ≤
 
 theorem row_expand_left (E : Matrix (Option α)) (M : ℚ) (b : Bool) :
     row (expand E M) (.inl b) = -M + ∑ i, E none (some i) := by
-  cases b <;> simp [row, expand, Fintype.sum_sum_type, Fintype.sum_bool]
+  cases b <;> simp [row, expand, Fintype.sum_sum_type]
 
 theorem row_expand_right (E : Matrix (Option α)) (M : ℚ)
     (h : HollowSymmetric E) (i : α) :
     row (expand E M) (.inr i) = 2 * E none (some i) + ∑ j, E (some i) (some j) := by
-  simp [row, expand, Fintype.sum_sum_type, Fintype.sum_bool, h.2 (some i) none] <;> ring
+  simp [row, expand, Fintype.sum_sum_type, h.2 (some i) none]
 
 theorem q_expand_pair (E : Matrix (Option α)) (M : ℚ) :
     qScore (expand E M) (.inl false) (.inl true) =
       -((Fintype.card α : ℚ) - 2) * M - 2 * ∑ i, E none (some i) := by
   rw [qScore, row_expand_left, row_expand_left]
-  simp only [expand, Bool.false_eq_true, if_false, Fintype.card_sum, Fintype.card_bool,
+  simp only [expand, Bool.false_eq_true, ite_false, Fintype.card_sum, Fintype.card_bool,
     Nat.cast_add, Nat.cast_ofNat]
   ring
 
@@ -69,7 +73,7 @@ theorem forces_expand (E : Matrix (Option α)) (B : ℚ)
     Forces (expand E (8 * ((Fintype.card α : ℚ) + 2) * B)) := by
   let k : ℚ := Fintype.card α
   let M : ℚ := 8 * (k + 2) * B
-  have hkq : (3 : ℚ) ≤ k := by exact_mod_cast hk
+  have hkq : (3 : ℚ) ≤ k := by unfold k; exact_mod_cast hk
   have hB0 : 0 ≤ B := by linarith
   have hr := sum_bounds (fun i : α => E none (some i)) B (fun i => hb none (some i))
   have hm := forcing_magnitude k B hkq hB

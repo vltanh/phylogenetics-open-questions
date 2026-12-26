@@ -1,15 +1,18 @@
-# Exact paper-to-Lean correspondence
+# Verification
 
-**Lean status: source-reviewed, uncompiled**. The mathematical paper contains four theorems and one proposition, all proved by hand. The independent Lean Challenge/Solution contains 23 source-level targets, a deliberately narrower mathematical boundary than the entire paper.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-| Paper result | Lean targets | Gap |
-| --- | --- | --- |
-| Theorem 1: joint likelihood, MAP and data processing | `joint_nonneg`, `evidence_nonneg`, `joint_factor`, `posterior_times_evidence`, `posterior_nonneg`, `posterior_normalized`, `full_joint_normalized`, `sum_min_le_min_sums`, `min_add_bound` | Finite multi-edge MAP optimality and the necessary-and-sufficient common-MAP equality condition are hand-proved; not formalized as one end-to-end theorem. |
-| Theorem 2: calibration, credible sets | `posterior_fibre_calibration`, `credible_miss_bound` | Finite prior-predictive averaging and shortest-prefix exchange proof are hand-proved, not formalized. |
-| Theorem 3: filtered sufficient statistic | `seed_three_outcomes_normalized`, `seed_three_outcomes_nonneg`, `seed_factorization`, `independent_double_count_counterexample` | Full d-position filtered multinomial factorization and count-data sufficiency are hand-proved and independently checked in Python, not in Lean. |
-| Theorem 4: strict improvement | `witness_single_law0`, `witness_single_law1`, `witness_pair_overlap`, `witness_count_overlap`, `witness_distance_overlap`, `witness_strict_improvement` | Full pair-overlap enumeration is the Lean witness; counting and distance fibres are expressed by exact rational finite closed forms. |
-| Proposition 5: identifiability boundaries | `selected_zero_ambiguity`, `identity_categories_distinguish` | General identity-dependent score-selection impossibility is exemplified rather than a fully formalized family theorem. |
+## Scope
 
-Canonical definitions and complete proof-source texts are duplicated, with the original namespace changed, into an **independent** `Challenge.lean` (only posed statements have intentional `sorry`) and `Solution.lean` (complete proof text, no `sorry`). They import Mathlib directly, not the canonical result module. The synchronization script verifies both independent files against `SpacedBayes/Defs.lean` and `SpacedBayes/Main.lean`, and checks for admissions, unsafe or native decision escapes. This is textual source checking, **not Lean elaboration or kernel assurance**. Pinned toolchain `v4.37.0-rc1`, Mathlib SHA from the packaged manifest.
+Lean treats finite rational probabilities. Given equal slot marginals and a fixed label histogram, exchangeable_labels derives the conditional test-label law. Theorems rank_identity, rank_coverage and exchangeable_coverage prove the resulting miss bound. The library treats fitted risk, posterior calibration, histogram factorization and the strict example. The paper explains the symmetry under conditioning, the multinomial counting factor and the interpretation of sequence summaries. The executable is tested separately. The theoretical method starts at the per-reference summaries on a fixed tree. It uses exchangeable labelled queries with fixed bins and offsets or a supplied joint model. Rank coverage is conditional on the group, with no guarantee for fixed training data or a fixed true edge. Biological performance and integration with a sequence collector remain untested.
 
-The proof map must not be read as a claim that the entire paper's theorem hypotheses and conclusions were mechanized in Lean. Properly closing that gap would require the actual categorical likelihood construction and multinomial sufficiency, generic finite MAP/credible optimization, and implementation refinement.
+## Argument
+
+Summing indicators over the conditioned slots identifies the label marginal. Removing a test label shifts its threshold by one, so the rank comparison counts every tie. Summing absolute joint-mass discrepancies bounds fitted errors. The model calculation groups independent trials by retained counts and mismatch totals, then enumerates pushforwards for counts, rates and their combination.
+
+## Correspondence
+
+* Section 1 uses `smoothing_normalized`, `exchangeable_labels`, `rank_identity`, `rank_coverage` and `exchangeable_coverage`. The slot symmetry hypothesis concerns the law conditional on the keys and the histogram. `rule_excess` bounds the loss in joint success, `smoothing_error` works within a key, and `set_coverage_error` compares selected joint masses.
+* Section 2 uses `decision_fibre` separately on the fibres, `posterior_fibre_calibration` on a constant posterior, and `credible_coverage` summed over the evidence. `prefix_minimal` bounds the mass of every shorter set by the threshold expression.
+* Section 3 uses `histogram_factorization` for the ordered product and `witness_counts`, `witness_rates` and `witness_combined` for the pushforwards. The rate codes stand for no hit, zero mismatches, all mismatches and half mismatches, respectively.
+* Section 4 uses `selected_zero_ambiguity` and `identity_categories_distinguish`.

@@ -1,8 +1,8 @@
 import Mathlib
 
 /-!
-Source-reviewed proof draft; deliberately not compiled. The quotient is generated
-by identified chamber faces. No theorem assumes its own descent conclusion.
+The quotient identifies matching chamber faces. Equality of the traces
+gives the continuity criterion for the quotient density.
 -/
 noncomputable section
 open scoped BigOperators
@@ -82,15 +82,17 @@ theorem cumulative_homeomorphism (n : ℕ) :
 
 /-- Theorem 1(c): Gram determinant for an exactly fixed-root interval slice. -/
 theorem fixed_root_gram_det (d : ℕ) :
-    (1 + (fun (_ _ : Fin d) => (1 : ℝ)) : Matrix (Fin d) (Fin d) ℝ).det =
+    (1 + (Matrix.of fun (_ _ : Fin d) => (1 : ℝ)) : Matrix (Fin d) (Fin d) ℝ).det =
       (d : ℝ) + 1 := by
   let A : Matrix (Fin d) (Fin 1) ℝ := fun _ _ => 1
   let B : Matrix (Fin 1) (Fin d) ℝ := fun _ _ => 1
-  have hAB : A * B = (fun (_ _ : Fin d) => (1 : ℝ)) := by
+  have hAB : A * B = (Matrix.of fun (_ _ : Fin d) => (1 : ℝ)) := by
     ext i j
-    simp [A, B, Matrix.mul_apply]
+    rw [Matrix.mul_apply]
+    simp [A,B]
   rw [← hAB, Matrix.det_one_add_mul_comm, Matrix.det_fin_one]
-  simp [A, B, Matrix.mul_apply, add_comm]
+  rw [Matrix.add_apply, Matrix.mul_apply]
+  simp [A, B, add_comm]
 
 /-- Theorem 1(b): changing chart coordinates preserves the quotient topology. -/
 theorem quotient_coordinate_homeomorphism {X Y : Type*}
@@ -104,14 +106,15 @@ theorem quotient_coordinate_homeomorphism {X Y : Type*}
     intro x
     refine Quot.inductionOn x ?_
     intro x
-    simp [f, g]
+    change Quot.mk R (e.symm (e x)) = Quot.mk R x
+    rw [e.symm_apply_apply]
   have hfg : Function.RightInverse g f := by
     intro y
     refine Quot.inductionOn y ?_
     intro y
-    simp [f, g]
-  refine ⟨{ toFun := f, invFun := g, left_inv := hgf, right_inv := hfg,
-    continuous_toFun := ?_, continuous_invFun := ?_ }⟩
+    change Quot.mk _ (e (e.symm y)) = Quot.mk _ y
+    rw [e.apply_symm_apply]
+  refine ⟨{ toFun := f, invFun := g, left_inv := hgf, right_inv := hfg, continuous_toFun := ?_, continuous_invFun := ?_ }⟩
   · exact continuous_quot_map _ e.continuous
   · exact continuous_quot_map _ e.symm.continuous
 
@@ -289,7 +292,7 @@ theorem taper_error_bound (g q Q : ℝ) (hg : 0 ≤ g) (hq0 : 0 ≤ q)
   rw [heq]
   calc
     |g * q - g + (1 - Q) / Q * (g * q)| ≤
-        |g * q - g| + |(1 - Q) / Q * (g * q)| := abs_add _ _
+        |g * q - g| + |(1 - Q) / Q * (g * q)| := abs_add_le _ _
     _ = (g - g * q) + ((1 - Q) / Q) * (g * q) := by
       rw [abs_of_nonpos hfirst, abs_of_nonneg hsecond]
       ring
@@ -311,7 +314,9 @@ theorem normalized_taper_l1 {C : Type*} [MeasurableSpace C]
       intro x
       exact taper_error_bound (g x) (q x) Q (hg0 x) (hq0 x) (hq1 x) hQ0 hQ1
     _ = 2 * (1 - Q) := by
-      rw [integral_add (hg.sub hgq) (hgq.const_mul ((1 - Q) / Q)),
+      have hint : Integrable (fun x => g x - g x * q x) μ := hg.sub hgq
+      have hqint : Integrable (fun x => (1 - Q) / Q * (g x * q x)) μ := hgq.const_mul _
+      rw [integral_add hint hqint,
         integral_sub hg hgq, integral_const_mul, hg1, hQdef]
       field_simp [ne_of_gt hQ0]
       <;> ring
@@ -323,10 +328,10 @@ theorem coalescent_continuous {n : ℕ} (rates : Fin n → ℝ) (a A : ℝ → �
   unfold coalescentDensity
   have hc : Continuous (cumulative n) := (cumulative n).continuous_of_finiteDimensional
   apply Continuous.mul
-  · exact continuous_finsetProd _ (fun i _ => ha.comp ((continuous_apply i).comp hc))
+  · exact continuous_finsetProd (f := fun (i : Fin n) x => a (cumulative n x i)) Finset.univ (fun i _ => ha.comp ((continuous_apply i).comp hc))
   · apply Real.continuous_exp.comp
     apply Continuous.neg
-    apply continuous_finsetSum
+    apply continuous_finsetSum (f := fun i x => rates i * (A (cumulative n x i) - A (cumulative n x i - x i))) Finset.univ
     intro i _
     exact continuous_const.mul ((hA.comp ((continuous_apply i).comp hc)).sub
       (hA.comp (((continuous_apply i).comp hc).sub (continuous_apply i))))
@@ -337,7 +342,7 @@ theorem event_density_continuous {n : ℕ} (c : ℝ) (k : ℝ → ℝ)
     (hk : Continuous k) : Continuous (eventDensity (n := n) c k) := by
   unfold eventDensity
   have hc : Continuous (cumulative n) := (cumulative n).continuous_of_finiteDimensional
-  exact continuous_const.mul (continuous_finsetProd _
+  exact continuous_const.mul (continuous_finsetProd (f := fun i x => k (cumulative n x i)) Finset.univ
     (fun i _ => hk.comp ((continuous_apply i).comp hc)))
 
 
@@ -351,7 +356,7 @@ theorem coordinate_density_descends {H C : Type*}
   apply (quotient_descent_iff R _).2
   refine ⟨hg.comp continuous_snd, ?_⟩
   intro x y hxy
-  rw [sameCoordinates x y hxy]
+  exact congrArg g (sameCoordinates x y hxy)
 
 /-- Theorem 7: density values can determine a metric only if the density is injective. -/
 theorem density_metric_injective {X : Type*} [MetricSpace X]
@@ -426,6 +431,6 @@ theorem soft_calibration_descends {X : Type*} [TopologicalSpace X]
   rcases hf with ⟨F, hF, hFx⟩
   refine ⟨fun z => F z * c z, hF.mul hc, ?_⟩
   intro x
-  rw [hFx]
+  exact congrArg (fun z => z * c (Quot.mk R x)) (hFx x)
 
 end PriorContinuityChallenge

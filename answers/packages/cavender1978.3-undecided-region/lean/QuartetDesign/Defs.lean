@@ -37,40 +37,40 @@ def raw (p : Params) (f : Outcome → ℝ) : ℝ :=
 
 def fidelity (p : Params) (i : Fin 5) : ℝ := 1 - 2 * p i
 
-def prob1 (p : Params) : ℝ :=
+noncomputable def prob1 (p : Params) : ℝ :=
   let a := fidelity p 0; let b := fidelity p 1
   let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
   (1 + a*b + c*d - e*(a*c+a*d+b*c+b*d) + a*b*c*d) / 8
 
-def prob2 (p : Params) : ℝ :=
+noncomputable def prob2 (p : Params) : ℝ :=
   let a := fidelity p 0; let b := fidelity p 1
   let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
   (1 - a*b - c*d + e*(a*c-a*d-b*c+b*d) + a*b*c*d) / 8
 
-def prob3 (p : Params) : ℝ :=
+noncomputable def prob3 (p : Params) : ℝ :=
   let a := fidelity p 0; let b := fidelity p 1
   let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
   (1 - a*b - c*d + e*(-a*c+a*d+b*c-b*d) + a*b*c*d) / 8
 
-def prob0 (p : Params) : ℝ := 1 - prob1 p - prob2 p - prob3 p
+noncomputable def prob0 (p : Params) : ℝ := 1 - prob1 p - prob2 p - prob3 p
 
-def expected (p : Params) (f : Outcome → ℝ) : ℝ :=
+noncomputable def expected (p : Params) (f : Outcome → ℝ) : ℝ :=
   prob0 p * f 0 + prob1 p * f 1 + prob2 p * f 2 + prob3 p * f 3
 
-def corner (a b c d e : Bool) : Params :=
+noncomputable def corner (a b c d e : Bool) : Params :=
   ![if a then 1/2 else 0, if b then 1/2 else 0,
     if c then 1/2 else 0, if d then 1/2 else 0, if e then 1/2 else 0]
 
-def cornerValue (f : Outcome → ℝ) (a b c d e : Bool) : ℝ :=
+noncomputable def cornerValue (f : Outcome → ℝ) (a b c d e : Bool) : ℝ :=
   expected (corner a b c d e) f
 
-def weightedDistance (p q : Params) : ℝ :=
+noncomputable def weightedDistance (p q : Params) : ℝ :=
   (|p 0-q 0| + |p 1-q 1| + |p 2-q 2| + |p 3-q 3|)/2 + |p 4-q 4|
 
 def Close (p q : Params) (h : ℝ) : Prop := ∀ i, |p i-q i| ≤ h
 
 /-- Expectation of a terminal payoff for N independent columns. -/
-def sample : ℕ → Params → (List Outcome → ℝ) → ℝ
+noncomputable def sample : ℕ → Params → (List Outcome → ℝ) → ℝ
   | 0, _, f => f []
   | n+1, p, f => expected p (fun a => sample n p (fun xs => f (a::xs)))
 
@@ -79,20 +79,20 @@ def twoSiteEvent (xs : List Outcome) : ℝ :=
   | [a,b] => if a ≠ 0 ∧ b ≠ 0 ∧ (a = 2 ∨ b = 2) then 1 else 0
   | _ => 0
 
-def eventRisk (p : Params) : ℝ :=
+noncomputable def eventRisk (p : Params) : ℝ :=
   prob2 p ^ 2 + 2 * prob2 p * (prob1 p + prob3 p)
 
-def witness : Params := ![0, 1/2, 0, 1/2, 1/3]
-def nearCorner (h : ℝ) : Params := ![h,h,h,h,1/2-h]
-def sharpCorner : Params := ![0,0,0,0,1/2]
+noncomputable def witness : Params := ![0, 1/2, 0, 1/2, 1/3]
+noncomputable def nearCorner (h : ℝ) : Params := ![h,h,h,h,1/2-h]
+noncomputable def sharpCorner : Params := ![0,0,0,0,1/2]
 
 def Grid (m : ℕ) (p : Params) : Prop :=
   ∀ i, ∃ k : ℤ, 0 ≤ k ∧ k ≤ (m : ℤ) ∧ p i = (k : ℝ)/(2*(m : ℝ))
 
-def rounded (m : ℕ) (p : Params) : Params :=
+noncomputable def rounded (m : ℕ) (p : Params) : Params :=
   fun i => (round (2*(m : ℝ)*p i) : ℝ)/(2*(m : ℝ))
 
-def delta (n m : ℕ) : ℝ := 3*(n : ℝ)/(4*(m : ℝ))
+noncomputable def delta (n m : ℕ) : ℝ := 3*(n : ℝ)/(4*(m : ℝ))
 
 def decisionMass (q : Fin 3 → ℝ) : ℝ := q 0 + q 1 + q 2
 def wrong (q : Fin 3 → ℝ) (i : Fin 3) : ℝ := decisionMass q - q i
@@ -106,7 +106,7 @@ def scaled {S : Type} (t : ℝ) (q : S → Fin 3 → ℝ) : S → Fin 3 → ℝ 
 def abstention {S : Type} [Fintype S] (w : S → ℝ) (q : S → Fin 3 → ℝ) : ℝ :=
   ∑ s, w s * (1 - decisionMass (q s))
 
-def risk {S : Type} (n : ℕ) (encode : List Outcome → S)
+noncomputable def risk {S : Type} (n : ℕ) (encode : List Outcome → S)
     (q : S → Fin 3 → ℝ) (i : Fin 3) (p : Params) : ℝ :=
   sample n p (fun xs => wrong (q (encode xs)) i)
 
@@ -116,10 +116,10 @@ def relabel (i : Fin 3) (a : Outcome) : Outcome :=
   else if i = 1 then (if a = 1 then 2 else if a = 2 then 1 else a)
   else (if a = 1 then 3 else if a = 3 then 1 else a)
 
-def topologyRisk {S : Type} (n : ℕ) (encode : List Outcome → S)
+noncomputable def topologyRisk {S : Type} (n : ℕ) (encode : List Outcome → S)
     (q : S → Fin 3 → ℝ) (i : Fin 3) (p : Params) : ℝ :=
   risk n (fun xs => encode (xs.map (relabel i))) q i p
 
-def constantRule {S : Type} (a : ℝ) : S → Fin 3 → ℝ := fun _ _ => a/2
+noncomputable def constantRule {S : Type} (a : ℝ) : S → Fin 3 → ℝ := fun _ _ => a/2
 
 end QuartetDesign

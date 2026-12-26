@@ -77,7 +77,8 @@ def participants(data, check, target_id):
 
 
 def independent(data, assessment):
-    return assessment["verifier_id"] not in participants(data, assessment["type"], assessment["target_id"])
+    return (not assessment.get("self_review", False)
+            and assessment["verifier_id"] not in participants(data, assessment["type"], assessment["target_id"]))
 
 
 class Derived:

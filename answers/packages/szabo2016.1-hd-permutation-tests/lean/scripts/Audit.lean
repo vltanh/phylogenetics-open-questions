@@ -1,7 +1,5 @@
 import HDPermutation.Main
 
--- Source only; this audit has not been executed.
-
 #print axioms HDPermutation.automaton_correct
 #print axioms HDPermutation.gap_transparent
 #print axioms HDPermutation.column_memory_card

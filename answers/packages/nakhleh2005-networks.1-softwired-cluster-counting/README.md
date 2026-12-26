@@ -1,8 +1,8 @@
 # Counting distinct softwired clusters
 
-**Catalogue status: Partial. Scoped result: Claimed. Lean: source-reviewed and uncompiled.**
+**Partial answer for distinct softwired clusters.**
 
-Question `nakhleh2005-networks.1` asks to count the trees and clusters induced by a phylogenetic network. The tree-counting half already has a published hardness result. This package supplies a new proposed result for **distinct softwired clusters**:
+Question `nakhleh2005-networks.1` asks to count the trees and clusters induced by a phylogenetic network. The tree-counting half already has a published hardness result. This package supplies a counting reduction for **distinct softwired clusters**:
 
 > Exact counting is #P-complete even for simple binary temporal normal networks, with contemporaneous leaves and at most two reticulations on any root-to-leaf path.
 
@@ -41,9 +41,7 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
 ## Verification
 
-Run `python checks/verify.py --output checks/results.json` from this directory. It checks 86 graph instances, 48,238 actual switchings, and 1,100 independent-set reductions. The graph oracle does not evaluate the claimed counting formula. Binary degree profiles, acyclicity, tree-child status, absence of shortcuts, temporal times and suppression invariance are checked independently.
-
-Lean was reviewed mathematically and at source level. **No Lean compilation, kernel check, executed axiom audit, Comparator/NanoDa run, or external Palomar submission is claimed.** The proof library contains no `sorry`, `admit`, or added axioms. `PROOF_SCOPE.md` identifies the standard external complexity facts and the compact-network interpretation.
+Run `python checks/verify.py` and `python checks/independent_review.py` for direct switching enumeration and independent-set decoding. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. See [the scope of the reduction](PROOF_SCOPE.md).
 
 ## Primary sources
 

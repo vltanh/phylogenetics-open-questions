@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Definitions for the fixed-date projection. Source-reviewed, uncompiled draft. -/
+/-! Definitions for the fixed-date projection. -/
 open scoped BigOperators
 
 noncomputable section
@@ -36,5 +36,25 @@ noncomputable def selected {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 def chainCost {X : Type*} [PseudoMetricSpace X] (p : ℕ → X) (N : ℕ) : ℝ :=
   ∑ i ∈ Finset.range N, dist (p i) (p (i+1))
+
+def spanCost (a b t : ℝ) := max (t-a) 0 - max (t-b) 0
+
+def charge {α : Type*} [DecidableEq α] (S A : Finset α) (w : ℝ) :=
+  if S ⊆ A then w else 0
+
+def levelCost {α β : Type*} [DecidableEq α] [Fintype β] (S : β → Finset α)
+    (l : α → ℝ) (w : β → ℝ) (t : ℝ) (A : Finset α) :=
+  (∑ i ∈ A, (2*t-l i)) - ∑ v, charge (S v) A (w v)
+
+def ramp (a x : ℝ) : ℝ → ℝ := {t | t ≤ x}.indicator (fun t => 2*(t-a))
+
+def hinge (a x t : ℝ) := ramp a (max a x) t - ramp a a t
+
+def correctedLoss {α β : Type*} [Fintype α] [Fintype β]
+    (l p : α → ℝ) (a b m : β → ℝ) :=
+  (∑ i, ((p i-l i)^2+(p i)^2)) -
+    ∑ v, ((max (m v-a v) 0)^2-(max (m v-b v) 0)^2)
+
+def late {α : Type*} [Fintype α] (p : α → ℝ) (t : ℝ) := Finset.univ.filter (fun i => t ≤ p i)
 
 end DatedProjection

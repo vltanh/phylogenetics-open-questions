@@ -1,0 +1,103 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\title{Quintic-time level-two reconstruction from a dense rooted triplet set}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Given at least one rooted triplet on every three of $n$ taxa, we construct a consistent binary level-two network, or decide that none exists, in $O(n^5)$ time. The main step scores every pair of parent positions for a new reticulation leaf simultaneously, in quadratic time on a scaffold with bounded total reticulation count. It supports signed weights. The same method improves the explicit enumeration of simple level-$k$ networks to $O_k(n^{3k+1})$ for fixed $k\ge2$. A rigid published network gives an $\Omega_k(n^3)$ input-probe lower bound.
+\end{abstract}
+
+\section{Problem}
+Write $ab|c$ for the rooted binary tree with cherry $a,b$. A network displays it if some choice of one incoming arc per reticulation gives a tree displaying it. A network fits $T$ when it displays every member; extra displayed resolutions are allowed. A dense set $T$ contains at least one resolution per triple. Networks are rooted simple binary DAGs with distinctly labelled leaves. Each nontrivial biconnected component (blob) has at least three outgoing arcs and at most $k$ reticulations. A simple positive-level network has only pendant cut arcs.
+
+Van Iersel et al.\ ask to improve the $O(n^8)$ bound for dense level-two reconstruction \cite[\S5 item 2, p.~678]{orig}. We use their structural search and replace its repeated per-candidate rescoring. The rank of a scaffold below means its \emph{total} number of reticulations. Our procedure also accelerates the separate simple fixed-level construction problem of Habib and To \cite[\S6]{ht}. The signed optimizer for arbitrary sparse inputs has exponential running time \cite{weighted}; dense enumeration with polynomial delay concerns all general witnesses \cite{enumerate}.
+
+\section{All pairs of parent positions}
+Let $G$ be a rooted acyclic scaffold of rank $r$ with $O(n)$ vertices and arcs. It can have a temporary unary stem and dummy tips. To place a new taxon $x$ at two arcs, subdivide them, use the subdivisions as parents of a new reticulation and attach $x$ below it. If the two arcs coincide, subdivide that arc twice. A one-parent probe on arc $e$ places an ordinary leaf at a subdivision of $e$.
+
+\begin{lemma}\label{interval}
+In a scaffold of rank $r$, any selected vertices admit one ordering in which the descendants of each vertex in every switching occupy at most $r+1$ intervals.
+\end{lemma}
+\begin{proof}
+Delete all incoming arcs at reticulations. The remaining forest has $r+1$ rooted components. Concatenate their DFS preorder lists, retaining the selected vertices. In any switching, reconnecting each nonroot component uses a single incoming arc at its root. A vertex sees either all or none of every other component. Its descendants inside its own component form one subtree there. Leaving and returning to that component on a directed path in a switching is impossible, since the component has just one entry and the switching is a tree. Each intersection gives at most one interval.
+\end{proof}
+
+\begin{lemma}\label{pairs}
+For each fixed $r$, on a scaffold of rank $r$ one can score all ordered pairs of parent arcs in $O_r(n^2+m_x)$ operations and $O_r(n^2)$ working space, for $m_x$ signed observations involving the new taxon. Duplicate observations may be aggregated in one pass.
+\end{lemma}
+\begin{proof}
+First attach a separate marker leaf $p_e$ at a subdivision of every original arc $e$. A resolution involving the new leaf and two original leaves is displayed after a two-parent placement $(e,f)$ precisely if it is displayed with $p_e$ or with $p_f$ in the marked graph. The last switch chooses one of the two parents. Off the marked path the unused attachment has no effect on the old tree. This also covers placements on an incoming reticulation arc subsequently switched off: its marker still attaches on the parent side of the cut. Pruning unused marker tips and unary paths preserves the restricted tree.
+
+Use Lemma~\ref{interval} on the marker leaves. For one switching and two old taxa $y,z$, let $Y,Z$ be the marker sets below the two child branches at their lowest common ancestor, towards $y$ and $z$. Substituting a probe for $x$ displays $xy|z$ on $Y$, displays $xz|y$ on $Z$, and displays $yz|x$ outside $Y\cup Z$. For each of the $2^r$ switchings tabulate these branches for every pair of real leaves. At a binary vertex, fill the table entries indexed by one taxon from each child. Each unordered pair is filled once per switching. Descendant lists and interval summaries can be constructed in $O_r(n^2)$ time even on a caterpillar.
+
+For each observed resolution $t$, intersect the rejecting marker sets over all switchings. The resulting $B_t$ is a union of $O_r(1)$ disjoint intervals in a \emph{single} order: every boundary is an endpoint of one of the $O(r+1)$ branch intervals in one switching. The pair $(e,f)$ rejects $t$ precisely on $B_t\times B_t$. Add its weight to those rectangles of a two-dimensional difference array by four corner updates per rectangle. A two-dimensional prefix sum returns every pair's failed weight, including for equal arcs. Subtract from the total for a displayed score. Unit positive weights give an exact feasibility test. Reading multiple copies of an observation once suffices, since at most $3\binom n2$ distinct cells involve $x$.
+\end{proof}
+
+A pendant tree $C$ can be placed as a unit. First test its internal observations, reject a requirement on two of its leaves and an outside leaf unless those two pair together, and check the unchanged old-only table. Project each remaining one-inside observation to a synthetic leaf for $C$; collect all requested resolutions on each projected triple. Extending a switching inside a pendant tree is independent of the placement. The first preprocessing uses $O_r(n^3)$ time for an arbitrary positive table. An empty placeholder has no observed taxa.
+
+\section{Recovering a level-two network}
+Call $A$ an SN-set if no triplet with two taxa inside $A$ and one outside requests a cherry crossing its boundary. In the standard dense setting the SN-sets form a hierarchy. The implementation follows the pair-digraph construction in \textsc{ComputeSNTree} \cite{jns}. The link from the second outer pair to the inner pair is implied because the outer pairs are mutually reachable.
+
+\begin{lemma}\label{hier}
+Make one vertex for each unordered pair of taxa. For each $ab|c$ identify the two outer pairs $ac,bc$ by opposite directed arcs, and direct an arc from an outer pair to $ab$. Starting at any pair $p$, the endpoints of all reachable pairs form the least SN-set containing $p$. The strong components and their downward closures recover the full hierarchy in $O(n^3)$ time.
+\end{lemma}
+\begin{proof}
+Write $q\preceq p$ when $q$ is reachable from $p$. For fixed $p$, the relation $a=b$ or $ab\preceq p$ is an equivalence relation: on any three taxa two pair values are equivalent upper values and the third is below them, by density. The equivalence class containing the endpoints of $p$ is closed under the defining SN implications. Indeed for $az|b$ the pairs $ab,bz$ are equivalent, so $a,b$ in the class imply $z$ in it. Starting at $p$, each arc takes a pair to a pair sharing one of its labels, and the new endpoint remains in this same class. Conversely each member of the class occurs on a reachable pair (including the starting pair). Every SN-set containing $p$ contains both endpoints after each directed step. This proves minimality.
+
+Two overlapping nonnested SN-sets would contradict density on three labels, one in their intersection and one in each difference: every possible resolution crosses one of the two forbidden boundaries. Every nonsingleton SN-set is the least one containing a pair selected from distinct maximal proper children. Two pairs have the same least SN-set exactly if they reach one another, by the equivalence-class description. Consequently the condensation has $O(n)$ vertices. Compute strong components of the $O(n^3)$-arc graph, deduplicate the quotient arcs, and collect descendant taxa in reverse topological order. Even copying $n$-element sets per quotient arc costs $O(n^3)$. A dense system is resolved by a single binary tree exactly when its hierarchy is binary, in which case that hierarchy is the tree.
+\end{proof}
+
+\begin{theorem}\label{construction}
+A binary network of level at most two fitting a dense positive triplet set can be constructed, or its nonexistence certified by exhaustive decision, in $O(n^5)$ word operations.
+\end{theorem}
+\begin{proof}
+We give the cost first on $q$ proposed top-block exits. Use the complete removal search of \cite{orig}, detailed in \cite[Algorithm 2 and Lemma 4.11]{thesis}. In a simple level-two witness first remove one reticulation leaf $x$. After this remove a (possibly empty) pendant tree $C$ below the other reticulation. There are $q$ choices of $x$ and $O(q)$ candidate $C$ for each, found from the SN-hierarchy on the remaining labels. The original proof guarantees a history in which one of the two arcs initially used to graft back $C$ is high or low. There are only constantly many such arcs on a possible base tree. More explicitly a displayed restriction of a rank-two simple generator has at most five original generator vertices and six arc sides bearing chains of singleton exits. Each side contributes at most one cherry on restriction, since only the two lowest surviving labels could form such a cherry. All other cherry branching vertices come from the original vertices. A dummy tip adds at most one. Thus excluding base trees with over forty low arcs is safe; the eligible high arcs are incident to the bounded top two layers. The implementation tries a superset of the published high arcs.
+
+For fixed $(x,C)$, recover the unique residual tree if it exists, validate the old-only, inside-$C$ and two-inside cells and project the remaining no-$x$ constraints. Use Lemma~\ref{pairs} at rank zero to test all first parent pairs together. This costs $O(q^3)$ including all preprocessing. Only $O(q)$ eligible first placements then make one-reticulation scaffolds. On each use Lemma~\ref{pairs} to check every final placement of $x$ in $O(q^2)$ time. There are $O(q^2)$ choices of $(x,C)$, so the whole quotient query costs $O(q^5)$. A simple gall is tested by removing just its reticulation leaf and applying the rank-zero case. Singletons, empty residual trees and the dummy stem are accommodated by an unlabelled temporary tip or stem as in the original algorithm.
+
+For positive feasibility it suffices to return \emph{any} fitting level-at-most-two quotient. A fitting history uses at most two reticulations. Erase dummy tips and dead arcs, suppress unary paths, merge parallel arcs, and replace a one- or two-exit blob by its sole child or by the binary join of the two exit children. Restricted displayed triplets survive these operations; a triplet crossing two such exits has a pair together in one exit or a taxon above the blob. This gives a valid quotient even for a successful placement yielding a nonsimple graph. The simple-network theorem ensures the search includes every quotient needed for completeness.
+
+For general networks use the maximal-SN partition of the original LEVEL2 algorithm \cite[Algorithm 3 and Theorem 4.9]{thesis}. Two children can be joined directly. With more children try the unsplit partition; if a split of a maximal SN-set is needed, only one set need split, into its two children, and these two specified meta-leaves are the two reticulation leaves in an admissible type-2c solution \cite[Theorem 4.8 and Lemma 4.16]{thesis}. For these calls the choices of $x,C$ are fixed up to exchanging the two leaves, so the cost is $O(q^3)$ on each quotient. There are $O(q)$ such calls at a visited node of arity $q$ and one ordinary $O(q^5)$ call. Recurse on the selected parts and substitute their solutions at pendant edges. Any global witness restricts to a valid positive witness on each part after cleanup. Any consistent quotient and consistent children fit the original observations by the SN property and the projected constraints; backtracking between alternative successful quotients is unnecessary.
+
+All visited clusters are nodes of the one SN-tree. The maximal-child arities at the visited nodes sum to $O(n)$ because each SN-tree edge is charged to its parent. A split trial can add only one to the arity. The edge charge also bounds an unsuccessful run. Preparing a quotient by scanning the raw input takes $O(n^3)$ per trial and there are $O(n)$ trials in total. Finally $\sum q^5\le(\sum q)^5=O(n^5)$. Dense arrays on integer indices implement membership and duplicate suppression deterministically in this bound. The Python prototype uses dictionaries and tabulates the same states.
+\end{proof}
+
+\begin{corollary}\label{simple}
+For fixed $k\ge2$, explicit enumeration of all simple level-$k$ networks on dense input takes $O_k(n^{3k+1})$ time. For $k=2$ the high/low version gives $O(n^6)$ explicit enumeration.
+\end{corollary}
+\begin{proof}
+In SL-$k$ \cite[Theorem 3]{vk}, there are $O_k(n^k)$ removal histories, with a single leaf removed first and reinserted last. The first $k-1$ reverse steps have $O_k(n^{2k-2})$ combined parent choices. For each resulting scaffold, tabulate lowest common ancestors of old leaf pairs in each switching and check every old-only observation. This takes $O_k(n^3)$ time because the number of switchings is bounded at fixed $k$. Lemma~\ref{pairs} scores the final $O(n^2)$ candidates together. If explicit simple witnesses are required, spend $O_k(n)$ per candidate on cleanup, the structural tests and materialization. A fixed generator with the ordered leaf lists on its sides, minimized over its finite automorphism group, gives a canonical string of $O_k(n)$ integers. Radix sorting these strings removes repeated histories in the same total bound. The bound for SL-$k$ is $O(|T|^{k+1})=O_k(n^{3k+3})$ \cite[Theorem 3]{vk}. For cap two there are only $O(n^3)$ scaffolds by the high/low bound. The cubic finishing cost gives the second assertion. This general enumeration bound is theoretical; the supplied full constructor implements cap two, and the parent-pair routine accepts arbitrary scaffold rank.
+\end{proof}
+
+\begin{theorem}\label{lower}
+At each fixed $k\ge2$ even randomized dense positive feasibility requires $\Omega_k(n^3)$ observation-cell probes at bounded error.
+\end{theorem}
+\begin{proof}
+Van Iersel, Kelk and Mnich construct a labelled network $N^k$ of level $k$ uniquely forced by its full positive profile \cite[Theorem 1, Fig.~5]{rigid}. Its profile contains every resolution on a subset of $k+1$ labels, which forces level at least $k$ by Proposition 2 of \cite{rigid}. The whole network has $5k-2>k+1$ leaves. Some resolution $ab|c$ is missing because a network displaying all resolutions on $s$ leaves needs level at least $s-1$ \cite[Proposition 2]{rigid}. Replace each of $a,b,c$ by a pendant binary tree with $\Theta(n)$ labelled leaves, keeping the other original leaves. Take the full displayed profile of this network as a yes input. For each choice of one representative in each of the three groups add only the missing resolution on those representatives. If any resulting input had a level-$k$ witness, restrict to that representative choice and the untouched scaffold leaves. Pruning and the cleanup of Theorem~\ref{construction} preserve every requested resolution and never raise level. This yields a witness of the rigid profile displaying $ab|c$, a contradiction. There are $\Theta_k(n^3)$ distinct one-cell changes.
+
+Couple the run on the yes input to the run on a uniformly chosen altered input using the same random coins. Until the altered cell is read the transcripts coincide. A test with error at most $1/3$ must find that cell with probability at least $1/3$, by the difference between its acceptance probabilities. Thus the expected number of probes on the yes input is at least one third of the number of possible changes. Each cell may reveal all three resolution bits at once.
+\end{proof}
+
+\section{Checks on examples}
+The independent four-taxon oracle generates directed graphs by topological order and binary degrees. Every dense four-taxon input gives the oracle's decision, and explicit switching verifies the observations for every returned graph. The tests compare signed pair scores with individual switchings through scaffold rank four, including coincident arcs and dummy tips. They also compare the SN hierarchy with direct subset closure and test dense restrictions of planted networks.
+
+The synthetic LEVEL2 tables test tree inputs, chained galls, nested blocks and a maximal SN-set split. Explicit switchings of every returned network cover the given observations. Larger empirical tables and cross-implementation scaling require separate evaluation.
+
+The Lean package proves the identity between two-parent marked-leaf display and the union of one-parent displays, the signed corner-update and prefix-sum identities, and the concatenation bound on runs given the component intervals. The graph ordering, network search, running times and probe lower bound use the manuscript proofs.
+
+\begin{thebibliography}{10}\small
+\bibitem{orig} L. van Iersel et al., Constructing Level-2 Phylogenetic Networks from Triplets. \href{https://doi.org/10.1109/TCBB.2009.22}{IEEE/ACM TCBB 6 (2009), 667--681}.
+\bibitem{thesis} L. van Iersel, Algorithms, Haplotypes and Phylogenetic Networks, Chapter 4, Lemma 4.11, Theorems 4.8--4.9, pp.~100--116. \href{https://ir.cwi.nl/pub/17418/17418B.pdf}{Author's thesis}.
+\bibitem{jns} J. Jansson, N. B. Nguyen and W.-K. Sung, Algorithms for Combining Rooted Triplets into a Galled Phylogenetic Network. \href{https://doi.org/10.1137/S0097539704446529}{SIAM J. Comput. 35 (2006), 1098--1121}.
+\bibitem{vk} L. van Iersel and S. Kelk, Constructing the Simplest Possible Phylogenetic Network from Triplets. \href{https://doi.org/10.1007/s00453-009-9333-0}{Algorithmica 60 (2011), 207--235}.
+\bibitem{ht} M. Habib and T.-H. To, Constructing a Minimum Phylogenetic Network from a Dense Triplet Set. \href{https://doi.org/10.1142/S0219720012500138}{J. Bioinform. Comput. Biol. 10 (2012)}.
+\bibitem{rigid} L. van Iersel, S. Kelk and M. Mnich, Uniqueness, intractability and exact algorithms. \href{https://doi.org/10.1142/S0219720009004308}{J. Bioinform. Comput. Biol. 7 (2009), 597--623}.
+\bibitem{weighted} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/650}{Exact maximum-weight rooted triplet consistency, project PR 650}.
+\bibitem{enumerate} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/644}{Counting and enumerating every bounded-level network consistent with dense rooted triplets, project PR 644}.
+\end{thebibliography}
+\end{document}

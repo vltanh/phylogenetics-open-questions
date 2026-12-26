@@ -165,14 +165,18 @@ theorem qnorm_complete1 (a b c x y t : ℝ) (hc : c ≠ 0)
     (hd : a*c-b^2 ≠ 0) :
     qnorm a b c (x+t) y = y^2/c + c/(a*c-b^2) * (t+x-b*y/c)^2 := by
   unfold qnorm
-  field_simp [hc, hd]
+  apply (div_eq_iff hd).mpr
+  rw [add_mul, mul_right_comm (_ / (a*c-b^2)) _ (a*c-b^2), div_mul_cancel₀ _ hd]
+  field_simp [hc]
   <;> ring
 
 theorem qnorm_complete2 (a b c x y t : ℝ) (ha : a ≠ 0)
     (hd : a*c-b^2 ≠ 0) :
     qnorm a b c x (y+t) = x^2/a + a/(a*c-b^2) * (t+y-b*x/a)^2 := by
   unfold qnorm
-  field_simp [ha, hd]
+  apply (div_eq_iff hd).mpr
+  rw [add_mul, mul_right_comm (_ / (a*c-b^2)) _ (a*c-b^2), div_mul_cancel₀ _ hd]
+  field_simp [ha]
   <;> ring
 
 theorem qnorm_complete3 (a b c x y t : ℝ) (hs : a+c-2*b ≠ 0)
@@ -180,7 +184,9 @@ theorem qnorm_complete3 (a b c x y t : ℝ) (hs : a+c-2*b ≠ 0)
     qnorm a b c (x-t) (y-t) = (x-y)^2/(a+c-2*b) +
       (a+c-2*b)/(a*c-b^2) * (t-((c-b)*x+(a-b)*y)/(a+c-2*b))^2 := by
   unfold qnorm
-  field_simp [hs, hd]
+  apply (div_eq_iff hd).mpr
+  rw [add_mul, mul_right_comm (_ / (a*c-b^2)) _ (a*c-b^2), div_mul_cancel₀ _ hd]
+  field_simp [hs]
   <;> ring
 
 theorem clamp_nonnegative (s : ℝ) : 0 ≤ clamp s := by
@@ -214,7 +220,8 @@ theorem resolved_gap_limit (z1 z2 z3 a b c : ℝ)
     have hbound : (z2-z3)/c ≤ (z2-(z1-t))/a := by
       apply (le_div_iff₀ ha).mpr
       nlinarith
-    rw [gapScore_max2 _ _ _ _ _ _ ha hc (by linarith) h32,
+    dsimp only
+    rw [gapScore_max2 (z1-t) z2 z3 a b c ha hc (by linarith) h32,
       min_eq_right hbound, abs_of_nonneg (sub_nonneg.mpr h32)]
   · refine ⟨max (z1-z3) (z1-z3+b*((z3-z2)/c)), ?_⟩
     intro t ht
@@ -223,7 +230,8 @@ theorem resolved_gap_limit (z1 z2 z3 a b c : ℝ)
     have hbound : (z3-z2)/c ≤ (z3-(z1-t))/b := by
       apply (le_div_iff₀ hb).mpr
       nlinarith
-    rw [gapScore_max3 _ _ _ _ _ _ hb hc (by linarith) h23,
+    dsimp only
+    rw [gapScore_max3 (z1-t) z2 z3 a b c hb hc (by linarith) h23,
       min_eq_right hbound, abs_of_nonpos (sub_nonpos.mpr h23)]
     congr 1
     ring
@@ -267,10 +275,11 @@ theorem polyhedral_boundary_minimum {E : Type*} [NormedAddCommGroup E]
 theorem convex_halfmass (g : ℝ → ℝ) (hg : ConvexOn ℝ (Icc 0 (1/2 : ℝ)) g)
     (hg0 : g 0 = 0) (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1/2) :
     g p ≤ 2*p*g (1/2) := by
-  have h := hg.2 (show (0 : ℝ) ∈ Icc 0 (1/2 : ℝ) by norm_num)
+  obtain ⟨_, hconv⟩ := hg
+  have h := hconv (show (0 : ℝ) ∈ Icc 0 (1/2 : ℝ) by norm_num)
     (show (1/2 : ℝ) ∈ Icc 0 (1/2 : ℝ) by norm_num)
     (a := 1-2*p) (b := 2*p) (by linarith) (by linarith) (by ring)
-  have hc : (1-2*p)*(0 : ℝ)+(2*p)*(1/2) = p := by ring
+  have hc : (2*p)*(1/2) = p := by ring
   simpa only [smul_eq_mul, hc, hg0, mul_zero, zero_add] using h
 
 /-- A finite measure theorem, specialized in the paper using Borell's erosion inequality.
@@ -344,6 +353,7 @@ theorem confidence_envelope_valid {Ω : Type*} [MeasurableSpace Ω]
         · linarith
         · exact h
       have := hdom w hgood
+      change p w ≤ alpha-beta
       linarith
     · exact Or.inl hgood
   calc
@@ -351,5 +361,63 @@ theorem confidence_envelope_valid {Ω : Type*} [MeasurableSpace Ω]
       ν.real (goodᶜ ∪ {w | p w ≤ alpha-beta}) := measureReal_mono hsub
     _ ≤ ν.real goodᶜ + ν.real {w | p w ≤ alpha-beta} := measureReal_union_le _ _
     _ ≤ alpha := by linarith
+
+/-- Three mismatch probabilities in terms of the uniquely matching pairs. -/
+theorem site_null (h x y z : ℝ) :
+    ThreePoint (h-x) (h-y) (h-z) ↔
+      (x = y ∧ x ≤ z) ∨ (x = z ∧ x ≤ y) ∨ (y = z ∧ y ≤ x) := by
+  unfold ThreePoint
+  constructor <;> intro hp <;> rcases hp with h | h | h
+  · left; constructor <;> linarith
+  · right; left; constructor <;> linarith
+  · right; right; constructor <;> linarith
+  · left; constructor <;> linarith
+  · right; left; constructor <;> linarith
+  · right; right; constructor <;> linarith
+
+/-- The minimum standardized count gap uses the second smallest count. -/
+theorem nearest_count (x y z : ℝ) (hx : 0 ≤ x) (hy : x ≤ y) (hz : y ≤ z) :
+    (y-x)^2 * (z+x) ≤ (z-x)^2 * (y+x) := by
+  have h : 0 ≤ (z-y)*((y-x)*(z-x) + 2*x*((y-x)+(z-x))) :=
+    mul_nonneg (sub_nonneg.mpr hz)
+      (add_nonneg (mul_nonneg (sub_nonneg.mpr hy) (sub_nonneg.mpr (hy.trans hz)))
+        (mul_nonneg (by positivity) (add_nonneg (sub_nonneg.mpr hy)
+          (sub_nonneg.mpr (hy.trans hz)))))
+  linarith
+
+/-- The categorical law is a mixture of a forced type and the uniform law. -/
+theorem forced_mixture (x : ℝ) (h : 1/3 ≤ x) (hu : x ≤ 1) :
+    0 ≤ (3*x-1)/2 ∧ (3*x-1)/2 ≤ 1 ∧
+    (3*x-1)/2 + (1-(3*x-1)/2)/3 = x ∧
+    (1-(3*x-1)/2)/3 = (1-x)/2 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+
+/-- A tail bound for each forced-count stratum transfers to every mixing law. -/
+theorem mixture_bound {ι : Type*} (s : Finset ι) (w c : ι → ℝ)
+    (p : ℝ) (hw : ∀ i ∈ s, 0 ≤ w i) (hs : ∑ i ∈ s, w i = 1)
+    (hc : ∀ i ∈ s, c i ≤ p) : ∑ i ∈ s, w i * c i ≤ p := by
+  calc
+    _ ≤ ∑ i ∈ s, w i * p := Finset.sum_le_sum fun i hi =>
+      mul_le_mul_of_nonneg_left (hc i hi) (hw i hi)
+    _ = p := by rw [← Finset.sum_mul, hs, one_mul]
+
+/-- Maximizing inclusive tails controls size, even when there are ties. -/
+theorem discrete_valid {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
+    (ν : Measure Ω) [IsProbabilityMeasure ν] (T p : Ω → ℝ)
+    (h : ∀ x, ν.real {y | T x ≤ T y} ≤ p x) (α : ℝ) (ha : 0 ≤ α) :
+    ν.real {x | p x ≤ α} ≤ α := by
+  classical
+  let A := Finset.univ.filter fun x => p x ≤ α
+  by_cases hn : A.Nonempty
+  · obtain ⟨x, hx, hx'⟩ := Finset.exists_min_image A T hn
+    have sub : {y | p y ≤ α} ⊆ {y | T x ≤ T y} := by
+      intro y hy
+      exact hx' _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hy⟩)
+    exact (measureReal_mono sub).trans ((h x).trans (Finset.mem_filter.mp hx).2)
+  · have he : {x | p x ≤ α} = (∅ : Set Ω) := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro x hx
+      exact hn ⟨x,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hx⟩⟩
+    simpa [he] using ha
 
 end UltrametricGaussian

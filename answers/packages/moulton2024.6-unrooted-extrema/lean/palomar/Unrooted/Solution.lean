@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace UnrootedChallenge
 
@@ -41,7 +45,7 @@ def View.product : View → ℕ
 
 def View.taxa (v : View) : ℕ := v.near + v.far
 
-/-- These are exactly the source coefficients: Eq.(19), and §5.3 of Wicke--Steel. -/
+/-- The Pauplin coefficient follows Equation (19) of Wicke and Steel. -/
 def pa (v : View) : ℝ := 1 / (2 * (v.product : ℝ))
 
 def fp (v : View) : ℝ := 1 / (2 * (v.near : ℝ))
@@ -58,7 +62,7 @@ def fpGap (n : ℕ) : ℝ :=
 def score {E : Type*} [Fintype E] (a : View → ℝ) (v : E → View) (w : E → ℝ) : ℝ :=
   ∑ e, w e * a (v e)
 
-/-- A rooted star; the one-leaf case has no internal vertex. -/
+/-- A rooted star. The one-leaf case has no internal vertex. -/
 def Twig.star (k : ℕ) : Twig :=
   if k = 1 then .tip else .join k (fun _ => .tip)
 
@@ -71,6 +75,27 @@ def comb : ℕ → Twig → View
 def shortView (c f : ℕ) : View :=
   .step 1 (fun _ => Twig.star (c-1)) (.cut (Twig.star f))
 
+def fan {k : ℕ} (t : Twig) (s : Fin k → Twig) : Fin (k+1) → Twig :=
+  Fin.cons (α := fun _ => Twig) t s
+
+def View.branch : View → Twig → Twig
+  | .cut _, t => t
+  | .step k s v, t => v.branch (.join (k+1) (fan t s))
+
+def View.append : View → View → View
+  | .cut _, w => w
+  | .step k s v, w => .step k s (v.append w)
+
+def leftView {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig) : View :=
+  .step (k+1) (fan (v.branch .tip) s) (.cut t)
+
+def rightView {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig) : View :=
+  v.append (.step (k+1) (fan .tip s) (.cut t))
+
+def raiseEdge {E : Type*} [DecidableEq E] (w : E → ℝ) (j : E) (t : ℝ) (e : E) : ℝ :=
+  w e + if e = j then t else 0
+
+end
 end UnrootedChallenge
 
 namespace UnrootedChallenge
@@ -179,6 +204,7 @@ theorem short_facts (c f : ℕ) (hc : 2 ≤ c) (hf : 1 ≤ f) :
   have he : 1+(c-1) = c := by omega
   simp [shortView, View.Valid, View.near, View.far, View.product, hcv, hcl, hfv, hfl, he]
 
+end
 end UnrootedChallenge
 
 namespace UnrootedChallenge
@@ -193,7 +219,7 @@ theorem pow_ratio_monotone (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
   | succ b hab ih =>
     have hb : 1 ≤ b := by omega
     have he : b-1+1 = b := by omega
-    have hmul : 2^b = 2^(b-1) * 2 := by rw [← he, pow_succ]
+    have hmul : 2^b = 2^(b-1) * 2 := by rw [← pow_succ, he]
     simp only [Nat.add_sub_cancel]
     rw [hmul]
     nlinarith [Nat.zero_le (2^(a-1))]
@@ -221,7 +247,7 @@ theorem scalar_pa_ratio (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
       _ ≤ ((n-1 : ℕ) : ℝ)/(4*c) := by
         apply (div_le_div_iff₀ (by norm_num) (by positivity)).2
         nlinarith
-      _ = paRatio n * (1/(2*c)) := by unfold paRatio; field_simp [ne_of_gt hcR] <;> ring
+      _ = paRatio n * (1/(2*c)) := by unfold paRatio; field_simp [ne_of_gt hcR]; ring
 
 theorem scalar_fp_ratio (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
     (hcn : c ≤ n-1) (hq : 1 ≤ q) (hqu : q ≤ 2^(c-1)) :
@@ -239,7 +265,7 @@ theorem scalar_fp_ratio (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
     (1 : ℝ)/(2*c) ≤ 2^(n-2)/(2*q*((n-1 : ℕ) : ℝ)) := by
       apply (div_le_div_iff₀ (by positivity) (by positivity)).2
       nlinarith
-    _ = fpRatio n * (1/(2*q)) := by unfold fpRatio; field_simp [ne_of_gt hqR, ne_of_gt hnR] <;> ring
+    _ = fpRatio n * (1/(2*q)) := by unfold fpRatio; field_simp [ne_of_gt hqR, ne_of_gt hnR]
 
 theorem scalar_pa_gap (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
     (hcn : c ≤ n-1) (hq : 1 ≤ q) (hqu : q ≤ 2^(c-1))
@@ -256,8 +282,9 @@ theorem scalar_pa_gap (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
       apply (div_le_div_iff₀ (by positivity) (by norm_num)).2
       nlinarith
     unfold paGap
-    norm_num
-    linarith
+    push_cast
+    rw [sub_self]
+    exact sub_nonneg.mpr hz
   · have hc2 : 2 ≤ c := by omega
     have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hql hc2
     have hcnR : (c : ℝ) ≤ (n-1 : ℕ) := by exact_mod_cast hcn
@@ -312,6 +339,7 @@ theorem coefficient_bounds (v : View) (h : v.Valid) (hn : 3 ≤ v.taxa) :
     scalar_pa_gap _ _ _ hn hc hcn hq hqu hql,
     scalar_fp_gap _ _ _ hn hc hcn hq hqu⟩
 
+end
 end UnrootedChallenge
 
 namespace UnrootedChallenge
@@ -329,8 +357,8 @@ theorem pa_extremizer (n : ℕ) (hn : 3 ≤ n) :
   · simp only [View.taxa, hc, hf]; omega
   · simp only [pa, fp, hq, hc, paRatio]
     have hpos : (0 : ℝ) < (n-1 : ℕ) := by exact_mod_cast (show 0 < n-1 by omega)
-    field_simp [ne_of_gt hpos] <;> ring
-  · simp [pa, fp, hq, hc, paGap]
+    field_simp [ne_of_gt hpos]; ring
+  · norm_num [pa, fp, hq, hc, paGap]
 
 /-- A binary caterpillar realizes the upper FP/Pauplin ratio. -/
 theorem fp_ratio_extremizer (n : ℕ) (hn : 3 ≤ n) :
@@ -343,7 +371,7 @@ theorem fp_ratio_extremizer (n : ℕ) (hn : 3 ≤ n) :
   · simp only [fp, pa, hc, hq, he, fpRatio, Nat.cast_pow, Nat.cast_ofNat]
     have hpos : (0 : ℝ) < (n-1 : ℕ) := by exact_mod_cast (show 0 < n-1 by omega)
     have hp : (0 : ℝ) < 2^(n-2) := by positivity
-    field_simp [ne_of_gt hpos, ne_of_gt hp] <;> ring
+    field_simp [ne_of_gt hpos, ne_of_gt hp]
 
 /-- The reverse additive extremum uses at most four path vertices for all n. -/
 theorem fp_gap_extremizer (n : ℕ) (hn : 3 ≤ n) :
@@ -357,7 +385,8 @@ theorem fp_gap_extremizer (n : ℕ) (hn : 3 ≤ n) :
   · simp only [View.taxa, hc, hf, hsl]; omega
   · simp only [fp, pa, hc, hq, Nat.cast_pow, Nat.cast_ofNat]
     by_cases hsmall : n ≤ 5
-    · interval_cases n <;> norm_num [k, fpGap]
+    · dsimp [k]
+      interval_cases n <;> norm_num [fpGap]
     · have h3 : ¬n ≤ 3 := by omega
       have h4 : n ≠ 4 := by omega
       have h5 : n ≠ 5 := by omega
@@ -381,7 +410,7 @@ theorem weighted_add_bound {E : Type*} [Fintype E] (a b w : E → ℝ) (K : ℝ)
       apply Finset.sum_congr rfl; intros; ring
     _ ≤ ∑ e, w e*K :=
       Finset.sum_le_sum (fun e _ => mul_le_mul_of_nonneg_left (h e) (hw e))
-    _ = K * (∑ e, w e) := by rw [Finset.sum_mul]; ring
+    _ = K * (∑ e, w e) := by rw [← Finset.sum_mul, mul_comm]
 
 /-- Summing the actual edge views gives the source indices and all four bounds. -/
 theorem score_bounds {E : Type*} [Fintype E] (n : ℕ) (hn : 3 ≤ n)
@@ -445,6 +474,7 @@ theorem positive_concentration {E : Type*} [Fintype E] (a : E → ℝ) (j : E)
   let m : ℝ := Fintype.card E
   have hm : 0 < m := by
     have hn : Nonempty E := ⟨j⟩
+    dsimp [m]
     exact_mod_cast Fintype.card_pos_iff.mpr hn
   let b : ℝ := (∑ e, a e)/m
   let d : ℝ := a j-r
@@ -464,18 +494,18 @@ theorem positive_concentration {E : Type*} [Fintype E] (a : E → ℝ) (j : E)
   have hw : ∀ e, 0 < w e := by
     intro e
     dsimp [w]
-    by_cases h : e = j <;> simp only [h, if_true, if_false] <;> positivity
+    by_cases h : e = j <;> simp only [h, ite_true, ite_false] <;> positivity
   have hsum : (∑ e, w e) = 1 := by
     calc
       (∑ e, w e) = (1-eps) + (Fintype.card E : ℝ)*(eps/m) := by
         simp [w, Finset.sum_add_distrib]
       _ = 1 := by
         change (1-eps)+m*(eps/m) = 1
-        field_simp [ne_of_gt hm] <;> ring
+        field_simp [ne_of_gt hm]; ring
   have hvalue : (∑ e, w e*a e) = (1-eps)*a j + eps*b := by
     simp only [w, add_mul, ite_mul, zero_mul]
     rw [Finset.sum_add_distrib]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [← Finset.mul_sum]
     dsimp [b]
     ring
@@ -517,4 +547,156 @@ theorem strict_ratio_approach {E : Type*} [Fintype E] (a b : E → ℝ)
   rw [heq] at hv
   linarith
 
+theorem fan_facts {k : ℕ} (t : Twig) (s : Fin k → Twig) (ht : t.Valid)
+    (hs : ∀ i, (s i).Valid) :
+    (∀ i, (fan t s i).Valid) ∧
+    (∑ i, (fan t s i).leaves) = t.leaves + ∑ i, (s i).leaves := by
+  constructor
+  · intro i
+    cases i using Fin.cases with
+    | zero => simpa [fan] using ht
+    | succ i => simpa [fan] using hs i
+  · rw [Fin.sum_univ_succ]
+    simp [fan]
+
+theorem branch_facts (v : View) (t : Twig) (hv : v.Valid) (ht : t.Valid) :
+    (v.branch t).Valid ∧ (v.branch t).leaves + 1 = t.leaves + v.near := by
+  induction v generalizing t with
+  | cut => simp [View.branch, View.near, ht]
+  | step k s v ih =>
+    obtain ⟨hk,hs,hv⟩ := hv
+    obtain ⟨ha,hb⟩ := fan_facts t s ht hs
+    obtain ⟨hc,hd⟩ := ih (.join (k+1) (fan t s)) hv ⟨by omega,ha⟩
+    refine ⟨hc, ?_⟩
+    change (v.branch (.join (k+1) (fan t s))).leaves + 1 = (∑ i, (fan t s i).leaves) + v.near at hd
+    rw [hb] at hd
+    simp only [View.branch, View.near]
+    omega
+
+theorem append_facts (v w : View) (hv : v.Valid) (hw : w.Valid) :
+    (v.append w).Valid ∧ (v.append w).near + 1 = v.near + w.near ∧
+    (v.append w).product = v.product * w.product ∧ (v.append w).far = w.far := by
+  induction v with
+  | cut => simp [View.append, View.near, View.product, hw, add_comm]
+  | step k s v ih =>
+    obtain ⟨hk,hs,hv⟩ := hv
+    obtain ⟨ha,hb,hc,hd⟩ := ih hv
+    exact ⟨⟨hk,hs,ha⟩, by simp only [View.append,View.near]; omega,
+      by simp only [View.append, View.product, hc, mul_assoc], hd⟩
+
+theorem separated_coefficients {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig)
+    (hv : v.Valid) (hd : 2 ≤ v.near) (hs : ∀ i, (s i).Valid) (ht : t.Valid) :
+    (leftView v s t).Valid ∧ (rightView v s t).Valid ∧
+    (leftView v s t).taxa = (rightView v s t).taxa ∧
+    fp (leftView v s t) = fp (rightView v s t) ∧
+    pa (rightView v s t) < pa (leftView v s t) ∧
+    fp (leftView v s t) < pa (leftView v s t) := by
+  have ht' : Twig.tip.Valid := by simp [Twig.Valid]
+  obtain ⟨ha,hb⟩ := branch_facts v .tip hv ht'
+  obtain ⟨hc,he⟩ := fan_facts (v.branch .tip) s ha hs
+  obtain ⟨hf,hg⟩ := fan_facts .tip s ht' hs
+  obtain ⟨hr,hi,hj,hm⟩ := append_facts v (.step (k+1) (fan .tip s) (.cut t)) hv
+    ⟨by omega,hf,ht⟩
+  have hsum : k ≤ ∑ i, (s i).leaves := by
+    calc k = ∑ _i : Fin k, 1 := by simp
+         _ ≤ ∑ i, (s i).leaves := Finset.sum_le_sum fun i _ => twig_leaves_pos _ (hs i)
+  have hp := product_lower v hv hd
+  have tip : Twig.tip.leaves = 1 := rfl
+  unfold leftView rightView
+  refine ⟨⟨by omega,hc,ht⟩, hr, ?_, ?_, ?_, ?_⟩
+  · simp only [View.taxa, hm, View.far, View.near, he, hg, tip] at hb hi ⊢
+    omega
+  · simp only [fp, View.near, he, hg, tip] at hb hi ⊢
+    congr 4
+    omega
+  · simp only [pa, hj, View.product, mul_one]
+    apply one_div_lt_one_div_of_lt (by positivity)
+    gcongr
+    exact lt_mul_of_one_lt_left (show 0 < k+1+1 by omega) hp
+  · simp only [fp, pa, View.near, View.product, he, tip] at hb ⊢
+    apply one_div_lt_one_div_of_lt (by positivity)
+    gcongr
+    omega
+
+theorem raise_score {E : Type*} [Fintype E] [DecidableEq E] (a : View → ℝ) (v : E → View)
+    (w : E → ℝ) (j : E) (t : ℝ) :
+    score a v (raiseEdge w j t) = score a v w + t * a (v j) := by
+  simp [score, raiseEdge, add_mul, Finset.sum_add_distrib, ite_mul]
+
+theorem boost (a b : ℝ) (h : 0 < b) : ∃ t : ℝ, 0 ≤ t ∧ a < t * b := by
+  refine ⟨max 0 (a/b+1), le_max_left _ _, (div_lt_iff₀ h).mp ?_⟩
+  exact lt_of_lt_of_le (by linarith) (le_max_right _ _)
+
+theorem reverse_pair {E : Type*} [Fintype E] [DecidableEq E] (x y : E → View) (j l : E)
+    (he : fp (x j) = fp (y j)) (hr : pa (y j) < pa (x j)) (hd : fp (x j) < pa (x j))
+    (hl : fp (x l) < fp (y l)) :
+    ∃ w : E → ℝ, (∀ e, 0 < w e) ∧ score pa y w < score pa x w ∧
+      score fp x w < score fp y w ∧ score fp x w < score pa x w := by
+  let u : E → ℝ := fun _ => 1
+  obtain ⟨t,ht,ht'⟩ := boost (score fp x u - score fp y u) _ (sub_pos.mpr hl)
+  let v := raiseEdge u l t
+  have hfp : score fp x v < score fp y v := by
+    unfold v
+    rw [raise_score, raise_score]
+    linarith
+  obtain ⟨a,ha,ha'⟩ := boost (score pa y v - score pa x v) _ (sub_pos.mpr hr)
+  obtain ⟨b,hb,hb'⟩ := boost (score fp x v - score pa x v) _ (sub_pos.mpr hd)
+  refine ⟨raiseEdge v j (a+b), ?_, ?_, ?_, ?_⟩
+  · intro e
+    simp only [v, u, raiseEdge]
+    split_ifs <;> linarith
+  · simp only [raise_score _ _ v j (a+b)]
+    linarith [mul_nonneg hb (sub_pos.mpr hr).le]
+  · simp only [raise_score _ _ v j (a+b), he]
+    linarith
+  · simp only [raise_score _ _ v j (a+b)]
+    linarith [mul_nonneg ha (sub_pos.mpr hd).le]
+
+theorem common_neighbour {E : Type*} [Fintype E] [DecidableEq E] (x y : E → View)
+    (i j : E) (hij : i ≠ j) (a : View → ℝ) (r : ℝ) (hr : r < 1/2)
+    (hi : a (x i) = 1/2) (hj : a (y j) = 1/2)
+    (hyi : a (y i) = r) (hxj : a (x j) = r)
+    (ho : ∀ e, e ≠ i → e ≠ j → a (x e) = a (y e)) (w : E → ℝ) :
+    score a x w - score a y w = (w i - w j) * (1/2-r) ∧
+    (score a x w ≤ score a y w ↔ w i ≤ w j) := by
+  have he (e : E) : w e * a (x e) - w e * a (y e) =
+      (if e = i then w i * (1/2-r) else 0) - (if e = j then w j * (1/2-r) else 0) := by
+    by_cases h : e = i
+    · subst e
+      simp [hi,hyi,hij]
+      ring
+    by_cases h' : e = j
+    · subst e
+      simp [hj,hxj,h]
+      ring
+    simp [h,h',ho _ h h']
+  have hh : score a x w - score a y w = (w i - w j) * (1/2-r) := by
+    unfold score
+    rw [← Finset.sum_sub_distrib]
+    simp_rw [he]
+    simp [Finset.sum_sub_distrib, sub_mul]
+  refine ⟨hh, ?_⟩
+  rw [← sub_nonpos, hh, ← zero_mul (1/2-r), mul_le_mul_iff_left₀ (sub_pos.mpr hr), sub_nonpos]
+
+theorem star_equal {E : Type*} [Fintype E] (x : E → View)
+    (h : ∀ e, (x e).near = (x e).product) (w : E → ℝ) :
+    score pa x w = score fp x w := by
+  simp [score, pa, fp, h]
+
+theorem separated_reversal {E : Type*} [Fintype E] [DecidableEq E] (x y : E → View)
+    (j l : E) {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig)
+    (hv : v.Valid) (hd : 2 ≤ v.near) (hs : ∀ i, (s i).Valid) (ht : t.Valid)
+    (hx : x j = leftView v s t) (hy : y j = rightView v s t)
+    (hxl : 2 ≤ (x l).near) (hyl : (y l).near = 1) :
+    ∃ w : E → ℝ, (∀ e, 0 < w e) ∧ score pa y w < score pa x w ∧
+      score fp x w < score fp y w ∧ score fp x w < score pa x w := by
+  obtain ⟨_,_,_,he,hr,hp⟩ := separated_coefficients v s t hv hd hs ht
+  simp only [← hx, ← hy] at he hr hp
+  apply reverse_pair x y j l he hr hp
+  simp only [fp, hyl]
+  apply one_div_lt_one_div_of_lt (by positivity)
+  gcongr
+  omega
+
+end
 end UnrootedChallenge

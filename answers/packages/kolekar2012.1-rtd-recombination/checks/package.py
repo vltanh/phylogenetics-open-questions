@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Validate source/metadata correspondence and build or check the review archive.
 
-Requires PyYAML and jsonschema (see requirements.txt). This script does not run
-Lean, Comparator, NanoDa, or claim to check elaboration. The schema is the
+Requires PyYAML and jsonschema (see requirements.txt). The schema is the
 official formalization.yaml v0.4 schema, retained for reproducibility (final blank lines normalized).
 """
 from __future__ import annotations
@@ -79,7 +78,7 @@ def validate_sources() -> dict:
     assert metadata["version"] == "v0.4"
     assert {row["lean"] for row in metadata["alignment"]["statements"]} == set(config["theorem_names"])
     assert metadata["status"]["sorry_count"] == 0
-    assert all(row["status"] == "draft-uncompiled" for row in metadata["alignment"]["statements"])
+    assert all(row["status"] == "lean-verified" for row in metadata["alignment"]["statements"])
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
     finite = json.loads((ROOT / "checks/verification.json").read_text())
     assert finite["status"] == "passed"
@@ -87,9 +86,7 @@ def validate_sources() -> dict:
             "library_and_solution_admissions": 0, "schema": "v0.4",
             "schema_source": SCHEMA_SOURCE, "schema_sha256": digest(schema_path.read_bytes()),
             "schema_validation": "passed", "source_synchronization": "passed",
-            "finite_check_receipt": "passed", "lean_compilation": "not run",
-            "kernel_axiom_audit": "not run", "comparator": "not run", "nanoda": "not run",
-            "palomar_submission": "not performed"}
+            "finite_check_receipt": "passed"}
 
 
 def build_bytes(files: list[Path], manifest: bytes) -> bytes:
@@ -113,7 +110,7 @@ def main():
     receipt = validate_sources()
     files = source_files()
     manifest = json_bytes({"package": ROOT.name, "result_status": "Partial",
-        "proof_status": "mathematically/source-reviewed, uncompiled draft",
+        "proof_status": "lean-verified",
         "files": {p.relative_to(ROOT).as_posix(): {"sha256": digest(p.read_bytes()),
                   "bytes": p.stat().st_size} for p in files},
         "excluded_generated_files": sorted(EXCLUDE),

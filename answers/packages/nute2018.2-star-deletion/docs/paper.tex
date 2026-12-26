@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{When does STAR survive independent taxon deletion?}
+\author{Draft for \texttt{nute2017.3} and \texttt{nute2018.2}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every common retention probability strictly between zero and one,
+a five-species tree with finite positive lengths defeats available-pair
+STAR with either neighbor joining or UPGMA. This is the minimum size for
+an unrooted error. The limiting radiation gives a strict ultrametric
+on the wrong tree. Among depth rules assigning a fixed weight to each
+observed side branch according to its size, we characterize universal
+consistency. The unique correction up to positive scale can require
+negative weights, and its conditional variance can grow exponentially.
+\end{abstract}
+
+\section{Model and statement}
+Nute and Chou \cite[p.~294]{nc} and Nute et al.\ \cite[p.~13]{ncmw}
+ask about Type 2 methods under independent taxon deletion, naming STAR.
+A Type 2 summary on a tuple can change when taxa outside the tuple
+are removed. The answers below include both failure and success for
+such summaries.
+
+Fix a rooted binary species tree on $n\ge 3$ leaves, with positive
+finite internal lengths in coalescent units. At independent loci draw
+correct rooted gene trees from the multispecies coalescent with one
+lineage per species. Independently retain each taxon at each locus
+with probability $0<p<1$. Restrict to the retained leaves, suppressing
+unary vertices, including at the root. Average the distance for $i,j$
+over loci retaining both. Thus no pair uses a singleton or empty locus.
+This is the available-pair convention \cite{xi}. Standard STAR
+\cite[Section 2]{adr} assigns the restricted root the retained count
+$N$ and decreases the number by one per internal edge. We use half the
+distance, $N$ minus the depth of the most recent common ancestor of
+$i,j$. Depth counts edges from the restricted root.
+
+Each strict ancestor of this common ancestor has a child off the
+path to the pair. Call the leaves below that child a side block.
+In the full tree a strict ancestor survives on the path exactly when
+its side block retains some leaf. Thus on the restricted tree one can
+replace depth by
+\[
+ H_w(i,j)=\sum_B w(K_B), \qquad K_B=\#\{\text{retained leaves in } B\},
+\]
+summing over full side blocks with $w(0)=0$, or just over visible
+blocks of the restricted tree. We require $w(1)>0$ and fix the real
+sequence $w$ across tree sizes for the given $p$. Use $N-H_w$ as
+dissimilarity. Standard STAR uses $w(k)=1$ for $k>0$.
+The corrected rule below is Type 2 as well. For example, with fixed
+root number a single retained outgroup changes the summary of a cherry.
+With root number $N$, a singleton block changes it unless $w(1)=1$,
+and then a doubleton block changes it for the corrected rule.
+
+\begin{theorem}\label{main}
+For either neighbor joining (NJ) or UPGMA, universal consistency for
+the unrooted topology over these species trees holds exactly for
+\[
+ w(k)=c\left(1-\left(\frac{p-1}{p}\right)^k\right),\qquad c>0.
+\]
+These rules recover the rooted tree with UPGMA. For any other rule
+in the class, some finite species tree is eventually excluded almost
+surely by both algorithms, for every tie choice. For ordinary STAR
+the smallest possible unrooted failure has $n=5$ at each $p$.
+\end{theorem}
+
+The algorithms operate on real dissimilarities without truncating
+negative entries or inferred lengths. For a fixed finite problem one
+can increase the root number by a constant to keep entries positive.
+UPGMA averages by cluster cardinality. A common off-diagonal shift
+preserves its choices. For NJ on $r$ labels, a shift by $h_i+h_j$
+off the diagonal changes each
+$Q(i,j)=(r-2)d_{ij}-\sum_k d_{ik}-\sum_k d_{jk}$
+by $-2\sum_i h_i$. The reduction
+$d_{ij,k}=(d_{ik}+d_{jk}-d_{ij})/2$ gives the new label shift zero
+and preserves the other shifts. Positive scaling preserves both rules.
+
+\section{Conditional means and correction}
+For a fixed pair let $Y$ indicate joint observation and set
+$X=Y(N-H_w)$, zero in its absence. By the strong law applied to each
+sequence, the ratio of sample means converges almost surely to
+$\E X/p^2$, simultaneously for all pairs. Its denominator is eventually
+positive. The conditional expectation of $N$ is always $2+(n-2)p$.
+We center the population matrix by subtracting this common quantity.
+The same deterministic centering of the sample matrix leaves the
+choices unchanged. Fixing the root number globally gives the same
+centered population matrix. In particular, centering does not presume
+that the finite-sample averages of $N$ agree across pairs.
+
+Conditional on the full gene tree and presence of the pair, a side
+block of size $m$ contributes on average
+\[
+ g(m)=\sum_{k=0}^m {m\choose k}p^k(1-p)^{m-k}w(k).
+\]
+The moment identity $\E z^{K_B}=(1-p+pz)^m$ gives
+$g(m)=1-(1-p)^m$ for ordinary STAR. For $m>0$ the proposed weights
+give $g(m)=c$. Conversely this system determines $w$ successively
+since its diagonal is $p^m>0$. Thus constancy means exactly that
+the centered expected matrix is the negative expected full depth
+times $c$ under this blockwise calculation. By Allman, Degnan and
+Rhodes \cite[Theorem 3.2 and Corollary 3.3]{adr}, the full STAR
+expectation strictly fits the binary species tree ultrametrically.
+NJ and UPGMA are locally correct there, up to unrooting for NJ.
+Scaling and shifting therefore prove sufficiency.
+
+At $c=1$ the conditional variance for a block of size $m>0$ is
+$((1-p)/p)^m$, by the same moment formula at $z=((p-1)/p)^2$.
+For the depth statistic these variances add because the blocks are
+disjoint. This calculation excludes variation of the tree and of the
+root number. All weights are nonnegative exactly for $p\ge 1/2$,
+as seen by taking $k=2$ and by bounding $|(p-1)/p|$.
+Low coverage and large blocks can make the correction noisy.
+For fixed $n$ a consistent almost sure estimate of $p$ may be used in
+all the weights, for example the observed fraction of taxon-locus
+cells when the mask of every sampled locus is recorded. Any convention
+at estimate zero suffices. Continuity at $p$ and finitely many possible
+block sizes bound the change per observed pair by a quantity tending
+to zero almost surely.
+
+\section{An obstruction from unequal block means}
+Suppose $y=g(m)\ne x=g(1)=p w(1)>0$ for some $m\ge2$.
+Use singletons $A,B,O$ and a clade $C$ of $m$ species on any fixed
+binary crown with positive lengths. Take
+\[
+ \begin{cases}
+ (((A,C),B),O) & y>x,\\
+ (((A,B),C),O) & y<x .
+ \end{cases}
+\]
+Give the stem of $C$ and the stem of the ingroup $ABC$ length $L$,
+and the intervening edge above the first ingroup pair length
+$\varepsilon$. Pendant lengths may be chosen to make tips
+contemporaneous. In the ideal experiment $C$ coalesces fully,
+the short edge allows no merger, and the three ingroup lineages
+coalesce exchangeably before meeting $O$.
+
+Write $a=d_{AB}$, $o=d_{BO}$, $u_i=d_{Ai}$, $v_i=d_{Oi}$ for $i$ in
+$C$. The ideal centered means satisfy
+\[
+ a=-R,\quad u_i=d_{Bi}=-S,\quad o=d_{AO}=v_i=0,\qquad
+ R=x+y/3,\quad S=4x/3.
+\]
+Indeed the outgroup always supplies one potential side block.
+Only when the two groups carrying the pair coalesce first, with
+probability $1/3$, does the third ingroup lineage supply another.
+Its block has size $m$ for $AB$ and size one for $Ai$.
+No within-$C$ values enter the argument.
+
+\begin{lemma}\label{exclusion}
+The true unrooted tree is excluded for either decoder if the entries
+$a,o,u_i,v_i$ differ from their ideal values by at most $e\ge0$,
+where $12e<y-x$ in the first case, or $12e<x-y$ and $3e<2x$ in
+the second.
+\end{lemma}
+\begin{proof}
+At any stage with at least four labels a join must be a cherry
+of the contracted unrooted tree if the final output is correct.
+Indeed it installs a pendant split that no subsequent join can undo.
+Consider a prefix consisting of joins internal to $C$, leaving
+$j\ge1$ active labels there. While $j>1$, the only possible correct
+cherry outside $C$ is $BO$ in the first case and $AB$ in the second.
+At $j=1$ the complementary pair is possible as well. This follows
+by suppressing the degree-two root in the displayed species trees.
+
+For NJ direct cancellation in the row sums gives
+\[
+ Q(B,O)-Q(A,B)=\sum_{i=1}^j(o-a+u_i-v_i).
+\]
+Each summand starts within $4e$ of $(y-x)/3$. Upon merging
+$i,k$ inside $C$ the new summand is the arithmetic mean of theirs,
+since the term involving $d_{ik}$ cancels. Thus $BO$ loses to $AB$
+in the first case and $AB$ loses to $BO$ in the second. At four
+labels complementary pairs have equal $Q$, so neither permissible
+outside join can win there either.
+
+For UPGMA the first case gives $a<o$ and $a<u_i$ for every $i$.
+The second gives $u_i<a$ and $u_i<v_i$. The inequalities follow
+from the error bounds and are preserved by cluster averaging.
+They exclude the required outside cherry and, at $j=1$, its
+complement. A correct sequence cannot stay inside $C$ indefinitely.
+\end{proof}
+
+Choose $e>0$ satisfying the strict bounds. Couple a finite tree to the
+ideal experiment by extending the long populations if needed, ignoring
+the short edge in the ideal experiment, and sharing all relevant
+coalescent draws and masks. The expected time to coalesce from at most
+$m$ lineages is bounded by $\sum_{k=2}^m 1/{k\choose 2}<2$.
+By Markov's inequality and a union bound, failure probability is at
+most $4/L+\varepsilon$, allowing for either long population and a
+short-edge merger when $C$ succeeded. This bound holds conditional on
+observing any given pair. With
+$M=\max_{k\le n}|w(k)|$, the possible difference in depths is at most
+$2(n-2)M$. Take $L$ large and $\varepsilon>0$ small to give entry
+errors less than $e/2$. Almost sure convergence then puts the empirical
+matrix within $e$ eventually. In particular the probability of returning
+the true topology tends to zero. This proves necessity in
+Theorem~\ref{main} without assuming unbiasedness.
+
+\section{Sharp size for ordinary STAR}
+For $m=2$ set $C=(c,d)$. The ideal tree experiment in the first case
+is the caterpillar radiation of Allman, Degnan and Rhodes
+\cite[Section 2]{adr}, who use it to test descendant-count numbering
+on complete trees. Here the unequal means arise from deletion under
+ordinary unit depth. We have $x=p$, $y=2p-p^2$ and
+\[
+ \delta=R-S=p(1-p)/3>0,\quad
+ -d_{cd}=D=\big((x+y)+2(x+x+x)\big)/3.
+\]
+In the history merging $A,B$ first, their joint block and $O$ are
+the side blocks for $cd$. Otherwise all side blocks are singletons.
+Thus $0<S<R<D<2+3p$. Restoring the common root term yields a strict
+ultrametric on $(((A,B),(c,d)),O)$, a different unrooted topology.
+Any decoder returning this topology throughout a neighborhood of
+that ultrametric must fail for sufficiently long finite stems and
+sufficiently short positive intervening edge, by the same coupling.
+
+For NJ and UPGMA explicit choices are
+$\varepsilon=\delta/10000$ and $L=2\log(10000/\delta)$.
+The coupling failure probability is at most
+\[
+ \exp(-L)+\varepsilon+\exp(-3L/2)+\exp(-L/2)\le4\varepsilon .
+\]
+The last terms allow half the ingroup stem for each successive
+merger, of rates three and one. A depth lies between zero and three,
+so each error is at most $12\varepsilon$, strictly inside the bounds
+of Lemma~\ref{exclusion}. The parameters depend on $p$.
+
+For minimality there is no unrooted choice below four leaves.
+On four, condition on observing $i,j$ and denote their expected
+full depth by $D_{ij}$. Write $T_{ij|k}$ for the probability that
+$i,j$ are sisters on restriction of the gene tree to $i,j,k$.
+The expected available depth is
+\[
+ F_{ij}=p^2D_{ij}+p(1-p)(T_{ij|k}+T_{ij|\ell})
+\]
+for remaining leaves $k,\ell$. This follows by conditioning on the
+other mask bits. For an induced species triple with internal length
+$t>0$, true sister support is $1-2e^{-t}/3$ and each alternative
+has support $e^{-t}/3$, by coalescing on that edge or entering
+the next population exchangeably.
+
+NJ maximizes $F_{ij}+F_{k\ell}$ over splits, by its four-label
+formula. The full term strictly favors the true split by the strict
+ultrametric fit. On the balanced shape, the pair selected
+by the true split on each triple is its rooted sister pair. On
+$(((A,B),C),O)$ write $s,t$ for the lengths above $AB$ and $ABC$,
+respectively. Compare $AB\mid CO$ with $AC\mid BO$. On
+$ABC,ABO,ACO,BCO$ in that order the differences in support are
+\[
+ 1-e^{-s},\quad 1-e^{-(s+t)},\quad -(1-e^{-t}),\quad 0 .
+\]
+In particular $AC$ is favored on $ACO$. The sum is
+$(1-e^{-s})(1+e^{-t})>0$. Exchanging $A$ and $B$ gives the same
+margin against $AO\mid BC$. Thus the triple term also strictly
+favors the true split.
+
+The first UPGMA join decides the unrooted quartet. On the balanced
+shape each true cherry has both triple supports above $1/3$, while
+cross pairs have both below, and full depth favors either cherry
+over any cross pair. On $(((A,B),C),O)$, $AB$ has both supports
+above $1/3$ and the pairs involving $O$ have both below. Compared
+to $AC$ or $BC$, $AB$ wins on $ABC$, and its support on $ABO$
+is at least the competing support on $ACO$ or $BCO$ because the
+induced internal length is longer. Full expected depth strictly
+favors $AB$ too. The finite strict comparisons persist almost surely
+eventually. This proves the minimality assertion.
+
+\section{A four-lineage radiation}
+Rhodes, Nute and Warnow \cite{rnw} analyze internode distances for
+NJst and ASTRID. The correction \cite{err} concerns that path statistic.
+The following calculation uses rooted STAR depth.
+
+Let $A=a,B=b,C=(c,d),D=(e,f)$ and $p=1/2$. For NJ take species
+tree $((A,B),(C,D))$, length $20$ on the doubleton stems and
+$10^{-8}$ on the edges immediately below the root. In the ideal
+experiment both doubletons coalesce and the basal population receives
+four lineages. By sampling consistency the represented groups have an
+exchangeable coalescent. A pair from different groups has mean depth
+$0,1/3,5/9$ with two, three or four represented groups, respectively.
+In the last case its lineages merge first with probability $1/6$,
+leaving a single lineage of expected depth $1+2/3$. Otherwise the
+remaining pair has expected depth $1/3$. If the other groups are
+occupied with probabilities $u,v$, the mixture gives
+$(u+v)/3-uv/9$. A doubleton's own pair has mean depth
+$\sum_{j=2}^s 2/j$ with $s$ represented groups since its lineage
+participates at each step with probability $2/j$. Given that pair,
+$s-1$ has probabilities $(1,5,7,3)/16$ at $0,1,2,3$ by independent
+occupancies $1/2,1/2,3/4$.
+
+In order for $AB$, singleton to doubleton, between doubletons and
+within doubleton the centered entries are
+\[
+ -7/16,\qquad -3/8,\qquad -11/36,\qquad -139/96.
+\]
+NJ chooses either doubleton at $-25/144$ against a best remaining
+$17/8$, then the other at $-113/144$ against $101/288$.
+On the reduced quartet each mixed pair scores $-101/72$, beating
+$AB$ and $CD$ by $1/144$. Neither winning split is correct.
+For UPGMA use $((A,C),(B,D))$ with the same lengths. It has the
+same ideal table. After the doubletons, $AB$ is uniquely closest,
+forcing a false cherry.
+
+Coupling to the finite trees changes every entry by at most
+$4(2e^{-20}+2\cdot10^{-8})<10^{-6}$, using maximum depth four,
+the doubleton tail probabilities and the merger probabilities
+on the short edges. Each NJ reduction amplifies maximum error by
+at most $3/2$ and a score by at most $14$ at these sizes.
+Twice the resulting bound after two reductions is below $1/144$.
+Averaging does not increase maximum error and the UPGMA gaps exceed
+$2\cdot10^{-6}$. The strict exclusions therefore transfer to finite
+lengths and almost surely to all sufficiently large samples.
+
+\section{Verification scope}
+The Lean library proves the binomial formulas, uniqueness and
+variation of the weights, the dichotomy for a nonconstant block mean,
+the join and error inequalities of Lemma~\ref{exclusion}, the finite
+tail bound for the five-taxon construction, the false ultrametric
+ordering, the sum of triple support differences on the caterpillar,
+the quartet comparisons from the aggregate support inequalities,
+the six-taxon score arithmetic and the strong law for available
+ratios. Its inputs are real scores, block sizes, probabilities and
+integrable random variables. The derivation from trees, coalescent
+couplings, cherry argument, complete-data theorem and plug-in argument
+are manuscript proofs or cited results. The programs give separate
+exact enumeration checks. For example, \texttt{verify.py} integrates
+pure death transitions on each finite population using exponentials
+with rates $\binom{k}{2}$, chooses each merger uniformly and enumerates
+all masks contributing a pair. For $\exp(-L)=10^{-6}$,
+$\exp(-\varepsilon)=1-10^{-6}$ and $p\in\{1/4,1/2,9/10\}$ it tests
+every relevant tie and equality of corrected and complete centered means.
+
+\begin{thebibliography}{9}
+\bibitem{nc} M. Nute and J. Chou.
+\href{https://doi.org/10.1007/978-3-319-67979-2_15}{Statistical consistency
+of coalescent-based species tree methods under models of missing data}. 2017.
+\bibitem{ncmw} M. Nute, J. Chou, E. K. Molloy and T. Warnow.
+\href{https://doi.org/10.1186/s12864-018-4619-8}{The performance of
+coalescent-based species tree estimation methods under models of missing data}.
+BMC Genomics, 2018.
+\bibitem{adr} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+\href{https://arxiv.org/abs/1204.4413}{Species tree inference by the STAR
+method, and generalizations}. arXiv:1204.4413.
+\bibitem{xi} Z. Xi, L. Liu and C. C. Davis.
+\href{https://doi.org/10.1093/molbev/msv266}{The impact of missing data on
+species tree estimation}. Molecular Biology and Evolution, 2016.
+\bibitem{rnw} J. A. Rhodes, M. G. Nute and T. Warnow.
+\href{https://arxiv.org/abs/2001.07844}{NJst and ASTRID are not statistically
+consistent under a random model of missing data}. arXiv:2001.07844.
+\bibitem{err} M. Nute et al.
+\href{https://doi.org/10.1186/s12864-020-6540-1}{Correction to the
+missing-data study}. BMC Genomics, 2020.
+\end{thebibliography}
+\end{document}

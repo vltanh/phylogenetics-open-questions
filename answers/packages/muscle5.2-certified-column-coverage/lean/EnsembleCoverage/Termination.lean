@@ -1,4 +1,9 @@
-import EnsembleCoverage.Adaptive
+module
+
+public import EnsembleCoverage.Adaptive
+
+
+@[expose] public section
 
 /-!
 # Deterministic termination of complete validation epochs

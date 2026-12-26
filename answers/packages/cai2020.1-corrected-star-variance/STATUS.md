@@ -9,7 +9,7 @@
 - A complete 105-outcome gene-law experiment on three loci, including actual means and variances and their strict exact gap.
 - A conditional Hermite-series strict comparison, with the series and first-coefficient hypotheses stated in the theorem.
 
-All numbered paper statements have matching source-reviewed Lean drafts. Neither the library nor the independent Palomar Solution has been compiled; static checks are not kernel verification. No new axioms or proof admissions are present outside deliberate Challenge placeholders. Actual dependencies remain to be audited in Lean.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Explicit bridges outside the Lean target
 

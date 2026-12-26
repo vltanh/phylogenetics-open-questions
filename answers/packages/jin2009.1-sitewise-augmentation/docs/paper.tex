@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{opt}}
+\title{Fixed-tree sitewise parsimony augmentation is NP-complete}
+\author{Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deciding whether a prescribed rooted tree can achieve a given sitewise
+parsimony score by adding at most a specified number of temporal transfer
+arcs is NP-complete in the model of Jin, Nakhleh, Snir and Tuller.
+The hardness holds for binary characters at the absolute lower bound
+of one change per site, on a height-two base tree depending only on the
+number of vertices in the source instance. The reduction also preserves
+the minimum transfer count up to an explicit additive constant.
+\end{abstract}
+
+\section{Formulation}
+
+Section 6 of Jin et al.~\cite{jin} asks for the optimal set of HGT arcs
+augmenting a fixed tree. In their Section 2.1, the directed transfer
+arcs have endpoints among the existing vertices of the input tree.
+Section 2.2, Definition 4, sums the minimum parsimony scores of individual
+characters. Each site may use a separate switching. We take the transfer
+budget from Nakhleh et al.~\cite[Definition 5]{nakhleh}, and use singleton
+blocks in their terminology. Their budget formulation permits the empty
+augmentation. The hardness construction can use graphs with at least one
+edge if augmentations are required to be proper. A single block containing a whole
+alignment imposes one shared tree.
+
+Let $T=(W,A)$ be a rooted leaf-labelled tree. A feasible augmentation
+has arcs $H$ between its existing vertices. Every labelled taxon remains
+a leaf, and the directed graph $A\cup H$ is acyclic. The time-flow condition
+requires a time increasing strictly along $A$ and equal across each
+arc of $H$. To see the equivalence with Definition 1 and Observation 1
+of \cite{jin}, identify the endpoints of each transfer, ignoring its
+direction, and consider the resulting quotient of the tree arcs.
+A directed cycle, including a loop, lifts to an HGT-neutral closed walk
+with a tree arc, and decomposition at repeated vertices yields a
+forbidden cycle. Conversely, such a walk projects to a directed closed
+walk of tree arcs, so the quotient has a directed cycle. A topological
+ordering of the quotient gives integer times whenever it is acyclic.
+Directed acyclicity of $A\cup H$ is a separate requirement. Every switching
+has exactly one incoming arc at each non-root vertex, so acyclicity makes
+it a rooted tree on the original vertices.
+
+In a switching one retains one entering arc at each non-root vertex.
+For each character $x$ one minimizes the number of changing retained arcs
+over all switchings and over extensions of $x$ to the internal vertices.
+Pruning unlabelled leaves does not change the optimum, as their
+extensions can copy the parent state. Suppressing unary vertices
+does not change the optimum either, as a path with two prescribed
+endpoint states needs zero changes when they are equal and one otherwise.
+The score is the sum of these independently minimized site scores.
+The decision problem asks whether some feasible $H$ has $|H|\le B$
+and score at most $P$ for the input alignment.
+
+The problem belongs to NP. Guess $H$, integer times, and one switching
+and one state extension per site. One can check the times, acyclicity,
+each switching and the sum of its costs in polynomial time.
+In the existing-vertex model there are at most $|W|(|W|-1)$ transfer
+arcs regardless of the encoding of $B$. The label alphabet for an
+extension can be restricted to the input alphabet, and time ranks
+can be bounded by $|W|$.
+
+\section{The fixed tree and its characters}
+
+Let $G=(V,E)$ be a simple undirected graph, $n=|V|$, and let $z\notin V$.
+Put $Z=V\cup\{z\}$, $L=n^2+n$, and $M=L+2$. The fixed tree $T_n$ has
+root $r$, one child $p_u$ for each $u\in Z$, and $M$ private taxon
+children of each $p_u$. In addition $r$ has its own $M$ private
+taxon children, called guards. A block $C_u$ consists of the port $p_u$
+and its private taxa. The root block consists of $r$ and the guards.
+This is a tree of height two with $(n+2)M$ leaves. Its construction
+depends only on $n$.
+
+For $S\subseteq Z$, the site $x_S$ gives state $1$ to all taxa in
+$C_u$ for $u\in S$, and state $0$ to all other taxa, including the guards.
+For each edge $e=\{u,v\}\in E$ the alignment has the two sites
+\[
+ x_{\{u,v\}}\quad\text{and}\quad x_{\{u,v,z\}}.
+\]
+Each is nonconstant, so $P=2|E|$ is the absolute score lower bound.
+For the decision reduction from Vertex Cover with budget $k\le n$,
+take $B=|E|+k\le L$. The alignment is of polynomial size. Extending the
+same instance to larger budgets will be useful for the transfer-minimization
+result.
+
+For an arc set $H$, define the undirected graph $Q_H$ on $Z$ by
+joining $u$ and $v$ if some arc of $H$ has its endpoints in distinct
+blocks $C_u$ and $C_v$. Arcs incident with the root block are ignored.
+Repeated arcs projecting to the same pair count once in $Q_H$.
+The requirement that certain induced subgraphs of $Q_H$ be
+connected resembles Minimum Topic-Connected Overlay. The
+special-user construction in Hosoda et al.~\cite[Theorem 2]{overlay}
+also uses augmented topics to encode hitting constraints. A required pair topic in the
+construction here forces the corresponding original graph edge.
+The temporal construction below supplies a directed realization. The converse
+projects augmentations with arbitrary allowed endpoints onto the blocks.
+
+\begin{lemma}[Projection of a one-change switching]\label{lem:project}
+For $|H|\le L$ and nonempty $S\subseteq Z$, a score-one switching
+for $x_S$ implies that the induced graph $Q_H[S]$ is connected.
+\end{lemma}
+\begin{proof}
+A switching can discard a base-tree arc only if its child is a head
+of some transfer, and at most $|H|$ base-tree arcs are discarded.
+Consequently at least two direct private taxon edges of each port
+remain, and at least two direct guard edges of the root remain.
+In any extension with exactly one change, each port must have
+its private taxa's state. Otherwise two of its retained private
+edges already change. The same argument with guards forces the
+root to state $0$. This reasoning uses only original taxon labels
+and works when transfers target taxon vertices as well as when
+they are restricted to internal endpoints.
+
+The vertices assigned state $1$ in this switching are therefore
+exactly the union of blocks $C_u$ with $u\in S$. They form a connected
+undirected subtree, since removing the single changing edge of a
+tree leaves two monochromatic components. A retained tree edge
+with both endpoints in that union stays within a block. Each
+cross-block edge of the connected subtree is an added arc and
+projects to an edge of $Q_H[S]$. A path between any two ports
+in the subtree yields a walk between their block labels in
+$Q_H[S]$ after repeated labels are removed.
+\end{proof}
+
+\section{Reduction and exact transfer optimum}
+
+\begin{theorem}\label{thm:np}
+Fixed-tree temporal sitewise parsimony augmentation is NP-complete.
+This holds for $T_n$ and the binary sites above, with threshold
+$P=2|E|$. For a graph $G$ and the associated instance let
+$\tau(G)$ be its minimum vertex-cover size. The minimum number of
+transfer arcs achieving $P$ on this instance is exactly $|E|+\tau(G)$.
+\end{theorem}
+\begin{proof}
+First suppose an augmentation of size at most $L$ achieves $P$.
+All sites have score one. For each $\{u,v\}\in E$, apply
+Lemma~\ref{lem:project} to $\{u,v\}$ to conclude that this edge
+is in $Q_H$. Applying the lemma to $\{u,v,z\}$ shows that $z$ is
+adjacent in $Q_H$ to at least one endpoint of that edge. Hence
+\[
+ C=\{u\in V:\{u,z\}\in E(Q_H)\}
+\]
+is a vertex cover. The $|E|$ edges between original vertices
+and the $|C|$ edges incident with $z$ are distinct. Each is the
+projection of at least one transfer arc, so $|E|+|C|\le |H|$.
+
+Conversely, let $C$ be any vertex cover of $G$. Order the ports with $z$
+first, then the vertices in $C$, then those outside $C$. Add a port-to-port
+arc for every graph edge, directed from its earlier to its later endpoint,
+and add $p_z\to p_u$ for every $u\in C$. All transfers occur between
+simultaneous ports. Assign time zero to the root, one to the ports, and
+two to the taxa. The graph is acyclic as arcs within time one follow
+the port order, and all tree arcs strictly increase time.
+
+For edge $\{u,v\}$ write $u$ for its earlier endpoint, so $u\in C$.
+For $x_{\{u,v\}}$, keep $p_u\to p_v$ as the selected parent arc of
+$p_v$ and keep the vertical parent at every other port. The state-$1$
+blocks are together below $p_u$. For $x_{\{u,v,z\}}$, keep
+$p_z\to p_u$ as the selected parent at $p_u$ and $p_u\to p_v$ at
+$p_v$, with all other ports keeping their vertical parent. The
+three state-$1$ blocks are together below $p_z$. Each site has a
+one-change extension by putting state $1$ on its selected subtree
+and state $0$ elsewhere. Thus this augmentation achieves exactly
+$P$ with $|E|+|C|$ arcs.
+
+Membership in NP and the equivalence at budget $|E|+k$ prove
+NP-completeness. The constructed solution with a minimum cover has
+size at most $|E|+n\le L$. An optimum augmentation therefore falls in
+the range of the converse, which proves the exact minimum.
+\end{proof}
+
+\begin{corollary}\label{cor:apx}
+Minimizing the number of transfer arcs needed to reach the absolute
+sitewise score lower bound is APX-hard on the same class of instances.
+\end{corollary}
+\begin{proof}
+Use Minimum Vertex Cover on graphs of maximum degree three,
+which is APX-hard under L-reductions by Alimonti and Kann
+\cite[Theorem 3.1]{alimonti}. Each cover vertex covers at most
+three edges, so $|E|\le 3\tau(G)$ and the transfer optimum is at
+most $4\tau(G)$. For any feasible augmentation with $|H|\le L$,
+extract the cover above. Its error $|C|-\tau(G)$ is at most
+$|H|-\OPT$. If $|H|>L$, output all $n$ vertices in the cover.
+Then $n-\tau(G)=|E|+n-\OPT\le |H|-\OPT$. This is an L-reduction
+with constants four and one.
+\end{proof}
+
+\section{Scope and checks}
+
+Theorem 3 of Bryant, Fischer, Linz and Semple~\cite{quirks} gives a
+polynomial construction for unrestricted softwired optimization using a
+universal network. The construction takes a taxon set as input.
+Theorem 1 of Jin et al.~\cite{jin} proves hardness of evaluating the score
+of a network supplied as input. For any constant augmentation budget,
+enumerating all permitted arc sets and all their switchings gives an exact
+polynomial-time procedure as in the exhaustive approach of Nakhleh et
+al.~\cite[Fig.~2]{nakhleh}. In the reduction, the budget is part of the input.
+
+The base tree in the reduction is multifurcating and all constructed
+transfers join existing internal vertices. The allowed augmentations use
+the existing-vertex model of Jin et al.~\cite[Sec.~2.1]{jin}. Binary base
+trees and a convention that creates transfer endpoints by subdividing
+tree edges are outside this theorem.
+
+The accompanying checks enumerate port DAGs and score selected examples
+with Sankoff's recurrence. The leaf-target check includes all admissible
+augmentations within budget on a one-edge instance. A separate undirected
+enumeration verifies the projected overlay optimum on four original ports.
+
+\begin{thebibliography}{9}
+\bibitem{jin} G. Jin, L. Nakhleh, S. Snir and T. Tuller.
+Parsimony score of phylogenetic networks: hardness results and a
+linear-time heuristic. \emph{IEEE/ACM Transactions on Computational
+Biology and Bioinformatics} 6(3) (2009), 495--505.
+\href{https://doi.org/10.1109/TCBB.2008.119}{DOI}.
+\bibitem{nakhleh} L. Nakhleh, G. Jin, F. Zhao, and J. Mellor-Crummey.
+Reconstructing phylogenetic networks using maximum parsimony.
+\emph{Proceedings of the IEEE Computational Systems Bioinformatics
+Conference} (2005), 93--102.
+\href{https://www.cs.rice.edu/~nakhleh/Papers/CSB05.pdf}{Author copy}.
+\bibitem{overlay} J. Hosoda, J. Hromkovi\v{c}, T. Izumi, H. Ono, M.
+Steinov\'a and K. Wada. On the approximability and hardness of
+minimum topic connected overlay and its special instances.
+\href{https://arxiv.org/abs/1107.2443}{arXiv:1107.2443}.
+\bibitem{alimonti} P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theoretical Computer Science} 237 (2000), 123--134.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{DOI}.
+\bibitem{quirks} C. Bryant, M. Fischer, S. Linz, and C. Semple.
+On the quirks of maximum parsimony and likelihood on phylogenetic
+networks. \emph{Journal of Theoretical Biology} 417 (2017), 100--108.
+\href{https://arxiv.org/abs/1505.06898}{Author manuscript}.
+\end{thebibliography}
+\end{document}

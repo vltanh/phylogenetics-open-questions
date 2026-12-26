@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Generate or check the independent Palomar Challenge and Solution.
-
-The Challenge imports only Mathlib. It receives verbatim copies of the three
-definition modules, with their imports removed, and the library's exact theorem
-signatures. Its intentional holes belong only to the challenge environment.
-The Solution imports the proved library and gives the identical signatures.
-Run with --check for a read-only byte-for-byte packaging check; no Lean is run.
-"""
+"""Generate a Challenge with independent definition modules and a Solution with the library proofs."""
 from pathlib import Path
 import json
 import re
@@ -18,6 +11,7 @@ DEST = ROOT / "palomar" / "GaussianSupport"
 DEFINITIONS = ["Defs", "RobustDefs", "FamilyDefs"]
 # Module, declaration, explicit arguments used by the solution forwarding proof.
 THEOREMS = [
+    ("Obstruction", "star_weight_reversal", "r u v hr hvol hu huv hv"),
     ("Model", "pendant_exists", ""),
     ("Model", "cfn_bridge", "a x ha t p"),
     ("Model", "probability_sum", "t x"),
@@ -67,12 +61,16 @@ def signature(module, name):
 
 def artifacts():
     common = "noncomputable section\nopen scoped BigOperators\nopen GaussianSupport\n\nnamespace GaussianSupportChallenge\n\n"
-    challenge = "import Mathlib\n\n/- Independent statement environment; deliberate challenge holes only. -/\n\n"
+    copies = {}
     for module in DEFINITIONS:
         source = (LIB / (module + ".lean")).read_text()
-        body = "\n".join(line for line in source.splitlines() if not line.startswith("import ")).lstrip("\n")
-        challenge += f"-- BEGIN COPY {module}.lean\n{body}\n-- END COPY {module}.lean\n\n"
-    challenge += common
+        for dependency in DEFINITIONS:
+            source = source.replace("import GaussianSupport." + dependency + "\n",
+                                    "import GaussianSupport.Statement" + dependency + "\n")
+        assert all(line == "import Mathlib" or line.startswith("import GaussianSupport.Statement")
+                   for line in source.splitlines() if line.startswith("import "))
+        copies[DEST / ("Statement" + module + ".lean")] = source
+    challenge = "import GaussianSupport.StatementFamilyDefs\n\n" + common
     solution = "import GaussianSupport.Main\n\n" + common
     for module, name, args in THEOREMS:
         statement = signature(module, name)
@@ -91,6 +89,7 @@ def artifacts():
     audit = "import GaussianSupport.Main\n\n-- Run after compilation to inspect actual kernel axiom dependencies.\n"
     audit += "\n".join("#print axioms GaussianSupport." + name for _, name, _ in THEOREMS) + "\n"
     return {
+        **copies,
         DEST / "Challenge.lean": challenge,
         DEST / "Solution.lean": solution,
         DEST / "comparator.json": json.dumps(comparator, indent=2) + "\n",
@@ -115,8 +114,8 @@ def main():
     for path in scan:
         if re.search(r"\b(?:sorry|admit|axiom|unsafe)\b", path.read_text()):
             raise SystemExit(f"Unreviewed proof token in {path.relative_to(ROOT)}")
-    print(f"{'Checked' if check else 'Generated'} three shared definition copies, {len(THEOREMS)} identical theorem signatures, comparator and axiom-audit driver.")
-    print("Library and Solution source scan: no sorry, admit, custom axiom or unsafe declaration. Lean and comparator not run.")
+    print(f"{'Checked' if check else 'Generated'} independent definition modules, {len(THEOREMS)} identical theorem signatures, comparator and axiom-audit driver.")
+    print("Library and Solution source scan: no sorry, admit, custom axiom or unsafe declaration.")
 
 
 if __name__ == "__main__":

@@ -82,8 +82,56 @@ def independent_species_law(tree, branch_survivals):
     return {t: p for t, p in out.items() if p}
 
 
+def check_consensus(counts):
+    def splits(t):
+        if isinstance(t, int):
+            return set()
+        x, y = t
+        return {frozenset((jr.leaves(x), jr.leaves(y)))} | splits(x) | splits(y)
+
+    def mismatches(x, y):
+        return sum(a != b for a, b in zip(x, y))
+
+    for n in (3, 4, 5):
+        triples, profiles, groups = jr.rooted_profiles(n)
+        trees = list(profiles)
+        rules = {t: splits(t) for t in trees}
+        all_rules = set().union(*rules.values())
+        representative = {}
+        for t, vec in profiles.items():
+            key = jr.unrooted_splits(t)
+            representative[key] = t
+            row = [profiles[jr.canonical(r)] for r in jr._edge_rootings(t)]
+            assert len(row) == 2*n-3 and set(row) == set(groups[key])
+            assert all(mismatches(a, b) >= n-2 for a, b in combinations(row, 2))
+        genes = list(representative.values())
+        instances = [(x, y) for x, y in combinations(genes, 2)]
+        instances += [(genes[0],), (genes[0], genes[0], genes[-1]), tuple(genes[:3])]
+        for i, inputs in enumerate(instances):
+            keys = [jr.unrooted_splits(t) for t in inputs]
+            errors = {t: sum(min(mismatches(profiles[t], v) for v in groups[key])
+                             for key in keys) for t in trees}
+            for allowed in (all_rules, rules[trees[i % len(trees)]] | rules[trees[-1]]):
+                opt = min(value for t, value in errors.items() if rules[t] <= allowed)
+                for k in {max(opt-1, 0), opt, (n-2)**2, None}:
+                    result = jr.constrained_consensus(inputs, allowed, k)
+                    if k is not None and opt > k:
+                        assert result is None
+                    else:
+                        value, tree, rooted = result
+                        tree = jr.canonical(tree)
+                        assert rules[tree] <= allowed and opt == errors[tree] == value
+                        assert [jr.unrooted_splits(t) for t in rooted] == keys
+                        assert sum(mismatches(profiles[tree], profiles[jr.canonical(t)])
+                                   for t in rooted) == value
+                    counts["constrained_queries"] += 1
+        assert jr.constrained_consensus(genes, [], 0) is None
+        assert jr.constrained_consensus(genes, []) is None
+
+
 def main():
     counts = defaultdict(int)
+    check_consensus(counts)
 
     # Root-walking agrees with an independent enumeration of all labelled trees.
     for n in (4, 5):

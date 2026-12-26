@@ -25,8 +25,9 @@ theorem joint_eigenvectors_complete
       have h₁ : g (f a v) = 0 := by
         apply h
         intro i him
-        rcases Finset.mem_insert.mp him with rfl | him
-        · exact Or.inr (hi a v)
+        rcases Finset.mem_insert.mp him with hia | him
+        · subst i
+          exact Or.inr (hi a v)
         · rcases hv i him with hz | he
           · left
             rw [hc i a v, hz, map_zero]
@@ -35,8 +36,9 @@ theorem joint_eigenvectors_complete
       have h₂ : g (v - f a v) = 0 := by
         apply h
         intro i him
-        rcases Finset.mem_insert.mp him with rfl | him
-        · left
+        rcases Finset.mem_insert.mp him with hia | him
+        · subst i
+          left
           rw [map_sub, hi a v, sub_self]
         · rcases hv i him with hz | he
           · left

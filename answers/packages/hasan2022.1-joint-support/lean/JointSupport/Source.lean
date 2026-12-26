@@ -9,6 +9,7 @@ open scoped BigOperators
 noncomputable section
 variable {Ω S : Type*} [Fintype Ω] [Fintype S] [DecidableEq S]
 
+omit [DecidableEq S] in
 /-- Lemma 1(a): literal finite source extension preserves every old expectation. -/
 theorem extend_old_mean (p : Law Ω) (X : Ω → S) (P : Kernel S) (f : Ω → ℝ) :
     mean (extendLaw p X P) (fun x => f x.1) = mean p f := by
@@ -44,13 +45,14 @@ theorem extend_marginal (p : Law Ω) (X : Ω → S) (P : Kernel S) (b : S) :
   rw [h]
   exact (marginal_function p X (fun a => P.entry a b)).symm
 
+omit [DecidableEq S] in
 /-- Lemma 1(d): old pair covariances are unchanged under source extension. -/
 theorem extend_old_covariance (p : Law Ω) (X : Ω → S) (P : Kernel S)
     (f g : Ω → ℝ) :
     covariance (extendLaw p X P) (fun x => f x.1) (fun x => g x.1) =
       covariance p f g := by
   unfold covariance
-  rw [extend_old_mean, extend_old_mean, extend_old_mean]
+  rw [extend_old_mean p X P (fun z => f z * g z), extend_old_mean, extend_old_mean]
 
 /-- Lemma 1(e): the true old/new covariance, derived from the finite nucleotide law. -/
 theorem extend_cross_covariance (p : Law Ω) (X : Ω → S) (P : Kernel S)

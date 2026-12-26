@@ -1,0 +1,67 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref,booktabs}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\title{Closeness and Perron centrality fail the phylogenetic balance axioms}
+\author{Research draft for Fischer et al., Section 28.2}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+None of the maximum, minimum, arithmetic mean, median, or variance of vertex closeness or eigenvector centrality is a balance or imbalance index on rooted binary phylogenetic tree shapes. The conclusion holds with both eigenvector normalizations considered by Chindelevitch et al. Unit-weight witnesses with at most nine leaves suffice.
+\end{abstract}
+Fischer et al.\ [1, Section 28.2, p.~373] ask whether the centrality statistics of Chindelevitch et al.\ [2] meet their definitions. The latter authors give vertex formulas, identify the unique centroid as the vertex of greatest closeness, and locate the greatest Perron centrality at an internal vertex (Section 2.4.4--2.4.5 and Supplement, Section 7). These results concern vertices within a tree. Supplement Figure S16 of [2] also places the six-tip caterpillar strictly between two other six-tip shapes for the maximum of each centrality under the default definitions, which gives both failures for these maxima. Definitions 4.1--4.2 of [1] compare different tree shapes of the same size. For a balance index, the rooted caterpillar $C_n$ must uniquely minimize the score at each $n$, and the perfect tree $P_h$ must uniquely maximize it when $n=2^h$. For an imbalance index both directions reverse.
+
+Consider the undirected adjacency of a rooted full binary tree (including its degree-two root) with $N=2n-1$ vertices. Give every edge unit length and weight. Let $C(v)=1/\sum_u d(u,v)$ for $n\ge2$. Let $x$ be the positive Perron vector of the undirected adjacency matrix, normalized either by $\sum_v x_v^2=1$ (denote this by $E$) or by $\min_v x_v=1$ (denote by $A$). These are exactly the two normalizations in [2, Sec.~2.4.5], with $E$ their default. The vertex median is the unique middle order statistic, since $N$ is odd, and variance is population variance. At fixed binary $n$, replacing closeness by normalized closeness $(N-1)C$ or population variance by sample variance multiplies by a fixed positive constant, preserving every comparison.
+
+\begin{theorem}
+For each $C,E,A$, and each of the maximum, minimum, mean, median and variance over all vertices, the resulting statistic satisfies neither Definition 4.1 nor Definition 4.2 on binary trees. The same counterexamples preclude both axioms on any larger tree domain containing these trees, or any assertion universal over positive branch weights including unit weights.
+\end{theorem}
+
+\begin{proof}
+Let $L$ denote a single leaf; $(S,T)$ joins two subtrees below a new root. Put $D_0=P_2$, $D_{j+1}=(L,D_j)$, $U=(C_2,C_3)$ and $V=(L,(C_2,(C_2,C_3)))$. The table specifies a witness against each direction. Normally each entry $T$ is compared to $C_{|T|}$: the balance column gives a smaller or equal value, and the imbalance column gives a larger or equal one.
+The starred entry compares $V$ instead to $P_3$, where an equal value rules out a unique maximum. An equality is indicated explicitly; all other comparisons are strict. In the last two columns, numbers give $\lfloor10^6\Delta\rfloor$ for the default metrics, with $\Delta$ the alternate value minus the reference value.
+\begin{center}\small
+\begin{tabular}{llcccc}
+\toprule
+Vertex value&Aggregate&Against balance&Against imbalance&$10^6\Delta$ floor&$10^6\Delta$ floor\\\midrule
+$C$&maximum&$D_0$&$D_1$&$-11112$&5494\\
+ &minimum&$V^*$ (equal)&$D_0$&0&3676\\
+ &mean&$D_0$&$D_1$&$-3745$&1225\\
+ &median&$D_0$&$D_2$ (equal)&$-8929$&0\\
+ &variance&$D_0$&$D_1$&$-73$&16\\\midrule
+$E$&maximum&$D_0$&$D_1$&$-76451$&19481\\
+ &minimum&$D_3$&$D_0$&$-2619$&70661\\
+ &mean&$D_1$&$D_0$&$-504$&5738\\
+ &median&$D_0$&$U$&$-30801$&1686\\
+ &variance&$D_0$&$D_1$&$-4066$&306\\\midrule
+$A$&maximum&$D_0$&$D_2$&&\\
+ &minimum&$D_0$ (equal)&$D_0$ (equal)&&\\
+ &mean&$D_0$&$D_3$&&\\
+ &median&$D_0$&$D_5$&&\\
+ &variance&$D_0$&$D_2$&&\\\bottomrule
+\end{tabular}
+\end{center}
+
+For $C$ one sums the integer distances from each vertex. For example the two tied minima on eight leaves are exactly $1/57$, and the tied medians on six leaves equal $1/30$. For the two $A$ minima equality is immediate from the normalization. To certify all the strict Perron comparisons without a floating-point eigensolver, let $B$ be the adjacency matrix and compute $z=(I+B)^{100}\mathbf{1}$ by integer addition. The positive Perron eigenvalue $\rho$ lies between
+\[
+ l=\min_i (Bz)_i/z_i,\qquad u=\max_i (Bz)_i/z_i .
+\]
+Indeed, multiply the componentwise inequalities $lz\le Bz\le uz$ by the positive left Perron vector. With the root coordinate fixed at one, write $r_v=x_v/x_{p(v)}$ at the nonroot vertices. For either rational endpoint $s\in\{l,u\}$ compute upward
+\[
+ r_v(s)=\left(s-\sum_{c\text{ child of }v}r_c(s)\right)^{-1}.
+\]
+The rational denominator at $l$ is positive at every vertex of every listed witness. Inductively all $r_v(s)$ stay positive and decrease on $[l,u]$. At $s=\rho$ these are exactly the Perron ratios by the eigenvector equation. Thus products down each root path give coordinatewise bounds $a_i\le x_i\le b_i$. For $E$ divide the lower endpoints by an upper rational bound on $\sqrt{\sum b_i^2}$ and the upper endpoints by a lower bound on $\sqrt{\sum a_i^2}$; for $A$ divide by $\min b_i$ or $\min a_i$, respectively. Square roots of a positive rational $q$ are bracketed to width $10^{-18}$ by the integer square root of $\lfloor10^{36}q\rfloor$.
+
+The coordinatewise lower and upper endpoints bound their corresponding order statistics after sorting. For variance use the second raw moment minus the squared mean, bounding the subtracted quantity in the opposite direction. Under $E$, the second moment is exactly $1/N$. These rational bounds certify all the displayed signs and both integer columns; the standalone certificate contains the entire calculation. Every alternate tree differs from its reference as a rooted shape, as is immediate from its root split or an ensuing daughter split. This proves the two failures for each aggregate.
+\end{proof}
+
+Lean verifies the closeness comparisons and exact ties, the positive-weight universal obstruction from the unit case, the minimum-entry-one obstruction, and the positive-vector eigenvalue enclosure. The finite eigenvector-aggregate comparisons use rational interval certificates. The Perron existence and normalization arguments and the general transfer of those intervals to the Perron-vector aggregates are established in the manuscript.
+
+No arbitrary choice of lengths is needed for the weighted conclusion: unit weights give precisely the two weighted centralities of [2] on these inputs. A prespecified weighting rule that excludes unit weights would define a different question. With free branch lengths, scaling all lengths by $c>0$ divides every closeness coordinate by $c$, so such a statistic also depends on data beyond topology.
+
+\begin{thebibliography}{9}
+\bibitem{f} M. Fischer, L. Herbst, S. Kersting, A. L. K\"uhn and K. Wicke, \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_4}{Definitions 4.1--4.2} and \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Section 28.2}, 2023.
+\bibitem{c} L. Chindelevitch, M. Hayati, A. F. Y. Poon and C. Colijn, \href{https://doi.org/10.1371/journal.pone.0259877}{Network science inspires novel tree shape statistics}, PLoS ONE 16 (2021), e0259877.
+\end{thebibliography}
+\end{document}

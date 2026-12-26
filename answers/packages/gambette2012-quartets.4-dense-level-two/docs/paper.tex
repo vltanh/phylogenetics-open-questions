@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Dense quartet consistency is NP-complete at level two}
+\author{Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Deciding whether a dense positive quartet system is displayed by an
+unrooted level-two network is NP-complete, even if the witness must
+be simple and every four-set has at most two listed resolutions. A reduction from graph 3-colorability places vertices on
+the three paths of a theta. A common order on those paths gives a
+quartet that can be added on every four-set without excluding any
+proper coloring.
+\end{abstract}
+
+\section{Problem}
+
+We use Gambette, Berry and Paul's definitions
+\cite[Definitions 2--4 and Problem 1]{gbp}.
+A network is a connected undirected graph with labeled leaves and all
+other vertices of degree three. The input graph class excludes loops
+and parallel edges.
+Delete the bridges to obtain its blobs, regarding isolated vertices
+as trivial blobs. Each nontrivial blob has at least four vertices.
+At level at most two, each blob has cycle rank at most two.
+A phylogenetic network is simple when its bridges are all pendant.
+A quartet \(ab\mid cd\) is displayed when there are vertex-disjoint
+paths for \(a,b\) and \(c,d\). The input is positive: every listed
+quartet must be displayed. Further quartets may also be displayed.
+Dense means that at least one quartet on every set of four labels is
+listed.
+
+Section 8 of \cite{gbp} asks for a polynomial-time algorithm under
+the dense-input promise at fixed level, including simple witnesses.
+Keijsper and Pendavingh \cite[\S4 and \S5.1]{kp} give one at
+level one. The anchor configuration of \cite{anchors} forces a
+central theta. The reduction from graph 3-colorability below uses
+a common arm order to complete the quartet input.
+
+\begin{theorem}\label{thm:main}
+Dense Level-2 Quartet Consistency is NP-complete.
+The same holds if the output network must be simple and if the input has at most two listed quartets on any four-set.
+\end{theorem}
+
+\section{Arms and six anchors}
+
+A theta consists of three paths, called its arms, with common
+endpoints \(s,t\) and otherwise disjoint. A port is a degree-two
+vertex of the theta joined by a bridge to the corresponding
+taxon or taxon group. A network consisting of a theta and one
+pendant edge per port will be used for the forward direction.
+
+\begin{lemma}\label{lem:display}
+For four distinct theta ports on at most two arms, exactly the
+two noncrossing pairings in their order around those two arms
+are displayed. For four distinct ports on all three arms, all
+three pairings are displayed.
+\end{lemma}
+\begin{proof}
+The cycle formed by two arms supplies disjoint paths for each
+noncrossing pairing. When just one arm is occupied, use either
+other arm to close the cycle. Draw the third arm inside this
+cycle. The alternating pairing cannot be joined by disjoint
+paths in the disk.
+
+In the three-arm case the occupancies are \(2,1,1\). Join the
+two same-arm ports directly and the other pair through \(s\).
+For either remaining pairing, route the port nearer \(s\) on
+the double arm to \(s\), and the port nearer \(t\) to \(t\).
+The ports on the other two arms connect to the assigned endpoints.
+The two paths are disjoint because each uses a different pole and a
+different end segment of the doubly occupied arm.
+\end{proof}
+
+Use six anchor labels \(\ell_1,r_1,\ell_2,r_2,\ell_3,r_3\).
+The anchor theta has \(\ell_i,r_i\) along arm \(i\) in that
+order from \(s\) to \(t\). Require its entire quartet profile on
+the anchor set. The anchor-forcing argument of \cite{anchors} applies in the
+convention of \cite{gbp}.
+
+\begin{lemma}\label{lem:anchors}
+Any level-two witness to the six-anchor profile has one theta
+blob at which the anchors enter through six distinct ports.
+The two anchors with index \(i\) enter the same arm, with
+different indices on different arms.
+\end{lemma}
+\begin{proof}
+The profile requires at least two resolutions on every anchor
+four-set. A bridge with at least two anchors on each side could
+display only one resolution on a four-set containing two from
+each side. Hence in the tree obtained by contracting all blobs,
+the minimal subtree on the anchors, with degree-two vertices
+suppressed, is a star. Its center must be a nontrivial blob:
+a vertex outside a nontrivial blob has degree at most three.
+Its six directions are different bridges and attach at distinct
+degree-two vertices of the blob.
+
+On each four-set using all three arms of the specified anchor
+theta the profile requires all three resolutions, so a cycle
+blob at the center is impossible. The center therefore has
+cycle rank two. A bridgeless graph with internal degrees two
+and three and cycle rank two has exactly two internal
+degree-three vertices. Suppressing the internal degree-two
+vertices gives a bridgeless cubic multigraph on two vertices.
+It must have three parallel edges, since otherwise the edge
+between its vertices would be a bridge. This gives a theta.
+For four labels entering distinct ports, their theta display
+is exactly the display in the full network. Each path can be
+extended to the labels along the distinct bridge directions,
+and no path can leave and reenter the blob through a bridge.
+
+In the required profile only three four-sets ask for two
+resolutions, namely unions of two entire anchor pairs, and the
+other twelve ask for all three. If any arm received at most
+one anchor, at least five anchors would be on the other arms.
+Those five anchors have five four-sets, each displaying only two
+resolutions by Lemma~\ref{lem:display}, a contradiction.
+Thus there are two anchors per arm. The three unions of the
+actual pairs must coincide with the three unions in the required
+profile, so the pairs coincide by taking complements.
+\end{proof}
+
+\section{Reduction and the density condition}
+
+Let \(G=(V,E)\) be a simple graph with a fixed total order of its
+vertices. Use the taxa \(V\) and the six anchors. Require the
+anchor profile and the following constraints.
+\begin{enumerate}
+\item For each vertex \(x\) and each anchor \(q\) on its specified
+arm \(i\), take the left anchors \(b,c\) of the other two
+arms in index order. Require \(xb\mid qc\).
+\item For each graph edge \(xy\) and each \(i\), require both
+\(\ell_i x\mid r_i y\) and \(\ell_i y\mid r_i x\).
+\item Use the total order
+\[
+ \ell_1<\ell_2<\ell_3<(\text{vertices of }G)<r_1<r_2<r_3.
+\]
+For every four labels \(a<b<c<d\), require \(ab\mid cd\).
+\end{enumerate}
+The system has \(O((|V|+6)^4)\) entries and is dense.
+
+Given a proper 3-coloring, use arm \(i\) for color \(i\).
+Place its vertices in the prescribed total order between
+\(\ell_i\) and \(r_i\), with a distinct pendant leaf at every port.
+The first constraints have arm occupancy \(2,1,1\).
+For an edge and a fixed anchor pair, if neither endpoint is on
+that anchor arm the occupancy is again \(2,1,1\).
+Otherwise one endpoint is between the two anchors and the other
+is on a different arm. In the cycle order their cross pairings
+are exactly the two noncrossing pairings.
+
+It remains to check every density constraint. On all three
+arms it follows from Lemma~\ref{lem:display}. On at most two
+arms, use a cycle with those arms. Every arm reads the same
+total order from \(s\) to \(t\). A threshold between \(b\) and
+\(c\) separates each arm into its initial and final portions.
+The initial portions join at \(s\) into one circular interval.
+Thus \(ab\mid cd\) is noncrossing. The constructed network is
+a simple witness of level two.
+
+Conversely, any witness contains the theta of
+Lemma~\ref{lem:anchors}. Every variable taxon enters this blob through a bridge, since degree-one
+vertices are outside nontrivial blobs and the contracted graph is a tree. The first constraints prevent it from
+sharing the bridge direction of an anchor \(q\): two paths for
+\(xb\mid qc\) would both cross that bridge. Assign the variable
+the arm of its port. If an edge's endpoints share a bridge
+direction, the second constraints fail by the same bridge
+argument. If they have distinct ports on the same arm, choose
+an anchor pair on a different arm. On these two arms the pairing
+\(\ell_i r_i\mid xy\) is noncrossing as each pair belongs to
+one arm. Hence only one of the two other pairings is displayed,
+contradicting the second constraints. The arm assignment
+is a proper 3-coloring. The reduction proves hardness for
+both witness classes by \cite[Theorem 2.1]{gjs}.
+
+For NP membership, a simple witness already has linear size.
+For a general witness, a nontrivial blob of rank \(j\) with
+\(d\) incident bridges has \(2j+d-2\) vertices by the degree sum.
+For \(j\leq2\) the minimum blob size excludes a one-port blob.
+Every degree-two vertex in the contracted bridge tree represents
+a two-port blob, which can be replaced by an edge: any path
+through it uses both bridges, and there are no leaf labels
+in the blob. The two external neighbors are distinct, and an existing edge joining them
+would give a cycle in the contracted bridge tree. The replacement therefore
+preserves the graph convention. In the resulting bridge tree all leaves are
+taxa, all internal degrees are at least three, and the sum of
+degrees is linear in the number of taxa. The degree sum formula
+bounds the total size of the remaining blobs linearly as well.
+The graph and two vertex-disjoint paths for each input quartet
+are polynomial-size certificates for both witness classes.
+
+A polynomial-time algorithm valid on every fixed level includes the
+level-two slice. A fixed-parameter reconstruction algorithm with running
+time $f(k)n^{O(1)}$ would also be polynomial on this slice. The output can
+be checked for the level bound, the witness class and all listed quartets
+in polynomial time by the source's Theorem 3. Thus either type of algorithm
+would imply $\mathrm P=\mathrm{NP}$. This implication applies to reconstruction
+via generators as well. The proof concerns level at most two and uses
+positive density, which allows more than one resolution per four-set.
+
+\section{At most two listed quartets per four-set}
+
+For the six anchors, number them \(0,1,2,3,4,5\) in total order,
+so the intended pairs are \(03,14,25\). Retain the ordered filler
+on each four-set and replace the full anchor profile by adding
+only the following extra resolution for each four-set.
+\[
+\begin{array}{c|ccccc}
+\text{four-set}&0123&0124&0125&0134&0135\\
+\text{extra}&02|13&02|14&05|12&03|14&03|15\\[2pt]
+\text{four-set}&0145&0234&0235&0245&0345\\
+\text{extra}&04|15&03|24&03|25&04|25&04|35\\[2pt]
+\text{four-set}&1234&1235&1245&1345&2345\\
+\text{extra}&13|24&15|23&14|25&15|34&25|34
+\end{array}
+\]
+Every four-set of anchors still has two resolutions, so the
+bridge-tree star argument in Lemma~\ref{lem:anchors} applies.
+
+Here is a finite check of the resulting central blob. For each
+permutation of the six labels, split its list into three
+consecutive lists at positions \(0\le i\le j\le6\), allowing empty
+lists. These are all possible placements of the six distinct
+ports on three directed arms. To test a placement, form the
+three port paths from \(s\) to \(t\). For each required quartet
+\(ab\mid cd\), enumerate simple \(a\)--\(b\) paths that avoid \(c,d\).
+Delete each path's vertices and accept the quartet if a
+\(c\)--\(d\) path survives for at least one deletion. Discard
+a placement if it fails any quartet. The accompanying
+\texttt{checks/verify.py} performs this exhaustive calculation.
+Of the \(6!\binom82=20160\) placements, exactly twelve pass,
+and each has unordered arm pairs \(03,14,25\). The passing layouts are the permutations of the intended arms
+in either common orientation. A cycle profile is also included in the test:
+putting its cyclic order on a single arm gives exactly its
+quartets by Lemma~\ref{lem:display}. No placement of that form
+passes, so the center must again be a theta.
+
+For each variable \(x\) and each of the two triples consisting
+of all left or all right anchors, write that triple as \(a,b,c\)
+in increasing order and add \(xb\mid ac\). In either triple
+this differs from the ordered filler. For any anchor in that
+triple at least one of the two resolutions pairs \(x\) with
+another anchor. Thus a variable cannot share a port with any
+anchor. In a colored witness, each such four-set uses all
+three arms, so both quartets are displayed.
+
+Keep the two edge constraints for each edge and anchor pair.
+The ordered filler on an edge four-set already equals one
+of its two required cross pairings, since both variables
+lie between the left and right anchors in the total order.
+The modified instance has at most two quartets on each
+four-set. Every proper coloring still gives a witness, and
+the same extraction of a coloring from an arbitrary level-two
+witness applies. This proves the two-resolution restriction in Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{9}
+\bibitem{gbp} P. Gambette, V. Berry and C. Paul.
+Quartets and unrooted phylogenetic networks. J. Bioinform. Comput.
+Biol. 10 (2012), 1250004.
+\href{https://doi.org/10.1142/S0219720012500047}{DOI}.
+\bibitem{kp} J. C. M. Keijsper and R. A. Pendavingh.
+Reconstructing a phylogenetic level-1 network from quartets.
+Bull. Math. Biol. 76 (2014), 2517--2541.
+\href{https://doi.org/10.1007/s11538-014-0022-z}{DOI}.
+\bibitem{anchors} Formal Phylogenetics.
+Quartet uniqueness and a level-two hardness reduction.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/gambette2012-quartets.3-level-two}{Repository draft}.
+\bibitem{gjs} M. R. Garey, D. S. Johnson and L. Stockmeyer.
+Some simplified NP-complete graph problems. Theor. Comput. Sci. 1
+(1976), 237--267.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{DOI}.
+\end{thebibliography}
+\end{document}

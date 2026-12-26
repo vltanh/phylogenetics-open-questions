@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
+"""Package the Lean source and paper and verify their archive checksums."""
 from pathlib import Path
 import gzip
 import hashlib
@@ -11,7 +11,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 standalone = ROOT / 'OrdinalLCA-source.tar.gz'
 source_files = {
-    path.relative_to(ROOT / 'lean'): path
+    path.relative_to(ROOT): path
     for path in (ROOT / 'lean').rglob('*')
     if path.is_file() and not {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts)
 }
@@ -61,7 +61,7 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['OrdinalLCAChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with four unfinished proofs',
+manifest = {'format':1, 'verification':'See docs/FORMALIZATION.md for theorem scope and verification commands.',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

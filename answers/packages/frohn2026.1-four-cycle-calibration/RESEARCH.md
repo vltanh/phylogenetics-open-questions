@@ -2,15 +2,15 @@
 
 ## Status and scope
 
-Catalogue question `frohn2026.1`: **Partial**. Scoped result: **Claimed** exact population classification, pairwise collision and calibrated local certificates, with the expanded parity promise stated explicitly. No global DC reconstruction theorem, larger/multiple-blob theorem or ILS extension is claimed.
+The answer to `frohn2026.1` is **Partial**. Lean verifies the local population classification, pairwise collision and calibrated certificates, including the structural promise for the parity certificate. A global DC reconstruction theorem, larger or multiple blobs and incomplete lineage sorting remain outside this result.
 
-The coordinating agent screened existing question directories and PRs for the exact identifier and found no earlier attempt. Targeted public searches on 29 November 2026 did not locate this phase classification or a correction to the source. This is a bounded search, not an exhaustive novelty certification. Binary recoding, strong lumpability and Hoeffding concentration are established background and are not presented as novel results.
+The repository and PR search for the exact identifier found no earlier attempt. Targeted public searches on 29 November 2026 did not locate this phase classification or a correction to the source. The search was bounded. Binary recoding, strong lumpability and Hoeffding concentration are established background.
 
-## Original intended route and why it changed
+## Limits of binary recoding
 
-The source discussion asks to extend the CFN analysis to JC/K2P/K3P or ILS. A fixed nontrivial character of the Klein four group lumps a K3 kernel to a binary kernel with the same inheritance mixture and no loss of columns. Continuous-time characters have positive fidelities. We first examined this transfer route, but it would inherit the base estimator's defects and would otherwise be standard lumpability.
+The source discussion asks to extend the CFN analysis to JC/K2P/K3P or ILS. A fixed nontrivial character of the Klein four group lumps a K3 kernel to a binary kernel with the same inheritance mixture and no loss of columns. Continuous-time characters have positive fidelities.
 
-Reading the actual Algorithm 2 revealed a stricter prerequisite: it labels a true positive four-cycle as a tree on an open parameter region. We therefore stopped the unconditional transfer route and developed the complete four-cycle decision region plus a safe local calibration. The original authors' model-extension goal remains open globally.
+Algorithm 2 labels a true positive four-cycle as a tree on an open region. A guarantee for the unmodified classifier cannot follow from recoding alone. The decision-region analysis gives calibrated local certificates under explicit promises.
 
 ## Source verification
 
@@ -54,11 +54,9 @@ The parity score is positive on a positive four-cycle and nonpositive on ordinar
 
 ## Final full-CFN collision family
 
-A distinct final construction realizes every strictly positive four-leaf CFN star as two all-positive triangle networks with different singleton quartet profiles. The complete site laws, and thus every finite iid alignment likelihood, agree. A generic finite normalized common-law lemma gives a worst-member error lower bound of `1/2`. The exact scalar star criterion is `a=e²UV`, with `U=γab+(1−γ)c`, `V=γb+(1−γ)ac`.
+The full-law construction realizes every strictly positive four-leaf CFN star as two all-positive triangle networks with different singleton quartet profiles. The complete site laws, and thus every finite iid alignment likelihood, agree. A generic finite normalized common-law lemma gives a worst-member error lower bound of `1/2`. The exact scalar star criterion is `a=e²UV`, with `U=γab+(1−γ)c`, `V=γb+(1−γ)ac`.
 
 This is a nongeneric CFN obstruction. It is separate from the triangle/four-cycle pairwise collision and does not assert equality of JC full laws. Matsen and Steel (2007), DOI 10.1080/10635150701627304, established exact CFN mixture mimicking; the present contribution is the explicit positive shared-parameter network realization and its application to the source model. The full-law equality is preserved by common conditional extensions, including common subtree attachment; that graph argument is documented in prose, outside the Lean graph boundary.
-
-The final proof inventory is frozen. No further extensions are planned in this question directory.
 
 ## Remaining open
 
@@ -66,4 +64,3 @@ The final proof inventory is frozen. No further extensions are planned in this q
 - Local laws from multiple blobs or small-blob arrangements beyond the explicitly modeled triangle/cherry family.
 - Confidence allocation and informative-quartet selection across larger networks.
 - General unprojected K2P/K3P distance behavior and incomplete lineage sorting.
-- Kernel checking, human expert review, and original-author feedback.

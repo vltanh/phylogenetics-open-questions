@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Attraction zones above the likelihood barrier on the Chor quartet}
+\author{Formal Phylogenetics project\\
+\small Research directed by The-Anh Vu-Le, with OpenAI Codex assistance}
+\date{Research draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compute the exact likelihood barrier between the two maximizing
+ridges in example (B) of Chor, Hendy, Holland and Penny on a fixed
+binary quartet. The highest attainable minimum along a path between
+the ridges is $27/32$ of maximum likelihood. The entire strict
+superlevel above this barrier has two components, each a product of a
+convex four-dimensional set and an interval. Every sufficiently
+small-step projected-gradient orbit starting there converges to a
+point on its component's ridge. The formulas give the same
+characterization under strict tests on neighboring four-pattern
+frequency ratios. A second explicit update identifies the limiting
+point on each ridge.
+\end{abstract}
+
+\section{Source and update-dependent scope}
+
+Chor, Hendy, Holland and Penny \cite[p.~1540]{chor} ask for likelihood
+surface properties including attraction zones, after discussing
+multiple-start optimization and the risk of missing optima. Their
+example (B), Table~1 and Eq.~(4), has two separated families of
+maximizing branch parameters on topology $12\mid34$. The paper
+reports iterative hill climbing to these curves. It gives no basin
+boundary for a specified iteration. We characterize the high
+superlevel of their same fixed-topology instance.
+
+Charleston \cite{charleston}, the source cited in the question,
+studies neighborhoods in combinatorial search landscapes. Money and
+Whelan \cite{mw} examine maximum-likelihood searches over discrete
+tree topologies and different rearrangement neighborhoods. Rogers
+and Swofford \cite{rs} use repeated starts in simulations.
+The analysis below concerns continuous branch fitting, where an
+attraction claim specifies a map, its parameters and its starts.
+
+\section{Four observed probabilities and an exact barrier}
+
+Write $v=(a,b,c,d,e)\in C=[0,1]^5$ for the four pendant fidelities
+and the internal fidelity of topology $12\mid34$ in the symmetric
+two-state model with fair root. Fidelity is one minus twice the
+flip probability. A folded site pattern identifies a spin vector
+with its global reversal. Use the pattern order $0,12,13,23$,
+where $0$ denotes a constant site and $ij$ denotes a two-versus-two
+site with taxa $i,j$ sharing one spin. The other four folded
+patterns have zero counts. Let the four displayed counts be
+$n_0,n_{12},n_{13},n_{23}>0$, and write their total as $N$.
+Use the ordinary likelihood product $F$, without the multinomial
+coefficient.
+
+Define the following quantities:
+\[
+\begin{gathered}
+x=ab,\quad y=cd,\quad U=(1+x)(1+y),\quad V=(1-x)(1-y),\\
+P=e(a+b)(c+d),\qquad Q=e(a-b)(c-d).
+\end{gathered}
+\]
+The four folded probabilities are $(U+P,U-P,V+Q,V-Q)/8$.
+This follows by expanding the even spin moments. A pair on the
+same side has moment equal to the product of its pendant
+fidelities. A pair across the internal edge contributes an
+additional factor $e$. The four-tip moment is $abcd$.
+The matching two-versus-two pattern reverses all four
+across-edge terms, and the two mismatches give $+Q$ and $-Q$.
+
+For $F>0$, set $t=P/U$ and $h=Q/V$. The variable $x$ or $y$
+equals one only when $V=0$ and $F=0$. The coordinates satisfy
+$0\le t<1$, $-1<h<1$, and $|h|\le t$. For the last inequality,
+$|a-b|/(a+b)\le (1-x)/(1+x)$ and similarly for $c,d$ whenever the
+sums are positive. This follows, for instance when $a\ge b$,
+from $(1+x)(a-b)\le (1-x)(a+b)$, equivalent to
+$b(1-a^2)\ge0$.
+
+Set $N_+=n_0+n_{12}$ and $N_-=n_{13}+n_{23}$ and put
+\[
+x_*=y_*=\frac{N_+-N_-}{N},\qquad
+t_*=\frac{n_0-n_{12}}{N_+},\qquad
+h_*=\frac{n_{13}-n_{23}}{N_-}.
+\]
+Define
+\[
+G(x)=(1+x)^{N_+}(1-x)^{N_-},\quad
+J(t)=(1+t)^{n_0}(1-t)^{n_{12}},\quad
+K(h)=(1+h)^{n_{13}}(1-h)^{n_{23}} .
+\]
+Then $F=8^{-N}G(x)G(y)J(t)K(h)$. The four one-variable factors
+have their unique maxima at $x_*,y_*,t_*,h_*$ whenever these
+are interior. This follows from strict concavity of their
+logarithms and the first-order equations. Write
+$M=8^{-N}G(x_*)G(y_*)J(t_*)K(h_*)$ and let $g,j,k$ denote the
+three factors divided by their respective maxima.
+The proposed barrier fraction is $\beta=k(0)$.
+
+\begin{theorem}\label{thm:landscape}
+Assume $1/2<x_*<9/10$ and $0<h_*<t_*<3/4$. Let
+$z_*=(n_0+n_{13}-n_{12}-n_{23})/N$.
+Suppose
+\[
+g(1/2)<\beta,\qquad
+g(9/10)<\beta,\qquad
+j(3/4)<\beta,\qquad
+j(z_*)k(z_*)<\beta.                                      \tag{1}
+\]
+Then $M$ is attained, and the set $F>\beta M$ has exactly two
+connected components. They are distinguished by $a>b,c>d$ and
+$a<b,c<d$. Every component is homeomorphic to
+$\mathcal V\times[0,1]$, where the open convex set $\mathcal V$
+is defined by
+\[
+0<x,y<1,\quad -1<t,h<1,\quad g(x)g(y)j(t)k(h)>\beta.
+\]
+The maximizing set is one closed interval in each component.
+For any pair of maxima in different components, the highest
+possible minimum likelihood along a continuous path between them
+in $C$ equals $\beta M$.
+\end{theorem}
+
+\begin{proof}
+Each normalized factor is at most one. By (1), a point in
+$\mathcal V$ has $1/2<x,y<9/10$ and $t<3/4$. Because
+$h_*>0$, monotonicity of $k$ gives $k(h)\le k(0)$ when
+$h\le0$, so $h>0$. On the diagonal $t=h$, $J(t)K(t)$ is
+a binomial factor with maximum at $z_*$. The last inequality
+in (1) excludes this diagonal from $\mathcal V$.
+The set $\mathcal V$ is convex by log concavity and contains
+the maximizing coordinates where $t_*>h_*$. It follows that
+$0<h<t<3/4$ everywhere on $\mathcal V$.
+
+The same factor bounds exclude $x=0$ or $y=0$ when $F>\beta M$,
+so the moment coordinates of each such tree are in $\mathcal V$.
+The condition $h>0$ requires the two imbalances
+to have one common nonzero sign $\sigma$. Define their normalized
+magnitudes
+\[
+u=\frac{|a-b|}{a+b}\frac{1+x}{1-x},\qquad
+w=\frac{|c-d|}{c+d}\frac{1+y}{1-y}.
+\]
+They satisfy $uw=h/t$ and $0<u,w\le1$. Hence with
+$\lambda=\log u/\log(h/t)\in[0,1]$ we have
+$u=(h/t)^\lambda$, $w=(h/t)^{1-\lambda}$.
+
+Conversely choose any $(x,y,t,h)\in\mathcal V$, a common sign
+$\sigma\in\{-1,1\}$ and $\lambda\in[0,1]$. For the first
+pair, put
+\[
+D_x=\sqrt{\frac{4x u^2(1-x)^2}{(1+x)^2-u^2(1-x)^2}},
+\qquad S_x=\sqrt{4x+D_x^2}.
+\]
+Then $a=(S_x+\sigma D_x)/2$, $b=(S_x-\sigma D_x)/2$.
+The second pair uses $y,w$ in the same formulas. Since
+$D_x\le1-x$, both fidelities lie in $(0,1]$, and similarly
+for the second pair. Set $e=tU/(S_xS_y)$. In fact,
+\[
+\frac{S_xS_y}{U}\ge
+\frac{2\sqrt{x}}{1+x}\frac{2\sqrt y}{1+y}>\frac89>\frac34 ,
+\]
+so $0<e<1$. These formulas invert the coordinates continuously
+on the indicated domain, and smoothly with respect to the four
+open coordinates for each fixed $\lambda$. Both signs occur.
+Within each sign all maxima have the maximizing four coordinates
+and arbitrary $\lambda$. This establishes the product description
+and all claims about components and maxima.
+
+A path changing the sign of $a-b$ contains a point with $Q=0$.
+If its likelihood is positive, then $h=0$ and $F\le\beta M$.
+To attain this bound, first move along a maximizing interval to
+$\lambda=1/2$. Fix $x,y,t$ at their optima and decrease $h$
+from $h_*$ to $0$, using the same inverse formulas. They extend
+continuously to $h=0$ with $u=w=0$, and the two signs meet
+there. The intermediate likelihood is $M k(h)\ge \beta M$.
+Reverse the construction on the other side, then move along the
+other interval to the desired maximum.
+\end{proof}
+
+For the original example, $n=(14,3,2,1)$, and hence
+$x_*=7/10$, $t_*=11/17$, $h_*=1/3$ and $z_*=3/5$.
+Here $\beta=27/32$. The four left sides in (1) are, in order,
+strictly below $56/100$, $25/100$, $84/100$, and $84/100$ by
+direct rational evaluation. These strict checks hold in an open
+neighborhood in the four-pattern frequency simplex. They persist
+for all empirical spectra in that neighborhood with positive
+counts in the four indicated positions and zero counts elsewhere.
+
+\section{Two specified update maps}
+
+Use ordinary Euclidean gradient in fidelity coordinates, and let
+$\Pi_C$ clamp each coordinate to $[0,1]$. Fix
+$0<\tau\le1/(5N^2)$ and iterate
+\[
+v_{i+1}=\Pi_C(v_i+\tau\nabla F(v_i)).
+                                                               \tag{2}
+\]
+This maximizes the likelihood product, which has the same
+maximizers as log likelihood on positive probabilities. Its
+fidelity-coordinate iteration is the one asserted in the result.
+
+\begin{theorem}\label{thm:iteration}
+Under Theorem~\ref{thm:landscape}'s hypotheses, with integer
+counts, every start $v_0$ with $F(v_0)>\beta M$ has an orbit
+under (2) converging to a point of the maximizing interval on
+the side specified by its initial sign. Each whole update
+segment stays above the barrier and on that side.
+\end{theorem}
+\begin{proof}
+Each observed probability is a sum of eight signed multilinear
+terms with coefficient $1/8$. Its first and second partial
+derivatives have absolute value at most one on $C$.
+As $F$ is a product of $N$ probabilities in $[0,1]$, each
+Hessian entry is bounded in magnitude by $N+N(N-1)=N^2$.
+Thus $\nabla F$ is $L$-Lipschitz on $C$ with $L=5N^2$.
+For $z=\Pi_C(v+\tau\nabla F(v))$ and $d=z-v$, the
+projection inequality gives $\nabla F(v)\cdot d\ge\|d\|^2/\tau$.
+For $s\in[0,1]$, the smoothness inequality then gives
+\[
+F(v+sd)\ge F(v)+(s/\tau-Ls^2/2)\|d\|^2
+       \ge F(v)+s\|d\|^2/(2\tau).
+\]
+By Theorem~\ref{thm:landscape}, a step cannot change sides.
+The orbit stays in a compact set with likelihood at least the
+initial value strictly above the barrier.
+
+For point convergence apply the semialgebraic descent theorem
+of Attouch, Bolte and Svaiter \cite[Theorem~2.9]{abs}
+to $-F+\iota_C$, where $\iota_C$ is the extended-real indicator
+of $C$. This function is proper, lower semicontinuous and
+semialgebraic. Sufficient decrease is the preceding bound at
+$s=1$. The projection condition gives a limiting subgradient
+at the new iterate of norm at most $(L+1/\tau)\|d\|$,
+by subtracting the two gradients and the step divided by
+$\tau$. A cluster point exists and objective continuity along
+the cube supplies the last hypothesis of the descent theorem.
+The iterates therefore converge to a projected stationary point.
+
+At such a point above the barrier, vary any one of $x,y,t,h$
+in both directions while keeping $\sigma$ and $\lambda$ fixed
+in the smooth inverse of Theorem~\ref{thm:landscape}. These
+are feasible differentiable perturbations even at a zero-length
+pendant branch. The directional derivatives vanish by
+stationarity. The four factors must therefore be at their
+unique optima. The limit belongs to the specified interval.
+\end{proof}
+
+The same coordinates give an update with a specified limiting
+point. Fix $0<\omega\le1$ and replace $(x,y,t,h)$ by its convex
+combination with $(x_*,y_*,t_*,h_*)$ of weight $\omega$ on the
+latter. Keep $\sigma,\lambda$ unchanged and apply the inverse.
+Convexity of $\mathcal V$ keeps the update feasible, and strict
+concavity of its log likelihood gives strict improvement away
+from the maximizing coordinates. The error in the four coordinates
+is multiplied by $1-\omega$. The limiting point is the unique
+member of the selected interval with the initial $\lambda$.
+Taking $\omega=1$ gives the direct fit in this regime.
+
+The barrier is exact and the iterations are certified throughout
+the strict superlevel. Starts at or below it, different optimizers,
+full-support eight-pattern spectra and changes of topology remain
+outside this characterization.
+
+\paragraph{Credit.}
+Benny Chor, Michael D. Hendy, Barbara R. Holland and David Penny
+posed the problem and gave the motivating ridges. The-Anh Vu-Le
+directed the research. OpenAI Codex supplied the barrier and chart
+arguments, verification code, manuscript, and Lean statements.
+
+\begin{thebibliography}{8}
+\bibitem{chor} B. Chor, M. D. Hendy, B. R. Holland, and D. Penny.
+Multiple maxima of likelihood in phylogenetic trees.
+\emph{Molecular Biology and Evolution} 17, 1529--1541, 2000.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026252}{DOI}.
+\bibitem{charleston} M. A. Charleston. Toward a characterization of landscapes
+of combinatorial optimization problems, with special attention to the
+phylogeny problem. \emph{Journal of Computational Biology} 2, 439--450, 1995.
+\href{https://doi.org/10.1089/cmb.1995.2.439}{DOI}.
+\bibitem{mw} D. Money and S. Whelan. Characterizing the phylogenetic
+tree-search problem. \emph{Systematic Biology} 61, 228--239, 2012.
+\href{https://doi.org/10.1093/sysbio/syr097}{DOI}.
+\bibitem{rs} J. S. Rogers and D. L. Swofford. Multiple local maxima for
+likelihoods of phylogenetic trees. \emph{Molecular Biology and Evolution}
+16, 1079--1085, 1999. \href{https://doi.org/10.1093/oxfordjournals.molbev.a026197}{DOI}.
+\bibitem{abs} H. Attouch, J. Bolte, and B. F. Svaiter. Convergence
+of descent methods for semi-algebraic and tame problems.
+\emph{Mathematical Programming} 137, 91--129, 2013.
+\href{https://doi.org/10.1007/s10107-011-0484-9}{DOI}.
+\end{thebibliography}
+\end{document}

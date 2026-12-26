@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Zero-length slicing constraints in one run of MSA}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Stoye, Perrey and Dress proposed precomputing divide-and-conquer
+slicing sites and passing them to a single run of MSA. The archived
+NCBI MSA 2.1 source accepts positive-length residue constraints, and
+its fixed-point routine leaves zero-length records ineffective.
+We implement a separate slicing-site input in that source. The search
+keeps the previous column across every cut and preserves the historical
+quasi-natural score. It also offers a mode that removes both the
+opening and residue--gap charges for true pair-terminal gaps.
+The modified binary is checked against direct enumeration under all
+three terminal conventions.
+\end{abstract}
+
+\section{The proposal and the archived program}
+
+The original divide-and-conquer program computed cut coordinates
+without access to the subalignments. It then called MSA separately
+for each group of short pieces. Section~5 asks to compute all the
+sites first and call MSA once on the whole sequences, using those
+sites as fixed alignment constraints of length zero. The authors
+also ask to retain MSA's quasi-natural gap score and terminal option
+\cite[\S5, p.~70]{stoye}. The reference to an extension in progress
+is a personal communication. The journal follow-up still describes
+DCA as a wrapper calling MSA on the remaining short subproblems
+\cite[\S2.2, p.~GC47]{later}. OMA later used quasi-natural costs in an
+exact A* search, with an initial DCA solution providing a bound
+\cite[Methods]{oma}. This use of DCA has a different purpose from
+making every slicing site a required prefix.
+
+The NCBI distribution labelled MSA 2.1 is the implementation studied
+here \cite[\texttt{README} and \texttt{msa.1}]{archive}.
+Its \texttt{-f} option aligns designated residues through
+\texttt{fixer.c}. Function \texttt{fix} iterates from zero
+while its index is strictly smaller than the length parameter.
+Length zero therefore places no constraint at all. Our extension
+adds \texttt{-z} with one full prefix vector per line. The all-zero
+source and the full-length terminal vector are implicit. The
+generator in this package computes every site before invoking MSA,
+using a midpoint and a restricted search under the additional
+pair-cost criterion of Stoye et al.\ It uses linear gap costs at
+this proposal stage. The exact search is conditional on the selected
+sites and uses the quasi-natural costs specified below.
+
+\section{The score at a slicing site}
+
+Let \(p,q,r\) be successive prefix vectors in an alignment grid.
+The prior and next column advance masks are \(u=q-p\) and
+\(v=r-q\), respectively. At the source use a prior mask consisting
+of all ones, the value in the archived \texttt{coord} routine.
+The next column's character for row \(i\) is its \(r_i\)-th
+letter when \(v_i=1\), or a gap otherwise. Write it \(C_i\).
+With the end convention disabled, the pair contribution is
+\[
+ D(C_i,C_j)
+ + G\,\mathbf 1\{v_i\ne v_j,\ (u_i,u_j)\ne(v_i,v_j)\}.
+ \tag{1}
+\]
+This is the four-index advance-mask rule in \texttt{main.c},
+including the transitions from a previous double gap. It uses
+adjacent multiple-alignment columns. For example, a column with
+two gaps in the pair followed by a one-gap column may introduce a
+new opening even though the previous projected gap would have
+continued under the natural convention \cite{altschul}.
+Nonnegative integer pair weights multiply (1).
+
+The archived program's default replaces the prior and next mask
+entries by a sentinel whenever \(q_i\) is at the beginning or
+end of the entire row. The table returns zero opening cost for
+a pair with such a sentinel. The residue cost \(D(C_i,C_j)\)
+is still added. The manual describes waiving the existence
+charge at the ends, which is weaker than removing every
+residue--gap cost. The flags select the terminal-gap convention.
+\begin{itemize}
+\item With \texttt{-z} alone, apply the archived sentinel rule
+and always retain the residue cost.
+\item With \texttt{-z -g}, use (1) at every column.
+\item With \texttt{-z -t}, use (1) except that a single-gap
+pair contributes zero when the gapped row's prefix count is
+zero or its full length. A row with a letter in the current
+column does not qualify as the gapped row.
+\end{itemize}
+The coordinates in all three modes refer to the original full
+sequences. A cut in the interior introduces no terminal treatment.
+A truly free-end score can have optimal alignments with no
+overlap. This is a property of that score on inputs without an
+additional shared-column constraint.
+
+\section{Enforcing the cuts in one search}
+
+Let \(0=c^0\le c^1\le\cdots\le c^s=N\) be the full chain
+of prefix vectors, ordered componentwise, with distinct successive
+vectors. Let \(B_t=[c^t,c^{t+1}]\) be the corresponding integer
+box. Every alignment is a path of unit coordinate advances, with
+at least one advance per column. An admissible edge \(q\to r\)
+is required to have both endpoints in one common box.
+
+\begin{lemma}[Cut equivalence]\label{boxes}
+A complete path visits every cut exactly when each edge lies
+in one common box. In the forward direction edges can be
+assigned to the successive boxes using the cut visits.
+\end{lemma}
+\begin{proof}
+If a path visits both endpoints of a box, monotonicity forces
+the intervening coordinates to remain inside that box. Conversely,
+on an admissible path the first edge whose endpoint exceeds a
+cut in some coordinate lies in a box following that cut. Its
+start dominates the cut. Unless a previous vertex already reached
+the cut, the immediately preceding edges, confined to earlier
+boxes, cannot have reached a vertex in this later box. More
+formally, the rank \(\sum_i q_i\) increases strictly along any
+path. If a cut's rank were skipped, the edge skipping it
+could be in no single box. If a vertex has the cut's rank,
+any box containing that vertex lies on one side of the cut
+and bounds the vertex componentwise by it from that side.
+Equality of ranks then forces equality of the vectors.
+\end{proof}
+
+Keeping vertices in the union of boxes alone is insufficient.
+For lengths \((1,1)\) and the required cut \((1,0)\), both
+endpoints of the full diagonal are kept, while the edge
+from \((0,0)\) to \((1,1)\) skips the required site.
+
+The patched MSA preserves the incoming-edge search state of
+the published software \cite{msa,gupta}. At a prefix \(q\)
+it finds the active box by binary search on the cut ranks.
+It then limits every candidate increment to that box's upper
+coordinate. At a cut it starts proposing moves in the next
+box without inserting a column. The paths retained by this rule
+are precisely those of Lemma~\ref{boxes}. The join of the
+projected box faces, used to index vertices in the legacy
+trie, is an outer filter. Every path allowed by the edge rule
+projects to those faces. For a fixed coordinate in the first
+row of a pair, the containing boxes are consecutive and their
+intervals in the other row meet at common endpoints. The
+code can therefore fill each face row by one interval.
+
+\begin{theorem}[Exact sliced MSA]\label{main}
+For a valid cut chain and nonnegative scores and weights in
+the supported integer range, the patched MSA invocation
+computes an optimal alignment among the full sequence
+alignments visiting every prescribed site. The statement
+holds under each of the three end conventions above.
+\end{theorem}
+\begin{proof}
+The next column cost is determined by its lattice edge
+and the mask of the preceding edge. This exactly matches
+the state that MSA already uses for quasi-natural costs.
+At a cut, the preceding mask is still available from the
+edge on the left. At the next edge the score therefore
+agrees with that of the full alignment seen without an
+artificial boundary. The common cost routine is also used
+for the printed projected scores.
+
+The patch replaces the old heuristic pairwise epsilon
+and total delta pruning in sliced mode. It generates a
+feasible path by advancing each row within a box until
+that row reaches the box's upper coordinate. It continues
+box by box, using the same score rule. The cost of
+this incumbent is a valid upper bound. Transition costs
+are nonnegative, so discarding prefixes exceeding this
+bound never discards a better complete path. The retained
+graph, with incoming edges as states, has exactly the
+feasible paths by Lemma~\ref{boxes}. The original
+nonnegative shortest-path search therefore gives the
+constrained optimum.
+\end{proof}
+
+For \(k\) sequences with side differences \(\ell_{t,i}\),
+the number of coordinates needed in the retained boxes
+is at most \(\sum_t\prod_{i=1}^{k}(\ell_{t,i}+1)\).
+There are at most \(2^k-1\) incoming masks and as many
+possible moves per coordinate. At a fixed coordinate the
+box lookup costs \(O(k+\log(s+1))\); scoring a transition
+uses \(O(k^2)\) operations. The historical priority queue
+also allocates buckets up to the incumbent bound. This
+result leaves unrestricted alignment optimality and
+performance on large biological data outside the guarantee.
+
+\section{Checks and scope}
+
+We built the modified archived C binary, preserving its
+ordinary unsliced mode. The patch is applied to a pinned
+archive without including the upstream sources in this
+package. The checker compares 450 costs and
+tracebacks against 57,984 enumerated paths for short
+synthetic pairs and triples. It tests true free ends, the
+legacy end convention, fully charged gaps, built-in
+weights, invalid slice files, and slice generation from
+FASTA. In particular, for \texttt{ACCA}/\texttt{A--A}
+with substitution mismatch 12, residue--gap cost 1 and
+opening 5, the run crossing cut \((2,1)\) costs 7 in the
+fully charged mode. A history reset on that same alignment
+would charge 12. Sixty empty-cut comparisons exercise the
+original and new search modes on the same costs.
+
+The patch supports the archive's bounds on the number and
+length of rows and retains its legacy integer representation.
+It uses the original sequence-weighting routine unless
+equal weights are requested. Residue anchors via
+\texttt{-f} and slicing via \texttt{-z} are separate run
+modes in this draft. Input cuts can be generated by other
+methods, as long as they form a valid chain.
+The-Anh Vu-Le directed the research. OpenAI Codex
+developed the edge restriction, the legacy extension and
+its tests, and prepared the manuscript and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{stoye} J. Stoye, S. W. Perrey, and A. W. M. Dress.
+Improving the divide-and-conquer approach to sum-of-pairs multiple
+sequence alignment. \emph{Applied Mathematics Letters} 10 (1997),
+67--73. \href{https://doi.org/10.1016/S0893-9659(97)00013-X}{DOI}.
+\bibitem{later} J. Stoye. Multiple sequence alignment with the
+divide-and-conquer method. \emph{Gene} 211 (1998), GC45--GC56.
+\href{https://doi.org/10.1016/S0378-1119(98)00097-3}{DOI}.
+\bibitem{archive} NCBI. MSA version 2.1 source distribution,
+README last updated October 2, 2005. \href{https://www.ncbi.nlm.nih.gov/research/staff/schaffer/msa/}{Distribution page}.
+\bibitem{msa} D. J. Lipman, S. F. Altschul, and J. D. Kececioglu.
+A tool for multiple sequence alignment. \emph{PNAS} 86 (1989),
+4412--4415. \href{https://doi.org/10.1073/pnas.86.12.4412}{DOI}.
+\bibitem{gupta} S. K. Gupta, J. D. Kececioglu, and A. A. Sch\"affer.
+Improving the practical space and time efficiency of the shortest-paths
+approach to sum-of-pairs multiple sequence alignment.
+\emph{J. Comput. Biol.} 2 (1995), 459--472.
+\href{https://doi.org/10.1089/cmb.1995.2.459}{DOI}.
+\bibitem{altschul} S. F. Altschul. Gap costs for multiple sequence
+alignment. \emph{J. Theor. Biol.} 138 (1989), 297--309.
+\href{https://doi.org/10.1016/S0022-5193(89)80196-1}{DOI}.
+\bibitem{oma} K. Reinert, J. Stoye, and T. Will. An iterative method
+for faster sum-of-pairs multiple sequence alignment. \emph{Bioinformatics}
+16 (2000), 808--814. \href{https://doi.org/10.1093/bioinformatics/16.9.808}{DOI}.
+\end{thebibliography}
+\end{document}

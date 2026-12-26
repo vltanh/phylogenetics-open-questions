@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\title{Identifiability of finite Markov chains with Markov regime}
+\author{Formal Phylogenetics research draft}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For \(r\) hidden regimes, an alphabet of size \(d\geq2\), and fixed
+observation memory \(m\geq1\), a generic positive Markov chain with
+Markov regime is identifiable up to one permutation of the regimes from
+\(m+2k+1\) initial observations, where
+\(\binom{k+d-1}{d-1}\geq r\). The result includes the hidden transition
+matrix, each regime's observation kernel, and the initial joint law.
+Cross ratios of observable block matrices give a Kruskal tensor at each
+observation context. Products along overlapping contexts synchronize its
+local labels.
+\end{abstract}
+
+\section{Model}
+
+Allman, Matias and Rhodes~\cite[Section 6.1, p. 3111]{amr} suggest
+extending their Kruskal proof for hidden Markov models to Markov
+chains with Markov regime. Their cited definition is that of
+Chambaz and Matias~\cite[Section 1 and Eq.~(1)]{cm}. Let \(Z_t\)
+be the hidden regime, taking \(r\) values, and let \(Y_t\) take
+values in a fixed alphabet \(\mathcal{Y}\) of size \(d\).
+Write \(h\in\mathcal{Y}^m\) for the last \(m\) observations
+and \(h\cdot y\) for the new context obtained by appending \(y\)
+and deleting the oldest symbol. When the hidden state changes from
+\(i\) to \(j\), the joint transition probability for the next
+regime and observation is
+\[
+  A_{ij}\,b_j(y\mid h).
+\]
+Thus \(A\) is row stochastic and \(b_j(\cdot\mid h)\) is a
+probability vector for each regime and context. We assume strictly
+positive probabilities unless otherwise indicated. The model begins
+with \(\nu(h)_i=\Pr(Y_{1:m}=h,Z_m=i)\). Equation (1) of
+Chambaz and Matias instead uses an initial law \(\mu(h)\)
+on \((Y_{1:m},Z_1)\), with the first \(m-1\) hidden transitions
+contributing just factors of \(A\). In these coordinates
+\(\nu(h)=\mu(h)A^{m-1}\). When \(A\) is invertible, recovering
+either initial law recovers the other.
+
+Put \(D_h(y)=\diag_i b_i(y\mid h)\) and \(M_{h,y}=A D_h(y)\).
+For an observed continuation \(w=w_1\dots w_j\) starting at
+context \(h\), let \(M_{h,w}\) be the product of consecutive
+blocks along that path, with identity for the empty word.
+The probability of an initial word \(hw\) is
+\(\nu(h)M_{h,w}\one\). A stationary version starts with the
+stationary law of \((Z_m,Y_{1:m})\) for the transition on pairs
+\((i,h)\). Positive kernels make this pair chain irreducible and
+give a unique stationary law.
+
+\section{Finite observation blocks and context labels}
+
+Fix a word length \(k\). Use words \(u,v\in\mathcal{Y}^k\) as
+prefix and suffix indices. Define \(R_h(u,i)=\Pr(Y_{1:m+k}=uh,
+Z_{m+k}=i)\), and
+\(C_h(i,v)=(M_{h,v}\one)_i\). The row sums of \(C_h\) are
+one. The data give matrices \(H_h(u,v)=\Pr(uhv)\) and
+\(K_{h,y}(u,v)=\Pr(uhyv)\) from \(m+2k+1\) initial symbols,
+marginalizing the last symbol for \(H_h\).
+
+\begin{lemma}\label{factor}
+The factors satisfy
+\[
+ H_h=R_hC_h,\qquad K_{h,y}=R_hM_{h,y}C_{h\cdot y}.
+\]
+If all \(H_h\) have rank \(r\), two models of the same dimensions
+with the same data have invertible changes of coordinates \(S_h\)
+such that
+\[
+ R'_h=R_hS_h,\quad C'_h=S_h^{-1}C_h,\quad
+ S_h\one=\one,\qquad M'_{h,y}=S_h^{-1}M_{h,y}S_{h\cdot y}.
+\]
+\end{lemma}
+
+\begin{proof}
+The factorizations follow by summing over the hidden regime
+at the end of \(uh\) and, for \(K\), after the next transition.
+Both factors of \(H_h\) have rank \(r\). The column space of
+\(R_h\) is the column space of \(H_h\), so comparing the two
+full-rank factorizations gives \(S_h\). Summing the columns of
+\(C_h\) and \(C'_h\) proves its normalization. Cancel the outer
+factors of \(K_{h,y}\) using one-sided inverses.
+\end{proof}
+
+For each destination \(v\) choose two different contexts
+\(h,h'\) with the same last \(m-1\) symbols \(s\) so that
+\(v=sy\). Pick \(y'\ne y\), hence \(v'=sy'\).
+These choices always exist for \(d\geq2\).
+With invertible \(A\) all blocks are invertible. Define
+\[
+ \Delta_v
+ =M_{h,y}^{-1}M_{h,y'}M_{h',y'}^{-1}M_{h',y}.
+\]
+Its diagonal entries are
+\[
+ \delta_i(v)=
+ \frac{b_i(y'\mid h)b_i(y\mid h')}{b_i(y\mid h)b_i(y'\mid h')},
+\]
+because each consecutive factor \(A^{-1}A\) cancels.
+We call the ratios separating at \(v\) when they are
+pairwise distinct.
+
+\begin{proposition}\label{tensor}
+When \(A\) is invertible, the ratios separate, and the blocks \(H_h\)
+at the rectangle's source and destination contexts have rank \(r\), the data
+determine a two-slice tensor with slices \(R_v C_v\) and
+\(R_v\Delta_v C_v\). For \(r\geq2\) its three factor matrices
+have Kruskal ranks \(r,r,2\), and its decomposition identifies
+\(R_v,C_v\) up to a common regime permutation.
+\end{proposition}
+
+\begin{proof}
+For each context \(h\), choose row and column index sets \(I_h,J_h\)
+for a nonsingular \(r\)-square minor of \(H_h\), and set
+\(U_h=C_h[:,J_h]\), which is invertible. Compute from the data
+\[
+ \widehat M_{h,y}=H_h[I_h,J_h]^{-1}K_{h,y}[I_h,J_{h\cdot y}]
+                 =U_h^{-1}M_{h,y}U_{h\cdot y}.
+\]
+The same product with these blocks gives
+\(\widehat\Delta_v=U_v^{-1}\Delta_v U_v\).
+The second slice is then the observable matrix
+\[
+  H_v[:,J_v]\widehat\Delta_v H_v[I_v,J_v]^{-1} H_v[I_v,:].
+\]
+The displayed factorization is the sum of the tensor products
+of each column of \(R_v\), corresponding row of \(C_v\), and
+\((1,\delta_i(v))\). Full rank and pairwise distinct ratios give
+Kruskal ranks \(r,r,2\), meeting the bound \(2r+2\)
+in Kruskal's theorem~\cite[Theorem 4a]{kruskal}.
+Normalizing the last factor's first coordinate and each row
+sum of \(C_v\) to one fixes the scalings.
+\end{proof}
+
+\begin{theorem}\label{exact}
+Suppose \(r\geq1\), \(d\geq2\), \(m\geq1\), \(A\) is invertible,
+every \(H_h\) has rank \(r\), and the ratios separate for
+a choice of rectangle at each destination. Then \(A\), all
+\(b_i(y\mid h)\), and \(\nu\) are identified, up to one common
+regime permutation, by \(m+2k+1\) initial observations.
+This holds against arbitrary stochastic competitors of the
+same dimensions, including boundary parameter values.
+\end{theorem}
+
+\begin{proof}
+Use Lemma~\ref{factor} for the competing model. Each of its
+blocks is invertible by the displayed similarity relation,
+so its transition and diagonal factors are invertible.
+The competing cross ratio is diagonal and equals
+\(S_v^{-1}\Delta_v S_v\). Separating ratios force the columns
+of \(S_v\) to be eigenvectors supported on single, distinct
+coordinates. Since \(S_v\one=\one\), \(S_v\) is a permutation
+matrix \(P_v\). This argument includes \(r=1\), and is also the
+local conclusion of Proposition~\ref{tensor}.
+
+For an edge from \(h\) to \(v\), the equality
+\(M'_{h,y}=P_h^{-1} A D_h(y)P_v\) shows that \(A'\) differs
+from \(P_h^{-1} A P_v\) by right multiplication by an
+invertible diagonal matrix. Both transition matrices are row
+stochastic. Since \(P_h^{-1} A P_v\) is invertible, the
+diagonal multiplier is the identity. We have
+\[
+ A'=P_h^{-1} A P_v
+\]
+on every edge. Append the \(m\) symbols of any desired
+destination \(v\) as a path starting at one fixed \(h_0\).
+Then \((A')^m=P_{h_0}^{-1} A^m P_v\). Invertibility of
+\(A^m\) forces every \(P_v\) to be the same. The equality of
+all emissions follows after relabeling by cancelling \(A\).
+
+After the same relabeling, Lemma~\ref{factor} gives the
+same \(R_h\) in both models. For an initial context \(h\),
+append any word \(z\) of length \(k\), split \(hz=uh'\)
+with \(|u|=k\), and use \(R_{h'}(u,:)=\nu(h)M_{h,z}\).
+The product on the right is invertible. This recovers
+\(\nu(h)\), and also the initial law used in Eq.~(1) of
+Chambaz and Matias.
+\end{proof}
+
+For actual reconstruction one can diagonalize
+\(\widehat\Delta_v\) and normalize the matrix of its eigenvectors
+so that its row sums equal those of
+\(H_v[I_v,J_v]^{-1}H_v[I_v,:]\).
+This gives the edge matrices in independently permuted
+coordinates. For any such edge matrix \(B\), the row-stochastic
+normalization is \(B\diag(B^{-1}\one)\).
+The products of normalized edges along the length-\(m\)
+paths from a single reference context align every context to
+the reference using the formula in the proof. These operations
+give exact reconstruction at the population level.
+
+\section{Generic dimensions, stationarity and obstructions}
+
+\begin{theorem}\label{generic}
+For fixed \(r\geq1\), \(d\geq2\), \(m\geq1\), take any
+\(k\geq0\) with \(\binom{k+d-1}{d-1}\geq r\).
+The hypotheses of Theorem~\ref{exact} hold off a proper
+algebraic subset of the strictly positive parameter space.
+This also holds in the stationary context model, where the
+free parameters are \(A\) and \(b\) and \(\nu\) is their
+stationary initial law. The unrestricted initial-law version
+holds in either initial coordinate convention.
+\end{theorem}
+
+\begin{proof}
+Invertibility, rank and separating ratios are nonvanishing conditions
+on polynomials in the affine-normalized parameter coordinates, after
+clearing the positive denominators. It suffices to verify that for
+each condition there is a point where the polynomial is nonzero.
+The complement of the zero set of their product then meets the
+positive parameter space densely.
+
+For the rank condition first take \(A=I\) and memoryless
+regime-specific emission vectors \(p_i\). Choose positive weights
+\(w_i\) for the frozen regimes and the conditional observation
+prefix as independent draws from \(p_i\). The resulting factors
+are
+\[
+ C_h(i,v)=p_i(v),\qquad
+ R_h(u,i)=w_i p_i(h)p_i(u),
+\]
+where \(p_i(w)\) is the product along a word.
+As a function of \(p\), the vector of word probabilities of
+length \(k\) contains each of the \(\binom{k+d-1}{d-1}\)
+degree-\(k\) monomials. These monomials are independent on the
+positive probability simplex. A homogeneous linear combination
+vanishing there would vanish on the open positive cone by scaling,
+and hence be the zero polynomial. The evaluation vectors span the
+monomial-space dimension, so \(r\) positive emission vectors can
+be chosen with independent word-probability vectors. The displayed
+factors then give rank \(r\) for every \(H_h\). The frozen fixture
+lies on the boundary of the stochastic transition space, and
+perturbation gives the same ranks for strictly positive transitions.
+For stationary initializations take
+\(A_\epsilon=(1-\epsilon)I+\epsilon\one w^T\) with the same
+memoryless emissions and the stationary hidden probabilities \(w\).
+The stationary initial probability of a context and ending regime
+is computed by summing over its hidden path and converges to the
+same frozen fixture. Thus the required rank minors are nonzero
+for small positive \(\epsilon\). The stationary joint initial
+law is a rational function of the positive transition and emission
+entries, by solving the uniquely normalized stationary linear
+system. Rank conditions in that submodel therefore also reduce to
+polynomial nonvanishing.
+
+To witness separation, index the symbols by \(0,\ldots,d-1\)
+and choose distinct positive \(t_i>1\).
+Let \(b_i(y\mid h)\) be proportional to \(t_i^{h_1 y}\),
+where \(h_1\) is the oldest symbol. At any chosen rectangle,
+the ratios are powers of \(t_i\) with a common nonzero integer
+exponent, as both the oldest symbols and the outputs differ.
+Thus each required separation polynomial is nonzero.
+For the source convention with \(\mu\), substitute
+\(\nu(h)=\mu(h)A^{m-1}\) into the rank minors. At the same
+frozen fixture this substitution is the identity, so the
+nonvanishing argument still applies.
+\end{proof}
+
+\begin{corollary}\label{minimal}
+At fixed memory \(m\) any model with the same finite marginal as
+one satisfying Theorem~\ref{exact} has at least \(r\) regimes.
+For \(r\geq2\), it also cannot have a smaller memory and at most \(r\)
+regimes.
+\end{corollary}
+
+\begin{proof}
+Any representation at memory \(m\) with \(r'\) regimes
+has \(\operatorname{rank} H_h\leq r'\). A smaller memory
+can be represented at memory \(m\) by carrying extra observations
+in the context and ignoring the extra leading symbols in the
+emission kernel. If \(r'\leq r\), the rank bound gives \(r'=r\).
+Theorem~\ref{exact} applies. Every cross ratio of the padded
+model equals one since the two incoming contexts differ only
+in their oldest symbol. For \(r\geq2\), this contradicts
+separation. For \(r=1\), the memory conclusion requires
+the single regime's kernel to depend on the oldest symbol
+for some context and output.
+\end{proof}
+
+\begin{proposition}\label{obstruction}
+Strict positivity alone does not imply identifiability, even for
+two hidden regimes and two observed symbols. There are
+nonidentifiable models with invertible hidden transitions and,
+separately, models with distinct emissions and singular transitions.
+Both examples work for every \(m\geq1\).
+\end{proposition}
+
+\begin{proof}
+For the invertible examples let \(b_1(1\mid h)=b_2(1\mid h)=q(h)\),
+with \(q(h)\in\{1/3,2/3\}\) depending on the oldest symbol.
+The observed transitions are \(q(h)\) for every hidden transition
+matrix, so choose any two positive invertible ones
+with different eigenvalues and use the same observed initial
+law. For the singular examples let the two rows of \(A\) equal
+\((1/2,1/2)\) or \((1/3,2/3)\), respectively.
+Use emission probabilities \((q-1/12,q+1/12)\) for
+the first model and \((q-1/6,q+1/12)\) for the second.
+The weighted averages for the next symbol one both equal
+\(q(h)\), and the common initial observed law gives the same
+whole observed process. The rows of each \(A\) are positive,
+and the two regime probabilities differ. The transition matrices
+are inequivalent under relabeling.
+\end{proof}
+
+\paragraph{Prior work.}
+Hu and Shum~\cite[Corollaries 2 and 3 and Section 4.1]{hs}
+identify time-homogeneous partially observed first-order Markov dynamics
+and initial laws from four observations under their exclusion, operator
+invertibility, spectral distinction and label-normalization conditions.
+Their binary example admits autonomous hidden transitions.
+
+An, Hu and Shum~\cite[Section 2.2, Theorem 2 and Appendix B]{ahs}
+use the same four-term cross-ratio idea for one observation lag
+and equal hidden and observed alphabet sizes. Their four-observation
+result assumes stationarity, a full-rank condition, separation and
+an ordering functional. The ratio in the present proof is their
+ratio or its reciprocal depending on the orientation. Longer
+blocks and the path synchronization above allow unequal
+cardinalities, arbitrary fixed memory, and general initial laws
+without an ordering functional. The ordinary hidden Markov
+argument of Allman et al.~\cite[Theorem 6]{amr} uses the same
+binomial block-length condition. The more recent multi-lag
+regime-switching theorem of Balsells-Rodas et al.~\cite[Theorem 8]{br}
+uses continuous nonlinear Gaussian observations. The result here
+concerns unrestricted finite stochastic rows and one-step autonomous
+hidden switching.
+
+\begin{thebibliography}{9}
+\bibitem{amr}
+E. S. Allman, C. Matias, and J. A. Rhodes.
+Identifiability of parameters in latent structure models with many observed variables.
+\emph{Ann. Statist.}, 37(6A):3099--3132, 2009.
+\href{https://doi.org/10.1214/09-AOS689}{DOI 10.1214/09-AOS689}.
+
+\bibitem{cm}
+A. Chambaz and C. Matias.
+Number of hidden states and memory: a joint order estimation problem
+for Markov chains with Markov regime.
+\emph{ESAIM Probab. Stat.}, 13:38--50, 2009.
+\href{https://doi.org/10.1051/ps:2007048}{DOI 10.1051/ps:2007048}.
+
+\bibitem{kruskal}
+J. B. Kruskal.
+Three-way arrays: rank and uniqueness of trilinear decompositions,
+with application to arithmetic complexity and statistics.
+\emph{Linear Algebra Appl.}, 18(2):95--138, 1977.
+\href{https://doi.org/10.1016/0024-3795(77)90069-6}{DOI 10.1016/0024-3795(77)90069-6}.
+
+\bibitem{hs} Y. Hu and M. Shum.
+Nonparametric identification of dynamic models with unobserved state variables.
+\emph{Journal of Econometrics}, 171(1):32--44, 2012.
+\href{https://doi.org/10.1016/j.jeconom.2012.05.023}{DOI}.
+\bibitem{ahs}
+Y. An, Y. Hu, and M. Shum.
+Identifiability and inference of hidden Markov models.
+\href{https://www.econ2.jhu.edu/people/Hu/HMM.pdf}{Working paper, October 2013}.
+
+\bibitem{br}
+C. Balsells-Rodas, T. Matsui, P. A. M. Mediano, Y. Wang, and Y. Li.
+On the identifiability of regime-switching models with multi-lag dependencies.
+\emph{J. Mach. Learn. Res.}, 27(243):1--82, 2026.
+\href{https://www.jmlr.org/papers/v27/25-2778.html}{Publisher record}.
+\end{thebibliography}
+\end{document}

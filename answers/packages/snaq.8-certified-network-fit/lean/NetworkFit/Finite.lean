@@ -39,7 +39,7 @@ theorem ratio_mean {Ω Y : Type} [Fintype Ω] [Fintype Y] [DecidableEq Y]
     (ha : ∑ y, a y = 1) :
     mean μ (fun x => a (g x) / p (g x)) = 1 := by
   unfold mean
-  rw [marginal_sum μ g]
+  rw [marginal_sum μ g (fun y => a y / p y)]
   simp_rw [hm]
   convert ha using 1
   apply Finset.sum_congr rfl
@@ -135,7 +135,7 @@ theorem product_invalid {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
     1 < productFailure r := by
   unfold productFailure
   constructor
-  · field_simp
+  · field_simp; ring
   constructor
   · field_simp
     <;> ring

@@ -1,7 +1,7 @@
 # Prior work and novelty audit
 
-**Question:** `nakhleh2005-networks.1`, Network structure and enumeration, 2005.  
-**Catalogue status:** Partial. **New scoped theorem:** Claimed.  
+**Question:** `nakhleh2005-networks.1`, Network structure and enumeration, 2005.
+**Catalogue status:** Partial. **New scoped theorem:** Claimed.
 **Audit:** 29 November 2026 (America/Chicago), with a final repository recheck on 30 November UTC.
 
 ## Original question and conventions
@@ -15,7 +15,7 @@ The initial catalogue row already records the tree-counting result below and say
 ## Relevant published results
 
 | Source | What is already known | Relationship to this draft |
-| --- | --- | --- |
+|. |. |. |
 | Simone Linz, Katherine St. John and Charles Semple, *Counting Trees in a Phylogenetic Network Is #P-Complete* (2013), [DOI](https://doi.org/10.1137/12089394X), [author PDF](https://www.math.canterbury.ac.nz/~c.semple/papers/LSS13a.pdf) | Counting distinct displayed trees is #P-complete. | This answers the tree-counting complexity direction of the catalogue question. No tree-counting theorem is claimed as new here. |
 | Leo van Iersel, Charles Semple and Mike Steel, *Locating a tree in a phylogenetic network*, Information Processing Letters 110, 1037–1043 (2010), [DOI](https://doi.org/10.1016/j.ipl.2010.07.027), [author PDF](https://www.math.canterbury.ac.nz/~c.semple/papers/ISSa10.pdf) | Section 4 states polynomial-time Cluster Containment for tree-child networks, crediting Huson, Rupp and Scornavacca's *Phylogenetic Networks*. General binary Cluster Containment is NP-complete. | Polynomial membership testing gives #P membership for the restricted counting class by guessing each taxon subset once. It does not count all distinct clusters. The draft does not infer unrestricted #P membership from an NP witness. |
 | Philippe Gambette, Katharina T. Huber and Steven Kelk, *On the challenge of reconstructing level-1 phylogenetic networks from triplets and clusters*, Journal of Mathematical Biology 74, 1729–1751 (2017; online 2016), [DOI](https://doi.org/10.1007/s00285-016-1068-3), [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC5420025/) | Section 4 gives exact cluster counts and bounds for level-1 networks. | These are valuable positive results for a restricted class. The present hard family can have unrestricted level; it is instead temporal, binary and normal, with reticulation depth at most two. |
@@ -66,6 +66,4 @@ The question allows either **sets or multisets** of tripartitions and asks for a
 
 This class result addresses the requested existence question, so it was not selected for a new proof. It should not be read as a claim that ordinary tripartition **sets** separate every broader network class. The distinction between sets and multisets was preserved in the audit.
 
-## Verification and attribution
-
-The paper gives complete mathematical proofs of the new claims. The Lean graph, counting and reduction sources were independently source-reviewed and have no added axioms or admissions; they have **not been compiled or kernel checked**. Standard published complexity results remain explicitly cited background, rather than hypotheses disguised as novel formal theorems. `PROOF_SCOPE.md` identifies the remaining formalization boundaries precisely.
+See [the scope of the reduction](PROOF_SCOPE.md).

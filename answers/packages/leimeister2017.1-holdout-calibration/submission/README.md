@@ -1,15 +1,9 @@
-# Prepared Palomar submission
+# Local verification
 
-**Partial result; uncompiled Lean proof draft.** No Palomar submission or acceptance has occurred.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The deterministic `submission.zip` contains the complete question directory, paper, independent Challenge/Solution, pinned Lean project, scripts and source checks. `SHA256SUMS` records the archive digest; `MANIFEST.sha256` records payload file digests, and a copy of the manifest is included at archive root.
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-- Project path: `leimeister2017.1-holdout-calibration/lean`
-- Metadata: `palomar/HoldoutCalibration/formalization.yaml`
-- Comparator: `palomar/HoldoutCalibration/comparator.json`
-- Challenge module: `HoldoutCalibration.Challenge`
-- Solution module: `HoldoutCalibration.Solution`
-- Targets: 47, in namespace `HoldoutCalibrationChallenge`
-- Lean/Mathlib: `v4.37.0-rc1` with the exact Mathlib revision in `lake-manifest.json`
+- `lean/palomar/HoldoutCalibration/comparator.json`
 
-Rebuild from the question directory with `python3 checks/package_submission.py`. After extraction, run the commands in the main README for Lean, the axiom audit and Comparator. Elaboration, kernel checking, Comparator and NanoDa remain outstanding. Inspect the finite model and source boundary before submitting; the broader FSWM problem is not claimed solved.
+Positive retained signal and unequal laws ensure a nonzero singleton anchor. Identical laws, one probe and selector leakage have explicit obstructions.

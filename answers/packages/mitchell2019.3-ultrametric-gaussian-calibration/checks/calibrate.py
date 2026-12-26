@@ -222,15 +222,87 @@ def adaptive_pvalue(data, cov, beta=0.01, mesh=0.2, cells=512):
             "floating_point_rounding_enclosed":False}
 
 
+def site_score(counts):
+    """Guarded squared gap among counts of uniquely matching pairs."""
+    a,b,_ = sorted(counts)
+    if not a+b or (a+b)**2 < sum(counts):
+        return F(0)
+    return F((b-a)**2,a+b)
+
+
+def binomial_row(n):
+    value = 1
+    for i in range(n+1):
+        yield i,value
+        value = value*(n-i)//(i+1)
+
+
+def site_tails(m, threshold):
+    """Inclusive conditional tails indexed by the number of forced draws."""
+    # For fixed h occurrences of type 3, count the eligible binary words.
+    accepted = []
+    num,den = threshold.numerator,threshold.denominator
+    for h in range(m+1):
+        total = 0
+        for i,w in binomial_row(m-h):
+            a,b,_ = sorted((i,m-h-i,h))
+            if num == 0 or ((a+b)**2 >= m and den*(b-a)**2 >= num*(a+b)):
+                total += w
+        accepted.append(total)
+    for j in range(m+1):
+        numerator = sum(w*accepted[j+i] for i,w in binomial_row(m-j))
+        yield F(numerator,3**(m-j))
+
+
+def site_test(counts):
+    if (len(counts) != 3 or any(type(x) is not int or x < 0 for x in counts)):
+        raise ValueError("expected nonnegative integer counts for AB, AC and BC")
+    t = site_score(counts)
+    if not t:
+        return t,F(1)
+    return t,max(site_tails(sum(counts),t))
+
+
+def matching_counts(seqs):
+    if len(seqs) != 3 or not seqs[0] or len(set(map(len,seqs))) != 1:
+        raise ValueError("provide three aligned DNA strings of equal positive length")
+    if any(set(x.upper()) - set("ACGT") for x in seqs):
+        raise ValueError("only unambiguous DNA sites are supported")
+    result = [0,0,0]
+    for a,b,c in zip(*(x.upper() for x in seqs)):
+        if a == b == c:
+            continue
+        for i,match in enumerate((a==b,a==c,b==c)):
+            result[i] += int(match)
+    return result
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data",default="[6,3,2]")
-    parser.add_argument("--cov",default="[[1,0,0],[0,1,0],[0,0,1]]")
+    parser.add_argument("--data")
+    parser.add_argument("--cov")
     parser.add_argument("--alpha",default="0.05")
     parser.add_argument("--adaptive",action="store_true")
+    seq = parser.add_mutually_exclusive_group()
+    seq.add_argument("--counts",type=int,nargs=3,metavar=("AB","AC","BC"))
+    seq.add_argument("--sequences",nargs=3,metavar=("A","B","C"))
     args=parser.parse_args()
-    data=json.loads(args.data,parse_float=str)
-    cov=json.loads(args.cov,parse_float=str)
+    if args.counts is not None or args.sequences is not None:
+        if args.adaptive or args.data is not None or args.cov is not None:
+            parser.error("Gaussian options cannot accompany site inputs")
+        try:
+            counts = args.counts if args.counts is not None else matching_counts(args.sequences)
+            score,p = site_test(counts)
+            alpha = F(args.alpha)
+            if not 0 < alpha < 1:
+                raise ValueError("alpha must lie in (0,1)")
+        except (ValueError,ZeroDivisionError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(dict(counts=counts,score=str(score),p_upper=str(p),
+                              alpha=str(alpha),reject=p<=alpha),indent=2))
+        return
+    data=json.loads(args.data or "[6,3,2]",parse_float=str)
+    cov=json.loads(args.cov or "[[1,0,0],[0,1,0],[0,0,1]]",parse_float=str)
     statistic=score_squared(data,cov)
     lo,hi=uniform_pvalue_bounds(statistic)
     alpha=F(args.alpha)

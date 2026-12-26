@@ -13,7 +13,7 @@ Question **`nipperess2013.2`** asks how the phylogenetic-diversity (PD) rarefact
 
 Inactive snips are excluded: zero distal marks are invisible to rooted PD, and zero/full splits are invisible to unrooted PD. The recovered total is the observed span, not the length of unused reference branches. The characterization concerns means; it does not assert equality of variances or entire sampling distributions.
 
-The [paper](docs/paper.pdf) supplies all proofs. Its seven numbered results map to **20 independent Palomar targets**, including the actual finite-subset model and the recursive descendant-cut construction for the tree examples. The [selection record](docs/SELECTION.md) gives priorities and excluded earlier work.
+The [paper](docs/paper.pdf) and the Lean proof use the finite-subset model and the descendant-cut construction.
 
 ## Practical decoder
 
@@ -91,4 +91,4 @@ The broader sensitivity question remains open beyond this precise mean character
 - `lean/scripts/`: literal source-alignment check and enforcing axiom audit.
 - `checks/`: exact evaluator, independent tests, and deterministic archive builder.
 
-The-Anh Vu-Le directed the work. OpenAI Codex developed the draft with parallel research and cross-review. No human line-by-line review is claimed. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research.

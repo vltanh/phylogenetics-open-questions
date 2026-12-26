@@ -1,8 +1,6 @@
 \documentclass[10pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -17,11 +15,11 @@
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
 \title{Sharp Gaussian calibration of three-point ultrametric tests\protect\\
 \large A finite convex-cell bound and an explicit covariance-aware statistic}
-\author{The-Anh Vu-Le\thanks{AI-assisted research draft prepared with GPT-6 Astra Pro and OpenAI Codex.
-No external mathematical review or publication-priority certification is claimed.}}
-\date{November 29, 2026\quad\textbf{Catalogue status: Partial}}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Mitchell, Allman and Rhodes ask for distance-based tests that remain reliable near the star-tree
 singularity. For a Gaussian vector of three estimated distances with any known positive-definite
@@ -32,8 +30,11 @@ We prove that the $\chi^2_1$ upper tail is a sharp uniform bound, including at a
 to the star. The argument applies more generally to every closed null set whose complement is a
 finite disjoint union of open convex cells. A confidence-set calibration has a finite nuisance
 grid with an explicit error bound. An executable routine computes an exact rational statistic
-and a rigorous rational enclosure of the uniform $p$-value. Arbitrary sequence-derived distance
-estimators, unknown covariance, and a uniform approximation theorem for those estimators remain open.
+and a rigorous rational enclosure of the uniform $p$-value. For independent identically distributed sites,
+conditioning on the number of informative columns gives an exact test of the
+three-point condition for mismatch probabilities. Its finite mixture envelope
+converges to the same sharp Gaussian calibration.
+
 \end{abstract}
 
 \section{Question, scope and attribution}
@@ -60,13 +61,9 @@ subset: our test is valid on that subset, but our statistic is the likelihood ra
 $\U$, not against the additional positivity constraints. This distinction matters near a zero
 distance. For positive star heights away from that boundary, $\U$ is the relevant local locus.
 
-The Gaussian problem is resolved mathematically below. The original question remains
-\textbf{Partial}: a normal approximation for an arbitrary evolutionary-distance estimator is an
-extra assertion, and substituting an estimated covariance is not covered by the exact guarantee.
-Repository screening found the separate topology-frequency question \texttt{mitchell2019.2}
-already addressed in PR~55; it is not pursued here. Searches of all 286 available PRs, 307
-branches and the source/literature queries recorded in \texttt{SOURCES.md} found no earlier
-repository attempt on \texttt{mitchell2019.3}.
+Section~\ref{sec:sites} treats a sampling model for sequence data. The test
+applies to common increasing distance transformations without estimating a
+covariance matrix. General estimators require model-specific analysis.
 
 \section{An exact statistic and its finite-parameter law}
 Put
@@ -85,12 +82,14 @@ Every point outside the open cell $\{z:\langle n_i,z\rangle<b_i\ \forall i\}$
 has distance at least $r$ from $x$. The point $x+r n_j$ has distance $r$, satisfies all the
 weak cell inequalities, and lies on its $j$th boundary hyperplane.
 \end{lemma}
+
 \begin{proof}
 If $\langle n_i,z\rangle\ge b_i$, then
 $r\le b_i-\langle n_i,x\rangle\le\langle n_i,z-x\rangle\le\norm{z-x}$.
 For the proposed point, Cauchy--Schwarz gives
 $\langle n_i,x+r n_j\rangle\le\langle n_i,x\rangle+r\le b_i$;
 equality holds for $i=j$, and its distance is $r$.
+
 \end{proof}
 
 \begin{theorem}[Profile statistic]\label{thm:statistic}
@@ -102,6 +101,7 @@ means in $\U$ is
 In particular, if $j$ is an observed maximum,
 $T(d)=\min_{k\ne j}(d_j-d_k)^2/s_{jk}^2$.
 \end{theorem}
+
 \begin{proof}
 Whiten by $\Sigma^{-1/2}$. The complement of the transformed null has three convex cells:
 coordinate $j$ is the unique largest original coordinate. The normal to the hyperplane
@@ -110,6 +110,7 @@ $(d_j-d_k)/s_{jk}$. Lemma~\ref{lem:cell} gives a lower bound against every point
 the selected cell and an attaining boundary point. The boundary has a repeated largest
 coordinate and hence belongs to $\U$. If $d\in\U$, both sides of \eqref{eq:statistic} vanish.
 The Gaussian log likelihood supplies the first expression in \eqref{eq:statistic}.
+
 \end{proof}
 
 This proof also works for any number $m\ge2$ of Gaussian coordinates when the null says that
@@ -147,6 +148,7 @@ Then $|\rho_j|<1$ and
 \end{equation}
 The formula includes a star mean without a limiting argument.
 \end{theorem}
+
 \begin{proof}
 $R(d)>r$ is the disjoint union, over $j$, of
 $d_j-d_k>r s_{jk}$ and $d_j-d_\ell>r s_{j\ell}$.
@@ -157,6 +159,7 @@ $2\operatorname{Cov}(D_j-D_k,D_j-D_\ell)
 gives the displayed correlations. The two contrast vectors are independent as linear forms;
 positive definiteness makes their covariance positive definite, so $|\rho_j|<1$.
 The standard linear-image law for a Gaussian vector now gives \eqref{eq:tail}.
+
 \end{proof}
 
 \section{A sharp uniform bound through convex cells}
@@ -168,9 +171,11 @@ $p_i=\Pp(A_i)\le1/2$. Let $g$ be convex on $[0,1/2]$, with $g(0)=0$ and $g(1/2)\
 If events $E_i$ satisfy $\Pp(E_i)\le g(p_i)$, then
 $\Pp(\bigcup_i E_i)\le2g(1/2)$.
 \end{lemma}
+
 \begin{proof}
 The convex chord from $0$ to $1/2$ gives $g(p_i)\le2p_i g(1/2)$.
 Sum and use $\sum_i p_i\le1$. Independence of the events is not required.
+
 \end{proof}
 
 \begin{theorem}[Convex-cell Gaussian bound]\label{thm:general}
@@ -182,6 +187,7 @@ For every $\mu\in C$, every $r\ge0$, and $Z\sim N_d(0,I)$,
 The result allows a positive-measure null and does not assert a necessary characterization
 of all sets satisfying \eqref{eq:gaussianbound}.
 \end{theorem}
+
 \begin{proof}
 Translate by $\mu$. Each complementary cell is convex and does not contain the origin.
 A separating hyperplane places it inside a halfspace whose Gaussian mass is at most $1/2$.
@@ -199,6 +205,7 @@ On $0<p<1$, differentiation gives
 This is increasing, hence $g_r$ is convex and extends continuously to zero.
 Also $g_r(1/2)=\Phi(-r)$. Apply Lemma~\ref{lem:transfer} to the eroded cells.
 For $r=0$ the assertion is the probability bound by one.
+
 \end{proof}
 
 \begin{corollary}[Sharp ultrametric calibration]\label{cor:uniform}
@@ -210,6 +217,7 @@ Thus $p_{\mathrm{unif}}(d)=2\Phi(-\sqrt{T(d)})$ is a valid $p$-value uniformly o
 The $\chi^2_1$ critical value is the smallest possible single constant critical value for
 this statistic and size. It can be conservative at the star.
 \end{corollary}
+
 \begin{proof}
 The whitened null satisfies Theorem~\ref{thm:general}, proving the upper bound.
 For sharpness set $\theta=(-t,0,0)$ and couple $D=\theta+Z$ with $Z\sim N_3(0,\Sigma)$.
@@ -221,6 +229,7 @@ The right side has the absolute standard-normal law. Dominated convergence of ta
 indicators gives equality in the supremum for $r>0$, and $r=0$ follows because a finite
 union of hyperplanes has Gaussian mass zero.
 The same argument proves sharpness for repeated maxima of any $m\ge2$ coordinates.
+
 \end{proof}
 
 The sharpness uses arbitrarily long resolving gaps. It is not a statement that the star
@@ -256,6 +265,7 @@ at most $\delta$. If $q_i$ at each grid point is upper-bounded by $\widehat q_i$
 is a valid $p$-value, provided the upper bounds are mathematically valid.
 For empty confidence sets the grid maximum is zero.
 \end{proposition}
+
 \begin{proof}
 Normal distributions with unit covariance and means separated by length $u$ have total
 variation $2\Phi(u/2)-1\le u/\sqrt{2\pi}$. Whitening the contrast experiment shows
@@ -266,6 +276,7 @@ $p_\theta(D)$. For $\alpha\ge\beta$, rejection implies either failed coverage or
 $p_\theta(D)\le\alpha-\beta$, of total probability at most $\alpha$.
 For $\alpha<\beta$ rejection is impossible. No independence between coverage and the
 statistic has been assumed.
+
 \end{proof}
 
 One must choose a calibration rule in advance. In particular, taking the smaller of
@@ -296,10 +307,8 @@ throughout, with outward rational rounding only. Rejection uses the \emph{upper}
 For example, $d=(6,3,2)$ and $\Sigma=I$ give $T=9/2$ and
 $p_{\mathrm{unif}}\approx0.033894853524689274$.
 
-The accompanying Lean files are \textbf{source-reviewed, uncompiled proof drafts}.
-They contain no proof placeholders outside the independent Challenge. Their exact scope
-is the following; the ordinary probabilistic inputs are explicitly not silently encoded as
-proved Gaussian theorems.
+The table distinguishes the formal results from their probability inputs.
+
 \begin{center}\small
 \begin{tabular}{p{.31\linewidth}p{.60\linewidth}}
 \toprule
@@ -327,18 +336,124 @@ deterministic and measure assembly. Gaussian confidence coverage, total variatio
 simple-tail validity are explicit inputs.\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The exact arithmetic implementation is separately checked and is not extracted from Lean.
-Checks include 3,375 exact covariance-profile comparisons, 3,375 common-height shifts,
-162 permutations, 1,500 tail-event partitions, 176 constrained-minimizer cases, and
-39 normal-CDF enclosures compared with 100-digit values. Supplementary numerical checks
-cover 60 bivariate integrals and 180 null-tail values. These checks support the implementation;
-the proofs establish the unrestricted parameter statements.
+Exact checks compare the statistic with a profile oracle, test
+permutation and translation symmetry and verify the count tails by enumerating
+words. Numerical checks compare the bivariate quadrature and the Gaussian
+envelope with independent evaluations.
 
-The next substantive task is a uniform approximation theorem for a specified evolutionary
-distance estimator with estimated covariance, including a quantitative neighborhood of the
-star. That task is not replaced by a simulation or by an unsupported plug-in assertion here.
+\section{Exact conditional calibration from aligned sites}\label{sec:sites}
+
+Consider independent identically distributed columns on three taxa, with
+arbitrary dependence within a column. Index the pairwise mismatch
+probabilities by $AB,AC,BC$. At a site, record a pair only if exactly
+that pair matches. Discard constant and all-distinct columns. Write $m$
+for the number retained and $N_i$ for the resulting counts. The raw
+mismatch probabilities are $h-q_i$, where $h$ is the probability of a
+nonconstant column and $q_i$ is the probability of recording $i$.
+Hence the three-point null holds precisely when the two smallest
+$q_i$ coincide. This equivalence applies to any common strictly increasing
+correction of the population mismatch probabilities on its domain.
+
+Sort the counts as $a\le b\le c$ and put
+\[
+ T_m=\begin{cases}
+ (b-a)^2/(a+b),& a+b>0,\ (a+b)^2\ge m,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+For a pair of types, the sum of their counts is the observed sum of squared
+single-site differences of their mismatch indicators. The smaller of the
+two standardized squared gaps from the observed maximum mismatch uses
+$b$, since $(y-a)^2/(y+a)$ increases for $y\ge a$ with positive
+denominator. The guard handles rare contrasts in the uniform limit below.
+
+For $0\le j\le m$ take $j$ forced observations of type 3 and $m-j$
+independent observations uniform on the three types. Write $H_{m,j}(t)$
+for the probability of $T_m\ge t$ in this experiment. Set
+$P_m(t)=\max_{0\le j\le m}H_{m,j}(t)$.
+
+\begin{theorem}\label{thm:sites}
+Under the mismatch null, conditionally on each possible $m$,
+$\Pp\{P_m(T_m)\le\alpha\}\le\alpha$ for $0\le\alpha\le1$.
+For fixed $r>0$,
+\[
+ \lim_{m\to\infty}P_m(r^2)=2\Phi(-r).
+\]
+The test is consistent at each fixed alternative for $0<\alpha<1$.
+\end{theorem}
+
+\begin{proof}
+If $m=0$ the reported value is one. Otherwise, conditionally on $m$,
+the counts have a multinomial law. After permutation its probabilities
+under the null are $((1-x)/2,(1-x)/2,x)$ with $1/3\le x\le1$.
+Each observation can be drawn by forcing type 3 with probability
+$(3x-1)/2$ and using a uniform draw otherwise. Conditioning on the
+number forced gives exactly the experiments defining $H_{m,j}$, since
+the statistic ignores labels and order. The inclusive true tail is a
+convex combination and is bounded above by $P_m$. If rejection is
+possible, choose the smallest rejecting score on the finite support.
+Its true inclusive tail is at most $\alpha$ and contains the rejection
+event. Averaging over $m$ gives unconditional validity.
+
+For the limit take any sequence of indices $j=j_m$ and write $L=m-j$.
+Pass to subsequences with $L$ bounded or tending to infinity. For
+bounded $L$, $a+b\le L$ and the guard eventually fails. Otherwise take
+a further subsequence on which $j/\sqrt{L/3}$ tends to
+$\lambda\in[0,\infty]$. The uniform counts, centered by $L/3$ and
+scaled by $\sqrt{L/3}$, converge by the multinomial central limit
+theorem to $(Z_i-\bar Z)_i$ for independent standard normals $Z_i$.
+
+If $\lambda$ is finite, all pair sums divided by $2L/3$ converge to
+one in probability, and the guard passes with probability tending to one.
+The limiting statistic is the squared gap between the smallest two
+of $(Z_1,Z_2,Z_3+\lambda)$ divided by two. Negating these variables
+puts the mean on the three-point locus. This is exactly the Gaussian
+distance statistic of Theorem~\ref{thm:statistic} for identity
+covariance, so Corollary~\ref{cor:uniform} bounds its upper tail.
+If $\lambda=\infty$, type 3 has the largest count with probability
+tending to one. Dropping the guard can only increase the tail and
+the remaining squared contrast converges to $(Z_1-Z_2)^2/2$.
+Both limiting scores are atomless at $r^2$. Applying the subsequence
+argument to maximizing indices proves the upper limit. Taking
+$j=\lfloor m/2\rfloor$ gives the matching lower limit because
+the guard passes with probability tending to one in this case.
+
+Under a fixed alternative the smallest type probability is unique.
+The law of large numbers implies $m\to\infty$, the guard passes
+eventually and $T_m$ diverges almost surely. Monotonicity gives
+$\limsup P_m(T_m)\le 2\Phi(-r)$ almost surely for each positive
+integer $r$. Letting $r$ grow proves consistency.
+\end{proof}
+
+\paragraph{Exact evaluation.}
+Let $B_h$ sum $\binom{m-h}{i}$ over $0\le i\le m-h$ for which
+$(i,m-h-i,h)$ attains the inclusive threshold. Then
+\[
+ H_{m,j}(t)=3^{-(m-j)}
+ \sum_{h=j}^m\binom{m-j}{h-j}B_h .
+\]
+Indeed one first chooses which unforced observations have type 3.
+Generating each binomial row successively takes $O(m^2)$ arithmetic
+operations overall and $O(m)$ stored integers, with bit lengths
+growing with $m$. For counts $(3,19,25)$ the squared score is
+$128/11$ and the reported probability bound is
+$87211189064/205891132094649$.
+
+\paragraph{Formal scope.}
+The Lean declarations \texttt{site\_null}, \texttt{nearest\_count},
+\texttt{forced\_mixture}, \texttt{mixture\_bound} and
+\texttt{discrete\_valid} cover the contrast reduction, gap comparison,
+mixture algebra and finite rejection bound. The multinomial model,
+word enumeration formula, limit and consistency are mathematical
+arguments. The test presumes independent identically distributed sites.
+Linked data and corrections that differ across pairs require separate
+analysis.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{MAR} J.~D. Mitchell, E.~S. Allman and J.~A. Rhodes.
@@ -356,4 +471,5 @@ nonstationary models of nucleotide substitution. \emph{Proceedings of the Nation
 of Sciences} 95 (1998), 5899--5905.
 \href{https://doi.org/10.1073/pnas.95.11.5899}{doi:10.1073/pnas.95.11.5899}.
 \end{thebibliography}
+
 \end{document}

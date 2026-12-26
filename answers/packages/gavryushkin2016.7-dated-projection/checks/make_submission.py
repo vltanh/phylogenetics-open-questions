@@ -18,5 +18,5 @@ def main():
             z.writestr(entry, f.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     digest = hashlib.sha256((ROOT / "submission.zip").read_bytes()).hexdigest()
     (ROOT / "submission.zip.sha256").write_text(digest + "  submission.zip\n")
-    print(f"{len(files)} payload files; submission.zip SHA256 {digest}")
+    print(f"submission.zip SHA256 {digest}")
 if __name__ == "__main__": main()

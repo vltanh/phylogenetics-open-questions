@@ -1,0 +1,202 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Describing every minimally resolved unrooted parent tree}
+\author{Formal Phylogenetics research project}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel, Dress and B\"ocker asked how to describe all minimally resolved parents of
+an unrooted tree profile. We give a disjoint representation by small labelled
+trees and layered graphs of leaf assignments. With $s$ distinct nontrivial
+partial input splits and explicit input length $L$, the representation takes
+$2^{O(s\log(s+1))}L^{O(1)}$ time and space to construct. It counts exactly,
+lists without repetition after preprocessing with polynomial delay, and permits
+exact uniform sampling. Input trees can contain multifurcations and have arbitrary
+overlap. Even one partial split can admit exponentially many minimal parents.
+\end{abstract}
+
+\section{The parent relation}
+Let $X$ be the nonempty union of the leaf sets of a finite input collection.
+Trees are unrooted with distinctly labelled leaves and internal degree at least
+three. A parent $T$ on $X$ displays an input $U$ if the minimal subtree
+of $T$ spanning $L(U)$, with degree-two vertices suppressed, refines $U$.
+Refinement allows internal edge contractions. A parent is minimal if contracting
+any nonempty set of its internal edges destroys display of some input.
+Steel, Dress and B\"ocker \cite[pp.~363--366, option (iii)]{steel}
+asked for a description of all such parents. They allow unresolved parents.
+For one or two taxa we use the unique tree on those labels.
+
+Fix an order on $X$, an anchor $a\in X$, and an ordering $1,\ldots,s$ of
+the distinct nontrivial input edge splits. Choose a fixed orientation
+$A_j\mid B_j$ for each. Its sides partition the leaf set of the input tree
+inducing it, and each side has at least two taxa. A full split $C\mid (X\setminus
+C)$ extends this partial split if $A_j\subseteq C$ and $B_j\subseteq X\setminus
+C$, or conversely. The extension criterion follows directly from restricting
+a tree. An edge whose two restricted sides are nonempty lies on the spanning
+subtree, and a path suppressed into one surviving edge has the same restricted
+split throughout. Conversely, each edge of the restricted tree comes from such
+an edge or path. Thus $T$ displays $U$ exactly when every nontrivial split of
+$U$ has an extending edge in $T$. Indeed the edge split system determines
+a tree, and contracting edges of the restriction discards their splits one
+at a time \cite[Theorem~1 and the definition of display following it]{vakati}.
+Pendant splits require no test.
+
+\begin{lemma}[Private inputs]\label{lem:private}
+A parent $T$ is minimal if and only if every internal edge $e$ is the unique
+extension in $T$ of some input split $j$. Consequently it has at most $s$
+internal edges.
+\end{lemma}
+\begin{proof}
+Contracting $e$ deletes just its split. This destroys display exactly when
+some input split loses its last extension. If every single contraction
+destroys display, any further contraction only loses splits. A private
+input split can certify only one edge.
+\end{proof}
+
+\section{A disjoint representation}
+When $s=0$, there is precisely one minimal parent, the star or the unique
+small tree. Suppose $s>0$. Delete the leaves of $T$ to get its internal
+tree $S$, rooted at the former neighbour of $a$. If $T$ is minimal, label
+every edge by its least private input index and each non-root vertex by its
+incoming edge. With root $0$ the vertex set is $\{0\}\cup J$ for a subset
+$J\subseteq [s]$. The taxon assignment $f:X\to V(S)$ records the former
+neighbours of the leaves, with $f(a)=0$.
+
+The hull of a nonempty set of vertices is the union of the paths between
+all pairs, including paths of length zero. An edge separates two nonempty
+vertex sets precisely when it separates their hulls. If the hulls are
+disjoint they have a unique shortest connecting path: uniqueness follows from
+acyclicity, since two different connections between disjoint connected subtrees
+would create a cycle. The separating edges are exactly the edges of this path.
+Apply this to $f(A_j)$ and $f(B_j)$, and write $u_j,v_j$ for the path endpoints,
+in the corresponding hulls.
+
+A frame consists of such a rooted labelled tree $S$ and ordered distinct vertices
+$(u_j,v_j)$ for every $j$. Construct it from the input indices alone.
+For $j\in J$, require the path to be the single edge labelled $j$.
+For $j\notin J$, if its path is a single edge labelled $i$, require $i<j$.
+To accept an assignment $f$, require $f(a)=0$ and, for each $j$, impose
+both of the following conditions on each side (exchange $A_j,u_j$ and
+$B_j,v_j$ for the second side).
+\begin{enumerate}[nosep]
+\item All of $f(A_j)$ lies in the component containing $u_j$ after cutting
+the first edge on the $u_j$--$v_j$ path.
+\item The hull of $f(A_j)$ contains $u_j$.
+\end{enumerate}
+
+\begin{theorem}[Canonical encoding]\label{thm:canonical}
+Attaching one leaf at $f(x)$ for each $x\in X$ gives a bijection from the
+accepted frame--assignment pairs to all minimal parents.
+\end{theorem}
+\begin{proof}
+The component tests put the two hulls on opposite sides of the proposed path.
+Each hull contains its proposed endpoint, so the shortest path between them is
+exactly the proposed path. Hence every input split is extended. Every
+edge $i$ has the private split $i$ and the frame rules make $i$ its least
+private index. At each terminal skeleton vertex a private split on its incident
+edge places one of its sides entirely at that vertex, giving at least two leaves.
+At a degree-two vertex without an attached leaf, the two incident edges would
+induce the same partition of the taxa. Neither could be the sole extension of an
+input split. Every internal vertex therefore has final degree at least three,
+including the root. Lemma~\ref{lem:private} now gives minimality.
+Conversely a minimal parent recovers the root, all edge and vertex labels, every
+taxon assignment and the unique shortest path endpoints of its two hulls for
+each $j$. These data recover a frame and pass its tests. This inverse also
+removes any relabelling symmetry of the internal tree.
+\end{proof}
+
+\section{Counting and access to individual parents}
+In a fixed frame process the taxa in fixed order. For each choice of their
+locations apply the anchor and component tests immediately. For each of the $2s$
+sides keep a hull state at its endpoint $u$. Initially the state is empty.
+After seeing side members, store the component of $S-u$ containing all
+their locations, until one location equals $u$ or two locations occur in
+different components. At that point the state becomes permanently complete.
+This test follows from the unique path between two vertices in a tree.
+Accept exactly when all $2s$ states are complete. Group assignment prefixes
+with identical states at the same layer. Different choices of location give
+distinct labelled arcs, even when two choices have the same successor.
+
+\begin{theorem}[Counting, listing and sampling]\label{thm:count}
+For explicit input of length $L$, a representation of all minimal parents,
+including their exact number, can be computed in
+$2^{O(s\log(s+1))}L^{O(1)}$ bit operations and space. After preprocessing,
+recovering the tree at an arbitrary valid rank takes polynomial time in $L$.
+Repeated ranks enumerate the parents with polynomial delay after preprocessing.
+For a nonempty family, a uniformly chosen rank gives an exact uniform parent.
+\end{theorem}
+\begin{proof}
+Try subsets $J$ and all maps taking their $k=|J|$ elements to candidate
+parents in $\{0\}\cup J$. Keep maps in which iterating reaches the root.
+This uses at most $2^s(s+1)^s$ trials (with the empty case handled separately).
+There are at most $(s+1)^{2s}$ endpoint lists per tree, and at most
+$(s+2)^{2s}$ states per layer. There are $|X|+1$ layers. Each state has at
+most $s+1$ arcs, with $O(s)$ side tests once the first-step table in $S$
+has been computed. All membership and preprocessing operations on input split
+sides take polynomial time in $L$. Store at each node the number of accepting
+suffixes, summing over arcs from the last layer back. Add the initial counts
+over the frames by Theorem~\ref{thm:canonical}. Even their sum is bounded
+by the number of frames times $(s+1)^{|X|}$, so integers have
+$O(1+(s+|X|)\log(s+1))$ bits.
+Keep prefix sums for the positive frames. Binary search finds the frame for a
+rank, then subtract successive outgoing suffix counts to identify the unique
+arc at every layer. The logarithm of the number of frames and the size of
+each arc list are polynomial in $L$. Printing the splits from the recovered
+attachments takes polynomial time. Uniform integer sampling by rejection on
+random bits has fewer than two trials in expectation when the family size
+exceeds one; size one needs no random bits.
+\end{proof}
+
+For example, a single quartet $ab\mid cd$ and an unresolved input star
+on all $n$ labels admit $2^{n-4}$ minimal parents. The only internal edge
+separates the two pairs, and each other taxon can attach at either endpoint.
+The accompanying solver counts $2^{1000}$ cases on 1004 taxa without
+enumerating them. For Figure~1 of \cite{steel}, its three quartets give exactly
+two minimal parents. An independent exhaustive split-system search checked
+all 45 single quartets, all 990 pairs of distinct quartets and 60 sampled
+triples on six taxa against all 236 possible trees (using an additional
+six-taxon star to set the union).
+
+\section{Scope and previous results}
+B\"ocker \cite[Theorem~1, pp.~342--343]{boecker} characterizes unique parents
+for nonempty excess-free collections of binary trees and discusses the
+difficulty of summarizing multiple unrooted parents. Semple
+\cite[Theorem~4.6]{semple} enumerates all minor-minimal parents of consistent
+\emph{rooted} triples. Common rooting information is absent in general here.
+Jansson, Rajaby and Sung \cite{jansson} optimize the total number of internal
+nodes or displayed triplets for rooted data. Baste et al.\ \cite{baste}
+give an FPT compatibility decision algorithm parameterized by the number
+of input trees. Catalogue PR~\href{https://github.com/vltanh/phylogenetics-open-questions/pull/589}{589}
+addresses counts for consensus over the entire parent family. Each minimal
+parent could also be found by exhaustively testing all trees on $X$. Our
+contribution is the direct disjoint representation and its complexity in $s$
+with unrestricted $|X|$. Exponential preprocessing may be expensive on profiles
+with many distinct partial splits. The work is a research draft.
+
+\begin{thebibliography}{9}
+\bibitem{steel} M.~Steel, A.~Dress and S.~B\"ocker. Simple but fundamental
+limitations on supertree and consensus tree methods. \emph{Syst. Biol.}
+49 (2000), 363--368. \href{https://doi.org/10.1093/sysbio/49.2.363}{Publisher}.
+\bibitem{boecker} S.~B\"ocker. Unrooted supertrees: limitations, traps,
+and phylogenetic patchworks. In \emph{Phylogenetic Supertrees} (2004), ch.~15.
+\href{https://doi.org/10.1007/978-1-4020-2330-9_16}{Publisher}.
+\bibitem{vakati} S.~Vakati and D.~Fern\'andez-Baca. Characterizing compatibility
+and agreement of unrooted trees via cuts in graphs. \emph{Algorithms Mol. Biol.}
+9 (2014), 13. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC4013835/}{Article}.
+\bibitem{semple} C.~Semple. Reconstructing minimal rooted trees.
+\emph{Discrete Appl. Math.} 127 (2003), 489--503.
+\href{https://doi.org/10.1016/S0166-218X(02)00250-0}{Publisher}.
+\bibitem{jansson} J.~Jansson, R.~Rajaby and W.-K.~Sung. Minimal phylogenetic
+supertrees and local consensus trees. \emph{AIMS Med. Sci.} 5 (2018), 181--203.
+\href{https://doi.org/10.3934/medsci.2018.2.181}{Publisher}.
+\bibitem{baste} J.~Baste, C.~Paul, I.~Sau and C.~Scornavacca.
+Efficient FPT algorithms for (strict) compatibility of unrooted phylogenetic
+trees. \href{https://arxiv.org/abs/1604.03008}{Author preprint}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,162 @@
+version: v0.4
+project:
+  name: Bayesian multilocus coalescence with within-branch growth and migration
+  description: The construction extends the original fixed-species-topology Bayesian
+    analysis to exponential changes within nonroot branches and continuous migration
+    between coexisting populations. It assumes independent nonrecombining loci, a
+    positive constant root coalescence rate, a fixed sequence clock, and proper priors.
+    The posterior refresh bound is data dependent. Empirical scalability and mixing
+    improvements are outside the result.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+sources:
+- title: Bayesian multilocus coalescence with within-branch growth and migration
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+- title: Bayes estimation of species divergence times and ancestral population sizes
+    using DNA sequences from multiple loci
+  authors:
+  - Bruce Rannala
+  - Ziheng Yang
+  id: https://doi.org/10.1093/genetics/164.4.1645
+  type: paper
+  location: p. 1646, Fig. 1 and Eq. (2)
+  relationship: adapts
+  note: Origin of the catalogue question and the multilocus posterior.
+  author_endorsement: not-contacted
+- title: Simulating gene trees under the multispecies coalescent and time-dependent
+    migration
+  authors:
+  - Joseph Heled
+  - David Bryant
+  - Alexei J. Drummond
+  id: https://doi.org/10.1186/1471-2148-13-44
+  type: paper
+  location: Methods, Eq. (4)
+  relationship: adapts
+  note: Underlies the competing-clock genealogy simulator.
+  author_endorsement: not-contacted
+- title: Rates of convergence of the Hastings and Metropolis algorithms
+  authors:
+  - K. L. Mengersen
+  - R. L. Tweedie
+  id: https://doi.org/10.1214/aos/1033066201
+  type: paper
+  location: Theorem 2.1
+  relationship: background
+  note: Standard bounded-weight independence sampler argument.
+  author_endorsement: not-contacted
+classification:
+  arxiv:
+  - q-bio.PE
+  - stat.CO
+  msc2020:
+  - 92D15
+  - 62F15
+automation:
+  methods:
+  - method: agent
+status:
+  scope: Exponential hazard clocks, Gamma factor updates and bounded-likelihood posterior
+    refresh stationarity and total variation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+fidelity:
+  divergences: The manuscript derives the marked coalescent history law, the finite-data
+    likelihood and the concrete local updates. The formal kernel results take the
+    prior, likelihood and stationary local transition as inputs.
+review:
+  status: agent-reviewed
+  notes: The manuscript and formal measure-theoretic scope have explicit verification
+    records.
+alignment:
+  namespace: GrowthMigration
+  statements:
+  - source: Section 2, integrated exponential hazard
+    lean: GrowthMigration.integrate_hazard
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Section 2, reachable threshold
+    lean: GrowthMigration.inverse_clock
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Section 2, finite total mass for a decaying hazard
+    lean: GrowthMigration.clock_exhausted
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Theorem 1, Gamma factors across loci
+    lean: GrowthMigration.gamma_scale_posterior
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Section 3, pointwise refresh balance
+    lean: GrowthMigration.refresh_balance
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, acceptance lower bound
+    lean: GrowthMigration.refresh_acceptance_bound
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, deterministic contraction recurrence
+    lean: GrowthMigration.geometric_error
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, evidence bounded by one
+    lean: GrowthMigration.evidence_le_one
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, normalized posterior
+    lean: GrowthMigration.posterior_is_probability
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, normalized acceptance lower bound
+    lean: GrowthMigration.acceptance_lower_bound
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, independence refresh minorization
+    lean: GrowthMigration.step_minorization
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, measurable refresh
+    lean: GrowthMigration.measurable_step
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, Markov step
+    lean: GrowthMigration.step_is_probability
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Section 3, accepted-flow symmetry
+    lean: GrowthMigration.accepted_flow
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Section 3, stationarity
+    lean: GrowthMigration.posterior_stationary
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, pure refresh total variation
+    lean: GrowthMigration.independence_metropolis_tv
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, mixture minorization
+    lean: GrowthMigration.mixed_refresh_minorization
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Section 3, mixture stationarity for a supplied local kernel
+    lean: GrowthMigration.mixed_refresh_stationary
+    module: GrowthMigration.Solution
+    status: proved
+  - source: Proposition 2, exact iterated total-variation bound
+    lean: GrowthMigration.mixed_refresh_tv
+    module: GrowthMigration.Solution
+    status: proved
+acknowledgements: The authors of the original question and the structured coalescent
+  literature, Mathlib, and the repository reference package.

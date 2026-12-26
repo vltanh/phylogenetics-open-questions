@@ -201,4 +201,28 @@ theorem square_root_information_budget (m C h : ℝ)
     m * C * h ^ 2 ≤ 1 / 8 := by
   exact SupertreeRate.square_root_information_budget m C h hscale hC
 
+theorem chain_budget (t : ℝ) (ht : 0 ≤ t) (J : ℕ) :
+    ∑ j ∈ Finset.range J, (t + j + 1) / (2 : ℝ)^j ≤ 2*t + 4 := by
+  exact SupertreeRate.chain_budget t ht J
+
+theorem chain_escape {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (A : Set Ω) (J : ℕ) (S : ℕ → Ω → ℝ)
+    (I : ℕ → Type*) [∀ j, Fintype (I j)] (Z : ∀ j, I j → Ω → ℝ)
+    (p : ℕ → ℝ) (B t drift cost : ℝ) (hB : 0 ≤ B) (ht : 0 ≤ t)
+    (hstart : ∀ x ∈ A, S 0 x = 0)
+    (hend : ∀ x ∈ A, drift ≤ cost + S J x)
+    (hedge : ∀ x ∈ A, ∀ j < J, ∃ i : I j, S (j+1) x - S j x = Z j i x)
+    (htail : ∀ j < J, ∀ i : I j,
+      μ.real {x | B * ((t + j + 1) / (2 : ℝ)^j) < Z j i x} ≤ p j)
+    (hgap : cost + B * (2*t + 4) < drift) :
+    μ.real A ≤ ∑ j ∈ Finset.range J, (Fintype.card (I j) : ℝ) * p j := by
+  exact SupertreeRate.chain_escape μ A J S I Z p B t drift cost hB ht hstart hend hedge htail hgap
+
+theorem shell_union {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (A : Set Ω) (E : ℕ → Set Ω) (m : ℕ) (δ : ℝ)
+    (hd : 0 ≤ δ) (hc : A ⊆ ⋃ j ∈ Finset.range m, E j)
+    (hp : ∀ j < m, μ.real (E j) ≤ δ / 2^(j+1)) :
+    μ.real A ≤ δ := by
+  exact SupertreeRate.shell_union μ A E m δ hd hc hp
+
 end SupertreeRateChallenge

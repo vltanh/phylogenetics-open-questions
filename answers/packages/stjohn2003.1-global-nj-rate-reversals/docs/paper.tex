@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{When extra taxa help or hurt quartet estimation by neighbor joining}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+St.~John, Warnow, Moret and Vawter observed that applying
+neighbor joining globally gave the most accurate quartets
+at the highest rates in their Jukes--Cantor simulations.
+We exhibit rigorous reversals in both directions as all
+evolutionary rates increase together. In one model, local
+neighbor joining and exact local likelihood recover a
+focal quartet with probability tending to one, and global
+neighbor joining has a positive error lower bound even
+when all of its empirical corrections are defined. With
+a specified clipping rule its mean quartet accuracy on
+the five taxa tends to zero, versus two fifths for local
+neighbor joining. In a second pair of models, one extra
+taxon lets global neighbor joining distinguish two
+quartets whose four-sequence laws are asymptotically
+indistinguishable.
+\end{abstract}
+
+\section{Comparison and model}
+
+St.~John et al.\ compare quartets obtained by applying
+NJ or maximum likelihood to four sequences to those
+displayed by the NJ tree on all sequences
+\cite[\S\S4.1, 5.1 and Fig.~6]{original}.
+The comparison is the fraction of correct quartets.
+Their conclusion in \S7 also discusses full-tree
+edge accuracy after quartet aggregation. We address
+the quartet estimator itself.
+The experiments use a uniform binary tree topology,
+draw base branch lengths and scale them together.
+Our model holds specified unrooted binary topologies
+and positive base edge lengths fixed and scales
+all edges by a factor \(r\to\infty\).
+Columns are independent under the stationary
+Jukes--Cantor (JC69) model. The base path length
+from \(i\) to \(j\) is \(d_{ij}\).
+
+For a positive threshold \(H\), use
+\[
+ k_r=\left\lceil\exp(8Hr/3)\right\rceil,qquad
+ \widehat{\rho}_{ij}=1-\frac43\widehat{p}_{ij},
+ \qquad
+ \widehat{d}_{ij}=-\frac34\log\max
+       \{\widehat{\rho}_{ij},k_r^{-1/2}\},
+ \tag{1}
+\]
+where \(\widehat p_{ij}\) is the mismatch proportion.
+We call (1) the clipped correction. We also treat
+rules that retain the ordinary JC correction whenever
+the estimated correlation is positive and handle
+nonpositive values by some other rule. The choice of
+\(H\) determines which pairwise correlations can be
+estimated in relative error on this sequence-length
+scale.
+
+\begin{lemma}\label{lem:limit}
+Under the clipped correction and for each fixed
+finite tree,
+\[
+        r^{-1}\widehat d_{ij}
+                  \longrightarrow \min(d_{ij},H)
+                  \quad\text{in probability, jointly in }i,j.
+ \tag{2}
+\]
+For \(L\) distinct pairs whose base distances exceed
+\(H\), there is an event of limiting probability
+\(2^{-L}\) on which all of their estimated correlations
+are positive and their ordinary normalized corrected
+distances converge in conditional probability to \(H\).
+If all other pairs have distance less than \(H\),
+all corrections are then defined with conditional
+probability tending to one.
+\end{lemma}
+\begin{proof}
+The one-site statistic giving \(\widehat\rho_{ij}\)
+is \(1\) on a match and \(-1/3\) otherwise. Its mean
+is \(\rho_{ij}=e^{-4rd_{ij}/3}\) and its variance
+is bounded. If \(d_{ij}<H\), then
+\(\sqrt{k_r}\rho_{ij}\to\infty\).
+The sample mean is relatively consistent by
+Chebyshev's inequality, and
+\(\widehat d_{ij}=r d_{ij}+o_p(1)\).
+If \(d_{ij}\ge H\), the variable
+\(\sqrt{k_r}\widehat\rho_{ij}\) is bounded in probability.
+Taking the logarithm of its maximum with one gives
+an \(O_p(1)\) term on top of \((3/8)\log k_r\) in
+the corrected distance. This proves (2).
+
+All terminal lengths grow without bound. Therefore
+the joint site law on the leaves converges to
+independent uniform states. Under that limiting law
+the match statistics of distinct pairs have zero
+covariance, including when the pairs share a leaf,
+by conditioning on that leaf's state. Each variance
+is \(1/3\).
+For pairs with \(d_{ij}>H\), the normalized means
+\(\sqrt{k_r}\rho_{ij}\) tend to zero.
+The bounded triangular-array central limit theorem
+gives independent \(N(0,1/3)\) limits for their
+standardized sample means. On the event that all
+\(L\) sample means are positive, conditional
+convergence holds to the strictly positive orthant
+of this normal law, because its boundary has
+probability zero. Applying the log to these positive
+means gives a tight term. The event has probability
+tending to \(2^{-L}\). Distances below \(H\) are
+relatively consistent also conditionally on this
+positive-probability event.
+\end{proof}
+
+All NJ calculations below use the joining criterion
+\[
+ Q_{ij}=(N-2)d_{ij}-\sum_x d_{ix}-\sum_x d_{jx}
+ \tag{3}
+\]
+at the current number \(N\) of clusters. After a
+join we may use the arithmetic mean update for
+distances to the new cluster. The ordinary
+Studier--Keppler update differs by a constant
+row shift at that cluster, which preserves
+the NJ join order
+\cite[Lemma 4 and Proposition 6]{mlp}.
+At four taxa NJ minimizes the sum of the two
+within-split distances.
+Strict comparisons of a limiting matrix hold for
+all sufficiently close matrices. Hence they persist
+in probability in (2).
+
+\section{Extra saturated taxa can hurt}
+
+Start with a quartet \(AB\mid CD\) with respective
+pendants \((2,20,16,19)\) and internal edge \(2\).
+Subdivide the pendant edge to \(C\) into two edges
+of length \(8\) and attach a fifth leaf \(E\) there
+with pendant length \(80\). Use \(H=50\).
+The focal path lengths are \(22,20,23\) for
+\(AB,AC,AD\) and \(38,41,35\) for \(BC,BD,CD\).
+All four distances to \(E\) exceed \(50\), and
+they each have limiting normalized distance \(50\)
+under (1). The true five-leaf tree has cherries
+\(AB\) and \(CE\).
+
+\begin{theorem}\label{thm:bad}
+On this family, local NJ and exact local JC69
+likelihood recover \(AB\mid CD\) with probability
+tending to one. With the clipped correction global
+NJ returns a tree with cherries \(AC\) and \(BE\)
+with probability tending to one. The expected
+fractions of correct quartets among all five
+four-subsets converge to \(2/5\) and \(0\) for local
+and global NJ, respectively.
+For any rule that uses the ordinary JC correction
+at positive correlations, the limiting inferior
+global NJ error on \(ABCD\) is at least \(1/16\).
+With any fixed number \(n\ge5\) of taxa, the focal
+failure can be reproduced with clipped NJ by attaching
+an extra clade of distant leaves in place of \(E\).
+\end{theorem}
+\begin{proof}
+Among the five initial taxa, the unique minimum
+of (3) is \(Q_{BE}=-201\); the next smallest value
+is \(Q_{AB}=-200\).
+After joining \(B,E\), take mean distances from the
+new cluster \(U\) to \(A,C,D\). The four-point
+sums, in the order \(UA\mid CD, UC\mid AD, UD\mid AC\),
+are \(71,67,65.5\). Thus the final tree has the
+claimed two cherries.
+For each four-subset containing \(E\), local NJ
+chooses the closest pair among the other three
+because all its distances to \(E\) equal \(H\)
+in the limit. All relevant minima are strict.
+The complete comparison is
+\[
+\begin{array}{c|ccc}
+  \text{Leaves}&\text{True}&\text{Local NJ}&\text{Global NJ}\\\hline
+  ABCD&AB\mid CD&AB\mid CD&AC\mid BD\\
+  ABCE&AB\mid CE&AC\mid BE&AC\mid BE\\
+  ABDE&AB\mid DE&AB\mid DE&AD\mid BE\\
+  ACDE&AD\mid CE&AC\mid DE&AC\mid DE\\
+  BCDE&BD\mid CE&CD\mid BE&CD\mid BE .
+\end{array}
+\]
+The bounded accuracy scores thus have the stated
+limits in expectation. Under ordinary positive
+correlations the same bad matrix occurs in the
+conditional limit on the event of
+Lemma~\ref{lem:limit} with \(L=4\). Its probability
+tends to \(1/16\), which gives the lower bound for
+any treatment of undefined corrections.
+
+For the local likelihood result let \(P_r\) be the
+one-site law of the focal quartet and set
+\(\theta_r=e^{-4r d_{\max}/3}\) with
+\(d_{\max}=41<H\). A model with site law within
+total variation \(\theta_r/8\) of \(P_r\) has all
+pairwise correlations within \(\theta_r/6\) of the
+true correlations. Each true correlation is at
+least \(\theta_r\), so taking the logarithm gives
+a bounded additive distance error. The true
+quartet four-point gap grows linearly in \(r\).
+Every such model must therefore have the same
+quartet split. The argument also excludes
+unresolved alternatives obtained on the parameter
+boundary. In contrast, the empirical four-leaf
+pattern law \(\widehat P_r\) has total variation error
+\(O_p(k_r^{-1/2})=o_p(\theta_r)\).
+Its divergence \(D(\widehat P_r\|P_r)\)
+is \(O_p(k_r^{-1})\) because \(P_r\) converges to
+the uniform law on patterns. Pinsker's inequality
+gives divergence of order at least \(\theta_r^2\)
+from \(\widehat P_r\) to every wrong model with
+probability tending to one. Thus any global
+maximizer of the local likelihood selects the
+correct split. The finite-alphabet likelihood
+may be maximized over the compact closure of
+branch fidelities.
+
+For the extension attach \(q=n-4\) extra leaves
+on a binary clade at the old attachment site,
+with pendant lengths at least \(80\) and other
+edges positive. Each pair involving an extra leaf
+then has limiting distance \(50\). Write \(S_i\)
+for the row sum within the four focal leaves, so
+\((S_A,S_B,S_C,S_D)=(65,101,93,99)\).
+For a focal pair,
+\[
+ Q_{ij}=q(d_{ij}-100)+2d_{ij}-S_i-S_j.
+\]
+The value for \(AC\) is \(-80q-118\), strictly
+smaller than those for the other focal pairs when
+\(q\ge3\). For an extra--focal pair \(Q\) is
+\(-50(q+1)-S_i\), and for an extra pair it is
+\(-50(q+4)\). Both exceed \(Q_{AC}\) for \(q\ge3\).
+The initial wrong cherry forces \(AC\mid BD\).
+At \(q=2\) the two extras join first with
+\(Q=-300\), below the smallest focal value \(-278\)
+and every extra--focal value. The averaging update
+returns the five-leaf limiting matrix already
+analyzed. At \(q=1\) use the same five-leaf argument.
+\end{proof}
+
+\section{An extra taxon can supply the missing signal}
+
+Give a three-leaf star on \(A,B,C\) arms of lengths
+\(4,6,5\), respectively. Build two models, indexed
+by \(x=A\) or \(x=C\). On the arm to \(x\), place
+an attachment at distance \(2\) from the star
+center. Connect it via a stem of length \(6\) to a
+new cherry \(D,E\) with pendants \(36,1\).
+Use \(H=40\). In the focal quartet \(ABCD\) the
+correct split pairs \(x\) with \(D\) in model \(x\).
+In both models the base distances from \(D\) to
+\(A,B,C\) exceed \(40\), and every other pair is
+below \(40\).
+
+\begin{theorem}\label{thm:good}
+On each of the two models, clipped global NJ
+recovers the focal quartet with probability tending
+to one and clipped local NJ selects the wrong
+focal quartet with probability tending to one.
+For any method using only the four focal sequences,
+including local ML, the success averaged over the
+two models with equal prior is at most
+\(1/2+o(1)\). An equal-prior guess attains \(1/2\).
+\end{theorem}
+\begin{proof}
+At the limiting clipped matrices,
+\(d_{AB},d_{AC},d_{BC}=10,9,11\), all three
+\(D\)-to-star distances are \(40\), and \(d_{DE}=37\).
+The distances from \(E\) to \(A,B,C\) are
+\((9,15,14)\) and \((13,15,10)\) in the two
+models, respectively. In each, the unique
+smallest \(Q\) is \(-121\) at \(DE\), followed
+by \(-117\) and \(-118\) in the two models,
+respectively. After joining \(D,E\), the four-point
+sums for pairing the new cluster with \(A,B,C\)
+are \((35.5,36.5,37)\) and \((37.5,36.5,35)\).
+The smallest sum pairs it with the correct \(x\).
+Local NJ sees three distances of \(40\) to \(D\)
+and pairs \(D\) with \(B\) since \(AC\) is the
+shortest star pair. Its call is wrong in both
+models.
+
+To bound the full four-sequence information, use
+the group-based Fourier representation of JC69 on
+\(\mathbb Z_2\times\mathbb Z_2\)
+\cite[\S\S3--4]{evans}.
+For a multi-index of leaf characters with total
+sum zero, its coefficient is the product over edges
+whose descendant-group sum is nonzero of
+\(e^{-4r\ell/3}\), where \(\ell\) is that edge's
+base length. Other coefficients are zero. This
+follows by representing mutations as independent
+edge increments and averaging against the uniform
+root. If the character at \(D\) is nonzero, the
+nonzero-flow component containing \(D\) must
+contain a second leaf with nonzero character,
+because the sum of its boundary marks vanishes.
+This gives a path of length at least
+\[
+      h=\min_{x\in\{A,C\},\,i\in\{A,B,C\}}d^{(x)}_{Di}
+        =44>H
+\]
+inside the nonzero-flow component.
+The absolute value of the coefficient is then
+at most \(e^{-4rh/3}\). All coefficients whose
+character at \(D\) is zero agree in the two models
+because the marginal star law is identical.
+Fourier inversion on the fixed alphabet bounds
+their one-site pattern mass differences by
+\(2e^{-4rh/3}\) per pattern.
+The laws converge to uniform, so their one-site
+squared Hellinger distance is \(O(e^{-8rh/3})\).
+The product squared Hellinger distance from
+\(k_r\) sites is at most \(k_r\) times this bound
+and tends to zero. Total variation therefore tends
+to zero as well. Binary testing under the equal
+prior proves the bound for any four-sequence
+estimator of the two different true quartets.
+\end{proof}
+
+The two families answer the uniform interpretation
+of the high-rate preference. Scaling the second family's
+base lengths by \(5/4\) lets both examples use \(H=50\)
+and exactly the same sequence-length schedule. Extra taxa can
+either supply information or introduce misleading
+distances for NJ. The original study describes
+finite runs from random base lengths and topologies.
+Its averaged ordering over that design, and the
+behavior of other numerical treatments of saturation
+away from the all-positive event, require their own
+comparisons.
+
+\paragraph{Credits.}
+Katherine St.~John, Tandy Warnow, Bernard Moret and
+Lisa Vawter posed the question. The-Anh Vu-Le directed
+this work. OpenAI Codex (GPT-6.2) assisted with the
+mathematical draft, exact finite checks and Lean
+statements.
+
+\begin{thebibliography}{9}
+\bibitem{original} K. St.~John, T. Warnow, B. M. E. Moret
+and L. Vawter. Performance study of phylogenetic methods:
+(unweighted) quartet methods and neighbor-joining.
+\emph{Journal of Algorithms} 48, 173--193 (2003).
+\href{https://doi.org/10.1016/S0196-6774(03)00049-X}{DOI}.
+\href{https://www.cs.unm.edu/~moret/jalgs.pdf}{Author manuscript}.
+\bibitem{mlp} R. Mihaescu, D. Levy and L. Pachter.
+Why neighbor-joining works.
+\emph{Algorithmica} 54, 25--53 (2009).
+\href{https://doi.org/10.1007/s00453-007-9116-4}{DOI}.
+\href{https://arxiv.org/abs/cs/0602041}{Author manuscript}.
+\bibitem{evans} S. N. Evans and T. P. Speed.
+Invariants of some probability models used in
+phylogenetic inference.
+\emph{Annals of Statistics} 21, 355--377 (1993).
+\href{https://digicoll.lib.berkeley.edu/record/85826/files/302.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}

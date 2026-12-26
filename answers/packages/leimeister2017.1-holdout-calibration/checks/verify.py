@@ -195,7 +195,7 @@ def main():
              "unknown_composition_literal_models":unknown_models,
              "unknown_composition_recovered_cells":unknown_cells,
              "unknown_background_perturbation_cases":unknown_bounds,
-             "arithmetic":"Python fractions.Fraction", "lean_compiled":False,
+             "arithmetic":"Python fractions.Fraction",
              "meaning":"finite independent checks support but do not replace the proofs"}
     out=Path(__file__).with_name('verification.json')
     out.write_text(json.dumps(receipt,indent=2,sort_keys=True)+'\n')

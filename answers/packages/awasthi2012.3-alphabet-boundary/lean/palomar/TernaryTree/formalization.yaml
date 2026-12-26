@@ -1,0 +1,197 @@
+version: v0.4
+project:
+  name: Quadratic excess for three-state phylogeny
+  description: For complete unordered characters with at most three states, a deterministic polynomial algorithm
+    achieves length $B+224q^2$ when the optimum is $B+q$ and $B$ sums the observed state counts minus one per
+    character. For alphabet size bounded by a fixed $r\ge 3$ the bound is $B+4(r+6)(r+7)q^2$ in polynomial time when at most $O(\log(n+d+1))$
+    of the $d$ columns on $n$ taxa have more than three states. Unbounded alphabets preclude even constant uniform
+    slack on perfect input unless $\mathrm P=\mathrm{NP}$.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W25
+  - 05C85
+  - 92D15
+sources:
+- title: Quadratic excess for three-state phylogeny
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean verifies the separator proof from the stable choices in the two hierarchies, including the forcing
+    argument, transfer to changes, separation of terminal ports, and the least-cut cost and consistency. It checks
+    the packing, length, decoding and amplification estimates. The manuscript derives the hierarchy hypotheses
+    from the algorithm and optimum, invokes the ternary obstruction and unrestricted hardness results, and supplies
+    the spanning tour, assembly, runtime and complexity reductions.
+- title: Additive Approximation for Near-Perfect Phylogeny Construction
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/978-3-642-32512-0_3
+- title: Two Strikes Against Perfect Phylogeny
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/3-540-55719-9_80
+- title: A Polynomial-Time Algorithm for Near-Perfect Phylogeny
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/S0097539799350839
+- title: Perfect Phylogeny on Three-State Characters
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/090776305
+related_formalizations: []
+status:
+  scope: Lean verifies the separator proof from the stable choices in the two hierarchies, including the forcing
+    argument, transfer to changes, separation of terminal ports, and the least-cut cost and consistency. It checks
+    the packing, length, decoding and amplification estimates. The manuscript derives the hierarchy hypotheses
+    from the algorithm and optimum, invokes the ternary obstruction and unrestricted hardness results, and supplies
+    the spanning tour, assembly, runtime and complexity reductions.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the separator lemma, cut consistency, additive cost and amplification thresholds for
+      unordered characters.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean verifies the separator proof from the stable choices in the two hierarchies, including the
+    forcing argument, transfer to changes, separation of terminal ports, and the least-cut cost and consistency.
+    It checks the packing, length, decoding and amplification estimates. The manuscript derives the hierarchy
+    hypotheses from the algorithm and optimum, invokes the ternary obstruction and unrestricted hardness results,
+    and supplies the spanning tour, assembly, runtime and complexity reductions.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: TernaryTreeChallenge.exclude
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 3, exclusion of true clades and differences
+  - lean: TernaryTreeChallenge.descend
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 3, inheritance of intersection with both parts
+  - lean: TernaryTreeChallenge.witness
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 3, minimal witness
+  - lean: TernaryTreeChallenge.gap_shape
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, a crossing difference surrounds the cut
+  - lean: TernaryTreeChallenge.gap_hit
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, minimum crossing difference
+  - lean: TernaryTreeChallenge.group_hit
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, exceptional subset inside a union
+  - lean: TernaryTreeChallenge.separator
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, marks for a clade
+  - lean: TernaryTreeChallenge.palette
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Corollary 5, shared exceptions across changes
+  - lean: TernaryTreeChallenge.nested
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 6, nested least cuts
+  - lean: TernaryTreeChallenge.separate
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 6, disjoint least cuts
+  - lean: TernaryTreeChallenge.least_exists
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 6, existence of least cuts
+  - lean: TernaryTreeChallenge.switch
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 2, conflict after replacing the union
+  - lean: TernaryTreeChallenge.side
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, ports below a marked vertex
+  - lean: TernaryTreeChallenge.branch
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, ports along a child branch
+  - lean: TernaryTreeChallenge.disconnect
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 4, separation at the common ancestor
+  - lean: TernaryTreeChallenge.price
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Corollary 5, cut from reachable ports
+  - lean: TernaryTreeChallenge.channel
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Corollary 5 and Lemma 6, least cost for a binary colouring
+  - lean: TernaryTreeChallenge.obstruction_budget
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 2, disjoint obstruction budget
+  - lean: TernaryTreeChallenge.quadratic
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Theorem 1, length calculation
+  - lean: TernaryTreeChallenge.projection
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, projection lower bound
+  - lean: TernaryTreeChallenge.replication
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, replicated optimum
+  - lean: TernaryTreeChallenge.threshold
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, perfect input decision
+  - lean: TernaryTreeChallenge.amplify
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, polynomial replication factor
+  - lean: TernaryTreeChallenge.choices
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Lemma 2, role of each selected clade
+  - lean: TernaryTreeChallenge.blocks
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, Hamming costs by block
+  - lean: TernaryTreeChallenge.amplify_lower
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, spanning projection cost
+  - lean: TernaryTreeChallenge.diagonal
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 7, lifting a labelled tree
+  - lean: TernaryTreeChallenge.decode
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 6, decoding a block of factors
+  - lean: TernaryTreeChallenge.search_bound
+    module: TernaryTree.Solution
+    status: lean-verified
+    source: Section 6, estimate for larger characters

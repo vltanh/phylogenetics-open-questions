@@ -25,7 +25,7 @@ def blockOf (P : Partition V) (x : V) : Block P :=
 
 theorem blockOf_eq_iff (P : Partition V) (x y : V) :
     blockOf P x = blockOf P y ↔ P.1 x y = true :=
-  ⟨Quotient.exact, Quotient.sound⟩
+  ⟨fun h => Quotient.exact h, fun h => Quotient.sound (s := blockSetoid P) h⟩
 
 theorem blockOf_surjective (P : Partition V) : Function.Surjective (blockOf P) := by
   intro b
@@ -351,7 +351,7 @@ theorem admissible_choice_iff (P : Partition V) (parent : Option V) (Q : Extensi
   | none =>
       cases extensionChoice P Q <;> simp [allowedChoice, allowedOld, admissible]
   | some v =>
-      rw [allowedChoice_parent, admissible, bool_false_iff, choice_eq_some_iff]
+      rw [allowedChoice_parent, admissible, bool_false_iff, ne_eq, choice_eq_some_iff]
 
 noncomputable def admissibleToChoiceEquiv (P : Partition V) (parent : Option V) :
     AdmissibleExtension P parent ≃ AdmissibleChoice P parent where
@@ -396,11 +396,18 @@ noncomputable def admissibleExtensionEquiv (P : Partition V) (parent : Option V)
 theorem admissibleOld_cardinality [Fintype V] (P : Partition V) (parent : Option V) :
     Fintype.card (AdmissibleOld P parent) = oldChoices parent.isNone (blockCount P) := by
   classical
-  cases parent <;>
-    simp [AdmissibleOld, allowedOld, oldChoices, blockCount,
-      Fintype.card_subtype_compl, Fintype.card_subtype_eq]
+  cases parent with
+  | none =>
+      exact Fintype.card_congr (show AdmissibleOld P none ≃ Block P from
+        ⟨Subtype.val, fun x => ⟨x, trivial⟩, fun _ => rfl, fun _ => rfl⟩)
+  | some v =>
+      let e : AdmissibleOld P (some v) ≃ { b // ¬ b = blockOf P v } :=
+        ⟨fun x => ⟨x.val, x.property⟩, fun x => ⟨x.val, x.property⟩, fun _ => rfl, fun _ => rfl⟩
+      rw [Fintype.card_congr e]
+      simp only [oldChoices, blockCount, Option.isNone_some, Bool.false_eq_true, ite_false]
+      exact (Fintype.card_subtype_compl (fun b => b = blockOf P v)).trans (by rw [Fintype.card_subtype_eq])
 
-/-- The exact weighted old/new recurrence, now over actual partition extensions.
+/-- The exact weighted old/new recurrence over partition extensions.
 It is valid for every continuation value depending only on the block count. -/
 theorem weighted_extension_sum [Fintype V] (P : Partition V) (parent : Option V)
     (F : ℕ → ℕ) :
@@ -416,9 +423,10 @@ theorem weighted_extension_sum [Fintype V] (P : Partition V) (parent : Option V)
     _ = F (blockCount P + 1) +
         Fintype.card (AdmissibleOld P parent) * F (blockCount P) := by
       rw [Fintype.sum_option]
-      simp only [e, admissibleExtensionEquiv_new, admissibleExtensionEquiv_join,
-        blockCount, blockCount_new, blockCount_join, Finset.sum_const,
-        Finset.card_univ, nsmul_eq_mul]
+      simp only [e, admissibleExtensionEquiv_new, admissibleExtensionEquiv_join]
+      unfold blockCount
+      simp only [blockCount_new, blockCount_join, Finset.sum_const,
+        Finset.card_univ, nsmul_eq_mul, Nat.cast_id]
     _ = _ := by rw [admissibleOld_cardinality, Nat.add_comm]
 
 end ForestPrior

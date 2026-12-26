@@ -1,6 +1,8 @@
-import ColumnNormalization.Defs
+module
 
-noncomputable section
+public import ColumnNormalization.Defs
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization
@@ -31,7 +33,7 @@ theorem wordWeight_scale (c : ℝ) (w : α → ℝ) (xs : List α) :
 /-- The fixed-length sum is over actual ordered words, not a supplied mass certificate. -/
 theorem word_sum_length [Fintype α] (C : ℝ) (w : α → ℝ) (n : ℕ) :
     (∑ x : Fin n → α, wordLaw C w (List.ofFn x)) = C * columnMass w ^ n := by
-  simp only [wordLaw, wordWeight, List.map_ofFn, List.prod_ofFn]
+  simp only [wordLaw, wordWeight, List.map_ofFn, List.prod_ofFn, Function.comp_apply]
   rw [← Finset.mul_sum, ← Fintype.sum_pow]
   rfl
 
@@ -50,13 +52,16 @@ theorem word_law_hasSum [Fintype α] (C : ℝ) (hC : 0 ≤ C)
       (C / (1 - columnMass w)) := by
     simpa only [div_eq_mul_inv] using
       (hasSum_geometric_of_lt_one hT0 hT).mul_left C
-  have hs : Summable (fun z : Σ n : ℕ, Fin n → α =>
-      wordLaw C w (List.ofFn z.2)) := by
-    apply (summable_sigma_of_nonneg (fun z =>
-      mul_nonneg hC (wordWeight_nonneg w hw (List.ofFn z.2)))).2
-    refine ⟨fun n => (word_length_hasSum C w n).summable, ?_⟩
-    simpa only [(word_length_hasSum C w _).tsum_eq] using hg.summable
-  have hh := hg.sigma_of_hasSum (word_length_hasSum C w) hs
+  let f : (Σ n : ℕ, Fin n → α) → ℝ := fun z => wordLaw C w (List.ofFn z.2)
+  have hnonneg (z : Σ n : ℕ, Fin n → α) : 0 ≤ f z :=
+    mul_nonneg hC (wordWeight_nonneg w hw (List.ofFn z.2))
+  have hslice (n : ℕ) :
+      HasSum (fun x : Fin n → α => f ⟨n, x⟩) (C * columnMass w ^ n) :=
+    word_length_hasSum C w n
+  have hs : Summable f := by
+    refine (summable_sigma_of_nonneg hnonneg).2 ⟨fun n => (hslice n).summable, ?_⟩
+    simpa only [(hslice _).tsum_eq] using hg.summable
+  have hh : HasSum f (C / (1 - columnMass w)) := hg.sigma_of_hasSum hslice hs
   exact (List.equivSigmaTuple (α := α)).symm.hasSum_iff.mp hh
 
 /-- Normalization has one possible constant; convergence is necessary, not assumed. -/

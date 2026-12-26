@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Ex}{\mathbb E}
+\title{Group elimination on random bicombs disproves Aldous's cladogram conjecture}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A uniform permutation of taxon labels and one extra symbol defines an exchangeable family of rooted binary trees. A prescribed group with $c\ge2$ leaves forms a clade exactly when its labels occupy the first or last $c$ positions. Deleting such a clade leaves the original law on the remaining labels. This family differs from the comb, Yule and uniform laws, answering Conjecture~2 of Aldous (1996) in the negative. We also classify all exchangeable sampling-consistent families supported on bicombs that satisfy elimination for a prescribed pair. Their laws are exactly the comb and the uniform marked-order construction.
+\end{abstract}
+\section{A marked order}
+Aldous considers rooted, leaf-labelled, non-plane binary cladograms without lengths or ranks. Exchangeability means that relabelling preserves the law. For disjoint nonempty $C,S$, group elimination requires that, conditional on $C$ being a clade in $T_{S\cup C}$, the induced tree on $S$ has law $T_S$ \cite[\S3, pp.~8--9]{aldous}. Singletons are trivial clades, giving ordinary sampling consistency. Steel's lecture \cite[PDF p.~9]{steel} restates the question. Zhu, Degnan and Steel \cite[pp.~221--222]{zhu} specify the law of the outside subtree. McKenzie \cite{mckenzie} verified elimination for the three named laws. The project draft classifies binary Markov branching families \cite[Thm.~6]{partial}. Aldous introduces that additional property separately, in \S4.
+
+Write a uniform random permutation of the $n$ labels and a marker $*$. On the left, build a comb starting at the leftmost leaf, attaching each subsequent leaf as a sibling of the current tree. On the right, do the same in reverse order starting at the rightmost leaf. Join the two combs at a new root, omitting an empty side and suppressing its unary root. Erase the orders. Denote the law by $M_X$ for label set $X$. Hollering and Sullivant call a join of two combs a \emph{bicomb} and study its five-leaf restrictions \cite[Def.~5.3 and Lem.~5.4, preprint]{hs}.
+
+\begin{theorem}\label{counter}
+The family $M$ is exchangeable and obeys group elimination. For $s=|S|\ge1$, $c=|C|\ge2$, the chance that $C$ forms a clade conditional on any given survivor marked order is $2/\binom{s+c+1}{c}$. The family differs from each of the three laws in Conjecture~2.
+\end{theorem}
+\begin{proof}
+Restricting a comb to a nonempty subset gives the comb of its ordered subsequence. If an entire side disappears the root is suppressed. Restricting the full tree therefore amounts to erasing the omitted symbols before constructing the tree. The restricted order on $S\cup\{*\}$ is uniform. Relabelling commutes with all steps.
+
+Every proper nonsingleton clade lies within one comb. Each such clade is exactly a prefix of the bottom-first order on its side, including the entire side when both sides are occupied. Thus $C$ is a clade just when it fills the first $c$ or last $c$ positions of the permutation. For a fixed survivor order, there are $\binom{s+c+1}{c}c!$ insertions, of which $2c!$ realize the event. The two choices are disjoint since the marker and a survivor remain. The conditional survivor order is therefore uniform, giving $M_S$. For $c=1$ ordinary restriction suffices.
+
+A four-leaf tree is balanced exactly when two labels lie on each side. This happens with probability $1/5$, giving $1/15$ for each prescribed balanced labelling. The comb gives zero. On five leaves the tree whose root has a singleton child and a balanced quartet child (the \emph{giraffe}) cannot occur: every root child is a comb. PDA gives a prescribed labelled giraffe probability $1/105$. Under Yule its probability is $1/90$ (in the labelled Yule mass formula the internal subtree factors are $4,3,1,1$); positivity also follows by growing this topology with successive pendant-edge splits. These witnesses distinguish all three laws. Conditional on a prescribed $2+4$ root split, the four-leaf child is always a comb despite $M_4$ assigning positive mass to a balanced tree. Hence $M$ lies outside the Markov branching classification.
+\end{proof}
+
+\section{Which bicomb laws permit pair elimination?}
+In the law $B_x$, fix the marker at $x\in[0,1]$, sample the labels independently and uniformly on the unit interval and construct the tree from their marked order. Reflection gives $B_x=B_{1-x}$. Integrating against uniform $x$ gives $M$. The endpoints give the comb.
+
+\begin{theorem}\label{class}
+Among exchangeable, sampling-consistent families of rooted binary cladograms supported on bicombs (including combs), elimination of every prescribed two-leaf group is equivalent to membership in $\{\text{comb},M\}$. The support assumption is equivalent to zero probability for the five-leaf giraffe. Both listed families satisfy full group elimination.
+\end{theorem}
+\begin{proof}
+First represent any such sampling-consistent family by $\int B_x\,d\mu(x)$ for a symmetric probability measure on $[0,1]$. Orient the root children of a random $N$-leaf tree by a fair coin and let $X_N$ be the proportion on the left. The laws are symmetric; compactness gives a weakly convergent subsequence with limit $\mu$. Draw $n$ distinct positions from the $N$ tips in uniform order and assign the labels accordingly. This restriction has the given $n$-leaf law by consistency and exchangeability. Sampling with replacement instead changes its distribution by at most $\binom n2/N$, coupling the two samples until a position repeats. For the with-replacement sample, rank positions along each comb, breaking ties by independent uniform priorities and choosing either order for the bottom cherry. Given the side allocations, all orders within each side are uniform and independent by exchangeability of the independent draws. Thus the with-replacement experiment has law $B_{X_N}$ conditional on the oriented sizes. On distinct positions it produces exactly the restricted tree. For fixed $n$ and labelled tree $H$, $B_x(H)$ is a polynomial by summing over the finite side allocations. Passing to the subsequence limit proves the representation for every $n$.
+
+A nonbicomb has a noncomb root child. Every noncomb contains a balanced quartet: choose two leaves from each of two nonsingleton children at some branching vertex. Add a leaf from the opposite root child to obtain a giraffe restriction. Conversely restrictions of bicombs are bicombs. Since there are only finitely many five-leaf subsets at each size, consistency and exchangeability give the asserted equivalence of supports.
+
+Put $q=\int x(1-x)\,d\mu(x)$. If $q=0$, the measure is supported at the endpoints and gives the comb. Suppose $q>0$. For a prescribed pair to be a clade, both points must be on one arm, and all other sampled points must avoid the segment from that arm's outer end to the more rootward member of the pair. Write $d$ for this segment's length. The pair has unnormalized density $2d\,dd$ on that arm for $d$ less than the arm length, by taking the maximum of its two end distances. Set $t=1-d$ and let $x$ be the length of the opposite arm. Either choice of arm gives $x$ marginal law $\mu$, by symmetry, and $x<t$. The chance that all $s+r$ survivors avoid the segment is $t^{s+r}$. Conditional on avoidance they are independent uniform positions on the remaining interval. Its normalized opposite arm has mass $x/t$.
+
+Write $p_s(H)=\int B_x(H)\,d\mu(x)$ for a tree $H$ on $s$ prescribed survivors. Condition on the pair being a clade among $s+r+2$ labels. Pair elimination gives the entire $(s+r)$-leaf law; ordinary restriction then gives $p_s(H)$ on the first $s$ survivors. Equating the joint probability with this value times the clade probability, and cancelling the common constant from the two arms and the density, yields for every integer $r\ge0$
+\[
+ \int_0^1(1-t)t^{s+r}
+ \int_{[0,t)}[B_{x/t}(H)-p_s(H)]\,d\mu(x)\,dt=0.
+\]
+Polynomials are dense in continuous functions on $[0,1]$, so the inner integral vanishes almost everywhere in $(0,1)$. Intersect these full-measure sets over countably many $s,H$. Thus the normalized arm obtained by $x\mapsto x/t$ on $[0,t)$ induces the same finite tree laws, up to their mass $\mu[0,t)$. The identity remains valid if this mass is zero.
+
+For a tree on $s\ge2$ leaves, let $i,j$ be its root-child sizes. In $B_z$ the bounded statistic $ij/s^2$ converges almost surely to $z(1-z)$: when $0<z<1$ the empirical fractions converge to the two arm masses, both eventually occupied. When $z=0,1$ the comb gives $(s-1)/s^2\to0$. Thus the unordered root sizes recover the symmetric statistic needed here, including the one-arm cases. Dominated convergence in the preceding equal tree laws gives, almost everywhere,
+\[
+ qt^2F(t)=\int_{[0,t]}x(t-x)\,d\mu(x)=\int_0^t(2x-t)F(x)\,dx,\qquad F(t)=\mu[0,t].
+\]
+Changing the upper endpoint from open to closed affects the left side at only countably many $t$. Integration by parts gives the last equality, also for measures with atoms. Right continuity extends the identity to all $0<t<1$. Dividing the first integral by $t^2$ bounds it by $\mu(0,t]/4$, so $F(0)=0$. Symmetry excludes an atom at one. The rightmost expression forces continuity and then differentiability of $F$ on $(0,1)$. Differentiating twice, first using $q(t^2 F)'=tF-\int_0^t F(x)\,dx$, gives
+\[
+ qt^2 F''+(4q-1)tF'+2qF=0.
+\]
+Solutions extend analytically through $1$: the substitution $u=\log t$ gives a constant-coefficient linear equation whose solutions are entire in $u$. Continuity and symmetry give $F(t)=1-F(1-t)$, so $F$ extends analytically across $0$ too. The Taylor coefficient of degree $j$ must vanish unless $q(j+1)(j+2)=j$. There is a positive integer degree with nonzero coefficient, since $F(0)=0$ and $F(1)=1$. The two quadratic roots have product two, so the only possible distinct positive integer pair is $1,2$. This Taylor argument also covers repeated or complex roots without introducing any additional solutions. Analyticity on $(0,1)$ gives either a monomial $F(t)=t^j$ or a polynomial in degrees $1,2$. Symmetry forces equal endpoint derivatives. The monomial must have $j=1$, and a quadratic must have zero quadratic coefficient. Thus $F(t)=t$ and the law is $M$. Theorem~\ref{counter} proves the converse for $M$. On a single comb a nonsingleton proper clade is a bottom block, whose deletion leaves the remaining order uniform.
+\end{proof}
+
+\paragraph{Scope.} Theorem~\ref{counter} answers the original uniqueness conjecture. Theorem~\ref{class} classifies exchangeable, sampling-consistent families with pair elimination and zero mass on the giraffe. A classification allowing arbitrary tree shapes remains a further question. The Lean claim map identifies the finite hierarchy, counting and coefficient results and their relation to the manuscript.
+\begin{thebibliography}{9}
+\bibitem{aldous} D.~Aldous. Probability distributions on cladograms. In \emph{Random Discrete Structures}, 1--18, 1996. \href{https://www.stat.berkeley.edu/~aldous/Papers/me69.pdf}{Author's manuscript}, \S3, pp.~8--9.
+\bibitem{steel} M.~Steel. Montpellier MCEB lecture, 2012, slide on group elimination. \href{https://www.lirmm.fr/mceb2012/slides/Steel.pdf\#page=9}{PDF p.~9}.
+\bibitem{zhu} S.~Zhu, J.~H.~Degnan and M.~Steel. Clades, clans, and reciprocal monophyly under neutral evolutionary models. \emph{Theor. Popul. Biol.} 79 (2011), 220--227. \href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/clans.pdf}{Author copy}.
+\bibitem{mckenzie} A.~McKenzie. \emph{Stochastic speciation models for evolutionary trees}. University of Canterbury, 2000. \href{https://doi.org/10.26021/1542}{Thesis}.
+\bibitem{hs} B.~Hollering and S.~Sullivant. Exchangeable and sampling-consistent distributions on rooted binary trees. \emph{J. Appl. Probab.} 59 (2022). \href{https://arxiv.org/abs/1902.03321}{Definition~5.3 and Lemma~5.4 in the preprint}.
+\bibitem{partial} Formal Phylogenetics project. Group elimination characterizes three Markov branching laws on cladograms. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/534}{Research draft, PR~534}, Theorem~6.
+\end{thebibliography}
+\end{document}

@@ -37,7 +37,7 @@ theorem split_three_checked_row13 : branchCount branch13 splitThree false = 36 :
 
 theorem split_three_checked_row14 : branchCount branch14 splitThree false = 36 := by decide +kernel
 
-/-- Original finite count, assembled from exact bounded first-merger rows. -/
+/-- Count by the first merger. -/
 theorem split_three_checked : sixCount splitThree false = 216 := by
   rw [sixCount_branches]
   norm_num only [split_three_checked_row0, split_three_checked_row1, split_three_checked_row2, split_three_checked_row3, split_three_checked_row4, split_three_checked_row5, split_three_checked_row6, split_three_checked_row7, split_three_checked_row8, split_three_checked_row9, split_three_checked_row10, split_three_checked_row11, split_three_checked_row12, split_three_checked_row13, split_three_checked_row14]

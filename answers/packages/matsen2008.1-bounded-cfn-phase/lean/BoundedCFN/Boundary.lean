@@ -30,8 +30,11 @@ theorem positive_component_saturated {a b lo c : ℝ} {T : Fin 3} {q : Moments}
     have hlinear : (∑ k, g k) = c*(a+b)^2*score q T-
         2*a*b*(scoreTotal q-score q T) := by
       rw [aggregate_score v p T T q hq, aggregate_total v p T q hq]
-      simp only [g, Finset.mul_sum, Finset.sum_sub_distrib, mul_sub,
-        mul_assoc, mul_left_comm, mul_comm]
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum,
+        ← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro k _
+      unfold g
       ring
     rw [hlinear]
     linarith
@@ -71,8 +74,9 @@ theorem balanced_coordinates {a b c : ℝ} {p : Edges} (T : Fin 3)
     fourier T p (ownFirst T) = a*b ∧ fourier T p (ownSecond T) = a*b ∧
       fourier T p 7 = (a*b)^2 := by
   rcases p with ⟨x,y,z,w,t⟩
+  dsimp only at hp
   rcases hp with ⟨rfl,(⟨rfl,rfl⟩ | ⟨rfl,rfl⟩),(⟨rfl,rfl⟩ | ⟨rfl,rfl⟩)⟩ <;>
-    fin_cases T <;> simp [fourier, relabel, base, ownFirst, ownSecond] <;> ring
+    fin_cases T <;> refine ⟨?_, ?_, ?_⟩ <;> simp [fourier, relabel, base, ownFirst, ownSecond] <;> ring
 
 theorem boundary_coordinates {a b lo c : ℝ} {q : Moments}
     (hband : Band a b lo c) (heq : c*(a+b)^2 = 4*a*b)

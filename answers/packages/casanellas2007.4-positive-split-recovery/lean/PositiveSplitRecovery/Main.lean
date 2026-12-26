@@ -2,10 +2,36 @@ import PositiveSplitRecovery.Defs
 
 namespace PositiveSplitRecovery
 
+private theorem cube_pair_ite {n : ℕ} (a b : Bool) (u v : Cube n) (c : ℝ) :
+    (if ((a, u) : Cube (n+1)) = (b, v) then c else 0) =
+      (if a = b then (if u = v then c else 0) else 0) := by
+  by_cases h : ((a,u) : Cube (n+1)) = (b,v)
+  · obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
+    rw [if_pos rfl, if_pos rfl, if_pos rfl]
+  · rw [if_neg h]
+    split_ifs with hab huv
+    · exact (h (by rw [hab, huv])).elim
+    all_goals rfl
+
+private theorem cube_base_ite (u v : Cube 0) (c : ℝ) :
+    (if u = v then c else 0) = c := by
+  have h : u = v := by cases u; cases v; rfl
+  exact if_pos h
+
+private theorem delta_pair {n : ℕ} (b : Bool) (u : Cube n) (c : ℝ) :
+    delta (n+1) c (b,u) = if b = false then delta n c u else 0 := by
+  unfold delta
+  exact cube_pair_ite b false u (origin n) c
+
+private theorem mask_pair {n : ℕ} (a b : Bool) (u v : Cube n) (c : ℝ) :
+    maskDelta (n+1) (b,v) c (a,u) = if a = b then maskDelta n v c u else 0 := by
+  unfold maskDelta
+  exact cube_pair_ite a b u v c
+
 theorem walsh_linear (n : ℕ) (a b : ℝ) (f g : Cube n → ℝ) (x : Cube n) :
     walsh n (fun y => a * f y + b * g y) x =
       a * walsh n f x + b * walsh n g x := by
-  induction n generalizing f g x with
+  induction n with
   | zero => simp [walsh]
   | succ n ih =>
       rcases x with ⟨bit, x⟩
@@ -39,7 +65,7 @@ theorem walsh_sub (n : ℕ) (f g : Cube n → ℝ) (x : Cube n) :
 
 theorem walsh_double (n : ℕ) (f : Cube n → ℝ) (x : Cube n) :
     walsh n (walsh n f) x = (2 : ℝ) ^ n * f x := by
-  induction n generalizing f x with
+  induction n with
   | zero => cases x; simp [walsh]
   | succ n ih =>
       rcases x with ⟨bit, x⟩
@@ -61,27 +87,29 @@ theorem walsh_double (n : ℕ) (f : Cube n → ℝ) (x : Cube n) :
 
 theorem walsh_constant (n : ℕ) (c : ℝ) (x : Cube n) :
     walsh n (fun _ => c) x = if x = origin n then (2 : ℝ) ^ n * c else 0 := by
-  induction n generalizing c x with
-  | zero => cases x; simp [walsh, origin]
+  induction n generalizing c with
+  | zero => rw [walsh, cube_base_ite]; simp
   | succ n ih =>
       rcases x with ⟨bit, x⟩
       cases bit with
       | false =>
           change walsh n (fun _ => c + c) x = _
           rw [ih]
-          by_cases h : x = origin n <;> simp [origin, h, pow_succ] <;> ring
+          refine Eq.trans ?_ (cube_pair_ite false false x (origin n) ((2:ℝ) ^ (n+1) * c)).symm
+          by_cases h : x = origin n <;> simp [h, pow_succ] <;> ring
       | true =>
           change walsh n (fun _ => c - c) x = _
           rw [ih]
-          simp [origin]
+          refine Eq.trans ?_ (cube_pair_ite true false x (origin n) ((2:ℝ) ^ (n+1) * c)).symm
+          simp
 
 theorem walsh_delta (n : ℕ) (c : ℝ) (x : Cube n) :
     walsh n (delta n c) x = c := by
-  induction n generalizing x with
-  | zero => cases x; simp [walsh, delta, origin]
+  induction n with
+  | zero => rw [walsh]; exact cube_base_ite () (origin 0) c
   | succ n ih =>
       rcases x with ⟨bit, x⟩
-      cases bit <;> simpa [walsh, delta, origin] using ih x
+      cases bit <;> simpa [walsh, delta_pair] using ih x
 
 theorem walsh_logSpectrum (n : ℕ) (t : Cube n → ℝ) (x : Cube n) :
     walsh n (logSpectrum n t) x =
@@ -178,13 +206,13 @@ theorem admissible_sparse_membership (n : ℕ) (allowed : Set (Cube n)) (q : Cub
     exact ⟨recoverLog n q, recoverLog_origin n q, hs, hn, spectrum_recoverLog n q hq hzero⟩
 
 theorem character_origin (n : ℕ) (s : Cube n) : character n (origin n) s = 1 := by
-  induction n generalizing s with
+  induction n with
   | zero => rfl
   | succ n ih => rcases s with ⟨b, s⟩; simp [character, origin, ih]
 
 theorem walsh_shift (n : ℕ) (f : Cube n → ℝ) (s x : Cube n) :
     walsh n (fun y => f (xorCube n y s)) x = character n x s * walsh n f x := by
-  induction n generalizing f s x with
+  induction n with
   | zero => cases x; cases s; simp [walsh, xorCube, character]
   | succ n ih =>
       rcases s with ⟨a, s⟩
@@ -236,12 +264,12 @@ theorem flipProcess_nonnegative (n : ℕ) (channels : List (Cube n × ℝ))
       have hrest : ∀ z ∈ rest, 0 ≤ z.2 ∧ z.2 ≤ 1 := by
         intro z hz
         exact h z (by simp [hz])
-      exact add_nonneg (mul_nonneg (sub_nonneg.mpr hr.2) (ih hrest x))
-        (mul_nonneg hr.1 (ih hrest (xorCube n x s)))
+      exact add_nonneg (mul_nonneg (sub_nonneg.mpr hr.2) (ih x hrest))
+        (mul_nonneg hr.1 (ih (xorCube n x s) hrest))
 
 theorem character_sign (n : ℕ) (x s : Cube n) :
     character n x s = 1 ∨ character n x s = -1 := by
-  induction n generalizing x s with
+  induction n with
   | zero => exact Or.inl rfl
   | succ n ih =>
       rcases x with ⟨a, x⟩
@@ -250,16 +278,19 @@ theorem character_sign (n : ℕ) (x s : Cube n) :
 
 theorem walsh_maskDelta (n : ℕ) (s : Cube n) (c : ℝ) (x : Cube n) :
     walsh n (maskDelta n s c) x = c * character n x s := by
-  induction n generalizing s c x with
-  | zero => cases x; cases s; simp [walsh, maskDelta, character]
+  induction n generalizing c with
+  | zero => rw [walsh, character, mul_one]; exact cube_base_ite () s c
   | succ n ih =>
       rcases s with ⟨a, s⟩
       rcases x with ⟨b, x⟩
       cases a <;> cases b
-      · simpa [walsh, maskDelta, character] using ih s c x
-      · simpa [walsh, maskDelta, character] using ih s c x
-      · simpa [walsh, maskDelta, character] using ih s c x
-      · simpa [walsh, maskDelta, character, mul_assoc] using ih s (-c) x
+      · simpa [walsh, mask_pair, character] using ih s c x
+      · simpa [walsh, mask_pair, character] using ih s c x
+      · simpa [walsh, mask_pair, character] using ih s c x
+      · have hneg : (fun y => -maskDelta n s c y) = maskDelta n s (-c) := by
+          funext y
+          by_cases h : y = s <;> simp [maskDelta,h]
+        simpa [walsh, mask_pair, character, hneg, mul_assoc] using ih s (-c) x
 
 theorem spectrum_zero (n : ℕ) (x : Cube n) : spectrum n (fun _ => 0) x = 1 := by
   simp [spectrum, logSpectrum, walsh_constant]
@@ -281,7 +312,6 @@ theorem spectrum_maskDelta (n : ℕ) (s : Cube n) (c : ℝ) (x : Cube n) :
   rcases character_sign n x s with h | h
   · rw [h]
     simp
-    ring
   · rw [h]
     have hc : (c * 1 - c * (-1)) / 2 = c := by ring
     rw [hc]

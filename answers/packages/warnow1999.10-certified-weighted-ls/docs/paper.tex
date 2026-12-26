@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Quartet certificates for global weighted least-squares trees}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a non-sequential exact search for the global weighted
+least-squares phylogeny with nonnegative edge lengths. A feasible tree
+gives an upper bound. Weighted quartet residuals and a sharp
+combinatorial lower bound on the number of disagreements certify splits
+required in every global optimum. Optimizing the binary refinements
+of the certified backbone takes at most \((2k+1)!!\) fixed-topology
+fits, where \(k\) is the number of uncertified edges of the input
+candidate. A separate near-additive result gives polynomial-time
+recovery of a true tree and its least-squares optimum topology.
+\end{abstract}
+
+\section{Objective}
+
+Warnow~\cite[\S7, manuscript pp.~32--33]{warnow} asks for methods that
+obtain accurate solutions to hard phylogenetic objectives such
+as least squares without sequentially adding taxa. This distinction
+matters when the criterion has an undesirable optimum on some
+restricted taxon sets. We address the weighted least-squares
+objective globally. Recovery of a generating topology is a
+separate assertion with explicit proximity assumptions.
+
+Let \(X\) be the leaf set and \(D\) a complete symmetric
+dissimilarity on at least four leaves. For each unordered
+pair \(p\) take a strictly
+positive weight \(w_p\) and define
+\[
+        \|D-d\|_W^2=\sum_p w_p(D_p-d_p)^2 .
+\]
+A feasible \(d\) is a path-distance vector on a tree with
+nonnegative edge lengths. Zero lengths are allowed. One can always
+work with binary trees, because resolving a polytomy by zero edges
+does not change distances. Day~\cite{day} establishes hardness
+for an ordinary least-squares variant with discretized lengths.
+The fixed-topology fit here is a convex
+quadratic program, soluble in polynomial time for rational input
+\cite{kozlov}. The method below starts from any feasible binary tree
+and lengths. Its score \(R\) bounds the optimum from above.
+
+\section{Weighted exclusion costs for quartets}
+
+For a quartet \(q=\{a,b,c,d\}\), index the three splits by \(i\).
+Each split defines two complementary unordered pairs. Let \(S_i\)
+be the sum of their observed distances, and \(c_i\) the sum of
+the reciprocals of their weights. For a tree displaying split
+\(i\), its fitted pair sums satisfy \(x_j=x_k\) and \(x_i\le x_j\),
+where \(\{i,j,k\}=\{1,2,3\}\). The inequality expresses a
+nonnegative quartet internal length. For fixed fitted sums
+\(x_1,x_2,x_3\), the least weighted loss on the six distances
+when pendant constraints are relaxed is
+\(\sum_i (S_i-x_i)^2/c_i\), by weighted Cauchy--Schwarz
+on the two distances in each sum.
+
+\begin{lemma}\label{lem:loss}
+For split \(i\), put
+\[
+ \mu_{jk}=\frac{S_j/c_j+S_k/c_k}{1/c_j+1/c_k},
+ \qquad
+ \mu=\frac{\sum_h S_h/c_h}{\sum_h1/c_h}.
+\]
+Every tree displaying split \(i\) has loss on these six pairs
+at least
+\[
+ L(q,i)=
+ \begin{cases}
+ (S_j-S_k)^2/(c_j+c_k),&S_i\le\mu_{jk},\\
+ \sum_h (S_h-\mu)^2/c_h,&S_i>\mu_{jk}.
+ \end{cases}
+ \tag{1}\label{eq:loss}
+\]
+This is exact for the relaxed pair-sum problem.
+\end{lemma}
+\begin{proof}
+Without the inequality \(x_i\le x_j\), the minimum on the
+equality plane occurs at \(x_i=S_i\), \(x_j=x_k=\mu_{jk}\).
+If feasible it gives the first expression. Otherwise, the
+minimum on the constrained plane must lie on its boundary:
+an interior optimum would be the same infeasible stationary
+point. The boundary imposes \(x_i=x_j=x_k=\mu\), which gives
+the second expression.
+\end{proof}
+
+Let \(T_0\) be the feasible candidate topology and let \(i_0(q)\)
+be its displayed split. Define
+\[
+             b_q=\min_{i\ne i_0(q)} L(q,i).
+\]
+If an alternative binary topology disagrees with \(T_0\) on
+\(q\), it must spend at least \(b_q\) of its global residual
+on these six pairs. Thus \(b_q>R\) forces the candidate quartet
+in every global optimum. The strict threshold preserves all
+optimal ties.
+
+\section{The number of quartet disagreements when a split is absent}
+
+For an internal edge \(e\) of \(T_0\), write \(A_1,A_2\) for the
+leaf sets in the two incident branches at one endpoint and
+\(B_1,B_2\) for the two at the other. All are nonempty.
+Let \(Q_e\) consist of quartets taking one leaf from each set.
+They all display the \(A\mid B\) pairing, where
+\(A=A_1\cup A_2\), \(B=B_1\cup B_2\).
+
+\begin{theorem}\label{thm:disagree}
+Any binary topology missing split \(A\mid B\) disagrees with
+\(T_0\) on at least
+\[
+   h_e=\min(|A_1|,|A_2|)\min(|B_1|,|B_2|)
+   \tag{2}\label{eq:count}
+\]
+quartets in \(Q_e\). For every four block sizes this bound is
+attained by a topology missing the split.
+\end{theorem}
+\begin{proof}
+The subtrees spanned by \(A\) and \(B\) in the alternative tree
+must meet at some vertex \(v\). Disjoint spans would be separated
+by an edge giving the split. The vertex \(v\) is not a leaf.
+The span of \(A\) is precisely the union of the paths from
+\(A_1\) to \(A_2\). Deleting \(v\) splits the tree into
+components. A pair from \(A_1\times A_2\) goes through \(v\)
+exactly when its endpoints are in different components.
+There is at least one such pair. If \(A_1\) is in a single
+component then some \(A_2\) leaf lies outside it, giving at
+least \(|A_1|\) such pairs. If \(A_1\) meets two or more
+components, every \(A_2\) leaf has at least one partner in a
+different component, giving at least \(|A_2|\). The same
+argument works for \(B_1,B_2\). For each combination of
+these pairs the two paths meet at \(v\), so the intended
+quartet is absent. This proves the lower bound.
+
+For sharpness choose one leaf \(a^*\) from a largest \(A_i\)
+and one \(b^*\) from a largest \(B_i\). At one endpoint of a
+new central edge attach \(b^*\) and a subtree on
+\(A\setminus\{a^*\}\). At the other attach \(a^*\) and a
+subtree on \(B\setminus\{b^*\}\). The two spans meet and this
+tree omits \(A\mid B\). A transversal quartet disagrees exactly
+when it contains both distinguished leaves. If neither is
+chosen, the central edge separates the two sides. If just
+one is chosen, its path meets neither branch of the opposite
+intact subtree. If both are chosen their two within-side
+paths share the central edge. The number containing both
+is exactly \(h_e\).
+\end{proof}
+
+Consequently \(A\mid B\) is certified if fewer than \(h_e\)
+members of \(Q_e\) have \(b_q\le R\). One can also use
+several weak exclusion costs together. Choose nonnegative
+coefficients \(\lambda_q\) for \(q\in Q_e\) such that
+\(\sum_{q\ni p}\lambda_q\le1\) for every pair \(p\). For
+any tree missing the split, the global squared residual is at
+least the sum of the \(h_e\) smallest \(\lambda_q b_q\).
+Indeed the weighted sum of quartet losses charges each pair
+at most once, and at least \(h_e\) of the charged quartets
+have the stated lower bounds. Maximizing this lower bound is
+a linear program using
+\[
+ \sum_{\text{\(h_e\) smallest}} x_q
+ =\max_{z\ge0}\left(h_e z-\sum_q(z-x_q)_+\right)
+ \quad (x_q\ge0).
+\]
+For example, linearize each positive part with a nonnegative
+slack at least \(z-\lambda_qb_q\). A lower bound strictly
+greater than \(R\) also certifies the split. The simpler count
+test may be used independently.
+
+\begin{proposition}\label{prop:gap}
+Let \(R\) be the optimized score on \(T_0\), and let \(\ell_e\)
+be any certified lower bound on the score of a tree missing
+the split of \(e\). Then the global optimum is at least
+\(\min(R,\min_e\ell_e)\).
+\end{proposition}
+\begin{proof}
+A binary competitor either has all of the candidate's splits,
+in which case its best score is \(R\), or misses at least
+one of them and has score at least the associated \(\ell_e\).
+\end{proof}
+For example, the \(h_e\)-th smallest unscaled cost \(b_q\)
+is such a lower bound, since at least \(h_e\) quartets
+disagree and the global residual dominates each local one.
+The lower bound gives an additive gap for the candidate
+even when refinement search is expensive.
+
+\section{Exact search after certification}
+
+\begin{theorem}\label{thm:fpt}
+After applying the count or weighted certificate to every
+internal edge of \(T_0\), let \(k\) be the number left
+uncertified. Contract those \(k\) edges. Every optimum is
+represented by a binary refinement of the resulting tree.
+An exact algorithm uses polynomial preprocessing and at most
+\((2k+1)!!\) fixed-topology weighted least-squares fits.
+It does not require taxon insertion.
+\end{theorem}
+\begin{proof}
+Every optimum displays all retained splits by the certificate.
+The split characterization of tree refinements~\cite{buneman} identifies the
+trees displaying those splits with the binary refinements of
+the contracted tree. Zero edges allow an optimum originally
+described by a polytomy to be included in this set. Optimizing
+the full objective on each refinement therefore preserves the
+global optimum.
+
+A vertex of degree \(d\) in the contracted tree can be
+resolved by choosing a binary tree on its \(d\) incident,
+distinguishable branches. These choices occur independently
+at different vertices. There are \((2d-5)!!\) such binary
+trees. They can be generated by rooting at a distinguished
+incident branch and recursively partitioning the other
+branches into the two root subtrees. This enumerates whole
+resolutions without adding taxa to a starting tree.
+If a contracted component contained \(s\) edges of \(T_0\),
+its degree is \(s+3\), so it contributes \((2s+1)!!\).
+The product is at most \((2k+1)!!\) since the
+component sizes sum to \(k\). The count bound uses at
+most \(O(|X|^5)\) quartet tests before sorting. The optional
+linear programs have polynomial size and rational
+coefficients. Branch lengths are fitted jointly on every
+refinement, even if it resolves several vertices.
+\end{proof}
+
+\section{A polynomial-time regime and its interpretation}
+
+For each observed quartet, choose the index minimizing the
+relaxed loss in Lemma~\ref{lem:loss}. In the event of ties or
+incompatibility one can start the exact search with any fixed
+binary candidate. For a compatible binary system, root at an
+outgroup and use the rooted triples on quartets containing the
+outgroup. These triples determine the rooted topology and can
+be processed in polynomial time using BUILD~\cite{aho}. The
+full quartet system can then be checked against the resulting
+tree. Reattaching the outgroup gives \(T_0\).
+
+\begin{theorem}\label{thm:margin}
+Suppose \(d_*\) is the metric of a binary tree \(T_*\) with all
+internal edge lengths positive. Write \(L_{d_*}(q,i)\) for
+the relaxation in Lemma~\ref{lem:loss} evaluated at \(d_*\)
+with the same weights, and put
+\[
+  \gamma=\min_{q,\,i\ne i_*(q)} \sqrt{L_{d_*}(q,i)} .
+\]
+Then \(\gamma>0\). If \(\|D-d_*\|_W<\gamma/2\), the quartet
+procedure recovers \(T_*\), all of its internal edges pass
+the count certificate, and its fit attains the global
+minimum. The globally optimal binary topology is unique.
+For unit weights, \(\gamma=2\ell_{\min}/\sqrt{3}\), where
+\(\ell_{\min}\) is the shortest internal edge of \(T_*\).
+\end{theorem}
+\begin{proof}
+The square root of the relaxation is the weighted Euclidean
+distance on the six pairs to the closed set defined by the
+quartet pair-sum constraints. Distance to a nonempty closed
+set is \(1\)-Lipschitz by the triangle inequality. Positive
+internal lengths give a positive induced quartet internal
+length, hence \(d_*|_q\) belongs to the true constraint set
+and lies outside each rival set. In particular \(\gamma>0\).
+If \(\epsilon=\|D-d_*\|_W\), the true set is at distance at
+most \(\epsilon\) and each rival set at distance at least
+\(\gamma-\epsilon\), using that the local norm is bounded
+by the global norm. Thus each least-loss quartet is the true
+quartet. The fixed-topology fit gives \(R\le\epsilon^2\).
+Every rival quartet cost is at least
+\((\gamma-\epsilon)^2>\epsilon^2\), so all internal edges
+are certified. These splits determine a unique binary
+topology.
+
+For unit weights each \(c_i=2\). If the induced quartet
+internal length is \(h\), the three sums at \(d_*\) have
+the form \((s,s+2h,s+2h)\), with the true split first.
+In either rival cone the projection in (1) is the
+all-equal weighted mean, giving squared distance
+\(4h^2/3\). The minimum possible \(h\) is \(\ell_{\min}\).
+Every induced quartet path includes an internal edge,
+and any internal edge alone is an induced quartet path
+by choosing one leaf in each of its four incident subtrees.
+\end{proof}
+
+For an exact tree dissimilarity represented by a binary
+candidate with exactly \(k\) zero internal edges, one can
+take \(R=0\). Every positive edge has strictly positive
+rival costs for all its transversals. Every zero edge has
+zero rival costs there. The algorithm therefore retains
+exactly the positive internal splits. At general input the
+certificates compare the full objective to a feasible upper
+bound and make no model assumptions. A generating tree
+can be identified via Theorem~\ref{thm:margin} only when
+an appropriate proximity condition holds. For fixed
+positive weights, a sequence of distance estimates
+converging in probability to \(d_*\) satisfies that condition
+with probability tending to one. The runtime need not be
+polynomial on arbitrary input.
+
+\section{Relation to earlier work}
+
+Mihaescu and Pachter~\cite{mihaescu} analyze weighted
+least-squares branch estimates on fixed topologies.
+Davidson and Sullivant~\cite[\S4.1]{davidson} analyze
+ordinary least-squares geometry near a polytomy. Bryant
+\cite[Theorem 3 and \S5]{bryant} gives a least-squares
+supertree algorithm that optimizes over a prescribed
+set of agreement supertrees. Abu Safia~\cite[\S1.7.2,
+pp.~19--20]{abusafia} describes exact least-squares branch
+and bound using sequential taxon addition. Atteson's
+safety radius~\cite{atteson} gives topology recovery for
+neighbor joining in the maximum norm. Here the retained splits
+are found from the data and the upper bound, with a
+certificate that they occur in every optimum over the
+unconstrained topology space. The same method accepts
+an initial candidate built under any model, although
+certificate strength depends on its splits and fitted
+residual. Maximum parsimony and accuracy under broad
+departures from a tree metric remain separate parts of
+Warnow's question. Near-perfect phylogeny algorithms
+already provide non-sequential parsimony guarantees for
+some models~\cite{fernandez}.
+
+\paragraph{Credits.} Tandy Warnow posed the research question.
+The-Anh Vu-Le directed this work. OpenAI Codex (GPT-6.2)
+assisted with the mathematical draft, exact small-instance
+checks, and draft Lean statements.
+
+\begin{thebibliography}{10}
+\bibitem{warnow} T. Warnow.
+Some combinatorial optimization problems in phylogenetics.
+In \emph{Graph Theory and Combinatorial Biology},
+Bolyai Society Mathematical Studies 7, pp.~363--413,
+J\'anos Bolyai Mathematical Society, 1999.
+\href{https://experts.illinois.edu/en/publications/some-combinatorial-optimization-problems-in-phylogenetics}
+{Publication record}.
+\bibitem{day} W. H. E. Day.
+Computational complexity of inferring phylogenies from
+dissimilarity matrices. \emph{Bulletin of Mathematical
+Biology} 49, 461--467, 1987.
+\href{https://doi.org/10.1007/BF02458863}{DOI}.
+\bibitem{kozlov} M. K. Kozlov, S. P. Tarasov,
+and L. G. Khachiyan.
+The polynomial solvability of convex quadratic programming.
+\emph{USSR Computational Mathematics and Mathematical
+Physics} 20(5), 223--228, 1980.
+\href{https://doi.org/10.1016/0041-5553(80)90098-1}{DOI}.
+\bibitem{buneman} P. Buneman.
+The recovery of trees from measures of dissimilarity.
+In \emph{Mathematics in the Archaeological and Historical
+Sciences}, pp.~387--395, Edinburgh University Press, 1971.
+\href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Publication record}.
+\bibitem{aho} A. V. Aho, Y. Sagiv, T. G. Szymanski,
+and J. D. Ullman.
+Inferring a tree from lowest common ancestors with an
+application to the optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10(3), 405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{DOI}.
+\bibitem{mihaescu} R. Mihaescu and L. Pachter.
+Combinatorics of least squares trees.
+\emph{Proceedings of the National Academy of Sciences}
+105(36), 13206--13211, 2008.
+\href{https://doi.org/10.1073/pnas.0802089105}{DOI}.
+\bibitem{davidson} R. Davidson and S. Sullivant.
+Distance-based phylogenetic methods around a polytomy.
+\emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 11(2), 325--335, 2014.
+\href{https://arxiv.org/abs/1307.5908}{Preprint}.
+\bibitem{bryant} D. Bryant.
+Optimal agreement supertrees.
+In \emph{Bioconsensus}, DIMACS Series in Discrete Mathematics
+and Theoretical Computer Science 61, 159--169, 2003.
+\href{https://www.maths.otago.ac.nz/~dbryant/Papers/01AgreeSuper.pdf}{Author copy}.
+\bibitem{abusafia} A. Abu Safia.
+Phylogenetic inference by generalized least squares:
+Computational aspects. M.Sc. thesis, McGill University, 2005.
+\href{https://www.collectionscanada.gc.ca/obj/thesescanada/vol2/QMM/TC-QMM-97881.pdf}{Thesis}.
+\bibitem{atteson} K. Atteson.
+The performance of neighbor-joining methods of phylogenetic
+reconstruction. \emph{Algorithmica} 25, 251--278, 1999.
+\href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{fernandez} D. Fern\'andez-Baca and J. Lagergren.
+A polynomial-time algorithm for near-perfect phylogeny.
+\emph{SIAM Journal on Computing} 32(5), 1115--1127, 2003.
+\href{https://doi.org/10.1137/S0097539799350839}{DOI}.
+\end{thebibliography}
+\end{document}

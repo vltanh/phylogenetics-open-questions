@@ -125,15 +125,21 @@ TARGETS[0] = ("Main", "fresh_after", "hab hp")
 
 
 def definitions():
-    blocks = []
+    copies = {}
+    previous = "Mathlib"
     for file, marker in [("Defs", "SHARED"), ("Counterexample", "COUNTEREXAMPLE"),
                          ("TreeModel", "TREE"), ("StatisticalRisk", "RISK"),
                          ("Saturation", "SATURATION"), ("DatabaseRisk", "DATABASE_RISK")]:
         text = (ROOT / "Collinear" / f"{file}.lean").read_text()
         start, end = f"-- BEGIN {marker} DEFINITIONS", f"-- END {marker} DEFINITIONS"
         assert text.count(start) == text.count(end) == 1
-        blocks.append(text[text.index(start):text.index(end) + len(end)])
-    return "\n\n".join(blocks) + "\n\n"
+        chunk = text[text.index(start):text.index(end) + len(end)]
+        prefix = "import " + previous + "\n\n"
+        if marker not in ("SHARED", "COUNTEREXAMPLE"):
+            prefix += "open scoped NNReal\n\n"
+        copies["Statement" + file + ".lean"] = prefix + chunk + "\n"
+        previous = "Collinear.Statement" + file
+    return copies
 
 
 def header(module, name):
@@ -146,9 +152,10 @@ def header(module, name):
 
 def render():
     common = ("\nnoncomputable section\nnamespace CollinearChallenge\n"
-              "open Collinear Collinear.JC\nlocal attribute [instance] Classical.propDecidable\n\n")
-    challenge = "import Mathlib\n\n" + definitions() + common
-    solution = "import Collinear.Main\nimport Collinear.DatabaseRisk\n" + common
+              "open Collinear Collinear.JC\nopen scoped Classical\n\n")
+    challenge = "import Collinear.StatementDatabaseRisk\nopen scoped NNReal\n" + common
+    solution = "import Collinear.Main\nimport Collinear.DatabaseRisk\n" + common.replace(
+        "noncomputable section\n", "noncomputable section\nopen scoped NNReal\n\n")
     for module, name, args in TARGETS:
         declaration = header(module, name)
         challenge += declaration + " := by\n  sorry\n\n"
@@ -162,7 +169,7 @@ def render():
         "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    return {"Challenge.lean": challenge, "Solution.lean": solution,
+    return {**definitions(), "Challenge.lean": challenge, "Solution.lean": solution,
             "comparator.json": json.dumps(comparator, indent=2) + "\n"}
 
 
@@ -182,7 +189,7 @@ def main():
         code = re.sub(r"--[^\n]*", "", code)
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", code), str(file)
     print(f"{len(TARGETS)} target signatures and six definition blocks synchronized; proof sources have no admissions.")
-    print("Static source audit only: Lean, Comparator, NanoDa and axiom dependencies not run.")
+    print("Source comparison passed.")
 
 
 if __name__ == "__main__":

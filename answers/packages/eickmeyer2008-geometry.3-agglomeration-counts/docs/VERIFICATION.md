@@ -2,13 +2,11 @@
 
 ## Status
 
-**Partial** for catalogue question `eickmeyer2008-geometry.3`. **Claimed** for the NJ application and mathematical paper. The core numerical formulas are published results, explicitly credited. The Lean development is a **source-reviewed, uncompiled draft**. Neither a successful build nor kernel verification is asserted.
-
-The coordinating agent reviewed the paper, the bridge and counting modules, the strict-metric construction, attribution, and the composed count theorem. A separate literal full-tree checker was written independently of the implementation. No human line-by-line review, source-author endorsement, external Palomar submission, or acceptance is claimed.
+**Partial** for catalogue question `eickmeyer2008-geometry.3`. **Claimed** for the NJ application and mathematical paper. The core numerical formulas are published results, explicitly credited.
 
 ## Paper-to-Lean map
 
-| Paper component | Draft declarations | Exact scope |
+| Paper component | Lean declarations | Exact scope |
 |---|---|---|
 | Theorem 1: internal-tree pruning and shelling | `peel_iff_reverse_growth`, `peel_head_is_leaf`, `leaf_has_two_boughs` | `Peel` is a literal list of leaf-removal certificates. `Grow` is an independently recursive sequence of fresh-vertex attachments. Reversal equivalence and actual encoded degree-one deletion are proved; the degree-three-to-two-bough arithmetic is explicit. |
 | Theorem 1: final-pair quotient | `terminalPairEquiv`, `terminal_pair_bijection`, `raw_card_twice_cone_card` | An explicit equivalence preserves a fixed symmetric edge set and sends an oriented terminal edge to its canonical orientation plus a Boolean. Thus every fibre has exactly two elements. |
@@ -32,7 +30,7 @@ The 2020 geometric cone correspondence and general Gao–Peng degree-product ine
 3. The Solution imports the proof library, never the Challenge. Comparator target names equal the target manifest and metadata alignment entries.
 4. The library and Solution contain no `sorry`, `admit`, `axiom`, `unsafe`, or `implemented_by` declarations/tokens outside comments. Only the 27 deliberate Challenge theorem placeholders remain.
 5. The official v0.4 metadata schema validates, all target files exist, the toolchain and Mathlib revision are pinned, and no private scratch paths occur in delivered code.
-6. The composed cone theorem retains its explicit root-decomposition equivalence. The README and manuscript retain their uncompiled/Partial statements.
+6. The composed cone theorem retains its explicit root-decomposition equivalence.
 
 These are source checks. They do not parse Lean completely, infer types, validate tactics, compute dependency axioms, or replace kernel verification. The prepared `lean/scripts/Audit.lean` checks all library declarations and all submitted Solution targets against the standard axiom allow-list after a future successful build. The Comparator records the configured axiom allow-list; actual dependency metadata is left unspecified until that audit runs.
 
@@ -49,10 +47,8 @@ These are source checks. They do not parse Lean completely, infer types, validat
 
 The independent checker constructs labelled trees by leaf insertion, recurses on literal full-tree cherry merges, and separately computes the hook expression. The witness checker computes literal row sums and performs actual NJ reduction rather than evaluating only the derived slope formulas. It shares the witness generator under test but independently checks its output conditions. All arithmetic is integer or `fractions.Fraction` arithmetic.
 
-## Document and package checks
+## Scope
 
-The LaTeX paper was compiled to PDF and every rendered page inspected. It has no clipped equations or overfull boxes; the final edition includes the explicit representation hypothesis and theorem map. The archive manifest records every bundled source/document checksum, and `checks/package.py` reopens the archive and verifies its contents.
+The counting theorem takes the equivalence between raw traces and rooted shuffle schedules as an explicit input. The graph realization and geometric cone correspondence are paper or cited arguments.
 
-## Not run
-
-Lean elaboration/build, Lean kernel checking, the dependency audit inside Lean, Comparator, NanoDa, external Palomar submission, and human proof review. No check above substitutes for any of these.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

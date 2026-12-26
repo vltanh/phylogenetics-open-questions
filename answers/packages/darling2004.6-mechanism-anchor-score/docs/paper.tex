@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\begin{document}
+\title{Mechanism-conditioned pairwise anchor scoring for single rearrangements}
+\author{OpenAI Codex\thanks{AI-assisted draft for the Phylogenetic Open Questions catalogue. Aaron Darling, Bob Mau, Frederick Blattner and Nicole Perna posed the question. Project direction by The-Anh Vu-Le.}}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+We give exact pairwise anchor scoring for one of several
+candidate signed rearrangement templates. Within a template, a
+sweep computes both the best chain and the sum over all compatible
+chains in \(O(A\log(A+1))\) arithmetic operations for \(A\)
+anchors. Endpoint cells account for every possible cut with at
+most three breakpoints, with exact multiplicities under uniform
+cut weights. In a rigid coordinate model, reversed anchors
+determine an inversion's center but may leave its length
+ambiguous. For a direct block swap, the two possible choices
+of moved block induce the same map even with complete anchoring.
+\end{abstract}
+
+\section{Question and model}
+
+Darling et al.~\cite{mauve}, Discussion p.~1402, ask for an
+anchor-based score that can distinguish a nearby rearrangement
+from alternatives including a symmetric inversion or a
+long-range move. Their Methods pp.~1396--1397 filter
+nonoverlapping multi-MUMs, partition into locally collinear
+blocks (LCBs) and greedily remove low-weight blocks.
+Shuffle-LAGAN~\cite{slagan}, which they discuss, has distinct
+inversion and translocation gap penalties with locality
+terms. ProgressiveMauve~\cite{progressive}, Eq.~(3),
+subtracts a per-pair LCB penalty while optimizing anchoring.
+Darling, Mikl\'os and Ragan~\cite{badger} reconstruct histories
+of inversions on already chosen Mauve alignment blocks.
+Baudet et al.~\cite{baudet} weight reversals by size and
+symmetry on fixed signed permutations. We treat anchor
+selection jointly with the choice of one event template
+and allow separate scores or prior masses for the event classes.
+
+An anchor \(i\) has half-open source and target intervals
+\([x_i,x_i')\) and \([y_i,y_i')\) of equal positive length, a
+relative orientation \(\sigma_i\in\{-1,1\}\), and an additive
+score \(s_i\). The input may include competing or overlapping
+candidates. The selected set will be nonoverlapping in both
+genomes. We work on a fixed linearization of each coordinate
+axis and use content-preserving examples. A template on a source
+of length \(N\) cuts it into adjacent pieces, then permutes
+or reverses the pieces. Each piece is used once. Empty outer
+pieces are permitted. Relevant examples are the identity, an
+inversion of the middle of three pieces, and a swap of the
+middle two of four pieces with at most one of them reversed.
+These are pairwise models for one structural event.
+
+For a template \(T\), discard an anchor if its source
+interval crosses an interior cut or has the wrong orientation
+for its containing piece. Transform all remaining source
+intervals by the template, writing \([u_i,u_i')\) for the
+result. A chain is a set of eligible anchors in which each
+consecutive pair satisfies
+\[
+ u_i'\le u_j,\qquad y_i'\le y_j.
+\]
+The transformed source defines order and orientation. Target
+coordinates need not equal the transformed source exactly for
+this chain criterion, so length variation between anchored
+segments can be tolerated. The rigid coordinate diagnostics
+below use exact positional agreement.
+
+\section{Score and cut cells}
+
+The per-template recurrence is a case of sparse fragment
+chaining by a plane sweep, as in Eppstein et al.~\cite{eppstein}.
+Here the sweep works on coordinates reordered by the template
+and carries product sums as well as a maximum.
+
+A template can have a cost \(c_T\), giving the joint
+maximum score \(\max_{T,C}\{\sum_{i\in C}s_i-c_T\}\).
+For example a short-inversion class can penalize length and an
+axis-symmetric class can penalize the distance of its center
+from a supplied landmark. Other annotation evidence can enter
+template weights explicitly. The inversion orientation by itself
+supplies no molecular mechanism label.
+
+There is also a finite conditional model assigning a template
+and a feasible chain unnormalized mass
+\(\pi_T\prod_{i\in C}v_i\), where \(v_i\ge0\) and \(\pi_T\ge0\)
+are supplied weights. This defines a conditional score over the
+given anchors and hypotheses after normalization. Mechanism
+mass is the sum over its templates and chains, so uncertainties
+about retained anchors and cuts can both be carried forward.
+
+\begin{theorem}[Exact template scoring]\label{thm:chain}
+For each supplied template, the maximum additive chain score,
+a traceback witness, and the sum \(Z_T\) of all chain factor
+products are computable in \(O(A\log(A+1))\) arithmetic and
+comparison operations and \(O(A)\) storage for \(A\) anchors
+and a bounded number of pieces. The empty chain is allowed.
+\end{theorem}
+\begin{proof}
+Use an event sweep in the transformed source coordinate,
+processing ends before starts at a tie. At each start of \(i\),
+query data from all previous ends whose target end is at most
+\(y_i\). The returned aggregates are a maximum \(m\) of
+predecessor chain scores (including a zero option) and a sum
+\(b\) of predecessor chain products. Store \(m+s_i\) and a
+predecessor attaining it, and store \(v_i(1+b)\).
+The recurrence enumerates the empty predecessor and every
+compatible last anchor. Every nonempty chain is counted once
+by its last anchor. At the end event for \(i\) insert its
+score and product at target key \(y_i'\). A prefix-maximum
+and prefix-sum tree over sorted target end coordinates
+implements both updates and queries in logarithmic time.
+The final maximum also compares with zero, and \(Z_T\) is
+one plus the sum of the last-anchor masses.
+\end{proof}
+
+\begin{theorem}[Endpoint cells]\label{thm:cells}
+Partition the possible integer cuts \(\{0,\dots,N\}\) into
+singletons at source anchor endpoints and at \(0,N\), and
+the nonempty integer gaps between them. With a fixed piece
+ordering and orientations, every strictly increasing cut
+tuple in the same tuple of cells has the same sets of
+compatible anchors. If cell \(I\) is used \(m_I\) times,
+its contribution to the number of cut tuples is
+\(\binom{|I|}{m_I}\). Thus for at most three breaks, all
+cut tuples can be scored using \(O((A+1)^3)\) representative
+sweeps, independently of the chromosome length.
+\end{theorem}
+\begin{proof}
+Inside one cell each cut has the same comparisons with
+every source endpoint. Anchor containment in an oriented
+piece is thus fixed. Inside a piece, transformations
+preserve the order and nonoverlap relations, or reverse their
+order together. Between pieces, precedence is fixed by
+the template's permutation. Both anchor eligibility and
+the pairwise chain tests are therefore constant.
+For a cell repeated \(m_I\) times, choose \(m_I\) distinct
+cuts and place them in increasing order. Choices from
+separate cells multiply. The number of cells is linear
+in \(A+1\); selecting the least \(m_I\) cuts in each chosen
+cell gives one representative whenever the multiplicity is
+nonzero.
+\end{proof}
+
+With a uniform prior conditional on each template class, the
+sum-product contribution of a cell is its multiplicity times
+the representative mass, divided by the total number of cut
+tuples in that class. For another prior, multiply by the
+total supplied prior mass in the cell. For maximum scoring
+with coordinate-dependent costs, subtract the minimum such
+cost in each cell and retain a minimizing cut as witness.
+The dependence on coordinates for these operations is in
+the cell-mass or minimum-cost calculation.
+
+\begin{proposition}[What chain data distinguish]\label{prop:distinguish}
+For a fixed anchor list, two templates have the same
+maximum chain score for all choices of anchor scores, or
+the same chain mass for all choices of nonnegative factors,
+exactly when they agree on eligible single anchors and
+compatible pairs.
+\end{proposition}
+\begin{proof}
+Target intervals have positive length. Among pairwise
+compatible anchors their nonoverlapping target intervals
+give a unique order. Their transformed source intervals
+follow that same order and are nonoverlapping whenever all
+pair compatibilities hold. Thus eligible singles and pairs
+determine all chains. If a singleton is allowed only by
+one template, give only it a positive score or factor.
+If eligibility agrees but a pair differs, give the two
+members of that pair unit scores or factors and the others
+zero. The maximum then differs by one. The mass includes
+the two singles and the empty chain in both templates,
+and the joint pair in exactly one.
+\end{proof}
+
+\section{Exact coordinates and identification}
+
+Assume equal-length genomes with exact coordinates after
+one content-preserving event, no indels or shifts beyond
+that event, and a selected set of anchors each contained
+in a transformed piece. Coordinates are measured after
+fixing the origin of the linearization.
+
+\begin{theorem}[Inversion cuts]\label{thm:inv}
+If some anchors are reversed, all of them must have the
+same \(s=x_i+y_i'\) to fit an inversion. Let \([L,R)\)
+be their source hull. Every forward anchor must have
+unchanged coordinates and lie wholly to one side of the
+hull. Let \(P\) be the largest end of the left forward
+anchors or 0, and \(Q\) the least start of the right
+forward anchors or \(N\). The complete set of fits
+consists of the cuts \((a,s-a)\) satisfying
+\[
+ \max(P,s-Q)\le a\le \min(L,s-R).
+\]
+The inversion center is \(s/2\) and its possible lengths
+are the values \(s-2a\) at these integer cuts.
+\end{theorem}
+\begin{proof}
+Inverting \([a,b)\) sends an interior interval
+\([x_i,x_i')\) to \([a+b-x_i',a+b-x_i)\). Its orientation
+changes. Because the paired intervals have equal length,
+knowing \(a+b=x_i+y_i'\) determines both target
+endpoints. All reversed anchors fit exactly when the sum
+agrees and the inversion contains the hull. Forward anchors
+must be outside \([a,b)\), where coordinates are unchanged.
+Since the inversion contains the hull, the constraints for
+the forward anchors are precisely \(P\le a\) and \(b\le Q\),
+with the preliminary compatibility tests in the statement.
+Set \(b=s-a\) to obtain the interval. Since \(L<R\), every
+such pair has \(a<b\).
+\end{proof}
+
+The bound gives a linear scan for consistency. For instance,
+a reversed anchor at \([9,11)\) mapping to \([9,11)\) and
+unchanged flanks \([0,2)\) and \([18,20)\) give center 10
+and lengths 2, 4, up to 16. Even with coordinates, selecting
+an inversion class by a length threshold can be ambiguous.
+Symmetry relative to a known center is fixed throughout
+this set of fits.
+
+\begin{theorem}[Direct-swap fits]\label{thm:swap}
+For a swap of adjacent source blocks of lengths
+\(\alpha,\beta>0\) on \([a,a+\alpha+\beta)\), all
+anchors are forward. If both nonzero displacement directions
+are observed, the displacement of every rightward anchor
+must be \(+\beta\) and of every leftward anchor \(-\alpha\).
+The starts \(a\) are exactly those for which rightward
+source intervals lie in \([a,a+\alpha)\), leftward
+intervals lie in \([a+\alpha,a+\alpha+\beta)\), and
+unchanged intervals are outside the entire swapped span.
+These constraints yield one interval of starts or no fit,
+computable in linear time.
+\end{theorem}
+\begin{proof}
+The swap moves the first block right by the length of
+the second, the second left by the length of the first,
+and leaves all exterior coordinates unchanged. These are
+necessary and sufficient conditions under exact coordinates.
+Each nonzero anchor yields two bounds by requiring its
+source interval to lie inside the designated block.
+An unchanged anchor intersecting the hull of the displaced
+anchors invalidates the fit. One to the left adds a
+lower bound on \(a\) at its end, and one to the right adds
+an upper bound at its start minus \(\alpha+\beta\).
+Intersect with \([0,N-\alpha-\beta]\).
+\end{proof}
+
+The same direct swap can be described as moving the left
+block to the right or moving the right block to the left.
+Their coordinate and orientation maps agree for every
+position. If the lengths differ, the two recorded movement
+distances differ. Even complete anchoring leaves the choice
+of moved block unidentified. For observations with a common
+conditional law given the coordinate map, posterior odds
+between these two hypotheses equal their prior odds. Evidence
+outside that observation model can affect the inference.
+
+\paragraph{Checks and scope.}
+The prototype compares 4,790 template scores with direct
+enumeration of candidate subsets and checks exact cut-cell
+multiplicities, chain witnesses and weighted means. It compares
+complete feasible cut sets with literal rigid maps on 360
+inversion and 272 swap inputs. Those tests use synthetic
+coordinate data. The study models a single pairwise event.
+Native progressiveMauve integration, calibrated mechanism
+priors, complex histories and empirical classification of
+mechanisms require further work.
+
+\begin{thebibliography}{9}
+\bibitem{mauve} A. Darling, B. Mau, F. Blattner and N. Perna.
+Mauve: Multiple alignment of conserved genomic sequence with
+rearrangements. \emph{Genome Res.} 14:1394--1403, 2004.
+DOI \href{https://doi.org/10.1101/gr.2289704}{10.1101/gr.2289704}.
+\bibitem{slagan} M. Brudno et al. Glocal alignment: Finding
+rearrangements during alignment. \emph{Bioinformatics} 19
+(Suppl.~1):i54--i62, 2003.
+DOI \href{https://doi.org/10.1093/bioinformatics/btg1005}{10.1093/bioinformatics/btg1005}.
+\bibitem{progressive} A. Darling, B. Mau and N. Perna.
+progressiveMauve: Multiple genome alignment with gene gain, loss
+and rearrangement. \emph{PLoS ONE} 5:e11147, 2010.
+DOI \href{https://doi.org/10.1371/journal.pone.0011147}{10.1371/journal.pone.0011147}.
+\bibitem{badger} A. Darling, I. Mikl\'os and M. Ragan.
+Dynamics of genome rearrangement in bacterial populations.
+\emph{PLoS Genet.} 4:e1000128, 2008.
+DOI \href{https://doi.org/10.1371/journal.pgen.1000128}{10.1371/journal.pgen.1000128}.
+\bibitem{baudet} C. Baudet et al. Sorting by weighted inversions
+considering length and symmetry.
+\emph{BMC Bioinformatics} 16(Suppl.~19):S3, 2015.
+DOI \href{https://doi.org/10.1186/1471-2105-16-S19-S3}{10.1186/1471-2105-16-S19-S3}.
+\bibitem{eppstein} D. Eppstein, Z. Galil, R. Giancarlo and
+G. F. Italiano. Sparse dynamic programming I: Linear cost functions.
+\emph{J. ACM} 39:519--545, 1992.
+DOI \href{https://doi.org/10.1145/146637.146650}{10.1145/146637.146650}.
+\end{thebibliography}
+\end{document}

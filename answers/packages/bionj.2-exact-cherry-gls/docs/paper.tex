@@ -1,0 +1,347 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Quadratic-time branch-length GLS by BIONJ-style cherry reduction}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We fit all edge lengths on a fixed unrooted binary topology under
+a covariance model whose pair-to-pair entry is a product over the
+shared edges minus one. Each reduction estimates the difference of
+the two cherry limbs by rooted inverse-variance pruning. A
+minimum-variance average reduces the distance matrix while preserving
+the product covariance family. The resulting recursion gives the exact
+unconstrained generalized least-squares fit and all marginal variances
+in quadratic time. The model is the asymptotic covariance of
+corrected binary symmetric distances. Its first-order limit is
+Gascuel's BIONJ covariance, under which all linear unbiased length
+fits coincide on model-generated data.
+\end{abstract}
+
+\section{The branch-length question}
+
+BIONJ chooses a minimum-variance weighted distance reduction and uses
+NJ's branch-length estimate \cite[pp.~686--688, equations (2), (5),
+(7), (9)]{gascuel}. On p.~694 Gascuel asks for length estimates more
+consistent with this approach. We use BIONJ or another method to
+supply the topology and fit the lengths on that fixed tree. In the
+covariance family used here the same reduction minimizes the variance
+of each merged distance. A quartet gives a strict improvement over
+the original limb estimate.
+
+Bulmer \cite[section on covariances]{bulmer} and Susko
+\cite[equations (2)--(4)]{susko} develop covariance-based GLS on fixed
+trees. Bryant and Waddell \cite[section on GLS]{bryant} give a
+general algorithm taking fourth-order time when the inverse covariance
+is supplied. Mihaescu and Pachter \cite[Theorem 2]{mihaescu} give fast
+combinatorial formulas for multiplicatively weighted diagonal
+covariances. Gilks, Nye and Liò \cite[Sections 2.4--2.8]{gilks}
+use staged GLS with additive noise and distortion in rooted time and
+divergence trees. The recursion here acts on full shared-path
+covariance in an unrooted model. Its rooted subroutine uses the
+inverse-variance operations of Felsenstein \cite[pp.~8--10]{contrast}.
+Aliatimis et al.\ \cite[Appendix B]{aliatimis} analyze overlap
+covariances of JC69 mismatch distances on a gene tree and apply them
+to multi-locus species-tree inference.
+
+\section{Shared-path covariance and the first-order limit}
+
+Let \(T\) be a fixed unrooted binary tree with \(n\ge3\) labelled
+leaves. An index \(P\) represents one unordered leaf pair and denotes
+its edge path. Write \(A_{Pe}=\mathbf1\{e\in P\}\).
+For branch lengths \(\ell\) the mean of the distance vector \(Y\)
+in the working linear model is \(A\ell\). The columns of \(A\) are
+linearly independent. A pendant edge is recovered from a three-leaf
+contrast using leaves in the two other branches at its attachment.
+An internal edge is recovered from
+\((d_{ac}+d_{bd}-d_{ab}-d_{cd})/2\), with \(a,b\) in the
+two branches at one endpoint and \(c,d\) in the two at the other.
+
+Take fixed multipliers \(\rho_e>1\) and write \(q_e=\rho_e-1\).
+Ignoring a positive common scale, the covariance is
+\[
+ C_{PQ}=\prod_{e\in P\cap Q}\rho_e-1 .
+ \tag{1}
+\]
+Expanding the product shows that \(C\) is a sum of positive rank-one
+matrices, one for each nonempty edge subset \(B\), with coefficient
+\(\prod_{e\in B}q_e\) and pair vector \(\mathbf1\{B\subseteq P\}\).
+The subset consisting of a pair's two pendant edges contributes only
+to that pair's diagonal, with a positive coefficient. Thus \(C\) is
+strictly positive definite. The identity follows also by using
+independent mean-zero variables \(Z_e\) of variance \(q_e\).
+The variables \(\prod_{e\in P}(1+Z_e)-1\) have covariance (1).
+We use this representation in the reductions below. The estimator
+needs only the stated first and second moments.
+
+For binary symmetric evolution, let \(s\) independent sites
+evolve with independent edge signs \(B_e\) of mean
+\(\theta_e=\exp(-2\ell_e)>0\), with every true length positive
+and finite. The product of leaf states of a pair is
+\(H_P=\prod_{e\in P} B_e\), with mean
+\(\mu_P=\prod_{e\in P}\theta_e\). The covariance of \(H_P,H_Q\)
+is \(\mu_P\mu_Q(\prod_{e\in P\cap Q}\theta_e^{-2}-1)\),
+since multiplication cancels the common signs. Applying the
+multivariate delta method to \(-\tfrac12\log\bar H_P\), the
+centered corrected distance vector scaled by \(\sqrt{s}\)
+converges in law to a normal with covariance \(C/4\), where
+\(\rho_e=\exp(4\ell_e)\) in (1). This calculation uses corrected
+observations from the same alignment with complete pair data.
+
+For JC69, any one nontrivial binary group character follows the same
+argument with log scale \(3/4\) and multiplier
+\(\exp(8\ell_e/3)\). This includes recoding four letters as two
+classes of two. The usual JC69 distance uses the average of all
+three nontrivial characters. Two equal characters cancel on overlap
+while two distinct characters multiply to a third. Its covariance
+scale, with \(x=d(P\cap Q)\), is
+\[
+ \frac{9}{16s}\left(\frac13 e^{8x/3}+\frac23 e^{4x/3}-1\right).
+\]
+This is a mixture of two product kernels. The recursion below
+takes one such kernel.
+
+In the binary case \(C_{PQ}/(4s)=d(P\cap Q)/s+
+O(d(P\cap Q)^2/s)\) at small lengths. The same first-order
+coefficient arises from the full JC69 formula. This is Gascuel's
+equation (7). If taken as exact, the first-order covariance equals
+\(A\operatorname{diag}(\ell_e/s)A^t\). Every matrix \(L\) with
+\(LA=I\) then has the same covariance
+\(\operatorname{diag}(\ell_e/s)\). All such estimates agree almost
+surely on data generated by that exact mean and covariance.
+Their difference has zero mean and zero covariance. Higher-order
+overlap terms distinguish unbiased linear estimators.
+
+\section{One reduction}
+
+Take a cherry \(i,j\) with center \(u\) and stem \(e\) joining
+\(u\) to the rest of the tree. Denote the two limb multipliers by
+\(1+q_i\) and \(1+q_j\), and their mean lengths by
+\(\ell_i,\ell_j\). Let \(k\) range over the remaining leaves.
+Set
+\[
+ a=\frac{q_j}{q_i+q_j},\qquad
+ \eta=\frac{q_iq_j}{q_i+q_j},\qquad
+ S=Y_{ij},\quad D_k=Y_{ik}-Y_{jk},\quad
+ M_k=aY_{ik}+(1-a)Y_{jk}.
+ \tag{2}
+\]
+Keep the pairs not involving \(i,j\). The linear map from the
+original distances to \(S,D,M\) and the other pairs is invertible.
+The mean of \(S\) is \(s_0=\ell_i+\ell_j\).
+Every \(D_k\) has mean \(d_0=\ell_i-\ell_j\).
+The remaining vector \(R\) of the \(M_k\) and untouched pairs
+has the usual path means on the reduced tree whose leaf \(u\)
+has stem length \(t=\ell_e+a\ell_i+(1-a)\ell_j\).
+The reduced lengths, together with \(s_0,d_0\), are an invertible
+reparameterization of the original lengths.
+
+For covariance calculations, put
+\(Q_k=\prod_{f\in u\to k}(1+Z_f)\). Then the centered
+versions of \(D_k,M_k,S\) have the representations
+\[
+ (Z_i-Z_j)Q_k,\qquad (1+U)Q_k-1,\qquad
+ Z_i+Z_j+Z_iZ_j,
+ \quad U=aZ_i+(1-a)Z_j,
+\]
+where \(Z_i,Z_j\) are independent of the variables on the remaining
+edges. The weight \(a\) minimizes \(a^2q_i+(1-a)^2q_j\), giving
+\(\operatorname{Var}U=\eta\). It minimizes the variance of each
+\(M_k\), which equals \((1+\operatorname{Var}U)E[Q_k^2]-1\).
+The weight gives \(\operatorname{Cov}(Z_i-Z_j,U)=0\).
+At first order it agrees with the oracle form of BIONJ's
+equation (9), with pendant variances proportional to true lengths.
+
+The vector \(R\) again has covariance (1), with reduced stem
+multiplier \(\rho'_e=\rho_e(1+\eta)\). The independent factor
+\(1+U\) affects precisely the new leaf's paths and combines
+with the old stem. Root the remaining tree at \(u\) and let
+\(K_{kl}=\prod_{f\in (u\to k)\cap(u\to l)}\rho_f\).
+The other covariances are
+\begin{align*}
+ \operatorname{Cov}(D_k,D_l)&=(q_i+q_j)K_{kl},&
+ \operatorname{Var}S&=q_i+q_j+q_iq_j,\\
+ \operatorname{Cov}(S,D_k)&=q_i-q_j,&
+ \operatorname{Cov}(S,M_k)&=2\eta,\\
+ \operatorname{Cov}(D_k,R)&=0,&
+ \operatorname{Cov}(S,Y_{kl})&=0\quad(k,l\ne i,j).
+\end{align*}
+These identities use independence in the centered representations.
+For example \(E[Q_kQ_l]=K_{kl}\) and
+\(E[(Z_i+Z_j+Z_iZ_j)U]=aq_i+(1-a)q_j=2\eta\).
+
+\begin{lemma}\label{lem:block}
+The joint GLS fit for the transformed mean parameters is the separate
+fit of each of the three vectors \(S,D,R\) using its own covariance.
+\end{lemma}
+\begin{proof}
+The joint design is \(X=\operatorname{diag}(1,\mathbf1,A')\),
+where \(A'\) is the reduced design. The cross-covariance row
+of \(S\) with \(D\) is a constant times \(\mathbf1^t\).
+The cross row with \(R\) is a constant times the new stem's column
+of \(A'\), transposed. The cross terms of \(D,R\) vanish.
+The difference between the full covariance and its block-diagonal
+part is consequently \(XBX^t\) for a fixed symmetric \(B\).
+An unbiased linear estimator with coefficient matrix \(F\)
+satisfies \(FX=I\), so this term contributes exactly \(B\)
+to its covariance. With the block-diagonal covariance,
+GLS separates and is the unique best linear unbiased estimator.
+The full model has the same unique minimizer by the constant
+difference.
+\end{proof}
+
+\section{Pruning and reconstruction}
+
+The covariance \(K\) has a shared-root representation. Give the
+root \(u\) an independent increment of variance one and on each
+directed edge \(v\to w\) assign variance \(p(w)-p(v)>0\),
+where \(p(v)=\prod_{f\in u\to v}\rho_f\). Along each shared
+path the variances telescope to \(K_{kl}\). For the common-mean
+BLUE of the contrast vector, process the descendants upward.
+A leaf returns its value with additional variance zero. Add the
+increment variance to each returned child variance. Combine two
+child estimates with additional variances \(v_1,v_2\) by weights
+\(v_2/(v_1+v_2)\) and \(v_1/(v_1+v_2)\).
+The new additional variance is \(v_1v_2/(v_1+v_2)\).
+A node with one child passes its transferred estimate upward.
+
+For the inductive proof, partition the weights of any unbiased
+linear combination of descendant values by child. They sum to one
+over the subtree. For fixed child totals, each child has minimum
+variance by taking its previously optimized weights times its total.
+If the total is zero, the all-zero weights give variance zero.
+The two transferred residuals use independent increments. Minimizing
+over the child totals with sum one gives the stated combination.
+At the root, add the shared variance one and multiply by
+\(q_i+q_j\) for the variance of \(\widehat d_0\).
+Common covariance scale factors do not affect the weights.
+
+\begin{theorem}\label{thm:quadratic}
+For the mean model \(E[Y]=A\ell\) with covariance (1),
+the unconstrained GLS fit and all branch variance diagonals
+are computable in \(O(n^2)\) arithmetic and \(O(n^2)\)
+storage, without forming the full pair covariance. The result
+is independent of the order of valid cherries.
+\end{theorem}
+\begin{proof}
+Apply (2) to successively reduce to three leaves.
+Lemma \ref{lem:block} yields \(\widehat s_0=S\) and the
+rooted common-mean estimate \(\widehat d_0\), separately
+from the GLS fit of \(R\) with its new stem multiplier.
+At three leaves the path design is square and invertible, so
+each limb length is the sum of its incident pair distances minus
+the other distance, divided by two. Store the two cherry estimates
+and reparameterize from the smallest tree in reverse order by
+\begin{align*}
+ \widehat\ell_i&=(\widehat s_0+\widehat d_0)/2,&
+ \widehat\ell_j&=(\widehat s_0-\widehat d_0)/2,\\
+ \widehat\ell_e&=\widehat t-
+  (\widehat s_0+(2a-1)\widehat d_0)/2 .
+\end{align*}
+This inverts the earlier parameter change.
+
+For marginal variances, \(\operatorname{Cov}(S,\widehat d_0)
+=q_i-q_j\) since the contrast weights sum to one.
+The unbiasedness of the reduced estimator gives
+\(\operatorname{Cov}(S,\widehat t)=2\eta\)
+and \(\operatorname{Cov}(\widehat d_0,\widehat t)=0\).
+These follow by applying its coefficient matrix to the stem column
+or to zero, respectively. The terminal three variances come from
+their covariance in (1). At every reverse step the variances of the
+two limbs use the variance and covariance of \(S,\widehat d_0\).
+The original stem variance is
+\[
+ \operatorname{Var}\widehat t+
+ \tfrac14\left(\operatorname{Var}S+(2a-1)^2\operatorname{Var}\widehat d_0
+    +2(2a-1)(q_i-q_j)\right)-2\eta .
+\]
+With \(m\) leaves, finding a cherry, updating its distance row
+and pruning its contrast tree cost \(O(m)\) arithmetic.
+Stored reductions use linear space in addition to the distance matrix.
+The total is \(O(n^2)\), with linear reverse reconstruction.
+Different cherry orders give the same unique GLS solution.
+\end{proof}
+
+On a quartet with labels \(i,j,k,l\), take multipliers
+\((\rho_i,\rho_j,\rho_e,\rho_k,\rho_l)=(2,3,11/10,4,2)\).
+BIONJ's equation (2) uses \((D_k+D_l)/2\).
+In our model the contrast weights are
+\(1/4,3/4\) because the root and stem contributions are common.
+The unweighted contrast variance exceeds the GLS variance by
+\(33/40\), before the common scale. Both contrasts have covariance
+\(q_i-q_j\) with \(S\). The gain for each cherry limb is
+\(33/160\). For every cherry the new contrast is at least as
+good under (1). Since \(K\) is positive definite, the gain is
+strict exactly when \(K\mathbf1\) is nonconstant, the condition
+for uniform weights to fail the constrained normal equation.
+
+\section{Plug-in covariance and checks}
+
+For binary sequences with fixed \(n\) and strictly positive finite
+true edge lengths, estimate corrected distances and use the three-
+and four-tip identities in Section 2 as pilot edge estimates on the
+given topology. Use cutoff \(s^{-1/4}\) for both the empirical
+correlations passed to the log and the pilot lengths passed to the
+multiplier formula. At the true topology these floors become inactive
+with probability tending to one, and the pilot is consistent.
+Let \(F(\rho)\) be the GLS coefficient matrix. It is continuous
+for \(\rho_e>1\) and satisfies \(F(\rho)A=I\) everywhere there.
+Consequently
+\[
+ \sqrt{s}\{F(\widehat\rho)Y-F(\rho)Y\}
+  =\{F(\widehat\rho)-F(\rho)\}\sqrt{s}(Y-A\ell)=o_p(1).
+\]
+Feasible GLS and its variance estimates have the oracle's first-order
+limits. This gives both branch lengths and marginal asymptotic
+variances on a supplied topology. Unconstrained estimates can be
+negative in finite samples. The guarantee concerns a fixed true
+topology and omits inference after selection.
+
+The Python implementation reads binary alignments or exact rational
+distances and multipliers on a supplied topology. The checker compares the recursive fit with dense rational normal
+equations on small binary trees. It varies the cherry order, verifies
+the marginal variances and pilot identities, and enumerates raw edge
+signs to check the overlap covariance.
+
+\paragraph{Credits.}
+Olivier Gascuel posed the branch-length question and developed BIONJ.
+
+\begin{thebibliography}{9}
+\bibitem{gascuel} O. Gascuel. BIONJ: an improved version of the NJ
+algorithm based on a simple model of sequence data.
+\emph{Mol. Biol. Evol.} 14 (1997), 685--695.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{DOI}.
+\bibitem{bulmer} M. Bulmer. Use of the method of generalized least
+squares in reconstructing phylogenies from sequence data.
+\emph{Mol. Biol. Evol.} 8 (1991), 868--883.
+\href{https://academic.oup.com/mbe/article-pdf/8/6/868/11167907/9BULM.PDF}{Article}.
+\bibitem{susko} E. Susko. Confidence regions and hypothesis tests for
+topologies using generalized least squares.
+\emph{Mol. Biol. Evol.} 20 (2003), 862--868.
+\href{https://academic.oup.com/mbe/article/20/6/862/982686}{Article}.
+\bibitem{bryant} D. Bryant and P. Waddell. Rapid evaluation of
+least-squares and minimum-evolution criteria on phylogenetic trees.
+\emph{Mol. Biol. Evol.} 15 (1998), 1346--1359.
+\href{https://academic.oup.com/mbe/article-pdf/15/10/1346/11164854/mbev_15_10_1346.pdf}{Article}.
+\bibitem{mihaescu} R. Mihaescu and L. Pachter. Combinatorics of
+least-squares trees. \emph{Proc. Natl. Acad. Sci. USA} 105 (2008),
+13206--13211. \href{https://doi.org/10.1073/pnas.0806591105}{DOI}.
+\bibitem{gilks} W. R. Gilks, T. M. W. Nye and P. Liò.
+A variance-components model for distance-matrix phylogenetic
+reconstruction. \emph{Stat. Appl. Genet. Mol. Biol.} 10 (2011), 16.
+\href{https://doi.org/10.2202/1544-6115.1574}{DOI}.
+\bibitem{contrast} J. Felsenstein. Phylogenies and the comparative
+method. \emph{Am. Nat.} 125 (1985), 1--15.
+\href{https://doi.org/10.1086/284325}{DOI}.
+\bibitem{aliatimis} G. Aliatimis, R. Yoshida, B. Boyacı and J. A. Grant.
+Covariance decomposition for distance based species tree estimation.
+\emph{BMC Bioinformatics} 27 (2026), 228.
+\href{https://doi.org/10.1186/s12859-026-06495-z}{DOI}.
+\end{thebibliography}
+\end{document}

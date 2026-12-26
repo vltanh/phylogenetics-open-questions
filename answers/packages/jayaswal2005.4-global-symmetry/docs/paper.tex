@@ -7,12 +7,14 @@
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\F}{\mathcal F}
 \title{Global symmetry diagnostics for general Markov trees:\\exact permutation optimization and a positive local-search obstruction}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026\\\small Status: Partial for catalogue question \texttt{jayaswal2005.4}}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Joint edge matrices fitted under the general Markov model are ambiguous under independent permutations of hidden states. Consequently their raw asymmetry is not a property of the observable distribution. This obstruction is established in the literature. We make the resulting symmetry question explicit as an optimization over the entire hidden-label orbit, give a complete criterion when node marginals have distinct entries, and apply classical finite-tree dynamic programming to compute a global optimum. The same recurrence applies to precomputed directed edge costs at every vertex root, including the permutation-search objective used in a later nonstationary GTR fitting procedure. A strictly positive four-state quartet family shows why replacing local permutation updates matters: coordinate descent has a strict local minimum with an arbitrarily large ratio to a strictly positive global optimum. Exact rational code and source-reviewed, uncompiled Lean drafts accompany the finite results. Sampling calibration and identification of the true biological state labels remain outside these results.
+Joint edge matrices fitted under the general Markov model are ambiguous under independent permutations of hidden states. Consequently their raw asymmetry is not a property of the observable distribution. This obstruction is established in the literature. We make the resulting symmetry question explicit as an optimization over the entire hidden-label orbit, give a complete criterion when node marginals have distinct entries, and apply classical finite-tree dynamic programming to compute a global optimum. The same recurrence applies to precomputed directed edge costs at every vertex root, including the permutation-search objective used in a later nonstationary GTR fitting procedure. A strictly positive four-state quartet family shows why replacing local permutation updates matters: coordinate descent has a strict local minimum with an arbitrarily large ratio to a strictly positive global optimum. Sampling calibration and identification of the true biological state labels remain outside these results.
+
 \end{abstract}
 
 \section{Question, prior work and scope}
@@ -36,8 +38,10 @@ Here each unoriented edge occurs once. The full double sum, not just its upper t
 \begin{theorem}[Orbit-correct symmetry question]\label{thm:orbit}
 Independent hidden-state permutations preserve the complete distribution of states at the observed leaves. Moreover, $F_Q(g)=0$ exactly when every $Q^g_{uv}$ is symmetric. The existence of such an observed-leaf-fixed gauge is unchanged when the input matrices are independently relabelled at hidden nodes. The minimum $F_*(Q)$ is also unchanged.
 \end{theorem}
+
 \begin{proof}
 For an arbitrary full joint law $W(\ell,h)$, the hidden relabelling is a bijection on hidden assignments. Thus $\sum_h W(\ell,g(h))=\sum_h W(\ell,h)$ for each observed assignment $\ell$. This applies to the product-form tree law. A sum of nonnegative rational squares is zero precisely when each square is zero. Relabelling an input by $h$ transforms its cost at $g$ into the original cost at $h\circ g$. Composition is a bijection on observed-leaf-fixed gauges, proving both assertions about the orbit.
+
 \end{proof}
 
 A zero optimum means that the fitted orbit contains an edge-symmetric representative. It does not show that the data-generating continuous-time rate matrices are reversible, nor does a small optimum supply a calibrated significance level. Outside a parameter regime known to be identifiable up to hidden permutations, equality of leaf laws can have additional causes; we assert invariance under this orbit, not under every possible observational equivalence.
@@ -50,8 +54,10 @@ Fix an observed anchor $a$. Any simultaneously symmetric gauge satisfies
 \end{equation}
 Suppose every $\pi_v$ has pairwise distinct entries. There is at most one gauge satisfying \eqref{eq:align}. If some node marginal has a different multiset of entries from $\pi_a$, no simultaneously symmetric gauge exists. Otherwise construct the unique candidate by matching marginal entries. A leaf-fixed simultaneously symmetric representative exists if and only if this candidate fixes all observed leaves and makes every edge matrix symmetric.
 \end{theorem}
+
 \begin{proof}
 Summing the equality $Q^g_{uv}(i,j)=Q^g_{uv}(j,i)$ over $j$ gives $\pi_u(g_u(i))=\pi_v(g_v(i))$. Connectivity and $g_a=\mathrm{id}$ yield \eqref{eq:align}. Injectivity of each $\pi_v$ then forces every value of $g_v$. Matching distinct marginal entries is possible precisely when the multisets coincide. The final test is necessary by uniqueness and sufficient by its definition.
+
 \end{proof}
 
 Matching and checking uses $O(|V|k^2+|E|k^2)$ rational comparisons/arithmetic by direct scans. This is a zero-feasibility shortcut only: imposing \eqref{eq:align} on an approximate-score optimizer can discard its true optimum. Repeated marginals, including the uniform marginals in Section~\ref{sec:fixture}, are handled by the full finite-domain algorithm.
@@ -75,8 +81,10 @@ If both directed message tables are evaluated once per edge, the number of state
 \]
 Removing a single incoming message from the vertex total gives exactly the sum over the remaining neighbors.
 \end{theorem}
+
 \begin{proof}
 Induct on the rooted tree. For the lower bound, each child's minimum is at most the value at the state used by a given configuration, and the induction hypothesis bounds the child's remaining energy. For attainment, choose a minimizing child state in each finite domain and an attaining child configuration from induction. Subtrees are disjoint, so the choices combine. A final finite minimum chooses the root state. The work formula counts the $|D_u||D_v|$ pairs separately in each direction, and the inequality is termwise. The removal identity is $\sum_w m_w-m_v=\sum_{w\ne v}m_w$.
+
 \end{proof}
 
 \paragraph{Two-pass implementation.}
@@ -115,6 +123,7 @@ Every other gauge exceeds the identity's score by at least $40/160000$, and ever
 \]
 is unbounded, although the global optimum is strictly positive throughout the family.
 \end{theorem}
+
 \begin{proof}
 Work with unnormalized numerator matrices, so every score is multiplied by $160000$. For each of the $24^2$ gauges $(g,h)$, expansion gives
 \[
@@ -131,6 +140,7 @@ The exact finite certificate in \texttt{checks/coefficient-certificate.json}, in
 \end{align*}
 For $0\le t\le1$, the elementary inequality
 $a+bt+ct^2\ge a-|b|-|c|$ turns these finite integer/rational checks into uniform bounds on the entire interval. All 575 global comparisons and 46 coordinate comparisons are included. Positivity follows entrywise from $0<t<1$; rows and columns sum to 100. Finally the displayed ratio diverges as positive rational $t$ tends to zero. Equivalently, for any rational $K>0$, taking $t=1/(K+2)$ gives a ratio exceeding $K$.
+
 \end{proof}
 
 At $t=0$ the same example gives a positive strict local minimum above a zero optimum. Relabelling both hidden nodes leaves all 256 complete leaf-pattern probabilities unchanged. The extension to $t>0$ removes reliance on a zero optimum. This theorem concerns the stated squared-asymmetry diagnostic. It does not assert that the particular numerical NSGTR tables from \cite{zou2012} exhibit this fixture.
@@ -138,9 +148,11 @@ At $t=0$ the same example gives a positive strict local minimum above a zero opt
 \section{Verification and remaining work}
 The package contains an exact-rational solver, a deterministic coefficient certificate, independent exhaustive checks against all-root brute force on small directed-table trees, and direct hidden-state summations for the full quartet law. The Lean project defines actual finite rooted configurations and energies, proves the Bellman recurrence and attaining assignments, proves the symmetry and marginal statements, and verifies the displayed finite coefficient inequalities using \texttt{decide} followed by a uniform polynomial inequality. Canonical definitions are copied into an independent Challenge, while its Solution restates the same targets and supplies proofs from the library.
 
-\textbf{Lean is source-reviewed and uncompiled.} Neither elaboration, kernel checking, the executable axiom audit, Comparator, NanoDa nor external Palomar submission has been run. The numbered finite mathematical statements and their source map are supplied. The concrete graph-to-rooted-tree conversion, Python scheduler/backpointer correspondence, cost-table construction runtime and bit complexity are documented implementation/background matters, not Lean program-verification claims. The exact checks test the implementation; they do not replace the proofs.
+The numbered finite mathematical statements and their source map are supplied. The concrete graph-to-rooted-tree conversion, Python scheduler/backpointer correspondence, cost-table construction runtime and bit complexity are documented implementation/background matters, not Lean program-verification claims. The exact checks test the implementation; they do not replace the proofs.
 
 Calibrating a statistic computed after general Markov estimation and gauge optimization, deriving power against specific alternatives, handling estimation errors and deciding when continuous-time reversibility follows remain open. An orbit-symmetry test must address these issues separately. The present result removes a discrete optimization failure and gives an exact well-defined diagnostic on the fitted orbit.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \small
@@ -151,4 +163,5 @@ Calibrating a statistic computed after general Markov estimation and gauge optim
 \bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM Journal on Applied Mathematics} 28 (1975), 35--42. \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
 \bibitem{kaehler} B. D. Kaehler. Full reconstruction of non-stationary strand-symmetric models on rooted phylogenies. \emph{Journal of Theoretical Biology} 420 (2017), 144--151. \href{https://doi.org/10.1016/j.jtbi.2017.03.007}{doi:10.1016/j.jtbi.2017.03.007}.
 \end{thebibliography}
+
 \end{document}

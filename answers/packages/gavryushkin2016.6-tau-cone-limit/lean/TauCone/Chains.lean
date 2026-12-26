@@ -119,7 +119,7 @@ theorem one_le_bad_of_not_good {α : Type*} {n k : ℕ} {A B : ℕ → Setoid α
     by_cases h2 : Refines (B 1) (A (n-k)) <;>
       by_cases h3 : Refines (B k) (A (n-2)) <;>
         by_cases h4 : Refines (A k) (B (n-2)) <;>
-          simp_all [Good, badCount, flag]
+          simp_all [Good, badCount, flag] <;> norm_num
 
 theorem failure_domination {α : Type*} {n k : ℕ}
     {A B : ℕ → Setoid α} {p q : ℕ → ℝ}

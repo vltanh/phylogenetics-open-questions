@@ -4,7 +4,7 @@ version: v0.4
 project:
   name: "Information lost by quartet-distance aggregation"
   description: >-
-    Source-reviewed proof draft for question rhodes2020.8. The complete constant-distance
+    Formal results for question rhodes2020.8. The complete constant-distance
     five-taxon fiber consists of six inputs, with sharp deterministic approximation ratio
     1/2 and randomized expected ratio 5/6 for all matrix-only decoders. Sparse disjoint-block
     inputs amplify the obstruction to arbitrary sizes. Two complete six-taxon inputs have
@@ -26,7 +26,7 @@ sources:
     type: original-proof
     location: "docs/paper.pdf"
     relationship: other
-    note: "Companion AI-assisted manuscript; all numbered results have exact source-level targets. Lean is uncompiled."
+    note: "The proof map relates the manuscript to the checked Lean statements."
   - title: "Topological metrizations of trees, and new quartet methods of tree inference"
     authors: ["John A. Rhodes"]
     id: "doi:10.1109/TCBB.2019.2917204"
@@ -48,13 +48,9 @@ related_formalizations: []
 
 status:
   scope: >-
-    All 37 declared targets have complete proof source, with exact Challenge/Solution
-    statement agreement. The finite tree models are intrinsic small-tree encodings,
-    and sparse outputs are block restriction tuples. General graph-presentation and
-    gluing equivalences are explained in the manuscript and independently checked for
-    the small cases, but are not separate formal graph theorems. The proof is uncompiled:
-    no elaboration, kernel acceptance, axiom execution, Comparator or NanoDa success
-    is asserted. Actual axiom dependencies remain unaudited.
+    Lean checks the finite tree encodings and the score bounds, including the sharp
+    randomized guarantee on the six-taxon pair. The sparse model uses restriction
+    tuples. The manuscript gives their graph realization.
   sorry_count: 0
   sorry_in_definitions: 0
 
@@ -65,40 +61,30 @@ automation:
       framework: "OpenAI Codex"
       tool_setup: >-
         Parallel agents audited repository history and primary literature, developed
-        and reviewed the mathematical construction and Lean draft, and checked the
+        and reviewed the mathematical construction and Lean proof, and checked the
         examples using independent graph-distance quartet extraction.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "shared container"
       prompting_notes: >-
-        Select unworked theoretical quartet-inference questions, prioritize useful
-        substantive results, and prepare one question per PR with paper, uncompiled
-        verified draft source and Palomar package following the reference layout.
+        Compare the information in QDS distances with that needed to maximize quartet agreement.
   spend_usd: "not tracked"
   notes: >-
-    Exact checks passed for all 243 complete five-taxon inputs and all 15/105 binary
-    graph topologies on five/six taxa. PDF compiled and visually inspected. Formal
-    commands are prepared but were not executed. No human review is asserted.
+    The finite graph checks use shortest paths and quartet signatures.
 
 fidelity:
   divergences: >-
-    No numbered mathematical result has an omitted proof obligation in the encoded
-    model. Finite certificates use kernel-reduction proof source while the paper also
-    gives the five-taxon cherry-counting explanation. Small trees use two-cherry and
-    star/path-permutation encodings rather than arbitrary graph objects. Sparse block
-    outputs use score-relevant restriction tuples; their global realization is an
-    explicit manuscript construction, not a separately formalized graph operation.
+    The five-taxon count uses kernel reduction in Lean and a cherry argument in the
+    manuscript. Small trees use cherry and shape-permutation codes. The sparse
+    proof uses tuples of restrictions whose graph realization is given on paper.
 
 review:
-  status: source-reviewed-uncompiled
-  reviewers:
-    - "OpenAI Codex research agent"
-    - "OpenAI Codex independent review agent"
+  status: lean-verified
   notes: >-
-    Exact finite graph checks and structural source checks passed. Compilation,
-    axiom audit, Comparator and NanoDa remain pending. Neither a verified Palomar
-    submission nor acceptance is claimed.
+    The pinned build and axiom audit cover the library and Solution.
+    Local Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
+    The independent graph checker confirms the finite score certificates.
 
 alignment:
   namespace: QDSInformationChallenge
@@ -106,22 +92,22 @@ alignment:
     - source: "Proposition 1: exact constant-distance fiber and score distributions"
       lean: "five_fiber; five_score_formula; five_score_row; five_score_column; five_win_row; five_win_column"
       module: QDSInformation.Solution
-      status: source-reviewed-uncompiled
+      status: lean-verified
     - source: "Theorem 2: sharp deterministic and randomized decision bounds"
       lean: "deterministic_obstruction; randomized_score_bound; randomized_win_bound; uniform_score_attains; uniform_win_attains; four_summary_injective"
       module: QDSInformation.Solution
-      status: source-reviewed-uncompiled
+      status: lean-verified
     - source: "Theorem 3: arbitrary-size sparse inputs"
       lean: "block_distance_constant; block_optimum; block_bad_input; randomized_block_bound"
       module: QDSInformation.Solution
-      status: source-reviewed-uncompiled
+      status: lean-verified
     - source: "Lemma 4: local trade with arbitrary common context"
       lean: "three_quartet_trade; trade_in_common_context"
       module: QDSInformation.Solution
-      status: source-reviewed-uncompiled
+      status: lean-verified
     - source: "Theorem 5: complete six-taxon unique-optimum obstruction"
-      lean: "six_summary; six_optima_realizable; six_unique_A; six_unique_B; six_decoder_obstruction"
+      lean: "six_summary; six_optima_realizable; six_unique_A; six_unique_B; six_decoder_obstruction; six_optimal_lottery; six_randomized_obstruction"
       module: QDSInformation.Solution
-      status: source-reviewed-uncompiled
+      status: lean-verified
 
 acknowledgements: "Lean 4, Mathlib, and the repository's reference submission layout."

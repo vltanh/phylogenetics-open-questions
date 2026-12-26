@@ -95,6 +95,41 @@ def recoveredEdges (n : ℕ) (D : Data) (g : ℝ) (i : ℕ) : ℝ :=
 def inadmissibleEdges (i : ℕ) : ℝ := if i = 0 then -1 / 5 else 9 / 10
 def inadmissibleData : Data := modelData (1 / 2) inadmissibleEdges
 
+/-- Evaluation tree for one quartet split. An edge stores its total pair count
+and the number of those pairs that resolve to the requested split. -/
+inductive Rule (E : Type) where
+  | root
+  | edge (e : E) (pairs hits : ℕ) (next : Rule E)
+  | route (e : E) (left right : Rule E)
+
+def Rule.value {E : Type} (x : E → ℝ) : Rule E → ℝ
+  | .root => 1/3
+  | .edge e k h t => (1-x e^k) * (h / (k : ℝ)) + x e^k * t.value x
+  | .route e l r => x e * l.value x + (1-x e) * r.value x
+
+def Rule.form {E : Type} : Rule E → MvPolynomial E ℝ
+  | .root => MvPolynomial.C (1/3)
+  | .edge e k h t => (1-MvPolynomial.X e^k) * MvPolynomial.C (h / (k : ℝ)) +
+      MvPolynomial.X e^k * t.form
+  | .route e l r => MvPolynomial.X e * l.form + (1-MvPolynomial.X e) * r.form
+
+def column {E G : Type} (rules : G → Rule E) (term : List G) : MvPolynomial E ℝ :=
+  (term.map fun g => (rules g).form).prod
+
+def rowSet {E G J : Type} [Fintype J] (rules : G → Rule E) (terms : J → List G) :
+    Finset (E →₀ ℕ) := by
+  classical
+  exact Finset.univ.biUnion fun j => (column rules (terms j)).support
+
+def twoHybrid (m : ℕ) (z : ℕ → ℝ) (g s u v : ℝ) (i j : ℕ) : ℝ :=
+  s * (g^2*u*path z 0 i + (1-g)^2*v*path z j m + g*(1-g)*(3-path z i j))
+
+def mixed (M : ℕ → ℕ → ℝ) (i j k l : ℕ) : ℝ :=
+  M i k + M j l - M i l - M j k
+
+def tripleProduct (n : ℕ) (D : Data) (i j k l : ℕ) : ℝ :=
+  left n D i j * (3 * D.tree i j k l 1) * right D k l
+
 theorem quadratic_of_matches {n : ℕ} {D : Data} {g : ℝ} {z : ℕ → ℝ}
     (h : Matches n D g z) : Quadratic n D := by
   sorry
@@ -214,5 +249,43 @@ theorem inadmissible_data_positive :
     (∀ i j k, i < j → j < k → k ≤ 3 → ∀ a, 0 < inadmissibleData.hybrid i j k a) ∧
     (∀ i j k l, i < j → j < k → k < l → l ≤ 3 → ∀ a,
       0 < inadmissibleData.tree i j k l a) := by
+  sorry
+
+theorem rule_polynomial {E : Type} (t : Rule E) (x : E → ℝ) :
+    MvPolynomial.eval x t.form = t.value x := by
+  sorry
+
+theorem invariant_kernel {E G J : Type} [Fintype J] (rules : G → Rule E)
+    (terms : J → List G) (c : J → ℝ) (D : E → Set ℝ)
+    (hD : ∀ e, Set.Ioo 0 1 ⊆ D e) :
+    (∀ x : E → ℝ, (∀ e, x e ∈ D e) →
+      ∑ j, c j * ((terms j).map fun g => (rules g).value x).prod = 0) ↔
+    ∀ a ∈ rowSet rules terms, ∑ j, c j * (column rules (terms j)).coeff a = 0 := by
+  sorry
+
+theorem two_hybrid_formula (m : ℕ) (z : ℕ → ℝ) (g s u v : ℝ) (i j : ℕ) :
+    3 * (s * (g^2*(u*path z 0 i/3) + (1-g)^2*(v*path z j m/3) +
+      g*(1-g)*(1-2*path z i j/3) + (1-g)*g*(path z i j/3))) =
+      twoHybrid m z g s u v i j := by
+  sorry
+
+theorem mixed_factor {n : ℕ} {D : Data} {z : ℕ → ℝ} {g : ℝ}
+    (h : Matches n D g z) (s u v : ℝ) (i j k l : ℕ)
+    (hi : i < j) (hj : j < k) (hk : k < l) (hl : l ≤ n+2) :
+    mixed (twoHybrid (n+2) z g s u v) i j k l = s * tripleProduct n D i j k l := by
+  sorry
+
+theorem shared_stem {I : Type} (d q : I → ℝ) (s : ℝ) (h : ∀ i, d i = s * q i) (i j : I) :
+    d i * q j = d j * q i ∧ (q i ≠ 0 → d i / q i = s) := by
+  sorry
+
+theorem incoming_arcs {n : ℕ} {D : Data} {z : ℕ → ℝ} {g : ℝ}
+    (h : Matches n D g z) (s u v : ℝ) (j k : ℕ)
+    (hj : 0 < j) (hjk : j < k) (hk : k < n+2)
+    (hs : s ≠ 0) (hg : g ≠ 0) (hg' : 1-g ≠ 0)
+    (ha : left n D 0 j ≠ 0) (hb : right D k (n+2) ≠ 0) :
+    let M := twoHybrid (n+2) z g s u v
+    ((M 0 k - M j k) / (s * left n D 0 j) - (1-g) * path z j k) / g = u ∧
+    ((M j (n+2) - M j k) / (s * right D k (n+2)) - g * path z j k) / (1-g) = v := by
   sorry
 end CycleCFChallenge

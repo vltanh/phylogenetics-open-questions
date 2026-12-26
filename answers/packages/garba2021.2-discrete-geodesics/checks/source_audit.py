@@ -37,7 +37,7 @@ report = {
     "implementation_theorems": sum(len(re.findall(r"(?m)^theorem\s", p.read_text())) for p in implementation),
     "independent_targets": 23, "implementation_admissions": 0,
     "challenge_goals": 23,
-    "compiled": False, "kernel_checked": False, "comparator_executed": False,
+
     "scope": "Exact source synchronization, admission scan, dependency and metadata target checks only."
 }
 (ROOT/"checks/source-audit.json").write_text(json.dumps(report, indent=2)+"\n")

@@ -1,6 +1,6 @@
 # Complete spectral calculation
 
-This is a proof worksheet for the paper, not a claim of executed Lean checking.
+The spectrum calculation uses the antiperiodic difference operator.
 Use the pair index set `P_n = {(i,j): 0 <= i < j < n}`, with `n >= 2`.
 The Lean Fourier and compound identities hold already for `n > 0`;
 the extremal formulas require the nonempty pair space supplied by `n >= 2`.

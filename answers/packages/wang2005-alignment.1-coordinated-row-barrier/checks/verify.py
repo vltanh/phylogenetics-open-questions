@@ -4,7 +4,7 @@
 We enumerate set partitions, including arbitrary new columns. Every choice of two
 distinct frozen-column labels is tested. Reordering columns does not affect the
 one-residue pair score, so this covers all alignment widths and all column orders.
-The expected optimum is compared with an enumeration, not another count formula.
+The checker scores each column directly.
 """
 from __future__ import annotations
 from fractions import Fraction as Q
@@ -52,6 +52,7 @@ def run():
             def distance(a,b): return Q(0) if a==b else g if a is None or b is None else d
             assert distance(x,z)<=distance(x,y)+distance(y,z)
             counts["metric_triangles"]+=1
+    regimes += [(Q(0),Q(0)), (Q(0),Q(-1)), (Q(1),Q(-1,3)), (Q(1,2),Q(0))]
     for n in range(2,8):
         for p in range(1,n//2+1):
             q=n-p
@@ -81,10 +82,21 @@ def run():
                             for k in range(t,p+1):
                                 if best[j][k] is None or raw[j]<best[j][k]: best[j][k]=raw[j]
             for j,(g,d) in enumerate(regimes):
-                for k in range(p+1):
+                first = next((k for k in range(1,p+1) if best[j][k] < best[j][0]), None)
+                for k in range(p+2):
                     answer=optimum(p,q,g,d,k)
                     expected=Q(answer["optimum"])
-                    assert best[j][k]==expected,(p,q,g,d,k,best[j][k],expected)
+                    assert best[j][min(k,p)]==expected,(p,q,g,d,k,expected)
+                    assert answer["first_improving_budget"]==first
+                    assert answer["metric"]==(g > 0 and d > 0)
+                    full = optimum(p,q,g,d,k,3)
+                    rows = full["A_rows"] + full["B_rows"]
+                    assert all(row.replace("-", "")==("A" if i<p else "B")*3
+                               for i,row in enumerate(rows))
+                    assert all(set(col)!={"-"} for col in zip(*rows, strict=True))
+                    cost = sum(g if "-" in (a,b) else d for col in zip(*rows)
+                               for a,b in combinations(col,2) if a!=b)
+                    assert cost==3*expected==Q(full["optimum"])
                     witness=answer["A_positions"]+answer["B_positions"]
                     assert literal_score(p,witness,g,d)==expected
                     assert answer["changed_rows"]<=k
@@ -100,7 +112,7 @@ def run():
                 assert literal_score(N,pos,Q(G),Q(1))==base+r*(N-2*G*r)>base
             counts["integer_families"]+=1
     result={"status":"passed","checks":counts,
-            "scope":"finite independent checks; no Lean compilation or kernel acceptance"}
+            "scope":"exact finite alignments, scores and escape thresholds"}
     (Path(__file__).parent/"verification.json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))
 

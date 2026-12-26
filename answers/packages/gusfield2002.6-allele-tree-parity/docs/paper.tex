@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Perfect-phylogeny haplotyping with more than two alleles}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For rooted perfect-phylogeny haplotyping at multiallelic loci, selecting a tree on the allele states of each
+site reduces the phase constraints to a system of linear
+equations over \(\mathbb F_2\). A feasible system yields both phased
+haplotypes and a labelled perfect phylogeny. With \(k_c\) alleles at
+site \(c\), the algorithm tries at most \(\prod_{c:k_c\ge3}k_c^{k_c-2}\)
+systems. It is fixed-parameter tractable in the total number of alleles
+beyond two per site. When the number of alleles per site is unrestricted,
+the decision problem is NP-complete even for homozygous data and
+a prescribed ancestral haplotype.
+\end{abstract}
+
+\section{Input and the multiallelic model}
+
+Gusfield \cite[\S\S\,1.3, 2 and 4]{Gusfield} considers a sample of
+diploid genotypes, a known ancestral haplotype, and a common rooted
+perfect phylogeny for the phased chromosomes. In \S\,4, p.~174, he
+asks for the extension to multiple alleles where each cell reports
+the two states without saying which chromosome carries which state.
+His reference [16] is Kannan and Warnow's algorithm for phased data with up to four states \cite{KW1994}. General fixed-state compatibility algorithms likewise take phased rows as input \cite{AFB,KW1997}.
+
+Let \(n\ge1\) be the number of genotypes and \(m\ge0\) the number of
+sites. A cell \(g_{ic}\) is a multiset of size two. We know the root
+allele vector \(r\). Let \(A_c\) be the alleles appearing in the
+genotypes or in \(r_c\), and let \(k_c=|A_c|\).
+An ordered explanation consists of two haplotype rows \(H_{i0},H_{i1}\)
+per genotype with
+\(\{H_{i0}(c),H_{i1}(c)\}=g_{ic}\) as multisets.
+Give each row its own leaf label, also when two rows are equal.
+A multiallelic perfect phylogeny is a rooted tree labelled by
+allele vectors with \(r\) at the root and these haplotype vectors
+at the designated leaves. For each site, the vertices of any one
+allele induce a connected subtree. Thus from the root each new
+allele arises by one mutation at that site, and a site can have
+multiple mutations introducing distinct alleles. Each site uses
+labels in its set \(A_c\). Allowing unobserved internal allele states
+is equivalent: merge a component with no root or leaf of its state
+into an adjacent component until all remaining alleles are observed.
+
+An extra anchor leaf \(\star\) with state vector \(r\) may be
+attached to the root. Conversely, in an unrooted convex tree with this extra leaf,
+subdivide its pendant edge and assign the new vertex \(r\). Root
+the tree at that new vertex after dropping the anchor leaf. This
+retains every connected allele class meeting the root or a data leaf.
+Consequently one can work with the original rooted problem using
+a labelled set of \(2n+1\) leaves that includes the anchor. When
+all loci are binary this recovers the known-root formulation
+up to suppressing redundant edges or attaching duplicate leaves.
+
+\section{From allele trees to binary columns}
+
+Select an arbitrary labelled tree \(Q_c\) on \(A_c\), rooted at
+\(r_c\). The tree is over allele states of one site. Its edges
+induce bipartitions of \(A_c\). For each edge \(e\), put
+\(B_{ce}\) equal to the side away from \(r_c\), and form the binary
+bit \(\mathbf{1}\{H_{ib}(c)\in B_{ce}\}\) for each chromosome.
+The anchor's bits are zero. A constant site contributes no bits.
+
+\begin{lemma}[State-tree reduction]\label{state}
+For any fixed phased table, an anchored perfect phylogeny exists
+if and only if some choice of the \(Q_c\) gives pairwise
+four-gamete-compatible binary columns. Each binary column in
+a choice of \(Q_c\) refers to the same phased chromosome as its
+source site. Given compatible columns, a labelled witness can
+be constructed from their nonzero supports.
+\end{lemma}
+
+\begin{proof}
+A perfect phylogeny gives \(Q_c\) by contracting each connected
+allele class at site \(c\) to one vertex. Contraction in a tree
+gives a tree, and every edge of this state tree induces a leaf
+split of the original tree. The family of such splits has no
+pair with all four binary gametes. This is also the passage
+from a convex partition to a compatible semilabelled tree in
+Dress and Steel \cite[Theorem 1(2)--(4)]{DressSteel}.
+
+For the converse, all supports exclude \(\star\), so every pair
+has a common zero. Absence of all four gametes is then precisely
+laminarity of the nonzero supports: they are disjoint or one
+contains the other. Build the tree of inclusion over their distinct
+supports, the full leaf set, and its singletons. Attach each
+non-full cluster to its minimal proper superset. This rooted tree
+displays every required bipartition, with the specified orientation.
+At site \(c\), delete its \(k_c-1\) displaying edges, which are
+distinct within that site because every allele occurs among the
+phased leaves or the anchor. Leaves of the same allele remain
+together because none of these splits separate them. Leaves of
+different alleles are separated by at least one such split, from
+an edge on their path in \(Q_c\). Deleting \(k_c-1\) edges gives
+exactly \(k_c\) connected components, one containing the leaves of
+each allele and none empty. Assign each component its allele.
+The label at the root has the allele of the anchor at every site. The binary split code for a vertex is formed by the selected clusters containing it. For each site these clusters are the edges on the path from the root allele to the allele of that vertex, so the code decodes to that allele.
+Drop the anchor leaf to obtain the rooted witness.
+\end{proof}
+
+\section{Solving the phase constraints}
+
+Fix the state trees and list the resulting
+\(B=\sum_c(k_c-1)\) binary columns. Use a known allele ordering to
+order the two entries of every genotype cell. A Boolean variable
+\(x_{ic}\) says whether to swap that cell's order on the two
+chromosomes. One variable is shared across all bits of the
+original site. When a raw cell is homozygous, take \(x_{ic}=0\).
+
+For an expanded column pair \(P,Q\), let \(U\) be the collection
+of gametes present in the anchor and in rows where at least one expanded
+cell is homozygous. Such rows have a
+fixed unordered gamete pair: swapping a heterozygous cell
+beside a homozygous one merely interchanges the two gametes.
+If \(U\) already has four entries, reject this choice of state
+trees. The remaining rows are heterozygous in both expanded
+cells. Each contributes one of exactly two complementary
+gamete pairs
+\[
+ G_0=\{00,11\},\qquad G_1=\{01,10\}.
+\]
+All remaining rows must choose the same \(G_y\), because otherwise
+all four gametes occur. Disallow any \(y\) with
+\(U\cup G_y=\{00,01,10,11\}\). If there is a remaining row,
+add an auxiliary variable \(y_{PQ}\), fix it when only one
+choice is allowed, and require for every double-heterozygous row
+\[
+ x_{i,c(P)}+x_{i,c(Q)}+y_{PQ}=a_{iP}+a_{iQ}\pmod2,
+\tag{1}
+\]
+where \(a_{iP}\) is the bit for the first allele in the ordered
+cell before swapping. When the two expanded columns are
+from the same locus the two phase variables cancel. The
+construction is the equate/negate distinction of Bafna et al.\
+\cite[\S\,2, Lemmas 2--4 and Theorem 5]{Bafna}, with the added
+requirement of sharing a phase variable across derived columns.
+
+Sharing this variable is necessary. A three-allele path
+\(A-B-C\) rooted at \(A\) gives codes \(00,10,11\). A
+two-copy observation \(\{A,C\}\) might be phased into binary
+words \(01,10\) if the two binary bits were treated independently.
+Together with a root \(00\) and the homozygote \(\{B,B\}\),
+these codes pass the binary four-gamete check. Code \(01\)
+does not name an allele and this cannot be a phasing of the
+original genotype.
+
+\begin{theorem}[Exact parameterized algorithm]\label{alg}
+For each choice of the state trees, equations (1) and the fixed
+coordinates of \(y\) are feasible exactly when that choice
+admits an anchored convex phasing. Feasibility is decided in
+polynomial time per choice by binary Gaussian elimination.
+Enumerating all choices, and constructing a tree as in
+Lemma~\ref{state} for the first feasible one, solves the
+rooted multiallelic problem. The number of choices is
+\[
+ R=\prod_{c:k_c\ge3} k_c^{k_c-2}.
+\]
+With \(K=\sum_c\max(k_c-2,0)\) this is at most
+\((K+2)^K\). For \(f\) ternary sites and all others at most
+binary, the algorithm uses at most \(3^f\) polynomial tests.
+\end{theorem}
+
+\begin{proof}
+The first phased allele in a double-heterozygous cell has
+bit \(a_{iP}+x_{i,c(P)}\) over \(\mathbb F_2\). The sum of
+the two first bits determines their pair, as does the sum of
+the two opposite bits. Thus (1) is exactly the requirement
+that a row uses the selected orientation. The explicit
+checks on \(U\) are exactly the remaining four-gamete
+requirements. The phasing variables are defined for the
+original cells, so any solution gives actual paired alleles.
+Conversely any fixed phasing with no four gametes determines
+valid auxiliaries and satisfies all equations. Lemma~\ref{state}
+then establishes both directions of the decision procedure.
+
+The number of variables is at most \(nm+\binom B2\) and the
+number of equations is \(O((n+1)B^2)\). To generate the rows,
+inspect every expanded column pair in each genotype. Binary
+elimination on that system and inclusion-tree construction
+are polynomial in the input size. A Pr\"ufer word of length
+\(k_c-2\) on a set of size \(k_c\) gives one labelled tree
+when \(k_c\ge2\), and the bijection gives the count used
+above. Singletons and pairs have only one tree. When \(K>0\),
+each multiallelic \(k_c\le K+2\) and the exponents sum to
+\(K\). The case \(K=0\) has just one choice.
+\end{proof}
+
+The allele trees cannot always be fixed to stars centered at the
+ancestral allele. Take two genotypes with cells
+\((\{0,0\},\{0,1\})\) and \((\{1,1\},\{1,2\})\) and ancestral
+vector \((0,0)\). At the second site, a star centered at zero
+includes the split separating allele one. Its support intersects
+the support of allele one at the first site in exactly one leaf of
+the second genotype. Both supports also have an outside leaf of
+their own and share the anchor as a zero, which gives all four
+gametes. The path \(0-1-2\) at the second site instead gives
+nested supports with the first site. The haplotypes
+\((0,0),(0,1),(1,1),(1,2)\) then give a perfect phylogeny.
+
+\section{Unrestricted hardness and earlier algorithms}
+
+\begin{theorem}\label{np}
+Without a bound on the number of alleles at a site, the
+decision problem is NP-complete even when every genotype
+is homozygous at every site and the ancestral vector is
+prescribed as one row of the sample.
+\end{theorem}
+
+\begin{proof}
+A certificate consists of the phase bits and the selected
+allele trees. Their sizes and the binary compatibility checks
+are polynomial in the input size. By Lemma~\ref{state} this
+verifies a yes-instance.
+
+For hardness, use unconstrained-state character compatibility
+\cite[Theorem A and \S\,3]{BFW}. Replace every phased row \(h\)
+by the genotype having \(\{h(c),h(c)\}\) at each site, and
+take \(r\) to be the first phased row. Any perfect phylogeny on
+the original rows can supply a root with state vector \(r\)
+by rooting at that row's leaf and attaching equal-copy pendant
+leaves to it. Add the other duplicate leaves adjacent to
+their originals with the same states. These operations
+preserve all connected allele classes. Conversely any
+explanation of the genotypes must use the original rows
+twice. Removing copies and suppressing unnecessary vertices
+gives a convex tree for the original rows. Thus this
+polynomial transformation preserves yes- and no-instances.
+\end{proof}
+
+Dress and Steel \cite[Theorem 1]{DressSteel} already characterize
+convex, fully phased partitions using binary splits. Stevens
+and Gusfield \cite{Stevens} give a separate binary reduction
+for multistate perfect-phylogeny problems involving missing
+or removable data and insertion/deletion events.
+Bafna et al.\ \cite[Theorem 5]{Bafna} solve biallelic phasing
+by parity, and Ding, Filkov and Gusfield \cite{Ding} give
+an input-linear algorithm for that setting. Theorem~\ref{alg}
+combines compatible allele-state trees with shared phase
+constraints on the original diploid cells. Its bound is
+polynomial for any fixed number and size of multiallelic sites.
+Complexity for arbitrarily many ternary sites is left open
+by this bound and the unrestricted hardness result.
+
+\paragraph{Credits.} Dan Gusfield formulated the multiallelic
+question. Andreas Dress and Mike Steel supplied the compatible
+split characterization. Vineet Bafna, Dan Gusfield, Giuseppe
+Lancia and Shibu Yooseph gave the binary parity formulation.
+
+\begin{thebibliography}{9}
+\bibitem{Gusfield} Dan Gusfield.
+Haplotyping as perfect phylogeny: Conceptual framework and efficient solutions.
+\emph{RECOMB} (2002), 166--175.
+\href{https://doi.org/10.1145/565196.565218}{doi:10.1145/565196.565218}.
+\bibitem{DressSteel} Andreas Dress and Mike Steel.
+Convex tree realizations of partitions.
+\emph{Applied Mathematics Letters} 5 (1992), 3--6.
+\href{https://doi.org/10.1016/0893-9659(92)90026-6}{doi:10.1016/0893-9659(92)90026-6}.
+\bibitem{Bafna} Vineet Bafna, Dan Gusfield, Giuseppe Lancia and Shibu Yooseph.
+Haplotyping as perfect phylogeny: A direct approach.
+\emph{Journal of Computational Biology} 10 (2003), 323--340.
+\href{https://doi.org/10.1089/10665270360688048}{doi:10.1089/10665270360688048}.
+\bibitem{Stevens} Kristian Stevens and Dan Gusfield.
+Reducing multi-state to binary perfect phylogeny with applications to
+missing, removable, inserted, and deleted data.
+\emph{WABI} (2010), 274--287.
+\href{https://doi.org/10.1007/978-3-642-15294-8_23}{doi:10.1007/978-3-642-15294-8\_23}.
+\bibitem{Ding} Zhihong Ding, Vladimir Filkov and Dan Gusfield.
+A linear-time algorithm for the perfect phylogeny haplotyping problem.
+\emph{Journal of Computational Biology} 13 (2006), 522--553.
+\href{https://doi.org/10.1089/cmb.2006.13.522}{doi:10.1089/cmb.2006.13.522}.
+\bibitem{KW1994} Sampath Kannan and Tandy Warnow.
+Inferring evolutionary history from DNA sequences.
+\emph{SIAM Journal on Computing} 23 (1994), 713--737.
+\href{https://doi.org/10.1137/S0097539791222171}{doi:10.1137/S0097539791222171}.
+\bibitem{AFB} Richa Agarwala and David Fern\'andez-Baca.
+A polynomial-time algorithm for the perfect phylogeny problem when
+the number of character states is fixed.
+\emph{SIAM Journal on Computing} 23 (1994), 1216--1224.
+\href{https://doi.org/10.1137/S0097539793244587}{doi:10.1137/S0097539793244587}.
+\bibitem{KW1997} Sampath Kannan and Tandy Warnow.
+A fast algorithm for the computation and enumeration of perfect phylogenies.
+\emph{SIAM Journal on Computing} 26 (1997), 1749--1763.
+\href{https://doi.org/10.1137/S0097539794279067}{doi:10.1137/S0097539794279067}.
+\bibitem{BFW} Hans L. Bodlaender, Mike R. Fellows and Tandy J. Warnow.
+Two strikes against perfect phylogeny.
+\emph{ICALP} (1992), 273--283.
+\href{https://doi.org/10.1007/3-540-55719-9_80}{doi:10.1007/3-540-55719-9\_80}.
+\end{thebibliography}
+\end{document}

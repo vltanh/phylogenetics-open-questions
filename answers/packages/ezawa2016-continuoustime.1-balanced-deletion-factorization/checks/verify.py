@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks; no numerical simulation and no Lean compilation."""
+"""Exact generator, history and isolated alignment calculations."""
 from fractions import Fraction as F
 from itertools import combinations, product
 from math import factorial
@@ -37,6 +37,107 @@ def balance_matrix(n):
         matrix.append([int(a == s) for a, i in edges])
         matrix.append([int((a ^ (1 << i)) == s) for a, i in edges])
     return edges, matrix
+
+
+def deletion_choices(word, e, opposite=True):
+    """Apply allowed deletions directly to survivor indices."""
+    n = len(word)
+    choices = []
+    if n in (11, 8, 5):
+        for a in (1, 2):
+            rate = F(1, 2) if n == 11 else (1 + e*(1 if n == 11-3*a else -1))/2
+            choices.append((word[:1]+word[1+a:], rate))
+    if n in (11, 10, 9):
+        for b in (1, 2):
+            rate = F(1, 2) if n == 11 else (1 + e*(-1 if opposite else 1)*(1 if n == 11-b else -1))/2
+            choices.append((word[:n-1-3*b]+word[-1:], rate))
+    return choices
+
+
+def exact_paths(word, e, opposite=True):
+    # Coefficients in s = exp(-t). Each event lowers exit by one, so an
+    # ordered path of depth d has time factor s^(exit-d)*(1-s)^d/d!.
+    totals = {}
+    edges = {}
+    initial = sum(rate for _, rate in deletion_choices(word, e, opposite))
+    assert initial in (0, 1, 2)
+    def walk(state, weight, depth):
+        nexts = deletion_choices(state, e, opposite)
+        exit_rate = int(initial)-depth
+        assert sum(rate for _, rate in nexts) == exit_rate
+        edges[state] = nexts
+        coeff = totals.setdefault(state, [F(0)]*3)
+        for j in range(depth+1):
+            coeff[exit_rate+j] += weight*(-1)**j/(factorial(j)*factorial(depth-j))
+        for dest, rate in nexts:
+            assert rate > 0 and len(dest) < len(state)
+            walk(dest, weight*rate, depth+1)
+    walk(word, F(1), 0)
+    # Differentiate every potential endpoint and compare with generator inflow.
+    assert [sum(c[j] for c in totals.values()) for j in range(3)] == [1, 0, 0]
+    for dest, coeff in totals.items():
+        assert sum(coeff) == int(dest == word)
+        for j in range(3):
+            incoming = sum(totals[src][j]*rate for src in totals for child, rate in edges[src] if child == dest)
+            outgoing = sum(rate for _, rate in edges[dest])
+            assert -j*coeff[j] == incoming-outgoing*coeff[j]
+    return totals
+
+
+def alignment_checks():
+    def times(a, b):
+        out = [F(0)]*(len(a)+len(b)-1)
+        for i, u in enumerate(a):
+            for j, v in enumerate(b):
+                out[i+j] += u*v
+        return out
+
+    def runs(indices):
+        blocks = []
+        for i in indices:
+            if not blocks or blocks[-1][-1]+1 != i:
+                blocks.append([])
+            blocks[-1].append(i)
+        return blocks
+
+    zero = [F(0)]*3
+    for n in range(3, 12):
+        word = tuple(range(n))
+        # Check all possible alignments, including forbidden patterns. Empty
+        # isolated factors make the complete product zero.
+        masks = []
+        for mask in range(1 << n):
+            child = tuple(i for i in word if mask >> i & 1)
+            gaps = runs(i for i in word if i not in child)
+            isolated = [tuple(j for j in word if j not in gap) for gap in gaps]
+            masks.append((child, isolated))
+        for e in (F(-6,7), F(-1,2), F(0), F(1,3), F(5,6)):
+            totals = exact_paths(word, e)
+            for child, isolated in masks:
+                full = totals.get(child, zero)
+                if not isolated:
+                    assert child == word
+                    continue
+                if any(u not in totals for u in isolated):
+                    assert full == zero
+                    continue
+                lhs = full
+                rhs = totals[isolated[0]]
+                for u in isolated[1:]:
+                    lhs = times(lhs, totals[word])
+                    rhs = times(rhs, totals[u])
+                assert lhs == rhs
+    word = tuple(range(11))
+    # Reversing the sign on one side preserves exits and destroys the identity.
+    broken = exact_paths(word, F(1, 2), opposite=False)
+    left = word[:1]+word[2:]
+    right = word[:7]+word[-1:]
+    both = word[:1]+word[2:7]+word[-1:]
+    assert times(broken[both], broken[word]) != times(broken[left], broken[right])
+    for n in (0, 1, 2, 12, 16):
+        word = tuple(range(n))
+        assert exact_paths(word, F(1, 3)) == {word: [1, 0, 0]}
+    return "Exact polynomial forward equations and isolated gap products on labelled words"
 
 
 def main():
@@ -117,7 +218,7 @@ def main():
             assert (gap > 0) == (e != 0 and c > 0)
             counts["boundary_gap_checks"] += 1
         counts["three_site_parameter_checks"] += 1
-    # Check ranks independently; the paper asserts only the minimal-three-site case.
+    # Check ranks independently for the single-site model.
     dimensions = {}
     for n in range(1, 7):
         edges, m = balance_matrix(n)
@@ -125,7 +226,7 @@ def main():
         dimensions[n] = dimension
         assert dimension == (n-4)*2**(n-1)+n+2
     assert dimensions[1] == dimensions[2] == 0 and dimensions[3] == 1
-    report = {"status": "passed", "counts": counts,
+    report = {"status": "passed", "alignment_products": alignment_checks(), "counts": counts,
               "diagnostic_affine_dimensions": dimensions,
               "method": "Exact fractions, direct generator accumulation, independent history enumeration.",
               "limits": "Finite checks do not prove general theorems or kernel-check Lean."}

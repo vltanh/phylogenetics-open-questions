@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\OPT}{OPT}
+\title{Approximation bounds and exact short-memory merging\\for affine profile alignment}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For Aligning Alignments with nonnegative weights and affine gap penalties,
+a column-additive dynamic program achieves factor $1+\gamma/\lambda$
+when the extension penalty $\lambda$ is positive and the initiation
+penalty is $\gamma$. A weighted variant of the original Max-Cut
+construction yields an exact linear offset in the optimum, giving no
+PTAS even when $\gamma=2$ and $\lambda=1$, unless P equals NP.
+We also give an exact algorithm parameterized by the maximum sum of
+the input gap-run lengths of any positively weighted cross pair.
+\end{abstract}
+
+\section{Problem and scope}
+
+The input consists of two fixed multiple alignments $A,B$. A merge
+is a grid path, with steps consuming one column of $A$, one of $B$,
+or one of each. Unconsumed rows in a step receive a spacer.
+For a cross pair $(p,q)$ of rows, drop all columns with two spacers.
+The induced alignment charges a nonnegative substitution cost
+$\delta(x,y)$ when both entries are letters and an affine penalty
+$\gamma+\lambda \ell$ for each run of $\ell$ single-sided spacers.
+Sum the pair costs using nonnegative weights $\omega_{pq}$.
+Within-profile row pairs contribute a fixed nonnegative constant,
+which may be added back for the approximation bound and is assigned
+zero weights in the reduction.
+
+This is Definition~1 of Kececioglu and Starrett \cite[pp.~86--87]{ks}.
+Their question on constant-factor approximation is in Section~8,
+p.~95. The affine pair score includes true gap initiations, with
+double-spacer columns deleted before counting. Their bounds and
+the pessimistic count comparison in Wheeler and Kececioglu
+\cite[Section~3]{wk} address local gap counts. Starrett's thesis
+\cite[Section~10.2]{thesis} gives examples where the pessimistic
+count can overcount by an arbitrary factor. The following bound
+uses a different column score and states its dependence on the
+penalties.
+
+\section{Positive extension penalty}
+
+\begin{theorem}\label{thm:ratio}
+If $\lambda>0$, minimizing the sum-of-pairs score that omits the
+$\gamma$ initiation charges gives an
+$\left(1+\gamma/\lambda\right)$-approximation for the true score.
+The omitted-charge score is column-additive and can be optimized
+in $O(mn k\ell)$ arithmetic operations for $k\times m$ and
+$\ell\times n$ input profiles with $m,n\ge1$.
+\end{theorem}
+\begin{proof}
+For a merge $P$, let $s(P),g(P),L(P)$ be the weighted substitution
+cost, gap run count, and sum of gap lengths. Each nonempty gap
+contributes at least one to its length, so $g(P)\le L(P)$.
+With $D(P)=s(P)+\lambda L(P)$ and $C(P)=D(P)+\gamma g(P)$,
+\[
+       D(P)\le C(P)\le (1+\gamma/\lambda)D(P).
+\]
+These inequalities hold after adding the fixed nonnegative
+within-profile cost. The score $D$ adds independently across merge
+columns, so the standard three-way grid recurrence minimizes it.
+Testing one move costs $O(k\ell)$, and the resulting $D$ optimum
+satisfies the approximation inequality against the true optimum.
+\end{proof}
+
+Consequently any fixed positive extension penalty and fixed initiation
+penalty allow a constant factor. For the binary costs used in the
+original reduction, the guarantee is three. With an unbounded input
+ratio $\gamma/\lambda$ the theorem gives an input-dependent factor.
+
+\section{A linear-offset hardness transfer}
+
+\begin{theorem}\label{thm:cut}
+Given a simple graph $G$ with $M>0$ edges, one can construct two binary
+alignments with $M+1$ rows each and nonnegative integer row weights
+such that with mismatch cost one, $\gamma=2$, and $\lambda=1$,
+\[
+                  \OPT_{\mathrm{merge}}=9M-\operatorname{MaxCut}(G).
+\]
+From every merge $P$ one can recover a cut of size $c$ satisfying
+\[
+ \operatorname{MaxCut}(G)-c\le C(P)-\OPT_{\mathrm{merge}}.
+\]
+The construction and recovery take polynomial time.
+\end{theorem}
+\begin{proof}
+Remove isolated vertices, choose a vertex order, and use the group
+columns of the original reduction \cite[Section~2]{ks}
+\cite[Section~4.2]{thesis}. In each group the $A$ columns are a dummy
+column and one vertex column. In $B$ they are a dummy column and
+two vertex columns, left and right. The $A$ row of edge $u<v$
+has a one in each endpoint vertex column and spacers everywhere
+else. Its corresponding $B$ row contains $010$ in group $u$ and
+$\texttt{-10}$ in group $v$, and spacers elsewhere. Add one dummy
+row per profile, with $0$ in every dummy column and spacers in
+all vertex columns. Give the corresponding edge-row pairs
+weight one, the dummy-row pair weight $2M$, and every other pair
+weight zero. Each vertex is incident to an edge, so every input
+column has a letter.
+
+A merge in normal form matches corresponding dummy columns and
+matches each $A$ vertex column with either the left or the right
+$B$ vertex column of its group. These choices give a cut. In an
+edge-row pair, the four choices at $(u,v)$ give scores $9$ for
+both left, $8$ for left then right, $8$ for right then left, and
+$9$ for both right. These scores follow by projecting the five
+letters of the $B$ row and the two letters of the $A$ row. For
+example the left-left projected $A$ row is $\texttt{-1-1-}$ against
+$\texttt{01010}$, with three gap runs of total length three. The
+right-right row $\texttt{--1-1}$ has two runs of total length three
+and two substitutions. The dummy pair costs zero. Thus a cut of
+size $c$ has a merge of score $9M-c$.
+
+If some corresponding dummy columns are unpaired, the dummy
+pair has at least one unmatched letter on each side, since both
+dummy rows have the same number of letters and order-preserving
+pairing of all their letters would be the correspondence. Its two
+opposite gap runs cost at least six, for weighted cost at least
+$12M$. Replace that merge by the all-left normal merge of score
+$9M$.
+
+When all corresponding dummy columns are paired, the groups
+are separate between dummy columns. In each group where the $A$
+vertex column is unpaired, collapse its single-column move with
+an adjacent $B$ vertex single-column move into a diagonal. For
+each weighted row pair, if at most one of those two columns has
+a letter, its projected alignment remains the same. If both
+columns have letters, the previous adjacent opposite gap columns
+are replaced by one substitution. The length charge decreases
+by two, the substitution costs at most one, and the gap-run count
+does not increase. To see the latter, the previous two columns
+included a switch that opened one run. The new nongap column
+can open at most one run at the following position, and otherwise
+removes the two old gap columns. Therefore each group can be
+normalized without increasing cost. The resulting cut has the
+claimed inequality. The construction and local path rewrites
+are polynomial in the graph size.
+\end{proof}
+
+For $C(P)\le (1+\varepsilon)\OPT_{\mathrm{merge}}$, the loss in
+the recovered cut size is at most $\varepsilon\OPT_{\mathrm{merge}}$.
+Since $\operatorname{MaxCut}(G)\ge M/2$,
+$\OPT_{\mathrm{merge}}\le17\operatorname{MaxCut}(G)$.
+A PTAS for the weighted problem at these fixed costs would therefore
+give a PTAS for Max-Cut, contrary to H\aa stad's Theorem~8.2
+\cite{hastad} unless $\mathsf P=\mathsf{NP}$. The original uniform
+row weights accumulate an extra offset from noncorresponding
+edge pairs and edge--dummy pairs. Setting those weights to zero
+is what makes the new offset linear.
+
+\section{Exact merging with short gaps in the inputs}
+
+For each input row $u$ let $r(u)$ be its longest contiguous run of
+spacers, including at either end. Set
+\[
+ W=1+\max_{\omega_{pq}>0}\big(r(A_p)+r(B_q)\big),
+\]
+taking the maximum of an empty set to be zero.
+
+\begin{theorem}\label{thm:window}
+The exact minimum affine score and an optimal merge can be computed
+in $O((m+1)(n+1) k\ell (W+1)3^W)$ arithmetic operations. At a grid
+location the last $W$ moves suffice as a dynamic programming state.
+\end{theorem}
+\begin{proof}
+For a fixed cross pair, every consecutive band of invisible columns
+consumes only input spacers in the two rows. The consumed entries of
+each input row belong to one contiguous interval of that row.
+Its lengths are at most $r(A_p)$ and $r(B_q)$, respectively.
+Each invisible output column consumes a column from at least one
+profile. Thus at most $r(A_p)+r(B_q)$ invisible columns can have
+occurred consecutively. The last visible column, if there is one,
+is determined from the last $W$ moves and the current grid location.
+If the whole prefix is shorter, use its complete move list.
+
+A new visible gap column charges its initiation precisely when
+that last visible column is absent or has a different type.
+A letter pair and an invisible column have no gap-start charge.
+Backtracking from the displayed suffix reconstructs each row's
+locations and hence each such test, giving the exact transition cost.
+Appending a move and dropping the oldest entry if necessary updates
+the state. The number of retained suffixes per grid location is at
+most $\sum_{j=0}^W3^j=O(3^W)$. There are at most three transitions
+per state and $k\ell$ pairs can each be checked in $O(W+1)$.
+A traceback through minimizing predecessor states gives the merge.
+\end{proof}
+
+These results give a constant factor in the bounded-ratio part of
+the source's model, no approximation scheme for a fixed weighted
+subcase, and an exact algorithm when input gap runs are short.
+They leave a uniform constant factor for arbitrary penalties,
+including zero extension cost, open.
+
+\paragraph{Credit.}
+John Kececioglu and Dean Starrett posed the approximation question
+and supplied the original Max-Cut gadget. OpenAI Codex derived and
+checked the results here under the direction of The-Anh Vu-Le.
+
+\begin{thebibliography}{9}
+\bibitem{ks} J. Kececioglu and D. Starrett.
+Aligning alignments exactly. \emph{RECOMB 2004}, pp.~85--96.
+\href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
+\bibitem{thesis} D. Starrett. \emph{Optimal alignment of multiple
+sequence alignments}. PhD thesis, University of Arizona, 2003.
+\href{https://www.cs.arizona.edu/~kece/papers/KS03.pdf}{Author copy}.
+\bibitem{wk} T. Wheeler and J. Kececioglu. Multiple alignment by
+aligning alignments. \emph{Bioinformatics} 23 (2007), i559--i568.
+\href{https://doi.org/10.1093/bioinformatics/btm226}{doi:10.1093/bioinformatics/btm226}.
+\bibitem{hastad} J. H\aa stad. Some optimal inapproximability results.
+\emph{J. ACM} 48 (2001), 798--859.
+\href{https://doi.org/10.1145/502090.502098}{doi:10.1145/502090.502098}.
+\end{thebibliography}
+\end{document}
