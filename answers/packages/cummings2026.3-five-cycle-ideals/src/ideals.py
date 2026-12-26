@@ -1,4 +1,4 @@
-"""Full affine generators for the six cases missing from Cummings et al. Table 4."""
+"""Affine quintet ideal generators for the adjacent root classes of a labeled cycle."""
 
 from pathlib import Path
 import re
@@ -78,7 +78,7 @@ def divide_by_s(polynomial):
 
 
 def graph_and_numerator(archived_index):
-    """Three graph equations and the factored hypersurface times b−1."""
+    """Graph equations and the primitive hypersurface times b−1."""
     core = REVERSE.get(archived_index, archived_index)
     if core in (0, 4):
         graph = (e - b * (a + c) + d,
@@ -146,3 +146,32 @@ def full_generators(archived_index):
     replacements = dict(zip(COORDINATES, forms(archived_index)))
     return (*known_affine_relations(archived_index),
             *(polynomial.xreplace(replacements) for polynomial in reduced_generators(archived_index)))
+
+
+def common_hypersurfaces():
+    """Primitive F, G and H for B, AB and BC in the row 0 coordinates."""
+    return (
+        divide_by_s(b*R**3 - N*T**2),
+        divide_by_s((k*s+2*N)*T**6 - 3*b*R**3*T**4 - Y*b**3*R**6),
+        divide_by_s(Y*N**3 - (k*s-N)*R**3),
+    )
+
+
+def union_generators(reflected=False):
+    """Generators for the union of B, AB and BC, or its reflection E, EA and DE."""
+    index = 3 if reflected else 0
+    substitutions = dict(zip(COORDINATES, forms(index)))
+    graph, _ = graph_and_numerator(index)
+    return (*known_affine_relations(index), *(p.xreplace(substitutions) for p in graph),
+            sp.prod(p.xreplace(substitutions) for p in common_hypersurfaces()))
+
+
+def root_diagnostic(archived_index):
+    """Real root test conditional on the labeled open five-cycle model."""
+    aligned = 3 if archived_index in REVERSE else 0
+    q = dict(zip(COORDINATES, forms(aligned)))
+    affine = known_affine_relations(aligned)[0]
+    graph = graph_and_numerator(aligned)[0][-1].xreplace(q)
+    H = reduced_generators(archived_index)[-1].xreplace(
+        dict(zip(COORDINATES, forms(archived_index))))
+    return affine**2 + graph**2 + H**2

@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public noncomputable section
 
 namespace QuintetIdeals
 
@@ -57,6 +61,6 @@ def model5 : Observed →+* Parameters :=
 
 def isFullReducedIdeal (model : Observed →+* Parameters) (numerator : Observed) : Prop :=
   ∃ F : Observed, s * F = numerator ∧ ¬ (s ∣ F) ∧ Irreducible F ∧
-    model.ker = Ideal.span {F}
+    RingHom.ker model = Ideal.span {F}
 
 end QuintetIdeals
