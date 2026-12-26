@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,array}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{Maximal complete-fiber correction for spaced-word branch lengths}
+\author{The-Anh Vu-Le\\\small Research draft developed with AI assistance}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{center}\small\textbf{Status: original question Partial; scoped theorem Claimed.}\end{center}
+\begin{abstract}
+Multi-SpaM reconstructs a tree topology from quartet spaced-word blocks and asks whether the same blocks can supply branch lengths. Reusing the columns that passed a similarity filter introduces ascertainment. We characterize exactly which existing columns can be reused by an acceptance-preserving rule that does not inspect the column being estimated. For any finite number of taxa and any symmetric score whose minimum is attained by two distinct symbols, a column has a complete acceptance fiber if and only if one anchor's scores, after removing that column, exceed the threshold by the worst possible one-column penalty. The necessity proof uses a maximal independent set of a failure graph. The characterization gives a linear-in-block-length postprocessor, instead of enumerating all replacement site patterns. Under an explicit finite iid law for predetermined homologous candidate blocks and score-only selection, retained feature totals satisfy an exact population identity that recovers all site-pattern probabilities and hence standard distance information. We prove the sharp feasibility threshold for the published DNA score and include a tested branch-fitting primitive. This is a partial answer to the original problem: Multi-SpaM's adaptive reference/partner sampling and downstream rejection are additional selection mechanisms. A rational finite example shows that reference-success weighting alone invalidates the score-only correction. The Lean sources are reviewed drafts, not compiled proofs.
+\end{abstract}
+
+\section{Question, contribution, and sampling boundary}
+Dencker et al.\ \cite{multispam} construct short gap-free quartet alignments, estimate a quartet topology from each, and aggregate them with Quartet MaxCut. Their final discussion asks for branch lengths from the same quartet P-blocks. The repository records this as \texttt{multi-spam.1}. The natural pairwise statistic is the mismatch fraction in a block's don't-care columns. FSWM already uses that statistic with a Jukes--Cantor transformation \cite{fswm}; neither the transformation nor fitting lengths to a known topology is a new contribution here.
+
+The obstacle addressed here is that a score threshold uses those same columns. Filtering therefore need not preserve their distribution. Related applications expressly acknowledge threshold and regional-similarity biases \cite{readspam,appspam}. Ascertainment correction itself is classical \cite{lewis}. Our proposed contribution is the exact, efficiently computable complete-fiber characterization for the multi-anchor score gate, together with its direct finite-law composition into retained-column observables.
+
+There are two distinct levels of selection. The first is a mathematically specified gate applied to a predetermined candidate block. The second is the process that decides which candidates are tried and retained. The theorems below close the first level. They do not assume that the current Multi-SpaM sampler has the first-level conditional law. Section~\ref{sec:audit} records why that assumption would be false without further work. The original question is therefore \emph{Partial}; the exact scoped characterization is the claim advanced for review.
+
+\section{Score gates and complete fibers}
+Let $V$ be a finite taxon set with $|V|\geq2$, $\Sigma$ an alphabet, and
+$s:\Sigma^2\to\mathbb Z$ a symmetric substitution score. Suppose
+\[
+ m\leq s(u,v)\quad\hbox{for all }u,v,\qquad
+ s(u_*,v_*)=m\quad\hbox{for some }u_*\ne v_*.
+\]
+The score minimum must be attained by an off-diagonal pair; the result does not posit an arbitrary independent bad value for every edge.
+
+A block is $x=(x_i)_{i\in I}$, where each $x_i\in\Sigma^V$ is a don't-care site pattern. A symmetric matrix $c_{ab}$ represents fixed score contributions from seed columns or other fixed information. For an integer threshold $t$, put
+\[
+ S_{ab}(x)=c_{ab}+\sum_{i\in I}s(x_i(a),x_i(b)),\qquad
+ A(x)=\bigl\{\exists a\in V\ \forall b\ne a:\ S_{ab}(x)\geq t\bigr\}.
+\]
+Thus an accepted block has at least one reference taxon whose pair scores to every other taxon meet the threshold. An integer-valued strict positive gate is $t=1$; a nonnegative gate is $t=0$.
+
+For a selected site $i$, write
+\[
+ R^{(i)}_{ab}(x)=c_{ab}+\sum_{j\ne i}s(x_j(a),x_j(b)).
+\]
+The \emph{complete fiber} event is
+\[
+ B_i(x_{-i})=\{\forall z\in\Sigma^V:\ A(x_{-i},z)\}.
+\]
+It depends only on the other columns, and implies acceptance of the observed block. A rest-measurable, acceptance-preserving reuse rule is any event $C_i(x_{-i})$ whose truth guarantees $A(x_{-i},z)$ for every replacement $z$. By definition every such rule is contained in $B_i$. This is the precise sense of maximality; it does not claim optimality over weighted estimators, rules that inspect the held-out column, or conditional likelihood methods.
+
+\begin{theorem}[Exact maximal complete-fiber rule]\label{thm:fiber}
+For every block and site,
+\begin{equation}\label{eq:rule}
+ B_i(x_{-i})\quad\Longleftrightarrow\quad
+ \exists a\in V\ \forall b\ne a:\ R^{(i)}_{ab}(x)\geq t-m.
+\end{equation}
+Consequently the right side is the largest acceptance-preserving reuse rule that does not inspect site $i$.
+\end{theorem}
+\begin{proof}
+If an anchor satisfies the right side, adding any site contributes at least $m$ to every incident edge, so this anchor passes for every replacement.
+
+Conversely suppose no anchor satisfies the right side. Form the undirected failure graph $G$ with an edge $ab$ when $R^{(i)}_{ab}<t-m$. Symmetry makes this an undirected graph, and failure of every anchor means that no vertex is isolated. Choose a maximal independent set $J$. Every vertex outside $J$ has a neighbor in $J$, by maximality. Every vertex inside $J$ has a neighbor outside $J$, since it has a neighbor and $J$ is independent. Set $z(a)=u_*$ on $J$ and $z(a)=v_*$ outside $J$. Each vertex has a crossing failure edge, whose replacement score is exactly $m$. Its full edge score is then less than $t$, so every possible anchor fails. Thus this replacement rejects the block, contradicting complete-fiber membership. The containment assertion for every rest-measurable rule follows immediately from its acceptance-preserving property.
+\end{proof}
+
+This argument supplies a rejecting replacement for every excluded column. A greedy maximal independent set suffices computationally; a maximum independent set is used only as a convenient existence lemma in the Lean draft. The algorithm does not solve an optimization problem on that graph.
+
+\section{The actual finite probability law}
+Let $p$ be any probability mass function on $\Sigma^V$. Its coordinates across taxa may be arbitrarily dependent. Only the sites are iid. On the finite assignment space $(\Sigma^V)^I$, define the original candidate law explicitly by
+\[
+ w(x)=\prod_{j\in I}p(x_j),\qquad
+ \E_A f=\frac{\sum_x w(x)\ind_{A(x)}f(x)}{\sum_x w(x)\ind_{A(x)}}.
+\]
+We assume $\Prb(A)>0$ when interpreting this as a conditional expectation. The implementation's required sampling model is a predetermined homogeneous candidate law followed solely by $A$. Conditioning on fixed seed symbols is permitted if the don't-care columns remain iid with law $p$ after that conditioning. Seed-based selection is not automatically independent when genomic windows overlap or local rates vary.
+
+For a feature $\phi:\Sigma^V\to\mathbb R$, define actual retained totals
+\[
+ T_\phi(x)=\sum_{i\in I}\ind_{B_i(x_{-i})}\phi(x_i),\qquad
+ T_1(x)=\sum_{i\in I}\ind_{B_i(x_{-i})}.
+\]
+These are the quantities calculated by the postprocessor, with $B_i$ evaluated by~\eqref{eq:rule}.
+
+\begin{theorem}[Exact retained-feature identity]\label{thm:law}
+For the finite iid law above,
+\begin{equation}\label{eq:identity}
+ \E_A T_\phi = \left(\sum_z p(z)\phi(z)\right)\E_A T_1.
+\end{equation}
+If $\E_A T_1\ne0$, then
+\begin{equation}\label{eq:ratio}
+ \frac{\E_A T_\phi}{\E_A T_1}=\sum_zp(z)\phi(z).
+\end{equation}
+In particular all original site-pattern probabilities and all pairwise mismatch probabilities are identified by the population retained totals.
+\end{theorem}
+\begin{proof}
+Separate the finite assignment coordinate $x_i=z$ from the remaining coordinates $y=x_{-i}$. This is a bijection, and $w(x)=p(z)\prod_{j\ne i}p(y_j)$. Since $B_i$ depends only on $y$,
+\[
+ \sum_x w(x)\ind_{B_i(x_{-i})}\phi(x_i)
+ =\left(\sum_zp(z)\phi(z)\right)
+   \sum_y\left(\prod_{j\ne i}p(y_j)\right)\ind_{B_i(y)}.
+\]
+The same expression with $\phi=1$ loses the first factor because $\sum_zp(z)=1$. Also $B_i\subseteq A$, so inserting $\ind_A$ changes neither sum. Divide by the common acceptance probability and sum over sites. This proves~\eqref{eq:identity}; cancellation proves~\eqref{eq:ratio}. Site-pattern indicators and pair mismatch indicators give the stated instances.
+\end{proof}
+
+No independence between the retained sites is claimed or required for this identity. Nor does~\eqref{eq:ratio} assert that the finite-sample ratio $\sum T_\phi/\sum T_1$ is exactly unbiased. That ratio is the practical estimator of the identified population quantity. Estimation uncertainty and dependent genomic sampling require separate analysis. The formal sources prove the finite sums and coordinate reindexing directly, rather than assuming the observed accepted-block distribution has a useful moment formula.
+
+\section{The published DNA score and sharp feasibility}
+The score matrix used by the original source code is
+\[
+\begin{array}{c|rrrr}
+ &A&C&G&T\\\hline
+A&91&-114&-31&-123\\
+C&-114&100&-125&-31\\
+G&-31&-125&100&-114\\
+T&-123&-31&-114&91
+\end{array}
+\]
+Its minimum is $-125$, attained by $C,G$, and its maximum is $100$, attained by $C,C$ and $G,G$. The exact criterion is therefore $R^{(i)}_{ab}\geq t+125$ for all other taxa at one anchor.
+
+\begin{theorem}[Sharp availability and full retention]\label{thm:sharp}
+Suppose there are $n$ other don't-care columns and the fixed score offset is the common value $c$. Some choice of those columns has a complete fiber if and only if
+\begin{equation}\label{eq:feasible}
+ t+125\leq c+100n.
+\end{equation}
+For the paper's strict positive gate, zero seed offset, and $d=n+1$ don't-care columns, this is exactly $d\geq3$. Furthermore, if one anchor satisfies $S_{ab}(x)\geq t+225$ for every $b\ne a$, every column of that block is retained.
+\end{theorem}
+\begin{proof}
+Every score contributed by an other column is at most $100$. Therefore every remainder is at most $c+100n$, making~\eqref{eq:feasible} necessary. Taking every other column to be the constant $C$ pattern makes every remainder equal to $c+100n$, proving sufficiency. With $t=1,c=0$, $126\leq100n$ is equivalent to $n\geq2$. Finally removing any single column subtracts at most $100$ from each full score; the high-margin condition leaves a remainder of at least $t+125$.
+\end{proof}
+
+The threshold is about availability of this universal extraction rule. It is not an impossibility theorem for every estimator with fewer columns. Also the zero-offset threshold is not the threshold for the current source code, which includes match-position scores. With full support for $p$, any available rest configuration has positive probability. Thus in the feasible homogeneous model the retained population mass is positive. This last observation is the elementary interpretation of the explicit finite product law; the formal recovery statements retain their nonzero-denominator hypothesis.
+
+\section{Distances and branch reconstruction}
+Set $\phi_{ab}(z)=\ind_{z(a)\ne z(b)}$. Under the usual Jukes--Cantor pair relation for a path of length $\ell_{ab}$,
+\[
+ q_{ab}=\E_p\phi_{ab}=\frac34(1-e^{-4\ell_{ab}/3}),\qquad
+ \ell_{ab}=-\frac34\log(1-4q_{ab}/3).
+\]
+Theorem~\ref{thm:law} supplies $q_{ab}$ without the score-gate truncation. This use of the Jukes--Cantor relation is an explicit model condition, not a derived claim about arbitrary site-pattern laws.
+
+\begin{proposition}[Classical distance and quartet inversion]\label{prop:inverse}
+If the pair relation above holds and $\E_A T_1\ne0$, applying the Jukes--Cantor inverse to~\eqref{eq:ratio} with $\phi=\phi_{ab}$ gives $\ell_{ab}$. For a known quartet split $01\mid23$ with pendant lengths $a,b,c,d$ and internal length $e$, the six path distances
+\[
+ (D_{01},D_{02},D_{03},D_{12},D_{13},D_{23})
+ =(a+b,a+e+c,a+e+d,b+e+c,b+e+d,c+d)
+\]
+identify its five lengths by
+\begin{align*}
+ a&=(D_{01}+D_{02}-D_{12})/2,&
+ b&=(D_{01}+D_{12}-D_{02})/2,\\
+ c&=(D_{23}+D_{02}-D_{03})/2,&
+ d&=(D_{23}+D_{03}-D_{02})/2,\\
+ e&=(D_{02}+D_{13}-D_{01}-D_{23})/2.
+\end{align*}
+\end{proposition}
+\begin{proof}
+The argument of the logarithm is $e^{-4\ell_{ab}/3}$, so $\log(\exp u)=u$ gives the first assertion. Substitution into each displayed linear expression gives the second. These classical identities are included as an explicit downstream interface and are not claimed as new.
+\end{proof}
+
+For a larger fixed topology, the provided program forms the pair-to-edge path incidence matrix from available distances and uses standard weighted nonnegative least squares. It refuses a rank-deficient system, rather than silently reporting unidentified individual edges. Saturated or absent empirical pair distances are reported as unavailable. Weighting by retained-column counts is a numerical fitting choice, not a claim that those columns are independent replicates. The numerical solver and this larger-tree matrix construction are checked implementation material, not Lean-refined theorems.
+
+\section{Algorithm and reproducible checks}
+Compute the $\binom{|V|}{2}$ full pair scores once. At site $i$, subtract its pair contributions and test whether one row meets $t-m$ throughout. This uses $O(|V|^2|I|)$ score comparisons and arithmetic operations, $O(|V|^2)$ working counters, and the input block. Score magnitudes have $O(\log |I|+\log(1+|t|+\max|c_{ab}|+\max|s|))$ bits; the bound is an arithmetic-operation count, not a claim of constant-time unbounded integer arithmetic. A rejecting replacement certificate is found by greedily building a maximal independent set of the failure graph. No $|\Sigma|^{|V|}$ replacement enumeration is needed in production.
+
+The extraction program accepts JSON containing oriented don't-care rows, distinct taxon names, the exact threshold and seed offset, and the declaration \texttt{predetermined-score-only}. It optionally takes edges of a known topology. It returns retained columns, mismatch counts, distance estimates, and an identified branch fit if supplied. This is an executable extraction/reconstruction primitive, not an integration into the adaptive Multi-SpaM binary.
+
+\texttt{checks/verify.py} independently enumerates 1,098 failure-graph configurations on two to five vertices, checks full DNA replacement fibers for graphs on at most four vertices, and tests 304 threshold/offset cases. An exact rational iid experiment enumerates all 4,096 three-column worlds over 16 two-taxon DNA site patterns. The raw mismatch probability is $3/4$, the ordinarily filtered fraction is $5/13$, and the retained population ratio is exactly $3/4$. This example tests ascertainment correction, not finite JC distance estimation at saturation. One hundred rational quartet inversions and a five-edge floating-point fit check the downstream primitive, including refusal of deficient pair coverage. Results are recorded in \texttt{checks/verification.json}.
+
+\section{What the original sampler still requires}\label{sec:audit}
+We inspected the public \texttt{master} sources on 29 November 2026 (America/Chicago)~\cite{code}. In \path{src/randommatchfinder.cpp}, the matrix above is literal. The loop scores all positions; code that would skip match positions is commented out. It uses \texttt{score >= min\_score}, with default \texttt{min\_score=0} in \texttt{options.cpp}. Hence strict positivity and omission of seed scores must not be silently attributed to this code.
+
+More substantially, the sampler chooses a reference occurrence, shuffles same-key partners, searches for acceptable partners from different sequences, and removes selected occurrences. The RAxML wrapper rejects additional blocks, including ones lacking some nucleotide types. Partner competition, reference success, adaptive depletion, overlapping windows, and these later gates can all affect the selected-column law. None is removed merely by passing~\eqref{eq:rule} for the final chosen block.
+
+A computational counterexample isolates reference success alone. Let five iid quartet columns take the patterns $CGCC,CCGC,CCCG,CCCC,GGGG$ with probabilities $(1,2,1,4,2)/10$. The raw mismatch probability between taxa 0 and 1 is $1/10$. Under the score-only conditional law, the complete-fiber population ratio is $1/10$, as proved generally. Reweighting accepted blocks by their number of successful reference anchors changes that ratio to $4/43$. Exact enumeration of all $5^5=3125$ worlds establishes both fractions. This is a controlled finite-law experiment, not a claimed simulation or formal proof of the full original sampler's bias.
+
+A compatible extension can instead choose candidate blocks using seed information and independent randomness before examining their don't-care scores, then apply the specified gate and postprocessor. Its validity still requires that the resulting candidate columns have the stated homogeneous iid law. Known inclusion weights can motivate inverse-probability methods, but weights for the adaptive implementation are not supplied here. Biological homology errors, block-level rate mixtures, within-block dependence and indels also remain open. Under block-level rate mixtures the rule can change component proportions, even though it is exact within each component; no common-mixture recovery is claimed.
+
+\section{Formal scope and research status}
+The Lean draft proves the graph necessity theorem for every finite taxon type, the exact observable replacement equivalence, finite iid weight normalization and coordinate factorization, score-gated retained moments, the DNA feasibility and high-margin statements, and the explicit JC/quartet inverses. The numbered mathematical results above have corresponding declarations listed in the Palomar metadata. The independent Challenge imports only Mathlib and repeats source definitions byte for byte; its targets contain proof holes for a submitter, while Solution invokes the supplied source proofs. No theorem proof is copied into Challenge and no new axiom or admitted source proof is supplied.
+
+No Lean compilation, kernel audit, Comparator or NanoDa run was performed. ``Source-reviewed draft'' is the verification status. The algorithm's operation count, empirical estimator behavior, full-tree numerical fitting, source-code audit and finite rational experiments are explicitly outside the Lean refinement claim. The biological iid assumptions and the original adaptive sampler are not formalized as equivalent models.
+
+The novelty screen checked the question table, current repository pull requests, the original paper and public code, FSWM, Read-SpaM, App-SpaM, and subsequent quartet-block indel work \cite{indelspam}. No direct prior complete-fiber characterization or branch-length extension from this exact correction was located. This is a bounded search, not a novelty certification. Known filtering, ascertainment principles, JC inversion, quartet algebra and least-squares fitting are credited. The original problem remains partial until the selection process and biological applicability are addressed.
+
+\begin{thebibliography}{9}
+\bibitem{multispam} T. Dencker, C.-A. Leimeister, M. Gerth, C. Bleidorn, S. Snir and B. Morgenstern. `Multi-SpaM': a maximum-likelihood approach to phylogeny reconstruction using multiple spaced-word matches and quartet trees. \emph{NAR Genomics and Bioinformatics} 2(1), lqz013 (2020). \href{https://doi.org/10.1093/nargab/lqz013}{doi:10.1093/nargab/lqz013}.
+\bibitem{fswm} C.-A. Leimeister, S. Sohrabi-Jahromi and B. Morgenstern. Fast and accurate phylogeny reconstruction using filtered spaced-word matches. \emph{Bioinformatics} 33, 971--979 (2017). \href{https://doi.org/10.1093/bioinformatics/btw776}{doi:10.1093/bioinformatics/btw776}.
+\bibitem{readspam} A. K. Lau et al. Read-SpaM: assembly-free and alignment-free comparison of bacterial genomes with low sequencing coverage. \emph{BMC Bioinformatics} (2019). \href{https://doi.org/10.1186/s12859-019-3205-7}{doi:10.1186/s12859-019-3205-7}.
+\bibitem{appspam} App-SpaM: phylogenetic placement of short reads without sequence alignment. \emph{Bioinformatics Advances} 1, vbab027 (2021). \href{https://doi.org/10.1093/bioadv/vbab027}{doi:10.1093/bioadv/vbab027}.
+\bibitem{lewis} P. O. Lewis. A likelihood approach to estimating phylogeny from discrete morphological character data. \emph{Systematic Biology} 50, 913--925 (2001). \href{https://doi.org/10.1080/106351501753462876}{doi:10.1080/106351501753462876}.
+\bibitem{indelspam} Insertions and deletions as phylogenetic signal in an alignment-free context. \emph{PLoS Computational Biology} 18, e1010303 (2022). \href{https://doi.org/10.1371/journal.pcbi.1010303}{doi:10.1371/journal.pcbi.1010303}.
+\bibitem{code} T. Dencker. Multi-SpaM public source repository, \texttt{randommatchfinder.cpp}, \texttt{options.cpp}, \texttt{raxmlwrapper.hpp}. Accessed 29 November 2026 (America/Chicago). \url{https://github.com/tdencker/multi-SpaM}.
+\end{thebibliography}
+\end{document}
