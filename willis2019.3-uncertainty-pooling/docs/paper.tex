@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,hyperref}
+\usepackage[expansion=false]{microtype}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\barP}{\overline P}
+\title{Sharp uncertainty bounds for pooling phylogenetic trees near polytomies}
+\author{The-Anh Vu-Le\thanks{Research draft produced with OpenAI ChatGPT under the author's direction. Mathematical arguments and Lean sources were reviewed by AI agents. Lean has not been compiled; no human endorsement or kernel verification is claimed.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Partial result for \texttt{willis2019.3}.} General BHV meta-analysis and statistical calibration remain open.
+Willis proposed incorporating uncertainty in estimated input trees into tree-valued inference through meta-analysis. We identify exactly what intrinsic mean and variance summaries determine when uncertainty crosses a polytomy. For any finite collection of finitely supported laws on a spider with at least three rays and fixed nonnegative normalized weights, the barycenter of their mixture can only lie on the ray selected by pooling the study means. Its possible radii form an explicit sharp interval; if the mean of the study means is the origin, the mixture mean is exactly the origin. Every point in the interval has a finite atomic realization. The bounds require linear work in the number of studies and pages in a real-arithmetic model. We also characterize universally sufficient pooling summaries by folded first moments and prove a sharp Lipschitz bound transferring calibrated score errors to tree confidence regions. Products cover arbitrarily many independent resolution choices in BHV tree space, without assuming independence of coordinates in the observed uncertainty laws. The identification interval is distinguished from a statistically calibrated confidence set.
+\end{abstract}
+
+\section{Question and scope}
+Willis~\cite[\S7.2]{willis} asks how differing uncertainty in the estimated trees used as observations can enter the confidence-set procedure through meta-analysis. This is catalogue question \texttt{willis2019.3}. A natural intrinsic target, after fixing weights $w_i\ge0$ with $\sum_iw_i=1$, is
+\[
+ b\!\left(\sum_iw_iP_i\right)
+ =\mathop{\rm argmin}_x\sum_iw_i\E_{P_i}d(x,X)^2,
+\]
+where $P_i$ is the uncertainty law associated with study $i$. We study this specified functional. We do not claim that a posterior, bootstrap law, or estimated uncertainty law is automatically calibrated for a biological population parameter.
+
+The basic geometric phenomenon is established: Sturm~\cite[\S5]{sturm} gives spider barycenters and a tripod example showing that replacing each law by its barycenter can change a pooled barycenter. Hotz et al.~\cite{hotz} develop open-book folded coordinates and sticky asymptotics. Willis--Bell~\cite[\S4.1]{willisbell} model log-map uncertainty for visualization and explicitly distinguish their contours from confidence or prediction sets. Existing sticky hypothesis tests~\cite{lammers} and empirical-likelihood inference on open books~\cite{wood} address different inferential questions. Our contribution is the \emph{complete sharp identified set from study means and variances}, its finite extremizers, and the associated information and calibration statements.
+
+All probability laws in the numbered identification results are finitely supported. They include empirical posterior and bootstrap distributions of arbitrary size. The formal development proves the passage between actual atomic laws, moment records, and squared-distance risks. The finite-support restriction records the scope of the verified draft bridge, not a geometric obstruction: for arbitrary finite-second-moment laws the same moment inequalities and quadratic risk identity follow by integration, and the finite extremizers remain available. Formalizing that measure-to-moments passage is a recorded extension checkpoint; it is not included in this package. The full meta-analysis problem on unrestricted BHV space remains open.
+
+\section{Geometry and the identified set}
+Let $S_q$, $q\ge3$, be $q$ copies of $[0,\infty)$ joined at their origins. A point is written $(j,r)$, with all $(j,0)$ identified. Its distance is
+\[
+ d((j,r),(k,s))=\begin{cases}|r-s|,&j=k,\\r+s,&j\ne k.\end{cases}
+\]
+An open book is the product $S_q\times\R^d$. Its Euclidean coordinate pools by the ordinary weighted mean; we first treat the spider coordinate.
+
+Suppose study $i$ reports its intrinsic mean $b_i$ and Fr\'echet variance $v_i\ge0$. Write $r_i=d(b_i,0)$. If $r_i>0$, its ray is $a_i$; if $r_i=0$, any stored ray label is ignored. Define
+\[
+ A_j=\{i:r_i>0,\ a_i=j\},\quad Q_i=r_i^2+v_i,
+\]
+\[
+ U_j=\sum_{i\in A_j}w_ir_i-\sum_{i\notin A_j}w_ir_i,
+ \qquad
+ L_j=\sum_{i\in A_j}w_ir_i-\sum_{i\notin A_j}w_i\sqrt{Q_i}.
+ \tag{1}
+\]
+In particular, every origin-centered study belongs to the second sum for every $j$. Omitting its variance from $L_j$ would be incorrect.
+
+\begin{theorem}[Sharp summary identification]\label{thm:main}
+Let $q\ge3$, and fix finitely many study means and nonnegative variances and fixed weights $w_i\ge0$, $\sum_iw_i=1$. Consider all finitely supported uncertainty laws $P_i$ with exactly those intrinsic means and variances.
+There is at most one ray $j$ with $U_j>0$.
+If none exists, every mixture $\sum_iw_iP_i$ has barycenter $0$.
+Otherwise, for the unique such $j$, the exact set of mixture barycenters is
+\[
+ \bigl\{(j,t):\max(0,L_j)\le t\le U_j\bigr\}. \tag{2}
+\]
+Every point in this segment is attained by laws with at most three nonzero-weight atoms per study, independently of $q$. Necessity holds for arbitrary finite support sizes. Thus uncertainty can shorten or collapse the selected edge, but cannot select a different ray.
+\end{theorem}
+
+The third ray matters. On $S_2$, which is a line, the pooled mean is determined exactly by the signed study means, independently of their variances. The interval (2) is generally too wide in that case.
+
+\subsection{Moment realization and proof}
+For a law on $S_q$, let $R$ be its distance from the origin and let
+\[
+ m_j=\E[R\,\mathbf 1_{\{\text{ray}=j\}}],\qquad
+ M=\sum_jm_j,\qquad Q=\E[R^2],\qquad f_j=2m_j-M.
+\]
+The familiar folded-score expression gives
+\[
+ \E d((j,t),X)^2=Q+t^2-2tf_j. \tag{3}
+\]
+Since $f_j+f_k\le0$ for distinct rays, at most one score is positive. The mean is the origin when all scores are nonpositive, and otherwise is at radius $f_j$ on the unique positive ray. The variance is $Q-r^2$. These facts also follow by minimizing the quadratics in (3); the Lean source proves that equivalence directly.
+
+\begin{lemma}[Exact finite moment feasibility]\label{lem:moments}
+A vector $(m_1,\ldots,m_q,Q)$ arises from a finitely supported probability law on $S_q$ if and only if
+\[
+ m_j\ge0,\qquad M^2\le Q,\qquad M=0\ \Longrightarrow\ Q=0.
+ \tag{4}
+\]
+Every feasible vector is realized with at most one nonzero-radius atom per ray and an atom at the origin.
+\end{lemma}
+\begin{proof}
+Nonnegativity and $M^2\le Q$ follow from the nonnegative radial variable and its variance. If $M=0$, every positive-weight atom has radius zero, hence $Q=0$. Conversely, when $M=Q=0$, use the point mass at the origin. Otherwise $M,Q>0$. Put mass $m_jM/Q$ at radius $Q/M$ on ray $j$, and the remaining mass $1-M^2/Q$ at the origin. All masses are nonnegative, sum to one, and have exactly the required first and second moments. The final condition in (4) is essential: zero first moment with positive second moment is not realizable.
+\end{proof}
+
+\begin{lemma}[Complete one-study score interval]\label{lem:score}
+For a study with mean radius $r$, variance $v$, and $Q=r^2+v$, its folded score on ray $j$ is fixed at $r$ when its mean is positive on $j$. In every other case its exact range is
+\[
+ [-\sqrt Q,-r]. \tag{5}
+\]
+Every value is realized by a moment vector supported on at most two rays and hence by a finite law through Lemma~\ref{lem:moments}.
+\end{lemma}
+\begin{proof}
+The lower bound is $f_j\ge-M\ge-\sqrt Q$. If the positive mean lies on another ray $a$, then $f_a=r$ and $f_a+f_j\le0$, so $f_j\le-r$. For an origin mean, all scores are nonpositive.
+
+For attainment with $r>0$ on $a\ne j$, choose a third ray $c\notin\{a,j\}$. Given $f\in[-\sqrt Q,-r]$, set $M=-f$ and
+\[
+ m_a=(M+r)/2,\qquad m_c=(M-r)/2,
+\]
+with every other moment zero. These moments satisfy (4), have score $r$ on $a$ and score $f$ on $j$.
+For an origin mean and $f<0$, place equal moments $-f/2$ on two rays other than $j$. For $f=0$, place equal moments $\sqrt Q/2$ on $j$ and another ray. This last construction also covers $Q=0$ and avoids the impossible record $M=0<Q$. Finally, a positive mean on $j$ is realized with $m_j=r$, all other moments zero, and second moment $Q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Mixture scores are $F_j=\sum_iw_if_{ij}$. Lemma~\ref{lem:score} gives $L_j\le F_j\le U_j$. The vector $U$ is the folded-score vector of the weighted point masses at the study means, so $U_j+U_k\le0$ for $j\ne k$. If every $U_j\le0$, every $F_j\le0$ and the mixture mean is the origin. If $U_j>0$, then $U_k<0$ for every $k\ne j$, so a mixture mean can only be the origin or lie on $j$. Its radius is $\max(0,F_j)$, proving necessity.
+
+For any $t\in[\max(0,L_j),U_j]$, choose $\theta\in[0,1]$ with $(1-\theta)L_j+\theta U_j=t$. For each study, choose its score on $j$ to be the same convex interpolation of the lower and upper endpoints in Lemma~\ref{lem:score}. Realize these choices separately by that lemma and Lemma~\ref{lem:moments}. Each moment vector has at most two nonzero ray coordinates, so its canonical law has at most two nonzero-radius atoms and an origin atom. Their mixture score on $j$ is exactly $t$, and every other score is nonpositive. The mixture therefore has the required barycenter, including when $t=0$. No output-mean conclusion is assumed in the construction.
+\end{proof}
+
+\subsection{Algorithm and an information-loss example}
+Accumulate $A_j^*=\sum_{i\in A_j}w_ir_i$ and $R^*=\sum_iw_ir_i$. Then $U_j=2A_j^*-R^*$. If some $U_j>0$, compute its $L_j$ from (1) and return (2); otherwise return the origin. This takes $O(s+q)$ real-arithmetic operations for $s$ studies and $q$ rays and $O(q)$ auxiliary storage. The implementation retains exact rational inputs and symbolic square roots. This is an operation-count claim, not a polynomial bit-complexity claim for deciding arbitrary sums of radicals. Given a score interpolation parameter, it also emits atomic extremizers and checks their moments and risks independently.
+
+For a concrete same-summary ambiguity, use weights $3/4,1/4$. Study 1 is a point mass at radius 1 on ray $A$. Study 2 reports mean radius 1 on $B$ and variance 8. Both of the following laws have those summaries:
+\[
+ P_2^+=\tfrac19\delta_{(B,9)}+\tfrac89\delta_0,
+ \qquad
+ P_2^-=\tfrac23\delta_{(B,3)}+\tfrac13\delta_{(C,3)}.
+\]
+Their mixtures with study 1 have means $(A,1/2)$ and $0$, respectively. The own-base signed log coordinate for study 2 has mean 1 and variance 8 in both cases; subtracting the base coordinate gives log mean zero and the same covariance. Thus even these complete one-dimensional log mean/covariance summaries do not identify the pooled intrinsic mean. Adding deterministic shared-edge coordinates preserves this ambiguity in higher-dimensional tree spaces.
+
+\section{What information is sufficient?}
+Call two uncertainty laws \emph{universally pooling-equivalent} if, after mixing either with any third finitely supported law at any fixed weight in $[0,1]$, the resulting barycenters agree.
+
+\begin{theorem}[Exact pooling information]\label{thm:information}
+Two laws on $S_q$ are universally pooling-equivalent if and only if their folded first-moment vectors $(f_j)$ are equal. Half-mixtures with single point masses already distinguish any pair whose folded vectors differ.
+\end{theorem}
+\begin{proof}
+Equal folded vectors give risks differing only by an additive constant in (3), before and after any mixture, and hence equal minimizers. Conversely, if the scores differ on $j$, choose a point $(j,R)$ with $R$ so large that the half-mixture with the first law has positive score on $j$. Its mean radius is $(R+f_j)/2$. If the second half-mixture had the same mean, its positive-radius optimality condition would force its score to equal that same radius, hence force equality of the original scores on $j$, a contradiction.
+\end{proof}
+
+For a fixed collection of study summaries, the possible winning ray is already known from $U$. Exact pooling therefore needs only the additional folded score on that ray from each off-ray study. Its admissible range is precisely (5). This supplies a compact reporting target for uncertainty draws without retaining every tree.
+
+\section{From calibrated scores to confidence regions}
+A vector $f$ is \emph{valid} if $f_j+f_k\le0$ for distinct rays. Folded scores of any probability law, and fixed nonnegative mixtures of such scores, are valid. The same is true of empirical folded scores. Validity is an explicit requirement: an arbitrary center chosen from rectangular confidence bands need not satisfy it.
+
+\begin{theorem}[Sharp score stability]\label{thm:lipschitz}
+Let $f,g$ be valid score vectors, and let $b(f),b(g)$ be their quadratic-risk minimizers. If $\max_j|f_j-g_j|\le\eta$, then
+\[
+ d(b(f),b(g))\le\eta. \tag{6}
+\]
+The constant 1 is optimal.
+\end{theorem}
+\begin{proof}
+If both means lie on one ray, (6) follows from the difference of their positive scores. If one is the origin, its scores are nonpositive, so the other mean's positive score is at most $\eta$. If the means lie on distinct rays $j,k$ with radii $r,s>0$, validity gives $f_k\le-f_j=-r$, while $g_k=s$. Thus $r+s\le g_k-f_k\le\eta$, exactly their spider distance. Point masses on one ray attain equality.
+\end{proof}
+
+\begin{corollary}[Confidence transfer]\label{cor:confidence}
+Suppose a random valid score estimator $\widehat f$ satisfies a calibrated simultaneous statement
+\[
+ \Pr\{\max_j|\widehat f_j-f_j|\le\eta\}\ge1-\alpha.
+\]
+Then the radius-$\eta$ spider ball centered at $b(\widehat f)$ contains $b(f)$ with probability at least $1-\alpha$.
+\end{corollary}
+\begin{proof}
+The event in the premise is contained in the asserted coverage event by Theorem~\ref{thm:lipschitz}; apply monotonicity of probability.
+\end{proof}
+
+This transfers a supplied calibration; it does not supply one from reported means and variances alone. Calibration may require assumptions about independence, boundedness, sample sizes, dependence between loci, or the uncertainty-generating procedure. The identification segment (2) has no confidence level by itself. The confidence claim is therefore narrower than a general solution of Willis's conjecture and can use improved score inference without changing the geometric argument.
+
+\section{Products and the BHV application}
+Consider finitely many factors $S_{q_a}$, each with $q_a\ge3$, with the squared product metric. A study supplies a mean and variance \emph{for each marginal factor}. Let $L_{aj},U_{aj}$ be the corresponding quantities in (1).
+
+\begin{corollary}[Product identification and stability]\label{cor:product}
+For each factor with a positive $U_{aj}$, its sharp identified coordinate is the segment (2); a factor with no positive upper score is fixed at its origin. The complete identified set is the Cartesian product of those sets. No independence assumption on the coordinates of the admissible study laws is required. If valid estimated scores have coordinatewise sup errors at most $\eta_a$, the squared distance between the two product means is at most $\sum_a\eta_a^2$.
+\end{corollary}
+\begin{proof}
+Expected squared product distance is the sum of the marginal expected squared distances, so its minimizers are obtained factor by factor. Necessity follows from Theorem~\ref{thm:main}. For sufficiency, choose an extremal finite law for each study and each factor and take their finite product for that study. This constructs a joint law with the requested marginal summaries; independence is used only in this existence construction. Apply (6) to each factor and sum the squared bounds for stability.
+\end{proof}
+
+A single unresolved degree-four vertex in an otherwise specified unrooted BHV backbone has three resolutions. Their three optional splits are pairwise incompatible; shared splits supply the orthant coordinates. The standard common-edge decomposition of BHV geodesics~\cite{bhv,owenprovan} gives the product metric on this subspace. For several disjoint degree-four vertices, resolution splits from different vertices are compatible, giving a product of tripods and the common-edge orthant. Thus the result applies to arbitrary taxon counts and arbitrarily many such unresolved vertices. The argument does not assert that an arbitrary BHV data set lies in one of these product subspaces.
+
+Euclidean/common-edge coordinates pool exactly. When using the product result, the reported variances are per factor. A single total study variance leaves a shared allocation constraint across factors and does not justify independently assigning that entire variance to each factor. We leave that coupled-information problem outside the present result.
+
+\section{Verification and formal boundary}
+The Lean project represents actual finite probability laws, the explicit squared spider distance, weighted risks, and normalized pooling. Its independent Challenge contains canonical definitions and target holes; the Solution replays the proof sources without importing the Challenge. The following map identifies the principal targets; the full declaration map accompanies the package.
+\begin{center}\small
+\begin{tabular}{p{.26\textwidth}p{.64\textwidth}}
+\toprule
+Paper statement & Lean targets \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{sharp\_three\_atom\_identification}, \texttt{three\_atomic\_card}, \texttt{arbitrary\_atomic\_bounds}, \texttt{atomic\_no\_ray\_flip}, \texttt{atomic\_origin\_identified} \\
+Lemma~\ref{lem:moments} & \texttt{atomic\_moment\_feasible}, \texttt{realize\_moments} \\
+Lemma~\ref{lem:score} & \texttt{one\_study\_score\_bounds}, \texttt{attain\_one\_study\_score} \\
+Theorem~\ref{thm:information} & \texttt{universal\_pooling\_iff\_folded} \\
+Theorem~\ref{thm:lipschitz}, Corollary~\ref{cor:confidence} & \texttt{score\_lipschitz}, \texttt{confidence\_transfer} \\
+Corollary~\ref{cor:product} & \texttt{product\_sharp\_intervals}, \texttt{product\_risk\_minimum}, \texttt{product\_score\_bound} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The BHV construction and common-edge product isometry are cited background. The Lean sources formalize the resulting explicit spider/product risk model; they do not rebuild BHV space, probability-measure products, or a biological observation model. The formal product identification statement concerns its marginal moment records, whose atomic realization is proved; the routine finite product construction is stated explicitly above. All actual-law headline bounds use normalized weights. No compilation, kernel replay, Comparator, or NanoDa execution has been performed.
+
+Independent exact checks validate generated atomic weights and moments, direct squared-distance risks, interval attainment, the same-summary counterexample, score stability, and compatible split constructions for increasing numbers of BHV polytomies. They are regression and certificate evidence, not a substitute for the arbitrary-size argument. The bounded primary-source search found no matching sharp summary-identification result; it is not an exhaustive priority certification.
+
+\begin{thebibliography}{9}
+\bibitem{willis} A. Willis. Confidence sets for phylogenetic trees. \emph{J. Amer. Statist. Assoc.} 114 (2019), 235--244. \href{https://doi.org/10.1080/01621459.2017.1395342}{doi:10.1080/01621459.2017.1395342}. Author version: \url{https://arxiv.org/abs/1607.08288}.
+\bibitem{willisbell} A. Willis and R. Bell. Uncertainty in phylogenetic tree estimates. \emph{J. Comput. Graph. Statist.} 27 (2018), 542--552. \href{https://doi.org/10.1080/10618600.2017.1391697}{doi:10.1080/10618600.2017.1391697}.
+\bibitem{sturm} K.-T. Sturm. Probability measures on metric spaces of nonpositive curvature. \emph{Contemp. Math.} 338 (2003), 357--390. \href{https://doi.org/10.1090/conm/338/06080}{doi:10.1090/conm/338/06080}.
+\bibitem{hotz} T. Hotz et al. Sticky central limit theorems on open books. \emph{Ann. Appl. Probab.} 23 (2013), 2238--2258. \href{https://doi.org/10.1214/12-AAP899}{doi:10.1214/12-AAP899}.
+\bibitem{lammers} L. Lammers, T. M. W. Nye, and S. F. Huckemann. Statistics for phylogenetic trees in the presence of stickiness. Preprint (2024). \url{https://arxiv.org/abs/2407.03977}.
+\bibitem{wood} A. Wood. Empirical likelihood methods for Fr\'echet means on open books. Conference abstract, Geometry and Statistics, Harvard CMSA, November 2025. \url{https://cmsa.fas.harvard.edu/event/geostat_2025/}.
+\bibitem{bhv} L. J. Billera, S. P. Holmes, and K. Vogtmann. Geometry of the space of phylogenetic trees. \emph{Adv. Appl. Math.} 27 (2001), 733--767. \href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{owenprovan} M. Owen and J. S. Provan. A fast algorithm for computing geodesic distances in tree space. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 8 (2011), 2--13. \href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\end{thebibliography}
+\end{document}
