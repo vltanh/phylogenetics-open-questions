@@ -1,7 +1,14 @@
-# QuintetIdeals Lean draft
+# QuintetIdeals
 
-The three definitions in `Defs.lean` use the six observed coordinates left after eliminating the affine and graph equations, and the five free effective parameters used in the proof of Theorem 1. For maps 0 and 4 the last parameter is an edge parameter's sixth power. For map 5 it is the free product \(t x_1 x\).
+This Lake project pins Lean v4.37.0-rc1 and Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Run the following from this directory.
 
-Each of the first three declarations states that its numerator is exactly \((b-1)F\), that \(F\) has no further factor \(b-1\), that \(F\) is irreducible over \(\mathbb C\), and that its principal ideal is the entire reduced affine kernel. The fourth states transport via an automorphism. The identification of these coordinates with the archived NMSC maps and the explicit rival-root residues are checked in Python and remain outside the Lean draft.
+```sh
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+```
 
-The toolchain and Mathlib are pinned. The four Solution proofs are unfinished. Lean and Comparator compilation are deferred.
+[Challenge](palomar/QuintetIdeals/Challenge.lean) imports the definitions and uses intentional placeholders for the obligations. [Solution](palomar/QuintetIdeals/Solution.lean) imports the [proof library](QuintetIdeals.lean) and proves the same declarations. The [Comparator configuration](palomar/QuintetIdeals/comparator.json) and [metadata](palomar/QuintetIdeals/formalization.yaml) list those declarations in matching order.
+
+[Defs](QuintetIdeals/Defs.lean) uses effective independent complex parameter coordinates. [GraphDefs](QuintetIdeals/GraphDefs.lean) gives the graph retractions in the full affine coordinate rings of the Appendix. [CommonDefs](QuintetIdeals/CommonDefs.lean) encodes the shared coordinates and [SignsDefs](QuintetIdeals/SignsDefs.lean) gives the normalized chart evaluations over the reals. The [proof map](../docs/FORMALIZATION.md) connects them to the source probability maps.
+
+The [declaration audit](scripts/Audit.lean) uses `collectAxioms` across every library and Solution module, checks target presence, and permits only `propext`, `Quot.sound` and `Classical.choice`. It writes the dependency table to `.lake/route_deps.tsv`.

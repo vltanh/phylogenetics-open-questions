@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
+"""Package the Lean source and paper and verify their archive checksums."""
 from pathlib import Path
 import gzip
 import hashlib
@@ -13,10 +13,10 @@ standalone = ROOT / 'QuintetIdeals-source.tar.gz'
 with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb',
                                                mtime=0) as compressed:
     with tarfile.open(fileobj=compressed, mode='w') as archive:
-        for path in sorted((ROOT / 'lean').rglob('*')):
+        for path in sorted([*(ROOT / 'lean').rglob('*'), ROOT / 'docs/paper.tex', ROOT / 'docs/paper.pdf']):
             if not path.is_file() or {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts):
                 continue
-            info = archive.gettarinfo(str(path), str(Path('QuintetIdeals') / path.relative_to(ROOT / 'lean')))
+            info = archive.gettarinfo(str(path), str(Path('QuintetIdeals') / path.relative_to(ROOT)))
             info.mtime = 0
             info.uid = info.gid = 0
             info.uname = info.gname = ''
@@ -25,7 +25,7 @@ with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode=
                 archive.addfile(info, file)
 with tarfile.open(standalone) as archive:
     for entry in archive.getmembers():
-        path = ROOT / 'lean' / Path(entry.name).relative_to('QuintetIdeals')
+        path = ROOT / Path(entry.name).relative_to('QuintetIdeals')
         assert archive.extractfile(entry).read() == path.read_bytes()
 
 GENERATED = {'submission.zip', 'submission.zip.sha256', 'MANIFEST.json'}
@@ -55,7 +55,7 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['QuintetIdealsChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with four unfinished proofs',
+manifest = {'format':1, 'verification':'See docs/FORMALIZATION.md for theorem scope and verification commands.',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

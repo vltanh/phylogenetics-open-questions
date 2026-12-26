@@ -1,8 +1,7 @@
-# Draft artifacts
+# Verification materials
 
-- [TeX manuscript](docs/paper.tex) and [compiled PDF](docs/paper.pdf)
-- [Standalone Palomar source project](QuintetIdeals-source.tar.gz)
-- [Complete submission archive](submission.zip) and [SHA-256](submission.zip.sha256)
-- [File manifest](MANIFEST.json)
+The [archive](submission.zip) contains the [paper](docs/paper.pdf), [TeX source](docs/paper.tex), [proof map](docs/FORMALIZATION.md), Lean project, exact checks and source maps under their [upstream license](upstream/LICENSE). The [standalone Lean archive](QuintetIdeals-source.tar.gz) includes the [Comparator configuration](lean/palomar/QuintetIdeals/comparator.json), pinned toolchain and dependency lockfile.
 
-The source archive contains the toolchain and lockfile, Lean sources, and Palomar Challenge, Solution, configuration and registration. Four proofs are unfinished. Rebuild with `python -B checks/build_submission.py`.
+See the [manifest](MANIFEST.json) for payload hashes. Verify the [archive digest](submission.zip.sha256) with `sha256sum -c submission.zip.sha256`. The [packaging script](checks/build_submission.py) builds the archives. The [verification commands](README.md#verification) replay the mathematical checks and declaration audit.
+
+The [metadata](lean/palomar/QuintetIdeals/formalization.yaml) gives the target alignment and local replay results. Lean, NanoDa and verified Con-Ron accepted the Comparator replay. Package contributions are licensed under Apache-2.0.

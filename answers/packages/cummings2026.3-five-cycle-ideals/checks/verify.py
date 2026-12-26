@@ -8,12 +8,15 @@ import sys
 
 import sympy as sp
 
+import kingman
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import alignment
 from ideals import (COORDINATES, REVERSE, SWAP, a, b, c, d, e, f, g, h, k, s, u,
                     affine_relations, forms, full_generators, graph_and_numerator,
                     known_affine_relations, load_parameterizations,
-                    reduced_generators)
+                    reduced_generators, union_generators, common_hypersurfaces, root_diagnostic, N, T, Y, R)
 
 PARAMETERS = ROOT / "upstream/fiveCycleParams.m2"
 GRAPHS = ROOT / "upstream/fiveCycleGraphs.m2"
@@ -31,9 +34,10 @@ def substitute_coordinates(expressions, parameterization):
 def check_reflections(phi):
     t = sp.Symbol("t_1")
     graphs = literal_eval(GRAPHS.read_text().split("=",1)[1].strip().replace("{","[").replace("}","]"))
+    assert tuple(tuple(tuple(edge) for edge in row if isinstance(edge[1], int)) for row in graphs) == kingman.EDGES
     names = dict(zip("ABCDE", "AEDCB"))
     names.update({-1: -1, 0: 0, 1: 4, 2: 3, 3: 2, 4: 1})
-    for other, core in REVERSE.items():
+    for other, core in {**REVERSE, 2: 1, 6: 6}.items():
         assert {tuple(names[v] for v in edge) for edge in graphs[core]} == {
             tuple(edge) for edge in graphs[other]
         }
@@ -89,12 +93,105 @@ def check_hypersurfaces():
           [sp.Poly(p, *COORDINATES).total_degree() for p in (num0, num4, num5)])
 
 
+def check_shared_charts():
+    F, G, H = common_hypersurfaces()
+    A = 3*T**4*R**3 + Y*(N**2*T**4 + N*b*R**3*T**2 + b**2*R**6)
+    assert sp.expand(A * F + R**3 * G + T**6 * H) == 0
+    for j, q, r, equation in ((0, 0, 1, F), (4, sp.Rational(2, 5), sp.Rational(3, 5), G),
+                              (5, 1, 1, H)):
+        w1, w2 = (h-q*k, g+q*k) if j == 5 else (g+q*k, h-q*k)
+        change = (a-q*k, b, c+q*k, d-q*k, e+q*k, f+q*k, w1, w2, r*k)
+        proposed = dict(zip(COORDINATES, change))
+        actual = dict(zip(COORDINATES, forms(0)))
+        assert all(sp.expand(z.xreplace(actual) - p) == 0 for z, p in zip(change, forms(j)))
+        graphs, _ = graph_and_numerator(j)
+        gg, hh, ii = graph_and_numerator(0)[0]
+        for lhs, rhs in zip(graphs, (gg, ii, hh) if j == 5 else (gg, hh, ii)):
+            assert sp.expand(lhs.xreplace(proposed) - rhs) == 0
+        assert sp.expand(reduced_generators(j)[-1].xreplace(proposed) - equation) == 0
+    for point, expected in [((3, 2, -1, 4, -1, 3), (0, -7, 7)),
+                            ((1, 2, 1, 2, 1, 14), (2, 0, -14))]:
+        subs = dict(zip((a, b, c, d, f, k), point))
+        assert tuple(z.xreplace({p: sp.Integer(q) for p, q in subs.items()})
+                     for z in (F, G, H)) == expected
+    print("PASS common coordinates, graph equality, primitive syzygy and nondivisibility witnesses")
+
+
+def check_real_table(phi):
+    x1, x2, x3, x4, x5 = sp.symbols("x_1:6")
+    t = sp.Symbol("t_1")
+    y = (1-t)*x5
+    for j in (0, 1, 4, 5, 6):
+        row = dict(zip(u, phi[j]))
+        q = dict(zip(COORDINATES, substitute_coordinates(forms(0), phi[j])))
+        assert all(v == 0 for v in substitute_coordinates(known_affine_relations(0), phi[j]))
+        residual = graph_and_numerator(0)[0][-1].xreplace(q)
+        direction = 18*(u[9]-u[10]).xreplace(row)
+        if j == 1:
+            w = (x1**6-1)*(x3*t*x2+x3**3*y)
+            assert sp.expand(residual - w/3) == sp.expand(direction - w) == 0
+            continue
+        if j == 6:
+            w = (1-x1**2)*x1*x2*(t*x3+x2**2*(1-t)*x4)
+            assert sp.expand(residual - w) == sp.expand(direction) == 0
+            continue
+        r = x1*x2 if j == 5 else x3
+        x = x2 if j == 5 else r
+        v = t*r
+        M = x4*t*r**3
+        value = y*x4**3*r**6
+        m, K = {0: (M, x1**6*(M+value)),
+                4: (M*(x2**6+2)/3, 3*M+value-2*M*(x2**6+2)/3),
+                5: (x4*v*x2**2, x4*v*x2**2+y*x4**3*x2**6)}[j]
+        extra = (1-x1**6)*(M+value) if j == 0 else 0
+        assert sp.expand(direction - (x4*(3*v*(1-x**2)+x4**2*y*(1-x**6))+extra)) == 0
+        for lhs, rhs in zip((Y, N, T, R, b, k), ((x4-1)*y, (x4-1)*m, (x4-1)*t, (x4-1)*v, x4, K)):
+            assert sp.expand(lhs.xreplace(q) - rhs) == 0
+        assert sp.expand(residual) == 0
+    # A common point of all the adjacent real closures at an edge probability of one.
+    boundary = [phi[0], phi[4], phi[5]]
+    changes = [{x1: 1}, {x2: 1}, {x1: 1, x2: x3}]
+    rows = [[sp.expand(p.xreplace(sub)) for p in v] for sub, v in zip(changes, boundary)]
+    assert rows[0] == rows[1] == rows[2]
+    print("PASS orientation, real chart inputs and common boundary specialization")
+
+
+def check_pointwise(phi):
+    generators = {j: full_generators(j) for j in (*REVERSE, *REVERSE.values())}
+    scores = {j: root_diagnostic(j) for j in generators}
+    nearby = {False: (0, 4, 5), True: (3, 8, 7)}
+    union = {ref: union_generators(ref) for ref in nearby}
+    expected = [(0, -1, -1), (1, 0, 1), (-1, 1, 0)]
+    params = (*sp.symbols("x_1:7"), sp.Symbol("t_1"))
+    for values in ([sp.Rational(i + 1, i + 6) for i in range(1, len(params)+1)],
+                   [sp.Rational(1, 2)]*len(params),
+                   [1-sp.Rational(1, 2**(i+1)) for i in range(8, 8+len(params))]):
+        point = dict(zip(params, values))
+        for j in range(9):
+            row = {v: p.xreplace(point) for v, p in zip(u, phi[j])}
+            for own, equations in generators.items():
+                assert all(z.xreplace(row) == 0 for z in equations) == (own == j)
+                assert (scores[own].xreplace(row) == 0) == (own == j)
+            for ref, triples in nearby.items():
+                assert all(z.xreplace(row) == 0 for z in union[ref]) == (j in triples)
+                if j in triples:
+                    qs = dict(zip(COORDINATES, (p.xreplace(row) for p in forms(triples[0]))))
+                    signs = tuple(sp.sign(w.xreplace(qs)) for w in common_hypersurfaces())
+                    assert signs == expected[triples.index(j)]
+    print("PASS root and union membership, signs and reflected orientation at interior test points")
+
+
 def main():
     for path, digest in EXPECTED.items():
         assert sha256(path.read_bytes()).hexdigest() == digest
     phi = load_parameterizations(PARAMETERS)
     assert set(phi) == set(range(9))
+    alignment.check(phi)
+    kingman.check(phi)
     check_model_reduction(phi)
+    check_shared_charts()
+    check_real_table(phi)
+    check_pointwise(phi)
     check_reflections(phi)
     check_hypersurfaces()
     cases = (0, 3, 4, 5, 7, 8)
@@ -153,8 +250,7 @@ def main():
             observed.append(int(p) * pow(int(q), -1, 101) % 101)
         assert tuple(observed) == expected
         assert [j for j, n in enumerate(observed) if n == 0] == [own]
-    print("PASS: six full-generator substitutions, three exact taxon reflections, "
-          "48 directed hypersurface witnesses on positive parameters")
+    print("PASS exact substitutions, taxon reflections and directed rival-root witnesses")
 
 
 if __name__ == "__main__":
