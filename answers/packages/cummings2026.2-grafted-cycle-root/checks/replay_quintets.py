@@ -8,6 +8,7 @@ import sys
 import sympy as sp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from transversal import root_response
 from root_edge import RootPlacement, exact_decoder, locate_root
 from verify import projected_cycle_root, standard_blocks
 
@@ -80,12 +81,14 @@ def run(package):
         for i, body in re.findall(r"im(\d+)\s*=\s*\{([^{}]+)\}", source)
     }
 
-    count = 0
+    from kingman import check
+    check(maps)
+
     for m in (5, 9, 13):
         base = [sp.Rational(i+4, i+11) for i in range(m)]
         blocks = standard_blocks(m)
         owner = {x: j for j, block in enumerate(blocks) for x in block}
-        for root in (0, m//2, m-1):
+        for root in range(m):
             split = (sp.Rational(5, 19), sp.Rational(7, 17))
             full = list(base)
             full[root] = split[0]*split[1]
@@ -95,10 +98,9 @@ def run(package):
                 j, assignment = model_parameters(panel, full, root, split, None)
                 return [p.subs(assignment) for p in maps[j]]
 
-            assert locate_root(blocks, exact_decoder(vector, recover)) == (
-                RootPlacement(cycle_edge=(root, (root+1)%m))
-            )
-            count += 1
+            expected = RootPlacement(cycle_edge=(root, (root+1)%m))
+            for decode in (exact_decoder(vector, recover), lambda taxa: root_response(vector(taxa))):
+                assert locate_root(blocks, decode) == expected
 
     m, attachment = 10, 7
     blocks = list(standard_blocks(m))
@@ -119,7 +121,10 @@ def run(package):
     assert locate_root(blocks, exact_decoder(vector, recover)) == (
         RootPlacement(away_from_cycle=frozenset({703}))
     )
-    print(f"PASS: {count} cycle placements and 1 attachment placement from exact quintet vectors")
+    assert locate_root(blocks, lambda taxa: root_response(vector(taxa))) == (
+        RootPlacement(away_from_cycle=frozenset({703}))
+    )
+    print("PASS exact projected CFs with fixed-root membership tests and signed contrasts")
 
 
 if __name__ == "__main__":

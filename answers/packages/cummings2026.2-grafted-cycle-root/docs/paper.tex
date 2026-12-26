@@ -1,116 +1,360 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \usepackage[margin=1in]{geometry}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\clip}{\mathbin{\wedge}}
 \begin{document}
-\title{Rooting a unicyclic species network with transversal quintets}
-\author{Formal Phylogenetics research draft}
-\date{4 December 2026}
+\title{Rooting level-1 networks with long cycles from quintet concordance factors}
+\author{Formal Phylogenetics contributors}
+\date{}
 \maketitle
 
 \begin{abstract}
-We show that quintet concordance factors generically identify the rooted topology of a binary species network with one cycle of length at least five and arbitrary tree attachments. Given its semidirected topology, an adaptive set of at most $\lceil\log_5 m\rceil$ transversal quintets finds the root edge on an $m$-cycle or finds the attached tree containing the root. In the latter case, varying one representative recovers the root edge by comparing root-to-cycle attenuations. The logarithmic query bound is optimal for cycle-edge roots when each reply gives only the rooted quintet topology. The result avoids induced short cycles by retaining five distinct cycle vertices.
+Quintet concordance factors generically identify the full rooted topology of a binary level-1 network with a nonempty family of cycles, each of length at least five. Conditional on the semidirected topology, the root reconstruction works throughout the interior of the stochastic parameter space. We choose representatives that isolate one cycle even in the presence of nested cycles. Signed contrasts distinguish its projected root, and a rational observable measures a pendant root's depth. Cutting each top cycle at its hybrid gives a binary tree of candidate edges. A directional search on this tree locates the root with logarithmically many quintet queries in the total number of taxa. The cycle search attains the optimal worst-case bound when replies reveal only the projected topology.
 \end{abstract}
 
-\section{Source and scope}
+\section{Question and result}
 
-Cummings et al. \cite[\S4, p.\ 14]{source} ask what quintet concordance factors imply for networks on more than five taxa. Their Theorem 4.9 generically identifies all root positions on the five-taxon five-cycle. Their \S5 notes that passing to an induced five-taxon network can create a 2-cycle. We select taxa that preserve a five-cycle at every query.
+Cummings et al. \cite[\S4, p.\ 14]{source} ask what quintet concordance factors (CFs) imply for networks with more than five taxa. Their Theorem 4.9 and Table 4 study the five-cycle on five taxa. Their \S5 explains how restrictions to fewer taxa can produce short cycles. We choose restrictions that preserve one five-cycle and exclude all other hybrids. We also give a direct sign test on the stochastic five-cycle model with prescribed cyclic order and hybrid.
 
-We study a rooted binary species network in the independent-inheritance network multispecies coalescent \cite[\S2.2--2.3]{source}, with one sample per leaf, strictly positive finite branch lengths in coalescent units and an interior inheritance parameter. The unrooted underlying graph after suppression of the root has a single cycle with $m\ge5$ vertices and one tree attachment at each cycle vertex. Let $v_0,\ldots,v_{m-1}$ be the vertices in cyclic order, with $v_0$ the hybrid. Let $B_i$ be the nonempty set of taxa attached at $v_i$, outside the cycle. A valid root off the cycle lies in a nonhybrid block. A \emph{transversal quintet} samples one taxon from the hybrid block and one from each of four distinct nonhybrid blocks.
+The model is the network multispecies coalescent with independent inheritance, one gene copy per taxon, positive finite edge lengths in coalescent units, an infinite ancestral population and inheritance probabilities strictly between zero and one \cite[\S\S2.2 and 2.3]{source}. A quintet CF is the vector of probabilities of the unrooted binary gene trees on a chosen set of five labels. The input consists of exact probabilities. No molecular clock is assumed.
 
-Allman et al. \cite[Theorem 19]{quartet} identify the semidirected topology and the directions of hybrid edges from quartet concordance factors in this class. Their exceptions for short cycles do not occur here. Their quartet theorem and Cummings et al.'s five-cycle theorem supply the two previous identifiability steps used below. Our additional steps locate the full root edge by partial projections and attachment depths.
+Consider a rooted binary level-1 network. Its semidirected topology suppresses the degree-two root, retains the directions into hybrids and forgets other directions and lengths. Cycles in the underlying graph are vertex disjoint. Each cycle has one hybrid, with its unique outgoing edge a bridge. We assume there is at least one cycle and that every cycle after root suppression has length at least five. The target is the edge on which to insert the root. This determines the directions on the whole network. In the tree obtained by contracting the cycles one directs bridges away from the root, and each cycle has two directed paths from its entry point to its hybrid.
+
+Delete every bridge leaving a hybrid and its entire downstream side. Call the surviving cycles \emph{top cycles}, and write $m_C$ for the length of such a cycle $C$. Separating the remaining bridges at cycle vertices gives \emph{pieces}, each an unrooted binary tree. Its leaves are taxa or cycle vertices called \emph{ports}. A piece can consist of a single bridge. If the root lies on a bridge of a piece $P$, choose an incident port as anchor, write $r$ for the number of other leaves of $P$ and put $E=2r-1$, its number of edges.
 
 \begin{theorem}\label{thm:main}
-Among binary single-cycle networks as above, the full rooted topology is generically identifiable from quintet concordance factors.
+In this class the rooted topology is generically identifiable from the collection of quintet CFs. Given the semidirected topology, the following query bounds hold for every choice of the stated interior parameters.
 
-Given the semidirected topology, at most $\lceil\log_5 m\rceil$ adaptively chosen transversal quintets either recover the root edge on the cycle or return a transversal with a pendant root in block $B_i$. In the latter case, at most $|B_i|-1$ additional quintets determine the exact root edge in that block.
+One can locate the root using $O(\log n)$ adaptive quintets on $n$ taxa, with the explicit bound of Proposition~\ref{prop:global}.
 
-With a fixed nonadaptive vertex cover for the first stage, $\lceil(m-1)/4\rceil$ transversal queries suffice to find the cycle root edge or a pendant-root transversal. The two counts are optimal in the projected-topology query model, for adaptive and fixed nonadaptive queries respectively, when the root is known to be on the cycle. These lower bounds concern answers giving the projected topology only.
+To find a cycle edge or identify the piece containing the root, one can use at most
+\[
+       \sum_{C}\ceil{\log_5 m_C}
+       \qquad\text{or}\qquad
+       \sum_C\ceil{(m_C-1)/4}
+\]
+quintets, respectively with adaptive or fixed panels, summed over top cycles. In the piece case at most
+\[
+        \min\bigl\{r-1,\ 2\ceil{\log_2 E}\bigr\}
+\]
+additional quintets suffice. For a single cycle of length $m$, the first-stage bounds are optimal in the worst case over cycle-edge roots if one may query only transversals containing the hybrid block and each reply gives only its projected rooted topology.
 \end{theorem}
 
-\section{Projection law}
+In particular, for a single cycle with arbitrary attached trees a root in a tree with $r$ taxa can be found with at most $\ceil{\log_5 m}+2\ceil{\log_2(2r-1)}$ adaptive queries given the semidirected topology. Recovering that topology uses the full CF collection. Marginalize a quintet containing any desired quartet to obtain its quartet CF. Theorem 19 of Allman et al. \cite{quartet} then identifies the semidirected topology generically, including all hybrid edge directions. The exceptions for cycles of lengths two, three and four do not arise. This is the generic step of the proof.
 
-Write $e_i=v_iv_{i+1\bmod m}$ for the cycle edges. A query selects indices $P=\{0=i_0<i_1<i_2<i_3<i_4\}$ and the representatives are renamed $A,B,C,D,E$ in that order. Between successive retained cycle vertices suppress every unretained cycle vertex, with the root treated as a degree-two root if it lies in that stretch. Consecutive populations on a suppressed path concatenate, adding their coalescent lengths.
+\section{Isolating one cycle}
 
-\begin{lemma}\label{lem:project}
-The restricted gene quintet has exactly the law of the corresponding five-cycle model of Cummings et al. If the original root lies on $e_i$, the projected root lies on the arc between successive retained vertices enclosing $e_i$. If the original root lies in block $B_j$ and $j\notin P$, its projection is a cycle root in the gap containing $v_j$. If $j\in P$ and the representative there is $x$, the projected root is on its pendant edge. The root-to-cycle branch of the reduced rooted network has length
-\[
-       L_x = d\bigl(v_j,\operatorname{lca}(x,v_j)\bigr),
-\]
-where the most recent common ancestor is taken in the root-side tree and $d$ is coalescent path length there.
+Contracting cycles gives a tree. In particular, the side beyond a hybrid's outgoing bridge is determined by the semidirected topology. The root cannot lie on that bridge or beyond it, since the hybrid receives both incoming edges from its cycle. The remaining graph is connected, contains the root edge and has at least one cycle. Indeed, starting toward any cycle from the root, the first cycle encountered cannot be beyond another cycle's outgoing hybrid bridge.
+
+For a top cycle $C$, write its vertices in cyclic order as $v_0,\ldots,v_{m-1}$ with $v_0$ the hybrid. In the full semidirected network, removing just the edges of this cycle gives one block of taxa per vertex. A transversal selects $v_0$ and four distinct ordinary vertices, with one representative per selected block. We call a taxon \emph{clean for $C$} if it is downstream of no hybrid except possibly $v_0$.
+
+\begin{lemma}\label{lem:clean}
+Each block has a clean representative. In the piece at an ordinary port $v_i$, one may choose a clean representative for each terminal other than $v_i$, reached from $v_i$ through that terminal.
 \end{lemma}
 \begin{proof}
-The quintet CF is the restriction to the induced metric network by the marginalization property in \cite[\S2.3]{source}. Every retained attachment outside the root-side block contributes only one lineage before reaching the cycle. Both paths into the hybrid survive because a hybrid descendant is retained. The other retained blocks leave four distinct cycle vertices. All pruned stretches are therefore reduced by series concatenation to a cycle of length five.
+Remove the incoming hybrid edges from all cycles. Each cycle becomes a chain of ordinary vertices with its hybrid separated. Use the graph after root suppression, including when the root subdivides an edge entering a hybrid. The forest has a component starting at each hybrid and a unique component without a hybrid, called the root component. In the contracted tree this operation separates the downstream sides precisely at their hybrid origins. In each component a chain endpoint has degree two, an internal chain vertex and each ordinary internal tree vertex have degree three, and the only degree-one vertices are taxa and the starting hybrid if present.
 
-If the original root lies in a sampled attachment, all representatives on or below the cycle have the attachment vertex $v_j$ as their point of entry from that tree. Their joint least stable ancestor with the one representative $x$ is the ordinary tree ancestor $\operatorname{lca}(x,v_j)$. The segment from this ancestor to $v_j$ survives with its path sum. If the root-side attachment has no representative, the least stable ancestor becomes $v_j$ itself. The segment above the new least stable ancestor is part of the common ancestral population continuing indefinitely and does not change the topology law. The two directed cycle paths away from $v_j$ then make it a root in the projected cycle edge. The cycle-root case follows by locating the root within the surviving indicated stretch.
+An ordinary port of $C$ lies in the root component. Walking away on its external bridge reaches a taxon without encountering any hybrid. From the hybrid $v_0$ one can follow its outgoing bridge to a taxon in its own component. These give the requisite representatives. A piece ending at a port of another top cycle can use a taxon reached by continuing along that cycle's chain to another ordinary vertex and following its external bridge. Such a proxy lies in the root component. The terminal branches of a piece lead to disjoint sets of taxa by the contracted tree property.
 \end{proof}
 
-For a fixed transversal and full root edge, the map to the projected stochastic parameters has dense image in the corresponding five-cycle parameter space. In fact, the reduced edge lengths are disjoint sums of positive lengths, with every relevant reduced edge using at least one original segment. Any assignment of positive reduced lengths can be distributed among its contributing segments. The interior inheritance parameter is inherited, up to the choice of hybrid edge that carries its name. Thus the non-identifiable parameter sets excluded by the five-cycle theorem pull back to proper exceptional sets. A finite union over transversals is again exceptional. We henceforth work outside this union and the exceptional set of the quartet theorem.
+\begin{lemma}\label{lem:project}
+A clean transversal induces the metric five-cycle model with labels $A,B,C,D,E$ in the selected cyclic order starting at the hybrid. If the root lies on a cycle edge of the queried cycle, its projection is the gap between consecutive selected vertices containing that edge.
 
-\section{Root localization}
-
-From the complete quintet CF collection, each quartet CF is obtained by retaining any additional taxon and marginalizing the unrooted gene quintet. The quartet theorem gives the semidirected topology, including its attachments and hybrid vertex. The remaining steps use its known decomposition.
-
-\subsection*{Adaptive or fixed cycle localization}
-
-Cut the cycle at the hybrid vertex and index the cycle edges by the integers $0,\ldots,m-1$. Before a pendant root has been reported, the possible cycle edges form a half-open interval $[a,b)$ of edge indices. A possible off-cycle root can lie only in a block whose vertex is strictly between $a$ and $b$. This holds initially because $v_0$ is the hybrid, with the endpoint $m$ also representing $v_0$. It is preserved by each projected cycle result, whose gap endpoints were selected by that query. An off-cycle root at a selected vertex would have produced a pendant result.
-
-For $L=b-a>1$, put $s=\min(5,L)$ and select the $s-1$ vertices with indices
+Otherwise let $v_j$ be the ordinary port on the route toward the root. If it is omitted, the projection is the gap containing $v_j$. If selected with representative $x$, the projected root is on its pendant edge, at distance
 \[
-              a+\left\lfloor\frac{jL}{s}\right\rfloor,
-                  \qquad j=1,\ldots,s-1 .
+          L_x=d(v_j,\operatorname{lca}(v_j,x))
 \]
-Include $v_0$ and fill any unused slots with distinct other vertices. The topology reply either detects a pendant root at a sampled block or intersects the current interval with one of the projected gaps. Every resulting interval has at most $\lceil L/5\rceil$ edges. Iteration yields a singleton by $\lceil\log_5 m\rceil$ queries, and there is no interior vertex left as a potential attachment root. A cycle root has only five possible topology replies per query. A decision tree of depth $q$ has at most $5^q$ distinct such replies, so all $m$ cycle edges require $q\ge\lceil\log_5 m\rceil$.
+from the cycle, measured in the retained ancestral tree outside the cycle.
+\end{lemma}
+\begin{proof}
+Use the clean representatives of Lemma~\ref{lem:clean}. Trace all ancestral paths from the chosen taxa. A hybrid on such a path must lead to a chosen taxon through its outgoing bridge. Only the hybrid of the queried cycle can occur, and it does occur. Thus both paths into that hybrid survive and all other retained parts are trees. Even when the root lies on a different cycle, removing its hybrid from the traced paths leaves no additional cycle. The paths from the root to the ordinary port and to its representative, when present, are unique.
 
-Alternatively, keep $v_0$ fixed and cover the other cycle vertices with panels of four, padding the last panel if needed. Every omitted nonhybrid vertex would leave the two adjacent cycle edges indistinguishable from each other under every such projected topology reply. Hence a fixed family must cover all nonhybrid vertices and needs at least $\lceil(m-1)/4\rceil$ panels. Conversely, for any two distinct cycle edges, removing their interiors splits the vertices into two nonempty circular arcs. The hybrid lies in one and some panel includes a vertex in the other. That panel separates the two edges. A root in an attachment is found when its vertex is sampled. This proves the fixed-panel claim.
+By marginalization \cite[\S2.3]{source}, the CF is that of the induced metric network. Discard the stem above the least stable ancestor, since coalescence in a common population continues indefinitely. Suppress unary stretches, adding the coalescent lengths of consecutive populations. Each selected block outside the root direction contributes one lineage to its vertex. The selected ordinary vertices and the hybrid survive, so the cycle after suppression of the projected root has length five. A root on the queried cycle is retained within its gap. For an external root and a sampled rootward block, the common ancestor of $v_j$ and $x$ is the least stable ancestor. The path from it to $v_j$ contains the external bridge or a positive part of it, and has the stated positive length. If that block is omitted, $v_j$ becomes the least stable ancestor. Its two outgoing paths place the root inside the gap containing $v_j$. All finite surviving edges have positive lengths.
+\end{proof}
 
-\subsection*{Root edge within one attachment}
+\section{A five-cycle sign test}
 
-After a pendant answer identifies block $B_j$, hold the four other representatives fixed and measure the same projected pendant root for each $x\in B_j$. The required quantitative information is only the attenuation of its root-to-cycle segment. The Appendix gives a direct rational formula for its sixth power from that quintet's CFs. It determines $L_x$ via $e^{-6L_x}$, so relative comparisons use no logarithms.
-
-Let $\rho$ be the original root. Among taxa of $B_j$, the distance $L_x$ is maximized exactly when $x$ lies on the side of $\rho$ away from $v_j$. In that case $\operatorname{lca}(x,v_j)=\rho$. Otherwise the common ancestor lies strictly between $\rho$ and $v_j$, and the strict positivity of edge lengths gives a smaller distance. The maximizer set is the leaf part cut off by the bridge containing the suppressed root. In a binary attached tree with the cycle vertex as an anchor leaf, distinct edges have distinct taxon splits. The set thus determines the unique original root edge, using $|B_j|-1$ new measurements. The root edge and the hybrid arc directions uniquely orient the attached trees and the cycle paths away from the root. Together with the quartet result and the projection lemma this proves Theorem~\ref{thm:main}.
-
-\section{Checks and remainder}
-
-The implementation accepts ordered attachment blocks and an exact quintet decoder. The core synthetic check exercises both query strategies on 1,166 cycle edges and 765 edges of synthetic tree attachments, using direct distances in those attachments to supply the depth comparisons. A separate integration check constructs exact CF vectors for the projected networks by composing edge attenuations along the original cycle arcs. It uses the pinned Cummings maps and the exact fixed-root image tests of \cite{images}. It recovers nine cycle-root placements and one attachment-root placement.
-
-The root-localization query counts are conditional on the semidirected network. Recovering that network follows by marginalizing the full quintet collection and applying quartet identifiability. The result covers every $m\ge5$ in the single-cycle class. Multiple cycles, shorter cycles and the effect of finite noisy estimates remain outside the theorem.
-
-\paragraph{Attribution.}
-Joseph Cummings, Maize Curiel, Bryan Currie, Bryson Kagy, Udani Ranasinghe and John A. Rhodes posed the larger-network question and developed the five-cycle quintet models. Elizabeth S. Allman, Hector Ba\~nos, Marina Garrote-Lopez and John A. Rhodes established the quartet identifiability theorem. The-Anh Vu-Le directed this draft, and OpenAI Codex assisted with the proofs, implementation, synthetic checks and Lean draft.
-
-\appendix
-\section{An explicit pendant-depth observable}
-
-Use the exact $u_1,\ldots,u_{15}$ order from Cummings et al. Table 1. Under a pendant root at $B$ (archive index 0), set
+Write $u_1,\ldots,u_{15}$ in the order of \cite[Table 1]{source}. For clarity, the cherry pairs in order are
+\[
+\begin{array}{ccccc}
+AB,DE & AB,CE & AB,CD & AC,DE & AC,BE\\
+AC,BD & AD,CE & AD,BE & AD,BC & AE,CD\\
+AE,BD & AE,BC & BC,DE & BD,CE & BE,CD.
+\end{array}
+\]
+Use archive indices $0,1,2,3$ for the pendant roots at $B,C,D,E$, and $4,5,6,7,8$ for cycle roots on $AB,BC,CD,DE,EA$. Compute the contrast $s=18(u_{10}-u_{11})$ and its reflection $s'=18(u_3-u_2)$, exchanging $B,E$ and $C,D$. In the reading order under consideration form
 \begin{align*}
 a&=3u_{10}-3u_{11}-3u_{15}+9u_6+6u_8+3u_9,\\
 b&=3u_{10}+3u_{15}+3u_3+3u_6+3u_8,\\
 c&=u_1+2u_{13}+4u_{15}+2u_3-6u_6-u_8-2u_9,\\
 d&=3u_{10}-3u_{11}-3u_{15}+12u_6+6u_8,\\
 f&=3u_{13}+3u_{15}-3u_6-3u_9,\\
-k&=-15u_{10}+15u_{11}+15u_{15}.
+k&=-15u_{10}+15u_{11}+15u_{15},\\
+g&=-3u_{10}+3u_{11}+15u_{15},\qquad
+w=15u_{10}-15u_{11}+15u_{15}.
 \end{align*}
-Put $y=(d-a)/(b-1)$, $n=a-y$, $t=c+n$, and $x=(f+n)/t$. The required quantity is
-\[
-                      x_1^6=\frac{k}{b x^3(t+b^2 x^3 y)}.
-\]
-Indeed, in the pinned source map $b=x_4$, $x=x_3$, $t=t_1$, $y=(1-t_1)x_5$, $n=b t x^3$, and these coordinates are $(n+y,b,t-n,n+by,tx-n,x_1^6 bx^3(t+b^2x^3y))$. All denominators are nonzero for positive finite edge lengths.
+These forms use the fixed-order affine coordinates of \cite{images}.
 
-For a pendant root at $C$ (archive index 1) set
+\begin{theorem}\label{thm:signs}
+For a five-cycle with known order and hybrid $A$ and interior stochastic parameters, the following rule identifies the root without a genericity condition. If both contrasts vanish, return $CD$. Otherwise use the unique orientation with nonzero contrast and undo any reflection at the end.
+\begin{itemize}
+\item For $s<0$ return pendant $C$ and $w/g$.
+\item For $s>0$ compute
 \[
- g=-3u_{10}+3u_{11}+15u_{15},\qquad
- k=15u_{10}-15u_{11}+15u_{15}.
+ y=\frac{d-a}{b-1},\quad n=a-y,\quad t=c+n,\quad R=\frac{f+n}{t},
+ \quad \Delta=n-btR^3.
 \]
-Substitution in the map gives a strictly positive $g$ and $k=x_1^6g$, so read off $x_1^6=k/g$. For pendant roots at $D$ and $E$, reflect the underlying cyclic order via $B\leftrightarrow E$, $C\leftrightarrow D$ with $A$ fixed, recover using the $C$ or $B$ formula respectively, and preserve $x_1$. In each case the edge ordering in the pinned graph and map archive assigns $x_1$ to the edge from the projected root to its cycle attachment. These formulas reuse the affine coordinate reductions of \cite{images}.
+Return $AB$ for $\Delta<0$ and $BC$ for $\Delta>0$. For $\Delta=0$ return pendant $B$ and $k/(bR^3(t+b^2R^3y))$.
+\end{itemize}
+The numerical output for a pendant root is $\exp(-6L)$ where $L$ is the length from the projected root to the cycle.
+\end{theorem}
+\begin{proof}
+Let $x_i=\exp(-\ell_i)$ in the order of nonpendant edges in the source maps \cite{source}. In the following orders, $\rho$ is the root and a letter denotes the incident cycle vertex. The inheritance probability $t$ of the first parent of $A$ in the order of \emph{vertex numbers} is the source parameter $t_1$, with $\rho,A,B,C,D,E$ numbered $-1,0,1,2,3,4$. The rows give representatives up to reflection.
+\[
+\begin{array}{c|cccccc}
+ &1&2&3&4&5&6\\\hline
+B  &\rho B& BA& BC& CD& DE& EA\\
+C  &\rho C&CB&CD&BA&DE&EA\\
+AB &\rho A&\rho B&BC&CD&DE&EA\\
+BC &\rho B&\rho C&BA&CD&DE&EA\\
+CD &\rho C&\rho D&CB&DE&EA&BA
+\end{array}
+\]
+Here and below, the ordered letters on a directed edge start at its parent.
+
+We give the reduced polynomial identities and an enumeration procedure to verify them. For $B,AB,BC$ take $b=x_4$, $y=(1-t)x_5$. The forms satisfy
+\[
+     (a,b,c,d,f)=(n+y,b,t-n,n+by,tR-n).
+\]
+Putting $H(x)=1-x^2$ and $J(x)=1-x^6$, the substitutions are
+\[
+\begin{array}{c|cccc}
+ & x & z & n & R \\\hline
+ B & x_3 & x_1^6 & btx^3 & x \\
+ AB & x_3 & x_2^6 & btx^3(z+2)/3 & x \\
+ BC & x_2 & x_1 & btzx^3 & zx
+\end{array}
+\]
+and the contrast in these rows satisfies
+\begin{align*}
+ s_B/b    &=3txH(x)+tx^3(1-z)+b^2y(1-zx^6),\\
+ s_{AB}/b &=3txH(x)+b^2yJ(x),\\
+ s_{BC}/b &=3tzxH(x)+b^2yJ(x).
+\end{align*}
+For $B$, $k=zbx^3(t+b^2x^3y)$. For $C$ take $x=x_2$, $z=x_1^6$, $y=(1-t)x_5$. Then
+\[
+   g=x_3(tx+x_3^2 y),\qquad s=(z-1)g,\qquad w=zg .
+\]
+For $CD$, $s=0$. In every displayed row $s'=0$.
+
+One can obtain these identities directly by substitution into the source polynomials. Here is an independent finite calculation. Only one sampled lineage descends from $A$, so condition on its parental edge, delete the other and average the two tree distributions with weights $t,1-t$. Begin at the leaves with singleton lineages, combine lineage sets at each internal vertex, and propagate up the indicated edge. For $k$ entering lineages let $p_j(x)$ be the probability that $j$ leave, with rates $\lambda_j=\binom j2$. Start with $p_k=x^{\lambda_k}$. For $j$ decreasing, if $p_{j+1}=\sum_h c_h x^h$ then
+\[
+       p_j(x)=\sum_h \frac{\lambda_{j+1}c_h}{\lambda_j-h}
+                    (x^h-x^{\lambda_j}).
+\]
+This solves the pure death equations with $p_j(1)=0$ for $j<k$. Distribute the weight $p_j$ over ordered merger sequences down to $j$ lineages by multiplying by $1/\lambda_i$ at each merger from $i$ active lineages. Record the two-element side of every split with side sizes two and three among the five labels. Use $x=0$ above $\rho$ and count repeated splits only once. Summing by the resulting cherry pairs and applying the displayed linear forms gives the stated rows. The accompanying \texttt{checks/kingman.py} performs the polynomial calculation exactly, including the reflected rows.
+
+All factors in each positive contrast are strictly positive. In particular $b<1$ and $t>0$, so the inversion recovers the indicated $y,n,t,R$. For $B$ the residual is zero, for $AB$ it is $btx^3(z-1)/3<0$, and for $BC$ it is $btzx^3(1-z^2)>0$. The $C$ contrast is strictly negative since $g>0$ and $z<1$. Each pendant expression therefore recovers $z=x_1^6$ with positive denominator. Reflecting a root exchanges the indices $0,3$ and $1,2$ and $4,8$ and $5,7$, fixes $6$ and preserves the pendant root length. This proves the rule.
+\end{proof}
+
+\section{Localizing the root on a cycle}
+
+Write $e_i=v_iv_{i+1\bmod m}$ and cut at the hybrid. A panel contains the hybrid and four ordinary vertices. By Lemma~\ref{lem:project} and Theorem~\ref{thm:signs}, a query identifies either the ordinary rootward port, if selected, or a gap between successive selected indices. Until a pendant reply, surviving edges occupy an interval $[a,b)$ in $[0,m)$. Surviving rootward ports have indices strictly between $a$ and $b$. Initially this follows from the exclusion of the hybrid, and after each gap response we intersect with the reported interval. Endpoints selected by the query cannot be rootward ports in a gap response.
+
+\begin{lemma}\label{lem:panel}
+For $L=b-a>1$ and $s=\min(5,L)$, include the internal cuts
+\[
+         a+\lfloor jL/s\rfloor,\qquad 1\le j<s .
+\]
+These cuts fit in a panel. Every gap response leaves at most $\ceil{L/5}$ edges.
+\end{lemma}
+\begin{proof}
+The internal cuts are strictly increasing and lie in $(a,b)$. Include zero and pad to five distinct indices among $0,\ldots,m-1$. Consecutive cuts, including $a$ and $b$, differ by at most $\ceil{L/5}$, since for $L\le5$ the spacing is one and otherwise the divisor is five. Take the last cut at or before the surviving left endpoint. Since no cut lies strictly inside the surviving interval, its right endpoint lies at or before the next cut. Extra selected vertices can only shorten the interval.
+\end{proof}
+
+\begin{lemma}\label{lem:round}
+If $N_0\le M$ and $N_{j+1}\le\ceil{N_j/d}$ for a positive integer $d$, then $N_q\le\ceil{M/d^q}$.
+\end{lemma}
+\begin{proof}
+Inductively $M\le d^q t$ implies $N_q\le t$ for integers $t\ge0$, using $dt$ at the preceding step. Take $t=\ceil{M/d^q}$.
+\end{proof}
+
+\begin{proposition}\label{prop:adaptive}
+If each nonterminal gap reply contracts the candidate count to at most its rounded fifth, the adaptive search identifies a cycle edge or a rootward port in at most $\ceil{\log_5 m}$ queries. This is optimal for cycle-edge roots in the projected-topology query model.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:round}, after $q$ gap responses the remaining interval has at most $\ceil{m/5^q}$ edges. A singleton leaves no strictly interior port. For a cycle-edge root there are only five answers per query. A decision tree of depth $q$ that recovers the edge assigns distinct transcripts to the $m$ possibilities. Pad terminated transcripts to length $q$ since none is a prefix of another. Thus $m\le 5^q$.
+\end{proof}
+
+\begin{proposition}\label{prop:fixed}
+For fixed panels the corresponding optimal worst-case bound is $\ceil{(m-1)/4}$.
+\end{proposition}
+\begin{proof}
+Cover all ordinary vertices in groups of four, padding the last group as needed. Every port is sampled. For two distinct edges $e_a,e_b$, the circular arc of vertices $(a,b]$ contains $b$ and excludes $a$. A panel projects the edges to the same gap exactly when all its vertices lie on one side of this arc partition. The hybrid is in every panel, so a panel containing any vertex on the opposite side separates the edges. Conversely, omitting a vertex $b$ leaves the predecessor edge and $e_b$ indistinguishable because the arc for that pair consists only of $b$. A panel covers at most four ordinary vertices.
+\end{proof}
+
+\section{Finding and searching the bridge piece}
+
+Query each top cycle by Proposition~\ref{prop:adaptive} or~\ref{prop:fixed}, stopping if a cycle root edge is identified. Otherwise every queried cycle returns a pendant result at a port and thus points toward an incident piece. The incidence graph with top cycles and pieces as nodes and ports as incidences is a tree. Contracting the cycle edges and grouping bridges between ports preserves connectivity and cannot create an additional cycle.
+
+\begin{lemma}\label{lem:incident}
+If the root belongs to a piece, all top-cycle directions together identify that piece.
+\end{lemma}
+\begin{proof}
+Each reported neighbor decreases graph distance to the true piece. In fact, in any connected incidence graph suppose both $P$ and $Q$ satisfied the distance decrease for all reports. If $P\ne Q$, take a shortest path from $P$ to $Q$ and let the first step lead to a cycle $C$. Decreasing distance from $C$ to $P$ forces its reported neighbor to be $P$. This increases distance to $Q$, a contradiction.
+\end{proof}
+
+Anchor the identified piece at a port $v$ of an incident cycle. Use the pendant panel of that cycle, varying only its representative in the block at $v$. Choose one proxy for each other terminal by Lemma~\ref{lem:clean}. The representative used for the first query in this block can always be one of those proxies by making that choice for every ordinary port at the outset.
+
+\begin{lemma}\label{lem:minimizers}
+Suppose a nonempty subset of terminals has depth $D$ and all remaining terminals have smaller depths. The minimizers of the attenuation $\exp(-6L_x)$ are precisely that subset.
+\end{lemma}
+\begin{proof}
+The function is strictly decreasing. Compare each terminal to any terminal attaining $D$.
+\end{proof}
+
+Give the anchor edge the empty binary address and append a bit on each subsequent branch away from the anchor. Let $e$ be the address of the root edge and $p_x$ that of a terminal other than the anchor. Write $e\clip p_x$ for the longest common prefix. For a proper prefix $u$ of $e$, let $D(u)$ be the distance from the anchor to the distal end of that edge. Set $D(e)$ equal to the distance to the root itself. These depths increase strictly along this chain.
+
+The path to the representative $x$ leaves the piece only at its terminal, so the point where the paths from the anchor to $x$ and to the root separate, or the root if reached first, has depth $D(e\clip p_x)$. The external path beyond a terminal does not affect this point. By Lemma~\ref{lem:project} and Theorem~\ref{thm:signs} the observation is exactly $\exp(-6D(e\clip p_x))$.
+
+\begin{proposition}\label{prop:split}
+A sweep over terminal proxies identifies the unique bridge carrying the root using at most $r-1$ additional quintets.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:minimizers} the minimizing terminals are those with prefix $e$. They are nonempty. If another address induces the same set, both are prefixes of a common terminal path. If one were strictly shorter, the unused branch at its next bit would supply a distinguishing terminal by binarity. The edge is therefore unique. Reuse the first pendant observation.
+\end{proof}
+
+\begin{lemma}\label{lem:comparison}
+At the fork beyond an edge $p$, query one terminal through each child. Equal attenuations indicate the anchor direction, including $p$ itself. Otherwise the smaller attenuation indicates the branch containing the root edge.
+\end{lemma}
+\begin{proof}
+In the anchor case both terminal paths have the same common prefix with $e$ as $p$ does. In either child case the terminal on that side shares an additional bit with $e$, while the opposite terminal has common prefix exactly $p$. Strict increase of $D$ along $e$ and strict decrease of the attenuation prove the comparison.
+\end{proof}
+
+\begin{proposition}\label{prop:centroid}
+An adaptive search of the piece needs at most $2\ceil{\log_2 E}$ additional quintets.
+\end{proposition}
+\begin{proof}
+For any active set $S$ of $h>1$ candidate edges, choose a longest prefix $p$ shared by more than $\ceil{h/2}$ candidate addresses. The empty prefix qualifies. At least one candidate is a strict extension of $p$, so both children have terminal proxies in the original binary piece. By maximality each child contains at most $\ceil{h/2}$ candidates. The anchor direction consists of candidates without prefix $p$, together with $p$ if present, and also has size at most $\ceil{h/2}$. Use Lemma~\ref{lem:comparison} and keep just the indicated direction. Lemma~\ref{lem:round} guarantees at most one remaining candidate after $\ceil{\log_2 E}$ comparisons.
+\end{proof}
+
+\section{A logarithmic search across cycles}
+
+The cycle sweep can inspect many cycles far from the root. There is
+a direct search that uses only local direction decisions.
+
+\begin{proposition}\label{prop:network}
+Let $S$ be a finite set of binary edge addresses. Suppose that at
+every strict prefix of a candidate a query returns the branch
+toward the true edge. If $|S|\le 2^q$ then there exists a
+decision tree of depth at most $q$ recovering every member of $S$.
+If $|S|=2l-3$, $l\le n+c$ and $4c+2\le l$, then
+$3c+2\le n$ and $|S|\le 2n+2\lfloor(n-2)/3\rfloor-3$.
+\end{proposition}
+\begin{proof}
+For an active set of size $h>1$, choose a longest prefix belonging
+to more than $\ceil{h/2}$ addresses. It is a strict prefix of
+some active address, so its distal endpoint is a valid fork.
+Each child contains at most $\ceil{h/2}$ candidates. The remaining
+branch contains at most $h-(\ceil{h/2}+1)+1$ candidates, counting
+the prefix edge itself. The decision retains the true edge.
+Inductively, a set of at most $2^q$ candidates therefore admits
+a decision tree of depth at most $q$. An empty branch can return
+an arbitrary answer, a singleton returns its edge, and each
+nontrivial branch recurses with bound $2^{q-1}$. The size inequalities follow by eliminating $l$ and then bounding
+$c$ by $\lfloor(n-2)/3\rfloor$.
+\end{proof}
+
+\begin{proposition}\label{prop:global}
+Let $n$ be the number of taxa and $c$ the number of top cycles.
+Given the semidirected topology, the root is recoverable with at most
+$2\ceil{\log_2 N}$ adaptive quintet queries, where $N$ is the number
+of edges of the search tree below. In particular
+\[
+ 3c+2\le n,\qquad
+ N\le 2n+2\lfloor(n-2)/3\rfloor-3 .
+\]
+\end{proposition}
+\begin{proof}
+Take the root component in the proof of Lemma~\ref{lem:clean}.
+At each end of each ordinary cycle chain add a fresh leaf and an
+edge representing the deleted edge into the hybrid. Call the
+resulting unrooted binary tree $T$. Its edges correspond to the
+candidate edges in top cycles and bridge pieces. The root lies on one
+of them. The fresh leaves are used only for the search, never as
+taxa in a query. Every top hybrid excludes at least one actual taxon
+from the root component, in disjoint downstream sets. Thus the
+number $l$ of leaves of $T$ is at most $n-c+2c=n+c$. Its $l-2$
+internal vertices include at least $4c$ ordinary cycle vertices,
+and $N=2l-3$. Thus the edge set meets the hypotheses of Proposition~\ref{prop:network}.
+
+At any internal vertex $v$ of $T$, ask which incident branch
+contains the root edge, counting an incident edge in its own branch.
+We implement this question with at most two quintets.
+
+\emph{Cycle vertex.}
+Include $v$ in a clean transversal of its cycle. Read the cycle as
+a linear chain cut at the hybrid, with the added leaves as endpoints.
+By Lemma~\ref{lem:project} and Theorem~\ref{thm:signs}, a pendant
+reply at $v$ designates its external branch. Any other pendant
+reply or gap lies on a determined side of $v$, since the panel
+contains $v$. Take the corresponding neighbor on the chain.
+
+\emph{Bridge fork.}
+In the piece containing $v$, choose any incident cycle port $u$ and
+call the branch from $v$ toward $u$ the anchor branch. Use a panel
+containing $u$. Vary its representative between clean taxa $x,y$,
+one reached through each of the other branches at $v$.
+Lemma~\ref{lem:clean} supplies them, including when a branch reaches
+a different cycle. This construction never has to cross an edge
+into a hybrid.
+
+If the projected root is not pendant at $u$, the anchor branch
+contains the root. Otherwise compare the two pendant attenuations.
+When the root is in the anchor branch, the paths from $u$ to $x$
+and $y$ follow the root path for the same distance. This distance
+can end before $v$, including in the interior of its incident
+bridge. The attenuations agree. When the root is in the branch
+of $x$, the path to $y$ leaves the root path exactly at $v$,
+whereas the path to $x$ follows it strictly farther. Indeed it
+shares at least a positive part of the first bridge beyond $v$.
+This holds even for a root in a different cycle, since tracing
+clean paths there uses the ordinary chain, with a root on an
+edge into a hybrid represented by the corresponding added edge.
+Lemma~\ref{lem:project} therefore gives a strictly smaller
+attenuation for $x$. Interchanging $x$ and $y$ gives the other
+case. Equal measurements designate the anchor branch.
+
+Give the edges of $T$ binary addresses from any leaf. Apply
+Proposition~\ref{prop:network} with $q=\ceil{\log_2 N}$. Each
+direction costs at most two queries, yielding the stated bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Quartet marginalization gives the semidirected topology generically. Choose representatives by Lemma~\ref{lem:clean}. The projection of Lemma~\ref{lem:project} and the decoder of Theorem~\ref{thm:signs} give the required replies. The gap contracts by Lemma~\ref{lem:panel}.
+
+If no top cycle contains the root, the root must lie in a piece. Lemma~\ref{lem:incident} finds it, and Propositions~\ref{prop:split} and~\ref{prop:centroid} give the stated choice of searches. A binary piece with $r+1$ leaves has $r-1$ internal vertices and $2r-1$ edges, including the case $r=1$ with no extra queries. The recovered edge determines the orientation. The lower bounds follow from Propositions~\ref{prop:adaptive} and~\ref{prop:fixed}.
+
+For a direct search, Proposition~\ref{prop:global} bounds the query cost by a logarithm of a linear function of $n$.
+\end{proof}
+
+\section{Scope and checks}
+
+The sign rule assumes membership in the known-order stochastic five-cycle model. It does not provide a goodness-of-fit test. Exact equalities in the rule and the depth comparisons need separate statistical treatment for estimated CFs. Networks with shorter cycles or interacting reticulations in one blob, and general numerical parameter recovery, lie outside the result.
+
+The Lean development proves the sign decisions and pendant formulas from the displayed reduced polynomial rows. It treats panel separation, gap contraction, transcript counting, direction uniqueness, the split and centroid arguments on binary addresses, and a bounded decision tree under correct directional replies. The quartet theorem, the graph restriction argument, the derivation of the rows from coalescence and the interpretation of addresses in the network are mathematical inputs to this formalization.
+
+The symbolic checks enumerate merger histories and compare the resulting polynomials coefficientwise with the source maps and the sign identities. Graph checks orient synthetic networks, retain all parents of the sampled taxa, lower the root and suppress unary paths. They test the cycle sweep and the global search against exact CFs on the resulting quintets, including nested cycles, branching bridge trees and roots adjacent to hybrids.
 
 \begin{thebibliography}{9}
-\bibitem{source} J. Cummings, M. Curiel, B. Currie, B. Kagy, U. Ranasinghe, and J. A. Rhodes. Identifiability of phylogenetic networks and quintet concordance factors. arXiv:2608.03544 (2026). \url{https://arxiv.org/abs/2608.03544}. Exact maps at \url{https://github.com/jcu237/SymbolicCoalescentModel/tree/a502e3a447e6a05d59a39bd81c20f484ee40cde3}.
-\bibitem{quartet} E. S. Allman, H. Ba\~nos, M. Garrote-Lopez and J. A. Rhodes. Identifiability of level-1 species networks from gene tree quartets. \emph{Bull. Math. Biol.} 86 (2024), 110. \url{https://doi.org/10.1007/s11538-024-01339-4}.
-\bibitem{images} Formal Phylogenetics. Exact stochastic images for all nine rooted quintet five-cycles. Research draft (2026), commit \texttt{aab182797c11}. \url{https://github.com/vltanh/phylogenetics-open-questions/pull/1920}.
+\bibitem{source} J. Cummings, M. Curiel, B. Currie, B. Kagy, U. Ranasinghe and J. A. Rhodes. Identifiability of phylogenetic networks and quintet concordance factors. \href{https://arxiv.org/abs/2608.03544}{arXiv:2608.03544} (2026). \href{https://github.com/jcu237/SymbolicCoalescentModel/tree/a502e3a447e6a05d59a39bd81c20f484ee40cde3}{Symbolic model archive}.
+\bibitem{quartet} E. S. Allman, H. Ba\~nos, M. Garrote-Lopez and J. A. Rhodes. Identifiability of level-1 species networks from gene tree quartets. \emph{Bull. Math. Biol.} 86 (2024), 110. \href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+\bibitem{images} Formal Phylogenetics. Exact stochastic images for all nine rooted quintet five-cycles. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/aab182797c110e99ec09815d862e86a06aecd506/answers/packages/cummings2026.4-five-cycle-images}{Research draft and coordinates} (2026).
 \end{thebibliography}
 \end{document}
