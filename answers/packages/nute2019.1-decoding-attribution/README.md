@@ -1,16 +1,31 @@
-# Decoder-induced underalignment
+# Decoder-induced underalignment and the attribution of missed protein homologies
 
-A partial answer to **nute2019.1**. The residue-weighted column decoder shipped in BAli-Phy 2.3.8 can underalign even when the full posterior and the reference are correct. The synthetic example gives expansion 5/4, precision 1 and recall 6/7. Each posterior draw has the correct column count. The decoder combines singleton columns from different draws and leaves out the ambiguous homologous pair.
+[Question](../../../questions/nute2019.1.json) · [Paper](docs/paper.pdf) · [Source](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Data and prior work](docs/PRIOR_WORK.md)
 
-The observed point alignments admit worlds in which every missing reference pair has the same explanation, for each of the three proposed explanations. This is an identifiability result about point scores. It gives no empirical frequency for the mechanisms on the study's protein sets. The draft also gives signed recall and expansion decompositions that can be evaluated using the same retained draws as the published decoder.
+Even with a correct finite posterior and reference, the weighted decoder can have arbitrarily low recall and high expansion. For a single family, point scores leave the attribution of misses unidentified. In the study project intersection, at least 17.3% of missed reference links among repeated pairs fall outside any common order-preserving evolutionary relation if the original labels and sequences identify the same molecules. These disagreements must reach at least 63 families. If one of reference error or structural disagreement accounts for misses in at most ten families, the other accounts for at least 8,341 missed occurrences elsewhere.
 
-- [Draft paper](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Exact finite checker](checks/verify.py)
-- [Draft Lean statement map](docs/FORMALIZATION.md)
-- [Standalone pinned Palomar source](submission/palomar-source.zip)
+These bounds depend on shared molecule identity and order. The BAliBASE intersection differs in size from the published benchmark. Measuring the decoder's effect requires the effective draws. The causes of the biological and simulation contrast remain open.
 
-Run `python checks/verify.py` to enumerate the historical decoder's six compatible paths on the synthetic sample, verify the unique optimum and check the score decompositions. The checker implements the documented path objective. It does not rerun BAli-Phy on biological sequences. Dryad lists the benchmark and decoded alignments, but the public file endpoint returned HTTP 403 and the listed files do not document retained posterior draws.
+## Verification
 
-Lean v4.37.0-rc1 and Mathlib commit 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 are pinned. All six proof bodies are marked unfinished. Lean elaboration and Comparator execution were deferred.
+Lean proves path validity, scores and optimizer bounds for all window sizes, simultaneous extrema, the refinement and mixture results, signed identities, exchangeability and tail bounds, the conflict certificate and the family omission inequalities. The paper supplies the history models and the interpretation of the software and study. Python evaluates the archived summary tables.
 
-Michael Nute, Ehsan Saleh, and Tandy Warnow posed the question. Benjamin Redelings and Marc Suchard developed BAli-Phy. The-Anh Vu-Le directed the current work. OpenAI Codex developed the arguments and drafted the paper, verification and Lean.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+Use Python with PyYAML and the pinned Lean toolchain.
+
+```sh
+python3 checks/verify.py
+python3 checks/benchmark.py
+python3 checks/conflicts.py
+python3 checks/family.py
+python3 checks/package.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
+```
+
+The [finite checker](checks/verify.py) enumerates compatible paths for the toy posterior, checks the window construction and compares conflict ranks to exhaustive chains on a small grid. To reproduce the empirical tables from the [study project](https://github.com/ehsansaleh/msaevaluation/tree/b90ebced78df90e6624402a4c304542b1196e755), run `python3 checks/benchmark.py --fetch` followed by `python3 checks/conflicts.py --fetch`. The project intersection is an independent sample definition.
+
+[Lean guide](lean/README.md) · [Comparator](lean/palomar/DecodingAttribution/comparator.json) · [Source archive](submission/palomar-source.zip)
+
+Michael Nute, Ehsan Saleh and Tandy Warnow posed the question and ran the experiments. Benjamin Redelings, Marc Suchard and contributors developed BAli-Phy. The-Anh Vu-Le directed the research.

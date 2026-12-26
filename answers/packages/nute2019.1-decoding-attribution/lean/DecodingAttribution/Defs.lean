@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+noncomputable section
+
 @[expose] public section
 
 namespace DecodingAttribution
@@ -80,7 +82,7 @@ def toyDecode : Alignment 4 := [anchor, x₁, y₁, x₂, y₂]
 
 def mean (values : List ℚ) : ℚ := values.sum / values.length
 
-def recall {m : ℕ} (A R : Alignment m) : ℚ :=
+def «recall» {m : ℕ} (A R : Alignment m) : ℚ :=
   ((pairs A ∩ pairs R).card : ℚ) / (pairs R).card
 
 def precision {m : ℕ} (A R : Alignment m) : ℚ :=
@@ -91,5 +93,20 @@ def expansion {m : ℕ} (A R : Alignment m) : ℚ :=
 
 def pairFrequency {m : ℕ} (draws : List (Alignment m)) (e : Homology m) : ℚ :=
   mean (draws.map fun A => if e ∈ pairs A then 1 else 0)
+
+/-- Lower bounds from certificates disjoint from the selected families. -/
+def remaining {α γ : Type} [DecidableEq α] (G : Finset γ)
+    (families : γ → Finset α) (lower : γ → ℕ) (O : Finset α) : ℕ :=
+  ∑ g ∈ G, if Disjoint (families g) O then lower g else 0
+
+/-- Minimum surviving certificate mass after selecting at most q families. -/
+def omissionFloor {α γ : Type} [DecidableEq α] (F : Finset α) (G : Finset γ)
+    (families : γ → Finset α) (lower : γ → ℕ) (q : ℕ) : ℕ :=
+  (F.powerset.filter (fun O => O.card ≤ q)).inf' (by exact ⟨∅,by simp⟩)
+    (remaining G families lower)
+
+/-- Split an omission budget between independent components. -/
+def combineFloors (f g : ℕ → ℕ) (q : ℕ) :=
+  (Finset.range (q+1)).inf' (by exact ⟨0,by simp⟩) (fun i => f i + g (q-i))
 
 end DecodingAttribution

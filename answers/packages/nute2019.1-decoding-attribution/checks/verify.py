@@ -21,7 +21,7 @@ def pairs(alignment):
 
 
 def length_vector(alignment):
-    counts = [0]*len(ANCHOR)
+    counts = [0]*(1 + max(i for c in alignment for i, _ in c))
     for column in alignment:
         assert column and len({row for row, _ in column}) == len(column)
         for row, residue in column:
@@ -43,8 +43,8 @@ def meet(reference, decoded):
 
 def paths(sample):
     edges = defaultdict(set)
-    start = (0,)*len(ANCHOR)
     finish = length_vector(sample[0])
+    start = (0,)*len(finish)
     for alignment in sample:
         assert length_vector(alignment) == finish
         used = list(start)
@@ -82,6 +82,7 @@ def verify():
     weights = {a: sum(len(c)*counts[c] for c in a) for a in candidates}
     assert max(weights.values()) == 24
     winners = [a for a in candidates if weights[a] == 24]
+    assert len(winners) == 1 and sorted(weights.values()) == [20, 22, 22, 22, 22, 24]
     for decoded in winners:
         assert len(decoded) == 5
         assert pairs(decoded) == pairs((ANCHOR,))
@@ -111,5 +112,64 @@ def verify():
            "expansion": "5/4", "same_draw_recall_change": "1/28"})
 
 
+def window(n):
+    anchor = ((0, 0), (1, 0))
+
+    def block(a, b):
+        return tuple((i, int(i < 2)) for i in range(a, b))
+
+    def draw(j):
+        cols = (anchor, block(0, j), block(j, j+1), block(j+1, j+2), block(j+2, n))
+        return tuple(filter(bool, cols))
+
+    sample = [draw(j) for j in range(n-1)]
+    counts = Counter(c for row in sample for c in row)
+    assert counts[anchor] == n-1
+    assert all(v == (2 if len(c) == 1 else 1) for c, v in counts.items() if c != anchor)
+    # Each state is a prefix of the tail in row order after the anchor.
+    edges = defaultdict(set)
+    for j, row in enumerate(sample, 1):
+        assert length_vector(row) == (2, 2)+(1,)*(n-2)
+        assert len(row) == 3+(j > 1)+(j+1 < n)
+        assert 4*len(pairs(row)) == 4+(n-2)*(n-4)+(2*j-n)**2
+        lower = 4+(n-2)*(n-4)+n%2
+        assert 4*len(pairs(row)) >= lower
+        if j == n//2:
+            assert 4*len(pairs(row)) == lower and len(row) == 5
+        if n == 25:
+            assert 122 <= len(pairs(row))
+        k = 0
+        for c in row[1:]:
+            assert c == block(k, k+len(c))
+            edges[k].add(c)
+            k += len(c)
+        assert k == n
+    opt = {n: (0, 0)}
+    for k in reversed(range(n)):
+        assert block(k, k+1) in edges[k]
+        options = [(len(c)*counts[c]+opt[k+len(c)][0], len(c)) for c in edges[k]]
+        opt[k] = max(options)
+        assert opt[k] == (2*(n-k), 1)
+    assert 2*counts[anchor]+opt[0][0] == 4*n-2
+
+
+def verify_conflicts():
+    from conflicts import bound
+    grid = [(i, j) for i in range(3) for j in range(3)]
+    for k in range(len(grid)+1):
+        for token in combinations(grid, k):
+            for weighted in (list(token), list(token)+list(token[:2])):
+                w = Counter(weighted)
+                best = max(sum(w[v] for v in chain)
+                           for r in range(4) for chain in combinations(token, r)
+                           if all(i < a and j < b for (i,j), (a,b) in zip(chain, chain[1:])))
+                assert bound(weighted) == len(weighted)-best
+
+
 if __name__ == "__main__":
     verify()
+    for n in range(4, 51):
+        window(n)
+    verify_conflicts()
+    from family import verify as verify_spread
+    verify_spread()
