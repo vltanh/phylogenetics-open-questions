@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Q}{\overline\Phi}
+\newcommand{\ph}{\varphi}
+\title{Gaussian distance laws for planar fans:\\ explicit densities and a complete gap invariant}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mitchell, Allman and Rhodes ask for explicit testing distributions for unions of linear constrained models. We give an exact Gaussian squared-distance law for every finite union of rays and closed angular sectors in the plane. An arbitrary Gaussian mean is allowed. Each complementary angular gap contributes two normal-density/normal-tail terms; a gap wider than a half-circle contributes one additional bounded angular integral. At the common vertex the formula is closed, including its atom, and the law determines exactly the unordered multiset of complementary gap widths. It need not determine their circular order. The inverse statement has a finite functional certificate based on a Vandermonde system. Equally spaced rays uniquely minimize every positive upper-tail probability among fans with the same number of rays. These are mathematical claims for the stated planar class. Catalogue question \texttt{mitchell2019.5} remains \textbf{Partial}; arbitrary-dimensional unions and finite-sample non-Gaussian calibration remain open here. The supplied Lean sources are reviewed, uncompiled drafts with an explicit scope ledger.
+\end{abstract}
+
+\section{Question, scope and prior work}
+The approximate statistic in Mitchell--Allman--Rhodes \cite{MAR} retains the scaled model geometry when evaluating Gaussian distance, instead of replacing that geometry by a tangent cone. Their Section~8 proposes explicit calculations for more linear equality/inequality models and unions of such pieces. Their three-ray example already has an explicit density; we do not claim that example or the Gaussian-distance principle as new. We address every finite \emph{planar} fan, with an arbitrary Gaussian displacement from its vertex.
+
+Gaussian projection and cone testing have a long history. Lin--Lindsay \cite{LL} derive convex-cone chi-bar-square laws through tube geometry. Delmas \cite{Delmas} studies convex and nonconvex spherical cones. Drton \cite{Drton} explains tangent-cone likelihood limits at singular models. Our elementary change-of-variables argument uses the same established geometry. The contributions claimed here are the unified arbitrary-fan formula, the exact gap-law classification and the finite functional certificate, subject to independent specialist and priority review. Finite exponential recovery itself is classical Vandermonde/Prony theory; see, for example, \cite{PT}.
+
+The repository audit screened the main tree, 286 open/closed PR records, 307 branch names and four statistics-branch trees. It found an earlier attempt on \texttt{mitchell2019.2} (PR~55), which is excluded. No earlier attempt on \texttt{mitchell2019.5} was found. Searches included the original paper, its authors' publication pages, explicit Gaussian laws for nonconvex cones, unions of rays and exponential-mixture recovery. This is a documented screen, not an exhaustive novelty certification.
+
+\section{Exact noncentral density}
+Write $u_\theta=(\cos\theta,\sin\theta)$, and let $A$ be a nonempty finite union of closed arcs and points on the unit circle. The fan is
+\[
+ C=\{r u_\theta:r\geq0,\ u_\theta\in A\}.
+\]
+The full circle is allowed. The complementary open arcs have widths $\beta_j\in(0,2\pi]$ and can be represented by intervals $(\ell_j,r_j)$ on an unwrapped angle axis. The endpoints belong to $A$, including the coincident endpoints when $C$ is one ray. Distinct complementary gaps are disjoint on the circle and $\sum_j\beta_j\leq2\pi$. The model $C=\{0\}$ is separate and has the usual noncentral $\chi^2_2$ distance law; an empty gap list means $C=\R^2$, not $\{0\}$.
+
+Let $Z\sim N_2(\mu,I)$ and $D_C=\dist(Z,C)^2$. Put
+\[
+ s=\sqrt t,\qquad a_j=\min(\beta_j/2,\pi/2),\qquad c_j=\cot a_j\geq0.
+\]
+For the left endpoint define $u_{jL}=u_{\ell_j}$ and $v_{jL}=(-\sin\ell_j,\cos\ell_j)$; for the right endpoint define $u_{jR}=u_{r_j}$ and $v_{jR}=(\sin r_j,-\cos r_j)$. Thus each $v$ points into its gap. Set $A_{je}=\mu\cdot u_{je}$ and $B_{je}=\mu\cdot v_{je}$, for $e=L,R$. The standard normal density and upper tail are $\ph$ and $\Q$.
+
+\begin{lemma}[Projection and gap cells]\label{lem:cells}
+For a unit vector $u$ and every $p\in\R^2$,
+\[
+ \dist(p,\R_{\geq0}u)^2=\|p\|^2-\max(p\cdot u,0)^2.
+\]
+The closest point is $\max(p\cdot u,0)u$. In either endpoint coordinate system $(q,h)$, the part of a gap assigned to that endpoint is
+\[
+ h>0,\qquad q\geq c_jh,
+\]
+and its squared distance is $h^2$. If $\beta_j>\pi$, the remaining sector has angles $(\ell_j+\pi/2,r_j-\pi/2)$ and closest point zero.
+\end{lemma}
+\begin{proof}
+Complete the square:
+$\|p-au\|^2=\|p\|^2-(p\cdot u)^2+(a-p\cdot u)^2$ for $a\geq0$.
+For a direction inside a complementary gap, the nearest admissible angular direction is an endpoint, unless both endpoint angles exceed $\pi/2$, when every ray has nonpositive projection and zero is closest. For a gap of width at most $\pi$, its bisector is $q=h\cot(\beta_j/2)$. For a wider gap, each endpoint owns a quarter-plane, giving $q\geq0$.
+A useful algebraic certificate writes the second ray as
+$((c^2-1)/(c^2+1),2c/(c^2+1))$. It is unit and its inner product with $(q,h)$ is at most $q$ precisely when $q\geq ch$; the difference is $2(q-ch)/(1+c^2)$.
+\end{proof}
+
+\begin{theorem}[Arbitrary-mean fan density]\label{thm:density}
+For $t>0$, the continuous part of $D_C$ has density
+\begin{align}
+ f_{C,\mu}(t)={}&\sum_j\sum_{e=L,R}
+ \frac{\ph(s-B_{je})\Q(c_js-A_{je})}{2s}\label{eq:density}\\
+ &+\sum_{j:\beta_j>\pi}\frac{e^{-(t+\|\mu\|^2)/2}}{4\pi}
+ \int_{\ell_j+\pi/2}^{r_j-\pi/2}e^{s\mu\cdot u_\theta}\,d\theta.\notag
+\end{align}
+Its only possible atom is at zero, of mass $\Pp(Z\in C)$. There is at most one integral in the second line.
+\end{theorem}
+\begin{proof}
+The cells in Lemma~\ref{lem:cells}, the fan and their boundaries partition the plane. Boundaries have Gaussian probability zero. On an endpoint cell, the orthonormal coordinates are independent $N(A_{je},1)$ and $N(B_{je},1)$. Its subprobability of squared distance at most $t$ is
+\[
+ G_{je}(t)=\int_0^{\sqrt t}\ph(h-B_{je})\Q(c_jh-A_{je})\,dh.
+\]
+The fundamental theorem of calculus and $d\sqrt t/dt=1/(2\sqrt t)$ give the corresponding term of \eqref{eq:density}. On a zero-projection sector use polar coordinates. The Gaussian area density is
+\[
+ \frac{1}{2\pi}e^{-(r^2+\|\mu\|^2-2r\mu\cdot u_\theta)/2}\,r\,dr\,d\theta.
+\]
+Since squared distance is $r^2$, substituting $t=r^2$ gives the second line. On the fan the distance is zero; outside it the displayed changes of variable give an absolutely continuous law. Finally two gaps wider than $\pi$ would have total width greater than $2\pi$.
+\end{proof}
+
+The theorem is an exact Gaussian law, including means away from the null fan. For a known positive-definite covariance $\Sigma=LL^\top$, transform every vector and mean by $L^{-1}$; the statistic is the corresponding Mahalanobis distance. A common vertex may first be translated to zero. This statement does not license plugging an estimated nuisance mean into a finite-sample test without further calibration.
+
+\subsection*{Independent tail formula and practical calculation}
+The implementation also evaluates the tail by a separate polar integral. For a gap direction $\theta$, let
+\[
+ d(\theta)=\min(\theta-\ell_j,r_j-\theta,\pi/2),\quad
+ R=\frac{\sqrt t}{\sin d(\theta)},\quad m=\mu\cdot u_\theta.
+\]
+The radial integral from $R$ to infinity is
+\begin{equation}\label{eq:radial}
+ \frac{e^{-(\|\mu\|^2-m^2)/2}}{2\pi}
+ \left[e^{-(R-m)^2/2}+m\sqrt{2\pi}\,\Q(R-m)\right].
+\end{equation}
+Integrating \eqref{eq:radial} over all gaps gives $\Pp(D_C>t)$. It follows by substituting $y=r-m$ and integrating $(y+m)e^{-y^2/2}$. Endpoint values are limits. This offers deterministic one-dimensional quadrature, followed by scalar root finding for critical values. Sorting input rays costs $O(m\log m)$ and each evaluation uses $O(m)$ density terms or quadrature intervals. The number of quadrature evaluations depends on accuracy and conditioning; no polynomial bit-complexity bound is claimed.
+
+\section{The exact invariant at the singular vertex}
+Let $f_1(t)=e^{-t/2}/\sqrt{2\pi t}$ and $f_2(t)=e^{-t/2}/2$, the densities of $\chi^2_1$ and $\chi^2_2$. Define
+\[
+ E=\sum_j(\beta_j-\pi)_+.
+\]
+\begin{corollary}[Central closed form]\label{cor:central}
+At $\mu=0$,
+\begin{equation}\label{eq:central}
+ f_{C,0}(t)=f_1(t)\sum_j\Q(c_j\sqrt t)+\frac{E}{2\pi}f_2(t),\qquad t>0,
+\end{equation}
+and $\Pp(D_C=0)=1-\sum_j\beta_j/(2\pi)$.
+For one ray the law is $\frac12\chi^2_1+\frac12\chi^2_2$; for a line it is $\chi^2_1$. Three equally spaced rays give $3f_1(t)\Q(\sqrt{t/3})$.
+\end{corollary}
+\begin{proof}
+Each endpoint term in Theorem~\ref{thm:density} becomes
+$\ph(\sqrt t)\Q(c_j\sqrt t)/(2\sqrt t)$; adding the two endpoints gives $f_1(t)\Q(c_j\sqrt t)$. A wide gap's angular integral is its excess width. Uniformity of the central Gaussian angle gives the atom. The three specializations use widths $2\pi$, $(\pi,\pi)$ and $(2\pi/3,2\pi/3,2\pi/3)$ respectively.
+\end{proof}
+
+The inverse result is conveniently expressed through
+\[
+ H_C(x)=\frac{f_{C,0}(x^2)}{f_1(x^2)},\qquad x>0.
+\]
+Let $m_0$ count gaps with $\beta_j\geq\pi$ and group the positive numbers $c_j$ into distinct values $c_1,\dots,c_q$ with multiplicities $w_i$. With $K=\sqrt{2\pi}$,
+\begin{align}
+ H_C(x)&=\frac{m_0}{2}+\frac{E}{2K}x+\sum_{i=1}^q w_i\Q(c_ix),\label{eq:profile}\\
+ K H_C'(x)&=\frac E2-\sum_{i=1}^q w_ic_i e^{-c_i^2x^2/2}.\label{eq:derivative}
+\end{align}
+
+\begin{lemma}[Finite exponential certificate]\label{lem:vander}
+Let $a_1,\ldots,a_N$ be distinct real numbers. If
+$\sum_jv_je^{-a_jk}=0$ for $k=1,\ldots,N$, then every $v_j=0$.
+Consequently, for distinct $c_i>0$, a function
+\[
+ F(x)=A+Dx+\sum_{i=1}^q w_i\Q(c_ix)
+\]
+vanishes identically only when all its coefficients vanish. It is enough that $F(1)=0$ and
+$F'(\sqrt{2k})=0$ for $k=1,\ldots,q+1$.
+\end{lemma}
+\begin{proof}
+Put $z_j=e^{-a_j}>0$. The sample system is a Vandermonde matrix on distinct $z_j$, multiplied by the invertible diagonal matrix $\diag(z_j)$, so it is nonsingular. For the second statement, multiply the derivative by $K$. The rates are the distinct numbers $0,c_1^2,\ldots,c_q^2$, with coefficients $KD,-w_1c_1,\ldots,-w_qc_q$. The stated samples identify these coefficients. Positivity of $c_i$ gives $w_i=0$, and $F(1)=0$ then gives $A=0$.
+\end{proof}
+
+\begin{theorem}[Complete central-law classification]\label{thm:inverse}
+Two nonzero planar fans have the same central squared-distance law if and only if their unordered multisets of complementary angular gap widths agree. Among fans with at most $m$ gaps, equality is certified by
+\[
+ H_C(1)=H_{C'}(1),\qquad
+ H_C'(\sqrt{2k})=H_{C'}'(\sqrt{2k})\quad (1\leq k\leq 2m+1).
+\]
+These are exact evaluations of mathematical functions, not a statistical sample-size assertion.
+\end{theorem}
+\begin{proof}
+Equal gap multisets imply equal densities and atoms by Corollary~\ref{cor:central}. Conversely, equal laws have equal continuous densities on $t>0$, hence equal profiles. Form the union of the positive $c$-supports of the two profiles and subtract \eqref{eq:profile}. Lemma~\ref{lem:vander} identifies every multiplicity, $m_0$ and $E$. A positive $c$ gives the unique width $2\arctan(1/c)\in(0,\pi)$. If $E=0$, the remaining $m_0$ gaps all have width $\pi$. If $E>0$, there is exactly one wide gap, of width $\pi+E$; no other gap can have width at least $\pi$. This recovers the full multiset. For the finite certificate, the joint positive support has at most $2m$ elements, so the displayed samples contain the needed Vandermonde subsystem.
+\end{proof}
+
+For example, the gap orders $(1,2,3,6)\pi/6$ and $(1,3,2,6)\pi/6$ give noncongruent four-ray fans with the same central law. The sequences are not related by a cyclic shift or reversal. Thus recovering the circular order from this one-dimensional law is impossible even without noise. Conversely, no ambiguity of gap widths remains.
+
+\section{Sharp stochastic comparison for a fixed ray count}
+\begin{proposition}[Equal spacing minimizes every upper tail]\label{prop:equal}
+For $m\geq2$, among fans consisting of $m$ distinct rays, the equally spaced fan uniquely minimizes $\Pp(D_C>t)$ for every $t>0$, up to rotation. Uniqueness concerns the gap multiset and therefore forces equal angular spacing.
+\end{proposition}
+\begin{proof}
+The contribution of one gap of width $\beta$ to the central upper tail is
+\[
+ J_t(\beta)=\frac1\pi\int_0^{\min(\beta/2,\pi/2)}
+ e^{-t/(2\sin^2v)}\,dv+
+ \frac{(\beta-\pi)_+}{2\pi}e^{-t/2}.
+\]
+For $0<\beta<\pi$ its derivative is
+$e^{-t/(2\sin^2(\beta/2))}/(2\pi)$, which is strictly increasing. For $\beta\geq\pi$ the derivative is the constant $e^{-t/2}/(2\pi)$, agreeing at $\pi$. Hence $J_t$ is convex, strictly so below $\pi$. Jensen's inequality and $\sum_j\beta_j=2\pi$ give
+$\sum_jJ_t(\beta_j)\geq mJ_t(2\pi/m)$.
+For $m>2$ the mean is below $\pi$, and equality in the supporting-line inequality forces every width to equal the mean. For $m=2$, unequal widths put one width below $\pi$ and the other above it, yielding strict inequality. This proves the claim.
+\end{proof}
+This comparison concerns the mean at the common vertex. It does not assert that the vertex is the least-favorable mean of a nonconvex composite null. For a nonconvex fan, that separate assertion generally fails.
+
+\section{Formalization and verification ledger}
+The Lean package imports Mathlib at commit
+\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}
+and Lean \texttt{v4.37.0-rc1}. Its statements use actual real vectors, real Gaussian densities defined by exponentials, interval integrals, Lebesgue integrals and derivative predicates. There are no project axioms or proof placeholders in the library/Solution. The Challenge has intentional theorem holes. The source scripts were reviewed, but Lean elaboration, compilation, kernel checking, runtime axiom audit, Comparator and NanoDa were \emph{not} run.
+
+\begin{center}\small
+\begin{tabular}{p{.40\linewidth}p{.51\linewidth}}
+\toprule
+Mathematics & Formal source and exact boundary\\
+\midrule
+Projection part of Lemma~\ref{lem:cells} & \texttt{Geometry.lean}: completion of squares, attained global ray minimum, rejection event and rational half-angle cell certificate.\\
+Gaussian coordinate step & \texttt{Analysis.lean}: literal rejection-mass polar integral equality and Gaussian polar density expansion.\\
+Endpoint differentiation in Theorem~\ref{thm:density} & \texttt{edgeSquaredCDF\_hasDerivAt}: derivative of the actual interval-integral primitive.\\
+Profile derivative and Lemma~\ref{lem:vander} & \texttt{tailProfile\_hasDerivAt}, \texttt{exponential\_samples\_identify}, \texttt{finite\_profile\_certificate}.\\
+Analytic uniqueness in Theorem~\ref{thm:inverse} & \texttt{normal\_tail\_profiles\_equal\_iff}: full uniqueness for grouped normal-tail profiles with distinct positive slopes.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Remaining formal bridges.}
+The complete angular-gap partition of an arbitrary finite union of circle arcs, its Gaussian Fubini decomposition into all endpoint and polar-cap cells, and the translation from grouped coefficients to the multiset of actual angular gaps are proved above as mathematics but are not yet assembled into one Lean probability-law theorem. The atom calculation, radial antiderivative, and the convexity/Jensen comparison are also mathematical proofs outside the present formal targets. In particular, \emph{the general density theorem is not passed to Lean as an assumption and then reported as proved}. The targets prove the listed genuine components; the exact difference from a complete formalization is explicit. The dossier is a prepared source draft for further Palomar verification, not an accepted submission.
+
+The exact checks include 1,620 projection comparisons, 45 half-angle cells and seven signed rational Vandermonde recoveries. Independent deterministic numerical checks compare the closed density with finite differences of the separate radial tail formula in 72 cases, check 32 central specializations, 24 density normalizations, ten classical special cases, 48 stochastic-order comparisons, five noncongruent law-equivalence cases and six Mahalanobis transformations. Maximum observed density-versus-tail-derivative discrepancy is below $10^{-7}$. Floating-point quadrature checks are supporting regressions, not proofs or certified error bounds.
+
+\section{What remains open}
+The original question covers higher-dimensional linear constraints and singular unions. The planar angular-gap reduction does not directly extend to overlapping spherical Voronoi cells in dimension three or more. A complete finite-dimensional formula, uniform non-Gaussian approximation bounds, nuisance-parameter calibration for a supplied sampling model, and stability of inverse gap recovery from noisy estimated densities remain open here. Classical Prony identifiability supplies no automatic stability guarantee when gaps nearly coincide. A next useful extension is a certified numerical integrator with interval error bounds for the displayed Gaussian formulas; the reference calculator presently uses ordinary quadrature.
+
+\begin{thebibliography}{9}
+\bibitem{MAR} J.~D. Mitchell, E.~S. Allman and J.~A. Rhodes.
+Hypothesis testing near singularities and boundaries.
+\emph{Electronic Journal of Statistics} 13 (2019), 2150--2193.
+\href{https://doi.org/10.1214/19-EJS1576}{doi:10.1214/19-EJS1576}.
+\bibitem{LL} Y. Lin and B.~G. Lindsay.
+Projections on cones, chi-bar squared distributions, and Weyl's formula.
+\emph{Statistics \& Probability Letters} 32 (1997), 367--376.
+\href{https://doi.org/10.1016/S0167-7152(96)00096-X}{doi:10.1016/S0167-7152(96)00096-X}.
+\bibitem{Delmas} C. Delmas.
+Projections on spherical cones, maximum of Gaussian fields and Rice's method.
+\emph{Statistics \& Probability Letters} 64 (2003), 263--270.
+\href{https://doi.org/10.1016/S0167-7152(03)00170-6}{doi:10.1016/S0167-7152(03)00170-6}.
+\bibitem{Drton} M. Drton. Likelihood ratio tests and singularities.
+\emph{Annals of Statistics} 37 (2009), 979--1012.
+\href{https://doi.org/10.1214/07-AOS571}{doi:10.1214/07-AOS571}.
+\bibitem{PT} D. Potts and M. Tasche.
+Parameter estimation for nonincreasing exponential sums by Prony-like methods.
+\emph{Linear Algebra and its Applications} 439 (2013), 1024--1039.
+\href{https://www.sciencedirect.com/science/article/pii/S0024379512007665}{Publisher record}.
+\end{thebibliography}
+\end{document}
