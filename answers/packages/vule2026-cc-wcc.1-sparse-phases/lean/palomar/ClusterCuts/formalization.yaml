@@ -1,8 +1,12 @@
 version: v0.4
 project:
-  name: When connectivity post-processing recovers sparse blocks
-  description: Deterministic cut outputs and Adjusted Rand Index comparisons. Random graph limits
-    remain unfinished.
+  name: When connectivity post-processing recovers sparsely linked blocks
+  description: A fixed-threshold recursion returns the maximal robust parts in any eligible cut order. The decimal
+    threshold can produce distinct outcomes on a star. For a supplied coarsening of an independent block model,
+    the within-block WCC threshold has a logarithmic window with a rounding correction. The weighted quotient determines
+    exact recovery away from equality, with limiting probability $1/2$ at the critical cut between two strong blocks.
+    A conditional test chooses retention, CC or WCC on a fixed cluster and controls the probability of a split under
+    a homogeneous null.
   authors:
   - The-Anh Vu-Le (research direction)
   license: Apache-2.0
@@ -18,8 +22,12 @@ classification:
 sources:
 - title: When connectivity post-processing recovers sparsely linked blocks
   type: original-proof
-  relationship: other
-  location: docs/paper.pdf in the answer package
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the cut reduction, tie example, internal and rounded thresholds, strict quotient phase, critical
+    pair limit, CC comparison, Adjusted Rand change formula and conditional false-split control. The simultaneous
+    Gaussian comparison and its triangle example, shifted square-root window and numerical test illustrations are
+    manuscript arguments.
 - title: Using stochastic block models for community detection
   authors:
   - The-Anh Vu-Le
@@ -28,58 +36,548 @@ sources:
   - Tandy Warnow
   type: article
   relationship: background
-  location: Applied Network Science 11, article 2, Discussion
+  location: Applied Network Science 11, article 2, Conclusions, How to decide if CC and WCC should be used? and
+    Suggestions for future work
   note: Poses the choice between raw output, CC and WCC.
   id: doi:10.1007/s41109-025-00747-2
 related_formalizations: []
 status:
-  scope: Deterministic cut outputs and Adjusted Rand Index comparisons. Random graph limits
-    remain unfinished.
-  sorry_count: 3
+  scope: Lean proves the cut reduction, tie example, internal and rounded thresholds, strict quotient phase, critical
+    pair limit, CC comparison, Adjusted Rand change formula and conditional false-split control. The simultaneous
+    Gaussian comparison and its triangle example, shifted square-root window and numerical test illustrations are
+    manuscript arguments.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms:
-  - propext
-  - Classical.choice
-  - Quot.sound
+  axioms: []
+  main_results:
+  - declaration: ClusterCuts.threshold_cut_output
+    file: lean/ClusterCuts/Basic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.fixed_cut_output
+    file: lean/ClusterCuts/Basic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.ari_change
+    file: lean/ClusterCuts/Basic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.ari_refinement
+    file: lean/ClusterCuts/Basic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.schedule_independent
+    file: lean/ClusterCuts/Basic.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.rounded_mean
+    file: lean/ClusterCuts/Boundary.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_rounded_boundary
+    file: lean/ClusterCuts/Boundary.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.robust_zero_iff_preconnected
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.cc_degree_choice
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_threshold_mono
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_cc_threshold
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_cc_subcritical
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_cc_probability
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_preconnected_limit
+    file: lean/ClusterCuts/CC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.uniform_selection_le
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.rank_valid
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.fixed_count_selection_le
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.fixed_count_law
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.homogeneous_selection_le
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.splitScore_zero_iff
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.splitScore_le_one_iff
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.calibrated_cc_iff
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.calibrated_wcc_iff
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.calibrated_split_iff
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.calibrated_fixed_count_le
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.calibrated_false_split_le
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.log10_false_split_le
+    file: lean/ClusterCuts/Calibration.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.bin_log_limit
+    file: lean/ClusterCuts/CrossLimit.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_decoupling
+    file: lean/ClusterCuts/Decouple.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_order
+    file: lean/ClusterCuts/Degree.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_upper
+    file: lean/ClusterCuts/Degree.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_lower
+    file: lean/ClusterCuts/Degree.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_critical
+    file: lean/ClusterCuts/Degree.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_window_order
+    file: lean/ClusterCuts/Degree.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_cut_threshold
+    file: lean/ClusterCuts/ER.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_log_window
+    file: lean/ClusterCuts/ER.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.pair_output_iff
+    file: lean/ClusterCuts/Pair.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.pair_phase
+    file: lean/ClusterCuts/Pair.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.pair_critical
+    file: lean/ClusterCuts/Pair.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.pair_selected_phase
+    file: lean/ClusterCuts/Pair.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.pair_selected_critical
+    file: lean/ClusterCuts/Pair.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.constant_quotient_iff
+    file: lean/ClusterCuts/Quotient.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.quotient_recovery_iff
+    file: lean/ClusterCuts/Quotient.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.quotient_run_iff
+    file: lean/ClusterCuts/Quotient.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.singleton_output_iff
+    file: lean/ClusterCuts/QuotientCriterion.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.constant_singleton_output_iff
+    file: lean/ClusterCuts/QuotientCriterion.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.cutWeight_family
+    file: lean/ClusterCuts/QuotientGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.family_run_equivalence
+    file: lean/ClusterCuts/QuotientGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.constant_family_iff
+    file: lean/ClusterCuts/QuotientGeneral.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.star_leaf_run
+    file: lean/ClusterCuts/QuotientTie.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.decimal_threshold_tie
+    file: lean/ClusterCuts/QuotientTie.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.selected_sbm_phase
+    file: lean/ClusterCuts/Recovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.weak_block_failure
+    file: lean/ClusterCuts/Recovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.cc_block_phase
+    file: lean/ClusterCuts/Recovery.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.er_rounded
+    file: lean/ClusterCuts/Rounded.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.sbm_quotient_phase
+    file: lean/ClusterCuts/SBM.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.rounded_tail
+    file: lean/ClusterCuts/Sharp.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.bin_tail_identity
+    file: lean/ClusterCuts/TailRatio.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.bin_tail_ratio_bounds
+    file: lean/ClusterCuts/TailRatio.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.bin_tail_ratio_of_size
+    file: lean/ClusterCuts/TailRatio.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.bin_tail_ratio
+    file: lean/ClusterCuts/TailRatio.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_window_upper
+    file: lean/ClusterCuts/Window.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_window_lower
+    file: lean/ClusterCuts/Window.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
+  - declaration: ClusterCuts.degree_window_boundary
+    file: lean/ClusterCuts/Window.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/ClusterCuts/comparator.json
 automation:
   methods:
   - method: agent
-    tool_setup: Mathematical analysis, executable finite checks, Lean and an axiom audit.
+    tool_setup: Lean, Mathlib, axiom collection, Comparator replay and finite checks of cuts, scores and conditional
+      decisions.
 review:
   status: agent-reviewed
-  notes: The pinned Lake build passes. The axiom audit distinguishes the proofs from targets
-    depending on sorryAx.
+  notes: The library and Solution pass the pinned Lake build and axiom audit. Comparator accepts the local exports
+    with the Lean kernel, NanoDa and verified con-ron. The proof map distinguishes the manuscript and computational
+    checks from the formal statements.
 alignment:
   namespace: ClusterCutsChallenge
   statements:
-  - source: Proposition 1, minimum cuts
-    lean: ClusterCutsChallenge.fixed_cut_output
+  - lean: ClusterCutsChallenge.threshold_cut_output
+    source: Proposition 1
     module: ClusterCuts.Solution
-    status: proved
-  - source: Theorem 2, internal cuts
-    lean: ClusterCutsChallenge.er_cut_threshold
+    status: lean-verified
+  - lean: ClusterCutsChallenge.fixed_cut_output
+    source: Proposition 1
     module: ClusterCuts.Solution
-    status: sorry
-  - source: Theorem 2, logarithmic window
-    lean: ClusterCutsChallenge.er_log_window
+    status: lean-verified
+  - lean: ClusterCutsChallenge.ari_change
+    source: Section 5, Adjusted Rand Index
     module: ClusterCuts.Solution
-    status: sorry
-  - source: Theorem 3, strict quotient comparisons
-    lean: ClusterCutsChallenge.sbm_quotient_phase
+    status: lean-verified
+  - lean: ClusterCutsChallenge.ari_refinement
+    source: Section 5, Adjusted Rand Index
     module: ClusterCuts.Solution
-    status: sorry
-  - source: Section 5, Adjusted Rand Index
-    lean: ClusterCutsChallenge.ari_refinement
+    status: lean-verified
+  - lean: ClusterCutsChallenge.schedule_independent
+    source: Proposition 1
     module: ClusterCuts.Solution
-    status: proved
-  - source: Proposition 1, eligible cuts
-    lean: ClusterCutsChallenge.threshold_cut_output
+    status: lean-verified
+  - lean: ClusterCutsChallenge.rounded_mean
+    source: Section 3, rounded boundary
     module: ClusterCuts.Solution
-    status: proved
-  - source: Proposition 1, schedule independence
-    lean: ClusterCutsChallenge.schedule_independent
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_rounded_boundary
+    source: Section 3, rounded boundary
     module: ClusterCuts.Solution
-    status: proved
+    status: lean-verified
+  - lean: ClusterCutsChallenge.robust_zero_iff_preconnected
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.cc_degree_choice
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_threshold_mono
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_cc_threshold
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_cc_subcritical
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_cc_probability
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_preconnected_limit
+    source: Section 4, keeping a correct cluster
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.uniform_selection_le
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.rank_valid
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.fixed_count_selection_le
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.fixed_count_law
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.homogeneous_selection_le
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.splitScore_zero_iff
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.splitScore_le_one_iff
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.calibrated_cc_iff
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.calibrated_wcc_iff
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.calibrated_split_iff
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.calibrated_fixed_count_le
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.calibrated_false_split_le
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.log10_false_split_le
+    source: Theorem 4
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.bin_log_limit
+    source: Section 4, pair of blocks
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_decoupling
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_order
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_upper
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_lower
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_critical
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_window_order
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_cut_threshold
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_log_window
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.pair_output_iff
+    source: Section 4, pair of blocks
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.pair_phase
+    source: Section 4, pair of blocks
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.pair_critical
+    source: Section 4, pair of blocks
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.pair_selected_phase
+    source: Section 4, pair of blocks
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.pair_selected_critical
+    source: Section 4, pair of blocks
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.constant_quotient_iff
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.quotient_recovery_iff
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.quotient_run_iff
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.singleton_output_iff
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.constant_singleton_output_iff
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.cutWeight_family
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.family_run_equivalence
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.constant_family_iff
+    source: Proposition 1
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.star_leaf_run
+    source: Section 2, decimal threshold
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.decimal_threshold_tie
+    source: Section 2, decimal threshold
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.selected_sbm_phase
+    source: Theorem 3
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.weak_block_failure
+    source: Theorem 3
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.cc_block_phase
+    source: Theorem 3
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.er_rounded
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.sbm_quotient_phase
+    source: Theorem 3
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.rounded_tail
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.bin_tail_identity
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.bin_tail_ratio_bounds
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.bin_tail_ratio_of_size
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.bin_tail_ratio
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_window_upper
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_window_lower
+    source: Theorem 2
+    module: ClusterCuts.Solution
+    status: lean-verified
+  - lean: ClusterCutsChallenge.degree_window_boundary
+    source: Section 3, rounded boundary
+    module: ClusterCuts.Solution
+    status: lean-verified
 fidelity:
-  divergences: The finite edge model uses existence of a successful sequence of minimum cuts.
-    The critical Poisson and Gaussian laws are manuscript arguments.
+  divergences: Lean proves the cut reduction, tie example, internal and rounded thresholds, strict quotient phase,
+    critical pair limit, CC comparison, Adjusted Rand change formula and conditional false-split control. The simultaneous
+    Gaussian comparison and its triangle example, shifted square-root window and numerical test illustrations are
+    manuscript arguments.
+acknowledgements: Vu-Le et al. posed the question. The proofs use Lean and Mathlib.
