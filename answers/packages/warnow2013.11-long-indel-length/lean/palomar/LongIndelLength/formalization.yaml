@@ -1,8 +1,11 @@
 version: v0.4
 project:
   name: Root-sequence length bounds for tree reconstruction with long indels
-  description: Finite-length phylogeny guarantees with dependent long deletion blocks
-    and uncertain alignments.
+  description: For state-independent overlapping block indels, determinant distances recover the unrooted tree
+    consistently given true homologies and finite per-label deletion hazard. Without a supplied alignment, maximizing
+    the empirical determinant over increasing pairwise matchings gives finite root-length bounds and consistency
+    at sufficiently low insertion and deletion exposures. The consistency bounds allow infinite variance in both
+    block sizes when the first moments are finite.
   authors:
   - Formal Phylogenetics contributors
   responsible_maintainers:
@@ -20,12 +23,17 @@ sources:
   authors:
   - Formal Phylogenetics contributors
   type: original-proof
-  relationship: other
-  location: answers/packages/warnow2013.11-long-indel-length/docs/paper.pdf
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: The conditional word law gives the means of true and false matches and independence for disjoint label
+    sets. Lean proves perturbation estimates, concentration, conflict coloring, determinant selection, counting
+    and explicit length budgets. The tail proofs use integrated exponential or compensated second moments. The
+    manuscript derives these inputs from continuous-time event intensities, interprets the tree metric and gives
+    the matching recurrence and quartet assembly.
 - title: Large-scale multiple sequence alignment and phylogeny estimation
   authors:
   - Tandy Warnow
-  type: article
+  type: book
   relationship: background
   id: doi:10.1007/978-1-4471-5298-9_6
   location: Section 6.5.2.1, page 127
@@ -40,8 +48,8 @@ sources:
   id: doi:10.1093/molbev/msh043
   location: Equation (8), Figure 2 and mixed-geometric Equation (18)
   author_endorsement: not-contacted
-- title: Maximum Likelihood Phylogenetic Inference is Consistent on Multiple Sequence
-    Alignments, with or without Gaps
+- title: Maximum Likelihood Phylogenetic Inference is Consistent on Multiple Sequence Alignments, with or without
+    Gaps
   authors:
   - Jakub Truszkowski
   - Nick Goldman
@@ -51,80 +59,162 @@ sources:
   location: Assumptions 1 and 2 and Theorem 2, page 330
   author_endorsement: not-contacted
 status:
-  scope: Draft pair-distribution, matching, curvature, concentration and length estimates.
-    Lean and Comparator compilation are deferred.
-  sorry_count: 12
+  scope: The results assume independent label evolution, a common stationary law and a positive internal determinant-distance
+    margin. The estimated matchings are pair-specific. General exposures for estimated alignments and recovery
+    of a common multiple alignment remain open. The conditional word law gives the means of true and false matches
+    and independence for disjoint label sets. Lean proves perturbation estimates, concentration, conflict coloring,
+    determinant selection, counting and explicit length budgets. The tail proofs use integrated exponential or
+    compensated second moments. The manuscript derives these inputs from continuous-time event intensities, interprets
+    the tree metric and gives the matching recurrence and quartet assembly.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Literature audit, probability derivations, finite moving-block checks,
-      and manuscript and Lean drafts.
-    prompting_notes: Obtain explicit long-indel length bounds under direction from
-      The-Anh Vu-Le.
-  spend_usd: not tracked
+    tool_setup: Lean proofs, exact finite tests, declaration axiom collection and local Comparator replay.
 fidelity:
-  divergences: The Lean bounds assume the integrated exponential moment or compensated
-    second moment at the process interface. The moving-block process, conditional
-    iid pairs, Hoeffding bounds, and quartet-to-tree reconstruction remain manuscript
-    bridges.
+  divergences: The conditional word law gives the means of true and false matches and independence for disjoint
+    label sets. Lean proves perturbation estimates, concentration, conflict coloring, determinant selection, counting
+    and explicit length budgets. The tail proofs use integrated exponential or compensated second moments. The
+    manuscript derives these inputs from continuous-time event intensities, interprets the tree metric and gives
+    the matching recurrence and quartet assembly.
 review:
-  status: self-assessed
-  reviewers:
-  - none
-  notes: Source and mathematical correspondence checked. Lean compilation was deferred.
+  status: agent-reviewed
+  notes: The library and Solution pass the declaration audit. Comparator accepts the statements with Lean, NanoDa
+    and verified Con-Ron. Finite checks cover label conflicts, conditional means, count tables, generator inequalities
+    and length bounds.
 alignment:
   namespace: LongIndelLengthChallenge
   statements:
-  - source: Theorem 1, determinant factorization of the pair law
-    lean: LongIndelLengthChallenge.true_pair_determinant
+  - lean: LongIndelLengthChallenge.true_pair_determinant
+    source: Theorem 1
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 1, empirical frequency difference under matching error
-    lean: LongIndelLengthChallenge.matching_error
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.matching_error
+    source: Theorem 1
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 1, entrywise matrix perturbation
-    lean: LongIndelLengthChallenge.determinant_lipschitz
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.determinant_lipschitz
+    source: Theorem 1
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 1, positive determinant and log-distance error
-    lean: LongIndelLengthChallenge.logdet_perturbation
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.logdet_perturbation
+    source: Theorem 1
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 1, robust four-point comparisons
-    lean: LongIndelLengthChallenge.quartet_order
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.quartet_order
+    source: Theorem 1
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 2, bounded deletion jump estimate
-    lean: LongIndelLengthChallenge.capped_jump
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.capped_jump
+    source: Theorem 2
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 2, unbounded deletion jump estimate
-    lean: LongIndelLengthChallenge.light_tail_jump
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.light_tail_jump
+    source: Theorem 2
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 2, capped deletion lower tail
-    lean: LongIndelLengthChallenge.capped_lower_tail
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.capped_lower_tail
+    source: Theorem 2
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 2, unbounded light-tail estimate
-    lean: LongIndelLengthChallenge.light_tail_lower_bound
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.light_tail_lower_bound
+    source: Theorem 2
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 2, finite-variance lower tail
-    lean: LongIndelLengthChallenge.second_moment_lower_bound
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.second_moment_lower_bound
+    source: Theorem 2
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Theorem 1, simultaneous topology error estimate
-    lean: LongIndelLengthChallenge.conditional_error_union
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.conditional_error_union
+    source: Theorem 1
     module: LongIndelLength.Solution
-    status: sorry
-  - source: Equation (7), explicit sufficient root length
-    lean: LongIndelLengthChallenge.root_length_requirement
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.root_length_requirement
+    source: Equation (7)
     module: LongIndelLength.Solution
-    status: sorry
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.history_bound
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.estimated_length
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.observed_search_size
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.path_frequency_bound
+    source: Theorem 3
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.true_frequency_bound
+    source: Theorem 1
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.start_budget
+    source: Theorem 2
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.truncated_summable
+    source: Theorem 2
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.truncated_vanishes
+    source: Theorem 2
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.first_moment_consistency
+    source: Theorem 2
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.insertion_first_moment
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.entry_perturbation
+    source: Theorem 1
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.independent_mix_det
+    source: Theorem 3
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.selected_logdet
+    source: Theorem 3
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.search_logdet_bound
+    source: Theorem 3
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.search_exponent
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.insertion_tail_bound
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.insertion_second_bound
+    source: Theorem 4
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.ordered_coloring
+    source: Theorem 3
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.estimated_alignment_bound
+    source: Theorem 3
+    module: LongIndelLength.Solution
+    status: lean-verified
+  - lean: LongIndelLengthChallenge.supplied_alignment_bound
+    source: Theorem 1
+    module: LongIndelLength.Solution
+    status: lean-verified

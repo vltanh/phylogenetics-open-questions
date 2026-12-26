@@ -7,20 +7,24 @@
 \newcommand{\Prob}{\mathbb P}
 \title{Root-sequence length bounds for tree reconstruction with long indels}
 \author{Formal Phylogenetics contributors}
-\date{December 3, 2026}
+\date{December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We give finite root-sequence-length bounds for recovering an unrooted
-phylogeny from true alignments under state-independent continuous-time
-long insertions and deletions. We bound the ancestral homologies shared
-by a pair of leaves when deletions act on current sequence coordinates
-and can remove several labels at once. The exponential bounds cover
-capped deletions and light-tailed unbounded deletions, including the
-mixed-geometric rates of Mikl\'{o}s, Lunter and Holmes. A determinant
-distance gives topology recovery and a bound under a specified amount
-of error in an estimated alignment.
+We bound the root length needed for unrooted topology
+recovery under state-independent overlapping block insertions and
+deletions. For a supplied true alignment, finite first deletion
+hazard suffices for consistency. Capped and exponentially decaying
+deletion lengths give exponential error bounds. Without a supplied
+alignment we estimate a separate increasing matching for each
+leaf pair by maximizing the empirical joint determinant. A
+nonhomologous pair contributes only the product of the marginals to
+the mean table. This attenuates the determinant by an explicit power
+of the true-match fraction. Uniform concentration gives a finite
+length bound and consistency for sufficiently small positive indel
+exposures, including insertion and deletion laws with infinite
+second moments.
 \end{abstract}
 
 \section{Scope and prior results}
@@ -30,7 +34,7 @@ sequence-length guarantees under long indels, both when a true
 alignment is available and when alignment must be estimated.
 Truszkowski and Goldman~\cite[Assumptions~1--2 and Theorem~2,
 p.~330]{tg} prove consistency for Jukes--Cantor likelihood on true
-alignments under substitution--indel independence, divergent
+alignments under independence of substitutions and indels, divergent
 minimum pair coverage, and an exact-mask condition.
 They cite the long-indel model as a qualifying example. We give a
 distance method with finite-sample guarantees. The proof quantifies
@@ -47,15 +51,19 @@ that procedure under its full model remains a separate question.
 \section{The distance estimate with a supplied alignment}
 
 Fix a rooted tree whose reduced unrooted topology is binary, with
-\(n\ge4\) labeled leaves. The root has \(L\ge1\) distinct homology
+\(n\ge4\) labeled leaves. Use a nonexplosive indel
+process with predictable event intensities, independent of all
+letter draws and substitution randomness. The root has \(L\ge1\) distinct homology
 labels. Insertions create fresh labels in contiguous blocks, and
 deletions remove contiguous blocks in the order currently present.
 There are no duplications of labels. Condition on the whole
 indel history, including labels and birth times but excluding
 all character states. Indel event rates and lengths are independent
 of those states. Root and inserted labels get independent draws
-from the same strictly positive distribution \(\pi\) on \(q\)
-states. Substitution processes for distinct labels are independent.
+from the same strictly positive distribution \(\pi\) on \(q\ge2\)
+states. Substitutions for distinct labels are independent.
+At a branching point a label's descendant processes on the two
+branches are conditionally independent given its state there.
 Along each edge, the continuous-time substitution process has a
 stochastic transition matrix \(P_e\) with positive determinant
 and common stationary law \(\pi\). The law is also stationary
@@ -70,7 +78,7 @@ maximum pair path length is at most \(D\). Put
       \qquad u=\frac{\rho(1-e^{-w/4})}{q^2}.
       \tag{1}\label{eq:threshold}
 \]
-These parameters enter the bound. The estimator uses the alignment.
+These parameters enter the bound. The supplied-alignment estimator needs only the alignment.
 
 A residue pair identifies a position in each of two leaf words.
 Let \(M_{ab}\) be the set of truly homologous residue pairs and
@@ -127,14 +135,19 @@ on all observed states. Conditional Hoeffding concentration and
 a union bound over the \(q^2\) entries and all leaf pairs bound the
 chance of any true-matching entry error exceeding \(u-\eta_{ab}\).
 
-For joint probability matrices \(A,C\), their line segment has
-nonnegative entries and row sums at most one. Hadamard's
-inequality bounds each cofactor by one in modulus. Integrating
-the determinant derivative gives
-\(|\det A-\det C|\le\|A-C\|_1\), using the entrywise norm.
+For any matrix \(B\), the determinant expansion gives
+\[
+    |\det B|\le \prod_i \sum_j |B_{ij}|,
+\]
+since the product on the right sums over all column choices,
+including all permutations. Replace the rows of a joint probability
+table \(A\) by those of \(C\), one at a time. Multilinearity
+expresses each determinant change as a determinant with one row
+equal to its difference and all other row norms at most one in
+\(\ell_1\). Thus \(|\det A-\det C|\le\sum_{ij}|A_{ij}-C_{ij}|\).
 With all entry errors at most \(u\), the determinant relative
 error is at most \(q^2u/\rho=1-e^{-w/4}\). The logarithmic
-error is at most \(w/4\): the lower determinant factor is
+error is at most \(w/4\) since the lower determinant factor is
 \(e^{-w/4}\), and the upper factor \(2-e^{-w/4}\) is at most
 \(e^{w/4}\). The true four-point sum is below its alternatives
 by at least \(2w\), while any gap between two estimated sums
@@ -161,9 +174,10 @@ at most \(\nu_{e,k}\) per current start position. A label
 can be hit by at most \(k\) starts of such events. This also
 holds with end clipping when starts are counted in the infinite
 embedding of Mikl\'{o}s et al.~\cite[pp.~531--532, Eq.~(8) and
-Fig.~2]{miklos}. Define
+Fig.~2]{miklos}. Assume
+finite per-label hazard and write
 \[
- h_e=\sum_{k\ge1}k\nu_{e,k},\qquad
+ h_e=\sum_{k\ge1}k\nu_{e,k}<\infty,\qquad
  H_{ab}=\sum_{e\in [r,a]\cup[r,b]}t_eh_e,\qquad p_{ab}=e^{-H_{ab}},
 \]
 where \(r\) is the root and \(t_e\) is the duration.
@@ -199,14 +213,16 @@ When no edge has positive hazard take \(C_*=0\) and
  \le e^{-Lp_{ab}\varepsilon\theta_\varepsilon/2}.
  \tag{4}\label{eq:uncapped}
 \]
-\item If only \(B_e^{(2)}=\sum_k k^2\nu_{e,k}<\infty\) is assumed,
-then
+\item Write \(\bar\nu_k=\sum_{e\in [r,a]\cup[r,b]} t_e\nu_{e,k}\).
+At any finite first hazard,
 \[
  \Prob(K^{\mathrm{root}}_{ab}\le(1-\varepsilon)Lp_{ab})
- \le \frac{e^{2H_{ab}}\sum_{e\in[r,a]\cup[r,b]}t_e B_e^{(2)}}
-           {\varepsilon^2 L}.
+ \le \frac{e^{2H_{ab}}}{\varepsilon^2 L}\,
+ \sum_{k\ge1} k\min(k,L)\bar\nu_k .
  \tag{5}\label{eq:variance}
 \]
+For a finite integrated second moment the right-hand side is at
+most \(e^{2H_{ab}}\sum_k k^2\bar\nu_k/(\varepsilon^2 L)\).
 \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -219,9 +235,15 @@ At count \(N\) the generator contribution is therefore at most
 \(z^{N/B}(hN/B)(z^{-1}-1)\).
 The time derivative is its negative since \(z'=-h(1-z)\).
 The process is a supermartingale, and evaluating it at time zero
-and time \(T\) proves~\eqref{eq:cap-mgf}. The standard Chernoff
-lower-tail calculation applies to this MGF even for noninteger
-\(L/B\).
+and time \(T\) proves~\eqref{eq:cap-mgf}. Apply Markov's inequality at \(\theta=\varepsilon\),
+using \(e^{-x}\le 1-x+x^2/2\) for \(x\ge0\)
+and \(\log(1+y)\le y\) for \(y>-1\).
+The logarithm of the bound is at most
+\[
+ \frac{Lp_{ab}}{B}
+ \left[\varepsilon(1-\varepsilon)-\varepsilon+\varepsilon^2/2\right]
+ =-\frac{Lp_{ab}\varepsilon^2}{2B}.
+\]
 
 For light-tailed deletions, a length-\(k\) event removes \(j\le k\)
 active labels. Convexity gives
@@ -233,8 +255,8 @@ Thus the generator contribution to \(e^{-sN}\) is at most
  \le e^{-sN}N(h_es+A_es^2)\qquad(0\le s\le s_*).
 \]
 Take the positive piecewise-differentiable function \(s(t)\) with
-terminal value \(\theta_\varepsilon\) solving \(s'=hs+As^2\);
-solving backwards keeps \(s\le s_*\). This again gives
+terminal value \(\theta_\varepsilon\) solving \(s'=hs+As^2\).
+Solving backwards keeps \(s\le s_*\). This again gives
 nonpositive drift. The reciprocal form of the backwards equation
 gives
 \[
@@ -248,17 +270,30 @@ of \(A\) is \(1-p_{ab}\). It follows that
 Markov's inequality for \(e^{-\theta_\varepsilon N_T}\)
 proves~\eqref{eq:uncapped}.
 
-For the finite-variance case \(j^2\le kj\). Counting the
-starts that hit active labels gives squared jump rate at most
-\(N_tB_e^{(2)}\). Let \(H(t)=\int_0^t h(v)\,dv\).
-Then \(e^{H(t)}N_t\) has nonnegative drift and a compensated
-martingale part \(M_t\) starting at zero. Its second moment
-is bounded by \(L e^{2H(T)}\sum_e t_e B_e^{(2)}\) from the
-squared-jump estimate and \(N_t\le L\). The lower-tail event
-forces \(M_T\le-\varepsilon L\); Chebyshev gives~\eqref{eq:variance}.
+For arbitrary deletion lengths, \(j^2\le \min(k,L)j\).
+The squared-jump rate at time \(t\) on edge \(e\) is at most
+\(N_{t-}\sum_k k\min(k,L)\nu_{e,k}\). This sum is finite
+because it is bounded by \(Lh_e\).
+Write \(H(t)=\int_0^t h(v)\,dv\).
+Then \(e^{H(t)}N_t\) has nonnegative drift and compensated
+martingale part \(M_t\) starting at zero. The expected integrated
+squared-jump rate bounds \(\E M_T^2\) by
+\(Le^{2H_{ab}}\sum_k k\min(k,L)\bar\nu_k\).
+Indeed the martingale is square integrable, since the tracked
+jumps are bounded and have finite integrated intensity.
+The lower-tail event forces \(M_T\le-\varepsilon L\).
+Markov's inequality applied to \(M_T^2\) gives~\eqref{eq:variance}.
 \end{proof}
 
-In Mikl\'{o}s et al.'s mixed-geometric model, Eq.~(18) has rates
+For fixed rates the factor
+\(\sum_k k\bar\nu_k\min(k,L)/L\) tends to zero by dominated
+convergence with summable majorant \(k\bar\nu_k\).
+For \(0<\alpha\le1\), it is at most
+\(L^{-\alpha}\sum_k k^{1+\alpha}\bar\nu_k\).
+A finite \(1+\alpha\) moment therefore gives an explicit power law
+even when the second moment diverges.
+
+In the mixed-geometric model, Eq.~(18) of~\cite{miklos} has rates
 \[
   \nu_k=\lambda\bigl[a(1-r_1)^2 r_1^{k-1}
                     +(1-a)(1-r_2)^2 r_2^{k-1}\bigr],
@@ -299,8 +334,8 @@ event. For a true alignment and target failure
  \right\}.
  \tag{7}\label{eq:length}
 \]
-If only the finite second moment holds, replace the first
-exponential term in~\eqref{eq:combined} by the sum of the
+For a general finite first hazard, replace the deletion
+term in~\eqref{eq:combined} by the sum of the
 bounds in~\eqref{eq:variance}. For a fixed tree and fixed rates,
 these bounds imply consistency in probability with the true
 alignment even when the deletion size distribution is unbounded.
@@ -316,7 +351,7 @@ determinant-path diameter are \(O(\log n)\), the minimum internal
 length is inverse-polynomial, and \(\log(1/\delta)\) is
 polynomial. The same conclusion for inverse-polynomial \(\delta\)
 follows from~\eqref{eq:variance} if
-\(\max_{a,b}\sum_e t_e B_e^{(2)}\) is polynomial. These bounds are
+\(\max_{a,b}\sum_k k^2\bar\nu_k\) is polynomial. These bounds are
 on root length. If the expected rate of new letters on edge
 \(e\) is at most \(b_e\) times one plus current word length,
 the first-moment inequality gives expected leaf length at most
@@ -324,19 +359,245 @@ the first-moment inequality gives expected leaf length at most
 Logarithmic bounds on these insertion exposures therefore give
 polynomial expected observed length.
 
-The estimated-alignment result bounds the effect of erroneous
-residue pair matches whether or not the alignment procedure uses
-the observed states. It does not supply a bound on the error
-probability \(\Prob(E_\eta^c)\) for a general aligner. The
-unrestricted estimated-alignment case remains open here.
+\section{Estimating a matching from the two observed words}
+
+Consider a leaf pair and condition on its history as in
+Theorem~\ref{thm:conditional}. Write \(N,M\) for the observed
+lengths, \(K\) for the true coverage and \(Q\) for the true joint
+law. Fix an integer \(1\le T\le\min(N,M)\) using only lengths.
+An increasing matching of size \(T\) selects \(T\) distinct
+positions on each side and matches them in order. Among these
+matchings choose one with largest empirical joint determinant,
+breaking ties lexicographically. Denote its table by \(\widehat Q\).
+An empty word or a nonpositive selected determinant counts as
+failure. The matchings for different pairs need not be projections
+of a single multiple alignment.
+
+\begin{theorem}\label{thm:search}
+If \(T\le K\), the conditional probability of a nonpositive
+selected determinant or a log-determinant error exceeding \(w/4\)
+is bounded by
+\[
+   2q^2\binom NT\binom MT \exp(-Tu^2).
+   \tag{8}\label{eq:search}
+\]
+\end{theorem}
+\begin{proof}
+Fix a candidate \(C\) with a fraction \(r\) of true matches.
+Write \(A_C\) for its empirical joint table. Its conditional
+mean is
+\[
+ B_C=rQ+(1-r)\pi\pi^{\mathsf T},
+ \qquad \det B_C=r^{q-1}\det Q .
+ \tag{9}\label{eq:mix}
+\]
+Indeed, a false match uses independent labels with marginal
+law \(\pi\). Since \(Q\mathbf1=\pi\), for \(r>0\) factor out
+\(rQ\) and use
+\(\det(I+\frac{1-r}{r}\mathbf1\pi^{\mathsf T})=1/r\).
+At \(r=0\) the mean has rank one and \(q\ge2\).
+The same calculation works with distinct row and column
+marginals if false matches have their product law.
+
+For a fixed cell, the indicators for the candidate pairs can
+be dependent. Number the pairs in increasing order. Two indices
+conflict if the label on the left of one coincides with the
+label on the right of the other. Each index has at most one
+earlier conflict. Indeed, each of its labels occurs at most once
+on the opposite side, and conflicts of both orientations with
+earlier indices would cross in the true matching. The true
+matching preserves order because insertions and deletions never
+permute surviving labels. Give each index a color opposite to
+its earlier conflict, using either color when that index has
+none. Distinct matches in the same class involve disjoint label
+sets.
+
+Write \(X,Y\) for the centered sums within the two classes,
+of sizes \(m_1,m_2\). The indicators are independent within each
+class. Hoeffding's lemma gives
+\(\E e^{tX}\le e^{m_1t^2/8}\) and
+\(\E e^{tY}\le e^{m_2t^2/8}\). Cauchy--Schwarz at \(2t\)
+gives \(\E e^{t(X+Y)}\le e^{Tt^2/4}\), regardless of
+dependence between classes. The two tails at \(Tu\), using
+\(t=\pm2u\), cost at most \(2e^{-Tu^2}\).
+A union bound over cells and candidates gives~\eqref{eq:search}
+as the probability of any entry leaving its error interval.
+
+On the complement of this event every determinant is within
+\(q^2u\) of its mean-table determinant. The latter is at most
+\(\det Q\) by~\eqref{eq:mix}. At least one candidate consists
+entirely of true matches, so its mean table is \(Q\). Thus
+\[
+  \det Q-q^2u\le\max_C\det A_C\le\det Q+q^2u .
+\]
+The logarithmic bound follows as in Theorem~\ref{thm:conditional}.
+\end{proof}
+
+For fixed \(q\), this optimization takes polynomial time.
+For prefixes of lengths \(i,j\) store the attainable integer
+\(q\times q\) count tables of total at most \(T\). Empty
+prefixes permit only zero. Take the union of the tables obtained by
+dropping either last position and the tables from \(i-1,j-1\)
+incremented in the cell of the last observed pair, subject to the
+total constraint. The recurrence follows by considering whether
+the two last positions are paired. If both are used, increasing
+order forces them to be paired to each other. There are at most
+\((T+1)^{q^2}\) tables per prefix pair. At full length compare
+the integer determinants at total \(T\), all with common
+normalization \(T^q\). Back pointers recover a maximizing
+matching. The degree of this polynomial limits practical use.
+
+\section{A length guarantee without a supplied alignment}
+
+Choose \(0<\kappa<1\) and, separately for each leaf pair, use
+\[
+ T=\left\lceil(1-\kappa/2)\min(N,M)\right\rceil,\qquad
+ c_S=(1-\kappa)u^2-4\kappa\log\frac{e(1+\kappa)}{2\kappa}.
+ \tag{10}\label{eq:size}
+\]
+The estimator does not require \(L\), \(K\) or an estimate
+of its own matching error.
+
+Take \(0<\varepsilon<1\) with
+\((1-\varepsilon)p\ge1-\kappa/4\).
+In the capped case put \(c_D=p\varepsilon^2/(2B)\).
+In the light-tailed case put
+\(c_D=p\varepsilon\theta_\varepsilon/2\).
+Suppose length-\(k\) insertions on edge \(e\) have intensity at most
+\(\lambda_{e,k}\) per current gap, including terminal gaps.
+For the exponential insertion bound take \(s>0\) with
+\[
+ b=\max_a\sum_{e\in[r,a]}t_e
+      \sum_{k\ge1}\lambda_{e,k}(e^{sk}-1)<\infty,\qquad
+ c_I=s\kappa/4-(1+\kappa/4)b .
+\]
+\begin{theorem}\label{thm:estimated}
+If \(c_S,c_I>0\) and the capped or light-tailed deletion
+hypotheses hold, the four-point estimator using the maximizing
+matchings has failure probability at most
+\[
+   m e^{-Lc_D}+n e^b e^{-Lc_I}+2mq^2 e^{-Lc_S}.
+   \tag{11}\label{eq:risk}
+\]
+For \(0<\delta<1\) it therefore suffices that
+\[
+ L\ge\max\left\{
+ \frac{\log(3m/\delta)}{c_D},
+ \frac{\log(3ne^b/\delta)}{c_I},
+ \frac{\log(6mq^2/\delta)}{c_S}
+ \right\}.
+ \tag{12}\label{eq:estimated}
+\]
+Under only finite first deletion hazard, with the same condition
+on \(p\), replace the first term of~\eqref{eq:risk} by the sum
+of~\eqref{eq:variance} over pairs.
+
+Either deletion bound can be used under a first-moment condition
+on insertions in place of the exponential condition. Put
+\(\sigma=\kappa/4\) and \(A_L=(1+\sigma)L+1\).
+For each leaf \(a\) let
+\[
+ \bar\lambda_{a,k}=\sum_{e\in[r,a]}t_e\lambda_{e,k},\quad
+ b_{1,a}=\sum_k k\bar\lambda_{a,k},\quad
+ V_{a,L}=\sum_k k\min(k,L)\bar\lambda_{a,k}.
+\]
+If \((1+\sigma)b_{1,a}<\sigma\) for every leaf, replace the
+insertion term of~\eqref{eq:risk} by
+\[
+ \sum_a \frac{A_L V_{a,L}}{(\sigma L-A_L b_{1,a})^2}
+ \qquad\text{when all }\sigma L-A_L b_{1,a}>0.
+ \tag{13}\label{eq:insertions}
+\]
+Otherwise a leaf with nonpositive denominator margin contributes
+the trivial bound one. For a fixed tree and rates satisfying the
+stated margins these bounds give consistency, even when both
+block size distributions have infinite second moments.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:coverage} bounds the chance that any pair has
+\(K<(1-\kappa/4)L\). For the upper length, stop each
+root-to-leaf history on first exceeding \((1+\kappa/4)L\)
+letters, including the crossing jump. Let \(J\) count all
+inserted letters through the stopping time or arrival at the
+leaf, whichever comes first. Before stopping there are at most
+\((1+\kappa/4)L+1\) gaps. The exponential test function
+\(e^{sJ}\) has relative drift at most this gap bound times
+\(\sum_k\lambda_{e,k}(e^{sk}-1)\).
+Compensating by the deterministic integrated bound gives a
+nonnegative local supermartingale, hence
+\[
+ \E e^{sJ}\le\exp\{((1+\kappa/4)L+1)b\}.
+\]
+Equivalently one can localize at bounded counts and use Fatou's
+lemma. An upper length violation requires \(J>\kappa L/4\),
+so Markov's inequality gives the per-leaf bound \(e^be^{-Lc_I}\).
+
+For the first-moment version, use the same stopping time and
+let \(J_L\) sum \(\min(k,L)\) over insertions of size \(k\).
+An upper length violation implies \(J_L\ge\sigma L\).
+Indeed, either a jump contributes \(L\), which exceeds
+\(\sigma L\), or \(J_L=J\). The compensator is at most
+\(A_L b_{1,a}\). Subtracting the compensator gives a martingale with second moment at
+most \(A_L\sum_k\min(k,L)^2\bar\lambda_{a,k}\le A_L V_{a,L}\)
+by the integrated squared-jump rate. On a violation its value
+is at least \(\sigma L-A_L b_{1,a}\).
+Squaring when this is positive and applying Markov's inequality
+gives~\eqref{eq:insertions}. Dividing the margin by \(L\)
+gives the positive limit \(\sigma-(1+\sigma)b_{1,a}\), while
+\(V_{a,L}/L\to0\) by the same dominated convergence argument
+as for deletions.
+
+On the remaining histories \(K\ge(1-\kappa/4)L\) and
+\(N,M\le(1+\kappa/4)L\). From \(K\le\min(N,M)\) and
+\((1-\kappa/2)(1+\kappa/4)\le1-\kappa/4\)
+we have \(1\le T\le K\) and \(T\ge(1-\kappa)L\),
+including rounding. For either length \(N\), set
+\(x=2\kappa/(1+\kappa)\in(0,1)\). The binomial expansion gives
+\[
+  \binom NT x^{N-T}\le(1+x)^N\le e^{Nx},\qquad
+  \log\binom NT\le 2\kappa L\log(e/x),
+\]
+since \(N\le(1+\kappa)L\) and \(N-T\le2\kappa L\).
+Theorem~\ref{thm:search} therefore gives the pair bound \(2q^2e^{-Lc_S}\).
+Summing over pairs makes every needed distance accurate except
+on the stated error event. Integrating over histories and
+using the quartet margin proves~\eqref{eq:risk}.
+\end{proof}
+
+The positive-exponent regime is nonempty. Fix the tree and
+substitutions, so \(u>0\). The search cost per root label tends to
+zero as \(\kappa\downarrow0\), so some fixed \(\kappa\) works.
+With \(\varepsilon=\kappa/8\), sufficiently small positive
+deletion intensities give the required \(p\).
+For any insertion profile with a finite exponential moment,
+scaling its intensities down makes \(c_I>0\). Both profiles
+can have unbounded geometric tails. The admissible exposures
+can be very small because the search cost must fit inside a
+multiple of \(u^2\). The bound concerns topology recovery,
+and leaves open general indel exposures for estimated alignments
+and exact recovery of homologies.
+
+\paragraph{Verification scope.}
+The Lean statements use a fixed conditional law of the word pair.
+True matches have table \(Q\), false matches have the product
+marginals, and disjoint sets of labels give independent indicators.
+They cover the matching perturbation and determinant estimates,
+the ordered conflict coloring, concentration, selection, length
+rounding, search exponent and error budgets. The process-level
+inputs are the exponential moment bounds and the compensated
+second moment. Lean checks the local jump inequalities, the tail
+deductions and the finite first-moment limits. The manuscript
+derives the conditional law and compensators from the process,
+gives the prefix recurrence and assembles the tree from its
+quartets. The local Comparator checks use the Lean, NanoDa and
+verified Con-Ron kernels.
 
 \paragraph{Credits.}
 Tandy Warnow posed the question. Jakub Truszkowski and Nick Goldman
 proved the true-alignment likelihood consistency theorem.
 Istv\'{a}n Mikl\'{o}s, Gerton A. Lunter and Ian Holmes supplied
-the long-indel model used here. OpenAI Codex with GPT-6.2 developed
-this draft under the direction of The-Anh Vu-Le for Formal
-Phylogenetics.
+the long-indel model used here.
+
 
 \begingroup\small
 \begin{thebibliography}{9}
