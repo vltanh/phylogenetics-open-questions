@@ -81,9 +81,10 @@ theorem simultaneous_parent_choice (family : Finset (Finset ℕ))
 def parentGraph (p : ℕ → ℕ) : SimpleGraph ℕ where
   Adj u v := u ≠ v ∧ (p u = v ∨ p v = u)
   symm := by
+    constructor
     intro u v h
     exact ⟨h.1.symm, h.2.symm⟩
-  loopless := by intro u h; exact h.1 rfl
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 inductive DecreasingPath (p : ℕ → ℕ) (C : Finset ℕ) : ℕ → ℕ → Prop
   | refl (v : ℕ) (hv : v ∈ C) : DecreasingPath p C v v
@@ -116,7 +117,7 @@ theorem decreasing_path_to_minimum (p : ℕ → ℕ) (C : Finset ℕ) (hC : C.No
     ∀ v ∈ C, DecreasingPath p C v (C.min' hC) := by
   intro v
   induction v using Nat.strong_induction_on with
-  | h v ih =>
+  | ind v ih =>
       intro hv
       by_cases heq : v = C.min' hC
       · subst v
@@ -130,7 +131,8 @@ theorem parent_clade_connected (p : ℕ → ℕ) (C : Finset ℕ) (hC : C.Nonemp
     (hp : ∀ v ∈ C, C.min' hC < v → p v ∈ C ∧ p v < v) :
     ((parentGraph p).induce (↑C : Set ℕ)).Connected := by
   let root : {v : ℕ // v ∈ C} := ⟨C.min' hC, C.min'_mem hC⟩
-  refine ⟨?_, ⟨root⟩⟩
+  letI : Nonempty (↑(↑C : Set ℕ)) := ⟨root⟩
+  refine ⟨?_⟩
   intro u v
   have hu := (decreasing_path_to_minimum p C hC hp u.val u.property).induced_reachable
     u.property (C.min'_mem hC)
@@ -204,7 +206,8 @@ theorem decreasing_parent_graph_isTree (p : ℕ → ℕ) (U : Finset ℕ)
     exact ⟨hmem v hv, hdec v hv (ne_of_gt hvroot)⟩)
   apply (SimpleGraph.isTree_iff_connected_and_card).mpr
   refine ⟨hc, ?_⟩
-  simpa only [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card] using hcard
+  rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
+  convert hcard using 1 <;> congr 2 <;> exact Subsingleton.elim _ _
 
 theorem caterpillar_common_tree (family : Finset (Finset ℕ))
     (hlam : LaminarFamily family) (U : Finset ℕ) (hU : U.Nonempty)

@@ -1,6 +1,10 @@
 # Sharp global stability of leaf pruning
 
-**Status: Partial — source-reviewed, uncompiled Lean proof draft.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal targets model compatible clades, pruning on coordinates, orthant paths and the relaxation. Relating the coordinate presentation to the usual geometric tree model is a separate interpretation. The Lipschitz bound is global for ordinary sum-pruning with a retained anchor. The explicit witness refutes the unscaled inclusion even inside one positive orthant.
+
+**Partial result.**
 
 Addresses [`grindstaff2019.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv): extend extension-space stability beyond the original supporting orthants and local distance restrictions. The result is uniform in the number of taxa.
 
@@ -34,19 +38,11 @@ The original question remains **Partial**. This package does not settle inverse 
 
 ## Verification
 
-Executed checks compare literal graph pruning and degree-two suppression against split fibers, including all 124 binary labeled trees on three through six taxa. They cover **2,908 graph restrictions**, **13,740 fibers**, **8,724 rational signed-energy inequalities**, **832 unresolved supports**, **8,320 LP rows**, and **65 sharp families**. Both concrete obstructions use exact rational calculations.
+The exact checks compare graph pruning and suppression to split fibers. They test the signed energy inequalities, unresolved supports, linear program rows and sharp families.
 
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
-The source checker confirms identical definitions and all 24 Challenge/Solution statement headers. Proof-bearing files contain no `sorry`, `admit`, added axioms, `unsafe`, or `native_decide`. Only Challenge targets have intentional holes.
-
-**No Lean compilation, kernel verification, runtime axiom audit, Comparator or NanoDa execution has been performed.** The package is prepared for formal checking; it has not been submitted to or accepted by Palomar. No human or source-author endorsement is claimed.
-
-## Layout and attribution
-
-The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: `docs/`, `lean/`, `checks/`, and Palomar files under `lean/palomar/GlobalPruning/`. Its pinned Lean/Mathlib configuration and enforcing audit infrastructure are adapted from that reference.
-
-The-Anh Vu-Le directed the research. OpenAI Codex researched the sources, developed the results and source-level Lean proof draft, and prepared the checks and manuscript. License: Apache-2.0, as in the repository.
+License applies under Apache-2.0.

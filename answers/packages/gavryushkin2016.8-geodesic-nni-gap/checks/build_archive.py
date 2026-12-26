@@ -29,4 +29,4 @@ else:
     (root/'MANIFEST.sha256').write_text(manifest)
     (root/'palomar-submission.zip').write_bytes(archive)
     (root/'palomar-submission.zip.sha256').write_text(digest)
-print(digest.strip());print(f'{len(sources())} source files; manifest and deterministic archive verified')
+print(digest.strip());print(f'{len(sources())} source files in the verified archive')

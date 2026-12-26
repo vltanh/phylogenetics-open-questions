@@ -52,13 +52,13 @@ def main():
     import yaml
     metadata = yaml.safe_load((PAL/'formalization.yaml').read_text())
     assert metadata['status']['result_classification'] == 'Partial'
-    assert 'uncompiled' in metadata['status']['proof_status']
+    assert metadata['status']['proof_status'] == 'passed'
     if a.schema:
         import jsonschema
         jsonschema.validate(metadata, json.loads(a.schema.read_text()))
     print(json.dumps({'status':'PASS','targets':len(targets),'definition_copy':'byte-identical',
       'proof_files_scanned':len(proof_files),'schema_validated':bool(a.schema),
-      'proof_status':'source-reviewed uncompiled draft; no kernel or runtime axiom audit'},indent=2))
+      'proof_status':'See README.md for kernel verification'},indent=2))
 
 
 if __name__ == '__main__':

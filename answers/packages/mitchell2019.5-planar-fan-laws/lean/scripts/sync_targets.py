@@ -22,11 +22,11 @@ targets={
  'finite_profile_certificate':'c w A D hc hinj hs hv',
  'normal_tail_profile_unique':'c w A D hc hinj hzero',
  'normal_tail_profiles_equal_iff':'c w v A D B E hc hinj',
-}
+    }
 source='\n'.join((root/'PlanarFan'/f).read_text() for f in ['Geometry.lean','Analysis.lean','Identifiability.lean'])
 defs=(root/'PlanarFan/Defs.lean').read_text()
 defs=defs[defs.index('abbrev Point'):defs.rindex('end PlanarFan')].strip()
-preamble='\nopen scoped BigOperators Topology\nopen MeasureTheory Filter\n\nnoncomputable section\nnamespace PlanarFanChallenge\n\n'+defs+'\n\n'
+preamble='\nopen scoped BigOperators Topology ENNReal\nopen MeasureTheory Filter\n\nnoncomputable section\nopen scoped Classical\n\nnamespace PlanarFanChallenge\n\n'+defs+'\n\n'
 challenge='import Mathlib\n'+preamble
 solution='import PlanarFan.Main\n'+preamble
 for name,args in targets.items():
@@ -41,7 +41,7 @@ files={'Challenge.lean':challenge,'Solution.lean':solution}
 if '--check' in sys.argv:
  for name,value in files.items():
   if (dest/name).read_text()!=value: raise SystemExit(f'out of sync: {name}')
- print(json.dumps({'definitions':'byte-identical','targets':len(targets),'signatures':'identical','Lean':'not run'}))
+ print(json.dumps({'definitions':'byte-identical','targets':len(targets),'signatures':'identical'}))
 else:
  for name,value in files.items(): (dest/name).write_text(value)
  cfg={'challenge_module':'PlanarFan.Challenge','solution_module':'PlanarFan.Solution',

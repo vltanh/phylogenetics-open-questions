@@ -6,7 +6,7 @@ import ATRSpan.Nonsingular
 nonsingular. The proof uses an actual polynomial family of stationary kernels
 and exact linear algebra; it does not put limit points into the model. -/
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Polynomial
 namespace SBDSpan
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
@@ -24,10 +24,11 @@ theorem regularize_positiveStationary (π : κ → ℝ) (M : ι → Matrix κ κ
   rcases hM with ⟨hpos, hsto, hsta⟩
   refine ⟨?_, ?_, ?_⟩
   · intro i a b
-    rw [ATRSpan.regularize_apply]
+    simp only [ATRSpan.regularize_apply]
     have hleft : 0 < (1-t) * M i a b :=
       mul_pos (sub_pos.mpr ht.2) (hpos i a b)
     have hright : 0 ≤ t * (if a = b then (1 : ℝ) else 0) := by
+      have ht0 := ht.1
       split_ifs <;> positivity
     linarith
   · intro i a
@@ -77,7 +78,7 @@ theorem star_mem_nonsingularStarSpan (π : κ → ℝ) (M : ι → Matrix κ κ 
     intro t ht
     have hgood := regularize_positiveStationary π M hM t ht.1
     have hprod : (∏ i, (ATRSpan.regularize (M i) t).det) ≠ 0 := by
-      simpa only [Polynomial.IsRoot, hD] using ht.2
+      simpa only [Polynomial.IsRoot, hD, Set.mem_setOf_eq] using ht.2
     have hdet (i : ι) : (ATRSpan.regularize (M i) t).det ≠ 0 :=
       (Finset.prod_ne_zero_iff.mp hprod) i (Finset.mem_univ i)
     apply Submodule.subset_span

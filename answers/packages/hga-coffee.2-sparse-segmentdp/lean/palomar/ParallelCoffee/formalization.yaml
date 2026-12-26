@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Sparse SegmentDP and parallel replay for HGA-COFFEE"
+  description: "Traceback-preserving sparse alignment of short profile windows, exact score updates and ordered parallel admission."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W05", "68W10", "92D20"]
+sources:
+  - title: "Sparse SegmentDP and parallel replay for HGA-COFFEE"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "The draft paper, implementation, benchmarks and independent checks are bundled."
+  - title: "HGA-COFFEE: Aligning Multiple Sequences by Hybrid Genetic Algorithm"
+    authors: ["Li-fang Liu", "Hong-wei Huo", "Bao-shu Wang"]
+    type: article
+    id: "doi:10.1007/11527503_56"
+    location: "ADMA 2005 pp. 464–473, Sections 2–3 and 5"
+    relationship: background
+    note: "Defines COFFEE fitness and SegmentDP and poses parallel HGA-COFFEE."
+    author_endorsement: not-contacted
+status:
+  scope: "Nine draft theorem statements with unfinished proofs."
+  sorry_count: 9
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Developed the proofs, reference program, checked synthetic experiments and draft Lean statements."
+fidelity:
+  divergences: "The Fenwick tree implements the earliest-endpoint semantics stated for sparse tracebacks. Projection from literal alignments, the execution of CPU worker processes and all runtime measurements are outside Lean. The trial model abstracts indexed random choices and gives the ordered admission, dependent shuffle and suffix-work results on the resulting fixed trial records."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Independent mathematical review, Lean compilation and Comparator were deferred."
+alignment:
+  namespace: "ParallelCoffeeChallenge"
+  statements:
+    - source: "Theorem 1, positive ordered chains attain the dense score"
+      lean: "ParallelCoffeeChallenge.positive_chain_optimum"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 1, lexicographically earliest terminal cell under the tie rule"
+      lean: "ParallelCoffeeChallenge.earliest_corner"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 1, equality of complete dense and sparse tracebacks"
+      lean: "ParallelCoffeeChallenge.full_traceback"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Section 3, row-degree expression for the projected length"
+      lean: "ParallelCoffeeChallenge.denominator_degree"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 2, row preservation and both component updates"
+      lean: "ParallelCoffeeChallenge.splice_totals"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 3, eligibility of the dependent shuffle"
+      lean: "ParallelCoffeeChallenge.rejected_crossover"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 3, fixed state after filling the generation"
+      lean: "ParallelCoffeeChallenge.filled_absorbs"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 3, generation equality under ordered batch commits"
+      lean: "ParallelCoffeeChallenge.ordered_replay"
+      module: "ParallelCoffee.Solution"
+      status: draft
+    - source: "Theorem 3, at most B minus 1 speculative trials"
+      lean: "ParallelCoffeeChallenge.last_batch_bound"
+      module: "ParallelCoffee.Solution"
+      status: draft
+acknowledgements: "Liu, Huo and Wang, Notredame, Holm and Higgins, the Formal Phylogenetics catalogue, Lean, and Mathlib."

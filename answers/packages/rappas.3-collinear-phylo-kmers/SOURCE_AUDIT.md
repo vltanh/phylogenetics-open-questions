@@ -147,8 +147,7 @@ risk lower bound for **every deterministic classifier of the two complete
 candidate databases and raw query**, including query-dependent tie decisions.
 Raw reference alignment/profile inputs are excluded. The generic finite symmetry
 argument is elementary; the source-specific realization and interfaces are the
-claim. Three independent agent reviews found no mathematical blocker; this does
-not constitute Lean kernel verification or external peer review.
+claim.
 
 ## Search record and novelty boundary
 
@@ -172,3 +171,5 @@ The subsequent unconditional result removes the rare-conditioning limitation
 for this supplied-parameter iid tree model. Unknown offsets, indels, estimated
 parameters, broader tree/profile classes, and the anchor optimizer's empirical
 and statistical accuracy remain open.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

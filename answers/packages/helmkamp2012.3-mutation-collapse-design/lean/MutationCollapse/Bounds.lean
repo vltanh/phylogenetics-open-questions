@@ -68,7 +68,7 @@ theorem zero_law_lower {b c lam : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
   apply div_le_div_of_nonneg_left (coefficient_nonnegative hb hc k j)
     (by positivity)
   have hle : (j:ℝ) ≤ k := by exact_mod_cast Nat.le_of_lt_succ (mem_range.mp hj)
-  exact add_le_add_left (mul_le_mul_of_nonneg_left hle hlam) 1
+  exact add_le_add_right (mul_le_mul_of_nonneg_left hle hlam) 1
 
 theorem unit_rate_closed_form (b c : ℝ) (hc : c ≠ 0) (k : ℕ) :
     zeroProb b c 1 k = ((b+c)^(k+1) - b^(k+1)) / (c*(k+1)) := by
@@ -76,9 +76,9 @@ theorem unit_rate_closed_form (b c : ℝ) (hc : c ≠ 0) (k : ℕ) :
   simp only [Real.rpow_one]
   rw [intervalIntegral.integral_comp_add_mul (fun x : ℝ => x^k) hc b]
   simp only [mul_zero, add_zero, mul_one, smul_eq_mul]
-  rw [intervalIntegral.integral_pow]
+  rw [integral_pow]
   push_cast
-  ring
+  field_simp [hc] <;> ring
 
 theorem zero_law_upper {b c lam : ℝ} (hb : 0 ≤ b) (hc : 0 < c)
     (hlam : 0 < lam) (k : ℕ) :
@@ -189,8 +189,8 @@ theorem indicator_mass_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (q : ι �
     (∑ x : ι → Bool, indicatorMass q x) = 1 := by
   classical
   unfold indicatorMass
-  rw [← Fintype.prod_sum]
-  simp
+  rw [← Fintype.prod_sum (fun i b => if b then q i else 1 - q i : ι → Bool → ℝ)]
+  simp [Fintype.sum_bool]
 
 theorem literal_failure_probability {ι : Type*} [Fintype ι] [DecidableEq ι] (q : ι → ℝ) :
     (∑ x ∈ Finset.univ.erase (fun _ : ι => false), indicatorMass q x) = collapse q := by
@@ -216,8 +216,9 @@ theorem finite_survival_lower {ι : Type*} [Fintype ι] (q : ι → ℝ)
     have heq : 1 - (1-q i)⁻¹ = -q i / (1-q i) := by
       field_simp [(hqi i).ne']
       ring
-    rw [heq] at hl
-    linarith
+    rw [heq, neg_div] at hl
+    rw [neg_div]
+    exact (neg_le_neg hfrac).trans hl
   have hs := sum_le_sum (s := (univ : Finset ι)) (fun i hi => hlog i)
   rw [← sum_div, sum_neg_distrib, ← Real.log_prod (fun i hi => (hqi i).ne')] at hs
   have hp : 0 < ∏ i, (1-q i) := prod_pos (fun i hi => hqi i)

@@ -1,8 +1,9 @@
 import Mathlib
 
-/-! Definitions for the source-reviewed, uncompiled draft.  The binary
-parsimony score is implemented by Fitch recursion; `sankoff` supplies an
+/-! The binary parsimony score uses Fitch recursion. `sankoff` supplies an
 independent minimum-over-root-states specification. -/
+open scoped Classical
+
 namespace JointSummary
 open scoped BigOperators
 
@@ -19,7 +20,7 @@ def oddSum {n : ℕ} (f : Site n → ℤ) : ℤ :=
   ∑ x, if sign x = -1 then f x else 0
 def signedSum {n : ℕ} (f : Site n → ℤ) : ℤ := ∑ x, sign x * f x
 
-def sameOn {n : ℕ} (S : Finset (Fin n)) (x y : Site n) : Prop :=
+abbrev sameOn {n : ℕ} (S : Finset (Fin n)) (x y : Site n) : Prop :=
   ∀ i ∈ S, x i = y i
 def localStatistic {n : ℕ} (S : Finset (Fin n)) (f : Site n → ℤ) : Prop :=
   ∀ x y, sameOn S x y → f x = f y

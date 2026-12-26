@@ -155,4 +155,16 @@ theorem six_decoder_obstruction (decode : (Pair6 → ℕ) → Tree6) :
       score6 witnessB6 (decode (summary6 witnessB6)) ≤ 8 := by
   apply QDSInformation.six_decoder_obstruction <;> assumption
 
+theorem six_optimal_lottery :
+    ∃ a b : Tree6, score6 witnessA6 a = 9 ∧ score6 witnessB6 a = 8 ∧
+      score6 witnessA6 b = 8 ∧ score6 witnessB6 b = 9 := by
+  apply QDSInformation.six_optimal_lottery <;> assumption
+
+theorem six_randomized_obstruction {Ω : Type*} [Fintype Ω]
+    (w : Ω → ℝ) (decode : (Pair6 → ℕ) → Ω → Tree6)
+    (hnonneg : ∀ ω, 0 ≤ w ω) (hmass : ∑ ω, w ω = 1) :
+    (∑ ω, w ω * (score6 witnessA6 (decode (summary6 witnessA6) ω) : ℝ)) ≤ 17 / 2 ∨
+    (∑ ω, w ω * (score6 witnessB6 (decode (summary6 witnessB6) ω) : ℝ)) ≤ 17 / 2 := by
+  apply QDSInformation.six_randomized_obstruction <;> assumption
+
 end QDSInformationChallenge

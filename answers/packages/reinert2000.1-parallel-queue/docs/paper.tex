@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A sharded A* queue for OMA's final exact alignment}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a shared-memory A* implementation for the full-sequence final pass in
+Reinert, Stoye and Will's OMA. The objective is the weighted sum of pairs
+with quasi-natural gaps. The queue consists of ownership shards that
+independently remove equal-priority states, generate proposals and reduce
+duplicates. An advance-count tie breaker makes every transition go to a
+strictly larger priority and permits a proof of equality with a specified
+serial search, including expansion set and deterministic traceback.
+The replacement reads a DCA or OMA FASTA incumbent and the archived OMA
+score format. It minimizes over all alignments of the complete sequences.
+\end{abstract}
+
+\section{The question and earlier algorithms}
+
+Reinert, Stoye and Will \cite[pp.\ 809--812]{reinert} use an incumbent
+from divide-and-conquer alignment to bound the exact A* alignment of
+multiple sequences. They parallelized independent cut subproblems and asked
+how to parallelize the priority queue in the last pass on the uncut
+sequences. Brodal \cite[abstract and Section 2]{brodal} analyzes
+parallel individual priority-queue operations on a CREW PRAM.
+Niewiadomski, Amaral and Holte \cite[pp.\ 1040--1043]{niewiadomski}
+already expand a global minimum \(f\) bucket using a distributed priority
+queue. Their parallel Frontier A* reconciles records across dynamically
+chosen intervals and was evaluated on whole multiple alignments.
+Kobayashi, Kishimoto and Watanabe \cite[Sections 3.2 and 5]{kobayashi}
+use asynchronous owner queues and compare hash and hyperplane partitions
+on whole BAliBASE alignments with PAM250 and a fixed gap penalty of 8.
+Their cost and re-expansion behavior differ from the quasi-natural
+opening-memory problem here. Schroedl \cite[Sections 3--4]{schroedl}
+addresses boundary handling for affine sum-of-pairs heuristics and uses
+topological search order in iterative-deepening dynamic programming.
+
+The implementation here keeps the owner idea and the global minimum
+round. Its priority includes the number of consumed residues so that all
+possible improving or equally good parents have been processed when a
+state is removed. This allows a compact, synchronous realization on a
+shared-memory machine for the exact archived OMA score and an
+external replacement for the complete final pass. BiBiServ's OMA 0.98
+\cite{archive} specifies the scoring and interchange details.
+In its source, \texttt{AlignmentWorker\_Iterative.cpp} schedules
+alignment levels and \texttt{AlignDijkstraSegment.cpp} implements the
+edge queue and traceback. The replacement leaves the incumbent
+generation to the existing workflow.
+
+\section{Objective and pair relaxation}
+
+Let \(S_1,\dots,S_k\) be complete strings of lengths \(n_i\),
+with fixed nonnegative weights \(w_{ij}\). A state \(v=(x,b)\)
+contains the numbers \(x\) of consumed residues and the nonempty mask
+\(b\) of the preceding column. For the source \(x=0\), use a
+dummy mask \(0\). A step uses a nonempty mask \(a\) on the
+unfinished rows and goes to \((x+\mathbf 1_a,a)\).
+For pair \((i,j)\), write \(a_{ij}\) for its two mask bits
+and \(a_i(x)\) for the displayed residue or gap. Let \(D\) be
+the replacement cost table, including residue--gap costs, with
+\(D(-,-)=0\). Let \(\gamma\ge 0\) be the gap opening surcharge.
+The step cost is
+\[
+ c(x,b,a)=
+ \sum_{i<j}w_{ij}\bigl(
+   D(a_i(x),a_j(x))+
+   \gamma\,\mathbf{1}\{a_{ij}\in\{01,10\},\ a_{ij}\ne b_{ij}\}
+ \bigr).
+ \tag{1}
+\]
+This is the gap rule in Reinert et al.\ on p.~809, with the
+archived convention that the replacement table includes extension cost
+and \(\gamma\) is the extra opening cost. The two pair directions
+are counted independently. A double-gap pair contributes zero in its
+own column and resets its continuation status. Thus for \(k\ge3\)
+a single gap in the projected alignment can cost multiple openings, as
+in Fig.~1 of the original. The archive's \texttt{Scores::G} has the
+opening indicator in (1) for all sixteen cases.
+The real full-sequence flanking columns have both residues present in
+every pair. The left boundary therefore has the same surcharge behavior
+as mask zero. The right boundary closes the alignment with zero added
+gap cost. Terminal gaps are charged like internal ones. An alignment
+represented by the incumbent is scored by (1) to obtain an inclusive
+upper bound \(U\). The optimization can also begin with \(U=+\infty\).
+
+For each pair use a three-lane exact suffix table \(F_{ij}(u,v,m)\).
+Here \(m\) is the previous gap direction or the neutral status
+\(0\). The table solves the two-sequence problem with this starting
+state. For a one-sided step in direction \(d\), use the appropriate
+replacement \(D\), add \(\gamma\mathbf1\{m\ne d\}\),
+and continue in lane \(d\). A two-sided step charges only
+replacement and continues in lane zero. The terminal value in each lane
+is zero. Only steps staying within the two suffixes are permitted. Let
+\[
+ H(x,b)=\sum_{i<j} w_{ij}F_{ij}(x_i,x_j,\nu(b_{ij})),
+ \qquad
+ \nu(01)=01,\quad \nu(10)=10,\quad \nu(00)=\nu(11)=0 .
+ \tag{2}
+\]
+
+\begin{lemma}\label{lem:consistent}
+The bound \(H\) is consistent for the steps of (1) and is zero at
+every full target \(x=n\). Hence it is a lower bound on the
+remaining true cost even if matrix entries can be negative.
+\end{lemma}
+
+\begin{proof}
+For a pair with a nonempty projected step, the table recurrence
+bounds the lane at the current position above by the step cost plus the
+next lane, since that step is one of the options in the minimum.
+For an empty projected step, the two positions stay fixed and the new
+lane is zero. From an active lane, following any suffix path used
+from lane zero saves \(\gamma\) if its first step continues that
+direction and has identical cost otherwise. This includes the empty
+path. Thus the current lane value is at most the zero lane and its step
+cost is zero. The inequalities sum with nonnegative weights.
+Summing consistency along any completed path cancels intermediate
+values of \(H\).
+\end{proof}
+
+A suffix table that always starts neutral can have a higher value
+than the actual remaining cost when a direction is already open.
+For example, a single remaining residue opposite an empty suffix costs
+only its residue--gap entry if the same direction is already open.
+Using the table with that direction is necessary for this bound.
+As a separate model, the natural (projected) multiple gap cost retains
+the last nonempty pair direction through double gaps. Equation (1) uses
+the previous \emph{global} column.
+
+\section{Parallel priority rule}
+
+Let \(g\) be the cost of a candidate path to state \(v=(x,b)\).
+The priority is the lexicographic pair
+\[
+ K(v,g)=(g+H(v),\ r(v)),\qquad r(v)=\sum_i x_i .
+ \tag{3}
+\]
+A candidate for a state is kept if \(g+H(v)\le U\).
+Give each state a fixed integer identity, a mixed-radix grid index
+followed by its mask. For equal costs retain the least identity among
+candidate parents. For tied goals retain the least goal identity.
+Every state belongs to exactly one shard. Each round works as follows.
+
+\begin{enumerate}
+\item Each shard discards obsolete heap entries and reports its minimum
+  priority. Reduce these minima to the global minimum \(K_0\).
+\item Concurrently drain the live entries of priority \(K_0\). If the
+  rank is \(\sum_i n_i\), choose the least such goal and return
+  its traceback. Otherwise expand all drained states and write each
+  successor proposal to the sending shard's mailbox for its owner.
+\item Each destination shard reduces proposals for each state by
+  \((g,\mathrm{parent})\), then applies the best proposals to its own
+  state table and heap. Finish before reading the next minimum.
+\end{enumerate}
+
+The heap comparisons use integers. An obsolete entry refers to a cost
+previously superseded for the same state. The previous entry remains
+valid on equal-cost parent changes, which only improve its traceback.
+All queue and table writes have a unique owner. Senders write
+disjoint mailboxes in the expansion phase, and receivers read and
+clear disjoint mailboxes in the reconciliation phase. Barriers
+separate these phases.
+
+\begin{theorem}\label{thm:queue}
+With a feasible upper bound or no finite upper bound, the algorithm
+returns a globally minimum score for all complete input sequences and
+a path of that score. Every expanded state has its globally minimal
+\(g\) and is expanded at most once. For every shard assignment, the
+algorithm produces the same expanded state set, score and traceback
+as serial A* with priority (3) and the given tie rules, finishing the
+minimum goal priority.
+\end{theorem}
+
+\begin{proof}
+Lemma \ref{lem:consistent} makes the first component of the key
+nondecreasing on every extension, while the rank strictly increases.
+Together they give a strict increase in \(K\), including extensions
+with equal first component. If an optimal path to a target follows
+edges through a state on that path, its key at each prefix has first
+component at most its target score. In particular, no path attaining
+the best goal score can be removed by a feasible bound.
+
+For settlement, suppose a path reaches the current state at smaller
+cost, or reaches it at equal cost through a smaller parent. Its
+predecessor has priority strictly less than the current state's
+key. All earlier prefixes have still smaller keys on that particular
+path and pass the incumbent test. One can start at the source and
+follow the path until the first unsettled prefix, using the cheapest
+settled label at every settled prefix. Such a prefix would be queued
+with key at most its key on the path. For a cheaper arrival this
+contradicts the minimum selection. For an equal arrival all prefixes
+before its last state have smaller keys and have already proposed the
+equal score with that parent, contradicting the tie rule. A goal key
+has first component equal to its path cost. A cheaper goal would have
+a first unsettled prefix with a smaller key and cannot be missed. The
+state space is finite, every accepted path consumes residues, and
+there is at least one possible complete path.
+
+Within a round no successor can have priority at most \(K_0\).
+Thus serial processing can remove all members of the batch before
+any of its successors, and their updates are minima for each
+destination. Taking this minimum after the batch gives exactly the same
+labels and parents as applying the proposals one at a time. Induction
+over rounds proves invariance with respect to sharding. At the terminal
+rank all live states in the batch are goals, making the goal choice
+invariant as well.
+\end{proof}
+
+The precomputation uses \(O(\sum_{i<j}(n_i+1)(n_j+1))\)
+time and space. Expansion of a state considers up to \(2^k-1\)
+masks with \(O(k^2)\) work per candidate for scoring and
+the bound. Heap operations cost logarithmic time in the local heap
+size. The reference keeps state records for traceback and may use
+exponential memory. With \(P\) shards, its coordinator scans \(P\)
+minima per round and empty-mailbox scans cost \(O(P^2)\) total work.
+Barrier latency and uneven frontier sizes can outweigh the parallel
+benefit. The equality of expanded sets compares serial and parallel
+queues with (3). It gives no expansion-count comparison to the
+archived queue's tie policy or the asynchronous methods cited above.
+
+\section{Two exact frontier sizes}
+
+Suppose all rows have length \(n\ge1\), \(D=0\) and
+\(\gamma=0\). Every state is optimal for its own coordinates.
+A vector \(x\) with \(s(x)\) positive coordinates admits
+exactly \(2^{s(x)}-1\) possible incoming masks. Each such mask is
+reachable by first taking a path to its componentwise predecessor.
+The queue consequently expands
+\[
+ 1+(1+2n)^k-(1+n)^k-(2^k-1)
+ \tag{4}
+\]
+states, including the source and excluding the goal batch.
+For \(1\le r<kn\), the rank-\(r\) width is the coefficient of
+\(z^r\) in
+\[
+ (1+2\textstyle\sum_{j=1}^n z^j)^k
+ -
+ (1+\textstyle\sum_{j=1}^n z^j)^k .
+\]
+For fixed \(k\) the largest width grows as \(\Theta(n^{k-1})\).
+The upper bound fixes the last coordinate by rank given the first
+\(k-1\) and counts masks. The lower bound divides (4)
+by the at most \(kn\) nonterminal ranks.
+In contrast, when all sequences are identical at length \(n\), all
+pair weights are positive, matching costs zero, and gap bases and
+opening surcharges are positive, the all-row diagonal scores zero.
+If other substitution costs are nonnegative, every different
+prefix has paid positive gap cost while \(H\ge0\). On this family the
+queue only expands the unique states on the diagonal and the maximum
+width is one.
+
+\section{Implementation and checks}
+
+The C++17/OpenMP implementation uses sharded binary heaps, sparse
+records and integer weights and scores. A FASTA adapter can take an
+alignment from an early OMA iteration, recover the original uncut
+strings, and retain its columns as an incumbent. It reads the archived
+OMA score triples and an optional supplied numeric pair-weight file in
+the same sequence order. Weight estimation and DCA cut generation can
+run upstream. The standalone final pass uses no LEDA build and imposes
+no DCA cuts on the optimum. It supports two to sixteen rows and checks
+that coordinates and score arithmetic fit its integer representation.
+
+Independent enumeration checks the score, traceback and expansion
+statistics across shard counts, with and without a warm start. The
+inputs include empty rows, asymmetric costs, zero weights and signed
+base costs. The archive replay checks the opening table and uses the
+archived test sequences and score files to construct seed alignments.
+The benchmark measures the broad zero-cost frontier and the
+width-one positive-gap frontier on the same executable.
+
+\paragraph{Credits.}
+Reinert, Stoye and Will posed the question and designed OMA.
+
+\begin{thebibliography}{9}
+\bibitem{reinert}
+K. Reinert, J. Stoye and T. Will.
+An iterative method for faster sum-of-pairs multiple sequence alignment.
+\emph{Bioinformatics} 16 (2000), 808--814.
+\href{https://doi.org/10.1093/bioinformatics/16.9.808}{DOI}.
+\bibitem{brodal}
+G. S. Brodal. Priority queues on parallel machines.
+\emph{Parallel Computing} 25 (1999), 987--1011.
+\href{https://doi.org/10.1016/S0167-8191(99)00032-0}{DOI}.
+\bibitem{niewiadomski}
+R. Niewiadomski, J. N. Amaral and R. C. Holte.
+Sequential and parallel algorithms for frontier A* with delayed
+duplicate detection. \emph{AAAI} (2006), 1039--1044.
+\href{https://cdn.aaai.org/AAAI/2006/AAAI06-163.pdf}{Paper}.
+\bibitem{kobayashi}
+Y. Kobayashi, A. Kishimoto and O. Watanabe.
+Evaluations of hash distributed A* in optimal sequence alignment.
+\emph{IJCAI} (2011), 584--589.
+\href{https://doi.org/10.5591/978-1-57735-516-8/IJCAI11-105}{DOI}.
+\bibitem{schroedl}
+S. Schroedl. An improved search algorithm for optimal multiple-sequence
+alignment. \emph{Journal of Artificial Intelligence Research} 23
+(2005), 587--623. \href{https://doi.org/10.1613/jair.1534}{DOI}.
+\bibitem{archive}
+J. Stoye, K. Reinert and T. Will. OMA source distribution 0.98.
+\href{https://wwww.cebitec.uni-bielefeld.de/bibiserv.cebitec.uni-bielefeld.de/oma@id=oma_download.html}{BiBiServ download page}.
+SHA-256 \texttt{1e254fd64c9278231cca0e745bd11b4182c37301f98acb5835f7d6e417465fe0}.
+\end{thebibliography}
+\end{document}

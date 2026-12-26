@@ -1,7 +1,6 @@
 import Mathlib
 
 /-!
-Definitions for the source-reviewed, uncompiled draft.
 The generic measure transfer explicitly exposes classical Gaussian inputs.
 No claim of a Lean implementation of Borell's theorem is made.
 -/
@@ -20,7 +19,7 @@ def ContrastRays (x y : ℝ) : Prop :=
   (x ≤ 0 ∧ y = 0) ∨ (x = 0 ∧ y ≤ 0) ∨ (x = y ∧ 0 ≤ x)
 
 /-- Standard deviations a,b,c correspond to differences x-y,x-z,y-z. -/
-def gapScore (x y z a b c : ℝ) : ℝ :=
+noncomputable def gapScore (x y z a b c : ℝ) : ℝ :=
   max 0 (max (min ((x-y)/a) ((x-z)/b))
     (max (min ((y-x)/a) ((y-z)/c)) (min ((z-x)/b) ((z-y)/c))))
 
@@ -29,7 +28,7 @@ def exceed2 (x y z a c r : ℝ) : Prop := r*a < y-x ∧ r*c < y-z
 def exceed3 (x y z b c r : ℝ) : Prop := r*b < z-x ∧ r*c < z-y
 
 /-- Inverse-covariance quadratic form for a 2 by 2 covariance. -/
-def qnorm (a b c x y : ℝ) : ℝ :=
+noncomputable def qnorm (a b c x y : ℝ) : ℝ :=
   (c*x^2 - 2*b*x*y + a*y^2)/(a*c-b^2)
 
 def clamp (s : ℝ) : ℝ := max 0 s
@@ -187,6 +186,32 @@ theorem confidence_envelope_valid {Ω : Type*} [MeasurableSpace Ω]
     (hsimple : ν.real {w | p w ≤ alpha-beta} ≤ alpha-beta)
     (hdom : ∀ w ∈ good, p w ≤ envelope w) :
     ν.real {w | boundedPValue beta (envelope w) ≤ alpha} ≤ alpha := by
+  sorry
+
+theorem site_null (h x y z : ℝ) :
+    ThreePoint (h-x) (h-y) (h-z) ↔
+      (x = y ∧ x ≤ z) ∨ (x = z ∧ x ≤ y) ∨ (y = z ∧ y ≤ x) := by
+  sorry
+
+theorem nearest_count (x y z : ℝ) (hx : 0 ≤ x) (hy : x ≤ y) (hz : y ≤ z) :
+    (y-x)^2 * (z+x) ≤ (z-x)^2 * (y+x) := by
+  sorry
+
+theorem forced_mixture (x : ℝ) (h : 1/3 ≤ x) (hu : x ≤ 1) :
+    0 ≤ (3*x-1)/2 ∧ (3*x-1)/2 ≤ 1 ∧
+    (3*x-1)/2 + (1-(3*x-1)/2)/3 = x ∧
+    (1-(3*x-1)/2)/3 = (1-x)/2 := by
+  sorry
+
+theorem mixture_bound {ι : Type*} (s : Finset ι) (w c : ι → ℝ)
+    (p : ℝ) (hw : ∀ i ∈ s, 0 ≤ w i) (hs : ∑ i ∈ s, w i = 1)
+    (hc : ∀ i ∈ s, c i ≤ p) : ∑ i ∈ s, w i * c i ≤ p := by
+  sorry
+
+theorem discrete_valid {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
+    (ν : Measure Ω) [IsProbabilityMeasure ν] (T p : Ω → ℝ)
+    (h : ∀ x, ν.real {y | T x ≤ T y} ≤ p x) (α : ℝ) (ha : 0 ≤ α) :
+    ν.real {x | p x ≤ α} ≤ α := by
   sorry
 
 end UltrametricGaussianChallenge

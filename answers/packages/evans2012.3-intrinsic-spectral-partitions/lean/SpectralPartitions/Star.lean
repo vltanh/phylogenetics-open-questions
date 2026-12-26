@@ -55,6 +55,7 @@ theorem star_probabilities_W (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1/10) :
   · intro j
     fin_cases j <;> norm_num [readMean, readProb, W, Fin.sum_univ_succ] <;> ring
 
+set_option maxHeartbeats 1850000 in
 /-- The source's covariance is derived from the explicit read probabilities. -/
 theorem star_covariance_V (t : ℝ) (e f : Fin 4) :
     covariance (readProb V t) e f =
@@ -62,6 +63,7 @@ theorem star_covariance_V (t : ℝ) (e f : Fin 4) :
   fin_cases e <;> fin_cases f <;>
     norm_num [covariance, readMean, readProb, eigenvalue, V, Fin.sum_univ_succ] <;> ring
 
+set_option maxHeartbeats 1850000 in
 theorem star_covariance_W (t : ℝ) (e f : Fin 4) :
     covariance (readProb W t) e f =
       ∑ k : Fin 3, eigenvalue t k * W e k * W f k := by
@@ -71,14 +73,18 @@ theorem star_covariance_W (t : ℝ) (e f : Fin 4) :
 theorem star_eigen_V (t : ℝ) (e : Fin 4) (k : Fin 3) :
     (∑ f : Fin 4, covariance (readProb V t) e f * V f k) =
       eigenvalue t k * V e k := by
-  fin_cases e <;> fin_cases k <;>
-    norm_num [covariance, readMean, readProb, eigenvalue, V, Fin.sum_univ_succ] <;> ring
+  simp_rw [star_covariance_V, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp_rw [mul_assoc, ← Finset.mul_sum, star_orthonormal_V]
+  simp
 
 theorem star_eigen_W (t : ℝ) (e : Fin 4) (k : Fin 3) :
     (∑ f : Fin 4, covariance (readProb W t) e f * W f k) =
       eigenvalue t k * W e k := by
-  fin_cases e <;> fin_cases k <;>
-    norm_num [covariance, readMean, readProb, eigenvalue, W, Fin.sum_univ_succ] <;> ring
+  simp_rw [star_covariance_W, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp_rw [mul_assoc, ← Finset.mul_sum, star_orthonormal_W]
+  simp
 
 theorem star_simple_spectrum (t : ℝ) (ht : 0 < t) :
     0 < eigenvalue t 0 ∧ eigenvalue t 0 < eigenvalue t 1 ∧

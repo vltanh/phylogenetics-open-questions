@@ -1,4 +1,8 @@
-import SparseConsensus.Ties
+module
+public import SparseConsensus.Ties
+
+public section
+open scoped Classical
 
 namespace SparseConsensus
 
@@ -9,7 +13,7 @@ theorem diagonal_guard (E : Finset Point) (w : Point → ℚ)
       (I + 1, J + 1) ∈ E ∧
         denseScore E w I J + w (I + 1, J + 1) =
           denseScore E w (I + 1) (J + 1) := by
-  simp only [Maximizers, Set.mem_setOf_eq, corner_endpoint,
+  simp only [Maximizers, Set.mem_ofPred_eq, corner_endpoint,
     sparse_dense_value E w hpos, add_comm]
 
 /-- The endpoint-existence up guard is the literal numeric dense guard. -/
@@ -55,13 +59,12 @@ theorem sparse_trace_exists (E : Finset Point) (w : Point → ℚ)
   have aux : ∀ I J, ∃ l, SparseTrace E w I J l := by
     intro I
     induction I using Nat.strong_induction_on with
-    | h I ih =>
+    | ind I ih =>
       intro J
       by_cases hz : rectangleScore E w I J = 0
       · exact ⟨[], SparseTrace.empty hz⟩
       · have hv : 0 < rectangleScore E w I J := by
-          have hn := rectangle_nonneg E w I J
-          linarith
+          exact lt_of_le_of_ne (rectangle_nonneg E w I J) (Ne.symm hz)
         rcases maxList_attains (boxLabels E (endpointScore E w) I J) with hh | ⟨v, hvm, he⟩
         · exact False.elim (hz hh)
         · rcases mem_boxLabels.mp hvm with ⟨p, hp, hb, hval⟩
@@ -103,6 +106,7 @@ theorem sparse_trace_optimal {E : Finset Point} {w : Point → ℚ}
           | nil => exact IsChain.singleton hmem
           | cons q rest =>
               have hqb := ih.1.2 q (by simp)
+              unfold InBox at hqb
               have hb : Before q p := ⟨by omega, by omega⟩
               exact IsChain.extend hmem hb ih.1.1
         · intro q hq

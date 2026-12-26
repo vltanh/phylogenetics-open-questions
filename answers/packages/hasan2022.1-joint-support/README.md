@@ -1,98 +1,55 @@
-# Joint covariance sampling for phylogenetic placement
+# Joint finite-sample distance draws for phylogenetic placement
 
-**Status: Partial.** Question `hasan2022.1` asks for joint parametric resampling of a
-query's distances instead of independent distance draws. This package supplies an
-explicit sampler with exactly the covariance of a finite tree Markov model.
-Empirical support calibration and model estimation remain open.
+The [catalogue question](../../../questions/hasan2022.1.json) asks for a parametric replicate of the full distance vector. The count sampler supplies the requested joint mechanism, including a plug-in construction from a fitted query placement. It covers independent sites within a class and a category drawn once per alignment. The guarantee concerns support under the specified model. It does not infer the placement, check model fit or establish empirical calibration.
 
-For `r` states and `C` classes after conditioning on the query nucleotide, the
-sampler takes **O(C r² N)** arithmetic operations per draw for at most `N` vertices
-per class and `m ≤ N` reference scores. With arbitrary repeated outputs the general
-bound is O(sum_c r² N_c + C r m). It avoids an `m × m` covariance matrix and Cholesky decomposition.
-For `K` supplied categories one can use `C = K r`, including zero-weight classes
-in the preprocessing bound; the implementation skips their factor draws.
-The finite-source proof permits arbitrary stochastic edge matrices, nonbinary
-and non-clock trees, zero transition probabilities, real site scores, and supplied
-mixtures with different topologies, vertex counts, or attachment positions.
+[Paper](docs/paper.pdf) | [Source](docs/paper.tex) | [Verification](VERIFICATION.md) | [Sampler](checks/joint_sampler.py) | [Tests](checks/verify.py) | [Results](checks/results.json)
 
-The key distinction is between covariance and distribution: the sampled vector is
-Gaussian. Its mean/covariance match the stated site-score model; its finite-sample
-sampling distribution is generally different. JC distance correction is available
-as an explicitly first-order linearization.
+## Joint draws
 
-## Exact source-to-factor construction
-
-1. Start with a categorical root law.
-2. Add each child through the actual joint source law
-   `p'(history, child) = p(history) P(parent_state, child)`.
-3. Propagate a centered state vector by `G_child = Pᵀ G_parent + ε`.
-4. For each parent-state/child-state pair, independent innovations have coefficient
-   `sqrt(π_parent[a] P[a,b]) (e_b − P[a,:])`.
-5. Project onto the reference site scores and add the between-class mean component.
-
-The complete covariance factor is proved inductively from the finite nucleotide
-law, without assuming that the desired final covariance is correct. The local
-innovation is applied in O(r²), using row sums, rather than separately summing r²
-vector contributions for every state.
-
-## Mixture scope matters
-
-- **Site classes:** each site draws its own category; all covariance scales by `1/L`.
-- **Alignment classes:** a supplied category is chosen once for the whole alignment;
-  within-category covariance scales by `1/L`, and between-category covariance does
-  not. Query nucleotides still vary independently per site.
-
-The two scopes have separate executable modes and literal finite-product proof
-statements. A two-rate JC example has one-site cross-covariance `1/128` despite
-unshared query-to-reference paths. For three sites it becomes `1/384` in site mode
-and remains `1/128` in alignment mode.
-
-## Run
+Use `--sampler finite` to sample the entire vector of score averages. The sampler propagates counts by category, query nucleotide and parent state. Each child uses fresh random choices conditional on its parent's counts. The siblings inherit dependence from the same parent. Use `--class-scope site` to redraw the category per site or `--class-scope alignment` to fix it once per replicate. The query nucleotide varies across sites in both cases.
 
 ```sh
-python checks/verify.py
-python checks/joint_sampler.py checks/example.json --sites 1000 --replicates 5
-python checks/joint_sampler.py checks/example.json --sites 1000 --class-scope alignment
-python checks/joint_sampler.py checks/example.json --jc-linearization --exact-moments
-python checks/source_audit.py
+python3 checks/joint_sampler.py checks/example.json --sampler finite --sites 1000 --jc-distances
+python3 checks/joint_sampler.py checks/example.json --sampler finite --class-scope alignment
+python3 checks/joint_sampler.py checks/example.json --sampler gaussian --jc-linearization --exact-moments
 ```
 
-The input JSON supplies a parent-before-child tree, reference-node indices and
-finite model categories. Each category supplies a root state distribution and a
-stochastic transition matrix for every edge. Optional category-specific `parents`
-and `references` permit different source trees. Optional `scores` have shape
-`output_reference × query_state × reference_state`; the default is mismatch.
-Weights and entries accept rational strings. The dense exact-moment option is a
-small-instance reference calculation, not the scalable sampling path.
+The finite mode returns exact score fractions as strings. The optional JC distance field contains floating-point distances or `null` at saturation. Keep every replicate in the denominator for unconditional support.
 
-## Paper and formal draft
+The default `gaussian` mode matches the covariance of the score averages in real arithmetic. Its draws can leave the mismatch range. `--jc-linearization` applies a first-order transformation at the model mean. `--exact-moments` computes dense rational one-site moments for small models.
 
-- [Paper](docs/paper.pdf), [LaTeX](docs/paper.tex): eleven numbered results.
-- `lean/JointSupport/`: actual finite laws, source moments, factor induction,
-  mixtures, independent-site products and JC finite-state checks.
-- `lean/palomar/JointSupport/`: independent Challenge, matching Solution,
-  Comparator configuration and formalization metadata.
-- [Submission instructions](SUBMISSION.md): pinned dependencies and review gates.
-- [Status](STATUS.md), [selection/literature audit](SELECTION.md),
-  [verification](VERIFICATION.md).
+## Supplied placement
 
-**Lean is a source-reviewed, uncompiled draft.** No Lean elaboration, kernel check,
-executed axiom audit, Comparator, NanoDa, or external Palomar submission is claimed.
-The formal scope consists of the precise finite-source algebraic statements and
-independent-product identities. The Gaussian/CLT facts, operation counts, model
-estimation, a typed tree fold, padding/reindexing bookkeeping and Python implementation are not claimed
-as extracted or kernel-verified results.
+For a stationary JC model, root the fitted tree at the query and list vertices in parent-before-child order. The root has null parent and null length. Each other length measures substitutions per site. The following JSON illustrates the short input form.
 
-## Prior work and attribution
+```json
+{"parents":[null,0,1,1],"lengths":[null,0.2,0.1,0.3],"references":[2,3]}
+```
 
-Bulmer's 1989 JC covariance, Gil's 2014 covariance work, linear latent-tree moment
-methods, total covariance, and normal linear transformations are established
-mathematics. Aliatimis et al. (2026) already use Gaussian covariance sampling for
-METAL support. The proposed contribution is the explicit sparse construction and
-placement application, not those underlying identities; priority remains
-uncertified. The source question and all these references are identified in the
-paper and SELECTION.md. PARNAS's earlier solution of an operational representative
-count question is also recorded there.
+The adapter rounds exponential fidelities to machine precision and then treats them as rational probabilities. The [general input](checks/example.json) supplies `states`, `parents`, `references` and `classes`. Each class gives a weight, a root distribution and a transition matrix for each child with a null entry for the root. A class can override `parents` and `references`. Use rational strings for exact probabilities. Optional `scores` are indexed by output, query state and reference state. The default is the mismatch indicator.
 
-AI-assisted research and writing: GPT-6 Astra Pro in ChatGPT Work/OpenAI Codex.
-No human has checked this draft line by line.
+## Placement support
+
+Pass a deterministic placement function to `placement_support`. The example below runs from `checks/` and classifies the closer reference. A placement method can instead return any hashable edge or clade label. Specify how ties and saturation affect the decision.
+
+```python
+from random import Random
+from joint_sampler import FiniteSampler, jc_placement, jc_distance, placement_support
+
+model = jc_placement([None, 0, 1, 1], [2, 3], [None, 0.2, 0.1, 0.3])
+def decide(scores):
+    a, b = map(jc_distance, scores)
+    if a is None or b is None:
+        return "saturated"
+    if a == b:
+        return "tie"
+    return "left" if a < b else "right"
+
+print(placement_support(FiniteSampler(model), decide, Random(7), 100, 500))
+```
+
+For a fixed event, the probability of an absolute simulation error at least `ε` is at most `1/(4Bε²)` for `B` independent draws from the model. This bound concerns Monte Carlo error conditional on the placement and kernels.
+
+## Reproduction
+
+Run `python3 checks/verify.py` and `python3 checks/source_audit.py` with PyYAML installed. [Project paths](SUBMISSION.md) describe the pinned verification and [source archive](submission.tar.gz).

@@ -25,3 +25,6 @@ import SupertreeRate.Solution
 #print axioms SupertreeRateChallenge.two_point_error_one
 #print axioms SupertreeRateChallenge.active_locus_information
 #print axioms SupertreeRateChallenge.square_root_information_budget
+#print axioms SupertreeRateChallenge.chain_budget
+#print axioms SupertreeRateChallenge.chain_escape
+#print axioms SupertreeRateChallenge.shell_union

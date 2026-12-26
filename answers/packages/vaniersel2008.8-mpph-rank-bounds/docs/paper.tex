@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\MPPH}{\mathrm{MPPH}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Rank and girth bounds for minimum perfect phylogeny haplotyping}
+\author{Formal Phylogenetics}
+\date{December 3, 2026\quad\textup{(research draft)}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For minimum perfect phylogeny haplotyping we identify the bridges and
+girth of any feasible pairing graph directly from binary heterozygosity
+rows. When there are no bridges, returning any feasible phasing is a
+$4/3$-approximation after removing unused haplotypes. More generally,
+binary girth at least an even $g\ge4$ improves the bound to $g/(g-1)$,
+and a family of even cycles makes this guarantee sharp for arbitrary
+feasible outputs. We also derive explicit $595/594$ inapproximability
+for the unrestricted class with row and column heterozygosity bounds
+three from the known reduction from cubic vertex cover.
+\end{abstract}
+
+\section{Question and prior work}
+
+Van Iersel, Keijsper, Kelk and Stougie ask in Section~5 how well PH and
+MPPH can be approximated and how formal performance guarantees compare
+with integer programming~\cite[p.~311]{shore}. A binary haplotype pair
+resolves a genotype row if its bits agree with each homozygous entry and
+disagree at each heterozygous entry, denoted by $2$. The endpoints may
+coincide. PH minimizes the number of distinct binary haplotypes used to
+resolve all rows. MPPH adds the unrooted four-gamete condition: for every
+two distinct sites, at least one of $00,01,10,11$ is absent from the chosen
+haplotypes. PPH is the feasibility problem without minimization.
+
+The source gives approximation guarantees depending on the column bound
+and establishes APX-hardness of both problems on $(3,3)$-bounded
+inputs~\cite[Section~2, Theorems~1--2, and Section~4]{shore}. A prior
+catalogue draft for question \texttt{vaniersel2008.7} gives a universal
+factor-two algorithm for MPPH by compressing columns before solving
+PPH~\cite{prior}. Ding, Filkov and Gusfield give a polynomial, in fact
+linear-time, feasibility method for unrooted binary PPH with fully
+observed genotypes~\cite[Section~5]{ding}. We use any such feasibility
+method. For an infeasible input it reports failure. For a feasible input
+we choose one resolving pair per row and discard any unused haplotypes.
+Repeating a genotype row does not affect either optimum, so all rows
+are deduplicated before the bounds below are computed.
+
+Brown and Harrower study the real-rank lower bound for PH and the
+full rank of perfect-phylogeny haplotypes after adding a constant
+coordinate~\cite[Section~3, Lemmas~3.1 and~3.3]{brownrank}. They use
+the pairing incidence matrix and its bipartite-component criterion
+in the proof of Lemma~3.2. Their asymptotic exactness results assume
+a random pairing model (Theorems~3.1 and~4.1). We use the same
+factorization over two fields for deterministic bounds. The binary
+factorization makes the bridges and the girth available from the
+genotype matrix itself.
+
+\section{Two rank identities}
+
+Given a deduplicated genotype matrix $G$ with $n$ rows and $m$ sites,
+form $W$ by encoding homozygous $0,1$ as $0,2$, heterozygous $2$ as
+$1$, and appending a column of $2$s. Let $X$ be the $n\times m$ binary
+matrix with a $1$ precisely at each heterozygous entry. Write
+$r=\operatorname{rank}_{\mathbb Q}W$,
+$s=\operatorname{rank}_{\mathbb F_2}X$, and $t$ for the number of
+homozygous rows. The rational and real ranks coincide. A nonzero row
+of $X$ is a \emph{coloop} if it is outside the binary span of the
+other rows. Let $B$ be the number of such rows. A binary circuit is
+a minimally dependent nonempty set of nonzero rows. In characteristic
+two a dependence is a nonempty subset with zero sum.
+
+For one selected perfect phasing of $G$, let $H$ be the union of its
+resolving pairs, and $N=|H|$. The pairing graph has vertex set $H$ and
+one edge per selected pair. A homozygous row yields a loop, and no
+vertex is unused. There are no parallel edges because a pair
+determines its genotype and the rows are distinct. Let $c$ count its
+connected components and $b$ its bipartite connected components.
+Components containing loops are nonbipartite.
+
+\begin{lemma}\label{lem:affine}
+If $H$ is a four-gamete-free set of distinct haplotypes, its binary row
+matrix augmented by a column of ones has full row rank over every field.
+\end{lemma}
+\begin{proof}
+The empty set is immediate. Choose a haplotype $h_0$ and flip each column
+where it has value $1$. With the appended column of ones these flips
+are invertible column operations over every field. For each site let
+its support be the set of haplotypes having value $1$. No support contains
+$h_0$. Two supports that overlap without containment would produce
+all four gametes, including $00$ at $h_0$. Thus the supports are laminar.
+
+For every $h\ne h_0$ let $S_h$ be the smallest support containing it.
+The supports containing $h$ are exactly those containing $S_h$. Two
+haplotypes with the same smallest support would therefore coincide.
+Select one column per $S_h$, and order those supports by nondecreasing
+size, with the corresponding haplotypes in the same order. An entry
+in the selected column of $S_h$ is $1$ at $h'$ precisely when
+$S_{h'}\subseteq S_h$. The resulting square submatrix off the $h_0$ row
+is triangular with diagonal ones. Add the $h_0$ row and the constant
+column to get full row rank.
+\end{proof}
+
+\begin{theorem}\label{thm:rank}
+For every selected perfect phasing,
+\[
+                        r=N-b,\qquad s=N-c.
+\]
+An input nonzero row of $X$ is a coloop exactly when its selected edge
+is a bridge. The binary circuits are exactly the edge sets of simple
+cycles in the pairing graph after removing loops.
+\end{theorem}
+\begin{proof}
+Let $A$ be the edge-by-vertex matrix whose row records the two endpoints
+with weight $1$ each and has weight $2$ at the endpoint of a loop.
+Let $Y$ be the haplotype matrix augmented by ones. Over $\mathbb Q$,
+$W=AY$. Modulo two, $W$ is $X$ with a zero column appended. By
+Lemma~\ref{lem:affine}, right multiplication by $Y$ is injective on
+row vectors over either field. Thus the two ranks are those of $A$
+over the indicated fields, and the binary row dependencies are unchanged.
+
+The kernel of $A$ on vertex labels has equation $z_u+z_v=0$
+for each edge, including $2z_u=0$ at a loop. Over $\mathbb Q$ each
+connected bipartite component contributes one free parameter, via
+alternating signs. A component with an odd cycle or loop forces its
+parameter to zero. Over two elements, every connected component
+contributes one parameter, since values are constant along edges and
+loops impose no equation. This gives the rank identities.
+
+Reducing $A$ modulo two, a set of nonloop edges sums to zero precisely
+when it gives even degree at each vertex. A nonempty even-degree graph
+contains a cycle, and each simple cycle is a minimal such set.
+An edge belongs to some cycle exactly when deleting it does not
+disconnect its component. This gives the two claims.
+\end{proof}
+
+In particular, $r-s$ is the number of nonbipartite components regardless
+of which perfect phasing is chosen. A nonempty instance has
+\[
+               L=\max(r,s+1,t)\ \le\ \OPT.
+\]
+The $r$ bound holds for PH too, by the factorization $W=AY$ without
+assuming perfect phylogeny. For MPPH the extra $s+1$ bound follows from
+$c\ge1$, and each homozygous row forces a distinct haplotype.
+
+\section{Bounds for feasibility outputs}
+
+\begin{corollary}\label{cor:approx}
+Let $g\ge4$ be even. Suppose every even binary circuit of $X$ has at least
+$g$ rows. Every selected perfect phasing satisfies
+\[
+N\le\min\left(r+s,\ 2r-t,\ r+
+  \left\lfloor\frac{r+(g-2)B-t}{g-1}\right\rfloor\right).
+\]
+The condition on even binary circuits is vacuous when there are none.
+When $B=0$, a PPH feasibility solver yields a polynomial-time
+$g/(g-1)$-approximation for MPPH. In particular it yields a
+$4/3$-approximation whenever $B=0$.
+\end{corollary}
+\begin{proof}
+Every bipartite component has at least one edge and two vertices,
+since unused vertices were removed. It contributes at least one to
+$s=N-c$, so $b\le s$. The $t$ vertices forced by homozygous rows
+are distinct and lie outside bipartite components. This gives
+$2b+t\le N=r+b$, proving the first two bounds.
+
+Write $a$ for the number of bipartite components that are trees.
+Each contains at least one bridge, so $a\le B$. Each other bipartite
+component has a cycle and at least $g$ vertices, by
+Theorem~\ref{thm:rank}. Counting vertices gives
+$N\ge 2a+g(b-a)+t$, hence $(g-1)b\le r+(g-2)B-t$.
+If $B=0$, this proves $N\le g r/(g-1)\le g\OPT/(g-1)$.
+Every even cycle has at least four vertices by simplicity, which gives
+the $4/3$ conclusion without an additional girth hypothesis.
+\end{proof}
+
+Gaussian elimination finds $r,s$ and all coloops in polynomial time.
+For example, delete each input row in turn and test whether binary
+rank drops. A certificate of the circuit-length condition can also
+be obtained from a single feasible phasing. Compute girth in its
+loopless pairing graph by deleting each edge and finding a shortest
+path between its endpoints. Theorem~\ref{thm:rank} makes that girth
+independent of the chosen phasing. For bipartite components one can
+round the resulting finite girth up to the next even number, with
+a minimum of four, since only even cycles occur there. If the graph
+has no nonloop cycle, the count of bipartite tree components alone
+gives the upper bound $N\le r+B$.
+
+The bound for any found output is also certified by its actual size:
+$L\le\OPT\le N$ for every nonempty feasible input. For exact MPPH
+optimization the certificate can supply an incumbent and a valid
+lower bound, and it proves optimality when the two agree. Brown and
+Harrower's integer programs in~\cite{brownip} solve PH, whose feasible
+sets are different. Comparing solver runtimes requires an explicit benchmark under a common
+objective. The certificates here concern objective values.
+
+\begin{proposition}\label{prop:sharp}
+For each even $g\ge 4$ and integer $q\ge1$, there is a feasible genotype
+matrix with $B=0$, binary girth $g$, $r=s=(g-1)q$, and optimum
+$(g-1)q+1$. It has a selected perfect phasing with $gq$ haplotypes.
+The ratio of these two sizes tends to $g/(g-1)$ with $q$.
+\end{proposition}
+\begin{proof}
+Use $q$ disjoint blocks of $g$ columns. In each block choose vectors
+$v_1,\ldots,v_g$. One coordinate is $1$ exactly on the odd-indexed
+vectors. Each of the other $g-1$ coordinates is a singleton at its
+own vector among $v_2,\ldots,v_g$. Outside the block all entries are
+zero. Use the $g$ genotypes resolved by consecutive pairs on the
+cycle $v_1v_2\cdots v_gv_1$. Every vector is nonzero and is distinct
+from all other vectors. Column supports are laminar within a block
+and disjoint across blocks, so the $gq$ vectors form a perfect phasing.
+Its pairing graph is exactly $q$ disjoint $g$-cycles. The ranks,
+absence of coloops and girth follow from Theorem~\ref{thm:rank}.
+
+In each block flip the first coordinate of its chosen endpoints.
+Every cycle edge disagrees at that coordinate, so its genotype is
+unchanged. The first support is now the even vectors, and all other
+supports in the block are still singletons. Nonzero supports of
+distinct blocks are still disjoint, which proves the four-gamete
+condition. Each $v_1$ becomes the all-zero vector and all other
+vectors remain distinct across the blocks. This gives $(g-1)q+1$
+haplotypes, optimal by the lower bound $s+1$.
+\end{proof}
+
+\section{A numerical hardness bound on $(3,3)$ instances}
+
+The reduction in Bafna, Gusfield, Hannenhalli and Yooseph
+\cite[Section~4]{bafna} and van Iersel et al.\ \cite[Theorem~1]{shore}
+has an exact additive cost shift from vertex cover to MPPH. We
+restate it to specify the solution conversion needed for an
+approximation lower bound.
+
+\begin{proposition}\label{prop:cover}
+For a simple graph $T=(V,E)$, put $v=|V|$, $e=|E|$ and let $\tau(T)$
+be its minimum vertex-cover size. There is a genotype matrix $G_T$
+with $\MPPH(G_T)=v+e+\tau(T)$. From any perfect explanation of size
+$N$ one can obtain a vertex cover of size at most $N-v-e$.
+If $T$ has maximum degree three then $G_T$ is $(3,3)$-bounded.
+\end{proposition}
+\begin{proof}
+Use columns $a_u,b_u$ for each $u\in V$ and $c_f$ for each $f\in E$.
+One homozygous genotype per vertex forces the haplotype with $1$s
+exactly at $a_u,b_u$. An edge $f=uw$ gives one genotype with three
+$2$s at $a_u,a_w,c_f$ and zeros elsewhere. Thus every row has at most
+three 2s, and each column $a_u$ has at most $\deg(u)$ 2s. The other
+columns have at most one.
+
+Select a pair for each edge row. Its endpoint with $c_f=1$ is private
+to that row. Project these two endpoints and the two relevant forced
+vertex haplotypes to $a_u,a_w$. If the first two projections were
+$00$ and $11$, the latter two would supply $10$ and $01$, which is
+forbidden. Thus the $c_f=0$ endpoint is a singleton supported at
+$a_u$ or $a_w$. These selected singletons give a vertex cover and
+are disjoint from the $v$ forced and $e$ private haplotypes.
+
+Conversely, for each edge select an incident vertex $u$ in a given
+cover, and pair its singleton $a_u$ with the haplotype supported
+on $a_w,c_f$ for its other endpoint $w$. Include all forced
+haplotypes. The supports of distinct $a$ columns are disjoint,
+and each $b$ or $c$ column is a singleton contained in an $a$
+support. These laminar supports produce no four gametes. The
+construction uses at most $v+e$ plus the size of the cover.
+\end{proof}
+
+\begin{corollary}\label{cor:hard}
+It is NP-hard to achieve a $595/594$ approximation to MPPH even on
+feasible $(3,3)$-bounded inputs.
+\end{corollary}
+\begin{proof}
+Chleb\'ik and Chleb\'ikov\'a prove hardness of a $100/99$
+approximation for vertex cover on $3$-regular graphs
+\cite[Corollary~18]{cc}. Such a graph has $e=3v/2$ and
+$\tau\ge e/3=v/2$, giving $v+e\le5\tau$.
+If an MPPH algorithm returns a solution within $1+\epsilon$ of optimum,
+Proposition~\ref{prop:cover} gives a cover of size at most
+\[
+(1+\epsilon)(v+e+\tau)-(v+e)\le(1+6\epsilon)\tau .
+\]
+Set $\epsilon=1/594$ to obtain a $100/99$ approximation.
+Every constructed MPPH matrix is feasible by taking all vertices
+as a cover.
+\end{proof}
+
+The hardness result applies to general $(3,3)$-bounded MPPH. Its
+edge rows are coloops because each uses its own heterozygous marker
+$c_f$, putting the hardness instances outside the bridge-free class.
+Proposition~\ref{prop:sharp} limits the guarantee for arbitrary feasible
+outputs. Improving it requires selecting particular phases. The optimal approximation thresholds for PH and
+MPPH and the practical comparison with ILP remain open.
+
+\paragraph{Credits.}
+The questions are due to Leo van Iersel, Judith Keijsper, Steven Kelk,
+and Leen Stougie. The preceding sources provide the rank, feasibility,
+and hardness ingredients identified above. The-Anh Vu-Le directed the
+catalogue research. OpenAI Codex developed the two-field argument,
+girth bounds and sharp examples and prepared the draft and checks.
+Lean compilation and Comparator checking are deferred.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{shore} L. van Iersel, J. Keijsper, S. Kelk, and L. Stougie.
+Shorelines of islands of tractability: Algorithms for parsimony and
+minimum perfect phylogeny haplotyping problems.
+\emph{IEEE/ACM TCBB} 5(2):301--312, 2008.
+\href{https://doi.org/10.1109/TCBB.2007.70232}{doi:10.1109/TCBB.2007.70232}.
+\bibitem{prior} Formal Phylogenetics.
+A universal two-approximation and cubic kernel for MPPH.
+Catalogue draft \texttt{vaniersel2008.7}, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/451}{PR \#451}.
+\bibitem{ding} Z. Ding, V. Filkov, and D. Gusfield.
+A linear-time algorithm for the perfect phylogeny haplotyping problem.
+\emph{J. Comput. Biol.} 13(2):522--553, 2006.
+\href{https://doi.org/10.1089/cmb.2006.13.522}{doi:10.1089/cmb.2006.13.522}.
+\bibitem{brownrank} D. G. Brown and I. M. Harrower.
+Toward an algebraic understanding of haplotype inference by pure parsimony.
+\emph{Comput. Syst. Bioinform. Conf.}, pp. 211--222, 2006.
+\href{https://pubmed.ncbi.nlm.nih.gov/17369639/}{PMID 17369639}.
+\bibitem{brownip} D. G. Brown and I. M. Harrower.
+Integer programming approaches to haplotype inference by pure parsimony.
+\emph{IEEE/ACM TCBB} 3(2):141--154, 2006.
+\href{https://doi.org/10.1109/TCBB.2006.24}{doi:10.1109/TCBB.2006.24}.
+\bibitem{bafna} V. Bafna, D. Gusfield, S. Hannenhalli, and S. Yooseph.
+A note on efficient computation of haplotypes via perfect phylogeny.
+\emph{J. Comput. Biol.} 11(5):858--866, 2004.
+\href{https://doi.org/10.1089/cmb.2004.11.858}{doi:10.1089/cmb.2004.11.858}.
+\bibitem{cc} M. Chleb\'ik and J. Chleb\'ikov\'a.
+Complexity of approximating bounded variants of optimization problems.
+\emph{Theoret. Comput. Sci.} 354(3):320--338, 2006.
+\href{https://doi.org/10.1016/j.tcs.2005.11.029}{doi:10.1016/j.tcs.2005.11.029}.
+\end{thebibliography}
+\end{document}

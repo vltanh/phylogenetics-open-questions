@@ -114,6 +114,9 @@ def verify():
                 assert displays(tree, (a, b, anchor)) == (rank[a] < rank[b])
             for t in permutations(range(anchor), 3):
                 i, j, k = t
+                queries = [(i, j, anchor), (j, i, anchor), (j, k, anchor), (i, j, k), (k, i, j)]
+                weighted = sum(w * displays(tree, q) for q, w in zip(queries, [2, 3, 2, 2, 3]))
+                assert weighted + int(not between(rank, t)) <= 6
                 if len({rank[i], rank[j], rank[k]}) != 3:
                     continue
                 first = int(displays(tree, (i, j, k)))
@@ -161,7 +164,7 @@ def verify():
             exact_pairs += 1
     report.update({"constraint_families": 4096, "satisfiable_families": yes,
                    "exact_two_tree_witnesses": exact_pairs, "arithmetic": "exact integers and fractions",
-                   "verification_boundary": "finite witness and local-inequality checks; no Lean compilation or LP claim"})
+                   "verification_boundary": "finite witness checks and local inequalities including tied depths"})
     print(json.dumps(report, indent=2))
     Path(__file__).with_name("results.json").write_text(json.dumps(report, indent=2) + "\n")
 

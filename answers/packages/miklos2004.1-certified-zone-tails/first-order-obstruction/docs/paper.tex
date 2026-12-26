@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Prob}{\mathbb P}
+\title{A first-order state bound for the reversible Long Indel model}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Mikl\'os, Lunter and Holmes asked for a single-character pair HMM
+approximation to Long Indel that permits quadratic-time alignment.
+For an admissible elementary deletion law, we prove that every
+fixed-state single-character model incurs a joint probability error
+of order at least the branch time on some bounded-length pair as
+that time tends to zero. The witness concerns pairs with an empty
+descendant, so it is independent of substitution and alignment
+ambiguities. More generally, for elementary rates that are a
+positive mixture of geometric sequences, the rank of the
+first-order empty-descendant probabilities is the size of the
+support of the mixing measure.
+\end{abstract}
+
+\section{The source model and the empty-descendant slice}
+
+The original paper's Discussion \cite[p.~537]{mlh} asks whether
+the arbitrary-emission pair HMM can be approximated by a
+single-character pair HMM, giving quadratic time. Its general
+reversible model has length-indexed elementary deletion rates
+\(\mu_k\), \(k\ge1\). Under the embedded-window boundary convention
+on p.~532, a deletion of all \(n\ge1\) letters of the observed
+sequence has rate
+\[
+ \delta_n=\sum_{k\ge n}(k-n+1)\mu_k.                 \tag{1}
+\]
+Indeed for an elementary interval of length \(k\) there are
+\(k-n+1\) placements that cover the window. This is the
+double-tail expression preceding Eq.~(11) of \cite{mlh},
+before geometrically distributed elementary events are substituted.
+The deletion rate when an interval reaches one observed end is
+the corresponding single tail. Equation~(12) defines the reverse
+insertion rates, using the multiplier \(\gamma^k\) for \(k\)
+inserted letters and their equilibrium letter probabilities. The
+stationary ancestral length law is \((1-\gamma)\gamma^n\),
+\(0<\gamma<1\), as in the joint pair likelihood in Eq.~(17).
+
+Assume the elementary rates are nonnegative with
+\(\sum_{k\ge1} k\mu_k<\infty\), so the boundary rates are finite.
+Write \(A\) for the stationary ancestral word and \(B_t\) for
+its descendant at time \(t\). We use the joint slice
+\[
+ F_t(n)=\Prob(|A|=n,\ B_t=\varnothing),\qquad n\ge1.
+\]
+For every fixed \(n\ge1\), its first-order term is
+\[
+ \lim_{t\downarrow0} F_t(n)/t
+   =g(n)=(1-\gamma)\gamma^n\delta_n.                 \tag{2}
+\]
+From any fixed nonempty word, a whole-window deletion is the only
+single jump to the empty word. The exit rate at each finite word
+is finite. Conditional on the first jump, the next word has a
+fixed jump-chain law, and the probability of a second jump
+within time \(t\) after that jump tends to zero by bounded
+convergence. The first jump has probability \(O(t)\).
+Hence two or more jumps contribute \(o(t)\). There are only
+finitely many possible words of a fixed length, so averaging over
+the stationary letters gives (2). Substitution rates can be
+arbitrary finite per-letter rates and do not enter (2).
+
+For completeness, the chain with the indicated rates is
+nonexplosive. From length \(n\ge1\), the sum of deletion rates
+is \(\sum_k(n+k-1)\mu_k=O(n+1)\), by counting all placements
+that intersect the window. The total insertion rate and expected
+instantaneous number of inserted letters are \(O(n+1)\):
+there are \(O(n+1)\) positions and each rate or boundary tail
+is multiplied by the exponential factor \(\gamma^k\).
+The same bounds hold at zero length using (1) and Eq.~(12).
+The clock rate including substitutions is \(O(n+1)\).
+Stopping at a finite number of jumps and applying the drift
+inequality to \(1+n\) bounds its expected stopped value by
+\((1+n_0)e^{Ct}\). The expected stopped jump count up to any
+fixed time is then bounded uniformly in the stopping count.
+Letting the stopping count increase proves nonexplosion.
+
+\section{A finite-state condition}
+
+For a sequence \(f\) indexed by \(n\ge1\), let
+\(H_m(f)=(f(i+j+1))_{0\le i,j<m}\).
+By a single-character pair machine we mean a finite-state
+machine with at most one emitted letter per tape at each step.
+It can have silent moves, such as start and end operations.
+A probabilistic pair HMM is a special case. All transition weights
+and emission laws may depend on \(t\), but the number of states
+is bounded independently of \(t\) and input lengths.
+
+\begin{lemma}[Deletion-only rank]\label{lem:rank}
+For a proper single-character pair HMM with \(S\) states, the
+joint slice \(\widehat F(n)=\Prob(|A|=n,\ B=\varnothing)\)
+satisfies \(\operatorname{rank} H_m(\widehat F)\le S\) for all \(m\).
+The same holds for any weighted realization of that slice by the
+finite matrix product in the proof.
+\end{lemma}
+\begin{proof}
+Remove all transitions emitting on the second tape and sum the
+remaining transition weights over possible first-tape letters.
+An emitting step then contributes one unit of length. Eliminate
+silent transitions by their closure. For a probabilistic model,
+discard states inaccessible from the initial vector or unable
+to reach termination on this slice. The remaining silent
+submatrix is transient: its weights are substochastic, and
+from every remaining state there is a finite positive-weight
+path that leaves the silent transitions or terminates.
+Thus its closure is finite. Absorb the closure before the first
+emitting step and after each emitting step into the vector and
+matrix weights. The resulting length law is
+\(\widehat F(n)=a^\top D^n b\) with \(D\) of size at most \(S\).
+The Hankel matrix is the product with rows \(a^\top D^i\) and
+columns \(D^{j+1}b\), giving the claimed rank bound
+\cite{cp}.
+\end{proof}
+
+\section{Moment rank of the boundary rate}
+
+Suppose the elementary rates have a geometric-mixture representation
+\[
+ \mu_k=\int_{[0,1)}x^{k-1}\,d\nu(x),\qquad
+ \int_{[0,1)}(1-x)^{-2}\,d\nu(x)<\infty
+\]
+for a finite positive measure \(\nu\). These assumptions ensure
+\(\sum_k k\mu_k<\infty\). By summing the positive geometric series,
+\[
+ \delta_n=\int_{[0,1)}x^{n-1}\,(1-x)^{-2}\,d\nu(x).             \tag{3}
+\]
+
+\begin{theorem}[Rank of the derivative]\label{thm:moment}
+For this model the rank of \(H_m(g)\) is
+\(\min(m,|\operatorname{supp}\nu|)\), where infinite support
+gives rank \(m\) for every \(m\).
+\end{theorem}
+\begin{proof}
+For any \(z\in\mathbb R^m\), (2)--(3) yield
+\[
+ z^\top H_m(g)z
+ =(1-\gamma)\gamma\int_{[0,1)}
+   \left(\sum_{i=0}^{m-1}z_i(\gamma x)^i\right)^2
+     (1-x)^{-2}\,d\nu(x).
+\]
+A vector is in the kernel exactly when the polynomial in the
+integrand vanishes on the support. A nonzero polynomial of degree
+less than \(m\) cannot vanish on \(m\) distinct points. If the
+support has fewer than \(m\) points, the evaluations at those
+points are independent by polynomial interpolation. These facts
+give the rank formula.
+\end{proof}
+
+\section{A uniform short-time witness at fixed state count}
+
+\begin{theorem}[First-order lower bound]\label{thm:obstruction}
+Fix \(S\ge1\). Suppose \(G=H_m(g)\) has rank greater
+than \(S\), and let \(\eta>0\) be its \((S+1)\)-st largest
+singular value. There is \(t_0>0\), depending only on the
+target, \(m\) and \(S\), such that for all \(0<t<t_0\) and
+all single-character pair HMMs with at most \(S\) states,
+\[
+ \max_{1\le n\le 2m-1}|\widehat F_t(n)-F_t(n)|
+       \ \ge\ \frac{\eta}{2m}\,t .                 \tag{4}
+\]
+Its joint sequence-pair law is at least \(\eta t/(2m)\) away
+in total variation at these times. When \(\nu\) has infinite
+support we may take \(m=S+1\), and no bounded-state family is
+first-order accurate at every fixed ancestral length.
+\end{theorem}
+\begin{proof}
+The finite matrix \(H_m(F_t)/t\) converges to \(G\) in
+operator norm by (2). For small \(t>0\) it differs from \(G\)
+by at most \(\eta/2\). By Lemma~\ref{lem:rank}, the kernel of
+\(H_m(\widehat F_t)\) has dimension at least \(m-S\).
+It intersects the \((S+1)\)-dimensional space of leading right
+singular vectors of \(G\), so choose a unit vector \(z\) in
+the intersection. Then \(\|Gz\|_2\ge\eta\); the operator
+norm of the difference of the unscaled matrices is therefore
+at least \(\eta t/2\). It is at most the Frobenius norm, which
+is at most \(m\) times the largest absolute entry difference.
+This yields (4). Each of those scalar probabilities refers to
+an event in the joint sequence-pair space, so total variation
+is at least the left-hand side.
+\end{proof}
+
+\begin{corollary}[Nonrational elementary rate laws]
+If the generating function \(\sum_{n\ge1}\mu_n z^{n-1}\)
+is nonrational, then for every fixed state bound \(S\) there
+exists a finite ancestral-length witness set satisfying (4).
+\end{corollary}
+\begin{proof}
+Equation (1) implies
+\(\mu_n=\delta_n-2\delta_{n+1}+\delta_{n+2}\). If the generating
+function of \(\delta_n\) were rational, the same would hold for
+these finite differences. The rescaling in (2) preserves
+rationality, so the generating function of \(g\) is nonrational.
+By the finite-rank characterization of a unary formal power
+series \cite{cp}, the infinite Hankel matrix of \(g\) has infinite
+rank. In particular some finite leading square has rank greater
+than \(S\), since it contains any prescribed finite minor if
+chosen large enough. Theorem~\ref{thm:obstruction} now applies.
+\end{proof}
+
+\begin{corollary}[An explicit heavy-tailed example]\label{cor:hilbert}
+For any fixed \(0<\gamma<1\), the elementary deletion rates
+\(\mu_k=2/[k(k+1)(k+2)]\) give \(\delta_n=1/n\).
+Then \(G_{ij}=(1-\gamma)\gamma^{i+j+1}/(i+j+1)\), and an
+explicit positive replacement for \(\eta/(2m)\) in (4) is
+\[
+ \frac{\det G}{2m\,(\operatorname{tr}G)^{m-1}},\quad
+ \det G=(1-\gamma)^m\gamma^{m^2}
+       \frac{\prod_{0\le i<j<m}(j-i)^2}
+            {\prod_{0\le i,j<m}(i+j+1)} .
+\]
+\end{corollary}
+\begin{proof}
+Take \(d\nu(x)=(1-x)^2\,dx\). The elementary rate integral
+gives \(2/[k(k+1)(k+2)]\), and (3) gives \(1/n\).
+Take \(m=S+1\) in (4) so that \(\eta\) is the least
+eigenvalue. The resulting \(G\) is a scalar times a diagonal rescaling of
+the Hilbert matrix. Its determinant follows from the Cauchy
+determinant formula and positivity follows from
+Theorem~\ref{thm:moment}. Each of its eigenvalues is bounded by
+its trace. Consequently its least eigenvalue is at least its
+determinant divided by the trace to the power \(m-1\).
+\end{proof}
+
+\section{Relation to existing approximations}
+
+A fixed-state pair HMM calculates its own likelihood in
+\(O((|A|+1)(|B|+1))\) operations at fixed model parameters:
+each emission advances one or both coordinates by one and there
+are only a fixed number of state transitions per grid cell.
+The lower bound concerns short-time approximation error in the
+joint law. Approximations with first-order error or with state
+counts growing with the required accuracy remain possible.
+A conditional transducer that composes with the stationary
+ancestral prior to give a fixed-state joint machine is covered.
+An arbitrary length-dependent normalization can fall outside
+that representation.
+
+Knudsen and Miyamoto \cite{km} gave an early geometric-event pair
+HMM. De Maio \cite[pp.~239, 243--244 and Computational Demand]{dm}
+uses geometric elementary event lengths and fits geometric
+cumulative runs, with quadratic unbanded inference. Holmes
+\cite[Materials and Methods, Fig.~2 and Discussion]{h} gives
+another three-state geometric-event approximation and recovers
+the exact TKF91 case. The trajectory-likelihood code associated
+with those papers compares such approximations and the original
+finite-trajectory method \cite{ihh}. Those published approaches
+do not give a first-order guarantee for arbitrary elementary
+rates. Rivas and Eddy \cite[Fig.~1]{re} show that geometric
+elementary lengths need not give a geometric finite-time gap
+law. Their obstruction to an affine gap law is distinct from a
+rank lower bound over every fixed finite number of states.
+The certified chop-zone draft \cite{zone} obtains bounds by
+choosing a finite cap and computing with the retained entries.
+Equation (4) gives a lower bound even when the fixed-state
+parameters depend on time.
+
+\section*{Attribution}
+Istv\'an Mikl\'os, Gerton Lunter and Ian Holmes posed the
+approximation question and supplied the model and rates. The-Anh
+Vu-Le directed this research for Formal Phylogenetics. OpenAI
+Codex derived the lower bound and prepared the manuscript, exact
+checks and draft Lean. Lean and Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{mlh} I. Mikl\'os, G. Lunter, and I. Holmes.
+A Long Indel model for evolutionary sequence alignment.
+\emph{Mol. Biol. Evol.} 21 (2004), 529--540.
+\href{https://doi.org/10.1093/molbev/msh043}{doi:10.1093/molbev/msh043}.
+\bibitem{cp} J. W. Carlyle and A. Paz.
+Realizations by stochastic finite automata.
+\emph{J. Comput. Syst. Sci.} 5 (1971), 26--40.
+\href{https://doi.org/10.1016/S0022-0000(71)80005-3}{doi:10.1016/S0022-0000(71)80005-3}.
+\bibitem{km} B. Knudsen and M. M. Miyamoto.
+Sequence alignments and pair hidden Markov models using evolutionary history.
+\emph{J. Mol. Biol.} 333 (2003), 453--460.
+\href{https://doi.org/10.1016/j.jmb.2003.08.015}{doi:10.1016/j.jmb.2003.08.015}.
+\bibitem{dm} N. De Maio.
+The cumulative indel model: fast and accurate statistical evolutionary alignment.
+\emph{Syst. Biol.} 70 (2021), 236--257.
+\href{https://doi.org/10.1093/sysbio/syaa050}{doi:10.1093/sysbio/syaa050}.
+\bibitem{h} I. Holmes.
+A model of indel evolution by finite-state, continuous-time machines.
+\emph{Genetics} 216 (2020), 1187--1204.
+\href{https://doi.org/10.1534/genetics.120.303630}{doi:10.1534/genetics.120.303630}.
+\bibitem{ihh} I. Holmes. Trajectory likelihood,
+\href{https://github.com/ihh/trajectory-likelihood/tree/ec1528ed1f4b4e98924c9283dd9a10da90a2978d}{source repository, pinned revision}.
+\bibitem{re} E. Rivas and S. R. Eddy.
+Parameterizing sequence alignment with an explicit evolutionary model.
+\emph{BMC Bioinformatics} 16 (2015), 406.
+\href{https://doi.org/10.1186/s12859-015-0832-5}{doi:10.1186/s12859-015-0832-5}.
+\bibitem{zone} Formal Phylogenetics.
+Certify finite-state chop-zone inference.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1250}{Draft PR \#1250}.
+\end{thebibliography}
+\end{document}

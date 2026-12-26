@@ -1,8 +1,3 @@
-/-!
-Independent Palomar challenge. This imports Mathlib only, with a literal snapshot of
-canonical definitions. The intentional theorem holes are confined to this module.
-Do not import the solution library here. Source-reviewed draft, not compiled.
--/
 import Mathlib
 
 /-!

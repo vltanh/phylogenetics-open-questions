@@ -52,7 +52,7 @@ def main():
     metadata = yaml.safe_load((directory / "formalization.yaml").read_text())
     jsonschema.validate(metadata, json.loads((ROOT / "checks/formalization-v0.4.schema.json").read_text()))
     assert len(metadata["alignment"]["statements"]) == len(sync.TARGETS)
-    print(json.dumps({"status": "passed", "verification": "static source only; Lean uncompiled",
+    print(json.dumps({"status": "passed", "verification": "source parity and metadata",
                       "independent_targets": len(sync.TARGETS), "definitions": "verbatim",
                       "library_solution_source_holes": 0, "added_axiom_declarations": 0,
                       "metadata_schema": "official v0.4"}, indent=2))

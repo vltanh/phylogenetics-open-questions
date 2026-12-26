@@ -20,10 +20,9 @@ def pairLossSet {m : ℕ} (g : Gall m) (r : Ranking m) (V : Finset (Fin m)) : �
 
 theorem sorted_pair_unique {m : ℕ} {a b c d : Fin m} (hab : a < b) (hcd : c < d)
     (h : ({a,b} : Finset (Fin m)) = {c,d}) : a = c ∧ b = d := by
-  have ha : a = c ∨ a = d := by simpa using h ▸ (show a ∈ ({a,b} : Finset (Fin m)) by simp)
-  have hb : b = c ∨ b = d := by simpa using h ▸ (show b ∈ ({a,b} : Finset (Fin m)) by simp)
-  rcases ha with ha | ha <;> rcases hb with hb | hb <;> subst_vars <;> simp_all
-  all_goals omega
+  have ha : a = c ∨ a = d := by simpa using (show a ∈ ({c,d} : Finset (Fin m)) from h ▸ (show a ∈ ({a,b} : Finset (Fin m)) by simp))
+  have hb : b = c ∨ b = d := by simpa using (show b ∈ ({c,d} : Finset (Fin m)) from h ▸ (show b ∈ ({a,b} : Finset (Fin m)) by simp))
+  omega
 
 theorem pairLossSet_pair {m : ℕ} (g : Gall m) (r : Ranking m) (a b : Fin m) (hab : a < b) :
     pairLossSet g r {a,b} =
@@ -51,8 +50,8 @@ def quartetLoss {m K : ℕ} (g : Gall m) (r : Ranking m)
   (if H.card = 1 then if O.card = 0 then if V.card = 3 then
     loss (middleSet g.variable V) (middleSet (fun x => (r.rank x).val) V) else 0 else 0 else 0) +
   (if H.card = 0 then if O.card = 1 then if V.card = 3 then
-    loss (splitSet (fun x => (g.rank x).val) (insert 0 (variableSet V)))
-      (splitSet (inputRank r) (insert 0 (variableSet V))) else 0 else 0 else 0) +
+    loss (splitSet (fun x => (g.rank x).val) (insert (⟨0, Nat.zero_lt_succ m⟩ : Fin (m + 1)) (variableSet V)))
+      (splitSet (inputRank r) (insert (⟨0, Nat.zero_lt_succ m⟩ : Fin (m + 1)) (variableSet V))) else 0 else 0 else 0) +
   (if H.card = 0 then if O.card = 0 then if V.card = 4 then
     loss (splitSet g.variable V) (splitSet (fun x => (r.rank x).val) V) else 0 else 0 else 0)
 
@@ -146,7 +145,8 @@ def rawScore {m : ℕ} (K : ℕ) (g : Gall m) (profile : List (Ranking m)) : ℕ
 
 theorem rawScore_eq_fullScore {m : ℕ} (K : ℕ) (g : Gall m) (profile : List (Ranking m)) :
     rawScore K g profile = fullScore K g profile := by
-  simp [rawScore, fullScore, rawDistance_eq_fullDistance]
+  have h : rawDistance K g = fullDistance K g := funext (rawDistance_eq_fullDistance K g)
+  simp [rawScore, fullScore, h]
 
 theorem taxon_quartet_reduction {m : ℕ} (profile : List (Ranking m)) (B : ℕ) :
     (∃ g : Gall m, rawScore (cloneSize m profile.length) g profile ≤

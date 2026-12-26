@@ -1,12 +1,8 @@
-# Draft submission for ebert2026-constraints.2
+# Local verification artifacts
 
-The package includes TeX/PDF, an executable rooted tree construction
-and closure solver, binary realization and forced-comparison
-reductions, exact synthetic checks, and pinned standalone Lean and
-Palomar source. Patricia A. Ebert and Marc Hellmuth posed the
-restricted network question. The-Anh Vu-Le directed the research.
-OpenAI Codex assisted with the characterization, reductions,
-implementation and draft Lean.
+* [TeX manuscript](docs/paper.tex) and [PDF](docs/paper.pdf)
+* [Proof map](docs/FORMALIZATION.md) and [source crosswalk](docs/RESEARCH.md)
+* [Standalone Lean sources](RestrictedLCA-source.tar.gz)
+* [Complete archive](submission.zip), [SHA-256](submission.zip.sha256) and [manifest](MANIFEST.json)
 
-Four Solution proofs are unfinished. The Challenge interfaces match.
-Lean and Comparator compilation were deferred.
+The standalone archive has its Lake project in `RestrictedLCA/lean` and its manuscript and proof map in `RestrictedLCA/docs`. The project includes the [Comparator configuration](lean/palomar/RestrictedLCA/comparator.json) and [formalization metadata](lean/palomar/RestrictedLCA/formalization.yaml). Run the [library checks](lean/README.md) and [executable checks](README.md) before rebuilding the local archives with `python -B checks/build_submission.py`. The packager checks matching theorem signatures and verifies the archived payload hashes.

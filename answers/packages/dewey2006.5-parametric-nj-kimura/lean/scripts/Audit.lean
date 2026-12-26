@@ -1,0 +1,10 @@
+import ParametricKimura.Solution
+
+#print axioms ParametricKimura.uniquely_exposed_tuple
+#print axioms ParametricKimura.score_line_constant
+#print axioms ParametricKimura.shared_lex_exposes
+#print axioms ParametricKimura.restricted_vertex_test
+#print axioms ParametricKimura.kimura_log_products
+#print axioms ParametricKimura.product_comparison
+#print axioms ParametricKimura.log_series_interval
+#print axioms ParametricKimura.multiplicative_reduction

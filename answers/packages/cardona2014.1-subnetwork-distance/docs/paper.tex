@@ -1,0 +1,67 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Computing the subnetwork distance with bounded hybrid indegree}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A parent with a uniquely coloured child of indegree at most $t$ belongs, after colour refinement, to a class of size at most $t$. We use this observation to compute the published subnetwork distance $\sigma$ in polynomial time whenever every internal vertex has at least one child of bounded indegree. This includes every tree-sibling time-consistent network of bounded hybrid indegree, with arbitrary tree outdegree. For the tree-child case we give a direct implementation using a canonical pair consisting of a taxon and a path length.
+\end{abstract}
+\section{The distance and the question}
+Cardona, Llabr\'es, Rossell\'o and Valiente ask for a polynomially computable and biologically meaningful metric on tree-sibling time-consistent (TSTC) networks when only hybrid indegree is bounded \cite[Sec.~4, p.~5]{question}. A network in their sense is a finite rooted simple directed acyclic graph (DAG). Its sinks carry distinct taxon labels. The other vertices of indegree at most one have no unary branching, and each hybrid vertex has one child of tree type. Each hybrid has a sibling of tree type, and there exists a time assignment constant across arcs entering hybrids and increasing across arcs entering tree vertices. Times serve as a feasibility condition. Isomorphisms preserve the arcs and the leaf labels.
+
+For a vertex $u$, let $D[u]$ be the subgraph induced by $u$ and all vertices reachable from $u$, with its original arc directions and leaf labels. All outgoing arcs of its vertices stay inside $D[u]$. In particular it gains no new sinks. Keep every vertex, including vertices that become unary. Write $\Sigma(D)$ for the multiset of label-preserving isomorphism classes of these rooted graphs, one occurrence per vertex. Our distance is the published quantity
+\[
+ \sigma(D,E)=\tfrac12\sum_C |\Sigma(D)(C)-\Sigma(E)(C)|.
+\]
+It counts, with multiplicity, the discrepancy between the complete descendant histories at branching and reticulation vertices. Definitions 6--7, Theorem 3 and Corollary 4 of \cite[p.~637]{metric} give the definition and metric property. For completeness, the triangle inequality is coordinatewise. If the inventories agree, each full network occurs as a descendant graph in the other. They thus have equal orders and either full-size occurrence yields an isomorphism. Label-preserving isomorphism also preserves the whole inventory.
+
+\section{A one-sided degree condition}
+Fix an integer $t\ge1$. Say $D$ satisfies the child condition at $t$ if every nonsink $u$ has a child $v$ with $\deg^-_D(v)\le t$. For application to isomorphism we allow any finite sink-labelled simple DAG with distinct sink labels. The smallest such $t\ge1$ is computed by scanning the child lists after the indegrees have been counted. This condition can hold for graphs with arbitrarily large degrees in both directions.
+\begin{lemma}\label{lem:split}
+A sink-labelled DAG satisfying the child condition at $t$ is $t$-CR-bounded in the sense of Definition 17 of \cite{neuen}.
+\end{lemma}
+\begin{proof}
+Colour each sink by its label, with a disjoint common initial colour for the other vertices. On each underlying undirected edge use ordered arc colours for its two directions to record the original orientation. These data preserve exactly the isomorphisms of the input.
+Alternate stable colour refinement and the individualization of all classes of size at most $t$, as in that definition. Suppose the child $v$ of $u$ has a singleton colour. In the next refinement, every vertex with the same refined colour as $u$ must have an arc into the same uniquely coloured $v$. The colour class of $u$ is contained in the set of parents of $v$. If $\deg^-(v)\le t$, the splitting step therefore individualizes $u$. Singleton classes stay singletons. Starting at any vertex, choose an eligible child repeatedly. Acyclicity and finiteness make this a path to a labelled sink. Induct backwards along the path. After at most the maximum path length many refine-and-split rounds the partition is discrete.
+\end{proof}
+Private vertex names used in the splitting step certify class membership for the algorithm of \cite{neuen}. Comparing these private names between inputs would give an incorrect isomorphism test.
+\begin{theorem}\label{thm:main}
+Let $D,E$ be rooted, injectively sink-labelled DAGs on a common label alphabet. If they satisfy the child condition at $t$, their subnetwork distance can be computed deterministically in time $n^{O((\log(2+t))^c)}$, for an absolute constant $c$, where $n\ge2$ bounds the combined input size. In particular the algorithm is polynomial for every fixed $t$.
+\end{theorem}
+\begin{proof}
+Every $D[u]$ inherits the child condition. All children of each retained vertex remain present, and their indegrees can only decrease. The labels of its sinks are still distinct. Apply Lemma~\ref{lem:split} to each cone. Corollary 19 of \cite[p.~88:14]{neuen} decides isomorphism of two such vertex- and arc-coloured graphs within the displayed bound. In its formulation with additional individualized sets we take both sets empty. Each cone has a unique source, so the test also preserves its root. Use the same label dictionary in both networks. Partition at most $|V(D)|+|V(E)|$ cones into classes by pairwise tests, retaining the source graph of each occurrence. In each class subtract the two occurrence counts, take the absolute value, sum and divide by two. There are fewer than $n^2$ tests, each on graphs of size at most $n$, and the construction and tally have polynomial cost. This gives the bound.
+\end{proof}
+\begin{corollary}\label{cor:answer}
+For every fixed upper bound $d$ on hybrid indegree, $\sigma$ is a polynomial-time metric on the full class of TSTC networks of \cite{question}.
+\end{corollary}
+\begin{proof}
+Every vertex of tree type has indegree at most one and each other vertex has indegree at most $d$. Apply Theorem~\ref{thm:main} with $t=\max(1,d)$ and the metric property above.
+\end{proof}
+An alternative proof of the fixed-$d$ corollary applies the incoming-port isomorphism algorithm of repository PR~265 \cite{ports} to each cone. That manuscript treats the companion isomorphism conjecture and explicitly leaves informative metrics open. The local child condition and the bound in terms of $t$ above use Neuen's published graph theorem. The original metric paper treats a bound on both degrees.
+
+\section{A direct canonical code at threshold one}
+\begin{theorem}\label{thm:code}
+At $t=1$ every cone has a canonical code constructible in $O((v+e)\log(2+v))$ comparisons and word operations for a cone of $v$ vertices and $e$ arcs, given ordered integer taxon labels.
+\end{theorem}
+\begin{proof}
+Call an arc eligible if its head has a single parent. An eligible path from $u$ to a leaf $a$ supplies the address $(a,\ell)$ where $\ell$ is its length. An isolated leaf uses length zero. For a fixed pair one recovers the starting vertex uniquely by walking back from the leaf along the unique parent for $\ell$ steps. Every vertex has an address by the child condition. In reverse topological order choose the lexicographically least address at each vertex: a leaf chooses its own label and zero, and an internal vertex takes the least address of an eligible child with length increased by one. Adding one preserves the ordering. This yields distinct, isomorphism-invariant keys. List the sorted keys and the sorted ordered key pairs of all arcs. The code preserves the leaf labels (the zero-length keys) and determines all directed adjacencies. Equal codes therefore give an isomorphism by matching keys. The recurrence scans each arc a constant number of times. Sorting dominates its cost because $e\le v^2$. Compute keys anew within each cone because its indegrees may be smaller than in the ambient network.
+\end{proof}
+For example take a root with $k\ge2$ children $p_i$, each having a private leaf and a common hybrid child $h$, and add one leaf below $h$. Assign time one to $p_i,h$, zero to the root, and two to all leaves. This is TSTC with maximum indegree and outdegree at least $k$, yet each internal vertex has a child of indegree one. Theorem~\ref{thm:code} applies for every $k$. Prior work gives linear-time isomorphism for the tree-child network class of Janssen and Murakami \cite{tc}. Here the implementation compares independently encoded descendant graphs, including cones with unary vertices.
+
+\section*{Evidence and scope}
+The new claim concerns the computation of an existing distance. It uses the published isomorphism theorem as a subroutine. Our code implements the threshold-one formula, and uses an exhaustive comparison on small DAGs to check it and the more general splitting argument. Lean verifies the finite refinement bound and the descendant closure property. It also verifies the existence and uniqueness of threshold-one addresses and the recovery of adjacency from the canonical keys. The general polynomial-time algorithm uses Neuen's published isomorphism subroutine.
+\begin{thebibliography}{9}
+\bibitem{question} G. Cardona, M. Llabr\'es, F. Rossell\'o and G. Valiente. The comparison of tree-sibling time consistent phylogenetic networks is graph isomorphism-complete. \emph{Scientific World Journal} (2014), 254279. \href{https://doi.org/10.1155/2014/254279}{Article}.
+\bibitem{metric} The same authors. On Nakhleh's metric for reduced phylogenetic networks. \emph{IEEE/ACM TCBB} 6 (2009), 629--638. \href{https://upcommons.upc.edu/bitstreams/ebee24ab-1847-484c-92bd-3414cda8d7b3/download}{Article}.
+\bibitem{neuen} D. Neuen. Hypergraph isomorphism for groups with restricted composition factors. \emph{ICALP} (2020), 88:1--88:19. \href{https://doi.org/10.4230/LIPIcs.ICALP.2020.88}{Article}.
+\bibitem{ports} Formal Phylogenetics catalogue. Bounded-indegree network isomorphism, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/265}{PR 265}, companion row \texttt{cardona2014.2}.
+\bibitem{tc} R. Janssen and Y. Murakami. Linear time algorithm for tree-child network containment. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC7197097/}{Article}.
+\end{thebibliography}
+\end{document}

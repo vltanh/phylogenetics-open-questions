@@ -2,7 +2,7 @@
 
 **Question:** `gramm2003-consensus.10` — stronger lower bounds and search pruning for minimum quartet inconsistency (Gramm 2003, §6.7, Question 2, p.106).
 
-**Status: Partial.** This supplies exact subproblem bounds, safe topology exclusions, and an exact algorithm for an unrestricted-size support class. It does not establish practical speedups on biological data or a general approximation improvement. **Lean is a source-reviewed, uncompiled proof draft.**
+**Partial result.** The bounds certify topology exclusions for selected supports. Practical speedups on biological data and a general approximation improvement remain open.
 
 ## Result
 
@@ -44,6 +44,6 @@ Input rows list `taxa: [a,b,c,d]` in ascending order and three rational `costs`,
 
 ## Verification boundary
 
-Independent exact checks passed for 1,068 tree profiles, 855 conditional exactness comparisons, 80 general-core optima and attaining graphs, 40 incremental row updates, and 33 safe exclusions over four budgeted cases. A complete six-taxon certificate improves the strongest anchor conflict-count bound from 3 to 4; its true optimum is 6.
+The independent checker compares conditional optima and incremental updates against exhaustive enumeration. On the six-taxon example the lower bound improves from 3 to 4, and the optimum is 6.
 
-The 47 matching Lean targets, two copied pure-definition blocks, and proof-library sources were reviewed, but **no Lean elaboration, kernel replay, executed axiom audit, Comparator or NanoDa run is claimed**. Paper-to-Lean interpretation boundaries, including the conventional unrooted-graph representation and operational complexity, are explicit in `CORRESPONDENCE.md`. This package is prepared for verification/submission; it has not been submitted to Palomar.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron. See [the correspondence table](CORRESPONDENCE.md) for the scope of the graph interpretation.

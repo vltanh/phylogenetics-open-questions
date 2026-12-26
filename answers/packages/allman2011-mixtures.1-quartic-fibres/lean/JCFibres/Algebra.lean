@@ -40,7 +40,7 @@ theorem left_plane_a (v : Params) (hd : delta (observe v) ≠ 0) :
 theorem left_plane_b (v : Params) (hd : delta (observe v) ≠ 0) :
     ell1 (observe v) * v.b1 + ell2 (observe v) * v.b2 + v.b1*v.b2 = 0 := by
   have hs := left_plane_a (swap v) (by simpa [observe_swap] using hd)
-  simpa [observe_swap, swap] using hs
+  simpa only [observe_swap] using! hs
 
 theorem observe_plane (v : Params) (hd : delta (observe v) ≠ 0) :
     planeCompatible (observe v) := by
@@ -91,7 +91,7 @@ theorem dual_at_a (v : Params) (ha2 : v.a2 ≠ 0) (j : Fin 3) :
     dual (observe v) (ratioA v) j =
       (1-v.p)*v.f*(v.b1-ratioA v*v.b2)*cherry v.b3 v.b4 j := by
   have hh := dual_at_b (swap v) ha2 j
-  simpa [swap, observe_swap, ratioA, ratioB] using hh
+  simpa only [observe_swap] using! hh
 
 theorem ratio_ne (v : Params) (hd : delta (observe v) ≠ 0)
     (ha2 : v.a2 ≠ 0) (hb2 : v.b2 ≠ 0) : ratioA v ≠ ratioB v := by
@@ -119,7 +119,7 @@ theorem right_recover (v : Params) (hn : Nonzero v) (hd : delta (observe v) ≠ 
   have ha4 := hn.2.2 v.a4 (by simp [edgeList])
   have hdif := left_difference_ne v hd hb2
   have hp := hn.1
-  simp only [dual_at_b v hb2, cherry]
+  simp [dual_at_b v hb2, cherry]
   constructor <;> field_simp <;> ring
 
 theorem weight_recover (v : Params) (hn : Nonzero v)
@@ -130,7 +130,7 @@ theorem weight_recover (v : Params) (hn : Nonzero v)
   have hb1 := hn.2.2 v.b1 (by simp [edgeList])
   have hb2 := hn.2.2 v.b2 (by simp [edgeList])
   have hb : leftL (observe v) (ratioB v) = v.b1*v.b2 := by
-    simpa [observe_swap, swap, ratioA, ratioB] using
+    simpa only [observe_swap] using!
       leftL_recover (swap v) (by simpa [observe_swap] using hd) hb1 hb2
   have hp := sub_ne_zero.mpr (left_product_ne hc)
   unfold weight
@@ -152,10 +152,14 @@ theorem internal_recover (v : Params) (hn : Nonzero v)
   have hdif := left_difference_ne v hd hb2
   have hp := hn.1
   have hldet := left_det_ne_zero hd
+  have hldet' : v.a1 * v.b2 - v.b1 * v.a2 ≠ 0 := by rw [mul_comm v.b1]; exact hldet
   simp only [decode, weight_recover v hn hd hc,
     left_second_recover v hd ha1 ha2, dual_at_b v hb2, cherry]
+  simp
   unfold ratioA ratioB at *
   field_simp
+  <;> ring
+  <;> field_simp
   <;> ring
 
 theorem decode_inverse (v : Params) (hn : Nonzero v)
@@ -180,13 +184,16 @@ theorem decode_inverse (v : Params) (hn : Nonzero v)
   · exact rr.1
   · exact rr.2
   · exact internal_recover v hn hd hc
-  · simpa [decode, observe_swap, swap, ratioA, ratioB] using aa'
-  · simpa [decode, observe_swap, swap, ratioA, ratioB] using ab'
-  · simpa [decode, observe_swap, swap, ratioA, ratioB] using rr'.1
-  · simpa [decode, observe_swap, swap, ratioA, ratioB] using rr'.2
+  · simpa only [observe_swap] using! aa'
+  · simpa only [observe_swap] using! ab'
+  · simpa only [observe_swap] using! rr'.1
+  · simpa only [observe_swap] using! rr'.2
   · have hw := weight_recover v hn hd hc
     have hws := weight_recover (swap v) hns hds hcs
-    simpa only [decode, observe_swap, swap, ratioA, ratioB, hws, hw] using ie'
+    simp only [decode, hws] at ie'
+    rw [observe_swap] at ie'
+    simp only [decode, hw]
+    exact ie'
 
 theorem roots_determine (v w : Params) (hv : Nonzero v) (hw : Nonzero w)
     (he : observe v = observe w) (hd : delta (observe v) ≠ 0)
@@ -208,14 +215,15 @@ theorem ratio_is_root (v : Params) (hn : Nonzero v) (hd : delta (observe v) ≠ 
     (quartic (observe v)).eval (ratioA v) = 0 := by
   have ha2 := hn.2.2 v.a2 (by simp [edgeList])
   rw [quartic_eval, leftA_recover v hd ha2]
-  simp only [dual_at_a v ha2, cherry, observe]
+  simp only [dual_at_a v ha2]
+  simp [cherry, observe]
   unfold ratioA
   field_simp
   ring
 
 theorem ratioB_is_root (v : Params) (hn : Nonzero v) (hd : delta (observe v) ≠ 0) :
     (quartic (observe v)).eval (ratioB v) = 0 := by
-  simpa [swap, observe_swap, ratioA, ratioB] using
+  simpa only [observe_swap] using!
     ratio_is_root (swap v) (nonzero_swap hn) (by simpa [observe_swap] using hd)
 
 end JCFibres

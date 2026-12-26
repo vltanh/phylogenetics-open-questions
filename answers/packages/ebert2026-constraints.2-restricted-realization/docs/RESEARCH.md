@@ -1,52 +1,11 @@
-# Source audit for ebert2026-constraints.2
+# Source conventions and prior results
 
-- Ebert and Hellmuth Definition 3.2 requires equality inside a strongly
-  connected component of the required relation and strict order
-  between components. Definitions 4.1 and 5.1 distinguish forbidding
-  strict or weak order when both LCAs exist, and forbidding strict
-  order while requiring their existence. Section 7 p. 20 asks for
-  restricted realization and class-specific closure. Their Theorem
-  4.18 is for unrestricted DAGs or phylogenetic networks.
-  [Original source](https://arxiv.org/abs/2605.03827v3)
-- Aho et al. address required strict LCA comparisons in rooted trees.
-  Bodirsky, Jonsson and Van Pham classify rooted binary tree CSPs
-  over the branching relation. The new reduction covers equality-only
-  required inputs even when candidates are networks with shared ancestry.
-  [Strict tree reconstruction](https://doi.org/10.1137/0210030) ·
-  [Binary tree CSPs](https://arxiv.org/abs/1503.07310)
-- Ebert, Lindeberg and Hellmuth give exact realization results for
-  LCA-based ordinary and anchored triple constraints in unrestricted
-  network classes. Hellmuth, Lindeberg and Moulton identify normal
-  and other network classes encoded by their full LCA relations.
-  Complete encoding does not decide arbitrary partial constraints.
-  [LCA-based triple consistency](https://arxiv.org/abs/2606.24415) ·
-  [Full LCA encoding](https://arxiv.org/abs/2606.16963)
-- Schaefer's positive one-in-three problem is the source of the
-  realizability and forced-comparison reductions.
-  [Primary complexity paper](https://doi.org/10.1145/800133.804350)
+[Ebert and Hellmuth](https://arxiv.org/abs/2605.03827v3) set up the restricted realization question in Section 7, p. 20. The underlying order is reachability with descendants smaller. Definitions 3.1 and 3.2 distinguish strict required comparisons from comparisons classified by strongly connected components. Definitions 4.1 and 5.1 distinguish a prohibition of strict order when the LCAs exist, a prohibition of weak order when they exist, and a prohibition of strict order requiring both LCAs. The unrestricted DAG theorem in Section 4 does not impose the network restrictions used here.
 
-The catalogue, all-state exact-ID PR search and semantic PR search
-found no duplicate. The general closure worklist and its
-complexity in the companion question do not enforce the class
-restriction. [Companion PR #1818](https://github.com/vltanh/phylogenetics-open-questions/pull/1818)
+The polynomial normal-network construction with spare labels starts from the unrestricted witness algorithms in Theorem 4.19, Theorem 4.23 and Corollary 5.4 of Ebert and Hellmuth. The transformation to principal downsets needs only that witness and the list of supported pairs.
 
-For multifurcating rooted trees, the new closure merges root-child
-blocks only when required by input rows. The finest closed
-partition can be accepted if its children can be built recursively.
-All three forbidden modes and the separate strict-required
-convention are supported because pair LCAs exist in every tree.
-Negative comparison probes give the full forced relation.
+[Hellmuth, Schaller and Stadler](https://doi.org/10.1007/s12064-023-00398-w) give the network and cluster conventions used in the manuscript. See Definitions 9, 16, 17 and 26 for level, tree-child, normal and galled networks. In the level convention the top vertex of a block is excluded from its hybrid count. Corollary 13 and Proposition 9 relate reachability to cluster inclusion. Theorems 8 and 11 characterize closed families with the overlap restrictions (L) and (N3O). Corollary 37, Proposition 21 and Lemma 65 concern Hasse diagrams, separation and closure under intersections. The paper treats both their block definition of galled trees and the convention requiring vertex-disjoint cycles. The latter uses the expanded diagram.
 
-On binary networks, equality constraints at an anchor LCA force
-two exclusive child groups. The anchored clause gadget yields
-NP-completeness for binary trees, normal networks, level-one
-networks and galled trees. A selector gives coNP-completeness
-for forced weak and strict comparisons even when a binary
-realization exists. Both reductions use the source's ordinary
-required semantics, with empty forbidden relation. Class-wide
-realizability and closure for the broader multifurcating normal,
-level-one and galled classes, and binary hardness under strict
-required comparisons alone, remain open here.
+The full LCA information in [Hellmuth, Lindeberg and Moulton](https://arxiv.org/abs/2606.16963) and the triple-based models in [Ebert, Lindeberg and Hellmuth](https://arxiv.org/abs/2606.24415) specify different input problems. Here a comparison can involve disjoint leaf pairs, and the input can be partial. [Aho et al.](https://doi.org/10.1137/0210030) study tree inference from LCA comparisons. [Bodirsky, Jonsson and Van Pham](https://arxiv.org/abs/1503.07310) study the related tractability classification for constraints over a binary branching relation. The Boolean reduction starts from the positive one-in-three satisfiability relation in [Schaefer](https://doi.org/10.1145/800133.804350).
 
-The checks are exact and synthetic. No external biological data,
-independent mathematical review or compiled proof are claimed.
+All hardness claims use the definitions specified in the paper. For the ordinary required convention the nonbinary constructions use strict as well as equality rows, with empty forbidden relation. Binary constructions need equality only. For the strict-required variant the reduction uses strict prohibitions. It leaves the complexity of the variant with strict required rows and no prohibitions undetermined in the network classes. The finite algorithms handle that input as well.

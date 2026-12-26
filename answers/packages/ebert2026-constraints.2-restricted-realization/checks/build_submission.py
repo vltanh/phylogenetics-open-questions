@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
+"""Build local archives from the checked source project and verify their contents."""
 from pathlib import Path
 import gzip
 import hashlib
@@ -11,11 +11,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 standalone = ROOT / 'RestrictedLCA-source.tar.gz'
 source_files = {
-    path.relative_to(ROOT / 'lean'): path
+    path.relative_to(ROOT): path
     for path in (ROOT / 'lean').rglob('*')
     if path.is_file() and not {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts)
 }
-for name in ('paper.tex', 'paper.pdf'):
+for name in ('paper.tex', 'paper.pdf', 'FORMALIZATION.md', 'RESEARCH.md'):
     relative = Path('docs') / name
     source_files[relative] = ROOT / relative
 with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb',
@@ -48,6 +48,9 @@ files = payload_files()
 required = ['README.md', 'docs/RESEARCH.md', 'SUBMISSION.md', 'docs/paper.tex',
             'docs/paper.pdf', 'checks/verify.py', 'lean/lakefile.toml', 'lean/lake-manifest.json',
             'lean/lean-toolchain']
+required.extend(['docs/FORMALIZATION.md', 'src/networks.py', 'src/encoding.py',
+                 'checks/networks_check.py', 'src/normal_profile.py', 'checks/profiles.py',
+                 'checks/comparator.py', 'lean/scripts/Audit.lean'])
 for path in required:
     if not (ROOT/path).is_file():
         raise SystemExit(f'Missing required deliverable: {path}')
@@ -61,7 +64,10 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['RestrictedLCAChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with four unfinished proofs',
+manifest = {'format':1,
+            'verification':('The packager checks matching Challenge and Solution statements, '
+                            'Comparator target names and archive contents. See docs/FORMALIZATION.md '
+                            'for the Lean build, axiom audit, Comparator and mathematical scope.'),
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}

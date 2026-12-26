@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\dlim}{\xrightarrow{\mathrm d}}
+\title{Weak-information limits for probabilistic local alignment}
+\author{Draft for Formal Phylogenetics \and OpenAI Codex, AI research assistance}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Eddy's normalized local profile model, let the core and target lengths grow proportionally and let the match emissions approach the background. When target length times match relative entropy approaches a positive constant, Viterbi converges after centering to a capped Brownian drawup. Forward converges to the logarithm of an explicit mixture of Brownian likelihood ratios. Both limiting upper tails have exact quadratic log decay. In Forward, the decay constant differs between one hit and repeated hits when the core is shorter than the target. When target length times match relative entropy tends to zero, the full length-conditioned models approach each other in both directions of relative entropy. At the resulting small score scale, Forward is asymptotically Gaussian and Viterbi converges to a maximum over the longest feasible windows. An unbounded target-length information scale separates the two models in total variation.
+\end{abstract}
+
+\section{Question and model}
+
+Eddy~\cite[Discussion, p.~12]{eddy} asks for mathematical regimes in which the Gumbel conjecture for Viterbi and the exponential upper-tail conjecture for Forward fail. He gives equality of the alternative and the null as a limiting case. His finite-length discussion (pp.~9--10) also relates apparent slopes to query length and match relative entropy. We analyze their joint variation in the normalized, ungapped specialization of his uniform local entry and exit model (Figure~1 and pp.~3--4). The result applies to homogeneous match rows over every finite background alphabet with at least two symbols of positive mass.
+
+Write \(R\) for a strictly positive background distribution on a finite alphabet \(\mathcal A\). Fix \(f:\mathcal A\to\mathbb R\) with \(\E_R f=0\) and \(\E_R f^2=1\). For sufficiently small \(\epsilon\ge0\), the match distribution is
+\[
+ Q_\epsilon(x)=R(x)(1+\epsilon f(x)).
+\]
+The core has \(N\) match states, all with this emission row, and advances through matches deterministically. One domain uses a uniformly chosen nonempty query fragment, of individual probability \(w_N=2/[N(N+1)]\). Independently, the number of domains has distribution \((1-q)q^{h-1}\) for \(h\ge1\). We use \(q=0\) (unihit) and \(q=1/2\) (multihit). For a target parameter \(L\), put
+\[
+ a=2+\frac q{1-q},\qquad p_L=\frac{L}{L+a},\qquad r_L=\frac{L}{L+1}.
+\]
+The prefix, the suffix and the \(h-1\) intervening linker lengths are independent with mass \((1-p_L)p_L^k\) at \(k\ge0\). Linker and flank letters are independent with law \(R\). The raw null has geometric length parameter \(r_L\) and iid letters from \(R\). This defines normalized generators. Conditional on length \(L\), the null is \(R_L=R^{\otimes L}\), and we denote the conditional law under the alternative by \(H_L\).
+
+A layout \(\mathcal I=((i_1,j_1),\ldots,(i_h,j_h))\) consists of integers
+\(0\le i_1<j_1\le i_2<j_2\le\cdots\le i_h<j_h\le L\), with \(d_j=j_j-i_j\le N\) for every hit. In sums over layouts, \(h\ge1\), and \(0^0=1\). For a word \(x\) and a layout, let
+\[
+ Y_L(\mathcal I,x)=\sum_{t\in \cup_j\{i_j+1,\ldots,j_j\}}
+             \log(1+\epsilon f(x_t)),\qquad
+ c_L=q(1-p_L),\qquad
+ \gamma_L=\frac{(1-q)(1-p_L)^2p_L^L}{(1-r_L)r_L^L}.
+\]
+There are \(N-d_j+1\) query fragments compatible with hit \(j\). The unconditioned path odds, relative to the raw null probability of \(x\), are
+\[
+ \gamma_L c_L^{h-1}w_N^h p_L^{-\sum_j d_j}\exp Y_L(\mathcal I,x)
+\]
+for each of the \(\prod_j(N-d_j+1)\) choices of fragments. Indeed the raw alternative has \(h+1\) geometric background blocks, with total length \(L-\sum_jd_j\). Forward sums over paths, and Viterbi maximizes over paths. To obtain length-conditioned odds, both operations divide by the ratio \(C_L\) of alternative and null probabilities of length \(L\).
+
+For later use define
+\begin{align}
+ \theta_L(\mathcal I)
+   &=L^{-1}c_L^{h-1}\prod_{j=1}^h
+       [w_N(N-d_j+1)p_L^{-d_j}],&
+ K_L&=\sum_\mathcal I\theta_L(\mathcal I),&
+ \eta_L(\mathcal I)&=\theta_L(\mathcal I)/K_L. \label{eq:discrete}
+\end{align}
+Each \(\exp Y_L\) has expectation 1 under the null. Consequently
+\begin{equation}
+ C_L=\gamma_L L K_L,\qquad
+ e^{F_L(x)}=\frac{H_L(x)}{R_L(x)}
+           =\sum_\mathcal I\eta_L(\mathcal I)e^{Y_L(\mathcal I,x)}. \label{eq:Fdis}
+\end{equation}
+Here and below scores use natural logs. Scores in bits divide by \(\log 2\). Writing \(V_L\) for the length-conditioned Viterbi score, use the centering \(b_L=\log(\gamma_L w_N/C_L)=\log[w_N/(L K_L)]\).
+
+\section{Brownian crossover}
+
+Assume \(L\to\infty\), \(N=N_L\) with \(N_L/L\to\rho\in(0,\infty)\), and \(\epsilon=\epsilon_L\) with \(\tau_L=L\epsilon_L^2\to\tau\in[0,\infty)\). Write \(\delta=\min(1,\rho)\). The scale \(\tau_L\) equals \(2L\KL(Q_{\epsilon_L}\Vert R)(1+o(1))\) for positive \(\epsilon_L\), by Taylor expansion. Likewise \(\KL(R\Vert Q_{\epsilon_L})=\epsilon_L^2/2+O(\epsilon_L^3)\). Since \(N_L/L\to\rho\), bounded \(L\KL(Q_{\epsilon_L}\Vert R)\) is equivalent here to bounded \(N_L\KL(Q_{\epsilon_L}\Vert R)\).
+
+For \(h\ge1\), let \(\Delta_h\) be the ordered simplex
+\(0\le s_1\le t_1\le s_2\le t_2\le\cdots\le s_h\le t_h\le1\), with its \(2h\)-dimensional Lebesgue measure. Write \(\ell_j=t_j-s_j\), \(T(\mathcal I)=\sum_j\ell_j\),
+\[
+ \kappa_\rho(u)=\frac{2(\rho-u)_+}{\rho^2},
+ \qquad d=qa,\qquad
+ d\theta(\mathcal I)=
+      d^{\,h-1}e^{aT(\mathcal I)}\prod_{j=1}^h\kappa_\rho(\ell_j)
+                   \,d s_1\,d t_1\cdots d s_h\,d t_h.
+\]
+Let \(K\) be the total mass on the disjoint union of the simplices and let \(\eta=\theta/K\). For any continuous \(z:[0,1]\to\mathbb R\), write
+\[
+ G_\mathcal I(z)=\sum_j [z(t_j)-z(s_j)].
+\]
+If \(B\) is standard Brownian motion, define
+\begin{align}
+ X_\tau(t)&=\sqrt{\tau}\,B(t)+(a-\tau/2)t,\label{eq:x}\\
+ F_\tau&=\log\int
+        \exp\{\sqrt{\tau}\,G_\mathcal I(B)-\tau T(\mathcal I)/2\}\,d\eta,\label{eq:Fc}\\
+ M_\tau&=\max_{\substack{0\le s\le t\le1\\t-s\le\delta}}[X_\tau(t)-X_\tau(s)]. \label{eq:Mc}
+\end{align}
+
+\begin{theorem}[Score limits and tails]\label{thm:finite}
+The constant \(K\) is finite and positive. Under \(R_L\),
+\[
+  (F_L,V_L-b_L)\dlim(F_\tau,M_\tau).
+\]
+The normalization satisfies \(K_L\to K\) and \(C_L\to (1-q)a^2e^{1-a}K\).
+At \(\tau=0\) the two limits are \(0\) and \(a\delta\).
+For \(\tau>0\), putting \(\alpha=\delta\) if \(q=0\) and \(\alpha=1\) if \(q=1/2\),
+\[
+  \lim_{u\to\infty}\frac{-\log\PP(F_\tau\ge u)}{u^2}
+       =\frac1{2\tau\alpha},\qquad
+  \lim_{u\to\infty}\frac{-\log\PP(M_\tau\ge u)}{u^2}
+       =\frac1{2\tau\delta}. \label{eq:tail}
+\]
+The Forward limit has no exponential right tail with a finite positive rate. The Viterbi limit has no Gumbel law up to location and positive scale.
+\end{theorem}
+
+\begin{proof}
+For the layout limits, a scaled mesh point contributes a Riemann weight \(L^{-2h}\).
+Indeed \(Lc_L\to d\), \(Lw_N(N-d_j+1)\to\kappa_\rho(d_j/L)\) uniformly over feasible lengths in the sense of a vanishing supremum error, and \(-L\log p_L\to a\). Extend the discrete factor by zero past length \(N_L\). Its uniform convergence still holds, because the limiting factor vanishes at \(\rho\). At a fixed \(h\), zero-length hits along the boundary have measure zero. Integration over the full simplex thus gives the limit of the sum over grid layouts. The mesh coefficient is uniformly bounded by \(L^{-2h}A^h\) for some finite \(A\) independent of \(h,L\) for all sufficiently large \(L\). Here \(p_L^{-\sum_jd_j}\le p_L^{-L}\) is bounded. There are at most \(L^{2h}/h!\) layouts, by choosing distinct starts and then choosing the lengths. The summable bound \(A^h/h!\) allows the exchange with the sum over \(h\). The bound remains summable after multiplication by \(e^{2hR}\) or a fixed power of \(h\), for each \(R<\infty\). This proves \(K_L\to K\). The \(h=1\) density is positive on an open set, giving \(K>0\). Direct substitution gives \(L\gamma_L\to(1-q)a^2 e^{1-a}\).
+
+Let \(Z_L\) be the piecewise linear interpolation at times \(k/L\) of \(\sum_{i\le k}\log(1+\epsilon_L f(x_i))\). Taylor expansion at each letter, with uniform remainder \(O(\epsilon_L^3)\), gives
+\[
+ Z_L(\,\cdot\,)\dlim\sqrt\tau B(\,\cdot\,)-(\tau/2)\,\mathrm{id}
+\]
+in \(C[0,1]\). The linear term uses the invariance principle~\cite{donsker}. For the quadratic term the uniform law of large numbers for the prefix sums of \(f^2\) follows from the strong law and bounding any fixed initial prefix by \(O(1/L)\). The Taylor remainder is \(O(L\epsilon_L^3)=o(1)\).
+Represent this weak convergence by uniformly convergent paths on a common probability space, using the representation theorem on the separable complete space \(C[0,1]\). Equation~\eqref{eq:Fdis} and the Riemann sums, with the summable bound just proved, give almost sure convergence of the corresponding likelihood ratios to \(e^{F_\tau}\). For continuous paths the latter is finite by the same bound and strictly positive by the one-hit integrals.
+
+For Viterbi, let \(U_L\) be the maximum over feasible single hits of \(w_Np_L^{-(j-i)}\exp[Z_L(j/L)-Z_L(i/L)]\). It is \(O_{\PP}(L^{-2})\), using tightness of the path norm. Each extra hit can multiply the unconditioned one-hit upper bound for a whole path by at most \(c_L U_L\). On \(c_LU_L<1\) the overall maximum is achieved by one hit. This event has probability tending to 1. The centered one-hit score maximizes increments of \(Z_L-L(\log p_L)\,\mathrm{id}\) on the grid, over nonempty intervals of length at most \(\min(N,L)/L\). The grid sets converge in Hausdorff distance to the capped compact set in~\eqref{eq:Mc}. Uniform convergence of paths gives the second limit on the same representation. At \(\tau=0\), the deterministic assertions follow directly.
+
+For the Forward tail, \(G_\mathcal I(B)\) is centered Gaussian of variance \(T(\mathcal I)\), by disjointness of the intervals. The essential supremum of \(T\) under \(\eta\) is \(\alpha\). For one hit, every length below \(\delta\) has positive density. For repeated hits, choose finitely many intervals shorter than \(\rho\) whose total length is arbitrarily close to 1, with strictly positive gaps and endpoints strictly inside \([0,1]\). A neighborhood of their endpoints has positive density. Jensen and Gaussian exponential moments give, for \(p\ge1\),
+\[
+  \E e^{p F_\tau}\le \exp[(p^2-p)\tau\alpha/2].
+\]
+Markov's inequality at \(p=u/(\tau\alpha)+1/2\), for \(u\ge\tau\alpha/2\), gives a tail at most
+\(\exp[-(u+\tau\alpha/2)^2/(2\tau\alpha)]\).
+For a lower bound, choose an interior layout \(\mathcal I_0\) with positive density and total length close to \(\alpha\), and a small neighborhood \(A\) of positive \(\eta\)-mass. Jensen applied only to \(A\) gives
+\[
+  F_\tau\ge
+   \log\eta(A)+\sqrt\tau\,\E_{\eta(\cdot\mid A)}G_\mathcal I(B)
+       -(\tau/2)\E_{\eta(\cdot\mid A)}T(\mathcal I).
+\]
+The averaged Brownian increment on the right is a centered Gaussian of variance
+\[
+   \big\|\E_{\eta(\cdot\mid A)}\mathbf 1_{\cup_j(s_j,t_j]}\big\|_{L^2[0,1]}^2
+\]
+by the Gaussian isometry. The variance approaches \(T(\mathcal I_0)\) as the neighborhoods shrink, by \(L^2\) continuity of the interval indicators. Taking the Gaussian tail rate on each fixed neighborhood and then approximating \(\alpha\) proves the first equality.
+
+For the Viterbi tail, the drift term is uniformly bounded by \(|a-\tau/2|\). For the centered Brownian increments alone a single interval of length \(\delta\) supplies the Gaussian lower tail bound. For an upper bound, round both endpoints down to a fixed mesh of size \(r=1/n\). The rounded increment is Gaussian of variance at most \(\delta+2r\). If the original increment exceeds \(v\), either a rounded increment exceeds \((1-\beta)v\) or at least one mesh cell has Brownian oscillation from its left endpoint exceeding \(\beta v/2\), for \(0<\beta<1\). A finite union bound and the Brownian reflection principle yield respective quadratic rates at least \((1-\beta)^2/[2(\delta+2r)]\) and \(\beta^2/(8r)\). Letting \(r\downarrow0\), then \(\beta\downarrow0\), proves the exact rate. The limit \(M_\tau\) also has a finite lower bound \(0\). The stated distributional failures follow.
+\end{proof}
+
+\section{The regime where the full relative entropy vanishes}
+
+Let \(m_L=\min(N_L,L)\). Let \(w(t)=\eta\{\mathcal I:t\in\cup_j(s_j,t_j]\}\) be the continuum probability of covering target fraction \(t\). Define
+\[
+ \sigma_{\rho,q}^2=\int_0^1 w(t)^2\,dt,\qquad
+ W_\delta=\max_{0\le s\le1-\delta}[B(s+\delta)-B(s)] .
+\]
+
+\begin{theorem}[Limits at vanishing total information]\label{thm:small}
+Under the same growth hypotheses, assume \(\epsilon_L>0\) and \(\tau_L\to0\). Then
+\[
+  \KL(H_L\Vert R_L)\le L\log(1+\epsilon_L^2),\qquad
+  \KL(R_L\Vert H_L)\le L\,\KL(R\Vert Q_{\epsilon_L}).
+\]
+Both KL divergences tend to zero. Under \(R_L\) the joint convergence is
+\[
+ \left(
+      \frac{F_L}{\sqrt{\tau_L}},
+      \frac{V_L-b_L+m_L\log p_L}{\sqrt{\tau_L}}
+ \right)
+ \dlim
+ \left(
+      \int_0^1 w(t)\,dB(t),\,W_\delta
+ \right).
+\]
+The first marginal is a Gaussian of mean zero and variance \(\sigma_{\rho,q}^2>0\). The second is a standard Gaussian if \(\rho\ge1\). In general its upper tail has quadratic rate \(1/(2\delta)\).
+\end{theorem}
+
+\begin{proof}
+For a fixed layout the likelihood ratio of its letters is \(e^{Y_L}\), with null second moment \((1+\epsilon_L^2)^{\sum d_j}\). Jensen in~\eqref{eq:Fdis} yields second moment at most \((1+\epsilon_L^2)^L\) for \(e^{F_L}\). Jensen for the log under \(H_L\) gives \(\E_{H_L}F_L\le \log\E_{H_L}e^{F_L}=\log \E_{R_L}e^{2F_L}\). Jensen for the negative log in~\eqref{eq:Fdis}, followed by null expectation, gives the reverse KL bound.
+
+By the uniform Taylor remainder estimate at first order,
+\(\|Z_L/\sqrt{\tau_L}-S_L\|_\infty=O(\sqrt{\tau_L})\), where \(S_L\) interpolates \(L^{-1/2}\sum_{i\le k} f(x_i)\). Thus \(Z_L/\sqrt{\tau_L}\dlim B\) uniformly in law. Again take a representation with uniform almost sure convergence and bounded path norms by some path-dependent \(R\). For each layout, \(|Y_L|\le 2hR\sqrt{\tau_L}\). Expanding the exponential in~\eqref{eq:Fdis} with remainder bounded by \(Y_L^2e^{|Y_L|}/2\) gives
+\[
+ e^{F_L}=1+\sum_\mathcal I\eta_L(\mathcal I)Y_L(\mathcal I)+O(\tau_L),
+\]
+pathwise on the representation, by the summable factorial bound and \(K_L\to K>0\). The log has the same first-order term. Riemann sums for the normalized term converge to \(\int G_\mathcal I(B)d\eta\). This equals the stated Wiener integral by the Gaussian isometry, approximating the average of interval indicators by simple \(L^2\)-valued functions. Its variance is positive because \(\int w(t)dt=\E_\eta T>0\).
+
+For Viterbi we again use the one-hit maximum with probability tending to one. Set \(A_L=-L\log p_L\to a>0\), \(\delta_L=m_L/L\), and \(z_L=Z_L/\sqrt{\tau_L}\). After the stated centering and scale, a grid interval contributes
+\[
+ z_L(t)-z_L(s)-\frac{A_L}{\sqrt{\tau_L}}\big(\delta_L-(t-s)\big).
+\]
+The best increments among grid intervals of length exactly \(\delta_L\) converge to \(W_\delta\), by uniform path convergence and density of those grid starts in the limiting window of starts. For an upper bound, every maximizing interval has length deficit at most \(4\|z_L\|_\infty\sqrt{\tau_L}/A_L\), since a maximal-length interval loses no penalty and has increment at least \(-2\|z_L\|_\infty\). Extend each maximizing interval to an interval of length \(\delta_L\) in the grid. The total endpoint displacement is its length deficit, which tends to zero. Uniform path convergence bounds the change in increment by \(o(1)\). The penalty is nonpositive, giving the desired upper bound. This also gives joint convergence on the same representation. The upper tail of \(W_\delta\) follows from the same mesh argument and the single Gaussian interval bound from Theorem~\ref{thm:finite}.
+\end{proof}
+
+\section{Information separation above the crossover}
+
+\begin{theorem}[Information scale of the length-conditioned models]\label{thm:information}
+Keep \(N_L/L\to\rho>0\) and \(\epsilon_L\to0\).
+If \(0<\tau_L\to\tau<\infty\), then
+\[
+ \KL(H_L\Vert R_L)\longrightarrow \E[e^{F_\tau}F_\tau],
+ \qquad
+ \KL(R_L\Vert H_L)\longrightarrow -\E F_\tau,
+\]
+and both limits are finite and strictly positive.
+If \(\tau_L\to\infty\), the total variation distance tends to 1 and both KL divergences tend to infinity. In particular, either KL divergence tends to zero if and only if \(L\epsilon_L^2\to0\).
+\end{theorem}
+
+\begin{proof}
+Write \(D_L=e^{F_L}\). For each fixed real \(p\ge1\) or \(p<0\),
+\(m_p=\E_R(1+\epsilon_L f)^p\ge1\) by convexity, and \(m_p=1+O_p(\epsilon_L^2)\) by Taylor expansion. Jensen and independence in the layout give \(\E_{R_L}D_L^p\le m_p^L\). This is bounded when \(\tau_L\) is bounded. Taking positive and negative powers gives uniform integrability of \(D_L\), \(D_L\log D_L\), and \(\log D_L\). Theorem~\ref{thm:finite} yields convergence of their expectations. The limiting likelihood ratio has mean 1 and is nonconstant by its tail. Strict Jensen for \(x\log x\) and \(-\log x\) gives both strict inequalities.
+
+If \(\tau_L\to\infty\), let \(A_L=\{L^{-1/2}\sum_{t=1}^L f(x_t)>\tau_L^{1/4}\}\). Its null probability tends to zero by the variance bound. Under \(H_L\), first draw a layout from \(\eta_L\), and then draw independent letters from the match law on its covered sites and from \(R\) elsewhere, by~\eqref{eq:Fdis}. Conditional on the layout the statistic has mean \(\sqrt{\tau_L}\sum_jd_j/L\) and variance bounded uniformly because \(f\) is bounded. The covered fraction converges in distribution under \(\eta_L\) to \(T\) under \(\eta\) by the layout Riemann sum proof, and \(T>0\) almost surely. Thus the conditional mean divided by \(\tau_L^{1/4}\) tends to infinity in probability. Chebyshev on layouts for which the conditional mean exceeds \(2\tau_L^{1/4}\) gives \(H_L(A_L)\to1\). This proves the total variation claim. The two-point data processing bounds associated to the indicator of \(A_L\) give both KL divergences tending to infinity.
+
+If \(\tau_L\) fails to tend to zero, a subsequence bounded away from zero has a further subsequence tending either to a positive finite value or to infinity. Both cases exclude a KL divergence tending to zero. The converse is Theorem~\ref{thm:small}; the finite KL bounds also allow zero emission perturbations.
+\end{proof}
+
+\section{Comparison and scope}
+
+Daudin, Etienne and Vallois~\cite[critical-drift limit, pp.~1--2]{dev} identify the uncapped Brownian drawup under critical drift for a maximal segmental sum. The Viterbi limit in Theorem~\ref{thm:finite} specializes to that process for \(\rho\ge1\), with the drift given explicitly by the probabilistic scoring penalty. The capped case, the longest-window limit, and the companion Forward mixture require the profile's query fragment count and permitted repeated domains. The earlier log-linear work on alignment scores~\cite{aw} concerns the growth of an optimal score for a fixed scoring rule. Mercier and Nuel~\cite{mn} prove an equivalence between constrained HMM segmentation and the rescaled maximum segmental score, with algorithms for posterior probabilities. Eddy's later MSV work~\cite{eddy2011} studies ungapped local profile scores and their practical calibration. The limits here concern a triangular array of profiles approaching the background, with exact scoring and fixed observed length at each row.
+
+The calculations give a failure regime with comparable query and target lengths. For positive finite \(\tau\), the asserted tails are tails of the weak limits, taking \(L\to\infty\) first. The conditional and raw scores differ by \(\log C_L\), so the finite-\(\tau\) tail comparisons also hold after the raw-score location shift. The weak-information results apply to an HMM and to its encoding as a right-linear stochastic grammar, whose productions retain the original emitting and silent transitions and have one derivation per HMM path. Grammars with genuine paired emissions, gapped profile cores, and the general null score laws when \(\tau_L\) is unbounded remain open here.
+
+\paragraph{Credits.}
+Sean R. Eddy posed the question and specified the generative local alignment model. Formal Phylogenetics curated the question under \texttt{eddy2008.6}. OpenAI Codex carried out the draft derivations, executable finite checks and draft Lean statements with AI assistance. The-Anh Vu-Le directed the research. Lean proofs and independent mathematical review are pending.
+
+\begin{thebibliography}{9}
+\bibitem{eddy}
+S.~R. Eddy.
+A probabilistic model of local sequence alignment that simplifies statistical significance estimation.
+\emph{PLoS Computational Biology}, 4(5):e1000069, 2008.
+\href{https://doi.org/10.1371/journal.pcbi.1000069}{doi:10.1371/journal.pcbi.1000069}.
+
+\bibitem{dev}
+J.-J. Daudin, M.-P. Etienne, and P. Vallois.
+Asymptotic behavior of the local score of independent and identically distributed random sequences.
+\emph{Stochastic Processes and their Applications}, 107(1):1--28, 2003.
+\href{https://marieetienne.github.io/MesPapiers/2002_Etienne.these.pdf\#page=53}{Authors' manuscript in Etienne's dissertation, Chapter 4}.
+
+\bibitem{aw}
+R. Arratia and M.~S. Waterman.
+A phase transition for the score in matching random sequences allowing deletions.
+\emph{Annals of Applied Probability}, 4(1):200--225, 1994.
+\href{https://doi.org/10.1214/aoap/1177005208}{Publisher copy}.
+
+\bibitem{mn}
+S.~Mercier and G.~Nuel.
+Duality between the local score of one sequence and constrained hidden Markov model.
+\emph{Methodology and Computing in Applied Probability}, 24:1411--1438, 2022.
+\href{https://doi.org/10.1007/s11009-021-09856-8}{doi:10.1007/s11009-021-09856-8}.
+
+\bibitem{eddy2011}
+S.~R. Eddy.
+Accelerated profile HMM searches.
+\emph{PLoS Computational Biology}, 7(10):e1002195, 2011.
+\href{https://doi.org/10.1371/journal.pcbi.1002195}{doi:10.1371/journal.pcbi.1002195}.
+
+\bibitem{donsker}
+M.~D. Donsker.
+An invariance principle for certain probability limit theorems.
+\emph{Memoirs of the American Mathematical Society}, 6:1--12, 1951.
+\end{thebibliography}
+\end{document}

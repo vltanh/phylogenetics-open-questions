@@ -76,6 +76,43 @@ def check_probability():
     return results
 
 
+def check_thresholds():
+    p=(Fraction(4,5),Fraction(1,5),Fraction(0))
+    q=(Fraction(2,3),Fraction(1,6),Fraction(1,6))
+    for law in (p,q):
+        for k in range(8):
+            missed=Fraction(0)
+            loss=Fraction(0)
+            failures=[Fraction(0) for _ in range(k+2)]
+            for word in product(range(3),repeat=k):
+                c=Counter(word)
+                weight=Fraction(1)
+                for a in word:
+                    weight*=law[a]
+                if not c[0] or not c[1]:
+                    missed+=weight
+                if c[0]+c[2]<=c[1]+c[2]:
+                    loss+=weight
+                for r in range(len(failures)):
+                    if c[0]<=r or max(c[1],c[2])>r:
+                        failures[r]+=weight
+            m=sum((1-law[a])**k for a in (0,1))
+            assert m<=missed*(1+m)
+            # The exclusive masses have ratio 4, hence the optimizer is 1/2.
+            assert loss <= (1-law[0]/2+law[1])**k
+            for r,value in enumerate(failures):
+                for u in (Fraction(1,3),Fraction(1,2),Fraction(1)):
+                    bound=(1-(1-u)*law[0])**k/u**r+comb(k,r+1)*law[1]**r
+                    assert value<=bound
+        # A zero-mass exclusive competitor can only tie by missing 0.
+        if not law[2]:
+            for k in range(8):
+                ties=sum(law[1]**word.count(1) * law[0]**word.count(0)
+                         for word in product(range(2),repeat=k) if word.count(0)<=word.count(2))
+                assert ties==(1-law[0])**k
+    return "passed"
+
+
 def check_cfn_mass():
     """Enumerate every edge-flip set on a six-leaf caterpillar (512 sets)."""
     n = 6
@@ -120,6 +157,6 @@ def check_cfn_mass():
 
 if __name__ == "__main__":
     import json
-    report = {"certificate": check_certificates(),
+    report = {"variable_threshold_and_scores":check_thresholds(), "certificate": check_certificates(),
               "exact_probability": check_probability(), "cfn_mass": check_cfn_mass()}
     print(json.dumps(report, indent=2))

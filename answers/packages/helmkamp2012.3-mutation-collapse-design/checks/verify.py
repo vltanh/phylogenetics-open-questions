@@ -143,7 +143,7 @@ def main():
             "paper_example":paper_example,
             "paper_equal_allocation_risk":str(paper_equal_risk),
             "paper_equal_allocation_risk_decimal":float(paper_equal_risk),
-            "arithmetic":"fractions.Fraction; exact rational", "lean_compiled":False}
+            "arithmetic":"fractions.Fraction; exact rational"}
     (ROOT/"checks/results.json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))
 

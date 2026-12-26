@@ -14,7 +14,9 @@ lemma psiIndex_pos {b : ℝ} (hb : 0 < b) (k : ℕ) : 0 < psiIndex b k := by
 
 lemma psi_pos {b : ℝ} (hb : 0 < b) (n : ℕ) : 0 < psi b n := by
   unfold psi
-  split_ifs <;> first | norm_num | exact psiIndex_pos hb _
+  split_ifs
+  · norm_num
+  · exact psiIndex_pos hb _
 
 /-- The invariant separating the central and peripheral regimes. -/
 theorem threshold_identity {b x : ℝ} (hb : 0 < b) (hx : 0 < x) (k : ℕ) :
@@ -40,7 +42,8 @@ lemma above_threshold {b : ℝ} (hb : (1 : ℝ) / 2 < b) (k : ℕ) :
   | succ k ih =>
       have hi := threshold_identity bp (psiIndex_pos bp k) k
       have hp : 0 < (2 * b + (k : ℝ)) * (psiIndex b k - (1 - b)) /
-          (2 * b + k + psiIndex b k) := by positivity
+          (2 * b + k + psiIndex b k) :=
+        div_pos (mul_pos (by positivity) (sub_pos.mpr ih)) (step_den_pos bp (psiIndex_pos bp k) k)
       change 1 - b < step b k (psiIndex b k)
       linarith
 

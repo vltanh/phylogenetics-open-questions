@@ -1,4 +1,9 @@
-import EnsembleCoverage.Defs
+module
+
+public import EnsembleCoverage.Defs
+
+
+@[expose] public section
 
 /-!
 # Literal alignment counterexamples to uncalibrated stopping
@@ -163,6 +168,7 @@ theorem oneMatch_realized {L : ℕ} (p : MatchChoice L) :
   ext c
   rcases c with i | (j | q)
   · change (leftColumn i ∈ alignmentColumns (oneMatchAlignment p)) ↔ _
+    change leftColumn i ∈ alignmentColumns (oneMatchAlignment p) ↔ leftColumn i ∈ oneMatchColumns p
     rw [left_mem_oneMatch]
     simp only [alignmentColumns, Finset.mem_filter, Finset.mem_univ, true_and,
       columnOccurs, leftColumn, ne_eq, oneMatch_collision]
@@ -172,6 +178,7 @@ theorem oneMatch_realized {L : ℕ} (p : MatchChoice L) :
     · intro hi j h
       exact hi h.1
   · change (rightColumn j ∈ alignmentColumns (oneMatchAlignment p)) ↔ _
+    change rightColumn j ∈ alignmentColumns (oneMatchAlignment p) ↔ rightColumn j ∈ oneMatchColumns p
     rw [right_mem_oneMatch]
     simp only [alignmentColumns, Finset.mem_filter, Finset.mem_univ, true_and,
       columnOccurs, rightColumn, ne_eq, oneMatch_collision]
@@ -181,6 +188,7 @@ theorem oneMatch_realized {L : ℕ} (p : MatchChoice L) :
     · intro hj i h
       exact hj h.2
   · change (matchColumn q ∈ alignmentColumns (oneMatchAlignment p)) ↔ _
+    change matchColumn q ∈ alignmentColumns (oneMatchAlignment p) ↔ matchColumn q ∈ oneMatchColumns p
     rw [match_mem_oneMatch]
     simp only [alignmentColumns, Finset.mem_filter, Finset.mem_univ, true_and,
       columnOccurs, matchColumn, oneMatch_collision, Prod.ext_iff]
@@ -203,7 +211,7 @@ theorem oneMatch_card {L : ℕ} (p : MatchChoice L) :
   have hb : Function.Injective (@rightColumn L) := by
     intro i j h
     simpa [rightColumn] using h
-  rw [oneMatchColumns, Finset.card_insert_of_not_mem hn,
+  rw [oneMatchColumns, Finset.card_insert_of_notMem hn,
     Finset.card_union_of_disjoint hd,
     Finset.card_image_of_injective _ ha, Finset.card_image_of_injective _ hb]
   simp only [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
@@ -221,11 +229,13 @@ theorem oneMatch_difference_subset {L : ℕ} (p q : MatchChoice L) :
   rcases c with i | (j | r)
   · change leftColumn i ∈ _
     have hi : i = q.1 := by
+      change leftColumn i ∉ oneMatchColumns q at hq
       simpa only [left_mem_oneMatch, not_not] using hq
     subst i
     simp
   · change rightColumn j ∈ _
     have hj : j = q.2 := by
+      change rightColumn j ∉ oneMatchColumns q at hq
       simpa only [right_mem_oneMatch, not_not] using hq
     subst j
     simp
@@ -311,19 +321,20 @@ choice introduces its distinctive matched column, and no seen choice is novel. -
 theorem oneMatch_risk_exact {L : ℕ} (hL : 0 < L) (D : Finset (MatchChoice L)) :
     oneMatchRisk D = 1 - (D.card : ℚ) / ((L : ℚ) ^ 2) := by
   classical
-  have hf : (Finset.univ.filter (fun p : MatchChoice L =>
-      ¬ oneMatchColumns p ⊆ seenOneMatchColumns D)) = Dᶜ := by
+  have hprob : oneMatchRisk D = ((Dᶜ).card : ℚ) / Fintype.card (MatchChoice L) := by
+    rw [oneMatchRisk, probability_eq_card]
+    apply congrArg (fun n : ℕ => (n : ℚ) / Fintype.card (MatchChoice L))
+    apply congrArg Finset.card
     ext p
     simp [oneMatch_seen_iff]
   have hc : D.card ≤ L * L := by
     simpa [MatchChoice, Fintype.card_prod] using Finset.card_le_univ D
   have hq : (L : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hL)
-  rw [oneMatchRisk, probability_eq_card, hf, Finset.card_compl]
+  rw [hprob, Finset.card_compl]
   simp only [MatchChoice, Fintype.card_prod, Fintype.card_fin]
   rw [Nat.cast_sub hc]
   push_cast
   field_simp [hq]
-  ring
 
 def observedChoices {L t : ℕ} (samples : Fin t → MatchChoice L) :
     Finset (MatchChoice L) := Finset.univ.image samples

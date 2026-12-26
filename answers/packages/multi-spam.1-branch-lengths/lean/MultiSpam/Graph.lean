@@ -56,7 +56,10 @@ theorem complete_fiber_iff {V S : Type*} [Finite V] [Nonempty V]
   · intro hfull
     by_contra hsafe
     have hbad : ∀ a, ∃ b, b ≠ a ∧ R a b < t - minimum := by
-      simpa only [safeMargin, not_exists, not_forall, not_imp, not_le] using hsafe
+      intro a
+      by_contra h
+      apply hsafe
+      exact ⟨a, fun b hb => le_of_not_gt fun hlt => h ⟨b,hb,hlt⟩⟩
     let G := failureGraph minimum t R hR
     have hne : ∀ a, ∃ b, G.Adj a b := by
       intro a

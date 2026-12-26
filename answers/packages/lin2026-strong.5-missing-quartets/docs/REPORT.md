@@ -1,0 +1,23 @@
+# Review of testing quartet compatibility with missing entries
+
+## Model and sources
+
+Lin’s [arXiv v2](https://arxiv.org/abs/2608.00987v2), Sections 1.1 and 7, defines the dense full-table oracle and poses the missing-entry question. The [manuscript](paper.pdf) allows one report or a missing symbol per known four-set. Its full-grid distance is both the minimum number of disagreeing observed splits divided by the number of cells and the Hamming distance to compatible partial tables. Each disagreeing report must change in any repair compatible with the witness tree. Replacing it with that tree’s split or erasing it attains the same minimum.
+
+[Chang, Lin and Rossmanith, Sections 2 and 3](https://www.sciencedirect.com/science/article/abs/pii/S0020019013002226) use the same grid denominator and assume an upper bound on missing entries. [Lin’s dissertation, Chapter 4](https://josephcclin.github.io/paper/PHD_DISSERTATION_JOSEPH_CCLIN.pdf), gives the definition and parameterized tester. [Alon, Snir and Yuster, Theorems 3.1 and 4.5](https://math.haifa.ac.il/raphy/papers/sub-compat.pdf) give incompatible quartet sets with many compatible subsets. The witness size in their blowup can increase as report density decreases. [Austin and Tao, Definition 1.18 and Theorem 1.5](https://arxiv.org/abs/0801.2179v2) apply to the hereditary property in the directed encoding with a missing color. The target structures obey permutation equivariance, so an edit at one unordered quartet changes all its permutations.
+
+## Mathematical scope
+
+The template compression charges disjoint leaf sets at marked vertices and partitions off-subtree components along disjoint chain intervals. Choosing a representative preserves the quartet split whenever the four groups are distinct. Missing cells have zero payoff, so the collision bound controls template score loss independently of the mask.
+
+[Bernasconi et al., Definition 2.1 and Theorem 3.3](https://arxiv.org/abs/2608.00203v1) use bounded predicates on ordered distinct tuples and divide score by the fourth power of population size. The virtual-copy construction meets the population-size requirement. Independently choosing one copy per original taxon recovers the same global optimum with the factor `(n)_4/n^4`. Sampling distinct copies converges to sampling iid original labels. Bounded differences and the finite template count give simultaneous control of the best score. The probability that a sample position quartet carries a report is the original report density times the chance of distinct original labels. Median amplification gives the stated distance and density guarantees.
+
+Each displayed report receives a unique charge in the exact sample optimizer, either at the ancestor where its four leaves split two against two or at the ancestor of the three-leaf side of a three-against-one split. The runnable check compares this recurrence with independently enumerated trees and also checks position duplicates, a rational density expectation, and the sparse-gadget incidence identity.
+
+The rooted triple reduction gives a five-leaf incompatible instance with one unavoidable error and a repair on the same mask. In the blowup, each violating report participates in the same number of transversals, giving exactly one third relative distance by double counting. Under uniform joint relabelling, every queried cell has the same report probability. Conditioning on the algorithm’s tape fixes its all-missing transcript, so a union bound applies up to the first report. This yields the inverse-density lower bound even for adaptive cell queries and known density.
+
+## Lean scope
+
+[Verified.lean](../lean/MaskedQuartets/Verified.lean) proves existence of a score-maximizing tree, equivalence of compatibility and zero distance, both basic distance bounds, the density-floor implication, and additive ratio stability. It also bounds the length of the all-missing transcript and proves the probability of different decisions is at most the query budget times the common cellwise hit bound. The mathematical identification of the split-charge predicate with quartet display, the optimizer recurrence, the template and sampling bounds, amplification, and construction and relabelling of the sparse instances are manuscript arguments.
+
+The [frozen PR](https://github.com/vltanh/phylogenetics-open-questions/tree/e7e140f874a0accfe872529fd4264ceef4ff4f62/answers/packages/lin2026-strong.5-missing-quartets) contains the broader Lean draft and its submission archive. Its pinned build fails on the reserved identifier `continue` and the draft contains unfinished proof bodies. The [kernel audit](../lean/scripts/Audit.lean) covers declarations in the scoped Lean package.

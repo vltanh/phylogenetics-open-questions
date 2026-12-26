@@ -1,6 +1,10 @@
 # Balanced cycle reconstruction in evolutionary probability spaces
 
-**Partial — source-reviewed Lean draft, uncompiled.** Addresses `moulton2004.1`, the connection between edge-product spaces and tree-indexed Markov processes. This package handles the equal-rate finite-abelian-group models, including Jukes–Cantor, for arbitrary finite trees and edge parameters in `[0,1]`. General reversible rate matrices remain open in this investigation.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The maximum ranges over balanced covers of the tree's leaf labels with zero total charge. The stability inequality compares points on the model, including different topologies. This uses a finite abelian alphabet and a shared nontrivial Fourier eigenvalue per edge. The binary matching simplification need not hold for multistate JC.
+
+**Partial result.** This package handles the equal-rate finite-abelian-group models, including Jukes–Cantor, for arbitrary finite trees and edge parameters in `[0,1]`. General reversible rate matrices remain open in this investigation.
 
 ## Result
 
@@ -28,14 +32,12 @@ The Fourier edge-product parametrization is classical (Sturmfels–Sullivant, bu
 - [Concrete definitions](lean/BalancedCycles/Defs.lean), Boolean-word lemmas, recursive routing, product expansion and maximum theorem.
 - [Formal scope](docs/formal-scope.md), with precise interpretation boundaries.
 - Independent [exact checker](checks/verify.py), also providing the subset algorithm, and [recorded results](checks/results.json).
-- Standalone [Palomar Challenge](lean/palomar/BalancedCycles/Challenge.lean), matching Solution, comparator, metadata, pinned dependencies and prospective axiom audit.
+- Standalone [Palomar Challenge](lean/palomar/BalancedCycles/Challenge.lean), matching Solution, comparator, metadata, pinned dependencies and axiom audit.
 - [Submission instructions](SUBMISSION.md) and [status](STATUS.md).
 
 ## Verification
 
-The independent exact checks pass: 1,306 flow constructions, 61,094 balanced-cover comparisons, 1,306 boundary cases, 159 subset-DP comparisons and 1,302 cross-topology stability cases. Four groups are used (`Z₂`, `Z₃`, `Z₂×Z₂`, `Z₄`), with up to six labels. These checks support the proofs; they do not replace them.
-
-The complete source proofs are drafts. **Lean compilation, kernel verification, an executed axiom audit, Comparator and NanoDa were not run.** Only the standalone Challenge has intentional proof placeholders. No external Palomar submission or independent human review is claimed.
+The exact checks compare recursive routing and subset dynamic programming with exhaustive enumeration. They test boundary weights and stability across topologies.
 
 ```sh
 python3 checks/verify.py
@@ -44,4 +46,4 @@ cd docs
 latexmk -pdf paper.tex
 ```
 
-Prospective formal checks are listed in `SUBMISSION.md`. The source layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
+See [local verification](SUBMISSION.md).

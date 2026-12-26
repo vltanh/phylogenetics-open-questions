@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact canonical-history certificate; no random sampling and no Lean invocation."""
+"""Check the canonical-history certificate using exact arithmetic."""
 from fractions import Fraction as Q
 from itertools import product
 from math import prod
@@ -108,8 +108,7 @@ def main():
     result={"status":"passed","canonical_histories":877,"histogram_cells":98,
             "labelled_histories_for_multiplicity_check":coloured,
             "exact_probability_cases":rational_cases,"symbolic_formulas":"passed",
-            "sharp_cutoff_certificates":"passed","independent_review":"run separately",
-            "Lean_compiled":False}
+            "sharp_cutoff_certificates":"passed"}
     print(json.dumps(result,indent=2))
     Path(__file__).with_name('verification-results.json').write_text(json.dumps(result,indent=2)+'\n')
 

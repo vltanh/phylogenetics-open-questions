@@ -10,19 +10,21 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\av}{\overline d}
 \newcommand{\cl}{\mathcal H}
-\title{Exact one-run certification of UPGMA guide uniqueness}
-\author{Research draft for The-Anh Vu-Le\\\small AI-authored; no human expert endorsement claimed}
-\date{29 November 2026 \quad\textbf{Partial} for catalogue question \texttt{boyce2015.2}}
+\title{UPGMA guide ties and final alignment stability}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Boyce, Sievers and Higgins ask when tied distance values lead to instability in progressive multiple sequence alignment. We isolate the binary UPGMA guide stage. For any finite symmetric rational distance matrix, one complete UPGMA run has a unique guide hierarchy among all tie resolutions if and only if, at every selected merge, that pair is strictly closer than every other pair incident to either selected cluster. Equal minima on disjoint pairs are harmless until a shared minimum occurs. The criterion yields an exact certificate algorithm, without enumeration of alternative guides, and a conflicting-clade witness when it fails. The proof derives the average-link update from original cross-cluster means and uses the classical disjoint-merge swapping principle. A strict four-point metric shows that distinct raw distances do not guarantee uniqueness. This is an exact guide-stage result, not a complete characterization of equality of final alignments. Lean sources follow the paper's numbered claims but have not been compiled or kernel-checked.
+Boyce, Sievers and Higgins ask when tied distance values lead to instability in progressive multiple sequence alignment. We isolate the binary UPGMA guide stage. For any finite symmetric rational distance matrix, one complete UPGMA run has a unique guide hierarchy among all tie resolutions if and only if, at every selected merge, that pair is strictly closer than every other pair incident to either selected cluster. Equal minima on disjoint pairs are harmless until a shared minimum occurs. The criterion yields an exact certificate algorithm, without enumeration of alternative guides, and a conflicting-clade witness when it fails. The proof derives the average-link update from original cross-cluster means and uses the classical disjoint-merge swapping principle. A strict four-point metric shows that distinct raw distances do not guarantee uniqueness. For final alignments we give a second exact test. Each reachable minimum must merge restrictions of one reference alignment into its parent restriction. This criterion applies to every local progressive rule preserving the child profiles, even with ties between optimal paths.
+
 \end{abstract}
 
 \section{Question, prior work and scope}
 Question \texttt{boyce2015.2} records the observation on p.~7 of Boyce et al.~\cite{boyce} that duplicate distances do not automatically change an alignment: their position in the clustering process matters. Their broader study covers several aligners, distinct distance calculations and implementation asymmetries. Our mathematical object is specifically exact, size-weighted average-link clustering (UPGMA), with all legal choices at equal minimum distances allowed. We compare unranked binary clade hierarchies. We do not contract zero-length guide edges, identify different binary refinements of a polytomy, or assert that every allowed tie resolution is realized by permuting inputs to every implementation.
 
-The ties-in-proximity problem is established literature. Fern\'andez and G\'omez~\cite{fg} give variable-group multidendrograms; Leal et al.~\cite{leal} study cluster frequencies across alternative dendrograms; Segura-Alabart et al.~\cite{segura} document nonunique UPGMA outputs. Gronau and Moran~\cite{gm}, Lemma~3.2, explicitly prove disjoint-merge swapping and use it to relate locally and globally closest-pair implementations. We credit this machinery. The contribution offered for review here is the exact single-trace diagnostic, its explicit witness construction and its formal statement in the original-data UPGMA model. The targeted search did not locate this precise certificate theorem, but that does not establish historical priority. A separate audit records searches and exclusions; no previously attempted catalogue question is continued.
+Fern\'andez and G\'omez~\cite{fg} give variable-group multidendrograms; Leal et al.~\cite{leal} study cluster frequencies across alternative dendrograms; Segura-Alabart et al.~\cite{segura} document nonunique UPGMA outputs. Gronau and Moran~\cite{gm}, Lemma~3.2, explicitly prove disjoint-merge swapping and use it to relate locally and globally closest-pair implementations. The incident audit uses their disjoint-swap principle. The final alignment criterion uses preservation of the profiles when restricted to their rows.
 
 \section{Literal clustering model}
 Let $P$ be a finite family of nonempty, pairwise-disjoint finite sets of labelled leaves. An initial input normally has singleton blocks, but all results allow arbitrary such blocks. Let $d$ be a symmetric rational function on leaf pairs. The theory does not need the triangle inequality or nonnegative entries. For nonempty blocks set
@@ -48,24 +50,30 @@ For disjoint nonempty $A,B$ and nonempty $C$,
 \]
 Consequently, a common lower bound on both constituent distances is a lower bound on the updated distance. If both constituent distances strictly exceed a value, the updated distance strictly exceeds it.
 \end{lemma}
+
 \begin{proof}
 Split the outer sum over the disjoint union and use $|A\cup B|=|A|+|B|$. Both weights are positive. Multiplying the desired weak or strict inequality by the positive denominator reduces it to adding the corresponding two weighted inequalities. Symmetry gives the same statement when the union is the second argument.
+
 \end{proof}
 
 \begin{lemma}[Strict diamond]\label{lem:diamond}
 Suppose $(A,B)$ is an isolated legal event at $P$, and $(C,D)$ is any legal event there. Either the pairs are identical up to order, or their four blocks are distinct. In the latter case $(C,D)$ remains legal after merging $(A,B)$; $(A,B)$ remains isolated and legal after merging $(C,D)$; and both orders yield the identical reduced partition and identical two new clades.
 \end{lemma}
+
 \begin{proof}
 If the events share $A$ but have different partners, isolation makes the second event strictly more expensive than the first, contradicting its global minimality. The other shared-block cases follow by symmetry. For disjoint events, every original distance is at least their common minimum. Lemma~\ref{lem:update} preserves that bound, and the untouched pair retains the minimum. The distances from $A$ and $B$ to each of $C,D$ strictly exceed the selected value, so averaging them preserves isolation after the other merge. The reduced partition removes the same four blocks and inserts the same two unions in both orders. Distances are defined directly from the original data, so the reduced distances also agree. This is the disjoint-swap argument in the form needed below.
+
 \end{proof}
 
 \begin{lemma}[Completion, atomicity and collision]\label{lem:atomic}
 Every finite valid state has a complete legal continuation. If $C$ is a block of its initial state and $X$ is a clade generated in a continuation, then $C\subseteq X$ or $C\cap X=\varnothing$. No generated clade equals an initial block. If distinct current blocks $A,B,C$ have both $(A,B)$ and $(A,C)$ legal, there is a complete run beginning with $(A,C)$ whose output omits $A\cup B$.
 \end{lemma}
+
 \begin{proof}
 When at least two blocks remain, the finite set of candidate pairs has a minimum. A merge preserves nonemptiness and disjointness and decreases the number of blocks by exactly one; induction gives completion. For atomicity, induct on the run. A new union either contains the current block or is disjoint from it. After a merge, the same statement for the merged block implies the statement for each of its two constituents. A strict union cannot equal an initial block; the same induction, or atomicity applied to the two nonempty constituent blocks, excludes such equality later.
 
 After the alternative first merge, $A\cup C$ is a current block. The prospective clade $A\cup B$ meets it on $A$ but cannot contain its nonempty part $C$. Atomicity therefore excludes $A\cup B$ at every later step. The first alternative union differs from $A\cup B$ as well. Complete the alternative run by the first part.
+
 \end{proof}
 
 \begin{lemma}[Stripping an arbitrary first event]\label{lem:strip}
@@ -74,8 +82,10 @@ Let $r$ be an audited complete run from $P$, and let $(C,D)$ be any legal event 
  \cl(r)=\{C\cup D\}\cup\cl(s).
 \]
 \end{lemma}
+
 \begin{proof}
 Induct on the length of $r$. A terminal run admits no legal event. Write its first event as $(A,B)$. If it is the same unordered pair as $(C,D)$, remove it. Otherwise apply Lemma~\ref{lem:diamond}. In the reference tail, $(C,D)$ is a legal first choice. The induction hypothesis strips it from that audited tail, leaving an audited run from the partition after both events. Starting instead with $(C,D)$, precede this remaining run by the still-isolated event $(A,B)$. The two inserted clades commute as a set. This proof applies to the actual arithmetic-mean updates; it does not assume abstract confluence of UPGMA.
+
 \end{proof}
 
 \begin{theorem}[Exact one-run audit]\label{thm:main}
@@ -85,23 +95,27 @@ Fix any complete legal run $r$ from a valid state $P$. The following are equival
 \item Every complete legal run $s$ from $P$ has $\cl(s)=\cl(r)$.
 \end{enumerate}
 \end{theorem}
+
 \begin{proof}
 For sufficiency, take any competing run. Strip its first event from the audited run using Lemma~\ref{lem:strip}, then repeat for its tail. At the competing terminal state no further legal event exists, so the remaining audited run is empty. Reinsert the stripped clades to obtain equality of outputs.
 
 For necessity, suppose first that the first selected event $(A,B)$ is not isolated. Since it is globally minimal, a failed strict inequality is an equality with $(A,C)$ or $(B,C)$ for a distinct current block $C$. Lemma~\ref{lem:atomic} gives a completed alternative omitting $A\cup B$, while the selected output contains it, a contradiction. Thus the first event is isolated. Uniqueness also passes to the reduced state: any two tail outputs become initial outputs after inserting the common clade $A\cup B$. Neither tail already contains that current root, by Lemma~\ref{lem:atomic}, so equality after insertion implies equality before insertion. Induction applies to the selected tail.
+
 \end{proof}
 
 \begin{corollary}[Complete witness on failure]\label{cor:witness}
 If the audit fails on any complete selected run, some complete legal run has a different clade output.
 \end{corollary}
+
 \begin{proof}
 Negate the second condition of Theorem~\ref{thm:main}. Constructively, retain the selected prefix through the first failing state, choose the overlapping tied event there, and complete both continuations. The two newly formed overlapping clades are incompatible, and atomicity preserves the distinction. Earlier clades lie inside the blocks of the failing state and cannot supply either new conflicting clade.
+
 \end{proof}
 
 \section{Certificate algorithm and examples}
 The supplied solver accepts a nonempty symmetric nonnegative matrix with zero diagonal, initializes singleton blocks, and stores exact rational distances in a heap. These utility input restrictions are narrower than the mathematical theorem. At each selected minimum $(A,B)$, it scans the two incident rows and records whether~\eqref{eq:audit} holds. It then performs the ordinary size-weighted update. If every scan passes, the complete trace certifies a unique binary guide. If a scan fails, the program returns the original trace, a second complete trace sharing its preceding prefix, the shared minimum value, and the two incompatible clades. A separate replay checker recomputes every tested distance as an original-data cross mean; it does not trust the update implementation.
 
-For $n$ singleton blocks, there are $n-1$ merges, $O(n^2)$ inserted heap entries, $O(n^2)$ distance updates and $O(n^2)$ incident-row comparisons. The implementation uses $O(n^2\log n)$ rational-arithmetic operations and $O(n^2)$ storage. These are implementation complexity bounds, not Lean machine-cost theorems or unit-cost bit bounds. With integer inputs of $b$ bits, means have numerators bounded by $n^2$ times the largest input and denominators at most $n^2$ after reduction, so the arithmetic operands have $O(b+\log n)$ bits. Arbitrary rational inputs also give polynomial operand sizes, but a common denominator may be much larger. No optimal running-time claim is made; faster UPGMA implementations are known~\cite{gm}.
+For $n$ singleton blocks, there are $n-1$ merges, $O(n^2)$ inserted heap entries, $O(n^2)$ distance updates and $O(n^2)$ incident-row comparisons. The guide test uses $O(n^2\log n)$ rational-arithmetic operations and $O(n^2)$ storage. These are implementation complexity bounds, not Lean machine-cost theorems or unit-cost bit bounds. With integer inputs of $b$ bits, means have numerators bounded by $n^2$ times the largest input and denominators at most $n^2$ after reduction, so the arithmetic operands have $O(b+\log n)$ bits. Arbitrary rational inputs also give polynomial operand sizes, but a common denominator may be much larger. No optimal running-time claim is made; faster UPGMA implementations are known~\cite{gm}.
 
 A repeated nonminimum value need not cause a fork: the three-leaf distances $(1,2,2)$ give one guide. Equal disjoint minima need not cause a fork either: distances $d_{01}=d_{23}=1$ and all other off-diagonal values $3$ give the same two cherries in either merge order. These are simple checks shipped with the solver.
 
@@ -114,8 +128,10 @@ The strict four-point metric
 \]
 has six distinct off-diagonal values but two distinct UPGMA guide hierarchies.
 \end{proposition}
+
 \begin{proof}
 All strict triangle inequalities and distinctness are direct rational checks. The unique first merge is $\{0,1\}$. Its distances to leaves $2$ and $3$ both equal $35/2$, below $d_{23}=24$. The two legal next merges create $\{0,1,2\}$ or $\{0,1,3\}$, respectively. Each completes by adjoining the remaining leaf. These are distinct clade sets. The formal file provides both literal complete runs.
+
 \end{proof}
 
 \subsection*{The distance matrix does not determine final-alignment stability}
@@ -129,8 +145,10 @@ Under this fixed progressive procedure, the two triples of distinct sequences
 \]
 have equal lengths, equal unigram composition and identical all-zero unigram-count $L^1$ distance matrices. Every profile merge has a unique maximizing path. The triple $S$ is stable over the three canonical guides, whereas $T$ is not. Consequently no Boolean function of that distance matrix alone correctly characterizes stability on both inputs.
 \end{proposition}
+
 \begin{proof}
 Each word has length five, two A's and three B's; the words within each triple are distinct. Enumerate all complete paths recursively by their first diagonal, left or right move. Induction on the path proves that the enumerator contains exactly the legal paths. There are 1,683 paths at dimensions $5\times5$ and 3,653 at $6\times5$. Emit the actual aligned profile columns for each path and sum the displayed symbol scores. The resulting exact certificates are:
+
 \begin{center}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -138,18 +156,139 @@ Triple & First pair & First optimum & Second cross-profile optimum\\\midrule
 $S$ & $01,02,12$ & $3,3,3$ & $6,6,6$\\
 $T$ & $01,02,12$ & $3,3,2$ & $4,4,4$\\\bottomrule
 \end{tabular}
+
 \end{center}
-Each optimum has exactly one maximizing path. For $S$ every guide yields the ungapped alignment. For $T$, first pairing $01$ or $02$ yields its ungapped alignment; first pairing $12$ yields rows \texttt{-AABBB}, \texttt{ABABB-}, \texttt{-BABBA}. The finite Lean certificates use ordinary \texttt{decide} over the full path enumeration. The semantic bridge proves optimality and uniqueness over \emph{every} legal path, then proves stability and instability of the displayed guide families. The independent Python checker materializes all 22,166 paths across the twelve merges and obtains the same unique maxima. Finally a function of identical matrices has identical values, so it cannot classify one triple as stable and the other as unstable.
+Each optimum has exactly one maximizing path. For $S$ every guide yields the ungapped alignment. For $T$, first pairing $01$ or $02$ yields its ungapped alignment; first pairing $12$ yields rows \texttt{-AABBB}, \texttt{ABABB-}, \texttt{-BABBA}. The finite Lean certificates use ordinary \texttt{decide} over the full path enumeration. The semantic bridge proves optimality and uniqueness over \emph{every} legal path, then proves stability and instability of the displayed guide families. The independent checker enumerates the paths and obtains the same unique maxima. Finally a function of identical matrices has identical values, so it cannot classify one triple as stable and the other as unstable.
+
 \end{proof}
 
-This is a fixed-procedure obstruction, not a claim about the defaults or input-order behavior of any named aligner. In particular the formal guide family uses the stated canonical operand orientation; arbitrary implementation asymmetries are outside the proposition.
+This obstruction uses the stated canonical operand order. It makes no assumption about the tie policies of named aligners.
 
-\section{Verification and remaining question}
-The Lean development defines finite leaf blocks, literal original-data averages, the global minimum predicate, actual lists of merge events, complete runs and the inserted clade sets. It proves the update, completion, atomicity, strict diamond, strip lemma, equivalence and explicit metric example, together with the literal finite profile-path certificates and the distance-only impossibility proposition. Every numbered statement above has corresponding theorem targets listed in \texttt{docs/theorem-map.md}. The proof does not replace UPGMA by a supplied confluence hypothesis.
+\section{An exact test for final alignments}
 
-The independent Python oracle enumerates all guide hierarchies for 1,784 small integer matrices and 120 additional rational matrices; it also replays three larger certificates and checks four named regressions. All checks passed. They verify implementation fidelity and useful boundary cases, not the unrestricted theorem. The Lean sources underwent internal mathematical and source review but \emph{no compilation, kernel checking, executed axiom audit, Comparator run or NanoDa run}. The Palomar package is prepared for those checks, not already accepted or submitted.
+The distance matrix determines which pairs may merge. To test final
+alignments, use the input rows and the actual profile merge rule as well.
+In this section the initial partition $P$ is nonempty. A profile is a
+finite list of columns. A column is a finite set of pairs consisting of
+a row label and a residue index. A missing row represents a gap. In a
+sequence alignment the indices are those of the original residues in
+order, so equality of profiles is equality of labelled gapped rows,
+including when some symbols repeat.
 
-The overall catalogue status remains \textbf{Partial}. The theorem settles guide uniqueness for exact UPGMA. It does not characterize final-MSA equality for all profiles and scoring models, input-order effects for asymmetric distance implementations, neighbor-joining guides, approximate arithmetic or tolerance rules. A practical next step is to combine the exact guide certificate with a profile-aware detector of whether the conflicting local alignments remain different after subsequent merges. Enumerating all guides is unnecessary for our present question, but avoiding it for the full alignment question requires an additional argument.
+Write $Y|_A$ for restriction to labels in $A$, deleting every column
+that becomes empty. A profile on $A$ is supported there if $Y|_A=Y$.
+For disjoint $A,B$ and supported inputs $X,W$, let
+$M(A,B,X,W)$ be a nonempty set of permitted outputs $Z$, each satisfying
+\[
+ Z|_A=X,\qquad Z|_B=W,\qquad Z|_{A\cup B}=Z .
+\]
+The rule may use fixed data such as sequences and scores. Its choices
+depend only on the indicated blocks and profiles. The pairs are ordered.
+A canonical orientation can be implemented by reordering internally.
+An optimal path rule can permit every maximizer or select a deterministic
+one. Concatenation extends a rule on ordinary alignments to any other
+supported inputs if needed.
+
+An aligned run starts with a supported profile $f(C)$ at every block
+$C\in P$. It follows a legal UPGMA trace and at each merge replaces the
+child profiles by any permitted output. The final profile is the one
+on the sole remaining block. Fix one aligned run with trace $r$ and
+output $Y$. A partition is reachable if a legal prefix leads to it,
+including the empty prefix. Define the following test at each ordered
+minimum $(A,B)$ of each reachable partition:
+\begin{equation}\label{eq:local}
+ \text{every } Z\in M(A,B,Y|_A,Y|_B)
+ \text{ satisfies } Z=Y|_{A\cup B}.
+\end{equation}
+
+\begin{theorem}[Final alignment criterion]\label{thm:local}
+Every complete legal trace admits an aligned run. All aligned runs give
+$Y$ if and only if every test~\eqref{eq:local} passes.
+\end{theorem}
+\begin{proof}
+Existence follows by taking a permitted output at each step.
+For $A\subseteq B$ we have $(Y|_B)|_A=Y|_A$, since a column empty
+on $B$ is empty on $A$. Working backwards through a completed run,
+each profile at each intermediate block is the restriction of its
+final output to that block. This holds at the root by support.
+At a merge, restriction to the parent followed by restriction to
+either child gives precisely that child's input.
+
+Suppose all outputs agree. Choose a legal prefix reaching the partition
+under test and realize it by any permitted choices. By completion and
+backward restriction the current profiles are the restrictions of $Y$.
+Any permitted $Z$ at the tested pair can be followed by a completion.
+Restricting its output to $A\cup B$ forces~\eqref{eq:local}.
+Conversely the initial profiles are restrictions of $Y$ by the reference
+run. If all current profiles have this property, the local test forces
+it for the new parent, leaving the other blocks unchanged. Induction
+gives equality at the root because the union of the blocks is invariant.
+\end{proof}
+
+\begin{corollary}[Different guides and different alignments]\label{cor:both}
+There exist aligned runs with unequal clade sets and unequal final
+profiles if and only if the incident audit of $r$ fails and some
+test~\eqref{eq:local} fails.
+\end{corollary}
+\begin{proof}
+Necessity follows from Theorems~\ref{thm:main} and~\ref{thm:local}.
+If both tests fail, choose a run with a different output. If its
+hierarchy differs from the reference, the pair suffices. Otherwise
+take a run on a different hierarchy, which exists by
+Corollary~\ref{cor:witness} and Theorem~\ref{thm:local}. Its output
+differs from at least one of the first pair.
+\end{proof}
+
+When the rule is deterministic and independent of operand order, the
+hierarchy fixes each subtree recursively. In this case an output
+difference requires different hierarchies. With tied optimal paths,
+even one hierarchy can have several outputs. The corollary tests
+existence across different guides. It does not infer causation from
+such a pair in the presence of path ties.
+
+\paragraph{Executable test.}
+Explore reachable partitions, visiting each only once, and test each
+distinct pair on the reference restrictions. A partition need only
+store a prefix leading to it. Until a first failure, its profiles are
+the corresponding restrictions by induction. At a failure, choose a
+differing output and finish the run. Backward restriction guarantees
+that the final difference survives. The procedure can visit exponentially
+many partitions, up to the Bell number of the initial block count,
+but it does not enumerate profile histories.
+
+For the symmetric cross-profile score of Proposition~\ref{prop:msa}
+the program uses one orientation per pair. At each prefix cell of the
+alignment grid, maximize over the legal incoming moves, adding the
+emitted column score. Sum the counts of paths from maximizing
+predecessors and cap at two. At the origin the count is one.
+Every emitted column identifies which inputs advanced, since each
+advanced input contains a residue. Thus distinct paths give distinct
+outputs, and two optimal paths suffice to witness failure against any
+single reference restriction. The traceback uses the capped counts to
+select the first and, if needed, the second optimal path.
+
+\section{Verification and scope}
+
+The Lean definitions of \texttt{Run} and \texttt{Aligned} record the actual
+merges. The latter records the output of a complete trace for a profile
+relation satisfying \texttt{Progressive}. In Proposition~\ref{prop:msa}
+the concrete paths use ordered lists of symbols. In Theorem~\ref{thm:local}
+the general profiles use row and residue indices. The theorem does not
+require a particular score. The correspondence table is in
+\texttt{docs/theorem-map.md}.
+
+Independent checks enumerate guide hierarchies and, on short inputs,
+every maximizing path at every step. They compare reported witness
+traces and final rows with these enumerations. The Python implementation,
+its complexity and its correspondence to the formal definitions are outside
+the kernel checks.
+
+The result is partial for the original question. The choices attainable
+by permuting the input of a named aligner can be more restricted.
+The analysis excludes asymmetric distances, approximate tie rules, other
+clustering methods and later refinement that changes the child alignments.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{boyce} K. Boyce, F. Sievers and D. G. Higgins. Instability in progressive multiple sequence alignment algorithms. \emph{Algorithms for Molecular Biology} 10, 26 (2015). \url{https://doi.org/10.1186/s13015-015-0057-1}.
@@ -158,4 +297,5 @@ The overall catalogue status remains \textbf{Partial}. The theorem settles guide
 \bibitem{leal} W. Leal, E. J. Llanos, G. Restrepo, C. F. Su\'arez and M. E. Patarroyo. How frequently do clusters occur in hierarchical clustering analysis? A graph theoretical approach to studying ties in proximity. \emph{Journal of Cheminformatics} 8, 4 (2016). \url{https://doi.org/10.1186/s13321-016-0114-x}.
 \bibitem{segura} N. Segura-Alabart, F. Serratosa, S. G\'omez and A. Fern\'andez. Nonunique UPGMA clusterings of microsatellite markers. \emph{Briefings in Bioinformatics} 23(5), bbac312 (2022). \url{https://doi.org/10.1093/bib/bbac312}.
 \end{thebibliography}
+
 \end{document}

@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Finite-alphabet word and generator identifiability with independent insertions and deletions}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We extend Xue, Legried and Fan's joint identifiability theorem to any finite alphabet under equal-input substitution. We also identify a general reversible generator and its unknown stationary distribution when the fixed ancestral word contains every symbol. A finite set of joint first-symbol and length probabilities yields one mixed transition row per ancestral position. The row labels follow from a unique maximum-product assignment for reversible stochastic matrices with positive spectrum. The formulas apply to both critical and unequal insertion and deletion rates.
+\end{abstract}
+
+\section{Model and results}
+
+Xue, Legried and Fan ask on p.~3 of \cite{XLF} for the extension of their joint identifiability approach to larger alphabets, referring to Daskalakis and Roch \cite[Section 5]{DR}. Their Definition~1 specifies independent insertion, deletion and substitution on a word without immigration. Insertion puts a new symbol immediately after its parent, and existing symbols preserve their relative order. Daskalakis and Roch use a reversible generator on a larger alphabet and a weighted count based on a given eigenvector to estimate tree distances in their bounded-rate setting. We study joint identification of the generator, root word and tree parameters from population laws.
+
+Let $\mathcal A$ be a finite known alphabet of size $k\ge2$. A fixed nonempty word $x=(x_1,\dots,x_M)$ is placed at the root of a finite rooted binary metric tree with positive edges and at least two labelled leaves. Each symbol gives birth at rate $\lambda>0$ and dies at rate $\mu>0$, independently of its state. Each birth starts a new symbol drawn from a common distribution $\pi$ on $\mathcal A$. On each branch the symbols independently follow a continuous-time substitution generator $Q$ with stationary law $\pi$. Conditional on the ancestral word at any node, descendant branches evolve independently. The parameters $Q,\lambda,\mu,\pi$ are constant across the tree. Absolute times and rates share a common scaling ambiguity. The equal-input generator is $Q=\nu(J-I)$ with $J=\mathbf 1\pi^{\mathsf T}$ and $\nu>0$. This is the source's refresh mechanism on the larger alphabet.
+
+\begin{theorem}[Equal-input extension]\label{th:equal}
+Suppose $\pi$ is known and has at least two symbols in its support. The pairwise leaf length laws identify the rooted metric tree with its lengths scaled by $\mu$. At any one leaf of depth $t>0$, the first three length moments identify $M,\lambda t,\mu t$. The joint first-symbol and length probabilities at lengths $1,\ldots,M$ also identify $\nu t$ and the ordered root word, without requiring every symbol to occur in that word. This includes $\lambda=\mu$.
+\end{theorem}
+
+\begin{theorem}[Reversible generator extension]\label{th:full}
+Suppose $\pi$ has full support, $Q$ is reversible with respect to $\pi$, and every symbol of $\mathcal A$ appears at least once in the root word. The pairwise length laws again identify the rooted metric scaled by $\mu$. At any single leaf of positive depth $t$, length moments through order three and the probabilities
+\[
+ \Pr(L_t=n,\ \text{first symbol}=b),\qquad
+ 1\le n\le M,\quad b\in\mathcal A
+\]
+identify $\lambda t,\mu t,\pi,tQ$ and the ordered word $x$. Neither $\pi$ nor $Q$ needs to be known.
+\end{theorem}
+
+\section{Length inverse and rooted tree}
+
+At observation depth $t$ put $\beta=e^{(\lambda-\mu)t}$ and $c=\lambda\int_0^t e^{(\lambda-\mu)v}\,dv$. The size of the family of one original symbol has generating function
+\[
+ G(z)=1+\frac{\beta(z-1)}{1-c(z-1)},
+\]
+from the backward equation $\dot G=\lambda G^2-(\lambda+\mu)G+\mu$, $G_0(z)=z$. Families remain contiguous and ordered, and their evolutions are independent given the input word. The length generating function from $M$ symbols is $G(z)^M$. Let $C_j$ be the $j$th derivative of its logarithm at $z=1$. The first three are
+\[
+ C_1=M\beta,\quad C_2=M(2\beta c-\beta^2),\quad
+ C_3=M(6\beta c^2-6\beta^2c+2\beta^3).
+\]
+Consequently
+\begin{equation}\label{eq:length}
+ \beta=\sqrt{2C_3/C_1-3(C_2/C_1)^2},\quad
+ c=\tfrac12(\beta+C_2/C_1),\quad M=C_1/\beta.
+\end{equation}
+Then $\lambda t=c\log(\beta)/(\beta-1)$ for $\beta\ne1$, and $\lambda t=c$ for $\beta=1$. In both cases $\mu t=\lambda t-\log(\beta)$. This is the length inversion in regular coordinates of \cite[Lemma 3.3]{composition}.
+
+For leaves $u,v$ of depths $t_u,t_v$ with common ancestor at depth $t_w$, put $\delta=\lambda-\mu$ and $\beta_u=e^{\delta t_u}$, $\beta_v=e^{\delta t_v}$. Given the length at $w$, mean lengths at the leaves are $\beta_u e^{-\delta t_w}L_w$ and $\beta_v e^{-\delta t_w}L_w$. Conditional independence gives
+\[
+ \frac{\Cov(L_u,L_v)}{M\beta_u\beta_v}
+ =(\lambda+\mu)\int_0^{t_w}e^{-\delta z}\,dz .
+\]
+Indeed, the generator on $n$ and $n^2$ gives $\E L_s=Me^{\delta s}$ and $\Var(L_s)=M(\lambda+\mu)e^{2\delta s}\int_0^s e^{-\delta z}\,dz$. The right side is strictly increasing in $\mu t_w$ once $\lambda/\mu$ is known. It gives every pairwise common-ancestor depth, including the critical relation $\Cov(L_u,L_v)=2M\mu t_w$. Glue the scaled root-to-leaf intervals along their recovered common initial segments. This recovers the rooted binary tree and its scaled edge lengths. The argument uses the length component of source Theorem~5 and includes the critical version \cite{critical}.
+
+\section{Recovering a transition row at each ancestral position}
+
+Write $D(z)=1+c(1-z)$, $N(z)=D(z)-\beta(1-z)$, $q=G(0)$ and $s=e^{-\mu t}$. Since $\lambda,\mu,t>0$, $0<q<1$. A surviving original symbol is the first in its family. Conditional on its survival, its birth times form an independent rate-$\lambda$ Poisson process. The family generating function weighted by original-symbol survival is
+\[
+ H(z)=s z\exp\left(\lambda\int_0^t(G_v(z)-1)\,dv\right)
+      =\frac{s z}{D(z)},
+\]
+since $c_v'=\lambda e^{(\lambda-\mu)v}$. Put $P=e^{tQ}$ and $E_b(z)=\E[\mathbf 1_{\{\text{first}=b,\ L_t>0\}}z^{L_t}]$. The first symbol belongs to the first nonempty family. When it is an original symbol it has distribution $P(x_i,\cdot)$. Otherwise it has distribution $\pi$ because births start at stationarity. Decomposition by the first nonempty family gives
+\[
+ E_b(z)=\pi_b(G(z)^M-q^M)
+       +H(z)\sum_{i=1}^{M}(P_{x_i b}-\pi_b)q^{i-1}G(z)^{M-i}.
+\]
+Using the difference of powers and $G(z)-q=g z/D(z)$ for $g=\beta/(1+c)$ gives
+\begin{equation}\label{eq:rows}
+ \frac{D(z)^M E_b(z)}{g z}
+  =\sum_{i=1}^{M} K_{x_i b}\,q^{i-1}N(z)^{M-i}D(z)^{i-1},
+ \qquad K=\alpha P+(1-\alpha)J,\quad \alpha=s/g=(1+c)e^{-\lambda t}.
+\end{equation}
+Here $0<\alpha<1$ since $1+c<e^{\lambda t}$ by integrating $e^{(\lambda-\mu)v}<e^{\lambda v}$ over positive times. The right side has degree at most $M-1$, so coefficients of $E_b$ through order $M$ suffice. The linear forms $D$ and $N$ in $(1,z)$ have coefficient determinant $\beta>0$. Their homogeneous degree $M-1$ products form a basis. Hence \eqref{eq:rows} recovers $K_{x_i b}$ for every position $i$ and symbol $b$. This gives the row of $K$ for each position, before assigning those rows to named ancestral symbols.
+
+\section{Resolving the row labels}
+
+\begin{lemma}[Unique product assignment]\label{lem:assign}
+Let $K$ be nonnegative and square. Suppose that for a positive diagonal matrix $S$, the matrix $B=SKS^{-1}$ is symmetric positive definite. The identity permutation uniquely maximizes $\prod_i K_{\sigma(i),i}$.
+\end{lemma}
+\begin{proof}
+The diagonal factors of $S$ telescope over a permutation, so the product equals $\prod_i B_{\sigma(i),i}$. Positive definiteness gives $B_{ii}>0$ and $B_{ji}^2<B_{ii}B_{jj}$ for $j\ne i$. By nonnegativity, each factor is at most $\sqrt{B_{ii}B_{\sigma(i),\sigma(i)}}$. If $\sigma$ is nonidentity, at least one is strictly less. The product of the bounds is $\prod_i B_{ii}$.
+\end{proof}
+
+Under Theorem~\ref{th:full}, use $S=\operatorname{diag}(\sqrt{\pi_b})$. Then $SPS^{-1}$ is the exponential of the real symmetric $StQS^{-1}$ and is positive definite. The matrix $SJS^{-1}$ is the positive-semidefinite orthogonal projection onto $\sqrt{\pi}$. Thus $SKS^{-1}$ is positive definite. All $k$ distinct rows of $K$ appear among the position rows, as the root contains each symbol and $K$ is invertible. Label the rows with the unique maximum-product assignment in Lemma~\ref{lem:assign}. Since $K$ is strictly positive, we can solve a linear assignment problem with the logarithms of its entries, in $O(k^3)$ arithmetic and comparison operations after evaluating the logarithms. For small alphabets the products can instead be compared directly.
+
+The labels recover $x$. Since $K$ is strictly positive and row-stochastic and $\pi$ is stationary for $P$ and $J$, its unique stationary law is $\pi$. Then $P=(K-(1-\alpha)J)/\alpha$. The symmetric logarithm of $SPS^{-1}$ gives $StQS^{-1}$. Any symmetric logarithm commutes with its exponential and restricts to a symmetric operator on each eigenspace of that exponential. Its eigenvalues there all equal the real logarithm of the corresponding positive eigenvalue. This gives uniqueness even with repeated eigenvalues, and agrees with Jia's reversible embedding result for irreducible matrices \cite[Theorem 1]{Jia}. The result and length construction prove Theorem~\ref{th:full}. Dividing the branch-scaled rates and generator by the recovered $\mu t$ gives the common rates and generator relative to $\mu$.
+
+Chang \cite[Section 4, pp.~60--61 and discussion pp.~65--66]{Chang} calls a class with uniquely determined row labels \emph{reconstructible from rows}. His example assumes that the largest entry in each column is diagonal, and his discussion gives an obstruction for general continuous-time Markov matrices on more than two states. Lemma~\ref{lem:assign} supplies a product criterion for the diagonally symmetrizable positive-definite class. Its application here uses the independently recovered matrix \eqref{eq:rows}.
+
+\section{Equal input and incomplete ancestral coverage}
+
+For equal input $P=e^{-\nu t}I+(1-e^{-\nu t})J$. Thus $K=\rho I+(1-\rho)J$ with $\rho=\alpha e^{-\nu t}>0$. Given $\pi$, each row of $K$ has one coordinate strictly above its stationary probability whenever $\pi_{x_i}<1$. When $\pi$ has at least two symbols in its support, this holds for every $x_i$. The uniquely positive difference is $\rho(1-\pi_{x_i})$. It gives $\rho$ and hence $\nu t=-\log(\rho/\alpha)$. This proves Theorem~\ref{th:equal} without requiring every symbol to occur. If at least two distinct root symbols occur, $\pi$ can also be unknown: subtract two distinct recovered rows to obtain $\rho(e_i-e_j)$. The signs identify their names and the magnitude gives $\rho$. Subtract $\rho e_i$ from that row and divide by $1-\rho$ to obtain $\pi$, then label every row. The population count inverse in \cite{composition} also recovers the unknown full-support $\pi$ for equal input from additional count moments, including when the root word is constant. Once $\pi$ is identified, the positive-coordinate argument applies. If the known $\pi$ is concentrated at $b$, rows equal to $\pi$ identify positions occupied by $b$, and any other row identifies a position and $\rho$ by its sole positive excess. If every row equals $\pi$, all descendants have symbol $b$ and $\nu$ is invisible.
+
+\begin{proposition}[One-leaf obstruction without coverage]\label{prop:missing}
+Without ancestral coverage, the one-leaf generator conclusion of Theorem~\ref{th:full} fails even for a three-symbol alphabet and a known uniform stationary law.
+\end{proposition}
+\begin{proof}
+Take all original symbols to be $1$. For $\gamma,\eta>0$ use the symmetric generator
+\[
+ Q_\eta=\begin{pmatrix}
+ -2\gamma&\gamma&\gamma\\
+ \gamma&-\gamma-\eta&\eta\\
+ \gamma&\eta&-\gamma-\eta
+ \end{pmatrix}.
+\]
+The first row of $e^{tQ_\eta}$ is independent of $\eta$. Starting at $1$, the law stays invariant under swapping $2$ and $3$, and its mass at $1$ satisfies $p_1'=\gamma-3\gamma p_1$. The other masses both equal $(1-p_1)/2$. Conditional on the untyped history along one root-to-leaf path, surviving originals have that same first-row law and all other symbols are independent stationary draws. The untyped history is independent of $\eta$. Thus the entire one-leaf word law is unchanged when $\eta$ varies.
+\end{proof}
+
+\section{Checks and scope}
+
+The reference program inverts the finite coefficient identity and compares small-alphabet assignment products exactly. Its checks enumerate founder sizes and, for the reversible examples, separate the founder-survival and replacement probabilities. They exercise an uneven stationary law, repeated symbols, incomplete coverage and a transition matrix whose column maximum is off the diagonal. The claims concern population identifiability. Finite-data estimation and numerical conditioning of the inverse are separate questions. Lean proves injectivity of the finite basis, the finite assignment inequalities, and the equal-input coordinate criterion. The manuscript supplies the continuous-time identities, metric construction, stationary recovery, matrix logarithm and coverage obstruction.
+
+\begin{thebibliography}{9}
+\bibitem{XLF} A. Xue, B. Legried, and L. W.-T. Fan.
+\emph{Joint Identifiability of Ancestral Sequence, Phylogeny, and Mutation Rates Under an Indel Model}.
+Journal of Computational Biology, 2026.
+\href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}.
+\bibitem{DR} C. Daskalakis and S. Roch.
+\emph{Alignment-free phylogenetic reconstruction: Sample complexity via a branching process analysis}.
+Annals of Applied Probability 23, 693--721, 2013.
+\href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.
+\bibitem{Chang} J. T. Chang. \emph{Full reconstruction of Markov models on evolutionary trees: identifiability and consistency}.
+Mathematical Biosciences 137, 51--73, 1996.
+\href{https://www.stat.yale.edu/~jtc5/papers/FullRecMathBiosci1996.pdf}{Author PDF}.
+\bibitem{Jia} C. Jia. \emph{A solution to the reversible embedding problem for finite Markov chains}.
+\href{https://arxiv.org/abs/1605.03502}{arXiv:1605.03502v1}.
+\bibitem{composition} The-Anh Vu-Le.
+\emph{Joint TKF parameter recovery and zero-insertion fibre classification}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/206}{Repository research draft \#206}.
+\bibitem{critical} The-Anh Vu-Le.
+\emph{Joint identifiability at equal birth and death rates in a binary word process}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1827}{Repository research draft \#1827}.
+\end{thebibliography}
+\end{document}

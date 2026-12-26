@@ -1,0 +1,102 @@
+version: "v0.4"
+
+project:
+  name: "Certified structural EM for TKF91 trees and indel rates"
+  description: >-
+    A whole-string local topology certificate and a stationary-rate EM
+    update for the unaligned TKF91 likelihood.
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62M05"]
+
+sources:
+  - title: "Certified structural EM for TKF91 trees and indel rates"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Draft manuscript accompanying the formal statements."
+  - title: "Using evolutionary Expectation Maximization to estimate indel rates"
+    authors: ["Ian Holmes"]
+    id: "doi:10.1093/bioinformatics/bti177"
+    type: article
+    location: "Section 1, p. 2295 and Sections 2.3, 3.3"
+    relationship: background
+    note: "Poses the coupling and gives the TKF link model and rate score."
+    author_endorsement: not-contacted
+  - title: "A Structural EM Algorithm for Phylogenetic Inference"
+    authors: ["Nir Friedman", "Matan Ninio", "Itsik Pe'er", "Tal Pupko"]
+    id: "doi:10.1089/10665270252935494"
+    type: article
+    location: "Theorem 4.2"
+    relationship: background
+    note: "Gives the structural EM monotonicity inequality."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Eight draft statements cover word kernels, tail bounds, surrogate monotonicity and constrained rates."
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean, exact rational NNI check and high-precision rate validation."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The TKF91 bridge differentiation, prior length dynamics and
+    local pruning implementation remain in the manuscript.
+    The corresponding Lean statements take score and moment identities as hypotheses.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Draft statements compared with the manuscript. Lean compilation and Comparator were deferred."
+
+alignment:
+  namespace: "TKFStructuralChallenge"
+  statements:
+    - source: "Equation (2)"
+      lean: "TKFStructuralChallenge.word_kernel_lower"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Equation (1)"
+      lean: "TKFStructuralChallenge.structural_jensen"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Theorem 1 (geometric tail moment)"
+      lean: "TKFStructuralChallenge.geometric_tail_moment"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Theorem 1 (weighted union bound)"
+      lean: "TKFStructuralChallenge.stationary_union_bound"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Theorem 1 (strict acceptance)"
+      lean: "TKFStructuralChallenge.certified_gain"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Corollary 2"
+      lean: "TKFStructuralChallenge.length_refinement"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Proposition 3"
+      lean: "TKFStructuralChallenge.bridge_scores"
+      module: "TKFStructural.Solution"
+      status: stated
+    - source: "Theorem 4"
+      lean: "TKFStructuralChallenge.constrained_rate"
+      module: "TKFStructural.Solution"
+      status: stated

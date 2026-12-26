@@ -93,6 +93,36 @@ def brute_min(mask):
 
 
 def main():
+    assert decoder([0, 3], [2, 3])["atoms"] == [(Q(1), Q(1))]
+    for knots, values in [([0, 1], [0, 1]), ([0, 1], [2, 3]),
+                          ([0, 1], [2, 4]), ([0, 1], [0, 0]),
+                          ([0, 0], [2, 2]), ([0, 1, 2], [2, 3, 2])]:
+        try:
+            decoder(knots, values)
+        except ValueError:
+            continue
+        raise AssertionError((knots, values))
+    for bad in [[(0,1)], [(1,1)], [(4,1)], [(Q(1,2), 2)],
+                [(Q(1,2), Q(1,2)), (Q(1,2), Q(1,2))]]:
+        try:
+            network([0,1,2], bad, 1)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+    # Centered perturbations of an asymmetric source as in Theorem 5.
+    for m in range(1, 7):
+        left, right = Q(1,3), Q(2,3)
+        eps = min(left, right)/(m+1)
+        parts = []
+        for j in range(m):
+            delta = eps*(2*j+1-m)
+            a, b = (left+delta)/m, (right-delta)/m
+            assert a > 0 and b > 0
+            parts.append((3*b/(a+b), a+b))
+        assert len(set(z for z,w in parts)) == m
+        assert profile([0,3], parts, Q(1)) == [3,2]
+        assert graph_check([0,3], parts, Q(1)) == 2**(m-1)
+
     rng=random.Random(20261129)
     masks=0;feasible=0;graphs=0;switchings=0;fibres=0
     for n in range(1,8):

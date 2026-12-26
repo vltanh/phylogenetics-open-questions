@@ -3,8 +3,7 @@ public import Mathlib
 
 /-! # Independent core-insertion statement of record
 
-Status: Partial. Source-reviewed and deliberately uncompiled. The copied
-definitions contain no project-proof imports; target holes are intentional.
+The Challenge fixes the definitions and leaves the theorem bodies open.
 -/
 @[expose] public section
 
@@ -82,7 +81,7 @@ def clusterSets {α : Type*} [DecidableEq α] : BTree α → Finset (Finset α)
 
 /-- Some actual edge has a,b on one side and c,d on the other. -/
 def separated (tree : BTree (Fin 5)) (a b c d : Fin 5) : Bool :=
-  (clusterSets tree).any (fun C => decide
+  decide (∃ C ∈ clusterSets tree,
     ((a ∈ C ∧ b ∈ C ∧ c ∉ C ∧ d ∉ C) ∨
      (c ∈ C ∧ d ∈ C ∧ a ∉ C ∧ b ∉ C)))
 
@@ -129,6 +128,10 @@ def totalCost {σ α : Type*} [Fintype σ] (w : σ → α → ℚ) (p : σ → �
 /-- A support is selected by core C exactly when at most one label is outside C. -/
 def selected {α : Type*} [DecidableEq α] (C Q : Finset α) : Prop :=
   (Q \ C).card ≤ 1
+
+instance {α : Type*} [DecidableEq α] (C Q : Finset α) : Decidable (selected C Q) := by
+  unfold selected
+  infer_instance
 
 noncomputable def selectedOptimum {α τ : Type*} [DecidableEq α]
     [Fintype τ] [Nonempty τ] (supports : Finset (Finset α))

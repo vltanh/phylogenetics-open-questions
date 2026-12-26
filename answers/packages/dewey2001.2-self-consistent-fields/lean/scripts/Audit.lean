@@ -1,0 +1,7 @@
+import AlignmentFields.Main
+
+#print axioms AlignmentFieldsChallenge.expected_score_change
+#print axioms AlignmentFieldsChallenge.log_field_change
+#print axioms AlignmentFieldsChallenge.log_field_change_oscillation
+#print axioms AlignmentFieldsChallenge.logarithmic_row_gain
+#print axioms AlignmentFieldsChallenge.arithmetic_slot_change

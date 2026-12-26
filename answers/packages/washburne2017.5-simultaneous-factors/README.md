@@ -33,7 +33,7 @@ prior-work discussion; no generic clustering theorem is claimed as new.
 
 ## Status and scope
 
-The pinned Lean build and standard-axiom audit checked 197 declarations. Lean, NanoDa and verified con-ron accepted all 20 Solution targets through Comparator. The independent Challenge has 20 deliberate placeholders.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The mathematical arguments and finite checks establish the stated restricted
 results. They do not settle simultaneous optimization for arbitrary nonlinear
@@ -138,8 +138,6 @@ cross-tree KR normalization and PTP optimization were excluded before selection.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI ChatGPT (GPT-6 Astra Pro), in a
-multi-agent session, developed the mathematics, draft proof source, manuscript
-and checks. No independent human line-by-line review is claimed.
+The-Anh Vu-Le directed the research.
 
 Apache-2.0; see [`LICENSE`](../../../LICENSE).

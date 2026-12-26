@@ -1,58 +1,77 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\lca}{\operatorname{lca}}
-\title{A branching boundary for restricted LCA-constraint realization}
+\newcommand{\C}{\mathcal C}
+\newcommand{\join}[2]{[#1,#2]}
+\title{Realizing required and forbidden LCA comparisons in restricted phylogenetic networks}
 \author{The-Anh Vu-Le}
-\date{Draft, December 2026}
+\date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give exact recognition, construction and comparison closure for
-Ebert and Hellmuth's required and forbidden least-common-ancestor
-constraints on rooted phylogenetic trees allowing multifurcations.
-The root partition is determined by a monotone merge closure and
-recursive restriction. In contrast, realization in each of the
-binary tree, binary normal, binary level-one and binary galled-tree
-classes is NP-complete even with equality-only required constraints
-and an empty forbidden set. The reduction also gives coNP-complete
-forced weak and strict LCA comparisons on promised realizable
-instances. A single finite anchored equality family explains both
-binary hardness results.
+We study Ebert and Hellmuth's realization and closure problems
+on restricted networks. Multifurcating rooted trees admit a
+polynomial algorithm based on the finest stable root partition.
+For normal networks, level-one networks and galled trees we give
+finite cluster criteria, witness constructions and exact closure
+tests. The searches allowing multifurcations are
+fixed-parameter tractable in the number
+of supported pairs. With at least two unused labels per supported
+nonsingleton pair, every feasible unrestricted profile has a
+normal realization constructible in polynomial time.
+Realization is NP-complete in each of these classes even
+allowing multifurcations and with no forbidden rows.
+A private-leaf condition controls normal networks. For level one
+the key constraint is the common intersection of overlapping
+clusters. Forced weak and strict comparisons are coNP-complete even
+on realizable inputs. Binary hardness already holds with equality
+rows alone. We give a separate reduction when the required rows
+must all be strict and prohibitions of strict order are available.
 \end{abstract}
 
 \section{Problem and conventions}
-Write $p=ab$ for a nonempty set of one or two labels, allowing
-$a=b$. In a directed acyclic graph $N$, $\lca_N(p)$ is defined
-when there is a unique minimal common ancestor. Write $u\preceq v$
-when $u$ is below $v$ or equal to it and $u\prec v$ when it is
-properly below. A unique minimal common ancestor of $p$ lies below
-every common ancestor: in the finite common-ancestor order, each
-common ancestor is above some minimal element.
+The leaves of a finite rooted directed acyclic graph are labelled
+bijectively by a nonempty set $X$, $|X|=n$. No vertex of in-degree
+at most one has out-degree one. Write $u\preceq v$ if $v$ reaches
+$u$, allowing equality, and $u\prec v$ for the strict order.
+A pair $ab$ can be a singleton $aa$. Its hardwired LCA is
+defined when there is a unique minimal common ancestor.
+That ancestor is then least, since every common ancestor lies
+above a minimal one. We abbreviate $\lca(ab)$ by $\join ab$
+and $\join xx$ by $x$. Comparisons of pairs mean comparisons
+of their LCAs.
 
-We use Ebert and Hellmuth's required relation $R$
-\cite[Definition 3.2]{EH}. For each edge $(p,q)\in R$, both
-LCAs must exist. Their relationship is equality if $p$ and $q$
-lie in the same strongly connected component of $R$, and strict
-order otherwise. Definition 4.1 forbids strict order for
-$(p,q)\in F$ when both LCAs exist. Definition 5.1 contains two
-other modes. One forbids weak order when both LCAs exist and
-the other forbids strict order and also requires both LCAs to exist.
-The separate strict-required convention in Definition 3.1
-requires strict order on every edge of $R$. The paper asks for
-realizations and class-specific closure in restricted classes
-\cite[Section 7, p.~20]{EH}.
+Ebert and Hellmuth~\cite[Definitions 3.1, 3.2, 4.1 and 5.1]{EH}
+specify a required relation $R$ and forbidden relation $F$.
+A required arc demands both LCAs exist and imposes equality
+inside each strongly connected component of $R$ and strict
+order between components. The strict-required variant demands
+strict order on every arc. The ordinary forbidden mode excludes
+strict order if both LCAs exist. Another excludes weak order
+when both exist, and a third excludes strict order and demands
+existence. Their unrestricted criterion~\cite[Theorem 4.18]{EH}
+allows networks beyond the classes of Section 7, p.~20, which
+motivates the present question.
 
-A rooted phylogenetic tree here can have multifurcations, with no
-out-degree-one vertex. In the binary network classes both the
-branching rule of out-degree at most two and the usual binary
-in-degree convention apply. The term galled tree in our binary
-result refers to a binary network with vertex-disjoint reticulation
-cycles. Normal networks are tree-child and shortcut-free, and
-level one permits at most one reticulation per underlying
-biconnected component.
+We use the conventions of Hellmuth, Schaller and Stadler
+\cite[Definitions 9, 16, 17 and 26]{HSS}. A tree-child network
+gives every nonleaf a child of in-degree one. It is normal if
+no arc has another directed path between its endpoints. A level-one
+network has at most one hybrid (vertex of in-degree at least two)
+in each undirected block, excluding that block's highest vertex.
+The separated witnesses have every hybrid of out-degree one,
+so no hybrid starts a nontrivial block.
+In a galled tree every nontrivial block is a cycle. We also treat
+the version requiring the cycles to be vertex-disjoint. The
+binary classes have root out-degree two, ordinary branching vertices
+of in-degree one and out-degree two, hybrids of in-degree two
+and out-degree one, and leaves of in-degree one, with the single
+vertex tree allowed. All classes here include trees subject to
+the stated degree restrictions.
 
 \section{Exact closure on multifurcating trees}
 \begin{theorem}\label{thm:tree}
@@ -70,7 +89,7 @@ First split required constraints into $p<q$ and $p=q$ by the
 strongly connected component rule, or retain only strict required
 comparisons if required by the convention. Every LCA exists in
 every rooted tree, so the two strict-forbidden modes coalesce.
-We can now work directly with required $p<q$, required $p=q$,
+We work directly with required $p<q$, required $p=q$,
 forbidden $p<q$, and forbidden $p\le q$ comparisons between
 LCAs.
 
@@ -99,8 +118,7 @@ example, a forbidden strict comparison fails at the root
 if $p$ is internal and $q$ crosses the child blocks. A forbidden
 weak comparison always fails if $q$ crosses. Stable partitions
 are ordered by refinement. Starting from the discrete partition
-and merging forced blocks gives the least stable partition:
-if a rule fires on a finer partition it must also hold on any
+and merging forced blocks gives the least stable partition. If a rule fires on a finer partition it must also hold on any
 coarser stable partition, by monotonicity of endpoint membership.
 
 If $|S|\ge2$ and only one block remains, there can be no root
@@ -108,15 +126,15 @@ split, and we reject. For two or more blocks, create one child
 per block. Recurse inside each child with precisely the rows
 wholly supported on that block. Every other row is already
 satisfied. In particular two internal pairs in different blocks
-have incomparable LCAs; a crossing pair has the root as its
+have incomparable LCAs. A crossing pair has the root as its
 LCA. The only local comparisons involving this root that would
 violate a row are excluded by the displayed rules. For a
 single label all pairs have the same LCA, so reject exactly
 when a required strict or forbidden weak row remains.
 
 For completeness, let a realizing tree on $S$ be given. The
-new least stable partition refines its root partition. Restrict
-that witness to a new child block by pruning and suppressing
+least stable partition refines its root partition. Restrict
+that witness to a child block by pruning and suppressing
 unary nodes. The LCA of any pair retained in the block survives.
 For distinct endpoints the two original child lineages that
 made their LCA lowest still have retained terminals, and for a
@@ -147,167 +165,607 @@ test applies to each original mode. There are only $O(n^4)$
 ordered pairs of leaf pairs to test.
 \end{proof}
 
-\section{An anchored binary equality family}
-Fix a set of Boolean variables with constants $0,1$. Every
-variable or constant $x$ is represented by three leaves
-$x_0,x_1,\bar x$. Let $u$ be the unique LCA of $0_0,1_0$.
-Require both $\lca(x_0\bar x)$ and $\lca(x_1\bar x)$ to equal
-$u$ for every $x$. Record each required equality with both
-directions in $R$. Define a Boolean relation
-\[
- E(a,b,c,d) \iff
- (a\ne b\ \wedge\ c\ne d)\ \vee\ (a=b=c=d).
-\]
-An instance of $E$ is represented by the required equality
-of the LCAs of $a_0b_1$ and $c_0d_1$. Put $F=\varnothing$.
+\section{Cluster certificates, construction and closure}
+For a vertex $v$, let $C(v)$ be its descendant leaves, and
+let $\C$ denote the set of distinct such clusters. A candidate
+family contains $X$ and every singleton and omits the empty set.
+Its Hasse diagram has arcs from each set to its maximal proper
+subsets in the family. In the expanded diagram, immediately
+above each vertex with multiple parents put a hybrid that
+receives all its incoming arcs and has the original vertex as
+its only child. This includes singleton vertices when necessary.
 
-\begin{lemma}\label{lem:anchored}
-The resulting LCA input is realizable in a binary network if
-and only if the Boolean $E$ input is satisfiable with its
-constants. Every satisfiable Boolean input has a binary tree
-realization of the LCA input.
-\end{lemma}
-\begin{proof}
-A vertex that is an LCA of two distinct leaves cannot have
-out-degree zero or one. Hence $u$ has two children. If the
-unique LCA of two leaves is $u$, their nonempty sets of child
-branches below $u$ which reach them must be disjoint, since
-a common child would contradict minimality. Each leaf of such
-a pair thus belongs exclusively to one of the two child
-branches below $u$, even if it has ancestors elsewhere in
-the network. This applies to each $x_0,\bar x$ and
-$x_1,\bar x$. It puts $x_0,x_1$ in the same branch, and the
-constants on opposite branches.
-
-A pair crossing the branches has $u$ as a minimal common
-ancestor and therefore as its LCA if unique. An internal pair,
-when its LCA exists, has that LCA at or below its shared
-child. Internal pairs of opposite colors cannot share an
-LCA, since that would place some leaf below the wrong child.
-Thus requiring equality of the LCAs of $a_0b_1$ and $c_0d_1$
-allows both pairs to cross, or all four to have the same
-color. This is exactly the Boolean condition $E$ in the
-necessary direction.
-
-Conversely split a binary tree at its root into the two
-color groups. Within each group split at its root into two
-lane subtrees. Put $x_0$ in lane zero and $x_1$ in lane one
-of its color, and put the complement marker $\bar x$ in
-lane zero of the other color. Each color has both lanes
-nonempty because of its constant variable. Arbitrarily
-resolve each lane as a binary tree. Every anchored pair
-has the required LCA, and a pair $a_0b_1$ has LCA either
-the global root if it crosses, or the root of its color
-subtree if it stays together. So all $E$ relations yield
-the required equalities.
-\end{proof}
-
-\begin{theorem}\label{thm:hardness}
-For the source required semantics, realization is NP-complete
-within each of the binary rooted tree, binary normal, binary
-level-one, and binary galled-tree classes. Hardness holds for
-symmetric $R$ consisting of equality constraints and $F=\varnothing$,
-simultaneously for all three forbidden modes.
+\begin{theorem}[Normal networks]\label{thm:normal}
+A candidate family $\C$ is the cluster family of a normal network
+if and only if every $A\in\C$ has a private leaf, meaning some
+$x\in A$ for which every $B\in\C$ containing $x$ is comparable
+with $A$ by inclusion. The expanded diagram realizes every such
+family. The family has size at most $n^2$. Given a rooted DAG and a list
+of pairs, a normal network can preserve the existence and order of
+the listed LCAs if there are at least two labels outside the list
+per distinct nonsingleton pair.
 \end{theorem}
 \begin{proof}
-Reduce from positive one-in-three satisfiability \cite{Schaefer}.
-For each clause $(a,b,c)$ introduce $z$ and require $E(a,b,z,0)$
-and $E(z,c,1,0)$. The first equation means $z=a+b$ over the
-integers on binary values. If $z=0$ both $a,b$ must be zero;
-if $z=1$ exactly one must be one. The second relation means
-$z+c=1$. Thus there is such a $z$ precisely when $a+b+c=1$.
-Apply Lemma~\ref{lem:anchored} to obtain symmetric required
-edges and no forbidden rows. The number of introduced labels
-and edges is linear. Every positive instance has a binary
-tree witness and every realizing binary network gives a
-satisfying assignment. This shows hardness for any binary
-network class containing all rooted binary trees.
+In any tree-child network, from each vertex follow children of
+in-degree one until a leaf $x$ is reached. Every path from the
+root to $x$ passes through the starting vertex. Each ancestor
+of $x$ is therefore comparable to it. This proves necessity and
+also shows that incomparable nodes have incomparable clusters,
+by taking a private path from each \cite[Lemma 33]{HSS}.
+Assign one private leaf to each cluster. Clusters assigned the same
+leaf form a chain with strictly increasing sizes, giving the bound.
 
-For membership in NP, a binary tree-child network on $n$
-leaves has at most $n-1$ reticulations. Deleting all incoming
-reticulation arcs leaves one component per reticulation
-and one for the original root, each of which reaches a
-leaf by tree-childness. Binary normal networks are already
-tree-child. In binary level-one and binary galled networks,
-each reticulation lies on a cycle containing both incoming
-arcs, by using the two paths down from a last shared ancestor
-of its two parents. Two distinct reticulation cycles through
-a vertex of total degree at most three must share an edge,
-which places their reticulations in the same biconnected
-component. This rules out a vertex with two reticulation
-children or a reticulation whose child is a reticulation.
-These binary classes are tree-child as well. Therefore the
-candidate graph has linear size by degree balance. Checking
-the class, reachability and which minimal LCAs exist takes
-polynomial time, as does checking the input comparisons.
+Conversely every nonsingleton $A$ has at least two Hasse children
+since their union is $A$. Take a private leaf $x$ of $A$ and
+a maximal proper subcluster $B$ containing $x$. Any parent of
+$B$ contains $x$, hence is comparable with $A$. The cover
+relations force this parent to be $A$. Thus the Hasse diagram
+is tree-child and has no shortcuts. Its reachable singletons
+are exactly the labels in each cluster. Expansion leaves the
+in-degree-one children available and introduces a tree child
+for each hybrid. It cannot create a shortcut, since contracting
+each introduced arc would give a shortcut in the Hasse diagram
+or an alternative path to a sole child. This gives a separated
+normal witness.
+
+For nonempty $p$ put $D_p=\bigcap\{A\in\C:p\subseteq A\}$.
+In any tree-child network strict inclusion of clusters implies
+the corresponding order of vertices. Equal clusters belong to
+comparable vertices. Thus $\lca(p)$ exists exactly when $D_p\in\C$.
+Indeed its cluster would have to be $D_p$, and the lowest
+vertex with this cluster, if present, is below every common
+ancestor. Weak and strict comparisons of defined LCAs are
+exactly inclusion and proper inclusion of their $D$ sets.
+This also explains why expanding hybrids does not change
+comparisons. For normal networks an intersection can be absent.
+For example, augment $X=\{0,1,2,3\}$ and its singletons by
+$\{0,1,2\}$ and $\{0,1,3\}$. The private-leaf test passes,
+but $D_{01}$ is absent. A strict prohibition on $(00,01)$
+holds in the ordinary mode and fails in the existence mode.
+
+\medskip\noindent\emph{Normal witnesses with spare labels.}
+Call the labels in a list of pairs active and all others spare.
+Let $Y$ be the active labels and $r$ the number of distinct
+nonsingleton pairs in the list. Regard the pairs as unordered.
+We preserve the entire profile, namely which LCAs exist and the
+ancestry order, including equality, among the defined LCAs.
+
+Start with any rooted DAG witnessing a profile. Select the vertices
+in $Y$. For each nonsingleton pair select a minimal common ancestor
+$u$. If it is not least, select a common ancestor $v$ not above
+$u$. For instance, take a different minimal one. Let $S$ be the resulting set of at most
+$|Y|+2r$ vertices with its inherited order. A least common ancestor
+in the original order belongs to $S$ and stays least. If a pair has a
+least common ancestor in $S$, it is below the selected $u$ and
+hence equals $u$ by minimality. In the ambiguous case this conflicts
+with $v$. The singleton case is automatic.
+
+Use $S$ as a label set, assigning each vertex outside $Y$ a distinct
+spare label. Take all singletons, the whole set and the principal
+downsets
+\[
+ K_u=\{v\in S:v\preceq u\}\qquad(u\in S).
+\]
+The tag of $u$ is private to $K_u$
+since any other principal
+downset containing it contains $K_u$. Singletons and the whole
+set also have private leaves. Inclusion of principal downsets
+reflects and preserves the selected order. For a nonsingleton
+pair of active leaves the common upper bounds in the selected
+order correspond to the principal downsets containing both leaves.
+There is at least one such bound. Adding the whole set cannot give
+a new least one, and adding singletons changes no such pair.
+For $x\in Y$ we have $K_x=\{x\}$. Thus the expanded diagram gives
+a normal witness of the same profile. Extra unused labels can be
+placed above it at a new root. Equivalently take the principal
+downsets and singletons on the larger label set with that larger
+set as top. An empty list needs only a star.
+\end{proof}
+
+In particular, with at least $2r$ spare labels, normal and
+unrestricted network feasibility coincide. This holds for all
+the stated row semantics, since the whole profile is preserved.
+The transformations take polynomial time. For ordinary required
+comparisons this gives polynomial recognition and construction
+under every source forbidden convention by
+\cite[Theorem 4.19 and Corollary 5.4]{EH}. For strict required rows
+one may first reject a directed cycle of required rows and otherwise
+use the ordinary convention. This agrees with
+\cite[Theorem 4.23]{EH} for ordinary strict prohibitions.
+Including the query pairs in the active list transfers the full
+set of possible answers as well.
+
+The bound is sharp already for $r=1$. Forbid weak comparison of a
+nonsingleton pair with itself, so its LCA must be undefined. The
+example above uses two spare labels. With at most one spare label
+all subsets containing the pair form a chain and the LCA exists
+in every normal network.
+
+\subsection{Level one and galled trees}
+Say $A,B$ overlap if they intersect and neither contains the
+other. Use the conditions
+\[
+\begin{array}{ll}
+\mathrm{(L)}& A\text{ overlaps }B\text{ and }D
+                   \ \Longrightarrow\ A\cap B=A\cap D,\\
+\mathrm{(N3O)}&\text{no three clusters pairwise overlap.}
+\end{array}
+\]
+A closed family contains all its nonempty intersections.
+By \cite[Proposition 9, Theorems 8 and 11]{HSS}, phylogenetic
+level-one networks are tree-child and their cluster families
+are precisely the closed families satisfying (L). Galled trees
+add (N3O). These results supply the graph characterization used
+below. All pair LCAs exist in these classes. The Hasse diagram
+of such a family and its expansion give the corresponding
+level-one or galled witnesses
+\cite[Corollary 37, Proposition 21 and proof of Theorem 11]{HSS}.
+
+\begin{theorem}[Partial cluster table]\label{thm:level}
+Let $P$ include every pair occurring in the input and any query.
+For level one, guess sets $T_p$ for $p\in P$, and take
+$\C=\{X\}\cup\{\{x\}:x\in X\}\cup\{T_p:p\in P\}$.
+These sets are the specified LCA clusters in a realizing
+network exactly when the following tests pass.
+\begin{enumerate}
+\item Each $T_p$ contains $p$ and is contained in every member
+of $\C$ containing $p$.
+\item The comparisons of the $T_p$ satisfy the classified rows.
+\item The family satisfies (L).
+\end{enumerate}
+For galled trees in the block convention, add (N3O).
+\end{theorem}
+\begin{proof}
+All tests are necessary by restriction of the full cluster
+family and the pair criterion. To prove sufficiency, adjoin
+all intersections $K=A\cap B$ of overlapping pairs.
+Such a $K$ cannot overlap any original $D$. If $D$ meets $K$
+and fails to contain $K$, then $D$ must be contained in $A$.
+Otherwise it overlaps $A$, and (L) gives $K=A\cap D\subseteq D$.
+The same holds with $B$, proving $D\subseteq K$.
+If $K$ meets an added intersection that fails to contain it,
+one defining set of that intersection fails to contain $K$
+and hence is contained in $K$. Thus no added cluster participates
+in an overlap, so closure and the overlap laws hold
+\cite[Lemma 65]{HSS}. Every new intersection containing $p$
+also contains $T_p$. Applying the closed-family characterization
+constructs the witness.
+\end{proof}
+
+For vertex-disjoint galls one can use the full family criterion
+instead. Require a closed family with (L) and (N3O) and test
+vertex disjointness of cycles in its \emph{expanded} diagram.
+For necessity, start with a realizing network, remove shortcuts
+and suppress unary vertices of in-degree at most one, removing
+a unary root when needed. These operations preserve distinct
+clusters and the order of all LCAs. They delete arcs or replace
+paths by single arcs, preserving disjointness of cycles.
+A hybrid in a cycle already belongs to that cycle. If it branches,
+separating it from its children cannot split another cycle through
+it since such a cycle is excluded. The resulting separated,
+shortcut-free level-one network is the unique one with those
+clusters by \cite[Proposition 21]{HSS}. It is the expanded
+diagram. Sufficiency follows directly. Testing the unexpanded
+diagram would conflate a hybrid at the bottom of one cycle with
+a branching child starting another cycle.
+
+\subsection{Exact search}
+Enumerate candidate families of size at most $n^2$ and apply the
+appropriate test. For normal networks handle undefined LCAs
+according to the forbidden mode. Required rows always demand
+existence. For the block version of the gall and level-one
+problems one can instead enumerate the table of
+Theorem~\ref{thm:level}. Construction uses the expanded diagram.
+The certificates have polynomial length, and enumeration takes
+at most $2^{O(n^3)}$ times a polynomial in input size.
+Equivalently, one can search by a Boolean formula with
+$n^2$ cluster slots and $n$ membership bits per slot,
+allowing duplicate slots. Inclusion, private leaves,
+overlap and pair intersections all use polynomially many
+Boolean operations. Checking vertex disjointness is also
+polynomial by computing the undirected blocks.
+
+To obtain the class-specific forced relation, test for a
+certificate invalidating the requested comparison. For a weak
+or strict comparison, an undefined LCA invalidates the query
+if existence is demanded. For conditional forcing, seek only
+counterexamples with both LCAs defined. Equivalently, intersect
+the sets of satisfied comparisons across all accepted certificates.
+This is a complete closure rule, including for partial input
+tables. It gives no polynomial bound on the search. For binary classes one can instead enumerate bounded graphs,
+using the size argument in Theorem~\ref{thm:hardness}.
+
+\paragraph{Search by supported pairs.}
+For the classes allowing multifurcations let $p$ count the distinct pairs appearing
+in the input and query, including singletons. There are at most
+$2p$ active leaves. For normal networks keep at most $2r$ spare
+labels in addition. If at least $2r$ are available, the construction
+above gives a private family with at most $2r$ optional clusters
+beyond the full set and singletons. If fewer are available, retain
+the full label set and start with a normal witness. In its cluster
+inclusion order select the same minimal common ancestors as above,
+keeping the whole set and singletons as well. This subfamily inherits
+the private-leaf condition and preserves the profile by the same
+minimality argument. Thus one can enumerate at most $2r$ optional
+subsets of a set of at most $4p$ labels.
+
+For level one and block galls intersect the full cluster family
+with the active label set and discard empty intersections.
+Closedness persists. An overlap of restrictions requires an
+overlap of their originals, so (L) and (N3O), when required,
+persist. A pair's least cluster restricts to its least cluster
+on the active set. If the restricted cluster for a pair is
+contained in another restricted cluster, the latter still
+contains both endpoints. Thus the original inclusion holds
+by leastness, and the orders agree.
+
+For vertex-disjoint galls restrict the graph to ancestors of
+active leaves. All paths to these leaves remain. Suppress unary
+vertices of in-degree at most one, removing a unary root if
+necessary and identifying parallel arcs. A suppressed vertex
+cannot be the least common ancestor of a retained pair since its
+only child is also a common ancestor. Reachability between
+surviving vertices is unchanged. Every surviving cycle lifts to
+one before suppression, and deleting arcs and suppressing paths
+preserve vertex disjointness.
+
+For level one or block galls, enumerate at most $r$ optional
+clusters on the active set and adjoin overlap intersections by
+Theorem~\ref{thm:level}. For vertex-disjoint galls, use the full
+family search on the active set. Extend any accepted witness by
+attaching discarded labels to a new root as needed. For an empty
+support use a star. With polynomial factors in input size omitted,
+the time bound for recognition, construction and a forced comparison
+is $2^{O(p^2)}$ for normal, level-one and block-galled networks,
+and $2^{O(p^3)}$ for vertex-disjoint galls. This is fixed-parameter
+tractability in the size of the pair support.
+
+\section{Encoding Boolean constraints}
+We give constructions that force a binary choice even when
+the available vertices may have arbitrarily many children.
+In the reductions an equality of LCAs is represented by both
+arcs in $R$. A strict comparison is represented by a single
+arc. We verify below that the strict arcs stay between
+distinct strongly connected components.
+
+\subsection{A common color test}
+Fix a vertex $U$ with two proper descendants $A,B$.
+A leaf has color zero if below $A$ and not below $B$, and
+color one if below $B$ and not below $A$. Assume that whenever
+a pair of opposite colors has a unique LCA it is $U$.
+For cluster systems the vertices in this description may
+equivalently be their clusters.
+
+Give every Boolean variable, including the constants $0,1$,
+two distinct copies $x_0,x_1$ of its color. In the following
+relation letters denote the values of their variables. The lane index
+selects the leaf used for a given occurrence.
+\[
+ E(a,b,c,d)\quad\Longleftrightarrow\quad
+ (a\ne b\ \land\ c\ne d)\ \lor\ (a=b=c=d).
+\]
+Use the equality
+$\join{a_0}{b_1}=\join{c_0}{d_1}$ for each occurrence of $E$.
+
+\begin{lemma}[Gate and query]\label{lem:encode}
+Such an equality forces $E$. Conversely, in a witness where
+the LCA of two copies in different lanes (indices zero and one)
+is their side root when colors agree, and $U$ otherwise, the
+equality holds exactly for $E$. If both queried joins exist,
+\[
+ U\preceq \join{d_0}{0_1}
+ \quad\text{and}\quad
+ \join{d_0}{1_1}\prec U
+\]
+each hold precisely when the bit $d$ is one.
+\end{lemma}
+\begin{proof}
+A same-color pair has its LCA at or below its side root.
+If it shares this LCA with another pair, both endpoints of the
+latter must be in that same side. If neither pair has one color
+they both cross. The converse follows by comparing the possible
+join values $U,A,B$. The queries distinguish crossing from
+an internal pair in opposite ways.
+\end{proof}
+
+\begin{lemma}[Two-way cover and binary anchor]\label{lem:binary}
+Suppose every proper descendant of $U$ is below $A$ or $B$.
+Opposite colors have join $U$ whenever it exists. If
+$x_0,x_1,\bar x$ are proper descendants and
+\[
+ \join{x_0}{\bar x}=\join{x_1}{\bar x}=U,
+ \tag{1}\label{eq:cross}
+\]
+then the copies have one common color and $\bar x$ the other.
+In a binary network use $U=\join{0_0}{1_0}$ and
+\eqref{eq:cross} for each variable. These rows suffice for the
+color test, and every satisfying assignment has a binary tree
+witness.
+\end{lemma}
+\begin{proof}
+A proper common ancestor below $U$ would put both leaves under
+one side, impossible for opposite colors. Each pair in
+\eqref{eq:cross} meets disjoint nonempty sets of sides, forcing
+the assertion since there are only two. In a binary network
+the anchor is an LCA of distinct labels, so has two children,
+which provide the cover. The constants are opposite and we can
+orient colors by them. For a satisfying assignment make a root
+with the two color groups as children. Each group splits into
+lanes zero and one, both nonempty by its constant. Put each
+copy in its own lane and every marker $\bar x$ in lane zero
+of the opposite group. Resolve the lanes arbitrarily as binary
+trees, giving exactly the join table of Lemma~\ref{lem:encode}.
+\end{proof}
+
+\subsection{Normal networks with unrestricted branching}
+Use two fresh anchor leaves $a,b$, distinct from all variable
+copies, and put $U=\join ab$.
+To \eqref{eq:cross} add a twin $\bar x'$ for each $\bar x$.
+Call the copies, markers and their twins the coded leaves.
+Require each coded leaf below $U$ and impose
+\[
+ \join{x_0}{x_1},\ \join{\bar x}{\bar x'}\prec U,\qquad
+ \join a{0_0},\ \join b{1_0}\prec U .
+ \tag{2}\label{eq:mates}
+\]
+In a list to the left of $\prec$, each entry must obey the
+comparison. For each coded leaf $z$ add a distinct outside
+leaf $o_z$. Require
+\[
+ U\prec \join a{o_z},\qquad
+ W_z=\join z{o_z}\prec\join y{o_z}
+ \quad\text{for every other coded leaf or anchor }y.
+ \tag{3}\label{eq:shield}
+\]
+The identity defining $W_z$ is notation. The listed leaves
+exhaust the allowed label set.
+
+\begin{lemma}[Private leaves at the anchor]\label{lem:shield}
+In any normal realization, the maximal proper clusters below
+$U$ are two clusters giving the cover of Lemma~\ref{lem:binary}.
+The constants have the specified sides. Every satisfying
+assignment gives a normal realization.
+\end{lemma}
+\begin{proof}
+Use clusters. The leaves under $U$ are precisely $a,b$ and
+the coded leaves, since \eqref{eq:shield} excludes every $o_z$.
+The cluster $W_z$ meets $U$ in $\{z\}$, as another such leaf
+$y$ would give $\join y{o_z}\preceq W_z$. Every maximal proper
+subcluster $M$ of $U$ has at least two leaves by \eqref{eq:mates}.
+Its private leaf cannot be a coded $z$, since $M$ would have
+to be comparable to $W_z$, which extends outside $U$ and meets
+$U$ only at $z$. Thus each such $M$ has a private leaf among
+$a,b$. Distinct maximal subclusters are incomparable, so cannot
+use the same private leaf. At least two are needed since
+$\join ab=U$. There is one on each side and \eqref{eq:mates}
+places both constants as desired. This argument controls the
+proper clusters even if $U$ has hybrid children.
+
+For the converse take a root above $U$ and each $W_z$.
+Below $U$ place the side vertices, with $a$ and $b$ as
+their respective tree children. For each $z$ make a hybrid
+with parents $W_z$ and the assigned side, and sole child $z$.
+Give $W_z$ the tree child $o_z$. Markers and their twins take
+the color opposite to their copies. No arc has a bypass, all
+nonleaves have tree children and \eqref{eq:shield} holds because
+$\join y{o_z}$ is the root for every listed $y$. Distinct
+coded leaves have exactly the join table in Lemma~\ref{lem:encode}.
+\end{proof}
+
+\subsection{Galled trees and unrestricted level one}
+Suppose $A,B$ are overlapping proper subclusters of
+$U=\join ab$ with $a\in A$, $b\in B$. Then opposite exclusive
+labels $x\in A\setminus B$, $y\in B\setminus A$ have join
+$U$. Indeed $D=\join xy\subseteq U$ meets $A$ beyond $A\cap B$
+and contains $y\notin A$, so (L) forces $A\subseteq D$.
+Similarly $B\subseteq D$, giving $U\subseteq D$.
+
+\begin{lemma}[Galled trees]\label{lem:gall}
+Use the anchors $a,b$ and a fresh leaf $t$. Impose
+\eqref{eq:cross}, $\join a{0_0},\join b{1_0}\prec U$ and
+\[
+ \join wt\prec U
+ \quad(w=a,b,\text{ any copy or any }\bar x).
+\]
+Every galled realization gives the required colors and joins.
+\end{lemma}
+\begin{proof}
+Extend $\join at$ and $\join bt$ to maximal proper clusters
+$A,B$ below $U$. They are distinct since $\join ab=U$ and
+overlap at $t$. Every proper cluster below $U$ containing $t$
+is contained in one of these two. Otherwise a maximal extension
+would overlap both, contrary to (N3O). Thus each listed label
+belongs to at least one side. Each pair in \eqref{eq:cross}
+must occupy disjoint sides, forcing the colors as before.
+The opposite-join property proved above fixes the constants
+and supplies the gate test.
+\end{proof}
+
+For unrestricted hybrid in-degree, (N3O) need not hold. Use
+anchors $a,b,s,t$ and require
+\[
+ A=\join at,\quad B=\join bt,\quad S=\join st,\qquad
+ A,B,S\prec U=\join ab=\join as=\join bs .
+\]
+Here $A,B,S$ abbreviate the displayed pairs and only the last
+chain imposes equality. For each variable introduce distinct
+leaves $i_x,j_x$ and put $P_x=\join{i_x}{j_x}$. Require
+\[
+ i_x\prec A,\quad j_x\prec B,\quad P_x\prec U,\qquad
+ z\prec P_x,\quad \join zs=U\quad (z=x_0,x_1).
+\]
+Again require $\join a{0_0},\join b{1_0}\prec U$.
+
+\begin{lemma}[A third overlapping cluster]\label{lem:third}
+Every level-one realization of these rows gives the required
+colors and joins, regardless of hybrid in-degree.
+\end{lemma}
+\begin{proof}
+The three proper clusters overlap pairwise by their common
+$t$ and the prescribed top joins. Thus $A\cap B=A\cap S
+\subseteq S$. If $i_x\notin B$ and $j_x\notin A$, the
+opposite-join property gives $P_x=U$, impossible. Therefore
+both defining leaves lie in $A$ or both lie in $B$, and
+$P_x$ lies in that side. Neither copy can belong to $S$
+because $\join zs=U$. So both copies belong exclusively to
+one common side, as required.
+\end{proof}
+
+\begin{lemma}[Witnesses with a common core]\label{lem:fan}
+Every satisfying assignment produces a witness for the
+galled construction, including vertex-disjoint galls, and
+for the unrestricted level-one construction.
+\end{lemma}
+\begin{proof}
+Take $U$ above side vertices with one common hybrid child
+leading to a core containing $t$. The side vertices also have
+their own leaf children. The anchors $a,b$ and all copies
+are attached on their assigned sides. For the gall use just
+the two sides and place each marker on its opposite side.
+The two paths to the hybrid form the only cycle.
+For unrestricted level one add the third side with leaf $s$.
+When $x=0$, put $i_x$ on side $A$ and $j_x$ in the core.
+When $x=1$, put $i_x$ in the core and $j_x$ on side $B$.
+Use a single leaf for a singleton core and a star otherwise.
+There is a single hybrid. Each side cluster is its own labels
+together with the core, so its join of any noncore leaf with
+a distinct leaf is the side itself for another member, and
+$U$ otherwise. This verifies the required comparisons,
+including the join table.
+\end{proof}
+
+\section{Complexity consequences}
+\begin{theorem}\label{thm:hardness}
+Realization in the ordinary required semantics is NP-complete for
+normal networks, level-one networks, galled trees in either
+convention, and for the binary versions and binary rooted trees.
+The result holds with $F=\varnothing$, and hence under each
+forbidden convention. For binary classes symmetric equality
+constraints alone suffice.
+\end{theorem}
+\begin{proof}
+Reduce from positive one-in-three satisfiability~\cite{Schaefer}.
+For every clause $(a,b,c)$ introduce a fresh variable $z$ and
+use $E(a,b,z,0)$ and $E(z,c,1,0)$. The first equation means
+$z=a+b$ as integers on bits, and the second means $z+c=1$.
+Thus the clause is satisfiable exactly for $a+b+c=1$.
+The gate lemma and the anchor and witness lemmas give
+equivalence for each network class. Use the binary construction
+in every binary class.
+
+The rows described as equalities form symmetric classes. In
+the nonbinary constructions the strict comparisons between
+different pairs stay strict under the source convention.
+Indeed one can assign increasing ranks to successive groups, starting with
+singletons, unclassified nonsingleton pairs, the top pairs
+identified with $U$, and outside pairs $\join y{o_z}$ with
+$y\ne z$ in the normal construction. Here unclassified pairs include all gate pairs and $W_z$. A gate never contains a marker, a special anchor
+or an outside leaf. Directly from the listed rows each strict
+arc increases rank and each symmetric class has one rank.
+The normal construction uses quadratically many rows. The
+other constructions have linear size.
+
+For membership, the cluster certificates give polynomial
+witnesses in all the multifurcating classes. Binary normal
+networks are tree-child by definition. Binary level-one and
+galled networks are tree-child by \cite[Proposition 9]{HSS}.
+Deleting all incoming hybrid arcs gives one component per
+hybrid and one for the root, each reaching a leaf by tree
+children. Hence there are at most $n-1$ hybrids and degree
+balance bounds the total size linearly. The class, the LCA
+sets by reachability, and all rows are polynomially checkable.
 \end{proof}
 
 \begin{theorem}\label{thm:closure}
-Within each of the four binary classes of
-Theorem~\ref{thm:hardness}, deciding if a weak LCA order is
-forced is coNP-complete on promised realizable inputs.
-The same holds for a strict LCA order. Both results already
-hold for equality-only required constraints and empty $F$.
-The two queried LCAs can be required to exist in every witness.
+In every class of Theorem~\ref{thm:hardness} it is
+coNP-complete to decide, on promised realizable inputs,
+whether a weak comparison is forced. The same holds for a
+strict comparison. Both queried LCAs may be required to
+exist in every witness. The hardness results still use
+empty $F$, and only equality rows for binary classes.
 \end{theorem}
 \begin{proof}
-Given a positive one-in-three formula, add a single global
-selector $d$. Replace each clause by $a+b+c+d=1$. Encode this
-comparison by $E(a,b,z,0)$, $E(c,d,w,0)$ and $E(z,w,1,0)$
-with two fresh auxiliary variables per clause. This input
-has a binary tree witness for $d=1$ and all original bits
-zero. It has a $d=0$ witness if and only if the original
-formula is satisfiable.
-
-Use the anchored construction and require the LCAs of
-$p_0=d_0 0_1$ and $p_1=d_0 1_1$ to exist by adding their
-reflexive required edges. The weak query is
-$u\preceq\lca(p_0)$, and the strict query is
-$\lca(p_1)\prec u$. Each holds in a binary realization
-exactly when $d=1$ by exclusivity at $u$. Thus each is forced
-by the feasible input exactly when the original formula is
-unsatisfiable. The complement of a forced-comparison
-query has a polynomially verifiable binary counterexample
-by the witness size argument above.
+Introduce a global bit $d$ and replace each clause by
+$a+b+c+d=1$. Encode this using fresh $z,w$ per clause and
+\[
+ E(a,b,z,0),\qquad E(c,d,w,0),\qquad E(z,w,1,0).
+\]
+Setting $d=1$ and the original bits to zero always works.
+A witness with $d=0$ exists exactly when the original
+instance is satisfiable. Require the queried joins of
+Lemma~\ref{lem:encode} to exist by reflexive required rows.
+Equivalently, in the multifurcating constructions impose a
+strict comparison from a leaf of each queried nonsingleton
+pair to that pair. The lemma shows each comparison is forced precisely on
+unsatisfiable instances. A counterexample is polynomially
+verifiable by the same witness bounds.
 \end{proof}
 
-\section{Relation to prior work and checks}
-The required-order part of the tree test specializes to the
-type of comparisons studied by Aho et al.\ \cite{ASSU}.
-Bodirsky, Jonsson and Van Pham \cite[Section 2 and Theorem 1]{BJP}
-classify CSPs on binary trees definable over a binary branching
-relation. The anchored argument here works in binary
-networks, allows several paths to a leaf, and uses only the
-existence and equality of the requested hardwired LCAs.
-Theorem 4.18 of \cite{EH} gives general DAG realization and
-does not enforce binary branching. In fact every input in
-the reduction has a multifurcating star witness, including
-instances with no binary witness. Results encoding binary
-normal networks by their full LCA relations \cite{HLM}
-presuppose much more information than the partial equalities
-used here. The anchored-triple realization results of
-\cite{ELH} use models and rows different from arbitrary
-equality comparisons between disjoint pairs.
+\begin{theorem}[Strict-required inputs]\label{thm:strict}
+The realization and closure hardness results hold in the
+same classes when all required comparisons are strict,
+provided that prohibitions of strict order are allowed,
+either conditional on existence or requiring it.
+\end{theorem}
+\begin{proof}
+Use a defining pair for $U$. Demand existence of every
+nonsingleton pair used, including query pairs, by a strict
+row from one of its leaves. Put every label needed under
+$U$ strictly below it, excluding the outside leaves.
+Replace each equality to the top by forbidding the given join
+to be strictly below $U$. Its endpoints are below $U$ so its
+join is at most $U$, and equality follows.
 
-We checked 800 mixed and source-mode instances and 316
-closure queries against all 268 labelled rooted trees on
-one to five leaves. We also checked 368 lane-tree assignments
-for the binary reduction and five witness assignments for
-the feasible-input closure reduction. The general
-nonbinary network classes and the binary strict-required-only
-case are outside the hardness claim. The tree result
-establishes full closure there, and the binary hardness
-results require the input's permitted equality comparisons.
+For a gate write $p=\join{a_0}{b_1}$, $q=\join{c_0}{d_1}$,
+$r=\join{a_0}{c_0}$. Forbid $p\prec q$, $q\prec p$ and
+$p\prec r$. The first two exclusions rule out the case where exactly one
+of the first two pairs crosses. If both are internal in
+opposite sides, $r=U$ violates the last exclusion. Thus
+$E$ holds. In each positive construction $p=q$, and $r$
+is at most $p$ when all four labels have the same color.
+If both pairs cross, $p=U$ and $r\preceq U$ as well.
+All prohibitions hold. This proves equivalence and preserves
+the promised selector interpretation. The polynomial witness
+bounds apply unchanged.
+\end{proof}
 
-\paragraph{Credits.}
-Patricia A. Ebert and Marc Hellmuth formulated the problem
-and gave the unrestricted realization theorems. The-Anh Vu-Le
-directed this work. OpenAI Codex assisted with the reduction,
-algorithm, checks and draft Lean. Four proofs in the
-standalone draft are unfinished. Lean and Comparator
-compilation were deferred.
+\section{Scope and verification}
+The required-order part of the tree algorithm is related to
+Aho et al.~\cite{ASSU}. The branching-relation classification
+of Bodirsky, Jonsson and Van Pham~\cite{BJP} concerns rooted
+binary tree constraints. The proofs here use partial input
+and permit multiple ancestry paths. Identifying a network
+from its full LCA relation~\cite{HLM} is distinct from
+completing an arbitrary partial relation. Triple-based
+models~\cite{ELH} restrict the admissible rows. Here the
+Boolean test uses comparisons between arbitrary pairs.
+
+The reference code constructs normal witnesses from rooted DAGs,
+enumerates cluster certificates and constructs expanded diagrams.
+It compares the restricted searches to full enumeration for every
+support of nonsingleton pairs on four leaves. It checks
+the membership conditions with graph traversals, compares
+direct LCA evaluations against set intersections, tests
+undefined pairs in normal networks, and checks the gate
+constructions and selection queries for bit assignments.
+The tree solver is compared with exhaustive labelled trees
+on up to five leaves. These are exact synthetic tests.
+The Lean proofs cover the recursive partition equivalence,
+the private-leaf and overlap arguments, order and ambiguity
+preservation under sampling and tagging, preservation of
+prescribed joins, the forced color choices, the join tables
+and Boolean implications. The graph interpretations of
+the cluster conditions, parameterized algorithms, complexity
+arguments and reduction
+assembly use the manuscript and the cited graph results.
+The target correspondence is in \texttt{docs/FORMALIZATION.md}.
 
 \begin{thebibliography}{9}
+\raggedright
+\bibitem{HSS} M. Hellmuth, D. Schaller and P. F. Stadler.
+Clustering systems of phylogenetic networks.
+\emph{Theory in Biosciences} 142, pp.~301--358, 2023.
+\href{https://doi.org/10.1007/s12064-023-00398-w}{doi:10.1007/s12064-023-00398-w}.
 \bibitem{EH} P. A. Ebert and M. Hellmuth.
 Inferring phylogenetic networks from required and forbidden
 LCA-constraints. \href{https://arxiv.org/abs/2605.03827v3}{arXiv:2605.03827v3}, 2026.
@@ -317,7 +775,7 @@ problems. \emph{STOC}, pp.~216--226, 1978.
 \bibitem{ASSU} A. V. Aho, Y. Sagiv, T. G. Szymanski and J. D. Ullman.
 Inferring a tree from lowest common ancestors with an application to
 the optimization of relational expressions. \emph{SIAM J. Comput.}
-10:405--421, 1981.
+10, pp.~405--421, 1981.
 \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
 \bibitem{BJP} M. Bodirsky, P. Jonsson and T. Van Pham.
 The complexity of phylogeny constraint satisfaction problems.

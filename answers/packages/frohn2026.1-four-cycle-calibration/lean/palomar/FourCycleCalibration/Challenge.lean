@@ -1,5 +1,7 @@
 import FourCycleCalibration.FullCollisionDefs
 
+noncomputable section
+
 set_option autoImplicit false
 open FourCycleCalibration
 

@@ -5,50 +5,151 @@ namespace StarVariance
 set_option maxHeartbeats 0
 set_option maxRecDepth 1000000
 
-/- Theorem 1: these are evaluations of the actual uniform-pair jump chain. -/
+
+private def excluded (x : Option ℕ) (i : ℕ) : Bool :=
+  match x with
+  | none => false
+  | some a => decide (a ≠ i)
+
+private theorem keep_excluded (q : List ℕ) (x : Option ℕ) (i a b : ℕ)
+    (hx : excluded x i = true) : excluded (keepOrResolve q x a b) i = true := by
+  cases x <;> simp_all [excluded, keepOrResolve]
+
+private theorem count_excluded (q r : List ℕ) (i j k : ℕ) (xs : List ℕ)
+    (x y : Option ℕ) (h : excluded x i = true ∨ excluded y j = true) :
+    count k q r xs x y i j = 0 := by
+  have hn (a b : Option ℕ) (ha : excluded a i = true ∨ excluded b j = true) :
+      ¬ (a = some i ∧ b = some j) := by
+    rintro ⟨rfl,rfl⟩
+    simp [excluded] at ha
+  induction k generalizing xs x y with
+  | zero => simp [count, resolvedCount, hn x y h]
+  | succ k ih =>
+    rw [count]
+    split
+    · simp [resolvedCount, hn x y h]
+    · have hz (p : ℕ × ℕ × List ℕ) : count k q r p.2.2
+          (keepOrResolve q x p.1 p.2.1) (keepOrResolve r y p.1 p.2.1) i j = 0 := by
+        have h' := h.imp (keep_excluded q x i p.1 p.2.1) (keep_excluded r y j p.1 p.2.1)
+        exact ih _ _ _ h'
+      simp [hz]
+
+private def cellCount : ℕ → List ℕ → List ℕ → List ℕ → Option ℕ → Option ℕ → ℕ → ℕ → ℕ
+  | 0, _, _, xs, x, y, i, j => resolvedCount xs x y i j
+  | k + 1, q, r, xs, x, y, i, j =>
+      if excluded x i || excluded y j then 0 else
+      if x.isSome && y.isSome then resolvedCount xs x y i j else
+      ((mergers xs).map (fun p =>
+        cellCount k q r p.2.2 (keepOrResolve q x p.1 p.2.1)
+          (keepOrResolve r y p.1 p.2.1) i j)).sum
+
+private theorem count_eq_cellCount (k : ℕ) (q r xs : List ℕ)
+    (x y : Option ℕ) (i j : ℕ) :
+    count k q r xs x y i j = cellCount k q r xs x y i j := by
+  induction k generalizing xs x y with
+  | zero => rfl
+  | succ k ih =>
+    rw [cellCount]
+    split
+    · rename_i h
+      exact count_excluded q r i j (k+1) xs x y (Bool.or_eq_true_iff.mp h)
+    · rw [count]
+      simp only [ih]
+
+private theorem disjoint_cell_0_0 :
+    count 7 q0 r0 (initial 8) none none 0 0 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_0_1 :
+    count 7 q0 r0 (initial 8) none none 0 1 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_0_2 :
+    count 7 q0 r0 (initial 8) none none 0 2 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_1_0 :
+    count 7 q0 r0 (initial 8) none none 1 0 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_1_1 :
+    count 7 q0 r0 (initial 8) none none 1 1 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_1_2 :
+    count 7 q0 r0 (initial 8) none none 1 2 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_2_0 :
+    count 7 q0 r0 (initial 8) none none 2 0 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_2_1 :
+    count 7 q0 r0 (initial 8) none none 2 1 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+private theorem disjoint_cell_2_2 :
+    count 7 q0 r0 (initial 8) none none 2 2 = 176400 := by
+  rw [count_eq_cellCount]
+  decide +kernel
+
+/-- Uniform-pair history counts for disjoint quartets. -/
 theorem overlap0_counts : countTable 8 r0 =
     [176400,176400,176400,176400,176400,176400,176400,176400,176400] := by
-  decide
+  simp only [countTable, show List.range 3 = [0,1,2] by decide, List.flatMap_cons,
+    List.map_cons, List.map_nil, List.flatMap_nil, List.cons_append, List.nil_append,
+    Nat.reduceSub, disjoint_cell_0_0, disjoint_cell_0_1, disjoint_cell_0_2,
+    disjoint_cell_1_0, disjoint_cell_1_1, disjoint_cell_1_2,
+    disjoint_cell_2_0, disjoint_cell_2_1, disjoint_cell_2_2]
 
 theorem overlap1_counts : countTable 7 r1 =
     [6300,6300,6300,6300,6300,6300,6300,6300,6300] := by
-  decide
+  simp only [countTable, count_eq_cellCount]
+  decide +kernel
 
 theorem overlap2_counts : countTable 6 r2 =
     [444,228,228,228,336,336,228,336,336] := by
-  decide
+  decide +kernel
 
 theorem overlap3_counts : countTable 5 r3 =
     [36,12,12,12,36,12,12,12,36] := by
-  decide
+  decide +kernel
 
 theorem history_totals :
     histories 5 = 180 ∧ histories 6 = 2700 ∧
-    histories 7 = 56700 ∧ histories 8 = 1587600 := by decide
+    histories 7 = 56700 ∧ histories 8 = 1587600 := by decide +kernel
 
 theorem overlap0_law : computedLaw 8 r0 = joint0 := by
   funext i j
   unfold computedLaw
-  rw [overlap0_counts]
-  fin_cases i <;> fin_cases j <;> norm_num [histories, joint0]
+  rw [overlap0_counts, history_totals.2.2.2]
+  fin_cases i <;> fin_cases j <;> norm_num [joint0]
 
 theorem overlap1_law : computedLaw 7 r1 = joint0 := by
   funext i j
   unfold computedLaw
-  rw [overlap1_counts]
-  fin_cases i <;> fin_cases j <;> norm_num [histories, joint0]
+  rw [overlap1_counts, history_totals.2.2.1]
+  fin_cases i <;> fin_cases j <;> norm_num [joint0]
 
 theorem overlap2_law : computedLaw 6 r2 = joint2 := by
   funext i j
   unfold computedLaw
-  rw [overlap2_counts]
-  fin_cases i <;> fin_cases j <;> norm_num [histories, joint2]
+  rw [overlap2_counts, history_totals.2.1]
+  fin_cases i <;> fin_cases j <;> norm_num [joint2]
 
 theorem overlap3_law : computedLaw 5 r3 = joint3 := by
   funext i j
   unfold computedLaw
-  rw [overlap3_counts]
-  fin_cases i <;> fin_cases j <;> norm_num [histories, joint3]
+  rw [overlap3_counts, history_totals.1]
+  fin_cases i <;> fin_cases j <;> norm_num [joint3]
 
 theorem source_overlap2_incorrect : joint2 ≠ sourceJoint2 := by
   intro h
@@ -203,14 +304,14 @@ theorem overlap3_refresh_step (m : ℕ) (f : Counts → Counts → ℚ) (a b : C
 theorem pearson_symmetric (m : ℕ) (t : ℚ) : SymmetricRule (pearsonRule m t) := by
   intro e a
   have h : (∑ i, ((a ∘ e) i : ℚ)^2) = ∑ i, (a i : ℚ)^2 := by
-    simpa only [Function.comp_apply] using e.sum_comp (fun i => (a i : ℚ)^2)
+    simpa only [Function.comp_apply] using Equiv.sum_comp e (fun i => (a i : ℚ)^2)
   unfold pearsonRule
   rw [h]
 
 theorem g_symmetric (m : ℕ) (α : ℚ) : SymmetricRule (gRule m α) := by
   intro e a
   have h : (∏ i, ((a ∘ e) i : ℚ)^((a ∘ e) i)) = ∏ i, (a i : ℚ)^(a i) := by
-    simpa only [Function.comp_apply] using e.prod_comp (fun i => (a i : ℚ)^(a i))
+    simpa only [Function.comp_apply] using Equiv.prod_comp e (fun i => (a i : ℚ)^(a i))
   unfold gRule
   rw [h]
 
@@ -231,18 +332,18 @@ theorem three_locus_pearson_iff (a b c : ℕ) (h : a+b+c=3)
   interval_cases a <;> interval_cases b <;> interval_cases c <;> norm_num at *
   all_goals linarith
 
-theorem published_g_three_locus_mean : outlierMean 3 (gRule 3 (1/20)) = 1/9 := by decide
+theorem published_g_three_locus_mean : outlierMean 3 (gRule 3 (1/20)) = 1/9 := by decide +kernel
 
 theorem published_g_three_locus_joint (j : Table) :
     outlierJoint 3 j (gRule 3 (1/20)) = outlierJoint 3 j constantRule3 := by
   norm_num [outlierJoint, pairWalk, indicator, gRule, constantRule3,
     zeroCounts, inc, Fin.sum_univ_succ, Fin.prod_univ_succ]
 
-theorem three_locus_mean : outlierMean 3 constantRule3 = 1/9 := by decide
+theorem three_locus_mean : outlierMean 3 constantRule3 = 1/9 := by decide +kernel
 
-theorem three_locus_pair2 : outlierJoint 3 joint2 constantRule3 = 18433/1265625 := by decide
+theorem three_locus_pair2 : outlierJoint 3 joint2 constantRule3 = 18433/1265625 := by decide +kernel
 
-theorem three_locus_pair3 : outlierJoint 3 joint3 constantRule3 = 29/1125 := by decide
+theorem three_locus_pair3 : outlierJoint 3 joint3 constantRule3 = 29/1125 := by decide +kernel
 
 /- Theorem 4: exact second moment and bias correction. Parameters are the actual
    one- and two-quartet event probabilities, with the indicated overlap counts. -/

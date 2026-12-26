@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Independent exact checks. Python standard library only; no Lean invocation.
+"""Independent exact checks. The calculator accepts a JSON file of quartet counts.
 
 The graph enumerator, path-distance routine, and all-ties NJ implementation are
-independent of the split-coordinate representation used in the Lean draft.
+independent of the split-coordinate representation used in the Lean proofs.
 """
 from fractions import Fraction as F
 from itertools import combinations, product
@@ -97,7 +97,7 @@ def q_scores(d, active):
 
 
 def nj_all(d, n, active=None, clusters=None, formed=frozenset(), trace=()):
-    """All exact tied choices, using the Studier--Keppler/NJ update."""
+    """All exact tied choices, using the Studier and Keppler NJ update."""
     if active is None:
         active = frozenset(range(n))
         clusters = {i: frozenset((i,)) for i in active}
@@ -166,6 +166,228 @@ def certificate_forms():
             forms.append((f"score_{i}{j}", lambda d, i=i, j=j:
                           q_scores(d, range(6))[i, j] - q_scores(d, range(6))[2, 3]))
     return forms
+
+
+def supported_row(values, r):
+    """Quartet indices in ab|cd, ac|bd, ad|bc order."""
+    if len(values) != 3 or r < 0:
+        raise ValueError("Expected three entries and a nonnegative cutoff")
+    def call(x,y,z):
+        return abs(y-z) <= r or (abs(x-y) > r and abs(x-z) > r and
+                                  (x-y > r or x-z > r))
+    return frozenset(i for i,x in enumerate(values)
+                     if call(x,values[(i+1)%3],values[(i+2)%3]))
+
+
+def pairing(q, a, b):
+    """Index of the partition in which a and b are together."""
+    side = {a,b}
+    if q[0] not in side:
+        side = set(q)-side
+    return q.index(next(v for v in side if v != q[0]))-1
+
+
+def select_quartet(n, profile, q):
+    calls = profile[q]
+    if len(calls) == 1:
+        return next(iter(calls))
+    if len(calls) != 2:
+        raise ValueError("Unresolved quartet")
+    def double(labels):
+        return len(profile[tuple(sorted(labels))]) == 2
+    groups = {i:{i} for i in q}
+    unseen, hybrid = [], None
+    for x in sorted(set(range(n))-set(q)):
+        hits = [i for i in q if double((set(q)-{i}) | {x})]
+        if len(hits) == 1:
+            groups[hits[0]].add(x)
+        elif len(hits) == 3:
+            h, = set(q)-set(hits)
+            if hybrid is not None and hybrid != h:
+                raise ValueError("Disagreeing hybrid sectors")
+            hybrid = h
+            unseen.append(x)
+        else:
+            raise ValueError("Invalid replacement pattern")
+    if hybrid is None:
+        # Select the smaller possible partner of the least sector.
+        a = min(q,key=lambda i:min(groups[i]))
+        partners = [b for b in q if b != a and pairing(q,a,b) in calls]
+        return pairing(q,a,min(partners,key=lambda i:min(groups[i])))
+    fixed = next(i for i in q if i != hybrid)
+    extra = {}
+    for x in unseen:
+        for y in extra:
+            if not double((hybrid,fixed,x,y)):
+                extra[y].add(x)
+                break
+        else:
+            extra[x] = {x}
+    groups.update(extra)
+    path = sorted(set(groups)-{hybrid})
+    middle = {}
+    for triple in combinations(path,3):
+        key = tuple(sorted((*triple,hybrid)))
+        if len(profile[key]) != 2:
+            raise ValueError("Missing hybrid quartet")
+        mid, = (a for a in triple if pairing(key,hybrid,a) not in profile[key])
+        middle[frozenset(triple)] = mid
+    ends = set(path)-set(middle.values())
+    if len(ends) != 2:
+        raise ValueError("Invalid betweenness")
+    start = min(ends,key=lambda i:min(groups[i]))
+    def position(x):
+        if x == start:
+            return 0
+        return 1+sum(middle[frozenset((start,y,x))]==y for y in path if y not in (start,x))
+    near = min((i for i in q if i != hybrid),key=position)
+    choice = pairing(q,hybrid,near)
+    if choice not in calls:
+        raise ValueError("Inconsistent local resolution")
+    return choice
+
+
+def unit_distance(n, splits):
+    return {(i,j):F(0 if i==j else
+                    2+sum((i in s)!=(j in s) for s in splits))
+            for i in range(n) for j in range(n)}
+
+
+def decode(n, profile):
+    """Select a displayed tree for a population profile. Check all reconstructed quartets."""
+    calls = {q:select_quartet(n,profile,q) for q in combinations(range(n),4)}
+    splits = set()
+    for a,b in combinations(range(1,n),2):
+        block = {a,b}
+        for k in range(1,n):
+            if k in (a,b):
+                continue
+            key = tuple(sorted((0,a,b,k)))
+            if calls[key] != pairing(key,a,b):
+                block.add(k)
+        if len(block) <= n-2:
+            splits.add(frozenset(block))
+    if (len(splits)!=n-3 or any(a&b and not (a<=b or b<=a)
+                               for a,b in combinations(splits,2))):
+        raise ValueError("Invalid cluster system")
+    D = unit_distance(n,splits)
+    if any(quartet_topology(D,q)!=(value,) for q,value in calls.items()):
+        raise ValueError("Incompatible selected quartets")
+    return frozenset(splits), D
+
+
+def estimate(n, counts):
+    """Input is a complete table of unrooted quartet counts with common sample size."""
+    from math import isqrt
+    if (type(n) is not int or n < 4 or
+            any(any(type(x) is not int for x in q) for q in counts) or set(counts)!=set(combinations(range(n),4))):
+        raise ValueError("One count row per four-set on labels 0 through n-1 is required")
+    if any(len(row)!=3 or any(type(v) is not int or v<0 for v in row)
+           for row in counts.values()):
+        raise ValueError("Expected nonnegative integer counts")
+    m = sum(next(iter(counts.values())))
+    if m<=0 or any(sum(row)!=m for row in counts.values()):
+        raise ValueError("Expected nonnegative integer counts of a common positive total")
+    radius = F(m,isqrt(isqrt(m)))
+    profile = {q:supported_row(row,radius) for q,row in counts.items()}
+    try:
+        splits,D = decode(n,profile)
+    except ValueError:
+        splits = frozenset(frozenset(range(1,k+1)) for k in range(2,n-1))
+        return splits, unit_distance(n,splits), True
+    return splits,D,False
+
+
+def calculator(path):
+    with open(path) as file:
+        data = json.load(file)
+    n = data["n"]
+    counts = {tuple(row[:4]):tuple(row[4:]) for row in data["counts"]}
+    if len(counts)!=len(data["counts"]):
+        raise ValueError("Repeated quartet")
+    splits,D,fallback = estimate(n,counts)
+    print(json.dumps({"fallback":fallback, "splits":sorted(sorted(s) for s in splits),
+                      "D":[[int(D[i,j]) for j in range(n)] for i in range(n)]},indent=2))
+
+
+def estimator_checks():
+    """Build displayed trees by deleting alternate cycle edges in explicit cactus graphs."""
+    from random import Random
+    rng = Random(5804)
+    trials = 0
+    def run(n, graphs):
+        nonlocal trials
+        trials += 1
+        split_sets = {graph_splits(g,n) for g in graphs}
+        matrices = [distances(g,n) for g in graphs]
+        counts = {}
+        for q in combinations(range(n),4):
+            support = {quartet_topology(d,q)[0] for d in matrices}
+            assert len(support) in (1,2)
+            # Synthetic frequencies test equality decisions, including a low singleton.
+            a,b,c = [*sorted(support), *sorted(set(range(3))-support)]
+            table = [0,0,0]
+            if len(support)==1:
+                table[a],table[b],table[c] = (4000,3000,3000) if sum(q)%2 else (2000,4000,4000)
+            else:
+                table[a],table[b],table[c] = (5000,3500,1500)
+            counts[q] = tuple(100*x for x in table)
+            assert supported_row(table,F(1,5))==support
+        splits,D,fallback = estimate(n,counts)
+        assert not fallback and splits in split_sets
+        for a,b,c,d in combinations(range(n),4):
+            i, = quartet_topology(D,(a,b,c,d))
+            order = ((b,c,d),(c,b,d),(d,b,c))[i]
+            assert max(contrasts(D,a,*order)) <= -2
+        if n<=7:
+            assert {code for code,_ in nj_all(D,n)}=={splits}
+        perturbed = {q:(row[0]+111,row[1]-222,row[2]+111) for q,row in counts.items()}
+        assert estimate(n,perturbed)==(splits,D,False)
+    for n in range(4,7):
+        for edges in binary_trees(n):
+            run(n,[edges])
+    for m in range(4,10):
+        for h in range(m):
+            for cherries in (0,1,2):
+                n = m+cherries
+                labels = list(range(n))
+                rng.shuffle(labels)
+                nodes = [-1-i for i in range(m)]
+                pendant = []
+                for i,v in enumerate(nodes):
+                    if i<cherries:
+                        u = -m-i-1
+                        pendant.extend([(v,u,1),(u,labels[i],1),(u,labels[m+i],1)])
+                    else:
+                        pendant.append((v,labels[i],1))
+                graphs = [pendant+[(v,nodes[(i+1)%m],1) for i,v in enumerate(nodes) if i!=cut]
+                          for cut in (h,(h-1)%m)]
+                run(n,graphs)
+    for m,k in ((4,4),(4,5),(5,6),(6,5),(7,7)):
+        left,right = list(range(-1,-m-1,-1)),list(range(-m-1,-m-k-1,-1))
+        n = m+k-2
+        for h,j in product(range(m),range(k)):
+            if h==j==0:
+                continue
+            labels = list(range(n))
+            rng.shuffle(labels)
+            fixed = [(left[0],right[0],1)] + [(v,x,1) for v,x in zip(left[1:]+right[1:],labels)]
+            def cut(path,index):
+                return [(v,path[(i+1)%len(path)],1) for i,v in enumerate(path) if i!=index]
+            run(n,[fixed+cut(left,a)+cut(right,b)
+                   for a,b in product((h,(h-1)%m),(j,(j-1)%k))])
+    assert estimate(4,{(0,1,2,3):(1,1,1)})[2]
+    for n, rows in [(4,{}), (4,{(0,1,2,3):(-1,2,0)}),
+                    (4,{(0,1,2,3):(0,0,0)}), (4,{(0,1,2,3):(1,1)}),
+                    (4,{(0,1,2,3):(True,1,1)}), (4,{(0,1,2,3.0):(1,1,1)})]:
+        try:
+            estimate(n,rows)
+        except ValueError:
+            continue
+        raise AssertionError("Invalid input accepted")
+    g,x1,x2,x3,x4 = F(1,3),F(18,19),F(9,10),F(1,2),F(9,10)
+    assert 1-x1*((1-g)**2*x2+g*(1-g)*(3-x3)+g*g*x4)==0
+    return trials
 
 
 def main():
@@ -246,8 +468,14 @@ def main():
                       "strict_linear_certificate_forms": len(forms),
                       "sharp_radius": "1/3", "positive_family_instances": family_cases,
                       "tree_metric_source": "independent weighted graph paths",
-                      "Lean_compiled": False}, indent=2))
+                      "estimator_trials": estimator_checks()}, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv)==1:
+        main()
+    elif len(sys.argv)==2:
+        calculator(sys.argv[1])
+    else:
+        raise SystemExit("Use verify.py [counts.json]")

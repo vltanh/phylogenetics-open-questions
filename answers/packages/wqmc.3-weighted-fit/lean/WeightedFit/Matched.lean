@@ -4,9 +4,6 @@ public import WeightedFit.Unequal
 namespace WeightedFit
 
 /-- The two singleton pendants equal the adjacent cherry-to-singleton paths. -/
-def catMatched (l : Six) : Prop :=
-  l 0 = l 1 ∧ l 4 = l 5 ∧ l 2 = l 0 + l 6 ∧ l 3 = l 4 + l 8
-
 lemma cat_matched_transfer {l m : Six} (hl : Positive l)
     (hm : catMatched l) (h : catSame l m) : catMatched m := by
   obtain ⟨ha,he,hc,hd⟩ := hm

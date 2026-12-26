@@ -1,8 +1,8 @@
-# Quartet signal after full gene-tree length thresholding
+# Quartet inference after length and bootstrap collapse
 
-**Question:** `springer2020.1` (2020), Direct sequence-based inference.
+**Partial answer to springer2020.1.** Under the multispecies coalescent, thresholding true full gene-tree edges at any fixed finite length preserves the strict correct-quartet advantage. With Jukes–Cantor sites and the four-point estimator, an explicit sufficient fixed sequence length ensures consistency of exact maximum-quartet inference after collapse by nonparametric bootstrap support at any fixed cutoff below one. The result permits population-specific rates shared by lineages and full-tree anomaly zones.
 
-**Status: Partial.** The new mathematical results below are claimed within a precise oracle observation model. Lean proof scripts are source-reviewed, uncompiled drafts.
+The bootstrap result is for conditional iid sites and exact quartet optimization with the specified distance estimator. It does not establish the same guarantee for arbitrary sequence lengths, aLRT support or heuristic searches.
 
 ## Results
 
@@ -13,13 +13,13 @@ For the MSC with one sampled lineage per species, the full-tree results allow ea
 3. Explicit four-taxon integrals and positive witnesses give a separate proof for weights of the summed internal length. Independently collapsing each edge with probability `exp(−λℓ)` commutes with restriction. The exact criterion is `c(0)=1` and `c(x+y)=c(x)c(y)`.
 4. Strict quartet ordering gives oracle statistical consistency of the exact maximum-quartet-score estimator, including the full-gene-tree anomaly zone. Under hard full-edge thresholds and exponential retention, union-of-input-splits candidate sets contain the true tree eventually almost surely. No heuristic optimization guarantee is claimed.
 
-A hard full-tree threshold does not commute with restriction, yet is consistent under this model. Projectivity is therefore sufficient for the older four-taxon reduction, not necessary for consistency. Bootstrap/aLRT thresholds on finite-sequence estimated gene trees, gene-tree inference errors, and inherited lineage-specific rate effects remain open here. Population-specific rate variation is covered; rate multipliers attached to particular lineages are not assumed exchangeable.
+A hard full-tree threshold need not commute with restriction. Projectivity suffices for the quartet reduction. The bootstrap argument instead controls the probability of losing any true split at a locus.
 
 ## Prior work and novelty boundary
 
 Springer et al. ask about collapse consistency. Molloy, Gatesy and Springer (2022) already settle the specified neutral retroelement model. Weighted ASTRAL (Zhang and Mirarab, 2022) already defines the support-path formula `1 − product(1 − support)` and studies an MSC-plus-error support model. We do not claim these constructions or consistency results as new.
 
-The main contribution offered for review is the full-path joint-measure dominance theorem and the arbitrary-taxon hard full-edge threshold consequence. The explicit four-taxon integrals and projectivity criterion remain supporting results. The new score counts a surviving quartet once per locus; insertion counts and multiple single-bipartition observations are different scores. See `docs/SEARCH.md` for the repository and literature audit.
+The paper proves the full-path joint-measure dominance theorem and the hard full-edge threshold consequence for arbitrary taxon sets. The explicit four-taxon integrals and projectivity criterion remain supporting results. The new score counts a surviving quartet once per locus; insertion counts and multiple single-bipartition observations are different scores. See `docs/SEARCH.md` for the repository and literature audit.
 
 ## Contents
 
@@ -35,6 +35,7 @@ The main contribution offered for review is the full-path joint-measure dominanc
 
 ```sh
 python3 checks/verify.py
+python3 checks/check_gap_transfer.py
 python3 checks/carrier_histories.py
 python3 checks/quartet_weights.py checks/example.json --mode full-threshold --parameter 1
 python3 checks/quartet_weights.py checks/example.json --mode poisson --parameter 1
@@ -47,6 +48,6 @@ The numerical checker uses SciPy. The reference weighting program uses only the 
 
 ## Verification boundary
 
-No Lean compilation, elaboration, kernel acceptance, runtime axiom audit, Comparator or NanoDa execution is claimed. All proof-library/Solution sources are admission-free on static inspection; the Challenge contains the intentional targets.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers finite carrier invariance, quartet integrals, path identities, strict finite scores, coupling loss for signed margins, the failed-replicate bound and four-point stability. The general process coupling, concentration and consistency assertions use manuscript arguments.
 
-The formal statements cover the explicit four-lineage integrals, finite carrier-tree equivariance, singleton decoration and independently address-dependent attachment-length invariance, and path/profile results. The general n-lineage MSC probability construction, the conditional measure-preserving carrier coupling, its strict positive-history event, the law of large numbers, binary-tree reconstruction, and eventual candidate membership remain paper-level proofs/background. The new arbitrary-n probabilistic theorem is not claimed as fully formalized. No desired score ordering is assumed in the finite-tree or four-taxon proofs.
+See [the finite-sequence transfer](docs/FINITE_SEQUENCE_TRANSFER.md).

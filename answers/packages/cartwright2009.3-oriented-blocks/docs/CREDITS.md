@@ -1,0 +1,4 @@
+- Reed A. Cartwright posed the question and devised the source SMUVE model.
+- Joseph L. Thorne, Hirohisa Kishino and Joseph Felsenstein gave the reversible TKF91 formulation. Elena Rivas and Sean R. Eddy, Gil Loewenthal and coauthors, and Alex Xue, Brandon Legried and Wai-Tong Louis Fan developed closely related oriented or identifiable models cited in the draft.
+- OpenAI Codex drafted the analysis, likelihood implementation, exact checks and Lean statements.
+- The-Anh Vu-Le directed the catalogue research and maintains the repository.

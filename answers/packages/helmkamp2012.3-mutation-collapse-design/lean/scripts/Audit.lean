@@ -8,7 +8,7 @@ import all MutationCollapse.Allocation
 import all MutationCollapse.Main
 import all MutationCollapse.Solution
 
-/-! Future enforcing dependency audit. This file has not been executed. -/
+/-! Kernel dependency audit. -/
 open Lean Elab Command
 
 namespace MutationCollapseAudit

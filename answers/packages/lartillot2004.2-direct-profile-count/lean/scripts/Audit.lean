@@ -1,0 +1,10 @@
+import DirectProfileCount.Solution
+
+#print axioms DirectProfileCount.count_recurrence
+#print axioms DirectProfileCount.direct_occupied_law
+#print axioms DirectProfileCount.capacity_triangle
+#print axioms DirectProfileCount.capacity_one_occupied_positive
+#print axioms DirectProfileCount.extension_weights_sum
+#print axioms DirectProfileCount.completion_telescopes
+#print axioms DirectProfileCount.accepted_flow_symmetric
+#print axioms DirectProfileCount.full_refresh_pointwise

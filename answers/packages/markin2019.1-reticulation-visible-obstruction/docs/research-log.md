@@ -17,20 +17,8 @@ The cophylogeny candidates `libeskindhadas2009.2` and `.3` were excluded after f
 
 Search phrases included the exact Markin paper title, `RF-Network Pareto`, `reticulation-visible cluster reduction`, `reticulation-visible consensus clusters`, and `Pareto RF-Net reticulation-visible`. Both available web search systems were used. No published answer to the precise structural extension was found. This is a bounded search and does not certify novelty or first priority.
 
-## Route and stopping decisions
+## Scope
 
-A brief attempt sought a stronger weak-Pareto obstruction: a reticulation-visible 5-leaf, 3-reticulation graph with three distinct inside and three distinct quotient rooted triples under a common cluster. One million generated graphs yielded no such witness. This was exploratory search, not an exhaustive exclusion or theorem, and it was stopped.
+Reordering fails for an optimal reticulation-visible orchard network. The existence and nearest-display conclusions hold on the displayed family. Their generalizations to arbitrary inputs remain open.
 
-The structural extension has a simpler obstruction. In the 42nd graph of a separate seeded search, a 5-leaf, 2-reticulation graph displayed three distinct inputs sharing a cluster, had no cluster cut, and had no eligible reticulation-ordering path. The final proof needs no stochastic search: a fixed 15-arc certificate and short generic counting/metric arguments suffice.
-
-An independent reviewer checked directed paths, bridge deletion, all four switchings by literal pruning/suppression, the RF matrix, and the no-adjacent-reticulation-tail condition. That review also found a complete orchard reduction sequence. A preliminary mistaken assertion that only one vertex had hardwired cluster C was corrected before writing the paper: there are exactly three such vertices and four candidate incoming arcs, all checked.
-
-The weighted optimum was strengthened to `min(4*we, 2*wr)` and the exact optimality threshold `wr <= 2*we`. The lower bound works for arbitrary literal switching decoders, avoiding a hidden assumption about the number of clusters in malformed outputs.
-
-## Remaining question
-
-The strong source reordering conclusion fails on reticulation-visible orchard networks. Weak Pareto (existence of a separated optimum) and the source property concerning consensus clusters in all nearest embeddings are not settled in general by this package. Five-leaf minimality, arbitrary leaf-count extensions, and a separated competitor construction for this particular instance are not claimed.
-
-## Formal status
-
-Complete Lean source drafts were compared with the paper and reviewed by agents. Compilation, kernel verification, axiom audit execution, Comparator and NanoDa execution were not performed, as permitted by the user. No independent human review, source-author endorsement, Palomar submission or acceptance is claimed.
+Lean proves the obstruction, the sharp weighted minimum min(4wₑ, 2wᵣ), its attainment by a separated visible network and consensus for every nearest embedding when wₑ > 0 on the specified five-leaf inputs. The extension by grafting is a manuscript argument.

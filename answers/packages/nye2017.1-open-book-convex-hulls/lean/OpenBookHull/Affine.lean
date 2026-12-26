@@ -7,8 +7,8 @@ variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
 theorem cross_mem_affine (Q : AffineSubspace ℝ (Vec d)) (p q : Chart d)
     (hp : p.1 ∈ Q) (hq : q.1 ∈ Q) (hr : p.2 + q.2 ≠ 0) : cross p q ∈ Q := by
   have h := Q.smul_vsub_vadd_mem (p.2 / (p.2 + q.2)) hq hp hp
-  change p.2 / (p.2 + q.2) • (q.1 - p.1) + p.1 ∈ Q at h
-  have heq : cross p q = p.2 / (p.2 + q.2) • (q.1 - p.1) + p.1 := by
+  change (p.2 / (p.2 + q.2)) • (q.1 - p.1) + p.1 ∈ Q at h
+  have heq : cross p q = (p.2 / (p.2 + q.2)) • (q.1 - p.1) + p.1 := by
     ext i
     change (q.2 * p.1 i + p.2 * q.1 i) / (p.2 + q.2) =
       p.2 / (p.2 + q.2) * (q.1 i - p.1 i) + p.1 i
@@ -89,7 +89,7 @@ theorem spine_affineSpan_eq (hA : Nonnegative A) (T : ThreePages A) :
 theorem affine_lift_into_page (j : K) {x : Vec d}
     (hx : x ∈ affineSpan ℝ (spineHull A)) :
     lift x ∈ affineSpan ℝ (pageHull A j) := by
-  apply affineSpan_induction hx
+  refine affineSpan_induction (p := fun x => lift x ∈ affineSpan ℝ (pageHull A j)) hx ?_ ?_
   · intro x hx
     exact subset_affineSpan ℝ _ (spine_mem_page j hx)
   · intro c u v w hu hv hw
@@ -113,7 +113,7 @@ theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
     p ∈ affineSpan ℝ (pageHull A j) ↔ p.1 ∈ affineSpan ℝ (projections A) := by
   constructor
   · intro hp
-    apply affineSpan_induction hp
+    refine affineSpan_induction (p := fun p => p.1 ∈ affineSpan ℝ (projections A)) hp ?_ ?_
     · intro p hp
       exact page_projection_mem_affine j hp
     · intro c u v w hu hv hw
@@ -122,20 +122,21 @@ theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
     have hpa : lift p.1 ∈ affineSpan ℝ (pageHull A j) :=
       affine_lift_into_page j (by simpa [spine_affineSpan_eq hA T] using hp)
     have haa : lift a.1 ∈ affineSpan ℝ (pageHull A j) :=
-      affine_lift_into_page j (by rw [spine_affineSpan_eq hA T];
+      affine_lift_into_page j (by
+        rw [spine_affineSpan_eq hA T]
         exact subset_affineSpan ℝ _ ⟨j, a, ha, rfl⟩)
     have ha' : a ∈ affineSpan ℝ (pageHull A j) :=
       subset_affineSpan ℝ _ (Hull.point (Or.inl ha))
     have h := (affineSpan ℝ (pageHull A j)).smul_vsub_vadd_mem
       (p.2 / a.2) ha' haa hpa
-    change p.2 / a.2 • (a - lift a.1) + lift p.1 ∈ affineSpan ℝ (pageHull A j) at h
-    have heq : p.2 / a.2 • (a - lift a.1) + lift p.1 = p := by
+    change (p.2 / a.2) • (a - lift a.1) + lift p.1 ∈ affineSpan ℝ (pageHull A j) at h
+    have heq : (p.2 / a.2) • (a - lift a.1) + lift p.1 = p := by
       apply Prod.ext
       · ext i
         change p.2 / a.2 * (a.1 i - a.1 i) + p.1 i = p.1 i
         ring
       · change p.2 / a.2 * (a.2 - 0) + 0 = p.2
-        field_simp [ne_of_gt har]
+        field_simp [ne_of_gt har] <;> ring
     simpa only [heq] using h
 
 theorem page_affineSpan_product (hA : Nonnegative A) (T : ThreePages A)

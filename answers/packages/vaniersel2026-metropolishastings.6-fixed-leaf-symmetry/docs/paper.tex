@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Aut}{\operatorname{Aut}}
+\title{Symmetric and asymmetric binary networks at fixed leaf count}
+\author{The-Anh Vu-Le (project direction)\\OpenAI Codex (AI-assisted research and drafting)}
+\date{December 4, 2026. Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For each fixed positive leaf count \(n\), the numbers of symmetric and asymmetric leaf-labelled simple rooted binary networks with \(r\) reticulations both have logarithm \(r\log r+O_n(r)\). The lower bounds come from two-chain permutation networks and from inserting contractible symmetric blocks along arbitrary arcs. A second bound applies to the distribution weighted by reciprocal automorphism order. The expected number of copies of a fixed one-entry, one-exit block with \(s\) reticulations that contract to a simple arc is \(O_n(r^{1-s})\). We give an exact finite census by automorphism order and compare it with the published totals. These results leave open the limiting symmetry probability for uniform leaf-labelled topologies with a fixed number of leaves.
+\end{abstract}
+
+\section{Model and question}
+Use van Iersel et al.~\cite{source}, Definition~7: a simple rooted acyclic digraph with a stem root of outdegree one, tree vertices of indegree one and outdegree two, reticulations of indegree two and outdegree one, and \(n\) leaves with distinct fixed labels. The root has indegree zero, and leaves have indegree one. Write \(\mathcal N_{n,r}\) for the isomorphism classes with \(r\) reticulations and
+\[
+ t_r=n+r-1,\qquad m_r=2n+3r-1
+\]
+for their numbers of tree vertices and arcs, respectively. The automorphisms fix every leaf label. Let \(A_{n,r}\) and \(S_{n,r}\) count the classes with trivial and nontrivial automorphism group, and let \(B_{n,r}(g)\) count those with group order exactly \(g\).
+
+Section~4.1 (p.~22) of van Iersel et al.~\cite{source} conjectures that \(S_{n,r}/|\mathcal N_{n,r}|\) tends to one for fixed \(n\) as \(r\) tends to infinity. We use the uniform-topology distribution for this ratio. Batle \cite{batle}, Theorem~6.13, treats the regime in which the number of leaves grows, with either a fixed reticulation count or the stated bound \(2\le r\le n^{1/100}\). That theorem provides no fixed-leaf asymptotic. Batle's Proposition~3.7 and Theorem~3.8 identify the symmetric motifs and defects for low reticulation counts. The rank-three motif used below is the one-entry, one-exit form in case (A) there.
+
+\section{Leading growth}
+Write \(W_{n,r}=\sum_{N\in\mathcal N_{n,r}}1/|\Aut(N)|\), as in Batle \cite{batle}, Equation~(2). We first record two bounds.
+
+\begin{lemma}\label{lem:upper}
+For each network \(|\Aut(N)|\) divides \(2^r\). In particular,
+\[
+ |\mathcal N_{n,r}|\leq \frac{m_r!}{2^{t_r}\,t_r!\,r!}.
+\]
+\end{lemma}
+\begin{proof}
+Choose an ordering of the two incoming arcs at each reticulation. The automorphism group acts freely on the \(2^r\) sets of orders: if an automorphism preserves the orders, backwards traversal from the fixed leaves fixes each parent of every fixed vertex. Every vertex is an ancestor of a leaf, so such an automorphism is the identity.
+
+Assign distinct labels of the right types to all \(t_r+r\) internal vertices and distinguish the two ports at each tree's output and each reticulation's input. Arbitrary bipartite matchings of the \(m_r\) input and output ports number \(m_r!\). Each simple, internally labelled network contributes exactly \(2^{t_r+r}\) distinct matchings, since its arcs identify distinct ports at every doubled end. Internally labelling a leaf-labelled class gives \(t_r!r!/|\Aut(N)|\) different labelled networks. Thus \(W_{n,r}\le m_r!/(2^{t_r+r}t_r!r!)\), and \(|\mathcal N_{n,r}|\le 2^r W_{n,r}\).
+\end{proof}
+
+\begin{lemma}\label{lem:perm}
+For \(n\geq2\), \(A_{n,r}\geq r!\) for all \(r\geq0\). For \(n=1\), \(A_{1,r}\geq(r-2)!\) for \(r\geq2\).
+\end{lemma}
+\begin{proof}
+Let the root point to a splitter \(s\). Below \(s\), make a chain of \(r\) tree vertices ending at leaf \(a\) and a chain of \(r\) reticulations ending at leaf \(b\). For each of the \(r\) tree vertices, add one edge to its assigned reticulation, using an arbitrary bijection of the two chains. This fills the missing outgoing degrees on the tree chain and missing incoming degrees on the reticulation chain. The orientation is acyclic because all cross arcs point from the tree chain to the reticulation chain. For \(n>2\), append a fixed leaf-labelled caterpillar at \(b\), keeping label \(b\) and adding the other labels. The splitter is the root's unique child. The types of its children and the chain arcs determine both chains in order. The added tree is rigid with fixed labels. Therefore all bijections give distinct asymmetric networks, including the empty bijection when \(r=0\).
+
+With one leaf, end the reticulation chain at that leaf and use \(r-1\) tree vertices below \(s\). The final tree vertex feeds both of the last two reticulations. Assign the first \(r-2\) tree vertices bijectively to the first \(r-2\) reticulations. The same degree and acyclicity checks apply, and the typed chains again recover the bijection and fix each vertex.
+\end{proof}
+
+Let \(G\) denote the following one-entry, one-exit replacement for an arc \(p\to c\). The entry arc goes from \(p\) to a splitter \(s\) with tree children \(u,v\). Both \(u\) and \(v\) point to both reticulations \(x,y\), and \(x,y\) point to a reticulation \(z\) whose child is \(c\). The three tree vertices and three reticulations increase \(r\) by three. With boundaries fixed, \(G\) has four automorphisms, generated by independent swaps of \(u,v\) and of \(x,y\). This is Batle's configuration (A) with all six vertices included.
+
+\begin{theorem}\label{thm:counts}
+For every fixed \(n\geq 1\) and integers \(r,j\geq0\),
+\[
+ B_{n,r+3j}(4^j)\ \geq\ \binom{m_r+j-1}{j} A_{n,r}.
+\]
+In particular, as \(r\to\infty\),
+\[
+\log A_{n,r}=r\log r+O_n(r),\qquad
+\log S_{n,r}=r\log r+O_n(r).
+\]
+For any nonnegative integer sequence \(j=j(r)=o(r)\),
+\(\log B_{n,r}(4^{j(r)})/(r\log r)\to1\).
+\end{theorem}
+\begin{proof}
+Every copy of \(G\) is determined by its splitter. Distinct copies are disjoint. A shared middle tree vertex forces their splitter to agree by the unique parent. A shared middle reticulation fixes the two middle tree vertices. A middle reticulation has two tree parents, whereas the exit reticulation has two reticulation parents, so these roles cannot coincide. A shared exit forces the two middle reticulations to agree. The splitter has two tree children, whereas a middle tree vertex has two reticulation children, ruling out overlap between those roles.
+
+Take an asymmetric base network. For each arc choose a nonnegative number of copies to insert serially on it, with total \(j\). Distinct added blocks are disjoint. A copy disjoint from the inserted ones would also exist in the base after contraction, since its internal arcs and degree types have not changed. Such a copy would provide two genuine independent swaps in an asymmetric network, which is impossible. Thus simultaneous contraction of all detected copies recovers the asymmetric base and the multiplicities on all its arcs. Every automorphism then fixes each original vertex and each individual block, since consecutive blocks along a base arc have a fixed direction and order. Its independent actions on the blocks form the direct product of their four-element groups. The number of weak compositions of \(j\) across the \(m_r\) arcs is \(\binom{m_r+j-1}{j}\). Isomorphism classes from distinct arc choices or distinct bases are different.
+
+By Stirling's formula, Lemma~\ref{lem:upper} gives \(\log|\mathcal N_{n,r}|\le r\log r+O_n(r)\). Lemma~\ref{lem:perm} gives the matching leading bound for the asymmetric classes, and the construction with \(j=1\) gives it for the symmetric classes. More generally the same lower bound construction at base rank \(r-3j(r)\sim r\) proves the last assertion. In particular, both uniform-topology probabilities are at least \(\exp(-O_n(r))\), which does not determine their limiting values.
+\end{proof}
+
+\section{The reciprocal-automorphism distribution}
+Define \(Q_{n,r}(N)=1/(W_{n,r}|\Aut(N)|)\) when this tier is nonempty. For a finite family with marks, orbit--stabilizer gives two equal weighted counts: sum of the reciprocals of stabilizer orders over marked isomorphism classes, or sum of the number of marks divided by the automorphism order over unmarked classes. Indeed an orbit of marks of size \(a\) contributes \(a/|\Aut(N)|\) in either expression.
+
+\begin{lemma}\label{lem:growth}
+The weights satisfy
+\[
+ \binom{m_r}{2} W_{n,r}\leq 2(r+1)W_{n,r+1}.
+\]
+In particular \(W_{n,r+1}\ge r W_{n,r}\) for \(r\geq1\).
+\end{lemma}
+\begin{proof}
+Use the standard insertion of van Iersel et al.~\cite{source}, Definition~12. Subdivide distinct arcs \(a\to b\) and \(c\to d\) with a new tree vertex and a new reticulation, respectively, and join the new tree vertex to the new reticulation. The orientation is acyclic unless \(d\) reaches \(a\) in the base, where reachability includes equality. The opposite assignment is forbidden only if \(b\) reaches \(c\). Both cannot occur in an acyclic base, so every unordered pair has at least one admissible assignment. Simplicity is preserved, because vertices on distinct arcs are subdivided and the single new cross arc joins the fresh vertices.
+
+Mark the new cross arc. Deleting it and suppressing its two endpoints uniquely restores the original ordered arc pair. The two marked structures have isomorphic stabilizers, by restriction and extension. Every output has at most \(2(r+1)\) choices for an incoming reticulation arc as mark. The weighted count identity gives the first inequality. For \(n\geq1\), \(m_r\geq 3r+1\), which gives the second inequality by direct substitution.
+\end{proof}
+
+\begin{theorem}\label{thm:weighted}
+Fix a simple one-entry, one-exit binary block \(F\) that can replace an arc, with \(s\geq1\) reticulations and boundary-fixing automorphism order \(g\). Count an occurrence by its distinguished vertices and internal arcs, with no orientation or port labelling beyond the two boundary roles. Count only occurrences whose contraction yields a simple network. For \(r\geq s+1\) with \(W_{n,r}>0\), their expected number under \(Q_{n,r}\) is
+\[
+ \frac{m_{r-s} W_{n,r-s}}{gW_{n,r}}
+ \ \leq\ \frac{m_{r-s}}{g\prod_{i=r-s}^{r-1}i}.
+\]
+In particular the probability of a contractible occurrence of \(G\) is \(O_n(r^{-2})\).
+\end{theorem}
+\begin{proof}
+A marked occurrence with simple contraction is equivalent to a smaller network with a marked arc: replace just the marked block by a single arc, or invert the operation. Only the two boundary arcs meet the rest of the network, so contraction is acyclic. The marked automorphism group has order \(g\) times that of the smaller network and its marked arc. Any stabilizer automorphism restricts to the smaller network, and any such smaller-network automorphism extends by the identity on the block; its independent choices on the block contribute the factor \(g\). Apply the weighted count identity and divide by \(W_{n,r}\). The bound follows by iterating Lemma~\ref{lem:growth}. For \(G\), use \(s=3\) and \(g=4\), and bound the probability by the expectation. This estimate applies to the reciprocal-automorphism distribution and this local class of events.
+\end{proof}
+
+\section{Finite census}
+The executable census generates vertices in nondecreasing longest-path level. At a fixed level, order the vertices by type, leaf label if present, and the sorted IDs of their already created parents. Every network has at least one representation of this form: order the levels successively, breaking any ties with identical parent lists arbitrarily. The generator fills the prescribed outdegrees, uses distinct parents for each reticulation, and constructs only acyclic digraphs. It may encounter several representations of the same network. Directed color refinement partitions the vertices by type, fixed labels, and the colors of their parents and children. Permuting within the final color classes gives an exact canonical adjacency code. The number of permutations attaining the same minimal code is the automorphism order, by comparing any minimizer to a fixed minimizer. This is an exhaustive small-tier procedure.
+
+The counts agree with Yu and Zhang \cite{yu}, Table~1, at every tested tier with at most four reticulations, and with the available weights in Batle \cite{batle}, Tables~1--2. Illustrative larger tiers and the adjacent lower counts are shown below.
+\[
+\begin{array}{r r|r r r r r|r}
+ n&r&|\Aut|=1&2&4&8&16&\text{total}\\\hline
+ 1&6&41292&950&114&3&1&42360\\
+ 2&2&17&1&0&0&0&18\\
+ 2&3&216&6&3&0&0&225\\
+ 2&4&3764&99&18&0&0&3881\\
+ 2&5&84548&1698&201&6&0&86453\\
+ 3&4&111453&1767&204&0&0&113424
+\end{array}
+\]
+Checks also compare automorphism orders with direct type-preserving permutation tests and verify the exact marked count from Theorem~\ref{thm:weighted} on every checked tier. The estimates concern the leading growth of both classes and the frequency of contractible blocks under \(Q_{n,r}\). The fixed-leaf limit under uniform topology remains open.
+
+\begin{thebibliography}{9}
+\bibitem{source} L. van Iersel, R. Janssen, M. Jones, Y. Murakami, and C. Reichling, Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for Symmetries, \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}, 2026, Definitions~7 and 12 and Section~4.1 (p.~22).
+\bibitem{batle} J. Batle, Exact and asymptotic enumeration of unrestricted binary phylogenetic networks through automorphism weights, \href{https://arxiv.org/abs/2610.03856}{arXiv:2610.03856}, 2026, Equation~(2), Proposition~3.7, Theorems~3.8 and 6.13, and Tables~1--2.
+\bibitem{yu} H. Yu and L. Zhang, Exact Counts of Binary Phylogenetic Networks with Four Reticulations, \href{https://arxiv.org/abs/2609.21772}{arXiv:2609.21772}, 2026, Theorem~3.11 and Table~1.
+\end{thebibliography}
+\end{document}

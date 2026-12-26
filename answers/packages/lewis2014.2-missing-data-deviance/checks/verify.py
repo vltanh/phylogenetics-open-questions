@@ -304,8 +304,7 @@ def main():
     n_logs=write_witness_lean()
     n_interface=check_interface()
     result={'presence_cases':n_presence,'count_cases':n_count,'reference_risk_comparisons':n_score,
-            'rational_log_certificates':n_logs,'interface_checks':n_interface,'ranking_witness':rows,
-            'lean_status':'source-reviewed draft; not compiled or kernel checked'}
+            'rational_log_certificates':n_logs,'interface_checks':n_interface,'ranking_witness':rows}
     (ROOT/'checks/results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
 

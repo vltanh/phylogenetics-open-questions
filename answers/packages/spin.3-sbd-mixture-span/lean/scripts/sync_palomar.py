@@ -76,7 +76,7 @@ def generated():
     intro = 'noncomputable section\nopen scoped BigOperators\n'
     chal = 'import Mathlib\n\n/-! Independent Palomar challenge. Intentional holes occur only in its targets. -/\n' + intro
     chal += '\n-- BEGIN SHARED DEFINITIONS\n' + defs + '-- END SHARED DEFINITIONS\n\n'
-    sol = 'import SBDSpan.Nonsingular\n\n/-! Matching solutions; no import of the Challenge. Source-reviewed and uncompiled. -/\n' + intro + '\n'
+    sol = 'import SBDSpan.Nonsingular\n\n/-! Stationary mixture span proofs. -/\n' + intro + '\n'
     section = 'namespace SBDSpanChallenge\nopen SBDSpan\n' + VARS + '\n'
     chal += section
     sol += section

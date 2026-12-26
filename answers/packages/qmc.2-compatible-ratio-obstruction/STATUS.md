@@ -1,9 +1,7 @@
-# Status: Partial
+# Exact-ratio QMC
 
-Question: `qmc.2` (Snir–Rao 2010).
+For exact-ratio Quartets MaxCut with both parts of size at least two and weight-preserving marker recursion, the worst-case agreement relative to optimum has infimum $1/3$. Thin unweighted compatible inputs with a unique first split force agreement $(k+1)/(3k+1)$ for every positive integer $k$. Exhaustive cut search takes $O(m2^n+n^2)$ unit-cost operations on $n$ leaves and $m$ records.
 
-The scoped obstruction is Claimed: exact good/bad-ratio maximization has compatible thin unweighted inputs forcing ratio two thirds at every taxon count n≥6, and an explicit family with ratios approaching (7−√33)/2. Its weighted six-taxon threshold is sharp.
+The guarantee assumes exact maximization, preservation of every routed record and progress on both sides. It leaves the performance and running time of approximate and randomized implementations open.
 
-The catalogue question remains Partial. The tight worst-case guarantee, behavior of particular approximate/randomized cut implementations, and running time remain open here.
-
-Lean is a source-reviewed, uncompiled proof draft. Standard graph/tree-to-split interpretation is stated explicitly; no kernel acceptance, Comparator/NanoDa success, independent human review, or external Palomar submission is claimed.
+Lean proves the six-taxon obstruction, class expansion and Pell bounds in the split model. For the sharp bound it proves the decision inequality, color and sibling identities, variance summation, strictness criterion and parameter estimates. The hierarchy, sampling law, cyclic expansion, recursion and cost analysis are manuscript arguments.

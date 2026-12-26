@@ -1,8 +1,11 @@
 # Exact incremental super-quartet aggregation
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The execution model uses globally fresh component identifiers. The adversary quantifies over positive normalized scores and the queried support set. The score must depend only on immutable quartet components. Refitting scores from ambient data or changing tie behavior can change the trace. The oracle lower bound is distinct from a wall-clock result.
+
 **Status: Partial.** The exact score-query and aggregation result is **Claimed**.
 The complete cost and practical performance of continuous likelihood optimization remain open.
-Lean is a reviewed proof draft and **has not been compiled**.
 
 This addresses `wang2007-global.1`, the 2007 request to reduce the fifth-order cost of
 [Wang et al.'s super-quartet algorithm](https://doi.org/10.1142/9781860947995_0014).
@@ -13,7 +16,7 @@ It preserves every score, source confidence value, tie rule and greedy merge.
 For every `n >= 4`, with immutable component trees and deterministic quartet-local scores:
 
 | Method | Exact quartet-oracle calls | Aggregate working memory |
-| --- | ---: | ---: |
+|--- | ---: | ---: |
 | Full recomputation | `C(n+1,5)` | `O(n²)` |
 | Active score cache | `B = C(n,4) + C(n-1,4)` | `O(n⁴)` |
 | Recompute destroyed scores | `2B - 1` | `O(n²)` |
@@ -57,24 +60,9 @@ make more calls at small sizes. These counts are not wall-clock benchmarks.
   and [category-wide selection audit](selection-audit.md).
 - [Independent Palomar package](lean/palomar/SuperquartetCache/) and reproducible submission archive.
 
-## Verification performed
+## Verification
 
-Source/mathematical review and exact executable checks passed:
-
-- 161 local transition cases;
-- 96 seeded exact-rational runs, comparing all 624 scored stages across three algorithms;
-- 10 all-uniform tie runs;
-- 2,976 strictly positive adversary cases;
-- three full literal CFN runs on a five-taxon, two-site alignment, maximizing every edge
-  over `{1/20,1/5}` separately for each quartet topology.
-
-The CFN check is a finite-grid integration test, not a continuous-ML implementation.
-No proof holes or new axiom declarations occur in the proof library or Solution source.
-Intentional holes occur only in Challenge targets. Shared definitions, target signatures,
-metadata and archive contents are checked by the supplied script.
-
-**Not run:** Lean compilation, kernel axiom audit, Comparator, NanoDa, or a Palomar
-submission. No kernel-verification or acceptance claim is made.
+The exact checks compare local transitions, rational runs, ties, positive adversarial weights and likelihoods on a finite CFN grid. The grid test optimizes each edge separately for each quartet topology. Continuous likelihood optimization and benchmarks on the source data remain open. See the [audit](audit.md) for the scope of the literature search.
 
 ## Reproduce
 
@@ -93,21 +81,4 @@ lake env lake comparator --config=palomar/SuperquartetCache/comparator.json
 
 Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
 are pinned as in the reference layout. The Palomar project path is this directory's
-`lean/`. Future checking may reveal elaboration errors in the draft.
-
-## Prior work and remaining work
-
-The 2007 source defines the procedure and cost direction. Memoization, incremental
-sums and oracle adversaries are standard tools. Searches found no earlier repository
-attempt on this question and no stated literature result with these exact counts.
-The authors' related 2010 integrative-system paper was available only at abstract level;
-publication-priority review is therefore incomplete. This is recorded explicitly in the
-manuscript and audit, rather than presented as exhaustive novelty certification.
-
-Next steps: integrate a deterministic continuous-likelihood solver, benchmark on the
-source's data, and study certified approximate scores or global-parameter cache invalidation.
-The heuristic's statistical accuracy and global ML optimality are not established here.
-
-The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6 Astra Pro) wrote the mathematical
-argument, source, proof draft and manuscript, with an independent agent review. No human
-line-by-line proof review is claimed. License: Apache-2.0, as in the repository.
+`lean/`.

@@ -33,7 +33,7 @@ def restrictPartition {V : Type u} {W : Type v} (f : V → W)
     (P : Partition W) : Partition V :=
   ⟨fun x y => P.1 (f x) (f y),
     ⟨fun x => P.2.refl (f x),
-      fun _ _ h => P.2.symm h, fun _ _ _ h₁ h₂ => P.2.trans h₁ h₂⟩⟩
+      fun h => P.2.symm h, fun h₁ h₂ => P.2.trans h₁ h₂⟩⟩
 
 /-- Every parent edge explicitly has different endpoints in the final partition. -/
 def properOrder : {V : Type u} → (S : ForestOrder V) →
@@ -109,6 +109,7 @@ def completedStepEquiv {V : Type u} (parent : Option V)
     rfl
   right_inv z := by
     rcases z with ⟨⟨⟨Q, hExt⟩, hAdm⟩, ⟨R, hRestrict, hProper⟩⟩
+    change restrictPartition (orderedEmbedding tail) R = Q at hRestrict
     subst Q
     rfl
 

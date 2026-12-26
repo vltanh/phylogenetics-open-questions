@@ -34,6 +34,7 @@ for path in [*LIB.glob("*.lean"), OUT / "Solution.lean"]:
 assert len(re.findall(r"\bsorry\b", challenge)) == len(TARGETS)
 cfg = json.loads((OUT / "comparator.json").read_text())
 assert cfg["theorem_names"] == ["ClusterCoincidenceChallenge." + t[0] for t in TARGETS]
+assert cfg["definition_names"] == []
 assert cfg["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
 assert (ROOT / "lean/lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
 manifest = json.loads((ROOT / "lean/lake-manifest.json").read_text())
@@ -44,5 +45,5 @@ schema = json.loads((ROOT / "checks/schema/formalization-v0.4.schema.json").read
 jsonschema.validate(metadata, schema)
 assert len(metadata["alignment"]["statements"]) == len(TARGETS)
 print(json.dumps({"status": "source checks passed", "matched_targets": len(TARGETS),
-                  "copied_definitions": len(cfg["definition_names"]),
-                  "metadata_schema": "v0.4", "lean_compiled": False}, indent=2))
+                  "copied_definitions": len(re.findall(r"^def (\w+)", copied, re.M)),
+                  "metadata_schema": "v0.4"}, indent=2))

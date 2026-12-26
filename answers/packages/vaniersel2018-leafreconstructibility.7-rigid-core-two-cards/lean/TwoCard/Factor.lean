@@ -32,7 +32,7 @@ theorem nested_outer_fresh {C : Graph} {c d q y a b p x e f : ℕ}
     (h : EdgeInsertion (insertEdge C c d q y) a b p x) :
     q ∉ (insertEdge C e f p x).vertices ∧ y ∉ (insertEdge C e f p x).vertices := by
   rcases fresh_pair_of_nested g h with ⟨hp, hx, hpq, hpy, hxq, hxy⟩
-  simp [insertEdge, g.p_fresh, g.x_fresh, hpq, hpy, hxq, hxy, eq_comm]
+  simp [insertEdge, g.p_fresh, g.x_fresh, hpq.symm, hpy.symm, hxq.symm, hxy.symm]
 
 /-- Every possible first insertion is classified, and its other card is
 constructed by an explicit alternate insertion equation. -/
@@ -58,7 +58,8 @@ theorem second_factorization {C : Graph} {c d q y a b p x : ℕ}
     have hbcy : b ≠ y := fun he => g.x_fresh (he ▸ hbC)
     have heB : (insertEdge C a b p x).arc c d = 1 := by
       have ho := edge_off_pair g.ends_ne h.ends_ne (Ne.symm hne)
-      simp [insertEdge, g.edge_present, ho, edge, delta, hcp, hdp]
+      simp only [insertEdge, g.edge_present, ho]
+      simp [edge, delta, hcp, hdp]
     have go : EdgeInsertion (insertEdge C a b p x) c d q y :=
       ⟨Finset.mem_union_left _ g.a_mem, Finset.mem_union_left _ g.b_mem,
         heB, g.ends_ne, (nested_outer_fresh g h).1, (nested_outer_fresh g h).2,
@@ -93,7 +94,7 @@ theorem second_factorization {C : Graph} {c d q y a b p x : ℕ}
     have hpf : p ∉ (insertEdge C c d q x).vertices := by
       simp [insertEdge, hpC, hpq, h.px_ne]
     have hyf : y ∉ (insertEdge C c d q x).vertices := by
-      simp [insertEdge, g.x_fresh, g.px_ne, hxy, eq_comm]
+      simp [insertEdge, g.x_fresh, g.px_ne.symm, hxy.symm]
     have go : EdgeInsertion (insertEdge C c d q x) q x p y :=
       ⟨by simp [insertEdge], by simp [insertEdge], heB, Ne.symm hxq, hpf, hyf, hpy⟩
     refine ⟨⟨c, d, q, gq, q, x, p, go, ?_, Or.inr rfl⟩⟩

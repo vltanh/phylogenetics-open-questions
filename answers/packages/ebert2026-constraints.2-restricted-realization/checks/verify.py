@@ -136,7 +136,7 @@ def compare_catalogue():
                 assert ancestor_profile(answer, pairs) in candidates
             check_count += 1
     print(f'PASS: {check_count} instance and {force_count} closure comparisons '
-          'against all 268 labelled rooted trees on one to five leaves')
+          'against all labelled rooted trees on up to five leaves')
 
 
 def compare_reductions():

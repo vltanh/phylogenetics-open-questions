@@ -20,7 +20,7 @@ structure RunSystem (b n : ℕ) (p : ℕ → ℝ) where
 def RunSystem.cost {b n : ℕ} {p : ℕ → ℝ} (R : RunSystem b n p) : ℕ :=
   ∑ i, (R.length i + 1) / 2
 
-def RunSystem.Slot {b n : ℕ} {p : ℕ → ℝ} (R : RunSystem b n p) :=
+abbrev RunSystem.Slot {b n : ℕ} {p : ℕ → ℝ} (R : RunSystem b n p) :=
   Σ i : Fin b, Fin ((R.length i + 1) / 2)
 
 def RunSystem.mark {b n : ℕ} {p : ℕ → ℝ} (R : RunSystem b n p)
@@ -107,8 +107,8 @@ theorem run_marks_separated {b n : ℕ} {p : ℕ → ℝ} (R : RunSystem b n p) 
   have ha := run_mark_bounds R a
   have hc := run_mark_bounds R c
   by_cases he : a.1 = c.1
-  · unfold RunSystem.mark at *
-    rw [he] at *
+  · unfold RunSystem.mark at hne ⊢
+    rw [show R.start a.1 = R.start c.1 from congrArg R.start he] at hne ⊢
     omega
   · rcases R.separated a.1 c.1 he with hs | hs
     · left; omega

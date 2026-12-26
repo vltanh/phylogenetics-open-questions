@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build independent interfaces; retain exact concrete definitions and signatures."""
+"""Build independent interfaces from concrete definitions and signatures."""
 from pathlib import Path
 import hashlib,json,re
 ROOT=Path(__file__).resolve().parents[2]
@@ -13,7 +13,8 @@ projectedDeficit_zero_iff projectedDeficit_certifies_iff projectedDeficit_gauge 
 projectedDeficit_blank_insert witness_rows witness_base_values witness_conventional_signs
 witness_positive_optima witness_ups_values strict_gauge_reversal witness_true_gap witness_true_preference
 witness_repaired_values witness_padding_changes_ups witness_msa_valid witness_msa_ups_values
-witness_msa_strict_reversal witness_msa_true_gap'''.split()
+witness_msa_strict_reversal witness_msa_true_gap
+replicated_valid mixed_pos replicated_values replicated_reversal replicated_deficit'''.split()
 
 
 def without_comments(s):
@@ -47,7 +48,7 @@ def build():
     source=MAIN.read_text();decls=declarations(source)
     names={n for k,n,t in decls if k=='theorem'}
     assert set(TARGETS)<=names
-    prefix='import Mathlib\n\nnamespace UPSGaugeChallenge\n\nopen scoped BigOperators\n\n'
+    prefix='module\npublic import Mathlib\n\n@[expose] public section\n\nnamespace UPSGaugeChallenge\n\nopen scoped BigOperators\n\n'
     chunks=[];defs=[]
     for kind,name,text in decls:
         if kind=='theorem':
@@ -62,7 +63,7 @@ def build():
       'definition_names':[],
       'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
     (out/'comparator.json').write_text(json.dumps(config,indent=2)+'\n')
-    fixed={'namespace':'UPSGaugeChallenge','role':'Concrete definitions, not Comparator definition holes',
+    fixed={'namespace':'UPSGaugeChallenge','role':'Concrete definitions shared with the Challenge',
       'definitions':[{'name':'UPSGaugeChallenge.'+n,
                       'declaration_sha256':hashlib.sha256(t.encode()).hexdigest()}
                      for k,n,t in decls if k!='theorem']}

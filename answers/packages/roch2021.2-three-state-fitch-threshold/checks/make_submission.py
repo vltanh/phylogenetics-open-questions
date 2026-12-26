@@ -34,7 +34,7 @@ def manifest_bytes(payloads):
         'question': 'roch2021.2',
         'archive_root': ROOT.name,
         'archive_timestamp_utc': '2026-11-30T00:00:00Z',
-        'verification_status': 'mathematically-and-source-reviewed-uncompiled',
+        'verification_status': 'agent-reviewed',
         'files': {
             name: {'sha256': hashlib.sha256(body).hexdigest(), 'bytes': len(body)}
             for name, body in sorted(payloads.items())

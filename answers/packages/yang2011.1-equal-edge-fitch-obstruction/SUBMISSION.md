@@ -1,27 +1,24 @@
 # Palomar submission package
 
-Status: **Partial** original question; **Claimed** finite four-leaf characterization.
-The package is prepared for review/submission, and has not been submitted.
+**Partial result.** The finite characterization applies at height two with identical channels on every edge and uniform tie breaking.
 
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`:
+## Package contents
 
 - `docs/paper.pdf` and `docs/paper.tex`: complete manuscript.
-- `lean/EqualEdgeFitch/`: explicit definitions and source-reviewed proof drafts.
+- `lean/EqualEdgeFitch/` contains the canonical-history definitions and proofs.
 - `lean/palomar/EqualEdgeFitch/Challenge.lean`: independent copied definitions and
   theorem targets with intentional proof placeholders.
 - `lean/palomar/EqualEdgeFitch/Solution.lean`: independent full proof replay with
   the same definitions and target statements; no implementation imports.
 - `comparator.json`: target and standard-axiom policy.
-- `formalization.yaml`: official v0.4 schema metadata, exact statement map and
-  uncompiled status.
-- `lean/scripts/Audit.lean`: future executable `#print axioms` entry point.
+- `formalization.yaml` gives the v0.4 metadata, exact statement map and verification scope.
+- `lean/scripts/Audit.lean` prints the axiom dependencies of the mapped declarations.
 - `checks/`: mathematical, source synchronization, metadata, and package checks.
 - `submission/yang2011.1-palomar.zip`, manifest, and SHA-256 receipt.
 
 Run `python checks/build_package.py` from the question directory to rebuild the
 archive deterministically. It excludes TeX intermediates, caches, and itself.
 
-Before any claim of kernel verification, run the pinned Lean build, axiom audit,
-Comparator and NanoDa. These steps were not run in this work. The manuscript and
-coverage record make the handwritten probability-representation bridge explicit.
-The archive is not a claim of Palomar acceptance or of human review.
+The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+[COVERAGE.md](COVERAGE.md) relates the canonical-history model to the manuscript’s counting argument.

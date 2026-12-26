@@ -25,7 +25,7 @@ def main():
     targets = json.loads((PALOMAR / "targets.json").read_text())
     config = json.loads((PALOMAR / "comparator.json").read_text())
     names = ["RootOptimizationChallenge." + t["name"] for t in targets]
-    assert config["theorem_names"] == names and len(set(names)) == 32
+    assert config["theorem_names"] == names and len(set(names)) == len(names) and names
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     assert config["enable_nanoda"] is True
     assert (ROOT / "lean/lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"

@@ -1,1 +1,3 @@
-import RestrictedLCA.Defs
+module
+
+public import RestrictedLCA.Main

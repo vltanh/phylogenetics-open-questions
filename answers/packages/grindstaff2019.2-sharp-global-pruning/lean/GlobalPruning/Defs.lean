@@ -38,7 +38,7 @@ def fiber (S : Finset (Finset α)) (L t : Finset α) : Finset (Finset α) :=
   S.filter (fun s => s ∩ L = t)
 
 /-- A polygonal BHV path. Each segment is contained in a common closed orthant. -/
-inductive Chain : Weight α → Weight α → Type
+inductive Chain : Weight α → Weight α → Type _
   | nil (x : Weight α) (hx : IsTree x) : Chain x x
   | cons {x y z : Weight α} (hx : IsTree x) (hy : IsTree y)
       (hxy : SameOrthant x y) (tail : Chain y z) : Chain x z
@@ -78,7 +78,7 @@ def CoordinateClose (x y : Weight α) (δ : ℝ) : Prop :=
 def RowsFeasible (L : Finset α) (target : Weight α) (ε : ℝ)
     (S : Finset (Finset α)) (x : Weight α) : Prop :=
   (∀ s, 0 ≤ x s) ∧ (∀ s, s ∉ S → x s = 0) ∧
-    ∀ t, let r := (if t.Nonempty then ∑ s ∈ fiber S L t, x s else 0) - target t
+    ∀ t, let r := (if t.Nonempty then ∑ s ∈ fiber S L t, x s else 0) - target t;
       -ε ≤ r ∧ r ≤ ε
 
 /-- A chain of all possible lengths in one pruning fiber, on m+3 total taxa. -/

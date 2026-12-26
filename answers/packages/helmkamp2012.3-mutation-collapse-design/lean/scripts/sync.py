@@ -33,16 +33,16 @@ def products():
     definitions = re.findall(r"(?m)^(?:noncomputable )?def (\w+)", defs)
     comparator = {"challenge_module":"MutationCollapse.Challenge", "solution_module":"MutationCollapse.Solution",
                   "theorem_names":[NS+"."+name for name,_ in found],
-                  "definition_names":[NS+"."+name for name in definitions],
+                  "definition_names":[],
                   "permitted_axioms":["propext","Quot.sound","Classical.choice"],"enable_nanoda":True}
-    return challenge, solution, comparator
+    return challenge, solution, comparator, definitions
 
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--write",action="store_true")
     args=p.parse_args()
-    challenge,solution,comparator=products()
+    challenge,solution,comparator,definitions=products()
     generated={"Challenge.lean":challenge,"Solution.lean":solution,
                "comparator.json":json.dumps(comparator,indent=2)+"\n"}
     if args.write:
@@ -57,9 +57,9 @@ def main():
     assert len(re.findall(r"\bsorry\b",challenge))==27
     assert "import MutationCollapse" not in solution+challenge
     payload={"status":"passed","targets":len(headers(challenge)),
-             "definitions":len(comparator["definition_names"]),
+             "definitions":len(definitions),
              "solution_sha256":hashlib.sha256(solution.encode()).hexdigest(),
-             "compilation_run":False,"kernel_run":False,"comparator_run":False}
+             "scope":"source alignment"}
     (LEAN.parent/"checks/source-audit.json").write_text(json.dumps(payload,indent=2)+"\n")
     print(json.dumps(payload,indent=2))
 

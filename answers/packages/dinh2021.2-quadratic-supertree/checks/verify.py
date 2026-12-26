@@ -181,9 +181,27 @@ def finite_likelihood_checks():
             identities+=1
     return cases,identities
 
+def chain_checks():
+    for t in [Fraction(1),Fraction(15,8),Fraction(17)]:
+        for depth in range(65):
+            total=sum((t+j+1)/2**j for j in range(depth))
+            assert total==2*t+4-(2*t+2*depth+4)/2**depth
+            assert total<=2*t+4
+            assert sum(Fraction(1,2**(j+1)) for j in range(depth))==1-Fraction(1,2**depth)
+    for shell,level in product(range(12),range(15)):
+        assert 4**shell>=shell+1
+        for delta in [Decimal('0.4'),Decimal('0.01'),Decimal('1e-20')]:
+            t=(1+shell-delta.ln()).sqrt()
+            A,H=Decimal(512),Decimal(24)
+            rate=2+(4*A).ln()+H*Decimal(2).ln()
+            log_union=A.ln()+H*level*Decimal(2).ln()-rate*(t+level+1)**2
+            assert log_union<=delta.ln()-(shell+level+2)*Decimal(2).ln()
+
+
 def main():
     with localcontext() as context:
         context.prec=80
+        chain_checks()
         geometry=geometry_checks()
         scalar=scalar_checks()
         continuous,ratios=continuous_checks()
@@ -192,7 +210,7 @@ def main():
             'continuous_three_ray_models':continuous,'exact_finite_MLE_events':finite,
             'product_affinity_identities':products,'local_information_ratios':ratios,
             'arithmetic':'exact rational squared-norm and finite-probability checks; 80-digit Decimal exp/log/sqrt',
-            'not_claimed':['Lean compilation','kernel verification','exhaustive continuous verification']}
+            'chain_budget_and_tail_allocation':'passed'}
     OUT.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='local_information_ratios'},indent=2))
 

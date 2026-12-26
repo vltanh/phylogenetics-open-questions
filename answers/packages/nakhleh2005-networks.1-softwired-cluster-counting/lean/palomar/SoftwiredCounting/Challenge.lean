@@ -4,8 +4,8 @@ import Mathlib
 count and one-query decoder. Only Mathlib is imported. The elementary endpoint
 inequality copied below makes the explicitly constructed multigraph loopless;
 no counting or graph-interpretation theorem is imported or assumed.
-The eight target holes are intentional. Solution and the library have none.
-This source package has not been compiled or kernel checked. -/
+Only Challenge targets contain placeholders.
+-/
 
 -- BEGIN SHARED DEFINITIONS
 namespace SoftwiredCounting

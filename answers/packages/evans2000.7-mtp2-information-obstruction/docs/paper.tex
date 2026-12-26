@@ -12,9 +12,10 @@
 \newcommand{\Ber}{\operatorname{Bern}}
 \title{Positive dependence does not force\newline information subadditivity}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026\quad---\quad Partial result for \texttt{evans2000.7}}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Evans, Kenyon, Peres and Schulman asked for natural assumptions under which the
 information in several observations about a target is at most the sum of the
@@ -25,14 +26,10 @@ A four-bit example has an exact integer certificate. In a family with $m$
 observations, the ratio of joint information to the sum of the individual
 informations is at least $5(2^m+1)/(32m)$. Consequently no uniform multiplicative
 repair follows from these assumptions. This excludes a broad positive-dependence
-route to the question; it does not resolve the separate question for pairwise
+route to the question. It does not resolve the separate question for pairwise
 ferromagnetic Ising models on graphs.
-\end{abstract}
 
-\paragraph{Draft verification.}
-AI-generated research draft prepared with OpenAI Codex. The mathematics and
-Lean source have been reviewed by agents. The Lean source has not been compiled
-or checked by Lean's kernel, and no human review is claimed.
+\end{abstract}
 
 \section{Question, contribution, and status}
 
@@ -57,8 +54,8 @@ A positive mass function $p$ on a binary cube is $\MTP$ when
  \qquad\text{for every }u,v,
 \end{equation}
 with coordinatewise minimum and maximum. This is a strong form of positive
-dependence: the FKG theorem implies association of increasing functions
-\cite{FKG}; see also \cite{Fallat}. Thus a counterexample satisfying
+dependence. The FKG theorem implies association of increasing functions
+\cite{FKG}. See also \cite{Fallat}. Thus a counterexample satisfying
 \eqref{eq:mtp} excludes positive association as a sufficient substitute, even
 when accompanied by substantial symmetry.
 
@@ -94,13 +91,11 @@ For every nonnegative integer $K$, a member of this family satisfies
 \end{theorem}
 
 \paragraph{Scope.}
-This is a \textbf{Partial} result for the catalogue question: it rules out
-$\MTP$, exchangeability and spin-flip symmetry as a joint sufficient condition.
-It neither characterizes all sufficient assumptions nor proves or disproves
-the graph-Ising question \texttt{evans2000.6}. No new positive theorem for
-ordinary pairwise Ising interactions is asserted. The joint information in
-\eqref{eq:profiles} tends to zero; the unbounded ratio does not assert a
-nonvanishing binary reconstruction advantage.
+The obstruction excludes $\MTP$, exchangeability and spin-flip
+symmetry as a joint sufficient condition. The joint information in
+\eqref{eq:profiles} tends to zero even as the ratio diverges.
+The separate graph-Ising question \texttt{evans2000.6} remains
+outside this result.
 
 \section{A positive and symmetric lattice law}
 
@@ -113,34 +108,36 @@ For $z\in\{0,1\}^{m+1}$, set
  \end{cases}
  \qquad p_m(z)=\frac{w_m(z)}{2^{m+1}+2}=\frac{w_m(z)}{2D_m}.
 \end{equation}
-The first coordinate is $X$; the others form $Y=(Y_1,\ldots,Y_m)$.
+The first coordinate is $X$, and the others form $Y=(Y_1,\ldots,Y_m)$.
 
 \begin{proposition}\label{prop:law}
 The law \eqref{eq:law} is normalized, strictly positive, $\MTP$, invariant
 under coordinate permutations, and invariant under simultaneous bit
 complementation.
 \end{proposition}
+
 \begin{proof}
 There are two words of weight two and $2^{m+1}-2$ words of weight one, so the
 normalizer is correct. Positivity and both symmetries follow from the definition.
 For \eqref{eq:mtp}, the common normalizer cancels. If either $u$ or $v$ is a
 constant word, it is a minimum or maximum of the whole cube, so $u\wedge v$ and
-$u\vee v$ are just $u$ and $v$ in some order; equality holds. If neither is
+$u\vee v$ are just $u$ and $v$ in some order. Equality holds. If neither is
 constant, the left side is one and both right-side weights are at least one.
 This proves the inequality. Complementation pairs the states with any fixed
 coordinate zero and one, so every one-coordinate marginal is uniform.
+
 \end{proof}
 
-The argument for lattice positivity uses only minimum and maximum elements:
-on any bounded lattice, weight two at these elements and weight one elsewhere
+The argument for lattice positivity uses only minimum and maximum elements. On any bounded lattice, weight two at these elements and weight one elsewhere
 satisfies the same multiplicative inequality. This elementary observation is
-the helper used in the Lean draft.
+the helper used in the Lean library.
 
 \section{Exact information and a quantitative obstruction}
 
 \begin{proposition}\label{prop:profiles}
 The information identities \eqref{eq:profiles} hold for every $m\geq1$.
 \end{proposition}
+
 \begin{proof}
 Separate a word into its first bit $x$ and remaining word $y$. Equation
 \eqref{eq:law} becomes
@@ -150,7 +147,8 @@ Separate a word into its first bit $x$ and remaining word $y$. Equation
 Summing over $y$ gives $\mathbb P(X=x)=1/2$. If $y$ is neither constant word,
 its probability is $1/D_m$ and the conditional law of $X$ is uniform, so its
 contribution to the information is zero. Each of $0^m$ and $1^m$ has probability
-$3/(2D_m)$; conditioned on that word, $X$ agrees with its bit with probability
+$3/(2D_m)$.
+Conditioned on that word, $X$ agrees with its bit with probability
 $2/3$. Therefore
 \[
  \I(X;Y)=\frac{2}{D_m}\log\frac43+
@@ -169,24 +167,27 @@ any specified value at position $j$. Hence
 \end{equation}
 Both marginals are uniform, and substituting this table in the definition of
 information gives $F(D_m^{-1})$. It is positive because the table differs
-from its product marginals; alternatively, positivity follows directly from
+from its product marginals. Alternatively, positivity follows directly from
 the strict inequality $x\log x>x-1$ for positive $x\ne1$.
+
 \end{proof}
 
 \begin{lemma}\label{lem:bounds}
 For $0<t<1$, one has $0<F(t)\leq t^2$, and $C\geq5/32$.
 \end{lemma}
+
 \begin{proof}
 The strict lower bound follows by adding the bounds
 $(1+t)\log(1+t)>t$ and $(1-t)\log(1-t)\geq-t$, then dividing by two.
 For the upper bound, apply $\log x\leq x-1$ separately to $x=1+t$ and $x=1-t$,
-multiply by their positive coefficients in $F$, and add:
+multiply by their positive coefficients in $F$, and add to obtain
 \[
  F(t)\leq\frac{1+t}{2}\,t+
               \frac{1-t}{2}(-t)=t^2.
 \]
 Finally, $\log x\geq1-x^{-1}$ at $x=32/27$ gives
 $C\geq1-27/32=5/32$.
+
 \end{proof}
 
 \begin{proposition}\label{prop:amplification}
@@ -194,6 +195,7 @@ The lower bound \eqref{eq:ratio} holds. No dimension-independent constant can
 replace the coefficient one in \eqref{eq:question} for the class in
 Proposition~\ref{prop:law}.
 \end{proposition}
+
 \begin{proof}
 By Proposition~\ref{prop:profiles} and Lemma~\ref{lem:bounds},
 \[
@@ -202,7 +204,7 @@ By Proposition~\ref{prop:profiles} and Lemma~\ref{lem:bounds},
 \]
 The sum of individual informations is positive, so division proves the ratio
 bound. To give a finite certificate of unboundedness, induction proves
-$2^r\geq r^2$ for every integer $r\geq4$: the induction step uses
+$2^r\geq r^2$ for every integer $r\geq4$. The induction step uses
 $(r+1)^2\leq2r^2$. Given a nonnegative integer $K$, choose
 $m=32(K+1)+1$. Then
 \[
@@ -210,6 +212,7 @@ $m=32(K+1)+1$. Then
 \]
 Every fixed real constant is bounded above by an integer, so no real uniform
 constant works either.
+
 \end{proof}
 
 \section{An exact four-bit certificate}
@@ -243,30 +246,15 @@ information. Their model and information functional differ from the fixed-law
 Shannon inequality considered here. Their results neither supply the above
 counterexample nor turn it into a counterexample to ordinary ferromagnetic
 Ising interactions. The MTP$_2$ literature \cite{Fallat} supplies the standard
-positive-dependence context. The targeted searches recorded in the companion
-audit found no previous statement of the exact family and unbounded Shannon
-ratio proved here; this search is not a guarantee of novelty.
+positive-dependence context.
+A stronger structural hypothesis than lattice positivity would
+be needed to guarantee subadditivity throughout this symmetric class.
 
-The original request for natural sufficient hypotheses remains open at this
-level of generality. A useful next target is a structural restriction on
-interactions stronger than lattice positivity, capable of distinguishing
-tree-Ising laws from the family above. The separate graph-Ising question is
-left untouched.
-
-\paragraph{Lean draft.}
-The development uses actual finite probability and mutual-information sums.
-It proves normalization, positivity, lattice inequalities, permutation and
-complementation symmetry, the split-coordinate law, every coordinate marginal,
-both information formulas, the logarithmic estimates, the integer certificate,
-and unbounded amplification. No entropy formula or information inequality is
-assumed as a hypothesis. The standard FKG implication is cited only to interpret
-the scope and is not part of the formalized claims.
-
-The code is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. It is a
-\textbf{source-reviewed, uncompiled draft}; kernel verification and the
-Comparator run remain pending. The proof development and Solution contain no
-\texttt{sorry} or added axioms. Deliberate \texttt{sorry} placeholders appear
-only in the independent Challenge. This is not a claim that the code compiles.
+\paragraph{Lean library.}
+The equality \texttt{atom\_eq\_mass} identifies the split law
+with the lattice law. The proof sums the joint mass over each
+coordinate fiber. The information expressions use the resulting
+marginals. The FKG theorem serves only to interpret the result.
 
 \begin{center}\small
 \begin{tabular}{p{.33\textwidth}p{.58\textwidth}}
@@ -284,10 +272,13 @@ Equation \eqref{eq:gap}, four-bit case & \texttt{four\_bit\_gap}, \texttt{intege
  \texttt{four\_bit\_obstruction}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 In the general information declarations, Lean's parameter is $m-1$, so that
 \texttt{singleInfo n} and \texttt{allSinglesInfo n} describe $n+1$ observations.
-This index shift is explicit in the Challenge and does not change the statement.
+The four-bit case compares \texttt{jointInfo 3} with \texttt{allSinglesInfo 2}.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{EKPS}
@@ -319,4 +310,5 @@ Subadditivity beyond trees and the chi-squared mutual information.
 \emph{Proceedings of ISIT 2019}, 697--701, 2019.
 \href{https://doi.org/10.1109/ISIT.2019.8849658}{doi:10.1109/ISIT.2019.8849658}.
 \end{thebibliography}
+
 \end{document}

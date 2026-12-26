@@ -1,8 +1,13 @@
 version: v0.4
 project:
-  name: Recognizing flat split systems from orders, circuits and opposite taxa
-  description: Fixed-order parity tests, reduction from ABA-free recognition, the
-    graph class, and parameterized completion algorithms.
+  name: Recognizing flat split systems in polynomial time
+  description: A prefix displayed earlier in an allowable sequence has its exclusive entries first in the initial
+    order. Conversely, sorting each row to a prefix in descending lexicographic row order never undoes a swap
+    because such a step would require a Slash submatrix. Complement the block of rows containing the initial
+    taxon and rotate it to the end in the transpose. This gives an ABA-free order for the sides excluding that
+    taxon. The polynomial test accepts arbitrary finite systems of proper splits on a nonempty taxon set, including
+    incomplete systems. No taxon order, opposite pair or bound on missing splits is supplied. Each anchor requires
+    a cocomparability bigraph test on an explicit incidence matrix.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -16,10 +21,15 @@ classification:
   - 05B35
   - 68Q25
 sources:
-- title: Recognizing flat split systems from orders, circuits and opposite taxa
+- title: Recognizing flat split systems in polynomial time
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean proves the reduction from allowable sequences to anchored Slash-free matrices in both directions
+    and verifies the obstruction by a path to a reversed pair. The executable decision criterion uses the sufficient
+    direction of the published invertible-pair theorem as a hypothesis. The optional circuit and deficit criteria
+    use explicit assumptions on full extensions, orthogonality and connectivity. The paper gives the geometric
+    interpretation and running times.
 - title: Algorithms and Complexity in Phylogenetics, Moulton Section 3.6
   type: article
   relationship: background
@@ -40,93 +50,145 @@ sources:
   type: article
   relationship: background
   id: arxiv:1404.4486
+- title: Order distances and split systems
+  id: doi:10.1007/s11083-021-09579-y
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/s11083-021-09579-y
+  note: Allowable sequences.
+- title: Bipartite analogues of comparability and cocomparability graphs
+  id: doi:10.1137/19M1263789
+  type: article
+  relationship: background
+  location: https://doi.org/10.1137/19M1263789
+  note: Theorem 3.7, sufficiency of the absence of invertible pairs.
 related_formalizations: []
 status:
-  scope: Uncompiled draft on proper bipartitions, simple allowable sequences, opposite
-    taxa, fixed-order orientations, circuit elimination and full extensions.
-  sorry_count: 10
+  scope: Lean proves the reduction from allowable sequences to anchored Slash-free matrices in both directions
+    and verifies the obstruction by a path to a reversed pair. The executable decision criterion uses the sufficient
+    direction of the published invertible-pair theorem as a hypothesis. The optional circuit and deficit criteria
+    use explicit assumptions on full extensions, orthogonality and connectivity. The paper gives the geometric
+    interpretation and running times. The polynomial test accepts arbitrary finite systems of proper splits
+    on a nonempty taxon set, including incomplete systems. No taxon order, opposite pair or bound on missing
+    splits is supplied. Each anchor requires a cocomparability bigraph test on an explicit incidence matrix.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local workspace
+    prompting_notes: Recognizing flat split systems from orders, circuits and opposite taxa
   spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The Lean definition of flatness uses the published simple allowable-sequence
-    model. The geometric equivalence and signed-circuit equivalence have explicit
-    proof holes. Runtime analysis is given in the paper. Source and proof scripts
-    await compilation.
+  divergences: Lean proves the reduction from allowable sequences to anchored Slash-free matrices in both directions
+    and verifies the obstruction by a path to a reversed pair. The executable decision criterion uses the sufficient
+    direction of the published invertible-pair theorem as a hypothesis. The optional circuit and deficit criteria
+    use explicit assumptions on full extensions, orthogonality and connectivity. The paper gives the geometric
+    interpretation and running times. The polynomial test accepts arbitrary finite systems of proper splits
+    on a nonempty taxon set, including incomplete systems. No taxon order, opposite pair or bound on missing
+    splits is supplied. Each anchor requires a cocomparability bigraph test on an explicit incidence matrix.
 review:
-  status: not-reviewed
-  notes: Independent machine-assisted mathematical review of the signed-order, circuit
-    and graph arguments. No human peer review, compilation or kernel check.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: FlatRecognitionChallenge
+  status: lean-verified
   statements:
-  - source: Theorem 2, simultaneous complementation
-    lean: FlatRecognitionChallenge.simultaneous_flip
+  - lean: FlatRecognitionChallenge.simultaneous_flip
     module: FlatRecognition.Solution
-    status: draft
-  - source: Theorem 2, individual parity constraints
-    lean: FlatRecognitionChallenge.parity_equivalence
+    status: lean-verified
+    source: Theorem 5, fixed order and parity
+  - lean: FlatRecognitionChallenge.parity_equivalence
     module: FlatRecognition.Solution
-    status: draft
-  - source: Theorem 2, number of feasible side orientations
-    lean: FlatRecognitionChallenge.orientation_count
+    status: lean-verified
+    source: Theorem 5, fixed order and parity
+  - lean: FlatRecognitionChallenge.orientation_count
     module: FlatRecognition.Solution
-    status: draft
-  - source: Lemma 1, published geometry and common-coordinate reorientation
-    lean: FlatRecognitionChallenge.geometric_bridge
+    status: lean-verified
+    source: Theorem 5, fixed order and parity
+  - lean: FlatRecognitionChallenge.geometric_bridge
     module: FlatRecognition.Solution
-    status: draft
-  - source: Theorem 2, parity certificate for unrestricted flatness
-    lean: FlatRecognitionChallenge.order_certificate
+    status: lean-verified
+    source: Lemma 2, allowable sequences and unsigned orientations
+  - lean: FlatRecognitionChallenge.order_certificate
     module: FlatRecognition.Solution
-    status: draft
-  - source: Keszegh and Pálvölgyi Proposition 2.16
-    lean: FlatRecognitionChallenge.dual_free
+    status: lean-verified
+    source: Theorem 5, fixed order and parity
+  - lean: FlatRecognitionChallenge.dual_free
     module: FlatRecognition.Solution
-    status: draft
-  - source: Theorem 3, the sentinel construction yields nonempty splits
-    lean: FlatRecognitionChallenge.opposite_proper
+    status: lean-verified
+    source: Lemma 1, matrix orders and duality
+  - lean: FlatRecognitionChallenge.opposite_proper
     module: FlatRecognition.Solution
-    status: draft
-  - source: Theorem 3, ABA-free recognition equals flatness on opposite-pair inputs
-    lean: FlatRecognitionChallenge.opposite_characterization
+    status: lean-verified
+    source: Theorem 6, opposite taxa
+  - lean: FlatRecognitionChallenge.opposite_characterization
     module: FlatRecognition.Solution
-    status: draft
-  - source: Corollary 4, graph ABA-freeness equals separation by one permutation
-    lean: FlatRecognitionChallenge.graph_separation
+    status: lean-verified
+    source: Theorem 6, opposite taxa
+  - lean: FlatRecognitionChallenge.graph_separation
     module: FlatRecognition.Solution
-    status: draft
-  - source: Basavaraju et al. Theorem 3, graph separation characterization
-    lean: FlatRecognitionChallenge.separation_interval
+    status: lean-verified
+    source: Corollary 7, line graphs and cycle obstructions
+  - lean: FlatRecognitionChallenge.separation_interval
     module: FlatRecognition.Solution
-    status: draft
-  - source: Corollary 4, anchored graph recognition
-    lean: FlatRecognitionChallenge.anchored_graph
+    status: lean-verified
+    source: Corollary 7, line graphs and cycle obstructions
+  - lean: FlatRecognitionChallenge.anchored_graph
     module: FlatRecognition.Solution
-    status: draft
-  - source: Corollary 4, all cycles of length at least four are deletion-minimal
-    lean: FlatRecognitionChallenge.cycle_obstruction
+    status: lean-verified
+    source: Corollary 7, line graphs and cycle obstructions
+  - lean: FlatRecognitionChallenge.cycle_obstruction
     module: FlatRecognition.Solution
-    status: draft
-  - source: Theorem 5, unobserved local circuits and full signed elimination
-    lean: FlatRecognitionChallenge.radon_characterization
+    status: lean-verified
+    source: Corollary 7, line graphs and cycle obstructions
+  - lean: FlatRecognitionChallenge.radon_characterization
     module: FlatRecognition.Solution
-    status: draft
-  - source: Corollary 6, neighboring-tope completion tests
-    lean: FlatRecognitionChallenge.deficit_characterization
+    status: lean-verified
+    source: Theorem 8, circuit test with external tope laws for radon_characterization
+  - lean: FlatRecognitionChallenge.deficit_characterization
     module: FlatRecognition.Solution
-    status: draft
+    status: lean-verified
+    source: Corollary 9, neighboring topes with external completion and connectivity for deficit_characterization
+  - lean: FlatRecognitionChallenge.slash_characterization
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Lemma 1, matrix orders and duality
+  - lean: FlatRecognitionChallenge.normalize
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Theorem 3, choosing an anchor
+  - lean: FlatRecognitionChallenge.polynomial_reduction
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Theorem 3, choosing an anchor
+  - lean: FlatRecognitionChallenge.slash_obstruction
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Corollary 4, ordered pairs with sufficiency from Hell et al. for linked_test
+  - lean: FlatRecognitionChallenge.linked_test
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Corollary 4, ordered pairs with sufficiency from Hell et al. for linked_test
+  - lean: FlatRecognitionChallenge.circuit_test
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Theorem 8, circuit test with external tope laws for radon_characterization
+  - lean: FlatRecognitionChallenge.extend_path
+    module: FlatRecognition.Solution
+    status: lean-verified
+    source: Corollary 9, neighboring topes with external completion and connectivity for deficit_characterization

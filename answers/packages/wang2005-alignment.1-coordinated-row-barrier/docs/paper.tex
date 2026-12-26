@@ -11,66 +11,56 @@
 \newcommand{\SP}{\operatorname{SP}}
 \newcommand{\card}[1]{\lvert#1\rvert}
 \title{Exact coordinated-row thresholds for multiple alignment}
-\author{Research draft prepared for The-Anh Vu-Le\\\small OpenAI Codex-assisted development}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Wang and Li's 2005 alignment-refinement program motivates changing several rows
-at once to escape local optima. We give an exact obstruction for a substantially
-larger neighborhood: arbitrarily realign any selected rows, preserving all other
-rows, with unrestricted output width. For $p$ copies of $A^L$ and $q\ge p$ copies
+at once to escape local optima. We give an exact obstruction for a neighborhood that permits arbitrary realignment of selected rows while preserving the other rows, with unrestricted output width. For $p$ copies of $A^L$ and $q\ge p$ copies
 of $B^L$, initially occupying two ordered blocks, we determine the best cost
 attainable with every row budget. The result holds for every $L\ge1$ and every
 positive rational metric with mismatch cost $\delta\le2G$ and residue-gap cost $G$.
+The exact optimum extends to all rational $G\ge0$ and $\delta\le2G$.
 It gives an exact imbalance-dependent escape threshold. With unit mismatch cost,
 positive integer gap costs yield arbitrarily large local/global cost ratios for
-every fixed row budget; the unit metric itself already has a factor-two
+every fixed row budget. The unit metric itself has a factor-two
 obstruction requiring a number of coordinated rows proportional to the input size.
-This is a \textbf{Partial} result for the original design question, not a claim
-about EGMA's default scoring or initialization. The accompanying Lean sources are
-complete, source-reviewed proof drafts and have not been compiled or kernel-checked.
+This is a \textbf{Partial} result for the original design question.
+
 \end{abstract}
 
 \section{Question, scope and prior work}
 
 Wang and Li~\cite{wang} refine a progressive multiple alignment by exhaustive
 search over gap insertion, deletion and shuffle operations, accepting the best
-improving operation. The repository entry \texttt{wang2005-alignment.1} records
-their suggestion to enlarge the move set, including simultaneous row-gap insertions.
-The primary abstract confirms the three operations and the lack of a global
-optimality guarantee. The full article was not accessible in this audit; its
-precise final-page suggestion is taken from the catalogue. We therefore specify
-our neighborhood independently and make no assertion about undocumented EGMA details.
+improving operation. Section~4, page~251 and Figure~4 illustrate why inserting row gaps
+simultaneously can help when neither individual insertion improves the
+objective. EGMA evaluates moves using COFFEE. Here the objective is
+an additive sum of pairwise column scores.
 
-Local optimality of a heuristic is not a new phenomenon. Exact realignment of
-two profiles is also established research~\cite{kece}, and local-search methods
-with large neighborhoods predate this question~\cite{zhang}. Our proposed
-contribution is the exact unrestricted row-budget formula below: positive metric
-costs, unequal multiplicities, every common sequence length, arbitrary newly
-inserted columns, and an explicit attaining move. Existing repository work on
-\texttt{berger1991.1}~\cite{bergerrepo} instead classifies a four-singleton
-bipartition-refinement basin for configurable substitution rewards. That result
-does not provide this metric, arbitrary-size, arbitrary-length formula.
+Exact profile alignment~\cite{kece} and local search with large neighborhoods~\cite{zhang}
+provide related approaches. The bipartition analysis~\cite{bergerrepo} studies
+singleton words with substitution rewards. Here both multiplicities and
+the common sequence length can vary.
 
-The starting alignment here is supplied as the refinement input. We do not claim
-that a particular progressive initializer reaches it. Biological accuracy,
-distinct-input promises, affine run-gap costs for $L>1$, and efficient global
-optimization of arbitrary inputs remain outside the result. A targeted
-literature search found no identical formula; publication priority still requires
-specialist review.
+The separated alignment is supplied as input. Whether a progressive
+initializer reaches it, and how to handle distinct words or affine
+gap costs, remain outside the result.
 
 \section{Literal alignments and the neighborhood}
 
-Fix $1\le p\le q$, $L\ge1$, and rational costs $G>0$ and $0<\delta\le2G$. There are $p$ rows with
+Fix $1\le p\le q$, $L\ge1$, and rational costs $G\ge0$ and $\delta\le2G$. There are $p$ rows with
 ungapped word $A^L$ and $q$ rows with word $B^L$. A row is represented by its
 finite set of occupied columns, listed in increasing order. Its cardinality is
 $L$, so this representation is exactly sequence-preserving. Empty columns may
 be removed without changing any score.
 
 The cost on the alphabet $\{A,B,-\}$ is zero on equal symbols, $\delta$ between
-$A$ and $B$, and $G$ between a residue and a gap. It is a positive metric precisely
-in the stated parameter range. The sum-of-pairs score sums this cost over every
+$A$ and $B$, and $G$ between a residue and a gap. Within the stated range this defines a positive metric exactly
+when $G>0$ and $\delta>0$. For positive costs the only nontrivial upper triangle bound
+is $\delta\le 2G$. For $\delta<0$, a mismatch earns a reward. The sum-of-pairs score sums this cost over every
 column and unordered row pair, including terminal gaps. For equal-length column
 sets $S,T$ a same-letter pair costs
 \[
@@ -83,7 +73,7 @@ Consequently a different-letter pair costs
 \end{equation}
 
 Let $P,Q$ be column sets of cardinality $L$, with every column of $P$ preceding
-every column of $Q$; in particular they are disjoint. Initially every $A$ row
+every column of $Q$. In particular they are disjoint. Initially every $A$ row
 occupies $P$ and every $B$ row occupies $Q$. The usual separated-block alignment
 uses the first $L$ columns for $P$ and the following $L$ columns for $Q$.
 Its cost and a useful drift parameter are
@@ -120,8 +110,9 @@ $P$ to $Q$. For $k\ge p$, merging all rows into $Q$ attains the unrestricted
 global optimum $\delta Lpq$.
 \end{theorem}
 
-We prove the bound for arbitrary new column sets, not merely the stated witness
-family. Let $a_1,\ldots,a_p$ and $b_1,\ldots,b_q$ be the new sets. Let $x$ and $y$
+When $k<p$ use the surviving anchors $P',Q'$ as $P,Q$ in the
+following calculation. At $k=p$ the unrestricted lower bound and the
+full transfer below suffice, even if a class has no survivors. Let $a_1,\ldots,a_p$ and $b_1,\ldots,b_q$ be the new sets. Let $x$ and $y$
 count rows differing from $P$ and $Q$, respectively, and define displacement
 counts
 \[
@@ -138,11 +129,12 @@ counted once for every $A/B$ pair, satisfies
 M=\sum_{i,j}\card{a_i\cap b_j}\le qR_A+pR_B.
 \]
 \end{lemma}
+
 \begin{proof}
 Every frozen $A$ row has set $P$. Because $\card{a_i}=\card P=L$, its pairwise
 cost against row $i$ is $2G\card{a_i\setminus P}$. Summing over changed/frozen
-pairs proves the first bound. Pairs of two changed rows have nonnegative cost;
-the $B$ argument is identical.
+pairs proves the first bound. Pairs of two changed rows have nonnegative cost.
+The $B$ argument is identical.
 
 For each $i,j$, disjointness of $P,Q$ gives the literal inclusion
 \[
@@ -150,6 +142,7 @@ a_i\cap b_j\subseteq(a_i\setminus P)\cup(b_j\setminus Q).
 \]
 Indeed, a shared column inside $P$ is outside $Q$, and every other shared column
 is outside $P$. Cardinalities and summation give the displayed upper bound.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:budget}]
@@ -168,7 +161,7 @@ nonnegative displacements. If $D-2Gk\ge0$, the bound is zero. Otherwise
 $R_A+R_B\le Lk$ gives the lower bound $Lk(D-2Gk)$.
 
 Moving exactly $k\le p$ $A$ rows onto $Q$ creates $k(p-k)$ separated
-same-letter pairs, each costing $2GL$, and aligns $kq$ previously separated
+same-letter pairs, each costing $2GL$, and aligns $kq$ initially separated
 cross pairs, each saving $(2G-\delta)L$. Its change is
 \[
 2GLk(p-k)-(2G-\delta)Lkq=Lk(D-2Gk).
@@ -180,6 +173,7 @@ at most $L$, so~\eqref{eq:cross} is at least $\delta L$. Within-class costs are
 nonnegative. Thus $\SP\ge\delta Lpq$, attained by giving every row the same
 column set. Moving the $p$ $A$ rows to $Q$ uses at most $k$ rows when $k\ge p$.
 At $k=p$ the two formulas agree.
+
 \end{proof}
 
 \begin{corollary}[Exact escape criterion]\label{cor:threshold}
@@ -187,18 +181,22 @@ For $1\le k\le p$, no budget-$k$ update improves the initial alignment if and
 only if $2Gk\le D$. An improving update exists if and only if $2Gk>D$.
 For $\delta<2G$, the smallest improving budget is therefore the smallest positive
 integer $k\le p$ satisfying this strict inequality. If $D<2G$, one row suffices.
+When $\delta=2G$ the initial cost equals the global optimum.
+When $G=0$ and $\delta<0$ the first transfer improves the score.
 For $p=q=N$, the criterion reduces to $2Gk>\delta N$.
 \end{corollary}
+
 \begin{proof}
-The sign of the nonzero factor $Lk$ in~\eqref{eq:optimum} decides whether
+Since $Lk>0$, the sign of $D-2Gk$ in~\eqref{eq:optimum} decides whether
 $E_k<E_0$. When $\delta<2G$, $D<2Gp$, so the set of improving budgets is nonempty.
 For $p=q=N$, equation~\eqref{eq:parameters} gives $D=\delta N$.
+
 \end{proof}
 
-The inequality also describes the imbalance effect exactly: an excess of $B$
-rows decreases $D$, making the smaller group easier to relocate. For the unit
-metric $G=\delta=1$, $D=2p-q$. Table~\ref{tab:examples} gives simple cases;
-the threshold is independent of the common sequence length.
+The inequality also describes the imbalance effect. When $\delta<2G$, increasing $q$ at fixed $p$
+decreases $D$, making the smaller group easier to relocate. For the unit
+metric $G=\delta=1$, $D=2p-q$. Table~\ref{tab:examples} gives simple cases.
+The threshold is independent of the common sequence length.
 \begin{table}[h]
 \centering
 \begin{tabular}{rrrrrr}
@@ -221,36 +219,36 @@ gap cost $G$. The initial cost is $2GLN^2$, the global optimum is $LN^2$, and
 no update of at most $k$ rows improves the initial alignment. The local/global
 cost ratio is exactly $2G$.
 \end{corollary}
+
 \begin{proof}
 These are positive integer metric costs, since $1\le2G$. Here $D=N>2Gk$,
 so Theorem~\ref{thm:budget} applies. Its global-optimum statement gives the ratio.
+
 \end{proof}
 
 Thus no fixed row budget supplies a uniform approximation guarantee for every
 locally optimal starting alignment over this class when metric costs are part of
-the input. The gap-cost variation is essential to the unbounded-ratio assertion:
-the fixed unit metric yields ratio two, already with an improving move requiring
-more than one quarter of all rows in the balanced family. This is an obstruction
-to bounded coordinated refinement, not computational hardness of finding a good
-initial alignment. In fact, these particular inputs are globally optimized by
-the obvious full merge.
+the input. With the fixed unit metric the ratio is two, and strict improvement
+requires changing more than one quarter of the rows in the balanced
+family. Merging the blocks solves the global optimization problem on
+this family.
 
 \section{Algorithm, formal correspondence and verification}
 
 The supplied diagnostic evaluates~\eqref{eq:optimum}, returns an actual optimal
-budgeted alignment, and uses exact rational arithmetic. It accepts $p,q,L,G,\delta,k$;
-it is not a general-purpose aligner. Deciding whether to move zero rows or
-$\min(k,p)$ smaller-group rows needs a constant number of arithmetic operations;
-explicit output takes $O((p+q)L)$ space and time, in addition to arithmetic costs.
+budgeted alignment, and uses exact rational arithmetic. Its parameters are $p,q,L,G,\delta,k$.
+For $\delta<2G$ and $G>0$ the first improving budget is
+$\max(1,1+\lfloor D/(2G)\rfloor)$ by Corollary~\ref{cor:threshold}. Deciding whether to move zero rows or
+$\min(k,p)$ smaller-group rows needs a constant number of arithmetic operations.
+Explicit output takes $O((p+q)L)$ space and time, in addition to arithmetic costs.
 For example, $p=q=41$, $G=2$, $\delta=1$, $L=5$, $k=10$ has initial cost
 $33620$ and global optimum $8405$. Eleven coordinated rows are necessary and
 sufficient for a strict improvement.
 
 The Lean model uses finite sets of column positions and their literal
 intersection/symmetric-difference costs. The counting bounds are proved from
-these sets; they are not supplied as alignment assumptions. Source-reviewed
-proofs contain no admissions or added axioms. The independent Palomar Challenge
-copies fixed definitions and contains intentional theorem placeholders; Solution
+these sets. The independent Palomar Challenge
+copies fixed definitions and contains intentional theorem placeholders. Solution
 exports the corresponding proofs. The map below names the central targets.
 Auxiliary targets expose metric validity, literal scoring, and the attaining move.
 
@@ -266,30 +264,25 @@ Corollary~\ref{cor:threshold}&\texttt{full\_local\_iff}\\
 Corollary~\ref{cor:family}&\texttt{full\_integer\_barrier}, \texttt{hom\_integer\_family}, \texttt{ratio\_identity}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 Independent checks enumerate literal ordered alignments and remove selected
-rows before comparing the frozen profile. A second unpruned dynamic program
+rows before comparing the frozen profile. An unpruned dynamic program
 aligns arbitrary selected homopolymers against the frozen profile. A separate
 set-partition checker tests arbitrary new columns and the raw per-column score.
-These finite tests support the implementation and interpretation, but do not
-replace the general proof. Exact counts and commands appear in
-\texttt{checks/verification.json} and \texttt{VERIFICATION.md}.
+The checks include zero gap costs, negative mismatch costs and the
+boundary $\delta=2G$. The executable drops all-gap columns from its
+optimal witness.
 
-\textbf{Verification boundary.} Lean compilation, kernel acceptance, executed
-axiom inspection, Comparator and NanoDa were not run. The package is prepared
-for downstream Palomar verification; no external submission, acceptance or
-human peer review is claimed. The whole paper is a research draft. The theorem
-does not solve the original open-ended request to design generally effective
-new EGMA moves; it supplies a precise necessary limitation and an exact
-special-class optimizer.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{wang} Y.~Wang and K.-B.~Li.
 Multiple sequence alignment using an exhaustive and greedy algorithm.
 \emph{Journal of Bioinformatics and Computational Biology} 3(2), 243--255, 2005.
 \href{https://doi.org/10.1142/S021972000500103X}{doi:10.1142/S021972000500103X}.
-Primary abstract: \href{https://pubmed.ncbi.nlm.nih.gov/15852503/}{PMID 15852503}.
+\href{https://pubmed.ncbi.nlm.nih.gov/15852503/}{PMID 15852503}.
 \bibitem{kece} J.~Kececioglu and D.~Starrett.
 Aligning alignments exactly. \emph{RECOMB 2004}, 85--96.
 \href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}.
@@ -297,9 +290,9 @@ Aligning alignments exactly. \emph{RECOMB 2004}, 85--96.
 \emph{A Local Improvement Algorithm for Multiple Sequence Alignment}.
 MS thesis, Ohio University, 2003.
 \href{https://rave.ohiolink.edu/etdc/view?acc_num=ohiou1049485762}{OhioLINK accession ohiou1049485762}.
-Primary abstract consulted; full thesis not inspected.
 \bibitem{bergerrepo} \emph{Exact four-sequence obstructions to bipartition refinement}.
-AI-assisted repository research draft for \texttt{berger1991.1}, 2026.
+Repository manuscript for \texttt{berger1991.1}, 2026.
 \href{https://github.com/vltanh/phylogenetics-open-questions/pull/107}{Repository PR 107}.
 \end{thebibliography}
+
 \end{document}

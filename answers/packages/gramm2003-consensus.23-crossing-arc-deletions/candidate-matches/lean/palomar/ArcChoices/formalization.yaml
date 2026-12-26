@@ -1,0 +1,124 @@
+version: v0.4
+project:
+  name: Arc-preserving alignment by packing and charging viable matches
+  description: For normalized deletion budget K and target length L, let d be the minimum number of viable pairs
+    left unassigned when charging pairs to distinct incident positions. Two-sided arc-preserving alignment takes
+    O*(2.3146^((K+d)/2)) time even with shared arc endpoints. A packing into b singleton or conflicting-pair
+    blocks gives exponent b−L. If each viable component has a side of maximum degree two, this exponent is at
+    most K after a capacity check.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+sources:
+- title: Arc-preserving alignment by packing and charging viable matches
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the independent-set and vertex-cover equivalences, the clause count and threshold equivalence,
+    the packing from component choices, the numerical unary bound and the endpoint and block inequalities for
+    every feasible half-integral assignment. The prefix and suffix algorithm, the matching constructions, existence
+    of a half-integral optimum, software correspondence and the cited parameterized runtimes are paper arguments.
+- title: Solving longest common subsequence problems via a transformation to the maximum clique problem
+  type: article
+  relationship: background
+  id: doi:10.1016/j.cor.2020.105089
+- title: Almost 2-SAT is fixed-parameter tractable
+  type: article
+  relationship: background
+  id: doi:10.1016/j.jcss.2009.04.002
+- title: Faster parameterized algorithms using linear programming
+  type: article
+  relationship: background
+  id: doi:10.1145/2566616
+related_formalizations: []
+status:
+  scope: Lean proves the independent-set and vertex-cover equivalences, the clause count and threshold equivalence,
+    the packing from component choices, the numerical unary bound and the endpoint and block inequalities for
+    every feasible half-integral assignment. The prefix and suffix algorithm, the matching constructions, existence
+    of a half-integral optimum, software correspondence and the cited parameterized runtimes are paper arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Prove the independent-set, clause and vertex-cover reductions and bound the half-integral
+      objective by endpoint assignments and block counts.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the independent-set and vertex-cover equivalences, the clause count and threshold
+    equivalence, the packing from component choices, the numerical unary bound and the endpoint and block inequalities
+    for every feasible half-integral assignment. The prefix and suffix algorithm, the matching constructions,
+    existence of a half-integral optimum, software correspondence and the cited parameterized runtimes are paper
+    arguments. This gives single-exponential algorithms for two-sided crossing inputs under computable conditions
+    on viable matches. They apply even to annotations with shared endpoints. The companion paper settles Gramm’s
+    question for arbitrary matchings. The bound here for shared endpoints depends on the viable graph.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: ArcChoicesChallenge
+  statements:
+  - lean: ArcChoicesChallenge.viable_independent
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Section 1, ordinary viability and independent sets
+  - lean: ArcChoicesChallenge.block_deficit
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 1, exact deficit for conflict-free assignments
+  - lean: ArcChoicesChallenge.clause_reduction
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 1, equivalence at the clause threshold
+  - lean: ArcChoicesChallenge.component_budget
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Corollary 2, component size inequality
+  - lean: ArcChoicesChallenge.component_choice_packing
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Corollary 2, partition into disjoint stars
+  - lean: ArcChoicesChallenge.unary_deficit
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Section 2, arithmetic lower bound for the unary example
+  - lean: ArcChoicesChallenge.cover_decision
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 3, deletion feasibility and integral cover size
+  - lean: ArcChoicesChallenge.relaxation
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 3, fractional rejection criterion
+  - lean: ArcChoicesChallenge.packing_bound
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 3, fractional weight per packing
+  - lean: ArcChoicesChallenge.charge_bound
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 3, endpoint charge inequality
+  - lean: ArcChoicesChallenge.charge_exponent
+    module: ArcChoices.Solution
+    status: lean-verified
+    source: Theorem 3, excess over the target
+  status: lean-verified

@@ -1,8 +1,15 @@
 version: v0.4
 project:
-  name: Shortest common supersequence with bounded insertions per input
-  description: A bounded single-insertion search tree for common supersequences and
-    its no-instance certificates.
+  name: Supersequences, centers and medians at bounded edit distance
+  description: A simultaneous greedy embedding justifies branching on the first insertion. For centers, a group
+    far from the query can be erased at its shortest anchor cost. A movable cluster in a fixed segment can be
+    replaced by a power of the period word. Equality of the total untouched lengths permits reassembly, so a
+    bounded representative set suffices. For medians, an off-diagonal edge vote saves a unit precisely for a
+    satisfied edge. Padding and private symbols force every optimum to encode a vertex choice at each slot.
+    The insertion bound uses the largest individual insertion budget. The center bound allows arbitrary lengths
+    and unit insertions, deletions and substitutions. The median parameter is the maximum distance to any input
+    at an optimum. The hardness construction permits a growing alphabet and works with or without a radius bound
+    on decision witnesses.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -15,74 +22,160 @@ classification:
   - 68W40
   - 68R15
 sources:
-- title: Shortest common supersequence with bounded insertions per input
+- title: Supersequences, centers and medians at bounded edit distance
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
+  note: Lean proves the insertion search, the representative lemma, local cut calculations, alignment transport
+    from cut certificates, bounded center search and the clique reduction including the exact optimum radius.
+    The center sampling theorem assumes the availability of the cut certificates. Section 3 derives them and
+    bounds the profile data on paper. The time bounds and the parameterized hardness of Clique are external
+    to Lean.
 - title: Algorithms and Complexity in Phylogenetics, working group 4.1
   type: article
   relationship: background
   id: doi:10.4230/DagRep.9.10.134
-- title: An FPT-Algorithm for Longest Common Subsequence Parameterized by the Maximum
-    Number of Deletions
+- title: An FPT-Algorithm for Longest Common Subsequence Parameterized by the Maximum Number of Deletions
   type: article
   relationship: background
   id: doi:10.4230/LIPIcs.CPM.2022.6
+- title: Fixed-parameter tractability and completeness II
+  type: article
+  relationship: background
+  location: https://homepages.ecs.vuw.ac.nz/~downey/publications/2.pdf
+  note: Corollary 3.2 on Clique.
 related_formalizations: []
 status:
-  scope: Uncompiled formal definitions of the scan, decision search and its size.
-    Eight declarations state the manuscript results.
-  sorry_count: 7
+  scope: Lean proves the insertion search, the representative lemma, local cut calculations, alignment transport
+    from cut certificates, bounded center search and the clique reduction including the exact optimum radius.
+    The center sampling theorem assumes the availability of the cut certificates. Section 3 derives them and
+    bounds the profile data on paper. The time bounds and the parameterized hardness of Clique are external
+    to Lean. The insertion bound uses the largest individual insertion budget. The center bound allows arbitrary
+    lengths and unit insertions, deletions and substitutions. The median parameter is the maximum distance to
+    any input at an optimum. The hardness construction permits a growing alphabet and works with or without
+    a radius bound on decision witnesses.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
     models:
     - GPT-6
     framework: OpenAI Codex
-    tool_setup: Independent mathematical derivation, exhaustive binary word checks,
-      and static source validation.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Supersequences, centers and medians at bounded edit distance
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Words use natural-number symbol codes. Explicit loop operation counts
-    and the optimization corollary are paper arguments. The list implementation gives
-    the same search tree as the iterator-based reference solver.
+  divergences: Lean proves the insertion search, the representative lemma, local cut calculations, alignment
+    transport from cut certificates, bounded center search and the clique reduction including the exact optimum
+    radius. The center sampling theorem assumes the availability of the cut certificates. Section 3 derives
+    them and bounds the profile data on paper. The time bounds and the parameterized hardness of Clique are
+    external to Lean. The insertion bound uses the largest individual insertion budget. The center bound allows
+    arbitrary lengths and unit insertions, deletions and substitutions. The median parameter is the maximum
+    distance to any input at an optimum. The hardness construction permits a growing alphabet and works with
+    or without a radius bound on decision witnesses.
 review:
   status: agent-reviewed
-  notes: A second researcher independently derived the one-insertion branching rule
-    and confirmed the witness and budget arguments.
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: InsertionRadiusChallenge
+  status: lean-verified
   statements:
-  - source: Lemma 1, number of children
-    lean: InsertionRadiusChallenge.candidate_count
+  - lean: InsertionRadiusChallenge.candidate_count
     module: InsertionRadius.Solution
-    status: draft
-  - source: Lemma 1, single insertion
-    lean: InsertionRadiusChallenge.candidate_insertion
+    status: lean-verified
+    source: Lemma 1, scanning an uncovered input
+  - lean: InsertionRadiusChallenge.candidate_insertion
     module: InsertionRadius.Solution
-    status: draft
-  - source: Lemma 1, witness preservation
-    lean: InsertionRadiusChallenge.preserve_witness
+    status: lean-verified
+    source: Lemma 1, scanning an uncovered input
+  - lean: InsertionRadiusChallenge.preserve_witness
     module: InsertionRadius.Solution
-    status: draft
-  - source: Theorem 2, decision equivalence
-    lean: InsertionRadiusChallenge.decision
+    status: lean-verified
+    source: Lemma 1, scanning an uncovered input
+  - lean: InsertionRadiusChallenge.decision
     module: InsertionRadius.Solution
-    status: draft
-  - source: Theorem 2, witness returned
-    lean: InsertionRadiusChallenge.returned_witness
+    status: lean-verified
+    source: Theorem 2, insertion search
+  - lean: InsertionRadiusChallenge.returned_witness
     module: InsertionRadius.Solution
-    status: draft
-  - source: Theorem 2, search-tree size
-    lean: InsertionRadiusChallenge.node_bound
+    status: lean-verified
+    source: Theorem 2, insertion search
+  - lean: InsertionRadiusChallenge.node_bound
     module: InsertionRadius.Solution
-    status: draft
-  - source: Corollary 3, infeasible subfamily
-    lean: InsertionRadiusChallenge.small_obstruction
+    status: lean-verified
+    source: Theorem 2, insertion search
+  - lean: InsertionRadiusChallenge.small_obstruction
     module: InsertionRadius.Solution
-    status: draft
-  - source: Section 1, empty input
-    lean: InsertionRadiusChallenge.empty_feasible
+    status: lean-verified
+    source: Corollary 3, infeasible subfamily
+  - lean: InsertionRadiusChallenge.empty_feasible
     module: InsertionRadius.Solution
-    status: draft
+    status: lean-verified
+    source: Section 1, empty family
+  - lean: InsertionRadiusChallenge.representative
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 5, bounded representatives
+  - lean: InsertionRadiusChallenge.free_window
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 6, local cut calculations
+  - lean: InsertionRadiusChallenge.zero_displacement
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 6, local cut calculations
+  - lean: InsertionRadiusChallenge.period_cut
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 6, local cut calculations
+  - lean: InsertionRadiusChallenge.slide_cost
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 7, reassembly from the span decomposition
+  - lean: InsertionRadiusChallenge.transport_cost
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 7, reassembly from the span decomposition
+  - lean: InsertionRadiusChallenge.center_sample
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 4, subfamily bound assuming the cuts of Lemma 7
+  - lean: InsertionRadiusChallenge.sync_spec
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 4, bounded search on the retained strings
+  - lean: InsertionRadiusChallenge.center_decision
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 4, bounded search on the retained strings
+  - lean: InsertionRadiusChallenge.choice_price
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 9, price of a choice word
+  - lean: InsertionRadiusChallenge.force_code
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Lemma 10, forced length and codes
+  - lean: InsertionRadiusChallenge.median_reduction
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 8, Clique threshold, distinct rows and optimum radius
+  - lean: InsertionRadiusChallenge.median_radius
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 8, Clique threshold, distinct rows and optimum radius
+  - lean: InsertionRadiusChallenge.distinct_rows
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 8, Clique threshold, distinct rows and optimum radius
+  - lean: InsertionRadiusChallenge.exact_radius
+    module: InsertionRadius.Solution
+    status: lean-verified
+    source: Theorem 8, Clique threshold, distinct rows and optimum radius

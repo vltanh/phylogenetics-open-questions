@@ -8,7 +8,7 @@ import json
 import random
 from pathlib import Path
 
-from exact_bootstrap import responses, low_scale_moments
+from exact_bootstrap import responses, low_scale_moments, compatible_counts
 
 
 def compositions(n, k):
@@ -93,6 +93,30 @@ def main():
     assert bb[3] - aa[3] == F(1,1152)
     summary["positive_collision_certificates"] = 1
     assert all(x > 0 for x in a+b)
+    # Compare sorted partitions with a labeled composition oracle, including padded zeros.
+    for n in range(1, 13):
+        for a in range(1, n + 1):
+            for r in range(1, 6):
+                expected = {tuple(sorted(filter(bool, v), reverse=True))
+                            for v in compositions(n - a, r)}
+                got = list(compatible_counts(n, a, {}, r))
+                assert set(got) == expected and len(got) == len(expected)
+                for v in got:
+                    law = tuple(F(x, n) for x in (a, *v))
+                    curve, _ = responses(law, r + 1)
+                    data = {m: (x, x) for m, x in enumerate(curve, 1) if m != 2}
+                    assert list(compatible_counts(n, a, data, r)) == [v]
+                    summary["exact_grid_inversions"] += 1
+    partial = {3: (aa[2], aa[2])}
+    keep = set(compatible_counts(24, 12, partial, 3))
+    assert keep == {(5, 5, 2), (6, 3, 3)}
+    partial[4] = (aa[3], bb[3])
+    assert set(compatible_counts(24, 12, partial, 3)) == keep
+    partial[4] = (aa[3], aa[3])
+    assert set(compatible_counts(24, 12, partial, 3)) == {(5, 5, 2)}
+    assert not list(compatible_counts(39, 19, {1: ("0", "1/4")}, 4))
+    assert not list(compatible_counts(8, 7, {}, 0))
+    assert list(compatible_counts(8, 8, {5: (1, 1)}, 0)) == [()]
     # Polynomial size example, far beyond feasible word enumeration.
     big, work = responses((F(2,5),) + (F(1,50),)*30, 40)
     assert len(big) == 40 and all(0 <= x <= 1 for x in big)

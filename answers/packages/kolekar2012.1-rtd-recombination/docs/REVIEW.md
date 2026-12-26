@@ -1,26 +1,15 @@
-# Review and verification boundary
+# Verification
 
-## Mathematical and source review
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-An independent root agent checked the literal five-case window decomposition, all four occurrence/gap formulas under greedy non-overlapping matching, the fixed-separator fibre equivalence, and the arbitrary-`K` family. It strengthened the construction to a same-coordinate single crossover and checked the two differing nucleotide positions. It also verified the author's code convention independently.
+## Scope
 
-The review required the histograms to follow from literal substring matching, rather than introducing the desired formulas as assumptions. The source now follows that chain through `Windows`, `Occurrences`, `Greedy`, `Histograms`, `Fibre`, and `Witness`. No theorem assumes its own histogram correspondence.
+The fixed-separator characterization includes the empty list and needs K at least two. The aligned crossover works for every positive K with both raw parents available and only the query compressed. Lean proves the prefix and suffix moment recurrences for occurrence lists. Statistical calibration and algorithm cost are outside the proof. This rules out universal detection from global return-time summaries. The local scan supplies statistics without a calibrated recombination test.
 
-The general characterization fixes the separator length. The three-bag statement covers empty lists; the prose interpretation as first/last run lengths is restricted to nonempty lists. No factorial fibre-size theorem, generic ancestral-history impossibility, or statistical consistency claim is made.
+## Argument
 
-## Executed checks
+Literal windows determine raw starts. Greedy selection yields the quotient, residue and boundary terms. The positive returns for C and the two orientations of a mixed pair recover the run multisets. At the common cut the query takes different parental blocks, with explicit witnesses at positions 8K+1 and 4K. The randomized error bound follows from identical observations. The suffix argument restarts from the first admissible raw match, and prefix extension adds a gap only after a prior match.
 
-- Independent regex evaluation versus run formulas and full fibre predictions.
-- Independent full fragment regex recomputation versus suffix/predecessor moment scanning, including greedy phase resets.
-- Source copy and target-signature synchronization for 22 independent Palomar targets.
-- Official v0.4 metadata schema validation.
-- Manuscript PDF rendering and visual inspection.
-- Deterministic archive contents, source hashes and archive checksum verification.
+The [regular expression checks](../checks/verify.py) compute both fragment profiles independently at every candidate cut. A suffix can change the phase of greedy matching. For example, the word `AAA` in `AAAAAAA` starts at positions 0 and 3, while a scan from position 1 selects starts 1 and 4. The scan therefore stores summaries for every raw start.
 
-The exact finite counts are in `checks/verification.json`. The packaging receipt is in `checks/package-verification.json` after final packaging.
-
-## Not executed or not established
-
-Lean elaboration/compilation, kernel checking, axiom dependency audits, Comparator, NanoDa, Palomar submission/acceptance, independent human review, exhaustive publication-priority verification, formal refinement of the Python code, machine-cost proofs, statistical false-positive calibration, and biological benchmarks were not performed. The Lean scripts can contain elaboration defects even though their mathematical arguments and declared source correspondence were reviewed.
-
-This is a **Partial** answer to the catalogue question and a **claimed mathematical draft** within its stated hypotheses, not a certified final theorem release.
+The sparse representation omits empty histograms. A missing word and a word accepted only once both have zero returns. Empty lists of A-runs represent a single C-run.

@@ -1,0 +1,229 @@
+version: v0.4
+project:
+  name: Approximating sum-of-pairs alignment at small average edit distance
+  description: For a fixed rational symbol and gap metric let $D$ be the sum of minimum pair costs divided by
+    the square of the row count, and $N$ the input size. At every fixed precision $\varepsilon>0$ a deterministic
+    $(1+\varepsilon)$ approximation takes $2^{O_\varepsilon((D+1)\log(D+2))}N^{O(1)}$ time. This gives a PTAS
+    when $(D+1)\log(D+2)=O(\log(N+2))$. A separate additive bound uses representative words.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W25
+  - 68R15
+  - 92D20
+sources:
+- title: Approximating sum-of-pairs alignment at small average edit distance
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean verifies the displacement and periodicity lemmas, preservation of a word by moving a clean period,
+    copy and reassembly estimates, deficit potential, marginal score identities and final approximation bound.
+    The manuscript constructs the alignment and sparse candidate set, supplies the guessing and budget algorithms,
+    derives the hypotheses of the estimates and proves the running time.
+- title: The complexity of multiple sequence alignment with SP-score that is a metric
+  type: article
+  relationship: background
+  location: https://doi.org/10.1016/S0304-3975(99)00324-2
+- title: Efficient methods for multiple sequence alignment with guaranteed error bounds
+  type: article
+  relationship: background
+  location: https://doi.org/10.1007/BF02460299
+related_formalizations: []
+status:
+  scope: Lean verifies the displacement and periodicity lemmas, preservation of a word by moving a clean period,
+    copy and reassembly estimates, deficit potential, marginal score identities and final approximation bound.
+    The manuscript constructs the alignment and sparse candidate set, supplies the guessing and budget algorithms,
+    derives the hypotheses of the estimates and proves the running time.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the anchor positions, periodicity argument, deficit estimate and pair cost bounds for
+      a fixed metric.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean verifies the displacement and periodicity lemmas, preservation of a word by moving a clean
+    period, copy and reassembly estimates, deficit potential, marginal score identities and final approximation
+    bound. The manuscript constructs the alignment and sparse candidate set, supplies the guessing and budget
+    algorithms, derives the hypotheses of the estimates and proves the running time.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: SparseSPChallenge.reset
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, return to the reference position
+  - lean: SparseSPChallenge.transfer
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, extending a period to the left
+  - lean: SparseSPChallenge.extend_end
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, extending a period to the right
+  - lean: SparseSPChallenge.slide
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, adjacent shortest periods
+  - lean: SparseSPChallenge.run_period
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, period across a sequence of windows
+  - lean: SparseSPChallenge.pack
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, moving a clean chunk
+  - lean: SparseSPChallenge.bounds
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Section 5, bounds on symbol rewards
+  - lean: SparseSPChallenge.identity
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Section 5, ordered pair bill
+  - lean: SparseSPChallenge.ignore_base
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, base entries have zero reward
+  - lean: SparseSPChallenge.volume
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, nonbase mass
+  - lean: SparseSPChallenge.private_cost
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, rare insertion column
+  - lean: SparseSPChallenge.product_gap
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, loss for one pair of symbols
+  - lean: SparseSPChallenge.sum_pair
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, summing the entry bound
+  - lean: SparseSPChallenge.lose
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, loss in one retained column
+  - lean: SparseSPChallenge.mixture
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Section 5, expansion by rows
+  - lean: SparseSPChallenge.remove_self
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Section 5, independent draws of a row
+  - lean: SparseSPChallenge.increment
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 4, change of one squared deficit
+  - lean: SparseSPChallenge.potential
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 4, aggregate potential
+  - lean: SparseSPChallenge.target
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 4, frequency target after averaging
+  - lean: SparseSPChallenge.round_one
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Theorem 1, conditional expectation for one row
+  - lean: SparseSPChallenge.shared
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, cross cost through the anchor
+  - lean: SparseSPChallenge.copies
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, choosing a common copy
+  - lean: SparseSPChallenge.block
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, price of one interior
+  - lean: SparseSPChallenge.reassemble
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, summing the changes
+  - lean: SparseSPChallenge.normalize
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, score and anchor sum
+  - lean: SparseSPChallenge.markers
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, a clean marker
+  - lean: SparseSPChallenge.locations
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, union of dirty steps
+  - lean: SparseSPChallenge.drop
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, discarded rewards
+  - lean: SparseSPChallenge.compare
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 5, retained rewards
+  - lean: SparseSPChallenge.scheme
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Theorem 1, approximation from the score estimates
+  - lean: SparseSPChallenge.quantize
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Section 5, target and fit errors
+  - lean: SparseSPChallenge.entries
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 3, total target units
+  - lean: SparseSPChallenge.row_cover
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Corollary 6, representative certificate
+  - lean: SparseSPChallenge.star
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Section 2, cost to the chosen anchor
+  - lean: SparseSPChallenge.gap_period
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, unmarked interval
+  - lean: SparseSPChallenge.slice
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, periodic row substring
+  - lean: SparseSPChallenge.band
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, displacement at a cut
+  - lean: SparseSPChallenge.positions
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, margins for dirty chunks
+  - lean: SparseSPChallenge.outliers
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 2, exceptional rows
+  - lean: SparseSPChallenge.guess
+    module: SparseSP.Solution
+    status: lean-verified
+    source: Lemma 3, target budget in terms of pair cost

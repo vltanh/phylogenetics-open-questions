@@ -1,10 +1,6 @@
 import EvenFive.Extremizers
 
-/-!
-Finite E5 extremality at every host size. This is a source-reviewed Lean draft,
-not an elaborated or kernel-checked proof. All parent/child comparisons are
-made on the primitive RTree datatype, without an assumed optimality axiom.
--/
+/-! Energy comparison at arbitrary host size for the five-leaf pattern. -/
 namespace EvenFive
 open RTree
 
@@ -14,7 +10,7 @@ def IsEven : RTree → Prop
   | .node l r =>
       (leaves l ≤ leaves r+1 ∧ leaves r ≤ leaves l+1) ∧ IsEven l ∧ IsEven r
 
-/-- All five-leaf extremizers: only four-leaf terminal trees are free. -/
+/-- An optimal host splits evenly at every node with at least five leaves. -/
 def BalancedFromFive : RTree → Prop
   | .leaf => True
   | .node l r =>

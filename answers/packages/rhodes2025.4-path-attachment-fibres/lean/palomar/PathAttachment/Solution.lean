@@ -1,8 +1,4 @@
-module
-
-public import PathAttachment.Main
-
-@[expose] public section
+import PathAttachment.Main
 
 noncomputable section
 
@@ -102,7 +98,7 @@ theorem refined_same_profile {ι : Type*} [Fintype ι] [DecidableEq ι]
   exact @PathAttachment.refined_same_profile ι _ _ n t c A hA i m hm
 
 theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
-    let R := uniformRun L (by omega)
+    let R := uniformRun L (Nat.lt_of_lt_of_le (Nat.succ_pos 1) hL)
     Valid (L - 1) (coverAtom (uniformMass L) R.edges) ∧
     weight (coverAtom (uniformMass L) R.edges) = 1 ∧
     (∀ j, mass (coverAtom (uniformMass L) R.edges) j = uniformMass L j) ∧
@@ -113,7 +109,7 @@ theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
   exact @PathAttachment.uniform_minimum_sites L hL
 
 theorem arbitrarily_large_site_minimum (r : ℕ) :
-    (uniformRun (2 * r + 2) (by omega)).cost = r + 1 := by
+    (uniformRun (2 * r + 2) (Nat.succ_pos (2 * r + 1))).cost = r + 1 := by
   exact @PathAttachment.arbitrarily_large_site_minimum r
 
 theorem binary_degree_count {V : Type*} [Fintype V]

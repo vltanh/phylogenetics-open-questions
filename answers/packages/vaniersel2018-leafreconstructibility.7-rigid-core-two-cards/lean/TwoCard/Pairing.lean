@@ -1,9 +1,7 @@
 import Mathlib
 
-/-! Literal pairing surgery.  A regular leaf-parent splice is equivalent
-to a core pairing with disjoint oriented marked edges.  All inverse maps
-are constructed here; no supplied fibre sizes or inverse laws are used.
-Source-reviewed draft, not compiled or kernel-checked. -/
+/-! A regular leaf-parent splice is equivalent to a core pairing with
+disjoint oriented marked edges. Pairing surgery gives the inverse maps. -/
 
 namespace TwoCard
 
@@ -51,7 +49,7 @@ instance {S : Type*} [Finite S] : Finite (Pairing S) :=
 
 def Pairing.transport {S T : Type*} (P : Pairing S) (e : S≃T) : Pairing T where
   mate t := e (P.mate (e.symm t))
-  involutive t := by simp only [Equiv.symm_apply_apply,P.involutive,Equiv.apply_symm_apply]
+  involutive t := by simp only [Equiv.symm_apply_apply,P.involutive _,Equiv.apply_symm_apply]
   noFixed t := by
     intro h
     apply P.noFixed (e.symm t)
@@ -165,19 +163,22 @@ theorem core_partner (c : Core) (hn : ¬∃ t, R.endpoint t=c) :
     fin_cases k
     · exact False.elim (hn ⟨(i,false),((R.mate_outer_iff c (i,false)).mp hm).symm⟩)
     · exact False.elim (hn ⟨(i,true),((R.mate_outer_iff c (i,true)).mp hm).symm⟩)
-    · have h := congrArg R.pairing.mate hm
+    · change R.pairing.mate (.inl c) = .inr (i, 2) at hm
+      have h := congrArg R.pairing.mate hm
       rw [R.pairing.involutive,R.pendant] at h
-      exact Sum.noConfusion h
-    · have h := congrArg R.pairing.mate hm
+      cases h
+    · change R.pairing.mate (.inl c) = .inr (i, 3) at hm
+      have h := congrArg R.pairing.mate hm
       rw [R.pairing.involutive,R.pendant_back] at h
-      exact Sum.noConfusion h
+      cases h
 
 theorem core_partner_unmarked {c d : Core}
     (hm : R.pairing.mate (.inl c)=.inl d) : ¬∃ t, R.endpoint t=d := by
   rintro ⟨t,ht⟩
   have h := congrArg R.pairing.mate hm
   rw [R.pairing.involutive,← ht,R.core_endpoint] at h
-  exact Sum.noConfusion h
+  unfold outer at h
+  cases h
 
 noncomputable def reduceMate (c : Core) : Core := by
   classical
@@ -196,7 +197,7 @@ theorem reduceMate_endpoint (t : Label×Bool) :
 theorem reduceMate_unmarked {c d : Core} (hn : ¬∃ t, R.endpoint t=c)
     (hm : R.pairing.mate (.inl c)=.inl d) : R.reduceMate c=d := by
   classical
-  rw [reduceMate,dif_neg hn]
+  rw [reduceMate,dite_eq_right hn]
   exact Sum.inl.inj ((Classical.choose_spec (R.core_partner c hn)).symm.trans hm)
 
 noncomputable def reduce : MarkedPairing Core Label where
@@ -226,7 +227,7 @@ noncomputable def reduce : MarkedPairing Core Label where
   ends := R.endpoints
   paired i := by
     change R.reduceMate (R.endpoint (i,false))=R.endpoint (i,true)
-    simpa only [flip] using R.reduceMate_endpoint (i,false)
+    exact R.reduceMate_endpoint (i,false)
 
 end RegularSplice
 
@@ -264,7 +265,7 @@ noncomputable def spliceMate : Core⊕(Label×Fin 4) → Core⊕(Label×Fin 4) :
 theorem spliceMate_core_endpoint (t : Label×Bool) :
     M.spliceMate (.inl (M.ends t))=outer t := by
   classical
-  unfold spliceMate
+  simp only [spliceMate]
   split_ifs with h
   · have ht : Classical.choose h=t := M.ends.injective (Classical.choose_spec h)
     rw [ht]
@@ -273,7 +274,7 @@ theorem spliceMate_core_endpoint (t : Label×Bool) :
 theorem spliceMate_core_unmarked {c : Core} (hn : ¬∃ t, M.ends t=c) :
     M.spliceMate (.inl c)=.inl (M.pairing.mate c) := by
   classical
-  simp only [spliceMate,dif_neg hn]
+  simp only [spliceMate,dite_eq_right hn]
 
 theorem spliceMate_outer (t : Label×Bool) :
     M.spliceMate (outer t)=.inl (M.ends t) := by
@@ -305,8 +306,10 @@ noncomputable def splice : RegularSplice Core Label where
             rw [M.spliceMate_outer,M.spliceMate_core_endpoint]
           · change M.spliceMate (M.spliceMate (outer (i,true)))=outer (i,true)
             rw [M.spliceMate_outer,M.spliceMate_core_endpoint]
-          · rw [M.spliceMate_two,M.spliceMate_three]
-          · rw [M.spliceMate_three,M.spliceMate_two]
+          · change M.spliceMate (M.spliceMate (.inr (i, 2))) = .inr (i, 2)
+            rw [M.spliceMate_two,M.spliceMate_three]
+          · change M.spliceMate (M.spliceMate (.inr (i, 3))) = .inr (i, 3)
+            rw [M.spliceMate_three,M.spliceMate_two]
       noFixed := by
         intro s hs
         cases s with
@@ -314,7 +317,8 @@ noncomputable def splice : RegularSplice Core Label where
           by_cases h : ∃ t, M.ends t=c
           · obtain ⟨t,rfl⟩ := h
             rw [M.spliceMate_core_endpoint] at hs
-            exact Sum.noConfusion hs
+            unfold outer at hs
+            cases hs
           · rw [M.spliceMate_core_unmarked h] at hs
             exact M.pairing.noFixed c (Sum.inl.inj hs)
         | inr p =>

@@ -121,91 +121,164 @@ def fullTest {α : Type} [Fintype α] [DecidableEq α] (s : Finset (Finset α)) 
   s.card = 2 * (Fintype.card α).choose 2 + 2 ∧ ∀ q : Finset α, q.card = 4 →
     (s.image (fun a => a ∩ q)).card = 14
 
+
+abbrev Node (ι α : Type) := (ι × ι) ⊕ (α × α)
+
+def opposite {ι α : Type} : Node ι α → Node ι α
+  | .inl u => .inl u.swap
+  | .inr v => .inr v.swap
+
+def link {ι α : Type} (M : Matrix ι α) : Node ι α → Node ι α → Prop
+  | .inl (i,j), .inr (x,y) =>
+    M i x = true ∧ M j y = true ∧ M i y = false ∧ M j x = false
+  | _, _ => False
+
+def unobstructed {ι α : Type} (M : Matrix ι α) :=
+  ∀ p, p ≠ opposite p → ¬ Relation.EqvGen (link M) p (opposite p)
+
+def complementClosed {α : Type} [Fintype α] [DecidableEq α] (T : Finset (Finset α)) :=
+  ∀ a ∈ T, Finset.univ \ a ∈ T
+
+def completeFamily {α : Type} [Fintype α] [DecidableEq α] (T : Finset (Finset α)) :=
+  fullTest T ∧ complementClosed T ∧ ∅ ∈ T
+
+def uniformCircuits {α : Type} [DecidableEq α] (S : Finset (Circuit α)) :=
+  (∀ c ∈ S, (scope c).card = 4 ∧ c.swap ∈ S ∧ Disjoint c.1 c.2 ∧
+    c.1.Nonempty ∧ c.2.Nonempty) ∧
+  (∀ q : Finset α, q.card = 4 → ∃ c ∈ S, scope c = q ∧
+      ∀ d ∈ S, scope d = q → d = c ∨ d = c.swap) ∧ elimination S
+
+def orthogonal {α : Type} (S : Finset (Circuit α)) (f : α → Bool) :=
+  ∀ c ∈ S, ¬agrees f c ∧ ¬agrees f c.swap
+
+def fullFaces {α : Type} [Fintype α] [DecidableEq α]
+    (S : Finset (Circuit α)) (T : Finset (Finset α)) :=
+  ∀ f : α → Bool, Finset.univ.filter (fun x => f x = true) ∈ T ↔ orthogonal S f
+
+def wallConnected {α : Type} [Fintype α] [DecidableEq α] (T : Finset (Finset α)) :=
+  ∀ U ⊂ T, U.Nonempty → ∃ a ∈ U, ∃ x : α, ∃ b ∈ T, b ∉ U ∧
+    b = if x ∈ a then a.erase x else insert x a
+
+def completionLaw (ι α : Type) [Fintype α] [Fintype ι] [DecidableEq α] :=
+  ∀ N : Matrix ι α, proper N → 4 ≤ Fintype.card α →
+    (Flat N ↔ ∃ T, completeFamily T ∧ fullSigns N ⊆ T)
+
+def circuitLaw (α : Type) [Fintype α] [DecidableEq α] :=
+  (∀ T : Finset (Finset α), completeFamily T → ∃ S, uniformCircuits S ∧ fullFaces S T) ∧
+  (∀ S : Finset (Circuit α), uniformCircuits S → ∃ T, completeFamily T ∧ fullFaces S T)
+
+def wallLaw (α : Type) [Fintype α] [DecidableEq α] :=
+  ∀ T : Finset (Finset α), completeFamily T → wallConnected T
+
+def Diff {α : Type} (u v : α → Bool) (x : α) := u x = true ∧ v x = false
+
+def Front {α : Type} (w : List α) (u v : α → Bool) :=
+  w.Pairwise fun x y => Diff v u x → Diff u v y → False
+
+def Lined {ι α : Type} (M : Matrix ι α) (r : List ι) (w : List α) :=
+  r.Pairwise fun i j => Front w (M i) (M j)
+
+def SlashFree {ι α : Type} (M : Matrix ι α) := ∃ r w, isOrder r ∧ isOrder w ∧ Lined M r w
+
+def atTaxon {ι α : Type} (M : Matrix ι α) (a : α) := orient M (fun i => M i a)
+
 end FlatRecognition
 -- END SHARED DEFINITIONS
 
 namespace FlatRecognitionChallenge
 open FlatRecognition
 
-/-- Theorem 2, simultaneous complementation. -/
 theorem simultaneous_flip {α : Type} (w : List α) (u v : α → Bool) :
     pairOK w (fun x => !(u x)) (fun x => !(v x)) ↔ pairOK w u v := by
   sorry
 
-/-- Theorem 2, individual parity constraints. -/
 theorem parity_equivalence {ι α : Type} (M : Matrix ι α) (w : List α) (s : ι → Bool) :
     freeAt (orient M s) w ↔ ∀ i j, allowedParity M w i j (xor (s i) (s j)) := by
   sorry
 
-/-- Theorem 2, number of feasible side orientations. -/
 theorem orientation_count {ι α : Type} [Fintype ι] (M : Matrix ι α) (w : List α)
     (feasible : ∃ s, freeAt (orient M s) w) :
     Nat.card {s : ι → Bool // freeAt (orient M s) w} = 2^(componentCount M w) := by
   sorry
 
-/-- Lemma 1, published geometry and common-coordinate reorientation. -/
 theorem geometric_bridge {ι α : Type} [Fintype ι] [Fintype α]
     (M : Matrix ι α) (h : proper M) :
     Flat M ↔ ∃ s, unsignedFree (orient M s) := by
   sorry
 
-/-- Theorem 2, parity certificate for unrestricted flatness. -/
 theorem order_certificate {ι α : Type} [Fintype ι] [Fintype α]
     (M : Matrix ι α) (h : proper M) :
     Flat M ↔ ∃ w, isOrder w ∧ ∃ s : ι → Bool,
       ∀ i j, allowedParity M w i j (xor (s i) (s j)) := by
   sorry
 
-/-- Keszegh and Pálvölgyi Proposition 2.16. -/
 theorem dual_free {ι α : Type} [Fintype ι] [Fintype α] (M : Matrix ι α) :
     unsignedFree M ↔ unsignedFree (transpose M) := by
   sorry
 
-/-- Theorem 3, the sentinel construction yields nonempty splits. -/
 theorem opposite_proper {ι α : Type} (M : Matrix ι α) : proper (oppositeTaxa M) := by
   sorry
 
-/-- Theorem 3, ABA-free recognition equals flatness on opposite-pair inputs. -/
 theorem opposite_characterization {ι α : Type} [Fintype ι] [Fintype α]
     (M : Matrix ι α) : Flat (oppositeTaxa M) ↔ unsignedFree M := by
   sorry
 
-/-- Corollary 4, graph ABA-freeness equals separation by one permutation. -/
 theorem graph_separation {ι α : Type} [Fintype ι] [Fintype α]
     (M : Matrix ι α) (two : onlyPairs M) (simple : simpleRows M) :
     unsignedFree M ↔ separated M := by
   sorry
 
-/-- Basavaraju et al. Theorem 3, graph separation characterization. -/
 theorem separation_interval {ι α : Type} [Fintype ι] [Fintype α]
     (M : Matrix ι α) (two : onlyPairs M) (simple : simpleRows M) :
     separated M ↔ intervalLineGraph M := by
   sorry
 
-/-- Corollary 4, anchored graph recognition. -/
 theorem anchored_graph {ι α : Type} [Fintype ι] [Fintype α]
     (M : Matrix ι α) (two : onlyPairs M) (simple : simpleRows M) :
     Flat (oppositeTaxa M) ↔ intervalLineGraph M := by
   sorry
 
-/-- Corollary 4, all cycles of length at least four are deletion-minimal. -/
 theorem cycle_obstruction (k : ℕ) (large : 4 ≤ k) :
     ¬ Flat (oppositeTaxa (cycleIncidence k)) ∧
     ∀ e, Flat (oppositeTaxa (removeEdge (cycleIncidence k) e)) := by
   sorry
 
-/-- Theorem 5, unobserved local circuits and full signed elimination. -/
 theorem radon_characterization {ι α : Type} [Fintype ι] [Fintype α] [DecidableEq α]
-    (M : Matrix ι α) (h : proper M) (large : 4 ≤ Fintype.card α) :
+    (M : Matrix ι α) (h : proper M) (large : 4 ≤ Fintype.card α)
+    (flatLaw : completionLaw ι α) (rankLaw : circuitLaw α) :
     Flat M ↔ ∃ S, circuitWitness M S := by
   sorry
 
-/-- Corollary 6, neighboring-tope completion tests. -/
 theorem deficit_characterization {ι α : Type} [Fintype ι] [Fintype α] [DecidableEq α]
-    (M : Matrix ι α) (h : proper M) (large : 4 ≤ Fintype.card α) :
+    (M : Matrix ι α) (h : proper M) (large : 4 ≤ Fintype.card α)
+    (flatLaw : completionLaw ι α) (walls : wallLaw α) :
     let topes := fullSigns M
     let d := (Fintype.card α).choose 2 - (topes.card-2)/2
     Flat M ↔ ∃ S, addTopes d topes S ∧ fullTest S := by
   sorry
+
+theorem slash_characterization {ι α : Type} [Fintype ι] (M : Matrix ι α) :
+    unsignedFree M ↔ SlashFree M := by sorry
+
+theorem normalize {ι α : Type} [Fintype ι] [Fintype α] [Nonempty α] (M : Matrix ι α) :
+    (∃ s, unsignedFree (orient M s)) ↔ ∃ a, SlashFree (atTaxon M a) := by sorry
+
+theorem polynomial_reduction {ι α : Type} [Fintype ι] [Fintype α] [Nonempty α]
+    (M : Matrix ι α) (h : proper M) : Flat M ↔ ∃ a, SlashFree (atTaxon M a) := by sorry
+
+theorem slash_obstruction {ι α : Type} (M : Matrix ι α) (h : SlashFree M) : unobstructed M := by sorry
+
+theorem linked_test {ι α : Type} [Fintype ι] [Fintype α] [Nonempty α]
+    (M : Matrix ι α) (h : proper M)
+    (hh : ∀ N : Matrix ι α, unobstructed N → SlashFree N) :
+    Flat M ↔ ∃ a, unobstructed (atTaxon M a) := by sorry
+
+theorem circuit_test {ι α : Type} [DecidableEq α] (M : Matrix ι α) (S : Finset (Circuit α)) :
+    circuitWitness M S ↔ uniformCircuits S ∧ ∀ i, orthogonal S (M i) := by sorry
+
+theorem extend_path {α : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    {T U : Finset (Finset α)} (c : complementClosed T) (conn : wallConnected T)
+    (seed : ∅ ∈ U) (sub : U ⊆ T) (cl : complementClosed U) :
+    ∃ d, T.card = U.card + 2*d ∧ addTopes d U T := by sorry
 
 end FlatRecognitionChallenge

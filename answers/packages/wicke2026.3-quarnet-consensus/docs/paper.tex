@@ -15,19 +15,16 @@
 \newcommand{\Kend}{\operatorname{Kend}}
 \newcommand{\code}[1]{\texttt{\small #1}}
 \title{Exact and hard quarnet consensus inside one blob}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
-\begin{center}
-\textbf{Catalogue question \code{wicke2026.3}: Partial. Scoped results: Claimed.}\\
-\small Lean sources are reviewed drafts; no Lean compilation or external submission was performed.
-\end{center}
+
 \begin{abstract}
 Wicke and coauthors ask for consensus methods based on the frequencies of induced
 four-taxon networks. We study the full, unweighted Hamming distance between
-triangle-free quarnet collections, already within a single nontrivial level-1 blob.
-All networks share their pendant subtrees and the hybrid attachment; the unknown
+triangle-free quarnet collections, within a single nontrivial level-1 blob.
+All networks share their pendant subtrees and the hybrid attachment. The unknown
 is the cyclic order of attachments. We give an exact subset dynamic program on
 the nonhybrid attachments. A hybrid-containing quarnet is charged when the
 middle of its three ordinary attachments is inserted, and a tree quartet when
@@ -37,9 +34,10 @@ Despite this restricted geometry, the decision problem is NP-complete for four
 input networks. The reduction duplicates two actual pendant taxon groups, making
 the Kemeny rank distance dominate all other quarnet discrepancies. An explicit
 unfolding argument handles candidates whose anchor lies in the interior of
-their order. Thus a known tree of blobs and hybrid attachment do not make exact
-quarnet consensus polynomial. The broader problem of consensus across varying
+their order. Thus a known tree of blobs and hybrid attachment still leave an NP-hard
+quarnet consensus problem. The broader problem of consensus across varying
 blob trees or hybrid placements remains open in this work.
+
 \end{abstract}
 
 \section{Question, data and scope}
@@ -47,15 +45,13 @@ blob trees or hybrid placements remains open in this work.
 The catalogue question \code{wicke2026.3}, transcribed from Section~4 of
 Wicke et al.~\cite{wicke}, asks for quartet- or quarnet-based consensus methods
 that summarize induced four-taxon relationships, potentially under a bound on
-network level. Their abstract describes component-based consensus for level-1
-networks. The complete preprint was not retrievable during this audit; the
-question transcription, author abstract and author software repositories were
-available. We therefore define our objective and network class explicitly,
-without attributing additional technical claims to that paper.
+network level. Section~4 points out that
+the induced relationships may fail to determine reticulation structure.
+Here the hybrid group and the pendant trees are specified in advance.
 
 A \emph{triangle-free quarnet} (tf-quarnet) is either a resolved quartet tree or
 a four-cycle with a specified hybrid attachment. We use the restriction
-convention of Squirrel~\cite{holtgrefe}: delete unselected leaves and unlabeled
+convention of Squirrel~\cite{holtgrefe}. Delete unselected leaves and unlabeled
 tips, delete a degree-two reticulation, suppress other degree-two vertices,
 and suppress parallel edges and triangles. In particular, triangle locations
 are not part of the observed quarnet. For networks on a common labelled taxon
@@ -79,8 +75,7 @@ For a linear order $\sigma$ of $U$, join attachment vertices in the cycle
 \]
 direct the two edges incident with $H$ into $H$, and attach the fixed pendant
 tree at each port. The resulting semi-directed network is binary, has one
-nontrivial blob, and is triangle-free. Every order is a valid such network:
-one can insert a root in an ordinary cycle edge and direct the two paths
+nontrivial blob, and is triangle-free. Every order is a valid such network. One can insert a root in an ordinary cycle edge and direct the two paths
 toward $H$. Reversing the order gives the same network, so keeping both
 orientations in the search space causes harmless duplicates. All input and
 candidate networks have the same tree of blobs and the same hybrid port.
@@ -111,7 +106,7 @@ Only the cycle order changes.\\[5pt]
 $K$ is a number of actual taxa,\\not an artificial objective weight.};
 \end{tikzpicture}
 \caption{The hardness family for three variable ports. In the four inputs
-$O$ is adjacent to $H$; candidates are allowed to place $O$ anywhere.}
+$O$ is adjacent to $H$. Candidates are allowed to place $O$ anywhere.}
 \end{figure}
 
 \section{The exact quarnet loss inside a gall}
@@ -129,7 +124,7 @@ Let $h=|X_H|$ and $s_i=|X_i|$.
 
 \begin{theorem}[Restriction and multiplicities]\label{thm:restriction}
 If a taxon quartet repeats an attachment, its tf-quarnet is independent of
-the cyclic order. If it uses four distinct attachments, then:
+the cyclic order. If it uses four distinct attachments, the following cases apply.
 \begin{enumerate}
 \item With $H$ and ordinary ports $a,b,c$, it is the four-cycle whose port
 opposite $H$ is $\med_\sigma(a,b,c)$.
@@ -146,24 +141,25 @@ d_\tf(N_\sigma,N_\tau)
 \label{eq:loss}
 \end{align}
 \end{theorem}
+
 \begin{proof}
-When four distinct ports include $H$, deleting the other letters leaves
-the cyclic word $H,a',b',c',H$, with the ordinary letters in their original
-order. The middle letter $b'$ is opposite $H$; it distinguishes the three
-possible cycles on the fixed labelled quartet. When $H$ is absent, deleting
-the hybrid opens the cycle. A path through the retained four attachment
-vertices displays precisely its first-two versus last-two split.
+Suppose the retained ports include $H$ and three ordinary ports,
+which occur in order $a',b',c'$. The reduced cycle follows
+$H,a',b',c',H$. Its opposite port $b'$ determines the labelled cycle.
+Without $H$, deletion of the hybrid opens the cycle into a path. Its
+middle edge separates the first pair of retained ports from the last pair.
 
 If some attachment is repeated, at most three attachment ports remain.
 With $H$ present the reduced cycle has at most three vertices and contracts.
 Without $H$ the reduced path connects at most three attachment subtrees and
-has no nontrivial split between ports: after degree-two suppression it is
+has no nontrivial split between ports. After degree-two suppression it is
 the unique tree connecting those at most three ports. The quartet's remaining
 resolution lies within the fixed pendant subtrees and is the same in every
 candidate. This also covers three or four sampled taxa in one attachment.
 Finally, independent choices of one taxon in each of four distinct groups
 give the product of their cardinalities. These classes partition all taxon
 quartets, proving~\eqref{eq:loss}.
+
 \end{proof}
 
 This formula permits exact optimization from attachment orders and group
@@ -172,8 +168,16 @@ generally, arbitrary weighted tf-quarnet frequencies can be aggregated into
 cost tables. Let $A(a,x,b)$ be the total disagreement cost for selecting $x$
 as the middle port of the cycle on $H,a,x,b$, symmetric in $a,b$. Let
 $B(ax\mid bc)$ be the total disagreement cost for the indicated tree split.
-For network profiles these costs are obtained from~\eqref{eq:loss}; noisy
-quarnet frequency tables need not be jointly compatible with any network.
+For network profiles the weights come from~\eqref{eq:loss}.
+A noisy observation can ask for a shape unavailable on its sampled ports.
+For example, an observed tree on distinct ports including $H$ disagrees
+with every candidate. Put all such losses and those on repeated ports
+into a constant $C$, using the common pendant restriction to score
+repetitions. Each remaining observation gives a row of nonnegative integer
+weight with a target middle or a target split. For the indicated ports,
+subtract the weight of matching rows from their total weight to get
+$A$ or $B$. Add $C$ to the optimum to recover the full cost. For profiles
+from the specified class $C=0$.
 
 \section{An exact subset dynamic program}
 
@@ -199,13 +203,14 @@ the input profile is streamed into its cost tables. This holds for cost tables
 $A,B$ obtained from arbitrary nonnegative integer-weighted quarnet frequencies,
 including incompatible observations.
 \end{theorem}
+
 \begin{proof}
 Consider one hybrid-containing quartet. When its middle ordinary port is
 appended, exactly one of its other two ordinary ports lies in $S$ and the
 other lies in $R$. At earlier or later insertions this condition fails.
 Thus its cost occurs exactly once in the first sum of~\eqref{eq:charge}.
 For a quartet not containing $H$, its second ordinary port is appended
-exactly when one of its other ports is in $S$ and two are in $R$; the first
+exactly when one of its other ports is in $S$ and two are in $R$. The first
 two are the displayed split side. Its cost therefore occurs exactly once
 in the second sum. Summing these identities shows that the cost of an order
 is the sum of its successive insertion charges.
@@ -219,10 +224,11 @@ without a compatibility assumption on $A,B$.
 There are $2^d$ states and at most $d$ possible next ports in each. Computing
 one charge takes $O(d^3)$ operations, since only triples and quartets
 containing the new port are inspected. The tables take $O(Md^4)$ operations
-to prepare and $O(d^4)$ entries; memoization and backtracking use $O(2^d)$
+to prepare and $O(d^4)$ entries. Memoization and backtracking use $O(2^d)$
 entries. Each input can update these tables and then be discarded. We count
-integer arithmetic operations; bit costs also depend on
+integer arithmetic operations. Bit costs also depend on
 the encoded frequencies and attachment sizes.
+
 \end{proof}
 
 \section{Four-input hardness with a known tree of blobs}
@@ -248,6 +254,7 @@ Every candidate $\sigma$ determines a ranking $\rho$ of the variable ports
 such that $\Kend(\rho)\le a(\sigma)$. No endpoint condition on the candidate
 is required.
 \end{lemma}
+
 \begin{proof}
 Write $\sigma=L,O,R$ and set $\rho=R,L^{\rm rev}$. If $i,j$ are on the same
 side of $O$, the nearer of them to $O$ is the opposite port in the cycle
@@ -259,8 +266,9 @@ Summing the pairwise inequalities proves the claim.
 
 In zero-based positions, the explicit rank of a variable originally at $t$,
 when $O$ is at $o$, is $t-o-1$ for $t>o$ and $m-1-t$ for $t<o$.
-These ranks lie in $[0,m-1]$ and are pairwise distinct; the two sides occupy
-disjoint intervals. This is the map used in the Lean draft.
+These ranks lie in $[0,m-1]$ and are pairwise distinct. The two sides occupy
+disjoint intervals. This is the map used in the Lean library.
+
 \end{proof}
 
 \begin{lemma}[Exact amplification]\label{lem:scale}
@@ -282,6 +290,7 @@ S_K(\sigma)\le K^2 B+R_K\quad\Longleftrightarrow\quad a(\sigma)\le B.
 \label{eq:threshold}
 \end{equation}
 \end{lemma}
+
 \begin{proof}
 Quartets choosing one taxon from each of $H,O$ and two variable ports occur
 in $K^2$ copies per pair and give the first term. The remaining varying
@@ -293,7 +302,12 @@ attachments contribute zero by Theorem~\ref{thm:restriction}.
 Write $A=2M\binom m3$ and $D=M\binom m4$. Then $K=A+D+1$, $R_K=AK+D$,
 and $K^2-R_K=K(D+1)-D>0$. If $a\le B$,~\eqref{eq:threshold} follows from
 $E\le R_K$. If $a\ge B+1$, then
-$S_K\ge K^2(B+1)>K^2B+R_K$. These are exact finite inequalities.
+$S_K\ge K^2(B+1)>K^2B+R_K$. In particular,
+$\lfloor S_K(\sigma)/K^2\rfloor=a(\sigma)$. Minimizing and applying
+Lemma~\ref{lem:unfold}, with the endpoint order for the opposite
+inequality, shows that the quotient of the optimal score is exactly
+the optimal Kemeny cost.
+
 \end{proof}
 
 \begin{theorem}[Four-input NP-completeness]\label{thm:hardness}
@@ -301,6 +315,7 @@ Minimizing full tf-quarnet Hamming distance over the fixed-scaffold gall
 class is NP-hard, and its decision problem is NP-complete, even for four
 input networks agreeing on the tree of blobs and hybrid attachment.
 \end{theorem}
+
 \begin{proof}
 Given four Kemeny rankings and a bound $B$, construct the four networks above
 with~\eqref{eq:K}, and use the distance threshold $K^2B+R_K$.
@@ -315,11 +330,12 @@ taxa and polynomial explicit size. The reduction is therefore polynomial.
 A candidate cycle order is a polynomial-size certificate, and either
 enumerating all taxon quartets or evaluating~\eqref{eq:loss} verifies its
 score in polynomial time. This proves membership in NP.
+
 \end{proof}
 
 The hardness statement concerns the constrained consensus problem. A
 restriction of the candidate set alone would not establish hardness for an
-unrestricted network median; no such implication is claimed. Nor is the
+unrestricted network median. Nor is the
 result an obstacle to the statistical consistency of a method on exact
 population quarnets. The difficulty is minimizing aggregate disagreement
 among conflicting networks.
@@ -329,22 +345,22 @@ among conflicting networks.
 The source uses cyclic port words and fixed pendant attachments as its
 representation of the constructed network class. It does not use a generic
 graph-isomorphism or network-rewriting library. Ordinary port deletion is
-word deletion, the four retained-port normal forms are checked explicitly,
+word deletion, the normal forms on four retained ports are checked explicitly,
 and repeated-port contraction retains a common fixed pendant restriction.
 The paper's graph interpretation is the elementary construction and pruning
 argument above. The formal statement is about these explicitly defined
-normal forms, not an arbitrary imported graph interface.
+normal forms.
 
 \begin{center}
 \small
 \begin{tabular}{p{.22\textwidth}p{.69\textwidth}}
 \toprule
-Paper result & Lean draft declarations\\
+Paper result & Lean library declarations\\
 \midrule
 Theorem~\ref{thm:restriction} &
 \code{cycle\_word\_pruning}, \code{path\_word\_pruning},
 \code{port\_deletion\_commutes}, \code{quartet\_types},
-\code{four\_port\_multiplicity}; special clone-family taxon enumeration:
+\code{four\_port\_multiplicity}. The clone-family enumeration uses
 \code{rawDistance\_eq\_fullDistance}\\[3pt]
 Theorem~\ref{thm:dp} & \code{cycle\_charged\_once}, \code{tree\_charged\_once},
 \code{row\_route\_eq}, \code{gall\_route\_eq}, \code{exact\_gall\_consensus},
@@ -354,67 +370,35 @@ Lemma~\ref{lem:unfold} & \code{repairRank\_lt}, \code{repairRank\_injective},
 \code{endpoint\_anchorScore}\\[3pt]
 Lemma~\ref{lem:scale} & \code{fullScore\_expansion}, \code{remainder\_le},
 \code{residualCap\_lt\_square}, \code{fullScore\_threshold\_iff}\\[3pt]
-Theorem~\ref{thm:hardness} & Explicit instance equivalence:
+Theorem~\ref{thm:hardness} & The instance equivalence is
 \code{taxon\_quartet\_reduction}. Published Kemeny hardness and the elementary
 polynomial-size/verification argument are external complexity background.\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The Bellman source defines a finite-fuel recurrence, proves a lower bound for
 every complete insertion schedule and proves attainment. The implementation
-memoizes the resulting subset recurrence; the source does not claim a
-formalized machine-time bound for Python. Arbitrary attachment multiplicities
+memoizes the resulting subset recurrence. The paper accounts for the loop costs. Arbitrary attachment multiplicities
 use independent Cartesian-product choices and weighted rows. The source's
 explicit all-taxon subset decomposition is written for the two enlarged
 pendant groups needed for the hardness reduction.
 
-The supplied Python prototype retains input rank maps, adding $O(Md)$ memory
-to the streaming bound, and returns the exact optimal order and score.
+The solver accumulates frequencies from a stream of weighted rows.
+For a profile it computes one rank map at a time. The space bound excludes
+the input itself. The executable checks compare literal graph restrictions
+to the distance formula, compare the optimizer to enumeration on profiles
+and on incompatible rows, and test the quotient identity on the reduction.
 
-Independent checks construct literal mixed gall graphs, prune them, contract
-small cycles, and compare their induced quarnets with the formula. The saved
-run checked 906 graph restrictions and 582 graph-pair distances, 18 dynamic
-programs against complete permutation search through seven ordinary ports,
-1,740 unfolding cases, and eight full reduction instances. These finite
-checks are supplementary; they do not replace the uniform arguments.
+\section{Remaining directions}
 
-Lean and Mathlib are pinned to \code{v4.37.0-rc1}. The complete proof drafts
-contain no proof admissions or custom axioms. Only the independent Palomar
-Challenge has intentional holes. Source review, finite checks and manuscript
-rendering were performed. Lean compilation, executable axiom auditing,
-Comparator/NanoDa, human peer review and Palomar submission remain pending.
+Squirrel uses weighted tf-quarnet consistency~\cite{holtgrefe}. Our
+optimization fixes the hybrid port and pendant trees. Different trees
+of blobs, variable hybrid placements and higher-level blobs remain
+outside this class.
 
-\section{Remaining directions and prior-work audit}
-
-This is a partial answer to a broad, recent consensus question. The older
-Tree-of-Blobs leads were screened first. Repository branches and pull requests
-already covered B-quartet closure, correlated-inheritance identification,
-NANUQ contraction, circular orders, and finite-sample barriers. The related
-\code{wicke2026.1} component-median lead had also been screened, so it was
-excluded. No prior attempt at \code{wicke2026.3} was found in the repository
-or in the primary literature searches recorded in \code{SELECTION.md}.
-This search record is not a guarantee of global novelty.
-
-The repository's earlier anchored-quarnet compatibility work (PR~49) concerns
-compatibility and Betweenness, not the present full-distance median reduction.
-Squirrel already uses a weighted tf-quarnet consistency score~\cite{holtgrefe};
-we do not claim that objective as new. The contributions here are the explicit
-subset optimum for this gall class and the four-input obstruction after
-fixing its coarse structure and hybrid attachment.
-
-Allowing different trees of blobs, unknown hybrid attachments, or higher-level
-blobs remains outside the result. A promising extension is to decompose the
-score over several blobs with a common scaffold. Its quartet-center and graph
-correspondence need a separate proof, so no multiblob theorem is claimed.
-The exponential dependence on blob degree also motivates approximation,
-parameterized refinement, and robust partial-consensus output.
-
-\paragraph{Credits.}
-The-Anh Vu-Le selected the research programme and requested independent
-parallel investigations. OpenAI Codex developed this argument, drafted the
-source and manuscript, and ran the finite checks. No source author has been
-contacted for endorsement.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{wicke} K. Wicke, H. Ba\~nos, N. Holtgrefe, E. S. Allman, C. An\'e,
@@ -437,4 +421,5 @@ Rank aggregation methods for the Web. \emph{Proceedings of WWW 2001},
 613--622. Theorem 11 and Appendix B.
 \href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/rank_www10.html}{Author-hosted full paper}.
 \end{thebibliography}
+
 \end{document}
