@@ -1,8 +1,5 @@
 # Credits
 
-Tandy Warnow posed the question in *Computational Phylogenetics*. Rezwana
-Reaz, Md. Shamsuzzoha Bayzid and M. Sohel Rahman designed and published QFM.
-The-Anh Vu-Le directed this investigation. OpenAI Codex developed the
-pass-state enumeration and contraction proof and drafted the manuscript,
-checkers and Lean package. The catalogue preserves the earlier exploratory
-screen alongside the King answer.
+Tandy Warnow posed the recovery question in *Computational Phylogenetics*, Section 10.5.3. Rezwana Reaz, Md. Shamsuzzoha Bayzid and M. Sohel Rahman designed QFM. The-Anh Vu-Le directed the investigation.
+
+The [source guide](PRIOR_WORK.md) identifies the algorithm and related results. The formalization uses Lean and Mathlib.

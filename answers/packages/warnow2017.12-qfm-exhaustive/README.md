@@ -1,39 +1,30 @@
 # Exact quartet recovery by QFM on small trees
 
-This draft gives a partial answer to `warnow2017.12`. The published
-(s-v) QFM algorithm recovers each unrooted binary tree on three to seventeen
-taxa from its full quartet set. The result allows all published tie choices, including any
-strictly improving tied rollback prefix. A six-taxon caterpillar has a
-strict single-transfer trap that QFM escapes through its full pass.
+Partial answer to [warnow2017.12](../../../questions/warnow2017.12.json). The input contains every quartet displayed by an unrooted binary tree. The algorithm uses the published gain, tie and no-improvement rules. The analysis permits every feasible initialization above four leaves, including the frequency-ordered starts.
 
-The [paper](docs/paper.pdf) and its [TeX source](docs/paper.tex) give the
-pass argument, product multiplicity invariant and exhaustive check. See
-[prior work](docs/PRIOR_WORK.md) and [credits](docs/CREDITS.md).
+| Input | Result | Evidence |
+|---|---|---|
+| Three to five leaves, arbitrary positive integer product masses | Every run recovers the tree | Lean |
+| Total mass at most six, at least three leaves | Every run recovers the tree | Lean |
+| Total mass at most 18, at least three leaves | Every run recovers the tree | External enumeration and Lean reduction |
+| Unit masses on three to nineteen leaves | Every run recovers the tree | External enumeration and Lean reduction |
+| Weighted input of mass 94 | A legal sorted initialization admits an incorrect first split | Direct Python certificate |
 
-## Replay the finite checks
+The mass 94 input violates a necessary condition for any weighted descendant of unit input. It leaves unrestricted unweighted recovery open. The [manuscript](docs/paper.pdf), [TeX](docs/paper.tex) and [proof map](docs/REPORT.md) explain the condition and the limits of the formal verification.
 
-Run the following from this package with a C++17 compiler and Python 3.10
-or later. Use a writable scratch directory for the compiled executable.
+## Reproduction
+
+Run these commands from the package directory with Python 3.10 or later, a C++17 compiler and the pinned Lean toolchain.
 
 ```sh
-c++ -O3 -std=c++17 -Wall -Wextra -Werror checks/exact.cpp -o /path/to/scratch/qfm-check
-/path/to/scratch/qfm-check 5 17
-python3 checks/reference.py 12 --start 5
+sha256sum -c MANIFEST.sha256
+python3 checks/package.py
+python3 checks/verify.py
+python3 lean/scripts/sync.py --check
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
 ```
 
-The C++ rows give the current leaf count, rooted shapes, shape and mass
-assignments, feasible nonedge cuts up to reversing the sides, and
-nonedge cuts with no immediate gain. A stalled pass at such a cut causes
-the program to print the instance and move sequence and return failure.
-The Python code independently evaluates the original quartet score on
-each tested cut. The included [output](checks/results17.txt) summarizes the primary check.
+The [archive](palomar-qfm-exact.tar.gz) contains the standalone Lean project. The [verification script](checks/verify.py) compares the manuscript table to the saved output, checks the weighted example, and compares directly classified scores with the transformed search through total 12. Use `--quick` for a comparison through total nine or `--full` for the full saved enumerations. Only the [Challenge](lean/palomar/QfmExact/Challenge.lean) uses proof placeholders. The [Solution](lean/palomar/QfmExact/Solution.lean), [Comparator configuration](lean/palomar/QfmExact/comparator.json) and [metadata](lean/palomar/QfmExact/formalization.yaml) describe the formal targets.
 
-## Formalization status
-
-The standalone [Lean package](lean) pins Lean 4 and Mathlib. The three theorem
-proofs and the worked example remain draft `sorry` placeholders in
-[Main.lean](lean/QfmExact/Main.lean). The main missing work is a Lean replay
-of the shape, weight and pass enumeration and the graph-to-split
-restriction and gluing proofs. The `palomar/QfmExact/` directory contains
-a standalone Challenge, matching Solution source and metadata. Lean
-compilation and Comparator replay were deferred.
+See the [source guide](docs/PRIOR_WORK.md) and [credits](docs/CREDITS.md).

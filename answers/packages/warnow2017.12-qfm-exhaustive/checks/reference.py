@@ -108,7 +108,17 @@ def stalled_pass(start, scores, eligible):
     return result
 
 
-def okay(size, shape, extra_limit):
+def is_candidate(size, mass, scores):
+    """Test every possible last dummy against direct pair scores."""
+    return all(v == 1 for v in mass) or any(
+        all(scores[(1 << d) | (1 << x)][0]
+            <= mass[x] * (sum(mass) - value - mass[x]) * (value * (value - 1) // 2)
+            for x in range(size) if x != d)
+        for d, value in enumerate(mass) if value > 1
+    )
+
+
+def okay(size, shape, extra_limit, unit_root):
     full = (1 << size) - 1
     splits = tree_splits(size, shape)
     quartets = list(quartet_pairs(size, splits))
@@ -124,9 +134,13 @@ def okay(size, shape, extra_limit):
         for side in feasible
     }
     checked = local_maxima = 0
-    for extra in range(extra_limit + 1):
+    for extra in range(extra_limit if unit_root else 0, extra_limit + 1):
         for mass in mass_vectors(size, extra):
+            if unit_root and (mass[0] < max(mass) or (extra == 0 and shape[0])):
+                continue
             scores = cut_scores(size, quartets, mass)
+            if unit_root and not is_candidate(size, mass, scores):
+                continue
             for side in bad:
                 checked += 1
                 if any(scores[after][0] > scores[side][0] for _, after in eligible[side]):
@@ -142,12 +156,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("total", type=int)
     parser.add_argument("--start", default=4, type=int)
-    parser.add_argument("--unit", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--unit", action="store_true")
+    mode.add_argument("--unit-root", action="store_true")
     args = parser.parse_args()
     for size in range(args.start, args.total + 1):
         check_count = local_maximum_count = 0
         for shape in rooted_shapes(size - 1):
-            passed, checked, local_maxima, fail = okay(size, shape, 0 if args.unit else args.total - size)
+            passed, checked, local_maxima, fail = okay(size, shape, 0 if args.unit else args.total - size,
+                                                      args.unit_root)
             check_count += checked
             local_maximum_count += local_maxima
             if not passed:
@@ -158,4 +175,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError("Enable assertions to run the reference check.")
     raise SystemExit(main())
