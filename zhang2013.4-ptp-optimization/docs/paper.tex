@@ -1,0 +1,318 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={Exact quadratic optimization of the original PTP model},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tr}{\operatorname{trim}}
+\title{Exact quadratic optimization of the original\\Poisson tree-process delimitation model}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The original Poisson tree-process (PTP) species-delimitation model fits one
+exponential rate to all speciation branches and one to all coalescent branches
+of a rooted binary tree. Its published searches are heuristic. We give an exact
+algorithm using two length extrema at each possible speciation-branch count.
+At fixed count and rates, the actual log likelihood is affine in total speciation
+length. An endpoint therefore dominates every discarded cut at the same rates;
+joint optimization over rates loses nothing. The algorithm performs $O(n^2)$
+arithmetic operations on an $n$-leaf tree and uses $O(n^2)$ stored states with
+reconstruction pointers. Rational lengths permit exact profiled-likelihood
+comparisons. Count-only penalties and constraints are preserved, and ordered
+rates need only the upper length endpoint. This resolves the original two-rate
+optimization component of catalogue question \texttt{zhang2013.4}; multi-rate PTP
+and GMYC are not resolved. The accompanying Lean proof draft has been reviewed
+at source level, but has not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question and scope}
+Zhang et al.~\cite{zhang} introduced PTP and asked for better search methods as
+the number of process classes grows. Kapli et al.~\cite{kapli}, Section~2.1,
+subsequently stated the polynomial-time optimization question for the original
+model and multi-rate PTP, and supplied a greedy dynamic program. For each branch
+count it retains a cut chosen by a likelihood calculated with a restricted
+outside context. That heuristic does not establish exact global optimization.
+
+The input tree, root and branch lengths are fixed. Branch lengths are strictly
+positive for finite maximum-likelihood fitting. The rates are one shared
+speciation rate and one shared coalescent rate. This is called single-rate PTP
+in the mPTP software, referring to the number of coalescent rates; there are two
+rates in total. The null and fully expanded cuts are permitted and have the
+ordinary one-process likelihood. We do not choose the phylogeny or demonstrate
+that a likelihood-optimal partition is biologically correct.
+
+The endpoint argument is elementary and min/max tree convolution is standard.
+The contribution is its exact applicability to this PTP objective, with a
+feasible-cut proof, quadratic budget, exact arithmetic implementation and a
+reproducible failure of context-dependent one-state pruning. The source search
+found the explicit open question in \cite{kapli}; it is not a guarantee of
+exhaustive novelty checking.
+
+\section{Actual cuts and sufficient statistics}
+A cut is a rooted full-binary speciation subtree. At an internal vertex one either
+stops, assigning its descendant branches to the coalescent process, or expands
+both outgoing branches and independently chooses cuts in both child subtrees.
+Stopping is the sole choice at a leaf. These decisions describe exactly the
+original PTP feasible subgraphs.
+
+Write $m(T)$ for the number of internal vertices, $N=2m(T)$ for the number of
+edges, and $L$ for total edge length. A summary is $(j,S)$: $j$ counts expanded
+internal vertices and $S$ is total speciation length. There are $k=2j$ speciation
+edges. Let $A_T$ contain all feasible summaries. For a fork with child subtrees
+$T_1,T_2$ and outgoing lengths $a,b$,
+\[
+ A_T=\{(0,0)\}\cup
+ \{(i+j+1,x+y+a+b):(i,x)\in A_{T_1},\ (j,y)\in A_{T_2}\}.
+\]
+A leaf has $A_T=\{(0,0)\}$. Induction on cuts proves that every actual cut
+contributes a member; induction on the recurrence reconstructs a cut from
+every member. The count satisfies $0\le j\le m(T)$. A cut with $j$ expanded
+vertices has $j+1$ frontier species, so species-count restrictions and penalties
+depend only on $j$.
+
+For positive rates $r_s,r_c$ and an arbitrary count-only penalty $P$, the actual
+exponential log likelihood is
+\begin{equation}\label{score}
+ F_T(j,S;r_s,r_c)=2j\log r_s-r_sS+
+ (N-2j)\log r_c-r_c(L-S)-P(j).
+\end{equation}
+
+\section{Endpoint compression and exact optimization}
+For finite summaries $A$, let $\tr(A)$ retain the least and greatest length at
+each count, counting a coincident pair once. Call $B$ an \emph{envelope} of $A$
+if $B\subseteq A$ and every $(j,S)\in A$ is bracketed by members
+$(j,S_-),(j,S_+)\in B$ with $S_-\le S\le S_+$. Define
+\[
+ B_{\rm leaf}=\{(0,0)\},\qquad
+ B_T=\tr\bigl(\{(0,0)\}\cup
+ \{(i+j+1,x+y+a+b):(i,x)\in B_{T_1},(j,y)\in B_{T_2}\}\bigr).
+\]
+
+\begin{theorem}[Feasible endpoint compression]\label{env}
+For every rooted binary tree, $B_T$ is an envelope of $A_T$. Every retained
+summary has an actual cut witness. Each count fiber of $B_T$ has at most two
+members, all its counts lie in $\{0,\ldots,m(T)\}$, and
+$|B_T|\le2(m(T)+1)$.
+\end{theorem}
+\begin{proof}
+Every nonempty finite count fiber has a minimum and maximum, so $\tr(A)$ is an
+envelope of $A$. Envelopes compose by bracketing a lower endpoint from below and
+an upper endpoint from above. They are preserved by the cut merge: adding lower
+child endpoints gives a lower merged length at the same count, and adding upper
+endpoints gives an upper length. All merged summaries are feasible and the stop
+summary is kept. Tree induction proves the envelope assertion. The cut-witness
+recurrences give feasibility. There are at most two distinct extrema per count,
+and $m(T)+1$ possible counts, proving the cardinality bound.
+\end{proof}
+
+\begin{theorem}[Same-rate domination and joint optimization]\label{dom}
+For every actual cut $C$, count penalty $P$, and rates $r_s,r_c$, an actual cut
+$D$ has its summary in $B_T$, the same count as $C$, and
+$F_T(C;r_s,r_c)\le F_T(D;r_s,r_c)$. The full and compressed problems therefore
+have exactly the same upper bounds over any fixed admissible subset of positive
+rate pairs; any existing suprema therefore agree. Count restrictions and
+count-only penalties are preserved.
+\end{theorem}
+\begin{proof}
+At equal counts, direct subtraction gives
+\begin{equation}\label{difference}
+ F_T(j,S';r_s,r_c)-F_T(j,S;r_s,r_c)=(r_c-r_s)(S'-S).
+\end{equation}
+Choose an upper bracketing endpoint when $r_c\ge r_s$, and a lower one otherwise.
+The difference is nonnegative. Theorem~\ref{env} supplies an actual cut witness.
+Rates do not change, so every admissibility condition survives. Any upper bound
+on the compressed candidates bounds a dominating candidate for each original
+cut/rate pair. Conversely every retained cut is feasible. Same-count domination
+also preserves count restrictions and penalties.
+\end{proof}
+
+With ordered rates $r_s\le r_c$, the largest feasible speciation length at every
+count dominates all smaller lengths at every admissible rate pair. Hence the
+upper-endpoint recursion alone suffices. This conclusion uses the actual
+likelihood identity~\eqref{difference}, not an assumed convexity bridge.
+
+\begin{lemma}[Streaming compression]\label{stream}
+If $B$ is an envelope of $A$, then $\tr(A)=\tr(B)$. In particular,
+\[
+ \tr(A\cup\{z\})=\tr(\tr(A)\cup\{z\})
+\]
+for every summary $z$.
+\end{lemma}
+\begin{proof}
+An extremum of $A$ has a bracketing member of $B$ on its extreme side. Feasibility
+and extremality force equality. Conversely an extremum of $B$ bounds every
+member of $A$ through a bracketing member of $B$. The two sets have identical
+extrema. Inserting $z$ into both sets preserves the envelope relation.
+\end{proof}
+
+The implementation streams merged candidates into a dictionary indexed by count,
+retaining two extrema and reconstruction pointers per entry. Lemma~\ref{stream}
+justifies this update. Filtering the entire set to define $\tr$ is a mathematical
+specification, not the executed procedure.
+
+\section{Quadratic budget and exact fitting}
+For an internal vertex with child internal sizes $p,q$, the dense recurrence
+visits $(p+1)(q+1)$ child count-pairs, with at most four endpoint combinations
+per pair. Let $W(T)$ sum these count-pairs over the tree.
+
+\begin{theorem}[Exact work identity]\label{work}
+For every rooted binary tree,
+\[
+ 2W(T)=m(T)(m(T)+1).
+\]
+The extrema construction consequently takes $O(n^2)$ arithmetic operations for
+$n=m(T)+1$ leaves, independent of tree balance. Keeping all subtree tables and
+backpointers uses $O(n^2)$ states.
+\end{theorem}
+\begin{proof}
+For a leaf, $m=W=0$. For a fork,
+\[
+ W=W_1+W_2+(p+1)(q+1),\qquad m=p+q+1.
+\]
+Substitute $2W_1=p(p+1)$ and $2W_2=q(q+1)$ and expand. Each candidate needs
+constant arithmetic work and a constant-size extrema update. There are $O(n)$
+subtrees, each with $O(n)$ states by Theorem~\ref{env}.
+\end{proof}
+
+The arbitrary-rate-domain form of Theorem~\ref{dom} is an exact reduction; it is
+not an algorithm for optimizing an arbitrary supplied rate domain. For the
+ordinary positive-rate fit, scoring is explicit.
+
+\begin{lemma}[Exponential profile]\label{mle}
+For $q,s,r>0$,
+\[
+ q\log r-rs\le q\log(q/s)-q,
+\]
+with equality at $r=q/s$. An empty process contributes zero log likelihood.
+\end{lemma}
+\begin{proof}
+Apply $\log x\le x-1$ to $x=r/(q/s)$ and multiply by $q$. Rearrangement proves
+the inequality, and substitution proves attainment.
+\end{proof}
+
+For $0<k<N$ the unpenalized profile likelihood is $e^{-N}Q(k,S)$, where
+\[
+ Q(k,S)=\left(\frac{k}{S}\right)^k
+        \left(\frac{N-k}{L-S}\right)^{N-k}.
+\]
+At $(k,S)=(0,0)$ or $(N,L)$ set $Q=(N/L)^N$ for $N>0$. A tree without edges has
+likelihood one. The empty-process factor is one, not a computation of $0/0$.
+Positive branches make nonempty class totals positive. A nonempty zero-total
+class instead has an unbounded rate supremum; the program rejects such input.
+
+Rational lengths give rational $Q$, permitting exact comparison after dropping
+the common factor $e^{-N}$. The implementation uses Python \texttt{Fraction},
+without floating-point logarithms. The sums and powers have polynomial bit
+length in the input length and $n$. The quadratic claim concerns arithmetic
+operations in extrema construction, not the bit cost of the large-integer
+profile comparisons.
+
+\begin{lemma}[Ordered-rate pooled fit]\label{ordered}
+For positive counts $a,b$, lengths $A,B$, and rates $r_s,r_c$, if
+$bA\le aB$ and $r_s\le r_c$, then
+\[
+ a\log r_s-r_sA+b\log r_c-r_cB
+ \le (a+b)\log\frac{a+b}{A+B}-(a+b),
+\]
+with equality when both rates equal $(a+b)/(A+B)$.
+\end{lemma}
+\begin{proof}
+Put $r=(a+b)/(A+B)$ and $d=(aB-bA)/(a+b)\ge0$. Apply
+$\log(r_s/r)\le r_s/r-1$ and the corresponding inequality for $r_c$; multiply
+by $a,b$ and add. The excess over the claimed bound is at most
+$d(r_s-r_c)\le0$. Substitution gives attainment.
+\end{proof}
+
+If $S/k\ge(L-S)/(N-k)$, the unconstrained fitted rates already have the required
+order. Otherwise Lemma~\ref{ordered} gives the pooled fit. The solver implements
+both cases and the equality boundary.
+
+\section{Reproducible computational checks}
+\texttt{checks/verify.py} independently enumerates all frontier cuts for 3,941
+rooted ordered binary trees with one through five leaves, assigning every branch
+a length from $\{1,3\}$. It checks every countwise extremum, the unrestricted and
+every count-constrained profile optimum under both rate variants, and the exact
+work identity. These finite checks validate the implementation; the unrestricted
+mathematical argument is Theorems~\ref{env}--\ref{work}.
+
+A six-leaf example gives a strict gap for the one-state local-score rule in
+\cite{kapli}, Section~2.1, without a branch cutoff:
+\begin{quote}\small\ttfamily
+(((a:5,b:3):5,(c:1,d:1):2):1,(e:20,f:2):1);
+\end{quote}
+It has total length 41 and 10 edges. The exact optimum has $(k,S)=(6,11)$,
+whereas the local-score rule returns $(8,19)$. The profiled-likelihood ratio is
+\[
+ \frac{152852067369}{149923840000}>1.
+\]
+Both fits concern unconstrained rates; the example makes no claim about an
+ordered-rate implementation. The checker independently transcribes the paper
+recurrence. It does not claim to reproduce the upstream executable's rounding,
+cutoff, likelihood-ratio test, or tie handling. No upstream program is needed.
+
+\section{Formal alignment and status}
+The Lean definitions represent actual stop/split cuts, not just an abstract
+candidate set. The source proves both directions of the cut/summary correspondence
+and the compression invariant before proving domination. All twenty-one public
+declarations have identical types in the Palomar Challenge and Solution.
+
+\begin{center}\small
+\begin{tabular}{p{.20\linewidth}p{.72\linewidth}}
+\toprule
+Paper & Lean declarations in \texttt{PTPExtrema.Main}\\
+\midrule
+Cut recurrences & \texttt{stats\_mem}, \texttt{stats\_witness}, \texttt{stats\_count\_le}, \texttt{species\_count\_eq}\\
+Theorem~\ref{env} & \texttt{trim\_envelope}, \texttt{table\_envelope}, \texttt{trim\_fiber\_card\_le\_two}, \texttt{table\_count\_le}, \texttt{table\_fiber\_card\_le\_two}, \texttt{table\_card\_le}\\
+Theorem~\ref{dom} & \texttt{score\_difference}, \texttt{cut\_dominated}, \texttt{upper\_bounds\_iff}, \texttt{ordered\_endpoint}\\
+Lemma~\ref{stream} & \texttt{trim\_eq\_of\_envelope}, \texttt{trim\_insert}\\
+Theorem~\ref{work} & \texttt{pair\_work\_exact}, with state bounds above\\
+Lemma~\ref{mle} & \texttt{exponential\_mle}, \texttt{exponential\_mle\_attained}\\
+Lemma~\ref{ordered} & \texttt{ordered\_pooled\_bound}, \texttt{ordered\_pooled\_attained}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This is a source-reviewed, uncompiled draft. The proof library and Solution
+contain no proof holes or custom axioms; Challenge statements contain deliberate
+placeholders. No kernel-verification claim is made. A pinned toolchain, axiom
+audit and Comparator configuration are supplied for later execution. The formal
+resource identity counts candidate count-pairs. Its operational interpretation
+and the Python program are supported by source review and tests, not compiled
+program refinement. The exact-rational greedy witness is a computational example,
+not a separate kernel-checked certificate.
+
+\section{Remaining questions}
+This substantially resolves the original two-rate PTP component of
+\texttt{zhang2013.4} for arbitrary finite rooted binary inputs. Multiple separately
+fitted coalescent rates and GMYC remain outside the result. In multi-rate PTP,
+cuts with the same $(k,S)$ can have different summed coalescent profile scores;
+two length endpoints do not retain that information. An exact method there may
+need a larger envelope. We prove neither a polynomial bound for it nor hardness.
+Empirical benchmarking, human proof review, Lean compilation and Comparator
+execution remain pending.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the work. OpenAI Codex generated the mathematics, code,
+manuscript and Lean draft. Another Codex agent independently audited the model
+and found the six-leaf greedy witness. No human has checked the proof line by line.
+The directory uses the repository's Apache-2.0 license.
+
+\begin{thebibliography}{9}
+\bibitem{zhang}
+J. Zhang, P. Kapli, P. Pavlidis and A. Stamatakis.
+A general species delimitation method with applications to phylogenetic placements.
+\emph{Bioinformatics} 29 (2013), 2869--2876.
+\href{https://doi.org/10.1093/bioinformatics/btt499}{doi:10.1093/bioinformatics/btt499}.
+\bibitem{kapli}
+P. Kapli, S. Lutteropp, J. Zhang, K. Kobert, P. Pavlidis, A. Stamatakis and T. Flouri.
+Multi-rate Poisson tree processes for single-locus species delimitation under
+maximum likelihood and Markov chain Monte Carlo.
+\emph{Bioinformatics} 33 (2017), 1630--1638.
+\href{https://doi.org/10.1093/bioinformatics/btx025}{doi:10.1093/bioinformatics/btx025}.
+\end{thebibliography}
+\end{document}
