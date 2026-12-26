@@ -1,0 +1,598 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1em}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Th}{\mathcal T}
+\newcommand{\Thp}{\mathcal T_{>0}}
+\newcommand{\od}{\mathbin{\odot}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\diag}{diag}
+\title{Exact root-blob images and constructive JC suppression}
+\author{Research draft prepared with OpenAI Codex\\
+\small Directed by The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize the complete image of one binary root-trapping two-blob,
+with arbitrary admissible edge parameters and arbitrary strictly interior
+inheritance probabilities. For positive-eigenvalue stochastic K3P matrices,
+its effective edge ranges over exactly the matrices with strictly positive
+entries. The same statement holds in K2P; in JC the whole allowed edge
+domain is attained. For edgewise continuous-time K2P, the image is exactly
+the strict rate cone $0<u,v<1$, $v>u^2$. Both characterizations have explicit
+rational lifts. Character-wise pairwise ratios identify the effective
+internal edge, so neither obstruction can be removed by changing pendant
+edges. We give a rational stochastic-boundary counterexample and a second
+counterexample with strictly positive transition entries and finite
+continuous-time parameters. These refute universal equality after
+root-trapping-blob suppression in the indicated parameter spaces.
+A finite-path rational lift also proves exact JC equality after suppressing
+any actual root two-blob with two boundary edges, at arbitrary level.
+\end{abstract}
+
+\paragraph{Status and scope.}
+\textbf{Partial} for catalogue question \texttt{brits2026.1}.
+The image characterizations and the counterexamples below are complete for
+the displayed diamond. The JC equality result covers arbitrary actual
+root two-blobs with two boundary edges. The source's more general
+two-sub-blobs are defined using two boundary vertices; that wider JC
+question and the continuous-time K3P image are not settled here.
+The Lean files are source-reviewed proof drafts. No compilation, kernel
+replay, Comparator execution, or external submission is claimed.
+
+\section{The question and the parameter spaces}
+
+Brits, Holtgrefe, van Iersel and Martin ask whether the inclusion in their
+Lemma 5.1(i) can be strengthened to equality when a two-sub-blob traps the
+root \cite[Section 5.1, p.~20]{brits}. Their parameter space $\Theta_0$
+allows stochastic transition entries in $[0,1]$, requires all nontrivial
+Fourier eigenvalues to belong to $(0,1)$, and requires each inheritance
+probability to belong to $(0,1)$ \cite[p.~8]{brits}.
+We use these explicit Fourier bounds, rather than deriving them from
+positive definiteness and a nonidentity condition alone: the latter do
+not exclude an individual nontrivial eigenvalue equal to one.
+
+This stochastic parameter space differs from an entry-positive space and
+from a continuous-time parameter space. Sullivant's splittability result
+for open equivariant models assumes that every transition entry is
+strictly positive \cite[Definition 3.10 and Proposition 3.12]{sullivant}.
+Positive eigenvalues alone do not ensure that assumption or
+continuous-time embeddability. The distinction matters to the exact image,
+although it disappears on taking a closure. We analyze the literal
+stochastic space first and then the continuous-time K2P space separately.
+
+Write an edge by its three nontrivial eigenvalues $e=(x,y,z)$. Its group
+probability row is
+\begin{equation}\label{eq:kernel}
+ p(e)=\frac14(1+x+y+z,\ 1+x-y-z,\ 1-x+y-z,\ 1-x-y+z).
+\end{equation}
+The four states form $G=\mathbb Z_2^2$, ordered as $A,C,G,T$. The transition
+matrix has entry $p(e)_{s+t}$ in row $s$, column $t$. Let $\Th$ consist of
+the triples with $0<x,y,z<1$ and all four entries of \eqref{eq:kernel}
+nonnegative. Let $\Thp$ be the subset with all entries strictly positive.
+The first entry is positive automatically. In the source's convention,
+K2P is $x=z$ and JC is $x=y=z$. Matrix multiplication becomes coordinatewise
+multiplication $e\od f$, and stochastic mixture becomes coordinatewise
+convex combination.
+
+For K2P write $e=(u,v,u)$. A finite continuous-time K2P edge with
+nonnegative rates has
+\begin{equation}\label{eq:ctmc}
+ u=e^{-2(\alpha+\beta)},\qquad v=e^{-4\beta},\qquad
+ \alpha\geq0,\quad\beta>0.
+\end{equation}
+Durations are absorbed into the rates. Equivalently, in our positive
+eigenvalue domain, $v\geq u^2$; this is the standard K2P embedding criterion
+\cite{kimura,embedding}. Indeed
+$\beta=-\log(v)/4$ and $\alpha=(\log(v)-2\log(u))/4$.
+These are edgewise parameters: no common generator, molecular clock,
+or common rate ratio is imposed.
+
+\section{One literal root-trapping two-blob}
+
+Our rooted network has vertices
+$\rho,U,V,H_L,H_R,L,R,1,2,3,4$. Its edges are shown in
+Figure~\ref{fig:diamond}. Both $H_L$ and $H_R$ have parents $U,V$.
+The probabilities of choosing $U$ are $p,q\in(0,1)$ respectively,
+independently. The channels on
+$\rho U,\rho V,UH_L,VH_L,UH_R,VH_R,H_LL,H_RR$
+are $r_U,r_V,a,b,c,d,s,t$. The four pendant channels are
+$\eta_1,\eta_2,\eta_3,\eta_4$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small},
+  vertex/.style={circle,fill=black,inner sep=1.5pt},scale=.92]
+\node[vertex,label=above:$\rho$] (rho) at (0,3.0) {};
+\node[vertex,label=left:$U$] (U) at (-1.35,2.1) {};
+\node[vertex,label=right:$V$] (V) at (1.35,2.1) {};
+\node[vertex,label=left:$H_L$] (HL) at (-1.35,.9) {};
+\node[vertex,label=right:$H_R$] (HR) at (1.35,.9) {};
+\node[vertex,label=left:$L$] (L) at (-1.35,0) {};
+\node[vertex,label=right:$R$] (R) at (1.35,0) {};
+\node[vertex,label=below:$1$] (a) at (-2,-.85) {};
+\node[vertex,label=below:$2$] (b) at (-.7,-.85) {};
+\node[vertex,label=below:$3$] (c) at (.7,-.85) {};
+\node[vertex,label=below:$4$] (d) at (2,-.85) {};
+\draw[->] (rho)--(U); \draw[->] (rho)--(V);
+\draw[->] (U)--(HL); \draw[->] (V)--(HR);
+\draw[->] (U)--(HR); \draw[->] (V)--(HL);
+\draw[->] (HL)--(L); \draw[->] (HR)--(R);
+\draw[->] (L)--(a); \draw[->] (L)--(b);
+\draw[->] (R)--(c); \draw[->] (R)--(d);
+\end{tikzpicture}
+\caption{A binary level-two network. Suppress $\rho$ to obtain the
+semi-directed network. Its two-blob on $U,V,H_L,H_R$ traps the root.
+Suppressing that blob gives the quartet $12\mid34$.}
+\label{fig:diamond}
+\end{figure}
+
+In the rooted version, both $r_U,r_V$ are individually admissible and
+$h=r_U\od r_V$. In the source's semi-directed parameterization, $UV$ is
+one actual edge with an \emph{arbitrary} channel $h\in\Th$; no admissible
+factorization of $h$ is assumed. The formulas and conclusions below apply
+to this larger semi-directed domain. Formally we represent $h$ as
+$r_U\od r_V$, constrain only this product, and permit the bookkeeping
+choice $r_U=h$, $r_V=(1,1,1)$. The identity here is not an actual edge of
+the semi-directed network. Both the path and network polynomials depend
+only on $h$, so this representation introduces no model restriction.
+The constructive lifts also lie in the more restrictive rooted domain.
+
+The four retained-parent internal channels are
+\begin{align}\label{eq:paths}
+ e_{UU}&=s\od t\od a\od c,&
+ e_{UV}&=s\od t\od a\od h\od d,\nonumber\\
+ e_{VU}&=s\od t\od b\od h\od c,&
+ e_{VV}&=s\od t\od b\od d.
+\end{align}
+Their effective channel is
+\begin{equation}\label{eq:effective}
+ E=p\{q e_{UU}+(1-q)e_{UV}\}
+    +(1-p)\{q e_{VU}+(1-q)e_{VV}\}.
+\end{equation}
+For a channel $e$, put $e_A=1$ and $(e_C,e_G,e_T)=(x,y,z)$.
+The quartet Fourier parameterization is
+\begin{equation}\label{eq:quartet}
+ Q(\eta_1,\eta_2,\eta_3,\eta_4;e)_{ijkl}
+ =\begin{cases}
+ (\eta_1)_i(\eta_2)_j(\eta_3)_k(\eta_4)_l e_{i+j},&i+j=k+l,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Here group addition is XOR. The network map is the mixture of the four
+expressions \eqref{eq:quartet} using \eqref{eq:paths}, with weights
+$pq,p(1-q),(1-p)q,(1-p)(1-q)$.
+These are the ordinary group-based displayed-tree coordinates
+\cite[Section 2]{brits}. We work with these explicit finite polynomials;
+their correspondence to ordinary-state Markov pruning is also checked
+independently on complete rational examples.
+
+\begin{lemma}[Root position and reduction]\label{lem:graph}
+The only undirected edge on which a root can reach every vertex of the
+semi-directed graph is $UV$. The network Fourier map is
+$Q(\eta_1,\eta_2,\eta_3,\eta_4;E)$ with $E$ as in
+\eqref{eq:effective}.
+\end{lemma}
+\begin{proof}
+The only undirected edge inside $\{U,V\}$ is $UV$, and all edges from
+that set to its complement point outward into $H_L,H_R$. A directed or
+undirected permitted walk ending in $\{U,V\}$ must therefore start there.
+Every other undirected candidate root edge has both endpoints outside that set.
+The root on $UV$ reaches every vertex and gives the binary acyclic rooting
+in Figure~\ref{fig:diamond}. A root may also subdivide a directed
+reticulation edge, but every such edge lies within the four-vertex core.
+Thus all allowable root positions remain inside the two-blob.
+The four retained choices give exactly
+\eqref{eq:paths}. Formula \eqref{eq:quartet} is affine in $e$, including
+the coordinate $e_A=1$, so collecting the four mixture terms gives
+\eqref{eq:effective}.
+\end{proof}
+
+\section{The stochastic image}
+
+\begin{lemma}[Two-step positivity]\label{lem:positive}
+If $e,f\in\Th$, then $e\od f\in\Thp$.
+\end{lemma}
+\begin{proof}
+Write $p(e)=(a,b,c,d)$ and $p(f)=(A,B,C,D)$. Both diagonal entries
+$a,A$ are positive. The conditions that each nontrivial eigenvalue is
+less than one give
+$b+c>0$, $b+d>0$, $c+d>0$, and the analogous inequalities for
+$B,C,D$. A nonzero-group coordinate of the convolution, after permuting
+the last three indices, is
+\[
+ aB+bA+cD+dC.
+\]
+Every term is nonnegative. If $b>0$ or $B>0$, a diagonal term is positive.
+If $b=B=0$, then $c,D>0$, so the third term is positive.
+The diagonal convolution coordinate is positive from $aA>0$.
+Coordinatewise products of numbers in $(0,1)$ are again in $(0,1)$,
+proving the claim.
+\end{proof}
+
+Every path in \eqref{eq:paths} contains at least two channels.
+The lemma and convexity imply $E\in\Thp$ for every admissible network.
+There is also an explicit converse.
+
+\begin{lemma}[Rational stochastic lift]\label{lem:lift}
+For $e=(x,y,z)\in\Thp$, define
+\begin{align*}
+ m&=\min\{1-x,1-y,1-z,1+x-y-z,1-x+y-z,1-x-y+z\},\\
+ \tau&=1-m/8,\qquad c(\tau)=(\tau^3+\tau^5)/2.
+\end{align*}
+Take $p=q=1/2$, put all six core channels and the right exterior channel
+equal to $\operatorname{JC}(\tau)=(\tau,\tau,\tau)$, and put the left
+exterior channel equal to $e/c(\tau)$. All channels belong to $\Thp$,
+and their effective channel is exactly $e$.
+The construction preserves JC and K2P equalities and is rational when
+$e$ is rational.
+\end{lemma}
+\begin{proof}
+The margin is positive and less than one. Thus $0<\tau<1$.
+For $\tau\geq0$,
+\[
+ 2\{c(\tau)-[1-4(1-\tau)]\}
+ =(1-\tau)^2(\tau^3+2\tau^2+4\tau+6)\geq0.
+\]
+Consequently $c(\tau)\geq1-m/2>1-m>0$.
+Each of $x,y,z$ is at most $1-m$, so the amplified eigenvalues
+$x/c,y/c,z/c$ lie in $(0,1)$. For example, its first off-diagonal entry is
+$(c+x-y-z)/(4c)>0$, since $m\leq1+x-y-z$ and $c>1-m$.
+The other entries follow in the same way.
+The two same-parent path values are $e\tau^3/c$ and the two
+opposite-parent values are $e\tau^5/c$. Their equally weighted average is
+$e$. Scaling all three eigenvalues by the same scalar preserves the
+specified model equalities.
+\end{proof}
+
+\begin{lemma}[Internal-edge recovery]\label{lem:recover}
+Suppose two quartet Fourier tensors on split $12\mid34$ agree.
+Assume the first quartet's four pendant eigenvalues are positive and
+the internal eigenvalues of both quartets are positive. Then their
+internal channels agree, even if all four pendant channels change.
+\end{lemma}
+\begin{proof}
+Fix a nonzero character. Denote the five edge eigenvalues of the first
+quartet by $a,b,c,d,e$. The four observable pair coordinates are
+$q_{12}=ab$, $q_{34}=cd$, $q_{13}=ace$ and $q_{24}=bde$. Therefore
+\begin{equation}\label{eq:ratio}
+ e^2=\frac{q_{13}q_{24}}{q_{12}q_{34}}.
+\end{equation}
+The denominator is positive. The second quartet gives the same squared
+internal eigenvalue, and positivity chooses the same square root.
+Apply the argument to all three nonzero characters.
+\end{proof}
+
+\begin{theorem}[Complete stochastic image]\label{thm:stochastic}
+For each of JC, K2P and K3P, the effective-channel image of the semi-directed
+diamond with its seven actual channels in $\Th$ is exactly the corresponding
+part of $\Thp$. The same image is obtained in the rooted version requiring
+both root arms to be admissible separately.
+For JC this is the entire allowed edge domain.
+
+Moreover, fix four admissible pendant channels and an admissible target
+internal channel in the chosen model. The target quartet is a diamond
+output if and only if its internal channel is strictly entry-positive.
+This remains true if competing pendant factors are allowed to be
+arbitrary real triples. In the physical model the pendant factors must
+also be admissible and satisfy the chosen model equalities; the same
+conclusion holds because the lift preserves the target pendant factors.
+\end{theorem}
+\begin{proof}
+Necessity for effective channels follows from Lemma~\ref{lem:positive}
+and \eqref{eq:effective}; sufficiency is Lemma~\ref{lem:lift}.
+For observed quartets, Lemmas~\ref{lem:graph} and \ref{lem:recover}
+force the same effective channel for any alternative pendant factors.
+The lift uses the original pendant factors, which proves sufficiency
+with their physical constraints retained. JC channels in $\Th$ have
+off-diagonal entry $(1-x)/4>0$.
+\end{proof}
+
+\section{The continuous-time K2P image}
+
+Let $g(e)=y-x^2$. For K2P, $g(e)\geq0$ is the continuous-time condition
+\eqref{eq:ctmc}. The following identities explain why the diamond image
+misses its boundary:
+\begin{align}\label{eq:gaps}
+ g(a\od b)&=b_y g(a)+a_x^2g(b),\nonumber\\
+ g(wa+(1-w)b)&=wg(a)+(1-w)g(b)+w(1-w)(a_x-b_x)^2.
+\end{align}
+
+\begin{lemma}[Strict rate gap]\label{lem:variance}
+If each of the seven actual semi-directed diamond edges is admissible and
+has $g\geq0$, then its effective
+channel satisfies $g(E)>0$. This assertion does not require the
+equal-coordinate K2P constraint.
+\end{lemma}
+\begin{proof}
+The product identity makes all four path gaps nonnegative.
+The blend identity makes both inner mixture gaps and the final gap
+nonnegative. If the final gap were zero, strict positivity of
+$p,1-p,q,1-q$ would force both inner gaps to vanish and their first
+coordinates to agree. Applying the same identity to the inner mixtures
+forces the first coordinates of all four path channels to agree.
+On the other hand, the literal path formulas give
+\[
+ (e_{UV})_x(e_{VU})_x
+ =(e_{UU})_x(e_{VV})_x h_x^2
+ <(e_{UU})_x(e_{VV})_x,
+\]
+because every actual factor is positive and $0<h_x<1$.
+This contradicts their equality and proves strictness.
+\end{proof}
+
+\begin{lemma}[Rational continuous-time lift]\label{lem:ratelift}
+For an admissible K2P channel $e=(u,v,u)$ with $v>u^2$, replace the margin
+in Lemma~\ref{lem:lift} by
+\[
+ m_{\mathrm{ct}}=\min\{m,1-u^2/v\}.
+\]
+The same construction is admissible, has effective channel $e$, and
+every edge satisfies the continuous-time K2P constraint.
+\end{lemma}
+\begin{proof}
+A K2P channel with $v\geq u^2$ has positive off-diagonal entries:
+two equal $(1-v)/4$, and the third is
+\[
+ (1-2u+v)/4=((1-u)^2+v-u^2)/4>0.
+\]
+Hence $m>0$, and $m_{\mathrm{ct}}>0$ under strict inequality.
+The earlier estimates now give
+$c>1-m_{\mathrm{ct}}\geq u^2/v$ as well as $c>1-m$.
+The amplified left channel obeys
+\[
+ \frac vc-\left(\frac uc\right)^2=\frac{vc-u^2}{c^2}>0.
+\]
+Every other edge is JC with $0<\tau<1$, so its gap is
+$\tau-\tau^2>0$. The calculation of the effective channel is unchanged.
+\end{proof}
+
+\begin{theorem}[Complete continuous-time K2P image]\label{thm:ctmc}
+Within the admissible K2P domain, the semi-directed diamond's
+effective-channel image under edgewise continuous time is exactly
+\[
+ \{(u,v,u):0<u,v<1,\ v>u^2\}.
+\]
+The rooted version with two separately rate-compatible root arms has the
+same image.
+For any fixed admissible target pendant channels, its quartet tensor has
+a continuous-time K2P diamond realization precisely when $v>u^2$,
+provided the target internal channel is K2P. Allowing all competing
+pendant factors to change does not enlarge this set. If physical
+continuous-time K2P constraints are imposed also on the pendants, assume
+them for the target; the construction preserves them.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:variance} proves necessity and
+Lemma~\ref{lem:ratelift} proves sufficiency. Apply
+Lemma~\ref{lem:recover} to pass from effective channels to observed
+quartets. The proof of necessity in fact allowed unrestricted competing
+pendant triples.
+\end{proof}
+
+\begin{corollary}[Two explicit failures of universal equality]\label{cor:examples}
+Take every pendant channel to be $\operatorname{JC}(1/2)$.
+\begin{enumerate}
+\item The K2P channel $e_0=(3/5,1/5,3/5)\in\Th$ has probability row
+$(3/5,1/5,0,1/5)$. Its quartet is not any admissible K3P
+diamond output, even after changing every pendant edge. The same
+counterexample applies to the K2P diamond model. Also, $e_0$ cannot be
+the product of two channels from $\Th$.
+\item The internal channel $e_1=(1/2,1/4,1/2)$ has strictly positive row
+$(9/16,3/16,1/16,3/16)$ and satisfies \eqref{eq:ctmc}, with
+$\alpha=0$, $\beta=(\log 2)/2$. Its quartet is not a continuous-time
+K2P diamond output, even after changing every pendant edge.
+\end{enumerate}
+Thus universal equality after suppressing a root-trapping two-blob fails
+in the literal stochastic $\Theta_0$ for K2P and K3P, and also in the
+edgewise continuous-time K2P space allowing zero individual rates.
+\end{corollary}
+\begin{proof}
+The entries and eigenvalue bounds are exact substitutions into
+\eqref{eq:kernel}. Apply Theorems~\ref{thm:stochastic} and
+\ref{thm:ctmc}. Nonfactorization of $e_0$ is
+Lemma~\ref{lem:positive}. The nonzero eigenvalues in both examples are
+strictly below one, so neither counterexample uses a zero-length edge.
+The second example does use one zero substitution rate; it does not
+assert an obstruction for a target with both K2P rates strictly positive.
+The first target belongs directly to the source's semi-directed quartet
+edge domain. It need not split on a fixed centrally rooted quartet;
+no such splitting is used. By contrast, $e_1$ has a continuous-time
+square-root factorization, so its obstruction also holds for that
+centrally rooted comparison.
+\end{proof}
+
+\section{A finite-path lift and arbitrary root two-blobs}
+
+The explicit diamond lift extends to a finite family of displayed paths.
+This proves a positive result for the entire class of actual root
+two-blobs, rather than only the displayed example.
+
+\begin{lemma}[Finite-path rational lift]\label{lem:paths}
+Let $S$ be a finite switching set with weights $w_\sigma>0$ summing to one.
+Let $1\leq\ell_\sigma\leq L$ be integers. For $e\in\Thp$, put
+\[
+ \tau=1-\frac{m(e)}{2(L+1)},\qquad
+ c(\tau)=\sum_{\sigma\in S}w_\sigma\tau^{\ell_\sigma},\qquad
+ b=e/c(\tau),
+\]
+where $m(e)$ is the margin in Lemma~\ref{lem:lift}.
+Then $0<\tau<1$, $b\in\Thp$, and
+\[
+ \sum_{\sigma\in S}w_\sigma
+     \bigl(b\od\operatorname{JC}(\tau^{\ell_\sigma})\bigr)=e.
+\]
+Each displayed path channel is strictly admissible. The amplifier $b$
+preserves the JC or K2P equalities of $e$. The construction is rational
+when the target and weights are rational.
+\end{lemma}
+\begin{proof}
+Bernoulli's inequality, or induction on $\ell$, gives
+$\tau^\ell\geq1-\ell(1-\tau)$ for $0\leq\tau\leq1$.
+Consequently
+\[
+ c(\tau)\geq1-L(1-\tau)
+ =1-\frac{Lm(e)}{2(L+1)}>1-m(e)>0.
+\]
+The same six margin inequalities as in Lemma~\ref{lem:lift} show that
+$b$ has eigenvalues in $(0,1)$ and strictly positive transition entries.
+For every $\sigma$, $0<\tau^{\ell_\sigma}<1$, so its JC channel is
+strictly admissible. Products remain strictly admissible by
+Lemma~\ref{lem:positive}. The displayed weighted sum is $b\,c(\tau)=e$
+in each nontrivial character. At the trivial character it equals one
+because the weights sum to one. The family and rationality claims follow
+directly from the formulas.
+\end{proof}
+
+\begin{corollary}[JC equality for every actual root two-blob]\label{cor:generaljc}
+Let a finite binary semi-directed phylogenetic network have an actual
+root two-blob, with exactly two edges from the blob to its complement.
+Suppress that blob and the resulting degree-two vertex.
+Under the source's JC edge domain $0<q<1$ and strictly interior
+inheritance probabilities, the original and suppressed networks have
+exactly the same leaf-pattern model. The reverse inclusion has an
+explicit rational construction whenever the target parameters are rational.
+\end{corollary}
+\begin{proof}
+Use a rooting within the blob and denote its two outgoing cut edges by
+$s,t$. Fix all reticulation probabilities in the blob to $1/2$, or to any
+prescribed interior values. A complete choice of retained parents gives
+a tree. After marginalizing all other vertices in the blob, the two
+exterior endpoints are joined by a unique path. No exterior vertex or
+reticulation choice lies on this path: each outgoing edge is a cut edge.
+The switching weights are products of independent interior inheritance
+probabilities, and hence are positive and sum to one.
+
+Give every rooted internal blob edge and $t$ the channel
+$\operatorname{JC}(\tau)$; give $s$ the amplifier $b$.
+Let $\ell_\sigma$ count the JC edges on the retained path, including $t$,
+and let $L$ be their finite maximum. Thus $1\leq\ell_\sigma\leq L$.
+This convention counts both root arms when the path crosses the root.
+Suppressing those arms yields one admissible semi-directed JC edge with
+parameter $\tau^2$; there is no implicit factorization of an arbitrary
+given channel. The effective channel between the exterior endpoints is
+exactly the finite-path expression in Lemma~\ref{lem:paths}.
+Every target JC channel is strictly admissible, so that lemma realizes
+the channel on the suppressed edge exactly.
+
+The uniform group-based root law makes the two endpoint marginals uniform,
+so the effective channel determines their entire joint distribution.
+The remainder of the original network is kept fixed. Its conditional law
+given the two exterior endpoints involves only exterior parameters;
+matching the pair marginal therefore matches every leaf-pattern
+probability. This is the attachment-marginal factorization used in
+Sullivant's proof of Proposition~5.6 \cite{sullivant}. It also applies
+when the two exterior components contain further reticulations, because
+their choices and parameters are unchanged. This proves the reverse
+inclusion. For the forward inclusion, each retained path is a product
+of JC channels with parameters in $(0,1)$; their convex combination is
+again a JC channel with parameter in $(0,1)$. The same factorization
+allows its substitution on the suppressed edge.
+\end{proof}
+
+This result requires two \emph{boundary edges}. The broader definition
+of a two-sub-blob in \cite[Section~5.1]{brits} counts boundary
+\emph{vertices}; it does not by itself supply this cut-edge decomposition.
+We do not assert that the proof above covers every such sub-blob.
+
+\section{Formal coverage, checks and remaining work}
+
+The Lean model is the explicit polynomial map
+\eqref{eq:kernel}--\eqref{eq:quartet}. Its proof follows the displayed
+algebra, including the variance equality case and the rational lifts.
+No desired conclusion is supplied as an assumed reduction or
+identifiability oracle. The graph module proves the finite directed
+reachability certificate locating the only possible undirected root edge.
+The semi-directed module proves that the map depends only on the actual
+central edge and allows every admissible channel on that edge.
+Standard Fourier inversion and the known K2P exponential-rate dictionary
+\eqref{eq:ctmc} are cited model background, rather than newly formalized
+matrix-exponential theorems. The independent checker derives each full
+ordinary-state law from the literal retained graph, including dangling
+unobserved branches.
+For Corollary~\ref{cor:generaljc}, Lean proves the finite-path algebra
+and its JC specialization. The reduction of an arbitrary actual
+two-blob to these paths and the conditional-law gluing are given in the
+proof above, using the cited displayed-tree model background; an
+arbitrary-graph probability library is not formalized here.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.13\linewidth}>{\raggedright\arraybackslash}p{.80\linewidth}@{}}
+\toprule
+Paper & Lean declarations\\\midrule
+Lemma 1 & \texttt{root\_reachability\_iff}, \texttt{network\_reduction}\\
+Lemma 2 & \texttt{mul\_strict}, \texttt{kernel\_sum}\\
+Lemma 3 & \texttt{lift\_valid}, \texttt{lift\_effective}, \texttt{lift\_has\_family}\\
+Lemma 4 & \texttt{scalar\_ratio}, \texttt{internal\_unique}\\
+Theorem 5 & \texttt{semi\_effective\_image\_iff}, \texttt{semi\_quartet\_image\_iff}; rooted counterparts \texttt{effective\_image\_iff}, \texttt{quartet\_image\_iff}\\
+Lemma 6 & \texttt{squareGap\_mul}, \texttt{squareGap\_blend}, \texttt{semi\_path\_cross\_strict}, \texttt{semi\_effective\_rate\_strict}\\
+Lemma 7 & \texttt{continuous\_is\_strict}, \texttt{rateLift\_valid}, \texttt{rateLift\_compatible}, \texttt{rateLift\_effective}\\
+Theorem 8 & \texttt{semi\_continuous\_image\_iff}, \texttt{semi\_continuous\_quartet\_image\_iff}; rooted counterparts in \texttt{ContinuousLift.lean}\\
+Corollary 9 & \texttt{boundary\_admissible}, \texttt{boundary\_not\_product}, \texttt{semi\_boundary\_not\_network}, \texttt{continuous\_boundary\_strict}, \texttt{continuous\_boundary\_valid}, \texttt{semi\_continuous\_boundary\_not\_network}\\
+Lemma 10 & \texttt{path\_lift}, \texttt{path\_coefficient\_gap}, \texttt{path\_mixture\_inverse}\\
+Corollary 11 & \texttt{jc\_path\_lift} for finite-path algebra; graph and conditional-law bridge in text using \cite[Proposition 5.6]{sullivant}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact rational checker tests 9,604 products from a 98-channel grid,
+139 diamond lifts and 139 arbitrary finite-path lifts. It tests 240 rooted
+networks and 81 semi-directed assignments, including a nonsplittable
+central channel, all 82,176 associated Fourier coordinates, and 963
+internal-edge ratio identities. Four rooted and two direct semi-directed
+ordinary-state network laws contribute 1,536 full-pattern checks. Both
+counterexample quartet laws are strictly positive: their smallest site
+probabilities are respectively $33/20480$ and $7/4096$. These checks
+support, but do not replace, the symbolic proof.
+
+The repository and literature audit is recorded separately. In particular,
+Sullivant's open-model splittability theorem is credited; the existing
+repository coalescent root-blob work concerns a different observation
+model. Kriebel's strict-interior tree--theta-trinet collisions
+\cite{kriebel} concern a three-attachment network, while our two-attachment
+diamond is tree-like and the question is its exact edge image.
+The JC equality statement now holds for arbitrary actual root two-blobs
+with two cut edges; the wider two-sub-blob question remains open here.
+A next useful target is
+to identify which blob topologies force strictness of analogous
+continuous-time rate inequalities.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{brits}
+J. Brits, N. Holtgrefe, L. van Iersel and S. Martin.
+\emph{On Tree-Network Distinguishability and Full Identifiability of
+Phylogenetic Networks}. \href{https://arxiv.org/abs/2607.12919v3}{arXiv:2607.12919v3},
+25 August 2026.
+\bibitem{sullivant}
+S. Sullivant. Phylogenetic network models as graphical models.
+\emph{Bulletin of Mathematical Biology} 88, 136 (2026).
+\href{https://doi.org/10.1007/s11538-026-01695-3}{doi:10.1007/s11538-026-01695-3}.
+\bibitem{kimura}
+M. Kimura. A simple method for estimating evolutionary rates of base
+substitutions through comparative studies of nucleotide sequences.
+\emph{Journal of Molecular Evolution} 16, 111--120 (1980).
+\href{https://doi.org/10.1007/BF01731581}{doi:10.1007/BF01731581}.
+\bibitem{embedding}
+M. Casanellas, J. Fern\'andez-S\'anchez and J. Roca-Lacostena.
+\emph{Embeddability and rate identifiability of Kimura 2-parameter matrices}.
+\emph{Journal of Mathematical Biology} 80 (2020), 995--1019.
+\href{https://doi.org/10.1007/s00285-019-01446-0}{doi:10.1007/s00285-019-01446-0}.
+\bibitem{kriebel}
+A. Kriebel. \emph{Exact Tree--Theta-Trinet Collisions under the Kimura
+2- and 3-Parameter Models}. Unrefereed preprint, deposited manuscript
+1.2.7, Zenodo version 1.2.6, 28 August 2026.
+\href{https://doi.org/10.5281/zenodo.22136869}{doi:10.5281/zenodo.22136869}.
+\end{thebibliography}
+\endgroup
+\end{document}
