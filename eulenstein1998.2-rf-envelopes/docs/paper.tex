@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\RF}{\operatorname{RF}}
+\newcommand{\dep}{\operatorname{depth}}
+\newcommand{\DC}{\operatorname{DC}}
+\title{Sharp RF-conditioned upper bounds for mapping intermediates, crossings, and losses}
+\author{AI-assisted research draft for repository review}
+\date{29 November 2026\\\small Partial answer to \texttt{eulenstein1998.2}; scoped results Claimed}
+\begin{document}
+\maketitle
+\begin{abstract}
+Eulenstein, Mirkin, and Vingron asked how duplication-based tree scores relate to ordinary cluster disagreement. For rooted binary trees with distinct, identical taxon sets, write $k=\RF(G,S)/2$. We give the sharp upper envelopes $M,C\le k(k+3)/2$ and $L\le k(k+5)/2$, where $M$ is the original mapping-intermediate count, $C$ the source crossing count, and $L$ the loss count. For positive $k$, equality in any envelope occurs precisely when the common-cluster decomposition has one nontrivial disagreement component, whose species tree is a caterpillar and whose every internal gene node maps to its root. Explicit labelled trees attain all three envelopes simultaneously for every $n\ge k+2$. The new contribution claimed here is the RF-conditioned sharpening and equality description; reconciliation identities, global diameter work, and the common-cluster method are prior work. The Lean draft proves the concrete component inequalities and witnesses, and transports the inequalities through an explicit decomposition certificate. Its general construction is a stated literature boundary. The sources are reviewed but uncompiled: no kernel-verification or external-submission claim is made.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+The catalogue's question \texttt{eulenstein1998.2} comes from the conclusion of Eulenstein--Mirkin--Vingron \cite{EMV98}. It asks for relations between duplication-based scores and conventional tree comparison, including noncoinciding clusters. We treat rooted binary trees $G,S$ on the same $n$ distinct taxa. The direction matters: $G$ is mapped into $S$. Multicopy gene labels, nonbinary trees, transfers, and the full range of attainable score tuples are outside this result.
+
+The original mapping definitions and the identities behind our argument occur in \cite{EMV97,EMV98}. Zheng--Zhang \cite{ZZ14} relate duplication, loss and deep-coalescence costs to RF by logarithmic equivalence and use common-cluster decomposition. ``Logarithmically equivalent'' concerns logarithms of scores; it does not mean the original scores differ by only a logarithmic factor. The exact identity $\DC=L-2D$ is due to earlier reconciliation work; see Zhang \cite{Z11}. Bijective gene-tree parsimony diameters were studied in \cite{GE18}; general loss and duplication--loss diameters were subsequently studied in \cite{GET21}. We do not claim these identities, the decomposition, or a new global diameter theorem.
+
+The proposed addition is the exact dependence on the number $k$ of discordant clusters, particularly for the literal intermediate and crossing scores, and the complete upper-equality condition. The novelty audit found no matching result in the inspected sources or repository history. That bounded search does not certify priority. Specialist comparison with the complete diameter literature is still appropriate; some published full texts were unavailable, as recorded in \texttt{AUDIT.md}.
+
+A separate catalogue entry, \texttt{eulenstein1998.1}, must not be presented as newly solved here. The publisher abstract of Ma--Li--Zhang \cite{MLZ00} explicitly states that its linear-time computation of losses associated with duplications answers the 1998 question. We therefore abandoned that initial selection. We did not obtain the full article and do not equate a compact/counting output with an expanded event list without that text.
+
+\section{Definitions and main statements}
+For a gene node $u$, let $\mu(u)$ be the least common ancestor in $S$ of the leaves below $u$, and let $d(u)=\dep_S(\mu(u))$, with the species root at depth zero. Gene edges are directed from parent $u$ to child $v$. Their contribution to $M$ is
+\[
+ \max\{d(v)-d(u)-1,0\}.
+\]
+Thus endpoints are excluded, and a zero-length image contributes zero. A duplication is an internal gene node with at least one child having the same image as the node. Let $D$ be their number, $O$ the number with exactly one such child, and $T$ the number with two. Let $E$ count all equal-image gene edges. Then $D=O+T$, $E=D+T$, and the source identities give
+\[
+ L=M+O,\qquad C=L-D,\qquad M=C+T.
+\]
+Here $C$ denotes crossings; it is not the Guig\'o cost function, which equals $L$ in this setting. Our code evaluates crossings through the published identity, rather than introducing another crossing convention.
+
+Write $\mathcal C(t)$ for all node clusters, including leaves and root. Since leaf and root clusters coincide,
+\[
+ k=|\mathcal C(G)\setminus\mathcal C(S)|=\RF(G,S)/2.
+\]
+A caterpillar is a rooted binary tree in which every internal node has a leaf child. Call $(G,S)$ \emph{root spanning} if every internal gene node maps to the species root.
+
+We make the decomposition interface explicit. An \emph{RF decomposition certificate} for $(G,S)$ is a finite list of pairs $(G_i,S_i)$, each with the same distinct taxa and $n_i\ge3$, satisfying
+\[
+ \begin{aligned}
+ \sum_i(n_i-2)&=k,& M(G,S)&=\sum_i M(G_i,S_i),\\
+ C(G,S)&=\sum_i C(G_i,S_i),& L(G,S)&=\sum_i L(G_i,S_i).
+ \end{aligned}
+\]
+These conditions contain no bound on a component score. They are precisely the fields of \texttt{RFDecomposition}. The standard construction cuts common proper clusters and discards agreement components; the remaining pairs have no common proper internal cluster, hence their half RF is $n_i-2$. Section~\ref{sec:decomposition} states the published/concrete scope of this construction.
+
+\begin{theorem}[RF envelopes and upper equality]\label{thm:rf}
+For a pair of trees equipped with an RF decomposition certificate,
+\[
+ 2M\le k(k+3),\qquad 2C\le k(k+3),\qquad 2L\le k(k+5).
+\]
+If $k>0$, equality in any one of these inequalities holds if and only if the certificate has exactly one component, its species tree is a caterpillar, and every internal node of its gene tree maps to the species root. Consequently, equality in one of the three inequalities implies equality in the other two.
+\end{theorem}
+
+\begin{theorem}[Attainment at every feasible taxon count]\label{thm:sharp}
+For all integers $k,m\ge0$ there are explicit rooted binary trees on $n=k+2+m$ distinct taxa with half RF $k$ and
+\[
+ 2M=2C=k(k+3),\qquad 2L=k(k+5).
+\]
+For $m=0$, take the species caterpillar on $0,\ldots,k+1$ whose top leaf is $k+1$, and the gene caterpillar whose deepest cherry is $\{0,k+1\}$ and whose successive added leaves are $1,\ldots,k$. For $m>0$, add the same $m$ fresh pendant root taxa to both trees.
+\end{theorem}
+
+For actual tree pairs, the standard common-cluster construction supplies the certificate, and Theorem~\ref{thm:rf} gives the announced envelopes. In the formal development this last construction is a transparent input, not an omitted proof hidden behind an axiom. Theorem~\ref{thm:sharp}, including actual RF counts and padding, is independent of that input. At $k=0$ the bounds and constructions yield zero. The one-taxon case also has zero scores but is immaterial to the extremal statement.
+
+\section{A concrete tree bound}
+Let
+\[
+ Q=\sum_{u\text{ internal in }G}d(u),\qquad
+ \operatorname{Sa}(S)=\sum_{x\text{ leaf in }S}\dep_S(x).
+\]
+
+\begin{lemma}[Telescoping identity]\label{lem:energy}
+For good gene and species trees on the same distinct $n$ taxa,
+\[
+ M+Q+2n-2=\operatorname{Sa}(S)+E.
+\]
+\end{lemma}
+\begin{proof}
+For an image edge with endpoint depths $a\le b$, its intermediate count equals $b-a-1+\mathbf1_{a=b}$. Sum over the $2n-2$ gene edges. Each nonroot internal gene depth occurs once as a child and twice as a parent, each leaf depth once as a child, and the root depth is zero. This gives the identity. The Lean proof first establishes the same telescoping identity for any good gene tree, with its root-depth term retained, then specializes to equal taxon sets.
+\end{proof}
+
+\begin{lemma}[Two elementary extremal bounds]\label{lem:elementary}
+A rooted binary tree with $n$ leaves satisfies
+\[
+ 2\operatorname{Sa}(S)\le n^2+n-2,
+\]
+with equality precisely for caterpillars. For a valid gene--species pair with $n\ge2$, $E\le n-2$. If the pair is root spanning then $E=n-2$.
+\end{lemma}
+\begin{proof}
+For a species root split into $a,b\ge1$ leaves, Sackin's index is the sum of the two child indices plus $a+b$. The induction deficit from the quadratic bound includes $2(a-1)(b-1)$. Equality therefore requires child equality and $a=1$ or $b=1$ at each internal node, precisely the caterpillar condition.
+
+A gene leaf cannot have the same LCA image as its parent: the other child contains a different taxon. Thus equal-image edges must enter nonroot internal gene nodes, of which there are $n-2$. If every internal gene node maps to the species root, all of those $n-2$ edges have equal images.
+\end{proof}
+
+\begin{theorem}[Component bounds and all upper equality cases]\label{thm:component}
+For any valid pair on $n\ge2$ distinct taxa,
+\[
+ 2M,2C\le n^2-n-2,\qquad 2L\le n^2+n-6.
+\]
+Equality in any one of these bounds holds precisely when the species tree is a caterpillar and the pair is root spanning. In that case $T=0$ and $D=O=n-2$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:energy}, $Q\ge0$ and Lemma~\ref{lem:elementary} give
+\[
+ M\le\frac{n^2+n-2}{2}+(n-2)-(2n-2)
+   =\frac{n^2-n-2}{2}.
+\]
+Equality forces $Q=0$ and equality in the Sackin bound, so it forces precisely the stated conditions. Conversely those conditions give $Q=0$, maximal Sackin index, and $E=n-2$, and hence equality for $M$.
+
+Since $M=C+T$ and $T\ge0$, the same upper bound holds for $C$. Also $O\le E\le n-2$, so $L=M+O$ gives the displayed loss bound. Equality for $C$ or $L$ forces equality for $M$.
+
+It remains to prove simultaneous attainment. A species caterpillar has a leaf child of its root, say taxon $x$. Every nonempty cluster whose LCA is that root contains $x$. Two disjoint gene child clusters therefore cannot both map to the root. Under root spanning there are no two-sided duplications, so $T=0$. The identities $E=D+T$ and $D=O+T$ then give $D=O=n-2$. Both remaining bounds are equalities. This also explains the rigidity of the extremal gene tree: all its internal clusters contain the same root-adjacent species taxon.
+\end{proof}
+
+\section{Decomposition and proof of the RF theorem}\label{sec:decomposition}
+Zheng--Zhang's Lemma~3 \cite{ZZ14} cuts a common proper cluster in both trees and replaces it by one new leaf in each outside tree. Their Section~3.3 applies the same framework to loss and deep-coalescence comparisons. The decomposition principle and its use for RF are prior work.
+
+For clarity, the local reason for intermediate additivity is as follows. Inside the common cluster, the LCA depths in the full species tree differ from their restricted depths by one constant, so edge-interior counts agree. Outside it, all original LCA images and image paths survive the collapse. The edge entering the common-cluster root becomes the edge entering the new leaf, with the same image path. Equal-image statuses at all remaining internal gene nodes also agree. Hence the cut preserves the sums of $M,O,D$, and therefore of $L$ and $C$. RF disagreement adds because the common cut cluster contributes no disagreement. Repeating the cut leaves irreducible disagreement components and agreement components of zero cost.
+
+The Lean source does not implement that entire recursive construction. It proves a concrete common-root-pendant split in Lemma~\ref{lem:padding}, and states the general additive construction as \texttt{RFDecomposition}. Accordingly its RF theorem is a certificate-based transport theorem. The full tree interpretation uses the published decomposition and the local score-preservation argument above; neither is misreported as a kernel-checked part of this uncompiled draft.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rf}]
+Put $k_i=n_i-2>0$. Theorem~\ref{thm:component} gives $2M_i,2C_i\le k_i(k_i+3)$ and $2L_i\le k_i(k_i+5)$. For either offset $a=3,5$,
+\[
+ \sum_i k_i(k_i+a)
+ = k(k+a)-2\sum_{i<j}k_i k_j\le k(k+a).
+\]
+The decomposition identities prove all three bounds. When $k>0$, all $k_i$ are positive, so equality in the last inequality holds exactly when there is one component. Equality then holds precisely under Theorem~\ref{thm:component}'s component condition. The reverse implication is immediate from the same component theorem.
+\end{proof}
+
+\section{Explicit sharpness and padding}
+Define $B_0$ to be leaf $0$ and $B_{j+1}$ to have children leaf $j+1$ and $B_j$. Define $A_{x,0}$ to be the cherry $(x,0)$ and $A_{x,j+1}$ to have children leaf $j+1$ and $A_{x,j}$. The pair in Theorem~\ref{thm:sharp} is
+\[
+ (G_k,S_k)=(A_{k+1,k},B_{k+1}).
+\]
+Every internal gene cluster contains both $0$ and $k+1$, which lie on opposite sides of the species root. The component is therefore root spanning and attains all the bounds of Theorem~\ref{thm:component}.
+
+Its noncommon gene clusters are exactly
+\[
+ \{k+1\}\cup\{0,\ldots,j\},\qquad 0\le j<k.
+\]
+They are distinct by cardinality. None is a singleton species cluster. Any species prefix cluster containing $k+1$ must be the whole taxon set, and these $k$ clusters are proper. All singleton and root clusters are common. Consequently the half RF is exactly $k$.
+
+\begin{lemma}[A concrete common pendant split]\label{lem:padding}
+Let $x$ be absent from the common taxon set of $G,S$. Replace both trees by a new root with children leaf $x$ and the old tree. The resulting pair has the same half RF and the same $M,C,L$.
+\end{lemma}
+\begin{proof}
+All old LCA depths increase by one, preserving their differences and equal-image statuses. The two new root edges have image length one and the new root is a speciation, so they contribute no intermediates or duplications. Thus $M,O,D$, hence $L,C$, are unchanged. The only new clusters are the common singleton $\{x\}$ and the common full taxon set. Old cluster disagreement is unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+The component argument and explicit cluster count prove the result for $m=0$. For each further step choose the next unused integer taxon and apply Lemma~\ref{lem:padding}. Induction gives the same scores and half RF on $k+2+m$ leaves. The Lean declaration \texttt{padded\_upper\_witness} includes this induction.
+\end{proof}
+
+\section{Verification, exact formal scope, and remaining work}
+The draft Lean project represents actual labelled rooted binary trees, tests distinct labels by recursive disjointness, computes LCA depth recursively, and derives $M$ from its literal edge-interior definition. The component bounds do not assume numeric reconciliation inequalities. The only general tree-decomposition boundary is the explicit certificate in Theorem~\ref{thm:rf}; the source identities used to interpret $L$ and $C$ are stated definitions backed by \cite{EMV98}. Lean compilation was not run. There are no admission tokens or custom axiom declarations in the proof development; only the separate Palomar Challenge contains intentional placeholders. Static agreement is not kernel verification.
+
+\begin{center}\small
+\begin{tabular}{p{0.23\linewidth}p{0.69\linewidth}}
+\toprule
+Paper result & Lean declarations in \texttt{RFEnvelopes.Tree}\\
+\midrule
+Theorem~\ref{thm:rf} & \texttt{rf\_upper\_bounds}, \texttt{rf\_upper\_equality}\\
+Theorem~\ref{thm:sharp} & \texttt{upper\_witness}, \texttt{padded\_upper\_witness}\\
+Lemma~\ref{lem:energy} & \texttt{same\_energy}, from \texttt{intermediate\_energy}\\
+Lemma~\ref{lem:elementary} & \texttt{sackin\_bound}, \texttt{sackin\_eq\_iff}, \texttt{equalEdges\_bound}, \texttt{equalEdges\_exact}\\
+Theorem~\ref{thm:component} & \texttt{component\_M\_bound}, \texttt{component\_C\_bound}, \texttt{component\_L\_bound}, their \texttt{\_eq\_iff} counterparts, \texttt{component\_max\_counts}\\
+Lemma~\ref{lem:padding} & \texttt{common\_pendant\_invariance}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Python checker enumerates every ordered pair of rooted binary trees through five taxa (11,260 pairs), checks 400 deterministic random pairs on six through nine taxa, and checks the witnesses for $0\le k\le40$ with three padding steps each. It computes LCA interiors, independently enumerates original duplication-associated annotation losses, and independently computes lineage occupancies for $\DC=L-2D$. It verifies all common-cluster sums and all three upper equality conditions. Crossings are evaluated through $C=L-D$, not by an independent crossing-graph routine. These finite checks support, but do not replace, the proofs.
+
+The original question remains broader. Lower-envelope consequences such as $M,C\ge k+1$ and $L\ge k+2$ for $k>0$ follow from known $\DC\ge k$, $D\ge1$ and the score identities; they are background, not new formal claims of this package. Characterizing every attainable $(D,M,C,L)$ at fixed RF, extending the exact result to repeated labels or nonbinary trees, completing the general decomposition construction in Lean, and compiling and reviewing the draft remain open tasks here. The package is marked \emph{Partial}; its mathematical results are \emph{Claimed}, pending specialist review.
+
+\begin{thebibliography}{9}
+\bibitem{EMV97} O. Eulenstein, B. Mirkin, and M. Vingron. Comparison of annotating duplication, tree mapping, and copying as methods to compare gene trees with species trees. In \emph{Mathematical Hierarchies and Biology}, DIMACS Series 37, 71--94, 1997. Author manuscript: \url{https://titan.dcs.bbk.ac.uk/~mirkin/papers/emv.pdf}.
+\bibitem{EMV98} O. Eulenstein, B. Mirkin, and M. Vingron. Duplication-based measures of difference between gene and species trees. \emph{J. Comput. Biol.} 5:135--148, 1998. \url{https://doi.org/10.1089/cmb.1998.5.135}.
+\bibitem{EV98} O. Eulenstein and M. Vingron. On the equivalence of two tree mapping measures. \emph{Discrete Appl. Math.} 88:101--126, 1998. \url{https://doi.org/10.1016/S0166-218X(98)00068-7}.
+\bibitem{MLZ00} B. Ma, M. Li, and L. Zhang. From gene trees to species trees. \emph{SIAM J. Comput.} 30:729--752, 2000. \url{https://doi.org/10.1137/S0097539798343362}.
+\bibitem{Z11} L. Zhang. From gene trees to species trees II: Species tree inference by minimizing deep coalescence events. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 8:1685--1691, 2011. \url{https://doi.org/10.1109/TCBB.2011.83}.
+\bibitem{ZZ14} Y. Zheng and L. Zhang. Are the duplication cost and Robinson--Foulds distance equivalent? \emph{J. Comput. Biol.} 21:578--590, 2014. \url{https://doi.org/10.1089/cmb.2014.0021}. Open text: \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC4116105/}.
+\bibitem{GE18} P. G\'orecki and O. Eulenstein. Bijective diameters of gene tree parsimony costs. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 15:1723--1727, 2018 (online 2017). \url{https://doi.org/10.1109/TCBB.2017.2735968}.
+\bibitem{GET21} P. G\'orecki, O. Eulenstein, and J. Tiuryn. The unconstrained diameters of the duplication--loss cost and the loss cost. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 18:2125--2135, 2021 (online 2019). \url{https://doi.org/10.1109/TCBB.2019.2919617}.
+\end{thebibliography}
+\end{document}
