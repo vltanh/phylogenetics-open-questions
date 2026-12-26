@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Bin}{\operatorname{Bin}}
+\title{Exact parsimony calibration for ascertained, heterogeneous binary quartets}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026\\\textbf{Status: Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider binary characters on a fixed quartet tree, with a stationary asymmetric
+two-state Markov process at each character. Both the stationary frequency and all
+five edge parameters may vary between characters. Only nonconstant characters are
+observed. We prove that the probability of a character supporting either incorrect
+quartet is at most $1/3$, by reducing the actual Markov law to its 32 edge corners.
+The resulting binomial upper-tail calibration for an incorrect selected parsimony
+winner, measured against its runner-up, is exact at every sample size. The same bound
+holds when parameters are chosen as functions of previously observed characters,
+provided each conditional character law remains in the stated model. An explicit
+stationary boundary model attains every bound. A repeated-character example shows
+why correct marginal models alone do not suffice. This is a precise partial answer
+to catalogue question \texttt{cavender1981.4}; identification with every detail of
+the original paper's test remains subject to access to that paper. Complete Lean
+proof sources accompany the manuscript, but compilation and kernel checking have
+not been performed.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+Cavender studied confidence procedures based on parsimony
+\cite{cavender1978,cavender1981}. The catalogue records a question in the latter
+paper, pp.~227--228, about simultaneously allowing character-specific edge lengths,
+asymmetric transition probabilities, unobservable constant patterns, and
+character-specific equilibrium frequencies. Felsenstein's accessible discussions
+describe the statistic comparing the most parsimonious quartet with its next best
+competitor \cite{felsenstein1985,felsenstein1988}. The historical worst-case
+construction and the use of binomial tails are credited to that work. We do not
+claim the number $1/3$ or the elementary binomial domination argument as new.
+
+Our contribution for review is the simultaneous, uniform treatment of all these
+heterogeneities after ascertainment, a bound for the \emph{sum} of the two incorrect
+split probabilities, and the exact calibration of the selected-winner statistic
+under an explicit conditional model. The Markov and random-cluster descriptions
+of equal-input evolution are classical; a modern treatment is
+Casanellas--Steel \cite[Section~2.3, Proposition~2]{casanellas2017}.
+We derive the quartet expansion directly from its transition matrices.
+
+The full Cavender (1981) article was not accessible during this work. The question
+and its location were read from the repository catalogue; the model and test below
+are stated independently and completely. We therefore retain a \emph{partial}
+catalogue scope, and do not assert a complete historical resolution or priority.
+No existing repository draft or checked pull request was found for this question.
+
+\section{A sharp single-character inequality}
+
+Label the leaves $0,1,2,3$, with true split $T_0=01\mid23$. Root the quartet at
+the internal vertex adjacent to leaves 0 and 1. Write $a,b,t,c,d\in[0,1]$ for the
+retention parameters of the four pendant edges and the internal edge, in that
+order. Let $\pi(1)=p$, $\pi(0)=1-p$, where $p\in[0,1]$. On an edge with retention
+$r$, the transition probability is
+\begin{equation}\label{eq:kernel}
+ K_r(i,j)=r\ind_{i=j}+(1-r)\pi(j).
+\end{equation}
+The root also has distribution $\pi$. Thus the law is stationary along every edge.
+The parameters 0 and 1 include the closed-model limits of infinite and zero edge
+length. We make no molecular-clock assumption.
+
+For a pattern $x=(x_0,x_1,x_2,x_3)$, its probability is the actual hidden-state sum
+\begin{equation}\label{eq:site}
+ P_m(x)=\sum_{i,j\in\{0,1\}}\pi(i)
+ K_a(i,x_0)K_b(i,x_1)K_t(i,j)K_c(j,x_2)K_d(j,x_3).
+\end{equation}
+Let $V$ be the event that $x$ is nonconstant, and $W$ the event that it supports
+either incorrect split $T_A=02\mid13$ or $T_B=03\mid12$. Thus $W$ consists of
+0101, 1010, 0110, and 1001. Put $v_m=P_m(V)$ and $w_m=P_m(W)$.
+
+\begin{lemma}[Finite Markov expansion]\label{lem:expansion}
+For valid parameters, all $P_m(x)$ are nonnegative and their sum is 1.
+For $z\in\{0,1\}^5$, let $m_z$ replace the five retentions by $z$, keeping $p$.
+Then
+\[
+ P_m(x)=\sum_z \lambda_z P_{m_z}(x),\qquad
+ \lambda_z=\prod_{e=1}^5 r_e^{z_e}(1-r_e)^{1-z_e}.
+\]
+Endpoint factors have their usual Bernoulli meaning, so no expression $0^0$ is
+needed. In particular, every $\lambda_z$ is nonnegative.
+\end{lemma}
+\begin{proof}
+Each transition matrix has nonnegative entries and row sum 1. Summing
+\eqref{eq:site} over the leaves, then over the hidden vertices, gives normalization.
+Each of the five transition factors is affine in its retention. Expanding their
+product gives the displayed 32-term identity. At a corner, retained edges copy
+the parent, and cut edges independently redraw from $\pi$.
+\end{proof}
+
+\begin{proposition}[Both incorrect splits at once]\label{prop:third}
+For every valid stationary binary quartet model,
+\begin{equation}\label{eq:third}
+ 3w_m\le v_m.
+\end{equation}
+\end{proposition}
+\begin{proof}
+It suffices by Lemma~\ref{lem:expansion} to check the edge corners. Set
+$u=p(1-p)$, so $0\le u\le1/4$. Deleting the cut edges gives a partition of the
+observed leaves into blocks with independent Bernoulli-$p$ states. Components
+without observed leaves do not change the leaf distribution. All 32 masks fall
+into the following five classes:
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Observed leaf blocks & Masks & $v_m$ & $w_m$\\
+\midrule
+One block & 1 & $0$ & $0$\\
+Two blocks & 5 & $2u$ & $0$\\
+Three blocks, a true-cherry pair & 8 & $3u$ & $0$\\
+Three blocks, a crossing pair & 4 & $3u$ & $u$\\
+Four blocks & 14 & $2u(2-u)$ & $4u^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Two observed blocks cannot display an incompatible split. For three blocks, a
+crossing pair means one leaf on each side of the true internal edge: the other
+two leaves are singleton blocks. A wrong informative pattern then has probability
+$p(1-p)^2+(1-p)p^2=u$; all other three-block cases have no wrong pattern.
+For four blocks, each of the four wrong patterns has probability $u^2$.
+The only remaining inequality is
+\[
+ 2u(2-u)-12u^2=2u(2-7u)\ge0,
+\]
+which follows from $u\le1/4$. This proves the claim, including endpoint cases.
+\end{proof}
+
+\begin{corollary}[Ascertainment]\label{cor:filtered}
+If $v_m>0$, the conditional law
+$Q_m(x)=\ind_V(x)P_m(x)/v_m$ is a probability distribution and satisfies
+\[
+ Q_m(W)\le\frac13.
+\]
+\end{corollary}
+\begin{proof}
+Divide \eqref{eq:third} by $3v_m$. Normalization follows by summing the definition
+of $Q_m$.
+\end{proof}
+
+Only the two constant patterns are removed. Conditioning further on being
+parsimony informative is a different sampling model: at a sharp corner,
+\emph{all} such patterns support the same wrong tree. Singleton patterns must
+therefore remain in the sample-size denominator.
+
+\section{Heterogeneous and history-dependent characters}
+
+Fix the number $n$ of observed nonconstant characters. At step $i$, the parameters
+$m_i$ may be any deterministic function of the complete observed history
+$x_1,\ldots,x_{i-1}$, as long as they satisfy the preceding model and $v_{m_i}>0$.
+The conditional distribution of $x_i$ is exactly $Q_{m_i}$. This includes
+independent characters with arbitrary, unrelated edge parameters and frequencies.
+It also permits dependence, but it requires the stated property of every
+\emph{conditional} law; properties of individual marginal distributions alone
+are insufficient.
+
+Define $B_n(k)$ by
+\[
+ B_0(k)=\ind_{k=0},\quad B_{n+1}(0)=1,\quad
+ B_{n+1}(k+1)=\tfrac13 B_n(k)+\tfrac23 B_n(k+1).
+\]
+This is the upper-tail probability of $\Bin(n,1/3)$, equivalently
+$3^{-n}\sum_{j=k}^n\binom nj2^{n-j}$ for $0\le k\le n$, with the usual extensions
+outside that range. Let $N_W$ count observed characters in $W$.
+
+\begin{theorem}[Exact binomial domination]\label{thm:domination}
+For every such history-dependent experiment and every $k\ge0$,
+\[
+ \Prb(N_W\ge k)\le B_n(k).
+\]
+\end{theorem}
+\begin{proof}
+Induct on the remaining number of characters. Given the first observed character,
+the continuation is an allowed experiment of length $n-1$. If the first character
+is in $W$, the continuation needs $k-1$ further wrong characters; otherwise it needs
+$k$. Apply the induction hypothesis separately after every possible first pattern.
+Writing $q=Q_{m_1}(W)$, the resulting bound is
+$qB_{n-1}(k-1)+(1-q)B_{n-1}(k)$.
+Corollary~\ref{cor:filtered} gives $q\le1/3$, and binomial upper tails decrease in
+their threshold. The expression is therefore at most $B_n(k)$. The zero threshold
+and empty experiment give the induction bases. Notice that no factorization of
+the unconditional character distributions was used.
+\end{proof}
+
+\section{Selected parsimony winners and exact size}
+
+For each character, the parsimony score of a proposed quartet is the minimum
+number of changed edges over its four assignments to the two internal vertices.
+Let $S_0,S_A,S_B$ be the total scores on the three quartet trees, and let
+$N_0,N_A,N_B$ count the patterns supporting their respective splits.
+
+\begin{lemma}[Actual parsimony and split counts]\label{lem:parsimony}
+For every alignment,
+\[
+ S_0+N_0=S_A+N_A=S_B+N_B,\qquad N_W=N_A+N_B.
+\]
+Consequently, an incorrect tree beats both competitors by at least $k$ steps
+exactly when
+\[
+ (N_A\ge N_0+k\ \text{and}\ N_A\ge N_B+k)
+ \quad\text{or}\quad
+ (N_B\ge N_0+k\ \text{and}\ N_B\ge N_A+k).
+\]
+This event implies $N_W\ge k$.
+\end{lemma}
+\begin{proof}
+For a constant pattern all scores are 0. A singleton pattern has score 1 on every
+tree. An informative pattern has score 1 on its displayed split and 2 on the
+other two. These assertions also follow by enumerating the four internal-state
+assignments, which is how the formal definition is evaluated. Adding the per-site
+identities proves the result. The two incompatible split classes are disjoint,
+and the displayed inequalities imply $k\le N_A+N_B$.
+\end{proof}
+
+\begin{theorem}[Sharp selected-winner calibration]\label{thm:sharp}
+For $k\ge1$, let $E_k$ be the event that an incorrect quartet is the unique
+parsimony winner and its score advantage over the runner-up is at least $k$.
+For every experiment of Section~3,
+\[
+ \Prb(E_k)\le B_n(k).
+\]
+For each $n$ and $k$, equality holds for independent characters from one fixed
+stationary closed-model quartet. Hence $B_n(k)$ is the greatest achievable
+error probability over the stated experiment class.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:parsimony} and Theorem~\ref{thm:domination} give the upper bound.
+For equality, take $p=1/2$ and $(a,b,t,c,d)=(1,0,1,1,0)$. Leaves 0 and 2 always
+share their state. The conditional probabilities of neutral, true-split,
+$T_A$-supporting, and $T_B$-supporting patterns are respectively
+\[
+ (2/3,\ 0,\ 1/3,\ 0).
+\]
+Thus $N_0=N_B=0$ almost surely, and $E_k$ is exactly $\{N_A\ge k\}$.
+Independent repetition gives the binomial recursion and equality for every
+sample size and threshold. The same witness proves attainment within the larger
+history-dependent class.
+\end{proof}
+
+For a desired level $\alpha$, compute the smallest positive integer $k_\alpha$
+with $B_n(k_\alpha)\le\alpha$, and declare the best quartet only if its gap to
+the runner-up is at least $k_\alpha$. The included exact-rational command
+\texttt{checks/calibrate.py} takes the total number of nonconstant columns and
+the three split counts. For example, three nonconstant columns supporting the
+same split give the sharp tail $1/27$, below $0.05$.
+This is a fixed-sample guarantee. Repeated inspection and data-dependent stopping
+are outside the theorem.
+
+The equality model uses zero and complete-reset retentions. Our formal sharpness
+claim is for the closed parameter cube $[0,1]^5$. Strictly positive finite edge
+lengths give an open parameter region; equality there is not asserted. A separate
+formal supremum statement for that restricted region is not part of this draft.
+
+\section{Why marginal assumptions do not suffice}
+
+\begin{proposition}[Copying one character]\label{prop:dependence}
+Draw one character from the sharp conditional model of Theorem~\ref{thm:sharp}
+and repeat it $n\ge1$ times. Every observed character has the same valid
+stationary, ascertained marginal law. Nevertheless, the probability that a wrong
+tree wins by $n$ steps is $1/3$, whereas $B_n(n)=3^{-n}$.
+\end{proposition}
+\begin{proof}
+If the original character supports $T_A$, every copy supports $T_A$, and the
+wrong score advantage is $n$. Otherwise all copies are neutral. These alternatives
+have probabilities $1/3$ and $2/3$. The diagonal binomial formula follows directly
+from its recursion. After the first character, the conditional law in this copying
+experiment need not be a stationary quartet law, which explains why it is outside
+Theorem~\ref{thm:domination}.
+\end{proof}
+
+\section{Formal correspondence and verification status}
+
+The proof sources use the actual five-edge Markov sum, retain all 16 leaf patterns,
+condition only on nonconstancy, and minimize the actual parsimony edge-change
+count. The finite datatype \texttt{Experiment} records every conditional site and
+every possible continuation. Its expectation is a finite sum of products of those
+conditional probabilities. There are no hypotheses that assume the desired
+probability or score inequality.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\linewidth}p{0.71\linewidth}@{}}
+\toprule
+Manuscript & Lean declarations (namespace \texttt{CavenderCalibration})\\
+\midrule
+Lemma~\ref{lem:expansion} & \texttt{site\_nonneg}, \texttt{site\_total}, \texttt{site\_corner\_expansion}\\
+Proposition~\ref{prop:third} & \texttt{three\_wrong\_le\_variable}\\
+Corollary~\ref{cor:filtered} & \texttt{law\_total}, \texttt{wrong\_rate\_le\_third}\\
+Theorem~\ref{thm:domination} & \texttt{adaptive\_binomial\_domination}\\
+Lemma~\ref{lem:parsimony} & \texttt{parsimony\_vote\_identities}, \texttt{count\_wrong\_eq}, \texttt{selected\_error\_iff\_votes}, \texttt{selected\_error\_le\_wrong}\\
+Theorem~\ref{thm:sharp} & \texttt{selected\_error\_bound}, \texttt{selected\_error\_attainment}, \texttt{sharp\_selected\_error\_size}\\
+Proposition~\ref{prop:dependence} & \texttt{repeated\_error}, \texttt{bin\_tail\_diagonal}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source has been reviewed without compilation, as requested. It is an
+uncompiled Lean draft, not a kernel-verified formalization. The standalone
+Palomar Challenge copies the definitions exactly; the Solution has matching
+theorem statements and explicit proofs from the library. Proof holes are confined
+to the intentional Challenge obligations. Compiler, axiom-audit, Comparator and
+NanoDa validation remain future checks.
+
+Independent exact Python checks compare the Markov sum with connected-component
+coloring on the six-vertex graph, verify all corner classes and interior mixtures,
+compute actual parsimony on every binary pattern, and solve finite adaptive Bellman
+problems to compare their worst-case errors with the stated binomial tail.
+These checks corroborate the argument and implementation; they do not replace a
+proof or establish priority.
+
+\paragraph{Credits.} The-Anh Vu-Le directed the research. OpenAI Codex developed
+the proof and prepared the manuscript, Lean sources, and checks. No independent
+human scientific review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{cavender1978}
+J.~A. Cavender. Taxonomy with confidence. \emph{Mathematical Biosciences}
+40 (1978), 271--280; erratum 44 (1979), 308.
+\href{https://doi.org/10.1016/0025-5564(78)90089-5}{doi:10.1016/0025-5564(78)90089-5}.
+
+\bibitem{cavender1981}
+J.~A. Cavender. Tests of phylogenetic hypotheses under generalized models.
+\emph{Mathematical Biosciences} 54 (1981), 217--229.
+\href{https://doi.org/10.1016/0025-5564(81)90087-0}{doi:10.1016/0025-5564(81)90087-0}.
+Original full text not accessed; question scope checked against the repository catalogue.
+
+\bibitem{felsenstein1985}
+J. Felsenstein. Confidence limits on phylogenies with a molecular clock.
+\emph{Systematic Zoology} 34 (1985), 152--161.
+\href{https://doi.org/10.1093/sysbio/34.2.152}{doi:10.1093/sysbio/34.2.152}.
+
+\bibitem{felsenstein1988}
+J. Felsenstein. Phylogenies from molecular sequences: inference and reliability.
+\emph{Annual Review of Genetics} 22 (1988), 521--565.
+\href{https://doi.org/10.1146/annurev.ge.22.120188.002513}{doi:10.1146/annurev.ge.22.120188.002513}.
+
+\bibitem{casanellas2017}
+M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal
+input models. \emph{Journal of Mathematical Biology} 74 (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\end{thebibliography}
+\end{document}
