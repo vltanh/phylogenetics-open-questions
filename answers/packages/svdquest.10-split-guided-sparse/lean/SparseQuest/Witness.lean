@@ -45,26 +45,21 @@ theorem compatible_restrictions {α : Type*} [DecidableEq α] (A B q : Finset α
     · contradiction
   · contradiction
 
-theorem anchorWitness {α : Type*} [DecidableEq α] (V : Finset α)
-    (r : α) (A B : Split α) (inV : r ∈ V)
-    (validA : ValidSplit V r A) (validB : ValidSplit V r B)
-    (cross : Conflict A B) :
-    ∃ q ⊆ V, q.card = 4 ∧ r ∈ q ∧ Witnesses q A B := by
-  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, z, hz⟩ := cross
-  obtain ⟨ax, bx⟩ := mem_sdiff.mp hx
-  obtain ⟨by', ay⟩ := mem_sdiff.mp hy
-  obtain ⟨az, bz⟩ := mem_inter.mp hz
-  have ar := validA.2.1
-  have br := validB.2.1
+private lemma four_regions {α : Type*} [DecidableEq α] (V : Finset α)
+    (r x y z : α) (A B : Split α) (inV : r ∈ V) (subA : A ⊆ V) (subB : B ⊆ V)
+    (ar : r ∉ A) (br : r ∉ B) (ax : x ∈ A) (bx : x ∉ B)
+    (by' : y ∈ B) (ay : y ∉ A) (az : z ∈ A) (bz : z ∈ B) :
+    let q := ({r,x,y,z} : Finset α)
+    q ⊆ V ∧ q.card = 4 ∧ Witnesses q A B := by
+  intro q
   have rx : r ≠ x := by grind
   have ry : r ≠ y := by grind
   have rz : r ≠ z := by grind
   have xy : x ≠ y := by grind
   have xz : x ≠ z := by grind
   have yz : y ≠ z := by grind
-  let q : Finset α := {r, x, y, z}
-  refine ⟨q, ?_, ?_, by simp [q], ?_⟩
-  · simp [q, insert_subset_iff, inV, validA.1 ax, validB.1 by', validA.1 az]
+  refine ⟨?_, ?_, ?_⟩
+  · simp [q, insert_subset_iff, inV, subA ax, subB by', subA az]
   · simp [q, rx, ry, rz, xy, xz, yz]
   have l : A ∩ q = {x, z} := by ext i; simp [q]; grind
   have l' : q \ A = {r, y} := by ext i; simp [q]; grind
@@ -82,5 +77,69 @@ theorem anchorWitness {α : Type*} [DecidableEq α] (V : Finset α)
   · have h : z ∈ ({x,z} : Finset α) := by simp
     rw [m] at h
     exact (show z ∉ ({r,x} : Finset α) by simp [Ne.symm rz, Ne.symm xz]) h
+
+theorem anchorWitness {α : Type*} [DecidableEq α] (V : Finset α)
+    (r : α) (A B : Split α) (inV : r ∈ V)
+    (validA : ValidSplit V r A) (validB : ValidSplit V r B)
+    (cross : Conflict A B) :
+    ∃ q ⊆ V, q.card = 4 ∧ r ∈ q ∧ Witnesses q A B := by
+  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, z, hz⟩ := cross
+  obtain ⟨ax, bx⟩ := mem_sdiff.mp hx
+  obtain ⟨by', ay⟩ := mem_sdiff.mp hy
+  obtain ⟨az, bz⟩ := mem_inter.mp hz
+  have ar := validA.2.1
+  have br := validB.2.1
+  obtain ⟨sub,size,w⟩ := four_regions V r x y z A B inV validA.1 validB.1 ar br
+    ax bx by' ay az bz
+  exact ⟨_,sub,size,by simp,w⟩
+
+/-- A fixed transversal and all its single-region substitutions supply n-3 probes. -/
+theorem manyWitnesses {α : Type*} [DecidableEq α] (V : Finset α)
+    (r : α) (A B : Split α) (inV : r ∈ V)
+    (validA : ValidSplit V r A) (validB : ValidSplit V r B)
+    (cross : Conflict A B) :
+    V.card - 3 ≤ ((V.powersetCard 4).filter fun q => Witnesses q A B).card := by
+  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, z, hz⟩ := cross
+  obtain ⟨ax, bx⟩ := mem_sdiff.mp hx
+  obtain ⟨by', ay⟩ := mem_sdiff.mp hy
+  obtain ⟨az, bz⟩ := mem_inter.mp hz
+  have ar := validA.2.1
+  have br := validB.2.1
+  let F : Finset α := {x,y,z}
+  let base : Finset α := insert r F
+  have size : F.card = 3 := by
+    have xy : x ≠ y := by grind
+    have xz : x ≠ z := by grind
+    have yz : y ≠ z := by grind
+    simp [F,xy,xz,yz]
+  have sub : F ⊆ V := by simp [F,insert_subset_iff,validA.1 ax,validB.1 by',validA.1 az]
+  have aux (t : α) (ht : t ∈ V) :
+      ∃ q : Finset α, q ⊆ V ∧ q.card = 4 ∧ Witnesses q A B ∧ t ∈ q ∧ q ⊆ insert t base := by
+    by_cases ha : t ∈ A <;> by_cases hb : t ∈ B
+    · obtain ⟨h,u,w⟩ := four_regions V r x y t A B inV validA.1 validB.1 ar br
+        ax bx by' ay ha hb
+      exact ⟨_,h,u,w,by simp,by simp [insert_subset_iff,base,F]⟩
+    · obtain ⟨h,u,w⟩ := four_regions V r t y z A B inV validA.1 validB.1 ar br
+        ha hb by' ay az bz
+      exact ⟨_,h,u,w,by simp,by simp [insert_subset_iff,base,F]⟩
+    · obtain ⟨h,u,w⟩ := four_regions V r x t z A B inV validA.1 validB.1 ar br
+        ax bx hb ha az bz
+      exact ⟨_,h,u,w,by simp,by simp [insert_subset_iff,base,F]⟩
+    · obtain ⟨h,u,w⟩ := four_regions V t x y z A B ht validA.1 validB.1 ha hb
+        ax bx by' ay az bz
+      exact ⟨_,h,u,w,by simp,by simp [insert_subset_iff,base,F]⟩
+  choose! f hs hc hw hm hi using aux
+  rw [← size,← card_sdiff_of_subset sub]
+  apply card_le_card_of_injOn f
+  · intro i hi
+    have h := (mem_sdiff.mp hi).1
+    exact mem_filter.mpr ⟨mem_powersetCard.mpr ⟨hs i h,hc i h⟩,hw i h⟩
+  intro i h₁ j h₂ eq
+  obtain ⟨iv,ifree⟩ := mem_sdiff.mp h₁
+  obtain ⟨jv,jfree⟩ := mem_sdiff.mp h₂
+  have h := hi j jv (eq ▸ hm i iv : i ∈ f j)
+  have g := hi i iv (eq.symm ▸ hm j jv : j ∈ f i)
+  simp only [base,mem_insert] at h g
+  grind
 
 end SparseQuest

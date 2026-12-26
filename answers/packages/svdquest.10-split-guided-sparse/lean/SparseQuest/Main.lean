@@ -21,3 +21,6 @@ public import SparseQuest.Ternary
 public import SparseQuest.Minimax
 public import SparseQuest.Confidence
 public import SparseQuest.Screen
+public import SparseQuest.Faults
+public import SparseQuest.FaultLower
+public import SparseQuest.Sharp

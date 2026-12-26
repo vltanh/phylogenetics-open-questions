@@ -449,4 +449,187 @@ theorem mandatoryCertified {α : Type*} [DecidableEq α] (V : Finset α) (r : α
   SparseQuest.mandatoryCertified V r T X inV tree subT S possible valid covers A mandatory
 end
 
+section
+open SparseQuest
+theorem manyWitnesses {α : Type*} [DecidableEq α] (V : Finset α)
+    (r : α) (A B : Split α) (inV : r ∈ V)
+    (validA : ValidSplit V r A) (validB : ValidSplit V r B)
+    (cross : Conflict A B) :
+    V.card - 3 ≤ ((V.powersetCard 4).filter fun q => Witnesses q A B).card :=
+  SparseQuest.manyWitnesses V r A B inV validA validB cross
+end
+
+section
+open SparseQuest
+theorem faultProgress {α : Type*} [DecidableEq α]
+    (X : Finset (Split α)) (S : Finset (Finset α)) (e z : ℕ)
+    (rich : ∀ A ∈ X, ∀ B ∈ X, Conflict A B →
+      2*e+z+1 ≤ (S.filter fun q => Witnesses q A B).card)
+    (h : List (Reply α)) (erased : h.length - (labels h).length ≤ z)
+    (conflict : ¬ CompatibleSet (live X e h)) :
+    ∃ q, available X S e h q :=
+  SparseQuest.faultProgress X S e z rich h erased conflict
+end
+
+section
+open SparseQuest
+theorem faultBudget {α : Type*} [DecidableEq α]
+    (X T : Finset (Split α)) (S : Finset (Finset α)) (e z : ℕ)
+    (ct : CompatibleSet T) (sub : T ⊆ X)
+    (h : List (Reply α)) (run : FaultTrace X S e h)
+    (wrong : (labels h).length - score T (labels h) ≤ e)
+    (erased : h.length - (labels h).length ≤ z) :
+    (h.map Prod.fst).Nodup ∧
+    h.length ≤ (X.card - T.card)*(e+1) + e + z :=
+  SparseQuest.faultBudget X T S e z ct sub h run wrong erased
+end
+
+section
+open SparseQuest
+theorem faultRecovery {α : Type*} [DecidableEq α]
+    (V : Finset α) (r : α) (X T : Finset (Split α)) (e : ℕ)
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (tree : BinarySystem V r T) (sub : T ⊆ X)
+    (valid : ∀ A ∈ X, ValidSplit V r A) (h : List (Reply α))
+    (wrong : (labels h).length - score T (labels h) ≤ e)
+    (done : CompatibleSet (live X e h)) :
+    live X e h = T ∧
+      ∀ U : Finset (Split α), BinarySystem V r U → U ⊆ X → U ≠ T →
+        score U (labels h) < score T (labels h) :=
+  SparseQuest.faultRecovery V r X T e inV enough tree sub valid h wrong done
+end
+
+section
+open SparseQuest
+theorem faultPlan {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (S : Finset (Finset α)) (e z : ℕ)
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (valid : ∀ A ∈ X, ValidSplit V r A)
+    (rich : ∀ A ∈ X, ∀ B ∈ X, Conflict A B →
+      2*e+z+1 ≤ (S.filter fun q => Witnesses q A B).card)
+    (label : Finset (Split α) → ↥S → Resolution α)
+    (truth : ∀ T, BinarySystem V r T → T ⊆ X → ∀ q : ↥S, Displays T (q.val,label T q)) :
+    ∃ p : Plan (Finset (Split α)) ↥S (Option (Resolution α)),
+      p.fresh univ ∧ p.budget ((X.card - (V.card-3))*(e+1) + e + z) ∧
+      ∀ T, BinarySystem V r T → T ⊆ X → p.resilient label T e z :=
+  SparseQuest.faultPlan V r X S e z inV enough valid rich label truth
+end
+
+section
+open SparseQuest
+theorem fixedFaultPlan {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (S : Finset (Finset α)) (e z : ℕ)
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (valid : ∀ A ∈ X, ValidSplit V r A)
+    (rich : ∀ A ∈ X, ∀ B ∈ X, Conflict A B →
+      2*e+z+1 ≤ (S.filter fun q => Witnesses q A B).card)
+    (label : Finset (Split α) → ↥S → Resolution α)
+    (truth : ∀ T, BinarySystem V r T → T ⊆ X → ∀ q : ↥S, Displays T (q.val,label T q)) :
+    ∃ (qs : List ↥S) (p : Plan (Finset (Split α)) ↥S (Option (Resolution α))),
+      qs.Nodup ∧ qs.length = S.card ∧ p.fixed qs ∧
+      ∀ T, BinarySystem V r T → T ⊆ X → p.resilient label T e z :=
+  SparseQuest.fixedFaultPlan V r X S e z inV enough valid rich label truth
+end
+
+section
+open SparseQuest
+theorem universalFaultPlan {α : Type*} [DecidableEq α] (V : Finset α) (r : α)
+    (X : Finset (Split α)) (e z : ℕ)
+    (inV : r ∈ V) (enough : 4 ≤ V.card) (valid : ∀ A ∈ X, ValidSplit V r A)
+    (room : 2*e + z + 1 ≤ V.card - 3) :
+    let S := V.powersetCard 4
+    ∃ (label : Finset (Split α) → ↥S → Resolution α)
+      (p : Plan (Finset (Split α)) ↥S (Option (Resolution α))),
+      (∀ T, BinarySystem V r T → T ⊆ X → ∀ q : ↥S, Displays T (q.val,label T q)) ∧
+      p.fresh univ ∧ p.budget ((X.card - (V.card-3))*(e+1) + e + z) ∧
+      ∀ T, BinarySystem V r T → T ⊆ X → p.resilient label T e z :=
+  SparseQuest.universalFaultPlan V r X e z inV enough valid room
+end
+
+section
+open SparseQuest
+theorem adaptiveFaultLower {H Q B : Type*} (label : H → Q → B)
+    (k e z d : ℕ) (hk : 0 < k) (base : H) (alt : Fin k → H)
+    (diff : ∀ i, alt i ≠ base)
+    (one : ∀ i j q, label (alt i) q ≠ label base q → label (alt j) q ≠ label base q → i = j)
+    (p : Plan H Q (Option B)) (bd : p.budget d) (h : p.resilient label base e z)
+    (other : ∀ i, p.resilient label (alt i) e z) :
+    k*(e+1)+e+z ≤ d :=
+  SparseQuest.adaptiveFaultLower label k e z d hk base alt diff one p bd h other
+end
+
+section
+open SparseQuest
+theorem fixedFaultLower {H Q B : Type*} [DecidableEq B] (label : H → Q → B)
+    (k e z : ℕ) (base : H) (alt : Fin k → H) (diff : ∀ i, alt i ≠ base)
+    (one : ∀ i j q, label (alt i) q ≠ label base q → label (alt j) q ≠ label base q → i = j)
+    (qs : List Q) (p : Plan H Q (Option B)) (fixed : p.fixed qs)
+    (h : p.resilient label base e z) (other : ∀ i, p.resilient label (alt i) e z) :
+    k*(2*e+z+1) ≤ qs.length :=
+  SparseQuest.fixedFaultLower label k e z base alt diff one qs p fixed h other
+end
+
+section
+open SparseQuest
+theorem sharedTable {Q B : Type*} [DecidableEq Q] [DecidableEq B]
+    (S : Finset Q) (base alt : Q → B) (e z : ℕ)
+    (close : (S.filter (fun q => alt q ≠ base q)).card ≤ 2*e+z) :
+    ∃ Z ⊆ S, Z.card ≤ z ∧ ∃ reply : Q → B,
+      ((S \ Z).filter (fun q => reply q ≠ base q)).card ≤ e ∧
+      ((S \ Z).filter (fun q => reply q ≠ alt q)).card ≤ e :=
+  SparseQuest.sharedTable S base alt e z close
+end
+
+section
+open SparseQuest
+theorem adaptiveDistance {H Q B : Type*} [DecidableEq Q] [DecidableEq B]
+    (label : H → Q → B) (f g : H) (diff : g ≠ f)
+    (e z : ℕ) (p : Plan H Q (Option B)) (S : Finset Q) (fresh : p.fresh S)
+    (h : p.resilient label f e z) (other : p.resilient label g e z) :
+    2*e+z+1 ≤ (S.filter (fun q => label g q ≠ label f q)).card :=
+  SparseQuest.adaptiveDistance label f g diff e z p S fresh h other
+end
+
+section
+open SparseQuest
+theorem faultGadget (k d : ℕ) (hd : d ≤ 3*k) :
+    let V : Finset (GadgetTaxon k) := Finset.univ
+    let r : GadgetTaxon k := Sum.inl 0
+    V.card = 3*k+3 ∧
+    ∃ (X base : Finset (Split (GadgetTaxon k)))
+      (alt : Fin k → Finset (Split (GadgetTaxon k)))
+      (label : Finset (Split (GadgetTaxon k)) → GadgetQuery k → Resolution (GadgetTaxon k))
+      (S : Finset (Finset (GadgetTaxon k))),
+      X.card = V.card - 3 + k ∧ (∀ A ∈ X, ValidSplit V r A) ∧
+      BinarySystem V r base ∧ base ⊆ X ∧
+      (∀ i, BinarySystem V r (alt i) ∧ alt i ⊆ X ∧ alt i ≠ base) ∧
+      (∀ T, BinarySystem V r T → T ⊆ X → ∀ q : GadgetQuery k, Displays T (q.val,label T q)) ∧
+      (∀ i j q, label (alt i) q ≠ label base q → label (alt j) q ≠ label base q → i = j) ∧
+      (∀ i, (univ.filter (fun q => label (alt i) q ≠ label base q)).card ≤ 3*k) ∧
+      S.card ≤ k*d ∧ (∀ q ∈ S, q.card = 4 ∧ q ⊆ V) ∧
+      (∀ A ∈ X, ∀ B ∈ X, Conflict A B → d ≤ (S.filter fun q => Witnesses q A B).card) :=
+  SparseQuest.faultGadget k d hd
+end
+
+section
+open SparseQuest
+theorem sharpFaultPlans (k e z : ℕ) (hk : 0 < k) :
+    let V : Finset (GadgetTaxon k) := Finset.univ
+    let r : GadgetTaxon k := Sum.inl 0
+    V.card = 3*k+3 ∧
+    ∃ (X : Finset (Split (GadgetTaxon k)))
+      (label : Finset (Split (GadgetTaxon k)) → GadgetQuery k → Resolution (GadgetTaxon k)),
+      X.card = V.card - 3 + k ∧ (∀ A ∈ X, ValidSplit V r A) ∧
+      (∃ T, BinarySystem V r T ∧ T ⊆ X) ∧
+      (∀ T, BinarySystem V r T → T ⊆ X → ∀ q : GadgetQuery k, Displays T (q.val,label T q)) ∧
+      let solves := fun p : Plan (Finset (Split (GadgetTaxon k))) (GadgetQuery k)
+          (Option (Resolution (GadgetTaxon k))) =>
+        ∀ T, BinarySystem V r T → T ⊆ X → p.resilient label T e z
+      (∀ p, solves p →
+        (∀ N, p.budget N → k*(e+1)+e+z ≤ N) ∧
+        (∀ qs, p.fixed qs → k*(2*e+z+1) ≤ qs.length) ∧
+        (p.fresh univ → 2*e+z+1 ≤ 3*k)) ∧
+      (2*e+z+1 ≤ 3*k →
+        (∃ p, solves p ∧ p.fresh univ ∧ p.budget (k*(e+1)+e+z)) ∧
+        (∃ p qs, solves p ∧ p.fixed qs ∧ qs.Nodup ∧ qs.length = k*(2*e+z+1))) :=
+  SparseQuest.sharpFaultPlans k e z hk
+end
+
 end SparseQuestChallenge

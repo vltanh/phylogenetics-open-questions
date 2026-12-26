@@ -16,6 +16,11 @@ With $m$ allowed nontrivial splits on $n$ taxa, write $k=m-n+3$.
 If the target is feasible, at most $k$ exact quartet answers recover it
 as the unique unit-weight optimum. A decreasing-size scan selects the
 queries in $O(mn)$ time. The budget is sharp as a function of $k$.
+With at most $e$ wrong replies and $z$ erasures, $k(e+1)+e+z$
+distinct probes suffice when $2e+z+1\le n-3$. On independent
+cherry choices this budget is exact, a fixed list requires
+$k(2e+z+1)$ probes and outside this range even the full table can
+be ambiguous.
 For a particular search space we compute the optimal worst-case depth
 by a decision-tree recursion with at most $3^k$ nonempty candidate
 families. This state bound is sharp too. We give deterministic error
@@ -382,6 +387,126 @@ dynamic program. To test whether an allowed split is
 mandatory, test feasibility after excluding it.
 
 
+\section{Adversarial replies and the value of adaptation}
+A probe can return a wrong resolution or an erasure.
+Fix nonnegative integer budgets $e$ for errors and $z$ for erasures,
+both counted over the entire run. The adversary may use all the
+previous queries and replies. A probe costs one unit even if erased,
+and only received labels contribute to the score. We ask each
+support at most once. Put
+\[
+ d=2e+z+1,\qquad N=k(e+1)+e+z .
+\]
+
+\begin{theorem}\label{thm:fault}
+Suppose a pool $S$ contains at least $d$ distinct witnesses for
+every conflict in $X$. Give each split a counter starting at zero.
+For any conflict among surviving splits, probe an unused witness
+in $S$. For each received label increment every surviving split's
+counter if the split forces a different label. Discard a split
+when its counter reaches $e+1$. Stop at compatibility.
+Under the budgets, the procedure uses at most $N$ probes and
+returns $T_*$, the unique unit-weight optimum on the received labels.
+A fixed list querying all of $S$ once recovers the same target
+under the same budgets. When $d\le n-3$, the set of all
+four-sets satisfies the witness condition.
+\end{theorem}
+
+\begin{proof}
+For any surviving conflict, every previous probe witnessing it
+either was erased or charged at least one endpoint. Together the
+endpoints have at most $2e$ charges. At most $2e+z$ witnesses
+have been used, leaving an unused one. A correct label cannot
+charge a target split, so every target split survives. Each correct
+label charges a surviving split outside $T_*$. There are $k$ such
+splits initially and each can spend at most $e+1$ charges before
+removal. This bounds the number of correct labels by $k(e+1)$,
+hence the total cost by $N$.
+
+At termination maximality makes the survivors exactly $T_*$.
+Any competing tree contains a discarded split, so it misses at
+least $e+1$ labels, whereas $T_*$ misses at most $e$. This proves
+strict optimality. Fixing a deterministic order of choices gives
+a decision tree. Cap every branch at $N$ and allow arbitrary guesses
+on inconsistent transcripts. A legal branch at the cap cannot have
+a conflict left, since another correct reply would violate the bound.
+
+If all of $S$ is queried, the same counters must leave a compatible
+set. A surviving conflict would still have an unused witness.
+The target and strict optimality arguments therefore apply to
+that fixed list too.
+
+For full access, pick a representative from each conflict region.
+Start with the resulting transversal and then substitute any one of
+the $n-4$ other taxa for its own region's representative. This
+gives $n-3$ distinct witnesses for the pair.
+\end{proof}
+
+One implementation sorts by size once, then repeats the top-of-stack
+scan of Theorem~\ref{thm:stream} from scratch up to its first conflict
+on the surviving sides. Generate the single substitutions for this
+pair until a fresh one appears. With a dense membership matrix,
+integer split identifiers and constant expected time for hashing
+a four-set, the scan takes $O((N+1)mn)$ expected selection time and
+$O(mn+N)$ space. Each scan, witness search and counter update costs
+at most $O(mn)$ in expectation. No exhaustive list of supports
+is needed.
+
+\begin{theorem}\label{thm:faultlower}
+On the instance of Proposition~\ref{prop:lower} with $k\ge1$ and
+$n=3k+3$, guaranteed recovery with distinct supports is possible
+exactly when $d\le n-3$. In that range the smallest deterministic
+worst-case cost is $N$ with adaptive queries and $kd$ with a fixed
+list. Thus adaptation saves $(k-1)(e+z)$ probes on this instance.
+\end{theorem}
+
+\begin{proof}
+Fix a base tree choosing the first cherry in every triple $D_i$.
+Let alternative $i$ change only that choice at $D_i$. A quartet
+distinguishes the base from alternative $i$ exactly when it contains
+all of $D_i$. Indeed different displayed labels require conflicting
+splits, which must be the changed cherries. Each cherry must be
+contained in the support, and conversely their union and an outsider
+force distinct labels. There are $n-3$ such supports per alternative,
+and no support distinguishes the base from more than one alternative.
+
+Two answer tables that differ in at most $2e+z$ places admit a common
+corrupted table. Erase as many disagreements as possible up to $z$,
+then partition those left into two groups of size at most $e$ each. Use the first
+tree's answer on one group and the second tree's answer on the other.
+Applied to the full table, this defeats every adaptive rule using
+distinct supports when $d>n-3$. The rule sees the same replies
+along the same path for both targets. Applied to the positions of
+a fixed list, the same argument requires at least $d$ positions per
+alternative, hence at least $kd$ overall.
+
+For the adaptive lower bound, keep the base possible with $e$
+errors left and a nonempty set $I$ of possible alternatives
+with $r_i$ errors left for each $i\in I$. With $z$ erasures left
+in common the required worst-case depth is at least
+\[
+ e+z+\sum_{i\in I}(r_i+1).
+\]
+To see this, first spend erasures, then answer as the base while
+more than one alternative remains. Each reply can affect only one
+alternative, decrementing its allowance or removing it if already
+at zero. Thus the displayed bound falls by at most one per query.
+For the last alternative, both targets can remain possible for
+another $e+r_i$ replies. Answer as the alternative for $e$ probes
+and as the base for $r_i$ probes. One further query is necessary.
+A correct decision tree cannot stop with both targets possible.
+Taking $I$ to be all indices and $r_i=e$ gives $N$.
+
+When $d\le n-3$, choose $d$ outsiders per triple. The resulting
+$kd$ supports suffice as a fixed list by Theorem~\ref{thm:nonadaptive}.
+The same pool supports the adaptive rule of Theorem~\ref{thm:fault}.
+\end{proof}
+
+With one allowed error and no erasures the adaptive cost is $2k+1$
+and the fixed cost is $3k$. The guarantee concerns the realized
+errors over a run. It does not estimate their probability from an
+alignment.
+
 \section{Which witness to use on a long tree?}
 A common anchor simplifies selection, but a distant taxon can be
 uninformative in finite data. The short-quartet principle
@@ -520,16 +645,20 @@ remain open.
 
 \paragraph{Verification boundary.}
 The Lean development treats compatible split systems,
-query traces, decision plans, transcript counts, score margins,
+query traces, decision plans, adversarial budgets and their sharpness,
+transcript counts, score margins,
 locus concentration and confidence screening. The operation counts,
 the scaffold reduction, the matrix calculation in this section
 and the interpretation of the simulations are mathematical or
 computational arguments in the manuscript. The executable
-checks compare the policy with exhaustive search, compare
+checks compare the policies with exhaustive search, test adversarial
+replies and full-table ambiguity, compare
 batched SVD with direct contingency matrices and score all
 feasible trees on a small scaffold.
 
-\begin{thebibliography}{12}
+\small
+\begin{thebibliography}{99}
+\raggedright
 \bibitem{svdquest} P. Vachaspati and T. Warnow. SVDquest:
 Improving SVDquartets species tree estimation using exact
 optimization within a constrained search space.

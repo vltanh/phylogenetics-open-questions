@@ -118,3 +118,68 @@ def policy(family, supports, display):
         return best
 
     return solve(frozenset(family)), moves, states
+
+
+def substitutes(n, a, b):
+    """Supply n-3 witnesses from single substitutions in the conflict regions."""
+    regions = (a-b, b-a, a & b, frozenset(range(n))-a-b)
+    base = frozenset(min(region) for region in regions)
+    yield base
+    for region in regions:
+        fixed = base - region
+        for x in region-base:
+            yield fixed | {x}
+
+
+def first_conflict(n, ordered):
+    """Find a crossing pair in a decreasing-size scan, or certify compatibility."""
+    top = [frozenset(range(n))]*n
+    for side in ordered:
+        x = min(side)
+        for y in side:
+            if top[x] is not top[y]:
+                return side, min((top[x], top[y]), key=len)
+        for y in side:
+            top[y] = side
+    return None
+
+
+def resilient(n, candidates, ask, errors, erasures):
+    """Recover from bounded adversarial faults. The callback returns None for an erasure."""
+    if errors < 0 or erasures < 0 or n < 4 or 2*errors+erasures+1 > n-3:
+        raise ValueError("Expected 2*errors + erasures + 1 <= n-3 and nonnegative budgets")
+    splits = list(candidates)
+    if len(splits) < n-3 or len(set(splits)) != len(splits):
+        raise ValueError("The split pool must be a set of size at least n-3")
+    by_size = [[] for _ in range(n)]
+    for side in splits:
+        if not 2 <= len(side) <= n-2 or not all(0 < x < n for x in side):
+            raise ValueError("Invalid split")
+        by_size[len(side)].append(side)
+    live = [s for bucket in reversed(by_size) for s in bucket]
+    strikes = dict.fromkeys(live, 0)
+    budget = (len(splits)-(n-3))*(errors+1)+errors+erasures
+    replies = {}
+    missing = 0
+    while pair := first_conflict(n, live):
+        if len(replies) >= budget:
+            raise ValueError("Budget exhausted before compatibility")
+        q = next((q for q in substitutes(n, *pair) if q not in replies), None)
+        if q is None:
+            raise ValueError("No unused witness for a surviving conflict")
+        reply = ask(q)
+        replies[q] = reply
+        if reply is None:
+            missing += 1
+            if missing > erasures:
+                raise ValueError("Erasure budget exceeded")
+            continue
+        if len(reply) != 2 or any(len(s) != 2 for s in reply) or frozenset.union(*reply) != q:
+            raise ValueError("Invalid resolution")
+        for side in live:
+            if len(q & side) == 2 and q & side not in reply:
+                strikes[side] += 1
+        live = [s for s in live if strikes[s] <= errors]
+    if len(live) != n-3:
+        raise ValueError("No complete tree survives")
+    return frozenset(live), replies

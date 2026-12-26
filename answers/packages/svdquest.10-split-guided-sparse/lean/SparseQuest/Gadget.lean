@@ -223,4 +223,222 @@ theorem gadget (k : ℕ) :
   obtain ⟨A, ha, eq⟩ := law T q ht
   exact ⟨A, ((feasible T).mp ht).2 ha, eq⟩
 
+section
+variable {k : ℕ}
+
+private def triple (i : Fin k) : Finset (GadgetTaxon k) :=
+  {.inr (i,0), .inr (i,1), .inr (i,2)}
+
+private lemma triple_size (i : Fin k) : (triple i).card = 3 := by
+  simp [triple,card_insert_of_notMem]
+
+private lemma tag_two (i : Fin k) :
+    cluster (i,2) = {.inr (i,0), .inr (i,1)} := by
+  ext p
+  rcases p with a|⟨j,b⟩
+  · simp [left_mem]
+  · fin_cases b <;> simp [right_mem]
+
+private lemma tag_three (i : Fin k) :
+    cluster (i,3) = {.inr (i,0), .inr (i,2)} := by
+  ext p
+  rcases p with a|⟨j,b⟩
+  · simp [left_mem]
+  · fin_cases b <;> simp [right_mem]
+
+private lemma cherry_size (i : Fin k) (b : Fin 4) (hb : 2 ≤ b.val) :
+    (cluster (i,b)).card = 2 := by
+  rcases (show b = 2 ∨ b = 3 by omega) with rfl|rfl <;> simp [tag_two,tag_three]
+
+private lemma force_cherry (i : Fin k) (b : Fin 4) (hb : 2 ≤ b.val)
+    (q : Finset (GadgetTaxon k)) (hq : q.card = 4) (ht : triple i ⊆ q) :
+    restrictSplit (cluster (i,b)) q = some {cluster (i,b), q \ cluster (i,b)} := by
+  have sub : cluster (i,b) ⊆ q := by
+    apply Subset.trans _ ht
+    rcases (show b = 2 ∨ b = 3 by omega) with rfl|rfl <;> simp [tag_two,tag_three,triple]
+  simp [restrictSplit,inter_eq_left.mpr sub,card_sdiff_of_subset sub,hq,cherry_size i b hb]
+
+private lemma crossed_cherries (i : Fin k) (b c : Fin 4)
+    (hb : 2 ≤ b.val) (hc : 2 ≤ c.val) (ne : b ≠ c) :
+    cluster (i,b) ∪ cluster (i,c) = triple i := by
+  rcases (show b = 2 ∨ b = 3 by omega) with rfl|rfl <;>
+    rcases (show c = 2 ∨ c = 3 by omega) with rfl|rfl <;> try contradiction
+  all_goals ext x; simp [tag_two,tag_three,triple,or_comm]
+
+private lemma triple_hit (i : Fin k) (q : Finset (GadgetTaxon k)) (hq : q.card = 4)
+    (ht : triple i ⊆ q) (b c : Fin 4) (hb : 2 ≤ b.val) (hc : 2 ≤ c.val) (ne : b ≠ c) :
+    Witnesses q (cluster (i,b)) (cluster (i,c)) := by
+  unfold Witnesses
+  rw [force_cherry i b hb q hq ht,force_cherry i c hc q hq ht]
+  intro h
+  have mem : cluster (i,b) ∈ ({cluster (i,c), q \ cluster (i,c)} : Resolution (GadgetTaxon k)) :=
+    h ▸ mem_insert_self _ _
+  rcases mem_insert.mp mem with e|e
+  · exact ne (congrArg Prod.snd (cluster_inj e))
+  · have hm : Sum.inr (i,(0:Fin 3)) ∈ cluster (i,b) := by simp [right_mem]
+    rw [mem_singleton.mp e] at hm
+    exact (mem_sdiff.mp hm).2 (by simp [right_mem])
+
+private lemma hits_triple (i : Fin k) (q : Finset (GadgetTaxon k))
+    (b c : Fin 4) (hb : 2 ≤ b.val) (hc : 2 ≤ c.val) (ne : b ≠ c)
+    (hit : Witnesses q (cluster (i,b)) (cluster (i,c))) :
+    triple i ⊆ q := by
+  have inside (a : Fin 4) (ha : 2 ≤ a.val) (u : Resolution (GadgetTaxon k))
+      (e : restrictSplit (cluster (i,a)) q = some u) : cluster (i,a) ⊆ q := by
+    unfold restrictSplit at e
+    split at e
+    · rename_i h
+      have he := eq_of_subset_of_card_le inter_subset_left
+        (show (cluster (i,a)).card ≤ (cluster (i,a) ∩ q).card by rw [cherry_size i _ ha,h.1])
+      exact he ▸ inter_subset_right
+    · contradiction
+  unfold Witnesses at hit
+  cases x : restrictSplit (cluster (i,b)) q <;>
+    cases y : restrictSplit (cluster (i,c)) q <;> simp [x,y] at hit
+  rw [← crossed_cherries i b c hb hc ne]
+  exact union_subset (inside b hb _ x) (inside c hc _ y)
+
+
+private lemma at_most_one (q : GadgetQuery k) (i j : Fin k)
+    (a : triple i ⊆ q.val) (b : triple j ⊆ q.val) : i = j := by
+  by_contra hne
+  have hd : Disjoint (triple i) (triple j) := by
+    simp [triple,Ne.symm hne]
+  have sz := card_le_card (union_subset a b)
+  rw [card_union_of_disjoint hd,triple_size,triple_size,q.property] at sz
+  omega
+
+private lemma known_bit (label : Finset (Split (GadgetTaxon k)) → GadgetQuery k →
+    Resolution (GadgetTaxon k))
+    (truth : ∀ f q, Displays (system f) (q.val,label (system f) q))
+    (i : Fin k) (q : GadgetQuery k)
+    (diff : label (system (fun j => decide (j=i))) q ≠ label (system (fun _ => false)) q) :
+    triple i ⊆ q.val := by
+  let f : Fin k → Bool := fun j => decide (j=i)
+  let g : Fin k → Bool := fun _ => false
+  obtain ⟨A,hA,ha⟩ := truth f q
+  obtain ⟨B,hB,hb⟩ := truth g q
+  obtain ⟨⟨a,c⟩,_,rfl⟩ := mem_image.mp (mem_sdiff.mp hA).1
+  obtain ⟨⟨b,d⟩,_,rfl⟩ := mem_image.mp (mem_sdiff.mp hB).1
+  have cross : Conflict (cluster (a,c)) (cluster (b,d)) := by
+    exact by_contra fun h => diff (compatible_restrictions _ _ _ _ _ h ha hb)
+  obtain ⟨e,hc,hd,ne⟩ := cross_tags _ _ cross
+  simp only at e hc hd ne
+  subst b
+  have bit : a = i := by
+    by_contra no
+    have hf := (system_mem _ _).mp hA
+    have hg := (system_mem _ _).mp hB
+    simp [excluded,f,g,no] at hf hg
+    omega
+  subst a
+  apply hits_triple i q.val c d hc hd ne
+  unfold Witnesses
+  change restrictSplit (cluster (i,c)) q.val = some (label (system f) q) at ha
+  change restrictSplit (cluster (i,d)) q.val = some (label (system g) q) at hb
+  rw [ha,hb]
+  exact diff
+
+private lemma triple_limit (i : Fin k) (P : Finset (GadgetQuery k))
+    (inside : ∀ q ∈ P, triple i ⊆ q.val) : P.card ≤ 3*k := by
+  let U := (univ : Finset (GadgetTaxon k)) \ triple i
+  have size : U.card = 3*k := by
+    unfold U
+    rw [card_sdiff_of_subset (subset_univ _),taxa_card,triple_size]
+    omega
+  have sub : P.image Subtype.val ⊆ U.image (fun x => insert x (triple i)) := by
+    intro q hq
+    obtain ⟨q,hp,rfl⟩ := mem_image.mp hq
+    have t := inside q hp
+    have one : (q.val \ triple i).card = 1 := by
+      rw [card_sdiff_of_subset t,q.property,triple_size]
+    obtain ⟨x,hx⟩ := card_eq_one.mp one
+    have e := mem_sdiff.mp (hx.symm ▸ mem_singleton_self x : x ∈ q.val \ triple i)
+    refine mem_image.mpr ⟨x,mem_sdiff.mpr ⟨mem_univ _,e.2⟩,?_⟩
+    apply eq_of_subset_of_card_le (insert_subset e.1 t)
+    rw [card_insert_of_notMem e.2,triple_size,q.property]
+  rw [← size,← card_image_of_injective P (Subtype.val_injective)]
+  exact (card_le_card sub).trans card_image_le
+
+private lemma outsiders (i : Fin k) (d : ℕ) (hd : d ≤ 3*k) :
+    ∃ R : Finset (Finset (GadgetTaxon k)), R.card = d ∧
+      ∀ q ∈ R, q.card = 4 ∧ triple i ⊆ q := by
+  let U := (univ : Finset (GadgetTaxon k)) \ triple i
+  have hu : U.card = 3*k := by
+    unfold U
+    rw [card_sdiff_of_subset (subset_univ _),taxa_card,triple_size]
+    omega
+  obtain ⟨A,hA,sz⟩ := exists_subset_card_eq (s := U) (n := d) (hu.symm ▸ hd)
+  refine ⟨A.image (fun x => insert x (triple i)),?_,?_⟩
+  · rw [card_image_iff.mpr _,sz]
+    intro a ha b hb e
+    change insert a (triple i) = insert b (triple i) at e
+    have h : a ∈ insert b (triple i) := by rw [← e]; exact mem_insert_self _ _
+    exact (mem_insert.mp h).resolve_right (mem_sdiff.mp (hA ha)).2
+  · intro q hq
+    obtain ⟨a,ha,rfl⟩ := mem_image.mp hq
+    exact ⟨by rw [card_insert_of_notMem (mem_sdiff.mp (hA ha)).2,triple_size],subset_insert _ _⟩
+end
+
+/-- Each alternative changes a single cherry. No query can distinguish the
+base from different single-cherry alternatives at once. -/
+theorem faultGadget (k d : ℕ) (hd : d ≤ 3*k) :
+    let V : Finset (GadgetTaxon k) := Finset.univ
+    let r : GadgetTaxon k := Sum.inl 0
+    V.card = 3*k+3 ∧
+    ∃ (X base : Finset (Split (GadgetTaxon k)))
+      (alt : Fin k → Finset (Split (GadgetTaxon k)))
+      (label : Finset (Split (GadgetTaxon k)) → GadgetQuery k → Resolution (GadgetTaxon k))
+      (S : Finset (Finset (GadgetTaxon k))),
+      X.card = V.card - 3 + k ∧ (∀ A ∈ X, ValidSplit V r A) ∧
+      BinarySystem V r base ∧ base ⊆ X ∧
+      (∀ i, BinarySystem V r (alt i) ∧ alt i ⊆ X ∧ alt i ≠ base) ∧
+      (∀ T, BinarySystem V r T → T ⊆ X → ∀ q : GadgetQuery k, Displays T (q.val,label T q)) ∧
+      (∀ i j q, label (alt i) q ≠ label base q → label (alt j) q ≠ label base q → i = j) ∧
+      (∀ i, (univ.filter (fun q => label (alt i) q ≠ label base q)).card ≤ 3*k) ∧
+      S.card ≤ k*d ∧ (∀ q ∈ S, q.card = 4 ∧ q ⊆ V) ∧
+      (∀ A ∈ X, ∀ B ∈ X, Conflict A B → d ≤ (S.filter fun q => Witnesses q A B).card) := by
+  intro V r
+  have total (T : Finset (Split (GadgetTaxon k))) (q : GadgetQuery k) :
+      ∃ u, BinarySystem V r T → Displays T (q.val,u) := by
+    by_cases hT : BinarySystem V r T
+    · obtain ⟨u,hu⟩ := totalResolution V r T (mem_univ _) hT q.val (subset_univ _) q.property
+      exact ⟨u,fun _ => hu⟩
+    exact ⟨∅,fun h => (hT h).elim⟩
+  choose label ok using total
+  have he (f : Fin k → Bool) (q : GadgetQuery k) := ok _ q (system_binary f)
+  choose R sz good using fun i : Fin k => outsiders i d hd
+  let S := univ.biUnion R
+  let base := system (fun _ : Fin k => false)
+  let alt := fun i : Fin k => system (fun j => decide (j=i))
+  refine ⟨taxa_card k,allowed k,base,alt,label,S,?_,allowed_valid,system_binary _,sdiff_subset,
+    ?_,fun T ht _ q => ok T q ht,?_,?_,?_,?_,?_⟩
+  · rw [allowed_card,show V.card = _ from taxa_card k]
+    omega
+  · intro i
+    refine ⟨system_binary _,sdiff_subset,?_⟩
+    intro e
+    have eq := congrFun (system_inj e) i
+    simp at eq
+  · intro i j q hi hj
+    exact at_most_one q i j (known_bit label he i q hi) (known_bit label he j q hj)
+  · intro i
+    exact triple_limit i _ (fun q hq => known_bit label he i q (mem_filter.mp hq).2)
+  · exact le_trans card_biUnion_le (by simp [sz])
+  · intro q hq
+    obtain ⟨i,_,h⟩ := mem_biUnion.mp hq
+    exact ⟨(good i q h).1,subset_univ _⟩
+  · intro A ha B hB cross
+    obtain ⟨⟨i,b⟩,_,rfl⟩ := mem_image.mp ha
+    obtain ⟨⟨j,c⟩,_,rfl⟩ := mem_image.mp hB
+    obtain ⟨eq,hb,hc,ne⟩ := cross_tags _ _ cross
+    simp only at eq hb hc ne
+    subst j
+    rw [← sz i]
+    apply card_le_card
+    intro q hq
+    obtain ⟨size,sub⟩ := good i q hq
+    exact mem_filter.mpr ⟨mem_biUnion.mpr ⟨i,mem_univ _,hq⟩,
+      triple_hit i q size sub b c hb hc ne⟩
+
 end SparseQuest
