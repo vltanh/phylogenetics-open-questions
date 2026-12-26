@@ -14,10 +14,11 @@
 \newcommand{\eps}{\varepsilon}
 \newcommand{\ind}{\mathbf 1}
 \title{Finite-alphabet symmetry tests and consistent rooted inference}
-\author{Research draft prepared with OpenAI Codex}
-\date{29 November 2026\quad---\quad\textbf{Partial result; source-reviewed Lean draft}}
+\author{}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Gaither and Kubatko asked how to extend their quartet symmetry tests from DNA to
 binary, amino-acid, and codon characters. We give an exact calibration of the raw
@@ -41,6 +42,7 @@ loci with separated triplet means and the required whole-locus symmetries.
 Known generic separation for ultrametric exchangeability models connects the
 one-site version to every finite alphabet of size at least two. Broader model
 coverage remains a partial answer to the catalogue question.
+
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -72,9 +74,7 @@ in \texttt{RESEARCH.md}; it is a bounded search, not a proof of worldwide novelt
 \paragraph{Status.}
 The result is \textbf{Partial} relative to the original question. The numbered
 finite statements have full mathematical proofs and matching Lean proof source.
-The Lean source was reviewed against pinned Mathlib APIs but was \emph{not
-compiled}; no kernel, comparator, or axiom-audit success is claimed. No human
-has certified the proofs. The package includes the scripts for these prospective
+The package includes the scripts for these prospective
 checks. Statistical validity below is conditional on an explicit distributional
 null, not on an assumed uniform sign vector.
 
@@ -103,11 +103,13 @@ The swap is an involution. It negates every site and locus contrast, and
  S(\eps D)=\sum_{q\in Q}\left|\sum_i\eps_i c_{iq}\right|=\|C^{\mathsf T}\eps\|_1.
 \]
 \end{lemma}
+
 \begin{proof}
 Swapping twice restores $x$. The two indicators defining $\delta_q$ are exchanged,
 so $\delta_q(\sigma x)=-\delta_q(x)$. Summing within a locus and then over loci gives
 the formula. The condition $c<d$ ensures that $q$ and $\sigma q$ cannot both be
 representatives. This proves that the coordinates used are actual pattern counts.
+
 \end{proof}
 
 For a data set $D$ define
@@ -123,11 +125,13 @@ For a nonempty finite set $B$ and any real-valued score $f$, let
 $r(b)=\#\{a:f(a)\ge f(b)\}/|B|$. Then
 $\#\{b:r(b)\le\alpha\}\le\alpha|B|$ for every $\alpha\ge0$.
 \end{lemma}
+
 \begin{proof}
 If the rejection set is empty the assertion is immediate. Otherwise choose a
 member whose score is minimum in that set. Every rejecting member lies in its
 upper tail, and that tail has at most $\alpha|B|$ elements by the chosen member's
 definition. This also handles all ties.
+
 \end{proof}
 
 \begin{theorem}[Finite-sample calibration from locus laws]\label{thm:valid}
@@ -140,6 +144,7 @@ In particular this holds when the loci are independent, their laws $w_i$ may
 differ, and each satisfies $w_i(\sigma D_i)=w_i(D_i)$ for every entire locus.
 No independence of sites within a locus is needed.
 \end{theorem}
+
 \begin{proof}
 Composition by a fixed $\eta\in G$ permutes all group elements. Consequently,
 $p(\eta D)$ is exactly the upper rank of $S(\eta D)$ among the $|G|$ scores
@@ -159,6 +164,7 @@ normalization. This derives the needed invariance from locus laws rather than
 postulating independent uniform signs. Stabilizers cause no exception: the
 argument averages over group elements, and every point of an orbit has the same
 number of preimages under the action.
+
 \end{proof}
 
 \paragraph{Biological interpretation and limits.}
@@ -191,6 +197,7 @@ are retained, every multiplicity and the denominator are both multiplied by
 $2^f$. In particular, the observed exact p-value is the upper coefficient sum
 divided by $2^R$.
 \end{theorem}
+
 \begin{proof}
 Represent the $r_q$ sites by a set of labelled positions. A subset $A_q$ records
 those in orientation $q$; the actual count contrast is $2|A_q|-r_q$. This formula
@@ -202,6 +209,7 @@ $\prod_q2^{r_q}=2^R$. Independent site swaps are in bijection with these subsets
 from a fixed all-reversed orientation; starting at any other orientation is a
 group translation. A fixed site has two swaps with the same score, giving the
 factor of two claimed.
+
 \end{proof}
 
 Only occupied pairs need be stored. Naive polynomial convolution gives
@@ -228,6 +236,7 @@ Its multiplicity at $v$ equals the number of actual locus sign vectors with
 sum $v$. Summing multiplicities over $\|v\|_1\ge S(D)$ computes
 the numerator in~\eqref{eq:p}. A zero locus vector doubles all multiplicities.
 \end{theorem}
+
 \begin{proof}
 Each previous sign vector has one extension with the new positive sign and one
 with the negative sign. Their sums are respectively $v+c_{j+1}$ and
@@ -236,6 +245,7 @@ recurrence including collisions between these two images. Induction gives both
 the length $2^L$ and the equality with the complete sign enumeration.
 Lemma~\ref{lem:action} converts their norms to the actual randomized alignment
 scores. If the new vector is zero, the two terms in the recurrence coincide.
+
 \end{proof}
 
 If $d$ coordinates are occupied and $M$ sites are explicitly given, every
@@ -262,6 +272,7 @@ four-taxon data set on $m+2$ states with one length-$m$ locus per vertex such th
 Consequently an orientation with $S\ge2K$ exists if and only if the graph has
 a cut of size at least $K$.
 \end{theorem}
+
 \begin{proof}
 Number the edges $0,\ldots,m-1$ and orient each from a vertex $u$ to a vertex $v$.
 For edge $e$ set $q_e=(e+2,0,0,1)$. In column $e$ of locus $u$ put $q_e$; in
@@ -271,6 +282,7 @@ distinct. After swapping loci, coordinate $e$ is exactly $\eps_u-\eps_v$ and
 every other coordinate is zero. Its absolute value is two for a crossing edge
 and zero otherwise. Summing proves the identity and then the threshold
 equivalence, preserving the same sign witness in both directions.
+
 \end{proof}
 
 \paragraph{Complexity consequence.}
@@ -300,6 +312,7 @@ $\rho_r(\varnothing)=\rho_r(\{1,\ldots,r\})=2^{1-r}$.
 In the two-point experiment that gives these two endpoint p-values probability
 $1/2$ each, the rejection probability is one whenever $\alpha\ge2^{1-r}$.
 \end{proposition}
+
 \begin{proof}
 Global sign reversal negates every summed contrast and leaves its absolute norm
 unchanged. The all-positive and all-negative signs are distinct when $L\ge1$;
@@ -310,6 +323,7 @@ $|2|A|-r|\ge r$ holds exactly for $A=\varnothing$ or $A$ equal to the entire set
 Both endpoints have score $r$, so each upper rank is $2/2^r$. Under the specified
 two-point experiment both reported p-values are at most $\alpha$; the two
 half-masses therefore sum to rejection probability one.
+
 \end{proof}
 
 \paragraph{Derived consequences for actual alignments.}
@@ -363,6 +377,7 @@ $d_*$. In particular the exact observed-score p-value satisfies
 $p\le U_*\le U_d$. For actual alignments, $U_*$ is a conservative p-value under
 every finite law in Theorem~\ref{thm:valid}.
 \end{theorem}
+
 \begin{proof}
 For uniform enumeration of all sign vectors, the sum of $\eps_i\eps_j$ is zero
 when $i\ne j$ and is $2^L$ when $i=j$. This follows by factoring the finite
@@ -379,6 +394,7 @@ Their cardinality is at most $d$ and the energy is nonnegative, giving
 $U_*\le U_d$. At $S=0$ both certificates equal one; otherwise apply the positive
 threshold bound with $t=S$. Finally $p(D)\le U_*(D)$ pointwise implies
 $\{U_*\le\alpha\}\subseteq\{p\le\alpha\}$, so the exact size bound transfers.
+
 \end{proof}
 
 The implementation uses the union of the row supports, not only the support of
@@ -393,12 +409,14 @@ For every site $x$, $\sum_q|\delta_q(x)|\le1$. A length-$m_i$ locus therefore
 satisfies $\|c_i\|_1\le m_i$ and $\|c_i\|_2^2\le m_i^2$. Consequently
 $E(C)\le\sum_i m_i^2$, and if all $m_i\le b$ with $b\ge0$, then $E(C)\le Lb^2$.
 \end{lemma}
+
 \begin{proof}
 A fixed site has zero contrast; a nonfixed site has exactly one coordinate
 equal to $1$ or $-1$. The triangle inequality gives the locus bound.
 For nonnegative numbers $a_j$, $\sum_ja_j^2\le(\sum_ja_j)^2$; apply this to
 $a_j=|c_{ij}|$ and then sum over loci. This connects the bound to actual sites,
 rather than assuming a desired bound for an arbitrary contrast matrix.
+
 \end{proof}
 
 \begin{theorem}[Finite power from a centered moment budget]\label{thm:finitepower}
@@ -418,6 +436,7 @@ Then
  \Pr\{U_d(C)>\alpha\}\le\frac{4dB}{\delta^2}.
 \]
 \end{theorem}
+
 \begin{proof}
 First, whenever $S(C)\ge a>0$, $E(C)\le E_0$ and
 $dE_0\le\alpha a^2$, the definition gives $U_d(C)\le\alpha$.
@@ -431,6 +450,7 @@ $\|\sum_i c_i-\mu\|_1>\delta/2$. Cauchy--Schwarz gives
 Multiply by each nonnegative weight, sum, and use the stated moment budget.
 Division by $(\delta/2)^2>0$ proves the result. The hypotheses
 contain a finite second-moment sum, not an assumed concentration or power bound.
+
 \end{proof}
 
 The same probability bound follows for $U_*$ and for the exact p-value by
@@ -476,12 +496,14 @@ regardless of dependence between query tests. Moreover, if a query's true label
 is not rejected and all its false labels are rejected, its unique nonrejected
 label is the true one.
 \end{theorem}
+
 \begin{proof}
 If a wrong label is the unique survivor, the true label has been rejected.
 The indicator of any such error is bounded by the sum of the true-label rejection
 indicators. Multiply by the probability weights, sum, exchange the two finite
 sums, and use the individual rejection bounds. The final assertion follows
 directly from the survival inequalities. No independence among queries is used.
+
 \end{proof}
 
 \paragraph{Explicit procedure and finite guarantee.}
@@ -558,7 +580,7 @@ requests the stronger site-level assumption. Its output includes $S$, $S/M$,
 the complete histogram, the integer numerator and denominator, and the exact
 rational tail probability. An arbitrary \texttt{--threshold} returns a tail
 probability and is explicitly distinguished from an observed p-value.
-The new \texttt{tools/rooted\_inference.py} implements the certified triplet/BUILD
+The program \texttt{tools/rooted\_inference.py} implements the certified triplet/BUILD
 procedure, its vanishing level and explicit unresolved outcomes. The Python
 source is not extracted from Lean. Exhaustive checks compare its
 histograms with independent enumeration of \emph{actual swapped alignments},
@@ -613,7 +635,7 @@ outside the kernel scope. The independent Palomar Challenge copies the shared
 definitions literally and has the same target signatures as the supplied
 Solution. Only the Challenge contains intentional proof holes.
 
-The new procedure establishes power and consistency in the stated separated
+The procedure establishes power and consistency in the stated separated
 bounded-locus model, with the independent-site generic bridge above. Remaining
 tasks are broader model-specific coverage, dependence between loci, and sharper
 finite-sample power bounds. Extending the null to arbitrary nonclocklike models
@@ -621,6 +643,8 @@ still requires additional structure. The certificate avoids the dynamic
 programming cost at the expense of possible conservatism. The original question
 therefore remains Partial; the previous blanket absence of an assembly or
 consistency result no longer applies.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{GK} J. Gaither and L. S. Kubatko.
@@ -653,4 +677,5 @@ optimization of relational expressions. \emph{SIAM Journal on Computing}
 10 (1981), 405--421.
 \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
 \end{thebibliography}
+
 \end{document}

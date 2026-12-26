@@ -1,0 +1,238 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Terminal gap preferences in a normalized statistical alignment prior}
+\author{Formal Phylogenetics project}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A terminal gap preference can be added to the symmetric pair alignment
+law used by Redelings and Suchard without losing the common length
+marginal on phylogenetic branches. We tilt the base law by the number
+of leading and trailing gap runs. A constant-size product automaton
+gives the normalizer, the exact range of permissible tilt for positive
+three-state chains, and a quadratic-time conditional alignment sampler.
+The branch distributions form a normalized, root-independent joint
+prior on compatible edge alignments when all edges share the same
+symmetric tilted pair law.
+\end{abstract}
+
+\section{Question and scope}
+Redelings and Suchard \cite[Remarks, p.~416]{rs} propose giving
+beginning and ending indels higher probabilities than interior indels.
+Their Fig.~3 pair HMM generates symmetric pair alignments and permits
+geometric gap lengths. Equation~(10) uses the same pair law on each
+branch and corrects the product by the shared node length marginals.
+The tilt changes the weight of each terminal gap run in the common
+pair alignment law. Transposing a pair interchanges gap
+types and preserves its law. Reversal of the left-to-right coordinate
+order preserves the added statistic if the underlying law has that
+symmetry.
+
+There are published terminal specializations. Lunter et al.
+\cite[Fig.~5A]{lunter} add separate end-padding states in a pair HMM for
+nonhomologous segments outside a local homologous region. ProGraphMSA
+\cite[Implementation, pair HMM and dynamic programming]{prograph} changes start
+and end transition scores
+using a terminal parameter in a guide-tree progressive maximization.
+The terminal-run tilt acts on global alignment paths. The pair law
+normalizes across all paths before it is used as an edge prior. Fixed-length
+traceback normalizes within the specified endpoint class. The update applies to the positions of
+visible gap runs in an alignment. For a base model with hidden states,
+it sums the contributions of histories sharing the same visible
+alignment path.
+
+\section{Tilt and finite evaluation}
+Use three column symbols \(M=(1,1)\), \(I=(1,0)\) and \(D=(0,1)\),
+where a coordinate records whether a residue is consumed. A valid word
+is any finite list of these symbols. A gap run is a maximal nonempty
+block of identical gap symbols. A run is terminal if it lies before
+the first \(M\) or after the last \(M\). A word with no \(M\) has all
+its gap runs counted once. Write \(T(A)\) for the number of terminal
+runs of \(A\), with \(T(\varnothing)=0\).
+
+Let \(P_0(A)\) be the base law on finite alignments induced by a finite
+pair HMM, after eliminating silent states. Its emitting states have
+labels \(M,I,D\). A path has a probability given by multiplying its
+initial, transition, and termination weights. We sum over the hidden
+states when observing a given word. Assume the process stops almost
+surely and has a geometric tail
+\(\Pr_{P_0}(|A|\ge l)\le C\rho^l\) for some \(\rho<1\).
+This holds for the RS05 model with fixed positive chance of
+termination at each step, including before silent states are eliminated.
+Assume \(P_0\) is invariant under swapping \(I\) and \(D\).
+
+For a parameter \(\eta>1\), define
+\[
+ Q_\eta(A)=P_0(A)\eta^{T(A)}/Z_\eta,\qquad
+ Z_\eta=\sum_A P_0(A)\eta^{T(A)}.
+\]
+Since \(T(A)\le |A|\), the tail bound implies finite \(Z_\eta\) whenever
+\(1<\eta<1/\rho\). The ratio of the odds of any two paths under
+\(Q_\eta\) to their odds under \(P_0\) is
+\(\eta^{T(A)-T(B)}\) when both base weights are positive.
+The same statement holds conditional on equal fixed endpoint lengths
+for the two paths. More formally within a length class with positive
+probability, differentiation of its finite sum gives
+\[
+ \frac{\partial}{\partial\log\eta}\mathbb E_\eta[T\mid n,m]
+   =\operatorname{Var}_\eta[T\mid n,m].
+\]
+Consequently the preference increases the expected terminal count
+strictly in any length class with two different supported counts under the nonnegative base law.
+For example, for \(n=m+d\), \(d\ge1,m\ge2\), a prefix \(I^d M^m\)
+and an interior placement \(M I^d M^{m-1}\) use the same moves and
+differ in terminal count by one.
+
+\begin{theorem}\label{thm:states}
+The tilted weight factors on a finite product automaton. On lengths
+\((n,m)\), the total tilted weight of those lengths and an exact
+conditional traceback use \(O((n+1)(m+1))\) arithmetic work for a fixed
+base HMM and a positive endpoint mass. If the global tilted total is
+finite, it is computable by inversion of a finite transition system
+on its productive states.
+\end{theorem}
+\begin{proof}
+Use one phase before the first match, one phase between the first
+and last match, and one phase after the last match. In the first
+phase, allow gaps and termination. On the first match, either enter
+the middle phase or declare the match final and enter the last phase.
+In the middle phase, allow all emissions but no termination.
+A match there may be declared final. In the last phase, allow
+gaps and termination, with no matches. Every finite word has exactly
+one accepting phase assignment. A gap-only word remains in the first
+phase, and in a word containing matches the unique final declaration
+must be at its last match. The product with the base HMM remembers the
+preceding visible symbol, or its start sentinel. Charge \(\eta\) on
+every gap symbol that begins a run in the first or last phase.
+All the other weights and exact summation over base paths are inherited.
+
+Every emission increases the sum of consumed lengths. Thus a table
+indexed by the consumed lengths and the product state gives the
+length mass by finite forward recursion. Dividing this mass by its
+value at \(\eta=1\) gives the conditional tilt normalizer relative
+to the base length distribution. With stored predecessor
+weights, sampling a terminating state and recursively sampling
+predecessors proportional to their contributions samples a weighted
+path. Summing hidden state alternatives gives the stated conditional
+law on visible words. The phase graph has constant size at fixed
+HMM size.
+
+With no length restriction, summing over path lengths gives
+\(d+s^\mathsf{T}\sum_{l\ge0}W^l e\), where \(W\) is the product
+transition matrix between emitting states, \(d\) is the direct stop
+weight, and \(s,e\) are the initial and termination weight vectors.
+Restrict to states reachable from a positive start and that can reach
+a positive stop. On this productive set a finite sum forces
+\(\rho(W)<1\). Indeed every matrix entry of \(\sum_l W^l\) is
+bounded by the total up to a positive constant obtained by prefixing
+and suffixing fixed paths to the two states. A finite nonnegative
+matrix of spectral radius at least one has a divergent entry sum.
+The Neumann series therefore gives \(d+s^\mathsf{T}(I-W)^{-1}e\).
+\end{proof}
+
+A useful exact range follows for a positive three-state base chain
+with one emitting state per symbol. Write \(c=W^0_{II}=W^0_{DD}\)
+and \(b=W^0_{ID}=W^0_{DI}>0\) for the post-elimination base
+transition weights, with \(W^0\) the base emitting transition matrix.
+For each terminal phase, the gap-only block of \(W\) is
+\[
+ \begin{pmatrix}c&\eta b\\ \eta b&c\end{pmatrix}.
+\]
+The phase blocks only connect forward. The middle phase has unchanged
+within-phase transition weights and spectral radius below one from
+the base stopping law. Thus the full system has finite normalizer
+exactly for \(c+\eta b<1\). The necessity also follows from the
+gap-only words in the first phase and the positive initial and
+stop probabilities. In particular the permitted range can exceed
+the crude global geometric-tail bound.
+
+For a single endpoint marginal, mark consumption of that endpoint
+by a formal variable \(z\). The productive matrix becomes
+\(W(z)=W_0+zW_1\), and the initial weight vector is
+\(s_0+zs_1\). Then
+\[
+ \Phi(z)=Z_\eta^{-1}\bigl[d+(s_0+zs_1)^\mathsf T
+                       (I-W_0-zW_1)^{-1}e\bigr]
+\]
+is its probability generating function. Here \(W_0,W_1\) record
+transitions according to whether the next emission consumes the
+specified endpoint. Since \(0\le W_0\le W\) entrywise,
+\(\rho(W_0)<1\). Invert \(I-W_0\) once. Coefficients up to a given
+length follow by repeatedly solving with this same inverse and
+applying \(W_1\). This gives a linear number of fixed-size arithmetic
+operations to obtain all marginals up to that length. The generating
+function accounts for arbitrarily long words that consume zero
+residues on the marked endpoint.
+
+\section{The normalized tree prior}
+\begin{theorem}\label{thm:tree}
+Let a finite undirected tree use the same symmetric pair law
+\(Q_\eta\) on each edge, with common endpoint length marginal \(\phi\).
+For any collection of oriented pair alignments with compatible lengths
+\(n_v\) at the vertices, all in the positive support of \(\phi\), the law
+\[
+ \Pr(A)=\frac{\prod_{\{v,w\}\in E}Q_\eta(A_{vw})}
+                  {\prod_{v\in V}\phi(n_v)^{\deg(v)-1}}
+\]
+is normalized and independent of the root and branch orientation.
+It reduces to Eq.~(10) of \cite{rs} for a binary unrooted topology
+and the unmodified pair weights. A one-vertex tree has the law
+\(\phi\) on its length.
+\end{theorem}
+\begin{proof}
+Root the tree anywhere. Sample the root length from \(\phi\).
+Given its parent length \(n\), generate each edge alignment
+conditionally by dividing the appropriate \(Q_\eta\) mass by
+\(\phi(n)\), and read the child's length from it. The conditional sum
+over all words with the prescribed parent length is one by definition
+of \(\phi\). The construction normalizes the joint law and ensures
+compatible lengths. Grouping powers of \(\phi\), the root contributes
+its initial mass and one denominator factor for every child.
+Every nonroot vertex contributes a denominator factor for each
+child. Both yield the exponent \(1-\deg(v)\).
+The product of pair weights is invariant under reorienting an edge,
+since transposing its two rows interchanges \(I,D\) and both the base law
+and \(T\) are invariant. These facts establish root independence.
+
+On a tree, such compatible edge alignments have a global display.
+Start with the root sequence and add a leaf of the currently processed
+tree. Place each aligned residue of the new row in the column of the
+corresponding parent residue. Each run lacking a parent residue can be placed in additional
+columns at the prescribed interval between parent residues, including
+before the first residue or after the last. If the parent length is
+zero, append the new row in new columns.
+This operation preserves every edge projection on the processed tree. It yields a display
+by induction and can make deterministic choices within ties.
+The probabilistic state used here is the edge-alignment data as in
+the factorization. Multiple equivalent displays share one state.
+\end{proof}
+
+For varying pair laws, normalization and rerooting require the marginal
+on an endpoint to equal the selected law for that node for every incident
+edge. A common law satisfies this automatically by symmetry.
+The construction gives a prior and pairwise calculations. A
+joint sampler for internal-node alignments can still use the
+tree prior in its target density and requires a proposal of its own.
+
+\paragraph{Credit.} Benjamin D. Redelings and Marc A. Suchard posed the
+extension and supplied the symmetric pair alignment law and tree
+factorization.
+
+\begin{thebibliography}{9}
+\bibitem{rs} B. D. Redelings and M. A. Suchard. Joint Bayesian estimation
+of alignment and phylogeny. \emph{Systematic Biology} 54 (2005), 401--418.
+\href{https://doi.org/10.1080/10635150590947041}{DOI}.
+\bibitem{lunter} G. Lunter, A. Rocco, N. Mimouni, A. Heger, A. Caldeira,
+and J. Hein. Uncertainty in homology inferences.
+\emph{Genome Research} 18 (2008), 298--309.
+\href{https://doi.org/10.1101/gr.6725608}{DOI}.
+\bibitem{prograph} A. M. Szalkowski. Fast and robust multiple
+sequence alignment with phylogeny-aware gap placement.
+\emph{BMC Bioinformatics} 13 (2012), 129.
+\href{https://doi.org/10.1186/1471-2105-13-129}{DOI}.
+\end{thebibliography}
+\end{document}

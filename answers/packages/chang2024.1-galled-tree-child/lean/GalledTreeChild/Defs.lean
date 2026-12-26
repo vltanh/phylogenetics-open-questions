@@ -43,17 +43,17 @@ def cell (n k : ℕ) : ℕ := by
 
 def total (n : ℕ) : ℕ := ∑ k ∈ Finset.range n, cell n k
 
-def localWeight (a b : ℕ) : ℚ :=
+@[expose] def localWeight (a b : ℕ) : ℚ :=
   if a = 0 then 0 else ((2*(a+b)-2).factorial : ℚ) /
     (2^(a+b-1) * ((a-1).factorial : ℚ) * (a.factorial : ℚ) * (b.factorial : ℚ))
 
-def powerCoeff : ℕ → ℕ → ℕ → ℚ
+@[expose] def powerCoeff : ℕ → ℕ → ℕ → ℚ
   | 0, n, k => if n=0 ∧ k=0 then 1 else 0
   | h+1, n, k =>
     ∑ a ∈ Finset.Icc 1 n, ∑ b ∈ Finset.range (k+1),
       localWeight a b * powerCoeff h (n-a) (k-b)
 
-def formula (n k : ℕ) : ℚ := (n.factorial : ℚ) / (k+1) * powerCoeff (k+1) n k
+@[expose] def formula (n k : ℕ) : ℚ := (n.factorial : ℚ) / (k+1) * powerCoeff (k+1) n k
 
 def fixedMain (n k : ℕ) : ℝ :=
   2^k / (Real.sqrt 2 * (k.factorial : ℝ)) *

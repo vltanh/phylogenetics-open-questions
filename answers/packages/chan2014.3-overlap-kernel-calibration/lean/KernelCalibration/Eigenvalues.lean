@@ -12,12 +12,14 @@ private def enumerator {k : ℕ} (a : Word k) : Polynomial ℝ :=
 private theorem degree_as_sum {k : ℕ} (w : Word k) :
     degree w = ∑ i : Fin k, if w i = 0 then 0 else 1 := by
   classical
-  simp [degree, Finset.card_eq_sum_ones, Finset.sum_filter]
+  unfold degree
+  rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  simp only [ne_eq, ite_not]
 
 private theorem local_enumerator (a : Base) :
     (∑ b : Base, C (baseSign a b) * (X : Polynomial ℝ) ^ (if b = 0 then 0 else 1)) =
       if a = 0 then 1 + C 3 * X else 1 + C (-1) * X := by
-  fin_cases a <;> norm_num [baseSign, Fin.sum_univ_succ] <;> ring
+  fin_cases a <;> norm_num [baseSign, Fin.sum_univ_succ, Polynomial.C_ofNat] <;> ring
 
 private theorem enumerator_product {k : ℕ} (a : Word k) :
     enumerator a = (1 + C 3 * X) ^ (k - degree a) *
@@ -28,7 +30,7 @@ private theorem enumerator_product {k : ℕ} (a : Word k) :
     rw [Fintype.prod_sum]
     apply Finset.sum_congr rfl
     intro w _
-    simp [enumerator, character, degree_as_sum, map_prod,
+    simp only [enumerator, character, degree_as_sum, map_prod,
       Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
   rw [tensor]
   simp_rw [local_enumerator]
@@ -36,8 +38,8 @@ private theorem enumerator_product {k : ℕ} (a : Word k) :
   have hc : (Finset.univ.filter fun i : Fin k => a i = 0).card = k - degree a := by
     have hh := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin k)))
       (fun i => a i = 0)
-    simp only [Finset.card_univ, Fintype.card_fin, ← degree] at hh
-    omega
+    simp only [Finset.card_univ, Fintype.card_fin] at hh
+    exact Nat.eq_sub_of_add_eq hh
   simp [hc, degree]
 
 private theorem binomial_coefficient (c : ℝ) (n d : ℕ) :
@@ -80,7 +82,7 @@ theorem word_weight_multiplicity (k j : ℕ) :
   have hh := congrArg (fun p : Polynomial ℝ => p.coeff j) (enumerator_product (zeroWord k))
   have hz : degree (zeroWord k) = 0 := (degree_zero_iff _).mpr rfl
   simp only [hz, Nat.sub_zero, pow_zero, mul_one, binomial_coefficient] at hh
-  simpa [enumerator, character_zero, character_symmetric, Polynomial.coeff_X_pow,
+  simpa [enumerator, character_zero, Polynomial.coeff_X_pow,
     Polynomial.finsetSum_coeff, eq_comm] using hh
 
 theorem mismatch_weight_closed (k r N j : ℕ) :
@@ -116,7 +118,7 @@ theorem mismatch_polynomial {L k : ℕ} (h : k ≤ L) (r : ℕ) (ρ : ℝ) :
     (fun a => (ballEigenvalue r a)^2 * (1-ρ^degree a))
   rw [← regroup]
   simp_rw [Finset.sum_filter]
-  simp only [Fin.sum_univ_eq_sum_range]
+  rw [← Fin.sum_univ_eq_sum_range]
   simp only [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj

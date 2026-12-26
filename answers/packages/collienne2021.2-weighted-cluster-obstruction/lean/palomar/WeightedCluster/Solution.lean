@@ -1,7 +1,7 @@
 import WeightedCluster.Main
 
 /-! The Challenge declarations, with exactly matching headers, proved from the library.
-No Challenge import is used. This remains an uncompiled source-reviewed draft. -/
+-/
 
 namespace WeightedClusterChallenge
 open WeightedCluster
@@ -88,5 +88,19 @@ theorem ratio_bound (k : ℕ) (ρ : ℝ) (hρ : 0 ≤ ρ) (a b : ℕ)
     (ρ + 1) / 2 - (ρ + 1) / (2 * (k : ℝ) + 2) ≤
       cost ρ a b / (2 * (k : ℝ) + 2) := by
   exact WeightedCluster.ratio_bound k ρ hρ a b p
+
+theorem unrestricted_counts (k a b : ℕ)
+    (p : Walk Unrestricted (source k) (target k) a b) :
+    k ≤ a ∧ (k ≤ b ∨ 2 * k + 2 ≤ a + b) := by
+  exact WeightedCluster.unrestricted_counts k a b p
+
+theorem unrestricted_exact (k : ℕ) (ρ : ℝ) (hρ : 0 ≤ ρ) :
+    IsLeast {w : ℝ | ∃ a b, Walk Unrestricted (source k) (target k) a b ∧
+      w = cost ρ a b} (min ((k : ℝ) * (ρ + 1)) (2 * (k : ℝ) + 2)) := by
+  exact WeightedCluster.unrestricted_exact k ρ hρ
+
+theorem obstruction_iff (k : ℕ) (ρ : ℝ) (hρ : 0 ≤ ρ) :
+    Obstruction ρ k ↔ 2 < (k : ℝ) * (ρ - 1) := by
+  exact WeightedCluster.obstruction_iff k ρ hρ
 
 end WeightedClusterChallenge

@@ -140,7 +140,7 @@ for n in range(2, 7):
         counts["numerical_partition_certificates"] += 1
 
 report = {"status": "passed", "seed": 20261129, "counts": counts,
-          "scope": "Exact rational checks and floating-point cross-checks only; no Lean execution.",
+          "scope": "Exact rational checks and floating-point cross-checks.",
           "maximum_n_exact": 4, "maximum_n_numerical": 7,
           "formal_claim": "All N; the finite runs are not the proof."}
 (ROOT / "checks" / "verification.json").write_text(json.dumps(report, indent=2) + "\n")

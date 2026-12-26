@@ -109,7 +109,7 @@ theorem pair_masses :
 
 theorem pair_bayes_risk : bayesRisk pairP pairQ = 1401 / 3872 := by
   norm_num [bayesRisk, Fintype.sum_prod_type, pairP, pairQ,
-    rowX, rowY, Fin.sum_univ_succ]
+    rowX, rowY, Fin.sum_univ_succ] <;> decide +kernel
 
 theorem pair_strict_gain : bayesRisk pairP pairQ < 1 / 2 := by
   rw [pair_bayes_risk]
@@ -159,7 +159,7 @@ theorem full_read_one_pair_risk (n : ℕ) :
   rw [full_read_risk, repeated_one_risk, pair_bayes_risk]
 
 theorem budget_certificate (a : DNA) : rowX true a * rowY true a ≤ (budget a) ^ 2 := by
-  fin_cases a <;> norm_num [rowX, rowY, budget]
+  fin_cases a <;> norm_num [rowX, rowY, budget] <;> decide +kernel
 
 theorem pair_envelope_certificate (x : MarkerPair) : pairP x * pairQ x ≤ pairEnvelope x ^ 2 := by
   calc
@@ -180,7 +180,7 @@ theorem repeated_envelope_certificate (m : ℕ) (word : Fin m → MarkerPair) :
     _ = _ := Finset.prod_pow _ _ _
 
 theorem min_le_envelope (p q c : ℚ≥0) (h : p * q ≤ c ^ 2) : min p q ≤ c := by
-  apply (sq_le_sq₀ (zero_le _) (zero_le _)).mp
+  apply (sq_le_sq₀ (by positivity : 0 ≤ min p q) (by positivity : 0 ≤ c)).mp
   calc
     min p q ^ 2 = min p q * min p q := by rw [pow_two]
     _ ≤ p * q := mul_le_mul' (min_le_left _ _) (min_le_right _ _)

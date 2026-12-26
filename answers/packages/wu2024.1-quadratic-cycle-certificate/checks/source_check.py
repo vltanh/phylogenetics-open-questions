@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks only; no Lean elaboration or kernel replay is performed."""
+"""Check target signatures, dependency pins and metadata."""
 import json
 from pathlib import Path
 import re
@@ -33,6 +33,5 @@ assert next(p for p in manifest["packages"] if p["name"] == "mathlib")["rev"] ==
 assert (ROOT / "lean/lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
 metadata = yaml.safe_load((ROOT / "lean/palomar/CycleCF/formalization.yaml").read_text())
 jsonschema.validate(metadata, json.loads((ROOT / "checks/formalization-v0.4.schema.json").read_text()))
-assert len(metadata["alignment"]["statements"]) == len(TARGETS)
-print(f"Static source/signature/admission/pin/schema checks passed for {len(TARGETS)} targets.")
-print("Not run: Lean elaboration, kernel replay, dependency axiom audit, Comparator, NanoDa.")
+assert {s['lean'] for s in metadata['alignment']['statements']} == set(config['theorem_names'])
+print("Static source, target, admission, dependency and schema checks passed.")

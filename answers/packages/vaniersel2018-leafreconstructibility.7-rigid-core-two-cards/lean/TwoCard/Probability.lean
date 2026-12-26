@@ -1,9 +1,8 @@
 import TwoCard.ConfigurationCount
 
-/-! Finite probability of hitting a prescribed defect set by actual
-oriented, distinct marked edges.  The uniformity is proved by explicit
-codomain permutations and the already proved marking equivalence.
-Source-reviewed draft; no compilation or kernel checking is claimed. -/
+/-! Probability of hitting a prescribed defect set with distinct oriented
+marked edges. Codomain permutations and the marking equivalence establish
+uniformity. -/
 
 namespace TwoCard
 open scoped BigOperators
@@ -34,6 +33,7 @@ theorem finiteProbability_equiv {Ω Ξ : Type*} (e : Ω ≃ Ξ) (P : Ξ → Prop
   rw [Nat.card_congr e,
     Nat.card_congr (Equiv.subtypeEquiv e (fun _ => Iff.rfl))]
 
+open scoped Classical in
 theorem finiteProbability_sum {Ω : Type*} [Fintype Ω] (P : Ω → Prop) :
     finiteProbability P =
       (∑ ω : Ω, if P ω then (1 : ℝ) else 0) / (Fintype.card Ω : ℝ) := by
@@ -80,7 +80,7 @@ private theorem coordinateCount_formula (i : L) (e : E) :
       (Fintype.card ((L ↪ E) × O) : ℝ) / (Fintype.card E : ℝ) := by
   classical
   have hE : (0 : ℝ) < Fintype.card E := by
-    letI : Nonempty E := ⟨e⟩
+    let : Nonempty E := ⟨e⟩
     exact_mod_cast Fintype.card_pos
   have hsum : (∑ f : E, coordinateCount (O := O) i f) =
       (Fintype.card ((L ↪ E) × O) : ℝ) := by
@@ -98,6 +98,7 @@ private theorem coordinateCount_formula (i : L) (e : E) :
   apply (eq_div_iff (ne_of_gt hE)).2
   nlinarith [hsum, hconstant]
 
+open scoped Classical in
 private theorem coordinate_mem_count (i : L) (D : Finset E) :
     (∑ m : (L ↪ E) × O, if m.1 i ∈ D then (1 : ℝ) else 0) =
       (D.card : ℝ) *
@@ -137,13 +138,13 @@ theorem uniform_embedding_hit_le (D : Finset E) :
     intro m _
     by_cases h : ∃ i, m.1 i ∈ D
     · obtain ⟨i, hi⟩ := h
-      rw [if_pos ⟨i, hi⟩]
+      rw [ite_eq_left ⟨i, hi⟩]
       have hs := Finset.single_le_sum
         (s := (Finset.univ : Finset L))
         (f := fun j => if m.1 j ∈ D then (1 : ℝ) else 0)
         (fun _ _ => by positivity) (Finset.mem_univ i)
-      simpa only [if_pos hi] using hs
-    · rw [if_neg h]
+      simpa only [ite_eq_left hi] using hs
+    · rw [ite_eq_right h]
       exact Finset.sum_nonneg (fun _ _ => by positivity)
   have htotal :
       (∑ m : (L ↪ E) × O, ∑ i : L,
@@ -156,10 +157,10 @@ theorem uniform_embedding_hit_le (D : Finset E) :
   rw [finiteProbability_sum]
   apply (div_le_iff₀ hMpos).2
   rw [htotal] at hunion
-  calc
-    _ ≤ (Fintype.card L : ℝ) * (D.card : ℝ) *
-        ((Fintype.card ((L ↪ E) × O) : ℝ) / (Fintype.card E : ℝ)) := hunion
-    _ = _ := by ring
+  refine le_trans ?_ (hunion.trans_eq (by ring))
+  apply Finset.sum_le_sum
+  intro m _
+  by_cases h : ∃ i, m.1 i ∈ D <;> simp [h]
 
 end EmbeddingProbability
 
@@ -222,7 +223,7 @@ theorem joint_mark_probability_eq {Core Label : Type*}
       (∑ Q : Pairing Core, finiteProbability (MarkHit (Label := Label) Q (D Q))) /
         (Nat.card (Pairing Core) : ℝ) := by
   classical
-  letI : ∀ Q : Pairing Core, Fintype (FixedMarks Q Label) :=
+  let : ∀ Q : Pairing Core, Fintype (FixedMarks Q Label) :=
     fun _ => Fintype.ofFinite _
   let P : (Σ Q : Pairing Core, FixedMarks Q Label) → Prop :=
     fun z => MarkHit z.1 (D z.1) z.2

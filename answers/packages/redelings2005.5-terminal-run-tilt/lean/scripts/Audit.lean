@@ -1,0 +1,13 @@
+import TerminalGapTilt.Solution
+
+#print axioms TerminalGapTilt.terminal_transpose
+#print axioms TerminalGapTilt.terminalRuns_le_length
+#print axioms TerminalGapTilt.endpoints_transpose
+#print axioms TerminalGapTilt.geometric_normalizer
+#print axioms TerminalGapTilt.odds_multiplier
+#print axioms TerminalGapTilt.normalized_word_total
+#print axioms TerminalGapTilt.normalized_word_transpose
+#print axioms TerminalGapTilt.endpoint_mass_transpose
+#print axioms TerminalGapTilt.terminal_expectation_derivative
+#print axioms TerminalGapTilt.unique_accepting_phases
+#print axioms TerminalGapTilt.rooted_mass_adjacent_move

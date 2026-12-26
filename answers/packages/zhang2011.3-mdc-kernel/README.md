@@ -1,6 +1,10 @@
-# `zhang2011.3`: a total-score kernel for complete MDC
+# Minimum deep coalescence with complete genes and incomplete taxon coverage
 
-**Status: Partial.** The proposed complete-taxon result is a claimed draft theorem. The positive result covers complete singly labelled inputs. Under Zhang's induced-subtree convention, arbitrary incomplete inputs already inherit W[2]-hardness from published MINRTI results; that literature consequence is credited explicitly. **Lean is source-reviewed and uncompiled.**
+**Partial answer to `zhang2011.3`.** For complete singly labelled rooted binary genes, minimum deep coalescence with score budget $k$ has a kernel with at most $3k$ taxa and $k$ genes. For induced-subtree scoring on incomplete genes, let $d_h$ be the number of missing taxa in the $h$th largest gene. Exact decision, witness recovery and counting optima on feasible instances take $O(2^{2d_h+6\lfloor k/h\rfloor}\operatorname{poly}(L))$ time for input length $L$.
+
+The positive results require rooted binary genes with no repeated taxon per tree. The coverage parameter permits an incomplete profile with a nearly complete gene. General incomplete profiles inherit the published MINRTI hardness under induced-subtree scoring.
+
+## Complete profiles
 
 For arbitrary numbers of taxa and loci, with complete singly labelled rooted binary inputs and total extra-lineage budget `k`, this package supplies:
 
@@ -11,7 +15,11 @@ For arbitrary numbers of taxa and loci, with complete singly labelled rooted bin
 - An exact subset dynamic program, one original optimal topology, and the exact number of optimal topologies. Parameter dependence is `O(k³ 2^k + 3^k)` arithmetic operations after polynomial preprocessing.
 - A sharp retained-factor family: `q = OPT = p`, `3p` retained taxa and `2^p` optimal topologies for arbitrary `p`.
 
-The published Lin–Burleigh–Eulenstein Pareto and decomposition theorems are essential background and are credited. The new result is the budget reduction and kernel consequence, not the strict-consensus decomposition itself. Publication priority remains subject to specialist review. For incomplete gene trees, Zhang defines a gene score on the induced species restriction; a rooted triplet then costs zero when displayed and one otherwise. Byrka–Guillemot–Jansson (2010), Corollary 4, therefore gives the general incomplete model a known W[2]-hardness barrier. This is a credited consequence, not a new hardness claim.
+The strict-consensus decomposition is due to Lin, Burleigh and Eulenstein.
+
+## Incomplete profiles
+
+A feasible species tree has a low-cost restriction to at least one well-covered gene. Within that gene, the smallest clade enclosing a projected species clade has few proper subclades that meet both sides of the projection. Enumerating the mixed subclades bounds the search. The dynamic program scores only joins with observations on both sides. A single complete gene suffices for fixed-parameter tractability in the score alone, even with arbitrary coverage elsewhere.
 
 ## Files
 
@@ -31,17 +39,16 @@ python checks/verify.py
 python lean/scripts/sync_palomar.py --check
 python checks/mdc_kernel.py checks/example.json
 python checks/mdc_kernel.py checks/example.json --kernel
+python checks/mdc_kernel.py checks/example.json --incomplete
 ```
 
-The input is JSON with a `genes` list. A leaf is a string and an internal node is a two-element list. `--kernel` additionally reads the integer `budget`. Repeated loci are allowed. Repeated taxa, unequal leaf sets, nonbinary nodes and negative budgets are rejected. The ordinary solver returns an original species tree, exact score, number of optima and consensus-factor sizes. `lift_kernel_solution(original_profile, reduced_tree)` lifts any reduced optimum that contains the common kernel skeleton and checks exact score preservation.
+The JSON profile uses a `genes` list of leaf strings or binary arrays. The default solver expects complete coverage and returns an optimum, its multiplicity and the consensus-factor sizes. `--kernel` takes an integer `budget` for the complete profile. `--incomplete` takes a `budget` and an optional positive `anchors` count, with the species labels given by the union of the input labels. It returns infeasibility or an optimum, its score and the number of optimal topologies. Repeated loci are allowed.
 
-## Verification status
+## Verification
 
-The supplied checker passed 11,261 independent LCA/lineage comparisons, 5,793 exhaustive/random profile optimizations, 425,538 factor lifts, 29,081 budget cases, 1,080 nested factor lifts, 135 nested profiles, 13,432 lifts of reduced solutions, and 24 members of the sharp family. These are exact checks, not a proof for untested instances.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers complete-input budget and graft inequalities, Bellman certificates, tree restriction, the mixed-clade bound, averaging and the exact induced-score join. Candidate enumeration, its complexity, the published consensus decomposition and program correctness use manuscript arguments or external results.
 
-All 46 theorem statements and 26 model definitions are synchronized between standalone Challenge/Solution files. Implementation and Solution contain no intentionally admitted proofs or added axioms. Only Challenge contains intentional specification holes. No successful Lean elaboration, compilation, kernel checking, actual axiom extraction, Comparator or NanoDa execution is claimed.
-
-The Lean model includes literal maximal-subtree lineage counts, cardinal bounds, actual disjoint joins and Bellman inequalities. The published Pareto theorem, construction of the strict consensus, nested quotient/assembly bijections, Python refinement and running-time analysis are explicit background or implementation boundaries. The overall mathematical kernel claim must not be described as fully kernel-verified.
+The independent tests restrict complete candidate species trees explicitly, then compare the solver with exhaustive minimization of LCA path costs.
 
 ## Submission archive and selection record
 

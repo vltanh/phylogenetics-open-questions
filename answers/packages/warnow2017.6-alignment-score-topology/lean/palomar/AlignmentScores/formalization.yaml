@@ -1,0 +1,210 @@
+version: v0.4
+project:
+  name: Alignment scores can vary independently of the inferred tree
+  description: At any positive tolerance a single gapless reference alignment with distinct rows realizes the
+    full feasible triangle of total-column and pair-recall scores for every prescribed binary output topology,
+    under both maximum parsimony and common-mechanism Jukes–Cantor likelihood. A separate parsimony certificate
+    bounds split error against a specified reference tree.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68W40
+sources:
+- title: Alignment scores can vary independently of the inferred tree
+  authors:
+  - Formal Phylogenetics project
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Order-preserving placements of the same strings, total-column and pair recovery, a common reference construction
+    for arbitrary binary trees, a bounded likelihood remainder, and deterministic parsimony split-error certificates.
+    Attribution of the reported empirical rankings is outside the model.
+- title: Computational Phylogenetics
+  authors:
+  - Tandy Warnow
+  id: doi:10.1017/9781316882313.011
+  type: book
+  relationship: background
+  note: Chapter 9, Section 9.16.3, p. 220 poses the question.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Order-preserving placements of the same strings, total-column and pair recovery, a common reference construction
+    for arbitrary binary trees, a bounded likelihood remainder, and deterministic parsimony split-error certificates.
+    Attribution of the reported empirical rankings is outside the model.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: AlignmentScoresProof.score_triangle
+    file: lean/AlignmentScores/Triangle.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.score_topology_construction
+    file: lean/AlignmentScores/Construction.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.constant_parsimony
+    file: lean/AlignmentScores/Parsimony.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.constant_padding_likelihood
+    file: lean/AlignmentScores/JC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.split_error_bound
+    file: lean/AlignmentScores/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.pair_card
+    file: lean/AlignmentScores/TriangleCard.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.single_outlier
+    file: lean/AlignmentScores/TriangleCard.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.candidate_bounds
+    file: lean/AlignmentScores/TriangleWidth.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.precision_dev
+    file: lean/AlignmentScores/Triangle.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.missing_edge
+    file: lean/AlignmentScores/Topology.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.binary_miss
+    file: lean/AlignmentScores/Split.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.simultaneous_construction
+    file: lean/AlignmentScores/Construction.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.constant_padding_bound
+    file: lean/AlignmentScores/JC.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.support_lower
+    file: lean/AlignmentScores/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.missed_count
+    file: lean/AlignmentScores/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.missed_internal
+    file: lean/AlignmentScores/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.certified_topology
+    file: lean/AlignmentScores/Certificate.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+  - declaration: AlignmentScoresProof.uniform_construction
+    file: lean/AlignmentScores/Construction.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/AlignmentScores/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lean and Mathlib, local Comparator replay with Lean, NanoDa and verified Con-Ron, declaration-level
+      axiom audit and exact rational finite tests.
+fidelity:
+  divergences: Trees use rooted binary representations. Different unrooted topologies are distinguished by their
+    displayed splits. The likelihood score is the infimum of negative log likelihood over positive-probability
+    parameterizations with transition parameters in [0,1/4].
+review:
+  status: agent-reviewed
+  notes: The Challenge imports only AlignmentScores.Defs. The local axiom audit checks every library and Solution
+    declaration. Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: AlignmentScores
+  statements:
+  - lean: AlignmentScores.score_triangle
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.score_topology_construction
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.constant_parsimony
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.constant_padding_likelihood
+    source: Lemma 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.split_error_bound
+    source: Theorem 2
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.pair_card
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.single_outlier
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.candidate_bounds
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.precision_dev
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.missing_edge
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.binary_miss
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.simultaneous_construction
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.constant_padding_bound
+    source: Lemma 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.support_lower
+    source: Theorem 2
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.missed_count
+    source: Theorem 2
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.missed_internal
+    source: Theorem 2
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.certified_topology
+    source: Theorem 2
+    module: AlignmentScores.Solution
+    status: lean-verified
+  - lean: AlignmentScores.uniform_construction
+    source: Theorem 1
+    module: AlignmentScores.Solution
+    status: lean-verified
+acknowledgements: Tandy Warnow posed the research question.

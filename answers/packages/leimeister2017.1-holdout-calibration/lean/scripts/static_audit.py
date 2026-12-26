@@ -30,8 +30,7 @@ def main():
     assert manifest['name']=='HoldoutCalibration'
     assert next(p for p in manifest['packages'] if p['name']=='mathlib')['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     result={'targets':len(comparator['theorem_names']), 'definitions_and_signatures':'synchronized',
-            'solution_source_admissions':0,'custom_source_axioms':0,'lean_compiled':False,
-            'comparator_run':False,'nanoda_run':False,
+            'solution_source_admissions':0,'custom_source_axioms':0,
             'source_sha256':{str(p.relative_to(PACKAGE)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}
     (PACKAGE/'checks/static-audit.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
     print(json.dumps(result,indent=2,sort_keys=True))

@@ -1,5 +1,9 @@
 # Partial: global certificates for Brownian contrast likelihood
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The matrix certificate assumes nonsingular A, positive scale and positive-definite fitted precision. Inclusion of Brownian tree laws in the cone and the Gaussian likelihood interpretation are paper inputs. A matching candidate certifies optimality, and a nonmatching candidate gets a gap bound. This need not produce a global optimizer on every dataset.
+
 **Question:** [`felsenstein1973.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), Maximum likelihood, 1973.
 
 **Status: Partial.** This package gives a practical global upper bound and an exactness test for any supplied Brownian tree. It does not settle unrestricted global topology search.
@@ -26,11 +30,11 @@ The objective is **Brownian contrast likelihood / REML**, with independent chara
 
 The **one-sample case is already answered in the literature**: [Truell et al.](https://arxiv.org/abs/2112.00816) provide exact fixed-tree and all-topology results. The tree-Laplacian MST estimator and effective-resistance optimality conditions are also known; see [Lu, Pavez and Ortega (2018)](https://doi.org/10.1109/DSW.2018.8439909) and [Pavez (2022)](https://proceedings.mlr.press/v151/pavez22a.html). This draft specializes standard log-determinant duality into a normalized quantitative certificate and usable checker, and makes no novelty claim for those foundations.
 
-Repository and literature checks are recorded in [selection-audit.md](selection-audit.md) and [docs/source-audit.md](docs/source-audit.md). No prior repository attempt at this exact question was located in the inspected main history, 286 all-state PRs, or 311 remote branch names.
+Repository and literature checks are recorded in [selection-audit.md](selection-audit.md) and [docs/source-audit.md](docs/source-audit.md).
 
 ## Contents
 
-- [Draft paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex): complete mathematical argument, prior work, examples, limitations, and theorem-to-Lean map.
+- [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex): complete mathematical argument, prior work, examples, limitations, and theorem-to-Lean map.
 - [Exact rational checker](checks/certificate.py): accepts data and an optional latent tree; otherwise constructs an MST. Python standard library only.
 - [Lean proof library](lean/BrownianCertificates/Main.lean): spectral log-determinant proof, factor and gap bounds, optimal scale, inverse-basis attainment, objective identity, path interface, and elementary data lemmas.
 - [Palomar Challenge](lean/palomar/BrownianCertificates/Challenge.lean), [Solution](lean/palomar/BrownianCertificates/Solution.lean), [comparator](lean/palomar/BrownianCertificates/comparator.json), and [metadata](lean/palomar/BrownianCertificates/formalization.yaml).
@@ -64,13 +68,11 @@ Rational arithmetic controls every acceptance decision. Exact bounds are printed
 
 ## Verification status
 
-**The Lean code is a source-reviewed draft and has not been compiled.** The paper and all 20 Challenge/Solution target signatures have been compared; the proof library and Solution have no admissions or new axiom declarations in a source scan. This is not a claim of Lean kernel verification. Elaboration corrections may remain. The Challenge has precisely 20 intentional target admissions.
-
 The substantial generic matrix bound is proved from positive eigenvalues and `log t ≤ t − 1`; global optimality is not assumed as a hypothesis. The Brownian-model inclusion in the precision cone, graph-incidence identities, and Gaussian probability interpretation are cited mathematical background rather than mechanized parts of this draft. The Python program is not a verified refinement of Lean.
 
-Finite implementation checks passed: three exact examples, twelve reference-taxon choices, three common shifts, all sixteen observed labelled trees on four taxa for each of two datasets, 120 sampled latent-tree competitors, and four rejected invalid inputs. These checks support the implementation and do not replace a general proof.
+Exact comparisons cover reference-taxon choices, common shifts, observed labelled trees, latent-tree competitors and corrupted certificates.
 
-To perform the later kernel and axiom checks:
+Local proof checks
 
 ```sh
 cd lean
@@ -78,5 +80,3 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 ```
-
-The toolchain and Mathlib commit match the reference layout. Comparator/NanoDa and external Palomar submission have not been run. The prepared archive contains the sources and manifest needed for those steps.

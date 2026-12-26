@@ -1,4 +1,9 @@
-import ResistanceKalmanson.Graph
+module
+
+public import ResistanceKalmanson.Graph
+
+@[expose] public section
+
 
 /-! Finite forest coefficients, exact quartet identities, and a quantitative
 monomial-isolation construction. All sums are over actual spanning subgraphs. -/
@@ -101,8 +106,8 @@ theorem fixed_weight_criterion {G : SimpleGraph V} (hG : G.Connected)
       pairingMass G w a c b d ≤ pairingMass G w a b c d ∧
         pairingMass G w a c b d ≤ pairingMass G w a d b c := by
   have ht := treeMass_pos hG hw
-  have h₁ := resistance_slack w a b c d
-  have h₂ := resistance_slack_second w a b c d
+  have h₁ := resistance_slack (G := G) w a b c d
+  have h₂ := resistance_slack_second (G := G) w a b c d
   have hsign₁ : 0 ≤ resistance G w a c + resistance G w b d -
       resistance G w a b - resistance G w c d ↔
       0 ≤ pairingMass G w a b c d - pairingMass G w a c b d := by
@@ -133,7 +138,7 @@ lemma twoForests_equal_card {F H G : SimpleGraph V}
   rw [hf.2.2] at hfc
   rw [hh.2.2] at hhc
   have he : F.edgeSet.ncard = H.edgeSet.ncard := by omega
-  simpa only [Set.ncard_eq_toFinset_card'] using he
+  simpa only [SimpleGraph.edgeFinset, Set.ncard_eq_toFinset_card'] using he
 
 lemma twoForests_card_le (G : SimpleGraph V) :
     (twoForests G).card ≤ 2 ^ G.edgeFinset.card := by

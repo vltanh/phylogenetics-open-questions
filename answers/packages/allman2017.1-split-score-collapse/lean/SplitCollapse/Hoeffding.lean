@@ -23,8 +23,8 @@ theorem hoeffding_pair_accuracy {Ω : Type*} [MeasurableSpace Ω]
     norm_num [hmean i] at ht
     exact ht
   have hi : iIndepFun (fun i ω => Y i ω - p) μ := by
-    simpa only [Function.comp_apply] using
-      hindep.comp (fun _ => fun x : ℝ => x - p) (fun _ => by fun_prop)
+    change iIndepFun (fun i => (fun x : ℝ => x - p) ∘ Y i) μ
+    exact hindep.comp (fun _ => fun x : ℝ => x - p) (fun _ => by fun_prop)
   let S : Ω → ℝ := fun ω => ∑ i, (Y i ω - p)
   have hS : HasSubgaussianMGF S ((N : ℝ≥0) / 4) μ := by
     have ht := HasSubgaussianMGF.sum_of_iIndepFun hi
@@ -46,6 +46,7 @@ theorem hoeffding_pair_accuracy {Ω : Type*} [MeasurableSpace Ω]
   have hsubset : {ω | (1 / 64 : ℝ) ≤ |siteAverage Y ω - p|} ⊆
       {ω | (N : ℝ) / 64 ≤ S ω} ∪ {ω | (N : ℝ) / 64 ≤ -S ω} := by
     intro ω hω
+    change (1 / 64 : ℝ) ≤ |siteAverage Y ω - p| at hω
     rcases le_abs.mp hω with h | h
     · left
       have hm := mul_le_mul_of_nonneg_left h hNR.le
@@ -60,7 +61,7 @@ theorem hoeffding_pair_accuracy {Ω : Type*} [MeasurableSpace Ω]
   calc
     μ.real {ω | (1 / 64 : ℝ) ≤ |siteAverage Y ω - p|} ≤
         μ.real ({ω | (N : ℝ) / 64 ≤ S ω} ∪ {ω | (N : ℝ) / 64 ≤ -S ω}) :=
-      measureReal_mono hsubset
+      measureReal_mono hsubset (measure_ne_top μ _)
     _ ≤ μ.real {ω | (N : ℝ) / 64 ≤ S ω} +
         μ.real {ω | (N : ℝ) / 64 ≤ -S ω} := measureReal_union_le _ _
     _ ≤ 2 * Real.exp (-(N : ℝ) / 2048) := by linarith
@@ -99,7 +100,7 @@ theorem measure_central_split_failure {L Ω : Type*} [Fintype L] [DecidableEq L]
     exact Set.mem_iUnion.mpr ⟨v, Set.mem_iUnion.mpr ⟨by simp [s, hne], hbad⟩⟩
   calc
     μ.real {ω | ∃ v, ¬ (recoveredSide Y a ω v ↔ label v = label a)} ≤
-        μ.real (⋃ v ∈ s, bad v) := measureReal_mono hsub
+        μ.real (⋃ v ∈ s, bad v) := measureReal_mono hsub (measure_ne_top μ _)
     _ ≤ ∑ v ∈ s, μ.real (bad v) := measureReal_biUnion_finset_le s bad
     _ ≤ ∑ _v ∈ s, 2 * Real.exp (-(N : ℝ) / 2048) := by
       apply Finset.sum_le_sum

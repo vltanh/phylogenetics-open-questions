@@ -64,15 +64,10 @@ theorem route_partition (g : α → G) (t : Tree α) :
   | tip a w => simp [route, Tree.leaves]
   | fork l r w ihl ihr =>
       simp only [route, close_flat, List.flatten_append, Tree.leaves]
-      calc
-        ((route g l).1.flatten ++ (route g r).1.flatten ++
-            ((route g l).2 ++ (route g r).2)).Perm
-            (((route g l).1.flatten ++ (route g l).2) ++
-              ((route g r).1.flatten ++ (route g r).2)) := by
-          simpa only [List.append_assoc] using
-            (((List.perm_append_comm (route g r).1.flatten (route g l).2).append_right
+      refine List.Perm.trans ?_ (ihl.append ihr)
+      simpa only [List.append_assoc] using
+            (((List.perm_append_comm (l₁ := (route g r).1.flatten) (l₂ := (route g l).2)).append_right
               (route g r).2).append_left (route g l).1.flatten)
-        _ => exact ihl.append ihr
 
 theorem route_open_mem (g : α → G) (t : Tree α) {a : α}
     (ha : a ∈ (route g t).2) : a ∈ t.leaves :=
@@ -116,6 +111,9 @@ theorem routeCross_all (g : α → G) (b : α → Bool) (t : Tree α)
     openCross_true _ (mapped_const b _ true fun a ha => h a (route_open_mem g t ha))]
   simp only [List.map_eq_nil_iff, route_open_empty_iff]
 
+private theorem closedCross_single (b : α → Bool) (x : List α) :
+    closedCross b [x] = cyclicCross (x.map b) := by simp [closedCross]
+
 theorem routeCross_fork_left (g : α → G) (b : α → Bool) (l r : Tree α) (w : ℝ)
     (hf : ∀ a ∈ r.leaves, b a = false) :
     routeCross g b (.fork l r w) = routeCross g b l := by
@@ -127,14 +125,16 @@ theorem routeCross_fork_left (g : α → G) (b : α → Bool) (l r : Tree α) (w
     · have hl : (route g l).2 = [] := by
         apply (route_open_empty_iff g l).mpr
         simpa [he, route_open_charge] using hz
-      simp [routeCross, route, close, hz, hr, he, hl, closedCross]
+      simp only [routeCross, route, close, if_pos hz, closedCross_append, closedCross_single,
+        hr, he, hl, List.nil_append, wordCharge_nil, if_true, List.map_nil, cyclicCross_nil, openCross_nil, add_zero, zero_add]
     · have hh : cyclicCross (((route g l).2 ++ (route g r).2).map b) =
           openCross ((route g l).2.map b) := by
         rw [List.map_append]
         exact cyclicCross_append_false _ _ (by simpa using he) ho
-      simp [routeCross, route, close, hz, closedCross_append, hr, closedCross, hh]
+      simp only [routeCross, route, close, if_pos hz, closedCross_append, closedCross_single,
+        hr, hh, List.map_nil, openCross_nil, add_zero, zero_add]
   · have hh := openCross_append_false ((route g l).2.map b) ((route g r).2.map b) ho
-    simpa [routeCross, route, close, hz, closedCross_append, hr, List.map_append] using
+    simpa only [routeCross, route, close, if_neg hz, closedCross_append, hr, List.map_append, add_zero, zero_add] using
       congrArg (fun z => closedCross b (route g l).1 + z) hh
 
 theorem routeCross_fork_right (g : α → G) (b : α → Bool) (l r : Tree α) (w : ℝ)
@@ -148,14 +148,17 @@ theorem routeCross_fork_right (g : α → G) (b : α → Bool) (l r : Tree α) (
     · have hr : (route g r).2 = [] := by
         apply (route_open_empty_iff g r).mpr
         simpa [he, route_open_charge] using hz
-      simp [routeCross, route, close, hz, hl, he, hr, closedCross]
+      simp only [routeCross, route, close, if_pos hz, closedCross_append, closedCross_single,
+        hl, he, hr, List.nil_append, wordCharge_nil, if_true, List.map_nil, cyclicCross_nil, openCross_nil, add_zero, zero_add]
     · have hh : cyclicCross (((route g l).2 ++ (route g r).2).map b) =
           openCross ((route g r).2.map b) := by
         rw [List.map_append]
         exact cyclicCross_false_append _ _ (by simpa using he) ho
-      simp [routeCross, route, close, hz, closedCross_append, hl, closedCross, hh]
+      simp only [routeCross, route, close, if_pos hz, closedCross_append, closedCross_single,
+        hl, hh, List.map_nil, openCross_nil, add_zero, zero_add]
   · have hh := openCross_false_append ((route g l).2.map b) ((route g r).2.map b) ho
-    simpa [routeCross, route, close, hz, closedCross_append, hl, List.map_append] using hh
+    simpa only [routeCross, route, close, if_neg hz, closedCross_append, hl, List.map_append, add_zero, zero_add] using
+      congrArg (fun z => closedCross b (route g r).1 + z) hh
 
 theorem edge_leaves_subset (t : Tree α) {e : List α × ℝ} (he : e ∈ t.edges) :
     ∀ a ∈ e.1, a ∈ t.leaves := by
@@ -204,15 +207,15 @@ theorem routeCross_edge (g : α → G) (t : Tree α) (ht : t.Good)
       · rw [routeCross_fork_left g _ l r w]
         · exact ihl hn.1 he
         · intro a ha
-          simp only [Bool.decide_eq_false]
+          apply decide_eq_false
           intro hA
-          exact (List.disjoint_left.mp hn.2.2 (edge_leaves_subset l he a hA)) ha
+          exact hn.2.2 a (edge_leaves_subset l he a hA) a ha rfl
       · rw [routeCross_fork_right g _ l r w]
         · exact ihr hn.2.1 he
         · intro a ha
-          simp only [Bool.decide_eq_false]
+          apply decide_eq_false
           intro hA
-          exact (List.disjoint_left.mp hn.2.2 ha) (edge_leaves_subset r he a hA)
+          exact hn.2.2 a ha a (edge_leaves_subset r he a hA) rfl
 
 theorem closedCross_eq_crossCount (A : List α) (C : Cover α) :
     closedCross (fun a => decide (a ∈ A)) C = crossCount A C := by

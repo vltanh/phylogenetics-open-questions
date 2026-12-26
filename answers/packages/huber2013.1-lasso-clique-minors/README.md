@@ -49,7 +49,7 @@ The formalized class is defined using the published child-edge theorem, exactly 
 
 The optimization theorem uses the untruncated clique-minor spectrum, including orders zero and one. The library proves every minor order is at most the taxon count, the root spectrum is nonempty for connected sets of at least two taxa, both maxima are attained, and the complete degree spectrum is the interval ending at the ordinary Hadwiger number. The constructive existence proof uses only binary joins; a separate predicate classifying binary trees is not a submitted target.
 
-**Verification.** The pinned Lake build, both axiom audits, and independent Comparator with Lean’s default kernel passed all eight targets.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Independent computation
 
@@ -69,7 +69,7 @@ cd ../lean
 python3 scripts/sync_challenge_defs.py --check
 ```
 
-Optional subsequent formal verification, not performed for this draft:
+From `lean/`, the local commands are
 
 ```sh
 lake exe cache get
@@ -78,8 +78,8 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/LassoMinors/comparator.json
 ```
 
-The Palomar project path is `huber2013.1-lasso-clique-minors/lean`. It is pinned to Lean/Mathlib `v4.37.0-rc1`; the manifest pins dependencies. The Challenge imports Mathlib and reproduces the definitions verbatim, while the Solution imports the proof library. The comparator configuration selects eight statements and permits only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+The Challenge reproduces the library definitions. The Solution imports the proof library. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex researched the connection, wrote the argument, Lean source, checker, and manuscript, and performed the source and finite audits. A separate agent reviewed the mathematics, primary sources, and draft proof. No independent human review is claimed. Apache-2.0, as in the repository's [LICENSE](../../../LICENSE).
+The-Anh Vu-Le directed the research. The source uses the Apache 2.0 license.

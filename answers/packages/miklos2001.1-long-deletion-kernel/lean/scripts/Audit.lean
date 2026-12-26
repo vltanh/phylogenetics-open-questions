@@ -1,0 +1,12 @@
+module
+
+import LongDeletion.Solution
+
+#print axioms LongDeletionChallenge.geometric_birth_sum
+#print axioms LongDeletionChallenge.terminal_deletion_sum
+#print axioms LongDeletionChallenge.jump_row_le
+#print axioms LongDeletionChallenge.uniform_step_substochastic
+#print axioms LongDeletionChallenge.finite_kernel_entry_bounds
+#print axioms LongDeletionChallenge.uniformizationTail
+#print axioms LongDeletionChallenge.geometric_drift_nonpos
+#print axioms LongDeletionChallenge.exit_bound_tends_to_zero

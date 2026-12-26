@@ -25,13 +25,12 @@ def Leaf : BTree α → Type
   | .leaf _ => PUnit
   | .fork l r => Leaf l ⊕ Leaf r
 
-instance leafFintype (t : BTree α) : Fintype t.Leaf := by
-  induction t with
-  | leaf a => exact inferInstanceAs (Fintype PUnit)
-  | fork l r il ir =>
-    letI : Fintype l.Leaf := il
-    letI : Fintype r.Leaf := ir
-    exact inferInstanceAs (Fintype (l.Leaf ⊕ r.Leaf))
+instance leafFintype : (t : BTree α) → Fintype t.Leaf
+  | .leaf _ => inferInstanceAs (Fintype PUnit)
+  | .fork l r =>
+    letI : Fintype l.Leaf := leafFintype l
+    letI : Fintype r.Leaf := leafFintype r
+    inferInstanceAs (Fintype (l.Leaf ⊕ r.Leaf))
 
 noncomputable instance leafDecidableEq (t : BTree α) : DecidableEq t.Leaf :=
   Classical.decEq _

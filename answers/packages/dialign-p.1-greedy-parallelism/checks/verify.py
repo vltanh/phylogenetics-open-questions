@@ -6,7 +6,7 @@ import itertools
 import json
 from pathlib import Path
 
-from anchor_kernel import build, feasible, greedy
+from anchor_kernel import build, feasible, greedy, greedy_runs
 
 
 def powerset(xs):
@@ -90,7 +90,10 @@ def check(max_n):
                           tuple(sorted(range(n), key=lambda v: (degree[v], v)))}
             for order in orders:
                 ordered = build(n, edges, order)
-                decisions, _ = greedy(ordered)
+                decisions, accepted = greedy(ordered)
+                fast, chosen, rounds = greedy_runs(ordered)
+                assert fast == decisions and chosen == accepted
+                assert rounds == len(list(itertools.groupby(decisions)))
                 assert all(decisions[:ordered.prefix_length]), (n, edges, order)
                 assert decisions[ordered.prefix_length:] == graph_greedy(n, edges, order)
                 totals["complete_greedy_runs"] += 1
@@ -107,7 +110,7 @@ def main():
     args = parser.parse_args()
     result = {"max_n": args.max_n, **check(args.max_n), "status": "PASS",
               "method": "literal residue union-find plus quotient DAG; separate 3-column witnesses",
-              "lean_compiled": False}
+              "decision_runs": "verified against sequential scan"}
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

@@ -1,31 +1,9 @@
-# Current verification (2026-12-01)
+# Verification
 
-Catalogue status remains **Partial**. Pinned build, all 16 original targets, enforcing whole audit (456 public/private declarations), con-ron (6,644 verified exported declarations), NanoDa and Lean passed. See [docs/AUDIT.md](docs/AUDIT.md) and `checks/integration-evidence`. The original manuscript/PDF remain unchanged.
+The finite site and transition recursions provide an optimal trace. The paper supplies the enumeration of candidates and the graph interpretation of the switching histories. The finite tests include directed nonmetric costs and distinguish subdivision from unchanged site scoring.
 
-The source-creation record below is retained as historical provenance; its uncompiled/not-run wording predates this repair. No external submission or human review is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
----
+Run `python3 checks/verify.py` from the package root and `lake build` from `lean/`. The registered statements and metadata accompany [lean/palomar/LinkedParsimony/comparator.json](lean/palomar/LinkedParsimony/comparator.json). The comparison settings are in [checks/integration-evidence/comparator-both.json](checks/integration-evidence/comparator-both.json).
 
-# Palomar submission package
-
-- Repository: <https://github.com/vltanh/phylogenetics-open-questions>
-- Branch prepared for review: `research/network-althaus-20261129`
-- Project path: `althaus2008.3-linked-parsimony/lean`
-- Challenge module: `LinkedParsimony.Challenge`
-- Solution module: `LinkedParsimony.Solution`
-- Comparator: `palomar/LinkedParsimony/comparator.json`
-- Metadata: `palomar/LinkedParsimony/formalization.yaml`
-- Manuscript: `../docs/paper.pdf` and `../docs/paper.tex`
-- License: repository Apache-2.0 license.
-
-The comparator targets 16 mathematical declarations. The source audit
-reproduces independent definition/statement copies and complete Solution
-proofs from the proof library. The only intentional proof placeholders are
-the Challenge targets. There are no new axioms in proof-bearing sources.
-
-This is a source-reviewed, uncompiled submission draft. Lean compilation,
-kernel checking, transitive axiom auditing, Comparator and NanoDa have not
-been run. The package is prepared but has not been submitted externally.
-Its metadata lists the mathematical scope and all paper-only graph and
-implementation boundaries. An immutable commit should be selected from the
-review PR at submission time.
+Run `python3 checks/make_submission.py` from the package root to reproduce the archive and checksums.

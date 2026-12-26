@@ -35,13 +35,13 @@ theorem variation_nonneg (v : Packet S) : 0 ≤ variation v := by
     evaluate (scale c v) f = c * evaluate v f := by
   induction v with
   | nil => simp [scale]
-  | cons x v ih => simp [scale, ih]; ring
+  | cons x v ih => unfold scale at ih; simp [scale, ih]; ring
 
 @[simp] theorem variation_scale (c : ℝ) (v : Packet S) :
     variation (scale c v) = |c| * variation v := by
   induction v with
   | nil => simp [scale]
-  | cons x v ih => simp [scale, ih, abs_mul]; ring
+  | cons x v ih => unfold scale at ih; simp [scale, ih, abs_mul]; ring
 
 theorem evaluate_congr (v : Packet S) {f g : S → ℝ}
     (h : ∀ x ∈ v, f x.1 = g x.1) : evaluate v f = evaluate v g := by
@@ -71,7 +71,7 @@ theorem evaluate_step (Q : S → Packet S) (v : Packet S) (f : S → ℝ) :
     evaluate (step Q v) f = evaluate v (fun x => evaluate (Q x) f) := by
   induction v with
   | nil => simp [step]
-  | cons x v ih => simp [step, ih]
+  | cons x v ih => unfold step at ih; simp [step, ih]
 
 theorem abs_evaluate_le (v : Packet S) (f : S → ℝ)
     (hf : ∀ x ∈ v, |f x.1| ≤ 1) : |evaluate v f| ≤ variation v := by

@@ -155,7 +155,7 @@ lemma signal_next_lower {θ w : ℝ} {m : Message}
   have h4 : 0 ≤ w*e (next θ m) := mul_nonneg hw h2
   have h5 : 0 ≤ θ*(d m-e m) := mul_nonneg hθ (sub_nonneg.mpr hm.2.2.1)
   have h6 : 0 ≤ θ*(e m-w*e m) := mul_nonneg hθ (sub_nonneg.mpr h3)
-  dsimp [signal]
+  unfold signal
   nlinarith
 
 lemma blind_good {m : Message} (hm : good m) : good (blind m) := by

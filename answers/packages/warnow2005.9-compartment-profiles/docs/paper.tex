@@ -1,27 +1,41 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{forest}{HTML}{025951}
+\usepackage[colorlinks=true,allcolors=forest]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \title{Exact compartmentalization and its limits under maximum parsimony}
 \author{Formal Phylogenetics contributors}
-\date{Research draft, December 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-We examine the compartmentalization strategy singled out by Warnow for large-scale phylogenetics. For a fixed pendant subtree, a finite metric-cost table preserves all exterior parsimony comparisons, and we give the exact criterion for when a single terminal with a set of allowed ancestral states suffices. The criterion always holds for unordered unit-cost characters. Selecting one allowed state can reverse a strict quartet preference on five original taxa and three sites. If the inner topology is optimized jointly with the exterior, even set-valued terminals can fail on three inner taxa and two sites. On $6k$ compartment taxa and $3k$ fully observed binary sites, there are instances in which keeping fewer than all $3^k$ legal inner topologies loses an exact exterior score.
+Under maximum parsimony, a fixed monophyletic group can be summarized by its cost as a function of the state at its exterior neighbor. We characterize when an ordinary terminal allowing several states suffices. With unit costs it always does, but breaking a tie before consulting exterior data can reverse a quartet choice. When the inner topology is shared across sites and optimized jointly with the exterior, a cover by products of state sets characterizes exact terminals. A family on $6k$ leaves and $3k$ binary sites admits a linear evaluation formula yet requires $3^k$ terms in any exact minimum of sums of real unary costs. Its best single sum has uniform error $k/3$. In a constrained comparison with disk covering, every overlapping subproblem can prefer a different split from the full optimum. Simulations up to $1{,}024$ leaves distinguish preservation of the score from recovery of the generating tree, both for supplied groups and for groups estimated by average linkage.
 \end{abstract}
 
 \section{Source and scope}
-The final paragraph of Warnow's chapter proposes investigating Compartmentalization \cite[Sec.~1.8, author p.~1-21]{warnow}. Mishler \cite{mishler} proposes summarizing well-supported monophyletic groups as hypothetical ancestors for a deeper analysis. His detailed description \cite[pp.~63--64, Fig.~4.2]{logic} distinguishes the hypothetical-ancestor approach from retaining the lower topology as a constraint. It also allows locally available characters and different global character sets. We study the score-preservation question on the same aligned characters, with specified monophyletic groups each attached by one edge. The outside can have arbitrary topology and characters. Within each group we either fix a rooted topology or allow a stated finite set of rooted binary topologies. The source's comparison of empirical accuracy and speed across reconstruction strategies remains a separate question.
+The final paragraph of Warnow's chapter proposes investigating Compartmentalization \cite[Sec.~1.8, author p.~1-21]{warnow}. Mishler \cite{mishler} proposes summarizing well-supported monophyletic groups as hypothetical ancestors for a deeper analysis. His detailed description \cite[pp.~63--64, Fig.~4.2]{logic} distinguishes the hypothetical-ancestor approach from retaining the lower topology as a constraint. It also allows locally available characters and different global character sets. We study the score-preservation question on the same aligned characters, with specified monophyletic groups each attached by one edge. The outside can have arbitrary topology and characters. Within each group we either fix a rooted topology or allow a stated finite set of rooted binary topologies. We compare the strategies both on a quartet of known groups and on whole alignments where the groups and interior trees must be estimated.
+
+\begin{lemma}[Elimination of independent subproblems]\label{eliminate}
+Let $x$ range over a finite nonempty set of exterior assignments. For each compartment $i$, let $u_i$ be a local choice in a nonempty finite set. With an exterior cost $b$ and local costs $f_i$,
+\[
+ \min_{x,(u_i)}\left[b(x)+\sum_i f_i(x,u_i)\right]
+ =\min_x\left[b(x)+\sum_i\min_{u_i} f_i(x,u_i)\right].
+\]
+\end{lemma}
+\begin{proof}
+For fixed $x$, the right side inside the minimum bounds each joint choice from below. Choosing a minimizer in each compartment attains the bound. If needed, one common choice alphabet suffices by taking a product of the local alphabets and projecting onto the relevant factor.
+\end{proof}
 
 \section{Fixed inner topologies}
 Consider a column with states in a finite nonempty alphabet $A$. Each inside leaf may allow a nonempty subset of $A$. Let $d$ be the metric giving the cost of the edge connecting the compartment's root to the outside neighbor. Inside changes may have their own finite costs. Write $F(r)$ for the minimum cost strictly inside the compartment conditional on root state $r$, where the root is internal, so these values are finite. The exact cost presented to the outside neighbor in state $p$ is
 \begin{equation}\label{message}
  G(p)=\min_{r\in A}\{F(r)+d(p,r)\}.
 \end{equation}
-This is the ordinary Sankoff update \cite[Sec.~2]{sankoff}. Replacing the compartment by the unary cost $G$ at its neighbor preserves every outer score: for fixed exterior states the inside labelings can be optimized independently, then the outside labels can be minimized. In particular this applies to simultaneous replacement of several disjoint pendant subtrees and to iterating a nested fixed-topology decomposition. One can reconstruct internal labels by recording minimizing states in the update.
+This is the ordinary Sankoff update \cite[Sec.~2]{sankoff}. Replacing the compartment by the unary cost $G$ at its neighbor preserves every outer score by Lemma~\ref{eliminate}. In particular this applies to simultaneous replacement of several disjoint pendant subtrees and to iterating a nested fixed-topology decomposition. One can reconstruct internal labels by recording minimizing states in the update.
 
 Let $m=\min F$ and $S=\{r:F(r)=m\}$. A terminal that permits states from a nonempty set $B$ and keeps the same joining edge contributes $d(p,B)=\min_{b\in B} d(p,b)$. It may also carry an additive offset independent of the outside state.
 
@@ -48,7 +62,7 @@ There are five taxa and three fully observed binary columns with one fixed two-l
 \begin{proof}
 Take the two inner leaves' rows to be $001$ and $111$, so their first two columns have root set $\{0,1\}$, and their last has root set $\{1\}$. Name the placeholder $P$, and the exterior leaves $a,b,c$. For each of the first two columns, let $z$ be the state chosen by the rule. Give $a$ state $z$ and both $b,c$ state $1-z$. For the last column give $a,b,c$ the states $0,1,0$ respectively.
 
-After the internal constants are removed, the first two exact columns each have score $1$ on every quartet. Single-state coding makes each of them cost $1$ on $Pa\mid bc$ and $2$ on the other two. The last column has score $1$ on $Pb\mid ac$ and $2$ on the other two under either coding. Exact scores in the order $(Pa\mid bc,Pb\mid ac,Pc\mid ab)$ are therefore $(4,3,4)$ and the single-state scores are $(4,5,6)$. The two omitted internal constants are common to all three quartets.
+After the internal constants are removed, the first two exact columns each have score $1$ on every quartet. Single-state coding makes each of them cost $1$ on $Pa\mid bc$ and $2$ on the other two. The last column has score $1$ on $Pb\mid ac$ and $2$ on the other two under either coding. Exact scores in the order $(Pa\mid bc,Pb\mid ac,Pc\mid ab)$ are therefore $(4,3,4)$ and the single-state scores are $(4,5,6)$. The common internal offset is $2$, so the full original scores before removing that offset are $(6,5,6)$.
 \end{proof}
 
 \section{Optimizing the inside and outside jointly}
@@ -62,13 +76,21 @@ Then the exact cost when the inner topology is free is
 \]
 For each compartment, the topology is chosen once for all characters. Independent compartments can choose their topologies separately conditional on the exterior assignment. Thus the sum of these tables and ordinary outside costs gives an exact algorithm. Pareto pruning can remove any $H_T$ that is everywhere at least another profile, or everywhere at least the envelope of a retained subset.
 
-Each metric-cost message is 1-Lipschitz in its attachment metric, by applying the triangle inequality to a minimizing root. The functions $H_T$ and $V$ are consequently 1-Lipschitz on strings with the sum of the site attachment metrics. Attach the compartment and two outside leaves both bearing sequence $x$ to a common degree-three vertex. Choose the two outside edge costs to match the attachment metric site by site. An exterior state $y\ne x$ incurs $2d_{\rm sum}(x,y)$ from those two leaves alone and can save at most $d_{\rm sum}(x,y)$ on the compartment. Thus the total optimum is exactly $V(x)$. In particular any scheme giving the same scores, up to a common additive offset, for all exteriors of this form must reproduce the function $V$ up to that offset.
+\begin{lemma}[Exterior observations]\label{observe}
+For the sum $d_\Sigma$ of attachment metrics, $V(x)\le V(y)+d_\Sigma(x,y)$. In particular
+$\min_y\{V(y)+q\,d_\Sigma(x,y)\}=V(x)$ for any $q\ge1$.
+\end{lemma}
+\begin{proof}
+Each metric-cost message is 1-Lipschitz in its attachment metric, by applying the triangle inequality to a minimizing root. The functions $H_T$ and $V$ are consequently 1-Lipschitz on strings with the sum of the site attachment metrics. Here the envelope inherits the bound by choosing a topology optimal at $y$. Taking $y=x$ realizes the stated minimum.
+\end{proof}
+
+Attach the compartment and two outside leaves both bearing sequence $x$ to a common degree-three vertex. Choose the two outside edge costs to match the attachment metric site by site. An exterior state $y\ne x$ incurs $2d_\Sigma(x,y)$ from those two leaves alone and can save at most $d_\Sigma(x,y)$ on the compartment. Thus the total optimum is exactly $V(x)$. In particular any scheme giving the same scores, up to a common additive offset, for all exteriors of this form must reproduce the function $V$ up to that offset.
 
 \begin{lemma}[Coordinate relaxation and its sharp bound]\label{relax}
 Let $g_j(p)=\min_T G_{T,j}(p)$. Then $V(x)\ge\sum_j g_j(x_j)$, with equality precisely when some single admissible topology simultaneously attains all the indicated minima. For unit unordered sites, every $g_j$ is an offset plus the cost of a single set-valued terminal. Fixing an inner topology $\hat T$ that minimizes the sum of its internal root minima increases the profile by at most $|J|$ at every exterior assignment. This bound is sharp.
 \end{lemma}
 \begin{proof}
-The first statements follow from taking the same $T$ in all terms. For the unit claim, set $m_j=\min_{T,p}G_{T,j}(p)$. The topologies attaining $m_j$ somewhere contribute value $m_j$ on the union of their root minimizers and $m_j+1$ elsewhere. All other topologies have integer minimum at least $m_j+1$. This gives $g_j$. For the fixed topology, its profile lies between its internal minimum $m_*$ and $m_*+|J|$, while all topologies cost at least $m_*$. For sharpness, give three inside leaves a repeated pattern $001$ at every site. Either rooted topology has the same local minimum, but the topology pairing the two zero leaves has root minimum also at state 1. A topology pairing a zero with the one has root minimum only at state 0. Exterior sequence all ones distinguishes the two by one step per site.
+The first statements follow from taking the same $T$ in all terms. For the unit claim apply Theorem~\ref{metric} to each topology and set $m_j=\min_{T,p}G_{T,j}(p)$. The minimum over topologies attaining $m_j$ somewhere has value $m_j$ on the union of their root minimizers and $m_j+1$ elsewhere. All other topologies have integer minimum at least $m_j+1$. This gives $g_j$. For the fixed topology, its profile lies between its internal minimum $m_*$ and $m_*+|J|$, while all topologies cost at least $m_*$. For sharpness, give three inside leaves a repeated pattern $001$ at every site. All three rooted topologies have the same local minimum, but the topology pairing the two zero leaves has root minimum also at state 1. A topology pairing a zero with the one has root minimum only at state 0. Exterior sequence all ones distinguishes the two by one step per site.
 \end{proof}
 
 \begin{theorem}[Exact criterion for a set-valued terminal]\label{boxes}
@@ -83,7 +105,7 @@ Under unit unordered costs, let $S^T_j$ be the root minimizer set and let $b_T$ 
 When the topologies have equal internal minima, the condition is equivalent to $\bigcup_T \prod_j S^T_j = \prod_j B_j$.
 \end{theorem}
 \begin{proof}
-The minimum of $V$ is $m_*$. Its minimizing assignments are $\bigcup_{T:b_T=0}\prod_j S^T_j$, and any set-valued placeholder with the same minimum must have coordinate projections $B_j$. Let $P(x)=m_*+\sum_j\mathbf 1\{x_j\notin B_j\}$. The minimum of $H_T(x)-P(x)$ is $b_T-k_T$, since each summand of the difference is minimized independently. Its minimizing assignments are exactly the product of the indicated $C^T_j$. Thus $V\ge P$ holds everywhere if and only if the inequalities hold. Under those inequalities $V=P$ everywhere precisely when the boxes for the tight topologies cover the exterior assignments. When all $b_T=0$, each $S^T_j$ is contained in $B_j$. Covering assignments in $\prod_j B_j$ then requires the equality of products stated. For an assignment with coordinates outside $B_j$, replace each outside coordinate by an arbitrary member of $B_j$, take a box covering that replacement, and restore the outside coordinates, which are allowed throughout those boxes.
+The minimum of $V$ is $m_*$. Its minimizing assignments are $\bigcup_{T:b_T=0}\prod_j S^T_j$, and any exact set-valued placeholder must have these same minimizers, hence coordinate projections $B_j$. Let $P(x)=m_*+\sum_j\mathbf 1\{x_j\notin B_j\}$. The minimum of $H_T(x)-P(x)$ is $b_T-k_T$, since each summand of the difference is minimized independently. Its minimizing assignments are exactly the product of the indicated $C^T_j$. Thus $V\ge P$ holds everywhere if and only if the inequalities hold. Under those inequalities $V=P$ everywhere precisely when the boxes for the tight topologies cover the exterior assignments. When all $b_T=0$, each $S^T_j$ is contained in $B_j$. Covering assignments in $\prod_j B_j$ then requires the equality of products stated. For an assignment with coordinates outside $B_j$, replace each outside coordinate by an arbitrary member of $B_j$, take a box covering that replacement, and restore the outside coordinates, which are allowed throughout those boxes.
 \end{proof}
 
 \begin{proposition}[Two sites make an exact single placeholder impossible]\label{two}
@@ -97,6 +119,7 @@ No sum of per-site costs, even arbitrary real unary costs up to an additive cons
 Pairing the first with the second leaf gives first-column root set $\{0,1\}$ and second-column set $\{0\}$. Pairing the first with the third gives the other way round. The remaining topology has root set $\{0\}$ at both sites. The inside minimum is $2$ in every topology, which yields the four displayed numbers. A separable function on two binary arguments obeys $V(00)+V(11)=V(01)+V(10)$, which fails here. One column trivially has a unary profile. With at most two inner leaves there is only one ordinary rooted binary topology, including the degenerate single observed leaf.
 \end{proof}
 
+\section{The size of an exact summary}
 \begin{theorem}[Exponential worst case for lists of topology profiles]\label{many}
 For every $k\ge1$ there is a compartment with $6k$ taxa, $3k$ fully observed binary columns and exactly $3^k$ legal rooted topologies specified by clade constraints and a prescribed rooted backbone. If one keeps a subset of the individual legal topology profiles and takes its pointwise minimum, all $3^k$ are required to reproduce exact scores for every exterior.
 \end{theorem}
@@ -106,19 +129,221 @@ Construct $k$ disjoint six-leaf blocks plugged into a fixed rooted binary backbo
 Give a block three private columns. On them its three cherries have homogeneous states prescribed respectively by the patterns $001,010,100$ across the three cherries. In every other block, each cherry has one zero and one one in all three columns. A homogeneous cherry contributes exactly the cost of an observed terminal with its state. A heterogeneous cherry contributes a constant $1$. Thus for a private column, the inactive subtrees have cost equal to the number of their cherries, regardless of their topology and their parent state. Along the unique path connecting the active block to the exterior, each remaining branch can take its parent state without extra cost. The path is effectively a single unit edge, because its minimal cost is $0$ for equal endpoints and $1$ for different endpoints.
 
 In each private column the rooted association of the two zero cherries is the unique one for which both states minimize the internal cost. The other two root sets are $\{0\}$. For a desired association in each block, set the exterior sequence to 1 in the private column for that association and 0 in the other two. Each desired association then saves exactly one step over either of the alternatives in its block. Therefore the corresponding tuple is a unique optimizer for the exterior profile. The two repeated exterior leaves described above realize that sequence in an ordinary tree. Omitting any tuple raises the score for its corresponding exterior.
+
+More precisely, index a column by its block $i$ and its unique one cherry $j\in\{0,1,2\}$. Write $a_i$ for the cherry left single by the association in block $i$. With $L=3k(3(k-1)+1)$ and $t_i=\sum_j x_{ij}$,
+\[
+ H_a(x)=L+\sum_i\sum_{j\ne a_i} x_{ij},
+ \qquad V(x)=L+\sum_i\max(0,t_i-1).
+\]
+The inactive cherries contribute $3(k-1)$ per column and the active triple contributes $1$ plus the displayed penalty. Minimizing over $a_i$ waives one penalty whenever a one occurs. In particular, for the word $e(b)_{ij}=\mathbf 1\{j=b_i\}$,
+$H_a(e(b))=L+d_H(a,b)$, where $d_H$ counts differing blocks.
 \end{proof}
 
-Theorem~\ref{many} concerns explicit lists of individually contracted topologies. Its own construction has a compact factorized description because the blocks are independent. For fixed inner topologies, contraction reduces a search on $n$ original taxa to the number of exterior taxa plus the number of pendant compartments, and a Fitch update needs linear time to construct each site profile. For uncertain inner topologies, the exact envelope or a factorization preserves the information that ordinary placeholders discard. The bound in Lemma~\ref{relax} controls the score loss from committing to one optimal local topology, while Proposition~\ref{single} shows why retaining the exact set of states is necessary even in a much smaller setting. Neither score calibration implies topological recovery when proposed compartments are incorrect.
+\begin{theorem}[Lower bound for arbitrary additive profiles]\label{obstruction}
+Consider this same family. Let
+\[
+ W(x)=\min_{1\le l\le M} A_l(x),\qquad
+ A_l(x)=c_l+\sum_{ij}u_{l,ij}(x_{ij}),
+\]
+where $M\ge1$ and all costs are real. If $|W(x)-V(x)|\le\varepsilon$ for every exterior word and $\varepsilon<1/4$, then $M\ge 3^k$. Equality is attained at zero error. For every $\varepsilon\ge0$ satisfying that uniform bound and every real $z\ge1$,
+\[
+ 3^k z^{\max(0,k-\lfloor4\varepsilon\rfloor)}
+       \le M(z+2)^k .
+\]
+\end{theorem}
+\begin{proof}
+Assign $a$ to a term attaining $W(e(a))$, breaking ties arbitrarily. Take $a,b$ assigned to the same $A_l$ and put $x=e(a)$ and $y=e(b)$. Coordinatewise maximum and minimum only rearrange the inputs in each unary cost, so
+\[
+ A_l(x)+A_l(y)=A_l(x\vee y)+A_l(x\wedge y).
+\]
+The left side is at most $2L+2\varepsilon$. Each term dominates $V-\varepsilon$ everywhere. By Theorem~\ref{many}, the join costs $L+d_H(a,b)$ and the meet costs $L$. Thus $d_H(a,b)\le4\varepsilon$. For $\varepsilon<1/4$, the assignment is injective. The profiles $H_a$ themselves give the exact upper bound.
+
+For each term take a representative $a$ assigned to it, or any word of associations if the term is unused. The sum of $z^{k-d_H(a,b)}$ over all $b$ is $(z+2)^k$ by the independent choices in each block. Summing over the representatives and keeping just the weight of each $b$ at its assigned representative proves the inequality. For example, if $\varepsilon\le k/12$, taking $z=4$ gives $M\ge 2^{k/3}$.
+\end{proof}
+
+\begin{proposition}[Tests on ordinary exteriors]\label{anchor}
+The lower bounds in Theorem~\ref{obstruction} still hold if the error bound is required only for optimal scores after attaching two ordinary leaves with an identical binary word $x$.
+\end{proposition}
+\begin{proof}
+For an arbitrary list $W$ the score is
+$\min_y\{W(y)+2d_H(x,y)\}$, using Hamming distance on binary words here. The minima over $y$ and $l$ commute. For each $l$ the optimization separates, replacing each unary table $u$ by
+\[
+ \widetilde u(p)=\min_{q\in\{0,1\}}\{u(q)+2\mathbf 1\{q\ne p\}\}.
+\]
+This gives another additive list of the same size. In the exact list attaining the bound in Theorem~\ref{obstruction}, each unary cost changes by at most one, so the extra charge of two leaves each table unchanged. Thus the true score is $V(x)$, and Theorem~\ref{obstruction} applies to the effective list.
+\end{proof}
+
+\begin{theorem}[Sharp error for one term]\label{uniform}
+On the block family, the minimum possible uniform absolute error of one additive profile is $k/3$.
+\end{theorem}
+\begin{proof}
+Consider the three words that mark the same position in every block, one word for each position. Their values under any additive profile sum to its value on the all-one word plus twice its value on the all-zero word. For $V$ the designated words used in Theorem~\ref{obstruction} each cost $L$. By the factorization in Theorem~\ref{many}, the constant words cost $L+2k$ and $L$, so these sums are $3L$ and $3L+2k$. Uniform error $\varepsilon$ allows a discrepancy of at most $6\varepsilon$. Conversely,
+\[
+ L-k/3+(2/3)\sum_{ij}x_{ij}
+\]
+has absolute error at most $1/3$ per block by checking $t_i=0,1,2,3$. This proves sharpness.
+\end{proof}
+
+The obstruction concerns minima of additive profiles. A factorized representation using the displayed formula for $V$ takes linear time to evaluate. The example therefore does not establish an exponential lower bound for arbitrary exact algorithms.
+
+\section{Comparison on a common constrained search}
+We compare compartmentalization with a specified instance of the disk covering framework in Warnow~\cite[Secs.~1.3 and 1.4.4]{warnow}. Suppose $A,B,C,D$ are disjoint groups of $s$ leaves each. Their balanced binary interior trees and their monophyly are given. The unknown unrooted quartet on the groups has candidates $AB\mid CD,AC\mid BD,AD\mid BC$ in that order.
+
+Choose the first leaf in each group as a reference and write $X$ for their set. A guide tree has a center with a unit edge to each reference. For each group, attach a new vertex to the center by an edge of length two and attach the other leaves of that group to it by unit edges. At distance threshold four, $X$ is a clique adjacent to every nonreference leaf. The remaining components are the separate cliques of nonreference leaves of each group. The graph is chordal, since each nonreference leaf can be eliminated with a clique as its remaining neighborhood. The separator-component decomposition at $X$ thus gives overlapping sets each containing one full group and the other references.
+
+On each set minimize constrained parsimony, taking strict consensus on ties. Each local tree restricted to $X$ has the chosen quartet or a star. Strict consensus merging retains a quartet exactly when every set yields that same resolved quartet. The removed parts attach at separate reference edges, reinstating the given interior trees. If the shared quartet is unresolved, refine by full constrained parsimony. This is one separator choice, base solver and refinement rule. It isolates the effect of the overlap. It does not model recursive or iterative disk covering or infer the guide from the data.
+
+\begin{proposition}[Unanimous overlap can select a suboptimal quartet]\label{overlap}
+There is a fully observed instance with $s=4$ and two binary columns where the overlapping sets all select $AC\mid BD$ strictly and the full data select $AB\mid CD$ strictly.
+\end{proposition}
+\begin{proof}
+On each column every nonreference in each group has the state prescribed by $0011$ in group order. The reference states are $0101$ in the first column and $1010$ in the second. In a group of four, three identical states and a possibly different reference force the majority root state at internal cost zero or one. The full quartet scores including internal costs are $(6,8,8)$. In each overlapping set the full group matches its reference on one column and disagrees on the other. One column gives the reference split and the other gives an uninformative singleton. Including the internal change, the scores are $(4,3,4)$ in every set.
+\end{proof}
+
+\paragraph{Simulation.}
+For each setting, 300 trials cycle through the generating quartet order. Each has 256 independent binary sites. Start at the internal vertex adjacent to $A$ with fair bits. Flip independently with probability $1/16$ across the central edge, $1/8$ on each stem into a group, and $p$ on every edge within a group. The same seed schedule, $20050900$ plus the zero-based trial index, is used in every setting. Compare full constrained scoring with exact contraction, with singleton coding that chooses zero on every tie, and with the overlap rule. For final score ties use the first minimizing quartet. Regret is the chosen topology's full constrained score minus the full optimum. The experiment records truth recovery separately.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Generating split recovered} & \multicolumn{2}{c}{Positive regret} & & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+$s$ & $p$ & Exact & Single & Overlap & Single & Overlap & Unanimous & Unique\\
+\midrule
+8 & $1/8$ & 167 & 171 & 179 & 115 & 21 & 69 & 256 \\
+8 & $1/4$ & 105 & 103 & 106 & 129 & 12 & 36 & 252 \\
+64 & $1/8$ & 165 & 144 & 157 & 106 & 14 & 33 & 245 \\
+64 & $1/4$ & 102 & 100 & 100 & 129 & 11 & 19 & 251 \\
+256 & $1/8$ & 144 & 141 & 140 & 123 & 12 & 24 & 257 \\
+256 & $1/4$ & 83 & 97 & 86 & 138 & 7 & 12 & 249 \\
+\bottomrule
+\end{tabular}
+\caption{Counts per 300 trials. Exact contraction and full scoring agree on every score. Unanimous counts resolved overlap decisions before refinement. Unique counts unique full optima.}
+\label{tab:results}
+\end{table}
+
+Exact contraction preserved the full objective even where the inferred split was often wrong. At $s=256$, $p=1/4$, singleton coding returned a strictly suboptimal quartet in 138 trials yet found the generating split more often than exact scoring did (97 versus 83 trials). The overlap was unanimous in only 12 trials. Seven of these decisions were strictly suboptimal. These trials condition on the supplied hierarchy.
+
+\paragraph{Work.}
+Count a Fitch merge across all columns as one operation. Full scoring from scratch for each quartet uses $3(4s-1)$ merges. Exact contraction and singleton coding use $4(s-1)+9$. The overlap method stores the group computations, uses $4(s-1)+36$ merges and needs nine more on refinement. The experiment checks these counts directly. Reusing fixed subtrees in a full search already implements the saving of exact contraction. These counts exclude guide construction, bookkeeping, consensus and hardware effects.
+
+\section{Estimating groups and the full tree}
+
+The constrained quartet experiment conditions on the correct hierarchy.
+We next supply only the alignment and its row labels. We estimate
+groups and interiors from these data, then minimize over all binary
+backbones of the estimated groups. Here an exact score means exact
+conditional on those interiors.
+
+\begin{proposition}[Binary contraction on an arbitrary backbone]\label{fold}
+For a binary column, store at each node a nonempty set of permitted
+states and an integer offset. A leaf stores its observation and zero.
+Combine child sets by intersection if possible and by union otherwise.
+Add the two offsets and a further unit in the union case.
+The resulting set $S$ and offset $v$ have parent cost
+$v+\mathbf 1\{p\notin S\}$ at state $p$.
+For any rooted binary backbone, folding these summaries up the
+backbone and summing the final offsets over sites gives the score of
+the tree with all group trees grafted in place.
+\end{proposition}
+\begin{proof}
+Induct from the leaves. The root state of a fork pays the child offsets
+and one for each child set it misses. If the sets intersect, the minimum
+is their summed offset and the minimizing set is the intersection.
+For disjoint binary sets each root state misses just one child set,
+so the minimum increases by one and both states are allowed. Paying
+for the edge to the parent yields the displayed formula in both cases.
+At the global root minimizing over the parent removes the last charge.
+Substitution at a backbone leaf gives the corresponding group summary.
+Induction at each fork then gives equality with a single traversal of
+the expanded tree. The sites minimize independently.
+\end{proof}
+
+\paragraph{Inference from the alignment.}
+Start with singleton rows. Merge a pair of clusters with smallest mean
+Hamming distance over all cross pairs, retaining each merge as a
+rooted binary fork. Use row indices starting at zero, then increasing
+creation indices, to break ties lexicographically. Stop at eight groups.
+Order them by least row index and use that row as the reference.
+Enumerate unrooted binary trees on these groups by rooting at the edge
+of the first reference. Recursively split the other labels into nonempty
+parts, requiring the first remaining label on the left. Enumerate left
+sets by size and then lexicographically. Use the first minimizing tree
+for final ties. The search checks all $11!!=10{,}395$ backbones.
+
+Exact contraction and singleton coding use the estimated group trees
+and the same state rules as in the quartet experiment. For disk covering,
+use the same guide construction at threshold four with the eight
+references. Each nonreference component contributes its full group
+alongside the remaining references. Each local search retains the splits
+common to all its minimizing backbones. On the references the merger
+intersects these split sets. In fact all removed subtrees from a given
+part lie on its own reference edge, so different parts do not compete
+for attachment on one edge. Refine by minimizing the full constrained
+score among the backbones displaying every retained split. At least one
+such backbone exists because any local minimizing backbone displays
+the intersection. An empty intersection gives the full constrained
+optimum by construction.
+
+\paragraph{Synthetic data.}
+Each trial has 512 binary sites and a uniformly shuffled leaf order.
+In the balanced setting, pair consecutive nodes in each round until
+one root remains. Each edge has flip probability $1/16$. In the random
+setting repeatedly choose two distinct active nodes uniformly, remove
+them and append their parent. Independently on each edge choose flip
+probability $1/8$ or $1/32$ with equal chance. Conditional on the tree
+and probabilities, use independent fair root bits and independent
+flips across edges and sites. Seeds run from 20050990 through 20050999
+at each size and setting. No generating clades, branch probabilities
+or backbone splits are given to the estimators.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rlrrrrrrr}
+\toprule
+& & & \multicolumn{3}{c}{Backbone hits} & \multicolumn{2}{c}{Positive regret} & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Taxa & Tree & Fixed hits & Exact & Single & Overlap & Single & Overlap & Kept\\
+\midrule
+128 & Balanced & 1200 & 49 & 49 & 49 & 1 & 0 & 21\\
+128 & Random & 771 & 27 & 30 & 27 & 8 & 1 & 8\\
+512 & Balanced & 5038 & 50 & 49 & 49 & 1 & 1 & 6\\
+512 & Random & 3088 & 24 & 24 & 22 & 8 & 1 & 2\\
+1024 & Balanced & 10156 & 50 & 50 & 49 & 0 & 1 & 2\\
+1024 & Random & 6179 & 21 & 19 & 21 & 9 & 0 & 1\\
+\bottomrule
+\end{tabular}
+\caption{Totals over ten trials per row. Fixed hits count true
+nontrivial splits among the $10(n-8)$ shared group splits. Backbone
+hits count true splits among the 50 remaining choices. Positive regret
+counts trials. Kept counts backbone splits retained before refinement.}
+\label{tab:estimated}
+\end{table}
+
+The comparison uses full leaf bipartitions after suppressing the root.
+Each trial has $n-3$ internal splits, of which $n-8$ are fixed when
+the groups are fitted. Adding the fixed and backbone hits gives the
+full split recovery count. For example, at $n=1024$ exact contraction
+recovers $10{,}206$ of $10{,}210$ splits in the balanced setting and
+$6{,}200$ in the random setting. In the latter setting $3{,}981$
+wrong splits are fixed before backbone search. The overlap rule keeps
+just one of the 50 possible backbone splits in that row, so low regret
+there relies heavily on full refinement. The settings change tree
+shape and branch rates together. The trials estimate neither an isolated
+effect of imbalance nor a general ranking of the methods.
 
 \section{Earlier work and open cases}
-Fitch \cite{fitch} and Sankoff \cite{sankoff} provide the local recurrences. Maddison, Donoghue and Maddison \cite[p.~93 and Appendix 3]{maddison} prove that retaining all states from their outgroup algorithm at a fixed outgroup node preserves the full set of parsimony-optimal ingroup topologies. Their pp.~94--95 also document errors from premature commitments about the ingroup state or topology. Mishler \cite{mishler,logic} proposes the hierarchical biological procedure, and Wiens \cite{wiens} compares higher-taxon coding procedures by simulation. Soltis et al.\ \cite[p.~1781]{soltis} report a constrained-compartment analysis of 18S plant phylogeny. The local update itself is classical. The results here concern the metric criterion for compressing it into an ordinary terminal, explicit strict reversals, and the product constraints and list complexity caused by unknown inner topologies under exact global optimization. They leave open selection of compartments from data, practical comparisons with disk covering, and inference with local characters that lack aligned counterparts in the exterior.
+Fitch \cite{fitch} and Sankoff \cite{sankoff} provide the local recurrences. Maddison, Donoghue and Maddison \cite[p.~93 and Appendix 3]{maddison} prove that retaining all states from their outgroup algorithm at a fixed outgroup node preserves the full set of parsimony-optimal ingroup topologies. Their pp.~94--95 also document errors from premature commitments about the ingroup state or topology. Mishler \cite{mishler,logic} proposes the hierarchical biological procedure, and Wiens \cite{wiens} compares higher-taxon coding procedures by simulation. Soltis et al.\ \cite[p.~1781]{soltis} report a constrained-compartment analysis of 18S plant phylogeny. The local update itself is classical. The results here concern the metric criterion for compressing it into an ordinary terminal, explicit strict reversals, and the product constraints and list complexity caused by unknown inner topologies under exact global optimization. The experiments use a single level of decomposition on synthetic alignments. The behavior of recursive disk covering on biological data, robust selection of groups and inference with local characters lacking aligned counterparts in the exterior remain open.
 
-We credit Warnow for the research question, Mishler for the strategy, and the authors above for the background methods. The research was directed by The-Anh Vu-Le with mathematical drafting, computational checking and formalization assistance from OpenAI Codex. The Lean and standalone Palomar sources are drafts and compilation was deferred.
+\paragraph{Proof boundary.}
+The Lean statements cover finite independent minimization, metric and unit character calculations, the product criterion, the specified binary trees, the additive lower bounds, the scores in Proposition~\ref{overlap} and the binary contraction identity on arbitrary backbones. The interpretation of the finite choices as clade constraints, the minimality argument for the small coupling example, the guide graph, consensus procedure, computational costs and simulation results use the arguments and checks outside Lean.
 
 \begin{thebibliography}{9}
-\bibitem{warnow} T. Warnow. Large-scale phylogenetic analysis. In \emph{Handbook of Computational Molecular Biology}, 2005. \href{https://tandy.cs.illinois.edu/dcm-chapter.pdf}{Author manuscript}.
+\raggedright
+\bibitem{warnow} T. Warnow. Disk covering methods: Improving the accuracy and speed of large-scale phylogenetic analyses. In the \emph{Handbook of Computational Molecular Biology}, 2005. \href{https://tandy.cs.illinois.edu/dcm-chapter.pdf}{Author manuscript}.
 \bibitem{mishler} B. D. Mishler. Cladistic analysis of molecular and morphological data. \emph{American Journal of Physical Anthropology} 94, 143--156 (1994). \href{https://doi.org/10.1002/ajpa.1330940111}{doi:10.1002/ajpa.1330940111}.
-\bibitem{logic} B. D. Mishler. The logic of the data matrix in phylogenetic analysis. In V. A. Albert, ed., \emph{Parsimony, Phylogeny, and Genomics}, pp.~57--70.
+\bibitem{logic} B. D. Mishler. The logic of the data matrix in phylogenetic analysis. In V. A. Albert, ed., \emph{Parsimony, Phylogeny, and Genomics}, pp.~57--70, Oxford University Press.
 \href{https://doi.org/10.1093/acprof:oso/9780199297306.003.0004}{doi:10.1093/acprof:oso/9780199297306.003.0004}.
 \bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: Minimum change for a specific tree topology. \emph{Systematic Zoology} 20, 406--416 (1971). \href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
 \bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM Journal on Applied Mathematics} 28, 35--42 (1975). \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.

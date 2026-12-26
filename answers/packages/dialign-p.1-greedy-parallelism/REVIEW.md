@@ -1,33 +1,13 @@
-# Coordinating review
+# Verification
 
-Review date: 2026-11-29 (America/Chicago). Status: **Partial**.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The authoring agent developed the construction and proof draft; the coordinating
-agent independently checked the literal residue construction, the two-way
-consistency argument, the ordered scan simulation, and the statement map.
-In particular, adjacent selected vertices create a strict directed cycle, while
-every independent set has the displayed columns 0, 1, and 2. The finite copying
-prefix is constructed inside the main Lean target, rather than assumed.
+## Scope
 
-The review checked the documented strong-anchor input model against the 2006
-DIALIGN paper, and the source P-completeness theorem against the published
-Greenlaw–Hoover–Ruzzo account. It also confirmed that the length-one case has no
-within-sequence order constraint. The paper distinguishes exact whole-scan
-parallel complexity from useful practical parallelism and from automatic
-front-end score generation.
+The formal reduction proves the copying prefix, independent-set simulation and explicit column witness. P-completeness also requires the external source problem and the reduction encoding argument. The hardness result concerns reproducing the ordered greedy decisions on supplied weighted anchors. It says little about alternative parallel approximation rules or parallel generation of fragments.
 
-All numbered new combinatorial statements have corresponding source-level
-Lean proof drafts and independent Challenge/Solution interfaces. Complexity
-classes, machine encodings, logarithmic-space reduction infrastructure, and
-the published source hardness theorem remain explicitly external. Static
-interface, admission, dependency-pin, and metadata-schema checks passed. The
-independent quotient-DAG checker was rerun by the coordinating agent; recorded
-counts are in checks/results.json.
+## Argument
 
-The final five-page PDF was rendered and all pages inspected for clipping,
-overlap, missing text, and readable equations. The source and PDF agree.
+Once the prefix is feasible, each vertex equality can be added precisely when independence survives. Induction on the scan therefore matches the greedy independent set. Length-one sequences have no within-sequence order constraint.
 
-This is agent source review and finite diagnostic validation, **not Lean
-elaboration or kernel verification**. No human, Comparator, NanoDa, or Palomar
-review is claimed. The priority assessment is provisional; literature searches
-and known nearby work are documented in SOURCE_AUDIT.md and SELECTION.md.
+The parallel run bound uses hereditary feasibility and the reachability criterion. The Python checker compares the batched and sequential scans on the same priority order.

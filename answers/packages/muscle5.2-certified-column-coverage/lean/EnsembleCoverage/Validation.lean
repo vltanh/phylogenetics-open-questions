@@ -1,4 +1,9 @@
-import EnsembleCoverage.Defs
+module
+
+public import EnsembleCoverage.Defs
+
+
+@[expose] public section
 
 /-!
 # Exact zero-discovery validation
@@ -23,7 +28,7 @@ theorem zero_discovery_probability
     (h : Stratum) (m : ℕ) :
     probability (fun batch : Batch Seed m =>
       ∀ i, output h (batch i) ⊆ seen) = (1 - risk output seen h) ^ m := by
-  rw [iid_probability_all]
+  rw [iid_probability_all m (fun seed => output h seed ⊆ seen)]
   have hc : probability (fun seed => output h seed ⊆ seen) =
       1 - risk output seen h := by
     simpa only [not_not, risk] using
@@ -39,7 +44,7 @@ theorem all_strata_pass_probability
       (1 - probability (fun seed => ∃ h, ¬ output h seed ⊆ seen)) ^ m := by
   change probability (fun batch : Batch Seed m =>
     ∀ i, ∀ h, output h (batch i) ⊆ seen) = _
-  rw [iid_probability_all]
+  rw [iid_probability_all m (fun seed => ∀ h, output h seed ⊆ seen)]
   have hc : probability (fun seed => ∀ h, output h seed ⊆ seen) =
       1 - probability (fun seed => ∃ h, ¬ output h seed ⊆ seen) := by
     simpa only [not_exists, not_not] using

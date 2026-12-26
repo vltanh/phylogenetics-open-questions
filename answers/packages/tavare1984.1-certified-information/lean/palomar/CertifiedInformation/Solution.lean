@@ -168,14 +168,12 @@ theorem bracket_fisher {c u : ℝ} {x : Jet}
   · have hprod := mul_nonneg (sub_nonneg.mpr hx.2.2)
       (add_nonneg (mul_nonneg hu hp'.le) hd)
     have hc2 := mul_nonneg (sq_nonneg c) (sq_nonneg x.1)
-    dsimp [fisher] at *
     nlinarith
   · have hneg : 0 ≤ -x.2 := le_of_lt (neg_pos.mpr (lt_of_not_ge hd))
     have hlo : -x.2 ≤ c*x.1 := by linarith [hx.2.1]
     have hprod := mul_nonneg (sub_nonneg.mpr hlo)
       (add_nonneg (mul_nonneg hc hp'.le) hneg)
     have hu2 := mul_nonneg (sq_nonneg u) (sq_nonneg x.1)
-    dsimp [fisher] at *
     nlinarith
 
 theorem fisher_coarsening {ι : Type*} (s : Finset ι) (x : ι → Jet)
@@ -191,7 +189,7 @@ theorem fisher_coarsening {ι : Type*} (s : Finset ι) (x : ι → Jet)
       · simp [fisher, div_mul_cancel₀ _ h])
   dsimp [fisher]
   exact div_le_of_le_mul₀ (sum_nonneg hp)
-    (sum_nonneg fun i hi => fisher_nonneg (hp i hi)) (by simpa [mul_comm] using hc)
+    (sum_nonneg fun i hi => fisher_nonneg (hp i hi)) (by simpa [fisher, mul_comm] using hc)
 
 theorem active_bounds {d r : ℕ} (hr : r ≤ d+2) :
     0 ≤ active d r ∧ active d r ≤ 1 := by
@@ -328,7 +326,8 @@ theorem jetSum_extend (x : ℕ → Jet) (r R : ℕ) (hr : r ≤ R)
 theorem both_full (d : ℕ) : both d (d+2) = 1 := by
   have hne : ((((d+2)*(d+1) : ℕ) : ℝ)) ≠ 0 := by positivity
   have hs : d+2-1 = d+1 := by omega
-  simp [both, hs, hne]
+  unfold both
+  rw [hs, div_self hne]
 
 /-- Summing all allele counts removes the subsample state exactly. -/
 theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
@@ -338,15 +337,15 @@ theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
       cases d with
       | zero =>
           by_cases hs : s = 0
-          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero]
-          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero]
+          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero, apply_ite Prod.fst, apply_ite Prod.snd]
+          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero, apply_ite Prod.fst, apply_ite Prod.snd]
       | succ d => simp [jetSum, jointF, siteF, jzero]
   | succ f ih =>
       cases d with
       | zero =>
           by_cases hs : s = 0
-          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero]
-          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero]
+          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero, apply_ite Prod.fst, apply_ite Prod.snd]
+          · simp [jetSum, jointF, siteF, hr, hs, jone, jzero, apply_ite Prod.fst, apply_ite Prod.snd]
       | succ d =>
           have hfirst : jetSum (r+1) (jointF θ f d (r-1) s) = siteF θ f d s := by
             rw [jetSum_extend _ (r-1) r (by omega)
@@ -380,11 +379,11 @@ theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
                 jointF θ (f+1) (d+1) r s k = jadd (A k) (B k) := by
               intro k hk
               have hkr : k ≤ r := by simp only [mem_range] at hk; omega
-              cases s <;> cases k <;>
-                simp only [jointF, if_pos ⟨hr,hkr⟩, A, B, shift]
+              have hv : r ≤ d+2 ∧ k ≤ r := ⟨hr, hkr⟩
+              cases s <;> cases k <;> simp only [jointF, if_pos hv, A, B, shift]
             have he : jetSum (r+1) (jointF θ (f+1) (d+1) r s) =
                 jetSum (r+1) (fun k => jadd (A k) (B k)) := by
-              apply Prod.ext <;> apply sum_congr rfl <;> intro k hk
+              apply Prod.ext <;> dsimp only [jetSum] <;> apply sum_congr rfl <;> intro k hk
               · exact congrArg Prod.fst (hpoint k hk)
               · exact congrArg Prod.snd (hpoint k hk)
             rw [he, jetSum_add]
@@ -399,6 +398,7 @@ theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
           cases s with
           | zero => rfl
           | succ s =>
+              dsimp only
               rw [jetSum_mix, ih (d+1) r s hr]
               by_cases hr0 : r = 0
               · subst r
@@ -441,7 +441,7 @@ theorem jointF_bracket {θ : ℝ} (hθ : 0 < θ) (f d r s k : ℕ) :
               have hb : coalescence θ (d+1) =
                   (((d+1 : ℕ) : ℝ)/(θ+(d+1)),
                     -(1/(θ+(d+1))) * (((d+1 : ℕ) : ℝ)/(θ+(d+1)))) := by
-                ext <;> dsimp [coalescence] <;> field_simp <;> ring
+                ext <;> dsimp [coalescence] <;> push_cast <;> field_simp <;> ring
               rw [hb]
               exact bracket_coalescence (by positivity) (by positivity) hc
             cases s with
@@ -465,10 +465,12 @@ theorem jointF_bracket {θ : ℝ} (hθ : 0 < θ) (f d r s k : ℕ) :
                     ring
                   rw [he]
                   apply (div_le_div_iff₀ (sq_pos_of_pos hden) hden).2
-                  nlinarith
+                  push_cast
+                  nlinarith [mul_pos hθ hden]
                 have hm' := bracket_mutation (by positivity : 0 ≤ θ/(θ+(d+1)))
                   (by positivity : 0 ≤ ((d+1 : ℕ) : ℝ)/(θ+(d+1))^2) hb hm
-                simpa only [jointF, if_pos hvalid, mutation] using bracket_add hcoal hm'
+                have hh := bracket_add hcoal hm'
+                cases k <;> simpa only [jointF, if_pos hvalid, mutation, Nat.cast_add, Nat.cast_one] using! hh
           · simp only [jointF, if_neg hvalid]
             exact bracket_zero _ _
 
@@ -482,7 +484,10 @@ theorem jointF_stable (θ : ℝ) (f g d r s k : ℕ)
     (hf : d+s ≤ f) (hg : d+s ≤ g) :
     jointF θ f d r s k = jointF θ g d r s k := by
   induction f generalizing g d r s k with
-  | zero => have hd : d = 0 := by omega; subst d; simp only [jointF]
+  | zero =>
+      have hd : d = 0 := by omega
+      subst d
+      simp only [jointF]
   | succ f ih =>
       cases d with
       | zero => simp only [jointF]
@@ -503,14 +508,15 @@ theorem jointF_stable (θ : ℝ) (f g d r s k : ℕ)
                       ih g (d+1) r s k (by omega) (by omega)]
                     cases k
                     · rfl
-                    · rw [ih g (d+1) (r-1) s _ (by omega) (by omega)]
+                    · dsimp only
+                      rw [ih g (d+1) (r-1) s _ (by omega) (by omega)]
               · simp only [jointF, if_neg hv]
 
 theorem siteF_stable (θ : ℝ) (f g d s : ℕ)
     (hf : d+s ≤ f) (hg : d+s ≤ g) : siteF θ f d s = siteF θ g d s := by
   rw [← jointF_marginal θ f d 0 s (by omega),
     ← jointF_marginal θ g d 0 s (by omega)]
-  apply Prod.ext <;> apply sum_congr rfl <;> intro k hk
+  apply Prod.ext <;> dsimp only [jetSum] <;> apply sum_congr rfl <;> intro k hk
   · exact congrArg Prod.fst (jointF_stable θ f g d 0 s k hf hg)
   · exact congrArg Prod.snd (jointF_stable θ f g d 0 s k hf hg)
 
@@ -543,7 +549,7 @@ theorem isJet_scale {x : ℝ → Jet} {θ : ℝ} (a : ℝ) (hx : IsJet x θ) :
 
 theorem isJet_mul {x y : ℝ → Jet} {θ : ℝ} (hx : IsJet x θ) (hy : IsJet y θ) :
     IsJet (fun t => jmul (x t) (y t)) θ := by
-  simpa only [IsJet, jmul] using hx.mul hy
+  simpa only [IsJet, jmul] using! hx.mul hy
 
 theorem isJet_mix {x y : ℝ → Jet} {θ : ℝ} (a : ℝ)
     (hx : IsJet x θ) (hy : IsJet y θ) : IsJet (fun t => jmix a (x t) (y t)) θ :=
@@ -553,13 +559,15 @@ theorem isJet_mutation {θ : ℝ} (hθ : 0 < θ) (j : ℕ) :
     IsJet (fun t => mutation t j) θ := by
   have hn : θ+(j : ℝ) ≠ 0 := ne_of_gt (by positivity)
   have ht := (hasDerivAt_id θ).div ((hasDerivAt_id θ).add_const (j : ℝ)) hn
-  convert ht using 1 <;> simp only [IsJet, mutation, id_eq] <;> ring
+  unfold IsJet mutation
+  convert ht using 1 <;> first | rfl | (simp only [id_eq]; ring)
 
 theorem isJet_coalescence {θ : ℝ} (hθ : 0 < θ) (j : ℕ) :
     IsJet (fun t => coalescence t j) θ := by
   have hn : θ+(j : ℝ) ≠ 0 := ne_of_gt (by positivity)
   have ht := (hasDerivAt_const θ (j : ℝ)).div ((hasDerivAt_id θ).add_const (j : ℝ)) hn
-  convert ht using 1 <;> simp only [IsJet, coalescence, id_eq] <;> ring
+  unfold IsJet coalescence
+  convert ht using 1 <;> first | rfl | (simp only [id_eq]; ring)
 
 theorem jointF_isJet {θ : ℝ} (hθ : 0 < θ) (f d r s k : ℕ) :
     IsJet (fun t => jointF t f d r s k) θ := by
@@ -604,7 +612,7 @@ theorem sites_hasDerivAt {θ : ℝ} (hθ : 0 < θ) (d s : ℕ) :
   have he : (fun t => sites t d s) = fun t => jointF t (d+s) d 0 s 0 := by
     funext t
     symm
-    simpa only [jetSum, Finset.sum_range_one, Prod.eta] using
+    simpa only [jetSum, Nat.zero_add, Finset.sum_range_one, Prod.eta] using!
       jointF_marginal t (d+s) d 0 s (by omega)
   change IsJet (fun t => sites t d s) θ
   rw [he]
@@ -629,22 +637,25 @@ theorem budget_fixedpoint {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
   constructor
   · simp only [G, prod_range_succ, mutation, coalescence]
     dsimp [den] at *
+    push_cast at *
     field_simp
     ring
   constructor
   · simp only [U, G, L, prod_range_succ, sum_range_succ, mutation, coalescence]
     dsimp [den] at *
+    push_cast at *
     field_simp
     ring
   · simp only [H, U, G, L, V, prod_range_succ, sum_range_succ, mutation, coalescence]
     dsimp [den] at *
+    push_cast at *
     field_simp
     ring
 
 theorem prefMoment_terminal (θ z : ℝ) (f M : ℕ) :
     prefMoment θ z f 0 M 0 = 1 ∧ prefMoment θ z f 0 M 1 = 0 ∧
       prefMoment θ z f 0 M 2 = 0 := by
-  simp [prefMoment, siteF, jone, jzero]
+  simp [prefMoment, siteF, jone, jzero, apply_ite Prod.fst, mul_ite]
 
 theorem prefMoment_nofuel (θ z : ℝ) (d M p : ℕ) :
     prefMoment θ z 0 (d+1) M p = 0 := by
@@ -670,22 +681,38 @@ theorem prefMoment_step (θ z : ℝ) (f d M : ℕ) :
       (mutation θ (d+1)).1*z *
         (prefMoment θ z f (d+1) M 2 + 2*prefMoment θ z f (d+1) M 1 +
           prefMoment θ z f (d+1) M 0) := by
+  have step (p : ℕ) :
+      prefMoment θ z (f+1) (d+1) (M+1) p =
+        (coalescence θ (d+1)).1 * prefMoment θ z f d (M+1) p +
+          (mutation θ (d+1)).1*z *
+            ∑ s ∈ range (M+1), ((s : ℝ)+1)^p * z^s * (siteF θ f (d+1) s).1 := by
+    unfold prefMoment
+    rw [sum_range_succ' _ (M+1), sum_range_succ' _ (M+1)]
+    rw [mul_add, add_right_comm (_ * _) (_ * _) (_ * _)]
+    apply congrArg₂ (· + ·)
+    · rw [mul_sum, mul_sum, ← sum_add_distrib]
+      apply sum_congr rfl
+      intro s hs
+      simp only [siteF, jadd, jmul, Nat.cast_add, Nat.cast_one, pow_succ]
+      ring
+    · simp only [siteF, jadd, jmul, jzero]
+      ring
   constructor
-  · simp only [prefMoment, sum_range_succ', siteF, jadd, jmul, jzero,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, pow_zero, pow_succ,
-      mul_zero, zero_mul, zero_add, add_zero, one_mul, mul_one]
-    simp_rw [mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul]
-    ring
+  · simpa only [prefMoment, pow_zero] using step 0
   constructor
-  · simp only [prefMoment, sum_range_succ', siteF, jadd, jmul, jzero,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, pow_zero, pow_one, pow_succ,
-      mul_zero, zero_mul, zero_add, add_zero, one_mul, mul_one]
-    simp_rw [mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul]
+  · rw [step]
+    unfold prefMoment
+    rw [← sum_add_distrib]
+    congr 2
+    apply sum_congr rfl
+    intro s hs
     ring
-  · simp only [prefMoment, sum_range_succ', siteF, jadd, jmul, jzero,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, pow_zero, pow_succ,
-      mul_zero, zero_mul, zero_add, add_zero, one_mul, mul_one]
-    simp_rw [add_sq, mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul]
+  · rw [step]
+    unfold prefMoment
+    rw [mul_sum _ _ 2, ← sum_add_distrib, ← sum_add_distrib]
+    congr 2
+    apply sum_congr rfl
+    intro s hs
     ring
 
 /-- Exact geometric-product moment majorants for every finite event budget. -/
@@ -780,7 +807,7 @@ theorem weighted_envelope_bound {θ z : ℝ} (h : admissible θ z) (d M : ℕ) :
   have h0 := mul_le_mul_of_nonneg_left hm.1 (sq_nonneg (C θ d))
   have h2 := div_le_div_of_nonneg_right hm.2.2 (sq_nonneg θ)
   dsimp [tailConstant, H] at h2 ⊢
-  nlinarith
+  exact (add_le_add h0 h2).trans_eq (by ring)
 
 theorem tail_envelope_bound {θ z : ℝ} (h : admissible θ z) (d M N : ℕ) :
     (∑ s ∈ (range (N+1)).filter (fun s => M < s), envelope θ d s) ≤
@@ -893,8 +920,8 @@ theorem error_tends_to_zero {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
   have hr1 : 1/z < 1 := (div_lt_one hz).2 h.2.1
   have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).const_mul
     (tailConstant θ z d / z)
-  simpa only [errorBound, pow_succ, div_eq_mul_inv, inv_mul, inv_pow,
-    one_mul, mul_assoc, mul_comm, mul_left_comm, mul_zero] using ht
+  simpa only [errorBound, pow_succ, div_eq_mul_inv, mul_inv, inv_pow,
+    one_mul, mul_one, mul_assoc, mul_comm, mul_left_comm, mul_zero] using ht
 
 theorem partialInfo_tendsto {θ z : ℝ} (h : admissible θ z) (d : ℕ)
     (a : ℕ → ℝ) (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, a s ≤ envelope θ d s) :
@@ -1000,7 +1027,7 @@ theorem exists_precision {θ z : ℝ} (h : admissible θ z) (d : ℕ)
     (error_tends_to_zero h d).eventually (gt_mem_nhds hε)
   exact he.exists
 
-def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), r+1
+def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), (r+1)
 
 theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
   unfold layerStates
@@ -1010,7 +1037,7 @@ theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
       intro i hi
       have hi' : i ≤ n := by simp only [mem_range] at hi; omega
       calc
-        (∑ r ∈ range (i+1), r+1) ≤ ∑ r ∈ range (i+1), n+1 := by
+        (∑ r ∈ range (i+1), (r+1)) ≤ ∑ r ∈ range (i+1), (n+1) := by
           apply sum_le_sum
           intro r hr
           have hr' : r ≤ i := by simp only [mem_range] at hr; omega
@@ -1022,6 +1049,121 @@ theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
 theorem table_state_bound (n M : ℕ) :
     (M+1)*layerStates n ≤ (M+1)*(n+1)^3 :=
   Nat.mul_le_mul_left (M+1) (layer_state_bound n)
+
+
+
+def residual (x : Jet) (u : ℝ) : ℝ := (x.2 - u*x.1)^2 / x.1
+
+theorem residual_eq {c b : ℝ} {x : Jet} (h : Bracket c b x) (u : ℝ) :
+    residual x u = fisher x - 2*u*x.2 + u^2*x.1 := by
+  by_cases hx : x.1 = 0
+  · simp [residual, fisher, hx, slope_zero h hx]
+  unfold residual fisher
+  field_simp
+  ring
+
+theorem gain_decomposition {θ : ℝ} (hθ : 0 < θ) (d s : ℕ)
+    (hq : 0 < (sites θ d s).1) :
+    gainRow θ d s =
+      ∑ k ∈ range (d+2), residual (joint θ d s k) ((sites θ d s).2 / (sites θ d s).1) := by
+  have hp := congrArg Prod.fst (joint_marginal θ d s)
+  have hd := congrArg Prod.snd (joint_marginal θ d s)
+  dsimp [jetSum] at hp hd
+  simp_rw [fun k => residual_eq (joint_bracket hθ d s k)]
+  rw [sum_add_distrib,sum_sub_distrib,← mul_sum,← mul_sum,hd,hp]
+  unfold gainRow jointRow siteRow fisher
+  field_simp
+  ring
+
+theorem gain_witness {θ z : ℝ} (h : admissible θ z) (d s k : ℕ)
+    (hk : k < d+2) (hq : 0 < (sites θ d s).1) (v : ℝ)
+    (hv : 0 < v)
+    (hd : v * (sites θ d s).1 ≤
+      (joint θ d s k).2 - (sites θ d s).2 / (sites θ d s).1 * (joint θ d s k).1) :
+    0 < (sites θ d s).1 * v^2 ∧
+    (sites θ d s).1 * v^2 ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  have hj := joint_bracket h.1 d s k
+  have hp : 0 < (joint θ d s k).1 := by
+    rcases hj.1.eq_or_lt with he | he
+    · have hz := slope_zero hj he.symm
+      rw [hz,← he,mul_zero,sub_zero] at hd
+      exact False.elim ((not_lt.mpr hd) (mul_pos hv hq))
+    exact he
+  have hm := congrArg Prod.fst (joint_marginal θ d s)
+  dsimp [jetSum] at hm
+  have hle : (joint θ d s k).1 ≤ (sites θ d s).1 := by
+    rw [← hm]
+    exact single_le_sum (fun i _ => (joint_bracket h.1 d s i).1) (mem_range.mpr hk)
+  refine ⟨by positivity,?_⟩
+  apply le_trans _ (certified_gain h d s).1
+  have hsum : gainRow θ d s ≤ partialInfo (gainRow θ d) s :=
+    single_le_sum (fun j _ => (gain_row_bounds h.1 d j).1) (by simp)
+  apply le_trans _ hsum
+  rw [gain_decomposition h.1 d s hq]
+  apply le_trans _ (single_le_sum (f := fun i => residual (joint θ d s i)
+    ((sites θ d s).2 / (sites θ d s).1))
+    (fun i _ => div_nonneg (sq_nonneg _) (joint_bracket h.1 d s i).1) (mem_range.mpr hk))
+  apply (le_div_iff₀ hp).2
+  apply le_trans _ (pow_le_pow_left₀ (mul_pos hv hq).le hd 2)
+  nlinarith only [mul_le_mul_of_nonneg_left hle (show 0 ≤ (sites θ d s).1 * v^2 by positivity)]
+
+theorem tilt_bound (a b a' b' L T : ℝ)
+    (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 1-T ≤ b) (hb1 : b ≤ 1)
+    (hL : 0 < L) (hT : 0 ≤ T) (ht : T ≤ 1/2) (ht' : T ≤ L/8)
+    (hda : L-T ≤ a') (hdb : b' ≤ T) :
+    L/4 ≤ (a'*b-a*b') / b^2 := by
+  have hb2 : 1/2 ≤ b := by linarith
+  apply (le_div_iff₀ (pow_pos (by linarith : 0 < b) 2)).2
+  have hu : a*b' ≤ T := (mul_le_mul_of_nonneg_left hdb ha).trans
+    (mul_le_of_le_one_left hT ha1)
+  have hl : (L-T)*(1/2) ≤ a'*b := mul_le_mul hda hb2 (by norm_num) (by linarith)
+  have hv : b^2 ≤ 1 := by nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left hv hL.le]
+
+theorem allele_witness (p l y u g : ℝ) (hp : 0 < p) (hl : 0 < l) (hlp : l ≤ p)
+    (hg : 0 < g) (hy : y ≤ p*(u-g)) :
+    0 < l*g^2 ∧ l*g^2 ≤ residual (p,y) u := by
+  refine ⟨by positivity,?_⟩
+  unfold residual
+  apply (le_div_iff₀ hp).2
+  dsimp
+  have he : p*g ≤ -(y-u*p) := by linarith
+  have hs := pow_le_pow_left₀ (mul_pos hp hg).le he 2
+  nlinarith only [hs,mul_le_mul_of_nonneg_right hlp (show 0 ≤ g^2*p by positivity)]
+
+theorem strict_from_tilt {θ z : ℝ} (h : admissible θ z) (d s : ℕ)
+    (hq : 0 < (sites θ d s).1) (a b a' b' L T : ℝ)
+    (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 1-T ≤ b) (hb1 : b ≤ 1)
+    (hL : 0 < L) (hT : 0 ≤ T) (ht : T ≤ 1/2) (ht' : T ≤ L/8)
+    (hda : L-T ≤ a') (hdb : b' ≤ T)
+    (hd : ((joint θ d s (d+1)).2 -
+          (sites θ d s).2 / (sites θ d s).1 * (joint θ d s (d+1)).1) /
+          (sites θ d s).1 = (a'*b-a*b') / b^2) :
+    0 < (sites θ d s).1 * (L/4)^2 ∧
+    (sites θ d s).1 * (L/4)^2 ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  apply gain_witness h d s (d+1) (by omega) hq _ (by positivity)
+  apply (le_div_iff₀ hq).1
+  rw [hd]
+  exact tilt_bound a b a' b' L T ha ha1 hb hb1 hL hT ht ht' hda hdb
+
+theorem covariance_pair (w f : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hf : Monotone f)
+    (m N : ℕ) (hm : m ≤ N) :
+    w 0*w m*(m : ℝ)*(f m-f 0) ≤
+      ∑ i ∈ range (N+1), ∑ j ∈ range (N+1),
+        w i*w j*((j : ℝ)-i)*(f j-f i) := by
+  have hterm (i j : ℕ) : 0 ≤ w i*w j*((j : ℝ)-i)*(f j-f i) := by
+    rw [mul_assoc]
+    apply mul_nonneg (mul_nonneg (hw i) (hw j))
+    rcases le_total i j with hij|hji
+    · exact mul_nonneg (sub_nonneg.mpr (by exact_mod_cast hij)) (sub_nonneg.mpr (hf hij))
+    exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (by exact_mod_cast hji))
+      (sub_nonpos.mpr (hf hji))
+  have row (i) := single_le_sum (s := range (N+1))
+    (fun j _ => hterm i j) (mem_range.mpr (show m < N+1 by omega))
+  have allrows := single_le_sum (s := range (N+1))
+    (fun i _ => sum_nonneg (s := range (N+1)) (fun j _ => hterm i j))
+    (mem_range.mpr (show 0 < N+1 by omega))
+  simpa only [Nat.cast_zero,sub_zero] using (row 0).trans allrows
 
 /- Canonical module: Rationality.lean -/
 open Finset
@@ -1090,13 +1232,14 @@ theorem fieldJet_jointF {F : Subfield ℝ} {θ : ℝ} (hθ : θ ∈ F)
                   · exact ih _ _ _ _
                 have hm := fieldJet_mul (fieldJet_rates hθ (d+1)).1
                   (fieldJet_mix he hl (ih (d+1) r s k))
-                simpa only [jointF, if_pos hv] using fieldJet_add hc hm
+                have hh := fieldJet_add hc hm
+                cases k <;> simpa only [jointF, if_pos hv] using! hh
           · simpa only [jointF, if_neg hv] using fieldJet_zero F
 
 theorem fieldJet_sites {F : Subfield ℝ} {θ : ℝ} (hθ : θ ∈ F) (d s : ℕ) :
     FieldJet F (sites θ d s) := by
   have he : jointF θ (d+s) d 0 s 0 = sites θ d s := by
-    simpa only [jetSum, sum_range_one, Prod.eta] using
+    simpa only [jetSum, Nat.zero_add, sum_range_one, Prod.eta] using!
       jointF_marginal θ (d+s) d 0 s (by omega)
   rw [← he]
   exact fieldJet_jointF hθ _ _ _ _ _

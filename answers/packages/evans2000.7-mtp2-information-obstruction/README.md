@@ -1,22 +1,16 @@
 # Positive dependence does not force information subadditivity
 
-**Catalogue question: `evans2000.7`. Status: Partial.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-Evans, Kenyon, Peres and Schulman (2000, Section 9) ask for natural assumptions
-implying `I(X;Y₁,…,Yₘ) ≤ Σⱼ I(X;Yⱼ)`. This package excludes a broad candidate
-class: even strictly positive MTP2 laws with uniform binary marginals, full
-exchangeability, and simultaneous bit-flip symmetry can violate that inequality
-by an arbitrarily large factor.
+Partial result for [evans2000.7](../../../questions/evans2000.7.json).
 
-This is a negative result about sufficient assumptions. The original broad
-question remains open. It does **not** settle the separate fixed-graph,
-pairwise-ferromagnetic-Ising question `evans2000.6`.
+Evans, Kenyon, Peres and Schulman ask which assumptions imply that the information in a set of observations is at most the sum of the individual informations about the target. Even strictly positive MTP2 laws with uniform binary marginals, exchangeability and bit-flip symmetry can violate that inequality by an arbitrarily large factor. The separate question about ferromagnetic Ising models on graphs remains open here.
 
 ## Results
 
 For `m ≥ 1`, give the two constant `(m+1)`-bit words weight 2 and every other
 word weight 1, then normalize by `2^(m+1)+2`. Set `D = 2^m+1` and
-`C = log(32/27)`. The first bit is `X`; the remaining bits are the observations.
+`C = log(32/27)`. The first bit is `X` and the remaining bits are the observations.
 
 - The law is normalized, strictly positive, MTP2, exchangeable, and bit-flip
   symmetric.
@@ -30,13 +24,12 @@ word weight 1, then normalize by `2^(m+1)+2`. Set `D = 2^m+1` and
   `(51 log 3 − 46 log 2 − 15 log 5)/9 > 0`, certified by the exact integer
   inequality `3^51 > 2^46·5^15`.
 
-The total joint information in this family tends to zero. The ratio result is
-not a claim of nonvanishing reconstruction advantage.
+The total joint information in this family tends to zero. An unbounded ratio is compatible with vanishing reconstruction advantage.
 
 ## Files and formal scope
 
 | File | Purpose |
-| --- | --- |
+|---|---|
 | [docs/paper.pdf](docs/paper.pdf) | Complete mathematical draft and limitations |
 | [docs/paper.tex](docs/paper.tex) | Reproducible manuscript source |
 | [lean/MTP2Information/Defs.lean](lean/MTP2Information/Defs.lean) | Explicit finite law, all coordinate marginals, Shannon information |
@@ -48,51 +41,21 @@ not a claim of nonvanishing reconstruction advantage.
 | [audit/literature.md](audit/literature.md) | Prior-work search, distinctions, and novelty limits |
 | [audit/question.json](audit/question.json) | Original catalogue entry |
 
-The Lean draft proves the stated information formulas from finite probability
-sums. It does not assume the entropy calculation, MTP2 property, or obstruction
-as hypotheses. Each actual observation-coordinate marginal is computed, so the
-sum of singleton informations is not an abstract surrogate.
+For the positive exchangeable binary law, jointInfo m measures information between the distinguished bit and the remaining m bits. With m = n+1, allSinglesInfo n sums the actual coordinate informations. Lean proves the four-bit violation and a witness exceeding any prescribed integer multiplier.
 
-**Verification status:** mathematically reviewed and source-reviewed against
-the pinned Mathlib sources; **not compiled or kernel-checked**. No Lean build or
-Comparator success is claimed. The development and Solution have no `sorry` or
-added axioms. Six intentional theorem placeholders occur only in the independent
-Challenge. Kernel and Comparator validation remain necessary before claiming a
-verified formalization. The standard FKG interpretation is a cited background
-fact, not a formalized theorem in this package.
-
-Lean's general information parameter `n` means `n+1` observations. Thus the
-four-bit counterexample is `jointInfo 3` versus `allSinglesInfo 2`.
+See [verification](VERIFICATION.md) for the proof outline. The FKG interpretation is a cited consequence of the lattice inequality.
 
 ## Reproduce
 
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/sync_challenge_defs.py --check
+python3 checks/validate_package.py
 cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 cd ../lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/MTP2Information/comparator.json
+lake comparator --config=palomar/MTP2Information/comparator.json
 ```
-
-The last four Lean commands are supplied for the future verification step;
-they were not run. Lean and Mathlib are pinned at `v4.37.0-rc1`, using the
-reference layout from `fischer2025-perfect.3-fixing-taxon-extremum`.
-
-## Prior work and remaining work
-
-Conditional independence given the target was already recorded in the source
-paper and is not a new contribution. Abbe–Boix-Adserà's 2018/2019 work gives
-important synchronization and chi-squared-information extensions; these are
-different from the present fixed-law Shannon question. The targeted search
-found no earlier statement of the exact counterexample and exponential ratio,
-but it cannot establish novelty conclusively.
-
-The remaining mathematical task is to find structural sufficient hypotheses
-beyond conditional independence and the original tree setting. MTP2 and the
-symmetries above are insufficient. The remaining formal task is to compile,
-repair any elaboration issues, run the axiom audit, and run the independent
-Comparator. No Palomar submission has been made.

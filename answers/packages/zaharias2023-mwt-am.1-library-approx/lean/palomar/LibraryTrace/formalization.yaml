@@ -1,0 +1,135 @@
+version: v0.4
+project:
+  name: Hardness and approximation for alignment merging with backbone libraries
+  description: For maximum weight trace and maximum weight trace alignment merging, a polynomial algorithm achieving
+    a fixed positive fraction of the optimum exists if and only if P = NP. The hardness reduction uses the trace
+    gap from bounded integer difference equations and the Unique Games Theorem. It applies even to an explicit
+    single backbone with unrestricted sampling or a library of pairwise alignments. With $B$ backbones and at
+    most $r$ representatives per constraint per backbone, deterministic selection attains at least $1/(Br^2)$
+    of optimum. For bounded participation per backbone, optimizing marked columns gives a $1/B$ guarantee.
+  authors:
+  - Formal Phylogenetics contributors
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68W25
+  - 92B10
+sources:
+- title: Hardness and approximation for alignment merging with backbone libraries
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean verifies integer score rounding and gap transfer, witness representations, extension of partial traces,
+    greedy conditional averages, the support bound and transfer from marked optima. Both problems share the ordered-label
+    model. The complexity result uses the separate trace gap, the Unique Games Theorem and the bounded difference
+    theorem. The manuscript supplies the alignment interpretation, prefix recurrence, feasibility test and running
+    times.
+- title: Large-scale multiple sequence alignment and the maximum weight trace alignment merging problem
+  authors:
+  - Paul Zaharias
+  - Vladimir Smirnov
+  - Tandy Warnow
+  id: doi:10.1109/TCBB.2022.3191848
+  type: article
+  relationship: background
+  note: Section 2 defines the trace and the weighting procedure. Section 5 asks about approximation.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean verifies integer score rounding and gap transfer, witness representations, extension of partial
+    traces, greedy conditional averages, the support bound and transfer from marked optima. Both problems share
+    the ordered-label model. The complexity result uses the separate trace gap, the Unique Games Theorem and the
+    bounded difference theorem. The manuscript supplies the alignment interpretation, prefix recurrence, feasibility
+    test and running times.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check scores, gap transfer, library generation, averaging, trace extension and projected
+      optimization.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean verifies integer score rounding and gap transfer, witness representations, extension of partial
+    traces, greedy conditional averages, the support bound and transfer from marked optima. Both problems share
+    the ordered-label model. The complexity result uses the separate trace gap, the Unique Games Theorem and the
+    bounded difference theorem. The manuscript supplies the alignment interpretation, prefix recurrence, feasibility
+    test and running times.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: LibraryTraceChallenge.greedy_average
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, conditional choice over product sets
+  - lean: LibraryTraceChallenge.representative_certificate
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, witnesses for one backbone
+  - lean: LibraryTraceChallenge.library_certificate
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, simultaneous lower bound
+  - lean: LibraryTraceChallenge.support_bound
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, squared support bound
+  - lean: LibraryTraceChallenge.bounded_representatives
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, uniform sample cap
+  - lean: LibraryTraceChallenge.one_backbone_representation
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Proposition 5, integer witnesses
+  - lean: LibraryTraceChallenge.spaced_extension
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, spacing formula
+  - lean: LibraryTraceChallenge.extend_representatives
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, selected representatives
+  - lean: LibraryTraceChallenge.rounded_gap
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 7, completeness and soundness
+  - lean: LibraryTraceChallenge.pair_library_representation
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Proposition 6, pairwise alignments
+  - lean: LibraryTraceChallenge.marked_extension
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 4, extension with equal local score
+  - lean: LibraryTraceChallenge.marked_approximation
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 4, selection from marked optima
+  - lean: LibraryTraceChallenge.scaled_bounds
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 7, floor inequalities
+  - lean: LibraryTraceChallenge.weighted_certificate
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 3, weighted certificate sum
+  - lean: LibraryTraceChallenge.projected_optima
+    module: LibraryTrace.Solution
+    status: lean-verified
+    source: Theorem 4, averaging full local optima

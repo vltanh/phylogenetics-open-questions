@@ -1,4 +1,5 @@
 import MultistateRecovery.Defs
+open scoped Classical
 
 namespace MultistateRecovery
 
@@ -111,9 +112,13 @@ theorem row_sum (r : ℕ) (board : Finset (Fin r × Fin r)) :
     intro i
     apply card_bij (fun p _ => p.2)
     · intro p hp
-      rcases mem_filter.mp hp with ⟨hp, hi⟩
+      rcases mem_filter.mp hp with ⟨hpboard, hi⟩
       simp only [row, mem_filter, mem_univ, true_and]
-      simpa [hi] using hp
+      cases p with
+      | mk a b =>
+          change a = i at hi
+          subst i
+          exact hpboard
     · intro p hp q hq heq
       apply Prod.ext
       · exact (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
@@ -157,7 +162,7 @@ theorem degree_product_bound (r : ℕ) (d : Fin r → ℕ)
       omega
     calc
       (∏ i, d i) ≤ ∏ i : Fin r, 2 ^ (d i - 1) := hprod
-      _ = 2 ^ (∑ i : Fin r, d i - 1) := Finset.prod_pow_eq_pow_sum _ _ _
+      _ = 2 ^ (∑ i : Fin r, (d i - 1)) := Finset.prod_pow_eq_pow_sum _ _ _
       _ ≤ 2 ^ (r - 1) := Nat.pow_le_pow_right (by omega) hsum'
 
 theorem row_product_bound (r : ℕ) (board : Finset (Fin r × Fin r))

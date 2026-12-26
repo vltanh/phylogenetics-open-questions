@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Consistency and retention indices for inferred homology traces}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wheeler's proposed homoplasy measures can be calculated on the
+implied alignment of a selected optimization trace. We formalize
+this construction, give exact minimum and maximum scores for
+the resulting characters, and distinguish replaying the chosen
+ancestral labels from minimizing over labels with the same
+terminal columns. Two equally optimal traces on one quartet
+give different index pairs, $(1,1)$ and $(2/3,1/2)$.
+\end{abstract}
+
+\section{Published procedure and definition}
+Wheeler \cite[p.~8]{w96} proposed following each homologous
+base position from its inferred origin to its loss or arrival
+at a tip. The original paragraph concerns both consistency
+and retention and does not specify a normalizer. Wheeler's
+implied alignment \cite[Method, pp.~262--263]{w03}
+constructs these columns by tracing the ancestral
+correspondences on one topology and inserting gaps in taxa
+without a residue on the trace. Smith and Wheeler
+\cite[\S3, p.~634]{smith} then report consistency and retention
+indices of a traced implied alignment, with values $0.29$ and
+$0.48$ when including uninformative characters. This is a
+published instance of the procedure proposed in 1996.
+
+We give the definition for a resolved history on a finite
+unrooted tree $T$ with at least three labeled leaves. The
+history contains an ungapped concrete word at each vertex
+and an order-preserving partial matching of residue positions
+across each edge, obtained from its selected pair alignment.
+A matched pair consists of two residues, including mismatching
+letters. An unmatched residue is aligned to a gap. The data
+can include any fixed resolution of ambiguous ancestor
+sequences and tied pair alignments. Costs come from a finite
+symmetric metric $c$ on the alphabet $\Gamma$ that includes
+a gap state $-$. In particular $c(-,-)=0$ and indel costs are
+linear in the number of unmatched residues. Write $C$ for
+the sum of the costs of the given edge alignments.
+
+\begin{lemma}\label{l:trace}
+Join matched residue positions across the tree edges.
+Each connected component has at most one position at each
+vertex of $T$. Its row of vertex states, filled with gaps
+elsewhere, is one column of a simultaneous alignment of all
+vertex words. The sum of the column costs over all components
+and all edges is $C$.
+\end{lemma}
+\begin{proof}
+A simple path in the residue graph projects to a walk in the
+tree. It cannot immediately reverse an edge because the
+matching on that edge gives a unique counterpart for the
+middle residue, so reversing would repeat the preceding
+residue. In a tree a walk without immediate reversals has
+no repeated vertex. Consequently a component meets each tree
+vertex at most once. If it meets both endpoints of a tree edge,
+the two positions are matched to each other, since the
+projected path between them must be this edge. An unmatched
+residue therefore contributes exactly one gap transition
+on that edge. Empty columns on an edge have cost zero.
+This proves the cost identity.
+
+To construct one column order, start at any vertex and add
+one child at a time. In the current matrix and the new
+parent--child alignment, the parent has the same ordered
+residues. Synchronize the corresponding residue columns.
+Between them, and at their ends, concatenate the two runs of
+parent-gap columns, padding the missing rows with gaps. This
+preserves all prior edge matches and adds the new edge
+matches. It joins columns only when they have the same parent
+residue, so the resulting columns are precisely the connected
+components. Different orders of unrelated columns have the
+same index values.
+\end{proof}
+
+Delete the components containing no leaf residue. For each
+remaining component $\tau$, let $a_\tau\in\Gamma^X$ be its
+column of leaf states, with gaps as actual states. Let
+$s_\tau$ be the minimum cost of assigning states to internal
+vertices of the focal $T$ with tips fixed to $a_\tau$.
+For these frozen leaf characters, let $m_\tau$ and $g_\tau$
+be respectively the minimum and maximum of most-parsimonious
+cost over all leaf-labeled trees, allowing a star. The
+conditional consistency and retention indices use Farris's
+ensemble normalization \cite[pp.~417--418]{farris}:
+\[
+   M=\sum_\tau m_\tau,\quad S=\sum_\tau s_\tau,\quad
+   G=\sum_\tau g_\tau,\qquad
+   \mathrm{CI}=\frac{M}{S},\qquad
+   \mathrm{RI}=\frac{G-S}{G-M}.
+\]
+A denominator zero uses the corresponding value one, as in
+Farris. Nonnegative predetermined character weights can also
+be used in the three sums. They are held fixed when computing
+bounds for those leaf characters.
+
+\section{Extrema, score certification and algorithm}
+\begin{theorem}\label{t:extrema}
+Let $B$ be the set of observed states of one column, with
+multiplicities $n_b$. Then $m$ is the least weight of a tree in
+the complete state graph on $\Gamma$ that spans $B$, permitting
+additional states. The maximum is
+\[
+                   g=\min_{a\in\Gamma}\sum_{b\in B}n_b c(a,b).
+\]
+Under unit costs, $m=|B|-1$ and $g=|X|-\max_b n_b$.
+For unit costs these per-column bounds are also attained
+among binary trees. In all cases $M\le S\le G$, and both
+ensemble indices are in $[0,1]$.
+\end{theorem}
+\begin{proof}
+An assignment on any tree gives a connected graph on the used
+states after identifying equal labels. A spanning tree of this
+state graph, with redundant edges discarded, has cost at
+most the assignment. Conversely, realize any spanning tree
+of states by attaching one leaf carrying the corresponding
+state for each observed tip, with zero-change attachment.
+Prune unused leafless branches and suppress degree-two
+unlabeled vertices using the triangle inequality. This gives
+a phylogenetic tree of cost at most the state-tree cost.
+Branching vertices can be split into binary refinements by
+adding edges with equal endpoint states at zero cost.
+Together the two constructions prove the minimum formula.
+
+The expression for $g$ is achieved on the star. A constant
+internal label achieving the star minimum is a feasible
+labeling on every tree with the same cost, so no
+most-parsimonious score is greater. For unit costs a tree
+spanning the observed $|B|$ states requires at least $|B|-1$
+edges and achieves that with exactly those states. The
+star minimum uses a most frequent state. To attain the upper
+bound on a binary tree, let $F$ be its multiplicity. Distribute
+the leaves into $F$ nonempty groups so that each group contains
+one copy of this most frequent state and at most one of every
+other state. Make each group a clade, with arbitrarily
+resolved branches connecting the groups. Within any group
+all observed states are distinct, so its subtree needs at
+least group size minus one steps. The total is $|X|-F$,
+matching the upper bound. Normalize only after summing the
+column bounds, which proves the ensemble range.
+\end{proof}
+
+An equivalent formula for the state-tree minimum enumerates
+state subsets $B\subseteq U\subseteq\Gamma$ and finds a minimum
+spanning tree on each $U$. It is suitable for the DNA-plus-gap
+alphabet. Hoyal Cuthill and colleagues
+\cite[General algorithm 1 and assumptions (i)--(iv)]{cuthill}
+give a state-graph minimum spanning tree calculation under the
+assumption that every state in the cost matrix occurs at a tip.
+Allowing an unobserved ancestral gap can change that calculation.
+For example, with three distinct observed letters at mutual
+cost two and each at distance one from the unobserved gap,
+the minimum is three, using a gap center. The spanning tree on
+the three observed states alone costs four.
+
+\begin{theorem}\label{t:score}
+For unit character weights and matched costs, the score
+conditional on a given trace satisfies $S\le C$. Equality
+holds exactly when every retained component's inferred
+internal assignment minimizes its column cost on $T$ and
+every discarded component has cost zero. If the chosen
+history solves the exact tree-alignment problem on $T$,
+then $S=C$ for each optimal history. If the traces yield
+the same leaf columns as a given fixed alignment, the
+indices agree with its ordinary ensemble CI and RI.
+\end{theorem}
+\begin{proof}
+Each inferred internal assignment is feasible for its
+frozen leaf column, so its cost is at least $s_\tau$.
+A trace without leaf residues contributes a nonnegative
+cost to $C$ and contributes zero to $S$. This proves
+the inequality and equality criterion using Lemma~\ref{l:trace}.
+For an exact history, reoptimizing fixed columns gives
+an internal assignment whose ungapped rows realize edge
+alignments costing at most $S$. A strict drop would contradict
+the optimality of the original history. Equality with static
+indices follows directly from identical columns, costs, weights
+and convention. In particular full gap-free edge matchings are
+order-preserving bijections, yielding the ordinary fixed
+gap-free columns.
+\end{proof}
+
+The separate value $C-S$ records the excess of the selected
+ancestral labeling over conditional parsimony. Substituting
+$C$ into the retention formula can give a negative value.
+For example, on $AB\mid CD$ with one aligned letter and
+leaf states $A,A,C,C$, assign the two internal states $C,A$
+in that order. The replay has $C=5$ although $M=S=1$ and
+$G=2$. This is a feasible history. The example shows why a
+range guarantee requires $S$ to be conditionally minimal.
+
+From edge alignments the residue components can be computed
+with union--find. If $R$ is the size of the explicit trace
+input, $q=|\Gamma|$, and $K$ is the number of retained
+components, the subsequent column optimizations take
+$O(K|V(T)|q^2)$ operations by the standard state-cost
+recursion. Repeated column patterns can reuse their results.
+The terminal counts give the star scores. The minimum state
+trees take at most $O(K2^q q^2)$ operations using dense
+minimum spanning tree calculations. The accompanying tool
+uses exact rational scores and returns the two indices
+together with the trace and conditional scores.
+
+\section{The indices can vary across exact histories}
+Let $T=AB\mid CD$ and use unit costs. Consider the tip words
+\texttt{A}, \texttt{C}, \texttt{AA}, \texttt{AC}.
+Here are two simultaneous alignments including the selected
+internal labels $u$ (adjacent to $A,B$) and $v$ (adjacent
+to $C,D$).
+\[
+\begin{array}{c|cc}
+     &\text{first history}&\text{second history}\\\hline
+ A&\texttt{A-}&\texttt{-A}\\
+ B&\texttt{C-}&\texttt{-C}\\
+ C&\texttt{AA}&\texttt{AA}\\
+ D&\texttt{AC}&\texttt{AC}\\
+ u&\texttt{A-}&\texttt{-A}\\
+ v&\texttt{AA}&\texttt{AA}
+\end{array}
+\]
+Each nongap support is connected, so taking the edge
+projections yields the displayed trace columns. Both
+total costs are three. Any history must pay at least three
+because the four distinct leaf words are vertices in a
+connected image of the tree and each unequal-word edge
+costs at least one. Both histories are therefore globally
+optimal, and each edge projection is individually optimal.
+These are also available with a central root in the unit
+down-pass. The first cherry profile is $\{A,C\}$ and the
+second is $A,\{A,C\}$. Aligning to either position of the
+second profile costs one. Resolving the root to \texttt{AA}
+and the cherry words to \texttt{A} and \texttt{AA} gives
+the two displayed histories after suppressing the root.
+
+The first history has $(M,S,G)=(3,3,3)$ and
+$(\mathrm{CI},\mathrm{RI})=(1,1)$. The second has
+$(M,S,G)=(2,3,4)$ and gives $(2/3,1/2)$.
+Farris's ensemble minimum sums the individual column
+minima, which can require different resolved trees.
+The star attains all the column maxima simultaneously
+in this setting.
+
+\section{Comparison across topologies}
+The conditional definition answers the 1996 proposal for
+a chosen set of homology traces. Across trees with newly
+inferred traces the compared columns can change. Each set
+gives its own conditional diagnosis.
+Wheeler and colleagues \cite[Fit Indices, p.~94]{poy}
+also describe separate nonsearch estimates that treat raw
+fragments as the common units. If one reoptimizes exact
+tree alignment for each whole fragment, that distinct
+normalization can use the best exact score over trees and
+the exact star score as bounds for each fragment. The
+star is the maximum among trees including it, since its
+central string can be assigned to every internal vertex
+on any more resolved tree. That convention retains the
+same raw fragment units across topology changes. The
+conditional indices above operate on the individual inferred
+residue traces. Affine gap blocks and gap-as-missing scoring
+are outside the displayed calculation, whose indel costs
+are charged per unmatched residue.
+
+\begin{thebibliography}{9}
+\bibitem{w96} W. Wheeler. Optimization alignment: the end of
+multiple sequence alignment in phylogenetics?
+\emph{Cladistics} 12, 1--9, 1996.
+\href{https://doi.org/10.1111/j.1096-0031.1996.tb00189.x}{DOI}.
+\bibitem{w03} W. Wheeler. Implied alignment: a synapomorphy-based
+multiple-sequence alignment method and its use in cladogram search.
+\emph{Cladistics} 19, 261--268, 2003.
+\href{https://doi.org/10.1016/S0748-3007(03)00049-5}{DOI}.
+\bibitem{smith} W. L. Smith and W. C. Wheeler. Polyphyly of the
+mail-cheeked fishes (Teleostei: Scorpaeniformes): evidence from
+mitochondrial and nuclear sequence data.
+\emph{Molecular Phylogenetics and Evolution} 32, 627--646, 2004.
+\href{https://doi.org/10.1016/j.ympev.2004.02.006}{DOI}.
+\bibitem{farris} J. S. Farris. The retention index and the rescaled
+consistency index. \emph{Cladistics} 5, 417--419, 1989.
+\href{https://doi.org/10.1111/j.1096-0031.1989.tb00573.x}{DOI}.
+\bibitem{cuthill} J. H. Hoyal Cuthill and colleagues. Measuring
+homoplasy I: comprehensive measures of maximum and minimum cost under
+parsimony across discrete cost matrix character types.
+\emph{Cladistics}, 2025. \href{https://doi.org/10.1111/cla.12582}{DOI}.
+\bibitem{poy} W. Wheeler and colleagues. \emph{Dynamic Homology and
+Phylogenetic Systematics: A Unified Approach Using POY}.
+American Museum of Natural History, 2006.
+\href{https://www.amnh.org/content/download/55307/866404/file/dynamic-homology-and-phylogenetic-systematics-a-unified-approach-using-poy.-american-museum-of-natural-history-new-york.-365-pp.pdf\#page=102}{p.~94}.
+\end{thebibliography}
+\end{document}

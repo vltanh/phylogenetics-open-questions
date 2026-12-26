@@ -36,7 +36,7 @@ theorem right_extension {n : ℕ} {D : Data} {g : ℝ} {z : ℕ → ℝ}
       right D i j = (1 - g) * (1 - path z i j) := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
         intro i j hdif hi hij hj
         by_cases heq : j = i + 1
         · subst j
@@ -120,13 +120,13 @@ theorem recovered_law {n : ℕ} {D : Data} {g : ℝ}
   intro i hin
   by_cases hi0 : i = 0
   · subst i
-    simp only [recoveredEdges, if_pos rfl]
+    simp only [recoveredEdges, if_pos rfl, ↓reduceIte]
     have hlt := (div_lt_one hg).2 ha
     have hnon := div_nonneg hb.left_endpoint hg.le
     constructor <;> linarith
   · by_cases hil : i = n + 1
     · subst i
-      simp only [recoveredEdges, if_neg (by omega : n + 1 ≠ 0), if_pos rfl]
+      simp only [recoveredEdges, if_neg (by omega : n + 1 ≠ 0), if_pos rfl, ↓reduceIte]
       have hp : 0 < 1 - g := by linarith
       have hlt := (div_lt_one hp).2 hc
       have hnon := div_nonneg hb.right_endpoint hp.le
@@ -145,7 +145,7 @@ theorem recovered_matches {n : ℕ} {D : Data} {g : ℝ}
     intro i hin
     by_cases hi0 : i = 0
     · subst i
-      simp only [recoveredEdges, if_pos rfl]
+      simp only [recoveredEdges, if_pos rfl, ↓reduceIte]
       field_simp [hg] <;> ring
     · simp only [recoveredEdges, if_neg hi0, if_neg (by omega : i ≠ n + 1)]
       have hh := (hbal i (by omega) hin).1
@@ -155,7 +155,7 @@ theorem recovered_matches {n : ℕ} {D : Data} {g : ℝ}
     intro i hi hin
     by_cases hil : i = n + 1
     · subst i
-      simp only [recoveredEdges, if_neg (by omega : n + 1 ≠ 0), if_pos rfl]
+      simp only [recoveredEdges, if_neg (by omega : n + 1 ≠ 0), if_pos rfl, ↓reduceIte]
       field_simp [hg1] <;> ring
     · simp only [recoveredEdges, if_neg (by omega : i ≠ 0), if_neg hil]
       have hh := (hbal i hi (by omega)).2

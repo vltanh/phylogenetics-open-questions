@@ -1,8 +1,9 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public noncomputable section
 
 namespace CompartmentProfiles
-
-noncomputable section
 
 def finiteMinimum {A R : Type} [Fintype A] [Nonempty A] [LinearOrder R]
     (f : A → R) : R :=
@@ -61,7 +62,7 @@ inductive Tree (X : Type) where
   | leaf (label : X)
   | fork (left right : Tree X)
 
-open Tree
+open _root_.CompartmentProfiles.Tree
 
 def unitMessage {X : Type} (column : X → Bool) : Tree X → Bool → ℕ
   | leaf x, parent => unitChange (column x) parent
@@ -133,5 +134,4 @@ def blockProfile {k : ℕ} (association desired : Fin k → Fin 3) : ℕ :=
 
 def blockFloor (k : ℕ) : ℕ := 3 * k * (3 * (k - 1) + 1)
 
-end
 end CompartmentProfiles

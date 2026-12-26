@@ -3,6 +3,7 @@ import PPMSubset.CyclicTransport
 import PPMSubset.ProfileZero
 
 open scoped BigOperators
+open Classical
 open PPMSubset
 namespace PPMSubsetChallenge
 noncomputable section
@@ -120,7 +121,7 @@ theorem rejection_success_probability (n : ℕ) :
 
 section CyclicTargets
 open PPMSubset.Cyclic
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 variable {a : Option α → Finset α → Prop} {S : Finset α}
 
 theorem root_component_count :
@@ -166,11 +167,12 @@ theorem cyclic_self_reduction_uniform {n : ℕ}
 end CyclicTargets
 section ProfileTargets
 open PPMSubset.Profile
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 variable {γ σ : Type*} [Fintype γ] [DecidableEq γ]
 
 theorem two_profile_equivalence (u v : σ → ℚ) (H : TwoProfiles u v) :
-    Nonempty (Trees (α := by
+    Nonempty (Trees (α := α ⊕ β) (twoFreq u v) ≃
+      Chains α × Bundles (β := β) u v) := by
   exact PPMSubset.Profile.two_profile_equivalence u v H
 
 theorem assemble_parts (u v : σ → ℚ) (H : TwoProfiles u v)
@@ -183,12 +185,14 @@ theorem root_capacity_card (u v : σ → ℚ) (g : β → Option β) :
   exact PPMSubset.Profile.root_capacity_card u v g
 
 theorem two_profile_count (u v : σ → ℚ) (H : TwoProfiles u v) :
-    Fintype.card (Trees (α := by
+    Fintype.card (Trees (α := α ⊕ β) (twoFreq u v)) =
+      Fintype.card (Chains α) * Fintype.card (Bundles (β := β) u v) := by
   exact PPMSubset.Profile.two_profile_count u v H
 
 theorem zero_graft_equivalence (f : Option α → σ → ℚ)
     (hn : ∀ a s, 0 ≤ f (some a) s) (hpos : ∀ a, ∃ s, 0 < f (some a) s) :
-    Nonempty (Trees (α := by
+    Nonempty (Trees (α := α ⊕ β) (zeroExtension f) ≃
+      Trees f × ZeroForests α β) := by
   exact PPMSubset.Profile.zero_graft_equivalence f hn hpos
 
 theorem joinZero_parts (f : Option α → σ → ℚ)
@@ -199,20 +203,26 @@ theorem joinZero_parts (f : Option α → σ → ℚ)
 
 theorem zero_graft_count (f : Option α → σ → ℚ)
     (hn : ∀ a s, 0 ≤ f (some a) s) (hpos : ∀ a, ∃ s, 0 < f (some a) s) :
-    Fintype.card (Trees (α := by
+    Fintype.card (Trees (α := α ⊕ β) (zeroExtension f)) =
+      Fintype.card (Trees f) * Fintype.card (ZeroForests α β) := by
   exact PPMSubset.Profile.zero_graft_count f hn hpos
 
 theorem full_profile_equivalence (u v : σ → ℚ) (H : TwoProfiles u v) :
-    Nonempty (Trees (α := by
+    Nonempty (Trees (α := (α ⊕ β) ⊕ γ) (zeroExtension (twoFreq u v)) ≃
+      (Chains α × Bundles (β := β) u v) × ZeroForests (α ⊕ β) γ) := by
   exact PPMSubset.Profile.full_profile_equivalence u v H
 
 theorem full_profile_count (u v : σ → ℚ) (H : TwoProfiles u v) :
-    Fintype.card (Trees (α := by
+    Fintype.card (Trees (α := (α ⊕ β) ⊕ γ) (zeroExtension (twoFreq u v))) =
+      (Fintype.card (Chains α) * Fintype.card (Bundles (β := β) u v)) *
+        Fintype.card (ZeroForests (α ⊕ β) γ) := by
   exact PPMSubset.Profile.full_profile_count u v H
 
 theorem full_profile_uniform_mass (u v : σ → ℚ) (H : TwoProfiles u v) :
     ((1 : ℚ) / Fintype.card (Chains α)) *
-      (1 / Fintype.card (Bundles (β := by
+      (1 / Fintype.card (Bundles (β := β) u v)) *
+      (1 / Fintype.card (ZeroForests (α ⊕ β) γ)) =
+      1 / Fintype.card (Trees (α := (α ⊕ β) ⊕ γ) (zeroExtension (twoFreq u v))) := by
   exact PPMSubset.Profile.full_profile_uniform_mass u v H
 
 end ProfileTargets

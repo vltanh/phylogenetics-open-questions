@@ -14,8 +14,7 @@ theorem critical_exponential : Real.exp (-Real.log (4 / 3 : ℝ)) = 3 / 4 := by
   rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 4 / 3)]
   norm_num
 
-/-- The familiar majority threshold is instantiated in the actual exponential MSC
-parameter, rather than being treated as an independent symbolic input. -/
+/-- The consensus threshold in the coalescent parameter. -/
 theorem coalescent_majority_threshold (T : ℝ) :
     (1 / 2 : ℝ) < conMoment T (Real.exp (-T)) 0 ↔ Real.log (4 / 3 : ℝ) < T := by
   rw [majority_threshold, ← critical_exponential, Real.exp_lt_exp]

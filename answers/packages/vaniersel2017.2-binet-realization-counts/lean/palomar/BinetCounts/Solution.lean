@@ -2,8 +2,7 @@ module
 
 public import BinetCounts.Main
 
-/-! Same statements as Challenge, with structural proof-source witnesses.
-Uncompiled draft: kernel acceptance has not been asserted. -/
+/-! Structural results for the binet grammar and decorated word fibres. -/
 
 @[expose] public section
 

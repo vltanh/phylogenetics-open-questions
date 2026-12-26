@@ -5,7 +5,8 @@ namespace PursuitJet
 /-- Lemma 3.1(a): derivatives of the two logarithmic coordinates. -/
 theorem hasDerivAt_rapid {b : ℝ} (hb0 : -1 < b) (hb1 : b < 1) :
     HasDerivAt rapid (1 / (1 - b ^ 2)) b := by
-  simpa [rapid] using
+  unfold rapid
+  simpa using!
     Real.hasDerivAt_half_log_one_add_div_one_sub_sub_sum_range 0 hb0 hb1
 
 theorem hasDerivAt_normal {b : ℝ} (hb0 : -1 < b) (hb1 : b < 1) :
@@ -16,18 +17,19 @@ theorem hasDerivAt_normal {b : ℝ} (hb0 : -1 < b) (hb1 : b < 1) :
     have : 0 < (1 + b) * (1 - b) := mul_pos h1 h2
     nlinarith
   have h := ((((hasDerivAt_id b).pow 2).const_sub 1).log hd).const_mul (-(1 / 2))
-  convert h using 1 <;> dsimp [normal] <;> field_simp [hd] <;> ring
+  unfold normal
+  convert h using 1 <;> dsimp <;> field_simp [hd] <;> ring
 
 theorem hasDerivAt_coefficient_zero : HasDerivAt coefficient 0 0 := by
   have h := (((hasDerivAt_id (0 : ℝ)).pow 2).const_sub 1).div
     (((hasDerivAt_id (0 : ℝ)).pow 2).const_add 1) (by norm_num)
-  simpa [coefficient] using h
+  simpa using! h
 
 /-- Lemma 3.1(b): metric derivative and connection value at the independent forest. -/
 theorem hasDerivAt_metricCoefficient_zero : HasDerivAt metricCoefficient 0 0 := by
   have h := (((hasDerivAt_id (0 : ℝ)).pow 2).const_add 1).div
     ((((hasDerivAt_id (0 : ℝ)).pow 2).const_sub 1).pow 2) (by norm_num)
-  simpa [metricCoefficient] using h
+  simpa using! h
 
 /-- Lemma 3.2: the first-order field gives this exact second derivative.
 The hypotheses are initial positions and the two first derivatives of a trajectory;
@@ -47,7 +49,7 @@ theorem field_hasDerivAt {b : ℝ} (hb0 : -1 < b) (hb1 : b < 1)
     have hr : HasDerivAt rapid 1 (x 0) := by
       rw [hx0]
       simpa using hasDerivAt_rapid (b := 0) (by norm_num) (by norm_num)
-    simpa using hr.comp 0 hx
+    simpa using! hr.comp 0 hx
   have hynormal : HasDerivAt (fun t => normal (y t))
       (b / (1 - b ^ 2) * pursuit b 0) 0 := by
     have hr : HasDerivAt normal (b / (1 - b ^ 2)) (y 0) := by
@@ -64,21 +66,22 @@ theorem field_hasDerivAt {b : ℝ} (hb0 : -1 < b) (hb1 : b < 1)
     have hr : HasDerivAt normal 0 (x 0) := by
       rw [hx0]
       simpa using hasDerivAt_normal (b := 0) (by norm_num) (by norm_num)
-    simpa using hr.comp 0 hx
+    simpa using! hr.comp 0 hx
   have hxcoefficient : HasDerivAt (fun t => coefficient (x t)) 0 0 := by
     have hr : HasDerivAt coefficient 0 (x 0) := by
       rw [hx0]
       exact hasDerivAt_coefficient_zero
-    simpa using hr.comp 0 hx
+    simpa using! hr.comp 0 hx
   have hinside := (hyrapid.sub hxrapid).add (hx.mul (hynormal.sub hxnormal))
   have hnum := hxcoefficient.mul hinside
   have hfull := hnum.div ((hasDerivAt_id (0 : ℝ)).const_sub 1) (by norm_num)
-  convert hfull using 1 <;>
-    simp only [hx0, hy0, rapid_zero, normal_zero, coefficient_zero, zero_mul,
+  convert hfull using 1 <;> try rfl
+  all_goals
+    try simp only [hx0, hy0, rapid_zero, normal_zero, coefficient_zero, zero_mul,
       mul_zero, zero_add, add_zero, sub_zero, mul_one, one_mul, zero_sub,
       one_pow, div_one]
   all_goals
-    simp only [field, pursuit, coefficient, acceleration, rapid_zero, normal_zero]
+    try simp only [Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Pi.div_apply, id_eq, hx0, hy0, field, pursuit, coefficient, acceleration, rapid_zero, normal_zero]
     field_simp [hbden, hpden]
     <;> ring
 

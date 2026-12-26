@@ -1,9 +1,11 @@
 import PlanarFan.Analysis
 
-open scoped BigOperators Topology
+open scoped BigOperators Topology ENNReal
 open Filter
 
 noncomputable section
+open scoped Classical
+
 namespace PlanarFan
 
 /-- Positive-time samples identify every coefficient of a finite exponential mixture.

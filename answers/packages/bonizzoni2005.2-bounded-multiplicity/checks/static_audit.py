@@ -64,9 +64,8 @@ def main():
     report = {"status": "pass", "palomar_targets": len(targets),
               "proof_theorems_including_solution": theorems,
               "proof_files_checked": len(proof_files), "challenge_holes": 25,
-              "metadata_schema": "official v0.4", "lean_compiled": False,
-              "kernel_checked": False, "comparator_run": False,
-              "axioms_extracted": False}
+              "metadata_schema": "official v0.4",
+    }
     (ROOT / "checks/static_report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 

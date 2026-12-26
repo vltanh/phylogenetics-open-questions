@@ -86,8 +86,7 @@ theorem comb_extremes (n : ℕ) :
 
 theorem unit_error_zero {X : Type*} [Fintype X] :
     coefficientError (fun _ _ _ : X => 1) (fun _ _ _ => 1) (fun _ _ _ => 2) = 0 := by
-  have hz : |2 * (1 : ℝ) * (2 - 1) - 2| = 0 := by norm_num
-  simp only [coefficientError, hz, tripleSum, ite_self, Finset.sum_const_zero]
+  norm_num [coefficientError, tripleSum]
 
 theorem explicit_gap (n : ℕ) [Nontrivial (Fin n)] (v : Array (Fin n))
     (hs : Symmetric v) :

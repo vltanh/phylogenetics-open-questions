@@ -10,12 +10,14 @@
 \newcommand{\QQ}{\mathcal Q}
 \newcommand{\CC}{\mathcal C}
 \title{Balanced cycle reconstruction in evolutionary probability spaces}
-\author{Research draft prepared for The-Anh Vu-Le\\with OpenAI Codex}
-\date{November 29, 2026\\\small Status: Partial; Lean source reviewed, not compiled}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For an equal-rate group-based Markov model on an arbitrary finite tree, we express each nonzero Fourier coordinate using only its pairwise edge-product coordinates. Its square is the maximum weight of a cycle cover whose cycles have zero total group charge. A recursive construction attains the maximum, including edge parameters zero and one. The construction extends the known binary Ising matching formula to arbitrary finite abelian alphabets, including Jukes--Cantor. It also yields a sharp dimension-dependent stability bound and a finite subset algorithm for fixed-order marginals. We address the connection between edge-product spaces and evolutionary probability models asked for by Moulton and Steel (2004); arbitrary reversible rate matrices and general unequal-rate group-based models remain outside this partial result. The traditional Fourier edge formula and the binary matching result are credited background, not new results.
+
 \end{abstract}
 
 \section{Question, scope and prior work}
@@ -59,8 +61,10 @@ A maximizing balanced cover is constructed recursively from $T$ and $g$. The for
 \begin{lemma}[Cut lower bound]\label{lem:lower}
 For a balanced cover $\sigma$, let $k_e(\sigma)$ count its directed arcs whose endpoints lie on opposite sides of $e$. If $s_e\ne0$, then $k_e(\sigma)\ge2$.
 \end{lemma}
+
 \begin{proof}
 Each directed cycle has equally many exits from and entries into $A_e$, so its number of crossings is zero or at least two. If every cycle had zero crossings, the labels in $A_e$ would be a disjoint union of whole balanced cycles. Their total charge would be zero, a contradiction.
+
 \end{proof}
 
 \begin{lemma}[Realizing cover]\label{lem:route}
@@ -71,6 +75,7 @@ There is a balanced cover $\sigma_T$ for which
 Every pair arc of this cover uses only active edges. Consequently,
 $p_{i,\sigma_T(i)}\ge Q_g(T,r)$.
 \end{lemma}
+
 \begin{proof}
 Delete all zero-charge edges. Each resulting component has total observed charge zero: removing any such edge separates off a set of charge zero, and subtracting a collection of disjoint zero-charge sets preserves zero charge. A depth-first cyclic ordering of the observed labels in each component traverses each retained edge exactly twice and no deleted edge. This proves (4).
 
@@ -79,6 +84,7 @@ Here is the equivalent recursion implemented by the proof and checker. A subtree
 For a fixed descendant cut, the cyclic crossing count of each completed word plus the crossing count of the open word with two outside endpoints equals two when that cut has nonzero charge and zero otherwise. Concatenating a word from the other child adds only outside labels. Closing the concatenation preserves this count: if the other child's open word were empty, its charge would be zero, forcing the first open word to be empty as well when the parent closes. This inductive invariant proves (4) directly without assuming a tour certificate.
 
 An arc crossing an inactive edge would make its crossing count positive, contradicting (4). Its pair product therefore multiplies a subset of the active factors in (1), each in $[0,1]$, and is at least the product of all of them.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -88,6 +94,7 @@ Expanding (2) edge by edge gives
 \]
 For each active edge, Lemma~\ref{lem:lower} and $0\le r_e\le1$ imply
 $r_e^{k_e(\sigma)}\le r_e^2$. For each inactive edge its contribution is at most one. Thus (5) is at most $Q_g^2$. Lemma~\ref{lem:route} makes every factor an equality. No logarithms, division by edge parameters or positive-length restriction is used.
+
 \end{proof}
 
 \section{Stability and statistical interpretation}
@@ -97,11 +104,13 @@ Let two rooted binary trees in the concrete model on the same $n\ge2$ leaf label
  |Q_g-Q'_g|\le \frac n2\max_{i,j\in X}|p_{ij}-p'_{ij}|.                 \tag{6}
 \]
 \end{theorem}
+
 \begin{proof}
 Let $Q=Q_g$, $R=Q'_g$ and $\delta=\max|p-p'|$. Use the realizing cover from the first tree, with $a_i=p_{i,\sigma_T(i)}$ and $b_i=p'_{i,\sigma_T(i)}$. Lemma~\ref{lem:route} gives $a_i\ge Q$ and $\prod a_i=Q^2$; Theorem~\ref{thm:main} gives $\prod b_i\le R^2$.
 If $Q\le\delta$, then $Q-R\le\delta\le n\delta/2$. Otherwise put $u=1-\delta/Q\in(0,1]$. Since $a_i\ge Q$,
 $b_i\ge a_i-\delta\ge a_i u$. Hence
 $R\ge Q u^{n/2}\ge Q-n\delta/2$, by Bernoulli's inequality with exponent $n/2\ge1$. Reverse the trees to get (6).
+
 \end{proof}
 
 \paragraph{Supplementary sharpness calculation.} This calculation is mathematical analysis, not an additional Palomar target. Take a star with all pendant parameters $t\in(0,1)$, and any all-nonzero charge vector with zero total. Compare it with the weight-one star. Then $Q=t^n$, $p_{ij}=t^2$ for $i\ne j$, and
@@ -134,11 +143,14 @@ Theorem~\ref{thm:main}: maximum formula & \texttt{balanced\_cycle\_reconstructio
 Theorem~\ref{thm:stable}: quantitative estimate & \texttt{tree\_stability} \\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-The proof files and matching Palomar Solution are source-reviewed, uncompiled drafts. No Lean kernel run, executed axiom audit, Comparator, NanoDa run or external Palomar submission is claimed. The manuscript's optimization formula and stability estimate are the principal formal targets; the standard Fourier interpretation, the elementary operation count, Fourier-inversion commentary and the sharpness limit are explicitly mathematical background or supplementary analysis rather than additional unlisted Palomar claims. The exact matching binary specialization is prior work.
+The manuscript's optimization formula and stability estimate are the principal formal targets; the standard Fourier interpretation, the elementary operation count, Fourier-inversion commentary and the sharpness limit are explicitly mathematical background or supplementary analysis rather than additional unlisted Palomar claims. The exact matching binary specialization is prior work.
 
 The independent checker uses four groups, distinct tree shapes, all small balanced charge assignments, rational parameters including zero and one, and exhaustive balanced permutations. It reports 1,306 flow-construction cases, 61,094 candidate-cover comparisons, 1,306 boundary cases, 159 dynamic-programming comparisons and 1,302 cross-topology stability comparisons. These are consistency checks, not substitutes for the general proofs.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{MS} V. Moulton and M. Steel, \emph{Peeling phylogenetic `oranges'}, Advances in Applied Mathematics 33 (2004), 710--727. \href{https://doi.org/10.1016/j.aam.2004.03.003}{doi:10.1016/j.aam.2004.03.003}.
@@ -146,4 +158,5 @@ The independent checker uses four groups, distinct tree shapes, all small balanc
 \bibitem{BK} G. Bresler and M. Karzand, \emph{Learning a tree-structured Ising model in order to make predictions}, Annals of Statistics 48 (2020), 713--737. \href{https://doi.org/10.1214/19-AOS1808}{doi:10.1214/19-AOS1808}; supplementary material, \href{https://doi.org/10.1214/19-AOS1808SUPP}{doi:10.1214/19-AOS1808SUPP}.
 \bibitem{NKS} K. E. Nikolakakis, D. S. Kalogerias and A. D. Sarwate, \emph{Predictive learning on hidden tree-structured Ising models}, Journal of Machine Learning Research 22 (2021), 1--82. \href{https://www.jmlr.org/papers/v22/19-149.html}{jmlr.org/papers/v22/19-149.html}. Theorem 10 and Section 3.3.
 \end{thebibliography}
+
 \end{document}

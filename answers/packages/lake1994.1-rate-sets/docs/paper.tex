@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Paralinear distances under extensive variation in site rates}
+\author{Formal Phylogenetics research project}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Average conditional paralinear lengths to preserve additivity on a
+nonstationary tree. The full set of possible distances given aligned
+site frequencies has a finite mixture representation. A direct
+quartet test can certify a split without knowing the rate law.
+A unique answer is impossible in general. On every finite alphabet
+a common reversible generator and smooth rate laws matching any
+fixed number of moments can give exactly the same pattern distribution
+on every topology of a fixed leaf set.
+\end{abstract}
+
+\section{The target}
+Lake~\cite[Discussion]{lake} asks for a method that can handle extensive
+variation of rates across aligned sites. Take independent sites on a
+finite tree with alphabet size $q\ge2$. At a site draw $R\ge0$
+with mean one, independently of a root state with positive distribution.
+The transition on edge $e$ is $\exp(RQ_e)$, where the finite
+continuous-time generator $Q_e$ absorbs duration. Conditional on a
+parent state and rate, the child processes are independent.
+Generators can differ arbitrarily across edges. Normalizing the mean
+just fixes the scale. No clock or known rate distribution is required.
+
+At rate $r$ write $F_{ij}(r)$ for a joint matrix and $D_i(r)$ for
+the diagonal matrix of a node marginal. Use Lake's unscaled distance
+\[
+ d_{ij}(r)=-\log\frac{\det F_{ij}(r)}
+ {\sqrt{\det D_i(r)\det D_j(r)}},\qquad
+ \bar d_{ij}=\E d_{ij}(R).
+\]
+Our estimand is $\bar d$. The observed pair law is $\E F_{ij}(R)$.
+Taking a log determinant after mixing can even change the split
+\cite[Example 3]{alr}. For an exact example use a uniform equal-input
+model on $ab|cd$, pendant lengths $(10,1,1,10)$ and internal length
+one. At a site choose the unit-length nonconstant eigenvalue to be
+$19/20$ or $1/2$ with equal chances. These are positive rates
+$-\log(19/20),-\log(1/2)$ with their mean absorbed into the generator.
+Put $v(t)=((19/20)^t+(1/2)^t)/2$. The pooled distance is
+$-(q-1)\log v(t)$, and
+$v(12)^2<v(11)^2<v(21)v(3)$ by rational arithmetic. Thus the
+smallest pooled sum selects $ad|bc$.
+
+\begin{theorem}
+$\bar d$ is finite and additive, and every edge with nonzero generator
+has positive length. A constant rate gives Lake's distance.
+\end{theorem}
+\begin{proof}
+All node frequencies are positive by the no-jump event.
+For a parent $u$ and child $v$ the conditional transition
+$K_{uv}=D_u^{-1}F_{uv}$ has determinant
+$\exp(r\tr Q_e)>0$. The reverse transition is
+$D_v^{-1}K_{uv}^{\mathsf T}D_u$ and has positive determinant too.
+A stochastic matrix has determinant of absolute value at most one,
+by the row norm bound. Consequently
+\[
+ e^{-2d_{uv}}=\det K_{uv}\det K_{vu}\le1,
+\]
+strictly for $r>0$ and a nonzero generator.
+At any separating node $j$, conditional independence gives
+$F_{ik}=F_{ij}D_j^{-1}F_{jk}$. Determinants and cancellation give
+$d_{ik}=d_{ij}+d_{jk}$. Along a root path the probability of
+retaining state $s$ without jumps is at least
+$\exp(-r\sum_e(-Q_e(s,s)))$. Thus each node log frequency grows
+at most linearly in absolute value, and the same holds for edge
+distances by their determinant formula. Average the path sums.
+\end{proof}
+The same argument permits a sequence of generators on an edge.
+In a variant allowing the root distribution to depend on the
+class, suppose an invariant class of mass $p<1$ and positive
+composition $b$ is known. If the active process is homogeneous
+across sites with positive root frequencies, the active joint
+is $(F-p\diag b)/(1-p)$ for observed joint $F$. Our target is
+$1-p$ times its distance. In a common stationary reversible model,
+the transform $M(x)=\E e^{xR}$, $x\le0$, is strictly increasing
+because positive rates occur. For known $M$, the eigenvalues of the
+pooled conditional transition on a path of length $t$ are
+$M(t\lambda_i)$ for generator eigenvalues $\lambda_i$.
+Inversion and negative summation give $\bar d=-t\sum_i\lambda_i$
+on this scale, as in the spectral approach of~\cite{ws}.
+
+\section{A split certificate from pairs}
+Write $H_{ij}(r)$ for the conditional probability of unequal letters
+and $H_{ij}$ for its mean. Suppose each leaf frequency conditional
+on the rate is at least $\gamma>0$ almost surely. For stationary
+models one can take the smallest stationary frequency. In other
+models the bound needs separate justification.
+
+\begin{lemma}
+For each pair at a rate satisfying the frequency bound,
+\[
+ H_{ij}(r)\le W_{ij}(r):=1-e^{-2d_{ij}(r)}
+ \le 2H_{ij}(r)/\gamma .
+\]
+\end{lemma}
+\begin{proof}
+Let $x$ be the product of forward transition determinants on
+the paths from the common ancestor to the leaves. The probability
+of no jumps along either path is at least $x$, since the exit
+rate of one state is bounded by the sum of all exit rates. The
+product of the determinants in both directions is at most $x$.
+This proves the first inequality.
+
+For a conditional transition $K$ from one leaf to the other,
+sample a deterministic map with independent row images of laws
+$K_{i\cdot}$. Multilinearity gives mean determinant $\det K$.
+If the map moves $m$ states, its matrix determinant $s$ satisfies
+$1-s\le m$. Indeed $s=1$ at zero moves, $s=0$ at one move,
+and $s\ge-1$ always. Hence
+\[
+ 1-\det K\le\sum_s (1-K_{ss})\le H_{ij}(r)/\gamma ,
+\]
+where the sum indexes states. Apply this in both directions and
+use $1-xy\le(1-x)+(1-y)$ for $x,y\le1$.
+\end{proof}
+
+\begin{theorem}
+The split $ab|cd$ is forced if
+\[
+ \gamma\min\{\max(H_{ac},H_{bd}),\max(H_{ad},H_{bc})\}
+ >2(H_{ab}+H_{cd}).
+\]
+\end{theorem}
+\begin{proof}
+On $ac|bd$ the paths for $ac$ and $bd$ are each contained in
+the union of the paths for $ab$ and $cd$. This holds on the star
+too. Thus $d_{ac}(r)\le d_{ab}(r)+d_{cd}(r)$, and the same holds
+for $bd$. The function $1-\exp(-2t)$ is increasing and subadditive
+on nonnegative arguments. Apply the lemma and average to obtain
+$\gamma\max(H_{ac},H_{bd})\le2(H_{ab}+H_{cd})$.
+The other alternative gives the other bound.
+\end{proof}
+The certificate uses lower confidence limits on the left and upper
+limits on the right. An inconclusive test leaves the split undecided.
+For any fixed integrable rate law with positive mean and common
+irreducible stationary process, taking pendant lengths sufficiently
+small at fixed positive internal length makes the test succeed,
+by bounded convergence. The rate variance can be arbitrarily large.
+
+\section{Sharp distance sets}
+For a fixed leaf set consider any family of tree shapes, generators
+and root distributions as in Section 1. Take $Y$ to be the vector
+of population pair entries or full site-pattern probabilities.
+Allow every mean-one rate law on a specified set
+$S\subseteq[0,\infty)$, optionally subject to additional finitely
+many integrable moment constraints.
+
+\begin{theorem}
+For fixed tree parameters stack the chosen conditional observations,
+conditional distances, rate and any additional moment functions in
+a vector $f(r)$ of dimension $D$. Solve
+\[
+ \sum_{\ell=1}^{D+1}w_\ell f(r_\ell)=(Y,d,1,\ldots),\qquad
+ r_\ell\in S,\quad w_\ell\ge0,\quad\sum_\ell w_\ell=1
+\]
+with the trailing coordinates fixed at the prescribed moments.
+The union of feasible $d$ over the allowed tree parameters is
+exactly the set of possible $\bar d$.
+\end{theorem}
+\begin{proof}
+Every solution gives an atomic rate law. Conversely, the mean of
+an integrable random vector belongs to the convex hull of its
+range. For clarity, separation puts the mean in the closed convex
+hull. A relative interior point lies in the original hull, since
+one can surround the point by a simplex in the relative interior
+and approximate its vertices by hull points while retaining
+containment. For a relative boundary point take a supporting
+functional nonconstant on the affine hull. Its nonnegative slack
+has mean zero. Restrict to the probability-one set where the slack
+vanishes and repeat in smaller affine dimension. A singleton is
+immediate. Carathéodory's theorem then gives at most $D+1$ atoms,
+shared across all pairs, distances and moments.
+\end{proof}
+
+This set is sharp. Any rule covering every admissible parameter
+must contain each attainable distance vector at its observation.
+Additional restrictions such as absolute continuity would require
+a separate argument for the atomic converse. Retain the joint
+set, since the extrema of different coordinates need not occur
+together. A nonempty set certifies $ab|cd$ when for every member
+$d_{ab}+d_{cd}$ is strictly below both cross sums.
+
+\paragraph{Approximation on compact families.}
+Take finitely many tree shapes, compact parameter sets with
+positive root frequencies, compact rate support and continuous
+moment functions. Include prescribed moments and the mean as
+observation coordinates. The padded atom lists, weights and
+model parameters form a compact space $X$ before matching data.
+The observation and distance maps $O,G$ are continuous on $X$.
+Use max norms. With observation error at most $\eta$, choose a
+finite net such that every $x\in X$ has a representative $v$
+with errors at most $\delta$ in both $O$ and $G$. Keep every
+representative with observation discrepancy at most
+$\eta+\delta$ from the data. Return closed $\delta$-balls about
+their distance vectors.
+
+This covers the exact set. Each retained point has true observation
+discrepancy at most $2\eta+\delta$. For every $\epsilon>0$, the
+compact subset whose goals lie at least $\epsilon$ from the exact
+set has positive minimum discrepancy if nonempty. Hence the output
+converges in Hausdorff distance for compatible population data as
+both errors vanish. For generator boxes, truncated root simplices,
+rate intervals and ordinary moments one can subdivide and enclose
+both images until widths meet tolerance. Matrix exponential series
+with norm tail bounds suffice. Determinants and marginal frequencies
+are bounded away from zero by Section 1. Widen tolerances by evaluation
+errors and send these errors to zero too. The search may be expensive.
+
+For $N$ independent sites and $J$ observed indicator frequencies,
+Hoeffding's inequality and a union bound allow
+$\eta=\sqrt{\log(2J/\alpha)/(2N)}$ at confidence $1-\alpha$.
+This also applies to Section 2. Polynomial decay of $\alpha$
+gives consistency in probability.
+
+\section{Why even full patterns need not select a distance}
+Steel, Székely and Hendy~\cite[Theorem 3]{ssh} give a two-state
+obstruction with finite unknown rate mixtures. Evans and
+Warnow~\cite[Section 3]{ew} vary a rate law and divergence time
+on a fixed binary-state tree. Here the entire pattern distribution
+is shared across distinct trees on any finite alphabet.
+
+\begin{theorem}
+Fix $q\ge2$, a labelled set of at least four leaves and an integer
+$K\ge1$. Fix a smooth probability density on $(0,\infty)$ of mean
+one and finite moments through $K$, positive on an open interval.
+There is a single stationary reversible generator with every
+off-diagonal entry positive and a positive length $l_i$ for each
+leaf $i$, shared across topologies. For every $\epsilon>0$ one
+can choose a common internal length $0<t<\epsilon$ and a smooth
+rate density per unrooted binary topology so that all these trees
+give the same pattern law. The densities differ from the given one
+by less than $\epsilon$ in total variation, agree with it off a
+compact subinterval of positivity and preserve its moments through
+$K$. The corrected distances distinguish the topologies.
+\end{theorem}
+\begin{proof}
+Put $d=q-1$ and choose small $p>0$. Let $\pi_0=p$ and
+$\pi_i=(1-p)/d$ otherwise. Use the constant one and the
+functions indexed by $j=1,\ldots,d$ given by
+\[
+ f_j(0)=u=\sqrt{(1-p)/(dp)},\qquad
+ f_j(i)=\sqrt{d/(1-p)}
+ \left({\bf1}_{i=j}-\frac{1+\sqrt p}{d}\right),\quad i>0 .
+\]
+These are orthonormal in $L^2(\pi)$. Indeed the bracket matrix
+$B=I-(1+\sqrt p){\bf1}{\bf1}^{\mathsf T}/d$ has column sums
+$-\sqrt p$ and $B^{\mathsf T}B=I-(1-p){\bf1}{\bf1}^{\mathsf T}/d$.
+The row at zero cancels the mean and completes the Gram matrix.
+Away from zero absolute values are at most $v=\sqrt{d/(1-p)}$.
+Choose $p$ small enough that $u>v$ and $pu^3>v^3$.
+For any product of $m\ge3$ nonconstant factors, repetitions
+allowed, its expectation at one draw from $\pi$ is at least
+$pu^m-v^m>0$.
+
+Define $Q$ on the constant by zero and on $f_j$ by eigenvalue
+$-\lambda_j$ with distinct positive $\lambda_j$ close to one.
+At equality to one the matrix is $\mathbf{1}\pi^{\mathsf T}-I$,
+so positive off-diagonals persist by continuity. The operator is
+self-adjoint for $\pi$ and has row sums zero.
+
+Index products of a basis function per leaf by tuples $\beta$,
+with zero denoting the constant. Their expectations determine
+the pattern law by the tensor basis property. Ignore the constant
+entry, products with just one nonconstant factor, and products with
+exactly two nonconstant factors of different indices. Their
+expectations are always one, zero and zero, respectively, since
+the pair expectation at length $t$ is
+$\langle f_i,\exp(rtQ) f_j\rangle_\pi$ by reversibility.
+For each retained index let $c_\beta$ be the expectation with one
+common state at all leaves. It equals one for two equal factors
+and is strictly positive for higher products.
+
+Give leaf $i$ pendant length $l_i>0$. Set $\lambda_0=0$ and
+$u_\beta=\sum_i l_i\lambda_{\beta_i}$. These positive values
+can be made distinct, since each equality between different tuples
+defines a proper hyperplane. On the star the conditional expectation
+for $\beta$ is $c_\beta e^{-ru_\beta}$ by independence given the
+center. Write $n$ for the dimension of this retained vector.
+
+Let $\rho$ be the prescribed density. Choose a nonnegative nonzero
+smooth bump $\phi$ with compact support and a spacing $s>0$ so
+that its translates by $js$, $0\le j<n$, lie in a compact
+subinterval on which $\rho$ is positive.
+Set $h_j(r)=\phi^{(K+1)}(r-js)$. Integration by parts kills
+every moment of $h_j$ through degree $K$, including mass.
+For topology $T$ and common internal length $t\ge0$, let
+$F_T(t)$ send a signed density to the vector of integrated
+conditional expectations for retained indices. Form the matrix
+$A_T(t)$ with columns $F_T(t)h_j$. At $t=0$ every tree gives
+the star. Integration by parts gives
+\[
+ A_T(0)_{\beta j}=a_\beta(e^{-su_\beta})^j,\qquad
+ a_\beta=c_\beta u_\beta^{K+1}
+ \int \phi(r)e^{-ru_\beta}\,dr>0 .
+\]
+This scaled Vandermonde matrix is invertible.
+
+Write $y=F_T(0)\rho$, independent of topology. The conditional
+products are bounded and continuous in internal length, so dominated
+convergence gives continuity of the columns and $F_T(t)\rho$ at
+zero. For two-sided continuity extend the maps to negative
+arguments by using length zero there. For small positive $t$ set
+\[
+ x_T=A_T(t)^{-1}(y-F_T(t)\rho),\qquad
+ \rho_T=\rho+\sum_j (x_T)_j h_j .
+\]
+The coefficients tend to zero. The perturbations are bounded
+with common compact support where $\rho$ has a positive minimum.
+Thus the densities remain nonnegative, arbitrarily close to $\rho$,
+and have the required moments. Finiteness of the topology set
+permits the same $t>0$ throughout. The retained vector is exactly
+$y$ for all trees, proving equality of all pattern probabilities.
+Yet the mean rate is unchanged and the stationary edge distance
+is the length times $-\tr Q>0$. The four-point condition separates
+distinct binary topologies with positive internal edges.
+\end{proof}
+
+A mean-one Gamma baseline can have arbitrarily high variance,
+preserved for $K\ge2$. Its perturbations need not be Gamma laws.
+The law can depend on the alternative topology, while one rate
+multiplies all edges at a site. No function of the population
+pattern law can always give the corrected distances. Independent
+samples at every length also agree in distribution.
+
+\section{Formal scope}
+Lean proves the determinant join, averaging and quartet identities,
+invariant subtraction, finite transform monotonicity and inversion
+given a left inverse. It checks the rational example and the
+determinant defect and split inequalities given the conditional
+bounds. It proves finite representation in a convex hull, its
+application to integrable vectors with closed hull, sharpness,
+net errors and compact inverse stability. It proves the rare-state
+moment estimate, star factorization, translated determinant,
+continuity of the small linear adjustment and simultaneous
+matching by moment-preserving perturbations for linear observation
+maps with the displayed hypotheses. The tree probability model,
+the general nonclosed hull argument, the generator construction,
+the density calculus and the statistical interpretation are
+mathematical arguments in this paper.
+
+\begin{thebibliography}{9}
+\bibitem{lake} J. A. Lake.
+\href{https://doi.org/10.1073/pnas.91.4.1455}{Reconstructing evolutionary trees from DNA and protein sequences: paralinear distances}.
+PNAS (1994).
+\bibitem{ws} P. J. Waddell and M. A. Steel.
+\href{https://doi.org/10.1006/mpev.1997.0452}{General time-reversible distances with unequal rates across sites}.
+Molecular Phylogenetics and Evolution (1997).
+\bibitem{alr} E. S. Allman, C. Long and J. A. Rhodes.
+\href{https://doi.org/10.1137/18M1194134}{Species tree inference from genomic sequences using the log-det distance}.
+SIAM Journal on Applied Algebra and Geometry (2019).
+\bibitem{ssh} M. A. Steel, L. A. Székely and M. D. Hendy.
+\href{https://doi.org/10.1089/cmb.1994.1.153}{Reconstructing trees when sequence sites evolve at variable rates}.
+Journal of Computational Biology (1994).
+\bibitem{ew} S. N. Evans and T. Warnow.
+\href{https://doi.org/10.1109/TCBB.2004.34}{Unidentifiable divergence times in rates-across-sites models}.
+IEEE/ACM Transactions on Computational Biology and Bioinformatics (2004).
+\end{thebibliography}
+\end{document}

@@ -1,7 +1,6 @@
 import CompleteHistory.Fitch
 
-/-! This section re-proves classical binary parsimony enumeration, credited to
-Steel (1993). It is a bridge used in the new complete-history accuracy result. -/
+/-! Binary parsimony enumeration follows Steel (1993). -/
 
 namespace CompleteHistory
 open scoped BigOperators
@@ -94,7 +93,11 @@ theorem histogram_fold (t : ℝ) (T : Tree) :
     histogram t T .both = (pairFold t T).2 := by
   classical
   induction T with
-  | leaf => simp [histogram, fitchSet, fitchScore, pairFold, Fintype.sum_bool]
+  | leaf =>
+    have h (f : Obs .leaf → ℝ) : (∑ o, f o) = f true + f false := by
+      exact Fintype.sum_bool f
+    simp only [histogram, h]
+    simp [fitchSet, fitchScore, pairFold]
   | fork l r il ir =>
       rcases il with ⟨il0, il1, ilb⟩
       rcases ir with ⟨ir0, ir1, irb⟩

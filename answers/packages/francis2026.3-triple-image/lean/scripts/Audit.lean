@@ -1,0 +1,6 @@
+import TripleImage.Solution
+
+#print axioms TripleImageChallenge.candidate_from_one_seed
+#print axioms TripleImageChallenge.replay_rows_complete
+#print axioms TripleImageChallenge.forgetting_frontier_vertex
+#print axioms TripleImageChallenge.forced_visibility_arc

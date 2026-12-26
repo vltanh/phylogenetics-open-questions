@@ -61,7 +61,7 @@ theorem guard_metric :
     (∀ a : Fin 4, guardDistance a a = 0) ∧
     (∀ a b : Fin 4, a ≠ b → 0 < guardDistance a b) ∧
     (∀ a b : Fin 4, guardDistance a b = guardDistance b a) ∧
-    (∀ a b c : Fin 4, guardDistance a c ≤ guardDistance a b + guardDistance b c) := by decide
+    (∀ a b c : Fin 4, guardDistance a c ≤ guardDistance a b + guardDistance b c) := by decide +kernel
 
 /-- Complete enumeration for two profile columns with opposite adjacent gaps forbidden. -/
 theorem guard_legal_words (p : List Move) :
@@ -85,7 +85,7 @@ theorem guard_legal_words (p : List Move) :
                     | nil => cases a <;> cases b <;> cases c <;> cases d <;>
                         simp_all [consumed, allowed]
                     | cons e p => simp only [List.length_cons] at hl; omega
-  · rintro (rfl | rfl | rfl) <;> decide
+  · rintro (rfl | rfl | rfl) <;> simp [GuardLegal, consumed, allowed]
 
 /-- Exhaustive literal evaluation of every data-letter pair and side assignment. -/
 theorem guard_pair_values : ∀ a b : Fin 3, ∀ sa sb : Bool,
@@ -93,7 +93,7 @@ theorem guard_pair_values : ∀ a b : Fin 3, ∀ sa sb : Bool,
     guardPairCost a b sa sb 0 0 [.H, .D, .V] =
       guardInitial a b - (guardInitial a b - 5) * cutBit sa sb ∧
     guardPairCost a b sa sb 0 0 [.V, .D, .H] =
-      guardInitial a b - (guardInitial a b - 5) * cutBit sa sb := by decide
+      guardInitial a b - (guardInitial a b - 5) * cutBit sa sb := by decide +kernel
 
 theorem guard_path_costs (u v : E → V) (w : E → ℚ) (label : V → Fin 3)
     (x : V → Bool) :
@@ -129,9 +129,9 @@ theorem guardBest_exact (u v : E → V) (w : E → ℚ) (label : V → Fin 3)
     · rw [hc.2.1]; exact min_le_right _ _
     · rw [hc.2.2]; exact min_le_right _ _
   · by_cases h : guardBase u v w label ≤ guardBase u v w label - guardGain u v w label x
-    · refine ⟨[.D, .D], by decide, ?_⟩
+    · refine ⟨[.D, .D], by simp [GuardLegal, consumed, allowed], ?_⟩
       rw [hc.1, guardBest, min_eq_left h]
-    · refine ⟨[.H, .D, .V], by decide, ?_⟩
+    · refine ⟨[.H, .D, .V], by simp [GuardLegal, consumed, allowed], ?_⟩
       rw [hc.2.1, guardBest, min_eq_right (le_of_not_ge h)]
 
 theorem guarded_lift_baseline (u v : E → V) :

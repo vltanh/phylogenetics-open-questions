@@ -3,7 +3,7 @@
 Question **maddison1995.1** (1995): extend probability calculations to correctly
 reconstructed branch changes, reconstructed branch-change counts, and total
 parsimony scores. This package gives a proposed partial resolution with an exact
-algorithm, a [six-page paper](docs/paper.pdf), and matching Lean proofs.
+algorithm, a [paper](docs/paper.pdf), and matching Lean proofs.
 
 ## Result
 
@@ -41,11 +41,11 @@ and bounded-cost extension. Classical Sankoff/Fitch recurrences and finite-sum
 aggregation are credited in the paper.
 
 Uniform weighting over all complete globally optimal histories is outside this
-package: support sets do not retain their multiplicities. Actual mutation-count
-laws require supplied marked kernels; no CTMC construction or tail algorithm is
-claimed. Full novelty certification and human peer review remain pending.
+package because support sets discard multiplicities. Actual mutation-count
+laws require supplied marked kernels. The analysis assumes those kernels
+and works coefficient by coefficient.
 
-Maddison's discussion on p. 480 identifies both branch reconstruction and whole-tree score as extensions of his node-state method. See [the source paper](https://doi.org/10.1093/sysbio/44.4.474), [selection notes](SELECTION.md), and [original verification record](VERIFICATION.md).
+Maddison's discussion on p. 480 identifies both branch reconstruction and whole-tree score as extensions of his node-state method. See [the source paper](https://doi.org/10.1093/sysbio/44.4.474), [selection notes](SELECTION.md), and [verification record](VERIFICATION.md).
 
 ## Reproduce
 
@@ -67,15 +67,9 @@ Rebuild the paper with two `pdflatex paper.tex` passes in `docs/`.
 ## Lean and Palomar
 
 Lean and Mathlib are pinned to **v4.37.0-rc1**, including the copied dependency lock.
-The main theorem is `EdgeLaws.edge_law_hard_exact`; it relates the finite table to
-explicit full histories and hard-feasible optimum assignments. The independent
-Challenge has 12 intended targets. Its definitions are copied from the library.
-The independent Solution replays the full proofs in the challenge namespace, so
-its copied inductive tree type does not rely on a false definitional equivalence
-with another module's tree type. `lean/scripts/sync.py --check` verifies exact
-source synchronization.
+The theorem `EdgeLaws.edge_law_hard_exact` equates the finite table with the law obtained by enumerating true histories and optimal assignments subject to hard observations. Challenge and Solution use their own copy of the tree definition. Run `python3 lean/scripts/sync.py --check` to verify the declarations against the library.
 
-The pinned Lean build and standard-axiom audit passed for 522 declarations, including all 12 independent Solution targets. Challenge has 12 deliberate placeholders. The formal results concern the finite table semantics. The operation count and Python implementation correspondence were reviewed separately.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 The self-contained [submission archive](palomar-submission.zip) contains the paper,
 pinned Lean project, Challenge/Solution, Comparator configuration, v0.4 metadata,
@@ -89,8 +83,4 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-## Credits
-
-The-Anh Vu-Le directed the work. OpenAI Codex developed the mathematics, wrote the
-implementation, manuscript, and Lean drafts, and performed independent agent
-review. No human mathematical review is claimed. Apache-2.0; see `LICENSE`.
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

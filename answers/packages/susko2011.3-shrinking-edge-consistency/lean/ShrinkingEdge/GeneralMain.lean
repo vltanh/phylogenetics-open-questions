@@ -3,7 +3,7 @@ import ShrinkingEdge.Limits
 
 namespace ShrinkingEdge
 open scoped BigOperators
-open Filter
+open Filter Topology
 noncomputable section
 
 theorem wrong_gm_separation (r : ℕ) (H A B C D : StateMatrix r)
@@ -77,7 +77,6 @@ theorem stationary_shrinking_gm_consistency (r : ℕ) (π : Fin r → ℝ)
       (A n) (B n) (C n) (D n) = prefactor n * (1 - (Real.exp (-t n))^2) := by
     rw [stationary_determinant_signal r π (Y n) (A n) (B n) (C n) (D n)
       (hY n) (hstationary n), hdet n]
-    rfl
   have hy : ∀ n, Real.exp (-t n) ∈ Set.Icc (0 : ℝ) 1 := by
     intro n
     exact ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.mpr (by linarith [ht n])⟩
@@ -185,7 +184,7 @@ theorem chosen_wrong_probability_le_badFit {Ω : Type*} [Fintype Ω] [DecidableE
   intro w
   by_cases hw : wrong (fit w)
   · have hb : badFit p wrong w := ⟨fit w, hw, hfit w⟩
-    simp only [if_pos hw, if_pos hb]
+    simp [hw, hb]
   · simp only [if_neg hw]
     split_ifs <;> norm_num
 

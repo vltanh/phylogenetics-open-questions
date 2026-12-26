@@ -57,11 +57,11 @@ theorem carrier_path_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
 
 theorem carrier_swap_bc (t : CarrierTree) :
     (t.rename carrierSwapBC).displays 0 2 1 3 ↔ t.displays 0 1 2 3 := by
-  simpa [carrierSwapBC] using carrier_displays_rename carrierSwapBC t 0 1 2 3
+  simpa [carrierSwapBC, Equiv.swap_apply_def] using! carrier_displays_rename carrierSwapBC t 0 1 2 3
 
 theorem carrier_swap_ac (t : CarrierTree) :
     (t.rename carrierSwapAC).displays 2 1 0 3 ↔ t.displays 0 1 2 3 := by
-  simpa [carrierSwapAC] using carrier_displays_rename carrierSwapAC t 0 1 2 3
+  simpa [carrierSwapAC, Equiv.swap_apply_def] using! carrier_displays_rename carrierSwapAC t 0 1 2 3
 
 theorem carrier_singleton_no_inner (t : CarrierTree) (h : t.focalCount ≤ 1) :
     t.innerEdges = [] := by
@@ -141,5 +141,45 @@ theorem full_threshold_carrier_invariant (τ : ℝ)
 theorem full_threshold_of_long_edge (τ l : ℝ) (ls : List ℝ)
     (hl : l ∈ ls) (hτ : τ ≤ l) : fullThresholdWeight τ ls = 1 := by
   simp [fullThresholdWeight, show ∃ x ∈ ls, τ ≤ x from ⟨l, hl, hτ⟩]
+
+
+/-- Transfer a signed quartet margin through a coupling on resolved and unresolved outcomes. -/
+theorem coupling_margin {Ω : Type*} [Fintype Ω]
+    (p : Ω → ℝ) (a b : Ω → Fin 4) (j : Fin 4) (hp : ∀ i, 0 ≤ p i)
+    (δ ε : ℝ)
+    (hgap : δ ≤ ∑ i, p i * ((if a i = 0 then 1 else 0 : ℝ) - (if a i = j then 1 else 0)))
+    (herr : (∑ i, if a i = b i then 0 else p i) ≤ ε) :
+    δ - 2 * ε ≤ ∑ i, p i * ((if b i = 0 then 1 else 0 : ℝ) - (if b i = j then 1 else 0)) := by
+  have hb : (∑ i, p i * ((if a i = 0 then 1 else 0 : ℝ) - (if a i = j then 1 else 0))) -
+      2 * (∑ i, if a i = b i then 0 else p i) ≤
+      ∑ i, p i * ((if b i = 0 then 1 else 0 : ℝ) - (if b i = j then 1 else 0)) := by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_le_sum
+    intro i _
+    by_cases h : a i = b i
+    · simp [h]
+    · rw [if_neg h]
+      split_ifs <;> linarith [hp i]
+  linarith
+
+/-- A fraction of failed bootstrap replicates bounds the probability of losing a true split. -/
+theorem bootstrap_loss {Ω : Type*} [Fintype Ω]
+    (p f : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (hf : ∀ i, 0 ≤ f i)
+    (b η : ℝ) (hb : b < 1) (he : (∑ i, p i * f i) ≤ η) :
+    (∑ i, if 1 - f i ≤ b then p i else 0) ≤ η / (1 - b) := by
+  rw [le_div_iff₀ (sub_pos.mpr hb), Finset.sum_mul]
+  refine le_trans (Finset.sum_le_sum ?_) he
+  intro i _
+  split_ifs with h
+  · exact mul_le_mul_of_nonneg_left (by linarith) (hp i)
+  · rw [zero_mul]
+    exact mul_nonneg (hp i) (hf i)
+
+/-- Pair-distance perturbations preserve the strict four-point comparison. -/
+theorem four_point_stable (a b c d A B C D γ : ℝ) (hg : 0 < γ)
+    (hgap : a + b + 2 * γ ≤ c + d)
+    (ha : |A - a| ≤ γ/4) (hb : |B - b| ≤ γ/4)
+    (hc : |C - c| ≤ γ/4) (hd : |D - d| ≤ γ/4) : A + B < C + D := by
+  linarith [(abs_le.mp ha).2, (abs_le.mp hb).2, (abs_le.mp hc).1, (abs_le.mp hd).1]
 
 end ProjectiveCollapse

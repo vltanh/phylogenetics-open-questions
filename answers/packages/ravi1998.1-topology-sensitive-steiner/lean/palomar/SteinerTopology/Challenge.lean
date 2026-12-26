@@ -199,6 +199,23 @@ noncomputable def edgeAlgorithmCost [PseudoMetricSpace X] (p : ℕ) (ℓ : L →
     Admissible (Candidate (leaves left ∪ leaves right) p ℓ M) ℓ right B ∧
     edgeCost ℓ left right A B = r}
 
+/-- Local edge weight for arity n + 2. The leaf choice works at every arity. -/
+noncomputable def adaptiveStep (p n : ℕ) (a b : ℝ) : ℝ :=
+  if n + 2 ≤ p ∧ a ≤ (n : ℝ) then 1 + (a + b) / (n + 2)
+  else 1 + ((n : ℝ) + b) / (n + 2)
+
+noncomputable def adaptiveBound [PseudoMetricSpace X] (p : ℕ) (ℓ : L → X) : Tree L X → ℝ → ℝ → ℝ
+  | .leaf _, _, _ => 0
+  | .node x n kids, a, b =>
+    let q := adaptiveStep p n a b
+    ∑ i, (q * dist x (rootReference ℓ (kids i)) + adaptiveBound p ℓ (kids i) 1 q)
+
+noncomputable def adaptiveFactor (p : ℕ) : Tree L X → ℝ → ℝ → ℝ
+  | .leaf _, _, _ => 1
+  | .node _ n kids, a, b =>
+    let q := adaptiveStep p n a b
+    max q (Finset.univ.sup' Finset.univ_nonempty fun i => adaptiveFactor p (kids i) 1 q)
+
 end Tree
 
 /-- One step in the explicit coefficient recursion. -/
@@ -307,6 +324,86 @@ theorem edge_algorithm_ratio (p : ℕ) (hp : 2 ≤ p) (hM : MedianSpec p ℓ M)
     edgeAlgorithmCost p ℓ M left right ≤
       R * (referenceCost ℓ left + referenceCost ℓ right +
         dist (rootReference ℓ left) (rootReference ℓ right)) := by
+  sorry
+
+/-- Theorem 4.2, strict factor bound. -/
+theorem adaptiveFactor_lt_two (p : ℕ) (t : Tree L X) (a b : ℝ) (hb : b < 2) :
+    adaptiveFactor p t a b < 2 := by
+  sorry
+
+/-- Lemma 4.1, nearest representative. -/
+theorem leaf_estimate (n : ℕ) (O : X) (o y r : Fin (n + 2) → X)
+    (c : Fin (n + 2) → ℝ) (b : ℝ) (hb : 0 ≤ b) :
+    ∃ j, (∑ i, (c i + dist (r j) (y i))) + b * dist O (r j) ≤
+      ∑ i, ((1 + ((n : ℝ) + b) / (n + 2)) * dist O (o i) +
+        (c i + dist (y i) (r i) +
+          (1 + ((n : ℝ) + b) / (n + 2)) * dist (o i) (r i))) := by
+  sorry
+
+/-- Theorem 4.2, boundary potential. -/
+theorem adaptive_witness (p : ℕ) (hM : MedianSpec p ℓ M) (t : Tree L X)
+    (hu : Unique t) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ∃ z : Sample t, z.1 ∈ leaves t ∧
+      Admissible (Candidate (leaves t) p ℓ M) ℓ t z.2 ∧
+      objective ℓ t a b z ≤ adaptiveBound p ℓ t a b := by
+  sorry
+
+/-- Theorem 4.2, admissible labeling. -/
+theorem adaptive_candidate_bound (p : ℕ) (hM : MedianSpec p ℓ M) (t : Tree L X)
+    (hu : Unique t) :
+    ∃ A : Labeling t, Admissible (Candidate (leaves t) p ℓ M) ℓ t A ∧
+      cost ℓ t A ≤ adaptiveBound p ℓ t 0 0 := by
+  sorry
+
+/-- Theorem 4.2, weighted cost. -/
+theorem adaptive_algorithm_bound (p : ℕ) (hM : MedianSpec p ℓ M) (t : Tree L X)
+    (hu : Unique t) :
+    algorithmCost p ℓ M t ≤ adaptiveBound p ℓ t 0 0 := by
+  sorry
+
+/-- Theorem 4.2, rooted ratio. -/
+theorem adaptive_algorithm_ratio (p : ℕ) (hM : MedianSpec p ℓ M) (t : Tree L X)
+    (hu : Unique t) :
+    algorithmCost p ℓ M t ≤ adaptiveFactor p t 0 0 * referenceCost ℓ t := by
+  sorry
+
+/-- Corollary 4.3, edge witness. -/
+theorem adaptive_edge_candidate (p : ℕ) (hM : MedianSpec p ℓ M)
+    (left right : Tree L X) (hl : Unique left) (hr : Unique right)
+    (hdis : Disjoint (leaves left) (leaves right)) :
+    ∃ A : Labeling left, ∃ B : Labeling right,
+      Admissible (Candidate (leaves left ∪ leaves right) p ℓ M) ℓ left A ∧
+      Admissible (Candidate (leaves left ∪ leaves right) p ℓ M) ℓ right B ∧
+      edgeCost ℓ left right A B ≤
+        dist (rootReference ℓ left) (rootReference ℓ right) +
+          adaptiveBound p ℓ left 1 1 + adaptiveBound p ℓ right 1 1 := by
+  sorry
+
+/-- Corollary 4.3, weighted cost. -/
+theorem adaptive_edge_bound (p : ℕ) (hM : MedianSpec p ℓ M)
+    (left right : Tree L X) (hl : Unique left) (hr : Unique right)
+    (hdis : Disjoint (leaves left) (leaves right)) :
+    edgeAlgorithmCost p ℓ M left right ≤
+      dist (rootReference ℓ left) (rootReference ℓ right) +
+        adaptiveBound p ℓ left 1 1 + adaptiveBound p ℓ right 1 1 := by
+  sorry
+
+/-- Corollary 4.3, original edge ratio. -/
+theorem adaptive_edge_guarantee (p : ℕ) (hM : MedianSpec p ℓ M)
+    (left right : Tree L X) (hl : Unique left) (hr : Unique right)
+    (hdis : Disjoint (leaves left) (leaves right)) :
+    max 1 (max (adaptiveFactor p left 1 1) (adaptiveFactor p right 1 1)) < 2 ∧
+    edgeAlgorithmCost p ℓ M left right ≤
+      max 1 (max (adaptiveFactor p left 1 1) (adaptiveFactor p right 1 1)) *
+      (referenceCost ℓ left + referenceCost ℓ right +
+        dist (rootReference ℓ left) (rootReference ℓ right)) := by
+  sorry
+
+/-- Example in Section 5, comparison with leaf factor. -/
+theorem fan_gap (n : ℕ) (hn : 3 < n + 2) :
+    adaptiveStep 3 1 0 0 = 1 ∧
+    adaptiveStep 3 n 1 1 = 2 - 1 / ((n : ℝ) + 2) ∧
+    adaptiveStep 3 n 1 1 < 2 - 2 / (3 * ((n : ℝ) + 2)) := by
   sorry
 
 end SteinerTopologyChallenge

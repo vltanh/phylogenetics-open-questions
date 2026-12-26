@@ -30,8 +30,10 @@ theorem contract_partition_apply {V : Type u} (S Q : Partition V)
     (h : blockSetoid S ≤ blockSetoid Q) (x y : V) :
     (contractPartition S Q h).1 (blockOf S x) (blockOf S y) = Q.1 x y := by
   classical
-  change decide (Q.1 x y = true) = Q.1 x y
-  cases hxy : Q.1 x y <;> simp
+  apply Bool.eq_iff_iff.mpr
+  unfold contractPartition partitionFromSetoid
+  simp only [decide_eq_true_eq]
+  rfl
 
 variable {V : Type u} {E : Type v} (left right : E → V) (a : E → Bool)
 
@@ -58,7 +60,8 @@ theorem fiber_coarsens_equal_components (Q : PatternFiber left right a) :
     blockSetoid (generated left right a) ≤ blockSetoid Q.1 := by
   intro x y hxy
   have hr : Reach left right a x y := by
-    simpa [blockSetoid, generated] using hxy
+    change (generated left right a).1 x y = true at hxy
+    simpa [generated] using hxy
   apply reach_respects_partition Q.1 _ hr
   intro e he
   exact (congrFun Q.2 e).trans he
@@ -96,8 +99,7 @@ noncomputable def contractionEquiv : PatternFiber left right a ≃
     funext b c
     refine Quotient.inductionOn₂ b c ?_
     intro x y
-    rw [contract_partition_apply]
-    rfl
+    apply contract_partition_apply
 
 /-- The original pattern-fiber denominator is exactly the proper-partition
 count on the contracted graph; no counting-model bridge is assumed. -/

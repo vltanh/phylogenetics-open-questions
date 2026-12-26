@@ -72,9 +72,8 @@ theorem frame_orbit_sum_eq (f : Frame X → ℝ) (s t : Frame X) :
   obtain ⟨τ, hτ⟩ := frame_action_transitive s t
   calc
     (∑ σ : Equiv.Perm X, f (frameAction σ s)) =
-        ∑ σ : Equiv.Perm X, f (frameAction (σ * τ) s) := by
-      let permute : Equiv.Perm X ≃ Equiv.Perm X := Equiv.mulRight τ
-      exact (permute.sum_comp (fun σ => f (frameAction σ s))).symm
+        ∑ σ : Equiv.Perm X, f (frameAction (σ * τ) s) :=
+      (Equiv.sum_comp (Equiv.mulRight τ) (fun σ => f (frameAction σ s))).symm
     _ = ∑ σ : Equiv.Perm X, f (frameAction σ t) := by
       apply Finset.sum_congr rfl
       intro σ hσ
@@ -272,12 +271,9 @@ theorem orbit_gap [Nonempty (Frame X)] (u v : Array X)
         (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤
         2 * oscillation u * (L / (Fintype.card (Equiv.Perm X) : ℝ)) := by
       rw [havg]
-      have hscale : 0 ≤ oscillation u / (3 * (Fintype.card (Frame X) : ℝ)) :=
-        div_nonneg hR (by positivity)
-      calc
-        _ ≤ (oscillation u / (3 * (Fintype.card (Frame X) : ℝ))) * (2 * triangleSum v) :=
-          mul_le_mul_of_nonneg_left htri hscale
-        _ = _ := by ring
+      have hm := mul_le_mul_of_nonneg_left htri
+        (div_nonneg hR (show (0 : ℝ) ≤ 3 * Fintype.card (Frame X) by positivity))
+      convert hm using 1 <;> ring
     unfold orbitObjective
     apply (le_div_iff₀ hP).mpr
     have hm := mul_le_mul_of_nonneg_right hgap hP.le

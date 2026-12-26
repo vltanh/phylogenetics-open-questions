@@ -1,17 +1,22 @@
 # Exact compartmentalization under maximum parsimony
 
-Partial answer to [warnow2005.9](../../../questions/warnow2005.9.json). The [draft paper](docs/paper.pdf) gives the proofs and constructions. Its source is [paper.tex](docs/paper.tex).
+[Warnow's question](../../../questions/warnow2005.9.json) concerns compartmentalization as a divide-and-conquer strategy alongside disk covering. This [paper](docs/paper.pdf) studies both strategies for aligned maximum parsimony, using supplied groups and groups estimated from an alignment.
 
-A fixed pendant compartment has an exact one-edge metric cost table. The paper gives a necessary and sufficient condition for using an ordinary placeholder that permits several ancestral states, which holds automatically for unit-cost parsimony. A five-taxon example shows that resolving the state ties before looking at outside data can reverse the preferred quartet.
+With a fixed interior tree, keep the optimal score and **all minimizing states** at each root for unordered unit costs. This preserves every exterior score. With metric costs the paper gives a criterion for when the same construction works. Committing to one optimal state can reverse a strict quartet preference.
 
-An uncertain inside topology instead gives the lower envelope of its individual topology profiles. The paper characterizes exact set-valued placeholders by a covering condition and gives a two-site counterexample. A fully observed construction with six leaves and three binary sites per block shows that an explicit list of individually contracted legal topologies can require all \(3^k\) entries. The construction itself factors by block.
+If a compartment can choose its topology jointly with the exterior, that choice couples the sites. A cover by products of allowed state sets characterizes exact ordinary terminals under unit costs. A binary example with $6k$ leaves and $3k$ sites requires $3^k$ terms in any exact minimum of sums of per-site costs, even with arbitrary real entries. Its best single sum has worst error $k/3$. The same example has an exact linear-time evaluation formula by blocks.
 
-The results concern exact parsimony scores conditional on specified monophyletic groups. Choosing the groups, quantifying biological inference error, and practical comparison with disk covering are still open in this draft.
+The [controlled comparison](checks/experiment.py) supplies balanced group trees and estimates their backbone quartet. It compares full scoring, exact contraction, singleton coding and a separator-component disk covering strategy. The experiment distinguishes selection of a full optimum from recovery of the generating split. An explicit example shows that unanimous overlapping subproblems can select a strictly suboptimal split. The [full-tree experiment](checks/backbone.py) starts from the alignment alone, fits group trees by average linkage and compares the methods on all unrooted binary backbones of those groups. Its [trial records](checks/backbone.json) separate splits imposed by the fitted groups from those chosen by backbone optimization. Performance on biological data and recursive disk covering remain open.
 
-## Checks and sources
+## Verification
 
-Run `python checks/verify.py` for the independent finite checks. The source audit uses Warnow's original §1.8 and Mishler's detailed description of the hypothetical-ancestor and constrained-topology variants. Maddison, Donoghue and Maddison's global parsimony result, p. 93 and Appendix 3, predates the fixed unit-cost equivalence. The paper also cites the earlier simulation and 18S plant study.
+~~~sh
+python3 -B checks/verify.py
+python3 -B checks/experiment.py
+python3 -B checks/backbone.py
+python3 -B checks/package.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+~~~
 
-The Lean project uses `leanprover/lean4:v4.37.0-rc1` and Mathlib at `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Its ten unfinished theorem bodies are explicit. The mathematical examples and claims are drafted over finite state spaces, exact messages and represented rooted topologies. `palomar-source.zip` carries a pinned standalone Lean source project. Lean and Comparator compilation were deferred. `palomar-source.sha256` records the source archive digest.
-
-Warnow posed the question. Mishler proposed the biological method. See the paper for earlier mathematical and empirical credit. Research was directed by The-Anh Vu-Le, with mathematical, computational and formalization work by OpenAI Codex.
+The [standalone archive](palomar-source.zip) contains the Lean sources and toolchain pins. The [proof map](docs/FORMALIZATION.md) links the [TeX](docs/paper.tex) and [Lean statements](lean/CompartmentProfiles/Statements.lean). See the [simulation results](checks/results.json), [Comparator specification](lean/palomar/CompartmentProfiles/comparator.json) and [formalization metadata](lean/palomar/CompartmentProfiles/formalization.yaml).

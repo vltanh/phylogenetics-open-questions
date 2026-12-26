@@ -110,7 +110,7 @@ theorem expectation_single_bound [DecidableEq A] (P : Law A) (a : A)
 
 theorem transported_mono {p x y : ℝ} (hp : p ≤ 1) (h : x ≤ y) :
     transported p x ≤ transported p y := by
-  exact add_le_add_left (mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hp)) p
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hp))
 
 theorem transported_unit {p x : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
@@ -161,7 +161,8 @@ theorem transport_exclusion (K : Kernel A) (P : A → Law (Finset A)) (s : A)
 
 theorem singleton_probability (P : Law (Finset A)) (s : A) :
     probability P (fun S => S = {s}) = 1 - failure P s := by
-  simpa [failure, failureIndicator, probability] using
+  change probability P (fun S => S = {s}) = 1 - probability P (fun S => S ≠ {s})
+  simpa only [ne_eq, not_not] using
     probability_compl P (fun S => S ≠ {s})
 
 theorem accuracy_nonneg (P : Law (Finset A)) (s : A) : 0 ≤ accuracy P s := by

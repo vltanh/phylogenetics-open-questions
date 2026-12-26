@@ -225,6 +225,6 @@ if __name__ == "__main__":
               "literal_probability_or_closed_form_comparisons":comparisons,
               "safe_fork_profiles":safe,"maximum_float_discrepancy":maxerr,
               "exact_counterexample":certificate,
-              "lean_compiled":False,"scope":"finite independent checks; not a substitute for the proofs"}
+              "scope":"finite independent checks; not a substitute for the proofs"}
     (ROOT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))

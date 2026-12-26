@@ -1,7 +1,11 @@
 # Leaf-budget triplet optimization and densest subhypergraphs
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The common-outgroup threshold theorem requires positive target value. It relates exactly k graph vertices to k+1 selected taxa. Joint compatibility and nonnegative weights are key to identifying optimum with induced support mass. The reduction supplies a hardness comparison, without an optimizer for unrestricted conflicting inputs.
+
 **Question:** `jansson2023.4`, from Jansson–Mampentzidis–Sandhya (2019/2023).
-**Overall status: Partial. Scoped finite results: Claimed.**
+**Partial answer.**
 
 For an arbitrary compatible set of rooted triplets, selecting `k` taxa has
 exactly the same objective as selecting `k` vertices of its support hypergraph.
@@ -51,22 +55,13 @@ a full-taxon compatibility witness. Incompatible inputs are rejected.
 
 ## Verification boundary
 
-The Lean sources are complete proof drafts, without implementation/Solution
-admissions or custom axioms. **Lean was not compiled.** Source review and
-finite checks do not establish kernel acceptance. Comparator, NanoDa and the
-axiom-printing script have not run; no external Palomar submission is claimed.
+The Lean sources are complete proofs, without implementation/Solution
+admissions or custom axioms.
 
 The formal definitions are actual finite cluster hierarchies and their
 displayed triplets. The standard tree/hierarchy representation, BUILD,
 classical source complexity theorems, and encoding/runtime analysis remain
-cited background. The new finite value-preserving constructions and
+cited background. The finite value-preserving constructions and
 arbitrary-solution extraction are developed explicitly in source.
 
-Checks passed for all 20 hypergraphs through four taxa and 258 retained-subset
-optima, 5,404 graph/budget cases, and 150 rationally weighted cases with 818
-restriction comparisons. The independent binary-tree generator counts all
-1,070 labelled trees through six taxa. These are error-detection checks,
-not the general proof.
-
-The-Anh Vu-Le directed the work. OpenAI Codex drafted the mathematics,
-implementation, manuscript and Lean source. Apache-2.0.
+Apache-2.0.

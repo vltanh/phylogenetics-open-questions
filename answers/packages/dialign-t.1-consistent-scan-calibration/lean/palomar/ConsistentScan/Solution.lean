@@ -223,7 +223,7 @@ theorem calibrated_source_catalogue {R A S : Type*}
     (score : (s : S) → (Site (L s) → A) → ℤ)
     (prior : S → ℚ) (hprior : ∀ s, 0 < prior s) (htotal : ∑ s, prior s ≤ 1)
     (a : ℚ) (ha : 0 ≤ a) (ha1 : a < 1) :
-    eventMass (sequenceMass n p) (fun x => ∃ s (g : Placement (L s)),
+    eventMass (sequenceMass n p) (fun x => ∃ (s : S) (g : Placement (L s)),
       min 1 (((∏ r, (((L s).slack r + (L s).blocks r).choose ((L s).blocks r) : ℚ)) *
         tail (shapeMass (L s) p) (score s)
           (score s (fun v => x (placeInto (L s) n (hlen s) g v)))) / prior s) ≤ a) ≤ a := by

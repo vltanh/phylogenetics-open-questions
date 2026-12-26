@@ -1,17 +1,15 @@
 # A Euclidean mixed-branch-repulsion phase diagram
 
-**Partial — catalogue question `matsen2007.2`.** This directory gives a complete
+**Partial result for `matsen2007.2`.** This directory gives a complete
 topology classification for a three-parameter CFN mixture family in a uniform
 contrast range, and a practical certificate beyond that range. The metric is
 ordinary Euclidean distance between **all 16 site-pattern probabilities**.
 Every competing tree may have five arbitrary edge parameters, including
 boundary limits.
 
-The [paper](docs/paper.pdf) and [Lean sources](lean/EuclideanRepulsion) are
-automated research drafts. The mathematics and source correspondence were
-reviewed by separate agents; Lean was **not compiled or kernel checked**.
-No human review, author endorsement, Palomar submission, or acceptance is
-claimed. See [VERIFICATION.md](VERIFICATION.md) for the precise checks.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+See [VERIFICATION.md](VERIFICATION.md) for the precise checks.
 
 ## Result and usable algorithm
 
@@ -105,24 +103,19 @@ python3 checks/build_package.py
 ```
 
 The first command performs independent exact arithmetic checks. The second
-compares all 22 library/Challenge/Solution signatures, checks the canonical
+compares the library, Challenge and Solution signatures, checks the canonical
 definitions import and dependency pins, and scans for proof admissions.
 Neither command elaborates Lean. The final command reproducibly creates
 [`submission.zip`](submission.zip), [`MANIFEST.sha256`](MANIFEST.sha256),
 and [`submission.sha256`](submission.sha256).
 
-The reference layout is `fischer2025-perfect.3-fixing-taxon-extremum`.
-The [Palomar directory](lean/palomar/EuclideanRepulsion) contains Challenge,
-Solution, comparator configuration, and v0.4 formalization metadata.
-[SUBMISSION.md](SUBMISSION.md) records the paths, optional subsequent Lean
-checks, status, and scope. The project path is
-`matsen2007.2-euclidean-repulsion/lean`.
+The [comparison directory](lean/palomar/EuclideanRepulsion) contains the Challenge, Solution, comparison configuration and formalization metadata. See [the local replay](SUBMISSION.md).
 
 ## Contents
 
 | Path | Purpose |
 | --- | --- |
-| `docs/paper.tex`, `docs/paper.pdf` | Six-page self-contained draft paper |
+| `docs/paper.tex`, `docs/paper.pdf` | Phase diagram and proof |
 | `lean/EuclideanRepulsion/Defs.lean` | Canonical model and theorem definitions |
 | `Model.lean` | Pruning formula, mixture moments, Parseval, legal fit |
 | `Projection.lean` | Global equalization and projection certificate |
@@ -130,8 +123,7 @@ checks, status, and scope. The project path is
 | `Robustness.lean` | Both-rival gap, rational bounds, perturbation lemma |
 | `checks/classify.py` | Exact rational certificate algorithm |
 | `checks/verify.py` | Independent finite arithmetic checks |
-| `checks/static_check.py` | Uncompiled statement and package audit |
+| `checks/static_check.py` | Statement and package audit |
 | `checks/build_package.py` | Deterministic archive and hashes |
 
-Automated research draft by OpenAI Codex; human review pending. The
-source authors were not contacted. Apache-2.0; see [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).

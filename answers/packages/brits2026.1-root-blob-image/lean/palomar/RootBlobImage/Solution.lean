@@ -162,4 +162,22 @@ theorem jc_path_lift {ι : Type*} [Fintype ι]
       (pathAmplifier (jc q) weight length bound) = jc q := by
   exact RootBlobImage.jc_path_lift weight length bound hw hs hlen hbound hq0 hq1
 
+theorem k3_rate_image_iff (a : Channel) :
+    (∃ b : Blob, SemiValid b ∧ K3Edges b ∧ effective b = a) ↔ Strict a := by
+  exact RootBlobImage.k3_rate_image_iff a
+
+theorem jc_marginal {ι : Type*} [Fintype ι] (weight q : ι → ℝ)
+    (hs : Finset.univ.sum weight = 1) (g : Fin 4 → Fin 4 → ℝ) :
+    ∑ i, weight i * jcResponse (q i) g = jcResponse (∑ i, weight i * q i) g := by
+  exact RootBlobImage.jc_marginal weight q hs g
+
+theorem jc_glue {ι : Type*} [Fintype ι]
+    (weight : ι → ℝ) (length : ι → ℕ) (bound : ℕ)
+    (hw : ∀ i, 0 < weight i) (hs : Finset.univ.sum weight = 1)
+    (hlen : ∀ i, 1 ≤ length i) (hbound : ∀ i, length i ≤ bound)
+    {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (g : Fin 4 → Fin 4 → ℝ) :
+    ∑ i, weight i * jcResponse ((pathAmplifier (jc q) weight length bound).x *
+      pathTime (jc q) bound ^ length i) g = jcResponse q g := by
+  exact RootBlobImage.jc_glue weight length bound hw hs hlen hbound hq0 hq1 g
+
 end RootBlobImageChallenge

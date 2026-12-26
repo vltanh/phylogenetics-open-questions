@@ -32,7 +32,8 @@ theorem evaluate_hasDerivAt (v : Packet S) (f f' : S → ℝ → ℝ) (t : ℝ)
   induction v with
   | nil => simpa using hasDerivAt_const t (0 : ℝ)
   | cons x v ih =>
-    simpa only [evaluate_cons] using
+    simp only [evaluate_cons]
+    exact
       ((hf x (by simp)).const_mul x.2).add
         (ih (fun z hz => hf z (by simp [hz])))
 
@@ -48,9 +49,10 @@ theorem evolve_hasDerivAt (P : Transition G) (v : Packet S) {t : ℝ}
 theorem evolve_continuous_zero (P : Transition G) (v : Packet S) (y : S) :
     ContinuousWithinAt (fun t => evolve P v t y) (Ici 0) 0 := by
   induction v with
-  | nil => simpa [evolve] using continuousWithinAt_const (c := (0 : ℝ))
+  | nil => simp only [evolve, evaluate_nil]; exact continuousWithinAt_const
   | cons x v ih =>
-    simpa only [evolve, evaluate_cons] using
+    simp only [evolve, evaluate_cons] at ih ⊢
+    exact
       ((P.continuous_zero x.1 y).const_mul x.2).add ih
 
 theorem evolve_contDiffOn (P : Transition G) (v : Packet S) (y : S) (n : ℕ) :
@@ -61,7 +63,7 @@ theorem evolve_contDiffOn (P : Transition G) (v : Packet S) (y : S) (n : ℕ) :
     intro t ht
     exact (evolve_hasDerivAt P v ht y).continuousAt.continuousWithinAt
   | succ n ih =>
-    rw [show ((n + 1 : ℕ) : ℕ∞ω) = (n : ℕ∞ω) + 1 by simp,
+    rw [Nat.cast_succ,
       contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi]
     refine ⟨fun t ht => (evolve_hasDerivAt P v ht y).differentiableAt.differentiableWithinAt,
       ?_, ?_⟩
@@ -79,7 +81,7 @@ theorem evolve_iteratedDeriv (P : Transition G) (v : Packet S) (y : S) (k : ℕ)
     rw [iteratedDeriv_succ]
     have heq : (fun u => iteratedDeriv k (fun w => evolve P v w y) u)
         =ᶠ[𝓝 t] (fun u => evolve P (powers G.row v k) u y) := by
-      filter_upwards [isOpen_Ioi.mem_nhds ht] with u hu
+      filter_upwards [isOpen_Ioi.mem_nhds (show t ∈ Ioi (0 : ℝ) from ht)] with u hu
       exact ih hu
     rw [heq.deriv_eq]
     simpa [powers] using (evolve_hasDerivAt P (powers G.row v k) ht y).deriv
@@ -127,8 +129,8 @@ theorem evolve_chapman (P : Transition G) (v : Packet S) {t s : ℝ}
           ∑' z, evaluate v (fun w => P.p t w z) * P.p s z y
         = (∑' z, x.2 * (P.p t x.1 z * P.p s z y)) +
           ∑' z, evaluate v (fun w => P.p t w z) * P.p s z y := by rw [tsum_mul_left]
-      _ = ∑' z, x.2 * (P.p t x.1 z * P.p s z y) +
-          evaluate v (fun w => P.p t w z) * P.p s z y :=
+      _ = ∑' z, (x.2 * (P.p t x.1 z * P.p s z y) +
+          evaluate v (fun w => P.p t w z) * P.p s z y) :=
         (Summable.tsum_add ((transition_product_summable P ht hs x.1 y).mul_left x.2)
           (packet_transition_summable P v ht hs y)).symm
       _ = _ := by apply tsum_congr; intro z; ring

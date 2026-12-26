@@ -146,14 +146,81 @@ def edge_cases_and_counterexamples():
     assert je.posterior(p,k,[])==p
 
 
+def labelled_tests():
+    with (ROOT/'checks/labelled.json').open() as f:
+        data = json.load(f, parse_float=F, object_pairs_hook=je.unique)
+    east = je.place(data)
+    assert east == {'placement': 'east', 'matches_in_training': 3,
+                    'weights': {'east': '7/8', 'west': '1/8'},
+                    'p_values': {'east': '1', 'west': '1/4'},
+                    'prediction_set': ['east']}
+    for row in data['training'][3:]:
+        assert je.place(dict(data, query=row['summary']))['placement'] == 'west'
+    unseen = je.place(dict(data, query={'b': [0, None], 'a': [7, F(1,10)]}))
+    assert unseen['matches_in_training'] == 0
+    assert unseen['prediction_set'] == ['east', 'west']
+    assert set(unseen['p_values'].values()) == {'1'}
+    shifted = je.place(dict(data, offsets={'west': 5, 'east': 1}))
+    assert shifted['placement'] == 'west'
+    for invalid in [dict(count_width=0), dict(distance_width='0'), dict(error=True),
+                    dict(query={'a': [5, 1]}), dict(offsets={'east': 1}),
+                    dict(query={'a': [0, 0], 'b': [0, None]}),
+                    dict(query={'a': [True, 'saturated'], 'b': [0, None]}),
+                    dict(query={'b': [0, None], 'a': [2, -1]})]:
+        try:
+            je.place(dict(data, **invalid))
+        except (ValueError, TypeError):
+            continue
+        raise AssertionError(invalid)
+    try:
+        json.loads('{"x":1,"x":2}', object_pairs_hook=je.unique)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('accepted duplicate')
+    assert je.seed_sufficient_likelihood('1/2', '1/2', 2, (0, 2), 2, 2, 1) == 0
+    assert je.seed_sufficient_likelihood(1, 1, 2, (2,), 3, 3, 6) == 1
+    _, rows = je.seed_experiment(je.witness()['model'], 2, accepted=iter([0, 1]))
+    assert all(row[0] == row[1] for row in rows.values())
+
+
+def ranks():
+    checks = 0
+    for values in [(1, 1, 1), (F(1,2), 2, F(3,2)), (1, 7, 4)]:
+        offsets = {e: F(v) for e, v in zip('abc', values)}
+        for hist in product(range(8), repeat=3):
+            labels = [e for e, v in zip('abc', hist) for _ in range(v)]
+            n = len(labels)
+            if not n:
+                continue
+            # Refit from scratch at each omitted position in the augmented class.
+            scores = []
+            for i, e in enumerate(labels):
+                neighbours = labels[:i] + labels[i+1:]
+                scores.append((neighbours.count(e)+offsets[e])/(n-1+sum(values)))
+            p = {}
+            for e in set(labels):
+                train = labels.copy()
+                train.remove(e)
+                out = je.prediction({g: train.count(g) for g in offsets}, offsets, F(1,4))
+                assert sum(map(F, out['weights'].values())) == 1
+                p[e] = F(out['p_values'][e])
+                assert p[e] == F(sum(t <= scores[labels.index(e)] for t in scores), n)
+                assert (e in out['prediction_set']) == (p[e] > F(1,4))
+            for delta in set(p.values()) | {F(0), F(1,4)}:
+                assert sum(p[e] <= delta for e in labels) <= delta * n
+            checks += 1
+    COUNTS['augmented_histograms'] = checks
+
+
 def main():
+    labelled_tests()
+    ranks()
     randomized_full_tests()
     filtered_seed_tests()
     edge_cases_and_counterexamples()
     out={'status':'passed','checks':COUNTS,'witness':je.witness(),
-         'scope':'exact rational finite conditional observation models',
-         'not_performed':['Lean compilation','kernel verification','Comparator',
-                          'NanoDa','real App-SpaM biological benchmarking']}
+         'scope':'exact categorical laws, paired query summaries and ranks'}
     (ROOT/'checks/results.json').write_text(json.dumps(out,indent=2)+'\n')
     print(json.dumps(out,indent=2))
 

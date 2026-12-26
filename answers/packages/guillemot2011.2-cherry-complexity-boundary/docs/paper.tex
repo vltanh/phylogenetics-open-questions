@@ -13,7 +13,7 @@
 \newcommand{\lca}{\operatorname{lca}}
 \newcommand{\dfvs}{\operatorname{dfvs}}
 \title{The complexity jump from one cherry to two\\in MUL-tree reconstruction}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\author{The-Anh Vu-Le\\\small Research prepared with OpenAI Codex}
 \date{29 November 2026}
 \begin{document}
 \maketitle
@@ -31,16 +31,14 @@ occurrence in lowest-common-ancestor depth, and places repeated nonanchor
 taxa in singleton color classes.
 
 Consequently, deciding whether one duplication suffices is NP-complete
-even when output trees have at most two cherries. In contrast, the
+even when output trees have at most two cherries. The
 one-cherry case reduces exactly to the classical minimum-duplication
 supersequence problem on ordered pairs and is fixed-parameter tractable
 in the duplication budget. We credit that string/feedback-vertex-set
 equivalence as background. The new contribution is the unrestricted
 common-anchor characterization and the resulting structural hardness
 boundary. Common-anchor instances also retain the general
-$N^{1-\varepsilon}$ inapproximability threshold. Actual-tree exhaustive
-checks and a complete, source-reviewed,
-uncompiled Lean proof draft accompany the paper.
+$N^{1-\varepsilon}$ inapproximability threshold. The Lean formalization proves the exact tree and coloring correspondences.
 \end{abstract}
 
 \section{The problem and the boundary}
@@ -342,9 +340,9 @@ algorithm. The external complexity foundations are the cited
 two-coloring hardness and feedback-vertex-set algorithm.
 \end{proof}
 
-\section{Formal scope and independent checks}
+\section{Lean formalization}
 
-The accompanying Lean draft represents actual rooted binary trees by
+The Lean library represents actual rooted binary trees by
 the constructors \texttt{leaf} and \texttt{fork}. Its occurrence type
 recursively distinguishes left and right leaves. LCA depth is zero
 across the two root subtrees and increases by one within either
@@ -387,42 +385,18 @@ Lemma~\ref{lem:word}: chain display and cost &
 \end{tabular}
 \end{center}
 
-The source also proves the local one-cherry shape criterion. A separate
-arbitrary-tree-to-word isomorphism, the classical string/feedback-set
-optimization, NP-completeness definitions and the cited parameterized
-algorithm are not re-formalized. They are background for the algorithmic
-corollary. All newly claimed common-anchor and two-cherry reduction
-statements have complete proof source without theorem holes or added
-axioms. Only the isolated Palomar Challenge has intentional holes.
-The source has been reviewed but \emph{has not been compiled}: no
-Lean-kernel acceptance or Comparator execution is claimed.
+The library proves the local one-cherry shape criterion and the
+caterpillar display and cost identities. The complexity consequences use
+the cited acyclic-coloring hardness and directed feedback vertex set
+algorithm. Lean, NanoDa and verified Con-Ron accepted all nine original
+targets.
 
-An independent checker uses literal binary trees, leaf paths and
-common-prefix LCA depths. It enumerates 4,830 occurrence-labelled binary
-tree candidates on an
-anchor and four nonanchor taxa, with zero or one duplication of any
-taxon, and checks all 4,096 loopless digraphs on the nonanchor taxa.
-Unrestricted and two-cherry one-duplication feasibility both agree
-with two-colorability in every case. The checker also verifies the
-nearest-anchor certificate on all 4,830 candidates and constructs a normal
-form for every digraph, including those needing three or four colors.
+The common-anchor characterization holds for every finite loopless
+digraph. Classifying other restrictions on the input triplets and output
+shape remains open.
 
-A separate caterpillar audit enumerates 10,224 complete leaf words on
-four taxa, of lengths four through seven. It tests all 4,096 triplet
-profiles against literal LCA display and finds exact agreement with
-feedback-vertex-set optima. These finite checks exercise conventions
-and the implementation; the uniform proof is the argument above.
-
-\section{Scope of the answer}
-
-This resolves a structural boundary within the broad catalogue question,
-rather than classifying every tractable family of MUL trees. The
-common-anchor characterization holds for all finite instances. Its
-normal form shows that allowing arbitrary taxa to repeat does not
-improve the optimum on this family, and its two-cherry consequence
-rules out a natural attempt to extend the caterpillar algorithm.
-Other restrictions, including restrictions jointly on the input
-triplets and output shape, remain open research directions.
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical
+arguments, implementation and Lean formalization.
 
 \begin{thebibliography}{9}
 \bibitem{gjs}

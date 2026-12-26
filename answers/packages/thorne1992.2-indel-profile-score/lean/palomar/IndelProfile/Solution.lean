@@ -114,6 +114,175 @@ def conditionalLikelihood (k : ℕ) (C : ℝ) (z : ℝ × ℝ) : ℝ :=
 def conditionalCurve (rho b z : ℝ) : ℝ × ℝ :=
   (rho + z, b + correctionB rho b * z)
 
+/-- A finite mixture of latent homology and substitution choices.
+Weight is the probability before observing residues. Gain is their
+likelihood ratio against independent pooled letters. -/
+structure Histories (ι : Type*) [Fintype ι] where
+  weight : ι → ℝ
+  gain : ι → ℝ
+  hits : ι → ℕ
+  nonneg : ∀ i, 0 ≤ weight i
+  mass : ∑ i, weight i ≤ 1
+  gain_nonneg : ∀ i, 0 ≤ gain i
+  gain_bound : ∀ i, gain i ≤ (32/15 : ℝ) ^ hits i
+
+def pooledValue {ι : Type*} [Fintype ι] (H : Histories ι) : ℝ :=
+  ∑ i, H.weight i * H.gain i
+
+def shiftedValue {ι : Type*} [Fintype ι] (H : Histories ι) (k : ℕ) (h : ℝ) : ℝ :=
+  (h ^ 30 * (16 - 15*h)^2)^k *
+    ∑ i, H.weight i * H.gain i * (1 / h)^H.hits i
+
+/-- Contribution from singleton fragments with no indel event. -/
+def singletonContribution (k : ℕ) : ℝ :=
+  (1 / 17) * ((16/17)^16 * (99/100)^16 * (9/5)^14 * (1/4)^2)^k *
+    Real.exp (-((16*(k : ℝ) + (16*k+1)*(16/17)) / 1000))
+
+/-- Latent identity and within-group draws on compatible histories.
+Here all observed descendant letters are purines and the pooled
+frequencies of A and G are each 15/32. -/
+structure F84Counts (ι : Type*) [Fintype ι] where
+  weight : ι → ℝ
+  copies : ι → ℕ
+  groups : ι → ℕ
+  nonneg : ∀ i, 0 ≤ weight i
+  mass : ∑ i, weight i ≤ 1
+
+def F84Counts.history {ι : Type*} [Fintype ι] (F : F84Counts ι) : Histories ι where
+  weight := F.weight
+  gain i := (32/15)^F.copies i * (16/15)^F.groups i
+  hits i := F.copies i + F.groups i
+  nonneg := F.nonneg
+  mass := F.mass
+  gain_nonneg _ := by positivity
+  gain_bound i := by
+    rw [pow_add]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) (by norm_num) _) (by positivity)
+
+/-- Likelihood relative to independent pooled letters for both words.
+The scalar h multiplies the pooled mass of each purine. -/
+def countValue {ι : Type*} [Fintype ι] (F : F84Counts ι) (k : ℕ) (h : ℝ) : ℝ :=
+  (h^30 * (16-15*h)^2)^k * ∑ i, F.weight i *
+    ((32/15)/h)^F.copies i * ((16/15)/h)^F.groups i
+
+def noChangeTerm (k : ℕ) (rho r time g w : ℝ) : ℝ :=
+  (1-rho) * rho^(16*k) * (1-r)^(16*k) *
+    Real.exp (-((16*(k : ℝ) + (16*k + 1)*rho)*time)) *
+    ((1-g) + g*(1-w)*(16/15) + g*w*(32/15))^(14*k) * (1-g)^(2*k)
+
+def fragmentRatio (k : ℕ) (r : ℝ) : ℝ :=
+  (32*k*(1-r) - 4*r + Real.sqrt ((32*k*(1-r))^2 + 16*r)) /
+    (2*(32*k+2)*(1-r))
+
+/-- The first summand indexes matching sites of the unshifted word pair.
+The second indexes its pyrimidine to purine mismatches. -/
+abbrev Sites (k : ℕ) := Fin (14*k) ⊕ Fin (2*k)
+
+structure RatePoint where
+  rho : ℝ
+  r : ℝ
+  time : ℝ
+  g : ℝ
+  w : ℝ
+  ratio : rho ∈ Ioo 0 1
+  cont : r ∈ Ioo 0 1
+  positive : 0 < time
+  general : g ∈ Ioo 0 1
+  within : w ∈ Ioo 0 1
+
+def examplePoint : RatePoint where
+  rho := 16/17
+  r := 1/100
+  time := 1/1000
+  g := 3/4
+  w := 15/16
+  ratio := by norm_num
+  cont := by norm_num
+  positive := by norm_num
+  general := by norm_num
+  within := by norm_num
+
+inductive Column where
+  | inserted
+  | cross
+  | transition
+  | identity
+
+/-- Relative density of a general redraw or a new residue. -/
+def independentPart (t : RatePoint) : Column → ℝ
+  | .inserted => 1
+  | _ => 1-t.g
+
+/-- Coefficient of the inverse purine frequency. Given a within-group
+redraw, either purine has conditional probability one half. -/
+def informativePart (t : RatePoint) : Column → ℝ
+  | .identity => t.g*(1-t.w)/2 + t.g*t.w
+  | .transition => t.g*(1-t.w)/2
+  | _ => 0
+
+def singletonMass (k : ℕ) (t : RatePoint) : ℝ :=
+  (1-t.rho) * t.rho^(16*k) * (1-t.r)^(16*k) *
+    Real.exp (-((16*(k : ℝ) + (16*k + 1)*t.rho)*t.time))
+
+/-- A distribution of indel outcomes before sampling letters. The
+distinguished outcome consists of singleton fragments and no indels. -/
+structure Pairings (ι : Type*) [Fintype ι] (k : ℕ) (t : RatePoint) where
+  weight : ι → ℝ
+  kind : ι → Sites k → Column
+  nonneg : ∀ i, 0 ≤ weight i
+  mass : ∑ i, weight i ≤ 1
+  single : ι
+  probability : weight single = singletonMass k t
+  matching : ∀ j, kind single (.inl j) = .identity
+  crossing : ∀ j, kind single (.inr j) = .cross
+
+def siteValue {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) (h : ℝ) : ℝ :=
+  (h^30 * (16-15*h)^2)^k * ∑ i, A.weight i *
+    ∏ j, (informativePart t (A.kind i j) * ((32/15)/h) + independentPart t (A.kind i j))
+
+def termWeight {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) (i : ι) (s : Finset (Sites k)) : ℝ :=
+  A.weight i * (∏ j ∈ s, informativePart t (A.kind i j)) *
+    ∏ j ∈ Finset.univ \ s, independentPart t (A.kind i j)
+
+theorem column_bounds (t : RatePoint) (c : Column) :
+    0 ≤ informativePart t c ∧ 0 ≤ independentPart t c ∧
+    informativePart t c + independentPart t c ≤ 1 := by
+  obtain ⟨hg, hg'⟩ := t.general
+  obtain ⟨hw, hw'⟩ := t.within
+  have hi := mul_nonneg hg.le (sub_nonneg.mpr hw'.le)
+  have hj := mul_nonneg hg.le hw.le
+  cases c <;> simp only [informativePart, independentPart] <;>
+    refine ⟨?_, ?_, ?_⟩
+  all_goals linarith
+
+theorem term_nonneg {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) (i : ι) (s : Finset (Sites k)) : 0 ≤ termWeight A i s := by
+  apply mul_nonneg
+  · exact mul_nonneg (A.nonneg i) (Finset.prod_nonneg fun j _ => (column_bounds t _).1)
+  · exact Finset.prod_nonneg fun j _ => (column_bounds t _).2.1
+
+theorem term_mass {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) :
+    ∑ x : ι × Finset (Sites k), termWeight A x.1 x.2 ≤ 1 := by
+  rw [Fintype.sum_prod_type]
+  refine le_trans (Finset.sum_le_sum ?_) A.mass
+  intro i _
+  simp only [termWeight, mul_assoc, ← Finset.mul_sum]
+  rw [← Finset.powerset_univ, ← Finset.prod_add]
+  apply mul_le_of_le_one_right (A.nonneg i)
+  exact Finset.prod_le_one₀ (fun j _ => add_nonneg (column_bounds t _).1
+    (column_bounds t _).2.1) (fun j _ => (column_bounds t _).2.2)
+
+def siteCounts {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) : F84Counts (ι × Finset (Sites k)) where
+  weight x := termWeight A x.1 x.2
+  copies x := x.2.card
+  groups _ := 0
+  nonneg x := term_nonneg A x.1 x.2
+  mass := term_mass A
+
 open Filter Set
 open scoped Topology
 
@@ -134,7 +303,7 @@ theorem kernel_homogeneous {α : Type*} (R : α → α → ℝ) (x y : List α)
       induction y with
       | nil =>
           simp only [kernel, List.length_nil, List.length_cons, add_zero]
-          rw [ihx [], pow_succ]
+          rw [ihx [], List.length_nil, add_zero, pow_succ]
           ring
       | cons y ys ihy =>
           simp only [kernel, List.length_cons]
@@ -189,7 +358,7 @@ theorem scalePolynomial_derivative (N : ℕ) (rho b H : ℝ) :
   have hq := ((hasDerivAt_const (1 : ℝ) 1).sub
     (hs.const_mul (2 * b))).sub ((hs.pow 2).const_mul (diagonal rho b))
   convert (hp.const_mul H).mul hq using 1 <;>
-    simp [scalePolynomial, diagonal] <;> ring
+    (try funext z) <;> simp [scalePolynomial, diagonal] <;> ring
 
 /-- Exact scalar stationarity criterion; H can be any nonzero word likelihood factor. -/
 theorem scale_stationary_iff (N : ℕ) (rho b H : ℝ) (hb : b ≠ 1) (hH : H ≠ 0) :
@@ -248,7 +417,7 @@ theorem physical_time_pos {rho b : ℝ} (hr : 0 < rho) (hr1 : rho < 1)
 theorem scalePoint_continuous {rho b c : ℝ} (hb1 : b < 1) :
     ContinuousAt (scalePoint rho b c) 1 := by
   have hd : 1 - (1 : ℝ) * b ≠ 0 := by linarith
-  dsimp [scalePoint, scaledRho]
+  unfold scalePoint scaledRho
   fun_prop
 
 /-- Physical interior inequalities persist along the exact scaling curve. -/
@@ -273,7 +442,7 @@ theorem scalePoint_eventually_feasible {rho b c : ℝ}
   have hp : ContinuousAt
       (fun s => survival (scalePoint rho b c s).1 (scalePoint rho b c s).2.1) 1 := by
     dsimp [survival]
-    apply ContinuousAt.exp
+    apply ContinuousAt.rexp
     exact (hu.log (by simpa only [hval] using ne_of_gt hu0)).div
       (continuousAt_const.sub hr) (by simpa only [hval] using (show 1 - rho ≠ 0 by linarith))
   have hcap : ContinuousAt
@@ -306,12 +475,12 @@ theorem interior_local_max_ratio {α : Type*} (R : α → α → ℝ) (x y : Lis
       (𝓝[feasible] (rho, b, c)) := by
     apply tendsto_nhdsWithin_iff.mpr
     constructor
-    · simpa only [hval] using (scalePoint_continuous (rho := rho) (b := b) (c := c) hb1)
+    · simpa only [ContinuousAt, hval] using (scalePoint_continuous (rho := rho) (b := b) (c := c) hb1)
     · exact scalePoint_eventually_feasible h
   have hmc : IsLocalMax (fun s => pointLikelihood R x y (scalePoint rho b c s)) 1 := by
     change IsMaxFilter _ (𝓝 (1 : ℝ)) 1
     have hm' : IsMaxFilter (pointLikelihood R x y) (𝓝[feasible] (scalePoint rho b c 1))
-        (scalePoint rho b c 1) := by simpa only [hval] using hm
+        (scalePoint rho b c 1) := by simpa only [IsLocalMaxOn, hval] using hm
     exact hm'.comp_of_tendsto (by simpa only [hval] using ht)
   have hden : ∀ᶠ s in 𝓝 (1 : ℝ), 1 - s * b ≠ 0 := by
     have ht' : ContinuousAt (fun s : ℝ => 1 - s * b) 1 := by fun_prop
@@ -345,7 +514,7 @@ theorem logRemainder_derivative {u : ℝ} (hu : 0 < u) :
   have hi := hasDerivAt_id u
   convert (Real.hasDerivAt_log hu0).add
     (((hi.const_sub 1).const_mul 2).div (hi.const_add 1) hu1) using 1 <;>
-    simp [logRemainder] <;> field_simp <;> ring
+    (try funext z) <;> simp [logRemainder] <;> field_simp <;> ring
 
 theorem logRemainder_neg {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
     logRemainder u < 0 := by
@@ -357,7 +526,7 @@ theorem logRemainder_neg {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
       rw [interior_Icc] at hx
       have hx0 : 0 < x := hu0.trans hx.1
       rw [(logRemainder_derivative hx0).deriv]
-      exact div_pos (sq_pos_of_ne_zero (by linarith))
+      exact div_pos (sq_pos_of_ne_zero (by linarith [hx.2]))
         (mul_pos hx0 (sq_pos_of_ne_zero (by linarith)))
   have hh := hm (show u ∈ Icc u 1 from ⟨le_rfl, hu1.le⟩)
     (show (1 : ℝ) ∈ Icc u 1 from ⟨hu1.le, le_rfl⟩) hu1
@@ -408,7 +577,7 @@ theorem oneRow_direction_derivative (k : ℕ) {rho b : ℝ} (hr0 : 0 < rho)
     (hB.const_mul ((k : ℝ) + 1))).add ((hB.pow 2).const_mul ((k : ℝ) + 2))
   have hExtra := (((hR.mul hP).mul (hB.const_sub 1)).const_mul C)
   convert hOut.mul (hIn.add hExtra) using 1 <;>
-    simp [oneRow, oneRowScore] <;> ring
+    (try funext z) <;> simp [oneRow, oneRowScore] <;> ring <;> simp
 
 /-- Exact correction identity at the historical plug-in ratio. -/
 theorem oneRow_score_identity (k : ℕ) {rho b : ℝ} (hr0 : 0 < rho)
@@ -429,11 +598,22 @@ theorem oneRow_score_identity (k : ℕ) {rho b : ℝ} (hr0 : 0 < rho)
   have hDn : 2 * rho - (rho + 1) * b ≠ 0 := ne_of_gt hD
   have hu : 0 < decay rho b := (decay_bounds hr0 hr1 hb0 hbr).1
   have hu1 : 1 + decay rho b ≠ 0 := by linarith
-  have hk : (k : ℝ) + 4 ≠ 0 := by positivity
-  subst rho
-  norm_num only [calibratedRatio, Nat.cast_add, Nat.cast_ofNat] at *
-  dsimp [oneRowScore, correctionB, survivalScore, logRemainder, decay]
-  field_simp
+  have hk : (k : ℝ) = (4 * rho - 2) / (1 - rho) := by
+    unfold calibratedRatio at hcal
+    push_cast at hcal
+    rw [eq_div_iff (by positivity)] at hcal
+    rw [eq_div_iff h1r]
+    linarith
+  have hu' : 1 + decay rho b = (2 * rho - (rho + 1) * b) / (rho * (1 - b)) := by
+    unfold decay
+    field_simp
+    ring
+  unfold oneRowScore correctionB survivalScore logRemainder
+  rw [hk, hu']
+  unfold decay
+  generalize hd : 2 * rho - (rho + 1) * b = d at hDn ⊢
+  field_simp [hDn]
+  rw [← hd]
   ring
 
 /-- For every nonzero substitution contrast, the plug-in point has a nonzero
@@ -490,13 +670,13 @@ theorem oneRow_not_local_max_on (k : ℕ) {rho b C : ℝ} (hr0 : 0 < rho)
     apply tendsto_nhdsWithin_iff.mpr
     constructor
     · have hc : ContinuousAt (conditionalCurve rho b) 0 := by
-        dsimp [conditionalCurve]
+        unfold conditionalCurve
         fun_prop
-      simpa only [hval] using hc
+      simpa only [ContinuousAt, hval] using hc
     · exact conditionalCurve_eventually_physical hr0 hr1 hb0 hbr
   have hm' : IsMaxFilter (conditionalLikelihood k C)
       (𝓝[indelDomain] (conditionalCurve rho b 0)) (conditionalCurve rho b 0) := by
-    simpa only [hval] using hm
+    simpa only [IsLocalMaxOn, hval] using hm
   have hc := hm'.comp_of_tendsto (by simpa only [hval] using ht)
   apply oneRow_not_local_max k hr0 hr1 hb0 hbr hcal hC
   simpa [IsLocalMax, conditionalLikelihood, conditionalCurve, Function.comp_def] using hc
@@ -518,7 +698,7 @@ theorem conditional_witness_survival :
     survival (3 / 5) (11 / 35) = (3125 / 7776 : ℝ) := by
   have hu : decay (3 / 5) (11 / 35) = ((5 / 6 : ℝ) ^ 2) := by
     norm_num [decay]
-  rw [survival, hu, Real.log_pow]
+  rw [survival, hu, Real.log_pow, Nat.cast_ofNat]
   rw [show (2 * Real.log (5 / 6 : ℝ)) / (1 - 3 / 5) =
       (5 : ℕ) * Real.log (5 / 6 : ℝ) by norm_num; ring]
   rw [Real.exp_natCast_mul, Real.exp_log (by norm_num)]
@@ -529,6 +709,248 @@ theorem conditional_witness_gap :
     oneRow 1 (3 / 5) (11 / 35) (3125 / 7776) (-1 / 4) -
       (1 - (3 / 5 : ℝ)) ^ 2 * (3 / 5) ^ 3 = 56311 / 13505625 := by
   norm_num [oneRow]
+
+theorem singleton_lower {k : ℕ} (hk : 1 ≤ k) :
+    (72 : ℝ)^k / 17 ≤ singletonContribution k := by
+  have h1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have he : (96/100 : ℝ) ^ k ≤
+      Real.exp (-((16*(k : ℝ) + (16*k+1)*(16/17)) / 1000)) := by
+    calc
+      _ ≤ Real.exp (-4/100 : ℝ) ^ k := pow_le_pow_left₀ (by norm_num)
+        (by linarith [Real.add_one_le_exp (-4/100)]) _
+      _ ≤ _ := by
+        rw [← Real.exp_natCast_mul]
+        apply Real.exp_le_exp.mpr
+        linarith
+  let b : ℝ := (16/17)^16 * (99/100)^16 * (9/5)^14 * (1/4)^2
+  have hb : 72 ≤ b * (96/100) := by norm_num [b]
+  calc
+    _ ≤ (b * (96/100))^k / 17 :=
+      div_le_div_of_nonneg_right (pow_le_pow_left₀ (by norm_num) hb _) (by norm_num)
+    _ = 1/17 * b^k * (96/100)^k := by rw [mul_pow];ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left he (by unfold b; positivity)
+
+theorem shift_comparison {ι : Type*} [Fintype ι] (H : Histories ι) (k r : ℕ)
+    (h : ℝ) (hp : 0 < h) (hu : h ≤ 1) :
+    (h ^ 30 * (16 - 15*h)^2)^k * (1/h)^r *
+      (pooledValue H - (32/15 : ℝ)^r) ≤ shiftedValue H k h := by
+  have hi : 1 ≤ 1/h := (one_le_div hp).mpr hu
+  rw [mul_assoc, shiftedValue]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have hr : 0 ≤ (32/15 : ℝ)^r := by positivity
+  have hw : ∑ i, H.weight i * (32/15 : ℝ)^r ≤ (32/15 : ℝ)^r := by
+    rw [← Finset.sum_mul]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right H.mass hr
+  refine le_trans (mul_le_mul_of_nonneg_left
+    (sub_le_sub_left hw (pooledValue H)) (by positivity)) ?_
+  rw [pooledValue, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  have hwi := H.nonneg i
+  have hgi := H.gain_nonneg i
+  rcases le_total r (H.hits i) with hge|hlt
+  · calc
+      _ ≤ (1/h)^r * (H.weight i * H.gain i) :=
+        mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hwi hr)) (by positivity)
+      _ ≤ _ := by
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hi hge) (mul_nonneg hwi hgi)
+  · have hg := (H.gain_bound i).trans (pow_le_pow_right₀ (by norm_num) hlt)
+    exact le_trans (mul_nonpos_of_nonneg_of_nonpos (by positivity)
+      (sub_nonpos.mpr (mul_le_mul_of_nonneg_left hg hwi))) (by positivity)
+
+/-- A single informative draw suffices to improve a bounded background.
+All-zero hit terms have total contribution at most one. -/
+theorem shift_first {ι : Type*} [Fintype ι] (H : Histories ι) (k : ℕ)
+    (h : ℝ) (hp : 0 < h) (hu : h ≤ 1) :
+    (h ^ 30 * (16 - 15*h)^2)^k * (1/h) *
+      (pooledValue H - (1-h)) ≤ shiftedValue H k h := by
+  have hi : 1 ≤ 1/h := (one_le_div hp).mpr hu
+  rw [mul_assoc, shiftedValue]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have hw : ∑ i, H.weight i * (1-h) ≤ 1-h := by
+    rw [← Finset.sum_mul]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right H.mass (sub_nonneg.mpr hu)
+  refine le_trans (mul_le_mul_of_nonneg_left
+    (sub_le_sub_left hw (pooledValue H)) (by positivity)) ?_
+  rw [pooledValue, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  have hw := H.nonneg i
+  have hg := H.gain_nonneg i
+  by_cases he : H.hits i = 0
+  · have hh := H.gain_bound i
+    rw [he,pow_zero] at hh
+    rw [he,pow_zero,mul_one]
+    field_simp
+    nlinarith [mul_nonneg hw (mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr hh))]
+  · calc
+      _ ≤ (1/h) * (H.weight i * H.gain i) :=
+        mul_le_mul_of_nonneg_left (sub_le_self _ (mul_nonneg hw (sub_nonneg.mpr hu))) (by positivity)
+      _ ≤ _ := by
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_left (le_self_pow₀ hi he) (mul_nonneg hw hg)
+
+private lemma shift_sup {ι Θ : Type*} [Fintype ι] (H : Θ → Histories ι)
+    (P U a b : ℝ) (ha : 0 < a)
+    (hP : IsLUB (Set.range (fun t => pooledValue (H t))) P)
+    (h : ∀ t, a * (pooledValue (H t) - b) ≤ U) :
+    a * (P - b) ≤ U := by
+  rw [mul_comm, ← le_div_iff₀ ha, sub_le_iff_le_add]
+  apply hP.2
+  rintro _ ⟨t,rfl⟩
+  rw [← sub_le_iff_le_add, le_div_iff₀ ha, mul_comm]
+  exact h t
+
+theorem finite_profile_loss {ι Θ : Type*} [Fintype ι] (H : Θ → Histories ι)
+    (P U : ℝ) (w : Θ)
+    (hP : IsLUB (Set.range (fun t => pooledValue (H t))) P)
+    (hw : singletonContribution 1 ≤ pooledValue (H w))
+    (hU : ∀ t, shiftedValue (H t) 1 (499/500) ≤ U) :
+    4 < P ∧ (2001/2000) * P ≤ U := by
+  have hp := (singleton_lower (k := 1) (by norm_num)).trans (hw.trans (hP.1 ⟨w,rfl⟩))
+  have hp4 : 4 < P := by linarith
+  refine ⟨hp4, ?_⟩
+  let h : ℝ := 499/500
+  have hh := shift_sup H P U ((h^30 * (16-15*h)^2)^1 * (1/h)) (1-h)
+    (by unfold h; norm_num) hP
+    (fun t => (shift_first (H t) 1 h (by norm_num [h]) (by norm_num [h])).trans (hU t))
+  unfold h at hh
+  norm_num at hh
+  linarith
+
+theorem exponential_profile_loss {ι Θ : Type*} [Fintype ι] (H : Θ → Histories ι)
+    (k : ℕ) (hk : 6 ≤ k) (P U : ℝ) (w : Θ)
+    (hP : IsLUB (Set.range (fun t => pooledValue (H t))) P)
+    (hw : singletonContribution k ≤ pooledValue (H w))
+    (hU : ∀ t, shiftedValue (H t) k (99/100) ≤ U) :
+    0 < P ∧ (101/100)^k * P ≤ U := by
+  have hp := (singleton_lower (k := k) (by omega)).trans (hw.trans (hP.1 ⟨w,rfl⟩))
+  have hp0 : 0 < P := lt_of_lt_of_le (by positivity) hp
+  have he : (32/15 : ℝ)^(4*k) ≤ P / 40 := by
+    rw [pow_mul]
+    have hpow : (3 : ℝ)^6 ≤ 3^k := pow_le_pow_right₀ (by norm_num) hk
+    have hstep : ((32/15 : ℝ)^4)^k * (3:ℝ)^k ≤ 72^k := by
+      rw [← mul_pow]
+      exact pow_le_pow_left₀ (by norm_num) (by norm_num) _
+    have hcomp := mul_le_mul_of_nonneg_left hpow
+      (show 0 ≤ ((32/15 : ℝ)^4)^k by positivity)
+    linarith
+  let h : ℝ := 99/100
+  let c : ℝ := h^30 * (16-15*h)^2
+  have hh := shift_sup H P U (c^k * (1/h)^(4*k)) ((32/15)^ (4*k))
+    (by unfold c h; positivity) hP
+    (fun t => (shift_comparison (H t) k (4*k) h (by norm_num [h]) (by norm_num [h])).trans (hU t))
+  rw [pow_mul, ← mul_pow] at hh
+  have h1 : (101/100 : ℝ)^k * (1007/1000)^k ≤ (c*(1/h)^4)^k := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (by norm_num) (by norm_num [c,h]) _
+  have h2 : (40/39 : ℝ) ≤ (1007/1000)^k :=
+    le_trans (show (40/39 : ℝ) ≤ (1007/1000)^6 by norm_num)
+      (pow_le_pow_right₀ (by norm_num) hk)
+  refine ⟨hp0, le_trans ?_ hh⟩
+  calc
+    _ = (101/100 : ℝ)^k * (40/39) * (39/40 * P) := by ring
+    _ ≤ (c * (1/h)^4)^k * (39/40 * P) :=
+      mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left h2 (by positivity)).trans h1)
+        (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) (by unfold c h; positivity)
+
+theorem counts_shifted {ι : Type*} [Fintype ι] (F : F84Counts ι) (k : ℕ) (h : ℝ) :
+    countValue F k h = shiftedValue F.history k h := by
+  unfold countValue shiftedValue
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [F84Counts.history, pow_add, div_eq_mul_inv]
+  ring
+
+theorem counts_pooled {ι : Type*} [Fintype ι] (F : F84Counts ι) (k : ℕ) :
+    countValue F k 1 = pooledValue F.history := by
+  rw [counts_shifted]
+  norm_num [shiftedValue,pooledValue]
+
+theorem no_change_identity (k : ℕ) :
+    noChangeTerm k (16/17) (1/100) (1/1000) (3/4) (15/16) =
+      singletonContribution k := by
+  unfold noChangeTerm singletonContribution
+  rw [pow_mul,pow_mul,pow_mul,pow_mul,mul_pow,mul_pow,mul_pow]
+  norm_num
+  ring_nf
+
+/-- Free optimization contains the shifted-composition fits. The constrained
+value uses the fragment ratio at the pooled composition. -/
+theorem fragment_profile_gap {ι Θ : Type*} [Fintype ι]
+    (F : Θ → F84Counts ι) (rho r : Θ → ℝ) (k : ℕ) (P D U : ℝ) (w : Θ)
+    (hP : IsLUB (Set.range (fun t => countValue (F t) k 1)) P)
+    (hD : IsLUB ((fun t => countValue (F t) k 1) ''
+      {t | rho t = fragmentRatio k (r t)}) D)
+    (hw : noChangeTerm k (16/17) (1/100) (1/1000) (3/4) (15/16) ≤
+      countValue (F w) k 1)
+    (hU : ∀ t h, 0 < h → h ≤ 1 → countValue (F t) k h ≤ U) :
+    D ≤ P ∧ (k = 1 → 4 < P ∧ (2001/2000) * P ≤ U) ∧
+      (6 ≤ k → 0 < P ∧ (101/100)^k * P ≤ U) := by
+  have hd : D ≤ P := by
+    apply hD.2
+    rintro _ ⟨t, _, rfl⟩
+    exact hP.1 ⟨t,rfl⟩
+  simp only [counts_pooled] at hP
+  rw [no_change_identity, counts_pooled] at hw
+  simp only [counts_shifted] at hU
+  refine ⟨hd,?_,?_⟩
+  · rintro rfl
+    exact finite_profile_loss (fun t => (F t).history) P U w hP hw
+      (fun t => hU t _ (by norm_num) (by norm_num))
+  · intro hk
+    exact exponential_profile_loss (fun t => (F t).history) k hk P U w hP hw
+      (fun t => hU t _ (by norm_num) (by norm_num))
+
+theorem site_expansion {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) (h : ℝ) :
+    siteValue A h = countValue (siteCounts A) k h := by
+  unfold siteValue countValue
+  rw [Fintype.sum_prod_type]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.prod_add, Finset.powerset_univ, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro u _
+  simp only [siteCounts, termWeight, Finset.prod_mul_distrib, Finset.prod_const, pow_zero]
+  ring
+
+theorem site_lower {ι : Type*} [Fintype ι] {k : ℕ} {t : RatePoint}
+    (A : Pairings ι k t) :
+    noChangeTerm k t.rho t.r t.time t.g t.w ≤ siteValue A 1 := by
+  unfold siteValue
+  simp only [one_pow, mul_one, one_mul, div_one, show (16:ℝ)-15 = 1 by norm_num]
+  refine le_trans ?_ (Finset.single_le_sum (f := fun i => A.weight i *
+    ∏ j, (informativePart t (A.kind i j) * (32/15) + independentPart t (A.kind i j)))
+    (fun i _ => mul_nonneg (A.nonneg i) (Finset.prod_nonneg fun j _ =>
+      add_nonneg (mul_nonneg (column_bounds t _).1 (by norm_num))
+        (column_bounds t _).2.1)) (Finset.mem_univ A.single))
+  rw [A.probability, Fintype.prod_sum_type]
+  simp only [A.matching, A.crossing, informativePart, independentPart,
+    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  have he : (t.g*(1-t.w)/2 + t.g*t.w)*(32/15) + (1-t.g) =
+      (1-t.g) + t.g*(1-t.w)*(16/15) + t.g*t.w*(32/15) := by ring
+  rw [he, zero_mul, zero_add]
+  unfold noChangeTerm singletonMass
+  exact le_of_eq (by ring)
+
+theorem site_profile_gap {ι : Type*} [Fintype ι] (k : ℕ)
+    (A : ∀ t : RatePoint, Pairings ι k t) (P D U : ℝ)
+    (hP : IsLUB (Set.range (fun t => siteValue (A t) 1)) P)
+    (hD : IsLUB ((fun t => siteValue (A t) 1) ''
+      {t | t.rho = fragmentRatio k t.r}) D)
+    (hU : ∀ t h, 0 < h → h ≤ 1 → siteValue (A t) h ≤ U) :
+    D ≤ P ∧ (k = 1 → 4 < P ∧ (2001/2000) * P ≤ U) ∧
+      (6 ≤ k → 0 < P ∧ (101/100)^k * P ≤ U) := by
+  simp only [site_expansion] at hP hD hU
+  apply fragment_profile_gap (fun t => siteCounts (A t)) RatePoint.rho RatePoint.r
+    k P D U examplePoint hP hD _ hU
+  rw [← site_expansion]
+  exact site_lower (A examplePoint)
 
 
 end IndelProfileChallenge

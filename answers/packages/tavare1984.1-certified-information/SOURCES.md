@@ -15,17 +15,6 @@ Audit performed November 29, 2026 (America/Chicago). This is a targeted novelty 
 
 Searches included the original titles and author follow-ups, and combinations of `alleles`, `haplotype counts`, `segregating sites`, `Fisher information`, `expected information`, `exact`, `bound`, and `truncation`. No matching explicit tail certificate or identical three-sample lower-bound expression was found. This negative search result is provisional and does not establish priority.
 
-## Repository exclusion search
-
-The parent research task audited the updated main branch at `0960bcc7ac47dc7e28b8be676aaefecac5665507`, all fetched branches/history (308 fetched remote refs), question-directory names, and all-state pull-request searches. This subtask also ran exact all-state PR searches for `tavare1984` and `ewens1972`; both returned no matching prior PR. The broader history audit nevertheless found that `ewens1972.1` had already been screened in `research/statistics-random-20261129:mckenzie2000.1-cherry-uncertainty/SOURCES.md`; it was excluded. No earlier attempted solution of `tavare1984.1` was found before the present checkpoint branch.
-
-Repository: <https://github.com/vltanh/phylogenetics-open-questions>.
-Current working branch: <https://github.com/vltanh/phylogenetics-open-questions/tree/research/random-tavare1984-1-info-20261129/tavare1984.1-certified-information>.
-
-## Selection rationale
-
-The question dates to 1984 and asks for useful information comparisons. Reusing the established finite law made an exact, certified algorithm attainable. The previously screened `ewens1972.1` was excluded; other Ewens candidates were not selected because substantial classical work already handles their core calculations or their identifiability scope was less clear. The present Tavaré question was selected only after excluding prior repository attempts and identifying a bounded contribution beyond the known recurrence and numerical comparisons.
-
 ## Scope of credit
 
-The coalescent interpretation, the published joint-count recurrence, and the Ewens-law allele information are background. The finite generating-moment bounds, geometric certificate for the expected-information difference, rational computation with a stopping rule, and the explicit three-sample witness are the claims of this draft. The event-history and geometric-convolution checks independently test the implementation. Lean source review is recorded honestly as uncompiled; no specialist or source-author endorsement is claimed.
+The coalescent interpretation, the joint-count recurrence and the Ewens-law information are published inputs. The [manuscript](docs/paper.pdf) gives the error certificate, conditional tilt and strictness witnesses.

@@ -1,0 +1,11 @@
+import UnmappedConflict.Solution
+
+#print axioms UnmappedConflict.unmapped_absent_balance
+#print axioms UnmappedConflict.alternate_quartet_witness
+#print axioms UnmappedConflict.alternate_profile_preserved
+#print axioms UnmappedConflict.split_recovered_from_ledger
+#print axioms UnmappedConflict.whole_split_witnesses_all_quartets
+#print axioms UnmappedConflict.path_unions_disjoint
+#print axioms UnmappedConflict.pooled_margins_match
+#print axioms UnmappedConflict.pooled_quartet_profiles_differ
+#print axioms UnmappedConflict.two_locus_profiles_from_occurrence

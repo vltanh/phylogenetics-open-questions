@@ -49,7 +49,7 @@ theorem separates_iff_path (T : Hierarchy α) (a b c : α) (e : InternalEdge T) 
   have hc : c ∈ mrca T {a, b, c} := ht.2.1 (by simp)
   constructor
   · rintro ⟨hae, hbe, hce⟩
-    have hpair : ({a, b} : Finset α) ⊆ e.val := by simp [hae, hbe]
+    have hpair : ({a, b} : Finset α) ⊆ e.val := by simp [Finset.insert_subset_iff, hae, hbe]
     refine ⟨hp.2.2 e.val e.property.1 hpair, ?_⟩
     have hesub : e.val ⊆ mrca T {a, b, c} := by
       rcases T.laminar e.val e.property.1 _ ht.1 with h | h | h
@@ -64,7 +64,7 @@ theorem separates_iff_path (T : Hierarchy α) (a b c : α) (e : InternalEdge T) 
     refine ⟨hpair ha, hpair hb, ?_⟩
     intro hce
     have htriple : ({a, b, c} : Finset α) ⊆ e.val := by
-      simp [hpair ha, hpair hb, hce]
+      simp [Finset.insert_subset_iff, hpair ha, hpair hb, hce]
     exact (not_le_of_gt hstrict) (ht.2.2 e.val e.property.1 htriple)
 
 theorem tree_path_incidence (T : Hierarchy α) (a b c : R → α)
@@ -75,7 +75,7 @@ theorem tree_path_incidence (T : Hierarchy α) (a b c : R → α)
   unfold triplePathLength Matrix.mulVec dotProduct tripleIncidence
   apply Finset.sum_congr rfl
   intro e he
-  rw [← separates_iff_path T]
+  simp only [← separates_iff_path T]
   split_ifs <;> simp
 
 theorem tree_incidence_binary (T : Hierarchy α) (a b c : R → α) :
@@ -89,7 +89,7 @@ theorem tree_incidence_binary (T : Hierarchy α) (a b c : R → α) :
 theorem separating_clade_is_edge (T : Hierarchy α) {a b c : α} (hab : a ≠ b)
     {C : Finset α} (hC : C ∈ T.clusters) (hs : separates C a b c) :
     ∃ e : InternalEdge T, e.val = C := by
-  have hsub : ({a, b} : Finset α) ⊆ C := by simp [hs.1, hs.2.1]
+  have hsub : ({a, b} : Finset α) ⊆ C := by simp [Finset.insert_subset_iff, hs.1, hs.2.1]
   have hcard : 2 ≤ C.card := by simpa [hab] using Finset.card_le_card hsub
   have hroot : C ≠ Finset.univ := by intro he; exact hs.2.2 (he.symm ▸ Finset.mem_univ c)
   exact ⟨⟨C, hC, hcard, hroot⟩, rfl⟩
@@ -117,7 +117,7 @@ theorem anchor_pair_clade (T : Hierarchy α) {a b : α}
       by_cases hcb : c = b
       · simp [hcb]
       obtain ⟨C, hC, hs⟩ := hcover c hca hcb
-      have hsub : ({a, b} : Finset α) ⊆ C := by simp [hs.1, hs.2.1]
+      have hsub : ({a, b} : Finset α) ⊆ C := by simp [Finset.insert_subset_iff, hs.1, hs.2.1]
       exact False.elim (hs.2.2 ((hp.2.2 C hC hsub) hc))
     · exact hp.2.1
   exact he ▸ hp.1

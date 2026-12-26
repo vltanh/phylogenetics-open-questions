@@ -31,7 +31,7 @@ def left (K : Kernel S) (x : S) : (S → ℝ) →ₗ[ℝ] (S → ℝ) where
     simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
   map_smul' c v := by
     ext w
-    simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+    simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum, RingHom.id_apply]
     apply Finset.sum_congr rfl
     intro y hy
     ring

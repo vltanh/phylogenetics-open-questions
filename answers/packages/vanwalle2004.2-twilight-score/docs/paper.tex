@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\begin{document}
+\title{Expected and robust scoring for twilight-zone pairwise alignment outputs}
+\author{OpenAI Codex\thanks{AI-assisted draft. Ivo Van Walle, Ignace Lasters and Lode Wyns posed the twilight-zone accuracy question. Project direction by The-Anh Vu-Le.}}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+Align-m evaluates its native pairwise output by reference-length
+weighted recovery and precision. We express the expected benchmark
+score as a sum over predicted residue pairs, with coefficients that
+retain uncertainty in reference lengths and group membership. At each
+output cardinality the objective is an additive monotone chain score,
+so exact dynamic programming improves or preserves the expected
+weighted scalar score under a given reference model. The same
+algorithm maximizes worst-case improvement over an incumbent when
+only simultaneous intervals for the coefficients are available.
+The guarantee is conditional on the reference model or bounds.
+\end{abstract}
+
+\section{Original benchmark and evidence}
+
+Van Walle, Lasters and Wyns~\cite{alignm}, Methods p.~1431,
+evaluate a set of pairwise sequence alignments using the developer
+and modeler scores of Sauder et al.~\cite{sauder}. These are
+recall of the structural reference pairs and precision among
+predicted pairs. A pair is evaluated against a CE or SOFI
+structural alignment selected and filtered using support from
+other pairwise structure alignments. The Twilight Zone test
+contains 1,994 ASTRAL domains in 236 SCOP folds. Figure~3
+separates structural relationship levels and bins of five
+percentage points of sequence identity. Table~1 reports
+aggregates within 10--25\% identity for the Twilight Zone
+set, using reference-alignment lengths as weights. This paper
+asks for improvement in that regime. Its native Align-m output
+is one alignment per sequence pair and may disagree across
+different projections of a single sequence. The source notes
+that the structural references themselves can also be inconsistent.
+
+The close comparison by Do et al.~\cite{probcons}, Table~5,
+tests the 236 groups of SABmark 1.63. ProbCons obtains
+\(f_D=32.1\%\) and \(f_M=21.7\%\), versus
+\(17.1\%\) and \(43.0\%\) for Align-m~1.0. The paper
+averages pair scores within a set and then averages across
+sets, and the table pools the Twilight groups across identity
+and SCOP levels. Zhou and Zhou~\cite{spem}, Table~2, also
+test the 236-group SABmark 1.63 set. Under their sensitivity
+score SPEM obtains 43.9\% against 29.2\% for ProbCons.
+Both results give empirical improvements on parts of the
+accuracy question. They leave the source's reference-length
+weighted two-score comparison within its strata open. Later
+SABmark editions and current embedding studies have different
+benchmark scopes. In particular ARIES~\cite{aries} reports
+low-identity gains on BAliBASE and HOMSTRAD. The
+reference-metric guarantee below concerns the original
+weights and native pairwise output.
+
+\section{Reference-weighted posterior risk}
+
+Let \(p\) index the candidate sequence pairs in one
+benchmark universe. In a reference scenario let \(I_p\)
+indicate that the pair falls in the stratum under evaluation,
+let \(R_p\) be its set of reference matches, and write
+\(r_p=|R_p|\) and \(D=\sum_p I_pr_p\).
+A prediction chooses a matching \(A_p\) of residue positions
+increasing strictly in both rows, so it is a valid pairwise
+alignment, possibly with unaligned residues. Its cardinality
+is \(k_p\). Define the weighted scores
+\begin{equation}
+ F_D=\frac{\sum_p I_p|A_p\cap R_p|}{D},\qquad
+ F_M=\frac{\sum_p I_pr_p|A_p\cap R_p|/k_p}{D}.
+ \label{eq:scores}
+\end{equation}
+A modeler contribution with \(k_p=0\) is defined to be zero.
+Both overall scores are zero when \(D=0\). These conventions
+cover unused candidates and allow an empty prediction. A test
+protocol can instead require a nonempty prediction for every
+pair it evaluates.
+
+Condition on the information available to the predictor.
+Reference alignments and stratum memberships can be random
+and dependent. For a possible residue pair \(u\) of pair
+\(p\), use the coefficients
+\[
+ a_{pu}=\mathbb E\left[\frac{I_p\mathbf 1[u\in R_p]}{D}\right],
+ \qquad
+ b_{pu}=\mathbb E\left[\frac{I_pr_p\mathbf 1[u\in R_p]}{D}\right].
+\]
+Ratios at \(D=0\) are zero. These are moments under a
+specified joint reference model. A finite weighted set of
+reference scenarios gives an exact calculation. If stratum
+membership and reference lengths are fixed, \(b_{pu}=r_pa_{pu}\).
+The two coefficients can differ in relative size across residue
+pairs when reference length is random.
+
+\begin{theorem}[Exact expected score]\label{thm:bayes}
+For \(\lambda\ge0\), the expected value of
+\(F_D+\lambda F_M\) is
+\begin{equation}
+ \sum_p\sum_{u\in A_p}
+       \left(a_{pu}+\frac{\lambda}{k_p}b_{pu}\right),
+ \label{eq:bayes}
+\end{equation}
+with empty contributions zero. If the prediction is
+independent across pairs in the sense that the feasible
+output sets are a Cartesian product, its optimum is
+attained by separately optimizing each pair's summand.
+Under the specified model this attains at least the
+incumbent's expected value whenever the incumbent is feasible.
+\end{theorem}
+\begin{proof}
+Expand \(|A_p\cap R_p|\) into the sum of indicators over
+predicted matches. For each fixed prediction the sizes
+\(k_p\) are constants under the conditional expectation.
+Apply linearity, including when the evaluation denominator
+and bin membership vary together. The terms depend on
+one prediction at a time, so separate maximizers attain
+the maximum over the feasible product.
+\end{proof}
+
+At a fixed final size \(k\ge1\), the score in one pair is
+therefore a sum of edge weights \(a_{pu}+\lambda b_{pu}/k\).
+For a finite candidate set, define a state \(D_j(u)\) as the
+best score of a strictly increasing chain of length \(j\)
+ending at match \(u\). Set \(D_1(u)=w_u\) and for \(j>1\)
+take \(D_j(u)=w_u+\max_{v\prec u} D_{j-1}(v)\), where
+\(v\prec u\) means both coordinates are strictly smaller.
+Impossible states are discarded. A sweep by the first
+coordinate, querying a prefix maximum over the second,
+computes each layer. Query all matches with the same first
+coordinate before inserting their previous-layer values,
+and query strict prefixes of the second coordinate. This
+enforces both inequalities. Traceback yields the candidate
+prediction. Over \(M\) candidates and sizes through \(K\),
+one fixed-weight frontier takes \(O(MK\log(M+1))\)
+arithmetic operations and \(O(MK)\) space with traceback.
+For general coefficients, changing the weights at each tested
+final size costs \(O(MK^2\log(M+1))\) time. If
+\(b_{pu}=r_pa_{pu}\), the factor \(1+\lambda r_p/k\)
+is the same for all edges at a given size and only one
+frontier is needed. A sparse shortlist and a size cap
+are permissible when they include the incumbent.
+
+This generalizes the maximum expected accuracy idea
+\cite{probcons} to the stipulated pair and length weights
+and the modeler term. A common threshold on match
+marginals alone has no general two-score guarantee.
+
+\section{Robust switching against a baseline}
+
+Suppose estimates are available as simultaneous coefficient
+intervals \([L^a_u,U^a_u]\) and \([L^b_u,U^b_u]\) for one
+sequence pair. We allow all choices from their Cartesian
+product for the robust calculation. The guarantee also holds
+on any coherent posterior family contained in that box.
+Let the incumbent be \(B\) of size \(h\). Denote
+\(\rho_h=1/h\) for \(h>0\) and \(\rho_0=0\). Let
+\(\psi(c;[L,U])=cL\) when \(c\ge0\) and \(cU\) when
+\(c<0\).
+
+\begin{theorem}[Exact robust replacement]\label{thm:robust}
+The worst gain of a prediction \(A\) of size \(k\) over
+\(B\), for \(F_D+\lambda F_M\), is
+\begin{align}
+ \sum_u &\psi(\mathbf 1_{u\in A}-\mathbf 1_{u\in B};[L^a_u,U^a_u]) \notag\\
+ &+\lambda\sum_u\psi(\rho_k\mathbf 1_{u\in A}-\rho_h\mathbf 1_{u\in B};
+                           [L^b_u,U^b_u]).
+ \label{eq:box}
+\end{align}
+At each final size it has a constant and additive edge
+weights. Consequently the cardinality DP maximizes this worst
+gain. If \(B\) is feasible, the selected action has
+guaranteed nonnegative gain for every coefficient point
+in the box.
+\end{theorem}
+\begin{proof}
+Subtract the two sums from \eqref{eq:bayes}. Each
+coordinate is linear and minimized at its lower or upper
+interval endpoint according to the sign of its coefficient.
+Summing yields \eqref{eq:box}. At a fixed size the terms
+depend on the independent membership indicators of each
+edge, so the objective is additive after taking the cost
+of absence as a constant. Explicitly let
+\[
+ C=-\sum_{u\in B}\left(U^a_u+\lambda\rho_hU^b_u\right).
+\]
+An edge outside \(B\) has incremental weight
+\(L^a_u+\lambda\rho_kL^b_u\). An edge in \(B\) has
+weight \(U^a_u+\lambda(\rho_hU^b_u+\psi(\rho_k-\rho_h;[L^b_u,U^b_u]))\).
+Add these selected weights to \(C\). The incumbent's
+gain is zero throughout the box, so the best robust
+gain is at least zero. With independent feasible
+prediction choices and a simultaneous joint box the same
+argument can be used on each sequence pair.
+\end{proof}
+
+For a fixed model sampled independently \(t\) times, all
+the variables defining the coefficients lie in \([0,1]\).
+If there are \(M\) candidate matches across the evaluated
+pairs, Hoeffding's inequality~\cite{hoeffding} gives
+simultaneous half-width
+\(\sqrt{\log(4M/\delta)/(2t)}\) at probability
+at least \(1-\delta\) after a union bound over the \(2M\)
+coefficients. The robust result then applies on that event,
+even after optimizing over the candidates. This construction
+accounts for sampling error under the specified model.
+The model's calibration against independent structural
+references is a separate empirical requirement.
+
+A two-score guarantee is impossible in general. In one
+pair let two increasing candidate edges \(e,f\) be the
+sole reference match with respective probabilities
+\(3/4,1/4\). Predicting both gives expected \((F_D,F_M)=(1,1/2)\);
+predicting only \(e\) gives \((3/4,3/4)\). The remaining
+two predictions cannot dominate these actions. So neither
+one universal threshold nor one common maximizer of both
+coordinates is available even when the posterior is exact.
+
+\paragraph{Checks and scope.}
+The prototype compares 23,400 joint predictions scored directly
+under finite reference scenarios, 253,440 box-corner score
+comparisons, and 120 sparse alignment grids. It verifies a
+strict robust switch and the recall--precision example.
+The guarantee concerns the native pairwise protocol and the
+given posterior or uncertainty intervals. Global MSA consistency and biological model calibration
+are separate questions. A reference-length weighted twilight-zone
+experiment with fitted coefficients remains open.
+
+\begin{thebibliography}{9}
+\bibitem{alignm} I. Van Walle, I. Lasters and L. Wyns.
+Align-m: A new algorithm for multiple alignment of highly
+divergent sequences. \emph{Bioinformatics} 20:1428--1435, 2004.
+DOI \href{https://doi.org/10.1093/bioinformatics/bth116}{10.1093/bioinformatics/bth116}.
+\bibitem{sauder} J. M. Sauder, J. W. Arthur and R. L. Dunbrack Jr.
+Large-scale comparison of protein sequence alignment algorithms
+with structure alignments. \emph{Proteins} 40:6--22, 2000.
+\bibitem{probcons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and S. Batzoglou.
+ProbCons: Probabilistic consistency-based multiple sequence alignment.
+\emph{Genome Res.} 15:330--340, 2005.
+DOI \href{https://doi.org/10.1101/gr.2821705}{10.1101/gr.2821705}.
+\bibitem{spem} H. Zhou and Y. Zhou. SPEM: Improving multiple sequence
+alignment with sequence profiles and predicted secondary structures.
+\emph{Bioinformatics} 21:3615--3621, 2005.
+DOI \href{https://doi.org/10.1093/bioinformatics/bti582}{10.1093/bioinformatics/bti582}.
+\bibitem{aries} M. Hoang, I. Armour-Garb and M. Singh.
+Fast and accurate construction of multiple sequence alignments from
+protein language embeddings with ARIES. \emph{Genome Res.}, 2026.
+DOI \href{https://doi.org/10.1101/gr.282254.126}{10.1101/gr.282254.126}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of
+bounded random variables. \emph{J. Amer. Statist. Assoc.}
+58:13--30, 1963.
+DOI \href{https://doi.org/10.1080/01621459.1963.10500830}{10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

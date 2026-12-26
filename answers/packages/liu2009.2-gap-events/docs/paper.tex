@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1.05in]{geometry}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\title{Event-aware phylogenetic scoring for whole-block deletions}
+\author{Formal Phylogenetics}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a genomic block survives or is lost as one unit, its gap
+pattern contributes once to the likelihood. We give an exact score
+for an alignment with known or latent block boundaries under a
+whole-block deletion model. A JC69 quartet example has opposite
+preferred topologies under this score and under either of the two
+common alternatives discussed by Liu et al. Repeating the mask
+across columns raises the optimal error in a finite two-topology
+experiment. Binary mask proportions identify the rooted tree and
+loss lengths even when wholly absent blocks and block boundaries
+are hidden.
+\end{abstract}
+
+\section{Question and prior work}
+
+Liu, Nelesen, Raghavan, Linder and Warnow~\cite[p.~19, Section~5]{liu}
+call for tree methods that use gap events properly after a multiple
+sequence alignment has been estimated. They identify two problems,
+treating gaps as missing and treating a length-\(L\) gap as \(L\)
+separate events. We give an explicit scoring model and a statistical
+comparison of these treatments.
+
+Simmons and Ochoterena~\cite[pp.~374--375, Coding Gap Characters]{simmons}
+already noted the overcounting of contiguous positions and proposed
+simple and complex indel coding. GapCoder~\cite{gapcoder} implements
+simple coding, including decisions about overlap. Mikl\'os, Lunter
+and Holmes~\cite[Models and Algorithm]{miklos} give likelihood
+calculations for a richer model of long events with latent indel
+histories. Here we restrict losses to whole, nonoverlapping ancestral
+blocks and compute the consequences of repeated mask columns exactly.
+In the absence of substitutions, Warnow~\cite{warnow} shows how
+treating gaps as missing can remove all topological information.
+The positive-substitution consistency result of Truszkowski and
+Goldman~\cite{truszkowski} concerns correct alignments under stated
+overlap conditions. Our comparisons are at given finite data.
+
+\section{Likelihood from the aligned columns}
+
+Let \(T\) be a rooted tree whose leaves are the observed taxa.
+At each edge \(e\) a present block survives with probability
+\(\exp(-d_e)\), where the loss length \(d_e\) is finite and positive.
+An absent block stays absent, and every block starts present at
+the root. Blocks have independent histories. Each block's length
+is a positive integer drawn from a distribution independent of
+loss and \(T\). The letters of different ancestral sites evolve
+independently under a finite-state substitution model conditional
+on \(T\) and the substitution parameters. This latent substitution
+process is independent of which taxa retain each whole block.
+Only letters at retained taxa are observed.
+
+Write \(M\) for the set of taxa retaining a block, \(P_T\) for its
+law before ascertainment, \(Q_T=P_T(M\ne\varnothing)>0\), and
+\(q_T(M)=P_T(M)/Q_T\) for \(M\ne\varnothing\).
+All-empty blocks leave no columns in the alignment.
+Our sampling protocol conditions on the number of visible
+blocks, or models that number separately by a topology-independent
+prior on the visible sample. If an ancestral block roster is
+known and all masks are recorded, the unconditional score uses
+\(P_T\). For a position in a visible block, let \(p_T(x;M)\) be
+the marginal substitution probability on the taxa of \(M\),
+summing out the other states.
+
+\begin{theorem}\label{thm:block}
+For a visible block of length \(L\), mask \(M\) and observed
+residues \(x_1,\dots,x_L\), the exact conditional likelihood is
+\(q_T(M)\prod_j p_T(x_j;M)\).
+The product of correct single-column marginals is instead
+\(q_T(M)^L\prod_j p_T(x_j;M)\).
+For two fitted models \(T,T'\) with positive mask and residue
+probabilities, the ratio of the latter's likelihood odds to
+the exact odds is \(\big(q_T(M)/q_{T'}(M)\big)^{L-1}\).
+\end{theorem}
+\begin{proof}
+Given the common mask, all \(L\) residue observations are independent
+with the stated marginals. The mask occurs once in the joint law and
+once in the marginal of every column. Dividing the odds gives the
+claim. Binary pruning computes \(P_T(M)\) and the empty-mask probability
+in time linear in the tree size for each queried mask.
+\end{proof}
+
+\begin{theorem}\label{thm:latent}
+Suppose the boundaries of \(B\) visible blocks are unobserved.
+Let \(g(\ell)\) be the block-length distribution and let
+\(M_1,\ldots,M_L\) be the nonempty masks of the columns.
+Define \(D_{0,0}=1\), \(D_{0,j}=0\) for \(j>0\), and
+\(D_{b,0}=0\) for \(b>0\).
+For \(b,j>0\), let
+\[
+ D_{b,j}=q_T(M_j)\sum_{\ell=1}^j D_{b-1,j-\ell}g(\ell)
+ {\bf 1}\{M_{j-\ell+1}=\cdots=M_j\}.
+\]
+The joint likelihood of the alignment and its observed length
+conditional on \(B\) is
+\[
+ D_{B,L}\prod_{j=1}^L p_T(x_j;M_j).
+\]
+Precompute each mask probability and the length of the equal-mask
+run ending at each column. When lengths are bounded by \(L_{\max}\),
+the recurrence uses \(O(BL\min(L,L_{\max}))\) operations.
+Geometric durations require \(O(BL)\) operations.
+\end{theorem}
+\begin{proof}
+Conditioning on the last block of length \(\ell\) gives exactly the
+summand. The residue marginal factors are common across segmentations,
+since they depend only on the observed masks and independent sites.
+If one conditions also on \(L\), the denominator
+\(\Pr(\sum_{j=1}^B L_j=L)\) is independent of \(T\).
+With a specified prior on \(B\), sum \(D_{B,L}\) against it.
+If \(g(\ell)=r(1-r)^{\ell-1}\) for \(0<r\le1\), the inner sum
+\(U_{b,j}\) obeys
+\[
+ U_{b,j}=rD_{b-1,j-1}+
+ (1-r){\bf 1}\{M_{j-1}=M_j\}U_{b,j-1},
+\]
+where the second term is zero at \(j=1\). This gives the operation
+count. Identical adjacent masks can occur in different blocks. For
+example, with two visible blocks and three identical masks, both
+length orders \((1,2)\) and \((2,1)\) can produce the same alignment
+when both lengths have positive mass. The likelihood sums over
+these latent histories.
+\end{proof}
+
+\section{Rooted recovery from the mask proportions}
+
+\begin{theorem}\label{thm:root}
+Assume the rooted tree is binary with at least three leaves and
+all loss lengths are at least \(f>0\).
+The visible-block probabilities
+\[
+ m_i=\Pr(i\in M\mid M\ne\varnothing),\qquad
+ m_{ij}=\Pr(i,j\in M\mid M\ne\varnothing)
+\]
+identify \(Q_T\), the rooted topology and all loss lengths.
+Let \(N\) be the number of taxa and let \(a\) be the minimum among
+these \(N+\binom N2\) probabilities. Put \(t=a(1-e^{-f/8})\).
+The empirical rooted-triplet estimator in the proof has failure
+probability at most
+\[
+ 2\big(N+\tbinom N2\big)\exp(-2Bt^2)
+\]
+using \(B\) visible blocks with known boundaries.
+With hidden boundaries and lengths bounded by \(L_{\max}\),
+the same estimator using column frequencies has conditional
+failure bound \(2(N+\binom N2)\exp(-2Lt^2/L_{\max})\)
+given \(L\) observed columns.
+\end{theorem}
+\begin{proof}
+Let \(h_i\) and \(h_{ij}\) denote loss lengths from the root to \(i\)
+and to the most recent common ancestor of \(i,j\).
+Survival of both taxa requires no loss along the union of their root
+paths. Before conditioning, their marginal and joint probabilities
+are \(e^{-h_i}\) and \(e^{-h_i-h_j+h_{ij}}\).
+After dividing by \(Q_T\) they yield
+\[
+ C_{ij}:=\log m_{ij}-\log m_i-\log m_j=h_{ij}+\log Q_T.
+\]
+At least one pair crosses the root split, so
+\(\log Q_T=\min_{i<j} C_{ij}\).
+Subtracting this constant recovers the MRCA depths, and
+\(h_i=-\log m_i-\log Q_T\).
+For each triple, the deepest pair is the one displayed by the rooted
+tree, and these rooted triples determine it~\cite{aho}. Every internal
+vertex is the MRCA of some pair. Differences in depths recover
+the edge lengths.
+
+If every empirical probability differs from its true value by at
+most \(t\), it is positive and its logarithm differs by at most
+\(f/8\). The upper endpoint uses \(2-e^{-f/8}\le e^{f/8}\).
+The \(C_{ij}\) errors are at most \(3f/8\). The true winning depth
+leads each alternative by at least \(f\), so the empirical maximum
+correctly calls each rooted triple. Scalar Hoeffding and a union
+bound give the first failure bound.
+
+For hidden boundaries, condition on the block lengths. The masks
+remain independent with the same law, and each column frequency is
+their length-weighted mean. Weighted Hoeffding gives the same bound
+with \(B\) replaced by
+\[
+ B_{\rm eff}=\frac{(\sum_b L_b)^2}{\sum_b L_b^2}
+     \ \ge\ \frac{L}{L_{\max}}.
+\]
+This inequality holds for every length profile of total \(L\),
+so the second bound holds conditional on that total.
+\end{proof}
+
+The unrooted distance \(\log m_i+\log m_j-2\log m_{ij}\) is the
+Additive Dollo Distance of Woodhams et al.~\cite[The Additive
+Dollo Distance]{dollo}. Their model also permits gains. Our
+formulas use the more restrictive root-presence model to recover
+rooted depths and the empty-mask ascertainment factor.
+
+For a scalar function of one mask with variance \(\sigma^2\),
+conditional on the lengths the variance of its column average
+is exactly \(\sigma^2/B_{\rm eff}\), by independence across blocks.
+The nominal variance under \(L\) independent draws would be
+\(\sigma^2/L\). Equal block lengths \(u\) give a discrepancy of
+\(u\)-fold. When lengths are i.i.d.\ with finite second moment,
+\(B_{\rm eff}/B\) converges to
+\((\mathbb E L_b)^2/\mathbb E L_b^2\) by the law of large numbers.
+Column frequencies can be consistent in this model even though
+the independent-column likelihood gives incorrect odds.
+
+\section{Opposite preferences on three blocks}
+
+Let \(T_A=((a,b),(c,d))\) and \(T_B=((a,c),(b,d))\).
+For each of their two root edges and four pendant edges, let the
+survival probability be \(1/2\). For substitution also choose the
+JC69 correlation \(e^{-4t/3}=1/2\) on every edge.
+
+\begin{theorem}\label{thm:witness}
+There is a positive-probability observation under both models
+for which the exact likelihood odds for \(T_A\) against \(T_B\)
+are \(95/28\).
+The odds using only residues are \(19/28\).
+The odds after repeating the mask likelihood across columns
+are \(19/140\).
+With equal priors the two latter rules have strictly larger
+Bayes error than the exact rule in the three-visible-block
+experiment with independent lengths uniform on \(\{1,3\}\).
+In the version observing only masks and lengths, the
+three-block error from repeating masks increases by exactly
+\(20/19773\) over the exact rule.
+\end{theorem}
+\begin{proof}
+In one cherry, the probabilities of retaining both taxa, retaining
+one specified taxon and retaining neither are \(1/8,1/8,5/8\).
+The cherries are independent given root presence. Thus \(ab\)
+has unascertained probability \(5/64\) under \(T_A\) and \(1/64\)
+under \(T_B\). The ascertainment factor is \(39/64\) for both
+models. The mask \(ac\) reverses the ratio.
+For two observed residues both equal to a fixed state, the
+likelihood ratio in favor of their being a cherry is \(28/19\).
+The pair correlation is \(1/4\) within a cherry and \(1/16\)
+across cherries, and the joint probability of a specified
+matching pair is \((1+3\rho)/16\).
+
+Observe two length-one blocks with mask \(ab\) and a length-three
+block with mask \(ac\), all observed residues equal to the fixed
+state. The exact gap odds are \(5\), the residue odds are
+\(19/28\), and the repeated gap odds are \(1/5\). Multiplying
+gives the respective scores. This observation has positive
+probability under both models and a unique posterior-optimal
+choice, yielding strictly higher integrated Bayes error for
+both other scores.
+
+For masks alone, give each mask sign \(+,0,-\) according to
+whether its likelihood ratio is \(5,1,1/5\). Under \(T_A\),
+their probabilities are \(u=10/39,w=27/39,v=2/39\) respectively.
+The positive masks are the two cherries of \(T_A\); the negative
+masks are the two cherries of \(T_B\). Under \(T_B\) the
+probabilities of positive and negative swap.
+The two methods use the sign sum and the length-weighted sign sum.
+When the sign sum is nonzero, the methods disagree exactly when
+two signs on one side have length one and the opposite sign has
+length three. This applies to either direction and each of three
+minority positions. Ties in the true score have equal posterior
+weight. For each affected ordering and length tuple, the increase
+in integrated error is \(\tfrac12(u^2v-uv^2)/8\), with \(1/8\)
+the probability of the length tuple. The total excess is
+\(3(u^2v-uv^2)/8=20/19773\).
+\end{proof}
+
+The construction addresses independent losses of whole
+ancestral blocks. Insertions, overlaps, uncertain homology
+and dependencies between successive loss units remain outside
+the model.
+
+\paragraph{Credits.}
+Kevin Liu, Serita Nelesen, Sindhu Raghavan, C.~Randal Linder and
+Tandy Warnow posed the question. The-Anh Vu-Le directed the
+work. OpenAI Codex developed the proofs, checks and draft
+formalization.
+
+\begin{thebibliography}{9}
+\bibitem{liu} K.~Liu, S.~Nelesen, S.~Raghavan, C.~R.~Linder,
+and T.~Warnow. Barking up the wrong treelength.
+The impact of gap penalty on alignment and tree accuracy.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+6(1), 7--21, 2009.
+\href{https://doi.org/10.1109/TCBB.2008.63}{DOI}.
+\bibitem{simmons} M.~P.~Simmons and H.~Ochoterena.
+Gaps as characters in sequence-based phylogenetic analyses.
+\emph{Systematic Biology} 49(2), 369--381, 2000.
+\href{https://evoluscope.fr/phylographe/biblio/SimmonsOchoterena2000.pdf}{Paper}.
+\bibitem{gapcoder} N.~D.~Young and J.~Healy.
+GapCoder automates the use of indel characters in phylogenetic analysis.
+\emph{BMC Bioinformatics} 4, 6, 2003.
+\href{https://doi.org/10.1186/1471-2105-4-6}{DOI}.
+\bibitem{miklos} I.~Mikl\'os, G.~A.~Lunter, and I.~Holmes.
+A long indel model for evolutionary sequence alignment.
+\emph{Molecular Biology and Evolution} 21(3), 529--540, 2004.
+\href{https://academic.oup.com/mbe/article/21/3/529/1079559}{Paper}.
+\bibitem{warnow} T.~Warnow.
+Standard maximum likelihood analyses of alignments with gaps can be statistically inconsistent.
+\emph{PLoS Currents} 4, RRN1308, 2012.
+\href{https://doi.org/10.1371/currents.RRN1308}{DOI}.
+\bibitem{truszkowski} J.~Truszkowski and N.~Goldman.
+Maximum likelihood phylogenetic inference is consistent on multiple
+sequence alignments, with or without gaps.
+\emph{Systematic Biology} 65(2), 328--333, 2016.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC4748752/}{Paper}.
+\bibitem{aho} A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski, and J.~D.~Ullman.
+Inferring a tree from lowest common ancestors with an application
+to the optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10(3), 405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{DOI}.
+\bibitem{dollo} M.~Woodhams, D.~A.~Steane, R.~C.~Jones, D.~Nicolle,
+V.~Moulton, and B.~R.~Holland. Novel distances for Dollo data.
+\emph{Systematic Biology} 62(1), 62--77, 2013.
+\href{https://doi.org/10.1093/sysbio/sys071}{DOI}.
+\end{thebibliography}
+\end{document}

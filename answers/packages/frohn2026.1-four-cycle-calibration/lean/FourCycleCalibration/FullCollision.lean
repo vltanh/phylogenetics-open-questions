@@ -2,8 +2,9 @@ import FourCycleCalibration.FullCollisionDefs
 import FourCycleCalibration.Triangle
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 4000
+set_option maxHeartbeats 5000000
+set_option Elab.async false
 
 namespace FourCycleCalibration
 
@@ -12,16 +13,35 @@ theorem star_normalization (p : Leaf → ℝ) :
       quartetStarLaw p s₀ s₁ s₂ s₃) = 1 := by
   norm_num [quartetStarLaw, cfnKernel, Fin.sum_univ_succ] <;> ring
 
-/-- Direct finite-state factorization; it does not assert a new Fourier invariant. -/
+private theorem kernel_character (t : ℝ) (x y : Bit) :
+    cfnKernel t x y = (1+t*bitSign x*bitSign y)/2 := by
+  fin_cases x <;> fin_cases y <;> norm_num [cfnKernel, bitSign] <;> ring
+
+private theorem cherry_sum (b c e g r s z m n : ℝ) (x y i j : Bit) :
+    (∑ v : Bit, ∑ w : Bit,
+       z * (g*cfnKernel b y v+(1-g)*cfnKernel c x v) * cfnKernel e v w *
+         m * n * cfnKernel r w i * cfnKernel s w j) =
+       z*m*n/4 * (1 + r*s*bitSign i*bitSign j +
+         e*(g*b*bitSign y+(1-g)*c*bitSign x)*(r*bitSign i+s*bitSign j)) := by
+  have h₀ : bitSign 0 = 1 := by norm_num [bitSign]
+  have h₁ : bitSign 1 = -1 := by norm_num [bitSign]
+  simp only [Fin.sum_univ_two, kernel_character, h₀, h₁]
+  ring
+
+/-- Direct finite-state factorization of the triangle law. -/
 theorem triangle_star_difference (a b c e g : ℝ) (p : Leaf → ℝ)
     (s₀ s₁ s₂ s₃ : Bit) :
     triangleLaw a b c e g p s₀ s₁ s₂ s₃ -
       quartetStarLaw (triangleStarPendants a b c e g p) s₀ s₁ s₂ s₃ =
     (p 0*p 1/16)*(a-e^2*triangleU a b c g*triangleV a b c g)*
       bitSign s₀*bitSign s₁*(1+p 2*p 3*bitSign s₂*bitSign s₃) := by
-  fin_cases s₀ <;> fin_cases s₁ <;> fin_cases s₂ <;> fin_cases s₃ <;>
-    norm_num [triangleLaw, quartetStarLaw, triangleStarPendants, triangleU,
-      triangleV, cfnKernel, bitSign, Fin.sum_univ_succ] <;> ring
+  have h₀ : bitSign 0 = 1 := by norm_num [bitSign]
+  have h₁ : bitSign 1 = -1 := by norm_num [bitSign]
+  unfold triangleLaw
+  simp_rw [cherry_sum]
+  simp [quartetStarLaw, triangleStarPendants, triangleU, triangleV,
+    Fin.sum_univ_two, kernel_character, h₀, h₁]
+  ring
 
 theorem triangle_star_criterion (a b c e g : ℝ) (p : Leaf → ℝ)
     (hp0 : 0 < p 0) (hp1 : 0 < p 1) (hp23 : 0 ≤ p 2*p 3) :
@@ -34,7 +54,7 @@ theorem triangle_star_criterion (a b c e g : ℝ) (p : Leaf → ℝ)
     rw [h₀,sub_self] at hd
     have hz : (p 0*p 1/16)*(a-e^2*triangleU a b c g*triangleV a b c g)*
         (1+p 2*p 3) = 0 := by
-      simpa only [bitSign, if_pos rfl, mul_one] using hd.symm
+      simpa only [show bitSign 0 = 1 by norm_num [bitSign], mul_one] using hd.symm
     have hhead : 0 < p 0*p 1/16 := by positivity
     have htail : 0 < 1+p 2*p 3 := by linarith
     have hz₁ := (mul_eq_zero.mp hz).resolve_right htail.ne'
@@ -163,7 +183,7 @@ theorem star_law_swap_middle (α : Leaf → ℝ) :
   unfold swapMiddleLaw quartetStarLaw
   apply Finset.sum_congr rfl
   intro r _
-  norm_num [swapMiddlePendants] <;> ring
+  norm_num [swapMiddlePendants] <;> ring <;> simp
 
 theorem positive_star_swapped_parameters (α : Leaf → ℝ)
     (hα : ∀ i, 0 < α i ∧ α i < 1) (i : Fin 10) :

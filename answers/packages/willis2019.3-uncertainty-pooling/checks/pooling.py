@@ -95,6 +95,8 @@ def study_witness(study, target_ray, target_score, pages):
         raise ValueError("Three pages are needed")
     j, a = target_ray, study.ray
     r, v, f = exact(study.radius), exact(study.variance), exact(target_score)
+    if not (0 <= j < pages and 0 <= a < pages and nonnegative(r) and nonnegative(v)):
+        raise ValueError("Invalid study summary or target page")
     Q = r*r+v
     active = positive(r) and a == j
     lo, hi = (r, r) if active else (-sp.sqrt(Q), -r)

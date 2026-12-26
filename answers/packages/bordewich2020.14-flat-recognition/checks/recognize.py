@@ -1,4 +1,4 @@
-"""Exact flat split recognition by ordered parity or local signed circuits.
+"""Flat split recognition by an anchor and the cocomparability bigraph test.
 
 Input JSON: n and splits, each split given by the labels on one side (0..n-1).
 """
@@ -109,9 +109,51 @@ def recognize_by_circuits(n, sides):
     return None
 
 
+def slash_free(n, rows):
+    """Test for orders avoiding the Slash matrix by linked ordered pairs."""
+    m = len(rows)
+    graph = {}
+    for i, j in combinations(range(m), 2):
+        a, b = rows[i], rows[j]
+        left = [x for x in range(n) if (a & ~b) >> x & 1]
+        right = [x for x in range(n) if (b & ~a) >> x & 1]
+        for x in left:
+            for y in right:
+                for r, s, u, v in ((i, j, x, y), (j, i, y, x)):
+                    p, q = (0, r, s), (1, u, v)
+                    graph.setdefault(p, []).append(q)
+                    graph.setdefault(q, []).append(p)
+    seen = set()
+    for node in graph:
+        if node in seen:
+            continue
+        component = {node}
+        stack = [node]
+        while stack:
+            v = stack.pop()
+            if (v[0], v[2], v[1]) in component:
+                return False
+            for neighbor in graph[v]:
+                if neighbor not in component:
+                    component.add(neighbor)
+                    stack.append(neighbor)
+        seen.update(component)
+    return True
+
+
+def recognize(n, sides):
+    """Find a taxon for which the sides excluding it admit an ABA-free order."""
+    full = (1 << n) - 1
+    for x in range(n):
+        rows = [s ^ full if s >> x & 1 else s for s in sides]
+        if slash_free(n, rows):
+            return {'anchor': x}
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--method',choices=['order','circuits','deficit'],default='order')
+    parser.add_argument('--method',choices=['anchor','order','circuits','deficit'],default='anchor')
     args = parser.parse_args()
     data=json.load(sys.stdin)
     n=data['n']
@@ -124,7 +166,9 @@ def main():
         if not 0 < len(group) < n:
             raise ValueError('a split requires two nonempty blocks')
         sides.append(sum(1 << x for x in group))
-    if args.method == 'deficit':
+    if args.method == 'anchor':
+        fit = recognize(n, sides)
+    elif args.method == 'deficit':
         from deficit import recognize_by_deficit
         full = recognize_by_deficit(n, sides)
         fit = None if full is None else {'full_system': sorted(full)}

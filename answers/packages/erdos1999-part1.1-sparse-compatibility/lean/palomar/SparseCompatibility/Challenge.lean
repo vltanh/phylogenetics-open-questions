@@ -38,6 +38,10 @@ def repeated {I A : Type*} [Fintype I] (bad : Finset A)
   ∃ S ∈ (Finset.univ : Finset I).powersetCard 3,
     ∃ a ∈ bad, ∀ i ∈ S, z i = a
 
+/-- Contribution of a proposed split set to a sample's compatibility score. -/
+def votes {A : Type*} [DecidableEq A] {k : ℕ} (S : Finset A) (z : Fin k → A) : ℕ :=
+  ∑ i, if z i ∈ S then 1 else 0
+
 end SparseCompatibility
 -- END SHARED DEFINITIONS
 
@@ -86,6 +90,58 @@ theorem sparse_sample_bound (p : A → ℝ) (hp0 : ∀ s, 0 ≤ p s)
     (hl : 3 * n * Real.log n ≤ (l : ℝ) * a) :
     mass (iidWeight p) (fun z : Fin 3 × Fin l → A => ¬ separated z good bad) ≤
       3 / (n : ℝ) ^ 2 + ((3 * l).choose 3 : ℝ) * (b / (n : ℝ) ^ 2) ^ 2 := by
+  sorry
+
+theorem variable_threshold (p : A → ℝ) (hp0 : ∀ a, 0 ≤ p a)
+    (hp1 : ∑ a, p a = 1) (k r : ℕ) (good bad : Finset A) (x y u : ℝ)
+    (hu : 0 < u) (hu' : u ≤ 1) (hy : 0 ≤ y) (hgood : ∀ a ∈ good, x ≤ p a)
+    (hbad : ∀ a ∈ bad, p a ≤ y) :
+    mass (iidWeight p) (fun z : Fin k → A =>
+      (∃ a ∈ good, count z a ≤ r) ∨ (∃ a ∈ bad, r+1 ≤ count z a)) ≤
+      good.card * ((1 - (1-u)*x) ^ k / u^r) + (k.choose (r+1) : ℝ) * y^r := by
+  sorry
+
+theorem missing_second_moment (p : A → ℝ) (hp0 : ∀ a, 0 ≤ p a)
+    (hp1 : ∑ a, p a = 1) (k : ℕ) (G : Finset A) :
+    (∑ a ∈ G, (1-p a)^k) ≤
+    mass (iidWeight p) (fun z : Fin k → A => ∃ a ∈ G, ∀ i, z i ≠ a) *
+      (1 + ∑ a ∈ G, (1-p a)^k) := by
+  sorry
+
+theorem competitor_bound (p : A → ℝ) (hp0 : ∀ a, 0 ≤ p a)
+    (hp1 : ∑ a, p a = 1) [DecidableEq A] (G B : Finset A) (hd : Disjoint G B)
+    (k : ℕ) (u : ℝ) (hu : 0 < u) (hu' : u ≤ 1) :
+    mass (iidWeight p) (fun z : Fin k → A =>
+      (∑ i, if z i ∈ G then 1 else 0 : ℕ) ≤ (∑ i, if z i ∈ B then 1 else 0 : ℕ)) ≤
+      (1 + (u - 1)*(∑ a ∈ G, p a) + (u⁻¹ - 1)*(∑ a ∈ B, p a))^k := by
+  sorry
+
+theorem optimal_competitor (p : A → ℝ) (hp0 : ∀ a, 0 ≤ p a)
+    (hp1 : ∑ a, p a = 1) [DecidableEq A] (G B : Finset A) (hd : Disjoint G B)
+    (k : ℕ) (hg : (∑ a ∈ B, p a) < ∑ a ∈ G, p a) :
+    mass (iidWeight p) (fun z : Fin k → A =>
+      (∑ i, if z i ∈ G then 1 else 0 : ℕ) ≤ (∑ i, if z i ∈ B then 1 else 0 : ℕ)) ≤
+      (1 - (Real.sqrt (∑ a ∈ G, p a) - Real.sqrt (∑ a ∈ B, p a))^2)^k := by
+  sorry
+
+theorem recovery_bound {J : Type*} [Fintype J] (p : A → ℝ)
+    (hp0 : ∀ a, 0 ≤ p a) (hp1 : ∑ a, p a = 1) [DecidableEq A]
+    (G B : J → Finset A) (hd : ∀ j, Disjoint (G j) (B j))
+    (k : ℕ) (hg : ∀ j, (∑ a ∈ B j, p a) < ∑ a ∈ G j, p a) :
+    mass (iidWeight p) (fun z : Fin k → A => ∃ j,
+      (∑ i, if z i ∈ G j then 1 else 0 : ℕ) ≤ (∑ i, if z i ∈ B j then 1 else 0 : ℕ)) ≤
+      ∑ j, (1 - (Real.sqrt (∑ a ∈ G j, p a) - Real.sqrt (∑ a ∈ B j, p a))^2)^k := by
+  sorry
+
+theorem sample_size {J : Type*} [Fintype J] (p : A → ℝ)
+    (hp0 : ∀ a, 0 ≤ p a) (hp1 : ∑ a, p a = 1) [DecidableEq A]
+    (S : Finset A) (R : J → Finset A) (k : ℕ) (c δ : ℝ)
+    (hc : 0 < c) (hc' : c < 1) (hd : 0 < δ)
+    (hg : ∀ j, (∑ a ∈ R j \ S, p a) < ∑ a ∈ S \ R j, p a)
+    (hr : ∀ j, 1 - (Real.sqrt (∑ a ∈ S \ R j, p a) -
+      Real.sqrt (∑ a ∈ R j \ S, p a))^2 ≤ c)
+    (hk : Real.log (Fintype.card J / δ) / (-Real.log c) ≤ k) :
+    mass (iidWeight p) (fun z : Fin k → A => ∃ j, votes S z ≤ votes (R j) z) ≤ δ := by
   sorry
 
 end Probability

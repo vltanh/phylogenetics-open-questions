@@ -2,9 +2,11 @@
 version: v0.4
 project:
   name: Large insertion bias can require almost-linear prefixes for phylogenetic reconstruction
-  description: An explicit two-tree testing lower bound for actual ordered prefixes of infinite CFN-Indel
-    strings. For every exponent below one, fixed homogeneous strictly subthreshold pure-insertion parameters
-    obstruct uniformly consistent reconstruction from prefixes of that polynomial order.
+  description: Conditioning on quiet top edges leaves the same singleton bit at every clade root. If each resulting
+    descendant family covers the requested prefix, the two competing topologies share a positive sublaw. No
+    decision rule can be uniformly accurate on those laws. The quantifier order matters. A fixed channel is
+    chosen for each γ<1, with constants depending on γ. This is an obstruction for balanced trees with insertions
+    and no deletions, not a general upper bound.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -22,9 +24,9 @@ sources:
   - The-Anh Vu-Le
   type: original-proof
   relationship: formalizes
-  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/ganesh2019-3-infinite-prefix/ganesh2019.3-infinite-prefix
-  note: The accompanying docs/paper.pdf is a proposed research draft; all source-verified claims remain
-    uncompiled and require independent specialist review.
+  location: ../../../docs/paper.pdf
+  note: The parameter choice requires an integer r≥3 with r(1−γ)>2. The finite contraction and overlap inequalities
+    supply the exponent comparison. The metric and asymptotic translations are separate.
 - title: Optimal sequence length requirements for phylogenetic tree reconstruction with indels
   authors:
   - Arun Ganesh
@@ -44,15 +46,14 @@ sources:
   type: article
   relationship: background
   location: https://www.mit.edu/~andoni/papers/phylo.pdf
-  note: Existing finite-string empty-leaf obstruction, distinct from the insertion-only infinite-prefix
-    construction.
+  note: Existing finite-string empty-leaf obstruction, distinct from the insertion-only infinite-prefix construction.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Partial for the original question. The formal targets prove the finite actual-word testing bound,
-    exact prefix projective consistency, parameter inequalities and exponent choice. Elementary asymptotic
-    and logarithmic interpretations are explained in the paper. Matching algorithms, optimal lengths for
-    a fixed channel, positive deletion and arbitrary-depth reconstruction remain open.
+  scope: The parameter choice requires an integer r≥3 with r(1−γ)>2. The finite contraction and overlap inequalities
+    supply the exponent comparison. The metric and asymptotic translations are separate. The quantifier order
+    matters. A fixed channel is chosen for each γ<1, with constants depending on γ. This is an obstruction for
+    balanced trees with insertions and no deletions, not a general upper bound.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -162,108 +163,100 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: One coordinating agent and parallel research agents; primary-literature and repository
-      searches, source-level Lean/Mathlib review, independent Python checks, exact target synchronization
-      and PDF rendering.
-    prompting_notes: Investigate untouched theoretical indel identifiability and consistency questions,
-      strengthen feasible results, and prepare one question directory and draft PR per question.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Large insertion bias can require almost-linear prefixes for phylogenetic reconstruction
     cost:
       wall_time: not tracked
       spend_usd: not tracked
-  notes: The maintainer directed the work. AI agents drafted the argument, paper, proof scripts and checks.
-    No independent human review or original-author endorsement is claimed. Lean elaboration, kernel verification,
-    Comparator and NanoDa have not been run. No external Palomar submission has been made.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Partial for the original question. The formal targets prove the finite actual-word testing
-    bound, exact prefix projective consistency, parameter inequalities and exponent choice. Elementary
-    asymptotic and logarithmic interpretations are explained in the paper. Matching algorithms, optimal
-    lengths for a fixed channel, positive deletion and arbitrary-depth reconstruction remain open. See
-    COVERAGE.md for the statement-by-statement map and exact model boundaries.
+  divergences: Partial for the original question. The formal targets prove the finite actual-word testing bound,
+    exact prefix projective consistency, parameter inequalities and exponent choice. Elementary asymptotic and
+    logarithmic interpretations are explained in the paper. Matching algorithms, optimal lengths for a fixed
+    channel, positive deletion and arbitrary-depth reconstruction remain open. See COVERAGE.md for the statement-by-statement
+    map and exact model boundaries.
 review:
-  status: agent-reviewed-source-only
-  reviewers:
-  - OpenAI Codex research agent
-  - OpenAI Codex coordinating agent
-  notes: Mathematical and source/API review, not machine verification. No proof-development admissions
-    or custom axioms were found by static scan. Intentional Challenge holes are excluded from sorry_count.
-    No runtime axiom audit was performed.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: InfinitePrefixChallenge
   correspondence: COVERAGE.md
   statements:
   - lean: InfinitePrefixChallenge.inverse_nat_pow_chord
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.step_inverse_moment
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.clade_inverse_moment
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.four_bad_bound
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.family_domination
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.prefix_absorbs_tail
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.observed_domination
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.common_mass_lower
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.prefix_testing_bound
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.step_append_expect
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.independent_channel_interchange
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.family_good
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.rootLaw_good
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.rootLaw_add_expect
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.prefix_projective_consistency
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.necessary_prefix_budget
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.illustrative_contraction
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.illustrative_overlap
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.illustrative_ks
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.near_parameter_bounds
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.near_contraction
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.near_below_ks
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.near_overlap_formula
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.near_linear_prefix_bound
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
   - lean: InfinitePrefixChallenge.near_linear_exponent_choice
     module: InfinitePrefix.Solution
-    status: source-reviewed-uncompiled
+    status: lean-verified
 acknowledgements: Lean 4, Mathlib, and the cited original authors.

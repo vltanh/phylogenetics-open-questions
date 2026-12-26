@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public section
+@[expose] public section
 
 namespace TripletReflection
 
@@ -101,16 +101,16 @@ def joined (a b : Nat) : Nat :=
   if a ||| b = 7 then 8 + Nat.log2 (if a = 1 ∨ a = 2 ∨ a = 4 then a else b)
   else a ||| b
 
-def omit (row : List Nat) (indices : Taxa) : List Nat :=
+def removeAtIndices (row : List Nat) (indices : Taxa) : List Nat :=
   (row.zipIdx.filter (fun e => decide (e.2 ∉ indices))).map Prod.fst
 
 def join (s : State) (i j : Nat) : State :=
   ⟨s.width-1, fun q => (s.rows q).image (fun row =>
-    omit row {i,j} ++ [joined (row[i]?.getD 0) (row[j]?.getD 0)])⟩
+    removeAtIndices row {i,j} ++ [joined (row[i]?.getD 0) (row[j]?.getD 0)])⟩
 
 def split (s : State) (i : Nat) : State :=
   ⟨s.width+1, fun q => (s.rows q).biUnion (fun row =>
-    let keep := omit row {i}
+    let keep := removeAtIndices row {i}
     let a := row[i]?.getD 0
     {keep ++ [a,0], keep ++ [0,a]})⟩
 

@@ -71,8 +71,9 @@ abbrev Ranking (n : ℕ) := Equiv.Perm (Fin n)
 def Extends (E : Finset (Fin n × Fin n)) (σ : Ranking n) : Prop :=
   ∀ e ∈ E, σ e.1 ≤ σ e.2
 
-def extensions (E : Finset (Fin n × Fin n)) : Finset (Ranking n) :=
-  Finset.univ.filter (Extends E)
+def extensions (E : Finset (Fin n × Fin n)) : Finset (Ranking n) := by
+  classical
+  exact Finset.univ.filter (Extends E)
 
 def extensionCount (E : Finset (Fin n × Fin n)) : ℕ := (extensions E).card
 

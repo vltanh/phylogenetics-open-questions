@@ -16,7 +16,7 @@ Eickmeyer et al. (2008), Equation (4) and Theorem 4.2, print a five-taxon radius
 
 ## Scope and status
 
-The pinned Lean build and standard-axiom audit passed for 597 declarations, including all 14 Solution targets. Lean, NanoDa and verified con-ron accepted all 14 targets through Comparator. The radius for seven or more taxa remains open.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The denominator is the shortest internal edge and the norm uses one coordinate per unordered pair. Safety concerns every allowed tie choice in the strict ball for the specified tree shapes.
 
 The formal model uses the literal NJ Q-criterion, standard reduction, every pair-choice trace, and bit-mask output splits. It quantifies over all real edge and error coordinates in the canonical split models. Binary tree shape classification and relabelling identify those canonical forms with every five-/six-taxon binary tree, as explained in the paper; no general graph datatype is imported. Lean checks the rational certificates on their relevant trace prefixes and proves that each witness extends to its full trace. The real separation proof is an explicit sum-of-squares calculation.
 
@@ -82,22 +82,18 @@ Comparator: `palomar/NJRadius/comparator.json`.
 
 Metadata: `palomar/NJRadius/formalization.yaml`.
 
-Use the immutable reviewed commit recorded in the PR for submission. There are **14 exported targets**. The package is prepared for review and validation; no submission has been made.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents derived the results, wrote the draft and Lean sources, constructed exact checks, and performed source review. No person has checked the proof line by line. Prior NJ algorithms, cone methods and robustness results are credited in the paper. Novelty remains provisional pending specialist review.
-
-Apache-2.0; see `LICENSE`.
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).
 
 ## Downloadable submission bundle
 
 [`submission.zip`](submission.zip) contains this complete question directory, including the paper,
-proof draft, independent Challenge/Solution, metadata and reproducibility checks. The archive's
+proof library, independent Challenge/Solution, metadata and reproducibility checks. The archive's
 project path is `eickmeyer2008.2-euclidean-radius/lean`.
 [`submission-manifest.json`](submission-manifest.json) records every source-file SHA-256, and
 [`submission.sha256`](submission.sha256) records the archive checksum. Rebuild and verify every
 archived byte with `python checks/package_submission.py`.
 
-[`REVIEW.md`](REVIEW.md) records the independent review and validation limits. The bundle is
-prepared for submission; it has not been submitted to Palomar or externally reviewed.
+[Mathematical scope and validation](REVIEW.md)

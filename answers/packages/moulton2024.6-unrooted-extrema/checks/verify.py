@@ -2,8 +2,7 @@
 
 Enumerates every unlabelled phylogenetic tree with 3..9 leaves, including
 multifurcations. Checks the original pair-distance Pauplin formula, all four
-extrema, completeness, and positive edge-weight approximations. This does not
-compile Lean and finite checks do not establish the all-size theorem.
+extrema, completeness, positive edge weights and the pairwise ranking criterion.
 """
 from fractions import Fraction as F
 from math import prod
@@ -52,6 +51,48 @@ def concentration(a,j,r):
     return w
 
 
+def rankings(g, leaves, data):
+    """Test both orders of each pair using the actual edge coefficients."""
+    edges = list(g.edges)
+    pendant = {x: next(e for e in edges if x in e) for x in leaves}
+    neighbour = {x: next(iter(g[x])) for x in leaves}
+    star = len(set(neighbour.values())) == 1
+
+    def scores(x, weights):
+        return tuple(sum(weights[e]*data[x, e][i] for e in edges) for i in range(2))
+
+    def boost(deficit, gain):
+        assert gain > 0
+        return max(F(0), deficit/gain + 1)
+
+    for x in leaves:
+        assert all(data[x, e][0] == data[x, e][1] for e in edges) == star
+        u = neighbour[x]
+        for y in leaves:
+            if x == y:
+                continue
+            i, l = pendant[x], pendant[y]
+            if u == neighbour[y]:
+                cross = (F(1, 2*(g.degree(u)-1)), F(1, 2*(len(leaves)-1)))
+                assert data[x, l] == data[y, i] == cross
+                assert data[x, i] == data[y, l] == (F(1, 2), F(1, 2))
+                assert all(data[x, e] == data[y, e] for e in edges if e not in (i, l))
+                continue
+            toward_y = nx.shortest_path(g, u, y)[1]
+            j = next(e for e in edges if u in e and x not in e and toward_y not in e)
+            px, fx = data[x, j]
+            py, fy = data[y, j]
+            assert fx == fy and py < px and fx < px
+            w = dict.fromkeys(edges, F(1))
+            w[l] += boost(scores(x, w)[1]-scores(y, w)[1], data[y, l][1]-data[x, l][1])
+            pa_x, fp_x = scores(x, w)
+            pa_y, _ = scores(y, w)
+            w[j] += boost(pa_y-pa_x, px-py) + boost(fp_x-pa_x, px-fx)
+            pa_x, fp_x = scores(x, w)
+            pa_y, fp_y = scores(y, w)
+            assert min(w.values()) > 0 and pa_y < pa_x and fp_x < fp_y and fp_x < pa_x
+
+
 def main():
     seen={n:0 for n in range(3,10)}
     maxima={n:[None]*4 for n in seen}
@@ -65,6 +106,7 @@ def main():
                 continue
             seen[n]+=1
             leaves,data=coefficients(g)
+            rankings(g, leaves, data)
             lim=limits(n)
             for pa,fp in data.values():
                 got=(pa/fp,fp/pa,pa-fp,fp-pa)
@@ -91,7 +133,7 @@ def main():
     print('All unlabelled phylogenetic trees, with arbitrary vertex degrees:')
     print(seen)
     print(f'{sum(seen.values())} trees; {edge_cases} exact leaf-edge cases; {positive_checks} strict-positive checks.')
-    print('Original Pauplin formula, both completeness identities, and all four sharp extrema passed.')
+    print('Graph coefficients, completeness, sharp extrema and pairwise rankings passed.')
 
 
 if __name__=='__main__':main()

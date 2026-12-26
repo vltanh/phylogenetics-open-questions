@@ -94,11 +94,12 @@ theorem confidence_cells_margin {Θ G : Type*} (P : Θ → ℝ) (θstar : Θ)
   have hr := hregret θ hθ
   linarith
 
+open scoped NNReal
 open MeasureTheory ProbabilityTheory
 
 /-- Two-sided sub-Gaussian tail bound, with the actual measure in the conclusion. -/
-theorem subgaussian_absolute_tail {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (Z : Ω → ℝ) {c : ℝ≥0}
+theorem subgaussian_absolute_tail {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
+    (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ] (Z : Ω → ℝ) {c : ℝ≥0}
     (hZ : HasSubgaussianMGF Z c μ) {t : ℝ} (ht : 0 ≤ t) :
     μ.real {ω | t < |Z ω|} ≤ 2 * Real.exp (-t ^ 2 / (2 * c)) := by
   have hsub : {ω | t < |Z ω|} ⊆ {ω | t ≤ Z ω} ∪ {ω | t ≤ (-Z) ω} := by
@@ -114,10 +115,10 @@ theorem subgaussian_absolute_tail {Ω : Type*} [MeasurableSpace Ω]
     _ ≤ μ.real {ω | t ≤ Z ω} + μ.real {ω | t ≤ (-Z) ω} := measureReal_union_le _ _
     _ ≤ 2 * Real.exp (-t ^ 2 / (2 * c)) := by linarith
 
-/-- Hoeffding's inequality for a centered bounded empirical average. It is proved using
-Mathlib's Hoeffding lemma and independent sub-Gaussian summation, not assumed. -/
-theorem bounded_average_tail {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n)
+set_option maxHeartbeats 500000 in
+/-- Hoeffding's inequality for a centered bounded empirical average. -/
+theorem bounded_average_tail {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
+    (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n)
     (Y : Fin n → Ω → ℝ) {B t : ℝ} (hB : 0 < B) (ht : 0 ≤ t)
     (hindep : iIndepFun Y μ) (hmeas : ∀ i, AEMeasurable (Y i) μ)
     (hbound : ∀ i, ∀ᵐ ω ∂μ, Y i ω ∈ Set.Icc 0 B) :
@@ -139,9 +140,15 @@ theorem bounded_average_tail {Ω : Type*} [MeasurableSpace Ω]
     simp [c, Real.norm_eq_abs, abs_of_pos hB]
   have htail' : μ.real {ω | t < |centeredAverage μ Y ω|} ≤
       2 * Real.exp (-t ^ 2 / (2 * ((1 / (n : ℝ)) ^ 2 * ((n : ℝ) * (c : ℝ))))) := by
-    simpa only [centeredAverage, one_div, div_eq_mul_inv, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, NNReal.coe_mul,
-      NNReal.coe_mk, NNReal.coe_natCast, mul_comm] using htail
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Finset.sum_apply] at htail
+    have hcN : (((n : ℝ≥0) : ℝ)) = n := by simp
+    have hp : ((⟨(1 / (n : ℝ)) ^ 2, sq_nonneg _⟩ * ((n : ℝ≥0) * c) : ℝ≥0) : ℝ) =
+        (1 / (n : ℝ)) ^ 2 * ((n : ℝ) * (c : ℝ)) := by
+      change (1 / (n : ℝ)) ^ 2 * (((n : ℝ≥0) : ℝ) * (c : ℝ)) = _
+      rw [hcN]
+    rw [hp] at htail
+    simpa only [centeredAverage, one_div, div_eq_mul_inv, mul_one, hcN, mul_comm] using htail
   calc
     μ.real {ω | t < |centeredAverage μ Y ω|} ≤
       2 * Real.exp (-t ^ 2 / (2 * ((1 / (n : ℝ)) ^ 2 * ((n : ℝ) * (c : ℝ))))) := htail'
@@ -153,7 +160,7 @@ theorem bounded_average_tail {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Centering by individual expectations equals empirical loss minus population risk
 when all sample coordinates have that population risk. -/
-theorem centered_average_common_mean {Ω : Type*} [MeasurableSpace Ω]
+theorem centered_average_common_mean {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
     (μ : Measure Ω) {n : ℕ} (hn : 0 < n) (Y : Fin n → Ω → ℝ) (m : ℝ)
     (hmean : ∀ i, (∫ z, Y i z ∂μ) = m) :
     ∀ ω, centeredAverage μ Y ω = (∑ i, Y i ω) / n - m := by
@@ -165,8 +172,8 @@ theorem centered_average_common_mean {Ω : Type*} [MeasurableSpace Ω]
   <;> ring
 
 /-- Finite union bound over all grid configurations, with no independence between them. -/
-theorem finite_grid_tail {Ω G : Type*} [MeasurableSpace Ω] [Fintype G]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (error : G → Ω → ℝ) (t b : ℝ)
+theorem finite_grid_tail {Ω G : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω] [instFintypeG : Fintype G]
+    (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ] (error : G → Ω → ℝ) (t b : ℝ)
     (htail : ∀ g, μ.real {ω | t < |error g ω|} ≤ b) :
     μ.real {ω | ∃ g, t < |error g ω|} ≤ Fintype.card G * b := by
   have hset : {ω | ∃ g, t < |error g ω|} = ⋃ g, {ω | t < |error g ω|} := by
@@ -182,7 +189,7 @@ theorem finite_grid_tail {Ω G : Type*} [MeasurableSpace Ω] [Fintype G]
 /-- The finite-grid event gives simultaneous coverage of every population minimizer,
 even when minimizers or numerical intervals depend nonuniquely on the data. -/
 theorem confidence_cells_coverage_probability {Ω Θ G : Type*}
-    [MeasurableSpace Ω] [Fintype G] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    [instMeasurableSpaceΩ : MeasurableSpace Ω] [instFintypeG : Fintype G] (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ]
     (P : Θ → ℝ) (E lo hi : Ω → G → ℝ) (center : G → Θ)
     (near : Θ → G → Prop) {a t b : ℝ}
     (hcover : ∀ θ, ∃ g, near θ g)
@@ -206,7 +213,7 @@ theorem confidence_cells_coverage_probability {Ω Θ G : Type*}
 /-- End-to-end finite-sample coverage: bounded independent observations, literal
 empirical averages, numerical intervals, and a geometric net imply the stated bound. -/
 theorem bounded_loss_confidence_coverage {Ω Θ G : Type*}
-    [MeasurableSpace Ω] [Fintype G] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    [instMeasurableSpaceΩ : MeasurableSpace Ω] [instFintypeG : Fintype G] (μ : Measure Ω) [instIsProbabilityMeasureμ : IsProbabilityMeasure μ]
     {n : ℕ} (hn : 0 < n) (Y : G → Fin n → Ω → ℝ)
     (P : Θ → ℝ) (lo hi : Ω → G → ℝ) (center : G → Θ)
     (near : Θ → G → Prop) {a t B : ℝ} (hB : 0 < B) (ht : 0 ≤ t)

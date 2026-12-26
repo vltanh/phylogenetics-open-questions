@@ -1,34 +1,106 @@
-# Hardness of species-tree inference from one complete multi-copy gene tree
+# Hardness of minimum deep coalescence with complete gene trees
 
-Zhang's §2.1 allows several gene copies from a species, and uses L(G) for the **set** of labels. Section 5, p. 1690, asks about equal sets of taxon labels. The Max Cut gadgets of Theorem 4.1 have different supports. Here every species occurs in the sole input gene tree, and all species have exactly the **same number of copies**. The decision problem for this class is NP-complete. The construction needs repeated labels and leaves the complete one-copy version unresolved. [Zhang, pp. 1685–1687, 1690](https://doi.org/10.1109/TCBB.2011.83)
+**Draft resolution of `zhang2011.1`.** Minimum deep coalescence is NP-complete in decision form for an unweighted set of distinct complete single-copy genes. It is also NP-complete for a single complete gene with equal multiplicity at every taxon. Both results use rooted binary trees.
 
-## Reduction
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Profile generator](single.py) · [Checks](check.py) · [Lean statements](lean/palomar/CompleteMDC/Solution.lean)
 
-Start with the binary data arrangement problem. An unweighted guest tree H has its vertices injected into the leaves of a perfect binary host of height h = ceil(log₂ |V(H)|). The objective D is the sum of host distances across guest edges. This problem is NP-hard by Çela, Schauer and Staněk, Theorem 26, applied with d = 2. Add isolated vertices to the guest to make its vertex count n = 2ʰ, so placements are now bijections with unchanged objectives. Write m for its number of edges. [Çela, Schauer and Staněk, §2 and Theorem 26](https://arxiv.org/pdf/1512.08404)
+## Construction
 
-Let B be any fixed rooted binary tree with one leaf for each vertex of the padded graph. Construct one gene tree by starting with B and repeatedly making the current tree and an extra subtree the two children of a new root. Use the following extra subtrees in any order.
+[Zhang, Sections 2.1, 2.4, 4 and 5](https://doi.org/10.1109/TCBB.2011.83) defines the score by LCA reconciliation and asks about identical taxon sets. The hardness source is [binary data arrangement, Definition 2 and Theorems 3 and 26](https://arxiv.org/pdf/1512.08404).
 
-- For every edge uv attach Q copies of the two-leaf cherry (u,v).
-- For each vertex x attach M − Q deg(x) individual leaves labelled x.
+For single-copy genes a family of matched quartets forces the species tree to split a guest set from an auxiliary set and to balance both sides recursively. The remaining genes encode the distances of guest edges. The number of genes grows polynomially with the guest size. For equal multiplicities a complete base tree supports a spine of cherries and singleton grafts. A single gene with unique labels admits cost zero. The [score-budget kernel](../zhang2011.3-mdc-kernel/README.md) treats complete single-copy profiles with small total score.
 
-Use Q = 2n² + 1 and M = Qmn + 2n² + 1. The number of extra occurrences of each vertex label is exactly M. All new spine roots subtend B, hence map to the species root. The gene has n(M+1) leaves and polynomial size, including the padding. The small instances with no guest edges are trivial.
+## Reproduction
 
-For a candidate rooted binary species tree S on all n vertices, write d(x) for its root-to-leaf depth, l(u,v) for the depth of the least common ancestor and P(S) for the sum of leaf depths. Let b(S) be the ordinary MDC cost of B against S. Every species edge is used already by B. Under the LCA reconciliation, the added lineage contributions of an attached singleton sum to d(x). For an attached cherry they sum to d(u)+d(v)−l(u,v), counting the common ancestral path just once. The root of B and all added spine roots map to the species root. Summing gives the exact identity
+```sh
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-    DC(G,S) = M P(S) − Q Σ_{uv∈E(H)} l(u,v) + b(S).
+Use Python 3.10 or later. The checks compare reconciliation paths with clade scores, test the incidence and cyclic ordering formulas, and enumerate small simple graphs and candidate species trees for the single-gene reduction. The generator streams nested binary tuples. A full background has order $n^9$ genes. The following example inspects the beginning of the stream for a guest with one edge.
 
-The inequalities 0 ≤ b(S) < 2n² follow by counting at most n lineages on each of fewer than 2n species edges. Also 0 ≤ Σ l(u,v) ≤ m(n−1). Thus improving integer P by one always takes precedence over the other two terms. The minimum of P for n = 2ʰ is nh and is attained exactly by the perfect shape. Indeed Kraft equality gives Σ 2^(−d(x)) = 1. Strict convexity of 2^(−t) gives P/n ≥ log₂ n, with equality only at equal depths.
+```python
+from single import profile, threshold
 
-On the perfect host l(u,v) = h − dist(u,v)/2. The species-tree score becomes
+genes = profile(1024, [(2, 7)])
+edge_gene = next(genes)
+first_background_gene = next(genes)
+budget = threshold(1024, 1, 2)
+```
 
-    DC(G,S) = Mnh − Qmh + Q D/2 + b(S).
+## Verification
 
-All host distances are even. One step in the integer D/2 dominates the entire possible variation in b. Consequently any optimal species tree recovers an optimal placement. More explicitly, for an arrangement threshold K in the nontrivial range 0 ≤ K ≤ 2hm, use the MDC threshold Mnh − Qmh + Q floor(K/2) + 2n². A nonperfect species tree exceeds Mnh + 2n² by the bounds above (using n≥2 and m≥1); a perfect tree meets the threshold exactly when its placement meets K. The construction is a many-one reduction. Membership in NP follows by evaluating the LCA reconciliation on the proposed species tree.
+Lean proves the conditional threshold equivalences for the binary trees, including the lineage counts, rotation bound, clade inequalities, shape gap, edge scores and balanced graft identity. The manuscript establishes the sampling and labelling hypotheses, the identification with path reconciliation, the host correspondence and the complexity reduction.
 
-## Scope and checks
+[Challenge](lean/palomar/CompleteMDC/Challenge.lean) contains statement placeholders for the [comparator](lean/palomar/CompleteMDC/comparator.json). The axiom audit covers the library and Solution.
 
-This proves hardness even with the number of gene trees fixed at one, for multi-copy data with identical per-species sampling counts. For a single gene with unique labels the gene itself has cost zero. Establishing hardness for a *profile* of complete uniquely labelled genes would require another argument. PR 358 gives a parameterized algorithm for that profile, where the parameter is the total extra-lineage budget. [PR 358](https://github.com/vltanh/phylogenetics-open-questions/pull/358)
-
-The executable check enumerates all rooted binary candidates on four or fewer labels and computes MDC directly by tracing gene edges under the LCA map. It compares that score with the identity above and tests recovery of graph arrangements on all four-vertex simple graphs. Run `python check.py` in this directory.
-
-Çela, Schauer and Staněk proved the graph arrangement hardness result. Louxin Zhang posed the phylogenetic question and supplied the reconciliation model. The Formal Phylogenetics catalogue and its PR history provided the starting point. OpenAI Codex derived this reduction and prepared the check at the user's direction. The result awaits independent mathematical review.
+| Declaration in `CompleteMDCChallenge` | Manuscript |
+|---|---|
+| `positive` | Section 4, monotonicity |
+| `slopeBound` | Section 4, first derivative estimate |
+| `entropyBound` | Section 4, entropy bound |
+| `lower` | Section 4, logarithm bound |
+| `scale` | Section 4, rescaling the series |
+| `difference` | Section 4, entropy identity |
+| `localCost` | Section 4, fork identity |
+| `globalScale` | Section 4, normalized lower bound |
+| `powers` | Section 4, polynomial coefficients |
+| `gapMono` | Section 4, monotonicity of the gap |
+| `certificate` | Section 4, polynomial certificate |
+| `small` | Section 4, small clades |
+| `gapOne` | Section 4, integral imbalance |
+| `smallPenalty` | Section 4, small child penalty |
+| `largePenalty` | Section 4, large child penalty |
+| `sameSize` | Section 4, equal sizes |
+| `obstacle` | Section 4, ordered fork |
+| `split` | Section 4, arbitrary fork |
+| `leaves` | Section 4, nonempty trees |
+| `rigidity` | Section 4, telescoping and gap |
+| `optimal` | Section 4, equality case |
+| `perfect` | Section 4, equal splitting |
+| `perfectCost` | Section 4, perfect mean cost |
+| `triangular` | Section 3, ordered endpoints |
+| `rotation` | Section 3, run bound |
+| `draw` | Section 3, conditional fraction |
+| `sample` | Section 3, initial draws |
+| `prefixBound` | Section 3, prefix bound |
+| `blockCounts` | Section 3, within-unit counts |
+| `quartetBound` | Section 3, quartet estimate |
+| `aggregate` | Section 3, averaging |
+| `mixture` | Section 3, mean reward |
+| `cladeData` | Section 3, clade bound including pure clades |
+| `inside` | Section 1, contained subtree |
+| `count` | Section 1, component count |
+| `visible` | Section 1, positive coverage |
+| `extra` | Section 1, extra lineages |
+| `perEdge` | Section 1, edge average |
+| `profile` | Section 1, profile sum |
+| `pathLengths` | Section 1, total leaf depth |
+| `crossings` | Section 5, spine extension |
+| `edgeEq` | Section 5, edge sums |
+| `signal` | Section 5, edge caterpillar |
+| `cardinality` | Section 3, background size |
+| `dominate` | Section 5, margin dominates signal |
+| `decideProfile` | Section 5, profile threshold |
+| `height` | Section 6, height on a perfect tree |
+| `linearDepth` | Section 6, linear lower bound |
+| `minimize` | Section 6, minimizer |
+| `supportGrows` | Section 6, support under grafting |
+| `addition` | Section 6, lineage addition |
+| `graftScore` | Section 6, grafted score |
+| `loads` | Section 6, sum over grafts |
+| `cherry` | Section 6, cherry contribution |
+| `balance` | Section 6, local multiplicities |
+| `sumDepth` | Section 6, summed LCA depths |
+| `combine` | Section 6, total load |
+| `multiCopy` | Section 6, score identity |
+| `ceiling` | Section 6, maximum external path length |
+| `residual` | Section 6, base score |
+| `budget` | Section 6, single-gene threshold |
+| `graphScore` | Section 5, edge cost sum |
+| `incidence` | Section 3, incidence to local data |
+| `allData` | Section 3, all proper clades |
+| `oneCopy` | Section 7, single-copy decision |
+| `oneGene` | Section 7, single-gene decision |

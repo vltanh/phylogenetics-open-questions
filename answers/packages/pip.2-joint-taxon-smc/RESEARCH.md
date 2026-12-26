@@ -1,0 +1,8 @@
+# Sources and scope
+
+- Section 3 of Bouchard-Côté and Jordan gives the ordered PIP alignment likelihood, including the factorial of the visible column count and marginalization over all-gap columns. Proposition 2 gives a stationary marked sequence law and reversibility. Section 4, p. 1164, proposes SMC for the joint tree and alignment posterior. [PIP](https://doi.org/10.1073/pnas.1220450110)
+- Bouchard-Côté, Sankararaman and Jordan use forests in a phylogenetic SMC on aligned data. Dinh, Darling and Matsen specify the edge, split position and pendant length of an online taxon proposal, with its unique deletion parent. Their observations arrive as an MSA. [PosetSMC](https://doi.org/10.1093/sysbio/syr131) [Online SMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5920340/)
+- Hajiaghayi and colleagues estimate CTMC transition probabilities with time-integrated path sampling. Section 3.1 uses a more general string model for the phylogenetic SMC experiment and a separate PIP parameter recovery experiment with grouped-independence Metropolis-Hastings. [TIPS](https://proceedings.mlr.press/v32/hajiaghayi14.html)
+- Maiolo and colleagues use a length-aware maximum-likelihood merge along a fixed guide tree. ProPIP includes temperature-controlled stochastic backtracking on that tree. The conditional proposal here sums extension weights within each particle's joint tree and alignment state. [Progressive PIP](https://doi.org/10.1186/s12859-018-2357-1) [ProPIP](https://doi.org/10.1186/s12859-021-04442-8)
+
+The mathematical particle limit concerns an increasing particle count for a fixed dataset. Comparative finite-particle efficiency and alignment quality remain empirical questions.

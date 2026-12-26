@@ -1,6 +1,7 @@
 module
 public import Mathlib
-public section
+
+@[expose] public section
 
 namespace TripletReflection
 
@@ -101,16 +102,16 @@ def joined (a b : Nat) : Nat :=
   if a ||| b = 7 then 8 + Nat.log2 (if a = 1 ∨ a = 2 ∨ a = 4 then a else b)
   else a ||| b
 
-def omit (row : List Nat) (indices : Taxa) : List Nat :=
+def removeAtIndices (row : List Nat) (indices : Taxa) : List Nat :=
   (row.zipIdx.filter (fun e => decide (e.2 ∉ indices))).map Prod.fst
 
 def join (s : State) (i j : Nat) : State :=
   ⟨s.width-1, fun q => (s.rows q).image (fun row =>
-    omit row {i,j} ++ [joined (row[i]?.getD 0) (row[j]?.getD 0)])⟩
+    removeAtIndices row {i,j} ++ [joined (row[i]?.getD 0) (row[j]?.getD 0)])⟩
 
 def split (s : State) (i : Nat) : State :=
   ⟨s.width+1, fun q => (s.rows q).biUnion (fun row =>
-    let keep := omit row {i}
+    let keep := removeAtIndices row {i}
     let a := row[i]?.getD 0
     {keep ++ [a,0], keep ++ [0,a]})⟩
 
@@ -146,45 +147,222 @@ def simplifyForest (T : Profile) (A B : List Taxa) : Prop :=
     ((G.card ≤ 2 ∧ B = left ++ right) ∨
      (∃ d groups, scaffold G (restrict T G) d groups ∧ B = left ++ groups ++ right))
 
+
+theorem displayed_wellFormed (X : Taxa) (N : Network) :
+    WellFormed X (displayed X N) := by
+  sorry
+
+theorem complete_restrict {X B : Taxa} {T : Profile}
+    (hc : complete X T) (hB : B ⊆ X) :
+    complete B (restrict T B) := by
+  sorry
+
+theorem restricted_options {T : Profile} {q B : Taxa} (h : q ⊆ B) :
+    options (restrict T B) q = options T q := by
+  sorry
+
+theorem ambiguous_restrict_subset {X B : Taxa} {T : Profile} (hB : B ⊆ X) :
+    ambiguous B (restrict T B) ⊆ ambiguous X T := by
+  sorry
+
+theorem cold_restrict {X B : Taxa} {T : Profile} {d : Nat}
+    (hB : B ⊆ X) (hd : d ∈ B) (h : cold X T d) :
+    cold B (restrict T B) d := by
+  sorry
+
+def RowWidth (s : State) : Prop :=
+  ∀ q row, row ∈ s.rows q → row.length = s.width
+
+theorem initial_rowWidth (X : Taxa) : RowWidth (initial X) := by
+  sorry
+
+theorem removeAtIndices_length (row : List Nat) (indices : Taxa)
+    (h : indices ⊆ Finset.range row.length) :
+    (removeAtIndices row indices).length = row.length - indices.card := by
+  sorry
+
+theorem join_rowWidth {s : State} {i j : Nat}
+    (hs : RowWidth s) (hij : i < j) (hj : j < s.width) :
+    RowWidth (join s i j) := by
+  sorry
+
+theorem split_rowWidth {s : State} {i : Nat}
+    (hs : RowWidth s) (hi : i < s.width) :
+    RowWidth (split s i) := by
+  sorry
+
+theorem split_row_iff (s : State) (i : Nat) (q : Taxa) (next : List Nat) :
+    next ∈ (split s i).rows q ↔
+      ∃ row ∈ s.rows q,
+        next = removeAtIndices row {i} ++ [row[i]?.getD 0, 0] ∨
+        next = removeAtIndices row {i} ++ [0, row[i]?.getD 0] := by
+  sorry
+
+theorem join_row_iff (s : State) (i j : Nat) (q : Taxa) (next : List Nat) :
+    next ∈ (join s i j).rows q ↔
+      ∃ row ∈ s.rows q, next = removeAtIndices row {i, j} ++
+        [joined (row[i]?.getD 0) (row[j]?.getD 0)] := by
+  sorry
+
+theorem joined_zero_left (b : Nat) : joined 0 b = b := by
+  sorry
+
+theorem joined_zero_right (a : Nat) : joined a 0 = a := by
+  sorry
+
+theorem joined_complete_fragment :
+    joined 1 6 = 8 ∧ joined 6 1 = 8 ∧
+    joined 2 5 = 9 ∧ joined 5 2 = 9 ∧
+    joined 4 3 = 10 ∧ joined 3 4 = 10 := by
+  sorry
+
+theorem transition_rowWidth {W : Nat} {s t : State}
+    (hs : RowWidth s) (step : transition W s t) : RowWidth t := by
+  sorry
+
+theorem reachable_rowWidth {X : Taxa} {W : Nat} {s : State}
+    (run : Relation.ReflTransGen (transition W) (initial X) s) :
+    RowWidth s := by
+  sorry
+
+theorem accepted_row_singleton {X : Taxa} {T : Profile} {W : Nat} {s : State}
+    (run : Relation.ReflTransGen (transition W) (initial X) s)
+    (h : accepts X T s) (q : Taxa) (row : List Nat) (hr : row ∈ s.rows q) :
+    ∃ a, row = [a] := by
+  sorry
+
+@[expose] def decoded (X : Taxa) (s : State) : Profile :=
+  (X.powersetCard 3 ×ˢ X).filter fun t =>
+    t.2 ∈ t.1 ∧ [8 + (t.1.sort (· ≤ ·)).idxOf t.2] ∈ s.rows t.1
+
+theorem accepts_iff_decoded {X : Taxa} {T : Profile} {s : State}
+    (hT : WellFormed X T) : accepts X T s ↔ s.width = 1 ∧ decoded X s = T := by
+  sorry
+
+theorem width_preserved {W : Nat} {s t : State}
+    (hs : s.width ≤ W) (step : transition W s t) : t.width ≤ W := by
+  sorry
+
+theorem reachable_width {X : Taxa} {W : Nat} {s : State}
+    (hW : X.card ≤ W)
+    (run : Relation.ReflTransGen (transition W) (initial X) s) :
+    s.width ≤ W := by
+  sorry
+
+
+
+
+structure Construction where
+  next : Nat
+  slots : List Nat
+  arcs : List (Nat × Nat)
+
+def startConstruction (n : Nat) : Construction := ⟨n, List.range n, []⟩
+
+def attach (g : Construction) (remove : Taxa) (children : List Nat) (incoming : Nat) :
+    Construction :=
+  ⟨g.next+1, removeAtIndices g.slots remove ++ List.replicate incoming g.next,
+    g.arcs ++ children.map (g.next, ·)⟩
+
+def constructionJoin (g : Construction) (i j : Nat) : Construction :=
+  attach g {i,j} [g.slots[i]?.getD 0, g.slots[j]?.getD 0] 1
+
+def constructionSplit (g : Construction) (i : Nat) : Construction :=
+  attach g {i} [g.slots[i]?.getD 0] 2
+
+def constructionStep (W : Nat) (g h : Construction) : Prop :=
+  (∃ i j, i < j ∧ j < g.slots.length ∧ h = constructionJoin g i j) ∨
+    (g.slots.length < W ∧ ∃ i < g.slots.length, h = constructionSplit g i)
+
+def Ranked (g : Construction) : Prop :=
+  (∀ v ∈ g.slots, v < g.next) ∧
+    ∀ e ∈ g.arcs, e.2 < e.1 ∧ e.1 < g.next
+
+theorem constructionStep_ranked {W : Nat} {g h : Construction}
+    (hg : Ranked g) (step : constructionStep W g h) :
+    Ranked h := by
+  sorry
+
+theorem construction_run_ranked {n W : Nat} {g : Construction}
+    (run : Relation.ReflTransGen (constructionStep W) (startConstruction n) g) :
+    Ranked g := by
+  sorry
+
+theorem constructionJoin_width (g : Construction) {i j : Nat}
+    (hij : i < j) (hj : j < g.slots.length) :
+    (constructionJoin g i j).slots.length = g.slots.length - 1 := by
+  sorry
+
+theorem constructionSplit_width (g : Construction) {i : Nat}
+    (hi : i < g.slots.length) :
+    (constructionSplit g i).slots.length = g.slots.length + 1 := by
+  sorry
+
+theorem transition_lifts_to_construction {W : Nat} {s t : State} {g : Construction}
+    (h : g.slots.length = s.width) (step : transition W s t) :
+    ∃ g', constructionStep W g g' ∧ g'.slots.length = t.width := by
+  sorry
+
+theorem accepting_construction {X : Taxa} {T : Profile} {W : Nat} {s : State}
+    (run : Relation.ReflTransGen (transition W) (initial X) s)
+    (h : accepts X T s) :
+    ∃ g, Relation.ReflTransGen (constructionStep W) (startConstruction X.card) g ∧
+      g.slots.length = 1 ∧ Ranked g := by
+  sorry
+
+theorem decoded_arcs_acyclic {n W : Nat} {g : Construction}
+    (run : Relation.ReflTransGen (constructionStep W) (startConstruction n) g) (v : Nat) :
+    ¬ Relation.TransGen (fun a b => (a,b) ∈ g.arcs) v v := by
+  sorry
+
+
+
+
+@[expose] def ambiguousTaxa (X : Taxa) (T : Profile) : Taxa :=
+  (ambiguous X T).biUnion id
+
+theorem ambiguousTaxa_card (X : Taxa) (T : Profile) :
+    (ambiguousTaxa X T).card ≤ 3 * (ambiguous X T).card := by
+  sorry
+
+theorem anchor_free_core_subset {X B : Taxa} {T : Profile}
+    (hsub : B ⊆ X)
+    (hfree : ∀ d ∈ B, ¬ cold B (restrict T B) d) :
+    B ⊆ ambiguousTaxa X T := by
+  sorry
+
+theorem card_disjoint_forest (forest : List Taxa) (hdisj : forest.Pairwise Disjoint) :
+    (forest.foldr (fun (A B : Finset Nat) => A ∪ B) ∅).card = (forest.map Finset.card).sum := by
+  sorry
+
+theorem core_forest_card {X : Taxa} {T : Profile} (forest : List Taxa)
+    (hdisj : forest.Pairwise Disjoint) (hsub : ∀ B ∈ forest, B ⊆ X)
+    (hfree : ∀ B ∈ forest, ∀ d ∈ B, ¬ cold B (restrict T B) d) :
+    (forest.map Finset.card).sum ≤ 3 * (ambiguous X T).card := by
+  sorry
+
+theorem scaffold_card {X : Taxa} {T : Profile} {d : Nat} {groups : List Taxa}
+    (h : scaffold X T d groups) : (groups.map Finset.card).sum + 1 = X.card := by
+  sorry
+
+theorem simplifyForest_decreases {T : Profile} {A B : List Taxa}
+    (h : simplifyForest T A B) :
+    (B.map Finset.card).sum < (A.map Finset.card).sum ∨
+      ((B.map Finset.card).sum = (A.map Finset.card).sum ∧ B.length < A.length) := by
+  sorry
+
+theorem profile_card_as_cell_sum {X : Taxa} {T : Profile} (hT : WellFormed X T) :
+    T.card = ∑ q ∈ X.powersetCard 3, (options T q).card := by
+  sorry
+
+theorem width_parameter_bound {X : Taxa} {T : Profile} (hT : WellFormed X T) :
+    bound X T ≤ X.card + 6 * (ambiguous X T).card := by
+  sorry
+
+theorem anchor_free_width {X : Taxa} {T : Profile} (hT : WellFormed X T)
+    (hfree : ∀ d ∈ X, ¬ cold X T d) :
+    bound X T ≤ 9 * (ambiguous X T).card := by
+  sorry
+
+
 end TripletReflection
-
-namespace TripletReflectionChallenge
-open TripletReflection
-
-theorem reduced_iff (X : Taxa) (T : Profile) (hn : 2 ≤ X.card) :
-    Reflect X T ↔ ∃ N : Network, N.legal X ∧ Reduced N ∧ displayed X N = T := by
-  sorry
-
-theorem frontier_recognition (X : Taxa) (T : Profile) (hn : 3 ≤ X.card)
-    (hc : complete X T) :
-    Reflect X T ↔ ∃ s, Relation.ReflTransGen (transition (bound X T)) (initial X) s ∧
-      accepts X T s := by
-  sorry
-
-theorem bounded_witness (X : Taxa) (T : Profile) (hn : 3 ≤ X.card)
-    (hc : complete X T) (h : Reflect X T) :
-    ∃ N : Network, N.legal X ∧ Reduced N ∧ displayed X N = T ∧
-      N.vertices.card ≤ X.card + stateBound X T := by
-  sorry
-
-theorem anchor_necessary (X : Taxa) (T : Profile) (d : Nat) (hn : 3 ≤ X.card)
-    (hc : complete X T) (hd : cold X T d) (h : Reflect X T) :
-    ∃ blocks, scaffold X T d blocks := by
-  sorry
-
-theorem anchor_iff (X : Taxa) (T : Profile) (d : Nat) (blocks : List Taxa)
-    (hn : 3 ≤ X.card) (hc : complete X T) (hs : scaffold X T d blocks) :
-    Reflect X T ↔ ∀ B ∈ blocks, Reflect B (restrict T B) := by
-  sorry
-
-theorem core_reduction (X : Taxa) (T : Profile) (hn : 3 ≤ X.card) (hc : complete X T) :
-    (∃ L G d, Relation.ReflTransGen (simplifyForest T) [X] L ∧ G ∈ L ∧ 3 ≤ G.card ∧
-      cold G (restrict T G) d ∧ (¬ ∃ blocks, scaffold G (restrict T G) d blocks) ∧
-      ¬ Reflect X T) ∨
-    (∃ L, Relation.ReflTransGen (simplifyForest T) [X] L ∧
-      (∀ B ∈ L, 3 ≤ B.card ∧ ∀ x ∈ B, ¬ cold B (restrict T B) x) ∧
-      (L.map Finset.card).sum ≤ 3*(ambiguous X T).card ∧
-      (Reflect X T ↔ ∀ B ∈ L, Reflect B (restrict T B))) := by
-  sorry
-
-end TripletReflectionChallenge

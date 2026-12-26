@@ -56,7 +56,7 @@ def vertexFragment {G : Graph V} (v : V) : Fragment G := (.left v, .right v)
 def Anchors (G : Graph V) : Set (Fragment G) :=
   {f | ∃ e, f = anchorLeft e ∨ f = anchorRight e}
 
-/-- The mandatory prefix anchors together with the vertex candidates indexed by S. -/
+/-- The mandatory pre anchors together with the vertex candidates indexed by S. -/
 def closed {G : Graph V} (S : Set V) : Set (Fragment G) :=
   {f | f ∈ Anchors G ∨ ∃ v, v ∈ S ∧ f = vertexFragment v}
 
@@ -106,7 +106,7 @@ noncomputable def independentScan (G : Graph V) : List V → Set V → Set V
   | [], S => S
   | v :: vs, S => independentScan G vs (independentStep G S v)
 
-/-- A finite, explicitly enumerated prefix, with both copying anchors per incidence. -/
+/-- A finite, explicitly enumerated pre, with both copying anchors per incidence. -/
 def anchorsOf {G : Graph V} : List (Incidence G) → List (Fragment G)
   | [] => []
   | e :: es => anchorLeft e :: anchorRight e :: anchorsOf es
@@ -140,79 +140,79 @@ open GreedyAnchors
 universe u
 variable {V : Type u} {G : Graph V}
 
-/-- Theorem 1. Source-reviewed draft; uncompiled. -/
+/-- Theorem 1. -/
 theorem length_one_feasible {α : Type*} (sequences : List (List α)) (F : Set (α × α))
     (hshort : ∀ s, s ∈ sequences → s.length ≤ 1) : FamilyFeasible sequences F := by
   sorry
 
-/-- Lemma 2. Source-reviewed draft; uncompiled. -/
+/-- Lemma 2. -/
 theorem sequence_short (s : SeqId G) : (sequence s).length ≤ 2 := by
   sorry
 
-/-- Lemma 2. Source-reviewed draft; uncompiled. -/
+/-- Lemma 2. -/
 theorem requested_crosses_sequences (S : Set V) (f : Fragment G) (hf : f ∈ closed S) : owner f.1 ≠ owner f.2 := by
   sorry
 
-/-- Lemma 2. Source-reviewed draft; uncompiled. -/
+/-- Lemma 2. -/
 theorem reduction_sequence_count {n : ℕ} (H : Graph (Fin n)) :
     (reductionSequences H).length = 2 * n + (incidenceList H).length := by
   sorry
 
-/-- Lemma 2. Source-reviewed draft; uncompiled. -/
+/-- Lemma 2. -/
 theorem reduction_residue_count {n : ℕ} (H : Graph (Fin n)) :
     ((reductionSequences H).map List.length).sum =
       2 * n + 2 * (incidenceList H).length := by
   sorry
 
-/-- Lemma 2. Source-reviewed draft; uncompiled. -/
+/-- Lemma 2. -/
 theorem reduction_input_length {n : ℕ} (H : Graph (Fin n)) :
     (reductionInput H).length = 2 * (incidenceList H).length + n := by
   sorry
 
-/-- Lemma 2. Source-reviewed draft; uncompiled. -/
+/-- Lemma 2. -/
 theorem anchorPrefix_spec [Fintype V] : listSet (anchorPrefix G) = Anchors G := by
   sorry
 
-/-- Theorem 3. Source-reviewed draft; uncompiled. -/
+/-- Theorem 3. -/
 theorem feasible_iff_independent (S : Set V) : Feasible (closed (G := G) S) ↔ Independent G S := by
   sorry
 
-/-- Theorem 3. Source-reviewed draft; uncompiled. -/
+/-- Theorem 3. -/
 theorem three_column_realization (S : Set V) (hS : Independent G S) :
     ∃ c : Site G → ℕ, (∀ p, c p ≤ 2) ∧ OrderCorrect c ∧
       ∀ f, f ∈ closed S → Satisfies c f := by
   sorry
 
-/-- Lemma 4. Source-reviewed draft; uncompiled. -/
+/-- Lemma 4. -/
 theorem feasible_list_accepted (xs : List (Fragment G)) (F : Set (Fragment G))
     (h : Feasible (F ∪ listSet xs)) :
     fragmentScan xs F = F ∪ listSet xs := by
   sorry
 
-/-- Theorem 5. Source-reviewed draft; uncompiled. -/
-theorem full_scan_simulation (prefix : List (Fragment G)) (order : List V)
-    (hp : listSet prefix = Anchors G) :
-    fragmentScan (prefix ++ order.map (vertexFragment (G := G))) ∅ =
+/-- Theorem 5. -/
+theorem full_scan_simulation (pre : List (Fragment G)) (order : List V)
+    (hp : listSet pre = Anchors G) :
+    fragmentScan (pre ++ order.map (vertexFragment (G := G))) ∅ =
       closed (independentScan G order ∅) := by
   sorry
 
-/-- Theorem 5, finite target. Source-reviewed draft; uncompiled. -/
+/-- Theorem 5, finite target. -/
 theorem canonical_target_equivalence {n : ℕ} (H : Graph (Fin n)) (target : Fin n) :
     vertexFragment target ∈ fragmentScan (reductionInput H) ∅ ↔
       target ∈ independentScan H (canonicalOrder n) ∅ := by
   sorry
 
-/-- Theorem 5, intermediate copying prefixes. Source-reviewed draft; uncompiled. -/
+/-- Theorem 5, intermediate copying prefixes. -/
 theorem anchor_subset_three_columns (F : Set (Fragment G)) (hF : F ⊆ Anchors G) :
     ∃ c : Site G → ℕ, (∀ p, c p ≤ 2) ∧ OrderCorrect c ∧
       ∀ f, f ∈ F → Satisfies c f := by
   sorry
 
-/-- Theorem 5, arbitrary candidate prefixes. Source-reviewed draft; uncompiled. -/
-theorem full_scan_three_columns (prefix : List (Fragment G)) (order : List V)
-    (hp : listSet prefix = Anchors G) :
+/-- Theorem 5, arbitrary candidate prefixes. -/
+theorem full_scan_three_columns (pre : List (Fragment G)) (order : List V)
+    (hp : listSet pre = Anchors G) :
     ∃ c : Site G → ℕ, (∀ p, c p ≤ 2) ∧ OrderCorrect c ∧
-      ∀ f, f ∈ fragmentScan (prefix ++ order.map vertexFragment) ∅ → Satisfies c f := by
+      ∀ f, f ∈ fragmentScan (pre ++ order.map vertexFragment) ∅ → Satisfies c f := by
   sorry
 
 end GreedyAnchorsChallenge

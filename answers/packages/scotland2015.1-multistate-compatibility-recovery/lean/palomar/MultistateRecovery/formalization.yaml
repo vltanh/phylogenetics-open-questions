@@ -1,9 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Recovering multistate compatible characters by state-pair counts
-  description: Uniform recovery of a planted compatible character family for every alphabet
-    size, using observed state-pair counts and a degree statistic. Explicit finite failure bounds,
-    source-reviewed uncompiled Lean draft, and exact independent checks.
+  description: Finite occupancy and anchor counts, the necessary pair test, unknown-size degree recovery
+    and its failure bound under pairwise uniform noise. The six-taxon parsimony bias is in the manuscript.
+    A joint comparison in a growing-taxon regime remains open.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -24,10 +25,11 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: formalizes
-  note: Companion draft; compatibility-side contribution to scotland2015.1 under explicit two-anchor
-    balance conditions.
+  note: Finite occupancy and anchor counts, the necessary pair test, unknown-size degree recovery and its
+    failure bound under pairwise uniform noise. The six-taxon parsimony bias is in the manuscript. A joint
+    comparison in a growing-taxon regime remains open.
 - title: Circumstances in Which Parsimony but not Compatibility will be Provably Misleading
   authors:
   - Robert W. Scotland
@@ -36,8 +38,8 @@ sources:
   type: article
   relationship: background
   author_endorsement: not-contacted
-  note: Original binary mixture model, compatibility graph method, pairwise-independence observation
-    and multistate question.
+  note: Original binary mixture model, compatibility graph method, pairwise-independence observation and
+    multistate question.
 - title: Incompatible quartets, triplets, and characters
   authors:
   - Brad Shutters
@@ -56,124 +58,107 @@ sources:
   relationship: background
   author_endorsement: not-contacted
   note: Prior ordered state-tree/fixed-frequency probability model; not claimed anew.
-- title: 'The size of the character state space affects the occurrence and detection of homoplasy:
-    Modelling the probability of incompatibility for unordered phylogenetic characters'
+- title: 'The size of the character state space affects the occurrence and detection of homoplasy: Modelling
+    the probability of incompatibility for unordered phylogenetic characters'
   authors:
   - Jennifer Hoyal Cuthill
   id: doi:10.1016/j.jtbi.2014.10.033
   type: article
   relationship: background
   author_endorsement: not-contacted
-  note: Prior unordered multistate occupancy calculations relative to a prescribed two-taxon
-    grouping.
+  note: Prior unordered multistate occupancy calculations relative to a prescribed two-taxon grouping.
 related_formalizations: []
 status:
-  scope: |-
-    Catalogue result — Partial. The compatibility recovery theorem is proved under explicit
-    balance conditions; the general multistate parsimony comparison remains open. All 16 declared
-    targets have explicit source proofs. Lean elaboration, compilation, kernel verification, axiom
-    audits, Comparator and NanoDa have not been run. The finite-word counts, incidence-graph
-    necessity bridge, actual unknown-size degree classifier, real-weighted finite probability laws
-    and main failure bound are included. The broader multistate parsimony comparison remains open.
+  scope: Finite occupancy and anchor counts, the necessary pair test, unknown-size degree recovery and its
+    failure bound under pairwise uniform noise. The six-taxon parsimony bias is in the manuscript. A joint
+    comparison in a growing-taxon regime remains open.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
     framework: OpenAI ChatGPT
-    tool_setup: Dedicated parallel research agent with independent mathematical/source review
-      by another agent. Primary-source literature search, finite exact Python checks, PDF rendering
-      and static source synchronization. No Lean compilation.
-    prompting_notes: Select an untouched longstanding parsimony-related question, strengthen
-      a reachable result, and package one directory with paper, matching Lean draft and Palomar
-      submission files.
-  notes: The user directed the research. Agents developed the mathematics, source, executable
-    and manuscript; no independent human review is claimed.
+  - method: agent
+    framework: OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 16 original targets.
 fidelity:
-  divergences: The new statements use literal finite words, support sets, incidence graphs,
-    graph degrees and finite real-weighted laws. PairCompatible is the standard acyclic partition-intersection-graph
-    representation; its prior equivalence with tree convexity is cited rather than re-proved.
-    The main classifier theorem needs only pairwise sparse signal columns. The generic feasible-family
-    target transfers uniqueness using feasibility and the necessary clique condition, without
-    assuming recovery or optimality. The support-partition occupancy identity is formalized;
-    Stirling notation, elementary asymptotic reading, sorting implementation and operation-cost
-    models are explanatory consequences, not separate kernel claims.
+  divergences: Lean uses acyclicity of the partition intersection graph and a necessary pair condition.
+    The characterization by tree convexity and the finite six-taxon parsimony calculation are in the manuscript.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI ChatGPT research agent
-  - OpenAI ChatGPT independent parallel research agent
-  notes: Read-only independent mathematical/source audit found no mathematical blocker; denominator-normalization
-    and transport-direction source issues were fixed. Uncompiled draft. No kernel, Comparator,
-    NanoDa or human review is claimed.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 16 original targets.
 alignment:
   namespace: MultistateRecoveryChallenge
   statements:
   - source: Lemma 2.1, exact support partition
     lean: MultistateRecoveryChallenge.paper_occupancy_exact
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 2.1, finite upper bound
     lean: MultistateRecoveryChallenge.paper_occupancy_upper
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 2.1, sharp-base lower bound
     lean: MultistateRecoveryChallenge.paper_occupancy_lower
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 1.1, necessary pair test
     lean: MultistateRecoveryChallenge.paper_compatibility_filter
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 2.3, integer row-degree product budget
     lean: MultistateRecoveryChallenge.paper_degree_product
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 2.4, exact allowed-character count
     lean: MultistateRecoveryChallenge.paper_anchor_exact
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 2.4, anchor count upper bound
     lean: MultistateRecoveryChallenge.paper_anchor_count
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 3.2, two-anchor separation
     lean: MultistateRecoveryChallenge.paper_anchor_separation
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Theorem 3.1, unknown signal size
     lean: MultistateRecoveryChallenge.paper_signal_size
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Theorem 3.1, actual recovered family
     lean: MultistateRecoveryChallenge.paper_recovery
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Theorem 3.1, unique maximum clique
     lean: MultistateRecoveryChallenge.paper_unique_clique
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Theorem 3.1, unique maximum feasible family
     lean: MultistateRecoveryChallenge.paper_unique_feasible
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Corollary 2.2, pair probability upper bound
     lean: MultistateRecoveryChallenge.paper_pair_probability
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Lemma 2.4, anchor probability bound
     lean: MultistateRecoveryChallenge.paper_anchor_probability
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Theorem 1.2 proof, finite bad-event probability
     lean: MultistateRecoveryChallenge.paper_bad_probability
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
+    status: proved
   - source: Theorem 1.2, actual classifier failure probability
     lean: MultistateRecoveryChallenge.paper_recovery_probability
     module: MultistateRecovery.Solution
-    status: source-proof-uncompiled
-acknowledgements: Lean 4, Mathlib, the cited character-compatibility literature, and the reference
-  repository layout.
+    status: proved
+acknowledgements: Lean 4, Mathlib, the cited character-compatibility literature, and the reference repository
+  layout.

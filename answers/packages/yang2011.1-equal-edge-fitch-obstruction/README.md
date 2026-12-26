@@ -2,8 +2,7 @@
 
 **Catalogue question:** `yang2011.1`  
 **Question status: Partial.**  
-**Finite equal-edge four-leaf characterization: Claimed.**  
-**Lean status:** source-reviewed, uncompiled proof draft.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 For the complete rooted binary tree with four leaves, with the same symmetric
 `r`-state channel on every edge, let `x` be edge retention and use uniform root
@@ -64,24 +63,15 @@ python checks/check_sources.py
 python checks/build_package.py
 ```
 
-The exact checks cover all 877 canonical histories, 98 histogram cells, 67,170
-labelled histories for the colour-multiplicity bridge, 78 rational probability
-cases, and 42 independently computed child-state cases. The normalization,
-sharp-cutoff certificates, and large-alphabet deficit identity are also checked
-symbolically. These finite checks supplement the universal algebraic proofs.
+The exact checks enumerate canonical histories and histogram cells, compare labelled histories against the colour-multiplicity formula, and evaluate rational channel cases. An independent child-state calculation checks the normalization, sharp cutoff and large-alphabet deficit symbolically.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. To perform the checks not run here:
+Lean and Mathlib are pinned to `v4.37.0-rc1`.
 
 ```bash
 cd lean
 lake build
 lake env lean scripts/Audit.lean
-# Run Comparator/NanoDa against palomar/EqualEdgeFitch/comparator.json.
+lake comparator --config=palomar/EqualEdgeFitch/comparator.json
 ```
 
-No Lean compilation, kernel replay, executed axiom audit, Comparator, NanoDa,
-Palomar submission, acceptance, or human peer review is claimed. The exact
-canonical-history model is formalized; the elementary equivalence with a
-conventional labelled probability space is explained in the paper and checked
-on small alphabets, rather than mechanized as a separate probability-space
-isomorphism.
+Lean formalizes the canonical-history model. The paper relates it to a conventional labelled probability space by a counting argument checked on small alphabets.

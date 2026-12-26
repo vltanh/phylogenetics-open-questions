@@ -30,7 +30,7 @@ theorem mem_scopeUnion (z : V) (ss : List (Finset V)) :
 
 theorem mem_scopeBag (z x : V) (ss : List (Finset V)) :
     z ∈ scopeBag x ss ↔ z = x ∨ ∃ s ∈ ss, x ∈ s ∧ z ∈ s := by
-  simp only [scopeBag, Finset.mem_insert, mem_scopeUnion, List.mem_filter]
+  simp only [scopeBag, Finset.mem_insert, mem_scopeUnion, List.mem_filter, decide_eq_true_eq]
   constructor
   · rintro (h | ⟨s,⟨hs,hx⟩,hz⟩)
     · exact Or.inl h
@@ -139,7 +139,7 @@ theorem controlled_step {R A : Finset V} {children : V → Finset V}
     (hchild : ∀ y ∈ children x, y ∈ A → y ∈ R) :
     Controlled R (A.erase x) children (scopeStep x ss) := by
   intro s hs
-  simp only [scopeStep, List.mem_append, List.mem_filter, List.mem_singleton] at hs
+  simp only [scopeStep, List.mem_append, List.mem_filter, List.mem_singleton, decide_eq_true_eq] at hs
   rcases hs with ⟨hs,hxs⟩ | heq
   · rcases hc s hs with hr | ⟨p,hp,hf⟩
     · exact Or.inl hr
@@ -230,7 +230,7 @@ theorem active_skip (R : Finset (Fin n)) (k : ℕ) (hk : k < n)
     · exact Or.inl hr
     · by_cases hlt : v.val < k
       · exact Or.inr hlt
-      · have heq : v = (⟨k,hk⟩ : Fin n) := by apply Fin.ext; omega
+      · have heq : v = (⟨k,hk⟩ : Fin n) := by apply Fin.ext; change v.val = k; omega
         exact Or.inl (heq.symm ▸ hx)
   · rintro (hr | hv)
     · exact Or.inl hr
@@ -260,16 +260,16 @@ def runPrefix (R : Finset (Fin n)) : (k : ℕ) → k ≤ n →
     List (Finset (Fin n)) → List (Finset (Fin n))
   | 0, _, ss => ss
   | k+1, hk, ss =>
-    let x : Fin n := ⟨k, by omega⟩
-    runPrefix R k (by omega) (if x ∈ R then ss else scopeStep x ss)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    runPrefix R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) (if x ∈ R then ss else scopeStep x ss)
 
 def prefixBuckets (R : Finset (Fin n)) : (k : ℕ) → k ≤ n →
     List (Finset (Fin n)) → List ℕ
   | 0, _, _ => []
   | k+1, hk, ss =>
-    let x : Fin n := ⟨k, by omega⟩
-    if x ∈ R then prefixBuckets R k (by omega) ss
-    else (scopeBag x ss).card :: prefixBuckets R k (by omega) (scopeStep x ss)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    if x ∈ R then prefixBuckets R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) ss
+    else (scopeBag x ss).card :: prefixBuckets R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) (scopeStep x ss)
 
 theorem prefix_correct (children : Fin n → Finset (Fin n))
     (R : Finset (Fin n)) (d : ℕ)
@@ -307,7 +307,7 @@ theorem prefix_correct (children : Fin n → Finset (Fin n))
       have hc' := controlled_step hR hc hx hxR hu hn hparent hchild
       have he := active_erase R k hkn hxR
       have hc'' : Controlled R (active R k) children (scopeStep x ss) := by
-        simpa only [he] using hc'
+        simpa only [x, he] using hc'
       obtain ⟨hend,hwidth⟩ := ih (by omega) (scopeStep x ss) hc''
       constructor
       · simpa [runPrefix,x,hxR] using hend

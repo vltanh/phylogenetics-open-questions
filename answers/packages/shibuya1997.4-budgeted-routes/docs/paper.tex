@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Exact tariff sensitivity for resource-budgeted routes}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We transfer Shibuya and Imai's bounded A* search, near-optimal
+path ranking and one-parameter sensitivity analysis to
+routing with a resource limit and an uncertain tariff.
+Lagrangian suffix distances give a consistent state-dependent
+A* bound. Threshold search retains the paths needed by
+Eppstein's sidetrack enumeration. Every route whose cost
+is within a fixed tolerance of optimal at some tariff already
+qualifies at a domain endpoint or an optimum breakpoint.
+The full tariff interval for each output route can then be
+recovered by binary search and exact interpolation.
+\end{abstract}
+
+\section{Problem and prior results}
+Shibuya and Imai \cite[\S5, p.~412]{shibuya} propose
+transferring their algorithms to other optimization problems.
+Their \S2.2.4 uses a feasible upper estimate with A*,
+\S\S3.2--3.3 restrict suboptimal path ranking to a searched
+threshold region, and \S4.1 computes the one-parameter
+optimality diagram. We apply these three steps together to
+a transportation problem with a resource budget.
+
+A finite directed multigraph has origin $s$ and destination
+$z$. Each road $e$ consumes a positive integer amount $r_e$
+of a constrained resource, such as units of fuel without
+refilling. Each road has nonnegative time $a_e$ and charge
+coefficient $b_e$. With tariff $t$ its generalized cost is
+$c_e(t)=a_e+t b_e$. Let $B$ be the total resource budget.
+A route is a finite directed walk from $s$ to its first
+arrival at $z$ with total resource at most $B$. Distinct
+road sequences remain distinct even when their costs
+coincide. The state graph permits physical revisits, which
+use positive resources, and the allowed route set is fixed
+as the tariff changes. We let $t$ range over a compact
+nonnegative interval $I=[l,u]$. The optimum is
+\[
+                  F(t)=\min_P c_P(t),\qquad
+                  c_P(t)=\sum_{e\in P} c_e(t).
+\]
+A route is within tolerance $\varepsilon\ge0$ at $t$ when
+$c_P(t)\le F(t)+\varepsilon$. The output is every route
+that qualifies at some $t\in I$, with its entire qualifying
+tariff interval. We use exact rational arithmetic and return
+an empty list when no feasible route exists.
+
+Handler and Zang \cite{handler} use Lagrangian relaxation
+and path ranking to find a constrained optimum. Carlyle,
+Royset and Wood \cite[Abstract and \S2]{carlyle} close a
+constrained optimization gap by enumerating paths under
+Lagrangianized lengths. Ahmadi, Raith and Jalili
+\cite[\S\S2--3]{ahmadi} use consistent A* search and
+upper bounds for constrained pathfinding. These works
+supply related ingredients at a fixed routing objective.
+Chakraborty, Fischer, Lachish and Yuster \cite[Theorem 1.1]{parametric}
+preprocess graphs for shortest-path queries with affine edge
+weights. In the budgeted tariff problem, Lagrangian
+multipliers give bounds at each physical tariff. Enumeration
+uses the original generalized costs under the actual resource
+limit. Eppstein \cite[Theorems 1 and 3]{eppstein} gives
+sorted enumeration and implicit top-$k$ selection.
+
+\section{Threshold A* on budget states}
+State $(v,q)$ records location and remaining resource.
+Traversing $e:v\to w$ moves it to $(w,q-r_e)$, provided
+$q\ge r_e$. Absorb at $z$. The lifted graph is acyclic
+because resource strictly decreases. It has at most
+$(B+1)|V|$ states and $(B+1)|E|$ road arcs, and its paths
+are in bijection with feasible routes. An exact reverse
+resource distance $R(v)$, computed on the original graph
+with road lengths $r_e$, allows us to discard states where
+$R(v)>q$. If $R(s)\le B$, its shortest-resource route
+gives an initial feasible upper bound.
+
+For a fixed tariff let $d_\mu(v)$ be the ordinary shortest
+suffix distance to $z$ using weights $c_e(t)+\mu r_e$,
+where $\mu\ge0$ penalizes resource in the relaxed problem.
+Choose a finite multiplier set $M$ containing zero.
+Define on states with possible completions
+\[
+              h_t(v,q)=\max_{\mu\in M}\bigl(d_\mu(v)-\mu q\bigr).
+\]
+All the reverse distance computations have nonnegative
+weights, and $h_t(z,q)=0$. Any feasible suffix consumes at
+most $q$, so its original cost dominates every term
+$d_\mu(v)-\mu q$. The relaxed Bellman inequality also gives
+\[
+ d_\mu(v)-\mu q
+ \le c_e(t)+d_\mu(w)-\mu(q-r_e).
+\]
+Taking the maximum proves consistency on the reduced
+resource state graph.
+
+\begin{theorem}\label{t:astar}
+At a fixed tariff, run A* by increasing $g+h_t$, with
+shortest prefix cost $g$ at each state. Maintain a feasible
+incumbent $U$ and prune priorities strictly above
+$U+\varepsilon$. After finding an optimum, continue through
+its full threshold. The subgraph induced by the settled
+states contains every feasible route with cost at most
+$F(t)+\varepsilon$.
+\end{theorem}
+\begin{proof}
+Consistency gives nonnegative reduced arc costs
+$c_e(t)+h_t(w,q-r_e)-h_t(v,q)$, so A* has the ordinary
+Dijkstra label-setting order on these weights
+\cite[\S2.2.3]{shibuya}. For every prefix of a qualifying
+route, its prefix cost plus $h_t$ is at most that complete
+route's cost, hence at most $F(t)+\varepsilon$.
+Using a cheaper prefix at the same state only decreases this
+priority. Every incumbent is feasible and at least $F(t)$.
+Induct along the qualifying route. Its initial state enters
+the queue. When each prefix state is settled, its following
+state can enter the queue with priority at most the
+threshold, or it has a cheaper label already. With
+nonnegative reduced costs and a queue processed until the
+threshold is exceeded, every one of those states is settled.
+Their connecting arcs are present in the induced state graph.
+\end{proof}
+
+Lifting and inducing the graph are important for all-route
+output. Keeping a single predecessor per state suffices to
+settle the shortest prefix but can lose equal or dearer
+prefixes of qualifying routes. Conventional dominance rules
+that discard physically different paths are likewise not
+used for this output. The implementation reconstructs all
+arcs among retained states, using a shortest-resource seed
+or a known feasible path line from the parametric search
+as an upper bound. A three-vertex example in the checker
+settles three states using $\mu=0$ and two using
+$\mu\in\{0,100\}$, with identical optimal routes.
+
+\section{Ranking through the retained graph}
+On the retained graph add a common sink with zero-weight
+arcs from the destination states. Let $D(v)$ denote the
+exact shortest cost to the sink, and select one successor
+on a shortest suffix for each reachable state.
+The state graph permits reverse topological dynamic
+programming to obtain these values. Every road arc
+$e:v\to w$ has nonnegative sidetrack excess
+$\delta_e=c_e(t)+D(w)-D(v)$. Summing these excesses along
+a route gives $c_P(t)-D(s,B)$. Tree arcs have zero excess.
+The choice of an ordered sidetrack sequence uniquely
+determines the route: follow the chosen shortest-tree
+arcs between consecutive sidetracks and at the end.
+This also keeps zero-excess sidetracks and thus all ties.
+
+Eppstein's Theorem 3 supplies the implicit top $k$ in
+$O(m'+n'+k)$ time and space on a retained graph with
+$n'$ states and $m'$ arcs, after the shortest tree is
+built. Explicit writing adds the summed lengths of the
+output routes. The supplied Python implementation uses the
+explicit sidetrack heap before Eppstein's structural
+sharing: each child appends one admissible sidetrack
+anywhere along the current tree suffix. Its children have
+nondecreasing excess relative to the parent. It explores
+children only while within the exact threshold and lists
+all ties in nondecreasing cost. The stated linear implicit
+bound refers to Eppstein's shared representation, while
+the implementation may scan a tree suffix for each result.
+
+\section{A finite set of tariff queries}
+The function $F$ is the lower envelope of finitely many
+affine lines. At a given tariff, Theorem~\ref{t:astar}
+with $\varepsilon=0$ retains all optimal routes. Backward
+dynamic programming on tight arcs computes the smallest
+and largest charge coefficients of optimal routes. The
+smallest slope is optimal immediately to the right, and
+the largest immediately to the left.
+
+Starting with the inward slopes at $l,u$, use Shibuya
+and Imai's intersection recursion \cite[\S4.1]{shibuya}.
+Equal lines certify the interval, by affinity. Otherwise
+intersect the endpoint lines and evaluate at their
+intersection, using their common cost as a feasible upper
+bound for A*. If the computed optimum reaches that cost,
+both associated subintervals are certified by comparing
+any competing line at their ends. Otherwise recurse on
+the two intervals, using the extreme supporting lines
+at the probe's two sides, and mark the probe if these
+differ. Each strict split exposes a new open support line,
+and each confirming probe certifies a breakpoint. The
+open cells of a particular support line are contiguous.
+Thus the number of optimum queries is $O(1+H)$ for
+$H$ distinct lines exposed on open intervals. Let $C$
+consist of the breakpoints in the open domain and both
+domain endpoints, or of the only point for a singleton.
+
+\begin{theorem}\label{t:sweep}
+For any feasible route $P$ and tolerance $\varepsilon\ge0$,
+there exists a tariff $t\in I$ with
+$c_P(t)-F(t)\le\varepsilon$ if and only if there exists
+such a tariff in $C$. The qualifying tariffs form a
+closed interval when nonempty, possibly a singleton.
+Given a qualifying checkpoint, the full interval is
+recoverable in $O(1+\log |C|)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+In each closed interval between consecutive checkpoints,
+$F$ is affine by continuity. The minimum regret of $P$
+on that interval occurs at one of its ends. This gives
+both directions of the checkpoint criterion. The regret is
+convex and continuous because
+\[
+                    c_P(t)-F(t)=\max_Q \bigl(c_P(t)-c_Q(t)\bigr).
+\]
+Its closed sublevel set on $I$ is thus an interval. The
+qualifying checkpoints are consecutive in the sorted list.
+Starting from the given qualifying checkpoint, binary
+search finds the earliest and latest qualifying checkpoints.
+For either end adjacent to a nonqualifying checkpoint,
+solve the affine equation $c_P(t)-F(t)=\varepsilon$ in
+that adjacent cell. If there is no such adjacent
+checkpoint, use the corresponding domain endpoint.
+This also handles zero tolerance and singleton intervals.
+\end{proof}
+
+The combined algorithm performs a threshold search and
+sidetrack enumeration at each $t\in C$, deduplicates the
+routes, and applies Theorem~\ref{t:sweep} to each. The fixed
+queries may produce a route as many as $|C|$ times.
+The lifted graph size and fixed-query preparation are
+pseudopolynomial in the resource budget. The full sweep
+also depends on the number of open support lines and on
+the paths enumerated at the checkpoints.
+
+\section{Example and scope}
+In a network with budget four, the feasible cost lines
+$2+4t$, $10$, $6+2t$ and $7+2t$ give an optimum
+breakpoint at $2$ over $[0,4]$. The road of cost $0$ has
+resource five and is infeasible. The line $6+2t$ is optimal
+only at $2$. The route of cost $7+2t$ is never optimal but
+qualifies within tolerance two precisely on $[3/2,5/2]$.
+The checker includes distinct walks sharing the cost ten,
+one making a revisiting loop within budget. It verifies the
+algorithm against exhaustive road sequences, including
+parallel roads, closed single-point intervals, and empty
+output for disconnected instances.
+
+The same envelope principle applies to other finite
+families with fixed feasibility and affine costs. This
+routing transfer uses a fixed positive integral resource
+per arc, an independent tariff, and unrestricted walks
+until first destination arrival. Enforcing physical
+simplicity, allowing replenishment, or changing which
+roads are feasible with the tariff requires a different
+state graph. The result enumerates routes within an
+additive tolerance across tariffs. Tracking the full ranking of suboptimal routes would
+also require their pairwise cost crossings.
+
+\begin{thebibliography}{9}
+\bibitem{shibuya} T. Shibuya and H. Imai. New flexible approaches for
+multiple sequence alignment. \emph{J. Comput. Biol.} 4, 385--413, 1997.
+\href{https://doi.org/10.1089/cmb.1997.4.385}{DOI}.
+\bibitem{handler} G. Y. Handler and I. Zang. A dual algorithm for the
+constrained shortest path problem. \emph{Networks} 10, 293--309, 1980.
+\href{https://doi.org/10.1002/net.3230100403}{DOI}.
+\bibitem{carlyle} W. M. Carlyle, J. O. Royset and R. K. Wood.
+Lagrangian relaxation and enumeration for solving constrained
+shortest-path problems. \emph{Networks} 52, 256--270, 2008.
+\href{https://doi.org/10.1002/net.20247}{DOI}.
+\bibitem{ahmadi} S. Ahmadi, A. Raith and M. Jalili. A fast and simple
+algorithm for the resource constrained shortest path problem.
+\emph{ESA 2025}, LIPIcs 351, Article 97.
+\href{https://doi.org/10.4230/LIPIcs.ESA.2025.97}{DOI}.
+\bibitem{parametric} S. Chakraborty, E. Fischer, O. Lachish and R. Yuster.
+Two-phase algorithms for the parametric shortest path problem.
+\emph{STACS 2010}, LIPIcs 5, 167--178.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2010.2452}{DOI}.
+\bibitem{eppstein} D. Eppstein. Finding the $k$ shortest paths.
+\emph{SIAM J. Comput.} 28, 652--673, 1998.
+\href{https://doi.org/10.1137/S0097539795290477}{DOI}.
+\end{thebibliography}
+\end{document}

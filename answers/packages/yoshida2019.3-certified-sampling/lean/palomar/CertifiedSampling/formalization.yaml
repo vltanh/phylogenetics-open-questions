@@ -2,9 +2,8 @@
 version: v0.4
 project:
   name: Sampling-domain barriers and certified fitting for tropical principal polytopes
-  description: Partial result. Exact cyclic tropical-regression residual, all-k observed-row support obstruction, constructive
-    zero-error fitting for a fixed four-leaf caterpillar topology, and Bellman certificates for optimal
-    observed-row fitting.
+  description: Exact tropical moment-curve distance, observed-row omission bound, the strict caterpillar enclosing
+    triangle, weighted interval costs and optimality of the Bellman certificate.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -26,10 +25,9 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/yoshida2019-3-certified-sampling-20261129/yoshida2019.3-certified-sampling
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Accompanying docs/paper.tex and PDF. Partial result for catalogue question yoshida2019.3; source-reviewed
-    uncompiled draft.
+  note: Manuscript for the exact cyclic fitting and support obstruction.
 - title: Tropical Principal Component Analysis and Its Application to Phylogenetics
   authors:
   - Ruriko Yoshida
@@ -40,8 +38,8 @@ sources:
   relationship: background
   author_endorsement: not-contacted
   location: Section 7, p. 596; arXiv:1710.02682v2 Algorithm 4.4 and Equation (2)
-  note: Original observed-row polytope sampler and projection formula. The standard nearest-point proof
-    is reconstructed explicitly.
+  note: Original observed-row polytope sampler and projection formula. The standard nearest-point proof is
+    reconstructed explicitly.
 - title: Estimating Tropical Principal Components Using Metropolis Hasting Algorithm
   authors:
   - Qiwen Kang
@@ -59,8 +57,8 @@ sources:
   id: doi:10.1093/bioinformatics/btaa564
   relationship: background
   location: Algorithms 4.2-4.4
-  note: Tree-perturbation proposals leave the observed-row support, so the support obstruction is not
-    a negative result about this continuous sampler.
+  note: Tree-perturbation proposals leave the observed-row support, so the support obstruction is not a negative
+    result about this continuous sampler.
 - title: Projected Gradient Descent Method for Tropical Principal Component Analysis over Tree Space
   authors:
   - Ruriko Yoshida
@@ -76,8 +74,7 @@ sources:
   id: doi:10.1007/s10801-006-9104-9
   relationship: background
   location: Section 4
-  note: Tropical cyclic/moment-curve configurations are classical. Their extremality is not claimed as
-    new.
+  note: Tropical cyclic/moment-curve configurations are classical. Their extremality is not claimed as new.
 - title: Improved complexity bounds for location problems on the real line
   authors:
   - Refael Hassin
@@ -85,14 +82,12 @@ sources:
   type: article
   id: doi:10.1016/0167-6377(91)90041-M
   relationship: background
-  note: Ordered location dynamic programming is classical. The contribution is the exact tropical loss
-    reduction and its concrete certificate.
+  note: Ordered location dynamic programming is classical. The contribution is the exact tropical loss reduction
+    and its concrete certificate.
 related_formalizations: []
 status:
-  scope: Source-reviewed uncompiled Lean proof draft. Explicit projection, cyclic residual, exact support
-    obstruction, finite-sample strict-topology triangle, weighted insertion identity, every path/subset
-    correspondence, and optimality/attainment from Bellman certificates. Bellman certificate conditions
-    match the paper literally. No Stiefel-space claim.
+  scope: Exact tropical moment-curve distance, observed-row omission bound, the strict caterpillar enclosing
+    triangle, weighted interval costs and optimality of the Bellman certificate.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -115,122 +110,106 @@ status:
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+  - method: agent
     framework: OpenAI Codex
-    tool_setup: Research agent wrote proofs, uncompiled Lean source, exact rational DP and replay checker,
-      and paper. Coordinating agent and independent peer reviewed the mathematical core and source correspondence.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared Linux environment
-    prompting_notes: One question per PR; strengthen results, respect existing sampling literature, and
-      deliver paper, matching uncompiled Lean draft, and Palomar package.
-  notes: No human line-by-line review, Lean compilation, kernel audit, Comparator/NanoDa execution, or
-    Palomar submission. Listed standard axioms are permitted/expected pending executable audit.
+  notes: Lean, NanoDa and verified Con-Ron accepted all 21 targets.
 fidelity:
-  divergences: Partial result for tropical polytopes under the original observed-row restriction. Existing
-    full-space Metropolis methods are credited and outside the negative theorem. The DP formalization
-    verifies an explicit Bellman certificate and proves actual subset optimality, not the Python control
-    flow or finite-min table construction. Coordinate ultrametric representatives may be negative; ordinary
-    tree realization after a positive common translation is cited standard background. Runtime arithmetic
-    counts and finite numerical experiments are not claimed kernel verified.
+  divergences: The Lean project proves the mathematical Bellman certificate theorem and the fixed-topology
+    coordinate inequalities. The manuscript gives the arithmetic-operation counts and the graph realization
+    of the ultrametric coordinates. The Python program constructs and replays the certificates.
 review:
-  status: agent-reviewed; uncompiled
+  status: source reviewed and kernel verified
   reviewers:
-  - research agent
-  - coordinating agent
-  - independent research agent assigned to a different question
-  notes: Mathematical and Lean-source cross-review; exact computational checks; literal independent target/definition
-    matching; v0.4 schema validation; all PDF pages visually inspected. No Lean elaboration, kernel check,
-    executable axiom audit, Comparator/NanoDa run, human review, or Palomar submission.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 21 targets.
 alignment:
   namespace: CertifiedSamplingChallenge
   statements:
   - source: 'Section 2: standard residuated projection reproved without an oracle'
     lean: CertifiedSamplingChallenge.projection_exact
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 1: exact cyclic residual including doubled exterior tails'
     lean: CertifiedSamplingChallenge.curve_distance
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 1: curve point is in the selected hull exactly when selected'
     lean: CertifiedSamplingChallenge.curve_membership
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 2: weighted zero-loss characterization'
     lean: CertifiedSamplingChallenge.loss_zero_iff
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 2: quantitative lower bound for every selected subset'
     lean: CertifiedSamplingChallenge.omission_bound
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 2: explicit enclosing triangle for the entire parameter interval'
     lean: CertifiedSamplingChallenge.enclosing_representation
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorems 2-3: the three synthetic vertices preserve strict order'
     lean: CertifiedSamplingChallenge.enclosing_strict
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Section 3: actual four-taxon ultrametric inequalities'
     lean: CertifiedSamplingChallenge.caterpillar_ultrametric
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Equation (7): duplication preserves tropical distance'
     lean: CertifiedSamplingChallenge.repeat_distance
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Equation (7): duplication commutes with tropical combinations'
     lean: CertifiedSamplingChallenge.repeat_combination
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 3: pointwise containment from computed bounds'
     lean: CertifiedSamplingChallenge.ordered_enclosing_representation
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 3: exact triangle for an arbitrary finite strict-topology sample'
     lean: CertifiedSamplingChallenge.fixed_topology_triangle
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 2: the synthetic triangle has zero original projection loss'
     lean: CertifiedSamplingChallenge.unrestricted_zero_fit
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Lemma 4: pointwise exact insertion identity'
     lean: CertifiedSamplingChallenge.residual_insert_right
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Lemma 4: weighted exact insertion identity'
     lean: CertifiedSamplingChallenge.prefix_insert_right
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Lemma 4: singleton prefix is the doubled left tail'
     lean: CertifiedSamplingChallenge.prefix_singleton
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 5: every selected path is an actual subset with the same loss'
     lean: CertifiedSamplingChallenge.trace_selection
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 5: every nonempty candidate subset is represented'
     lean: CertifiedSamplingChallenge.selection_trace
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 5: certificate lower bound for every feasible path'
     lean: CertifiedSamplingChallenge.bellman_lower
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 5: equality predecessor gives an attaining path'
     lean: CertifiedSamplingChallenge.bellman_attained
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   - source: 'Theorem 5: exact minimum and attainment for the original weighted loss'
     lean: CertifiedSamplingChallenge.certified_row_optimum
     module: CertifiedSampling.Solution
-    status: draft-uncompiled
+    status: proved
   excluded_background:
   - graph realization of projective ultrametric coordinates
   - formal refinement of Python loops to Bellman table construction

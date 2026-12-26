@@ -1,4 +1,7 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 namespace UPSGaugeChallenge
 
@@ -315,6 +318,60 @@ theorem witness_msa_strict_reversal :
 theorem witness_msa_true_gap (c : ℚ) :
     msaSP (gauge unitScores c) (liftThree candidateA) -
       msaSP (gauge unitScores c) (liftThree candidateB) = 6 := by
+  sorry
+
+def replicateRows {n : ℕ} (f : Fin n → Bool) (a : List (Column Bool)) :
+    List (Fin n → Option Bool) :=
+  a.map (fun p i => if f i then p.1 else p.2)
+
+def mixedPairs {n : ℕ} (f : Fin n → Bool) : List (Fin n × Fin n) :=
+  (msaPairs n).filter (fun ij => f ij.1 != f ij.2)
+
+theorem replicated_valid {n : ℕ} (f : Fin n → Bool)
+    (ht : ∃ i, f i = true) (hf : ∃ i, f i = false) :
+    (∀ i, msaWord (replicateRows f candidateA) i = [true, true, true]) ∧
+    (∀ i, msaWord (replicateRows f candidateB) i = [true, true, true]) ∧
+    (∀ p ∈ replicateRows f candidateA, ∃ i, p i ≠ none) ∧
+    (∀ p ∈ replicateRows f candidateB, ∃ i, p i ≠ none) := by
+  sorry
+
+theorem mixed_pos {n : ℕ} (f : Fin n → Bool)
+    (ht : ∃ i, f i = true) (hf : ∃ i, f i = false) :
+    0 < (mixedPairs f).length ∧ 0 < (msaPairs n).length := by
+  sorry
+
+def choosePair (u v : Bool) (a : List (Column Bool)) : List (Column Bool) :=
+  a.map (fun p => (if u then p.1 else p.2, if v then p.1 else p.2))
+
+theorem replicated_values {n : ℕ} (f : Fin n → Bool) (c : ℚ) :
+    msaUPS (gauge unitScores cMinus) (replicateRows f candidateA) -
+      msaUPS (gauge unitScores cMinus) (replicateRows f candidateB) =
+      (mixedPairs f).length * (-1/5 : ℚ) / (msaPairs n).length ∧
+    msaUPS (gauge unitScores cPlus) (replicateRows f candidateA) -
+      msaUPS (gauge unitScores cPlus) (replicateRows f candidateB) =
+      (mixedPairs f).length * (8/95 : ℚ) / (msaPairs n).length ∧
+    msaSP (gauge unitScores c) (replicateRows f candidateA) -
+      msaSP (gauge unitScores c) (replicateRows f candidateB) =
+      (mixedPairs f).length * (3 : ℚ) := by
+  sorry
+
+theorem replicated_reversal {n : ℕ} (f : Fin n → Bool)
+    (ht : ∃ i, f i = true) (hf : ∃ i, f i = false) (c : ℚ) :
+    msaUPS (gauge unitScores cMinus) (replicateRows f candidateA) <
+      msaUPS (gauge unitScores cMinus) (replicateRows f candidateB) ∧
+    msaUPS (gauge unitScores cPlus) (replicateRows f candidateB) <
+      msaUPS (gauge unitScores cPlus) (replicateRows f candidateA) ∧
+    msaSP (gauge unitScores c) (replicateRows f candidateB) <
+      msaSP (gauge unitScores c) (replicateRows f candidateA) := by
+  sorry
+
+def msaDeficit {α : Type} {n : ℕ} (s : Scoring α) (a : List (Fin n → Option α)) : ℚ :=
+  ((msaPairs n).map (fun ij => projectedDeficit s (pairColumns a ij))).sum
+
+theorem replicated_deficit {n : ℕ} (f : Fin n → Bool) (c : ℚ) :
+    msaDeficit (gauge unitScores c) (replicateRows f candidateA) -
+      msaDeficit (gauge unitScores c) (replicateRows f candidateB) =
+      (mixedPairs f).length * (-6 : ℚ) := by
   sorry
 
 end UPSGaugeChallenge

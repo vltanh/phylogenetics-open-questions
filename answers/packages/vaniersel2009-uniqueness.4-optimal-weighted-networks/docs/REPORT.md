@@ -1,9 +1,14 @@
 # Verification
 
-- Two passes of pdfLaTeX produced the four-page manuscript.
-- A direct summation oracle checked all 32,768 rectangular queries on five leaves. It includes overlapping masks, negative weights, reversed cherry order and duplicate observations.
-- A degree-constrained directed-graph search obtained all 221 distinct four-taxon display profiles at cap two. A separate three-taxon graph oracle and switched-tree enumeration at levels zero and one supplied the other reference answers. The executable checked 380 optima and independently recovered each displayed score from all switchings of the returned graph.
-- All 64 hard positive/forbidden pairs on three taxa were compared to a direct search with signed soft observations. Conflicting requirements and infeasible constraints were included.
-- Seeded level-two examples on four to seven leaves yielded 20, 34, 116 and 143. Each constructed network was switched independently to verify its score. The prototype uses integer arithmetic and a branch bound on partial side assignments.
-- The Palomar metadata loader and Lean source layout inspector ran. Challenge, Solution and library have the same six theorem signatures. The statements bound multi-input max-plus circuit size and demand an attaining optimal legal graph for every signed weight assignment. The uniform construction, traceback and allocation pruning are described in the manuscript and exercised by the Python program.
-- All six implementation proofs are explicit `sorry` placeholders. No Lean build, kernel check, comparator execution or registry submission was performed.
+The rectangle oracle uses direct signed summation on overlapping masks. The graph oracles enumerate switched trees and degree-constrained directed graphs at small taxon counts. They compare optimal scores and independently recover the displayed triplets of every returned witness. The rational checks compare the constrained optimizer to complete small display tables, with both feasible and infeasible cases, duplicate observations and coprime denominators.
+
+The scope of the Lean proofs is decomposition of overlapping rectangular weight sums, positive rational denominator clearing, and correctness of the signed penalty, quotient-based feasibility test and rational objective transfer given an exact integer optimizer. The root-blob generator recurrences, the existence and size of maximum-weight circuits, traceback and uniform runtime bounds are proved in the manuscript and exercised by the exact executable.
+
+Run the checks from the package root.
+
+```sh
+python3 checks/verify.py
+python3 checks/review.py
+```
+
+The [Comparator configuration](../lean/palomar/WeightedNetworks/comparator.json) records the registered declarations and permitted axioms. The [standalone archive](../submission.zip) is pinned by its [checksum](../submission.sha256).

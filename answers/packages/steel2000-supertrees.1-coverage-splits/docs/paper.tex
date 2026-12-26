@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{A near-linear conservative supertree from equal taxon coverage}
+\author{The Phylogenetics Open Questions contributors}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel, Dress and B\"ocker asked for a scalable unrooted supertree rule that retains phylogenetic information after dropping the requirement to display every compatible input. We construct an input-order invariant and taxon-equivariant rule that retains every taxon and outputs one unrooted tree. On heterogeneous coverage it recovers every unanimously witnessed global split having one side within an equal-coverage class that co-occurs with an outsider. A source that observes at least two taxa on each side must display the restricted split, and at least one such source must exist. The whole method runs in $O(M\log(M+1))$ deterministic time and $O(M)$ space for total input size $M$. On complete coverage it gives the ordinary strict consensus. Families with arbitrarily large input trees and arbitrarily many of them retain a growing number of splits without any source covering the union.
+\end{abstract}
+
+\section{The question}
+In Steel, Dress and B\"ocker \cite[p.~364]{SteelDressBocker}, P1 is invariance to source order, P2 is taxon-renaming equivariance, and P3 says the output must display each input whenever they have a parent tree. Display allows refinement of a restricted source polytomy. Proposition~1 rules out these three requirements jointly for unrooted trees. On p.~365 the authors ask for an informative method usable with large and numerous inputs after dispensing with P3. We also require P4, retaining all observed taxa. P5 is phrased in terms of the number of species. For an explicitly listed profile, input reading depends on the total size including repeated sources, so we bound the time in that size. The output leaf set is exactly the union.
+
+Several earlier methods motivate this construction. McMorris and Wilkinson \cite{McMorrisWilkinson} extend conservative consensus to supertrees, and Dong and Fern\'andez-Baca \cite{DongFernandez} prove NP-completeness for the corresponding split-maximization problems and give exact ILPs and heuristics. Their strict interpretation distinguishes a witnessed restriction from a restriction with too little coverage to inform the split. We use a direct local witness test and restrict the possible sides by coverage. SuperFine \cite{SuperFine}, a practical unrooted method, uses a greedy sequence of strict-consensus mergers followed by base-method resolution. Stage 1 chooses the first pair encountered among pairs with maximum overlap (p.~215), so that tie rule alone provides no source-order invariance guarantee. The original paper already points out the difficulty for P2 when choosing a common taxon as pseudo-root. Our algorithm may choose such labels internally to index sets, but its output is specified entirely without that choice.
+
+\section{The split rule}
+Let $P=(T_1,\ldots,T_m)$ be a nonempty list of unrooted leaf-labelled phylogenetic trees. Each leaf set $L_i$ is nonempty, internal vertices have degree at least three, and the ordinary one- and two-leaf cases are allowed. Let $X=\bigcup_i L_i$. For $A\subseteq X$ with $|A|,|X\setminus A|\ge 2$, call $i$ \emph{informative for $A$} if
+\[
+ |A\cap L_i|\ge 2,\qquad |L_i\setminus A|\ge 2.
+\]
+Call the global split $A\mid X\setminus A$ \emph{witnessed} if there is at least one informative $i$ and every informative input tree has an edge inducing
+\[
+       (A\cap L_i)\mid (L_i\setminus A).
+\]
+These conditions are unchanged on exchanging the two sides. In particular, an informative source polytomy can veto a split by omitting it.
+
+The \emph{coverage class} of a taxon $x$ consists of all $y$ with $x\in L_i$ if and only if $y\in L_i$ for every $i$. Each class is contained in or disjoint from each $L_i$. Say a class $C$ co-occurs with outsiders if $C\subsetneq L_i$ for at least one $i$.
+
+If all leaf sets equal $X$, output the ordinary unrooted strict consensus. Otherwise, select a global nontrivial split precisely when it is witnessed and at least one side lies entirely in a coverage class that co-occurs with outsiders. A class can give a side equal to the whole class or a proper subset of it. The entire class is allowed to lack a boundary edge in some input when a proper side passes the test.
+
+\begin{theorem}\label{thm:main}
+Every profile has exactly one unrooted output tree, up to leaf-label-preserving isomorphism, whose nontrivial splits are exactly those selected by the rule. The output satisfies P1, P2 and P4. Every internal edge has a nontrivial observed restriction and its restriction to every informative input is a displayed edge. With heterogeneous coverage the output includes all splits that satisfy this witness requirement within the specified class-side family. With equal leaf sets the output includes every common nontrivial split.
+\end{theorem}
+\begin{proof}
+In complete coverage, the common splits are a subset of the splits of the first tree and are compatible. Now consider heterogeneous coverage and, for each selected split, use every orientation $A$ that lies in a class $C$ co-occurring with outsiders. Sides in different classes are disjoint. Within one class let $T_j$ contain $C$ and an outsider $z$. If $A$ is proper in $C$, then $T_j$ is informative for $A$, because there is a taxon in $C\setminus A$ and also $z$. Its split therefore occurs in $T_j$. For $A=C$, if $T_j$ contains only one outsider, its pendant edge still supplies this side. If it contains two or more outsiders, the witness test again supplies the edge. In all cases the edges oriented away from $z$ in $T_j$ have leaf-side sets forming a laminar family. Every selected side of $C$ belongs to that family.
+
+Thus all oriented choices across classes form one laminar family. Add all singleton sets and $X$. Join each set except $X$ to its smallest strict superset. This inclusion tree realizes all candidate sides; suppress the central degree-two vertex if present. If both complementary sides were selected they then represent the same unrooted edge. In the one-leaf case the result is the taxon alone. Pairwise compatible splits determine a unique unrooted tree, since orienting each side away from any fixed leaf recovers its inclusion hierarchy. The split rule, including its complete-coverage branch, is invariant to source reordering and equivariant under relabelling. The construction uses exactly the leaves in $X$.
+\end{proof}
+
+\section{An implementation without listing large sides}
+\begin{theorem}\label{thm:time}
+Let $M$ be the number of input vertices and edges combined after interning comparable taxon labels. The output can be built in $O(M\log(M+1))$ deterministic time and $O(M)$ words of space.
+\end{theorem}
+\begin{proof}
+Append the source number to each taxon's incidence list during a scan. Insert each list into a trie whose balanced edge dictionary is keyed by parent node and source number. The terminal node identifies its class, including when one signature is a prefix of another. There are $O(M)$ total entries. A second scan counts sources containing each class $C$, picks a reference source where it co-occurs with outsiders if possible, and records how many of its sources contain one or more outsiders and whether any contain at least two.
+
+Perform a leaf-order traversal of each reference tree using any fixed ordering of its incident edges. The induced circular leaf order makes both sides of every edge cyclic intervals. For each class assigned to a reference, its own rank order projects the reference's circular order starting from a leaf outside the class. A pure side in the reference is then a linear interval in the class ranks. To obtain all the rank orders without repeating traversals, start a reference traversal at one arbitrary leaf. For all classes except that leaf's, retain the projected order as given. If its class uses this reference, rotate its projected order past the initial run of leaves of that class. The first outsider gives a valid starting point. In complete coverage use the simple first-tree leaf order and take sides avoiding its first leaf.
+
+Process every input edge in both directions with a two-pass tree traversal. A component summary is empty, mixed, or consists of its class, number of leaves and minimum and maximum ranks. These summaries combine in constant time. In a bottom-up pass compute descendant summaries. In a top-down pass use a prefix and suffix scan of the components at each vertex, including the parent component and a singleton contribution at a labelled vertex, to obtain each complementary summary. Each direction of an edge contributes once. A summary of one class with $s$ leaves and extrema $a,b$ identifies the full interval $[a,b]$ if and only if $s=b-a+1$. Record the occurrence of the triple $(C,a,b)$ for these intervals of size at least two. Each triple occurs at most once per input tree because its nonempty leaf set identifies a unique directed edge side in a reduced tree.
+
+For a proper $A\subsetneq C$ of size at least two and with a reference, every input containing $C$ has to supply this pure edge side. Its restriction there is informative unless the other side is a singleton, in which event the required side exists as the complement of the pendant edge. In inputs omitting $C$, the restriction is empty. Thus the proper interval passes exactly when its occurrence count equals the number of inputs containing $C$. Any witnessed proper side occurs in its reference, where its interval encoding is guaranteed. For $A=C$, exactly the occurrences with outsiders can supply the interval. Inputs with one outsider always supply it. Its count must equal the count of inputs containing outsiders with $C$, and at least one of them must contain two outsiders to supply a nontrivial witness. An isolated class is skipped. In complete coverage retain the recorded intervals avoiding the reference first leaf, of sizes at most $|X|-2$, and counted in every input. This describes precisely all common nontrivial splits.
+
+Store $O(M)$ triples using a balanced dictionary. The time bound is $O(M\log(M+1))$. For the output, order its intervals by class, then by increasing left endpoint and decreasing right endpoint. The laminar intervals give their inclusion hierarchy by a stack scan alongside the singletons. All remaining leaves attach to a common central vertex. This takes another $O(M\log(M+1))$ time and $O(M)$ space. Only integer ranks, counters and vertex identifiers are stored. For string labels, add their parsing and comparison costs.
+\end{proof}
+
+\section{Resolution on incomplete input}
+\begin{proposition}\label{prop:family}
+For integers $r,m\ge2$, there are $m$ source trees of size $r+2$ and an output on $r+2m$ taxa with exactly $r+m-1$ internal splits. No source has all the taxa.
+\end{proposition}
+\begin{proof}
+Use a shared class $C$ of size $r$ and pairwise disjoint outsider pairs $\{a_i,b_i\}$. For each $i$, form $T_i$ by joining the root of a fixed binary rooted tree on $C$ to a vertex bearing both outsider pendant edges. Its $r-2$ proper nonsingleton rooted clusters each give a witnessed split, and so does $C$ itself. Each outsider pair is a separate coverage class because $m\ge 2$. Its split is witnessed by its own source. These are all selected splits, because within $C$ the allowed sides are exactly the nontrivial rooted clusters and $C$ itself, and no proper side of an outsider pair has size at least two. Their number is $(r-1)+m$.
+\end{proof}
+
+The class requirement can lose splits even for compatible profiles. On the three quartets $12\mid45$, $34\mid16$, $56\mid23$ of \cite[Proposition~1]{SteelDressBocker}, the coverage classes are $\{1,4\},\{2,5\},\{3,6\}$. Each two-element class conflicts with the quartet observed on that class and another class. The output is a star, so P3 fails as allowed. The rule can also be unresolved on heterogeneous profiles with all coverage signatures distinct. The theorem's positive guarantee concerns supported splits with the specified coverage structure; other profiles may provide further information that the rule leaves unresolved.
+
+The Python reference uses built-in hash tables and compares the interval rule with exhaustive split enumeration on small profiles. The graph checks include singleton and two-taxon outputs and arbitrary nonbinary synthetic sources. A larger finite instance checks the leaf and split counts of Proposition~\ref{prop:family}.
+
+\begin{thebibliography}{9}
+\bibitem{SteelDressBocker}
+M. Steel, A. W. M. Dress and S. B\"ocker.
+Simple but Fundamental Limitations on Supertree and Consensus Tree Methods.
+\emph{Systematic Biology} 49(2):363--368, 2000.
+\href{https://doi.org/10.1093/sysbio/49.2.363}{doi:10.1093/sysbio/49.2.363}.
+
+\bibitem{McMorrisWilkinson}
+F. R. McMorris and M. Wilkinson.
+Conservative Supertrees.
+\emph{Systematic Biology} 60(2):232--238, 2011.
+\href{https://doi.org/10.1093/sysbio/syq091}{doi:10.1093/sysbio/syq091}.
+
+\bibitem{DongFernandez}
+J. Dong and D. Fern\'andez-Baca.
+Constructing Large Conservative Supertrees.
+\emph{WABI 2011}, LNCS 6833:61--72.
+\href{https://doi.org/10.1007/978-3-642-23038-7_6}{doi:10.1007/978-3-642-23038-7\_6}.
+
+\bibitem{SuperFine}
+M. S. Swenson, R. Suri, C. R. Linder and T. Warnow.
+SuperFine: Fast and Accurate Supertree Estimation.
+\emph{Systematic Biology} 61(2):214--227, 2012.
+\href{https://doi.org/10.1093/sysbio/syr092}{doi:10.1093/sysbio/syr092}.
+\end{thebibliography}
+\end{document}

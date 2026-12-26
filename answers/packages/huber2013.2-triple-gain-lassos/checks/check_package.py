@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static source/package checks. This never invokes Lean or any prover."""
+"""Check independent target signatures and package contents."""
 from pathlib import Path
 import hashlib
 import json
@@ -53,25 +53,36 @@ def main():
     for target in targets:
         short = target.rsplit(".", 1)[1]
         assert ch[short] == sol[short] == library[short], target
-    assert len(targets) == 8
+    extra = LEAN / "palomar/AllOrders"
+    names = json.loads((extra / "comparator.json").read_text())["theorem_names"]
+    c = (extra / "Challenge.lean").read_text()
+    p = (extra / "Solution.lean").read_text()
+    assert names and targets and p == (LEAN / "TripleGain/AllOrders.lean").read_text()
+    assert c[:c.index("theorem ")] == p[:p.index("theorem ")]
+    expected = re.sub(r"(?ms)(^theorem .*? := by).*?(?=\n(?:theorem |omit |open Finset|end\n))",
+                      r"\1\n  sorry\n", p)
+    assert c.strip() == expected.strip()
+    assert set(statements(c))==set(x.rsplit(".",1)[1] for x in names)
+    assert len(re.findall(r"\bsorry\b",without_comments(c)))==len(names)
+
     assert not re.search(r"^import\s+.*Challenge", solution, re.M)
     checked = []
     for path in sorted(LEAN.rglob("*.lean")):
-        if path.name == "Challenge.lean":
+        if path.name == "Challenge.lean" or ".lake" in path.parts:
             continue
         tokens = without_comments(path.read_text())
         assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", tokens), path
         checked.append(str(path.relative_to(ROOT)))
-    assert len(re.findall(r"\bsorry\b", without_comments(challenge))) == 8
+    assert len(re.findall(r"\bsorry\b", without_comments(challenge))) == len(targets)
     for rel in ["docs/paper.pdf", "docs/paper.tex", "README.md", "docs/FORMAL_ALIGNMENT.md",
                 "docs/PRIOR_WORK.md", "docs/REVIEW.md", "checks/observed-checks.json",
                 "lean/lean-toolchain",
                 "lean/lake-manifest.json"]:
         assert (ROOT / rel).is_file(), rel
-    print(json.dumps({"check_type": "static source only; no Lean execution",
-                      "targets": targets, "shared_definitions_exact": True,
+    print(json.dumps({"check_type": "source correspondence",
+                      "targets": targets+names, "shared_definitions_exact": True,
                       "target_statement_text_exact": True,
-                      "solution_library_placeholders": 0, "expected_challenge_holes": 8,
+                      "solution_library_placeholders": 0, "expected_challenge_holes": len(targets)+len(names),
                       "checked_source_files": checked,
                       "paper_sha256": hashlib.sha256((ROOT / "docs/paper.pdf").read_bytes()).hexdigest()}, indent=2))
 

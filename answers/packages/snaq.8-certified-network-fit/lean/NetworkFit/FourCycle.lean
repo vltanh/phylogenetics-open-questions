@@ -295,11 +295,11 @@ theorem cycle_fit_maximum (a b c : ℕ) (hbc : b ≤ c)
     have hc : c=0 := by omega
     simp [ha, hb, hc, quartetLikelihood, cycleEnvelope]
   by_cases hab : a ≤ b
-  · simpa [cycleEnvelope, cycleFit, hz, hab] using empirical_maximum a b c hz p hp.1 hp.2.1
+  · simpa only [cycleEnvelope, cycleFit, if_neg hz, if_pos hab] using empirical_maximum a b c hz p hp.1 hp.2.1
   by_cases hc : a+b ≤ 2*c
-  · simpa [cycleEnvelope, cycleFit, hz, hab, hc] using
+  · simpa only [cycleEnvelope, cycleFit, if_neg hz, if_neg hab, if_pos hc] using
       pair_pool_maximum a b c (by omega) hc p hp
-  · simpa [cycleEnvelope, cycleFit, hz, hab, hc] using
+  · simpa only [cycleEnvelope, cycleFit, if_neg hz, if_neg hab, if_neg hc] using
       all_pool_maximum a b c hbc (by omega) p hp
 
 theorem cycleEnvelope_positive (a b c : ℕ) (hbc : b ≤ c) :
@@ -348,7 +348,7 @@ theorem cycle_bound_closure (counts : Counts) (p : Fin 3 → ℝ) (hp : CycleWed
   apply le_of_tendsto hlim
   have ht0 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
   have ht1 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), t < 1 :=
-    (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)).filter_mono nhdsWithin_le_nhds
+    mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
   filter_upwards [ht0, ht1] with t ht0 ht1
   obtain ⟨g, x, y, hpar, heq⟩ :=
     (cycle_image (cyclePerturb p t)).1 (cycle_perturb_interior p hp t ht0 ht1.le)

@@ -1,7 +1,25 @@
-# Dense triplet consistency at level one
+# Dense triplet consistency and cubic query complexity
 
-Question `jansson2006-level1.1` asks for a faster construction from dense rooted triplets. Jansson, Nguyen and Sung give the requested cubic-time construction in Theorem 6. The manuscript adds a matching randomized cell-query lower bound, even when the input table contains one resolution per triple and the negative input differs in a single entry from a known positive baseline.
+For a dense set of rooted triplets, Jansson, Nguyen and Sung proved that
+FastGalledNetwork constructs a consistent binary level-one network or
+rejects the input in cubic time. The manuscript proves a matching
+lower bound for bounded-error randomized decision when each query reads
+one cell of a table that specifies one resolution per triple.
 
-[Paper (PDF)](docs/paper.pdf) · [TeX](docs/paper.tex) · [Evidence and remaining proofs](docs/REPORT.md) · [Sources](docs/CREDITS.md)
+- [Manuscript](docs/paper.pdf) and [TeX source](docs/paper.tex)
+- [Published upper bound](https://doi.org/10.1137/S0097539704446529)
+- [Lean proof alignment](lean/palomar/TripletQueries/formalization.yaml)
 
-Run `python3 checks/verify.py` to enumerate all five-leaf level-one display profiles and check the planted obstructions. The Lean project lives in `lean/`. Its standalone Palomar source package contains the challenge, solution, comparator configuration and alignment in `lean/palomar/TripletQueries/`. Six result proofs are unfinished. Lean compilation is deferred.
+Run Lake in the Lean project with the pinned toolchain.
+
+~~~sh
+cd lean
+lake build
+~~~
+
+Lean verifies the five-taxon witness and obstruction, the cross-block
+cell count, transcript agreement and the randomized query bound
+for a supplied sensitive family. The manuscript proves how to
+construct that family for every size by assigning marker leaves
+and restricting an edited table to five taxa. Its coupling
+argument allows random tapes and almost-sure stopping.
