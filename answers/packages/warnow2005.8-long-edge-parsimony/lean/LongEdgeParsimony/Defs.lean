@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace LongEdgeParsimony
 
@@ -72,7 +76,7 @@ def Fits (T : BinaryTree V) {S : Type*} (observed : V → S) (assign : V → S) 
 
 noncomputable def EdgeSum (T : BinaryTree V) {S : Type*}
     (d : S → S → ℕ) (assign : V → S) : ℕ :=
-  ∑ e ∈ Edges T, d (assign (Quotient.out e).1) (assign (Quotient.out e).2)
+  ∑ e ∈ Edges T, d (assign (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).1) (assign (@Quotient.out (V × V) (Sym2.Rel.setoid V) e).2)
 
 noncomputable def Minimum {S : Type*} (cost : (V → S) → ℕ) (T : BinaryTree V)
     (observed : V → S) : ℕ := sInf {x | ∃ A, Fits T observed A ∧ x = cost A}
@@ -163,6 +167,6 @@ def Incompatible {b : ℕ} (D : V → Bits b) (T : BinaryTree V) (i j : Fin b) :
 
 def ComponentPartition {b : ℕ} (D : V → Bits b) (T : BinaryTree V)
     (parts : Finset (Finset (Fin b))) : Prop :=
-  ∀ i, ∃ K ∈ parts, ∀ j, j ∈ K ↔ Relation.ReflTransGen (Incompatible D T) i j
+  ∀ K, K ∈ parts ↔ ∃ i, ∀ j, j ∈ K ↔ Relation.ReflTransGen (Incompatible D T) i j
 
 end LongEdgeParsimony
