@@ -1,0 +1,449 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\NN}{\mathbb N_0}
+\title{Critical TKF length moments: an explicit inverse for rooted trees\thanks{Research draft addressing the single-position, proper-root part of question \texttt{thatte2006.4}. The accompanying Lean proof sources have been reviewed but have not been compiled or kernel checked.}}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an explicit inverse from first and second leaf-length moments for the
+critical linear birth--death--immigration process on an arbitrary finite rooted
+tree. In integrated rate time, the birth and death rates at length $n$ are
+$n+\alpha$ and $n$, respectively, with a common $\alpha\geq0$.
+The case $\alpha=1$ is the critical single-position TKF process; $\alpha=0$
+is its version without an immortal link. The root law may be arbitrary with a
+finite second moment, and the tree need not satisfy a molecular clock.
+For $\alpha>0$, a variance--mean invariant and a quadratic inverse identify every
+pairwise distance, ancestor mean and variance. For $\alpha=0$, a linear variance
+contrast does the same when the root mean is positive. Covariance threshold
+clusters reconstruct the tree rooted at its first branching point. Unequal leaf
+means also identify an unknown positive $\alpha$. We supply deterministic inverse
+error bounds and a rational-interval reconstruction program. These are explicit
+moment applications of classical branching-process calculations, not a claim
+to have resolved fragment models, the improper critical alignment measure, or
+single-long-sequence consistency. The Lean draft proves the moment equations'
+solution, a probability-space fork identity, and the exact algebraic inverse;
+the CTMC construction and tree-cluster argument are separately identified
+mathematical bridges outside its formal scope.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+Thatte asks for invertibility results for equal insertion/deletion rates and
+longer-indel variants of TKF \cite[Section 5]{thatte}.
+Metzler et al. define the critical single-position process with length rates
+$(n+1)\lambda$ and $n\lambda$, and also study fragment models and an infinite
+reversible alignment measure \cite[Sections 2--3]{metzler}.
+Our root distribution is a proper probability law. It is not that infinite
+measure, nor a process conditioned on both endpoint lengths.
+Thus this paper provides a partial answer to the source question, specifically
+for unconditioned single-position evolution with a proper root.
+
+The first and second moments of linear branching processes are classical.
+Thatte already uses length moment equations, and more recent work by
+Xue, Legried and Fan reconstructs noncritical phylogenies using length
+covariances \cite{thatte,xue}. Their model omits the immortal link and explicitly
+leaves the critical case outside its main theorem. We use the critical generator
+directly, permit a random root length, and keep the immigration parameter explicit.
+The contribution is the combined invariant, inverse, unknown-immigration
+calibration, root interpretation and error certificate, with an accompanying
+proof draft and exact-arithmetic implementation. We do not claim novelty for
+birth--death moment formulas or generic reconstruction from a tree metric.
+Critical birth--death--immigration models also appear in synteny-based
+phylogenetics \cite{katriel}; likelihood methods for gene counts under general
+birth--death--immigration models are developed by Cs\H{u}r\H{o}s \cite{csuros}.
+Those are relevant neighboring literatures, rather than evidence for a claim
+of first identifiability for all critical birth--death models.
+
+Population-law identifiability must be distinguished from a different
+statistical limit. Fan, Legried and Roch prove that a single observed pair of
+lengths cannot consistently estimate distance in a subcritical stationary limit
+where expected length diverges \cite{fan}. Our data are exact moments or moments
+estimated from an increasing number of independent whole-tree replicates with
+the same parameters and root law. No single-long-sequence consistency claim is
+made here.
+
+\section{Model and a direct stochastic justification}
+
+Let $T$ be a finite rooted tree with at least two labelled leaves. Every internal
+vertex, including the root, has at least two children. Each edge $e$ has
+integrated rate length
+\[
+ \tau_e=\int_0^{t_e}\lambda_e(s)\,ds\geq0.
+\]
+The function $\lambda_e$ may vary by edge and time, but births and deaths share
+this multiplier, and the immigration ratio $\alpha$ is common to all edges.
+In integrated time, the length process $N$ on $\NN$ has rates
+\begin{equation}\label{eq:generator}
+ n\longrightarrow n+1:\ n+\alpha,
+ \qquad n\longrightarrow n-1:\ n.
+\end{equation}
+Given the parent's length, daughter processes are independent. The root length
+$N_\rho$ is any nonnegative integer-valued random variable satisfying
+$\E N_\rho^2<\infty$; write its mean and variance as $m_0,v_0$.
+Substitutions and character labels have no effect on this length process.
+
+Here is a concrete justification of the finite-moment equations, avoiding an
+unjustified interchange with an infinite Kolmogorov sum. Construct each initial
+individual as an independent critical branching family, and let immigrants
+arrive at Poisson rate $\alpha$, each founding another independent family.
+For a family $Z_t$ starting at one, its probability generating function solves
+the backward equation $\partial_t f_t(z)=(1-f_t(z))^2$, $f_0(z)=z$, hence
+\begin{equation}\label{eq:family}
+ f_t(z)=1-\frac{1-z}{1+t(1-z)}.
+\end{equation}
+Equivalently,
+$\Pr(Z_t=0)=t/(1+t)$ and
+$\Pr(Z_t=k)=t^{k-1}/(1+t)^{k+1}$ for $k\geq1$.
+Summing these geometric series gives
+$\E Z_t=1$, $\E Z_t^2=1+2t$.
+There is no explosion: the construction is dominated on finite intervals by
+the process obtained by deleting all death events, whose expected population
+from $n$ individuals is $ne^t+\alpha(e^t-1)<\infty$.
+For the immigration contribution $I_t$, the elementary moment formula for a
+marked Poisson sum gives
+\[
+ \E I_t=\alpha t,\qquad
+ \Var I_t=\alpha\int_0^t\E Z_u^2\,du=\alpha(t+t^2).
+\]
+Consequently, conditional on $N_0=n$,
+\begin{equation}\label{eq:conditional}
+ \E[N_t\mid n]=n+\alpha t,\qquad
+ \Var(N_t\mid n)=(2n+\alpha)t+\alpha t^2.
+\end{equation}
+These formulas are finite and quadratic in $n$. Integrating against any root
+law with finite second moment, and then applying them successively over the
+finite tree, justifies all moments and all conditional expectations used below.
+This branching construction, the geometric series and the Poisson-sum step
+are mathematical proofs in the manuscript; they are not claimed as Lean targets.
+
+\section{Formal moment model and its solution}
+
+For real $\alpha,m,v,s,t$ define
+\begin{align*}
+ M_\alpha(m,t)&=m+\alpha t,\\
+ S_\alpha(m,s,t)&=s+((2\alpha+2)m+\alpha)t+\alpha(\alpha+1)t^2,\\
+ V_\alpha(m,v,t)&=v+(2m+\alpha)t+\alpha t^2.
+\end{align*}
+The formal \texttt{MomentCurve} is a pair of functions $m(t),s(t)$ on
+$[0,\infty)$ with initial values $m_0,s_0$ and derivatives within that half-line
+\begin{equation}\label{eq:ode}
+ m'(t)=\alpha,\qquad s'(t)=(2\alpha+2)m(t)+\alpha.
+\end{equation}
+Derivatives at zero are right derivatives. The generator acts on the real
+polynomials $x,x^2$ by
+$\mathcal Lx=\alpha$ and
+$\mathcal Lx^2=(2\alpha+2)x+\alpha$.
+At state zero the coefficient of the otherwise invalid downward transition
+is zero. Equations \eqref{eq:conditional} give precisely \eqref{eq:ode}.
+
+\begin{proposition}[Moment solution and composition]\label{prop:flow}
+Every \texttt{MomentCurve} satisfies, for $t\geq0$,
+\[
+ m(t)=M_\alpha(m_0,t),\qquad s(t)=S_\alpha(m_0,s_0,t).
+\]
+For $s_0=v_0+m_0^2$, its variance is $V_\alpha(m_0,v_0,t)$.
+Successive mean/variance propagation over lengths $s$ and $t$ equals propagation
+over length $s+t$.
+\end{proposition}
+\begin{proof}
+Subtract $m_0+\alpha t$ from $m(t)$. Its derivative is zero on the convex half-line,
+so the mean-value inequality makes it constant, with value zero at the origin.
+Substitute this formula into the second equation and subtract the displayed
+quadratic $S_\alpha$; the same argument proves uniqueness. Subtracting the
+squared mean gives $V_\alpha$. Substitution and expansion prove both composition
+identities. These are the proofs in \texttt{Moments.lean}.
+\end{proof}
+
+\begin{proposition}[Fork covariance]\label{prop:fork}
+Let $A,X,Y$ be real random variables on a probability space, with $A,A^2$
+integrable. Suppose, for constants $a,b$,
+\[
+ \E X=\E A+a,\quad \E Y=\E A+b,\quad
+ \E(XY)=\E[(A+a)(A+b)].
+\]
+Then
+\[
+ \E(XY)-(\E X)(\E Y)=\E A^2-(\E A)^2.
+\]
+For the tree process, $A=N_{\operatorname{lca}(i,j)}$, $X=N_i$, $Y=N_j$ meet
+these identities with $a,b$ equal to $\alpha$ times the daughter path lengths.
+In particular $\Cov(N_i,N_j)=\Var(N_{\operatorname{lca}(i,j)})$.
+\end{proposition}
+\begin{proof}
+Expansion of the third expectation gives
+$\E A^2+(a+b)\E A+ab$; subtract the product of the first two expectations.
+The Lean theorem proves this expansion for an arbitrary probability measure.
+For the CTMC application, condition on the common ancestor. Conditional
+independence factors the mixed moment, and \eqref{eq:conditional} supplies the
+two affine conditional means. Finite second moments justify these tower steps.
+This last conditional-independence-to-tower step is explicitly outside Lean.
+\end{proof}
+
+\section{The exact inverse}
+
+Write $m_i=\E N_i$, $v_i=\Var N_i$ and $c_{ij}=\Cov(N_i,N_j)$.
+For $\alpha>0$ set
+\begin{align}
+ C&=v_i-\frac{m_i^2}{\alpha}-m_i,\label{eq:invariant}\\
+ H_\alpha(C,c)&=\frac{\sqrt{\alpha^2+4\alpha(c-C)}-\alpha}{2},\label{eq:inverse}\\
+ D_\alpha(C,m_i,m_j,c)&=\frac{m_i+m_j-2H_\alpha(C,c)}{\alpha}.
+ \label{eq:distance}
+\end{align}
+
+\begin{theorem}[Positive immigration: exact moment inverse]\label{thm:positive}
+Assume $\alpha>0$. For any nonnegative $m_0,v_0,u,s,t$, define the two leaf means
+and variances by propagation from $(m_0,v_0)$ over times $u+s,u+t$, and define
+$c=V_\alpha(m_0,v_0,u)$. Then
+\[
+ C=v_0-m_0^2/\alpha-m_0,\quad
+ H_\alpha(C,c)=M_\alpha(m_0,u),\quad
+ D_\alpha(C,m_i,m_j,c)=s+t.
+\]
+In the tree application these identify the mean at the common ancestor and the
+sum of integrated rate lengths between the leaves, using only first and second
+moments. They hold for every pair and for any finite number of leaves.
+\end{theorem}
+\begin{proof}
+Direct substitution into $V_\alpha-M_\alpha^2/\alpha-M_\alpha$ gives the same
+constant $C$ at every node. At the common ancestor, its mean $h\geq0$ therefore
+satisfies $c=h^2/\alpha+h+C$. The radicand in \eqref{eq:inverse} is
+$(2h+\alpha)^2$, whose nonnegative square root is $2h+\alpha$.
+Thus $H_\alpha=h$. Each daughter increases the mean by $\alpha$ times its
+path length, so \eqref{eq:distance} is $s+t$.
+\end{proof}
+
+For critical TKF with one immortal link, $\alpha=1$ and the formulas simplify to
+\[
+ C=v_i-m_i^2-m_i,\qquad
+ m_{\operatorname{lca}(i,j)}=\frac{\sqrt{1+4(c_{ij}-C)}-1}{2},\qquad
+ d_{ij}=m_i+m_j-2m_{\operatorname{lca}(i,j)}.
+\]
+They cover deterministic ancestors ($v_0=0$), mixtures of ancestral lengths,
+and nonclock trees. Only the integrated rates $\tau_e$ are identified; a common
+physical rate $\lambda$ and physical durations are inseparable without a scale
+calibration, and arbitrary edge-specific rates cannot be separated from their
+durations.
+
+\begin{theorem}[No immigration and the empty-ancestor obstruction]\label{thm:zero}
+For $\alpha=0$ and $m_0>0$, all leaf means equal $m_0$ and
+\begin{equation}\label{eq:zero}
+ d_{ij}=\frac{v_i+v_j-2c_{ij}}{2m_0}.
+\end{equation}
+If instead $m_0=v_0=0$, all leaf first and second moments vanish for every
+choice of nonnegative edge lengths. In the stochastic model the empty state is
+absorbing, so the entire leaf-length law is uninformative about the tree.
+\end{theorem}
+\begin{proof}
+Use $M_0(m,t)=m$ and $V_0(m,v,t)=v+2mt$. The shared-path variance cancels in
+\eqref{eq:zero}. When $m=v=0$, these same formulas vanish identically. A
+nonnegative integer-valued root with mean zero is almost surely empty, and
+\eqref{eq:generator} at $n=\alpha=0$ has no jumps.
+\end{proof}
+
+\begin{theorem}[Calibrating an unknown positive immigration ratio]\label{thm:calibration}
+If the common $\alpha>0$ is unknown and some pair has $m_i\neq m_j$, then
+\begin{equation}\label{eq:alpha}
+ \alpha=\frac{m_i^2-m_j^2}{(v_i-v_j)-(m_i-m_j)}.
+\end{equation}
+The denominator is nonzero, and the right side is positive.
+\end{theorem}
+\begin{proof}
+Subtract \eqref{eq:invariant} at the two leaves. Multiplying its rearrangement
+by $\alpha$ yields the numerator. Nonnegative unequal means have
+$m_i+m_j>0$ and hence unequal squares, proving that the denominator is nonzero.
+\end{proof}
+Equal leaf means do not provide this calibration. We do not claim an
+unknown-$\alpha$ inverse from equal-mean data. Nor does the calibration estimate
+an unconstrained immigration ratio varying independently by edge.
+
+\section{Rooted reconstruction and a reference algorithm}
+
+The next consequence uses tree combinatorics in addition to the formal moment
+inverse. It is a mathematical application, not a separately formalized graph
+theorem. Assume all edges have positive integrated length, the root is the
+first branching point, and no internal vertex has one child.
+
+With $c_{ii}=v_i$, construct, for every distinct pair $i,j$,
+\begin{equation}\label{eq:clusters}
+ S_{ij}=\{k:c_{ik}\geq c_{ij}\}.
+\end{equation}
+Under $\alpha>0$, ancestor variance is $h^2/\alpha+h+C$, strictly increasing
+in ancestor mean $h\geq0$, and mean strictly increases on every positive edge.
+Under $\alpha=0,m_0>0$, variance strictly increases by $2m_0\tau_e$.
+Therefore \eqref{eq:clusters} is exactly the descendant leaf set of
+$\operatorname{lca}(i,j)$: descendants have a common ancestor with $i$ at or
+below this vertex, whereas non-descendants have a strictly higher ancestor.
+Every internal vertex occurs as some pair's LCA by choosing leaves in two
+different daughter subtrees. Consequently the distinct sets $S_{ij}$, together
+with all singletons, give the entire rooted hierarchy. Parents are minimal
+strict containing clusters. This also handles multifurcations.
+
+For any internal cluster $S$, its vertex variance is
+$w_S=\min_{i\neq j\in S}c_{ij}$; singleton variances are $v_i$.
+In particular $v_0=\min_{i\neq j}c_{ij}$. With $\alpha>0$, set
+$h_S=H_\alpha(C,w_S)$, using $h_{\{i\}}=m_i$. The edge from parent $P$ to
+child $S$ has length $(h_S-h_P)/\alpha$.
+With $\alpha=0$, its length is $(w_S-w_P)/(2m_0)$.
+Thus the root mean and variance, topology and every integrated edge length are
+identified. A basal stem above the first branching point cannot be separated
+from an arbitrary starting law: its evolved law can simply be adopted at the
+first branching point. Unary subdivisions and zero internal edges likewise
+admit indistinguishable refinements; the observable object then is the reduced
+hierarchy. These are genuine identifiability boundaries.
+
+The reference program \texttt{checks/infer.py} implements this construction.
+It takes exact rational first and second moments, a known $\alpha$ or an
+instruction to calibrate it, checks covariance hierarchy and invariant
+identities, and returns clusters, node moments, edge and pair distances.
+The moment inverse needs $O(n^2)$ arithmetic operations; the direct cluster
+construction and consistency checks need $O(n^3)$ set/arithmetic operations.
+The square root of rational $x\geq0$ is enclosed by
+\[
+ \frac{k}{2^b}\leq\sqrt{x}\leq\frac{k+1}{2^b},\qquad
+ k=\left\lfloor\sqrt{\left\lfloor 2^{2b}x\right\rfloor}\right\rfloor,
+\]
+with a singleton interval when the lower endpoint squares to $x$.
+Integer arithmetic makes these enclosures rigorous. No floating-point decimal
+is used as a certificate. The program is not formally refined to the Lean code.
+It assumes the stochastic model and does not certify the existence of an
+integer-valued root law from a proposed real mean and variance. Its exact
+population-input checks are not a fitting procedure for noisy observations.
+
+\section{Stability and replication}
+
+\begin{theorem}[Deterministic inverse certificate]\label{thm:stability}
+Fix $\alpha>0$. For $a,b\geq0$ and $C,D\in\mathbb R$, put
+$c=a^2/\alpha+a+C$ and $c'=b^2/\alpha+b+D$. Then
+\[
+ |a-b|\leq |c-c'|+|C-D|.
+\]
+For arbitrary real leaf means $m_i,m_j,m'_i,m'_j$,
+\begin{align*}
+ &|D_\alpha(C,m_i,m_j,c)-D_\alpha(D,m'_i,m'_j,c')|\\
+ &\hspace{1cm}\leq
+ \frac{|m_i-m'_i|+|m_j-m'_j|+2|c-c'|+2|C-D|}{\alpha}.
+\end{align*}
+\end{theorem}
+\begin{proof}
+The difference of the two quadratic parts factors as
+\[
+ \left(\frac{a^2}{\alpha}+a\right)-
+ \left(\frac{b^2}{\alpha}+b\right)
+ =(a-b)\left(1+\frac{a+b}{\alpha}\right).
+\]
+The second factor is at least one. Taking absolute values and applying the
+triangle inequality proves the ancestor bound. The inverse identities in
+Theorem~\ref{thm:positive} reduce the distance bound to a second triangle
+inequality and division by positive $\alpha$.
+\end{proof}
+
+The bound is conditional on a known common $\alpha$ and two nonnegative ancestor
+means. For a noisy quadratic quantity one can first project $c-C$ onto
+$[0,\infty)$, a nonexpansive operation, then apply the inverse. Estimating $C$
+from one leaf adds the explicit sensitivity of $v-m^2/\alpha-m$; estimating
+$\alpha$ adds the conditioning of the quotient in \eqref{eq:alpha}. That quotient
+is not uniformly well conditioned as the two calibration means approach one
+another. No uniform finite-sample guarantee is asserted.
+
+For independent whole-tree replicates, finite second moments suffice for the
+strong law applied to $N_i,N_i^2,N_iN_j$ (the products are integrable by
+Cauchy--Schwarz). Their sample moments converge almost surely. Continuity of
+the displayed inverses gives consistent pairwise distance estimates at fixed
+admissible parameters; in the unknown-$\alpha$ case the calibration denominator
+must be nonzero. This standard strong-law/continuity argument is outside the
+Lean targets. It requires replicated loci governed by the same tree, rate
+parameters and root law, and says nothing about extracting arbitrarily many
+independent replicates by extending one sequence.
+
+\section{Formal fidelity and remaining work}
+
+The package contains proof source with no proof holes or new axioms in its
+proof library or supplied solution. Its independent Palomar challenge copies
+the shared definitions and contains intentional statement placeholders.
+The pinned toolchain is Lean \texttt{v4.37.0-rc1}, with Mathlib commit
+\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.
+Neither compilation, kernel verification, the comparator nor an external
+submission has been run. Mathematical/source review and rational computation
+are not substitutes for kernel verification.
+
+\newpage
+\begingroup
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+Manuscript statement & Lean theorem in namespace \texttt{CriticalTKF}\\
+\midrule
+\endhead
+Generator identities & \texttt{generator\_first\_second}\\
+Proposition~\ref{prop:flow} & \texttt{moment\_curve\_solution}, \texttt{variance\_from\_second}, \texttt{moment\_flow\_composition}\\
+Proposition~\ref{prop:fork}, tower-identity conclusion & \texttt{fork\_covariance}\\
+Theorem~\ref{thm:positive} & \texttt{invariant\_preserved}, \texttt{ancestor\_mean\_inverse}, \texttt{positive\_immigration\_pair}\\
+Theorem~\ref{thm:zero}, moment conclusions & \texttt{zero\_immigration\_pair}, \texttt{empty\_zero\_immigration}\\
+Theorem~\ref{thm:calibration} & \texttt{immigration\_calibration}\\
+Theorem~\ref{thm:stability} & \texttt{ancestor\_separation}, \texttt{ancestor\_error\_bound}, \texttt{distance\_error\_bound}\\
+Strict ancestor order & \texttt{ancestor\_order}\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+The CTMC construction, conditional-independence bridge, arbitrary-tree cluster
+argument, strong law and reference-program refinement are explicitly outside
+these formal claims. In particular, \texttt{MomentCurve} assumes the forward
+moment equations, not their solution; the solution and uniqueness are proved.
+The fork theorem assumes the two tower identities, not the target covariance.
+\texttt{PairHistory} is a deterministic root/fork/leaf moment system, with no
+hidden assumption of the reconstructed distance.
+
+The full source question remains open here for fragment insertion/deletion,
+unobserved fragment boundaries, improper alignment measures and conditioned
+bridges. Ancestral character strings, substitution rates, arbitrary
+edge-dependent immigration ratios, an unknown basal stem and finite-sample
+performance under heterogeneous replicate laws are also beyond this result.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{3pt}
+\bibitem{thatte} B. D. Thatte.
+Invertibility of the TKF model of sequence evolution.
+\emph{Mathematical Biosciences} 200(1), 58--75, 2006.
+\href{https://doi.org/10.1016/j.mbs.2005.12.025}{doi:10.1016/j.mbs.2005.12.025}.
+Preprint \href{https://arxiv.org/abs/q-bio/0608017}{arXiv:q-bio/0608017}.
+\bibitem{metzler} D. Metzler, R. Flei\ss ner, A. Wakolbinger and A. von Haeseler.
+Stochastic insertion--deletion processes and statistical sequence alignment.
+In \emph{Interacting Stochastic Systems}, 247--267, 2005.
+\href{https://doi.org/10.1007/3-540-27110-4_11}{doi:10.1007/3-540-27110-4\_11}.
+\bibitem{xue} A. Xue, B. Legried and L. W.-T. Fan.
+Joint identifiability of ancestral sequence, phylogeny, and mutation rates under an indel model.
+\emph{Journal of Computational Biology}, online 17 November 2026.
+\href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}.
+Source-model audit uses \href{https://arxiv.org/html/2410.09620v2}{arXiv:2410.09620v2},
+Remark 1 and Sections 3.4, 7.4, accessed 29 November 2026.
+\bibitem{fan} W.-T. L. Fan, B. Legried and S. Roch.
+Impossibility of consistent distance estimation from sequence lengths under the TKF91 model.
+\emph{Bulletin of Mathematical Biology} 82, 123, 2020.
+\href{https://doi.org/10.1007/s11538-020-00801-3}{doi:10.1007/s11538-020-00801-3}.
+\bibitem{katriel} G. Katriel, U. Mahanaymi, S. Brezner, N. Kezel, C. Koutschan,
+D. Zeilberger, M. Steel and S. Snir.
+Gene transfer-based phylogenetics: analytical expressions and additivity via birth--death theory.
+\emph{Systematic Biology} 72(6), 1403--1417, 2023.
+\href{https://doi.org/10.1093/sysbio/syad060}{doi:10.1093/sysbio/syad060}.
+\bibitem{csuros} M. Cs\H{u}r\H{o}s.
+Reconstructing ancient genomes from gene counts: a robust likelihood framework with sampling bias correction.
+\emph{Proceedings of the National Academy of Sciences} 123(19), e2537812123, 2026.
+\href{https://doi.org/10.1073/pnas.2537812123}{doi:10.1073/pnas.2537812123}.
+\end{thebibliography}
+\end{document}

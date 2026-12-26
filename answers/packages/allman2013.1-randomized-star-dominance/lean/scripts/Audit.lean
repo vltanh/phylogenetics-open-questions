@@ -1,0 +1,23 @@
+import StarBias.Main
+import StarBias.Solution
+
+#print axioms StarBiasChallenge.class_exists
+#print axioms StarBiasChallenge.class_kernel
+#print axioms StarBiasChallenge.representative_kernels_distinct
+#print axioms StarBiasChallenge.representative_kernel_probability
+#print axioms StarBiasChallenge.cat_law_probability
+#print axioms StarBiasChallenge.bal_law_probability
+#print axioms StarBiasChallenge.caterpillar_identities
+#print axioms StarBiasChallenge.balanced_identities
+#print axioms StarBiasChallenge.gains_positive
+#print axioms StarBiasChallenge.randomized_dominance
+#print axioms StarBiasChallenge.high_dominates_intermediate
+#print axioms StarBiasChallenge.cone_gain
+#print axioms StarBiasChallenge.dominance_iff
+#print axioms StarBiasChallenge.cone_vertices
+#print axioms StarBiasChallenge.optimal_gap
+#print axioms StarBiasChallenge.optimal_among_dominators
+#print axioms StarBiasChallenge.permutations_complete
+#print axioms StarBiasChallenge.relabel_topologies
+#print axioms StarBiasChallenge.relabel_kernel
+#print axioms StarBiasChallenge.relabeled_inference

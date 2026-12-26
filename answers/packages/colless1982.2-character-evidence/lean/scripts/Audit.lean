@@ -1,0 +1,11 @@
+module
+
+import CharacterEvidence.Solution
+
+#print axioms CharacterEvidenceChallenge.quartet_formula
+#print axioms CharacterEvidenceChallenge.homogeneous_monotone
+#print axioms CharacterEvidenceChallenge.copy_correlation
+#print axioms CharacterEvidenceChallenge.likelihood_ratio_upper
+#print axioms CharacterEvidenceChallenge.block_profile_bounds
+#print axioms CharacterEvidenceChallenge.copy_range
+#print axioms CharacterEvidenceChallenge.six_character_decisions

@@ -1,0 +1,11 @@
+# Problem and prior work
+
+[Mao and Grünewald](https://doi.org/10.64898/2026.02.14.705539) ask in the conclusion on page 13 for gene assignments to embedded trees of TriMouNet. Their proposed comparison uses an input gene tree and an alignment. The methods distinguish directed and undirected horizontal edges. The assignment here starts from the corresponding labeled graph, with its fixed arcs and undirected pairs specified. The admissible orientations are combinatorial. Temporal restrictions can be imposed by filtering that family.
+
+[Wawerka et al.](https://doi.org/10.1186/s13015-022-00218-8) formulate the optimal displayed-tree problem and study reconciliation objectives. [Allman, Baños, Mitchell and Rhodes](https://doi.org/10.1007/s00285-022-01838-9) use contraction of nonbridge edges and the distinction between tree-like and unresolved quartet restrictions. The marker method uses local edge witnesses to treat arbitrary triplet and quartet losses, including ties among embeddings and the cost of forcing a parent.
+
+[Felsenstein](https://doi.org/10.1007/BF01734359) describes the conditional likelihood recursion on a tree. [Lutteropp et al.](https://doi.org/10.1093/bioinformatics/btac396) use a maximum over displayed trees weighted by their display probabilities in the Best Tree score of NetRAX, equation (2). Here a fixed candidate supplies alternative orientations and switchings. The score for each topology is its unweighted profiled likelihood under the stated kernel family. A shared orientation constrains the locus assignments. The confidence rule includes all parameter choices in the finite-model penalty.
+
+[Allman, Baños, Garrote-Lopez and Rhodes](https://doi.org/10.1007/s11538-024-01339-4) study identification from gene quartet distributions under a network coalescent. The triplet test in this package assumes a single displayed guiding tree per locus followed by ordinary coalescence on that tree. The whole-alignment analysis instead models the alignment directly on a displayed tree. Neither observation law by itself specifies a unique biological mechanism.
+
+The-Anh Vu-Le directed the project. The synthetic checks assess finite mathematical examples and do not estimate performance on empirical TriMouNet data.

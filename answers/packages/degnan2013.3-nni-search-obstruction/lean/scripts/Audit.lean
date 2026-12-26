@@ -1,0 +1,22 @@
+import NNISearch.Solution
+
+#print axioms NNISearchChallenge.witness_incompatibility
+#print axioms NNISearchChallenge.compatible_image_iff
+#print axioms NNISearchChallenge.witnessed_marker_absent
+#print axioms NNISearchChallenge.missing_one_step
+#print axioms NNISearchChallenge.missing_path_bound
+#print axioms NNISearchChallenge.marker_path_bound
+#print axioms NNISearchChallenge.block_valid
+#print axioms NNISearchChallenge.block_first_event_identity
+#print axioms NNISearchChallenge.distribution_pgf
+#print axioms NNISearchChallenge.coefficient_correct
+#print axioms NNISearchChallenge.cdf_coefficients
+#print axioms NNISearchChallenge.distribution_nonnegative
+#print axioms NNISearchChallenge.distribution_normalized
+#print axioms NNISearchChallenge.cdf_pgf_bound
+#print axioms NNISearchChallenge.half_tail_bound
+#print axioms NNISearchChallenge.explicit_constants
+#print axioms NNISearchChallenge.linear_radius_bound
+#print axioms NNISearchChallenge.finite_union_bound
+#print axioms NNISearchChallenge.lower_score_bound
+#print axioms NNISearchChallenge.mode_persists

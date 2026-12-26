@@ -1,0 +1,12 @@
+import MissingSeparators.Solution
+
+#print axioms MissingSeparatorsChallenge.matrix_dimensions
+#print axioms MissingSeparatorsChallenge.distinct_rows_and_states
+#print axioms MissingSeparatorsChallenge.missing_counts
+#print axioms MissingSeparatorsChallenge.explicit_perfect_phylogeny
+#print axioms MissingSeparatorsChallenge.separator_criterion
+#print axioms MissingSeparatorsChallenge.minimal_classification
+#print axioms MissingSeparatorsChallenge.exact_family_count
+#print axioms MissingSeparatorsChallenge.legal_separator_size
+#print axioms MissingSeparatorsChallenge.listing_lower_bound
+#print axioms MissingSeparatorsChallenge.dense_rows_and_columns

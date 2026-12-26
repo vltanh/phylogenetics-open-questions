@@ -1,0 +1,435 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Fixed-accuracy sequence lengths for neighbor joining on random trees of bounded height}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the conjecture of Nakhleh et al. that high
+fixed Robinson--Foulds accuracy requires sequence length
+growing supralinearly with the number of taxa in their
+perturbed random tree experiments. For standard neighbor
+joining with Kimura two-parameter plus Gamma corrections,
+we prove logarithmic sequence length suffices at each
+fixed target accuracy below one on crown-conditioned
+birth--death trees. For backward Yule waiting times
+rescaled by the realized crown age, we prove a cubic
+logarithmic bound. Both allow bounded nonclock edge
+multipliers. A duplicate-sequence argument gives a
+logarithmic lower bound for any estimator above a
+fixed accuracy of two thirds, matching the first regime.
+\end{abstract}
+
+\section{Accuracy and the random-tree models}
+
+Nakhleh, Moret, Roshan, St.~John, Sun and Warnow
+\cite[\S\S3--5.2, PDF pp.~3--7]{psb}
+compare neighbor joining (NJ), Weighbor, greedy parsimony
+and DCM-NJ+MP on perturbed random birth--death trees.
+They report sequence-length trends at 70\% and 85\%
+accuracy and hypothesize supralinear, possibly exponential,
+growth at higher fixed thresholds. The experiments hold
+the base height and the edge-perturbation range fixed
+when increasing the number of taxa. They use the
+Kimura two-parameter model with Gamma shape one and
+a transition/transversion setting of two. The WABI
+follow-up further describes a backward-Yule simulation
+with exponential waiting times~\cite[\S3.2]{wabi}.
+Its later experiments include parameter settings with
+falling sequence-length requirements for greedy MP
+at fixed accuracy~\cite[Fig.~5 and discussion]{wabi}.
+
+The historical command line is unavailable in these
+papers. Sanderson's available \texttt{r8s} source contains
+two corresponding models~\cite[\texttt{TreeSim.c},
+\texttt{DistrFuncs.c}, \texttt{ReadNexusFile2.c}]{r8s}.
+Both start with \(n\) exchangeably labeled leaves and,
+at each event backward in time, merge a uniformly chosen
+pair of the remaining lineages.
+
+\begin{description}
+\item[Fixed age.] The root has prescribed height \(H>0\)
+before perturbation. The \(n-2\) ages of all other
+internal nodes are the sorted values of independent
+draws with a common continuous density bounded by
+\(M\) on \((0,H)\), independent of the ranked merging
+process. This includes \texttt{YULE\_C}, which uses a
+truncated exponential on \((0,1)\) then permits a
+deterministic evolutionary scale. The broader model
+includes a reconstructed homogeneous birth--death tree
+conditioned on its number of extant tips and crown age
+\cite[Theorems 2.3 and 2.5]{gernhard}.
+\item[Normalized waiting times.]
+With \(j\) live lineages wait an independent
+\(\operatorname{Exp}(\lambda j)\) time, independently of
+the next pair. After the last merger divide every edge
+length by the realized crown age \(S\) and multiply
+by \(H\). This gives the mathematical
+\texttt{BDBACKNORMAL} distribution in the available
+source.
+\end{description}
+
+Each edge is then multiplied by some factor in
+\([1/c,c]\), with fixed \(c\ge1\), before sites evolve.
+The upper bounds use the deterministic perturbation range.
+The lower bound also assumes that the joint tree--sequence
+law is invariant under permutations of the leaf labels, as
+with independent identically distributed multipliers. Model trees and estimates are compared as
+unrooted binary trees. The modeled evolutionary diameter
+is at most \(D=2cH\).
+
+For two binary trees on the same \(n\) leaves, the
+paper's accuracy is the fraction of the \(n-3\) internal
+splits of the true tree present in the inferred tree.
+Let \(\operatorname{RF}\) be one minus this fraction.
+We bound both its expectation, corresponding to the
+paper's trial-averaged accuracy, and the probability of
+reaching a fixed threshold. The experiment's finite
+interpolation across available sequence lengths is a
+separate statistic.
+
+\section{Distance error and retention of long edges}
+
+Conditionally on the tree, sites have independent
+Gamma-distributed rate multipliers of known shape
+\(a>0\), scaled to mean one. Within each site the
+rate is the same across edges. The Kimura two-parameter
+(K2P) generator has transition rate \(\alpha\), rate
+\(\beta\) for each transversion, and normalization
+\(\alpha+2\beta=1\), where \(\beta>0\).
+On a path of evolutionary length \(d\), let \(P\)
+be the probability of a transition difference and
+\(Q\) the probability of a transversion difference.
+The K2P spectral quantities before site mixing are
+\(e^{-\gamma_1 d}\) and \(e^{-\gamma_2 d}\), where
+\(\gamma_1=2(\alpha+\beta)\) and \(\gamma_2=4\beta\).
+Averaging over the site rate yields
+\[
+  s_1=1-2P-Q=(1+\gamma_1 d/a)^{-a},\qquad
+  s_2=1-2Q=(1+\gamma_2 d/a)^{-a}.
+\]
+Use the standard Gamma correction
+\[
+ \hat d=\frac a2(\hat s_1^{-1/a}-1)+
+               \frac a4(\hat s_2^{-1/a}-1)
+ \tag{1}
+\]
+when both empirical quantities are positive, with
+any prescribed finite fallback if they are undefined.
+Its value at \(s_1,s_2\) is \(d\) because
+\(\gamma_1/2+\gamma_2/4=1\). The formulas use the
+uniform stationary root law of K2P.
+
+\begin{lemma}\label{lem:distance}
+Let
+\[
+ \rho=\min_{j=1,2}(1+\gamma_j D/a)^{-a},
+ \qquad L_D=\tfrac34(\rho/2)^{-1/a-1}.
+\]
+For \(0<\eta\le L_D\rho/2\), the probability that
+any estimated distance has error greater than \(\eta\)
+from \(k\) sites is bounded by
+\[
+     2n(n-1)\exp\!\left(-\frac{k\eta^2}{2L_D^2}\right).
+ \tag{2}
+\]
+\end{lemma}
+
+\begin{proof}
+Each \(\hat s_j\) is the mean of a variable in
+\([-1,1]\). Its expectation is \(s_j\), regardless of
+the dependence between different pairs at a given site.
+On the event that both quantities are within
+\(\eta/L_D\) of their expectations, the empirical
+quantities lie in \([\rho/2,1]\). The partial derivatives
+in (1) have absolute sum at most \(L_D\) on that
+rectangle. The error in (1) is at most \(\eta\).
+Hoeffding's inequality and a union bound over two
+quantities for each unordered pair give (2).
+\end{proof}
+
+Let \(B(s)\) count the rooted internal edges of length
+at most \(s\) after setting the height to \(H\), just
+before the edge perturbation. At most \(B(s)\) unrooted
+internal edges can have final length at most \(s/c\).
+Indeed, an edge not incident with the suppressed root
+is an original edge, and an unrooted internal edge
+through the root consists of two original internal
+edges. A short summed edge can be charged to one of
+its short constituent edges.
+
+If \(4\eta<s/c\), the NJ edge-radius theorem of
+Mihaescu, Levy and Pachter~\cite[Theorem 25 in the
+author preprint]{mlp} guarantees that every unrooted
+edge longer than \(s/c\) is recovered on the good
+event in Lemma~\ref{lem:distance}. The theorem permits arbitrary empirical dissimilarities. Thus
+\[
+ \mathbb E[\operatorname{RF}]
+ \le \frac{\mathbb E B(s)}{n-3}
+       +2n(n-1)\exp\!\left(-\frac{k\eta^2}{2L_D^2}\right).
+ \tag{3}
+\]
+This uses the radius of an individual split.
+Earlier bounded-diameter analyses used the shortest
+edge to bound full topology recovery
+\cite[\S4]{bounded}.
+
+\section{Short edges in the two random-tree models}
+
+\begin{lemma}\label{lem:fixed}
+In the fixed-age model, if \(h=Ms\in(0,1/2]\), then
+\[
+   \mathbb E B(s)\le
+       n h\left(3+2\log\frac{1}{2h}\right).
+ \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Put \(N=n-2\), write the ordered nonroot ages as
+\(t_1<\cdots<t_N\), and let \(F\) be their generating
+distribution function. The values \(U_i=F(t_i)\) are
+the order statistics of \(N\) independent uniforms.
+If \(t_j-t_i\le s\) for \(j>i\), then \(U_j-U_i\le h\).
+Given \(U_i=u\), the expected number of later uniforms
+within \(h\) is
+\[
+     (N-i)\min\bigl(1,h/(1-u)\bigr).
+\]
+For \(i<N\), the mean of \(1/(1-U_i)\) is
+\(N/(N-i)\), by its beta integral. Therefore the
+expected number of later nonroot candidates within
+\(s\) of age \(t_i\) is at most \(Nh\).
+
+The lineage created at event \(i\) has \(n-i\) active
+lineages just after its creation. While it survives,
+a subsequent uniform pair chooses it with probability
+\(2/j\) when there are \(j\) lineages. For any specific
+later event with \(j\) live lineages, the unconditional
+probability that event is its parent is
+\[
+ \frac{2(j-1)}{(n-i)(n-i-1)}\;\le\;\frac{2}{n-i}.
+\]
+This follows by multiplying \((\ell-2)/\ell\) for
+\(\ell=n-i,\ldots,j+1\) and then multiplying by
+\(2/j\). It is independent of the event ages. This
+bounds the chance that the edge from child \(i\) to
+a nonroot parent is short by
+\(\min(1,2Nh/(n-i))\), including the case \(i=N\)
+where there is no nonroot parent.
+The sum of these bounds is at most
+\[
+     \int_0^n \min(1,2nh/x)\,dx
+       =2nh\left(1+\log\frac{1}{2h}\right).
+\]
+Here the decreasing integrand bounds the sum at
+positive integer endpoints. For a short edge to the
+root the child age lies within \(s\) of \(H\).
+There are at most \(Nh\) such nodes in expectation.
+Adding the two bounds proves (4).
+\end{proof}
+
+\begin{lemma}\label{lem:scaled}
+In the normalized waiting-time model, for any
+\(0<\xi<1\),
+\[
+  \mathbb E B(s)\le
+  (n-2)\left[
+       \xi+1-\exp\left(-\frac{2s}{H}\log(n/\xi)\right)
+            \right].
+ \tag{5}
+\]
+\end{lemma}
+\begin{proof}
+In raw time a specified internal lineage has merger
+hazard \(\lambda j\cdot2/j=2\lambda\) whenever it
+is still active. Other mergers change \(j\) and leave
+this hazard constant. Its waiting time until the
+parent merger has the \(\operatorname{Exp}(2\lambda)\)
+law. Also
+\[
+       \mathbb E e^{\lambda S}
+        =\prod_{j=2}^n \frac{j}{j-1}=n .
+\]
+This gives \(S\le \log(n/\xi)/\lambda\) except
+with probability \(\xi\). On that event an edge
+of scaled length at most \(s\) has raw length at
+most \(s\log(n/\xi)/(H\lambda)\).
+Summing the marginal short-raw-edge probabilities,
+and charging all \(n-2\) rooted internal edges when
+the event on \(S\) fails, gives (5).
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+At any fixed \(\epsilon\in(0,1)\), NJ has expected
+accuracy at least \(1-\epsilon\) with \(k=O(\log n)\)
+sites in the fixed-age model and with
+\(k=O((\log n)^3)\) sites in the normalized
+waiting-time model. The same rates suffice to achieve
+accuracy at least \(1-\epsilon\) with any fixed
+confidence less than one.
+\end{theorem}
+\begin{proof}
+For fixed age choose a sufficiently small constant
+\(s\) in (4), so the first term in (3) is at most
+\(\epsilon/2\) for all \(n\ge6\).
+For normalized waiting times choose \(\xi\) sufficiently
+small, and then \(s=C H/\log(n/\xi)\) for a
+sufficiently small constant \(C>0\).
+Equation (5) gives the same conclusion.
+Take \(\eta=\min(s/(5c),L_D\rho/2)\).
+In each model a number of sites of order
+\(\eta^{-2}\log(n/\epsilon)\) reduces the second
+term of (3) to at most \(\epsilon/2\).
+For a confidence of \(1-\delta\) apply the same
+bound to target expected RF at most \(\epsilon\delta\)
+and use Markov's inequality.
+\end{proof}
+
+\section{A sequence-alphabet lower bound}
+
+An alignment of \(k\) nucleotide sites has at most
+\(4^k\) distinct leaf rows. Identical rows are
+interchangeable under the posterior on the true
+tree, because the joint law of the alignment and
+true labeled tree is exchangeable. The argument below
+uses only this invariance and the random topology;
+it also applies to estimators using the whole alignment.
+
+\begin{lemma}\label{lem:cherry}
+For any estimated binary tree and any observed
+alignment with \(m\) distinct rows, the conditional
+expected number of correctly estimated cherries
+is at most \(m\).
+\end{lemma}
+\begin{proof}
+Condition further on the estimator's independent
+randomness if necessary. Suppose two specific taxa
+are in classes of equal rows of sizes \(u,v\).
+If the classes are distinct, every cross-class
+pair has the same probability of a true cherry.
+The total number of true cross-class cherries is
+at most \(\min(u,v)\), so the probability of the
+specific cherry is at most \(1/\max(u,v)\).
+If the classes coincide, \(u=v\ge2\), all
+\(\binom{u}{2}\) pairs have the same probability.
+At most \(\lfloor u/2\rfloor\) are true cherries,
+so the probability is at most \(1/(u-1)\).
+Both bounds are at most \(1/u+1/v\).
+Charge each proposed cherry one inverse class size
+at each of its two tips. Cherries in a binary tree
+with at least five tips are disjoint. The charge
+to a row class is therefore at most one, proving
+the bound.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+Under either random-tree model, assuming
+exchangeability of sequence generation and edge
+perturbation, every estimator satisfies, for \(n\ge5\),
+\[
+  \mathbb E[\operatorname{RF}]
+       \ge \frac{n/3-4^k}{n-3}.
+ \tag{6}
+\]
+If \(u\in(2/3,1]\) is a required accuracy and
+\(b=(u-2/3)/2\), the probability of attaining
+accuracy at least \(u\) is at most
+\[
+       \frac{2}{45b^2 n}+\frac{4^k}{bn}.
+ \tag{7}
+\]
+Consequently the necessary sequence length is
+\(\Omega(\log n)\) for any fixed expected accuracy
+above two thirds, or for attaining it at any fixed
+positive confidence.
+\end{theorem}
+\begin{proof}
+Under the uniform ranked merger rule, the rooted
+topology has the Yule--Harding distribution.
+Its rooted cherry count \(C_n\) has mean \(n/3\)
+and variance \(2n/45\) for \(n\ge5\)
+\cite[\S2]{cherries}. For instance, in the equivalent
+forward uniform leaf-splitting representation,
+\(C_{n+1}=C_n+1-I\), where \(I\) conditionally has
+mean \(2C_n/n\) and is Bernoulli. This gives the
+mean by induction and, at mean \(n/3\), the variance
+recurrence \(V_{n+1}=(1-4/n)V_n+2/9\), which gives
+the displayed variance from \(n=5\).
+
+Every rooted cherry yields a distinct true unrooted
+internal split for \(n\ge5\).
+Set \(J\) to be the number of correctly estimated
+unrooted cherries. The missed split count is at
+least \(C_n-J\), and Lemma~\ref{lem:cherry} gives
+\(\mathbb E J\le4^k\), proving (6).
+By Chebyshev, \(C_n\ge(1/3-b)n\) outside an event
+of probability \(2/(45b^2 n)\).
+On that good event, accuracy \(u\) requires
+\[
+     J\ge (1/3-b)n-(1-u)(n-3)\ge bn .
+\]
+Markov's inequality gives the second term in (7).
+\end{proof}
+
+In the fixed-age model the two theorems pin down the
+order for targets such as 90\%, 95\% or 99\%. The
+polylogarithmic upper bound for normalized waiting
+times likewise excludes supralinear growth for the
+specified NJ algorithm. The constants can be large
+at high accuracy or diameter. The results concern
+each fixed target below one, and the analysis provides
+no corresponding upper bounds for Weighbor, greedy
+parsimony or DCM-NJ+MP. An exact rerun of the historical
+simulations would require their archived settings.
+
+\paragraph{Credits.}
+Luay Nakhleh, Bernard Moret, Usman Roshan, Katherine
+St.~John, Jerry Sun and Tandy Warnow posed the question.
+The-Anh Vu-Le directed this work. OpenAI Codex (GPT-6.2)
+assisted with the mathematical draft, finite checks and
+Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{psb} L. Nakhleh, B. M. E. Moret, U. Roshan,
+K. St. John, J. Sun, and T. Warnow.
+The accuracy of fast phylogenetic methods for large
+datasets. \emph{Pacific Symposium on Biocomputing} 7,
+211--222 (2002).
+\href{https://psb.stanford.edu/psb-online/proceedings/psb02/nakhleh.pdf}{Proceedings PDF}.
+\bibitem{wabi} B. M. E. Moret, U. Roshan, and T. Warnow.
+Sequence-length requirements for phylogenetic methods.
+\emph{Algorithms in Bioinformatics}, LNCS 2452,
+343--356 (2002).
+\href{https://tandy.cs.illinois.edu/moret-roshan_wabi02.pdf}{Author PDF}.
+\bibitem{r8s} M. J. Sanderson.
+\texttt{r8s} version 1.81 source distribution (2016),
+\texttt{BDback}, \texttt{Yule\_C}, and
+\texttt{birthDist}.
+\href{https://sourceforge.net/projects/r8s/files/r8s1.81.tar.gz/download}{Source archive}.
+\bibitem{gernhard} T. Gernhard.
+The conditioned reconstructed process.
+\emph{Journal of Theoretical Biology} 253, 769--778 (2008).
+\href{https://arxiv.org/abs/0803.0153}{Author preprint}.
+\bibitem{mlp} R. Mihaescu, D. Levy, and L. Pachter.
+Why neighbor-joining works.
+\emph{Algorithmica} 54, 25--53 (2009).
+\href{https://doi.org/10.1007/s00453-007-9116-4}{DOI}.
+\href{https://arxiv.org/abs/cs/0602041}{Author preprint}.
+\bibitem{bounded} K. St. John, J. Sun, and T. Warnow.
+The performance of phylogenetic methods on trees of
+bounded diameter.
+\emph{Algorithms in Bioinformatics}, LNCS 2149,
+214--226 (2001).
+\href{https://stjohn.github.io/research/wabi01.pdf}{Author PDF}.
+\bibitem{cherries} A. McKenzie and M. Steel.
+Distributions of cherries for two models of trees.
+\emph{Mathematical Biosciences} 164, 81--92 (2000).
+\href{https://doi.org/10.1016/S0025-5564(99)00060-7}{DOI}.
+\end{thebibliography}
+\end{document}

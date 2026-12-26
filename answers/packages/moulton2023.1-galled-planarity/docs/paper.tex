@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cone}{\operatorname{cone}}
+\title{Planarity criteria for graph-indexed galled networks and tree-based expansions}
+\author{Formal Phylogenetics research project}\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Moulton and Wu ask about planarity of galled and tree-based networks. The binary galled case has forbidden-structure descriptions. A nonbinary family indexed by a finite simple graph $G$ has direct criteria and explicit drawings. Its networks are simultaneously galled, temporal, normal and tree-based. Ordinary and upward planarity are equivalent to outerplanarity of $G$, planarity after returning all leaves to the root is equivalent to $G$ being a cactus, and terminal and outerplanarity are equivalent to $G$ being a linear forest. A binary temporal normal galled refinement retains the cone over $G$ as a minor. A private-leaf expansion preserves ordinary and upward planarity exactly and has a cactus criterion for terminal and outer planarity.
+\end{abstract}
+
+\section{The source question and the binary galled literature}
+Moulton and Wu \cite[Sec.~6, p.~1296]{mw} ask for planarity results in additional classes, naming galled and tree-based networks. An unweighted rooted phylogenetic network is a finite simple acyclic digraph with one root and labelled sinks; in their convention vertices with both indegree and outdegree one are excluded. Planarity refers to the underlying graph. An upward drawing has directed curves increasing in the vertical coordinate. Terminal planarity requires the root and all sinks to be incident with the outer face; outerplanarity imposes this on all vertices.
+
+A galled network has a pair of internally disjoint directed tree paths to each reticulation from a shared tree ancestor, with just their final edges entering that reticulation. Distinct galls may share tree edges \cite{huson}. A tree-based network has a spanning directed support tree with the same labelled leaves. A tree-child network has an indegree-one child at every nonleaf; it is normal if no arc has an alternative directed path between its endpoints. A temporal labeling strictly increases on arcs into ordinary vertices and is equal across an arc into a reticulation. The time assignment and the heights of an upward drawing are separate objects.
+
+Liu, Wu and Yu \cite[Thm.~3]{lwy} prove that ordinary and upward planarity coincide for \emph{all binary galled networks} in their convention (ordinary leaves, unary source stem, binary internal vertices). Their Theorems~4--6 characterize outerplanarity, and Theorems~8--10 characterize terminal planarity by forbidden subdivisions and local tree-vertex configurations. In particular their Theorems~6 and~10 use three and two forbidden directed subdivision types, respectively. They credit Tollis and Kakoulis for an earlier statement of the upward-planarity equivalence. These are prior results for the binary galled class. Miyaji et al. \cite[Def.~4.1, Thms.~4.2 and~5.14]{miyaji} characterize terminal planarity through the completion with a fresh vertex adjoining the root and leaves and through forbidden cut-labelled structures. Moulton and Wu pose a separate question about returning leaf edges to the original root.
+
+\section{A galled realization of a simple graph}
+Let $G$ be a simple graph on $m\ge2$ vertices. To form $N(G)$, make a root $s$ with children $u_i$ for all $i\in V(G)$. Each $u_i$ has a private ordinary leaf $y_i$ (two private leaves when $i$ is isolated, to avoid a unary vertex). For each $e=ij\in E(G)$ add a vertex $h_e$ with parents $u_i,u_j$ and its own ordinary leaf $x_e$. Write $S(G)$ for the full one-subdivision of $G$, and $\cone(G)$ for $G$ with a fresh universal vertex. Let $\widetilde N$ be the graph obtained by drawing a return edge from each leaf to the original root whenever there was no root-to-leaf edge, forgetting directions when testing planarity.
+
+\begin{lemma}\label{simple}
+$N(G)$ is tree-based, normal, temporal and galled. Every reticulation is followed by a named leaf.
+\end{lemma}
+\begin{proof}
+The two parent arcs of $h_e$ close a tree cycle through $s,u_i,u_j$. Every internal vertex has an ordinary child. No arc has another directed path with the same endpoints, since its tail has either a single child, children with private descendant leaves, or pairwise incomparable children on its own level. More explicitly a path from $s$ to any $u_i$ must be the root arc, a path from $u_i$ to any child reticulation uses its direct parent arc, and each labelled leaf has only one parent. Choose either parent per reticulation: all donors retain their private leaves and all reticulations retain their own leaves, giving a support tree. Give $s$ time 0, all donors and reticulations time 1, and every leaf time 2.
+\end{proof}
+
+\begin{lemma}\label{cactus}
+A finite simple graph $G$ is a cactus (each edge in at most one simple cycle, componentwise) if and only if $S(G)$ is outerplanar.
+\end{lemma}
+\begin{proof}
+The blocks of a cactus are bridges and cycles. Subdivision preserves that property, and gluing the outer drawings of those blocks at cut vertices gives an outer drawing. Conversely a noncactus has a 2-connected block which is not a cycle. Take a cycle in this block. A chord gives a path with two distinct endpoints on the cycle; if the cycle is induced, take a connected component of the block outside it. The component has two distinct neighbors on the cycle by 2-connectivity, giving a path between them with interior outside the cycle. Either way, the path and the two arcs of the cycle give three internally vertex-disjoint paths between two vertices. After subdividing every edge, all three paths have length at least two. They form a subdivision of $K_{2,3}$, forbidden in outerplanar graphs. This argument also handles disconnected graphs by components.
+\end{proof}
+
+\begin{theorem}\label{hierarchy}
+For $N=N(G)$, the following are exact.
+\[
+\begin{array}{l|l}
+\text{Condition on }N & \text{Condition on }G\\\hline
+\text{Planar; equivalently upward planar} & G\text{ outerplanar}\\
+\widetilde N\text{ planar} & G\text{ a cactus}\\
+\text{Terminal planar; equivalently outerplanar} & G\text{ a linear forest}
+\end{array}
+\]
+A linear forest is a disjoint union of paths, including isolated vertices. Each recognition test admits a linear-time algorithm. A positive first test supplies an explicit upward drawing with rational vertex coordinates and semicircular parent arcs.
+\end{theorem}
+\begin{proof}
+Deleting pendant leaves from $N$ leaves $\cone(G)$ with the edges between donors subdivided by $h_e$. Subdivision and pendant attachments preserve ordinary planarity. A graph is outerplanar if and only if its cone is planar: add a vertex in a common face, or delete the universal vertex and use the merged face. This proves the ordinary criterion.
+
+For upward planarity, take a planar embedding of $\cone(G)$. Cut a small disk about the cone vertex and read the cyclic order of its spokes. No two independent edges of $G$ have alternating endpoints in this order: their edges and the respective spokes would give disjoint alternating connectors in the complementary disk. Cut the order at any gap and put the donors at successive integers $j$ on $y=0$. For each edge between positions $a<b$, draw its upper semicircle of diameter $[a,b]$. The midpoint of the arc is $h_e$, and the two semicircle halves rise strictly from their donor ends. Nested or disjoint intervals give semicircles whose interiors are disjoint; shared endpoints give only shared donor vertices. Place the root below the line and join it to the donors by a straight fan.
+
+Give each nonisolated donor a short vertical private leaf; give isolates two short upward strokes. At each semicircle apex place its leaf on a short vertical segment. For an explicit length take $\epsilon=1/(8m)$. At a donor any nonincident semicircle above it has height at least one. At an isolate both strokes can be placed within horizontal distance $\epsilon$, where any spanning semicircle has height at least $1/2$. At a semicircle apex with abscissa $z=(a+b)/2$, the squared height of any strictly containing semicircle with integer ends $c,d$ exceeds $(z-a)(b-z)$ by at least $1/2$: the difference of the two products is a half-integer and positive. The sum of the two heights is at most $m$, so the vertical gap exceeds $\epsilon$. All vertical ticks on the same abscissa are also disjoint by this bound. The resulting curves give the upward drawing. The reverse implication follows by forgetting directions. The order construction is a geometric form of the classical one-page characterization of outerplanar graphs \cite{book}.
+
+In the return graph each private-leaf path contributes an extra path between the root and $u_i$ parallel to an existing edge. Each $x_e$ now lies on a root-to-$h_e$ path. After suppressions and removal of redundant parallel edges, we obtain $\cone(S(G))$. Restoring these degree-two paths preserves planarity, so Lemma~\ref{cactus} gives the return criterion.
+
+Every nonroot core vertex of $N$ has an incident private leaf. If all terminals are incident with one face, every pendant edge lies in that face and its other end is incident with it too. Thus such a drawing is already outerplanar. By outerplanar minor closure, $\cone(G)$ must be outerplanar. A cycle in $G$ gives a $K_4$ minor with the cone vertex; a vertex of degree three or more gives $K_{2,3}$ with that vertex and the cone vertex on one side. Hence $G$ is a linear forest. Conversely place its paths consecutively along the outside of a fan with $s$ the hub. Each original path edge is on the outer boundary, so its subdivision remains on that boundary. Attach all private leaves there. Finally, outerplanarity with an embedding, the cactus block condition, and the forest and degree tests are all linear-time graph problems.
+\end{proof}
+A path, a triangle, $K_4$ minus an edge, and $K_4$ witness the successive distinctions, from all conditions true to none. The cone of $K_4$ minus an edge is planar but the graph contains a theta. The triangle is a cactus containing a cycle.
+These boundaries have small certificates in the source graph. The linear forests are exactly the graphs avoiding the triangle and the three-leaf star as minors. The cacti are exactly those avoiding the diamond $K_4$ minus an edge: in any simple theta at most one path is a single edge, so contract one path to an edge and each of the other two to length two; conversely cactus blocks stay bridges or cycles after edge contraction and simplification. For outerplanarity the forbidden minors are $K_4$ and $K_{2,3}$. In particular, within the cactus class, removing all cycles alone does not guarantee terminal planarity: the maximum degree must be at most two as well. The geometry also gives a specialized drawing algorithm in the sense of the authors' fifth question. Starting with an outer order it outputs one constant-size arc or segment specification per network arc in linear time; abscissae, radii and tick endpoints require $O(\log m)$ bits each.
+
+\begin{theorem}\label{binary}
+Every $G$ has a binary temporal normal tree-based galled refinement with $\cone(G)$ as a minor. Consequently this simultaneous binary class has unbounded treewidth and orientable genus.
+\end{theorem}
+\begin{proof}
+Replace the root fan by a rooted binary tree with one donor position per vertex. At position $i$ put a directed spine with one donor node for each incident edge in a globally fixed increasing edge order. A spine node has one outgoing arc to the reticulation for that edge and one continuation down its spine, the last continuation ending at its private leaf. Isolated positions are binary cherries. Each $h_e$ is parented at its two designated spine nodes and has its private child. Every internal vertex is binary and has an ordinary child. The two incomparable parents of a reticulation have an ordinary least common ancestor in the backbone tree, and its two paths to the parents meet only there. They supply the gall. There is no shortcut: edges within the backbone and spines have indegree-one heads, the two reticulation parents are incomparable, and reticulation children are leaves. Selecting either parent yields a support tree. Give the backbone strictly increasing times below a large threshold, place each edge's two attachment nodes and reticulation at a common time increasing with its global edge rank, and place leaves later than their parents. Contract the internal backbone to the cone vertex and each spine to its donor, delete private leaves and suppress edge reticulations. This gives $\cone(G)$ as a minor; an optional unary root stem can be added for the planted convention. For $G=K_m$ the minor is $K_{m+1}$, hence treewidth at least $m$. Euler's edge bound on orientable surfaces gives genus at least $\lceil(m-2)(m-3)/12\rceil$ for $m\ge3$. At a fixed level bound $k$, each block has at most $k$ independent cycles, giving the complementary bound $\operatorname{tw}\le k+1$. Start with a spanning tree decomposition of width one; for each removed edge add one endpoint to every bag of that block to cover the edge. Join block decompositions at their shared cut vertices. This binary statement asserts the minor and class membership; resolving a multifurcation can change individual embedding constraints.
+\end{proof}
+
+\section{A tree-based expansion of every rooted network}
+For any rooted phylogenetic network $D$, subdivide each arc $u\to v$ by a new vertex $b_{uv}$ and give $b_{uv}$ a new private named leaf. Call the result $P(D)$. Leaf labels of $D$ are retained. The one-vertex degenerate case is immediate.
+\begin{theorem}\label{pad}
+$P(D)$ is temporal, normal and tree-based; binary input remains binary. It is planar, respectively upward planar, if and only if $D$ has the corresponding property. It is terminal planar if and only if it is outerplanar if and only if $U(D)$ is a cactus.
+\end{theorem}
+\begin{proof}
+Every old internal vertex now leads only to indegree-one subdivision vertices, each of which has a private leaf. Arcs into new subdivision vertices or private leaves cannot have alternate paths because their head has indegree one. A subdivision vertex's only other child is its private leaf, ruling out a shortcut on its arc to $v$. Selecting one parent for every reticulation retains each private twig and each arc from an original parent to its outgoing subdivision vertices. Every original internal vertex keeps an outgoing arc, so the spanning tree has exactly the designated leaves. Give old vertices distinct times $4j$ in topological order. Give $b_{uv}$ the time of $v$ if $v$ has multiple parents, and the time of $v$ minus one otherwise. Its private leaf comes later. These assignments check the two temporal constraints on every arc. Degree pairs of old vertices are preserved, and each inserted subdivision vertex is binary.
+
+Ordinary planarity is unchanged by subdivision and leaf attachment. From an upward drawing, subdivide an interior point of each arc and draw a sufficiently short upward private twig in a small disk. One may start with an upward straight-line embedding, as in \cite[Sec.~2]{mw}, so the finitely many disjoint disks and the free sectors exist. Conversely deleting the new twigs and suppressing the subdivision vertices concatenates the directed upward curves.
+
+If the terminals of $P(D)$ share a face, every edge midpoint $b_{uv}$ is incident with it by its private twig. Remove all new twigs. Each midpoint now has degree two and both incident edge segments lie on the boundary of that same face. Consequently every original endpoint is incident with it too. This yields an outer drawing of $S(U(D))$ and forces $U(D)$ to be a cactus by Lemma~\ref{cactus}. Conversely a cactus has an outer drawing after full subdivision, and all private twigs can be placed in its outer face. These arguments also cover original named sinks with multiple parents under the nonbinary source convention.
+\end{proof}
+Thus the class of temporal normal tree-based networks contains planarity-preserving and upward-planarity-preserving expansions of all rooted phylogenetic networks. For example, the directed planar but non-upward network in \cite[Fig.~2, $N_3$ and Thm.~3.2]{mw} retains this separation after expansion. This distinguishes the broader tree-based case from the binary galled equivalence of \cite{lwy}. All constructions and tests concern topology and admit arbitrarily many taxa.
+
+\section{Verification scope}
+Lean verifies the graph-indexed family membership and the cone minor of
+the nonbinary construction. The private-leaf expansion preserves a
+literal source minor and acyclicity. The manuscript supplies the three
+planarity criteria, the geometric construction, the binary refinement
+and the planarity statements for arbitrary private-leaf expansions.
+The Python checks compare graph-planarity outputs and independently check
+cyclic orders, geometry and the binary branch sets.
+
+\begin{thebibliography}{9}
+\bibitem{mw} V. Moulton and T. Wu. Planar rooted phylogenetic networks. \emph{IEEE/ACM TCBB} 20 (2023), 1289--1297. \href{https://doi.org/10.1109/TCBB.2022.3185670}{Article}.
+\bibitem{lwy} H. Liu, T. Wu and G.-R. Yu. Characterisations of planar galled networks. Preprint (2026). \href{https://arxiv.org/abs/2609.28597v2}{arXiv:2609.28597v2}.
+\bibitem{miyaji} H. Miyaji, Y. Noguchi, H. Liu, T. Suzuki, K. Watanabe, T. Wu and M. Hayamizu. A characterization of terminal planar networks by forbidden structures. Preprint (2026). \href{https://arxiv.org/abs/2603.16657v1}{arXiv:2603.16657v1}.
+\bibitem{huson} D. H. Huson et al. Computing galled networks from real data. \emph{Bioinformatics} 25 (2009), i85--i93. \href{https://doi.org/10.1093/bioinformatics/btp217}{Article}.
+\bibitem{book} F. Bernhart and P. C. Kainen. The book thickness of a graph. \emph{J. Comb. Theory B} 27 (1979), 320--331. \href{https://doi.org/10.1016/0095-8956(79)90021-2}{Article}.
+\end{thebibliography}
+\end{document}

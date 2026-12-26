@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\cl}{cl}
+\title{The least relation forced by forbidden rooted triples}
+\author{Formal Phylogenetics research draft}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ebert, Lindeberg and Hellmuth ask whether the order of the forbidden triples in their saturation algorithm affects its answer. Every run produces the least extension closed under a positive implication for each forbidden triple. This also holds when no network agrees with the input. A queue algorithm computes the relation in $O(m^3+|\mathcal R|+|\mathcal F|)$ time and $O(m^2+|\mathcal R|+|\mathcal F|)$ space, where $m$ counts the distinct leaf pairs in the required triples together with the singleton leaves.
+\end{abstract}
+
+Let $X$ be a finite set of leaves, and write $xy$ for $\{x,y\}$, allowing $xx$. Ebert, Lindeberg and Hellmuth consider required and forbidden ordinary rooted triples on $X=X_{\mathcal R,\mathcal F}$. A network displays $xy\mid z$ when all three pairwise least common ancestors exist uniquely and the ancestor for $xy$ is strictly below the common ancestor for $xz$ and $yz$. Their decision algorithm runs in polynomial time \cite[Theorem 5.17]{ELH}. They ask whether the final relation in their saturation procedure is unique immediately after Remark~3 \cite[p.~17]{ELH}.
+
+For $t=xy\mid z$ with distinct leaves, put $a=xy$, $b=xz$, $c=yz$ and define
+\[
+ P_t=\{(a,b),(a,c),(b,c),(c,b)\},\qquad H_t=\{(b,a),(c,a)\}.
+\]
+The seed $B=R_{\mathcal R}$ consists of $(a,b),(a,c)$ for each required $t$. Write $\cl$ for the LCA closure of \cite[Section 3]{ELH}. The support of $B$ consists of the pairs occurring on either side of its comparisons. Its extended support adds every singleton to this set. The closure is the intersection of the transitive, cross-consistent supersets of $B$ containing all the extended-support diagonals. Cross-consistency says that a supported $uv$ lies weakly below $q$ if some $uw$ and some $vs$ lie weakly below $q$. The closure is extensive, monotone and idempotent \cite[Theorem 3.3]{ELH}.
+
+The algorithm starts at $\cl(B)$. It can select $t\in\mathcal F$ precisely when
+$Q\cap(P_t\cup H_t)=P_t$, and then replaces $Q$ by $\cl(Q\cup H_t)$. The test examines exactly the six off-diagonal comparisons from Definition~5.9. The algorithm stops when there is no selection \cite[Definition 5.11]{ELH}.
+
+\begin{theorem}\label{thm:least}
+For any seed relation $B$ and any forbidden family $\mathcal F$, every final relation equals the least relation $M$ satisfying
+\[
+ B\subseteq M,\qquad \cl(M)=M,\qquad P_t\subseteq M\ \Longrightarrow\ H_t\subseteq M\quad(t\in\mathcal F).
+\]
+\end{theorem}
+\begin{proof}
+In a transitive relation containing $P_t$, the two members of $H_t$ imply each other. Indeed, $c\le b\le a$ implies $c\le a$, and $b\le c\le a$ implies $b\le a$. Thus on closed states the exact six-comparison test detects precisely a violated positive implication.
+
+Fix any $M$ satisfying the three conditions. Initially $\cl(B)\subseteq\cl(M)=M$. If $Q\subseteq M$ and the algorithm selects $t$, then $P_t\subseteq Q\subseteq M$, so $H_t\subseteq M$. Monotonicity gives $\cl(Q\cup H_t)\subseteq M$. This proves the inclusion for the entire run. Every state contains $B$ and is closed. At its terminal state the first observation guarantees all the implications. Thus this state satisfies the three conditions and lies in every other relation satisfying them. For arbitrary seeds termination follows as in Lemma~5.12 of \cite{ELH}. A fired triple retains both its head comparisons and cannot fire again, giving at most $|\mathcal F|$ firings.
+\end{proof}
+
+\begin{corollary}\label{cor:sat}
+Every two runs of $\mathrm{Sat}(R_{\mathcal R},\mathcal F)$ end in the same relation. This also holds after adjoining the diagonals for any family of leaf pairs whose least common ancestors are required to exist, as in \cite[Theorem 6.10]{ELH}.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:least} to each of the two seeds in turn. Least elements under inclusion are unique. The proof places no realizability condition on the input.
+\end{proof}
+
+\paragraph{Computing the relation.}
+Let $S$ be the extended support of $B$, $m=|S|$. The relation $S\times S$ contains the seed and all its extended-support diagonals, and is transitive and cross-consistent. Thus the initial closure is supported on $S$. A triple whose premise is present has $a,b,c\in S$, so the support bound holds throughout. Start from $B$ together with the diagonals on $S$ and insert comparisons by transitivity, cross-consistency, and the implications $P_t\Rightarrow H_t$. Each rule only inserts comparisons entailed in every model of Theorem~\ref{thm:least}. At termination the relation is itself a model: it has support $S$ and all its diagonals and satisfies transitivity and cross-consistency, so it belongs to the family whose intersection defines its closure. Theorem~\ref{thm:least} identifies the result.
+
+Index $S$ and maintain a Boolean matrix of comparisons. Queue a comparison once, when its bit changes to true. On removing $(p,q)$, scan the predecessors of $p$ and the successors of $q$ to complete transitivity involving this edge. The later of two composable edges will be processed after both have been inserted. For cross-consistency maintain, for every $q$, a flag for each taxon $x$ saying that a processed predecessor of $q$ contains $x$. When the flag first becomes true, scan the supported pairs containing $x$. Insert $(uv,q)$ if both endpoint flags for $uv$ are true. This applies the rule at the later endpoint, including when the endpoints coincide. For each forbidden triple in $S$, keep a counter initially equal to four and attach one notification to each of its four distinct premise comparisons. When the counter reaches zero, insert the two conclusions. Triples with a pair outside $S$ can be discarded.
+
+At most $m^2$ removals each scan at most $2m$ entries. For a fixed $q$ the incident-pair lists across all newly set taxon flags have total length at most $2m$. Each retained triple issues four notifications. Integer taxon and pair IDs permit direct tables for pair indices and notification lists since $|X|\le m$. This gives the time and space bounds of the abstract including the input. The supplied Python implementation uses hash maps for sparse indices.
+
+\paragraph{Previous results and checks.}
+Ebert, Lindeberg and Hellmuth prove termination (Lemma~5.12), soundness relative to any agreeing DAG (Lemma~5.13), and equivalent feasibility tests (Theorem~5.15). Apt's chaotic-iteration theorem gives a general least-fixed-point principle for fair iteration of monotone inflationary maps \cite[Theorem~7, Corollary~8]{Apt}. The step needed for this application is the equivalence between the source's exact guard and a violated positive implication. The authors' canonical output relation thereby gains a specification even for inconsistent inputs. We found no earlier application to this procedure. The accompanying program compares the queue algorithm against all legal runs and against synchronous positive closure on 404 small inputs. Lean verifies Theorem~\ref{thm:least}, the original-seed part of Corollary~\ref{cor:sat}, and the closure idempotence used in their proofs. Comparator accepts both targets. The queue implementation and its complexity analysis are given above.
+
+\paragraph{Attribution.} The Formal Phylogenetics catalogue identified question \texttt{ebert2026-triples.1}. OpenAI Codex developed the argument, implementation and draft formalization. Human review is pending.
+\begin{thebibliography}{9}
+\bibitem{ELH} P.~A. Ebert, A. Lindeberg and M. Hellmuth, \emph{Novel Triple-Based Problems for the Construction of Phylogenetic Networks via Least Common Ancestors}, arXiv:2606.24415v1 (2026). \url{https://arxiv.org/abs/2606.24415v1}.
+\bibitem{Apt} K.~R. Apt, \emph{The essence of constraint propagation}, Theoretical Computer Science 221 (1999), 179--210. \url{https://ir.cwi.nl/pub/17342/17342A.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,393 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\title{A linear root test for the six-taxon species tree\texorpdfstring{\\}{ }with three cherries}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Degnan and Rhodes proved that probabilities of unrooted gene-tree
+splits generically identify a rooted species tree on at least five taxa, with
+one possible exception: the six-taxon tree with three two-taxon clades.
+We resolve the root-location question for that exception by comparing three
+explicit linear scores involving nine split probabilities. The correct
+root-adjacent cherry uniquely maximizes its score for every positive finite
+length of the edge resolving the three cherries, including zero-length
+cherry stems as limiting cases. We give factorizations of both score gaps,
+an explicit positive lower bound, and a deterministic error certificate
+for empirical split frequencies. The probability calculation is a finite
+Kingman pair-merger experiment, with its exact rational history counts,
+polynomial identities and score inequalities formalized in Lean~4.
+\end{abstract}
+
+\section{The question and its place in prior work}
+
+Incomplete lineage sorting causes gene trees sampled from a species tree to
+have different topologies. Under the multispecies coalescent, the distribution
+of those topologies nevertheless retains information about the species tree.
+An inference method based on unrooted gene trees avoids the need to root
+every inferred gene tree separately. The question is how much of that
+information survives when the data are compressed further to the marginal
+probabilities of individual splits.
+
+The relevant background begins with Kingman's coalescent
+\cite{Kingman1982}: with $k$ ancestral lineages in one population, each
+unordered pair merges at rate one. A species tree specifies when lineages
+from different populations become able to merge. Allman, Degnan and
+Rhodes~\cite{ADR2011root} established identifiability of rooted species trees
+from distributions of unrooted gene trees. Their separate work on clade
+probabilities~\cite{ADR2011clade} established generic topological
+identifiability from rooted clade marginals and emphasized that such
+marginals cannot in general be treated as full gene-tree distributions.
+Neither result directly answers the question for unrooted split marginals.
+
+Allman, Degnan and Rhodes~\cite{ADR2018} studied these split probabilities,
+their invariants, and their relation to species-tree inference. Their
+Theorem~3 proves generic identification of the rooted topology for at least
+five taxa, except possibly the six-taxon case with three two-taxon clades.
+Case~5 of their Corollary~4 reduces the remaining ambiguity to the three
+possible root placements among those clades. The authors explicitly ask
+whether linear inequalities, or otherwise higher-degree invariants, can
+distinguish these placements. This is catalogue question
+\texttt{allman2018-splits.3}.
+
+The test below supplies the requested linear inequalities. The new result
+is the resolution of this exceptional family; its practical value is a
+constant-size root decision from split frequencies. Combined with the
+published reduction in~\cite{ADR2018}, it removes the stated exception
+from that paper's generic topological-identifiability conclusion. The
+Lean development in this directory proves the exceptional-family result
+and its error certificate. It does not re-formalize the prior all-taxon
+reduction, and it does not estimate species-tree branch lengths or prove
+accuracy for gene trees inferred from finite sequences.
+
+\section{Model, observables and the root test}
+
+There is one sampled lineage for each taxon in
+$\mathcal X=\{a,b,c,d,e,f\}$. Write
+$A=\{a,b\}$, $B=\{c,d\}$ and $C=\{e,f\}$ for the three known cherries.
+For a nonempty proper subset $D\subset\mathcal X$, let
+$p_D=\Pp(\Sp(D))$ denote the probability that the unrooted gene tree
+has the split $D\mid\mathcal X\setminus D$. Thus $p_D=p_{\mathcal X\setminus D}$.
+
+The canonical root placement is
+\[
+ T_C=\bigl(((a,b):t_x,(c,d):t_y):t_w,(e,f):t_z\bigr).
+\]
+Here $C$ is the cherry adjacent to the root, and $t_w$ resolves $A$ and $B$
+as a clade. The other two root placements $T_A,T_B$ are obtained by cyclic
+relabeling of the cherries. Branch lengths are measured in coalescent units.
+Put
+\[
+ x=e^{-t_x},\qquad y=e^{-t_y},\qquad z=e^{-t_z},\qquad w=e^{-t_w}.
+\]
+Our main domain is $0<x,y,z\leq1$ and $0<w<1$. It includes all finite
+nonnegative cherry-stem lengths and all strictly positive finite resolving
+lengths. The value $w=1$ represents the unresolved central root.
+
+The nine required probabilities and the three scores are:
+\[
+\begin{array}{c|ccc}
+ & A&B&C\\ \hline
+q &p_{ab}&p_{cd}&p_{ef}\\
+t &p_{acd}&p_{abc}&p_{abe}\\
+r &p_{ce}&p_{ae}&p_{ac}
+\end{array}
+\qquad
+s_i=-q_i-2t_i+2r_i\quad(i=A,B,C).
+\]
+For $t_i$, one chooses one taxon from cherry $i$ and both taxa from another
+cherry. The choice of which other cherry makes no difference: the
+complementary split and exchangeability within cherry $i$ give the same
+probability. Thus the definitions are compatible with cyclic relabeling.
+
+\begin{theorem}[Root decision]\label{thm:root}
+For the multispecies coalescent on $T_C$, with $0<x,y,z\leq1$ and
+$0<w<1$, one has
+\[
+s_C>s_A\qquad\hbox{and}\qquad s_C>s_B.
+\]
+The corresponding statement holds for each root placement after cyclic
+relabeling. Consequently, equal nine-coordinate observable vectors from
+two admissible root placements have the same root placement, even when
+their numerical parameters differ.
+\end{theorem}
+
+The estimator therefore computes the nine empirical split frequencies,
+forms three scores, and returns the uniquely largest score. A tie is
+reported as unresolved. No branch lengths, substitution parameters or
+nonlinear optimization are needed for this decision.
+
+\section{An exact finite coalescent calculation}
+
+We describe the probability model used for the calculation and in Lean.
+A lineage is the set of its descendant taxa; a state is a list of disjoint
+nonempty lineages. A merger replaces two list entries by their union.
+The three cherry populations act independently. For cherry $A$, its
+lineages remain separate with probability $x$, and are merged with
+probability $1-x$; similarly for $B$ and $C$ with $y,z$. There are eight
+initial configurations.
+
+The lineages descended from $A\cup B$ next traverse the edge of length
+$t_w$, while the $C$ lineages remain in their separate population. At most
+four lineages enter the $A\cup B$ edge. Let $g_{kj}(w)$ be the probability
+that $j$ remain when $k$ enter. The required nonzero probabilities are
+\[
+\begin{array}{c|llll}
+k\backslash j&1&2&3&4\\ \hline
+1&1&&&\\
+2&1-w&w&&\\
+3&1-\frac32w+\frac12w^3&\frac32(w-w^3)&w^3&\\
+4&1-\frac95w+w^3-\frac15w^6&
+\frac95w-3w^3+\frac65w^6&2(w^3-w^6)&w^6
+\end{array}
+\]
+These are the pure-death transition probabilities with rates
+$\binom{k}{2}$. They can be obtained recursively from
+$p_j'(t)=\binom{j+1}{2}p_{j+1}(t)-\binom{j}{2}p_j(t)$.
+Conditional on $k-j$ mergers, the successive unordered pairs are uniform
+among the available pairs. Finally, all remaining lineages meet at the
+root and merge by the same uniform-pair rule until one remains.
+
+For a queried split $D$, the experiment records success as soon as either
+$D$ or its complement occurs as a lineage. Success is retained after
+subsequent mergers. This event is exactly the appearance of the split in
+the unrooted gene tree: an edge of the rooted gene tree separates either
+one of these two descendant sets. The retained flag avoids losing a split
+that formed and disappeared before the end of a population edge.
+
+For each of the eight initial configurations, each possible number of
+mergers on the middle edge, and each queried split, the probability
+conditional on that number is a rational number. It is computed by
+enumerating uniform pair-merger histories and counting successes. The
+number of histories on $k$ lineages down to $j$ is
+$\prod_{m=j+1}^{k}\binom m2$; the root factor uses
+$\prod_{m=2}^{k}\binom m2$. Thus the computation involves only small
+natural-number counts before the real parameters are introduced.
+
+At the root, exhaustive histories can be compressed to two lineage
+counts. If the split has already appeared, the outcome is success. If a
+lineage contains taxa from both sides before success, the split can no
+longer appear. Otherwise let $a,b$ be the numbers of lineages contained
+in its two sides. Writing $F(a,b)$ for the number of successful complete
+histories, the exact root recursion is
+\[
+ F(a,b)=\binom a2 F(a-1,b)+\binom b2 F(a,b-1)
+ \quad(a,b\geq2),
+\]
+with $F(1,b)=F(a,1)=\prod_{m=2}^{a+b}\binom m2$.
+The omitted $ab$ cross-side pair choices cause failure. This absorbing
+two-color process is precisely the root part of the target-split
+experiment and reduces the computation to a small table of counts.
+
+\begin{proposition}[Score factorizations]\label{prop:gaps}
+Let
+\[
+ H(w)=w^4+w^3+w^2+3w+3.
+\]
+The polynomial extensions of the finite-experiment scores on $T_C$
+satisfy, for all real $x,y,z,w$, the identities
+\begin{align}
+s_C-s_A&=\frac{wz(1-w)}{45}
+ \bigl(15(w+1)(2x+y)-2xyH(w)\bigr),\label{eq:gapA}\\
+s_C-s_B&=\frac{wz(1-w)}{45}
+ \bigl(15(w+1)(x+2y)-2xyH(w)\bigr).\label{eq:gapB}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Sum over the eight initial cherry configurations. For each one, sum over
+the possible numbers of lineages leaving the middle edge with weights
+$g_{kj}(w)$, multiplying by the rational successful-history fraction
+described above. This gives the nine polynomials listed in the appendix.
+Substitute them in the definitions of $s_A,s_B,s_C$ and collect terms.
+The resulting expressions factor as~\eqref{eq:gapA}--\eqref{eq:gapB}.
+In Lean, the history fractions are checked by kernel reduction; the
+polynomial identities are checked by ring normalization. There are no
+assumed split-probability formulas in the theorem hypotheses.
+\end{proof}
+
+An independent check included with the project solves the backward
+Kolmogorov equations for each lineage partition, using a closed root-split
+probability. It agrees with all 25 nontrivial split polynomials. This
+independent calculation is a reproducibility check, not an additional
+assumption or a replacement for the Lean proof.
+
+\section{Separation, the central root, and perturbations}
+
+\begin{theorem}[Quantitative separation]\label{thm:margin}
+Under the hypotheses of Theorem~\ref{thm:root}, put
+\[
+ \gamma=\frac13wz(1-w^2)(x+y)>0.
+\]
+Both $s_C-s_A$ and $s_C-s_B$ are at least $\gamma$.
+At $w=1$, all three scores are equal.
+\end{theorem}
+
+\begin{proof}
+For $0\leq w\leq1$, each of $w^2,w^3,w^4$ is at most $w$,
+so $H(w)\leq6w+3$ and $2H(w)\leq15(w+1)$. Since $y\leq1$,
+\begin{align*}
+15(w+1)(2x+y)-2xyH(w)
+ &=15(w+1)(x+y)+x\bigl(15(w+1)-2yH(w)\bigr)\\
+ &\geq15(w+1)(x+y).
+\end{align*}
+The second bracket has the same lower bound after exchanging $x,y$.
+Multiplication by the positive common factor in
+Proposition~\ref{prop:gaps} proves the claimed bounds and strict positivity.
+The factor $1-w$ gives the tie when $w=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:root}]
+Theorem~\ref{thm:margin} shows that the canonical root has a strictly
+largest score. Cyclic relabeling gives this statement for each of the
+three root placements. A common observable vector has a common score
+vector, which cannot have two distinct strict maximizers.
+\end{proof}
+
+\begin{theorem}[Deterministic error certificate]\label{thm:robust}
+Let each of the nine estimated split probabilities differ from its
+population value by at most $\varepsilon\geq0$. If
+$10\varepsilon<\gamma$, then the empirical score for the true
+root-adjacent cherry remains strictly larger than the other two.
+More generally, an empirical winner separated from both competitors by
+more than $10\varepsilon$ is also the population winner whenever the
+stated nine-coordinate error bound holds.
+\end{theorem}
+
+\begin{proof}
+Each score has coefficient absolute values $1,2,2$, whose sum is five.
+Its error is therefore at most $5\varepsilon$, by the triangle
+inequality. A difference of two scores changes by at most
+$10\varepsilon$. Apply this to the population or empirical separation,
+respectively.
+\end{proof}
+
+The bound is a deterministic statement. It can be combined with a valid
+simultaneous confidence bound for split frequencies, but the current
+theorem does not supply such a bound for inferred gene trees. Gene-tree
+estimation errors, dependence among loci, and missing taxa require their
+own treatment. Also, the explicit margin tends to zero in limiting
+regimes such as $w\to1$ or $z\to0$; identifiability does not provide a
+uniform finite-data accuracy guarantee over all branch lengths.
+
+\section{Formalization and reproducibility}
+
+The project pins Lean~4 and Mathlib at \texttt{v4.37.0-rc1}. The central
+definitions implement lineage masks, uniform pair mergers, successful
+history counts, the finite middle-edge kernel, and the final nine
+observables. In particular, the formal model distinguishes lineage
+partitions from probabilities and records a split even if a later merger
+removes its witnessing lineage.
+
+The formal model takes the displayed finite transition kernel and the
+two-color root recursion as its definitions. Their derivation from the
+continuous-time coalescent is explained above; a general theorem about
+continuous-time stochastic processes is outside this development. The
+other two root models are defined by cyclic relabeling of the nine
+coordinates. Thus the Lean statements refer exactly to these finite
+models; they do not invoke an unformalized general species-tree library.
+
+The correspondence between the numbered results and the principal Lean
+declarations is as follows. The submission files restate the same
+definitions and theorem types in a separate Challenge and Solution.
+\begin{center}
+\small
+\begin{tabular}{p{.34\linewidth}p{.57\linewidth}}
+\toprule
+Paper result & Lean declarations in \texttt{SixTaxonRoot}\\
+\midrule
+Theorem~\ref{thm:root} & \texttt{root\_score\_unique}, \texttt{root\_identifiable}\\
+Proposition~\ref{prop:gaps} & \texttt{score\_gap\_left}, \texttt{score\_gap\_right}\\
+Theorem~\ref{thm:margin} & \texttt{root\_score\_margin}, \texttt{central\_root\_tie}\\
+Theorem~\ref{thm:robust} & \texttt{root\_score\_robust}, \texttt{empirical\_winner\_certified}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The source includes an axiom audit and commands for rebuilding both the
+paper and the Lean project. Axiom checking, theorem-statement comparison
+and mathematical review have different roles: successful Lean checking
+certifies the formal statements; the source-to-paper audit checks that
+these are the intended mathematical statements. Neither establishes
+priority over unknown literature.
+
+\section*{Scope and next questions}
+
+The result answers the named three-cherry root ambiguity using linear
+split information, in the direction proposed by the original authors.
+The published generic all-taxon theorem then has no remaining six-taxon
+exception. The broader question of recovering numerical species-tree
+parameters from split probabilities is separate. Likewise, identifying
+branch lengths from rooted clade probabilities, catalogue question
+\texttt{allman2011-clades.4}, remains open in this work.
+
+For implementation, the score calculation is immediately usable whenever
+the three candidate cherries and consistent split-frequency estimates are
+available. The accompanying executable accepts those nine frequencies
+and returns the score vector, its winner and the observed gap. Its
+certificate is conditional on a supplied error bound, rather than a
+claim of calibrated uncertainty from the frequencies alone.
+
+\section*{Credits}
+
+The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro),
+using parallel agents, derived the score, performed the independent
+calculation, and wrote the manuscript, programs and Lean formalization.
+This is an AI-assisted research draft; no human mathematical review or
+endorsement by the authors of the original problem is claimed.
+
+\appendix
+\section{Nine explicit split probabilities}
+
+The following expressions are consequences of the finite coalescent
+experiment. They are included to make the score calculation reproducible
+without reconstructing the merger enumeration.
+\begin{align*}
+q_A={}&1-\frac{2w^6xyz+5w^6xy-20w^3xyz+30w^3xz+25xy+150x}{225},\\
+q_B={}&1-\frac{2w^6xyz+5w^6xy-20w^3xyz+30w^3yz+25xy+150y}{225},\\
+q_C={}&1-\frac{4w^6xyz-15w^3xz-15w^3yz-10wxyz+25wxz+25wyz+50wz}{75},\\
+t_A={}&\frac{x(2w^6yz+5w^6y-20w^3z-25y+50)}{150},\\
+t_B={}&\frac{y(2w^6xz+5w^6x-20w^3z-25x+50)}{150},\\
+t_C={}&-\frac{wz(4w^5xy+20w^2xy-15w^2x-15w^2y-30xy+75x+75y-150)}{450},\\
+r_A={}&\frac{wyz(2w^5x+5w^2-10x+25)}{150},\\
+r_B={}&\frac{wxz(2w^5y+5w^2-10y+25)}{150},\\
+r_C={}&-\frac{xy(2w^6z+5w^6+10w^3z-50)}{225}.
+\end{align*}
+
+\begin{thebibliography}{9}
+\bibitem{Kingman1982}
+J.~F.~C. Kingman.
+On the genealogy of large populations.
+\emph{Journal of Applied Probability} 19A (1982), 27--43.
+\href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
+
+\bibitem{ADR2011root}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted
+gene trees under the coalescent.
+\emph{Journal of Mathematical Biology} 62 (2011), 833--862.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+
+\bibitem{ADR2011clade}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
+Determining species tree topologies from clade probabilities under the coalescent.
+\emph{Journal of Theoretical Biology} 289 (2011), 96--106.
+\href{https://doi.org/10.1016/j.jtbi.2011.08.006}{doi:10.1016/j.jtbi.2011.08.006}.
+
+\bibitem{ADR2018}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
+Split probabilities and species tree inference under the multispecies coalescent model.
+\emph{Bulletin of Mathematical Biology} 80 (2018), 64--103.
+\href{https://doi.org/10.1007/s11538-017-0363-5}{doi:10.1007/s11538-017-0363-5}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dtr}{d_{\mathrm{tr}}}
+\newcommand{\FW}{\mathrm{FW}}
+\newcommand{\one}{\mathbf 1}
+\title{Nonstar unique tropical medians\ of essential ultrametric samples}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. The author directed the work; the AI system developed the argument and wrote the formalization and manuscript. No human mathematical review is asserted.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Lin and Yoshida conjectured that an essential sample of equidistant trees can have a unique tropical Fermat--Weber tree only when that tree is the star tree. We give a general counterconstruction. Every positive ultrametric with at least three distinct off-diagonal distance levels is the unique ambient tropical Fermat--Weber point of an essential sample of ultrametrics with the same distance order. The construction lowers each distance level in turn by a sufficiently small amount. Its proof gives the global error bound
+\[
+ \sum_{i=1}^k \dtr(x,v_i)\ge k\varepsilon+\dtr(x,u),
+\]
+where $u$ is the prescribed median. We also give an exact four-taxon example and a perturbation bound for approximate minimizers. The results concern arbitrary finite coordinate sets and arbitrary finite taxon sets; the counterexample is not obtained by dropping essentiality or by confusing ambient and tree-restricted uniqueness.
+\end{abstract}
+
+\section{The question and its resolution}
+An equidistant phylogenetic tree is represented by its pairwise leaf distances, an ultrametric. Tropical methods compare these distance vectors using
+\[
+ \dtr(x,y)=\max_e(x_e-y_e)-\min_e(x_e-y_e).
+\]
+This is a metric on $\R^E/\R\one$, where $E$ indexes the distinct pairs of taxa. Its Fermat--Weber points minimize the sum of distances to the observations. Such points need not be unique, and an ambient minimizer need not be an ultrametric. These distinctions matter when a tropical median is used to summarize a collection of estimated trees.
+
+Lin and Yoshida~\cite{LY18} study uniqueness and introduce an \emph{essential} sample: no observation is a Fermat--Weber point of the other observations. Without this restriction, adjoining any median to a sample makes it a unique median, their Lemma~8. In Section~4 they explicitly restrict attention to essential sets, and Example~22 has a two-dimensional ambient Fermat--Weber set whose intersection with the ultrametrics is a single star tree. Their Conjecture~23 proposes that this is the only possible tree when that intersection is a singleton. Although the sentence stating the conjecture omits the word ``essential,'' we retain the intended restriction.
+
+The following theorem gives a negative answer to this universal claim. We prove ambient uniqueness, which also implies uniqueness among ultrametrics.
+
+\begin{theorem}[Prescribing a nonstar median]\label{thm:main}
+Let $u$ be a positive ultrametric on a finite taxon set. Suppose its off-diagonal distances have $k\ge3$ distinct values $h_1,\ldots,h_k$. Choose $\varepsilon>0$ smaller than every $h_i$ and every positive difference between two of these values. For each $i$, define
+\[
+ (v_i)_e=u_e-\varepsilon\,\mathbf1_{\{u_e=h_i\}}.
+\]
+Then each $v_i$ is a positive ultrametric and has the same order and equality relations among its distances as $u$. The sample $\{v_1,\ldots,v_k\}$ is essential and consists of projectively distinct observations. Its ambient Fermat--Weber set is exactly $\{u\}$ in $\R^E/\R\one$. Moreover, for every ambient $x$,
+\[
+ \sum_i\dtr(x,v_i)\ge k\varepsilon+\dtr(x,u).
+\]
+\end{theorem}
+
+Thus the effect is not confined to a particular number of taxa or an isolated four-taxon shape. Every ultrametric having at least three distinct distance levels admits the construction. In particular it applies throughout the strata with distinct internal heights of binary equidistant trees on at least four taxa. The theorem does not classify the prescribed medians possible when there are only one or two distance levels. That additional classification is unnecessary for the counterexample.
+
+\paragraph{Related work.}
+The underlying representation of equidistant trees by ultrametrics and tropical linear spaces is developed by Ardila and Klivans~\cite{AK06}. Lin and Yoshida~\cite{LY18} prove that the ambient Fermat--Weber set is a classical convex polytope, give examples of essential samples with a unique ambient median, and formulate the conjecture considered here. Their ambient constructions are a useful starting point; the contribution here is a block construction that can be placed inside an ultrametric stratum, together with its quantitative objective bound.
+
+Sabol, Barnhill, Yoshida and Miura~\cite{SBYM26} show that the ambient symmetric tropical Fermat--Weber set is a polytrope and derive a minimum-cost-flow formulation. Their results concern its computation and geometry, rather than the assertion that a unique tree must be a star. Cox, Sabol, Talbut and Yoshida~\cite{CSTY26} prove that the ambient Fermat--Weber set of a sample in an $M$-ultrametric space intersects that space, and identify the intersection using tropical projection. Their theorem removes an existence obstacle but does not imply the proposed uniqueness characterization. Our construction supplies a singleton already in the ambient space, so neither projection nor the choice of a selector from a nontrivial polytope is involved.
+
+The source conjecture is universal, and our examples settle that formulation. We make no claim about a separately formulated almost-sure statement for a specified continuous distribution of sampled trees. Nor do we claim a general classification of all tropical median polytopes or a new algorithm for finding arbitrary sample medians.
+
+\section{A partition theorem in tropical projective space}
+Let $E$ be a finite nonempty coordinate set, and let $B_1,\ldots,B_k$ be a partition of $E$ into nonempty blocks, with $k\ge3$. Let $u\in\R^E$, and set
+\[
+ v_i=u-\varepsilon\mathbf1_{B_i}.
+\]
+For a candidate $x$, put $z=x-u$ and $D_i=\dtr(x,v_i)$. For $p\in B_i$ and $q\notin B_i$, the definition of maximum minus minimum gives
+\begin{equation}\label{eq:pair}
+ D_i\ge \varepsilon+z_p-z_q.
+\end{equation}
+This one elementary inequality is the entire optimization argument.
+
+\begin{theorem}[Global objective gap]\label{thm:gap}
+For every real $\varepsilon$ and every $x\in\R^E$,
+\[
+ \sum_{i=1}^k D_i\ge k\varepsilon+\max_ez_e-\min_ez_e
+ = k\varepsilon+\dtr(x,u).
+\]
+\end{theorem}
+\begin{proof}
+Choose coordinates $p,q$ attaining $M=\max z$ and $m=\min z$, and let their blocks be $a,b$, respectively. Choose a block $t$ different from both $a$ and $b$; when $a=b$, it suffices to choose any other block. This is possible because $k\ge3$. Choose $r\in B_t$ and write $s=z_r$.
+
+Every row $i\ne b$ satisfies $D_i\ge\varepsilon$: apply~\eqref{eq:pair} to any coordinate in $B_i$ and to $q$, and use the minimality of $m$.
+
+If $a\ne b$, apply~\eqref{eq:pair} separately to rows $b,t,a$. It gives
+\[
+ D_b\ge\varepsilon+m-s,\qquad
+ D_t\ge\varepsilon+s-m,\qquad
+ D_a\ge\varepsilon+M-m.
+\]
+The first two corrections cancel. Combining these three bounds with $D_i\ge\varepsilon$ for all other rows proves the assertion.
+
+If $a=b$, use $p$ as the source in row $b$ and $q$ as the target in row $t$. Then
+\[
+ D_b\ge\varepsilon+M-s,\qquad D_t\ge\varepsilon+s-m.
+\]
+These two rows give $2\varepsilon+M-m$; every other row gives at least $\varepsilon$.
+\end{proof}
+
+\begin{proposition}[Distances at the center]\label{prop:distances}
+If $\varepsilon\ge0$, then $\dtr(u,v_i)=\varepsilon$ for all $i$, and $\dtr(v_i,v_j)=2\varepsilon$ for $i\ne j$.
+\end{proposition}
+\begin{proof}
+The coordinate differences $u-v_i$ are $\varepsilon$ on $B_i$ and zero elsewhere. Both values occur. The differences $v_i-v_j$ attain $-\varepsilon$ on $B_i$ and $\varepsilon$ on $B_j$, and every other value is zero. Taking the ranges proves the formulas.
+\end{proof}
+
+\begin{corollary}[Uniqueness and essentiality]\label{cor:unique}
+For $\varepsilon\ge0$, $x$ is a median of the partition sample if and only if $x-u$ is constant. For $\varepsilon>0$, the sample is essential and its observations are projectively distinct.
+\end{corollary}
+\begin{proof}
+Proposition~\ref{prop:distances} gives objective value $k\varepsilon$ at $u$. Theorem~\ref{thm:gap} forces every minimizer $x$ to have $\dtr(x,u)=0$, equivalently $x-u$ constant. Conversely, adding a constant to a representative does not change any tropical distance. For any observation $v_i$, its objective against the other observations is $2(k-1)\varepsilon$, while $u$ has value $(k-1)\varepsilon$. This is a strict improvement when $\varepsilon>0$. Pairwise distance $2\varepsilon>0$ also proves projective distinctness.
+\end{proof}
+
+\section{Preserving ultrametrics}
+\begin{proposition}[Distance order is preserved]\label{prop:order}
+Under the hypotheses of Theorem~\ref{thm:main}, for every $i$ and all coordinates $e,f$,
+\[
+ u_e\le u_f\quad\Longleftrightarrow\quad(v_i)_e\le(v_i)_f.
+\]
+Each $v_i$ is a positive ultrametric.
+\end{proposition}
+\begin{proof}
+Equal distance values belong to the same block and receive the same change. If $u_e<u_f$, their gap is greater than $\varepsilon$, so lowering either or both by $\varepsilon$ leaves a strict inequality. This proves the equivalence. It also shows that the hierarchy obtained by thresholding the distances, including its ranks, is unchanged.
+
+Positivity follows from $\varepsilon<u_e$. Symmetry follows because the two orientations of a taxon pair have the same distance and hence the same level. For three distinct taxa, the ultrametric inequality says that the first distance is at most at least one of the other two distances. The proved order equivalence preserves that inequality. The cases involving a repeated taxon are immediate after defining diagonal distances to be zero.
+\end{proof}
+Theorem~\ref{thm:main} now follows by applying Theorem~\ref{thm:gap}, Proposition~\ref{prop:distances} and Corollary~\ref{cor:unique} to the partition into equal-distance classes, and then applying Proposition~\ref{prop:order}. In the formalization, coordinates are oriented off-diagonal pairs; this only duplicates entries of the usual unordered-pair vector and leaves every maximum and minimum unchanged.
+
+\section{An exact four-taxon counterexample}
+Use the coordinate order $01,02,03,12,13,23$. Take
+\[
+ u=(2,4,6,4,6,6),\qquad \varepsilon=1.
+\]
+The sample is
+\[
+ V=\begin{pmatrix}
+ 1&4&6&4&6&6\\
+ 2&3&6&3&6&6\\
+ 2&4&5&4&5&5
+ \end{pmatrix}.
+\]
+All four displayed vectors have the same hierarchy: $0,1$ join first, then taxon $2$, then taxon $3$.
+
+\begin{theorem}[Failure of the star-only conjecture]\label{thm:counterexample}
+The rows of $V$ are positive ultrametrics with the same distance order as $u$. They form an essential sample whose unique ambient tropical Fermat--Weber point is $u$ modulo constants. The class of $u$ is not the class of the all-one vector.
+\end{theorem}
+\begin{proof}
+There are three nonempty distance levels $2,4,6$, and $1$ is smaller than the minimum distance and all successive gaps. Theorem~\ref{thm:main} applies. The objective at $u$ is $3$, whereas each observation has objective $4$ against the other two. For an arbitrary ambient $x$, Theorem~\ref{thm:gap} gives objective at least $3+\dtr(x,u)$, which proves uniqueness without an exhaustive search. Finally, $u_{01}=2$ and $u_{03}=6$, so $u$ is not constant and cannot represent the all-one class.
+\end{proof}
+Individual representatives can be normalized by adding constants without changing the conclusion. For example, adding one to the third observation makes all sample maxima equal to six, and scaling all vectors by $1/6$ gives representatives with maximum one and positive entries. The counterexample therefore also fits the normalization used in the source's numerical examples.
+
+\section{A quantitative perturbation guarantee}
+The error bound yields a stability statement for the particular samples constructed above; it is not a claim that all tropical median maps are single-valued or stable with the same constant.
+
+\begin{theorem}[Perturbed observations and approximate minimizers]\label{thm:stability}
+Let $v_i=u-\varepsilon\mathbf1_{B_i}$ be the partition sample with $k\ge3$ and $\varepsilon\ge0$. Let $w_i$ be arbitrary perturbed observations and suppose
+\[
+ \sum_i\dtr(x,w_i)\le\sum_i\dtr(u,w_i)+\eta.
+\]
+Then
+\[
+ \dtr(x,u)\le\eta+2\sum_i\dtr(v_i,w_i).
+\]
+In particular, the assertion applies with $\eta=0$ to every exact median of the perturbed sample.
+\end{theorem}
+\begin{proof}
+Twice applying the triangle inequality gives
+\begin{align*}
+ \sum_i\dtr(x,v_i)
+ &\le\sum_i\dtr(x,w_i)+\sum_i\dtr(v_i,w_i)\\
+ &\le\sum_i\dtr(u,w_i)+\eta+\sum_i\dtr(v_i,w_i)\\
+ &\le k\varepsilon+\eta+2\sum_i\dtr(v_i,w_i).
+\end{align*}
+Combine this with Theorem~\ref{thm:gap} and cancel $k\varepsilon$.
+\end{proof}
+
+\section{Formal statements and verification}
+The project uses Lean~4 with Mathlib, pinned to \texttt{v4.37.0-rc1}. The theorem statements use finite coordinate and observation types; they impose no upper bound on either cardinality. The ultrametric predicate checks positivity, symmetry and the strong triangle inequality on actual taxon pairs. Projective equality explicitly means equality after adding a constant vector. Essentiality is witnessed by a point with strictly lower leave-one-out objective.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Mathematical result & Lean declaration in \texttt{EssentialMedian}\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{ultrametric\_realization}\\
+Theorem~\ref{thm:gap} & \texttt{partition\_gap}\\
+Proposition~\ref{prop:distances} & \texttt{center\_distance}, \texttt{sample\_distance}\\
+Corollary~\ref{cor:unique} & \texttt{partition\_median\_iff}, \texttt{partition\_essential}\\
+Proposition~\ref{prop:order} & \texttt{block\_same\_order}, \texttt{block\_is\_ultrametric}\\
+Theorem~\ref{thm:counterexample} & \texttt{four\_counterexample}\\
+Theorem~\ref{thm:stability} & \texttt{median\_stability}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof of the objective gap follows the two cases in Section~2, including the cancellation of the helper row. The Palomar Challenge independently copies the definitions and states the six principal assertions. Its Solution imports the proved library and proves the same statements; the Challenge's holes are intentional and are not imported into any solution. An axiom audit and a definition-synchronization check are supplied. The independent rational-arithmetic checks illustrate the example and the error bound; they are not used as proofs.
+
+\begin{thebibliography}{9}
+\bibitem{AK06} F.~Ardila and C.~J.~Klivans, The Bergman complex of a matroid and phylogenetic trees, \emph{Journal of Combinatorial Theory, Series B} 96 (2006), 38--49. \href{https://doi.org/10.1016/j.jctb.2005.06.004}{doi:10.1016/j.jctb.2005.06.004}.
+\bibitem{LY18} B.~Lin and R.~Yoshida, Tropical Fermat--Weber points, \emph{SIAM Journal on Discrete Mathematics} 32 (2018), 1229--1245. \href{https://doi.org/10.1137/16M1071122}{doi:10.1137/16M1071122}. See Definition~9, Lemma~8, Example~22 and Conjecture~23; also \href{https://arxiv.org/abs/1604.04674}{arXiv:1604.04674v3}.
+\bibitem{SBYM26} J.~Sabol, D.~Barnhill, R.~Yoshida and K.~Miura, Tropical Fermat--Weber polytropes, \emph{Discrete \& Computational Geometry} (2026). \href{https://doi.org/10.1007/s00454-026-00864-4}{doi:10.1007/s00454-026-00864-4}; \href{https://arxiv.org/abs/2402.14287}{arXiv:2402.14287}.
+\bibitem{CSTY26} S.~Cox, J.~Sabol, R.~Talbut and R.~Yoshida, Tropical Fermat--Weber points over spaces of $M$-ultrametrics, \emph{Vietnam Journal of Mathematics} (2026). \href{https://doi.org/10.1007/s10013-026-00799-6}{doi:10.1007/s10013-026-00799-6}; \href{https://arxiv.org/abs/2505.09584}{arXiv:2505.09584v3}.
+\end{thebibliography}
+\end{document}

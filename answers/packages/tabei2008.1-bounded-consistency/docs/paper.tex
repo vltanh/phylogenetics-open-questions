@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ind}{\mathbf 1}
+\title{Quadratic sequence-length dependence for bounded MXSCARNA}
+\author{Research direction: The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Tabei et al. asked for an $O(N^3L^2)$ MXSCARNA algorithm after bounding
+the span of an RNA base pair and the width of posterior consistency.
+For a fixed positive posterior cutoff, we prove a uniform width
+bound on both orientations of every match table. This gives
+$O(N^3L/\tau^2+N^2L^2)$ time for probability consistency with cutoff
+$\tau$ and a fixed number of rounds. We give a profile projection that
+retains the original scores while accounting for profiles as wide as
+$NL$. Together with published bounded-span folding, these calculations
+give the requested worst-case bound for the bounded model.
+\end{abstract}
+
+\section{Scope and prior work}
+
+The question is the future work under \emph{Time and memory}
+(pp.~13--14) of Tabei, Kiryu, Kin and Asai~\cite{tmx}, catalogue
+question \texttt{tabei2008.1}. For $N$ nonempty sequences of lengths
+$L_x\le L$, they propose to replace the $O(NL^3)$ folding step by
+$O(NLW^2)$ with a fixed maximum base-pair span $W$, and to use
+fixed effective consistency width to replace $O(N^3L^3)$ time.
+Their Eq.~(3) averages over third sequences and intermediate
+positions. The paper uses two rounds.
+
+Kiryu, Kin and Asai's Rfold~\cite{rfold}, cited as [40] by Tabei
+et al., gives exact base-pair probabilities in a globally normalized
+ensemble of bounded-span secondary structures in $O(LW^2)$ time.
+The documented MXSCARNA release incorporates \texttt{-rfold}. The
+default is global McCaskill~\cite{release}. The standalone release's
+advertised \texttt{-w} controls stem-candidate distance. The folding
+span and profile stem-search span are independent bounds.
+
+Do et al. introduced thresholded sparse consistency (ProbCons,
+\emph{Probabilistic consistency transformation}) and gave a sparse
+cost using typical row sparsity~\cite{probcons}. The MXSCARNA bundled
+with MAFFT 7.525 contains the same support-masked stage~\cite{mafft}.
+In \texttt{Main.cc}, \texttt{DoRelaxation} doubles the direct
+posterior, enumerates other terms in \texttt{Relax}/\texttt{Relax1},
+divides by $N$, and zeroes entries outside the prior support. The
+constructor in \texttt{probconsRNA/SparseMatrix.h} retains entries
+at least $0.01$. LinearTurboFold~\cite{ltf} summarizes limited-space
+MXSCARNA as $O(N^3L^2)$. Below we bound the width uniformly,
+track dense overhead, and specify profile construction for the
+whole-pipeline guarantee.
+
+\section{Fixed effective consistency width}
+
+For $x\ne y$ let $P^{(0)}_{xy}$ be the pair-HMM posterior match
+matrix before sparsification, with $P^{(0)}_{yx}=(P^{(0)}_{xy})^\top$.
+In every modeled pairwise alignment each residue has at most one
+match. Thus the table is nonnegative and every row and column sum
+is at most one. Call this property \emph{doubly substochastic}.
+Let $C_\tau$ zero entries strictly below $\tau>0$ and initialize
+$A_{xy}=C_\tau(P^{(0)}_{xy})$. One simultaneous native pass computes
+\begin{equation}
+ A'_{xy}(i,j)=\ind\{A_{xy}(i,j)>0\}
+ C_\tau\left(\frac{2A_{xy}+\sum_{z\ne x,y}A_{xz}A_{zy}}{N}\right)_{ij}.
+ \label{eq:pass}
+\end{equation}
+The two direct terms correspond to Eq.~(3)'s cases $z=x,y$
+with identity self-alignment. The mask and cutoff specify the sparse
+implementation's operator.
+
+\begin{lemma}
+Each retained row and column at every pass has at most
+$D=\lfloor 1/\tau\rfloor$ entries. The support of each table is
+nested across passes.
+\end{lemma}
+\begin{proof}
+For any row or column, $d$ retained entries have mass at least
+$d\tau$ and at most one. For compatible doubly substochastic
+tables $A,B$, a row of the product satisfies
+$\sum_j(AB)_{ij}=\sum_r A_{ir}\sum_j B_{rj}\le\sum_r A_{ir}\le1$.
+Transpose for the column proof. The average in \eqref{eq:pass}
+is a convex combination of suitable tables. Masking and
+positive thresholding only decrease entries. The explicit
+prior-support mask gives nesting.
+\end{proof}
+
+\begin{theorem}
+A pass costs $O(N^3L/\tau^2+N^2L^2)$ arithmetic and elementary
+array operations for $0<\tau\le1$. The second term includes dense
+per-pair bookkeeping.
+\end{theorem}
+\begin{proof}
+For each triple $x,y,z$ and row $i$, enumerate the at most $D$
+supported intermediate positions $k$ in $A_{xz}(i,\cdot)$. For each,
+enumerate the at most $D$ outputs in row $k$ of $A_{zy}$. These are
+exactly the nonzero summands. When both tables are stored with $z$
+as row index, enumerate the Cartesian product of their two row
+supports and scatter to $(i,j)$. In the remaining orientation a
+transpose costs $O(L+LD)$ and retains the width bound on rows
+because columns obey the same bound. Dense zeroing and
+normalization take $O(L^2)$ per output pair.
+\end{proof}
+
+Support size limits permit arbitrary coordinate displacement. A
+deterministic match between the only residue of one input and the
+last residue of another occupies one table entry. With $\tau=0.01$
+each row and column has at most 100 entries. A uniform mixture over
+100 one-match alignments attains 100 in a row. The width statement
+uses exact posteriors and a mathematical cutoff.
+
+\section{Projection to gapped profiles}
+
+For a profile of $a$ sequences and $p$ columns let $\phi_r(i)$ be
+the column containing residue $i$ of row $r$. Its BPP score on
+columns $u<v$ sums the BPP scores of residues occupying $u,v$ and
+divides by $a$. Gaps contribute zero. The routines
+\texttt{seq2scs.cpp} and \texttt{Globaldp.cpp} use variants with a
+minimum column separation and an optional per-entry BPP cutoff,
+respectively~\cite{mafft}. Denote these filters by $g$ and $\eta$.
+For row $r$ enumerate its nonzero input BPP entries $(i,j)$.
+Scatter $B_r(i,j)$ to $(\phi_r(i),\phi_r(j))$ if it passes the
+filters. Divide each aggregate by $a$.
+
+\begin{theorem}
+The scatter construction gives the dense profile average at every
+column pair for both filter choices. Its dense-output time is
+$O(p^2+ap+W\sum_r L_r)$.
+\end{theorem}
+\begin{proof}
+Each $\phi_r$ is injective, so the target pair has at most one
+contribution from that row. The source entries, filters and
+denominator are exactly those used by the dense average.
+Build the maps from the gapped rows in $O(ap)$ time. Each left
+residue has at most $W$ partners in the input BPP, so
+scattering uses at most $W\sum_r L_r$ updates. Initialization
+and division of the dense triangle take $O(p^2)$.
+\end{proof}
+
+A leaf pair at distance one can map across arbitrarily many profile
+gaps. Bound the search for stems in profile columns separately,
+as in the native candidate scan. The profile average can retain
+all projected entries, including entries outside that scan.
+
+\section{Whole-pipeline guarantee}
+
+\begin{theorem}
+A bounded MXSCARNA implementation takes $O(N^3L^2)$ total time
+and $O(N^2L^2)$ reusable working space. Fix $W$, the profile
+stem-search span and fragment length, a positive match-posterior
+cutoff, and the number of consistency passes. Use the progressive
+heuristic with any fixed number of profile split-and-realignment
+refinements using the same merge routine. Count arithmetic and
+elementary array operations for the fixed folding grammar and HMM.
+\end{theorem}
+\begin{proof}
+Rfold takes $O(NLW^2)$ time. Dense forward--backward over the fixed
+HMM and all pair guide scores use $O(N^2L^2)$. A guide tree using
+repeated agglomeration with a full best-pair scan takes $O(N^3)$.
+Consistency takes $O(N^3L+N^2L^2)$ for fixed cutoff and pass count.
+
+Set $S=\sum_x L_x\le NL$. After removing empty columns, each
+profile has at most $S$ columns. A merge's profile pair-posterior
+table projects terms for each cross-profile row pair. Even a
+dense accumulation and pairwise cutoff subtraction take time
+$O(\sum_{x,y}L_xL_y)$ plus row maps and profile table
+initialization. These are $O(S^2)$. The BPP projection also takes
+$O(S^2)$ for both children. Each profile of width $p$ has $O(p)$
+stem components for fixed bounds and $O(ap)$ row-specific
+component data. Sorting component indices, indexing predecessor
+links, and the quadratic scans for reciprocal components and
+conflicts all fit within $O(S^2)$. The stem-component DP and
+residual loop alignment over the profile grid take $O(S^2)$
+time and space, including traceback. The bundled
+\texttt{ComputeAlignment2} is a full-grid example using bonuses at
+chosen stem anchors. Row copying and gap placement take
+$O(NS)\subseteq O(S^2)$ as inputs are nonempty.
+
+There are $N-1$ merges in a progressive traversal and a fixed
+number of additional merges for the stated refinements. Release
+temporary tables between merges. The leaf BPP and pair-HMM
+tables, the live profiles, and the scratch grids use at most
+$O(N^2L^2)$ space. The total time is $O(NS^2+N^3L^2)$.
+\end{proof}
+
+The folding ensemble, posterior cutoff, prior-support mask and
+component scan affect the bounded calculation's output.
+Alignment accuracy after choosing these bounds is an empirical
+question. The reference code checks consistency and projection on
+synthetic inputs with exact arithmetic. It uses hash lookups for
+support membership. The deterministic bound uses dense scratch
+arrays. Lean proves the width bounds, preservation of matrix mass under
+products, averaging, thresholding and masking, and exact sparse
+joins and profile projections. The manuscript gives the source
+correspondence and the operation and space counts.
+
+\begin{thebibliography}{9}
+\bibitem{tmx} Y. Tabei, H. Kiryu, T. Kin and K. Asai.
+A fast structural multiple alignment method for long RNA sequences.
+\emph{BMC Bioinformatics} 9:33, 2008.
+\href{https://doi.org/10.1186/1471-2105-9-33}{doi:10.1186/1471-2105-9-33}.
+\bibitem{rfold} H. Kiryu, T. Kin and K. Asai.
+Rfold: an exact algorithm for computing local base pairing probabilities.
+\emph{Bioinformatics} 24(3):367--373, 2008.
+\href{https://doi.org/10.1093/bioinformatics/btm591}{doi:10.1093/bioinformatics/btm591}.
+\bibitem{release} MXSCARNA authors. Version 2.1 release, news and usage.
+\href{https://www.ncrna.org/softwares/mxscarna/dl/}{Official distribution}.
+\bibitem{probcons} C. B. Do, M. S. P. Mahabhashyam, M. Brudno and S. Batzoglou.
+ProbCons: probabilistic consistency-based multiple sequence alignment.
+\emph{Genome Research} 15(2):330--340, 2005.
+\href{https://doi.org/10.1101/gr.2821705}{doi:10.1101/gr.2821705}.
+\bibitem{mafft} K. Katoh. MAFFT 7.525 with extensions, March 2024.
+\href{https://mafft.cbrc.jp/alignment/software/source.html}{Official source distribution}.
+See \texttt{extensions/mxscarna\_src/}.
+\bibitem{ltf} S. Li et al.
+LinearTurboFold: linear-time global prediction of conserved structures for RNA homologs.
+\emph{Proc. Natl. Acad. Sci. USA} 118(51):e2116269118, 2021.
+\href{https://doi.org/10.1073/pnas.2116269118}{doi:10.1073/pnas.2116269118}.
+\end{thebibliography}
+\end{document}

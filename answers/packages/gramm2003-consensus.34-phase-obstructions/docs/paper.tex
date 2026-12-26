@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\zero}{\mathbf 0}
+\title{Support overlap and small certificates for Minimum Genotype Removal}
+\author{}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Join two distinct heterozygous supports if they share at least two sites, and let $h$ be the largest number of supports in a component. Every incompatible matrix has an incompatible restriction to at most $B=\max\{4,3h\}$ individuals. For a free or prescribed ancestor this gives a constructive $O(B^k\operatorname{poly}(n,m))$ algorithm for discarding at most $k$ individuals, with arbitrary support sizes and multiplicities. The key step is to represent exterior rows on each support by a farthest pair of projected strings. An alternative search enumerates phases only on rows with at least three heterozygous sites. A graph construction realizes the exact Edge Bipartization objective under every restriction and forces obstruction size linear in $h$.
+\end{abstract}
+
+\section{The deletion problem}
+Gramm \cite[\S10.1.2, pp.~172--173]{gramm} asks whether Minimum Genotype Removal admits an $f(k)\operatorname{poly}(n,m)$ algorithm for $n$ genotypes, $m$ sites and $k$ discarded individuals. Each entry is $0$, $1$, or $2$. A resolution of a row is an unordered pair of binary strings. A homozygous entry ($0$ or $1$) prescribes the same bit on each string. A heterozygous entry ($2$) prescribes opposite bits. The retained strings must share a binary-character perfect phylogeny. Repeated individuals have separate row indices. A prescribed ancestor can be normalized to $\zero$ by recoding individual columns. We also allow a free ancestor.
+
+The tree test of Eskin, Halperin and Karp \cite[Lemma 2.1 of the technical report]{ehk} says that no two columns of the resolved strings may contain all four binary pairs. For a prescribed ancestor the test includes the ancestral string as an additional observation. Indeed, rooting the tree at an observed string and orienting each column relative to its root bit gives a laminar family of sets of individuals carrying a derived bit. Two such sets overlap without containment precisely when all three nonancestral pairs occur. Conversely a laminar family builds a rooted inclusion tree with one mutation for each nonconstant site, placing equal clusters on the same edge. With a free ancestor one may root at any observed string, recode, and apply the same argument. The empty collection also fits. We use this criterion in both versions.
+
+Gramm describes reductions in both directions. The cited reduction \cite[\S6, Theorem 6.1 of the technical report]{ehk} maps a graph instance to a matrix with a prescribed all-zero root. Wernicke \cite[Theorem 7.9 and pp.~111--112]{wernicke} gives the parameter-preserving construction in that direction and explicitly leaves the converse open. Fixed-parameter tractability of Edge Bipartization alone therefore supplies no algorithm for arbitrary genotype matrices. On binary input \cite[\S6]{ehk} already observes the three-row obstruction for the prescribed root. We extend the obstruction to phased and unphased input below.
+
+\section{Phase guesses and forbidden pairs}
+A row is wide if it has at least three heterozygous sites. Prescribe a resolution of each wide row. On columns $i,j$, collect a set $F_{ij}$ as follows. Add the ancestral pair if the ancestor is prescribed. A prescribed wide row contributes the projections of both strings. For every other row, add its forced projections if at least one of the entries is homozygous. A row with entries $2,2$ and a free phase contributes nothing to $F_{ij}$. This rule ignores only a choice between the two diagonals $\{00,11\}$ and $\{01,10\}$.
+
+\begin{theorem}\label{thm:criterion}
+With these phase prescriptions, a resolution exists exactly when every $F_{ij}$ omits at least one binary pair.
+\end{theorem}
+\begin{proof}
+Every pair collected in $F_{ij}$ must occur after resolution or at the root. Conversely choose an omitted pair for each $i,j$. A row with two free heterozygous sites has exactly one site pair with a phase choice. Use the diagonal avoiding the chosen omitted pair. The orientations at its other column pairs are forced as unordered projections. Rows with fewer than two heterozygous entries can be phased arbitrarily. The resulting strings avoid the chosen pair on every pair of columns, so they pass the tree test.
+\end{proof}
+
+Put $d=3$ with a prescribed root and $d=4$ with a free ancestor. A full $F_{ij}$ has a witness of at most $d$ row indices, one chosen owner for each necessary pair. If an owner supplies multiple pairs it occurs just once. The ancestral pair needs no owner. Both bounds are attained using binary rows on two sites, one for each nonancestral pair in the rooted case and one for each pair in the free case.
+
+\begin{corollary}\label{thm:algorithm}
+Write $h_r$ for the heterozygous site count of row $r$ and $q=\sum_{r:h_r\ge3}(h_r-1)$. A budget-$k$ repair, with explicit haplotypes for the survivors, can be found or ruled out in $O(2^q d^k (n+1)(m+1)^2)$ elementary operations using polynomial space. In particular, with at most two heterozygous sites per row the exponential factor is $d^k$.
+\end{corollary}
+\begin{proof}
+In each wide row fix the first heterozygous bit of the first string to zero, since one may exchange the two strings. Enumerate the remaining bits. Extend any survivor solution by arbitrary choices for the discarded wide rows to see that one of the $2^q$ plans agrees with it. For a fixed plan find a full $F_{ij}$. Any deletion set respecting the plan must contain one of the witness rows. Branch by deleting one such row, then decrease $k$ by one and recompute $F$ on the survivors. On reaching a feasible instance use Theorem~\ref{thm:criterion} to return the strings. A conflict at budget zero closes that branch. The tree has at most $1+d+\dots+d^k=O(d^k)$ nodes per plan. Scanning the column pairs and their owners costs $O((n+1)(m+1)^2)$ per node. Depth-first traversal stores one path and streams the plans. One can cap $k$ by $n$. The fixed-plan conflict family also gives an exact Hitting Set formulation with sets of size at most $d$.
+\end{proof}
+
+\section{Three heterozygous sites}
+Let $G=(V,E)$ be a finite simple graph. Use one site for every vertex and a further site $z$. The row for $uv$ has $2$ exactly on $u,v,z$ and $0$ elsewhere. Wernicke's construction also has such an edge row, along with a block of auxiliary rows for each vertex \cite[pp.~109--111]{wernicke}. We dispense with the auxiliary rows. This makes arbitrary deletion of matrix rows coincide with arbitrary deletion of graph edges.
+
+\begin{theorem}\label{thm:graph}
+For every $S\subseteq E$, the rows indexed by $S$ fit a perfect phylogeny exactly when $(V,S)$ is bipartite. This holds with a free ancestor and with a prescribed zero ancestor. The minimum number of rows to discard is the minimum number of edges to delete to make $G$ bipartite.
+\end{theorem}
+\begin{proof}
+Given a proper two-colouring, orient each row so that the first string has $z=0$. At its two endpoint sites put the corresponding colours on the first string and their complements on the second. On two ordinary sites $11$ never occurs. On $v,z$ the incident edges have the same phase, and all nonincident rows have $v=0$. Thus one of the two pairs with $v=1$ is missing. Adding the zero ancestor preserves compatibility.
+
+Conversely, orient every row so the first string has $z=0$. All edges incident to a vertex $v$ agree at $v$ on this string, because opposite phases on $v,z$ would exhibit all four pairs. Call the resulting bit $c(v)$, with any choice at isolated vertices. If both endpoints of $uv$ have degree at least two, another edge at $u$ supplies $10$ on $u,v$ and another at $v$ supplies $01$. Equal colours would supply both $00$ and $11$ on $uv$, so $c(u)\ne c(v)$. To handle leaves, write each edge with smaller endpoint $u$ first. If $u$ has degree at least two give it $c(u)$ and give $v$ the opposite bit. Otherwise give $v$ its bit $c(v)$ and give $u$ the opposite bit. Every endpoint of degree at least two keeps its colour and each leaf receives just one assignment. This is a proper colouring on every restriction, proving equality of the optima.
+\end{proof}
+
+In particular odd cycles of unbounded length yield row-minimal incompatible matrices with exactly three heterozygous sites per row. Deleting any edge leaves a path. The certificate-size characterization for two heterozygous entries is therefore sharp as a boundary for uniformly bounded row obstructions.
+
+\section{A test with no prescribed phases}
+Fix the ancestor convention. Write $H_r$ for the support of row $r$, the set of its heterozygous sites. Let $I_{ij}$ collect the ancestral pair when prescribed and every projection that is inevitable in an individual row. A row contributes its unordered projections if at least one entry is homozygous. A row heterozygous at both sites contributes nothing, since the diagonals are disjoint. Thus $I_{ij}$ is independent of the phases even of wide rows.
+
+\begin{theorem}\label{thm:parity}
+Feasibility is equivalent to the following affine system over $\mathbb F_2$. Use a bit $p_{ri}$ for the first string at each $i\in H_r$ and a bit $d_{ij}$ for each $i<j$. Impose
+\begin{align*}
+ p_{ri}+p_{rj} &= d_{ij} &&(i,j\in H_r),\\
+ d_{ij} &= b &&(\{(0,b),(1,1+b)\}\subseteq I_{ij},\ b\in\mathbb F_2).
+\end{align*}
+A solution supplies a resolution by complementing the $p$ bits on the second string.
+\end{theorem}
+\begin{proof}
+For each column pair in a feasible resolution choose a missing gamete $g$. Set $d_{ij}$ to the opposite of the parity of $g$. Every doubly heterozygous row supplies a complete diagonal, necessarily of parity $d_{ij}$. Any full diagonal already in $I_{ij}$ must have that parity as well. Conversely, the second set of equations says exactly that some gamete of parity different from $d_{ij}$ is absent from $I_{ij}$. The first set ensures it stays absent on resolution. This reasoning includes pairs with no doubly heterozygous row. If both diagonals occur in $I_{ij}$ the equations are inconsistent.
+\end{proof}
+
+Resolution by parity is a familiar approach to perfect phylogeny haplotyping. For instance Elberfeld \cite[Lemma~3.1]{elberfeld} uses labelled resolution graphs for the directed problem. Here a polynomial feasibility test is enough. The system has at most $nm+\binom m2$ variables and $(n+2)\binom m2$ equations. Gaussian elimination with a free choice of zero for nonpivot variables works in polynomial time and space.
+
+\section{Overlap and small incompatible restrictions}
+Make a graph on the \emph{distinct} supports of size at least two. Join two supports when they share at least two sites. Let $h$ be the largest order of a connected component, or zero if the graph is empty. For example, nested supports of sizes $m,m-1$ repeated arbitrarily often give $h=2$ for $m\ge3$. A collection of supports with pairwise intersections of size at most one has $h\le1$. In the latter case the path argument of \cite{intersect} gives a four-row certificate. The next result allows several overlapping supports in a component.
+
+\begin{theorem}\label{thm:overlap}
+For either ancestor convention a matrix fits if and only if every restriction to at most
+\[
+ B=\max\{4,3h\}
+\]
+row indices fits. The same statement holds for any grouping of the supports in which adjacent supports belong to the same group and each group contains at most $h$ distinct supports.
+\end{theorem}
+\begin{proof}
+Restriction preserves feasibility. Suppose every restriction of size at most $B$ fits. Each $I_{ij}$ omits a gamete, since otherwise choosing a row owner for each needed gamete would give an incompatible restriction of size at most four. The ancestral observation needs no owner. Moreover rows of the same nonempty support are identical. A difference in a homozygous bit paired with a common heterozygous bit would force all four gametes.
+
+Fix a group $C$ and choose one representative row of each support in $C$. Call rows whose supports do not belong to $C$ exterior, including rows of support size at most one. Fix a representative $r$ with support $H$. On $H$ each exterior row has at most one heterozygous call. Consequently its projected strings on $H$ are fixed as an unordered pair. Collect these profiles, remembering their row owners.
+
+\paragraph{Selecting exterior profiles.}
+If this collection is nonempty, choose profiles $x,y$ at maximum Hamming distance, permitting equality. Every profile $z$ agrees with them wherever they agree. Indeed, suppose there is a site $k$ with $x_k=y_k\ne z_k$. Among sites where $x,y$ differ there must be a site $i$ where $y_i=z_i$, since otherwise $y,z$ would differ on every site where $x,y$ differ and also on $k$. Likewise there must be a site $j$ where $x_j=z_j$. These sites are distinct. Restrict to $r$ and the owners of $x,y,z$. Complement individual columns for the comparison so the majority bit in each of these sites is zero. The profiles read $100,010,001$ on $i,j,k$. Thus every pair contains $01$ and $10$. The representative must give opposite first bits on every pair, which is impossible. This contradiction uses only the observations on the chosen rows, under either root convention.
+
+\paragraph{Phasing a group.}
+Take the representatives together with the owners of the selected endpoints for each of their supports, using no owners for an empty collection. Their union $W$ has size at most $3h$, so choose a feasible resolution on $W$. Copy each representative's phase to its duplicates. Retain only phases for rows in $C$.
+
+Consider two sites $i,j$ in the support of a representative $r$. All rows doubly heterozygous there belong to $C$. If the exterior collection is empty or $x,y$ agree in at least one of $i,j$, every exterior gamete on this pair already occurs in the chosen resolution on $W$. In fact one coordinate is fixed and the endpoints realize all possible values of the other. Thus a gamete missing on $W$ remains missing. If the endpoints differ in both sites, their projections form a diagonal in $I_{ij}$. Every doubly heterozygous representative on this pair must use that same diagonal to preserve feasibility on $W$. All observations on the pair therefore lie in $I_{ij}$, which omits a gamete. The zero ancestor, when prescribed, is included in both tests.
+
+\paragraph{Combining groups.}
+Use the selected phases independently for each group and arbitrary phases for supports of size at most one. A pair contained in some support has all of its phase choices in one group, and exterior projections there are independent of the exterior phases. For a pair in no support all observations lie in $I_{ij}$. This gives a simultaneous resolution.
+\end{proof}
+
+\begin{corollary}\label{thm:deletion}
+One can find a deletion set of size at most $k$ and a resolution of the survivors, or certify that none exists, in $O(B^k\operatorname{poly}(n,m))$ time and polynomial space.
+\end{corollary}
+\begin{proof}
+Test feasibility by Theorem~\ref{thm:parity}. At a feasible node return the strings. At an infeasible node with no budget left reject. Otherwise extract an inclusion-minimal incompatible set by scanning the current rows, discarding a row from this temporary set whenever incompatibility persists. A row retained in this scan stays necessary by heredity. Theorem~\ref{thm:overlap} bounds the size of the resulting set by $B$, since deleting rows can remove support types but cannot join components. Every feasible deletion hits this set, so branch from the current matrix on deleting each of its members separately. The temporary discards do not carry over to the children. This argument applies to every choice of minimal set. Each node takes polynomial time, and depth-first search has depth at most $\min(k,n)$.
+\end{proof}
+
+The dependence on $h$ in a uniform obstruction bound must be at least linear. For an odd cycle of length $\ell$ the supports from Theorem~\ref{thm:graph} form one component of order $\ell$, and the entire matrix is minimally incompatible. Thus this search does not settle tractability in the deletion budget alone. It permits unbounded support sizes, multiplicities and numbers of components for fixed $h$.
+
+\paragraph{Formal scope.}
+The predicate \texttt{fits} uses the gamete test with an optional zero ancestor. The Lean statements cover the fixed-plan criterion and search, the edge encoding, the affine feasibility characterization, the overlap bound and the correctness of branching on a minimal incompatible restriction. The tree interpretation, odd-cycle application, operation counts and implementation of elimination and search are separate from the kernel proofs.
+
+\small\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, 2003. \url{https://d-nb.info/973911271/34}.
+\bibitem{ehk} E. Eskin, E. Halperin, R. M. Karp. Efficient reconstruction of haplotype structure via perfect phylogeny. \emph{J. Bioinform. Comput. Biol.} 1 (2003), 1--20. \href{https://doi.org/10.1142/S0219720003000174}{Journal article} and \href{https://digicoll.lib.berkeley.edu/record/134789/files/CSD-02-1196.pdf}{numbered technical report}.
+\bibitem{wernicke} S. Wernicke. \emph{On the Algorithmic Tractability of Single Nucleotide Polymorphism (SNP) Analysis and Related Problems}. Diplomarbeit, 2003, \S7.3.1. \url{https://wwwmayr.in.tum.de/forschung/BFAM/material/snp_dipl.pdf}.
+\bibitem{elberfeld} M. Elberfeld. Perfect phylogeny haplotyping is complete for logspace. 2009. \url{https://arxiv.org/abs/0905.0602}.
+\bibitem{intersect} \emph{Genotype removal when distinct heterozygous supports intersect in at most one site}. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/25117dc172f3ba1dfab590c7afd0997fb492a928/answers/packages/gramm2003-consensus.34-intersecting-supports/README.md}{Open questions catalogue, \texttt{gramm2003-consensus.34}}.
+\end{thebibliography}
+\end{document}

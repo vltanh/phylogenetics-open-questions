@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Linear Working Memory for Exact Greedy Balanced Minimum Evolution}
+\author{Formal Phylogenetics research draft}
+\date{December 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact implementation of the greedy taxon-addition algorithm for
+balanced minimum evolution using linear working scalar storage and read-only access to
+the original distances. One balanced cross-split average per current edge
+suffices to choose the next insertion edge and recover the balanced
+branch-length estimates. After selecting an edge, a scan of its two leaf sets
+updates the edge averages in time proportional to the number of cross pairs
+plus the current tree size. The total number of cross-pair reads is the sum
+of the increases in leaf-to-leaf path lengths over the lifetime of each pair.
+\end{abstract}
+
+\section{Problem and result}
+
+Tapo and Zhu \cite[Discussion, p.~7, lines 205--209]{tz} ask how to
+remove the quadratic memory burden of the balanced average distance matrix in
+greedy balanced minimum evolution (BME). Their implementation starts with
+the three-tip tree and adds each successive tip at the edge minimizing
+estimated tree length. It maintains balanced averages for disjoint subtree
+pairs \cite[Eqs.~(2)--(4), pp.~8--10]{tz}. Those averages are distinct
+from the original taxon distances. We keep the original distances in a
+read-only store, which can be a disk file, or obtain them through a function.
+The algorithm needs complete pair distances. Their suggested sparse
+neighbor-joining and out-of-core examples \cite{kurt,pineiro} concern a
+different tree-building routine. Our result pertains to greedy taxon
+addition in the supplied order, the stage of FastME introduced by Desper
+and Gascuel \cite{dg02,lef}.
+
+Let $D_{ij}=D_{ji}$ be finite real dissimilarities on distinct taxa.
+The algorithm uses no diagonal entries or metric inequalities. Work and
+storage bounds count exact arithmetic operations, comparisons, distance
+queries, and scalar locations. In an implementation using exact rationals,
+their representations and operation costs can grow with the data and the
+tree depth. For a current tree $T$, write $P_T(i,j)$ for the unique
+leaf-to-leaf edge path and $p_T(i,j)$ for its number of edges. The Pauplin
+objective in the normalization of \cite[Eq.~(1)]{tz} is
+\[
+    L(T)=\sum_{i<j} w_T(i,j)D_{ij},\qquad w_T(i,j)=2^{1-p_T(i,j)}.
+\]
+This length is the criterion for the greedy edge choice
+\cite{pauplin,dg02}.
+
+\begin{theorem}\label{thm:algorithm}
+For any $n\ge3$, any fixed insertion order and any fixed deterministic
+ordering of the current edges for ties, the algorithm below produces the
+same insertion choices as exact greedy BME with that order and tie rule.
+It also returns the real-valued balanced edge length estimates
+\cite[Eqs.~(2)--(3)]{dg04}.
+It uses $O(n)$ working scalar locations and vertex indices, excluding the
+read-only distance store, and
+\[
+     O\!\left(n^2+\sum_{t=4}^n |A_t||B_t|\right)
+\]
+arithmetic work and distance queries, where $A_t\mid B_t$ is the split of
+the chosen insertion edge immediately before the $t$th tip is added.
+\end{theorem}
+
+\section{Per-edge summary and insertion}
+
+Deleting edge $e$ with endpoints $u,v$ leaves sides $A$ and $B$, rooted
+at $u$ and $v$ respectively. Give mass one to each root and at each
+internal vertex divide its mass equally between its two children.
+Write $\mu_A(i)$ for the resulting tip weight in $A$ and similarly for $B$.
+The path of a cross pair consists of the path in $A$, the split edge,
+and the path in $B$. Its two side path lengths count its halvings, so
+$w_T(i,j)=\mu_A(i)\mu_B(j)$ for $i\in A,j\in B$. Thus the one cached
+scalar per edge can be written in either form
+\[
+    C_e=\sum_{i<j:e\in P_T(i,j)} w_T(i,j)D_{ij}
+        =\sum_{i\in A,j\in B}\mu_A(i)\mu_B(j)D_{ij}.
+\]
+In the three-tip star, each value is half the sum of the two distances
+from its incident tip.
+
+For the new tip $x$, let $s(u\mid v)=\sum_{i\in A}\mu_A(i)D_{xi}$.
+It equals $D_{xu}$ at a tip and otherwise is the average of the two
+incoming side values except the one from $v$. A bottom-up traversal
+starting from an arbitrary internal root sends child-to-parent values.
+A top-down traversal then supplies parent-to-child values using the
+other two incoming values at each internal vertex. With the new distance
+row read once, this costs $O(m)$ at a stage with $m$ current tips.
+
+\begin{lemma}[Insertion gain]\label{lem:gain}
+Let $T+_e x$ be the tree obtained by subdividing $e=uv$ and attaching $x$
+at the new vertex. Then
+\[
+ L(T+_e x)-L(T)=\tfrac12\bigl(s(u\mid v)+s(v\mid u)-C_e\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The paths for old pairs crossing $e$ lengthen by one, so their old
+contributions halve. Other old pairs have unchanged paths. Each new pair
+$(x,i)$ with $i\in A$ contributes $\frac12\mu_A(i)D_{xi}$, and the
+same formula applies on side $B$. Adding the changes gives the result.
+\end{proof}
+
+For a direct comparison to \cite[Eq.~(2)]{tz}, let $A,B,C$ now denote the
+three arms at an internal vertex and let $\delta_{AB}$ be the balanced
+average for arms $A,B$. The split load on arm $A$ is
+$(\delta_{AB}+\delta_{AC})/2$, and the sum of new-tip side values there
+is $s_A+(s_B+s_C)/2$, with analogous expressions on arm $B$. By the
+lemma, changing the insertion edge from arm $A$ to arm $B$ changes
+the new tree length by
+$(\delta_{AC}+s_B-\delta_{BC}-s_A)/4$, precisely their adjacent-edge
+recurrence. Either scoring method ranks all candidate edges by the same
+length. Our edge choice scans the current edges in linear work.
+
+\begin{lemma}[Selected-split update]\label{lem:update}
+Let $e=uv$ with sides $A,B$ be the chosen insertion edge. For an old
+edge $f\ne e$, let $S_f$ be the descendant tips in the component of $T-f$
+away from $e$. If $S_f\subseteq A$, define
+\[
+ R_i=\sum_{j\in B}\mu_A(i)\mu_B(j)D_{ij}\quad (i\in A),\qquad
+ C'_f=C_f+\tfrac12\sum_{i\in S_f}\bigl(\mu_A(i) D_{xi}-R_i\bigr).
+\]
+Use the symmetric formula on $B$. If $z$ is the subdividing vertex,
+the three new loads are
+\[
+ C'_{uz}=\tfrac12(C_e+s(u\mid v)),\quad
+ C'_{vz}=\tfrac12(C_e+s(v\mid u)),\quad
+ C'_{xz}=\tfrac12(s(u\mid v)+s(v\mid u)).
+\]
+\end{lemma}
+\begin{proof}
+For $S_f\subseteq A$, the old pairs that crossed both $f$ and $e$ were
+exactly the pairs with one tip in $S_f$ and the other in $B$.
+Their combined old contribution is $\sum_{i\in S_f}R_i$, half of which is
+lost when $e$ is subdivided. The new pairs using $f$ are $(x,i)$ for
+$i\in S_f$, with weight $\mu_A(i)/2$. Across $uz$, the old pairs
+are the old cross-$e$ pairs with halved weights and the new ones are the
+pairs from $x$ to $A$. Across $vz$ the new ones are the pairs from
+$x$ to $B$. The pendant load counts all pairs with $x$.
+\end{proof}
+
+Compute the side weights in two traversals. Read every cross pair once,
+adding its weighted distance to both tip totals $R_i,R_j$. Take a postorder
+sum of the tip changes on each side to update all old loads, then insert the
+three new loads. This uses $O(m)$ working scalar locations throughout and
+takes $O(m+|A||B|)$ work, of which exactly $|A||B|$ queries revisit old
+distances. By the initialization and Lemma~\ref{lem:update}, all cache
+values have the asserted meaning at each stage. Lemma~\ref{lem:gain}
+then proves the topological assertion of Theorem~\ref{thm:algorithm},
+including ties under a shared rule.
+
+\section{Branch lengths and work}
+
+\begin{lemma}[Local branch lengths]\label{lem:length}
+For an internal endpoint $u$ of $e$, let $f_u,g_u$ be the other
+edges at $u$. The balanced length estimate for $e$ is
+\[
+  \widehat\lambda_e =
+      C_e-\tfrac12\!\sum_{\substack{u\text{ endpoint of }e\\ \deg(u)=3}}
+                       (C_{f_u}+C_{g_u}-C_e).
+\]
+\end{lemma}
+\begin{proof}
+At a three-arm junction with arms $E,F,G$, the facing split averages
+are $C_e=(\delta_{EF}+\delta_{EG})/2$,
+$C_f=(\delta_{EF}+\delta_{FG})/2$ and
+$C_g=(\delta_{EG}+\delta_{FG})/2$. Consequently $C_f+C_g-C_e=\delta_{FG}$.
+For an internal edge $e$, its split load is the mean of the four
+between-side subtree averages. For a pendant $e$ it is the mean of the
+two averages from that tip to the distinct arms at the internal endpoint.
+Desper and Gascuel's internal and pendant formulas
+\cite[Fig.~1 and Eqs.~(2)--(3)]{dg04} subtract one half of the
+within-side subtree average for each internal endpoint. This is the
+stated substitution.
+\end{proof}
+
+The formula uses the current cache even at the last step, so edge length
+estimation recovers all lengths in linear work without further distance
+queries. If matching scikit-bio's default output convention is desired,
+apply $l\mapsto\max(0,l)$ after fitting, as specified for
+\texttt{neg\_as\_zero} in its documentation \cite{skbio}.
+
+\begin{lemma}[Cross-pair work]\label{lem:work}
+Let $T_t$ be the tree immediately after the $t$th tip is present and
+$b(i,j)$ be the first stage where both $i,j$ are present, with stage $3$
+for pairs in the initial star. Then
+\[
+    \sum_{t=4}^n |A_t||B_t|
+    =\sum_{i<j}\bigl(p_{T_n}(i,j)-p_{T_{b(i,j)}}(i,j)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+For a fixed stage, the left-side count is the number of paths of old
+pairs that gained one edge because they crossed that stage's chosen
+split. Sum the same events by pair. For each pair, the number of such
+events after its first shared stage telescopes to the increase in its
+path length.
+\end{proof}
+
+The $O(m)$ work per insertion plus the three initial pair reads sum to
+$O(n^2)$, and the update query term is exactly as in
+Lemma~\ref{lem:work}. This completes the resource bounds in
+Theorem~\ref{thm:algorithm}. If $\overline p(T_n)$ is the final mean leaf
+distance in edges, the total arithmetic work is
+$O(n^2(1+\overline p(T_n)))$. In particular the bound is
+$O(n^2\log n)$ whenever the final mean is logarithmic and $O(n^3)$
+in general. When every chosen edge is pendant, each cross product is
+$m-1$, giving quadratic work even for an elongated output.
+
+\section{Implementation and scope}
+
+The accompanying Python prototype uses rational arithmetic and exposes
+a random-access input callback. Independent checks enumerate every
+candidate insertion for synthetic matrices, verify edge loads directly
+from leaf paths and check the exact weighted least-squares normal
+equations for output lengths. They also check ties and query counts
+and compare an in-memory distance function with a seekable file input.
+The prototype uses the lexicographic order of endpoint indices for ties.
+Tapo and Zhu use the first edge in their preorder traversal
+\cite[Methods, lines 315--319]{tz}. Exact score comparisons match when
+the tie rule is shared. Finite floating-point inputs are interpreted
+as their exact stored binary values in the prototype.
+
+The algorithm eliminates the quadratic balanced-average work table
+while reproducing exact taxon addition across complete dissimilarity
+inputs. A materialized dense input still occupies quadratic storage.
+Scans of the raw matrix can encounter slow or irregular I/O, so the work
+bound counts queries without claiming a wall-clock speedup. The balanced
+NNI stage, optimization over insertion orders and the global BME problem
+are separate objectives.
+
+\paragraph{Formal scope and credit.}
+Lean proves the insertion gain, retained-edge load update, branch
+estimate substitution and work telescoping given the finite path,
+incidence and depth hypotheses. The tree traversals, the new split-edge
+loads and the working storage bound are manuscript results.
+
+Chris Tapo and Qiyun Zhu posed the memory question. Yves Pauplin,
+Richard Desper and Olivier Gascuel developed the objective and the
+underlying greedy algorithm and branch-length formulas. The-Anh Vu-Le
+directed this research.
+
+
+\raggedright
+\begin{thebibliography}{9}
+\bibitem{tz} C.~Tapo and Q.~Zhu.
+Parallel and scalable balanced minimum evolution algorithm for large-scale
+phylogenetic inference. \emph{bioRxiv}, July 29, 2026.
+\href{https://doi.org/10.64898/2026.07.27.740982}{doi:10.64898/2026.07.27.740982}.
+\bibitem{pauplin} Y.~Pauplin. Direct calculation of a tree length using
+a distance matrix. \emph{J. Mol. Evol.} 51, 41--47, 2000.
+\href{https://doi.org/10.1007/s002390010065}{doi:10.1007/s002390010065}.
+\bibitem{dg02} R.~Desper and O.~Gascuel. Fast and accurate phylogeny
+reconstruction algorithms based on the minimum-evolution principle.
+\emph{J. Comput. Biol.} 9, 687--705, 2002.
+\href{https://doi.org/10.1089/106652702761034136}{doi:10.1089/106652702761034136}.
+\bibitem{dg04} R.~Desper and O.~Gascuel. Theoretical foundation of the
+balanced minimum evolution method of phylogenetic inference and its relationship
+to weighted least-squares tree fitting. \emph{Mol. Biol. Evol.} 21, 587--598, 2004.
+\href{https://doi.org/10.1093/molbev/msh049}{doi:10.1093/molbev/msh049}.
+\bibitem{lef} V.~Lefort, R.~Desper and O.~Gascuel. FastME 2.0.
+\emph{Mol. Biol. Evol.} 32, 2798--2800, 2015.
+\href{https://doi.org/10.1093/molbev/msv150}{doi:10.1093/molbev/msv150}.
+\bibitem{kurt} S.~Kurt, A.~Bouchard-C\^ot\'e and J.~Lagergren.
+Sparse neighbor joining. \emph{Bioinformatics} 40, btae701, 2024.
+\href{https://doi.org/10.1093/bioinformatics/btae701}{doi:10.1093/bioinformatics/btae701}.
+\bibitem{pineiro} C.~Pi\~neiro and J.~C.~Pichel. Efficient phylogenetic tree
+inference for massive taxonomic datasets.
+\emph{GigaScience} 13, giae055, 2024.
+\href{https://doi.org/10.1093/gigascience/giae055}{doi:10.1093/gigascience/giae055}.
+\bibitem{skbio} scikit-bio 0.7.4. \texttt{skbio.tree.bme}.
+\href{https://scikit.bio/docs/latest/generated/skbio.tree.bme.html}{scikit-bio API reference}.
+\end{thebibliography}
+\end{document}

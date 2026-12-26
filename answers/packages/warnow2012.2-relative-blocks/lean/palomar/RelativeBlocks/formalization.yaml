@@ -1,0 +1,255 @@
+version: v0.4
+project:
+  name: Consistent tree estimation from unaligned words by relative block correlations
+  description: Relative block correlations consistently recover the unrooted topology of every fixed binary tree
+    in an order-preserving model of substitutions, insertions and deletions. The estimator uses only the unaligned
+    words. The same inference procedure with neighbor joining ran on simulated data with 1,024 and 2,048 taxa
+    without a guide tree.
+  authors:
+  - Formal Phylogenetics contributors
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 62F12
+  - 60G50
+sources:
+- title: Consistent tree estimation from unaligned words by relative block correlations
+  authors:
+  - Formal Phylogenetics contributors
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves conditional sign moments, path normalization, prefix and endpoint control, convergence for
+    the observed grid and recovery of all rooted triples from the family laws on a resolved split system. Neighbor
+    joining uses an explicit safety hypothesis. The word-process construction of the inputs, the DNA projection,
+    cluster decoding, Atteson's theorem, runtime, code and simulations are manuscript or experimental results.
+- title: Standard maximum likelihood analyses of alignments with gaps can be statistically inconsistent
+  authors:
+  - Tandy Warnow
+  location: Conclusions
+  type: article
+  id: doi:10.1371/currents.RRN1308
+  relationship: background
+  author_endorsement: not-contacted
+- title: Alignment-free phylogenetic reconstruction. Sample complexity via a branching process analysis
+  authors:
+  - Constantinos Daskalakis
+  - Sébastien Roch
+  location: Theorems 1 to 3 and Section 3.2
+  type: article
+  id: doi:10.1214/12-AAP852
+  relationship: background
+  author_endorsement: not-contacted
+- title: Optimal sequence length requirements for phylogenetic tree reconstruction with indels
+  authors:
+  - Arun Ganesh
+  - Qiuyi Zhang
+  location: Theorems 2.1 and 2.2
+  type: article
+  id: doi:10.1145/3313276.3316345
+  relationship: background
+  author_endorsement: not-contacted
+- title: The performance of neighbor-joining methods of phylogenetic reconstruction
+  authors:
+  - Kevin Atteson
+  location: Neighbor joining safety radius
+  type: article
+  id: doi:10.1007/PL00008277
+  relationship: background
+  author_endorsement: not-contacted
+- title: Accurate large-scale phylogeny-aware alignment using BAli-Phy
+  authors:
+  - Maya Gupta
+  - Paul Zaharias
+  - Tandy Warnow
+  location: Results on fixed guide trees
+  type: article
+  id: doi:10.1093/bioinformatics/btab555
+  relationship: background
+  author_endorsement: not-contacted
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean with Mathlib, finite arithmetic checks, C++20 simulations and independent kernel replay.
+review:
+  status: agent-reviewed
+  notes: The proof map distinguishes the direct rooted triples theorem from the neighbor joining application.
+    The experiment table records internal split recovery across seeds and rate choices.
+alignment:
+  namespace: RelativeBlocksChallenge
+  statements:
+  - source: lem:edge
+    lean: RelativeBlocksChallenge.edge_spin
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:edge
+    lean: RelativeBlocksChallenge.word_spin
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:edge
+    lean: RelativeBlocksChallenge.ancestral_spin
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:edge
+    lean: RelativeBlocksChallenge.ancestral_length
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.fork_moment
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.edge_length_pos
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.normalized_path
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.sign_moments
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.fair_history
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.random_family_moments
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:path
+    lean: RelativeBlocksChallenge.pair_law_of_fair
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:drift
+    lean: RelativeBlocksChallenge.prefix_bound
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:drift
+    lean: RelativeBlocksChallenge.length_drift
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:bins
+    lean: RelativeBlocksChallenge.grid_membership
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:bins
+    lean: RelativeBlocksChallenge.grid_rates
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:bins
+    lean: RelativeBlocksChallenge.streaming_bins
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:bins
+    lean: RelativeBlocksChallenge.streaming_cut
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:bins
+    lean: RelativeBlocksChallenge.streaming_halving
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:endpoint
+    lean: RelativeBlocksChallenge.cut_drift
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:endpoint
+    lean: RelativeBlocksChallenge.length_limit
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:endpoint
+    lean: RelativeBlocksChallenge.minimum_length
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:ideal
+    lean: RelativeBlocksChallenge.ideal_moments
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:ideal
+    lean: RelativeBlocksChallenge.ideal_tail
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:ideal
+    lean: RelativeBlocksChallenge.adaptive_ideal
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:signs
+    lean: RelativeBlocksChallenge.discrepancy_bound
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: lem:signs
+    lean: RelativeBlocksChallenge.discrepancy_tail
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.selected_error
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.dot_transfer
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.cosine_bound
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.measured_limits
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.cosine_limit
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.distance_limit
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:convergence
+    lean: RelativeBlocksChallenge.pair_path_limit
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:tree
+    lean: RelativeBlocksChallenge.safety_recovery
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:tree
+    lean: RelativeBlocksChallenge.tree_recovery
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:tree
+    lean: RelativeBlocksChallenge.triples_radius
+    module: RelativeBlocks.Solution
+    status: lean-verified
+  - source: thm:tree
+    lean: RelativeBlocksChallenge.triples_consistency
+    module: RelativeBlocks.Solution
+    status: lean-verified
+status:
+  scope: The target is tree topology. Consistency is for increasing root length at fixed taxon count, with state-independent
+    layouts, finite second moments of offspring counts, independent fair inserted signs and positive edge lengths.
+    Balanced DNA classes give a nucleotide specialization. The scale tests are synthetic and give no uniform accuracy
+    guarantee, alignment estimate or separate rate estimates. Lean proves conditional sign moments, path normalization,
+    prefix and endpoint control, convergence for the observed grid and recovery of all rooted triples from the
+    family laws on a resolved split system. Neighbor joining uses an explicit safety hypothesis. The word-process
+    construction of the inputs, the DNA projection, cluster decoding, Atteson's theorem, runtime, code and simulations
+    are manuscript or experimental results.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+fidelity:
+  divergences: Lean proves conditional sign moments, path normalization, prefix and endpoint control, convergence
+    for the observed grid and recovery of all rooted triples from the family laws on a resolved split system.
+    Neighbor joining uses an explicit safety hypothesis. The word-process construction of the inputs, the DNA
+    projection, cluster decoding, Atteson's theorem, runtime, code and simulations are manuscript or experimental
+    results.

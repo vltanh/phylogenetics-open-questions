@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A strict improvement cycle for SBiX phylogenetic reconstruction"
+  description: >-
+    An explicit strict metric on six taxa admits four strictly improving SBiX
+    nearest-neighbor interchanges at exponent k=5 that return to the starting
+    tree. Hence no function into any preordered set decreases on every improving
+    move. Positive rational rescaling preserves the metric and all four moves.
+    An exact 26-site binary alignment realizes twice the matrix as Hamming counts;
+    invariant-site padding gives counterexamples at every sequence length at least 26.
+    This gives a negative answer in general to the sign-compatible global
+    functional question asked by Tria et al. (2010).
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C05", "90C27"]
+sources:
+  - title: "A strict improvement cycle for SBiX phylogenetic reconstruction"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/9c9bf8252d30978a4153171f11f34fdee4cbd1ce/tria2010.3-sbix-no-potential"
+    relationship: other
+    note: "The accompanying draft manuscript; all numbered mathematical results are proved by the Lean code."
+  - title: "A Stochastic Local Search Algorithm for Distance-Based Phylogeny Reconstruction"
+    authors: ["Francesca Tria", "Emanuele Caglioti", "Vittorio Loreto", "Andrea Pagnani"]
+    id: "doi:10.1093/molbev/msq154"
+    type: article
+    location: "Molecular Biology and Evolution 27 (2010), 2587–2595"
+    relationship: background
+    note: "Equations (2) and (3) define the local rule; p. 2590 asks for a global functional with compatible signs. The obstruction is proved at the paper's principal exponent k=5."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Strict metric and distinct leaf labels; the exact SBiX local-cost inequalities
+    for four actual subtree NNI rotations; absence of any decreasing preorder-valued
+    potential; homogeneity of frustrations and subtree averages under positive
+    rational scaling; the scaled strict-metric obstruction; an explicit binary
+    alignment and the uniform invariant-site-padding theorem. The data type constructs
+    binary trees by joining two rooted binary subtree roots. The move relation
+    includes only the two NNI orientations needed for the certificate; impossibility
+    on this subset excludes a potential on all NNI moves. No classification for
+    every positive exponent or convergence-probability theorem is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "A parallel research agent read the source paper, searched finite tree-space orientations, simplified the certificate to an integer metric, and wrote the proof, Lean code, exact checker and manuscript. The primary agent reviewed and integrated the package."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared execution environment"
+      prompting_notes: "Choose impactful reachable gene-tree estimation questions from the catalogue, prove results in Lean, and package the matching draft for Palomar."
+  spend_usd: "not tracked"
+  notes: "The user directed the work. No external submission or author contact was made."
+fidelity:
+  divergences: "None in the numbered mathematical statements. Distances and scaling factors are rational; potential values lie in an arbitrary preorder. The formal tree representation has a distinguished edge; any potential on ordinary unrooted trees restricts to the displayed representations."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "AI-generated research draft. No human review is recorded. The accompanying independent checker constructs the explicit binary-tree graphs and recomputes the certificate with exact fractions."
+alignment:
+  namespace: "SBiXChallenge"
+  statements:
+    - source: "Theorem 3: a strict metric without a decreasing potential at k=5"
+      lean: "SBiXChallenge.strict_metric_without_potential"
+      module: "SBiX.Solution"
+      status: proved
+      note: "The codomain is any preordered set, including the real numbers."
+    - source: "Corollary 5: the obstruction persists under positive rational scaling"
+      lean: "SBiXChallenge.no_potential_scaled"
+      module: "SBiX.Solution"
+      status: proved
+      note: "Both strict metric validity and absence of a potential are included."
+    - source: "Theorem 6: exact Hamming realization and all alignment lengths at least 26"
+      lean: "SBiXChallenge.hamming_counterexample"
+      module: "SBiX.Solution"
+      status: proved
+      note: "An exact 26-site binary alignment, whose normalized Hamming matrix is witness/13."
+    - source: "Theorem 6: invariant-site padding"
+      lean: "SBiXChallenge.padded_hamming_counterexample"
+      module: "SBiX.Solution"
+      status: proved
+      note: "For every m, appending m invariant sites gives a strict-metric counterexample at length 26+m."
+acknowledgements: "Lean 4 and Mathlib."

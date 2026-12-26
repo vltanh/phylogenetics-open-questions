@@ -1,0 +1,468 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[T1]{fontenc}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Stack-free orientation of binary phylogenetic networks is NP-complete}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Deciding whether an undirected binary phylogenetic network admits a
+stack-free orientation is NP-complete, both with a prescribed root edge
+and with free choice of the edge. In a reduction from 3-SAT, forced
+directions in a chain of triangles turn a cycle of cubic vertices into a
+Boolean variable. A tree at each clause tests whether a literal is true.
+The construction joins copies by a bridge so that choosing the root
+cannot evade the tests.
+
+For $L$ leaves and a budget of $s$ arcs between reticulations, a
+witness can be found, or its existence ruled out, in
+$2^{O((L+s)\log(L+s+2))}n^{O(1)}$ time. Every topological ordering of
+a feasible orientation has at most $2L+s$ edges across any prefix.
+On a graph of treewidth $w$ the minimum number of stack arcs over all
+root positions and acyclic orientations can be computed in
+$2^{O((w+1)\log(w+2))}n^{O(1)}$ time.
+\end{abstract}
+
+\section{The orientation problem}
+
+The Dagstuhl seminar report~\cite[\S5.1, item 7, p.~150]{dag} asks for the
+complexity of deciding whether an unrooted binary phylogenetic network
+has a stack-free orientation. Huber et al.~\cite[\S6, p.~23]{huber}
+repeat the question. Following their \S2, the input $G$ is finite,
+undirected, simple and connected. Its nonempty set of $L$ degree-one
+vertices carries the leaf labels and every other vertex has degree three.
+Choose an edge, subdivide it by a fresh root $r$, and orient all edges
+of the resulting graph $H$ acyclically. The root has indegree zero,
+the leaves have indegree one, and a cubic vertex has indegree one
+(a tree vertex) or two (a reticulation). A finite acyclic digraph
+with this unique source is reachable from $r$, by following incoming
+arcs backwards. A \emph{stack arc} has a reticulation at each end.
+Stack-free orientation is the case of zero stack arcs. The formulation
+includes the one-edge input on two leaves and allows a single labelled leaf.
+
+Huber et al.~\cite[Theorem~5, \S4 and \S6]{huber} give an FPT decision
+algorithm parameterized by the level, the maximum cycle rank of a blob
+(biconnected component). The extension to stack-free networks is
+identified in their \S4 and established in the extended version's
+appendix. Their Theorem~3 instead takes a specified root edge and
+reticulation set. Urata et al.~\cite{urata} give an exact search using
+the reticulation number and the length of the longest cycle in a minimum
+cycle basis. Schestag and Zeh~\cite{sz} give faster level algorithms
+for several specified classes. The tree-child hardness result of van
+Iersel et al.~\cite[Theorem~4]{treechild} settles the first half of
+Dagstuhl item 7. Tree-child orientations also forbid a tree vertex with
+two reticulation children. Those children are permitted here.
+Section~\ref{hard} proves hardness for the stack condition alone.
+The leaf bound and optimization algorithm in the intervening sections
+explain why the reduction needs an unbounded number of leaves.
+
+\section{A bound on every topological cut}
+
+Fix an orientation. Let $q$ count leaves with a reticulation parent.
+For a topological order and any prefix $P$, write $\delta(P)$ for the
+edges with exactly one endpoint in $P$. Orientations of all those
+edges point out of $P$.
+
+\begin{theorem}\label{cut}
+If the orientation contains $s$ stack arcs, then every topological
+prefix satisfies $|\delta(P)|\le L+q+s\le 2L+s$.
+The subdivided graph $H$ has cutwidth and pathwidth at most $L+q+s$.
+The input $G$ has treewidth at most $L+q+s$.
+\end{theorem}
+\begin{proof}
+Give arcs with a reticulation tail weight two and all other arcs weight
+one. At each vertex take its outgoing weight minus its incoming weight.
+The root contributes $2$. A cubic tree vertex contributes $2-a$ for
+the weight $a\in\{1,2\}$ of its incoming arc. At a reticulation with
+$j$ reticulation parents, incoming weight is $2+j$ and outgoing weight
+is two. All reticulations together contribute $-s$.
+The leaves together contribute $-(L+q)$. Summing over all vertices
+gives zero, so the sum of the positive divergences equals $L+q+s$.
+Summing over $P$ gives the weight of $\delta(P)$, which is at least
+the number of crossing edges and at most the sum of all positive
+divergences.
+
+For order $v_1,\ldots,v_m$, let the $i$th path bag consist of $v_i$
+and the vertices $v_j$ with $j<i$ having a neighbour $v_k$ with
+$k\ge i$. Each earlier vertex in the bag supplies a different edge
+across the preceding prefix. These bags contain both ends of every edge
+and each vertex occurs on an interval. The width is thus at most
+$L+q+s$. Contracting either edge of the root subdivision gives $G$.
+Equivalently, replace $r$ by the corresponding endpoint in all bags.
+The two affected vertex intervals intersect at a bag covering the
+contracted edge. Their union remains an interval and no bag grows.
+\end{proof}
+
+\begin{proposition}\label{sharp}
+For each $L\ge2$ there exists a stack-free binary orientation with
+a topological prefix cut of size $2L$. For each $t\ge1$ there exists
+a stack-free binary orientation on two leaves whose underlying graph
+has level $2t$.
+\end{proposition}
+\begin{proof}
+Start with a rooted binary tree having $L$ terminal vertices
+$p_1,\ldots,p_L$. Give $p_i$ two children $u_i,u_{i+1}$ with indices
+modulo $L$, and give each $u_i$ one leaf child. The $p_i$ become tree
+vertices and the $u_i$ reticulations. The prefix consisting of the
+original tree exposes $2L$ arcs. For $L=2$ the two children remain
+distinct. Suppressing the original root creates a simple graph since
+its two children had no edge between them.
+
+For the second assertion, connect the root to two tree vertices.
+A layer consists of two tree vertices, each pointing to both of two
+reticulations. Between consecutive layers connect the two reticulations
+by a matching to the next two tree vertices. The final reticulations
+each have one leaf child. Suppressing the root adds a single edge
+between the first two tree vertices. Each layer is a four-cycle that
+stays connected after deletion of any one vertex, and at least one
+link remains across each interface. Thus all $t$ layers lie in one
+blob. Omitting the two pendant leaves gives $4t$ vertices and
+$4t+2(t-1)+1=6t-1$ edges. Its cycle rank is $2t$.
+\end{proof}
+The first family has a direct numbering. Use a binary heap with root
+$0$ and last index $2L-2$. The terminal indices run from $L-1$ to
+$2L-2$. The reticulations and leaves occupy the next blocks of size
+$L$ each. In the strip, number the tree vertices of layer $i$, starting
+at $i=0$, by $4i+1,4i+2$ and the reticulations by $4i+3,4i+4$.
+In each construction suppressing $0$ adds the edge $\{1,2\}$.
+For the strip the whole graph has the same cycle rank as the core,
+since adding pendant edges preserves the rank. No connected subgraph
+has larger rank, since it can be extended to a spanning connected
+subgraph by adding vertices one edge at a time.
+
+Sharpness here concerns the cut of a specified topological order.
+Francis and Hendriksen~\cite{spinal} already observe that even spinal
+stack-free networks can have unboundedly many reticulations at fixed leaf
+count. The strip above exhibits the unbounded cycle rank in a single blob.
+
+\section{An exact algorithm}
+
+For a fixed root edge, write $H$ for the subdivided graph.
+Given a tree decomposition of $G$ of width $w$, attach the new bag
+$\{u,r,v\}$ to a bag containing the chosen edge $uv$. This gives
+a decomposition of $H$ of width at most $\max(w,2)$. Assign each
+edge of $H$ to any one bag containing its endpoints. Root the
+decomposition tree arbitrarily.
+
+A bag $B$ stores a total order on $B$ and, for each $v\in B$,
+a set $P_v\subseteq N_H(v)$ of intended parents. Its cardinality
+must be zero for $r$, one for a leaf and one or two for a cubic vertex.
+For $u\in B\cap N_H(v)$, require $u\in P_v$ exactly when
+$u$ precedes $v$. Adjacent bag states agree when they have the same
+relative order on the intersection and the same entire parent sets
+there. Charge an edge assigned to a bag one unit when both endpoint
+parent sets have size two, and zero otherwise.
+
+\begin{lemma}\label{glue}
+A compatible family of bag states gives a rooted orientation of $H$ of
+cost equal to the sum of the bag charges. Every rooted orientation gives
+such a family with cost equal to its number of stack arcs.
+\end{lemma}
+\begin{proof}
+Connected occurrences of a vertex identify a single parent set.
+Two total orders agreeing on their common vertices extend to a total
+order on the union. In each gap between shared vertices, including
+the two end gaps, concatenate the two private subsequences. By the
+running-intersection property, a child's subtree intersects the rest
+only in its separator with the parent. Inductively glue the bag orders
+to obtain a total order on $V(H)$. Each edge is covered by a bag,
+so directing it from earlier to later gives precisely the recorded
+parent sets. This proves acyclicity, every indegree requirement, and
+reachability from the unique root. The local charges count each
+stack arc once. Conversely restrict a topological order and the actual
+parent sets to the bags.
+\end{proof}
+
+\begin{theorem}\label{dp}
+Given an unrooted binary network on $n$ vertices of treewidth $w$,
+one can either find an orientation attaining the minimum possible
+number of stack arcs or report that it admits no orientation.
+The running time is $2^{O((w+1)\log(w+2))}n^{O(1)}$.
+\end{theorem}
+\begin{proof}
+For each root edge compute a table for every bag, bottom up. For each
+state take its local charge and add the smallest compatible entry
+from each child table, using infinity for a missing child entry. Index
+the minima by the restriction to the parent separator. Store a minimizing
+state and child choices. Lemma~\ref{glue} proves that the root table
+returns the exact minimum and backtracking constructs an orientation.
+Take the least finite value over all root edges.
+For the exact-cost version, a certificate at a node specifies a
+compatible row and a cost for each child. The sum of local charges
+equals the root cost, since in the sum of the recurrences each
+nonroot cost occurs once on either side. A recursion budget equal to
+the number of bags suffices, since parent indices are strictly smaller
+than child indices. Minimizing at each separator is valid because
+sibling choices are independent given the parent state. The one-edge input
+works with the bag $\{u,r,v\}$ and no cubic vertices.
+
+A bag of size $b$ has at most $b!6^b$ states because a cubic vertex has
+at most six possible parent sets. Computing and comparing pairs of
+states, even without indexing, costs $2^{O(b\log(b+1))}$ times a
+polynomial in $n$ per adjacent bag pair. There are polynomially many
+root edges and bags. To find a suitable decomposition without knowing
+$w$, try $k=1,2,4,\ldots$ in the $2^{O(k)}n$ algorithm
+of Bodlaender et al.~\cite[Theorem~I]{bd}. This returns a width
+$5k+4$ decomposition or certifies $w>k$ and must succeed by the first
+$k\ge w$.
+\end{proof}
+
+\begin{corollary}\label{fpt}
+The existence of an orientation with at most $s$ stack arcs is decidable,
+with a witness in the affirmative case, in
+$2^{O((L+s)\log(L+s+2))}n^{O(1)}$ time. In particular, stack-free
+orientation is polynomial on every class with a fixed bound on the
+number of leaves, without any restriction on the level.
+\end{corollary}
+\begin{proof}
+Run the decomposition algorithm with $k=2L+s$. A certificate of treewidth
+greater than $k$ excludes every admissible orientation by Theorem~\ref{cut}.
+Otherwise use the returned decomposition in Theorem~\ref{dp} and compare
+the resulting minimum with $s$. Proposition~\ref{sharp} exhibits the
+unbounded level at $L=2$.
+\end{proof}
+
+Garvardt et al.~\cite[Theorem~7, Lemma~8]{degrees} already use bag
+orders and vertex degrees to test acyclic orientations with unary
+indegree lists. We record full parent sets to assess the joint
+indegree penalty along edges. The weighted cut argument links this
+optimization to the number of leaves. The included Python implementation
+uses a minimum-degree elimination heuristic for its decomposition.
+It also accepts a supplied decomposition. Its answer is exact for every returned width. The FPT bound for the
+algorithm with decomposition construction uses~\cite{bd}.
+
+\section{Unrestricted recognition}\label{hard}
+
+The reduction uses a triangle to force directions, a cycle to copy a
+Boolean value, and a tree to test a disjunction. Write $T$ for a cubic
+tree vertex and $R$ for a reticulation. A convenient certificate gives
+each vertex a rank in $\mathbb N$. Adjacent ranks must differ. Each
+edge points from lower to higher rank. A vertex marked $T$ has one
+earlier neighbour, a vertex marked $R$ has two and an $R$ has no
+$R$ neighbour. A pendant leaf has its neighbour earlier and can be
+assigned the neighbour's rank plus one. These conditions, with root
+rank zero and both root arcs outgoing, are equivalent to a stack-free
+orientation by topological sorting. Unrelated vertices may tie.
+
+\subsection{The network}
+
+Take a nonempty 3-CNF formula with $m$ clauses, allowing repeated
+literals. This form of 3-SAT is NP-complete~\cite{sat}. Repeat literals
+to pad short clauses, handle a formula with an empty clause by a fixed
+contradiction, and use a fixed tautology for an empty conjunction.
+An occurrence $i=(j,k)$ specifies clause $j$ and position
+$k\in\{0,1,2\}$. Cycle the occurrences of each variable in any order,
+forming a permutation $\sigma$. The sign of $i$ is a bit, positive
+meaning true. A satisfying assignment is a bit $v_i$ per occurrence,
+constant under $\sigma$, that agrees with some sign in each clause.
+
+Construct identical disjoint copies of the graph below, one on each
+side of a bridge. Only the bridge joins the copies. Every leaf mentioned
+is fresh and has its own label. All edges in the construction are
+undirected.
+
+\paragraph{Supply.}
+Use $N=6m$ disjoint triangles $x_h y_h z_h$, indexed from $0$ to $N-1$.
+Join $z_h$ to $x_{h+1}$ for $h+1<N$, and attach a leaf to $z_{N-1}$.
+The bridge joins the $x_0$ vertices. Each $y_h$ has a spare edge.
+Assign these edges bijectively to the ports $a_i,b_i$ below, one edge
+to each port.
+
+\paragraph{Variables.}
+For each occurrence use distinct vertices $a_i,b_i,c_i,d_i$ with
+edges
+\[
+ a_i b_i,\quad b_i c_i,\quad c_i d_i,\quad d_i a_{\sigma(i)}.
+\]
+The output of the occurrence is $c_i$ for a positive sign and $d_i$
+for a negative sign. Attach a leaf to the other member of
+$\{c_i,d_i\}$.
+
+\paragraph{Clauses.}
+For each clause use vertices $A,B,C,U,Z$ with edges
+\[
+ AU,\quad UZ,\quad BZ,\quad CZ.
+\]
+Join the outputs of positions $0,1,2$ to $A,B,C$, respectively.
+Attach a leaf to each of $A,B,C,U$.
+
+Each copy has $35m$ cubic vertices when joined to its mate, and
+$7m+1$ leaves. Every cubic vertex has distinct neighbours. Even a
+variable occurring once gives a four-cycle, and repeated literals use
+different vertices. Every variable meets the supply, and every clause
+meets the variables. Thus the graph is simple, connected and binary,
+with $84m+2$ vertices. The edge lists can be produced in polynomial
+time by grouping occurrences by variable.
+
+\subsection{Forced directions and truth values}
+
+Call a copy intact if none of its internal or pendant edges is split
+by the root. At least one copy is intact. In that copy the edge
+entering $x_0$ from outside points into the copy. Otherwise there is
+no directed path from the root to the copy. Equivalently, the vertex
+of least rank in the copy needs an earlier neighbour, which can only
+come through the bridge.
+
+\begin{lemma}\label{supply}
+All supply edges incident with the variable cycles in the intact copy
+point into those cycles. Moreover, if adjacent cubic vertices each
+have a specified incoming edge from outside the pair, then their
+remaining external edges point out, and precisely the later vertex
+of the pair is an $R$.
+\end{lemma}
+\begin{proof}
+At most one vertex of a triangle is an $R$. The internal edges use
+three of the at most four units of indegree. An incoming edge at $x_h$
+therefore forces both remaining external edges out. Induct along the
+chain from $x_0$. In the pair, two incoming edges and one internal
+edge exhaust the maximum combined indegree of three. The later vertex
+receives the internal edge.
+\end{proof}
+
+\begin{lemma}\label{bits}
+In the intact copy the reticulation indicators of $b_i$ and $d_i$
+coincide and give a bit constant on each cycle of $\sigma$. The output
+of $i$ points into its clause and is a $T$ exactly when this bit agrees
+with the sign.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{supply} to $a_i,b_i$. The arcs from $b_i$ to $c_i$
+and from $a_{\sigma(i)}$ to $d_i$ are forced. Apply the pair assertion
+again to $c_i,d_i$, forcing the output and leaf arcs. Put $r(x)=1$
+for an $R$ and $0$ for a $T$. The exclusion of adjacent reticulations
+on the forced arcs gives
+\[
+ r(b_i)\le 1-r(c_i)=r(d_i)\le 1-r(a_{\sigma(i)})=r(b_{\sigma(i)}).
+\]
+Going around a finite cycle forces equality throughout. Hence a
+positive output $c_i$ is a $T$ precisely for bit one, and a negative
+output $d_i$ precisely for bit zero.
+\end{proof}
+
+\begin{lemma}\label{or}
+Suppose the edges from the outputs enter a clause. A stack-free
+extension exists exactly when at least one output is a $T$.
+\end{lemma}
+\begin{proof}
+If all outputs are $R$ then $A,B,C$ must be $T$. Consequently
+$B,C$ both send to $Z$, which is an $R$ and sends to $U$. Since $A$
+also sends to $U$, the edge $ZU$ is a stack.
+
+Conversely, choose the first position with a $T$ output. The table
+gives ranks relative to a common offset at least as large as all
+output ranks. Subscripts give the vertex types.
+\[
+\begin{array}{c|ccccc}
+ \text{position}&A&B&C&U&Z\\ \hline
+ 0&4_R&1_T&1_T&3_T&2_R\\
+ 1&1_T&3_R&1_T&3_R&2_T\\
+ 2&1_T&1_T&3_R&3_R&2_T
+\end{array}
+\]
+In the first row $Z$ receives from $B,C$ and sends to $U$, which
+sends to $A$. In the other rows $Z$ receives from the unselected
+member of $\{B,C\}$ and sends to $U$ and the selected member.
+Then $U$ receives from $A$ and $Z$. The selected terminal receives
+from a $T$ output, so each edge respects the stack condition.
+\end{proof}
+
+\begin{theorem}\label{np}
+Stack-free orientation of undirected binary phylogenetic networks
+is NP-complete. The same holds when the root edge is specified. Both statements
+hold even for inputs admitting a rooted binary orientation when stacks
+are allowed.
+\end{theorem}
+\begin{proof}
+Root location, ranks and indegrees are checkable in polynomial time.
+For hardness, use the graph above, specifying the bridge in the
+prescribed case. In either case an intact copy exists, so
+Lemmas~\ref{bits} and~\ref{or} extract a satisfying assignment.
+
+For the converse, subdivide the bridge and give the root rank zero.
+In both copies mark $x_h,y_h,z_h$ by $T,T,R$ and assign ranks
+$3h+1,3h+2,3h+3$, respectively. The external edges at $y_h,z_h$
+go out. For bit $v_i$ give $a_i,b_i,c_i,d_i$ the following ranks
+relative to $3N$.
+\[
+\begin{array}{c|cccc}
+ v_i & a_i & b_i & c_i & d_i\\ \hline
+ 1 & 1_T&2_R&3_T&4_R\\
+ 0 & 2_R&1_T&4_R&3_T
+\end{array}
+\]
+Since consecutive blocks of a variable have the same bit,
+$a_{\sigma(i)}$ precedes $d_i$ and the two have opposite types.
+Likewise $b_i$ precedes $c_i$. Each pair therefore has the displayed
+indegrees and every input from the supply has a $T$ tail.
+Use Lemma~\ref{or} with offset $3N+4$ and put each leaf one rank
+after its neighbour. All arcs increase rank, including the ones
+between blocks. This proves acyclicity.
+
+Finally, assign bit one everywhere and always use row zero of the
+clause table, whether or not the assignment satisfies the formula.
+Every internal edge still has unequal ranks at its ends, and every
+vertex still has the required indegree. The only possible violations
+are stack arcs entering $A$. Thus both positive and negative instances
+admit ordinary binary orientations at the bridge.
+\end{proof}
+
+\paragraph{Formal scope.}
+The Lean library uses finite vertex and edge sets for
+Theorems~\ref{cut} and~\ref{dp} and Proposition~\ref{sharp}.
+For Theorem~\ref{np} it represents the generated network by its
+incidences. Each cubic vertex lists its sockets. A socket denotes an
+internal neighbour, a private leaf or the bridge. The predicate
+\texttt{validCables} checks the bridge position, a nonempty leaf set,
+distinct neighbours, reciprocal edges without self-loops, and
+connectivity to the bridge. In \texttt{rootedAt}, splitting an edge
+replaces its incidences at cubic endpoints by the root mark.
+For a split pendant edge the other endpoint is a leaf whose sole
+parent is the root. The marks on uncut leaves are determined by
+their parents. The lemmas \texttt{bridge\_iff} and
+\texttt{arbitrary\_iff} give the equivalence with the occurrence
+form of satisfiability for the indicated root policies. The theorem
+\texttt{viable} checks the ordinary orientation under
+\texttt{degreesOnly}, which ignores the neighbours' reticulation
+marks when checking the local indegrees. The
+translation of this port representation to ordinary edge lists,
+the starting complexity of 3-SAT, the decomposition algorithm
+of~\cite{bd} and the running-time analyses are mathematical
+arguments outside the Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{sat} R.~M.~Karp, Reducibility among combinatorial problems,
+in \emph{Complexity of Computer Computations}, 85--103, 1972.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+
+\bibitem{dag} M.~Bordewich et al., Algorithms and Complexity in
+Phylogenetics, Dagstuhl Reports 9(10), 134--159, 2020.
+\href{https://doi.org/10.4230/DagRep.9.10.134}{doi:10.4230/DagRep.9.10.134}.
+\bibitem{huber} K.~T.~Huber et al., Orienting undirected phylogenetic
+networks, JCSS 140, 103480, 2024.
+\href{https://doi.org/10.1016/j.jcss.2023.103480}{doi:10.1016/j.jcss.2023.103480}.
+\bibitem{urata} T.~Urata et al., Orientability of undirected phylogenetic
+networks to a desired class, Algorithms Mol. Biol., 2026.
+\href{https://doi.org/10.1186/s13015-025-00282-w}{doi:10.1186/s13015-025-00282-w}.
+\bibitem{sz} J.~Schestag and N.~Zeh, Orienting unrooted binary networks
+faster, 2026. \href{https://arxiv.org/abs/2606.31597}{arXiv:2606.31597}.
+\bibitem{treechild} L.~van Iersel, M.~Jones, S.~Linz and N.~Zeh,
+A class of unrooted phylogenetic networks inspired by the properties of
+rooted tree-child networks.
+\href{https://doi.org/10.1016/j.dam.2026.10.022}{doi:10.1016/j.dam.2026.10.022}.
+\bibitem{spinal} A.~Francis and M.~Hendriksen, Counting spinal
+phylogenetic networks, Bull. Math. Biol. 88, 61, 2026.
+\href{https://doi.org/10.1007/s11538-026-01624-4}{doi:10.1007/s11538-026-01624-4}.
+\bibitem{degrees} J.~Garvardt, M.~Renken, J.~Schestag and M.~Weller,
+Finding degree-constrained acyclic orientations, IPEC 2023, 19:1--19:14.
+\href{https://doi.org/10.4230/LIPIcs.IPEC.2023.19}{doi:10.4230/LIPIcs.IPEC.2023.19}.
+\bibitem{bd} H.~L.~Bodlaender et al., A $c^kn$ 5-approximation algorithm
+for treewidth, SIAM J. Comput. 45, 317--378, 2016.
+\href{https://doi.org/10.1137/130947374}{doi:10.1137/130947374}.
+\end{thebibliography}
+\end{document}

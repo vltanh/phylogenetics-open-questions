@@ -1,0 +1,235 @@
+# yaml-language-server: $schema=../../../submission/formalization-v0.4.schema.json
+version: v0.4
+project:
+  name: Tree bisection and reconnection gives edges of the balanced minimum evolution polytope
+  description: 'Claimed resolution of haws2011.1: every TBR-neighbour pair is BME-adjacent. A broader
+    four-reconnection face is a tetrahedron iff both attachment profiles change, otherwise a parallelogram.
+    Lean proves the new finite exposure, rank-one gluing and literal rooted-tree arguments from
+    explicit published SPR and split certificates and the graph-to-block rank-one identity.
+    All 24 Solution targets passed the pinned build and standard axiom audit.'
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 52B12
+  - 05C05
+  - 92D15
+sources:
+- title: Tree bisection and reconnection gives edges of the balanced minimum evolution polytope
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/blob/main/drafts/haws2011.1-tbr-bme-adjacency/docs/paper.pdf
+  relationship: formalizes
+  note: Every numbered new algebraic or literal rooted-tree result has an exact draft counterpart. The
+    ordinary unrooted graph interpretation and the cited background theorems are not separately formalized.
+  author_endorsement: n/a
+- title: Optimality of the Neighbor Joining Algorithm and Faces of the Balanced Minimum Evolution Polytope
+  authors:
+  - David C. Haws
+  - Terrell L. Hodge
+  - Ruriko Yoshida
+  id: doi:10.1007/s11538-011-9640-x
+  type: article
+  location: Bulletin of Mathematical Biology 73 (2011), 2627–2648; Theorem 1, Section 6 Conjecture 1,
+    Appendix A; arXiv:1004.2073v2
+  relationship: background
+  note: Theorem 1 already proves SPR adjacency. Conjecture 1 is the TBR target. The split calculation
+    in Appendix A is an input; none of these published results is claimed new.
+  author_endorsement: not-contacted
+- title: Split-facets for balanced minimal evolution polytopes and the permutoassociahedron
+  authors:
+  - Stefan Forcey
+  - Logan Keefe
+  - William Sands
+  id: doi:10.1007/s11538-017-0264-7
+  type: article
+  location: Bulletin of Mathematical Biology 79 (2017), 975–994; Lemma 6.1; arXiv:1608.01622v5
+  relationship: background
+  note: Split inequality and exact equality characterization for both split parts of size at least three;
+    used in the case where both TBR attachment edges change.
+  author_endorsement: not-contacted
+- title: On the optimality of the neighbor-joining algorithm
+  authors:
+  - Kord Eickmeyer
+  - Peter Huggins
+  - Lior Pachter
+  - Ruriko Yoshida
+  id: doi:10.1186/1748-7188-3-5
+  type: article
+  location: Algorithms for Molecular Biology 3 (2008), 5
+  relationship: background
+  note: BME polytope setting and small-order nonedge data.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed mathematical resolution with a conditional Lean formalization. The published split
+    and SPR certificates and the rank-one identity are explicit hypotheses. The final target proves
+    distinct present endpoints and a separating objective. The pinned build and the axiom audit passed.
+    The independent Challenge has 24 intentional placeholders.
+  axioms: [propext, Classical.choice, Quot.sound]
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: TBRAdjacencyChallenge.rooted_tbr_adjacency
+    file: palomar/TBRAdjacency/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TBRAdjacency/comparator.json
+    literature_dependencies:
+    - statement: SPR-neighbour BME vectors form an exposed edge.
+      source: Haws, Hodge and Yoshida (2011), Theorem 1.
+    - statement: The split objective attains its minimum exactly on trees displaying the split.
+      source: Haws, Hodge and Yoshida (2011), Appendix A; Forcey, Keefe and Sands (2017), Lemma 6.1.
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One research agent developed the proof, literal rooted-tree formal model, Lean draft,
+      manuscript and exact checker. A coordinating agent independently reviewed the proof and final formal
+      scope and ran a separate actual-graph gluing check.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: container and hosted tools
+    prompting_notes: Select previously untouched long-standing distance-inference problems; seek strong
+      unrestricted results; deliver one question per PR with paper, matching Lean draft and Palomar package.
+  spend_usd: not tracked
+  notes: The user authorized research and repository PRs, not external academic submission. AI systems
+    authored this draft. No person has yet reviewed the proof line by line. No source author was contacted.
+fidelity:
+  divergences: Numbered new statements match the formal model and proof route. The manuscript additionally
+    interprets the finite exposed-edge certificate as a convex-hull edge and proves the ordinary unrooted
+    graph-to-block/path decomposition mathematically. Those bridges, and the published SPR and split theorems,
+    are not standalone Lean developments; the final formal theorem explicitly assumes the corresponding
+    certificates and rank-one identity. The algebra underlying tetrahedron/parallelogram interpretation
+    is formalized, while the geometric interpretation itself is stated on paper.
+review:
+  status: agent-reviewed
+  reviewers:
+  - authoring research agent
+  - independent coordinating agent
+  notes: Mathematical proof and formal endpoint occurrence were independently inspected. Exact rational
+    checks, literal signature/definition synchronization, metadata schema validation and PDF visual review
+    passed. The pinned build and the executable audit passed for the library and all 24 targets.
+    Comparator, NanoDa, and external review remain pending.
+alignment:
+  namespace: TBRAdjacencyChallenge
+  statements:
+  - source: Lemma 2.1
+    lean: TBRAdjacencyChallenge.finite_strict_bound
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 2.2
+    lean: TBRAdjacencyChallenge.refine_exposure
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 3.1 (left)
+    lean: TBRAdjacencyChallenge.leftProj_glue
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 3.1 (right)
+    lean: TBRAdjacencyChallenge.rightProj_glue
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 3.1 (cut)
+    lean: TBRAdjacencyChallenge.crossSum_glue
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 3.3 (split membership)
+    lean: TBRAdjacencyChallenge.four_in_split
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 3.2
+    lean: TBRAdjacencyChallenge.four_iff_marginals
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 3.3
+    lean: TBRAdjacencyChallenge.four_exposure
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 4.1 (diagonal tie)
+    lean: TBRAdjacencyChallenge.scalar_diagonal
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 4.1 (exact gaps)
+    lean: TBRAdjacencyChallenge.scalar_gaps
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 4.1 (strictness)
+    lean: TBRAdjacencyChallenge.scalar_off_strict
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Theorem 4.2
+    lean: TBRAdjacencyChallenge.diagonal_exposure
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 4.3
+    lean: TBRAdjacencyChallenge.four_moment_independence
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 4.4
+    lean: TBRAdjacencyChallenge.flat_parallelogram
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 4.5
+    lean: TBRAdjacencyChallenge.parallelogram_tie
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 5.1 (nonnegativity)
+    lean: TBRAdjacencyChallenge.rootProfile_nonneg
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 5.1 (support)
+    lean: TBRAdjacencyChallenge.rootProfile_pos_iff
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 5.1 (normalization)
+    lean: TBRAdjacencyChallenge.rootProfile_sum
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 5.1 (positive coordinate)
+    lean: TBRAdjacencyChallenge.exists_positive_profile
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Lemma 5.2
+    lean: TBRAdjacencyChallenge.reroot_profile_formula
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Theorem 5.3
+    lean: TBRAdjacencyChallenge.reroot_profile_strict
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Corollary 5.4 (literal spine)
+    lean: TBRAdjacencyChallenge.reroot_profiles_differ
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Theorem 6.1
+    lean: TBRAdjacencyChallenge.tbr_adjacency_from_spr
+    module: TBRAdjacency.Solution
+    status: proved
+  - source: Theorem 6.2
+    lean: TBRAdjacencyChallenge.rooted_tbr_adjacency
+    module: TBRAdjacency.Solution
+    status: proved
+  conditional_inputs:
+  - published split-face certificate
+  - published marked-component SPR certificates
+  - rank-one identity for the graph-to-block encoding
+  - literal nonempty disjoint rerooting spines
+  - occurrence of the original and resulting trees
+  not_formalized:
+  - general unrooted phylogenetic graph datatype
+  - path-isomorphism bridge from ordinary TBR to the two rooted spines
+  - published SPR and split proofs
+  - convex-hull edge equivalence for ExposedEdge
+acknowledgements: Lean 4, Mathlib, the original problem authors, and the reference repository layout fischer2025-perfect.3-fixing-taxon-extremum.

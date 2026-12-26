@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Exact small multilocus coalescent quantities and a strict spatial Markov gap}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Simonsen and Churchill asked for exact calculations beyond two
+sampled sequences and two loci. We give finite systems for the
+joint tree heights and first-resolution probabilities under their
+constant-population coalescent. With two sequences and three loci,
+the exact probability that all three heights coincide is strictly
+larger than the probability in the first-order spatial Markov
+model built from exact adjacent two-locus laws whenever both
+interval recombination rates are positive. A bivariate polynomial
+certificate proves the inequality over the full parameter domain.
+We also give a rational three-locus product moment for equal
+rates and the exact two-locus height covariance for three samples.
+\end{abstract}
+
+\section{Finite locus ancestry}
+
+Fix \(n\ge2\) sampled sequences and \(m\ge2\) ordered loci
+in a single constant-size, randomly mating population. Time
+is in the original units of \(2N\) generations and the
+adjacent recombination rates are \(R_j=2Nr_j\).
+Two ancestral lineages merge at rate one per unordered
+pair, even when they carry disjoint material. A lineage
+carrying a nonempty set of loci \(S\) splits at boundary
+\(j\) at rate \(R_j\) if both sides contain a locus of \(S\).
+The ancestors carry the subsets on the two respective sides.
+This is the lineage-type model of Simonsen and Churchill's
+Section~5.1 \cite[pp.~54--55]{sc}. The paper's exact \(n=m=2\)
+case gives the diagonal mass and a covariance
+\cite[eqs.~(3) and (52)]{sc}; their discussion asks
+for exact calculations for other small \(n,m\)
+\cite[pp.~57--58]{sc}.
+
+Represent a state by a multiset of nonempty subsets of the
+loci. The initial state has \(n\) copies of the full locus
+set. The count of ancestors at locus \(i\) never increases.
+Let \(T_i\) be the first time that count becomes one.
+After each merger, delete all coordinates that have reached
+one, and remove any lineages that become empty. Within this
+representation the empty multiset is absorbing.
+
+\begin{lemma}[Projection and deletion]\label{project}
+For a fixed subset of loci, retaining that subset and dropping
+empty lineages gives the ancestry process on the subset.
+Between two surviving loci the recombination rate is the sum
+of the original rates between them. Deleting a resolved locus
+at its resolution time preserves the joint law of all heights.
+\end{lemma}
+\begin{proof}
+For a fixed retained subset, events that change the projected
+state are mergers of two nonempty projected lineages and
+splits with a projected locus on each side. Every unordered
+visible pair has one corresponding unordered pair before
+projection with rate one. Every visible split at an original
+boundary arises at the same rate in the full process. When
+several boundaries produce the same visible split their
+rates add. Mergers involving an invisible lineage and
+splits losing one side to projection leave the state unchanged.
+The resulting rates into each different projected state
+depend only on the projected state. This proves the finite
+generator criterion for strong lumpability. Once a locus
+reaches one its remaining time-to-resolution reward is zero.
+Applying the same projection at each such stopping time
+preserves all subsequent heights and leaves every previous
+height fixed.
+\end{proof}
+
+The state space is finite because each locus has at most
+\(n\) lineages and every lineage carries some unresolved
+locus. From every nonempty compact state, a finite sequence
+of mergers with no intervening split leads to absorption.
+All such mergers have positive rate. With finite fixed
+rates and finitely many states, some positive probability
+of reaching absorption within a common bounded time holds
+uniformly over starting states. Repeating this bound gives
+an exponential tail for absorption. In particular, all
+height moments exist.
+
+\section{Exact transforms, moments, and first resolution}
+
+Let \(Q\) be the transient subgenerator of the compact
+chain, including exits in the diagonal, and put \(A=-Q\).
+Write \(e\) for the row vector selecting the initial state
+and \(b=A\mathbf 1\) for the absorption rates. Let \(D_i\)
+be diagonal with a one where locus \(i\) is unresolved.
+The remaining height at \(i\) is the integrated reward
+with rate \(D_i\). A transform with arguments \(z_i\ge0\)
+and the vectors \(m_\alpha\) of mixed moments satisfy
+\begin{align}
+  \mathbb E\exp(-\textstyle\sum_i z_iT_i)
+    &=e\left(A+\textstyle\sum_i z_iD_i\right)^{-1}b,\\
+  m_0&=\mathbf 1,\\
+  A m_\alpha&=\textstyle\sum_{i:\alpha_i>0}
+       \alpha_i D_i m_{\alpha-e_i}\quad (|\alpha|>0).
+  \label{moment}
+\end{align}
+Conditioning on the first exponential holding time
+gives the transform system. Differentiating it at zero,
+or taking mixed moments in the first-step equation,
+gives \eqref{moment}. Transience gives invertibility
+of \(A\); adding nonnegative killing rates preserves
+transience. The initial moment is \(e m_\alpha\).
+
+Lohse, Harrison and Barton's equation (17) gives a linked-locus
+generating-function recursion on labelled ancestry
+\cite[Recombination Between Linked Loci]{lohse}. Hobolth, Siri-J\'egousse
+and Bladt give the multivariate reward transform, the exact two-locus
+height law for general sample size, and an explicit four-sample example
+\cite[Sections~2 and~4]{phase}. Jones and Wakeley enumerate the
+two-sample three-locus chain with mutation and gene conversion and
+distinguish simultaneous absorption \cite[Section~2 and Figure~3]{jw}.
+With mutation and gene conversion omitted, their state 35 is the
+simultaneous three-locus merger. Their evaluations are numerical.
+Bisschop describes a graph traversal for evaluation of genealogical
+transforms and discusses the cost of linked loci
+\cite[Introduction and Methods]{bisschop}.
+Here the rewards use unlabelled ancestry and keep only height
+information.
+
+For a nonempty locus set \(U\), let \(b_U\) be the
+exit rate vector for the event that exactly \(U\)
+resolves on the first resolution. Let \(A_*\) be the
+negative subgenerator killed at \emph{any} resolution,
+with initial selector \(e_*\). Then
+\[
+       \Pr(\text{first resolution set}=U)
+          = e_* A_*^{-1} b_U.                       \tag{4}
+\]
+Indeed \(b_U\) marks the absorbing transitions of
+this stopped chain. Times of distinct events are
+almost surely different, so a tie among all the
+heights means that the first resolution set is all
+loci. The executable enumerates each possible merger
+and boundary split, summing rates into each resulting
+multiset. For \((n,m)=(2,3)\) there are 28 compact
+transient states, of which 16 are live before any
+resolution. Equal adjacent rates permit grouping the
+16 states into 12 states by reflecting the locus order.
+For \((n,m)=(3,2)\) there are 17 compact transient states.
+
+\section{Why the spatial Markov model misses mass}
+
+Fix two sampled sequences and three loci with interval rates
+\(a,b\). Write \(q(a,b)=\Pr(T_1=T_2=T_3)\) for the
+true process. Let \(q_{\mathrm M}(a,b)\) denote the
+same probability in the distribution that uses the exact
+adjacent pair marginals and makes the two outside heights
+conditionally independent given the central height. This
+is the natural spatial Markov approximation of Hobolth
+and Jensen \cite[Theorem 1 and the finite-locus construction]{hj}.
+Wilton, Carmi and Hobolth discuss the non-Markovian spatial
+dependence already present in the true process
+\cite[Background and Discussion]{wilton}.
+
+For a single pair with rate \(a\), let \(A_a=-Q_{*,a}\)
+be its three-state before-resolution matrix, \(e_a\)
+its initial selector, and \(u_a\) the simultaneous
+resolution exit vector. The pair's diagonal has time
+density \(f_a(t)=e_a\exp(-t A_a)u_a\).
+Since the marginal middle height has density \(e^{-t}\),
+the conditional mass that its neighbor has the same height
+is \(e^t f_a(t)\) for almost every \(t>0\). Multiplying the
+two conditional masses and integrating gives
+\[
+  q_{\mathrm M}(a,b)
+   =\int_0^\infty e^t f_a(t)f_b(t)\,dt
+   =(e_a\otimes e_b)
+       (A_a\oplus A_b-I)^{-1}(u_a\otimes u_b).        \tag{5}
+\]
+Every row of the two-locus killed generator has killing
+rate at least one, because that is the merger rate of
+the two ancestors at either chosen locus. With the identity subtracted from the Kronecker sum,
+its negative is a transient subgenerator that kills at
+rate at least one from every transient state.
+This also justifies the matrix integral in (5).
+
+\begin{theorem}[Strict diagonal deficit]\label{deficit}
+For any \(a,b\ge0\), \(q(a,b)\ge q_{\mathrm M}(a,b)\).
+Equality holds exactly when \(ab=0\).
+\end{theorem}
+\begin{proof}
+The matrices in (4) and (5) have affine entries in \(a,b\)
+and constant right-hand sides for the simultaneous event.
+The included coefficient file writes \(q=P/Q\) and
+\(q_{\mathrm M}=U/V\) with integer polynomials. The two
+denominators have positive coefficients on their support
+and positive constants. Multiplication gives
+\[
+            P V-U Q = ab\,W(a,b),
+\]
+where \(W\) has 176 nonzero terms, every coefficient
+positive and the least nonzero coefficient equal to 108.
+The checker verifies this coefficientwise. Thus the
+difference has the claimed sign, once the two rational
+identities are established.
+
+The polynomial solution vectors give a direct certificate.
+For each system $A x=u$, write its candidate solution as $w/d$
+with polynomial vector $w$ and positive scalar polynomial $d$.
+The coefficient identities $A w=d u$ are verified exactly.
+Each evaluated matrix has nonpositive off-diagonal entries and
+positive row sums. If $A v=0$ with $v\ne0$, choose a coordinate
+of maximal absolute value and change the sign of $v$ if necessary
+so that this entry is positive. Its row then gives
+$(Av)_i\ge v_i \sum_j A_{ij}>0$, a contradiction. Thus $w/d$
+is the unique solution and its initial entry gives $P/Q$ or $U/V$.
+
+The reference check also certifies the formulas through Cramer's rule.
+Its determinant degree bounds give total degree at most $31$ for
+the cross-multiplied joint residual and at most $17$ for the
+spatial Markov residual. A polynomial of degree $d$ that vanishes
+on integer inputs $a,b\ge0$ with $a+b\le d$ is zero. The points
+with $a=0$ first imply that $a$ divides the polynomial. After division
+by $a$ and translation in $a$, induction handles degree $d-1$.
+\end{proof}
+
+The comparison uses the true adjacent pair distributions in
+both models. In particular, matching those two bivariate laws
+does not recover this three-way atom. At \(a=b=1\),
+the exact probability is \(16496325/68339656\) and
+the spatial Markov value is \(2507/10416\).
+
+\section{Other explicit small-case moments}
+
+For two samples and three loci with \(R_1=R_2=r\),
+the mixed moment \(\mathbb E[T_1T_2T_3]\) is given
+by the 28-state instance of \eqref{moment}. The
+rational function is \(2P_3(r)/((2r^2+13r+9)(8r^2+26r+9)D_3(r))\).
+The coefficient vectors of \(P_3,D_3\) are in the
+checker. This gives \(6\) at \(r=0\), and
+\(12633862515/5877210416\) at \(r=1\).
+
+For three samples at two loci with rate \(r\)
+the two marginal means are both \(4/3\) by the
+ordinary three-sample coalescent. The covariance is
+\[
+ \frac{2(6r^6+305r^5+5892r^4+53977r^3+
+               237210r^2+464400r+303750)}
+ {9(r+9)(2r+5)(2r^2+13r+9)(2r^3+37r^2+161r+150)}.
+\]
+It equals \(10/9\) at \(r=0\), \(2537/6300\) at \(r=1\),
+and tends to zero as \(r\) grows. These formulas use
+no topology labels. Every application of \eqref{moment}
+uses the same affine matrix, so by Cramer's rule the
+numerator and denominator degree are bounded by
+the state count times the moment order. The checker
+certifies the univariate rational identities by exact
+evaluation at enough distinct integers. The exact replay compares the compact and full lineage chains,
+checks the projections to adjacent and nonadjacent pairs, and
+recovers the published two-locus formulas.
+
+The calculation is exact for fixed finite samples and
+the stated constant population model. Larger state
+spaces still make the finite linear systems costly.
+The calculation concerns heights and their first resolution sets.
+
+\begin{thebibliography}{9}
+\bibitem{sc} K. L. Simonsen and G. A. Churchill.
+A Markov chain model of coalescence with recombination.
+\emph{Theoretical Population Biology} 52 (1997), 43--59.
+\href{https://doi.org/10.1006/tpbi.1997.1307}{DOI}.
+\bibitem{jw} D. Jones and J. Wakeley.
+Recombination, gene conversion, and identity-by-descent at three loci.
+\emph{Theoretical Population Biology} 73 (2008), 264--276.
+\href{https://doi.org/10.1016/j.tpb.2007.10.006}{DOI}.
+\bibitem{lohse} K. Lohse, R. J. Harrison, and N. H. Barton.
+A general method for calculating likelihoods under the coalescent process.
+\emph{Genetics} 189 (2011), 977--987.
+\href{https://doi.org/10.1534/genetics.111.129569}{DOI}.
+\bibitem{phase} A. Hobolth, A. Siri-J\'egousse, and M. Bladt.
+Phase-type distributions in population genetics.
+\emph{Theoretical Population Biology} 127 (2019), 16--32.
+\href{https://doi.org/10.1016/j.tpb.2019.02.001}{DOI}.
+\bibitem{hj} A. Hobolth and J. L. Jensen.
+Markovian approximation to the finite loci coalescent with
+recombination along multiple sequences.
+\emph{Theoretical Population Biology} 98 (2014), 48--58.
+\href{https://doi.org/10.1016/j.tpb.2014.01.002}{DOI}.
+\bibitem{bisschop} G. Bisschop.
+Graph-based algorithms for Laplace transformed coalescence time distributions.
+\emph{PLoS Computational Biology} 18 (2022), e1010532.
+\href{https://doi.org/10.1371/journal.pcbi.1010532}{DOI}.
+\bibitem{wilton} P. R. Wilton, S. Carmi, and A. Hobolth.
+The SMC$'$ is a highly accurate approximation to the ancestral recombination graph.
+\emph{Genetics} 200 (2015), 343--355.
+\href{https://doi.org/10.1534/genetics.114.173898}{DOI}.
+\end{thebibliography}
+\end{document}

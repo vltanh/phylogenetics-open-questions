@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\tr}[3]{#1#2\mid #3}
+\title{Packing local conflicts for native quartet optimization}
+\author{Draft for catalogue questions \texttt{morgado2010.2} and \texttt{morgado2010.1}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+An inconsistent triple of quartet reports forces a unit of loss.
+A disjoint packing permits that cost to be removed before a single
+MaxSMT call while preserving every optimal tree. The same cuts work
+with bounded integer ranks or with Boolean rooted triples.
+A subset recursion independently scores complete tables. On a
+seeded synthetic suite at the sizes and noise levels studied by
+Morgado and Marques-Silva, the packed rank formulation finishes
+more instances within a common deadline than the direct rank
+formulation in the same solver. Larger examples admit independently
+checkable optimality certificates.
+\end{abstract}
+
+\section{Objective and baseline}\label{sec:base}
+On each four-element subset of $n\ge4$ labels a report picks one
+split, written $ab\mid cd$. A tree agrees if it has an edge separating
+$a,b$ from $c,d$. Seek an unrooted binary tree maximizing agreement.
+Resolving extra vertices preserves existing splits. Write $q_i$ for
+the agreement indicator of report $i$ and $N=\binom n4$.
+The native unit-weight objective of \cite[Eq.~(24)]{m} is
+\[
+   L=\sum_i\ind{q_i\ne1}=N-\sum_i q_i.
+\]
+Minimizers of this soft cost are precisely the score maximizers.
+The solver interface of \cite{z} takes all soft clauses in a common
+objective group alongside the hard constraints.
+
+The rank baseline follows \cite[Eqs.~(18) to (20)]{m}. Set symmetric
+integer $m_{ij}\in[1,\lceil n/2\rceil]$ for different leaves,
+$m_{ii}=0$. For each triple of distinct leaves require that the two
+largest entries agree and strictly exceed the third. Use an integer
+if-then-else indicator for
+\[
+ (m_{ac}>m_{ab}\land m_{bd}>m_{ab})
+ \ \lor\ (m_{ac}>m_{cd}\land m_{bd}>m_{cd}).
+ \tag{1}
+\]
+To realize any tree, subdivide a central edge of a longest path of
+length $D$ and root there. Each leaf has depth at most
+$\lceil(D+1)/2\rceil$ for an odd diameter and $D/2+1$ for an even
+diameter. Indeed, the off-path distance at position $i$ is at most
+$\min(i,D-i)$ by maximality. For even $D$ take either edge incident
+to the midpoint on that path. A binary tree has $n-2$ internal vertices,
+so $D\le n-1$ and the depth bound is at most $\lceil n/2\rceil$.
+Give a pair the height of its lowest common ancestor, measured by
+longest downward distance to a leaf. The constraints follow from
+binarity. The converse and (1) follow from Section~\ref{sec:trees}.
+
+\section{A Boolean model with an outgroup}\label{sec:trees}
+Remove leaf 0 and root at its former neighbour. On the remaining set
+$X$ let $R(a,b,c)$ mean there is a cluster containing $a,b$ and
+excluding $c$. Write a rooted hierarchy as a laminar family containing
+$X$ and all singletons, resolving each triple of distinct labels.
+Nested inclusion gives its tree. If a vertex had three maximal children,
+representatives of these would violate resolution. Every non-singleton
+has at least two maximal children since they cover it. Conversely the
+clusters of any rooted binary tree have these properties.
+
+\begin{theorem}\label{thm:table}
+For each unordered triple choose exactly one close pair. Write its
+selection symmetrically in that pair. Impose, for distinct $a,b,c,d$,
+\[
+ R(a,b,c)\Longrightarrow R(a,d,c)\lor R(a,b,d). \tag{2}
+\]
+This represents exactly rooted binary hierarchies in the sense of
+their displayed triples. A quartet $0b\mid cd$ tests $R(c,d,b)$.
+For a quartet off the outgroup the test is
+\[
+ (R(a,b,c)\land R(a,b,d))\lor(R(c,d,a)\land R(c,d,b)). \tag{3}
+\]
+\end{theorem}
+\begin{proof}
+Given a witnessing cluster, inspect membership of $d$ to get (2).
+Laminarity forbids a competing close pair. Conversely extend the
+table by $R(a,a,c)$ for $a\ne c$ and make other repeated cases false.
+Then (2) holds for repeated arguments as well. Form
+$B(a,b)=\{x:\neg R(a,b,x)\}$ and include the full set.
+These clusters contain their endpoints and $B(a,a)=\{a\}$.
+
+If $u,v\in B(a,b)$, then $B(u,v)\subseteq B(a,b)$.
+Indeed for $w\notin B(a,b)$, (2) gives $R(a,u,w)$ and $R(a,v,w)$.
+Applying (2) at $u$ and at $v$, failure of $R(u,v,w)$ would force
+both $R(u,a,v)$ and $R(v,a,u)$, impossible.
+If two clusters meet at $x$ but have respective private elements
+$u,v$, this inclusion gives both $R(x,u,v)$ and $R(x,v,u)$.
+Thus the family is laminar. A witness to $R(a,b,c)$ is $B(a,b)$
+itself, and the inclusion proves the reverse implication for every
+cluster. Any two witnesses on the same pair are nested, so their
+smaller member excludes both outside labels. This proves (3).
+Attaching 0 above the root puts it outside every such cluster,
+giving the remaining test.
+\end{proof}
+
+For the rank model apply the same reasoning to \emph{all} labels,
+taking $R(a,b,c)$ to mean $m_{ab}<m_{ac}$.
+In that case $m_{ac}=m_{bc}$ by the triple constraint, giving
+symmetry. Comparing $m_{ad}$ with $m_{ac}$ proves (2), and the
+far-distance equality turns (3) into (1). Suppress the degree-two
+root to recover the unrooted tree. Cluster cardinalities also recover
+the ordering within a row of the Boolean table since
+$R(a,b,c)$ iff $|B(a,b)|<|B(a,c)|$ by nesting and endpoint membership.
+This last observation needs no rank bound. The Boolean model uses
+$3\binom{n-1}{3}$ triple variables and $O(n^4)$ hard clauses
+before packing.
+
+\section{Conflict cuts and shifted cost}\label{sec:pack}
+On distinct $a,b,c,d,x$ any displayed $ab\mid cd$ forces at least
+one of $ab\mid cx$ and $ax\mid cd$. Inspect the side of its edge
+containing $x$. If the input reports $ab\mid cd$ and chooses a competing
+resolution on each of these other scopes, the three reports form
+a conflict. For example, $ab\mid cd$, $ac\mid bx$ and $ad\mid xc$
+cannot all hold. Enumerate both orientations within each pair and
+every outside label, deduplicate by sorted report indices, and add
+the clause forbidding joint agreement for every such conflict.
+
+\begin{theorem}\label{thm:shift}
+Suppose $k$ conflicts share no report indices. Replace the soft tests in
+each packed triple by the unit tests that at least one and at least two
+of them hold. Leave unpacked soft tests alone. For every feasible model
+the new cost $V$ satisfies $L=k+V$. All optimal ties are preserved.
+A tree of loss $k$ certifies optimality without a solver lower bound.
+\end{theorem}
+\begin{proof}
+A competing quartet cannot be displayed simultaneously, since the two
+edge splits cross. The cuts are therefore valid. If $s\in\{0,1,2\}$
+reports in a packed triple hold, the loss changes from $3-s$ to $2-s$.
+Sum over disjoint blocks. Nonnegativity gives the certificate.
+\end{proof}
+
+Let $a\le b\le d$ be the incidence degrees of the reports of a conflict.
+Scan conflicts in increasing lexicographic order of
+$(a+b-d,a+b,\text{indices})$, accepting when disjoint from those taken.
+This favors a frequently implicated report paired with inexpensive
+partners. The proof applies to any such packing. The scan with sorting
+costs $O(n^5\log n)$ time and $O(n^5)$ space with constant-time indexing.
+A single Z3 Optimize call handles the residual objective, including
+when the greedy bound is strict. For nonnegative integral weights the
+same theorem applies to expanded copies of each report with separate
+indices. The experiments use one report per scope.
+
+\section{An independent subset computation}\label{sec:subset}
+Root opposite 0. For a subtree on $S\subseteq X$ count a report if
+one of its pairs lies in a cluster excluding the opposite pair and
+at least one opposite label is in $S$. At the full root this is
+exactly the agreement test, since at most one label is 0.
+For disjoint nonempty children $A,B$, call the report local if a pair
+lies in one child, neither opposite label belongs to that child and
+at least one belongs to the sibling.
+
+\begin{lemma}\label{lem:local}
+A report counted at $S=A\cup B$ is counted in a child or is local,
+with these alternatives mutually exclusive.
+\end{lemma}
+\begin{proof}
+The entire set $S$ cannot witness a score at $S$, so a witnessing
+cluster belongs to a child. If that child contains an opposite label,
+it already scores. Otherwise the whole child can witness the local
+condition. The converse follows by including child clusters.
+A child score requires at least three labels there. This excludes
+both a sibling score and a local score. Local witnesses on both sides
+of the same split earn just one unit.
+\end{proof}
+
+With $g(A,B)$ the number of local reports, maximize
+$F(A)+F(B)+g(A,B)$ over proper bipartitions of $S$ from singleton
+values zero. The lemma and arbitrary gluing prove this recursion by
+induction. To evaluate $g$, let $D_x(A)$ count reports with a pair in
+$A$ and opposite pair $\{x,y\}$ satisfying $y\notin A$, for $x\notin A$.
+Let $E_{xy}(B)$ count reports with designated pair $\{x,y\}$ and
+the opposite pair in $B$. Then
+\[
+ g(A,B)=\sum_{x\in B} D_x(A)+\sum_{x\in A} D_x(B)
+       -3\sum_{\{x,y\}\subseteq A} E_{xy}(B).
+\]
+A local report contributes once for a single opposite label in the
+sibling, and four times before correction when the pairs fill opposite
+children. All other contributions vanish. Precompute tables by subset
+sums. For $D_x$ put $+1$ on the stated inside pair and $-1$ on its
+union with $y$ if $y\ne0$, skipping inside pairs containing 0.
+The time is $O(n^2 3^{n-1})$ and space $O(n^2 2^{n-1})$ in word
+operations including the tables. The checker targets $4\le n\le15$.
+
+\section{Matched experiment}\label{sec:results}
+Following the synthetic design in \cite[Sec.~6.1]{m} and the generation
+description in \cite[Sec.~5.6]{zielke}, repeatedly join two uniformly
+chosen current subtrees without replacement. Suppress the final root.
+Shuffle lexicographically indexed scopes and change the first
+$\lfloor Np/100+1/2\rfloor$ reports, choosing uniformly between the
+other resolutions. At $n=10$ use $p=1,5,10,15,20,25,30$, and at
+$n=15$ use $p=1,5,10$. Use seeds 0 through 9, resetting Python's
+generator at each rate. Rates share trees and nested perturbations.
+The optimizer receives only $n$ and the resulting digits.
+
+Use Python 3.14.10, \texttt{z3-solver} 5.5.0.0, Linux on an AMD
+Ryzen 9 9955HX3D, pinning the suite to logical CPU 7. Shuffle
+instance and method pairs with seed 821. Each call runs in a fresh
+process with default solver strategies. Charge wall time from parsing
+the digits through encoding, conflict handling where applicable, solving,
+objective checks and witness extraction. Exclude imports, data
+generation and independent checking. Give the solver the milliseconds
+remaining under five seconds after construction. Censor calls without
+a timely certified model. Count only a satisfiable optimization result
+with matching objective bounds and model score. The checker rebuilds
+each hierarchy, reads the induced table by split restriction and
+compares losses with the separate subset computation. Each entry in
+the time column is a median with censored observations assigned five
+seconds. Timings are descriptive and host dependent.
+
+\begin{center}
+\begin{tabular}{rlrrr}
+$n$ & model & finished & time (s) & tight pack \\
+\hline
+10 & rank & 20/70 & 5.0000 & n/a \\
+10 & rank with packing & 70/70 & 0.3530 & 49/70 \\
+10 & anchor & 70/70 & 0.0651 & n/a \\
+10 & anchor with packing & 70/70 & 0.0844 & 49/70 \\
+15 & rank & 0/30 & 5.0000 & n/a \\
+15 & rank with packing & 30/30 & 1.0510 & 30/30 \\
+15 & anchor & 30/30 & 0.2576 & n/a \\
+15 & anchor with packing & 30/30 & 0.3408 & 30/30
+\end{tabular}
+\end{center}
+The packaged run of 14 December 2026 records all methods at every
+rate. The direct ranks complete at 1 and 5 percent on ten leaves only.
+Holding the rank encoding fixed, the combined conflict cuts and soft
+rewrite improve deadline attainment. The experiment does not separate
+the effects of those interventions. Plain anchored triples have the
+best overall median at either size. At ten leaves and 30 percent noise
+the anchored median falls from 0.2335 to 0.0899 seconds with packing.
+All completed losses agree with the subset computation. A tight pack
+means the tree loss equals the number of disjoint conflicts.
+Some optima improve on the generating tree. For example at ten leaves,
+seed 0 and 25 percent, the loss is 52 for 53 altered reports.
+
+For a separate size test use anchored packing at seed 0, a 30-second
+budget and logical CPU 12. The following entries give both the tree
+loss and the independently checked packing bound.
+\begin{center}
+\begin{tabular}{rrrr}
+$n$ & 1 percent & 5 percent & 10 percent \\
+\hline
+20 & 48 & 242 & 485 \\
+24 & 106 & 531 & 1063 \\
+28 & 205 & 1024 & 2048
+\end{tabular}
+\end{center}
+The checker reconstructs the hierarchy from the stored triple table
+and checks laminarity and full binary size. For each packed block it
+also enumerates all trees on the five labels to exclude simultaneous
+agreement. Thus these instances are solved exactly even without
+accepting the optimizer's bound.
+
+These are generated instances. The tests give no runtime comparison
+with historical solver binaries or the original files, no result on
+the real-data collection, and no general speed guarantee. Prior
+split-based MaxSAT work \cite[Chap.~5]{zielke} also reports benefits
+from redundant constraints. The benchmark addresses integration
+inside one optimizer.
+
+\section{Verification boundary}
+The Lean development proves the hierarchy representation and readback,
+the rank and anchored quartet tests, saturation conflicts, objective
+identities, preservation of minimizers, the lower-bound certificate
+and the local scoring and incidence identities for the subset recursion.
+The graph interpretation of hierarchies, central-edge rank bound,
+dynamic program induction, complexity analysis and implementation
+are given here. The experiments and execution of the external solver
+are separate from kernel verification.
+
+\begin{thebibliography}{9}
+\bibitem{m} A. Morgado and J. Marques-Silva.
+Combinatorial optimization solutions for the maximum quartet consistency problem.
+\emph{Fundamenta Informaticae} 102 (2010), 363--389.
+\href{https://doi.org/10.3233/FI-2010-311}{doi:10.3233/FI-2010-311}.
+\bibitem{z} N. Bj{\o}rner, A.-D. Phan and L. Fleckenstein.
+$\nu$Z, an optimizing SMT solver. \emph{TACAS} (2015), 194--199.
+\href{https://doi.org/10.1007/978-3-662-46681-0_14}{doi:10.1007/978-3-662-46681-0\_14}.
+\bibitem{zielke} C. Zielke. \emph{Engineering SAT Applications}.
+Doctoral thesis, University of T\"ubingen, 2015.
+\href{https://publikationen.uni-tuebingen.de/xmlui/handle/10900/67174}{University archive}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "All multistate likelihood maximizers from two deletion forests"
+  description: >-
+    Complete optimizer classification for catalogue question tuffley1997.1.
+    For independent edge cuts and uniform component states on a finite graph, let k
+    be the minimum observed-component count of a compatible cut. The maximum is
+    r^(-k); q is optimizing iff its forced-cut forest is compatible and its forced-
+    and possible-cut forests both have k observed components. The full Lean build,
+    61-declaration axiom audit, Comparator and both NanoDa/Lean kernel checks passed.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C05", "62F10"]
+sources:
+  - title: "All multistate likelihood maximizers from two deletion forests"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/4f7195f66edad4350d4e2f6944bff25f8cbd0a1f/tuffley1997.1-multistate-likelihood-maximizers"
+    relationship: other
+    note: "Accompanying docs/paper.pdf; all new numbered claims are Lean-verified; see docs/verification.md for evidence."
+  - title: "Links between maximum likelihood and maximum parsimony under a simple model of site substitution"
+    authors: ["C. Tuffley", "Mike Steel"]
+    id: "doi:10.1007/BF02459467"
+    type: article
+    location: "Bulletin of Mathematical Biology 59 (1997), 581-607"
+    relationship: background
+    note: "Question and Section 7, p. 606 location taken from catalogue; original full text inaccessible."
+    author_endorsement: not-contacted
+  - title: "Phylogenetic mixtures and linear invariants for equal input models"
+    authors: ["Marta Casanellas", "Mike Steel"]
+    id: "doi:10.1007/s00285-016-1055-8"
+    type: article
+    location: "Journal of Mathematical Biology 74 (2017), 1107-1138"
+    relationship: background
+    note: "Section 2.3 and Proposition 2 establish the random-cluster representation, adopted as the formal model. Whole-tree Markov equivalence is cited background, not a Lean axiom or a new formalized claim."
+    author_endorsement: not-contacted
+  - title: "Revisiting an equivalence between maximum parsimony and maximum likelihood methods in phylogenetics"
+    authors: ["Mareike Fischer", "Bhalchandra Thatte"]
+    id: "doi:10.1007/s11538-009-9446-2"
+    type: article
+    location: "Bulletin of Mathematical Biology 72 (2010), 208-220"
+    relationship: background
+    note: "Theorem 3.1 recalls the known Tuffley-Steel maximum and records the full parameter range."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Proofs of every numbered new claim: Theorem 1 (maximum, attainment, equality
+    and global criterion), Lemmas 2-4 (component probability, monotonicity and
+    Bernoulli support), Proposition 5 (optimal cuts and intervals), plus the local
+    symmetric kernel identity. Actual graph quotients and colour sums are defined.
+    Published global model equivalence and parsimony interpretation are background.
+    Kernel compilation, the 61-declaration axiom audit, Comparator, NanoDa and Lean
+    default-kernel verification passed in CI run 46270754720, job 141370895002.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agents; one developed the graph argument and package, the coordinator supplied the generic Bernoulli-mixture proof. Local cache failures led to PR CI verification."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Solve longstanding theoretical catalogue questions and supply matching Lean, paper, and Palomar packaging."
+  spend_usd: "not tracked"
+  notes: "AI-generated draft under maintainer direction; no specialist human review. Exact rational checks passed on 2973 instances and 21 continuum points."
+fidelity:
+  divergences: "No divergence in new numbered claims: the Lean statements and proof arguments match the paper. The formal definition is the explicit cluster law. Published global Markov equivalence and the parsimony identity are stated background boundaries."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Producer compared source and manuscript; the full build, 61-declaration axiom audit, Comparator and both kernel checks passed. Novelty and interpretation require specialist review."
+alignment:
+  namespace: "MultistateLikelihoodChallenge"
+  statements:
+    - source: "Theorem 1: upper bound"
+      lean: "MultistateLikelihoodChallenge.likelihood_le_maximum"
+      module: "MultistateLikelihood.Solution"
+      status: proved
+      note: "Comparator matched the standalone statement; NanoDa and Lean kernels accepted the solution."
+    - source: "Theorem 1: equality criterion"
+      lean: "MultistateLikelihoodChallenge.likelihood_eq_maximum_iff"
+      module: "MultistateLikelihood.Solution"
+      status: proved
+      note: "Comparator matched the standalone statement; NanoDa and Lean kernels accepted the solution."
+    - source: "Theorem 1: attainment"
+      lean: "MultistateLikelihoodChallenge.maximumLikelihood_attained"
+      module: "MultistateLikelihood.Solution"
+      status: proved
+      note: "Comparator matched the standalone statement; NanoDa and Lean kernels accepted the solution."
+    - source: "Theorem 1: global optimizer criterion"
+      lean: "MultistateLikelihoodChallenge.global_maximizer_iff"
+      module: "MultistateLikelihood.Solution"
+      status: proved
+      note: "Comparator matched the standalone statement; NanoDa and Lean kernels accepted the solution."
+acknowledgements: "Lean 4, Mathlib, and the published random-cluster representation of Casanellas and Steel."

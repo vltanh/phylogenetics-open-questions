@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bits}{\{0,1\}}
+\title{Distinct-row lower bounds for directed perfect phylogeny}
+\author{The-Anh Vu-Le}
+\date{Draft, 29 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Gusfield's 1991 linear-time algorithm for directed binary perfect phylogeny is
+accompanied by an entry-query lower bound whose adversarial matrices have many
+identical rows. He asked whether a matching lower bound survives when every
+object has a distinct character vector. For every $n\geq3$ and $m\geq n-1$, we
+give an explicit compatible $n$-row, $m$-column matrix with distinct rows and a
+set of $m(n-2)-1$ entries that every positive certificate and every correct
+deterministic decision tree must inspect. Changing any one of those entries
+preserves the distinct-row promise and destroys compatibility. The same
+construction gives an expected lower bound of
+$(1-2\varepsilon)[m(n-2)-1]$ for randomized decision trees with a finite
+uniform seed space and error at most $\varepsilon$ on each promised input.
+The dimensional qualification is necessary: distinct-row compatibility
+implies $n\leq m+1$, so beyond that range the promise problem has a constant
+answer. All stated combinatorial and query bounds are formalized in Lean 4.
+\end{abstract}
+
+\section{The question and the model}
+
+The directed binary perfect-phylogeny problem describes characters that arise
+once from an all-zero ancestral state and are never lost. Its input is a binary
+matrix $M$ with one row per object and one column per character. For a column
+$c$, write $A_c=\{i:M_{ic}=1\}$. We use the standard characterization of
+compatibility: for every two columns $c,d$,
+\begin{equation}\label{eq:laminar}
+ A_c\subseteq A_d,\qquad A_d\subseteq A_c,\qquad\text{or}\qquad A_c\cap A_d=\varnothing.
+\end{equation}
+The equivalence of this laminarity condition with the existence of a directed
+perfect phylogeny is classical; see Gusfield's Lemma~1\cite{gusfield} and
+Jansson's account\cite{jansson}. The paper and the Lean development take
+\eqref{eq:laminar} as the definition of compatibility. We do not formalize
+that previously known equivalence with graph-theoretic tree realizations.
+
+Gusfield\cite{gusfield} gave an $O(nm)$ algorithm and an adversary that can
+force examination of all matrix entries. At the end of Section~1.3, he asks
+whether an $\Omega(nm)$ lower bound holds when the objects have distinct
+character sets. His adversary does not establish that promise version.
+The distinction matters: rejecting repeated rows in an adversary is not
+enough unless its alternative inputs also satisfy the promise.
+
+Agarwala, Fern\'andez-Baca and Slutzki\cite{agarwala} subsequently gave faster
+algorithms for sparse inputs represented by lists of positive character
+states, as well as online algorithms. These results concern the input
+representation; they do not provide an entry-query algorithm that beats a
+dense-matrix lower bound. Jansson\cite{jansson} presents both the unrestricted
+entry lower bound and the sparse-list improvement. We found no resolution of
+the distinct-row qualification in these sources or in a targeted search of
+later literature. The theorem below directly answers the mathematical
+question, independently of whether the short argument has appeared elsewhere.
+
+An entry query returns one specified bit of $M$. A deterministic algorithm is
+a finite adaptive binary decision tree. We count distinct queried cells; a
+lower bound on this count also bounds the total number of queries. The promise
+is that the row vectors are pairwise distinct. Columns may repeat, as they
+may in the original problem. The result concerns dense entry access and does
+not impose a lower bound on sparse encodings or on word operations that return
+several bits at once.
+
+A positive certificate for a compatible matrix $M$ is a set $S$ of cells such
+that every promised matrix agreeing with $M$ on $S$ is compatible. A randomized
+algorithm in this paper chooses a uniform seed from a finite nonempty set
+$\mathcal S$; each seed specifies a deterministic decision tree. The error
+bound applies separately to every promised input. This is the exact random
+model formalized below.
+
+\begin{theorem}[Distinct-row query lower bound]\label{thm:main}
+For every $n\geq3$ and $m\geq n-1$, there is a compatible binary matrix $M$
+with $n$ pairwise distinct rows and $m$ columns such that, with
+$s=m(n-2)-1$:
+\begin{enumerate}
+\item every positive certificate for $M$ has at least $s$ cells;
+\item every deterministic decision tree correct on all distinct-row inputs
+queries at least $s$ distinct cells on $M$;
+\item if a randomized decision tree with $r$ seeds makes at most $b$ errors
+on each promised input, and $Q$ is the sum over seeds of its distinct-query
+counts on $M$, then $rs\leq Q+2bs$.
+\end{enumerate}
+In particular, expected query cost is at least $(1-2b/r)s$, and at least $s/3$
+when $3b\leq r$.
+\end{theorem}
+
+The matrix is given explicitly in Section~\ref{sec:construction}. This is a
+uniform result over the entire nontrivial parameter range, with no fixed
+number of objects or characters.
+
+\begin{corollary}[Uniform constants]\label{cor:uniform}
+In the range of Theorem~\ref{thm:main}, $nm\leq6s$. The deterministic lower
+bound is therefore at least $nm/6$, and the expected lower bound at error
+at most $1/3$ is at least $nm/18$.
+\end{corollary}
+\begin{proof}
+Write $n=k+3$ and $m=k+2+e$, with $k,e\geq0$. Then
+$s+1=m(k+1)$. Since $m\geq2$ and $km\geq0$,
+\[
+ 6s-nm=5km+3m-6\geq0.
+\]
+Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+Combining this lower bound with the established $O(nm)$
+algorithm\cite{gusfield} gives the optimal order of growth in this regime.
+The lower bound approaches the full matrix size as $n$ grows. We do not claim
+the exact optimal number of queries.
+
+\section{Why a dimensional qualification is necessary}
+
+\begin{proposition}[The trivial regimes]\label{prop:dimension}
+Every compatible matrix with distinct rows satisfies $n\leq m+1$.
+Every binary matrix on at most two rows is compatible. Thus the distinct-row
+promise problem can be answered without queries when $n>m+1$ or $n\leq2$.
+\end{proposition}
+\begin{proof}
+For a nonzero row $i$, choose a smallest column support $A_c$ containing $i$,
+where smallest means minimum cardinality. If another column support $A_d$
+contains $i$, laminarity gives $A_c\subseteq A_d$ or $A_d\subseteq A_c$;
+disjointness is impossible. In the second case minimality implies equality.
+Consequently $A_c\subseteq A_d$ in every case.
+
+If two rows choose the same support $A_c$, each has a one in precisely the
+same columns: any support containing either row contains $A_c$ and hence
+contains both. Distinct rows therefore choose distinct columns. At most one
+row is all zero. Mapping nonzero rows to their chosen columns and the zero
+row, if present, to one additional symbol gives an injection into $m+1$
+objects.
+
+For the second assertion, two supports that are neither nested nor disjoint
+would have witnesses in $A_c\cap A_d$, $A_c\setminus A_d$, and
+$A_d\setminus A_c$. These are three different rows. They cannot exist on at
+most two rows.
+\end{proof}
+
+The first assertion explains why an unqualified lower bound for all $n,m$
+would be false under the distinct-row promise. Theorem~\ref{thm:main} covers
+every remaining parameter pair.
+
+\section{The staircase and its sensitive cells}\label{sec:construction}
+
+Number rows $0,\ldots,n-1$. Include one column of each support
+\[
+ C_j=\{0,\ldots,j\},\qquad 0\leq j\leq n-2,
+\]
+and let each of the remaining $m-n+1$ columns be a copy of $C_0$.
+Write $t(c)$ for the index of the prefix in column $c$; thus
+$M_{ic}=1$ exactly when $i\leq t(c)$.
+
+\begin{lemma}[Compatible, distinct rows]\label{lem:base}
+The staircase matrix is compatible and its rows are pairwise distinct.
+\end{lemma}
+\begin{proof}
+All column supports are nested. For rows $a<b$, column $C_a$ exists and has
+value one on $a$ and zero on $b$.
+\end{proof}
+
+Call a cell $(i,c)$ critical if, writing $t=t(c)$, either
+\begin{equation}\label{eq:critical}
+ (t\geq2\text{ and }i<t),\qquad\text{or}\qquad i>t+1.
+\end{equation}
+For example, with $n=5$ and $m=4$, changing the boxed entry gives
+\[
+ M=\begin{pmatrix}1&1&1&1\\0&1&1&1\\0&0&1&1\\0&0&0&1\\0&0&0&0\end{pmatrix},
+ \qquad
+ M'=\begin{pmatrix}1&1&\boxed{0}&1\\0&1&1&1\\0&0&1&1\\0&0&0&1\\0&0&0&0\end{pmatrix}.
+\]
+Rows $0,1,2$ exhibit the three forbidden pairs $10,11,01$ in columns
+$C_1,C_2$, and the five rows remain distinct.
+
+\begin{lemma}[Promise-preserving changes]\label{lem:flip}
+Changing a critical cell gives an incompatible matrix with distinct rows.
+\end{lemma}
+\begin{proof}
+First suppose $t\geq2$ and $i<t$. The changed support is
+$C_t\setminus\{i\}$. Compare it with the unchanged column $C_{t-1}$.
+Their respective differences contain $t$ and $i$, and their intersection
+contains a member of $\{0,1\}$ different from $i$. The three sets are
+nonempty, so the supports are not laminar.
+
+Now suppose $i>t+1$. The column $C_{t+1}$ exists since
+$t+1\leq n-2$. Compare it with the changed support $C_t\cup\{i\}$.
+Their intersection contains $0$ and their respective differences contain
+$t+1$ and $i$. Again laminarity fails.
+
+It remains to check the promise. The changed row $i$ is neither $t$ nor
+$t+1$. Take any two rows $a<b$. If column $C_a$ is not the changed column,
+it still separates them. If it is the changed column, then $a=t$ and row
+$a$ is unchanged. If row $b$ is also unchanged, that column still separates
+the pair. Otherwise $b=i>t+1$, and the unchanged column $C_{t+1}$ separates
+them. This proves pairwise distinctness after every critical change.
+\end{proof}
+
+\begin{lemma}[The number of critical cells]\label{lem:count}
+There are $s=m(n-2)-1$ critical cells.
+\end{lemma}
+\begin{proof}
+For each column $C_t$, all rows except $t,t+1$ are critical, with just one
+additional exception: row $0$ is not critical when $t=1$.
+Exactly one column has $t=1$; the added columns all have $t=0$.
+Thus every column contributes $n-2$ cells, except that one contributes
+$n-3$.
+\end{proof}
+
+\section{Certificates, adaptive queries, and randomization}
+
+The query arguments apply to arbitrary promise problems with the same
+one-cell-change property. We give them explicitly so that adaptivity and
+randomness are accounted for.
+
+\begin{lemma}[Certificates and deterministic trees]\label{lem:query}
+Let $M$ be a compatible matrix with distinct rows. Suppose $A$ is a set of
+cells such that changing any one cell of $A$ produces an incompatible matrix
+whose rows are still distinct.
+Every positive certificate for $M$ contains $A$. Every correct deterministic
+decision tree queries every cell of $A$ on $M$.
+\end{lemma}
+\begin{proof}
+If a certificate omits $p\in A$, the matrix obtained by changing $p$ agrees
+with it and is a promised no-input, a contradiction.
+For a decision tree, the cells inspected on a fixed input form a certificate:
+agreement on those cells forces the same sequence of query answers and the
+same terminal answer. This last statement follows by induction on the
+decision tree, with no restriction on how its next query is chosen.
+\end{proof}
+
+\begin{lemma}[Finite-seed randomized trees]\label{lem:random}
+In the setting of Lemma~\ref{lem:query}, suppose a family of $r$ deterministic
+trees makes at most $b$ errors on each promised input. Let $Q$ be the sum of
+its distinct-query counts on $M$. Then
+\[
+ r|A|\leq Q+2b|A|.
+\]
+\end{lemma}
+\begin{proof}
+Fix a cell $p\in A$ and couple runs on $M$ and on its one-cell change by
+using the same seed. If that seed's tree does not query $p$ on $M$, its
+answers on the two inputs coincide. At least one answer is then wrong.
+There are at most $b$ wrong-answer seeds for each input. Thus among the $r$
+seeds, at least $r-2b$ query $p$ on $M$.
+
+Count pairs consisting of a seed and a queried cell of $A$. Summing by cell
+gives at least $(r-2b)|A|$ pairs when $r\geq2b$; equivalently, without any
+restriction on $b$, $r|A|$ is at most this pair count plus $2b|A|$.
+Summing by seed gives at most $Q$ pairs. This is the claimed inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the staircase matrix of Lemma~\ref{lem:base} and the critical cells of
+\eqref{eq:critical}. Lemmas~\ref{lem:flip} and \ref{lem:count} supply the
+promise-preserving one-cell changes and their number. Apply
+Lemmas~\ref{lem:query} and \ref{lem:random}. Divide the randomized inequality
+by $r>0$ for the expectation statement. If $3b\leq r$, the same inequality
+gives $rs\leq3Q$.
+\end{proof}
+
+\section{Formalization and reproducibility}
+
+The Lean development uses Lean and Mathlib \texttt{v4.37.0-rc1}. To avoid
+subtraction in index types, it writes $n=k+3$ and $m=k+2+e$, with arbitrary
+natural numbers $k,e$. Rows have type \texttt{Fin (k+3)} and columns have
+type \texttt{Fin (k+2) $\oplus$ Fin e}; this simply separates the initial
+prefix columns from their additional copies. There is no bound on either
+parameter.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.61\linewidth}@{}}
+\toprule
+Paper statement & Lean declaration(s), in namespace \texttt{DistinctPhylogeny} \\
+\midrule
+Theorem~\ref{thm:main}(1) & \texttt{certificate\_lower\_bound} \\
+Theorem~\ref{thm:main}(2) & \texttt{deterministic\_lower\_bound} \\
+Theorem~\ref{thm:main}(3) & \texttt{randomized\_lower\_bound},\newline \texttt{randomized\_one\_third\_lower\_bound} \\
+Corollary~\ref{cor:uniform} & \texttt{criticalCells\_sixth},\newline \texttt{deterministic\_uniform\_lower\_bound},\newline \texttt{randomized\_uniform\_lower\_bound} \\
+Proposition~\ref{prop:dimension} & \texttt{distinct\_compatible\_dimension},\newline \texttt{too\_many\_rows\_incompatible},\newline \texttt{at\_most\_two\_rows\_compatible} \\
+Lemma~\ref{lem:base} & \texttt{staircase\_compatible}, \texttt{staircase\_distinct} \\
+Lemma~\ref{lem:flip} & \texttt{critical\_flip\_distinct}, \texttt{critical\_flip\_incompatible} \\
+Lemma~\ref{lem:count} & \texttt{criticalCells\_count} \\
+Lemma~\ref{lem:query} & \texttt{sensitive\_subset\_certificate}, \texttt{sensitive\_query\_bound} \\
+Lemma~\ref{lem:random} & \texttt{randomized\_sensitive\_bound} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal randomized statement uses counts of errors and queries; the
+expectation notation is their quotient by the positive number of seeds.
+The proofs use only Lean's standard logical axioms. The Palomar Challenge
+copies the public definitions and states the main theorems independently of
+the proof modules. Its matching Solution has no omitted proofs. The project
+includes an axiom audit and a check that the copied definitions agree.
+
+The independent script \texttt{checks/verify.py} checks the construction for
+$3\leq n\leq14$ and $n-1\leq m\leq n+6$, including every critical one-cell
+change in that range. These checks are supplementary; the Lean proofs cover
+all parameters. The current result resolves the distinct-row lower-bound
+question in the entry-query model. It leaves the exact decision-tree
+complexity and variants with different access models to separate study.
+
+\paragraph{Authorship and review.}
+The-Anh Vu-Le directed the project. OpenAI Codex generated the argument,
+formalization and draft. The proof statements are subject to mathematical
+review; kernel checking verifies the formal statements and their proofs.
+No external author endorsement is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{gusfield}
+D.~Gusfield.
+Efficient algorithms for inferring evolutionary trees.
+\emph{Networks} 21(1), 19--28, 1991.
+\href{https://doi.org/10.1002/net.3230210104}{doi:10.1002/net.3230210104}.
+Author manuscript:
+\url{https://csiflabs.cs.ucdavis.edu/~gusfield/nperfect.pdf}.
+
+\bibitem{agarwala}
+R.~Agarwala, D.~Fern\'andez-Baca and G.~Slutzki.
+Fast algorithms for inferring evolutionary trees.
+\emph{Journal of Computational Biology} 2(3), 397--407, 1995.
+\href{https://doi.org/10.1089/cmb.1995.2.397}{doi:10.1089/cmb.1995.2.397}.
+
+\bibitem{jansson}
+J.~Jansson.
+Directed Perfect Phylogeny (Binary Characters).
+In M.-Y.~Kao (ed.), \emph{Encyclopedia of Algorithms},
+246--248, Springer, 2008.
+\url{https://dflund.se/~jj/Publications/Encyclopedia_Algs2008__pp_246-248.pdf}.
+\end{thebibliography}
+\end{document}

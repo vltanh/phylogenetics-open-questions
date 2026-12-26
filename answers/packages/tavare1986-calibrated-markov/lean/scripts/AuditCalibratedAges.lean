@@ -1,0 +1,16 @@
+module
+
+import CalibratedAges.Solution
+
+#print axioms CalibratedAgesChallenge.determinant_exponential
+#print axioms CalibratedAgesChallenge.pair_determinant
+#print axioms CalibratedAgesChallenge.pair_marginals
+#print axioms CalibratedAgesChallenge.distance_margin_ratio
+#print axioms CalibratedAgesChallenge.clock_distance_formula
+#print axioms CalibratedAgesChallenge.mean_equal_distance
+#print axioms CalibratedAgesChallenge.calibrated_clock_age
+#print axioms CalibratedAgesChallenge.common_exit_distance
+#print axioms CalibratedAgesChallenge.directional_log_distance
+#print axioms CalibratedAgesChallenge.cell_log_distance
+#print axioms CalibratedAgesChallenge.date_ratio_derivative
+#print axioms CalibratedAgesChallenge.calibrated_clock_tendsto

@@ -1,0 +1,21 @@
+import FixedTimeCophylogeny.Semantics
+
+#print axioms FixedTimeCophylogeny.reachability_is_closure
+#print axioms FixedTimeCophylogeny.host_binary
+#print axioms FixedTimeCophylogeny.host_reticulation_count
+#print axioms FixedTimeCophylogeny.fork_table
+#print axioms FixedTimeCophylogeny.association_map_bijection
+#print axioms FixedTimeCophylogeny.parasite_node_count
+#print axioms FixedTimeCophylogeny.admissible_time_bound
+#print axioms FixedTimeCophylogeny.parasite_arcs_increase
+#print axioms FixedTimeCophylogeny.root_reaches_every_node
+#print axioms FixedTimeCophylogeny.feasible_all_arcs_stay
+#print axioms FixedTimeCophylogeny.parents_spec
+#print axioms FixedTimeCophylogeny.children_spec
+#print axioms FixedTimeCophylogeny.parents_nodup
+#print axioms FixedTimeCophylogeny.children_nodup
+#print axioms FixedTimeCophylogeny.parasite_binary_degrees
+#print axioms FixedTimeCophylogeny.parasite_reticulation_count
+#print axioms FixedTimeCophylogeny.event_semantics_specialization
+#print axioms FixedTimeCophylogeny.source_feasibility_iff_coloring
+#print axioms FixedTimeCophylogeny.source_association_map_bijection

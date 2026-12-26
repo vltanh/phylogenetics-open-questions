@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Complementary hulls for jointly rooting gene and species trees"
+  description: >-
+    An unbounded binary-tree formalization of the complementary Steiner-hull
+    formula for minimum lineage counts, simultaneous attainment for actual
+    species clades, the joint gene/species-root optimum, local species-root
+    score updates, and sparse-segment union and amortized merge accounting.
+    This is partial progress on gorecki2012-deep.1: a companion audited
+    O(n log n) Python implementation is supplied, but the requested linear-time
+    extension and the complete implementation refinement are not established.
+  authors:
+    - "Research draft prepared with AI assistance"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Repository maintainer; attribution pending review"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["05C05", "68R10", "92D15"]
+
+sources:
+  - title: "Complementary hulls for jointly rooting gene and species trees"
+    authors: ["Research draft prepared with AI assistance"]
+    type: original-proof
+    location: "docs/paper.pdf in gorecki2012-deep.1-unrooted-reconciliation"
+    relationship: other
+    note: "The seven numbered statements and their proofs are the scope of this formalization."
+  - title: "Deep Coalescence Reconciliation with Unrooted Gene Trees: Linear Time Algorithms"
+    authors: ["Paweł Górecki", "Oliver Eulenstein"]
+    id: "doi:10.1007/978-3-642-32241-9_45"
+    type: article
+    location: "LNCS 7434 (2012), 531-542"
+    relationship: background
+    note: "Section 4 asks for the extension to an unrooted species tree. The linear-time question remains open here."
+    author_endorsement: not-contacted
+  - title: "Algorithms for MDC-Based Multi-Locus Phylogeny Inference: Beyond Rooted Binary Gene Trees on Single Alleles"
+    authors: ["Yun Yu", "Tandy Warnow", "Luay Nakhleh"]
+    id: "doi:10.1089/cmb.2011.0174"
+    type: article
+    location: "Journal of Computational Biology 18 (2011), 1543-1559"
+    relationship: background
+    note: >-
+      The rooted-clade lineage-count objective and known simultaneous-attainment
+      result are background. The latter is reproved in the library from root
+      rotations, rather than assumed as an external axiom or cost-matrix premise.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All seven numbered theorems of docs/paper.tex: the minimum-cover hull identity,
+    literal rooted-species reconciliation hull minimum, joint optimum by
+    species-root hull scores, exact local root update, sparse-segment union,
+    merge potential, and total merge-call bound. Binary-tree rootings are literal
+    recursive edge rotations preserving leaf multisets. The joint theorem
+    assumes distinct species labels and equal gene/species taxon sets; gene
+    labels may repeat. The complete Python program, distance oracle, cyclic-tour
+    hull identity, and global O(n log n) implementation refinement are excluded.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "ChatGPT multi-agent workspace"
+      tool_setup: >-
+        One delegated research agent audited primary literature, derived the hull
+        reduction, implemented exact independent enumeration and the sparse-merge
+        prototype, wrote the Lean proof and draft paper, and prepared this package.
+        The parent agent coordinates repository CI and review.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared local executor and repository CI"
+      prompting_notes: >-
+        Continue with other unclaimed ILS questions, favor older tractable
+        practical algorithms or characterizations, and supply a paper, matching
+        checked Lean proof, Palomar package, and pull request.
+  spend_usd: "not tracked"
+  notes: >-
+    Local Lean compilation passed all proof modules and Solution. The audit
+    checked 442 library declarations with only the standard axioms propext,
+    Classical.choice, and Quot.sound. Challenge contains deliberate comparator
+    placeholders and is isolated from proof imports. No human proof review,
+    original-author endorsement, Palomar submission, or acceptance is claimed.
+
+fidelity:
+  divergences: >-
+    The seven numbered paper theorems and their proof arguments are represented
+    directly. The paper takes the established clade-cover extra-lineage objective
+    as its definition; equivalence with general coalescent histories is cited
+    background, not a formalized stochastic model. Natural subtraction is
+    truncated outside the complete-data domain. The separate implementation
+    note and its Python algorithm are explicitly outside full Lean verification.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    The authoring agent checked alignment of the paper and formal statements.
+    No human mathematical review is claimed. Independent comparator and Nanoda
+    verification are configured; consult the actual repository CI run for status.
+
+alignment:
+  namespace: "UnrootedMDCChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "UnrootedMDCChallenge.minimum_cover_hull"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "Literal gene-root minimum equals the complementary Steiner-hull identity."
+    - source: "Theorem 2"
+      lean: "UnrootedMDCChallenge.literal_reconciliation_hull_minimum"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "Actual species clades attain their hull-score lower bounds simultaneously."
+    - source: "Theorem 3"
+      lean: "UnrootedMDCChallenge.joint_optimum_by_hull_scores"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "Minimizing species-root hull scores attains the joint optimum over both rootings."
+    - source: "Theorem 4"
+      lean: "UnrootedMDCChallenge.edgeScore_root_rotation"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "Exact local update of the optimal-gene score under a species-root rotation."
+    - source: "Theorem 5"
+      lean: "UnrootedMDCChallenge.merge_contains"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "Sparse segment merge is pointwise Boolean union."
+    - source: "Theorem 6"
+      lean: "UnrootedMDCChallenge.merge_amortized"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "Each merge satisfies an exact node-potential work bound."
+    - source: "Theorem 7"
+      lean: "UnrootedMDCChallenge.singleton_build_bound"
+      module: "UnrootedMDC.Solution"
+      status: proved
+      note: "At most 2n(h+1)+n-1 merge calls for a binary merge schedule of n height-h singleton inputs."
+
+acknowledgements: "Lean 4 and Mathlib; cited source authors for the prior reconciliation framework."

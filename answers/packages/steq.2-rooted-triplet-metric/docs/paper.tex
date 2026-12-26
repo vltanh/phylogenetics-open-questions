@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A two-anchor rooted-triplet distance for STEQ}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A two-pass extension of STEQ uses rooted gene-tree triplets
+with quadratic pair counting and working memory. For a pair of
+taxa, the maximum rooted-triplet support over third taxa gives an
+ultrametric under the multispecies coalescent. Two opposite-root
+anchors suffice to realize the maximum for all pairs and can be
+chosen from anchored comparisons. The ultrametric determines the
+rooted topology and every internal branch length in coalescent units.
+A finite-sample bound allows incomplete taxon coverage independent
+of the locus topology. Explicit finite examples show why averaging the ordinary
+per-gene triplet separation distances can give a wrong rooted tree
+or quartet split.
+\end{abstract}
+
+\section{Triplet distances and prior results}
+Saha et al.~\cite[Section~5]{steq} propose extending STEQ to
+triplet-based distances. Their Section~2.1 defines quartet distance
+by counting induced unrooted quartets separating a pair, then
+averages across loci containing that pair. Its matrix construction
+avoids tabulating every quartet. Section~4.4 gives expected
+$O(kn^2\log n)$ work for reasonably balanced gene trees and
+$O(kn^3)$ work in the worst case, for $k$ loci and $n$ taxa.
+The triplet extension retains the distance-matrix workflow and
+uses rooted gene trees and probability supports.
+
+A distance extension using all modal rooted triples already exists.
+Rhodes~\cite[Theorem~1, Remark~13 and Section~7 after Algorithm~2]{rhodes}
+defines the rooted-triple distance as twice the number of triples
+separating the pair plus two. The Rooted Triple Distance Consensus
+method obtains the separating triples by selecting the most frequent
+rooted restriction on each three-taxon set. Its consistency follows from
+the rooted triple probabilities and their most-probable topology under
+the coalescent~\cite[Theorem~3]{degnan}. Yourdkhani and
+Rhodes~\cite[Theorem~3.1 and Remark~5.4]{weighted} give a weighted
+version using coalescent triple edge lengths and a rescaling.
+The published algorithms tabulate every taxon triple.
+Sayyari and Mirarab~\cite{anchor} use pairs of anchors and a
+maximum construction for unrooted quartet distances. Our rooted
+construction uses a single witness per evaluated triple and
+chooses two anchors that together capture all required distances.
+
+\section{Population metric from two witnesses}
+Let $S$ be a rooted binary species tree on $X$, $|X|=n\ge3$.
+Sample one lineage per species at an independent locus under
+the standard multispecies coalescent. Branch lengths are in
+coalescent units. Assume positive finite internal edge lengths.
+For an internal node $v$, let $h(v)$ be its distance from the
+species root in coalescent units. For distinct leaves $x,y$ set
+$h_{xy}=h(\operatorname{MRCA}_S(x,y))$.
+Write $p(xy\mid z)$ for the probability that the rooted gene
+restriction to $x,y,z$ displays $xy\mid z$.
+
+If the species triple is $xy\mid z$ and its internal edge is of
+length $t=h_{xy}-h_{xz}=h_{xy}-h_{yz}$, then
+\[
+ p(xy\mid z)=1-\tfrac23 e^{-t},\qquad
+ p(xz\mid y)=p(yz\mid x)=\tfrac13e^{-t}.
+\]
+The sister lineages coalesce on the exclusive branch with probability
+$1-e^{-t}$. Conditional on failure, the three lineages at their
+joint ancestor have equal probabilities for the first pair.
+Restriction to three sampled species preserves the coalescent law.
+The formula also shows that a topology discordant with the species
+triple never has probability exceeding $1/3$.
+
+\begin{theorem}\label{thm:metric}
+Let $A=\{a,b\}$ contain one leaf on each side of the root.
+Define $D(x,x)=0$ and, for distinct leaves,
+\[
+ D(x,y)=\frac32\left[1-
+     \max\left(\{1/3\}\cup
+      \{p(xy\mid z):z\in A\setminus\{x,y\}\}\right)\right].
+\]
+Then $D(x,y)=e^{-h_{xy}}$. The same value results from taking
+the maximum over all $z\in X\setminus\{x,y\}$.
+It is an ultrametric displaying exactly the rooted topology of $S$.
+Once the topology is recovered, the difference of the logarithms
+of the parent and child heights of $D$ gives each internal edge
+length of $S$.
+\end{theorem}
+\begin{proof}
+If $\operatorname{MRCA}_S(x,y)$ is the root, $xy$ is not a
+species cherry on any triple with a third leaf. Every candidate
+witness has probability at most $1/3$, and the baseline gives
+$D(x,y)=1$. This includes the pair of anchors.
+If $x$ and $y$ are on the same root side, the anchor on the
+opposite side makes their species triplet edge exactly of length
+$h_{xy}$. No other witness can give a longer internal edge on
+the triplet because its common ancestor with the pair is at
+depth at least zero. The concordant probability is increasing
+in that edge length, and all discordant probabilities are at
+most $1/3$. This proves the equality and the two-witness claim.
+
+Put a height $e^{-h(v)}$ at each internal node and zero at leaves.
+Heights increase strictly up each internal branch. The resulting
+ultrametric has the claimed topology. If $u$ is the parent of
+an internal node $v$, the original coalescent length is
+$h(v)-h(u)=\log(e^{-h(u)})-\log(e^{-h(v)})$.
+The population distance does not specify the original pendant
+coalescent lengths.
+\end{proof}
+
+\begin{proposition}\label{prop:witness}
+A first anchor $a$ and $n-2$ rooted-triplet comparisons suffice to
+choose a second anchor on the opposite side of the root.
+\end{proposition}
+\begin{proof}
+Begin with any other leaf $x$. Compare it to the next leaf $y$
+using $p(ax\mid y)$ and $p(ay\mid x)$.
+If the former is larger, $h_{ax}>h_{ay}$ and $y$ is farther from
+$a$. Retain $y$. If the latter is larger, retain $x$. If they
+are equal, both depths coincide and either is a valid survivor.
+The assertions follow from the three-taxon formula, including
+the case that $xy\mid a$ is the true triplet. By induction the
+survivor minimizes depth from $a$ over the leaves compared so
+far. The minimum over all other taxa is zero.
+\end{proof}
+
+\section{Streaming computation and recovery probability}
+Run one streaming pass over the loci to count rooted triples
+containing an arbitrary fixed $a$. In each rooted gene tree,
+look at the path from $a$ to the root. For each other leaf
+record the ancestor at which its path joins this path and the
+off-path child it used. These records are obtained in linear
+time by traversing each off-path subtree once. For a pair
+$x,y$, if $x$ joins lower than $y$, the triple is $ax\mid y$.
+If $y$ joins lower than $x$, it is $ay\mid x$. If both use
+the same off-path child, it is $xy\mid a$. Equal attachment
+nodes with different off-path children give an unresolved triple.
+The observations update one fixed-size histogram per pair.
+When the anchor or a pair member is missing, that locus supplies
+no observation for the pair.
+
+Use the first-pass histograms in Proposition~\ref{prop:witness}.
+In a second pass collect $xy\mid b$ frequencies for the chosen
+$b$. Only the same-child case is now needed for the numerator;
+the denominator still counts all loci containing the triple.
+Apply the two-witness formula to the empirical frequencies,
+with the baseline for an unobserved witness. For ordinary rooted phylogenetic trees, which have $O(n)$ vertices,
+the passes cost $O(kn^2)$ arithmetic operations and store $O(n^2)$
+counters, each of which takes $O(\log(k+1))$ bits for $k$ loci.
+The prototype runs weighted average linkage (UPGMA) using a heap in
+$O(n^2\log n)$ additional arithmetic operations, storing $O(n^2)$
+distance values. Exact rational distance values can require more
+bits than the input counters. The gene tree input can be streamed
+twice without retaining the loci.
+
+\begin{theorem}\label{thm:sampling}
+Let $\rho>0$ be a common lower bound on the probability of retaining
+each three-taxon subset. Suppose the deletion pattern is independent
+of the gene-tree topology and the locus and deletion-pattern pairs
+are independent and identically distributed across loci. The taxa
+within one deletion pattern may have dependent or unequal retention. Let $f>0$ be the minimum
+species internal edge length, $g=1-e^{-f}$, and let
+\[
+ \gamma=\min_{v\text{ internal},\,v\ne \mathrm{root}}
+      \left(e^{-h(\operatorname{parent}(v))}-e^{-h(v)}\right)>0.
+\]
+For $0<\varepsilon<\min(g/2,\gamma/3)$, with failure probability
+at most
+\[
+ \binom n3\left[e^{-k\rho/8}+6e^{-k\rho\varepsilon^2}\right],
+\]
+the empirical anchored method followed by UPGMA recovers the
+rooted topology. The internal lengths obtained from the log
+ratios are consistent on the recovered topology.
+\end{theorem}
+\begin{proof}
+For any observed triple the conditional distribution of the
+displayed rooted gene topology is unchanged by deletion.
+A binomial lower tail gives probability at most $e^{-k\rho/8}$
+of fewer than $k\rho/2$ observations of that triple. Conditional
+on at least that many observations, a two-sided Hoeffding
+bound for each of its three frequencies gives a combined
+error probability at most $6e^{-k\rho\varepsilon^2}$.
+The union bound ensures that all frequency errors are at most
+$\varepsilon$. Using all triples in this probability bound
+also covers the data-dependent choice of the second anchor;
+the implementation does not count all these triples.
+
+On a true resolved species triple, the positive probability gap
+between the dominant and either recessive orientation is at
+least $g$. The survivor comparisons pick the correct order on
+different depths, since $2\varepsilon<g$. When the two depths
+coincide, either order is valid. Thus the second anchor is on
+the opposite root side. Taking maxima with the baseline is
+1-Lipschitz in the maximum norm, so the empirical distances
+differ from $D$ by at most $3\varepsilon/2$.
+
+At any step where the existing UPGMA clusters are species
+clades, the true distance between two disjoint clusters is
+constant across all cross-pairs. If merging two clusters would
+give a set which is not a clade, then at least one child side
+of their common ancestor still contains two or more active
+clusters. A pair of those clusters has true distance smaller
+by at least $\gamma$. Their average-linkage empirical
+distances each differ from the true value by at most
+$3\varepsilon/2$, so the smaller pair remains smaller.
+The algorithm always chooses a valid sibling merge.
+The result follows by induction.
+
+As $k$ grows the same uniform bound gives convergence of
+the estimated distances. The true heights are positive.
+On the correct topology the average-linkage merge distances
+converge to those heights, and the log ratios converge to
+the internal lengths. A zero estimate at finite sample size
+can be floored at any positive sequence converging to zero
+before computing a log.
+\end{proof}
+
+\section{Direct averaging can fail at finite branch lengths}
+For a rooted gene tree on all $n$ taxa, half the rooted-triple
+metrization of~\cite{rhodes} has pair distance one plus the count
+of third taxa for which the rooted triple separates the pair.
+Write $s_{xy}=\sum_{z\ne x,y}p(xy\mid z)$. Its population
+average is $n-1-s_{xy}$. Allman, Degnan and
+Rhodes~\cite[pp.~52--53]{star} give a five-taxon limiting
+counterexample for the equivalent descendant-count
+metrization and discuss finite perturbations. Rhodes~\cite[Remark~17]{rhodes}
+also explains why direct averaging of these rooted-triple
+distances lacks consistency.
+
+For an explicit four-taxon rooted example take $(((a,b):x,c):y,d)$
+with $e^{-x}=1/4$ and $e^{-y}=7/8$.
+The first UPGMA merge is $ab$, with $s_{ab}=27/16$.
+The next merge is $cd$: $s_{cd}=7/12$ exceeds both
+$s_{ac}=s_{bc}=1/2$ and $s_{ad}=s_{bd}=35/96$.
+The inferred tree therefore pairs $c$ and $d$ at a cherry
+absent from the original. Three taxa have only one third
+witness per pair and their most frequent triplet is correct,
+so this example has the smallest possible number of taxa for
+this kind of rooted UPGMA error.
+
+For an explicit unrooted quartet error in the
+Allman--Degnan--Rhodes caterpillar, use
+$((((a,b):x,c):y,d):z,e)$ with $A=e^{-x}=1/16$,
+$B=e^{-y}=15/16$, and $C=e^{-z}=1/16$.
+On $a,c,d,e$ the species quartet is $ac\mid de$, whereas
+the largest support sum is $s_{ae}+s_{cd}$.
+Direct substitution of the rooted triple probabilities gives
+\[
+\begin{split}
+ 3(s_{ae}+s_{cd}-s_{ac}-s_{de})&=-3-A+ABC+3BC+4B-4C>0,\\
+ 3(s_{ae}+s_{cd}-s_{ad}-s_{ce})&=B(1-A)(1-C)>0.
+\end{split}
+\]
+Thus the averaged separation distances prefer $ae\mid cd$
+by the minimum pair-sum rule. Both examples use strictly
+positive finite coalescent lengths and complete sampling.
+
+\paragraph{Checks and attribution.}
+The Python code verifies exact rational population formulas
+and the counterexamples against direct triple enumeration.
+It compares anchored tallies to a separate LCA implementation
+on incomplete and multifurcating synthetic gene inputs.
+A seeded simulation of the coalescent on six taxa with
+independent deletion recovers the correct rooted tree.
+Lean checks the population distance formula, witness comparison,
+ultrametric properties, anchor tournament, frequency perturbation
+and logarithmic height identity under the abstract coalescent triplet formulas.
+The authors cited above supply the underlying coalescent and
+published distance methods. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{steq}
+Prottoy Saha, Anik Saha, Mrinmoy Saha Roddur, Sagor Sikdar,
+Nayeem Hasan Anik, Rezwana Reaz, and Md. Shamsuzzoha Bayzid.
+STEQ: A statistically consistent quartet distance based species tree estimation method.
+bioRxiv, March 2026.
+\href{https://doi.org/10.64898/2026.02.27.708511}{source DOI}.
+\bibitem{rhodes} John A. Rhodes. Topological metrizations of trees,
+and new quartet methods of tree inference.
+\emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 17(6) (2020), 2107--2118.
+\href{https://doi.org/10.1109/TCBB.2019.2917204}{journal DOI}.
+\bibitem{weighted} Samaneh Yourdkhani and John A. Rhodes.
+Inferring metric trees from weighted quartets via an intertaxon distance.
+\emph{Bulletin of Mathematical Biology} 82 (2020), 97.
+\href{https://doi.org/10.1007/s11538-020-00773-4}{journal DOI}.
+\bibitem{degnan} James H. Degnan, Michael DeGiorgio, David Bryant,
+and Noah A. Rosenberg.
+Properties of consensus methods for inferring species trees from gene trees.
+\emph{Systematic Biology} 58(1) (2009), 35--54.
+\href{https://doi.org/10.1093/sysbio/syp008}{journal DOI}.
+\bibitem{anchor} Erfan Sayyari and Siavash Mirarab.
+Anchoring quartet-based phylogenetic distances and applications to species tree reconstruction.
+\emph{BMC Genomics} 17 (2016), 783.
+\href{https://doi.org/10.1186/s12864-016-3098-z}{journal DOI}.
+\bibitem{star} Elizabeth S. Allman, James H. Degnan, and John A. Rhodes.
+Species tree inference by the STAR method and its generalizations.
+\emph{Journal of Computational Biology} 20(1) (2013), 50--61.
+\href{https://arxiv.org/abs/1204.4413}{author preprint}.
+\end{thebibliography}
+\end{document}

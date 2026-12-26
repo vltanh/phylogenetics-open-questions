@@ -1,0 +1,12 @@
+import CoopInscription.Main
+
+#print axioms CoopInscription.witness_branch
+#print axioms CoopInscription.witness_admissible
+#print axioms CoopInscription.witness_endpoint_order
+#print axioms CoopInscription.witness_metric_positive
+#print axioms CoopInscription.witness_boundary_and_inner
+#print axioms CoopInscription.witness_projection
+#print axioms CoopInscription.witness_distance
+#print axioms CoopInscription.witness_strict_gap
+#print axioms CoopInscription.witness_gap_after_deletion
+#print axioms CoopInscription.replaceable_edges_preserve

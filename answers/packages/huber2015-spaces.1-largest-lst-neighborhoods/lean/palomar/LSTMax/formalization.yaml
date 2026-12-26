@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The largest local-subnetwork-transfer neighborhoods in level-one network space"
+  description: >-
+    For the complete inductive block-tree encoding of unrooted binary level-one
+    networks, prove that the maximum of the published LST neighborhood score on
+    n taxa is 4n - 10 - floor((n + 1)/7), for every n >= 4. Characterize every
+    equality case: all cycles have length four or five, no edge joins cycles,
+    and precisely floor((n + 1)/7) internal vertices lie outside cycles. Give
+    an explicit attaining block for every n, a quantitative stability bound,
+    and the complete three-taxon classification. All structural identities
+    are derived from the grammar. The published graph neighborhood-counting
+    theorem and graph-to-block correspondence are external interpretations,
+    not axioms introduced into the proved formal theorem.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C35", "05C05", "92D15"]
+
+sources:
+  - title: "The largest local-subnetwork-transfer neighborhoods in level-one network space"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/huber2015-spaces.1-largest-lst-neighborhoods"
+    relationship: other
+    note: "The accompanying docs/paper.pdf. Every numbered new block-tree result follows the formal proof."
+  - title: "Spaces of phylogenetic networks from generalized nearest-neighbor interchange operations"
+    authors: ["Katharina T. Huber", "Simone Linz", "Vincent Moulton", "Taoyang Wu"]
+    id: "doi:10.1007/s00285-015-0899-7"
+    type: article
+    location: "Journal of Mathematical Biology 72 (2016), 699-725"
+    relationship: background
+    note: >-
+      Remark 1 asks for the largest LST neighborhoods. Theorem 3 identifies
+      their cardinality with the expression optimized here. That existing
+      counting theorem is cited, not re-formalized. The formal statement
+      defines the score explicitly and proves its full optimization.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All numbered new results of docs/paper.pdf on the inductive block grammar,
+    including the all-n maximum, exact equality characterization, stability,
+    residue refinement, constructive attainment, and n=3 classification.
+    The graph-to-block correspondence and the published LST neighbor-count
+    identity are not formalized. All proof-library and Solution declarations
+    are complete; only the separate Challenge has intentional placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A geometry research agent selected the question, checked the original
+        paper and related primary literature, derived the all-order bound
+        and construction, and wrote the proof, Lean formalization, draft,
+        independent dynamic-programming check, and submission package.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local Linux environment"
+      prompting_notes: "Solve theoretical geometry questions in the phylogenetics catalogue; provide verified Lean and a matching paper."
+  spend_usd: "not tracked"
+  notes: "The proof and manuscript are AI-prepared, have not been checked by a human, and have not been submitted."
+
+fidelity:
+  divergences: >-
+    No divergence in the new block-tree claims or proofs. The published
+    neighbor-count theorem and the graph encoding are explicitly external
+    mathematical dependencies of the graph-level interpretation.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Kernel checked; source, challenge/solution statements, and definitions checked locally. No human or source-author endorsement."
+
+alignment:
+  namespace: "LSTMaxChallenge"
+  statements:
+    - source: "Theorem 1.1: exact maximum, all equality cases, and explicit all-order attainment"
+      lean: "LSTMaxChallenge.maximum_and_characterization"
+      module: "LSTMax.Solution"
+      status: proved
+      note: "Universal statement on the entire block grammar, for every n >= 4."
+    - source: "Theorem 3.2(a): uniform upper bound"
+      lean: "LSTMaxChallenge.score_le_bound"
+      module: "LSTMax.Solution"
+      status: proved
+    - source: "Theorem 3.2(b): exact equality characterization"
+      lean: "LSTMaxChallenge.score_eq_bound_iff"
+      module: "LSTMax.Solution"
+      status: proved
+    - source: "Corollary 3.3: stability of near-maximizers"
+      lean: "LSTMaxChallenge.near_maximal_obstructions"
+      module: "LSTMax.Solution"
+      status: proved
+    - source: "Corollary 3.4: residue identity"
+      lean: "LSTMaxChallenge.extremal_residue"
+      module: "LSTMax.Solution"
+      status: proved
+    - source: "Proposition 4.3(a): complete n=3 classification"
+      lean: "LSTMaxChallenge.three_taxa_iff"
+      module: "LSTMax.Solution"
+      status: proved
+    - source: "Proposition 4.3(b): n=3 maximum"
+      lean: "LSTMaxChallenge.three_taxa_score"
+      module: "LSTMax.Solution"
+      status: proved

@@ -1,0 +1,70 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RF}{\operatorname{RF}}
+\title{Unrooted tree balance from an optimally labelled caterpillar}
+\author{Research draft for Fischer et al., Section 28.2}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}
+Minimizing a weighted split distance to a caterpillar over all taxon labellings takes linear time on an unrooted phylogenetic tree of arbitrary degrees. The unweighted distance equals the leaf count plus the internal vertex count minus twice the diameter. We derive its sharp extrema and multiplicities on binary trees and its exact maximum when degrees are unrestricted.
+\end{abstract}
+Fischer et al.\ [1, p.~374] ask for further study of unrooted tree balance. Fischer and Liebscher [2, Thms.~1--2, Cor.~1] order binary trees by their split sizes and establish caterpillar extremality for increasing split sums. Wang [3, Thms.~1.1--1.2] studies extremal split functions given a degree sequence. To distinguish different arrangements of splits, we use the split distance of Robinson and Foulds [4] after aligning taxa with a binary caterpillar. Question~5 studies a rooted version; here splits have two interchangeable sides and no root is chosen.
+
+Fix $n\ge3$. Trees have $n$ leaves, no vertices of degree two, and all other vertices have degree at least three. Write $I$ for their number and $D$ for the diameter in edges. Each internal edge $e$ gives an unordered bipartition of the leaves with smaller side of size $s_e$. Let $w:\{2,\ldots,\lfloor n/2\rfloor\}\to\mathbb R_{\ge0}$ and $W(T)=\sum_e w(s_e)$. The reference $C_n$ is the binary tree whose internal vertices form a path (including the single internal vertex at $n=3$). Define $B_w(T)$ by minimizing the sum of the weights of the splits in the symmetric difference of the two split sets over all relative labellings. Larger values mean greater distance from the caterpillar.
+\begin{theorem}\label{t:path}
+For paths between leaves of $T$,
+\[
+B_w(T)=W(T)+\sum_{j=2}^{n-2} w(\min(j,n-j))-2\max_{P}\sum_{e\in P\text{ internal}}w(s_e).
+\]
+The value and a minimizing labelling can be found in $O(n)$ operations with constant-time weight evaluation.
+\end{theorem}
+\begin{proof}
+In an ordered caterpillar the internal splits are the prefixes of sizes $2,\ldots,n-2$, considered as unordered bipartitions. Each separates the first and last taxon. Every matched edge of $T$ is therefore on the path between those two leaves. Conversely, take any path between leaves. List the first endpoint, all off-path leaves grouped in order of their attachment vertices along the path, and then the last endpoint. Every internal edge of the path cuts a prefix supported by the reference. Nonnegativity makes the largest common weight exactly the maximum in the formula. Subtracting it twice gives the symmetric difference.
+Root the input temporarily, count leaves on each side of every edge by subtree totals, and set the weights of pendant edges to zero. In postorder retain the two greatest downward lengths from distinct branches at each vertex (missing lengths count as zero). The largest sum of such lengths is the weighted diameter; retained endpoints and a traversal of the off-path components produce the order above. Zero-length paths may be extended to leaves. The degree sum is linear since $I\le n-2$.
+\end{proof}
+\begin{corollary}\label{c:score}
+For $w=1$, $B(T)=n+I-2D$ and on binary trees $B(T)=2(n-1-D)$. For positive weights the only zero shape is $C_n$.
+\end{corollary}
+There are $I-1$ and $n-3$ internal splits, respectively; a longest leaf path uses $D-2$ internal edges. With positive weights, a zero score requires identical split systems, which determine the leaf-labelled tree [4]; equivalently all $n-3$ splits must occur on one path. As an example, take $L$ a leaf, $A=(L,L)$, $E=(L,A)$ and $F=(A,A)$, where brackets join two branches. Add one new leaf above the root of each of
+\[
+ (L,(L,(L,(A,(A,E)))))\qquad\text{and}\qquad (L,(L,(E,(L,F)))) .
+\]
+Both have smaller-side sequence $(2,2,2,2,3,3,4,5)$, while their diameters are $8$ and $7$ and their scores $4$ and $6$. Fischer and Liebscher [2, Example~1 and footnote~2, p.~140] already found two pairs at $n=11$ and showed by enumeration that no collision occurs for $n\le10$. Here the distance separates a colliding pair.
+
+\paragraph{Sharp maxima.}
+For $d=2h$ or $2h+1$, $h\ge1$, let $c_d=2^{h-1}$ and let $q_d$ be 3 or 4 respectively. Write $d_0=\min\{d\ge2:n\le q_dc_d\}$ and $p_d=\max(0,\lceil n/c_d\rceil-q_d)$.
+\begin{theorem}\label{t:ext}
+On binary trees the maximum is $2(n-1-d_0)$, attained precisely at diameter $d_0$. On arbitrary trees the maximum is
+\[
+2n-2-\min_{2\le d\le d_0}(2d+p_d).
+\]
+The maximizing trees are exactly those with diameter $d$ minimizing the displayed cost and total excess degree $p=\sum_{v\ {\rm internal}}(\deg(v)-3)=p_d$. Only $O(\log n)$ candidates need evaluation.
+\end{theorem}
+\begin{proof}
+The degree sum gives $I=n-2-p$. At even diameter $2h$ there is a central vertex; at odd diameter $2h+1$ there is a central edge. With zero excess these have respectively three or four outward arm slots of height at most $h-1$ and so at most $q_dc_d$ leaves. An excess of one at a center endpoint or center vertex creates at most $c_d$ additional leaves; excess further down has no greater effect. Formally, track the potential of the unexplored frontier, giving each slot of remaining height $k$ capacity $2^k$. At an internal vertex its two ordinary children preserve capacity, and each additional child adds at most $c_d$. An early leaf can only decrease capacity. Thus $n\le(q_d+p)c_d$.
+Conversely, for $2\le d\le d_0$, give all $p_d$ excess units to the central vertex, or to one endpoint of the central edge. Keep every arm binary. The attainable leaf counts in an arm of height at most $h-1$ are every integer in $[1,c_d]$ by taking the two child subtrees, or just a leaf. We have $q_d+p_d\le n\le (q_d+p_d)c_d$: the odd case has $n\ge4$ in this range. Thus the construction reaches $n$ with excess $p_d$ and diameter at most $d$. At $d=d_0$ we obtain a binary realization, necessarily of diameter $d_0$. In general a tree of actual diameter $d$ costs $2d+p\ge2d+p_d$. Larger diameters than $d_0$ cost more than the binary realization. A minimizing construction attains the universal lower bound, hence has exactly that diameter and excess. Now use Corollary~\ref{c:score}.
+\end{proof}
+
+\paragraph{Counting and calibrating binary scores.}
+Use $M_2(f)=(f^2+f(z^2))/2$ and $M_3(f)=(f^3+3f f(z^2)+2f(z^3))/6$ on ordinary shape generating functions; on exponential generating functions for distinct leaf labels use $M_j(f)=f^j/j!$. Put $A_{-1}=0$, $A_0=z$, $A_h=z+M_2(A_{h-1})$ and $E_h=A_h-A_{h-1}$. For $h\ge1$ define
+\[
+ U_{2h}=M_3(E_{h-1})+M_2(E_{h-1})A_{h-2},\qquad
+ U_{2h+1}=M_2(E_h).
+\]
+\begin{corollary}\label{c:count}
+The number of binary shapes of score $2(n-1-d)$ is $[z^n]U_d$. For leaf-labelled trees it is $n![z^n]U_d$ using the exponential convention. In particular $U_{d_0}$ counts the maximizers. Normalizing by the shape total or by $(2n-5)!!$ gives the uniform-shape or uniform-labelled distribution, respectively.
+\end{corollary}
+Broutin and Flajolet [5, Eqs.~(65)--(66)] give the ordinary diameter counts. For an even center, two or three arms must attain height $h-1$; for an odd center the two planted halves have height exactly $h$. The same decomposition partitions the distinct labels in the exponential convention. Corollary~\ref{c:score} transfers either distribution directly. Under the uniform-shape law the normalized score deficit $(2(n-1)-B)/(2\sqrt n)=D/\sqrt n$ has the diameter law of [5, Thms.~6--7], including their span-one local estimate for the deficit divided by two. This identification uses uniform unlabelled trees, a different sampling law from uniform labelled trees.
+
+\begin{thebibliography}{9}\small
+\bibitem{F} M. Fischer, L. Herbst, S. Kersting, A. L. K\"uhn and K. Wicke, \emph{Tree Balance Indices}, \href{https://doi.org/10.1007/978-3-031-39800-1_28}{Ch.~28}, 2023.
+\bibitem{FL} M. Fischer and V. Liebscher, \href{https://doi.org/10.7155/jgaa.00553}{On the balance of unrooted trees}, JGAA 25 (2021), 133--150.
+\bibitem{W} H. Wang, \href{https://doi.org/10.1016/j.aam.2018.12.004}{Split sizes and extremal tree shapes}, Adv. Appl. Math. 104 (2019), 135--164.
+\bibitem{RF} D. F. Robinson and L. R. Foulds, \href{https://doi.org/10.1016/0025-5564(81)90043-2}{Comparison of phylogenetic trees}, Math. Biosci. 53 (1981), 131--147.
+\bibitem{BF} N. Broutin and P. Flajolet, \href{https://doi.org/10.1002/rsa.20393}{The distribution of height and diameter in random non-plane binary trees}, Random Structures Algorithms 41 (2012), 215--252.
+\end{thebibliography}
+\end{document}

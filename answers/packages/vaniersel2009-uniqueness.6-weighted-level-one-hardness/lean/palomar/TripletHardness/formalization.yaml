@@ -1,0 +1,186 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: APX-completeness of level-one triplet consistency
+  description: An actual set of nine distinct unweighted triplets per source arc gives exact optimum 8m+OPT_MAS,
+    additive-loss-preserving decoding and L-reduction constants (17,1). This settles the level-one case
+    of the original approximability question. All but two taxa have occurrence at most nine for degree-three
+    sources; the image family has sharp 17/18 threshold under Unique Games.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.CC
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q17
+  - 92D15
+sources:
+- title: APX-completeness of level-one triplet consistency
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: other
+  note: The manuscript accompanies the verified gall-code reduction.
+- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k phylogenetic networks'
+  authors:
+  - Leo van Iersel
+  - Steven Kelk
+  - Matthias Mnich
+  id: doi:10.1142/S0219720009004308
+  type: article
+  location: Journal of Bioinformatics and Computational Biology 7(4), 597-623 (2009)
+  relationship: background
+  note: Section 7 poses the approximability question; Section 6 explicitly considers weighted triplets.
+    Catalogue question vaniersel2009-uniqueness.6.
+  author_endorsement: not-contacted
+- title: On the challenge of reconstructing level-1 phylogenetic networks from triplets and clusters
+  authors:
+  - Philippe Gambette
+  - Katharina T. Huber
+  - Steven Kelk
+  id: doi:10.1007/s00285-016-1068-3
+  type: article
+  location: Journal of Mathematical Biology 74, 1729-1751 (2017)
+  relationship: background
+  note: Standard level-one graph decomposition and triplet semantics; the graph-to-code bridge is explained
+    in the paper and checked independently on small DAGs, not formalized.
+  author_endorsement: not-contacted
+- title: Optimization, approximation, and complexity classes
+  authors:
+  - Christos H. Papadimitriou
+  - Mihalis Yannakakis
+  id: doi:10.1016/0022-0000(91)90023-X
+  type: article
+  location: Journal of Computer and System Sciences 43(3), 425-440 (1991)
+  relationship: background
+  note: L-reduction and source hardness background; external to Lean.
+  author_endorsement: not-contacted
+- title: The maximum acyclic subgraph problem and degree-3 graphs
+  authors:
+  - Alantha Newman
+  id: doi:10.1007/3-540-44666-4_18
+  type: article
+  location: APPROX/RANDOM 2001, LNCS 2129, 147-158
+  relationship: background
+  note: Maximum-total-degree-three MAS hardness for the all-but-two-taxa occurrence bound; external to Lean.
+  author_endorsement: not-contacted
+- title: 'Beating the random ordering is hard: every ordering CSP is approximation resistant'
+  authors:
+  - Venkatesan Guruswami
+  - Johan Håstad
+  - Rajsekar Manokaran
+  - Prasad Raghavendra
+  - Moses Charikar
+  id: doi:10.1137/090756144
+  type: article
+  location: SIAM Journal on Computing 40(3), 878-914 (2011)
+  relationship: background
+  note: Unique Games-hard MAS promise gap; cited to derive the 17/18 threshold and not formalized.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Exact distinct-unit-weight triplet objective on gall codes, injective rank repair, canonical attainment,
+    occurrence counts, and approximation inequalities.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted all 18 original targets.
+fidelity:
+  divergences: Lean proves the actual distinct-triplet set and its optimum on concrete gall codes. The manuscript
+    gives the graph representation, the polynomial realization and membership argument, the rational weight-rounding
+    step, and the implications of the cited hardness results.
+review:
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa, and verified Con-Ron accepted all 18 original targets.
+alignment:
+  namespace: TripletHardnessChallenge
+  statements:
+  - source: 'Lemma 2.2: local scaffold completion'
+    lean: TripletHardnessChallenge.four_scaffold_completion
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 2.3: two-guard interval'
+    lean: TripletHardnessChallenge.two_guard_interval
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 2.2: supporting gall'
+    lean: TripletHardnessChallenge.scaffold_gall
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.2: unique first separator of a fixed pair'
+    lean: TripletHardnessChallenge.first_split_unique
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.1: distinct unordered-cherry observations'
+    lean: TripletHardnessChallenge.observation_injective
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.1: exactly 9m proper distinct triplets'
+    lean: TripletHardnessChallenge.input_size_and_proper
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.1: actual-set objective equals block sum'
+    lean: TripletHardnessChallenge.inputScore_eq
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.2: all good blocks synchronize'
+    lean: TripletHardnessChallenge.common_rank
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.3: injective loss-preserving repair'
+    lean: TripletHardnessChallenge.input_repair
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.4: exact canonical score'
+    lean: TripletHardnessChallenge.canonical_score
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Lemma 3.4: distinct canonical leaf addresses'
+    lean: TripletHardnessChallenge.canonical_injective
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 1.1: strict-order optimum attainment'
+    lean: TripletHardnessChallenge.sourceOpt_attained_injective
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 1.1: exact unweighted set optimum'
+    lean: TripletHardnessChallenge.exact_optimum
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 4.1: L-reduction constants (17,1)'
+    lean: TripletHardnessChallenge.reduction_bounds
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 4.1: relative approximation transfer'
+    lean: TripletHardnessChallenge.approximation_transfer
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 4.2: exact actual-set occurrence counts'
+    lean: TripletHardnessChallenge.occurrence_formulas
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 4.2: at most nine outside two anchors'
+    lean: TripletHardnessChallenge.bounded_occurrences
+    module: TripletHardness.Solution
+    status: proved
+  - source: 'Theorem 4.3: constructive 17/18 family guarantee'
+    lean: TripletHardnessChallenge.reduction_family_approximation
+    module: TripletHardness.Solution
+    status: proved
+acknowledgements: Lean 4 and Mathlib; the original phylogenetic-network and maximum-acyclic-subgraph literature.

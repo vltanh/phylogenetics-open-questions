@@ -1,0 +1,142 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\title{A sparse second-order cone characterization of BHV distance}
+\author{The-Anh Vu-Le\\\small Mathematical extension to the incomplete-flow certificate draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Status and formal boundary.}
+This separate working note gives a mathematical strengthening of the companion
+paper. Its general allocation lower bound and three scalar identities have
+source-complete Lean drafts. The universal timed-path construction, integration
+of its energy, and use of conic strong duality below are \emph{not formalized} and
+are not among the Palomar challenge targets. The Lean sources have not been
+compiled. The exact rational path generator has independent small-instance
+checks, but is not extracted from Lean. The result requires independent review,
+including a fuller literature search for this convex reformulation.
+
+\section{The optimization problem}
+Consider two trees on a common finite taxon set. Remove zero-length edges and
+put the shared coordinate differences in the common Euclidean factor. Let
+$I,J$ index their exclusive positive edges, with lengths $a_i,b_j>0$; let
+$\mathcal E\subseteq I\times J$ be the bipartite incompatibility graph.
+Universally compatible exclusive edges may be retained as isolated vertices.
+Let $c_0$ be the squared Euclidean distance in shared coordinates and write
+\[
+ Q_0=c_0+\sum_i a_i^2+\sum_j b_j^2.
+\]
+For every incompatibility $ij\in\mathcal E$, introduce $x_{ij},y_{ij},t_{ij}\ge0$.
+Define the conic program
+\begin{equation}\tag{P}\label{eq:primal}
+ \begin{aligned}
+ P=\max\quad&\sum_{ij\in\mathcal E}t_{ij}\\
+ \text{subject to}\quad&\sum_{j:ij\in\mathcal E}x_{ij}\le a_i^2\quad(i\in I),\\
+ &\sum_{i:ij\in\mathcal E}y_{ij}\le b_j^2\quad(j\in J),\\
+ &t_{ij}^2\le x_{ij}y_{ij}\quad(ij\in\mathcal E).
+ \end{aligned}
+\end{equation}
+The last constraint is equivalently
+$\|(2t_{ij},x_{ij}-y_{ij})\|_2\le x_{ij}+y_{ij}$. Hence this is a
+second-order cone program with three variables per incompatibility and two
+capacity families. Its dual can be written
+\begin{equation}\tag{D}\label{eq:dual}
+ \begin{aligned}
+ D=\min\quad&\sum_i\lambda_i a_i^2+\sum_j\mu_j b_j^2\\
+ \text{subject to}\quad&\lambda_i,\mu_j\ge0,\\
+ &4\lambda_i\mu_j\ge1\quad(ij\in\mathcal E).
+ \end{aligned}
+\end{equation}
+Here $D$ denotes the dual objective value, not a distance.
+
+\begin{theorem}[Exact conic characterization]\label{thm:exact}
+For every pair of finite phylogenetic trees as above, the maxima and minima in
+\eqref{eq:primal} and \eqref{eq:dual} are attained, $P=D$, and
+\[
+ d_{\mathrm{BHV}}(T_1,T_2)^2=Q_0+2P=Q_0+2D.
+\]
+\end{theorem}
+\begin{proof}
+\emph{Lower certificate.} Extend each allocation by zero outside $\mathcal E$.
+The companion paper's allocation theorem gives
+\[
+ Q_0+2\sum_{ij}t_{ij}
+ \le Q_0+2\sum_{ij}\sqrt{x_{ij}y_{ij}}
+ \le d_{\mathrm{BHV}}(T_1,T_2)^2.
+\]
+
+\emph{Upper certificate by an explicit path.} Given feasible dual multipliers,
+set
+\[
+ \tau_i=\frac{1}{1+2\lambda_i},\qquad
+ \sigma_j=\frac{2\mu_j}{1+2\mu_j}.
+\]
+Then $0<\tau_i\le1$ and $0\le\sigma_j<1$. For an incompatible pair,
+$4\lambda_i\mu_j\ge1$ is exactly $\tau_i\le\sigma_j$.
+At time $s\in[0,1]$ assign the exclusive coordinates
+\[
+ z_i(s)=a_i\max\{1-s/\tau_i,0\},\qquad
+ z_j(s)=b_j\max\{(s-\sigma_j)/(1-\sigma_j),0\},
+\]
+and interpolate shared coordinates linearly. At no time are two incompatible
+coordinates simultaneously positive. Within each endpoint tree all its axes
+are compatible, and shared axes are compatible with both endpoint sets. Thus
+$z(s)$ is a genuine tree at every time. Its finitely many breakpoints are among
+$0,1,\tau_i,\sigma_j$, so it is a finite compatible-orthant path.
+
+Its energy over the unit time interval is exactly
+\[
+ \int_0^1\|z'(s)\|_2^2\,ds
+ =c_0+\sum_i\frac{a_i^2}{\tau_i}
+        +\sum_j\frac{b_j^2}{1-\sigma_j}
+ =Q_0+2\left(\sum_i\lambda_i a_i^2+\sum_j\mu_j b_j^2\right).
+\]
+Cauchy--Schwarz on $[0,1]$ gives
+$\operatorname{length}(z)^2\le\int_0^1\|z'\|^2$. Consequently every dual
+feasible point supplies the claimed upper bound on squared distance, with an
+explicit path as witness. This is the new scheduling bridge not yet present in
+the Lean submission.
+
+\emph{Equality and attainment.} The feasible set of (P) is nonempty and compact,
+so its continuous objective attains a finite maximum. If $\mathcal E$ is empty,
+both objectives are zero and the result is immediate. Otherwise every capacity
+is positive. Choose positive, sufficiently small $x_{ij},y_{ij}$ so that all
+capacity inequalities are strict and choose
+$0<t_{ij}<\sqrt{x_{ij}y_{ij}}$. This is a Slater point for (P). Standard
+finite-dimensional second-order cone duality therefore gives $P=D$ and dual
+attainment. For completeness, the displayed dual follows by optimizing the
+Lagrangian over each nonnegative pair: the supremum of
+$\sqrt{xy}-\lambda x-\mu y$ is zero precisely when
+$\lambda,\mu\ge0$ and $4\lambda\mu\ge1$, and is otherwise unbounded.
+Combining the lower and upper certificates gives the equality.
+\end{proof}
+
+\paragraph{Relation to Owen--Provan.}
+The existing polynomial exact geodesic algorithm is not displaced as a new
+complexity result. Its geodesic support and saturated normalized block flows
+also supply an attaining primal point: in block $h$ take
+$x_{ij}=A_h^2q_{ij}$, $y_{ij}=B_h^2q_{ij}$, and $t_{ij}=A_hB_hq_{ij}$.
+The contribution investigated here is the sparse global conic description,
+its simple pairwise dual, and independently checkable intermediate bounds.
+No improved asymptotic or practical running time is asserted.
+
+\section{Exact rational scheduling checks}
+The companion repository's \texttt{checks/dual\_schedule.py} accepts rational
+dual multipliers, verifies every product constraint, sorts the exact rational
+breakpoints, constructs every vertex, and checks each actual compatible-orthant
+segment. It computes the energy by summing squared displacement divided by
+segment duration and compares it exactly with $Q_0+2D$.
+The recorded run checks 60 seeded small instances against exhaustive
+proper-support geodesics, rejects an infeasible dual, and constructs a constant
+speed path of length $5$ and energy $25$ for the two-factor fixture.
+
+\paragraph{References.}
+The companion manuscript contains the sources for BHV space, Owen--Provan,
+Amenta et al., and prior approximation methods. For the standard conic duality
+used above see S.~Boyd and L.~Vandenberghe, \emph{Convex Optimization},
+Cambridge University Press (2004), Sections 5.2--5.3 and 5.9;
+\url{https://web.stanford.edu/~boyd/cvxbook/}.
+\end{document}

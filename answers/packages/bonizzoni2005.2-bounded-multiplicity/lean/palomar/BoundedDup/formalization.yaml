@@ -1,0 +1,164 @@
+version: v0.4
+project:
+  name: Bounded-copy single-tree duplication parsimony
+  description: A species common to all components belongs below both children of each joining vertex. Their
+    LCAs are comparable on its ancestral path, forcing a duplication. Joining five trees therefore shifts every
+    score by exactly four and preserves additive excess. The transfer uses conventional LCA duplication counting
+    and the published common-label source family. Unique labelling yields zero self-cost. The intermediate multiplicity
+    bounds two through four are unresolved.
+  authors:
+  - Anonymous
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: From a shared-taxon gene forest to one bounded-copy tree
+  authors:
+  - Anonymous
+  contributors:
+  - name: The-Anh Vu-Le
+    role: investigation direction
+  id: docs/paper.tex
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  author_endorsement: n/a
+  note: The formal reductions concern explicit binary trees, common-label and uniqueness predicates, prefix
+    LCAs and objective identities. Computational hardness of the source problem is external.
+- title: Complexity insights of the Minimum Duplication problem
+  authors:
+  - Guillaume Blin
+  - Paola Bonizzoni
+  - Riccardo Dondi
+  - Romeo Rizzi
+  - Florian Sikora
+  id: https://doi.org/10.1016/j.tcs.2014.02.025
+  type: article
+  location: Section 3.1, Lemmas 1 and 4, Theorem 1
+  relationship: background
+  author_endorsement: not-contacted
+  note: Published five-tree APX-hardness is an external theorem, not an axiom inserted in the Lean development
+    and not re-proved here. The construction gives uniquely labelled input trees with shared scaffold species
+    and positive optimum on its nonempty cubic-graph source family.
+- title: Reconciling a gene tree to a species tree under the duplication cost model
+  authors:
+  - Paola Bonizzoni
+  - Gianluca Della Vedova
+  - Riccardo Dondi
+  id: https://doi.org/10.1016/j.tcs.2005.05.016
+  type: article
+  location: Catalogue transcription of Section 7; accessible CIAC 2003 precursor definitions
+  relationship: background
+  author_endorsement: not-contacted
+  note: The final journal full text was not obtained. The accessible author-posted conference paper was read
+    for the distinction between conventional LCA MDP and weak-map MDMT. The undefined catalogue acronym MDT
+    is not silently identified with MDMT. The present package addresses only conventional MDP.
+- title: Gene tree correction for reconciliation and species tree inference
+  authors:
+  - Manuel Lafond
+  - Krister M. Swenson
+  - Nadia El-Mabrouk
+  id: https://doi.org/10.1186/1748-7188-7-31
+  type: article
+  location: Apparent duplication definition and species-tree-independent overlap criterion
+  relationship: background
+  author_endorsement: not-contacted
+  note: Shared child-label overlap forcing an LCA duplication is a known observation, derived explicitly here.
+- title: A note on the fixed parameter tractability of the gene-duplication problem
+  authors:
+  - Mukesh S. Bansal
+  - Ron Shamir
+  id: https://doi.org/10.1109/TCBB.2010.74
+  type: article
+  relationship: background
+  author_endorsement: not-contacted
+  note: Primary abstract and bibliographic record checked for context; not a dependency of the constant-copy
+    reduction.
+related_formalizations:
+- id: https://github.com/vltanh/phylogenetics-open-questions/pull/83
+  relationship: independent
+  note: Prior bonizzoni2005.1 weak-map MDMT package; different question and objective, no proof imported.
+classification:
+  arxiv:
+  - cs.DM
+  - q-bio.PE
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: ChatGPT multi-agent research workspace
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Bounded-copy single-tree duplication parsimony
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+status:
+  scope: The formal reductions concern explicit binary trees, common-label and uniqueness predicates, prefix
+    LCAs and objective identities. Computational hardness of the source problem is external. The transfer uses
+    conventional LCA duplication counting and the published common-label source family. Unique labelling yields
+    zero self-cost. The intermediate multiplicity bounds two through four are unresolved.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: BoundedDup.shared_label_forces_duplication
+    file: lean/BoundedDup/LCA.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+  - declaration: BoundedDup.composition_cost
+    file: lean/BoundedDup/Composition.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+  - declaration: BoundedDup.five_tree_transfer
+    file: lean/BoundedDup/Composition.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+    literature_dependencies:
+    - statement: For the paper's complexity application, the published minimum-duplication problem is APX-hard
+        on five uniquely labelled binary gene trees; its Section 3 construction retains a common scaffold species
+        in all five. This external theorem is not needed by the displayed structural Lean identity and is not
+        represented by a Lean axiom.
+      source: Complexity insights of the Minimum Duplication problem, Section 3.1, Lemma 1, Theorem 1
+  - declaration: BoundedDup.five_tree_apparent
+    file: lean/BoundedDup/Apparent.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+  - declaration: BoundedDup.approximation_transfer
+    file: lean/BoundedDup/Reduction.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+    literature_dependencies:
+    - statement: 'In the paper''s hardness application, source optimum is positive on the nonempty cubic-graph
+        hard family: Lemma 4 at p=0 would otherwise produce an empty vertex cover. Positivity is a hypothesis
+        of the general algebraic transfer theorem, with its source-instance justification recorded in the paper
+        rather than formalized here.'
+      source: Complexity insights of the Minimum Duplication problem, Lemma 4
+  - declaration: BoundedDup.cost_expansions
+    file: lean/BoundedDup/Expansion.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+  - declaration: BoundedDup.unique_minimum_zero
+    file: lean/BoundedDup/Unique.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/BoundedDup/comparator.json
+fidelity:
+  divergences: The transfer uses conventional LCA duplication counting and the published common-label source
+    family. Unique labelling yields zero self-cost. The intermediate multiplicity bounds two through four are
+    unresolved. The formal reductions concern explicit binary trees, common-label and uniqueness predicates,
+    prefix LCAs and objective identities. Computational hardness of the source problem is external.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  target_inventory: lean/scripts/targets.json
+  paper_correspondence: docs/paper.tex, Section 4
+  target_count: 25
+  challenge: lean/palomar/BoundedDup/Challenge.lean
+  solution: lean/palomar/BoundedDup/Solution.lean
+  statement_agreement: Generated from identical theorem headers; checked by lean/scripts/sync_targets.py --check.
+  definition_agreement: Standalone Challenge copies the complete marked definitions block from Defs.lean verbatim.
+acknowledgements: The source hardness belongs to Blin, Bonizzoni, Dondi, Rizzi and Sikora. The apparent-duplication
+  observation is standard and credited. The package uses Lean, Mathlib, and the reference layout requested by
+  the user. This metadata records preparation on 29 November 2026 in America/Chicago; no external author endorsement
+  or Palomar submission is implied.

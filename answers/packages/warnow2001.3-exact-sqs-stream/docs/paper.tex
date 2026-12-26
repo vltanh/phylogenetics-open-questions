@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{An Exact Threshold Sweep for Short Quartet Support}
+\author{Formal Phylogenetics project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a generic implementation of Short Quartet Support that enumerates only the quartet diameters needed to select a winner. It scans distance thresholds, listing each four-clique when its last edge arrives and removing any candidate that disagrees with its inferred split. It preserves the original selected candidate, including equal-diameter failures and index ties, without access to the method that generated the candidates. For a bounded-degree threshold graph at the stopping point the distance and graph work is $O(n^2\log n)$. The worst case remains quartic.
+\end{abstract}
+
+\section{The selection problem}
+Warnow, Moret and St.\ John \cite[\S3, Theorems 3.1 and 4.1, and \S5]{warnow} ask for generic speedups to Short Quartet Support (SQS). The selector receives a dissimilarity matrix $D$ on a fixed set $X$ of $n$ taxa and an ordered nonempty list of candidate trees $T_0,\dots,T_{p-1}$ on $X$. It computes the neighbor-joining, or equivalently four-point, quartet $Q(B)$ on each four-set $B$. Its threshold is
+\[
+  w(B)=\max_{\{x,y\}\subseteq B}D_{xy}.
+\]
+Fix a deterministic rule for quartet inference ties, used by both the exhaustive and streamed selectors. A candidate conflicts with $B$ if its restriction fails to display $Q(B)$, including an unresolved restriction. The selector maximizes the threshold through which it agrees with every inferred quartet. Warnow et al.\ bound the extra time for the selector by $O(n^4p)$. The sparse-high technique of Erd\H{o}s et al.\ \cite{erdos} reduces calls in a particular candidate-generation method. Zhang, Rao and Warnow \cite[Theorem 1 and the new constrained incremental construction]{zhang} retain SQS in a different candidate-generation pipeline.
+
+To specify endpoint conventions, use the distinct sorted pair distances as allowed thresholds, with an extra bottom threshold for an empty prefix. Define the conflict level of $T_i$ by
+\[
+  f_i=\min\{w(B): T_i\text{ conflicts with }B\},
+  \qquad\min\varnothing=+\infty.
+\]
+The exhaustive selector returns the smallest $i$ with maximal $f_i$. For finite $f_i$ the largest successful allowed threshold is its predecessor, and a candidate with no conflict succeeds at all thresholds. These two rankings are equivalent, even when the definition of support is written as a maximum over thresholds. A real-valued threshold with inclusive agreement has only a supremum at a finite first conflict. The bottom convention specifies the tie when every candidate fails at the smallest distance level. We assume a finite symmetric $D$ and supplied inferred splits that can be evaluated in constant time from each four-set, as with the four-point rule.
+
+\section{Enumerating short quartets}
+Sort all unordered pairs of taxa by increasing $D_{xy}$, resolving equal distances by a fixed total order on the pairs. Insert these edges into an initially empty graph. Immediately before inserting $uv$, let $C(uv)$ be the common neighbors of $u,v$ in that graph. For each unordered pair $xy\subseteq C(uv)$ with $xy$ already present, emit $\{u,v,x,y\}$ at distance $D_{uv}$. Equal distances form one batch.
+
+\begin{lemma}\label{lem:stream}
+Each four-set is emitted once, at its diameter. An initial sequence of complete batches emits exactly the four-sets whose diameters are at most the final batch distance.
+\end{lemma}
+\begin{proof}
+Fix a four-set $B$. Its latest edge $uv$ in the total order arrives after the other five edges, so the remaining two vertices are common neighbors with their connecting edge present. The rule emits $B$ at that insertion. For any other proposed final edge one of the five required earlier edges is absent. The ordering by pair distance gives $D_{uv}=w(B)$ even if several edges share that value.
+\end{proof}
+
+This is a threshold-ordered use of clique listing. General sparse clique listing also exploits intersecting neighborhoods \cite[\S6]{chiba}. A fixed-graph enumeration can obtain a better bound for some sparsity measures, while the edge-ordered stream permits the online termination below.
+
+\section{Maintaining the selected candidate}
+Start with every candidate active. For each batch, save the smallest active index at its start. As a quartet is emitted, evaluate it only for the active candidates and discard any conflicting ones. If the active set becomes empty inside a batch, return the index saved at its start. After a complete batch, return the unique survivor if there is one. Otherwise proceed to the next batch. After the last batch return the smallest survivor. A single input candidate can be returned immediately.
+
+\begin{theorem}[Exact selection]\label{thm:winner}
+The sweep returns the same index as exhaustive SQS for every input described above, including tied inferred splits, tied diameters and tied candidates. In particular it preserves the original absolute-fast-convergence guarantee whenever the hypotheses in Warnow et al.\ \cite[Theorem 3.1]{warnow} apply.
+\end{theorem}
+\begin{proof}
+Before a batch of level $w$, the active candidates are exactly those with $f_i\ge w$, by Lemma~\ref{lem:stream} and the discard rule. After the complete batch they are precisely those with $f_i>w$. If all active candidates have been discarded in that batch, each had $f_i=w$. Earlier discards had smaller conflict level, so the saved smallest index is the exhaustive winner. If exactly one candidate survives a complete batch, it beats every other candidate in conflict level. Returning at the first temporary singleton inside a batch can fail, since the last candidate might fail at the same distance. If multiple candidates survive through the last batch, their conflict levels are all $+\infty$. These cases give the same index as exhaustive SQS. Equality of the selected indices is pointwise, so it also holds on each sequence sample in the statistical theorem.
+\end{proof}
+
+The rule combines local rejection witnesses and a prefix certificate for each survivor. It operates on the candidate list and never invokes its generator.
+
+\section{Cost and two input families}
+The sorted edge list and its rank matrix cost $O(n^2\log n)$ time and $O(n^2)$ space. Store a list of earlier neighbors for each vertex. For an inserted edge $e=uv$, compute its common neighbors by iterating through the shorter neighbor list and comparing the other edge ranks to the rank of $e$. Let $d_u,d_v$ be the earlier-neighbor counts and $c_e=|C(uv)|$. The work is $O(1+\min(d_u,d_v)+\binom{c_e}{2})$, including pair tests. With unit edge lengths inside candidate trees, comparison of the three four-point sums determines which split is displayed and detects unresolved restrictions. A rooted tree distance query uses depths and a lowest-common-ancestor query. Linear preprocessing and constant-time queries are available \cite{lca}, including for multifurcating trees whose degree-two vertices have been suppressed.
+
+\begin{theorem}[Output-dependent bound]\label{thm:cost}
+Let $I$ be the inserted edges, $F$ the emitted four-sets examined before stopping, and $A_B$ the active candidates just before checking $B$. With linear-preprocessing tree queries the running time after computing the empirical distance matrix is
+\[
+ O\left(pn+n^2\log n+
+  \sum_{e=uv\in I}\left[1+\min(d_u,d_v)+\binom{c_e}{2}\right]
+  +\sum_{B\in F}|A_B|\right).
+\]
+The space is $O(n^2+pn)$. In the worst case this is $O(pn^4)$ time. For a bounded maximum degree in the final inserted graph, and fixed $p$, the running time is $O(n^2\log n)$.
+\end{theorem}
+\begin{proof}
+The sums charge the edge and candidate operations above. Keeping only the current quartet, with candidate indices and their tree structures, suffices. Each $c_e$ and each degree is at most $n-1$, there are at most $\binom n2$ insertions, and each emitted quartet costs at most $p$ checks. For bounded final degree, all prefixes have that degree bound and $|I|=O(n)$. Each insertion and its emitted quartets then take bounded work for fixed $p$.
+\end{proof}
+
+For an explicit sparse family, take $k\ge3$ blocks of four taxa, with cross-block distances $10$. In each of the first $k-1$ blocks assign distance $1$ within the two cherries and $2$ between cherries. In the final block use $3$ and $4$, with the same structure. Take two trees that display each block's inferred split except that the second tree has a different split in the last block. At distance $2$ both survive and at distance $4$ the first is unique. The sweep checks exactly $k$ quartets and inserts $6k$ edges. These distances arise from joining the crowns of equidistant two-cherry subtrees to a common central vertex, giving each leaf distance $5$ to the central vertex. A binary refinement with short positive backbone edges keeps every cross-block distance greater than $4$ and does not change the calculation.
+
+For a dense late-separation family, take any binary compact subtree on $n-3$ leaves and attach it as one of four hanging subtrees around a central edge, the remaining three being single leaves with long pendant edges. Give all compact-subtree distances value less than $1$, and all distances involving a long pendant leaf value greater than $1$. Use the tree metric and compare this tree with an NNI across the central edge. All quartets entirely inside the compact subtree agree in both candidates and have smaller diameters than any separating quartet. The sweep therefore examines at least $\binom{n-3}{4}$ quartets. This example concerns the sweep's worst case, and leaves open the existence of uniformly subquartic algorithms for exact SQS.
+
+The Python reference uses a sparse table for lowest-common-ancestor queries. Its preprocessing and space are $O(n\log n)$ per candidate. It checks the two families, equal-diameter failure, and explicit exhaustive enumeration on binary and unresolved candidates.
+
+\paragraph{Credit.} The-Anh Vu-Le directed the work. OpenAI Codex developed the threshold sweep and wrote the proof, independent enumeration checks and Lean draft. The sources below developed the original selector, clique listing and distance query tools.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, B. M. E. Moret and K. St.\ John. Absolute convergence: True trees from short sequences. \emph{SODA}, pp.~186--195 (2001). \url{https://stjohn.github.io/research/soda01-theory.pdf}
+\bibitem{erdos} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely and T. J. Warnow. A few logs suffice to build (almost) all trees: II. \emph{Theoretical Computer Science} 221, 77--118 (1999). \url{https://doi.org/10.1016/S0304-3975(99)00028-6}
+\bibitem{zhang} Q. Zhang, S. Rao and T. Warnow. Constrained incremental tree building: new absolute fast converging phylogeny estimation methods with improved scalability and accuracy. \emph{Algorithms for Molecular Biology} 14, 2 (2019). \url{https://doi.org/10.1186/s13015-019-0136-9}
+\bibitem{chiba} N. Chiba and T. Nishizeki. Arboricity and subgraph listing algorithms. \emph{SIAM J. Comput.} 14, 210--223 (1985). \url{https://doi.org/10.1137/0214017}
+\bibitem{lca} M. A. Bender and M. Farach-Colton. The LCA problem revisited. \emph{LATIN}, pp.~88--94 (2000). \url{https://doi.org/10.1007/10719839_9}
+\end{thebibliography}
+\end{document}

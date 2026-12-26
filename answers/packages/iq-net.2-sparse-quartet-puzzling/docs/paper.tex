@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prob}{\mathbb P}
+\title{Adaptive quartet puzzling with IQ-NET}
+\author{Formal Phylogenetics project contributors}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We combine the released IQ-NET classifier with an incremental quartet puzzler that evaluates only quartets used during balanced edge location. The choice of algorithm reduces the required distinct quartet queries to $O(n\log n)$ on $n$ taxa. The exact recovery guarantee uses correctness only on a fixed, truth-dependent certificate of queries. It yields a multilocus error bound without assuming independence across adaptively selected quartets. The native classifier recovered the generating topology in the synthetic examples. On the original turtle dataset the inferred topology depends on whether third codon positions are included.
+\end{abstract}
+
+\section{What is combined}
+
+Yang et al. \cite{iqnet}, Discussion p.~9, propose combining IQ-NET with downstream quartet puzzling methods beyond their demonstration with ASTRAL. Their classifier takes the normalized frequencies of the $5^4=625$ nucleotide and gap patterns of a four-row alignment, and scores the three unrooted splits. Their species workflow randomly subsamples quartets without replacement within each locus and supplies the estimated gene quartets to ASTRAL. We retain the supplied network and its feature order. We aggregate calls across loci only for a quartet needed by a deterministic insertion search. The resulting method constructs an unrooted species topology with no ASTRAL step.
+
+Classical quartet puzzling \cite{qp} explores inexpensive insertions using quartets computed in advance. IQPNNI \cite{iqpnni}, Section 2, already proposes using nearby representatives to reduce the number of tested quartets. Logarithmic edge location from quartet queries is established in the reconstruction literature \cite{experiments,qtree}. We use the directional comparison and nearest-leaf representatives with a deterministic query bound. The method pairs the released classifier with this adaptive query rule, derives a recovery bound for the resulting multilocus votes, and tests the original turtle data. TREE-QMC is another downstream alternative. It builds a weighted quartet graph directly from inferred gene trees and uses a recursive cut procedure~\cite{treeqmc}.
+
+\section{Incremental topology construction}
+
+Fix an order of the taxa. The first three form their unique unrooted binary tree. Suppose the current tree on $k\geq3$ taxa is correct. The new taxon $x$ belongs at one of its $2k-3$ edges. At an internal pivot $v$, choose a representative leaf in each of the three directions away from $v$, using nearest hop distance and lexicographic ties between leaf labels. Call them $a,b,c$. The quartet on $(x,a,b,c)$ pairs $x$ with the representative of the direction containing its insertion edge. The incident edge itself belongs to that direction. Indeed, if the edge is in the $a$ direction, the paths between $x$ and $a$ and between $b$ and $c$ are disjoint after insertion, and analogously for the other directions. Suppressing all other leaves leaves the claimed quartet.
+
+Maintain the connected set of candidate edges. Use a pivot minimizing the largest number of candidate edges in any direction. Query its representatives and keep the arm with highest vote among nonempty arms, with deterministic ties. Restricting attention to nonempty arms keeps the procedure defined if noisy votes point outside the remaining set. It does not change a correct decision. When one edge remains, subdivide it and attach $x$.
+
+\begin{theorem}[Exact balanced quartet assembly]\label{thm:adaptive}
+For every labelled unrooted binary tree on $n\ge3$ taxa and every fixed insertion order, this procedure reconstructs the tree when the queries on its correct path are answered correctly. For arbitrary oracle votes the total number of queries is at most
+\[
+ Q_n=\sum_{k=3}^{n-1}\left\lceil\log_2(2k-3)\right\rceil.
+\]
+The reference algorithm uses $O(n^2)$ graph operations in addition to its calls to IQ-NET.
+\end{theorem}
+\begin{proof}
+Let a current connected candidate set consist of $h>1$ edges. Choose an internal pivot $v$ incident to a candidate edge that minimizes its largest arm. An internal pivot is available since adjacent candidate edges share an internal vertex. Suppose its largest arm contains $s>\lceil h/2\rceil$ candidates through a neighbor $u$. The edge $vu$ is a candidate. In fact, if $vu$ were absent, a candidate edge incident to $v$ and a candidate edge beyond $u$ could only be joined through $vu$, contradicting connectivity. Since $s>1$, the vertex $u$ is internal. At $u$ the arm pointing back toward $v$ contains $h+1-s$ candidates, because $vu$ belongs to both directed arms and the other candidate edges lie on one side or the other. The remaining arms at $u$ contain $s-1$ candidates in total. As $h+1-s<s$, every arm at $u$ has fewer than $s$ candidates, contradicting minimality at $v$. Thus every arm of a minimizing pivot has at most $\lceil h/2\rceil$ candidates. The retained arm is connected, so after at most $\lceil\log_2(2k-3)\rceil$ steps a single edge remains.
+
+Correctness follows by induction over insertions, using the correct arm rule. For each insertion, all directed nearest representatives can be obtained by upward and downward sweeps in $O(k)$ time. Each pivot can be found by one edge-count traversal of the candidate subtree, which also gives the three arm sizes at each candidate vertex. Sizes decrease geometrically, so the graph cost over one insertion is $O(k)$ and over all insertions is $O(n^2)$. The only predictions required are the pivot quartets.
+\end{proof}
+
+There are $(2n-5)!!$ unrooted binary trees on $n$ labelled taxa. A deterministic exact decision tree using only a three-valued quartet oracle therefore has worst-case depth at least $\log_3((2n-5)!!)=\Omega(n\log n)$. The theorem matches this lower bound in query order. For a full sequence input the feature computation and the classifier time depend on the number of loci and observed sites. The bound counts quartet queries.
+
+\section{Multilocus votes and a fixed set of relevant queries}
+
+Encode each requested quartet in sorted taxon order, call the released topology model in batches over the loci, and remap its split labels to the pivot order. Each jointly represented locus contributes one vote. A taxon with no unambiguous nucleotide in a locus is treated as missing from that locus. Other ASCII ambiguity symbols are mapped to the gap category used by the native encoder. An absent quartet contributes no vote. We cache the entire three-count vector by the unordered quartet, so repeated queries make no additional model calls. For a single locus the method simply uses its predicted split. The emitted branch lengths of the quartet model are not needed.
+
+For fixed truth $T$ and insertion order, run the search conceptually with the perfect quartet oracle. The set $\mathcal Q(T)$ of canonical asked quartets is then fixed. Every prediction on this set being correct implies by induction that the actual run follows that exact path. This reasoning does not require predictions to be mutually independent across quartets.
+
+\begin{theorem}[Multilocus recovery guarantee]\label{thm:multi}
+Suppose the $m$ loci are independent. For each $q\in\mathcal Q(T)$ and alternative split $b$, let $D_l$ be the true split vote minus the $b$ vote of locus $l$, with both zero when the quartet is absent. If $m^{-1}\sum_l\mathbb E[D_l]\ge\delta>0$ for all such $q,b$, with taxa and insertion order fixed independently of the votes, the probability of returning a different tree is at most
+\[
+ 2Q_n\exp(-m\delta^2/2).
+\]
+Quartet comparisons within a locus may be dependent.
+\end{theorem}
+\begin{proof}
+Each $D_l$ lies in $[-1,1]$. For a fixed $q,b$, Hoeffding's inequality \cite{hoeffding} bounds $\Prob(\sum_l D_l\le0)$ by $\exp(-m\delta^2/2)$. This event includes ties with $b$. Take the union over the at most two alternatives at each $q\in\mathcal Q(T)$, and use Theorem~\ref{thm:adaptive} and the fixed-path implication.
+\end{proof}
+
+For a sufficient condition, under the multispecies coalescent one sampled lineage per species and internal quartet length $t$ give true gene quartet vote margin $1-e^{-t}$ between the species split and either alternative \cite[Proposition 3]{allman}. An arbitrary topology prediction error of probability at most $\epsilon$ decreases the expected signed margin by at most $2\epsilon$, since one reported quartet can change the signed vote by at most two. If the probability of jointly observing the quartet is $c$ independently of its gene topology and the error bound holds among observed loci, the expected unconditional margin is at least $c(1-e^{-t}-2\epsilon)$. This sufficient condition uses error and observation probabilities for the regime being modeled. Nonrandom missingness and classifier error can alter the margins. The recovery bound assumes a fixed set of taxa and a fixed insertion order. The FASTA interface retains taxa with an unambiguous base in at least one locus; the fixed-taxon bound applies when this retained set is the prescribed set.
+
+\section{Executable checks}
+
+The software uses IQ-NET's topology checkpoint at commit \texttt{b99ade26a0f9abd5}. The checker compares the topology adapter's features with the native encoder across permutations of the alignment rows. Exact-oracle tests compare the assembled splits with the input trees, including caterpillars and varying insertion orders. The native synthetic runs use separate Jukes--Cantor alignments on the same topology and recover the generating splits. These experiments test the integration on a fixed topology across loci.
+
+The empirical check uses the Chiari et al. \cite{chiari} nucleotide alignment partitioned into its original genes. Each run finds the split separating the combined turtle and archosaur group from the other taxa. Omitting third codon positions recovers the turtle and archosaur splits in every tested order. The all-sites runs recover the archosaur split in one tested order. The recorded topologies and prediction counts support this example of sensitivity to codon treatment and insertion order.
+
+\begin{thebibliography}{99}
+\bibitem{iqnet} C. Yang et al. IQ-NET: fast and accurate quartet phylogenetic inference using deep learning trained on empirical DNA alignments. \emph{Molecular Phylogenetics and Evolution} 226, 108744, 2027, online 16 September 2026. \href{https://doi.org/10.1016/j.ympev.2026.108744}{doi:10.1016/j.ympev.2026.108744}.
+\bibitem{qp} K. Strimmer and A. von Haeseler. Quartet puzzling: a quartet maximum-likelihood method for reconstructing tree topologies. \emph{Molecular Biology and Evolution} 13, 964--969, 1996. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025664}{doi:10.1093/oxfordjournals.molbev.a025664}.
+\bibitem{iqpnni} B. Q. Minh, L. S. Vinh, A. von Haeseler and H. A. Schmidt. IQPNNI: moving fast through tree space and stopping in time. \emph{Molecular Biology and Evolution} 21, 1565--1571, 2004. \href{https://doi.org/10.1093/molbev/msh176}{doi:10.1093/molbev/msh176}.
+\bibitem{experiments} G. S. Brodal, R. Fagerberg, C. N. S. Pedersen and A. \"Ostlin. The complexity of constructing evolutionary trees using experiments. \emph{ICALP}, 2001. \href{https://cs.au.dk/~gerth/papers/icalp01.pdf}{Author PDF}.
+\bibitem{qtree} J. Truszkowski, Y. Hao and D. G. Brown. Towards a practical $O(n\log n)$ phylogeny algorithm. \emph{Algorithms for Molecular Biology} 7, 32, 2012. \href{https://doi.org/10.1186/1748-7188-7-32}{doi:10.1186/1748-7188-7-32}.
+\bibitem{treeqmc} Y. Han and E. K. Molloy. Improving quartet graph construction for scalable and accurate species tree estimation from gene trees. \emph{Genome Research} 33, 1042--1053, 2023. \href{https://doi.org/10.1101/gr.277629.122}{doi:10.1101/gr.277629.122}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association} 58, 13--30, 1963. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{allman} E. S. Allman, J. H. Degnan and J. A. Rhodes. Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent. \emph{Journal of Mathematical Biology} 62, 833--862, 2011. \href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{chiari} Y. Chiari, V. Cahais, N. Galtier and F. Delsuc. Phylogenomic analyses support the position of turtles as the sister group of birds and crocodiles. \emph{BMC Biology} 10, 65, 2012. \href{https://doi.org/10.1186/1741-7007-10-65}{Article}. \href{https://doi.org/10.5061/dryad.87b01fq0}{Data}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\labelitemi}{$\bullet$}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Live}{\operatorname{Live}}
+\newcommand{\VC}{\operatorname{VC}}
+\newcommand{\IS}{\operatorname{IS}}
+\title{Switching pruning: reachability certificates and cubic-graph hardness}
+\author{The-Anh Vu-Le}
+\date{AI-assisted research draft, 29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Wawerka and collaborators ask how to detect tree vertices removed in forming
+displayed trees of general binary networks, without enumerating all switchings.
+We separate a prescribed pruning query from optimization over pruning choices.
+A specified set can be pruned simultaneously if and only if deleting it leaves
+every taxon reachable from the root. One graph traversal constructs a switching
+witness or supplies an unreachable taxon. By contrast, minimizing the number of
+surviving marked tree vertices, or maximizing the number of pruned marked tree
+vertices, is NP-hard and APX-hard even for binary, stack-free,
+reticulation-visible networks whose reticulations all have leaf children.
+An explicit cubic-graph construction identifies these objectives exactly with
+Vertex Cover and Independent Set, including nonnegative integer weights and
+approximation factors. The cost counts survival after leaf pruning and before
+unary suppression; it is an auxiliary objective, not the authors' deep-coalescence
+cost. The full reconciliation dynamic-programming extension remains open here.
+The accompanying Lean development is a source-reviewed, uncompiled draft.
+\end{abstract}
+
+\section{The source question and the model}
+
+Question \texttt{wawerka2021.2}, restated as \texttt{wawerka2022.2}, concerns
+the failure of a reconciliation lower bound beyond a relaxed tree-child class.
+In the source example a tree vertex disappears when its descendants are pruned,
+and its parent is then contracted. The dynamic program can charge that parent
+incorrectly. The authors ask whether the relevant removal can be detected
+in polynomial time without checking every displayed tree
+\cite[Section~5.4, p.~17:11]{W21}\cite[``Beyond tree-child networks'']{W22}.
+
+Let $N=(V,A)$ be a finite directed acyclic graph with a root $\rho$ reaching
+every vertex. Its nonempty taxon set $L$ is its set of labelled sinks.
+A \emph{switching} retains exactly one incoming arc at each nonroot vertex.
+On a binary phylogenetic network only the choices at indegree-two reticulations
+are nontrivial. Since the original graph is acyclic and only the root has no
+parent, every switching is a spanning rooted tree, possibly with unlabelled
+leaves. Repeatedly remove unlabelled outdegree-zero vertices. A vertex survives
+this operation exactly when it has a directed path to a member of $L$ in the
+switching. Write $\Live(p)$ for this set.
+
+Unary vertices may subsequently be suppressed to obtain a displayed tree.
+We distinguish that operation throughout: a marked vertex counted in
+$\Live(p)$ may later be suppressed. The source explicitly makes the same
+leaf-pruning/suppression distinction after its displayed-tree construction
+\cite[after Lemma~7]{W22}. Our marked objectives do not represent the
+deep-coalescence cost or its exact dynamic-programming correction.
+
+\section{Prescribed simultaneous pruning}
+
+\begin{theorem}\label{thm:avoid}
+For any $S\subseteq V$, a switching $p$ with
+$S\cap\Live(p)=\varnothing$ exists if and only if every taxon remains
+reachable from $\rho$ in $N-S$. This condition and a switching witness,
+or an unreachable-taxon certificate, can be computed in $O(|V|+|A|)$ time.
+\end{theorem}
+\begin{proof}
+If the switching prunes $S$, its root-to-taxon paths avoid $S$, so they
+remain in $N-S$.
+
+Conversely, let $R$ be the vertices reachable from $\rho$ in $N-S$, and suppose
+$L\subseteq R$. Because $L$ is nonempty, $\rho\notin S$. A graph traversal
+in $N-S$ provides an incoming predecessor in $R$ for every vertex of
+$R\setminus\{\rho\}$. Select those predecessors. For every vertex outside
+$R$, select any of its original incoming arcs. These choices form a switching
+of the entire original network, including the vertices outside $R$.
+
+Starting at any leaf and following its selected parent towards the root stays
+inside $R$. Consequently every ancestor of a taxon in the switching belongs
+to $R$, so none belongs to $S$. The vertices outside $R$ cannot introduce a
+selected forbidden ancestor: they were never chosen as parents of vertices
+inside $R$. Acyclicity and the existence of one selected parent at every
+nonroot vertex ensure root connectivity before pruning.
+
+The traversal and the selection of remaining parents each inspect at most
+all vertices and arcs. If a taxon is unreachable, the reached set and that
+taxon certify failure of the necessary condition.
+\end{proof}
+
+The singleton specialization recovers the familiar visibility condition:
+a vertex survives every switching exactly when its deletion disconnects the
+root from at least one taxon. We do not claim novelty for the underlying
+arborescence argument or for classical dominator computation. The set version
+specifies a useful query and its exact switching witness for the source problem.
+It does not make optimization over all possible sets easy.
+
+\section{A literal binary network for a cubic graph}
+
+Let $G$ be a loop-free cubic incidence graph on vertices $0,\ldots,n-1$,
+with $n\geq2$. Parallel edges are allowed in the construction; the hardness
+reduction uses simple cubic graphs. Give every edge $e$ distinct endpoints
+$u_e,v_e$, and order the three distinct edges incident with vertex $v$ as
+$e_v^0,e_v^1,e_v^2$.
+
+Construct the following network $N_G$:
+
+\begin{itemize}
+\item A rooted binary caterpillar has internal spine vertices
+$s_0,\ldots,s_{n-2}$ and attachment vertices $a_0,\ldots,a_{n-1}$.
+For $i<n-2$, add $s_i\to a_i$ and $s_i\to s_{i+1}$; the last spine vertex
+has children $a_{n-2},a_{n-1}$.
+\item At each attachment $a_v$, add a vertex $b_v$ and arcs
+$a_v\to b_v$, $a_v\to r_{e_v^0}$,
+$b_v\to r_{e_v^1}$ and $b_v\to r_{e_v^2}$.
+\item For each edge $e$, give $r_e$ the single child $\ell_e$, a uniquely
+labelled taxon leaf.
+\end{itemize}
+
+Only the vertices $a_v$ are marked. All spine and $b_v$ vertices are unmarked.
+There are $O(n+|E(G)|)$ vertices and arcs, and the construction is explicit
+and linear in the incidence-list size.
+
+\begin{theorem}\label{thm:network}
+$N_G$ is a rooted binary phylogenetic network. It is stack-free and
+reticulation-visible, and each reticulation has a leaf child. Its switchings
+are exactly the choices of one endpoint $f(e)\in\{u_e,v_e\}$ for every
+edge $e$. In the corresponding switching,
+\[
+ a_v\text{ has a directed path to }\ell_e
+ \quad\Longleftrightarrow\quad f(e)=v.
+ \tag{1}
+\]
+Thus the surviving marked vertices correspond precisely to
+$U_f=\{f(e):e\in E(G)\}$.
+\end{theorem}
+\begin{proof}
+The root $s_0$ has indegree zero and outdegree two. Every other spine vertex,
+every $a_v$ and every $b_v$ has indegree one and outdegree two. Every $r_e$
+has exactly two distinct parents, one from each endpoint's attachment gadget,
+and one child. The endpoints are distinct, so these parents are distinct.
+Every $\ell_e$ has indegree one and outdegree zero. The rank assignment
+\[
+ \operatorname{rank}(s_i)=i,\quad
+ \operatorname{rank}(a_v)=n,\quad
+ \operatorname{rank}(b_v)=n+1,\quad
+ \operatorname{rank}(r_e)=n+2,\quad
+ \operatorname{rank}(\ell_e)=n+3
+\]
+strictly increases on every arc. The caterpillar reaches every attachment,
+and the attachment gadgets reach every reticulation and leaf. There are
+no reticulation-to-reticulation arcs. Every path to $\ell_e$ uses its unique
+parent $r_e$, proving visibility.
+
+All nonreticulation vertices have a forced parent. The two incoming choices
+at $r_e$ are exactly its two endpoint gadgets, so all switchings, not merely
+a subset, are represented by $f$.
+
+If $f(e)=v$, the path $a_v\to r_e\to\ell_e$ or
+$a_v\to b_v\to r_e\to\ell_e$ survives. Conversely, a path leaving
+$a_v$ can only pass through $b_v$ and then a reticulation whose selected
+parent belongs to the same gadget. After a reticulation the path reaches its
+leaf and stops. This proves (1).
+\end{proof}
+
+The construction deliberately contains vertices $b_v$ with two reticulation
+children, outside the relaxed class treated by the source dynamic program.
+Reticulation visibility does not prevent these tree vertices from being pruned.
+
+\begin{theorem}\label{thm:independent}
+A specified set of marked vertices $\{a_v:v\in I\}$ can all be pruned in
+one switching of $N_G$ if and only if $I$ is an independent set of $G$.
+Every marked vertex can individually be pruned, but the marks belonging to
+the two endpoints of any edge cannot both be pruned.
+\end{theorem}
+\begin{proof}
+Every edge chooses one endpoint, so both endpoints cannot be absent from
+$U_f$. Conversely, if $I$ is independent, each edge has at least one endpoint
+outside $I$. Select such an endpoint for every edge. Equation (1) then prunes
+all the marks in $I$. The switching may prune further marks as well;
+the statement prescribes simultaneous absence, not an exact surviving set.
+Singletons are independent because $G$ has no loops, while an edge's endpoint
+pair is not independent.
+\end{proof}
+
+\section{Exact weighted optimization and approximation transfer}
+
+Give mark $a_v$ a nonnegative integer weight $w(v)$; all other vertices
+have weight zero. Let $w(C)=\sum_{v\in C}w(v)$.
+
+\begin{theorem}\label{thm:weighted}
+For the literal network $N_G$,
+\[
+ \min_f w(U_f)=\min_{C\text{ a vertex cover of }G}w(C),\qquad
+ \max_f w(V(G)\setminus U_f)=\max_{I\text{ independent in }G}w(I).
+ \tag{2}
+\]
+The corresponding threshold decision problems are equivalent for every
+budget, without rescaling. Feasible solutions convert in polynomial time
+in both directions without loss of approximation ratio.
+\end{theorem}
+\begin{proof}
+The set $U_f$ is always a vertex cover, since every edge contributes a selected
+endpoint. Given a cover $C$, select an endpoint in $C$ for every edge. This
+gives $U_f\subseteq C$, hence $w(U_f)\leq w(C)$. We do not assume that every
+redundant cover is realized exactly as a surviving set. These two conversions
+give both inequalities for the first identity and its all-budget version.
+
+The pruned set $V(G)\setminus U_f$ is independent. Given an independent set
+$I$, the choice in Theorem~\ref{thm:independent} gives
+$I\subseteq V(G)\setminus U_f$, so its pruned weight is at least $w(I)$.
+This gives the second identity and every maximum-pruning threshold.
+
+For minimization, conversion from a switching preserves its cost exactly,
+while conversion from a cover cannot increase it. For maximization, conversion
+from a switching preserves its value exactly, while conversion from an
+independent set cannot decrease it. Since the optimum values agree, the same
+multiplicative approximation factor is preserved in both directions.
+The Lean statements express these inequalities by cross-multiplication,
+including zero weights, without division assumptions.
+\end{proof}
+
+\begin{corollary}\label{cor:hardness}
+Minimum surviving marked-tree-vertex weight and maximum pruned
+marked-tree-vertex weight are NP-hard and APX-hard on binary, stack-free,
+reticulation-visible networks whose reticulations all have leaf children,
+even when every marked weight is one. Their corresponding threshold decision
+problems are NP-complete. In particular, neither optimization problem admits
+a PTAS unless $\mathrm{P}=\mathrm{NP}$.
+\end{corollary}
+\begin{proof}
+Minimum Vertex Cover and Maximum Independent Set are APX-complete on simple
+cubic graphs \cite[Section~3, pp.~126--129]{AK00}. The cited source first
+proves the degree-at-most-three case and then explicitly extends the results
+to degree-exactly-three graphs in the paragraph after Figure~4 on p.~129.
+Apply the construction and the exact conversions of
+Theorem~\ref{thm:weighted}, with unit weights. A switching is a polynomial-size
+certificate; reverse traversal from all labelled leaves computes its live set
+and checks either threshold in polynomial time.
+\end{proof}
+
+This is a boundary between a prescribed feasibility query and optimization
+over pruning choices. It also gives a concrete reason that separate
+``can this vertex disappear?'' flags are insufficient: every marked flag
+is affirmative on these instances, although their joint feasible sets are
+the independent sets of an arbitrary cubic graph. The auxiliary objective
+is not the full reconciliation objective, and the corollary does not settle
+the source authors' requested dynamic-programming extension.
+
+\section{Formal correspondence and reproducibility}
+
+The canonical Lean definitions specify actual arcs, finite directed walks,
+selected incoming arcs, and leaf reachability. The general proof constructs
+a parent function on all original vertices and proves that its root paths
+exist by rank induction. The reduction proves the binary degree conditions,
+root connectivity and acyclicity of the concrete incidence graph; it also
+proves that its Boolean choices enumerate all switching relations. The
+marked path identity is proved from those arcs, not supplied as a hypothesis.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}}
+\toprule
+Manuscript assertion & Lean declarations in \texttt{SwitchingPruning}\\
+\midrule
+Theorem~\ref{thm:avoid} & \texttt{simultaneous\_pruning\_iff}, \texttt{switching\_root\_walk}\\
+Singleton visibility & \texttt{unavoidable\_vertex\_iff}\\
+Theorem~\ref{thm:network}, network promises & \texttt{constructed\_binary}, \texttt{arc\_increases}, \texttt{constructed\_root\_connected}, \texttt{reticulation\_leaf\_child}, \texttt{reticulation\_visible}\\
+All switchings and equation (1) & \texttt{all\_switchings}, \texttt{mark\_reaches\_leaf}, \texttt{survivors\_eq\_used}\\
+Theorem~\ref{thm:independent} & \texttt{marked\_joint\_pruning\_iff}, \texttt{each\_mark\_prunable}, \texttt{adjacent\_marks\_not\_jointly\_prunable}\\
+Theorem~\ref{thm:weighted}, budgets and optima & \texttt{survival\_budget\_iff}, \texttt{pruning\_budget\_iff}, \texttt{minimum\_survival\_eq\_cover}, \texttt{maximum\_pruning\_eq\_independent}\\
+Approximation inequalities & \texttt{survival\_ratio\_transfer}, \texttt{pruning\_ratio\_transfer}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source hardness theorem, complexity classes, bit/runtime analysis,
+and the identification of iterative unlabelled-leaf removal with the
+leaf-reachability definition are paper-level background or arguments.
+The latter identification follows directly by reverse topological induction.
+The code does not formalize unary suppression or a gene reconciliation score.
+Thus it makes no claim to have proved the entire source dynamic program correct.
+
+The independent checker uses adjacency lists, incoming-arc choices and reverse
+graph traversals. It checks 2,903 rooted ordered DAGs through six vertices,
+15,018 switchings and 178,878 forbidden sets, including root and taxon
+deletions. It constructs 11,045 feasible witnesses. On 75 cubic instances it
+checks 76,872 switchings, 6,036 prescribed marked sets and 900 pairs of weighted
+optima. The examples include every labelled simple cubic graph on four or six
+vertices, the cube, the Petersen graph, two disjoint copies of $K_4$, and a
+two-vertex cubic multigraph. The mathematical proofs are uniform; these finite
+checks are supplementary evidence.
+
+All 17 Palomar targets share the theorem-free canonical definitions; the
+Challenge imports no proof library. The Solution imports the proofs. There
+are no problem-specific axioms or admitted proofs in the library or Solution.
+Intentional placeholders occur only in the Challenge. The files have been
+source-reviewed, but no Lean compilation, kernel acceptance, axiom audit,
+Comparator or NanoDa execution, or Palomar submission is claimed.
+
+\section*{Attribution and remaining work}
+The elementary reachability and visibility ideas and the classical cubic-graph
+optimization problems are attributed as background. Our research claim is the
+explicit pruning characterization and optimization construction in the stated
+network class, together with literal formal statements and executable witnesses.
+Publication priority has not been established by a comprehensive literature
+review. The-Anh Vu-Le directed the project; OpenAI Codex drafted the mathematics,
+code and manuscript, with additional agent source reviews. No independent human
+mathematical review or source-author endorsement is claimed.
+
+The catalogue question remains partial. A useful next step is to combine
+the prescribed-set feasibility certificate with reconciliation states without
+discarding dependencies between optional vertices. Neither a polynomial
+algorithm nor an impossibility theorem for that full extension follows here.
+
+\begin{thebibliography}{9}
+\bibitem{W21} M. Wawerka, D. Dabkowski, N. Rutecka, A. Mykowiecka and P. G\'orecki.
+Conflict Resolution Algorithms for Deep Coalescence Phylogenetic Networks.
+\emph{WABI 2021}, LIPIcs 201, 17:1--17:21.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2021.17}{doi:10.4230/LIPIcs.WABI.2021.17}.
+\bibitem{W22} M. Wawerka, D. Dabkowski, N. Rutecka, A. Mykowiecka and P. G\'orecki.
+Embedding gene trees into phylogenetic networks by conflict resolution algorithms.
+\emph{Algorithms for Molecular Biology} 17 (2022), 11.
+\href{https://doi.org/10.1186/s13015-022-00218-8}{doi:10.1186/s13015-022-00218-8}.
+\bibitem{AK00} P. Alimonti and V. Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theoretical Computer Science} 237 (2000), 123--134.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\end{thebibliography}
+\end{document}

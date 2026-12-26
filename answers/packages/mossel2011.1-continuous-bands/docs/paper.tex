@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\KL}{KL}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\title{Logarithmic phylogeny reconstruction with unknown continuous Potts branch scales}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For complete trees in the ferromagnetic Potts model, we prove that
+ancestral reconstruction at the longest allowed edge length implies
+phylogeny reconstruction from logarithmically many sites when a
+fixed number of unknown continuous scales govern known bands of
+depths. The proof learns each scale by averaging agreements across
+disjoint clades, then applies marginal maximum likelihood to the
+original descendant states. A ratio of cousin to sibling
+agreements cancels the root decoder's reliability. The resulting
+estimation rate pays for the number of edges affected by each
+scale. This gives the ancestral threshold for logarithmic
+reconstruction on complete binary trees with a common unknown
+length, away from equality.
+\end{abstract}
+
+\section{Model and result}
+Fix integers $b,q\ge2$ and a complete $b$-ary tree of height
+$h\ge1$. It has $n=b^h$ labelled leaves, with unknown
+label placement. A depth-$d$ edge is an edge into depth
+$d$, where $1\le d\le h$. Partition these depths into $B$
+known, consecutive, nonempty bands $I_j=[\ell_j,D_j]$
+in order from the root downward. Each edge at depth $d$
+has length
+\[
+ \tau_d=c_d s_j,\qquad d\in I_j.
+\]
+Here the $c_d$ are known and lie in a fixed interval
+$[c_-,c_+]\subset(0,\infty)$. The band scales $s_j$ are
+unknown real numbers in a known $[s_-,s_+]\subset(0,\infty)$.
+Write $f=c_-s_-$ and $g=c_+s_+$. At a site the root is
+uniform on $[q]$ and the transmission along an edge of
+length $t$ uses $K_{e^{-t}}$, where
+\[
+    K_\theta(i,j)=\theta\mathbf1_{\{i=j\}}+(1-\theta)/q .
+\]
+Transmissions are independent conditional on the parent
+states, and sites are independent. Only the states at
+the labelled leaves are observed. The output topology
+suppresses a degree-two root in the binary case as in
+Mossel, Roch and Sly \cite[Definition 5]{MRS}.
+
+For homogeneous length $g$, let $p_H(g)$ be the largest
+possible chance of a correct root call on a known complete
+$b$-ary tree of height $H$ with one site observed at its
+leaves. Assume
+\[
+              \rho=\inf_{H\ge0}p_H(g)-1/q>0.                 \tag{1}
+\]
+The infimum is the limiting advantage, since each
+additional level is a stochastic postprocessing of the
+previous observations. For fixed $q$ it is positive
+exactly when distinct root-conditioned leaf laws stay
+separated in total variation. Indeed the optimal success
+probability with uniform root is $1/q$ times the sum of
+the pointwise maximum of the $q$ laws. The sum of the
+maximum of any two is one plus their total variation,
+and the sum of the full maximum approaches one if every
+pair's total variation vanishes.
+
+\begin{theorem}[Reconstruction with continuous band scales]\label{thm:main}
+Under (1), a deterministic procedure taking $B+1$ independent
+batches of $k$ sites recovers the topology uniformly over the
+label placements and band scales with probability at least
+$1-\delta$ if
+\[
+ k\ \ge\ C\bigl(\log(nB/\delta)+B\log((B+1)/\delta)\bigr),
+ \qquad 0<\delta<1 .
+\]
+On the same event it estimates each $s_j$ with error at most
+\[
+             C\sqrt{\frac{\log((B+1)/\delta)}
+                              {k\,b^{D_j-1}}}.
+\]
+The constant depends only on $q,b,c_-,c_+,s_-,s_+$ and
+$\rho$. The algorithm uses these fixed model bounds and the
+observed sites. It runs in polynomial time in the number
+of taxa and sites under arithmetic and evaluation of
+exponentials and logarithms. For fixed $B$ its site bound is
+$O(\log n+\log(1/\delta))$. Allowing one unknown scale in
+every depth gives $O(\log^2 n\log\log n)$ sites at fixed
+confidence as $n$ grows.
+\end{theorem}
+
+\section{Uniformly accurate plug-in calls}
+First, (1) bounds optimal root accuracy on any of the
+true descendant clades, whose edges can be shorter than
+$g$. The following relabeling also underlies the companion
+grid construction \cite{Grid}. For an edge $e$ with fidelity
+$\theta_e\ge e^{-g}$, take an independent random alphabet
+permutation $R_e$, equal to identity with probability
+$e^{-g}/\theta_e$ and uniformly random otherwise. Replace
+each leaf state by the result of applying the product of
+the permutations on its root-to-leaf path, ancestor factors
+on the left. The resulting leaf law conditional on the root
+is exactly that of homogeneous edge length $g$. To check
+this, extend the relabeling to the internal vertices.
+Conditional on the earlier states and permutations, at edge
+$u\to v$ the old channel first transmits to $v$, the new
+$R_e$ adds fidelity $e^{-g}/\theta_e$, and the common
+accumulated permutation at $u$ relabels both endpoints.
+Thus the new conditional channel is $K_{e^{-g}}$ on each
+edge, independent of the earlier permutations, and the
+fresh randomness for different edges is independent.
+Applying an optimal homogeneous decoder after this
+postprocessing is a valid estimator in the true clade.
+Its optimal success probability is consequently at least
+$1/q+\rho$.
+
+\begin{lemma}[Stability of the plug-in decoder]\label{lem:stable}
+On any fixed clade, if $s_j'$ are candidate scales in
+the allowed interval and $N_j$ is the number of edges
+of band $j$ in the clade, then the true success probability
+of a marginal maximum-likelihood root call computed with
+the candidate scales is at least
+\[
+          \frac1q+\rho-C_0
+                \sqrt{\sum_j N_j(s_j-s_j')^2}.
+\]
+All ties may be averaged uniformly.
+\end{lemma}
+\begin{proof}
+Each entry of every transition row is at least
+$(1-e^{-f})/q>0$. Its derivative with respect to the
+band scale is bounded by a constant depending on $c_+$.
+The row KL divergence from the true row to its fitted
+row is bounded by the chi-squared divergence and thus by
+$C(s_j-s_j')^2$. The chain rule over vertices of the
+clade sums these row divergences under the true law on
+all states, with zero contribution from the common
+uniform root prior. Restricting to the root and the
+observed leaves can only reduce KL. Pinsker's inequality
+gives the total variation bound $C\sqrt{\sum_j
+N_j(s_j-s_j')^2}$ for their joint law. For any randomized
+root call its success probabilities under the two laws
+differ by at most this total variation. Compare the true
+optimal rule to the rule maximizing success under the
+candidate model, then compare the latter back under the
+true law. This loses at most twice the total variation.
+\end{proof}
+
+For an observed pattern on a fitted clade, compute its root
+likelihood by summing over the states below the root with
+the pruning recursion. The call is the probability vector
+giving equal weight to exactly the maximizing root states.
+We use its vector $H_v$ at the root $v$ of the clade.
+Since the model uses a uniform root prior, this is the
+maximum-posterior tie rule. Its conditional distribution
+as a randomized state given the true root state is a
+Potts channel $K_{\eta_d}$ when the clade root is at depth
+$d$. This follows from equivariance under all permutations
+of the alphabet, also under the true law. The parameter
+$\eta_d$ is the same for all true clades at this depth,
+since their shapes and true and fitted depth profiles agree.
+Its relation to the true success probability is
+$\eta_d=(q\,\Prb(\text{correct})-1)/(q-1)$. In particular
+Lemma~\ref{lem:stable} gives $\eta_d\ge\eta_*>0$, where
+$\eta_* = q\rho/(2(q-1))$, once the loss bound is at most
+$\rho/2$. At the leaves $H_v$ is the state indicator
+and $\eta_h=1$.
+
+\section{Relative agreements and spatial replication}
+When $u,v$ are distinct roots at depth $d$, their clades
+are disjoint. Conditional on their root states their calls
+use independent descendant data. The mean dot product,
+centered and rescaled, is
+\[
+      F(u,v)=\frac{q\,\E[\langle H_u,H_v\rangle]-1}{q-1}
+             =\eta_d^2 e^{-d_T(u,v)}.                         \tag{2}
+\]
+Indeed the path kernel and the two effective call channels
+compose, and the diagonal probability of the resulting
+uniformly rooted pair gives the expected dot product.
+Equal depths guarantee that a sibling pair has
+distance $2\tau_d$. A cousin pair, with different parents
+and the same grandparent, has distance
+$2\tau_d+2\tau_{d-1}$. Other pairs at depth $d\ge2$
+have distance at least $2\tau_d+2\tau_{d-1}+2f$.
+The expected dot product for sibling pairs exceeds that
+for nonsiblings by a fixed positive gap. Likewise,
+pairs sharing a grandparent exceed all others by a fixed
+positive gap. For either comparison it suffices to use
+the gap bound $(q-1)\eta_*^2 e^{-4g}(1-e^{-2f})/q$
+when the other pairs exist. This means that if all the
+empirical means at this true frontier are within
+one third of the gap, the top $b-1$ partners of each
+vertex are precisely its siblings. The top $b^2-1$ partners
+at $d\ge2$ are precisely those with the same grandparent.
+When the frontier consists of exactly the corresponding
+block, it can be grouped directly.
+
+\begin{lemma}[Cousin-to-sibling scale estimate]\label{lem:ratio}
+Suppose the clades rooted at depth $d\ge2$ and their
+descendant fitted scales are correct as topology input
+and give $\eta_d\ge\eta_*$. On $k$ fresh sites use one
+sibling pair and one cousin pair in every grandparent
+block, selected deterministically from the true labels.
+If $d-1\in I_j$, a ratio of their centered empirical
+agreements estimates $s_j$ with error
+\[
+        C_1\sqrt{\frac{\log(4/\epsilon)}
+                           {k b^{d-2}}}
+\]
+with probability at least $1-\epsilon$, provided
+$k\ge C_2\log(4/\epsilon)$. At the original leaves, a
+single sibling pair in each bottom sibling block estimates
+$s_B$ with the same bound using $b^{h-1}$ pairs in place
+of $b^{d-2}$.
+\end{lemma}
+\begin{proof}
+Within each of the two pair types take a grandparent
+block mean by using one dot product for each site and
+block. At a single site, conditional on all grandparent
+states, the block measurements are independent. For each
+block the conditional distribution of the dot product
+does not depend on the grandparent state, because the
+Potts channel, tie rule and dot product respect alphabet
+permutations. It follows that within each pair type all
+$k b^{d-2}$ observations are independent. The two types
+may be correlated. The same reasoning applies at the bottom
+using each bottom parent and the observed leaf match as
+the dot product. For the latter, the independence is across
+$k b^{h-1}$ observations.
+
+Let $S$ and $C'$ be the centered and rescaled sibling
+and cousin means in (2). They obey
+\[
+        S\ge\eta_*^2 e^{-2g}, \qquad C'/S=e^{-2\tau_{d-1}} .
+\]
+Their empirical versions concentrate by Hoeffding's
+inequality, with each absolute error at most a constant
+times $\sqrt{\log(4/\epsilon)/(k b^{d-2})}$. The lower
+bound on $k$ makes the empirical denominator at least
+$S/2$. The ratio estimate then differs from $C'/S$ by
+at most a constant times the sum of the two input
+errors. Project that ratio onto
+$[e^{-2c_{d-1}s_+},e^{-2c_{d-1}s_-}]$
+and apply $z\mapsto-\log(z)/(2c_{d-1})$. Projection
+does not increase the error and this inverse has bounded
+derivative on the interval. At the leaves the empirical
+centered sibling mean directly estimates
+$e^{-2c_h s_B}$, with the same clipping and inversion
+argument.
+\end{proof}
+
+\section{Algorithm and proof}
+Use one pilot batch on the leaves. Identify the lowest
+sibling blocks by pair ranking. Estimate $s_B$ by the
+leaf part of Lemma~\ref{lem:ratio}, for example selecting
+the two smallest labels in every block. Keep the frontier
+at depth $h$ for the next batch.
+
+Process the bands in descending depth order, using a
+new batch at the start of each band. On entering band
+$I_j$, the current frontier is at depth $D_j$, and
+the fitted scales $s_j',\ldots,s_B'$ have already been
+obtained. At each depth $d$ of this band, compute the root
+call vectors in each recovered descendant clade, using
+the original leaves in that batch. Rank empirical pair
+agreements to recover sibling blocks. If $d=\ell_j>1$,
+also recover grandparent blocks by pair ranking. Choose
+one representative sibling pair and one cousin pair in
+each such block using a fixed label rule. Apply the ratio
+in Lemma~\ref{lem:ratio} to estimate the upper band's
+scale $s_{j-1}$. Then merge each sibling block into its
+parent using the current fitted depth-$d$ length. For
+$d=1$ merge the $b$ known children of the root. Any
+inconsistent partition or undefined ratio can return
+a failure report. The analysis below ensures that these
+cases are absent on the success event.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+At any phase, condition on the earlier batches on which
+the algorithm is correct up to that phase and all
+required scales satisfy their bounds. On every true
+clade in the current phase, all relevant fitted scales
+satisfy those bounds. Each band $j$ controls at most
+$\sum_{d=1}^{D_j} b^d\le b^{D_j+1}/(b-1)$ edges in
+the entire tree. Consequently
+\[
+        \sum_j N_j(s_j-s_j')^2
+          \le C B\frac{\log((B+1)/\delta)}{k}.
+\]
+The bound on $k$ ensures the loss in
+Lemma~\ref{lem:stable} is at most $\rho/2$. Hence the
+gap in (2) applies to all true frontiers in the phase
+simultaneously.
+
+Define the oracle statistics for those frontiers and
+their true clades before using data in the current
+batch, with the fitted scales fixed by the earlier
+batches. For each pair, its dot products lie in
+$[0,1]$ and are iid across sites. A union bound over at
+most $n^2$ pairs at all relevant depths gives the
+needed ranking accuracy with conditional failure
+probability at most $\delta/(2(B+1))$. In the pilot
+this argument applies to the leaf agreements. For each
+scale estimate, preassign the representative pairs
+in the corresponding true blocks with the same label
+rule as the algorithm. Lemma~\ref{lem:ratio} and a
+union bound for the current batch give failure at
+most $\delta/(2(B+1))$ for the estimate, with
+$b^{D_j-1}$ true blocks for scale $j$. In the pilot
+$D_B=h$; for every other scale the calibrating
+frontier is at depth $D_j+1$ before that scale is
+used. No independence between ranking and scale
+calibration within a batch is needed.
+
+On the intersection of these events, induction within
+each batch identifies all true sibling and needed
+grandparent blocks, so the algorithm uses exactly
+the true-block statistics. Induction over batches and
+the conditional failure bounds give success at least
+$1-\delta$. One pruning computation takes $O(q^2)$
+work per traversed edge per site. The sum of the
+numbers of traversed edges over all clades at any
+one level is $O(n)$, and there are $O(\log n)$ levels.
+Agreement calculation and ranking are polynomial in
+the number of frontier vertices. This proves the
+claimed arithmetic-time and sampling bounds.
+\end{proof}
+
+\begin{corollary}[Continuous homogeneous threshold on complete binary trees]
+\label{cor:sharp}
+Fix $q\ge2$ and complete binary trees with one
+unknown common edge length in a positive bounded interval.
+If the upper endpoint is strictly below the homogeneous
+ancestral threshold, the minimax topology sample
+requirement at any fixed positive success confidence
+bounded away from zero and one is of order $\log n$.
+If the upper endpoint is strictly above the ancestral
+threshold, the minimax sample requirement is polynomially
+large in $n$.
+\end{corollary}
+\begin{proof}
+For the upper bound use $B=1$ and $c_d=1$ in
+Theorem~\ref{thm:main}. The degradation argument gives
+monotonicity in homogeneous length, so any length
+below the supremum of the root-reconstructible interval
+satisfies (1). For an elementary logarithmic lower
+bound, labelings of the complete shape yield at least
+$n!/2^{n}$ distinct unrooted topologies. The automorphism
+count of a rooted complete binary tree with $n$ leaves is
+$2^{n-1}$; the central suppressed edge of the unweighted
+shape is identifiable and restoring a root there preserves
+the bound. A $k$-site input has at most $q^{nk}$
+possible values. Under a uniform prior on the distinct
+topologies, the chance of a correct guess is at most
+$q^{nk}$ divided by that number of topologies, including
+for a randomized algorithm. Stirling's estimate gives the
+lower bound. For the polynomial lower bound apply
+Mossel, Roch and Sly's Theorem 2 \cite{MRS} to the
+subfamily with every edge at the upper endpoint of the
+interval. Their argument bounds success away from any
+fixed positive constant below the polynomial sample scale,
+even with the common edge length supplied. Equality at
+the ancestral threshold is separate.
+\end{proof}
+
+\section{Source scope and earlier work}
+The source paper's Conjecture 1 asks whether ancestral
+reconstructibility implies logarithmic topology reconstruction
+\cite[\S5, p.~1642]{MRS}. Example 1 defines homogeneous
+\emph{shape} as a complete binary tree and allows varying
+edge lengths. Its Theorem 1 proves a longer-edge regime
+for sufficiently large $q$ by using an edge-independent
+ancestor decoder. The present class restricts the way
+edge lengths vary and handles each fixed $q$ throughout
+its homogeneous ancestral reconstruction phase. Sly's
+Theorem 1.2 supplies a nonempty beyond-Kesten--Stigum
+interval for every $q\ge5$ on every regular branching
+degree $b\ge2$ \cite{Sly}. The corollary identifies
+the relevant threshold for complete binary trees with
+one unknown continuous length. It leaves its numerical
+value and the topology sample complexity at the threshold
+to separate arguments.
+
+Below Kesten--Stigum, logarithmic-sample reconstruction is
+already obtained on the bounded CFN edge grid by Daskalakis,
+Mossel and Roch \cite{DMR}, and on bounded grids for general
+fixed reversible matrices by Roch \cite{Roch}. Roch and
+Sly's symmetric-model theorem studies global topology
+maximum likelihood over the bounded grid \cite{RS}.
+A later result on inexact ancestral likelihood handles
+constant-factor parameter errors for sufficiently short
+CFN edges \cite{Clancy}. Our proof uses spatially replicated
+scale estimates and controls the whole clade law by their
+total squared edge error. It therefore uses the full
+ancestral reconstruction regime of the Potts channel.
+For arbitrary heterogeneous edge lengths, the companion
+draft uses exact grid recovery and explicit decoder
+calibration \cite{Grid}. Arbitrary continuous lengths and
+unbalanced shapes remain outside the present theorem.
+
+\paragraph{Attribution.}
+Elchanan Mossel, S\'ebastien Roch and Allan Sly formulated
+Steel's Program in the cited source. OpenAI Codex assisted
+with source review, proof drafting, code, synthetic checks
+and draft Lean statements under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{MRS}
+E. Mossel, S. Roch and A. Sly. On the inference of large
+phylogenies with long branches: How long is too long?
+\emph{Bull. Math. Biol.} 73 (2011), 1627--1644.
+\href{https://doi.org/10.1007/s11538-010-9584-6}{DOI}.
+\bibitem{Sly}
+A. Sly. Reconstruction for the Potts model.
+\emph{Ann. Probab.} 39 (2011), 1365--1406.
+\href{https://doi.org/10.1214/10-AOP584}{DOI}.
+\bibitem{DMR}
+C. Daskalakis, E. Mossel and S. Roch. Evolutionary trees
+and the Ising model on the Bethe lattice.
+\emph{Probab. Theory Relat. Fields} 149 (2011), 149--189.
+\href{https://doi.org/10.1007/s00440-009-0246-2}{DOI}.
+\bibitem{Roch}
+S. Roch. Phase transition in distance-based phylogeny reconstruction.
+\href{https://arxiv.org/abs/1108.5781}{arXiv:1108.5781} (2011).
+\bibitem{RS}
+S. Roch and A. Sly. Phase transition in the sample complexity of
+likelihood-based phylogeny inference.
+\emph{Probab. Theory Relat. Fields} 169 (2017), 3--62.
+\href{https://doi.org/10.1007/s00440-017-0793-x}{DOI}.
+\bibitem{Clancy}
+D. Clancy Jr., H. Lyu, S. Roch and A. Sly.
+Likelihood-based root state reconstruction on a tree:
+Sensitivity to parameters and applications.
+\emph{Electron. J. Probab.} (2026).
+\href{https://doi.org/10.1214/26-ejp1508}{DOI}.
+\bibitem{Grid}
+T.-A. Vu-Le. Logarithmic Potts tree reconstruction on a branch-length grid.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1708}{Draft, 2026}.
+\end{thebibliography}
+\end{document}

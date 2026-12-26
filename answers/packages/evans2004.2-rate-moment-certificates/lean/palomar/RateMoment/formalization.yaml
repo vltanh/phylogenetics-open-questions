@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sharp two-moment certificates for a phylogenetic Laplace readout"
+  description: >-
+    A verified Lean formalization applying classical two-moment Laplace
+    bounds to exact inverse identified sets for one phylogenetic correlation.
+    Arbitrary finite mean-one rate laws with second moment at most M yield a
+    complete possible-time interval, a sharp strictly positive-rate endpoint
+    distinction, exact observation-error feasibility, and maximal local inverse
+    condition number exp(MT). The second-moment bound is supplied. Full tree-law
+    identifiability and estimation of rate-law information remain outside scope.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.ST", "q-bio.PE"]
+  msc2020: ["62F11", "62P10", "92D15"]
+
+sources:
+  - title: "Sharp two-moment certificates for a phylogenetic Laplace readout"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/identifiability-classification-2026-11-29/evans2004.2-rate-moment-certificates"
+    relationship: other
+    note: >-
+      Accompanying docs/paper.tex and PDF. The inequalities are credited to
+      classical moment theory; the Lean package supplies their proof and constructive
+      inverse applications.
+  - title: "Unidentifiable divergence times in rates-across-sites models"
+    authors: ["Steven N. Evans", "Tandy Warnow"]
+    id: "doi:10.1109/TCBB.2004.34"
+    type: article
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 1(3) (2004), 130-134"
+    relationship: background
+    note: >-
+      Source of question evans2004.2 about information on a rate law sufficient
+      to control the functional inverse of its Laplace transform. This package
+      addresses a conditional single-contrast part, not joint identifiability.
+    author_endorsement: not-contacted
+  - title: "Sharp Bounds on Laplace-Stieltjes Transforms, with Applications to Various Queueing Problems"
+    authors: ["A. E. Eckberg, Jr."]
+    id: "doi:10.1287/moor.2.2.135"
+    type: article
+    location: "Mathematics of Operations Research 2(2) (1977), 135-142"
+    relationship: background
+    note: "Classical prior work on sharp moment bounds for Laplace transforms; no novelty claim is made for the two-moment envelope."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete proof source is provided for finite-law tangent Jensen and
+    size-biased bounds, the closed and positive-rate image classifications,
+    exact inverse length region, noisy feasibility, monotonicity in the moment
+    bound, uniform inverse error and exact maximal local condition number,
+    rate-law mismatch certificates, binary probability validity, and a
+    nonnegative-rate nonuniform-inversion counterfamily. Lean and NanoDa accepted the 13
+    Comparator targets. The Python interval solver is reference
+    code and is not a formal refinement. General probability measures, the
+    stochastic-tree bridge, full-pattern feasibility, and learning M are excluded.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agent studied the source question and classical
+        moment-bound literature, wrote the proof sources and manuscript, and
+        checked exact finite-law identities and rational endpoint enclosures.
+        The coordinating agent independently reviewed the mathematics and
+        reference interval algorithm. The integration build, axiom audit, and
+        Comparator replay with Lean and NanoDa passed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared executor"
+      prompting_notes: >-
+        Select theoretical identifiability questions, strengthen results in the
+        source authors' direction, supply matching draft Lean and manuscript
+        packages, and prepare a PR. Compilation was not required by the user.
+  spend_usd: "not tracked"
+  notes: >-
+    AI-assisted formalization. Intentional Challenge placeholders are excluded from
+    the zero counts for the proof library and supplied Solution.
+
+fidelity:
+  divergences: >-
+    Numbered mathematical claims use the finite-law definitions and proofs in
+    the manuscript. The source-model interpretation and Python implementation
+    refinement are explicitly outside the formal claim. Classical inequalities
+    are proved from elementary exponential and calculus results, not assumed.
+
+review:
+  status: "agent-reviewed and kernel-verified"
+  reviewers: ["GPT-6 Astra Pro, separate agent mathematical and source review"]
+  notes: >-
+    Axiom audit covered 155 project declarations. The Lean and NanoDa kernels
+    accepted all 13 Comparator targets. Independent human review and external
+    submission are outside this record.
+
+alignment:
+  namespace: "RateMomentChallenge"
+  statements:
+    - source: "Proposition 1: classical upper envelope"
+      lean: "RateMomentChallenge.correlation_upper"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Proposition 1: strictly positive rates"
+      lean: "RateMomentChallenge.correlation_upper_strict"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 2: nonnegative finite-law image"
+      lean: "RateMomentChallenge.attainable_iff"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 2: strictly positive finite-law image"
+      lean: "RateMomentChallenge.positive_attainable_iff"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 2: second moment one"
+      lean: "RateMomentChallenge.moment_one_iff"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 3: exact length region"
+      lean: "RateMomentChallenge.length_region_iff"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 4: observation-error feasibility"
+      lean: "RateMomentChallenge.noisy_attainable_iff"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Paragraph after Theorem 4: monotonicity in the moment bound"
+      lean: "RateMomentChallenge.attainable_mono"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 5: uniform inverse error"
+      lean: "RateMomentChallenge.inverse_error_bound"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Theorem 5: optimal local condition number"
+      lean: "RateMomentChallenge.optimal_local_condition"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Corollary 6: model and observation error"
+      lean: "RateMomentChallenge.inverse_error_with_law_mismatch"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Section 1: binary probability normalization and contrast"
+      lean: "RateMomentChallenge.binary_contrast_valid"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa."
+    - source: "Proposition 7: nonnegative-rate nonuniform inversion"
+      lean: "RateMomentChallenge.arbitrarily_close_readouts"
+      module: "RateMoment.Solution"
+      status: proved
+      note: "Accepted by Lean and NanoDa. The witness permits rate zero."
+
+acknowledgements: "Lean 4, Mathlib, and the cited classical moment inequalities."

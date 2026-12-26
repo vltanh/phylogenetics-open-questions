@@ -1,0 +1,66 @@
+# Palomar source submission package
+
+This directory follows `fischer2025-perfect.3-fixing-taxon-extremum/`.
+The archive [palomar-submission.zip](palomar-submission.zip) preserves this
+layout and contains the manuscript, Lean sources, executable checks,
+pinned build inputs, and **11 Challenge/Solution targets**.
+
+## Status
+
+The pinned Lake build, axiom audit, computational checks, exact target matching,
+admission scans and v0.4 metadata validation passed. Lean and NanoDa accepted
+all 11 targets in Comparator replay. The paper records the earlier source
+review. Palomar submission is pending.
+
+The manuscript's theorem map is the authority for formalization scope.
+Cited background, implementation correspondence and resource arguments
+identified there remain paper-level arguments. Dependencies must be fetched
+with the pinned toolchain; they are not vendored in the archive.
+
+## Entry points
+
+- Manuscript: `docs/paper.pdf` and `docs/paper.tex`.
+- Lake project: `lean/`.
+- Challenge: `lean/palomar/HardRecon/Challenge.lean`.
+- Solution: `lean/palomar/HardRecon/Solution.lean`.
+- Comparator configuration: `lean/palomar/HardRecon/comparator.json`.
+- Metadata: `lean/palomar/HardRecon/formalization.yaml` (schema v0.4).
+- Check receipts: `checks/package_verification.json` and the algorithm's
+  verification reports.
+
+The Challenge imports canonical theorem-free local definitions. Its
+intentional placeholders are separate from the proof library and Solution,
+which contain no admitted proofs or custom axioms. The configured permitted
+standard axioms are `propext`, `Classical.choice` and `Quot.sound`. The complete
+axiom audit checked 299 project declarations.
+
+## Reproduce the build and comparison
+
+From the extracted question directory:
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python scripts/sync_challenge.py --check
+lake env lake comparator --config=palomar/HardRecon/comparator.json --json
+```
+
+The supplied toolchain and manifest pin the dependencies. Do not change the
+Challenge's statement to make a Solution pass; update the manuscript and
+all aligned targets together if review changes a mathematical claim.
+
+## Archive integrity
+
+From this directory, `sha256sum -c submission.sha256` checks the download.
+After extraction, `sha256sum -c manifest.sha256` checks every archived source
+and paper. The archive excludes caches and build products. To regenerate
+it after changes, run from the repository root:
+
+```sh
+python scripts/package_gdl_drafts.py doyon2008.3-nonbinary-reconciliation
+```
+
+Re-run the relevant source and computational checks and refresh their
+receipts before regenerating an archive.

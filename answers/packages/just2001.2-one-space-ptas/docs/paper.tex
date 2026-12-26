@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\spc}{\operatorname{SP}}
+\newcommand{\ind}{\mathbf{1}}
+\title{Approximating sum-of-pairs alignment over all shifts}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For any fixed rational letter and gap matrix with zero diagonal and strictly positive off-diagonal entries, gap-0 alignment has a deterministic polynomial-time approximation scheme. The words may shift by arbitrary distances. We allow asymmetric scoring in input order and a uniform nonnegative opening charge for equal-length words. The method estimates the contribution of future rows by sampling their representatives relative to a reference word. A penalty in the greedy rule absorbs the errors at the chosen representatives. The resulting bound is independent of the number of choices per row, so polynomially listed choices suffice.
+\end{abstract}
+
+\section{Scope}
+Just \cite[pp.~616--618]{just} asks about MAX SNP-hardness for metric scoring and for positive off-diagonal costs. For $n$ input rows, ordered as given, minimize
+\[
+       \spc(x)=\sum_{i<j}\cost(x_i,x_j)
+\]
+over choices $x_i$ from nonempty finite sets $S_i$ of representatives. Each representative is a word on a common set of columns. A gap is an alphabet symbol. The basic cost sums matrix entries over the columns. We always use the smaller row index as the first argument. Scale the positive entries to have minimum one and maximum $M$. The alphabet size $q$ includes the gap.
+
+In the equal-length gap-0-1 problem every row takes exactly one space at the left or right. For metric scoring, the sum over columns is a metric on padded words. The triangle inequality holds column by column and unequal words differ at some column. Just and Della Vedova \cite{jd} obtain a PTAS by metric switchboard location with boundedly many choices per row. See Just \cite[slides 16--20]{talk} for the distinction between this result and the case of growing choice sets. Duplicate representatives can be treated as the same point with distinct row memberships. A strict no-empty-column convention requires that both orientations occur. Enumerating a row fixed to each orientation implements this constraint. Below the cost can vanish between coincident points and there is no constraint on disjointness of the choice sets.
+
+\begin{theorem}\label{ptas}
+For a fixed normalized rational matrix as above, sum-of-pairs minimization over explicitly listed representatives has a deterministic PTAS. One may add $w\ind[\sigma(x)\ne\sigma(y)]$ to each pair cost, for a fixed nonnegative rational $w$ in normalized units and a polynomial-time computable label $\sigma$ of a representative. For rational $\varepsilon>0$, it suffices to try samples of length
+\[
+ m=\max\{1,\lceil 256K/\varepsilon^2\rceil\},\qquad K=qM^2+w^2 .
+\]
+The number of passes is at most $P^{m+1}$, where $P=\sum_i |S_i|$.
+\end{theorem}
+
+\section{A representation and a reference row}
+Use a read vector $R(x)$ and a change vector $F(a,y)$ in a common finite coordinate space. Write $D(x,a)=\|R(x)-R(a)\|^2$, with Euclidean norm. The proof uses just
+\begin{align}
+ D(x,a)&\le4\cost(x,a),&
+ \|F(a,y)\|^2&\le K D(y,a),\label{bounds}\\
+ R(x)\cdot F(a,y)&=\cost(x,y)-\cost(x,a).\label{repr}
+\end{align}
+Use coordinates $(c,b)$ for a column and a symbol. Set $R(x)_{cb}=\ind[x_c=b]$ and $F(a,y)_{cb}=d(b,y_c)-d(b,a_c)$. The squared read distance is twice the number of differing columns. Each such column adds at most $qM^2$ to the squared change norm. This proves the conditions for the additive cost alone. For the optional fee append unit coordinates $e_{\sigma(x)}$ to the read vector and $w(e_{\sigma(a)}-e_{\sigma(y)})$ to the change vector. Different labels require a differing column. Hence the squared read distance is at most four times the cost and the extra squared change norm is at most $w^2 D(y,a)$. Only labels occurring in the input need coordinates.
+
+Let $y$ be an optimum of value $Y$. Choose $a$ among its representatives to minimize $A=\sum_i D(y_i,a)$. Symmetry of $D$ and \eqref{bounds} give $nA\le 8Y$ by summing over candidate rows. Only this inequality needs symmetry, and it uses the read distance.
+
+\section{The algorithm}
+Try every reference representative $a$. For every list of $m$ pairs consisting of a row index $j$ and a representative $v\in S_j$, allowing repetitions, form the estimates
+\[
+ Z_i=\frac{n}{m}\sum_{(j,v)\text{ in list},\,j>i} F(a,v),
+ \qquad P_i(u)=(n-i)\cost(u,a)+R(u)\cdot Z_i ,
+\]
+using indices $1$ through $n$ and counting multiplicities. For $r=\varepsilon n/32$, take the rows in order, choosing $x_i$ to minimize
+\[
+           \sum_{j<i}\cost(x_j,u) + P_i(u) + rD(u,a),
+           \qquad u\in S_i .
+ \tag{3}
+\]
+Return a pass of lowest actual score. Order within the sample is immaterial, and one can omit lists assigning different guesses to the same index. Each pass has polynomial cost, including exact rational comparisons. A zero optimum requires no special test.
+
+\begin{lemma}\label{sample}
+For the reference above there is a tried list using $v=y_j$ at every sampled index and satisfying
+\[
+       E=\sum_i\left\|Z_i-\sum_{j>i} F(a,y_j)\right\|^2
+            \le n^2 K A/m.
+\]
+\end{lemma}
+\begin{proof}
+Stack a vector $T_j$ with block $i$ equal to $\ind[i<j]F(a,y_j)$. Thus
+$\sum_j\|T_j\|^2\le nKA$. With $T=\sum_j T_j$, the centered vectors $W_j=nT_j-T$ sum to zero. Expanding squares gives
+$\sum_j\|W_j\|^2=n^2\sum_j\|T_j\|^2-n\|T\|^2$.
+For any partial sum $v$, averaging $\|v+W_j\|^2$ over $j$ gives at most $\|v\|^2+n\sum_j\|T_j\|^2$. Repeatedly choose an index attaining at most the average. The resulting sum of $m$ centered vectors is $m$ times the stacked error. Dividing its squared norm by $m^2$ proves the claim.
+\end{proof}
+
+\begin{lemma}\label{comparison}
+For any pass whose estimates have total squared error $E$ relative to $y$,
+\[
+          2r\bigl(\spc(x)-Y\bigr)\le 4r^2 A+E .
+\]
+\end{lemma}
+\begin{proof}
+Write $e_i=Z_i-\sum_{j>i} F(a,y_j)$. By \eqref{repr} the prediction $P_i(u)$ exceeds the true contribution against the future of $y$ by $R(u)\cdot e_i$, a signed quantity. For any two representatives $u,v$,
+\[
+  2r(R(v)-R(u))\cdot e_i
+     \le 2r^2\bigl(D(u,a)+D(v,a)\bigr)+\|e_i\|^2 .
+\]
+Indeed split the difference through $R(a)$ and use
+$2r z\cdot e_i\le 2r^2\|z\|^2+\|e_i\|^2/2$ on both terms. This holds even when $u$ depends on the list.
+
+Starting with $y$, replace its rows successively by the pass choices. At step $i$ the earlier rows are $x_j$ and the later ones are $y_j$. By (3) the increment in true score is at most
+\[
+ r\bigl(D(y_i,a)-D(x_i,a)\bigr)+(R(y_i)-R(x_i))\cdot e_i .
+\]
+After multiplication by $2r$, the negative penalty on the chosen row cancels its error term. Summing the resulting bounds gives the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ptas}]
+Use the pass from Lemma~\ref{sample}. With $nA\le8Y$ and $m\varepsilon^2\ge256K$, its squared error is at most $n\varepsilon^2Y/32$. Lemma~\ref{comparison} gives
+\[
+ \spc(x)-Y \le 2rA+ E/(2r) \le \varepsilon Y/2+\varepsilon Y/2 .
+\]
+The best pass is at least as good. The reference and sampled row guesses are all the information about $y$ used in that pass. Enumeration has the stated bound and the exponent is constant for each fixed scoring scheme and accuracy.
+\end{proof}
+
+\section{Consequences for alignment}
+\begin{corollary}
+Gap-0 and gap-0-1 on nonempty equal-length words admit a PTAS for the matrices of Theorem~\ref{ptas}, including a fixed nonnegative opening charge per projected gap run. Under additive scoring a PTAS also applies when a fixed number of internal gap runs per row is permitted.
+\end{corollary}
+\begin{proof}
+Let each word have length $L$. No legal alignment has width exceeding $nL$ since every column contains a letter. For gap-0, use all starts $0,\ldots,nL-L$, padding to width $nL$. Any legal alignment extends by empty columns, and deleting empty columns preserves order, contiguity and additive cost. Each start is recoverable from the padded row by its first letter. For different starts, after deleting common gaps a pair has one leading and one trailing run, in opposite rows, even for disjoint intervals. Equal starts give no projected gaps. Thus set $\sigma$ to the start and $w$ to twice the normalized opening charge. Deleting empty columns preserves equality of starts.
+
+For gap-0-1 use width $L+1$ and the two end placements with both orientations enforced as in Section~1. The strict problem needs at least two rows. The approximation guarantee applies on the restricted menus containing a given optimum, and the best returned alignment satisfies the same guarantee.
+
+With at most $b$ internal runs per row, choose their locations among consecutive letter pairs, their lengths and a start, all with polynomially many possibilities for fixed $b$. Use trailing spaces to fill the width. Deleting empty columns cannot increase the number of internal runs. This includes a fixed budget of inserted spaces per row by restricting the width to $L$ plus that budget and allowing all placements. For these cases use additive costs.
+\end{proof}
+
+The corollary excludes MAX SNP-hardness in the covered cases unless $\mathrm P=\mathrm{NP}$. The cost table must penalize all unequal symbols, including a letter against a gap. The zero-cost wildcard in Just's hardness construction violates that condition. Fully unrestricted internal gaps can produce exponentially many representatives, so Theorem~\ref{ptas} leaves the unrestricted problem open.
+
+\section{Verification}
+Lean proves the metric on padded words, the shift and compaction identities, the read and change vector inequalities, and the sample and comparison lemmas. The theorem \texttt{menu} supplies an allowed reference and a list of indices for which every pass satisfying the row comparisons achieves the bound. It quantifies over guesses agreeing with the comparator on the list. The theorem \texttt{normalized} specializes the bound to positive normalized tables with the optional label fee. The running time, the construction of the menus and the interpretation of projected runs are manuscript arguments.
+
+The accompanying exact arithmetic implementation uses exhaustive search if the entire product fits within the sample enumeration bound. A separate trial parameter exercises small samples without claiming the theoretical ratio for them. For rows $AAA,BBB,AAB$ use the table in order $A,B,\mathrm{gap}$
+\[
+             \begin{pmatrix}0&6&2\\3&0&1\\1&2&0\end{pmatrix}
+\]
+and charge $1/4$ per projected run. The exact gap-0-1 optimum is $27$. The gap-0 optimum is $43/2$, attained at starts $0,3,1$. Direct enumeration and pair projection verify these values.
+
+\begin{thebibliography}{9}
+\bibitem{just} W. Just (2001). \href{https://doi.org/10.1089/106652701753307511}{Computational complexity of multiple sequence alignment with SP-score}. \emph{Journal of Computational Biology} 8, 615--623.
+\bibitem{jd} W. Just and G. Della Vedova (2004).
+\href{https://doi.org/10.1287/ijoc.1040.0093}{Multiple sequence alignment as a facility-location problem}. \emph{INFORMS Journal on Computing} 16.
+\bibitem{talk} W. Just (2005).
+\href{https://sites.ohio.edu/just/TALKS/MSA.pdf}{Complexity of the multiple sequence alignment problem}. Ohio University, April 6, slides 16--21.
+\end{thebibliography}
+\end{document}

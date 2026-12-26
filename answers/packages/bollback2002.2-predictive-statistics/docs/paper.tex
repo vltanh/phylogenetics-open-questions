@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Conditional posterior predictive tests for phylogenetic partition rates}
+\author{The-Anh Vu-Le}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bollback proposed using posterior prediction to detect rate differences
+between alignment partitions. If columns are independent with a shared
+site-pattern law under the null, conditioning on pooled pattern counts
+gives exact predictive checks at every tree and substitution parameter.
+For a specified direction of relative log rate changes, the posterior mean
+of the site log-rate scores yields a conditionally locally most powerful
+test under the prior-marginal alternative. A simpler check based on one
+taxon pair is consistent against any fixed difference among partition
+rates for a shared stationary reversible tree model.
+\end{abstract}
+
+\section{The question and prior work}
+
+In his Conclusions, Bollback \cite[p.~1179]{bollback} suggests checks for
+variation in rates across data partitions and describes the use of targeted
+discrepancies on the same page. Brown and ElDabaje \cite[Methods and
+Table~1]{puma} implement posterior predictive checks for partition and
+mixture models using unconstrained multinomial likelihood. Brown
+\cite[Methods, Test Statistics]{brown} uses tree length and other summaries
+of the tree posterior. Rodrigue, Philippe and Lartillot
+\cite[Predictive Substitution Mapping]{rodrigue} use variation in mapped
+substitutions across sites. Lanfear et al.\ \cite[Finding the Best-Fit Model
+of Molecular Evolution for Each Subset]{partitionfinder} fit independent
+rate multipliers for subsets on a common proportional-branch tree.
+These comparisons and discrepancies give ways to study heterogeneity.
+Here the target is equality of the partition rate multipliers, with a
+reference law conditioned on all pooled pattern counts. The calibration
+uses the conditional prediction of Bayarri and Berger \cite[Eqs.~(10)--(11)]{bb}
+and the finite permutation principle of Hemerik and Goeman
+\cite[Theorems~1--2 and Section~3.4]{hg}. The score and consistency
+arguments below specialize these ideas to the phylogenetic rate direction.
+
+\section{Conditional reference distribution}
+
+Fix a finite set \(\mathcal X\) of complete site patterns for the same
+labeled taxa and a deterministic partition \(g\colon\{1,\ldots,n\}\to
+\{1,\ldots,K\}\) with sizes \(m_k>0\), \(K\ge2\).
+Write \(X_j\) for the pattern in slot \(j\), \(\theta\) for a shared tree and
+substitution parameters, and \(p_\theta(x)\) for the pattern law. Under the
+null the \(X_j\) are independent with law \(p_\theta\). Any common iid
+site-rate mixture can be incorporated into \(p_\theta\).
+Let \(C=(C_x)_x\) record pooled counts and \(T=(T_{kx})_{k,x}\) record
+partition-by-pattern counts. Let \(\Omega_C\) denote the sequences with
+pooled counts \(C\). Apply the conditional law only to \(C\) with positive
+probability. For any table \(t\) having margins \((m,C)\),
+\begin{equation}\label{eq:hyper}
+q_C(t)=\Prb_\theta(T=t\mid C)=
+\frac{\prod_k m_k!\,\prod_x C_x!}{n!\,\prod_{k,x}t_{kx}!}.
+\end{equation}
+
+\begin{theorem}[Exact check]\label{th:exact}
+For every fixed null parameter assigning positive probability to \(C\),
+the conditional distribution of the ordered sequence is uniform on
+\(\Omega_C\). The same rule holds after conditioning a predictive replicate
+on pooled counts \(C\) and averaging over any posterior on null
+parameters for which these counts have positive probability almost surely.
+For any discrepancy \(D\) whose rule is fixed given \(C\), the randomized
+upper probability
+\[
+p_*(t,U) = \Prb_{q_C}\{D(T)>D(t)\}
+  + U\Prb_{q_C}\{D(T)=D(t)\}, \qquad U\sim\operatorname{Unif}[0,1]
+\]
+is uniform under the null conditional on \(C\). The full upper tail
+\(\Prb_{q_C}\{D(T)\ge D(t)\}\) yields a conservative test.
+\end{theorem}
+
+\begin{proof}
+Every ordered sequence in \(\Omega_C\) has the same likelihood
+\(\prod_x p_\theta(x)^{C_x}\). Of the \(n!/\prod_x C_x!\) sequences in
+\(\Omega_C\), exactly \(\prod_k m_k!/\prod_{k,x}t_{kx}!\) give table \(t\).
+Thus the conditional law is constant in \(\theta\). In the predictive
+mixture one can first draw \(\theta\) from its updated law given the
+replicate's pool, or average the conditional laws directly. Both give
+\(q_C\). Sorting the distinct discrepancy values, each has a
+randomization interval of length precisely its probability, and these
+intervals tile \([0,1]\). The full upper tail is the right endpoint of its
+interval.
+\end{proof}
+
+Null fitting on the pool can be done once. Whole columns are shuffled,
+retaining dependence among taxa in a column. With \(B\) independent
+uniform reallocations and fresh continuous random tie breakers on all
+\(B+1\) scores, the descending rank of the observed score is discrete
+uniform by conditional exchangeability. Rejecting for ranks at most
+\(\lfloor\alpha(B+1)\rfloor\) has conditional size at most \(\alpha\).
+If the labels or score direction are selected using observed group
+differences, that selection must be incorporated in the discrepancy
+and repeated for each allocation. Sites with different taxon sets or
+other known strata can be shuffled within strata under independent iid
+laws within strata. Site dependence can invalidate the uniform law.
+
+\section{A directional rate score}
+
+Fix a vector \(a\in\mathbb R^K\) in advance. At alternative parameter
+\(h\), partition \(k\)
+uses \(p_{\theta,a_kh}\), where \(p_{\theta,z}\) is the pattern law
+after all branch lengths are multiplied by \(\exp z\) and
+\(p_{\theta,0}=p_\theta\). For the derivative result below take a proper
+prior \(\Pi\) on \(\theta\) common across \(h\). Assume the pooled
+likelihood is positive \(\Pi\)-almost surely, the integrated likelihood
+is positive, and differentiation through the integral at \(h=0\) is
+valid for each sequence in \(\Omega_C\). Also assume that the log-rate
+score for each occurring pattern is integrable under the pooled
+posterior. These assumptions hold for a finite prior on models with
+positive pattern probabilities and differentiable transition matrices. Define the pooled posterior and
+score by
+\begin{equation}\label{eq:score}
+d\Pi_C(\theta) =
+\frac{\prod_x p_\theta(x)^{C_x}\,d\Pi(\theta)}
+{\int\prod_x p_\eta(x)^{C_x}\,d\Pi(\eta)},\qquad
+s_C(x)=\E_{\Pi_C}\left[
+   \left.\partial_z\log p_{\theta,z}(x)\right|_{0}\right],\qquad
+D_C(t)=\sum_{k,x}a_k t_{kx}s_C(x).
+\end{equation}
+Only scores for \(C_x>0\) are required. The vector \(a\) can also be
+selected from the pool for a conditional check. In that case the
+power statement refers to the direction fixed at the given pool.
+
+\begin{theorem}[Conditional local power]\label{th:local}
+Conditional on \(C\), the log derivative of the prior-marginal density
+of a table \(t\) at \(h=0\) equals \(D_C(t)-\E_{q_C}D_C\).
+Among all tests of conditional size \(\alpha\), the randomized upper
+tail of \(D_C\) maximizes the right derivative at \(h=0\) of conditional
+power. The same statement holds for a fixed \(\theta\) using its
+unaveraged score. With \(\bar a=(\sum_k m_k a_k)/n\) and
+\(\bar s=(\sum_x C_xs_C(x))/n\), the conditional variance is
+\begin{equation}\label{eq:var}
+\Var_{q_C}(D_C)=
+\frac{\bigl(\sum_k m_k(a_k-\bar a)^2\bigr)
+      \bigl(\sum_x C_x(s_C(x)-\bar s)^2\bigr)}{n-1}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For \(y\in\Omega_C\), put
+\(A_h(y)=\int\prod_j p_{\theta,a_{g(j)}h}(y_j)d\Pi(\theta)\).
+The log derivative of \(A_h(y)\) at zero is
+\(\sum_j a_{g(j)}s_C(y_j)\) by the product rule and the common pool
+posterior. Differentiating the quotient
+\(A_h(y)/\sum_{z\in\Omega_C} A_h(z)\) subtracts the conditional mean
+score. Every sequence yielding a given table has the same value and
+the multiplicity is independent of \(h\).
+For a test \(\phi\in[0,1]\) with \(\E_{q_C}\phi=\alpha\), the derivative
+of power is \(\E_{q_C}[\phi(D_C-\E_{q_C}D_C)]\).
+Let \(\phi_*\) reject above a threshold \(c\) and randomize on \(c\)
+to attain size \(\alpha\).
+The difference of power derivatives is
+\(\E_{q_C}[(\phi_*-\phi)(D_C-c)]\ge0\), pointwise by construction.
+A point prior gives the fixed-parameter assertion.
+For the variance, center the \(n\) slot coefficients and the \(n\)
+pooled scores. Under a uniform permutation the score at each slot has
+variance \(v=\sum_x C_x(s_C(x)-\bar s)^2/n\). Scores at two different
+slots have covariance \(-v/(n-1)\) because their sum is fixed and slots
+are exchangeable. Summing the variance of the centered linear
+combination gives \eqref{eq:var}.
+\end{proof}
+
+The optimality statement concerns the prior-marginal conditional
+alternative. Calibration holds for each null parameter, even for a
+plug-in or Monte Carlo approximation to \(s_C\) computed from the pool
+with randomness independent of the allocation. If all \(a_k\) are
+equal, \(D_C\) is constant given \(C\), as expected for a shared rate
+change. For a fixed \(a\), differentiating ordinary tree pruning
+\cite[Equations~(4)--(5)]{felsenstein} evaluates
+\(s_\theta(x)\) in one augmented pass. On an edge of length \(\ell\)
+and generator \(Q\), use
+\(P=e^{\ell Q}\) and \(P'=\ell QP\).
+For a child likelihood vector \(L\), carry
+\(PL\) and \(P'L+PL'\), then apply the product rule to child
+contributions and integrate at the root. Per distinct pattern this
+requires \(O(Eb^2)\) arithmetic on a tree with \(E\) edges and \(b\)
+states once the two edge matrices are available. Pooled posterior
+draws give all score estimates before any permutation.
+A predeclared maximum of centered, standardized statistics across
+several directions is also calibrated by Theorem~\ref{th:exact}.
+
+\section{An omnibus test from one pair of tips}
+
+For a fixed pair of observed tips, let \(M_k\) be the observed mismatch
+proportion in partition \(k\), and set \(D=\max_{k,l}|M_k-M_l|\).
+Under the null every permutation of the pooled mismatch bits is
+equally likely, conditional on their total. The same law follows from
+shuffling the complete patterns. Write \(p_{\rm tail}\) for its
+conservative upper probability.
+
+\begin{theorem}[Consistency]\label{th:consistency}
+Suppose there are at least two states and \(Q\) is an irreducible
+rate generator reversible with stationary distribution \(\pi\), used
+with a stationary root on one shared tree. Choose tips at positive
+finite path length \(d\). Suppose partition \(k\) has iid sites with
+branch lengths all scaled by a fixed \(r_k>0\), sites are independent
+across partitions, and every \(m_k\) tends to infinity with fixed
+\(K\). If two \(r_k\)'s differ, the test
+\(p_{\rm tail}\le\alpha\) has power tending to one for every fixed
+\(\alpha>0\).
+\end{theorem}
+
+\begin{proof}
+Stationarity, reversibility and the common generator give pair
+probabilities \(\pi_i(e^{r_kdQ})_{ij}\). Conjugate \(Q\) by
+\(\operatorname{diag}(\sqrt\pi)\) to obtain a real symmetric
+matrix, with orthonormal eigenvectors \(u_j\) and eigenvalues
+\(-\lambda_j\). Irreducibility gives \(\lambda_0=0<\lambda_j\) for
+\(j>0\). The mismatch probability is
+\[
+f(r)=1-\sum_j w_j e^{-rd\lambda_j},\qquad
+ w_j=\sum_i\pi_i u_j(i)^2>0 .
+\]
+Its derivative is strictly positive. Therefore \(D\) converges in
+probability to \(\Delta=\max_{k,l}|f(r_k)-f(r_l)|>0\), by independent
+Bernoulli sampling. Conditional on a pool of bits with mean
+\(\widehat p\), any shuffled \(M_k^*\) has mean \(\widehat p\)
+and variance
+\(\widehat p(1-\widehat p)(n-m_k)/(m_k(n-1))\le 1/(4m_k)\).
+If \(D^*\ge D>0\), some \(M_k^*\) differs from \(\widehat p\) by
+at least \(D/2\). Chebyshev's inequality and a union bound yield
+\[
+p_{\rm tail}\le \min\left\{1,\sum_k\frac{1}{m_kD^2}\right\}.
+\]
+On an event with probability tending to one, \(D\ge\Delta/2\),
+and the upper bound tends to zero.
+\end{proof}
+
+For a JC69 tip pair, \(f(r)=3(1-e^{-4rd/3})/4\).
+Every mismatch pattern has the same rate score and every match pattern
+has another, strictly smaller one, even after averaging over positive
+\(d\). In two groups, for a contrast with \(a_2>a_1\), the directional
+score test sorts the same hypergeometric counts as the one-sided Fisher
+exact test. For example, with fixed groups of eight columns, two
+mismatches in the first and seven in the second give upper probability
+\(29/1430\) for an excess in the second. The exact reference calculation
+and finite score derivatives are checked in the accompanying script.
+For the two-sided range test with mismatch probabilities \(1/4\) and
+\(1/2\), exact power at level \(0.05\) is \(0.0870,0.3367,0.8017,0.9821\)
+for groups of \(8,24,64,128\) sites each, respectively. These are
+binomial sums over the rejection sets of the conditional test.
+A rejection indicates a pattern-law difference associated with the
+labels. The rate interpretation uses the shared tree, \(\pi\) and \(Q\).
+Model differences correlated with labels can also cause rejection.
+
+\section{Scope}
+
+The directional score and pair mismatch range address equal rate
+multipliers in Bollback's example. Partitions with unknown site
+dependence, nonoverlapping taxon coverage, or heterogeneous nuisance
+parameters need additional assumptions. The reference calculations use
+exact rational arithmetic on synthetic inputs.
+
+\begin{thebibliography}{10}
+\bibitem{bollback} J.~P. Bollback. Bayesian model adequacy and choice in
+phylogenetics. \emph{Mol. Biol. Evol.} 19(7), 1171--1180, 2002.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a004175}{DOI}.
+\bibitem{puma} J.~M. Brown and R. ElDabaje. PuMA: Bayesian analysis of
+partitioned (and unpartitioned) model adequacy. \emph{Bioinformatics}
+25(4), 537--538, 2009. \href{https://doi.org/10.1093/bioinformatics/btn651}{DOI}.
+\bibitem{brown} J.~M. Brown. Detection of implausible phylogenetic
+inferences using posterior predictive assessment of model fit.
+\emph{Syst. Biol.} 63(3), 334--348, 2014.
+\href{https://doi.org/10.1093/sysbio/syu002}{DOI}.
+\bibitem{rodrigue} N. Rodrigue, H. Philippe and N. Lartillot.
+Assessing site-interdependent phylogenetic models of sequence evolution.
+\emph{Mol. Biol. Evol.} 23(9), 1762--1775, 2006.
+\href{https://doi.org/10.1093/molbev/msl041}{DOI}.
+\bibitem{partitionfinder} R. Lanfear, B. Calcott, S.~Y.~W. Ho and S. Guindon.
+PartitionFinder: Combined selection of partitioning schemes and substitution
+models for phylogenetic analyses. \emph{Mol. Biol. Evol.} 29(6),
+1695--1701, 2012. \href{https://doi.org/10.1093/molbev/mss020}{DOI}.
+\bibitem{bb} M.~J. Bayarri and J.~O. Berger. P values for composite null
+models. \emph{J. Amer. Statist. Assoc.} 95(452), 1127--1142, 2000.
+\href{https://doi.org/10.1080/01621459.2000.10474309}{DOI}.
+\bibitem{hg} J. Hemerik and J.~J. Goeman. Exact testing with random
+permutations. \emph{TEST} 27, 811--825, 2018.
+\href{https://doi.org/10.1007/s11749-017-0571-1}{DOI}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA
+sequences: A maximum likelihood approach. \emph{J. Mol. Evol.} 17,
+368--376, 1981. \href{https://doi.org/10.1007/BF01734359}{DOI}.
+\end{thebibliography}
+\end{document}

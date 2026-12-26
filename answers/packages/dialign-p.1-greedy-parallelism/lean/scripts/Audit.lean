@@ -1,0 +1,16 @@
+import GreedyAnchors.Solution
+
+#print axioms GreedyAnchorsChallenge.length_one_feasible
+#print axioms GreedyAnchorsChallenge.sequence_short
+#print axioms GreedyAnchorsChallenge.requested_crosses_sequences
+#print axioms GreedyAnchorsChallenge.reduction_sequence_count
+#print axioms GreedyAnchorsChallenge.reduction_residue_count
+#print axioms GreedyAnchorsChallenge.reduction_input_length
+#print axioms GreedyAnchorsChallenge.anchorPrefix_spec
+#print axioms GreedyAnchorsChallenge.feasible_iff_independent
+#print axioms GreedyAnchorsChallenge.three_column_realization
+#print axioms GreedyAnchorsChallenge.feasible_list_accepted
+#print axioms GreedyAnchorsChallenge.full_scan_simulation
+#print axioms GreedyAnchorsChallenge.canonical_target_equivalence
+#print axioms GreedyAnchorsChallenge.anchor_subset_three_columns
+#print axioms GreedyAnchorsChallenge.full_scan_three_columns

@@ -1,0 +1,9 @@
+# Selection and research screening
+
+The catalogue and draft index were screened across all nine hubs, with an emphasis on older theoretical open questions, and the repository's recursive tree and PR search were used to check the selected question. No prior draft or PR for farach1995.1 was located; the neighboring farach1995.2 package concerns bounded-rate rooting. Search coverage is not a proof of absence, especially for unindexed or newly opened branches.
+
+- **Selected: farach1995.1 (1995).** The original upward-only L-infinity fitting objective admits the explicit 3SAT gap reduction in the accompanying manuscript. Agarwala et al. (1999) already established the related two-sided gap and supplied the inspiration for the gadget. Do not claim priority for the two-sided theorem. The present draft has no independent novelty certification.
+- **Deferred: gusfield2004-fine.1 (2004).** For an explicitly supplied conflict graph in the galled-tree setting, convex bipartite matching (Steiner and Yeomans, 1996) plus alternating reachability for a minimum vertex cover is a promising graph-input resolution. A linear-time claim measured against the raw character matrix, including construction or implicit representation of the conflict graph, needs a separate argument. Do not mark the full question Claimed without resolving the intended input model.
+- **Deferred: bordewich2009.1 (2009).** The FastME balanced NNI consistency question was screened by sampling pairs of binary trees and searching for positive-edge additive metrics yielding strict nontrue local optima. No counterexample was found in the completed samples through 24 leaves. This is not an exhaustive search or a consistency proof. Nonstrict local optima and unrestricted size remain unresolved by this investigation.
+
+No other catalogue question is marked Claimed by this PR. These are screening notes, not new proof packages for the deferred questions.

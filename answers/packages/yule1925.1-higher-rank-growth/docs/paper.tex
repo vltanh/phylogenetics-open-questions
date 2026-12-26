@@ -1,0 +1,257 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{How births of higher taxa change Yule's species growth rate}
+\author{Formal Phylogenetics research draft}
+\date{December 1, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In 1925 Yule asked whether family-forming events would reinforce the transient
+excess growth of mean species count caused by genus formation. We extend
+his founding rule to any finite hierarchy. Adding a positive-rate rank
+strictly increases every finite-time instantaneous and fixed-window growth
+factor. With two or more ranks the growth rate strictly decreases from the
+sum of the rates to their maximum. A new family clock slower than speciation
+therefore amplifies the transient while preserving the asymptotic exponent.
+We also characterize which rates are identifiable from the species mean
+and give certified finite-time evaluation bounds.
+\end{abstract}
+
+\section{Higher taxa as new starting points}
+Eqs.~(21)--(25) of Yule \cite[pp.~50--51]{yule} treat a specific birth that
+adds one species in its genus and a generic birth that founds both a genus
+and its first species. For a faster species clock, he observes an early
+excess over the eventual percentage increase and conjectures that family
+formation reinforces this effect. His comparison concerns the growth of
+the mean total number of species.
+
+Order $r\ge1$ taxonomic ranks from highest to lowest and assign positive
+rates $\lambda_1,\ldots,\lambda_r$. Start with one taxon at every rank,
+nested in one founder. Each rank-$i$ taxon has an independent clock of
+constant rate $\lambda_i$. Its ring founds one new rank-$i$ taxon under
+the same parent, together with one founding taxon at every rank below
+it. Existing taxa persist. For families, genera and species, a family
+birth therefore creates one of each; a genus birth creates one genus and
+one species; an ordinary species birth creates one species. There is no
+extinction. The unit is an existing taxon of the event's own rank.
+This convention agrees with Yule's per-genus clock, independently
+described by Lambert \cite{lambert}. We study expectations, where a
+percentage increase over a window of length $h$ means
+$100[m(t+h)/m(t)-1]$.
+
+\begin{theorem}
+Put $m_0(t)=1$ and let $m_i$ be the expected rank-$i$ count. Then $m_i(0)=1$
+and $m_i'=m_{i-1}'+\lambda_i m_i$. For the bottom mean $m=m_r$ and
+$z>\max_i\lambda_i$,
+\[
+ \int_0^\infty e^{-zt}m(t)\,dt=
+ \frac{z^{r-1}}{\prod_{i=1}^r(z-\lambda_i)}.
+\]
+The entire mean curve is unchanged by permuting the rank rates.
+\end{theorem}
+\begin{proof}
+Every event adds one bottom taxon. Since each rank count is at most
+the bottom count $N$, the total event intensity is at most
+$N\sum_j\lambda_j$. A pure-birth process with that per-capita rate
+dominates $N$, giving nonexplosion and finite finite-time moments.
+The rank-$i$ drift is $\sum_{j\le i}\lambda_j N_j$.
+Taking expectations, or first stopping the process at a bounded count
+and then taking the limit, gives the displayed differential recursion.
+Writing $f=m_{i-1}$ and $y=m_i$, its solution is
+\begin{equation}
+ y(t)=f(t)+\lambda_i\int_0^t e^{\lambda_i(t-s)} f(s)\,ds .
+ \label{eq:extension}
+\end{equation}
+This also shows by induction that $m_i(t)$ is
+$O((1+t)^{i-1}e^{t\max_{j\le i}\lambda_j})$.
+Transforming the recurrence and using the common initial value gives
+$(z-\lambda_i)\widehat m_i=z\widehat m_{i-1}$, with
+$\widehat m_0=1/z$. Symmetry of the mean can also be established directly. Write $E_bf$ for
+\eqref{eq:extension}. If $a\ne b$, the function
+$H=(aE_af-bE_bf)/(a-b)$ has the same founder value as $E_aE_bf$
+and satisfies $H'=(E_bf)'+aH$. Multiplying a difference of two such
+solutions by $e^{-at}$ proves first-order uniqueness. Thus
+$E_aE_bf=H=E_bE_af$; equal rates commute trivially. Adjacent swaps
+and permutation induction give symmetry without assuming Laplace uniqueness.
+\end{proof}
+
+\begin{theorem}
+Let $g=m'/m$, $H_h(t)=m(t+h)/m(t)$ for $h>0$. For one rank, $g$ equals
+its clock rate and $H_h$ equals its exponential over the window. For two
+or more ranks both $g$ and $H_h$ are strictly decreasing on $[0,\infty)$.
+For any nonempty hierarchy, inserting one positive-rate rank anywhere
+strictly increases $g(t)$ and $H_h(t)$ at every finite $t\ge0$.
+At the founder,
+\[
+ g(0)=\sum_i\lambda_i,\qquad
+ g'(0)=-\sum_{i<j}\lambda_i\lambda_j .
+\]
+\end{theorem}
+\begin{proof}
+With one rank the mean is exponential. Suppose the previous mean $f>0$
+has positive nonincreasing logarithmic derivative $a=f'/f$. Append a
+rank of rate $b>0$. Write $Q=y/f$ in \eqref{eq:extension} as
+\[
+ Q(t)=1+b\int_0^t e^{bu}\frac{f(t-u)}{f(t)}\,du .
+\]
+The derivative of the integrand with respect to $t$ is the integrand
+times $a(t-u)-a(t)\ge0$. Equivalently, integration by parts gives
+\[
+ Q'(t)=\frac{be^{bt}}{f(t)}\left[f(0)+
+ \int_0^t e^{-bs}f(s)\{a(s)-a(t)\}\,ds\right]>0.
+\]
+The upper-endpoint term in $Q'$ is
+$b e^{bt}f(0)/f(t)>0$. Hence $Q'>0$, including the right derivative
+at zero, and $y'/y=a+Q'/Q>a$. The mean recursion also gives
+$y'/y=b+a/Q$. Since $a>0$ is nonincreasing and $Q>0$ is strictly
+increasing, this new rate is strictly decreasing. Induction and
+Theorem 1 allow the rank to be inserted in any position.
+The derivative of $\log H_h(t)$ is $g(t+h)-g(t)$, so every hierarchy
+with at least two ranks has decreasing window growth. Inserting a rank
+multiplies its window factor by $Q(t+h)/Q(t)>1$.
+Finally $m_i'(0)=\sum_{j\le i}\lambda_j$ and
+$m_r''(0)=\sum_i\lambda_i\sum_{j\le i}\lambda_j$ by the drift equations.
+Subtracting $m_r'(0)^2$ proves the formula for $g'(0)$.
+\end{proof}
+
+\begin{theorem}
+Let $L=\max_i\lambda_i$ occur $k$ times. As $t\to\infty$,
+\[
+ m(t)\sim
+ \frac{L^{r-1}}{(k-1)!\prod_{\lambda_i<L}(L-\lambda_i)}
+ t^{k-1}e^{Lt},\qquad
+ g(t)\longrightarrow L,\qquad H_h(t)\longrightarrow e^{Lh}.
+\]
+\end{theorem}
+\begin{proof}
+Use symmetry to put a maximal clock $b$ last and induct on the number
+of ranks. Let $f$ be the preceding mean. If its maximum is strictly less
+than $b$, exponential-order bounds give $e^{-bt}f(t)\to0$, and
+\eqref{eq:extension} gives
+\[
+ e^{-bt}m(t)\longrightarrow b\widehat f(b)
+ =\frac{b^{r-1}}{\prod_{\lambda_i<b}(b-\lambda_i)}.
+\]
+This is the formula with a new maximum of multiplicity one. If the
+previous maximum already equals $b$ with multiplicity $k$, write its
+leading term as $C t^{k-1}e^{bt}$. Integration of
+$e^{-bt}f(t)\sim C t^{k-1}$ gives
+$\int_0^t e^{-bs}f(s)\,ds\sim Ct^k/k$. For completeness, this integral
+limit follows by comparing derivatives of the primitive and $t^k$;
+the mean-value theorem bounds their ratio between arbitrarily close
+constant slopes. The new leading coefficient is $bC/k$. These two
+updates and the single-clock base case give the displayed coefficient
+for every repeated-rate pattern.
+
+In both updates $f/m\to0$. The drift identity
+$m'/m=b+(f'/f)(f/m)$ and the inductive finite rate limit give
+$m'/m\to b$. Finally the leading mean formula, $(t+h)/t\to1$, and
+$e^{b(t+h)}/e^{bt}=e^{bh}$ give the window limit.
+\end{proof}
+Thus any new family rate increases every finite-time percentage
+increase. A rate strictly below the old maximum leaves the leading
+polynomial degree unchanged. A tied maximum adds a polynomial factor
+of degree one and leaves the exponential rate unchanged. A faster
+family clock becomes the new asymptotic rate. In Yule's example of a
+species doubling time of one unit, a slower family clock preserves the
+limiting one-unit increase of $100\%$.
+
+\begin{theorem}
+Two finite nonempty hierarchies with positive clocks have the same
+species mean for all $t\ge0$ exactly when their multisets of rates agree.
+If the number of ranks is at most $R$, the derivatives
+$h_j=m^{(j)}(0)$ for $0\le j\le R$ suffice. If the means of all ranks
+are observed, the labelled rate of rank $i$ is
+$m_i'(0)-m_{i-1}'(0)$.
+\end{theorem}
+\begin{proof}
+We use the finite coefficient argument, which also identifies a complete
+curve. Let
+$Q(x)=\prod_i(1-\lambda_i x)$. Repeated differentiation of the drift
+equations gives the coefficient recursion
+$h_{i,n+1}=h_{i-1,n+1}+\lambda_i h_{i,n}$ with $h_{i,0}=1$
+and $h_{0,n}=0$ for $n>0$. Consequently the ordinary generating
+series of $h_n=h_{r,n}$ is $1/Q(x)$. Its constant term is one;
+if $Q(x)=\sum_n q_nx^n$, then
+$q_n=-\sum_{j=1}^n h_j q_{n-j}$. The first $R$ derivatives recover
+all coefficients of $Q$, whose nonzero roots are the reciprocal rates.
+A complete smooth mean curve on the nonnegative half-line determines
+these derivatives at zero, and hence its rate multiset. Conversely, equal
+multisets give equal means by Theorem 1. The labelled recovery formula
+follows from the drift at zero.
+\end{proof}
+The rate assignment is identifiable only to the extent that the rank
+labels are known by other means, such as a known ordering of the rates
+or observations at intermediate ranks.
+
+\begin{theorem}
+Set $S=\sum_i\lambda_i$. For $t\ge0$ and an integer $K\ge0$ such that
+$St<K+2$, the approximation $A_K=\sum_{j=0}^K h_j t^j/j!$ satisfies
+\[
+ 0\le m(t)-A_K\le
+ \frac{(St)^{K+1}}{(K+1)!}\left(1-\frac{St}{K+2}\right)^{-1}.
+\]
+\end{theorem}
+\begin{proof}
+Differentiating the drift inductively, using nonnegative clocks and
+$m_{i-1}(t)\le m_i(t)$, gives
+$0\le m^{(j)}(t)\le S^j m(t)$ for $t\ge0$. At zero this yields
+$0\le h_j\le S^j$. Taylor's Lagrange remainder on $[0,t]$ is bounded by
+$m(t)(St)^{K+1}/(K+1)!$, which tends to zero, so the Taylor sums converge
+to the mean. Bound every omitted term by the corresponding
+exponential-series term. After the first omitted index, each successive
+ratio is at most $St/(K+2)$. Summing the geometric majorant gives the
+stated error. This argument includes zero time and repeated rates.
+\end{proof}
+
+\section{Verification and formal scope}
+The full pinned Lean 4.37.0-rc1 build and all fourteen original targets pass
+con-ron, NanoDa and the default Lean kernel. An enforcing audit imports both
+library modules and Solution with \texttt{import all} and checks all 250
+public and private declarations. Only the three standard permitted axioms
+occur. All nineteen original theorem and lemma headers are preserved;
+the definitions, Challenge, Solution and comparator targets are unchanged.
+The eleven original draft obligations are complete. The independent
+computational checker passes 363 exact generator/coefficient/recovery
+checks, repeated- and distinct-rate formulas, and finite-window comparisons.
+
+The formalization starts at the integrated mean dynamics. The stochastic
+construction, nonexplosion and expectation bridge in Section 1 remain
+manuscript arguments. No sample-path percentage claim is made. The current
+proofs use commuting extensions for symmetry, strict/tied maximum induction
+for asymptotics, finite coefficient identification, and derivative-bound
+Taylor convergence. Earlier draft routes through general Laplace uniqueness,
+global partial fractions and an exponential-polynomial analyticity argument
+are not claimed as formalized. These proof replacements preserve every
+original statement and the literal mean-growth model. The result remains
+an unpublished Claimed contribution. No external registry submission,
+source-author endorsement or human specialist review is claimed.
+
+\section{Relation to prior work}
+Yule already derived the two-clock mean and its declining percentage
+growth \cite{yule}. Lambert studies genus ages, sizes and their joint
+genealogy in that model \cite{lambert}. Polito changes the genus and
+species processes and derives genus-size distributions \cite{polito}.
+Chu and Adami address higher taxonomic ranks with discrete
+Galton--Watson daughter counts and study abundance distributions
+\cite{chu}. Our extension keeps Yule's continuous-time,
+per-existing-taxon founding clocks and asks how adding a higher rank
+changes the species mean and its relative growth at every time.
+
+\begin{thebibliography}{9}
+\bibitem{yule} G.~U. Yule. A mathematical theory of evolution, based on
+the conclusions of Dr.~J.~C.~Willis, F.R.S. \emph{Phil. Trans. R. Soc.
+Lond. B} 213 (1925), 21--87. \url{https://doi.org/10.1098/rstb.1925.0002}
+\bibitem{lambert} A.~Lambert. Ages, sizes and (trees within) trees of
+taxa and of urns, from Yule to today. \url{https://arxiv.org/abs/2409.14536}
+\bibitem{polito} F.~Polito. Studies on generalized Yule models.
+\url{https://www.vmsta.org/journal/VMSTA/article/137/text}
+\bibitem{chu} J.~Chu and C.~Adami. A simple explanation for taxon
+abundance patterns. \emph{PNAS} 96 (1999), 15017--15019.
+\url{https://doi.org/10.1073/pnas.96.26.15017}
+\end{thebibliography}
+\end{document}

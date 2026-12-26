@@ -1,0 +1,10 @@
+import LassoMinors.Solution
+
+#print axioms LassoMinorsChallenge.tree_exists_iff_connected
+#print axioms LassoMinorsChallenge.complete_model
+#print axioms LassoMinorsChallenge.root_degree_iff_clique_model
+#print axioms LassoMinorsChallenge.root_spectrum_eq_minor_spectrum
+#print axioms LassoMinorsChallenge.root_degree_downward_closed
+#print axioms LassoMinorsChallenge.local_root_can_move_to_global
+#print axioms LassoMinorsChallenge.maximum_root_degree_eq_hadwiger
+#print axioms LassoMinorsChallenge.root_spectrum_eq_interval

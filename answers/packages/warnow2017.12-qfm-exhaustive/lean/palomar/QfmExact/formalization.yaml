@@ -1,0 +1,154 @@
+version: v0.4
+project:
+  name: Exact quartet recovery by QFM on small trees
+  description: For the published QFM score and rollback rule, a pass criterion characterizes universal recovery
+    when every feasible start is allowed above four leaves. Lean proves recovery through five leaves for arbitrary
+    positive integer product masses and through total mass six, together with a necessary last-cut test. External
+    enumeration verifies recovery through total mass 18 and through 19 leaves with unit input. A weighted obstruction
+    of mass 94 fails the last-cut test.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 92D15
+sources:
+- title: Exact quartet recovery by QFM on small trees
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves the pass test and its equivalence to universal recovery in the feasible-start model, the product
+    contraction and gluing lemmas, recovery through five leaves with arbitrary positive masses, recovery through
+    total mass six, a six-leaf local maximum example, and necessary conditions for reachable weighted states.
+    Larger computational bounds and the weighted obstruction are external checks.
+- title: Computational Phylogenetics
+  authors:
+  - Tandy Warnow
+  id: doi:10.1017/9781316882313.012
+  type: book
+  location: Chapter 10, Section 10.5.3, p. 251
+  relationship: background
+  note: Asks whether QFM recovers a tree from its full quartet set.
+  author_endorsement: not-contacted
+- title: 'Accurate Phylogenetic Tree Reconstruction from Quartets: A Heuristic Approach'
+  authors:
+  - Rezwana Reaz
+  - Md. Shamsuzzoha Bayzid
+  - M. Sohel Rahman
+  id: doi:10.1371/journal.pone.0104008
+  type: article
+  location: PLOS ONE 9 (2014), e104008, pp. 8–12, Tables 3 and 4
+  relationship: background
+  note: Specifies the gain, rollback, initialization and recursive construction.
+  author_endorsement: not-contacted
+status:
+  scope: Unrestricted recovery from all unweighted quartets remains open. The computational bounds depend on enumeration
+    outside Lean. The weighted obstruction cannot arise along accepted contractions from a unit input. Lean proves
+    the pass test and its equivalence to universal recovery in the feasible-start model, the product contraction
+    and gluing lemmas, recovery through five leaves with arbitrary positive masses, recovery through total mass
+    six, a six-leaf local maximum example, and necessary conditions for reachable weighted states. Larger computational
+    bounds and the weighted obstruction are external checks.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean proofs, kernel reduction on small cases, pinned Lake build and axiom audit.
+fidelity:
+  divergences: The model records both orientations of each edge split and represents dummies by labels drawn from
+    the opposite side. It admits all feasible starting cuts above four leaves. At four leaves a positive satisfied
+    count is required. All ties in rank and all strictly improving maximal rollback ties are allowed. The published
+    initialization and its examples are discussed in the paper. The total-mass 18 and unit-root 19 computations,
+    including the C++ checker, and the mass 94 example are outside the formal claims.
+review:
+  status: agent-reviewed
+  notes: The kernel audit and Comparator cover the declared targets. The proof map separates the larger finite
+    enumerations from unconditional Lean bounds.
+alignment:
+  namespace: QfmExactChallenge
+  statements:
+  - lean: QfmExactChallenge.pass_screen_iff
+    source: Lemma 1, exact pass test
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.checked_improvement
+    source: Lemma 1, consequence for checked inputs
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.restriction_has_product_multiplicities
+    source: Lemma 2, true-edge restriction
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.glue_restrictions
+    source: Lemma 2, reconstruction from projected split families
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.local_recovery
+    source: Theorem 3, local sufficient condition
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.screened_recovery
+    source: Theorem 3, recovery from a bounded screen
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.necessary_screen
+    source: Theorem 3, necessity of the screen
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.screen_characterizes_recovery
+    source: Theorem 3, equivalence for the feasible-start model
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.five_gain
+    source: Theorem 4, immediate improvements for arbitrary positive masses
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.five_recovery
+    source: Theorem 4, arbitrary masses through five leaves
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.six_screen
+    source: Theorem 5, all unit inputs on six leaves
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.six_bound
+    source: Theorem 5, unconditional small screen
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.six_recovery
+    source: Theorem 5, recovery through total mass six
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.caterpillar_pass_escapes
+    source: Example 6, every legal pass on the indicated starting cut
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.tree_supports
+    source: Lemma 7, weighted support totals
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.arbitrary_supports
+    source: Lemma 7, preservation under arbitrary restriction
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.last_cut_obstruction
+    source: Theorem 8, the last-cut inequalities
+    module: QfmExact.Solution
+    status: lean-verified
+  - lean: QfmExactChallenge.pruned_recovery
+    source: Corollary 9, pruning the unit-root test
+    module: QfmExact.Solution
+    status: lean-verified
+acknowledgements: Tandy Warnow posed the question. Reaz, Bayzid and Rahman designed QFM.

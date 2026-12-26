@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Uniform sampling of larger contract-and-refine neighborhoods}
+\author{The-Anh Vu-Le\\Formal Phylogenetics}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact uniform sampler from the $p$-edge
+contract-and-refine neighborhood of a binary phylogenetic
+tree for every valid radius $1\le p\le n-3$. For fixed $p$, preprocessing is linear
+and each local topology change takes expected constant
+time in the number of leaves. One proposal handles
+independent commuting moves and a second handles
+contracted sets containing adjacent edges. Each
+interacting set is sampled through a marked adjacent
+pair, and its mark multiplicity is corrected exactly.
+The expected number of proposals tends to one at fixed
+$p$ as the number of leaves grows.
+\end{abstract}
+
+\section{Neighborhood and local representation}
+Let $T$ be an unrooted binary tree on $n$ distinct leaf
+labels, with $M=n-3$ internal edges. Write $\Sigma(T)$
+for its internal splits. The contract-and-refine
+operation contracts $p$ internal edges and refines back
+to a binary tree. Ganapathy et al. identify the
+$p$-ECR neighbors with the open-center ball
+\[
+ \mathcal{N}_p(T)=\{U:1\le d(T,U)\le p\},
+ \qquad d(T,U)=|\Sigma(T)\setminus\Sigma(U)|.
+\]
+Their Robinson--Foulds convention counts both split
+differences and gives distance $2d$. Edges contracted
+and then restored explain the smaller radii in the
+ball. The sampling counts in Section 5 exclude the center. Their Theorem 5.1 gives a constant-time local sampler for $p=2$
+after linear preprocessing and ask for a method for
+larger $p$ using the structural decomposition of
+moves \cite[Observation 1 and \S5]{ECR}.
+
+\begin{lemma}\label{lem:factor}
+Every neighbor $U$ is described uniquely by the set
+$S$ of edges of $T$ whose splits are absent from $U$,
+and by a binary refinement at each unresolved vertex
+of $T/S$ that reinstates none of the old splits of
+its contracted component. The refinements commute
+between different components.
+\end{lemma}
+\begin{proof}
+Every uncontracted split of $T/S$ is retained in $U$,
+so $U$ refines $T/S$ by the split representation of
+leaf-labelled trees. Each unresolved vertex of $T/S$
+comes from one connected component of the edge set
+$S$ and its incident branches give the labelled ports
+of the local resolution. The retained splits identify
+their incident sectors, so each local resolution is
+determined by $U$. Conversely the chosen resolutions
+produce precisely one global $U$. Comparing old
+and new local splits on the same port labels checks
+whether any old edge in $S$ was reinstated. Each
+resolution only connects the ports of its own
+component and leaves the contracted scaffold's edges
+intact. Thus their operations can be performed in any
+order, including when two components are joined by a
+retained edge.
+\end{proof}
+
+A component with $k\ge1$ contracted edges spans
+$k+1$ original internal vertices and has $k+3$
+ports. There are
+$D_k=(2k+1)!!$ unrooted binary resolutions on these
+port labels. Starting with the unique three-port
+tree, insert each further port by subdividing a
+uniformly chosen edge and attaching the new leaf
+there. Removing the last leaf in reverse gives the
+unique predecessor and subdivided edge, proving
+uniformity. If $S$ is a matching in the internal
+edge graph, each unresolved vertex has four ports,
+and choosing one of the two nonoriginal resolutions
+at each vertex gives exactly $2^{|S|}$ valid outcomes.
+
+\section{Sampling algorithm}
+Count the $A$ unordered pairs of adjacent internal
+edges of $T$. The sampler can use any nonempty set
+of permitted radii $\mathcal R\subseteq\{1,\ldots,M\}$.
+For the ball take $\mathcal R=\{1,\ldots,p\}$ and for
+the sphere take $\mathcal R=\{p\}$. For every
+$r\in\mathcal R$ assign the following proposal weights.
+\[
+ W_0(r)=\binom{M}{r}2^r,
+ \qquad
+ W_1(r)=A\binom{M-2}{r-2}D_r
+ \quad (r\ge2).
+\]
+Set $W_1(1)=0$. Let $W$ be the sum of all weights.
+Draw a radius and branch with probability proportional
+to its weight, using an integer ticket.
+
+\begin{enumerate}
+\item In branch $0$, choose a uniform subset $S$
+of size $r$ and reject if two edges share a vertex.
+Otherwise choose one of the two changed resolutions
+at each contracted four-port vertex independently
+and uniformly. Accept.
+\item In branch $1$, mark a uniform adjacent pair
+and choose $r-2$ further edges uniformly without
+replacement from the complement of the pair. Let
+$S$ be their union, and let $a(S)$ be the number
+of adjacent pairs in $S$. Choose independent uniform
+binary resolutions at each contracted component.
+If any old contracted split reappears, reject.
+Otherwise accept with probability
+\[
+ \frac{R(S)}{a(S)D_r},
+ \qquad R(S)=\prod_j D_{k_j},
+\]
+where the component sizes are $k_1,k_2,\ldots$.
+\end{enumerate}
+Restart after a rejection. The probability is valid
+because $a(S)\ge1$ in branch $1$ and $R(S)\le D_r$.
+For the latter inequality, $D_{a+b}/D_a\ge D_b$
+follows by comparing the last $b$ factors to the
+first $b$ factors in the double factorial.
+
+\begin{theorem}\label{thm:sampler}
+The algorithm samples uniformly over precisely the
+neighbors with radii in $\mathcal R$. Let $Z$ be
+the number of these neighbors. The acceptance
+probability is exactly $Z/W$. If $M\ge2$ and
+$p=\max\mathcal R$, then the mean number of proposals
+is at most
+\[
+ 1+\frac{2p(p-1)}{M-1}\cdot\frac{D_p}{2^p}.
+\]
+When $M=1$ the sampler accepts every proposal.
+\end{theorem}
+\begin{proof}
+Fix an admissible output $U$ of radius $r$ and its
+unique $S$ from Lemma~\ref{lem:factor}.
+If $S$ is a matching, the probability of getting $U$
+in one attempt is
+$W_0(r)/(W\binom{M}{r}2^r)=1/W$.
+For a nonmatching $S$, any of its $a(S)$ pairs can
+have been marked, so its conditional probability
+in branch $1$ is $a(S)/(A\binom{M-2}{r-2})$.
+The conditional probability of its specific
+resolution is $1/R(S)$, and the acceptance factor
+cancels both overcounts. The unconditional probability
+of accepting $U$ in this attempt is again $1/W$.
+All accepted outputs are valid by construction.
+Summing over outputs and conditioning on acceptance
+proves uniformity and the probability formula.
+
+For a component of $k$ contracted edges, the chance
+that a uniform resolution on $k+3$ ports contains
+a specified nontrivial split of sizes $x$ and
+$k+3-x$ is
+\[
+ \frac{(2x-3)!!(2(k+3-x)-3)!!}{(2k+1)!!}
+ \le \frac{1}{2k+1}.
+\]
+Cutting at the split counts the two rooted sides
+independently in the numerator. The numerator is
+maximal when one side has size two, as moving a
+port from the smaller to the larger side multiplies
+the product by a factor at least one. The $k$
+old contracted splits can therefore be avoided with
+probability at least $(k+1)/(2k+1)$ by the union
+bound. The number of admissible resolutions is at
+least $(k+1)D_k/(2k+1)\ge 2^k$. The final inequality
+holds for $k=1$ and for every larger $k$ by joining
+successive odd factors. Multiplying across components
+gives at least $2^r$ admissible outputs for each
+size-$r$ set. Therefore $Z\ge\sum_r W_0(r)$.
+
+The graph on internal vertices of $T$ has maximum
+degree three, so $A\le 2M$ by summing the number
+of incident pairs at each vertex. For $r\ge2$,
+\[
+ \frac{W_1(r)}{W_0(r)}
+  =\frac{A r(r-1)}{M(M-1)}\frac{D_r}{2^r}
+  \le \frac{2p(p-1)}{M-1}\frac{D_p}{2^p}.
+\]
+The bound follows by summing the weights and using
+$W/Z\le W/\sum_r W_0(r)$. At $M=1$ only a single
+edge can move, with exactly two valid outputs.
+\end{proof}
+
+\section{Implementation and scope}
+Store the internal edges and adjacent pairs in arrays
+during a single traversal. Sample edge subsets by
+sampling integer indices without replacement, excluding
+the two known marked indices where required. The
+contracted components and all their ports touch only
+$O(p)$ vertices. Work only on those components to
+compute the new resolutions and check for retained
+old splits. A direct port-split comparison takes
+$O(p^2)$ local visits per proposal with straightforward
+small sets, and a degree-three adjacency overlay
+suffices to return a local edge patch. Printing an
+entire tree costs linear time in $n$. A mutable
+tree may apply the patch and maintain the edge and
+adjacent-pair arrays by storing inverse positions
+and using swap deletions and insertions at the affected
+vertices. Recomputing adjacent-pair incidences uses
+only the incident edges at those vertices. The Python
+sampler returns patches relative to a fixed center. Exact integer tickets use
+$O(p\log n+p\log(p+1))$ bits. Thus in the word-RAM
+model with uniform bounded integer draws, for fixed
+$p$ the preprocessing is $O(n)$ and the local sampling
+time is expected $O_p(1)$ in $n$. The explicit bound
+may grow rapidly when $p$ grows with $n$.
+
+Ganapathy et al.'s reducibility analysis allows a
+general operation to be decomposed further through
+its split incompatibility graph \cite[\S6]{ECR}.
+We use commuting blocks of contracted components.
+Within a block every binary resolution is explored
+so the sampler also includes irreducible moves.
+For a pair of adjacent selected edges the five-port
+tree has 15 binary resolutions. Each of the two old
+splits occurs in three of them and both occur in one,
+giving $15-3-3+1=10$ accepted resolutions. For a
+nonadjacent pair the number is four. This agrees
+with the weights of the original $p=2$ algorithm's
+classes $X$ and $Y$.
+
+Bryant and Steel compute the distribution of the RF
+radius from a fixed center \cite{BS}. The later
+number-theoretic transform algorithm accelerates
+exact computation of the same counts \cite{NTT}.
+Both supply sphere sizes. The present construction
+samples full topologies within the spheres using
+local proposals and no table of sphere sizes. The
+reference tests enumerate small tree spaces and check
+exact accepted masses and marked pair multiplicities.
+A separate replay enumerates the sampler's random
+choices and checks its output against a full-tree RF
+census. Lean verifies the counting and finite probability
+identities for envelope, cancellation, normalization
+and proposal overhead. The geometric identification of
+tree neighbors and implementation bounds are proved
+above.
+
+\paragraph{Attribution.}
+Ganeshkumar Ganapathy, Vijaya Ramachandran and Tandy
+Warnow raised the sampling question. The-Anh Vu-Le
+directed the research.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ECR}
+G. Ganapathy, V. Ramachandran and T. Warnow. On
+contract-and-refine transformations between
+phylogenetic trees. \emph{SODA}, 893--902 (2004).
+\href{https://dl.acm.org/doi/10.5555/982792.982928}{Publisher}.
+\bibitem{BS}
+D. Bryant and M. Steel. Computing the distribution
+of a tree metric. \emph{IEEE/ACM Transactions on
+Computational Biology and Bioinformatics} 6,
+420--426 (2009).
+\href{https://doi.org/10.1109/TCBB.2009.32}{doi:10.1109/TCBB.2009.32}.
+\bibitem{NTT}
+M. Hayati and L. Chindelevitch.
+Computing the distribution of the Robinson--Foulds
+distance. \emph{Computational Biology and Chemistry}
+87 (2020), 107284.
+\href{https://doi.org/10.1016/j.compbiolchem.2020.107284}{doi:10.1016/j.compbiolchem.2020.107284}.
+\end{thebibliography}
+\end{document}

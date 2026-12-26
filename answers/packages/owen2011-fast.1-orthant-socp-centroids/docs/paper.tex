@@ -1,0 +1,415 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{(\theenumi)}
+\title{A conic formulation and vertex-cover reduction for BHV Fr\'echet means}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI agents}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a finite optimization formulation for weighted Fr\'echet means in
+Billera--Holmes--Vogtmann tree space. On a prescribed closed orthant, the squared
+distance to a fixed tree has a sparse second-order cone epigraph. The central
+construction turns any feasible conic variables into an actual finite tree
+path; it remains valid when candidate edges have zero length. Conversely,
+classical geodesic supports give attaining conic variables. If the
+incompatibility graph of all input splits has a vertex cover of size $k$, the
+global mean is obtained by comparing at most $2^k$ such programs, each of
+polynomial size in the input. This is an exact conic reduction, not a claim
+about exact algebraic output from a floating-point solver. We supply
+source-complete, uncompiled Lean drafts for the new path, scalar, and
+finite-search arguments, together with a numerical prototype whose returned
+objective upper bounds are independently replayed using rational arithmetic.
+The classical completeness of geodesic supports remains an explicit cited
+background theorem. No kernel verification or Palomar comparator pass is claimed.
+\end{abstract}
+
+\section{Problem and prior work}
+Owen and Provan suggested using their geodesic framework to compute points
+minimizing sums of squared distances, as an alternative to repeated midpoint
+constructions \cite[Section 5]{op}. This is catalogue question
+\code{owen2011-fast.1}. The resulting Fr\'echet mean problem is distinct from
+the unsquared geometric median problem in \code{kupczok2008.2}; we address the
+former. The midpoint-based BHV centroid need not equal the Fr\'echet mean
+\cite[Section 5.2]{mop}.
+
+Substantial subsequent work already computes these means. Ba\v{c}\'ak gave
+convergent mean and median algorithms in Hadamard spaces \cite{bacak}.
+Miller, Owen, and Provan developed stochastic and descent methods using the
+multivistal subdivision \cite{mop}. Skwerer, Provan, and Marron gave relative
+optimality conditions and an algorithm for minimization within a closed
+orthant, including its singular boundary \cite{skwerer}. Anaya et al.
+provided split-membership conditions and discussed the remaining complexity
+question \cite{anaya}. We claim neither the first mean algorithm nor the first
+fixed-orthant optimization method.
+
+The contribution here is the explicit sparse conic epigraph, its zero-safe
+finite path certificate, and a vertex-cover bound on the number of candidate
+orthants. The starting dual scheduling idea appeared as an unformalized
+extension of our preceding certificate draft \cite{companion}; the present
+Lean sources supply the finite scheduling and energy argument. Searches of
+the cited primary works did not locate this formulation or parameterization.
+This is a research draft: publication priority still requires independent
+literature review.
+
+\section{A conic certificate with a genuine tree path}
+Let $E$ be a finite set of axes and $C$ a symmetric compatibility relation.
+An admissible point is a nonnegative vector whose nonzero axes are pairwise
+compatible. A compatible-orthant path is a finite chain of Euclidean line
+segments, the union of the supports at the two ends of each segment being
+compatible. Define $d_C$ as the infimum of the lengths of these chains.
+This is the usual BHV model when axes are phylogenetic splits \cite{bhv}.
+For rooted trees compatibility is laminarity of clusters; for unrooted trees
+one of the four intersections of the split sides must be empty.
+
+Write $E=K\sqcup I\sqcup J$ and consider endpoints
+$u=(c,a,0)$ and $z=(d,0,b)$. Assume $c,d,a\ge0$ and $b_j>0$.
+The closed candidate orthant and datum orthant require the supports of
+$(c+d,\mathbf1_I,0)$ and $(c+d,0,\mathbf1_J)$ to be compatible; the actual
+endpoints are admissible. Coordinates of $K$ absent from both endpoints may
+represent every other possible split, so paths are not restricted to the two
+endpoint topologies. Put
+\[
+ Q_0=\sum_{k\in K}(c_k-d_k)^2+\sum_{i\in I}a_i^2+\sum_{j\in J}b_j^2.
+\]
+For nonnegative variables $v_i,w_j$ impose only
+\begin{equation}\label{eq:cone}
+ v_iw_j\ge(a_i b_j)^2\qquad\text{whenever }i,j\text{ are incompatible},
+\end{equation}
+and write $Q=Q_0+\sum_i v_i+\sum_j w_j$.
+
+\begin{theorem}[Conic upper certificate]\label{thm:upper}
+Every feasible choice in \eqref{eq:cone} satisfies $d_C(u,z)^2\le Q$.
+This includes zero candidate lengths $a_i=0$.
+\end{theorem}
+\begin{proof}
+Set
+\[
+ \tau_i=\frac{a_i^2}{a_i^2+v_i},\qquad
+ \sigma_j=\frac{w_j}{b_j^2+w_j},
+\]
+with $\tau_i=0$ when its numerator and denominator both vanish. Then
+$0\le\tau_i\le1$ and $0\le\sigma_j<1$; whenever $\tau_i=0$, $a_i=0$.
+The product inequality implies $\tau_i\le\sigma_j$ on incompatible pairs.
+Define, for $t\in[0,1]$,
+\[
+ p_k(t)=(1-t)c_k+td_k,\qquad
+ p_i(t)=a_i\frac{\max\{\tau_i-t,0\}}{\tau_i},\qquad
+ p_j(t)=b_j\frac{\max\{t-\sigma_j,0\}}{1-\sigma_j}.
+\]
+The retiring coordinate is identically zero when $\tau_i=0$.
+Sort the distinct numbers $0,1,\tau_i,\sigma_j$. Between successive times,
+every coordinate is affine. An incompatible left/right pair cannot appear
+anywhere in the union of the supports of a segment's endpoints: either the
+left coordinate has already vanished or the right coordinate is still zero.
+Within-side compatibility and compatibility of common coordinates follow
+from the two orthant assumptions. The vertices therefore define an actual
+compatible-orthant path from $u$ to $z$.
+
+Assign each segment its elapsed time. Its energy is squared Euclidean
+displacement divided by that positive duration. Summing the coordinate
+energies gives
+\[
+ E(p)=\sum_k(c_k-d_k)^2+\sum_i\frac{a_i^2}{\tau_i}
+                +\sum_j\frac{b_j^2}{1-\sigma_j}.
+\]
+For positive $a_i$, the corresponding term is $a_i^2+v_i$; for $a_i=0$
+it is $0\le v_i$. Every right term is $b_j^2+w_j$. Thus $E(p)\le Q$.
+The finite Cauchy--Schwarz inequality gives
+$\operatorname{length}(p)^2\le E(p)$ because the durations sum to one.
+Finally $d_C(u,z)\le\operatorname{length}(p)$.
+The Lean proof constructs the finite grid, the segments, and their timed
+chain, and proves these inequalities for the intrinsic distance itself.
+\end{proof}
+
+\section{The exact epigraph and a fixed-orthant mean}
+For clarity, the algebraic support-to-cone conversion is separated from the
+published theorem asserting existence of geodesic supports. A block ledger
+consists of a finite index set $H$, positive numbers $A_h,B_h$, and assignments
+of each left and right axis either to a block or to an unused class. The
+squared lengths assigned to block $h$ sum to $A_h^2$ on the left and $B_h^2$
+on the right. Every incompatible pair with $a_i b_j\ne0$ must be assigned to
+blocks $h,g$ satisfying
+\begin{equation}\label{eq:ratio}
+ A_h B_g\le A_g B_h.
+\end{equation}
+The unused class accommodates zero and universally compatible axes.
+
+\begin{theorem}[Support conversion and epigraph]\label{thm:epigraph}
+\begin{enumerate}
+\item Given such a ledger, put
+\[
+ v_i=\frac{B_h}{A_h}a_i^2\quad(i\text{ in }h),\qquad
+ w_j=\frac{A_g}{B_g}b_j^2\quad(j\text{ in }g),
+\]
+and put zero on unused axes. These variables satisfy \eqref{eq:cone}, and
+$Q=Q_0+2\sum_h A_hB_h$.
+\item If, in addition, the supplied ledger is a geodesic support witness,
+meaning $d_C(u,z)^2=Q_0+2\sum_h A_hB_h$, then for every real $r$,
+\[
+ d_C(u,z)^2\le r
+ \quad\Longleftrightarrow\quad
+ \exists v,w\ge0\text{ satisfying \eqref{eq:cone} with }Q\le r.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+On an incompatible positive pair, \eqref{eq:ratio} yields
+$(B_h/A_h)(A_g/B_g)\ge1$, hence the product constraint. A zero pair has
+zero right-hand side. Grouping the sums by blocks gives
+$\sum_i v_i=\sum_h A_hB_h=\sum_j w_j$. This proves (a).
+For (b), feasibility implies the distance inequality by
+Theorem~\ref{thm:upper}; the supplied geodesic ledger gives an attaining
+feasible point by (a).
+\end{proof}
+
+\paragraph{Published completeness boundary.}
+Owen--Provan geodesic support theory guarantees such a witness for every
+pair of BHV trees \cite{op}. After removing zero coordinates and independent
+Euclidean factors, its conditions P1 and P2 imply \eqref{eq:ratio}, and its
+path-length formula gives the equality in Theorem~\ref{thm:epigraph}(b).
+The positive blocks are assigned as above; all removed axes receive the
+unused label and zero overhead. Empty core graphs are included by $H=\varnothing$.
+This existence/completeness theorem is classical background, not re-proved or
+introduced as an axiom in our Lean library. Its witness and distance formula
+are explicit hypotheses of the corresponding formal epigraph theorem.
+The new conic-to-metric direction has no such hypothesis.
+
+\paragraph{One program per closed orthant.}
+Let $S$ be a compatible set of candidate splits, with variable lengths
+$x_s\ge0$. For datum $T_m$ with split set $D_m$ and positive fixed lengths
+$b_{me}$, define
+\[
+ Q_{0m}(x)=\sum_{s\in S}(x_s-b_{ms})^2+
+               \sum_{e\in D_m\setminus S}b_{me}^2,
+ \qquad b_{ms}=0\text{ if }s\notin D_m.
+\]
+Introduce $v_{ms}\ge0$ for $s\in S\setminus D_m$ and $w_{me}\ge0$ for
+$e\in D_m\setminus S$, with $v_{ms}w_{me}\ge b_{me}^2x_s^2$ on incompatible
+pairs. For positive sample weights $\omega_m$, the program is
+\begin{equation}\label{eq:meanprogram}
+ \min_{x,v,w}\ \sum_m\omega_m\left[Q_{0m}(x)+
+        \sum_{s\in S\setminus D_m}v_{ms}+
+        \sum_{e\in D_m\setminus S}w_{me}\right].
+\end{equation}
+Theorem~\ref{thm:epigraph} and the cited completeness theorem imply that its
+optimal value and minimizing $x$ are exactly those of the Fr\'echet objective
+on the closed orthant. No multivistal-cell search is needed in this formulation.
+Zero $x_s$ values are allowed, so a boundary optimum is retained.
+
+Each product constraint is the Lorentz constraint
+\[
+ \norm{(2b_{me}x_s,\ v_{ms}-w_{me})}_2\le v_{ms}+w_{me}.
+\]
+Each scalar square in the objective can be replaced by an epigraph variable
+$q$ and $\norm{(2(x_s-b_{ms}),q-1)}_2\le q+1$. Thus rational input gives a
+second-order cone program with rational coefficients and linear objective.
+Its size is polynomial: $O(m|S|+\sum_m|D_m|)$ scalar variables and one
+additional constant-dimensional cone per incompatibility, besides the square
+epigraph cones. This is an exact formulation; standard conic methods provide
+numerical approximation \cite{boyd}. It does not assert exact rational or
+finite-precision recovery of arbitrary optimal edge lengths.
+
+\section{A bounded family of candidate orthants}
+Let $U$ be the union of all positive input splits. Coordinate deletion is
+already the basis of the known no-new-splits property of the mean
+\cite[Lemma 5.1]{mop}. We prove the required metric contraction directly.
+
+\begin{theorem}[Projection]\label{thm:projection}
+\begin{enumerate}
+\item For any fixed axis set $U$, let $\pi_U$ delete all other coordinates.
+For admissible $x,y$, $d_C(\pi_Ux,\pi_Uy)\le d_C(x,y)$.
+\item If every datum is supported on $U$ and all weights are nonnegative,
+then $F(\pi_Ux)\le F(x)$, where
+$F(x)=\sum_m\omega_m d_C(x,T_m)^2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Deletion preserves nonnegativity and compatibility. Applying it to every
+vertex of any compatible-orthant path produces another such path and weakly
+decreases every Euclidean segment length. Take the infimum over all paths.
+For (b), the projection fixes every datum; square the nonnegative distance
+inequalities, multiply by nonnegative weights, and sum.
+\end{proof}
+
+Let $G_U$ be the graph whose vertices are $U$ and whose edges are incompatible
+pairs. Fix a vertex cover $K\subseteq U$. For a compatible subset $A\subseteq K$
+define
+\[
+ C_A=A\cup\{e\in U\setminus K:\ e\text{ is compatible with every }a\in A\}.
+\]
+Let $\mathcal C$ be the set of these completions, with duplicates removed.
+
+\begin{theorem}[Vertex-cover reduction]\label{thm:cover}
+\begin{enumerate}
+\item Every $C_A$ is a compatible subset of $U$.
+\item Every compatible $S\subseteq U$ is contained in $C_{S\cap K}$.
+\item $|\mathcal C|\le2^{|K|}$.
+\item If a point $x$ has objective no larger than every admissible point
+supported on every member of $\mathcal C$, then $x$ has objective no larger
+than any admissible point in the entire orthant space.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Two vertices outside a vertex cover cannot be incompatible. Compatibility
+inside $A$ and between $A$ and its allowed uncovered vertices proves (a).
+For (b), a vertex of $S$ inside $K$ belongs to $S\cap K$, and every vertex of
+$S$ outside $K$ is compatible with this intersection. There is at most one
+completion per subset of $K$, proving (c). For (d), project any competitor
+onto $U$ by Theorem~\ref{thm:projection}, contain its compatible support in
+a completion by (b), and apply the stated within-candidate comparisons.
+\end{proof}
+
+Consequently global mean computation reduces to at most $2^k$ programs
+\eqref{eq:meanprogram}, where $k=|K|$. The reduction can be constructed in
+$2^k$ times a polynomial in the input size, given the cover. A cover can also
+be found by the usual branch-on-an-edge search. Completions contained in
+another completion may be discarded, because their closed orthants are
+contained there. The proof does not require a minimum cover.
+This is a fixed-parameter reduction to polynomial-size SOCPs. We make no
+claim of an exact polynomial bit-complexity algorithm for arbitrary $k$, or
+of a certified numerical optimization gap from the present prototype.
+
+\paragraph{Concrete example.}
+For six taxa, take rooted split-length pairs
+\[
+ (ab:4,de:1),\qquad(ac:1,df:3),\qquad(bc:1,df:2)
+\]
+with unit sample weights. The incompatibility graph is a triangle on
+$ab,ac,bc$ and an edge on $de,df$. A minimum cover has size $3$, and maximal
+completions leave six programs. These factors are stars with Euclidean product
+metric. Their mean has $ab$ length $2/3$ and $df$ length $4/3$; the other
+lengths vanish. Direct evaluation gives the minimum $76/3$.
+The supplied fixture is this example.
+
+\section{Scalar and finite-path proof components}
+The following statements identify the auxiliary challenge targets explicitly.
+\begin{lemma}[Scalar cones and zero coordinates]\label{lem:scalar}
+\begin{enumerate}
+\item For $b>0$, $v,w\ge0$, and $(ab)^2\le vw$,
+$a^2/(a^2+v)\le w/(b^2+w)$, with the zero convention above.
+\item Replacing $v_i$ by zero whenever $a_i=0$ preserves conic feasibility
+and cannot increase $Q$.
+\item For $v,w\ge0$ and real $a,b$,
+$\norm{(2ab,v-w)}_2\le v+w$ if and only if $(ab)^2\le vw$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (a), if $a=0$ the left side is zero; otherwise multiply the positive
+denominators. For (b), every affected product constraint has right-hand side
+zero. For (c), square the nonnegative sides and cancel $(v-w)^2$ using
+$(v+w)^2-(v-w)^2=4vw$.
+\end{proof}
+
+\begin{lemma}[Finite grids and energy]\label{lem:energy}
+\begin{enumerate}
+\item Any finite families of switch times in $[0,1]$ admit a strictly
+increasing grid from $0$ to $1$ with no switch strictly inside a grid interval.
+\item For every compatible-orthant chain with positive segment durations
+summing to one, its energy is an upper bound on the squared intrinsic
+distance between its admissible endpoints.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (a), sort the finite set consisting of the switches and $0,1$; adjacent
+elements cannot enclose another member. For (b), if the segment lengths are
+$\ell_r$ and durations $\Delta_r>0$, finite Cauchy--Schwarz gives
+$(\sum_r\ell_r)^2\le(\sum_r\Delta_r)(\sum_r\ell_r^2/\Delta_r)$.
+The intrinsic distance is at most the chain length. In the Lean source this
+inequality is proved inductively on the timed chain. Coordinate energies in
+Theorem~\ref{thm:upper} telescope on this grid, so no integration theorem or
+implicit continuous-path construction is needed.
+\end{proof}
+
+\section{Implementation and verification boundary}
+\code{checks/mean\_socp.py} accepts rational lengths and positive rational
+weights on rooted or unrooted trees. It validates the inputs, constructs the
+union incompatibility graph, finds or checks a vertex cover, forms compatible
+completions, and solves their programs using CVXPY/Clarabel. Its candidate
+lengths and overhead variables are rounded and repaired to an exactly feasible
+rational point. A separate replay mode checks every conic inequality and
+the weighted objective upper bound using only the Python standard library.
+This certifies feasibility and an upper bound for the returned tree's
+objective; it does \emph{not} certify the numerical solver's global gap.
+
+The independent checks enumerate all 1,100 graphs on at most five vertices,
+compare 60 fixed-point SOCP values with exhaustive proper-support distances,
+compare 12 product-of-star means with analytic formulas, and compare eight
+global means with independent all-orthant numerical optimization of those
+distances. The largest differences in the recorded run were approximately
+$6.06\cdot10^{-8}$ for squared distance and $5.17\cdot10^{-8}$ for mean
+objective. Rational upper-certificate replay, altered-certificate rejection,
+rational-string input, empty trees, and zero candidate coordinates are tested.
+One numerical solve emitted an inaccurate-solution warning; the comparisons
+still passed, and every repaired upper certificate replayed exactly. These
+small-instance checks do not establish large-data performance or a universal
+optimization error bound.
+
+\paragraph{Fourteen statement targets.}
+All numbered statements have matching explicit Lean targets, listed below.
+Theorem~\ref{thm:epigraph}(b) retains its geodesic-support equality hypothesis;
+the cited theorem supplying that witness is outside the formalized scope.
+The fixed-orthant optimization interpretation uses this published background
+and the stated elementary epigraph transformations. No new metric inequality
+is assumed in a certificate record.
+\begin{center}\small
+\begin{tabular}{@{}p{26mm}p{121mm}@{}}\toprule
+Paper & Declaration in \code{CentroidSOCP}\\\midrule
+Theorem 1 & \code{cone\_upper\_bound}\\
+Theorem 2(a,b) & \code{proper\_support\_cone}, \code{epigraph\_from\_geodesic\_support}\\
+Theorem 3(a,b) & \code{restriction\_contraction}, \code{frechet\_restriction}\\
+Theorem 4(a--d) & \code{candidate\_sound}, \code{candidate\_covers},
+\code{candidate\_count}, \code{global\_from\_candidates}\\
+Lemma 5(a--c) & \code{cone\_time\_order}, \code{trim\_zero\_rows}, \code{rotated\_cone\_iff}\\
+Lemma 6(a,b) & \code{grid\_exists}, \code{timed\_upper\_bound}\\\bottomrule
+\end{tabular}
+\end{center}
+The proof library and Solution contain no theorem holes or added axiom
+declarations. Definitions are copied literally into an independent Challenge;
+only its target proofs contain intentional placeholders. Lean and Mathlib are
+pinned to \code{v4.37.0-rc1}. The source has been mathematically and textually
+reviewed but \emph{not compiled}. Elaboration, kernel checking, axiom auditing,
+and comparator execution remain pending; no Palomar submission is claimed.
+
+\paragraph{Remaining questions.}
+The unparameterized complexity of exact BHV mean computation is not settled.
+We have not shown that vertex-cover sizes are small on biological samples or
+that this formulation outperforms specialized descent methods. Certified
+global numerical gaps, scalable implementations, and independent novelty
+review remain necessary. Formalizing the classical completeness theorem for
+geodesic supports would remove the remaining background witness boundary.
+
+\begin{thebibliography}{9}\small
+\bibitem{op} M.~Owen and J.~S.~Provan. A fast algorithm for computing geodesic
+distances in tree space. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.}
+8 (2011), 2--13. \href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\bibitem{bhv} L.~Billera, S.~Holmes, and K.~Vogtmann. Geometry of the space of
+phylogenetic trees. \emph{Adv. Appl. Math.} 27 (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{bacak} M.~Ba\v{c}\'ak. Computing medians and means in Hadamard spaces.
+\emph{SIAM J. Optim.} 24 (2014), 1542--1566.
+\href{https://doi.org/10.1137/140953393}{doi:10.1137/140953393}.
+\bibitem{mop} E.~Miller, M.~Owen, and J.~S.~Provan. Polyhedral computational
+geometry for averaging metric phylogenetic trees. \emph{Adv. Appl. Math.}
+68 (2015), 51--91. \href{https://doi.org/10.1016/j.aam.2015.04.002}{doi:10.1016/j.aam.2015.04.002}.
+\bibitem{skwerer} S.~Skwerer, S.~Provan, and J.~S.~Marron. Relative optimality
+conditions and algorithms for treespace Fr\'echet means. \emph{SIAM J. Optim.}
+28 (2018), 959--988. \href{https://doi.org/10.1137/15M1050914}{doi:10.1137/15M1050914}.
+\bibitem{anaya} M.~Anaya et al. Properties for the Fr\'echet mean in
+Billera--Holmes--Vogtmann treespace. \emph{Adv. Appl. Math.} 120 (2020), 102072.
+\href{https://doi.org/10.1016/j.aam.2020.102072}{doi:10.1016/j.aam.2020.102072}.
+\bibitem{boyd} S.~Boyd and L.~Vandenberghe. \emph{Convex Optimization}.
+Cambridge University Press, 2004. \url{https://web.stanford.edu/~boyd/cvxbook/}.
+\bibitem{companion} T.-A.~Vu-Le, with OpenAI agents. Certified geodesic bounds
+from incomplete incompatibility flows. Research draft, 2026; separate convex
+extension note. \url{https://github.com/vltanh/phylogenetics-open-questions/pull/33}.
+\end{thebibliography}
+\end{document}

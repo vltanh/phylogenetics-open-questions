@@ -1,0 +1,12 @@
+module
+
+import RootDependence.Solution
+
+#print axioms RootDependenceChallenge.endpoints_are_both_medians
+#print axioms RootDependenceChallenge.split_edge_preserves_minimum
+#print axioms RootDependenceChallenge.metric_exact_at_root_iff
+#print axioms RootDependenceChallenge.metric_no_variation_invariance
+#print axioms RootDependenceChallenge.strict_gap_forces_diagonal
+#print axioms RootDependenceChallenge.profile_distance
+#print axioms RootDependenceChallenge.three_word_root_scores
+#print axioms RootDependenceChallenge.unique_traces_counterexample

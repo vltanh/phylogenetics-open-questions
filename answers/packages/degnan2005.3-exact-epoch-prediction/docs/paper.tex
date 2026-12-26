@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pbb}{\mathbb P}
+\title{Exact Bayesian gene-tree prediction with exponential species epochs}
+\author{A draft for the phylogenetics open-question catalogue\\The-Anh Vu-Le (research direction), with OpenAI Codex}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Degnan and Salter proposed averaging gene-tree distributions over random species trees, comparing random gene trees, and obtaining posterior species-tree estimates and credible sets. We give an exact rational algorithm for topology observations under a prior on ranked species histories and independently exponential interspeciation ages. A shared random epoch is integrated by racing its cutoff against all potential coalescences across loci. This computes predictive and posterior topology probabilities without numerical branch-length integration. When both loci have the same law conditional on the species history, sharing that history decreases expected topology or rooted-triplet disagreement by a sum of variances. Under an exchangeable uniform-pair ranked prior, the expected rooted-triplet disagreement needs only a three-state, linear-time calculation.
+\end{abstract}
+
+\section{Question and existing Bayesian inference}
+
+In \emph{Bayesian Extensions}, p.~36, Degnan and Salter~\cite{degnan} propose a prior on species topology and branch lengths, an unconditional gene-tree probability obtained by averaging their fixed-tree law, expected differences between two random gene trees, and species-tree posterior estimates and credible sets. Their base model has one sampled allele per species per locus. The passage does not say whether the two random gene trees share a draw of the species tree and its branch lengths.
+
+Liu and Pearl~\cite[pp.~505--507]{liu} and Heled and Drummond~\cite[Eqs.~(1)--(5)]{starbeast} give Bayesian hierarchies in which multiple unlinked loci share one random species history. In *BEAST this includes a prior on ranked topology, speciation times and population sizes and a likelihood for sequences given timed gene genealogies. It reports species-tree estimates and 95\% sets of topologies~\cite[Figs.~3, 6 and 8]{starbeast}. This answers the estimation and uncertainty parts with sequence data. Our exact calculations use supplied \emph{gene topologies} as observations, and do not integrate a sequence likelihood. The exponential-epoch prior below is specified independently of *BEAST's reconstructed birth--death time prior. Tian and Kubatko~\cite[Methods]{tian} compute match probabilities and Robinson--Foulds distance distributions for two unlinked loci conditional on a specified species tree. Stadler and Degnan~\cite[Theorems 1--3]{stadler} use epoch recursions to compute the probability of a single ranked gene tree on a fixed dated species tree. Here the cutoff itself is random and common across loci, and the algorithm accepts any order consistent with each target gene topology.
+
+\section{Predictive laws and exact integration in a class of priors}
+
+Let $S$ include the species topology, times and any fixed or sampled population-rate parameters shared across loci. For one unlinked locus let $p_g(S)$ denote the conditional probability of rooted binary gene topology $g$. Under one draw of $S$, the law of a list of gene topologies is conditionally the product of the single-locus laws. In particular the prior predictive marginal and the pair laws are
+\begin{align*}
+ m(g)&=\E[p_g(S)],\\
+ J_{\rm sh}(g,h)&=\E[p_g(S)p_h(S)],&
+ J_{\rm ind}(g,h)&=m(g)m(h).
+\end{align*}
+The second pair law draws independent copies of all of $S$. Both pair laws have marginal $m$. Under either convention, the expected value of any specified distance on the finite gene topology space is the corresponding weighted sum over $(g,h)$. The same identities hold for posterior prediction of new unlinked loci, with expectations taken over the posterior of $S$ and the future gene trees conditionally independent given $S$.
+
+For an exact algorithm suppose a prior has finite support on ranked labeled species histories, with finite auxiliary mixture labels allowed to distinguish components with the same rank. A history specifies the sequence of species merges backwards in time and hence a succession of leaf partitions into populations. Within an epoch with a fixed population partition, the duration is exponentially distributed with rate $\lambda>0$. The durations are independent conditional on the mixture component. Every gene lineage has one current population, and every pair of lineages within a population at a locus merges at a specified constant positive rate for that population and locus in the epoch. In the population above the species root, it is positive and coalescence runs to completion. The loci have independent coalescent randomness conditional on the species history and durations. Contemporaneous leaf tips give a common origin for all epochs. Divergence times are their cumulative durations. We can include an initial exponential terminal epoch with $n$ singleton populations. With one allele per species and locus it has no coalescences, so it need not be modeled for topology calculations.
+
+For a target list $G=(g_1,\ldots,g_\ell)$, retain at each locus only forests attainable by the specified gene topology: the active lineage blocks partition the leaves, and each is a clade in its target tree. Each current lineage belongs to the unique population containing its leaves. A pair coalesces compatibly only if its two blocks are the two children of a node of its target gene tree. When both are in the same population, this event replaces the pair by its union. If a coalescence disagrees with a specified tree, kill that history. Write $q(F)$ for the sum of the rates of \emph{all} possible coalescences at joint forest state $F$, including the events that would kill it. Write $r(F,H)$ for the summed rate of the allowed events giving successor $H$.
+
+\begin{theorem}[Exact joint likelihood under exponential species epochs]\label{thm:epochs}
+Within an epoch of rate $\lambda$, scan states in decreasing total number of gene lineages. From the mass accumulated at a state $F$, send a fraction $\lambda/(\lambda+q(F))$ to the output distribution at $F$ and send a fraction $r(F,H)/(\lambda+q(F))$ to each allowed successor $H$ within the epoch. At each species merge, keep the output forests and update their population assignments. Above the root use fractions $r(F,H)/q(F)$ for unfinished states and accept mass only when every gene tree is complete.
+
+Starting from singleton gene lineages, the accepted mass equals
+\[
+ L_\gamma(G)=\E\left[\prod_{j=1}^{\ell}\Pbb(g_j\mid S)\ \middle|\ \gamma\right]
+\]
+for the sampled mixture component $\gamma$. Averaging these numbers with the component prior gives the unconditional joint topology probability for a shared species history. The calculation is rational when mixture weights and rates are rational. For an explicitly supplied mixture it requires $O(\ell n^2)$ arithmetic operations per visited state per epoch, using the finite set of allowed gene forests, with at most $2^{\ell(n-1)}$ states per epoch for a fixed list of target trees.
+\end{theorem}
+\begin{proof}
+At a given state the candidate coalescence clocks and the epoch-ending clock are independent exponentials. The probability of a given next event is its rate divided by the sum of all rates. A disallowed event drops mass, so its rate remains in the denominator. When a coalescence occurs before the cutoff, the residual cutoff has the same exponential law by memorylessness. Thus the cutoff is sampled only once per epoch in the underlying model, and the race can nevertheless use the same $\lambda$ at every visited state. In particular, all loci within the epoch share that cutoff. Each successful step reduces the total lineage count by one, so the stated scan accounts for every path to cutoff or failure. Species merges just combine populations, and independent subsequent durations permit the composition. At the root all active lineages are in one population. Positive pair rates ensure that the race continues until failure or all target trees are completed. These are exactly the nonkilled coalescent histories. Integrating the shared duration vector gives $L_\gamma(G)$ by conditional independence.
+
+A state is determined by the subset of the $\ell(n-1)$ target merges already completed. Counts and allowed transitions can be obtained by inspecting all pairs of active lineages within each locus and their population and sibling labels. This proves the operation bound in the number of visited states. The bound permits exponentially many states and mixture components. It does not require enumerating incompatible gene topologies for a supplied target list.
+\end{proof}
+
+The usual finite-state exponential-time resolvent~\cite[Resolvents]{rahman} gives the epoch kernel $\lambda(\lambda I-Q)^{-1}$, where $Q$ is the joint generator restricted to surviving states and its diagonal retains all departure rates. The ordered scan evaluates this joint kernel without matrix inversion. Replacing the shared factor by the product of separately integrated epoch matrices corresponds to sampling a new duration for each locus and changes $L_\gamma$.
+
+For topology observations $G$ of positive marginal probability, the posterior weight of component $\gamma$ is its prior weight times $L_\gamma(G)$, normalized over components. Sum those weights over ranks with the same species topology before selecting a maximum posterior topology. A smallest-cardinality $1-\alpha$ credible set of species topologies is obtained by sorting the aggregated weights and taking the shortest prefix with enough mass. For a continuous-time posterior this topology maximizer is separate from any maximizer of a chosen density. Future shared-history topology prediction follows by taking the integrated likelihood for the enlarged list divided by that for $G$. There is also a general posterior sampler for a proper prior on $S$: propose $S$, simulate the gene topologies under it, and retain $S$ when the simulated list coincides with $G$. The retained law is the desired posterior on topology and lengths. The expected number of independent proposals per retained draw is the reciprocal of the marginal probability of $G$, so it can be large.
+
+\section{Which random trees are compared?}
+
+\begin{theorem}[Variance gap for disagreement]\label{thm:variance}
+For topology mismatch, the independently drawn species histories give expected disagreement exceeding or equaling that from a shared history, with exact difference
+\[
+ \Pbb_{\rm ind}(g\ne h)-\Pbb_{\rm sh}(g\ne h)
+     =\sum_g \operatorname{Var}(p_g(S)).
+\]
+For rooted-triplet disagreement, the same statement holds with the right side summed over all triples of species and their three induced topologies, using the conditional triplet probabilities. The expectations can be prior or posterior predictive, provided the two future loci have the same conditional topology law and are independent given the shared $S$.
+\end{theorem}
+\begin{proof}
+The probabilities of equality are respectively $\sum_g(\E p_g(S))^2$ and $\sum_g\E[p_g(S)^2]$. Subtracting gives the claim. For the rooted-triplet distance, sum the corresponding calculation on every triple. This uses linearity and needs no independence between triples. The sign in the theorem concerns the two specified disagreement distances.
+\end{proof}
+For two different conditional topology laws $p_g(S)$ and $q_g(S)$, the same
+calculation gives $\sum_g \operatorname{Cov}(p_g(S),q_g(S))$ in place of the
+sum of variances. Its sign can differ. For example, fix a three-species
+topology and a common $\mathrm{Exp}(1)$ internal duration. Include the pair
+of locus rates in the latent history, with equal weights on $(1,19)$ and
+$(19,1)$. The two exponential exposures have marginal transforms
+$11/40$, and their product has expectation $1/21$. In this case the
+independent-history mismatch minus the shared-history mismatch is
+$\tfrac23(1/21-(11/40)^2)<0$.
+
+\section{Expected triplet disagreement in linear time}
+
+For a fixed set of three species, the conditional rooted triplet follows the three-lineage marginal of the MSC. To see this, mark lineages ancestral to the sampled labels. Within a population any pair of distinct marked ancestral lineages merges at the usual pair rate. An event involving only one marked lineage leaves the marked partition and that lineage's population unchanged. Following the scheduled species mergers therefore gives the same process on marked labels as sampling the three alone. Let $T$ be the total pair-rate exposure between the first and second backwards meetings of the triple's species lineages. The species topology of the triple has conditional gene probability $1-\tfrac23 e^{-T}$ and each other topology has probability $\tfrac13e^{-T}$. The two closer lineages coalesce during that exposure with probability $1-e^{-T}$, and when all three enter one population without prior coalescence the first coalescing pair is uniform.
+
+Suppose now the ranked prior grows backwards by choosing a uniformly random pair among the $k$ surviving species lineages at each step $k=n,n-1,\ldots,2$. This is the familiar uniform ranked-label (Yule topology) prior~\cite[p.~1466]{rosenberg}. In rank-$k$ epochs the durations are independent exponential variables with rates $\lambda_k$, independent of rank choices, and the within-population pair rates are $c_k$ at both loci. This includes a choice of rates $\lambda_k=k\lambda$ with fixed population rates, without requiring a specific reconstructed-tree observation-time convention. Let $z$ be the number of surviving species ancestors carrying a member of the triple. Take $n\geq3$. The state starts at $3$ and satisfies $1\leq z\leq k$ in epoch $k$. In epoch $k$, weight the current state by $\lambda_k/(\lambda_k+a c_k)$ when $z=2$, and one otherwise. At that epoch's closing species merge, change $z$ to $z-1$ with probability $\binom z2/\binom k2$, and leave it alone otherwise.
+
+\begin{theorem}[Exchangeable ranked prior]\label{thm:triplet}
+For $n\geq3$ and $a=1,2$, the three-state weighted recursion gives $M_a=\E[e^{-aT}]$ in $O(n)$ arithmetic operations. The expected rooted-triplet distances for two gene trees on $n$ leaves under a shared history and under independent histories are, respectively,
+\[
+ \binom n3\left(\tfrac43 M_1-\tfrac23 M_2\right),
+ \qquad
+ \binom n3\,\tfrac23 .
+\]
+\end{theorem}
+\begin{proof}
+Conditional on the ranked merges, exposure $T$ sums $c_k$ times the duration of precisely those epochs with two marked species ancestors. The exponential Laplace transform gives the epoch factor in that state. Conditioning on the species lineages at a merge, exactly $\binom z2$ pairs of candidates are both marked. Therefore the three-state transition probabilities are exact after projection. The weighted recursion integrates all durations and merge choices, giving $M_a$. For one triplet, two independent gene realizations with a common $S$ differ with conditional probability $\tfrac43e^{-T}-\tfrac23e^{-2T}$ by squaring the three topology probabilities. Exchangeability makes each marginal rooted triplet topology have probability $1/3$. Therefore independent histories give disagreement $2/3$. Applying the same result to all triples proves the formulas.
+\end{proof}
+
+\begin{example}
+Take three species, a uniform prior on the three species topologies, and an exponential internal duration of rate one in coalescent units. A marginal gene topology is uniform. Two unlinked loci sharing the species draw differ in topology with probability $4/9$, while independent species draws give $2/3$. With one observed gene topology, the species topology posterior has probabilities $2/3,1/6,1/6$, with the first weight on the observed topology. A smallest $80\%$ credible set has two topologies. A second gene from the same species history agrees with the first with predictive probability $5/9$.
+\end{example}
+
+\paragraph{Scope and credits.}
+The prediction formulas rely on the stipulated loci and prior. Linked loci have additional dependencies, as illustrated by Slatkin and Pollack~\cite{slatkin}. A distance between conditional gene distributions on two specified species trees~\cite{adams} is a distinct quantity from the expected distance between random gene realizations calculated here. The exact arithmetic algorithm uses a finite mixture and exponential durations. Neither method requires a particular empirical prior or asserts identifiability of all species parameters from gene topologies. James H.~Degnan and Laura A.~Salter posed the question. The-Anh Vu-Le directed the research with OpenAI Codex assistance in deriving and checking the exact calculations and drafting the Lean statements. A separate Codex agent independently reviewed the proofs.
+
+\begin{thebibliography}{99}
+\bibitem{degnan} J. H. Degnan and L. A. Salter. Gene tree distributions under the coalescent process. \emph{Evolution} 59(1), 24--37, 2005. \href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{DOI}.
+\bibitem{liu} L. Liu and D. K. Pearl. Species trees from gene trees: Reconstructing Bayesian posterior distributions of a species phylogeny using estimated gene tree distributions. \emph{Systematic Biology} 56(3), 504--514, 2007. \href{https://doi.org/10.1080/10635150701429982}{DOI}.
+\bibitem{starbeast} J. Heled and A. J. Drummond. Bayesian inference of species trees from multilocus data. \emph{Molecular Biology and Evolution} 27(3), 570--580, 2010. \href{https://doi.org/10.1093/molbev/msp274}{DOI}.
+\bibitem{rosenberg} N. A. Rosenberg. The shapes of neutral gene genealogies in two species: Probabilities of monophyly, paraphyly, and polyphyly in a coalescent model. \emph{Evolution} 57(7), 1465--1477, 2003. \href{https://doi.org/10.1111/j.0014-3820.2003.tb00355.x}{DOI}.
+\bibitem{slatkin} M. Slatkin and J. L. Pollack. The concordance of gene trees and species trees at two linked loci. \emph{Genetics} 172(3), 1979--1984, 2006. \href{https://doi.org/10.1534/genetics.105.049593}{DOI}.
+\bibitem{adams} R. H. Adams and T. A. Castoe Probabilistic species tree distances: Implementing the multispecies coalescent to compare species trees within the same model-based framework used to estimate them. \emph{Systematic Biology} 69(1), 194--207, 2020. \href{https://doi.org/10.1093/sysbio/syz031}{DOI}.
+\bibitem{tian} Y. Tian and L. S. Kubatko. Expected pairwise congruence among gene trees under the coalescent model. \emph{Molecular Phylogenetics and Evolution} 106, 144--150, 2017. \href{https://doi.org/10.1016/j.ympev.2016.09.023}{DOI}.
+\bibitem{stadler} T. Stadler and J. H. Degnan. A polynomial time algorithm for calculating the probability of a ranked gene tree given a species tree. \emph{Algorithms for Molecular Biology} 7, 7, 2012. \href{https://doi.org/10.1186/1748-7188-7-7}{DOI}.
+\bibitem{rahman} M. Rahman. \emph{Markov chains}, Section {Resolvents}. \href{https://www.maths.dur.ac.uk/users/mustazee.rahman/markov.html}{Durham University notes}.
+\end{thebibliography}
+\end{document}

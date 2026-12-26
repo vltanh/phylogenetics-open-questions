@@ -1,0 +1,358 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ML}{\operatorname{ML}}
+\newcommand{\MP}{\operatorname{MP}}
+\newcommand{\Lk}{\mathcal L}
+\title{Strict disagreement between binary parsimony and bounded\newline no-common-mechanism likelihood}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fischer and Thatte asked whether binary maximum parsimony and maximum likelihood
+can have strictly conflicting global choices when every substitution probability
+is bounded by a constant $u<1/2$, under no common mechanism.
+We give an explicit family on five taxa for every
+$0<u<1-1/\sqrt2$. Its unique most parsimonious topology is strictly worse in
+likelihood than another topology, so the global MP and ML sets are disjoint.
+An eight-site example works at $u=1/8$; a twenty-site example works at $u=1/4$.
+The proof uses the actual hidden-state Markov sum, a continuous-to-vertex reduction,
+and exact nonnegative polynomial certificates. A matching Lean proof draft and
+independent rational checks accompany the manuscript. The Lean source has not
+been compiled or kernel-audited; no independent human review is claimed.
+\end{abstract}
+
+\section{Question, model, and contribution}
+Tuffley and Steel established the equivalence of maximum parsimony and maximum
+likelihood under the symmetric no-common-mechanism model when its full parameter
+range is allowed~\cite{TS}. Fischer and Thatte studied upper bounds on the
+edge substitution probabilities~\cite{FT}. For binary characters, they showed
+that the MP and ML sets can differ when $u<1-1/\sqrt2$, but their example retained
+a common global optimum. They left open whether these two global optimum sets
+can be disjoint. Their argument also establishes that fewer than five taxa
+cannot give even the weaker inequivalence. We use five taxa and obtain disjoint
+sets, rather than a comparison of two candidates that might both lose globally.
+
+Let $X=\{a,b,c,d,e\}$. A character is a map $f:X\to\{0,1\}$.
+On a tree $T$, choose the root state uniformly, and independently change the state
+along edge $e$ with probability $p_e\in[0,u]$. Write
+$P(f\mid T,p)$ for the probability after summing over all internal states, and set
+\[
+ L_u(T,f)=\max_{p\in[0,u]^{E(T)}}P(f\mid T,p).
+\]
+No common mechanism means that every site has its own edge parameters, including
+sites carrying the same character. Consequently the profiled alignment likelihood
+is the product of the individual $L_u(T,f)$ values. The factorization is proved
+in the accompanying draft for arbitrary finite collections of sites.
+The parsimony score $\ell_T(f)$ minimizes the number of changed edges over all
+extensions of $f$ to internal vertices.
+
+For a pair $xy$, write $f_{xy}$ for the character equal to one on exactly
+$\{x,y\}$. Define the alignment
+\begin{equation}\label{eq:data}
+ S_B=(B+1)f_{ab}+Bf_{ad}+Bf_{bd}+f_{cd},\qquad B\in\mathbb N.
+\end{equation}
+The notation records multiplicities, so its length is $3B+2$.
+We compare
+\[
+ T_0=((a,b),(c,d),e),\qquad T_1=((a,b),(c,e),d).
+\]
+These expressions specify the two cherries and the singleton of an unrooted
+five-taxon binary tree.
+
+\section{Results}
+Put
+\[
+ A=\frac u2,\qquad C=\frac{u^2}{2},\qquad Q=u^2(1-u)^2,
+ \qquad R=2(1-u)^2.
+\]
+All global statements below range over every unrooted phylogenetic tree on $X$,
+including unresolved trees.
+
+\begin{theorem}\label{thm:family}
+For $0<u\leq1/2$ and $B\in\mathbb N$, the alignment $S_B$ has the following properties.
+\begin{enumerate}
+\item[(a)] Its unique MP topology is $T_0$, with score $5B+2$. The score of $T_1$ is $5B+3$.
+\item[(b)] Its exact profiled likelihood on $T_0$ is
+$\Lk_u(T_0,S_B)=A^{B+2}C^{2B}$.
+\item[(c)] Explicit feasible edge vectors on $T_1$ give
+$\Lk_u(T_1,S_B)\geq A^{B+1}Q^{2B+1}$.
+\item[(d)] If $uR^{2B+1}>1$, then
+$\Lk_u(T_1,S_B)>\Lk_u(T_0,S_B)$.
+\item[(e)] Under the same inequality, the nonempty set of global ML topologies
+is disjoint from the MP set.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:interval}
+For every $0<u\leq1/2$ with $2(1-u)^2>1$, there is an integer $B$ for which
+$S_B$ has disjoint global MP and ML sets. Equivalently, this holds for every
+$0<u<1-1/\sqrt2$.
+\end{corollary}
+\begin{proof}
+For $R>1$, Bernoulli's inequality gives $R^n\geq1+n(R-1)$.
+Choose a natural number $B>1/[u(R-1)]$. Then
+\[
+ uR^{2B+1}\geq u\bigl[1+(2B+1)(R-1)\bigr]>1.
+\]
+Theorem~\ref{thm:family} applies. The displayed choice is sufficient, not minimal;
+the smaller exact criterion $uR^{2B+1}>1$ is useful in concrete examples.
+\end{proof}
+
+\begin{corollary}\label{cor:examples}
+The following two alignments have disjoint MP and ML sets.
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}\toprule
+Cap $u$ & $B$ & multiplicities $(ab,ad,bd,cd)$ & sites & $\ell_{T_0}$ & $\ell_{T_1}$\\\midrule
+$1/8$ & 2 & $(3,2,2,1)$ & 8 & 12 & 13\\
+$1/4$ & 6 & $(7,6,6,1)$ & 20 & 32 & 33\\\bottomrule
+\end{tabular}
+\end{center}
+In each case $T_0$ is the unique MP topology. The respective likelihood-ratio
+lower bounds are
+\[
+ \frac18\left(\frac{49}{32}\right)^5
+ =\frac{282475249}{268435456}>1,
+ \qquad
+ \frac14\left(\frac98\right)^{13}
+ =\frac{2541865828329}{2199023255552}>1.
+\]
+\end{corollary}
+\begin{proof}
+Substitute the indicated rational parameters into Theorem~\ref{thm:family}.
+The two strict comparisons are integer inequalities after clearing denominators.
+\end{proof}
+
+The construction is uniform in the cap on the indicated interval. It does not
+contradict the fixed-alignment small-cap conclusion of Fischer and Thatte:
+our alignment length depends on $u$. This paper by itself makes no claim about
+the complementary interval $1-1/\sqrt2\leq u\leq1/2$; that is a separate question.
+
+\section{Proof of the family theorem}
+\subsection{The complete topology class and the MP calculation}
+Every unrooted five-taxon phylogenetic tree has at most three internal vertices,
+by the degree sum identity and the condition that internal degrees are at least
+three. With three internal vertices, the internal skeleton is a path: its ends
+carry the two disjoint cherries and its middle carries the singleton. There are
+15 such labelled trees. Contracting one internal edge gives one of ten trees
+with a single two-leaf split; contracting both gives the star. Thus the full
+class consists of 26 topologies, not merely a selected binary neighborhood.
+The formalization uses this explicit complete encoding. It does not separately
+formalize graph isomorphism for arbitrary encodings of the same trees.
+
+A two-one character has score one exactly when its two one-leaves form a cherry
+split, and otherwise has score two. If the total site weight is $W=3B+2$, the
+alignment score is $2W$ minus the total weight of the cherry splits present.
+The positive split weights are $w_{ab}=B+1$, $w_{ad}=w_{bd}=B$, and $w_{cd}=1$.
+At most two disjoint pairs can be cherries. The pair $ab,cd$ has weight $B+2$;
+every other disjoint pair has weight at most $B+1$. A tree with at most one
+cherry also has weight at most $B+1$. This proves (a).
+The draft Lean proof computes the four individual scores from all valid internal
+state extensions for each topology and proves these same linear comparisons
+for every $B$.
+
+\subsection{Continuous optimization and exact single-site bounds}
+\begin{lemma}\label{lem:vertices}
+For $u\geq0$, any of the 26 topologies and any binary character, the maximum over
+$[0,u]^{E(T)}$ is attained at a vector in $\{0,u\}^{E(T)}$.
+When also $u\leq1$, independent maximization at each site attains the product
+of the single-site maxima.
+\end{lemma}
+\begin{proof}
+Each hidden-state term contains each edge parameter in one linear factor.
+Their sum is therefore affine in every coordinate separately. Holding the other
+coordinates fixed, move a coordinate to one endpoint without decreasing the
+value. Repeating over all coordinates reaches a vertex. This proves both the
+upper bound by the largest vertex and its attainment. For several independent
+sites, multiply their nonnegative upper bounds and choose a maximizing vector
+separately at each site.
+This is the endpoint argument of Fischer--Thatte's Lemma~3.3, re-proved here
+rather than assumed in the formalization.
+\end{proof}
+
+\begin{lemma}\label{lem:site}
+For $0\leq u\leq1/2$, the four single-site maxima on $T_0$ are
+\[
+ \bigl(L_u(T_0,f_{ab}),L_u(T_0,f_{ad}),L_u(T_0,f_{bd}),L_u(T_0,f_{cd})\bigr)
+ =(A,C,C,A).
+\]
+On $T_1$, feasible vectors attain respectively $(A,Q,Q,Q)$ for these same four characters.
+\end{lemma}
+\begin{proof}
+Use a binary skeleton with ordered leaf positions $0,1$ at its left vertex,
+$2,3$ at its right vertex, and position $4$ at the central vertex. Number the
+five pendant edges $0,\ldots,4$ and the two internal edges $5,6$. Root at the
+central vertex. If $v\in\{0,1\}^7$ selects the edges given probability $u$, then
+\begin{equation}\label{eq:corner}
+ P_v(f)=\frac12\sum_{s\in\{0,1\}^3}
+   \prod_{i=0}^6
+   \begin{cases}
+     1-p_i,&\text{the states at the ends of edge $i$ agree},\\
+     p_i,&\text{they differ},
+   \end{cases}
+ \qquad p_i=u v_i.
+\end{equation}
+This is the eight-term Markov sum, with observed leaf states fixed by $f$.
+
+For the representative cherry pattern $f_{01}$ and cross-cherry pattern
+$f_{02}$, expansion of~\eqref{eq:corner} gives, for every one of the 128 vertices,
+\begin{align*}
+ \frac u2-P_v(f_{01})
+  &=\sum_{i=0}^5 c^{\rm ch}_{v,i}(2u)^i(1-2u)^{5-i},\\
+ \frac{u^2}{2}-P_v(f_{02})
+  &=\sum_{i=0}^5 c^{\rm cr}_{v,i}(2u)^i(1-2u)^{5-i},
+\end{align*}
+where every coefficient is nonnegative. Appendix~\ref{app:cert} lists every
+distinct coefficient row and its multiplicity; the complete vertex-indexed
+coefficients and exact identities accompany the paper. As $2u$ and $1-2u$
+are nonnegative, these identities prove the upper bounds. Lemma~\ref{lem:vertices}
+extends them to the continuous box. The bounds are attained by selecting only
+edge $5$ for $f_{01}$ and only pendant edges $0,2$ for $f_{02}$.
+Swapping the two cherries or the leaves within a cherry gives all four stated
+$T_0$ values. The corresponding coordinate permutations preserve the whole box.
+
+For $T_1$, the position order is $a,b,c,e,d$. Selecting edge $5$ gives $A$ for
+$f_{ab}$. Selecting edges $\{0,1,4,6\}$ gives $Q$ for both $f_{ad}$ and $f_{bd}$;
+selecting $\{2,3,4,5\}$ gives $Q$ for $f_{cd}$. Each equality follows directly
+from~\eqref{eq:corner}. No claim that these vectors maximize every alternative
+site is required for the proof.
+\end{proof}
+
+\subsection{Amplification and global separation}
+Lemma~\ref{lem:site} and independent optimization give (b) and (c).
+Since $C=uA$ and $Q=CR$, the ratio between the feasible alternative likelihood
+and the exact MP likelihood is
+\[
+ \frac{A^{B+1}Q^{2B+1}}{A^{B+2}C^{2B}}=uR^{2B+1}.
+\]
+All factors are positive when $u>0$, proving (d).
+For (e), an ML topology exists because the topology class and each parameter
+vertex set are finite. The only MP topology is $T_0$, and (d) shows that it
+cannot maximize likelihood. Thus every global ML topology is non-MP.
+This last step is essential: a reversal between two candidates alone would
+not establish the claim.
+
+\section{Formal scope, checks, and remaining review}
+The definitions, Markov sum, continuous box, scores, and all theorem statements
+above have matching Lean draft declarations. The independent Palomar Challenge
+copies the definitions and imports only Mathlib; the Solution proves the same
+statements from the library. No proof holes occur outside the designated Challenge.
+The source is pinned to the reference project's Lean/Mathlib version.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}\toprule
+Paper claim & Lean declarations in namespace \texttt{BinaryNCM}\\\midrule
+Theorem~\ref{thm:family}(a) & \texttt{unique\_mp}, \texttt{base\_score}, \texttt{alternative\_score}\\
+Theorem~\ref{thm:family}(b,c) & \texttt{base\_likelihood}, \texttt{alternative\_likelihood\_lower}\\
+Theorem~\ref{thm:family}(d,e) & \texttt{competitor\_beats\_mp}, \texttt{strict\_global\_conflict}, \texttt{exists\_nonparsimony\_ml}\\
+Corollary~\ref{cor:interval} & \texttt{amplifier\_exists}, \texttt{conflict\_for\_every\_low\_cap}\\
+Corollary~\ref{cor:examples} & \texttt{eight\_site\_conflict}, \texttt{twenty\_site\_conflict}\\
+Lemma~\ref{lem:vertices} & \texttt{continuous\_maximum}, \texttt{independent\_sites\_maximum}\\
+Lemma~\ref{lem:site} & \texttt{cherry\_maximum}, \texttt{cross\_maximum}, the four \texttt{base\_*} equalities and four \texttt{alternative\_*\_lower} bounds\\\bottomrule
+\end{tabular}
+\end{center}
+
+An independent Python checker uses exact fractions and actual graph edge lists
+for all 26 topologies. It checks both numerical examples and reconstructs every
+polynomial certificate from the hidden-state sums. These checks passed, including
+all 256 identities and coefficient signs. They support the proof and catch
+encoding errors; they do not replace the symbolic argument or a Lean kernel check.
+
+This is an uncompiled proof draft at the user's requested stage. Compilation,
+the strict axiom audit, and Palomar's independent comparator remain to be run.
+The elementary identification of the 26 encodings with arbitrary graph encodings
+up to isomorphism is explained above but is not a separate Lean graph theorem.
+The literature search located the original question and the established
+Tuffley--Steel framework; historical novelty still requires independent review.
+The result addresses the original strict-conflict question, while the
+high-cap equivalence question is outside this paper's theorem set.
+
+\appendix
+\section{Complete certificate row types}\label{app:cert}
+For each representative pattern, the tables list $32(c_0,\ldots,c_5)$ and the
+number of box vertices producing that row. All entries are nonnegative and each
+multiplicity column sums to 128. The 128 rows in vertex order are in
+\texttt{checks/certificates.json} and in the Lean definitions
+\texttt{cherryCoefficients} and \texttt{crossCoefficients}.
+The checker recomputes them by the change of basis
+\[
+ t^k=\sum_{i=k}^5\frac{\binom{i}{k}}{\binom5k}
+            \binom5i t^i(1-t)^{5-i},\qquad t=2u.
+\]
+The Lean identities are independently stated as polynomial equalities and
+proved by \texttt{ring}; coefficient signs are finite rational propositions.
+
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small
+\textbf{Cherry pattern}\par\medskip
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$c_0$&$c_1$&$c_2$&$c_3$&$c_4$&$c_5$&count\\\midrule
+0 & 0 & 0 & 0 & 0 & 0 & 1\\
+0 & 0 & 4 & 12 & 12 & 4 & 8\\
+0 & 0 & 8 & 22 & 20 & 6 & 21\\
+0 & 0 & 8 & 24 & 22 & 6 & 1\\
+0 & 0 & 12 & 28 & 22 & 6 & 2\\
+0 & 0 & 12 & 30 & 24 & 6 & 1\\
+0 & 0 & 12 & 30 & 25 & 7 & 19\\
+0 & 0 & 12 & 32 & 26 & 7 & 2\\
+0 & 0 & 16 & 34 & 26 & 7 & 4\\
+0 & 0 & 16 & 34 & 27 & 7 & 1\\
+0 & 0 & 16 & 36 & 27 & 7 & 4\\
+0 & 8 & 24 & 32 & 22 & 6 & 1\\
+0 & 8 & 24 & 36 & 26 & 7 & 2\\
+0 & 8 & 24 & 38 & 27 & 7 & 1\\
+0 & 8 & 28 & 36 & 20 & 4 & 2\\
+0 & 8 & 28 & 38 & 24 & 6 & 9\\
+0 & 8 & 28 & 40 & 27 & 7 & 12\\
+0 & 8 & 28 & 42 & 29 & 7 & 1\\
+0 & 8 & 32 & 46 & 28 & 6 & 1\\
+0 & 8 & 32 & 46 & 29 & 7 & 2\\
+0 & 8 & 32 & 48 & 32 & 8 & 33\\
+\bottomrule\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small
+\textbf{Cross-cherry pattern}\par\medskip
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$c_0$&$c_1$&$c_2$&$c_3$&$c_4$&$c_5$&count\\\midrule
+0 & 0 & 0 & 0 & 0 & 0 & 1\\
+0 & 0 & 0 & 2 & 4 & 2 & 7\\
+0 & 0 & 0 & 4 & 7 & 3 & 19\\
+0 & 0 & 0 & 6 & 8 & 3 & 4\\
+0 & 0 & 0 & 6 & 9 & 3 & 1\\
+0 & 0 & 4 & 8 & 8 & 3 & 4\\
+0 & 0 & 4 & 10 & 8 & 2 & 3\\
+0 & 0 & 4 & 10 & 9 & 3 & 17\\
+0 & 0 & 4 & 12 & 11 & 3 & 3\\
+0 & 0 & 4 & 12 & 12 & 4 & 69\\
+\bottomrule\end{tabular}
+\end{minipage}
+
+
+\begin{thebibliography}{9}
+\bibitem{FT}
+M. Fischer and B. D. Thatte.
+Revisiting an equivalence between maximum parsimony and maximum likelihood
+methods in phylogenetics.
+\emph{Bulletin of Mathematical Biology} 72 (2010), 208--220.
+\href{https://doi.org/10.1007/s11538-009-9446-2}{doi:10.1007/s11538-009-9446-2}.
+Author manuscript: \href{https://arxiv.org/abs/0808.3609}{arXiv:0808.3609v2}.
+\bibitem{TS}
+C. Tuffley and M. Steel.
+Links between maximum likelihood and maximum parsimony under a simple model
+of site substitution.
+\emph{Bulletin of Mathematical Biology} 59 (1997), 581--607.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+\end{thebibliography}
+\end{document}

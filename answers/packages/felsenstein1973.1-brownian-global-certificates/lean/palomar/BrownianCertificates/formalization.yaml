@@ -1,0 +1,211 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Global certificates for Brownian contrast likelihood (Partial)
+  description: For M=AᵀKA, summing the atomic inequalities bounds tr M by ρ times empirical cost. The inequality
+    log det(M/ρ)≤tr(M/ρ)−d then yields the global score bound after expanding the determinant. A matching candidate
+    certifies optimality, and a nonmatching candidate gets a gap bound. This need not produce a global optimizer
+    on every dataset.
+  authors:
+  - Anonymous
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62H12
+  - 62P10
+  - 92D15
+sources:
+- title: Global certificates for Brownian contrast likelihood
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: The matrix certificate assumes nonsingular A, positive scale and positive-definite fitted precision.
+    Inclusion of Brownian tree laws in the cone and the Gaussian likelihood interpretation are paper inputs.
+  author_endorsement: n/a
+- title: Maximum-likelihood estimation of evolutionary trees from continuous characters
+  authors:
+  - Joseph Felsenstein
+  id: https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/
+  type: article
+  location: American Journal of Human Genetics 25 (1973), 471–492
+  relationship: background
+  note: Source of catalogue question felsenstein1973.1. Global unrestricted search remains unanswered here.
+  author_endorsement: not-contacted
+- title: 'Evolutionary trees from gene frequencies and quantitative characters: finding maximum likelihood estimates'
+  authors:
+  - Joseph Felsenstein
+  id: doi:10.1111/j.1558-5646.1981.tb04991.x
+  type: article
+  relationship: background
+  note: Explains the contrast/REML objective and removal of unknown ancestral means.
+  author_endorsement: not-contacted
+- title: Maximum likelihood estimation for Brownian motion tree models based on one sample
+  authors:
+  - Michael Truell
+  - Jan-Christian Hütter
+  - Chandler Squires
+  - Piotr Zwiernik
+  - Caroline Uhler
+  id: arXiv:2112.00816v2
+  type: article
+  location: Proposition 2.2 and Appendix A.1; published Bernoulli 32 (2026), 2840–2864, doi:10.3150/26-BEJ1970
+  relationship: background
+  note: Already solves the one-sample problem. Brownian precision-cone inclusion and contrast rerooting are
+    cited application background, not formalized in this package.
+  author_endorsement: not-contacted
+- title: On learning Laplacians of tree structured graphs
+  authors:
+  - L. Lu
+  - Eduardo Pavez
+  - Antonio Ortega
+  id: doi:10.1109/DSW.2018.8439909
+  type: article
+  relationship: background
+  note: Prior tree-Laplacian ML/MST result. Full conference text was not accessible in this audit.
+  author_endorsement: not-contacted
+- title: 'Laplacian constrained precision matrix estimation: existence and high dimensional consistency'
+  authors:
+  - Eduardo Pavez
+  id: https://proceedings.mlr.press/v151/pavez22a.html
+  type: article
+  location: PMLR 151 (2022), 9711–9722, equations (11)–(13)
+  relationship: background
+  note: Published effective-resistance optimality conditions. Exact tree-supported recognition is a known consequence.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: The matrix certificate assumes nonsingular A, positive scale and positive-definite fitted precision.
+    Inclusion of Brownian tree laws in the cone and the Gaussian likelihood interpretation are paper inputs.
+    A matching candidate certifies optimality, and a nonmatching candidate gets a gap bound. This need not produce
+    a global optimizer on every dataset.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Global certificates for Brownian contrast likelihood (Partial)
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: The twenty targets exactly match the numbered matrix and elementary data statements in the paper.
+    Published Gaussian/graph bridges used in the application are explicitly unformalized; the Python checker
+    is not a verified Lean refinement. The question remains Partial.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  namespace: BrownianCertificatesChallenge
+  statements:
+  - source: Lemma 1
+    lean: BrownianCertificatesChallenge.logdet_le_trace_sub_card
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 2
+    lean: BrownianCertificatesChallenge.scaled_global_factor_bound
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 2, rho = 1
+    lean: BrownianCertificatesChallenge.global_factor_bound
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Corollary 3
+    lean: BrownianCertificatesChallenge.candidate_gap
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 4, scale optimum
+    lean: BrownianCertificatesChallenge.optimal_scale
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 4, normalized gap
+    lean: BrownianCertificatesChallenge.normalized_candidate_gap
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Proposition 5
+    lean: BrownianCertificatesChallenge.normalized_ratio_ge_one
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 6, positivity
+    lean: BrownianCertificatesChallenge.basisPrecision_posDef
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 6, attainment
+    lean: BrownianCertificatesChallenge.basisPrecision_attains
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 7, weighted bound
+    lean: BrownianCertificatesChallenge.weighted_factor_bound
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 7, exactness
+    lean: BrownianCertificatesChallenge.exact_basis_bound
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Theorem 7, gap
+    lean: BrownianCertificatesChallenge.anisotropic_gap
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Lemma 8, path interface
+    lean: BrownianCertificatesChallenge.path_certificate
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Lemma 8, cardinality bound
+    lean: BrownianCertificatesChallenge.path_sum_le_card_mul
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Lemma 9, edge fit
+    lean: BrownianCertificatesChallenge.edgeScore_max
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Lemma 9, finite sum
+    lean: BrownianCertificatesChallenge.sum_edgeScore_max
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Lemma 9, score identity
+    lean: BrownianCertificatesChallenge.basisScore_eq_edgeScore
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Proposition 10, objective identity
+    lean: BrownianCertificatesChallenge.gaussianScore_eq_atomic
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Proposition 10, nonnegativity
+    lean: BrownianCertificatesChallenge.meanSquareDistance_nonneg
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+  - source: Proposition 10, common shift
+    lean: BrownianCertificatesChallenge.meanSquareDistance_shift
+    module: BrownianCertificates.Solution
+    status: lean-verified
+    note: Exact statement equality is checked against independent Challenge and library source.
+acknowledgements: Lean 4, Mathlib, and the cited authors.

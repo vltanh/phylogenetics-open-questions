@@ -1,0 +1,124 @@
+version: v0.4
+project:
+  name: Do circular and ordinary simplex take the same pivots?
+  description: A comparison of improving simplex pivots under Charnes and Cooper normalization for tree
+    alignment.
+  authors:
+  - Formal Phylogenetics research project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.OC
+  - cs.DS
+  msc2020:
+  - 90C05
+  - 90C32
+sources:
+- title: Do circular and ordinary simplex take the same pivots?
+  type: original-proof
+  relationship: formalizes
+  location: answers/packages/altschul1989-stars.4-pivot-paths/docs/paper.tex
+  note: Constraint normalization, objective derivatives, positive endpoints, ratio tests including zero
+    steps, pricing order and finite weighted sums. The basis correspondence and coupling of full pivot
+    paths are manuscript arguments.
+- title: Trees, stars, and multiple biological sequence alignment
+  authors:
+  - Stephen F. Altschul
+  - David J. Lipman
+  type: article
+  relationship: background
+  id: doi:10.1137/0149012
+  location: Section 7, p. 204
+  author_endorsement: not-contacted
+- title: Programming with linear fractional functionals
+  authors:
+  - A. Charnes
+  - W. W. Cooper
+  type: article
+  relationship: background
+  id: doi:10.1002/nav.3800090303
+  location: Transformation to ordinary linear programming
+  author_endorsement: not-contacted
+- title: A strongly polynomial algorithm to solve combinatorial linear programs
+  authors:
+  - Éva Tardos
+  type: article
+  relationship: background
+  id: doi:10.1287/opre.34.2.250
+  location: Complexity depends on the constraint matrix
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Constraint normalization, objective derivatives, positive endpoints, ratio tests including zero
+    steps, pricing order and finite weighted sums. The basis correspondence and coupling of full pivot
+    paths are manuscript arguments.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean and Mathlib with the pinned manifest, library and Solution axiom audit, independent
+      finite checks and statement review.
+fidelity:
+  divergences: The implementation and paper use basis matrices. The Lean model isolates the algebra common
+    to every column and basic edge. The law-independent pathwise induction and the prior strongly polynomial
+    LP algorithm are given in the paper.
+review:
+  status: agent-reviewed
+  notes: AI review checked the positive normalization domain, the common pricing factor and the degenerate
+    blocker condition. Lean verifies the library and Solution. An independent rational solver compares
+    basis systems and the improving ratio tests.
+alignment:
+  namespace: PivotPathsChallenge
+  statements:
+  - source: Theorem 1, normalized constraint row
+    lean: PivotPathsChallenge.row_normalize
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 1, inverse coordinates
+    lean: PivotPathsChallenge.coordinate_inverse
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, linear objective on the edge
+    lean: PivotPathsChallenge.linear_objective
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, positive common factor
+    lean: PivotPathsChallenge.derivative_scale
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, derivative at the current basis
+    lean: PivotPathsChallenge.actual_derivative
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, ordered ratio-test parameters
+    lean: PivotPathsChallenge.ordered_step
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, target remains positive
+    lean: PivotPathsChallenge.positive_endpoint
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, basic coordinate
+    lean: PivotPathsChallenge.moved_coordinate
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 2, leaving ties including degeneracy
+    lean: PivotPathsChallenge.blockers_match
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 3, entering signs and ranks
+    lean: PivotPathsChallenge.choices_match
+    module: PivotPaths.Solution
+    status: verified
+  - source: Theorem 3, expected counts on finite laws
+    lean: PivotPathsChallenge.expected_steps
+    module: PivotPaths.Solution
+    status: verified
+acknowledgements: Lean 4 and Mathlib.
