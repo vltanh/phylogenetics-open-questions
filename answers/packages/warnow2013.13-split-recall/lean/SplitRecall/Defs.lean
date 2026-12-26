@@ -102,15 +102,56 @@ def contractsEntropy {A : Type*} [Fintype A] (pi : A → ℝ)
     relEntropy (fun y => ∑ x, w x * reversal pi P x y) pi ≤
       eta * relEntropy w pi
 
-noncomputable def hiddenLaw {A : Type*} {r p h : ℕ} (pi : A → ℝ)
-    (P : A → A → ℝ) (x : Vertex r p h → A) : ℝ :=
-  pi (x root) * ∏ e ∈ edges r p h, P (x e.1) (x e.2)
+/-- Conditional composition of finite kernels. -/
+noncomputable def mix {I A : Type*} [Fintype I] (u : I → ℝ) (K : I → A → ℝ)
+    (a : A) : ℝ := ∑ i, u i * K i a
 
+noncomputable def pairLaw {A B : Type*} (u : A → ℝ) (v : B → ℝ) (z : A × B) : ℝ :=
+  u z.1 * v z.2
+
+noncomputable def productLaw {I A : Type*} [Fintype I] (K : I → A → ℝ) (z : I → A) : ℝ :=
+  ∏ i, K i (z i)
+
+abbrev Block (A : Type*) (h : ℕ) := Fin (2 ^ h) → A
+abbrev Slot (r : ℕ) := Bool × Fin r
+
+def halves (A : Type*) (h : ℕ) : Block A (h+1) ≃ Block A h × Block A h :=
+  let e : Fin (2^h) ⊕ Fin (2^h) ≃ Fin (2^(h+1)) :=
+    finSumFinEquiv.trans (finCongr (by rw [pow_succ,mul_two]))
+  (Equiv.arrowCongr e.symm (Equiv.refl A)).trans (Equiv.sumArrowEquivProdArrow _ _ _)
+
+/-- Leaf law of a complete binary block conditional on its root. -/
+noncomputable def blockLaw {A : Type*} [Fintype A] (P : A → A → ℝ) :
+    (h : ℕ) → A → Block A h → ℝ
+  | 0, x, y => if y = (fun _ => x) then 1 else 0
+  | h+1, x, y =>
+    let child := mix (P x) (blockLaw P h)
+    pairLaw child child (halves A h y)
+
+noncomputable def spineLaw {A : Type*} (pi : A → ℝ) (P : A → A → ℝ)
+    (n : ℕ) (x : Fin (n+1) → A) : ℝ :=
+  pi (x 0) * ∏ i : Fin n, P (x i.castSucc) (x i.succ)
+
+def slot {r : ℕ} (p : ℕ) (bits : Fin r → Bool) (b : Slot r) :
+    Fin (p + 2*r + 1 + 1) :=
+  ⟨slotIndex (p := p) (b.1 != bits b.2,b.2), by
+    simp only [slotIndex]; split <;> omega⟩
+
+def anchor {p : ℕ} (r : ℕ) (a : Fin (p+4)) : Fin (p + 2*r + 1 + 1) :=
+  ⟨attachment (r := r) a, by unfold attachment; split_ifs <;> omega⟩
+
+def observed (A : Type*) (r p h : ℕ) :
+    (Leaf r p h → A) ≃ (Fin (p+4) → A) × (Slot r → Block A h) :=
+  (Equiv.sumArrowEquivProdArrow _ _ _).trans
+    (Equiv.prodCongr (Equiv.refl _) (Equiv.curry _ _ _))
+
+/-- Conditional on the spine, pendant leaves take one step, and each block
+takes a stem step followed by the complete binary broadcast. -/
 noncomputable def leafLaw {A : Type*} [Fintype A] {r p h : ℕ} (pi : A → ℝ)
-    (P : A → A → ℝ) (bits : Fin r → Bool) (y : Leaf r p h → A) : ℝ := by
-  classical
-  exact ∑ x : Vertex r p h → A,
-    if ∀ a, x (namedVertex bits a) = y a then hiddenLaw pi P x else 0
+    (P : A → A → ℝ) (bits : Fin r → Bool) (y : Leaf r p h → A) : ℝ :=
+  mix (spineLaw pi P (p + 2*r + 1)) (fun c =>
+    pairLaw (productLaw (fun a => P (c (anchor r a))))
+      (productLaw (fun b => mix (P (c (slot p bits b))) (blockLaw P h)))) (observed A r p h y)
 
 abbrev Alignment (A : Type*) (r p h length : ℕ) :=
   Fin length → Leaf r p h → A
