@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 open Filter
 open scoped BigOperators
@@ -58,7 +62,7 @@ noncomputable def crossPotential {m r : ℕ} (fragment : Fin m → Option (Fin r
   exact (Finset.univ.filter fun e : Fin m × Fin m =>
     permitted fragment (0,e.1) (1,e.2)).card
 
-def degreeRate (c a : ℝ) : ℝ := a - c + c * Real.log (c / a)
+noncomputable def degreeRate (c a : ℝ) : ℝ := a - c + c * Real.log (c / a)
 
 noncomputable def cutWeight {X : Type*} [DecidableEq X]
     (graph : Finset (X × X)) (group side : Finset X) : ℕ :=
@@ -91,6 +95,6 @@ noncomputable def successProbability {m r : ℕ} (fragment : Fin m → Option (F
   let p := fun e : V × V => if e.1.1 = e.2.1 then a * Real.log (m : ℝ) / m
     else b * Real.log (m : ℝ) / (m : ℝ)^2
   exact ∑ G ∈ edges.powerset.filter (fun G => WCC G k Finset.univ planted),
-    (∏ e ∈ G, p e) * (∏ e ∈ edges \ G, 1 - p e)
+    (∏ e ∈ G, p e) * (∏ e ∈ edges \ G, (1 - p e))
 
 end VoteWeights

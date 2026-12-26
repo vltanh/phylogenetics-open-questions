@@ -18,7 +18,29 @@ def vote_law(votes, truth, coverage, accuracy):
     return mass
 
 
+def check_pair_calibration():
+    coverage = (Q(2, 3), Q(4, 5))
+    patterns = list(product((-1, 0, 1), repeat=2))
+
+    def law(prior, acc):
+        return {v: prior * vote_law(v, 1, coverage, acc)
+                + (1 - prior) * vote_law(v, -1, coverage, acc)
+                for v in patterns}
+
+    assert law(Q(1, 2), (Q(9, 10), Q(3, 5))) == law(Q(1, 2), (Q(7, 10), Q(7, 10)))
+    for prior, second in product((Q(2, 7), Q(5, 6)), (Q(1, 5), Q(4, 5))):
+        acc = (Q(3, 4), second)
+        masses = law(prior, acc)
+        means = [sum(v[i] * p for v, p in masses.items()) for i in range(2)]
+        cross = sum(v[0] * v[1] * p for v, p in masses.items())
+        anchor = coverage[0] * (2 * acc[0] - 1)
+        assert cross * means[0] / means[1] == anchor**2
+        assert means[0] / anchor == 2 * prior - 1
+        assert cross / anchor == coverage[1] * (2 * second - 1)
+
+
 def verify_votes():
+    check_pair_calibration()
     checked = 0
     for prior in (Q(1, 7), Q(1, 2), Q(3, 4)):
         cover = [Q(1, 5), Q(4, 5), Q(9, 10), Q(2, 3)]
