@@ -1,32 +1,33 @@
-"""Generate matching Palomar theorem signatures from the Lean draft."""
+"""Check theorem signatures, Comparator order and the audit module list without writing files."""
 
 from pathlib import Path
+import json
 import re
 
 root = Path(__file__).resolve().parents[1]
-text = (root / "RareLandscape/Main.lean").read_text()
 palomar = root / "palomar/RareLandscape"
-proof_args = {
-    "two_state_cost": "T d hd side g h",
-    "mean_parsimony": "P T d hd",
-    "shortest_polynomial": "P F T y B hB",
-    "competitive_lengths": "P F T hs hx",
-    "profile_expansion": "P F T hs hx",
-    "total_length": "P F T hs hx t ht",
-    "nni_tie": "P F T1 T2 hs hx a b hab",
-}
-pattern = re.compile(r"(^theorem (\w+).*? := by\n).*?(?=^/--|^end RareLandscapeProof)",
-                     re.M | re.S)
-assert [m[2] for m in pattern.finditer(text)] == list(proof_args)
-for target, imported in (("Challenge", "Defs"), ("Solution", "Main")):
-    def body(match):
-        proof = ("sorry" if target == "Challenge" else
-                 f"exact RareLandscapeProof.{match[2]} {proof_args[match[2]]}".rstrip())
-        return match[1] + "  " + proof + "\n\n"
+config = json.loads((palomar / "comparator.json").read_text())
 
-    result = pattern.sub(body, text).replace(
-        "import RareLandscape.Defs",
-        f"module\n\npublic import RareLandscape.{imported}\n\n@[expose] public section"
-    ).replace("namespace RareLandscapeProof", "namespace RareLandscapeChallenge").replace(
-        "end RareLandscapeProof", "end RareLandscapeChallenge")
-    (palomar / f"{target}.lean").write_text(result)
+
+def signatures(name):
+    text = (palomar / f"{name}.lean").read_text()
+    return re.findall(r"^theorem (\w+)([\s\S]*?) := by\n", text, re.MULTILINE)
+
+
+challenge = signatures("Challenge")
+if not challenge or challenge != signatures("Solution"):
+    raise SystemExit("Challenge and Solution signatures differ.")
+names = [f"RareLandscapeChallenge.{name}" for name, _ in challenge]
+if names != config["theorem_names"] or len(set(names)) != len(names):
+    raise SystemExit("Comparator targets differ from the ordered Solution declarations.")
+audit = (root / "scripts/Audit.lean").read_text()
+modules = {f"RareLandscape.{p.stem}" for p in (root / "RareLandscape").glob("*.lean")}
+modules.add("RareLandscape.Solution")
+if set(re.findall(r"^import all ([\w.]+)$", audit, re.MULTILINE)) != modules:
+    raise SystemExit("Audit imports differ from the library and Solution modules.")
+for field, expected in (("included", sorted(modules)), ("required", names)):
+    row = next(line for line in audit.splitlines() if line.startswith(f"  let {field} :"))
+    actual = re.findall(r"`([\w.]+)", row)
+    if (sorted(actual) if field == "included" else actual) != expected:
+        raise SystemExit(f"Audit declaration list differs from {field}.")
+print("Signatures, target order and audit imports agree.")

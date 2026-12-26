@@ -5,172 +5,253 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\cut}{\operatorname{cut}}
+\newcommand{\len}{\ell}
+\newcommand{\eps}{\epsilon}
+\newcommand{\Y}{\mathcal Y}
 \title{The low-rate parsimony and profile likelihood landscape on genome states}
-\author{OpenAI Codex}
-\date{Draft, December 2026}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-Moret, Tang and Warnow asked how parsimony and likelihood score nearby trees and how model parameters affect those scores. We derive the first two topology-dependent terms of the population profile log likelihood when a finite genome process has short generating branches and the fitted model may have a sparse or different move graph. Fitted branch lengths range over the whole nonnegative orthant. Near-optimal fits have total length of order the generating scale, and the next coefficient is a maximization involving weighted shortest histories. The leading expected parsimony contrast is the same weighted cut score when parsimony uses fitted jump distance. The two NNI alternatives at one true edge agree through the two displayed likelihood terms and each has a fitted central branch of smaller order than the generating scale.
+On a fixed finite state space, suppose all generating branch times shrink proportionally to $\eps$. We compute the population profile log likelihood through order $\eps$ when the fitted model has a fixed reversible generator and independently optimized nonnegative branch lengths. The leading topology cost weights true splits by their expected jump distance under the fitted move graph. A second coefficient comes from shortest histories. Every nearly optimal fit has a prescribed asymptotic total length. The two nearest-neighbor interchanges at one true edge have the same coefficients, and their fitted central lengths are $o(\eps)$. Comparisons between interchanges at different edges can reverse as the generating scales change.
 \end{abstract}
 
 \section{The question and the model}
-Moret, Tang and Warnow \cite[\S12.4.2, p. 23 in the author copy]{moret} ask about the score landscape near the true topology, including parameter effects and robustness. Felsenstein \cite{felsenstein} connected rare changes at specified rates to weighted parsimony. A closer result is \v{S}tefankovi\v{c} and Vigoda \cite[Lemma 2.1, pp. 1199--1202]{sv}, who identify a leading weighted cut score in the population profile likelihood for fully positive normalized reversible rate models, with remainder $O(\epsilon\log\log(1/\epsilon))$. They use the cut function to analyze SPR in that regime. The expansion below retains the next term, allows sparse fitted moves and generating branches with distinct generators, and gives a result for the two NNI alternatives at an edge. Our fitted generator and common stationary distribution are fixed. We profile continuous branch lengths independently for every candidate topology.
+Moret, Tang and Warnow \cite[\S12.4.2, p.~345]{moret} ask how model parameters affect the score landscape near the true topology. Rare changes allow explicit comparisons. \v{S}tefankovi\v{c} and Vigoda \cite[Lemma~2.1]{sv} obtain a leading weighted cut score with remainder $O(\eps\log\log(1/\eps))$ for a common reversible generating matrix with positive off-diagonal rates and mean exit rate one. They consider fitting rates as well as times and use the cut score to study subtree pruning and regrafting. We fix the fitted matrix, allow sparse support and distinct generating matrices, and compute the order-$\eps$ term. This resolves comparisons when leading costs coincide but the next coefficients differ.
 
-Let $\Omega$ be a finite set of abstract genome states with $|\Omega|\ge2$. A true unrooted binary tree $T^*$ on $n\ge4$ taxa is rooted at an internal vertex to generate data. The root has distribution $\pi$ with all entries positive. Edge $e$ applies $\exp(\epsilon a_e Q_e^*)$, where $a_e>0$ is fixed, each $Q_e^*$ is a finite rate matrix with stationary law $\pi$, and its mean exit rate is positive. The $Q_e^*$ may depend on the edge. Write $P_\epsilon$ for the joint distribution of leaf states. In the fitted candidate $T$, use a fixed irreducible generator $Q$ reversible with stationary law $\pi$, and arbitrary times $t_f\ge0$ along its edges. Denote the fitted leaf distribution by $P_{T,t}$, its expected log likelihood by
+Let $\Omega$ be a finite set of at least two abstract states. For example, a state may represent an entire signed order. All trees are finite unrooted binary trees on the same labeled leaves, oriented from an internal vertex. Internal vertices have degree three. The true tree $T^*$ has root distribution $\pi$ with all entries positive. On each arc $e$ it uses
+$\exp(\eps a_e Q_e^*)$, with $a_e>0$. The matrices $Q_e^*$ have nonnegative off-diagonal entries, zero row sums, stationary law $\pi$ and positive mean exit rates $\gamma_e^*=-\sum_g\pi_g(Q_e^*)_{gg}$. They may be reducible or nonreversible. The true orientation is part of the model.
+
+A candidate $T$ uses root law $\pi$ and the same fixed irreducible rate matrix $Q$ on every arc, reversible with respect to $\pi$. Put $\gamma=-\sum_g\pi_g Q_{gg}>0$, and let $d_Q$ count steps on a shortest path in its positive off-diagonal support graph. Write $P_\eps$ and $P_{T,t}$ for the true and fitted leaf laws. Each law sums over all vertex assignments extending the observed leaves, weighting an assignment by its root mass times its transition factors. Define
 \[
- L_T(\epsilon,t)=\sum_y P_\epsilon(y)\log P_{T,t}(y),
- \qquad \widehat L_T(\epsilon)=\sup_{t\ge0}L_T(\epsilon,t).
+ L_T(\eps,t)=\sum_y P_\eps(y)\log P_{T,t}(y),
+ \qquad \widehat L_T(\eps)=\sup_{t\ge0} L_T(\eps,t).
 \]
-Terms with positive true mass and zero fitted mass have log likelihood $-\infty$. Let $d_Q$ be the shortest-path distance in the undirected graph of positive off-diagonal rates of $Q$, and let $\gamma=-\sum_g\pi_g Q_{gg}>0$. For example, signed permutations with symmetric rates on signed reversals give a sparse fit of this form. Continuous-time genome reversal models are already used in rearrangement inference \cite{badger}. Here the whole order is treated as one state, and all results concern population scores at fixed $\Omega$ and $n$.
+True zero masses contribute zero. Restrict the supremum to times giving positive fitted probability on the true support, since all other fits score $-\infty$. The trees, state space, rates and $a_e$ are fixed as $\eps\downarrow0$.
 
-\section{Two-state patterns and expected parsimony}
-Write $\chi_e$ for the leaf bipartition at a true edge and $\cut_T(\chi)$ for the minimum number of candidate tree edges whose removal separates the two sides of $\chi$. For a metric $d$ on $\Omega$, let $s_{T,d}(y)$ be the minimum sum of edge distances over ancestral assignments extending leaf pattern $y$.
+\section{Expected parsimony}
+For a metric $d$ on $\Omega$ write $s_{T,d}(y)$ for the minimum sum of edge distances over assignments extending $y$. For a split $\chi$ let $\cut_T(\chi)$ be the least number of changed edges over binary extensions of its side labels.
 
 \begin{lemma}\label{lem:twocolors}
-If $y$ takes two states $g,h$ on the parts of $\chi$, then
-\[
- s_{T,d}(y)=d(g,h)\cut_T(\chi).
-\]
+If $y$ takes states $g,h$ on the sides of $\chi$, then
+$s_{T,d}(y)=d(g,h)\cut_T(\chi)$.
 \end{lemma}
 \begin{proof}
-A minimum two-terminal cut can be realized by a binary labeling and supplies an assignment using only $g,h$, giving the upper bound. For the lower bound, map a state $x$ to $z(x)=\min\{d(g,x),d(g,h)\}$. This map is 1-Lipschitz, has values 0 and $d(g,h)$ at the terminals, and for an edge its absolute difference equals the integral of the difference of threshold indicators. For each threshold strictly between 0 and $d(g,h)$, the set of changed indicators separates the two terminal parts. Sum the integrals over tree edges to obtain the lower bound.
+A minimizing binary extension gives the upper bound. For the lower bound map every vertex state $x$ to $f(x)=d(g,x)$. Each edge distance bounds the absolute difference in $f$ by the triangle inequality. The latter difference equals the length of the interval of thresholds at which the endpoint indicators $\mathbf 1_{\{f>r\}}$ differ. For $0<r<d(g,h)$ these indicators extend the side labels. Sum over the intervals between successive distinct values of $f$. This argument applies to any subset of the edges if every binary extension still has at least the stated number of changes on that subset.
 \end{proof}
 
-Let $\mathcal Y$ be the nonconstant leaf patterns realized by a single positive-rate true jump. On edge $e$ the pattern with ancestral side state $g$ and descended side state $h\ne g$ has coefficient $a_e\pi_g(Q^*_e)_{gh}$. If representations coincide, add their coefficients. Denote the resulting positive coefficient by $w_y$ for $y\in\mathcal Y$. Then
-\[
- P_\epsilon(y)=\epsilon w_y+O(\epsilon^2)\quad(y\in\mathcal Y),
-\]
-and all other nonconstant patterns have probability $O(\epsilon^2)$. This follows by uniformizing the edge processes by independent Poisson clocks with a common finite rate bound. Two or more attempted jumps have probability $O(\epsilon^2)$, while the probability of one specified real jump has the stated first term. Constant patterns satisfy
-\[
- P_\epsilon(\bar g)=\pi_g+\epsilon b_g+O(\epsilon^2),
- \qquad b_g=\pi_g\sum_e a_e(Q_e^*)_{gg}.
-\]
+Write $\chi_e$ for the split at true edge $e$. Both sides contain leaves. Let $w_y$ sum the quantities $a_e\pi_g(Q_e^*)_{gh}$ over triples $(e,g,h)$ with $g\ne h$ giving pattern $y$ by assigning $h$ below $e$ and $g$ elsewhere. Write $\Y=\{y:w_y>0\}$. The first-order expansions are
+\begin{align*}
+ P_\eps(y)&=\eps w_y+O(\eps^2) &&(y\text{ nonconstant}),\\
+ P_\eps(\bar g)&=\pi_g+\eps b_g+O(\eps^2),
+ & b_g&=\pi_g\sum_e a_e(Q_e^*)_{gg}.
+\end{align*}
+Indeed each exponential has first terms $I+\eps a_e Q_e^*$. At degree zero the assignment is constant. At degree one exactly one arc contributes its linear term. All other endpoint pairs agree, forcing a constant state on each side of that arc. This includes diagonal linear terms for constant patterns. The remaining terms are uniformly $O(\eps^2)$ by finiteness.
 
 \begin{theorem}\label{thm:mp}
-For any fixed metric $d$ on $\Omega$, the population parsimony contrast satisfies
+Define $A_e(d)=a_e\sum_{g,h}\pi_g(Q_e^*)_{gh}d(g,h)$. Then
 \[
- \mathbb E_{P_\epsilon}[s_{T,d}-s_{T^*,d}]
- =\epsilon\sum_e a_e\sum_{g\ne h}\pi_g (Q^*_e)_{gh}d(g,h)
-       \bigl(\cut_T(\chi_e)-1\bigr)+O(\epsilon^2).
+ \mathbb E_{P_\eps}[s_{T,d}-s_{T^*,d}]
+ =\eps\sum_e A_e(d)\bigl(\cut_T(\chi_e)-1\bigr)+O(\eps^2).
 \]
 \end{theorem}
 \begin{proof}
-Constant patterns contribute zero. The score is bounded for fixed $n$ and $\Omega$, so nonconstant patterns outside $\mathcal Y$ contribute $O(\epsilon^2)$. Apply Lemma~\ref{lem:twocolors} to the remaining patterns and use $\cut_{T^*}(\chi_e)=1$.
+Constant patterns have zero cost. Each single change contributes according to Lemma~\ref{lem:twocolors}, with $\cut_{T^*}(\chi_e)=1$. All remaining terms have bounded scores and mass $O(\eps^2)$.
 \end{proof}
 
-\section{Full order-$\epsilon$ expansion of profile likelihood}
-For each pattern $y\in\mathcal Y$, put $k_y=s_{T,d_Q}(y)$ and $K_T=\sum_y w_y k_y>0$. For states $u,v$, write $p_{uv}=d_Q(u,v)$ and
-\[
- c_{uv}=\frac{(Q^{p_{uv}})_{uv}}{p_{uv}!}.
-\]
-For $u=v$ this is 1. For other pairs, it is positive because a shortest walk uses no diagonal step, all nonzero factors at this degree are positive, and a shortest walk exists. With the candidate rooted at an internal vertex $r$, define the polynomial
+\section{Shortest histories and bounded times}
+Write $p_{ij}=d_Q(i,j)$, $c_{ij}=(Q^{p_{ij}})_{ij}/p_{ij}!$ and $k_y=s_{T,d_Q}(y)$ for every pattern. For root $r$ define
 \[
  R_{T,y}(z)=
  \sum_{\substack{\eta|_{\mathrm{leaves}}=y\\
-                   \sum_{uv\in E(T)}d_Q(\eta_u,\eta_v)=k_y}}
- \pi_{\eta_r}\prod_{uv\in E(T)}
-     c_{\eta_u\eta_v}\,z_{uv}^{d_Q(\eta_u,\eta_v)} .
+             \sum_{u\to v} p_{\eta_u\eta_v}=k_y}}
+ \pi_{\eta_r}\prod_{u\to v} c_{\eta_u\eta_v}\,z_{uv}^{p_{\eta_u\eta_v}} .
 \]
-Edges in the product are oriented away from $r$. The polynomial is homogeneous of degree $k_y$, has nonnegative coefficients, and is positive when $z>0$ componentwise. In particular it is independent of the choice of $r$, from reversibility of the exponential model or of the shortest-walk coefficient. The matrix exponential and the finite sum over assignments give, uniformly on bounded nonnegative boxes,
+An exponent zero gives a factor one, including at zero time. Put
 \[
- P_{T,\epsilon z}(y)=\epsilon^{k_y}\bigl(R_{T,y}(z)+O(\epsilon)\bigr).
+ K_T=\sum_{y\in\Y} w_y k_y,\qquad \len(z)=\sum_{f\in E(T)}z_f.
 \]
-The polynomial counts shortest histories with their transition rate products and the factorial factors of an edge containing several jumps.
+\begin{lemma}\label{lem:poly}
+The polynomial $R_{T,y}$ is homogeneous of degree $k_y$ with nonnegative coefficients and is positive for $z>0$. Uniformly on bounded nonnegative boxes,
+\[
+ P_{T,\eps z}(y)=\eps^{k_y}\bigl(R_{T,y}(z)+O(\eps)\bigr).
+\]
+Moreover
+\[
+ K_T=\sum_e A_e(d_Q)\cut_T(\chi_e)
+ \ \ge\ \sum_e a_e\gamma_e^*>0 .
+\]
+\end{lemma}
+\begin{proof}
+In powers of $Q$, the $(i,j)$ entry vanishes below degree $p_{ij}$. At that degree only shortest walks contribute, all factors are positive, and $c_{ii}=1$. The scalar exponential entry series is absolutely convergent. For $|t|\le1$ the tail starting at degree $m$ is bounded by $|t|^m$ times the sum of the absolute coefficients from $m$ onwards. Thus each transition has a uniform leading term on the specified boxes. Multiply along the arcs and retain assignments of minimum degree. Every pattern has an extension. Lemma~\ref{lem:twocolors} gives the formula for $K_T$. Since each supported pattern is nonconstant, $k_y\ge1$, and $\sum_y w_y=\sum_e a_e\gamma_e^*$.
+\end{proof}
+
+\begin{lemma}\label{lem:reset}
+For any $\delta>0$ there is a $c_\delta>0$ such that every nonnegative fit with $\len(t)\ge\delta$ satisfies $\sum_g P_{T,t}(\bar g)\le 1-c_\delta$.
+\end{lemma}
+\begin{proof}
+The exponentials are stochastic and preserve $\pi$. This follows by summing the power series and using $Q\mathbf 1=0$ and $\pi Q=0$. Nonnegativity follows by adding a sufficiently large multiple of the identity to make the matrix entrywise nonnegative, then removing the scalar exponential factor. The same argument applies to the generating matrices.
+
+Choose $0<u<\delta/|E(T)|$ sufficiently small that all entries of $\exp(uQ)$ are positive, by the leading transition calculation in Lemma~\ref{lem:poly}. Set $c=\min_{i,j}\exp(uQ)_{ij}/\pi_j>0$. Some arc has time $s\ge u$, so the semigroup identity and stochasticity give $\exp(sQ)_{ij}\ge c\pi_j$. Thus each assignment weight dominates $c$ times its weight with that transition replaced by an independent draw from $\pi$. Under this replacement the two sides are independent, each with marginal $\pi$ at every leaf. Indeed summing terminal states removes stochastic factors, and stationarity propagates along each remaining path. Exchanging the entire descendant side between two assignments preserves their product weight, which gives independence by summation. Choose a leaf on each side. Their disagreement has probability $1-\sum_g\pi_g^2>0$ under the replacement, giving the claim with $c_\delta=c(1-\sum_g\pi_g^2)$.
+\end{proof}
+
+\section{The likelihood profile}
+Set
+\[
+ C_0=\sum_g\pi_g\log\pi_g,\quad C_1=\sum_g b_g\log\pi_g,\quad
+ H_T(\eps)=C_0+\eps K_T\log\eps.
+\]
+For $z\ge0$ with $R_{T,y}(z)>0$ for each $y\in\Y$ define
+\[
+ G_T(z)=\sum_{y\in\Y} w_y\log R_{T,y}(z),\qquad
+ J_T(z)=G_T(z)-\gamma\len(z).
+\]
+Use this domain in all maxima below.
+
+We give a comparison valid at two choices of scale. Suppose $\beta\downarrow0$, $\eps/\beta\to r$ with $r\in\{0,1\}$, and $t=\beta z$ with $z\to w\ge0$. Choose fixed $u_y>R_{T,y}(w)$ for all nonconstant patterns. Lemma~\ref{lem:poly} gives $P_{T,t}(y)\le\beta^{k_y}u_y$ eventually. For every valid fit,
+\begin{equation}\label{eq:proxy}
+ \limsup\frac{L_T(\eps,t)-H_T(\eps)}{\beta}
+ \le r\left(C_1+\sum_{y\in\Y} w_y\log u_y\right)-\gamma\len(w).
+\end{equation}
+Indeed the fitted constant probability is
+$\pi_g+\beta\pi_g Q_{gg}\len(z)+O(\beta^2)$ by the single-arc expansion. Thus the normalized constant contribution after subtracting $C_0$ tends to $r C_1-\gamma\len(w)$. For each remaining pattern substitute the upper bound inside the logarithm. Write $\rho=\eps/\beta$. After subtracting $\eps w_y k_y\log\eps$, its normalized contribution is at most
+\[
+ \rho w_y\log u_y - w_y k_y\rho\log\rho
+ + O\bigl(\eps^2(1+|\log\beta|)/\beta\bigr).
+\]
+The error tends to zero since $\rho$ is bounded, and $\rho\log\rho\to0$. This argument avoids taking a logarithm of a vanishing leading coefficient. For fixed $v>0$ take $\beta=\eps$, $z=v$ and the exact ratios $P_{T,\eps v}(y)/\eps^{k_y}\to R_{T,y}(v)>0$ in the calculation. Such fits are eventually valid and
+\begin{equation}\label{eq:trial}
+ (L_T(\eps,\eps v)-H_T(\eps))/\eps\longrightarrow C_1+J_T(v).
+\end{equation}
+
+\begin{lemma}\label{lem:competitive}
+Every valid fit scoring at least $L_T(\eps,\eps\mathbf 1)-\eps$ has $\len(t)=O(\eps)$ uniformly as $\eps\downarrow0$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:poly} and \eqref{eq:trial} the comparison score tends to $C_0$. Write $p_g=P_\eps(\bar g)$ and $q_g=P_{T,t}(\bar g)$. Nonconstant terms are nonpositive. The inequality $\log x\le x-1$ gives
+\[
+ L_T(\eps,t)\le \sum_g(p_g\log p_g-p_g)+\sum_g q_g .
+\]
+The first sum tends to $C_0-1$. Lemma~\ref{lem:reset} consequently forces $\len(t)\to0$ along any competitive sequence. If the bound failed we could take such a sequence with $\beta=\len(t)>0$ and $\eps/\beta\to0$. By compactness of the unit simplex pass to $t/\beta\to w$ with $\len(w)=1$. Equation~\eqref{eq:proxy} gives an upper limit of $-\gamma$. Competitiveness and \eqref{eq:trial} give a lower limit at least zero, a contradiction.
+\end{proof}
 
 \begin{theorem}\label{thm:profile}
-Let $C_0=\sum_g\pi_g\log\pi_g$ and $C_1=\sum_g b_g\log\pi_g$. Then
-\begin{align*}
- \widehat L_T(\epsilon)
- &= C_0+\epsilon K_T\log\epsilon
-   +\epsilon\left(C_1+
-      \max_{z\ge0}\left\{
-        \sum_{y\in\mathcal Y} w_y\log R_{T,y}(z)-\gamma\sum_f z_f
-      \right\}\right)+o(\epsilon).
-\end{align*}
-Use $\log0=-\infty$ in this maximum. For every sequence of fits with expected log likelihood within $o(\epsilon)$ of the supremum,
+The coefficient maximum is attained and
 \[
-  \frac{\sum_f t_f}{\epsilon}\ \longrightarrow\ \frac{K_T}{\gamma},
+ \widehat L_T(\eps)=H_T(\eps)+
+      \eps\bigl(C_1+M_T\bigr)+o(\eps),\qquad M_T=\max_z J_T(z).
 \]
-and every cluster point of $t/\epsilon$ maximizes the coefficient. Equivalently, the maximum in the expansion is
+Fits within $o(\eps)$ of the profile exist. Every cluster point of their normalized lengths $t/\eps$ maximizes $J_T$, and
 \[
- K_T\bigl(\log(K_T/\gamma)-1\bigr)
-   +\max_{z\ge0,\ \sum_f z_f=1}\ \sum_y w_y\log R_{T,y}(z).
+ \frac{\len(t)}{\eps}\to\frac{K_T}{\gamma},\qquad
+ M_T=K_T\bigl(\log(K_T/\gamma)-1\bigr)+
+     \max_{\len(u)=1}G_T(u).
 \]
 \end{theorem}
-
 \begin{proof}
-First fix a strictly positive $z$. For every nonconstant pattern, using all positive lengths gives probability at least a constant times a finite power of $\epsilon$. A model on a finite connected move graph can realize the pattern via suitable vertex states and shortest histories. Thus the patterns outside $\mathcal Y$ contribute $O(\epsilon^2\log(1/\epsilon))$ to the likelihood. For the constant patterns, when $B=\sum_f t_f$ is small, one real jump would split the leaves into two different states, so
+Every score is bounded above by zero. A fixed sufficiently small positive time on every fitted edge gives positive mass to every pattern by Lemma~\ref{lem:poly}, so the supremum is finite. Choose fits within $\eps^2$ of it. More generally take any valid fits with gap $o(\eps)$. They are eventually competitive, hence by Lemma~\ref{lem:competitive} every sequence admits a subsequence with $t/\eps\to w\ge0$. With $\beta=\eps$ compare \eqref{eq:trial} and \eqref{eq:proxy} on this subsequence. For every $v>0$ and every allowed choice of $u_y$,
 \[
- P_{T,t}(\bar g)=\pi_g(1+Q_{gg}B+O(B^2)).
+ J_T(v)\le\liminf \frac{\widehat L_T-H_T}{\eps}-C_1
+ \le\limsup \frac{\widehat L_T-H_T}{\eps}-C_1
+ \le\sum_{y\in\Y}w_y\log u_y-\gamma\len(w).
 \]
-It follows that for fixed $z>0$ the expansion with the coefficient evaluated at $z$ holds. In particular the fit with $t_f=\epsilon$ gives
-$L_T(\epsilon,t)=C_0+\epsilon K_T\log\epsilon+O(\epsilon)$.
+If $R_{T,y}(w)=0$ for any $y\in\Y$, taking its $u_y$ arbitrarily small with the others fixed contradicts the lower bound. Hence $w$ is feasible. Taking the upper arguments down to their polynomial values gives $J_T(w)$. The lower bound extends to all feasible $v$ by replacing $v$ with $v+\delta\mathbf 1$ and letting $\delta\downarrow0$. Thus $w$ is a maximizer and the normalized profile tends to $C_1+M_T$ along this subsequence. The same argument applies to every starting sequence, proving the full limit.
 
-We now bound every competitive fit, meaning a fit with score at least that particular lower value minus $\epsilon$. Its divergence $D(P_\epsilon\Vert P_{T,t})$ is $O(\epsilon\log(1/\epsilon))$, since $\sum_y P_\epsilon(y)\log P_\epsilon(y)=C_0+O(\epsilon\log(1/\epsilon))$. For a leaf pair, let $p$ and $q$ be the true and fitted mismatch probabilities. The true $p=O(\epsilon)$. Data processing and binary entropy $H(p)$ give
-\[
- D(P_\epsilon\Vert P_{T,t})\ge D(\operatorname{Ber}(p)\Vert\operatorname{Ber}(q))
- \ge (1-p)q-H(p).
-\]
-Indeed $-\log(1-q)\ge q$ and $-p\log q\ge0$. On the fitted tree with common reversible $Q$, the pair has mismatch probability
-$u(s)=1-\sum_g\pi_g(\exp(sQ))_{gg}$ for its path time $s$. Diagonalizing the reversible generator gives $u(s)$ as a positive linear combination of $1-\exp(-\lambda s)$ over positive eigenvalues, and hence $u(s)\ge c\min\{s,1\}$ for some $c>0$. Every edge lies on a leaf-pair path. Consequently each fitted time and their sum $B$ are $O(\epsilon\log(1/\epsilon))$.
-
-We sharpen this to $B=O(\epsilon)$. The sum of constant-pattern terms is
-$C_0+\epsilon C_1-\gamma B+O(\epsilon^2+\epsilon B+B^2)$.
-For $y\in\mathcal Y$, uniformization on the fitted tree bounds its probability by $C B^{k_y}$ for small $B$, since at least $k_y$ attempted jumps are necessary. This bound follows also from the factorial moment of a Poisson variable of mean $R B$ for a uniformization rate $R$. All other log likelihood terms are nonpositive. If $B\ge\epsilon$, using our preliminary bound gives
-\[
- L_T(\epsilon,t)
- \le C_0+\epsilon K_T\log\epsilon
-         +\epsilon K_T\log(B/\epsilon)-\gamma B+O(\epsilon).
-\]
-In this estimate $O(\epsilon^2)|\log B|=o(\epsilon)$ and $B^2=o(\epsilon)$. Competitiveness compared with $t_f=\epsilon$ implies
-$\gamma(B/\epsilon)-K_T\log(B/\epsilon)\le C'$.
-The left side tends to infinity with $B/\epsilon$. If $B<\epsilon$ the required bound holds directly.
-
-Normalize approaching maximizers using $z=t/\epsilon$, which now lies in a bounded box. For an upper bound on the rare-pattern terms, use
-$\epsilon^{k_y}(R_{T,y}(z)+C\epsilon)$ with a uniform $C>0$.
-On any convergent subsequence $z\to z^*$, these upper bounds show that the normalized coefficient has limsup at most
-$C_1+\sum_y w_y\log R_{T,y}(z^*)-\gamma\sum_f z_f$.
-The $O(\epsilon^2)$ errors in their masses vanish after division by $\epsilon$, since the logarithms of the upper bounds are $O(\log(1/\epsilon))$ in magnitude. If a limiting $R_{T,y}$ is zero, the limsup is $-\infty$, which cannot hold for an approaching optimum. The lower bound follows by taking the supremum of the fixed positive $z$ expansions: a boundary point of finite coefficient is the limit of positive points with converging coefficient. The maximum exists because the negative linear term dominates the logarithmic growth at infinity, the coefficient tends to $-\infty$ when total length tends to zero, and the extension at polynomial zeros is upper semicontinuous.
-
-Finally write $z=a,u$ with $\sum_f u_f=1$. Homogeneity gives the scale term $K_T\log a-\gamma a$, uniquely maximized at $a=K_T/\gamma$. The same subsequence argument applies to all $o(\epsilon)$-optimal fits and forces this total at every cluster point.
+Since $K_T>0$, every feasible vector has positive length. Write $z=a u$ with $\len(u)=1$. Homogeneity gives $J_T(z)=G_T(u)+K_T\log a-\gamma a$. The unique maximizing scale $a=K_T/\gamma$ yields the stated formula and forces the same total at every cluster point.
 \end{proof}
 
-\section{Consequences for topology and parameters}
-By Lemma~\ref{lem:twocolors},
-\[
- K_T-K_{T^*}=\sum_e a_e\sum_{g\ne h}\pi_g (Q_e^*)_{gh}d_Q(g,h)
-                  (\cut_T(\chi_e)-1).
-\]
-This is the leading expected parsimony contrast for $d=d_Q$, and its profile likelihood penalty has the additional factor $\log(1/\epsilon)$. The fitted move graph determines the jump distances in this coefficient. Changing positive rates while keeping the fitted support fixed affects the second likelihood coefficient and the fitted total time. Changing true edge scales or the true generators changes the leading contributions of the true splits. Each internal true split has positive weight. A different binary tree lacks at least one such split, for which its cut is at least two, so both population criteria favor the true topology for all sufficiently small $\epsilon$, including fitted-generator misspecification satisfying our assumptions.
-
-For two NNI moves at different true edges, the leading penalty for each move is the weight of the one split it removes: its cut becomes two, and every other true split stays displayed. Thus the relative rate of changes on those edges can reverse the ranking of the neighbors. The published cut-function results of \v{S}tefankovi\v{c} and Vigoda \cite[Lemmas 2.4 and 2.6]{sv} also imply a strictly improving SPR at every wrong topology for this leading function. Since the set of topologies is finite, for sufficiently small $\epsilon$ these particular strict improvements persist for the population parsimony and profile likelihood scores. Their proof concerns SPR, and they discuss NNI obstructions in \S4.
-
-\begin{corollary}\label{cor:nni}
-For the two NNI alternatives at a single edge of $T^*$, the leading and order-$\epsilon$ profile log likelihood coefficients agree. For either alternative, every $o(\epsilon)$-optimal fitted sequence has its replaced central edge time $o(\epsilon)$.
+\section{Comparing trees}
+\begin{corollary}\label{cor:rank}
+The profile eventually prefers $T$ to $U$ when $K_T<K_U$, or when $K_T=K_U$ and $M_T>M_U$. In the equality case for $K$,
+$(\widehat L_T-\widehat L_U)/\eps\to M_T-M_U$.
+If a true split has cut cost greater than one on $T$, then $T^*$ eventually has both lower expected parsimony for every fixed metric and higher profile likelihood.
 \end{corollary}
 \begin{proof}
-A binary pattern from a preserved true split is achieved minimally by changing across its single corresponding edge. Indeed on either side of that edge, a nonterminal endpoint whose state differs from the common observed state has two disjoint paths to leaves on that side. The cost of the two paths exceeds the cost needed to connect that side to the opposite endpoint unless all the states there agree with the observations. The formal bound for internal endpoint states $x,z$ and observed side states $g,h$ is
-\[
-  2d_Q(g,x)+d_Q(x,z)+2d_Q(z,h)
-     \ \ge\ d_Q(g,h)+d_Q(g,x)+d_Q(z,h).
-\]
-If an endpoint is a leaf it already has its observed state and its two-path term is zero. Equality requires $x=g,z=h$ and all within-side edges to be unchanged. Thus the polynomial for a preserved split is the same for both NNI alternatives after matching corresponding edges.
-
-For the removed split, each central endpoint in either wrong resolution has one incident corner of observed state $g$ and one of state $h$. A corner with uniform leaves of state $g$ attached to a vertex of state $x$ costs at least $d_Q(x,g)$, with equality only if the corner is uniform and all change is on its stem. If its first vertex has state $u$ and is internal, this follows from $d_Q(x,u)+2d_Q(u,g)\ge d_Q(x,g)+d_Q(u,g)$ using two disjoint leaf paths. The one-leaf case is immediate. Therefore the cost for the four corners plus the central edge is at least $2d_Q(g,h)$ and equality requires both central endpoints to have the same state on a shortest $g$--$h$ walk. Conversely those assignments achieve the bound. For a fixed such state the polynomial uses the same four corner stems and shortest-walk coefficients in either alternative. No polynomial of a first-order true pattern uses the new central edge in either alternative. The expansions thus agree, and in the order-$\epsilon$ optimization the central time enters only through the strictly negative term $-\gamma z_f$. Every maximizing cluster point has it zero.
+Subtract the expansions of Theorem~\ref{thm:profile} and use $\log\eps\to-\infty$. Each $A_e(d)$ is strictly positive by the mean exit assumption and positivity of distances between distinct states. Every cut costs at least one. Thus a missing true split makes the slope in Theorem~\ref{thm:mp} positive, including at $d=d_Q$ where it equals $K_T-K_{T^*}$ by Lemma~\ref{lem:poly}.
 \end{proof}
 
-\paragraph{Optimizing rates as well as times.}
-The expansion also holds if the fit ranges over a compact family of reversible generators having the same stationary law and the same connected support graph. The jump distances, and hence $K_T$, are then independent of the chosen generator. The order-$\epsilon$ maximum is taken jointly over the generator and $z$. All nonzero rates have a common positive lower bound by compactness, and the rates, Taylor coefficients and uniformization bounds have common finite upper bounds. The positive exit rate has a uniform lower bound. The leaf-pair mismatch lower bound is also uniform: the short-time derivative is the mean exit rate, the Taylor remainder is uniformly bounded, and reversibility gives monotonicity at larger times. These are the uniform estimates used in the proof of Theorem~\ref{thm:profile}. Extract convergent subsequences for both the generator and $z$. Every approaching optimum then has $\sum_f t_f/\epsilon-K_T/\gamma(Q)\to0$ for its fitted $Q$. In particular, normalization to mean exit rate one gives limit $K_T$. The argument in Corollary~\ref{cor:nni} holds for each generator and therefore survives their joint maximization.
+\begin{corollary}\label{cor:nni}
+Consider the two nearest-neighbor interchanges at a single true edge $e$. In either alternative $\sum_f A_f(d)(\cut_T(\chi_f)-1)=A_e(d)$, and $K_T-K_{T^*}=A_e(d_Q)$. After matching edges the shortest-history polynomials for $y\in\Y$ agree between alternatives. The profiles therefore agree through order $\eps$, and every $o(\eps)$-optimal fit has new central time $o(\eps)$.
+\end{corollary}
+\begin{proof}
+Identify the vertices in the three resolutions, writing $a,b$ for the central
+vertices. Each of the four corner subtrees has a corresponding attachment
+edge in every resolution. Match these edges by corner and match the central
+edges to one another. Whenever an assignment agrees at $a,b$, each matched
+edge sees the same endpoint states up to order.
 
-\section*{Scope and attribution}
-The statements give population score comparisons as the generating genome-event scale tends to zero for a fixed number of states and taxa. Finite-sample topology search, mixtures of generating topologies, and models with different root laws or changing fitted support graphs are outside these guarantees. Bernard M. E. Moret, Jijun Tang and Tandy Warnow posed the question. OpenAI Codex derived and drafted the extension under The-Anh Vu-Le's direction.
+First use binary colors for the sides of a true split. If two extensions
+of the same leaf colors differ on a nonempty vertex set $U$, every vertex
+of $U$ has degree three. The forest induced on $U$ has $|U|-c$ edges,
+where $c$ is its number of components. Thus its edge boundary has size
+$|U|+2c$. This boundary is the symmetric difference of the sets of color
+changes. In particular extensions of cost at most one are unique.
 
-\begin{thebibliography}{20}
+For a true edge other than $ab$, the single-change extension agrees at
+$a,b$. It has cost one in both alternatives, hence is optimal and unique.
+For the true central split let $C$ be its single-change extension on
+$T^*$. In either alternative $C$ changes on $ab$ and the two interchanged
+attachment edges. Toggling the color at $b$ reduces the cost to two,
+as exactly two of its three incident edges carried changes.
+
+Suppose an extension of cost at most two has different colors at $a,b$.
+Its change set shares $ab$ with that of $C$, so the boundary of their
+disagreement set has size at most three. The extensions are distinct.
+The forest bound forces a singleton disagreement set with boundary size
+three. This requires both interchanged attachment edges to be incident to
+the same vertex, impossible since their endpoints are disjoint. Thus every
+optimum agrees at the center. If its cost were at most one, transporting
+it to $T^*$ would give the same cost there and force equality with $C$,
+contradicting agreement at the center. Both alternative costs are two. Therefore the weighted sum has just the indicated term. Apply Lemma~\ref{lem:poly} for the likelihood cost.
+
+Every pattern of positive first-order weight comes from a true edge and
+two distinct states $g,h$. Write $m$ for its minimum binary cut cost.
+Deleting $ab$ from the sum of changes leaves every binary extension with
+cost at least $m$. Indeed every minimizer agrees there and any other
+extension costs at least $m+1$ before deletion. Apply the threshold
+argument of Lemma~\ref{lem:twocolors} to the remaining edges. Their
+$d_Q$ cost alone is at least $m d_Q(g,h)$. Since this is the optimum
+including $ab$, every shortest assignment satisfies $\eta_a=\eta_b$.
+In particular $k_y$ and hence $K_T$ agree in the two alternatives.
+
+Match the time variables by the edge correspondence above. The shortest
+assignments coincide since the correspondence preserves leaf states and
+the cost of every assignment agreeing at the center. For each assignment
+the summand of $R_{T,y}$ can be written
+\[
+ \left(\prod_{v\in V(T)}\pi_{\eta_v}\right)
+ \prod_{u\to v}
+ \frac{c_{\eta_u\eta_v}}{\pi_{\eta_v}}\,
+ z_{uv}^{d_Q(\eta_u,\eta_v)} .
+\]
+Each nonroot vertex is a child exactly once. Reversibility gives
+$\pi_i c_{ij}=\pi_j c_{ji}$ by applying detailed balance to the
+shortest nonzero matrix power, so each normalized factor is independent
+of orientation. Matched products agree term by term. This identifies
+the feasible coefficient objectives, including the total length penalty.
+
+Finally the central exponent is zero in every such term. Setting the
+central time to zero preserves feasibility and the polynomial values,
+and strictly increases the objective if that time was positive, since
+$\gamma>0$. Thus every maximizing limit in Theorem~\ref{thm:profile}
+has zero central coordinate. The compactness argument there gives
+$t_{ab}/\epsilon\to0$ for every near-optimal sequence as stated.
+\end{proof}
+
+For interchanges at different edges, the positive penalties are proportional to their respective true scales. Varying their ratio can reverse the asymptotic ranking. Changing the positive fitted rates with support fixed leaves $d_Q$ and $K_T$ unchanged, while $c_{ij}$ and $\gamma$ enter the next coefficient. Equality through order $\eps$ alone gives no ordering of the smaller terms.
+
+\paragraph{Scope.}
+The results concern population scores at fixed $Q$, common stationary law and uniformly shrinking generating times. They leave open joint optimization over generators, general branch lengths, mixtures of topologies, sampling error and search dynamics. The Lean development treats nonnegative times on the actual arcs and uses finite log scores on the true support. It formalizes the metric, shortest-history, reset, competitive-length, profile and topology statements. The computational examples use finite abstract state graphs.
+
+\begin{thebibliography}{10}
 \raggedright
-\bibitem{moret} B. M. E. Moret, J. Tang and T. Warnow. Reconstructing Phylogenies from Gene-Content and Gene-Order Data. In \emph{Mathematics of Evolution and Phylogeny}, 2005. \href{https://doi.org/10.1093/oso/9780198566106.003.0012}{Chapter DOI} and \href{https://www.cs.unm.edu/~moret/poincare_survey.pdf}{author copy}.
-\bibitem{felsenstein} J. Felsenstein. A likelihood approach to character weighting and what it tells us about parsimony and compatibility. \emph{Biological Journal of the Linnean Society} 16, 183--196, 1981. \href{https://doi.org/10.1111/j.1095-8312.1981.tb01847.x}{DOI}.
-\bibitem{sv} D. \v{S}tefankovi\v{c} and E. Vigoda. Fast Convergence of Markov Chain Monte Carlo Algorithms for Phylogenetic Reconstruction with Homogeneous Data on Closely Related Species. \emph{SIAM Journal on Discrete Mathematics} 25, 1194--1211, 2011. \href{https://doi.org/10.1137/100790550}{DOI}.
-\bibitem{badger} B. Larget, D. L. Simon and J. B. Kadane. Bayesian Phylogenetic Inference from Animal Mitochondrial Genome Arrangements. \emph{Journal of the Royal Statistical Society B} 64, 681--693, 2002. \href{https://doi.org/10.1111/1467-9868.00356}{Publisher}.
+\bibitem{moret} B.~M.~E. Moret, J. Tang and T. Warnow.
+\href{https://doi.org/10.1093/oso/9780198566106.003.0012}{Reconstructing Phylogenies from Gene-Content and Gene-Order Data}.
+In O. Gascuel, ed., \emph{Mathematics of Evolution and Phylogeny}, Oxford University Press, 2005.
+\bibitem{sv} D. \v{S}tefankovi\v{c} and E. Vigoda.
+\href{https://doi.org/10.1137/100790550}{Fast Convergence of Markov Chain Monte Carlo Algorithms for Phylogenetic Reconstruction with Homogeneous Data on Closely Related Species}.
+\emph{SIAM Journal on Discrete Mathematics} 25 (2011), 1194--1211.
+\href{https://arxiv.org/abs/1003.5964}{Author version}, Lemma~2 and \S4.
 \end{thebibliography}
 \end{document}
