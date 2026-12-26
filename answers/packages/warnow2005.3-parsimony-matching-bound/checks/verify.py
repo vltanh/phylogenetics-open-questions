@@ -1,4 +1,4 @@
-"""Small exact checks for the matching and recoding examples in the draft."""
+"""Independent tree enumeration, Fitch scores and rational matching certificates."""
 
 from fractions import Fraction
 from functools import cache
@@ -92,7 +92,6 @@ def best_matching(taxa, weights):
 
 
 def check_topology_constraints():
-    cases = 0
     rng = Random(825)
     for n in (5, 6, 7):
         x = frozenset(range(n))
@@ -119,8 +118,7 @@ def check_topology_constraints():
             optimum = min(sum(w * fitch(trees(n)[i], tuple(a in p for a in x))
                               for p, w in weights.items()) for i in feasible)
             assert bound == optimum
-            cases += 1
-    return cases
+
 
 
 def check_binary_and_ternary_examples():
@@ -141,7 +139,8 @@ def check_binary_and_ternary_examples():
     weights = {pair: Fraction(sum(pair in m for m in matchings), 2) for pair in pairs}
     bound = 2 * sum(weights.values()) - best_matching(x, weights)
     assert bound == Fraction(81, 2)
-    assert min(sum(fitch(tree, site) for site in sites) for tree in trees(6)) >= bound
+    optimum = min(sum(fitch(tree, site) for site in sites) for tree in trees(6))
+    assert optimum == 50 and optimum >= bound
 
 
 def check_fractional_star():
@@ -154,9 +153,167 @@ def check_fractional_star():
             assert (2 * m - 1) - value == Fraction(m, k) - 1
 
 
+def dual(taxa, weights, price, fee):
+    """Check vertex and odd-set prices and return their exact objective."""
+    assert set(price) == taxa and all(v >= 0 for v in price.values())
+    for group, z in fee.items():
+        assert group <= taxa and len(group) % 2 == 1 and z >= 0
+    for edge, w in weights.items():
+        assert edge <= taxa and len(edge) == 2
+        assert w <= sum(price[x] for x in edge) + sum(
+            z for group, z in fee.items() if edge <= group)
+    return sum(price.values()) + sum(((len(group)-1)//2) * z for group, z in fee.items())
+
+
+def mixed_certificate(taxa, weights, sites, discounts, prices, fee):
+    """Use uniform payments and a vertex price on the smaller side of each site."""
+    adjusted = weights.copy()
+    for side, w in sites.items():
+        assert side <= taxa and 2 <= len(side) <= len(taxa) - 2 and w >= 0
+        if 2 * len(side) > len(taxa):
+            side = taxa - side
+        unit = Fraction(w, len(side))
+        charges = {p: unit if len(p & side) == 1 else 0 for p in weights}
+        seat = {x: unit if x in side else 0 for x in taxa}
+        assert dual(taxa, charges, seat, {}) <= w
+        for edge, amount in charges.items():
+            adjusted[edge] -= amount
+    assert adjusted == discounts
+    upper = dual(taxa, adjusted, prices, fee)
+    assert best_matching(taxa, adjusted) == upper
+    return 2 * sum(weights.values()) + sum(sites.values()) - upper
+
+
+def crossing_certificate(taxa, weights, sites, shift, prices, fee):
+    """Price all crossing cherries and certify the shifted matching objective."""
+    assert shift >= 0
+    if shift:
+        assert set(weights) == {frozenset(p) for p in combinations(taxa, 2)}
+    adjusted = {p: w + shift for p, w in weights.items()}
+    for side, w in sites.items():
+        a = min(len(side), len(taxa - side))
+        assert side <= taxa and a >= 2 and w >= 0
+        for p in weights:
+            if len(p & side) == 1:
+                adjusted[p] -= w * Fraction(a - 1, a)
+    upper = dual(taxa, adjusted, prices, fee)
+    if len(taxa) <= 8:
+        assert best_matching(taxa, adjusted) == upper
+    return 2 * sum(weights.values()) + sum(sites.values()) + 2 * shift - upper
+
+
+def check_mixed_examples():
+    taxa = frozenset(range(6))
+    half = frozenset(range(3))
+    one_half = dict.fromkeys(taxa, Fraction(1, 2))
+    zero = dict.fromkeys(taxa, 0)
+    odd = {half: 1, taxa - half: 1}
+    pairs = [frozenset(pair) for pair in combinations(sorted(taxa), 2)]
+    triangles = {p: 1 for p in pairs if len(p & half) != 1}
+    unit = dict.fromkeys(pairs, 1)
+    residual = {frozenset(t): 1 for t in combinations(sorted(taxa), 3) if 0 in t}
+    crossing = {frozenset((i, i+3)): 1 for i in half}
+    scenarios = (
+        ("triangles", triangles, {}, triangles, zero, odd, 0, (10, 10, 10, 10)),
+        ("block", crossing, {half: 3}, dict.fromkeys(crossing, 0), zero, {}, 0, (6, 9, 9, 9)),
+        ("balanced", dict.fromkeys(pairs, 3), residual, unit, one_half, {}, 1, (91, 97, 102, 105)),
+        ("signed", unit, residual, dict.fromkeys(pairs, -1), zero, {}, 3, (37, 40, 46, 51)),
+    )
+    for name, weights, sites, adjusted, price, fee, shift, target in scenarios:
+        base = 2 * sum(weights.values()) + sum(sites.values()) - best_matching(taxa, weights)
+        lower = mixed_certificate(taxa, weights, sites, adjusted, price, fee)
+        columns = [(tuple(i in p for i in sorted(taxa)), w)
+                   for p, w in list(weights.items()) + list(sites.items())]
+        exact = min(sum(w * fitch(tree, col) for col, w in columns) for tree in trees(6))
+        bound = crossing_certificate(taxa, weights, sites, shift, zero, fee)
+        assert (base, lower, bound, exact) == target
+        assert base <= lower <= bound <= exact
+        print(f"{name}: separate {base}, coupled {lower}, shifted {bound}, optimum {exact}")
+
+
+def check_change_model():
+    """Compare the parity minimum over edge subsets with direct Fitch recursion."""
+    for n in range(5, 7):
+        taxa = frozenset(range(n))
+        masks = {frozenset(z): sum(1 << x for x in z)
+                 for j in range(n + 1) for z in combinations(sorted(taxa), j)}
+        for tree in trees(n):
+            family = splits(tree, taxa)
+            cherries = {p for split in family for p in split if len(p) == 2}
+            assert len(cherries) >= 2
+            oriented = [min(e, key=masks.__getitem__) for e in family]
+            oriented.extend(frozenset((x,)) for x in taxa)
+            costs = {0: 0, masks[taxa]: 0}
+            for edge in oriented:
+                updated = costs.copy()
+                for m, cost in costs.items():
+                    key = m ^ masks[edge]
+                    updated[key] = min(updated.get(key, cost + 1), cost + 1)
+                costs = updated
+            for s, mask in masks.items():
+                assert costs[mask] == fitch(tree, tuple(i in s for i in sorted(taxa)))
+                a = min(len(s), n - len(s))
+                k = sum(len(s & p) == 1 for p in cherries)
+                assert k <= a and costs[mask] >= k + int(k < a)
+                if a >= 2:
+                    assert a * (costs[mask] - 1) >= k * (a - 1)
+
+
+def block_tree(m, display_block):
+    """Join balanced subtrees by an edge, suppressing the root."""
+    edges = []
+
+    def subtree(leaves):
+        if len(leaves) == 1:
+            return leaves[0]
+        h = len(leaves) // 2
+        left, right = subtree(leaves[:h]), subtree(leaves[h:])
+        parent = -(1 + len(edges) // 2)
+        edges.extend(((parent, left), (parent, right)))
+        return parent
+
+    order = list(range(2 * m))
+    if not display_block:
+        order = [j for i in range(m) for j in (i, i + m)]
+    cut = m if display_block else 2 * (m // 2)
+    left = subtree(order[:cut])
+    right = subtree(order[cut:])
+    edges.insert(0, (left, right))
+    return edges
+
+
+def check_block_optimum():
+    for m in (3, 4, 512):
+        taxa = frozenset(range(2 * m))
+        side = frozenset(range(m))
+        weights = {frozenset((i, i + m)): 1 for i in side}
+
+        def lengths(tree):
+            pair_score = sum(fitch(tree, tuple(i in p for i in range(2 * m))) for p in weights)
+            block_score = fitch(tree, tuple(i in side for i in range(2 * m)))
+            return pair_score, block_score
+
+        candidates = [lengths(block_tree(m, b)) for b in (True, False)]
+        assert candidates == [(2 * m, 1), (m, m)]
+        scores = [lengths(t) for t in trees(2 * m)] if m == 3 else candidates
+        for w in (0, 1, Fraction(m, m - 1), 2, m):
+            price = max(0, 1 - w * Fraction(m - 1, m))
+            prices = {i: price if i in side else 0 for i in taxa}
+            bound = crossing_certificate(taxa, weights, {side: w}, 0, prices, {})
+            assert bound == min(2 * m + w, m + m * w)
+            assert bound == min(a + w * b for a, b in scores)
+            if m == 512 and w == 2:
+                assert bound == 1026
+                print(f"Block certificate on {2*m} leaves at weight {w} attains {bound}.")
+
+
 if __name__ == "__main__":
-    feasible_cases = check_topology_constraints()
+    if not __debug__:
+        raise RuntimeError("Enable Python assertions for verification.")
+    check_change_model()
+    check_topology_constraints()
     check_binary_and_ternary_examples()
     check_fractional_star()
-    print(f"Checked 135 constrained instances ({feasible_cases} feasible), both"
-          " six-taxon examples, and 465 fractional star certificates.")
+    check_mixed_examples()
+    check_block_optimum()
+    print("Tree, parity, dual, recoding and panel checks passed.")

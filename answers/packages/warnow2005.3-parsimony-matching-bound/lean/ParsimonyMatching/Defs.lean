@@ -1,6 +1,8 @@
-import Mathlib
+module
 
-/-! Finite split systems and score expressions for draft warnow2005.3. -/
+public import Mathlib
+
+@[expose] public noncomputable section
 
 open scoped BigOperators
 

@@ -1,8 +1,11 @@
 version: v0.4
 project:
   name: Matching certificates for lower bounds on phylogenetic parsimony
-  description: Exact constrained optimization for binary doubleton characters, mixed-data
-    matching certificates, and a sharp example for bounded site grouping.
+  description: For complete weighted doubleton characters on at least five taxa, maximum-weight matching gives
+    the exact parsimony optimum under required splits and an induced tree on placed taxa. At a residual binary
+    site, each crossing cherry forces a pendant change, with a further change unless a smaller side is exhausted.
+    These costs give rational matching certificates for mixed data. For m disjoint unit pairs saturating a smaller
+    side of a split of weight w, the exact optimum is min(2m+w, m+mw).
   authors:
   - Formal Phylogenetics contributors
   responsible_maintainers:
@@ -20,14 +23,18 @@ sources:
   authors:
   - Formal Phylogenetics contributors
   type: original-proof
-  relationship: other
-  location: answers/packages/warnow2005.3-parsimony-matching-bound/docs/paper.pdf
-- title: Large-scale phylogenetic analysis
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves binary completion and maximality, simultaneous restriction, the exact doubleton formula, weak
+    duality, the incumbent test, crossing charges, the common shift, the block threshold, recoding inequalities
+    and fractional panel bounds. It works with split systems and the parity minimum on edges. The graph interpretation,
+    matching algorithm, strong duality and use of optimal multistate assignments are manuscript arguments.
+- title: 'Disk Covering Methods: improving the accuracy and speed of large-scale phylogenetic analyses'
   authors:
   - Tandy Warnow
-  type: article
+  type: book
   relationship: background
-  location: Section 1.2.3, p. 1-5, registered question warnow2005.3 at https://tandy.cs.illinois.edu/dcm-chapter.pdf#page=5
+  location: Author manuscript, Section 1.2.3, p. 1-5, https://tandy.cs.illinois.edu/dcm-chapter.pdf#page=5
   author_endorsement: not-contacted
 - title: 'The MinMax Squeeze: guaranteeing a minimal tree for population data'
   authors:
@@ -37,7 +44,7 @@ sources:
   - Vincent Moulton
   type: article
   relationship: background
-  location: Theorem 3, summing lower bounds on disjoint character groups
+  location: Lower bounds from disjoint character groups
   id: doi:10.1093/molbev/msi010
   author_endorsement: not-contacted
 - title: Simple Reconstruction of Binary Near-Perfect Phylogenetic Trees
@@ -62,8 +69,8 @@ sources:
   location: Section 2.6, single-column discrepancy and site grouping
   id: doi:10.1093/bioinformatics/btr147
   author_endorsement: not-contacted
-- title: Single column discrepancy and dynamic max-mini optimizations for quickly
-    finding the most parsimonious evolutionary trees
+- title: Single column discrepancy and dynamic max-mini optimizations for quickly finding the most parsimonious
+    evolutionary trees
   authors:
   - Paul W. Purdom, Jr.
   - P. G. Bradford
@@ -78,9 +85,9 @@ sources:
   authors:
   - Charles Semple
   - Mike Steel
-  type: article
+  type: book
   relationship: background
-  location: Section 3.1, Splits-Equivalence Theorem
+  location: Trees and splits, Theorem 3.1.4
   id: doi:10.1093/oso/9780198509424.003.0004
   author_endorsement: not-contacted
 - title: Maximum matching and a polyhedron with 0,1-vertices
@@ -92,69 +99,131 @@ sources:
   id: doi:10.6028/jres.069b.013
   author_endorsement: not-contacted
 status:
-  scope: Nine proof obligations remain unfinished. The graph realization of binary
-    split systems, the site-score interpretation, and strong matching duality are
-    manuscript bridges. Lean and Comparator compilation were deferred.
-  sorry_count: 9
+  scope: The mixed bounds can leave a gap, and bounded fractional site groups have a linear obstruction. The large
+    block example is synthetic. The usefulness of these certificates for general alignments and heuristic searches
+    remains open. Lean proves binary completion and maximality, simultaneous restriction, the exact doubleton
+    formula, weak duality, the incumbent test, crossing charges, the common shift, the block threshold, recoding
+    inequalities and fractional panel bounds. It works with split systems and the parity minimum on edges. The
+    graph interpretation, matching algorithm, strong duality and use of optimal multistate assignments are manuscript
+    arguments.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-literature audit, exact small-tree Fitch and matching checks,
-      and manuscript and Lean drafts.
-    prompting_notes: Develop lower bounds for unordered character parsimony under
-      the direction of The-Anh Vu-Le.
-  spend_usd: not tracked
+    tool_setup: Lean proofs, all-declaration axiom audit, finite tree enumeration, rational certificate checks
+      and local Comparator replay.
 fidelity:
-  divergences: Binary topologies are represented by their nontrivial split systems
-    and the doubleton score formula is an explicit definition. Tree realization, the
-    site-score interpretation and strong matching duality remain manuscript bridges.
+  divergences: Lean proves binary completion and maximality, simultaneous restriction, the exact doubleton formula,
+    weak duality, the incumbent test, crossing charges, the common shift, the block threshold, recoding inequalities
+    and fractional panel bounds. It works with split systems and the parity minimum on edges. The graph interpretation,
+    matching algorithm, strong duality and use of optimal multistate assignments are manuscript arguments.
 review:
-  status: self-assessed
-  reviewers:
-  - none
-  notes: Checked manuscript correspondence and exact small-instance examples. Lean
-    compilation was deferred.
+  status: agent-reviewed
+  notes: The proof map identifies the assumptions of each statement. Comparator accepts the targets under Lean,
+    Nanoda and verified con-ron. Exact enumeration checks the small examples and explicit trees witness the block
+    formula.
 alignment:
   namespace: ParsimonyMatchingChallenge
   statements:
-  - source: Lemma 1, simultaneous restriction and required full-label splits
+  - source: Proposition 1
+    lean: ParsimonyMatchingChallenge.length_one_iff
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Proposition 1
+    lean: ParsimonyMatchingChallenge.binary_score_eq
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: ParsimonyMatchingChallenge.binary_completion
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: ParsimonyMatchingChallenge.binary_maximal
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Lemma 3
     lean: ParsimonyMatchingChallenge.split_lift
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Theorem 2 and equation (1), exact optimum under feasible topology constraints
+    status: lean-verified
+  - source: Theorem 4
+    lean: ParsimonyMatchingChallenge.matching_extension
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Theorem 4
     lean: ParsimonyMatchingChallenge.exact_matching_bound
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Equation (2), composition with independent residual character bounds
+    status: lean-verified
+  - source: Theorem 4
+    lean: ParsimonyMatchingChallenge.binary_matching_optimum
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Equation (2)
     lean: ParsimonyMatchingChallenge.mixed_score_bound
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Equation (3), weak matching duality and its rational certificate
+    status: lean-verified
+  - source: Equation (3)
     lean: ParsimonyMatchingChallenge.dual_upper_bound
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Section 3, forcing a residual split with an incumbent
+    status: lean-verified
+  - source: Proposition 5
     lean: ParsimonyMatchingChallenge.incumbent_forces_split
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Proposition 3, the cost identity for one edge
+    status: lean-verified
+  - source: Proposition 5
+    lean: ParsimonyMatchingChallenge.binary_incumbent
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Theorem 6
+    lean: ParsimonyMatchingChallenge.mixed_dual_certificate
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Proposition 7
+    lean: ParsimonyMatchingChallenge.block_exact
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Proposition 8
+    lean: ParsimonyMatchingChallenge.crossing_changes
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: ParsimonyMatchingChallenge.two_cherries
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Theorem 10
+    lean: ParsimonyMatchingChallenge.crossing_certificate
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Theorem 11
+    lean: ParsimonyMatchingChallenge.crossing_block_optimum
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Proposition 12
     lean: ParsimonyMatchingChallenge.indicator_edge_identity
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Proposition 3, minimization over binary recodings
+    status: lean-verified
+  - source: Proposition 12
     lean: ParsimonyMatchingChallenge.indicator_score_bound
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Theorem 4, upper bound on a fractional site-group certificate
+    status: lean-verified
+  - source: Proposition 12
+    lean: ParsimonyMatchingChallenge.recoding_edges
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Proposition 13
+    lean: ParsimonyMatchingChallenge.recoding_cuts
+    module: ParsimonyMatching.Solution
+    status: lean-verified
+  - source: Theorem 14
     lean: ParsimonyMatchingChallenge.fractional_panel_upper
     module: ParsimonyMatching.Solution
-    status: sorry
-  - source: Theorem 4, attainment by uniformly weighted groups
+    status: lean-verified
+  - source: Theorem 14
     lean: ParsimonyMatchingChallenge.fractional_panel_attainment
     module: ParsimonyMatching.Solution
-    status: sorry
+    status: lean-verified
+related_formalizations: []
