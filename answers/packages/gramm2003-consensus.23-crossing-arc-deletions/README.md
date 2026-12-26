@@ -7,3 +7,5 @@
 [The search code](checks/solver.py) accepts words with zero-based positions and a matching of sorted endpoint pairs, sorted lexicographically. `mixed(A,B,kA,kB)` assumes that B is nested. `near_nested(A,B,kA,kB)` accepts matchings on both words. The reference nested subroutine uses a simpler recursion than the published subroutine used in the complexity bound.
 
 Run the finite checks with `python3 -B checks/check.py`. The standalone package includes the paper, the executable checks and a pinned Lake project in `lean/`. The library has five unfinished proofs. Lean compilation, axiom audit and Comparator execution are deferred.
+
+[Two-sided alignment with few viable matches](candidate-matches/README.md) gives a complementary algorithm for two crossing inputs, including instances having arbitrarily many crossing arcs to remove on both sides.

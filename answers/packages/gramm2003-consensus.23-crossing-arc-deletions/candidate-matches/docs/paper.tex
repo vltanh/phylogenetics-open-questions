@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{corollary}[theorem]{Corollary}
+\title{Few viable matches per position in two-sided arc-preserving alignment}
+\author{Formal Phylogenetics research project}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A pair of positions is viable if it occurs in a sufficiently long ordinary common subsequence. We give a deletion-parameter algorithm for arc-preserving alignment when each viable-match component has one side with at most two choices per position. The side may vary between components. Arbitrary crossings and shared endpoints are allowed. More generally a matching in the conflict graph measures the cost of applying Almost 2-SAT to any instance. This settles a class of Gramm's two-crossing-input problem; the general deletion parameter remains open.
+\end{abstract}
+
+\section{Budgets and viable matches}
+Let $A,B$ be words of lengths $n,m$. An annotation is a set of unordered pairs of distinct positions. An alignment is a strictly increasing sequence of pairs of equal letters. It is arc-preserving if, for every two matched pairs, the selected positions form an arc in $A$ exactly when their images do in $B$. Gramm asks whether deletions make the problem fixed-parameter tractable when the annotations are matchings with crossings allowed on one or both inputs \cite[pp.~138--139 and 153, \S8.4, question~2]{Gramm}. An earlier draft settles the mixed crossing/nested case and the two-crossing case with a small number of exceptional arcs \cite{other}. Marx and Schlotter's Theorem~1 allows unlimited annotations but deletes bases only in the target \cite{MS}.
+
+With deletion budgets $k_A,k_B$, put $L=\max(0,n-k_A,m-k_B)$. Reject when $L>\min(n,m)$ and write $K=n+m-2L\le k_A+k_B$ otherwise. A length larger than $L$ can be shortened to exactly $L$. For $A_i=B_j$, keep $(i,j)$ if
+\[
+   \mathrm{LCS}(A_{<i},B_{<j})+1+\mathrm{LCS}(A_{>i},B_{>j})\ge L.
+\]
+The two prefix/suffix tables take $O(nm)$ time. Concatenation shows this is exactly the set $V$ of matches occurring in some ordinary alignment of length at least $L$. In particular every arc-preserving solution of sufficient length survives.
+
+Build a graph $G$ on the candidates $V$. Two distinct vertices conflict if they share a coordinate, are in different orders in the two words, or disagree on the presence of an arc between their two coordinates. This conflict graph and its independent-set interpretation are established \cite[section on the LAPCS problem]{Blum}. The induced subgraph on the viable candidates still represents all target solutions. An independent set sorted by first coordinate spells an arc-preserving alignment, and conversely every valid alignment of length at least $L$ is an independent set in $G$.
+
+\section{Paying for missed blocks}
+Partition $V$ into $b$ blocks, each a singleton or a pair of conflicting matches. Every independent set meets each block at most once.
+\begin{theorem}\label{packing}
+If $b<L$, reject. Otherwise the deletion decision reduces in polynomial time to deleting at most $q=b-L$ occurrences of clauses from a 2-CNF formula. For an arbitrary candidate graph a maximum matching gives the smallest $b$ attainable with such blocks, namely $|V|-\nu(G)$. The resulting instance is decidable in $O^*(2.3146^q)$ time.
+\end{theorem}
+\begin{proof}
+Use one Boolean variable $x_v$ per candidate. For each block $P$ add the clause $\bigvee_{v\in P}x_v$. For each conflicting pair $uv$ add $q+1$ copies of $\neg x_u\vee\neg x_v$. Any assignment failing at most $q$ clauses satisfies all conflict clauses. Its true variables therefore form an independent set $I$, and exactly $b-|I|$ block clauses are false. Conversely selecting an independent set of size at least $L$ violates at most $q$ clauses. Violated-clause minimization is the clause-deletion version of Almost 2-SAT. Razgon and O'Sullivan explicitly permit repeated clauses in Theorem~7 \cite{RO}. If distinct clauses are required, a protected clause $u\vee v$ can instead be represented by $q+1$ separate chains $(u\vee y_t)\wedge(\neg y_t\vee v)$ on fresh variables. When $u\vee v$ is false at least one clause of each chain fails. Unit clauses can use repeated literals. Apply Corollary~2 of \cite{LP}. The two-vertex blocks form a matching in $G$, so a maximum matching minimizes the total block count. A witness is recoverable from a satisfying assignment after removing the indicated clauses, or by fixing variables successively in polynomially many calls to the decision solver.
+\end{proof}
+The exponent in Theorem~\ref{packing} applies to a polynomial-time computable quantity. The association of conflict graphs to alignments and the Almost 2-SAT solver are both published. We give deletion-budget conditions ensuring that the intervening block deficit stays small.
+
+Construct the bipartite graph $H$ of viable matches on the input positions. Omit isolated positions. In each connected component $C$ denote the number of left and right positions by $s_C,t_C$. Orient $C$ to either side. Its candidates break into stars centered at that side's positions. Within each star pair candidates arbitrarily and leave a singleton if necessary. All pairs conflict since they share a coordinate. The cheaper orientation uses
+\[
+ b_C=\min\left\{\sum_{i\in A_C}\lceil\deg(i)/2\rceil,
+                       \sum_{j\in B_C}\lceil\deg(j)/2\rceil\right\}
+\]
+blocks. This gives a linear-time packing after constructing $H$.
+\begin{corollary}\label{choice}
+If every component of $H$ has a side of maximum degree at most two, two-sided LAPCS is fixed-parameter tractable in the deletion budget, even for unlimited annotations. More precisely it takes $O^*(2.3146^K)$ time. If all left positions have at most two viable mates the exponent can be taken to be $n-L$.
+\end{corollary}
+\begin{proof}
+Reject if $L>\sum_C\min(s_C,t_C)$ since each independent set is a matching in $H$. In every component the side of maximum degree two supplies one block per center. Thus $\sum_C b_C\le\sum_C\max(s_C,t_C)\le n+m-\sum_C\min(s_C,t_C)\le n+m-L$. Theorem~\ref{packing} gives $q\le n+m-2L$. If the same left side works in every component then $b\le n$. The argument imposed no condition on the arcs.
+\end{proof}
+
+For example, let the inputs be $a^t g^{2s}$ and $c^t g^{2s}$, with budgets $t,t$. All $g$ positions must be retained and hence each has a single viable mate. On each $g$ suffix add arcs $(i,s+i)$, $1\le i\le s$ in suffix coordinates. The two inputs have $\binom{s}{2}$ crossing pairs and require $s-1$ arc removals each to become nested. This shows why a modulator to nestedness is unnecessary in the new class, using three letters and unbounded budgets.
+
+The deletion budget by itself does not control the conflict-matching deficit. For equal unary words of length $n\ge3$ with budgets $1,1$, candidates on the diagonal and the two adjacent diagonals all survive the ordinary LCS test, giving $|V|=3n-2$. Every partition into pairs or singletons has at least $\lceil(3n-2)/2\rceil$ blocks, while $L=n-1$. The gap grows with $n$, even for identical crossing annotations having a perfect alignment. The unrestricted two-crossing problem remains unresolved.
+
+\section*{Verification and attribution}
+The reference implementation exports the clause multiset and gives a branch-and-bound witness finder. The published Almost 2-SAT solver is used in the complexity analysis. Direct enumeration of induced subwords checked 12,738 decisions, including all length-three binary word pairs and arbitrary arc sets for three equal budget choices. For 3,534 of the viable-candidate instances a second check evaluated the actual clause formula on all assignments. The program also checks the family with many pairwise crossing arcs. The Lean sources are an uncompiled draft. OpenAI Codex developed these reductions and checks for the Formal Phylogenetics catalogue.
+\begin{thebibliography}{9}
+\bibitem{Gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, dissertation, 2003. \url{https://d-nb.info/973911271/34}.
+\bibitem{other} Formal Phylogenetics project, \emph{Arc-preserving common subsequences with crossing arcs and few deletions}, research draft. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/b229a1ad48c36976f3e1370397e1c795bb9499bc}{Pinned package for PR 693}.
+\bibitem{MS} D. Marx and I. Schlotter, Parameterized complexity of the arc-preserving subsequence problem, WG 2010, Theorem~1. \href{https://www.cs.bme.hu/~dmarx/papers/marx-schlotter-wg2010.pdf}{Authors' manuscript}.
+\bibitem{Blum} C. Blum et al., Solving longest common subsequence problems via a transformation to the maximum clique problem, Comput. Oper. Res. 125 (2021), 105089. \url{https://doi.org/10.1016/j.cor.2020.105089}.
+\bibitem{RO} I. Razgon and B. O'Sullivan, Almost 2-SAT is fixed-parameter tractable, JCSS 75 (2009), 435--450. \url{https://doi.org/10.1016/j.jcss.2009.04.002}.
+\bibitem{LP} D. Lokshtanov, N. S. Narayanaswamy, V. Raman, M. S. Ramanujan and S. Saurabh, Faster parameterized algorithms using linear programming, ACM Trans. Algorithms 11 (2014), art.~15. \href{https://arxiv.org/pdf/1203.0833}{Author version, Corollary~2}. \url{https://doi.org/10.1145/2566616}.
+\end{thebibliography}
+\end{document}
