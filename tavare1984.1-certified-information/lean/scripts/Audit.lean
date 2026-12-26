@@ -1,0 +1,23 @@
+import CertifiedInformation.Rationality
+
+#print axioms CertifiedInformation.joint_marginal
+#print axioms CertifiedInformation.joint_hasDerivAt
+#print axioms CertifiedInformation.sites_hasDerivAt
+#print axioms CertifiedInformation.joint_bracket
+#print axioms CertifiedInformation.sites_bracket
+#print axioms CertifiedInformation.moment_bounds
+#print axioms CertifiedInformation.tail_envelope_bound
+#print axioms CertifiedInformation.row_information_bounds
+#print axioms CertifiedInformation.joint_information_interval
+#print axioms CertifiedInformation.site_information_interval
+#print axioms CertifiedInformation.gain_identity
+#print axioms CertifiedInformation.certified_gain
+#print axioms CertifiedInformation.error_tends_to_zero
+#print axioms CertifiedInformation.baseline_interval
+#print axioms CertifiedInformation.three_row_formula
+#print axioms CertifiedInformation.three_strict_gain
+#print axioms CertifiedInformation.default_tilt_admissible
+#print axioms CertifiedInformation.exists_precision
+#print axioms CertifiedInformation.layer_state_bound
+#print axioms CertifiedInformation.table_state_bound
+#print axioms CertifiedInformation.rational_endpoints
