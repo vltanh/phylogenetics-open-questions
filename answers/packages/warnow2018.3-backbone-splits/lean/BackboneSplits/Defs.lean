@@ -1,4 +1,7 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 namespace BackboneSplits
 
@@ -26,7 +29,7 @@ def restrict (V S : Finset α) (newAnchor : α) (T : SplitFamily α) : SplitFami
 /-- A placement sits between two lifts of a backbone split, one containing
     the extra leaf on the anchor-free side and one excluding it. -/
 def Attaches (T : SplitFamily α) (C : Finset α) (x : α) (e : Finset α) : Prop :=
-  ∃ s ∈ T, ∃ t ∈ T, s ∩ C = e ∧ t ∩ C = e ∧ x ∈ s ∧ x ∉ t
+  e.Nonempty ∧ ∃ s ∈ T, ∃ t ∈ T, s ∩ C = e ∧ t ∩ C = e ∧ x ∈ s ∧ x ∉ t
 
 def ValidChoices (V C : Finset α) (B : SplitFamily α)
     (A : α → SplitFamily α) : Prop :=
