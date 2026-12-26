@@ -1,0 +1,23 @@
+import BrownianCertificates.Main
+
+-- Run after compilation; no axiom audit has been executed in this draft.
+#print axioms BrownianCertificates.logdet_le_trace_sub_card
+#print axioms BrownianCertificates.scaled_global_factor_bound
+#print axioms BrownianCertificates.global_factor_bound
+#print axioms BrownianCertificates.candidate_gap
+#print axioms BrownianCertificates.optimal_scale
+#print axioms BrownianCertificates.normalized_candidate_gap
+#print axioms BrownianCertificates.normalized_ratio_ge_one
+#print axioms BrownianCertificates.basisPrecision_posDef
+#print axioms BrownianCertificates.basisPrecision_attains
+#print axioms BrownianCertificates.weighted_factor_bound
+#print axioms BrownianCertificates.exact_basis_bound
+#print axioms BrownianCertificates.anisotropic_gap
+#print axioms BrownianCertificates.path_certificate
+#print axioms BrownianCertificates.path_sum_le_card_mul
+#print axioms BrownianCertificates.edgeScore_max
+#print axioms BrownianCertificates.sum_edgeScore_max
+#print axioms BrownianCertificates.basisScore_eq_edgeScore
+#print axioms BrownianCertificates.gaussianScore_eq_atomic
+#print axioms BrownianCertificates.meanSquareDistance_nonneg
+#print axioms BrownianCertificates.meanSquareDistance_shift
