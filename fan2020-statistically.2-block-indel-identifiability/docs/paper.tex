@@ -1,0 +1,340 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{array}
+\linespread{0.97}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\norm}[1]{\lVert#1\rVert_1}
+\title{Finite ancestral mixtures are identifiable\newline under bounded-fragment indel dynamics}
+\author{Research draft directed by The-Anh Vu-Le\\OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a sufficient condition for finite-time identification of a finite signed initial law
+of a countable-state Markov chain. Each state has finitely many possible event outcomes;
+an integer-valued size increases by at most a fixed constant at an event; and the total
+event rate is at most linear in size. For a stochastic transition function satisfying the
+standard backward Kolmogorov equation, its action is injective on finite signed initial
+laws at every finite time. Consequently, an arbitrary finite ancestral string, or an unknown
+finite mixture of such strings, is identifiable under a known string-valued indel process
+with bounded insertion length and linearly bounded total rate. Deletions may remove any
+number of current letters, and context dependence and nonreversibility are allowed.
+The proof derives factorial derivative bounds from finite event expansions and then uses
+Taylor's theorem to propagate a zero distribution backwards. It requires neither a bounded
+generator on the whole state space nor reversibility. The original algorithmic question of
+Fan and Roch remains \emph{Partial}: efficient reconstruction and unbounded insertion-length
+laws are not established. The matching Lean proof scripts are source-reviewed drafts and
+have not been compiled or kernel checked.
+\end{abstract}
+
+\section{Question, attribution, and scope}
+
+Fan and Roch ask whether their constructive ancestral-reconstruction techniques extend
+to models with simultaneous multiple insertions and deletions \cite[Section~5]{FR20}.
+The catalogue identifier is \texttt{fan2020-statistically.2}. Their earlier general result
+\cite{FR18} reduces existence of consistent root estimators on suitable taxon-rich trees
+to initial-state identifiability. Appendix~A of that paper establishes identifiability for
+uniformly bounded-rate chains and for reversible chains, and records the broader
+unbounded-rate question as unresolved there.
+
+The conclusion below supplies a further sufficient class and strengthens identification
+of one initial state to all finite signed initial measures. The bounded-generator inverse
+and analytic-continuation principle are established methods; the factorial bound is
+an analytic-vector argument in the classical sense of Nelson \cite{Nel59}. In particular,
+\cite[Appendix~A]{FR18} already uses analyticity and Chapman--Kolmogorov to prove the
+reversible case. Our contribution is the finite-event growth criterion and its direct
+derivative bound for nonreversible, unbounded-rate string processes. We make no claim
+that Taylor's theorem, countable-state Markov construction, or adaptive uniformization
+\cite{MS94} is new.
+
+The generator and elapsed time are fixed and known throughout. The observation is the
+\emph{whole unaligned descendant string}; its full population distribution is the
+identifiability object. No alignment, ancestral fragment boundaries, or event history is
+observed. The conclusion is not a claim about length-only or fixed-$k$ word-count summaries,
+unknown mutation rates, unknown trees, one-sample consistency, or a bounded inverse on all
+of $\ell^1$.
+
+\section{Model and main result}
+
+Let $S$ be a countable state space and let $H:S\to\N$ be a size function. For each
+$x\in S$, specify a finite list of event outcomes $(z,r)$, with $r\geq0$. Distinct
+events may have the same outcome, and null events are permitted. Put
+\[
+ a(x)=\sum_{(z,r)\in E(x)}r,\qquad
+ Q(x,\cdot)=\sum_{(z,r)\in E(x)}r\delta_z-a(x)\delta_x.
+\]
+There are constants $C>0$ and $B\in\N$ such that
+\begin{equation}\label{eq:growth}
+ a(x)\leq C(1+H(x)),\qquad H(z)\leq H(x)+B\quad ((z,r)\in E(x)).
+\end{equation}
+Rates, the event list, and the outcome distribution may depend on the whole current state.
+
+We state the transition-function assumptions explicitly, also fixing the interface used
+by the Lean theorem. For $t\geq0$, $p_t(x,y)\geq0$, $\sum_y p_t(x,y)=1$,
+$p_0(x,y)=\mathbf1_{x=y}$, and
+\begin{equation}\label{eq:ck}
+ p_{t+s}(x,y)=\sum_z p_t(x,z)p_s(z,y)\quad(t,s\geq0).
+\end{equation}
+Each coordinate is right-continuous at zero and, for $t>0$, satisfies the ordinary
+backward Kolmogorov equation
+\begin{equation}\label{eq:backward}
+ \frac{d}{dt}p_t(x,y)=\sum_z Q(x,z)p_t(z,y).
+\end{equation}
+The sum on the right is finite. These are the standard properties of the conservative
+continuous-time chain generated by the event rules; no analyticity or identifiability is
+included in the assumptions.
+
+\begin{theorem}[Finite signed initial-law identification]\label{thm:main}
+Under \eqref{eq:growth}--\eqref{eq:backward}, for every finitely supported signed measure
+$\nu$ on $S$ and every finite $T\geq0$,
+\[
+ \nu P_T=0\quad\Longrightarrow\quad \nu=0.
+\]
+Thus two finitely supported probability laws with the same law at time $T$ are equal,
+including equality of their supports and aggregated weights.
+\end{theorem}
+
+\begin{corollary}[Initial states and finite observations]\label{cor:states}
+For $x\ne z$ and $T\geq0$ there is a state $y$ with $p_T(x,y)\ne p_T(z,y)$.
+For every finite candidate set $K\subseteq S$, there is a finite observation set
+$F\subseteq S$ whose probabilities distinguish every two distinct candidates in $K$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} to $\delta_x-\delta_z$. For the second assertion choose one
+distinguishing observation for each distinct pair in $K$ and take their union.
+\end{proof}
+
+\paragraph{Existence is standard background.}
+The growth hypothesis also supplies a direct nonexplosion check. After $k$ proposed
+events, a path started at size at most $M$ has size at most $M+kB$; its rate is bounded
+by $C(1+M+kB)$. It can therefore be constructed by thinning a pure-birth proposal
+clock with rates $c(m+k)$, where $b=\max(1,B)$, $c=Cb$, and $m=M+1$.
+The clock is nonexplosive because $\sum_{k\geq0}[c(m+k)]^{-1}=\infty$.
+At a clock event, choose each actual event with probability $r/[c(m+k)]$ and otherwise
+leave the state unchanged. The actual off-diagonal transition rates are exactly $Q$,
+independently of the clock level. The standard construction and Kolmogorov equations
+for a conservative stable $Q$-chain apply \cite{And91,Lalley}.
+This paragraph explains applicability to the stated event process; the formal model
+starts from the stochastic $Q$-transition function rather than reconstructing its
+path-space probability measure.
+
+\section{Proof by finite event expansion}
+
+For clarity, retain event paths as a finite signed list rather than combining equal
+outcomes. Write $v=((x_i,w_i))_{i=1}^r$ for such a list,
+$\operatorname{var}(v)=\sum_i|w_i|$, and
+\[
+ (vP_t)(y)=\sum_iw_i p_t(x_i,y),\qquad
+ [v](y)=\sum_{i:x_i=y}w_i.
+\]
+Replacing each weighted state by its signed generator row gives the finite list $vQ$.
+Repeated states are combined only when $[v]$ or $vP_t$ is evaluated. This representation
+does not alter the represented signed measure. It can overestimate its total variation,
+which is harmless for the following bounds.
+
+\begin{lemma}[Support and variation]\label{lem:growth}
+Suppose every state in $v$ has size at most $M$. For all $k\geq0$, every state in the
+finite expansion $vQ^k$ has size at most $M+kB$, and
+\begin{align}
+ \operatorname{var}(vQ^k)
+ &\leq \operatorname{var}(v)(2C)^k
+       \prod_{j=0}^{k-1}(1+M+jB),\label{eq:product}\\
+ &\leq \operatorname{var}(v)D^k k!,\qquad D=2C(M+B+1)>0.\label{eq:factorial}
+\end{align}
+\end{lemma}
+\begin{proof}
+The size statement follows by induction. The signed row for a state $x$ has
+uncombined variation exactly $2a(x)$, because its diagonal event has weight $-a(x)$
+and all listed event weights are nonnegative. Thus one further expansion multiplies
+the variation bound by at most $2C(1+M+kB)$. This proves \eqref{eq:product}.
+For $j\geq0$,
+$1+M+jB\leq(M+B+1)(j+1)$, giving \eqref{eq:factorial}.
+\end{proof}
+
+\begin{lemma}[Derivative ladder]\label{lem:ladder}
+For fixed $v,y$ the function $f(t)=(vP_t)(y)$ is infinitely differentiable on
+$(0,\infty)$, continuous from the right at zero, and
+\[
+ f^{(k)}(t)=(vQ^kP_t)(y),\qquad
+ |f^{(k)}(t)|\leq \operatorname{var}(v)D^k k!\quad(t>0).
+\]
+\end{lemma}
+\begin{proof}
+Each expansion is finite, so \eqref{eq:backward} can be differentiated through its
+finite sum. The next derivative is the evaluation of one more generator expansion.
+This proves the derivative ladder inductively; existence of the next derivative also
+gives continuity of the current derivative. Since $0\leq p_t(x,y)\leq1$,
+$|(wP_t)(y)|\leq\operatorname{var}(w)$ for any finite packet $w$.
+Lemma~\ref{lem:growth} gives the bound. Right continuity is preserved by finite sums.
+\end{proof}
+
+\begin{lemma}[Taylor backward uniqueness]\label{lem:backward}
+Let $f$ be smooth on $(0,\infty)$ and right-continuous at zero. If
+\[
+ |f^{(k)}(t)|\leq A D^k k!\quad(k\geq0,t>0),\quad A\geq0,\ D>0,
+\]
+and $f(t)=0$ for all positive $t\geq T$, then $f(0)=0$.
+\end{lemma}
+\begin{proof}
+Put $h=1/(4D)$. Suppose $f(t)=0$ whenever $t>0$ and $t\geq a$.
+For $0<u<a$ with $u\geq a-h$, expand at $b=a+h>0$. All derivatives at $b$ vanish,
+because $f$ is zero in a neighborhood of $b$. Taylor's theorem with the Lagrange
+remainder gives, for every $n\geq0$,
+\[
+ |f(u)|\leq A[D(b-u)]^{n+1}\leq A\,2^{-(n+1)}.
+\]
+Letting $n\to\infty$ gives $f(u)=0$. We have extended the zero interval from threshold
+$a$ to threshold $a-h$, always restricting to positive times. Iterate this step a
+finite number of times until $T-Nh<0$. Then $f$ is zero at every positive time,
+and right continuity gives $f(0)=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Represent $\nu$ by a finite packet $v$ and choose $M$ bounding its initial sizes.
+If $vP_T=0$, Chapman--Kolmogorov gives $vP_t=0$ for every $t\geq T$.
+The exchange of the finite packet sum and the countable sum is justified by
+$0\leq p_s(z,y)\leq1$ and summability of every probability row.
+Apply Lemmas~\ref{lem:ladder} and \ref{lem:backward} separately to each coordinate $y$.
+Then $0=(vP_0)(y)=[v](y)=\nu(y)$ for every $y$.
+\end{proof}
+
+\section{String models and the remaining algorithmic question}
+
+Take $S=\Sigma^*$ for a finite alphabet, with $H(x)=|x|$. Arbitrary substitutions,
+context-dependent block replacements, overlapping deletions, and rearrangements are
+permitted provided the event list is finite, insertion growth is bounded by $B$, and
+the sum of event rates is at most $C(1+|x|)$. A deletion length need not have a
+uniform upper bound: deleting a block anywhere in a finite current string still gives
+finitely many outcomes and never increases length. Independent rates for different
+events or regions are unnecessary. Long-indel model formulation itself is established
+work; for a general continuous-time string formulation see Ezawa \cite{Ezawa16}.
+
+Here is a concrete class outside the two sufficient classes of \cite[Appendix~A]{FR18}.
+On binary strings, insert $01$ at each gap at rate $\lambda>0$, delete each individual
+letter at rate $\mu>0$, delete each consecutive triple at rate $\delta>0$, and replace
+each $0$ by $1$ at rate $\nu\geq0$. The total event rate is
+\[
+ \lambda(n+1)+\mu n+\delta(n-2)_+ +\nu\,\#0
+ \leq(\lambda+\mu+\delta+\nu)(n+1).
+\]
+Here $B=2$, genuine simultaneous two-letter insertions and three-letter deletions
+occur, and total rates are unbounded. The empty string jumps directly to $01$, but
+$01$ cannot jump directly to the empty string. Hence there is no reversible measure
+positive on every state. The theorem applies for all finite times and all finite
+initial strings or mixtures, without a stationarity assumption.
+
+\paragraph{Connection to consistency.}
+The result verifies initial-state identifiability required by Fan--Roch's published
+general theorem \cite[Theorem~1]{FR18}. Therefore, for the above known processes on
+nested, uniformly bounded-height phylogenies satisfying their big bang condition,
+that theorem supplies existence of consistent root estimators. This is an application
+of the cited theorem, not a new proof or implementation of its estimator. The
+polynomial-time guarantees of \cite{FR20} have not been extended here.
+
+\paragraph{A constructive, potentially expensive separation procedure.}
+Adaptive uniformization \cite{MS94} supplies finite approximations with certified
+tail error. In the dominating clock above, set $z=e^{-ct}$. Its event count has weights
+\[
+ w_k(t)=\binom{m+k-1}{k}z^m(1-z)^k.
+\]
+At level $k$, update by the finite reached-state kernel
+$K_k=I+Q/[c(m+k)]$. Thus the usual adaptive-uniformization representation is
+\[
+ \delta_xP_t=\sum_{k\geq0}w_k(t)\delta_xK_0\cdots K_{k-1}.
+\]
+The omitted nonnegative mass after level $K$ is exactly
+$1-\sum_{k=0}^K w_k(t)$ and bounds the error of every coordinate. For a computably
+enumerated finite alphabet, computable finite event lists/rates, computable elapsed time,
+and supplied computable domination constants, these finite
+approximations can be refined until, for each pair in a finite candidate family,
+some coordinate-probability intervals are disjoint. Corollary~\ref{cor:states}
+guarantees termination. A positive separation margin on a finite observation set
+then gives a consistent empirical-frequency classifier for independent descendant
+samples. No uniform running time, practical conditioning bound, or efficient
+unknown-length decoder is asserted. The supplied code implements the credited
+forward approximation and checks concrete finite certificates; it is not an
+efficient solution to the full Fan--Roch task.
+
+\paragraph{Open scope.}
+Unbounded insertion-length distributions, superlinear total rates, latent-fragment
+models that are not Markov on the observed concatenated strings, jointly unknown parameters or trees, and
+identification of arbitrary infinite-support ancestral mixtures are outside the theorem.
+The finite signed argument does not imply a bounded inverse on all of $\ell^1$ or
+resolve the general Markov-group question discussed in \cite{FR18}. Stable,
+polynomial-time block-indel reconstruction remains the principal next task.
+
+\section{Formal correspondence and verification}
+
+The Lean model is \texttt{EventGenerator}, \texttt{Growth}, and \texttt{Transition}
+in \texttt{BlockIndel/Defs.lean}. Finite signed measures are lists with duplicates
+combined by \texttt{coefficient}. The hypothesis \texttt{Transition.}\allowbreak\texttt{backward} is
+exactly \eqref{eq:backward}, not the derivative bound or injectivity conclusion.
+The standard construction of a continuous-time chain and the cited tree-reconstruction
+theorem are foundational background outside the formal targets.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}}
+\toprule
+Mathematical statement & Lean declarations \\
+\midrule
+Lemma~\ref{lem:growth} & \texttt{bounded\_powers}, \texttt{powers\_variation\_product},
+\texttt{powers\_variation\_factorial} \\
+Lemma~\ref{lem:ladder} & \texttt{evolve\_hasDerivAt}, \texttt{evolve\_contDiffOn},
+\texttt{evolve\_iteratedDeriv}, \texttt{evolve\_derivative\_bound} \\
+Lemma~\ref{lem:backward} & \texttt{flat\_point\_backward}, \texttt{backward\_zero\_step},
+\texttt{backward\_uniqueness} \\
+Theorem~\ref{thm:main} & \texttt{finite\_signed\_injective\_bounded},
+\texttt{finite\_signed\_injective}, \texttt{finite\_initial\_laws\_identifiable} \\
+Corollary~\ref{cor:states} & \texttt{initial\_state\_identifiable},
+\texttt{distinct\_initial\_states\_separated}, \texttt{finite\_observation\_separation} \\
+\bottomrule
+\end{tabular}
+\end{center}
+All new numbered proof statements use these exact hypotheses. The stochastic
+construction, example interpretation, adaptive-uniformization implementation, and
+published consistency theorem are explicitly separated from the supplied new formal
+proof. Static checks synchronize independent Challenge statements, definitions, and
+Solution targets. Independent rational checks examine the concrete event generator,
+finite expansions, growth bounds, and positive-law separation certificates.
+Lean elaboration, kernel verification, Comparator, and NanoDa have not been run.
+The research claim and source draft require independent specialist review.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{FR20} W.-T.~L. Fan and S. Roch.
+Statistically consistent and computationally efficient inference of ancestral DNA
+sequences in the TKF91 model under dense taxon sampling.
+\emph{Bull. Math. Biol.} 82, 21 (2020).
+\href{https://doi.org/10.1007/s11538-020-00693-3}{doi:10.1007/s11538-020-00693-3}.
+\bibitem{FR18} W.-T.~L. Fan and S. Roch.
+Necessary and sufficient conditions for consistent root reconstruction in Markov models
+on trees. \emph{Electron. J. Probab.} 23, paper 47 (2018).
+\href{https://doi.org/10.1214/18-EJP165}{doi:10.1214/18-EJP165}.
+\bibitem{And91} W.~J. Anderson.
+\emph{Continuous-Time Markov Chains: An Applications-Oriented Approach}.
+Springer (1991).
+\bibitem{Lalley} S. Lalley. \emph{Continuous-Time Markov Chains}, course notes.
+\url{https://statistics.uchicago.edu/~lalley/Courses/312/ContinuousTime.pdf}.
+\bibitem{MS94} A.~P.~A. van Moorsel and W.~H. Sanders.
+Adaptive uniformization. \emph{Communications in Statistics---Stochastic Models}
+10(3), 619--647 (1994).
+\href{https://doi.org/10.1080/15326349408807313}{doi:10.1080/15326349408807313}.
+\bibitem{Nel59} E. Nelson. Analytic vectors.
+\emph{Annals of Mathematics} 70(3), 572--615 (1959).
+\href{https://doi.org/10.2307/1970331}{doi:10.2307/1970331}.
+\bibitem{Ezawa16} K. Ezawa.
+General continuous-time Markov model of sequence evolution via insertions/deletions:
+are alignment probabilities factorable? \emph{BMC Bioinformatics} 17, 304 (2016).
+\href{https://doi.org/10.1186/s12859-016-1105-7}{doi:10.1186/s12859-016-1105-7}.
+\end{thebibliography}
+\endgroup
+\end{document}
