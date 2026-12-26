@@ -1,50 +1,74 @@
-# Reconstructing level-two and level-three semi-directed networks
+# Optimal query order for semi-directed network reconstruction
 
-The reconstruction algorithm answers the polynomial-time parts of catalogue question
-`holtgrefe2026.2`. A binary level-two network can be reconstructed from
-$O(n^3)$ adaptive quarnet queries. The same upper bound holds for level-three
-networks from quinnets, and simple level-two networks need only $O(n^2)$
-queries. The information-theoretic lower bound is $\Omega(n\log n)$ at
-both levels. The sharp worst-case query counts remain open.
+For binary semi-directed networks of level at most two, exact quarnets
+give worst-case adaptive query complexity $\Theta(n\log n)$. The same
+order holds at level at most three with exact quinnets. The deterministic
+algorithm runs in polynomial time. Its input consists of the leaf labels
+and an exact restriction oracle under the conventions of Holtgrefe,
+Huber, van Iersel and Moulton. The information bound already applies
+to binary trees.
 
-[Manuscript PDF](docs/paper.pdf) and [TeX source](docs/paper.tex).
-The proof uses the encoding theorems of Huber et al. and Holtgrefe et al.,
-and the tree-of-blobs reconstruction algorithm of Frohn et al. Deuten's
-2025 thesis constructs contracted canonical forms and identifies the
-remaining refinement step. The manuscript gives the exact attributions.
+The [manuscript](docs/paper.pdf) and [TeX](docs/paper.tex) give the
+argument for catalogue question `holtgrefe2026.2`. The [proof map](docs/FORMALIZATION.md)
+explains what Lean checks. [Source notes](docs/RESEARCH.md) identify
+the graph theorems used in the argument.
 
-## Reference implementation
+## Reconstruction
 
-Run the bundled example and deterministic checks.
+The algorithm maintains the full mixed graph on a growing prefix of
+leaves. It locates an incoming leaf by searching the tree of blobs and
+the orders of the leaves along generator sides. A rank test detects a
+change of generator. When several blobs merge, the algorithm reconstructs
+their replacement from one representative per boundary direction.
+The total number of ports involved in these rebuilds is linear because
+the level bounds how often each unit of degree can move to higher rank.
 
 ```sh
-python3 reconstruct.py examples/two-blobs.json
-python3 checks/verify.py
+python3 -B reconstruct.py examples/two-blobs.json
+python3 -B checks/verify.py
+python3 -B checks/generators.py
+python3 -B checks/exposure.py
+python3 -B checks/sync_palomar.py --check
 ```
 
-The executable implements maximum-reticulation seed search, insertion,
-local all-pairs restriction, and gluing. For a general network, provide its
-tree of blobs as `blob_tree`, supplied by Algorithm 1 of Frohn et al. The
-`source` field in the bundled fixture is a synthetic graph used as an
-oracle. For explicit oracle answers, provide `taxa`, `oracle_records`,
-`level`, and the same tree of blobs. Each network record has a leaf
-dictionary and edges stored as `[endpoint, endpoint, directed]`, with
-the tail first for directed edges. The output counts distinct actual
-oracle queries and the simulated restrictions separately.
+The example's `source` mixed graph supplies a synthetic oracle. Its
+`blob_tree` is a test fixture. The command reads labels and exact
+restrictions from the oracle and computes the tree during reconstruction.
+For stored answers supply `level`, `taxa` and `oracle_records` instead.
+Each record gives a `leaves` dictionary and `edges` stored as
+`[endpoint, endpoint, directed]`, with the tail first on a directed edge.
+Include an answer for each queried subset. The output gives the
+recovered network, the number of distinct oracle requests and the
+number of candidate comparison simulations.
 
-## Lean and Palomar
+The Python programs use only the standard library. The query model
+charges calls to the oracle. Generating answers from a full test graph
+can take longer than processing them, especially when a path crosses
+many blobs. The tests exercise exact inputs and do not assess estimation
+from noisy sequence data.
 
-The [pinned Lean project](lean/) proves the finite seed criterion,
-oriented insertion identity, distinguishing query property, filter
-invariant and query budgets. Given a finite, nonempty candidate set whose
-observations identify candidates up to equivalence, an adaptive query
-tree of depth at most the size of the set minus one suffices. The graph
-restriction operation, encoding theorems and tree-of-blobs construction
-enter at the manuscript level.
+## Verification
+
+From [lean/](lean/) use the pinned toolchain and dependencies.
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+python3 -B ../checks/comparator.py
+```
+
+The [Comparator configuration](lean/palomar/BlobReconstruction/comparator.json)
+pairs [Challenge](lean/palomar/BlobReconstruction/Challenge.lean)
+with [Solution](lean/palomar/BlobReconstruction/Solution.lean).
+The audit checks library and Solution declarations against the standard
+axioms. The finite proofs cover directed path unions on excellent cycles, the rank criterion under explicit cycle
+exposure hypotheses, mixed-edge suppression, adaptive search given
+the stated local probes, the cost of a degree and rank trace, and
+decision-tree capacity. Graph restriction, survival of terminals during
+suppression, the interpretation of the probes, algorithmic running time
+and the randomized lower bound are manuscript arguments.
 
 The [standalone source archive](submission/palomar-submission.tar.gz)
-contains the Lean project, Challenge, Solution, Comparator configuration,
-Palomar metadata, manuscript, executable, and checks.
-[SHA-256 checksum](submission/SHA256SUMS).
+and [checksum](submission/SHA256SUMS) accompany the source.
 
-The-Anh Vu-Le directed the project.
+Use `python3 -B checks/package_submission.py` at the package root to compare the archive with the source.

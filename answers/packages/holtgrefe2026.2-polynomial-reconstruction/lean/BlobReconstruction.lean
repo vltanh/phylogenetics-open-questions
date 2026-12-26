@@ -1,1 +1,3 @@
-import BlobReconstruction.Main
+module
+
+public import BlobReconstruction.Main
