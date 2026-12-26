@@ -55,6 +55,30 @@ def locate_root(blocks, decode, *, adaptive=True):
     if len(set(labels)) != len(labels):
         raise ValueError("attachment blocks must partition the leaf labels")
 
+    edge, data = localize_region([block[0] for block in blocks], decode, adaptive=adaptive)
+    if edge is not None:
+        return RootPlacement(cycle_edge=(edge, (edge+1) % m))
+    panel, taxa, position, attenuation = data
+    root = position-1
+    measured = {taxa[position]: attenuation}
+    for taxon in blocks[panel[position]][1:]:
+        new_taxa = taxa.copy()
+        new_taxa[position] = taxon
+        next_root, value = decode(tuple(new_taxa))
+        if next_root != root:
+            raise ValueError("representatives give inconsistent rooted quintets")
+        measured[taxon] = value
+    if not all(value is not None and 0 < value < 1 for value in measured.values()):
+        raise ValueError("pendant-root attenuation must lie in (0, 1)")
+    best = min(measured.values())
+    return RootPlacement(away_from_cycle=frozenset(x for x, a in measured.items() if a == best))
+
+
+def localize_region(representatives, decode, *, adaptive=True):
+    """Return a cycle-edge index or a panel with a detected pendant position."""
+    m = len(representatives)
+    if m < 5 or len(set(representatives)) != m:
+        raise ValueError("one distinct representative required per cycle vertex")
     lo, hi = 0, m
     cover = iter(covering_panels(m))
     while True:
@@ -66,31 +90,20 @@ def locate_root(blocks, decode, *, adaptive=True):
             panel = next(cover, None)
             if panel is None:
                 break
-        taxa = [blocks[index][0] for index in panel]
+        taxa = [representatives[index] for index in panel]
         root, attenuation = decode(tuple(taxa))
         if root not in range(9):
             raise ValueError("decoder should report an archive index 0–8")
         if root < 4:
             position = root + 1
-            measured = {taxa[position]: attenuation}
-            for taxon in blocks[panel[position]][1:]:
-                new_taxa = taxa.copy()
-                new_taxa[position] = taxon
-                next_root, value = decode(tuple(new_taxa))
-                if next_root != root:
-                    raise ValueError("representatives give inconsistent rooted quintets")
-                measured[taxon] = value
-            if not all(value is not None and 0 < value < 1 for value in measured.values()):
-                raise ValueError("pendant-root attenuation must lie in (0, 1)")
-            best = min(measured.values())
-            return RootPlacement(away_from_cycle=frozenset(x for x, a in measured.items() if a == best))
+            return None, (panel, taxa, position, attenuation)
         start, stop = projected_arc(m, panel, root)
         lo, hi = max(lo, start), min(hi, stop)
         if lo >= hi:
             raise ValueError("projected root observations are inconsistent")
     if hi - lo != 1:
         raise ValueError("decoded quintets did not identify a unique cycle root edge")
-    return RootPlacement(cycle_edge=(lo, (lo + 1) % m))
+    return lo, None
 
 
 def exact_decoder(quintet_cf, recover_five_cycle):

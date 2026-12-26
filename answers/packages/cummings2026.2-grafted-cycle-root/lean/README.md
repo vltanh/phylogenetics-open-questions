@@ -1,5 +1,14 @@
-# TransversalRooting Lean draft
+# TransversalRooting
 
-The declarations cover separation by a fixed vertex cover, rounding of the adaptive interval cuts, the iterated interval-size bound, and the attachment root split obtained from attenuation minima. The attachment statement abstracts the tree geometry into the two cases for depth, proved in the manuscript. The network restriction law and its use of coalescent theory, the source model decoder and decision-tree lower bounds remain outside the Lean draft.
+This project pins Lean v4.37.0-rc1 and Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. From this directory run
 
-The toolchain and Mathlib are pinned. The four Solution proofs are unfinished. Lean and Comparator compilation are deferred.
+```sh
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+```
+
+[Challenge](palomar/TransversalRooting/Challenge.lean) imports definitions and contains intentional placeholders. [Solution](palomar/TransversalRooting/Solution.lean) imports the [proof library](TransversalRooting.lean). The [Comparator configuration](palomar/TransversalRooting/comparator.json) orders the targets as in the [alignment](palomar/TransversalRooting/formalization.yaml).
+
+[Decoder](TransversalRooting/Decoder.lean) reads the five-cycle signs and pendant depths from reduced polynomial identities. [Arc](TransversalRooting/Arc.lean) and [Search](TransversalRooting/Search.lean) treat cycle panels and bounds. [Addresses](TransversalRooting/Addresses.lean), [Centroid](TransversalRooting/Centroid.lean) and [Localization](TransversalRooting/Localization.lean) give the binary tree comparison, the halving step, incidence uniqueness and split recovery. The companion paper supplies the reduction from the coalescent and semidirected graph to these inputs.
+
+The [audit](scripts/Audit.lean) inspects all library and Solution declarations with `collectAxioms`, checks target presence, permits only `propext`, `Quot.sound` and `Classical.choice`, and writes the dependency table to `.lake/route_deps.tsv`.
