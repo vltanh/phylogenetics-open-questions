@@ -1,0 +1,162 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RA}{\operatorname{RA}}
+\newcommand{\MP}{\operatorname{MP}}
+\title{When a longer leaf edge improves ancestral parsimony:\\a complete binary topology classification}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Catalogue result: Partial.} The one-edge binary symmetric model is classified completely; the broader catalogue question remains open.
+
+\begin{abstract}
+Fischer and Thatte asked for a quantitative or algorithmic account of the adverse effect of long leaf edges on ancestral reconstruction by maximum parsimony. Under their binary symmetric model, a pendant edge is universally adverse to lengthen precisely when it is adjacent to the root. Every deeper marked leaf, on every prescribed rooted binary topology, admits strictly positive finite branch lengths for which lengthening that edge improves accuracy, and also lengths for which it reduces accuracy. Explicit boundary constructions have signed fidelity coefficients $\pm2^{-(d+1)}$ at every marked depth $d\ge2$; a direct continuity argument moves them into the interior. An exact two-pass algorithm computes the signed effects of all edges in linear arithmetic time. The proof uses the classical three-outcome Fitch recurrence, derives an exact finite-change certificate, and retains all side subtrees in the topology construction. Lean proof sources and standalone Palomar files accompany the paper; they have been reviewed as source but have not been compiled or kernel checked.
+\end{abstract}
+
+\section{Question, model, and scope}
+Fischer and Thatte~\cite{ft} asked whether the expected adverse effect of long leaf edges could be made quantitative or algorithmic. Their setting is ancestral-state reconstruction on a \emph{known rooted binary tree}, with two states and symmetric substitution probabilities at most $1/2$. We keep the topology, root, and all other edge parameters fixed when varying one pendant length. This distinction matters: deleting a taxon, changing the root, or preserving a molecular clock while changing several edges are different operations.
+
+Write $x_e=1-2p_e\in[0,1]$ for the retention on edge $e$. A transition copies its parent's state with probability $x_e$, and otherwise redraws uniformly. Under the usual continuous-time binary model $x_e=\exp(-2\mu t_e)$, so increasing length strictly decreases retention. The root may be fixed in state zero: symmetry makes the accuracy independent of its state or prior. Fitch intersects two child sets when their intersection is nonempty and otherwise takes their union. A two-element root set is resolved uniformly.
+
+The probability recursion below is classical, appearing in the original paper and related analyses~\cite{ft,zhang,yang}. Taxon-removal nonmonotonicity is also known~\cite{ft,li}. An earlier repository draft studies depth budgets, clock accuracy, and a general three-leaf formula~\cite{repo}. We do not claim those recurrences or the three-leaf specialization as new. The claims here are the classification for \emph{every marked topology}, its explicit retained-subtree construction, and the all-edge signed certificate and implementation. A targeted literature search found no prior statement of this classification; independent priority review remains appropriate.
+
+\section{Exact probabilities and signed effects}
+Let $G,B,C$ be the probabilities that a subtree's root Fitch set is respectively the singleton containing its true state, the other singleton, and the ambiguous pair. Set $D=G-B$. The profile is $(D,C)$ and
+\begin{equation}\label{eq:accuracy}
+\RA=G+\tfrac12C=\tfrac12(1+D).
+\end{equation}
+A leaf has profile $(1,0)$. Across retention $x$, the profile becomes $(xD,C)$. If the two incoming profiles are $(a,c)$ and $(b,f)$, direct enumeration of the nine Fitch input pairs gives
+\begin{equation}\label{eq:merge}
+ D'=\frac{(1+f)a+(1+c)b}{2},\qquad
+ C'=\frac{1-c-f+3cf-ab}{2}.
+\end{equation}
+The $cf$ contribution from two ambiguous messages is included. These formulas are a coordinate change of the literal probability laws
+\[
+ G'=G_1G_2+G_1C_2+C_1G_2,\quad
+ B'=B_1B_2+B_1C_2+C_1B_2,\quad
+ C'=G_1B_2+B_1G_2+C_1C_2.
+\]
+They preserve nonnegativity and total mass one for valid edge parameters.
+
+For a marked subtree, all operations between its profile and the root accuracy are affine in that profile. Represent their linear part by $(\alpha,\beta)$, meaning $\alpha D+\beta C$. At the root this vector is $(1/2,0)$. At a fork, suppose the marked child's edge has retention $x$ and the sibling's incoming profile is $(b,f)$. Pulling the objective to the marked child gives
+\begin{equation}\label{eq:adjoint}
+ (\alpha',\beta')=
+ \left(\frac{x[\alpha(1+f)-\beta b]}2,
+       \frac{\alpha b+\beta(3f-1)}2\right).
+\end{equation}
+
+\begin{theorem}[Exact signed certificate]\label{thm:effect}
+For every edge $e$, the root accuracy is affine in its retention:
+\[
+ \RA(x'_e)-\RA(x_e)=(x'_e-x_e)I_e.
+\]
+If $(D,C)$ is the profile below $e$, $(b,f)$ is the sibling's incoming profile, and $(\alpha,\beta)$ is the objective at its parent obtained from \eqref{eq:adjoint}, then
+\begin{equation}\label{eq:influence}
+ I_e=\frac{D[\alpha(1+f)-\beta b]}2.
+\end{equation}
+The coefficient is independent of $x_e$. Lengthening the edge improves accuracy exactly when $I_e<0$, reduces it exactly when $I_e>0$, and has no effect exactly when $I_e=0$.
+\end{theorem}
+\begin{proof}
+Subtract \eqref{eq:merge} at two child profiles. The constant terms cancel and give \eqref{eq:adjoint}. Induct along the actual path to the root, retaining the other child subtree at every step. Varying only $x_e$ changes the incoming child contrast by $(x'_e-x_e)D$ and leaves its ambiguity unchanged, yielding \eqref{eq:influence}. This is a finite-change identity, so no differentiability assumption or small-change approximation is involved.
+\end{proof}
+
+\begin{corollary}[Linear arithmetic algorithm]\label{cor:algorithm}
+All $2n-2$ edge coefficients of an $n$-leaf rooted binary tree can be computed in $O(n)$ arithmetic operations and $O(n)$ stored scalars. A bottom-up pass caches \eqref{eq:merge}; a top-down pass starts at $(1/2,0)$, emits \eqref{eq:influence} for each child edge, and passes \eqref{eq:adjoint} to that child.
+\end{corollary}
+\begin{proof}
+The cached top-down recurrence is the exact pullback in Theorem~\ref{thm:effect}. Each vertex is visited once per pass, and each fork performs a bounded number of scalar operations. There are $2n-1$ vertices, hence $4n-2$ total visits. Every edge is emitted exactly in its parent's visit. The implementation indexes vertices by integers and emits parent/side metadata, so a long caterpillar does not incur quadratic storage from full address strings. With rational input the computation is exact; the claim is an arithmetic operation bound, not a unit-cost bound for integers of unbounded bit length.
+\end{proof}
+
+\section{A complete classification of pendant positions}
+A marked leaf has depth $d$ when the path from the root to it contains $d$ edges. The tree with one leaf has no pendant edge in this convention.
+
+\begin{theorem}[Root-adjacent versus deeper leaves]\label{thm:classification}
+Fix any finite rooted binary tree topology and a marked leaf at depth $d\ge1$.
+\begin{enumerate}
+\item If $d=1$, its retention coefficient is $(1+C_S)/4\in[1/4,1/2]$, where $C_S$ is the sibling subtree's ambiguity probability. Lengthening this edge strictly decreases accuracy for every assignment of the other valid parameters.
+\item If $d\ge2$, there are assignments of strictly positive finite edge lengths giving each strict sign of the marked edge's effect. Only the marked edge changes in each comparison. Both signs persist under small perturbations of all the other parameters.
+\end{enumerate}
+Thus root adjacency is necessary and sufficient for lengthening a pendant edge to be universally adverse on its prescribed topology.
+\end{theorem}
+The proof is constructive on the closed retention cube, followed by an explicit existence argument inside it. No side subtree is removed or contracted. Encode a marked topology by the root-to-leaf sequence of side-subtree shapes and whether the marked path turns left or right at each fork. This is a complete description of a rooted binary tree with a marked tip.
+
+\begin{lemma}[Clonal substitution and random sibling chains]\label{lem:chain}
+Every binary side-subtree shape, with all its internal edges of retention one, outputs the singleton state at its root with probability one. Attaching it by retention zero makes that message a uniform independent singleton. Merging a marked incoming profile $(D,C)$ with such a random sibling changes it to
+\[
+ (D/2,(1-C)/2).
+\]
+After $m$ such path forks, starting from the marked leaf's incoming profile $(x,0)$, its contrast is $x/2^m$ and its ambiguity $c_m$ is independent of $x$.
+\end{lemma}
+\begin{proof}
+A clonal subtree has equal leaf states, so every literal Fitch operation returns that singleton; equivalently, induction in \eqref{eq:merge} preserves $(1,0)$. A retention-zero attachment has incoming profile $(0,0)$. Substitution in \eqref{eq:merge} gives the displayed update. Induction proves the final assertion, including $m=0$. Orienting a fork either way has no effect because the merge is symmetric.
+\end{proof}
+
+\begin{lemma}[Signed witnesses at every depth]\label{lem:witnesses}
+For each prescribed marked topology at depth $d\ge1$, a boundary parameter family changing only its marked pendant retention $x$ has accuracy coefficient $+2^{-(d+1)}$. For each such topology at depth $d\ge2$, another boundary family has coefficient $-2^{-(d+1)}$.
+\end{lemma}
+\begin{proof}
+For the positive family, attach every side subtree on the marked path as a uniform independent singleton and retain all other path edges with probability one. Apply Lemma~\ref{lem:chain} at all $d$ forks. The root contrast is $x/2^d$, giving the coefficient by \eqref{eq:accuracy}.
+
+For the negative family, write the marked topology as the root fork, its path-child fork $u$, and the remaining $m=d-2$ lower path forks. At the lower forks use the random sibling construction. At $u$, use a clonal sibling attached by retention one. The profile entering $u$ from the marked side has $(D,C)=(x/2^m,c_m)$, so the ambiguity of $u$ is $(1-c_m-x/2^m)/2$. Give the edge from the root to $u$ retention zero. The root's other subtree is clonal and attached by retention one. Consequently
+\[
+ \RA(x)=\frac78-\frac{c_m}{8}-\frac{x}{8\,2^m}.
+\]
+Its coefficient is $-2^{-(d+1)}$. All side shapes remain exactly the prescribed shapes. The sole occurrence of $x$ is the marked pendant edge, including the case $m=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:classification}]
+For a root-adjacent leaf, substitute $(D,C)=(1,0)$ into \eqref{eq:influence} with root objective $(1/2,0)$. The sibling ambiguity lies in $[0,1]$, which gives the coefficient and strictness.
+
+For the deeper case, choose the two marked retentions $1/4$ and $3/4$ in either family of Lemma~\ref{lem:witnesses}. The accuracy difference has magnitude $2^{-(d+2)}>0$. Replace every retention $a$ by
+\[
+ a_\varepsilon=\varepsilon+(1-2\varepsilon)a.
+\]
+When $0<\varepsilon<1/2$, every transformed edge is strictly inside $(0,1)$. The two transformed trees still differ only at the marked pendant edge, and its two transformed retentions retain their strict order. Accuracy is a polynomial in the finitely many retention variables by \eqref{eq:merge}. The difference is therefore continuous in $\varepsilon$, has the desired strict sign at zero, and retains that sign for sufficiently small positive $\varepsilon$. More explicitly, continuity with tolerance half the nonzero gap supplies $\delta>0$; choose $0<\varepsilon\le\min(\delta/2,1/4)$. This proves strict interior existence for either sign. The same continuity argument gives an open parameter neighborhood preserving each sign. The conversion $t=-\log(a)/(2\mu)$ gives positive finite lengths for all these retentions.
+\end{proof}
+
+\section{Interpretation, implementation, and limits}
+For the three-leaf tree $(a,(b,c))$, with direct retention $a$, cherry stem $s$, and cherry retentions $b,c$, the familiar recursion gives
+\[
+ \RA=\frac12+\frac{3a+s(b+c)-abc}{8},\qquad
+ I_b=\frac{s-ac}{8}.
+\]
+This identity is a specialization of prior formulas, rather than the novelty claim. For example $a=b=c=3/4$, $s=1/4$ gives $\RA=397/512$ and $I_b=I_c=-5/128$. The opposite root leaf has positive influence $39/128$. The algorithm reports all these coefficients exactly. The new topology theorem shows that the reversal cannot be excluded by choosing a different shape or a deeper marked leaf.
+
+A negative coefficient is not evidence that mutations create information. It describes the response of a fixed estimator that does not use the branch lengths. Noise can make a misleading clade more ambiguous, reducing its adverse effect on the root decision. The exact certificate separates this phenomenon from the information-monotonicity of an optimal model-based estimator.
+
+This resolves the universal one-pendant-edge interpretation of the 2009 expectation in its original two-state model. It does not provide an optimal subset-of-taxa algorithm, a result for simultaneous clock-preserving changes, or the corresponding classification for more than two states. The catalogue should therefore record precise partial progress on the broader informal question.
+
+\section{Proof package and verification status}
+The Lean specification defines the actual three-outcome Fitch probability law, its two-coordinate representation, the finite binary tree datatype, marked-edge contexts, the cached traversal, clonal witness trees, and a relation stating that exactly one pendant parameter changes at a given depth. The main correspondences are:
+\begin{center}\small
+\begin{tabular}{p{0.40\textwidth}p{0.53\textwidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Literal law and \eqref{eq:accuracy} & \texttt{literal\_profile}, \texttt{accuracy\_profile} \\
+Theorem~\ref{thm:effect} & \texttt{exact\_influence}, \texttt{sign\_certificate} \\
+Corollary~\ref{cor:algorithm} & \texttt{cached\_scan\_correct}, \texttt{cached\_scan\_coverage}, \texttt{cached\_scan\_size}, \texttt{cached\_linear\_work} \\
+Root-adjacent part & \texttt{root\_adjacent\_change}, \texttt{root\_adjacent\_strict}, \texttt{root\_adjacent\_bounds} \\
+Prescribed-shape witnesses & \texttt{negative\_shape}, \texttt{negative\_single\_tip}, \texttt{negative\_exact}, \texttt{positive\_exact} \\
+Strict interior witnesses & \texttt{strict\_interior\_negative}, \texttt{strict\_interior\_positive} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The closed-cube to interior step includes an epsilon-delta proof; it is not assumed as a hypothesis. Address-indexed Lean output is the mathematical specification of the traversal; the executable uses integer IDs. Bit-complexity and Python interpreter execution are outside the Lean model.
+
+Independent exact checks compare the recursion with enumeration of all binary states at every vertex: 229 literal-history comparisons, 456 finite edge-change identities, 178 prescribed-shape signed witnesses, and 178 strict-interior checks pass. These checks support, and do not replace, the universal proofs. The standalone Challenge and Solution have matching copied definitions and theorem signatures. The Lean drafts have not been elaborated, compiled, or kernel checked; Comparator and NanoDa have not been run. No Palomar submission or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{ft} M. Fischer and B. D. Thatte. Maximum parsimony on subsets of taxa. \emph{Journal of Theoretical Biology} 260 (2009), 290--293. \href{https://doi.org/10.1016/j.jtbi.2009.06.010}{doi:10.1016/j.jtbi.2009.06.010}. Full preprint: \href{https://arxiv.org/abs/0809.3653}{arXiv:0809.3653}.
+\bibitem{zhang} L. Zhang, J. Shen, J. Yang, and G. Li. Analyzing the Fitch method for reconstructing ancestral states on ultrametric phylogenetic trees. \emph{Bulletin of Mathematical Biology} 72 (2010), 1760--1782. \href{https://doi.org/10.1007/s11538-010-9505-8}{doi:10.1007/s11538-010-9505-8}.
+\bibitem{yang} J. Yang, J. Li, L. Dong, and S. Gr\"unewald. Analysis on the reconstruction accuracy of the Fitch method for inferring ancestral states. \emph{BMC Bioinformatics} 12 (2011), 18. \href{https://doi.org/10.1186/1471-2105-12-18}{doi:10.1186/1471-2105-12-18}.
+\bibitem{li} G. Li, J. Ma, and L. Zhang. Greedy selection of species for ancestral state reconstruction on phylogenies: elimination is better than insertion. \emph{PLoS ONE} 5 (2010), e8985. \href{https://doi.org/10.1371/journal.pone.0008985}{doi:10.1371/journal.pone.0008985}.
+\bibitem{repo} T.-A. Vu-Le. Accuracy and safety radii for Fitch ancestral-state reconstruction. Repository research draft, \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/herbst2019.2-fitch-ancestral-reconstruction}{\texttt{herbst2019.2-fitch-ancestral-reconstruction}}. Earlier work; its three-leaf identity and depth/clock results are not claimed anew here.
+\end{thebibliography}
+\end{document}
