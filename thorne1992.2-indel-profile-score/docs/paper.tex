@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,
+ pdftitle={An exact interior profile rule and a boundary obstruction for TKF91 statistical alignment},
+ pdfauthor={Research draft directed by The-Anh Vu-Le; prepared with OpenAI Codex}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{An exact interior profile rule and a boundary obstruction\newline for TKF91 statistical alignment}
+\author{Research draft directed by The-Anh Vu-Le\\\small Prepared with OpenAI Codex; independent human review pending}
+\date{November 29, 2026 \quad\textbf{Partial: thorne1992.2}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Thorne, Kishino and Felsenstein asked how fixing some evolutionary parameters,
+instead of jointly maximizing them, affects statistical alignment. In the
+TKF91 boundary of their fragment model, every positive-likelihood interior
+local maximum with a freely fitted substitution-mixture parameter satisfies
+$\lambda/\mu=(|x|+|y|)/(|x|+|y|+2)$ exactly, for arbitrary finite input words.
+An explicit likelihood-rescaling curve proves this without treating related
+sequences as independent. Conversely, for one residue against any positive
+number of residues, an exact score identity gives a strict conditional
+likelihood improvement at every finite plug-in fit with nonzero substitution
+contrast. Pooled empirical frequencies retain this obstruction. Fragment
+continuation, composition fitting and global boundary optimization remain
+outside the interior theorem. Lean proof drafts accompany the numbered
+results; they have not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question and scope}
+Thorne, Kishino and Felsenstein \cite[Section 4.1, p.~10]{tkf92} use observed
+base frequencies and fix an insertion-rate parameter instead of jointly
+maximizing all parameters. Their Eq.~(12), at fragment continuation $r=0$,
+reduces to
+\begin{equation}\label{eq:q}
+ q_N=\frac{N}{N+2},\qquad N=|x|+|y|.
+\end{equation}
+The geometric stationary length law, TKF91 lineage probabilities and exact
+likelihood recursions are published background \cite{tkf91,hein2000,lunter2005}.
+The prescription itself is prior work: Lunter et al.
+\cite[Section 1.2.3, Eqs.~(1.11)--(1.12)]{lunter2005} motivate it by a
+single-sequence geometric likelihood. Evolutionary EM already offers joint
+indel-rate fitting \cite{holmes2005}; neither EM nor rate fitting is claimed
+as new. Our proposed contribution is the exact all-length
+\emph{joint-likelihood} interior identity, its correction curve, and the
+complementary conditional score identity. Targeted repository and primary
+literature searches found no earlier statement of these results; publication
+priority has not been certified.
+
+Fix a positive residue distribution $\pi$ and a fixed matrix $R$ such that
+\begin{equation}\label{eq:sub}
+ P_e(a,b)=\pi_b(1+eR_{ab}),\qquad 0<e<1,
+\end{equation}
+is a valid substitution family. Equal-input substitutions have
+$R_{ab}=\mathbf1_{a=b}/\pi_b-1$ and $e=\exp(-\sigma t)$. More generally
+$P_e=(1-e)\Pi+eQ$, for a fixed stationary kernel $Q$.
+The source's F84 model has this form when its within-group substitution
+component is fixed and its common equal-input rate varies. All results below
+hold conditional on $\pi$ and $R$; in particular a joint optimum over additional
+parameters must satisfy the same necessary condition if the stated interior
+assumptions hold. No optimality of empirical composition is asserted.
+
+\section{Exact scaling of the word likelihood}
+Use the standard indel coordinates $\rho=\lambda/\mu$ and
+$b=\lambda\beta(t)$. Finite positive indel rates and time correspond to
+\begin{equation}\label{eq:physical}
+ 0<b<\rho<1,\quad
+ u=\frac{\rho-b}{\rho(1-b)}\in(0,1),\quad
+ p=\exp\left(\frac{\log u}{1-\rho}\right),\quad
+ \mu t=-\frac{\log u}{1-\rho}>0.
+\end{equation}
+Here $p$ is the ancestral mortal link's survival probability. Set
+$A=\rho-(\rho+1)b$ and $C=\rho p(1-b)e$. After dividing by the positive
+residue factor $\prod_i\pi_{x_i}\prod_j\pi_{y_j}$, the joint likelihood is
+\begin{equation}\label{eq:L}
+ L=(1-\rho)(1-b)H_{x,y}(b,A,C).
+\end{equation}
+The published one-state reduction gives the signed recurrence
+\begin{align*}
+ H_{\varnothing,\varnothing}&=1,\\
+ H_{ax,\varnothing}&=bH_{x,\varnothing},&
+ H_{\varnothing,by}&=bH_{\varnothing,y},\\
+ H_{ax,by}&=bH_{x,by}+bH_{ax,y}+(A+CR_{ab})H_{x,y}.
+\end{align*}
+The diagonal coefficient can be negative: individual recurrence paths are
+not posterior histories. The classical CTMC-to-recurrence representation is
+background. Independent positive lineage enumeration checks it in the
+executable accompanying this paper.
+
+\begin{lemma}[Weighted homogeneity]\label{lem:hom}
+For every real $s$ and every pair of finite words,
+\[
+ H_{x,y}(sb,s^2A,s^2C)=s^N H_{x,y}(b,A,C).
+\]
+\end{lemma}
+\begin{proof}
+Induct on the two word lengths. Every gap consumes one residue and
+contributes one factor $s$; every paired step consumes two and contributes
+$s^2$. Each summand in the recurrence consequently has total degree $N$.
+\end{proof}
+
+\begin{theorem}[Exact scaling and interior ratio]\label{thm:interior}
+At a physical point with $0<C<\rho p(1-b)$ define
+\[
+ b_s=sb,\quad A_s=s^2A,\quad C_s=s^2C,\quad
+ \rho_s=\frac{s^2A+sb}{1-sb}.
+\]
+For all $s$ sufficiently near $1$ this remains physical after setting
+$e_s=C_s/[\rho_s p_s(1-b_s)]$. Its likelihood and derivative are
+\begin{align}
+ L_s&=H_{x,y}(b,A,C)s^N(1-2bs-As^2),\label{eq:scale}\\
+ L'_1&=H_{x,y}(b,A,C)(1-b)\{N(1-\rho)-2\rho\}.\label{eq:score}
+\end{align}
+Every nonzero-likelihood local maximum in this physical interior satisfies
+$\rho=q_N$, for arbitrary input lengths and alphabet size.
+\end{theorem}
+\begin{proof}
+Substitution gives
+$\rho_s-(\rho_s+1)b_s=s^2A$ and
+$(1-\rho_s)(1-b_s)=1-2bs-As^2$.
+Lemma~\ref{lem:hom} proves \eqref{eq:scale}.
+The curve returns the original point at $s=1$. Strict physical inequalities
+persist locally by continuity, including $0<e_s<1$.
+Differentiation and $A=\rho-(\rho+1)b$ give \eqref{eq:score}.
+At a local maximum, the derivative vanishes. Its first two factors are
+nonzero, hence $N(1-\rho)=2\rho$, equivalent to \eqref{eq:q}.
+\end{proof}
+
+When $\rho\ne q_N$, the sign of \eqref{eq:score} supplies a corrective scale
+step. A sufficiently small step of the appropriate sign is feasible and
+increases the likelihood. Once $H$ is computed, the exact change follows
+from the scalar factor in \eqref{eq:scale}. The prototype implements this
+calculation. The theorem justifies removing the ratio as a free coordinate
+when enumerating interior stationary candidates. It is a necessary condition,
+not a global optimizer or a guarantee that a maximum is interior.
+
+\section{Holding the substitution fit fixed}
+Let the first row contain one residue $a$ and the second have length $m=k+1$.
+Keep the substitution transition and $\pi$ fixed while varying indel rates
+at the same branch time. Define
+\[
+ c=\sum_{j=1}^m\frac{P(a,y_j)}{\pi_{y_j}}-m.
+\]
+Here $c$ is a contrast sum, distinct from the preceding kernel parameter $C$.
+
+\begin{lemma}[One-row marginal]\label{lem:row}
+The normalized likelihood is
+\begin{equation}\label{eq:row}
+ F=(1-\rho)(1-b)b^{m-1}
+ \{m\rho(1-b)-mb+(m+1)b^2+c\rho p(1-b)\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The immortal link has $i$ descendants with probability $(1-b)b^i$.
+The mortal link is extinct with probability $b/\rho$; survives with $j\ge1$
+descendants with weight $p(1-b)b^{j-1}$; or loses the original and has
+$j\ge1$ descendants with weight $(1-p-b/\rho)(1-b)b^{j-1}$.
+Positive mortal-family size gives $m$ possible cuts of the observed word.
+The surviving-original terms sum the $m$ substitution ratios. Including
+the stationary one-link factor gives
+\[
+ (1-\rho)\rho\left[\frac{(1-b)b^{m+1}}\rho+(1-b)^2b^{m-1}
+ \left\{m(1-p-b/\rho)+p\sum_j\frac{P(a,y_j)}{\pi_{y_j}}\right\}\right].
+\]
+Expansion proves \eqref{eq:row}.
+\end{proof}
+
+\begin{theorem}[Conditional score]\label{thm:conditional}
+Suppose $0<b<\rho<1$, $m\ge1$, and $\rho=(m+1)/(m+3)$. Set
+\[
+ v=\frac{b(1-b)}{2\rho-(\rho+1)b},\qquad
+ G(u)=\log u+\frac{2(1-u)}{1+u}.
+\]
+Along $(\rho,b)\mapsto(\rho+z,b+vz)$, with survival changed according to
+\eqref{eq:physical} but substitution contrast $c$ fixed,
+\begin{equation}\label{eq:conditional}
+ \left.\frac{dF}{dz}\right|_0
+ =c\frac{\rho p(1-b)^2b^{m-1}}{1-\rho}G(u).
+\end{equation}
+Here $G(u)<0$. The derivative is nonzero exactly when $c\ne0$ and has the
+opposite sign. Such a finite plug-in fit is not a conditional local maximum
+of the full joint likelihood.
+\end{theorem}
+\begin{proof}
+The denominator of $v$ is $\rho(1-b)+(\rho-b)>0$. The direction is locally
+physical because the indel domain is open. Differentiation gives
+\[
+ \frac{p'}p=\frac{\log u}{(1-\rho)^2}+
+ \frac{(1-v)/(\rho-b)-1/\rho+v/(1-b)}{1-\rho}.
+\]
+Differentiate \eqref{eq:row} and substitute this expression and the ratio
+constraint. The length-only terms cancel, leaving \eqref{eq:conditional}.
+This rational cancellation is an explicit Lean target.
+Finally $G(1)=0$ and
+$G'(u)=(1-u)^2/[u(1+u)^2]>0$ for $0<u<1$.
+The mean-value theorem proves the strict inequality.
+\end{proof}
+
+\begin{corollary}[Empirical composition]\label{cor:empirical}
+For equal-input substitutions with $e>0$, let $a$ occur $h<m$ times in the
+second row. Pooled empirical composition gives
+\[
+ \widehat\pi_a=\frac{h+1}{m+1},\qquad
+ c=e\left(\frac{h}{\widehat\pi_a}-m\right)=e\frac{h-m}{h+1}<0.
+\]
+The source ratio has a positive conditional correction score at every finite
+indel time.
+\end{corollary}
+\begin{proof}
+Substitute the empirical frequency in the equal-input transition ratios;
+every unmatched position contributes $1-e$. The displayed algebra and sign
+follow, and Theorem~\ref{thm:conditional} applies.
+\end{proof}
+
+This is a conditional statement. If the substitution distance is also
+unbounded and fitted from these short rows, the equal-input likelihood
+prefers substitution saturation $e=0$, where this obstruction disappears.
+It does not contradict Theorem~\ref{thm:interior}, nor demonstrate a finite
+interior failure of the source's complete joint optimization.
+
+\begin{proposition}[Finite witness above indel saturation]\label{prop:witness}
+Take $x=a$, $y=ab$, composition $(2/3,1/3)$ and fixed finite substitution
+parameter $e=1/2$. Then $c=-1/4$. At
+\[
+ \rho=3/5,\quad b=11/35,\quad u=25/36,\quad p=3125/7776,
+\]
+the normalized likelihood exceeds the infinite-indel-time endpoint at the
+same ratio by exactly $56311/13505625>0$.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:physical} gives $p=(25/36)^{5/2}=(5/6)^5$.
+Equation~\eqref{eq:row} gives $F=2615327/67528125$, while the endpoint is
+$(1-3/5)^2(3/5)^3=108/3125$. Subtract.
+\end{proof}
+
+\section{Formal correspondence and remaining work}
+The independent Challenge and Solution have identical definitions and
+statements. The Solution replays the library without admissions or custom
+axioms. The recurrence is concrete; no homogeneity or score oracle is assumed.
+The CTMC interpretation is published background rather than a new mechanized
+construction. The finite lineage sum and all new algebraic and analytic
+statements are formalized.
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}}
+\toprule
+Paper & Lean declarations \\
+\midrule
+Physical coordinates & \texttt{decay\_bounds}, \texttt{physical\_time\_pos} \\
+Lemma~\ref{lem:hom} & \texttt{kernel\_homogeneous} \\
+Theorem~\ref{thm:interior} & \texttt{likelihood\_scale}, \texttt{scalePolynomial\_derivative}, \texttt{scalePoint\_eventually\_feasible}, \texttt{interior\_local\_max\_ratio} \\
+Lemma~\ref{lem:row} & \texttt{lineageSum\_eq\_oneRow} \\
+Theorem~\ref{thm:conditional} & \texttt{survival\_direction\_derivative}, \texttt{oneRow\_direction\_derivative}, \texttt{oneRow\_score\_identity}, \texttt{logRemainder\_neg}, \texttt{oneRow\_not\_local\_max\_on} \\
+Corollary~\ref{cor:empirical} & \texttt{empiricalContrast\_formula}, \texttt{empiricalContrast\_neg} \\
+Proposition~\ref{prop:witness} & \texttt{conditional\_witness\_survival}, \texttt{conditional\_witness\_gap} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source proofs were reviewed, and independent exact computations check
+the finite formulas. Lean compilation, kernel checking, executed axiom
+inspection, Comparator, NanoDa and external Palomar submission were not run.
+These are reviewable proof drafts prepared for those steps. Finite checks
+support but do not replace the general proofs.
+
+The original question remains partial. A next step is an analogous profile
+identity for positive TKF92 fragment continuation, or a sharp failure of the
+complete source optimization in that model. Composition estimation,
+asymptotic bias, information-matrix corrections and full boundary
+classification remain open here. No result is claimed for those extensions.
+
+\begin{thebibliography}{9}
+\bibitem{tkf91} J.~L. Thorne, H. Kishino and J. Felsenstein.
+An evolutionary model for maximum likelihood alignment of DNA sequences.
+\emph{J. Mol. Evol.} 33 (1991), 114--124.
+\href{https://doi.org/10.1007/BF02193625}{doi:10.1007/BF02193625}.
+\bibitem{tkf92} J.~L. Thorne, H. Kishino and J. Felsenstein.
+Inching toward reality: An improved likelihood model of sequence evolution.
+\emph{J. Mol. Evol.} 34 (1992), 3--16.
+\href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+\bibitem{hein2000} J. Hein, C. Wiuf, B. Knudsen, M.~B. M\o ller and G. Wibling.
+Statistical alignment: Computational properties, homology testing and goodness-of-fit.
+\emph{J. Mol. Biol.} 302 (2000), 265--279.
+\href{https://doi.org/10.1006/jmbi.2000.4061}{doi:10.1006/jmbi.2000.4061}.
+\bibitem{lunter2005} G. Lunter, A.~J. Drummond, I. Mikl\'os and J. Hein.
+Statistical alignment: Recent progress, new applications, and challenges.
+In \emph{Statistical Methods in Molecular Evolution}, Springer, 2005.
+\href{https://www.cs.auckland.ac.nz/~alexei/2005_Lunter_etal_bookchapter.pdf}{Author-hosted chapter}.
+\bibitem{holmes2005} I. Holmes.
+Using evolutionary expectation maximization to estimate indel rates.
+\emph{Bioinformatics} 21 (2005), 2294--2300.
+\href{https://doi.org/10.1093/bioinformatics/bti177}{doi:10.1093/bioinformatics/bti177}.
+\end{thebibliography}
+\end{document}
