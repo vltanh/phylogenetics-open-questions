@@ -11,7 +11,7 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\Var}{\operatorname{Var}}
 \title{Aligned sites and matched composition blocks in a Jukes--Cantor quartet}
-\author{Formal Phylogenetics contributors}
+\author{The-Anh Vu-Le}
 \date{December 3, 2026}
 \begin{document}
 \maketitle
@@ -22,11 +22,11 @@ within known homologous blocks. On two
 stationary Jukes--Cantor quartets approaching
 a common star tree, the exact local crossover
 is 171 composition blocks per 208 aligned sites
-when each block is sufficiently long. Increasing
+for every diverging block length. A quadratic
+score on counts attains the optimal limit. Increasing
 the number of sites in a single global
-composition profile has a different effect:
-its limiting statistical error is positive, and
-one fixed finite alignment can beat the profile
+composition profile gives a positive limiting error.
+One fixed finite alignment can beat the profile
 of any sufficiently large genome.
 \end{abstract}
 
@@ -207,7 +207,7 @@ count probability to the Gaussian
 density at its centered and scaled
 lattice point times the cell volume.
 The error is \(O(b^{-13/2})\) uniformly
-over lattice points: near zero the
+over lattice points. Near zero the
 integral of the error is bounded by
 a constant times
 \(\int b|s|^3 e^{-c b |s|^2}\,ds\)
@@ -237,7 +237,10 @@ By taking \(A\) large enough,
 Hoeffding's inequality and the
 Gaussian tail bound make the two
 outside probabilities \(O(b^{-1})\).
-Summing the cell bounds proves (2).
+Summing the cell bounds proves (2). For independent blocks,
+the sum of the individual errors bounds the product total variation
+by telescoping. In particular it vanishes if
+\(B b^{-1/2}(\log b)^6\to0\) as \(b\to\infty\).
 \end{proof}
 
 Multiplying the three contrast coordinates
@@ -272,15 +275,27 @@ contrasts it follows that
 
 \section{Accuracy comparison}
 
+For one block let \(C_i\) be the
+four-coordinate nucleotide counts at
+leaf \(i\). Define
+\[
+ U_b=\frac{16}{9b}
+       (C_1\cdot C_2+C_3\cdot C_4-C_1\cdot C_3-C_2\cdot C_4).
+ \tag{4}
+\]
+Choose the plus hypothesis if the
+sum of these scores over blocks is
+nonnegative. This uses pair composition
+covariances as in Daskalakis and Roch
+\cite[\S5]{dr} with weights for the
+two quartet splits.
+
+
 \begin{theorem}\label{thm:cross}
 Fix \(c>0\), let \(t_m=c/\sqrt m\),
 and suppose that \(B_m/m\to\kappa\)
 with \(0\le\kappa<\infty\).
-Take block lengths \(b_m\to\infty\)
-such that
-\[
-             B_m b_m^{-1/2}(\log b_m)^6\to0.
-  \]
+Take any block lengths \(b_m\to\infty\).
 The limiting accuracies in the
 alignment and composition experiments,
 respectively, are
@@ -312,61 +327,132 @@ The centered third absolute moment
 is \(O(t^3)\) because the site
 alphabet is finite and both models
 have positive probabilities.
-For one Gaussian observation, the
-same expansions hold with
-\(I_{\rm block}\), by the normal
-covariance log density. The centered
-third absolute moment remains
-\(O(t^3)\), since the random part
-of the log ratio is a quadratic form
-with coefficients of order \(t\)
-under a bounded family of Gaussian
-covariances.
+Thus for \(m\) observations at \(t_m\) the Lyapunov central
+limit theorem gives limiting means \(\pm I_{\rm site}c^2/2\)
+and variance \(I_{\rm site}c^2\) for the asymptotically normal
+log ratio. The zero threshold gives the alignment formula.
 
-If the number of observations is \(q\)
-and \(qt^2\to\tau^2>0\), the
-Lyapunov central limit theorem
-gives log-likelihood ratio limits
-with means \(\pm I\tau^2/2\) and
-variance \(I\tau^2\). The zero
-threshold for equal priors has
-limiting success \(\Phi(\tau\sqrt I/2)\).
-If \(qt^2\to0\), additivity of relative
-entropy and Pinsker's inequality give
-accuracy tending to one half.
-In the count experiment, jitter adds
-no information and has an inverse.
-By (2) and the product total variation
-bound its law differs by \(o(1)\)
-from that of \(B_m\) independent
-Gaussian observations, under either
-hypothesis.
-The alignment experiment has
-\(q=m\), and the Gaussian experiment
-has \(q=B_m\).
-This proves the two limits and the
-comparison by (1)--(3).
+For one block of counts let \(p,q\) be its two laws and
+\(\ell=\log(p/q)\). Both laws are positive on the same finite
+alphabet. We compare this likelihood ratio with the quadratic
+score \(U_b\) of (4). The local estimates we will need are
+\[
+ L=\sum_x(p+q)(x)\ell(x)^2=O(t^2),\qquad
+ D=\sum_x(p+q)(x)(\ell(x)-tU_b(x))^2
+       =O(t^2(t^2+b^{-1})).                         \tag{5}
+\]
+Here and below the constants can be chosen uniformly for all
+positive block lengths and all sufficiently small \(t\ge0\).
+
+\paragraph{From one block to many.}
+First consider any finite pair of positive laws interchanged by
+a permutation, and any real score \(s\) negated by that permutation.
+Define \(D\) as in (5) with \(s\) in place of \(tU_b\).
+Let \(R_B\) be the optimal equal-prior accuracy minus that of
+choosing plus when the sum of \(B\) independent scores is nonnegative.
+Then
+\[
+                   4R_B^2\le (2+BL)BD.               \tag{6}
+\]
+Indeed \(|p-q|\le(p+q)|\ell|\) pointwise by
+\(\log v\le v-1\). Write \(d=\ell-s\). By symmetry,
+\(\E_q d=-\E_p d\), so
+\[
+       |2\E_p d|=\left|\sum_x(p-q)(x)d(x)\right|\le\sqrt{LD}.
+\]
+On a disagreement of the two decisions the absolute product log
+ratio is bounded by \(|\sum_i d_i|\). Apply the pointwise inequality
+to the product laws. The excess error is at most the expectation
+of this absolute residual under their equal mixture.
+Its square is bounded by the second moment, which by independence
+within each law is \(BD/2+B(B-1)(\E_p d)^2\). This proves (6).
+Swapping leaves 2 and 3 supplies the permutation for the quartet.
+
+\paragraph{A uniform derivative estimate.}
+Use the unwhitened indicator coordinates from Lemma~\ref{lem:jitter}.
+Write \(y\) for the observed vector of counts divided by \(b\),
+\(\mu\) for the common mean and \(z=\sqrt b(y-\mu)\).
+For either branch of the model let \(K_t(\theta)=
+\log\E_t\exp(\theta^\mathsf{T}X)\) be the one-site log moment
+generating function and \(V_t=K_t''(0)\) its covariance, with
+primes denoting derivatives in \(\theta\). For \(y\) in a fixed
+small closed ball about \(\mu\), solve \(K_t'(\theta)=y\).
+At the center the solution is zero for every \(t\), and the
+covariance is nonsingular. The implicit function theorem and
+compactness give a smooth solution \(\theta(t,y)\) with uniformly
+bounded derivatives, after shrinking the ball and parameter interval.
+Write \(I_t(y)=\theta^\mathsf{T}y-K_t(\theta)\) and
+\(H_t(y)=K_t''(\theta)\). Tilting by the density
+\(\exp(\theta^\mathsf{T}X-K_t(\theta))\) gives for a possible count
+vector \(by\)
+\[
+ \Pr_t\{\textstyle\sum X_i=by\}
+    =e^{-bI_t(y)}b^{-6} A_b(t,y).
+\]
+The factor \(A_b\) is the centered lattice mass under the tilted law
+multiplied by \(b^6\). Holding \(y\) fixed, for \(j=0,1\),
+\[
+ \partial_t^j A_b(t,y)=
+ \partial_t^j\big[(2\pi)^{-6}\det H_t(y)^{-1/2}\big]+O(b^{-1/2}).
+\]
+To verify the differentiated estimate, use Fourier inversion with
+the tilted characteristic function \(\psi\) centered at \(y\).
+The tilted probabilities stay uniformly positive. Away from the
+origin the integral of the derivative of \(\psi^b\) is exponentially
+small even after the factor \(b\) from differentiation. Near zero,
+\(\log\psi(v)=-v^\mathsf{T}H_t(y)v/2+O(|v|^3)\), with the same
+order for the derivative of the remainder by smoothness. The mean
+is fixed, so \(\partial_t\log\psi=O(|v|^2)\). Substitute
+\(v=w/\sqrt b\) and compare the exponential and its derivative
+to the Gaussian integrands. The absolute differences are bounded
+by \(C b^{-1/2}(|w|^3+|w|^5)e^{-c_0|w|^2}\) for constants
+\(C,c_0>0\). This follows by interpolating the two exponents,
+whose real parts are bounded above by \(-c_0|w|^2\) in this
+neighborhood. The omitted Gaussian tails are exponentially small.
+Integration gives the asserted estimates.
+
+The leading factor is bounded away from zero. Differentiate the
+log probability and expand in \(y\) about \(\mu\). Since
+\(I_t(\mu)=0\), \(I_t'(\mu)=0\), and \(I_t''(\mu)=V_t^{-1}\)
+for spatial derivatives, the result is
+\[
+ \partial_t\log\Pr_t\{\textstyle\sum X_i=by\} =
+ \tfrac12 z^\mathsf{T} V_t^{-1}\dot V_t V_t^{-1}z
+ -\tfrac12\tr(V_t^{-1}\dot V_t)
+ +O\bigl((1+|z|^3)/\sqrt b\bigr),
+\]
+where dots denote parameter derivatives. The cubic error comes from
+\(b\partial_t I_t\), and replacing the determinant derivative at
+\(y\) by its value at \(\mu\) costs \(O(|z|/\sqrt b)\).
+At zero the difference of the two leading expressions is \(U_b\)
+by the whitening calculation in Section~5. At parameter \(v\) it
+differs from \(U_b\) by \(O(v(1+|z|^2))\).
+Integrate from zero to \(t\), where the starting laws agree.
+Under either law the normalized centered counts have uniformly
+bounded sixth moments by Hoeffding's inequality. Outside the
+chosen ball the probability is exponentially small in \(b\).
+There the log mass derivative is \(O(b)\), since it is the
+conditional mean of a sum of bounded site log derivatives,
+and \(U_b=O(b)\) as well. Squaring and integrating gives (5),
+absorbing the finitely many small \(b\) into the constants.
+
+\paragraph{Limiting accuracy.}
+In the local experiment \(B_m t_m^2\) stays bounded, so (5)
+implies \(B_m L=O(1)\) and \(B_m D\to0\) at every diverging
+block length. By (6) the score test has excess error
+\(O(t_m+b_m^{-1/2})\).
+For \(\kappa>0\) its limit is given by the direct moment
+calculation in Proposition~\ref{prop:direct}, which uses only
+the sampling model. If \(\kappa=0\), the one-block symmetrized
+relative entropy is \(\sum_x(p-q)(x)\ell(x)\le L\), so the
+product relative entropy tends to zero and Pinsker's inequality
+gives limiting success one half. This proves the composition
+formula. Strict increase of \(\Phi\) and (1), (3) give the crossover.
 \end{proof}
 
 \section{A direct test on composition counts}
 
-The positive comparison can be
-attained without the growth condition
-in Theorem~\ref{thm:cross}.
-For one block let \(C_i\) be the
-four-coordinate nucleotide counts at
-leaf \(i\). Define
-\[
- U_b=\frac{16}{9b}
-       (C_1\cdot C_2+C_3\cdot C_4-C_1\cdot C_3-C_2\cdot C_4).
- \tag{4}
-\]
-Choose the plus hypothesis if the
-sum of these scores over blocks is
-positive. This uses pair composition
-covariances as in Daskalakis and Roch
-\cite[\S5]{dr} with weights for the
-two quartet splits. To compute the moments,
+To compute the moments of (4),
 identify the three whitened
 contrasts at each site with
 \(2(e_{X_i}-\mathbf 1/4)\) in the
@@ -382,7 +468,7 @@ The score expectation depends only
 on the covariance, which does not
 depend on \(b\). The difference
 of the two covariances is
-\((1-e^{-t})W\); swapping labels
+\((1-e^{-t})W\). Swapping labels
 2 and 3 reverses the score.
 Consequently the two means are
 \(\pm (1-e^{-t}) I_{\rm block}/2\).
@@ -393,8 +479,8 @@ At the star, the variance of (4) is exactly
 \]
 For \(b=1\), the 24 patterns of type
 \(2+2\) contributing to (1) have
-scores of magnitude \(32/9\);
-the 96 patterns of type \(2+1+1\)
+scores of magnitude \(32/9\).
+The 96 patterns of type \(2+1+1\)
 have scores of magnitude \(16/9\).
 These give the one-site score variance
 \(44/27\).
@@ -416,8 +502,8 @@ independent centered site indicators
 after normalization.
 
 \begin{proposition}\label{prop:direct}
-In the setting of Theorem~\ref{thm:cross}
-with \(0<\kappa<\infty\), assume
+For \(t_m=c/\sqrt m\) with \(c>0\) and
+\(B_m/m\to\kappa\in(0,\infty)\), assume
 either \(b_m=b\) is fixed or
 \(b_m\to\infty\).
 The direct composition test (4) has
@@ -439,19 +525,33 @@ the standardized mean tends to
 This yields the formula.
 \end{proof}
 
-As soon as each block grows, the
-achievable crossover is \(171/208\).
-The rate condition of Theorem~\ref{thm:cross}
-is used to guarantee that the optimal
-count test cannot improve that limit.
-For example, \(b_m=m^3\) satisfies
-the condition and makes the total
-raw length of order \(m^4\) when
-\(B_m\) is of order \(m\).
-Depending on \(B_m/m\), either
-experiment then has strictly greater
-limiting accuracy at the same
-evolutionary parameters.
+For example, taking \(b_m=\lceil\log(m+1)\rceil\) and
+\(B_m/m\to\kappa>0\) uses raw length of order \(m\log m\).
+Whether this outperforms \(m\) aligned observations depends
+on which side of \(171/208\) the ratio \(\kappa\) falls.
+For a fixed length \(b\) the score's crossover is instead
+\((171/208)(1+2/(9b))\). This latter comparison is for
+the explicit score.
+
+\paragraph{Optimal testing at a fixed length.}
+For a fixed \(b\), each reported count array \(a\) has a positive
+mass \(P(a)\) at the star. Let \(\Delta(a)\) be the derivative
+contrast at zero of its two probabilities. The finite-alphabet
+likelihood calculation in Theorem~\ref{thm:cross} gives limiting
+optimal accuracy \(\Phi(c\sqrt{\kappa I_b}/2)\), where
+\(I_b=\sum_a \Delta(a)^2/P(a)\). For \(b=2\), group the ordered
+site pairs \(x,y\) by the per-leaf counts \(a\). Sum
+\(p_\star(x)p_\star(y)\) for \(P(a)\) and
+\(D(x)p_\star(y)+p_\star(x)D(y)\) for \(\Delta(a)\), using the
+site contrast in (1). The rational enumeration in
+\texttt{checks/verify.py} gives
+\[
+  1.30109 < I_2 < 1.30110,\qquad
+  0.84248 < I_{\rm site}/I_2 < 0.84249.
+\]
+The direct score has effective information \(6/5\) at this length
+by Proposition~\ref{prop:direct}. Its limiting accuracy is
+strictly smaller for positive \(c,\kappa\).
 
 \begin{theorem}\label{thm:global}
 Fix the two quartet hypotheses at a
@@ -500,12 +600,18 @@ Ranking those methods against
 estimated-alignment likelihood
 on mixed histories remains open.
 
-\paragraph{Credits.}
-Tandy Warnow posed the question.
-The-Anh Vu-Le directed the work.
-OpenAI Codex (GPT-6.2) assisted with
-the manuscript, exact checks,
-and Lean draft.
+\paragraph{Formal scope.}
+Lean verifies the finite site and block moments, the covariance
+contrast constants, monotonicity of the normal distribution
+function, the limiting comparison given the accuracy expressions,
+the product decision bound (6) and its convergence consequence
+under the moment hypotheses. For (2) it proves the product
+error tends to zero whenever the sum of the stated bounds does.
+For Theorem~\ref{thm:global} it proves the final comparison from
+the limiting accuracies. The lattice estimates including (5),
+the covariance interpretation and the probabilistic limit
+arguments are manuscript proofs. The fixed-length information
+bracket is an exact computation outside Lean.
 
 \begin{thebibliography}{9}
 \bibitem{warnow}

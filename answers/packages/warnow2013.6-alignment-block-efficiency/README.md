@@ -1,15 +1,21 @@
 # Aligned sites and matched composition blocks in a Jukes–Cantor quartet
 
-Partial answer to [`warnow2013.6`](../../../questions/warnow2013.6.json). Warnow asks whether a larger genome analyzed without a site alignment can outperform a more accurately analyzed smaller alignment. [Chapter §6.4.1, p. 123](https://doi.org/10.1007/978-1-4471-5298-9_6)
+[Warnow’s question](../../../questions/warnow2013.6.json) asks when more sequence data can offset the loss of alignment information. The [paper](docs/paper.pdf) gives a partial answer for two stationary JC69 quartet hypotheses with known edge parameters. Blocks correspond across taxa, and each reports only per-taxon nucleotide counts.
 
-For two stationary JC69 quartet alternatives near a star, the optimal accuracy crosses at 171 long composition blocks per 208 correctly aligned sites, under the stated block-length condition. A direct count score achieves that limit when block lengths grow at any rate. A single global nucleotide composition profile has a positive limiting error, so one fixed finite alignment can beat arbitrarily long global profiles. The result assumes shared block labels and known substitution parameters. It leaves empirical performance with other summaries, unlabelled blocks, and mixed histories open.
+Near the star, the optimal limiting accuracy crosses at 171 matched blocks per 208 aligned sites for **any block length tending to infinity**. A quadratic score on counts attains this limit. At length two the optimal crossover lies between 0.84248 and 0.84249 blocks per aligned site, and the quadratic score falls short. At fixed separation, a finite alignment can beat every sufficiently long global composition profile. The results leave empirical comparisons with estimated alignments and unknown block boundaries open.
 
-- [Draft paper PDF](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Original formulation and prior work](docs/SOURCES.md)
-- [Draft Lean statements](lean/BlockInformation/Main.lean)
-- [Pinned standalone Palomar package](palomar-alignment-block-information.tar.gz) and [metadata](lean/palomar/BlockInformation/formalization.yaml)
-- [Exact small-instance checks](checks/verify.py), run with `python3 checks/verify.py`
+[TeX](docs/paper.tex) · [Prior work](docs/SOURCES.md) · [Proof map](docs/FORMALIZATION.md) · [Lean targets](lean/palomar/BlockInformation/Challenge.lean) · [Alignment](lean/palomar/BlockInformation/formalization.yaml)
 
-The Lean draft has ten unfinished proofs. It represents the exact site law, block scores, comparison constants, and analytic transfer statements. The uniform local limit theorem, likelihood-ratio limits, and Gaussian covariance representation are manuscript bridges. Lean and Comparator compilation were deferred.
+## Reproduction
 
-The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6.2) assisted with the manuscript, exact checks, and Lean statements.
+From the package directory run
+
+```sh
+sha256sum -c MANIFEST.sha256
+python3 checks/package.py
+python3 checks/verify.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
+```
+
+The [archive](palomar-alignment-block-information.tar.gz) contains the standalone Lean project. The package check compares its members byte for byte with the local source. To replay an extracted build, run `lake build` in the extraction directory and pass that directory to `checks/comparator.py`. The script runs the axiom audit, exports the Challenge and Solution and checks them with Comparator, Lean, NanoDa and verified con-ron. Only the separate Challenge has statement placeholders. The library and Solution may depend on `propext`, `Quot.sound` and `Classical.choice`.

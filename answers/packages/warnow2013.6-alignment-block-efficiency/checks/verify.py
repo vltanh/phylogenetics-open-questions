@@ -72,6 +72,65 @@ def check():
             assert expected == (1 if plus else -1) * F(2, 3) * (1 - q)
 
 
+def check_decision_laws():
+    """Aggregate labelled block counts before comparing the likelihood and score rules."""
+    from decimal import Decimal, localcontext
+
+    star = [site_pattern(x, F(1), True) for x in PATTERNS]
+    plus = [site_pattern(x, F(0), True) for x in PATTERNS]
+    minus = [site_pattern(x, F(0), False) for x in PATTERNS]
+    # Each marginal has a separate integer coordinate for each nucleotide.
+    unit = [tuple(int(x[i] == a) for i in STATES for a in STATES) for x in PATTERNS]
+    for length in (1, 2):
+        grouped = defaultdict(lambda: [F(0)] * 4)
+        for sites in product(range(len(PATTERNS)), repeat=length):
+            key = tuple(map(sum, zip(*(unit[i] for i in sites))))
+            masses = grouped[key]
+            a = b = r = F(1)
+            deriv = F(0)
+            for i in sites:
+                deriv = deriv * star[i] + r * (plus[i] - minus[i])
+                r *= star[i]
+                a *= (star[i] + plus[i])/2
+                b *= (star[i] + minus[i])/2
+            for j, value in enumerate((r, deriv, a, b)):
+                masses[j] += value
+        assert [sum(t) for t in zip(*grouped.values())] == [1, 0, 1, 1]
+        information = slope = variance = F(0)
+        # Internal fidelity 1/2 corresponds to t = log(2).
+        with localcontext() as ctx:
+            ctx.prec = 50
+            def dec(x):
+                return Decimal(x.numerator)/x.denominator
+
+            t = Decimal(2).ln()
+            L = D = regret = Decimal(0)
+            for key, (r, deriv, a, b) in grouped.items():
+                score = F(16, 9*length) * sum(
+                    (key[i]-key[12+i])*(key[4+i]-key[8+i]) for i in STATES)
+                swapped = key[:4] + key[8:12] + key[4:8] + key[12:]
+                assert grouped[swapped] == [r, -deriv, b, a]
+                information += deriv**2/r
+                slope += deriv*score
+                variance += r*score**2
+                ell = dec(a/b).ln()
+                L += dec(a+b)*ell**2
+                D += dec(a+b)*(ell-t*dec(score))**2
+                regret += dec(max(a, b)-(a if score >= 0 else b))/2
+            assert 4*regret**2 <= (2+L)*D
+        assert slope == F(4, 3)
+        assert variance == F(4, 3) + F(8, 27*length)
+        assert slope**2/variance <= information <= length*F(57, 52)
+        if length == 1:
+            assert information == F(57, 52)
+        else:
+            assert F(130109, 100000) < information < F(130110, 100000)
+            assert F(84248, 100000) < F(57, 52)/information < F(84249, 100000)
+            assert slope**2/variance == F(6, 5)
+        print('Count information at block length', length, '=', information)
+
+
 if __name__ == "__main__":
     check()
+    check_decision_laws()
     print("Checked 256 quartet patterns, 65,536 two-site moments, and both information constants.")
