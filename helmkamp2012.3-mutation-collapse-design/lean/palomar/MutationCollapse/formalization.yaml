@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact mutation-collapse risk and optimal site allocation"
+  description: >-
+    Partial progress on catalogue question helmkamp2012.3. An actual integrated
+    latent-uniform matching channel gives finite all-match probabilities, a
+    positive recurrence, inverse-length bounds, and exact independent-locus
+    collapse risks. Diminishing survival ratios give a globally optimal greedy
+    allocation of a fixed site budget across a fixed finite collection of loci.
+    This objective concerns one species pair and does not optimize topology
+    accuracy. All proof sources are source-reviewed but uncompiled.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.OC"]
+  msc2020: ["92D15", "90C27", "60C05"]
+
+sources:
+  - title: "Exact mutation-collapse risk and optimal site allocation for minimum-distance summaries"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Companion draft; all numbered analytic and finite optimization statements have matching source-level Lean targets."
+  - title: "Improvements to a class of distance matrix methods for inferring species trees from gene trees"
+    authors: ["Laura J. Helmkamp", "Ethan M. Jewett", "Noah A. Rosenberg"]
+    id: "doi:10.1089/cmb.2012.0042"
+    type: article
+    location: "Journal of Computational Biology 19 (2012), 632-649"
+    relationship: background
+    note: "Source question and already-known qualitative zero-collapse mechanism."
+    author_endorsement: not-contacted
+  - title: "Consistency and inconsistency of consensus methods for inferring species trees from gene trees in the presence of ancestral population structure"
+    authors: ["Michael DeGiorgio", "Noah A. Rosenberg"]
+    type: article
+    location: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4947426/"
+    relationship: background
+    note: "Section 5.2 demonstrates mutation-induced zero-branch collapse."
+    author_endorsement: not-contacted
+  - title: "The greedy procedure for resource allocation problems: necessary and sufficient conditions for optimality"
+    authors: ["Awi Federgruen", "Henri Groenevelt"]
+    id: "doi:10.1287/opre.34.6.909"
+    type: article
+    location: "Operations Research 34 (1986), 909-918"
+    relationship: background
+    note: "The general marginal-allocation principle is established prior work. The implementation specializes it to the derived event probability."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Theorem 1 exact interval-integral law and recurrence; Proposition 2 monotonicity,
+    convexity and decreasing positive survival gains; Theorem 3 finite kernel bounds;
+    Theorem 4 literal normalized Boolean indicator law and finite risk bounds;
+    Theorem 5 explicit recursive greedy allocation, budget, certificate and global
+    optimum; Corollary 6 balanced homogeneous designs. There are 27 source targets.
+    Compilation, kernel acceptance, Comparator and NanoDa remain pending.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents screened repository history and primary literature,
+        developed the mathematical result and Lean source, implemented an exact
+        rational solver and independent checker, and reviewed model fidelity and
+        pinned Mathlib APIs. No Lean compilation was requested or performed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local workspace"
+      prompting_notes: >-
+        Select untouched theoretical Other summary methods questions, prioritize
+        meaningful results, and prepare one self-contained paper and Palomar package.
+  spend_usd: "not tracked"
+  notes: >-
+    AI-authored research and formalization draft under the maintainer's direction.
+    Source checks and exact finite computations do not establish kernel acceptance.
+
+fidelity:
+  divergences: >-
+    The formal model is the explicit integrated channel b+c U^lambda and the finite
+    independent Boolean outcome law, exactly as defined in the paper. The standard
+    MSC-JC interpretation is explanatory background; a complete multispecies genealogy
+    process is not formalized. Priority-queue runtime, Python refinement and bit
+    complexity are outside the formal claims. No numbered analytic or finite
+    optimization theorem assumes its desired conclusion.
+
+review:
+  status: self-assessed
+  reviewers: ["AI source review; no human reviewer"]
+  notes: >-
+    Independent agent review of mathematical scope, the decreasing-gain exchange proof,
+    integral and combinatorial APIs, and exact source correspondence. The library and
+    Solution have no proof holes or added axioms; Challenge alone has intentional holes.
+    The stated axiom inventory is the intended standard-only policy, not an executed
+    dependency extraction. Scientific priority and human peer review remain outstanding.
+
+alignment:
+  namespace: "MutationCollapseChallenge"
+  statements:
+    - source: "Theorem 1: integrated single-locus law"
+      lean: "MutationCollapseChallenge.exact_zero_law"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Source proof present; uncompiled."
+    - source: "Theorem 1: positive recurrence"
+      lean: "MutationCollapseChallenge.zero_law_recurrence"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Source proof present; uncompiled."
+    - source: "Proposition 2: decreasing survival gains"
+      lean: "MutationCollapseChallenge.gain_antitone"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Derived from the actual integrated channel. Source proof present; uncompiled."
+    - source: "Theorem 3: uniform finite kernel bounds"
+      lean: "MutationCollapseChallenge.uniform_kernel_bounds"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Source proof present; uncompiled."
+    - source: "Theorem 4: actual failure-event probability"
+      lean: "MutationCollapseChallenge.literal_failure_probability"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Finite sum over literal Boolean vectors. Source proof present; uncompiled."
+    - source: "Theorem 4: exposure bounds"
+      lean: "MutationCollapseChallenge.finite_risk_bounds"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Source proof present; uncompiled."
+    - source: "Theorem 5: optimal prospective site allocation"
+      lean: "MutationCollapseChallenge.optimal_site_allocation"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Actual recursive allocation compared with every budget-feasible competitor. Source proof present; uncompiled."
+    - source: "Corollary 6: balanced homogeneous allocation"
+      lean: "MutationCollapseChallenge.balanced_allocation_optimal"
+      module: "MutationCollapse.Solution"
+      status: proved
+      note: "Source proof present; uncompiled."
+
+acknowledgements: "Lean 4 and Mathlib; the cited prior work on coalescent distance summaries and resource allocation."
