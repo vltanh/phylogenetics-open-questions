@@ -8,7 +8,7 @@ development supplies its hypotheses by constructing a balanced cycle cover of
 the literal tree: its product is the square of the Fourier coordinate, and
 every edge of the cover has pair coordinate at least that Fourier coordinate.
 
-The proofs are source-reviewed drafts. No compilation or kernel check is claimed.
+
 -/
 
 open scoped BigOperators
@@ -57,7 +57,7 @@ theorem realizing_cover_stability_one_sided
   have hrpowSq : (u ^ ((s.card : ℝ) / 2)) ^ (2 : ℕ) = u ^ s.card := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hu]
     have hexp : (s.card : ℝ) / 2 * (2 : ℝ) = (s.card : ℝ) := by ring
-    rw [hexp, Real.rpow_natCast]
+    norm_num
   have hroot0 : 0 ≤ Q * u ^ ((s.card : ℝ) / 2) :=
     mul_nonneg hQ (Real.rpow_nonneg hu _)
   have hroot : Q * u ^ ((s.card : ℝ) / 2) ≤ R := by
@@ -69,7 +69,7 @@ theorem realizing_cover_stability_one_sided
   have hbern : 1 - (s.card : ℝ) / 2 * (δ / Q) ≤
       u ^ ((s.card : ℝ) / 2) := by
     simpa only [u, mul_neg, sub_eq_add_neg] using
-      (Real.one_add_mul_self_le_rpow_one_add
+      (one_add_mul_self_le_rpow_one_add
         (s := -(δ / Q)) hbase (p := (s.card : ℝ) / 2) hp)
   have hfinal := mul_le_mul_of_nonneg_left hbern hQ
   have hcancel : Q * (1 - (s.card : ℝ) / 2 * (δ / Q)) =

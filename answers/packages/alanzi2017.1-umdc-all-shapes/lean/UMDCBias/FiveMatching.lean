@@ -169,9 +169,15 @@ theorem five_dominating_root_same_unrooted (k : Fin 105) :
 /-- Matching weight is exactly the sum of the two split frequencies. -/
 theorem five_pair_weight_is_split_sum (w : Fin 15 → ℝ) (i : Fin 15) :
     fivePairWeight w i = ∑ A ∈ fiveCherries i, fiveSplitWeight w A := by
-  fin_cases i <;>
-    norm_num [fivePairWeight, fiveShared, fiveCherries, fiveSplitWeight,
-      Fin.sum_univ_succ] <;> ring
+  simp only [fivePairWeight, fiveSplitWeight]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  unfold fiveShared
+  rw [← Finset.filter_mem_eq_inter, Finset.natCast_card_filter, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro A _
+  by_cases h : A ∈ fiveCherries j <;> simp [h]
 
 
 /-- Every maximum-weight split pair attains the unrestricted UMDC minimum. -/

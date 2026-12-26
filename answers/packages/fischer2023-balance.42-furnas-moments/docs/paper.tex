@@ -7,13 +7,18 @@
 The finite moments of a Furnas rank require rank distributions only up to half the target leaf count. Under Yule sampling the fractional rank approaches one, with mean deficit of order $n^{-1/2}$ and variance of order $(\log n)/n$; we give both leading constants and the scaled deficit distribution. Under uniform sampling of labelled trees the fractional rank instead approaches a continuous singular law of full support. Its mean and variance have convergent series representations.
 \end{abstract}
 \section{Exact finite moments}
-Let $W_n$ count unordered, unlabelled rooted full binary trees with $n$ leaves. Furnas \cite{fu} orders the two daughters first by leaf number and then by their within-size ranks. Tree pairs are ordered lexicographically, smaller daughter first. $R_n$ is the resulting one-based rank in $[1,W_n]$; $X_n=R_n/W_n$. Fischer et al.\ \cite[pp.~249--251]{survey} ask for the mean and variance of $R_n$ under Yule and uniform (PDA) sampling of distinctly labelled trees. The separate equal-topology model has uniform ranks \cite{models}. Yule and PDA put unequal probabilities on these ranks. Results for the Colijn--Plazzotta rank, which interleaves different leaf counts, concern a different order \cite{cp}.
+Let $W_n$ count unordered, unlabelled rooted full binary trees with $n$ leaves. Furnas \cite{fu} orders the two daughters first by leaf number and then by their within-size ranks. Tree pairs are ordered lexicographically, smaller daughter first. $R_n$ is the resulting one-based rank in $[1,W_n]$; $X_n=R_n/W_n$. Fischer et al.\ \cite[pp.~249--251]{survey} ask for the mean and variance of $R_n$ under Yule and uniform (PDA) sampling of distinctly labelled trees. Kersting, Wicke and Fischer give exact histograms at sixteen leaves in Figure~2. Their separate equal-topology model has uniform ranks \cite{models}. Yule and PDA put unequal probabilities on these ranks. Results for the Colijn--Plazzotta rank, which interleaves different leaf counts, concern a different order \cite{cp}.
 
 Let $i\le j=n-i$ be daughter sizes. The block begins after $C_{n,i}=\sum_{k<i}W_kW_{n-k}$ preceding ranks. Its length is $W_i W_j$ for $i<j$ and $W_i(W_i+1)/2$ for $i=j$, giving $W_n$ by summing block lengths starting with $W_1=1$. Let $A,B$ be independent daughter ranks under their respective size laws. By Furnas' rule \cite[Thm.~22.2]{survey}, within an unequal block
 \[
  R_n=C_{n,i}+(A-1)W_j+B.
 \]
 Within an equal block, put $a=\min(A,B),\ b=\max(A,B)$ and $h(a)=C_{n,i}+(a-1)W_i-a(a-1)/2$. Then $R_n=h(a)+b$. In a random orientation the probability of ordered sizes $(i,j)$ is $1/(n-1)$ under Yule, or $\operatorname{Cat}_{i-1}\operatorname{Cat}_{j-1}/\operatorname{Cat}_{n-1}$ under PDA, where $\operatorname{Cat}_k=\binom{2k}{k}/(k+1)$. Denote its product with $2-\mathbf1_{i=j}$ by $s_{n,i}$, the unoriented split probability.
+A plane Yule history is specified by the successive leaves chosen to split.
+At each split every extant leaf is equally likely, so there are $(n-1)!$ equally weighted histories.
+A fixed ordered root split interleaves the $(i-1)$ and $(j-1)$ daughter events, which gives the binomial factor
+$\binom{n-2}{i-1}$. In the PDA model, every ordered shape has $n!$ leaf labellings.
+Every distinctly labelled tree has $2^{n-1}$ orientations. Thus orienting it uniformly yields the uniform ordered-shape law.
 
 \begin{theorem}\label{fin}
 All means and variances through $N$ are obtained using $O(N^2+W_{\max(1,\lfloor N/2\rfloor)})$ exact arithmetic operations and storage of that order. For each $k=1,2$, sum the following conditional $k$th raw moments with weights $s_{n,i}$. For $i<j$ take the $k$th moment of $C_{n,i}-W_j+W_j A+B$ by independence. For $i=j$, with $p_a=\Pr(R_i=a)$, use
@@ -83,10 +88,13 @@ The intercept and multiplier converge to $L_i+\rho^i(k-1)$ and $\rho^i$. The lim
 
 The intervals $[L_i+(k-1)\rho^i,L_i+k\rho^i]$, $1\le k\le W_i$, tile $[0,1)$ up to shared endpoints because $W(\rho)=1$. Every finite nested interval has positive probability and diameters shrink uniformly, giving full support. Each first-choice probability is at most $1/2$ (the masses $q_i$ decrease from $1/2$). A fixed point lies in at most two positive-length intervals at each depth, with any uncovered endpoint representing only a limit of adjacent intervals. Its mass is therefore at most $2^{1-m}$ at depth $m$, proving atomlessness and $s^2>0$. Ignoring the resulting countable endpoint set, a point has a unique sequence of choices. Under Lebesgue measure, these choices are iid with each symbol probability equal to its interval length. Under the PDA limit their probabilities are $q_i\Pr(R_i=k)$. The first symbol $(1,1)$ thus has limiting empirical frequency $\rho$ under Lebesgue and $1/2$ under the PDA law, by the strong law of large numbers. Since $\rho<1/2$, disjoint full-measure frequency sets prove singularity.
 \end{proof}
+\paragraph{Formalization and exact checks.}
+Lean verifies normalization and the root split, the finite moment recurrence using the published one-based rank range in the equal-size block, both block formulas, the unequal-block affine identity, the scaled-deficit threshold calculation, and the first-cylinder probability comparison. The manuscript establishes the asymptotic convergence, moment limits and singularity. Independent enumerations reproduce both finite moment arrays on 46,234 Yule histories and 146,600 labelled PDA trees.
+
 \begin{thebibliography}{9}
 \bibitem{fu} G.~W.~Furnas, \href{https://doi.org/10.1007/BF01890123}{The generation of random, binary unordered trees}, J. Classification (1984).
 \bibitem{survey} M.~Fischer et al., \href{https://doi.org/10.1007/978-3-031-39800-1_22}{Tree Balance Indices, Chapter 22} (2023).
-\bibitem{models} S.~J.~Kersting, K.~Wicke, M.~Fischer, \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11867160/}{Tree balance in phylogenetic models}, Fig.~1 (2025).
+\bibitem{models} S.~J.~Kersting, K.~Wicke, M.~Fischer, \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11867160/}{Tree balance in phylogenetic models}, Fig.~2 (2025).
 \bibitem{bf} N.~Broutin and P.~Flajolet, \href{https://algo.inria.fr/flajolet/Publications/BrFl08.pdf}{The height of random binary unlabelled trees} (2008), pp.~122--123.
 \bibitem{cp} L.~Devroye et al., \href{https://doi.org/10.1007/s11538-025-01538-7}{Tree Height and the Asymptotic Mean of the Colijn--Plazzotta Rank of Unlabeled Binary Rooted Trees} (2025).
 \end{thebibliography}\end{document}

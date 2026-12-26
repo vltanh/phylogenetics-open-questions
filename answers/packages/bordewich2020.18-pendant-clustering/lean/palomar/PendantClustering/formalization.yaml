@@ -1,8 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Certifying global–local agreement forests after a matched edge cut
-  description: Exact simultaneous cluster capacities, implicit optimum conflict packing
-    and protected-marker pendant local search.
+  description: Triplet-hull packing and cover, lower bounds and matched-cut capacity exclusion, the one-label
+    exposure criterion, independent protected local minima, acyclic grafting from agreeing backbones, and the
+    nine-leaf comb optimum.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -19,7 +21,7 @@ sources:
 - title: Certifying global–local agreement forests after a matched edge cut
   type: original-proof
   relationship: other
-  location: ../../../docs/paper.pdf
+  location: docs/paper.pdf
 - title: Global-Local Clustering, Section 3.15
   type: article
   relationship: background
@@ -38,76 +40,68 @@ sources:
   id: doi:10.1016/0020-0190(93)90181-8
 related_formalizations: []
 status:
-  scope: Uncompiled hierarchy, restriction, intersection of subtrees, agreement, local
-    budget and matched-clade capacity statements.
-  sorry_count: 10
+  scope: Triplet-hull packing and cover, lower bounds and matched-cut capacity exclusion, the one-label exposure
+    criterion, independent protected local minima, acyclic grafting from agreeing backbones, and the nine-leaf
+    comb optimum.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local workspace
-  spend_usd: not tracked
 fidelity:
-  divergences: The library states the structural results in terms of clade hierarchies,
-    counting a packing and a transversal equivalently to maximum packing duality.
-    The runtime, traceback algorithm and benchmarks are in TeX and Python. All ten
-    theorem proofs remain unfinished.
+  divergences: Lean verifies the packing duality, the local cut count and acyclicity from agreed backbones.
+    The manuscript proves the quotient assembly, both simultaneous sensitivity formulas, the implicit postorder
+    implementation and the arbitrary-size comb construction.
 review:
-  status: not-reviewed
-  notes: Machine-assisted mathematical review, independent exhaustive cut, capacity
-    and packing checks, PACE benchmarks and static source inspection. Lean compilation
-    and kernel checking deferred.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted ten scoped targets, including five original logical statements.
 alignment:
   namespace: PendantClusteringChallenge
   statements:
-  - source: Theorem 1, gluing local pendant solutions
-    lean: PendantClusteringChallenge.graft
+  - lean: PendantClusteringChallenge.exposure_witness
+    source: Theorem 2, clade exposure by a unique additional taxon
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 1, fixed global choices admit additive local optima
-    lean: PendantClusteringChallenge.independent_minima
+    status: proved
+  - lean: PendantClusteringChallenge.cut_hits_hull
+    source: Theorem 3, every agreement edge set hits each conflicting hull
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 3, optimal conflict packing and equal vertex transversal
-    lean: PendantClusteringChallenge.packing_duality
+    status: proved
+  - lean: PendantClusteringChallenge.packing_le_hits
+    source: Theorem 3, packing size bounded by every hitting set
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 3, unrestricted agreement-forest cut lower bound
-    lean: PendantClusteringChallenge.packing_bound
+    status: proved
+  - lean: PendantClusteringChallenge.packing_bound
+    source: Theorem 3, packing size bounded by every agreement cut set
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 2, least containing clade recognizes a one-label exposure
-    lean: PendantClusteringChallenge.exposure_witness
+    status: proved
+  - lean: PendantClusteringChallenge.capacity_exclusion
+    source: Section 3, exclusion above matched-cut capacity
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 2, exact one-label common-cluster count
-    lean: PendantClusteringChallenge.deletion_sensitivity
+    status: proved
+  - lean: PendantClusteringChallenge.packing_duality
+    source: Theorem 3, equal packing and hitting cardinalities
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 2, exact two-component count for a matched edge
-    lean: PendantClusteringChallenge.matched_sensitivity
+    status: proved
+  - lean: PendantClusteringChallenge.independent_minima
+    source: Theorem 1, independent minima of local pendant cuts
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 1, acyclic gluing across a matched edge
-    lean: PendantClusteringChallenge.matched_graft
+    status: proved
+  - lean: PendantClusteringChallenge.matched_graft_of_backbones
+    source: Theorem 1, acyclic agreement from two identical restricted backbones
     module: PendantClustering.Solution
-    status: draft
-  - source: Corollary to Theorem 3, arbitrary local-cut capacity obstruction
-    lean: PendantClusteringChallenge.capacity_exclusion
+    status: proved
+  - lean: PendantClusteringChallenge.comb_two_packing
+    source: Theorem 4, literal nine-leaf comb packing
     module: PendantClustering.Solution
-    status: draft
-  - source: Theorem 4, unbounded optimum for a one-global one-local family
-    lean: PendantClusteringChallenge.comb_optimum
+    status: proved
+  - lean: PendantClusteringChallenge.comb_two_optimum
+    source: Theorem 4, exact nine-leaf comb optimum and acyclic witness
     module: PendantClustering.Solution
-    status: draft
+    status: proved

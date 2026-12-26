@@ -1,0 +1,11 @@
+import ToleranceParsimony.Solution
+
+#print axioms ToleranceParsimony.attachment_cost
+#print axioms ToleranceParsimony.joined_attachment_min
+#print axioms ToleranceParsimony.modal_join_gain
+#print axioms ToleranceParsimony.minimax_reaches
+#print axioms ToleranceParsimony.rewarding_sides_nested
+#print axioms ToleranceParsimony.crossing_contains_side
+#print axioms ToleranceParsimony.example_optimum_score
+#print axioms ToleranceParsimony.example_absolute_threshold
+#print axioms ToleranceParsimony.example_relative_threshold

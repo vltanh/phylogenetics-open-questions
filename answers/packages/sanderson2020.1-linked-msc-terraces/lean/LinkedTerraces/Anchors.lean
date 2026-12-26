@@ -8,10 +8,14 @@ namespace LinkedTerraces
 variable {R E F : Type*} [Fintype R] [Fintype E] [Fintype F]
 
 theorem mem_row_support (A : Matrix R E ℝ) (i : R) (e : E) :
-    e ∈ rowSupport A i ↔ A i e = 1 := by classical; simp [rowSupport]
+    e ∈ rowSupport A i ↔ A i e = 1 := by
+  classical
+  simp [rowSupport]
 
 theorem mem_column_support (A : Matrix R E ℝ) (e : E) (i : R) :
-    i ∈ columnSupport A e ↔ A i e = 1 := by classical; simp [columnSupport]
+    i ∈ columnSupport A e ↔ A i e = 1 := by
+  classical
+  simp [columnSupport]
 
 theorem mem_principal_upper (A : Matrix R E ℝ) (i j : R) :
     j ∈ principalUpper A i ↔ rowSupport A i ⊆ rowSupport A j := by
@@ -145,8 +149,10 @@ theorem row_subset_coordinates {A : Matrix R E ℝ} (hA : Binary A)
     {i j : R} (hij : rowSupport A i ⊆ rowSupport A j)
     {x : E → ℝ} (hx : Nonnegative x) : A.mulVec x i ≤ A.mulVec x j := by
   classical
+  unfold Matrix.mulVec dotProduct
   apply Finset.sum_le_sum
   intro e he
+  change A i e * x e ≤ A j e * x e
   rcases hA i e with hi | hi
   · rw [hi, zero_mul]
     exact mul_nonneg (binary_nonnegative hA j e) (hx e)
@@ -163,8 +169,10 @@ theorem row_strict_coordinates {A : Matrix R E ℝ} (hA : Binary A)
     have hj : A j e = 1 := (mem_row_support A j e).1 hej
     have hi : A i e = 0 := (hA i e).resolve_right (fun hi => hei ((mem_row_support A i e).2 hi))
     simpa only [hi, hj, zero_mul, one_mul] using hx e
+  unfold Matrix.mulVec dotProduct
   apply Finset.sum_lt_sum
   · intro f hf
+    change A i f * x f ≤ A j f * x f
     rcases hA i f with hi | hi
     · rw [hi, zero_mul]
       exact mul_nonneg (binary_nonnegative hA j f) (hx f).le

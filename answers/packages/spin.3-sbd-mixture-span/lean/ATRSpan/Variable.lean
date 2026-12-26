@@ -57,7 +57,7 @@ theorem diagonal_pair_symmetric (q : κ → ℝ) :
     PairSymmetric (SBDSpan.diagonal (ι := ι) q) := by
   have hd (c : κ) : SBDSpan.diagonalPoint (ι := ι) c ∈ pairSubmodule := by
     intro i j a b
-    rw [pairMarginal_diagonalPoint, pairMarginal_diagonalPoint, and_comm]
+    simp only [pairMarginal_diagonalPoint, and_comm]
   change (∑ c, q c • SBDSpan.diagonalPoint (ι := ι) c) ∈ pairSubmodule
   exact Submodule.sum_mem _ fun c _ => Submodule.smul_mem _ _ (hd c)
 

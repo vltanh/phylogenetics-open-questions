@@ -1,0 +1,7 @@
+import PhylogeneticNumber.Solution
+
+#print axioms PhylogeneticNumber.componentSum
+#print axioms PhylogeneticNumber.binaryLengthBound
+#print axioms PhylogeneticNumber.saturatedProjection
+#print axioms PhylogeneticNumber.distinctWitnessesBound
+#print axioms PhylogeneticNumber.markerWitnessObstruction

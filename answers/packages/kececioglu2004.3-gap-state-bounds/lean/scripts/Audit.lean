@@ -56,6 +56,7 @@ import GapShapes.Assembly
 #print axioms GapShapes.binomial_bound_exp
 #print axioms GapShapes.dyadic_tail_certificate
 #print axioms GapShapes.window_moment_exp
+#print axioms GapShapes.sum_remove_one
 #print axioms GapShapes.FiniteLaw.exclude_eventMass
 #print axioms GapShapes.FiniteLaw.iid_eventMass
 #print axioms GapShapes.FiniteLaw.iid_restricted_eventMass

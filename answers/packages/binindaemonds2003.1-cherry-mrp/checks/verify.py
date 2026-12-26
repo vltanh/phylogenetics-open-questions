@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exhaustive phylogenetic verification; no Lean compilation.
+"""Independent exhaustive phylogenetic verification.
 
 Trees are enumerated by recursive set partitions, and every character is scored
 by minimum ancestral-state assignment. The checker does not use the 1/2 score
@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 import random
 import re
-import time
 
 from solve import MatchingOracle, parse_profile, solve_data
 
@@ -75,6 +74,7 @@ def fitch(t, ones):
 def parse_newick(s, names):
     """Separate parser checks the implementation's delivered tree strings."""
     toks = re.findall(r"'(?:''|[^'])*'|[(),;]", s)
+    assert "".join(toks) == s
     idx = 0
     def visit():
         nonlocal idx
@@ -103,7 +103,6 @@ def data_from_weights(n, edges, weights, query_sets):
 
 
 def run():
-    started = time.monotonic()
     rng = random.Random(3092026)
     report = {"tree_counts": {}, "literal_pair_scores": 0, "weighted_profiles": 0,
               "clade_queries": 0, "binary_consensus_profiles": 0,
@@ -147,11 +146,22 @@ def run():
             forced_binary = {C for C in forced_binary if 2 <= len(C) < n}
             delivered_forced = {frozenset(names.index(x) for x in pair) for pair in result["forced_cherries"]}
             assert forced == forced_binary == delivered_forced
+            def check_binary(text, expected_score):
+                tree = parse_newick(text, names)
+                assert binary(tree) and descendants(tree) == frozenset(range(n))
+                assert text.count(",") == n - 1
+                assert sum(w*fitch(tree, e) for w,e in zip(weights, edges)) == expected_score
+                report["delivered_tree_checks"] += 1
+                return clusters(tree)
+
+            consensus = parse_newick(result["strict_consensus"], names)
+            assert clusters(consensus) == forced | {frozenset(range(n))} | {frozenset([i]) for i in range(n)}
+            check_binary(result["binary_optimal_tree"], optimum)
             delivered = parse_newick(result["optimal_tree"], names)
             assert descendants(delivered) == frozenset(range(n))
             assert sum((w * fitch(delivered, e) for e, w in zip(edges, weights)), Fraction(0)) == optimum
             report["delivered_tree_checks"] += 1
-            for C, query in zip(query_sets, result["queries"]):
+            for C, query in zip(query_sets, result["queries"], strict=True):
                 constrained = min(values[i] for i in with_ids[C])
                 assert min(values[i] for i in binary_with[C]) == constrained
                 assert Fraction(query["minimum_score_with_clade"]) == constrained
@@ -163,12 +173,13 @@ def run():
                 assert sum((w * fitch(witness, e) for e, w in zip(edges, weights)), Fraction(0)) == constrained
                 report["clade_queries"] += 1
                 report["delivered_tree_checks"] += 1
-                if len(C) == 2:
-                    excluding = min(v for H, v in zip(clades, values) if C not in H)
-                    binary_excluding = min(values[i] for i in binary_ids if C not in clades[i])
-                    assert excluding == binary_excluding == Fraction(query["minimum_score_without_clade"])
-                    assert Fraction(query["exclusion_penalty"]) == excluding - optimum
-                    report["exclusion_queries"] += 1
+                assert C in check_binary(query["binary_tree_with_clade"], constrained)
+                excluding = min(v for H, v in zip(clades, values) if C not in H)
+                binary_excluding = min(values[i] for i in binary_ids if C not in clades[i])
+                assert excluding == binary_excluding == Fraction(query["minimum_score_without_clade"])
+                assert Fraction(query["exclusion_penalty"]) == excluding - optimum
+                assert C not in check_binary(query["binary_tree_without_clade"], excluding)
+                report["exclusion_queries"] += 1
             report["weighted_profiles"] += 1
             report["binary_consensus_profiles"] += 1
             count += 1
@@ -186,8 +197,11 @@ def run():
                         for s in example["sources"] for e in s["cherries"]), Fraction(0))
         compressed = sum((w * fitch(t, e) for e, w in aggregate.items()), Fraction(0))
         assert expanded == compressed
-    report["source_column_aggregation_checks"] = 236
+    report["source_column_aggregation_checks"] = len(all_trees(tuple(range(len(names)))))
     invalid = [
+        {"taxa": ["a", "b", "c"], "sources": [{"weight": True, "cherries": [["a", "b"]]}]},
+        {"taxa": ["a", "b", "c"], "sources": [{"cherries": ["ab"]}]},
+        {"taxa": ["a", "b", "c"], "queries": ["ab"]},
         {"taxa": ["a", "b", "c"], "sources": [{"weight": -1, "cherries": [["a", "b"]]}]},
         {"taxa": ["a", "b", "c"], "sources": [{"cherries": [["a", "b"], ["a", "c"]]}]},
         {"taxa": ["a", "b", "c"], "sources": [{"weight": 0.1, "cherries": [["a", "b"]]}]},
@@ -200,8 +214,7 @@ def run():
         else:
             raise AssertionError("Invalid profile accepted")
     report["input_rejection_checks"] = len(invalid)
-    report["verification"] = "Exact Python checks passed; Lean not compiled"
-    report["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    report["verification"] = "Exact Python checks passed"
     return report
 
 

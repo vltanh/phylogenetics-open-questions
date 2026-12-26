@@ -1,6 +1,7 @@
 import Mathlib
 
 open scoped BigOperators
+open Classical
 
 namespace PsarWeightsChallenge
 noncomputable section
@@ -151,7 +152,7 @@ theorem independent_inclusion {D Ω : Type*} [Fintype D] [Fintype Ω]
   have hmiss : (∑ s : D → Ω, if hit s x then 0 else drawMass q s) =
       ∏ d, (1 - q d x) := by
     simp_rw [hpoint]
-    rw [← Fintype.prod_sum]
+    rw [← Fintype.prod_sum (κ := fun _ : D => Ω) (fun d y => if y = x then 0 else q d y)]
     apply Finset.prod_congr rfl
     intro d hd
     exact removed_atom_sum (q d) x (hq d)

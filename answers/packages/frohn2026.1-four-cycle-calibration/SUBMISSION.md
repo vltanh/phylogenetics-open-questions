@@ -1,19 +1,19 @@
 # Palomar verification handoff
 
-Prepared for verification/submission; **not submitted or accepted**. Overall catalogue result: **Partial**. The local population classification, calibrated certificates, pairwise obstruction and full-CFN-law ambiguity family are **Claimed** mathematical results with source-reviewed uncompiled Lean drafts.
+**Partial answer to `frohn2026.1`.** The package covers the local population classification, calibrated certificates, pairwise obstruction and positive full-CFN-law ambiguity family. External submission is separate from local verification.
 
 - Lean project: `frohn2026.1-four-cycle-calibration/lean`
 - Challenge: `palomar/FourCycleCalibration/Challenge.lean`
 - Solution: `palomar/FourCycleCalibration/Solution.lean`
 - Comparator: `palomar/FourCycleCalibration/comparator.json`
 - Metadata: `palomar/FourCycleCalibration/formalization.yaml`
-- Targets: all **99 public theorem declarations**.
+- The comparator configuration lists the paper targets. The generator tracks the supporting lemmas separately.
 - Lean: `leanprover/lean4:v4.37.0-rc1`
 - Mathlib: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
 
-Challenge imports only `FullCollisionDefs`, whose pure dependency chain is `TriangleDefs → ParityDefs → DNADefs → Defs`. No result proofs are imported. Solution shares those definitions, imports Main, and supplies the exact corresponding library result. The generator checks unique names, complete public coverage and exact copied headers, stopping at the first proof delimiter even for inline proofs.
+The Challenge imports `FullCollisionDefs`. Its dependency chain runs through `TriangleDefs`, `ParityDefs`, `DNADefs` and `Defs` and contains only definitions. The Solution imports `Main` and applies the matching library theorems. The source checks compare target names, statement signatures and metadata coverage.
 
-Before external submission:
+## Local checks
 
 ```sh
 python checks/verify.py
@@ -30,8 +30,8 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/FourCycleCalibration/comparator.json
 ```
 
-Use the standard Comparator sandbox. Only `propext`, `Classical.choice` and `Quot.sound` are permitted. Runtime axiom inspection remains pending. Intentional Challenge holes are separate from complete proof-library/Solution drafts.
+The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Only the Challenge contains target placeholders.
 
 The statistical target is explicitly conditional on six or seven Hoeffding tail bounds. Generic graph transport and the external concentration theorem are not formalized. The local CFN laws, pairwise collision, fourth-moment identities, deterministic certificates, DNA kernel/distance identities, exact star criterion, full-CFN collision family, finite alignment likelihood equality and finite common-law risk lower bound are explicit. Graph profile identification uses the transparent displayed-tree reductions documented in the paper; a general graph model is not formalized.
 
-The rendered and visually reviewed 13-page PDF is included in `submission.zip`, together with the final source files and file-level `manifest.json`. `submission.sha256` records the archive hash. Recreate the deterministic archive with `python checks/package.py`. Static source checks and archive hashes do not establish kernel acceptance.
+The archive `submission.zip` includes the manuscript, PDF, source files and `manifest.json`. The archive hash appears in `submission.sha256`. Run `python checks/package.py` to reproduce the archive.

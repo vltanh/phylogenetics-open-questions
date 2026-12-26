@@ -20,7 +20,9 @@ lemma lineages_of_subset {t : Tree α} {C : Finset α} (h : t.taxa ⊆ C) :
   | leaf a =>
       have ha : a ∈ C := h (by simp [taxa])
       simp [lineages, ha]
-  | node l r => simpa only [taxa, lineages, if_pos h] using (rfl : (1:ℕ) = 1)
+  | node l r =>
+      change l.taxa ∪ r.taxa ⊆ C at h
+      rw [lineages, if_pos h]
 
 lemma lineages_le_tips (C : Finset α) (t : Tree α) : lineages C t ≤ t.tips := by
   induction t with
@@ -47,7 +49,8 @@ lemma lineages_zero_of_disjoint {t : Tree α} {C : Finset α}
       have hl := (Finset.disjoint_union_left.mp h).1
       have hr := (Finset.disjoint_union_left.mp h).2
       have hn := not_subset_of_disjoint h
-      simp only [lineages, if_neg hn, il hl, ir hr, add_zero]
+      change ¬l.taxa ∪ r.taxa ⊆ C at hn
+      rw [lineages, if_neg hn, il hl, ir hr, add_zero]
 
 lemma lineages_node_le (C : Finset α) (l r : Tree α) :
     lineages C (.node l r) ≤ lineages C l + lineages C r := by
@@ -68,6 +71,11 @@ lemma lineages_node_comm (C : Finset α) (l r : Tree α) :
     lineages C (.node l r) = lineages C (.node r l) := by
   simp [lineages, Finset.union_comm, Nat.add_comm]
 
+private theorem lineages_at_split (C : Finset α) (l r : Tree α)
+    (h : ¬l.taxa ∪ r.taxa ⊆ C) :
+    lineages C (.node l r) = lineages C l + lineages C r := by
+  rw [lineages, if_neg h]
+
 /-- The elementary rotation is a comparison of actual maximal-clade counts. -/
 theorem root_rotation_nondecreasing (C : Finset α) (a b out : Tree α)
     (hout : ¬out.taxa ⊆ C) :
@@ -79,9 +87,9 @@ theorem root_rotation_nondecreasing (C : Finset α) (a b out : Tree α)
     hout (Finset.subset_union_right.trans h)
   have h₃ : ¬a.taxa ∪ (b.taxa ∪ out.taxa) ⊆ C := fun h =>
     h₂ (Finset.subset_union_right.trans h)
-  simp only [lineages, taxa, if_neg h₁, if_neg h₂, if_neg h₃]
+  rw [lineages_at_split C (.node a b) out h₁, lineages_at_split C a (.node b out) h₃,
+    lineages_at_split C b out h₂]
   have h := lineages_node_le C a b
-  simp only [lineages] at h
   omega
 
 lemma self_mem_placements (t out : Tree α) : .node t out ∈ placements t out := by

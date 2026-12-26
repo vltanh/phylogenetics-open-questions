@@ -8,7 +8,7 @@ namespace AnchorConsistency
 /-- A matched one-letter pair and an unmatched one-letter pair are both valid
 monotone matching states. The unmatched state represents a gap-only path. -/
 def oneLetterMatching (matched : Bool) : PairAlignment 1 1 where
-  matches := if matched then {(0,0)} else ∅
+  matchedPairs := if matched then {(0,0)} else ∅
   row_unique := by intro i j j' h h'; exact Subsingleton.elim _ _
   col_unique := by intro i i' j h h'; exact Subsingleton.elim _ _
   increasing := by

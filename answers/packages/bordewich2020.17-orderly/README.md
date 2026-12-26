@@ -1,25 +1,39 @@
-# Orderly split bases through eleven taxa
+# Orderly split bases are exactly the circular bases
 
-**Partial · bordewich2020.17.** The journal version of Moulton and Spillner's open question asks whether orderliness characterizes maximum circular split systems among all cut-metric bases for every n ≥ 5. Their Proposition 2 treats five taxa and their Theorem 3 treats maximum flat systems. Their discussion identifies a four-taxon exception. [Dagstuhl Problem 4, p. 140](https://doi.org/10.4230/DagRep.9.10.134) · [Order Distances and Split Systems](https://doi.org/10.1007/s11083-021-09579-y)
+[Theorem 1](docs/paper.pdf) answers [Moulton’s Problem 4](../../../questions/bordewich2020.17.json). A maximum linearly independent split system is orderly exactly when it is circular, for every finite taxon set. With at least five taxa, the pairwise closedness condition is equivalent as well. In any orderly independent system a crossing triple requires equally sized blocks and excludes every corner split. Walsh characters give noncircular examples below full rank.
 
-The manuscript proves the unrestricted-size-of-basis characterization for six through eleven taxa by independently checked propositional refutations. At every size, a noncircular orderly independent system must include all three pairings of four fixed nonempty blocks, and the smallest and largest block sizes have product at most the other two sizes' product. Orderliness of a listed system belongs to coNP, with an explicit integral witness bound for failure that retains ties. The nonconstant Walsh character cuts furnish orderly noncircular independent systems of unbounded size below maximum rank. The conjecture remains unresolved for arbitrary bases on twelve or more taxa.
+The order distance [defined by Moulton and Spillner](https://doi.org/10.1007/s11083-021-09579-y) assigns one disagreement to a strict comparison versus a tie. Section 3 gives the four-taxon calculation for the remark following Proposition 2 ([Proposition 9 in the preprint](https://arxiv.org/pdf/1910.10119#page=15)). On taxa A, B, C, D, omitting the singleton A gives a closed noncircular basis. Give AB weight 3, give AC, BC and D weight 1 each and give the remaining splits weight zero. The order distance has coefficient $-1$ on C in that basis.
 
-[TeX](docs/paper.tex) · [Four-page PDF](docs/paper.pdf) · [Lean definitions](lean/OrderlySplits/Defs.lean) · [Lean targets](lean/OrderlySplits/Results.lean) · [Palomar metadata](lean/palomar/OrderlySplits/formalization.yaml)
+## Reading the proof
 
-## Reproducing the finite proof
+* [Results](lean/OrderlySplits/Results.lean) proves `full_classification` for any finite taxon type. [Defs](lean/OrderlySplits/Defs.lean) fixes the cut cone, the strict comparison sets and closedness.
+* [Closure](lean/OrderlySplits/Closure.lean) compares contributions of the corners. [Probe](lean/OrderlySplits/Probe.lean) and [Balanced](lean/OrderlySplits/Balanced.lean) handle the weighting with ties. [Triples](lean/OrderlySplits/Triples.lean) treats systems of arbitrary rank by recursive ordering.
+* [Span](lean/OrderlySplits/Span.lean) and [Pair](lean/OrderlySplits/Pair.lean) force a two-taxon side. [Tips](lean/OrderlySplits/Tips.lean) excludes exchanges. [Nested](lean/OrderlySplits/Nested.lean) and [Order](lean/OrderlySplits/Order.lean) construct the order. [Classify](lean/OrderlySplits/Classify.lean) proves the converse and the recognition test.
+* [Witness](lean/OrderlySplits/Witness.lean) preserves the comparison pattern with integral weights. [Walsh](lean/OrderlySplits/Walsh.lean) gives the independent examples. [Restriction](lean/OrderlySplits/Restriction.lean) bounds the number of split types on an arbitrary subset.
 
-We ran Python-SAT 1.9.dev25 with its Glucose 4 backend and DRAT-trim at commit `2e3b2dc0ecf938addbd779d42877b6ed69d9a985`. For each n from 5 through 11 the generator emits the necessary-condition CNF, obtains the solver's proof and calls the independent checker with its RUP-only flag. The maximum proof is about 681 MiB in ASCII. The package stores the generator and digests. [Certificate checksums](checks/certificates.tsv) · [Checker source](https://github.com/marijnheule/drat-trim/tree/2e3b2dc0ecf938addbd779d42877b6ed69d9a985)
+The [TeX source](docs/paper.tex) and [alignment table](lean/palomar/OrderlySplits/formalization.yaml) identify the statements. Lean proves the all-size equivalence, the closedness test for at least five taxa, the crossing-triple criterion, the restriction rank bound, the integral witness bound and the Walsh examples. The paper gives the complexity consequences. Finite SAT refutations and direct enumeration serve as separate checks.
 
-With the Python dependency installed and a compiled DRAT-trim executable, run the following from this directory, substituting the executable's actual path.
+## Local verification
 
-```bash
-for n in 5 6 7 8 9 10 11
-do
-  python checks/certify.py "$n" --work "$HOME/.local/state/agent-scratch/orderly-replay" --checker /path/to/drat-trim || exit 1
-done
-python checks/verify.py
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The [comparison configuration](lean/palomar/OrderlySplits/comparator.json) lists the targets. From the package directory, run the following with Python, Python-SAT and the pinned Lean toolchain.
+
+```sh
+python3 -B checks/verify.py
+cd lean
+python3 -B scripts/sync_challenge_defs.py --check
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-The CNFs ranged from 568 to 2,317,306 clauses, and each received a verified refutation. The separate direct check enumerated all 3,003 five-taxon systems of basis cardinality, tested 3,584 cardinality-counter assignments and reconstructed 99 character-weight order distances by Fourier inversion. The PDF built, and metadata, schema, static source-layout and shared-definition synchronization checks passed.
+## Finite checks
 
-All ten draft Lean implementation proofs are marked `sorry`. The external refutations have not been imported into Lean. Lean compilation, kernel audit, Comparator, registry submission and human peer review are pending.
+[Direct enumeration](checks/verify.py) tests the quartet coefficient and the five-taxon classification. [The SAT generator](checks/certify.py) emits the constraints in Section 10 and replays a Glucose proof using DRAT-trim with reverse unit propagation only. The [recorded digests](checks/certificates.tsv) use Python-SAT 1.9.dev25, Glucose 4 and [DRAT-trim at the pinned revision](https://github.com/marijnheule/drat-trim/tree/2e3b2dc0ecf938addbd779d42877b6ed69d9a985). For optional replay, start in the package directory with DRAT-trim on the search path and use a fresh directory on disk.
+
+```sh
+mkdir -p "$HOME/.local/state/agent-scratch"
+out=$(mktemp -d -p "$HOME/.local/state/agent-scratch" orderly.XXXXXXXX)
+for n in 5 6 7 8 9 10 11
+do
+  python3 -B checks/certify.py "$n" --work "$out" --checker "$(command -v drat-trim)" || exit 1
+done
+```

@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Sharp sequence-length separation for JC quartets with no common mechanism}
+\author{The-Anh Vu-Le\\\small Research directed by the maintainer, with analysis and drafting by OpenAI Codex}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a Jukes--Cantor quartet, constrain every edge fidelity to
+\([\rho,1-\delta]\) in both models. The minimax number of sites
+for error at most \(\epsilon\) is of order
+\(\rho^{-4}\delta^{-2}\log(1/\epsilon)\) under a common mechanism and
+\(\rho^{-8}\delta^{-2}\log(1/\epsilon)\) under no common mechanism.
+The orders hold uniformly for \(0<\rho\le1/8\),
+\(0<\delta\le1/4\), and \(0<\epsilon\le1/4\).
+For the heterogeneous lower bound we put a four-component prior on
+site parameters under each of two competing topologies. The resulting
+laws agree on every proper subset of the leaves and differ only in
+fourth-order Fourier coordinates. The prior gives a lower bound for
+fixed site-specific parameter assignments.
+\end{abstract}
+
+\section{Model and prior work}
+Steel~\cite{steel}, p.~103, asks whether independent Jukes--Cantor
+sites with no common mechanism (NCM) can require more sites than
+common-mechanism (CM) sites under comparable branch length bounds.
+His Definition~1 permits a different fixed parameter at every site
+in a given compact set, with the same topology at all sites.
+We use that model on an unknown resolved quartet with four named
+leaves and the same closed interval on all five edges in both models.
+
+An edge of length \(\ell\) in expected substitutions per site has
+fidelity \(x=e^{-4\ell/3}\) and transition probability
+\[
+ K_x(c,d)=(1-x)/4+x\mathbf 1_{\{c=d\}}.
+\]
+The root law is uniform. All fidelities are in \([\rho,1-\delta]\),
+or equivalently all lengths are in
+\([-\tfrac34\log(1-\delta),-\tfrac34\log\rho]\). Sites are independent.
+Under CM they have a common fixed edge vector. Under NCM each site
+has its own fixed edge vector in the same box. For \(M\) equal to
+CM or NCM, write \(L_M\) for the least integer number of sites
+for which some estimator returns the true topology with probability
+at least \(1-\epsilon\) uniformly over model \(M\), allowing randomization.
+
+Steel's Theorem~1(ii) and its proof on pp.~107--108 give NCM
+consistency using JC linear invariants of Steel and Fu~\cite{sf}.
+The quartet margin in that proof is proportional to
+\((\prod_i x_i)(1-w^2)\), where \(x_i\) are the four pendant
+fidelities and \(w\) is the internal fidelity. Concentration at that
+margin already yields the order of our NCM upper bound.
+\v{S}tefankovi\v{c} and Vigoda~\cite{sv}, Theorems~4--5 and Lemma~13,
+establish identifiability for same-topology JC mixtures by a linear
+test. Casanellas and Steel~\cite{cs}, Proposition~7 and Example~8,
+extend the linear invariants to equal-input models with fixed
+stationary law. The new lower bound controls how small the full
+distributional separation can become within the common box.
+Fischer and Steel~\cite{fs} study CM sample bounds for a deep quartet
+under the two-state symmetric process. We compare CM and NCM under
+the same four-state process.
+
+\begin{theorem}\label{thm:main}
+There are absolute positive constants \(c,C\) such that for all
+\(0<\rho\le1/8,\ 0<\delta\le1/4,\ 0<\epsilon\le1/4\),
+\begin{align*}
+ c\,\rho^{-4}\delta^{-2}\log(1/\epsilon)
+ &\le L_{\rm CM}\le C\,\rho^{-4}\delta^{-2}\log(1/\epsilon),\\
+ c\,\rho^{-8}\delta^{-2}\log(1/\epsilon)
+ &\le L_{\rm NCM}\le C\,\rho^{-8}\delta^{-2}\log(1/\epsilon).
+\end{align*}
+Thus \(L_{\rm NCM}/L_{\rm CM}\) is of order \(\rho^{-4}\).
+Both upper bounds use scans linear in the number of quartet sites.
+\end{theorem}
+
+\section{Reconstruction bounds}
+Represent states by \(G=\mathbb F_2^2\) and write
+\(\chi_a(x)=(-1)^{a\cdot x}\) for \(a,x\in G\).
+For a split \(T=ij|kl\) and tags \(a=(a_1,\dots,a_4)\), the JC
+Fourier moment is
+\begin{equation}\label{eq:fourier}
+ \widehat p_T(a)=\mathbf 1_{\{\sum_i a_i=0\}}\,
+ \left(\prod_{r:a_r\ne0}x_r\right)
+ w^{\mathbf 1_{\{a_i+a_j\ne0\}}}.
+\end{equation}
+Indeed, start at a uniform root state and add independent
+edge increments along the root-to-leaf paths. An increment of
+fidelity \(x\) has character expectation \(1\) at zero and \(x\)
+elsewhere. The root kills nonzero total tags. Each edge then
+contributes the tag summed over its descendant side, giving
+\eqref{eq:fourier}. When the total tag is zero, either side of
+the split gives the same internal factor.
+
+\paragraph{NCM estimator.}
+Fix distinct nonzero \(a,b\in G\). For each candidate \(R=ij|kl\),
+average \(\chi_a(X_i)\chi_a(X_j)\chi_b(X_k)\chi_b(X_l)\) over the
+sites and choose the largest average. Fix the order of the two
+cherries in advance. At each site the true split has expectation
+\(P=\prod_{i=1}^4 x_i\), and each rival has expectation \(wP\).
+The expected-average gap is at least \(\delta\rho^4\) for every
+allowed sequence of edge vectors. Hoeffding's inequality bounds
+the chance of absolute error greater than \(e\) in an average
+of \(n\) independent \([-1,1]\) variables by \(2e^{-ne^2/2}\).
+A union bound at \(e=\delta\rho^4/4\) gives error at most
+\(6\exp(-n\delta^2\rho^8/32)\).
+
+\paragraph{CM estimator.}
+Fix one nonzero character \(a\) and compute all six empirical
+correlations. Write \(r_{ij}=E[\chi_a(X_i)\chi_a(X_j)]\)
+for a population correlation. Select the split whose two
+empirical correlations have the largest product.
+For the true split the product of true correlations is \(P\),
+and each competing product is \(w^2P\). The gap is at least
+\(\delta P\). If each estimate has absolute error at most \(e\),
+the error in a difference of products is at most \(e\) times
+the sum of the four true correlations plus \(2e^2\).
+Each of those correlations divided by \(P\) is at most
+\(\rho^{-2}\), because it uses two pendant fidelities times
+a factor at most one. Also \(P\ge \rho^4\).
+The error divided by \(P\) is therefore at most
+\(4e/\rho^2+2e^2/\rho^4\). For \(e=\delta\rho^2/8\) this
+is strictly below \(\delta\). A union bound over the six
+averages gives error bounded by
+\[12\exp(-n\delta^2\rho^4/128).\]
+Both algorithms maintain a constant number of counters and
+take \(O(n)\) arithmetic operations.
+
+\section{Matched laws and lower bounds}
+Fix distinct splits \(T,U\). In the two CM experiments, all
+pendant fidelities are \(\rho\) and the internal fidelity is
+\(w=1-\delta\). For the heterogeneous pair, set
+\begin{equation}\label{eq:balance}
+ b=\frac{1+\sqrt\delta}{1-\sqrt\delta},\qquad
+ h=b\rho,\quad l=\rho,\quad
+ w=1-\delta=\frac{4hl}{(h+l)^2}.
+\end{equation}
+Since \(b\le3\), we have \(\rho\le l\le h\le3/8<1-\delta\).
+For either topology, independently for each cherry assign one
+edge fidelity \(h\) and the other \(l\) in uniformly random
+order, with internal fidelity \(w\). This gives a prior
+uniform over four allowed parameter vectors. Write \(p_T,p_U\)
+for the resulting single-site laws.
+
+\begin{lemma}\label{lem:match}
+The NCM prior laws agree on every proper leaf subset. Their only
+unequal Fourier coordinates are twelve coordinates with four
+nonzero tags, each differing by \(\pm\delta(hl)^2\).
+The CM pair differs at twelve coordinates with two nonzero tags
+by \(\pm\delta\rho^2\), and twelve with four nonzero tags by
+\(\pm\delta\rho^4\).
+\end{lemma}
+
+\begin{proof}
+A nonzero total tag yields zero in all laws.
+With exactly two nonzero tags and zero total, the two tags must
+agree. For the NCM prior, on the same cherry the moment is \(hl\),
+and across cherries it is \(w((h+l)/2)^2=hl\) by independence.
+Three nonzero tags with total zero are all different.
+A triple spans the internal edge and gives \(w\,hl(h+l)/2\),
+as it uses both pendants in one cherry and a random pendant
+in the other. These moments do not depend on topology,
+so Fourier inversion gives equal proper-subset marginals.
+In CM the three-tag moments also coincide. The two-tag moments
+differ exactly on four pairs that are cherries in one tree and
+across the internal edge in the other, each with three nonzero
+character choices.
+
+Four nonzero tags with total zero are either all equal or come in
+two equal pairs. For two distinct characters paired in this way,
+the internal edge factor is \(1\) exactly for the split grouping
+equal characters. The other two splits have factor \(w\).
+Thus differences arise in the six assignments grouping equal
+characters under \(T\) and the six grouping them under \(U\).
+For each split there are three unordered pairs of distinct
+nonzero characters and two orders assigning them to the
+cherries. The pendant product is \((hl)^2\) in all prior
+components and \(\rho^4\) in CM. All-equal tags have the same
+internal factor under both topologies.
+\end{proof}
+
+By Parseval's identity for the unnormalized Fourier transform,
+the squared Euclidean distances of the pattern probability vectors
+are
+\begin{equation}\label{eq:l2}
+ \|p_T-p_U\|_2^2=
+ \begin{cases}
+ (12/256)\delta^2(\rho^4+\rho^8), &\text{in CM},\\
+ (12/256)\delta^2 b^4\rho^8, &\text{under the NCM prior}.
+ \end{cases}
+\end{equation}
+Every pattern in these constructions has probability at least
+\(m_0=(5/32)^4\). Conditional on both internal states and an
+assignment of the fidelities, the four pendant transitions are
+independent. Each designated leaf state has conditional probability
+at least \((1-h)/4\ge5/32\), using \(h=\rho\) in CM.
+The inequality \(\log z\le z-1\) yields
+\[
+ D_{\rm KL}(p_T\|p_U)
+ \le \sum_v\frac{(p_T(v)-p_U(v))^2}{p_U(v)}
+ \le m_0^{-1}\|p_T-p_U\|_2^2.
+\]
+
+If an estimator succeeds uniformly for NCM, draw the four-component
+prior independently at each site. Conditional on any realized
+sequence of site parameters, the uniform guarantee applies.
+Averaging shows success under the product of the single-site prior
+laws. The CM guarantee applies to its two product laws directly.
+Recording whether the estimator outputs \(T\) gives a Bernoulli
+probability at least \(1-\epsilon\) under \(T\), at most \(\epsilon\)
+under \(U\). Relative entropy is additive for independent products
+and decreases under this randomized decision. By the monotonicity
+of binary relative entropy when its first argument exceeds its second,
+\[
+ nD_{\rm KL}(p_T\|p_U)\ge
+ (1-2\epsilon)\log\!\left(\frac{1-\epsilon}{\epsilon}\right)
+ \ge \tfrac14\log(1/\epsilon),
+\]
+where the last step uses \(1-2\epsilon\ge1/2\) and
+\(1-\epsilon\ge\sqrt\epsilon\).
+Combining this with \eqref{eq:l2} proves the lower bounds in
+Theorem~\ref{thm:main}. The concentration bounds prove the upper
+bounds, including the constant overhead for rounding to integers.
+
+\section{Larger trees}
+Both lower bounds carry over to full reconstruction with any
+number of leaves at least four. Replace the four quartet leaves
+by attachment vertices of fixed rooted binary subtrees, allowing
+some vertices to remain single leaves. Use the same subtrees and
+fixed allowed edge fidelities under both splits. The observed
+leaves are obtained, conditional on the quartet attachment states,
+through the same stochastic channel under both hypotheses.
+Data processing carries over the lower bounds, because the two
+full topologies differ in their central quartet split.
+The NCM argument again conditions on all site parameter vectors.
+The optimal joint dependence on taxon count and branch bounds
+for larger trees remains open here.
+
+\begin{thebibliography}{9}
+\bibitem{steel} M.~Steel, \emph{Can we avoid SIN in the house of
+No Common Mechanism?}, Systematic Biology 60 (2011), 96--109.
+\href{https://doi.org/10.1093/sysbio/syq069}{doi:10.1093/sysbio/syq069}.
+\bibitem{sf} M.~Steel and Y.-X.~Fu, \emph{Linear invariants under
+Jukes' and Cantor's one-parameter model}, Journal of Theoretical
+Biology 175 (1995).
+\href{https://doi.org/10.1006/jtbi.1995.0067}{doi:10.1006/jtbi.1995.0067}.
+\bibitem{sv} D.~\v{S}tefankovi\v{c} and E.~Vigoda, \emph{Phylogeny of
+mixture models: Robustness of maximum likelihood and non-identifiable
+distributions}, Journal of Computational Biology 14 (2007).
+\href{https://doi.org/10.1089/cmb.2006.0126}{doi:10.1089/cmb.2006.0126}.
+\bibitem{cs} M.~Casanellas and M.~Steel, \emph{Phylogenetic mixtures and
+linear invariants for equal input models}, Journal of Mathematical
+Biology 74 (2017).
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\bibitem{fs} M.~Fischer and M.~Steel, \emph{Sequence length bounds for
+resolving a deep phylogenetic divergence}, Journal of Theoretical
+Biology 256 (2009), 247--252.
+\href{https://doi.org/10.1016/j.jtbi.2008.09.031}{doi:10.1016/j.jtbi.2008.09.031}.
+\end{thebibliography}
+\end{document}

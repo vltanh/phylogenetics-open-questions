@@ -1,15 +1,79 @@
-# The joint spectrum of mutations on Tavaré's finite-sample coalescent
+# Mutation events and observable sites on a finite coalescent
 
-**Question `tavare1984.6`.** Section 3 defines a chain on partitions of a labeled sample. Each pair of blocks merges at rate one (3.3). Section 10 requests a closer study of mutation on this coalescent, without specifying a mutation law or statistic. The total number of segregating sites was already analyzed in §9. [Tavaré, pp. 124–126, 153–156](https://www.columbia.edu/cu/simontavare/STpapers-pdf/T84a.pdf#page=6)
+**Partial answer to `tavare1984.6`.** On the neutral pairwise coalescent, independent Poisson mutations below the root choose sites independently and always change the chosen letter. A matrix recursion gives the joint law of event frequencies and observed strings for finite Markov updates. The root-relative spectrum agrees with the event spectrum exactly when each site is hit at most once. Relabeling events and adding descendant counts within sites gives a total variation bound. For fixed positive rate, convergence of the ranked mean site counts and their total squared mass to finite limits gives a limit law for the deficit, with a Poisson term and independent contributions from high-rate sites.
 
-For independent infinite-sites mutations placed on the branches at rate $θ/2$, the entire finite-sample unfolded site frequency spectrum has an explicit joint law. For every $n\ge2$, its coordinate $ξ_i$ counts mutations carried by $i$ of the $n$ leaves, $1\le i<n$. Fu calculated its means, variances and covariances. Hobolth, Bladt and Andersen give the joint probability generating function, which determines all cell probabilities. [Fu (1995), pp. 172–197](https://doi.org/10.1006/tpbi.1995.1025) · [Hobolth, Bladt and Andersen, Theorem 3.1, (44)–(45) in the preprint](https://arxiv.org/pdf/2101.04941#page=13)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Algorithm](spectrum.py) · [Checks](check.py) · [Lean statements](lean/palomar/HitSpectrum/Solution.lean)
 
-To apply the theorem, group the blocks of Tavaré's partition by their sizes. In state $a$, let $a_i$ count the blocks of size $i$. Two distinct sizes $i,j$ merge at rate $a_i a_j$, and two blocks of size $i$ merge at rate ${a_i\choose2}$. Absorb at the common ancestor. Let $T$ be the resulting transient generator, $A_{a,i}=a_i$, $e_s$ the initial row concentrated at $a_1=n$, and $u=-T\mathbf1$. The time integral of $a_i$ up to absorption is the total length $Y_i$ subtending $i$ leaves. Conditional on these lengths the mutation counts are independent Poisson with means $θY_i/2$. The joint generating function at $z\in[0,1]^{n-1}$ is therefore
-$$
- e_s\bigl[\operatorname{diag}((θ/2)A(\mathbf1-z))-T\bigr]^{-1}u .
-$$
-For $n=2$ it becomes $1/[1+θ(1-z_1)]$, as expected from two branches sharing a rate-one exponential waiting time. Hobolth, Boitard, Futschik and Leblois develop probability calculations for both labeled samples and frequency spectra in this framework. [Hobolth, Bladt and Andersen, §§2.6, 3](https://doi.org/10.1007/s00285-021-01689-w) · [Hobolth et al. (2025), pp. 62–79](https://doi.org/10.1016/j.tpb.2025.03.002)
+## Scope
 
-This is a partial answer to the broad research direction. The full joint spectrum for the stipulated mutation process is determined. Repeated hits at one site can obscure previous events, and this calculation does not identify their observable spectrum under recurrent mutation. The source sets no criterion that a single observable would exhaust the direction. The previously registered PRs concern information in two aggregate counts and the number of ancestral families, respectively. [PR 403](https://github.com/vltanh/phylogenetics-open-questions/pull/403) · [PR 550](https://github.com/vltanh/phylogenetics-open-questions/pull/550)
+Hobolth, Bladt and Andersen give the joint probability generating function of the neutral unfolded site frequency spectrum under infinite-sites mutation. Each coordinate counts mutations by the number of sampled descendants. [Tavaré, Sections 3, 9 and 10](https://www.columbia.edu/cu/simontavare/STpapers-pdf/T84a.pdf#page=6) · [Hobolth, Bladt and Andersen, Theorem 3.1, equations (44) and (45)](https://arxiv.org/pdf/2101.04941#page=13)
 
-**Catalogue work.** OpenAI Codex compared the papers and drafted this source bridge for the Formal Phylogenetics catalogue. A search of catalogue relationships and the titles and descriptions of open and closed PRs through #729 identified PRs 403 and 550 for other questions from this paper. No independent assessment is recorded here. [PR 403](https://github.com/vltanh/phylogenetics-open-questions/pull/403) · [PR 550](https://github.com/vltanh/phylogenetics-open-questions/pull/550)
+The draft permits a finite set of sites with unequal probabilities and reversions. Each mutation must change the selected letter. The event spectrum counts mutations by descendant size. The observed spectrum counts sites by the number of tips differing from the root letter, omitting both endpoints. The loss is the event total minus the observed total. A repeated site can yield at most one count. On disjoint clades missing a fixed tip, its observed frequency is the sum of the descendant counts.
+
+For fixed $\theta>0$ write $\mu=\theta H_{n-1}$ for the expected number of events. If $\mu^2\sum_j p_j^2$ tends to $\rho<\infty$ and $\mu\max_j p_j$ tends to zero, the loss converges in total variation to a Poisson variable of mean $\rho/2$. Corollary 5 gives the limit when some sites carry appreciable weight. These results address a specific observable in the broader research direction.
+
+## Reproduction
+
+```sh
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The exact calculations use Python 3.10 or later. The binary recursion stores a dense matrix indexed by assignments of strings to blocks. Use small samples and short strings.
+
+```python
+from fractions import Fraction
+from spectrum import agreement, binary, observed
+
+p = (Fraction(1, 3), Fraction(2, 3))
+assert agreement(3, 1, p) == Fraction(335, 486)
+law = binary(3, 1, p)
+assert sum(w for x, w in law.items() if sum(observed(x, 2)) == 2) == Fraction(26, 175)
+```
+
+The independent checks integrate tip parity tests, compare the total transform to the geometric product, and compute avoidance of repeated hits by a recursion on unused sites.
+
+## Verification
+
+Lean solves the first-event equations for both transforms and proves the row mass, agreement criterion, disjoint union and loss identities, moment sum estimates, product and single-site bounds, error arithmetic and limiting comparisons. The manuscript derives the stochastic equations and coupling bounds and constructs the limiting independent sum. Python checks the examples by exact arithmetic.
+
+[Challenge](lean/palomar/HitSpectrum/Challenge.lean) contains statement placeholders for the [comparator](lean/palomar/HitSpectrum/comparator.json). The axiom audit covers the library and Solution.
+
+| Declaration in `HitSpectrumChallenge` | Manuscript |
+|---|---|
+| `equation` | Lemma 1, matrix equation |
+| `unwind` | Lemma 1, substitution by rank |
+| `invertible` | Lemma 1, invertibility |
+| `resolver` | Lemma 1, recursive inverse action |
+| `admissible` | Lemma 1, positive denominator |
+| `pgf` | Lemma 1, event transform |
+| `two` | Lemma 1, pair of tips |
+| `comparison` | Theorem 2, maximum principle |
+| `nonsingular` | Theorem 2, invertibility |
+| `branch` | Theorem 2, epoch kernel |
+| `mass` | Theorem 2, row sum |
+| `disjointCounts` | Theorem 3, descendant sets |
+| `difference` | Theorem 3, count deficit |
+| `equality` | Theorem 3, agreement criterion |
+| `poissonLoss` | Theorem 4, factorial increments |
+| `psiDeriv` | Theorem 4, log factor |
+| `upper` | Theorem 4, quadratic upper bound |
+| `remainder` | Theorem 4, cubic remainder |
+| `lower` | Theorem 4, quadratic lower bound |
+| `productLaw` | Theorem 4, product identity |
+| `squeeze` | Theorem 4, product bounds |
+| `expDiff` | Theorem 4, exponential difference |
+| `cubic` | Theorem 4, product error |
+| `oneSite` | Theorem 4, masses at zero and one |
+| `triples` | Theorem 4, third factorial |
+| `tail` | Theorem 4, Poisson tail |
+| `eventBound` | Theorem 4, positive excess on an event |
+| `exceptional` | Corollary 5, tail intensities |
+| `moment` | Theorem 4, time change |
+| `variation` | Theorem 4, combined errors |
+| `telescoping` | Theorem 3, epoch sums |
+| `moments` | Theorem 3, second moments |
+| `critical` | Corollary 5, diffuse error |
+| `supercritical` | Corollary 5, agreement at high intensity |

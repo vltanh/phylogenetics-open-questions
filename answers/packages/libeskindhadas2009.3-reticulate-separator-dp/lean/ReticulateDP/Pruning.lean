@@ -88,9 +88,9 @@ theorem scope_eliminate_iff (x v : V) (fs : List (Factor V S)) :
       refine ⟨message x fs, List.mem_append.2 (Or.inr (by simp)), ?_⟩
       apply Finset.mem_erase.2
       refine ⟨hvx, Finset.mem_insert_of_mem ?_⟩
-      exact (mem_unionScope v _).2 ⟨f, List.mem_filter.2 ⟨hf,hx⟩, hfv⟩
+      exact (mem_unionScope v _).2 ⟨f, List.mem_filter.2 ⟨hf,decide_eq_true hx⟩, hfv⟩
     · exact (mem_unionScope v _).2
-        ⟨f, List.mem_append.2 (Or.inl (List.mem_filter.2 ⟨hf,hx⟩)), hfv⟩
+        ⟨f, List.mem_append.2 (Or.inl (List.mem_filter.2 ⟨hf,decide_eq_true hx⟩)), hfv⟩
 
 theorem scope_run_iff (order : List V) (fs : List (Factor V S)) (v : V) :
     v ∈ unionScope (run order fs) ↔ v ∈ unionScope fs ∧ v ∉ order := by
@@ -113,7 +113,7 @@ theorem invalid_bucket_candidate (allowed : V → S → Prop) (x : V)
     (hs : ¬ allowed x s) :
     total (bucket x fs) (Function.update a x s) = ⊤ := by
   obtain ⟨f, hf, hfx⟩ := (mem_unionScope x fs).1 hx
-  apply total_top_of_mem _ _ f (List.mem_filter.2 ⟨hf,hfx⟩)
+  apply total_top_of_mem _ _ f (List.mem_filter.2 ⟨hf,decide_eq_true hfx⟩)
   apply hg f hf (Function.update a x s) x hfx
   simpa using hs
 
@@ -132,32 +132,32 @@ theorem message_pruned_minimum (allowed : V → S → Prop) (x : V)
   · apply le_iInf
     intro s
     by_cases hs : allowed x s
-    · exact iInf_le _ ⟨s,hs⟩
+    · exact iInf_le _ (⟨s,hs⟩ : {s : S // allowed x s})
     · rw [invalid_bucket_candidate allowed x fs hg hx a s hs]
       exact le_top
 
 /-- At any fresh variable in a concrete compiler run, the implementation's
 domain-restricted minimum is the formal unrestricted message. -/
 theorem compiler_pruned_message {n m p k : ℕ} (M : Model n m p k)
-    (vertices prefix : List (Fin p)) (hall : ∀ v, v ∈ vertices)
-    (x : Fin p) (hfresh : x ∉ prefix) (a : Fin p → State m k) :
-    (message x (run prefix (guardedCompile M vertices))).value a =
+    (vertices «prefix» : List (Fin p)) (hall : ∀ v, v ∈ vertices)
+    (x : Fin p) (hfresh : x ∉ «prefix») (a : Fin p → State m k) :
+    (message x (run «prefix» (guardedCompile M vertices))).value a =
       ⨅ s : AllowedState M x,
-        total (bucket x (run prefix (guardedCompile M vertices)))
+        total (bucket x (run «prefix» (guardedCompile M vertices)))
           (Function.update a x s.val) := by
   apply message_pruned_minimum (ownAllowed M) x
-    (run prefix (guardedCompile M vertices))
-  · exact run_domain_guard (ownAllowed M) prefix _ (guarded_compile_domain_guard M vertices)
-  · exact (scope_run_iff prefix _ x).2
+    (run «prefix» (guardedCompile M vertices))
+  · exact run_domain_guard (ownAllowed M) «prefix» _ (guarded_compile_domain_guard M vertices)
+  · exact (scope_run_iff «prefix» _ x).2
       ⟨guarded_compiler_scope_all M vertices hall x, hfresh⟩
 
 /-- Every retained factor has precisely the promised domain guard, including
 messages produced after arbitrary elimination prefixes. -/
 theorem compiler_pruned_support {n m p k : ℕ} (M : Model n m p k)
-    (vertices prefix : List (Fin p)) :
-    ∀ f ∈ run prefix (guardedCompile M vertices),
+    (vertices «prefix» : List (Fin p)) :
+    ∀ f ∈ run «prefix» (guardedCompile M vertices),
       DomainGuard (ownAllowed M) f :=
-  run_domain_guard (ownAllowed M) prefix _ (guarded_compile_domain_guard M vertices)
+  run_domain_guard (ownAllowed M) «prefix» _ (guarded_compile_domain_guard M vertices)
 
 /-- The implementation's immediate infeasibility return on an empty domain
 is valid before any tables or elimination order are constructed. -/

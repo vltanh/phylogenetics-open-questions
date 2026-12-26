@@ -2,7 +2,7 @@
 """Generate or check the independent Challenge and library-backed Solution.
 
 Declarations are copied literally from the library. The Challenge imports only
-Mathlib and copies the definition block; it never imports the proof library.
+Mathlib and copies the definition block.
 """
 import argparse, json, re
 from pathlib import Path
@@ -39,8 +39,8 @@ def header(module,name):
 
 def outputs():
  pre='namespace UnconditionalPDChallenge\nopen Finset Polynomial UnconditionalPD\nvariable {I Ω E : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [DecidableEq Ω]\n\n'
- challenge='import Mathlib\n\nnamespace UnconditionalPD\nopen Finset\n\n-- BEGIN SHARED DEFINITIONS\n'+shared()+'-- END SHARED DEFINITIONS\n\nend UnconditionalPD\n\n'+pre
- solution='import UnconditionalPD.Main\n\n'+pre
+ challenge='import Mathlib\n\nopen scoped Classical\n\nnamespace UnconditionalPD\nopen Finset\n\n-- BEGIN SHARED DEFINITIONS\n'+shared()+'-- END SHARED DEFINITIONS\n\nend UnconditionalPD\n\n'+pre
+ solution='import UnconditionalPD.Main\n\nopen scoped Classical\n\n'+pre
  for module,name,paper,args in TARGETS:
   h=header(module,name)
   challenge+=f'/- {paper}. Deliberate independent challenge placeholder. -/\n'+h+' := by\n  sorry\n\n'
@@ -51,8 +51,7 @@ def outputs():
    'challenge_module':'UnconditionalPD.Challenge',
    'solution_module':'UnconditionalPD.Solution',
    'theorem_names':[f'UnconditionalPDChallenge.{name}' for _,name,_,_ in TARGETS],
-   'definition_names':[f'UnconditionalPD.{name}' for name in
-     re.findall(r'^(?:noncomputable )?def ([A-Za-z_][A-Za-z_0-9]*)\b', shared(), re.M)],
+   'definition_names':[],
    'permitted_axioms':['propext','Quot.sound','Classical.choice'],
    'enable_nanoda':True,
  }

@@ -137,11 +137,12 @@ lemma neutral_total_contract {r θ : ℝ} {m : Message}
     linear_combination -(total m)*hfix
   rw [hid]
   calc
-    _ ≤ |total m-total (equilibrium r)|*|1-logisticCoeff r*total m| +
-        |logisticCoeff (ratio m)-logisticCoeff r|*(total m)^2 := by
-      simpa [abs_mul,abs_of_nonneg (sq_nonneg (total m))] using
-        abs_sub_le ((total m-total (equilibrium r))*(1-logisticCoeff r*total m))
+    _ ≤ |total m-total (equilibrium r)| * |1-logisticCoeff r*total m| +
+        |logisticCoeff (ratio m)-logisticCoeff r| * (total m)^2 := by
+      have hab := abs_sub_le ((total m-total (equilibrium r))*(1-logisticCoeff r*total m)) 0
           ((logisticCoeff (ratio m)-logisticCoeff r)*(total m)^2)
+      rw [sub_zero, zero_sub, abs_neg, abs_mul, abs_mul, abs_of_nonneg (sq_nonneg (total m))] at hab
+      exact hab
     _ ≤ (1/2)*|total m-total (equilibrium r)|+(2/9)*|ratio m-r| := by
       have h1 := mul_le_mul_of_nonneg_left hcoef (abs_nonneg (total m-total (equilibrium r)))
       have h2 := mul_le_mul hL hsq (sq_nonneg (total m)) (by positivity : 0 ≤ 2*|ratio m-r|)
@@ -158,8 +159,8 @@ lemma blindError_contract {r θ : ℝ} {m : Message}
     (hr : 29/50 ≤ r) (hr' : r ≤ 7/12) (hroot : cubic r=0)
     (hm : good m) (hv : 1/3 ≤ ratio m) (hd : d m=0) (he : e m=0) :
     blindError r (next θ m) ≤ (99/100)*blindError r m := by
-  have h1 := neutral_ratio_contract hr hr' hroot hm hv hd he
-  have h2 := neutral_total_contract hr hr' hroot hm hd he
+  have h1 := neutral_ratio_contract (θ := θ) hr hr' hroot hm hv hd he
+  have h2 := neutral_total_contract (θ := θ) hr hr' hroot hm hd he
   unfold blindError
   nlinarith [abs_nonneg (total m-total (equilibrium r)),abs_nonneg (ratio m-r)]
 
@@ -191,13 +192,13 @@ lemma baseDistance_le_blindError {r : ℝ} {m : Message}
   have hpos2 : 0 < 1+r := by linarith
   have hUpos : 0 < total m := by linarith [hb.2.2.2.2.2.2.2.1]
   have hxform : x m=total m/(1+ratio m) := by
+    apply (eq_div_iff hpos1.ne').mpr
     unfold total ratio
-    field_simp [hx,ne_of_gt hUpos]
-    ring
+    field_simp [hx]
   have hDpos : 0 < denominator r := by linarith [(denominator_bounds hr hr').1]
   have hsform : x (equilibrium r)=total (equilibrium r)/(1+r) := by
-    simp only [total,equilibrium,x,y,Matrix.cons_val_zero,Matrix.cons_val_succ]
-    field_simp [ne_of_gt hDpos,ne_of_gt hpos2]
+    simp [total,equilibrium,x,y]
+    field_simp [ne_of_gt hDpos,ne_of_gt hpos2] <;> ring
   have hident : x m-x (equilibrium r) =
       (total m-total (equilibrium r))/(1+ratio m) +
       total (equilibrium r)*(r-ratio m)/((1+ratio m)*(1+r)) := by
@@ -212,7 +213,7 @@ lemma baseDistance_le_blindError {r : ℝ} {m : Message}
     have hu1 : total (equilibrium r) ≤ 1/3 := hs.2.2.2.2.2.2.2.2.1
     calc
       _ ≤ |(total m-total (equilibrium r))/(1+ratio m)| +
-          |total (equilibrium r)*(r-ratio m)/((1+ratio m)*(1+r))| := abs_add _ _
+          |total (equilibrium r)*(r-ratio m)/((1+ratio m)*(1+r))| := abs_add_le _ _
       _ ≤ |total m-total (equilibrium r)|+(1/3)*|ratio m-r| := by
         rw [abs_div,abs_div,abs_mul,abs_of_nonneg hu0,
           abs_of_pos (by linarith : 0 < 1+ratio m),
@@ -230,7 +231,7 @@ lemma baseDistance_le_blindError {r : ℝ} {m : Message}
     have hid : y m-y (equilibrium r)=
         (total m-total (equilibrium r))-(x m-x (equilibrium r)) := by unfold total; ring
     rw [hid]
-    exact abs_sub_le _ _
+    simpa only [sub_zero,zero_sub,abs_neg] using abs_sub_le (total m-total (equilibrium r)) 0 (x m-x (equilibrium r))
   have hzbound : |z m-z (equilibrium r)| = 3*|total m-total (equilibrium r)| := by
     have hn := hm.1.2.2.2.2.2
     have hs' := (equilibrium_coordinates hr hr').2.1.1.2.2.2.2.2
@@ -263,9 +264,9 @@ theorem blind_uniform_bound {r θ : ℝ}
     induction k with
     | zero => simpa using blindError_initial_bound hr hr' (hg 1)
     | succ k ih =>
-      have hs := blindError_contract hr hr' hroot (hg (k+1)) (hratio k) (he (k+1)).1 (he (k+1)).2
+      have hs := blindError_contract (θ := θ) hr hr' hroot (hg (k+1)) (hratio k) (he (k+1)).1 (he (k+1)).2
       rw [pow_succ]
-      change _ ≤ _
+      apply hs.trans
       nlinarith
   have hbase := baseDistance_le_blindError hr hr' (hg (n+1))
   have hn := hW n

@@ -115,4 +115,89 @@ theorem factorable_nonlocal_family (e : ℝ) (hl : -1 < e) (hu : e < 1)
       ∏ i ∈ Sᶜ, (iidLaw 3 t (Finset.univ.erase i) / noEvent 3 t)) := by
   exact BalancedDeletion.factorable_nonlocal_family e hl hu he
 
+theorem layout_code :
+    (∀ x y : Layout, layoutLength x = layoutLength y → x = y) ∧
+    (∀ n : Fin 12, 3 ≤ n.val → ∃ x : Layout, layoutLength x = n.val) ∧
+    (∀ (r : Region) (b : Bool), layoutLength (none,r) =
+      layoutLength (some b,r) + cutSize (some b) ∧
+      layoutLength (r,none) = layoutLength (r,some b) + 3*cutSize (some b)) := by
+  exact BalancedDeletion.layout_code
+
+theorem cut_unit (e : ℝ) (r : Region) : ∑ b, cutRate e r b = 1 := by
+  exact BalancedDeletion.cut_unit e r
+
+theorem cut_positive (e : ℝ) (hl : -1 < e) (hu : e < 1) (r : Region) (b : Bool) :
+    0 < cutRate e r b ∧ 0 < cutRate (-e) r b := by
+  exact BalancedDeletion.cut_positive e hl hu r b
+
+theorem cut_nonlocal (e : ℝ) (he : e ≠ 0) : ¬ RateLocal e := by
+  exact BalancedDeletion.cut_nonlocal e he
+
+theorem layout_increment (e : ℝ) (r : Region) (b : Bool) :
+    layoutExit e (some b, r) - layoutExit e (none, r) = -1 ∧
+    layoutExit e (r, some b) - layoutExit e (r, none) = -1 := by
+  exact BalancedDeletion.layout_increment e r b
+
+theorem order_cancellation (e : ℝ) (i j : Bool) :
+    cutRate e none i * cutRate (-e) (some i) j +
+      cutRate (-e) none j * cutRate e (some j) i =
+      2 * cutRate e none i * cutRate (-e) none j := by
+  exact BalancedDeletion.order_cancellation e i j
+
+theorem layout_forward (e : ℝ) (x : Layout) : LayoutSolution e x (fun t => layoutLaw e t x) := by
+  exact BalancedDeletion.layout_forward e x
+
+theorem layout_unique (e : ℝ) (x : Layout) (p q : ℝ → Layout → ℝ)
+    (hp : LayoutSolution e x p) (hq : LayoutSolution e x q) : p = q := by
+  exact BalancedDeletion.layout_unique e x p q hp hq
+
+theorem layout_normalized (e t : ℝ) (x : Layout) :
+    ∑ y, layoutLaw e t x y = 1 := by
+  exact BalancedDeletion.layout_normalized e t x
+
+theorem layout_nonneg (e t : ℝ) (hl : -1 < e) (hu : e < 1) (ht : 0 ≤ t)
+    (x y : Layout) : 0 ≤ layoutLaw e t x y := by
+  exact BalancedDeletion.layout_nonneg e t hl hu ht x y
+
+theorem layout_diagonal (e t : ℝ) (x : Layout) :
+    layoutLaw e t x x = Real.exp (-(layoutExit e x)*t) := by
+  exact BalancedDeletion.layout_diagonal e t x
+
+theorem layout_factorization (e t : ℝ) (x y : Layout) :
+    layoutLaw e t x y = layoutLaw e t x x *
+      (layoutLaw e t x (y.1,x.2) / layoutLaw e t x x) *
+      (layoutLaw e t x (x.1,y.2) / layoutLaw e t x x) := by
+  exact BalancedDeletion.layout_factorization e t x y
+
+theorem uniform_counterexample (e : ℝ) (hl : -1 < e) (hu : e < 1) (he : e ≠ 0) :
+    ¬ RateLocal e ∧
+    (∀ r b, 0 < cutRate e r b ∧ 0 < cutRate (-e) r b) ∧
+    (∀ x, LayoutSolution e x (fun t => layoutLaw e t x)) ∧
+    (∀ x p, LayoutSolution e x p → ∀ t y, p t y = p t x *
+      (p t (y.1,x.2) / p t x) * (p t (x.1,y.2) / p t x)) := by
+  exact BalancedDeletion.uniform_counterexample e hl hu he
+
+theorem alignment_product (e : ℝ) (x : Layout) (p : ℝ → Layout → ℝ)
+    (hp : LayoutSolution e x p) (t : ℝ) (a b : ℕ) :
+    alignmentLaw x (p t) a b = alignmentLaw x (p t) 0 0 *
+      (alignmentLaw x (p t) a 0 / alignmentLaw x (p t) 0 0) *
+      (alignmentLaw x (p t) 0 b / alignmentLaw x (p t) 0 0) := by
+  exact BalancedDeletion.alignment_product e x p hp t a b
+
+theorem double_deletion (e t : ℝ) (ht : 0 < t) (i j : Bool) :
+    alignmentLaw (none,none) (layoutLaw e t (none,none))
+      (cutSize (some i)) (3*cutSize (some j)) =
+        (1-Real.exp (-t))^2/4 ∧ 0 < (1-Real.exp (-t))^2/4 := by
+  exact BalancedDeletion.double_deletion e t ht i j
+
+theorem mask_product (n : ℕ) (e : ℝ) (x : Layout) (p : ℝ → Layout → ℝ)
+    (hp : LayoutSolution e x p) (t : ℝ) (D : Finset Run) (hd : DistinctEnds D) :
+    maskLaw n x (p t) D = p t x * ∏ g ∈ D, (maskLaw n x (p t) {g} / p t x) := by
+  exact BalancedDeletion.mask_product n e x p hp t D hd
+
+theorem inert_layout (e t : ℝ) (n : ℕ) (hn : n < 3 ∨ 11 < n) (D : Finset Run) :
+    maskLaw n (some false,some false) (layoutLaw e t (some false,some false)) D =
+      if D = ∅ then 1 else 0 := by
+  exact BalancedDeletion.inert_layout e t n hn D
+
 end BalancedDeletionChallenge

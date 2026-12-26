@@ -28,7 +28,7 @@ theorem esCoeff_support (F : Finset (Finset α)) (C : Finset α) (x : α)
 /-- Lemma 2.1: source definition. -/
 theorem esCoeff_source_cases (F : Finset (Finset α)) (C : Finset α) (x : α) :
     esCoeff F C x = if x ∉ C then 0 else
-      if x ∈ clean F C then 1 / arity F C else
+      if x ∈ clean F C then (1 : ℝ) / arity F C else
         (∑ D ∈ (children F C).attach, esCoeff F D.1 x) / arity F C := by
   exact ClusterCoincidence.esCoeff_source_cases F C x
 

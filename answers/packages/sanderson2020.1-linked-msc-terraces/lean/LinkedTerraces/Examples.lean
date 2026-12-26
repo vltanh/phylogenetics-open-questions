@@ -8,7 +8,7 @@ namespace LinkedTerraces
 theorem two_row_likelihood (t : Fin 2 → ℝ) :
     likelihood separationCounts (lawVector (fun _ => 0) t) =
       (Real.exp (-(t 0)) / 3)^2 * (1 - 2 * Real.exp (-(t 1)) / 3)^2 := by
-  norm_num [likelihood, separationCounts, lawVector, mscProbability, Fin.prod_univ_succ] <;> ring
+  norm_num [likelihood, separationCounts, lawVector, mscProbability, Fin.prod_univ_succ] <;> ring_nf <;> simp
 
 theorem balanced_fixture_coordinates (x : Fin 2 → ℝ) :
     balancedFixture.mulVec x = fun _ => x 0 := by

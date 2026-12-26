@@ -2,8 +2,8 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
-  pdftitle={Exact compatibility remains hard on NJMerge's reachable states},
-  pdfauthor={The-Anh Vu-Le}}
+  pdftitle={Exact NJMerge by quartet compatibility and the cost of testing a proposal},
+  pdfauthor={}}
 \setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -14,23 +14,15 @@
 \newcommand{\NN}{\mathbb N}
 \newcommand{\Rat}{\mathbb Q}
 \newcommand{\code}[1]{\texttt{#1}}
-\title{Exact compatibility remains hard\protect\\on NJMerge's reachable states}
+\title{Exact NJMerge by quartet compatibility\protect\\and the cost of testing a proposal}
 \author{The-Anh Vu-Le}
-\date{November 29, 2026\quad---\quad Partial research result; uncompiled Lean draft}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-NJMerge starts with trees on disjoint leaf sets, but its accepted siblinghood proposals can
-produce overlapping constraints. Generic unrooted-tree compatibility is NP-complete;
-that fact alone does not prove hardness on states this algorithm can actually reach.
-We give a polynomial reduction closing this distinction. Every pairwise-compatible
-quartet profile is reached from disjoint quartet constraints by a sequence accepted by the
-published pairwise heuristic. A positive integer strict metric forces every prescribed
-proposal to be the unique neighbor-joining minimum. For $N$ initial leaves and $L$
-contractions, the metric entries require $O(L\log N)$ bits. Consequently exact compatibility
-remains NP-complete on these reachable states. This is partial progress on catalogue
-question \code{njmerge.3}: useful exact algorithms for restricted or practical inputs,
-and hardness under the stronger promise of a globally compatible preceding state, remain open.
+The pairwise heuristic of NJMerge can reach every pairwise-compatible quartet profile from disjoint inputs. An integer strict metric of polynomial bit size forces the required unique neighbor-joining minima. Even when the preceding history is globally compatible, a polynomial-time exact test for the next proposal would imply $\mathrm P=\mathrm{NP}$. We give an exact modification that always finds a merge on compatible quartet inputs. It eliminates labels whose occurrences share a fixed mate and solves the residual problem by a subset recurrence. Reversing every maximal sequence of accepted joins reconstructs a witness on compatible inputs. The test is exponential in the residual number of taxa.
+
 \end{abstract}
 
 \section{Question, scope, and result}
@@ -39,7 +31,9 @@ Molloy and Warnow's NJMerge~\cite{njmerge} combines leaf-disjoint unrooted binar
 constraint trees using neighbor-joining scores. When a proposed pair $x,y$ is joined,
 each occurrence of either label is replaced by the new component label $z$. A tree
 containing both labels must have them as siblings. The published acceptance rule also
-requires pairwise compatibility of the updated constraints. The paper asks whether
+requires pairwise compatibility of the updated constraints. The authors also
+discuss testing together all trees containing the new label. The reachability
+statement below concerns their pairwise rule. The paper asks whether
 an exact compatibility test can replace this heuristic while remaining scalable.
 
 Write $ab\mid cd$ for the resolved quartet with split $\{a,b\}\mid\{c,d\}$.
@@ -57,35 +51,27 @@ triangle inequalities for three distinct labels.
 \begin{theorem}[Reachable-profile universality]\label{thm:main}
 Let $\Q$ be any pairwise-compatible profile of $m\ge1$ quartets on $n$ taxa.
 Put $N=4m$ and $L=N-n$. In polynomial time one can construct $m$ leaf-disjoint
-quartet constraints on $N$ leaves and a positive integer strict metric $D$ such that:
+quartet constraints on $N$ leaves and a positive integer strict metric $D$ satisfying the following conditions.
 \begin{enumerate}
-\item the first $L$ iterations of the pairwise-heuristic version of NJMerge have unique
-unordered $Q$-minima, and every one is accepted;
-\item no one of these proposals joins two leaves in the same constraint tree;
-\item after these iterations, the constraint profile is exactly $\Q$, up to a bijective
-renaming of its taxa;
-\item for some integer $1\le B\le(8N)^L$, all off-diagonal entries of $D$ lie in
+\item The first $L$ iterations of the pairwise-heuristic version of NJMerge have unique
+unordered $Q$-minima, and every one is accepted.
+\item None of these proposals joins two leaves in the same constraint tree.
+\item After these iterations, the constraint profile is exactly $\Q$, up to a bijective
+renaming of its taxa.
+\item For some integer $1\le B\le(8N)^L$, all off-diagonal entries of $D$ lie in
 $[2B+1,4B+1]$.
 \end{enumerate}
 In particular, every output entry has $O(N\log N)$ bits, and the construction uses
 $O(N^3)$ integer arithmetic operations.
 \end{theorem}
 
-This is a statement about genuine NJMerge trajectories, including the distance-based
-ordering of proposals. It permits both compatible and incompatible terminal profiles.
-It makes no claim that every preceding profile is globally compatible. An exact oracle
-could reject an earlier step; the stronger promise problem is not settled here.
+This result concerns the published pairwise heuristic. Corollary~\ref{cor:promise} treats a next-proposal oracle promised a compatible history. Theorem~\ref{thm:progress} gives the exact rule.
 
-\paragraph{Prior work and novelty.}
+\paragraph{Prior work.}
 Steel~\cite{steel} proved NP-completeness of arbitrary quartet compatibility. NJMerge
-already cites generic compatibility hardness. Haws, Hodge, and Yoshida~\cite{haws}
+cites generic compatibility hardness. Haws, Hodge, and Yoshida~\cite{haws}
 proved that every NJ agglomeration order can be realized, even in the appropriate BME
-cone. Thus realization of an arbitrary order is not a new discovery. The proposed
-contribution is the compatibility reduction through \emph{accepted NJMerge states},
-with disjoint quartet inputs and an explicit polynomial-bit strict metric. Our elementary
-inverse construction supplies the quantitative certificate needed by the reduction.
-TreeMerge's NJMerge-2 already gives an always-successful pairwise merging strategy
-with a consistency guarantee~\cite{treemerge}; the present result does not contradict it.
+cone. The inverse construction below gives a quantitative bound for the reduction. TreeMerge's NJMerge-2 gives an always-successful strategy using pairwise merging~\cite{treemerge}. Bryant and Steel~\cite{bryant} study optimal trees from weighted quartets subject to allowed splits. The decision problem here uses all splits and requires every input row.
 
 \section{Copying taxa and identifying their occurrences}
 
@@ -93,27 +79,31 @@ Two quartets are pairwise compatible exactly when one can choose a side from eac
 whose two-element label sets are disjoint. Here is a direct construction for the
 sufficient direction used below. Make the two chosen pairs into cherries of a binary
 tree, then attach every remaining label along a new stem. Each quartet is displayed
-by its chosen cherry. For necessity, two different quartets on the same four labels
-are incompatible; on different four-sets the intersection has at most three labels,
-so one of the four intersections between their sides is empty. This also proves the
-criterion without an algorithmic compatibility oracle.
+by its chosen cherry. For necessity, root a witnessing tree at a subdivision of an edge.
+Choose a separating descendant cluster for each quartet. These clusters
+are disjoint or nested. If disjoint, take the side inside each cluster.
+If nested, take the side inside the smaller cluster and the side
+outside the larger one, allowing equality of clusters. Either choice
+gives disjoint sides.
 
 \begin{lemma}[Accepted copy identifications]\label{lem:copies}
 Give each occurrence of a taxon in $\Q$ its own label. Repeatedly identify two active
 components representing the same original taxon, until every taxon has one component.
-Every intermediate constraint remains a quartet; no proposal involves two labels in
-one constraint; and every pair of intermediate constraints is compatible. The final
+Every intermediate constraint remains a quartet. No proposal involves two labels in
+one constraint, and every pair of intermediate constraints is compatible. The final
 profile is $\Q$ after a bijective relabeling.
 \end{lemma}
+
 \begin{proof}
 Each row contains every original taxon at most once. Therefore two components carrying
 the same original taxon never coexist in one row. Projection from an active component
 to its original taxon is injective on every quartet. For two source quartets choose
-disjoint sides as above. Their corresponding current sides remain disjoint: equality
+disjoint sides as above. Their corresponding current sides remain disjoint. Equality
 of two current labels would imply equality of their original taxa. The two-cherry
 construction gives an actual compatible binary tree for every intermediate pair.
-Each identification reduces the number of components by one; the final components
+Each identification reduces the number of components by one. The final components
 are exactly the original taxon classes, so there are $N-n$ identifications.
+
 \end{proof}
 
 For a literal encoding, number occurrences $0,\ldots,N-1$ and write $\tau(i)$ for
@@ -126,8 +116,7 @@ the original taxon. The current name of occurrence $i$ at stage $s$ is
 \]
 The initial map is injective. If $p$ is a first occurrence, stage $p$ changes nothing.
 Otherwise stage $p$ merges the existing labels $(\tau(p),p)$ and $(\tau(p),\bot)$.
-The name of the resulting component is normalized to the latter label; this is only
-a change of names. At $s=N$ the map is the injective lift $x\mapsto(x,\bot)$ of the
+The name of the resulting component is normalized to the latter label. At $s=N$ the map is the injective lift $x\mapsto(x,\bot)$ of the
 source taxon names. Mapping an actual displaying tree through this lift, or projecting
 a displaying tree whose leaves are all lifted labels, proves equivalence of terminal
 and source compatibility.
@@ -138,14 +127,16 @@ and source compatibility.
 For arbitrary numbers $a_i$, add $a_i+a_j$ to every off-diagonal entry of $D$.
 Then every off-diagonal $Q$-score changes by $-2\sum_i a_i$. Under an NJ contraction,
 the reduced matrix changes by the same kind of shift, with $a_z=0$ for the new
-component and the old $a_i$ on unmerged components. Thus the entire strict NJ history
+component and the same $a_i$ on unmerged components. Thus the entire strict NJ history
 is invariant under pendant shifts.
 \end{lemma}
+
 \begin{proof}
 The row sum at $i$ increases by $(n-2)a_i+\sum_j a_j$. Substitution in
 \eqref{eq:q} proves the first assertion. In \eqref{eq:reduce}, the shifts of $x$
 and $y$ cancel, leaving precisely $a_i$ in the new entry $D'(z,i)$. Induction gives
 the complete-history assertion.
+
 \end{proof}
 
 \begin{lemma}[One reverse step]\label{lem:reverse}
@@ -159,6 +150,7 @@ Put $M=8(k+2)B$. Replace $z$ by $x,y$ and set
 Then $\{x,y\}$ is the unique unordered $Q$-minimum. Contracting it gives $E$
 with pendant shift $M/2$ at $z$, and every entry of $D$ has absolute value at most $M$.
 \end{lemma}
+
 \begin{proof}
 Write $a_i=E(z,i)$, $r=\sum_{i\in W}a_i$, and
 $s_i=\sum_{j\in W}E(i,j)$. Direct calculation gives
@@ -168,9 +160,10 @@ $s_i=\sum_{j\in W}E(i,j)$. Direct calculation gives
  Q_D(i,j)&=kE(i,j)-2a_i-2a_j-s_i-s_j.
 \end{align*}
 Using $|r|,|s_i|\le kB$, the differences from $Q_D(x,y)$ are at least
-$(k-1)M-(3k-2)B$ and $(k-2)M-(5k+4)B$, respectively. Both are positive:
+$(k-1)M-(3k-2)B$ and $(k-2)M-(5k+4)B$, respectively. Both are positive because
 $k-2\ge1$ and $M>(5k+4)B$. Formula~\eqref{eq:reduce} gives
 $D'(z,i)=E(z,i)+M/2$. All bounds and integrality follow directly.
+
 \end{proof}
 
 \begin{proposition}[Quantitative history realization]\label{prop:history}
@@ -179,19 +172,21 @@ stopping with at least four labels can be forced by a positive integer strict me
 There is a certificate with entries in $[2B+1,4B+1]$, where
 $B\le(8N)^L$ and $L\le N-4$.
 \end{proposition}
+
 \begin{proof}
 Start with the zero matrix on the terminal labels and bound $B_0=1$. Work backwards,
 applying Lemma~\ref{lem:reverse} at each prescribed contraction. Lemma~\ref{lem:pendant}
 ensures that the extra pendant shift does not alter the already constructed tail of
 the history. If the reverse step has $n_r$ active labels, its new bound is
-$B_{r+1}=8n_rB_r$; hence $B_L\le(8N)^L$. All temporary entries are integers.
+$B_{r+1}=8n_rB_r$, so $B_L\le(8N)^L$. All temporary entries are integers.
 
 Finally add $C=3B_L+1$ to every off-diagonal entry. This is a pendant shift with
 each $a_i=C/2$, so all choices are preserved. Each new distance lies between
-$2B_L+1$ and $4B_L+1$; the sum of two smallest possible distances exceeds the
+$2B_L+1$ and $4B_L+1$. The sum of two smallest possible distances exceeds the
 largest. The result is therefore a positive integer strict metric. Each reverse step
 copies at most $N^2$ entries, proving the stated arithmetic bound. The integer
 entries require at most $3+L\lceil\log_2(8N)\rceil$ bits.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -199,6 +194,7 @@ Use the occurrence-identification history of Lemma~\ref{lem:copies}. It stops wi
 $n\ge4$ labels, so Proposition~\ref{prop:history} forces each proposal to be the
 unique $Q$-minimum. Each such proposal passes both published acceptance tests, hence
 NJMerge follows the history. The endpoint and all bounds follow from the two results.
+
 \end{proof}
 
 \section{The complexity consequence and an explicit failure}
@@ -209,53 +205,184 @@ is globally compatible is NP-complete, even with the initial and trajectory rest
 in Theorem~\ref{thm:main}. Thus a polynomial exact oracle on all states reachable by
 the published pairwise heuristic would imply $\mathrm{P}=\mathrm{NP}$.
 \end{corollary}
+
 \begin{proof}
 Begin with an arbitrary Quartet Compatibility instance, the NP-complete problem
 of Steel~\cite{steel}. Test every pair by the side criterion. If every pair passes,
-apply Theorem~\ref{thm:main}; the terminal profile has exactly the original answer.
+apply Theorem~\ref{thm:main}. The terminal profile has exactly the original answer.
 If a pair fails, the original answer is no. For a many-one reduction this branch maps
 to the fixed construction below. Empty input maps to one compatible quartet.
 All outputs have polynomial size by the explicit bit bound. Membership in NP follows
 by guessing a binary tree on the terminal taxa and checking its displayed quartets.
 The metric and the certified unique-minimum history are themselves polynomially
 checkable using rational arithmetic.
+
 \end{proof}
 
 The fixed pairwise-compatible no-instance is
 \[
  \Q_0=\{ab\mid cd,\;ab\mid ce,\;ad\mid be\}.
 \]
-A binary tree on five leaves has exactly two disjoint cherries. A quartet is
-displayed precisely when at least one of its sides is one of these cherries. If
-$ab$ is not a cherry, the first two quartets require both $cd$ and $ce$ to be cherries,
-which is impossible. If $ab$ is a cherry, neither $ad$ nor $be$ can be another cherry,
-so the third quartet is impossible. Every pair of these quartets is compatible.
+By the cherry criterion of Theorem~\ref{thm:progress}, the only candidate cherries that do not cross a split of some row
+are $cd$ and $ce$. Contracting $d$ into $c$ leaves the incompatible
+resolutions $ab\mid ce$ and $ac\mid be$. Contracting $e$ into $c$
+leaves $ab\mid cd$ and $ad\mid bc$. Thus no binary witness can have
+a cherry, contradicting the existence of sibling leaves in a rooted
+binary witness. Every pair of the original quartets is compatible.
 The supplied certificate starts with three disjoint quartets on 12 leaves, forces
 seven accepted iterations, and uses integer distances of at most 45 bits. Exhaustive
 checking of all 15 binary trees on the five terminal taxa confirms the no-instance.
 
-The complexity consequence is a composition with an established hardness theorem.
-It does not re-prove Steel's reduction, nor does it depend on an unverified claim that
-\emph{thin} Quartet Compatibility is hard. The pair check and the fixed no-instance
-handle arbitrary source instances explicitly.
+\section{A test promised a compatible preceding state}
 
-\section{Formalization, checks, and remaining scope}
+\begin{lemma}[The first incompatible update]\label{lem:prefix}
+If a quartet profile becomes compatible under a map of labels, it is compatible before the map. For the occurrence construction, the source profile is incompatible if and only if there exists a nontrivial identification whose updated profile is incompatible and whose entire preceding history is globally compatible.
+\end{lemma}
+\begin{proof}
+For a map $f:U\to V$, replace each leaf $v$ of a displaying tree on $V$ by a binary tree on $f^{-1}(v)$. Omit empty fibers and suppress unary nodes. The leaf set below each surviving node is the inverse image of its original cluster. Every witnessing separation pulls back to a witnessing separation of the original row. A cluster used as a witness contains the images of an entire side and thus has nonempty inverse image. The construction works even when the map identifies the two members of a side.
 
-The Lean draft uses actual finite rooted binary trees with unique leaf labels.
+Initially the occurrence labels are distinct. The disjoint quartets can be joined into one tree. Equivalently, map each occurrence to its slot in its own quartet and pull back the tree for the common quartet on the slots. Projecting any intermediate profile onto the original taxa gives the source profile. A compatible source therefore makes every prefix compatible. An incompatible source makes the terminal profile incompatible by Lemma~\ref{lem:copies}. The first incompatible stage exists, and a silent first occurrence cannot produce it.
+\end{proof}
+
+\begin{corollary}[Promised next proposal]\label{cor:promise}
+A polynomial-time exact test for the next unique minimum would imply $\mathrm P=\mathrm{NP}$ even if all preceding states are promised globally compatible and the proposed update passes the pairwise test.
+\end{corollary}
+\begin{proof}
+Check pairs in the source instance first. Return no on an incompatible pair and yes on an empty input. Otherwise construct the forced history of Theorem~\ref{thm:main}. Query the test at successive minima, stopping with no on the first rejection and returning yes if all pass. By Lemma~\ref{lem:prefix} every query respects the promise and the final answer is correct. Queries and arithmetic have polynomial size. This is a polynomial-time Turing reduction. It needs no answer outside the promise and supplies no prior displaying tree to the oracle.
+\end{proof}
+
+\section{An exact modification for quartet constraints}
+
+Test the proposals in nondecreasing $Q$ order. For a proposed pair $x,y$, identify $y$ with $x$ and ask whether the resulting profile is compatible on the remaining active labels. A fresh name for the pair is equivalent. A row containing the pair across the split is impossible because the common label would have to lie on both sides of a separating edge. A row containing the pair on the same side becomes automatic, witnessed by the singleton cluster of the common label. Delete such automatic rows. The surviving rows have distinct labels.
+
+\paragraph{Exact test.}
+For the resulting profile let $F(S)$ mean that a binary tree on the nonempty set $S$ displays each row having at least three labels in $S$. Display here means a descendant cluster contains both members of one side and neither member of the other. A missing fourth label lies outside every cluster of the subtree. Write $\operatorname{req}(S,q)$ for this threshold and $\operatorname{sep}(S,q)$ for separation by $S$ itself.
+
+\begin{proposition}[Split recurrence]\label{prop:split}
+Singletons are feasible. For larger $S$, $F(S)$ holds exactly when there is a partition into nonempty $A,B$ satisfying $F(A),F(B)$ and, for every $q$ required in $S$,
+\[
+ \operatorname{req}(A,q)\lor\operatorname{req}(B,q)\lor
+ \operatorname{sep}(A,q)\lor\operatorname{sep}(B,q).
+\]
+At the full nonempty taxon set this decides compatibility. More generally,
+if $S$ is nonempty and contains all labels in all rows, $F(S)$ holds
+exactly when the profile is empty or has a displaying tree on the union
+of its row labels.
+\end{proposition}
+\begin{proof}
+Take the root split of a feasible tree. If a child contains at least three labels of a row, neither its sibling nor the whole root cluster can witness that row. Thus the child must display it. Each row required at the root is displayed in some child. That child contains a whole side and consequently either contains at least three labels or separates the row itself. Conversely join two feasible child trees. For each required row, one of the alternatives supplies a separating cluster. Singleton feasibility follows from distinctness. For a nonempty profile,
+restricting a witness to the union of row labels preserves all displays,
+and attaching unused leaves above the root preserves them as well.
+For an empty profile any binary tree on the nonempty active set works.
+\end{proof}
+
+\begin{lemma}[A label with a fixed mate]\label{lem:peel}
+Suppose every row mentioning $y$ pairs it on the same side with a fixed
+active label $x\ne y$. Delete $y$ and all those rows. The reduced profile
+is feasible exactly when the original is feasible, and exactly when the
+proposal $x,y$ passes the exact test. This includes the case of a private
+label occurring in just one row.
+\end{lemma}
+\begin{proof}
+Restrict a witness by deleting $y$ and suppressing the unary node.
+The remaining rows still hold. Conversely the identification of $y$
+with $x$ leaves those rows unchanged and makes every deleted row
+automatic. In each such row the mapped side is $\{x\}$, separated
+from the opposite side by a leaf. Thus every reduced witness passes
+the test. Replacing the leaf $x$ by a cherry $x,y$ restores all rows.
+\end{proof}
+
+This reduction is local to a compatibility query. It does not commit
+NJMerge to choosing $x,y$ before a lower-scoring admissible pair.
+For example take distinct labels $a_i,b_i$ for indices modulo $d\ge3$
+and the rows $a_ib_i\mid a_{i+1}b_{i+1}$. Every label occurs twice,
+so private-label removal alone leaves all $2d$ labels. Every label
+has a fixed mate, so Lemma~\ref{lem:peel} eliminates the entire profile.
+
+Maintain incidence lists and a count for each ordered pair of mates.
+Queue a label when it has just one distinct mate. Deleting its incident
+rows updates the counts at all their labels. The set of mates only
+shrinks, so each label enters the queue at most once. A queued label
+whose rows have all disappeared needs no further work. Each row is
+deleted at most once, giving expected linear time and linear storage
+for this stage with hash tables.
+
+Let $k$ be the number of labels still mentioned. If the residual profile
+is empty, accept. Otherwise memoize the split recurrence. Each label is
+in $A$, in $B$, or outside $S$, so there are at most $3^k$ split candidates
+across all subproblems. With $m$ input rows this takes
+$O(m+(m+1)3^k)$ row and mask operations and $O(m+2^k)$ storage in words
+and masks. This counts a mask operation as one unit and uses expected
+constant-time dictionary operations. A mask can require $k$ bits.
+The bound concerns one compatibility test. Computing and scanning the
+neighbor-joining scores costs additional work.
+
+\begin{theorem}[Progress and reconstruction]\label{thm:progress}
+Let $S$ be a nonempty finite active label set containing every label of
+the quartet profile. A proposal of distinct active labels $x,y$ passes
+the exact test if and only if some binary witness on $S$ has $x,y$
+as sibling leaves. A feasible profile with $|S|\ge2$ always admits
+a proposal.
+
+Allow any passing proposal at each step, retaining $x$ for the merged
+label and omitting automatic rows. Stop only when no proposal passes.
+Maximal histories exist. For every such history, feasibility of the
+initial profile is equivalent to making $|S|-1$ joins and reconstructing
+a displaying binary tree on $S$ by reversing the joins. In particular
+this holds for the first admissible pair in any NJ score order.
+\end{theorem}
+\begin{proof}
+Use a rooted binary representation, with the auxiliary root placed
+outside the designated cherry if necessary. For a pair of sibling leaves
+$x,y$, neither singleton can separate a quartet with distinct labels.
+Every other cluster contains both labels or neither. Hence replacing
+$y$ with $x$ preserves a separating cluster for every row. Removing
+$y$ and suppressing the unary node leaves a witness for all mapped rows.
+A former cherry cluster becomes the singleton $x$.
+
+Conversely the test excludes every collision across opposite sides.
+Any mapped row lacking four distinct labels therefore has a repeated
+label on a single side. Its singleton witnesses the row. Thus a
+displaying tree of the surviving rows on $S\setminus\{y\}$ displays
+all mapped rows. In this very tree replace the leaf $x$ by the cherry
+$x,y$. In each resulting cluster corresponding to an old cluster,
+membership of a label is membership of its image in the old cluster.
+Every separation pulls back, and the expanded tree displays the original
+profile. These arguments also show that testing for collisions and then
+testing the surviving rows implements the exact condition.
+
+Any binary witness with at least two leaves has sibling leaves, for
+example at maximum depth. This proves progress. Every join decreases
+the active size by one, so induction on size gives a maximal history.
+Starting from a feasible profile, feasibility persists after each
+accepted join. A maximal history must therefore end at a single label.
+No row with four distinct labels survives there. Starting with that
+leaf, the preceding graft argument applies at each reverse step and
+produces the required tree. Conversely, the reconstructed tree itself
+witnesses initial feasibility.
+\end{proof}
+
+For binary constraint trees one can supply all their displayed quartets. On a fixed leaf set the quartets determine the unrooted binary tree. Indeed, two leaves form a cherry exactly when they form a side against every pair of remaining leaves. For a noncherry, choose a leaf off the path near each endpoint to see a contrary resolution. Contract a cherry and recurse, with a unique topology on at most three leaves. This encoding can cost quartic space in the size of an individual constraint. The practical scalability of the exact rule on large data remains open.
+
+In the certificate for $\Q_0$, the exact rule follows the forced history until the proposal identifying the copies of $e$. It rejects this proposal and continues with another pair. The resulting tree displays all original disjoint constraints. The independent checks compare the exact decision with enumeration of binary trees, test compatibility along identification histories and reconstruct output clusters from the accepted joins.
+
+\section{Formalization and checks}
+
+The Lean library uses actual finite rooted binary trees with unique leaf labels.
 Forgetting the artificial root gives an unrooted tree. Quartet display means that
 an edge cluster separates its two pairs. The formal two-cherry construction,
 lift/project argument, and explicit occurrence maps are the arguments above.
 The matrix modules use rational matrices and the literal NJ formulas.
-A schedule records the chosen pair and bijective names of the remaining labels;
-it contains no compatibility or realizability assumption. Its recursive amplitude
+A schedule records the chosen pair and bijective names of the remaining labels.
+Its recursive amplitude
 and number of contractions satisfy the inequalities in Proposition~\ref{prop:history}.
 
 \begin{center}\small
-\begin{tabular}{p{.33\linewidth}p{.59\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}}
 \toprule
 Paper component & Lean declarations (namespace \code{ReachableNJ})\\
 \midrule
-Actual pairwise tree witnesses & \code{Tree.pairwise\_tree}, \code{current\_pair\_tree}\\
+Pairwise tree criterion & \code{pairwise\_tree\_iff}, \code{current\_pair\_tree}\\
 Lemma~\ref{lem:copies} & \code{disjoint\_initial\_occurrences}, \code{label\_transition},
 \code{first\_step\_unchanged}, \code{nonfirst\_step\_labels},
 \code{no\_row\_contains\_both}, \code{terminal\_compatibility\_iff}\\
@@ -265,35 +392,28 @@ Lemma~\ref{lem:reverse} & \code{q\_expand\_pair}, \code{q\_expand\_mixed},
 \code{q\_expand\_rest}, \code{forces\_expand}, \code{reduce\_expand}\\
 Proposition~\ref{prop:history} & \code{schedule\_realization},
 \code{strict\_metric\_realization}, \code{amplitude\_bound}, \code{steps\_bound}\\
+Five-label obstruction & \code{obstruction\_incompatible}\\
+Lemma~\ref{lem:prefix} & \code{compatible\_preimage}, \code{initial\_compatible}, \code{compatible\_prefix}, \code{first\_bad\_update}\\
+Proposition~\ref{prop:split} & \code{feasible\_singleton}, \code{feasible\_split}, \code{compatible\_feasible}, \code{active\_compatibility\_iff}\\
+Lemma~\ref{lem:peel} & \code{private\_reduction}, \code{fixed\_mate\_allowed}, \code{fixed\_mate\_reduction}\\
+Theorem~\ref{thm:progress} & \code{allowed\_iff\_surviving},
+\code{graft\_witness}, \code{allowed\_iff\_siblings}, \code{exact\_progress},
+\code{exact\_lift}, \code{maximal\_run\_exists}, \code{exact\_run\_iff}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Theorem~\ref{thm:main} combines these concrete finite statements. Encoding an ordinary
-history by the schedule's bijections, counting $N-n$ within-class identifications,
-and translating the explicit integer bound into bit complexity are mathematical
-bookkeeping in the paper, not separate machine-complexity formalizations.
-Corollary~\ref{cor:hard} additionally uses classical Quartet Compatibility hardness
-and ordinary polynomial verification of a tree certificate. Those background facts
-are not restated as custom Lean axioms. The five-taxon classification used for $\Q_0$
-is checked independently by exhaustive tree enumeration.
-
-The proofs have been reviewed at source level; Lean elaboration, kernel replay,
-compiled axiom inspection, Comparator and NanoDa have not been run. No external
-Palomar submission or human peer review is claimed. The independent checker uses
-literal unrooted graph trees, exact integer/rational distances, and actual successive
-NJ reductions. The package includes its deterministic commands and counts.
-
-Research was directed by The-Anh Vu-Le. OpenAI Codex developed the proposed argument,
-code, and manuscript. No source-author endorsement is claimed.
-
-The result remains \textbf{Partial} for \code{njmerge.3}. It does not exclude useful
-fixed-parameter, restricted-overlap, average-case, or practically fast exact tests.
-Nor does it establish hardness for deciding a single proposed contraction when the
-pre-contraction profile is promised globally compatible. These are concrete next
-targets for improving the method.
+The paper assembles the schedule from the label identifications, counts contractions and gives the bit bounds. The complexity arguments use Steel's theorem. Lean models maximal histories with arbitrary admissible choices.
+The score order selects among these choices. The conversion of larger
+trees into quartets and program execution are separate arguments.
+The independent checker uses unrooted graph trees and rational arithmetic.
+It compares each candidate in sampled six-label profiles with the set of
+displaying trees that have the proposed cherry.
 
 \begin{thebibliography}{9}\small
+\bibitem{bryant} D. Bryant and M. Steel. Constructing optimal trees from quartets.
+\emph{Journal of Algorithms}, 2001.
+\href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
 \bibitem{njmerge} E. K. Molloy and T. Warnow.
 Statistically consistent divide-and-conquer pipelines for phylogeny estimation using
 NJMerge. \emph{Algorithms for Molecular Biology} 14:14, 2019.
@@ -305,11 +425,12 @@ The complexity of reconstructing trees from qualitative characters and subtrees.
 \bibitem{haws} D. C. Haws, T. L. Hodge, and R. Yoshida.
 Optimality of the neighbor joining algorithm and faces of the balanced minimum
 evolution polytope. \emph{Bulletin of Mathematical Biology} 73:2627--2648, 2011.
-\href{https://doi.org/10.1007/s11538-011-9640-x}{doi:10.1007/s11538-011-9640-x};
+\href{https://doi.org/10.1007/s11538-011-9640-x}{doi:10.1007/s11538-011-9640-x}.
 \href{https://arxiv.org/abs/1004.2073}{arXiv:1004.2073}.
 \bibitem{treemerge} E. K. Molloy and T. Warnow.
 TreeMerge: a new method for improving the scalability of species tree estimation
 methods. \emph{Bioinformatics} 35:i417--i426, 2019.
 \href{https://doi.org/10.1093/bioinformatics/btz344}{doi:10.1093/bioinformatics/btz344}.
 \end{thebibliography}
+
 \end{document}

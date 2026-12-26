@@ -250,6 +250,7 @@ def run(args: argparse.Namespace) -> dict:
     canonical_input = args.outdir / "input.fa"
     with canonical_input.open("w") as stream:
         write_fasta(stream, reference)
+    input_hash = digest(canonical_input)
     binary_hash = digest(binary)
     fixed_args = ["-threads", "1", "-consiters", str(args.consiters),
                   "-refineiters", str(args.refineiters)]
@@ -261,7 +262,7 @@ def run(args: argparse.Namespace) -> dict:
               "per_stratum_consequence": "Every guide stratum individually has next-replicate unseen-column probability at most epsilon whenever the joint-cycle guarantee holds.",
               "sampling": "independent uniform integer seeds with replacement; zero excluded",
               "seed_domain": [1, args.seed_max], "strata": list(STRATA),
-              "input_sha256": digest(canonical_input), "muscle_sha256": binary_hash,
+              "input_sha256": input_hash, "muscle_sha256": binary_hash,
               "muscle_executable": str(binary), "fixed_arguments": fixed_args,
               "draws": [], "epochs": [], "training_replicates": 0,
               "process_invocations": 0, "certificate": None,
@@ -347,6 +348,8 @@ def run(args: argparse.Namespace) -> dict:
                 save()
             else:
                 report["status"] = "inconclusive-epoch-limit"
+        if digest(canonical_input) != input_hash:
+            raise RuntimeError("Canonical input changed during the run")
         if digest(binary) != binary_hash:
             raise RuntimeError("MUSCLE executable changed during the run")
         report["descriptive"] = descriptive(observed)

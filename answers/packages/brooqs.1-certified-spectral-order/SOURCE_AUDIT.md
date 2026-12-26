@@ -1,0 +1,16 @@
+# Sources and scope
+
+## Question
+
+Arasti and Mirarab's [October 26, 2026 revision](https://doi.org/10.64898/2026.08.31.748319) gives the component concordance factors and F-matrix in Definitions 2 and 3, the conjecture in §2.2.1 on p. 7, and the polar-angle rule in Step 2 and Algorithm 1 on pp. 8–9. This package treats that rule, with the true components supplied. Conjecture 1 ranges from four through nineteen components. Theorem 1 and Lemma 1 of the source concern PQ-tree recovery. Theorem 2 concerns identification of the hybrid component after ordering when the size exceeds four. The source's Remark 1 and supplementary Table S3 discuss failures for larger cycles.
+
+## Mathematical inputs
+
+- [Allman, Baños, Garrote-Lopez and Rhodes, 2024](https://doi.org/10.1007/s11538-024-01339-4), proofs of Propositions 22 and 24, give the tree-quartet survival probability and the single-lineage observation at the hybrid. The model in the [paper](docs/paper.pdf) uses one representative per component in each quartet. See the [metric network definitions](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/b56ce531644230622f069aaa8aa51a5143c1411e/Phylogenetics/NMSC/Level1/Defs.lean) for the corresponding path and cycle formulas.
+- [Recanati, Kerdreux and d'Aspremont](https://arxiv.org/abs/1807.07122) state the circulant spectral guarantee in Theorem 3.2 and a perturbation result in Proposition D.3. Their Algorithm 2 credits Coifman, Shkolnisky, Sigworth and Singer for the angle sort. The population matrix here can be noncirculant. A centered gap and an area margin measured at the actual population matrix suffice for the perturbation bound.
+- The [BROOQS Lean library at a9cb155](https://github.com/formal-phylogenetics/lean4-brooqs/tree/a9cb1551c9273a9268e8b7c92476d7f949decc93) proves the [universal pentagon result](https://github.com/formal-phylogenetics/lean4-brooqs/tree/a9cb1551c9273a9268e8b7c92476d7f949decc93/Brooqs/Arasti2026/Consistency/FiveCycle) and covers positive four-cycles. The [library's consistency discussion](https://github.com/formal-phylogenetics/lean4-brooqs/blob/a9cb1551c9273a9268e8b7c92476d7f949decc93/docs/Arasti2026/consistency.md) analyzes the unrestricted spectral claim in the earlier paper and a twenty-cycle with different parameters. Theorem 3 uses the library's spectral convexity result directly. Theorem 7 uses its general eigenvalue, diagonal dominance and residual lemmas with the specified paired instances. See the [proof map](docs/FORMALIZATION.md) for dependencies.
+- The [five-cycle inverse result](../brooqs.8-five-cycle-inverse/README.md) studies parameter recovery from quartet information. Here the target is the angular order of rows from the aggregated F-matrix.
+
+## Numerical routine
+
+The [pinned Python module](https://github.com/shayesteh99/BROOQS/blob/6aabec403ba11744b51800ed176af6f4cee6e862/circular_seriation.py#L667-L688) exposes `spectral_order`, which computes the eigensystem of the binary64 F-matrix, takes the second and third eigenvectors in decreasing eigenvalue order and sorts by polar angle. Its `order_cycle` function returns the PQ-tree output. [replay_native.py](checks/replay_native.py) calls the spectral routine directly and checks the source digest. The observed order on x86-64 with NumPy 2.4.4 concerns that build. The exact population order follows from Theorem 3.

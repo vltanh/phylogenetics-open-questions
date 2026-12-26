@@ -1,40 +1,17 @@
-# Coordinating and independent review
+# Verification
 
-Review date: 2026-11-29 (America/Chicago). Status: **Partial**.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The coordinating agent checked the actual motif counts, all six score formulas,
-strict branch comparison, seven-node ratio, and the replicated fixed-k family.
-The decisive invariant is that every visited count record has odd-A plus
-even-C count equal to its row count. This bounds its pair probability by one
-quarter; the hidden A1 leaves have pair probability four ninths. The recursive
-Lean construction derives the visited-record bound and hidden leaf count; it
-does not assume the missing-model conclusion. Every positive k has a formal
-binary-shape realization.
+## Scope
 
-An independent cross-question agent reviewed the coefficient-envelope argument,
-score/identifier order, normalization, fitted counterexample, fixed-k bridge,
-and Python queue semantics. Small draft issues identified in source review
-were corrected before packaging, including the quantified envelope induction,
-reflexive size bound, and positive-k realization. The coordinating agent read
-the completed manuscript and exact statement map. The independent reviewer
-also checked all thirteen numbered results against the twenty final targets
-and found no blocking semantic mismatch or overclaim.
+Lean proves the finite path certificate, the frontier invariant and evaluation bound, normalization, greedy failure for smoothed ungapped profiles, the word overlap and ranking rules, comparison counts, root coverage, retained hits under restriction and a sharp consensus loss bound. The software, running times, HMMER reporting behavior and alignment metrics are empirical. The hit identity assumes unchanged reports on routed pairs and fixed ranking keys. The loss bound assumes fixed nonnegative masses and bounded support totals.
 
-All twenty public targets have identical declarations in the proof library,
-independent Challenge, and Solution. Shared definitions are byte-identical.
-The static audit and v0.4 metadata-schema validation passed. The exact-rational
-checks were rerun independently; their counts and synthetic examples are
-recorded in checks/results.json.
+## Argument
 
-The source audit credits SPIRAL's prior exact HMM model search and top-k
-extension. The coordinating agent inspected the primary author manuscript
-and the pinned HMMER pipeline, including corrected sequence scores and the
-domain-reconstruction replacement. The latter is an explicit remaining
-production-score boundary. The paper uses positive-emission ungapped profiles,
-not a claim about default HMMER training or biological homology errors.
+Induction on the index gives coefficient domination and the frontier budget. Literal counts and the replicated trace bound force the strict greedy failure. The sorted prefix and overlap sum give the shortlist size, tie policy and ancestor property. Separating weak queries gives the adaptive cost. The routed full winners precede all replacements. Pairing additions with removals bounds added mass. Interchanging finite sums isolates the loss from each direction of the set difference. Unit masses and singleton alternatives attain the bound at a tie.
 
-All pages of the final PDF were rendered and visually inspected. The prepared
-archive and SHA-256 manifests were checked against the final sources. Lean
-was not compiled, and the Python heap/Forward loop is not formally refined
-by these targets. No human, kernel, Comparator, NanoDa, or Palomar review is
-claimed.
+## Checks
+
+The question permits a proxy shortlist. The word score counts distinct shared words and the root wins ties by identifier. Restricting batches preserves the original sequence search space parameter. Separate HMMER replays recover the restricted printed bit scores, with direct mass normalization agreeing to relative tolerance 1e-12 on the benchmark. Measured output F1 excludes unchanged backbone pairs. At the highest substitution rate, fallback limits average loss but can miss nearly all selected mass for individual queries. The objective bound in real arithmetic gives no guarantee on F1 or wall time.
+
+The rational selector is compared with exhaustive sorting and path enumeration. Full-budget alignments agree byte for byte with the upstream control on the generated inputs. See the [protocol and ledgers](implementation/README.md).

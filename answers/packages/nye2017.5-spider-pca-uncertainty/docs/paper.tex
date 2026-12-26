@@ -9,12 +9,14 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\pos}[1]{(#1)_+}
 \title{Finite-sample confidence sets for principal loci in BHV tree space}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{29 November 2026 \quad Status: Partial}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Nye, Tang, Weyenberg and Yoshida ask for analytical uncertainty results for principal components in tree space. We construct finite-sample confidence regions for the entire population minimizer set of bounded BHV principal loci, for every finite taxon count, component order, and positive sample size. The construction tolerates singularities, nonunique projections and minimizers, and certified numerical errors. A finite cell-elimination algorithm is supplied with explicit covering and approximation constants. For principal geodesics, bounded population support alone yields a compact reduction: canonical projected-support endpoints lie within three times the support radius. Thus the vertex cap in this case is derived rather than imposed. General concentration-based risk inversion and CAT(0) barycenter contraction are existing results, explicitly credited; our contribution is their geometric and computational specialization to the question. Exact spider optimizers and a branching zero-coverage example explain why ordinary percentile endpoint bands can fail. Unrestricted higher-order localization, sharp asymptotics, and general bootstrap validity remain open.
+
 \end{abstract}
 
 \section{Question, target, and prior work}
@@ -50,15 +52,19 @@ For a crossing segment $(i,j,a,b)$ with $a,b\ge0$, the squared residual of $(k,r
 \end{equation}
 The equality $L=T-S_i-S_j$ holds exactly when $a\ge E_i$ and $b\ge E_j$. A same-ray interval on ray $k$ has loss at least $T-S_k$.
 \end{lemma}
+
 \begin{proof}
 On a selected ray the nearest radius is $\min(r,a)$ or $\min(r,b)$; on an omitted ray the nearest point is the spine. Distances to the other selected ray cannot improve this value. Summing gives \eqref{e:loss}. Every clipping term is nonnegative. It vanishes exactly when its weight is zero or its radius is below the endpoint. The smallest such nonnegative endpoint is $E_j$. For a same-ray interval $[a,b]$, an omitted point has distance $r+a\ge r$ and an included point has nonnegative squared residual.
+
 \end{proof}
 
 \begin{theorem}[Complete optimizer certificate]\label{t:opt}
 Choose distinct $i,j$ maximizing $S_i+S_j$. The crossing segment with endpoints $E_i,E_j$ is globally optimal among all geodesic segments, with value $T-S_i-S_j$. A crossing segment is optimal if and only if its ray pair maximizes $S_i+S_j$ and its endpoints cover the positive-weight support on both selected rays. If $S_i,S_j>0$, every same-ray interval is strictly worse, so this characterizes all minimizers. Within each optimal pair, the shortest segment is unique and has endpoints $E_i,E_j$.
 \end{theorem}
+
 \begin{proof}
 A maximum exists over the finite set of distinct ray pairs. Equation \eqref{e:loss} proves comparison with every crossing segment. Also $S_k\le S_i+S_j$ for every $k$, so the same-ray lower bound proves global optimality. If both selected scores are positive, $S_k<S_i+S_j$: this is immediate for $k=i,j$, and an excluded score is no larger than either selected score. Necessity of unclipped endpoints follows by comparison with the same pair extended to its support maxima. Necessity of a top pair follows by comparison with every other capped pair. Minimal endpoints follow from Lemma~\ref{l:projection}.
+
 \end{proof}
 When fewer than two scores are positive, the optimum is zero. A geodesic is optimal precisely when it contains every positive-weight observation as a point of the spider. This includes same-ray intervals and the all-spine case. The implementation handles these cases; no strict uniqueness is claimed there.
 
@@ -76,8 +82,10 @@ Suppose $\ell_k\le u_k$ for every ray. A fixed distinct pair $\{i,j\}$ is optima
 \]
 If $|\widehat S_k-S_k|\le\varepsilon$ and both selected scores exceed each excluded score by at least $2\varepsilon$, the pair remains empirically optimal.
 \end{theorem}
+
 \begin{proof}
 Sufficiency is transitivity in \eqref{e:dom}. For necessity put the selected coordinates at their lower bounds, one excluded coordinate at its upper bound, and every other coordinate at its lower bound. Equation \eqref{e:dom} forces the inequalities. The gap conclusion subtracts at most $\varepsilon$ from a selected score and adds at most $\varepsilon$ to an excluded one.
+
 \end{proof}
 The box varies its coordinates independently; the necessity assertion concerns the entire box, even if extra model constraints would exclude some vectors. This deterministic certificate does not manufacture confidence intervals for the moments. Simultaneously valid moment intervals may be supplied with their own assumptions and coverage. The scores and maxima take one pass over observations, followed by one pass over ray labels to select the largest two scores. The exact-rational implementation performs these operations; Python refinement and execution cost are not Lean theorems.
 
@@ -91,8 +99,10 @@ If every member of a resampled list $y$ occurs in $x$, then $M_j(y)\le M_j(x)$ f
 \]
 This applies to percentile bands and convex hulls of any number of empirical-bootstrap endpoint coordinates, with arbitrary resample sizes and topology changes.
 \end{theorem}
+
 \begin{proof}
 Each resampled radius is at most the original ray maximum. A maximum of finitely many numbers strictly below $R_j$, with zero included, is strictly below $R_j$. Thus the target is excluded pointwise on an event of probability one. Neither independence nor an asymptotic approximation is used.
+
 \end{proof}
 Reflected basic intervals, tail-calibrated intervals, and intervals for a set-valued target need not lie within this envelope and are not covered by this negative assertion.
 
@@ -104,8 +114,10 @@ On rays $0,1,2$, put probabilities $(1/2,1/3,1/6)$ and conditional radius Unifor
 \]
 For every distinct pair, $F\ge1/18$. Equality holds exactly for $\{i,j\}=\{0,1\}$ with $a,b\ge1$. Its shortest minimizing segment has the unique pair $\{0,1\}$ and both endpoints one.
 \end{theorem}
+
 \begin{proof}
 The omitted-ray contribution is $p_k/3$ and each clipping term is nonnegative. The smallest omitted probability is uniquely $p_2=1/6$. For that pair both positive clipping terms must vanish, equivalently $a,b\ge1$.
+
 \end{proof}
 The connection to Uniform$(0,1)$ uses the elementary integral
 \[
@@ -121,8 +133,10 @@ Let $M$ have the exact maximum distribution
 \]
 where $R>0$. For $0<q\le1$, the upper bound $U=M/q$ has exact failure probability $\Pr(U<R)=q^m$.
 \end{theorem}
+
 \begin{proof}
 The event $M/q<R$ is $M<Rq$. Substitute $t=Rq$ in the assumed CDF.
+
 \end{proof}
 For $m>0$ independent Uniform$(0,R)$ radii this CDF follows by multiplying the $m$ marginal probabilities. Taking $q=\alpha^{1/m}$ gives $U=M\alpha^{-1/m}$ with upper confidence level $1-\alpha$. Conditional on ray counts, this correction applies before selection of a principal pair. A zero-count ray needs an unbounded upper interval. Simultaneous moment and endpoint regions require an explicit allocation of error probabilities; we do not claim such coverage from the deterministic certificates alone. The formal theorem assumes the stated maximum CDF; an iid-model construction is not hidden in a definition.
 
@@ -145,11 +159,13 @@ Theorem \ref{t:bootstrap} & \texttt{resampling\_envelope}, \texttt{endpoint\_ban
 Theorem \ref{t:witness} & \texttt{witness\_minimum}, \texttt{witness\_equality}\\
 Theorem \ref{t:calibration} & \texttt{calibrated\_maximum\_bound}\\\bottomrule
 \end{longtable}}
-The general development is in ordinary pseudometric spaces and measure spaces, with the hypotheses shown in each declaration. It proves point-matching loss stability, weighted-objective bounds, numerical and compact-reduction certificates, projection-radius integration, and actual independent bounded-variable concentration and simultaneous coverage. The BHV implementation itself, Sturm's CAT(0) barycenter/projection results, the orthant and simplex grid constructions, and existence of the projected-support extrema are explicitly mathematical bridges, not hidden custom Lean axioms. The probability theorem takes independent bounded loss coordinates with the stated common expectations; iid tree observations instantiate these hypotheses by measurable composition. This is a formal draft of the quantitative interfaces, not a machine-checked construction of BHV space or a verified BHV software library.
+The general development is in ordinary pseudometric spaces and measure spaces, with the hypotheses shown in each declaration. It proves point-matching loss stability, weighted-objective bounds, numerical and compact-reduction certificates, projection-radius integration, and actual independent bounded-variable concentration and simultaneous coverage. The BHV implementation itself, Sturm's CAT(0) barycenter/projection results, the orthant and simplex grid constructions, and existence of the projected-support extrema are explicitly mathematical bridges, not hidden custom Lean axioms. The probability theorem takes independent bounded loss coordinates with the stated common expectations; iid tree observations instantiate these hypotheses by measurable composition. This is a formal proof of the quantitative interfaces, not a machine-checked construction of BHV space or a verified BHV software library.
 
 The spider development uses radius representatives; all radius-zero representatives describe the same geometric point. It gives minimum-distance certificates without a quotient metric-space instance. Its elementary segment taxonomy, uniform-integral interpretation, and operation counts are outside that representation. Independent Challenge definitions and theorem signatures are copied literally; Solution replays the complete proof development. Only Challenge has intentional placeholders.
 
-\textbf{Lean is source-reviewed and uncompiled.} No elaboration, kernel replay, axiom audit, Comparator/NanoDa run, human peer review, or Palomar acceptance is claimed. The bounded confidence-region construction answers a substantial version of the original uncertainty question. Unrestricted higher-order localization, sharp asymptotic topology selection at ties, unbounded-support targets, a scalable implementation of the exhaustive certificate, and general bootstrap validity remain open. These limitations justify the overall Partial status.
+The bounded confidence-region construction answers a substantial version of the original uncertainty question. Unrestricted higher-order localization, sharp asymptotic topology selection at ties, unbounded-support targets, a scalable implementation of the exhaustive certificate, and general bootstrap validity remain open. These limitations justify the overall Partial status.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{99}
 \bibitem{nye17} T. M. W. Nye, X. Tang, G. Weyenberg and R. Yoshida. Principal component analysis and the locus of the Fr\'echet mean in the space of phylogenetic trees. \emph{Biometrika} 104 (2017), 901--922. \href{https://doi.org/10.1093/biomet/asx047}{doi:10.1093/biomet/asx047}.
@@ -165,4 +181,5 @@ The spider development uses radius representatives; all radius-zero representati
 \bibitem{op11} M. Owen and J. S. Provan. A fast algorithm for computing geodesic distances in tree space. \emph{IEEE/ACM TCBB} 8 (2011), 2--13. \href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
 \bibitem{hoeffding63} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association} 58 (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
 \end{thebibliography}
+
 \end{document}

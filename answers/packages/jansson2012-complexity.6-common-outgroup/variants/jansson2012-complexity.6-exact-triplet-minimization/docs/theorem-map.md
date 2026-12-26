@@ -46,9 +46,4 @@ paper, metadata, and README. No end-to-end program verification is claimed.
 
 ## Verification status
 
-- Source scan: no `sorry`, `admit`, custom axioms, `unsafe`, or `native_decide`
-  outside the independent Challenge.
-- Package synchronization: exact definitions and 22 target signatures.
-- Independent computation: recorded in `checks/results.json`.
-- Lean compilation, kernel replay, axiom dependency audit, Comparator, and
-  NanoDa: not run, as permitted by the task's draft-proof requirement.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The independent computations appear in `checks/results.json`.

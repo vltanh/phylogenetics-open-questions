@@ -21,7 +21,7 @@ theorem finite_union_bound {ι Ω : Type*} [DecidableEq ι]
         simp only [Set.mem_setOf_eq, mem_insert, Set.mem_union]
         aesop
       rw [hset, sum_insert hi]
-      exact (P.union_le _ _).trans (add_le_add_left ih _)
+      exact (P.union_le _ _).trans (add_le_add_right ih _)
 
 /-- The event split behind Lemma 3. -/
 theorem clipped_clock_event_split (s t y : ℝ) (hs : 0 ≤ s)
@@ -39,7 +39,8 @@ theorem clipped_clock_event_split (s t y : ℝ) (hs : 0 ≤ s)
     have hcancel : Real.exp (-s) * Real.exp s = 1 := by
       rw [← Real.exp_add]
       simp
-    simpa [mul_assoc, hcancel, mul_comm] using hmul
+    rw [mul_assoc, hcancel, mul_one, mul_comm y] at hmul
+    exact hmul
   · right
     have hlarge : 1 < t := lt_of_not_ge hsmall
     refine ⟨hlarge, ?_⟩
@@ -90,7 +91,7 @@ theorem exponential_clipped_smallball {Ω : Type*} (P : EventProbability Ω)
       P.prob {ω | clippedClock s (E ω) ≤ y}
           ≤ P.prob ({ω | E ω ≤ a} ∪ {ω | d ≤ E ω}) := P.mono hset
       _ ≤ P.prob {ω | E ω ≤ a} + P.prob {ω | d ≤ E ω} := P.union_le _ _
-      _ ≤ rate * a + y ^ (rate / s) := by rw [hhi]; exact add_le_add_right hlo _
+      _ ≤ rate * a + y ^ (rate / s) := by rw [hhi]; exact add_le_add_left hlo _
       _ ≤ (rate * Real.exp s + 1) * y ^ α := by
         have hmul := mul_le_mul_of_nonneg_left hyalpha hc
         dsimp [a]

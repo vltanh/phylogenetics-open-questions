@@ -2,11 +2,10 @@
 version: v0.4
 project:
   name: Diagnostic-preserving scale allocation for the approximately unbiased bootstrap
-  description: 'Partial answer to shimodaira2002.1: exact finite-grid local variance
-    optimization with arbitrary protected positive-definite baseline, at most two
-    supplemental scales, concrete global certificates, pairwise algebraic solver and
-    feasible integral rounding bounds. General c-optimal design principles are prior
-    work, not claimed novel. The proof draft is source-reviewed and uncompiled.'
+  description: For z solving the information system, every active score vector (hᵢᵀz)hᵢ lies on a common line
+    normal to z. Replacing their weighted mean by a segment between extremes preserves the same z and variance.
+    The two-scale claim concerns augmentation of a reserved positive-definite design on a finite grid. Integer
+    rounding gives a bound, without optimizing the diagnostic reserve or the nonlinear finite-bootstrap error.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -25,11 +24,10 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: https://github.com/vltanh/phylogenetics-open-questions/tree/main/shimodaira2002.1-diagnostic-scale-allocation
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Accompanying source-reviewed draft docs/paper.pdf. Concrete AU application
-    of classical design principles; no new general design theorem or established priority
-    claimed.
+  note: The rounding theorem requires C>a+b for the two unit costs. Positivity of the baseline keeps the information
+    matrix invertible at endpoint allocations.
 - title: An Approximately Unbiased Test of Phylogenetic Tree Selection
   authors:
   - Hidetoshi Shimodaira
@@ -37,9 +35,8 @@ sources:
   type: article
   location: Systematic Biology 51(3) (2002), 492-508
   relationship: background
-  note: Appendix remark 6 poses the scale/cost problem and notes the conflict between
-    two-scale estimation and diagnostic scales. Fisher/delta-method interpretation
-    is external to the finite-information Lean model.
+  note: Appendix remark 6 poses the scale/cost problem and notes the conflict between two-scale estimation and
+    diagnostic scales. Fisher/delta-method interpretation is external to the finite-information Lean model.
   author_endorsement: not-contacted
 - title: Optimum Allocation in Linear Regression Theory
   authors:
@@ -48,11 +45,9 @@ sources:
   type: article
   location: Annals of Mathematical Statistics 23(2) (1952), 255-262
   relationship: background
-  note: Classical c-optimality and two-parameter allocation geometry; credited prior
-    work.
+  note: Classical c-optimality and two-parameter allocation geometry; credited prior work.
   author_endorsement: not-contacted
-- title: Computing c-optimal experimental designs using the simplex method of linear
-    programming
+- title: Computing c-optimal experimental designs using the simplex method of linear programming
   authors:
   - Radoslav Harman
   - Tomas Jurik
@@ -69,15 +64,13 @@ sources:
   type: other
   location: https://cran.r-project.org/web/packages/OptimalDesign/OptimalDesign.pdf
   relationship: background
-  note: Version 1.0.3 primary manual documents cost constraints and protected runs.
-    Existing capability is credited.
+  note: Version 1.0.3 primary manual documents cost constraints and protected runs. Existing capability is credited.
 related_formalizations: []
 status:
-  scope: Concrete finite real 2x2 information model. Complete minimizer existence,
-    derivative/KKT necessity, global certificate sufficiency and lower bounds, constructive
-    two-support compression, pair polynomial/candidate formulas and rounding domination.
-    No compile/kernel/Comparator/NanoDa run. No newly declared axioms or proof admissions
-    in source. Runtime transitive axiom set has not been inspected.
+  scope: The rounding theorem requires C>a+b for the two unit costs. Positivity of the baseline keeps the information
+    matrix invertible at endpoint allocations. The two-scale claim concerns augmentation of a reserved positive-definite
+    design on a finite grid. Integer rounding gives a bound, without optimizing the diagnostic reserve or the
+    nonlinear finite-bootstrap error.
   sorry_count: 0
   sorry_in_definitions: 0
 automation:
@@ -86,113 +79,105 @@ automation:
     models:
     - OpenAI ChatGPT (exact runtime identifier not recorded)
     framework: ChatGPT Work
-    tool_setup: Parallel research agents; primary-source literature and repository/PR
-      audit; independent mathematical/source review; exact SymPy/Fraction checks;
-      PDF rendering. Lean compilation deliberately not performed.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared workspace
-    prompting_notes: Choose untouched theoretical phylogenetics questions, prioritize
-      practical results, and provide matching reviewed Lean and Palomar drafts.
-  notes: The user directed the work. AI agents wrote the specialization, source and
-    paper. Mathematical/source review is not kernel verification.
+    prompting_notes: Diagnostic-preserving scale allocation for the approximately unbiased bootstrap
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Every numbered finite-model result has matching Lean statements and
-    source proof. The statistical normal-CDF Fisher/delta-method interpretation is
-    stated background outside the formal model. The Python implementation is checked
-    independently, not refined in Lean. The rational numerical adapter does not certify
-    its CDF evaluation error. Computational bit complexity and statistical model adequacy
-    are not formal claims.
+  divergences: Every numbered finite-model result has matching Lean statements and source proof. The statistical
+    normal-CDF Fisher/delta-method interpretation is stated background outside the formal model. The Python
+    implementation is checked independently, not refined in Lean. The rational numerical adapter does not certify
+    its CDF evaluation error. Computational bit complexity and statistical model adequacy are not formal claims.
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI ChatGPT independent source reviewer
-  notes: Mathematics and source reviewed; 16 independent Challenge/Solution target
-    signatures and definitions compared byte-for-byte. No human line-by-line review,
-    elaboration, kernel checking, executed axiom audit, Comparator or NanoDa.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: ScaleDesignChallenge
   statements:
   - source: 'Lemma 1: certificate sufficiency'
     lean: ScaleDesignChallenge.certificate_optimal
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Lemma 1: certificate necessity'
     lean: ScaleDesignChallenge.optimum_certificate
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Lemma 1: global lower bound'
     lean: ScaleDesignChallenge.certificate_lower_bound
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Lemma 2: constructive affine-line compression'
     lean: ScaleDesignChallenge.line_compression
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Theorem 3: compression preserves the attained value'
     lean: ScaleDesignChallenge.compress_certificate
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Theorem 3: unconditional optimal two-scale augmentation'
     lean: ScaleDesignChallenge.exists_two_scale_optimizer
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 4: rational pair objective'
     lean: ScaleDesignChallenge.pair_polynomials
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 4: quadratic derivative numerator'
     lean: ScaleDesignChallenge.ratio_derivative_numerator
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 4: endpoint or stationary candidates'
     lean: ScaleDesignChallenge.ratio_minimum_candidates
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 4: constant-objective degeneracy'
     lean: ScaleDesignChallenge.ratio_constant_of_coefficients
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Lemma 5: information domination variance bound'
     lean: ScaleDesignChallenge.dominance_variance
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 6: feasible integral replicate counts'
     lean: ScaleDesignChallenge.two_cost_rounding
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 6: general rounded information bound'
     lean: ScaleDesignChallenge.rounded_pair_variance
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Proposition 6: complete two-cost rounding guarantee'
     lean: ScaleDesignChallenge.integer_pair_guarantee
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Lemma 1 proof: concrete objective derivative'
     lean: ScaleDesignChallenge.hasDerivAt_value_affine
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Finite information model: positive-definiteness criterion'
     lean: ScaleDesignChallenge.pd_of_entries
     module: ScaleDesign.Solution
-    status: source-reviewed-uncompiled
-    note: Proof source supplied without admissions; no kernel-verification claim.
-acknowledgements: Lean 4, Mathlib, SymPy, mpmath and the cited authors of optimal-design
-  and multiscale-bootstrap theory.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+acknowledgements: Lean 4, Mathlib, SymPy, mpmath and the cited authors of optimal-design and multiscale-bootstrap
+  theory.

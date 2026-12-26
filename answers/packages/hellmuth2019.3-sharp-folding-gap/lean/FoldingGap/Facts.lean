@@ -1,5 +1,6 @@
 import FoldingGap.Defs
 namespace FoldingGap
+open scoped Classical
 
 variable {V S : Type*}
 

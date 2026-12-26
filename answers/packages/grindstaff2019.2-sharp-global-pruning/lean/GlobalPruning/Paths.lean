@@ -13,7 +13,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
   induction p with
   | nil => simp [Chain.length]
   | @cons x y z hx hy hxy p ih =>
-    exact (dist_triangle x y z).trans (add_le_add_left ih _)
+    exact (dist_triangle x y z).trans (add_le_add_right ih _)
 
 /-- Every tree pair admits the two-segment route through the star tree. -/
 noncomputable def coneChain {x y : Weight α} (hx : IsTree x) (hy : IsTree y) : Chain x y :=

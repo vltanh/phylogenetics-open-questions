@@ -1,0 +1,10 @@
+import GoldmanBoundary.Main
+
+#print axioms GoldmanBoundaryChallenge.one_site_separates_constants
+#print axioms GoldmanBoundaryChallenge.fitted_rate_maximizes_likelihood
+#print axioms GoldmanBoundaryChallenge.tail_mixture
+#print axioms GoldmanBoundaryChallenge.six_site_rejection_table_mixture
+#print axioms GoldmanBoundaryChallenge.no_mismatch_probability
+#print axioms GoldmanBoundaryChallenge.finite_bootstrap_gap_from_no_mismatches
+#print axioms GoldmanBoundaryChallenge.invariant_conditional_tail
+#print axioms GoldmanBoundaryChallenge.composite_tail_valid

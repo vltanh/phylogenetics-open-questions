@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Exact perfect phylogeny haplotyping with few singly heterozygous sites}
+\author{The-Anh Vu-Le\\Formal Phylogenetics project}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study minimum perfect phylogeny haplotyping when each site is heterozygous in at most two distinct input genotypes. If no site is heterozygous in exactly one genotype, feasibility forces the entire phasing. More generally, with $p$ singly heterozygous sites, the parsimonious perfect-phylogeny solution can be found in $O^*(2^p\max(1,p)^p)$ time, regardless of the number of heterozygous sites per row. We also give a shared dynamic program for plain and phylogeny-constrained haplotyping when the compatibility graph has bounded treewidth and each row has bounded heterozygosity.
+\end{abstract}
+
+\section{Model and prior work}
+
+A genotype is a row over $\{0,1,2\}$, and a haplotype is a binary row of the same length. Two haplotypes resolve a genotype if they both agree with each of its $0$ or $1$ entries and differ at each $2$. Each unordered pair is called a resolution. We deduplicate input rows, which does not change the minimum number of distinct haplotypes needed. The number of rows is $n$ and the number of sites is $m$. In $(k,2)$-bounded instances each row has at most $k$ occurrences of $2$ and each column at most two. A singly heterozygous site has exactly one $2$; a shared site has exactly two. Write $p$ for the number of singly heterozygous sites. Homozygous-only columns, including nonconstant columns, are allowed.
+
+Parsimony Haplotyping (PH) minimizes the number of distinct haplotypes over one chosen resolution per genotype. Minimum Perfect Phylogeny Haplotyping (MPPH) also requires that their union pass the four-gamete test: no pair of columns displays all four binary pairs. This is the unrooted criterion, with no specified ancestral row \cite[Section I]{shore}\cite[Section 1]{lam}. Any feasible highly redundant haplotype set can be restricted to the union of one resolving pair per row, since the four-gamete constraint is hereditary. The feasibility problem alone is PPH.
+
+Van Iersel, Keijsper, Kelk and Stougie ask in Section V for the complexity of both $(k,2)$ problems for every fixed $k\ge3$ \cite{shore}. Their Theorems 1--2 give APX-hardness at $(3,3)$, and Section III gives polynomial results at $(2,*)$ and in structural subcases of $(*,2)$. Cicalese and Milani\v{c} give a polynomial PH algorithm for bounded compatibility-graph treewidth via a polynomial candidate set \cite[Theorem 2]{cm}. Keijsper and Oosterwijk establish polynomial PH for bounded pastings of cliques, trees and circuits \cite[Theorem 7 and Corollary 1]{ko}. Bafna et al.\ use the forced and free parities of pairs of sites in PPH and represent its feasible phased solutions \cite[Sections 3--5]{bafna}. We use the special structure of columns with at most two heterozygous entries to optimize among those solutions.
+
+\section{Phase constraints and the shared-site graph}
+
+Choose a first chromosome for each row as follows. If the row has a shared site, its first such site has allele 0 on the first chromosome. Otherwise, the same convention applies to its first singly heterozygous site, if any. These choices order each unordered resolution uniquely. Write $x_{ia}$ for the allele on the first chromosome for an ambiguous entry in row $i$ and site $a$, with the reference allele set to zero. The unordered pair in two sites where row $i$ is doubly heterozygous is determined by the parity $x_{ia}\oplus x_{ib}$.
+
+\begin{lemma}\label{lem:parity}
+Fix two sites and let $D$ be the set of binary pairs forced by all rows other than those doubly heterozygous at these sites. The four-gamete condition for this site pair is equivalent to the following constraints.
+\begin{enumerate}
+\item Reject if $D$ is the full four-pair set.
+\item For each doubly heterozygous row, allow parity $z\in\{0,1\}$ only when $D\cup\{(0,z),(1,1\oplus z)\}$ is not the full set.
+\item If two distinct rows are doubly heterozygous there, their parities must agree.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A row with no $2$ contributes one forced pair. A row with one $2$ contributes both choices at that site paired with its fixed allele at the other. Doubly heterozygous rows contribute precisely a parity class of two pairs. Distinct parity classes together supply the full set. If all such rows contribute the same class, the union forbids exactly the choices described in item 2.
+\end{proof}
+
+The resulting constraints are an affine system over $\mathbb F_2$: a single permitted parity is an equation, and a cross-row condition equates two parities. The shared-site graph has one vertex per genotype and one edge per shared site, joining the two heterozygous rows. Parallel edges are allowed. A two-row component with $q$ edges is called a doubleton. Let $d$ be the number of doubletons, and let $q_D$ be the number of shared sites in doubleton $D$.
+
+\begin{theorem}\label{thm:forced}
+On shared sites, every row outside a doubleton has at most one possible normalized first-chromosome pattern in a feasible phasing. The two rows of a doubleton have equal normalized patterns on their common shared sites. If distinct input rows admit a perfect-phylogeny resolution, then $d\le p$. In particular, if $p=0$, the whole instance has at most one feasible ordered tuple of unordered genotype resolutions.
+\end{theorem}
+\begin{proof}
+Consider a row $i$ incident to shared sites $a,b$ with different other endpoints $j,\ell$. Row $j$ has a fixed allele at $b$, and row $\ell$ has a fixed allele at $a$. Their contributions to this pair of sites contain three distinct gametes. The parity of row $i$ must avoid the missing fourth gamete, which determines its parity at $a,b$. If $i$ has at least two different neighbors, all cross-group parities are therefore fixed. The graph whose vertices are its shared sites and whose edges join sites with different other endpoints is connected, so fixing the reference allele determines its entire normalized pattern.
+
+A vertex with just one neighbor in a component with at least three vertices has a neighbor with at least two distinct neighbors. All its shared sites also occur at the neighbor, and all pairwise parities on them agree across the two rows by Lemma~\ref{lem:parity}. This determines the original vertex's shared pattern. A row with no shared sites has the empty shared pattern. The same parity equality gives the equality of normalized patterns in a doubleton.
+
+Two rows sharing any heterozygous site cannot have opposite fixed alleles at any other site in a feasible instance: those two sites would already display all four gametes. The two rows in a doubleton have the same shared heterozygous sites, so they would be identical if neither had a singly heterozygous site. Each doubleton therefore uses at least one singly heterozygous site, disjoint from the sites used by other doubletons. This proves $d\le p$. When $p=0$ no doubleton remains in a feasible matrix, and then all sites of each genotype have fixed phase or homozygous alleles.
+\end{proof}
+
+Even with $p=0$, the relevant instances extend beyond compatibility cliques and the case $k=2$. For $m\ge3$, take one row $2^m$ and the $m$ rows $1^{i-1}2\,0^{m-i}$ for $1\le i\le m$. The first and last short rows disagree at a fixed site, so the compatibility graph is not a clique. Every site has exactly two occurrences of $2$. The prefixes $1^i0^{m-i}$ for $0\le i\le m$ give a perfect-phylogeny solution on a path and hence the unique choice of resolutions.
+
+\section{Optimizing over doubletons}
+
+\begin{theorem}\label{thm:fpt}
+\emph{MPPH} with at most two occurrences of $2$ per site admits a constructive algorithm in $O^*(2^p\max(1,d)^d)\subseteq O^*(2^p\max(1,p)^p)$ time on feasible inputs. The latter time bound holds also on infeasible inputs. Here $O^*$ suppresses polynomial factors in the explicit input size. No bound on the number of occurrences of $2$ per row is needed.
+\end{theorem}
+\begin{proof}
+Reject any violation of Lemma~\ref{lem:parity}, and reject if $d>p$. Enumerate the at most $2^p$ assignments to the first-allele bits on singly heterozygous sites that are not already fixed as row references. After these bits are fixed, the affine feasibility equations split by components of the shared-site graph. A cross-row equation can only use two sites with the same two heterozygous rows. A one-row equation remains within its own row after substitution. Equations with no shared variables give immediate checks. Solve each group by affine elimination and skip the private assignment if any group is inconsistent.
+
+By Theorem~\ref{thm:forced}, all nondoubleton groups now have a single phasing. Let $H_0$ be the union of their haplotypes. Each doubleton $D$ has an affine family of feasible normalized patterns on its shared sites $Q_D$. Once a pattern $x_D$ is selected the ordered resolutions of its two rows are determined; write $H_D(x_D)$ for the set of the resulting haplotypes. The normalized pattern of a binary word on $Q_D$ is its restriction, complemented throughout if necessary to give first entry zero.
+
+For any other doubleton $A$, both its rows have the same fixed alleles on $Q_D$. Indeed all its entries there are fixed, and opposite fixed entries in the two rows of $A$ would contradict feasibility at their own shared site. A shared haplotype with $A$ therefore requires $x_D$ to be the normalized pattern of this fixed word. Call these at most $d-1$ patterns special for $D$, and retain each that is feasible. Any other pattern of $D$ shares no haplotype with any other doubleton, whatever the other choices. Thus a single nonspecial pattern minimizing $|H_D(x_D)\setminus H_0|$ suffices.
+
+To find such a pattern, include each feasible nonspecial pattern induced by any haplotype of $H_0$. A choice outside this list and outside the special patterns has no overlap with $H_0$ either. All choices outside the lists contribute the same number $|H_D(x_D)|$: the two common-site words are $x_D$ and its complement, and two of the four haplotypes can agree only when they use the same word. Equality on sites outside $Q_D$ is already fixed because those sites in the two rows are homozygous or assigned private bits. Therefore one feasible pattern outside the lists suffices. Elimination yields a basis for each affine family, and enumerating at most one more distinct family member than the total number of listed patterns finds a witness outside the lists or determines that none exists. Both tests and enumeration take polynomial time in the input size.
+
+For each doubleton keep the feasible special patterns and the best nonspecial pattern, if any. Replacing a nonspecial pattern in any solution by the retained one cannot increase the distinct haplotype count. Indeed its contribution outside $H_0$ is disjoint from all other groups. Thus the global minimum is attained among at most $\max(1,d)^d$ combinations. For each combination evaluate the cardinality of the union with $H_0$. Its optimal union supplies the witness. Elimination, constructing the lists, and evaluating any union take polynomial time. The rejection condition $d>p$ handles all inputs for which the sharper feasible bound would not imply the claimed $p$-parameter bound.
+\end{proof}
+
+For comparison, under the finite row bound $k\ge1$, enumerating the entire affine solution space is already possible in $O^*(2^{p+\sum_D(q_D-1)})$ time. Each doubleton has $q_D-1$ free normalized shared positions at most, and all other shared patterns are fixed. The compressed algorithm removes the dependence of this search on $\sum_D(q_D-1)$.
+
+\section{Bounded compatibility-graph treewidth}
+
+The compatibility graph joins genotypes that can share a haplotype. Equivalently, they do not have opposite fixed bits in any site. A tree decomposition consists of a tree of vertex bags where every row occurs, every edge is covered by a bag, and the bags containing any row form a subtree. Its width is the maximum bag size minus one.
+
+\begin{theorem}\label{thm:tw}
+For a $(k,2)$-bounded instance with a supplied width-$w$ tree decomposition of the compatibility graph, either \emph{PH} or \emph{MPPH} can be solved constructively in $O^*(2^{\max(0,k-1)(w+1)})$ time, where the suppressed factor is polynomial in the explicit input and decomposition sizes.
+\end{theorem}
+\begin{proof}
+Use a variable per genotype whose domain is its possible unordered resolving pairs. Each domain has size at most $2^{\max(0,k-1)}$, since on a row with at least one heterozygous entry one reference allele can be fixed and there is one choice for every other heterozygous position. In MPPH, apply the unary and binary restrictions of Lemma~\ref{lem:parity}. A binary restriction can link only rows sharing two heterozygous sites. If those rows are incompatible, opposite fixed bits at another site together with one shared ambiguous site force all four gametes, which was already rejected by item 1. Otherwise their edge lies in a bag. In PH there are no feasibility restrictions on domain choices.
+
+Every candidate haplotype occurs in the domains of a clique of rows, since rows that can use it are compatible. Each clique lies in a decomposition bag: the subtrees of bags containing its vertices intersect pairwise, and pairwise-intersecting subtrees of a finite tree have a common vertex. For the latter fact, root the tree and choose a subtree whose closest-to-root vertex has maximal depth. Every subtree meeting it contains that vertex, by the two closest-to-root vertices lying on the path to an intersection point. Place the cost of a candidate haplotype in one bag containing its carrier clique. The cost is one if any row there selects the haplotype and zero otherwise. This charges every distinct haplotype once. Assign each feasibility restriction to a bag containing its scope.
+
+For each bag enumerate assignments to its row variables, check its assigned restrictions, and add its local cost. At a child bag keep the minimum cost for each joint choice of the rows in its intersection with the parent bag. The connectedness condition for row occurrences ensures all assembled choices agree globally. Summing independently optimized child costs then gives the optimum for every parent state. At the root the minimum cost is the optimal union cardinality. Keeping choices realizing the minima reconstructs a witness. The number of assignments per bag is at most $2^{\max(0,k-1)(w+1)}$. The full domain lists, carrier cliques, constraints and bag placement can be constructed within polynomial factors of this same bound. This proves the theorem.
+\end{proof}
+
+The compatibility-treewidth result for PH on $(*,2)$-bounded data was already known without a row bound \cite[Theorem 2]{cm}. The new part of Theorem~\ref{thm:tw} is the explicit joint bound with the phylogenetic optimization constraint. The algorithms leave the unrestricted $(k,2)$ classification open for both objectives.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the investigation. OpenAI Codex contributed the arguments, reference implementations, manuscript and draft Lean statements. Leo van Iersel, Judith Keijsper, Steven Kelk and Leen Stougie posed the original question.
+
+\begin{thebibliography}{9}
+\bibitem{shore} L. van Iersel, J. Keijsper, S. Kelk and L. Stougie.
+Shorelines of islands of tractability: algorithms for parsimony and minimum perfect phylogeny haplotyping problems.
+\emph{IEEE/ACM TCBB} 5(2), 301--312 (2008). \href{https://doi.org/10.1109/TCBB.2007.70232}{DOI}.
+\bibitem{lam} F. Lam, D. Gusfield and S. Sridhar.
+Generalizing the splits equivalence theorem and four gamete condition: perfect phylogeny on three state characters.
+\href{https://csiflabs.cs.ucdavis.edu/~gusfield/fullthreestate.pdf}{Full text}.
+\bibitem{cm} F. Cicalese and M. Milani\v{c}. On Parsimony Haplotyping.
+Universit\"at Bielefeld Technical Report 2008-04. \href{https://noah.nrw/ubbihs/download/pdf/5122895}{Full text}.
+\bibitem{ko} J. Keijsper and T. Oosterwijk.
+Tractable cases of $(*,2)$-bounded parsimony haplotyping.
+\emph{IEEE/ACM TCBB} 12(1), 234--247 (2015). \href{https://doi.org/10.1109/TCBB.2014.2352031}{DOI}.
+\bibitem{bafna} V. Bafna, D. Gusfield, G. Lancia and S. Yooseph.
+Haplotyping as perfect phylogeny: a direct approach.
+UC Davis Technical Report CSE-2002-21 (2002). \href{https://csiflabs.cs.ucdavis.edu/~gusfield/pp.pdf}{Full text}.
+\end{thebibliography}
+\end{document}

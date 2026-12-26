@@ -33,7 +33,7 @@ def products():
             archive.writestr(info, raw, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     raw_zip = data.getvalue()
     manifest = dict(question="hellmuth2019.4", status="Partial",
-                    formal_verification="complete source-reviewed draft; uncompiled",
+                    formal_verification="Lean build, axiom audit and local Comparator passed",
                     archive="palomar-submission.zip", archive_sha256=hashlib.sha256(raw_zip).hexdigest(),
                     files=entries)
     raw_manifest = (json.dumps(manifest, indent=2) + "\n").encode()

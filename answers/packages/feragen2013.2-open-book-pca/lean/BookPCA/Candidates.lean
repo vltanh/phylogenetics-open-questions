@@ -1,7 +1,7 @@
 import BookPCA.Polynomials
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter Polynomial
 namespace BookPCA
 
@@ -22,9 +22,10 @@ noncomputable def RationalProblem.candidates (P : RationalProblem) : Finset ℝ 
 
 theorem rational_derivative (P : RationalProblem) (s : ℝ) (hd : P.denominator.eval s ≠ 0) :
     HasDerivAt P.value (P.stationary.eval s / (P.denominator.eval s) ^ 2) s := by
-  simpa [RationalProblem.value, RationalProblem.stationary,
-    Polynomial.eval_sub, Polynomial.eval_mul] using
-    (P.numerator.hasDerivAt s).div (P.denominator.hasDerivAt s) hd
+  have h := (P.numerator.hasDerivAt s).div (P.denominator.hasDerivAt s) hd
+  unfold RationalProblem.value RationalProblem.stationary
+  rw [eval_sub, eval_mul, eval_mul]
+  exact h
 
 /-- A feasible branch minimum is a nonzero guard root or a stationary root.
 This includes isolated feasible slopes and intersections of several boundaries. -/
@@ -43,15 +44,17 @@ theorem rational_minimum_root (P : RationalProblem) (s : ℝ) (hs : P.Feasible s
       · have hpos : 0 < p.eval s := lt_of_le_of_ne (hs.2 p hp)
           (Ne.symm (fun he => hb ⟨p, hp, hz, he⟩))
         have he : ∀ᶠ t in 𝓝 s, 0 < p.eval t :=
-          (isOpen_lt continuous_const p.continuous).mem_nhds hpos
+          (isOpen_lt continuous_const p.continuous).mem_nhds
+            (show s ∈ {t : ℝ | 0 < p.eval t} from hpos)
         filter_upwards [he] with t ht
         exact le_of_lt ht
     have hn : {t | P.Feasible t} ∈ 𝓝 s := by
-      filter_upwards [hguard, isOpen_Ioi.mem_nhds hs.1] with t ht hp
+      have hpos : Set.Ioi (0 : ℝ) ∈ 𝓝 s := isOpen_Ioi.mem_nhds (show s ∈ Set.Ioi 0 from hs.1)
+      filter_upwards [hguard, hpos] with t ht hp
       exact ⟨hp, ht⟩
     have hm : IsMinOn P.value {t | P.Feasible t} s := hmin
     have hz := (hm.isLocalMin hn).hasDerivAt_eq_zero (rational_derivative P s hd)
-    exact Or.inr ((div_eq_zero_iff).mp hz).resolve_right (pow_ne_zero 2 hd)
+    exact Or.inr (((div_eq_zero_iff).mp hz).resolve_right (pow_ne_zero 2 hd))
 
 /-- An identically zero stationary polynomial gives a constant objective on all
 positive slopes, even if the feasible domain is disconnected. -/

@@ -9,37 +9,79 @@ variable [DecidableEq I] (cin : A → C)
 mutual
   theorem reachT_margins {t : Tree L} {a b : I → TConfig A t} {k : ℕ}
       (h : TReach cin t a b k) : MarginsT t a b := by
-    cases h with
-    | refl a => exact marginsT_refl _ _
-    | swap a i j hc => exact marginsT_reindex _ _ (Equiv.swap i j)
-    | below c h => exact ⟨sameRows_refl c, reachF_margins cin h⟩
-    | trans h₁ h₂ => exact marginsT_trans _ (reachT_margins cin h₁) (reachT_margins cin h₂)
+    refine TReach.rec
+      (motive_1 := fun t a b _ _ => MarginsT t a b)
+      (motive_2 := fun f a b _ _ => MarginsF f a b)
+      ?_ ?_ ?_ ?_ ?_ ?_ h
+    · intro t a
+      exact marginsT_refl _ _
+    · intro t a i j hc
+      exact marginsT_reindex _ _ (Equiv.swap i j)
+    · intro l f c a b k h ih
+      exact ⟨sameRows_refl c, ih⟩
+    · intro t a b c k m h₁ h₂ ih₁ ih₂
+      exact marginsT_trans _ ih₁ ih₂
+    · intro a b
+      trivial
+    · intro t f a b c d k m h₁ h₂ ih₁ ih₂
+      exact ⟨ih₁, ih₂⟩
   theorem reachF_margins {f : Forest L} {a b : I → FConfig A f} {k : ℕ}
       (h : FReach cin f a b k) : MarginsF f a b := by
-    cases h with
-    | nil a b => trivial
-    | cons h₁ h₂ => exact ⟨reachT_margins cin h₁, reachF_margins cin h₂⟩
+    refine FReach.rec
+      (motive_1 := fun t a b _ _ => MarginsT t a b)
+      (motive_2 := fun f a b _ _ => MarginsF f a b)
+      ?_ ?_ ?_ ?_ ?_ ?_ h
+    · intro t a
+      exact marginsT_refl _ _
+    · intro t a i j hc
+      exact marginsT_reindex _ _ (Equiv.swap i j)
+    · intro l f c a b k h ih
+      exact ⟨sameRows_refl c, ih⟩
+    · intro t a b c k m h₁ h₂ ih₁ ih₂
+      exact marginsT_trans _ ih₁ ih₂
+    · intro a b
+      trivial
+    · intro t f a b c d k m h₁ h₂ ih₁ ih₂
+      exact ⟨ih₁, ih₂⟩
 end
 
 mutual
   theorem reachT_boundary {t : Tree L} {a b : I → TConfig A t} {k : ℕ}
       (h : TReach cin t a b k) : ∀ i, cin (root (a i)) = cin (root (b i)) := by
-    cases h with
-    | refl a => intro i; rfl
-    | swap a i j hc =>
-      intro r
+    refine TReach.rec
+      (motive_1 := fun t a b _ _ => ∀ i, cin (root (a i)) = cin (root (b i)))
+      (motive_2 := fun f a b _ _ => ∀ i, colors cin f (a i) = colors cin f (b i))
+      ?_ ?_ ?_ ?_ ?_ ?_ h
+    · intro t a i
+      rfl
+    · intro t a i j hc r
       exact (swap_preserves_color (fun s => cin (root (a s))) hc r).symm
-    | below c h => intro i; rfl
-    | trans h₁ h₂ =>
-      intro i
-      exact (reachT_boundary cin h₁ i).trans (reachT_boundary cin h₂ i)
+    · intro l f c a b k h ih i
+      rfl
+    · intro t a b c k m h₁ h₂ ih₁ ih₂ i
+      exact (ih₁ i).trans (ih₂ i)
+    · intro a b i
+      rfl
+    · intro t f a b c d k m h₁ h₂ ih₁ ih₂ i
+      exact congrArg₂ List.cons (ih₁ i) (ih₂ i)
   theorem reachF_boundary {f : Forest L} {a b : I → FConfig A f} {k : ℕ}
       (h : FReach cin f a b k) : ∀ i, colors cin f (a i) = colors cin f (b i) := by
-    cases h with
-    | nil a b => intro i; rfl
-    | cons h₁ h₂ =>
-      intro i
-      exact congrArg₂ List.cons (reachT_boundary cin h₁ i) (reachF_boundary cin h₂ i)
+    refine FReach.rec
+      (motive_1 := fun t a b _ _ => ∀ i, cin (root (a i)) = cin (root (b i)))
+      (motive_2 := fun f a b _ _ => ∀ i, colors cin f (a i) = colors cin f (b i))
+      ?_ ?_ ?_ ?_ ?_ ?_ h
+    · intro t a i
+      rfl
+    · intro t a i j hc r
+      exact (swap_preserves_color (fun s => cin (root (a s))) hc r).symm
+    · intro l f c a b k h ih i
+      rfl
+    · intro t a b c k m h₁ h₂ ih₁ ih₂ i
+      exact (ih₁ i).trans (ih₂ i)
+    · intro a b i
+      rfl
+    · intro t f a b c d k m h₁ h₂ ih₁ ih₂ i
+      exact congrArg₂ List.cons (ih₁ i) (ih₂ i)
 end
 
 variable (cout : A → List C) (allowed : L → A → Prop)
@@ -48,24 +90,43 @@ mutual
   theorem reachT_valid {t : Tree L} {a b : I → TConfig A t} {k : ℕ}
       (h : TReach cin t a b k) (ha : ∀ i, ValidT cin cout allowed t (a i)) :
       ∀ i, ValidT cin cout allowed t (b i) := by
-    cases h with
-    | refl a => exact ha
-    | swap a i j hc => exact fun r => ha (Equiv.swap i j r)
-    | below c h =>
-      intro i
-      exact ⟨(ha i).1,
-        reachF_valid cin cout allowed h (fun j => (ha j).2.1) i,
+    refine TReach.rec
+      (motive_1 := fun t a b _ _ => (∀ i, ValidT cin cout allowed t (a i)) → ∀ i, ValidT cin cout allowed t (b i))
+      (motive_2 := fun f a b _ _ => (∀ i, ValidF cin cout allowed f (a i)) → ∀ i, ValidF cin cout allowed f (b i))
+      ?_ ?_ ?_ ?_ ?_ ?_ h ha
+    · intro t a ha
+      exact ha
+    · intro t a i j hc ha r
+      exact ha (Equiv.swap i j r)
+    · intro l f c a b k h ih ha i
+      exact ⟨(ha i).1, ih (fun j => (ha j).2.1) i,
         (reachF_boundary cin h i).symm.trans (ha i).2.2⟩
-    | trans h₁ h₂ =>
-      exact reachT_valid cin cout allowed h₂ (reachT_valid cin cout allowed h₁ ha)
+    · intro t a b c k m h₁ h₂ ih₁ ih₂ ha
+      exact ih₂ (ih₁ ha)
+    · intro a b ha i
+      trivial
+    · intro t f a b c d k m h₁ h₂ ih₁ ih₂ ha i
+      exact ⟨ih₁ (fun j => (ha j).1) i, ih₂ (fun j => (ha j).2) i⟩
   theorem reachF_valid {f : Forest L} {a b : I → FConfig A f} {k : ℕ}
       (h : FReach cin f a b k) (ha : ∀ i, ValidF cin cout allowed f (a i)) :
       ∀ i, ValidF cin cout allowed f (b i) := by
-    cases h with
-    | nil a b => exact fun _ => True.intro
-    | cons h₁ h₂ =>
-      exact fun i => ⟨reachT_valid cin cout allowed h₁ (fun j => (ha j).1) i,
-        reachF_valid cin cout allowed h₂ (fun j => (ha j).2) i⟩
+    refine FReach.rec
+      (motive_1 := fun t a b _ _ => (∀ i, ValidT cin cout allowed t (a i)) → ∀ i, ValidT cin cout allowed t (b i))
+      (motive_2 := fun f a b _ _ => (∀ i, ValidF cin cout allowed f (a i)) → ∀ i, ValidF cin cout allowed f (b i))
+      ?_ ?_ ?_ ?_ ?_ ?_ h ha
+    · intro t a ha
+      exact ha
+    · intro t a i j hc ha r
+      exact ha (Equiv.swap i j r)
+    · intro l f c a b k h ih ha i
+      exact ⟨(ha i).1, ih (fun j => (ha j).2.1) i,
+        (reachF_boundary cin h i).symm.trans (ha i).2.2⟩
+    · intro t a b c k m h₁ h₂ ih₁ ih₂ ha
+      exact ih₂ (ih₁ ha)
+    · intro a b ha i
+      trivial
+    · intro t f a b c d k m h₁ h₂ ih₁ ih₂ ha i
+      exact ⟨ih₁ (fun j => (ha j).1) i, ih₂ (fun j => (ha j).2) i⟩
 end
 
 theorem realize_swaps {t : Tree L} (a : I → TConfig A t) (l : List (I × I))

@@ -7,18 +7,20 @@ open scoped BigOperators
 theorem gram_rotate {E K : Type*} [Fintype K] [DecidableEq K]
     (B : E → K → ℝ) (R : K → K → ℝ) (hR : OrthogonalRows R) :
     ∀ e f, gram (rotate B R) e f = gram B e f := by
-  have hmat : (R : Matrix K K ℝ) * R.transpose = 1 := by
+  let A : Matrix E K ℝ := B
+  let U : Matrix K K ℝ := R
+  have hmat : U * U.transpose = 1 := by
     ext i j
     exact hR i j
-  have h : ((B : Matrix E K ℝ) * R) * (B * R).transpose = B * B.transpose := by
+  have h : (A * U) * (A * U).transpose = A * A.transpose := by
     calc
-      (B * R) * (B * R).transpose = (B * R) * (R.transpose * B.transpose) := by
+      (A * U) * (A * U).transpose = (A * U) * (U.transpose * A.transpose) := by
         rw [Matrix.transpose_mul]
-      _ = B * ((R * R.transpose) * B.transpose) := by
+      _ = A * ((U * U.transpose) * A.transpose) := by
         simp only [Matrix.mul_assoc]
-      _ = B * B.transpose := by rw [hmat, Matrix.one_mul]
+      _ = A * A.transpose := by rw [hmat, Matrix.one_mul]
   intro e f
-  simpa [gram, rotate, Matrix.mul_apply] using congrFun (congrFun h e) f
+  simpa only [gram, rotate, Matrix.mul_apply, Matrix.transpose_apply] using! congrFun (congrFun h e) f
 
 /-- Squared feature distance is computed directly from the projector kernel. -/
 theorem distanceSq_gram {E K : Type*} [Fintype K]

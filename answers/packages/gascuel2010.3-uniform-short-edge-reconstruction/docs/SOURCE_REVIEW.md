@@ -1,6 +1,7 @@
 # Source and priority review
 
-Question: **gascuel2010.3**. Original question status: **Partial**. This directory's finite-tree short-edge result: **Claimed**, with source-reviewed, uncompiled Lean. The multistate Yule critical-ratio assertion is not resolved here; its complete prior-work status requires the appendix review below.
+The finite-tree result addresses the short-edge assertion of `gascuel2010.3`.
+The multistate Yule critical ratio requires separate analysis.
 
 ## Primary sources inspected
 
@@ -23,20 +24,3 @@ A final public-source search checked author publication pages, the published PMC
 The 2020 supplementary appendix is named `OnlineAppendixRevised_GascuelSteel_USYB-2019-012.pdf`, Dryad file 104982. Its public metadata identifies a 334,250-byte file with MD5 `d79f612f395783bf7f6a794c154a527d`. The public file URL returned HTTP 403; the API-linked download returned HTTP 401 in this session. Its full proof was therefore **not inspected**. A priority review against that appendix is required before asserting publication novelty. The accessible article establishes fixed-height Yule high-birth consistency; it does not state the present arbitrary-finite-tree estimate or the full fixed-ratio critical-transition assertion. Absence from that accessible text is not proof of novelty.
 
 The draft retains the finite-tree result as **Claimed** rather than treating a search as a novelty certificate. Its explicit contributions are the two-error barrier, constants independent of alphabet size, heterogeneous statewise channels, and optimal first-order error coefficients: 1 for ordinary uniform ties and 2 for unambiguous recovery. Standard Fitch optimality, Markov factorization, probability calculus and induction are background.
-
-## Repository exclusion audit
-
-The parent agent refreshed the remote history and reviewed pull requests through **#273**, finding no other attempt for `gascuel2010.3` beyond this package in **PR #271**. An earlier read-only scan of all 230 then-available `origin/*` refs found no historical Markdown or Palomar metadata match for this question or result. That scan excluded `questions.tsv`, which contains the catalogue question on every branch.
-
-Previously attempted or parked questions were excluded, including Didier2011.1; Tuffley1997.1/.3; Steel1995.1/.2; Wu2008.2/DCM2.2; Fischer2010.1/.2; Herbst2017/2019; Fischer2009.1 (PR142); Fischer2018.4 (PR183); Fischer2025-correctness.4 (PR184); Scotland2015.1 (PR220); and Roch2021.1's critical-boundary attempt. Gascuel2010.1 was excluded because the earlier monotonicity gap was already addressed in the literature.
-
-## Review status
-
-- The main proof was independently read by the parent and two parallel research agents. They found no mathematical blocker in conditional transport, independence, merge monotonicity or the polynomial certificates.
-- The source models finite real probability laws and literal sampling; it does not assume the success bound as a field or hypothesis.
-- The manuscript and formal targets distinguish the sharp coefficient 2 for unambiguous recovery from coefficient 1 for ordinary uniform-tie accuracy. Both sharpness statements concern edge-change probability, with arbitrarily small positive counterexamples to every smaller coefficient.
-- The ordinary-accuracy extension was written by a separate agent and independently reviewed. Its auxiliary definitions occur only in the proof source; the Challenge's final target signatures depend exclusively on shared definitions.
-- Exact finite checks and source synchronization passed. Lean elaboration, compilation, kernel checking, axiom audit, Comparator and NanoDa were not run.
-- No independent human review, author endorsement or Palomar acceptance is claimed.
-
-Reviewed on 29 November 2026 in the task's reporting timezone (30 November UTC).

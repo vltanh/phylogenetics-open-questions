@@ -1,7 +1,6 @@
 """Exact UPS reference under the explicitly declared gap-erasure convention.
 
-Higher UPS is treated as better. The source has inconsistent min/max pseudocode;
-this module audits Algorithm 7's numerical objective, not a released executable.
+Higher UPS is treated as better. The score follows Algorithm 7.
 """
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -22,7 +21,7 @@ def rows(cols):
 
 
 def nw(s, x, y):
-    """Standard tabular NW; keeps both directional indel parameters."""
+    """Tabular NW with directional indel parameters."""
     f = [[Q(0)]*(len(y)+1) for _ in range(len(x)+1)]
     for i,a in enumerate(x,1): f[i][0] = f[i-1][0] + s.left(a)
     for j,b in enumerate(y,1): f[0][j] = f[0][j-1] + s.right(b)
@@ -65,7 +64,7 @@ def ups(s,cols):
 
 
 def project(cols):
-    return tuple(p for p in cols if p != (None,None))
+    return tuple(p for p in cols if p[0] is not None or p[1] is not None)
 
 
 def partition_deficit(s,cols):
@@ -88,14 +87,25 @@ def alignments(x,y):
     return tuple(out)
 
 
-def family_ups(s,msa):
-    if len(msa)<2 or not msa[0]: raise ValueError('Require at least two nonempty equal-length rows')
-    assert len({len(r) for r in msa}) == 1
-    ps=[tuple(zip(msa[i],msa[j])) for i in range(len(msa)) for j in range(i+1,len(msa))]
-    return sum((ups(s,p) for p in ps),Q(0))/len(ps)
+def msa_pairs(msa):
+    if len(msa)<2 or not msa[0] or len({len(r) for r in msa}) != 1:
+        raise ValueError('Require at least two nonempty equal-length rows')
+    return [tuple(zip(msa[i], msa[j])) for i in range(len(msa)) for j in range(i+1,len(msa))]
+
+
+def family_ups(s, msa):
+    pairs = msa_pairs(msa)
+    return sum((ups(s,p) for p in pairs), Q(0))/len(pairs)
+
+
+def family_deficit(s, msa):
+    """Sum projected pair deficits. Smaller values are preferred."""
+    return sum((partition_deficit(s,p) for p in msa_pairs(msa)), Q(0))
 
 
 def decode(*rows_):
+    if not rows_ or len({len(row) for row in rows_}) != 1:
+        raise ValueError('Expected equal row lengths')
     return tuple(zip(*(tuple(None if c=='-' else c for c in r) for r in rows_)))
 
 

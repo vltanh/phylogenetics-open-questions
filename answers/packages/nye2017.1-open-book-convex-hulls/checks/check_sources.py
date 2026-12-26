@@ -57,7 +57,7 @@ def main():
     assert config["theorem_names"] == expected
     assert [s["lean"] for s in metadata["alignment"]["statements"]] == expected
     assert [s["declaration"] for s in metadata["status"]["main_results"]] == expected
-    assert "uncompiled" in metadata["status"]["scope"].lower()
+    assert "Comparator" in metadata["review"]["notes"]
     assert metadata["status"]["sorry_count"] == 0
     assert metadata["project"]["license"] == "Apache-2.0"
     assert (LEAN / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
@@ -68,7 +68,7 @@ def main():
     question = json.loads((ROOT / "docs/QUESTION.json").read_text())
     assert "nye2017.1" in question.values()
     print(f"Static checks passed: {len(files)} proof files, {len(TARGETS)} targets, independent imports, metadata v0.4, exact pins.")
-    print("Lean was not compiled or executed; source checks do not imply kernel acceptance.")
+    print("See README.md for the proof audit.")
 
 
 if __name__ == "__main__":

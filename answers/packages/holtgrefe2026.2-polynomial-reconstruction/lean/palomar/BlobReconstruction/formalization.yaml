@@ -1,124 +1,224 @@
-{
-  "version": "v0.4",
-  "project": {
-    "name": "Cubic query bounds for level-two and level-three semi-directed networks",
-    "description": "Adaptive reconstruction by crucial seeds and orientation-aware leaf insertion.",
-    "authors": [
-      "The-Anh Vu-Le (project direction)",
-      "OpenAI Codex (AI-assisted research and drafting)"
-    ],
-    "responsible_maintainers": [
-      "The-Anh Vu-Le"
-    ],
-    "license": "Apache-2.0"
-  },
-  "classification": {
-    "arxiv": [
-      "cs.DS",
-      "q-bio.PE"
-    ],
-    "msc2020": [
-      "05C85",
-      "92D15"
-    ]
-  },
-  "sources": [
-    {
-      "title": "Cubic query bounds for level-two and level-three semi-directed networks",
-      "authors": [
-        "The-Anh Vu-Le",
-        "OpenAI Codex"
-      ],
-      "type": "original-proof",
-      "location": "docs/paper.pdf",
-      "relationship": "formalizes"
-    },
-    {
-      "title": "Encoding level-3 semi-directed phylogenetic networks by quarnets and quinnets",
-      "authors": [
-        "Niels Holtgrefe",
-        "Katharina T. Huber",
-        "Leo van Iersel",
-        "Vincent Moulton"
-      ],
-      "type": "preprint",
-      "id": "arXiv:2610.07855v1",
-      "location": "Section 5 (p. 15)",
-      "relationship": "background"
-    }
-  ],
-  "status": {
-    "scope": "Seed criterion, oriented local insertion, adaptive elimination, and query counts.",
-    "sorry_count": 7,
-    "sorry_in_definitions": 0,
-    "axioms": [],
-    "axiom_audit_status": "Deferred with Lean compilation."
-  },
-  "automation": {
-    "methods": [
-      {
-        "method": "agent",
-        "models": [
-          "OpenAI Codex"
-        ],
-        "framework": "OpenAI Codex",
-        "tool_setup": "Primary-source review, mixed-graph reconstruction checks and TeX."
-      }
-    ],
-    "notes": "OpenAI Codex worked under The-Anh Vu-Le's direction."
-  },
-  "review": {
-    "status": "draft",
-    "notes": "Python checks ran. Lean and Comparator compilation were deferred."
-  },
-  "fidelity": {
-    "divergences": "Lean states the seed, mixed-edge insertion, elimination, and counting portions. The full restriction operation, published encoding theorems, and tree-of-blobs algorithm are used in the manuscript. Seven theorem bodies are unfinished."
-  },
-  "alignment": {
-    "namespace": "BlobReconstruction",
-    "statements": [
-      {
-        "source": "Lemma 2, reticulation-count criterion",
-        "lean": "BlobReconstruction.maximum_triple_is_crucial",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Lemma 2, orientation-aware inverse leaf deletion",
-        "lean": "BlobReconstruction.suppress_inserted_leaf",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 2, queries distinguishing insertions",
-        "lean": "BlobReconstruction.distinguishing_query_uses_new_leaf",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 2, correctness of query elimination",
-        "lean": "BlobReconstruction.elimination_preserves_truth",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 3, quadratic and cubic piece bounds",
-        "lean": "BlobReconstruction.piece_budget_bounds",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 3, summation over blob degrees",
-        "lean": "BlobReconstruction.sum_of_degree_powers",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      },
-      {
-        "source": "Section 3, counting oracle transcripts",
-        "lean": "BlobReconstruction.transcript_count_bound",
-        "module": "BlobReconstruction.Solution",
-        "status": "draft"
-      }
-    ]
-  }
-}
+version: v0.4
+project:
+  name: Optimal query order for reconstructing level-two and level-three semi-directed networks
+  description: Binary semi-directed networks of level at most two are reconstructible in polynomial time with
+    $\Theta(n\log n)$ adaptive quarnet queries in the worst case. At level at most three the same order holds
+    with quinnets. The algorithm locates insertions by centroid search in the tree of blobs and weighted searches
+    on generator sides. Rank increases bound the total cost of rebuilding affected pieces.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 92D15
+sources:
+- title: Optimal query order for reconstructing level-two and level-three semi-directed networks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  note: Lean proves directed path coverage, greedy rank augmentation under exposure hypotheses, subdivision cancellation,
+    guarded adaptive search, the combined budget along valid update traces and the deterministic transcript bound.
+    The paper supplies the graph and suppression arguments, encodability and probe interpretations, polynomial
+    simulation and the randomized lower bound.
+- title: Encoding level-3 semi-directed phylogenetic networks by quarnets and quinnets
+  authors:
+  - Niels Holtgrefe
+  - Katharina T. Huber
+  - Leo van Iersel
+  - Vincent Moulton
+  type: preprint
+  id: arXiv:2610.07855v1
+  location: https://arxiv.org/abs/2610.07855v1
+  relationship: background
+  note: Section 5 p. 15, Observation 2.7, Lemma 3.2 and Theorem 4.5(b)
+  author_endorsement: not-contacted
+- title: When are Quarnets Sufficient to Reconstruct Semi-directed Phylogenetic Networks?
+  authors:
+  - Katharina T. Huber
+  - Leo van Iersel
+  - Mark Jones
+  - Vincent Moulton
+  - Leonie Veenema-Nipius
+  type: article
+  location: https://doi.org/10.1007/s11538-025-01510-5
+  note: Section 3, Lemma 5.4, Theorem 6.2
+  id: doi:10.1007/s11538-025-01510-5
+  relationship: background
+  author_endorsement: not-contacted
+- title: Reconstructing semi-directed level-1 networks using few quarnets
+  authors:
+  - Martin Frohn
+  - Niels Holtgrefe
+  - Leo van Iersel
+  - Mark Jones
+  - Steven Kelk
+  type: article
+  location: https://doi.org/10.1016/j.jcss.2025.103655
+  note: Observation 1, Lemma 1, Theorem 2, Lemma 3, Theorems 13 and 14
+  id: doi:10.1016/j.jcss.2025.103655
+  relationship: background
+  author_endorsement: not-contacted
+- title: Characterizing semi-directed phylogenetic networks and their multi-rootable variants
+  authors:
+  - Niels Holtgrefe
+  - Katharina T. Huber
+  - Leo van Iersel
+  - Mark Jones
+  - Vincent Moulton
+  type: article
+  location: https://doi.org/10.1007/s12064-025-00453-8
+  note: Theorem 2
+  id: doi:10.1007/s12064-025-00453-8
+  relationship: background
+  author_endorsement: not-contacted
+status:
+  scope: The oracle supplies exact full mixed-graph restrictions of one promised network, including the reticulation
+    arcs, with parallel edges and two-attachment blobs suppressed. The deterministic bound requires no supplied
+    tree of blobs. A counting lower bound on trees extends to fixed positive success probability with worst-case
+    expected query cost. Lean proves directed path coverage, greedy rank augmentation under exposure hypotheses,
+    subdivision cancellation, guarded adaptive search, the combined budget along valid update traces and the deterministic
+    transcript bound. The paper supplies the graph and suppression arguments, encodability and probe interpretations,
+    polynomial simulation and the randomized lower bound.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Lean proofs, library and Solution axiom audit, Comparator, mixed-graph reconstruction and generator
+      checks.
+review:
+  status: agent-reviewed
+  notes: Local Comparator accepted all targets under Lean, NanoDa and verified con-ron. The proof map identifies
+    the graph-level hypotheses and external theorems.
+fidelity:
+  divergences: Lean proves directed path coverage, greedy rank augmentation under exposure hypotheses, subdivision
+    cancellation, guarded adaptive search, the combined budget along valid update traces and the deterministic
+    transcript bound. The paper supplies the graph and suppression arguments, encodability and probe interpretations,
+    polynomial simulation and the randomized lower bound.
+alignment:
+  namespace: BlobReconstruction
+  statements:
+  - source: Lemma 2
+    lean: BlobReconstruction.cycle_intersection
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 2, The rooted path union to another leaf contains both arms of the cycle.
+    lean: BlobReconstruction.excellent_paths
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 2
+    lean: BlobReconstruction.terminal_no_parallel
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 3
+    lean: BlobReconstruction.rank_closure
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 3
+    lean: BlobReconstruction.greedy_seed
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 3, Edge coverage on the core supplies the connectivity for greedy seeding.
+    lean: BlobReconstruction.core_seed
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 5
+    lean: BlobReconstruction.guard_rank
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 4
+    lean: BlobReconstruction.suppress_inserted_leaf
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 4, Losing total rank on deletion forces strict growth for each affected piece.
+    lean: BlobReconstruction.local_growth
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 6
+    lean: BlobReconstruction.tree_centroid
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 6
+    lean: BlobReconstruction.side_median
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 6
+    lean: BlobReconstruction.adaptive_halving
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 6
+    lean: BlobReconstruction.guarded_search
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 7
+    lean: BlobReconstruction.edge_count
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 7
+    lean: BlobReconstruction.atom_count
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 7
+    lean: BlobReconstruction.update_cost
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 7, An update classified by the sum of the old ranks gives a valid transfer.
+    lean: BlobReconstruction.update_step
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Theorem 1
+    lean: BlobReconstruction.total_cost
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Theorem 1, Full-rank seeds, correct strategies and their combined budget along a trace.
+    lean: BlobReconstruction.reconstruction_plan
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Theorem 8
+    lean: BlobReconstruction.transcript_count_bound
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Theorem 8
+    lean: BlobReconstruction.strategy_capacity
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Theorem 8
+    lean: BlobReconstruction.adaptive_lower
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: BlobReconstruction.maximum_triple_is_crucial
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: BlobReconstruction.distinguishing_query_uses_new_leaf
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: BlobReconstruction.elimination_preserves_truth
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: BlobReconstruction.adaptive_query_tree
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: BlobReconstruction.piece_budget_bounds
+    module: BlobReconstruction.Solution
+    status: lean-verified
+  - source: Lemma 9
+    lean: BlobReconstruction.sum_of_degree_powers
+    module: BlobReconstruction.Solution
+    status: lean-verified

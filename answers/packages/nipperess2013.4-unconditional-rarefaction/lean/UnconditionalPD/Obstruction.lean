@@ -1,5 +1,7 @@
 import UnconditionalPD.Estimator
 
+open scoped Classical
+
 namespace UnconditionalPD
 open Finset Polynomial
 
@@ -25,7 +27,11 @@ theorem bernstein_degree (n : ℕ) (f : (Fin n → Bool) → ℝ) :
 
 theorem bernstein_eval (n : ℕ) (f : (Fin n → Bool) → ℝ) (q : ℝ) :
     (bernsteinExpectation n f).eval q = expectation (bernoulliWeight q) f := by
-  simp [bernsteinExpectation, expectation, bernoulliWeight, mul_comm]
+  simp [bernsteinExpectation, expectation, bernoulliWeight, mul_comm,
+    Polynomial.eval_finsetSum, Polynomial.eval_prod, apply_ite (Polynomial.eval q)]
+  apply Finset.sum_congr
+  · ext x; simp
+  · intros; rfl
 
 theorem bernoulli_normalized (q : ℝ) : ∑ b : Bool, bernoulliWeight q b = 1 := by
   simp [Fintype.sum_bool, bernoulliWeight]
@@ -47,9 +53,9 @@ theorem twoTipMean_degree (m : ℕ) : (twoTipMeanPolynomial m).natDegree ≤ m :
   have hlast : (C (2 : ℝ) * (1-X)^m).natDegree ≤ m := by
     exact Polynomial.natDegree_mul_le.trans (by simpa using hp)
   unfold twoTipMeanPolynomial
-  apply Polynomial.natDegree_sub_le.trans
+  apply (Polynomial.natDegree_sub_le _ _).trans
   apply max_le
-  · apply Polynomial.natDegree_sub_le.trans
+  · apply (Polynomial.natDegree_sub_le _ _).trans
     exact max_le (by simp) (Polynomial.natDegree_X_pow_le m)
   · exact hlast
 
@@ -58,8 +64,8 @@ theorem twoTipMean_leading (m : ℕ) (hm : 0 < m) :
   have hbase : (1-(X : Polynomial ℝ)).natDegree ≤ 1 := by
     simpa using Polynomial.natDegree_sub_le (1 : Polynomial ℝ) X
   have hp : ((1-(X : Polynomial ℝ))^m).coeff m = (-1 : ℝ)^m := by
-    simpa using (Polynomial.coeff_pow_of_natDegree_le (m := m) hbase)
-  simp [twoTipMeanPolynomial, hp, hm.ne', Polynomial.coeff_C_mul]
+    simpa [Polynomial.coeff_one] using (Polynomial.coeff_pow_of_natDegree_le (m := m) hbase)
+  simp [twoTipMeanPolynomial, hp, hm.ne', Polynomial.coeff_C_mul, Polynomial.coeff_C]
 
 theorem twoTipMean_leading_ne_zero (m : ℕ) (hm : 0 < m) :
     (twoTipMeanPolynomial m).coeff m ≠ 0 := by
@@ -135,6 +141,6 @@ theorem negative_variance_example :
   have hba : (observedCut (univ : Finset (Fin 4)) {true} balancedFour \
       observedCut univ {false} balancedFour).card = 2 := by decide
   norm_num [covarianceEstimate, Fintype.sum_bool, meanAvoid_count, disjointAvoid_table,
-    ha, hb, hoa, hob, hab, hba, pairTable, sum_range_succ]
+    ha, hb, hoa, hob, hab, hba, pairTable, sum_range_succ, show Nat.choose 4 2 = 6 by decide]
 
 end UnconditionalPD

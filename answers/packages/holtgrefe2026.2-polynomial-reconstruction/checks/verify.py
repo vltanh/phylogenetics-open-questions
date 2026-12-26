@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from reconstruct import (Network, Query, components_and_links, edge, neighbors, reconstruct_from_blob_tree,
-                         reconstruct_simple)
+                         reconstruct, reconstruct_simple, small_view)
 
 
 def ladder(level, prefix):
@@ -81,6 +81,17 @@ def stress_simple(rng):
             net = random_extensions(constructor("t"), 3 + trial % 3, rng, "x")
             K = level + 2
             query = Query(net.leaves, K, net.restricted)
+            for pendant in net.edges:
+                if any(v in net.leaves.values() for v in pendant[:2]):
+                    extended = net.insert(pendant, "extra")
+                    assert extended.restricted(net.leaves).signature() == net.signature()
+            order = sorted(net.leaves)
+            shuffled = Random(7919 + trial)
+            shuffled.shuffle(order)
+            full = reconstruct(order, query, K)
+            assert full.signature() == net.signature()
+            local = small_view(order[:K+1], query, K)
+            assert local.signature() == net.restricted(order[:K+1]).signature()
             result = reconstruct_simple(net.leaves, query, K)
             assert result.signature() == net.signature()
             assert result.reticulation_count() == net.reticulation_count() == level
@@ -92,7 +103,7 @@ def stress_simple(rng):
                 assert direct.signature() == nested.signature()
                 nesting += 1
             actual = len(query.cache)
-            assert actual <= comb(len(net.leaves), 3) + len(net.leaves) ** 2
+            assert actual <= comb(len(net.leaves), K)
             cases.append((len(net.leaves), actual, query.simulations))
     return cases, nesting
 
@@ -108,6 +119,13 @@ def stress_joined(rng):
             query = Query(source.leaves, level + 2, source.restricted)
             recovered = reconstruct_from_blob_tree(blob_tree, query, level + 2)
             assert recovered.signature() == source.signature()
+            taxa = sorted(source.leaves)
+            Random(7919 + trial).shuffle(taxa)
+            first = reconstruct(taxa, query, level + 2)
+            assert first.signature() == source.signature()
+            exact = {s: answer for s, answer in query.cache.items() if len(s) == level + 2}
+            replay = Query(taxa, level + 2, exact.__getitem__)
+            assert reconstruct(taxa, replay, level + 2).signature() == source.signature()
             results.append((len(source.leaves), len(query.cache), query.simulations))
             if level == 3 and trial == 0:
                 fixture = {"level": level, "source": source.dump(), "blob_tree": blob_tree.dump()}
@@ -116,6 +134,18 @@ def stress_joined(rng):
                            for key in ("source", "blob_tree"))
     return results
 
+
+def binary_trees(rng):
+    for n in (12, 20):
+        tree = Network({"0": 0, "1": 1}, frozenset([edge(0, 1)]))
+        for i in range(2, n):
+            tree = tree.insert(rng.choice(sorted(tree.edges)), str(i))
+        for q in (4, 5):
+            order = sorted(tree.leaves)
+            rng.shuffle(order)
+            oracle = Query(order, q, tree.restricted)
+            assert reconstruct(order, oracle, q).signature() == tree.signature()
+    return True
 
 
 def check_parallel_suppression():
@@ -133,7 +163,8 @@ if __name__ == "__main__":
     rng = Random(51831)
     simple, nesting = stress_simple(rng)
     joined = stress_joined(rng)
-    print(json.dumps({"simple_reconstructions": len(simple), "joined_reconstructions": len(joined),
+    print(json.dumps({"binary_trees": binary_trees(rng),
+                      "simple_reconstructions": len(simple), "joined_reconstructions": len(joined),
                       "nested_restriction_checks": nesting,
                       "parallel_suppression_regression": check_parallel_suppression(),
                       "largest_query_run": max(simple + joined, key=lambda row: row[1])},

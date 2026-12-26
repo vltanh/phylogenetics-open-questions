@@ -1,0 +1,84 @@
+version: v0.4
+project:
+  name: Smaller forest tree charges in BuildNT and PPSS
+  description: Aggregate cut sizes, genuine-split halving, cycle rank, and selected-cut lower bounds.
+  authors:
+    - Formal Phylogenetics Project
+  responsible_maintainers:
+    - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv: [cs.DS, math.CO]
+  msc2020: [05C85, 92D15]
+sources:
+  - title: Sharp worst-case totals of smaller forest trees
+    type: original-proof
+    location: ../../../README.md
+    relationship: other
+  - title: Tree Compatibility, Incomplete Directed Perfect Phylogeny, and Dynamic Graph Connectivity
+    authors: [David Fernández-Baca, Lei Liu]
+    type: article
+    id: doi:10.3390/a12030053
+    location: Sections 2.2.3, 4, 7 and 8
+    relationship: background
+related_formalizations: []
+status:
+  scope: Numerical bounds for forest-cut traces, rank transitions and selected-cut charges.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+fidelity:
+  divergences: The BuildNT and PPSS input constructions and their legal schedules are established in the manuscript and exercised by the graph checker.
+review:
+  status: agent-reviewed
+  notes: Genuine graph splits shrink the paid components. Successful replacement deletes a non-bridge and consumes one unit of rank.
+alignment:
+  namespace: SmallerCuts
+  statements:
+    - source: The smaller side has at most half the vertex budget
+      lean: SmallerCuts.smaller_le_half
+      module: SmallerCuts.Solution
+      status: proved
+    - source: The total smaller-side charge is bounded by the deletion budget
+      lean: SmallerCuts.total_smaller_le
+      module: SmallerCuts.Solution
+      status: proved
+    - source: Deleting a non-bridge decreases cycle rank by one
+      lean: SmallerCuts.nonbridge_rank_drop
+      module: SmallerCuts.Solution
+      status: proved
+    - source: Deleting a bridge preserves cycle rank
+      lean: SmallerCuts.bridge_rank_invariant
+      module: SmallerCuts.Solution
+      status: proved
+    - source: Removing an isolated vertex preserves cycle rank
+      lean: SmallerCuts.isolated_vertex_rank_invariant
+      module: SmallerCuts.Solution
+      status: proved
+    - source: Initial cycle rank bounds the successful replacement count
+      lean: SmallerCuts.replacement_charges_le_rank
+      module: SmallerCuts.Solution
+      status: proved
+    - source: Each marked step halves a component
+      lean: SmallerCuts.halving_trace_product
+      module: SmallerCuts.Solution
+      status: proved
+    - source: A surviving vertex receives at most a logarithmic count of charges
+      lean: SmallerCuts.halving_trace_log_bound
+      module: SmallerCuts.Solution
+      status: proved
+    - source: The total genuine-split charge sums the per-vertex charges
+      lean: SmallerCuts.sum_bridge_charges
+      module: SmallerCuts.Solution
+      status: proved
+    - source: The total charge satisfies the rank-sensitive bound
+      lean: SmallerCuts.rank_sensitive_bound
+      module: SmallerCuts.Solution
+      status: proved
+    - source: The selected cuts give a lower bound from their two side sizes
+      lean: SmallerCuts.total_selected_lower
+      module: SmallerCuts.Solution
+      status: proved

@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\RV}{\mathrm{RV}}
+\newcommand{\dd}{\,\mathrm d}
+\title{A Poisson law for the component skeleton of a reticulation-visible network}
+\date{Draft}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the total count on $n$ labelled leaves, we identify the limiting proportions of the component-graph sum by skeleton defect. Relative to the positive scalar word kernel of Pons Viver, the full count has an explicit constant correction. The defect is asymptotically Poisson. The argument uses an independent path law in the interior and a relocation identity for the first port at the boundary. The comparison gives a relative equivalent in terms of a polynomial recurrence. It leaves the evaluation of that recurrence in elementary asymptotic scales open.
+\end{abstract}
+
+\section{The equivalent}
+Use the planted binary model of Chang and Fuchs \cite{cf}. A network is a simple rooted acyclic digraph with root outdegree one, tree degrees $(1,2)$, reticulation degrees $(2,1)$ and leaves of indegree one labelled by $[n]$. Each reticulation must lie on every path from the root to some particular leaf. Let $m=n-1$. Sum over all reticulation counts. In the component graph of \cite[Theorem 6]{cf}, split each branching indegree-two vertex into a reticulation followed by a tree vertex, as in \cite[Section 5]{pv}. Write $\kappa$ for the resulting skeleton reticulation count and $\delta=m-\kappa$. Let $V_{n,d}$ be the number with $\delta=d$.
+
+The comparison sequence below only involves a fixed scalar series and linear operations on polynomials. Put
+\[
+ C(x)=\frac{1-2x}{(1-2x)^{3/2}-x}=\sum_{\ell\ge0}c_\ell x^\ell.
+\]
+Start at $P_0=1$. To obtain $P_j$ for $1\le j\le m$ apply $C(y(w+\partial_w))$ to $P_{j-1}$, discarding monomials $y^k w^h$ with $k>2m$ or $k-h<2j$. Set $A_m=[y^{2m}w^0]P_m$. This defines a positive rational sequence with no network counts as input.
+
+\begin{theorem}\label{main}
+With the explicit positive constants $A,B$ of Section~\ref{intensity}, for $0\le v\le 1$,
+\[
+ \frac{\sum_d V_{n,d}v^d}{n! A_m}\ \longrightarrow\ \exp(-A+vB).
+\]
+In particular
+\[
+ \RV_n\sim e^{B-A}n! A_m,\qquad
+ V_{n,d}\sim e^{-A}\frac{B^d}{d!}\,n! A_m\quad(d\text{ fixed}).
+\]
+Under the uniform law the skeleton defect tends to $\operatorname{Poisson}(B)$. The maximal-skeleton fraction tends to $e^{-B}$. With probability tending to one, every tree vertex in the normalized skeleton has at most two nonreticulation children.
+\end{theorem}
+
+This addresses the dominant summands of \cite[Eq.~(3) and Section 5]{cf}. The equivalent retains the relaxed word partition function from \cite[Eq.~(6.13)]{pv}. The residual multiplicative correction and the sector proportions are the objects evaluated here. A maximal skeleton may be multifurcating, and the total reticulation defect $3m-k$ of the reconstructed network is a different variable.
+
+\section{The probability space}
+We specify the inputs from the preprint \cite{pv} to isolate the dependence of the result on its enumeration and pressure estimates. Use its maximal refinement and word representation (Theorem 6.2 and Section 6.3) at activity one. A profile has $m$ letters each of $F,S,T$, with prefix counts satisfying $F\ge S\ge T$. An $F$ opens a port, an $S$ chooses and closes an unmatched $F$. A $T$ is a delimiter. Path $j$ consists of the ports before delimiter $j$ since the previous delimiter. There is a terminal empty path $m+1$. Both parents of reticulation $i$ are specified by the matched pair closing at $S_i$, and its child path is $i+1$. Assign the terminal labels in arbitrary order. If $H_i$ is the number of open ports just before $S_i$, then the matching multiplicity is $\prod_i H_i$. The polynomial operator implements these rules since multiplication by $w$ opens a port and differentiation closes one with its multiplicity. At the $j$th delimiter $k-h$ is twice the number closed. The terminal extraction forces $m$ openings and $m$ closings. Thus $A_m$ sums the profile weights
+\[
+ W=\prod_i H_i\prod_{j=1}^m c_{L_j},
+\]
+where $L_j$ denotes path length. Draw a profile with probability $W/A_m$, and match each $S$ uniformly among the currently open ports. Call this the relaxed law. Each individual matched word has weight $\prod_j c_{L_j}$ before normalization.
+
+For $t\ge1$, let $a_t=2^{-t}\binom{2t}t$ and $W_{tf}=(t+f)a_t$. Independently within each path partition the ports into consecutive nonempty blocks, with weights $W_{tf}$ for length $t$ and final-block indicator $f$. The empty partition has weight one. Set $U(x)=\sum W_{t0}x^t$ and $D(x)=\sum W_{t1}x^t$. Then $U=x(1-2x)^{-3/2}$ and $C=1+D/(1-U)$, so $c_{L_j}$ normalizes the choices.
+
+For block $I$ let $r$ count pairs internal to it, and let $\ell$ be $f$ plus the number of these pairs with empty child paths. With $w_{c,j}$ the one-component count on $c$ labelled ports with a specified set of $j$ reticulated ports, put
+\[
+ R_I=\frac{2^r}{(r+1)t!W_{tf}}
+ \sum_{j=0}^\ell\binom\ell j w_{t-r+1,r+1-j}.
+\]
+The refinement identity gives
+\begin{equation}\label{bridge}
+ \frac{\sum_d V_{n,d} v^d}{n! A_m}=\E\prod_I v^{r(I)} R_I.
+\end{equation}
+Indeed a block inverts to a vertex with $r+1$ ordinary children and $t-r+1$ children in total. Dividing the local weight by the refinement multiplicity $(r+1)t!/2^r$ cancels the fibre size. The sum of $r$ is precisely $\delta$. The last block of a path is distinguished even if some other ordinary children are leaves. By \cite[Lemma 7.3]{pv}, $0\le R_I\le1$, and $R_I=1$ if $r=0$. For $r=1$, writing $e$ for the empty-child indicator, Eq.~(5.2) there gives
+\begin{equation}\label{ratio}
+ R_{tfe}=\frac{t(t-1)+1/2+1/(2(2t-3))+(f+e)(t-1)+fe}{(t+f)(2t-1)}.
+\end{equation}
+Here $w_{t,2}=t w_{t,1}+(w_{t,0}+w_{t-1,0})/2$, $w_{t,0}=(2t-3)!!$ and $w_{t,1}=(t-1)w_{t,0}$.
+
+\section{Interior comparison}\label{profile}
+We give the transfer from the exponential-scale estimate to empirical local statistics. Let $\rho$ be the positive pole, $\xi C'(\xi)=C(\xi)$ with $0<\xi<\rho$, and define
+\[
+ u=\Lambda\int_{x(u)}^\rho\frac{CC''}{(C')^3}\dd x,\quad
+ x(1)=\xi,\quad X=x-C/C',\quad
+ a=\Lambda X/C',\quad \nu=x C'/C,\quad r=\nu-1 .
+\]
+Unspecified functions of $x$ are evaluated at $x(u)$. We use the following inputs from \cite[Lemma 6.3 and Section 10]{pv}:
+\begin{align}
+ &c_j\rho^j\to p>0,\qquad
+ \log A_m=m\log m + m(\log\Lambda-1)+o(m),\label{pressure}\\
+ &a(0)=a(1)=0,\qquad a'=r-1,\qquad P' =1/a,\quad
+ P=-\log X,\quad E=\log C,\quad G=\log(C'/C).\label{ode}
+\end{align}
+The functions $P,E,G$ have at most logarithmic endpoint singularities. At zero, $a\asymp u^{2/3}$ and $r=O(u^{-1/3})$. At one, $a\sim 1-u$ and $r=O(1-u)$. In particular $a$ is strictly positive inside and $E$ is strictly decreasing. From \eqref{ode} and $E+G+\log a=\log\Lambda-P$,
+\begin{equation}\label{opt}
+ \int_0^1 (rP+E+G+\log a)\dd u=\log\Lambda-1 .
+\end{equation}
+Indeed $\int a'P=-\int aP'=-1$, with vanishing boundary terms.
+
+For $0<u<1$ define the following independent path experiment $\mathcal L_u$. Choose length $l$ with probability $c_l x^l/C$. Independently assign each port type $F$ with probability $X/x$ and $S$ otherwise. Partition conditionally on the length as in Section 2. The expected length is $\nu$, the expected counts of $F,S$ are $r,1$, and the empty probability is $1/C$. Before partitioning, a particular string with $b$ openings and $s$ closings has log probability
+\[
+ \log c_{b+s}-bP-sG-E .
+\]
+No prefix restrictions are imposed in this experiment. All path indices start at one.
+
+\begin{lemma}\label{fluid}
+Under the relaxed profile law, uniformly over all prefixes with counts $(b,s,j)$ of $F,S,T$,
+\[
+ (b-s)/m=a(s/m)+o_{\PP}(1),\qquad (s-j)/m=o_{\PP}(1).
+\]
+In particular the maximum path length is $o_{\PP}(m)$.
+\end{lemma}
+\begin{proof}
+Let $A_m^*(u)=(b-s)/m$ just before $S_{s+1}$ for $s/m\le u<(s+1)/m$. This step function takes values in $[0,1]$ and includes all openings since the previous closing. Let $u_j$ be the number of $S$ before delimiter $j$ divided by $m$, so $u_j\ge j/m$. Subscript $\eta$ denotes evaluation after clipping the argument to $[\eta,1-\eta]$, where $0<\eta<1/2$ is fixed.
+
+Cut the string just after every $\lceil\sqrt m\rceil$th closing, including the last such cut if it precedes the end. For each resulting piece specify the number of delimiters in it. There are $\exp(o(m))$ such lists. Inside each piece use independent paths at the clipped starting $S$-time, one per delimiter and an extra path for the terminal fragment, possibly empty. The pieces have total probability at most one for each list since the lengths and types reconstruct the cut word. In the weight $W$, replacing $c_{i+j}$ by $c_i c_j$ costs a bounded factor per cut by \eqref{pressure}. All clipped functions are uniformly continuous. The log ratio of $W$ to the product probability, divided by $m$ and with $\log m$ subtracted, is thus
+\begin{equation}\label{density}
+ \int_0^1(\log A_m^*+G_\eta)\dd u+
+ \frac{1}{m}\sum_F P_\eta(s/m)+
+ \frac{1}{m}\sum_{j=1}^m E_\eta(u_j)+o_\eta(1),
+\end{equation}
+where the $F$ sum uses the number $s$ of previous closings. The error tends to zero for fixed $\eta$ uniformly over profiles. Extra fragments cost only $O_\eta(\sqrt m)$ before division.
+
+Write $J(y)=y-1-\log y\ge0$. Summation by parts gives
+\[
+ m^{-1}\sum_F P_\eta(s/m)=\int_0^1(P_\eta-P_\eta' A_m^*)\dd u+o_\eta(1).
+\]
+Indeed the cumulative mass of openings with $s/m\le u$ differs from $A_m^*(u)+u$ by at most $1/m$. Use the identity
+$\log A_m^*=\log a_\eta+(A_m^*-a_\eta)/a_\eta-J(A_m^*/a_\eta)$.
+The linear term involving $A_m^*$ cancels on the unclipped interval. At the left end $\int_0^\eta A_m^*/a_\eta=O(\eta^{1/3})$. At the right end the corresponding integral is $O(\eta)+o_\eta(1)$ since $A_m^*\le1-u+1/m$. Integrating $rP_\eta$ by parts and using \eqref{opt} therefore bounds \eqref{density} by
+\begin{equation}\label{loss}
+ \log\Lambda-1+\epsilon(\eta)+o_\eta(1)
+ -\int_\eta^{1-\eta}J(A_m^*/a)\dd u
+ -\frac1m\sum_{j=1}^m\big(E_\eta(j/m)-E_\eta(u_j)\big),
+\end{equation}
+with $\epsilon(\eta)\to0$. The remaining integrals converge by the stated endpoint estimates. Both subtracted terms are nonnegative.
+
+On each compact interior interval the $J$ integral tends to zero in probability by \eqref{pressure}: for a fixed positive loss choose $\eta$ small enough that the error is less than half the loss and sum the product bounds over the lists. The same argument controls every fixed positive lag $\max_j(u_j-j/m)$. If the lag is at least $\epsilon>0$ at some $j$, monotonicity of $u_j$ gives lag at least $\epsilon/2$ on the next $\lfloor m\epsilon/2\rfloor$ indices. Strict decrease on the interior makes the last loss bounded away from zero for all sufficiently small $\eta$. Between delimiters the lag is bounded by the lag at the next delimiter plus $1/m$.
+
+Small $J$ integral implies convergence in measure to $a$ on every compact interior interval. Downward changes of $A_m^*$ over distance $h$ are at most $h+1/m$. A positive deviation thus persists to the right on an interval of fixed length, a negative one to the left, by uniform continuity of $a$. The bounds $0\le A_m^*\le 1-u+1/m$ and $a(0)=a(1)=0$ exclude truncation of the required interval at the endpoints. This proves uniform convergence in probability. Intermediate heights are sandwiched by the heights around consecutive closings up to $1/m$. Since the $S$-times at successive delimiters differ by $o_{\PP}(1)$, the uniform height bound also gives the length assertion.
+\end{proof}
+
+\begin{lemma}\label{local}
+On a compact subinterval of $(0,1)$, empirical averages per $m$ of functions of path $j$ and its partition, bounded by a constant times $1+L_j$, converge in probability to their integrals under $\mathcal L_{j/m}$. The functions may depend continuously on $j/m$ for each fixed marked string. Moreover, for any uniformly bounded $Y_i$ measurable from paths through $i$ including their partitions,
+\[
+ m^{-1}\sum_{i/m\ \mathrm{in\ the\ interval}}
+ Y_i\left(\ind_{\{L_{i+1}=0\}}-\frac{1}{C(x(i/m))}\right)
+ \longrightarrow 0
+\]
+in probability.
+\end{lemma}
+\begin{proof}
+Use independent whole paths at clipped times $j/m$. On the event that the lag of Lemma~\ref{fluid} is at most $\gamma$, the clipped $S$-time along path $j$ differs from its clipped index time by at most $\gamma+1/m$. Thus the uncut log density satisfies \eqref{density} and \eqref{loss} with an additional error vanishing as $\gamma\downarrow0$ after $m\to\infty$ at fixed $\eta$. Conditional partition probabilities cancel. Any event of independent probability $\le e^{-cm}$ with $c>0$ independent of small $\eta$ has relaxed probability tending to zero: first choose $\eta$, then $\gamma$, then let $m$ grow and apply \eqref{pressure} and Lemma~\ref{fluid}.
+
+The length tails are uniformly geometric on the given interval. A uniform exponential moment bounds the log moment generating function of each centered summand by $K t^2$ near zero by Taylor's formula. Multiplication and an exponential Markov bound give exponential concentration at any fixed tolerance. The means converge by Riemann summation. In the second assertion center at the independent empty probability at $(i+1)/m$ first. Conditional on paths through $i$ the increment has mean zero and is bounded. Explicitly, for the accumulated sum $Z$ and next increment $Y$, the linear term $\E[e^{tZ}Y]$ vanishes. For small $t$ use $e^{tY}\le1+tY+Kt^2$ to bound the new exponential moment by $(1+Kt^2)\E e^{tZ}$. The same exponential estimate follows by successive conditioning. Uniform continuity permits the shift by one. Predictable functions defined only for valid prefixes can be set to zero elsewhere.
+\end{proof}
+
+\section{The boundary}
+A pair internal to a block must first be internal to a path. Denote by $J_0$ the path containing the partner of the very first port. We need control of this one distinguished pair.
+
+\begin{lemma}\label{root}
+Under the relaxed matched-word law, $L_1\to\infty$ in probability and
+\[
+ \lim_{\epsilon\downarrow0}\limsup_{m\to\infty}
+ \PP\{J_0/m\notin[\epsilon,1-\epsilon]\}=0.
+\]
+\end{lemma}
+\begin{proof}
+Write $\gamma_l=c_{l+1}/c_l$. These ratios are bounded above and away from zero and tend to $1/\rho$. Fix an interior interval $I=[b,c]$ of positive length. Denote the number of openings on paths with $j/m\in I$ by $N_I$. Move a distinguished such opening to the very beginning of the word, retaining its partner. Path 1 gains a port, path $j$ loses one, and the orders of closings and delimiters are unchanged. This is reversible given the insertion gap in the shortened path. All gaps preceding the partner are admissible, since the moved opening was unused before its partner. In an output with path lengths $L_i$ the ratio of input to output weight is $\gamma_{L_j}/\gamma_{L_1-1}$. Therefore for fixed $k\ge0$,
+\[
+ \E[\ind_{\{L_1=k\}}N_I/m]\le
+ \E\left[\frac{\ind_{\{L_1=k+1\}}}{\gamma_k} M_I\right],\quad
+ M_I=\frac1m\sum_{j/m\in I}(L_j+1)\gamma_{L_j}.
+\]
+Lemma~\ref{local} gives $N_I/m\to\int_I r$ and $M_I\to\int_I C'/C$ in $L^1$: both are bounded since $\sum L_j=2m$ and the ratios are bounded, and the second expectation follows by shifting the coefficient index. Along a subsequence with limiting fixed-length masses $p_k$, the inequality gives
+\[
+ p_{k+1}\ge\gamma_k p_k
+ \frac{\int_I r}{\int_I C'/C}.
+\]
+The fraction is a weighted average of $X$, tending to $\rho$ as $I$ approaches zero. Hence $p_{k+d}\ge p_k\rho^d c_{k+d}/c_k$. By \eqref{pressure} a positive $p_k$ contradicts summability. Diagonal subsequence extraction proves escape of the root length.
+
+Without the length restriction, every admissible output has $J_0/m\ge b$. Thus
+\[
+ \E[N_I/m]\le \E[\ind_{\{J_0/m\ge b\}}M_I/\gamma_{L_1-1}].
+\]
+Root escape makes the inverse ratio tend to $\rho$ in $L^1$. Take $I=[b,2b]$ and then $b\downarrow0$ to exclude the initial boundary. At the other end, conditional on the profile, the chance the first port survives the first $s$ closings is
+$\prod_{i=1}^s (1-1/H_i)\le(m-s)/m$ since $H_i\le m-i+1$. A closing in path $j$ has index at least $j$, proving the remaining bound.
+\end{proof}
+
+\begin{lemma}\label{tail}
+The expected number of internal pairs in blocks of length greater than $K$ or on paths outside $[\epsilon m,(1-\epsilon)m]$ tends to zero in the successive upper limits $m\to\infty$, $K\to\infty$, $\epsilon\downarrow0$.
+\end{lemma}
+\begin{proof}
+For fixed port distance $d\ge1$ move the opening of a marked same-path pair to the front. The partner determines the original path and the distance determines the gap. The same inverse works in the root path by removing the first port before reinsertion. Weight distortion is bounded by a common constant $D_0$ by \eqref{pressure}. Hence the expected number of such pairs with path index in any set $J$ is at most $D_0\PP(J_0\in J)$. This is the single-pair version of the relocation used in \cite[Lemma 7.2]{pv}.
+
+Inside a path, conditional on all other cuts the odds of leaving an arc uncut are at most three by the block ratios of \cite[Eq.~(7.8)]{pv}. By successive conditioning the probability of keeping $d$ specified arcs uncut is at most $(3/4)^d$. Thus for excluded paths sum $D_0(3/4)^d\PP(J_0\in J)$ over $d$ and apply Lemma~\ref{root}. For long blocks and $d\le K$ there must be a run of $K$ uncut arcs containing the opening among its vertices. There are at most $K+1$ positions for such a run. The bound is
+$D_0[K(K+1)(3/4)^K+\sum_{d>K}(3/4)^d]$.
+\end{proof}
+
+\section{Internal matches and intensities}\label{intensity}
+At time $u$, let $N_{tf}$ denote the mean number of length $t$ blocks with final flag $f$ under $\mathcal L_u$. Summing over the possible blocks before and after a distinguished block gives
+\[
+ N_{t0}=\frac{W_{t0} x^t D}{(1-U)^2 C},\qquad
+ N_{t1}=\frac{W_{t1} x^t}{(1-U)C}.
+\]
+Put $p_F=X/x$, $p_S=1-p_F$ and
+$\bar R_{tf}=(1-1/C)R_{tf0}+R_{tf1}/C$. Define
+\begin{equation}\label{int}
+ (A,B)=\int_0^1\frac{p_F p_S}{a}
+ \sum_{t\ge2,\ f=0,1}\binom t2 N_{tf}\,(1,\bar R_{tf})\dd u .
+\end{equation}
+Both are positive and finite. Indeed, change variables to $x$ from $\xi$ to $\rho$. The outside factor including the Jacobian becomes $C^2 C''/(x^2 C'^3)$. It vanishes linearly at the simple pole, canceling the at most simple pole in the block means. The sums with a factor $t^2$ converge after cancellation since $\rho<1/2$. Numerical quadrature gives $A\approx1.3305923$, $B\approx0.6571062$, and $e^{-B}\approx0.5183491$. The integral specifies the constants exactly.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Retain only blocks of length at most $K$ on paths with $j/m\in[\epsilon,1-\epsilon]$. Lemma~\ref{tail} bounds the error in \eqref{bridge} because all factors are in $[0,1]$ and equal one in the absence of an internal match.
+
+Condition on the profile and partitions. The uniform choices at the closings within a block determine its internal matches without needing the identities of earlier unmatched openings. Indeed the open count at entry is fixed and all earlier openings are interchangeable for this test. The child path for $S_i$ is fixed by $i$. Consequently conditional expectations of the block factors multiply by successive conditioning.
+
+In a retained block list the candidate pairs consisting of an $F$ preceding $S_i$ in the block. Each matches with probability
+\[
+ H_i^{-1}\prod_{h}(1-1/H_h),
+\]
+where $h$ runs over intervening closings. By Lemma~\ref{fluid}, all the relevant heights are uniformly at least $c_\epsilon m$ with probability tending to one. On that event the probability differs from $1/H_i$ by $O_{\epsilon,K}(m^{-2})$. Two distinct candidates both match with probability at most $(c_\epsilon m)^{-2}$ by sequential exposure, including incompatible candidates whose joint probability is zero. For each candidate use the penalty $1-vR_{tfe_i}$, where $e_i=\ind_{\{L_{i+1}=0\}}$. The conditional block mean is therefore
+\[
+ 1-\sum_{\text{candidates in the block}}\frac{1-vR_{tfe_i}}{H_i}
+    +O_{\epsilon,K}(m^{-2}).
+\]
+Indeed the linear expression in actual match indicators is exact with at most one match. The total probability of any retained block having multiple matches is $O_{\epsilon,K}(1/m)$. For a block mean $u_j$ and corresponding penalty sum $b_j\ge0$, write $|u_j-(1-b_j)|\le e_j$. Telescoping products in $[0,1]$ and using $|1-b-e^{-b}|\le b^2$ for $b\ge0$ gives
+\[
+ \left|\prod_j u_j-\exp\left(-\sum_j b_j\right)\right|
+ \le\sum_j(e_j+b_j^2).
+\]
+There are at most $2m$ blocks and $b_j=O_{\epsilon,K}(1/m)$ on the height event. The error tends to zero in probability.
+
+Replace $H_i$ by $m a(i/m)$ there using uniform convergence on the interior. Each $S_i$ contributes at most $K$ candidates. For fixed $(t,f)$, the number of earlier openings in its own retained block is known by the end of path $i$, since $S_i$ has occurred by delimiter $i$. In particular finality of that block is known. Thus Lemma~\ref{local} permits replacing $e_i$ by $1/C(x(i/m))$ in the affine penalty. In applying the lemma use a slightly larger compact interval, for example $[\epsilon/2,1-\epsilon/2]$, which contains all the required closing times with probability tending to one. By Lemma~\ref{fluid} the difference between $i/m$ and the block's path time $j/m$ is uniformly negligible. Continuous factors may therefore use $j/m$.
+
+The remaining sum is an empirical path average. Its summands before division by $m$ are bounded by a constant times the path length. Under $\mathcal L_u$ a block has expected candidate count $\binom t2 p_F p_S$ by independent assignment of types. Lemma~\ref{local} gives the truncated integral $A_{\epsilon,K}-vB_{\epsilon,K}$ in probability. Boundedness of the products gives convergence of the expectations. Remove the truncations by Lemma~\ref{tail} and \eqref{int}. More explicitly, for any tolerance $\eta>0$ choose the window so that the expected number of excluded repeated blocks is at most $\eta$ and the missing integral is less than $\eta/2$ for large $m$. Outside a set of profile and partition probability at most $\eta$, both the product error bound and $|\sum b_j-(A-vB)|$ are then at most $\eta$. Since $x\mapsto e^{-x}$ is 1-Lipschitz for $x\ge0$, the overall absolute error is at most $4\eta$. This proves the asserted transform limit.
+
+\pagebreak[2]
+At $v=1$ this is the total equivalent. Normalization by the total gives the probability generating function $\exp(B(v-1))$ in the limit. For a direct coefficient argument write $w_{n,i}=V_{n,i}/(n!A_m)$ and $F_n(v)=\sum_i w_{n,i}v^i$. At $0<v<1$ subtract from $F_n(v)$ its terms of degrees below $d$ and divide by $v^d$. The result differs from $w_{n,d}$ by at most $v F_n(1)$ by nonnegativity. For $e^{-A+vB}$ the analogous error is $O_d(v)$ by Taylor expansion. Induct on $d$, taking $n\to\infty$ at fixed $v$ in the subtracted expressions and then $v\downarrow0$. This yields $w_{n,d}\to e^{-A}B^d/d!$. Dividing by the total gives probabilities summing in the limit to one. By the multiple-match bound and Lemma~\ref{tail}, the relaxed probability that some block has $r\ge2$ tends to zero. Weighting by the complete factors preserves this conclusion since the factors are bounded by one and the normalizer tends to a positive constant. The inversion rule $b=r+1$ gives the last assertion.
+\end{proof}
+
+\section{Verification scope}
+The finite profile model in the accompanying Lean library takes \eqref{bridge} as an input. A row specifies a profile with partitions, and each block has a finite conditional law on its internal matches. The bounds on discarded mass, exceptional rows, local errors and integrated penalties form the hypotheses of the transfer theorem. The paper proves these inputs through the weighted words and Lemmas~\ref{fluid} to~\ref{tail}. The library proves the transfer estimate, convergence of the normalized counts and the individual Poisson probabilities under those hypotheses. Its separate arithmetic lemmas cover the root escape inequality, late survival, the local ratio and the block error estimate. The word correspondence, asymptotic path estimates, integral evaluation and graph interpretation remain mathematical arguments outside the formalization.
+
+\begin{thebibliography}{9}
+\bibitem{cf} Y.-S. Chang and M. Fuchs.
+\href{https://doi.org/10.1007/s11538-024-01309-w}{Counting phylogenetic networks with few reticulation vertices}.
+Bulletin of Mathematical Biology 86, 76 (2024).
+\bibitem{pv} M. Pons Viver.
+\href{https://arxiv.org/abs/2611.32460v1}{Counting tree-child and reticulation visible networks}.
+Preprint, version 1 (2026).
+\end{thebibliography}
+\end{document}

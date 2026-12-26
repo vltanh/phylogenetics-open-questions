@@ -1,0 +1,8 @@
+import VariableCovarion.Solution
+
+#print axioms VariableCovarionChallenge.hidden_generator_projection
+#print axioms VariableCovarionChallenge.hidden_power_projection
+#print axioms VariableCovarionChallenge.membership_change
+#print axioms VariableCovarionChallenge.redraw_generator
+#print axioms VariableCovarionChallenge.arrival_calibration
+#print axioms VariableCovarionChallenge.hidden_exponential_projection

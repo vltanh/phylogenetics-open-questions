@@ -16,13 +16,13 @@ import json
 
 class Tree:
     def __init__(self, n, edges):
-        if n < 1 or len(edges) != n - 1:
+        if type(n) is not int or n < 1 or len(edges) != n - 1:
             raise ValueError("a nonempty tree needs exactly n-1 edges")
         self.n = n
         self.adj = [[] for _ in range(n)]
         for a, b, raw in edges:
             w = Q(raw)
-            if not (0 <= a < n and 0 <= b < n) or a == b or w < 0:
+            if type(a) is not int or type(b) is not int or not (0 <= a < n and 0 <= b < n) or a == b or w < 0:
                 raise ValueError("invalid nonnegative weighted edge")
             self.adj[a].append((b, w))
             self.adj[b].append((a, w))
@@ -158,25 +158,31 @@ class CentroidCones:
 class SwapScores:
     def __init__(self, tree, demands, facilities, selected):
         self.tree = tree
-        if len(set(facilities)) != len(facilities) or len(set(selected)) != len(selected):
-            raise ValueError("facility and selected lists must contain distinct vertices")
-        self.facilities = sorted(facilities)
-        self.selected = sorted(selected)
-        if not self.selected or not set(selected) <= set(facilities):
-            raise ValueError("selected must be a nonempty subset of facilities")
-        if any(not 0 <= v < tree.n for v in facilities):
-            raise ValueError("facility outside tree")
-        self.candidates = sorted(set(facilities) - set(selected))
+        # Mark by vertex ID so even the singleton pass uses linear work.
+        state = bytearray(tree.n)
+        for v in facilities:
+            if type(v) is not int or not 0 <= v < tree.n or state[v]:
+                raise ValueError("invalid or duplicate facility")
+            state[v] = 1
+        for v in selected:
+            if type(v) is not int or not 0 <= v < tree.n or state[v] != 1:
+                raise ValueError("selected vertices must be distinct facilities")
+            state[v] = 2
+        self.facilities = [i for i, b in enumerate(state) if b]
+        self.candidates = [i for i, b in enumerate(state) if b == 1]
+        self.selected = [i for i, b in enumerate(state) if b == 2]
+        if not self.selected:
+            raise ValueError("select at least one facility")
         self.weights = [Q(0)] * tree.n
         for v, w in demands:
-            if not 0 <= v < tree.n or Q(w) < 0:
+            if type(v) is not int or not 0 <= v < tree.n or Q(w) < 0:
                 raise ValueError("invalid nonnegative demand")
             self.weights[v] += Q(w)
         self.active = [v for v in range(tree.n) if self.weights[v]]
         self.index = None
-        if len(selected) == 1:
+        if len(self.selected) == 1:
             self.singletons = tree.singleton_costs(self.weights)
-            self.cost = self.singletons[selected[0]]
+            self.cost = self.singletons[self.selected[0]]
             return
         near = tree.first_two(self.selected)
         self.cost = sum((self.weights[v] * near[v][0][0] for v in self.active), Q(0))
@@ -219,7 +225,7 @@ def main():
     parser.add_argument("--table", action="store_true", help="include every swap score")
     args = parser.parse_args()
     with open(args.input) as fh:
-        raw = json.load(fh)
+        raw = json.load(fh, parse_float=Q)
     obj = SwapScores(Tree(raw["n"], raw["edges"]), raw["demands"],
                      raw["facilities"], raw["selected"])
     best = obj.best()

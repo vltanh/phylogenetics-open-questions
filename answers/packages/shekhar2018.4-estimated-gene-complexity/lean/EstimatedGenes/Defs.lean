@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-Definitions for the source-reviewed conditional formalization of the paper.
+Definitions for the conditional results in the paper.
 No stochastic phylogenetic model is postulated here. `EventProbability` records ordinary
 finite-event probability laws, and `IndependentScaleTransfer` is the explicit Fubini/moment
 interface needed to pass from exponential marginals to their independent product.

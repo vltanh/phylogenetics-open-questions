@@ -7,7 +7,7 @@ open scoped BigOperators
 namespace PPMSubset.Cyclic
 noncomputable section
 
-local instance (P : Prop) : Decidable P := Classical.propDecidable P
+attribute [local instance] Classical.propDecidable
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 variable {a : Option α → Finset α → Prop} {S : Finset α}
@@ -93,9 +93,9 @@ theorem bvalid_iff_encoded (p : α → Option α) :
     refine ⟨hp.normalized, ?_, ?_⟩
     · intro x hx
       cases hpx : p x with
-      | none => exact ⟨none, by simp [bEmbedding, hpx]⟩
+      | none => exact ⟨none, by first | rfl | exact hpx.symm⟩
       | some y => exact ⟨some ⟨y, hp.closed x hx y hpx⟩,
-          by simp [bEmbedding, hpx]⟩
+          by first | rfl | exact hpx.symm⟩
     · intro v
       cases v with
       | none => exact hp.root_admissible
@@ -105,7 +105,7 @@ theorem bvalid_iff_encoded (p : α → Option α) :
     · intro x hx y hxy
       obtain ⟨v, hv⟩ := hp.allowed x hx
       cases v with
-      | none => simp [bEmbedding, hxy] at hv
+      | none => exact ((show (none : Option α) ≠ some y by simp) (hv.trans hxy)).elim
       | some v =>
           have he : v.val = y := Option.some.inj (hv.trans hxy)
           simpa [← he] using v.property
@@ -122,7 +122,7 @@ theorem avalid_iff_encoded (p : α → Option α) :
       cases hpx : p x with
       | none => exact False.elim (hp.no_root x hx hpx)
       | some y => exact ⟨⟨y, hp.closed x hx y hpx⟩,
-          by simp [aEmbedding, hpx]⟩
+          by first | rfl | exact hpx.symm⟩
     · intro v
       exact hp.admissible v.val v.property
   · intro hp

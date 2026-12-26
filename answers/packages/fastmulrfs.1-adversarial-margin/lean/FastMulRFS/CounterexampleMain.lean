@@ -8,7 +8,7 @@ open scoped BigOperators
 open Filter Topology
 variable {Ω : Type*} [Fintype Ω]
 
-/-- The new finite derivation: actual split marginals give partial-family
+/-- Split marginals give partial-family
 cancellation and a six-tip advantage, and the coupled histories transfer
 that advantage to the literal FastMulRFS score. Formal part of `thm:countertransfer`. -/
 theorem seven_taxon_positive_drift (μ : FamilyLaw Ω)

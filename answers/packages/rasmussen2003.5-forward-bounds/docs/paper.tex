@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=.92in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Certified early rejection in log-odds profile-HMM swarm training}
+\author{The-Anh Vu-Le (research direction) \and OpenAI Codex (AI-assisted draft)}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rasmussen and Krink identified repeated Forward evaluation as the main cost of their particle-swarm hybrid. For their log-odds objective, a composition bound and a shared prefix computation can reject candidates whose exact score cannot improve their personal best. With identical initial states, ties and stochastic draws, a comparison-based implementation follows the same search trajectory as exhaustive Forward evaluation. A family of fixed-topology profiles admits rejection of every specified losing candidate before any sequence-level Forward step.
+\end{abstract}
+
+\section{The original fitness comparison}
+
+Rasmussen and Krink \cite[Sections 3.3, 4 and 5, pp.~8--11]{rk} use a fixed-length profile HMM with match and insert emitters, silent deletion states and explicit begin and end states. Section 3.3, Eq.~(5), scores a model $\theta$ against a fixed null model $\theta_0$ on a nonempty training collection $w_1,\ldots,w_N$ by
+\[
+ \operatorname{LO}(\theta)=\frac{1}{N}\sum_{i=1}^N
+ \log_2 \frac{P_\theta(w_i)}{P_{\theta_0}(w_i)} .
+\]
+Each $P_\theta(w_i)$ is the probability of producing the complete observed string and ending. For positive null probabilities and positive model probabilities, the ordering by $\operatorname{LO}(\theta)$ is exactly the ordering by $C(\theta)=\prod_i P_\theta(w_i)$. Krogh et al.\ \cite[Eq.~(3)]{krogh} use the same product likelihood for a profile on a training set. The equivalence extends to zero probabilities with log odds $-\infty$. Multiplicities are included if training strings repeat.
+
+The algorithm copies and normalizes the population before evaluation, then uses personal and global bests to change velocities. Movement and breeding occur before the next evaluation (Section 4.2 and Fig.~3, p.~10). Section 8, pp.~15--16, reports that the bulk of training time goes to Forward scores for 20 particles per iteration and proposes changing swarm dynamics to reduce those evaluations. This paper studies an exact evaluation shortcut within the original log-odds search. The alternate sum-of-pairs objective in Section 5 evaluates an alignment induced by Viterbi paths and is outside this result.
+
+\section{Prefix and terminal probabilities}
+
+Fix a candidate model. Let $e_v(a)$ be its probability of letter $a$ at emitting state $v$, so that
+\[
+ \mu_a=\max_{v\ \mathrm{emitting}} e_v(a) .
+\]
+For any state $u$ just after an emission or at the start, let $K(u,v)$ be the probability of reaching emitting state $v$ next, using zero or more silent states before that emission. Let $\tau(u)$ be the probability of reaching the end before another emission. These are disjoint event probabilities, so $\sum_v K(u,v)+\tau(u)\le 1$. Any mass that fails to hit either can be dropped; the profile topology has acyclic silent transitions. From a given normalized model, sparse propagation computes these operations without forming a dense $K$.
+
+Write $f_w(u)$ for the mass at $u$ just after emitting prefix $w$ and $F(w)=\sum_u f_w(u)$ for its total. The initial distribution has $F(\varnothing)=1$. For a next letter $a$ and a complete word $w$,
+\[
+ f_{wa}(v)=e_v(a)\sum_u f_w(u)K(u,v),\qquad
+ P(w)=\sum_u f_w(u)\tau(u).
+\]
+Thus $F(wa)\le \mu_a F(w)$ and $P(w)\le F(w)$. The first inequality bounds the conditional survival of the observed next emission; the second keeps track of the end transition needed for a complete string.
+
+Build a trie of the distinct training strings. Each edge from $u$ to $v=ua$ corresponds to appending $a$, and has multiplicity $m_v$ equal to the number of training strings through that edge. Each terminal prefix $w$ has multiplicity $t_w$ equal to the number of training strings that stop there. A prefix may be both terminal and an ancestor of longer strings. Let $n_a$ count letter $a$ in the entire training collection, with multiplicities.
+
+\begin{theorem}[Forward upper bounds on a trie]\label{trie}
+The initial bound $U_0=\prod_a\mu_a^{n_a}$ satisfies $C(\theta)\le U_0$. For each visited edge $u\to v=ua$ with positive denominator, update the bound by the factor
+\[
+ \left(\frac{F(v)}{\mu_a F(u)}\right)^{m_v}.
+\]
+For each evaluated terminal $w$ with positive prefix mass, update it by
+\[
+ \left(\frac{P(w)}{F(w)}\right)^{t_w}.
+\]
+At any stage, the resulting upper bound $U$ is at least $C(\theta)$ and never increases. Once every edge and terminal has been incorporated, $U=C(\theta)$. An observed zero factor certifies $C(\theta)=0$ and can be handled directly.
+\end{theorem}
+
+\begin{proof}
+For each word $w=w_1\cdots w_h$ with positive prefix masses,
+\[
+ P(w)=\frac{P(w)}{F(w)}\prod_{j=1}^h
+       \frac{F(w_1\cdots w_j)}{F(w_1\cdots w_{j-1})}.
+\]
+Each edge ratio is at most its letter's $\mu$, and the terminal ratio is at most one. Multiply over the training words and collect the factors shared by their prefixes. Defaulting unevaluated factors to their upper bounds proves the stated inequalities. Evaluating every factor gives the exact product. Before division, if a positive-multiplicity letter has $\mu_a=0$, a reached positive-multiplicity prefix has zero mass, or an evaluated terminal has $P(w)=0$, at least one training string has zero probability. End the calculation with score zero. Empty strings have only the terminal factor at the root.
+\end{proof}
+
+A traversal can evaluate an edge once its parent vector is known and a terminal once its own vector is known. A depth-first traversal keeps the active ancestor vectors. Branch or terminal order may use any fixed or adaptive rule based on the data and computed values. The multiplicities are reused for every candidate.
+
+Let $H$ bound the number of states and arcs of the normalized profile. Computing the emission maxima takes $O(H|\Sigma|)$ operations. In the sparse profile with acyclic silent transitions, one prefix step or one terminal evaluation takes $O(H)$ arithmetic operations, by topological propagation through the silent states. The terminating probability vector may be computed by one reverse traversal in $O(H)$. With $S=\sum_i |w_i|$, computing the initial powers by repeated squaring takes $O(|\Sigma|\log(2+S))$ multiplications. After $e$ evaluated edges and $t$ evaluated terminals, the updates cost $O((e+t)\log(2+N))$ additional multiplications. For profiles without substantial shared prefixes, the algorithm can do as many Forward steps as exhaustive evaluation. These counts are arithmetic operations. An implementation may use exact rational arithmetic or verified enclosures for pruning. Enclosures that fail to separate a candidate from the incumbent require refinement or exact comparison, including ties.
+
+\section{Preserving the bests and the search}
+
+\begin{theorem}[Identical comparison-based search]\label{exact}
+Suppose the normalized HMM fitness is Eq.~(5) with positive null probabilities. Suppose the algorithm uses candidate fitness only for updating the personal bests, choosing a global best from their exact fitnesses and stopping via a fixed or best-based iteration rule. Give both runs the same initial states, deterministic tie rule and stochastic draws for movement and breeding. When a candidate has an exact incumbent personal best with product $c$, the evaluator may reject it with no completed fitness evaluation once $U<c$. Otherwise it can continue to an exact product and use the original update. This substitution preserves all personal and global bests and the full sequence of particle positions and velocities up to stopping.
+\end{theorem}
+
+\begin{proof}
+When $U<c$, Theorem~\ref{trie} implies $C(\theta)<c$, so the original update keeps the incumbent. In every other case, continued evaluation gives the original comparison, including equality. In a round without an incumbent the evaluator computes the exact value. This preserves each personal best and its retained exact score, then preserves the global best by the common tie rule. Movement and breeding receive the same numeric state, best positions and draws. By induction, all successive inputs and outputs match. Best-based stopping receives the same information in both runs.
+\end{proof}
+
+The claim concerns an implementation with score-independent breeding, as in Sections 4--5 of the original paper. Logging every current particle's numeric fitness or stopping at a wall-clock limit can require different work or give a different stopping iteration. When a decision uses a tournament or ranking, its exact threshold tests have to be preserved separately.
+
+\section{An explicit family with skipped Forward steps}
+
+Take a length-$L$ profile with $L\ge1$ and the one training word $A^L$ on a two-letter alphabet. A seed takes the direct $L$-match path with probability one and emits $A$ at each match with probability $3/4$. Its product $c$ is $(3/4)^L$. In every candidate whose emitting states all have $e_v(A)\le 1/4$, the initial bound is at most $(1/4)^L<c$. Any number of these candidates can be rejected before the first Forward step. This comparison also holds for a seed with strictly positive weight on all allowed transitions sufficiently near the deterministic seed, by continuity of the finite Forward computation for this word. Candidates can vary their transition and emission rows while retaining the emission cap. Thus for every $k$, a batch with the same cached incumbent and $k$ such candidates needs zero further complete evaluations, compared with $k$ complete evaluations without the certificate. This is a family of comparison workloads, with no assumed frequency of occurrence in a running swarm.
+
+\section{Prior work and remaining questions}
+
+Løvbjerg and Krink \cite[Sections II--V]{soc} use self-organized criticality to trigger particle diversification on test functions. Krink, Vesterstrøm and Riget \cite{spatial} model collisions of particles with a spatial radius. Sun et al.\ \cite[Sections 5.1, 6.2 and Figs.~2--5]{dm} directly tested diversity-maintained and ordinary quantum-behaved PSO in HMM alignment. Step 8 evaluates each particle's fitness, and their swarm comparisons use 20 particles and 1000 iterations per run. Their reported score comparisons establish empirical gains on their examples under a shared budget among those swarm methods. The original Rasmussen--Krink trials differ in training collections and setup. Eddy's profile-HMM search pipeline uses a heuristic MSV filter followed by a full Forward score \cite[Results, HMMER3 acceleration pipeline]{eddy}. Branke et al.\ \cite[Section III]{branke} predict selection outcomes from partially converged simulations. Here the inequality is an exact certificate for comparing HMMs on a fixed training collection.
+
+Reduction rates on the original alignment benchmarks, comparison with the proposed swarm variants at matched fitness or alignment quality, and safe early rejection for the sum-of-pairs objective remain open. The extent of prefix sharing and the ability of the bound to exclude current candidates determine the practical cost.
+
+\section*{Credit}
+Thomas Kiel Rasmussen and Thiemo Krink posed the evaluation question. The-Anh Vu-Le directed the research. OpenAI Codex developed the certificate, manuscript, exact checks, draft Lean statements and Palomar files.
+
+\begin{thebibliography}{9}
+\bibitem{rk} T.~K. Rasmussen and T.~Krink. Improved Hidden Markov Model training for multiple sequence alignment by a particle swarm optimization--evolutionary algorithm hybrid. \emph{BioSystems} 72(1--2), 5--17, 2003. \href{https://doi.org/10.1016/S0303-2647(03)00131-X}{DOI}.
+\bibitem{soc} M.~Løvbjerg and T.~Krink. Extending particle swarm optimisers with self-organized criticality. \emph{CEC}, 1588--1593, 2002. \href{https://doi.org/10.1109/CEC.2002.1004479}{DOI}.
+\bibitem{spatial} T.~Krink, J.~S. Vesterstrøm, and J.~Riget. Particle swarm optimisation with spatial particle extension. \emph{CEC}, 1474--1479, 2002. \href{https://doi.org/10.1109/CEC.2002.1004460}{DOI}.
+\bibitem{dm} J.~Sun, X.~Wu, W.~Fang, Y.~Ding, H.~Long, and W.~Xu. Multiple sequence alignment using the Hidden Markov Model trained by an improved quantum-behaved particle swarm optimization. \emph{Information Sciences} 182(1), 93--114, 2012. \href{https://doi.org/10.1016/j.ins.2010.11.014}{DOI}.
+\bibitem{krogh} A.~Krogh, M.~Brown, I.~S.~Mian, K.~Sj\"olander, and D.~Haussler. Hidden Markov models in computational biology: applications to protein modeling. \emph{Journal of Molecular Biology} 235(5), 1501--1531, 1994. \href{https://doi.org/10.1006/jmbi.1994.1104}{DOI}.
+\bibitem{eddy} S.~R. Eddy. Accelerated profile HMM searches. \emph{PLOS Computational Biology} 7(10), e1002195, 2011. \href{https://doi.org/10.1371/journal.pcbi.1002195}{DOI}.
+\bibitem{branke} J.~Branke, M.~Asafuddoula, K.~S. Bhattacharjee, and T.~Ray. Efficient use of partially converged simulations in evolutionary optimization. \emph{IEEE Transactions on Evolutionary Computation} 21(1), 52--64, 2017. \href{https://wrap.warwick.ac.uk/id/eprint/79047/}{author copy}.
+\end{thebibliography}
+\end{document}

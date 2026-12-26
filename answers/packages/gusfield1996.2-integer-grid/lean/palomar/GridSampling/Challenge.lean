@@ -1,5 +1,12 @@
 module
-public import Mathlib
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 @[expose] public noncomputable section
 -- BEGIN SHARED DEFINITIONS
 namespace GridSampling
@@ -25,7 +32,7 @@ def kind : Col → Gap
   | (none, _) => .left
   | (_, none) => .right
   | _ => .aligned
-def matches : Col → ℕ
+def «matches» : Col → ℕ
   | (some a, some b) => if a=b then 1 else 0
   | _ => 0
 def gapScore (x y : ℝ) (previous : Gap) : Alignment → ℝ
@@ -37,12 +44,50 @@ def trimEndGaps (z : Alignment) : Alignment :=
   ((z.dropWhile (fun c => decide (kind c ≠ .aligned))).reverse.dropWhile
     (fun c => decide (kind c ≠ .aligned))).reverse
 def value (z : Alignment) (x y : ℝ) (free : Bool) : ℝ :=
-  ((z.map matches).sum : ℝ) - gapScore x y .aligned (if free then trimEndGaps z else z)
+  ((z.map «matches»).sum : ℝ) - gapScore x y .aligned (if free then trimEndGaps z else z)
 def envelope (levels : List ℕ) (x y : ℝ) : ℝ :=
-  guardTotal levels + (levels.map fun j => max 0 (2*((j:ℝ)-x-y))).sum
+  guardTotal levels + (levels.map fun (j : ℕ) => max 0 (2*((j:ℝ)-x-y))).sum
 def Optimum (levels : List ℕ) (x y : ℝ) (free : Bool) (v : ℝ) : Prop :=
   (∃ z, valid z (row levels true) (row levels false) ∧ value z x y free = v) ∧
   ∀ z, valid z (row levels true) (row levels false) → value z x y free ≤ v
+/-- Codes A, B, C, D denote Ala, Trp, Cys, Tyr respectively. -/
+def pam : Letter → Letter → ℕ
+  | .A, .A => 10
+  | .A, .B | .B, .A => 2
+  | .A, .C | .C, .A => 6
+  | .A, .D | .D, .A => 5
+  | .B, .B => 25
+  | .B, .C | .C, .B => 0
+  | .C, .C => 20
+  | .D, .D => 18
+  | _, _ => 8
+def pamPair : Col → ℕ
+  | (some a, some b) => pam a b
+  | _ => 0
+def pamWord (j : ℕ) (left : Bool) : List Letter :=
+  let a := List.replicate (5*j) Letter.A
+  let b := List.replicate j Letter.B
+  if left then a ++ b else b ++ a
+def pamWidth (levels : List ℕ) := 62*levels.sum
+def pamRow (levels : List ℕ) (left : Bool) : List Letter :=
+  let g := delimiter (pamWidth levels)
+  g ++ (levels.map (fun j => pamWord j left ++ g)).flatten
+def pamValue (z : Alignment) (x y : ℝ) (free : Bool) : ℝ :=
+  ((z.map pamPair).sum : ℝ) - gapScore x y .aligned (if free then trimEndGaps z else z)
+def pamEnvelope (levels : List ℕ) (x y : ℝ) : ℝ :=
+  let U := pamWidth levels
+  ((levels.length:ℝ)+1)*(U+1)*(20*U+18) +
+  (levels.map fun (j : ℕ) => max (44*(j:ℝ)) (50*(j:ℝ)-2*j*x-2*y)).sum
+def PamOptimum (levels : List ℕ) (x y : ℝ) (free : Bool) (v : ℝ) : Prop :=
+  (∃ z, valid z (pamRow levels true) (pamRow levels false) ∧ pamValue z x y free = v) ∧
+  ∀ z, valid z (pamRow levels true) (pamRow levels false) → pamValue z x y free ≤ v
+
+/-- The shifted blocks at a strict parameter point in the experimental window. -/
+def FanCell (S T : Finset ℕ) (x y : ℝ) : Prop :=
+  0 < x ∧ x < 10 ∧ 0 < y ∧ y < 10 ∧
+  (∀ j ∈ S, (j:ℝ)*(3-x) ≠ y) ∧ T = S.filter (fun j : ℕ => y < (j:ℝ)*(3-x))
+def spread (n : ℕ) := (List.range (n+1)).map (fun i => 2*i+10)
+def concentrated (n : ℕ) := List.replicate (n+1) (n+10)
 abbrev Bits (M : ℕ) := Fin (M-1) → Bool
 def bit {M} (z : Bits M) (i : ℕ) : Bool :=
   if i=0 ∨ i=M then true else if h : i-1 < M-1 then z ⟨i-1,h⟩ else false
@@ -117,5 +162,33 @@ theorem universal_mesh (rows : List Halfplane) (B : ℕ) (hB : 1≤B)
     (hb : bounded rows) (nonempty : ∃ x y, inside rows x y) :
     (∃ q : ℕ, 0<q ∧ q≤6*B^2 ∧ ∃ u v : ℤ, inside rows ((u:ℝ)/q) ((v:ℝ)/q)) ∧
     (∀ h : ℕ, 6*B^3<h → ∃ u v : ℤ, inside rows ((u:ℝ)/h) ((v:ℝ)/h)) := by sorry
+
+theorem pam_envelope (levels : List ℕ) (pos : ∀ j ∈ levels, 0<j)
+    (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (free : Bool) :
+    PamOptimum levels x y free (pamEnvelope levels x y) := by sorry
+
+theorem pam_switch (j : ℕ) (x y : ℝ) :
+    (44*(j:ℝ) < 50*(j:ℝ)-2*j*x-2*y ↔ y < (j:ℝ)*(3-x)) ∧
+    (44*(j:ℝ) = 50*(j:ℝ)-2*j*x-2*y ↔ y = (j:ℝ)*(3-x)) := by sorry
+
+theorem fan_lattice (S T : Finset ℕ) (large : ∀ j ∈ S, 10 ≤ j) :
+    (∃ x y : ℤ, FanCell S T x y) ↔ T = ∅ ∨ T = S := by sorry
+
+theorem fan_count (S : Finset ℕ) (ne : S.Nonempty) (large : ∀ j ∈ S, 10 ≤ j) :
+    ∃ cells grid : Finset (Finset ℕ),
+      (∀ T, T ∈ cells ↔ ∃ x y : ℝ, FanCell S T x y) ∧
+      (∀ T, T ∈ grid ↔ ∃ x y : ℤ, FanCell S T x y) ∧
+      cells.card = S.card+1 ∧ grid.card = 2 ∧ (cells \ grid).card = S.card-1 := by sorry
+
+theorem matched_composition (n : ℕ) :
+    (∀ b c, (pamRow (spread n) b).Perm (pamRow (concentrated n) c)) ∧
+    (spread n).toFinset.card = n+1 ∧ (concentrated n).toFinset.card = 1 ∧
+    (∀ j ∈ spread n, 10 ≤ j) ∧ (∀ j ∈ concentrated n, 10 ≤ j) := by sorry
+
+theorem exact_mixture (p : ℝ) (hp : 0 ≤ p) (hp' : p < 1) :
+    ∃ n : ℕ, ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 ∧ q*((n:ℝ)/(n+2))=p := by sorry
+
+theorem attainable_probability (p ε : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (he : 0 < ε) :
+    ∃ n : ℕ, ∃ q : ℝ, 0 ≤ q ∧ q ≤ 1 ∧ |q*((n:ℝ)/(n+2))-p| < ε := by sorry
 
 end GridSamplingChallenge

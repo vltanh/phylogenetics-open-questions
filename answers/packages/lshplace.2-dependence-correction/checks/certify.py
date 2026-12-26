@@ -10,6 +10,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import operator
+from decimal import Decimal, Context, ROUND_FLOOR, ROUND_CEILING
+from fractions import Fraction
+from functools import lru_cache
 from collections import defaultdict
 
 
@@ -18,7 +22,9 @@ def validate_tree(edges):
     if not edges:
         raise ValueError('at least one edge is required')
     for u, v, length in edges:
-        if u == v or not math.isfinite(length) or length <= 0:
+        if u is None or v is None or u == v or rational(length) <= 0:
+            raise ValueError("Require distinct named vertices and positive lengths")
+        if not 0 < float(length) < math.inf:
             raise ValueError('edges must have distinct endpoints and finite positive lengths')
         adjacency[u].append((v, length))
         adjacency[v].append((u, length))
@@ -38,101 +44,168 @@ def validate_tree(edges):
     return dict(adjacency), parent, order
 
 
-def directed_sums(adjacency, parent, order, node_values, damped):
-    """Every component sum in two passes. Keys (u,v) mean u-side of deleted uv."""
+# Products along the backbone are positive. Lower and upper evaluations
+# therefore use the same tree recurrence, rounded in opposite directions.
+DOWN = Context(prec=38, rounding=ROUND_FLOOR, Emin=-5000, Emax=5000)
+UP = Context(prec=38, rounding=ROUND_CEILING, Emin=-5000, Emax=5000)
+NEAR = Context(prec=38, Emin=-5000, Emax=5000)
+
+
+def rational(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float, Fraction, Decimal)):
+        raise ValueError("Expected a finite real number")
+    if isinstance(value, Decimal):
+        if not value.is_finite() or not -5000 <= value.adjusted() <= 5000:
+            raise ValueError("Decimal input outside the working range")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Expected a finite real number")
+    return Fraction(value)
+
+
+def rounded(value, ctx):
+    return ctx.divide(Decimal(value.numerator), Decimal(value.denominator))
+
+
+def endpoint(value, upper):
+    """Enclose a finite rational endpoint in the requested direction."""
+    result = float(value)
+    if (upper and result < value) or (not upper and result > value):
+        result = math.nextafter(result, math.inf if upper else -math.inf)
+    if not math.isfinite(result):
+        raise OverflowError("No finite output enclosure")
+    return result
+
+
+@lru_cache(maxsize=4096)
+def decay_bounds(length):
+    x = -2*rational(length)
+    lo = NEAR.next_minus(NEAR.exp(rounded(x, DOWN)))
+    hi = NEAR.next_plus(NEAR.exp(rounded(x, UP)))
+    return max(Decimal(0), lo), hi
+
+
+def directed_sums(adjacency, parent, order, node_values, ctx=None):
+    """Compute component sums for the u side of each deleted edge (u,v)."""
     values = {}
+    if ctx is None:
+        zero = Fraction(0)
+        add = operator.add
+
+        def extend(length, value):
+            return value
+    else:
+        zero = Decimal(0)
+        add = ctx.add
+
+        def extend(length, value):
+            return ctx.multiply(decay_bounds(length)[ctx is UP], value)
+
     for u in reversed(order):
         p = parent[u]
         if p is not None:
-            total = node_values.get(u, 0.0)
+            total = node_values.get(u, zero)
             for v, length in adjacency[u]:
                 if v != p:
-                    total += (math.exp(-2*length) if damped else 1)*values[v, u]
+                    total = add(total, extend(length, values[v, u]))
             values[u, p] = total
     for u in order:
         incident = adjacency[u]
-        contributions = [(math.exp(-2*length) if damped else 1)*values[v, u]
-                         for v, length in incident]
-        prefix = [node_values.get(u, 0.0)]
-        for c in contributions:
-            prefix.append(prefix[-1]+c)
-        suffix = [0.0]*(len(incident)+1)
-        for i in range(len(incident)-1, -1, -1):
-            suffix[i] = suffix[i+1]+contributions[i]
-        for i, (v, _) in enumerate(incident):
+        terms = [extend(length, values[v, u]) for v, length in incident]
+        prefix = [node_values.get(u, zero)]
+        for term in terms:
+            prefix.append(add(prefix[-1], term))
+        suffix = zero
+        for i in reversed(range(len(incident))):
+            v = incident[i][0]
             if parent.get(v) == u:
-                values[u, v] = prefix[i]+suffix[i+1]
+                values[u, v] = add(prefix[i], suffix)
+            suffix = add(suffix, terms[i])
     return values
 
 
 def prepare(edges, weights=None):
     adjacency, parent, order = validate_tree(edges)
     leaves = {v for v in adjacency if len(adjacency[v]) == 1}
-    weights = dict(weights) if weights is not None else {v: 1.0 for v in leaves}
-    if set(weights) != leaves or any(not math.isfinite(w) or w <= 0 for w in weights.values()):
-        raise ValueError('the prototype requires positive mass on every reference leaf')
-    alpha = directed_sums(adjacency, parent, order, weights, True)
-    masses = directed_sums(adjacency, parent, order, weights, False)
-    return adjacency, parent, order, weights, alpha, masses
+    weights = ({v: rational(w) for v, w in weights.items()} if weights is not None
+               else dict.fromkeys(leaves, Fraction(1)))
+    if set(weights) != leaves or any(w <= 0 for w in weights.values()):
+        raise ValueError("Expected positive mass on every reference leaf")
+    masses = directed_sums(adjacency, parent, order, weights)
+
+    def calibration(ctx):
+        rounded_weights = {v: rounded(w, ctx) for v, w in weights.items()}
+        return directed_sums(adjacency, parent, order, rounded_weights, ctx)
+
+    return adjacency, parent, order, weights, calibration(DOWN), calibration(UP), masses
 
 
-def certify_correlations(edges, correlations, eta=0.0, weights=None):
-    """eta bounds each normalized directional correlation error simultaneously.
+def distance_interval(total, error, alpha_lo, alpha_hi):
+    if total <= error or alpha_lo <= 0:
+        return None
+    lo = DOWN.divide(rounded(total-error, DOWN), alpha_hi)
+    hi = UP.divide(rounded(total+error, UP), alpha_lo)
+    if lo <= 0:
+        return None
+    # The negative factor reverses the endpoints.
+    return (-Fraction(NEAR.next_plus(NEAR.ln(hi)))/2,
+            -Fraction(NEAR.next_minus(NEAR.ln(lo)))/2)
 
-    With eta=0 and exact CFN moments this is the population algorithm.
-    Floating arithmetic is not an outward-rounded numerical proof certificate.
-    """
-    adjacency, parent, order, weights, alpha, masses = prepare(edges, weights)
+
+def certify_correlations(edges, correlations, eta=0, weights=None):
+    """Require simultaneous radius eta on normalized directional averages."""
+    eta = rational(eta)
+    if eta < 0:
+        raise ValueError("The correlation radius must be nonnegative")
+    adjacency, parent, order, weights, alpha_lo, alpha_hi, masses = prepare(edges, weights)
     if set(correlations) != set(weights):
-        raise ValueError('one query correlation is required for each reference leaf')
-    if not math.isfinite(eta) or eta < 0:
-        raise ValueError('eta must be a finite nonnegative number')
+        raise ValueError("Expected one query correlation for every reference leaf")
     sums = directed_sums(adjacency, parent, order,
-                         {a: weights[a]*correlations[a] for a in weights}, False)
+                         {a: weights[a]*rational(correlations[a]) for a in weights})
     records, accepted = [], []
-    for u, v, length in edges:
-        distances = []
-        for key in [(u,v), (v,u)]:
-            c = sums[key]/masses[key]
-            a = alpha[key]/masses[key]
-            low, high = c-eta, c+eta
-            if low <= 0 or a <= 0 or not math.isfinite(a):
-                distances = []
-                break
-            distances.append((-.5*math.log(high/a), -.5*math.log(low/a)))
-        record = {'edge': [u,v], 'length': length, 'accepted': False}
-        if distances:
-            (ulo,uhi), (vlo,vhi) = distances
-            lower, upper = (ulo-vhi+length)/2, (uhi-vlo+length)/2
-            record.update(coordinate_interval=[lower,upper],
-                          pendant_interval=[(ulo+vlo-length)/2,(uhi+vhi-length)/2])
-            record['accepted'] = lower > 1e-12 and upper < length-1e-12
-            if record['accepted']:
-                accepted.append(record)
-        else:
-            record['reason'] = 'nonpositive correlation lower bound or calibration underflow'
+    for u, v, raw_length in edges:
+        length = rational(raw_length)
+        record = {"edge": [u,v], "length": float(length), "accepted": False}
         records.append(record)
-    return {'status': 'certified' if len(accepted)==1 else 'abstain',
-            'accepted': accepted, 'edges': records}
+        try:
+            bounds = [distance_interval(sums[k], eta*masses[k], alpha_lo[k], alpha_hi[k])
+                      for k in [(u,v), (v,u)]]
+            if None in bounds:
+                record["reason"] = "nonpositive correlation or calibration lower bound"
+                continue
+            (ulo, uhi), (vlo, vhi) = bounds
+            lower = endpoint((ulo-vhi+length)/2, False)
+            upper = endpoint((uhi-vlo+length)/2, True)
+            record.update(coordinate_interval=[lower, upper],
+                          pendant_interval=[endpoint((ulo+vlo-length)/2, False),
+                                            endpoint((uhi+vhi-length)/2, True)])
+            record["accepted"] = 0 < lower <= upper < min(length, float(length))
+            if record["accepted"]:
+                accepted.append(record)
+        except ArithmeticError:
+            record["reason"] = "numeric range exceeded"
+    return {"status": "certified" if len(accepted) == 1 else "abstain",
+            "accepted": accepted, "edges": records}
 
 
 def from_sequences(data):
-    edges, seqs, query = data['edges'], data['sequences'], data['query']
+    edges, seqs, query = data["edges"], data["sequences"], data["query"]
+    if not isinstance(query, str) or not query or set(query) - set("01"):
+        raise ValueError("Query must be a nonempty binary sequence")
     m = len(query)
-    if m == 0 or any(c not in '01' for c in query):
-        raise ValueError('query must be a nonempty 0/1 sequence')
-    if any(len(s)!=m or any(c not in '01' for c in s) for s in seqs.values()):
-        raise ValueError('reference sequences must be aligned binary sequences of query length')
-    delta = data.get('delta', .05)
-    if not 0 < delta < 1:
-        raise ValueError('delta must lie in (0,1)')
-    correlations = {a: sum(1 if x==y else -1 for x,y in zip(s,query))/m for a,s in seqs.items()}
-    # There are 2|E| directed averages, each in [-1,1]. A union bound does not
-    # assume independence between features, distances, or candidate edges.
-    eta = math.sqrt(2*math.log(4*len(edges)/delta)/m)
-    result = certify_correlations(edges, correlations, eta, data.get('weights'))
-    result.update(sites=m, delta=delta, correlation_radius=eta,
-                  assumptions='fixed true CFN backbone and weights; independent identically distributed sites')
+    if any(not isinstance(s,str) or len(s) != m or set(s)-set("01") for s in seqs.values()):
+        raise ValueError("Expected aligned binary sequences of query length")
+    delta = rational(data.get("delta", Fraction(1,20)))
+    if not edges or not 0 < delta < 1:
+        raise ValueError("Require a nonempty tree and delta in (0,1)")
+    correlations = {a: Fraction(sum(1 if x==y else -1 for x,y in zip(s,query)), m)
+                    for a,s in seqs.items()}
+    # Bound all directed features using the same confidence budget.
+    log_upper = NEAR.next_plus(NEAR.ln(rounded(4*len(edges)/delta, UP)))
+    radius_squared = Fraction(log_upper)*2/m
+    eta = NEAR.next_plus(NEAR.sqrt(rounded(radius_squared, UP)))
+    result = certify_correlations(edges, correlations, eta, data.get("weights"))
+    result.update(sites=m, delta=endpoint(delta, True), delta_exact=str(delta), correlation_radius=endpoint(Fraction(eta), True),
+                  assumptions="fixed true CFN backbone and weights with iid sites")
     return result
 
 
@@ -141,7 +214,7 @@ def main():
     parser.add_argument('input', help='JSON input file')
     args = parser.parse_args()
     with open(args.input) as f:
-        result = from_sequences(json.load(f))
+        result = from_sequences(json.load(f, parse_float=Decimal))
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

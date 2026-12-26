@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact five-component F inversion. Requires SymPy; input entries are rational JSON strings."""
+"""Exact five-component F inversion. Requires SymPy. Input entries are rational JSON strings."""
 from itertools import combinations, permutations
 import json
 import sys
@@ -40,7 +40,7 @@ def positive(v):
     return ans
 
 def ordered_inverse(F):
-    """Order 0,1,2,3,4 with hybrid 0; exact image test and radical inverse."""
+    """Order 0,1,2,3,4 with hybrid 0. Exact image test and radical inverse."""
     A,B,E,C,D=contrasts(F)
     if E!=0 or not all(positive(v) for v in (A,B,C,D)): return None
     S,T=A+D,B+C

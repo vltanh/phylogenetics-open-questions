@@ -9,19 +9,19 @@ open Finset
 
 namespace QuartetReplicationChallenge
 
-noncomputable def energy {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
+noncomputable def energy {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
   ∑ ω, p ω * (x ω) ^ 2
 
-noncomputable def mean {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
+noncomputable def mean {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
   ∑ ω, p ω * x ω
 
-noncomputable def totalWeight {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
+noncomputable def totalWeight {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
   ∑ i, w i
 
-noncomputable def weightSquares {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
+noncomputable def weightSquares {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
   ∑ i, (w i) ^ 2
 
-noncomputable def weightedScore {I Ω : Type*} [Fintype I]
+noncomputable def weightedScore {I Ω : Type*} [finiteI : Fintype I]
     (w : I → ℝ) (x : I → Ω → ℝ) (ω : Ω) : ℝ := ∑ i, w i * x i ω
 
 noncomputable def mixtureMass {K Ω : Type*} (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) :
@@ -67,7 +67,7 @@ def BTree.prune {α : Type*} (keep : α → Bool) : BTree α → Option (BTree �
   | .leaf a => if keep a then some (.leaf a) else none
   | .branch l r => joinTrees (l.prune keep) (r.prune keep)
 
-variable {I K Ω : Type*} [Fintype I] [Fintype K] [Fintype Ω]
+variable {I K Ω : Type*} [finiteI : Fintype I] [finiteK : Fintype K] [finiteΩ : Fintype Ω]
 
 theorem energy_nonneg (p x : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) : 0 ≤ energy p x := by
   exact sum_nonneg fun ω _ => mul_nonneg (hp ω) (sq_nonneg _)
@@ -125,16 +125,25 @@ theorem weighted_energy_le (p : Ω → ℝ) (w : I → ℝ) (x : I → Ω → �
       intro ω _
       exact mul_le_mul_of_nonneg_left (weighted_square_le w (fun i => x i ω) hw) (hp ω)
     _ = (∑ i, w i) * ∑ i, w i * energy p (x i) := by
-      simp only [energy, mul_sum, sum_mul]
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro i _
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro j _
-      apply sum_congr rfl
-      intro ω _
-      ring
+      let W : ℝ := ∑ j, w j
+      change (∑ ω, p ω * (W * ∑ j, w j * (x j ω) ^ 2)) =
+        W * ∑ j, w j * energy p (x j)
+      calc
+        _ = W * ∑ ω, ∑ j, w j * (p ω * (x j ω) ^ 2) := by
+          conv_rhs => rw [mul_sum]
+          apply sum_congr rfl
+          intro ω _
+          calc
+            _ = W * (p ω * ∑ j, w j * (x j ω) ^ 2) := by ring
+            _ = _ := by
+              rw [mul_sum]
+              congr 1
+              apply sum_congr rfl
+              intro j _
+              ring
+        _ = _ := by
+          rw [sum_comm]
+          simp only [energy, mul_sum]
 
     _ = (totalWeight w) ^ 2 * v := by
       simp only [hm, totalWeight, ← sum_mul]
@@ -159,16 +168,25 @@ theorem weighted_energy_lt (p : Ω → ℝ) (w : I → ℝ) (x : I → Ω → �
       (totalWeight w) ^ 2 * v := by
     calc
       _ = (∑ k, w k) * ∑ k, w k * energy p (x k) := by
-        simp only [energy, mul_sum, sum_mul]
-        rw [sum_comm]
-        apply sum_congr rfl
-        intro i _
-        rw [sum_comm]
-        apply sum_congr rfl
-        intro j _
-        apply sum_congr rfl
-        intro ω _
-        ring
+        let W : ℝ := ∑ j, w j
+        change (∑ ω, p ω * (W * ∑ j, w j * (x j ω) ^ 2)) =
+          W * ∑ j, w j * energy p (x j)
+        calc
+          _ = W * ∑ ω, ∑ j, w j * (p ω * (x j ω) ^ 2) := by
+            conv_rhs => rw [mul_sum]
+            apply sum_congr rfl
+            intro ω _
+            calc
+              _ = W * (p ω * ∑ j, w j * (x j ω) ^ 2) := by ring
+              _ = _ := by
+                rw [mul_sum]
+                congr 1
+                apply sum_congr rfl
+                intro j _
+                ring
+          _ = _ := by
+            rw [sum_comm]
+            simp only [energy, mul_sum]
       _ = _ := by
         simp only [hm, totalWeight, ← sum_mul]
         ring
@@ -242,9 +260,11 @@ theorem inflation_bounds (A W S v r : ℝ) (hv : 0 < v) (hS : 0 < S)
   have hS0 := ne_of_gt hS
   constructor
   · apply (le_div_iff₀ (mul_pos hv hS)).2
-    convert hl using 1 <;> field_simp <;> ring
+    convert hl using 1
+    field_simp
   · apply (div_le_iff₀ (mul_pos hv hS)).2
-    convert hu using 1 <;> field_simp <;> ring
+    convert hu using 1
+    field_simp
 
 theorem kingmanMGF_closed (n : ℕ) : kingmanMGF n = 3 * ((n : ℝ) + 1) / ((n : ℝ) + 3) := by
   induction n with
@@ -305,8 +325,8 @@ theorem quartet_disjoint (m : ℕ) (j k : Fin m) (hjk : j ≠ k) :
     Disjoint (quartet m j) (quartet m k) := by
   apply Finset.disjoint_left.mpr
   intro a ha hb
-  have haj : a.2 = j := by simpa [quartet] using ha
-  have hak : a.2 = k := by simpa [quartet] using hb
+  have haj : a.2 = j := by simpa using (Finset.mem_product.mp ha).2
+  have hak : a.2 = k := by simpa using (Finset.mem_product.mp hb).2
   exact hjk (haj.symm.trans hak)
 
 theorem prune_graft {α β : Type*} (t : BTree α) (g : α → BTree β)
@@ -371,7 +391,7 @@ theorem four_stem_weighted_bounds (b : Fin 4 → ℝ) (n : Fin 4 → ℕ) (T : �
     rw [heq, hm]
     ring
 
-theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+omit finiteK finiteΩ in theorem mixture_mass_nonneg (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hp : ∀ k, 0 ≤ p k) (hq : ∀ ω, 0 ≤ q ω) :
     ∀ z, 0 ≤ mixtureMass r p q z := by
   intro z
@@ -385,7 +405,7 @@ theorem mixture_mass_one (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
   simp only [Fintype.sum_sum_type, mixtureMass, ← mul_sum, hp, hq]
   ring
 
-theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+omit finiteI in theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ) (v : ℝ)
     (hp : energy p f = v) (hx : ∀ i, energy q (x i) = v) (i : I) :
     energy (mixtureMass r p q) (mixtureScore f x i) = v := by
@@ -395,7 +415,7 @@ theorem mixture_coordinate_energy (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
   rw [h, hp, hx]
   ring
 
-theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
+omit finiteI in theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
     (f : K → ℝ) (x : I → Ω → ℝ)
     (hp : mean p f = 0) (hx : ∀ i, mean q (x i) = 0) (i : I) :
     mean (mixtureMass r p q) (mixtureScore f x i) = 0 := by
@@ -405,7 +425,7 @@ theorem mixture_coordinate_mean (r : ℝ) (p : K → ℝ) (q : Ω → ℝ)
   rw [h, hp, hx]
   ring
 
-theorem test_mixture_error (r a b : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+theorem test_mixture_error (r a b : ℝ) (_hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
     |(r * a + (1 - r) * b) - a| ≤ 1 - r := by
   have hnonneg : 0 ≤ 1 - r := sub_nonneg.mpr hr1
@@ -414,7 +434,7 @@ theorem test_mixture_error (r a b : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
   apply abs_le.mpr
   constructor <;> nlinarith
 
-theorem simultaneous_coupling (ε : ℝ) (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (L : ℕ) :
+theorem simultaneous_coupling (ε : ℝ) (_hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (L : ℕ) :
     1 - (L : ℝ) * ε ≤ (1 - ε) ^ L := by
   induction L with
   | zero => simp

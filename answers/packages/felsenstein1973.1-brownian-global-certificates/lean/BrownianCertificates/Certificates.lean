@@ -182,9 +182,9 @@ theorem anisotropic_gap (v : E → n → ℝ) (D w : E → ℝ)
   have heq : (∑ i, Real.log (d i / y i)) =
       (∑ i, Real.log (d i)) - ∑ i, Real.log (y i) := by
     simp_rw [Real.log_div (hd _).ne' (hy _).ne']
-    exact Finset.sum_sub_distrib
+    rw [Finset.sum_sub_distrib]
   rw [heq]
-  unfold basisScore
+  unfold basisScore at h ⊢
   linarith
 
 end BrownianCertificates

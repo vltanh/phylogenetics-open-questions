@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! The fifteen coordinates are in Allman--Degnan--Rhodes (2011), Table 5
+/-! The fifteen coordinates are in Allman, Degnan and Rhodes (2011), Table 5
 order, with Lean indices 0,...,14 standing for the paper's u₁,...,u₁₅.
 All forward probabilities below are the published Appendix B formulas.
 For the caterpillar and pseudocaterpillar, w = exp(-6 z). -/
@@ -121,5 +121,22 @@ def BalancedOrders (u : Law) : Prop :=
   u 1 < u 0 ∧ u 3 < u 0 ∧ u 4 < u 1 ∧ u 4 < u 3 ∧ u 6 < u 4
 def linearWitness : Law := bEncode ⟨1/2,1/2,1/5,1/20⟩
 def algebraicWitness : Law := bEncode ⟨1/2,1/2,1/4,1/100⟩
+
+def node {E : Type} [Fintype E] (p a : E → ℕ) : ℝ := ((∏ e, p e ^ a e : ℕ) : ℝ)⁻¹
+def sample {E : Type} (p : E → ℕ) (i : ℕ) (e : E) : ℝ := ((p e : ℝ)⁻¹) ^ (i+1)
+def powerTerm {E : Type} [Fintype E] (a : E → ℕ) (x : E → ℝ) : ℝ := ∏ e, x e ^ a e
+
+def powerSums {E H : Type} [Fintype E] [DecidableEq E] [Fintype H] (d : ℕ)
+    (a : H → E → ℕ) : Finset (E → ℕ) := by
+  classical
+  exact Finset.univ.image fun f : Fin d → H => ∑ i, a (f i)
+
+def pullback {E J H : Type} [Fintype E] [Fintype J] [Fintype H] {d : ℕ}
+    (a : H → E → ℕ) (b : J → Fin d → H → ℝ) (c : J → ℝ) (x : E → ℝ) : ℝ :=
+  ∑ j, c j * ∏ i, ∑ h, b j i h * powerTerm (a h) x
+
+def contrast (u v w : Law) : ℝ := (cDecode w).x - (cDecode u).x * (cDecode v).x
+
+def average (u v : Law) : Law := fun i => (u i + v i)/2
 
 end QuintetImages

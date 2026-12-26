@@ -1,6 +1,8 @@
 import Mathlib
 
 /-! Finite sample definitions. No assumptions encode a moment formula. -/
+open scoped Classical
+
 namespace UnconditionalPD
 open Finset
 

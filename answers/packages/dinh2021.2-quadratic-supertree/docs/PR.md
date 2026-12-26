@@ -1,24 +1,9 @@
-## Status and question
+# Effective quartet coverage
 
-**Partial** result for `dinh2021.2`: sharpen the nonsharp polynomial convergence power in Dinh–Ho's maximum-likelihood supertree analysis.
+For the normalized exponential supertree model with fixed finite taxa, a global maximum-likelihood estimator with additive optimization tolerance $\eta_k$ has metric error at most $C\sqrt{(1+\eta_k+\log(1/\delta))/m_k}$ with probability at least $1-\delta$. Here $m_k>0$ is the minimum quartet coverage. A missing-taxon design gives a matching two-point lower rate for bounded tolerance.
 
-The repository audit screened fetched branch/history paths and all 286 existing PRs before implementation. No prior attempt on this question was found. Related MRP-threshold and Bayesian-amalgamation work was inspected and excluded. Primary-literature searches found the original slower rate and relevant background, but no previous result with the exact effective-quartet-coverage conclusion below; specialist priority review remains pending.
+The bound applies to independent loci with fixed mask-specific scales and the stated observation domains. The fixed-face extension uses full capped orthants. Constants can depend on the truth and taxon set. General error families and computational guarantees for finding a global maximizer remain outside the result.
 
-## Mathematical result
+Lean proves the cap geometry and information inequalities, the independent-product finite-net estimate, the finite chain and shell bounds under explicit increment and approximation hypotheses, and the testing inequalities. The restriction geometry, increment tail calculation, packing, fixed-face argument and statistical application are manuscript proofs.
 
-- Prove `c d² ≤ H² ≤ KL ≤ C d²` near any interior resolved truth for the normalized exponential metric-error model. Two fixed observation balls control the information lower bound even when the normalizer depends on the candidate.
-- Obtain an all-topology MLE error rate `O_P(sqrt(log k / m_k))`, where `m_k` is minimum quartet coverage among the first `k` loci. Any polynomial coverage exponent `γ > 0` suffices, improving the source's `γ > 1/2` requirement and taxon-dependent geometric power.
-- Include an additive global likelihood optimization tolerance in a finite-data tail bound.
-- Show that the effective-sample power `m_k^(-1/2)` is sharp up to the logarithm by a genuine missing-pendant-taxon experiment.
-
-The result assumes fixed finite taxon count, positive true branches, masks of at least four taxa, fixed positive scales per leaf set, and observation caps containing all restricted candidates with the truth interior and a full-support observation measure. Singular truths, other error families, removing the logarithm, and an efficient likelihood optimizer remain open.
-
-## Deliverables and verification
-
-Only `dinh2021.2-quadratic-supertree/` is added. It contains a seven-page draft paper, detailed source audit and paper/source map, seven Lean modules with 40 proof declarations, 25 independent Palomar targets, official-schema-valid metadata, Comparator/axiom-audit configuration, and a deterministic submission archive.
-
-Independent checks passed: 1,000 exact-rational geometric cases, 2,403 scalar cases, 90 continuous three-ray likelihood models, 72 exact finite-model MLE event bounds, and 20 product-affinity identities. Source/definition alignment, placeholder scanning, metadata schema, PDF layout and archive hashes were checked.
-
-**Lean is source-reviewed and uncompiled, as requested.** The implemented core proves the actual cap geometry, integrated information bound, normalization, product-measure affinity and probability/net arguments. The tree-space quotient, weighted-quartet background, compact-cover instantiation, classical Pinsker/KL additivity and pendant-restriction interpretation are explicitly documented application steps. No end-to-end graph-based BHV kernel theorem, executed Comparator/NanoDa result, external Palomar submission or human review is claimed.
-
-All standard statistical and geometric ingredients are attributed; no result located as already answered in the literature is presented as new.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

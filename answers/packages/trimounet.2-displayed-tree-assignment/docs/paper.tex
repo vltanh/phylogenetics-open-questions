@@ -1,0 +1,632 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\title{Assigning loci to displayed trees of a level-1 network}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A partially directed network can allow several orientations and exponentially
+many displayed trees. We assign one tree to each locus while requiring a
+single orientation across loci. Local triplet and quartet scores separate
+by blob. For whole alignments, a finite likelihood search returns every
+optimal assignment and gives certified bounds for continuous general
+Markov profiles, even with zero transition probabilities. A simultaneous
+confidence set tests whether one parental choice can explain every locus.
+Its power depends on separation of observable laws. Held-out gene triplets give a separate test of parental support,
+with a finite error bound for a prescribed budget of misclassified calls. Examples
+show both identifiable uses of an edge and histories indistinguishable
+from a tree.
+\end{abstract}
+
+\section{Question and inputs}
+
+Mao and Gr\"unewald \cite[Conclusion, p.~13]{tri} propose assigning each
+gene to an embedded tree of the inferred TriMouNet. They ask how well
+such a tree can fit the alignment compared with its input gene tree,
+and suggest using the assignments to evaluate reticulations. TriMouNet
+anchors ingroup triplets with an outgroup. It can leave a horizontal
+edge undirected, including in its S2 and N-type representations
+\cite[Methods]{tri}. The simulations include loci with different guiding
+trees. These features motivate keeping uncertainty about the orientation
+separate from variation in parental choices.
+
+Our input is the underlying finite, simple graph with fixed arcs, unordered
+pairs for edges of unknown direction, and distinct leaf labels. An admissible
+orientation directs the unknown edges, preserves every fixed arc and gives
+a rooted acyclic network with a unique source, all vertices reachable, and
+the prescribed tips. The root has at least two children. Tree vertices have
+one parent and at least two children, reticulations have two parents and one
+child, and tips have one parent. Each component left by deleting undirected
+bridges has at most one reticulation. The family $D$ of admissible
+orientations must be nonempty. Additional constraints such as temporal
+consistency can restrict $D$ before scoring. This is a graph convention
+for the displayed-tree problem. It does not interpret graphical styles,
+infer time constraints or parse a particular drawing format.
+
+For each $d\in D$, choosing a single incoming arc at each reticulation
+and deleting the other gives an arborescence. Every remaining nonroot
+vertex has indegree one, and tracing parents in the acyclic graph leads
+to the root. Prune unlabeled tips and suppress unary vertices, including
+a unary root, to get a displayed tree $T_{d,z}$ for switching $z$.
+Retain the embedding $(d,z)$ even when the same topology occurs several
+times. The algorithm enumerates the edge directions, discards inadmissible
+orientations by the graph tests above, and uses the Cartesian product
+of parent sets for the remaining choices. It can therefore return a
+tree with its witnessing edges for every assignment. We use binary
+orientations for the local marker reduction. The whole-alignment method
+allows the tree multifurcations just described and scores them as given.
+
+The optimal displayed-tree problem has been studied for reconciliation
+and other distances \cite{odt}. We use the tree-of-blobs distinction
+between resolved and star restrictions \cite{blobs}. NetRAX
+\cite[Eq.~(2)]{netrax} maximizes a tree likelihood weighted by display
+probability within each alignment partition. Here the network is supplied,
+the per-tree alignment score is unweighted, and branch kernels may vary
+freely among loci. Our aim is to describe all optimal embeddings, quantify
+the fit to a reference tree, and assess which choices the data require.
+
+\section{Local markers in one binary orientation}
+
+A marker $q$ is a rooted triplet or an unrooted quartet on covered taxa.
+For this section fix $d$. The locus loss is the sum of arbitrary real
+losses $\ell_q(t)$ for the displayed marker topologies $t$. Markers,
+weights and coverage can differ between loci.
+
+\begin{theorem}[Support of one marker]\label{marker}
+The topology of $T_{d,z}|q$ is constant or determined by one switch.
+The tree of blobs identifies the only possible controlling blob.
+\end{theorem}
+
+\begin{proof}
+Contract all nonbridge edges to obtain a tree $B$ with labeled tips.
+In a binary level-1 network, a nontrivial component is a cycle with a
+unique top split and a unique reticulation sink. Indeed the two parent
+paths diverging at their last common vertex give a cycle. The connected
+underlying graph has cycle rank equal to its reticulation count, by
+summing indegrees. Distinct reticulations belong to distinct components,
+so each such component has cycle rank exactly one. Binary degrees and
+acyclicity give the two directed routes from split to sink.
+A switching preserves each bridge and leaves a local tree connecting
+the incident ports inside each component. All the selected tips beyond
+a particular port are independent of choices internal to other blobs.
+
+A resolution is witnessed by an edge separating two tips from two, or
+by an edge subtending the cherry pair and excluding the third tip for
+a rooted triplet. Such an edge exists before suppression, and every such
+edge gives the unique displayed resolution. A bridge witness is fixed.
+An internal witness depends only on the local switch, since its partition
+of ports is determined by the local tree. Consequently
+\[
+ r(z)=t\quad\Longleftrightarrow\quad W(t)\ \lor\
+              \exists b\, W_b(z_b,t)
+\]
+for the displayed resolution $r$, a fixed witness predicate $W$ and
+local witness predicates $W_b$. This condition alone implies the
+switch claim. If two switchings give different resolutions then neither
+resolution has a fixed witness. Their local witnesses must use the same
+switch, since otherwise their choices could be combined and give two
+resolutions simultaneously. That switch takes opposite values in the
+two witnesses, so these witnesses determine $r$ everywhere.
+
+A resolved restriction of $B$ supplies a bridge witness. An unresolved
+rooted triple has one common branching center with three downward ports.
+An unresolved quartet has one center with four distinct incident ports,
+possibly including a parent port. Only the center can separate those
+ports into a resolution. Other vertices in the unrooted restriction have
+at most two relevant ports, and in the rooted case vertices above the
+center contain all three tips. This identifies the only candidate blob.
+\end{proof}
+
+For an unresolved restriction the center is the median of any three
+of the selected tips, obtained by taking the deepest of their pairwise
+lowest common ancestors in $B$. Evaluate the marker in the all-zero
+switching and with the candidate switch flipped. Equal answers give
+a constant profile. Otherwise store the two resolutions with their
+controlling switch.
+
+\begin{theorem}[All minima, forced choices and error]\label{optima}
+Write $K$ for the constant contribution and $F_b(x)$ for the sum of
+losses of markers controlled by $b$ in state $x$. Then
+\[
+ \min_z \sum_q\ell_q(T_{d,z}|q)=K+\sum_b\min_x F_b(x).
+\]
+Every optimum chooses a local minimizer at each switch, and every such
+choice is optimal. Forcing $z_b=x$ adds exactly
+$F_b(x)-\min_y F_b(y)$. If the supplied marker losses are within
+$\epsilon_q$ of the target losses uniformly over topologies, any
+minimizer of the supplied losses has target regret at most
+$2\sum_q\epsilon_q$.
+\end{theorem}
+
+\begin{proof}
+The profiles partition the sum into $K+\sum_b F_b(z_b)$. The excess
+over the asserted minimum is a sum of nonnegative local excesses.
+It vanishes precisely when they all vanish. Forcing one choice leaves
+the other coordinates free. The error bound follows by applying the
+uniform error to the selected switching and to a target minimizer.
+\end{proof}
+
+For $v$ network vertices, $r$ reticulations and $Q$ distinct markers,
+binary lifting for $B$, a baseline tree and at most $r$ single-flip
+trees gives preprocessing time $O((r+1)v\log v+Q\log v)$ and space
+$O((r+1)v\log v+Q)$. Query a triplet by the deepest pairwise common
+ancestor and a quartet by the minimum sum of distances between paired
+tips. Unit edge lengths suffice. Summation using supplied losses takes
+$O(r+Q_i)$ operations for a locus with $Q_i$ markers. The returned
+product of choice sets describes every tied switching.
+
+For example, a marker can penalize mismatch with an input tree or use
+$w_q(\max_{t'}\widehat L_q(t')-\widehat L_q(t))$ for locally optimized
+quartet log likelihoods $\widehat L_q$, with $w_q\ge0$. An outgroup can
+be included in each quartet. Score a reference topology with the same
+markers and conventions for unresolved input. This composite criterion
+can reuse columns and optimize lengths separately on overlapping
+quartets. The full likelihood requires a different calculation.
+
+\section{One orientation and whole-alignment profiles}
+
+\begin{theorem}[Compatible assignments]\label{common}
+For each $d\in D$ let $H_d$ be a finite nonempty set of choices.
+Given any real fit $f_i(d,h)$ for each locus $i$, compute
+\[
+ L_i(d)=\max_{h\in H_d}f_i(d,h),\qquad L(d)=\sum_i L_i(d).
+\]
+An assignment maximizes the total fit if and only if $d$ maximizes $L$
+and each chosen $h_i$ attains $L_i(d)$. A maximizing assignment exists.
+\end{theorem}
+
+\begin{proof}
+At fixed $d$, choose independent maximizers. Their total bounds every
+assignment for $d$ and the sum of deficits vanishes only at simultaneous
+maxima. The outer maximum exists by finiteness and nonemptiness of $D$.
+\end{proof}
+
+Use negative local loss or the log of a positive profiled likelihood as
+fit. For a separate assignment of one locus, use only that locus in the
+sum. When $d$ encodes a common unknown direction, independently choosing
+$d$ for each locus need not give a compatible assignment. Forced maxima
+follow by restricting choices and discarding orientations with an empty
+required set. If $u$ pairs are unordered, at most $2^u$ directions are
+examined. With $r_d$ switches the global search considers $2^{r_d}$
+embeddings per orientation. Group by topology when the score depends
+only on topology, retaining all associated witnesses.
+
+\paragraph{Full likelihood.}
+On a displayed tree choose a root distribution and a stochastic transition
+matrix on every edge over $k\ge2$ states. The parameters $\theta$ are
+shared by all columns in this locus. Number vertices from parents to
+children. Write $u$ for a full assignment of states to the $v$ vertices
+and $w_f(u)$ for the root or transition factor associated with vertex
+$f$. If $A_t$ is the set of assignments agreeing with the observed states
+at column $t$, the likelihood for $n$ independent sites is
+\begin{equation}
+ \mathcal L(T,\theta)=
+   \prod_{t=1}^n \sum_{u\in A_t}\prod_{f=1}^v w_f(u).
+ \label{eq:like}
+\end{equation}
+Coverage masks are fixed in advance or conditioned on under this law.
+Missing states impose no constraint. The same tree and parameters are
+used inside the product, with only hidden states summed separately.
+
+\begin{lemma}[Normalization]\label{mass}
+Suppose the row for each vertex depends only on preceding states, has
+nonnegative entries and sums to one. Reporting any deterministic function
+of the states at each site gives a normalized likelihood.
+\end{lemma}
+
+\begin{proof}
+Fix the first state. The remaining rows satisfy the same conditions and
+their product sums to one by induction. Sum over the first state using
+its fixed root distribution. The empty product has mass one. Grouping
+by the reported value preserves this total. Summing a product of
+independent column probabilities over full reports factors into their
+individual sums. This also permits different fixed masks at different
+sites.
+\end{proof}
+
+For positive rational finite families of root distributions and transition
+matrices, enumerate all parameter assignments, keeping the largest full
+likelihood for each tree. The implementation uses pruning
+\cite{felsenstein}. A leaf passes an indicator vector or the all-ones
+vector if missing. Given state $a$, an internal vertex multiplies over
+children $c$ the quantities $\sum_b M_c(a,b)y_c(b)$ for their conditional
+likelihood vectors $y_c$. Summing the root vector against the root law
+gives the site likelihood by distributivity over disjoint subtrees.
+For a fixed parameter assignment this costs $O(nvk^2)$ arithmetic
+operations. Rational products can be compared directly. This enumeration
+can be expensive even for one topology.
+
+\begin{theorem}[Whole-alignment certificate]\label{grid}
+Allow unrestricted stochastic rows including zeros. Fix $m>k$ and
+enumerate strictly positive grid rows with entries in
+$\{1/m,2/m,\ldots,1\}$. Put $r=1-k/m$. For any parameter choice there
+is one grid choice, independent of the observations, such that
+\[
+ \mathcal L(T,\theta_{\rm grid})\ \ge\ r^{vn}\mathcal L(T,\theta)
+\]
+for every alignment. In particular, if $G$ is the best grid likelihood
+and $L^*$ the continuous optimum over a nonempty finite tree family with
+at most $V$ vertices per tree, then
+\[
+ G\le L^*\le G/\rho,\qquad \rho=r^{Vn}.
+\]
+The log regret of selecting the grid optimum is at most $-Vn\log r$.
+\end{theorem}
+
+\begin{proof}
+For row $p$, use integer entries
+$c_a=1+\lfloor(m-k)p_a\rfloor$. Their sum is at most $m$. Give the
+remaining units to a fixed state. The resulting $q_a=c_a/m$ satisfies
+$q_a\ge r p_a$ for all states. Apply this simultaneously to every row,
+including the root and any repeated use of a row. Monotonicity of
+nonnegative products and sums in \eqref{eq:like} gives the result.
+The continuous optimum exists by compactness of the row simplices and
+continuity, and the uniform positive model gives positive likelihood.
+The grid is a subset of the continuous parameter space. Apply the bound
+to a maximizing tree and take logarithms.
+\end{proof}
+
+The grid has $\binom{m-1}{k-1}$ rows and for $v$ vertices the unrestricted
+parameter search takes this quantity to the power $1+k(v-1)$. With
+multiple loci and a common orientation, the bounds multiply over loci
+by applying the certificate to a continuous maximizing assignment.
+At fixed data size the log regret tends to zero. A tree whose grid
+value exceeds every competing upper bound is certified optimal for
+the continuous problem. Exact ties of general continuous optima need
+not be decided by a finite mesh. Row rounding need not preserve a
+parametric substitution family, prescribed branch lengths or clock
+constraints. The finite-family calculation can enforce such restrictions
+when its entries are given.
+
+To compare a network and an input gene tree, profile both on the same
+data. Denote the respective grid maxima and approximation factors by
+$G_N,\rho_N$ and $G_T,\rho_T$. The interval
+\[
+ \frac{G_N\rho_T}{G_T}\ \le\ \frac{L_N^*}{L_T^*}\
+       \le\ \frac{G_N}{\rho_N G_T}
+\]
+certifies a fit comparison at any prescribed tolerance when it lies on
+one side of that tolerance. A supplied input tree can score below a
+displayed tree. For finite exact profiles use $\rho=1$. This comparison
+is descriptive even if the input tree was estimated from the same data.
+
+\section{What the assignments require}
+
+Fix the candidate family before observing the test data, for example
+by training on other loci. Conditional on the design and true assignment,
+suppose each held-out locus follows its own displayed tree with a single
+parameter vector. This model directly generates the observed alignment
+on that tree. A species tree followed by random gene genealogies requires
+a different sampling law.
+
+For one locus let $P_h$ be normalized likelihoods on finite observations
+$x$, indexed by a finite nonempty set $H$ of trees with parameters. Write
+$p$ for the true distribution. Assume that a fixed representative $h$
+of the true tree satisfies $P_h(x)\ge\rho p(x)$ for all $x$, with
+$0<\rho\le1$. An exact finite model takes $\rho=1$.
+Theorem~\ref{grid} gives the same approximating grid parameter for every
+observation under unrestricted stochastic rows. Equivalent embeddings with the same parameter family can share
+one tree index, with every label restored when the tree is retained.
+
+\begin{theorem}[Simultaneous fit and deletion tests]\label{fit}
+For $c\ge1$ keep $e$ when
+\[
+ \max_{j\in H}P_j(x)\le c P_e(x).
+\]
+Every maximizing hypothesis is kept. The probability of losing the
+representative of the true tree is at most $|H|/(c\rho)$. For any
+specified set $B\subseteq H$,
+\[
+ \PP_p(\text{some }e\in B\text{ kept})
+ \le \sqrt{c/\rho}\sum_{e\in B} A(p,P_e),\qquad
+ A(p,q)=\sum_x\sqrt{p(x)q(x)}.
+\]
+For $l>0$ loci and $0<\alpha\le1$, take
+$c_i=l|H_i|/(\alpha\rho_i)$. With probability at least $1-\alpha$
+the joint confidence set contains the entire true assignment, with no
+independence requirement between loci.
+\end{theorem}
+
+\begin{proof}
+A maximizing hypothesis passes since $c\ge1$. On losing the representative
+we have $c\rho p(x)\le cP_h(x)<\max_j P_j(x)\le\sum_j P_j(x)$.
+Sum over the loss event. Conversely, keeping $e$ implies
+$\rho p(x)\le c P_e(x)$, hence
+$p(x)\le\sqrt{c/\rho}\sqrt{p(x)P_e(x)}$. Sum over observations and
+use the union bound over $B$.
+
+Keep a topology whenever at least one of its parameters passes. This
+requires only its profiled score, with $|H_i|$ still counting the
+parameter choices. Restore the embeddings and keep exactly the
+orientations admitting a retained embedding at every locus. For each
+such orientation take the product of the retained locus sets. Unless
+a true representative was lost the true common orientation and
+assignments survive. The sum of the locus error bounds is $\alpha$.
+\end{proof}
+
+An empty set rejects compatibility with the candidate model at this
+level. In a nonempty set, mark an event $E(d,z)$ such as use of a
+particular horizontal edge. Check for a retained assignment omitting
+$E$ at every locus, and separately for one using $E$ at every locus.
+Each check asks whether some surviving orientation admits the required
+choice in each locus set. If both checks fail, every compatible
+assignment requires both states. This rejects the corresponding single-state explanations at the
+simultaneous level. More precisely, simultaneous coverage protects every true
+restriction of the assignment against exclusion, even if inspected
+after seeing the sets. This includes exclusion of a parent-deletion
+null for a specified reticulation when the reduced tree laws are
+included under that restriction. A rejection does not rule out other
+networks or model misspecification. Failure to reject does not establish
+the absence of a reticulation.
+
+\begin{theorem}[Recovery under separation]\label{recover}
+Let $p$ be the true single-site law in a fixed finite family
+$\{p_e:e\in H\}$. For $n$ independent identically distributed columns
+and fixed $c\ge1$, the probability that any member of $B$ survives is
+at most
+\[
+ \sqrt c\sum_{e\in B} A(p,p_e)^n.
+\]
+If each such $p_e$ differs from $p$, this tends to zero. The bound covers
+any likelihood maximizer carrying one of these wrong labels, including
+ties, for a locus free to choose its orientation.
+\end{theorem}
+
+\begin{proof}
+Expansion of the product of sums gives
+$A(p^{\otimes n},q^{\otimes n})=A(p,q)^n$. Also
+$2-2A(p,q)=\sum_x(\sqrt{p(x)}-\sqrt{q(x)})^2$.
+Thus distinct normalized distributions have affinity strictly below
+one. Apply Theorem~\ref{fit} with $\rho=1$ and take the finite sum of limits.
+\end{proof}
+
+\paragraph{Continuous families.}
+The same inequalities give a useful consequence for a fixed finite
+collection of trees under unrestricted stochastic rows. Use the same
+set of observed tips on every site. Suppose every wrong tree's compact
+set of site distributions excludes the true law $p$. Then
+$A(p,q)\le\lambda<1$ uniformly over wrong laws by continuity and
+compactness. For $n\ge1$ take $m=2kn$. Theorem~\ref{grid} gives
+$\rho=(1-1/(2n))^{Vn}\ge2^{-V}$ by Bernoulli's inequality.
+The grid size $|H_n|$ grows at most polynomially in $n$ for fixed
+trees and $k$. For $\alpha_n=1/n$ and one locus, Theorem~\ref{fit} bounds
+wrong-tree retention by
+$\sqrt{n|H_n|}\,|H_n|\lambda^n/\rho$, which tends to zero. It bounds
+loss of the true tree by $1/n$. With fixed finitely many loci use
+their simultaneous thresholds and a union bound, for example with
+equal growing lengths. Thus when every competing joint label has a
+wrong tree separated at some locus, the retained joint assignments
+recover the label with probability tending to one. Separation is a
+substantive condition. Different rootings can give the same set of
+observable laws, and arbitrary rows allow common independent tip laws.
+
+\paragraph{A partially directed example.}
+Take root $0$ with children $1,3$, and routes
+$1\to2$, $3\to4$. Attach $A,B,C,D$ to $1,2,3,4$ respectively.
+Leave the pair $\{2,4\}$ undirected. Omitting the horizontal edge gives
+$T_0=((A,B),(C,D))$. Using $2\to4$ gives $T_+=(C,(A,(B,D)))$ and using
+$4\to2$ gives $T_-=(A,(C,(B,D)))$. With a uniform binary root and flip
+probability $1/4$ on each displayed-tree edge, a path of length $s$ has
+endpoint disagreement $(1-2^{-s})/2$ by multiplying the sign
+correlations. These trees have distinct path-length tables. In particular,
+$A,B$ have distances $2,3,4$ on $T_0,T_+,T_-$ respectively.
+Theorem~\ref{recover} therefore applies to these fixed laws.
+
+An exact synthetic example uses for each tree $T$ a block $X_T$
+containing $4096\,p_T(x)$ copies of each binary pattern $x$. In lexicographic order of $B,C,D$ with
+$A=0$, pruning gives the following integer weights. Complementary
+patterns have the same weight.
+\[
+\begin{array}{c|rrrrrrrr}
+512p_T &000&001&010&011&100&101&110&111\\\hline
+T_0&58&30&30&42&30&18&18&30\\
+T_+&57&27&39&21&27&33&21&31\\
+T_-&57&27&31&21&27&33&21&39
+\end{array}
+\]
+For distinct rows $a,b$ the block likelihood ratio favoring $a$ on
+its own data is $\prod_{j=1}^8 (a_j/b_j)^{16a_j}>120$ by direct
+multiplication. At $\alpha=1/20$ the confidence multiplier for two
+loci is $120$. The confidence sets for
+$(X_{T_+},X_{T_0})$ and $(X_{T_-},X_{T_0})$ each leave precisely the
+indicated assignment, including the direction. Each rules out both
+single-state restrictions. For $(X_{T_+},X_{T_-})$, the best joint
+score is strictly below the product of the independent maxima and no
+orientation survives. With only $X_{T_0}$ both orientations survive.
+These are exact profile and threshold comparisons on constructed
+columns, implemented in the accompanying checks.
+
+\section{A separate test with held-out gene triplets}
+
+A coalescent interpretation requires care because even the correct
+guide need not be the observed gene tree. Fix an orientation and a
+witness rooted triplet whose guiding resolution is $s_b$ for switch
+choice $b=0,1$, with $s_0\ne s_1$ and third resolution $s_*$. The
+network, witness and orientation can be chosen on training data.
+Use independent held-out loci with identically distributed true gene
+triplets conditional on coverage. A locus chooses one displayed
+guiding tree, then samples a genealogy on it under the ordinary
+multispecies coalescent with one lineage per species. The internal
+triplet length $\tau$ and other choices may depend on the focal state
+$Z$. Write $\gamma_b=\PP(Z=b)$,
+$r_b=\EE[e^{-\tau}\mid Z=b]$ and $g_b=\gamma_b(1-r_b)$ under this
+conditional law. Set $r_b=1$ if $\gamma_b=0$.
+
+\begin{theorem}[Guiding contributions]\label{triplet}
+The observed triplet probabilities satisfy
+\[
+ p_*=(1-g_0-g_1)/3,\qquad p_b=p_*+g_b.
+\]
+For counts $C_0,C_1,C_*$ put
+$P_b=\PP(\operatorname{Bin}(C_b+C_*,1/2)\ge C_b)$.
+For $0\le\alpha\le1$ the rule $\max(P_0,P_1)\le\alpha$ has size at most $\alpha$ if
+$p_b\le p_*$ for at least one $b$, in particular if some $g_b=0$.
+For fixed $0<\alpha<1$ the test is consistent when both gains are
+positive.
+\end{theorem}
+
+\begin{proof}
+The sister lineages coalesce on the internal guide edge with probability
+$1-e^{-\tau}$. Otherwise each resolution has probability $1/3$ by
+exchangeability. Averaging gives $p_*=\sum_b\gamma_b r_b/3$ and the
+stated gains.
+
+For one component, let $p=p_b$, $q=p_*$ and $r=1-p-q$.
+For $n$ observations, writing $m=C_b+C_*$ and $j=C_b$, the joint
+mass at $(m,j)$ is
+\[
+ \binom{n}{m}r^{n-m} b_j,\qquad b_j=\binom mj p^j q^{m-j}.
+\]
+Put $w_j=\binom mj 2^{-m}$. At fixed $m$, rejection is an upper
+segment whose $w$-mass is at most $\alpha$ by the definition of the
+fair tail. If the segment is nonempty with first index $k$, the ratio
+$b_j/w_j=2^m p^j q^{m-j}$ is nonincreasing in $j$ for $p\le q$, by
+direct multiplication, including at zero. Writing $I_j$ for the
+rejection indicator gives
+\[
+ (I_j-\alpha)b_j\le (I_j-\alpha)(b_k/w_k)w_j.
+\]
+Sum over $j$ to bound the rejected mass by $\alpha(p+q)^m$. This also
+holds for an empty segment. Multiply by $\binom nm r^{n-m}$ and sum
+over $m$ to obtain $\alpha$ as an upper bound. Intersection of the two
+rejection events is contained in either one, regardless of dependence.
+
+Under the alternative, $(C_b-C_*)/n$ converges in probability to $g_b>0$.
+With probability tending to one both differences exceed $ng_b/2$
+for their respective $b$. Each fair binomial has variance at most $n/4$,
+and its required excess over the fair mean then exceeds $ng_b/4$.
+Chebyshev's inequality makes both tails tend to zero.
+\end{proof}
+
+One prespecified witness per tested blob with a Bonferroni adjustment
+controls familywise error. This test uses the displayed-guide law.
+Independent parental choices by different lineages in a network
+coalescent \cite{levelone}, and error in estimated gene trees, can change the probabilities.
+The gains need not identify inheritance probabilities. For example
+$(g_0,g_1)=(1/8,1/8)$ results from $\gamma=(1/2,1/2)$ and
+$r=(3/4,3/4)$ or from $\gamma=(1/4,3/4)$ and $r=(1/2,5/6)$.
+
+\section{Limits of interpretation}
+
+\begin{proposition}[Decision error]\label{error}
+For histories with prior-weighted masses $a(x)$ and $b(x)$,
+the minimum error in assigning one observation equals
+$\sum_x\min\{a(x),b(x)\}$.
+\end{proposition}
+
+\begin{proof}
+Choosing either history incurs the mass of the other at $x$.
+Selecting the larger mass attains the pointwise minimum. Randomization
+only takes convex combinations of these costs.
+\end{proof}
+
+For a single gene triplet, positive priors and finite conditional guide
+lengths give overlapping laws and positive error even when parameters
+are known. More loci can improve the estimates of those laws. They
+cannot remove this error for an independent draw.
+
+A rooted triangle with two outgoing subtrees $A,B$ has the same
+displayed split $A|B$ whichever parent is used. Under a model attaching
+parameters to the suppressed displayed tree, the two choices can
+therefore have identical full-alignment laws, also shared with a tree
+without the reticulation. In that example no test can have greater
+power than size against the identical law. More generally, two event
+types inducing the same distribution over displayed trees and the
+same conditional observation law give identical mixtures, so data
+from this model cannot distinguish them. This argument concerns
+the specified observation scheme. Additional temporal information,
+branch-length constraints or a distinct mechanism-dependent law could
+make other distinctions identifiable. The tests above evaluate
+displayed-tree explanations and their parental usage, without
+identifying a universal biological mechanism.
+
+\section{Support under errors in estimated gene triplets}
+
+For the two focal resolutions $b=0,1$ use the contrast of the count
+of $s_b$ against that of the third resolution. At a locus the true
+contrast is $1$ for $s_b$, $-1$ for the third, and $0$ otherwise.
+Its mean is the corresponding difference in probabilities. The
+following bound needs only independence across loci and permits
+the reported errors to depend on all the true calls.
+
+\begin{theorem}[Robust support]\label{robust}
+For each $b$ let $X_{bi}\in[-1,1]$ be independent over $i=1,\ldots,n$,
+$n>0$, with common mean $g_b$. Dependence across $b$ is unrestricted.
+Let $Y_b$ be the reported sum, with
+$|Y_b-\sum_i X_{bi}|\le2t$ for both $b$. This holds if at most $t$
+reports are changed to other scores in $[-1,1]$.
+For $d\ge0$ declare support from both states if $Y_b\ge 2t+d$ for
+both $b$. If either $g_b\le0$, the probability of declaring support
+is at most $\exp(-d^2/(2n))$. If $ng_b\ge4t+d+r$ for both $b$
+and $r\ge0$, the probability of missing support is at most
+$2\exp(-r^2/(2n))$.
+\end{theorem}
+\begin{proof}
+Unchanged calls contribute zero to the difference of sums. Each
+changed term contributes at most two in absolute value. For a
+nonpositive mean, rejection requires that the corresponding true sum
+exceed or equal its expectation plus $d$. The one-sided Hoeffding
+inequality for independent terms of range length two gives the size
+bound. Under the alternative, failure for a given $b$ implies
+$\sum_i X_{bi}<4t+d\le ng_b-r$. Apply the lower tail inequality
+and sum over $b$.
+\end{proof}
+
+For a fixed budget $t$ use the nonnegative part of $\min_b Y_b-2t$
+as the observed margin $d$. The upper tail bound at this margin is a
+conservative p-value by inversion of the nested rejection regions.
+The routine \texttt{robust\_support} rounds conservatively with exact
+rational arithmetic, using $\exp(-x)\le(1+x/1024)^{-1024}$ for
+$x\ge0$. The budget must be justified independently of the desired
+conclusion. If it fails with probability at most $\xi$, add $\xi$
+to the error bounds by a union bound.
+
+For example, with $n=160$, $t=1$ and $d=32$, exact enumeration of the
+trinomial count vectors allows every relabeling of at most one call.
+Under probabilities $(0.2,0.6,0.2)$ the largest rejection probability
+is below $0.000040$, compared with the rational upper bound $0.040967$
+rounded up. Under $(0.49,0.49,0.02)$ the largest probability of missing
+support is below $8\cdot10^{-9}$. Taking $r=39.2$ gives an upper bound
+below $0.016613$. The last coordinate is the third resolution.
+The finite count laws and the budget in this example are synthetic.
+
+\begin{thebibliography}{9}
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences:
+a maximum likelihood approach. Journal of Molecular Evolution 17,
+368\textendash{}376, 1981.
+\href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{netrax} S. Lutteropp, C. Scornavacca, A. M. Kozlov, B. Morel and
+A. Stamatakis. NetRAX: accurate and fast maximum likelihood phylogenetic
+network inference. Bioinformatics 38, 3725\textendash{}3733, 2022.
+\href{https://doi.org/10.1093/bioinformatics/btac396}{doi:10.1093/bioinformatics/btac396}.
+
+\bibitem{tri} Q. Mao and S. Gr\"unewald. TriMouNet: An algorithm for
+inferring level-1 phylogenetic networks from multi-locus gene tree
+distributions. bioRxiv v1, 2026.
+\href{https://doi.org/10.64898/2026.02.14.705539}{doi:10.64898/2026.02.14.705539}.
+\bibitem{odt} M. Wawerka, D. D\k{a}bkowski, N. Rutecka,
+A. Mykowiecka and P. G\'orecki. Embedding gene trees into phylogenetic
+networks by conflict resolution algorithms. Algorithms for
+Molecular Biology 17:11, 2022.
+\href{https://doi.org/10.1186/s13015-022-00218-8}{doi:10.1186/s13015-022-00218-8}.
+\bibitem{blobs} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.
+The tree of blobs of a species network: identifiability under the
+coalescent. Journal of Mathematical Biology 86:10, 2023.
+\href{https://doi.org/10.1007/s00285-022-01838-9}{doi:10.1007/s00285-022-01838-9}.
+\bibitem{levelone} E. S. Allman, H. Ba\~nos, M. Garrote-Lopez and
+J. A. Rhodes. Identifiability of level-1 species networks from gene tree
+quartets. Bulletin of Mathematical Biology 86:110, 2024.
+\href{https://doi.org/10.1007/s11538-024-01339-4}{doi:10.1007/s11538-024-01339-4}.
+\end{thebibliography}
+\end{document}

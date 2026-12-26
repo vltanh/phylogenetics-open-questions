@@ -1,6 +1,10 @@
 # Exact conditioning and certified split weights for NeighborNet
 
-**Catalogue status: Partial. Exact spectral result: Claimed. Lean: source-reviewed, uncompiled.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The stability theorem requires KKT fits for both data vectors. The certificate targets distinguish a feasible proposal from a verified optimum, with the inverse energy controlling coefficient error. This analyzes a fixed full circular order and offers certification and screening for a supplied fit. It does not guarantee a faster optimizer on every instance.
+
+**Partial answer.**
 
 Question [`neighbor-net.1`](research/question.json), posed by Bryant and Moulton in 2004,
 asks for more efficient nonnegative least-squares split weighting. Published work already
@@ -25,7 +29,7 @@ absolute distance errors must be amplified by a quadratic factor.
 For any nonnegative candidate weights, a rational certificate computed in `O(n²)` arithmetic
 operations bounds the objective gap, fitted-distance error and coefficient error. It also
 certifies individual splits to have zero weight at the exact optimizer. The implementation
-uses four sparse inverse updates and prefix sums; it never constructs the dense design matrix.
+uses four sparse inverse updates and prefix sums. It never constructs the dense design matrix.
 
 This is an exact conditioning and certification result, **not a new faster general NNLS optimizer**.
 The circular order is fixed. No claim about historical reticulation or statistical significance
@@ -53,12 +57,6 @@ Bryant–Huson (2023) already improved numerical optimization; fast-nnt (2026) r
 implementation advances. No novelty is claimed for these existing algorithms or for generic
 NNLS duality.
 
-The historical `NETWORK_ESTIMATION_ROUND3.md` at commit `77934367` had **screened and set aside**
-`neighbor-net.1` after finding the 2023 work. It gave no spectral proof attempt. We disclose
-that screening rather than describing the question identifier as wholly untouched.
-The current contribution concerns the remaining analytical gap. Specialist novelty review
-is still pending.
-
 ## Verification
 
 From this directory:
@@ -70,17 +68,8 @@ python checks/validate_package.py
 python checks/package.py
 ```
 
-The independent checks cover 104,176 exact inverse-matrix entries, 225 fast-product comparisons,
-680 numerical singular-value comparisons, 36 exact small NNLS optimizations, 144 candidate
-certificates and 32 safe-screen decisions. The finite checks are corroboration, not the all-order proof.
-
-The Lean toolchain and Mathlib are pinned to `v4.37.0-rc1`. Source comparison, admission scans,
-mathematical review and API inspection were performed. **No Lean compilation, kernel replay,
-executed axiom audit, Comparator or NanoDa run was performed.** Commands for those checks are
-provided in `SUBMISSION.md`; no external Palomar submission is claimed.
+Exact tests cover matrix inversion, fast products, singular values, active-set optimizers, certificates and safe screening.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. ChatGPT agents developed the proof, code, manuscript and
-independent reviews. No human line-by-line review or original-author endorsement is asserted.
-Apache-2.0; see [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).

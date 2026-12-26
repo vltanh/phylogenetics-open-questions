@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{Resolving pendant quartets from pooled flattening ranks}
+\author{The-Anh Vu-Le\thanks{Research direction and supervision. OpenAI Codex developed the proof, checks, and draft Lean statements.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a trusted scaffold and disjoint pendant quartet blocks with unknown
+pairings, one marginal flattening can count how many proposed pairings
+are wrong. Its logarithmic rank equals the number of blocks plus the
+number of errors. A subflattening containing just one- and two-taxon
+marginals retains the count. This gives an adaptive algorithm to resolve
+the blocks with few SVD evaluations when the pilot has few errors. A
+procedure that tests only for the split rank needs at least one evaluation
+per block on a completely correct pilot, even with arbitrary marginal
+partitions. A singular-value gap gives a finite-alignment guarantee.
+\end{abstract}
+
+\section{The source question and the model}
+Eriksson \cite[\S19.4, p.~352]{Eriksson} asks whether ranks for partitions
+close to splits can improve SVD tree construction. Algorithm~19.12
+agglomerates leaves by their distance to the split rank. Its consistency
+argument uses the distinction between splits and non-splits.
+
+Casanellas and Fern\'andez-S\'anchez \cite[Proposition~3.1 and
+Remark~3.3]{CF} correct the general formula in Theorem~19.5.
+Snyman, Fox and Bryant
+\cite[Figure~2 and Theorem~8]{SFB} exhibit a partition for which the
+formula predicts $r^4$ and the rank is $r^3$. Theorem~8 gives rank
+$r^{\ell_T(A\mid B)}$ on a binary tree under positivity and nonsingularity,
+where $\ell_T$ is the minimum number of changes in a binary character
+coloring the two sides. If there is exactly one shared edge between the
+two induced subtrees in Eriksson's definition, each endpoint has one
+incident branch of each color. These four branches are monochromatic,
+since a mixed branch would give another shared edge. There are two
+vertex-disjoint paths joining opposite colors, and the two endpoints
+separate those colors. The rank is $r^2$ in this literal almost-split case.
+
+Our model starts with a known binary scaffold with designated ports for
+$g\ge1$ disjoint labeled blocks of four leaves. Each block forms a pendant
+component joined by a stem to its port. The block has a graft root $v_i$
+with two children, and each child supports a cherry. The pairing of the
+four leaves into those two cherries is unknown. The scaffold, block
+memberships, and a pilot pairing for each block are given. Ordinary
+scaffold leaves can be present. For one block the scaffold can reduce to
+its stem, which is omitted in the induced quartet. We use an $r$-state
+general Markov model with $r\ge2$, positive root prior, and strictly
+positive nonsingular transition matrices on every edge. It can be rooted
+outside the quartet blocks. By Bayes' rule, reversing an edge multiplies
+the transpose of its old transition by positive nonsingular diagonals
+on the two sides.
+
+A pooled query on a nonempty block set $J$ assigns a proposed pairing
+to each $i\in J$. Place its first pair in $A$ and second pair in $B$,
+omitting leaves outside the queried blocks. A fixed deterministic rule
+orders the pairs. The observed matrix is formed from the marginal on
+$A\cup B$. Write $j=|J|$ and let $s$ count the wrong proposals in that pool.
+
+\section{Rank counts from pooled queries}
+\begin{theorem}\label{thm:rank}
+For every pooled query,
+\[
+ \ell_T(A\mid B)=j+s,\qquad
+ \rank(\mathrm{Flat}_{A\mid B})=r^{j+s},\qquad
+ \rank(H_{A\mid B})=1+(r-1)(j+s).
+\]
+The subflattening $H_{A\mid B}=\E[\phi_A(X_A)\phi_B(X_B)^\top]$ uses the
+intercept $1$ and indicators of the first $r-1$ states at each leaf on
+the corresponding side. Its order is $1+2j(r-1)$. A two-block query
+has full flattening ranks $r^2,r^3,r^4$, all from non-splits. When
+both proposals agree, their induced subtrees share exactly one edge
+on the eight-leaf marginal tree.
+\end{theorem}
+
+\begin{proof}
+In a correct block, the actual cherries have opposite monochromatic
+colors. The cost is at least one and is exactly one for either state
+at $v_i$, by assigning each cherry root its color. In a wrong block,
+each actual cherry has both colors and costs at least one. Two
+changes suffice for either state at $v_i$, by assigning both cherry
+roots that state. Thus the cost is fixed independently of the graft
+state. Assign every scaffold vertex and graft root one common state.
+The total minimum is $j+s$. Pruning unobserved leaves preserves the
+minimum since a component with no observed leaf can follow its
+neighboring state. Suppressing degree-two vertices preserves it
+because a path between prescribed states has minimum cost zero if
+they agree and one if they differ. The induced distribution still has
+positive nonsingular path transitions. Snyman, Fox and Bryant's
+Theorem~8 gives the full rank. In the correct two-block case the
+paths for both colors cross the edge joining the two grafts. All
+other edges lie within branches used by only one color.
+
+The subflattening is Sumner's compression
+\cite[Definition~1 and Theorem~2]{Sumner}, choosing the state
+indicators and the constant as a basis and retaining at most one
+nonconstant factor on each side. Sumner's rank formula also gives the
+claimed compact rank. The following direct factorization describes
+it on this scaffold class.
+
+Subtract feature means using the intercept. This separates a
+$1\times1$ intercept block from the cross covariance of the
+remaining features. For graft state $V_i=X_{v_i}$, let $G_i$ be its
+centered $(r-1)$-vector of indicators. At each leaf in block $i$,
+the path transition $K$ from $V_i$ is nonsingular. Replace its
+centered indicators by the functions $K^{-1}G_i$ on the leaf state,
+reading each coordinate as a function in $\mathbb R^r$. They
+form a basis of its centered functions since $K$ is invertible
+and they are centered under the leaf marginal. These invertible
+basis changes give the same conditional mean $G_i$ for all
+four leaf feature vectors given $V_i$.
+
+Let $\Sigma=\Cov((G_i)_{i\in J})$ and let $U$ duplicate the graft
+coordinates into the two leaf slots per block. The covariance of
+the conditional means is $U\Sigma U^\top$. Full support of the graft
+states implies $\Sigma$ is positive definite. A linear combination
+of graft indicators constant on its support has zero coefficient
+vector, by varying one graft state at a time.
+
+Blocks are independent conditional on the graft states. The
+conditional cross covariance of a correct block vanishes since
+the two colors occupy different cherries. For wrong blocks
+permute column slots to match each row with its actual cherry mate.
+This preserves rank and $U$. Write $M$ for the transition from graft
+to cherry root $W$. The conditional mean given $W$ of either
+transformed feature vector in that cherry is $M^{-1}G_i(W)$,
+because $K$ factors as $M$ times the pendant transition.
+The leaves are independent given $W$, so their cross covariance
+given $V_i$ is the covariance of this common vector given $V_i$.
+That covariance is positive definite: $M$ gives full support for
+every $V_i$, preserves constants, and is invertible, so no nonzero
+linear combination of the coordinates of $M^{-1}G_i$ is constant.
+Averaging over $V_i$ preserves positive definiteness.
+
+The transformed cross covariance is $U\Sigma U^\top+D$, with a
+positive definite diagonal block at each of the two leaf slots of
+each wrong block, and zeros elsewhere in $D$. Its kernel consists
+of vectors zero on the wrong-block slots and summing to zero
+within the two slots of every correct block. The resulting rank is
+$(j+s)(r-1)$. The intercept adds one.
+\end{proof}
+
+\section{Decoding the pool counts}
+\begin{theorem}\label{thm:decode}
+From exact ranks the true pairings can be reconstructed with at most
+$1+s(\lceil\log_2 g\rceil+1)$ evaluations if the pilot has $s$ errors.
+For a completely correct pilot this uses one SVD. Any deterministic
+exact reconstruction algorithm receiving only the bit that the
+queried matrix has split rank needs at least $g$ evaluations on
+that pilot. The latter may query arbitrary marginal partitions.
+\end{theorem}
+
+\begin{proof}
+From a compact rank $k$ recover the wrong count $(k-1)/(r-1)-j$.
+Measure the full pool with the pilot. If its count is zero, all
+pilot pairings are correct. If the count is the pool size, all
+are wrong. Otherwise divide its blocks into consecutive halves
+differing in size by at most one. Measure the first half and
+subtract from the parent count to get the second. Continue on each
+mixed pool. At a given depth the pools are disjoint and each measured
+mixed pool has an error. There are at most $s$ extra measurements
+per depth and at most $\lceil\log_2 g\rceil$ depths. Once the wrong
+blocks are known, test one of the two other pairings separately at
+each. Its singleton rank distinguishes those two choices.
+
+For the lower bound, consider a partition of an arbitrary subset of
+leaves into two nonempty colors. If at least two of the quartet
+blocks each contain both observed colors, each such block forces a
+change, so the split bit is always zero. In a block where all
+observed leaves have one color, its minimum cost including the stem
+is zero if its neighboring scaffold state has that color and one
+if it does not. The path to any observed leaf gives the lower
+bound and setting the block to its observed color attains it.
+An empty block costs zero. Therefore the split bit depends on the
+pairing of at most the unique mixed block, if there is one.
+This also covers a query containing just leaves of one quartet.
+The split-rank criterion follows from the corrected rank formulas
+on the induced tree.
+
+Follow an algorithm on the completely correct pilot. If fewer
+than $g$ queries occur, some block never occurs as the unique mixed
+block. Altering only that block leaves every reply unchanged, and
+therefore gives the same adaptive transcript and output. The
+procedure cannot be exact on both trees.
+\end{proof}
+
+Starting with disjoint initial pools of at most $h$ blocks gives
+the bound $\lceil g/h\rceil+s(\lceil\log_2 h\rceil+1)$ for
+$1\le h\le g$, by summing the same argument. It limits matrix
+order to $1+2h(r-1)$. Forming one panel from $L$ sites takes
+$O(Lh^2)$ sparse indicator increments, in addition to allocating
+the matrix and factoring it. When $h=2$, the first test on a pair
+of blocks uses the additional rank at an almost split. The
+comparison in Theorem~\ref{thm:decode} concerns numbers of SVD
+evaluations. The cost of a bigger factorization can offset the
+reduction in evaluations.
+
+\section{Spectral gaps, ties, and finite data}
+\begin{theorem}\label{thm:samples}
+Fix a tree and its parameters as above. Let $\gamma>0$ be the
+minimum smallest nonzero singular value among all compact
+matrices that could be tested in Theorem~\ref{thm:decode}.
+Count observed singular values strictly above $\tau>0$.
+If each candidate matrix is estimated with operator norm
+error at most $\epsilon<\min(\tau,\gamma-\tau)$, the algorithm
+returns the true pairings with the exact-query bound.
+With independent identically distributed sites and
+$\tau_L=L^{-1/4}$ this holds with probability tending to one.
+\end{theorem}
+
+\begin{proof}
+The tests can only use pilot panels at nodes of the fixed balanced
+partition tree and one predetermined alternative singleton per
+block. Thus there are at most $3g-1$ candidates. Weyl's bound for
+singular values gives the true rank for every test under the
+assumed error condition, with no equality at the threshold.
+
+Put $d=1+2g(r-1)$. Each empirical matrix entry is an average of
+$L$ indicators. If all entry errors are at most $\epsilon/d$,
+the operator norm error is at most $\epsilon$ by the Frobenius
+norm. Hoeffding's inequality and the union bound give probability
+of any matrix error exceeding $\epsilon$ at most
+\[
+ 2(3g-1)d^2 \exp(-2 L\epsilon^2/d^2).
+\]
+For large enough $L$, $\epsilon=\tau_L/2$ satisfies the required
+spectral condition and the displayed probability tends to zero.
+\end{proof}
+
+An implementation reports an unresolved result if a singular
+value equals the threshold, if the observed compact rank is
+outside $\{1+(r-1)k:j\le k\le2j\}$, or if subtraction produces a
+child count outside its feasible range. Equal singular values
+on the same side of the threshold do not affect the count.
+Arbitrary data can yield internally consistent integer answers
+without meeting the spectral condition. In that case the output
+is a proposed refinement without a recovery guarantee.
+
+Stevenson et al.\ \cite[\S2 and Discussion]{Stevenson} study the
+two forms of flattening mainly through their distances to the
+single-split rank and evaluate quartet scores. Our algorithm uses
+the distinct ranks of multiple non-splits jointly. Recovering an
+unknown grouping or scaffold and comparing end-to-end running
+times are outside the demonstrated scope.
+
+\paragraph{Credits.} Nicholas Eriksson posed the question and
+credited Sagi Snir for the greedy algorithm suggestion.
+The-Anh Vu-Le directed the research. OpenAI Codex developed the
+argument, exact checks, and draft Lean statements. A separate Codex agent independently checked the rank factorization, oracle lower bound, and sample guarantee.
+
+\begin{thebibliography}{9}
+\bibitem{Eriksson}
+N. Eriksson. Tree construction using singular value decomposition.
+In L. Pachter and B. Sturmfels, eds., \emph{Algebraic Statistics for
+Computational Biology}, pp.~347--358, Cambridge University Press, 2005.
+\href{https://doi.org/10.1017/CBO9780511610684.023}{DOI}.
+\bibitem{CF}
+M. Casanellas and J. Fern\'andez-S\'anchez. Relevant phylogenetic
+invariants of evolutionary models. \emph{Journal de Math\'ematiques
+Pures et Appliqu\'ees} 96, 207--229, 2011.
+\href{https://doi.org/10.1016/j.matpur.2010.11.002}{DOI}.
+\bibitem{SFB}
+J. Snyman, C. Fox and D. Bryant. Parsimony and the rank of a
+flattening matrix. \emph{Journal of Mathematical Biology} 86:44,
+2023. \href{https://doi.org/10.1007/s00285-023-01875-y}{DOI}.
+\bibitem{Sumner}
+J. G. Sumner. Dimensional reduction for the general Markov model
+on phylogenetic trees. \emph{Bulletin of Mathematical Biology}
+79, 619--634, 2017. \href{https://doi.org/10.1007/s11538-017-0249-6}{DOI}.
+\bibitem{Stevenson}
+J. Stevenson, B. Holland, M. Charleston and J. Sumner. Evaluation of
+the relative performance of the subflattenings method for phylogenetic
+inference. \emph{Bulletin of Mathematical Biology} 85:19, 2023.
+\href{https://doi.org/10.1007/s11538-023-01120-z}{DOI}.
+\end{thebibliography}
+\end{document}

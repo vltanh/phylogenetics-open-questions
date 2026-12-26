@@ -1,67 +1,17 @@
-# Verification record
+# Verification
 
-**Question:** `nye2011.4`
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-**Result status:** Partial research result
+## Scope
 
-**Review date:** 29 November 2026 (America/Chicago)
+Lean proves empirical and moment identities, an iid vector central limit theorem given matching Gaussian projections, weak-limit transformations including the drifting minimum, coalescent density comparisons, likelihood second-moment and testing bounds, and the finite-sample largest-frequency bound for independent labels. Density integration, construction of the Gaussian laws, triangular-array limits, stochastic remainders, recurrence, conditional bootstrap arguments, product likelihood identification and restriction to triples use the manuscript proofs. Independent loci, one sampled lineage per taxon, accurately observed rooted gene trees and a common constant population-size scale are assumed. The testing obstruction concerns topology and internal radius alone. Simultaneous inference on triples of larger trees concerns their restricted lines. Sampling theory for a full principal line in a larger tree space remains open.
 
-**Lean status:** source-reviewed, uncompiled proof draft
+## Argument
 
-This record distinguishes mathematical source review, executable checks, and proof-checker acceptance. The first two provide evidence about the draft; they do not establish Lean elaboration or kernel acceptance.
+The optimized score is a sum minus a minimum at the origin. Its Gaussian contrast folds when two lines tie. The local shift enters the minimum alone. Comparing the concordant exponential terms bounds the one-locus density ratio. Integrating a nonnegative square gives the testing lower bound. For simultaneous confidence, an upward error of any empirical frequency or a downward error of a true maximizing frequency is controlled by the one-sided Hoeffding bound.
 
-## Completed source review
+## Executable checks
 
-Independent research agents reviewed the paper arguments and all **66 formal targets**: 47 algebra targets, five model-parameter targets, and 14 sampling targets. The reviews checked the following points against the actual definitions and proof bodies:
+[The test suite](../checks/verify.py) compares the formulas with metric projections and enumerates the bootstrap choices on small samples. Density quadrature splits at the internode length. The local star checks compare the shifted minimum with direct pair optimization. The confidence checks enumerate empirical label counts and verify coverage whenever the required one-sided inequalities hold. The tests include a long internode where cancellation in fourth moments affects ordinary floating-point evaluation.
 
-- The normalized finite-sample objective is derived from signed metric projection coordinates and includes the anchor contribution from observations on the omitted ray. Recentring uses those same coordinates.
-- The moment table, strict-majority convention, conditional mean anchor, critical score jump, covariance constants, and star-case decomposition agree with the displayed calculations.
-- The vector limit invokes Mathlib's actual scalar iid central limit theorem and Cramér–Wold theorem. Gaussian scalar projection laws specify the candidate limit; no vector convergence conclusion is assumed.
-- Folded and three-way limits use continuous mapping. The two-atom result uses actual integrals, weak convergence, and transport of an almost-sure approximation through convergence in measure.
-- The bootstrap statements prove the stated CDF and remainder transport implications. They do not claim to establish the model-specific conditional bootstrap CLT from scratch.
-
-Relevant Mathlib declarations were inspected at the pinned source commit, including finite sums, independence and identical-distribution composition, the scalar CLT, Cramér–Wold, continuous mapping, integral identities, convergence-in-measure transport, and exponential/logarithmic identities. A nonexistent probability-mass lemma name was corrected to `probReal_univ`; the stochastic remainder description was corrected to `o_P(1)`.
-
-These are independent AI source reviews. No human line-by-line proof review is claimed. The exact formal interfaces and the mathematical steps outside Lean are listed in [FORMAL_SCOPE.md](FORMAL_SCOPE.md) and in the manuscript's formal-correspondence section.
-
-## Completed executable checks
-
-The reproducible checks are in [checks/verify.py](../checks/verify.py), using the reference implementation [checks/model.py](../checks/model.py).
-
-| Check | Completed cases | Arithmetic and meaning |
-| --- | ---: | --- |
-| Direct metric-score comparison | 720 | Exact fractions; 240 finite samples across the native parallel, recentred, and internal-residual objectives |
-| Symmetrized moment checks | 960 | Exact fractions; all-three-ray symmetry and each designated concordant-ray choice |
-| Finite bootstrap law enumeration | 18 | Exact probabilities; exhaustive size-three resamples for the supplied fixtures and objectives, including fair handling of ties |
-| Coalescent density integration | 25 | Floating-point Simpson integration, split at the density's nonsmooth point; five internodes and moment orders zero through four |
-| Positive variance parameter checks | 7 | Floating-point checks at the seven stated parameter values |
-| Adaptive selector examples | 2 | Checks of the all-three and discordant-pair branches |
-| Invalid-radius rejections | 2 | Source-facing input contracts reject zero or negative radii |
-
-The executable also checks the critical score jump, the exact critical-null mass allocation, and the centering used by the symmetrized bootstrap. The density comparisons use relative and absolute tolerances of `2e-8`; they are numerical consistency checks, not formal integration proofs. The finite bootstrap enumerations and adaptive examples do not establish asymptotic bootstrap validity. Those arguments are in the paper and have the formal boundary described above.
-
-Run the checks from the question directory:
-
-```sh
-python3 checks/verify.py
-```
-
-## Final source, metadata, archive, and PDF checks
-
-- **Source synchronization and schema validation:** passed `python3 checks/package.py --check` after independent Challenge/Solution generation; all 66 signatures, definitions, metadata, and dependency pins match.
-- **Archive and source manifests:** final bundle generation and ZIP integrity check passed. All source entries and the archive digest match `SHA256SUMS` and `ARCHIVE_SHA256`.
-- **PDF quality assurance:** the nine-page manuscript built successfully in two TeX passes without overfull or underfull warnings. All nine rendered pages were visually inspected by two research agents, covering equations, tables, margins, and page breaks; no clipping or overlap was found.
-
-The package script checks literal generated definitions and all 66 target signatures, scans the non-Challenge Lean files for proof holes and disallowed source shortcuts, validates the v0.4 metadata against the bundled schema, and checks the project/Mathlib manifest. These are static checks, not Lean execution. The Challenge intentionally contains statement placeholders; the library and standalone Solution contain complete proof source.
-
-## Pinned environment and pending proof-checker work
-
-The project pins:
-
-- Lean: `leanprover/lean4:v4.37.0-rc1`.
-- Mathlib: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-- The remaining dependency revisions: `lean/lake-manifest.json`.
-
-The following have **not** been performed: Lean elaboration or compilation, kernel replay, execution of the axiom-report script, Comparator/NanoDa execution, human proof review, and external Palomar registration or acceptance. The allowed axiom list is the intended standard envelope—`propext`, `Quot.sound`, and `Classical.choice`—rather than a completed runtime dependency audit.
-
-The source hypothesis boundaries are substantive: MSC density integration, the metric/product interpretation, Gaussian-law construction and independence from zero covariance, strong laws, the particular ratio and recentering remainders, the conditional bootstrap CLT, majority-count limit arguments, recurrence, and adaptive-selector asymptotics remain explicitly identified paper-level steps. No fully mechanized MSC or bootstrap implementation is asserted.
+[The source audit](../checks/package.py) compares the Solution, Challenge, library definitions, theorem signatures, metadata and dependency pins. Use the [reproduction commands](../README.md) to check the archive and Lean development.

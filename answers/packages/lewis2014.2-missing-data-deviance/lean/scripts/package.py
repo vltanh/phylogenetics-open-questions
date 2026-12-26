@@ -111,8 +111,7 @@ def check_or_sync(sync=False):
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert (LEAN/'lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     result={'targets':len(names),'challenge_holes':len(names),'proof_library_admissions':0,
-      'definition_and_statement_sync':'passed','toolchain_manifest':'passed',
-      'compilation':'not run','comparator':'not run','nanoda':'not run'}
+      'definition_and_statement_sync':'passed','toolchain_manifest':'passed'}
     (ROOT/'checks/package-results.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 

@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{Exact weighted rearrangement scoring with a minimum moved length}
+\author{vltanh, research direction \and OpenAI Codex, assisted mathematical draft}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cosner et al. asked for faster breakpoint scoring and more accurate scores under weighted rearrangements. We give an exact bounded-score algorithm for signed orders with reversals, transpositions and inverted transpositions, keeping the printed requirement that the moved interval contain at least two markers. A path of at most $k$ events can cut at most $3k$ initial adjacencies. By distributing this cut allowance over shared strips, we reduce the decision to at most $2^{O(k)}$ equivalent small searches, each on $O(k)$ markers. For circular orders with a fixed positive weight ratio, we also give an exact algorithm parameterized by the number of differing adjacencies.
+\end{abstract}
+
+\section{Model and prior scoring algorithms}
+
+We use the distinct-marker part of the circular signed-order model of Cosner et al. \cite{cosner}. A reversal reverses a contiguous block and negates its entries. A transposition removes a contiguous block and inserts it at a different gap of the remaining order, and an inverted transposition reverses and negates the block during the move. Each block operated upon has length at least two, as in the source's printed strict inequality on inclusive indices. An ordinary or inverted transposition uses three distinct cut positions on a circle. For a linear word, any different gap of the remainder is allowed, including an end gap. The proof of the bounded algorithm also applies when insertion before the first marker is forbidden. Circular orders are taken up to rotation and reversal with simultaneous change of all signs. A move's cost is one of three strictly positive rational numbers $w_R,w_T,w_I$, depending only on its type. The distance is infinite if there is no path. The original empirical ITT weights become $(10,21,21)$ after multiplication by ten.
+
+Bader, Moret and Yan \cite{bmy} give a linear-time exact signed reversal distance algorithm for the usual singleton-inclusive model. Bader and Ohlebusch \cite{bo} give a factor $3/2$ algorithm with a shared transposition and inverted-transposition weight between $w_R$ and $2w_R$. Bader \cite{baderexact} gives exact branch-and-bound in that range and glues common adjacencies in its small permutation search. Such gluing to a single marker may eliminate a move allowed under the printed length-two condition. The cut-budget proof below allows a common strip to split and keeps the pieces long enough for the specified moves. Results for GRAPPA and for the Campanulaceae benchmark address the other parts of the source's question.
+
+For ordered markers $a,b$, identify adjacency $(a,b)$ with $(-b,-a)$. On a circle include the wraparound adjacency. A \emph{shared strip} is a maximal path of these common adjacencies in the two inputs, with isolated markers counted as paths of length one. When the two circles share every adjacency, the orders are already equal. In the remaining circular case there are $q=b$ strips, where $b$ counts source adjacencies absent from the target. In the linear case $q=b+1$, using internal adjacencies. Each strip occurs in both inputs in the same orientation or reversed with all signs negated. This follows by following the shared edges from each end of its path, where the sign at each end fixes the other incident extremity. The paths partition both inputs.
+
+\section{A bounded score reduction}
+
+For a source--target pair and a nonnegative score bound $K$, set
+\[
+ k=\left\lfloor \frac{K}{\min(w_R,w_T,w_I)}\right\rfloor .
+\]
+Every path of cost at most $K$ contains at most $k$ moves, and every such path cuts at most $3k$ distinct initial adjacencies. Every initial adjacency missing at the target must have been cut at least once. In particular the algorithm can reject if $b>3k$.
+
+\begin{lemma}[Resizing preserved pieces]\label{lem:resize}
+Fix a path of $m$ moves. Partition every shared strip $i$ of length $L_i$ at the initial strip adjacencies ever cut on the path, using $c_i$ internal cuts. Its $c_i+1$ pieces may be resized independently to any positive integral lengths at least their original lengths truncated at two. The resulting path uses the same move types and has the same cost.
+\end{lemma}
+
+\begin{proof}
+The adjacencies inside each piece persist throughout the path, so it always appears as an intact block, possibly with orientation reversed. The cut positions of each move fall between pieces. Each selected moved interval comprises whole pieces. It retains at least two markers if it contains two or more pieces, or if its only piece originally has length at least two. Distinct insertion and removal gaps remain distinct because intervening pieces are nonempty. These observations also preserve circular wraparound and, for the restricted linear convention, whether there is a marker before the insertion gap. Concatenating resized pieces in the current signed order therefore traces the same path on the piece labels. The original and resulting paths have equal costs.
+\end{proof}
+
+\begin{theorem}[Exact bounded scoring]\label{thm:budget}
+For every budget $K$, the minimum cost among paths of cost at most $K$ can be found, or absence of a path certified, in $O(n)+2^{O(k\log(k+2))}$ arithmetic operations. The first term scans the $n$ input markers after mapping marker names to integers. The test consists of at most $2^{O(k)}$ pairs of reduced orders each using at most $12k+2$ markers. The same conclusion holds for linear and circular orders.
+\end{theorem}
+
+\begin{proof}
+Handle identical orders and the test $b>3k$ first. For each vector $a_i\ge0$ of integers with $\sum_i a_i\le 3k$, substitute a common strip of length $\min(L_i,2(a_i+1))$ for strip $i$ in both orders, respecting its orientation. For a path of cost at most $K$ in the original orders, choose $a_i=c_i$. Its pieces in strip $i$ can take lengths initially equal to each original length truncated at two. Their sum is at most $2(c_i+1)$ and at most $L_i$. Increase these piece lengths up to their original lengths until the sum is $\min(L_i,2(c_i+1))$. Lemma~\ref{lem:resize} gives a path on this reduced pair of the same cost. Labels in the reduced strip can be assigned in its original internal order, so the reduced pair is independent of where the witness path cuts the strip.
+
+In the other direction, take any path on any reduced pair. Partition its strips at the adjacencies it ever cuts. Increase the length of one piece of each strip to make up the removed length, and retain the other pieces. They fit into the original strip, in order, with its original markers. Lemma~\ref{lem:resize} lifts the path to the original pair. Strictly positive costs allow bounded Dijkstra search for the minimum of the successful costs. Weighted comparison is exact for rational weights.
+
+There are $\binom{3k+q}{q}$ vectors, by adding a slack coordinate. Since $q\le 3k+1$, this count is $2^{O(k)}$. Each reduced length is at most $2(3k+q)\le 12k+2$. Each move is described by at most three cuts and a constant number of choices, and the search has depth at most $k$. Either enumerating bounded paths or storing best costs by states meets the displayed bound. Shared strips can be found by indexing adjacencies with the two endpoints of each signed marker and scanning the words. The bound counts arithmetic operations, and ordinary rational additions and comparisons have polynomial bit overhead in the input weight precision and $\log(k+2)$.
+\end{proof}
+
+\section{Scoring by the number of differences on a circle}
+
+\begin{theorem}[A score bound from one long strip]\label{thm:circle}
+For two distinct circles with $b$ differing adjacencies and one shared strip of length at least two, there is a path of cost at most $b(2w_R+3w_T)$. For fixed positive weight ratios, the exact strict weighted distance for circular inputs, including infinity, is computable in $O(n)+2^{O(b\log(b+2))}$ arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+Set aside a shared strip $B$ of length at least two. Orient every other strip as it occurs in the target. Reverse a long strip directly when needed. To flip a singleton $X$, put $B$ directly after $X$ by moving $B$ if needed. Reverse the contiguous block $XB$, then reverse the copy of $B$ in place to restore its orientation. In the cyclic order restricted to strips other than $B$, only the sign of $X$ changes. Orient $B$ itself by a direct reversal if needed. This stage costs at most $2q$ reversals and $q-1$ transpositions, where $q=b$.
+
+For ordering, choose a strip other than $B$ as an anchor and proceed in target order around the circle of nonbuffer strips. Each next strip should follow its predecessor. Put a long strip in place by moving it, if needed. For a singleton $X$, put $B$ directly after $X$ first, if necessary, and then move the combined block $XB$ after the predecessor. This preserves the order already established on other nonbuffer strips. Each of the $q-2$ placements uses at most two transpositions. Move $B$ to its own target gap at the end, if needed. The total numbers of moves are bounded by $2q$ reversals and $3q$ transpositions. When there are just two strips, their relative cyclic order is already fixed and the placement stage makes no changes. In both stages a transposition is omitted when its destination is already its gap. Every other transition uses a nonempty crossed arc and a nonempty third arc.
+
+The cost bound sets $k=O(b)$ for fixed weights, and Theorem~\ref{thm:budget} applies. If every strip is a singleton, then $n=b$ and the entire finite graph of signed circular orders has at most $2^b b!$ states. Dijkstra search on this graph yields the distance or certifies disconnection, within the same bound. Identical circles have distance zero.
+\end{proof}
+
+\section{Checks and scope}
+
+The code searches by budget, with a separate circular cut-position enumerator for small comparisons. Example inputs include 80-marker orders generated from four uniform symbolic blocks and a 2,000-marker pair where flipping one marker is disallowed in the linear model but inverting its complement is allowed on a circle. The weighted score applies to individual tree edges with supplied endpoint labels. Optimizing internal labels and unrestricted topologies under the strict metric, and claiming empirical speed on the source's biological inputs, require separate work. The Lean statements and standalone archive are drafts. This article uses only mathematical signed orders and synthetic computations.
+
+\begin{thebibliography}{9}
+\bibitem{cosner} M. E. Cosner et al. A new fast heuristic for computing the breakpoint phylogeny and experimental phylogenetic analyses of real and synthetic data. ISMB, pp. 104--115, 2000. Definitions, Table 1 and Future Work. \href{https://cdn.aaai.org/ISMB/2000/ISMB00-011.pdf}{Author PDF}.
+\bibitem{bmy} D. A. Bader, B. M. E. Moret and M. Yan. A fast linear-time algorithm for inversion distance with an experimental comparison. J. Comput. Biol. 8(5):483--491, 2001. \href{https://doi.org/10.1089/106652701753216503}{DOI}.
+\bibitem{bo} M. Bader and E. Ohlebusch. Sorting by weighted reversals, transpositions, and inverted transpositions. J. Comput. Biol. 14(5):615--636, 2007. \href{https://doi.org/10.1089/cmb.2007.R006}{DOI}.
+\bibitem{baderexact} M. Bader. On Reversal and Transposition Medians. Technical report, 2009, Sections II--III. \href{https://www.uni-ulm.de/fileadmin/website_uni_ulm/iui.inst.190/Mitarbeiter/bader/bad_2009c.pdf}{Author PDF}.
+\end{thebibliography}
+\end{document}

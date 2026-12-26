@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Flat}{\operatorname{Flat}}
+\title{Topology identification for two-component general Markov quartet mixtures}
+\author{The-Anh Vu-Le\thanks{Research direction and supervision. OpenAI Codex developed the argument, exact checks, and draft Lean statements.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Two distinct unordered pairs of quartet topologies give overlapping
+open sets of binary general Markov mixture distributions, even with
+positive weights and strictly positive nonsingular transitions.
+This rules out generic topology identifiability for two states.
+For every alphabet size of at least three we exhibit probability
+distributions with an explicit perturbation radius within which
+the generating topology pair is identifiable. Each neighborhood
+contains an open set of fully positive Markov parameters. The
+generic topology question for these larger alphabets remains open.
+\end{abstract}
+
+\section{The question and the model}
+
+Rhodes and Sullivant \cite[Definition~2.2 and \S5]{RS} ask whether the
+tree parameters of a mixture of two different four-leaf general
+Markov trees are generically identifiable. The parameter is the
+unordered multiset of unrooted topologies. Their next question
+asks separately about mixture weights and edge parameters.
+Genericity in Definition~2.2 allows an exceptional proper algebraic
+subvariety of the generating parameter space. Equality of a
+generic generating distribution with any rival parameterization
+on a different multiset must be excluded.
+
+Let $A=12\mid34$, $B=13\mid24$, and $C=14\mid23$. For an alphabet
+of size $q$, root a quartet at either end of its internal edge,
+give the root a probability vector, and use a $q$-by-$q$ stochastic
+transition on each of the five edges. Two components may have
+different numerical parameters. A two-component distribution
+is a stochastic weighted sum of their leaf distributions. We
+use nonnegative stochastic parameters in defining a rival.
+Our local generating examples have positive root entries,
+positive mixture weights, and strictly positive nonsingular
+transition matrices on every edge.
+
+The earlier JC and K2P result of Allman, Petrovi\'c, Rhodes and
+Sullivant \cite[Theorem~10]{APRS} uses constraints of those
+group-based models. The common-substructure conditions of
+Rhodes and Sullivant \cite[Theorem~4.6]{RS} and later work
+\cite[Lemmas~6.11--6.12]{Large} require common nontrivial
+splits or a sufficiently large common tripartition. Two
+distinct quartets have no common nontrivial split. For a
+single general Markov component the flattening along its own
+split has rank at most $q$. This follows by conditioning on
+one of the internal states: the two sides are independent
+given that state. All three ordinary flattenings of a
+distinct-topology mixture have rank $q^2$ generically. For
+each split, retain just a discordant component at the
+model boundary and use identity pendant transitions with a
+strictly positive joint law of the two internal states.
+That split's matrix is then a permuted diagonal with
+$q^2$ nonzero entries. Each determinant is consequently a
+nonzero polynomial in the mixture parameters and their
+product is nonzero. For $q\ge3$ full rank excludes repeated
+rivals, whose common split rank is at most $2q$.
+
+\section{An open ambiguity in the binary model}
+
+\begin{theorem}\label{thm:binary}
+For $q=2$ the positive nonsingular images of $A+B$ and $A+C$
+have an intersection containing a nonempty open subset of the
+15-dimensional probability simplex. In particular, a nonempty
+open subset of the positive parameter space on $A+B$ gives
+distributions also representable on $A+C$. The uniqueness condition of Definition~2.2 therefore fails on a
+set of positive measure.
+\end{theorem}
+
+\begin{proof}
+At a shared boundary put an ordinary $A$ model in one component
+and a star model in the other. A star is realized by fixing the
+central transition to the identity on either $B$ or $C$.
+Use binary state labels zero and one. Every unfixed probability
+is given by its probability of state one. With parameters
+zero-indexed, let $\theta_0$ be the weight of the $A$ component,
+$\theta_1$ its root probability, and $\theta_{2+h}$ its central
+probability conditional on root state $h$. Its pendant probability
+for leaf $i\in\{0,1,2,3\}$ given its adjacent internal state $z$
+is $\theta_{4+2i+z}$. The root lies next to leaves 0 and 1.
+The star root probability is $\theta_{12}$ and its pendant
+probabilities are $\theta_{13+2i+h}$. For $b\in\{0,1\}$ write
+$f_b(t)=t$ if $b=1$ and $1-t$ if $b=0$. The shared polynomial
+parameterization sends a pattern $x$ to
+\[
+\begin{aligned}
+ P(x)={}&\theta_0\sum_{h,k=0}^1
+ f_h(\theta_1)f_k(\theta_{2+h})
+ \prod_{i=0}^1f_{x_i}(\theta_{4+2i+h})
+ \prod_{i=2}^3f_{x_i}(\theta_{4+2i+k})\\
+ &+(1-\theta_0)\sum_{h=0}^1
+ f_h(\theta_{12})\prod_{i=0}^3f_{x_i}(\theta_{13+2i+h}) .
+\end{aligned}
+\]
+Use the first 15 lexicographic patterns as coordinates, omitting
+$1111$. For the parameter point given by the following numerators
+over the common denominator 101,
+\[
+ \begin{split}
+ (57,23,12,78,13,64,35,79,32,67,42,94,\;
+    61,18,72,37,89,41,63,21,81),
+ \end{split}
+\]
+the $15$-by-$15$ Jacobian minor in columns $0,\ldots,14$ is
+nonzero. Here is an exact arithmetic certificate. Evaluate the
+derivative in $\mathbb F_{1009}$ by replacing the factor differentiated
+in each product by $1$ or $-1$. The pivots for forward Gaussian
+elimination on the first 15 columns give determinant $493$ in
+$\mathbb F_{1009}$. The accompanying \texttt{checks/verify.py}
+recomputes the entries and the determinant. The denominator 101 is
+invertible in this field so the rational determinant is nonzero.
+The mixture weights, all roots and all free edge entries are
+positive. At each free edge, the second row has a strictly larger probability
+of state one, so its determinant is positive.
+
+Replace the star's central identity by the binary matrix with
+rows $(1-t,t)$ and $(t,1-t)$ on its chosen split $D=B$ or $C$.
+For each $D$ keep columns $15,\ldots,20$ fixed at the displayed
+point and vary the first 15 parameters $u$. Write $\Phi_D(u,t)$
+for the resulting first 15 probabilities. The square map
+$(u,t)\mapsto(\Phi_D(u,t),t)$ has invertible derivative at the
+common point with $t=0$ by the computed minor. Its two local
+images both contain a neighborhood of $(P_0,0)$, where $P_0$
+is the shared boundary distribution in these coordinates.
+Choose the same sufficiently small $t>0$ in both images.
+They then both cover an open neighborhood of $P_0$ at that
+value of $t$. By shrinking neighborhoods we keep every free edge
+positive and nonsingular, and $0<t<1/2$ gives the same for the
+new central edge. The preimage of this common open neighborhood
+under the unrestricted $A+B$ mixture parameterization is open
+and contains a strictly interior parameter choice. A proper
+algebraic subvariety cannot contain that open set.
+\end{proof}
+
+All edge determinants in the binary construction can stay positive,
+by continuity and the choice $t<1/2$. A strictly positive binary
+transition with determinant $\Delta>0$ is
+$\Delta I+(1-\Delta)\mathbf1\pi^\top$ for its stationary law $\pi$,
+and is the time-one transition of
+$(-\log\Delta)(\mathbf1\pi^\top-I)$.
+Thus the open ambiguity also holds with edge-specific positive
+continuous-time rates in the binary model.
+
+\section{Certified neighborhoods with at least three states}
+
+Use state labels $0,\ldots,q-1$. Define unnormalized laws $U_A$
+and $U_B$ on the supports
+\[
+ S_A=\{(i,i,j,j)\},\qquad S_B=\{(i,j,i,j)\},\qquad S=S_A\cup S_B .
+\]
+For $i=j$ both give mass $4q$. For $i\ne j$, $U_A$ gives mass
+$2$ when $\{i,j\}=\{0,2\}$ and $1$ otherwise.
+The law $U_B$ gives mass $2$ when $\{i,j\}=\{0,1\}$ and $1$
+otherwise. Their sum normalizes to a distribution
+\[
+ P^*=(U_A+U_B)/Z,\qquad
+ Z=8q^2+2q(q-1)+4,\qquad
+ \zeta=1/Z,\qquad \epsilon_q=\zeta/(16q^2).
+\]
+Each component is a tree law with identity pendant edges and
+a positive distribution of the two internal states; the corresponding
+internal matrices are nonsingular by strict diagonal dominance of
+the joint mass matrix. The component weights are their respective
+total masses divided by $Z$.
+
+\begin{theorem}\label{thm:positive}
+For $q\ge3$, every two-component stochastic quartet mixture $P$
+satisfying $\|P-P^*\|_\infty\le\epsilon_q$ has unordered topology
+pair $\{A,B\}$. Each other distinct pair has an analogous
+neighborhood by permuting taxa. A nonempty open set of strictly
+positive nonsingular parameters generates distributions in the
+interior of each neighborhood.
+\end{theorem}
+
+\begin{proof}
+Write $\tau=\zeta/8$. If a nonnegative sum $P=X+Y$ lies in the
+stated ball, then each summand has off-support entries at most
+$\epsilon_q$. Deleting those entries changes the operator norm
+of any summand's flattening by at most $q^2\epsilon_q=\zeta/16$
+by the Frobenius norm. Thus if a truncated flattening has $k$
+singular values at least $\tau$, the original has rank at least
+$k$, by the singular-value perturbation bound.
+
+Suppose the pair is $A+C$, with $X$ the weighted $A$ component.
+Let $x$ count the off-diagonal $S_B$ patterns at which $X\ge\tau$,
+and let $d$ count the all-equal patterns at which $Y\ge\tau$.
+In the $A$ flattening, the truncated $X$ has each off-diagonal
+$S_B$ pattern in a separate singleton block, disjoint from
+the $q$-by-$q$ block consisting of $S_A$. That larger block
+has a principal submatrix on the $q-d$ states whose all-equal
+mass in $Y$ is less than $\tau$. Its diagonal entries are
+at least $8q\zeta-\tau-\epsilon_q$, and its off-diagonals
+at most $2\zeta+\epsilon_q$. The off-diagonal part has
+operator norm at most $(q-1)(2\zeta+\epsilon_q)$, by its
+row and column sums. The resulting smallest singular value
+of the submatrix is greater than $\tau$. Accordingly
+$\rank\Flat_A(X)\ge x+q-d$. Its split rank is at most $q$,
+so $x\le d$.
+
+In the $C$ flattening the support $S$ occupies $q$ singleton
+blocks for the all-equal patterns and one $2$-by-$2$ block
+per unordered pair $\{i,j\}$ with $i\ne j$. In that block
+the $S_A$ entries are on the diagonal and the $S_B$ entries
+are off-diagonal. For every off-diagonal $S_B$ pattern
+uncounted in $x$, its $Y$ entry is at least
+$\zeta-\tau-\epsilon_q>\tau$. There are $q(q-1)-x$ such
+patterns, at most two per block. The truncated $C$ flattening
+of $Y$ thus has at least
+\[
+ d+\left\lceil\frac{q(q-1)-x}{2}\right\rceil
+\]
+singular values at least $\tau$. When $q\ge4$ this count
+exceeds $q$, since $x\le d$ and $q(q-1)/2>q$. When $q=3$,
+a count at most $q$ forces $d=x=0$: indeed
+$d+\lceil(6-x)/2\rceil\ge3+\lceil d/2\rceil$.
+Then both entries of $S_B$ in the block $\{0,1\}$ are
+at least $2\zeta-\tau-\epsilon_q$, whereas the two
+$S_A$ entries there are at most $\zeta+\epsilon_q$.
+Compared with the off-diagonal matrix, the diagonal
+perturbation is at most $\zeta+\epsilon_q$, so the second
+singular value is at least $\zeta-\tau-2\epsilon_q>\tau$.
+Each of the other two blocks has at least one singular
+value above $\tau$, giving four in total. Either case
+contradicts $\rank\Flat_C(Y)\le q$.
+
+The pair $B+C$ is excluded by the same bounds using the
+$B$ flattening first. In that argument the $S_A$ entries
+in the $\{0,2\}$ block of the $C$ flattening are the
+larger pair. They lie on its diagonal; the estimate follows
+by permuting the two columns in that block.
+
+For a repeated pair, its displayed split would have
+rank at most $2q$. In the $A$ or $B$ flattening of $P^*$
+all $q^2$ singular values are at least $\zeta$: the
+singleton entries have that size and the larger principal
+block is strictly diagonally dominant by the same norm
+estimate. In the $C$ flattening each of its
+$q+\binom q2$ blocks has a singular value at least $\zeta$.
+When $q=3$ the blocks $\{0,1\}$ and $\{0,2\}$ each have
+second singular value $\zeta$. This gives more than $2q$
+in all cases. The perturbation norm of $P$ is at most
+$q^2\epsilon_q$, so its rank on the purported repeated
+split is still greater than $2q$.
+
+Finally, replace each identity pendant by
+$(1-t)I+tJ$, with $J$ the uniform stochastic matrix and
+$0<t<\epsilon_q/16$. The new tensor differs from $P^*$
+by at most $4t$ in each coordinate, by coupling each
+leaf through an independent probability-$t$ reset.
+These matrices are strictly positive and nonsingular,
+and a sufficiently small open set of further parameter
+changes stays inside the certified ball by continuity.
+\end{proof}
+
+The ball yields a deterministic topology certificate for exact
+probabilities, or for an estimate with a supplied error bound:
+if the error in each coordinate is at most $\epsilon_q/2$ and
+the estimate is within $\epsilon_q/2$ of the displayed witness,
+the true mixture has that pair. Under i.i.d.\ sites, an $L$-site
+empirical probability vector exceeds error $\epsilon_q/2$
+with probability at most $2q^4\exp(-L\epsilon_q^2/2)$ by Hoeffding
+and a union bound. Estimates outside the certified region can
+be left unresolved. The positive results concern open regions,
+so they do not prove generic identification for any $q\ge3$.
+The binary proof concerns the general binary Markov model;
+restricting edges and the root to the CFN model changes the
+dimension and the derivative argument. Recovery of component
+weights or edge parameters is a separate question.
+
+\paragraph{Credits.} John A. Rhodes and Seth Sullivant posed the
+question. The-Anh Vu-Le directed the research. OpenAI Codex
+developed the argument, exact checks and draft Lean statements. A separate OpenAI Codex agent independently checked both proofs.
+
+\begin{thebibliography}{9}
+\bibitem{RS}
+J. A. Rhodes and S. Sullivant. Identifiability of large phylogenetic
+mixture models. \emph{Bulletin of Mathematical Biology} 74, 212--231, 2012.
+\href{https://doi.org/10.1007/s11538-011-9672-2}{DOI}.
+\bibitem{APRS}
+E. S. Allman, S. Petrovi\'c, J. A. Rhodes and S. Sullivant.
+Identifiability of two-tree mixtures for group-based models.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+8, 710--722, 2011. \href{https://doi.org/10.1109/TCBB.2010.79}{DOI}.
+\bibitem{Large}
+B. Kagy and S. Sullivant. Identifiability of large phylogenetic
+mixtures for many phylogenetic model structures. \emph{Bulletin of Mathematical Biology}, 2026.
+\href{https://doi.org/10.1007/s11538-026-01782-5}{DOI}.
+\end{thebibliography}
+\end{document}

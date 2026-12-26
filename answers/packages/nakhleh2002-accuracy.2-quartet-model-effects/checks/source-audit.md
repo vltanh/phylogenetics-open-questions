@@ -1,0 +1,12 @@
+# Source and earlier work
+
+| Work | Location and scope |
+| --- | --- |
+| [Nakhleh et al.](https://psb.stanford.edu/psb-online/proceedings/psb02/nakhleh.pdf), §§3.2–3.4, 4, 5.4 and Figure 6 | Compares matched JC and K2P+gamma distances on random birth–death trees with independently perturbed edge lengths, uses RF error, and reports shape 1 and transition/transversion ratio 2. Figure 6 uses expected diameter 0.4. The paper does not give a full Seq-Gen command or category count. |
+| [Rambaut and Grassly](https://doi.org/10.1093/bioinformatics/13.3.235), pp. 235–236 | With equal frequencies, JC corresponds to a total transition/transversion ratio of 1/2. The reported ratio of 2 in the benchmark therefore corresponds to transition rate \(2/3\) and rates \(1/6\) for each transversion after normalizing total rate to one. |
+| [Jin and Nei](https://doi.org/10.1093/oxfordjournals.molbev.a040588), correction and simulation sections, pp. 82–102 | Supplies the matched K2P gamma correction and studies four-taxon distance and parsimony accuracy for specified simulations. The present limit computes the joint contrast variance at a near-star local alternative. |
+| [Doerr, Gronau, Moran and Yavneh](https://doi.org/10.1186/1748-7188-7-22), section on performance of non-affine-additive functions in quartet resolution | Compares JC and K2P corrections applied to the same homogeneous K2P observations, separating bias from variance. Here both the generating law and its matched correction change between settings. |
+| [Hoyle and Higgs](https://doi.org/10.1093/oxfordjournals.molbev.a004230), section on stochastic error of correction formulas | Relates pairwise-distance noise and undefined estimates to rate matrix eigenvalues. A pair variance alone does not determine the noise of a quartet contrast with shared sites. |
+| [Moret, Roshan and Warnow](https://doi.org/10.1007/3-540-45784-4_26), §3 | Describes replacing undefined corrections with the largest defined distance in the matrix under fix factor 1. The local quartet limit only uses observations with defined corrections with probability tending exponentially to one. |
+
+Repository searches and all-state pull-request searches for the stable ID and the benchmark/model terms found no earlier question-specific package. The analysis treats the continuous-gamma interpretation explicitly and gives separate deep-branch conditions for a matched finite category model.

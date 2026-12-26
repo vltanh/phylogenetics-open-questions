@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build/check a deterministic source submission archive; never invokes Lean."""
+"""Build/check a deterministic source submission archive."""
 import argparse
 import hashlib
 import io
@@ -52,7 +52,7 @@ def main():
             assert z.testzip() is None, "corrupt archive"
             for name, content in archived.items():
                 assert z.read(f"{ROOT.name}/{name}") == content, f"stale archive file: {name}"
-        print(f"PASS: {len(files)} payload files; source and archive hashes agree")
+        print(f"PASS: {len(files)} payload files. Source and archive hashes agree")
         return
     (ROOT / MANIFEST).write_bytes(manifest)
     with zipfile.ZipFile(ROOT / ARCHIVE, "w", compression=zipfile.ZIP_DEFLATED,

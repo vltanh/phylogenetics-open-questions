@@ -21,7 +21,7 @@ theorem kernel_homogeneous {α : Type*} (R : α → α → ℝ) (x y : List α)
       induction y with
       | nil =>
           simp only [kernel, List.length_nil, List.length_cons, add_zero]
-          rw [ihx [], pow_succ]
+          rw [ihx [], List.length_nil, add_zero, pow_succ]
           ring
       | cons y ys ihy =>
           simp only [kernel, List.length_cons]
@@ -76,7 +76,7 @@ theorem scalePolynomial_derivative (N : ℕ) (rho b H : ℝ) :
   have hq := ((hasDerivAt_const (1 : ℝ) 1).sub
     (hs.const_mul (2 * b))).sub ((hs.pow 2).const_mul (diagonal rho b))
   convert (hp.const_mul H).mul hq using 1 <;>
-    simp [scalePolynomial, diagonal] <;> ring
+    (try funext z) <;> simp [scalePolynomial, diagonal] <;> ring
 
 /-- Exact scalar stationarity criterion; H can be any nonzero word likelihood factor. -/
 theorem scale_stationary_iff (N : ℕ) (rho b H : ℝ) (hb : b ≠ 1) (hH : H ≠ 0) :

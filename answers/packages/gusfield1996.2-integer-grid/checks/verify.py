@@ -4,6 +4,8 @@ from random import Random
 from grid import (
     envelope,
     gap_dp,
+    PAM,
+    pam_strings,
     guarded_strings,
     lattice_witness,
     line_residue,
@@ -15,18 +17,14 @@ from grid import (
 
 
 def ordinary_alignment_checks():
-    cases = 0
     for j_count in range(4):
         for thresholds in combinations(range(1, 5), j_count):
             left, right, H = guarded_strings(thresholds)
             for x, y in product((0, F(1, 3), 1, 2, F(5, 2)), (0, F(2, 3), 1, 3)):
                 assert gap_dp(left, right, H, x, y) == envelope(thresholds, H, x, y)
-                cases += 1
-    return cases
 
 
 def fixed_matrix_checks():
-    count = 0
     for levels in ((), (1,), (2,), (1, 1), (1, 2)):
         left, right, guard = unit_guarded_strings(levels)
         for x, y in (
@@ -41,12 +39,10 @@ def fixed_matrix_checks():
                 assert gap_dp(left, right, 1, x, y, free_ends) == guard + sum(
                     max(0, 2 * (j - x - y)) for j in levels
                 )
-                count += 1
     for U in range(1, 8):
         for i in range(1, 4):
             for j in range(1, 4):
                 assert abs(i * (U + 1) - j * (U + 1)) > U or i == j
-    return count
 
 
 def geometry_checks():
@@ -82,20 +78,21 @@ def geometry_checks():
                 assert line_residue(a, b, c) == any(
                     a * x + b * y == c for x, y in product(range(-24, 25), repeat=2)
                 )
-    return 200
 
 
 def probability_checks():
     for M in range(2, 9):
-        for p in (F(1, 4), F(1, 2), F(3, 4)):
+        for p in (F(0), F(1, 4), F(1, 2), F(3, 4), F(1)):
             mass = EC = EZ = 0
             exact = {}
             for internal in product((0, 1), repeat=M - 1):
                 prob = p ** sum(internal) * (1 - p) ** (M - 1 - sum(internal))
-                levels = [2] + [i + 3 for i, v in enumerate(internal) if v] + [2 + M]
+                if not prob:
+                    continue
+                levels = [3] + [i + 4 for i, v in enumerate(internal) if v] + [3 + M]
                 c, z = strip_counts(levels)
                 # Direct grid enumeration in a square containing all thresholds.
-                hi = M + 4
+                hi = M + 6
                 missed = sum(
                     not any(a < i + j < b for i, j in product(range(1, hi), repeat=2))
                     for a, b in zip(levels, levels[1:])
@@ -107,16 +104,39 @@ def probability_checks():
                 EZ += z * prob
             assert exact == miss_distribution(M, p)
             assert (mass, EC, EZ) == (1, 1 + (M - 1) * p, 2 * p + (M - 2) * p * p)
-    return 21
+
+
+def pam_checks():
+    for j in (1, 2, 5, 10, 13):
+        left, right = "A" * (5 * j) + "W" * j, "W" * j + "A" * (5 * j)
+        for x, y in product((0, 1, F(11, 4), 3, 9), (0, F(1, 3), 1, 3, 10)):
+            optimum = gap_dp(left, right, 1, x, y, scores=PAM)
+            assert optimum == max(44 * j, 50 * j - 2 * j * x - 2 * y)
+    # The self-score bound places every optimum inside this band.
+    left, right, credit = pam_strings([1])
+    for x, y, free in [(1, F(1, 2), False), (4, 2, True)]:
+        optimum = gap_dp(left, right, 1, x, y, free, scores=PAM, band=62)
+        assert optimum == credit + max(44, 50 - 2 * x - 2 * y)
+    for n in range(14):
+        spread = [10 + 2 * i for i in range(n + 1)]
+        concentrated = [10 + n] * (n + 1)
+        assert sum(spread) == sum(concentrated)
+        for levels in [spread, concentrated]:
+            def pattern(x, y):
+                assert all(j * (3 - x) != y for j in levels)
+                return frozenset(j for j in levels if y < j * (3 - x))
+
+            grid = {pattern(x, y) for x, y in product(range(1, 10), repeat=2)}
+            cells = {pattern(3 - F(2, 2 * j - 1), 1) for j in levels}
+            cells.add(pattern(3, 1))
+            assert grid == {frozenset(), frozenset(levels)}
+            assert len(cells - grid) == len(set(levels)) - 1
 
 
 if __name__ == "__main__":
-    print(ordinary_alignment_checks(), "affine-gap DP comparisons")
-    print(fixed_matrix_checks(), "four-symbol unit matrix alignment comparisons")
-    print(
-        geometry_checks(), "bounded polygon tests on two grids plus line-residue checks"
-    )
-    print(
-        probability_checks(),
-        "exact Bernoulli models with all threshold sets enumerated",
-    )
+    ordinary_alignment_checks()
+    fixed_matrix_checks()
+    pam_checks()
+    geometry_checks()
+    probability_checks()
+    print("Alignment, grid and probability checks passed.")

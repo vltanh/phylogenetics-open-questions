@@ -1,0 +1,10 @@
+import ShimodairaWeights.Solution
+
+#print axioms ShimodairaWeights.all_tie_controls_coverage
+#print axioms ShimodairaWeights.independent_single_challenger
+#print axioms ShimodairaWeights.gaussian_ratio_increases
+#print axioms ShimodairaWeights.equalized_minimax
+#print axioms ShimodairaWeights.equal_standardized_shifts
+#print axioms ShimodairaWeights.limiting_size_reverses
+#print axioms ShimodairaWeights.grid_coverage_and_risk
+#print axioms ShimodairaWeights.finite_cutoffs_approximate

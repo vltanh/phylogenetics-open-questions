@@ -37,8 +37,10 @@ The unused-species bridge includes injectivity and LCP preservation of a concret
 
 ## Checks and remaining work
 
-The independent parent-pointer LCA checker and finite optimizer pass; counts are in `checks/results.json`. The generating and coordinating agents reviewed the core LCA/composition arguments and source-family conditions. Exact source signatures, copied definitions, admission scans, official v0.4 schema, PDF layout, and archive bytes are checked by the preparation workflow.
+The independent parent-pointer LCA checker and finite optimizer pass; counts are in `checks/results.json`.  Exact source signatures, copied definitions, admission scans, official v0.4 schema, PDF layout, and archive bytes are checked by the preparation workflow.
 
-Lean compilation, actual axiom extraction, Comparator/NanoDa and human specialist review remain pending. The allowed axioms in Comparator are a future acceptance policy, not a report from an executed axiom audit. No Palomar submission has occurred.
+ The allowed axioms in Comparator are a future acceptance policy, not a report from an executed axiom audit.
 
 Open boundaries are multiplicity bounds two through four, the original source's ambiguous acronym if read as anything beyond conventional MDP, and all weak-map MDMT or other-event extensions. No root catalogue files are changed by this one-question package.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

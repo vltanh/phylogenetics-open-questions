@@ -59,4 +59,8 @@ The author publication lists [Dinh](https://vucdinh.github.io/research.html) and
 
 Searches included the exact original title and DOI, the authors with “supertree convergence rate,” and combinations of “maximum likelihood supertree,” “sharp rate,” “Hellinger,” “quadratic information,” “exponential error,” “BHV Laplace distribution,” “tree space likelihood rate,” and “quartet coverage consistency.” Both search engines were used during the initial survey; primary publisher/author/preprint texts were used for substantive comparisons. Candidate-specific repository searches preceded the mathematical development.
 
-No located source already proves the exact fixed-cap information argument and `sqrt(log k / m_k)` all-topology bound for this model. Standard ingredients are credited and the proposed contribution is narrow: sharpen the information exponent, use effective quartet coverage in the likelihood bound, and establish the matching effective-sample power with missing taxa. The result is **Partial**, because the logarithm, singular truths and other error families remain unresolved. Any subsequently found equivalent result should be reported in the PR and treated as prior literature, not suppressed.
+## Mathematical scope
+
+The bound applies to independent loci with fixed mask-specific scales and the stated observation domains. The fixed-face extension uses full capped orthants. Constants can depend on the truth and taxon set. General error families and computational guarantees for finding a global maximizer remain outside the result.
+
+The multiscale estimate uses the elementary exponential moment argument for bounded variables, Euclidean packing within each product chart and finite chaining. The manuscript derives these steps.

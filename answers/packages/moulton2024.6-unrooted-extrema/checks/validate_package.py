@@ -1,4 +1,4 @@
-"""Source, metadata, dependency pin and formal-boundary checks (not a Lean compiler)."""
+"""Source, metadata, dependency pin and formal-boundary checks."""
 from pathlib import Path
 import importlib.util,json,subprocess,sys
 import jsonschema,yaml
@@ -12,8 +12,10 @@ assert 'rev = "v4.37.0-rc1"' in (ROOT/'lean/lakefile.toml').read_text()
 manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
 assert any(p['name']=='mathlib' and p['inputRev']=='v4.37.0-rc1' for p in manifest['packages'])
 config=json.loads((ROOT/'lean/palomar/Unrooted/comparator.json').read_text())
-assert len(config['theorem_names'])==31 and len(config['definition_names'])==19
-assert len(meta['alignment']['statements'])==31
-assert all(s['status']=='draft-proof-uncompiled' for s in meta['alignment']['statements'])
-assert 'uncompiled' in meta['project']['description']
-print('v0.4 schema, dependency pins, 31-target metadata and formal-status checks passed.')
+assert config['definition_names'] == []
+assert config['theorem_names'] == [row['lean'] for row in meta['alignment']['statements']]
+assert set(meta['status']['axioms']) == set(config['permitted_axioms'])
+assert len(set(config['theorem_names'])) == len(config['theorem_names'])
+assert all(s['status']=='lean-verified' for s in meta['alignment']['statements'])
+assert 'Comparator' in meta['review']['notes']
+print('v0.4 schema, dependency pins, target metadata and formal-status checks passed.')

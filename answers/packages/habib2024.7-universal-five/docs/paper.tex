@@ -1,0 +1,206 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\mast}{\operatorname{mast}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\title{Universal hosts for agreement subtrees\\[3pt]
+\large The five-leaf threshold and superpolynomial growth}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many leaves does a fixed binary tree need to share a $k$-leaf restriction with every tree on the same labels? The minimum order $n(k)$ satisfies $n(5)=11$ and $18\le n(6)\le131$. A finite list of restriction-minimal shapes characterizes the five-leaf hosts at every order. All trees qualify from order thirteen onwards. This gives a sharp kernel guarantee for peak terraces. For general $k$ a recursive construction of an opposing tree gives $\ln n(k)\ge (1-o(1))\ln k\,\ln\ln k$. A caterpillar construction gives an upper bound in terms of Delannoy numbers. The growth bounds concern the best choice of host.
+\end{abstract}
+
+\section{Which tree is chosen first?}
+A tree is unrooted and binary, with internal vertices of degree three and distinct labels on its leaves. Restriction takes the minimal connecting subtree and suppresses vertices of degree two. For trees on the same labels write
+\[
+ \mast(T,S)=\max\{\card{Y}:T|Y=S|Y\},
+\]
+where equality means isomorphism preserving all labels. Call $T$ a $k$-universal host if $\mast(T,S)\ge k$ for every binary tree $S$ on those labels. Simultaneous relabelling preserves this property. Habib et al.\ \cite[Conclusions, p.~19]{habib} ask for the minimum order $n(k)$ of such a host. Their Lemmas~1 and~2 give $n(4)=6$.
+
+Write $N(k)$ for the least order at which \emph{every} tree is a $k$-universal host. Markin \cite[Theorem~2]{markin} proves that the minimum agreement over pairs of trees of order $n$ is $\Theta(\log n)$. Hence $N(k)=2^{\Theta(k)}$ and $n(k)\le N(k)$. An adversarial pair can have small agreement even at an order admitting a universal host. A lower bound for $n(k)$ must supply an adversary for \emph{each} choice of host.
+
+\begin{lemma}\label{heredity}
+If a restriction of $T$ is $k$-universal, then $T$ is $k$-universal. The existence of such a host, and the property that all hosts qualify, are each monotone in the order.
+\end{lemma}
+\begin{proof}
+Restrict any opponent to the given labels and use composition of restrictions. Extend a successful host by adding a new leaf at a subdivided edge. For the all-host assertion take any restriction of the specified order.
+\end{proof}
+
+\section{The finite classification}
+\begin{theorem}\label{finite}
+A tree is $5$-universal if and only if it contains a restriction isomorphic to a positive entry in \texttt{checks/cases.json}. These entries are precisely the restriction-minimal shapes. In particular $n(5)=11$ and $N(5)=13$. Furthermore $n(6)\ge18$.
+\end{theorem}
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+Taxa & Shapes & Tested frontier & Nonuniversal & Minimal hosts\\\midrule
+10&11&11&11&0\\
+11&18&18&13&5\\
+12&37&18&9&9\\
+13&66&5&0&5\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+Start with the unique three-leaf tree. Every labelled tree on an augmented set arises by subdividing one edge and attaching the prescribed new leaf, since deleting that leaf recovers the edge. For unlabelled shapes it suffices to try every edge of each representative. Encode a leaf by \texttt{x} and an internal vertex by the sorted concatenation of its child codes enclosed in parentheses. Minimize this string over choices of internal root. Induction on the rooted branches shows that two keys agree exactly for isomorphic shapes.
+
+Test every shape at order ten. At each successive order test only those for which \emph{every} one-leaf deletion is nonuniversal. Lemma~\ref{heredity} excludes all other shapes from minimality and guarantees their universality. Every proper restriction factors through a one-leaf deletion. The absence of any universal host at ten excludes all smaller orders by extension.
+
+For each negative entry the file gives a labelled opponent. On each five-set the distance test finds a differing quartet. For positive entries use the following exhaustive search. Insert opponent leaves in increasing order. At each node keep the four-sets agreeing with $T$. For the next leaf $v$ and each existing triple $u$ compute the set $E_u$ of edges on which inserting $v$ makes $u\cup\{v\}$ an agreeing quartet. For edge $xy$ of unit length the distance to its midpoint from $a$ is $\min(d(a,x),d(a,y))+1/2$. The extra half and the pendant length contribute the same amount to each of the three sums in the four-point test. For an agreeing quartet $Y$, precisely the edges in
+\[
+ \bigcap_{u\in\binom{Y}{3}} E_u
+\]
+produce agreement on $Y\cup\{v\}$, since binary restrictions coincide exactly when their quartets do. Prune the union of these intersections over $Y$. Earlier restrictions persist under insertion. Inductively the surviving branches are exactly the avoiding opponents on the current labels. The program \texttt{checks/avoid.cpp} explores every surviving edge until it produces an opponent or exhausts the search.
+
+An independent certificate uses exactly one resolution for each four-set. For every ordering of five distinct labels impose saturation
+\[
+ ab\mid cd\ \Longrightarrow\ ax\mid cd\ \lor\ ab\mid cx .
+\]
+Thinness and saturation characterize tree quartet systems \cite[Theorem~1]{quartet}. Completeness enforces binarity, since a vertex of degree at least four leaves a quartet unresolved. For each five-set add a clause requiring some quartet to differ from $T$. A satisfying assignment is exactly an avoiding opponent. The verifier reconstructs these clauses, checks their hashes and passes the bundled refutations to DRAT-trim. It compares the quartet profile of each positive entry with the bit masks in \texttt{minimalFive} on the very same labels. For example a minimum host has code
+\[
+ \texttt{(((((xx)(xx))((xx)(xx)))x)xx)} .
+\]
+
+The frontier is entirely positive at thirteen and a negative example exists at twelve. This proves the five-leaf assertions by Lemma~\ref{heredity}. For six-leaf agreement the file \texttt{six-opponents.json.gz} encodes an opponent for each seventeen-leaf shape. Undo each cherry deletion by inserting the deleted label next to its specified sibling. The checker marks all six-sets containing a disagreeing quartet and checks that they cover the entire family for every host. Apply Lemma~\ref{heredity} once more.
+\end{proof}
+
+\begin{corollary}\label{genes}
+Any finite sequence of complete binary gene trees on at least eleven common labels admits a peak-terrace kernel retaining at least five labels per gene. This is sharp for unrestricted sequence length. With arbitrary gene label sets $X_i$, a fixed species tree $T$ guarantees five-label agreement for all possible inputs if and only if each $T|X_i$ contains a minimal host.
+\end{corollary}
+\begin{proof}
+Take a minimum host on eleven common labels and extend it to the full set. Choose an agreement separately for each gene. The same species tree displays all the retained restrictions, as required for a kernel \cite[Definition~5]{habib}. At ten labels use the sequence of all labelled trees. Every prospective species tree has an avoiding member of the sequence. For unequal sets apply Theorem~\ref{finite} to each restriction. If one fails, choose an avoiding gene there and arbitrary genes elsewhere. In particular, thirteen labels per gene suffice for \emph{any} fixed species tree even in the absence of shared labels across the entire profile. Restricting each pair to any thirteen common labels leaves a constant-size search following a linear traversal of those trees.
+\end{proof}
+
+\section{Counting agreeing restrictions}
+\begin{proposition}\label{count}
+Put $U_j=(2j-5)!!$ for $j\ge3$. If an order-$n$ host is $k$-universal and $k\ge4$, then
+\[
+ (U_n-1+\tbinom nk)U_k\le \tbinom nk U_n,\qquad \tbinom nk>U_k.
+\]
+\end{proposition}
+\begin{proof}
+A tree on $j$ leaves has $2j-3$ edges. Thus there are $U_n$ labelled opponents and each given $k$-restriction has $U_n/U_k$ extensions, independently of the restriction. In quartet language, fix a cherry $ab$. Inserting a leaf $x$ either preserves $ab$ or creates $ax$ or $bx$. Each of the latter choices determines a unique extension. Deleting $b$ in the first case gives a bijection to extensions of the smaller tree, with inverse restoring the cherry. This gives the same insertion count starting with one extension at $j=2$.
+
+Count incidences between opponents and agreeing $k$-sets, as in the random agreement calculation of \cite{bms} with one tree fixed. Each $k$-set contributes $U_n/U_k$ incidences. Each opponent contributes at least one, and the host itself contributes $\binom nk$. This proves the first inequality. Since $U_k>1$, the inequality forces $\binom nk\ge U_k>1$ and then forces strictness.
+\end{proof}
+
+\section{Constructing an opponent at several scales}
+The following bound allows a choice of how to measure size drops along the tree. The flexibility in that choice will give a superpolynomial lower bound.
+\begin{theorem}\label{scales}
+Suppose a $k$-universal host has order $n\le 2^L$. Let $I$ be a finite set of positive integers and let $b_t$ be nonnegative integers with $\sum_{t\in I}(b_t+1)>L$. Then
+\[
+ k\le 1+\sum_{t\in I} C_t^{b_t+1},
+ \qquad C_t=(1+2L\,2^t)(2L+4).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix the host $T$. Say that a set of labels costs at most $u$ if there is a binary opponent whose agreements inside the set all have size at most $u$. Any opponent on a subset can be extended to the full set. Costs add under unions, since one can assign each shared label to one part, restrict the opponents to their respective parts and join the resulting trees.
+
+\paragraph{Joining opponents.}
+For a partition into blocks of cost at most $u$, take a binary tree on the block indices and graft each block opponent at its index. A transversal uses at most one label per block. If every agreeing transversal for the index tree has size at most $v$, the union costs at most $uv$. Indeed, choose one label from each block touched by an agreement. The chosen labels form an agreeing transversal, and each touched block contributes at most $u$ labels.
+
+For precision, one can represent a rooted binary tree by symmetric integer heights $d(a,b)$ of common ancestors, increasing strictly towards the root. On distinct triples the minimum is unique and the other heights coincide. On four distinct labels $ab\mid cd$ holds if and only if
+\[
+ d(a,b)<\min(d(a,c),d(a,d))\quad\text{or}\quad
+ d(c,d)<\min(d(c,a),d(c,b)).
+\]
+This follows by splitting at their highest common ancestor. Conversely, the triple rule makes the relations of having height at most a threshold into nested partitions, taking each label related to itself. A simultaneous merger of three blocks would contradict the rule. These heights therefore describe binary trees after forgetting the root. Grafting keeps within-block heights and shifts the index heights above them. This proves both restrictions used in the product bound, including for singleton blocks.
+
+\paragraph{Paths and marks.}
+Say a set lies along a path if it has at most one label or has endpoints $x,y$ in the set such that no pair $a,b$ in it gives $ab\mid xy$. A caterpillar in any specified order has this property on every restriction, taking the first and last selected labels. Call either side of an edge a cluster. Marking the endpoints gives a set $E$ of at most two marks for which every cluster disjoint from $E$ contains at most one selected label. The same statement holds for sets of size at most one with no marks.
+
+A balanced index tree on at most $2^L$ indices can be assigned heights from $0$ to $L$ by recursively splitting into parts of capacity $2^{L-1}$. Any agreeing transversal lying along a path in $T$ has size at most $2L+4$. In the index tree record for each nonendpoint its nearer endpoint, breaking ties towards $x$, and the height to that endpoint. If two labels receive the same record, the triple rule with the recorded endpoint makes their mutual height strictly smaller. It is then below both endpoint heights from either label. This gives the forbidden quartet. There are at most $2(L+1)$ records in addition to the endpoints.
+
+\paragraph{Decomposing the host.}
+Set aside a root label $r$, at cost one. Orient the tree away from $r$ and start with the clade of remaining leaves. Give each nonempty clade $X$ the height $h(X)=\ceil{\log_2\card{X}}$, distinct from the pair heights above. In a nonsingleton clade follow a child with more leaves at each fork, breaking ties arbitrarily. The side clades and final singleton form a partition into blocks. Each has size at most $\card{X}/2$, and any transversal lies along a path in $T$. Indeed the blocks attach in order along the chosen descent. Two labels between the first and last selected attachments cannot form a pair separated from those endpoints.
+
+Recurse on the blocks. On the route to a label $x$ count the steps whose drop in $h$ is at least $t$, writing $c_t(x)$ for the count. A drop of $d$ contributes to at most $d$ distinct positive thresholds. Thus $\sum_{t\in I}c_t(x)\le L$. Each label other than $r$ belongs to at least one class $c_t(x)\le b_t$.
+
+\paragraph{Bounding one class.}
+Fix $t$ and abbreviate $C=C_t$. Starting at any clade $X$ with $h=h(X)$, take the labels $Y$ with at most $b$ drops of size at least $t$ \emph{below this starting clade}. We prove by induction on $\card{X}$, for every $b\ge0$, that $Y$ has a partition into groups of cost at most $(2L+4)C^b$ satisfying the following condition. For every transversal $A$ of these groups and any marks $E$ for which each cluster disjoint from $E$ meets $A$ in at most one label,
+\[
+ \card{A}\le 1+h\,2^t\card{X\cap E}. \tag{1}
+\]
+Consequently $Y$ costs at most $C^{b+1}$. Use a caterpillar on the group indices. Every agreeing transversal lies along a path and hence admits at most two marks. Apply (1) and the product bound. This consequence is available for smaller clades in the induction.
+
+The singleton case is immediate. For a nonsingleton $X$ at most $2^t$ blocks have drop less than $t$. If $h>t$ each such block has more than $2^{h-t}$ labels, while for $h\le t$ even $\card X\le 2^t$. Retain the inductive groups of those blocks with budget $b$. Combine the remaining selected labels into one extra group. It is empty if $b=0$. Otherwise each of its blocks has budget $b-1$ and costs at most $C^b$ by induction. The transversal property of the descent and the balanced index tree bound give the desired cost $(2L+4)C^b$ for this extra group.
+
+If $X$ contains no mark, (1) holds since $X$ is a cluster. Otherwise sum (1) over the blocks of drop less than $t$ and allow one label from the extra group. With $e=\card{X\cap E}\ge1$, this gives at most
+\[
+ 1+2^t+(h-1)2^te\le 1+h2^te .
+\]
+This proves the induction. Add the class costs and the cost of $r$. A universal host must agree with the resulting opponent on at least $k$ labels.
+\end{proof}
+
+\begin{corollary}\label{power}
+Put $m=\ceil{\log_2\ceil{\log_2 n}}$. If an order-$n$ host is $k$-universal and $m\ge28$, then $k^m<n^{80}$. In particular $n(k)$ eventually exceeds each fixed power of $k$. More precisely,
+\[
+ \liminf_{k\to\infty}\frac{\ln n(k)}{\ln k\,\ln\ln k}\ge1 .
+\]
+\end{corollary}
+\begin{proof}
+First take $L=2^m$, so $2^{L/2}<n\le2^L$. Set
+\[
+ c=\lfloor\log_2(m/4)\rfloor,\quad b=2^{c+1}+1,\quad
+ q=m-c-b,\quad R=2^q,\quad K=R\,2^b .
+\]
+Here $L=K\,2^c$ and $q\ge m/4-1\ge6$, so $R\ge8q+13\ge2m+5$ by induction. Use the integer interval $R\le t<K$ with $b_t=\lfloor K/t\rfloor$. On each dyadic block $U\le t<2U$ the sum of $b_t+1$ is at least $K/2$, hence the whole sum is at least $bK/2>L$. In Theorem~\ref{scales} we have $C_t\le 2^{t+2m+5}\le2^{2t}$, and $t(b_t+1)\le2K$. Consequently $k\le(1+K)2^{4K}\le2^{5K}$. Since $m\le8\cdot2^c$, this yields $k^m\le 2^{40L}<n^{80}$. For each integer $a\ge0$, taking $k>2^{2^{80a+28}}$ gives $m>80a+28$ since $n\ge k$, and then $k^a<n$.
+
+For the limiting coefficient instead take $L=\ceil{\log_2 n}$ and fix $\delta>0$. Use all integers $(\ln L)^2\le t\le L/(\ln L)^2$ and put
+\[
+ b_t=\left\lfloor\frac{(1+\delta)L}{t\ln L}\right\rfloor .
+\]
+The sum of $1/t$ on this interval is $\ln L-4\ln\ln L+o(1)$ by integral comparison. Thus $\sum_t(b_t+1)>L$ for large $L$. Uniformly on the interval,
+\[
+ (b_t+1)\log_2 C_t
+ \le \left(\frac{(1+\delta)L}{t\ln L}+1\right)(t+O(\ln L))
+ \le (1+\delta+o(1))\frac{L}{\ln L}.
+\]
+Taking the logarithm of the sum costs at most an additional $\log_2(L+1)$. It follows that $\ln k\le(1+\delta+o(1))\ln n/\ln\ln n$. Take $n=n(k)$, use $n\ge k$ and let $\delta$ decrease to zero.
+\end{proof}
+
+\section{A caterpillar upper bound}
+Let $D(p,0)=D(0,q)=1$ and for $p,q\ge1$ put
+\[
+ D(p,q)=D(p-1,q)+D(p,q-1)+D(p-1,q-1).
+\]
+These are the Delannoy numbers.
+\begin{theorem}\label{upper}
+For $k\ge4$ a caterpillar is $k$-universal whenever $n\ge D(k-3,k-2)+2$. In particular,
+\[
+ n(k)\le D(k-3,k-2)+2\le(1+\sqrt2)^{2k-5}+2 .
+\]
+\end{theorem}
+\begin{proof}
+Order the labels along the caterpillar. Root an arbitrary opponent at the largest label $r$ and consider any subset $X$ of the remaining labels. Call a subset an increasing run if on each triple $a,b<c$ it displays $ab\mid cr$ in the opponent. A decreasing run reverses the inequalities. An increasing run together with $r$ agrees with the caterpillar. A decreasing run alone agrees as well. Indeed, on four labels $a<b<c<d$ the increasing condition gives $ab\mid cr$ and $ab\mid dr$, forcing $ab\mid cd$. The decreasing condition gives the reversed pair of implications with $cd$ together.
+
+Suppose the largest increasing and decreasing runs in $X$ have sizes at most $p+1$ and $q+1$. We show $\card X\le D(p,q)$ by induction on $p+q$. If $p=0$ or $q=0$, use the fact that every pair is a run of either kind. Otherwise for $\card X>1$ split the rooted restriction at its first fork into parts $A,B$, with the minimum of $X$ in $A$. Any two labels on one side form a pair against a label on the other side and $r$.
+
+If the maximum lies in $B$, it extends each increasing run of $A$. The minimum extends every decreasing run of $B$. Induction bounds the sum by $D(p-1,q)+D(p,q-1)$. If both extremes lie in $A$, they extend the corresponding runs in $B$, giving $\card B\le D(p-1,q-1)$. Pick $z\in B$. In the part of $A$ below $z$ every increasing run extends by $z$, and in the part above $z$ every decreasing run extends by $z$. These parts have sizes at most $D(p-1,q)$ and $D(p,q-1)$ respectively. This gives the recurrence.
+
+Without $k$-agreement the full set excluding $r$ has increasing runs of size at most $k-2$ and decreasing runs of size at most $k-1$. Hence $n-1\le D(k-3,k-2)$. The upper estimate follows by induction from $(1+\sqrt2)^2=2(1+\sqrt2)+1$. The same induction gives the integer estimate $D(p,q)\le 2^p3^q$ since $2\cdot3=2+3+1$. This implies the bound $n(k)\le8^{k-1}+1$ obtained from \cite[Proposition~13]{mt}.
+\end{proof}
+For $k=6$ the recurrence gives $D(3,4)=129$. Thus $18\le n(6)\le131$. Exact values from six onwards and the asymptotic order of $n(k)$ remain open.
+
+\section{Formal statements and finite evidence}
+The Lean predicate \texttt{binary} specifies a complete thin saturated quartet profile. Label embeddings express restriction. The library derives the rooted clade splits from saturation and constructs a height representation by deleting and restoring cherries. The agreement clauses impose equality on every ordered quartet. For binary profiles, one direction of implication suffices by completeness and thinness.
+
+Lemma~\ref{heredity}, the gene-wise equivalence for any $k$, and the equivalence of universality to the absence of a quartet avoidance witness are unconditional in Lean. The finite inputs to Theorem~\ref{finite} are explicit propositions. \texttt{FiveData} requires the listed profiles to be binary with no avoiding opponent and with avoiding opponents after each single deletion. It requires a bad example at twelve. Finally it requires that each frontier profile at orders ten through thirteen either has a witness below thirteen or is a relabelling of a listed profile. \texttt{SixData} requires an avoiding opponent for every seventeen-leaf host. The certificate programs check these inputs up to relabelling outside Lean. The Lean reductions prove the classification, minimality, thresholds and Corollary~\ref{genes}'s restriction criterion from the relevant inputs. The unconditional numerical assertions in \texttt{EnumerationGoals} are proposition definitions.
+
+Proposition~\ref{count}, Theorem~\ref{scales}, the explicit power bound and superpolynomial conclusion of Corollary~\ref{power}, and the Delannoy and integer bounds of Theorem~\ref{upper} are unconditional Lean results. The integral estimate for the limiting coefficient and the real-valued estimate for $D$ are paper consequences of the finite inequalities.
+\begin{thebibliography}{10}\small
+\bibitem{habib} M.~Habib, K.~Roy, S.~Hasan, A.~H.~Rahman and M.~S.~Bayzid. Terraces in species tree inference from gene trees. \emph{BMC Ecol. Evol.} 24, 135 (2024). \href{https://doi.org/10.1186/s12862-024-02309-z}{doi:10.1186/s12862-024-02309-z}.
+\bibitem{quartet} K.~T.~Huber, V.~Moulton, C.~Semple and T.~Wu. Quarnet inference rules for level-1 networks. \emph{Bull. Math. Biol.} (2018). \href{https://doi.org/10.1007/s11538-018-0450-2}{doi:10.1007/s11538-018-0450-2}.
+\bibitem{mt} D.~M.~Martin and B.~D.~Thatte. The maximum agreement subtree problem. \href{https://arxiv.org/abs/1201.5168}{arXiv:1201.5168}, Proposition~13.
+\bibitem{markin} A.~Markin. On the extremal maximum agreement subtree problem. \emph{Discrete Applied Mathematics} 285, 612--620 (2020). \href{https://doi.org/10.1016/j.dam.2020.07.007}{doi:10.1016/j.dam.2020.07.007}.
+\bibitem{bms} D.~Bryant, A.~McKenzie and M.~Steel. The size of a maximum agreement subtree for random binary trees. In \emph{Bioconsensus}, DIMACS 61 (2003), 55--65. \href{https://ir.canterbury.ac.nz/items/e501bc42-c73d-457f-9b3b-50695e21f6ac}{Author repository}.
+\end{thebibliography}
+\end{document}

@@ -4,9 +4,8 @@ import Mathlib
 The Fourier formula is the JC specialization of Allman et al. (2011), Eq. (2).
 The split is 12|34; parameters are Fourier edge factors, not branch lengths. -/
 
-namespace JCFibres
-
 noncomputable section
+namespace JCFibres
 
 @[ext] structure Params where
   p : ℝ
@@ -68,11 +67,11 @@ def leftL (d : Obs) (t : ℝ) : ℝ := leftA d t ^ 2 / t
 def dual (d : Obs) (t : ℝ) (j : Fin 3) : ℝ := d.m 0 j - t * d.m 1 j
 def rightR (d : Obs) (t : ℝ) : ℝ := dual d t 2 ^ 2 / (dual d t 0 * dual d t 1)
 
-def affinePoly (a b : ℝ) : ℝ[X] := Polynomial.C a * Polynomial.X + Polynomial.C b
-def leftPoly (d : Obs) : ℝ[X] := affinePoly (-ell1 d) (-ell2 d)
-def dualPoly (d : Obs) (j : Fin 3) : ℝ[X] := affinePoly (-d.m 1 j) (d.m 0 j)
+def affinePoly (a b : ℝ) : Polynomial ℝ := Polynomial.C a * Polynomial.X + Polynomial.C b
+def leftPoly (d : Obs) : Polynomial ℝ := affinePoly (-ell1 d) (-ell2 d)
+def dualPoly (d : Obs) (j : Fin 3) : Polynomial ℝ := affinePoly (-d.m 1 j) (d.m 0 j)
 
-def quartic (d : Obs) : ℝ[X] :=
+def quartic (d : Obs) : Polynomial ℝ :=
   (Polynomial.C d.x * Polynomial.X - leftPoly d ^ 2) * dualPoly d 2 ^ 2 +
   (Polynomial.C d.y * leftPoly d ^ 2 - Polynomial.C d.z * Polynomial.X) *
     dualPoly d 0 * dualPoly d 1

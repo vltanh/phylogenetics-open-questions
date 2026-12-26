@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 namespace B1Count
 open scoped BigOperators
 
@@ -9,12 +9,17 @@ def remainder (n : ℕ) := n-1-2^(h n)
 def popcount (n : ℕ) := ((Nat.digits 2 n).filter (· = 1)).length
 def freeBits (n : ℕ) := h n-popcount (remainder n)
 def allowed (n i j : ℕ) : Prop :=
-  1≤i ∧ i≤j ∧ i+j=n ∧ ((i-1) ||| (j-1))=2^(h n)-1 ∧
-    ((i-1) &&& (j-1))=remainder n
+  (1 ≤ i) ∧ (i ≤ j) ∧ (i + j = n) ∧
+    (Nat.lor (i - 1) (j - 1) = 2 ^ h n - 1) ∧
+    Nat.land (i - 1) (j - 1) = remainder n
 
-def splits (n : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Icc 1 (n/2)).filter (fun i => allowed n i (n-i))
+instance allowedDecidable (n i j : ℕ) : Decidable (allowed n i j) := by
+  unfold allowed
+  infer_instance
+
+def splits (n : ℕ) : Finset ℕ :=
+  (Finset.Icc 1 (n/2)).filter (fun i => allowed n i (n-i))
+
 def tail (n k : ℕ) := (n-1)/2^(k-1)
 def height (s : ℕ) := if s≤1 then 0 else Nat.log 2 (s-1)+1
 def maximum (n : ℕ) : ℚ :=

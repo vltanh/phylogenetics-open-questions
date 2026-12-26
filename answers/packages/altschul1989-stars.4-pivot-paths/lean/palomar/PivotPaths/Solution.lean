@@ -30,8 +30,8 @@ theorem ordered_step (s d t u : ℝ) (hs : 0<s) (ht : 0<s+d*t) (hu : 0<s+d*u) :
     step s d t < step s d u ↔ t<u :=
   PivotPaths.ordered_step s d t u hs ht hu
 
-theorem positive_endpoint (s d N D T : ℝ) (hs : 0<s) (ht : 0<T) (hfeas : 0≤s+d*T)
-    (budget : s+d*T=0 → 0≤N+D*T) (improve : s*D-N*d<0) :
+theorem positive_endpoint (s d N D T : ℝ) (hs : 0<s) (ht : 0<T) (hfeas : 0 ≤ s + d*T)
+    (budget : s+d*T=0 → 0 ≤ N + D*T) (improve : s*D-N*d<0) :
     0<s+d*T :=
   PivotPaths.positive_endpoint s d N D T hs ht hfeas budget improve
 

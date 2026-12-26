@@ -41,10 +41,10 @@ TARGETS = [
      "    (h : Feasible (F ∪ listSet xs)) :\n"
      "    fragmentScan xs F = F ∪ listSet xs", "xs F h"),
     ("full_scan_simulation", "Theorem 5",
-     "(prefix : List (Fragment G)) (order : List V)\n"
-     "    (hp : listSet prefix = Anchors G) :\n"
-     "    fragmentScan (prefix ++ order.map (vertexFragment (G := G))) ∅ =\n"
-     "      closed (independentScan G order ∅)", "prefix order hp"),
+     "(pre : List (Fragment G)) (order : List V)\n"
+     "    (hp : listSet pre = Anchors G) :\n"
+     "    fragmentScan (pre ++ order.map (vertexFragment (G := G))) ∅ =\n"
+     "      closed (independentScan G order ∅)", "pre order hp"),
     ("canonical_target_equivalence", "Theorem 5, finite target",
      "{n : ℕ} (H : Graph (Fin n)) (target : Fin n) :\n"
      "    vertexFragment target ∈ fragmentScan (reductionInput H) ∅ ↔\n"
@@ -54,11 +54,11 @@ TARGETS = [
      "    ∃ c : Site G → ℕ, (∀ p, c p ≤ 2) ∧ OrderCorrect c ∧\n"
      "      ∀ f, f ∈ F → Satisfies c f", "F hF"),
     ("full_scan_three_columns", "Theorem 5, arbitrary candidate prefixes",
-     "(prefix : List (Fragment G)) (order : List V)\n"
-     "    (hp : listSet prefix = Anchors G) :\n"
+     "(pre : List (Fragment G)) (order : List V)\n"
+     "    (hp : listSet pre = Anchors G) :\n"
      "    ∃ c : Site G → ℕ, (∀ p, c p ≤ 2) ∧ OrderCorrect c ∧\n"
-     "      ∀ f, f ∈ fragmentScan (prefix ++ order.map vertexFragment) ∅ → Satisfies c f",
-     "prefix order hp"),
+     "      ∀ f, f ∈ fragmentScan (pre ++ order.map vertexFragment) ∅ → Satisfies c f",
+     "pre order hp"),
 ]
 
 
@@ -73,7 +73,7 @@ def outputs():
                  "-- END SHARED DEFINITIONS\n\n" + prelude)
     solution = "import GreedyAnchors.Main\n\n" + prelude
     for name, source, header, arguments in TARGETS:
-        declaration = f"/-- {source}. Source-reviewed draft; uncompiled. -/\n" \
+        declaration = f"/-- {source}. -/\n" \
                       f"theorem {name} {header} := by\n"
         challenge += declaration + "  sorry\n\n"
         solution += declaration + f"  exact GreedyAnchors.{name} {arguments}\n\n"
@@ -102,7 +102,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
-    print(f"{'checked' if args.check else 'generated'} {len(TARGETS)} paired targets; no Lean execution")
+    print(f"{'checked' if args.check else 'generated'} {len(TARGETS)} paired targets")
 
 
 if __name__ == "__main__":

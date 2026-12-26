@@ -144,8 +144,8 @@ theorem matchPath_support {S : Type v} {Q : S → S → Prop}
     (h : MatchPath (incidenceData n H) Q (incidenceAlignment n H) r s) :
     WithinPath Q (H r.1.val) r.2.val s.2.val := by
   induction h with
-  | refl r => exact .refl r.2.property
-  | @tail r s t hp he hq ih =>
+  | refl => exact .refl r.2.property
+  | @tail s t hp he hq ih =>
       have hc : t.1.val = r.1.val := ((matchPath_homology hp).trans he).symm
       have ht : t.2.val ∈ H r.1.val := by simpa only [hc] using t.2.property
       exact .tail ih ht hq

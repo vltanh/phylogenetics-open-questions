@@ -13,6 +13,6 @@ python3 checks/calibrate.py
 python3 checks/verify.py
 ```
 
-The independent check compares 2,776 adjacent fixed-mean CDFs, 136 truncated-cell endpoints and 984 interior cell values using rational arithmetic. It also tests the two asymptotic coefficients.
+The exact checks compare adjacent fixed-mean CDFs, truncated-cell endpoints, interior cell values, and convergence coefficients using rational arithmetic.
 
-The 20 Lean statements are an **uncompiled draft**, with seven explicit implementation holes. The PDF rendered and the Palomar metadata loader, v0.4 schema, and static source requirements passed. The standalone source branch is `packages/cavender1981.2`, its Lean root is `lean`, and its comparator and metadata are under `palomar/Dollo`. [Draft theorem and source audit](docs/REPORT.md) · [Formalization metadata](lean/palomar/Dollo/formalization.yaml)
+Lean proves the exact confidence levels and cutoff for both domains. The convergence rates are proved in the manuscript. From `lean/`, run `lake build`, `lake env lean scripts/Audit.lean`, and `lake env lake comparator --config=palomar/Dollo/comparator.json`. [Source and proof scope](docs/REPORT.md) · [Formalization metadata](lean/palomar/Dollo/formalization.yaml)

@@ -8,8 +8,9 @@ private noncomputable def kernel (t : ℝ) (i j : ι) : ℝ :=
   (if i = j then 1 else 0) - t
 
 private theorem kernel_symm (t : ℝ) (i j : ι) : kernel t i j = kernel t j i := by
-  simp only [kernel]
-  rw [eq_comm]
+  by_cases hij : i = j
+  · subst j; rfl
+  · simp [kernel, hij, Ne.symm hij]
 
 private theorem kernel_sum_left (t : ℝ) (i : ι) (f : ι → ℝ) :
     (∑ j, kernel t i j * f j) = f i - t * ∑ j, f j := by
@@ -48,7 +49,7 @@ private theorem trace_three (t : ℝ) (ht : (Fintype.card ι : ℝ) * t = 1) :
     _ = ∑ i : ι, ∑ j, kernel t i j * kernel t j i := by simp_rw [kernel_comp t ht]
     _ = ∑ i : ι, kernel t i i := by simp_rw [kernel_comp t ht]
     _ = (Fintype.card ι : ℝ) - 1 := by
-      simp only [kernel, if_pos rfl, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      simp only [kernel, ↓reduceIte, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       nlinarith [ht]
 
 private theorem trace_four (t : ℝ) (ht : (Fintype.card ι : ℝ) * t = 1) :
@@ -120,7 +121,7 @@ theorem uniform_cycles (p : ι → ℝ) (b δ t : ℝ)
     rw [degree_eq p b δ hp i, hu i]
   have hm : star p b δ 1 = b + δ * t := by
     simp only [star, hd, pow_one, ← Finset.sum_mul, hp, one_mul]
-  have hc : ∀ i j, conn b δ i j - (b + δ * t) = δ * kernel t i j := by
+  have hc : ∀ i j : ι, conn b δ i j - (b + δ * t) = δ * kernel t i j := by
     intro i j
     by_cases hij : i = j <;> simp [conn, kernel, hij] <;> ring
   have h3 : centeredTriangle p b δ (star p b δ 1) =

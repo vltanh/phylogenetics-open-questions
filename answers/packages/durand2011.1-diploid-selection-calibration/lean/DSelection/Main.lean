@@ -192,9 +192,11 @@ theorem moment_to_locus {a h b U V : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b)
   have hd := moment_den_pos ha hh hb hU hV
   have hld : 0 < derived h b (V / (U + V)) + ancestral a h (V / (U + V)) :=
     add_pos (derived_pos hh hb hp.1 hp.2.1) (ancestral_pos ha hh hp.1 hp.2.1)
-  unfold momentD localD ancestral derived at *
+  unfold momentD localD
+  rw [div_eq_div_iff hd.ne' hld.ne']
+  unfold ancestral derived
   field_simp
-  <;> ring
+  ring
 
 /-- Theorem 4(a): all spectra have the same contrast exactly at multiplicative fitness. -/
 theorem spectrum_independent_iff {a h b : ℝ} (ha : 0 < a) (hh : 0 < h) (hb : 0 < b) :
@@ -269,8 +271,9 @@ theorem tilt_composition {r s x : ℝ} (hr : 0 < r) (hs : 0 < s)
   have hd2 := tilt_den_pos hr hinner.1 hinner.2
   have hd3 := tilt_den_pos (mul_pos hr hs) hx hx1
   unfold oddsTilt at *
+  rw [div_eq_div_iff hd2.ne' hd3.ne']
   field_simp
-  <;> ring
+  ring
 
 lemma prod_pos_of_list {rs : List ℝ} (hrs : ∀ r ∈ rs, 0 < r) : 0 < rs.prod := by
   induction rs with

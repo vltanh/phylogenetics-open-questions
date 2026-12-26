@@ -1,0 +1,6 @@
+import GusfieldNamedPaths.Main
+
+#print axioms GusfieldNamedPathsChallenge.sparse_size
+#print axioms GusfieldNamedPathsChallenge.exchange_forces_shared_endpoint
+#print axioms GusfieldNamedPathsChallenge.returns_named_uncontracted_path
+#print axioms GusfieldNamedPathsChallenge.path_is_root_symmetric_difference

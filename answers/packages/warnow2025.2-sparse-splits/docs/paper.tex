@@ -1,0 +1,436 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\dist}{d_\pi}
+\title{Estimating level-1 networks from sparse and corrupted splits}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary character may be missing at some taxa, and an entire reported
+split may be spurious. We give an exact estimator that returns a
+minimum-reticulation fit together with the features common to all
+fits within a specified error budget. Errors in the same group are
+charged together. An exact radius test determines whether an adversary
+can make a rival feasible. In particular, a labelled cycle with a single
+leaf at each vertex on $n\ge6$ taxa can be identified, including its
+hybrid, by just $n-2$ suitably chosen splits. With up to $b$ incorrect
+columns, the sharp size of a defining panel is $(2b+1)(n-2)$.
+A concentration bound relates separation by random masked calls to
+recovery under subsequent adversarial errors.
+\end{abstract}
+
+\section{What can be estimated?}
+Warnow, Tabatabaee and Evans~\cite[Sections 5.2 and 6]{w} ask for a
+topology estimate when the observed single nucleotide polymorphisms
+fail to cover all displayed bipartitions. A network and one of its
+displayed trees can agree on every observed column. A useful output
+then separates a choice of fit from a statement that the data
+force a particular feature. For example, a tree may be a most
+parsimonious fit while a reticulation remains possible.
+
+Take $n\ge2$ labelled leaves, a root of outdegree two, and internal
+nonroot vertices of indegree and outdegree $(1,2)$ or $(2,1)$ in
+a simple directed acyclic graph. Only the root has indegree zero.
+Leaves have indegree one. The vertices of type $(2,1)$ are hybrids.
+Undirected simple cycles are vertex-disjoint. Suppressing the root
+must leave every cycle of length at least $g\ge3$.
+A triangle through the root has length two after suppression and
+is excluded. The main application takes $g=5$. The target forgets the root and
+retains each cycle's hybrid, with both incident cycle edges pointing
+towards it. Edge annotations and lengths are immaterial.
+A switching retains just one incoming arc per hybrid. Write $\D(N)$
+for all nonconstant binary columns obtained from edge splits of
+switchings of $N$, including both orientations of each split.
+
+\begin{theorem}[Search space and mutation model]
+With $r$ hybrids, a rooted representative has $2n+2r-1$ vertices
+and $(g-2)r\le n-2$. Finite enumeration with $0\le r<n$ covers the
+class. A panel of complete columns belongs columnwise to $\D(N)$
+exactly when each column admits a switching and a binary state
+assignment with exactly one change on the retained edges, with the
+specified leaf observations and at least two observed states.
+\end{theorem}
+\begin{proof}
+Equating total indegree and outdegree gives $n+r-2$ ordinary
+internal nonroot vertices. For a hybrid, follow paths from the root
+through each incoming edge. The suffixes after the last common
+vertex give a cycle. A cycle has a sink in its induced orientation,
+necessarily a hybrid. Any hybrid on that cycle must have both its
+incoming arcs there, since its own cycle cannot meet a distinct
+cycle. Its two directed paths account for the whole cycle and have
+no other sink. This proves the gall witness condition in the graph
+definition. Leaves are outside every cycle. Excluding leaves and
+root gives $gr\le n+2r-2$. Thus one can enumerate labelled graphs
+on the stated vertex sets and test the conditions directly.
+
+Each switching is a tree since following parents leads to the root.
+The vertices below an edge are exactly the vertices with the changed
+state if that is the only change. Conversely colour that subtree
+and its complement by the states on the corresponding sides of the
+split. Root states and switch choices can be made separately for
+each column. A change on a retained edge entering a hybrid may
+equivalently be assigned to its outgoing edge, which has the same
+descendant leaves. Such an outgoing edge cannot enter a second hybrid
+in this class, since otherwise the cycles would intersect.
+\end{proof}
+
+\section{Fitting masked characters}
+A call $X_j$ has a state in $\{0,1,?\}$ at each taxon. There are
+$m\ge0$ columns. The mask records the positions of question marks.
+A clean call agrees wherever observed with some member of $\D(N)$.
+Thus a fully observed constant is incompatible, while a constant on
+a proper subset of taxa can be a masked split. A falsely retained
+homoplastic site is allowed an arbitrary call. Missing whole
+characters impose no constraints.
+
+Let $\pi(j,i)$ assign each column and taxon position to a group
+in a finite set $I$. Shared groups can model a damaged sample or
+batch. Let $\dist(X,Z)$ count groups with any unequal entries,
+including differences in missingness. Define
+\[
+ A_j(s)=\{\pi(j,i):X_{ji}\ne {?},\ X_{ji}\ne s_i\},\qquad
+ L_N(X)=\min_{s_j\in\D(N)}\left|\bigcup_j A_j(s_j)\right|.
+\]
+Pendant splits ensure the minimum exists. Return
+$\F_b(X)=\{N:L_N(X)\le b\}$ over admissible networks, and select a
+member with the fewest hybrids if the set is nonempty. Report
+infeasibility otherwise. With no supplied budget the smallest
+feasible budget gives an estimate for every input, since a binary
+tree always supplies a candidate. The guarantee for a prescribed
+budget requires that the actual corruption respect it.
+
+\begin{theorem}[Exact estimation]
+Membership in $\F_b(X)$ is equivalent to admitting a clean panel
+of the same mask within $\dist$-distance $b$. If the true network
+admits a clean panel within that distance, even with another mask,
+it belongs to $\F_b(X)$. A minimum-reticulation fit then exists and
+has at most as many hybrids as the truth.
+
+For column groups the loss is the number of incompatible calls. For
+cell groups it is the sum over columns of the minimum number of
+disagreements on observed cells. For general groups start with
+$\{\varnothing\}$. At column $j$, replace the family by the
+inclusion-minimal sets among $U\cup A_j(s)$ for retained $U$ and
+$s\in\D(N)$. The least final cardinality is $L_N(X)$.
+\end{theorem}
+\begin{proof}
+Project any choice of complete columns back onto the observed
+positions. The groups changed are precisely the charged groups.
+Conversely a clean panel has a realizing choice of splits. Every
+charged group for this choice differs between the panels, even
+when the masks differ. Finiteness gives the selection claim.
+When groups do not span columns the choices minimize independently.
+For general groups, fix any allowance $V\subseteq I$. Some retained
+set lies inside $V$ exactly when each processed column has a
+realization charging only groups in $V$. This holds initially,
+extends by union, and survives pruning because every discarded set
+contains a minimal one. Apply the invariant to a minimum allowance
+and to each retained set.
+\end{proof}
+
+Keeping a realizing choice at each transition gives a completion
+and an explicit error set. There are at most $2^{|I|}$ retained
+sets. Even pairwise inclusion tests on the generated extensions
+give finite cost exponential in the group count, polynomial in
+the input and the size of the split list for fixed group count.
+For column or cell groups a scan costs $O(mn|\D(N)|)$ per network
+given its splits, excluding output and enumeration. The full
+topology search is exponential in general.
+
+\section{Adversarial uncertainty}
+A property is forced if it holds for every member of $\F_b(X)$.
+Interpret the universal statement together with the feasibility flag.
+A property of a topology must be invariant under relabelling internal
+vertices and changing its rooted presentation. Examples are the
+presence of a given bridge, a displayed split or a marked cycle.
+
+\begin{theorem}[Exact radius]
+For nonnegative integer budgets $b,c$,
+\[
+ \F_{c+b}(X)=
+ \bigcup_{\substack{\dist(X,Z)\le c\\\mathrm{mask}(Z)=\mathrm{mask}(X)}}
+ \F_b(Z)=\bigcup_{\dist(X,Z)\le c}\F_b(Z).
+\]
+Hence a property is forced at budget $b$ after every perturbation
+of radius $c$ exactly when it is forced at budget $c+b$ on $X$.
+If $X$ is clean for a truth having the property, failure at $2b$
+gives an observation compatible within $b$ with both the truth and
+a rival lacking the property, even with a fixed mask.
+\end{theorem}
+\begin{proof}
+A differing group for the endpoints must differ on at least one
+leg. The triangle inequality and the repair characterization give
+the inclusion from the largest union to the left side. In the other
+direction take a same-mask clean repair at distance $k\le c+b$.
+Copy its values on $\min(c,k)$ differing groups and retain $X$
+elsewhere. The resulting $Z$ gives the required interpolation.
+For the last claim use $c=b$ with a rival in $\F_{2b}(X)$.
+The same $Z$ can arise in either world, so no rule for the feature
+can be uniformly correct on both.
+\end{proof}
+
+\section{From the graph to the split list}
+Suppress the root, contract each cycle to a vertex and retain its
+cyclic list of incident branches starting at the hybrid, up to
+reversal. The contracted graph is a tree. Indeed, every edge outside
+a cycle is a bridge and remains so on contraction. Each ordinary
+internal vertex has degree three and a cycle of length $d$ gives
+a vertex of degree $d$, since each cycle vertex has exactly one
+external edge. The leaf sets of the incident branches form its
+blocks.
+
+The following description gives a smaller search than enumeration
+of directed graphs. Start with the edge joining the first two
+leaves. Attach each subsequent leaf either at an existing internal
+vertex or at a subdivision of an edge. Deleting the last leaf and
+suppressing its neighbour if of degree two gives the inverse, so all
+skeletons occur. A vertex with degree strictly between three and
+$g$ needs at least $g$ minus its degree in further attachments.
+The sum of these deficits is a lower bound on the number of further
+leaves required. Use an ordinary vertex at degree three or a cycle
+at any degree at least $g$, allowing both choices at degree three
+when $g=3$. Enumerate incident lists up to reversal with a marked
+first incidence.
+
+For each cycle vertex of the skeleton forbid the entire component
+on the side of its hybrid incidence when the incident bridge is cut.
+A rooted presentation exists exactly when some skeleton vertex is
+outside all forbidden components. In a presentation each hybrid's
+external edge points away from it, so the root cannot be on this
+edge or on its far side. Projecting the root into a contracted cycle
+or to either endpoint of its subdivided bridge gives a permissible
+vertex. Conversely orient the tree away from a permissible vertex.
+At each cycle entered along a bridge, its entry is distinct from the
+hybrid. Orient both paths from entry to hybrid. If the chosen vertex
+is itself a cycle, subdivide a cycle edge by the root and use it
+as entry. For an ordinary vertex subdivide an adjacent edge by the
+root, reversing the short segment towards that vertex. For a leaf
+subdivide its incident edge. These operations give exactly the
+prescribed degrees and no directed cycle.
+
+Every bridge split persists under switching. On a cycle the retained
+edges form a path starting at the hybrid in either traversal.
+Each attached block stays connected to that path, since switchings
+in other cycles retain a spanning path there. Hence the remaining
+splits are precisely the proper nonempty prefixes of the blocks in
+either traversal, including their complements. Any such prefix is
+realized by retaining the first edge in that traversal and cutting
+the path at the end of the prefix. Suppressing the root may identify
+edges with the same split or remove an empty side, which has no
+effect on the nonconstant columns. The bridge splits specify the
+skeleton. Root at a fixed leaf and order the sides away from it by
+inclusion to obtain the descendant hierarchy. The incident block
+partitions identify the vertices to expand. Indeed, two different
+internal vertices give different partitions, since two branches
+away from the path between them are joined in the view from the
+other vertex. The marked lists thus specify the topology. These
+arguments justify the representation used in the executable.
+
+\section{How few splits can define a cycle?}
+A sunlet is a cycle with a single pendant leaf at every vertex.
+Label the leaves $0,1,\ldots,n-1$ in cyclic order with $0$ attached
+at the hybrid. A layout $p$ assigns each taxon its position starting
+at that hybrid. For a nontrivial split (each side has size at least
+two), the path description is equivalent to exactly one change of
+membership along positions $1,\ldots,n-1$. Position zero may belong
+to either side. A correct layout is the identity or its reflection,
+which fixes zero and sends positive $i$ to $n-i$.
+
+\begin{theorem}[Sharp defining panel]
+Suppose $n\ge6$ and $3\le g\le n$. Among all admissible topologies
+a specified sunlet is forced after every alteration of at most $b$
+columns, using fitting budget $b$, by a clean complete panel of
+length $(n-2)(2b+1)$. No shorter clean complete panel has this
+property. Thus the minimum concerns the choice of informative
+observations for a specified network. Arbitrary panels of the same
+size need not identify it.
+\end{theorem}
+\begin{proof}
+Use the following sides and repeat each $2b+1$ times.
+\[
+ \cC=\big\{\{0,1\},\{1,2\},\{0,n-1\},\{n-1,n-2\}\big\}
+ \ \cup\ \big\{\{1,\ldots,i\}:3\le i\le n-4\big\}.
+\]
+They are distinct nontrivial splits, each with one transition.
+The family has size $n-2$ before repetition. Splits cross if all
+four intersections of their sides are nonempty. The crossing graph
+is connected. The pair sides form a path by shared labels, and
+each longer prefix crosses $\{0,1\}$. Membership distinguishes any
+two taxa. The labels $0,1,2,n-1,n-2$ have distinct nonzero pair
+signatures, and the prefixes distinguish the rest.
+
+No nontrivial bridge is possible in a network displaying $\cC$.
+For a bridge split $B$ every displayed split is compatible with
+$B$, since each witnessing tree has $B$. Variation within one side
+of $B$ therefore forces constancy on the other side. A split varying
+within the first side cannot cross a split constant there. The
+latter is constant on that side and the former on the opposite side,
+so one intersection is empty. Connectedness propagates variation
+within the first side to every split, contradicting separation on
+the opposite side. With no nontrivial bridge the skeleton has just
+one internal vertex, since any edge between internal vertices would
+give at least two leaves on either side. Its degree is $n$, forcing
+a sunlet.
+
+A displayed pair side must occupy positions $\{0,1\}$,
+$\{1,2\}$, $\{0,n-1\}$ or $\{n-1,n-2\}$. In fact after omitting the
+hybrid it is an end segment of size one or two. The path on the
+pair sides fixes its centre $0$ and its arms up to reflection.
+Choose the orientation in which the arms are fixed. Each longer
+prefix includes position one and excludes zero, so is the initial
+segment of precisely its own length. These membership thresholds
+fix each remaining label. In detail, if $x$ and $p(x)$ differ in
+$[3,n-3]$, the prefix ending at their minimum distinguishes them,
+a contradiction. Any wrong candidate therefore misses an entire
+group of $2b+1$ copies, so Theorem~3 proves sufficiency.
+
+For necessity, swap the taxa in consecutive nonhybrid positions
+$i,i+1$, $1\le i\le n-2$. This gives a distinct admissible
+sunlet, since the swap is neither the identity nor reflection.
+Every nontrivial column whose transition lies at another gap
+survives the swap. All trivial splits persist too. Thus each gap
+needs at least $2b+1$ columns or the swapped rival fits at budget
+$2b$, contradicting Theorem~3. The gap classes are disjoint.
+\end{proof}
+
+For $n=6$ the calls in taxon order are
+$\mathtt{110000}$, $\mathtt{011000}$, $\mathtt{100001}$ and
+$\mathtt{000011}$. No three-against-three split is supplied,
+although the fitted network displays, for instance,
+$\{1,2,3\}\mid\{0,4,5\}$. With three copies of each call and
+one $\mathtt{110000}$ replaced by $\mathtt{101000}$, the network
+is forced at budget one. With two copies each and the same change,
+the rival swapping taxa $1$ and $2$ fits as well.
+
+\section{Random calls and a deterministic budget}
+Consider independent random calls $X_1,\ldots,X_m$ on the finite
+discrete call space, with $m>0$. A panel may include repeated
+splits. The distribution of the mask can depend on the states
+within the same column. Let $R$ be the admissible rooted
+representatives lacking a desired property. Counting rooted
+presentations is conservative for a topology property.
+\begin{theorem}[Recovery probability]
+Suppose every $N\in R$ has probability at least $\gamma$ of being
+incompatible with $X_j$ for each $j$. For $2b<m\gamma$, the
+probability that some alteration of at most $b$ columns leaves
+the property unforced at column budget $b$ is at most
+\[
+ |R| \exp\!\left(-2(m\gamma-2b)^2/m\right).
+\]
+If the unperturbed panel is clean for the truth almost surely,
+feasibility persists and the same bound controls failure of any
+minimum-reticulation estimate to have the property.
+\end{theorem}
+\begin{proof}
+By Theorems~2 and 3 failure requires some rival to have at most
+$2b$ incompatible calls. For a fixed rival the incompatibility
+indicators are independent in $[0,1]$ with total expectation at
+least $m\gamma$. Apply the lower-tail Hoeffding bound~\cite{h}
+and sum over rivals. The coverage statement follows from Theorem~2.
+\end{proof}
+For example, if calls independently sample uniform members of
+$\cC$ and each is retained in full independently with probability
+$\rho>0$, every wrong topology has $\gamma=\rho/(n-2)$ as a
+valid lower bound. Apply the theorem with every unretained column
+entirely missing. Restoring any subset of its true entries can only
+increase the number of incompatible columns for each rival. Thus for fixed taxa and
+$b/m\le\alpha<\gamma/2$ the error bound decays exponentially.
+Without separation, even uncorrupted calls may only identify
+a class of fits.
+
+\section{A polynomial special case and scope}
+Gusfield~\cite[Section 1.1 and Theorem 4.1]{g} gives an
+$O(nm+n^3)$ algorithm for complete binary data admitting a
+multiple-crossover galled tree with unknown ancestral sequence.
+For each column choose its own parent at every hybrid as in
+Theorem~1. Mutations on ordinary edges and the vector of root
+states give a realization in that model. Conversely, on retaining
+the indicated parents each nonconstant column's single change
+witnesses an edge split. No common ordering of the parental choices
+across columns is required.
+
+If short cycles are permitted in the output, a separate
+estimator uses this theorem to handle a fixed column budget $b$
+and a fixed bound $u$ on the total number of missing entries.
+Enumerate subsets of at most $b$ columns to discard and complete
+the retained question marks in all ways. Skip completions with
+a constant retained column. With no retained columns return a
+tree. Otherwise run the multiple-crossover algorithm and choose
+a successful output with fewest recombinations, reporting failure
+if every trial fails. Identical rows may share a representative
+whose leaf is expanded into a tree of copies with no further
+changes. Removing redundant copies preserves feasibility by
+retaining the ancestral subgraph of the remaining leaves. Each
+nonconstant column still has both states represented and its
+mutation lies on a retained ancestral path. There
+are at most $2^u\sum_{j=0}^{\min(b,m)}\binom mj$ trials. Every
+admissible repair supplies a trial by discarding its incompatible
+columns, and each successful trial fits all retained observations.
+Gusfield's optimality applies to the completed retained matrix.
+
+For clarity, Gusfield allows general outdegrees. The following
+normalization gives binary output for $g=3$. Each hybrid supplies a
+recombination cycle by tracing its two parents backwards. These
+cycles are disjoint by the gall condition. They exhaust all simple
+cycles. Deleting one edge on each leaves a connected graph with
+one fewer edge than vertices, hence a tree. The deleted edges
+have disjoint fundamental cycles, so the union of any two or more
+of those cycles is disconnected and cannot constitute a simple
+cycle. Attach a labelled pendant copy to a hybrid leaf. At a hybrid
+with several children group them below one new outgoing edge.
+Resolve excess ordinary branches by binary refinements, grouping
+the two outgoing cycle arcs together at their split. At an interior
+point of a directed cycle path keep the continuing arc and group
+the side branches. Added edges carry no changes. Suppress unary
+chains and remove any unary root stem. This preserves each realized
+nonconstant split, since all edges in a suppressed chain cut the
+same leaves. Parallel paths reduced to parallel edges can be
+replaced by a single edge and unary vertices suppressed. A triangle
+through the root reduces to two incident leaf blocks, so replace
+the triangle by a root joining those branches. These contractions
+preserve all nonconstant splits and use no additional hybrids.
+The graph search permits the stricter cutoff $g=5$ and shared
+error groups.
+
+\paragraph{Formal scope.}
+The Lean library encodes ranked binary graphs with explicit
+cycle witnesses, switchings, masked observations and group budgets.
+It proves the counting and switching assertions, exact search,
+repair and radius results and the probability bound. For Theorem~4,
+the combinatorial proofs establish crossing, separation, rigidity,
+and the matching lower and upper bounds. The graph applications
+use explicit hypotheses on split profiles. For sufficiency each
+candidate must have a compatible nontrivial bridge or a marked
+layout explaining its nontrivial splits. Necessity uses realizable
+wrong layouts preserving their displayed calls. Section~4 and the
+skeleton argument in Theorem~4 justify these hypotheses on paper,
+as do the degree and cycle arguments for the graph encoding in
+Section~1. The executable, the interpretation of rooted
+presentations and the application of Gusfield's theorem are outside
+the kernel verification.
+
+\begin{thebibliography}{9}
+\bibitem{w}
+T. Warnow, Y. Tabatabaee and S. N. Evans.
+Advances in estimating level-1 phylogenetic networks from unrooted SNPs.
+\emph{Journal of Computational Biology} 32 (2025), 3--27.
+\href{https://doi.org/10.1089/cmb.2024.0710}{doi:10.1089/cmb.2024.0710}.
+\bibitem{g}
+D. Gusfield.
+Optimal, efficient reconstruction of root-unknown phylogenetic
+networks with constrained and structured recombination.
+\emph{Journal of Computer and System Sciences} 70 (2005), 381--398.
+\href{https://doi.org/10.1016/j.jcss.2004.12.009}{doi:10.1016/j.jcss.2004.12.009}.
+\bibitem{h}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

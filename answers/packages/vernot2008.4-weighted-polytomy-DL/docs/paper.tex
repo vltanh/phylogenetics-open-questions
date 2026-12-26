@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\one}{\mathbf 1}
+\title{Exact duplication and loss distributions for weighted polytomy resolutions}
+\author{Research direction: The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Vernot et al.\ ask for reconciliation with nonuniform
+polytomy resolutions and with incomplete sorting on
+binary species branches. Local split counts factor the
+joint duplication--loss distribution under nonuniform
+Markov branching laws on binary resolutions. For
+maximum polytomy size $k$, the algorithm uses
+$O(3^k)$ polynomial operations per polytomy.
+It includes the nonuniform topology law of a
+single-population coalescent. We relate the second
+direction to the published DLCoal and DLCpar methods,
+whose processes differ from averaging ordinary
+LCA reconciliation costs over binary resolutions.
+\end{abstract}
+
+\section{Question and scope}
+
+The source considers a rooted binary gene tree and a
+rooted species tree that can have polytomies~\cite{vernot}.
+Its binary reconciliation uses the least common
+ancestor (LCA) map. At an unresolved species vertex,
+a gene node is a required duplication if every binary
+refinement makes it a duplication. Section~8,
+p.~1003, asks for nonuniform polytomy models and
+models with incomplete lineage sorting (ILS) at
+binary nodes. The stable question is
+\texttt{vernot2008.4}. The paper identifies hard
+polytomy with equiprobable binary gene branching
+patterns (pp.~986--987). When $k=3$ this agrees
+with a panmictic coalescent. For $k\ge4$ it can
+differ for unranked labeled topologies, as established
+for example by Degnan and Rosenberg~\cite{degnan}.
+
+We first place a distribution on binary refinements
+of the species tree and calculate the entire joint law
+of the source's binary reconciliation counts. Each
+component uses ordinary binary LCA reconciliation.
+This is meaningful for uncertain resolutions of a
+soft polytomy and can also use a resolution-weighting
+rule inspired by a coalescent star. A genuinely hard
+polytomy has no hidden order of speciation. The
+star coalescent supplies a law on gene mergers, which
+can be adopted as a weighting rule for binary resolutions
+without a claim that the hard polytomy has underlying
+binary species branches. The separate binary ILS
+problem uses joint models of locus and gene histories.
+
+\section{An additive count at each binary split}
+
+Let $C_g$ be the set of species labels at gene leaves
+below $g$, with repeated labels represented once in
+this set. Gene vertices and gene edges themselves
+retain their multiplicity. Let $R$ be a binary
+species refinement and $M_R(g)=\mathrm{lca}_R(C_g)$.
+Under the source's binary rule a gene vertex with
+children $g_1,g_2$ is a duplication if its image
+equals the image of a child. If both child images
+are below different branches of $M_R(g)$, it is a
+speciation. On an edge $g\to h$ the source's loss
+count is
+\begin{equation}
+  \mathrm{depth}_R(M_R(h))-\mathrm{depth}_R(M_R(g))
+  -\one\{g\text{ is a speciation}\}.
+  \label{eq:loss}
+\end{equation}
+
+Take a species split with full descendant species
+sets $L$ and $R'$ on its two sides. The gene nodes
+mapping onto that split have
+$C_g\subseteq L\cup R'$ and meet both $L$ and $R'$.
+Among these, let $s(L,R')$ be the count with the two
+child supports on opposite sides and $d(L,R')$ the
+remaining count. For a clade $U$ put
+\[
+  h(U)=\#\{g\to h:\ C_h\subseteq U,\ C_g\not\subseteq U\}.
+\]
+Define
+\[
+  \ell(L,R')=h(L)+h(R')-2s(L,R').
+\]
+
+\begin{lemma}
+The duplication--loss totals on a fixed binary
+refinement are the sum over species splits of
+$(d(L,R'),\ell(L,R'))$, plus one duplication
+for every internal gene node with singleton $C_g$.
+All local contributions are nonnegative.
+\end{lemma}
+\begin{proof}
+Each internal gene vertex maps to one species
+vertex. If its support is a singleton, it maps to a
+leaf and both children map there as well. Otherwise
+the LCA is precisely the species split whose
+descendant set contains its support and whose sides
+both meet the support. The two child LCAs lie on
+opposite sides exactly in the speciation case.
+This proves the duplication count.
+
+A species edge entering $U$ is on the path from
+$M_R(g)$ to $M_R(h)$ if and only if $C_h\subseteq U$
+and $C_g\not\subseteq U$. Count every unit of the
+depth difference in \eqref{eq:loss} at its species
+edge. A speciation at $L\mid R'$ uses one outgoing
+edge on each side, so subtract its two exempt
+crossings at this split. These are distinct gene
+edges for each speciation. Hence the local loss
+term is nonnegative and summing gives
+\eqref{eq:loss}.
+\end{proof}
+
+\section{Weighted refinements}
+
+At a polytomy with daughter sets $D_1,\ldots,D_k$
+let $p_U(A,B)$ be the probability of the unordered
+split $U=A\sqcup B$ of original daughter indices.
+For each $U$ of size at least two these probabilities
+sum to one and may include zeros. Conditional on a
+split, refine its subsets independently using their
+own distributions. Distinct original polytomies are
+independent. The law can depend on daughter labels,
+the particular polytomy, and the whole current subset.
+Write $D_A$ for $\bigcup_{i\in A}D_i$.
+
+\begin{theorem}
+Under these laws, the polynomial of the joint
+duplication and loss counts can be computed using
+$O(\sum_v3^{k_v})$ polynomial operations, one
+subset table for each polytomy $v$ of degree $k_v$.
+Split costs can be precomputed in
+$O(\operatorname{poly}(|G|,|S|)\sum_v3^{k_v})$
+time. Expectations and per-node duplication probabilities
+have the same exponential dependence without a
+large polynomial table.
+\end{theorem}
+\begin{proof}
+For each nonempty index subset $U$, let $F_U(x,y)$
+generate the split costs of its local refinement.
+For a singleton take $F_U=1$, and otherwise use
+\[
+ F_U=\sum_{\{A,B\}:\ A\sqcup B=U}
+      p_U(A,B)\,
+      x^{d(D_A,D_B)}y^{\ell(D_A,D_B)} F_A F_B.
+\]
+The lemma makes the split factor exact. The two
+child refinements are conditionally independent,
+so the product gives convolution of their cost
+distributions. Induction on $|U|$ proves the
+recurrence. Multiply the full-subset polynomials
+from distinct polytomies, the split monomials at
+fixed binary vertices and the terminal duplication
+monomial. All splits can be enumerated once per
+subset by forcing its smallest index to be in
+one designated side. Summing over all subsets
+gives $O(3^{k_v})$ split terms. Supports and
+edge crossings can be computed by scanning the
+input trees at each split. The degrees are at
+most the number of internal gene nodes for $x$
+and the product of the number of gene edges and
+the maximum resolved species depth for $y$.
+
+For expectations track mass and first moments
+instead of the polynomials. For a particular gene
+vertex the chance of duplication is the
+probability of its unique LCA split being of
+the duplication type, or one if its support is a
+singleton. The probability of each local split
+is the probability its subset is reached times
+$p_U(A,B)$. Initialize the full subset probability
+at one, then pass this mass to both children over
+the possible splits in decreasing subset size.
+A particular descendant subset cannot occur more
+than once in any refinement, so summation of
+incoming mass is exact. This gives the per-node
+probabilities with a scan of gene nodes at the
+splits.
+\end{proof}
+
+For positive weight on every binary refinement, a
+gene vertex has duplication probability one precisely
+when it is required in Vernot et al.'s sense. Zero
+split weights instead yield a support-relative
+definition. The distribution is over one common
+refinement for each whole gene tree. Marginal
+minimum counts at different gene vertices need
+not be realized jointly.
+
+\section{A coalescent resolution law and binary ILS}
+
+Suppose $k$ labeled lineages enter a common panmictic
+population with no prior coalescences. At $j$ surviving
+lineages every pair has merger probability
+$1/\binom j2$. Write
+$H_j=\prod_{i=2}^j\binom i2$. For the last merger to
+join the particular sets $A,B$ of sizes $a,b$, each
+side must merge internally first. Its merger orders
+have $H_aH_b$ possibilities, and they can interleave
+in $\binom{k-2}{a-1}$ ways. Thus the root split
+probability is
+\[
+  \frac{\binom{k-2}{a-1}H_aH_b}{H_k}
+    = \frac{2}{(k-1)\binom{k}{a}}.
+\]
+All pairs of internal merger sequences have the same
+number of interleavings, so the two child topologies
+are conditionally independent. In a four-lineage
+star a specified balanced labeled topology has
+probability $1/9$ and a specified caterpillar has
+$1/18$. These values are known~\cite{degnan}. In the
+weighted reconciliation example with one gene per
+species and all four species represented, zero
+duplications and losses occurs exactly when the
+resolution matches that gene topology. It therefore
+has those respective probabilities, versus $1/15$
+under uniform unranked labeled resolutions.
+
+For binary species trees Rasmussen and Kellis'
+DLCoal model uses a birth--death locus tree and
+a bounded multispecies coalescent for the
+underlying gene tree~\cite{rasmussen}. Its
+reconciliation includes maps from gene to locus
+and from locus to species, plus daughter loci.
+The algorithm uses the species times, population
+sizes and duplication/loss rates, and performs
+a heuristic search for a MAP reconciliation
+(Eqs.~(4a)--(5), Methods).
+Wu et al.'s DLCpar gives a parsimony counterpart
+using labeled coalescent trees and optimizing over
+duplication, loss and deep coalescence
+events~\cite{wu}. Coalescence on binary branches
+can explain discordance without a duplication,
+which is the second extension requested by Vernot.
+
+One can combine the directions by assigning a
+finite prior on dated binary refinements and mixing
+their conditional DLCoal distributions. This needs
+lengths and population parameters for the refined
+edges. The efficient split recursion here is for
+conditional LCA cost distributions. The bounded
+coalescent and locus-tree likelihood may couple
+different splits and require other algorithms.
+
+\section{Verification and sources}
+
+The Python checks compare the joint law with binary resolution
+enumeration and direct LCA depth counts. They use examples with
+nested polytomies, repeated gene species labels and zero split
+probabilities. Lean verifies the local speciation crossing,
+the loss offset, multiplication and normalization of score
+polynomials, and the balanced and caterpillar four-lineage
+weights. The fixed-tree cost decomposition, subset recurrence,
+merger-history argument and binary ILS models are treated in the
+manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{vernot} B. Vernot, M. Stolzer, A. Goldman and D. Durand.
+Reconciliation with non-binary species trees.
+\emph{J. Comput. Biol.} 15(8):981--1006, 2008.
+\href{https://doi.org/10.1089/cmb.2008.0092}{doi:10.1089/cmb.2008.0092}.
+\bibitem{degnan} J. H. Degnan and N. A. Rosenberg.
+Discordance of species trees with their most likely gene trees.
+\emph{PLoS Genet.} 2(5):e68, 2006.
+\href{https://doi.org/10.1371/journal.pgen.0020068}{doi:10.1371/journal.pgen.0020068}.
+\bibitem{rasmussen} M. D. Rasmussen and M. Kellis.
+Unified modeling of gene duplication, loss, and coalescence using a locus tree.
+\emph{Genome Res.} 22:755--765, 2012.
+\href{https://doi.org/10.1101/gr.123901.111}{doi:10.1101/gr.123901.111}.
+\bibitem{wu} Y.-C. Wu, M. D. Rasmussen, M. S. Bansal and M. Kellis.
+Most parsimonious reconciliation in the presence of gene duplication, loss,
+and deep coalescence using labeled coalescent trees.
+\emph{Genome Res.} 24:475--486, 2014.
+\href{https://doi.org/10.1101/gr.161968.113}{doi:10.1101/gr.161968.113}.
+\end{thebibliography}
+\end{document}

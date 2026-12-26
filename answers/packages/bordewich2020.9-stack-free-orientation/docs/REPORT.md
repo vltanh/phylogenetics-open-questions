@@ -1,18 +1,27 @@
-# Proof and verification report
+# Verification
 
-## Original question and contribution
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-Dagstuhl §5.1 item 7, p. 150 asks for polynomial-time recognition. Huber et al. restate the problem in §6, p. 23 of the published JCSS paper. The catalog splits the Dagstuhl item into tree-child and stack-free questions. The 2026 tree-child hardness theorem applies the stronger child condition. An instance excluded by that class may have a stack-free orientation.
+## Scope
 
-Theorem 1 bounds every topological cut by the number of leaves plus the number of reticulation-parent leaves and stack arcs. Theorem 4 uses full incoming neighbour sets and separator orders to minimize the number of stacks and return an orientation. Corollary 5 gives an FPT algorithm in the leaf count plus stack budget, including fixed-leaf instances of unbounded level. A general polynomial-time algorithm or a hardness proof still remains to be found.
+Lean proves that the generated network has valid incidences and admits an ordinary orientation, and that stack-free orientation is equivalent to satisfiability with either root policy. The reduction uses cyclic lists of occurrences and port incidences with rank certificates. The cut bounds, example families and exact table recurrence use finite edge sets. The paper gives the translations between encodings, the starting complexity of 3-SAT, the decomposition algorithm reference and the time analysis. The freely chosen root edge and unspecified reticulation set are exactly the decision problem of Dagstuhl item 7 for binary stack-free networks. Theorem 9 gives NP-completeness even on orientable inputs, so polynomial recognition is equivalent to P = NP. The prescribed-edge result uses the same construction.
 
-The existing repository catalog, open and closed PR titles and bodies, and primary literature were searched for stack-free orientation, equivalent edge constraints, minimum stacks, leaf and width parameters, and the duplicate Huber question. Huber et al. already give FPT in level, and the closely related degree-list DP of Garvardt et al. supplies the ordering technique. The paper records these dependencies and the distinction between the unary degree predicate and the pairwise cost.
+## Argument
 
-## Checks performed
+A minimum rank forces entry into an intact copy. Local indegree inequalities propagate through the triangles and variable cycles. Explicit ranks witness the converse. Separate Lean proofs telescope the cut weights, construct the path decomposition, certify the strip after any vertex deletion, glue ordered states, count each edge at its owner and recover compatible choices from the exact table.
 
-- Tectonic built the four-page PDF. The resulting manuscript was checked using PDF text extraction.
-- The independent edge-direction oracle and the bag algorithm agreed for each of the 174 root edges of every connected, simple, binary input with a nonempty leaf set on at most eight vertices, up to unlabelled isomorphism. The 21 graphs have 931 feasible rooted orientations. Every one of their 15,481 predecessor-closed subsets satisfied the sharper cut inequality. Nine of the graphs require a positive number of stack arcs. Eight root positions were infeasible.
-- Two variants of a subdivided tetrahedron were also checked individually at all 20 root positions. These small examples overlap the preceding enumeration. A graph with two leafless pendant blobs returned infeasible. Two-leaf strips with one through six layers returned zero-stack witnesses that passed independent graph, degree and acyclicity validation.
-- Compared the nine library, Challenge and Solution statements, including binders. Checked comparator names, submission metadata, and the Palomar static source policy. The Challenge carries independent copies of the definitions.
-- The source proofs of `prefix_bound`, `path_bound`, `input_width`, `sharp_cut`, `strip_level`, `compatible_cost_iff`, `table_exact`, and `state_bound` end in `sorry`. The final all-root decision implication has a proof script. Lean compilation, proof auditing and the Comparator were deferred.
-- The Lean definitions include acyclicity, root subdivision, running intersection, edge ownership, bag-order constraints and an exact-cost form of the dynamic recurrence. The time accounting and published decomposition construction are supplied in the paper.
+## Proof guide
+
+[Definitions](../lean/StackOrientation/Defs.lean) specifies the graph, table, occurrence and port models. The independent [Challenge](../lean/palomar/StackOrientation/Challenge.lean) states the targets. Its placeholders are excluded from the [Solution](../lean/palomar/StackOrientation/Solution.lean) dependency graph.
+
+- [Ports](../lean/StackOrientation/Ports.lean) checks distinct sockets, return incidences and connectivity. [Wiring](../lean/StackOrientation/Wiring.lean) supplies ranks when stacks are permitted.
+- [Gates](../lean/StackOrientation/Gates.lean) proves the local forcing rules. [Template](../lean/StackOrientation/Template.lean) derives a consistent assignment. [Design](../lean/StackOrientation/Design.lean) and [Sat](../lean/StackOrientation/Sat.lean) construct ranks. [Join](../lean/StackOrientation/Join.lean) connects the local conditions to root subdivision and handles the arbitrary root.
+- [Cut](../lean/StackOrientation/Cut.lean) sums incoming weight minus outgoing weight on the complement of a prefix. This equals the outgoing flux of the prefix used in the paper. [Path](../lean/StackOrientation/Path.lean) contracts the subdivision in the bags.
+- [Sharp](../lean/StackOrientation/Sharp.lean) implements the heap construction. [Level](../lean/StackOrientation/Level.lean) proves the strip is biconnected on its core and bounds every induced cycle rank.
+- [Blend](../lean/StackOrientation/Blend.lean) amalgamates ordered lists by interleaving private vertices between consecutive shared vertices. [Count](../lean/StackOrientation/Count.lean) relates stack counts to edge ownership. [Table](../lean/StackOrientation/Table.lean) proves the exact-cost recurrence and [Space](../lean/StackOrientation/Space.lean) bounds the state set.
+
+## Independent executable checks
+
+The small-graph oracle enumerates edge directions and predecessor-closed sets on connected binary inputs through eight vertices. It compares the minimum at each possible root edge and checks the sharper inequality for every feasible prefix. Separate tests cover two-leaf strips and leafless pendant obstructions.
+
+The reduction test ignores the internal roles of generated vertices when building its solver constraints. A selected edge contributes a new root parent at both endpoints. All other edges are directed by strict rank comparisons. Exhaustive assignments give the expected satisfiability result for formulas with repeated literals, conflicting unit clauses, mixed signs and an unsatisfiable family containing every sign pattern. The test checks ordinary orientation witnesses as well as stack-free ones.

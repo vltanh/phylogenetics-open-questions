@@ -1,0 +1,18 @@
+# Published insertion-aware alignment with multiple evolutionary regimes
+
+The 2005 Discussion on p. 10562 proposes using the pair-HMM formulation to accommodate multiple evolutionary processes and applying standard tools either to estimate model parameters or to compute posterior probabilities for the resulting alignments. The Methods give a progressive rooted binary guide, affine match and gap states, and extra skip states that prevent earlier inferred insertions from being penalized again. The published PRANK extension carries out the multiple-process and posterior applications. [Löytynoja and Goldman (2005), Methods, Scheme 1, Figs. 1–2 and Discussion](https://doi.org/10.1073/pnas.0409137102)
+
+## Published answer
+
+Löytynoja and Goldman (2008) explicitly extend the insertion-aware algorithm. Their two-level HMM places match and gap states in an upper-level class for each evolutionary regime, with Markov switching between classes. The class determines background frequencies, its substitution process and its gap behavior. For a progressive alignment, conditional ancestral character vectors at one pair stage become inputs higher in the guide tree. The CAPZA2 examples use FAST/SLOW and a phase-aware CODON model in PRANK. Figure 3 gives posterior structure tracks for a human and mouse alignment and for stages of a mammalian multiple alignment. [2008 paper, §§2a–c, equations (2.1)–(2.5), Appendix A, §3 and Fig. 3](https://doi.org/10.1098/rstb.2008.0170)
+
+The paper gives two posterior quantities for specified inputs and supplied model parameters.
+
+- **Structure-class posteriors.** Along a selected pair alignment, equations (2.6)–(2.9) sum over latent class paths and compute the posterior that a specific alignment column belongs to a given class. [2008 paper, §2d, pp. 3915–3916](https://doi.org/10.1098/rstb.2008.0170)
+- **Pair-stage alignment reliability.** Forward and backward calculations over the full pairwise alignment recursion give the fraction of total score supporting the chosen character match or gap transition, marginalized over classes. At ancestral nodes, with insertion-aware alignment enabled, that calculation skips previously inferred insertions. The scores are local to a pair stage conditional on its child inputs. [2008 paper, §2e, p. 3916](https://doi.org/10.1098/rstb.2008.0170)
+
+WebPRANK offers FAST/SLOW and FAST/SLOW/CODON structure models. It displays per-node confidence and structure tracks in HSAML for new and existing alignments. This confirms an operational progressive workflow. Both articles describe output conditional on the guide tree and the participating subalignments. The 2008 examples use empirical composition and specified class parameters. A joint fit of all region, substitution and gap parameters, and a global posterior marginalizing over earlier progressive choices, are separate questions. [webPRANK (2010), Implementation, Results and Fig. 2](https://doi.org/10.1186/1471-2105-11-579)
+
+## Source release
+
+The PRANK v.140110 source defines `-m` for importing a structure model, `-support` for computing alignment support and `-showxml` for emitting per-node tracks. A build of this archive using the documented two-state DNA model, synthetic DNA sequences and a supplied guide tree emitted separate `state0`, `state1` and `postprob` tracks for every internal node. The structure-class probabilities total 100 up to rounding wherever the tracks report a value. [PRANK v.140110 source](https://github.com/ariloytynoja/prank-msa/blob/10c09e42cf298057cebbc539cf1536f2f86b6daf/binaries/previous_version/prank.source.140110.tgz) · [Structure model format](https://ariloytynoja.github.io/prank-msa/docs/prank_structure_models.html)

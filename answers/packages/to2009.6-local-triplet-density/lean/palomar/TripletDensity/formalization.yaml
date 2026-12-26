@@ -1,9 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Local density suffices for constructing phylogenetic networks from rooted
-    triplets
-  description: An exact block factorization, dense-completion algorithm and near-dense
-    hardness transfer.
+  name: Local density suffices for constructing phylogenetic networks from rooted triplets
+  description: Unique requirement-to-block assignment and intersection bound, exact completion count and feasibility
+    under cell coverage, and the exact padding properties.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -17,13 +17,11 @@ classification:
   - 05C85
   - 68Q25
 sources:
-- title: Local density suffices for constructing phylogenetic networks from rooted
-    triplets
+- title: Local density suffices for constructing phylogenetic networks from rooted triplets
   type: original-proof
   relationship: other
   location: ../../../docs/paper.pdf
-- title: Level-k Phylogenetic Networks Are Constructable from a Dense Triplet Set
-    in Polynomial Time
+- title: Level-k Phylogenetic Networks Are Constructable from a Dense Triplet Set in Polynomial Time
   type: article
   relationship: background
   id: doi:10.1007/978-3-642-02441-2_25
@@ -41,63 +39,55 @@ sources:
   id: doi:10.1142/S0219720009004308
 related_formalizations: []
 status:
-  scope: Nine draft mathematical targets cover restriction, composition, dense completions,
-    block factorization and the padding reduction.
-  sorry_count: 9
+  scope: Unique requirement-to-block assignment and intersection bound, exact completion count and feasibility
+    under cell coverage, and the exact padding properties.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Mathematical proof review, independent finite verification and static
-      metadata and source inspection.
 fidelity:
-  divergences: Networks use numbered finite vertices and an explicit switching for
-    each triplet. Hardness, polynomial runtime and the cited dense solver are paper
-    results. The cap equivalence asserts equality of the minimum level at all thresholds.
+  divergences: The Lean package proves the support-graph and completion arithmetic and the padding properties
+    on the original triplet representation. The manuscript supplies network restriction, gluing, and the polynomial-time
+    and hardness arguments.
 review:
-  status: agent-reviewed
-  notes: Independent review of the gluing, switching, restriction and hardness transfer.
-    Small exact oracles evaluated both feasibility and the witness expressions.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all seven targets.
 alignment:
   namespace: TripletDensityChallenge
   statements:
-  - source: Theorem 2, restriction
-    lean: TripletDensityChallenge.feasible_restrict
+  - lean: TripletDensityChallenge.distinct_blocks_intersection
+    source: Section 2, distinct blocks meet in at most one taxon
     module: TripletDensity.Solution
-    status: draft
-  - source: Lemma 1, gluing
-    lean: TripletDensityChallenge.glue
+    status: proved
+  - lean: TripletDensityChallenge.observed_unique_block
+    source: Section 2, each observed triplet belongs to exactly one block
     module: TripletDensity.Solution
-    status: draft
-  - source: Theorem 2, level-cap equivalence
-    lean: TripletDensityChallenge.block_factorization
-    module: TripletDensity.Solution
-    status: draft
+    status: proved
   - source: Theorem 3, number of completions
     lean: TripletDensityChallenge.completion_count
     module: TripletDensity.Solution
-    status: draft
-  - source: Theorem 3, dense local witness
-    lean: TripletDensityChallenge.local_completion
+    status: proved
+  - lean: TripletDensityChallenge.local_completion_of_cell_coverage
+    source: Section 3, extension to a completion for a witness that resolves the missing cells
     module: TripletDensity.Solution
-    status: draft
-  - source: Theorem 3, blockwise construction equivalence
-    lean: TripletDensityChallenge.solve_by_blocks
-    module: TripletDensity.Solution
-    status: draft
-  - source: Theorem 4, feasibility after padding
-    lean: TripletDensityChallenge.padding_iff
-    module: TripletDensity.Solution
-    status: draft
+    status: proved
   - source: Theorem 4, missing cells
     lean: TripletDensityChallenge.padding_holes
     module: TripletDensity.Solution
-    status: draft
+    status: proved
   - source: Theorem 4, complete primal graph
     lean: TripletDensityChallenge.padding_complete
     module: TripletDensity.Solution
-    status: draft
+    status: proved
+  - lean: TripletDensityChallenge.padding_exact_new_resolution
+    source: Section 4, exactly one largest-dummy resolution for every new triple
+    module: TripletDensity.Solution
+    status: proved

@@ -58,7 +58,7 @@ def alternateEval (c : ℝ) (h : Fin 4 → ℝ) : Fin 4 → ℝ :=
     h 1 + c * h 2, h 1 + c * h 2]
 
 def baseHeights : Fin 4 → ℝ := ![1, 1, 3, 4]
-def alternateHeights : Fin 4 → ℝ := ![1 / 2, 1, 3, 4]
+noncomputable def alternateHeights : Fin 4 → ℝ := ![1 / 2, 1, 3, 4]
 
 
 variable {X Y : Type*} [DecidableEq X] [DecidableEq Y]
@@ -69,11 +69,13 @@ def Hit (C A : Finset X) : Prop := (C ∩ A).Nonempty
 
 def Crosses (C A : Finset X) : Prop := Hit C A ∧ ¬ A ⊆ C
 
-def cutValue : Cuts X → Finset X → ℝ
+open scoped Classical
+
+noncomputable def cutValue : Cuts X → Finset X → ℝ
   | [], _ => 0
   | (C, w) :: es, A => (if Crosses C A then w else 0) + cutValue es A
 
-def rootedValue : Cuts X → Finset X → ℝ
+noncomputable def rootedValue : Cuts X → Finset X → ℝ
   | [], _ => 0
   | (C, w) :: es, A => (if Hit C A then w else 0) + rootedValue es A
 

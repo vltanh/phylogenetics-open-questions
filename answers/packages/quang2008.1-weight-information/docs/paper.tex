@@ -1,0 +1,419 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\prob}{\mathbb P}
+\title{Testing fixed profile-mixture weights and interpreting AIC and BIC}
+\author{Formal Phylogenetics}
+\date{December 3, 2026\quad\textup{(research draft)}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The fixed- and refitted-weight comparisons of Le Si Quang, Gascuel and
+Lartillot use the same profiled likelihood gain and different penalties.
+We derive their exact breakpoints and the regular local-alternative
+transition at the BIC scale. For their Poisson profile process we show
+that conditioning on a mismatch between two chosen taxa removes the
+tree, branch lengths and gamma rates. This yields a finite-sample test
+of the fixed weights and identifies them when a product-of-profiles
+matrix has full column rank. Exact arithmetic certifies this rank for
+the archived C10--C60 profiles. The likelihood-ratio limit at a
+boundary is determined by the feasible distribution cone. We also give
+the marginal-likelihood penalty for Dirichlet priors at a boundary and
+describe the effect of identical profiles.
+\end{abstract}
+
+\section{The two fits in the source}
+
+Le Si Quang, Gascuel and Lartillot use a Poisson, or equal-input,
+substitution process with stationary profiles $\pi_1,\ldots,\pi_K$ and
+a shared discretized gamma rate distribution~\cite[Section~2.2,
+Equations~(1)--(3)]{quang}. They estimate each profile and its weight on
+training data. In a test alignment, both candidates keep the trained
+profiles fixed. One fixes the weight vector at the trained value
+$w_0$, while the other optimizes it over the simplex. The common
+test-fit parameters include branch lengths and gamma shape. Section~2.3
+describes the fixed-topology likelihood modules. Section~3.2 also reports
+an SPR topology search in test fits. We condition on the training
+output and specify the hypothesis on topology whenever needed below.
+
+Let $N$ be the number of alignment columns and $d=K-1$. Denote the
+fixed and free maximized log likelihoods by $\ell_0,\ell_1$, and let
+$D=2(\ell_1-\ell_0)$. Both candidates share the same parameter search
+domain except for the weight constraint, so exact maximization gives
+$D\ge0$. The statement holds with or without a common topology search
+set. Different local optima from separate heuristic searches need not
+respect this inequality.
+
+\begin{proposition}\label{prop:threshold}
+With the model-specific parameter count used in the source and
+$N>d+1$, smaller criterion values select free weights precisely when
+\[
+                D>A_N:=\frac{2dN}{N-d-1}
+        \qquad\text{or}\qquad
+                D>B_N:=d\log N
+\]
+for AICc or BIC respectively. Equality ties that criterion. For
+$B_N>A_N$ the strict disagreement favouring refitting only under AICc
+is precisely $A_N<D<B_N$. The opposite strict disagreement occurs
+for $B_N<D<A_N$ when $A_N>B_N$.
+\end{proposition}
+\begin{proof}
+The source's AIC is its second-order expression
+$-2\ell+2m+2m(m+1)/(N-m-1)$ with model-specific $m=0$ or $d$.
+Subtracting the fixed-weight score gives $-D+2dN/(N-d-1)$.
+The BIC difference is $-D+d\log N$. Both reported score differences
+relative to WAG\_HSSP reverse sign, giving the same preferences.
+\end{proof}
+
+The literal AICc calculation excludes common parameters. If there are
+$p$ common continuous parameters and the analyst instead enters the
+full counts $p,p+d$ in the same AICc formula, the penalty difference
+is $2dN(N-1)/((N-p-1)(N-p-d-1))$ for $N>p+d+1$. The BIC penalty
+difference stays $d\log N$. We use the source's choices in all
+finite-sample comparisons. For $d>0$ the order of its two penalties changes once because
+$(1-(d+1)/N)\log N$ increases strictly from zero to infinity on
+$N>d+1$. For $K=10,20,30,40,50,60$ the first
+integer lengths where BIC penalizes more are $26,43,59,75,91,106$.
+
+\section{A pairwise test for the source's Poisson model}
+
+Assume independent, identically distributed sites under the source
+model. Choose two taxa $u,v$ before looking at the test sites, with
+path length $L_{uv}$. Let $J_{ab}=\prob(X_u=a,X_v=b)$ for their
+stationary joint law, and let $\mathcal U=\{(a,b):a<b\}$ for some
+fixed ordering of the state alphabet. Set
+\[
+ M_{(a,b),k}=\pi_{ka}\pi_{kb},\qquad
+ c=1-\frac1Q\sum_{j=1}^Q e^{-r_j(\alpha)L_{uv}}.
+\]
+Assume the profiles are strictly positive, and take $L_{uv}>0$ and
+positive rates so that $c>0$.
+
+\begin{theorem}\label{thm:pair}
+For $(a,b)\in\mathcal U$, $J_{ab}=J_{ba}=c(Mw)_{(a,b)}$.
+If $M$ has full column rank, the two-taxon distribution determines
+$w$, including weights on a proper simplex face. More generally,
+write $s_k=\sum_{(a,b)\in\mathcal U}M_{(a,b),k}>0$. Conditional
+on a mismatch, its unordered state pair has probability
+\[
+                 \rho_{ab}(w)=\frac{(Mw)_{(a,b)}}{\sum_k s_kw_k}.
+\]
+Conditional on the number $m$ of mismatches on $N$ test sites,
+their counts have a multinomial distribution with $m$ trials and
+probabilities $\rho(w)$. This law is independent of the topology,
+branch lengths and rate parameters.
+\end{theorem}
+\begin{proof}
+A component transition along a branch of length $l$, at rate $r$, is
+$e^{-rl}I+(1-e^{-rl})\mathbf1\pi_k^\top$.
+Stationarity and reversibility move the root to $u$ in the pair
+marginal. The stationary projection $\mathbf1\pi_k^\top$ is
+idempotent, so the transitions multiply along the path by adding
+lengths. Thus the rate-specific pair law is
+$\pi_{ka}[e^{-rL_{uv}}\mathbf1_{a=b}+(1-e^{-rL_{uv}})\pi_{kb}]$.
+Averaging over rates and profiles proves the first assertion.
+For exact recovery, solve $Mv=(J_{ab})_{a<b}$ by a left inverse.
+Uniqueness gives $v=cw$, so $c=\sum_kv_k$ and $w=v/c$.
+The unordered joint contribution at $(a,b)$ is twice the ordered
+one. Dividing by the mismatch probability cancels $2c$.
+The multinomial conditioning rule follows by factoring independent
+site probabilities into mismatch indicators and the conditional
+categories on mismatches.
+\end{proof}
+
+\begin{corollary}\label{cor:test}
+For a chosen pair, the null $w=w_0$ admits an exact conditional
+test with no unknown common phylogenetic nuisance parameters.
+For any predetermined count statistic $S$, compare its observed
+value with the multinomial tail at $\rho(w_0)$ for the observed
+mismatch total. This tail probability is conditionally
+super-uniform, with the same unconditional bound. Coincident
+profiles and zero weights need no separate calibration.
+\end{corollary}
+\begin{proof}
+The theorem gives the exact distribution under the null. For a
+discrete statistic its inclusive upper-tail probability is
+super-uniform by the definition of the tail. When $m=0$ only
+one count vector is possible and the tail is one. Averaging the
+conditional bound over $m$ proves the unconditional claim.
+\end{proof}
+
+A likelihood-ratio statistic for this conditional model can be
+computed by simplex optimization. Set
+$\tilde w_k=s_kw_k/\sum_j s_jw_j$ and
+$U_{(a,b),k}=M_{(a,b),k}/s_k$. Then $\rho=U\tilde w$, the inverse
+is $w_k=(\tilde w_k/s_k)/(\sum_j\tilde w_j/s_j)$, and the count
+log likelihood is concave in $\tilde w$. As an alternative, the
+included reference code uses the saturated multinomial deviance.
+Enumeration gives exact small-sample tails. Larger mismatch totals
+can use simulation under that same multinomial, with the observed
+statistic included in the rank to retain finite-sample validity.
+With full column rank the conditional law determines the weights,
+so the conditional deviance test is consistent against a fixed
+different weight vector when the mismatch probability is positive.
+Under the null, the conditional deviance is tight for increasing
+mismatch counts, and under a fixed different conditional law its
+per-mismatch limit is twice a positive Kullback--Leibler divergence.
+The full-tree likelihood uses additional site information. Selecting
+the test pair after inspecting the same sites requires a separate
+calibration.
+
+\paragraph{Rank check for the archived profiles.}
+We used the decimal profile vectors labelled C10 through C60 in the
+pinned IQ-TREE source snapshot~\cite{iq}. All six weight vectors
+tabulated there are strictly positive. For each $K$ the minor using
+the first $K$ lexicographic unordered state pairs has nonzero determinant
+modulo $1{,}000{,}003$ after multiplying each entry by $10^{20}$.
+The residues in order C10 through C60 are
+$105295,799522,430506,303405,288668,688530$.
+Normalization of a decimal profile changes its column only by a
+positive factor. These certificates concern those decimal profiles
+when used with Equation~(1) of the paper. Applying the cancellation
+to software requires checking that its component rate matrices use
+the common survival factor in that equation.
+
+The full-rank pair map also separates weight from shared nuisance
+scores. Near a positive-distance distribution the map
+$J\mapsto M^+J_{\mathcal U}/(\mathbf1^\top M^+J_{\mathcal U})$
+is smooth for any fixed left inverse $M^+$. Its derivative annihilates
+every nuisance score direction and maps weight score directions back
+to themselves in tangent weight coordinates. Hence, if the common
+nuisance Jacobian has full column rank for a given tree, the joint
+Jacobian does too. This implication is valid when some weight
+coordinates are zero. Coinciding numerical weights of distinct,
+identifiable profiles do not by themselves change the rank.
+
+\section{What the likelihood penalties detect}
+
+In this section the profile library is fixed, the distribution is
+correctly specified, and the number of taxa, components and nuisance
+parameters is fixed as $N$ grows. A regular case means a positive
+site law on the finite pattern space, a fixed topology, an interior
+common nuisance point, interior weights, a locally one-to-one
+three-times differentiable parameterization with nonsingular Fisher
+information, and localization of the relevant maximum likelihood
+fits to this chart with probability tending to one. With simultaneous
+topology maximization the same arguments apply when other topologies
+have a positive Kullback--Leibler separation near the truth. The
+pair test does not require such localization.
+
+Let $I_e$ be the efficient Fisher information for the $d$ weight
+coordinates after projecting out common nuisance scores, and let
+$h$ be a fixed weight direction in those coordinates.
+
+\begin{theorem}\label{thm:local}
+In the regular case with $d>0$ let $w_N=w_0+a_N h$, with a fixed true nuisance
+parameter. Assume $\sqrt N\,|a_N|=O(\sqrt{\log N})$, and put
+$\lambda_N=Na_N^2 h^\top I_eh$. Then
+\[
+         D_N=\|Z_N+\sqrt N\,a_N I_e^{1/2}h\|^2+o_p(1),
+         \qquad Z_N\ \Longrightarrow\ N_d(0,I).
+\]
+Consequently at the null AICc chooses free weights with limiting
+probability $\prob(\chi^2_d>2d)$, and BIC chooses fixed weights
+with probability tending to one. At contiguous alternatives with
+$\sqrt N a_N\to a$, the limit statistic is noncentral chi-square
+with noncentrality $a^2h^\top I_eh$. If $\lambda_N\to\infty$ and
+$(\lambda_N-d\log N)/(2\sqrt{\lambda_N})\to b$, BIC chooses free
+weights with limiting probability $\Phi(b)$, while AICc chooses
+them with probability tending to one. The convention is
+$\Phi(-\infty)=0$ and $\Phi(+\infty)=1$.
+\end{theorem}
+\begin{proof}
+Write the score around the true triangular-array parameter and
+scale parameter increments by $\sqrt N$. Finite positive pattern
+probabilities give bounded derivatives locally and the triangular
+array central limit theorem for the score. On a ball of scaled
+radius $O(\sqrt{\log N})$, the empirical Hessian differs from its
+Fisher limit by $O_p(N^{-1/2})+O(|a_N|)$. The third-order remainder
+is $O(N^{-1/2}(\log N)^{3/2})$. Thus the log likelihood differs
+uniformly from its Gaussian quadratic by $o_p(1)$ on this ball.
+Strong local curvature and a tight scaled score put the free
+maximizer at distance $O_p(N^{-1/2})$ from truth, and the
+fixed-weight maximizer at distance $O_p(|a_N|+N^{-1/2})$. For the
+second bound, restrict the curvature calculation to the nuisance
+coordinates at the fixed weight, whose expected score shifts by
+$O(|a_N|)$. Localization lets these chart calculations describe
+the relevant maxima.
+
+Complete the square in the nuisance coordinates. The remaining
+quadratic has information $I_e$ and standardized efficient score
+$Z_N$. The free fit maximizes it over weight increments and the
+fixed fit sets the scaled increment to $-\sqrt N a_Nh$.
+Twice the difference gives the display. For diverging $\lambda_N$,
+subtract it and divide by $2\sqrt{\lambda_N}$. The bounded score
+squared is negligible and its projection along the signal tends to
+a standard normal. The thresholds from Proposition~\ref{prop:threshold}
+give all the stated conclusions.
+\end{proof}
+
+A persistent positive expected log-likelihood gap per site makes both
+criteria favour the free model, under a uniform law of large numbers
+for the two maximizations. At the other end, when
+$N a_N^2 h^\top I_eh$ diverges more slowly than $\log N$,
+the theorem makes disagreement typical. The two criteria therefore
+use different thresholds for the same evidence. The paper's
+5\% LRT in Section~4.2 uses a third threshold. In the regular
+chi-square calibration with $d=9,19,29,39,49,59$, its cutoff lies
+below $2d$ and thus below the source's AICc penalty.
+For $d\ge29$ the chi-square Chernoff bound at $2d$ is
+$(2/e)^{d/2}<0.05$, and the two smaller odd degrees follow by
+the half-integer gamma tail recurrence. As a result, the reported
+roughly two-thirds rejection rate by itself neither estimates
+an AICc selection fraction nor shows which penalty is appropriate
+for a predictive loss or an evidence target.
+
+\section{Coincident profiles and boundary weights}
+
+Fix the nuisance parameters and let $P$ be the convex hull of the
+component laws. The tangent cone at the positive null law $q_0$ is
+\[
+                  C=\operatorname{cone}\{p_k-q_0:k\le K\}.
+\]
+Indeed every direction is a nonnegative multiple of a segment from
+$q_0$ in the polytope, and the finitely generated cone is closed.
+In Fisher coordinates the likelihood-ratio limit is the squared
+length of the Gaussian projection onto that cone. This is the
+usual likelihood-ratio tangent cone calculation
+\cite{chernoff,selfliang,drton}. At a relative interior point the
+cone is the whole affine direction space, so the limit is chi-square
+with its dimension, which can be smaller than $K-1$. A zero
+parameter weight does not always put $q_0$ on the hull boundary.
+Its distribution faces determine the cone.
+
+If common nuisance is regular and the joint Jacobian is full
+rank, the appropriate cone is the image, in the efficient
+information metric, of the weight tangent directions
+$\sum_k h_k=0$ and $h_k\ge0$ for $w_{0k}=0$. Profiling the common
+nuisance in the same quadratic gives the squared projection of a
+standard Gaussian. At a genuine boundary this is in general a
+chi-bar-square law (a mixture of chi-square distributions), rather
+than the interior calibration. In both cases the null likelihood gain
+is tight, so the nominal growing BIC penalty still favours fixed
+weights under a fixed correctly specified null and the stated
+hypotheses. Literal AICc and BIC use the dimensions entered into
+their formulas. A finite mixture of known profiles with free
+weights has different geometry from one with unknown component
+shapes and colliding fitted components.
+
+\begin{proposition}\label{prop:prior}
+Assume common nuisance has a regular interior chart, the joint
+Jacobian is full rank in an open local extension, and both integrated
+likelihoods localize in this chart under the fixed-weight null.
+Use a smooth positive nuisance prior locally in each model, and
+a Dirichlet$(\beta_1,\ldots,\beta_K)$ weight prior in the free
+model, with all $\beta_k>0$. Let $A=\{k:w_{0k}>0\}$.
+Then the log Bayes factor of free against fixed has the expansion
+\[
+   \log \mathrm{BF}_{1,0}
+       =\ell_1-\ell_0
+        -\frac{|A|-1+\sum_{k\notin A}\beta_k}{2}\log N+O_p(1).
+\]
+If some fixed profiles are identical, merge each equality class
+first. A Dirichlet prior aggregates by summing its parameters in
+each class, and the formula applies when the quotient model
+satisfies the same rank and localization conditions.
+\end{proposition}
+\begin{proof}
+Choose one active weight as the simplex pivot. At the null all
+other active weights vary locally in unconstrained coordinates,
+and each inactive one lies in a nonnegative coordinate. Scale
+the nuisance and all weight increments by $\sqrt N$. Regular
+quadratic likelihood curvature, a tight score and localization
+give integrals bounded above and below in probability after
+factoring the chart volume powers. A smooth positive nuisance
+coordinate or free active coordinate contributes $N^{-1/2}$.
+An inactive coordinate contributes $N^{-\beta_k/2}$ via
+$w_k^{\beta_k-1}dw_k=N^{-\beta_k/2}z_k^{\beta_k-1}dz_k$.
+These powers are integrable at zero, and the Gaussian bound
+controls the large scaled coordinates. The common nuisance
+power cancels in the ratio. Replacing the true likelihood by the
+maximized likelihood costs $O_p(1)$ in each chart. If profiles
+coincide, the likelihood depends only on their group total.
+Normalized independent gamma variables represent the Dirichlet
+prior and adding variables of the same rate sums the shapes.
+This is exactly the prior on the quotient.
+\end{proof}
+
+In particular a uniform Dirichlet retains the ordinary leading
+dimension penalty even at a weight boundary. A different boundary
+prior can give a different penalty, even for the same maximized
+likelihoods. If a rank deficiency depends on nuisance, or if one
+distribution is reached through multiple non-equivalent local
+charts with different tangencies, the full model's local geometry
+is needed. The fixed-nuisance hull calculation remains applicable
+to that conditional comparison. Ordinary regular BIC should then
+be interpreted as the score defined by the source, with a separate
+justification needed to treat it as a log marginal likelihood.
+
+\section{Interpretation of the empirical comparison}
+
+The original panel summarizes 57 external TreeBase alignments
+using WAG\_HSSP as a reference, with results averaged per site
+and across alignments (Figure~1). A panel discrepancy therefore
+need not be a per-alignment discrepancy or a vote count. The
+comparison confounds sampling gain, real alignment-specific
+weight shifts, shared-nuisance estimation and any optimization gap.
+Nothing in the aggregate panel identifies how much each contributes.
+A per-alignment attribution requires the fitted likelihood pairs
+and search logs. The pairwise conditional test supplies a separate
+check on a prespecified pair and fixed trained profiles.
+
+Ba\~nos et al. study weight estimation with fixed profile vectors,
+including CXX and overparameterized models, using simulations and
+empirical concatenations~\cite{banos}. Their performance measures
+include error in estimated mixing distributions, amino-acid
+frequency prediction and model adequacy. Those results give
+evidence on the predictive value of complex refitted mixtures
+under the evaluated conditions. Their empirical data are three
+concatenated data sets and their outcome is a performance measure
+different from the original per-alignment criterion comparison.
+Their Appendix on identifiability also distinguishes generic
+identification in the full profile model from identification on
+a fixed-profile library. The two-taxon criterion above addresses
+the library directly for the source's equal-input process. A decision about
+refitting on a particular alignment still depends on what error
+or prediction target is to be controlled and on how well the
+profile process describes those sites.
+
+\paragraph{Credits.}
+Le Si Quang, Olivier Gascuel and Nicolas Lartillot formulated the
+comparison. The-Anh Vu-Le directed the catalogue research. OpenAI
+Codex developed the pairwise statistic, rank certification and
+threshold analysis and prepared the manuscript, checks and draft
+Lean statements. Lean compilation is deferred.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{quang} L. Si Quang, O. Gascuel, and N. Lartillot.
+Empirical profile mixture models for phylogenetic reconstruction.
+\emph{Bioinformatics} 24(20):2317--2323, 2008.
+\href{https://doi.org/10.1093/bioinformatics/btn445}{doi:10.1093/bioinformatics/btn445}.
+\bibitem{iq} IQ-TREE developers. C10--C60 profile tables in
+\texttt{model/modelmixture.cpp}.
+\href{https://github.com/iqtree/iqtree3/blob/faff252cf7b2480d99d146d1af7a10524cd88967/model/modelmixture.cpp}
+{Pinned source snapshot}.
+\bibitem{chernoff} H. Chernoff. On the distribution of the likelihood ratio.
+\emph{Ann. Math. Statist.} 25(3):573--578, 1954.
+\href{https://doi.org/10.1214/aoms/1177728725}{doi:10.1214/aoms/1177728725}.
+\bibitem{selfliang} S. G. Self and K.-Y. Liang. Asymptotic properties of maximum
+likelihood estimators and likelihood ratio tests under nonstandard conditions.
+\emph{JASA} 82(398):605--610, 1987.
+\href{https://doi.org/10.1080/01621459.1987.10478472}{doi:10.1080/01621459.1987.10478472}.
+\bibitem{drton} M. Drton. Likelihood ratio tests and singularities.
+\emph{Ann. Statist.} 37(2):979--1012, 2009.
+\href{https://doi.org/10.1214/07-AOS571}{doi:10.1214/07-AOS571}.
+\bibitem{banos} H. Ba\~nos, E. Susko, and A. J. Roger.
+Is over-parameterization a problem for profile mixture models?
+\emph{Syst. Biol.} 73(1):53--75, 2024.
+\href{https://doi.org/10.1093/sysbio/syad063}{doi:10.1093/sysbio/syad063}.
+\end{thebibliography}
+\end{document}

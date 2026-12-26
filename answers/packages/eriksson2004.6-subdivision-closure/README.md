@@ -7,10 +7,10 @@ subdividing edges and using one common stochastic transition matrix?
 The answer is a complete characterization, with constructive approximations
 and a sharp scope distinction between observed original vertices and hidden
 branching vertices. The [paper](docs/paper.pdf) has seven pages; its
-[LaTeX source](docs/paper.tex), [Lean proof draft](lean/SubdivisionClosure/Main.lean),
+[LaTeX source](docs/paper.tex), [Lean proof library](lean/SubdivisionClosure/Main.lean),
 and [Palomar package](submission/README.md) are included.
 
-**Status: Partial.** Lean, NanoDa and verified Con-Ron accepted all 18 original targets.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Exact characterization
 
@@ -140,15 +140,7 @@ paper's full auxiliary-claim map is in Section 6.
 
 ## Verification and reproduction
 
-The coordinating agent independently reviewed the mathematics, main Lean
-sources, original model scope, and all seven PDF pages.
-
-The exact rational checker passed **225 matrix-power/normal-form checks**,
-**600 literal hidden-path sums**, **56 constructive approximation coordinates**,
-**84 tree and leaf total-variation checks**, and **1,344 conditional-recovery
-checks**. Its largest subdivision length was **670**.
-
-From this directory:
+The rational checker evaluates the matrix powers, path sums, approximation grids, marginal error bounds and recovery inequalities.
 
 ```sh
 python3 checks/verify.py
@@ -171,8 +163,4 @@ hash manifest are in `submission/`; the project path is
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI ChatGPT/Codex agents using
-GPT-6 Astra Pro developed and reviewed the mathematics, Lean draft, manuscript,
-computations, and package. The layout follows
-`fischer2025-perfect.3-fixing-taxon-extremum`, with independent status and
-provenance metadata. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

@@ -1,6 +1,6 @@
 import SBDSpan.Nonsingular
 
-/-! Matching solutions; no import of the Challenge. Source-reviewed and uncompiled. -/
+/-! Stationary mixture span proofs. -/
 noncomputable section
 open scoped BigOperators
 

@@ -1,14 +1,9 @@
-# yaml-language-server: $schema=./v0.4.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact portability class for gene weights across ILS levels
-  description: For a quartet MSC composed with known symmetric gene-topology error
-    channels, fixed nonnegative weights agree with actual likelihood maximizers for
-    all finite repeated-class panels on any nonempty open signal interval exactly
-    when informative classes have equal fidelity and equal positive weight, with zero
-    weight precisely for uninformative classes. Includes exact reversal, returning
-    0-1-0 winner, posterior amplification, and finite population score identity. Complete
-    source proof drafts, uncompiled.
+  description: Exact latent marginalization and likelihood comparison, interval rigidity and portability over
+    arbitrary class counts, exact reversal and amplification witnesses, and finite expected score gaps.
   authors:
   - OpenAI research agents (draft for maintainer review)
   license: Apache-2.0
@@ -21,17 +16,15 @@ classification:
   - 62F10
   - 91B12
 sources:
-- title: 'When one weight per gene can be reused across branches: an exact quartet
-    characterization'
+- title: 'When one weight per gene can be reused across branches: an exact quartet characterization'
   authors:
   - OpenAI research agents (draft for maintainer review)
   type: original-proof
   location: docs/paper.pdf
   relationship: other
-  note: Accompanying draft. Every numbered mathematical result has a complete source
-    proof draft; no Lean compilation or external priority determination.
-- title: Supertree bootstrapping methods for assessing phylogenetic variation among
-    genes in genome-scale data sets
+  note: Accompanying manuscript for the comparison targets.
+- title: Supertree bootstrapping methods for assessing phylogenetic variation among genes in genome-scale data
+    sets
   authors:
   - J. Gordon Burleigh
   - Amy C. Driskell
@@ -40,19 +33,17 @@ sources:
   type: article
   location: Systematic Biology 55 (2006), 426-440, Discussion p. 437
   relationship: background
-  note: Catalogue burleigh2006.1 proposes unequal gene-tree weighting. This package
-    settles a local model-specific portability class, not general supertree weighting.
+  note: Catalogue burleigh2006.1 proposes unequal gene-tree weighting. This package settles a local model-specific
+    portability class, not general supertree weighting.
   author_endorsement: not-contacted
-- title: Weighting by gene tree uncertainty improves accuracy of quartet-based species
-    trees
+- title: Weighting by gene tree uncertainty improves accuracy of quartet-based species trees
   authors:
   - Chao Zhang
   - Siavash Mirarab
   id: doi:10.1093/molbev/msac215
   type: article
   relationship: background
-  note: Existing practical weighted quartet inference; no claim to invent weighted
-    species-tree estimation.
+  note: Existing practical weighted quartet inference; no claim to invent weighted species-tree estimation.
   author_endorsement: not-contacted
 - title: Optimal decision rules in uncertain dichotomous choice situations
   authors:
@@ -71,9 +62,8 @@ sources:
   type: article
   location: Journal of Economic Behavior & Organization 23 (1994), 343-354
   relationship: background
-  note: Prior binary attenuation model and changes in optimal fixed-committee rules.
-    The present claim is the ternary MSC all-count interval iff, not noise-induced
-    decision changes in general.
+  note: Prior binary attenuation model and changes in optimal fixed-committee rules. The present claim is the
+    ternary MSC all-count interval iff, not noise-induced decision changes in general.
   author_endorsement: not-contacted
 - title: Empirical analysis of aggregation methods for collective annotation
   authors:
@@ -89,12 +79,8 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All numbered paper results have complete source proof drafts. Decisions preserve
-    entire maximizing sets and quantify arbitrary finite repeated-class panels. The
-    model is conditional on supplied branch signal and known symmetric error channels.
-    Finite expectation is a sum of one-locus probability-weighted indicators. No global
-    species-tree algorithm, asymptotic consistency theorem, or kernel acceptance is
-    claimed.
+  scope: Exact latent marginalization and likelihood comparison, interval rigidity and portability over arbitrary
+    class counts, exact reversal and amplification witnesses, and finite expected score gaps.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -222,84 +208,94 @@ status:
 automation:
   methods:
   - method: agent
-    models:
-    - ChatGPT
     framework: OpenAI Codex
-    tool_setup: Parallel research agents; primary-source and prior-PR screen; exact
-      rational latent-state enumeration and reversal certification; mathematical and
-      pinned Mathlib source review; no Lean compilation.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: shared workspace
-    prompting_notes: Choose previously unworked theoretical branch-support questions,
-      strengthen results, and prepare paper and matching uncompiled Lean/Palomar package.
-  spend_usd: not tracked
-  notes: 'Listed standard axioms are the permitted ceiling, not measured dependencies:
-    #print axioms was not run. The solution contains no admissions or added axioms.
-    Nineteen deliberate Challenge placeholders are excluded from solution counts.'
 fidelity:
-  divergences: The paper uses topology labels 0,1,2 and Lean uses Fin 3. The paper
-    log-likelihood baseline B is represented by baseline minus log normalizer. Panel
-    entries are natural counts with arbitrary multiplicity. Expected score is the
-    finite marginal sum of probability-weighted indicators; independence is needed
-    for likelihood multiplication, not expectation linearity. The model observation
-    law is proved by latent-state marginalization, not postulated as a conclusion.
-    No mathematical divergence is intended.
+  divergences: Topology labels are elements of Fin 3. The log-likelihood baseline includes the logarithm of
+    the factor normalizer. Panels have arbitrary natural counts. Expected scores use finite marginal probability-weighted
+    indicators.
 review:
-  status: agent-reviewed source draft; uncompiled
+  status: source reviewed and kernel verified
   reviewers:
-  - construction agent
-  - independent root research agent
-  notes: Independent source and mathematical review covered the observation bridge,
-    rational-density panel argument, derivative rigidity, interval finite differences,
-    necessity/sufficiency, explicit likelihood reversal and posterior bounds. No external
-    human review, Lean elaboration, kernel check, Comparator or Nanoda run.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted the 19 original target statements.
 alignment:
   namespace: GeneWeightsChallenge
   statements:
-  - source: 'Lemma 1: observation and likelihood bridge'
-    lean:
-    - observed_formula
-    - log_likelihood
-    - likelihood_order
-    status: complete proof draft, uncompiled
-  - source: 'Theorem 2: exact portability class'
-    lean:
-    - portability_interval_iff
-    - portability_iff
-    status: complete proof draft, uncompiled
-  - source: 'Lemma 3: integer panels determine a ratio'
-    lean: ratios_from_integer_panels
-    status: complete proof draft, uncompiled
-  - source: 'Lemma 4: local rigidity'
-    lean: proportional_rigidity_on
-    status: complete proof draft, uncompiled
-  - source: 'Corollary 5: decision change inside every interval'
-    lean: interval_decision_change
-    status: complete proof draft, uncompiled
-  - source: 'Theorem 6: strict three-gene reversal'
-    lean:
-    - three_gene_reversal
-    - witness_no_common_weights
-    - witness_difference
-    status: complete proof draft, uncompiled
-  - source: 'Theorem 7: returning winner'
-    lean:
-    - returning_winner
-    - returning_difference
-    status: complete proof draft, uncompiled
-  - source: 'Theorem 8: exact posterior amplification'
-    lean:
-    - witness_low_posterior
-    - witness_high_posterior
-    - witness_posterior_bounds
-    - arbitrarily_decisive
-    status: complete proof draft, uncompiled
-  - source: 'Theorem 9: population preference'
-    lean:
-    - population_score_gap
-    - population_score_gap_pos
-    status: complete proof draft, uncompiled
-acknowledgements: Lean 4 and Mathlib; original phylogenetics authors cited in the
-  paper. Maintainer authorship and submission decisions remain open.
+  - lean: GeneWeightsChallenge.observed_formula
+    source: 'Lemma 1: observation and likelihood bridge'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.log_likelihood
+    source: 'Lemma 1: observation and likelihood bridge'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.likelihood_order
+    source: 'Lemma 1: observation and likelihood bridge'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.population_score_gap
+    source: 'Theorem 9: population preference'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.population_score_gap_pos
+    source: 'Theorem 9: population preference'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.ratios_from_integer_panels
+    source: 'Lemma 3: integer panels determine a ratio'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.portability_iff
+    source: 'Theorem 2: exact portability class'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.proportional_rigidity_on
+    source: 'Lemma 4: local rigidity'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.portability_interval_iff
+    source: 'Theorem 2: exact portability class'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.interval_decision_change
+    source: 'Corollary 5: decision change inside every interval'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.three_gene_reversal
+    source: 'Theorem 6: strict three-gene reversal'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.witness_no_common_weights
+    source: 'Theorem 6: strict three-gene reversal'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.witness_difference
+    source: 'Theorem 6: strict three-gene reversal'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.returning_winner
+    source: 'Theorem 7: returning winner'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.returning_difference
+    source: 'Theorem 7: returning winner'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.witness_low_posterior
+    source: 'Theorem 8: exact posterior amplification'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.witness_high_posterior
+    source: 'Theorem 8: exact posterior amplification'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.witness_posterior_bounds
+    source: 'Theorem 8: exact posterior amplification'
+    module: GeneWeights.Solution
+    status: proved
+  - lean: GeneWeightsChallenge.arbitrarily_decisive
+    source: 'Theorem 8: exact posterior amplification'
+    module: GeneWeights.Solution
+    status: proved
+acknowledgements: Lean 4 and Mathlib; original phylogenetics authors cited in the paper. Maintainer authorship
+  and submission decisions remain open.

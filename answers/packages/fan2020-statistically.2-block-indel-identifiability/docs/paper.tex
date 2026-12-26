@@ -14,10 +14,11 @@
 \newcommand{\N}{\mathbb N}
 \newcommand{\norm}[1]{\lVert#1\rVert_1}
 \title{Finite ancestral mixtures are identifiable\newline under bounded-fragment indel dynamics}
-\author{Research draft directed by The-Anh Vu-Le\\OpenAI Codex}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 We give a sufficient condition for finite-time identification of a finite signed initial law
 of a countable-state Markov chain. Each state has finitely many possible event outcomes;
@@ -32,8 +33,8 @@ The proof derives factorial derivative bounds from finite event expansions and t
 Taylor's theorem to propagate a zero distribution backwards. It requires neither a bounded
 generator on the whole state space nor reversibility. The original algorithmic question of
 Fan and Roch remains \emph{Partial}: efficient reconstruction and unbounded insertion-length
-laws are not established. The matching Lean proof scripts are source-reviewed drafts and
-have not been compiled or kernel checked.
+laws are not established.
+
 \end{abstract}
 
 \section{Question, attribution, and scope}
@@ -108,9 +109,11 @@ For $x\ne z$ and $T\geq0$ there is a state $y$ with $p_T(x,y)\ne p_T(z,y)$.
 For every finite candidate set $K\subseteq S$, there is a finite observation set
 $F\subseteq S$ whose probabilities distinguish every two distinct candidates in $K$.
 \end{corollary}
+
 \begin{proof}
 Apply Theorem~\ref{thm:main} to $\delta_x-\delta_z$. For the second assertion choose one
 distinguishing observation for each distinct pair in $K$ and take their union.
+
 \end{proof}
 
 \paragraph{Existence is standard background.}
@@ -151,6 +154,7 @@ finite expansion $vQ^k$ has size at most $M+kB$, and
  &\leq \operatorname{var}(v)D^k k!,\qquad D=2C(M+B+1)>0.\label{eq:factorial}
 \end{align}
 \end{lemma}
+
 \begin{proof}
 The size statement follows by induction. The signed row for a state $x$ has
 uncombined variation exactly $2a(x)$, because its diagonal event has weight $-a(x)$
@@ -158,6 +162,7 @@ and all listed event weights are nonnegative. Thus one further expansion multipl
 the variation bound by at most $2C(1+M+kB)$. This proves \eqref{eq:product}.
 For $j\geq0$,
 $1+M+jB\leq(M+B+1)(j+1)$, giving \eqref{eq:factorial}.
+
 \end{proof}
 
 \begin{lemma}[Derivative ladder]\label{lem:ladder}
@@ -168,6 +173,7 @@ $(0,\infty)$, continuous from the right at zero, and
  |f^{(k)}(t)|\leq \operatorname{var}(v)D^k k!\quad(t>0).
 \]
 \end{lemma}
+
 \begin{proof}
 Each expansion is finite, so \eqref{eq:backward} can be differentiated through its
 finite sum. The next derivative is the evaluation of one more generator expansion.
@@ -175,6 +181,7 @@ This proves the derivative ladder inductively; existence of the next derivative 
 gives continuity of the current derivative. Since $0\leq p_t(x,y)\leq1$,
 $|(wP_t)(y)|\leq\operatorname{var}(w)$ for any finite packet $w$.
 Lemma~\ref{lem:growth} gives the bound. Right continuity is preserved by finite sums.
+
 \end{proof}
 
 \begin{lemma}[Taylor backward uniqueness]\label{lem:backward}
@@ -184,6 +191,7 @@ Let $f$ be smooth on $(0,\infty)$ and right-continuous at zero. If
 \]
 and $f(t)=0$ for all positive $t\geq T$, then $f(0)=0$.
 \end{lemma}
+
 \begin{proof}
 Put $h=1/(4D)$. Suppose $f(t)=0$ whenever $t>0$ and $t\geq a$.
 For $0<u<a$ with $u\geq a-h$, expand at $b=a+h>0$. All derivatives at $b$ vanish,
@@ -196,6 +204,7 @@ Letting $n\to\infty$ gives $f(u)=0$. We have extended the zero interval from thr
 $a$ to threshold $a-h$, always restricting to positive times. Iterate this step a
 finite number of times until $T-Nh<0$. Then $f$ is zero at every positive time,
 and right continuity gives $f(0)=0$.
+
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -205,6 +214,7 @@ The exchange of the finite packet sum and the countable sum is justified by
 $0\leq p_s(z,y)\leq1$ and summability of every probability row.
 Apply Lemmas~\ref{lem:ladder} and \ref{lem:backward} separately to each coordinate $y$.
 Then $0=(vP_0)(y)=[v](y)=\nu(y)$ for every $y$.
+
 \end{proof}
 
 \section{String models and the remaining algorithmic question}
@@ -298,6 +308,7 @@ Corollary~\ref{cor:states} & \texttt{initial\_state\_identifiable},
 \texttt{distinct\_initial\_states\_separated}, \texttt{finite\_observation\_separation} \\
 \bottomrule
 \end{tabular}
+
 \end{center}
 All new numbered proof statements use these exact hypotheses. The stochastic
 construction, example interpretation, adaptive-uniformization implementation, and
@@ -305,10 +316,11 @@ published consistency theorem are explicitly separated from the supplied new for
 proof. Static checks synchronize independent Challenge statements, definitions, and
 Solution targets. Independent rational checks examine the concrete event generator,
 finite expansions, growth bounds, and positive-law separation certificates.
-Lean elaboration, kernel verification, Comparator, and NanoDa have not been run.
-The research claim and source draft require independent specialist review.
 
 \begingroup\small
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
 \begin{thebibliography}{9}
 \bibitem{FR20} W.-T.~L. Fan and S. Roch.
 Statistically consistent and computationally efficient inference of ancestral DNA
@@ -325,7 +337,7 @@ Springer (1991).
 \bibitem{Lalley} S. Lalley. \emph{Continuous-Time Markov Chains}, course notes.
 \url{https://statistics.uchicago.edu/~lalley/Courses/312/ContinuousTime.pdf}.
 \bibitem{MS94} A.~P.~A. van Moorsel and W.~H. Sanders.
-Adaptive uniformization. \emph{Communications in Statistics---Stochastic Models}
+Adaptive uniformization. \emph{Communications in Statistics, Stochastic Models}
 10(3), 619--647 (1994).
 \href{https://doi.org/10.1080/15326349408807313}{doi:10.1080/15326349408807313}.
 \bibitem{Nel59} E. Nelson. Analytic vectors.
@@ -337,4 +349,5 @@ are alignment probabilities factorable? \emph{BMC Bioinformatics} 17, 304 (2016)
 \href{https://doi.org/10.1186/s12859-016-1105-7}{doi:10.1186/s12859-016-1105-7}.
 \end{thebibliography}
 \endgroup
+
 \end{document}

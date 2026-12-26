@@ -1,0 +1,12 @@
+import CollapsePrior.Solution
+
+#print axioms CollapsePrior.unique_cut_pattern
+#print axioms CollapsePrior.compatible_order_mass
+#print axioms CollapsePrior.exists_compatible_order
+#print axioms CollapsePrior.induced_partition_mass_by_count
+#print axioms CollapsePrior.induced_partition_mass_pos
+#print axioms CollapsePrior.uniform_conditional_order_by_count
+#print axioms CollapsePrior.conditional_height_rectangles
+#print axioms CollapsePrior.calibrated_fibre
+#print axioms CollapsePrior.calibrated_hyperprior
+#print axioms CollapsePrior.normalized_posterior

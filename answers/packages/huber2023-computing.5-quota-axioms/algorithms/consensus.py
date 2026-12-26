@@ -61,7 +61,7 @@ def select(profiles, weights, p, q):
         raise ValueError('Quotas must be in [0,1).')
     support = {}
     for ballot, w in zip(profiles, weights):
-        for a in ballot:
+        for a in set(ballot):
             support[a] = support.get(a, Fraction(0)) + w
     return {a for a, mass in support.items() if mass > (q if a[1] else p)}, support
 
@@ -85,7 +85,11 @@ def main():
     with open(args.input) as f:
         data = json.load(f)
     taxa = data['taxa']
+    if not taxa or len(set(taxa)) != len(taxa):
+        parser.error('Taxa must be nonempty and distinct.')
     profiles = [{pair(s, h) for s, h in row} for row in data['profiles']]
+    if not profiles:
+        parser.error('Supply at least one input profile.')
     if not all(compatible(taxa, row) for row in profiles):
         raise ValueError('An input is not a compatible set-pair encoding.')
     weights = data.get('weights', [str(Fraction(1, len(profiles)))] * len(profiles))

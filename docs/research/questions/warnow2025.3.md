@@ -1,0 +1,7 @@
+# Estimating identifiable network topologies
+
+For rooted binary tree-child networks with no reticulation child of the root, $2^{n-1}$ ordered sites suffice for block-law identification under the Francis and Moulton model. Overlapping block frequencies give a consistent rational grid estimator. A pooled determinant rule is strongly consistent for the identifiable rooted level-1 quotient of Allman, Baños and Rhodes under independent bounded loci. Its determinant perturbation bound has optimal constant $k/k^{k-1}$ for alphabet size $k$. Ordered polynomial sign tests are strongly consistent for generic triangle-free semi-directed level-1 models from site patterns and for the mixed topology of Xu and Ané from mean displayed-tree lengths.
+
+The methods cover the identifiable targets under their respective sampling assumptions. The ordered model uses $0<\mu<1/q$ and $0<p<1$ with $p\ne1/2$. The ultrametric target contracts short cycles and forgets directions in 4-cycles. The site-pattern procedure permits unknown reticulation count and unknown JC, K2P or K3P family. The mixed topology requires displayed-tree path lengths or sufficiently accurate sample means. Neither semi-directed target includes a root.
+
+[Paper](../../../answers/packages/warnow2025.3-rm-hmm/docs/paper.pdf) · [Proof map](../../../answers/packages/warnow2025.3-rm-hmm/README.md) · [Sources](../../../answers/packages/warnow2025.3-rm-hmm/RESEARCH.md)

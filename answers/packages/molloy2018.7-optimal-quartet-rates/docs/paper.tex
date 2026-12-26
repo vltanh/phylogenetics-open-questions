@@ -1,0 +1,620 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{When faster loci improve inference of a short species quartet}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On a balanced species quartet under the multispecies coalescent,
+replacing highly conserved loci with moderately faster ones can
+improve species inference even at a fixed sequencing budget.
+We prove a strict improvement for any positive number of independent
+loci of any fixed positive length under a binary molecular clock,
+using parsimony for each gene and plurality for the species split.
+The gain reverses at sufficiently high rates. In matched simulations
+with a short internal edge and shallow sister divergences, replacing
+half the conserved loci lowered species error from 59.2\% to 25.1\%.
+For deeper divergences, a high replacement rate increased error.
+For direct inference from independent sites we derive the exact minimax
+error exponent. Its short-edge coefficient has a unique maximizing
+rate, which decreases with divergence time. We give bounds for linked
+sites and an exact benchmark for timed gene genealogies.
+\end{abstract}
+
+\section{The experimental question and a coalescent model}
+
+Molloy and Warnow ask in their Conclusions whether including
+faster-evolving regions leads to better resolution of short
+species-tree edges, where incomplete lineage sorting (ILS)
+and gene-tree estimation error can both be substantial
+\cite[preprint p.~23]{molloy}. Huang and Knowles found a
+benefit from retaining rapidly evolving markers in some
+simulated RADseq settings~\cite{huang}. Classical results
+on rate design analyze substitutions on a fixed tree, including
+the probability of resolving a short internode and simulations
+with molecular clocks~\cite{townsend,klopf}. Chifman and
+Kubatko derive coalescent site pattern formulas and show that
+the species topology can be identifiable under heterogeneous
+site rates~\cite[author preprint \S6, symmetric species tree]{chifman}.
+Chan, Li and Scornavacca analyze large-sample quartet errors
+for given gene topology probabilities~\cite{chan}. We study both
+direct inference from alignments and inference via estimated genes.
+For estimated genes we derive the direction of the rate effect at finite
+sample size and measure it in matched experiments.
+
+Consider the three possible labeled balanced
+species trees on four leaves. The two sister speciations
+both occur at backward time \(\tau>0\), and the root at
+\(\tau+f\), where \(f>0\). Time is in coalescent units,
+with constant pairwise merger rate one in each population.
+Each independent locus begins with one lineage per species.
+The internal unrooted species edge has length \(2f\).
+With probability \(e^{-2f}\), neither sister population
+has a merger before the species root, and the four
+lineages then meet in one exchangeable population.
+This is the main source of ILS as \(f\) approaches zero.
+
+Each site follows the stationary binary symmetric
+Cavender, Farris and Neyman (CFN) model conditional on its
+genealogy. Its states are signs, and the edge conditional
+correlation at time length \(t\) is \(e^{-rt/2}\),
+so the instantaneous flip rate is \(r/4\).
+The same binary data law is obtained by grouping the four
+JC69 nucleotides into two equal classes and observing only
+the class, with instantaneous rate \(r/8\) to each other nucleotide. We use unascertained sites, including constant
+columns. Each locus has mutation rate \(r\) throughout.
+Rate designs may use one common rate or known rates varying
+by locus. In the latter case the rate assignment is fixed
+independently of the sampled gene genealogies. The comparison
+uses a fixed number of loci with the same \(\tau\) and \(f\).
+
+\section{The one-site likelihood}
+
+For one site at rate \(r>0\), write
+\[
+  u=\frac{e^{-r\tau}}{1+r},\qquad v=u e^{-rf},\qquad
+  B=e^{-(1+r)f},\qquad A=\frac{1-B}{1+r}.
+  \tag{1}
+\]
+
+\begin{lemma}\label{lem:law}
+For species split \(ab\mid cd\), the unconditional
+pairwise sign moments equal \(u\) for pairs \(ab,cd\)
+and \(v\) for the other four pairs. The fourth moment is
+\[
+  w=e^{-2r\tau}\left[
+       A^2+\frac{2AB}{1+r}
+        + \frac{3B^2}{(3+r)(1+r)}
+       \right].
+  \tag{2}
+\]
+Each \(2+2\) pattern and its complementary pattern
+can be grouped by the split they induce. The masses of the
+three categories are
+\[
+   p=\frac{1+2u-4v+w}{8},\qquad
+   q=\frac{1-2u+w}{8},\qquad q ,
+  \tag{3}
+\]
+where \(p\) refers to the species split. All other
+individual pattern probabilities are the same under all
+three species trees.
+\end{lemma}
+
+\begin{proof}
+A particular pair of lineages, once in the same population,
+merges at rate one by sampling consistency. The merger
+time is \(\tau+E\) for sister species and \(\tau+f+E\)
+for nonsister species, where \(E\) is exponential of
+rate one. Their moments follow by integrating
+\(e^{-r(\tau+E)}\) or \(e^{-r(\tau+f+E)}\).
+
+The conditional four-sign moment contracts by
+\(e^{-rt/2}\) along each lineage segment of time \(t\)
+that subtends an odd number of sampled leaves. The
+four lineages all contribute before \(\tau\).
+Within each two-lineage population the weighted
+contribution to the moment is \(A\) if the two lineages
+merge during its length-\(f\) interval and \(B\) if both
+stay distinct. These are independent contributions from
+the two populations. Above the species root, the number
+of lineages subtending an odd number of leaves can
+decrease only when two such lineages merge. With \(j\)
+odd lineages, this occurs at total rate \(\binom{j}{2}\).
+Mergers involving even lineages leave \(j\) unchanged
+and hence keep that rate. The waiting time to the next
+decrease therefore has exponential law of that rate.
+Its attenuation factor averaged over the waiting time
+is \(1/(1+r)\) for \(j=2\) and \(3/(3+r)\) for \(j=4\).
+Combining all cases at the root gives (2).
+
+For a sign vector \(s\) the probability of its pattern is
+\[
+  \frac{1}{16}
+  \left(1+\sum_{i<j}s_i s_j\mathbb E[X_iX_j]
+             +s_a s_b s_c s_d w\right).
+\]
+The odd-order moments vanish by global sign symmetry.
+For the matching \(2+2\) pattern the pair contribution
+is \(2u-4v\). For either other \(2+2\) pattern it is
+\(-2u\). Every \(1+3\) pattern has zero pair
+contribution since one same-sign and one opposite-sign
+pair have moment \(u\), and two of each have moment
+\(v\). All-equal signs give \(2u+4v\).
+This proves (3) and the common-pattern assertion.
+\end{proof}
+
+In particular \(p-q=(u-v)/2>0\). The positive terminal
+lengths and mutation rates give every pattern positive
+probability. Under one common rate,
+choosing the most numerous of the three categories is
+maximum likelihood and uses no estimated gene-tree
+topology or branch lengths. With disclosed independent
+rates \(r_i\), each locus \(i\)'s vote receives weight
+\(\log(p_i/q_i)\), where \(p_i,q_i\) are computed at
+the rate of its locus. All-equal and \(1+3\)
+patterns carry no information between the three
+hypotheses with these fixed nuisance parameters.
+
+\section{Sharp error exponents and the rate optimum}
+
+Let \(R_m\) be the minimax error probability over the three
+splits from \(m\) independent one-site loci of one common
+rate. Let
+\[
+   \rho=1-(\sqrt p-\sqrt q)^2,qquad
+   J(r,\tau,f)=-\log \rho .
+   \tag{4}
+\]
+The grouped law has the same affinity \(\rho\) between any
+pair of hypotheses as the original pattern law.
+
+\begin{theorem}\label{thm:error}
+At a common rate \(r\), \(\lim_{m\to\infty}
+-m^{-1}\log R_m=J(r,\tau,f)\). For possibly
+different disclosed positive rates \(r_1,\ldots,r_m\),
+the minimax error satisfies
+\[
+  \frac14\prod_{i=1}^m \rho_i^2
+       \;\le\;R_m\;\le\;2\prod_{i=1}^m \rho_i.
+   \tag{5}
+\]
+For a fixed \(\tau,f>0\), \(J\) is strictly increasing
+for sufficiently small positive \(r\), and
+\(J\sim u^2/2\) as \(r\to\infty\).
+\end{theorem}
+
+\begin{proof}
+Under two competing splits the laws differ by swapping
+the \(p\) and \(q\) categories. Their affinity, the
+sum of square roots of products of probabilities, is
+\(1-p-q+2\sqrt{pq}=\rho\).
+Affinities multiply across independent observations by
+factorization of the finite sum. For a likelihood maximizer,
+an error requires at least one rival to score at least as
+high. For product laws \(P,Q\), the probability under \(P\)
+of \(P(x)\le Q(x)\) is bounded by \(\sum_x\sqrt{P(x)Q(x)}\).
+Summing over rivals proves the upper bound in (5).
+The average risk on any pair of hypotheses is at least
+the equal-prior binary risk \(\tfrac12\sum_x\min(P(x),Q(x))\),
+since decisions outside the pair always lose. By Cauchy--Schwarz
+the squared affinity is at most
+\[
+ \left(\sum_x\min(P(x),Q(x))\right)
+ \left(\sum_x(P(x)+Q(x))\right).
+\]
+The last factor is two, which gives the lower bound.
+
+For the common-rate exponent, let \(P,Q\) be two
+one-site laws and tilt to the distribution
+\(\sqrt{PQ}/\rho\).
+For one site the log likelihood ratio under this tilt
+has mean zero by transposition symmetry and finite
+variance. For its \(m\)-site sum \(S_m\),
+the binary optimal error is
+\(\tfrac12\rho^m\mathbb E\exp(-|S_m|/2)\).
+Writing \(\sigma^2\) for the tilted single-site variance,
+choose \(c>0\) with \(2c^2\ge\sigma^2\).
+Since \(\mathbb E S_m^2=m\sigma^2\), at least half the tilted
+mass lies in \(|S_m|\le 2c\sqrt m\). Hence
+\(\rho^m e^{-c\sqrt m}/4\le R_m\le 2\rho^m\).
+Taking negative logarithms and dividing by \(m\) gives the limit.
+
+For small \(r\), equations (1) through (3) give
+\[
+ q=\frac{e^{-2f}}{12}r+O(r^2),\qquad
+ p=q+\frac f2 r+O(r^2).
+\]
+For example \(\partial_r w|_{r=0}
+=-2\tau-2+2e^{-2f}/3\).
+The positive linear coefficients in \(p,q\) give
+\(J/r\) an analytic extension from the right at zero with value
+\((\sqrt{e^{-2f}/12+f/2}-\sqrt{e^{-2f}/12})^2>0\).
+Thus \(J\) increases strictly near zero.
+For \(r\to\infty\), \(p,q\to1/8\) and
+\(p-q\sim u/2\). Rationalizing the square-root
+difference in (4) gives the asserted equivalent.
+\end{proof}
+
+\begin{theorem}\label{thm:rate}
+For every fixed \(r>0\) and \(\tau>0\), the
+short-edge coefficient is
+\[
+  C_\tau(r)
+    :=\lim_{f\downarrow0}\frac{J(r,\tau,f)}{f^2}
+    =\frac{1}{
+       2\left(\dfrac{(1+r)e^{\tau r}-1}{r}\right)^2
+              +\dfrac{4}{r(3+r)}} .
+   \tag{6}
+\]
+It increases strictly to a unique maximizer
+\(r_*(\tau)>0\), then decreases strictly. Both the maximizing
+rate and the maximum decrease strictly as \(\tau\) increases. At each \(f>0\)
+there exists a maximizing rate of \(J\).
+Every such maximizing rate tends to \(r_*(\tau)\)
+as \(f\downarrow0\).
+\end{theorem}
+
+\begin{proof}
+At \(f=0\), (2) is
+\(w_0=3e^{-2r\tau}/((3+r)(1+r))\).
+Substituting \(p-q\sim ru f/2\) into (4) and using (3) yields
+\(C_\tau(r)=r^2 u^2/(2(1-2u+w_0))\).
+Using
+\[
+  1-2u+w_0 =
+    u^2\left[(1/u-1)^2+\frac{2r}{3+r}\right]
+\]
+gives (6).
+
+Write
+\[
+ h_\tau(r)=\frac{(1+r)e^{\tau r}-1}{r}
+      =e^{\tau r}+\int_0^\tau e^{rx}\,dx .
+\]
+It is positive, strictly increasing and strictly convex
+in \(r\). The square is strictly convex.
+Also \(1/(r(r+3))=(1/r-1/(r+3))/3\)
+is strictly convex for \(r>0\).
+The denominator in (6) therefore is strictly convex
+and diverges at both endpoints. Its derivative has
+one zero. Both \(h_\tau(r)\) and its positive
+\(r\)-derivative are strictly increasing in \(\tau\) at
+fixed \(r\), which shifts that zero to smaller \(r\)
+as \(\tau\) increases. At fixed rate the denominator increases strictly with
+\(\tau\). Comparing the denominators at the minimizing rate for
+the larger \(\tau\) gives strict decrease of the optimal coefficient.
+
+To control the maximizing rate, simplify (2) to obtain
+\[
+ w=u^2\left(1+\frac{2r}{3+r}B^2\right),\qquad
+ 8q=(1-u)^2+u^2\frac{2r}{3+r}B^2.
+\]
+We have \(0<q<p\le 1/2\) by (3) and \(u,w\le1\).
+Put \(x=(\sqrt p-\sqrt q)^2\). Then \(x\le1/2\),
+\(4qx\le(p-q)^2\) and \(-\log(1-x)\le2x\).
+In particular \(2qJ\le(p-q)^2\le(urf)^2\).
+Since \(1-u\ge r/(1+r)\), it follows that
+\[
+ \frac{J}{f^2}\le 4 e^{-2r\tau},\qquad
+ \frac{J}{f^2}\le 8r e^{4b}\quad(0<r\le1,\ 0<f\le b).
+\]
+For the second bound use \(2r/(3+r)\ge r/2\) and \(B\ge e^{-2b}\).
+Thus any fixed positive lower bound on \(J/f^2\) confines
+rates to a compact subinterval of \((0,\infty)\) for \(f\le b\).
+Continuity and comparison to any fixed positive rate give existence
+at each \(f\). The comparison at \(r_*(\tau)\) gives a common
+compact interval for maximizers as \(f\downarrow0\).
+For any \(r\to a>0\) and \(f\downarrow0\) the derivation of (6)
+gives \(J/f^2\to C_\tau(a)\), since \((1-e^{-rf})/f\to a\)
+and the limiting \(q\) is positive. Any cluster point of
+maximizers must therefore maximize (6). Uniqueness proves convergence.
+\end{proof}
+
+Thus replacing a sufficiently conserved site by a
+moderately faster one can improve the error exponent
+per locus. Independent known-rate observations contribute
+additively to the exponent in the finite upper bound
+in (5). Those comparisons use the same ILS history law.
+The optimal rate depends on the depth of the species
+quartet and on the assumed mutation and sampling model.
+
+\section{Loci with more than one site}
+
+Suppose each of \(m\) independent loci contains \(k\ge1\)
+conditionally independent sites sharing the same gene
+genealogy. The rate \(r\) is fixed within each locus.
+Let \(P_{k,1}\) and \(P_{k,2}\) be the one-locus
+alignment laws for two different species topologies,
+and \(J_k=-\log\sum_x\sqrt{P_{k,1}(x)P_{k,2}(x)}\).
+A taxon transposition interchanges the two laws, so the
+same argument as in Theorem~\ref{thm:error} shows that
+\(J_k\) is the exact minimax error exponent as \(m\)
+increases at fixed \(k,r,\tau,f\).
+
+\begin{proposition}\label{prop:linked}
+For any fixed \(k,f,\tau>0\), \(J_k\) vanishes
+at both rate endpoints and has an interior maximum.
+For fixed \(k,\tau\) and on compact positive rate
+intervals, \(J_k=\Theta(f^2)\) uniformly as
+\(f\downarrow0\). For every rate and any \(k\),
+\(J_k\le2f\). With exact time-labeled gene
+genealogies the minimax error is
+\(\tfrac23 e^{-2fm}\).
+\end{proposition}
+
+\begin{proof}
+Projection to the first site increases the affinity by
+Cauchy--Schwarz, so \(J_k\ge J\).
+At \(r\downarrow0\), conditional on a genealogy all
+sites become constant across taxa, with independent
+uniform signs across sites. For \(r\to\infty\), the
+four terminal segments of length \(\tau\) wash out
+all ancestral state information. The limit is uniform
+on the finite alignment space. In both cases dominated
+convergence gives the same limit under all three splits.
+The same argument gives continuity at each positive rate.
+Positivity in the interior proves existence of a maximum.
+
+For the uniform estimate condition on the event that neither
+sister population coalesces before the species root.
+It has probability \(a=e^{-2f}\).
+The conditional genealogy and site law are common across
+all three splits. Therefore
+\(P_{k,i}=aP_*+(1-a)Q_i\) for a common law \(P_*\)
+and \(\|P_{k,1}-P_{k,2}\|_1\le2(1-a)\).
+Every alignment has probability at least
+\(b^{4k}\), with \(b=(1-e^{-r\tau/2})/2\).
+This follows by conditioning on the states at the
+four terminal ancestral endpoints and using
+independent substitutions down their branches.
+Consequently
+\[
+   1-\sum_x\sqrt{P_{k,1}(x)P_{k,2}(x)}
+   \le \frac{\|P_{k,1}-P_{k,2}\|_1^2}{8b^{4k}}.
+\]
+Write \(D\) for the affinity. The common component contributes
+at least \(a\) to \(D\), so \(J_k\le 2f\).
+Using \(2(1-a)\le4f\) and \(-\log D\le(1-D)/D\) gives
+\[
+  J \le J_k \le \min\{2f,\, 2 f^2 e^{2f}/b^{4k}\}.
+\]
+On a compact interval of positive rates \(b\) has a positive
+minimum. The joint limit used in Theorem~\ref{thm:rate} gives
+a uniform positive lower bound on \(J/f^2\) there for small \(f\).
+
+With an exactly timed genealogy, any merger in
+the interval \([\tau,\tau+f)\) names a sister pair and
+hence the split. If there is no such merger at
+any locus, the observations have the same conditional
+law under all splits. This common case has probability
+\(e^{-2fm}\). Uniform guessing on it reaches the same
+error as the uniform-prior lower bound, proving the
+formula.
+\end{proof}
+
+The exact gene-topology experiment has the well-known
+matching probability \(1-2e^{-2f}/3\) and the other
+two probabilities \(e^{-2f}/3\)~\cite[\S4.1]{adr}.
+Its error exponent is obtained by using these probabilities
+in (4), giving coefficient \(3\) in front of \(f^2\).
+This separates the effects of ILS, access to gene
+times, and the informativeness of a fixed number of
+sites per gene.
+
+\section{Estimating genes and then the species split}
+
+Use unweighted maximum parsimony at each locus. A constant
+site costs zero changes, and a singleton costs one on any tree.
+Each informative binary site costs one on the split it supports
+and two on either rival. Thus a gene estimate maximizes the count
+of supporting sites. The species estimate maximizes the count of
+supporting estimated gene quartets. All ties at either stage are
+broken uniformly and independently.
+
+\begin{theorem}\label{thm:vote}
+Fix \(k,m\ge1\), \(\tau,f>0\) and a rate \(r_0>0\).
+At a locus of rate \(r\), let \(g_k(r)\) be the probability
+that the gene estimate equals the \emph{species} split. Then
+\[
+ g_k(r_0)>1/3,\qquad
+ \lim_{r\downarrow0}g_k(r)=\lim_{r\to\infty}g_k(r)=1/3.
+\]
+Changing any nonempty subset of sufficiently conserved loci
+to rate \(r_0\) strictly reduces the probability of species error.
+Changing any nonempty subset from \(r_0\) to sufficiently high
+rates strictly increases it. Other loci may have arbitrary fixed
+positive rates.
+\end{theorem}
+
+\begin{proof}
+Condition on the timed genealogy. For a pair of leaves \(i,j\)
+let \(T_{ij}\) be their merger time and \(d_{ij}=e^{-rT_{ij}}\)
+their sign correlation. For a split \(h=ij\mid uv\) define
+\(s_h=d_{ij}+d_{uv}\). Let \(x<y<z\) be the successive merger
+times, distinct almost surely, and put \(D_t=e^{-rt}\).
+If the first merger is \(ab\), the unrooted gene split is
+\(ab\mid cd\). The within-split sums and fourth sign moment \(W\)
+are
+\[
+\begin{array}{lccc}
+ &s_{\rm gene}&s_{\rm either\ rival}&W\\
+\hline
+\text{Balanced}&D_x+D_y&2D_z&D_xD_y\\
+\text{Caterpillar}&D_x+D_z&D_y+D_z&D_xD_z .
+\end{array}
+\]
+Indeed the odd segments of the genealogy are the disjoint
+paths connecting the paired leaves of the gene split.
+Consequently \(W=\max_{ij\mid uv}d_{ij}d_{uv}\).
+By sign inversion as in Lemma~\ref{lem:law}, the probability
+of an informative site supporting \(h\) is
+\[
+  \frac{1+W+2s_h-\sum_j s_j}{8},
+\]
+where the sum runs over splits. The category supporting the gene split has mass \(P\)
+exceeding the common rival mass \(Q\) by
+\((s_{\rm gene}-s_{\rm either\ rival})/4>0\).
+Every category, including the pooled uninformative class,
+has positive probability.
+
+Compare the gene split to a given rival. On each word of \(k\)
+categories take the difference in the probabilities that the
+parsimony tie rule selects these splits. Interchanging their
+letters negates this difference. If the difference is positive,
+the gene split has a strictly higher count, say by \(j>0\),
+so the word has \((P/Q)^j\) times the weight of its image.
+Pairing words proves a positive expected difference, since
+the word consisting solely of the gene split gives strict gain.
+This uses independence only conditional on the genealogy.
+
+An early merger in a sister population forces the gene split
+to agree with the species split. It has positive probability
+\(1-e^{-2f}\). In its absence the whole genealogy is exchangeable,
+so each split wins with probability \(1/3\). Averaging the
+conditional differences on the early event and using symmetry of
+the rivals gives \(g_k(r)>1/3\). Each rival has positive probability.
+The conditional law is continuous in \(r\), and the endpoint
+laws in Proposition~\ref{prop:linked} are invariant under leaf
+permutations. Bounded convergence gives continuity and the two
+limits of \(g_k\).
+
+Hold all but one locus fixed in distribution. Given counts
+\(a,b,c\) from the other loci, let \(H(a,b,c)\) be the chance
+the first split wins, taking the first split to be correct.
+Write \(U,V,Z\) for the values of \(H\) obtained by adding
+a vote to the first, second or third count, respectively.
+The conditional success probability is
+\[
+ g_k(r)U+(1-g_k(r))(V+Z)/2.
+\]
+We have \(U\ge V,Z\), and \(U>V\) for \((n,n,0)\) and
+\((n,n+1,0)\). According to the parity of \(m-1\), one such
+configuration is possible, with positive probability by independence
+and full support. Thus success is strictly increasing in each
+locus's \(g_k\). The endpoint limits give the stated comparisons
+by changing the chosen loci in succession.
+\end{proof}
+
+\section{Matched rate experiments}
+
+We simulated the species split \(ab\mid cd\) with
+\(m=512\) independent loci and \(k=200\) linked sites per locus.
+For each \((\tau,f)\) in Table~\ref{tab:experiment} we generated
+1,600 replicate data sets. At \(f=0.04\) and \(0.08\) the
+probabilities of a discordant true gene tree are respectively
+\(0.615\) and \(0.568\), irrespective of mutation rate.
+For each replicate we sampled the genealogies once, using
+independent exponential clocks of rate one for the sister pairs
+up to the species root. Above the root we waited an exponential
+time of rate \(\binom{j}{2}\) at \(j\) lineages and merged a
+uniform random pair. For each locus and rate we sampled site
+counts by the conditional multinomial law of Theorem~\ref{thm:vote}.
+These counts suffice for the parsimony decision.
+
+The control uses \(r=0.002\) everywhere. Mixed designs retain
+the first half of the control loci and resample sites at a
+faster rate on the remaining genealogies. We chose the positions
+in advance. The full grid uses replacement rates
+\(0.05,0.25,1,4,16\) and includes homogeneous designs at each
+rate. We recorded the fraction of estimated genes disagreeing
+with their own gene splits and the loss of the inferred species
+split, averaging the latter over any final tie. A separate
+control uses true gene splits. We report differences from the
+conserved design and their Monte Carlo standard errors, the sample
+standard deviation of within-replicate differences divided by
+\(\sqrt{1600}\).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{cccrrrr}
+\(\tau\)&\(f\)&Replacement&Gene error&Species error&Change&Paired SE\\
+\hline
+0.2&0.04&None&0.6094&0.5916&0&0\\
+& &0.25&0.3765&0.2506&\(-0.3409\)&0.0135\\
+& &4&0.4216&0.2409&\(-0.3506\)&0.0135\\
+\hline
+0.2&0.08&None&0.6091&0.4888&0&0\\
+& &0.25&0.3762&0.0450&\(-0.4438\)&0.0126\\
+& &4&0.4297&0.0444&\(-0.4444\)&0.0126\\
+\hline
+2&0.04&None&0.6095&0.5691&0&0\\
+& &0.25&0.4645&0.3750&\(-0.1941\)&0.0143\\
+& &4&0.6377&0.6091&\(0.0400\)&0.0141\\
+\hline
+2&0.08&None&0.6088&0.5122&0&0\\
+& &0.25&0.4641&0.1731&\(-0.3391\)&0.0135\\
+& &4&0.6376&0.5956&\(0.0834\)&0.0144
+\end{tabular}
+\caption{Replacing half of the conserved loci at fixed site budget.
+Changes use unrounded species errors. The full rate grid and
+true-gene controls are in \texttt{checks/experiment.csv}.}
+\label{tab:experiment}
+\end{table}
+
+Moderately faster loci helped at both depths. At \(f=0.04\),
+replacement at rate \(4\) reduced species error by about
+35 percentage points for \(\tau=0.2\) but increased it by
+4 points for \(\tau=2\). In the latter setting, even the
+mixed design at \(0.25\) gave error \(0.3750\), well above
+the true-gene control's \(0.0288\).
+The study concerns a clocked, balanced quartet with complete
+sampling. Rate-dependent dropout, unequal population sizes,
+asymmetric species trees and empirical marker selection require
+separate analysis. The one-site optimum in (6) need not optimize
+the estimated-gene procedure.
+
+\paragraph{Verification scope.}
+The Lean library proves the moment identities from the stated
+formulas, finite testing inequalities, limiting exponent given
+the risk bounds, rate optimization, linked-law bounds, parsimony
+count comparison and voting inequalities. The coalescent integrals,
+the statistical interpretation of the finite laws, the tilted
+variance calculation, the averaging over genealogies and the
+simulation results are justified separately in the paper and
+executable checks.
+\begin{thebibliography}{9}
+\bibitem{molloy} E. K. Molloy and T. Warnow.
+To include or not to include: The impact of gene
+filtering on species tree estimation methods.
+\emph{Systematic Biology} 67, 285--303 (2018).
+\href{https://doi.org/10.1093/sysbio/syx077}{Published article}.
+\href{https://doi.org/10.1101/149120}{Author preprint}.
+\bibitem{huang} H. Huang and L. L. Knowles.
+Unforeseen consequences of excluding missing data from
+next-generation sequences: Simulation study of RAD sequences.
+\emph{Systematic Biology} 65, 357--365 (2016).
+\href{https://doi.org/10.1093/sysbio/syu046}{DOI}.
+\bibitem{townsend} J. P. Townsend. Profiling phylogenetic
+informativeness. \emph{Systematic Biology} 56, 222--231 (2007).
+\href{https://doi.org/10.1080/10635150701311362}{DOI}.
+\bibitem{klopf} S. Klopfstein, T. Massingham and N. Goldman.
+More on the best evolutionary rate for phylogenetic analysis.
+\emph{Systematic Biology} 66, 769--785 (2017).
+\href{https://doi.org/10.1093/sysbio/syx051}{DOI}.
+\bibitem{chifman} J. Chifman and L. Kubatko.
+Identifiability of the unrooted species tree topology under the
+coalescent model with time-reversible substitution processes,
+site-specific rate variation, and invariable sites.
+\emph{Journal of Theoretical Biology} 374, 35--47 (2015).
+\href{https://doi.org/10.1016/j.jtbi.2015.03.006}{DOI}.
+\bibitem{adr} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Identifying the rooted species tree from the distribution
+of unrooted gene trees under the coalescent.
+\emph{Journal of Mathematical Biology} 62, 833--862 (2011).
+\href{https://doi.org/10.1007/s00285-010-0355-7}{DOI}.
+\bibitem{chan} Y.-b. Chan, Q. Li and C. Scornavacca.
+The large-sample asymptotic behaviour of quartet-based summary
+methods for species tree inference.
+\emph{Journal of Mathematical Biology} 85, 22 (2022).
+\href{https://doi.org/10.1007/s00285-022-01786-4}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,22 @@
+module
+
+import QuartetExponent.Solution
+
+#print axioms QuartetExponent.squared_distribution_gap
+#print axioms QuartetExponent.uniform_mixture_kl_cap
+#print axioms QuartetExponent.corrected_distance_band
+#print axioms QuartetExponent.four_point_margin
+#print axioms QuartetExponent.endpoint_projection_bounds
+#print axioms QuartetExponent.endpoint_pair_cap
+#print axioms QuartetExponent.sample_lower_from_information
+#print axioms QuartetExponent.nearby_mismatch_gap_pos
+#print axioms QuartetExponent.deficit_exponential_bound
+#print axioms QuartetExponentChallenge.squared_distribution_gap
+#print axioms QuartetExponentChallenge.uniform_mixture_kl_cap
+#print axioms QuartetExponentChallenge.corrected_distance_band
+#print axioms QuartetExponentChallenge.four_point_margin
+#print axioms QuartetExponentChallenge.endpoint_projection_bounds
+#print axioms QuartetExponentChallenge.endpoint_pair_cap
+#print axioms QuartetExponentChallenge.sample_lower_from_information
+#print axioms QuartetExponentChallenge.nearby_mismatch_gap_pos
+#print axioms QuartetExponentChallenge.deficit_exponential_bound

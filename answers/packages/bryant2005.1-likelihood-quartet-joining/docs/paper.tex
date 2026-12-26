@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2em
+\title{Neighbor joining with quartet character likelihoods}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a neighbor-joining criterion that uses normalized character
+likelihoods on quartets. It scores each candidate cherry by the sum
+of its quartet supports, then averages quartet support tables through
+the merge. The same rule reproduces every ordinary neighbor-joining
+step when the input tables are affine transforms of the published
+quartet distance contrasts. With likelihood input the method is
+consistent, admits an explicit uniform error tolerance of \(2/n\)
+on the true quartet support, and runs in quartic time after quartets
+are fitted. We give a finite-sample guarantee and an exact
+likelihood-grid implementation for binary symmetric sequence data.
+\end{abstract}
+
+\section{From distance contrasts to character likelihood}
+Bryant \cite[Section 4, p.~14]{bryant} asks for a neighbor-joining
+(NJ) type method based on the full character likelihood. His
+uniqueness theorem applies to criteria linear in distances. The
+suggested alternative would need to use more information from the
+characters. We use the entire pattern distribution on each quartet
+to fit its three topologies. The objective uses the resulting
+quartet likelihoods during agglomeration.
+
+On a quartet \(ab|cd\) write \(\ell(ab|cd)\) for the maximized
+log likelihood under the chosen substitution model, computed on
+the four sequences. Use weights
+\begin{equation}\label{eq:softmax}
+ p(ab|cd)=\frac{\exp(\ell(ab|cd))}
+ {\exp(\ell(ab|cd))+\exp(\ell(ac|bd))+\exp(\ell(ad|bc))}.
+\end{equation}
+These are normalized likelihoods, with no Bayesian interpretation
+required. This normalization was already used for weighted quartets
+by Ranwez and Gascuel \cite[Methods]{rg}. Quartet maximum likelihood
+and quartet puzzling were developed by Strimmer and von Haeseler
+\cite{qp}. Zhou et al.\ \cite[Sections 2--4]{zhou} use the
+same initial pair-support sum, normalize cluster confidences
+and correct the supporting quartet weights after a merge.
+Xin, Ma and Zhang \cite[Section 3 and Theorem 1]{xmz}
+proved recovery from completely consistent weights for quartet
+joining and proposed likelihood weights in their conclusion.
+Their score averages over original representative tuples, with
+equal weight for each tuple and a pair-dependent denominator.
+Here each active quartet contributes equally to the pair score,
+and the representative distribution gives equal mass to the two
+children of each merge.
+Kreidl's quartet-NJ \cite[Theorem 5 and Section 4]{kreidl} provides
+a related success criterion and recursive updates for quartet
+\emph{gene-tree distributions} under a coalescent model. The
+arithmetic and robustness results below apply directly to weights
+from character patterns.
+
+At any stage let \(\mathcal C\) be the set of active clusters,
+initially the individual taxa. When \(m=|\mathcal C|\ge4\),
+define the score for a pair \(A,B\) by
+\[
+ S(A,B)=\sum_{\{C,D\}\subseteq\mathcal C\setminus\{A,B\}}p(AB|CD).
+\]
+Choose a maximizing pair as a cherry and replace \(A,B\) by a new
+cluster \(U\) whose children are \(A,B\).
+For each quartet involving \(U\) and three other clusters,
+average the two old triples after replacing \(U\) by \(A\) and
+\(B\), matching corresponding partitions. Unaffected quartets keep
+their weights. The process ends at three active clusters, which
+are the subtrees incident to the last internal vertex.
+At each stage a quartet weight is the expectation of the
+original score when one representative is drawn independently from
+each cluster. The representative of \(U\) first chooses either
+child with equal probability, then draws the child's representative.
+
+\section{Exact distance specialization}
+Let \(d\) be any symmetric dissimilarity matrix with zero diagonal.
+Use the quartet contrast
+of Mihaescu, Levy and Pachter \cite[Sect.~3]{mlp},
+\[
+ W_d(ab|cd)=\tfrac12(d_{ac}+d_{ad}+d_{bc}+d_{bd})-d_{ab}-d_{cd}.
+\]
+The three contrasts on a quartet sum to zero. Hence
+\(p(ab|cd)=1/3+sW_d(ab|cd)\) is a probability triple when a
+common \(s>0\) is small enough for nonnegativity on all quartets.
+
+\begin{theorem}[Agreement with NJ]\label{thm:nj}
+On these distance-contrast weights the algorithm has exactly the
+same maximizing pair set as ordinary NJ at every stage. With the
+same tie choices it returns the same unrooted topology.
+\end{theorem}
+\begin{proof}
+Write \(r_a=\sum_x d_{ax}\), \(D_*=\sum_{k<l}d_{kl}\), and
+\(Q_d(a,b)=(m-2)d_{ab}-r_a-r_b\).
+Summing the contrast over the remaining pairs gives
+\[
+ \sum_{\{c,d\}\subseteq\mathcal C\setminus\{a,b\}}W_d(ab|cd)
+    =-\frac{m-1}{2}Q_d(a,b)-D_*.
+\]
+For example each distance from \(a\) or \(b\) to a remaining cluster
+appears \(m-3\) times in the cross terms, and the sum of the
+distances between remaining clusters is
+\(D_*-(r_a+r_b-d_{ab})\). Substitution gives the identity.
+Maximizing \(S\) thus minimizes the ordinary \(Q_d\). This fixed-stage
+identity is the quartet view of NJ in \cite[Sect.~3]{mlp}.
+
+After joining \(a,b\), the new distance to \(x\) is
+\((d_{ax}+d_{bx}-d_{ab})/2\). The subtraction of \(d_{ab}/2\)
+from the distances of the new cluster cancels in every
+quartet contrast containing it: its cross weights sum to one
+and its within-pair weight is minus one. The average of the
+two old quartet contrasts is therefore the new contrast under
+NJ reduction. The affine probability transform commutes with
+that averaging. Induction proves agreement through the last stage.
+\end{proof}
+
+\section{Robustness of the likelihood assembly}
+\begin{lemma}[Cherry support gap]\label{lem:gap}
+On a binary unrooted tree with \(m\) active leaves,
+a cherry occurs as a side of all \(\binom{m-2}{2}\) quartets
+containing both leaves. A noncherry fails this test on at least
+\(m-3\) quartets.
+\end{lemma}
+\begin{proof}
+A cherry's pendant pair is separated from all other leaves by
+one edge. For a noncherry pair \(a,b\), the path between its
+leaves has at least two internal vertices. Removing the path
+leaves off-path components, one at each internal vertex, of
+sizes \(n_1,\ldots,n_k\), where \(n_i\ge1\), \(k\ge2\), and
+\(\sum_i n_i=m-2\). If \(c,d\) lie in different components,
+their attachments to the path are separated and the quartet
+does not display \(ab|cd\). If they lie in the same component,
+it does. At fixed total the number \(\sum_{i<j}n_i n_j\)
+is minimized by two parts of sizes 1 and \(m-3\):
+merging parts decreases the sum, and for two positive integers
+of total \(m-2\) their product is at least \(m-3\).
+\end{proof}
+
+\begin{theorem}[Uniform tolerance]\label{thm:robust}
+Suppose every initial quartet has weight at least \(1-\epsilon\)
+on its true split under a binary tree with \(n\ge4\) leaves.
+If \(\epsilon<2/n\), every selected pair is a true cherry
+in the current contracted tree and the output is the true topology.
+\end{theorem}
+\begin{proof}
+For a true current cherry, the score is at least
+\((1-\epsilon)\binom{m-2}{2}\). A noncherry has score at most
+\(\binom{m-2}{2}-(1-\epsilon)(m-3)\), since the probability
+of its split is at most \(\epsilon\) on every disagreeing quartet.
+The difference between these bounds is
+\((m-3)(1-m\epsilon/2)\), which is positive when \(\epsilon<2/m\).
+When a true cherry is contracted, a quartet using the new
+cluster and three others has the same true split under either
+choice of the replaced cherry member. Hence both old weights
+averaged in that entry are at least \(1-\epsilon\).
+All other weights stay unchanged. Iterate with \(m\le n\).
+\end{proof}
+
+There are \(\binom n4\) quartet fits. To maintain the scores after
+a merge on \(m\) clusters, remove the contributions of every
+quartet containing either joined child and insert the new
+quartets containing their parent. Each quartet contributes to
+at most six pair scores, one update for each side of a split.
+The affected quartets number \(O(m^3)\), and taking a maximum
+over all pairs costs \(O(m^2)\). Thus the assembly time and
+storage are \(O(n^4)\). No new likelihood optimization is needed
+after agglomeration begins.
+
+\section{A finite-sample guarantee under the binary symmetric model}
+The following argument gives a likelihood gap and a checkable
+fitting tolerance. For each binary symmetric quartet let the
+five edge fidelities lie in \([0,b]\) for a common \(b<1\).
+Fix the true induced topology \(12|34\) with positive pendant
+fidelities \(f_1,\ldots,f_4\) and internal fidelity \(t<1\).
+These constraints are understood to cover the induced quartets,
+including products along suppressed paths. For sign-valued states,
+write \(c_{ij}=\mathbb E(X_iX_j)\). The correlation is the
+product of fidelities along the path. Let
+\[
+ \delta=\min_{\text{true induced quartets}}f_1f_2f_3f_4(1-t^2)>0,
+ \qquad \lambda=\left(\frac{1-b}{2}\right)^4,
+ \qquad B=|\log\lambda|.
+\]
+
+\begin{proposition}[Likelihood separation and sample bound]\label{prop:sample}
+Suppose all \(n\) leaves are observed at each of \(L\) independent
+sites from the stated model. Fit each topology on each quartet
+to within \(\delta^2/128\) in average log likelihood over the
+compact parameter cube. With probability at least
+\[
+ 1-32\binom n4 \exp\!\left(-2L\left(\frac{\delta^2}{2048B}\right)^2\right),
+\]
+each available true split receives weight at least
+\(1-2\exp(-L\delta^2/128)\) in \eqref{eq:softmax}.
+When this error is below \(2/n\), the fitted topology is the true
+tree. A rational grid fine enough on the parameter cube supplies
+the stated optimization tolerance.
+\end{proposition}
+\begin{proof}
+On \(12|34\), \(c_{12}c_{34}-c_{14}c_{23}
+=f_1f_2f_3f_4(1-t^2)\). On \(13|24\), that contrast vanishes.
+For the other wrong split use \(c_{12}c_{34}-c_{13}c_{24}\).
+The product-difference bound for four entries each of magnitude
+at most one is four times their maximum error. Therefore a
+wrong topology must differ in at least one correlation by
+\(\delta/4\), and its pattern law is at least that far away
+in \(\ell_1\). Pinsker's inequality gives a population
+log-likelihood gap of at least \(\delta^2/32\).
+
+Every quartet pattern has probability at least \(\lambda\),
+by conditioning on the interior states and multiplying the
+four positive pendant probabilities. Thus absolute average
+log-likelihood error between empirical and population
+at any parameter is bounded by \(16B\) times the maximum cell
+frequency error. On the event where every cell in every quartet
+has error at most \(\delta^2/(2048B)\), twice this bound is
+\(\delta^2/64\). Consequently, before fitting error each wrong
+topology is at least \(\delta^2/64\) below the true one in
+average log likelihood. A true-topology fit within
+\(\delta^2/128\) leaves the stated separation. Hoeffding's
+inequality for the indicators of the 16 patterns and a union
+bound over quartets prove the probability. Equation
+\eqref{eq:softmax} bounds the total rival weight by twice the
+exponential of minus their smallest log-likelihood gap.
+
+For the grid claim, couple the independent edge-flip indicators
+before and after rounding each fidelity by at most \(h\),
+keeping the root state fixed. Each pair of indicators differs
+with probability at most \(h/2\), so each pattern probability
+changes by at most \(5h/2\). Since probabilities stay at least
+\(\lambda\), the log probabilities change by at most
+\(5h/(2\lambda)\). Taking this below \(\delta^2/128\)
+certifies the optimization tolerance. At rational grid points the
+likelihood comparison itself uses exact products of rational
+pattern probabilities raised to integer counts.
+\end{proof}
+
+The bound does not assume independent quartet estimates.
+Other quartet likelihood models can be used with the assembly
+guarantee whenever their weights satisfy Theorem~\ref{thm:robust}.
+The present fitting example is an unrooted topology estimator.
+Branch-length estimation is separate.
+
+\begin{thebibliography}{9}
+\bibitem{bryant} D. Bryant. On the uniqueness of the selection criterion in
+neighbor-joining. \emph{Journal of Classification}
+22 (2005), 3--15. \href{https://doi.org/10.1007/s00357-005-0003-x}{doi:10.1007/s00357-005-0003-x}.
+\bibitem{mlp} R. Mihaescu, D. Levy and L. Pachter.
+Why neighbor-joining works. \emph{Algorithmica} 54 (2009), 1--24.
+\href{https://arxiv.org/abs/cs/0602041}{arXiv:cs/0602041}.
+\bibitem{rg} V. Ranwez and O. Gascuel. Quartet-based phylogenetic
+inference: improvements and limits. \emph{Mol. Biol. Evol.}
+18 (2001), 1103--1116.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a003881}{doi:10.1093/oxfordjournals.molbev.a003881}.
+\bibitem{qp} K. Strimmer and A. von Haeseler. Quartet puzzling:
+a quartet maximum-likelihood method for reconstructing tree topologies.
+\emph{Mol. Biol. Evol.} 13 (1996), 964--969.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025664}{DOI}.
+\bibitem{zhou} B. B. Zhou, M. Tarawneh, C. Wang, A. Y. Zomaya and
+R. P. Brent. A novel quartet-based method for phylogenetic inference.
+\emph{IEEE BIBE} (2005), 32--39.
+\href{https://doi.org/10.1109/BIBE.2005.7}{doi:10.1109/BIBE.2005.7}.
+\bibitem{xmz} L. Xin, B. Ma and K. Zhang. A new quartet approach
+for reconstructing phylogenetic trees: quartet joining method.
+\emph{Computing and Combinatorics}. LNCS 4598 (2007), 40--50.
+\href{https://doi.org/10.1007/978-3-540-73545-8_7}{doi:10.1007/978-3-540-73545-8\_7}.
+\bibitem{kreidl} M. Kreidl. Estimating species trees from quartet
+gene tree distributions under the coalescent model.
+\href{https://arxiv.org/abs/1108.1628}{arXiv:1108.1628}, 2011.
+\end{thebibliography}
+\end{document}

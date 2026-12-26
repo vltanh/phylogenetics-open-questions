@@ -33,11 +33,11 @@ def main():
     metadata = yaml.safe_load((ROOT / "lean/palomar/TropicalLineSearch/formalization.yaml").read_text())
     schema = json.loads((ROOT / "checks/formalization.schema.json").read_text())
     jsonschema.validate(metadata, schema)
-    assert len(metadata["alignment"]["statements"]) == len(targets)
-    assert "uncompiled" in metadata["review"]["notes"]
+    entries = metadata["alignment"]["statements"]
+    assert sorted(entry["lean"] for entry in entries) == sorted(comparator["theorem_names"])
+    assert all(entry["status"] == "verified" for entry in entries)
     print({"matching_targets": len(targets), "independent_definitions": True,
-           "source_holes_outside_challenge": 0, "metadata_schema": "v0.4",
-           "lean_compiled": False})
+           "source_holes_outside_challenge": 0, "metadata_schema": "v0.4"})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,500 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Pairwise homology counts and certified quartet margins for alignment evaluation}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On the same sample of independent sites, two alignments can agree
+on the true-positive, false-positive and false-negative homology
+counts of every taxon pair and have identical total-column scores.
+Even with arbitrarily high recall, their distance estimates can
+converge to the true tree metric and to a second metric with
+no internal split in common. We construct such examples under
+the uniform equal-input model, including Jukes--Cantor mutation.
+For evaluation against a reference, we give a lower confidence
+bound on the number of correct splits of any reported tree.
+A strict quartet comparison against one rival can supply a
+witness. The required witnesses may vary with the cuts of the
+proposed split. The guarantee is simultaneous over data-dependent
+alignments and tree estimates.
+\end{abstract}
+
+\section{The evaluation problem}
+Warnow~\cite[\S6.5.1, p.~125]{warnow} points out that standard
+sum-of-pairs (SP) and total-column (TC) scores do not reliably
+predict tree accuracy. Nelesen et al.~\cite[\S4, p.~35]{nelesen}
+ask for alternatives following comparisons of guide trees,
+progressive alignments and RAxML tree estimates. Related studies
+examine alignment bias~\cite{simmons,uncertainty}, confidence
+under guide-tree perturbation~\cite{guidance} and distances
+between alignments~\cite{metalign}. Deterministic examples
+separate SP and TC scores from both parsimony and likelihood
+outcomes~\cite{prior}. Here we analyze input sampled under a
+substitution model and show what can be certified about the
+splits of a downstream tree. This analysis does not estimate
+how often reversals occur in the guide-tree experiments.
+
+For distinct taxa $i,j$, let $M_{ij}(A)$ be the set of
+residue-index pairs placed together in alignment $A$.
+Rows preserve every residue in order. A gap contributes no
+residue. Relative to a reference $H$, the true positives are the
+intersection of the corresponding matchings. False negatives
+are the reference-only pairs and false positives the estimate-only
+pairs. SP recall is the pooled fraction of reference pairs
+recovered, SP-FN its complement and SP-FP the pooled fraction
+of estimated pairs absent from the reference. TC recall is
+the fraction of full reference columns reproduced exactly.
+Column identities use row labels and original residue indices.
+
+\section{The same homology counts with opposite tree accuracy}
+
+On a positive-length unrooted binary tree use the uniform
+$q$-state equal-input model, $q\ge2$, with uniform root and
+transition probabilities
+\[
+ K_\theta(x,y)=\theta\mathbf 1[x=y]+(1-\theta)/q,\qquad 0<\theta<1.
+\]
+This includes the binary symmetric model and four-state
+Jukes--Cantor mutation. Take edge length $-\log\theta$ and
+score a pair by $g(x,x)=1$ and $g(x,y)=-1/(q-1)$ for $x\ne y$.
+The mean score over a nonempty matching is
+$\widehat c_{ij}=1-q\widehat p_{ij}/(q-1)$ for its mismatch
+fraction $\widehat p_{ij}$. We use pairwise deletion of gaps and
+distance $-\log\widehat c_{ij}$ whenever the score is positive.
+
+For a true homologous comparison the expected score $c_{ij}$
+is the product of edge correlations on the path from $i$ to $j$.
+To see this, root the tree at an internal vertex, label states
+modulo $q$ and give each edge an independent increment with law
+$K_\theta(0,\cdot)$. The root label and increments are in bijection
+with all vertex labelings by summing along root paths. Their
+product law is normalized, and summing over internal labels gives
+the site law at the leaves. Translating both arguments leaves
+$g$ unchanged. Adding an independent increment to just one
+argument multiplies its conditional expected score by $\theta$,
+since averaging over a uniform state gives zero. Applying this
+identity to successive increments gives the path product and
+the additive distance $-\log c_{ij}$.
+
+Let $z$ be a focal taxon. Divide the input into disjoint blocks of
+two sites. For distinct fixed states $A,B$, consider a block in
+which $z$ has residues $(A,B)$ and every other row $i$ repeats
+a state $\sigma_i\in\{A,B\}$. Its type is the vector $\sigma$.
+A shift keeps the nonfocal rows together and replaces the block by
+\[
+ \begin{array}{c|cc|ccc}
+    &\multicolumn{2}{c|}{\text{reference}}&
+     \multicolumn{3}{c}{\text{shifted}}\\
+ z & A & B & - & A & B\\
+ i\ne z & \sigma_i & \sigma_i & \sigma_i & \sigma_i & -
+ \end{array}
+\]
+where a dash denotes a gap.
+
+\begin{lemma}\label{lem:block}
+Shifts preserve all original strings. Each shifted block loses
+two reference pairs and gains one nonreference pair for every
+focal comparison. Its change to the focal score sum against
+taxon $i$ is
+\[
+ v_i(\sigma)=
+ \begin{cases}
+  1/(q-1),&\sigma_i=A,\\
+  -1,&\sigma_i=B.
+ \end{cases}
+\]
+Every nonfocal comparison is unchanged, and neither reference
+column of the shifted block is recovered.
+\end{lemma}
+\begin{proof}
+Removing gaps from each displayed row recovers its original
+residues in order. The new comparison places the first focal
+residue against the second nonfocal residue. The change in the
+sum is $g(A,\sigma_i)-[g(A,\sigma_i)+g(B,\sigma_i)]=-g(B,\sigma_i)$.
+The residue indices in distinct blocks are disjoint, so the
+counts and score changes add over any selection of blocks.
+\end{proof}
+
+\begin{theorem}\label{thm:failure}
+For every $n\ge4$, $q\ge2$ and $\alpha>0$ there are fixed binary
+model trees $T,T'$ of positive edge lengths on the same $n$
+taxa, with no internal split in common. There are deterministic,
+order-preserving procedures acting on the same growing sample of
+i.i.d.\ gapless sites on $T$ for which the following hold almost
+surely as the even sample length $L$ increases.
+\begin{enumerate}
+\item Eventually the estimates have identical true-positive,
+false-positive and false-negative counts for \emph{each}
+taxon pair and equal TC scores. Both SP and TC recall exceed
+$1-\alpha$.
+\item Their corrected distances converge respectively to the
+metrics of $T$ and $T'$. Four-point followed by exact assembly
+of the compatible quartets, or neighbor joining, eventually
+recovers $T$ from the first and $T'$ from the second.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Use a caterpillar with internal vertices $0,\ldots,n-3$ in
+path order. Every spine edge has correlation $1/2$.
+Attach $z$ to vertex 0 by an edge of correlation $\lambda$.
+Attach leaf $i$ for $1\le i<n$ to vertex $\min(i-1,n-3)$
+with pendant correlation $1/2$, except that leaf $n-1$ has
+pendant correlation $1/4$. This defines $T$. For $T'$ reverse
+the nonfocal labels by $i\mapsto n-i$. Every internal split
+of $T$ places leaf 1 with $z$, and every internal split
+of $T'$ separates them. For nonfocal $i<j$ the path
+product is $2^{-(2+j-i)}$ on both trees. The longer pendant
+at the far end compensates for its sharing an attachment vertex.
+Every focal correlation belongs to $(0,\lambda]$.
+
+For $0<\lambda\le1/2$ every transition probability is at least
+$1/(2q)$. Taking any one extension of a leaf pattern to the
+internal vertices gives the uniform lower bound
+\[
+ b=\frac1q\left(\frac1{2q}\right)^{2n-2}
+\]
+on its probability, using the number of vertices as a
+conservative exponent. Each prescribed block has probability
+at least $b^2$. Fix
+\[
+ 0<\nu<\min(\alpha,1,b^2),\qquad
+ \mu=\nu/2,\qquad \lambda=\nu/(4q).
+\]
+With $L=2m$, the desired number of shifts is
+$r=\lfloor m\nu\rfloor=\lfloor L\mu\rfloor$.
+
+Let $c$ be the vector of focal correlations on $T$ and $c^*$
+the corresponding vector for either $T$ or $T'$. To produce
+$c^*$ we need a limiting change per original site of
+$w=(1-\mu)c^*-c$. Every coordinate of $w$ lies between
+$-\lambda$ and $\lambda$, so $w/\mu$ lies in
+$[-1,1/(q-1)]^{n-1}$. It is a convex combination of the
+$v(\sigma)$ of Lemma~\ref{lem:block}. Explicitly, take the
+type probabilities $t_\sigma$ given by independent coordinates
+with
+\[
+  \Pr(\sigma_i=A)=\frac{w_i/\mu+1}{1+1/(q-1)} .
+\]
+
+Give type $\sigma$ a quota $\lfloor m\nu t_\sigma\rfloor$
+and give the entire rounding remainder up to $r$ to one fixed
+type. The remainder is nonnegative and bounded by the number of
+types. The quota divided by $m$ tends to $\nu t_\sigma$.
+Scan in order and shift occurrences of each type up to its quota.
+If too few occur, shift all of that type. Distinct types cannot
+compete for a block. The strong law applied to the disjoint
+blocks gives almost sure convergence of every empirical pattern-pair
+frequency to its product probability. Each required type has
+limiting frequency at least $b^2>\nu$, so all quotas are
+eventually met for both choices of $c^*$.
+
+By the site strong law, the original focal score sums divided
+by $L$ converge to $c$. The shifts change these normalized sums
+by a vector tending to $\mu\sum_\sigma t_\sigma v(\sigma)=w$.
+The new denominator is $L-r$, hence the focal means converge to
+$(c+w)/(1-\mu)=c^*$. The other means converge to their common
+path products. Every limiting correlation is positive, so the
+corrected distances eventually exist and converge. The true
+four-point gaps are positive on either limiting tree, and there
+are finitely many quartets. For neighbor joining the sup norm
+error eventually falls below half the minimum edge length on the
+respective tree~\cite[Theorem 4]{atteson}.
+
+Once the quotas are met, each procedure shifts exactly $r$ blocks.
+Each focal pair retains $L-2r$ homologs and has $L-r$ estimated
+pairs. All other pairs retain $L$ homologs. Thus SP-FN is
+$4r/(nL)$, SP-FP is $r/(nL/2-r)$ and TC recall is $1-2r/L$.
+Since $2r/L\le\nu<\alpha$, both recall bounds follow.
+\end{proof}
+
+The construction uses an adversarial choice of blocks based on
+observed states, with fixed model parameters built into each
+procedure. A small score discrepancy need not imply a stable
+tree even when all pendants are moderate.
+
+\begin{proposition}\label{prop:short}
+For a quartet and any fixed equal pendant correlation $s\in(0,1)$,
+a sufficiently short positive internal edge permits the same
+homology counts with opposite four-point decisions.
+\end{proposition}
+\begin{proof}
+Use the true split $za\mid bc$ with internal correlation $u<1$.
+Choose
+\[
+  0<\mu<\min\left\{\frac{s^2}2,\frac{(1-s^2)(q-1)}q,
+      \frac12\left(\frac{1-s}{q}\right)^8\right\},
+  \qquad 1-\frac{\mu}{4s^2}\le u<1.
+\]
+Conditional on the internal states, each prescribed leaf state
+has probability at least $(1-s)/q$. Thus each prescribed block
+has probability above $2\mu$, uniformly in $u$, and the
+disjoint-block strong law permits $\lfloor\mu L\rfloor$ shifts
+of either desired type eventually.
+
+Four-point on corrected distances maximizes the product of
+the two correlations. The original products for $za\mid bc$
+and $zb\mid ac$ are $s^4$ and $s^4u^2$. Shift the type giving
+$v_b=1/(q-1)$ and $v_a=v_c=-1$. The difference of the second
+product from the first in the limiting estimated data, multiplied
+by $1-\mu$, is
+\[
+ s^4(u^2-1)+\mu s^2(1+u/(q-1)).
+\]
+It exceeds zero because $s^2u\ge s^2-\mu/4>0$. The loss in the
+first term is at most $\mu s^2/2$, strictly less than the gain.
+The second product strictly exceeds the third since $v_b>v_c$.
+The bounds on $\mu$ imply $s^2u-\mu>0$ and
+$s^2+\mu/(q-1)<1-\mu$, so the limiting correlations are in
+$(0,1)$. Shifting instead the type giving $v_a=1/(q-1)$ and
+$v_b=v_c=-1$ increases the product for the true pairing and
+decreases both competing numerators. The shifts have identical
+homology counts. Taking $\mu$ smaller makes the recall arbitrarily
+high.
+\end{proof}
+
+\section{A certificate using pair projections and quartet margins}
+
+Let $H$ be a true homology reference and $A$ any estimate
+on the same input strings. Let $\widehat p^H_{ij}$ and
+$\widehat p^A_{ij}$ be the mismatch fractions among the
+residue pairs of the respective matchings.
+
+\begin{lemma}\label{lem:projection}
+For nonempty matchings the total variation distance between
+their uniform laws on the common residue-pair space is
+\[
+ a_{ij}=1-\frac{|M_{ij}(A)\cap M_{ij}(H)|}
+                  {\max\{|M_{ij}(A)|,|M_{ij}(H)|\}} .
+\]
+Consequently $|\widehat p^A_{ij}-\widehat p^H_{ij}|\le a_{ij}$
+even when the estimate depends on the observed symbols.
+\end{lemma}
+\begin{proof}
+At a common pair, the lesser of the probability masses is
+the reciprocal of the larger matching size. Elsewhere it is
+zero. Summing this overlap and subtracting from one proves
+the formula. The event of belonging to the larger matching
+but not the smaller attains the bound, with ties in size
+resolved arbitrarily. This is sharp over Boolean tests on
+residue pairs. A specific mismatch test may give a smaller
+difference.
+\end{proof}
+
+Take a binary model tree on $n\ge4$ taxa as in Section 2 and write
+$p^*_{ij}=(q-1)(1-c_{ij})/q$. Assume that conditional on the
+reference gap mask, the retained comparisons of each pair are
+independent with common mismatch mean $p^*_{ij}$. This includes
+a gapless i.i.d.\ sample. No independence between taxon pairs is
+required. Let $L_{ij}=|M_{ij}(H)|$, $N=\binom n2$ and
+$0<\delta<1$. For $L_{ij}>0$ put
+\[
+ t_{ij}=\sqrt{\frac{\log(2N/\delta)}{2L_{ij}}}.
+\]
+The following mismatch intervals are intersected with
+$[0,(q-1)/q]$.
+\[
+ \begin{aligned}
+ I^H_{ij} &= [\widehat p^H_{ij}-t_{ij},\
+              \widehat p^H_{ij}+t_{ij}],\\
+ I^A_{ij} &= [\widehat p^A_{ij}-a_{ij}-t_{ij},\
+              \widehat p^A_{ij}+a_{ij}+t_{ij}].
+ \end{aligned}
+\]
+The direct reference interval lies inside the transferred
+interval whenever both exist, by Lemma~\ref{lem:projection}.
+Thus a benchmark with reference mismatches can use the direct
+interval. Its certification depends on the tree being evaluated,
+even when the tree came from a different alignment. The
+transferred interval only requires the estimate's mismatch rate,
+the reference sample size and an upper bound on pair disagreement.
+A separate simultaneous bound on disagreement with failure
+probability $\delta_A$ costs at most another $\delta_A$ by a
+union bound.
+
+Map the mismatch interval to a correlation interval
+$[\ell_{ij},u_{ij}]$ by the decreasing affine map
+$p\mapsto 1-qp/(q-1)$. For an empty interval or an unavailable
+required comparison use $[0,1]$. For distinct $a,b,c,d$,
+certify $ab\mid cd$ when
+\begin{equation}\label{eq:cert}
+ \ell_{ab}\ell_{cd} >
+ \min\{u_{ac}u_{bd},u_{ad}u_{bc}\}.
+\end{equation}
+In distances, writing $D^-_{ij}=-\log u_{ij}$ and
+$D^+_{ij}=-\log\ell_{ij}$ with $-\log0=+\infty$, this reads
+\[
+ D^+_{ab}+D^+_{cd}<
+ \max\{D^-_{ac}+D^-_{bd},D^-_{ad}+D^-_{bc}\}.
+\]
+The strict comparison against both cross pairings is sufficient.
+One strict comparison already forces the model quartet.
+
+\begin{theorem}\label{thm:predict}
+With probability at least $1-\delta$, every quartet certified
+by \eqref{eq:cert} agrees with the true tree simultaneously over
+all estimates on the given input. On the same event the following
+test certifies only true nontrivial splits $S\mid R$.
+
+For every pair of nonempty proper subsets $U\subset S$ and $V\subset R$,
+require a certified $ab\mid cd$ with
+\[
+   a\in U,\quad b\in S\setminus U,\quad
+   c\in V,\quad d\in R\setminus V .
+\]
+In particular it suffices to have spanning trees on $S$ and $R$
+such that all pairs of their edges give certified quartets.
+If $C$ distinct splits of a reported tree pass, its normalized
+false-negative rate is at most $1-C/(n-3)$.
+\end{theorem}
+\begin{proof}
+The site law and pair-score identity used in
+Theorem~\ref{thm:failure} give the stated mismatch means.
+Conditional Hoeffding bounds
+$\Pr(|\widehat p^H_{ij}-p^*_{ij}|>t_{ij})$ by $\delta/N$
+for each comparable pair. A union bound and averaging over
+the mask give the simultaneous reference event. On that event
+Lemma~\ref{lem:projection} implies containment for every
+estimated matching, so no multiplicity penalty for comparing
+alignments is needed.
+
+If the true pairing were not $ab\mid cd$, its within-pair
+distance sum would be at least each rival's sum. Indeed,
+on every edge failing to separate $\{a,b\}$ from $\{c,d\}$,
+the sum of separation indicators for the target is at least
+that for either rival. Multiplying by positive lengths and
+summing proves the assertion. Thus a single strict comparison
+in \eqref{eq:cert} forces a separating edge.
+
+Suppose no edge realizes $S\mid R$. Root the true tree at an
+internal vertex. Choose a deepest vertex $v$ with descendants
+from both sides. Its children each contain leaves from just one
+side. Choose one child of each color and let $U,V$ be their
+respective leaf sets. Both are nonempty and proper, since
+otherwise a child edge would realize the split. For any crossing
+pair $a,b$ as above, every descendant set containing $a,b$
+must contain all descendants of $v$. The same is true for
+$c,d$. Neither orientation of an edge can therefore separate
+the two pairs, contradicting the cut condition.
+
+A spanning tree crosses every nontrivial cut of its vertex set,
+which proves the special case. Finally the binary true tree has
+$n-3$ internal splits. At least $C$ occur in the reported tree.
+\end{proof}
+
+\paragraph{A strict gain from varying witnesses.}
+Take $S=\{a_1,a_2,a_3\}$ and $R=\{b_1,b_2,b_3\}$.
+Give every within-side pair lower correlation bound $1/2$
+and every matched pair $a_i,b_i$ upper bound $2/5$. Use
+$[0,1]$ for all remaining pairs and unrestricted opposite
+endpoints. These bounds admit a binary tree. For example, give
+the central edge correlation $2/5$ and all other edges correlation
+$9/10$. Every within-side path has at most three edges.
+A quartet $a_i a_j\mid b_k b_l$ passes exactly when the two
+index pairs agree, since $(2/5)^2<1/4<2/5$. Each cut crosses
+two index pairs, so any two cuts share a crossing pair.
+The split passes, yet no Cartesian product of spanning trees
+works.
+
+\paragraph{Implementation.}
+The diagnostic uses exact rational correlation products. To
+round the sampling radius conservatively, write $2N/\delta=2^k x$
+with $1\le x<2$. For $y=x,2$ use $z=(y-1)/(y+1)$ and
+\[
+ \log y\le
+ 2\sum_{j=0}^{15}\frac{z^{2j+1}}{2j+1}
+ +\frac{2z^{33}}{33(1-z^2)} .
+\]
+The bound follows by summing the tail of the power series for
+$2\operatorname{arctanh}z$ with every remaining denominator
+replaced by 33. Use the bound for $k\log 2+\log x$ and round the
+resulting radius upward to a multiple of $1/(2^{64}L_{ij})$
+by integer square root.
+
+For a quick test use stars centered at the first label of each
+side. A broader polynomial test retains an edge $ab$ on $S$
+if its certified partners form a connected graph on $R$.
+Connectivity of the retained graph on $S$ suffices, as does
+the test with the roles reversed. For the full criterion,
+enumerate cuts of the smaller side up to complement. For each cut,
+form the graph of all partner edges on the other side certified
+by some crossing edge. Requiring this graph to be connected is
+equivalent to requiring witnesses for every opposing cut.
+The enumeration can take exponential time.
+
+\paragraph{Repeated evaluation.}
+For predetermined looks $r=1,2,\ldots$ use failure budgets
+$\delta_r=\delta/[r(r+1)]$. Their sum is $\delta$, so a union
+bound gives simultaneous coverage over all looks, irrespective
+of dependence between looks. For a growing gapless i.i.d.\
+reference take one look per length $r$. Direct intervals then
+shrink almost surely to the true correlations, by the strong
+law and $t_{ij}=O(\sqrt{\log r/r})$. The rational upper bounds
+have the same order. By summability, almost surely only finitely
+many reference events fail. This last point matters for
+one-rival tests because on a tree the two incorrect quartet
+products tie.
+
+For fixed $n$ and positive edge lengths, all true quartets
+therefore pass eventually, by their strict product margins,
+and every false quartet fails eventually by containment.
+Every true split then passes even the star test, and every
+false split fails. Hence for any reported binary trees, even
+ones changing with length, $1-C/(n-3)$ eventually equals their
+actual normalized false-negative rate almost surely. The same
+argument works for transferred intervals along any sequence
+of alignments with all pair errors tending to zero almost surely.
+
+\paragraph{Scope.}
+At a fixed sample size a larger certified count gives a stronger
+bound, without necessarily ordering the realized errors. The
+certificate evaluates an alignment together with a proposed
+tree. It does not identify which alignment program caused a
+given error. Testing predictive performance on the original
+guide-tree experiments, calibrating pair-error bounds without a
+reference and allowing substitution-dependent masking are open.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{warnow} T. Warnow. Large-scale multiple sequence alignment
+and phylogeny estimation. In \emph{Models and Algorithms for Genome
+Evolution}, pp.~85--146. Springer, 2013.
+\href{https://doi.org/10.1007/978-1-4471-5298-9_6}{doi:10.1007/978-1-4471-5298-9\_6}.
+\bibitem{nelesen} S. Nelesen, K. Liu, D. Zhao, C.~R. Linder,
+and T. Warnow. The effect of the guide tree on multiple sequence
+alignments and subsequent phylogenetic analyses.
+\emph{Pac. Symp. Biocomput.} 13:25--36, 2008.
+\href{https://psb.stanford.edu/psb-online/proceedings/psb08/nelesen.pdf}{Full text}.
+\bibitem{simmons} M.~P. Simmons et al.
+The deterministic effects of alignment bias in phylogenetic inference.
+\emph{Cladistics} 27:402--416, 2011.
+\href{https://doi.org/10.1111/j.1096-0031.2010.00333.x}{doi:10.1111/j.1096-0031.2010.00333.x}.
+\bibitem{uncertainty} A.~S. Md Mukarram Hossain, B.~P. Blackburne, A. Shah, and S. Whelan.
+Evidence of statistical inconsistency of phylogenetic methods in the
+presence of multiple sequence alignment uncertainty.
+\emph{Genome Biol. Evol.} 7:2102--2116, 2015.
+\href{https://doi.org/10.1093/gbe/evv127}{Publisher record}.
+\bibitem{guidance} O. Penn et al. An alignment confidence score
+capturing robustness to guide tree uncertainty.
+\emph{Mol. Biol. Evol.} 27:1759--1767, 2010.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2908709/}{Full text}.
+\bibitem{metalign} B.~P. Blackburne and S. Whelan.
+Measuring the distance between multiple sequence alignments.
+\emph{Bioinformatics} 28:495--502, 2012.
+\href{https://doi.org/10.1093/bioinformatics/btr701}{doi:10.1093/bioinformatics/btr701}.
+\bibitem{prior} Formal Phylogenetics project.
+Alignment scores can vary independently of the inferred tree.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/warnow2017.6-alignment-score-topology}{Catalogue manuscript}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining
+methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25:251--278, 1999.
+\href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\end{thebibliography}
+\end{document}
