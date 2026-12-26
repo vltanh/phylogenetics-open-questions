@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact obstructions to a profile-to-marginal support comparison in a CFN family"
+  description: >-
+    Partial result for britton2007.3. A positive 50-site CFN quartet alignment with
+    fixed equal pendant fidelities, equal topology priors and the same uniform
+    internal-fidelity prior has the same unique best topology under profile and
+    integrated likelihood, but its posterior support is smaller. An exact
+    Bernstein certificate extends this reversal over squared pendant fidelities
+    q in [3/17,1). At the rational witness, any surrogate preserving the relevant
+    peaks and integrated masses within 2.5 percent must retain the reverse order.
+    The original general Gaussian-coordinate and asymptotic questions remain open.
+  authors:
+    - "AI-assisted research contribution for the Formal Phylogenetics catalogue"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62F15"]
+
+sources:
+  - title: "Exact obstructions to a profile-to-marginal support comparison in a CFN family"
+    authors: ["AI-assisted research contribution"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: >-
+      Accompanying draft paper. All numbered claims have corresponding proof
+      scripts, including actual CFN ancestral-state sums, true interval integrals,
+      peak bounds, the continuum certificate and the surrogate obstruction.
+  - title: "Bayesian support is larger than bootstrap support in phylogenetic inference: a mathematical argument"
+    authors: ["Tom Britton", "B. Svennblad", "Per Erixon", "Bengt Oxelman"]
+    id: "doi:10.1093/imammb/dqm008"
+    type: article
+    location: "https://staff.math.su.se/tom.britton/papers/dqm008v1.pdf"
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Section 5.1 contains the Gaussian-coordinate assumption. Tables 1-2 already
+      show numerical finite reversals, which this paper explicitly credits.
+  - title: "Fundamental Differences Between the Methods of Maximum Likelihood and Maximum Posterior Probability in Phylogenetics"
+    authors: ["B. Svennblad", "Per Erixon", "Bengt Oxelman", "Tom Britton"]
+    id: "doi:10.1080/10635150500481648"
+    type: article
+    location: "https://staff.math.su.se/tom.britton/papers/s9.pdf"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Earlier likelihood-versus-posterior examples include tied profiles and different topology decisions."
+  - title: "Effects of Branch Length Uncertainty on Bayesian Posterior Probabilities for Phylogenetic Hypotheses"
+    authors: ["Bryan Kolaczkowski", "Joseph W. Thornton"]
+    id: "doi:10.1093/molbev/msm141"
+    type: article
+    location: "Molecular Biology and Evolution 24 (2007), 2108-2118"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Prior numerical analysis of increases and decreases in support caused by branch-length integration."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Partial mathematical result; manually audited, uncompiled Lean proof draft.
+    All numbered paper claims have proof scripts. The library and Solution have
+    zero source placeholders; deliberate Challenge holes are excluded. The
+    original general Gaussian approximation, unknown pendant-length model,
+    typical-data asymptotics and direct bootstrap comparison are not solved.
+    Lean, the kernel axiom audit and Palomar comparator have not been run.
+    No computed axiom-dependency claim is made; the comparator permits only the
+    standard propext, Quot.sound and Classical.choice axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "GaussianSupportChallenge.support_reversal"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "GaussianSupportChallenge.continuum_support_reversal"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "GaussianSupportChallenge.no_close_B_surrogate"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT (GPT-6 Astra Pro)"]
+      framework: "OpenAI multi-agent workspace"
+      tool_setup: >-
+        Parallel research agents screened repository attempts and primary
+        literature, derived the exact CFN witness and family, wrote the paper and
+        Lean draft, and independently reviewed source-level alignment. Separate
+        rational Python computations checked the probabilities, maxima,
+        integrals, support fractions, Bernstein certificate and approximation
+        inequality. No Lean compilation was requested or performed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "API agents and local Python execution"
+      prompting_notes: >-
+        Select untouched long-standing theoretical questions from the catalogue,
+        prioritize useful results, strengthen them in the original direction,
+        and package one question per PR with a paper, reviewed Lean draft and
+        Palomar material. Clearly mark partial answers.
+  notes: >-
+    All mathematical text and proof scripts are AI-assisted drafts. Independent
+    agents reviewed the mathematics and paper-to-Lean correspondence. Exact
+    arithmetic and source synchronization checks passed; these do not constitute
+    kernel verification. No human line-by-line review or author endorsement is claimed.
+
+fidelity:
+  divergences: >-
+    None intended between the paper's numbered claims and the proof scripts.
+    The finite and known-pendant scope is identical. The general source problem
+    is explicitly left open. The Lean scripts remain uncompiled.
+
+review:
+  status: agent-reviewed
+  reviewers: ["independent repository/literature audit agent", "research agent", "coordinating agent"]
+  notes: >-
+    Independent source review checked the CFN formulas, rational integrals,
+    positivity and maxima, continuum normalization, Bernstein coefficients,
+    surrogate-obstruction orientation, and pinned Mathlib API signatures.
+    The paper's numbered claims were compared with the Lean statements.
+    Compilation, kernel checking and comparator execution remain pending.
+
+alignment:
+  namespace: "GaussianSupportChallenge"
+  statements:
+    - source: "Lemma 2.1: CFN pattern probabilities"
+      lean: ["GaussianSupportChallenge.cfn_bridge", "GaussianSupportChallenge.family_cfn_bridge", "GaussianSupportChallenge.family_probability_sum", "GaussianSupportChallenge.family_probability_positive"]
+      status: proof-supplied-uncompiled
+    - source: "Section 2: positive alignment and exact generating frequencies"
+      lean: ["GaussianSupportChallenge.counts_positive", "GaussianSupportChallenge.counts_sum", "GaussianSupportChallenge.exact_expected_counts"]
+      status: proof-supplied-uncompiled
+    - source: "Lemma 3.1: peak bound"
+      lean: ["GaussianSupportChallenge.weighted_peak_le", "GaussianSupportChallenge.weighted_peak_lt", "GaussianSupportChallenge.profile_maxima"]
+      status: proof-supplied-uncompiled
+    - source: "Lemma 3.2: exact integrated likelihoods"
+      lean: "GaussianSupportChallenge.evidence_exact"
+      status: proof-supplied-uncompiled
+    - source: "Theorem 3.3: exact finite witness"
+      lean: ["GaussianSupportChallenge.same_unique_best", "GaussianSupportChallenge.profile_support_exact", "GaussianSupportChallenge.posterior_support_exact", "GaussianSupportChallenge.support_reversal", "GaussianSupportChallenge.gap_lower_bound"]
+      status: proof-supplied-uncompiled
+    - source: "Lemma 4.1: polynomial sign certificate"
+      lean: ["GaussianSupportChallenge.gMass8_integral", "GaussianSupportChallenge.gMass4_integral", "GaussianSupportChallenge.robust_bernstein_identity", "GaussianSupportChallenge.robust_coefficient_positive", "GaussianSupportChallenge.kernel_mass_reversal"]
+      status: proof-supplied-uncompiled
+    - source: "Theorem 4.2: continuum of genuine CFN reversals"
+      lean: ["GaussianSupportChallenge.family_normalization", "GaussianSupportChallenge.family_scale_positive", "GaussianSupportChallenge.family_parameter_range", "GaussianSupportChallenge.kernel8_peak", "GaussianSupportChallenge.kernel4_peak", "GaussianSupportChallenge.continuum_same_unique_best", "GaussianSupportChallenge.continuum_support_reversal"]
+      status: proof-supplied-uncompiled
+    - source: "Theorem 5.1: a 2.5 percent obstruction"
+      lean: "GaussianSupportChallenge.no_close_B_surrogate"
+      status: proof-supplied-uncompiled
+
+acknowledgements: "Lean 4, Mathlib, and the source authors."

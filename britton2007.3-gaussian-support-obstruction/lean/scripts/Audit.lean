@@ -1,0 +1,39 @@
+import GaussianSupport.Main
+
+-- Run after compilation to inspect actual kernel axiom dependencies.
+#print axioms GaussianSupport.pendant_exists
+#print axioms GaussianSupport.cfn_bridge
+#print axioms GaussianSupport.probability_sum
+#print axioms GaussianSupport.probability_positive
+#print axioms GaussianSupport.counts_positive
+#print axioms GaussianSupport.counts_sum
+#print axioms GaussianSupport.exact_expected_counts
+#print axioms GaussianSupport.positive_common_scale
+#print axioms GaussianSupport.likelihood_factor
+#print axioms GaussianSupport.weighted_peak_le
+#print axioms GaussianSupport.weighted_peak_lt
+#print axioms GaussianSupport.profile_maxima
+#print axioms GaussianSupport.evidence_exact
+#print axioms GaussianSupport.same_unique_best
+#print axioms GaussianSupport.profile_support_exact
+#print axioms GaussianSupport.posterior_support_exact
+#print axioms GaussianSupport.support_reversal
+#print axioms GaussianSupport.gap_lower_bound
+#print axioms GaussianSupport.normalized_mass_reversal
+#print axioms GaussianSupport.family_cfn_bridge
+#print axioms GaussianSupport.family_pendant_exists
+#print axioms GaussianSupport.family_probability_sum
+#print axioms GaussianSupport.family_probability_positive
+#print axioms GaussianSupport.family_normalization
+#print axioms GaussianSupport.family_scale_positive
+#print axioms GaussianSupport.family_parameter_range
+#print axioms GaussianSupport.gMass8_integral
+#print axioms GaussianSupport.gMass4_integral
+#print axioms GaussianSupport.robust_bernstein_identity
+#print axioms GaussianSupport.robust_coefficient_positive
+#print axioms GaussianSupport.kernel_mass_reversal
+#print axioms GaussianSupport.kernel8_peak
+#print axioms GaussianSupport.kernel4_peak
+#print axioms GaussianSupport.continuum_same_unique_best
+#print axioms GaussianSupport.continuum_support_reversal
+#print axioms GaussianSupport.no_close_B_surrogate
