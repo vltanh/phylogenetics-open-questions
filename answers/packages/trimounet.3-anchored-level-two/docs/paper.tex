@@ -1,68 +1,33 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=24mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\title{Adaptive anchored marker assembly for simple level-2 networks}
-\author{Formal Phylogenetics project}
-\date{4 December 2026}
+\title{Adaptive trinet assembly for simple rooted level-2 networks}
+\author{}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We give an adaptive reconstruction algorithm for all four simple
-binary level-2 generators when a small generator-preserving
-seed identifies the reticulation sinks and necessary anchors.
-It uses $O(n\log n)$ induced rooted trinet or quarnet queries.
-An exact nonadaptive design requires quadratically many queries
-in the worst case even when only the order of leaves on one
-side is unknown. We give a finite error bound for covered
-noisy markers, and characterize order ambiguity when
-some comparisons are unavailable.
+A tournament finds a generator-preserving trinet in linear query cost on a simple rooted binary strictly level-2 network. Starting with only the labels, the whole network can then be reconstructed with $O(n\log n)$ adaptive queries to rooted trinets. For ordering $m$ free labels on one known side, the exact deterministic nonadaptive trinet requirement is $\binom m2$. With rooted four-label queries allowed, the optimum is a pair-covering number. Under independent repetitions with erasures and a positive conditional majority margin, the error bound depends on the requests of the exact run. A separate bound permits targeted replacement of reports. A supplied hierarchy of cut arcs permits the same asymptotic query budget for networks assembled from simple components.
 \end{abstract}
 
-\section{Scope and source}
-Mao and Gr\"unewald \cite[Conclusion, p.~13]{tri} propose adapting
-trinet and quarnet frameworks for level-2 networks to noise and
-missing information without losing the computational advantages
-of TriMouNet. Van Iersel et al.\ \cite[Algorithms 1--3 and
-Theorem 3]{van} reconstruct a recoverable binary level-2 network
-when the complete true trinet set is supplied. Their method
-uses multiset votes for generator type, sides and leaf order.
-Its correctness guarantee uses the complete trinet set.
-Frohn et al.\ \cite{frohn} give a related adaptive quarnet
-assembly approach for semi-directed level-1 networks.
-Van Iersel and Moulton \cite{encoding} prove the prior
-identifiability result from the full trinet set. For
-semi-directed networks, the corresponding quarnet encoding
-result is available for binary level-2 networks \cite{quarnets}.
-We use rooted restrictions throughout.
+\section{Scope and markers}
 
-Our task is reconstruction of one recoverable simple strictly
-level-2 network. We show how to find a suitable seed and then
-reconstruct from it. A seed identifies the generator and its
-labeled reticulation sinks. We assume the
-marker for a requested subset has the meaning of the
-restriction in van Iersel et al.\ \cite[Definition 2]{van}.
-Thus take the subgraph on all paths from the subset's lowest
-stable ancestor to its selected leaves, repeatedly simplify
-parallel arcs to single arcs and suppress unary nonroot vertices.
-A trinet and a rooted quarnet here mean these restrictions on
-three and four labels, respectively. This restricted assembly
-stage leaves the task of finding cut-arc components of a general network, and classifying noisy
-markers from loci outside the theorem.
+Mao and Gr\"unewald \cite[Conclusion, p.~13]{tri} ask how to extend TriMouNet to level two while retaining efficiency with noisy and incomplete information. We study the assembly problem with on-demand rooted markers. Van Iersel and Moulton \cite{encoding} establish identifiability from the full trinet collection. Van Iersel et al.\ \cite[Theorem~3]{van} reconstruct recoverable binary level-2 networks from complete true trinets. Their algorithm uses multiset scores to infer generators, sides and side order. For semi-directed networks, Huber et al.\ \cite[Theorem~6.2]{quarnets} prove encoding at level two by complete quarnets, and Frohn et al.\ \cite[Theorem~14]{frohn} give a level-one reconstruction using $O(n\log n)$ quarnets. The queries below retain the root and all arc directions.
 
-\section{Generators and anchor queries}
-A simple network is obtained by subdividing each directed
-generator arc into an ordered chain of arc-side leaf parents,
-and attaching a single labeled leaf at each reticulation sink.
-Using new names for the vertices, the generators in Fig.~2 of
-\cite{van} are
+A rooted binary network is a finite directed acyclic graph with root of indegree zero and outdegree two, leaves of indegree one with distinct labels, and other vertices of indegree and outdegree $(1,2)$ or $(2,1)$. The latter type are reticulations. A cut arc is a bridge of the underlying undirected graph. Level at most two means at most two reticulations per biconnected component. Here \emph{simple} means that every cut arc leads directly to a leaf. In particular we consider one strictly level-2 component with pendant leaves and exclude one-exit components nested on pendant edges. The hierarchy extension takes the groups below the cut arcs as additional input.
+
+A stable ancestor of a label lies on all paths from the root to it. For a set $A$ of at least two labels, take all paths from its lowest common stable ancestor to its members. Suppress vertices of indegree and outdegree one and merge parallel arcs to a single arc until neither operation applies \cite[Definition~2]{van}. Denote this induced network by $N|A$. A trinet is the restriction to three labels. Answers are up to rooted, label-preserving isomorphism. The network is recoverable when the lowest common stable ancestor of all labels is its root.
+
+We use the generator description of \cite[Figure~2 and Definition~3]{van}. Subdivide each listed arc into a directed path. Each subdivision vertex has a pendant leaf, and their labels form a word in top-to-bottom order. Attach a labeled leaf to each reticulation sink. In the table $r$ is the root. The sink leaf of $v$ is denoted by $d$, and $D$ denotes all sink leaves.
 \[
 \begin{array}{cll}
 \toprule
-\text{Generator}&\text{Directed arcs}&\text{Reticulation sinks}\\
+\text{Shape} & \text{Arcs in index order starting at zero} & \text{Sinks}\\
 \midrule
 2a&rp,ru,pu,pv,uv&v\\
 2b&rp,rv,pq,pu,qu,qv&u,v\\
@@ -71,213 +36,193 @@ Using new names for the vertices, the generators in Fig.~2 of
 \bottomrule
 \end{array}
 \]
-The source is $r$. The repeated $pu$ for $2d$ represents two
-parallel arcs in the generator. At least one of them has a leaf
-attachment when the expanded network has no parallel arcs.
+The parallel copies of $pu$ in $2d$ require a nonempty word on at least one copy to avoid parallel arcs in the expanded graph. All labels other than sink leaves belong to exactly one word. We assume $n\ge3$ labels.
 
-Call the labeled children of the reticulation sinks $D$.
-For $2c$ the seed designates a leaf $c$ on an arc side.
-For $2d$ it designates a leaf $c$ on one of the parallel arcs.
-For the other two generators no additional orientation leaf
-is required. The seed includes the needed local graph and
-its role assignments. Equalities below are all up to
-label-preserving rooted isomorphism.
+\begin{lemma}[Word projection]\label{lem:projection}
+For any retained set, projection of a concatenation of words is the concatenation of their projections.
+\end{lemma}
+\begin{proof}
+Filter the words by membership in the retained set. Each list contributes its retained entries in its own order, and no entry of the second list precedes a retained entry of the first.
+\end{proof}
 
-\begin{theorem}[Simple level-2 assembly with a correct seed]
-Given the stated seed, the following marker requests determine
-the underlying arc side for each nonsink leaf and its order
-among leaves on that side. The total number of requests is
-$O(n\log n)$ for $n$ leaves.
+\paragraph{Recognizing a seed.}
+A trinet of a simple strictly level-2 input is generator-preserving precisely when it includes $D$ and, in $2d$, a leaf on a parallel side. These are the crucial trinets of \cite[\S2.1]{van}. To see sufficiency, in every shape there are two internally disjoint paths from $r$ to $v$. Thus $d$ and any different label have common stable ancestor only $r$. All arcs lie on some path to a sink, so retaining $D$ keeps the generator paths. Off the selected set each removed attachment leaves a unary vertex. Suppression filters the words as in Lemma~\ref{lem:projection}, and the witness in $2d$ keeps the parallel paths distinct. Conversely a missing sink leaf deletes its sink vertex. In $2d$ the lack of a parallel witness merges the two $pu$ arcs, suppressing $u$. Deletion, suppression and arc merging cannot create new reticulations. The required trinets are therefore exactly those with two reticulations.
+
+Read the shape and sink labels from such a trinet by deleting leaves and suppressing the side subdivisions while retaining generator multiplicity. For $2c$ assign its nonsink label $c$ to the $p$ arm, and fix any consistent naming of the two sinks. For $2d$ choose a retained parallel-side label $c$ and name its side the first copy of $pu$. The shape, sink labels and any needed orientation witness constitute a seed.
+
+\section{Finding the seed}
+
+\begin{lemma}[Survival under suppression]\label{lem:survival}
+Suppose two different outgoing arcs exhaust the root arcs at $r$ and begin internally disjoint directed paths to $v$. A second target $z\ne v$ admits a path from $r$ avoiding $v$. Under any sequence of unary suppressions fixing $r,v,z$, with duplicate arcs coalesced, $v$ retains two distinct predecessors.
+\end{lemma}
+\begin{proof}
+Mark the interiors of the two paths by disjoint sets, neither containing $r$. Suppressing a unary vertex shortens each path that uses it by bypassing that vertex. Hence the marked paths persist with interiors contained in their original sets, and the path to $z$ still avoids $v$. The first neighbors on the marked paths continue to account for all outgoing arcs of $r$. Indeed, only suppression of such a neighbor changes the first step, replacing it by the unique successor. If both first neighbors become equal, disjointness forces their common value to be $v$, contradicting the path to $z$. The last predecessors of $v$ on the two paths are therefore distinct. Two nonempty interiors give predecessors in disjoint sets. A direct path gives predecessor $r$ on just one path.
+\end{proof}
+
+The disjoint routes in $2a$ run through $u$ and $p$, respectively. In $2b$ use $rv$ and $rpqv$, in $2c$ use $rpv$ and $rqv$, and in $2d$ use $rv$ and $rpuv$ with one copy of $pu$. These path descriptions include all subdivisions. In any trinet containing $d$, choose another label for $z$. The lowest stable ancestor is $r$ and the initial path subgraph meets Lemma~\ref{lem:survival}. Hence $d$ remains the immediate leaf child of a reticulation. This observation allows elimination of candidates without knowing $d$.
+
+\begin{lemma}[Seed tournament]\label{lem:search}
+Start with a candidate and run a contest against each remaining label. Each contest either returns a valid seed or retains one candidate, preserving a distinguished label $d$ whenever it participates. If a scan from $d$ over the labels returns only valid seeds and succeeds at some label, the procedure finds a valid seed in at most $2n-1$ trials.
+\end{lemma}
+\begin{proof}
+If no seed is returned in the first $n-1$ contests, $d$ must be the survivor from its first participation onward. Scanning the original list from this survivor takes at most $n$ trials.
+\end{proof}
+
+Use a fixed input order. A contest of $a,b$ requests the trinet on them and the first other label. Return a seed if both reticulations are present. Otherwise keep $b$ if it is a direct child of the unique reticulation, and $a$ in all other cases. When $d$ participates, its direct parent is a reticulation and can have only one child. Thus the rule preserves $d$. If the tournament ends without a seed, scan the labels other than the survivor. For each, request it together with the survivor and a deterministic third label. For $2a$ every such trinet is a seed. For $2b$ and $2c$ one scan candidate is the other sink leaf, and for $2d$ one is a parallel witness. The scan therefore meets the hypothesis of Lemma~\ref{lem:search}.
+
+\section{Locating and ordering the leaves}
+
+\paragraph{Reading the arc code.}
+With the seed fixed, classify each nonsink label $x$. Pad any pair to a trinet by the first unused label. Each request in the following display is a trinet after padding.
 \[
 \begin{array}{cll}
 \toprule
-\text{Generator} & \text{Locate }x & \text{Compare same-side }x,y\\
+\text{Shape}&\text{First request}&\text{Further test}\\
 \midrule
-2a & D\cup\{x\} & D\cup\{x,y\}\\
-2b & D\cup\{x\} & D\cup\{x,y\}\\
-2c & D\cup\{c,x\} & D\cup\{x,y\}\\
-2d & D\cup\{c,x\} & D\cup\{c,x,y\}\\
+2a,2b&D\cup\{x\}&\text{none}\\
+2c&D\cup\{x\}&\{d,c,x\}\text{ if } x\ne c\\
+2d&D\cup\{c,x\}&\text{none}\\
 \bottomrule
 \end{array}
 \]
-If a request has only two taxa, its graph can be read
-as a restriction of an available trinet with one extra taxon.
-\end{theorem}
+The first request is generator-preserving. With sink names fixed, the shapes $2a$ and $2b$ have no nontrivial symmetry. In $2a$ the root and $p$ differ in indegree and the reticulations differ in outdegree in the generator. In $2b$, $p$ and $q$ have different distances from the root. In $2d$ the witness resolves the only ambiguity, the order of the parallel copies.
 
-\begin{proof}
-All generator arcs lie on a path from $r$ to at least one
-reticulation sink. In $2b$ and $2c$, the two labeled sink
-leaves have lowest stable ancestor $r$. In $2a$ and $2d$
-there are alternative routes to the sole sink such that
-the only generator vertices stable for the sink leaf are
-$r$ and the sink itself. An additional arc-side leaf is
-outside the sink's descendant set. Thus every listed
-request has lowest stable ancestor $r$ and retains all
-generator paths to the sink leaves. Dropping unselected
-side leaves suppresses their subdividing tree vertices.
-If there are parallel arcs in the generator, the $2d$
-orientation leaf keeps their corresponding paths distinct
-in the retained network. Hence every required marker is
-the same generator with the selected leaf attachments in
-their original order. The same deletion argument gives
-the two-taxon requests from their trinet extensions.
+In $2c$ the remaining symmetry exchanges $p$ and $q$. The first request gives the orbit of $x$ among $\{rp,rq\}$, $\{pu,qu\}$ and $\{pv,qv\}$. The label $c$ defines the $p$ arm. For $x\ne c$, use the second request to test whether $x$ and $c$ have the same arm. In this trinet each of them is reachable from just one child of the root. Indeed each lies on its own root arm or on a branch off it, above any merger. Cutting back the paths to the unused sink preserves a branch to every selected attachment. The paths to $v$ preserve both root directions. If a first vertex is suppressed it is replaced by its unique child, preserving the arm of each selected nonsink label. Thus the two root-child tests agree precisely on a common arm. In arc index order the $p$ codes are $0,2,3$ and the $q$ codes are $1,4,5$.
 
-Generator $2a$ is rigid, and $2b$ has distinct sink positions
-and distinct tree vertex positions. Side identity follows
-directly. In $2c$, after fixing the sink leaf labels, the sole
-nontrivial symmetry swaps $p,q$ and simultaneously swaps
-their associated arcs. The extra leaf $c$ chooses the
-orientation of this swap for classification. In a comparison
-of $x,y$ already assigned to the same arc, such a swap
-preserves their relative directed order, so $c$ is
-unnecessary for that comparison. In $2d$, the only
-remaining symmetry exchanges the parallel arcs and the
-leaf $c$ distinguishes them. These statements can be seen
-by inspecting the possible vertex permutations of the
-displayed directed generators.
+\paragraph{Reading a comparison.}
+For each arc side choose any sink reachable from its lower endpoint and call its leaf $e$. For distinct labels $x,y$ on that side request $\{x,y,e\}$. If $x$ is higher than $y$, the parent of $x$ lies above the parent of $y$ and a path through both continues to $e$. The lowest common stable ancestor lies at or above the higher parent. Both parents remain branching since each has its own selected leaf and a continuation toward $e$. In the simplified trinet the parent of $x$ is a proper ancestor of the parent of $y$. The reverse order gives the reverse comparison. This needs no orientation witness in the comparison itself.
 
-Assign each leaf once, then comparison-sort the leaves
-assigned to each side. If their sizes are $n_i$ the cost
-is $O(n+\sum_i n_i\log n_i)=O(n\log n)$ queries.
-The marker graph has bounded size and the generator has
-constant size. Each marker can be parsed by suppressing
-its degree-two leaf-attachment vertices and testing the
-finitely many generator matches, preserving the path
-order of those labels. This is constant work per
-available marker. The ordered side lists and generator
-give the network itself.
-\end{proof}
-
-A seed can also be found with $O(n^2)$ exact trinet requests
-without prior generator or sink labels. Fix any reference
-taxon and inspect the trinets containing it. For $2b$ or
-$2c$, choose the other labels so that both sink leaves are
-present. For $2a$, include its unique sink leaf and an arc
-leaf. For $2d$, include its sink and a leaf on a parallel
-side. In every case a suitable trinet containing the fixed
-reference exists for $n\ge3$. It preserves both reticulations
-and the complete generator. Conversely, a trinet in this
-simple-network class preserving both reticulations must
-contain the sink leaves, since otherwise their sink
-vertices are removed. In $2d$ it must also distinguish
-the parallel arcs, as otherwise their collapse removes the
-first reticulation. Once these conditions hold, all
-generator arcs remain as in the previous proof. Thus the
-first strict level-2 trinet encountered supplies a correct
-seed, with the required orientation witness identifiable
-on that marker. There are at most $\binom{n-1}{2}$ requests
-for the seed scan. This gives an $O(n^2)$ bound on the whole
-query procedure for simple networks when no seed is given.
-
-The algorithm takes marker topologies as inputs.
-It therefore applies independently of the particular
-small-subnetwork estimator used upstream.
-
-\section{Missing and noisy markers}
-Suppose an estimator returns a rooted marker topology or
-a missing entry. For each eligible marker assume $k$
-independent repetitions, coverage probability at least
-$\rho>0$, and probability at least $1/2+\eta$ of the
-correct topology conditional on coverage. Dependence of
-estimates across different markers within one repetition
-is allowed. Use a strict majority among covered
-observations, treating unparseable nonmissing markers
-as failures. A comparison with no majority is unavailable.
-
-\begin{theorem}[Finite bound]
-Let $M$ count all potentially requested markers of the
-algorithm after its correct seed is fixed, including extensions
-used for two-taxon requests if necessary. If finding a seed,
-include every possible marker in the fixed-reference scan
-and the assembly markers for the first exact seed. There is a
-choice of extensions for which $M=O(n^2)$.
-With probability at least
+\begin{theorem}[Assembly from decoded trinet answers]\label{thm:sort}
+Suppose the distinct nonsink labels form a list of length $m$ and are partitioned into side words without repetition. Suppose the location replies give the arc codes above and each queried comparison gives the two-letter projection of its side word. Classifying and merge-sorting each bucket returns every original word, using at most
 \[
-1-M\left[e^{-k\rho/8}+e^{-k\rho\eta^2}\right],
+ m\bigl(\lfloor\log_2 m\rfloor+1\bigr)
 \]
-the adaptive reconstruction succeeds.
+comparisons for $m>0$, and none for $m=0$. An alternative comparator agreeing on just the requests of an exact sort produces the same sorted list and the same comparison trace.
 \end{theorem}
-
 \begin{proof}
-One classification marker per taxon and at most one
-comparison marker per unordered pair suffice, since the
-anchor sets are fixed. A query requiring an extra taxon
-can use a fixed deterministic choice. For any one marker,
-its number of covered repetitions is at least $k\rho/2$
-except on an event of probability at most $e^{-k\rho/8}$.
-Given the indicators of coverage, apply Hoeffding's
-inequality to the independent correctness indicators on
-the covered repetitions. With $b\ge k\rho/2$ covered
-observations the chance of at most half correct is at
-most $e^{-2b\eta^2}$. A union bound over the whole
-eligible marker family applies to adaptive sorting even
-when different comparisons reuse the same data. On the
-simultaneous correctness event the seed scan, if used,
-selects the same seed as an exact scan, so that no markers
-for other possible seeds enter this union.
+For $2c$ each orbit and arm pair identifies one side. The other codes are the resolved side indices themselves. Thus every bucket is a permutation of its word. For distinct entries $x,y$, the projection is $xy$ exactly when the position of $x$ is smaller than that of $y$. The comparisons are therefore those of a total rank order on each bucket. Halve the lists at the floor midpoint. The recursive calls sort the halves, and each merge takes the smaller remaining head. There are no repeated entries, so the resulting permutation in rank order is the original word. An agreeing comparator makes the same head choice at each step, inductively reproducing both recursive traces and the merge trace.
+
+At any depth the sum of lengths merged over all buckets is at most $m$, bounding the comparisons at that depth. After $\lfloor\log_2 m\rfloor+1$ halvings all pieces have length at most one, giving the bound.
 \end{proof}
 
-With known side assignments and a partial set of accurately
-oriented comparisons, the orders consistent with those
-observations are exactly the topological sorts of the
-directed comparison graph on each side. A cycle certifies
-incompatibility. For an acyclic graph the order is unique
-if and only if the reachability relation is total. Equivalently,
-each adjacent pair in one topological order must have a
-direct comparison arc. Indeed any path between adjacent
-positions cannot have an intermediate vertex, and if
-the arc is absent this adjacent swap preserves every
-comparison. Thus this comparison-only problem has an exact
-ambiguity certificate when some marker requests fail.
+\begin{theorem}[Unseeded simple assembly]\label{thm:main}
+For any recoverable simple rooted binary strictly level-2 network on $n\ge3$ labels, the algorithm determines the network from at most
+\[
+ n\bigl(\lfloor\log_2 n\rfloor+5\bigr)
+\]
+adaptive rooted trinet requests, beginning with just the labels.
+\end{theorem}
+\begin{proof}
+The contest and scan rules above meet Lemma~\ref{lem:search}. Every valid seed yields the decoded replies required by Theorem~\ref{thm:sort}. Hence the resulting words, together with the seed, expand to the original network up to labeled rooted isomorphism. Add at most $2n-1$ search trials, at most $2m$ location requests and the sorting bound with $m\le n$. This gives the stated budget.
+\end{proof}
 
-\section{A nonadaptive lower bound}
-\begin{proposition}
-Fix a generator, its anchors, and one side with $m$
-additional leaves known to belong there in an unknown order.
-Any deterministic nonadaptive design using trinet and
-quarnet restrictions that reconstructs every such order
-must include a common marker for every pair of those
-$m$ leaves. It therefore needs at least $\binom m2/6$
-requests. Every exact deterministic adaptive design needs
-$\Omega(m\log m)$ requests in this family.
+The markers of a simple input have bounded size. Matching the generator by enumerating the constant number of vertex and parallel-arc permutations costs constant work per request. Deterministic padding examines at most three labels. With indexed labels the assembly takes $O(n\log n)$ work in the unit-cost marker model. The cost of estimating or retrieving a marker is separate.
+
+\section{A supplied hierarchy of cut arcs}
+
+Suppose a rooted hierarchy with the $n\ge3$ labels as leaves is supplied. At each internal node of arity $s\ge2$, the quotient obtained by replacing each child subnetwork by its own pendant leaf must be a simple recoverable binary network of level at most two. The whole network is obtained by substituting the child subnetworks at those leaves. This excludes components with just one exit. The hierarchy specifies the groups of children, leaving the quotient topologies unknown. Under this assumption $O(n\log n)$ rooted trinet requests suffice for the entire network.
+
+\paragraph{Reading a quotient marker.}
+Choose a representative label in each child subtree. Take a trinet of representatives of distinct children. For arity two, ask for both representatives with an arbitrary third label from the full network, then restrict to the representative pair. In either case, in the resulting marker replace the subnetwork below each outermost cut arc with a single descendant label by a pendant leaf with that label.
+
+Two facts justify the procedure. First, restricting to a subset of at least two of a marker's leaves gives the same result as direct restriction. Indeed, common stable ancestors in the larger path subgraph determine the same lowest stable ancestor for the smaller set as in the original graph. All paths from the larger set's lowest stable ancestor to the smaller targets are retained, and every prefix from the original root passes through that ancestor. A unary vertex cannot be lowest stable for at least two targets because its child would be stable too. Suppressing it or merging duplicate edges preserves the path incidence of surviving vertices. On the smaller path subgraph a suppression either has no effect or suppresses the same unary vertex. The final simplification is independent of the order. With graphs viewed as sets of arcs, eliminations of nonadjacent unary vertices commute. For adjacent ones, eliminating either leaves the other unary and both orders shortcut the same chain. Induction on the number of vertices proves uniqueness.
+
+Second, a marker on distinct child representatives has its lowest stable ancestor in the current component. All paths below any selected child entrance there have just that child's representative as target. Before suppression the paths outside those child subnetworks agree with the path subgraph of the quotient, with the corresponding pendant edges leading into the child subnetworks. Suppress the outside vertices first. This makes exactly the quotient simplifications, as each chosen child entrance has just one incoming bridge. Simplifications inside each attached graph leave either a pendant leaf or a subnetwork attached through a bridge and ending at one label. Such subnetworks need not vanish. For instance, retaining only the sink leaf within a child of shape $2a$ can retain its whole generator.
+
+The simplified quotient marker itself has no nontrivial subnetwork below a cut arc with only one descendant label. If it retains two reticulations, all sink leaves and any parallel witness are present, so it retains the simple generator. For a pair this case likewise requires the sink leaves and, in $2d$, a parallel witness. In the remaining cases there is at most one reticulation. A binary subnetwork on one leaf with at most one reticulation reduces to the leaf. Indeed a nontrivial such subnetwork with its incoming bridge must have as many branching vertices as reticulations by the degree sum. With just one of each the branches would have to be parallel arcs into the reticulation. Thus removing the outermost singleton attachments gives exactly the desired quotient marker.
+
+\paragraph{Assembling the quotients.}
+At arity two the quotient marker is the quotient itself. A simple binary tree has just two leaves. For $s\ge3$ the other possibility besides strict level two is a simple level-one cycle. This has two parallel generator paths to one sink, at least one with a side leaf. In this case no strict seed is found, and the survival argument of Lemma~\ref{lem:survival} retains the sink label in every contest in which it participates. The survivor is that label. Use any other label to name its arm, and classify by the same root-child test with the sink. Sort each arm by the downstream comparisons. This adds only linear classification work to the sort. Substituting the reconstructed child networks at the corresponding leaves recovers the original network by induction on the hierarchy. The sum of arities equals the number of hierarchy edges, at most $2n-2$, so the sum of $O(s\log s)$ request budgets is $O(n\log n)$.
+
+The bound counts requests. A raw trinet of a network with many components can have more vertices than a quotient trinet. Reading and simplifying such answers can take additional time. In particular the hierarchy assumption does not include an algorithm for finding the hierarchy.
+
+\section{Missing and noisy answers}
+
+Fix the exact input and a deterministic ordering of labels, seed choices, padding and comparisons. Let $T$ be the \emph{distinct} marker keys queried on the exact run and $M=|T|$. Cache a single voted answer per key. For each of $k$ independent repetitions allow a joint finite observation on all keys, with arbitrary dependence among keys in that repetition. The laws may vary across repetitions. At key $q$ let the masses of correct and incorrectly reported answers be $c_q$ and $b_q$, with the remainder erased. For each repetition and $q\in T$ assume
+\[
+ c_q+b_q\ge\rho>0,\qquad c_q\ge (1/2+\eta)(c_q+b_q),\qquad 0<\eta\le1/2 .
+\]
+Use a strict majority of the nonmissing topology observations, counting unparseable reports against the majority. A tie or no observations gives no answer.
+
+\begin{theorem}[Finite trace bound]\label{thm:noise}
+For any success event containing the event of strict correct majorities on all keys of $T$, the probability of failure is at most
+\[
+ M(1-2\rho\eta^2)^k \ \le\ M\exp(-2k\rho\eta^2).
+\]
+In particular the bound applies to adaptive assembly with $M=O(n\log n)$ under the stated exact-input assumptions.
+
+More generally, allow any joint finite law within each independent repetition, with correct and wrong masses $c_{qi},b_{qi}$ at marker $q$ in repetition $i$. After observation an adversary may change at most $t_q$ reports for each key, even knowing all the observations. Suppose success follows from strict correct majorities on the trace after replacement. For arbitrary fixed $a_q\ge1$ the failure probability is at most
+\[
+ \sum_{q\in T} a_q^{2t_q}
+   \prod_{i=1}^k \left(1-c_{qi}-b_{qi}+c_{qi}/a_q+b_{qi}a_q\right).
+\]
+No uniform coverage or margin is required for this second inequality.
+\end{theorem}
+\begin{proof}
+Put $a=1+2\eta$. At one marker in one repetition, weight a wrong answer by $a$, a correct answer by $1/a$ and an erasure by one. Its mean is
+\[
+ 1+2\eta b_q-\frac{2\eta}{1+2\eta}c_q
+ \ \le\ 1-2\eta^2(c_q+b_q)
+ \ \le\ 1-2\rho\eta^2.
+\]
+Indeed $b_q\le(1/2-\eta)(c_q+b_q)$ and $c_q/(1+2\eta)\ge(c_q+b_q)/2$. If correct votes do not strictly exceed wrong votes, the product of these weights is at least one, including the case of total erasure. By independence across repetitions the mean of the product is at most $(1-2\rho\eta^2)^k$. Sum this bound over the fixed trace and use $1-u\le e^{-u}$.
+
+For the second inequality, let $C_q,B_q$ count correct and wrong reports before replacement. Each count changes by at most $t_q$ since only the changed positions can contribute to the difference. Hence $C_q>B_q+2t_q$ preserves a strict majority. On the complementary event $a_q^{2t_q+B_q-C_q}\ge1$. The expectation factors over independent repetitions and gives the displayed summand. This controls even the event that \emph{some} allowed replacements can spoil the majority. Sum over the trace.
+
+For adaptive assembly, if all exact-trace answers are correct, the first query receives the exact answer. Inductively each deterministic decision makes the next exact query and gets its exact answer. Hence no off-trace request is made and the algorithm succeeds. This argument avoids conditioning a marker's error probability on its adaptive selection.
+\end{proof}
+
+For example, with no erasures and independent correctness probability $9/10$, $a_q=3$ gives a factor $3/5$ per observation. One arbitrary replacement per key costs a factor of nine. Under the uniform hypotheses and $0<\eta<1/2$, a choice
+\[
+ a_q=\sqrt{(1/2+\eta)/(1/2-\eta)}
+\]
+minimizes $(1/2+\eta)/a_q+(1/2-\eta)a_q$ by the arithmetic and geometric mean inequality. Each factor in the product is then at most $1-\rho+\rho\sqrt{1-4\eta^2}$. Indeed, conditional correctness above the threshold can only decrease the expectation, as can increasing coverage at that threshold. This gives exponential decay even with a proportion of replaced reports whenever $a_q^{2t_q/k}(1-\rho+\rho\sqrt{1-4\eta^2})$ stays uniformly below one. These algebraic choices of weights use the population assumptions, independently of the observed votes.
+
+For $M>0$ and no replacements, taking $k\ge \log(M/\delta)/(2\rho\eta^2)$ suffices for error at most $\delta$ in $(0,1)$. With fixed coverage and margin, the voting step for bounded-size markers costs $O(n\log n\log(n/\delta))$ observations. This model requires enough repeated information on the exact trace. A systematically absent marker can violate that assumption.
+
+\begin{lemma}[Adjacent comparisons]\label{lem:missing}
+For a permutation of finite consecutive positions, preserving the order of each adjacent pair forces the identity permutation.
+\end{lemma}
+\begin{proof}
+Adjacent strict inequalities imply strict increase on the whole interval. A strictly increasing bijection on a finite interval is the identity.
+\end{proof}
+
+With side assignments known and some exact comparisons missing, build a graph on each side, directing an arc from the higher to the lower label for each observed comparison. Orders consistent with those comparisons are exactly its topological orders. A directed cycle precludes an order. Otherwise a topological order is unique if and only if each adjacent pair has a direct arc. Sufficiency follows by Lemma~\ref{lem:missing} applied to the positions in any competing order. Without an adjacent arc, swapping that pair preserves all observed comparisons. Equivalently, reachability must be total, since a path between adjacent positions cannot have an intermediate vertex.
+
+\section{Adaptive and nonadaptive query costs}
+
+Fix a generator, its orientation and all other attachments. Consider a contiguous block of $m$ free labels $B$ on one known arc side with only their order unknown. Every permutation is possible.
+
+\begin{lemma}[Invisible swap]\label{lem:swap}
+Projecting a word that differs from another only by swapping adjacent entries produces the same projection if either swapped entry is omitted.
+\end{lemma}
+\begin{proof}
+The prefix and suffix project identically. The middle pair contributes at most one retained letter, the same in both orders.
+\end{proof}
+
+For a marker on $q$ labels write $U_q=B\cap q$ if $q$ contains a label outside $B$, and $U_q=\varnothing$ otherwise. Give the observer the full projected word on $B\cap q$ whenever $q$ has an external label. For $q\subseteq B$ give the projected word up to a swap of its last two entries. This observation model is at least as informative as the graph answers. In the external case, the graph depends on the order only through the retained subword, since each omitted attachment is suppressed or removed from the path subgraph. In the internal case the restriction is a directed caterpillar ending in an unordered cherry. Conversely, a marker containing a fixed downstream sink as its sole external label realizes the full order on its other selected labels by parent ancestry.
+
+\begin{proposition}[Exact panel criterion]\label{prop:nonadaptive}
+The word observations determine every possible order precisely when each pair of labels in $B$ lies in some $U_q$. For requests of size at most $k+1$ this implies
+\[
+ \binom m2\le\binom k2 \cdot \#\{\text{requests}\}.
+\]
+Thus the optimal deterministic nonadaptive trinet design for the graph problem uses exactly $\binom m2$ requests. Allowing rooted quarnets as well, the optimum is the minimum number of blocks of size at most three covering all pairs.
 \end{proposition}
-
 \begin{proof}
-For a pair absent from all jointly selected marker sets,
-construct two orders in which that pair is adjacent
-and its two labels are interchanged. Deleting one member
-of the pair produces identical rooted networks after
-suppressing its unary attachment vertex. The same is true
-after deleting both. Every requested restriction therefore
-agrees on the two orders. The anchored true generator
-preserves the directed order along a side, so the two full
-labeled networks differ. A four-taxon marker contains at
-most six pairs. The bound follows without any noise or
-statistical assumption. For the adaptive bound, each reply
-has at most a constant number of possibilities for its at most
-four labeled leaves and fixed generator. A decision tree for
-the $m!$ nonisomorphic orders therefore has depth
-$\Omega(\log(m!))$. This matches the order of the seeded
-comparison algorithm when one arc contains most of the taxa.
+If a pair fails the criterion, place it last and swap the two labels. Any marker omitting one member has identical projected word by Lemma~\ref{lem:swap}. Every marker containing both lies within $B$, so the terminal swap is invisible. The full networks differ since the parent ancestry order is reversed. Conversely, for every covered pair restrict the corresponding full projected word to those two labels. By the rank argument in Theorem~\ref{thm:sort}, the resulting comparison gives their order. A permutation agreeing on every comparison is unique.
+
+In general, covering all pairs by sets of size at most four gives the crude bound of six pairs per request by counting the union of their pair sets. Here each useful request must spend one place outside $B$. Counting the union for $U_q$, each of size at most $k$, gives the displayed bound. For attainment, discard singleton and empty blocks of a covering. Query each remaining block with a single downstream sink. Blocks of size two require a trinet and blocks of size three require a rooted quarnet. This realizes the stipulated comparisons, proving both optima.
 \end{proof}
 
-\section{Checks and credit}
-The checker constructs each rooted generator as an explicit
-DAG, computes lowest stable ancestors from dominators,
-simplifies side restrictions and tests every permitted
-generator match. The synthetic checks exercise seed search, compare partial orders
-against exhaustive enumeration and test the adjacent-swap
-obstruction and the majority oracle. Lean formalizes list restriction,
-invisibility of an omitted adjacent swap, order uniqueness and
-the pair cover inequality. The generator and probability
-arguments use the graph and sampling assumptions above.
+For adaptive deterministic designs each answer has boundedly many possibilities at a fixed query on the simple input. The decision tree requires at least $m!$ leaves because the full orders differ. Its worst-case depth is $\Omega(\log(m!))=\Omega(m\log m)$. Taking $m$ proportional to $n$ gives the order of the bound in Theorem~\ref{thm:main}.
 
-Mao and Gr\"unewald posed the problem. Van Iersel, Kole,
-Moulton and Nipius supplied the generator formulation
-and earlier complete-trinet algorithm. The-Anh Vu-Le
-directed the work.
+\section{Verification and limitations}
+
+The formal statements cover suppression under the disjoint-route hypotheses, the tournament under its survivor and witness laws, projected comparisons, arc codes, traced sorting and their assembly bound. The finite noise inequalities, the vote comparison under replacements and the nonadaptive word criterion use the same observation assumptions as above. The proofs that the generator restrictions supply the decoded replies, the hierarchy extension, the translation to graph panels and the decision-tree lower bound are combinatorial arguments in the text. The checker constructs directed graphs explicitly, computes stable ancestors, tests restrictions over small side placements, and verifies reconstruction up to labeled isomorphism. It checks nested components, terminal swaps, ambiguity and voting with missing or malformed observations. Exact enumeration checks the tilted bound against the worst replacement of votes. Classifying local network topologies from loci, learning an unknown cut-arc hierarchy and benchmarking a full inference pipeline remain outside these guarantees.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{tri} Q. Mao and S. Gr\"unewald. TriMouNet: An algorithm for
 inferring level-1 phylogenetic networks from multi-locus gene tree
 distributions. bioRxiv, 2026.

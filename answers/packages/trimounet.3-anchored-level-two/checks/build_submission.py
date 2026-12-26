@@ -55,7 +55,7 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['LevelTwoMarkersChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Kernel-checked list, order and finite cover lemmas',
+manifest = {'format':1, 'verification':'Checked suppression, seed and decoded assembly laws, finite vote bounds under erasures and replacements and nonadaptive panel criterion',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}
