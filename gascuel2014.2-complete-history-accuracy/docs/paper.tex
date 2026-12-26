@@ -1,0 +1,405 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\MAP}{\operatorname{MAP}}
+\newcommand{\ellT}{\ell_T}
+\title{Exact complete ancestral reconstruction\newline in the homogeneous binary model}
+\author{Research draft prepared at the direction of The-Anh Vu-Le\\
+\small AI-assisted development and review by OpenAI ChatGPT}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Question \texttt{gascuel2014.2}: Partial.}\quad
+\textbf{Results in the stated model: Claimed.}\par
+\small Source-reviewed, uncompiled Lean draft; no kernel verification claimed.
+\end{center}
+
+\begin{abstract}
+Gascuel and Steel asked for stronger theory of complete ancestral reconstruction
+and of the edges on which states changed. We determine the optimal probability
+of simultaneously recovering every hidden vertex state, and equivalently every
+edge endpoint-change indicator, for a homogeneous symmetric binary process on
+any rooted binary tree. With $n$ observed leaves, a uniform root prior, and common
+edge flip probability $p\in[0,1/2]$, this probability depends only on $n$ and $p$.
+It obeys $P_1=1$, $P_2=1-p$, and
+$P_n=(1-p)^2P_{n-1}+2p(1-p)^3P_{n-2}$. Thus it is evaluable in
+$O(\log n)$ rational arithmetic operations. Uniformly over all tree shapes,
+$np^2\to\lambda<\infty$ gives $P_n\to e^{-5\lambda}$, and optimal recovery
+is consistent exactly when $np^2\to0$. Its success tends to zero exactly when
+$np^2\to\infty$. An explicit finite-size logarithmic error bound makes the
+critical constant quantitative. The binary parsimony enumeration and the
+MAP--parsimony equivalence are classical; the claim here is their exact
+complete-history accuracy consequence and its sharp limiting law. Heterogeneous
+channels, larger alphabets, and continuous-time event histories remain outside
+this result.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+The concluding discussion of Gascuel and Steel \cite[p.~432]{gascuel2014}
+asks for a better theory of complete ancestral reconstruction and the locations
+of state changes. Their earlier discussion concerns simultaneous prediction of
+all ancestral node states, not only a single root. That is the loss function
+studied here: success means that every hidden vertex state is correct.
+
+Several ingredients are prior work. Fitch's minimum-change recursion is
+classical \cite{fitch1971}. Under a homogeneous symmetric binary model,
+maximizing the probability of a complete assignment is equivalent to minimizing
+its number of changed edges; Steel and Penny credit the likelihood connection
+to Goldman \cite[p.~842]{steelPenny2000,goldman1990}. Steel
+\cite[Theorem~7.1]{steel1993} already established the topology independence of the binary
+parsimony-score distribution for uniformly sampled leaf colours. The exact
+enumeration is also recalled by Steel, Goldstein and Waterman
+\cite[p.~1053]{steelGoldstein1996}. We do not claim any of these results as new.
+We give a short algebraic derivation because it provides a direct proof bridge
+to the probability being studied.
+
+Steel and Penny \cite[Proposition~9.5.1]{steelPenny2005} give a lower bound
+$1-28n\max_e p(e)^2$ for unique, correct parsimony recovery under their
+fully resolved \emph{unrooted} model, with a reference leaf observed. Their
+separation argument already supplies the sufficient rare-change scale
+$\max_e p(e)=o(n^{-1/2})$. Our model has an additional hidden degree-two root,
+so that numerical bound is not imported unchanged: the extra root can introduce
+an $O(p)$ error. The exact law below supplies the converse and the critical
+constant for the homogeneous binary class. Its success probability includes
+correct decisions among ties; it is not the probability of unique parsimony.
+Recent joint-reconstruction work emphasizes uncertainty in entire vertex
+configurations \cite{boyko2026}; it does not supply the exact law proved here.
+
+The repository and literature audit is recorded separately. No earlier
+repository approach to \texttt{gascuel2014.2} was found in the refreshed refs or
+all-state pull-request searches. Related edge-pair and score-distribution
+packages were checked and excluded from novelty claims. The broad catalogue
+question remains \textbf{Partial}; the homogeneous binary class is treated
+completely.
+
+\section{Model and the exact optimal accuracy}
+
+Let $T$ be any rooted fully binary tree with $n\ge1$ leaves. It has $n-1$
+internal vertices and $E=2n-2$ edges. For $n\ge2$ the root is hidden and has
+degree two; for $n=1$ the single observed vertex is the root. Draw its state
+uniformly from $\{0,1\}$, and independently flip the state along each edge
+with probability $p\in[0,1/2]$. All leaf states $X$ are observed. The entire
+internal-state vector $H$ is the prediction target.
+
+A complete vertex assignment $h$ with $c(h)$ endpoint disagreements has joint
+mass
+\begin{equation}\label{eq:joint}
+ J_p(h)=\frac12(1-p)^{E-c(h)}p^{c(h)}.
+\end{equation}
+This mass is normalized by the generative construction: a uniform root and
+independent edge transitions, each with row sum one. A decoder $d$ maps each
+leaf pattern to one compatible hidden-state vector. Its average success is
+$\sum_x J_p(x,d(x))$. Randomization gives a convex combination of such choices
+separately for each $x$, and cannot improve on a joint MAP decoder. Define the
+optimal value as $P_T(p)$.
+
+An edge-change record means the Boolean indicator of \emph{different endpoint
+states} on every edge. It does not mean a number of substitutions or event
+times in a continuous-time process. Given the observed leaves, a complete
+edge-change record determines all vertex states: start from any observed leaf
+and propagate along the unique paths. Thus the feasible records and hidden-state
+vectors are in bijection. Infeasible records have zero success probability.
+
+\begin{theorem}[Exact complete-state and complete-edge accuracy]\label{thm:exact}
+For every such tree, $P_T(p)=P_n(p)$ depends only on the number of leaves. Every
+deterministic or randomized vertex-state decoder has success at most $P_n(p)$,
+and a deterministic MAP decoder attains it. The same optimal value holds for
+joint recovery of all edge endpoint-change indicators. Set $q=1-p$. Then
+\begin{equation}\label{eq:recurrence}
+ P_1(p)=1,\qquad P_2(p)=q,\qquad
+ P_n(p)=q^2P_{n-1}(p)+2pq^3P_{n-2}(p)\quad(n\ge3).
+\end{equation}
+Let $a=q^2$, $b=2pq^3$, $R=(a+\sqrt{a^2+4b})/2$, and $S=a-R$. Then
+\begin{equation}\label{eq:closed}
+ P_n(p)=\frac{q-S}{R-S}R^{n-1}
+       +\frac{R-q}{R-S}S^{n-1}.
+\end{equation}
+The denominator $R-S$ is positive throughout $0\le p\le1/2$.
+\end{theorem}
+
+The optimum is an average over the model-generated observations. It need not be
+the same for different observed patterns, and no claim of topology independence
+is made for the posterior accuracy conditional on one particular pattern.
+For example, $P_2=q$, $P_3=q^3(1+2p)$, and
+$P_4=q^4(1+3p-2p^2)$. At the endpoints, $P_n(0)=1$ and
+$P_n(1/2)=2^{-(n-1)}$.
+
+\subsection{Proof of the exact law}
+
+Write $t=p/q$ and let $\ell_T(x)$ be the minimum number of changes in an
+extension of leaf pattern $x$. Because $0\le t\le1$, every compatible assignment
+has mass at most $q^E t^{\ell_T(x)}/2$, and a minimum-change extension attains
+that mass. Consequently,
+\begin{equation}\label{eq:bayes}
+ P_T(p)=\sum_x\max_h J_p(x,h)
+       =\frac{q^{2n-2}}2\sum_x t^{\ell_T(x)}.
+\end{equation}
+At $p=0$, the convention $0^0=1$ is the ordinary polynomial convention and
+the same equality holds. Tied maximizers do not multiply the contribution of
+an observation: a decision selects one hidden vector, whose mass is the common
+maximum. A randomized selection among maximizers has that same conditional
+success.
+
+For completeness, the Fitch minimum assertion in this bridge is proved in the
+Lean draft for actual assignments. Let $F_v$ be the bottom-up Fitch set at a
+subtree root, and $s_v$ its score. For any extension with root state $z$,
+\[
+ s_v+\mathbf1\{z\notin F_v\}\le c_v.
+\]
+The assertion follows by induction from the three possible nonempty binary
+sets. Conversely, every $z\in F_v$ has an extension with exactly $s_v$ changes:
+at each child choose $z$ if it is allowed there, otherwise the child's sole
+allowed state. The elementary set table makes the two bounds match. Thus no
+optimality premise is assumed in the formal probability bridge.
+
+\begin{lemma}[Classical binary score enumeration]\label{lem:enumeration}
+Let $A_T(t)$ be the sum of $t^{\ell_T(x)}$ over leaf patterns whose Fitch set at
+the root is $\{0\}$; by symmetry the same sum holds for $\{1\}$. Let $B_T(t)$
+be the corresponding sum for $\{0,1\}$. A leaf has $(A,B)=(1,0)$, and joining
+subtrees with pairs $(A,B)$ and $(C,D)$ gives
+\begin{equation}\label{eq:product}
+ (A,B)\star_t(C,D)=(AC+AD+BC,\ BD+2tAC).
+\end{equation}
+This product is associative and commutative, with identity $(0,1)$. Therefore
+the pair, and hence the full score polynomial, depends only on $n$. If
+$W_n(t)=2A_n(t)+B_n(t)$ and $W_0(t)=1$, then
+\[
+ W_1(t)=2,\qquad W_2(t)=2+2t,\qquad
+ W_{n+2}(t)=W_{n+1}(t)+2tW_n(t).
+\]
+\end{lemma}
+
+\begin{proof}
+The three Fitch-set cases give \eqref{eq:product}: unlike singleton sets add
+one to the score and can occur in two orders. Direct polynomial expansion
+verifies associativity. Equivalently, writing $u=(0,1)$ and $f=(1,0)$, the
+algebra has identity $u$ and relation $f^2=f+2tu$. An $n$-leaf tree evaluates
+to $f^n$ independent of its bracketing. Apply the linear functional
+$(A,B)\mapsto2A+B$ to $f^{n+2}=f^{n+1}+2tf^n$.
+This is a re-derivation of the binary enumeration of Steel \cite{steel1993},
+not a new topology-invariance claim about parsimony.
+\end{proof}
+
+Substituting $W_n$ into \eqref{eq:bayes} gives
+$P_n=q^{2n-2}W_n(p/q)/2$. Scaling the score-polynomial recurrence yields
+\eqref{eq:recurrence}, since $q^4(2p/q)=2pq^3$.
+Both $R$ and $S$ satisfy $z^2=az+b$, and $R-S>0$ follows from the positive
+discriminant. The right side of \eqref{eq:closed} has initial values $1,q$ and
+the same recurrence, proving the formula. Finally, the edge-record bijection
+proves the edge version of Theorem~\ref{thm:exact}.
+
+\section{Finite bounds and the sharp recovery threshold}
+
+\begin{theorem}[Uniform finite-size bounds]\label{thm:bounds}
+For $0\le p\le1/2$ and every $n\ge1$, the dominant root and optimal accuracy
+satisfy
+\begin{align}
+ q\le R\le1,\qquad
+ \frac54p^2\le1-R\le5p^2,\label{eq:rootgap}\\
+ qR^{n-1}\le P_n(p)\le R^{n-1},\label{eq:sandwich}\\
+ -2p-10(n-1)p^2\le\log P_n(p)
+ \le-\frac54(n-1)p^2.\label{eq:globallog}
+\end{align}
+For $0\le p\le1/10$ there is the sharper error estimate
+\begin{equation}\label{eq:finite}
+ \bigl|\log P_n(p)+5np^2\bigr|\le20np^3+3p.
+\end{equation}
+In particular, $P_n(p)>0$ for all allowed finite parameters.
+\end{theorem}
+
+\begin{proof}
+Let $f(z)=z^2-az-b$. Since $a,b\ge0$, its positive root is at least $a$.
+The identities
+\[
+ f(q)=pq^2(2p-1)\le0,\qquad
+ f(1)=p^2(5-6p+2p^2)\ge0
+\]
+give $q\le R\le1$. The gap identity is
+\begin{equation}\label{eq:gapid}
+ (1-R)(1+R-a)=p^2(5-6p+2p^2).
+\end{equation}
+Here $1\le1+R-a\le2$ and $5/2\le5-6p+2p^2\le5$, proving
+\eqref{eq:rootgap}.
+
+Both $R^{n-1}$ and $qR^{n-1}$ satisfy the same nonnegative-coefficient
+recurrence as $P_n$. Their values bracket $P_1=1$ and $P_2=q$ because
+$q\le R\le1$. Two-step induction proves \eqref{eq:sandwich}. The logarithm
+inequalities $1-z^{-1}\le\log z\le z-1$ for $z>0$, together with
+$q,R\ge1/2$ and \eqref{eq:rootgap}, give
+$\log q\ge-2p$ and $-10p^2\le\log R\le-5p^2/4$.
+Logging \eqref{eq:sandwich} proves \eqref{eq:globallog}.
+
+For the sharper estimate, exact polynomial certificates are
+\begin{align*}
+ f(1-5p^2)&=16p^3(2p-1),\\
+ f(1-5p^2+16p^3)&=16p^4(16p^2-11p+4).
+\end{align*}
+Their signs on $[0,1/10]$ locate the positive root:
+$1-5p^2\le R\le1-5p^2+16p^3$.
+The lower bound and
+\[
+ (1+5p^2+20p^3)(1-5p^2)-1
+   =5p^3(4-5p-20p^2)\ge0
+\]
+imply $R^{-1}\le1+5p^2+20p^3$. The two logarithm inequalities now yield
+$|\log R+5p^2|\le20p^3$. Finally,
+\[
+ \log q+(n-1)\log R\le\log P_n\le(n-1)\log R,
+ \qquad \log q\ge-2p.
+\]
+Combining these bounds and $5p^2\le3p$ proves \eqref{eq:finite}.
+All constants are uniform in tree shape and size.
+\end{proof}
+
+\begin{corollary}[Complete critical window and both converses]\label{cor:threshold}
+Let $T_n$ be any sequence of rooted binary trees with $n$ observed leaves, and
+let $0\le p_n\le1/2$. Write $P_n=P_{T_n}(p_n)$. Then
+\begin{enumerate}[label=(\roman*)]
+\item If $np_n^2\to\lambda\in[0,\infty)$, then
+      $P_n\to\exp(-5\lambda)$.
+\item $P_n\to1$ if and only if $np_n^2\to0$.
+\item $P_n\to0$ if and only if $np_n^2\to\infty$.
+\end{enumerate}
+Thus $p_n=c/\sqrt n$ has limiting optimal success $e^{-5c^2}$.
+In the vanishing-success regime no randomized estimator can consistently
+recover the complete hidden-state vector.
+\end{corollary}
+
+\begin{proof}
+In (i), bounded $np_n^2$ implies $p_n\to0$, and
+$np_n^3=(np_n^2)p_n\to0$. Apply \eqref{eq:finite} and continuity of the
+exponential. This proves the sufficient direction of (ii). Conversely, if
+$P_n\to1$, the upper bound in \eqref{eq:globallog} forces
+$(n-1)p_n^2\to0$, hence $np_n^2\to0$. For (iii), the same upper bound gives
+sufficiency. If $P_n\to0$, then $\log P_n\to-\infty$, and the lower bound
+$\log P_n\ge-1-10(n-1)p_n^2$ forces $np_n^2\to\infty$.
+The pointwise Bayes upper bound applies to every estimator.
+\end{proof}
+
+\section{Evaluation, interpretation, and limits of the result}
+
+For $n\ge2$, evaluate the exact recurrence with
+\[
+ \begin{pmatrix}P_n\\P_{n-1}\end{pmatrix}
+ =\begin{pmatrix}q^2&2pq^3\\1&0\end{pmatrix}^{n-2}
+   \begin{pmatrix}q\\1\end{pmatrix}.
+\]
+Binary powering uses $O(\log n)$ rational arithmetic operations and a constant
+number of matrix entries. This is an arithmetic-operation bound: exact output
+numerators and denominators may have $\Theta(n)$ bits even for fixed rational
+$p$. The supplied implementation also evaluates the logarithm from
+\eqref{eq:closed} at user-selected decimal precision; that mode is numerical,
+not a certified interval computation. Constructing a MAP assignment for a
+particular observed pattern still uses the classical linear-time Fitch
+algorithm; no new reconstruction algorithm is claimed there.
+
+At the critical scaling $p=1/\sqrt n$, even optimal joint recovery has limiting
+success $e^{-5}\simeq0.006738$. This does not say that individual ancestral
+states are badly estimated. It quantifies the much stricter requirement that
+all $n-1$ hidden states be correct simultaneously.
+
+The unrooted reference-leaf convention of Steel--Penny has $2n-3$ edges and is
+a different model. Suppressing the hidden root in our process does not preserve
+homogeneity: its two adjacent $p$-edges combine to a flip probability
+$2p(1-p)$. The theorems and formal targets use only the explicitly rooted
+convention above.
+
+The question remains open beyond this class. Edge-specific probabilities
+destroy the reduction to a single score variable; larger alphabets require
+more Fitch-set types; nonuniform priors change the root weighting; and losses
+that ask for only selected changes differ from exact recovery of the entire
+record. We make no claim about those settings, uncertain tree topology or
+parameters, indels, or continuous-time mutation-event paths.
+
+\section{Verification and formal correspondence}
+
+The Lean draft uses actual leaf observations and compatible hidden assignments
+as recursive finite products. It proves the Fitch lower bound and an attaining
+assignment, the maximum-mass bridge for all deterministic and randomized
+vertex-state decoders, the injective edge-record encoding, the weighted
+enumeration, the exact recurrence and closed form, and the quantitative scalar
+bounds and limiting conclusions. The paper's generative normalization
+interpretation and the implementation's arithmetic/bit-cost discussion are
+handwritten; no probability-measure library or executable-code refinement is
+claimed. The exact declaration map and remaining engineering steps appear in
+\texttt{COVERAGE.md}.
+
+The independent checker enumerates all 48 unordered rooted binary shapes with
+at most eight leaves, examining 857,898 complete vertex assignments. For seven
+rational flip probabilities it sums the actual maximum joint mass for every
+observed leaf pattern and agrees exactly with the recurrence in 336 cases.
+It includes 25,690 positive-mass tied observations. The enumerator does not use
+Fitch scores. Separate checks verify 1,280 rational matrix/recurrence evaluations,
+four polynomial certificates, and the endpoint identities. Numerical window
+diagnostics are explicitly distinguished from proofs.
+
+The draft and independent Challenge/Solution package pin the reference Lean and
+Mathlib dependencies. As requested, Lean compilation, kernel replay, Palomar
+Comparator, and NanoDa have \emph{not} been run. Source review and finite
+checks may miss elaboration or proof-engineering errors. No external submission
+or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{gascuel2014}
+O.~Gascuel and M.~Steel.
+Predicting the ancestral character changes in a tree is typically easier than
+predicting the root state.
+\emph{Systematic Biology} 63(3):421--435, 2014.
+\href{https://doi.org/10.1093/sysbio/syu010}{doi:10.1093/sysbio/syu010}.
+
+\bibitem{fitch1971}
+W.~M.~Fitch.
+Toward defining the course of evolution: minimum change for a specific tree
+topology. \emph{Systematic Zoology} 20(4):406--416, 1971.
+\href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
+
+\bibitem{goldman1990}
+N.~Goldman. Maximum likelihood inference of phylogenetic trees, with special
+reference to a Poisson process model of DNA substitution and to parsimony
+analyses. \emph{Systematic Zoology} 39(4):345--361, 1990.
+\href{https://doi.org/10.2307/2992355}{doi:10.2307/2992355}.
+
+\bibitem{steel1993}
+M.~Steel. Distributions on bicoloured binary trees arising from the principle of
+parsimony. \emph{Discrete Applied Mathematics} 41(3):245--261, 1993.
+\href{https://doi.org/10.1016/0166-218X(90)90058-K}{doi:10.1016/0166-218X(90)90058-K}.
+
+\bibitem{steelGoldstein1996}
+M.~Steel, L.~Goldstein, and M.~S.~Waterman.
+A central limit theorem for the parsimony length of trees.
+\emph{Advances in Applied Probability} 28(4):1051--1071, 1996.
+\href{https://doi.org/10.2307/1428164}{doi:10.2307/1428164}.
+
+\bibitem{steelPenny2000}
+M.~Steel and D.~Penny. Parsimony, likelihood, and the role of models in molecular
+phylogenetics. \emph{Molecular Biology and Evolution} 17(6):839--850, 2000.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026364}{doi:10.1093/oxfordjournals.molbev.a026364}.
+
+\bibitem{steelPenny2005}
+M.~Steel and D.~Penny. Maximum parsimony and the phylogenetic information in
+multistate characters. In V.~A.~Albert, ed., \emph{Parsimony, Phylogeny, and
+Genomics}, Chapter~9, pp.~163--178. Oxford University Press, 2005
+(publisher online record 2006).
+\href{https://doi.org/10.1093/acprof:oso/9780199297306.003.0009}{doi:10.1093/acprof:oso/9780199297306.003.0009}.
+
+\bibitem{boyko2026}
+J.~D.~Boyko, K.~J.~Gontjes, E.~S.~Snitkin, and S.~A.~Smith.
+Resolving competing evolutionary histories in joint ancestral state
+reconstruction. \emph{Proceedings of the National Academy of Sciences}
+123(15):e2528064123, 2026.
+\href{https://doi.org/10.1073/pnas.2528064123}{doi:10.1073/pnas.2528064123}.
+\end{thebibliography}
+\end{document}
