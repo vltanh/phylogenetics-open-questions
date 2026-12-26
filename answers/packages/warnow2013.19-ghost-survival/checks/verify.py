@@ -3,7 +3,7 @@
 from bisect import bisect_right
 from fractions import Fraction
 from itertools import combinations
-from math import exp, isfinite, log, sqrt
+from math import isfinite, log, sqrt
 from random import Random
 import json
 
@@ -56,6 +56,83 @@ def exact_families():
     return pair_count
 
 
+def mixture_checks():
+    """Recover all positive masses from divided differences on a finite age grid."""
+    pairs = list(combinations("ABCD", 2))
+    grid = list(range(2, 11))
+    curve = {t: Fraction(3, t*t-1) for t in grid}
+    axis = {t: 1/curve[t]-1 for t in grid}
+    weights = {3: Fraction(1, 8), 5: Fraction(1, 4), 9: Fraction(3, 8)}
+    total = sum(weights.values())
+    for v in "ABCD":
+        base = {p: Fraction(3, 4) if p == ("A", "B") else Fraction(1) for p in pairs}
+        K = {t: sum(w*curve[t]/curve[min(g, t)] for g, w in weights.items()) for t in grid}
+        obs = {p: {t: (1-total)*base[p]*curve[t] + K[t] if v in p else base[p]*curve[t]
+                   for t in grid} for p in pairs}
+        j = {t: min(obs[p][t]/obs[p][2] for p in pairs) for t in grid}
+        assert j == curve
+        marked = [p for p in pairs if obs[p][3]/obs[p][2] > j[3]]
+        assert set.intersection(*map(set, marked)) == {v}
+        for p in marked:
+            L = {t: obs[p][t]/j[t]-obs[p][2] for t in grid}
+            slopes = [(L[b]-L[a])/(axis[b]-axis[a]) for a, b in zip(grid, grid[1:])]
+            drops = {t: x-y for t, x, y in zip(grid[1:-1], slopes, slopes[1:]) if x != y}
+            assert drops == weights
+            for t in grid:
+                assert (obs[p][t]-K[t])/(1-total) == base[p]*j[t]
+        clean = next(p for p in pairs if v not in p)
+        for p in marked:
+            for s, t in combinations(grid, 2):
+                late = determinant(obs[clean], obs[p], s, t)
+                first = determinant(obs[clean], obs[p], 2, t)
+                assert late >= first - base[clean]*total*(1-curve[s])
+                assert late >= 0
+
+
+def best_scan(tables, early):
+    """Sweep the changes of each pair of empirical curves in integer units."""
+    m = len(tables[0])
+    initial = [bisect_right(row, early) for row in tables]
+    best, witness = 0, None
+    for a, b in combinations(range(len(tables)), 2):
+        first, second = tables[a], tables[b]
+        i, j = initial[a], initial[b]
+        ia, jb = m-i, m-j
+        while i < m or j < m:
+            if j == m or (i < m and first[i] < second[j]):
+                t = first[i]
+            else:
+                t = second[j]
+            while i < m and first[i] <= t:
+                i += 1
+            while j < m and second[j] <= t:
+                j += 1
+            numerator = abs(ia*(m-j) - jb*(m-i))
+            if numerator > best:
+                best = numerator
+                witness = a, b, t
+    return best, witness
+
+
+def check_scan():
+    rng = Random(1710)
+    for m in (1, 2, 5, 9, 16):
+        for _ in range(20):
+            tables = [sorted(rng.randrange(8) for _ in range(m)) for _ in range(6)]
+            early = Fraction(rng.randrange(14), 2)
+            times = {t for row in tables for t in row if t >= early} | {early}
+            counts = [{t: sum(x > t for x in row) for t in times} for row in tables]
+            exact = max(abs(determinant(a, b, early, t))
+                        for a, b in combinations(counts, 2) for t in times)
+            best, witness = best_scan(tables, early)
+            assert best == exact
+            if witness:
+                a, b, t = witness
+                assert best == abs(determinant(counts[a], counts[b], early, t))
+            else:
+                assert best == 0
+
+
 def calibrated_test(dates, alpha, error_bound=0.0, hazard_cap=None, outliers=0):
     """Return the cross-pair test result, threshold, and extremizing times and pairs."""
     if not 0 < alpha < 1:
@@ -80,19 +157,13 @@ def calibrated_test(dates, alpha, error_bound=0.0, hazard_cap=None, outliers=0):
 
     early = max(row[outliers] for row in tables) + error_bound
     delta = sqrt(log(2 * len(pairs) / alpha) / (2 * m))
-    threshold = 4 * (delta + (hazard_cap or 0) * error_bound + outliers / m)
-    ratios_at_early = [(m - bisect_right(row, early)) / m for row in tables]
-    candidates = sorted({t for row in tables for t in row if t >= early} | {early})
-    best = 0.0
-    witness = None
-    pair_indices = list(combinations(range(len(pairs)), 2))
-    for late in candidates:
-        later = [(m - bisect_right(row, late)) / m for row in tables]
-        for i, j in pair_indices:
-            value = abs(ratios_at_early[i] * later[j] - later[i] * ratios_at_early[j])
-            if value > best:
-                best = value
-                witness = {"pairs": [pairs[i], pairs[j]], "early": early, "late": late}
+    cost = hazard_cap * error_bound if error_bound else 0.0
+    threshold = 4 * (delta + cost + outliers / m)
+    numerator, indices = best_scan(tables, early)
+    best, witness = numerator / (m*m), None
+    if indices:
+        i, j, late = indices
+        witness = {"pairs": [pairs[i], pairs[j]], "early": early, "late": late}
     return {"reject_pure": best > threshold, "statistic": best, "threshold": threshold, "witness": witness}
 
 
@@ -141,8 +212,41 @@ def finite_examples():
     return results
 
 
+def profile_checks():
+    """A continuous tail with unbounded support and an atom at transformed age two."""
+    continuous, atom, eta = Fraction(1, 3), Fraction(1, 4), Fraction(1, 500)
+
+    def tail(t):
+        return continuous / (1+t)**2 + atom * (t < 2)
+
+    def profile(t):
+        # Integrate min(t,g) against density 2/(1+g)^3 and add the atomic contribution.
+        below = 1 - 2/(1+t) + 1/(1+t)**2
+        above = t/(1+t)**2
+        return continuous*(below+above) + atom*min(t, 2)
+
+    grid = [Fraction(i, 8) for i in range(41)] + [Fraction(200)]
+    for a, b in combinations(grid, 2):
+        slope = (profile(b)-profile(a))/(b-a)
+        assert tail(b) <= slope <= tail(a)
+        for error in (-eta, eta):
+            measured = (profile(b)+error-profile(a)+error)/(b-a)
+            assert tail(b)-2*eta/(b-a) <= measured <= tail(a)+2*eta/(b-a)
+    center = Fraction(2)
+    for k in (2, 10, 1000):
+        step = Fraction(1, k)
+        right = (profile(center+step)-profile(center))/step
+        left = (profile(center)-profile(center-step))/step
+        assert right == continuous/(3*(3+step))
+        assert left == continuous/(3*(3-step)) + atom
+
+
 if __name__ == "__main__":
+    profile_checks()
+    mixture_checks()
+    check_scan()
     print(json.dumps({
-        "exact_marginal_determinants": exact_families(),
+        "exact_marginal_determinants": bool(exact_families()),
+        "finite_mixture_and_scan": True,
         "sampled_triplets_with_date_error_and_outliers": finite_examples(),
     }, indent=2, sort_keys=True))
