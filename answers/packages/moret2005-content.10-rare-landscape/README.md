@@ -1,11 +1,21 @@
 # The low-rate parsimony and profile likelihood landscape on genome states
 
-A partial answer to [moret2005-content.10](../../../questions/moret2005-content.10.json). For rare changes on a fixed finite genome state space, expected parsimony and the leading population profile-likelihood contrast are functions of cuts of the true splits in each candidate topology. The manuscript permits sparse fitted transition graphs and unconstrained continuous fitted branch lengths. It gives the next likelihood coefficient as an optimization over shortest-history polynomials. Both NNI alternatives at one true edge tie through this coefficient and drive their new central edge to smaller order than the true edge scale. The compact shared-support rate-family extension is in the paper.
+A partial answer to [moret2005-content.10](../../../questions/moret2005-content.10.json) treats finite abstract state spaces with a common stationary distribution and generating branch times proportional to a small parameter. The candidate uses a fixed irreducible reversible generator with arbitrary nonnegative fitted times. Its jump graph may omit true moves.
 
-The [TeX](docs/paper.tex), [PDF](docs/paper.pdf) and [source review](RESEARCH.md) distinguish the extension from Štefankovič and Vigoda's fully positive leading result. The model uses population scores, a fixed finite state space and a common stationary law. General branch scales, unrelated root laws, and finite-sample optimization remain outside the result.
+For every fixed candidate, metric parsimony has a leading penalty determined by cut costs of the true splits. The population profile likelihood uses that penalty for the fitted jump distance, followed by an optimization over shortest-history polynomials. A near-optimal fit has asymptotic total length determined by its leading cost and mean exit rate. The nearest-neighbor interchanges at one true edge agree through the order of the generating scale. Their fitted central edges have smaller order. The choice of true edge scales can reverse comparisons between interchanges at different edges.
 
-Run `python checks/verify.py`. This checks 192 exact shortest-history polynomial comparisons for NNI neighbors of four- and six-taxon trees, including their central-edge behavior and the metric cut count. It also checks the low-rate likelihood expansion for a small model with different generating and fitted transition supports. It uses only the Python standard library.
+The [paper](docs/paper.pdf), [TeX](docs/paper.tex), [source review](RESEARCH.md) and [proof map](docs/FORMALIZATION.md) give the assumptions and proofs. Arbitrary generating branch lengths, joint optimization of the fitted generator, mixtures of topologies and finite-sample search remain outside this result.
 
-The Lean draft specifies the finite tree and rate model, parsimony and likelihood scores, profile over times, polynomial, length bound, and NNI statements. It uses the fixed-generator results. The compact generator-family extension and the SPR consequence remain in the manuscript. Seven library proof holes are recorded. Lean and Comparator compilation were deferred.
+## Verification
 
-The [pinned standalone Palomar archive](submission.zip) contains the Challenge, Solution, metadata, paper and checks. Bernard M. E. Moret, Jijun Tang and Tandy Warnow posed the question. OpenAI Codex derived and drafted the result under The-Anh Vu-Le's direction.
+From the package directory, run
+
+```sh
+python3 checks/verify.py
+cd lean
+python3 scripts/sync_palomar.py
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+```
+
+The [challenge](lean/palomar/RareLandscape/Challenge.lean) imports the mathematical definitions and has intentional proof placeholders. The [solution](lean/palomar/RareLandscape/Solution.lean) imports the [proof library](lean/RareLandscape/Main.lean). The [Comparator configuration](lean/palomar/RareLandscape/comparator.json) and [alignment](lean/palomar/RareLandscape/formalization.yaml) describe the targets in the [standalone archive](submission.zip).
