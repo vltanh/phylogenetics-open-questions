@@ -1,14 +1,28 @@
-# Gene tree uncertainty in biological duplication–loss parsimony
+# Gene tree uncertainty in biological duplication and loss parsimony
 
-Partial answer to [bayzid2018.4](../../../questions/bayzid2018.4.json), the reconciliation and gene tree uncertainty question in Bayzid and Warnow (2018), Conclusion, p. 11.
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/REPORT.md) · [Question](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/bayzid2018.4.json)
 
-Marginal gene-clade splits determine expected duplication and loss counts on each species branch, the expected gene tree parsimony objective and copy-pair orthology probabilities under LCA reconciliation. Conditional clade amalgamation preserves these expectations even when it changes the distribution of total cost. The manuscript gives an exact constrained search and an unrestricted O(n·3ⁿ + M) arithmetic algorithm from M compact records.
+Given noisy reports of gene clades, a conditional clade model yields posterior split probabilities. These determine expected duplications and losses under either biological loss convention and allow exact minimization of expected species tree cost. The paper gives a case where using the most probable gene tree instead raises expected cost by $21/46$.
 
-- [TeX](docs/paper.tex) and [PDF](docs/paper.pdf)
-- [Exact finite checker](checks/verify.py), run with python3 checks/verify.py
-- [Draft Lean definitions](lean/ReconciliationUncertainty/Defs.lean) and [statements](lean/ReconciliationUncertainty/Main.lean)
-- [Standalone Palomar source](submission.zip), with [SHA-256](submission.zip.sha256)
+The model assumes rooted binary trees and a fixed test panel with known sensitivity and false positive rates. Unobserved copies due to detection failure and empirical calibration are outside its scope.
 
-The six unfinished Lean targets cover expected cost, event localization, the constrained optimal substructure, clade marginal preservation, copy-pair orthology and the variance example. The full cost-distribution recurrence and time bound appear in the manuscript. Lean and Comparator execution were deferred. The toolchain and dependency revisions are pinned.
+## Reproduce the checks
 
-The distributions of candidate gene trees are supplied. Calibrating them and distinguishing technical non-detection from biological gene loss remain open. Md Shamsuzzoha Bayzid and Tandy Warnow posed the question. The-Anh Vu-Le directed this research. OpenAI Codex developed the results, checks and Lean draft.
+From the catalogue package directory, use Python 3.10 or later with PyYAML, the pinned Lean toolchain and a Linux environment with Bubblewrap.
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/noisy.py
+python3 -B checks/package.py
+sha256sum -c MANIFEST.sha256
+(cd lean && lake exe cache get && lake build)
+python3 -B checks/comparator.py
+```
+
+[Exact enumeration](checks/verify.py) compares path counts with the species decomposition, tests constrained optima and computes event distributions. [Noisy inference](checks/noisy.py) exposes `posterior` for clade and split probabilities and `estimate` for the minimum risk and a minimizing species tree. Use bit masks for sets, zero-based leaf indices, rational weights and sorted pairs of child masks for allowed splits. The functions support incomplete species coverage and repeated measurements.
+
+The [Challenge](lean/palomar/ReconciliationUncertainty/Challenge.lean) imports definitions and states the targets with placeholders. The library and [Solution](lean/palomar/ReconciliationUncertainty/Solution.lean) have proofs. The [audit](lean/scripts/Audit.lean) allows only propositional extensionality, classical choice and quotient soundness. The [replay script](checks/comparator.py) compares fresh local exports with the Lean kernel, NanoDa and verified con-ron. It assumes trusted local sources and dependencies.
+
+The [archive](submission.zip) puts the contents of `lean/` at the archive root. Verify its [checksum](submission.zip.sha256) before extraction. Run the package and manifest checks from the catalogue layout.
+
+Md Shamsuzzoha Bayzid and Tandy Warnow posed the question. The-Anh Vu-Le directed this research. AI assistance covered the manuscript, formalization, implementation and review.

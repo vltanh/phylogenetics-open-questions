@@ -13,7 +13,7 @@ inductive Tree (α : Type)
   | node : Tree α → Tree α → Tree α
   deriving DecidableEq
 
-open Tree
+open ReconciliationUncertainty.Tree
 
 def leaves {α : Type} : Tree α → List α
   | leaf x => [x]

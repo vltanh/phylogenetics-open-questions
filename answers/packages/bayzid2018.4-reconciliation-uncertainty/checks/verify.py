@@ -40,14 +40,22 @@ def tree_records(tree, leaf_map):
     return a | b, [*left, *right, (a, b)]
 
 
+def copy_labels(tree):
+    if isinstance(tree, int):
+        yield tree
+    else:
+        for child in tree:
+            yield from copy_labels(child)
+
+
 def taxon_summary(weighted_families):
     leaf, root, interior, split = (Counter() for _ in range(4))
     for sample, leaf_map in weighted_families:
         for weight, tree in sample:
             root_mask, nodes = tree_records(tree, leaf_map)
             root[root_mask] += weight
-            for label in leaf_map:
-                leaf[1 << label] += weight
+            for copy in copy_labels(tree):
+                leaf[1 << leaf_map[copy]] += weight
             for a, b in nodes:
                 interior[a | b] += weight
                 split[tuple(sorted((a, b)))] += weight
@@ -58,7 +66,7 @@ def species_paths(tree, prefix=()):
     if isinstance(tree, int):
         node = 1 << tree
     else:
-        node = tree_records(tree, tuple(range(20)))[0]
+        node = sum(1 << x for x in copy_labels(tree))
     path = (*prefix, node)
     if isinstance(tree, int):
         return {tree: path}
@@ -196,6 +204,7 @@ def optimum(n, stats, d, ell, stem=False, allowed=None):
 
 
 def copy_split_table(sample, copies):
+    sample = tuple((Fraction(w), gene) for w, gene in sample)
     appearances, splits = Counter(), Counter()
 
     def visit(gene, weight):
@@ -203,13 +212,19 @@ def copy_split_table(sample, copies):
             mask = 1 << gene
         else:
             a, b = sorted((visit(gene[0], weight), visit(gene[1], weight)))
+            if a & b:
+                raise ValueError("Each copy must occur once")
             mask = a | b
             splits[a, b] += weight
         appearances[mask] += weight
         return mask
 
     for weight, gene in sample:
-        assert visit(gene, weight) == (1 << copies) - 1
+        if weight < 0:
+            raise ValueError("A sample weight must be nonnegative")
+        if weight:
+            if visit(gene, weight) != (1 << copies) - 1:
+                raise ValueError("The sample must share one copy set")
     children = defaultdict(list)
     for (a, b), weight in splits.items():
         children[a | b].append((a, b, weight / appearances[a | b]))
@@ -249,7 +264,7 @@ def lca_all(paths):
     return first
 
 
-def cost_distribution(children, leaf_map, species, stem=False):
+def cost_distribution(children, leaf_map, species, stem=False, full=None):
     paths = species_paths(species)
 
     @cache
@@ -263,6 +278,8 @@ def cost_distribution(children, leaf_map, species, stem=False):
         result = Counter()
         here = mapping(c)
         for a, b, prob in children[c]:
+            if not prob:
+                continue
             left, right = map(mapping, (a, b))
             dup = int(here == left or here == right)
             loss = len(left) + len(right) - 2 * len(here) - 2 * (1 - dup)
@@ -271,7 +288,7 @@ def cost_distribution(children, leaf_map, species, stem=False):
                     result[da + db + dup, la + lb + loss] += prob * pa * pb
         return result
 
-    root = (1 << len(leaf_map)) - 1
+    root = (1 << len(leaf_map)) - 1 if full is None else full
     extra = len(mapping(root)) - 1 if stem else 0
     return Counter({(a, b + extra): m for (a, b), m in local(root).items()})
 
@@ -281,7 +298,6 @@ def mean_score(d, l, d_weight, l_weight):
 
 
 def check_mass_and_dp():
-    cases = 0
     leaf_maps = [(0, 1, 2, 3), (0, 0, 2, 3), (1, 1, 1, 4), (1, 4, 1, 2)]
     for leaf_map in leaf_maps:
         copies = len(leaf_map)
@@ -294,7 +310,6 @@ def check_mass_and_dp():
                 for weight, gt in sample:
                     single = taxon_summary([(((1, gt),), leaf_map)])
                     assert direct_events(gt, host, leaf_map, stem) == projected_summary(host, single, stem)
-                    cases += 1
                 local = projected_summary(host, stats, stem)
                 distribution = cost_distribution(children, leaf_map, host, stem)
                 assert sum(distribution.values()) == 1
@@ -328,7 +343,6 @@ def check_mass_and_dp():
                 allowed = set(tuple(sorted(x)) for x in tree_records(host, tuple(range(5)))[1])
                 assert optimum(5, stats, d, ell, stem, allowed)[0] == best
                 assert optimum(5, stats, d, ell, stem, set()) is None
-    return cases
 
 
 def check_variance():
@@ -351,10 +365,37 @@ def check_variance():
             mean += weight * cost
         assert variance == expected and mean == 4
     assert sum(weight * (sum(event) - 4)**2 for event, weight in law.items()) == 8
+    independent = tuple((Fraction(1, 4), (x, y)) for x in (a, b) for y in (c, d))
+    for sample, target in ((corr, Fraction(2, 3)), (anti, Fraction(1, 3)),
+                           (independent, Fraction(1, 2))):
+        weighted = [(w * Fraction(2 if x == a else 1, 3), y) for w, (x, y) in sample]
+        assert sum(w for w, y in weighted if y == c) / sum(w for w, y in weighted) == target
+
+
+def check_variable_support():
+    host = ((0, 1), 2)
+    labels = (0, 1, 2)
+    left, right = [((1, x),) for x in (0, 2)]
+    stats = [taxon_summary([(law, labels)]) for law in (left, right)]
+    assert not stats[0][-1] and not stats[1][-1]
+    for stem in (False, True):
+        costs = [mean_score(*projected_summary(host, x, stem), 1, 1) for x in stats]
+        assert costs == ([2, 1] if stem else [0, 0])
+    sample = ((Fraction(1, 3), 2), (Fraction(2, 3), (0, 1)))
+    mixed = taxon_summary([(sample, labels)])
+    for stem in (False, True):
+        score = sum(w * mean_score(*direct_events(g, host, labels, stem), 1, 1)
+                    for w, g in sample)
+        assert score == mean_score(*projected_summary(host, mixed, stem), 1, 1)
+    tree = ((0, 1), 2)
+    sparse, _ = copy_split_table(((1, tree),), 3)
+    sparse[7].append((1, 6, 0))
+    assert cost_distribution(sparse, labels, host) == {(0, 0): 1}
+    assert copy_split_table(((1, tree), (0, ((0, 2), 1))), 3) == copy_split_table(((1, tree),), 3)
 
 
 if __name__ == "__main__":
-    count = check_mass_and_dp()
+    check_mass_and_dp()
     check_variance()
-    print(f"Verified {count:,} explicit reconciliations, posterior orthology, both birth conventions,")
-    print("constrained and unrestricted optima, and the exact variance example.")
+    check_variable_support()
+    print("Reconciliation counts, orthology, constrained optima and cost distributions agree.")
