@@ -1,13 +1,25 @@
 # Detecting an unsampled basal donor from pairwise coalescence times
 
-Partial answer to [warnow2013.19](../../../questions/warnow2013.19.json). The [draft paper](docs/paper.pdf) and [TeX source](docs/paper.tex) give the model and proofs.
+[Question](../../../questions/warnow2013.19.json) · [Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/REPORT.md)
 
-Under a pure multispecies coalescent all pairwise survival curves become proportional after the species root, even if ancestral population sizes vary over time. A single pulse from a donor older than the sampled root breaks that proportionality. With at least three species, the exact marginal curves also identify the recipient, inheritance probability, and donor divergence time. A two-species example gives the exact sampling boundary for this model. The pulse time itself cannot be recovered with one gene lineage per sampled species.
+Under a pure panmictic multispecies coalescent, all pairwise survival curves become proportional after the sampled root, even with time-varying hazards. A single terminal recipient that sometimes follows an unsampled route older than the root breaks this relation. With at least three sampled taxa the marginal curves identify the recipient, root and sampled divergence ages, all native survival curves and the donor-age distribution. The right slope of the centered profile in the transformed clock gives the probability of a donor older than the chosen age. This works for discrete and continuous distributions, including those with unbounded support. The pulse time itself cannot be recovered with one lineage per sampled species.
 
-The finite-locus test allows bounded dating error and a specified number of inaccurate dates per pair, with explicit error bounds. Run `python checks/verify.py` for independent rational identities and seeded three-species coalescent checks. Its `calibrated_test` function accepts a mapping from each unordered pair of sampled taxa to its dates by locus, a false-positive tolerance `alpha`, and optional `error_bound`, `hazard_cap` and per-pair `outliers`. The result returns the maximum determinant and its witnessing times and pairs. The probability that the supplied error bounds fail must be added to `alpha`.
+A finite-locus test allows bounded dating errors and a specified number of outliers per pair. Its error bounds combine per-pair empirical deviations with the probability that the error assumptions fail. An order-statistic argument controls power without a positive lower bound on the ancestral hazard.
 
-The scope is one unsampled basal donor versus a panmictic species tree. Duplication and loss, multiple pulses, ancestral structure, and estimating or calibrating dates directly from finite alignments remain open here.
+The distinction is between a panmictic species tree and a specified family of basal routes affecting a single recipient. Duplication and loss, ancestral population structure, transfers affecting several recipients and calibration of dating errors from finite alignments remain open.
 
-The standalone `palomar-source.zip` pins `leanprover/lean4:v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Nine theorem bodies remain unfinished. The paper supplies the coalescent, observational-equivalence and finite probability arguments, and the Lean draft states the marginal identities and deterministic calibration bounds. Lean and Comparator compilation were deferred.
+## Verification
 
-Tandy Warnow posed the question. The-Anh Vu-Le directed the work. OpenAI Codex assisted with the mathematical drafting, checks and formalization sources.
+[Definitions](lean/GhostSurvival/Model.lean) · [Library](lean/GhostSurvival/Statements.lean) · [Challenge](lean/palomar/GhostSurvival/Challenge.lean) · [Solution](lean/palomar/GhostSurvival/Solution.lean) · [Comparator](lean/palomar/GhostSurvival/comparator.json) · [Alignment](lean/palomar/GhostSurvival/formalization.yaml) · [Archive](palomar-source.zip)
+
+The Lake build and declaration-level axiom audit pass. Local Comparator accepted the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. From the package root run
+
+```sh
+sha256sum -c MANIFEST.sha256
+python3 checks/package.py
+python3 checks/verify.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
+```
+
+The [finite checks](checks/verify.py) use exact rational curves for the contrast identities and mixture inversion. They compare a sweep over paired sorted lists with exhaustive evaluation including ties. Seeded triplet examples illustrate the decisions under perturbed dates and outliers.

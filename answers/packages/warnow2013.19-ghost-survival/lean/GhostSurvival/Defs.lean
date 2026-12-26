@@ -1,8 +1,8 @@
-import Mathlib
+module
+public import Mathlib
 
+@[expose] public noncomputable section
 namespace GhostSurvival
-
-noncomputable section
 
 abbrev Pair (X : Type) := {p : Finset X // p.card = 2}
 
@@ -61,5 +61,4 @@ def boundedSurvival {X : Type} (w : Pair X → ℝ → ℝ) : Prop :=
 def errorAllowance (delta cap h : ℝ) (u m : ℕ) : ℝ :=
   delta + cap * h + (u : ℝ) / (m : ℝ)
 
-end
 end GhostSurvival
