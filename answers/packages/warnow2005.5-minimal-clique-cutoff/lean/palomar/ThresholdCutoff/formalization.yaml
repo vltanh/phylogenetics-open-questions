@@ -1,8 +1,12 @@
 version: v0.4
 project:
   name: A smallest certified cutoff for threshold-graph phylogenetic decomposition
-  description: Sharp cutoff and fill-width guarantees for noisy threshold-graph phylogenetic
-    decomposition.
+  description: Weighted quartet depth is the smallest diameter at which the exact maximal-clique subtrees determine
+    a positive binary tree. Under local distance error below half the shortest internal edge, the first complete
+    dyadic closure estimates that threshold within the error. Before tree inference, a search for the largest
+    affordable threshold tests whether the observed diameter and clique-size limits permit complete recovery by
+    filtered quartet calls. After recovery, a linear program controls fill width and a dynamic program selects
+    a sparse determining family.
   authors:
   - Formal Phylogenetics contributors
   responsible_maintainers:
@@ -20,15 +24,21 @@ sources:
   authors:
   - Formal Phylogenetics contributors
   type: original-proof
-  relationship: other
-  location: answers/packages/warnow2005.5-minimal-clique-cutoff/docs/paper.pdf
-- title: Large-scale phylogenetic analysis
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean uses rational weighted compatible cuts, an incident partition at a deepest edge and a cherry certificate
+    at the true depth. It proves the NNI obstruction, dyadic inference, maximal-clique threshold equivalence,
+    first successful width, sparse certificate and completion bounds, pooled inputs under separator splits and
+    the capacity criterion. The nearest-leaf construction, coherent subclass, optimization recurrences, complexity
+    and numerical examples are manuscript arguments.
+- title: Large-scale Phylogenetic Analysis
   authors:
   - Tandy Warnow
-  type: article
+  type: book
   relationship: background
-  location: Section 1.5.3, pp. 1-13–1-14, registered question warnow2005.5 at https://tandy.cs.illinois.edu/dcm-chapter.pdf#page=13
+  location: Author's draft, Section 1.5.3, pp. 1-13 and 1-14
   author_endorsement: not-contacted
+  id: doi:10.1201/9781420036275.ch21
 - title: A few logs suffice to build (almost) all trees (I)
   authors:
   - Péter L. Erdős
@@ -37,8 +47,7 @@ sources:
   - Tandy J. Warnow
   type: article
   relationship: background
-  location: Claim 4, Theorems 6–7, pp. 165–171, weighted representatives and dyadic
-    closure at https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf
+  location: Claim 4, Theorems 6–7, pp. 165–171, weighted representatives and dyadic closure at https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf
   author_endorsement: not-contacted
 - title: A few logs suffice to build (almost) all trees (II)
   authors:
@@ -68,62 +77,160 @@ sources:
   location: pp. 47–56, subtree intersection characterization
   id: doi:10.1016/0095-8956(74)90094-X
   author_endorsement: not-contacted
+- type: article
+  title: Combinatorics of linked systems of quartet trees
+  authors:
+  - Emili Moan
+  - Joseph Rusinko
+  relationship: background
+  location: Theorem 3.1 at https://arxiv.org/abs/1405.2464
+  author_endorsement: not-contacted
 status:
-  scope: Seven proof obligations remain unfinished. Dyadic closure, exact-tree witnesses,
-    chordal graph realization and polynomial-time linear programming are manuscript
-    bridges. Lean and Comparator compilation were deferred.
-  sorry_count: 7
+  scope: The noisy guarantee uses short-distance accuracy around an additive metric. The capacity criterion concerns
+    filtered four-point calls on maximal cliques. Separator parts preserve coverage but can exceed the clique
+    limits. Performance of arbitrary base estimators and end-to-end computational gains remain open. Lean uses
+    rational weighted compatible cuts, an incident partition at a deepest edge and a cherry certificate at the
+    true depth. It proves the NNI obstruction, dyadic inference, maximal-clique threshold equivalence, first successful
+    width, sparse certificate and completion bounds, pooled inputs under separator splits and the capacity criterion.
+    The nearest-leaf construction, coherent subclass, optimization recurrences, complexity and numerical examples
+    are manuscript arguments.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-literature audit, exact finite closure and chordal-witness
-      checks, and manuscript and Lean drafts.
-    prompting_notes: Quantify cutoff selection and chordal completion under the direction
-      of The-Anh Vu-Le.
-  spend_usd: not tracked
+    tool_setup: Lean proofs, exact finite examples and tree enumeration, declaration axiom collection and local
+      Comparator replay.
 fidelity:
-  divergences: The Lean draft uses path sets and explicit oracle quartet hypotheses.
-    The graph realization, weighted representatives, NNI necessity, dyadic closure
-    and polynomial running time remain manuscript bridges.
+  divergences: Lean uses rational weighted compatible cuts, an incident partition at a deepest edge and a cherry
+    certificate at the true depth. It proves the NNI obstruction, dyadic inference, maximal-clique threshold equivalence,
+    first successful width, sparse certificate and completion bounds, pooled inputs under separator splits and
+    the capacity criterion. The nearest-leaf construction, coherent subclass, optimization recurrences, complexity
+    and numerical examples are manuscript arguments.
 review:
-  status: self-assessed
-  reviewers:
-  - none
-  notes: Checked manuscript correspondence, exact cutoff and sharp examples. Lean
-    compilation was deferred.
+  status: agent-reviewed
+  notes: The proof map states the structural hypotheses. The finite tests include budget feasibility by exhaustive
+    graph comparison. Comparator accepts the statements with Lean, NanoDa and verified con-ron.
 alignment:
   namespace: ThresholdCutoffChallenge
   statements:
-  - source: Theorem 1, exact cutoff via representative and NNI witnesses
-    lean: ThresholdCutoffChallenge.exact_cutoff
+  - lean: ThresholdCutoffChallenge.exact_cutoff
+    source: Theorem 1
     module: ThresholdCutoff.Solution
-    status: sorry
-  - source: Theorem 2, the four-point error bound
-    lean: ThresholdCutoffChallenge.four_point_stability
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.four_point_stability
+    source: Theorem 2
     module: ThresholdCutoff.Solution
-    status: sorry
-  - source: Theorem 2, bounding the first complete cutoff
-    lean: ThresholdCutoffChallenge.first_successful_cutoff
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.first_successful_cutoff
+    source: Theorem 2
     module: ThresholdCutoff.Solution
-    status: sorry
-  - source: Theorem 3, the oracle completion sandwich
-    lean: ThresholdCutoffChallenge.oracle_graph_sandwich
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.oracle_graph_sandwich
+    source: Theorem 3
     module: ThresholdCutoff.Solution
-    status: sorry
-  - source: Equation (3), normalizing the strict feasibility conditions
-    lean: ThresholdCutoffChallenge.normalize_completion
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.normalize_completion
+    source: Equation (3)
     module: ThresholdCutoff.Solution
-    status: sorry
-  - source: Equation (4), the feasible completion sandwich
-    lean: ThresholdCutoffChallenge.completion_sandwich
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.completion_sandwich
+    source: Equation (4)
     module: ThresholdCutoff.Solution
-    status: sorry
-  - source: Theorem 3, true distance bound for completion edges
-    lean: ThresholdCutoffChallenge.completion_diameter
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.completion_diameter
+    source: Theorem 3
     module: ThresholdCutoff.Solution
-    status: sorry
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.compatible_metric
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.binary_margin
+    source: Theorem 2
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.edge_barrier
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.nni_witness
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.closure_sound
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.cherry_recovery
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.short_incomplete
+    source: Theorem 2
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.exact_closure
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.family_lower
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.maximal_cutoff
+    source: Theorem 1
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.sparse_optimum
+    source: Theorem 4
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.noisy_recovery
+    source: Theorem 2
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.elimination
+    source: Theorem 3
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.cycle_chord
+    source: Theorem 3
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.fill_lower
+    source: Theorem 3
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.least_completion
+    source: Theorem 3
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.completion_determines
+    source: Theorem 3
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.joint_recovery
+    source: Theorem 3
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.pooled_input
+    source: Theorem 5
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.capped_search
+    source: Theorem 5
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.oracle_budget
+    source: Theorem 5
+    module: ThresholdCutoff.Solution
+    status: lean-verified
+  - lean: ThresholdCutoffChallenge.exact_budget
+    source: Theorem 5
+    module: ThresholdCutoff.Solution
+    status: lean-verified
