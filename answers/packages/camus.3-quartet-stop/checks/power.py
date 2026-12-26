@@ -3,17 +3,18 @@ from fractions import Fraction as F
 from math import comb, isqrt
 
 
-def boundary(loci):
-    """Floor of sqrt(2*loci*log(360)) via the atanh series and geometric remainder."""
+def boundary(loci, level=360):
+    """Floor of sqrt(2*loci*log(level)) via the atanh series and geometric remainder."""
     def bounds(z):
         q = (F(z)-1)/(F(z)+1)
         lower = 2*sum(q**(2*j+1)/(2*j+1) for j in range(14))
         return lower, lower + 2*q**29/(29*(1-q*q))
 
+    scale = level.bit_length()-1
     a, b = bounds(2)
-    c, d = bounds(F(45,32))
-    lo = isqrt(int(2*loci*(8*a+c)))
-    hi = isqrt(int(2*loci*(8*b+d)))
+    c, d = bounds(F(level,2**scale))
+    lo = isqrt(int(2*loci*(scale*a+c)))
+    hi = isqrt(int(2*loci*(scale*b+d)))
     assert hi == lo
     return lo
 
@@ -46,6 +47,8 @@ def success(loci, switches):
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Run with assertions enabled')
     expected = {
         (1,100): (0,21463), (1,400): (2444,1915), (1,1000): (886986,41),
         (2,100): (3537,432755), (2,400): (999018,769841), (2,1000): (1000000,957988),

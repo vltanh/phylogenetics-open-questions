@@ -1,5 +1,8 @@
 module
 public import CamusQuartetStop.Inference
+public import CamusQuartetStop.Alignment
+public import CamusQuartetStop.Monitoring
+public import CamusQuartetStop.Feasible
 public import CamusQuartetStop.Grafts
 public import CamusQuartetStop.Sample
 public import CamusQuartetStop.Cover

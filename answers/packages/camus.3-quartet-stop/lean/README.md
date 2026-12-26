@@ -1,5 +1,5 @@
-# CAMUS reticulation stopping
+# When to stop adding reticulations in CAMUS
 
-Lean proves the mixture excess, simultaneous error bound for independent loci, budget confidence statement, witness separation, caterpillar scores, effective stem identity and randomized testing limit. It checks the local mixture, separated budget and product formula for the graft comparison. The manuscript supplies the coalescent interpretation, network and pruning arguments, reduction to local labels, their independence and consistency corollary. The trinomial table is checked externally.
+Lean proves the excess identity, coupling and fixed-sample bounds, the budget guarantee, the finite-horizon product test, the separated count reduction, feasible and infeasible plateaus, triangle calculations and testing limits. The graph and coalescent interpretations, infinite-horizon and consistency arguments, trinomial evaluation, simulations and software comparison are outside Lean.
 
-Run `lake build` and `lake env lean scripts/Audit.lean`. The [proof map](../README.md) relates the library to the manuscript. [Challenge](palomar/CamusQuartetStop/Challenge.lean) lists comparison targets. [Solution](palomar/CamusQuartetStop/Solution.lean) imports the implementation independently.
+Run `lake build` and `lake env lean scripts/Audit.lean`. [Challenge](palomar/CamusQuartetStop/Challenge.lean) supplies statements with proof placeholders. [Solution](palomar/CamusQuartetStop/Solution.lean) imports the implementation independently.

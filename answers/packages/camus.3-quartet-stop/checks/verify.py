@@ -91,6 +91,28 @@ def check_plateau():
     assert set().union(*(e[1] for e in chosen)) == {1, 3, 4}
 
 
+def check_supported():
+    qs = ((0,7,1,2), (0,7,5,6), (2,4,3,5))
+    moves = list(possible_additions(CATERPILLAR, qs))
+    assert Counter(tuple(sorted(g)) for _, g, _ in moves) == {
+        (1,): 10, (2,): 18, (3,): 14, (1,2): 3,
+    }
+    spine = set(range(9,14))
+    assert all(path & spine and (len(g) == 1 or spine <= path) for _,g,path in moves)
+    chosen = [e for e in moves if e[0] in [(1,2), (4,9), (6,5)]]
+    assert len(chosen) == 3
+    assert all(x[2].isdisjoint(y[2]) for x,y in combinations(chosen, 2))
+    assert set().union(*(e[1] for e in chosen)) == {1,2,3}
+    assert [(e,g) for e,g,c in moves if e == (0,7)] == [((0,7),{1,2})]
+
+
+def independent_triangle():
+    p, g = F(99,100), F(3,4)
+    cross = p*(g*g*p/3 + (1-g)**2*p/6 + g*(1-g)*F(5,6))
+    assert (1-2*cross, cross, 3*cross-1) == (
+        F(48427,160000), F(111573,320000), F(14719,320000))
+
+
 def check_local_witnesses():
     w = ((0, 2, 1, 3), (4, 6, 5, 7))
     addons = list(possible_additions(TWO_GRAFTS, w))
@@ -153,7 +175,7 @@ def check_statements():
     name = "CamusQuartetStop"
     registry = lean / "palomar" / name
     def declarations(s):
-        matches = re.findall(r"^theorem (\w+)\s+([\s\S]*?)(?= :=)", s, re.M)
+        matches = re.findall(r"^theorem (\w+)\s+([\s\S]*?)(?= := by\s*\n)", s, re.M)
         assert len(matches) == len(dict(matches))
         return {k: t.split() for k,t in matches}
 
@@ -168,6 +190,10 @@ def check_statements():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
+    check_supported()
+    independent_triangle()
     check_plateau()
     check_local_witnesses()
     check_mixture_and_screen()
