@@ -1,0 +1,387 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Lcal}{\mathcal L}
+\title{A Euclidean mixed-branch-repulsion phase diagram}
+\author{Automated research draft: OpenAI Codex\\
+\small Human review pending}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Status: Partial for catalogue question \texttt{matsen2007.2}.}\\
+\small Source-reviewed Lean proof drafts; not compiled or kernel-verified.
+\end{center}
+\begin{abstract}
+We classify the nearest unmixed CFN quartet, in ordinary Euclidean distance
+between all sixteen site-pattern probabilities, for an equal mixture with
+pendant fidelities $(r,s,r,s)$ and $(s,r,s,r)$ on $12|34$ and common internal
+fidelity $u$. If $r^2+s^2<3rs$, the nearest topology is $13|24$ precisely when
+$u>2rs/(r^2+s^2)$, and is $12|34$ when the inequality is reversed; equality
+gives exactly these two minimizing topologies. Optimization is over all five
+edge parameters of each competing topology, including boundary limits.
+An explicit optimal fit requires one monotone cubic in the wrong-topology
+regime. A data-dependent certificate extends the uniform contrast range;
+an explicit positive gap gives robustness to arbitrary perturbations of all
+sixteen probabilities. The unrestricted mixture-parameter region, other
+metrics and other substitution models remain open here.
+\end{abstract}
+
+\section{Question, scope and prior work}
+Matsen and Steel~\cite{MS} asked for the parameter region in which a mixture
+of branch lengths on one tree is closer, in some meaningful sense, to an
+unmixed tree of another topology. Their exact-mimicry theorem and the
+existence of misleading mixtures are prior work. The alternating-pendant
+mixture here is also an established construction:
+\v{S}tefankovi\v{c} and Vigoda~\cite{SV} use this form, up to relabelling, for
+likelihood inconsistency and nonidentifiability. We do not claim that
+construction, the phenomenon, or a new likelihood theorem.
+
+Our metric is
+\[
+ d(p,p')=\left(\sum_{\omega\in\{0,1\}^4}
+           (p_\omega-p'_\omega)^2\right)^{1/2}.
+\]
+All sixteen probabilities are used. This differs from fitting a logarithmic
+edge spectrum in the classical closest-tree method~\cite{SHSE,Closest}.
+Distances to stochastic phylogenetic varieties have also been studied for
+JC and K3P~\cite{CFG}. The proposed contribution is an explicit global CFN
+mixture phase boundary, with a proof that arbitrary asymmetric competing
+edge lengths cannot improve the answer. The threshold also equals the
+pairwise four-point threshold for this symmetric family; that elementary
+criterion alone does not prove the full-distribution Euclidean assertion.
+
+Fix $0<r,s,u<1$. With fidelities $r=e^{-2\alpha}$, $s=e^{-2\beta}$ and
+$u=e^{-2t}$, the source is the equally weighted mixture
+\[
+ (r,s,r,s,u),\qquad(s,r,s,r,u)\quad\hbox{on }12|34.
+\]
+Each component has positive finite edges. Competing trees have arbitrary
+edge lengths: we optimize over the compact fidelity closure $[0,1]^5$.
+The optimal fits below have all fidelities strictly between zero and one.
+
+\section{The actual distribution and its loss}
+Write
+\[
+ A=rs,\qquad B=\frac{u(r^2+s^2)}2,\qquad C=urs,\qquad D=A^2. \tag{1}
+\]
+The seven nonconstant even Fourier moments are
+\[
+(q_{12},q_{34},q_{13},q_{24},q_{14},q_{23},q_{1234})=(A,A,B,B,C,C,D).
+\]
+Odd moments vanish.
+
+\begin{proposition}[Model and Euclidean reduction]\label{prop:model}
+The source has the stated moments. For an arbitrary competing $12|34$
+tree with fidelities $(a,b,c,d,e)$, define
+\begin{align*}
+ \Lcal(x,y,z,D;a,b,c,d,e)={}&(ab-x)^2+(cd-x)^2\\
+ &+(ace-y)^2+(bde-y)^2\\
+ &+(ade-z)^2+(bce-z)^2+(abcd-D)^2.
+\end{align*}
+Its squared site-probability distance from the source is
+$\Lcal(A,B,C,D;a,b,c,d,e)/16$.
+For $13|24$ the first two target blocks are exchanged. For $14|23$ the
+within-block target is $C$; either order of the cross targets gives the
+same optimization problem.
+\end{proposition}
+\begin{proof}
+For spins $\sigma_i\in\{-1,1\}$, a CFN transition of fidelity $f$ is
+$(1+f\sigma_i\sigma_j)/2$. Sum the five-transition product over the two
+hidden spins with root weight $1/2$. The distribution is
+\[
+\frac1{16}\bigl(1+ab\,\sigma_1\sigma_2+cd\,\sigma_3\sigma_4+
+ ace\,\sigma_1\sigma_3+bde\,\sigma_2\sigma_4+
+ ade\,\sigma_1\sigma_4+bce\,\sigma_2\sigma_3+
+ abcd\,\sigma_1\sigma_2\sigma_3\sigma_4\bigr).
+\]
+Average the source parameterizations. Orthogonality of these eight Walsh
+characters gives the factor $1/16$. Permuting taxa gives the other
+topologies; swapping $c,d$ exchanges the cross targets.
+\end{proof}
+
+\section{A global symmetry certificate}
+The reduction applies to a full five-parameter competitor; symmetry of the
+fit is not assumed.
+\begin{lemma}[Equalizing a pair]\label{lem:pair}
+Let $p,q,w\geq0$ and $pq=w^2$. If
+$(p-x)^2+(q-x)^2<x^2/2$, then $x<2w$ and
+$2(w-x)^2\leq(p-x)^2+(q-x)^2$.
+\end{lemma}
+\begin{proof}
+The loss is $(p+q-x)^2+x^2-2w^2$. If $x\geq2w$, it is at least
+$x^2/2$, a contradiction. Since $p+q\geq2w$, the difference between the
+original and equalized losses is
+\[
+ (p+q-2w)(p+q+2w-2x)\geq0.
+\]
+\end{proof}
+Put
+\[
+ F(x,y,z,D;v,w)=
+ 2(v-x)^2+2(w-y)^2+2(w-z)^2+(v^2-D)^2. \tag{2}
+\]
+For $0<w\leq v\leq1$, this is the loss of a tree with pendant fidelity
+$\sqrt v$ and internal fidelity $w/v$.
+
+\begin{lemma}[Reduction below the error threshold]\label{lem:reduce}
+If a legal full tree has loss less than each of $x^2/2,y^2/2,z^2/2$,
+there exist $0\leq w\leq v\leq1$ with
+$F(x,y,z,D;v,w)\leq\Lcal(x,y,z,D;a,b,c,d,e)$.
+\end{lemma}
+\begin{proof}
+Set $P=abcd$, $v=\sqrt P$, and $w=ev$. The products in the three moment
+pairs are respectively $P,Pe^2,Pe^2$. Each pair loss is below its own
+threshold. Apply Lemma~\ref{lem:pair} to all three simultaneously.
+The equalized pairs are $(v,v),(w,w),(w,w)$, while the fourth-order moment
+remains $P=v^2$. This covers zero and unit fidelities.
+\end{proof}
+
+\begin{theorem}[Global projection certificate]\label{thm:certificate}
+Suppose $D<1$, $0<w<v<1$, and
+\[
+ v^3+(1-D)v=x,\quad w=(y+z)/2,\quad
+ W=F(x,y,z,D;v,w)<\tfrac12\min(x^2,y^2,z^2). \tag{3}
+\]
+The displayed equal-pendant tree globally minimizes the loss for the
+topology with within-block target $x$. Every tree of a competing topology
+whose within-block target is strictly smaller than $x$ has loss greater
+than $W$.
+\end{theorem}
+\begin{proof}
+For $a\geq0$ and arbitrary $b$, expansion gives
+\begin{align}
+ F(x,y,z,D;a,b)-W
+ ={}&(a-v)^2(a^2+2av+3v^2+2-2D)\nonumber\\
+ &+4(b-w)^2. \tag{4}\label{eq:squares}
+\end{align}
+The coefficient is strictly positive, giving a unique symmetric minimum.
+Exchanging the first two targets gives
+\[
+ F(y,x,z,D;a,b)-F(x,y,z,D;a,b)=4(a-b)(x-y). \tag{5}\label{eq:switch}
+\]
+For $0\leq b\leq a$ and $x>y$, this is nonnegative. Equality with $W$
+would force $a=v,b=w$ by \eqref{eq:squares}, making \eqref{eq:switch}
+strictly positive. Exchanging cross targets handles the other competitor.
+A full-tree challenger of loss at most $W$ falls below all three thresholds
+in (3), so Lemma~\ref{lem:reduce} supplies the needed symmetric bound.
+The candidate itself is legal and realizes $W$.
+\end{proof}
+
+\section{The complete phase diagram in a uniform contrast range}
+\begin{theorem}[Mixture phase diagram]\label{thm:phase}
+Assume $0<r,s,u<1$ and $r^2+s^2<3rs$.
+\begin{enumerate}
+\item If $u<2rs/(r^2+s^2)$, the unique minimizing topology is $12|34$.
+An optimal fit has $v=A$, $w=(B+C)/2$ and moment loss $(B-C)^2$.
+\item If $u>2rs/(r^2+s^2)$, the unique minimizing topology is $13|24$.
+The unique nonnegative root of $v^3+(1-A^2)v=B$ satisfies $A<v<1$.
+An optimal fit has $w=(A+C)/2$ and moment loss
+$W=2(v-B)^2+(v^2-A^2)^2+(A-C)^2$.
+\item At equality, exactly $12|34$ and $13|24$ minimize. Their respective
+equal-pendant fits have $v=A$ and $w=(A+C)/2$. Topology $14|23$ never minimizes.
+\end{enumerate}
+All fitted pendant fidelities are $\sqrt v$ and the internal fidelity is
+$w/v$. All five lie strictly between zero and one.
+\end{theorem}
+\begin{proof}
+The source constraints give $0<C<A<1$, $C\leq B<1$ and $A^2<1$.
+The contrast assumption gives
+\[
+ 0\leq2(B-C)<C,\qquad 2(B-C)^2<C^2/2. \tag{6}\label{eq:budget}
+\]
+The cubic $f(v)=v^3+(1-A^2)v$ is strictly increasing on $[0,\infty)$:
+its difference factors as
+$(v-v')(v^2+vv'+v'^2+1-A^2)$.
+Also $f(A)=A$ and $f(1)>1>B$.
+
+If $B\leq A$, the candidate has $0<w<A<1$, satisfies the cubic, and has
+loss $(B-C)^2<C^2/2$. Apply Theorem~\ref{thm:certificate}.
+If $B\geq A$, the intermediate value theorem supplies the unique
+$A\leq v<1$ with $f(v)=B$. Here $w=(A+C)/2<A\leq v$.
+Its symmetric minimum is at most its value at $(A,C)$.
+By \eqref{eq:switch}, this is at most
+$F(A,B,C,A^2;A,C)=2(B-C)^2$. Thus \eqref{eq:budget} again implies
+the global certificate. Strict comparisons follow from $C<A$ and the
+sign of $B-A$. At $A=B$, both certificates hold with the same score.
+\end{proof}
+
+In branch lengths, write $d=|\alpha-\beta|$. The uniform contrast range is
+\[
+ d<\frac12\log\frac{3+\sqrt5}{2}\simeq0.481212.
+\]
+Within it, the wrong-topology region is exactly
+\[
+ 0<t<\frac12\log\cosh(2d). \tag{7}
+\]
+The transition depends on contrast, not on the common absolute pendant
+scale. This is a finite-parameter result, not an asymptotic expansion.
+
+\begin{corollary}[Data-dependent extension]\label{cor:extension}
+For arbitrary $0<r,s,u<1$, form the largest-block candidate above.
+Whenever its loss satisfies $W<C^2/2$, the same topology conclusion holds
+without the contrast restriction.
+\end{corollary}
+\begin{proof}
+The candidate is resolved and satisfies its cubic independently of the
+contrast bound. Since $C=\min(A,B,C)$, the assumed inequality is exactly
+the remaining hypothesis of Theorem~\ref{thm:certificate}.
+\end{proof}
+For $A\geq B$ the check is simply $(B-C)^2<C^2/2$.
+Failure is inconclusive; neither sufficient bound is claimed sharp.
+
+\section{A full-dimensional robustness certificate}
+\begin{theorem}[Explicit gap and perturbations]\label{thm:gap}
+Under Theorem~\ref{thm:certificate}, suppose a rival target is $y<x$.
+Set
+\[
+ \kappa=2(1-D),\quad \delta=v-w,\quad
+ g=\min\left\{2(x-y)\delta,\frac{\kappa\delta^2}{\kappa+4}\right\}>0.
+\]
+For $0\leq\tau\leq\min(x^2,y^2,z^2)/2$, every full tree on that rival
+topology has moment loss at least $\min\{\tau,W+g\}$.
+In the source family take $\tau=C^2/2$ and apply this to both rivals.
+If $R>W$ is the smaller resulting bound, every probability vector within
+Euclidean distance
+\[
+ \varepsilon<\frac{\sqrt R-\sqrt W}{8} \tag{8}\label{eq:radius}
+\]
+of the nominal source remains closer to the displayed winning tree
+than to every tree on either rival topology.
+\end{theorem}
+\begin{proof}
+Combine \eqref{eq:squares} and \eqref{eq:switch}. The loss above $W$ is at
+least $\kappa(a-v)^2+4(b-w)^2+4(a-b)(x-y)$.
+If $a-b\geq\delta/2$, the last term is at least $2(x-y)\delta$.
+Otherwise $|(a-v)-(b-w)|\geq\delta/2$, and
+\[
+(\kappa+4)\bigl(\kappa(a-v)^2+4(b-w)^2\bigr)
+ -4\kappa\bigl((a-v)-(b-w)\bigr)^2
+ =\bigl(\kappa(a-v)+4(b-w)\bigr)^2\geq0.
+\]
+This proves the symmetric gap. A full competitor below $\tau$
+symmetrizes; one at or above $\tau$ already obeys the bound.
+The winning site distance is $\sqrt W/4$ and a rival distance is at least
+$\sqrt R/4$. Each changes by at most $\varepsilon$ by the triangle
+inequality, proving \eqref{eq:radius}.
+\end{proof}
+All sixteen coordinates may vary in this statement. Thus the wrong-topology
+certificate is not confined to the symmetric source slice. It also applies
+to sufficiently small unequal mixture-weight and independent branch-length
+perturbations, by continuity of the literal pruning formula.
+
+\paragraph{Exact example.}
+For
+\[
+ r=\frac45,\quad s=\frac25,\quad u=\frac{124587}{128000},
+\]
+we have $A=8/25$, $B=124587/320000$, $C=124587/400000$.
+The winning $13|24$ fit has $v=3/8$, $w=252587/800000$, and
+\[
+ W=\frac{2489475577}{1280000000000},\qquad
+ g=\frac{1261123831209}{1159040000000000}.
+\]
+Here $W+g<C^2/2$. The exact inequalities $W<(9/200)^2$ and
+$W+g>(11/200)^2$ show that every probability vector at Euclidean distance
+at most $1/1000$ from the source still prefers this winning fit to
+every competing-topology tree. Source and target are not identical.
+
+\section{Computation and proof correspondence}
+The program \texttt{checks/classify.py} takes rational $r,s,u$, compares the
+threshold exactly and brackets the unique cubic root by rational bisection.
+It returns a topology only when rational interval bounds prove the
+data-dependent certificate. It also returns a rational lower bound for the
+strict noise radius. Floating-point edge values are display approximations.
+No multivariate nonlinear optimizer is used.
+
+The independent checker compares hidden-state pruning with Fourier
+evaluation on 96 patterns, checks 18 Parseval identities, and performs
+18,432 arbitrary asymmetric and boundary tree comparisons exactly.
+It checks 1,000 pair equalizations, 1,000 completed-square identities,
+206 positive gap instances, and 2,048 full-tree robustness comparisons.
+These finite checks supplement the analytic proofs.
+
+\begin{center}\small
+\begin{tabular}{p{.27\textwidth}>{\raggedright\arraybackslash}p{.64\textwidth}}
+\toprule
+Paper result & Lean declarations\\
+\midrule
+Proposition~\ref{prop:model} &
+\texttt{pruning\_formula}, \texttt{mixture\_formula},
+\texttt{parseval}, \texttt{cross\_swap}\\
+Lemmas~\ref{lem:pair}--\ref{lem:reduce} &
+\texttt{pair\_symmetrize}, \texttt{uniform\_reduction}\\
+Theorem~\ref{thm:certificate} &
+\texttt{uniform\_identity}, \texttt{uniform\_min},
+\texttt{uniform\_min\_eq}, \texttt{uniform\_strict},
+\texttt{global\_projection}, \texttt{uniform\_realizes},
+\texttt{uniform\_legal}\\
+Theorem~\ref{thm:phase} &
+\texttt{source\_bounds}, \texttt{contrast\_budget},
+\texttt{cubic\_root}, \texttt{cubic\_injective},
+\texttt{source\_true}, \texttt{source\_false},
+\texttt{phase\_diagram}, \texttt{phase\_boundary}\\
+Corollary~\ref{cor:extension} &
+\texttt{data\_dependent\_true}, \texttt{data\_dependent\_false}\\
+Theorem~\ref{thm:gap} &
+\texttt{uniform\_gap}, \texttt{global\_gap},
+\texttt{gap\_pos}, \texttt{global\_gap\_both},
+\texttt{gap\_mono\_rival}, \texttt{metric\_stability}\\
+Exact example & \texttt{rational\_example}, \texttt{rational\_gap\_bounds}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean definitions include the actual five-edge model, hidden-state sum
+and sixteen-pattern loss. The proof follows the displayed argument.
+The Challenge imports canonical definitions without result proofs; the
+Solution repeats its statements. No admissions or new axioms are intended
+in the mathematical library or Solution.
+
+\textbf{Verification limitation.}
+These are source-reviewed proof drafts, not elaborated, compiled or
+kernel-checked proofs. Comparator and NanoDa have not run. Elaboration
+mistakes may remain. No Palomar submission, acceptance, human peer review
+or source-author endorsement is claimed.
+
+\section{Remaining scope}
+The catalogue question remains Partial. Arbitrary mixture weights,
+unrelated pendant parameters, unrestricted contrast when the certificate
+fails, four-state models, and likelihood/Kullback--Leibler fitting are not
+classified. Robustness gives open neighborhoods in the full probability
+space, not a complete characterization of those larger parameter spaces.
+A bounded repository and primary-source audit found no prior proof of
+this precise Euclidean phase theorem; exhaustive historical priority is
+not certified.
+
+\begin{thebibliography}{9}
+\bibitem{MS} F. A. Matsen and M. Steel.
+Phylogenetic mixtures on a single tree can mimic a tree of another topology.
+\emph{Systematic Biology} 56 (2007), 767--775.
+\href{https://doi.org/10.1080/10635150701627304}{doi:10.1080/10635150701627304}.
+\bibitem{SV} D. \v{S}tefankovi\v{c} and E. Vigoda.
+Phylogeny of mixture models: robustness of maximum likelihood and
+non-identifiable distributions.
+\emph{Journal of Computational Biology} 14 (2007), 156--189.
+\href{https://doi.org/10.1089/cmb.2006.0126}{doi:10.1089/cmb.2006.0126}.
+\bibitem{SHSE} M. A. Steel, M. D. Hendy, L. A. Sz\'ekely and P. L. Erd\H{o}s.
+Spectral analysis and a closest tree method for genetic sequences.
+\emph{Applied Mathematics Letters} 5 (1992), 63--67.
+\href{https://doi.org/10.1016/0893-9659(92)90016-3}{doi:10.1016/0893-9659(92)90016-3}.
+\bibitem{Closest} E. \'Alvarez Gonz\'alez, R. Bal\'am-Narv\'aez,
+D. F. Angulo and P. Duchen.
+Advances and applications of the closest-tree algorithm and Hadamard
+conjugation in phylogenetic inference. Preprint (2024).
+\href{https://doi.org/10.1101/2024.12.06.627223}{doi:10.1101/2024.12.06.627223}.
+\bibitem{CFG} M. Casanellas, J. Fern\'andez-S\'anchez and M. Garrote-L\'opez.
+Distance to the stochastic part of phylogenetic varieties.
+\emph{Journal of Symbolic Computation} 104 (2021), 653--682.
+\href{https://doi.org/10.1016/j.jsc.2020.09.003}{doi:10.1016/j.jsc.2020.09.003}.
+\end{thebibliography}
+\end{document}
