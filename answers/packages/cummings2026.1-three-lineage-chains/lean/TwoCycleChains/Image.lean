@@ -109,7 +109,7 @@ theorem half_image_unique {x y u v : ℝ} (hxy : x+y ≠ 0)
   · right
     constructor <;> linarith
 
-/-- Corollary 11: a closed-form single-cycle compression certificate. -/
+/-- Corollary 11. A closed-form single-cycle compression certificate. -/
 theorem single_cycle_compression (ps : List (ℝ × ℝ))
     (h : HalfFeasible (totalA ps) (totalB ps)) :
     chain3 ps = cycle3 (1/2) (halfX (totalA ps) (totalB ps))
@@ -121,12 +121,12 @@ theorem two_kernel_coordinates (p : TwoCycleInput) :
     twoKernel p = kernel3 (twoA p) (twoB p) := by
   simp only [twoKernel, edge3, cycle_reduction, kernel_multiplication, twoA, twoB]
 
-/-- Theorem 12: the overlap contains a nonempty open set in all seven unrestricted
+/-- Theorem 12. The overlap contains a nonempty open set in all seven unrestricted
 positive parameters of the two-cycle chain, including the spacer edge. -/
 theorem collision_region_open : IsOpen collisionRegion := by
   have hp : IsOpen {p : TwoCycleInput | positiveInput p} := by
     change IsOpen {p : TwoCycleInput | ∀ i, 0 < p i ∧ p i < 1}
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     apply isOpen_iInter_of_finite
     intro i
     exact (isOpen_lt continuous_const (continuous_apply i)).inter

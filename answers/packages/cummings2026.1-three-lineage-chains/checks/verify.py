@@ -6,6 +6,8 @@ from forest_oracle import forest,node,cycle,coal,compose,actual_quintets
 from compress import coordinates,kernel,compress
 import json
 
+from response import run as verify_response
+
 states=[(0,1,2)]+[forest([node(a,b),c]) for a,b,c in [(0,1,2),(0,2,1),(1,2,0)]]
 states += [forest([node(node(a,b),c)]) for a,b,c in [(0,1,2),(0,2,1),(1,2,0)]]
 params=list(product([Q(1,4),Q(1,2),Q(3,4)],repeat=3))
@@ -38,9 +40,7 @@ def middle(q):return 4 not in set(q[0]+q[1])
 p=sum(w for q,w in u.items() if middle(q));q=sum(w for t,w in v.items() if middle(t))
 assert p-q==Q(4705859,206158430208)
 assert all(u[t]>0 and v[t]>0 for t in u)
-# All three E-middle topologies have equal positive difference; the other twelve
-# have equal opposite difference, as the surrounding four-taxon symmetry predicts
-# for the difference (not necessarily for each full gene distribution).
+# The differences are constant on the orbits determined by the outside leaf.
 assert {u[t]-v[t] for t in u if middle(t)}=={Q(4705859,618475290624)}
 assert {u[t]-v[t] for t in u if not middle(t)}=={-Q(4705859,2473901162496)}
 image_checks=0
@@ -59,3 +59,4 @@ report={'half_image_inverses':image_checks,'open_count_witness':True,'routing_en
         'actual_quintet_topologies':len(u),'full_quintet_middle_gap':str(p-q),
         'conditional_four_lineage_gap':'4705859/201326592','all_exact':True}
 print(json.dumps(report,indent=2))
+verify_response()

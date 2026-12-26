@@ -1,60 +1,85 @@
-#!/usr/bin/env python3
-"""Generate/check literal Mathlib-only Challenge, matching Solution and Comparator.
-This checks source agreement; it does not compile Lean or establish kernel validity.
-"""
+"""Render the independent interfaces or check signatures and audited declarations."""
+
 from pathlib import Path
-import argparse,json,re
-L=Path(__file__).resolve().parents[1]
-parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-targets=json.loads((L/'scripts/targets.json').read_text())
-def block(path,start,end):
-    s=path.read_text();return s.split(start,1)[1].split(end,1)[0].strip()+'\n'
-shared=block(L/'TwoCycleChains/Defs.lean','-- BEGIN SHARED DEFINITIONS','-- END SHARED DEFINITIONS')
-modules=list(dict.fromkeys(t[0] for t in targets))
-headers=[]
-for module,name,source in targets:
-    s=(L/f'TwoCycleChains/{module}.lean').read_text()
-    m=re.search(r'^theorem\s+'+re.escape(name)+r'\b',s,re.M)
-    if not m:raise ValueError(name)
-    e=re.search(r':=\s*by\b',s[m.start():])
-    if not e:raise ValueError('No proof body '+name)
-    headers.append(s[m.start():m.start()+e.start()].rstrip())
-pre='module\n\npublic import Mathlib\n\n@[expose] public section\n\n'
-challenge=pre+shared+'\nnamespace TwoCycleChainsChallenge\nopen TwoCycleChains\nopen scoped BigOperators\n\n'
-solution='module\n\n'+''.join(f'public import TwoCycleChains.{m}\n' for m in modules)+'\n@[expose] public section\n\nnamespace TwoCycleChainsChallenge\nopen TwoCycleChains\nopen scoped BigOperators\n\n'
-for (_,name,source),h in zip(targets,headers):
-    challenge+=f'/-- {source}. Intentional independent challenge admission. -/\n'+h+' := by\n  sorry\n\n'
-    solution+=f'/-- {source}. -/\n'+h+' := by\n  apply TwoCycleChains.'+name+' <;> assumption\n\n'
-challenge+='end TwoCycleChainsChallenge\n';solution+='end TwoCycleChainsChallenge\n'
-comparator={'challenge_module':'TwoCycleChains.Challenge','solution_module':'TwoCycleChains.Solution',
- 'theorem_names':['TwoCycleChainsChallenge.'+x[1] for x in targets],
- 'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
-audit='module\n\npublic meta import Lean.Elab.Command\n'+''.join(f'import all TwoCycleChains.{m}\n' for m in ['Defs']+modules)+ 'import all TwoCycleChains.Solution\n\nopen Lean Elab Command\n\n'
-audit+='''run_cmd do
-  let env ← getEnv
-  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked : Nat := 0
-  for m in env.header.moduleNames, d in env.header.moduleData do
-    if (`TwoCycleChains).isPrefixOf m && m != `TwoCycleChains.Challenge then
-      for c in d.constNames do
-        for ax in (← liftCoreM <| Lean.collectAxioms c) do
-          unless ax ∈ allowed do throwError m!"{c} depends on {ax}"
-        checked := checked + 1
-  unless checked > 0 do throwError "No package declarations found"
-  logInfo m!"Audited {checked} declarations in the library and its Solution."
-'''
-files={'palomar/TwoCycleChains/Challenge.lean':challenge,'palomar/TwoCycleChains/Solution.lean':solution,
-       'palomar/TwoCycleChains/comparator.json':json.dumps(comparator,indent=2)+'\n','scripts/Audit.lean':audit,
-       'TwoCycleChains.lean':'module\n\n'+''.join(f'public import TwoCycleChains.{m}\n' for m in modules)}
-for p,text in files.items():
-    path=L/p
-    if args.check:
-        if not path.exists() or path.read_text()!=text:raise SystemExit('OUT OF SYNC: '+str(path))
-    else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
-for path in (L/'TwoCycleChains').glob('*.lean'):
-    s=path.read_text()
-    if re.search(r'\b(sorry|admit|axiom|unsafe)\b',re.sub(r'/\-.*?\-/','',s,flags=re.S)):
-        raise SystemExit('Unexpected proof admission or axiom in '+str(path))
-assert challenge.count('\n')<=1000 and len(challenge.encode())<=100*1024
-print(json.dumps({'targets':len(targets),'challenge_lines':challenge.count('\n'),
-                  'challenge_bytes':len(challenge.encode()),'source_synchronized':True},indent=2))
+import argparse
+import json
+import re
+
+root = Path(__file__).resolve().parents[1]
+proof = root / "TwoCycleChains"
+palomar = root / "palomar/TwoCycleChains"
+targets = json.loads((root / "scripts/targets.json").read_text())
+parser = argparse.ArgumentParser()
+parser.add_argument("--check", action="store_true")
+verify = parser.parse_args().check
+
+def args(signature):
+    s=signature.lstrip()
+    fields=[]
+    while s and s[0] in '({[':
+        depth=0
+        for i,c in enumerate(s):
+            if c in '({[': depth+=1
+            elif c in ')}]':
+                depth-=1
+                if depth==0: break
+        if s[0]=='(':
+            fields.extend(s[1:i].split(':')[0].split())
+        s=s[i+1:].lstrip()
+    return ' '.join(fields)
+
+def signature(mod, name):
+    source = (proof / (mod + ".lean")).read_text()
+    found = re.search(r"^theorem " + re.escape(name) + r"\b([\s\S]*?) := by\n", source, re.M)
+    if not found:
+        raise ValueError(name)
+    return found[1]
+
+
+def output(path, text):
+    if verify:
+        if path.read_text() != text:
+            raise SystemExit(f"Out of sync {path}")
+    else:
+        path.write_text(text)
+
+
+for role in ["Challenge", "Solution"]:
+    imports = ("TwoCycleChains.MimicDefs\npublic import TwoCycleChains.ContextDefs"
+               if role == "Challenge" else "TwoCycleChains")
+    body = f"module\n\npublic import {imports}\n\n@[expose] public section\n\n"
+    body += "namespace TwoCycleChainsChallenge\nopen TwoCycleChains\nopen scoped BigOperators Topology\n\n"
+    for module, name, source in targets:
+        v = signature(module, name)
+        body += f"theorem {name}{v} := by\n"
+        if role == "Challenge":
+            body += "  sorry\n\n"
+        else:
+            body += f"  exact TwoCycleChains.{name} {args(v)}".rstrip() + "\n\n"
+    body += "end TwoCycleChainsChallenge\n"
+    output(palomar / (role + ".lean"), body)
+
+names = ["TwoCycleChainsChallenge." + name for _, name, _ in targets]
+if len(set(names)) != len(names):
+    raise SystemExit("Duplicate target")
+comparator = {
+    "challenge_module": "TwoCycleChains.Challenge",
+    "solution_module": "TwoCycleChains.Solution",
+    "theorem_names": names,
+    "definition_names": [],
+    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+    "enable_nanoda": True,
+}
+output(palomar / "comparator.json", json.dumps(comparator, indent=2) + "\n")
+
+audit = (root / "scripts/Audit.lean").read_text()
+modules = {"TwoCycleChains." + p.stem for p in proof.glob("*.lean")}
+modules.update(["TwoCycleChains", "TwoCycleChains.Solution"])
+if set(re.findall(r"^import all ([\w.]+)$", audit, re.MULTILINE)) != modules:
+    raise SystemExit("Audit imports differ from the library and Solution modules.")
+for field, expected in (("included", sorted(modules)), ("required", names)):
+    row = next(line for line in audit.splitlines() if line.startswith(f"  let {field} :"))
+    observed = re.findall(r"`([\w.]+)", row)
+    if (sorted(observed) if field == "included" else observed) != expected:
+        raise SystemExit(f"Audit declaration list differs from {field}.")
+print("Signatures, target order and audit imports agree.")

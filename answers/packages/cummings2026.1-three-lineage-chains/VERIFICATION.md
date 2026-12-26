@@ -1,30 +1,41 @@
 # Verification record
 
-## Mathematical scope
+The pinned Lean build and the project declaration audit passed. The local Comparator replay accepted the Solution in the default Lean kernel, NanoDa and verified Con-Ron. The [formalization guide](docs/FORMALIZATION.md) records exactly which parts of the manuscript use these proofs.
 
-The result uses the independently routed network multispecies coalescent from [Cummings et al., Sections 2.2 and 3](https://arxiv.org/abs/2608.03544). The chain has two terminals and no other entrance or exit. The rooted forest retains the identity of each merged pair. Equal kernels give equal topological gene tree laws by conditioning on that forest and applying the same continuation above the chain.
+## Source and declaration checks
 
-The independent review checked the routing polynomials, kernel composition, ordinary-edge criterion, positive mimicry and cancellation, fixed half-inheritance image and inverse, and the open overlap of chain counts at every finite length. The four-lineage review checked the shape aggregation and its positive level-1 quintet witness. Reversing the cycles changes the event that taxon E is the middle leaf by `4705859/206158430208`. Each labeled quintet with E as its middle leaf changes by `4705859/618475290624` by symmetry of the difference in the four singleton entry condition. The direct labeled-forest oracles reproduce the event gap and the individual differences.
-
-## Lean scope
-
-Lean proves the finite rooted-history kernel results and arbitrary finite continuation identity, the open count overlap and its inverse certificate, and the exact arithmetic and finite rooted merger computation for the quintet event. The manuscript supplies the continuous-time coalescent interpretation and the network application. The Python code evaluates exact fractions and compares labeled genealogy outcomes independently of Lean.
-
-## Checks
-
-The pinned Lake build, project-wide standard-axiom audit, and source synchronization checks pass. Comparator accepts the scoped Solution in the Lean kernel, NanoDa, and Con-Ron in verified mode. Con-Ron uses the same Comparator target list with the `con-ron --verified --jobs=1` checker enabled. The v0.4 metadata and standalone archive have their own checksum and build checks.
+Run from the package root with Python 3, PyYAML and the toolchain selected by [lean-toolchain](lean/lean-toolchain).
 
 ```sh
 cd lean
 lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
-python3 scripts/sync_targets.py --check
-PATH="$(dirname "$(elan which lean)"):$PATH" lake env lake comparator --config=palomar/TwoCycleChains/comparator.json
+lake env lean -DwarningAsError=true scripts/Audit.lean
+python3 -B scripts/sync_targets.py --check
+python3 -B scripts/update_metadata.py --check
 ```
 
-## Open questions
+The synchronization script compares the signatures from the implementation modules with the [Challenge](lean/palomar/TwoCycleChains/Challenge.lean) and [Solution](lean/palomar/TwoCycleChains/Solution.lean), verifies the Comparator target order and checks the audit module list. Both interfaces share the finite model definitions. The Challenge contains intentional admissions. The proof library and Solution are checked separately by `Lean.collectAxioms` on every local declaration, including private helpers. The allowed axioms are `propext`, `Quot.sound` and `Classical.choice`. The audit emits the proof dependencies for comparison with [the manuscript routes](docs/paper_routes.tsv).
 
-- Full stochastic image for arbitrary inheritance.
-- Classification of arbitrary serial chains with four or five entering lineages.
-- General quintet feature identifiability and reconstruction with 2-cycles.
+With Comparator and its checkers installed, run from the Lean project root.
+
+```sh
+python3 -B ../checks/comparator.py
+```
+
+The verified Con-Ron replay uses the same theorem list with `con-ron --verified --jobs=2` enabled.
+
+## Exact arithmetic checks
+
+Run from the package root with Python 3 and its standard library. Leave assertions enabled.
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/independent_audit.py
+python3 -B checks/context.py
+python3 -B checks/compress.py checks/example.json
+```
+
+[The forest oracle](checks/forest_oracle.py) enumerates independent parental choices and labeled mergers. [The independent calculation](checks/independent_audit.py) obtains edge probabilities from the pure-death rates and suppresses the root directly in the adjacency graph. The conditional outside-middle gap is `4705859/201326592`, and the unconditional gap in the positive graft is `4705859/206158430208`. The full quintet law test compares the individual topology differences in the outside-middle and outside-cherry orbits.
+
+[The response checks](checks/response.py) evaluate quintet marginals on the labeled caterpillar, invert the probe formulas, and test the distinct singleton-entry and lower-merger cases. They check the scalar sign bracket and spacer inequality and use exact interpolation for the Jacobian determinant. These examples test the observation interpretation and arithmetic. Existence at the real root and the dense open regularity statement use the Lean proofs.

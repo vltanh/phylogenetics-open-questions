@@ -39,10 +39,10 @@ theorem many_interior_open (k : ℕ) :
           (isOpen_lt hD ((continuous_const.mul hS).mul
             ((continuous_const.sub hS).pow 2))))))
 
-/-- Theorem 13: the region is open in all 4k+3 unrestricted real parameters. -/
+/-- Theorem 13. The region is open in all 4k+3 unrestricted real parameters. -/
 theorem many_region_open (k : ℕ) : IsOpen (manyRegion k) := by
   have hc : IsOpen {p : ManyInput k | ∀ i j, 0 < p.1 i j ∧ p.1 i j < 1} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     apply isOpen_iInter_of_finite
     intro i
     apply isOpen_iInter_of_finite
@@ -50,7 +50,7 @@ theorem many_region_open (k : ℕ) : IsOpen (manyRegion k) := by
     have he : Continuous (fun p : ManyInput k => p.1 i j) := by fun_prop
     exact (isOpen_lt continuous_const he).inter (isOpen_lt he continuous_const)
   have he : IsOpen {p : ManyInput k | ∀ i, 0 < p.2 i ∧ p.2 i < 1} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     apply isOpen_iInter_of_finite
     intro i
     have he : Continuous (fun p : ManyInput k => p.2 i) := by fun_prop

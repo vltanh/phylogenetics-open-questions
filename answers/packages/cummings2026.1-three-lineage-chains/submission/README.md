@@ -1,14 +1,5 @@
-# Prepared Palomar package
+# Serial 2-cycles and quintet observations
 
-The package covers the partial result for `cummings2026.1`. Download the
-[source archive](source.zip) for the standalone project. Its Lake
-project is at `lean/`, metadata at `lean/formalization.yaml`, and Comparator
-configuration at `lean/palomar/TwoCycleChains/comparator.json`.
+The [archive](source.zip) contains the Lean project in `lean/`, the manuscript and proof map in `docs/`, and the executable checks. The project uses `lean/formalization.yaml` and `lean/palomar/TwoCycleChains/comparator.json`. The [verification record](verification.json) states the scope of the checks.
 
-The [manifest](manifest.json) records the original source revision and hashes
-for the archive and its members. Run
-`sha256sum -c source-files.sha256` from the extracted archive directory with
-the [source file manifest](source-files.sha256) beside the sources.
-`sha256sum -c SHA256SUMS` checks the files in this delivery directory.
-
-The [verification record](verification.json) gives the Lean and independent kernel checks.
+From this directory run `sha256sum -c SHA256SUMS`. The [manifest](manifest.json) gives the toolchain and source digests. From the extracted archive directory run `sha256sum -c /path/to/source-files.sha256` using the [file list](source-files.sha256) here. The extracted file `VERIFICATION.md` gives replay commands. From the catalogue package root, `python3 -B checks/archive.py` compares the archived files to the working source.

@@ -77,7 +77,7 @@ def apply(law,operator):
     return dict(out)
 
 def actual_quintets(C,D):
-    """All internal edge probabilities are 1/2; cycle order runs backward in time.
+    """Ordinary internal edges have survival 1/2. Cycles run backward in time.
     Four-clade (((A,B),C),D), followed by C, spacer, D, stem, then outgroup E.
     """
     half=Q(1,2)
