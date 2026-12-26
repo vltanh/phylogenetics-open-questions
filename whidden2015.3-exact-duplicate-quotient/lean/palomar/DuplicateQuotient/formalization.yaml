@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact duplicate-label reduction and an obstruction to deleting repeated sequences
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+  description: >-
+    Partial answer to whidden2015.3. Exact continuous full-chart lifting,
+    coloured NNI flow correction, named clade recovery and arbitrary-size CFN
+    duplicate-deletion error bounds. Source-reviewed uncompiled Lean draft.
+repository:
+  role: substantive-development
+classification:
+  arxiv: [stat.CO, math.PR, q-bio.PE]
+  msc2020: [60J05, 62F15, 92D15]
+sources:
+  - title: Exact duplicate-label reduction and an obstruction to deleting repeated sequences
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    id: docs/paper.pdf
+    location: Theorems 1, 3, 4 and 5
+    relationship: formalizes
+    author_endorsement: n/a
+    note: >-
+      Concrete tree-to-chart, NNI and insertion bridges are proved in prose;
+      the formal statements use finite-fibre continuous-measure and spin-sum
+      coordinates. The paper records this boundary explicitly.
+  - title: Quantifying MCMC Exploration of Phylogenetic Tree Space
+    authors: [Chris Whidden, Frederick A. Matsen IV]
+    id: https://doi.org/10.1093/sysbio/syv006
+    type: article
+    location: Discussion p. 489
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "PIQMEE: Bayesian Phylodynamic Method for Analysis of Large Data Sets with Duplicate Sequences"
+    authors: [Veronika Boskova, Tanja Stadler]
+    id: https://doi.org/10.1093/molbev/msaa136
+    type: article
+    location: New Approaches and Materials and Methods
+    relationship: background
+    note: Published partial answer with one origin per haplotype and no mutation on duplicate continuations.
+    author_endorsement: not-contacted
+  - title: "Metropolis-Hastings Sampling of Phylogenetic Networks: Correcting for Symmetries"
+    authors: [Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami, Christopher Reichling]
+    id: https://arxiv.org/abs/2608.12430
+    type: article
+    location: Quotient Markov chains and symmetry corrections
+    relationship: background
+    note: General symmetry principles are credited, not claimed as novel.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Continuous finite-fibre lifting, orbit-stabilizer arithmetic, finite weighted
+    graph flow, clade hypergeometric coefficients, CFN spin-product bounds,
+    integration of bounded likelihoods against probability measures, insertion
+    posterior bounds, and rational shared-length exponential-moment bounds.
+    Concrete phylogenetic graph transports and probability-model foundations
+    are exposed in paper Section 5 and REVIEW.md.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+  main_results:
+    - declaration: DuplicateQuotient.continuous_chart_lift
+      file: DuplicateQuotient/Charts.lean
+      sorry_count: 0
+      comparator_config: palomar/DuplicateQuotient/comparator.json
+    - declaration: DuplicateQuotient.continuous_deletion_obstruction
+      file: DuplicateQuotient/Main.lean
+      sorry_count: 0
+      comparator_config: palomar/DuplicateQuotient/comparator.json
+    - declaration: DuplicateQuotient.ordinary_exponential_likelihood_bound
+      file: DuplicateQuotient/Exponential.lean
+      sorry_count: 0
+      comparator_config: palomar/DuplicateQuotient/comparator.json
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6 Astra Pro]
+      framework: ChatGPT Work
+      tool_setup: Repository and primary-literature audit, mathematical exploration, Lean source review, exact Python checks and PDF rendering. No Lean execution.
+  notes: AI-assisted research draft; no human peer review or external acceptance claimed.
+fidelity:
+  divergences: >-
+    The proofs of the measure, graph, profile and spin-sum statements follow the
+    paper. Concrete tree isomorphism/NNI/insertion correspondences and the
+    independent-edge exponential integral are prose foundations, not falsely
+    advertised as new kernel-checked graph or stochastic-process theorems.
+review:
+  status: agent-reviewed-uncompiled
+  reviewers: [authoring agent, independent coordinating root agent]
+  notes: >-
+    Source review only. The independent agent found no central mathematical issue
+    within the declared formalization boundary. No admissions outside the intentional Challenge holes.
+    Standard axioms are the permitted envelope, not measured kernel dependencies.
+    Lean elaboration, compilation, Comparator, NanoDa and the future axiom audit
+    have not run. No Palomar submission or acceptance is claimed.
+alignment:
+  namespace: DuplicateQuotientChallenge
+  status: source-reviewed-uncompiled
+  statements:
+    - source: Theorem 1, full continuous chart lift
+      lean: [continuous_chart_lift, constant_fibre_card, topology_orbit_stabilizer]
+    - source: Theorem 3, coloured NNI and MH flow
+      lean: [coloured_edge_reciprocity, raw_nni_ratio, mh_acceptance_flow]
+    - source: Theorem 4, named clade support
+      lean: [profile_choice_card, hypergeometric_fibre_identity, named_clade_support]
+    - source: Theorem 5(a), continuous long-branch-prior obstruction
+      lean: [two_site_factor_bounds, scaled_evidence_bounds, continuous_deletion_obstruction, deletion_tv_event_bound]
+    - source: Theorem 5(b), ordinary iid exponential-prior obstruction
+      lean: [exponential_moment_budget, ordinary_exponential_likelihood_bound, exponential_posterior_mass_bound, exponential_deletion_bound_strict]
+acknowledgements: Lean 4, Mathlib, and the cited phylogenetic and MCMC literature.
