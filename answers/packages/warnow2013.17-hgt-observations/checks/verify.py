@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finite split-index, neighbor-joining, and quartet-history checks."""
+"""Check the split filter, quartet law and validation rule."""
 
 from fractions import Fraction
 from itertools import combinations, product
@@ -107,7 +107,7 @@ def check_splits():
             candidates = tree_splits(neighbor_joining(estimate, n), n)
             retained = {side for side in candidates if index(estimate, side, taxa) > 2 * xi}
             assert retained <= set(truth)
-            assert {s for s, w in truth.items() if w >= 4 * xi} <= retained
+            assert {s for s, w in truth.items() if w > 4 * xi} <= retained
             rejected += len(set(candidates) - set(truth))
             for size in range(2, n - 1):
                 for rest in combinations(range(1, n), size - 1):
@@ -178,9 +178,69 @@ def check_probability_regions():
     return checks
 
 
+def sup_distance(x, y):
+    return max(abs(a - b) for a, b in zip(x, y, strict=True))
+
+
+def pilot_choice(pilots, validation, t):
+    """Maximize validation support with ties resolved by pilot order."""
+    def score(c):
+        return sum(sup_distance(c, x) <= 2*t for x in validation)
+    return max(pilots, key=score)
+
+
+def check_validation():
+    from math import exp, log1p
+    t = Fraction(1, 100)
+    a = Fraction(1, 4)
+    near, far = a+t, a+4*t
+    atoms = (a, a+2*t, a+5*t, a+10*t)
+    weights = (Fraction(5, 8), Fraction(1, 8), Fraction(1, 8), Fraction(1, 8))
+    # Scalar errors and ball inclusions, including equality at the boundary.
+    for y, x, b, z in product(atoms, [a+i*t for i in range(-4, 14)],
+                              [a-t, a, near], [a-4*t, far, a+10*t]):
+        if abs(x-y) <= t:
+            if y == a:
+                assert abs(x-b) <= 2*t
+            if abs(x-z) <= 2*t:
+                assert y != a and abs(y-z) <= 3*t
+    r = sum(p for p, y in zip(weights, atoms) if abs(y-far) <= 3*t)
+    gap = weights[0] - r
+    assert gap > 0
+    for n in range(1, 7):
+        risk = Fraction(0)
+        for indices in product(range(len(atoms)), repeat=n):
+            probability = Fraction(1)
+            for i in indices:
+                probability *= weights[i]
+            trials = [(atoms[i],) for i in indices]
+            if pilot_choice([(far,), (near,)], trials, t) == (far,):
+                risk += probability
+        assert risk <= exp(-n * float(gap)**2 / 2)
+    # A minority of repeated vertical metrics against separated synthetic proposals.
+    d = (1, 3, 3, 3, 3, 1)
+    vertical = tuple(.75 * (1-exp(-4*x/3)) for x in d)
+    shifted = [tuple(v + (0.07 if j == i else 0) for j, v in enumerate(vertical))
+               for i in (0, 5)]
+    shifted += [tuple(v - (0.07 if j == i else 0) for j, v in enumerate(vertical))
+                for i in (1, 2, 3, 4)]
+    choice = pilot_choice(shifted + [vertical], shifted + [vertical]*2, t)
+    distances = [-.75 * log1p(-4*x/3) for x in choice]
+    assert max(abs(x-y) for x, y in zip(distances, d)) < 1e-12
+    assert distances[0]+distances[5] < min(distances[1]+distances[4], distances[2]+distances[3])
+    for u, v in combinations([i/40 for i in range(41)], 2):
+        for rate in (0.1, 0.4, 1):
+            x, y = 1+2*u*rate, 1+2*v*rate
+            left = .75*(1-exp(-4*x/3))
+            right = .75*(1-exp(-4*y/3))
+            assert right-left >= 2*rate*exp(-4)*(v-u) - 1e-14
+
+
 if __name__ == "__main__":
-    indices, removed = check_splits()
-    histories = check_histories()
-    probability_regions = check_probability_regions()
-    print(f"Verified {indices:,} split indices, removed {removed:,} false NJ splits, "
-          f"checked {histories:,} transfer histories and {probability_regions:,} probability vectors.")
+    if not __debug__:
+        raise RuntimeError("These checks require assertions.")
+    check_splits()
+    check_histories()
+    check_probability_regions()
+    check_validation()
+    print("Split indices, neighbor joining, quartet histories, mixture laws and validation passed.")

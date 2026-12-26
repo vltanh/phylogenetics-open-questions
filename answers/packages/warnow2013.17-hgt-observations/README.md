@@ -1,11 +1,19 @@
 # Species-tree recovery from alignments and quartet laws under replacement transfer
 
-This draft partially addresses [`warnow2013.17`](../../../questions/warnow2013.17.json). A split filter converts neighbor joining into a certified short-edge contraction. Uniform pairwise concentration gives an explicit polynomial number of sites per locus, and the Daskalakis–Roch reconstruction then applies at sufficiently small constant transfer rates. In a separate four-taxon model with unknown donor rates, the population unrooted quartet law ceases to identify the species split at total intensity `log(2)`.
+This [partial answer](../../../questions/warnow2013.17.json) treats unrooted species-tree estimation in the absence of hybridization. A filter on neighbor-joining splits supplies short-edge contractions for bounded-rate reconstruction. The site requirement is polynomial at fixed model bounds for sufficiently small constant transfer rates.
 
-- [Manuscript PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Executable finite checks](checks/verify.py)
-- [Lean statement inventory](docs/REPORT.md)
-- [Source review and credits](docs/PRIOR_WORK.md)
-- [Pinned standalone Palomar source archive](submission.zip)
+Unweighted gene quartets in a donor-biased terminal window can have the same population law on different species trees at total intensity $\log 2$. With shared species-edge substitution rates, the vertical mismatch vector is the unique atom of the gene distribution. A pilot and validation rule consistently estimates the unrooted tree at any fixed finite intensity for independent Poisson replacement transfers with bounded rates. It allows transfers on internal branches. It can require very many loci when transfer is frequent.
 
-Run `python3 checks/verify.py` for exact split-index, neighbor-joining and quartet history checks. Lean v4.37.0-rc1 and Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` are pinned. Seven library proofs remain unfinished. Lean and Comparator compilation were deferred.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Source comparison](docs/PRIOR_WORK.md) · [Proof map](docs/REPORT.md) · [Lean source](submission.zip) · [Comparator](lean/palomar/TransferObservations/comparator.json)
+
+Run the checks from the package root.
+
+~~~sh
+sha256sum -c MANIFEST.sha256
+python3 -B checks/package.py
+python3 -B checks/verify.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+~~~
+
+The [finite checks](checks/verify.py) include the pilot selection rule. The [proof map](docs/REPORT.md) identifies the stochastic hypotheses and the reconstruction steps supplied by the paper. General transfer mechanisms and unrestricted rooting remain open.
