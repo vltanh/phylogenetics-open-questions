@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Pa}{\operatorname{Pa}}
+\newcommand{\FP}{\operatorname{FP}}
+\title{Sharp comparisons of Pauplin and Fair Proportion indices\protect\\on arbitrary unrooted phylogenetic trees}
+\author{The-Anh Vu-Le}
+\date{30 November 2026\quad---\quad\textbf{Partial answer to moulton2024.6}}
+\begin{document}
+\maketitle
+\noindent\small AI-assisted research draft prepared at the author's direction.
+Mathematics, manuscript and proof source were generated with AI assistance.
+No human line-by-line review or journal acceptance is asserted.\normalsize
+\begin{abstract}
+For every unrooted phylogenetic tree with $n\ge3$ leaves, arbitrary internal
+degrees, nonnegative edge lengths and positive total length, we give sharp
+bounds on both ratios and both normalized differences of the Pauplin and
+unrooted Fair Proportion indices. The maximal ratios are $(n-1)/2$ and
+$2^{n-2}/(n-1)$. The maximal Pauplin-minus-Fair-Proportion difference is
+$(n-3)/(4(n-1))$ times total length; the reverse maximum is $0$, $1/24$,
+$1/16$, or $11/160$ times total length for $n=3$, $4$, $5$, or $n\ge6$,
+respectively. Explicit trees attain these bounds when zero lengths are allowed;
+strictly positive lengths have the same suprema. This answers one concrete
+unrooted comparison question raised by Wicke and Steel and revisited by
+Moulton, Spillner and Wicke. Their rooted binary extremal calculations are
+credited, and the broader catalogue question remains open.
+\end{abstract}
+
+\section{Question, source definitions and scope}
+
+Wicke and Steel \cite{WS} introduce several unrooted diversity indices and ask
+in their Section 6 for their extremal comparisons, and for extensions beyond
+binary trees. Moulton, Spillner and Wicke \cite[Section 8]{MSW} explicitly
+invite these questions within their linear framework; the catalogue records
+this direction as \texttt{moulton2024.6}. We settle the four extremal
+comparisons for the pair $(\Pa,\FP)$ on all unrooted phylogenetic trees.
+Other index pairs, equality classifications, molecular-clock restrictions,
+and extensions to general split systems are outside the result, so the
+catalogue status is \textbf{Partial}.
+
+An unrooted phylogenetic tree has labelled leaves $X$, $|X|=n\ge3$, and every
+internal vertex has degree at least three. Let $\ell_e\ge0$ and
+$L=\sum_e\ell_e>0$. For a leaf $x$ and edge $e$, let $c=c_T(x,e)$ be the
+number of leaves in the component of $T-e$ containing $x$. Let $I_T(x,e)$ be
+the internal vertices on the path from $x$ to the first endpoint of $e$.
+Put
+\[
+ q=q_T(x,e)=\prod_{v\in I_T(x,e)}(\deg_T(v)-1),\qquad
+ p_{x,e}=\frac1{2q},\quad f_{x,e}=\frac1{2c}.
+\]
+The empty product is one. The source indices are exactly
+\[
+ \Pa_T(x)=\sum_e\ell_e p_{x,e},\qquad
+ \FP_T(x)=\sum_e\ell_e f_{x,e}.
+\]
+These are Eq.~(19) and Sections 5.2--5.3 of \cite{WS}. In particular, $\FP$
+here is the complete unrooted Fair Proportion index, not its pendant-edge
+modified variant. The bounds concern a fixed leaf's scores; no ranking
+equivalence is inferred.
+
+The coefficient method and the rooted binary ratios and differences in
+\cite[Theorems 1 and 3]{WS} are prior results. Our binary constants are their
+corresponding unrooted, half-coefficient counterparts. The contribution
+claimed here is the explicit complete comparison for this unrooted pair,
+including arbitrary multifurcations, with a common tree-level proof and a
+matching Lean proof draft. Manson and Steel \cite{Manson} already discuss the
+extension of rooted FP--ES coincidence to nonbinary trees; we do not claim
+that result. The bounded repository and literature audits found no earlier
+answer to the exact unrooted comparison treated here; they do not certify
+publication priority.
+
+\section{The path product}
+
+\begin{lemma}\label{lem:product}
+For every leaf--edge pair, $1\le c\le n-1$ and $1\le q\le2^{c-1}$.
+If $c=1$ then $q=1$; if $c\ge2$ then $q\ge2$.
+For every $2\le c\le n-1$, both $q=2$ and $q=2^{c-1}$ are realizable
+by a phylogenetic tree with exactly $n$ leaves.
+\end{lemma}
+\begin{proof}
+List the internal vertices of the leaf--edge path. At vertex $i$, let $k_i$
+be its number of off-path branches and let $s_i$ be the total number of
+leaves in those branches. Then $1\le k_i\le s_i$, its degree is $k_i+2$,
+and
+\[
+ c=1+\sum_i s_i,\qquad q=\prod_i(k_i+1).
+\]
+The far component contains at least one leaf. The elementary inequality
+$k+1\le2^k$ gives
+$q\le2^{\sum_i k_i}\le2^{\sum_i s_i}=2^{c-1}$.
+A nonempty path has a factor at least two; an empty path has $c=q=1$.
+To attain $q=2$, use one path vertex, with one off-path rooted subtree on
+$c-1$ leaves. To attain $q=2^{c-1}$, use $c-1$ path vertices, each with one
+off-path leaf. In both cases attach any rooted subtree with $n-c$ leaves
+on the far side of the marked edge. A rooted star suffices; one leaf is
+represented by a single vertex. All internal degrees in the resulting
+unrooted tree are at least three.
+\end{proof}
+
+The proof uses the split side size $c$ and its within-side path allocation.
+Thus the comparison takes place at the rows of the linear coefficient
+matrices of \cite{MSW}; the summation over edge weights introduces no
+additional optimization difficulty.
+
+\section{Four sharp bounds}
+
+Define
+\[
+ A_n=\frac{n-1}{2},\quad B_n=\frac{2^{n-2}}{n-1},\quad
+ C_n=\frac14-\frac1{2(n-1)}=\frac{n-3}{4(n-1)},
+\qquad
+ D_n=\begin{cases}
+ 0&n=3,\\1/24&n=4,\\1/16&n=5,\\11/160&n\ge6.
+ \end{cases}
+\]
+
+\begin{theorem}\label{thm:bounds}
+For every tree and weighting specified above, and every leaf $x$,
+\[
+ \frac{\Pa_T(x)}{\FP_T(x)}\le A_n,\qquad
+ \frac{\FP_T(x)}{\Pa_T(x)}\le B_n,
+\]
+\[
+ \Pa_T(x)-\FP_T(x)\le C_nL,\qquad
+ \FP_T(x)-\Pa_T(x)\le D_nL.
+\]
+Both denominators are positive. Each constant is best possible for every
+$n\ge3$, with the tree allowed to depend on which constant is optimized.
+\end{theorem}
+\begin{proof}[Upper bounds]
+All coefficients are positive. For $c=1$, $p=f=1/2$. For $c\ge2$,
+Lemma~\ref{lem:product} gives
+\[
+ \frac pf=\frac cq\le\frac c2\le A_n.
+\]
+For the other ratio,
+\[
+ \frac fp=\frac qc\le\frac{2^{c-1}}c\le B_n.
+\]
+The last inequality follows because $2^{a-1}/a$ is nondecreasing for
+integers $a\ge1$: the adjacent comparison is $a+1\le2a$.
+For the first additive comparison, $c=1$ gives zero, and otherwise
+\[
+ p-f\le\frac14-\frac1{2c}\le C_n.
+\]
+For the reverse difference, set
+$h(c)=1/(2c)-1/2^c$. Then $f-p\le h(c)$.
+For $c=1,2,3,4,5$, the values of $h(c)$ are
+$0,0,1/24,1/16,11/160$. The values at $c=6,7$ are
+$13/192,57/896$, both less than $11/160$; for $c\ge8$,
+$h(c)<1/(2c)\le1/16$. Since $c\le n-1$, this proves $f-p\le D_n$.
+Multiply each coefficient inequality by $\ell_e$ and sum. Positivity of
+the total length and of every coefficient gives positive scores, so
+division yields the two ratio bounds.
+\end{proof}
+
+\begin{proof}[Sharpness with nonnegative lengths]
+Give the marked edge length $L$ and every other edge length zero.
+For $A_n$ and $C_n$, choose $c=n-1$, $q=2$ in the short-path construction
+of Lemma~\ref{lem:product}. For $B_n$, choose $c=n-1$,
+$q=2^{n-2}$ in its binary-path construction. For $D_n$, take
+\[
+ c=1+\min\{4,n-2\},\quad q=2^{c-1},
+\]
+with a far subtree on $n-c$ leaves. Substitution gives the respective
+equalities. These are actual trees for every $n$, not merely feasible
+numerical coefficient pairs. The maximum reverse additive discrepancy
+therefore needs at most four path vertices, independently of $n$.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+Let $a_e$ be any real array indexed by a nonempty finite set. For a
+distinguished coordinate $j$ and every $r<a_j$, there are weights
+$w_e>0$ with $\sum_e w_e=1$ and $\sum_e w_ea_e>r$.
+Consequently all four sharp constants in Theorem~\ref{thm:bounds} remain
+the suprema when every edge length is required to be strictly positive.
+\end{lemma}
+\begin{proof}
+Write $m$ for the number of coordinates, $b=m^{-1}\sum_e a_e$ and
+$d=a_j-r>0$. Set
+\[
+ \varepsilon=\frac{d}{2(|b-a_j|+d+1)},\qquad
+ w_e=(1-\varepsilon)\mathbf1[e=j]+\frac{\varepsilon}{m}.
+\]
+Then $0<\varepsilon<1$, all weights are positive and they sum to one.
+Their average is $a_j+\varepsilon(b-a_j)$, which exceeds
+$a_j-\varepsilon|b-a_j|>a_j-d=r$.
+For a difference, apply the construction to the corresponding coefficient
+difference. For a ratio and any target $r$ below the marked-edge ratio,
+apply it to $a_e-rb_e$ with target zero, where $b_e>0$ is the denominator
+coefficient. The resulting weighted ratio exceeds $r$. Finally multiply
+all weights by any prescribed $L>0$; differences scale by $L$ and ratios
+are unchanged.
+\end{proof}
+
+\section{Proof model and verification boundary}
+
+The Lean source uses an inductive type \texttt{Twig} for finite rooted
+trees with arbitrary arity. Its validity predicate requires at least two
+children at each internal vertex. The type \texttt{View} is the literal
+leaf-to-marked-edge decomposition used in Lemma~\ref{lem:product}:
+\texttt{cut far} stores the far rooted component; \texttt{step k side next}
+stores the $k$ off-path rooted components and the remainder of the path.
+The focal leaf is implicit. Thus every step has unrooted degree $k+2$,
+and no graph structure relevant to $c,q$, or $n$ is discarded.
+Conversely, following the unique path in a usual unrooted tree gives
+exactly this representation, with a finite ordering of the off-path
+branches. Labels and those orderings do not affect the formulas.
+
+The recursive definitions of \texttt{near}, \texttt{far}, and
+\texttt{product} compute the two component leaf counts and the product
+of the actual degree-minus-one factors. The coefficient recursion
+\texttt{pa\_step} explicitly divides by $k+1$. The constructors
+\texttt{shortView} and \texttt{comb} retain all attached rooted trees.
+For score bounds, the finite index set is the edge set and \texttt{v e}
+is its view from the fixed leaf. The formal theorem is slightly stronger:
+it permits any finite family of valid views on $n$ taxa, so it does not
+need to assume consistency between different edge views. A conversion
+from a separate graph library is not included; the inductive
+representation is the formal definition of the trees in this draft.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}
+\toprule
+Manuscript statement & Canonical Lean declarations in namespace \texttt{Unrooted}\\
+\midrule
+Lemma~\ref{lem:product} & \texttt{product\_upper}, \texttt{product\_lower},
+\texttt{near\_bound}, \texttt{short\_facts}, \texttt{comb\_facts}\\
+Theorem~\ref{thm:bounds}, upper bounds & \texttt{coefficient\_bounds},
+\texttt{score\_bounds}, \texttt{score\_ratio\_bounds}\\
+Theorem~\ref{thm:bounds}, sharpness & \texttt{pa\_extremizer},
+\texttt{fp\_ratio\_extremizer}, \texttt{fp\_gap\_extremizer}\\
+Lemma~\ref{lem:positive} & \texttt{positive\_concentration},
+\texttt{strict\_gap\_approach}, \texttt{strict\_ratio\_approach},
+\texttt{score\_scale}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every numbered mathematical statement is covered by these source proofs
+and their explicit helpers. The independent Palomar Challenge contains
+copied definitions and matching target statements; its Solution contains
+the same definitions and complete proof drafts. No custom axioms or
+intentional proof holes occur in the canonical library or Solution.
+\textbf{Lean was source-reviewed but not compiled.} Elaboration, kernel
+checking, axiom-audit execution, Comparator and NanoDa remain unexecuted;
+no external submission or acceptance is claimed.
+
+An independent exact-rational graph verifier enumerates all 131 unlabelled
+phylogenetic trees on three through nine leaves, including all
+multifurcations. It checks 12,482 leaf--edge cases against the original
+pair-distance Pauplin formula, both completeness identities, and all four
+sharp extrema. It also checks 524 strictly positive weight constructions.
+These finite computations corroborate the draft and its literal tree
+interpretation; they do not replace the all-size proof. The Python
+implementation and its refinement are outside the formal boundary.
+
+\section{What remains open}
+
+The full request in \texttt{moulton2024.6} concerns more tree indices,
+generalizations and properties. This paper closes the unrestricted
+extremal comparison of one important pair. It does not characterize
+universal score coincidence, compare every unrooted index pair, impose a
+molecular clock, or give a general split-system extremal theorem.
+The coefficient proof also does not assert a ranking comparison.
+
+\begin{thebibliography}{9}
+\bibitem{WS} K. Wicke and M. Steel.
+Combinatorial properties of phylogenetic diversity indices.
+\emph{Journal of Mathematical Biology} 80 (2020), 687--715.
+\href{https://doi.org/10.1007/s00285-019-01438-0}{doi:10.1007/s00285-019-01438-0}.
+\bibitem{MSW} V. Moulton, A. Spillner and K. Wicke.
+Phylogenetic Diversity Indices from an Affine and Projective Viewpoint.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 103.
+\href{https://doi.org/10.1007/s11538-024-01332-x}{doi:10.1007/s11538-024-01332-x}.
+\bibitem{Manson} K. Manson and M. Steel.
+Spaces of Phylogenetic Diversity Indices: Combinatorial and Geometric Properties.
+\emph{Bulletin of Mathematical Biology} 85 (2023), 78.
+\href{https://doi.org/10.1007/s11538-023-01183-y}{doi:10.1007/s11538-023-01183-y}.
+\end{thebibliography}
+\end{document}
