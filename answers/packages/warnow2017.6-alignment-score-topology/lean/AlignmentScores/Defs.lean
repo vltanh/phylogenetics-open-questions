@@ -1,8 +1,9 @@
-import Mathlib
+module
+public import Mathlib
 
 open scoped BigOperators
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace AlignmentScores
 

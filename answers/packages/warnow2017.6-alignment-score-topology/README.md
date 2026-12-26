@@ -1,25 +1,29 @@
 # Alignment scores can vary independently of the inferred tree
 
-This draft addresses [warnow2017.6](../../../questions/warnow2017.6.json).
-It gives the sharp limiting SP/TC region for gapless references,
-with arbitrary inferred topologies for the same input strings
-under parsimony and common-mechanism Jukes–Cantor likelihood.
-It also gives a certificate for the number of missed reference
-splits in a parsimony tree.
+[Question](../../../questions/warnow2017.6.json) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/REPORT.md) · [Sources](RESEARCH.md)
 
-- [Manuscript](docs/paper.pdf) and [TeX source](docs/paper.tex).
-- [Source and prior-work notes](RESEARCH.md).
-- [Exact checks](checks/verify.py). Run `python3 checks/verify.py` from this directory.
-- [Draft Lean source](lean/AlignmentScores/Main.lean) and [standalone Palomar source](submission.zip).
-  Lean is pinned to `leanprover/lean4:v4.37.0-rc1` and Mathlib
-  `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-  All five proofs are unfinished and labelled in the
-  [Palomar metadata](lean/palomar/AlignmentScores/formalization.yaml).
-  Lean compilation and Comparator are deferred.
+For a gapless reference with $n\ge 4$ taxa, the attainable limiting pairs of total-column score $C$ and pair recall $R$ satisfy exactly
 
-The examples separate the structural reasons for score reversals from
-empirical attribution on the original Indelible data. The certificate
-uses a specified reference tree and measures parsimony error.
+$$
+0\le C\le R\le C+(1-C)\frac{n-2}{n}.
+$$
 
-Tandy Warnow posed the question. OpenAI Codex developed the result,
-manuscript, checks and Lean draft under research direction from vltanh.
+Fix any reference topology. At any positive tolerance a single gapless reference with distinct rows serves the entire triangle. Each candidate approximates its requested point to that tolerance, with pair precision also within tolerance of the requested recall. At each point the candidate alignment can favor any prescribed binary topology under both maximum parsimony and common-mechanism Jukes–Cantor likelihood. Different candidates on the same input strings can therefore reverse either ranking.
+
+A separate parsimony certificate assigns each reference split the number of complete binary characters supporting it. The sum of the weights of the missed splits cannot exceed the reference score minus a columnwise lower bound, plus the allowed score slack. This guarantee requires a specified reference tree. Whether it predicts rankings on the original Indelible runs remains open.
+
+## Verification
+
+[Lean definitions](lean/AlignmentScores/Defs.lean) · [Proof library](lean/AlignmentScores/Main.lean) · [Challenge](lean/palomar/AlignmentScores/Challenge.lean) · [Solution](lean/palomar/AlignmentScores/Solution.lean) · [Comparator](lean/palomar/AlignmentScores/comparator.json) · [Alignment](lean/palomar/AlignmentScores/formalization.yaml) · [Archive](submission.zip)
+
+From the package root, use Python 3.11 or later and the pinned Lean toolchain.
+
+```sh
+sha256sum -c MANIFEST.sha256
+python3 checks/package.py
+python3 checks/verify.py
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
+python3 checks/comparator.py
+```
+
+The [finite tests](checks/verify.py) compare direct residue-level counts with split and offset formulas, exhaustively score small trees, test rank reversals and certificate equality, and check likelihood envelopes with exact rational arithmetic.
