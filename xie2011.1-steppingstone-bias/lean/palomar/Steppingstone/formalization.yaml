@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "When a finite steppingstone ladder cannot control logarithmic bias"
+  description: >-
+    An exact prior-tail criterion for finite expected logarithmic steppingstone cost,
+    finiteness at every positive temperature, and an arbitrary-finite-budget lower
+    bound realized by strictly positive CFN quartet likelihoods. This partially
+    answers catalogue question xie2011.1. All proof sources are drafts reviewed at
+    source level; Lean compilation and kernel verification have not been performed.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["stat.ME", "q-bio.PE", "math.PR"]
+  msc2020: ["62F15", "65C05", "92D15"]
+
+sources:
+  - title: "When a finite steppingstone ladder cannot control logarithmic bias"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../../../docs/paper.tex"
+    relationship: formalizes
+    note: "The accompanying draft manuscript; all seven numbered results have corresponding Lean proof sources."
+  - title: "Improving Marginal Likelihood Estimation for Bayesian Phylogenetic Model Selection"
+    authors: ["Wangang Xie", "Paul O. Lewis", "Yu Fan", "Lynn Kuo", "Ming-Hui Chen"]
+    id: "doi:10.1093/sysbio/syq085"
+    type: article
+    location: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3038348/"
+    relationship: background
+    note: "Introduces steppingstone sampling and asks about the number of rungs required to control logarithmic bias, Discussion p. 158."
+    author_endorsement: not-contacted
+  - title: "Improving power posterior estimation of statistical evidence"
+    authors: ["Nial Friel", "Merrilee Hurn", "Jason Wyse"]
+    id: "doi:10.1007/s11222-013-9397-1"
+    type: article
+    location: "https://arxiv.org/abs/1209.3198"
+    relationship: background
+    note: "Adaptive inverse-temperature placement, concentrating on quadrature error; not used as an assumed mathematical result."
+    author_endorsement: not-contacted
+  - title: "The sample size required in importance sampling"
+    authors: ["Sourav Chatterjee", "Persi Diaconis"]
+    id: "doi:10.1214/17-AAP1326"
+    type: article
+    location: "https://arxiv.org/abs/1511.01437"
+    relationship: background
+    note: "General importance-sampling complexity obstructions; not used as an assumed mathematical result."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete draft proof source for all seven numbered manuscript results, with
+    16 independent Challenge targets. General-measure statements concern actual
+    product measures, normalized exponential tilts, and extended nonnegative
+    expected log cost. The finite two-state model explicitly proves the bias
+    telescoping identity. The CFN example explicitly sums internal states. No
+    compilation, elaboration, kernel audit, Comparator run, or Palomar acceptance
+    is claimed. The standard axioms below are the permitted set, not a computed
+    dependency audit. Deliberate Challenge placeholders are excluded from counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research session. One agent developed this result, wrote the
+        manuscript, Lean draft, deterministic rational/high-precision checks,
+        and source synchronization script. Another independently reviewed the
+        mathematics and checked the source against pinned Mathlib APIs. The
+        coordinating agent checked prior repository work and the original source.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "API agents and shared CPU workspace"
+      prompting_notes: >-
+        Choose old unworked Bayesian gene-tree questions, strengthen useful
+        results, and prepare matching paper and reviewed Lean drafts with no
+        compilation required, following the reference Palomar layout.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer directed the work; AI agents wrote and reviewed the arguments
+    and artifacts. The verification performed is source review and independent
+    finite computation, not Lean kernel verification. No human line-by-line review
+    or endorsement by the original source authors is claimed.
+
+fidelity:
+  divergences: >-
+    The numbered statements follow the same arguments as the manuscript. Lean
+    writes sample size M as m + 1 and uses a nonnegative-real loss law. The
+    whole-ladder theorem is stated directly for the sum T of extended expected
+    nonnegative rung costs; the paper interprets B = T + log Z(1), whose finite
+    normalizer preserves finiteness. There is no separate general-measure Lean
+    bias definition. In the finite two-state model, the bias/telescoping identity
+    is itself proved. The fixed likelihood scale is normalized away throughout.
+
+review:
+  status: "agent-reviewed; uncompiled draft"
+  reviewers: ["Independent OpenAI Codex agent; no human reviewer"]
+  notes: >-
+    Independent source review found the tail criterion, tilted-law argument,
+    finite-budget obstruction, and CFN realization mathematically consistent.
+    Key Mathlib APIs were inspected at the pinned revision. A synchronization
+    script checks independent shared definitions and all 16 theorem interfaces.
+    Independent deterministic checks cover exact CFN root sums, discrete tail
+    identities, sample bounds, finite ladders, and inverse quartet parameters.
+    No Lean or Comparator command has been run.
+
+alignment:
+  namespace: "SteppingstoneChallenge"
+  proof_status: "Complete source-reviewed draft proof terms; uncompiled"
+  statements:
+    - source: "Lemma 2.1"
+      lean: "SteppingstoneChallenge.logCost_bounds"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 2.2: layer-cake identity"
+      lean: "SteppingstoneChallenge.minimum_tail_identity"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 2.2: integrability criterion"
+      lean: "SteppingstoneChallenge.finite_log_bias_iff_tail"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 2.3: finite tilted first moment"
+      lean: "SteppingstoneChallenge.integrable_loss_at_positive_temperature"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 2.3: positive-temperature stage"
+      lean: "SteppingstoneChallenge.positive_temperature_finite"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 2.3: finite total extended cost"
+      lean: "SteppingstoneChallenge.whole_ladder_finite_iff"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Lemma 3.1: Jensen gap"
+      lean: "SteppingstoneChallenge.finiteGap_nonneg"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 3.2: first-stage lower bound"
+      lean: "SteppingstoneChallenge.prior_stage_lower_bound"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Lemma 3.1: telescoping bias identity"
+      lean: "SteppingstoneChallenge.pathGap_eq_bias"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 3.2: whole-ladder lower bound"
+      lean: "SteppingstoneChallenge.ladder_lower_bound"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 3.2: explicit arbitrary-budget witness"
+      lean: "SteppingstoneChallenge.no_uniform_finite_ladder"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Proposition 4.1: internal-state likelihood formula"
+      lean: "SteppingstoneChallenge.quartet_likelihood_formula"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Proposition 4.1: reference likelihood"
+      lean: "SteppingstoneChallenge.quartet_reference_value"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Proposition 4.1: inverse and parameter bounds"
+      lean: "SteppingstoneChallenge.quartet_inverse"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 4.2: normalized quartet at R"
+      lean: "SteppingstoneChallenge.quartet_at_R"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+    - source: "Theorem 4.2: unbounded phylogenetic bias"
+      lean: "SteppingstoneChallenge.quartet_unbounded_bias"
+      module: "Steppingstone.Solution"
+      status: draft-proof
+
+acknowledgements: "Lean 4 and Mathlib; no source-author endorsement claimed."

@@ -1,0 +1,373 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{When a finite steppingstone ladder cannot control logarithmic bias}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Steppingstone sampling estimates a marginal likelihood through a product of
+sample means.  The logarithm introduces a downward bias whose control depends
+on the prior's low-likelihood tail, not just on the number of stepping stones.
+For bounded strictly positive likelihoods and independent exact draws within
+each stage, we characterize finiteness of the expected logarithmic error:
+if the first stage uses $M$ draws and $Y=-\log(L/C)$, the necessary and
+sufficient condition is $\int_0^\infty\Pp(Y>u)^M\,du<\infty$.
+Every positive-temperature stage has a finite expectation without additional
+tail assumptions.  We then give a quantitative obstruction for every finite
+ladder and every finite sampling budget.  It is realized by one binary
+character on a four-leaf CFN tree with strictly positive edge parameters and
+a proper prior with two equal masses.  The accompanying Lean sources are
+reviewed drafts; no compilation or kernel verification is claimed.
+\end{abstract}
+
+\section{Question, setting, and scope}
+
+Xie et al.\ \cite{xie} ask how the number of stepping stones required to control
+logarithmic bias scales with data size and complexity.  Their raw evidence
+estimator is unbiased when the ratio estimates are unbiased and independent;
+its logarithm need not be.  This note concerns the latter expectation, with
+exact stationary samples.  It isolates a sampling obstruction that already
+exists before MCMC burn-in or mixing errors enter.
+
+Let $\pi$ be a probability law and let $0<L\leq C<\infty$ almost surely.
+We absorb the known constant $C$ into the scale and write
+\[
+ Y=-\log(L/C)\geq0,\qquad
+ Z(\beta)=\E_\pi e^{-\beta Y},\qquad
+ d\pi_\beta=Z(\beta)^{-1}e^{-\beta Y}\,d\pi.
+\]
+Here $Z(0)=1$ and $0<Z(\beta)\leq1$ for $\beta\geq0$.
+Fix a finite ladder $0=\beta_0<\cdots<\beta_K=1$,
+increments $\delta_j=\beta_j-\beta_{j-1}$, and integers $M_j\geq1$.
+At rung $j$, draw $Y_{j,1},\ldots,Y_{j,M_j}$ independently from $\pi_{\beta_{j-1}}$,
+and put
+\[
+ A_j=\frac1{M_j}\sum_{i=1}^{M_j}e^{-\delta_jY_{j,i}},\qquad
+ \widehat\ell=\sum_{j=1}^K\log A_j.
+\]
+Define the extended expected nonnegative log cost
+$T=\sum_{j=1}^K\E[-\log A_j]\in[0,\infty]$.
+The downward logarithmic bias is
+$B=T+\log Z(1)=\log Z(1)-\E\widehat\ell\in[0,\infty]$,
+with $B=+\infty$ when $T=+\infty$.  Here the expectation of the
+nonpositive variable $\widehat\ell$ is defined as the negative of its
+extended expected cost; it is not a Bochner integral of a nonintegrable
+function.
+Dependence between different rungs does not affect the expectation of this
+sum; independence within each rung is essential for our tail formula.
+Multiplying the likelihood by $C$ adds the same deterministic term to the
+true and estimated log evidence and leaves $B$ unchanged.
+
+The conclusions do not provide a universal practical ladder for a fixed
+standard biological prior.  They show that a guarantee based only on taxa,
+alignment length, the number of rungs, and their finite sample counts is
+impossible over all proper priors, even for a very simple positive-likelihood
+phylogenetic model.  The constructive example changes the locations of two
+prior atoms, keeping their masses equal.  We do not assert that this behavior
+is typical under commonly used independent branch-length priors.
+
+\section{An exact finiteness criterion}
+
+Let $\nu$ be any probability law on $[0,\infty)$ and write
+$S(u)=\nu((u,\infty))$.  For independent $Y_1,\ldots,Y_M\sim\nu$ and $\delta>0$,
+define
+\[
+ W=\min_iY_i,\qquad
+ H_{M,\delta}=-\log\left(\frac1M\sum_{i=1}^M e^{-\delta Y_i}\right).
+\]
+
+\begin{lemma}[A sample minimum bounds the entire log mean]\label{lem:bounds}
+For every nonnegative vector $(Y_1,\ldots,Y_M)$ and $\delta\geq0$,
+\[
+ \delta W\leq H_{M,\delta}\leq\delta W+\log M.
+\]
+In particular $H_{M,\delta}\geq0$.
+\end{lemma}
+\begin{proof}
+Each summand is at most $e^{-\delta W}$ and at least one equals it.  Thus the
+sample mean is between $e^{-\delta W}/M$ and $e^{-\delta W}$.  Taking negative
+logarithms gives both inequalities.  This proof is pointwise, without any
+sampling assumption.
+\end{proof}
+
+\begin{theorem}[The prior-stage tail criterion]\label{thm:tail}
+For $M\geq1$ independent draws and every $\delta>0$,
+\[
+ \E W=\int_0^\infty S(u)^M\,du
+ \quad\text{in }[0,\infty],
+ \qquad
+ \E H_{M,\delta}<\infty
+ \ \Longleftrightarrow\
+ \int_0^\infty S(u)^M\,du<\infty.
+\]
+The finiteness criterion does not depend on the positive increment $\delta$.
+\end{theorem}
+\begin{proof}
+Independence gives $\Pp(W>u)=S(u)^M$.  The layer-cake identity for a
+nonnegative random variable gives the displayed integral, including when it
+is infinite.  The equivalence follows from Lemma~\ref{lem:bounds}: multiplying
+by the positive constant $\delta$ preserves integrability, and adding the
+finite constant $\log M$ cannot change it.
+\end{proof}
+
+\begin{theorem}[Only the first stage can have infinite expectation]\label{thm:positive}
+For every probability law $\nu$ on $[0,\infty)$ and every $\beta>0$, the tilted
+law $d\nu_\beta=e^{-\beta y}\,d\nu/Z(\beta)$ has a finite first moment.
+Consequently every positive-temperature stage has finite expected log cost.
+For any finite steppingstone ladder as in Section~1,
+\[
+ T<\infty
+ \quad\Longleftrightarrow\quad
+ \int_0^\infty\Pp_\pi(Y>u)^{M_1}\,du<\infty.
+\]
+Adding finitely many positive-temperature rungs cannot repair an infinite
+expectation at the prior stage.
+\end{theorem}
+\begin{proof}
+The elementary inequality $x\leq e^x$ implies
+$y e^{-\beta y}\leq1/\beta$ for $y\geq0$.
+Also $e^{-\beta y}\leq1$ and its integral is strictly positive.
+Hence
+$\E_{\nu_\beta}Y\leq1/(\beta Z(\beta))<\infty$.
+The sample minimum is bounded above by its first coordinate, so
+Lemma~\ref{lem:bounds} makes the log cost integrable at every positive
+temperature.  There are finitely many such stages.  Their nonnegative costs
+have finite sum, so finiteness of the total cost is exactly finiteness of the
+first.  Apply Theorem~\ref{thm:tail}.
+\end{proof}
+
+Since $\log Z(1)$ is finite, $B=T+\log Z(1)$ has the same finiteness criterion.
+The condition concerns the prior mass near very small likelihoods.  A small
+variance observed in a finite MCMC run is not a certificate for this integral.
+The theorem is a characterization, not an assertion that an unknown tail can
+be recovered or certified from an arbitrary finite sample.
+
+\section{A quantitative obstruction for every finite ladder}
+
+The next argument uses only a finite probability space.  Consider normalized
+likelihoods $e^{-R}$ and $1$ with prior probabilities $1/2$ each, where $R>0$.
+At inverse temperature $\beta$, the higher-likelihood state has probability
+\[
+ q_\beta=\frac{1}{1+e^{-\beta R}},\qquad
+ Z(\beta)=\frac{1+e^{-\beta R}}2.
+\]
+An increment $\delta$ uses sample weights $e^{-\delta R}$ and $1$.
+All sample means are positive.
+
+\begin{lemma}[Finite-sample Jensen gaps and telescoping]\label{lem:jensen}
+Let $M\geq1$ and let $A$ be the mean of $M$ independent positive two-valued
+weights with probabilities $1-q,q$, where $0\leq q\leq1$.
+Then $\E A=(1-q)w_0+qw_1$ and
+$\log\E A-\E\log A\geq0$.
+In the two-state power-posterior model above, the sum of these rung gaps is
+exactly $\log Z(1)-\E\widehat\ell$.
+\end{lemma}
+\begin{proof}
+The mean identity follows by linearity.  For clarity the formalization expands
+the whole iid sample by the recursion
+\[
+ E_{0,q}f=f(\varnothing),\qquad
+ E_{n+1,q}f=(1-q)E_{n,q}[f(0,\cdot)]+qE_{n,q}[f(1,\cdot)].
+\]
+Induction using concavity of $\log$ proves Jensen's inequality for this
+finite expectation.  The rung mean in the power-posterior model is
+\[
+ (1-q_\beta)e^{-\delta R}+q_\beta
+   =\frac{1+e^{-(\beta+\delta)R}}{1+e^{-\beta R}}
+   =\frac{Z(\beta+\delta)}{Z(\beta)}.
+\]
+Taking logarithms and summing telescopes.  No mixing or asymptotic
+approximation is involved.
+\end{proof}
+
+\begin{theorem}[An explicit arbitrary-budget lower bound]\label{thm:budget}
+For every finite ladder, every finite collection of sample sizes, and the
+two-state model above,
+\[
+ B\ \geq\ 2^{-M_1}\delta_1 R-\log2.
+\]
+Consequently for every fixed such ladder and sample budget and every real
+$b$, some $R>0$ gives $B>b$.
+\end{theorem}
+\begin{proof}
+The first-stage event that all $M_1$ samples are the lower-likelihood state has
+probability $2^{-M_1}$.  On it, $-\log A_1=\delta_1R$; on its complement,
+$-\log A_1\geq0$.  Therefore
+$-\E\log A_1\geq2^{-M_1}\delta_1R$.
+The first ratio mean is $(1+e^{-\delta_1R})/2\geq1/2$, so its log is at least
+$-\log2$.  Add the nonnegative gaps of all later rungs from
+Lemma~\ref{lem:jensen}.
+The coefficient $2^{-M_1}\delta_1$ is positive.  For example,
+\[
+ R=\frac{\max\{b,0\}+\log2+1}{2^{-M_1}\delta_1}
+\]
+is positive and makes the lower bound strictly exceed $b$.
+\end{proof}
+
+The finite-stage bias is always finite in this example; it is the supremum
+over the family that is infinite.  This is distinct from the possible
+infinite expectation characterized in Section~2.  The bound is a quantitative
+obstruction, not a claim that $2^{-M_1}\delta_1R-\log2$ is the exact bias or
+the best possible lower bound at every $R$.
+
+\section{Realization by strictly positive phylogenetic likelihoods}
+
+Use the unrooted binary quartet $12\mid34$ with the symmetric two-state CFN
+transition matrix
+\[
+ P_t=\begin{pmatrix}1-t&t\\t&1-t\end{pmatrix}
+\]
+on all five edges and stationary root probabilities $(1/2,1/2)$.
+Observe the single character $1000$.  We allow $0<t\leq1/4$, so every
+transition probability is strictly positive, and the usual continuous-time
+CFN edge length is finite and positive.
+
+\begin{proposition}[The quartet realizes every required likelihood ratio]\label{prop:quartet}
+Its likelihood, summing both internal states, is
+\[
+ L(t)=\tfrac12t(1-t)(1-2t+2t^2)
+     =\frac{1-(1-2t)^4}{16},\qquad L(1/4)=\frac{15}{256}.
+\]
+For every $0<z\leq1$, let
+\[
+ t(z)=\frac{1-\sqrt{\sqrt{1-15z/16}}}{2}.
+\]
+Then $0<t(z)\leq1/4$ and $L(t(z))=(15/256)z$.
+\end{proposition}
+\begin{proof}
+At the internal node adjacent to leaves 1 and 2, condition on its state $r$,
+and write $s$ for the second internal state.  The root sum is
+\[
+ \sum_{r,s\in\{0,1\}}\tfrac12
+ P_t(r,1)P_t(r,0)P_t(r,s)P_t(s,0)^2.
+\]
+Expanding its four terms gives the displayed polynomial.  Substitution gives
+$L(1/4)=15/256$.  For the inverse, $1/16\leq1-15z/16<1$, so its successive
+nonnegative square roots lie in $[1/4,1)$ and $[1/2,1)$.
+This proves the stated bounds on $t(z)$.  Raising the outer square root to the
+fourth power recovers $1-15z/16$, and substitution into $L$ proves the identity.
+\end{proof}
+
+\begin{theorem}[No finite uniform ladder guarantee, already on a quartet]\label{thm:phylo}
+Fix any finite positive-increment ladder from 0 to 1 and any finite positive
+sample count at each rung.  Among proper priors assigning mass $1/2$ each to
+two shared edge parameters in $(0,1/4]$, the downward log-steppingstone bias
+for the one-character quartet model above is unbounded.
+\end{theorem}
+\begin{proof}
+For $R>0$ take the two parameters $t(e^{-R})$ and $1/4$.
+Proposition~\ref{prop:quartet} gives normalized likelihoods $e^{-R}$ and $1$.
+The prior is a probability distribution with two equal masses, and both
+parameters give strictly positive edges.  After division by the fixed
+constant $15/256$, its power-posterior experiment is exactly the finite model
+of Section~3.  Apply Theorem~\ref{thm:budget}.  Scaling back leaves the
+logarithmic bias unchanged.
+\end{proof}
+
+This counterexample keeps the topology, alphabet, taxon count, sequence
+length, number of free continuous parameters, and prior masses fixed.
+Only one support location moves.  A useful uniform accuracy theorem must
+therefore control additional likelihood-tail or prior-support information.
+Theorem~\ref{thm:tail} identifies exactly the information needed for
+finiteness, but quantitative upper bounds require more than finiteness alone.
+
+\section{Prior work, formal scope, and remaining questions}
+
+Xie et al.\ \cite{xie} introduced steppingstone sampling and identified its
+logarithmic bias.  Friel, Hurn, and Wyse\ \cite{friel} study adaptive inverse
+temperature placement, concentrating on power-posterior quadrature error
+and also applying their schedule to steppingstone estimates.  Their work
+does not make the sample means' logarithms uniformly integrable.
+Chatterjee and Diaconis\ \cite{chatterjee} establish general
+proposal--target sample-complexity limitations for importance sampling.
+We do not claim Jensen's inequality, the layer-cake identity, or the general
+existence of importance-sampling difficulties as new.  The contribution here
+is the exact prior-stage lower-tail condition for logarithmic steppingstone
+error, together with a quantitative arbitrary-budget obstruction and its
+explicit positive-edge phylogenetic realization.  A focused literature check
+did not locate this particular combination; exhaustive novelty or independent
+expert review is not claimed.
+
+The original practical problem remains open for specified standard priors
+and realistic correlated MCMC samples.  In particular this draft does not
+give a sufficient ladder schedule for general phylogenetic models, an
+observable finite-run certificate for an unknown likelihood tail, a mixing
+bound, or a universal sample allocation.  It also does not claim an
+optimal schedule or computational hardness theorem.
+
+The Lean development uses actual probability measures, product measures,
+normalized exponential tilts, and the extended layer-cake integral in
+Section~2.  Section~3 uses an explicit recursion over the complete iid
+Boolean sample.  Section~4 sums the internal states of the actual CFN model.
+The only change of notation is that the Lean natural number $m$ denotes
+sample size $M=m+1$.  The sampled scale-free likelihood is the mathematical
+likelihood divided by its fixed reference value.
+The general-measure whole-ladder theorem is stated for $T$, the sum of
+extended nonnegative expected rung costs, exactly as in Lean.
+Its interpretation as logarithmic bias uses the definition
+$B=T+\log Z(1)$ and the finite normalizer; there is no separate Lean
+definition of general-measure bias.  The finite two-state model does
+formalize the identity between the sum of rung gaps and logarithmic bias.
+
+\begin{longtable}{p{0.25\linewidth}p{0.66\linewidth}}
+\toprule
+Paper result & Lean declarations \\
+\midrule
+\endhead
+Lemma~\ref{lem:bounds} & \code{logCost_bounds} (and \code{logCost_nonneg}) \\
+Theorem~\ref{thm:tail} & \code{minimum_tail_identity}, \code{finite_log_bias_iff_tail} \\
+Theorem~\ref{thm:positive} & \code{integrable_loss_at_positive_temperature}, \code{positive_temperature_finite}, \code{whole_ladder_finite_iff} \\
+Lemma~\ref{lem:jensen} & \code{boolExpectation_ratio}, \code{finiteGap_nonneg}, \code{pathGap_eq_bias} \\
+Theorem~\ref{thm:budget} & \code{prior_stage_lower_bound}, \code{ladder_lower_bound}, \code{no_uniform_finite_ladder} \\
+Proposition~\ref{prop:quartet} & \code{quartet_likelihood_formula}, \code{quartet_reference_value}, \code{quartet_inverse} \\
+Theorem~\ref{thm:phylo} & \code{quartet_at_R}, \code{quartet_unbounded_bias} \\
+\bottomrule
+\end{longtable}
+
+The sources contain complete draft proof terms without admissions or custom
+axioms.  They have been source-reviewed against the pinned Mathlib APIs and
+checked for statement synchronization.  They have \emph{not} been compiled;
+neither kernel checking nor Palomar acceptance is asserted.  Independent
+computations enumerate CFN root states, finite iid samples, and exact
+discrete tail integrals.  Those computations check the constructions; they
+are not substitutes for the uniform mathematical proofs.
+
+\paragraph{Authorship and automation.}
+The-Anh Vu-Le directed the project.  OpenAI Codex agents developed the
+arguments, wrote the draft manuscript and Lean sources, and conducted the
+automated checks.  No source-author endorsement or independent human review
+is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{xie}
+W.~Xie, P.~O. Lewis, Y.~Fan, L.~Kuo, and M.-H. Chen,
+Improving Marginal Likelihood Estimation for Bayesian Phylogenetic Model Selection,
+\emph{Systematic Biology} 60(2) (2011), 150--160.
+\href{https://doi.org/10.1093/sysbio/syq085}{doi:10.1093/sysbio/syq085}.
+
+\bibitem{friel}
+N.~Friel, M.~Hurn, and J.~Wyse,
+Improving power posterior estimation of statistical evidence,
+\emph{Statistics and Computing} 24 (2014), 709--723.
+\href{https://doi.org/10.1007/s11222-013-9397-1}{doi:10.1007/s11222-013-9397-1};
+\href{https://arxiv.org/abs/1209.3198}{arXiv:1209.3198}.
+
+\bibitem{chatterjee}
+S.~Chatterjee and P.~Diaconis,
+The sample size required in importance sampling,
+\emph{Annals of Applied Probability} 28(2) (2018), 1099--1135.
+\href{https://doi.org/10.1214/17-AAP1326}{doi:10.1214/17-AAP1326};
+\href{https://arxiv.org/abs/1511.01437}{arXiv:1511.01437}.
+\end{thebibliography}
+\end{document}
