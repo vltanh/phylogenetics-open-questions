@@ -23,9 +23,9 @@ theorem product_near_one {E : Type*} [Fintype E] (r z : E → ℝ)
   have hp : 0 ≤ ∏ e, (1 + r e) := Finset.prod_nonneg (fun e _ => by linarith [hr e])
   have hcross := mul_nonneg hp (sub_nonneg.mpr hb)
   have hlo : (∏ e, (1 - r e)) ≤ ∏ e, z e :=
-    Finset.prod_le_prod (fun e _ => by linarith [hs e]) (fun e _ => (hz e).1)
+    Finset.prod_le_prod₀ (fun e _ => by linarith [hs e]) (fun e _ => (hz e).1)
   have hup : (∏ e, z e) ≤ ∏ e, (1 + r e) :=
-    Finset.prod_le_prod (fun e _ => by linarith [(hz e).1, hs e]) (fun e _ => (hz e).2)
+    Finset.prod_le_prod₀ (fun e _ => by linarith [(hz e).1, hs e]) (fun e _ => (hz e).2)
   constructor <;> nlinarith
 
 theorem integrated_pair_bounds {I E : Type*} [Fintype I] [Nonempty I] [Fintype E]
@@ -37,7 +37,7 @@ theorem integrated_pair_bounds {I E : Type*} [Fintype I] [Nonempty I] [Fintype E
   apply mean_bounds
   intro i
   exact product_near_one (fun _ : E => 2 * u + v) _
-    (fun _ => by linarith) (by simpa using hb)
+    (fun _ => by linarith) (by simpa [mul_add] using hb)
     (fun e => pair_factor_bounds u v hu hv (s i e) (t i e))
 
 /-- With lambda = 1/(12d), E exp(-2t)=1/(24d+1) and

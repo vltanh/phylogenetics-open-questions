@@ -54,8 +54,9 @@ def generate():
         header=block[:block.index(':= by')].rstrip()
         header=re.sub(r'^(lemma|theorem)', 'theorem', header)
         headers.append((name,header,args))
-    front='module\npublic import Mathlib\n@[expose] public section\nnamespace WeightedFitChallenge\nopen scoped BigOperators\n\n'
+    front='module\npublic import Mathlib\n@[expose] public section\nopen scoped BigOperators\n\nnamespace WeightedFit\n\n'
     challenge=front+'-- Independent definitions; this file imports no proof-library module.\n\n'+'\n\n'.join(defs)+'\n\n'
+    challenge+='end WeightedFit\n\nnamespace WeightedFitChallenge\nopen WeightedFit\n\n'
     challenge+='\n\n'.join(header+' := by\n  sorry' for _,header,_ in headers)
     challenge+='\n\nend WeightedFitChallenge\n'
     solution='module\npublic import WeightedFit.Main\n@[expose] public section\nnamespace WeightedFitChallenge\nopen WeightedFit\nopen scoped BigOperators\n\n'
@@ -70,12 +71,10 @@ def generate():
         'permitted_axioms':['propext','Quot.sound','Classical.choice'],
         'enable_nanoda':True,
     }
-    audit='module\npublic import WeightedFit.Main\n\n-- Local axiom inspection of the library targets.\n'+''.join(f'#print axioms WeightedFit.{name}\n' for _,name,_ in TARGETS)
     return {
         ROOT/'palomar/WeightedFit/Challenge.lean':challenge,
         ROOT/'palomar/WeightedFit/Solution.lean':solution,
         ROOT/'palomar/WeightedFit/comparator.json':json.dumps(comparator,indent=2)+'\n',
-        ROOT/'scripts/Audit.lean':audit,
     }
 
 

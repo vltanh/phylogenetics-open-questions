@@ -6,7 +6,7 @@ def liftFun (f : ℕ → ℕ) (p q x v : ℕ) : ℕ :=
   if v = p then q else if v = x then x else f v
 
 theorem liftFun_core {C D : Graph} {a b c d p q x : ℕ}
-    (g : EdgeInsertion C a b p x) (h : EdgeInsertion D c d q x)
+    (g : EdgeInsertion C a b p x) (_h : EdgeInsertion D c d q x)
     (f : ℕ → ℕ) {v : ℕ} (hv : v ∈ C.vertices) :
     liftFun f p q x v = f v := by
   have hp : v ≠ p := fun he => g.p_fresh (he ▸ hv)
@@ -61,14 +61,14 @@ theorem liftFun_base_arc {X : Finset ℕ} {C D : Graph} {a b c d p q x : ℕ}
     · rw [liftFun_core g h f.toFun huC, liftFun_core g h f.toFun hvC]
       exact f.map_arc u huC v hvC
     · have hvc : v = p ∨ v = x := by simpa [insertEdge, hvC] using hv
-      rcases hvc with rfl | rfl
+      rcases hvc with hvc | hvc <;> subst v
       · rw [hc u p (Or.inr g.p_fresh)]
         simpa [liftFun] using hd (liftFun f.toFun p q x u) q (Or.inr h.p_fresh)
       · rw [hc u x (Or.inr g.x_fresh)]
         simpa [liftFun, g.px_ne, eq_comm] using
           hd (liftFun f.toFun p q x u) x (Or.inr h.x_fresh)
   · have huc : u = p ∨ u = x := by simpa [insertEdge, huC] using hu
-    rcases huc with rfl | rfl
+    rcases huc with huc | huc <;> subst u
     · rw [hc p v (Or.inl g.p_fresh)]
       simpa [liftFun] using hd q (liftFun f.toFun p q x v) (Or.inl h.p_fresh)
     · rw [hc x v (Or.inl g.x_fresh)]

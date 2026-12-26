@@ -1,4 +1,8 @@
-import NetworkMoments.Moments
+module
+
+public import NetworkMoments.Moments
+
+@[expose] public section
 
 namespace NetworkMoments
 

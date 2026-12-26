@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\setlength{\emergencystretch}{2em}
+\title{Probabilistic species-tree distances on timed gene genealogies}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare species models by Hellinger, directed
+Kullback--Leibler and Jensen--Shannon divergences of their
+joint gene genealogy laws. The construction applies to
+trees and time-consistent pulse networks and allows repeated
+sampling per species. A finite history calculation gives the
+density at a supplied timed genealogy. An exact support test
+decides whether directed KL is infinite. Certified integration
+is possible in the finite case. A bounded Monte Carlo estimator
+gives a genealogy-count guarantee for squared Hellinger and
+Jensen--Shannon without enumerating gene topologies. An example
+with identical unranked topology laws has positive timed
+Hellinger distance and infinite KL in one direction.
+\end{abstract}
+
+\section{Model and earlier results}
+
+Adams and Castoe~\cite[eqs. (1)--(4), p.~195]{ac} compare two
+probability mass functions of unranked gene topologies.
+Their discussion on p.~204 proposes incorporating the
+distribution of coalescence times. Rannala and Yang
+\cite[eqs.~(7)--(9), p.~1648]{ry} give the gene genealogy density
+on species trees. Yu et al.~\cite[eqs.~(4)--(5)]{yu14}
+extend genealogy likelihoods to reticulate models; Wen et
+al.~\cite[eq.~(1) and S1 Text, \S1.3]{wen16}
+use their densities inside a sequence likelihood. Zhu and
+Degnan~\cite[Fig.~2]{zd} show why sampling and independent
+parental paths matter for topology laws. We use the existing
+density calculation to compare species models on a common
+time and sample space, and give support and approximation
+guarantees for the resulting distances.
+
+Fix $m\ge2$ distinct contemporaneous sample labels at one locus
+and measure time backward in common physical units. Each
+model specifies a finite list of population epochs, beginning
+at zero and ending in one ancestral population extending to
+infinity. Within an epoch every unordered pair of extant
+lineages in population $u$ coalesces at rate $\lambda_u>0$.
+The rates are constant within epochs and may differ among
+populations and epochs. Each boundary moves a lineage in
+population $u$ to a new population using a finite row of
+probabilities, independently across extant lineages. A species
+merger uses a deterministic transfer; a pulse reticulation can
+have more than one positive probability. Consecutive events
+with the same date may be composed as row-stochastic maps
+in a specified chronological order. There are no forced
+coalescences on boundaries. Finite dated trees and dated
+independent-lineage pulse networks with positive finite
+population sizes have this representation. Models may assign
+the same sample labels to different terminal species.
+All lineages after the final event occupy the sole ancestral
+population. Common calendar times (or a common
+rescaling of time) resolve the fact that a branch length in
+population-specific coalescent units alone does not give
+a common timescale for the gene nodes.
+
+A ranked labelled binary genealogy $g$ is a sequence of
+unordered pair mergers of disjoint nonempty sets of labels,
+beginning with the singleton sets and ending with one set.
+It records the topology and the order of its internal
+vertices. Pair it with $0<t_1<\cdots<t_{m-1}<\infty$. The
+reference measure $\mu$ is counting measure on the finite
+ranked set times Lebesgue measure on this open simplex.
+Exact ties and boundary dates have probability zero. Representing each unordered pair in a fixed order avoids
+a planar-child multiplicity.
+
+\section{Density and support}
+
+At a specified $(g,t)$ scan the merge events and the model
+boundary events in increasing time. Between successive
+events a population assignment is constant. A history picks
+the populations of all extant lineages on each such interval
+and chooses their destinations at each boundary. If the
+gene merger is specified to be between lineages in different
+populations, or a transfer uses a zero weight, that history
+contributes zero. For history $h$ the factor on an interval
+of duration $s$ is
+\[
+       \exp\left(-s\sum_u \lambda_u\binom{j_u(h)}2\right),
+\]
+where $j_u(h)$ is the number of lineages there. At a
+specified merger in population $u$ multiply by $\lambda_u$,
+the rate for the specified pair. At a population boundary
+multiply by the product of the participating transfer
+probabilities. The density $p(g,t)$ is the sum of these
+products over histories. A forward algorithm stores the
+total weight by current population assignment, multiplies
+each entry by its survival factor, then transfers assignments
+at boundaries or merges the designated pair at a gene event.
+Equal resulting assignments can be aggregated. The
+initial state has weight one on the model's sample
+assignment. At the final gene merger sum the weights.
+This is a finite computation for each genealogy.
+
+The density follows from the exponential waiting law and
+independent choices at boundaries. In each interval the
+sum of all pair rates is the holding rate, and the specified
+event's rate multiplies survival to its time. Summing
+mutually exclusive latent population assignments gives
+the marginal density. Sampling the same process uses one
+exponential clock at the total pair rate and a pair drawn
+proportional to its rate. If a population boundary precedes
+the next proposed merger, apply the boundary and restart.
+The ancestral population eventually coalesces all remaining
+lineages almost surely. The density therefore integrates to
+one. Integrating out the dates and summing over ranks of an
+unranked topology recovers its MSC or network MSC probability.
+
+Let $p,q$ denote the two densities. Define
+\[
+ H^2=\tfrac12\int (\sqrt p-\sqrt q)^2\,d\mu,\qquad
+ K(P,Q)=\int p\log(p/q)\,d\mu,\qquad
+ J=\tfrac12K(P,M)+\tfrac12K(Q,M),
+\]
+where $M$ has density $(p+q)/2$. We take the usual
+zero-mass conventions, and $K(P,Q)=+\infty$ if $P$
+gives positive mass to a set where $q=0$.
+$H$ and $\sqrt J$ use the same square-root conventions as
+the discrete distances. These comparisons respect a common
+invertible change of the time coordinate by change of variables.
+
+\begin{theorem}\label{thm:support}
+For each ranked history partition the time simplex into open
+cells by the two models' epoch dates and the ordering of gene
+events. Every density is either positive throughout a cell or
+zero throughout it. Directed KL is infinite exactly when
+some nonempty cell is positive for $p$ and zero for $q$.
+Otherwise the three displayed quantities can be approximated
+to arbitrary prescribed accuracy by finite integration with
+a tail bound for inputs given by computable enclosures. The
+support decision uses exact comparisons of dates and zero
+probabilities.
+\end{theorem}
+
+\begin{proof}
+The positive-weight histories depend on the scan order and
+the available positive transfers, so their set is constant on
+each cell. Each nonempty cell is open in the time simplex and
+has positive Lebesgue measure. If a $p$-positive cell is
+$q$-zero, it has positive $P$-mass.
+
+For the converse, fix either model with $s$ boundaries,
+and let $b$ be its smallest positive transfer probability,
+taking $b=1$ when there are no choices. Write $l,L$ for
+the minimum and maximum of all its pair rates. On a
+positive-density cell every compatible history has at most
+$sm$ boundary choices and exactly $m-1$ pair events. The
+sum of pair rates throughout the history is at most
+$B=\binom m2 L$. A single positive history therefore gives
+the lower bound $b^{sm}l^{m-1}e^{-Bt_{m-1}}$. The density
+is bounded above by the maximum possible number of
+assignment histories on a cell times $L^{m-1}$. These finite
+constants can be computed by the same finite enumeration
+or a bound in terms of the number of populations. On
+common positive cells it follows that
+$|\log(p/q)|\le A+B_* t_{m-1}$ for explicit constants
+$A,B_*$. For example, use the sum of the absolute logarithms
+of the two upper constants and the two lower prefactors
+for $A$, and the larger of the two holding-rate bounds
+for $B_*$.
+
+For either model, after the last common epoch date $T_0$,
+the time to the final gene merger, if it has yet to happen,
+is stochastically bounded by a sum of $m-1$ independent
+exponentials with rate equal to the smaller ancestral pair
+rate $\lambda_*$. Indeed at lineage count $j\ge2$ the
+holding rate is $\binom j2\lambda_{\rm ancestral}$.
+A union bound gives
+$\Pr(t_{m-1}>T_0+u)\le(m-1)e^{-\lambda_*u/(m-1)}$.
+This bounds the excluded tail for Hellinger and
+Jensen--Shannon by the corresponding tail under the
+mixture times $1$ and $\log 2$. For KL, at a cutoff
+$T>T_0$, integrate the upper tail bound against
+$A+B_*t_{m-1}$. More explicitly, if
+$\eta=\lambda_* /(m-1)$ and
+$R_T=(m-1)e^{-\eta(T-T_0)}$, the absolute KL contribution
+above $T$ is at most $(A+B_* T+B_*/\eta) R_T$.
+In particular the total directed KL is finite whenever the
+support condition holds.
+
+On a bounded cell all positive-history factors extend
+continuously to its closure with a uniform positive lower
+bound for positive densities. On a cell where one density
+is identically zero use the corresponding integrand
+convention. Thus the finite cell integrands have continuous
+extensions on the bounded cell closures and explicit
+exponential and logarithm formulas there. Standard
+upper and lower integration by subdivision on these
+ordered-simplex cells converges, with bounds from interval
+arithmetic for computable inputs. Real inputs with
+exact time ordering and positivity may equivalently
+be treated as parameters. The finite sum and the
+tail estimates give a certified approximation algorithm.
+\end{proof}
+
+\section{Sample-based estimation and information gained}
+
+\begin{theorem}\label{thm:estimate}
+Draw independent timed genealogies from $M=\tfrac12P+\tfrac12Q$
+and evaluate $r=p/(p+q)$ at each draw. The sample means of
+\[
+     h(r)=1-2\sqrt{r(1-r)},\qquad
+     j(r)=\log 2+r\log r+(1-r)\log(1-r)
+\]
+estimate $H^2$ and $J$ without bias. For each estimate,
+the probability of an absolute error at least $\epsilon$
+is at most $2\exp(-2N\epsilon^2/L^2)$ for $N$ genealogies,
+with $L=1$ for $H^2$ and $L=\log 2$ for $J$.
+\end{theorem}
+\begin{proof}
+Multiplication by the mixture density converts each
+expression into its defining divergence integrand.
+$h\in[0,1]$ and $j\in[0,\log 2]$, with $0\log 0=0$.
+Apply Hoeffding's inequality~\cite[Theorem 2]{hoeffding}.
+Sampling from $M$ means choosing one model by a fair
+coin then running its event process. The cost of density
+evaluation still depends on the number of assignments,
+which can be large for networks.
+\end{proof}
+
+Forgetting coalescent times and rank maps the joint laws to
+the original topology laws. All three divergences weakly
+decrease under this map. For instance the Hellinger
+affinity on a fiber is at most the product of the square
+roots of the two fiber masses by Cauchy--Schwarz. For
+directed KL, convexity of $x\log x$ gives the log-sum
+inequality on each fiber, including the usual zero cases.
+Apply the same KL inequality to $P,M$ and $Q,M$ for $J$.
+Thus any difference already detectable by the original
+topology-based comparisons persists with the dates.
+
+\begin{theorem}\label{thm:example}
+With two samples in separate species, let their models
+join at times $a<b$ and use the same positive ancestral
+pair rate $\lambda$. Both induce the same unranked
+gene-topology distribution. The timed squared Hellinger
+distance is $1-e^{-\lambda(b-a)/2}$. Directed KL from
+the earlier split to the later split is infinite, and
+the reverse is $\lambda(b-a)$.
+\end{theorem}
+\begin{proof}
+The densities are $\boldsymbol 1_{t>a}\lambda
+e^{-\lambda(t-a)}$ and $\boldsymbol 1_{t>b}\lambda
+e^{-\lambda(t-b)}$. The first density is positive on
+$(a,b)$ and the second is zero there. On $(b,\infty)$
+the latter density divided by the former is the constant
+$e^{\lambda(b-a)}$. The square-root cross integral on
+that interval is $e^{-\lambda(b-a)/2}$.
+\end{proof}
+
+There are also examples with any number of species.
+Multiplying all dates by $c>1$ and dividing all
+coalescence rates by $c$ time-changes the same genealogy
+process and preserves its unranked topology law.
+On a species tree, the support of the MRCA time of
+two sampled copies in different species begins at
+their positive species divergence time. This follows by
+following those two ancestral lineages or by the
+restriction consistency of the Kingman process.
+That lower endpoint moves under dilation, so the timed
+laws differ. Each retains the same distribution of
+ranks as well.
+
+\paragraph{Scope and credit.}
+The formulas compare latent genealogies in models with
+specified calendar times and coalescence rates. They
+do not assume the times in estimated gene trees are
+observed without error. Richard H. Adams and Todd A.
+Castoe posed the extension. The-Anh Vu-Le directed the
+investigation.
+
+\begin{thebibliography}{9}
+\bibitem{ac} R. H. Adams and T. A. Castoe.
+Probabilistic species tree distances.
+\emph{Syst. Biol.} 69, 194--207 (2020).
+\href{https://doi.org/10.1093/sysbio/syz031}{DOI}.
+\bibitem{ry} B. Rannala and Z. Yang.
+Bayes estimation of species divergence times and ancestral
+population sizes using DNA sequences from multiple loci.
+\emph{Genetics} 164, 1645--1656 (2003).
+\href{https://doi.org/10.1093/genetics/164.4.1645}{DOI}.
+\bibitem{yu14} Y. Yu, J. Dong, K. J. Liu and L. Nakhleh.
+Maximum likelihood inference of reticulate evolutionary
+histories. \emph{Proc. Natl. Acad. Sci.} 111, 16448--16453
+(2014). \href{https://doi.org/10.1073/pnas.1407950111}{DOI}.
+\bibitem{wen16} D. Wen, Y. Yu and L. Nakhleh.
+Bayesian inference of reticulate phylogenies under the
+multispecies network coalescent. \emph{PLoS Genet.}
+12, e1006006 (2016).
+\href{https://doi.org/10.1371/journal.pgen.1006006}{DOI}.
+\bibitem{zd} S. Zhu and J. H. Degnan.
+Displayed trees do not determine distinguishability under
+the network multispecies coalescent. \emph{Syst. Biol.}
+66, 283--298 (2017).
+\href{https://doi.org/10.1093/sysbio/syw097}{DOI}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities
+for sums of bounded random variables. \emph{J. Amer. Statist. Assoc.}
+58, 13--30 (1963). \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\end{thebibliography}
+\end{document}

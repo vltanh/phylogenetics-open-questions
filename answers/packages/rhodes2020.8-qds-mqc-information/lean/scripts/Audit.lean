@@ -37,3 +37,5 @@ import QDSInformation.Main
 #print axioms QDSInformation.six_unique_B
 #print axioms QDSInformation.six_no_common_optimum
 #print axioms QDSInformation.six_decoder_obstruction
+#print axioms QDSInformation.six_optimal_lottery
+#print axioms QDSInformation.six_randomized_obstruction

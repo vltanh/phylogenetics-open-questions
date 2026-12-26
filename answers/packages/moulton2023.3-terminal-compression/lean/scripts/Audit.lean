@@ -1,0 +1,16 @@
+import TerminalCompression.Solution
+
+#print axioms TerminalCompression.eligible_heads_eq
+#print axioms TerminalCompressionChallenge.eligible_heads_eq
+#print axioms TerminalCompression.cluster_at_representative
+#print axioms TerminalCompressionChallenge.cluster_at_representative
+#print axioms TerminalCompression.cluster_preservation
+#print axioms TerminalCompressionChallenge.cluster_preservation
+#print axioms TerminalCompression.terminal_classes_injective
+#print axioms TerminalCompressionChallenge.terminal_classes_injective
+#print axioms TerminalCompression.splice_lift
+#print axioms TerminalCompressionChallenge.splice_lift
+#print axioms TerminalCompression.lift_splice_endpoint
+#print axioms TerminalCompressionChallenge.lift_splice_endpoint
+#print axioms TerminalCompression.project_apex_order
+#print axioms TerminalCompressionChallenge.project_apex_order

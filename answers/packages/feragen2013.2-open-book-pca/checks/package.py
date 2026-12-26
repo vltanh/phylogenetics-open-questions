@@ -1,51 +1,28 @@
 #!/usr/bin/env python3
-"""Deterministic submission archive and full manifest; no compilation."""
+"""Rebuild deterministic Palomar source archive and SHA256 manifests."""
 from pathlib import Path
-from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
-import argparse
-import hashlib
-import io
-
+import hashlib,zipfile
 ROOT=Path(__file__).resolve().parents[1]
-EXCLUDED={'.aux','.log','.out','.toc','.pyc'}
+EXCLUDE={'submission.zip','submission.sha256','MANIFEST.sha256'}
 
-
-def make():
-    files={}
+def files():
     for p in sorted(ROOT.rglob('*')):
-        if not p.is_file():continue
-        rel=p.relative_to(ROOT)
-        if any(part in {'submission','__pycache__','.lake'} for part in rel.parts):continue
-        if p.suffix in EXCLUDED:continue
-        files[str(rel)]=p.read_bytes()
-    manifest=''.join(f'{hashlib.sha256(b).hexdigest()}  {name}\n' for name,b in files.items())
-    files['MANIFEST.sha256']=manifest.encode()
-    buf=io.BytesIO()
-    with ZipFile(buf,'w',compression=ZIP_DEFLATED,compresslevel=9) as z:
-        for name,b in sorted(files.items()):
-            info=ZipInfo(name,date_time=(1980,1,1,0,0,0))
-            info.compress_type=ZIP_DEFLATED
-            info.external_attr=0o100644<<16
-            z.writestr(info,b,compress_type=ZIP_DEFLATED,compresslevel=9)
-    return buf.getvalue(),manifest,len(files)
+        r=p.relative_to(ROOT)
+        if not p.is_file() or p.name in EXCLUDE:continue
+        if any(x in {'.lake','__pycache__'} for x in r.parts):continue
+        if p.suffix in {'.pyc','.aux','.log','.out'}:continue
+        yield p
 
-
-def run(check=False):
-    data,manifest,n=make()
-    target=ROOT/'submission/book-pca-palomar.zip'
-    sums=f'{hashlib.sha256(data).hexdigest()}  book-pca-palomar.zip\n'
-    if check:
-        assert target.read_bytes()==data,'archive differs from deterministic source package'
-        assert (target.parent/'SHA256SUMS').read_text()==sums
-        assert (target.parent/'MANIFEST.sha256').read_text()==manifest
-    else:
-        target.parent.mkdir(exist_ok=True)
-        target.write_bytes(data)
-        (target.parent/'SHA256SUMS').write_text(sums)
-        (target.parent/'MANIFEST.sha256').write_text(manifest)
-    print(f'{"Checked" if check else "Created"} {target.name}: {n} entries, {len(data)} bytes')
-    print(sums.strip())
-
-if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true')
-    run(parser.parse_args().check)
+def main():
+    fs=list(files())
+    (ROOT/'MANIFEST.sha256').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in fs))
+    fs.append(ROOT/'MANIFEST.sha256')
+    with zipfile.ZipFile(ROOT/'submission.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+        for p in sorted(fs):
+            info=zipfile.ZipInfo(ROOT.name+'/'+p.relative_to(ROOT).as_posix(),(2026,11,29,0,0,0))
+            info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16
+            z.writestr(info,p.read_bytes())
+    digest=hashlib.sha256((ROOT/'submission.zip').read_bytes()).hexdigest()
+    (ROOT/'submission.sha256').write_text(digest+'  submission.zip\n')
+    print('archive entries',len(fs),'sha256',digest)
+if __name__=='__main__':main()

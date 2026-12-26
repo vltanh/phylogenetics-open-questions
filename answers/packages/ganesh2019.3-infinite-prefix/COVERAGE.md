@@ -1,6 +1,6 @@
-# Paper–Lean correspondence
+# Paper and Lean correspondence
 
-All named source declarations below are in `InfinitePrefix`. The standalone targets are in `InfinitePrefixChallenge`. The proof scripts are source-reviewed and uncompiled.
+All named source declarations below are in `InfinitePrefix`. The standalone targets are in `InfinitePrefixChallenge`.
 
 | Paper claim | Source declarations | What is represented |
 |---|---|---|
@@ -29,4 +29,4 @@ The paper's logarithmic edge metric and asymptotic order expressions are interpr
 
 The two tree shapes are represented by their labelled generative programs rather than a separate graph library. The elementary correspondence between their two clade assignments and two distinct unrooted quartet splits is described in the paper. The project does not formalize a general graph-to-program compiler or a general Kolmogorov-extension theorem; finite-cylinder consistency is proved directly and is sufficient for every finite-prefix experiment in the result.
 
-Lean elaboration, kernel verification, executable axiom audits, Comparator and NanoDa have not been run. A complete proof script is not a claim of kernel verification. The independent Challenge contains the intended target placeholders; the library and Solution contain no `sorry`, `admit`, custom axioms or `native_decide`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

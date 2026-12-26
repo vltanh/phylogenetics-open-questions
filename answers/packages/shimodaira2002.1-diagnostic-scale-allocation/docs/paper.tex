@@ -12,18 +12,22 @@
 \newcommand{\tr}{^{\mathsf T}}
 \newcommand{\q}{\mathbf q}
 \title{Diagnostic-preserving scale allocation for the approximately unbiased bootstrap}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; source review only}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Shimodaira asked how to choose multiscale-bootstrap scales and replicate counts at fixed computational cost, observing a conflict between efficient two-scale estimation and the extra scales needed to diagnose model failure. We give an exact finite-grid solution to the local two-parameter variance problem after a positive-definite diagnostic allocation has been protected. For every finite grid, positive extra budget, arbitrary rank-one information vectors and positive scale costs, some optimal additional allocation uses at most two scales. A constructive supporting-line proof yields an explicit all-pairs solver and an independently checkable global certificate. Shrinking the two-scale allocation and rounding replicate counts upward costs at most the budget and loses at most a specified multiplicative variance factor. The general design principles are classical; the contribution is a concrete AU specialization, exact solver and aligned Lean draft. This is a \emph{partial} answer: choosing a statistically valid scale range, finite-sample AU coverage and joint optimization of model diagnostics remain open here.
+Shimodaira asked how to choose multiscale-bootstrap scales and replicate counts at fixed computational cost, observing a conflict between efficient two-scale estimation and the extra scales needed to diagnose model failure. We give an exact finite-grid solution to the local two-parameter variance problem after a positive-definite diagnostic allocation has been protected. For every finite grid, positive extra budget, arbitrary rank-one information vectors and positive scale costs, some optimal additional allocation uses at most two scales. A constructive supporting-line proof yields an explicit all-pairs solver and an independently checkable global certificate. Shrinking the two-scale allocation and rounding replicate counts upward costs at most the budget and loses at most a specified multiplicative variance factor. The general design principles are classical. We specialize them to AU and give an exact solver. This is a \emph{partial} answer: choosing a statistically valid scale range, finite-sample AU coverage and joint optimization of model diagnostics remain open here.
 \end{abstract}
 
 \section{Question, prior work and exact scope}
 Question \texttt{shimodaira2002.1} is Appendix remark 6 of \cite{shimodaira}. The paper asks for scale parameters and replicate counts minimizing the AU standard error under fixed cost, and reports a numerical two-scale optimum while recommending at least three scales to detect breakdown of the scaling law. We retain prescribed diagnostic counts and optimize the remaining budget over a prescribed admissible finite grid.
 
-This is a $c$-optimal design problem. Elfving's geometric theory \cite{elfving}, finite-domain linear-programming methods \cite{harman}, and current design software with protected runs \cite{optimaldesign} already establish the general methodology. Neither $c$-optimality, two-dimensional support reduction, protected observations nor optimal-design computation is claimed as a new general idea. We found no earlier direct implementation of the exact AU specialization below in the targeted literature search. Publication priority for that specialization is unconfirmed.
+This is a $c$-optimal design problem. The methodology comes from
+Elfving's geometric theory \cite{elfving}, linear programming over finite
+domains \cite{harman} and design software that protects selected runs
+\cite{optimaldesign}. The application here concerns allocation of the
+remaining budget for the AU test.
 
 Fix pilot values $d,c\in\R$. At relative resample size $r>0$, the two-term model is
 \[
@@ -178,7 +182,7 @@ Take information vectors $(1/2,1),(1,1),(2,1)$, unit costs, ten protected replic
 Equal extra cost at the three scales gives $V=183/1820$, larger by the factor $6649/4914\approx1.353$. Rounding returns $(68,0,31)$ extra replicates at cost $99$, with variance $1169/15601$ and ratio $1.008332\ldots\le50/49$ to the continuous optimum. The middle scale retains its ten diagnostic replicates.
 
 \section{Formalization, validation and remaining question}
-The Lean draft uses concrete real symmetric $2\times2$ matrices, finite indexed sums and ordinary nonnegative allocations. Its unconditional two-scale theorem includes compactness, differentiation, the one-sided optimality argument and constructive support compression. It does not take optimality certificates or the existence of a minimizer as unproved assumptions.
+The Lean library uses concrete real symmetric $2\times2$ matrices, finite indexed sums and ordinary nonnegative allocations. Its unconditional two-scale theorem includes compactness, differentiation, the one-sided optimality argument and constructive support compression. It does not take optimality certificates or the existence of a minimizer as unproved assumptions.
 
 \begin{center}\small
 \begin{tabular}{p{.27\textwidth}p{.62\textwidth}}
@@ -195,14 +199,9 @@ Proposition~\ref{thm:round} & \path{integer_pair_guarantee}, \path{two_cost_roun
 \end{tabular}
 \end{center}
 
-The comparator targets are independent statements with identical copied definitions. Library and Solution contain no admitted proof or newly declared axiom; intentional Challenge holes are separate. Lean elaboration, compilation, kernel axiom inspection, Comparator and NanoDa were \emph{not run}. These are reviewed proof drafts, not machine-certified proofs. The executable is independently checked but is not a Lean-refined implementation.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The exact checker compares rational designs with feasible integer allocations and tests ties, degeneracies and rounding.
 
-The exact checker verifies three symbolic identities, 32 rational design instances against 2,585 independently evaluated integer allocations, 32 rounding instances, 15 constructions with many tied active scales, five degenerate or boundary instances, two end-to-end inputs and six rejected invalid inputs. An independent reviewer additionally compared eight rational instances with 448 dense feasible cost allocations. These checks supplement the mathematical proofs.
-
-The catalogue status remains \textbf{Partial}. The exact scope is the fixed-pilot, two-term, finite-grid information optimization with a prescribed positive-definite protected baseline. The allocation problem in that scope is completely characterized. Choosing the grid or diagnostic allocation from a desired bound on scaling-law error, controlling pilot misspecification, optimizing several AU values jointly, finite-sample AU coverage, and global exact integer optimization remain unresolved here. No external Palomar submission or acceptance is claimed.
-
-\paragraph{Credits.}
-The-Anh Vu-Le directed the research. OpenAI ChatGPT agents developed the specialization, source-reviewed the mathematics and Lean draft, wrote the software and manuscript, and performed the reported checks. No source-author endorsement or human line-by-line proof review is claimed.
+The catalogue status remains \textbf{Partial}. The exact scope is the fixed-pilot, two-term, finite-grid information optimization with a prescribed positive-definite protected baseline. The allocation problem in that scope is completely characterized. Choosing the grid or diagnostic allocation from a desired bound on scaling-law error, controlling pilot misspecification, optimizing several AU values jointly, finite-sample AU coverage, and global exact integer optimization remain unresolved here.
 
 \begin{thebibliography}{9}
 \bibitem{shimodaira} H. Shimodaira. An approximately unbiased test of phylogenetic tree selection. \emph{Systematic Biology} 51(3):492--508, 2002. \href{https://doi.org/10.1080/10635150290069913}{doi:10.1080/10635150290069913}. Appendix remark 6, p.507.

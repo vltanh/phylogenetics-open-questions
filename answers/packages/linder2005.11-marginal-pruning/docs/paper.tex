@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Exact integrated tree likelihoods by pruning sequence states}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute a fixed topology's integrated likelihood when each branch
+length is drawn independently and shared across the alignment.
+The transition on whole sequences averages a tensor power of the
+single-site branch matrix. Reversible substitution models reduce
+this average to scalar Laplace moments, which are exact rational
+numbers in standard cases including the JC69 independent exponential
+benchmark of Fourment et al. Grouping identical columns gives
+polynomial time in alignment length at fixed alphabet size and
+number of distinct columns. With approximate moments, clipping
+intermediate messages gives an absolute error certificate equal
+to the sum of the branchwise spectral errors.
+\end{abstract}
+
+\section{Model and source question}
+Linder and Warnow~\cite[\S1.4.2, p.~1-25 in the authors' version]{lw}
+ask for a method to compute the integrated likelihood of a fixed
+topology exactly or with a theoretical error bound, to benchmark
+MCMC topology probabilities. Fix a finite rooted tree $T=(V,E)$,
+oriented away from root $\rho$, and a given alignment of $m\ge1$
+ordered columns over an alphabet $A$ of size $r\ge2$. The alignment
+probability includes no multiplicity for permuting observed columns.
+On $X=A^m$, let $b_v(x)$ indicate that $x$ agrees with the observed
+sequence at $v$, and set $b_v(x)=1$ at unsampled vertices. The root
+distribution on sites is independently $\pi$, with $\pi(a)>0$.
+The tree may be rooted at any existing vertex. With common stationary
+law and reversibility, reorienting edges and moving the root leaves
+the joint assignment probability unchanged by detailed balance.
+
+There is one length $t_e\ge0$ per edge, shared across sites, with
+independent laws $\nu_e$. Given all lengths, sites evolve independently,
+with $P_e(t)=\exp(tQ_e)$ for a fixed rate matrix $Q_e$ reversible for
+$\pi$. Set $w(x)=\prod_{j=1}^m\pi(x_j)$. Our target is
+$I_T=\int\Pr[S\mid T,t]\,d(\bigotimes_e\nu_e)(t)$.
+
+\section{Integrating the transitions}
+For each edge define
+\[
+ K_e(x,y)=\int\prod_{j=1}^m P_e(t)_{x_j y_j}\,d\nu_e(t),\qquad
+ (K_e f)(x)=\sum_{y\in X}K_e(x,y)f(y).
+\]
+Averaging stochastic tensor powers gives a stochastic matrix.
+
+\begin{theorem}\label{thm:prune}
+The recursion $f_v(x)=b_v(x)\prod_{e=(v,u)}(K_e f_u)(x)$ gives
+$I_T=\sum_x w(x)f_\rho(x)$ exactly. Given
+$P_e(t)=U_e\operatorname{diag}(e^{-t\lambda_{e,a}})U_e^{-1}$ and
+$\Phi_e(s)=\int e^{-st}\,d\nu_e(t)$, the edge matrix is
+\[
+ K_e=U_e^{\otimes m}\operatorname{diag}_{z\in A^m}
+       \left(\Phi_e\left(\sum_{j=1}^m\lambda_{e,z_j}\right)\right)
+             (U_e^{-1})^{\otimes m}.
+\]
+There are at most $\binom{m+r-1}{r-1}$ moment arguments per edge.
+Given the moments and spectral data, this recursion uses
+$O(|V|m r^{m+1})$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+Expand the conditional likelihood as a finite sum over one sequence
+$x_v$ at each vertex. In each summand the factors depending on lengths
+are $\prod_{e=(v,u)}\prod_j P_e(t_e)_{x_{v,j}x_{u,j}}$. Integrate inside
+the finite sum. Independence replaces each edge factor by
+$K_e(x_v,x_u)$ exactly once. Summing this factorization from the leaves
+gives the recursion and root average. Reversibility gives the displayed
+diagonalization. Tensoring it and integrating the diagonal gives the
+identity. The moment argument depends only on the composition of
+$z$, which gives the bound on its number of possible values. Applying
+an $r\times r$ matrix along each of $m$ axes costs $O(mr^{m+1})$, since
+each axis has $r^{m-1}$ slices. This bounds the transforms and all
+other recursion operations.
+\end{proof}
+
+For instance, with symmetric two-state mutations and edge fidelity
+$X=e^{-\lambda t}$, the conditional probability of preserving both
+letters of a given parent sequence is $\mathbb E[(1+X)^2]/4$.
+Independent integration of the two sites would give
+$(1+\mathbb E[X])^2/4$. Their difference is $\operatorname{Var}(X)/4$.
+
+\section{Polynomial evaluation with few observed patterns}
+Partition the sites into $g$ classes of identical columns, of sizes
+$m_1,\ldots,m_g$. In class $i$ a histogram is an $r$-tuple of counts
+summing to $m_i$. Put $H_i=\binom{m_i+r-1}{r-1}$ and $H=\prod_i H_i$.
+For an $r\times r$ matrix $M$ set
+\[
+ C_i(M)_{c,d}=[z_1^{d_1}\cdots z_r^{d_r}]
+       \prod_{a=1}^r \left(\sum_{b=1}^r M_{ab} z_b\right)^{c_a}.
+\]
+
+\begin{theorem}\label{thm:orbits}
+In Theorem~\ref{thm:prune}, each message can use $H$ entries indexed
+by tuples of histograms. The transform $M^{\otimes m}$ on these
+messages acts by $\bigotimes_i C_i(M)$. Given the moments and spectral
+data, including coefficient matrix construction the recursion uses
+\[
+ O\!\left(|V|\left[rm+\sum_i r m_i H_i^2
+                        +H\left(1+\sum_i H_i\right)\right]\right)
+\]
+operations after identifying the distinct columns. This is polynomial
+in $|V|$ and $m$ at fixed $r,g$.
+\end{theorem}
+\begin{proof}
+Site permutations within each class preserve all $b_v$, all tensor
+powers, and the spectral diagonal factors. Recursion messages are
+therefore constant on the orbits, which are exactly the tuples of
+histograms. Fix a representative $x$ in an input orbit. Sum the
+tensor entries $\prod_j M_{x_jy_j}$ over $y$ in a specified orbit.
+Each class contributes the coefficient of its prescribed output
+histogram from one linear form per site, yielding $\prod_i
+C_i(M)_{c_i(x),c_i(y)}$. This identity includes multiplicities and
+allows negative entries of $M$. At a spectral histogram tuple
+$(d_1,\ldots,d_g)$ the compressed diagonal entry is
+$\Phi_e(\sum_i\sum_a(d_i)_a\lambda_{e,a})$. The sum over all classes is
+inside a single moment. The root orbit weight is
+\[
+ \prod_{i=1}^g\frac{m_i!}{\prod_a(c_i)_a!}\prod_a\pi(a)^{(c_i)_a}.
+\]
+This counts unobserved root assignments for the given alignment.
+
+For each row of $C_i(M)$, multiply $m_i$ linear forms successively.
+At each degree the coefficient table has at most $H_i$ terms, each
+multiplication takes $O(rH_i)$ operations, and there are $H_i$ rows.
+Applying $C_i(M)$ to one axis costs $O(H H_i)$. The weights and
+diagonal arguments use precomputed single-class counts, powers and
+eigenvalue sums. Their assembly takes $O(Hg)$ operations, bounded
+by $O(H\sum_i H_i)$. These counts prove the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:exact}
+For CFN, JC69 and K2P with rational rates and independent exponential
+lengths with positive rational rates, the result is exact by rational
+arithmetic. The bit cost is polynomial at fixed $r,g$ for an explicitly
+given alignment. This includes the JC69 benchmark of Fourment et
+al.~\cite{fourment}.
+\end{corollary}
+\begin{proof}
+The character table of $(\mathbb Z/2)^d$ for $d=1$ or $2$ gives the
+eigenbasis, with entries $\pm1$ and inverse entries $\pm1/r$.
+Eigenvalues are rational. With exponential rate $\alpha_e$,
+$\Phi_e(s)=\alpha_e/(\alpha_e+s)$. For $B$ bounding the rate bit
+sizes, at fixed $r$ each moment has $O(B+\log(m+1))$ bits.
+The number of moments per edge is bounded by Theorem~\ref{thm:prune},
+so their denominators have a product of polynomial bit length.
+Transforms add at most $r^m$ to the common denominator as a factor
+on each edge, and the root weights add another $r^m$.
+Subtree multiplication only combines disjoint edge sets.
+Transform row absolute sums are bounded by $r^m$, including
+when summing a subset of terms. The exact messages recovered after
+each pair of transforms are probabilities. Thus the intermediate
+numerators and denominators need polynomially many bits.
+Fourment et al. use nonzero JC eigenvalues $4/3$ in units of
+expected substitutions and exponential rate $10$.
+\end{proof}
+
+A beta prior with rational positive shapes $a,b$ on the fidelity
+$e^{-\lambda_0t}$ gives rational moments
+$\Phi_e(j\lambda_0)=\prod_{h=0}^{j-1}(a+h)/(a+b+h)$, allowing the
+same calculation for integer spectral multipliers $j$.
+A finite mixture of independent-edge priors uses componentwise
+integrated likelihoods with their prior weights. Each mixture
+component is shared across all edges and sites.
+
+\section{Certified error from approximate moments}
+Replace the exact spectral diagonal of $K_e$ by real entries with
+uniform absolute error at most $\delta_e\ge0$, using unchanged exact
+transforms, and call the result $\widetilde K_e$. Apply it to the
+approximate child message and clip that edge message to $[0,1]$
+before multiplying at the parent. Retain exact root weights.
+
+\begin{theorem}\label{thm:error}
+The resulting $\widetilde I_T$ obeys
+$|\widetilde I_T-I_T|\le\sum_{e\in E}\delta_e$.
+The same bound holds for the histogram recursion.
+\end{theorem}
+\begin{proof}
+Use the $L^2(w)$ norm. The reversible basis at each edge can be made
+orthonormal for $\pi$, and its tensor basis is orthonormal for $w$.
+Hence $K_e$ is a contraction and
+$\|\widetilde K_e-K_e\|_{2\to2}\le\delta_e$.
+Clipping is pointwise 1-Lipschitz and fixes $K_e f$ for a true child
+message $f$. Given the approximate child message $\widetilde f$,
+which has range in $[0,1]$, the clipped edge error in the weighted
+norm is bounded by
+\[
+ \|(\widetilde K_e-K_e)\widetilde f\|_w+\|K_e(\widetilde f-f)\|_w
+ \le \delta_e+\|\widetilde f-f\|_w.
+\]
+The product difference of factors in $[0,1]$ is at most the sum of
+their individual absolute differences by telescoping. The indicator
+can only reduce the norm. Induct up the tree with the triangle
+inequality, then average at the root using Cauchy--Schwarz against
+the constant $1$. Clipping preserves each histogram orbit, giving
+the same operations on the compressed messages.
+\end{proof}
+
+To benchmark a finite topology family, normalize $p_T I_T$ using
+its topology prior weights $p_T$. With certified intervals
+$I_T\in[L_T,U_T]$, and positive displayed denominators, the posterior
+of $T$ lies in
+\[
+ \left[\frac{p_T L_T}{p_T L_T+\sum_{W\ne T}p_W U_W},
+       \frac{p_T U_T}{p_T U_T+\sum_{W\ne T}p_W L_W}\right]
+\]
+by monotonicity. If total evidence is positive, arbitrarily refined
+likelihood intervals give arbitrarily refined posterior intervals.
+
+\section{Scope and prior work}
+Steel and Penny~\cite[pp.~844--846]{sp} describe the objective for
+structural parameters. Felsenstein~\cite{fels} provides the
+fixed-length pruning recursion. Goloboff~\cite[pp.~95--97]{gol}
+gives efficient integration with length draws per character and
+discusses the distinct computation with common lengths.
+Huelsenbeck et al.~\cite[p.~408, Eqs.~2--4]{hue} integrate transition
+matrices for a separate length per character and branch. The
+matrix-function principle applies here on the tensor state space.
+Tidwell and Nakhleh~\cite[Eq.~5 and following]{tid} integrate
+species-history parameters independently for each gene-tree observation
+under their no-common-mechanism model. Fourment et
+al.~\cite[Materials and Methods]{fourment} use the same shared-length
+JC69 target and compare estimators including Laplace, importance
+sampling and power posterior methods. Histogram reduction and the
+spectral error bound here give a certified way to evaluate that target.
+
+For dependent lengths, expanding all spectral projectors before
+integration gives a finite linear combination of joint moments
+$\mathbb E[\exp(-\sum_e s_e t_e)]$. The expansion integrates each
+product of exponential factors jointly, and does not have the
+product-law recursion cost or certificate. General priors on
+substitution parameters and the cost of finding or certifying the
+required scalar moments are outside the results here.
+
+\begin{thebibliography}{9}
+\bibitem{lw} C. R. Linder and T. Warnow, An overview of phylogeny
+reconstruction. In S. Aluru, ed., \emph{Handbook of Computational
+Molecular Biology}, CRC Press, 2005.
+\href{https://www.cs.rice.edu/~nakhleh/COMP571/Fall05/Phylogenetics/LinderWarnowTutorial.pdf#page=25}{Authors' version}.
+\bibitem{sp} M. Steel and D. Penny, Parsimony, likelihood, and the role
+of models in molecular phylogenetics. \emph{Mol. Biol. Evol.} 17 (2000),
+839--850. \href{https://doi.org/10.1093/oxfordjournals.molbev.a026364}{DOI}.
+\bibitem{fels} J. Felsenstein, Evolutionary trees from DNA sequences:
+a maximum likelihood approach. \emph{J. Mol. Evol.} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{DOI}.
+\bibitem{gol} P. A. Goloboff, Parsimony, likelihood, and simplicity.
+\emph{Cladistics} 19 (2003), 91--103.
+\href{https://doi.org/10.1111/j.1096-0031.2003.tb00297.x}{DOI}.
+\bibitem{hue} J. P. Huelsenbeck, C. An\'e, B. Larget and F. Ronquist,
+A Bayesian perspective on a non-parsimonious parsimony model. \emph{Syst. Biol.} 57 (2008), 406--419.
+\href{https://pages.stat.wisc.edu/~larget/Papers/Huelsenbeck-etal-SysBio-2008.pdf#page=3}{Author copy}.
+\bibitem{tid} H. Tidwell and L. Nakhleh, Integrated likelihood for
+phylogenomics under a no-common-mechanism model. \emph{BMC Genomics}
+21 (2020), 219. \href{https://doi.org/10.1186/s12864-020-6608-y}{DOI}.
+\bibitem{fourment} M. Fourment, A. F. Magee, C. Whidden, A. Bilge,
+F. A. Matsen IV and V. N. Minin, 19 dubious ways to compute the marginal
+likelihood of a phylogenetic tree topology. \emph{Syst. Biol.} 69
+(2020), 209--220. \href{https://doi.org/10.1093/sysbio/syz046}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -4,7 +4,7 @@ noncomputable section
 open Set MeasureTheory
 namespace BentLikelihoodChallenge
 
-/- Standalone replay of the source-reviewed, uncompiled canonical proof draft. -/
+/- Standalone proofs of the Challenge statements. -/
 
 /- Canonical module: Defs.lean -/
 def BendPair (κ a b : ℝ) : Prop := κ * a + b ≤ 0 ∨ a + κ * b ≤ 0
@@ -107,20 +107,20 @@ theorem secant_bound_iff {κ c x y s t : ℝ} (hκ : 0 < κ)
   constructor
   · rintro (h | h)
     · left
-      apply (mul_le_mul_right (mul_pos hs ht)).mp
+      apply (mul_le_mul_iff_left₀ (mul_pos hs ht)).mp
       rw [e₁]
       nlinarith
     · right
-      apply (mul_le_mul_right (mul_pos hs ht)).mp
+      apply (mul_le_mul_iff_left₀ (mul_pos hs ht)).mp
       rw [e₂]
       nlinarith
   · rintro (h | h)
     · left
-      have := (mul_le_mul_right (mul_pos hs ht)).mpr h
+      have := (mul_le_mul_iff_left₀ (mul_pos hs ht)).mpr h
       rw [e₁] at this
       nlinarith
     · right
-      have := (mul_le_mul_right (mul_pos hs ht)).mpr h
+      have := (mul_le_mul_iff_left₀ (mul_pos hs ht)).mpr h
       rw [e₂] at this
       nlinarith
 
@@ -174,7 +174,7 @@ theorem scaled_implies_bent {ι : Type*} [DecidableEq ι]
     · have hsum : a + b ≤ 0 := by
         have hp : 0 < κ := by linarith
         have hh : κ * (a + b) ≤ 0 := by simpa [hir, hjr, mul_add] using h'
-        exact (mul_le_mul_left hp).mp (by simpa using hh)
+        exact (mul_le_mul_iff_right₀ hp).mp (by simpa using hh)
       exact bend_pair_of_sum_nonpos hκ hsum
 
 theorem bent_implies_scaled {ι : Type*} [Nonempty ι] [DecidableEq ι]
@@ -241,7 +241,7 @@ theorem mass_continuous (δ q : ℝ) : Continuous (branchMass δ q) := by
   exact h.parametric_intervalIntegral.continuous
 
 theorem mass_zero (δ q : ℝ) : branchMass δ q 0 = 2 := by
-  simp [branchMass, branchIntegrand]
+  norm_num [branchMass, branchIntegrand]
 
 theorem mass_pos (δ q d : ℝ) : 0 < branchMass δ q d := by
   apply intervalIntegral.integral_pos (by norm_num : (0 : ℝ) < 1)
@@ -252,9 +252,9 @@ theorem mass_pos (δ q d : ℝ) : 0 < branchMass δ q d := by
 
 theorem integral_affine (A B : ℝ) :
     (∫ t in (0 : ℝ)..1, A + B * t) = A + B / 2 := by
-  rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable : IntervalIntegrable (fun _ : ℝ => A) volume 0 1)
-    ((continuous_const.mul continuous_id).intervalIntegrable : IntervalIntegrable (fun t : ℝ => B * t) volume 0 1),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_id]
+  erw [intervalIntegral.integral_add (continuous_const.intervalIntegrable 0 1 : IntervalIntegrable (fun _ : ℝ => A) volume 0 1)
+    ((continuous_const.mul continuous_id).intervalIntegrable 0 1 : IntervalIntegrable (fun t : ℝ => B * t) volume 0 1),
+    intervalIntegral.integral_const_mul, integral_id]
   simp [div_eq_mul_inv]
 
 theorem mass_linear_lower (δ q d : ℝ) :
@@ -263,7 +263,7 @@ theorem mass_linear_lower (δ q d : ℝ) :
       2 - (δ + 2 * q) * d := by rw [integral_affine]; ring
   rw [← hpoly]
   apply intervalIntegral.integral_mono_on (by norm_num)
-    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + (2 * δ * d) * t)).intervalIntegrable) (integrand_continuous δ q d).intervalIntegrable
+    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + (2 * δ * d) * t)).intervalIntegrable 0 1) ((integrand_continuous δ q d).intervalIntegrable 0 1)
   intro t ht
   have h₁ := Real.add_one_le_exp (slopePlus δ q t * d)
   have h₂ := Real.add_one_le_exp (slopeMinus δ q t * d)
@@ -277,7 +277,7 @@ theorem slope_bounds {δ q t : ℝ} (hδ : 0 ≤ δ) (hδ' : δ ≤ 1)
   have h₂ := mul_nonneg hδ (sub_nonneg.mpr ht.2)
   have h₃ := mul_nonneg (sub_nonneg.mpr hδ') ht.1
   have h₄ := mul_nonneg (sub_nonneg.mpr hδ') (sub_nonneg.mpr ht.2)
-  constructor <;> rw [abs_le] <;> unfold slopePlus slopeMinus <;> constructor <;> nlinarith
+  constructor <;> rw [abs_le] <;> simp only [slopePlus, slopeMinus] <;> constructor <;> nlinarith
 
 theorem exp_quadratic_upper {x : ℝ} (hx : |x| ≤ 1) :
     Real.exp x ≤ 1 + x + x ^ 2 := by
@@ -292,8 +292,8 @@ theorem mass_quadratic_upper {δ q d : ℝ} (hδ : 0 ≤ δ) (hδ' : δ ≤ 1)
       2 - (δ + 2 * q) * d + 8 * d ^ 2 := by rw [integral_affine]; ring
   rw [← hpoly]
   apply intervalIntegral.integral_mono_on (by norm_num)
-    (integrand_continuous δ q d).intervalIntegrable
-    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + 8 * d ^ 2 + (2 * δ * d) * t)).intervalIntegrable)
+    ((integrand_continuous δ q d).intervalIntegrable 0 1)
+    ((by fun_prop : Continuous (fun t : ℝ => 2 + (-2 * δ - 2 * q) * d + 8 * d ^ 2 + (2 * δ * d) * t)).intervalIntegrable 0 1)
   intro t ht
   obtain ⟨hp, hm⟩ := slope_bounds hδ hδ' hq hq' ht
   have hap : |slopePlus δ q t * d| ≤ 1 := by
@@ -372,8 +372,9 @@ theorem mass_strictConvex {δ q : ℝ} (hq : q < 1) :
     (((integrand_continuous δ q x).const_mul a).add
       ((integrand_continuous δ q y).const_mul b)).continuousOn
     (fun t _ => hpoint t) ⟨1, by simp, hstrict⟩
-  rw [intervalIntegral.integral_add ((integrand_continuous δ q x).const_mul a).intervalIntegrable
-    ((integrand_continuous δ q y).const_mul b).intervalIntegrable,
+  simp only [Pi.add_apply] at hint
+  rw [intervalIntegral.integral_add (((integrand_continuous δ q x).const_mul a).intervalIntegrable 0 1)
+    (((integrand_continuous δ q y).const_mul b).intervalIntegrable 0 1),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hint
   simpa only [branchMass, smul_eq_mul] using hint
 
@@ -390,12 +391,11 @@ theorem mass_coercive_lower {δ q d : ℝ} (hδ : 0 ≤ δ)
     linarith
   have hrel : (1 + δ) * L = (1 - q) / 2 := by
     dsimp [L]
-    field_simp [ne_of_gt (by linarith : 0 < 1 + δ)]
-    ring
+    field_simp [ne_of_gt (by linarith : 0 < 1 + δ)] <;> ring
   have hinter : (∫ t in (1 - L)..1, 1 + A * d) ≤
       ∫ t in (1 - L)..1, branchIntegrand δ q d t := by
-    apply intervalIntegral.integral_mono_on (by linarith) continuous_const.intervalIntegrable
-      (integrand_continuous δ q d).intervalIntegrable
+    apply intervalIntegral.integral_mono_on (by linarith) (continuous_const.intervalIntegrable (1-L) 1)
+      ((integrand_continuous δ q d).intervalIntegrable (1-L) 1)
     intro t ht
     have hslope : A ≤ slopePlus δ q t := by
       have hh := mul_le_mul_of_nonneg_left ht.1 (by linarith : 0 ≤ 1 + δ)
@@ -411,9 +411,10 @@ theorem mass_coercive_lower {δ q d : ℝ} (hδ : 0 ≤ δ)
       (by linarith) le_rfl
     · exact Filter.Eventually.of_forall (fun t =>
         add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
-    · exact (integrand_continuous δ q d).intervalIntegrable
+    · exact ((integrand_continuous δ q d).intervalIntegrable 0 1)
   have := hinter.trans hsub
-  simpa [intervalIntegral.integral_const, smul_eq_mul, L, A] using this
+  simp [intervalIntegral.integral_const, smul_eq_mul, L, A] at this
+  nlinarith
 
 theorem branch_min_exists_unique {δ q : ℝ} (hδ : 0 ≤ δ)
     (hq : -1 < q) (hq' : q < 1) :
@@ -431,6 +432,7 @@ theorem branch_min_exists_unique {δ q : ℝ} (hδ : 0 ≤ δ)
     simpa [mass_zero] using hmin (show (0 : ℝ) ∈ Icc 0 R from ⟨le_rfl, hR.le⟩)
   have hglobal : IsMinOn (branchMass δ q) (Ici 0) d := by
     intro x hx
+    change branchMass δ q d ≤ branchMass δ q x
     by_cases hxR : x ≤ R
     · exact hmin ⟨hx, hxR⟩
     · have hxR' : R ≤ x := (lt_of_not_ge hxR).le
@@ -452,9 +454,11 @@ theorem branch_zero_min_iff {δ q : ℝ} (hδ : 0 ≤ δ) (hδ' : δ < 1)
     by_contra h
     obtain ⟨hd, himp⟩ := explicit_improvement hδ hδ' hq hq' (lt_of_not_ge h)
     have hbad := hmin hd.le
+    change branchMass δ q 0 ≤ branchMass δ q ((δ + 2 * q) / 16) at hbad
     rw [mass_zero] at hbad
     linarith
   · intro hη x hx
+    change branchMass δ q 0 ≤ branchMass δ q x
     rw [mass_zero]
     have hprod := mul_nonpos_of_nonpos_of_nonneg hη hx
     linarith [mass_linear_lower δ q x]
@@ -526,7 +530,7 @@ def envelopeProfile {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     convert affine_concave (m + (-δ - q) * d) (-(1 - δ) * d) using 1 <;>
       ext t <;> simp only [envelopeMinus, slopeMinus] <;> ring
   origin := by simp [envelopePlus, envelopeMinus, slopePlus, slopeMinus]
-  u_one := by simp [envelopePlus, slopePlus]; ring
+  u_one := by simp [envelopePlus, slopePlus] <;> ring_nf <;> simp
   v_one := by simp [envelopeMinus, slopeMinus]; ring
   bend := by
     intro s hs t ht
@@ -559,7 +563,7 @@ theorem profile_center_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     rcases hp with hp | hp
     · nlinarith
     · exact hp
-  apply (mul_le_mul_left (by linarith : 0 < κ + 1)).mp
+  apply (mul_le_mul_iff_right₀ (by linarith : 0 < κ + 1)).mp
   have hrel' := congrArg (fun z : ℝ => z * d) hrel
   nlinarith
 
@@ -568,13 +572,13 @@ theorem profile_envelope_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     (P : TwoArmProfile κ q m d) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     envelopePlus δ q m d t ≤ P.u t ∧ envelopeMinus δ q m d t ≤ P.v t := by
   have hc := profile_center_lower hκ hrel hd P
-  have hu := P.u_conc.2 (x := 0) (y := 1) (a := 1 - t) (b := t)
-    (by simp) (by simp) (by linarith) ht.1 (by ring)
-  have hv := P.v_conc.2 (x := 0) (y := 1) (a := 1 - t) (b := t)
-    (by simp) (by simp) (by linarith) ht.1 (by ring)
+  have hu := P.u_conc.2 (show (0 : ℝ) ∈ Icc (0 : ℝ) 1 by simp)
+    (show (1 : ℝ) ∈ Icc (0 : ℝ) 1 by simp) (sub_nonneg.mpr ht.2) ht.1 (by ring)
+  have hv := P.v_conc.2 (show (0 : ℝ) ∈ Icc (0 : ℝ) 1 by simp)
+    (show (1 : ℝ) ∈ Icc (0 : ℝ) 1 by simp) (sub_nonneg.mpr ht.2) ht.1 (by ring)
   simp only [smul_eq_mul, mul_zero, mul_one, zero_add, P.u_one, P.v_one, ← P.origin] at hu hv
   have hmult := mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr hc)
-  constructor <;> unfold envelopePlus envelopeMinus slopePlus slopeMinus <;> nlinarith
+  constructor <;> simp only [envelopePlus, envelopeMinus, slopePlus, slopeMinus] <;> nlinarith
 
 theorem profile_mass_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     (hrel : (κ + 1) * δ = κ - 1) (hd : 0 ≤ d) (P : TwoArmProfile κ q m d) :
@@ -585,8 +589,8 @@ theorem profile_mass_lower {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     apply intervalIntegral.integral_mono_on (by norm_num)
       ((by unfold envelopePlus envelopeMinus slopePlus slopeMinus; fun_prop :
         Continuous (fun t => Real.exp (envelopePlus δ q m d t) +
-          Real.exp (envelopeMinus δ q m d t))).intervalIntegrable)
-      ((P.u_cont.exp.add P.v_cont.exp).intervalIntegrable_of_Icc (by norm_num))
+          Real.exp (envelopeMinus δ q m d t))).intervalIntegrable 0 1)
+      (((Real.continuous_exp.comp_continuousOn P.u_cont).add (Real.continuous_exp.comp_continuousOn P.v_cont)).intervalIntegrable_of_Icc (by norm_num))
     intro t ht
     obtain ⟨hu, hv⟩ := profile_envelope_lower hκ hrel hd P ht
     exact add_le_add (Real.exp_le_exp.mpr hu) (Real.exp_le_exp.mpr hv)
@@ -640,10 +644,11 @@ theorem profile_equality {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
     have hInt := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
       (by norm_num : (0 : ℝ) < 1)
       (by unfold envelopePlus envelopeMinus slopePlus slopeMinus; fun_prop)
-      (P.u_cont.exp.add P.v_cont.exp)
+      ((Real.continuous_exp.comp_continuousOn P.u_cont).add (Real.continuous_exp.comp_continuousOn P.v_cont))
       (fun t ht => hle t ⟨ht.1.le, ht.2⟩) ⟨t, ht, hstrict⟩
     rw [he] at hInt
     unfold densityMass at hnorm
+    simp only [Pi.add_apply, Function.comp_apply] at hInt
     linarith [P.remainder_nonneg]
   have hIntEq : (∫ t in (0 : ℝ)..1, Real.exp (P.u t) + Real.exp (P.v t)) = 1 := by
     calc
@@ -652,7 +657,7 @@ theorem profile_equality {κ δ q m d : ℝ} (hκ : 1 ≤ κ)
         apply intervalIntegral.integral_congr
         intro t ht
         have ht' : t ∈ Icc (0 : ℝ) 1 := by simpa using ht
-        rw [(hEq t ht').1, (hEq t ht').2]
+        simp only [(hEq t ht').1, (hEq t ht').2]
       _ = 1 := he
   have hrem : P.remainder = 0 := by
     unfold densityMass at hnorm
@@ -683,8 +688,9 @@ def swapProfile {κ q m d : ℝ} (hκ : 0 < κ) (P : TwoArmProfile κ q m d) :
 theorem swap_mass {κ q m d : ℝ} (hκ : 0 < κ) (P : TwoArmProfile κ q m d) :
     densityMass (swapProfile hκ P).u (swapProfile hκ P).v (swapProfile hκ P).remainder =
       densityMass P.u P.v P.remainder := by
-  simp only [densityMass, swapProfile]
-  congr 1
+  change (∫ t in (0 : ℝ)..1, Real.exp (P.v t) + Real.exp (P.u t)) + P.remainder = _
+  unfold densityMass
+  apply congrArg (· + P.remainder)
   apply intervalIntegral.integral_congr
   intro t ht
   exact add_comm _ _
@@ -696,7 +702,7 @@ theorem feasible_swap {κ q m d : ℝ} (hκ : 0 < κ) :
     exact ⟨swapProfile hκ P, (swap_mass hκ P).trans hP⟩
   · rintro ⟨P, hP⟩
     have h := (swap_mass hκ P).trans hP
-    have P' := swapProfile hκ P
+    let P' := swapProfile hκ P
     have hf : FeasibleHeight κ (-(-q)) m (-(-d)) := ⟨P', h⟩
     simpa using hf
 
@@ -778,6 +784,7 @@ theorem equal_weight_minimizers {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
       (subset_univ _) (convex_Ici 0)
   have hglobal : IsMinOn (signedMass δ 0) univ d := by
     intro x hx
+    change signedMass δ 0 d ≤ signedMass δ 0 x
     rw [signed_mass_equal_abs, signed_mass_equal_abs, abs_of_pos hd]
     exact hmin (abs_nonneg x)
   refine ⟨d, hd, ?_⟩
@@ -786,7 +793,10 @@ theorem equal_weight_minimizers {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
   · intro hx
     have hx' : IsMinOn (branchMass δ 0) (Ici 0) |x| := by
       intro y hy
+      change 0 ≤ y at hy
       have h := hx (mem_univ y)
+      change signedMass δ 0 x ≤ signedMass δ 0 y at h
+      change branchMass δ 0 |x| ≤ branchMass δ 0 y
       rwa [signed_mass_equal_abs, signed_mass_equal_abs, abs_of_nonneg hy] at h
     have habs : |x| = d := hstrict.eq_of_isMinOn hx' hmin (abs_nonneg x) hd.le
     by_cases hxn : 0 ≤ x
@@ -814,6 +824,7 @@ theorem heavier_endpoint_unique {δ q : ℝ} (hδ : 0 ≤ δ) (hδ' : δ < 1)
     simpa only [signedMass, if_neg (not_le.mpr hx)] using h
   have hglobal : IsMinOn (signedMass δ q) univ d := by
     intro x hx
+    change signedMass δ q d ≤ signedMass δ q x
     simp only [signedMass, if_pos hd.le]
     split_ifs with hxn
     · exact hmin hxn
@@ -827,11 +838,15 @@ theorem heavier_endpoint_unique {δ q : ℝ} (hδ : 0 ≤ δ) (hδ' : δ < 1)
       by_contra h
       have hbad := hx (mem_univ d)
       have hstrict' := hnegative x (lt_of_not_ge h)
-      simp only [signedMass, if_pos hd.le] at hbad
-      linarith
+      change signedMass δ q x ≤ signedMass δ q d at hbad
+      rw [show signedMass δ q d = branchMass δ q d from if_pos hd.le] at hbad
+      exact hstrict'.not_ge hbad
     have hx' : IsMinOn (branchMass δ q) (Ici 0) x := by
       intro y hy
+      change 0 ≤ y at hy
       have h := hx (mem_univ y)
+      change signedMass δ q x ≤ signedMass δ q y at h
+      change branchMass δ q x ≤ branchMass δ q y
       simpa only [signedMass, if_pos hxn, if_pos hy] using h
     exact hstrict.eq_of_isMinOn hx' hmin hxn hd.le
   · rintro rfl
@@ -849,12 +864,17 @@ theorem ordinary_equal_weights_unique :
   · intro hx
     have hx' : IsMinOn (branchMass 0 0) (Ici 0) |x| := by
       intro y hy
+      change 0 ≤ y at hy
       have h := hx (mem_univ y)
+      change signedMass 0 0 x ≤ signedMass 0 0 y at h
+      change branchMass 0 0 |x| ≤ branchMass 0 0 y
       simpa only [signed_mass_equal_abs, abs_of_nonneg hy] using h
     have h := hstrict.eq_of_isMinOn hx' hmin (abs_nonneg x) (by simp)
     exact abs_eq_zero.mp h
   · rintro rfl y hy
-    simpa only [signed_mass_equal_abs, abs_zero] using hmin (abs_nonneg y)
+    change signedMass 0 0 0 ≤ signedMass 0 0 y
+    rw [signed_mass_equal_abs, signed_mass_equal_abs, abs_zero]
+    exact hmin (abs_nonneg y)
 
 theorem equal_weight_complete {κ δ : ℝ} (hκ : 1 ≤ κ)
     (hrel : (κ + 1) * δ = κ - 1) (hδ : 0 < δ) (hδ' : δ < 1) :
@@ -917,7 +937,7 @@ theorem star_scaled_convex {ι : Type*} [DecidableEq ι]
     have hm₂ := mul_le_mul_of_nonneg_left h₂ hb
     nlinarith
   · intro i j
-    rw [huorigin i j, hvorigin i j]
+    simp only [huorigin i j, hvorigin i j]
   · intro i j hij x hx y hy
     obtain ⟨s, hs, rfl⟩ := hx
     obtain ⟨t, ht, rfl⟩ := hy
@@ -945,22 +965,21 @@ theorem optimal_over_star_union {ι : Type*} [Nonempty ι] [DecidableEq ι]
 
 /- This is the numerical gluing step behind the ordinary star-concavity
 interpretation. R,S are distances to the spine in the stretched metric.
-On the first piece, θ = λ(R+S)/R and a concave ray profile bounds its value
+On the first piece, θ = lam(R+S)/R and a concave ray profile bounds its value
 below by (1−θ)x+θc. The endpoint-to-spine inequality yields the full Jensen
 inequality. The second piece follows by swapping endpoints. -/
-theorem glue_first_piece {R S λ x y c z : ℝ} (hR : 0 < R) (hS : 0 < S)
-    (hλ : 0 ≤ λ) (hc : (S * x + R * y) / (R + S) ≤ c)
-    (hz : (1 - λ * (R + S) / R) * x + (λ * (R + S) / R) * c ≤ z) :
-    (1 - λ) * x + λ * y ≤ z := by
+theorem glue_first_piece {R S lam x y c z : ℝ} (hR : 0 < R) (hS : 0 < S)
+    (hlam : 0 ≤ lam) (hc : (S * x + R * y) / (R + S) ≤ c)
+    (hz : (1 - lam * (R + S) / R) * x + (lam * (R + S) / R) * c ≤ z) :
+    (1 - lam) * x + lam * y ≤ z := by
   have hRS : 0 < R + S := by linarith
   have hc' := (div_le_iff₀ hRS).mp hc
-  have hmult := mul_le_mul_of_nonneg_left hc' hλ
-  apply (mul_le_mul_left hR).mp
-  have hz' := (mul_le_mul_left hR).mpr hz
-  have heq : R * ((1 - λ * (R + S) / R) * x + (λ * (R + S) / R) * c) =
-      R * x - λ * (R + S) * x + λ * (R + S) * c := by
-    field_simp [ne_of_gt hR]
-    ring
+  have hmult := mul_le_mul_of_nonneg_left hc' hlam
+  apply (mul_le_mul_iff_right₀ hR).mp
+  have hz' := (mul_le_mul_iff_right₀ hR).mpr hz
+  have heq : R * ((1 - lam * (R + S) / R) * x + (lam * (R + S) / R) * c) =
+      R * x - lam * (R + S) * x + lam * (R + S) * c := by
+    field_simp [ne_of_gt hR] <;> ring
   rw [heq] at hz'
   nlinarith
 
@@ -1012,16 +1031,16 @@ theorem source_logs_bent {κ q m d : ℝ} (hκ : 0 < κ) (P : TwoArmProfile κ q
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · intro i
     fin_cases i
-    · simpa [sourceRadii, sourceLogs] using P.u_conc
-    · simpa [sourceRadii, sourceLogs] using P.v_conc
-    · simpa [sourceRadii, sourceLogs] using
+    · simpa [sourceRadii, sourceLogs] using! P.u_conc
+    · simpa [sourceRadii, sourceLogs] using! P.v_conc
+    · simpa [sourceRadii, sourceLogs] using!
         (concaveOn_const (s := Icc (0 : ℝ) 0) (P.u 0) (convex_Icc 0 0))
   · intro i j
     fin_cases i <;> fin_cases j <;> simp [sourceLogs, P.origin]
   · intro i j hij a ha b hb
     obtain ⟨s, hs, rfl⟩ := ha
     obtain ⟨t, ht, rfl⟩ := hb
-    fin_cases i <;> fin_cases j <;> simp only [sourceRadii] at hs ht <;> norm_num at hs ht hij ⊢
+    fin_cases i <;> fin_cases j <;> simp only [sourceRadii] at hs ht <;> norm_num at *
     · have h := (secant_bound_iff hκ hs.1 ht.1).mp (P.bend s hs t ht)
       simpa [sourceLogs, ← P.origin] using h
     · have h := (secant_bound_iff hκ ht.1 hs.1).mp (P.bend t ht s hs)
@@ -1035,11 +1054,11 @@ theorem source_density_common_origin {κ q m d : ℝ} (P : TwoArmProfile κ q m 
 
 theorem source_density_zero_unused {κ q m d t : ℝ} (P : TwoArmProfile κ q m d)
     (ht : 0 < t) : supportedDensity sourceRadii (sourceLogs P) 2 t = 0 := by
-  simp [supportedDensity, sourceRadii, not_le.mpr ht]
+  simp [supportedDensity, sourceRadii, not_le.mpr ht, ht.ne']
 
 theorem source_density_zero_tail {κ q m d t : ℝ} (P : TwoArmProfile κ q m d)
     (ht : 1 < t) (i : Fin 3) : supportedDensity sourceRadii (sourceLogs P) i t = 0 := by
-  fin_cases i <;> simp [supportedDensity, sourceRadii, not_le.mpr ht, show ¬ t ≤ 0 by linarith]
+  fin_cases i <;> simp [supportedDensity, sourceRadii, not_le.mpr ht, show ¬ t ≤ 0 by linarith, show t ≠ 0 by linarith]
 
 theorem source_density_interval_mass {κ q m d : ℝ} (P : TwoArmProfile κ q m d)
     (hrem : P.remainder = 0) :

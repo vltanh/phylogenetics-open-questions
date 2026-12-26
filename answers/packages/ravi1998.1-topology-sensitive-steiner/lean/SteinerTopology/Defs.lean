@@ -149,6 +149,23 @@ noncomputable def edgeAlgorithmCost [PseudoMetricSpace X] (p : ℕ) (ℓ : L →
     Admissible (Candidate (leaves left ∪ leaves right) p ℓ M) ℓ right B ∧
     edgeCost ℓ left right A B = r}
 
+/-- Local edge weight for arity n + 2. The leaf choice works at every arity. -/
+noncomputable def adaptiveStep (p n : ℕ) (a b : ℝ) : ℝ :=
+  if n + 2 ≤ p ∧ a ≤ (n : ℝ) then 1 + (a + b) / (n + 2)
+  else 1 + ((n : ℝ) + b) / (n + 2)
+
+noncomputable def adaptiveBound [PseudoMetricSpace X] (p : ℕ) (ℓ : L → X) : Tree L X → ℝ → ℝ → ℝ
+  | .leaf _, _, _ => 0
+  | .node x n kids, a, b =>
+    let q := adaptiveStep p n a b
+    ∑ i, (q * dist x (rootReference ℓ (kids i)) + adaptiveBound p ℓ (kids i) 1 q)
+
+noncomputable def adaptiveFactor (p : ℕ) : Tree L X → ℝ → ℝ → ℝ
+  | .leaf _, _, _ => 1
+  | .node _ n kids, a, b =>
+    let q := adaptiveStep p n a b
+    max q (Finset.univ.sup' Finset.univ_nonempty fun i => adaptiveFactor p (kids i) 1 q)
+
 end Tree
 
 /-- One step in the explicit coefficient recursion. -/

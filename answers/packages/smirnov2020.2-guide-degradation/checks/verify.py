@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent literal-graph replay of the attachment and iteration claims."""
 from collections import Counter
-from fractions import Fraction
+from itertools import permutations
 import json
 from pathlib import Path
 import random
@@ -49,7 +49,56 @@ def check_pair(left, right, counts):
     counts['constraint_pairs'] += 1
 
 
+def balanced_halves(tree):
+    leaves = tree.taxa()
+    sides = [tree.side(e) for e in tree.edges()]
+    best = max(min(len(s), len(leaves-s)) for s in sides)
+    cut, = [s for s in sides if min(len(s), len(leaves-s)) == best]
+    assert len(cut) * 2 == len(leaves)
+    return cut, leaves-cut
+
+
+def check_blocks(k, counts):
+    constraints = {b: caterpillar(k, b) for b in "ABCD"}
+    blocks = frozenset(t.taxa() for t in constraints.values())
+    candidates = {}
+    for order in permutations("ABCD"):
+        key = "".join(order)
+        tree = constraints[key[0]]
+        for left, right in zip(key, key[1:]):
+            subtree = constraints[right]
+            tree = join(tree, subtree, pendant(tree, f"{left}{k-1}"), pendant(subtree, right+"0"))
+        tree.validate(binary=True)
+        # Obtain the partition by cutting the adjacency graph, without position information.
+        partition = frozenset(s for half in balanced_halves(tree)
+                              for s in balanced_halves(restriction(tree, half)))
+        assert partition == blocks
+        for t in constraints.values():
+            assert restriction(tree, t.taxa()).splits() == t.splits()
+        splits = tree.splits(nontrivial=True)
+        assert len(splits) == 4*k-3
+        assert all(sum(bool(b & s) and bool(b - s) for b in blocks) <= 1 for s in splits)
+        labels = [f"{b}{i}" for b in key for i in range(k)]
+        prefixes = [frozenset(labels[:i]) for i in range(2, 4*k-1)]
+        oriented = {tree.taxa() - s if "A0" in s else s for s in prefixes}
+        assert splits == oriented
+        candidates[key] = splits
+        counts['four_block_mergers'] += 1
+    truth, guide = candidates["ABCD"], candidates["BDAC"]
+    assert truth.isdisjoint(guide)
+    assert len(truth ^ guide) == 2*(4*k-3)
+    best = {s for s in candidates.values() if not guide-s}
+    assert best == {guide}
+    counts['complete_degradation'] += 1
+
+
 def main():
+    import argparse
+    if not __debug__:
+        raise RuntimeError('Assertions must be enabled')
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--record', action='store_true')
+    args = parser.parse_args()
     counts = Counter()
     right = caterpillar(3,'B')
     expected = {3:1,4:3,5:15,6:105}
@@ -104,18 +153,22 @@ def main():
             current = opts[0]
             assert len(T.splits()-current.splits()) == 2*k-4
             counts['centroid_iterations'] += 1
-    # Exploratory exact distribution: recorded separately, not a Lean target.
+    for k in (*range(3, 13), 16, 32):
+        check_blocks(k, counts)
+    # Empirical distribution of uniform attachment distances.
     for n in range(3,101):
         A = caterpillar(n,'A'); distances = edge_distances(A,pendant(A,'A0'))
         hist = Counter(distances.values())
         assert hist == Counter({0:1} | {d:2 for d in range(1,n-1)})
         assert sum(distances.values()) == (n-2)*(n-1)
         counts['uniform_guide_distribution_checks'] += 1
-    result = {'status':'passed','counts':dict(counts),
-              'lean_compilation':'not run; these checks do not establish elaboration or kernel verification'}
+    result = {'status': 'passed', 'counts': dict(counts)}
     out = Path(__file__).with_name('verification.json')
-    out.write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps(result,indent=2))
+    if args.record:
+        out.write_text(json.dumps(result, indent=2) + '\n')
+    else:
+        assert json.loads(out.read_text()) == result
+    print('Graph checks passed.')
 
 
 if __name__ == '__main__': main()

@@ -41,7 +41,7 @@ theorem relative_error_compose (F G A eps delta : ℝ)
     |(F/G-1)*(G/A-1)+(F/G-1)+(G/A-1)|
         ≤ |(F/G-1)*(G/A-1)+(F/G-1)| + |G/A-1| := abs_add_le _ _
     _ ≤ |(F/G-1)*(G/A-1)| + |F/G-1| + |G/A-1| :=
-      add_le_add_right (abs_add_le _ _) _
+      add_le_add_left (abs_add_le _ _) _
     _ = |F/G-1| * |G/A-1| + |F/G-1| + |G/A-1| := by rw [abs_mul]
     _ ≤ eps + delta + eps * delta := by
       have hm := mul_le_mul hFG hGA (abs_nonneg (G/A-1)) heps

@@ -32,9 +32,7 @@ theorem step_clock {a : Fin n → Bool} {q : Fin m → Bool} {u v : Vertex n m}
     (reticulate v = false → clock u < clock v) := by
   cases h with
   | rootTop b =>
-      simp only [reticulate, Bool.false_eq_true, false_implies, true_and, forall_const]
-      simp only [clock, Fin.val_zero]
-      split_ifs <;> omega
+      simp [reticulate, clock] <;> split_ifs <;> omega
   | topNext b i =>
       have hi := i.isLt
       simp only [reticulate, Bool.false_eq_true, false_implies, true_and, forall_const]
@@ -45,9 +43,7 @@ theorem step_clock {a : Fin n → Bool} {q : Fin m → Bool} {u v : Vertex n m}
       simp [reticulate, clock, Nat.ne_of_lt hi]
   | selectorTrack i =>
       have hi := i.isLt
-      simp only [reticulate, Bool.false_eq_true, false_implies, true_and, forall_const]
-      simp only [clock, Fin.val_zero]
-      split_ifs <;> omega
+      simp [reticulate, clock] <;> split_ifs <;> omega
   | trackNext i e =>
       have he := e.isLt
       simp only [reticulate, Bool.false_eq_true, false_implies, true_and, forall_const]
@@ -59,7 +55,6 @@ theorem step_clock {a : Fin n → Bool} {q : Fin m → Bool} {u v : Vertex n m}
   | joinLeaf e =>
       have he := e.isLt
       simp [reticulate, clock]
-      omega
 
 theorem arc_clock {u v : Vertex n m} (h : Arc G u v) :
     (reticulate v = true → clock u = clock v ∧ reticulate u = false) ∧

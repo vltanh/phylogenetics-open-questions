@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certified metric-radius search for expected alignment accuracy}
+\author{Formal Phylogenetics research draft\\
+\small Directed by The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Schwartz asks whether metric bounds can improve exploration of the multiple-alignment solution space. For the native alignment metric accuracy loss we give a computable search radius containing every optimum, and lower bounds for the loss outside any prescribed radius. Exact suffix tables for each projected pair, indexed by their own contributions to alignment distance, are convolved into a consistent A* heuristic for search inside the ball. This can certify a local optimum at a given radius, find the smallest improving hop, or prove global optimality. A coherent three-row posterior has no improvement until metric distance twelve. We give exact synthetic checks, including posterior tables from a normalized nucleotide pair HMM.
+\end{abstract}
+
+\section{Posterior loss and the alignment metric}
+
+Schwartz~\cite[Chapter~6, p.~109]{thesis} proposes improving search for nucleotide alignments and using metric bounds on the expected utility. Section~5.3, p.~83, observes that a step of metric length $x$ changes expected metric loss by at most $x$. We use that property alongside the particular residue-wise structure of alignment metric accuracy (AMA) to construct a search region and a bound within it.
+
+Fix the input rows and regard alignments with the same residue homologies as equivalent. For a residue at position $i$ in row $a$ and another row $b$, let the coordinate $c=(a,i,b)$ have label $A_c$ equal to the partner position of that residue in row $b$, or $\bot$ when it is unpaired with respect to $b$. Use every ordered choice of residue and distinct partner row. The distance and loss are
+\[
+ d(A,B)=\sum_c \mathbf{1}\{A_c\ne B_c\}, \qquad
+ F(A)=\sum_c (1-p_c(A_c)),
+\]
+where $p_c(z)$ is the fitted posterior of label $z$. A match counts on both rows, while a gap counts once for its residue. This is the pair metric of Eq.~(3.11) and Proposition~2 of the thesis, extended by its sum-of-pairs Eq.~(4.2) at gap factor $\gamma=1$, in unnormalized residue units. The normalization depends only on the input. For the pair $a,b$ its match probabilities $p_{ij}$ give the gap probabilities $1-\sum_j p_{ij}$ and $1-\sum_i p_{ij}$. This is also the expected similarity objective of Fast Statistical Alignment~\cite[Text~S1, \S7, Eq.~(4)]{fsa}.
+
+Each $p_c$ is a categorical distribution on its partner labels. Even when the supplied pair models are fitted separately, one can take a random label vector $H$ with these marginals in the larger product of categorical spaces. Then $F(A)=\mathbb E d(A,H)$. The metric argument therefore applies to arbitrary categorical marginals on the product of label spaces.
+
+\section{Certifying a search radius}
+
+Let $A$ be an anchor display, such as an initial greedy alignment. For each coordinate having an alternative label, define
+\[
+ \delta_c=p_c(A_c)-\max_{z\ne A_c}p_c(z).
+\]
+Sort these $q$ margins from smallest to largest and let $S_k$ be the sum of the smallest $k$, with $S_0=0$. Positions in an empty partner row have no alternatives and do not count toward $q$.
+
+\begin{theorem}[Radius and outside bound]\label{thm:radius}
+For every alignment $B$ at distance $k$ from $A$,
+\[
+ F(B)\geq L_A(k)=\max\{k-F(A),\ F(A)+S_k\}.
+\]
+The second term is the exact optimum conditional on distance $k$ when arbitrary independent partner labels are allowed. Every alignment of loss at most $F(A)$ lies in the radius
+\[
+ R_A=\max\{0\le k\le q: k\le 2F(A),\ S_k\le0\}.
+\]
+For any radius $r$, the loss outside it is at least $\min_{r<k\le q} L_A(k)$, with the empty minimum $+\infty$.
+\end{theorem}
+\begin{proof}
+For every label vector $H$, the triangle inequality gives $k\le d(A,H)+d(B,H)$. Average to obtain the first lower bound. In the difference $F(B)-F(A)$, unchanged coordinates cancel. Each changed coordinate contributes $p_c(A_c)-p_c(B_c)\ge\delta_c$, and a sum over $k$ coordinates is at least $S_k$. On the product space the lower bound $S_k$ is attained by changing precisely the $k$ lowest-margin coordinates, each to a best alternative. If $F(B)\le F(A)$, both $k\le2F(A)$ and $S_k\le0$ follow. Minimizing over the possible outside distances proves the last assertion.
+\end{proof}
+
+This radius is no larger than $\lfloor2F(A)\rfloor$ and can be much smaller. If all anchor labels with alternatives are unique marginal modes, $R_A=0$. The bound can be recomputed against any known lower-loss cutoff $U\leq F(A)$ by retaining just the integers with $L_A(k)\le U$. At any moment, a lower bound $\ell$ for the best loss inside radius $r$ combines with the outside bound to give a global lower bound $\min(\ell,\min_{k>r}L_A(k))$. Comparing a returned loss to this number gives an absolute gap or a global certificate even if the search was stopped early.
+
+\section{A budget-aware bound inside the ball}
+
+The standard multiple-alignment prefix DAG has one coordinate per row counting consumed residues. An edge takes the next residue from a nonempty subset of rows. It contributes its expected loss and its disagreement with the anchor labels for the consumed residues. Both are nonnegative and additive. An edge projects to a match, a single residue or an empty move for each pair $e=\{a,b\}$. An empty move costs zero and consumes zero pair distance. The resulting nonempty projected moves form pairwise prefix paths. For each edge of a pair path the risk is $2(1-p_{ij})$ for a match and $1-g_i$ for a residue predicted unpaired. Its distance contribution is two for a match absent from the anchor, zero for a match present in the anchor, and the indicator of an anchor mate for a predicted unpaired residue.
+
+At projected prefix $(i,j)$ let $D_e(i,j,t)$ be the minimum pair suffix loss with exact distance $t$ from the unconsumed anchor labels. Each allowed pair move with local risk $w$ and distance $s$ contributes $w+D_e(i',j',t-s)$. The full-consumption entry is zero at $t=0$ and infinity elsewhere. This defines the tables in reverse prefix order. In particular, an anchor mate already consumed on the other row does not get a free gap: the residue's anchor label remains the same.
+
+For full prefix $x$ and remaining budget $b$ define
+\[
+ h(x,b)=\min_{\substack{t_e\geq0\\\sum_e t_e\le b}}\,
+       \sum_{e=\{a,b'\}} D_e(x_a,x_{b'},t_e).
+\]
+Sequential min-plus convolution computes the minimum within the common budget. This is stronger than minimizing each pair's risk without any distance budget. It is the exact relaxation that discards agreement between the projected pair suffixes but keeps their common distance constraint.
+
+\begin{theorem}[Admissible and consistent suffix bound]\label{thm:astar}
+The bound $h(x,b)$ is admissible for the remaining expected loss under the AMA radius. For a full-prefix step of loss $w$ and distance $s\le b$ to $x'$ it satisfies $h(x,b)\le w+h(x',b-s)$. Best-first search with this heuristic on states $(x,\text{distance spent})$ returns a minimum-loss display in the chosen ball.
+\end{theorem}
+\begin{proof}
+Every feasible suffix gives projected pair suffixes with losses and distances summing to its full loss and distance. Their budget allocation appears in the minimization, proving admissibility. Conversely any feasible allocation and family of pair suffixes after the stated step can be prefixed by its projected moves, ignoring the empty ones. The result is an admissible candidate in the pair relaxation before the step and has total loss $w$ plus the old family loss. This proves consistency. Equal prefix and distance-spent state labels have the same future extensions, since the next residue labels and the fixed anchor determine all suffix costs. Keep the least prefix loss for this state. A best-first frontier then lower-bounds every better candidate not yet enumerated. Exhausting it or raising its bound to the incumbent proves optimality in the ball.
+\end{proof}
+
+Let $r$ be the chosen radius. The pair precomputation takes $O((r+1)\sum_{a<b}(n_a+1)(n_b+1))$ arithmetic operations and storage. The convolution uses $O((r+1)^2\binom{k}{2})$ operations per evaluated state for $k$ rows. The full prefix space with distance labels still has up to $(r+1)\prod_a(n_a+1)$ states and exponentially many possible column patterns per state. The implementation stores only visited state labels and supports interruption with a frontier certificate. A binary search on $r$ finds the first radius admitting strictly lower loss, since the balls are nested. The certified radius $R_A$ covers the global optimum and bounds that search. The implementation searches specified balls exactly.
+
+\section{Exact examples and prior work}
+
+On three rows of length two, specify displays by their occupied row sets. Put posterior mass $5/11$ at each of
+\[
+ [(1),(0,1,2),(0,2)] \quad\text{and}\quad
+ A=[(0),(0,1,2),(1,2)],
+\]
+and $1/11$ at $[(2),(1),(1),(0,2),(0)]$, using row indices from zero. Enumerating displays gives $F(A)=70/11$. Every display at radius at most $11$ has loss at least $70/11$. The first display has distance $12$ and globally minimum loss $68/11$. A distinct posterior with mass $3/5$ at $A$ and $2/5$ at the first display has $F(A)=24/5$. The margin bound in that case gives $R_A=0$, whereas the expected triangle bound gives radius $9$. The exact checker includes both examples, and a normalized three-event nucleotide pair HMM conditional on small synthetic input strings.
+
+Unconditioned projection bounds are classical~\cite[pp.~1077--1080]{carrillo}. Schr\"odl~\cite[\S6]{schroedl} treats admissible pairwise suffix heuristics in exact MSA search. Resource-labeled search is standard~\cite{des}. Schlüter et al.~\cite[\S3]{schluter} derive related general metric Bayes-risk bounds, already cited by Schwartz. The label-margin relaxation certifies a metric domain and the shared AMA distance budget bounds pair completions. Annealing landscape results concern score barriers along paths of particular local edits~\cite{barriers,blocks}. A certified metric hop gives a candidate at a specified distance. Paths of single-residue moves, empirical accuracy and efficient worst-case global optimization are open.
+
+\newpage
+\begin{thebibliography}{10}
+\setlength{\itemsep}{0pt}
+\bibitem{thesis} A. S. Schwartz. Posterior Decoding Methods for Optimization and Accuracy Control of Multiple Alignments. UC Berkeley EECS-2007-39, 2007. \href{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2007/EECS-2007-39.html}{Dissertation}.
+\bibitem{fsa} R. K. Bradley et al. Fast Statistical Alignment. PLoS Computational Biology 5, e1000392, 2009. \href{https://doi.org/10.1371/journal.pcbi.1000392}{doi}.
+\bibitem{carrillo} H. Carrillo and D. Lipman. The multiple sequence alignment problem in biology. SIAM J. Appl. Math. 48, 1073--1082, 1988. \href{https://doi.org/10.1137/0148063}{doi}.
+\bibitem{schroedl} S. Schr\"odl. An improved search algorithm for optimal multiple-sequence alignment. J. Artif. Intell. Res. 23, 587--623, 2005. \href{https://arxiv.org/abs/1109.6029}{Author manuscript}.
+\bibitem{des} M. Desrochers and F. Soumis. A generalized permanent labelling algorithm for the shortest path problem with time windows. INFOR 26, 191--212, 1988. \href{https://doi.org/10.1080/03155986.1988.11732063}{doi}.
+\bibitem{schluter} R. Schl\"uter, T. Scharrenbach, V. Steinbiss and H. Ney. Bayes risk minimization using metric loss functions. Interspeech, pp. 1449--1452, 2005. \href{https://doi.org/10.21437/Interspeech.2005-514}{doi}.
+\bibitem{barriers} Formal Phylogenetics draft. Hardness and score barriers in sequence annealing. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1374}{PR 1374}.
+\bibitem{blocks} Formal Phylogenetics draft. Exact score barriers for block-local edits in sequence annealing. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1582}{PR 1582}.
+\end{thebibliography}
+\end{document}

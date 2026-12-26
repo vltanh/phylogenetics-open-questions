@@ -87,8 +87,8 @@ theorem error_tends_to_zero {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
   have hr1 : 1/z < 1 := (div_lt_one hz).2 h.2.1
   have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).const_mul
     (tailConstant θ z d / z)
-  simpa only [errorBound, pow_succ, div_eq_mul_inv, inv_mul, inv_pow,
-    one_mul, mul_assoc, mul_comm, mul_left_comm, mul_zero] using ht
+  simpa only [errorBound, pow_succ, div_eq_mul_inv, mul_inv, inv_pow,
+    one_mul, mul_one, mul_assoc, mul_comm, mul_left_comm, mul_zero] using ht
 
 theorem partialInfo_tendsto {θ z : ℝ} (h : admissible θ z) (d : ℕ)
     (a : ℕ → ℝ) (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, a s ≤ envelope θ d s) :
@@ -194,7 +194,7 @@ theorem exists_precision {θ z : ℝ} (h : admissible θ z) (d : ℕ)
     (error_tends_to_zero h d).eventually (gt_mem_nhds hε)
   exact he.exists
 
-def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), r+1
+def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), (r+1)
 
 theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
   unfold layerStates
@@ -204,7 +204,7 @@ theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
       intro i hi
       have hi' : i ≤ n := by simp only [mem_range] at hi; omega
       calc
-        (∑ r ∈ range (i+1), r+1) ≤ ∑ r ∈ range (i+1), n+1 := by
+        (∑ r ∈ range (i+1), (r+1)) ≤ ∑ r ∈ range (i+1), (n+1) := by
           apply sum_le_sum
           intro r hr
           have hr' : r ≤ i := by simp only [mem_range] at hr; omega
@@ -216,5 +216,120 @@ theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
 theorem table_state_bound (n M : ℕ) :
     (M+1)*layerStates n ≤ (M+1)*(n+1)^3 :=
   Nat.mul_le_mul_left (M+1) (layer_state_bound n)
+
+
+
+def residual (x : Jet) (u : ℝ) : ℝ := (x.2 - u*x.1)^2 / x.1
+
+theorem residual_eq {c b : ℝ} {x : Jet} (h : Bracket c b x) (u : ℝ) :
+    residual x u = fisher x - 2*u*x.2 + u^2*x.1 := by
+  by_cases hx : x.1 = 0
+  · simp [residual, fisher, hx, slope_zero h hx]
+  unfold residual fisher
+  field_simp
+  ring
+
+theorem gain_decomposition {θ : ℝ} (hθ : 0 < θ) (d s : ℕ)
+    (hq : 0 < (sites θ d s).1) :
+    gainRow θ d s =
+      ∑ k ∈ range (d+2), residual (joint θ d s k) ((sites θ d s).2 / (sites θ d s).1) := by
+  have hp := congrArg Prod.fst (joint_marginal θ d s)
+  have hd := congrArg Prod.snd (joint_marginal θ d s)
+  dsimp [jetSum] at hp hd
+  simp_rw [fun k => residual_eq (joint_bracket hθ d s k)]
+  rw [sum_add_distrib,sum_sub_distrib,← mul_sum,← mul_sum,hd,hp]
+  unfold gainRow jointRow siteRow fisher
+  field_simp
+  ring
+
+theorem gain_witness {θ z : ℝ} (h : admissible θ z) (d s k : ℕ)
+    (hk : k < d+2) (hq : 0 < (sites θ d s).1) (v : ℝ)
+    (hv : 0 < v)
+    (hd : v * (sites θ d s).1 ≤
+      (joint θ d s k).2 - (sites θ d s).2 / (sites θ d s).1 * (joint θ d s k).1) :
+    0 < (sites θ d s).1 * v^2 ∧
+    (sites θ d s).1 * v^2 ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  have hj := joint_bracket h.1 d s k
+  have hp : 0 < (joint θ d s k).1 := by
+    rcases hj.1.eq_or_lt with he | he
+    · have hz := slope_zero hj he.symm
+      rw [hz,← he,mul_zero,sub_zero] at hd
+      exact False.elim ((not_lt.mpr hd) (mul_pos hv hq))
+    exact he
+  have hm := congrArg Prod.fst (joint_marginal θ d s)
+  dsimp [jetSum] at hm
+  have hle : (joint θ d s k).1 ≤ (sites θ d s).1 := by
+    rw [← hm]
+    exact single_le_sum (fun i _ => (joint_bracket h.1 d s i).1) (mem_range.mpr hk)
+  refine ⟨by positivity,?_⟩
+  apply le_trans _ (certified_gain h d s).1
+  have hsum : gainRow θ d s ≤ partialInfo (gainRow θ d) s :=
+    single_le_sum (fun j _ => (gain_row_bounds h.1 d j).1) (by simp)
+  apply le_trans _ hsum
+  rw [gain_decomposition h.1 d s hq]
+  apply le_trans _ (single_le_sum (f := fun i => residual (joint θ d s i)
+    ((sites θ d s).2 / (sites θ d s).1))
+    (fun i _ => div_nonneg (sq_nonneg _) (joint_bracket h.1 d s i).1) (mem_range.mpr hk))
+  apply (le_div_iff₀ hp).2
+  apply le_trans _ (pow_le_pow_left₀ (mul_pos hv hq).le hd 2)
+  nlinarith only [mul_le_mul_of_nonneg_left hle (show 0 ≤ (sites θ d s).1 * v^2 by positivity)]
+
+theorem tilt_bound (a b a' b' L T : ℝ)
+    (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 1-T ≤ b) (hb1 : b ≤ 1)
+    (hL : 0 < L) (hT : 0 ≤ T) (ht : T ≤ 1/2) (ht' : T ≤ L/8)
+    (hda : L-T ≤ a') (hdb : b' ≤ T) :
+    L/4 ≤ (a'*b-a*b') / b^2 := by
+  have hb2 : 1/2 ≤ b := by linarith
+  apply (le_div_iff₀ (pow_pos (by linarith : 0 < b) 2)).2
+  have hu : a*b' ≤ T := (mul_le_mul_of_nonneg_left hdb ha).trans
+    (mul_le_of_le_one_left hT ha1)
+  have hl : (L-T)*(1/2) ≤ a'*b := mul_le_mul hda hb2 (by norm_num) (by linarith)
+  have hv : b^2 ≤ 1 := by nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left hv hL.le]
+
+theorem allele_witness (p l y u g : ℝ) (hp : 0 < p) (hl : 0 < l) (hlp : l ≤ p)
+    (hg : 0 < g) (hy : y ≤ p*(u-g)) :
+    0 < l*g^2 ∧ l*g^2 ≤ residual (p,y) u := by
+  refine ⟨by positivity,?_⟩
+  unfold residual
+  apply (le_div_iff₀ hp).2
+  dsimp
+  have he : p*g ≤ -(y-u*p) := by linarith
+  have hs := pow_le_pow_left₀ (mul_pos hp hg).le he 2
+  nlinarith only [hs,mul_le_mul_of_nonneg_right hlp (show 0 ≤ g^2*p by positivity)]
+
+theorem strict_from_tilt {θ z : ℝ} (h : admissible θ z) (d s : ℕ)
+    (hq : 0 < (sites θ d s).1) (a b a' b' L T : ℝ)
+    (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 1-T ≤ b) (hb1 : b ≤ 1)
+    (hL : 0 < L) (hT : 0 ≤ T) (ht : T ≤ 1/2) (ht' : T ≤ L/8)
+    (hda : L-T ≤ a') (hdb : b' ≤ T)
+    (hd : ((joint θ d s (d+1)).2 -
+          (sites θ d s).2 / (sites θ d s).1 * (joint θ d s (d+1)).1) /
+          (sites θ d s).1 = (a'*b-a*b') / b^2) :
+    0 < (sites θ d s).1 * (L/4)^2 ∧
+    (sites θ d s).1 * (L/4)^2 ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  apply gain_witness h d s (d+1) (by omega) hq _ (by positivity)
+  apply (le_div_iff₀ hq).1
+  rw [hd]
+  exact tilt_bound a b a' b' L T ha ha1 hb hb1 hL hT ht ht' hda hdb
+
+theorem covariance_pair (w f : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hf : Monotone f)
+    (m N : ℕ) (hm : m ≤ N) :
+    w 0*w m*(m : ℝ)*(f m-f 0) ≤
+      ∑ i ∈ range (N+1), ∑ j ∈ range (N+1),
+        w i*w j*((j : ℝ)-i)*(f j-f i) := by
+  have hterm (i j : ℕ) : 0 ≤ w i*w j*((j : ℝ)-i)*(f j-f i) := by
+    rw [mul_assoc]
+    apply mul_nonneg (mul_nonneg (hw i) (hw j))
+    rcases le_total i j with hij|hji
+    · exact mul_nonneg (sub_nonneg.mpr (by exact_mod_cast hij)) (sub_nonneg.mpr (hf hij))
+    exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr (by exact_mod_cast hji))
+      (sub_nonpos.mpr (hf hji))
+  have row (i) := single_le_sum (s := range (N+1))
+    (fun j _ => hterm i j) (mem_range.mpr (show m < N+1 by omega))
+  have allrows := single_le_sum (s := range (N+1))
+    (fun i _ => sum_nonneg (s := range (N+1)) (fun j _ => hterm i j))
+    (mem_range.mpr (show 0 < N+1 by omega))
+  simpa only [Nat.cast_zero,sub_zero] using (row 0).trans allrows
 
 end CertifiedInformation

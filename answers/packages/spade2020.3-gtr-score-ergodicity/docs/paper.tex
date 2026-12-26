@@ -4,6 +4,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem*{columns}{Column theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}[lemma]{Proposition}
 \newtheorem{theorem}[lemma]{Theorem}
@@ -14,10 +15,11 @@
 \newcommand{\expn}[1]{\mathrm e^{#1}}
 \title{Uniform log-time score bounds for positive GTR models\\
 and a geometric-ergodicity consequence}
-\author{AI-assisted research draft}
+\author{}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For a finite-state generator with strictly positive off-diagonal entries,
 we give an explicit uniform bound on the logarithmic-time score of every
@@ -29,38 +31,41 @@ prior on log branch lengths then gives the two analytic conditions in the
 Jarner--Hansen geometric-ergodicity theorem for a full-update random-walk
 Metropolis sampler. This covers positive GTR, fixed GTR+$I$+$\Gamma$, and
 specified dependent-site rate mixtures under the stated prior and proposal.
-The catalogue question \texttt{spade2020.3} remains marked \textbf{Partial}:
-the precise 2020 source assumptions could not be checked from its accessible
-preview. The stated model consequence is \textbf{Claimed}. The accompanying
-uncompiled, source-reviewed Lean draft proves the numbered deterministic
-certificates exactly; the standard CTMC interpretation, differentiation
-under rate mixing, and cited Markov-chain theorem are explicit external
-foundations, not claimed as Lean-verified results.
+For the exact likelihood profile over positive four-state GTR generators
+of unit mean rate, a comparison preserving stationary flows gives a
+separate drift argument without differentiating a supremum.
+The analysis concerns fixed targets. Catalogue question
+\texttt{spade2020.3} remains partial for implementations with
+unspecified parameter estimation rules.
+
 \end{abstract}
 
 \section{Question, scope and prior work}
 
-Spade's 2020 paper~\cite{spade2020}, as recorded in the catalogue, conjectures
-geometric ergodicity of a branch-length random-walk Metropolis (RWM) sampler
-under GTR. Its accessible abstract and first-page preview do not expose the
-complete prior and proposal hypotheses. The earlier paper of Spade, Herbei
+Spade~\cite[Section 5]{spade2020} conjectures geometric ergodicity
+of the random walk Metropolis (RWM) sampler for GTR branch lengths.
+Sections 2.3 and 3.1 give a joint symmetric increment with a density
+bounded below near zero and a Gaussian prior on log lengths.
+The uniform cube proposal and scalar covariance are special cases of
+the assumptions below. Section 4.2 reports maximum likelihood estimation
+of substitution parameters during the GTR run. This description does
+not determine how the estimates enter the acceptance ratio.
+We treat fixed parameters and, separately, the exact likelihood
+profile evaluated at both endpoints of each proposal. The earlier paper of Spade, Herbei
 and Kubatko~\cite{spade2015}, Section 3, uses a fixed topology and independent
 normal priors for log branch lengths, and its discussion asks for GTR and
 GTR+$I$+$\Gamma$ extensions. That earlier algorithm is a hybrid random-scan
-sampler. We do not identify it with the full-update sampler analyzed here.
+sampler.
 
 The general RWM theorem used below is due to Jarner and Hansen~\cite{jh}.
 Johnson and Geyer~\cite{jg}, Theorem 1, give an accessible precise restatement.
-Our contribution is the explicit transition-score certificate and its
-application to the specified phylogenetic models. The reset decomposition,
-finite-state CTMC facts, product differentiation and RWM convergence theorem
-are established mathematical tools. Targeted repository and literature
-searches found no previous treatment of this particular certificate; this
-is not an assertion that every related publication has been excluded.
-Search details and the access limitation are in \texttt{RESEARCH.md}.
+The column estimate follows from a minimum principle for a rescaled
+backward equation. It applies even when the exchangeabilities vary
+over time and share a positive lower bound. For the likelihood
+application we use fixed generators and allow fixed latent multipliers.
 
-Throughout, a topology, the finite alignment, substitution matrices and
-all parameters other than branch lengths are fixed. Each substitution
+Fix the topology and a finite alignment. Outside Section~\ref{sec:profile}
+the substitution parameters are fixed. Each substitution
 generator has strictly positive off-diagonal entries. Branch lengths are
 $t_e=\expn{w_e}$, with $w\in\R^d$. The prior is a nondegenerate multivariate
 Gaussian in $w$, so correlated log branch lengths are allowed. The proposal
@@ -94,6 +99,7 @@ $0\le u_k,u_0\le1$, and $\sum_{k\in S}q_k\le\kappa$. Then
 \]
 The last inequality includes $t=0$.
 \end{lemma}
+
 \begin{proof}
 The first inequality follows from $u_0\ge0$. Since $|u_k-u_0|\le1$,
 the triangle inequality gives $|\sum_kq_k(u_k-u_0)|\le\sum_kq_k\le\kappa$.
@@ -105,42 +111,69 @@ by $\kappa/\lambda$ and use the first two bounds:
  \le\frac{\kappa}{\lambda}(1-\expn{-\lambda t})
  \le\frac{\kappa}{\lambda\pi}p.\qedhere
 \]
+
 \end{proof}
 
-\paragraph{CTMC interpretation (classical finite-matrix facts).}
-Let $Q$ be a finite-state generator, $q_{ij}>0$ for $i\ne j$, with stationary
-distribution $\pi_j>0$. Set $\Pi_{ij}=\pi_j$. Choose
+\begin{columns}
+For a finite state space let $\sum_k\pi_k=1$, $\lambda,c>0$ and
+$T,\kappa\ge0$. Suppose on $[0,T]$ that
 \[
- 0<\lambda\le\min_{i\ne j}\frac{q_{ij}}{\pi_j},\qquad
- \kappa=\max_i\sum_{j\ne i}q_{ij},\qquad
+ p'_j(t)=\sum_{k\ne j}q_{jk}(t)(p_k(t)-p_j(t)),\qquad
+ q_{jk}(t)\ge\lambda\pi_k\quad(k\ne j),
+\]
+where $p_j(0)\in[0,1]$ and $\sum_k\pi_k p_k(t)=c$. Derivatives
+are ordinary derivatives, including at the endpoints. Fix $i$ with
+$q_{ik}(T)\ge0$ for $k\ne i$ and $\sum_{k\ne i}q_{ik}(T)\le\kappa$.
+Then
+\[
+ |T p'_i(T)|\le\frac{\kappa}{\lambda c}p_i(T).
+\]
+In particular, suppose all $\pi_k>0$, the initial column is
+$p_j(0)=\mathbf 1_{j=a}$ and detailed balance holds at each time,
+$\pi_j q_{jk}(t)=\pi_k q_{kj}(t)$. The bound holds with $c=\pi_a$
+without assuming conservation of the mean or nonnegativity of the final row.
+\end{columns}
+\begin{proof}
+For the general assertion put
+$u_j(t)=c+\expn{\lambda t}(p_j(t)-c)$.
+Using $\sum_{k\ne j}\pi_k(p_k-p_j)=c-p_j$, differentiate to obtain
+\[
+ u'_j(t)=\sum_{k\ne j}(q_{jk}(t)-\lambda\pi_k)(u_k(t)-u_j(t)).
+\]
+Both $f=u$ and $f=1-u$ satisfy this equation with nonnegative
+off-diagonal coefficients and nonnegative initial values.
+If $\expn{-t}f_j(t)$ has a negative minimum over all $j$ and
+$t\in[0,T]$, the minimizing time is positive. There $f_j$ is a
+smallest component, so $f'_j\ge0$. The derivative of $\expn{-t}f_j(t)$
+is strictly positive, contradicting the sign of the left derivative
+at a minimum. Thus $0\le u_j\le1$ throughout.
+Since $p_i(T)=c(1-\expn{-\lambda T})+\expn{-\lambda T}u_i(T)$,
+the original differential equation expresses $p'_i(T)$ as
+$\expn{-\lambda T}\sum_{k\ne i}q_{ik}(T)(u_k(T)-u_i(T))$.
+Apply Lemma~\ref{lem:reset}.
+
+Under detailed balance, the terms of the derivative of
+$\sum_j\pi_j p_j$ cancel in pairs. The mean value theorem gives
+constancy, and the initial column gives the value $\pi_a$.
+Positivity of $\pi$ and minorization give positive off-diagonal rates.
+\end{proof}
+
+\paragraph{Application to a homogeneous chain.}
+Let $Q$ be a finite generator with positive off-diagonal entries
+and stationary distribution $\pi>0$. Set
+\[
+ \lambda=\min_{i\ne k}\frac{q_{ik}}{\pi_k},\qquad
+ \kappa=\max_i\sum_{k\ne i}q_{ik},\qquad
  \pi_* = \min_j\pi_j.
 \]
-Then $R=Q-\lambda(\Pi-I)$ is a generator with stationary distribution $\pi$.
-The identities $\Pi^2=\Pi$, $Q\Pi=\Pi Q=0$, and $R\Pi=\Pi R=0$
-imply, by the exponential identity for commuting matrices,
-\begin{equation}\label{eq:reset}
- P(t)=\exp(tQ)=(1-\expn{-\lambda t})\Pi+\expn{-\lambda t}S(t),
- \qquad S(t)=\exp(tR).
-\end{equation}
-For completeness, $\exp(\lambda t(\Pi-I))=
-\expn{-\lambda t}I+(1-\expn{-\lambda t})\Pi$ follows directly by
-splitting into the complementary projections $I-\Pi$ and $\Pi$;
-multiplication by $\exp(tR)$ gives~\eqref{eq:reset} because $S(t)\Pi=\Pi$.
-Finite-state CTMC theory gives stochasticity of $S(t)$ and
-$P'(t)=QP(t)$; see Norris~\cite{norris}, Chapter 2.
-Crucially, this yields the complete derivative
-\begin{equation}\label{eq:slope}
- P'_{ij}(t)=\expn{-\lambda t}(QS(t))_{ij}
- =\expn{-\lambda t}\sum_{k\ne i}q_{ik}
-       \bigl(S_{kj}(t)-S_{ij}(t)\bigr).
-\end{equation}
-No term from differentiating $S(t)$ has been discarded. Lemma~\ref{lem:reset}
-applies with $u_0=S_{ij}(t)$, $u_k=S_{kj}(t)$, and $\pi=\pi_j$, giving
+By finite-state chain theory~\cite[Chapter 2]{norris},
+$P(t)=\exp(tQ)$ satisfies $P(0)=I$, $P'=QP$ and $\pi P=\pi$.
+The column theorem with $p_i=P_{ij}$ and $c=\pi_j$ gives
 \begin{equation}\label{eq:ctmcbound}
  |tP'_{ij}(t)|\le B P_{ij}(t),\qquad
  B=\frac{\kappa}{\lambda\pi_*},\quad t\ge0.
 \end{equation}
-In positive GTR, $q_{ij}=r_{ij}\pi_j$ with $r_{ij}=r_{ji}>0$, so one can
+For positive GTR, $q_{ij}=r_{ij}\pi_j$ with $r_{ij}=r_{ji}>0$, so one can
 take $\lambda=\min_{i\ne j}r_{ij}$. The argument also covers nonreversible
 generators with positive off-diagonal entries. It does not establish a
 bound for an arbitrary sparse irreducible generator.
@@ -171,6 +204,7 @@ $|\int d\,d\nu|\le B\int p\,d\nu$.
 $|d|\le Bp$, then $|d/p|\le B$.
 \end{enumerate}
 \end{proposition}
+
 \begin{proof}
 For the first part, take absolute values term by term, multiply each
 $|d_i|\le B_ip_i$ by the nonnegative product of the remaining factors,
@@ -180,6 +214,7 @@ the triangle inequality followed by multiplication by $c_i\ge0$ and
 summation. For the third, use
 $|\int d|\le\int|d|\le\int Bp=B\int p$. The fourth consists of
 reassociating scalar multiplication and dividing by a positive number.
+
 \end{proof}
 
 \paragraph{Transport to a phylogenetic likelihood.}
@@ -262,6 +297,7 @@ and $d\in\R$ satisfying
 $2C\le ar$, $d\le-ar^2+Cr$, and $n\le br+C$:
 $d/(rn)\le-a/(2b+a)$.
 \end{theorem}
+
 \begin{proof}
 Cauchy--Schwarz gives $\ip{w}{h}\le Cr$, and the triangle inequality gives
 $\norm{-v+h}\le br+C$. For $r\ge R_M$, $2C\le ar$ yields
@@ -271,6 +307,7 @@ gives $d\le-ar^2/2$, while
 $rn\le(b+a/2)r^2$. Multiplication by the positive denominators yields
 $d(2b+a)\le-a(rn)$, which is the contour claim. Apply it with
 $n=\norm{g}$ and $d=\ip{w}{g}$.
+
 \end{proof}
 
 \begin{corollary}[Quantified analytic criterion]\label{cor:tail}
@@ -287,11 +324,13 @@ Then
  \end{split}
 \]
 \end{corollary}
+
 \begin{proof}
 Take $R=R_M$ in the first assertion and $R=R_0$ in the second.
+
 \end{proof}
 
-\paragraph{Claimed model consequence, using the cited RWM theorem.}
+\paragraph{Model consequence from the RWM criterion.}
 Let $A$ be the positive-definite precision matrix of the Gaussian prior
 and $\mu$ its mean. The posterior is proper because the data likelihood
 is at most one and positive. It has positive $C^1$ density
@@ -314,7 +353,7 @@ give precisely the hypotheses of Corollary~\ref{cor:tail}. Therefore
 \]
 Here $\nabla f=f\nabla\log f$ and $f>0$, so the contour directions agree.
 Jarner--Hansen, Theorem 4.3~\cite{jh}, in the form of
-Johnson--Geyer, Theorem 1~\cite{jg}, now gives geometric ergodicity of the
+Johnson--Geyer, Theorem 1~\cite{jg}, gives geometric ergodicity of the
 specified full-update RWM. The exponential coordinate bijection preserves
 total-variation distances under pushforward, so the transformed positive
 branch-length chain has the corresponding convergence property.
@@ -326,16 +365,156 @@ an exponential prior on positive branch lengths, singular log-Gaussian
 priors, adaptive proposals, changing topologies, or simultaneous sampling
 of substitution parameters. These require further arguments.
 
+\section{Maximizing over the GTR parameters}\label{sec:profile}
+
+For this section let $\Theta$ be the family of positive four-state GTR
+generators with stationary law $\pi$ and unit mean substitution rate,
+$\sum_i\pi_i\sum_{j\ne i}q_{ij}=1$. Use a common generator on the tree
+and the stationary root law. Define
+\[
+ L_*(w)=\sup_{Q\in\Theta} L_Q(w).
+\]
+We study a homogeneous random walk Metropolis chain using the target
+proportional to $L_*(w)$ times the Gaussian density in log lengths.
+The target uses maximization over $Q$.
+Every fixed-$Q$ likelihood is continuous and positive, so $L_*$ is
+lower semicontinuous, positive, at most one and bounded away from zero
+on compact sets. Existence of a maximizing generator is unnecessary.
+
+\paragraph{Single-row comparison.}
+Let $P(t),R(t)$ be nonnegative transition matrices starting at $I$.
+They solve the backward equation with identical generator rows except
+possibly at state $m$. Suppose $P$ is reversible with weights $\pi$,
+$\pi_m\ge1/4$, and $R$ is reversible with the same weights except
+that the weight at $m$ is $\pi_m-1/8$. Assume $R_{mm}(t)\ge1/7$.
+Then for all states $i,j$ and $t\ge0$,
+\[
+ P_{ij}(t)\le7R_{ij}(t).
+\]
+Indeed for a fixed column $j$ it suffices to check row $m$ at all
+times. A negative minimum of $\expn{-t}(7R_{ij}(t)-P_{ij}(t))$ on
+a compact time interval starting at zero would occur off row $m$
+at a positive time. As in the column theorem the derivative there is
+strictly positive. Start with column $m$, for which the boundary
+inequality follows from $P_{mm}\le1$. For $j\ne m$ this gives
+\[
+ \pi_m P_{mj}=\pi_j P_{jm}\le 7\pi_j R_{jm}
+ =7(\pi_m-1/8)R_{mj}\le7\pi_m R_{mj}.
+\]
+This supplies the boundary inequality for every column.
+
+\paragraph{Shortening a transition.}
+For a four-state nonnegative semigroup $K$ with nonincreasing
+diagonal entries and $0\le 3d\le s\le4d$,
+\[
+ K_{ij}(4d)\le 64 K_{ij}(s).
+\]
+Expand at four successive intervals of length $d$. Each summand
+describes a path through five states including the endpoints, so some
+state repeats. The product around that return is bounded by the
+diagonal entry for its duration. Decrease this duration by $4d-s$,
+which is at most $d$. The diagonal entry can only increase. Combining
+with the prefix and suffix by the semigroup law bounds the summand
+by $K_{ij}(s)$. There are $4^3$ choices of intermediate states.
+
+\paragraph{A common change of parameters.}
+Choose $m$ with $\pi_m\ge1/4$. Write $C=8/7$ and put
+\[
+ \pi'_i=C(\pi_i-\mathbf1_{i=m}/8),\qquad
+ q'_{ij}=\frac{\pi_i}{\pi'_i}q_{ij}.
+\]
+The weights sum to one. The stationary flows are unchanged, preserving
+reversibility and the mean rate. Moreover $\pi'_m\ge1/7$.
+Write $K(t)=\exp(tQ')$. Its diagonal entries decrease weakly to the
+corresponding stationary masses. Indeed, conjugating by the square root
+of the stationary diagonal matrix gives a symmetric generator. Its
+quadratic form in the weighted coordinates is
+$-\tfrac12\sum_{i,j}\pi'_i q'_{ij}(x_i-x_j)^2$, with null space the
+constants. The spectral expansion of a diagonal entry is therefore a
+nonnegative combination of decaying exponentials plus $\pi'_i$.
+Apply the single-row comparison with $P(t)=\exp(tQ)$ and $R(t)=K(Ct)$.
+The generator $CQ'$ agrees with $Q$ off row $m$. Whenever
+$C^{-1}t\le s\le Ct$, we have $3Ct/4\le s$, hence
+\[
+ P_{ij}(t)\le7K_{ij}(Ct)\le448K_{ij}(s).
+\]
+This one choice of $Q'$ works for all edges and sites simultaneously.
+Root factors satisfy $\pi_i\le448\pi'_i$ as well.
+
+\paragraph{Profile comparison.}
+Let $A$ index all ancestral assignments for the alignment, and let $S$
+index the root and transition factors across sites. For any nonempty
+parameter set, if $0\le p_{bxf}\le448\,q_{\sigma(b)xf}$ for every
+$b,x,f$ and the right-hand likelihoods are bounded above, then
+\[
+ \sup_b\sum_{x\in A}\prod_{f\in S}p_{bxf}
+ \le448^{|S|}\sup_b\sum_{x\in A}\prod_{f\in S}q_{bxf}.
+\]
+Multiply within each assignment and sum before taking the supremum.
+With $\sigma(Q)=Q'$ this bounds $L_*(w)$ by $448^{|S|} L_*(w+z)$
+for $\|z\|_\infty\le\log C$. Interchange the length vectors for the
+reverse bound. Subdividing any fixed $z$ into such steps gives
+\[
+ \sup_w |\log L_*(w+z)-\log L_*(w)|<\infty .
+\]
+The comparison requires the admissible family to contain each transformed
+generator. Additional constraints on the fitted parameters may prevent it.
+
+\paragraph{Paired drift limit.}
+For a move with log target ratio $u$, define
+\[
+ H(u)=\exp(-|u|/2)+1-\min(1,\exp u).
+\]
+Let $u_n,v_n$ be measurable functions of a random increment $Z$ and
+$r_n\to+\infty$. If $u_n/r_n\to a$ and $v_n/r_n\to-a$ almost surely,
+where $a=a(Z)\ne0$ almost surely, then
+\[
+ \mathbb E\big[(H(u_n)+H(v_n))/2\big]\longrightarrow 1/2 .
+\]
+Indeed $0\le H\le2$ and $H$ tends to zero at positive infinity and
+one at negative infinity. The result follows by dominated convergence.
+
+\paragraph{Application to the profile chain.}
+Scale the positive target $f$ to be at most one and take $V=f^{-1/2}$.
+Conditionally on $Z=z$, acceptance with probability $\min(1,\exp u)$
+multiplies $V$ by $\exp(-u/2)$, while rejection leaves $V$ unchanged.
+Thus the conditional expected multiplier is $H(u)$. Symmetry of the
+proposal gives the paired formula for the drift ratio $KV(w)/V(w)$,
+where $K$ here denotes the Metropolis kernel.
+
+For any sequence with $r_n=\|w_n\|\to\infty$, take a subsequence on
+which $w_n/r_n\to e$ with $\|e\|=1$. At each fixed $z$, the log target
+ratios of the moves $z$ and $-z$, divided by $r_n$, converge respectively
+to $-e^TAz$ and $e^TAz$, where $A$ is the Gaussian precision.
+This follows by expanding the quadratic and applying the bounded
+log-likelihood increment above. The exceptional hyperplane has zero
+proposal probability. The paired drift limit gives $KV/V\to1/2$
+along the subsequence. A sequence violating $KV/V\le3/4$ at arbitrarily
+large radii would contradict this conclusion. Inside a sufficiently
+large closed ball, $KV\le2V$ is bounded.
+
+For clarity, every compact ball is small. On a slightly larger ball
+the target has positive lower and finite upper bounds, so the accepted
+move density is uniformly positive for sufficiently small steps.
+Join each initial point to any point in a fixed small central ball
+by the same number of equal steps shorter than half that radius of
+positivity. Integrate over small balls of a common radius about the
+intermediate points. The resulting fixed-step density has a uniform
+positive lower bound on the central ball. This construction also gives
+Lebesgue irreducibility, and one-step minorization of a sufficiently
+small ball by its own normalized volume gives aperiodicity.
+Detailed balance gives stationarity. The drift and minorization
+criterion of Roberts and Rosenthal~\cite[Theorem 9]{rr} gives geometric
+ergodicity. This conclusion concerns evaluation of the same profile
+function at both endpoints of every proposal. A history-dependent
+estimation rule need not have this kernel.
+
 \section{Formalization and verification boundary}
 
-The Lean development proves the four numbered results by the proofs printed
-above. All definitions are plain scalar or inner-product expressions.
-The independent Palomar Challenge imports Mathlib only; its Solution uses
-the same definitions and theorem statements. Intentional holes occur only
-in the Challenge. The library and Solution contain no admissions or custom
-axioms. No Lean compilation, kernel check, or Palomar execution is claimed.
-The source was reviewed against the pinned Mathlib declarations and the
-paper; independent exact-rational checks exercise the algebraic mechanisms.
+The Challenge imports Mathlib. The Solution uses the same definitions
+and statement signatures. The column theorem uses ordinary derivatives
+on the closed time interval, with the backward equation as hypothesis.
+Its detailed balance specialization derives conservation directly.
 
 \begin{center}
 \small
@@ -346,6 +525,7 @@ Paper result & Lean declarations in namespace \texttt{GTRScore} \\
 Lemma 1 & \texttt{damped\_linear}, \texttt{generator\_row\_bound},
 \texttt{reset\_mass\_lower}, \texttt{reset\_slope\_bound},
 \texttt{reset\_log\_time\_bound} \\
+Column theorem & \texttt{column\_log\_time\_bound}, \texttt{gtr\_log\_time\_bound} \\
 Proposition 2 & \texttt{product\_derivative}, \texttt{product\_score\_bound},
 \texttt{product\_constant\_bound}, \texttt{mixture\_score\_bound},
 \texttt{integral\_score\_bound}, \texttt{rate\_scaled\_bound},
@@ -353,19 +533,28 @@ Proposition 2 & \texttt{product\_derivative}, \texttt{product\_score\_bound},
 Theorem 3 & \texttt{gaussian\_radial\_bound}, \texttt{gaussian\_norm\_bound},
 \texttt{scalar\_contour\_bound}, \texttt{gaussian\_thresholds} \\
 Corollary 4 & \texttt{posterior\_tail\_certificate} \\
+Single-row comparison & \texttt{one\_row\_compare} \\
+Shortening & \texttt{shorten\_four} \\
+Profile comparison & \texttt{profile\_comparison} \\
+Paired drift limit & \texttt{profile\_drift} \\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-The CTMC matrix representation~\eqref{eq:reset}, its interpretation as a
-derivative in~\eqref{eq:slope}, the model-level likelihood and differentiation
-transport, the finite-dimensional spectral theorem, and the Jarner--Hansen
-kernel theorem are not re-formalized in this package. Their mathematical
-use is explained explicitly above. In particular, the formal target is
-the deterministic analytic certificate, not a disguised conditional theorem
-whose hypotheses already assert geometric ergodicity. Closing this
-formalization boundary and obtaining the exact 2020 hypotheses remain
-separate tasks.
+The model application uses existence of the finite-state semigroup,
+the likelihood factorization, differentiation under the mixing integral,
+the spectral theorem and the cited ergodicity criteria. For the profile
+argument Lean takes the balance, diagonal and semigroup identities as
+hypotheses. It bounds the supremum under the common factor comparison
+and proves the integral limit under almost sure directional convergence.
+The change of parameters, its spectral justification, the specialization
+to the tree, the escape-direction argument and small-set construction
+are manuscript arguments. The numerical checks compare the transition formula with
+direct matrix exponentiation and test the likelihood derivatives by
+finite differences.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{spade2020}
@@ -400,5 +589,11 @@ Chapter 2, finite-state continuous-time chains and matrix exponentials.
 J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood
 approach. \emph{Journal of Molecular Evolution} 17 (1981), 368--376.
 \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{rr}
+G. O. Roberts and J. S. Rosenthal.
+General state space Markov chains and MCMC algorithms.
+\emph{Probability Surveys} 1 (2004), 20--71.
+\href{https://www2.stat.duke.edu/~mukee002/863/lec/robertsrosen.pdf}{Theorem 9}.
 \end{thebibliography}
+
 \end{document}

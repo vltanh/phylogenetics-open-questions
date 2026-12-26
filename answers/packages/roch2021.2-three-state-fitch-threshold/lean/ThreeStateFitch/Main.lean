@@ -4,6 +4,7 @@ import ThreeStateFitch.Persistence
 namespace ThreeStateFitch
 noncomputable section
 
+set_option maxHeartbeats 740000 in
 lemma local_signal_growth {r w θ ε : ℝ} {m : Message}
     (hs : equilibriumData r w) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1)
     (hε : 0 ≤ ε) (hm : good m) (hbase : baseDistance r m ≤ ε)
@@ -49,11 +50,11 @@ lemma local_signal_growth {r w θ ε : ℝ} {m : Message}
     have h2 := mul_le_mul_of_nonneg_right hB he
     have h3 := mul_le_mul_of_nonneg_left hdL (by positivity : 0 ≤ 5*ε)
     have h4 := mul_le_mul_of_nonneg_left heL (by positivity : 0 ≤ 4*ε)
-    nlinarith
+    linarith only [h1,h2,h3,h4]
   have hlinθ : -18*ε*signal w m ≤ 2*θ*(A*d m+B*e m) := by
     have h1 := mul_le_mul_of_nonneg_left hlin (by positivity : 0 ≤ 2*θ)
     have h2 := mul_nonneg (sub_nonneg.mpr hθ') (mul_nonneg hε hL)
-    nlinarith
+    linarith only [h1,h2]
   let Q := (1-2*w)*(d m)^2+2*d m*e m+(2-w)*(e m)^2
   have hQ : -(d m)^2 ≤ Q := by
     have hcoef1 : 0 ≤ 2-2*w := by linarith
@@ -62,21 +63,21 @@ lemma local_signal_growth {r w θ ε : ℝ} {m : Message}
     have h2 : 0 ≤ 2*d m*e m := by positivity
     have h3 : 0 ≤ (2-w)*(e m)^2 := by positivity
     dsimp [Q]
-    nlinarith
+    linarith only [h1,h2,h3]
   have hθsq : θ^2 ≤ 1 := by nlinarith [mul_nonneg hθ (sub_nonneg.mpr hθ')]
   have hdLsq : (d m)^2 ≤ (signal w m)^2 := by nlinarith [sq_nonneg (signal w m-d m)]
   have hQθ : -(signal w m)^2 ≤ θ^2*Q := by
     have h1 := mul_le_mul_of_nonneg_left hQ (sq_nonneg θ)
     have h2 := mul_le_mul_of_nonneg_right hθsq (sq_nonneg (d m))
-    nlinarith
+    linarith only [h1,h2,hdLsq]
   have hLs : (signal w m)^2 ≤ ε*signal w m := by
-    nlinarith [mul_nonneg hL (sub_nonneg.mpr hsmall)]
+    linarith only [mul_nonneg hL (sub_nonneg.mpr hsmall)]
   have hid : signal w (next θ m) =
       θ*multiplier r w*signal w m+2*θ*(A*d m+B*e m)+θ^2*Q/3 := by
-    dsimp [signal,A,B,Q]
+    dsimp only [signal,A,B,Q]
     rw [d_next,e_next]
     linear_combination (θ*d m)*hper.1 + (θ*e m)*hper.2.1
-  nlinarith [mul_nonneg hε hL]
+  linarith only [hid,hlinθ,hLs,hQθ,mul_nonneg hε hL]
 
 lemma local_signal_nondecrease {r w θ ε : ℝ} {m : Message}
     (hs : equilibriumData r w) (hθ : 0 ≤ θ) (hθ' : θ ≤ 1)
@@ -84,7 +85,7 @@ lemma local_signal_nondecrease {r w θ ε : ℝ} {m : Message}
     (hsmall : signal w m ≤ ε) (hgap : 100*ε ≤ θ*multiplier r w-1) :
     signal w m ≤ signal w (next θ m) := by
   have h := local_signal_growth hs hθ hθ' hε hm hbase hsmall
-  have hL := signal_nonneg (by linarith [hs.2.2.2.1]) hm
+  have hL := signal_nonneg (w := w) (by linarith [hs.2.2.2.1]) hm
   have hmargin : 0 ≤ (θ*multiplier r w-20*ε-1)*signal w m := by
     exact mul_nonneg (by linarith) hL
   nlinarith
@@ -130,18 +131,18 @@ theorem uniform_signal {r w θ : ℝ} (hs : equilibriumData r w)
         (fun k => by simpa [Nat.add_assoc] using hstep (j+k)) K
       simpa [hj] using h
     have hLj : L j ≤ σ := by
-      apply (mul_le_mul_left (pow_pos hM K)).mp
+      apply (mul_le_mul_iff_right₀ (pow_pos hM K)).mp
       exact hshift.trans hLn
     have hclose := iterate_close hθ.le hθ'
-      (signal_nonneg (by linarith [hs.2.2.2.1]) (hg j))
+      (signal_nonneg (w := w) (by linarith [hs.2.2.2.1]) (hg j))
       (hg j) (blind_good (hg j))
-      (blind_close (by linarith [hs.2.2.2.1]) (hg j)) K
+      (blind_close (w := w) (by linarith [hs.2.2.2.1]) (hg j)) K
     have hiter : iterate θ K (trajectory θ j)=trajectory θ n := by
       rw [trajectory_iterate,← iterate_add,trajectory_iterate]
       congr 1
       omega
     rw [hiter] at hclose
-    have hbase := baseDistance_close hclose
+    have hbase := baseDistance_close (r := r) hclose
     have hblind := blind_uniform_bound hs.1 hs.2.1 hs.2.2.1 hθ.le hθ' (hg j) N
     have heps : (32:ℝ)^K*L j ≤ ε/2 := by
       have h := mul_le_mul_of_nonneg_left hLj (by positivity : 0 ≤ (32:ℝ)^K)

@@ -190,13 +190,13 @@ theorem jc_stem_factor :
 /- END TARGET -/
 
 theorem eval_nonneg (t : Scaffold) (s : Plan t) (a : State) : 0 ≤ eval t s a := by
-  induction t generalizing s a with
+  induction t generalizing a with
   | bud => exact stem_nonneg _ (weightedGall_nonneg s) a
   | fork l r hl hr =>
       exact stem_nonneg _ (fun b => mul_nonneg (hl s.1 b) (hr s.2 b)) a
 
 theorem eval_pos (t : Scaffold) (s : Plan t) (a : State) : 0 < eval t s a := by
-  induction t generalizing s a with
+  induction t generalizing a with
   | bud => exact stem_pos _ (weightedGall_pos s) a
   | fork l r hl hr =>
       exact stem_pos _ (fun b => mul_pos (hl s.1 b) (hr s.2 b)) a
@@ -225,7 +225,7 @@ theorem scaffold_amplification (t : Scaffold) :
   have hp : ∀ s : Plan t, ∀ a : State,
       amplification ^ t.buds * eval t s a ≤ upper t a := by
     induction t with
-    | bud => simpa [Scaffold.buds, eval, upper] using jc_stem_factor.2.1
+    | bud => simpa only [Scaffold.buds, pow_one, eval, upper, Plan] using jc_stem_factor.2.1
     | fork l r hl hr =>
         intro s a
         have hmul : ∀ b,

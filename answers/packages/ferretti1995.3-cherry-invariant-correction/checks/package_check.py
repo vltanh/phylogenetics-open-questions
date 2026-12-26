@@ -63,7 +63,7 @@ def main():
     jsonschema.validate(metadata,schema)
     challenge = (PALOMAR/'Challenge.lean').read_text()
     assert re.findall(r'^import (.+)$',challenge,re.M)==['Mathlib']
-    assert len(re.findall(r'\bsorry\b',lean_code(challenge)))==len(config['theorem_names'])==28
+    assert len(re.findall(r'\bsorry\b',lean_code(challenge)))==len(config['theorem_names'])
     proof_paths = list((ROOT/'lean/CherryCorrection').glob('*.lean'))+[(PALOMAR/'Solution.lean')]
     for p in proof_paths:
         assert not re.search(r'\b(sorry|admit|axiom)\b',lean_code(p.read_text())),str(p)
@@ -73,7 +73,7 @@ def main():
         claims=list(csv.DictReader(fh,delimiter='\t'))
     mapped={n for row in claims for n in row['palomar_declarations'].split(';')}
     assert mapped==set(config['theorem_names'])
-    assert len(metadata['status']['main_results'])==28
+    assert len(metadata['status']['main_results'])==len(config['theorem_names'])
     for item in metadata['status']['main_results']:
         source=(ROOT/'lean'/item['file']).read_text()
         short=item['declaration'].split('.')[-1]
@@ -82,7 +82,7 @@ def main():
     assert metadata['status']['lean_compiled'] is True
     assert metadata['review']['status']=='source reviewed and kernel verified'
     report={
-        'palomar_targets':28,'intentional_challenge_placeholders':28,
+        'palomar_targets':len(config['theorem_names']),'intentional_challenge_placeholders':len(config['theorem_names']),
         'proof_development_placeholders':0,'added_source_axioms':0,
         'all_numbered_paper_results_mapped':True,'metadata_v0_4_schema':'valid',
         'challenge_definitions_and_theorem_headers':'synchronized',
@@ -92,7 +92,7 @@ def main():
         files=payload()
         manifest={
             'question':'ferretti1995.3','bundle_format':1,
-            'verification_status':'28 kernel-verified targets',
+            'verification_status':'local kernel verification passed',
             'archive':'package.zip','hash_algorithm':'sha256',
             'files':{r:{'sha256':digest(p),'bytes':p.stat().st_size} for r,p in files},
         }

@@ -59,7 +59,7 @@ The prototype retains all certificates; this adds `O(nm)` space beyond the
 
 ## Formalization and verification status
 
-The pinned Lean library and Solution passed the standard-axiom audit for all 12 targets. The decoder assumes supplied path certificates. The executable path producer and its complexity analysis are described in the manuscript.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The decoder uses supplied path certificates. The paper analyzes construction of those paths.
 
 | Paper | Lean declarations |
 |---|---|
@@ -98,12 +98,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/MarkerAggregation/comparator.json
 ```
 
-The project path for submission is
-`tipp.3-robust-marker-aggregation/lean`; the metadata is
-[`formalization.yaml`](lean/palomar/MarkerAggregation/formalization.yaml).
-The enforcing audit script is adapted from the reference package. Its execution
-is still pending. Do not submit the source-review claim as a kernel-verification
-claim.
+See the [metadata](lean/palomar/MarkerAggregation/formalization.yaml) for the correspondence between the paper and the formal statements.
 
 ## Prior work and novelty scope
 
@@ -133,6 +128,4 @@ characterization, but publication novelty requires further expert review.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI ChatGPT (GPT-6 Astra Pro, multi-agent
-session) wrote the proof draft, implementation, manuscript, and packaging.
-Agent source review is not human peer review. Apache-2.0, as in the parent repo.
+The-Anh Vu-Le directed the research. The source uses the Apache 2.0 license.

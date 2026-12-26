@@ -52,19 +52,19 @@ theorem guarded_compiler_exact {n m p k : ℕ} (M : Model n m p k)
   exact ReticulateDP.guarded_compiler_exact M vertices covers a
 
 theorem compiler_pruned_message {n m p k : ℕ} (M : Model n m p k)
-    (vertices prefix : List (Fin p)) (hall : ∀ v, v ∈ vertices)
-    (x : Fin p) (hfresh : x ∉ prefix) (a : Fin p → State m k) :
-    (message x (run prefix (guardedCompile M vertices))).value a =
+    (vertices «prefix» : List (Fin p)) (hall : ∀ v, v ∈ vertices)
+    (x : Fin p) (hfresh : x ∉ «prefix») (a : Fin p → State m k) :
+    (message x (run «prefix» (guardedCompile M vertices))).value a =
       ⨅ s : AllowedState M x,
-        total (bucket x (run prefix (guardedCompile M vertices)))
+        total (bucket x (run «prefix» (guardedCompile M vertices)))
           (Function.update a x s.val) := by
-  exact ReticulateDP.compiler_pruned_message M vertices prefix hall x hfresh a
+  exact ReticulateDP.compiler_pruned_message M vertices «prefix» hall x hfresh a
 
 theorem compiler_pruned_support {n m p k : ℕ} (M : Model n m p k)
-    (vertices prefix : List (Fin p)) :
-    ∀ f ∈ run prefix (guardedCompile M vertices),
+    (vertices «prefix» : List (Fin p)) :
+    ∀ f ∈ run «prefix» (guardedCompile M vertices),
       DomainGuard (ownAllowed M) f := by
-  exact ReticulateDP.compiler_pruned_support M vertices prefix
+  exact ReticulateDP.compiler_pruned_support M vertices «prefix»
 
 theorem empty_domain_infeasible {n m p k : ℕ} (M : Model n m p k)
     (vertices : List (Fin p)) (hall : ∀ v, v ∈ vertices)

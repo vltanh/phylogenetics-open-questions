@@ -1,8 +1,5 @@
 import Mathlib
 
-/- Shared declarations: copied literally into the independent Palomar challenge.
-   A TreeCode is the standard maximal compatible encoding by nontrivial splits.
-   It does not assume any quartet-distance or reconstruction conclusion. -/
 -- BEGIN SHARED DEFINITIONS
 namespace CherryTests
 
@@ -180,6 +177,23 @@ noncomputable def reduceFive (D : Fin 5 → Fin 5 → ℝ) : Fin 4 → Fin 4 →
     ![(D 0 3 + D 1 3 - D 0 1) / 2,
       (D 0 4 + D 1 4 - D 0 1) / 2,
       (D 0 2 + D 1 2 - D 0 1) / 2, 0]]
+
+def call (r x y z : ℝ) : Prop :=
+  |y-z| ≤ r ∨ (r < |x-y| ∧ r < |x-z| ∧ (r < x-y ∨ r < x-z))
+
+def rowCall {κ : Type*} (r : ℝ) (F : κ → ℝ × ℝ × ℝ) (j : κ) : Prop :=
+  call r (F j).1 (F j).2.1 (F j).2.2
+
+def separated (r x y : ℝ) : Prop := x = y ∨ 2*r < |x-y|
+
+def spansCycle {σ : Type*} (h : σ) (f : Fin 4 → σ) : Prop :=
+  Function.Injective f ∧ h ∈ Set.range f
+
+def fourSide (h : Fin 4) (side : Bool) (i : Fin 4) : Bool :=
+  decide (i = h ∨ i = (if side then h+1 else h-1))
+
+noncomputable def unitD {α ι : Type*} [DecidableEq α] [Fintype ι]
+    (U : TreeCode α ι) := distance U.side (fun _ => 1) (fun _ => 1)
 
 end CherryTests
 -- END SHARED DEFINITIONS

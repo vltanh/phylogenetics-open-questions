@@ -1,0 +1,722 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\TG}{\operatorname{TG}}
+\title{A smallest certified cutoff for threshold-graph phylogenetic decomposition}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We identify the smallest cutoff at which exact
+threshold-graph clique subtrees determine their
+full phylogeny. It equals the weighted quartet
+depth. For distorted distances, the first
+complete dyadic closure locates this cutoff
+within the distance error without needing
+the error scale. On the recovered topology, linear feasibility gives
+a chordal completion whose cliques have true diameter at most the
+weighted depth plus four times the error. A dynamic program selects
+a determining family of $n-3$ quartet subproblems with a sharper
+diameter bound of the weighted depth plus twice the error.
+A search over chordal completions selects size- and diameter-limited
+subproblems before tree inference. Filtered calls from these subproblems
+reproduce the global search up to the largest feasible threshold.
+\end{abstract}
+
+\section{Thresholds and prior work}
+Warnow asks how to choose the threshold of a
+distance-based disk-covering decomposition
+\cite[\S1.5.3, pp.~1-13--1-14]{warnow}.
+For a dissimilarity \(d\) on taxa \(X\),
+\(\TG(d,q)\) has edge \(xy\) if and only if
+\(d_{xy}\le q\). The method completes it to
+a chordal graph and estimates the subtrees on
+its maximal cliques. Connectivity alone
+gives no guarantee that those subtrees
+determine the full topology. Large cutoffs
+increase the subproblem sizes and diameters.
+We study the diameter needed for determination by maximal cliques.
+We also ask how few leaves per subproblem suffice if one can
+select specific subsets after the topology has been estimated.
+
+The dyadic closure algorithm of Erd\H{o}s,
+Steel, Sz\'ekely, and Warnow (ESSW)
+searches for a successful width
+\cite[Claim 4, Theorems 6--7]{essw1}.
+For a binary tree \(T\) with positive edge
+lengths and additive distance \(D\), let
+\(d_e\) be the minimum diameter of a quartet
+picking one leaf in each of the four branches
+at the ends of an internal edge \(e\).
+Set \(D_* = \max_e d_e\), the weighted depth
+\cite[\S8, Corollary 1]{essw2}.
+ESSW show that representative quartets
+chosen by minimum branch distance, with a global
+tie order, determine \(T\) by dyadic closure.
+Warnow, Moret, and St.~John use correctness
+of representative quartets for triangulated
+cliques, and minimize the largest observed
+length among added edges
+\cite[MaxClique and Lemmas 6.2, 6.5]{absolute}.
+We use these results to give a smallest-cutoff
+guarantee and a polynomial-time completion
+within the recovered topology, with an
+explicit error bound on clique diameter.
+
+\section{Exact cutoff}
+Assume that \(|X|=n\ge4\).
+Assume strictly positive lengths, symmetric distances, and
+quartets of distinct leaves. Identification means uniqueness of
+the unrooted binary topology, without edge lengths. The diameter
+or width of a quartet in any dissimilarity is its largest pair value.
+At $q\ge0$, width at most $q$ is equivalent to containment in a
+maximal clique of $\TG(D,q)$.
+
+\paragraph{Cut representation.}
+Deleting each tree edge $i$ assigns every leaf $x$ a side bit $s_i(x)$.
+The distance $D_{xy}$ sums the weights of the cuts separating $x,y$.
+An edge displaying $ab|ce$ on a quartet contributes zero to
+$D_{ab}+D_{ce}$ and twice its weight to each competing pairing sum.
+An edge splitting off at most one of the four leaves contributes
+equally to all sums. Distinct tree cuts are compatible, since no two
+can separate the same quartet into different pairs. Thus the minimum
+pairing sum is unique on any quartet in a binary tree. Its margin is
+twice the length of the internal quartet path. For arbitrary labels,
+including repetitions, the four-point inequality is
+\[
+ D_{ab}+D_{ce}\le\max(D_{ac}+D_{be},D_{ae}+D_{bc}).
+\]
+Indeed, of the two pairings on the right, at least one receives
+no two-against-two separation into exactly its own pairs, and its
+sum is then at least the left-hand side.
+
+For any threshold, the graph of a symmetric four-point distance
+has a simplicial vertex in every nonempty induced subgraph.
+Fix a reference leaf $z$ and choose a farthest vertex $x$ from $z$
+in that subgraph. If $a,b$ are neighbors of $x$, then
+\[
+ D_{zx}+D_{ab}\le \max(D_{za}+D_{xb}, D_{zb}+D_{xa})
+                  \le D_{zx}+q .
+\]
+Consequently $a,b$ are adjacent when distinct. Repeating gives
+an elimination order and proves chordality, since the earliest
+eliminated vertex of an induced cycle of length at least four would
+have nonadjacent cycle neighbors. For a geometric tree one can
+also use the intersection representation by closed balls of radius
+$q/2$ and the subtree characterization of Gavril~\cite{gavril}.
+
+\paragraph{Closure and certificates.}
+Write $ab|ce$ for a resolved quartet with paired leaves $a,b$ and $c,e$.
+Use the ESSW dyadic rules, including permutation within either pair
+and interchange of the pairs. For five distinct leaves the inference
+rules are
+\[
+\begin{aligned}
+ ab|cd,\ ac|de &\ \Longrightarrow\ ab|ce,\ ab|de,\ bc|de,\\
+ ab|cd,\ ab|ce &\ \Longrightarrow\ ab|de .
+\end{aligned}
+\]
+These rules preserve the displayed splits of any supporting symmetric
+four-point matrix. For example, write $p_{ij}=D_{ai}+D_{aj}-D_{ij}$.
+Then $p_{ik}\ge\min(p_{ij},p_{jk})$, with equality if the two values
+differ. For the first rule
+$p_{bc}=p_{bd}<p_{cd}=p_{ce}<p_{de}$, giving $p_{be}=p_{bc}$.
+Substitution gives the displayed conclusions. For the second rule,
+$p_{bc}=p_{bd}=p_{be}<\min(p_{cd},p_{ce})\le p_{de}$.
+
+A \emph{cherry certificate} starts on three leaves. At a step, add a
+fresh leaf $x$ using a displayed split $xy|ab$ on $x$ and three old
+leaves. For every other old leaf $z$, require the old restriction
+to display $ya|bz$ or $yb|az$. This says that $a,b$ are in opposite
+branches at the neighbor of $y$ in the old restriction. The certificate
+consists of the chosen splits, one per step.
+
+The closure of a cherry certificate contains all displayed quartets.
+Indeed, suppose the old set has complete closure. From the new split
+and the old split involving $z$, the first rule gives $xy|az$ and
+$xy|bz$. The second rule gives $xy|uv$ for any two distinct old
+leaves $u,v$ different from $y$. For any other old triple $u,v,w$,
+rename its members so the old split is $yu|vw$. Together with
+$xy|uv$ the first rule gives $xu|vw$. This proves completeness
+by induction. Soundness then identifies the entire displayed system.
+The quartet system determines the topology, for example by finding
+a cherry as a pair grouped together against every other pair, deleting
+one member and recursing. A noncherry pair fails the test by selecting
+leaves from the side branches at the two ends of the internal part of
+its path.
+
+\paragraph{Coherent representatives.}
+For each directed edge $u\to v$, choose a representative leaf on
+the $v$ side. If $v$ is a leaf it is the representative. Otherwise
+the choice must equal the representative of one of the two outgoing
+edges from $v$ different from $v\to u$. Call such a system coherent.
+For each internal edge, take the quartet using the four other directed
+edges out of its endpoints. Adjacent internal edges give quartets
+sharing three leaves, as in linked systems~\cite{linked}.
+
+Every coherent choice gives a cherry certificate. In a cherry $x,y$,
+choose the names so $y$ represents the pair to the adjoining
+internal vertex. Coherence prevents $x$ from being
+chosen from farther away. Delete $x$ and suppress its former neighbor.
+The surviving representatives are coherent, with $y$ representing
+the shortened branch. The removed split $xy|ab$ uses representatives
+in opposite branches incident with the new neighbor of $y$. In the
+smaller tree every other leaf is in one of these two branches, giving
+the required condition on $z$. Reversing the deletions proves the claim.
+
+\begin{theorem}\label{thm:exact}
+The induced trees on all maximal cliques
+of \(\TG(D,q)\) determine the topology of \(T\)
+among binary trees on \(X\) if and only if
+\(q\ge D_*\). Therefore \(D_*\) is the smallest
+possible maximum true diameter of a family
+of taxon subsets whose induced trees
+determine this particular \(T\).
+\end{theorem}
+
+\begin{proof}
+For each internal edge \(e=uv\), choose a
+nearest leaf to its endpoint in each incident
+branch, using a fixed global order to break
+ties. The six pair distances in a witnessing
+quartet are sums of the corresponding two
+leaf-to-endpoint distances, with the length
+of \(e\) added for opposite sides. Taking the
+nearest leaf independently in the four
+branches minimizes each pair distance.
+Thus the representative quartet for \(e\)
+has diameter \(d_e\). If \(q\ge D_*\), all
+of these quartets are contained in maximal
+cliques. The nearest-leaf choices are coherent, since the common
+first edge adds the same length to both candidate branch distances
+and ties use the same leaf order. The certificate argument therefore
+gives complete closure and sufficiency, in agreement with the
+weighted representative result of ESSW~\cite[Claim 4]{essw1}.
+
+For necessity, at \(q<D_*\) take an edge
+\(e\) whose witness diameter exceeds \(q\).
+Color the four branches at its endpoints $0,1,2,3$, with central
+split $01|23$. A nearest-neighbor interchange (NNI) replaces this
+cut by $02|13$ and leaves every other cut unchanged. Those cuts
+respect the interchange because each has a side contained in one
+branch. If a quartet misses a branch and the old central cut gives
+a pair split on it, one of the pairs lies within a single branch.
+That branch cut still displays the split. A quartet meeting every
+branch changes topology. Thus the NNI topology agrees on all quartets
+with diameter at most \(q\). Each maximal-clique
+restriction follows from its quartets when its
+size is at least four, and smaller restrictions
+have a unique topology. This proves failure
+of determination. The same NNI argument
+applies to any family of subsets with
+diameter at most \(q\).
+\end{proof}
+
+For a strict quartet \(ab|cd\), give
+\(a,c\) pendant length one, \(b,d\) pendant
+length \(L\ge2\), and the internal edge
+length one. The graph becomes connected at
+\(L+1\), through edges \(ab,ac,cd\),
+but the cutoff for full topology is
+\(D_*=2L+1\).
+Conversely a clock tree can force a full-size
+clique. Give the central edge of a binary
+tree a midpoint equidistant from all leaves,
+with two or more leaves on each side.
+All across-side distances are the full
+diameter, so a quartet witnessing that
+central edge forces the cutoff to be
+the full diameter. These examples separate
+a topology guarantee from a universal
+reduction in subproblem size.
+
+\section{The first complete cutoff with noisy distances}
+
+Let \(d\) be a nonnegative symmetric
+observed dissimilarity on \(X\).
+For \(q\) ranging over its finite observed
+pair distances, form \(Q(q)\) by applying
+the four-point rule to every quartet with
+all six observed distances at most \(q\).
+Include every minimizing pairing, including in a two-way tie. Use the ESSW dyadic
+closure on \(Q(q)\). The closure is
+complete if it gives at least one split
+on every quartet, and conflicting if
+it gives two different splits on one.
+These properties, and their disjunction,
+are monotone in \(q\).
+The ESSW algorithm detects conflict and,
+in the complete conflict-free case,
+constructs the unique binary tree
+\cite[Lemma 3, Theorems 5 and 6]{essw1}.
+Binary search for the first width at
+which either property holds. Return failure
+if that level is conflicting or absent.
+Otherwise denote the width by \(q_*\)
+and the output tree by \(\widehat T\).
+The search takes \(O(\log n)\) closure calls.
+
+\begin{theorem}\label{thm:noisy}
+Suppose \(\delta\ge0\) is strictly less than
+half the shortest internal edge length of
+\(T\), and
+\[
+ |d_{xy}-D_{xy}|\le\delta
+ \quad\text{whenever}\quad
+ \min(d_{xy},D_{xy})\le D_*+\delta .
+ \tag{1}
+\]
+Then the procedure returns \(\widehat T=T\)
+and
+\[
+                    D_*-\delta \le q_*\le D_*+\delta .
+                    \tag{2}
+\]
+Neither \(\delta\) nor \(D_*\) is an input.
+The error constants in (2) are sharp.
+\end{theorem}
+
+\begin{proof}
+Let \(q_0\) be the largest observed pair
+distance among the representative quartets.
+Their true pair distances are at most
+\(D_*\), so \(q_0\le D_*+\delta\), and
+\(q_0\) is one of the candidate widths.
+Every quartet admitted at any width
+\(q\le q_0\) has all six distance errors
+at most \(\delta\). For a displayed
+quartet the two larger true pairing sums
+exceed the smaller one by twice the length
+of its internal path.
+This path contains at least one
+internal tree edge. Perturbing each
+pair distance by at most \(\delta\)
+can change a difference between
+pairing sums by at most \(4\delta\).
+So each admitted quartet has its
+true unique minimizer. At \(q_0\)
+the closure is complete because it
+contains all representative quartets.
+At earlier widths it cannot conflict.
+Thus the first returned tree is \(T\).
+
+If \(q<D_*-\delta\), all quartets
+admitted at \(q\) have true diameter
+less than \(D_*\). The NNI construction
+in Theorem~\ref{thm:exact} gives a
+second compatible binary tree, which
+rules out complete closure by soundness.
+
+Equivalently, incompleteness follows by a color invariant at this
+edge. If a displayed split spans fewer than four colors and three
+labels have distinct colors, the fourth has the color of its partner.
+The reason is that the two leaves of a repeated color are grouped
+by that branch cut. If any conclusion of a dyadic rule had four
+colors, both premises would have three distinct colors among their
+shared and surviving labels. For the first rule with conclusion
+$ab|ce$, for instance, the first premise forces $d$ to have the color
+of $c$, and the second forces it to have the color of $e$. For $ab|de$ the missing label $c$ would have to match both
+$d$ and $a$. For $bc|de$ the missing label $a$ would have to match
+both $b$ and $c$. For the second rule the missing label $c$ would
+have to match both $d$ and $e$. All cases contradict the proposed
+four colors. Thus the closure cannot recover a quartet across this edge.
+
+For sharpness, add \(\delta\) to
+all off-diagonal distances, or subtract it
+with all original pendant lengths greater
+than \(\delta/2\).
+These shifts preserve all four-point
+comparisons and shift every quartet
+width by exactly \(\delta\) or
+\(-\delta\), respectively.
+The exact proof and the ESSW closure
+guarantee then give equality at
+the relevant endpoint of (2).
+\end{proof}
+
+\section{A chordal completion at a certified distance scale}
+
+Use the returned topology \(\widehat T\).
+For each trial observed distance \(t\ge q_*\)
+consider edge lengths \(u_e\) on \(\widehat T\)
+and one real variable \(r\), with constraints
+\[
+\begin{aligned}
+  u_e&\ge 1 &&\text{for each edge }e,\\
+  D_u(x,y)&\le r &&\text{if }x\ne y,\ d_{xy}\le q_*,\\
+  D_u(x,y)&\ge r+1 &&\text{if }x\ne y,\ d_{xy}>t,
+\end{aligned}
+\tag{3}
+\]
+where \(D_u(x,y)\) sums the lengths on
+the path in \(\widehat T\).
+These linear constraints encode strict positivity and strict
+separation. Given any strictly feasible lengths and separating level,
+divide all of them by the minimum of one, the positive lengths and
+the positive differences $D_u(x,y)-r$ for excluded pairs.
+Feasibility is monotone in \(t\).
+Choose the smallest feasible \(t_*\)
+by binary search and take
+\(H=\TG(D_u,r)\) for any feasible solution.
+This graph is chordal with
+\[
+            \TG(d,q_*)\subseteq H\subseteq \TG(d,t_*).
+            \tag{4}
+\]
+In particular, the cutoff is the minimum
+bottleneck over all threshold graphs on
+positive metrics on \(\widehat T\) completing
+\(\TG(d,q_*)\). For rational data the search
+and solution of (3) take polynomial time.
+Using \(t\) as a width for all edges of
+\(H\) gives the same minimizer as bounding
+only the fill edges, with a lower floor
+of \(q_*\).
+
+\begin{theorem}\label{thm:completion}
+With the assumptions of Theorem~\ref{thm:noisy}
+but the radius in (1) enlarged to
+\(D_*+3\delta\), the chosen completion has
+\(t_*\le q_*+2\delta\).
+Every clique of \(H\) has true
+diameter at most \(D_*+4\delta\), and its
+size is at most the clique number of
+\(\TG(D,D_*+4\delta)\).
+True induced trees on the maximal cliques
+of \(H\) still determine \(T\).
+\end{theorem}
+
+\begin{proof}
+At the oracle radius \(q_*+\delta\) the true
+graph contains \(\TG(d,q_*)\).
+If \(D_{xy}\le q_*+\delta\), then
+\(d_{xy}\le q_*+2\delta\) by (1).
+So the true metric realizes a completion
+with all edges of observed width at most
+\(q_*+2\delta\).
+The width may be replaced by the largest
+observed pair value within this completion.
+Strict gaps at the finitely many excluded
+pairs and positive true edges can be
+scaled to satisfy (3). Consequently
+the minimizing width \(t_*\) is at most
+\(q_*+2\delta\). Any edge of \(H\) has
+observed distance at most this value,
+which is at most \(D_*+3\delta\).
+Applying (1) once more bounds its true
+distance by \(D_*+4\delta\).
+The clique-number assertion follows by
+edge containment. Finally, every quartet
+at the successful width is contained in a
+maximal clique of \(H\) by (4), and those
+quartets determine \(T\).
+\end{proof}
+
+The observed fill-width bound is sharp,
+even among all chordal completions.
+Take internal edges $vu$, $vw$, $wz$
+of lengths 9, 6, 7, respectively.
+Attach leaf $0$ of length 8 at $v$,
+leaves $1,3$ of length 5 at $u$,
+leaf $5$ of length 9 at $w$, and
+leaves $2,4$ of length 9 at $z$.
+Use the following observed distances,
+with error at most one per pair.
+\[
+\begin{array}{c|rrrrr}
+d & 1 & 2 & 3 & 4 & 5\\ \hline
+0 & 21 & 30 & 22 & 29 & 24\\
+1 &    & 37 & 11 & 35 & 29\\
+2 &    &    & 35 & 17 & 24\\
+3 &    &    &    & 37 & 28\\
+4 &    &    &    &    & 26
+\end{array}
+\]
+The exact weighted depth is 36.
+Choose a global tie order with $1$
+before $3$ and $4$ before $2$.
+The three representatives then have
+taxon sets $\{0,1,3,5\}$, $\{0,1,4,5\}$,
+and $\{0,2,4,5\}$, all of observed
+diameter at most 35.
+The representative upper bound and the lower bound of
+Theorem~\ref{thm:noisy} give $q_*=35$.
+The four taxa $1,2,3,4$ induce a
+chordless cycle at that cutoff. The missing chords $12$ and
+$34$ both have observed distance 37.
+Every chordal completion adds one
+of them, so $t_*=q_*+2$.
+The associated true distance of
+either required chord is 36.
+
+The clique bound pays an additive slack
+in diameter. It gives the exact oracle
+clique number as an upper bound when
+no true pair distance lies in
+\((D_*,D_*+4\delta]\).
+
+\section{Sparse determining subproblems}
+
+After recovery of the topology, we can ask for small subproblems
+even when the clique bound is large. A cherry certificate has $n-3$
+quartets. Let $c_*$ be the minimum possible largest observed width
+among all cherry certificates on the recovered topology.
+Let $h_*$ minimize the same quantity over coherent representatives.
+Both minima use the recovered topology and $d$ alone.
+
+\begin{theorem}\label{thm:sparse}
+Under the hypotheses of Theorem~\ref{thm:noisy},
+\[
+     D_*-\delta\le q_*\le c_*\le h_*\le D_*+\delta.
+     \tag{5}
+\]
+The coherent optimum is computable in polynomial time. A minimizing
+family for either sparse criterion determines the topology by dyadic
+closure and every member has true diameter at most $D_*+2\delta$.
+\end{theorem}
+\begin{proof}
+The nearest-leaf system in the true metric is a coherent candidate of
+observed width at most $D_*+\delta$. This proves the upper bound on
+$h_*$ without requiring the method to know the true lengths.
+The certificate property gives $c_*\le h_*$. At width $c_*$ every
+observed pair in a call is at most $D_*+\delta$, so every call
+is correct by the margin argument of
+Theorem~\ref{thm:noisy}, and the input includes a cherry certificate.
+The closure is therefore complete. Since $c_*$ is the width of an
+observed pair, the first successful width satisfies $q_*\le c_*$.
+Every selected pair lies within the short-distance guarantee, giving
+true distance at most $D_*+2\delta$.
+
+For the coherent optimization root the tree of internal vertices
+at any vertex. A state at an internal vertex $u$ is a triple of leaves,
+one from each incident branch. For an adjacent internal vertex $v$,
+states at $u$ and $v$ are compatible when the choice from $u$ toward
+$v$ equals one of the two choices at $v$ away from $u$, and conversely.
+For compatible states $s,t$ let $W_{uv}(s,t)$ be the observed width
+of the quartet from the two outward choices at each endpoint.
+If $F_u(s)$ is the optimum bottleneck in the rooted descendant
+subtree of $u$ at state $s$, then
+\[
+ F_u(s)=\max_{v\ \text{child of }u}
+      \min_{t\ \text{compatible with }s}
+            \max\{W_{uv}(s,t),F_v(t)\}.
+\]
+Take the empty maximum as zero and an infeasible minimum as
+$+\infty$. For fixed $s$, the choices below distinct children are
+independent, proving the recursion by induction. Minimize at the
+root and follow minimizing states downward. There are at most $n^3$
+states at each internal vertex. Comparing all neighboring state pairs
+takes $O(n^7)$ operations and the value and choice tables occupy
+$O(n^4)$ space.
+
+For $c_*$ one can instead tabulate the best bottleneck on each leaf
+subset. Start with zero for triples. For every admissible last step
+$xy|ab$ on a set $S$, minimize the maximum of the quartet width and
+the stored value on $S\setminus\{x\}$. Check the conditions on all
+remaining $z$ using the recovered topology. This takes
+$O(2^n n^5)$ operations and gives the exact unrestricted certificate
+value by the recursive definition.
+\end{proof}
+
+\paragraph{The sparse diameter bound is attained.}
+Take the five-leaf tree with cherries $01,34$ and central leaf $2$.
+Give the internal edges length three and the pendants, in label
+order, lengths $1,3,1,1,3$. Its weighted depth is ten. Replace each
+distance of ten or twelve by eleven, with $\delta=1$. Each witness
+for the edge at cherry $01$ includes leaf $1$ and some leaf in
+$\{3,4\}$, so costs at least eleven. All pairs have observed distance
+at most eleven. Choosing leaf $4$ for that branch gives an optimum
+with a pair at true distance twelve. Thus one can attain equality if ties among minimizing families are
+broken arbitrarily.
+
+\paragraph{Coherence can affect the optimum.}
+Take a central vertex adjacent to the parents of cherries $01,23,45$,
+with all three internal edges of length five and pendant lengths
+$7,7,7,5,3,6$ in label order. The weighted depth is $24$.
+Use the true distances except for
+$d_{02}=25$, $d_{12}=23$, $d_{15}=24$. The error is at most one.
+The ordered splits
+\[
+          01|34,\qquad 45|03,\qquad 23|14
+\]
+give a cherry certificate of width $23$, starting on leaves $1,3,4$
+and inserting $0,5,2$. Hence $q_*=c_*=23$. At this width the
+witness for the edge at cherry $23$ must use $1$ from branch $01$
+to avoid pair $02$. The witness at cherry $45$ must use $0$ to
+avoid $15$. Coherence requires a single choice at the center.
+Choosing central representatives $1,3,4$ attains width $24$, so
+$h_*=24$.
+
+\section{Choosing subproblems before reconstructing a tree}
+
+A size limit can be enforced without a guide topology. Fix a maximum
+number $b$ of taxa per subproblem and a maximum observed diameter $t$.
+Call an observed threshold $q$ \emph{affordable} if $\TG(d,q)$ has
+a chordal supergraph $H$ whose cliques obey both limits. A redundant
+diameter limit can be set to the largest observation. Take the
+largest affordable observed value $Q$ and retain a witnessing $H$.
+If no value is affordable, report infeasibility. Affordability is
+downward closed, since a supergraph remains available at smaller
+thresholds.
+
+For a trial $w\le Q$, let each maximal clique report the four-point
+calls on its quartets of observed width at most $w$, including all
+minimizers. Pool by set union and use dyadic closure on the union.
+The filtering matters. A long fill edge need not be accurate.
+Stop at the first complete or conflicting width as in
+Theorem~\ref{thm:noisy}. When neither occurs, report that the
+budget does not permit a complete search result.
+
+\begin{theorem}\label{thm:budget}
+At every trial the pooled input equals $Q(w)$, the input on the
+full taxon set. This identity holds for arbitrary dissimilarities.
+It also holds when the subproblems are obtained by recursively
+splitting along clique separators of $H$.
+
+Under the hypotheses of Theorem~\ref{thm:noisy}, the capped procedure
+returns the true topology if and only if $q_*$ is affordable. If
+$q_*$ is unaffordable, no affordable observed width gives complete
+closure of the filtered calls.
+With the wider error guarantee of Theorem~\ref{thm:completion},
+sufficient limits are
+\[
+ b\ \ge\ \omega\bigl(\TG(D,q_*+\delta)\bigr),\qquad
+ t\ \ge\ q_*+2\delta ,
+\]
+where $\omega$ denotes the clique number. At zero error the necessary
+and sufficient limits for the maximal-clique procedure are
+$b\ge\omega(\TG(D,D_*))$ and $t\ge D_*$.
+\end{theorem}
+
+\begin{proof}
+Every admitted quartet spans a clique of $\TG(d,w)$ and hence
+of $H$. Some maximal clique contains it. In a separator split, each
+part consists of the separator together with a union of components
+of its complement. No edge joins the exclusive sides. A clique
+therefore lies in one of the parts, so induction gives coverage
+down to the terminal parts. Conversely every reported call meets
+the original width test. The same argument applies when several
+successive binary splits separate the components individually.
+The size and diameter limits apply to the maximal cliques. A
+separator part that combines several cliques must be checked
+separately against the limits.
+
+By Theorem~\ref{thm:noisy}, full closure first succeeds at $q_*$
+without a conflict. Thus the pooled search succeeds exactly when
+$Q\ge q_*$. A complete affordable trial would also be a complete
+trial on the full set and hence would have width at least $q_*$.
+For sufficiency of the displayed limits, use the chordal supergraph
+$\TG(D,q_*+\delta)$ from the proof of
+Theorem~\ref{thm:completion}. At zero error, $q_*=D_*$, the
+threshold graph itself is chordal, and every completion contains
+all its cliques. A pair realizes the threshold because it is the
+width of a witnessing quartet. This proves necessity as well.
+\end{proof}
+
+In the induced cycle example of Section~4, $Q=q_*=35$ at
+$b=5,t=37$. Adding either missing chord gives a complete graph
+minus one edge, with largest clique of size five. The only larger
+observed threshold is 37, with a clique of size six. No completion
+at 35 fits $b=4$ or $t=36$.
+
+\paragraph{Exact feasibility algorithm.}
+For one trial $q$, start from $G=\TG(d,q)$. Elimination connects
+all current neighbors of the eliminated vertex and removes it.
+For a set $A$ already eliminated and $x\notin A$, let $B_A(x)$
+consist of $x$ and the other remaining vertices joined to $x$
+by a path in $G$ whose internal vertices lie in $A$.
+This is precisely the bag consisting of $x$ and its current neighbors,
+independently of elimination order. The statement holds at the
+empty set. When eliminating $v$, a path through $v$ splits at $v$
+into two paths with earlier internal vertices. Conversely two such
+paths concatenate to a walk from which repetitions can be removed.
+
+Start at $\varnothing$ and allow
+$A\to A\cup\{x\}$ if $|B_A(x)|\le b$ and every pair in the bag
+has observed distance at most $t$. Reaching $X$ gives an elimination
+order. The original and fill edges together form a chordal graph,
+since each vertex has a clique of later neighbors. Every clique
+lies in the bag of its earliest vertex, so both limits hold.
+Conversely a feasible chordal completion admits a perfect elimination
+order. Eliminating in that order in $G$ adds only edges of the
+completion, by induction. Each bag is therefore permitted.
+The search decides affordability among all chordal completions.
+A graph traversal for each choice of $A,x$ gives
+$O(2^n n^3)$ time per trial and storage for $O(2^n)$ predecessor
+indices in addition to the graph. Binary search needs
+$O(\log n)$ trials. This cost concerns feasibility alone.
+
+The limits constrain the local calls. Global closure can still
+require quartets on the full label set. The equivalence concerns
+filtered four-point calls. Unfiltered subtrees containing fill edges
+may supply additional information.
+
+\paragraph{Scope.}
+The size-constrained procedure uses local four-point calls and
+global dyadic closure. It leaves open the accuracy of other base
+methods, optimal separator sizes and end-to-end running-time gains.
+
+The Lean model uses rational distances and weighted edge cuts.
+It takes the incident branch partition and the existence of a cherry
+certificate at true width $D_*$ as structural hypotheses. The
+nearest-leaf construction and its reduction to cherry steps above
+supply that certificate for a positive binary tree. Lean proves the
+cut comparison, NNI exchange, dyadic soundness and certificate
+completeness, exact threshold equivalence, first-success and sparse
+certificate bounds, and clique guarantees for minimizers of (3).
+It also proves coverage under separator splits, the capped search
+criterion and the sufficient limits from the true metric.
+The coherent subclass, the search recurrences, complexity estimates
+and example computations are manuscript arguments.
+
+\begin{thebibliography}{9}
+\bibitem{warnow}
+T. Warnow.
+Large-scale phylogenetic analysis.
+In S. Aluru (ed.), \emph{Handbook of Computational
+Molecular Biology}, CRC Press, 2005.
+\href{https://tandy.cs.illinois.edu/dcm-chapter.pdf\#page=13}{Author PDF}.
+
+\bibitem{essw1}
+P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely,
+and T. J. Warnow.
+A few logs suffice to build (almost) all trees (I).
+\emph{Random Structures \& Algorithms}
+14(2), 153--184 (1999).
+\href{https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf}{Author PDF}.
+
+\bibitem{essw2}
+P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely,
+and T. J. Warnow.
+A few logs suffice to build (almost) all trees (II).
+\emph{Theoretical Computer Science}
+221, 77--118 (1999).
+\href{https://doi.org/10.1016/S0304-3975(99)00028-6}{DOI}.
+
+\bibitem{absolute}
+T. Warnow, B. M. E. Moret, and K. St.~John.
+Absolute convergence: true trees from short sequences.
+\emph{Proceedings of SODA 2001}, 186--195.
+\href{https://stjohn.github.io/research/soda01-theory.pdf}{Author PDF}.
+
+\bibitem{gavril}
+F. Gavril.
+The intersection graphs of subtrees in trees
+are exactly the chordal graphs.
+\emph{Journal of Combinatorial Theory, Series B}
+16(1), 47--56 (1974).
+\href{https://doi.org/10.1016/0095-8956(74)90094-X}{DOI}.
+
+\bibitem{linked}
+E. Moan and J. Rusinko.
+Combinatorics of linked systems of quartet trees.
+\href{https://arxiv.org/abs/1405.2464}{Preprint}, Theorem 3.1.
+\end{thebibliography}
+\end{document}

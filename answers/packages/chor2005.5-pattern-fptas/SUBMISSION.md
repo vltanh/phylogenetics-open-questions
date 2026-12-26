@@ -1,8 +1,6 @@
 # Prepared Palomar submission
 
-The pinned build passed. Lean, NanoDa and verified con-ron accepted all 15 targets locally.
-
-The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`: `docs/paper.tex` and `docs/paper.pdf`, an independent Lean project in `lean/`, a modular proof library, and Palomar Challenge/Solution modules with metadata and Comparator configuration.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Files to select
 
@@ -21,7 +19,7 @@ The archive extracts into `chor2005.5-pattern-fptas/`, which includes its own Ap
 
 ## Target design
 
-Both independent modules import only Mathlib. Identical copied definitions cover the actual tree, branch parameters, likelihood, grid, bins, trimming, finite dynamic program, integer score, and winner. Solution contains all proof-library definitions and proofs in namespace `PatternFPTASChallenge`. Challenge contains the same definitions and the 15 target statements with deliberate proof holes. Neither independent module imports the other or the proof library.
+The Challenge and Solution independently import Mathlib. They use identical definitions for the finite model, pruning tables and integer score.
 
 `python3 lean/scripts/sync_palomar.py --check` verifies generation without invoking Lean. `python3 checks/audit_sources.py` checks the source-level admission and statement boundary. Both commands check source files.
 

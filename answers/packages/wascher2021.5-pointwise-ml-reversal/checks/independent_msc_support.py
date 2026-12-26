@@ -103,7 +103,7 @@ def run():
         "multilocus_maximum_absolute_error": max(powers),
         "tolerance": 1e-12,
         "status": "passed",
-        "scope": "numerical check of exact support-mass formula, not Lean compilation",
+        "scope": "numerical check of the exact support-mass formula",
     }
 
 

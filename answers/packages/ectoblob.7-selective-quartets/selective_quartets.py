@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from fractions import Fraction
+from itertools import product
 from math import comb, erf, erfc, exp, expm1, inf, log, pi, sqrt
 from pathlib import Path
 import json
@@ -56,6 +57,85 @@ def exact_multinomial(counts, major, conditional=False):
     order = Fraction(order_tail, fair_total)
     return {"guide_split": major, "star": Fraction(fair_tail, fair_total),
             "equal_minors": minor, "order": order, "t1": min(1, 2 * min(minor, order))}
+
+
+def component_tail(observed, groups, retained, statistic, *, star):
+    """Exact maximum over compatible products for a finite record alphabet.
+
+    The groups partition possible full-locus records by the three target
+    splits, with the claimed major first. Supply the entire design alphabet
+    and a deterministic selection event. Enumeration is exponential.
+    """
+    observed = tuple(observed)
+    groups = tuple(tuple(group) for group in groups)
+    alphabet = set().union(*groups)
+    if len(groups) != 3 or len(alphabet) != sum(map(len, groups)):
+        raise ValueError("Supply disjoint groups for major, minor and minor")
+    if not set(observed) <= alphabet or not retained(observed):
+        raise ValueError("The observation must belong to the retained sample space")
+    rows = list(product(*groups))
+    if not star:
+        rows.extend((x,) for x in groups[0])
+    options = {x: [r for r in rows if x in r] for x in set(observed)}
+    cutoff = statistic(observed)
+    largest = Fraction(0)
+    for component in product(*(options[x] for x in observed)):
+        tail = mass = 0
+        for word in product(*component):
+            if retained(word):
+                mass += 1
+                tail += statistic(word) >= cutoff
+        largest = max(largest, Fraction(tail, mass))
+        if largest == 1:
+            break
+    return largest
+
+
+def split_stat(counts, star):
+    """Dispersion for the star and a joint contrast for T1, with major first."""
+    x, y, z = counts
+    return x*x + y*y + z*z if star else max(abs(y-z), y+z-2*x)
+
+
+def likelihood_ratio(counts, star):
+    """Unrestricted likelihood divided by its star or ordered-null maximum."""
+    x, y, z = counts
+    n = x+y+z
+    if star or 3*x <= n:
+        return Fraction(3**n * x**x * y**y * z**z, n**n)
+    return Fraction(2**(y+z) * y**y * z**z, (y+z)**(y+z))
+
+
+def replacement_tail(counts, radius, *, star, likelihood=False):
+    """Conservative selective tail for a certified number of replacements."""
+    if (len(counts) != 3 or any(type(k) is not int or k < 0 for k in counts)
+            or type(radius) is not int or radius < 0):
+        raise ValueError("Use nonnegative integer counts and radius")
+    n = sum(counts)
+    score = likelihood_ratio if likelihood else split_stat
+    cutoff = score(counts, star)
+    largest = Fraction(0)
+    for fixed in range(1 if star else counts[0] + 1):
+        free = n - fixed
+        denominator = sum(comb(free, j) * 2**j for j in range(min(radius, free) + 1))
+        numerator = sum(w for (x, y, z), w in categorical_counts(free)
+                        if score((x+fixed, y, z), star) >= cutoff)
+        largest = max(largest, Fraction(numerator, denominator))
+        if largest >= 1:
+            return Fraction(1)
+    return largest
+
+
+def guide_radius(guides, totals, g, usable):
+    """Strict score margins against distinct guide patterns, with fixed tie priority."""
+    if g != winner(totals):
+        raise ValueError("The given guide does not win")
+    radius = usable
+    for j, other in enumerate(guides):
+        distance = sum(a != b for a, b in zip(guides[g]["splits"], other["splits"]))
+        if distance:
+            radius = min(radius, max(0, (totals[g] - totals[j] - 1) // (2 * distance)))
+    return radius
 
 
 def observed_data(case):
@@ -129,6 +209,8 @@ def normal_interval_log_mass(lower, upper):
 
 def conditional_normal(observed, bounds, two_sided):
     lower, upper = bounds
+    if lower == upper:
+        raise ArithmeticError("The normal selection interval has zero length")
     log_left = normal_interval_log_mass(lower, observed)
     log_right = normal_interval_log_mass(observed, upper)
     scale = max(log_left, log_right)
@@ -198,7 +280,7 @@ def radial_pivot(rows, scores, guide):
     return conditional_chi2(radius, bounds), bounds
 
 
-def analyze(case):
+def analyze(case, *, replacement=False):
     rows = observed_data(case)
     guides = case["guides"]
     totals = [sum(count * scores[i] for count, scores, _ in rows) for i in range(len(guides))]
@@ -227,11 +309,22 @@ def analyze(case):
     family_size = 4 * len(guides[g]["splits"])
     simultaneous = {"star": min(1, family_size * raw["star_marginal_bound"]),
                     "t1": min(1, family_size * raw["t1"])}
-    return {"guide": guides[g]["name"], "quartet_counts": counts,
+    result = {"guide": guides[g]["name"], "quartet_counts": counts,
             "gaussian_selective": selective, "gaussian_ranges": intervals,
             "gaussian_failures": failures,
             "unconditional_finite": {key: str(value) for key, value in raw.items()},
             "simultaneous_finite": {key: str(value) for key, value in simultaneous.items()}}
+    if replacement:
+        radius = guide_radius(guides, totals, g, sum(counts))
+        ordered = counts[major], counts[j], counts[k]
+        result["replacement_selective"] = {
+            "radius": radius,
+            "star": str(replacement_tail(ordered, radius, star=True)),
+            "t1": str(replacement_tail(ordered, radius, star=False)),
+            "star_lr": str(replacement_tail(ordered, radius, star=True, likelihood=True)),
+            "t1_lr": str(replacement_tail(ordered, radius, star=False, likelihood=True)),
+        }
+    return result
 
 
 def binomial_tails(n, observed, success, failure):
@@ -266,13 +359,15 @@ def printable_bounds(bounds):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("case", type=Path)
+    parser.add_argument("--replacement", action="store_true",
+                        help="compute the finite replacement bound for a guide table")
     args = parser.parse_args()
     try:
         data = json.loads(args.case.read_text())
         if "counts" in data:
             result = {str(key): str(value) for key, value in exact_single_quartet(data["counts"], True).items()}
         else:
-            result = analyze(data)
+            result = analyze(data, replacement=args.replacement)
     except (OSError, ValueError, KeyError, ArithmeticError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))

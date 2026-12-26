@@ -55,10 +55,13 @@ theorem edge_endpoints (a b : α) (xs : List (α × α))
     rcases h with ⟨hx, hp, ht⟩
     simp only [edgeSet, Finset.mem_insert, Prod.mk.injEq] at he
     rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | he
-    · simp [hp]
-    · simp [hp]
+    · rw [support_cons]
+      exact ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem hp⟩
+    · rw [support_cons]
+      exact ⟨Finset.mem_insert_of_mem hp, Finset.mem_insert_self _ _⟩
     · rcases ih ht he with ⟨hu, hv⟩
-      simp [hu, hv]
+      rw [support_cons]
+      exact ⟨Finset.mem_insert_of_mem hu, Finset.mem_insert_of_mem hv⟩
 
 /-- A peel event deletes a genuine degree-one vertex of the remaining skeleton. -/
 theorem peel_head_is_leaf (a b v p : α) (xs : List (α × α))

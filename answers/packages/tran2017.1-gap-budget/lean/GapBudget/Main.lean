@@ -6,7 +6,9 @@ theorem division_bounds (a d : ℕ) (hd : 0 < d) :
     (a / d) * d ≤ a ∧ a < (a / d + 1) * d := by
   have h := Nat.div_add_mod a d
   have hr := Nat.mod_lt a hd
-  constructor <;> nlinarith
+  rw [Nat.mul_comm d] at h
+  rw [Nat.add_mul, Nat.one_mul]
+  omega
 
 theorem quotient_unique (a q r d : ℕ) (hd : 0 < d)
     (h : a = q * d + r) (hr : r < d) : a / d = q := by
@@ -116,15 +118,17 @@ theorem source_morph_interval (m n p d : ℕ) (hp : p < d) :
   · have hm : 0 < n - m + 1 := by omega
     have hb : ((n - m + 1) * p) / d < n - m + 1 :=
       (Nat.div_lt_iff_lt_mul hd).2 (Nat.mul_lt_mul_of_pos_left hp hm)
-    simp only [sourceMorph, hup, if_true, min_eq_left (by omega : m ≤ n),
+    simp only [sourceMorph, hup, ite_true, min_eq_left (by omega : m ≤ n),
       max_eq_right (by omega : m ≤ n)]
+    generalize ((n - m + 1) * p) / d = q at hb ⊢
     omega
   · by_cases hdown : n < m
     · have hm : 0 < m - n + 1 := by omega
       have hb : ((m - n + 1) * p) / d < m - n + 1 :=
         (Nat.div_lt_iff_lt_mul hd).2 (Nat.mul_lt_mul_of_pos_left hp hm)
-      simp only [sourceMorph, hup, if_false, hdown, if_true,
+      simp only [sourceMorph, hup, ite_false, hdown, ite_true,
         min_eq_right (by omega : n ≤ m), max_eq_left (by omega : n ≤ m)]
+      generalize ((m - n + 1) * p) / d = q at hb ⊢
       omega
     · have he : m = n := by omega
       subst n
@@ -191,7 +195,7 @@ theorem quadratic_peak (m k q : ℕ) (hk : 2 ≤ k) (hm : k ≤ m)
 
 theorem source_cut_bound (a : List ℕ) (ha : PositiveRuns a)
     (hk : 0 < a.length) (p d : ℕ) (hp : p < d)
-    (hq : mergeCount a.length p d < a.length) :
+    :
     ((a.sum - (a.take (mergeCount a.length p d)).sum + 1) * p) / d ≤
       (mergeCount a.length p d * (a.sum - mergeCount a.length p d + 1)) / a.length := by
   let q := mergeCount a.length p d
@@ -216,7 +220,7 @@ theorem source_sharp_upper (a : List ℕ) (ha : PositiveRuns a)
   by_cases hq : mergeCount a.length p d = a.length
   · simp [sourceMerge, hq, sourceMorph, peakExcess]
   · have hql : mergeCount a.length p d < a.length := by omega
-    have hc := source_cut_bound a ha (by omega) p d hp hql
+    have hc := source_cut_bound a ha (by omega) p d hp
     have hpeak := quadratic_peak a.sum a.length (mergeCount a.length p d) hk hm hql
     have hdiv :
         (mergeCount a.length p d * (a.sum - mergeCount a.length p d + 1)) / a.length ≤
@@ -239,7 +243,7 @@ theorem extremal_shape (m k : ℕ) (hk : 1 ≤ k) (hm : k ≤ m) :
     · omega
   · simp only [extremalRuns, List.length_append, List.length_replicate,
       List.length_singleton, List.sum_append, List.sum_replicate, List.sum_cons,
-      List.sum_nil, Nat.mul_one, Nat.add_zero]
+      List.sum_nil, smul_eq_mul, Nat.mul_one, Nat.add_zero]
     omega
 
 theorem extremal_prefix (m k q : ℕ) (hq : q < k) :
@@ -316,7 +320,7 @@ theorem independent_draw_attainment (m k : ℕ) (hk : 2 ≤ k) (hm : k ≤ m) :
   have hnm : 1 < m := by omega
   have he : m - 1 + 1 = m := by omega
   simp only [sourceMergeIndependent, hq, List.sum_cons,
-    extremal_prefix m k 1 (by omega), sourceMorph, hnm, if_true, he]
+    extremal_prefix m k 1 (by omega), sourceMorph, hnm, ite_true, he]
   rw [divide_multiple m (m - 1) hd]
   omega
 -- END TARGET independent_draw_attainment
@@ -625,5 +629,179 @@ theorem generated_width_bound (initial : List ℕ) (cap : ℕ)
   | @blend w v p d hd hp hw hv ihw ihv =>
     exact le_trans (width_interval w v p d hd hp).2 (max_le ihw ihv)
 -- END TARGET generated_width_bound
+
+-- BEGIN TARGET row_choices_exact
+theorem row_choices_exact {α : Type*} (w : ℕ) (x : List α) (r : List (Option α)) :
+    r ∈ rowChoices w x ↔ ungap r = x ∧ r.length = w := by
+  induction w generalizing x r with
+  | zero =>
+    cases x <;> cases r <;> simp [rowChoices, ungap]
+  | succ w ih =>
+    cases x with
+    | nil =>
+      cases r with
+      | nil => simp [rowChoices]
+      | cons a r =>
+        have h := ih [] r
+        have e : rowChoices w ([] : List α) = [List.replicate w none] := by
+          cases w <;> rfl
+        rw [e, List.mem_singleton] at h
+        cases a <;> simp [rowChoices, List.replicate_succ, h, ungap] at *
+    | cons x xs =>
+      cases r with
+      | nil => simp [rowChoices]
+      | cons a r =>
+        cases a <;> simp [rowChoices, ih, ungap, eq_comm, and_assoc, and_left_comm, and_comm]
+-- END TARGET row_choices_exact
+
+-- BEGIN TARGET row_choices_count
+theorem row_choices_count {α : Type*} (w : ℕ) (x : List α) :
+    (rowChoices w x).length = w.choose x.length ∧ (rowChoices w x).Nodup := by
+  induction w generalizing x with
+  | zero => cases x <;> simp [rowChoices]
+  | succ w ih =>
+    cases x with
+    | nil => simp [rowChoices]
+    | cons x xs =>
+      constructor
+      · simp [rowChoices, (ih xs).1, (ih (x :: xs)).1, Nat.choose_succ_succ]
+      · rw [rowChoices, List.nodup_append]
+        refine ⟨(ih xs).2.map (by intro a b h; simpa using h),
+          (ih (x :: xs)).2.map (by intro a b h; simpa using h), ?_⟩
+        simp
+-- END TARGET row_choices_count
+
+-- BEGIN TARGET layouts_exact
+theorem layouts_exact {α : Type*} (w : ℕ) (xs : List (List α)) (rs : List (List (Option α))) :
+    rs ∈ layouts w xs ↔ rs.map ungap = xs ∧ ∀ r ∈ rs, r.length = w := by
+  induction xs generalizing rs with
+  | nil => cases rs <;> simp [layouts]
+  | cons x xs ih =>
+    cases rs with
+    | nil => simp [layouts]
+    | cons r rs =>
+      simp [layouts, row_choices_exact, ih, and_left_comm, and_assoc, and_comm]
+-- END TARGET layouts_exact
+
+-- BEGIN TARGET layouts_count
+theorem layouts_count {α : Type*} (w : ℕ) (xs : List (List α)) :
+    (layouts w xs).length = (xs.map fun x => w.choose x.length).prod ∧
+    (layouts w xs).Nodup := by
+  induction xs with
+  | nil => simp [layouts]
+  | cons x xs ih =>
+    constructor
+    · simp only [layouts, List.length_flatMap, List.length_map, List.map_const',
+        List.sum_replicate, smul_eq_mul, (row_choices_count w x).1, ih.1, List.map_cons,
+        List.prod_cons]
+    · rw [layouts, List.nodup_flatMap]
+      refine ⟨fun r _ => ih.2.map (by intro a b h; simpa using h), ?_⟩
+      apply (row_choices_count w x).2.imp
+      intro a b h
+      simp [Function.onFun, List.disjoint_iff_ne, h]
+-- END TARGET layouts_count
+
+-- BEGIN TARGET sweep_exact
+theorem sweep_exact {α : Type*} (cap : ℕ) (xs : List (List α))
+    (z : ℕ × List (List (Option α))) :
+    z ∈ sweep cap xs ↔ admissible cap xs z := by
+  rcases z with ⟨w,rs⟩
+  simp [sweep, admissible, layouts_exact, and_comm, and_left_comm, and_assoc]
+-- END TARGET sweep_exact
+
+-- BEGIN TARGET sweep_count
+theorem sweep_count {α : Type*} (cap : ℕ) (xs : List (List α)) :
+    (sweep cap xs).length =
+        ((List.range (cap+1)).map fun w => (xs.map fun x => w.choose x.length).prod).sum ∧
+    (sweep cap xs).Nodup := by
+  constructor
+  · simp [sweep, List.length_flatMap, fun w => (layouts_count w xs).1]
+  · rw [sweep, List.nodup_flatMap]
+    refine ⟨fun w _ => (layouts_count w xs).2.map (by intro a b h; simpa using h), ?_⟩
+    apply List.nodup_range.imp
+    intro a b h
+    simp [Function.onFun, List.disjoint_iff_ne, h]
+-- END TARGET sweep_count
+
+-- BEGIN TARGET best_spec
+theorem best_spec {β : Type*} {S : Type*} [LinearOrder S] (f : β → S) (b : β)
+    (l : List β) :
+    best f b l ∈ b :: l ∧ ∀ x ∈ b :: l, f x ≤ f (best f b l) := by
+  induction l generalizing b with
+  | nil => simp [best]
+  | cons x xs ih =>
+    rw [best]
+    split
+    · rename_i h
+      obtain ⟨hm, hf⟩ := ih x
+      refine ⟨List.mem_cons_of_mem _ hm, ?_⟩
+      intro a ha
+      rcases List.mem_cons.mp ha with rfl | ha
+      · exact h.le.trans (hf x (by simp))
+      · exact hf a ha
+    · rename_i h
+      obtain ⟨hm,hf⟩ := ih b
+      constructor
+      · simp only [List.mem_cons] at hm ⊢
+        tauto
+      · intro a ha
+        simp only [List.mem_cons] at ha
+        rcases ha with rfl | rfl | ha
+        · exact hf a (by simp)
+        · exact (le_of_not_gt h).trans (hf b (by simp))
+        · exact hf a (by simp [ha])
+-- END TARGET best_spec
+
+-- BEGIN TARGET sweep_optimal
+theorem sweep_optimal {α S : Type*} [LinearOrder S] (cap : ℕ) (xs : List (List α))
+    (f : ℕ × List (List (Option α)) → S) (b : ℕ × List (List (Option α)))
+    (l : List (ℕ × List (List (Option α)))) (hb : admissible cap xs b)
+    (hl : ∀ a ∈ l, admissible cap xs a) (hs : sweep cap xs ⊆ l) :
+    admissible cap xs (best f b l) ∧
+      ∀ z, admissible cap xs z → f z ≤ f (best f b l) := by
+  obtain ⟨hm,hf⟩ := best_spec f b l
+  constructor
+  · rcases List.mem_cons.mp hm with hm | hm
+    · rwa [hm]
+    · exact hl _ hm
+  · exact fun z hz => hf z (List.mem_cons_of_mem _ (hs ((sweep_exact _ _ _).mpr hz)))
+-- END TARGET sweep_optimal
+
+-- BEGIN TARGET block_escape
+theorem block_escape {α S : Type*} [LinearOrder S] (w : ℕ) (xs : List (List α))
+    (f : List (List (Option α)) → S) (b z : List (List (Option α)))
+    (hb : b.map ungap = xs) (hw : ∀ r ∈ b, r.length = w)
+    (hz : z.map ungap = xs) (hv : ∀ r ∈ z, r.length = w) (hf : f b < f z) :
+    (best f b (layouts w xs)).map ungap = xs ∧
+    (∀ r ∈ best f b (layouts w xs), r.length = w) ∧
+    f b < f (best f b (layouts w xs)) := by
+  obtain ⟨hm,ho⟩ := best_spec f b (layouts w xs)
+  have ha : best f b (layouts w xs) ∈ layouts w xs := by
+    rcases List.mem_cons.mp hm with hm | hm
+    · rw [hm]
+      exact (layouts_exact _ _ _).mpr ⟨hb,hw⟩
+    · exact hm
+  obtain ⟨hu,hv'⟩ := (layouts_exact _ _ _).mp ha
+  exact ⟨hu,hv',hf.trans_le (ho z (List.mem_cons_of_mem _ ((layouts_exact _ _ _).mpr ⟨hz,hv⟩)))⟩
+-- END TARGET block_escape
+
+-- BEGIN TARGET block_cost
+theorem block_cost {α : Type*} (w s : ℕ) (xs : List (List α))
+    (hs : ∀ x ∈ xs, w - x.length ≤ s) :
+    (layouts w xs).length ≤ ((w+1)^s)^xs.length := by
+  rw [(layouts_count w xs).1]
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.prod_cons, List.length_cons, pow_succ', List.mem_cons,
+      forall_eq_or_imp] at *
+    refine Nat.mul_le_mul ?_ (ih hs.2)
+    by_cases hx : x.length ≤ w
+    · rw [← Nat.choose_symm hx]
+      exact (Nat.choose_le_pow _ _).trans ((Nat.pow_le_pow_left (Nat.le_succ w) _).trans
+        (Nat.pow_le_pow_right (Nat.succ_pos _) hs.1))
+    · rw [Nat.choose_eq_zero_of_lt (by omega)]
+      exact Nat.zero_le _
+-- END TARGET block_cost
 
 end GapBudget

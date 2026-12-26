@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\title{Exact quartet charge tables for the logarithm-free MQI algorithm}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Lin's algorithm for complete minimum quartet inconsistency scans all
+quartets at each candidate merge transition. For a fixed coloring we
+preprocess its exact local charge in $O(n^4)$ time and space, then
+evaluate a transition in $O(t^4)$ time for $t$ colored restrictions.
+The preprocessing groups a signed expansion of the quartet charge
+by at most four classes and applies subtree sums on the relevant
+axes. We also count the unordered nonempty transitions exactly:
+$\bigl(\prod_i(6n_i-3)-2\prod_i(2n_i)+1\bigr)/2$ for class sizes
+$n_i$. These results improve the polynomial cost and the explicit
+transition factor in the original logarithm-free algorithm. The merge preserves the optimal score and returns a minimizing witness.
+\end{abstract}
+
+\section{Question and notation}
+Lin~\cite[Section 6]{lin} asks for improved explicit constants and
+polynomial factors in his deterministic algorithm for complete
+unweighted minimum quartet inconsistency. Given $n$ taxa, the input
+has one specified split $Q(q)$ for every four-element set $q$. The
+algorithm seeks a binary tree whose induced splits disagree in at most
+$k$ places. After choosing an anchor $a$, a coloring partitions
+the other $m=n-1$ leaves into $t$ disjoint nonempty classes
+$C_i$. In each surviving branch their rooted restrictions $U_i$
+are given. Lin's Lemma 3.2 bounds each colored merge by
+$O(n^4 4^t\prod_i 2n_i)$ time, where $n_i=|C_i|$.
+The index applies to this merge inside the same anchored search.
+
+Bryant and Steel~\cite[Section 2.3, Eqs.~(12) and~(16)]{bryant}
+precompute within-cluster pair scores for an optimization constrained
+by a given collection of splits. Lin~\cite[Section 3]{lin}
+uses their additive partial objective with the tree positions of
+Guillemot and Mnich~\cite[Lemma 8]{guillemot}. Here we exploit the
+positions' disjoint class structure. The tables are keyed by the
+classes touched by a single monomial and by nodes of their
+restriction trees.
+
+A merge state chooses one subtree root or the empty symbol in each
+$U_i$. A transition chooses its left and right child states.
+A present leaf can go entirely to either side. An internal node can
+also be split at its two children in either order. Write $A,B$ for
+the resulting two original leaf sets, and take $O=S\setminus(A\cup B)$
+as the outside set, including the anchor. The charge counts the
+disagreeing quartets with patterns $(2,2,0)$, $(2,1,1)$, or $(1,2,1)$
+in $(A,B,O)$, with the repeated-child pair determining the induced
+split~\cite[Eq.~(1) and Lemma 3.1]{lin}.
+
+\section{A bounded expansion per quartet}
+For a subset $P$ of the quartet let $A_P=\prod_{x\in P}\mathbf
+1[x\in A]$ and $B_P=\prod_{x\in P}\mathbf 1[x\in B]$.
+For a proposed split $P|R$ of a four-element set $q$ define
+\begin{align*}
+H_{P,R}(A,B)={}&
+ \sum_{(U,V)\in\{(P,R),(R,P)\}}\sum_{y\in V}
+      (A_U B_{\{y\}} + B_U A_{\{y\}})\\
+ &-\sum_{y\in q}(A_{q\setminus\{y\}}B_{\{y\}}+
+                B_{q\setminus\{y\}}A_{\{y\}})\\
+ &-3(A_P B_R+B_P A_R).
+\end{align*}
+
+\begin{lemma}[Exact charge expansion]\label{lem:charge}
+$H_{P,R}(A,B)$ is one when the split $P|R$ is charged at $(A,B,O)$,
+and zero otherwise. Consequently at most $36\binom n4$ signed
+monomials are emitted for a complete unweighted table.
+\end{lemma}
+\begin{proof}
+With three leaves in $A\cup B$ and a two-to-one division, the cubic
+part is one precisely when the double side is one of $P,R$.
+With a three-to-one division of the four leaves, exactly one cubic
+term and one term on the second line occur, canceling. With a
+two-to-two division corresponding to $P|R$, the cubic sum is four,
+the second line is zero, and the third line subtracts three.
+With another two-to-two split all terms vanish. Fewer than three
+leaves in the children, or all present leaves on one side, gives zero.
+There are eight cubic and ten quartic terms per split, and exactly
+two possible splits disagree with $Q(q)$.
+\end{proof}
+
+\section{Grouping and subtree sums}
+A monomial requests a few given leaves on side $A$ and a few
+on side $B$. A request involving the anchor on either side is
+identically zero. For the other requests, group their leaves by
+class. Each nonempty class group gives one of the following three
+types of condition.
+\begin{enumerate}
+\item All requested leaves of the class are required on one side.
+Their lowest common ancestor $v$ in $U_i$ must belong to the subtree
+of the chosen child on that side. Store the coefficient at $v$.
+\item Both sides have requested leaves of the class. The coordinate
+must use a splitting transition. Its parent must be the lowest
+common ancestor $v$ of all requested leaves of the class. If the
+two groups lie entirely in the appropriate two children of $v$,
+store the coefficient at this unique oriented split; otherwise
+the monomial is identically zero.
+\end{enumerate}
+These rules also cover singletons, an empty child choice, and a
+nonempty class absent from the current parent. Types of the first
+kind on left and right have separate tables. The types, together
+with the increasing list of class indices, identify the table of
+a particular monomial. The table has one axis for each participating
+class. On a node axis, replace each value by the sum of its entries
+over that node's descendants along that axis. On a splitting axis
+the key already identifies the only applicable transition.
+
+\begin{theorem}[Charge index]\label{thm:index}
+For complete unweighted MQI and fixed disjoint restrictions, the
+charge can be preprocessed deterministically in $O(n^4)$ time and
+space on a word RAM. Each transition query costs $O(G)$, where
+\[
+G=\sum_{s=1}^{\min(4,t)}3^s\binom ts = O(t^4).
+\]
+\end{theorem}
+\begin{proof}
+A term with requests on just one side is satisfied exactly when its
+lowest common ancestor is a descendant of the selected child node.
+In the mixed case, the parent of the local split survives as the
+lowest common ancestor of every requested leaf in that class.
+The two children determine which orientation can satisfy the term.
+These are independent restrictions on the coordinates of a
+transition. Applying the subtree sums successively along node axes
+therefore evaluates the signed sum over exactly the satisfied terms.
+Summing all queried entries gives the exact charge by
+Lemma~\ref{lem:charge}.
+
+For subtree membership use depth-first intervals. Preprocessing
+pairwise leaf LCAs by assigning each pair at the split of its
+lowest common ancestor costs $O(n_i^2)$ in class $i$. Among at most
+four marked leaves a shallowest pair LCA is their LCA, so a term
+needs constant work per participating class. A one-side axis has
+$2n_i-1$ possible nodes, and an oriented split axis has $2n_i-2$ slots.
+There are at most three choices of type per used class. A singleton class has no oriented split slot, so tables that would require one can be skipped. Hence the
+total number of dense coefficients is at most
+\[
+\sum_{s=1}^{\min(4,t)}
+  \sum_{I\subseteq\{1,\ldots,t\},\,|I|=s}\prod_{i\in I}6n_i
+  \leq\sum_{s=1}^{4}\frac{(6m)^s}{s!}.
+\]
+Each subtree sum is a postorder pass over the corresponding axis
+for each fixed tuple of the other coordinates, costing linear time
+in the table size. The number of axes is at most four.
+An address directory indexed by a padded tuple of at most four
+class-and-type labels uses $O(t^4)$ words and supplies constant-time
+access to the tables. There is one coefficient update per emitted
+term and at most four axes per query. All accumulated values have
+magnitude $O(n^4)$, so they fit in $O(\log n)$ bits.
+The reference uses a sparse dictionary for the address directory.
+\end{proof}
+
+\section{An exact transition factor}
+\begin{proposition}[Unordered transitions]\label{prop:count}
+Let $P_0=\prod_{i=1}^t2n_i$ be the number of parent states, including
+the all-empty state. The number $D$ of split candidates with both
+children nonempty and with their left--right symmetry removed is
+\[
+D=\frac{\prod_{i=1}^t(6n_i-3)-2P_0+1}{2}.
+\]
+The colored merge can be computed with its optimum witness in
+\[
+O\bigl(n^4+tP_0+(t+G)D\bigr)\quad\text{time}.
+\]
+\end{proposition}
+\begin{proof}
+A coordinate has one possibility from its empty parent, two per
+leaf parent, and four per internal parent. Across states the number
+of parent-and-ordered-child triples for class $i$ is
+$1+2n_i+4(n_i-1)=6n_i-3$. In the product over classes, an entirely
+empty left child and an entirely empty right child each occur for
+exactly $P_0$ choices, with the all-empty transition counted twice.
+After they are removed the global swap has no fixed point. We
+choose one orientation by enforcing a fixed local order at the
+first nonempty coordinate. This directly avoids the other
+orientation at enumeration time. There is at most one remaining
+empty-child candidate per nonempty state.
+
+Bucket states by total leaf count in $O(tP_0)$ time and evaluate
+each retained transition with Theorem~\ref{thm:index}. Each child
+has fewer leaves than its parent, the charge table is exact, and the
+linear-time mixed-radix indexing of child states costs $O(t)$.
+Recording one minimizing split per state reconstructs a witness.
+\end{proof}
+
+For Lin's family of weak colorings, use the same parameters
+$p=\lfloor4k/n\rfloor$ and least power-of-two $h$ with $h^3\ge p$
+when $p>0$. The number of polynomial initial colorings can be
+bounded by $q^2$ for the field of size $q\in[m,2m)$, since translating
+every initial color by the constant coefficient preserves its
+partition and the repair operation. This omission was also described
+in the companion polynomial-space variant.
+When $h<m$, write $B(m,h)=\sum_{j=0}^h\binom mj$. The contribution over anchors
+is at most $nq^2B(m,h)$ times the worst cost of class reconstruction
+and its colored merge. In the case $h\ge m$, the source uses a
+single injective coloring per anchor. If $p=0$, every feasible
+instance has an anchor whose complete triplet set is consistent,
+and the one-class merge over the recovered tree takes polynomial time.
+The explicit transition factor is now
+$D\leq\tfrac12(6m/t-3)^t$ by the arithmetic--geometric mean
+inequality. Lin's bound used $(8m/t)^t$ and scanned all quartets
+at each transition. The bound retains the $2^{O(k^{1/4})}$ exponential order. The
+charge-query factor depends on the number of classes. The index
+uses polynomial storage and can be discarded after each coloring.
+The merge also stores scores and selected child states in the
+product-state table.
+
+\section{Checks}
+The reference checks all four-leaf assignments in the charge
+identity, compares indexed scores with direct quartet scans and
+checks fixed-class optimum witnesses by enumerating complete trees.
+The bundled fixture supplies a direct-scan comparison under the
+same recurrence. The package contains the input and exact fixture results.
+The Lean proofs cover the finite charge identity, a subtree-sum
+step, the coefficient directory bound, the ordered and unordered
+transition counts and cancellation of a common color shift.
+The manuscript supplies the indexing scheme and its word-RAM
+complexity, the split recurrence integration and the outer runtime.
+
+\begin{thebibliography}{9}
+\bibitem{lin}
+C.-C. Lin. A logarithm-free subexponential algorithm for minimum
+quartet inconsistency. arXiv (2026).
+\href{https://arxiv.org/abs/2611.01569}{arXiv:2611.01569}.
+\bibitem{bryant}
+D. Bryant and M. Steel. Constructing optimal trees from quartets.
+\emph{J. Algorithms} 38 (2001), 237--259.
+\href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+\bibitem{guillemot}
+S. Guillemot and M. Mnich. Kernel and fast algorithm for dense
+triplet inconsistency. \emph{Theor. Comput. Sci.} 494 (2013), 134--143.
+\href{https://doi.org/10.1016/j.tcs.2012.12.032}{doi:10.1016/j.tcs.2012.12.032}.
+\end{thebibliography}
+\end{document}

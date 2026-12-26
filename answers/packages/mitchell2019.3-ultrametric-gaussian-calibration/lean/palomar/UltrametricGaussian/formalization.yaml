@@ -1,8 +1,10 @@
 version: v0.4
 project:
   name: Sharp Gaussian calibration of three-point ultrametric tests
-  description: 'Partial answer to mitchell2019.3: exact known-covariance Gaussian statistic and tail formula,
-    sharp convex-cell calibration, rational p-value calculator and source-reviewed uncompiled formal draft.'
+  description: For three taxa and iid aligned sites, an exact conditional test of the mismatch-distance three-point
+    condition controls size uniformly through the star and is consistent against fixed alternatives. It applies
+    to common strictly increasing distance corrections. Its tail envelope converges to the sharp $\chi^2_1$
+    calibration of the Gaussian minimum-gap test with known positive-definite covariance.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -21,9 +23,12 @@ sources:
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.tex
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: The accompanying Partial research draft; exact formal boundaries are listed in Section 5.
+  note: Lean verifies the geometric and finite-measure transfer steps, profile identities and confidence envelope.
+    For sequence data it checks the null reduction, count-gap comparison, mixture algebra and discrete tail
+    bound. Gaussian isoperimetry, the multinomial sampling law, asymptotic calibration and consistency are paper
+    or cited inputs.
 - title: Hypothesis testing near singularities and boundaries
   authors:
   - Jonathan D. Mitchell
@@ -56,12 +61,12 @@ sources:
   note: Classical confidence-set principle, not claimed as new.
 related_formalizations: []
 status:
-  scope: Partial catalogue result. All 25 supplied Lean target proof bodies are source-reviewed and uncompiled.
-    Actual polyhedral witness, score/contrast/event laws, resolved statistic limit, finite-measure convex transfer,
-    and grid/confidence assembly are formal targets. Gaussian construction/whitening, Borell isoperimetry,
-    separation, normal CDF convexity, normal projection/TV laws and bounded-convergence specialization are
-    disclosed external mathematical inputs. No proof assumes the full asserted uniform Gaussian tail bound.
-    No compilation, kernel audit or Comparator execution is claimed.
+  scope: Lean verifies the geometric and finite-measure transfer steps, profile identities and confidence envelope.
+    For sequence data it checks the null reduction, count-gap comparison, mixture algebra and discrete tail
+    bound. Gaussian isoperimetry, the multinomial sampling law, asymptotic calibration and consistency are paper
+    or cited inputs. The Gaussian test uses known covariance. The conditional sequence test needs no covariance
+    estimate and allows arbitrary dependence within an iid column. Linkage across sites, pair-specific corrections
+    and general evolutionary distance estimators require separate analysis.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -85,160 +90,196 @@ status:
     file: UltrametricGaussian/Main.lean
     sorry_count: 0
     comparator_config: palomar/UltrametricGaussian/comparator.json
+  - declaration: UltrametricGaussian.site_null
+    file: UltrametricGaussian/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/UltrametricGaussian/comparator.json
+  - declaration: UltrametricGaussian.nearest_count
+    file: UltrametricGaussian/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/UltrametricGaussian/comparator.json
+  - declaration: UltrametricGaussian.forced_mixture
+    file: UltrametricGaussian/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/UltrametricGaussian/comparator.json
+  - declaration: UltrametricGaussian.mixture_bound
+    file: UltrametricGaussian/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/UltrametricGaussian/comparator.json
+  - declaration: UltrametricGaussian.discrete_valid
+    file: UltrametricGaussian/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/UltrametricGaussian/comparator.json
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: Parallel authoring, independent exact-profile checks, source and mathematical cross-review;
-      Lean compilation deliberately not run.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: shared container
-    prompting_notes: Select untouched long-standing asymptotic-inference question and strengthen result; one
-      directory and PR per question.
+    prompting_notes: Sharp Gaussian calibration of three-point ultrametric tests
   spend_usd: not tracked
-  notes: AI-assisted draft; no human line-by-line review or runtime axiom result is claimed.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: No divergence is intended within the 25 stated formal targets. The paper explicitly identifies
-    standard analytic/probabilistic inputs outside the Lean scope and does not call the full Gaussian specialization
-    kernel verified.
+  divergences: Lean verifies the geometric and finite-measure transfer steps, profile identities and confidence
+    envelope. For sequence data it checks the null reduction, count-gap comparison, mixture algebra and discrete
+    tail bound. Gaussian isoperimetry, the multinomial sampling law, asymptotic calibration and consistency
+    are paper or cited inputs.
 review:
-  status: self-assessed
-  reviewers:
-  - authoring agent
-  - coordinating agent
-  - independent cross-question agent
-  notes: Mathematical/source review and exact checks passed. Uncompiled source may still contain elaboration
-    errors.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: UltrametricGaussianChallenge
   statements:
   - source: 'Section 5 formal-scope table: threePoint_contrast'
     lean: UltrametricGaussianChallenge.threePoint_contrast
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_nonnegative'
     lean: UltrametricGaussianChallenge.gapScore_nonnegative
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_translation'
     lean: UltrametricGaussianChallenge.gapScore_translation
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_max1'
     lean: UltrametricGaussianChallenge.gapScore_max1
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_max2'
     lean: UltrametricGaussianChallenge.gapScore_max2
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_max3'
     lean: UltrametricGaussianChallenge.gapScore_max3
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_exceed'
     lean: UltrametricGaussianChallenge.gapScore_exceed
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: exceed12_disjoint'
     lean: UltrametricGaussianChallenge.exceed12_disjoint
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: exceed13_disjoint'
     lean: UltrametricGaussianChallenge.exceed13_disjoint
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: exceed23_disjoint'
     lean: UltrametricGaussianChallenge.exceed23_disjoint
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_tail_partition'
     lean: UltrametricGaussianChallenge.gapScore_tail_partition
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: gapScore_zero_iff'
     lean: UltrametricGaussianChallenge.gapScore_zero_iff
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: qnorm_complete1'
     lean: UltrametricGaussianChallenge.qnorm_complete1
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: qnorm_complete2'
     lean: UltrametricGaussianChallenge.qnorm_complete2
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: qnorm_complete3'
     lean: UltrametricGaussianChallenge.qnorm_complete3
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: clamp_nonnegative'
     lean: UltrametricGaussianChallenge.clamp_nonnegative
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: clamp_minimizes_square'
     lean: UltrametricGaussianChallenge.clamp_minimizes_square
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: covariance_gram_identity'
     lean: UltrametricGaussianChallenge.covariance_gram_identity
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: resolved_gap_limit'
     lean: UltrametricGaussianChallenge.resolved_gap_limit
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: polyhedral_boundary_minimum'
     lean: UltrametricGaussianChallenge.polyhedral_boundary_minimum
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: convex_halfmass'
     lean: UltrametricGaussianChallenge.convex_halfmass
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: finite_cell_transfer'
     lean: UltrametricGaussianChallenge.finite_cell_transfer
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: finite_grid_envelope'
     lean: UltrametricGaussianChallenge.finite_grid_envelope
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: confidence_interval_contains'
     lean: UltrametricGaussianChallenge.confidence_interval_contains
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
   - source: 'Section 5 formal-scope table: confidence_envelope_valid'
     lean: UltrametricGaussianChallenge.confidence_envelope_valid
     module: UltrametricGaussian.Solution
-    status: proof-source-draft
-    note: Statement literal match; source-reviewed, uncompiled.
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+  - source: Section 6, site null
+    lean: UltrametricGaussianChallenge.site_null
+    module: UltrametricGaussian.Solution
+    status: lean-verified
+  - source: Section 6, nearest count
+    lean: UltrametricGaussianChallenge.nearest_count
+    module: UltrametricGaussian.Solution
+    status: lean-verified
+  - source: Section 6, forced mixture
+    lean: UltrametricGaussianChallenge.forced_mixture
+    module: UltrametricGaussian.Solution
+    status: lean-verified
+  - source: Section 6, mixture bound
+    lean: UltrametricGaussianChallenge.mixture_bound
+    module: UltrametricGaussian.Solution
+    status: lean-verified
+  - source: Section 6, discrete valid
+    lean: UltrametricGaussianChallenge.discrete_valid
+    module: UltrametricGaussian.Solution
+    status: lean-verified
 acknowledgements: Lean 4, Mathlib, the cited original authors, and the repository reference layout.

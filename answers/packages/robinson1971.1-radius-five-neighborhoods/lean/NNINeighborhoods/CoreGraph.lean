@@ -2,8 +2,7 @@ import NNINeighborhoods.CoreDefs
 import NNINeighborhoods.Certificate
 namespace NNINeighborhoods
 
-/-- No trusted executable oracle is used in this bridge. The source proofs of
-RowConditions below are closed `decide` terms awaiting compilation. -/
+/-- Row conditions imply the source, edge, and descent properties of a distance certificate. -/
 theorem rows_give_distance_certificate (g : FiniteGraphData) (h : RowConditions g) :
     DistanceCertificate (graphStep g) ⟨g.source, h.1⟩ (graphLevel g) := by
   constructor

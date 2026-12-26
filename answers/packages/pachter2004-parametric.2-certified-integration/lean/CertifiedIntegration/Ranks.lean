@@ -37,7 +37,7 @@ theorem map_mass_formula {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
   have hsame : {ω | SelectedMAP E (p ω)} =ᵐ[μ]
       {ω | rank ω ∈ extensions E} := by
     filter_upwards [hp, hrank] with ω hpos hord
-    exact propext (map_iff_rank E (p ω) hpos (rank ω) hord)
+    exact map_iff_rank E (p ω) hpos (rank ω) hord
   have hfiber : (∑ σ ∈ extensions E, μ {ω | rank ω = σ}) =
       μ {ω | rank ω ∈ extensions E} := by
     exact sum_measure_preimage_singleton (extensions E) (fun σ _ => huniform.1 σ)
@@ -61,6 +61,7 @@ theorem scaled_map_mass {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 theorem extension_count_le_factorial (E : Finset (Fin n × Fin n)) :
     extensionCount E ≤ n.factorial := by
+  classical
   unfold extensionCount extensions
   calc
     (Finset.univ.filter (Extends E)).card ≤ (Finset.univ : Finset (Ranking n)).card :=
@@ -100,7 +101,11 @@ theorem chain_unique_rank (σ : Ranking n) :
 
 theorem chain_count (n : ℕ) : extensionCount (chainComparisons n) = 1 := by
   classical
-  simp [extensionCount, extensions, chain_unique_rank]
+  have h : extensions (chainComparisons n) = {Equiv.refl (Fin n)} := by
+    ext σ
+    simp only [extensions, Finset.mem_filter, Finset.mem_univ, true_and,
+      Finset.mem_singleton, chain_unique_rank]
+  simp [extensionCount, h]
 
 theorem chain_map_mass {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (p : Ω → Fin n → ℝ) (rank : Ω → Ranking n) (huniform : UniformRank μ rank)

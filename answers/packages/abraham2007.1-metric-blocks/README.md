@@ -1,21 +1,46 @@
-# Local tree embeddings for metrics joined at cut vertices
+# Local tree embeddings without an aspect ratio bound
 
-**Partial answer to `abraham2007.1`.** Suppose $4\le k\le n$, $0\le\varepsilon\le1$, and every $k$-point subset of an $n$-point metric space embeds in a weighted tree with multiplicative distortion $1+\varepsilon$. If the space has aspect ratio $A$, it embeds in one weighted tree with distortion at most $1+O(\varepsilon A\log_k n)$. A tree of metric pieces can replace the overall aspect ratio by a bound on the aspect ratios of its individual pieces with more than $k$ points. For pieces of size at most $k$, the global bound is exactly the local upper bound $1+\varepsilon$. All constants in the displayed additive-to-multiplicative estimate are absolute.
+**Partial answer to `abraham2007.1`.** Let $4\le k\le n$, $\varepsilon\ge0$ and $h=\lceil\log_{k-2}n\rceil$. Suppose every $k$-point subset admits tree distortion at most $1+\varepsilon$. For every $R>2$ a single weighted tree has distortion at most $(1+3h\varepsilon(R+1)^{n-2})R/(R-2)$. For $0<x<1/3$ with $3h\varepsilon\le x^{n-1}$ this gives $(1-x^2)/(1-3x)$. Zero error gives an isometry. One-point unions inherit the maximum stretch of their pieces.
 
-## Source and scope
+The distortion bound tends to one uniformly over aspect ratios at fixed $n$. Its error can scale as $\varepsilon^{1/(n-1)}$, which falls short of the proposed $(1+\varepsilon)^{O(\log_k n)}$ bound. For $0\le\varepsilon\le1$ the proposed order holds on one-point unions when pieces of size greater than $k$ have uniformly bounded aspect ratio.
 
-Abraham, Balakrishnan, Kuhn, Malkhi, Ramasubramanian and Talwar ask about one tree with worst-pair distortion $(1+\varepsilon)^{O(\log_k n)}$, allowing Steiner vertices. The quantifier ranges over all $k$-point subsets, which may choose different trees and scales. Their Theorem 1.1 assumes a stronger relative four-point inequality. In §1.1 the authors give a four-cycle with edge lengths $\lambda,1,1,1$ whose distortion tends to one as $\lambda$ tends to zero, although the four-point inequality requires parameter one. Thus one cannot even substitute the local premise for the hypothesis of Theorem 1.1 at $k=4$. Their Theorem 3.4 supplies a lower bound of the proposed order. The missing direction is the multiplicative upper bound. [Original paper, §§1.1, 1.3 and Theorem 3.4](https://www.cs.yale.edu/homes/mahesh/papers/approx-tree.pdf)
+[Mathematical note](docs/paper.pdf) · [TeX](docs/paper.tex) · [Exact examples](check.py) · [Lean statements](lean/palomar/MetricPieces/Solution.lean)
 
-Arora, Lovász, Newman, Rabani, Rabinovich and Vempala prove an upper bound for local embeddings into ultrametrics in Theorem 5.3. The local targets in the question can be general trees. Charikar, Makarychev and Makarychev's later local-global upper bound uses an $\ell_1$ target, which permits metrics requiring distortion to embed in a single tree. Searches of the catalogue, answer packages and open and closed PRs for the ID and source title located no earlier catalogue submission. [Arora et al., §5](https://oar.princeton.edu/bitstream/88435/pr1kv8c/1/LocalGlobalPropertiesMetricSpaces.pdf) · [Charikar et al., §1.1](https://home.ttic.edu/~yury/papers/LocalGlobal.pdf)
+## Why separate the scales?
 
-## Derivation
+On a subset of diameter $D$ the local witnesses give a tree with distances between $d$ and $d+3h\varepsilon D$. Dividing by the minimum distance costs the aspect ratio. To avoid this, redirect close points to representatives until the surviving points are separated both at the scale of the diameter and relative to the total displacement of a cross pair. Use the additive estimate on the representatives. Recurse inside their fibres and join the trees at the representatives.
 
-Write $D$ for the diameter, $s$ for the minimum nonzero distance and $A=D/s$. Rescale each local witness tree separately until its distances on the subset lie between $d$ and $(1+\varepsilon)d$. Its absolute error is at most $\varepsilon D$. Theorem 4.3 of the original paper then supplies a global tree with additive error at most $E=C\varepsilon D\log_k n$, with $C$ absolute. Even if its distances are smaller than $d$, attaching each label as a new leaf by an edge of length $E/2$ increases every off-diagonal distance by exactly $E$. For $E=0$ use the original labels. The resulting off-diagonal distances are between $d$ and $d+2E$, giving distortion at most $1+2C\varepsilon A\log_k n$. For fixed $A$ this is at most $(1+\varepsilon)^{O(A\log_k n)}$, since $\log(1+\varepsilon)\ge\varepsilon/2$ on the stated range. [Abraham et al., Theorem 4.3, p. 51](https://ac.informatik.uni-freiburg.de/publications/publications/podc07.pdf#page=9)
+For a pair in distinct fibres, let $A$ be the sum of the distances to the representatives and $U$ the distance between them. The separation gives $RA\le U$. With stretch $B$ on the representatives and $L$ inside fibres, the new path has length at most $LA+BU$. The original distance is at least $U-A$, so $BR\le L(R-2)$ suffices at every step.
 
-Now let $X$ be an iterated metric one-point union. At each step two pieces are identified at a single shared point $v$ and cross distances are given by $d(a,b)=d(a,v)+d(v,b)$. Pieces remain isometric after each gluing. Shortest-path metrics of finite connected positive-weight graphs decompose this way into their biconnected blocks, counting bridges as two-vertex pieces. Any subset of at most $k$ points extends to a $k$-subset of $X$ and inherits its witness. For each piece $B$ of at most $k$ points, choose a normalized local witness with stretch at most $1+\varepsilon$. For larger pieces, use the preceding construction on $B$, substituting $A_B$ and $|B|$ for $A$ and $n$.
+The question comes from [Abraham et al., Section 1.3](https://doi.org/10.1145/1281100.1281110). Their [Theorem 4.3](https://ac.informatik.uni-freiburg.de/publications/publications/podc07.pdf#page=9) gives the additive estimate up to an absolute factor. The proof here follows their chain argument with explicit constants.
 
-Identify the two tree vertices carrying the shared label at every gluing. Joining trees at a single point again gives a tree. A path crossing a join has distance equal to the sum of its two within-piece distances before and after embedding. Summing the inequalities shows that the joined tree is noncontracting and its stretch is at most the maximum of the piecewise stretch bounds. Induction proves the claim for any number of pieces. Consequently the exponent requested by the authors holds for a fixed bound on the aspect ratios of the pieces larger than $k$, even when the diameter-to-separation ratio of the full space grows without bound.
+## Verification
 
-For unrestricted pieces the smallest distance may be arbitrarily small compared with $D$. Dividing the additive guarantee by it loses the factor $A$. The argument gives no aspect-ratio-independent bound for general metrics.
+Lean starts from normalized tree witnesses on every subset of exactly the specified size. It proves the additive table estimate, the separation argument, the gluing inequality, the aspect ratio reduction, the global stretch formulas and the exact case. The witnesses are distance tables with the four-point property. The graph interpretation uses Buneman’s theorem. Rescaling, the graph block example and the asymptotic comparisons are in the manuscript.
 
-The Formal Phylogenetics project supplied the question. OpenAI Codex checked the source and subsequent literature and wrote the conditional derivation. The published additive theorem and lower bounds belong to their cited authors. This note has no independent mathematical assessment or formal proof check.
+The tests use Python 3.10 or later with assertions enabled. They construct rational path metrics with a cyclic perturbation, check local witnesses, apply the representative construction and test all ordered quadruples. The nested examples have distinct distance scales.
+
+```sh
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The [Challenge](lean/palomar/MetricPieces/Challenge.lean) provides independent statement placeholders for the [comparator](lean/palomar/MetricPieces/comparator.json). The audit covers the library and Solution.
+
+| Declaration in `MetricPiecesChallenge` | Mathematical note |
+|---|---|
+| `packing` | Lemma 3, separation and displacement |
+| `tree_join` | Section 4, tree condition for the joined table |
+| `combine` | Section 4, cross distances and stretch |
+| `exact_join` | Corollary 5, the one-point join step |
+| `spread` | Theorem 1, conversion on bounded aspect ratios |
+| `stretch` | Theorem 4, cross-pair inequality |
+| `reduction` | Theorem 4, reduction to separated subsets |
+| `universal` | Theorem 1, global estimate from an additive bound |
+| `local_small` | Lemma 2, restriction of local witnesses |
+| `additive` | Lemma 2, one-sided approximation on every subset |
+| `local_global` | Theorem 1, bound for arbitrary R greater than two |
+| `rate` | Theorem 1, choice of R in terms of x |
+| `exact_local` | Theorem 1, exact case |

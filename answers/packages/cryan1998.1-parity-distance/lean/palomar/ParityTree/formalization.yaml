@@ -1,0 +1,140 @@
+version: v0.4
+project:
+  name: Noisy parity and the distance to three-state Markov trees
+  description: Let a noisy parity label on independent fair bits use at least two inputs and flip with probability
+    $0\le\alpha\le 1/2$. Every Markov tree with at most three hidden states per vertex has full $\ell_1$ distance
+    at least $\sqrt{2-2\alpha}-1$ from the joint law, regardless of topology. A star attains the bound for two
+    selected inputs. For $\alpha<1/2$ the minimum hidden alphabet size for exact realization is four.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.LG
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62R01
+  - 62H22
+  - 68Q32
+sources:
+- title: Noisy parity and the distance to three-state Markov trees
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the exact full L¹ minimum for mixtures of at most three products on the binary cube and on
+    finite blocks with balanced Boolean maps and nonnegative base weights. The lower bound uses a normalized competitor
+    in product form. The paper derives the block hypotheses by conditioning at the median vertex of a tree, identifies
+    the parity law and realizes the attaining star for two selected inputs.
+- title: Evolutionary trees can be learned in polynomial time in the two-state general Markov model
+  type: article
+  relationship: background
+  location: https://doi.org/10.1109/SFCS.1998.743494
+- title: Learning nonsingular phylogenies and hidden Markov models
+  type: article
+  relationship: background
+  location: https://doi.org/10.1214/105051606000000024
+- title: Mixtures and products in two graphical models
+  type: article
+  relationship: background
+  location: https://seigal.github.io/seigal2018mixtures.pdf
+related_formalizations: []
+status:
+  scope: Lean verifies the four-state update on a list of membership and fresh bits and the clean prediction bound
+    for a joint evaluator on any finite input domain. The realization by a tree, the cost of pruning, the computational
+    assumption and the published positive PAC learner lie outside these targets. Lean proves the exact full L¹
+    minimum for mixtures of at most three products on the binary cube and on finite blocks with balanced Boolean
+    maps and nonnegative base weights. The lower bound uses a normalized competitor in product form. The paper
+    derives the block hypotheses by conditioning at the median vertex of a tree, identifies the parity law and
+    realizes the attaining star for two selected inputs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the noisy-parity reduction and determine how small a hidden alphabet can realize or
+      approximate the same joint law.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean verifies the four-state update on a list of membership and fresh bits and the clean prediction
+    bound for a joint evaluator on any finite input domain. The realization by a tree, the cost of pruning, the
+    computational assumption and the published positive PAC learner lie outside these targets. Lean proves the
+    exact full L¹ minimum for mixtures of at most three products on the binary cube and on finite blocks with
+    balanced Boolean maps and nonnegative base weights. The lower bound uses a normalized competitor in product
+    form. The paper derives the block hypotheses by conditioning at the median vertex of a tree, identifies the
+    parity law and realizes the attaining star for two selected inputs.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: ParityTreeChallenge.chain_output
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Section 1, four-state update and emissions
+  - lean: ParityTreeChallenge.predictor
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Section 1, inequality (1)
+  - lean: ParityTreeChallenge.clean_risk
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Section 1, clean error guarantee
+  - lean: ParityTreeChallenge.face_test
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Lemma 2, odd and even products on a face
+  - lean: ParityTreeChallenge.cube_bound
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 1, quadratic inequality
+  - lean: ParityTreeChallenge.projected_bound
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 3, contraction under projection
+  - lean: ParityTreeChallenge.near_three
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 1, product decomposition
+  - lean: ParityTreeChallenge.near_total
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 1, normalization
+  - lean: ParityTreeChallenge.near_error
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 1, distance of the witness
+  - lean: ParityTreeChallenge.sharp
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 1, exact minimum
+  - lean: ParityTreeChallenge.project_three
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 3, projection of a product mixture
+  - lean: ParityTreeChallenge.project_target
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 3, projection of the balanced target
+  - lean: ParityTreeChallenge.branch_bound
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 3, lower bound
+  - lean: ParityTreeChallenge.lift_error
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 3, distance under lifting
+  - lean: ParityTreeChallenge.branch_attain
+    module: ParityTree.Solution
+    status: lean-verified
+    source: Theorem 3, attaining block mixture

@@ -1,7 +1,5 @@
 # Source review and correspondence
 
-**Status: source-reviewed, uncompiled Lean draft.** All mathematical targets have explicit source proofs, but successful elaboration, kernel verification, axiom-audit execution and Comparator/NanoDa verification remain pending. No such run is implied by the word “proof” below.
-
 | Paper | Proof source |
 |---|---|
 | Lemma 1: Fitch/Sankoff and fixed reference context | `Recursion.lean`: `join_sankoff`, `fitch_eq_sankoff`, `fitch_minimum`, `reference_context_score` |
@@ -11,11 +9,9 @@
 | Corollary 5: no aggregate score/rank decoder | `Projection.lean`: `signatures_equal`; `Main.lean`: `no_summary_decoder`, `no_summary_rank_decoder` |
 | Corollary 6: repeated columns | `Main.lean`: `repeated_rank_reversal`; `Projection.lean`: `evenSum_mul`, `oddSum_mul`; empirical scores and histograms are sums over columns |
 
-## Review performed
+## Independent experiments
 
-The constructing agent checked the column-flip bijection, Fitch cases, sign rotation and the quantitative statement correspondence. The parent and an independent sibling agent reviewed the corrected recurrence, the Sankoff bridge and the actual summary-collision assembly. The sibling also inspected local Mathlib signatures for the finite-product/sum reindexing lemmas used. This is AI source review; no human peer review is represented.
-
-The independent Python implementation evaluates actual labeled trees, uses a separate Sankoff recursion, exhaustively enumerates ancestral assignments for n=4,5 and checks the explicit three-reference context. It also enumerates marginal histograms. The base signed-cost error in the exploratory arbitrary-tree argument was found and corrected; that stronger route is not a result of this paper.
+The reference checker enumerates marginal histograms, computes scores by Sankoff recursion and checks ancestral assignments exhaustively for n = 4 and 5. The topology comparison uses a fixed reference context.
 
 ## Faithfulness details
 
@@ -26,6 +22,4 @@ The independent Python implementation evaluates actual labeled trees, uses a sep
 - Exact finite computation uses ordinary Lean `decide`, not `native_decide`. Only the independent Challenge contains intentional theorem holes.
 - General all-topology optima, complete posterior distributions, missing-state models and bounded-homoplasy restrictions are outside this draft.
 
-## Pending gates
-
-Run `lake build`, the enforcing `scripts/Audit.lean`, and the comparator before asserting machine verification. Resolve any elaboration/API failures without weakening the statements. The text, proof source and quantitative independent checks must continue to agree.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

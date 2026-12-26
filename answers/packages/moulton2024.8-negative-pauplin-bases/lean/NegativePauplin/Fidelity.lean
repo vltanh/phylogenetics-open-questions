@@ -85,9 +85,9 @@ theorem every_distinct_pair {m : ℕ} (x y : Taxon m) (hxy : x ≠ y) :
   · fin_cases x <;> fin_cases y
     all_goals try contradiction
     all_goals first
-      | exact ⟨core 0, by simp [edgeMatches, edgeEnds, core]⟩
-      | exact ⟨core 1, by simp [edgeMatches, edgeEnds, core]⟩
-      | exact ⟨core 2, by simp [edgeMatches, edgeEnds, core]⟩
+      | (refine ⟨core 0, ?_⟩; simp [edgeMatches, edgeEnds, core]; done)
+      | (refine ⟨core 1, ?_⟩; simp [edgeMatches, edgeEnds, core]; done)
+      | (refine ⟨core 2, ?_⟩; simp [edgeMatches, edgeEnds, core]; done)
   · fin_cases x
     · exact ⟨stem j, by simp [edgeMatches, edgeEnds, stem]⟩
     · exact ⟨left j, by simp [edgeMatches, edgeEnds, left]⟩
@@ -137,14 +137,17 @@ theorem rowSide_proper {m : ℕ} (r : Coord m) :
   · fin_cases k
     · refine ⟨by simp [rowSide], ?_⟩
       intro h
+      change rowSide (m := m) (Sum.inl 0) = Finset.univ at h
       have hx : (Sum.inl 1 : Taxon m) ∈ rowSide (Sum.inl 0) := by rw [h]; simp
       simpa [rowSide] using hx
     · refine ⟨by simp [rowSide], ?_⟩
       intro h
+      change rowSide (m := m) (Sum.inl 1) = Finset.univ at h
       have hx : (Sum.inl 0 : Taxon m) ∈ rowSide (Sum.inl 1) := by rw [h]; simp
       simpa [rowSide] using hx
     · refine ⟨by simp [rowSide], ?_⟩
       intro h
+      change rowSide (m := m) (Sum.inl 2) = Finset.univ at h
       have hx : (Sum.inl 0 : Taxon m) ∈ rowSide (Sum.inl 2) := by rw [h]; simp
       simpa [rowSide] using hx
   all_goals refine ⟨by simp [rowSide], ?_⟩
@@ -164,12 +167,13 @@ theorem rowSide_proper {m : ℕ} (r : Coord m) :
  theorem literal_pair {m : ℕ} (w : Weight m) (x y : Taxon m) (hxy : x ≠ y)
     (e0 : Coord m) (he : ∀ e, edgeMatches e x y ↔ e = e0) :
     literalCut w {x,y} = literalDegree w x + literalDegree w y - 2 * w e0 := by
+  classical
   have hcol : ∀ e,
       literalCoeff {x,y} e * w e =
         (if incident e x then w e else 0) + (if incident e y then w e else 0) -
         2 * (if e = e0 then w e else 0) := by
     intro e
-    rw [← he e]
+    simp only [← he e]
     have huv := endpoints_distinct e
     by_cases hux : (edgeEnds e).1 = x <;> by_cases huy : (edgeEnds e).1 = y <;>
       by_cases hvx : (edgeEnds e).2 = x <;> by_cases hvy : (edgeEnds e).2 = y <;>
@@ -327,7 +331,7 @@ theorem literal_gamma_at_c {m : ℕ} (w : Weight m) (r : Coord m) :
   apply Finset.sum_congr rfl
   intro e he
   by_cases hi : incident e (Sum.inl 2)
-  · simp [hi, Matrix.mulVec, dotProduct, Finset.mul_sum]
+  · simp only [if_pos hi, Matrix.mulVec, dotProduct, mul_one, Finset.mul_sum]
   · simp [hi]
 
 /-- The negative coefficient is forced for the exact right-inverse formula of the source. -/
@@ -378,11 +382,12 @@ theorem finite_pair_cut {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E
       (if u e = v e0 ∨ v e = v e0 then w e else 0) -
       2 * (if e = e0 then w e else 0) := by
     intro e
-    rw [← hiff e]
+    simp only [← hiff e]
     have h0 := hne e0
     have h := hne e
     by_cases h1 : u e = u e0 <;> by_cases h2 : u e = v e0 <;>
       by_cases h3 : v e = u e0 <;> by_cases h4 : v e = v e0 <;> simp_all <;> ring
+    all_goals exact (hne e0 (by symm; assumption)).elim
   unfold finiteCutValue
   simp_rw [hcol]
   simp [pairCutValue, edgeDegree, Finset.sum_sub_distrib, Finset.sum_add_distrib,
@@ -404,11 +409,12 @@ theorem finite_gamma_singleton_pair {V E : Type*} [Fintype E] [DecidableEq V] [D
         (v e ∈ ({u e0} : Finset V) ∧ u e ∉ ({u e0} : Finset V))) then w e else 0) =
       if e = e0 then w e else 0 := by
     intro e
-    rw [← hiff e]
+    simp only [← hiff e]
     have h0 := hne e0
     have h := hne e
     by_cases h1 : u e = u e0 <;> by_cases h2 : u e = v e0 <;>
       by_cases h3 : v e = u e0 <;> by_cases h4 : v e = v e0 <;> simp_all <;> ring
+    all_goals exact (hne e0 (by symm; assumption)).elim
   unfold finiteGamma
   simp_rw [hcol]
   simp

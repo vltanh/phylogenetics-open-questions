@@ -1,41 +1,7 @@
-# Palomar preparation and remaining validation
+# Local verification
 
-**Research status:** Partial for catalogue question `njmerge.3`.
-**Formal status:** source-reviewed uncompiled proof draft, 11 independent targets.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-Project path in the repository:
+Run `lake build` in `lean/`, then run `python3 checks/comparator.py` from the package root. The [comparison configuration](../lean/palomar/ReachableNJ/comparator.json) lists the shared targets.
 
-```
-njmerge.3-reachable-compatibility/lean
-```
-
-Files for Comparator/Palomar:
-
-- `palomar/ReachableNJ/Challenge.lean`: Mathlib-only definitions and 11 intentional targets.
-- `palomar/ReachableNJ/Solution.lean`: the same signatures, proved from the library.
-- `palomar/ReachableNJ/comparator.json`: exact target list; only `propext`,
-  `Classical.choice`, and `Quot.sound` permitted; NanoDa enabled.
-- `palomar/ReachableNJ/formalization.yaml`: official v0.4 metadata.
-- `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`: pinned Lean/Mathlib project.
-- `scripts/Audit.lean`: enforcing compiled axiom audit, prepared but not run.
-
-The Comparator's axiom list is a permitted-axiom policy, not a report of measured
-dependencies. Actual theorem dependencies have not been evaluated.
-
-`checks/package.py` creates `palomar-submission.zip` with the complete question directory
-(excluding the archive itself, caches, build temporaries and its own sidecar hashes).
-`MANIFEST.sha256` identifies the exact included source/PDF/check files;
-`palomar-submission.zip.sha256` hashes the archive. The manifest is also inside the archive.
-`--check` verifies all hashes, member names, bytes, CRCs and reproducible ZIP metadata.
-
-Before external submission, run the build, enforcing axiom audit and Comparator/NanoDa
-commands in the README. Fix any elaboration issues without weakening the targets and
-regenerate the archive. The uncompiled status is explicit in the metadata and manuscript;
-submission acceptance is not implied by source preparation.
-
-The finite formal scope is detailed in `formalization.md`. The paper's complexity
-corollary additionally composes with Steel's established Quartet Compatibility theorem
-and elementary encoding/bit-complexity bookkeeping. Those external results are not
-hidden as custom formal axioms.
-
-No external Palomar submission has been performed, and source authors have not been contacted.
+Lean proves the pairwise criterion, the incompatible five-label example, occurrence maps, strict integer metric forcing for typed schedules and the first incompatible update. The exact quartet rule has a split recurrence, a fixed-mate reduction and an admissibility criterion in terms of cherries. Every maximal legal history on a feasible nonempty active set reaches a single label and reconstructs a displaying tree. The paper assembles the schedule from the occurrence maps and supplies the complexity arguments and the encoding of larger binary trees. The Python implementation and practical performance are outside the formal model.

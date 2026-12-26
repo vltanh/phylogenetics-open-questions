@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{Choosing weights for Gaussian comparisons with the best model}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For Shimodaira's multiple-log-likelihood comparisons, neither constant
+weights nor inverse standard deviations uniformly minimize the expected
+confidence-set size. We prove both strict inequalities in the same
+three-candidate Gaussian covariance family and with a unique best model.
+For independent contrasts against a tested candidate, we give the exact
+weights minimizing the worst probability of retaining that candidate
+against prespecified single-challenger alternatives. Standardization is
+uniquely optimal for equal standardized shifts. Unequal shifts are handled
+by scalar bisection. For correlated Gaussian contrasts a finite grid in
+marginal probabilities gives an additive approximation for a prespecified
+design criterion while preserving coverage.
+\end{abstract}
+
+\section{Coverage, weights and their interpretation}
+
+Shimodaira \cite[\S\,2, Eqs.~(2)--(3), and \S\,3, p.~1757]{S}
+compares each candidate \(a\) with all others by maximizing
+\(r_{ab}(L_b-L_a)\). His guarantee protects a designated candidate
+maximizing expected log likelihood. He calls the constant-weight
+method MC and the inverse-standard-deviation method MS. He reports
+seven models for MC and eight for MS at level \(0.1\) in Table I and
+suggests that MS often returns fewer models when there are many
+candidates.
+
+We use a known-covariance Gaussian score experiment, the exact
+location experiment corresponding to the normal approximation in
+Shimodaira's \S\,2. Fix a target coverage \(p=1-\alpha\in(1/2,1)\). Let
+\(L_a\) be the observed score and \(\mu_a\) its mean. For row \(a\),
+put \(\sigma_{ab}=\operatorname{sd}(L_b-L_a)>0\). The centered vector
+of the \(d\) standardized contrasts is \(Z^a\) with standard normal
+marginals and known dependence. Write
+\[
+ \delta_{ab}=(\mu_b-\mu_a)/\sigma_{ab},\qquad
+ Y^a_b=Z^a_b+\delta_{ab}.
+\]
+The null for candidate \(a\) is \(\delta_{ab}\le0\) for all \(b\ne a\).
+For cutoffs \(t_b\) define the retention event \(Y^a_b\le t_b\) for
+every \(b\ne a\). At a null mean vector this event contains its
+all-tie counterpart under the same realization of \(Z^a\).
+Thus all-tie acceptance at least \(p\) gives at least \(p\) coverage
+for each designated best model. All-tie acceptance exactly \(p\)
+saturates the constraint. This is the marginal guarantee of
+Shimodaira's Eq.~(3).
+
+Every calibrated finite cutoff satisfies
+\(t_b\ge z_p=\Phi^{-1}(p)>0\), since the acceptance event is contained
+in the marginal event \(Z^a_b\le t_b\). Positive raw cutoffs
+\(b_{ab}=\sigma_{ab}t_b\) specify the original maximum statistic
+with weights \(1/b_{ab}\) and critical value one. Rescaling a row's
+weights makes no difference under recalibration. MC has equal
+\(b_{ab}\) within each row and MS has equal \(t_b\). The calibration
+here is exact and separate for every row. Weight design uses the
+known covariance and prespecified alternatives. Estimated covariance,
+finite bootstrap samples and choosing weights after seeing the
+contrasts are distinct problems.
+
+\section{Exact weights for independent contrasts}
+
+Fix a tested row with independent standard normal coordinates.
+Let \(h_i>0\) be the standardized size of a design shift in
+coordinate \(i\). In alternative \(i\), the mean of the standardized
+contrast vector is \(h_i e_i\), with all other means tied with the
+tested candidate. A class with shift at least \(h_i\) in that
+coordinate and nonnegative other shifts has its largest retention
+probability at the same vector. For a calibrated row
+\(\prod_i\Phi(t_i)=p\), that retention probability is
+\[
+ A_i(t)=p f_{h_i}(t_i),\qquad
+ f_h(t)=\frac{\Phi(t-h)}{\Phi(t)}.
+\tag{1}
+\]
+
+\begin{theorem}[Minimax cutoff]\label{minimax}
+For independent contrasts and positive design shifts, the unique
+calibrated row minimizing the maximum of \(A_i(t)\) has
+\[
+ t_i^{*}=f_{h_i}^{-1}(\eta_*),\qquad
+ \prod_{i=1}^d \Phi(f_{h_i}^{-1}(\eta_*))=p.
+\tag{2}
+\]
+There is one solution \(\eta_*\in(0,1)\) and the worst false retention
+is \(p\eta_*\). When all \(h_i=h\), the unique solution is MS
+with \(t_i=\Phi^{-1}(p^{1/d})\). If such equal standardized shifts
+are the design target and the raw contrast variances differ, MC
+has strictly higher worst false retention.
+\end{theorem}
+
+\begin{proof}
+For \(h>0\), the ratio \(f_h\) is continuous and strictly increasing
+from zero to one. For monotonicity, \(u(t)=\phi(t)/\Phi(t)\) has
+derivative \(-u(t)(t+u(t))<0\), since
+\[
+ t\Phi(t)+\phi(t)=\int_{-\infty}^t (t-s)\phi(s)\,ds>0.
+\]
+Therefore \((\log f_h)'(t)=u(t-h)-u(t)>0\). The left limit
+follows from \(f_h(t)\le \exp(ht-h^2/2)\), by bounding the normal
+density ratio for \(s\le t\). The right limit follows from the limits
+of both distribution functions. Hence the product in (2) is
+continuous and strictly increasing from zero to one.
+
+If \(\max_i f_{h_i}(t_i)\le\eta_*\), then every \(t_i\le t_i^*\).
+Any strict inequality lowers the all-tie probability below \(p\).
+For any row with all-tie acceptance at least \(p\), the false
+retention formula uses that acceptance as its multiplier. If its worst
+retention is at most \(p\eta_*\), it too has \(f_{h_i}(t_i)\le\eta_*\)
+for every coordinate. This proves optimality and uniqueness over the
+whole feasible region. When the shifts match, (2) has
+equal coordinates. Substituting the common standardized cutoff
+identifies MS and establishes the strict comparison with MC.
+\end{proof}
+
+The Gaussian likelihood ratio gives a second proof of
+strict monotonicity. For \(s<t\), the ratio
+\(\phi(s-h)/\phi(s)\) is strictly below
+\(\phi(t-h)/\phi(t)\). Integrating gives
+\(\Phi(t-h)\phi(t)<\Phi(t)\phi(t-h)\), the positivity
+condition for the derivative of \(f_h\).
+
+Equation (2) can be solved by nested monotone bisections, with one
+inner inversion per contrast and one outer variable. A fixed raw
+shift \(a>0\) has \(h_i=a/\sigma_i\). At a common \(t\), a larger
+\(h\) gives smaller \(f_h(t)\), so cutting off the stronger
+standardized contrasts less aggressively equalizes worst retention.
+For standard deviations \((1,2,4)\), a raw shift of two, and
+\(p=0.95\), the worst false retentions are approximately \(0.9500\),
+\(0.9157\), and \(0.8825\) for MC, MS, and (2), respectively.
+
+\section{Neither rule uniformly minimizes confidence-set size}
+
+The next result changes all rows together, as in the original
+comparison. Correlations between decisions for different rows are
+allowed. They are unnecessary for cardinality expectation, which is
+the sum of retention probabilities.
+
+\begin{theorem}[Opposite ranks with three candidates]\label{reverse}
+Let three score coordinates be independent with standard deviations
+\((0,1,s)\), \(s>0\). Let \(E_{\mathrm{MC}}\) and \(E_{\mathrm{MS}}\)
+denote their expected numbers of retained candidates with exact
+all-tie calibration in each row at the same \(p\in(1/2,1)\).
+At mean \((0,a,0)\), for every fixed \(a>0\) and sufficiently
+large \(s\), \(E_{\mathrm{MS}}<E_{\mathrm{MC}}\). At mean
+\((0,0,bs)\), for every fixed \(b>0\) and sufficiently large \(s\),
+\(E_{\mathrm{MC}}<E_{\mathrm{MS}}\). Both statements also hold for
+a positive-definite score covariance obtained by adding the same
+independent normal variable of positive variance to all three scores.
+\end{theorem}
+
+\begin{proof}
+Let \(z=\Phi^{-1}(p)\), \(q=\sqrt p\), and \(k=\Phi^{-1}(q)>z\).
+For rows 0 and 1, the first competitor is the other of 0 and 1.
+Under all ties, their standardized pair of contrasts converges to
+\((U,V)\) or \((-U,V)\), with independent standard normals \(U,V\).
+For MC, after dividing raw contrasts by \(s\), their maxima at
+all ties converge to \(\max(0,V)\), so the normalized MC cutoff
+converges to \(z\). For MS, the cutoff converges to \(k\), since
+the maximum of independent standard normals has CDF \(\Phi^2\).
+In row 2 the two standardized contrasts converge to the same
+\(-V\), and both raw contrasts divided by \(s\) have the same
+limit. Consequently the MS cutoff and the MC cutoff divided by
+\(s\) both tend to \(z\). Each claimed quantile convergence
+follows by bracketing the limiting \(p\)-quantile on either side,
+where the limiting CDF is continuous and strictly increasing.
+This includes the MC limit with an atom at zero, since \(z>0\).
+
+With mean \((0,a,0)\), the resulting limiting retention
+probabilities are
+\[
+\begin{array}{c|ccc}
+ &0&1&2\\\hline
+ \mathrm{MC} &p&p&p\\
+ \mathrm{MS} &q\Phi(k-a)&q\Phi(k+a)&p .
+\end{array}
+\]
+The row events converge because their limiting boundaries have
+probability zero. For MC's first two rows the low-variance contrast
+converges to zero under rescaling, strictly below \(z\).
+The sum \(\Phi(k-a)+\Phi(k+a)\) strictly decreases as \(a\) increases
+from zero, since \(k>0\) and \(\phi(k+a)<\phi(k-a)\). Thus the
+limiting MS cardinality is strictly smaller.
+
+With mean \((0,0,bs)\), the limiting probabilities are instead
+\[
+\begin{array}{c|ccc}
+ &0&1&2\\\hline
+ \mathrm{MC} &\Phi(z-b)&\Phi(z-b)&\Phi(z+b)\\
+ \mathrm{MS} &q\Phi(k-b)&q\Phi(k-b)&\Phi(z+b).
+\end{array}
+\]
+Here \(\Phi(z-b)=p f_b(z)<p f_b(k)=q\Phi(k-b)\) by the monotonicity
+in Theorem~\ref{minimax}. Strict inequalities between the limits
+hold eventually for the finite-\(s\) expectations.
+The shared noise leaves every contrast unchanged, and the sum of
+\(\operatorname{diag}(0,1,s^2)\) with a positive multiple of the
+all-ones matrix is positive definite for \(s>0\).
+\end{proof}
+
+At \(s=40,p=0.95,a=b=1\) deterministic normal quadrature gives
+expected sizes about \((2.851,2.732)\) for MC and MS in the first
+case, and \((2.477,2.614)\) in the second. The strict comparisons
+in the theorem follow from the limits independently of quadrature.
+
+\section{A certified design grid for correlated contrasts}
+
+For arbitrary Gaussian dependence within a row, prespecify a finite
+set \(D\) of alternative mean-contrast vectors. Write \(u_i=\Phi(t_i)\)
+and allow \(u_i=1\), a contrast with infinite cutoff. This gives the
+closed domain \([p,1]^d\). For any normalized shift vector \(\delta\) let
+\(A_\delta(u)=\Pr(Z_i+\delta_i\le \Phi^{-1}(u_i)\text{ for all }i)\).
+Take the design risk to be the maximum of \(A_\delta\) over \(D\).
+One can instead use any specified convex combination of these
+retention probabilities. For expected total size under a scenario,
+sum the row risks with the scenario's weights.
+
+\begin{theorem}[Grid approximation]\label{grid}
+Take equally spaced marginal cutoffs from \(p\) to \(1\) with mesh
+\(\varepsilon\). Minimize the design risk over grid points with
+\(A_0\ge p\), using exact distribution evaluations. The result has
+the required coverage and risk at most
+\[
+ \sqrt\varepsilon\,
+       \max_{\delta\in D}\sum_i\exp(\delta_i^2/2)
+\tag{3}
+\]
+above the closed-domain optimum. Probability computation
+is within each row and does not require independence.
+For a positive-definite contrast covariance, allowing infinite
+cutoffs leaves the infimum over finite feasible cutoffs unchanged.
+\end{theorem}
+
+\begin{proof}
+Round a feasible \(u\) upward in each coordinate. This retains
+feasibility. The only additional acceptance events at shift
+\(\delta\) have at least one coordinate in its added marginal
+interval. Its probability under the null marginal is at most
+\(\varepsilon\). The shifted standard normal distribution has
+likelihood ratio \(\exp(\delta_i x-\delta_i^2/2)\) against
+the null, with second moment \(\exp(\delta_i^2)\).
+Cauchy--Schwarz and a union bound give (3). The same bound shows
+continuity in \(u\), so a minimum exists on the nonempty compact
+closed feasible domain.
+
+If \(u\) has infinite cutoffs and \(A_0(u)>p\), slightly clipping
+them gives finite feasible points converging to \(u\).
+If \(A_0(u)=p\), some cutoff is finite, and any strict increase in
+that finite cutoff raises \(A_0\) by positive mass under a
+positive-definite Gaussian law. Increase that cutoff by an
+arbitrarily small amount before clipping the others. Continuity
+then gives convergence of the corresponding risks.
+\end{proof}
+
+The grid is intended for small candidate sets and an explicit loss.
+Equation (2) avoids the grid for independent contrasts in the
+single-challenger design. Larger correlated searches can use the
+same retention objective to compare a shortlist of prespecified
+weight choices, including MC and MS.
+
+\section{Relation to earlier selection procedures}
+
+Shimodaira \cite[\S\,2, Eq.~(2.1)]{S98} used standardized
+AIC differences and candidate-specific cutoffs. For equally sized
+models this score ordering is equivalent to log-likelihood ordering.
+That paper compares standardization to a pooled variance with one
+critical value for all candidates. The MC rule considered here instead
+calibrates a separate cutoff in each row. Shimodaira and Hasegawa
+\cite[pp.~1114--1115, Steps 1 and 4]{SH99} state coverage for
+prespecified weight matrices and give their MC and MS examples.
+Eckman, Plumlee and Nelson's pairwise discrepancy is the MS
+statistic for independent normal score estimates with known error
+variances \cite[Eq.~(7)]{EPN}. Their all-tie quantile is the tight
+cutoff for each fixed candidate and discrepancy
+\cite[\S\,6, Proposition 3]{EPN}. Table 1 compares discrepancy
+choices and Bayesian selection in their simulation.
+Shimodaira's AU test \cite[pp.~493--494]{AU} changes the
+calibration problem, while we compare weights within the
+original all-tie procedure. Chen, Brannath and Futschik \cite[\S\,4]{Chen}
+screen candidates adaptively. Weighted marginal multiple testing
+\cite[\S\,2]{Dobriban} optimizes a different collection of type-I
+and power criteria. Our criteria are worst row retention under
+specified challenger shifts and expected size of the inverted
+set. The proofs use the known-covariance Gaussian experiment
+and do not transfer its exact calibration to an estimated
+covariance or to singular tree-likelihood asymptotics.
+
+\paragraph{Credits.} Hidetoshi Shimodaira formulated the weight
+choice and gave the all-tie calibration. The-Anh Vu-Le directed
+the research.
+
+\begin{thebibliography}{9}
+\bibitem{S} Hidetoshi Shimodaira.
+Multiple Comparisons of Log-Likelihoods and Combining Nonnested
+Models with Applications to Phylogenetic Tree Selection.
+\emph{Communications in Statistics, Theory and Methods} 30 (2001),
+1751--1772. \href{https://doi.org/10.1081/STA-100105696}{doi:10.1081/STA-100105696}.
+\bibitem{S98} Hidetoshi Shimodaira.
+An application of multiple comparison techniques to model selection.
+\emph{Annals of the Institute of Statistical Mathematics} 50 (1998),
+1--13. \href{https://www.ism.ac.jp/editsec/aism/50/1.html}{Journal page}.
+\bibitem{SH99} Hidetoshi Shimodaira and Masami Hasegawa.
+Multiple comparisons of log-likelihoods with applications to
+phylogenetic inference. \emph{Molecular Biology and Evolution} 16
+(1999), 1114--1116.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026201}{doi:10.1093/oxfordjournals.molbev.a026201}.
+\bibitem{AU} Hidetoshi Shimodaira.
+An Approximately Unbiased Test of Phylogenetic Tree Selection.
+\emph{Systematic Biology} 51 (2002), 492--508.
+\href{https://doi.org/10.1080/10635150290069913}{doi:10.1080/10635150290069913}.
+\bibitem{EPN} David J. Eckman, Matthew Plumlee and Barry L. Nelson.
+Revisiting Subset Selection.
+\emph{Proceedings of the 2020 Winter Simulation Conference}.
+\href{https://informs-sim.org/wsc20papers/302.pdf}{Proceedings PDF}.
+\bibitem{Chen} Haoyu Chen, Werner Brannath and Andreas Futschik.
+Adaptive Multiple Comparisons With the Best.
+\emph{Biometrical Journal} 66 (2024), e202300242.
+\href{https://doi.org/10.1002/bimj.202300242}{doi:10.1002/bimj.202300242}.
+\bibitem{Dobriban} Edgar Dobriban.
+Weighted Mining of Massive Collections of \(P\)-Values by Convex
+Optimization. \emph{Information and Inference} 7 (2018), 251--275.
+\href{https://doi.org/10.1093/imaiai/iax013}{doi:10.1093/imaiai/iax013}.
+\end{thebibliography}
+\end{document}

@@ -29,7 +29,7 @@ mutual
       have hcf : ∀ i, colors cin f (a (σ i)).2 = colors cin f (b i).2 := by
         intro i
         exact (ha (σ i)).2.2 |>.trans ((congrArg cout (hσ i)).trans (hb i).2.2.symm)
-      obtain ⟨k₁, hk₁, hr₁⟩ := connectF cin cout allowed f
+      obtain ⟨k₁, hk₁, hr₁⟩ := connectF f
         (fun i => (a (σ i)).2) (fun i => (b i).2)
         (fun i => (ha (σ i)).2.1) (fun i => (hb i).2.1) hmf hcf
       have he : (fun i => a (σ i)) = (fun i => ((b i).1, (a (σ i)).2)) := by
@@ -37,7 +37,7 @@ mutual
         exact Prod.ext (hσ i) rfl
       have hd : TReach cin (.node l f) (fun i => a (σ i)) b k₁ := by
         rw [he]
-        exact TReach.below (cin := cin) (fun i => (b i).1) hr₁
+        exact TReach.descend (cin := cin) (fun i => (b i).1) hr₁
       refine ⟨k₀ + k₁, ?_, TReach.trans hr₀ hd⟩
       simp only [tNodes]
       nlinarith
@@ -54,10 +54,10 @@ mutual
         fun i => (List.cons.inj (hc i)).1
       have htail : ∀ i, colors cin f (a i).2 = colors cin f (b i).2 :=
         fun i => (List.cons.inj (hc i)).2
-      obtain ⟨k₀, hk₀, hr₀⟩ := connectT cin cout allowed t
+      obtain ⟨k₀, hk₀, hr₀⟩ := connectT t
         (fun i => (a i).1) (fun i => (b i).1)
         (fun i => (ha i).1) (fun i => (hb i).1) hm.1 hhead
-      obtain ⟨k₁, hk₁, hr₁⟩ := connectF cin cout allowed f
+      obtain ⟨k₁, hk₁, hr₁⟩ := connectF f
         (fun i => (a i).2) (fun i => (b i).2)
         (fun i => (ha i).2) (fun i => (hb i).2) hm.2 htail
       refine ⟨k₀ + k₁, ?_, FReach.cons hr₀ hr₁⟩

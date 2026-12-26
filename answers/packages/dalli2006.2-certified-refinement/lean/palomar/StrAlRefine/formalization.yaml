@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Certified split refinement with StrAl vector scores"
+  description: "Projected affine gap bounds, sharp suffix depth and terminating split refinement."
+  authors: ["Formal Phylogenetics"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68Q25", "90C39", "92D20"]
+sources:
+  - title: "Certified split refinement with StrAl vector scores"
+    authors: ["Formal Phylogenetics"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The manuscript and exact synthetic checks are bundled."
+  - title: "StrAl: progressive alignment of non-coding RNA using base pairing probability vectors in quadratic time"
+    authors: ["Deniz Dalli", "Andreas Wilm", "Indra Mainz", "Gerhard Steger"]
+    type: article
+    id: "doi:10.1093/bioinformatics/btl142"
+    location: "Sections 3 and 5, p. 1597"
+    relationship: background
+    note: "The authors propose adding an iterative refinement step."
+    author_endorsement: not-contacted
+status:
+  scope: Nested gap-opening intervals, prefix and suffix sufficiency, sharp history depth, score bounds, remaining gain and strict termination.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      tool_setup: Primary-source comparison, exact synthetic checks and independent kernel replay.
+fidelity:
+  divergences: The Lean model treats match and extension scores as fixed event terms. The executable profile grid, exact radical arithmetic and StrAl surrogate example are given in the manuscript and checks.
+review:
+  status: agent-reviewed
+  notes: Primary-source comparison, exact synthetic enumeration, and archived statement and proof verification.
+alignment:
+  namespace: "StrAlRefineChallenge"
+  statements:
+    - source: "Theorem 1, nested bounds for a charged pair event"
+      lean: "StrAlRefineChallenge.monotoneOpening"
+      module: "StrAlRefine.Solution"
+      status: proved
+    - source: "Theorem 1, sufficiency of the prefix coordinate and suffix moves"
+      lean: "StrAlRefineChallenge.commonSuffixState"
+      module: "StrAlRefine.Solution"
+      status: proved
+    - source: "Theorem 2, sufficient trailing-gap history"
+      lean: "StrAlRefineChallenge.sufficientDepth"
+      module: "StrAlRefine.Solution"
+      status: proved
+    - source: "Theorem 2, sharp ambiguity for any shorter suffix"
+      lean: "StrAlRefineChallenge.necessaryHistory"
+      module: "StrAlRefine.Solution"
+      status: proved
+    - source: "Theorem 1, per-path affine score bounds"
+      lean: "StrAlRefineChallenge.scoreSandwich"
+      module: "StrAlRefine.Solution"
+      status: proved
+    - source: "Section 4, certified gain bound for a final split"
+      lean: "StrAlRefineChallenge.boundedGain"
+      module: "StrAlRefine.Solution"
+      status: proved
+    - source: "Section 4, finite strict ascent"
+      lean: "StrAlRefineChallenge.strictTermination"
+      module: "StrAlRefine.Solution"
+      status: proved
+acknowledgements: "Dalli and coauthors, Gotoh, Kececioglu, Zhang, Starrett, Lean, and Mathlib."

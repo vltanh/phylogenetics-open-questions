@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\title{A single-exponential algorithm for signed breakpoint median at average distance}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given $k$ signed linear permutations of the same genes, is there a signed permutation of total breakpoint distance at most $d$? We give an exact constructive algorithm running in $2^{10\lceil d/k\rceil}\operatorname{poly}(n,k)$ time. This resolves the average-distance parameter asked about by Gramm. The main step shows that an optimal single chromosome must use each adjacency present in more than five sixths of the input orderings, except when its endpoints already lie on the same path of gene edges and retained majority adjacencies. The resulting cycles may be arbitrarily long. Their openings can be optimized together without a length-dependent exponent.
+\end{abstract}
+
+\section{Signed orderings and supported adjacencies}
+Gramm defines signed orderings with a distinguished start $s$ and end $t$, and counts absent signed adjacencies, including both ends \cite[Definitions 7.1.1--7.1.4, pp.~110--113]{gramm}. Section 7.3, p.~131, proposes normalizing the total-distance budget $d$ by the number of inputs $k$ or by a smaller function of $k$; Section 9.4, p.~164, returns to $d/k$. Gramm and Niedermeier \cite{gn} give a search-tree bound parameterized by total distance. Cunha, Sau and Souza \cite[Theorem 4.2]{css} study total-distance kernels for unsigned permutations. The normalized branching analysis \cite{partial} yields fixed-parameter tractability for the sublinear denominators $\sqrt{k}$ and $\log k$.
+
+Use a pair of extremities for each gene and an extra pair for $s,t$. Denote these $n+1$ compulsory edges by $J$. Each input induces a perfect matching $I$ on the $2(n+1)$ extremities, its adjacencies. The union $J\cup I$ is one alternating cycle. Conversely, traverse the marker edge from $t$ to $s$, then follow the cycle; its direction of traversal of each gene gives the signed ordering. Reversing a segment reverses order and signs. The marker fixes the reading direction, so no orientation ambiguity remains. For positive $n$, connectedness and the two matching conditions suffice. The empty order has score zero. The edge for an internal consecutive pair is the same under reversal and simultaneous negation, precisely Gramm's successor convention. The two marker extremities distinguish first and last positions. Hence $d_{\rm bp}(I,M)=|I\setminus M|$. This use of adjacency weights in a traveling-salesman formulation is classical \cite{ghs}. We allow a solution to use edges of weight zero \cite[Lemma 7.1.6]{gramm}.
+
+For an undirected edge $e$ let $w(e)$ count the inputs containing it. A tour means the adjacency matching $M$ of a single chromosome. Its score is $w(M)=\sum_{e\in M}w(e)$. Its total distance $D(M)$ satisfies
+\[
+ D(M)=k(n+1)-w(M)=\sum_{e\in M}(k-w(e))=\sum_{e\notin M}w(e).
+\]
+The incident edge weights sum to $k$ at every extremity. Edges of weight greater than $k/2$ consequently form a matching. Call an edge heavy if $w(e)>5k/6$, medium if $k/2<w(e)\le5k/6$, and light otherwise. Write $H$ for the heavy edges and $B$ for the medium edges.
+
+\begin{lemma}\label{size}
+If $D(M)\le d$ then $|B|\le8d/k$ and at most $2d/k$ of the edges of $M$ are light.
+\end{lemma}
+\begin{proof}
+Each retained medium edge contributes at least $k/6$ to the first deficit sum, and each omitted medium edge more than $k/2$ to the second. Each retained light edge contributes at least $k/2$ to the first sum.
+\end{proof}
+
+\begin{thm}\label{exchange}
+Let $M$ maximize $w(M)$ among tours. If a heavy edge $ab$ is absent, its endpoints are already connected by gene edges and retained edges of weight greater than $k/2$.
+\end{thm}
+\begin{proof}
+Let $ax,by$ be the edges of $M$ incident to $a,b$. They are distinct, with weights at most $k-w(ab)$. Replace them by $ab,xy$. If the result is one alternating cycle, its gain is at least $w(ab)-2(k-w(ab))>0$.
+
+Otherwise the replacement closes two alternating cycles. This argument may temporarily produce a two-edge cycle consisting of a gene edge and a matching edge on the same endpoints; regard these as distinct coloured copies. Consider the cycle containing $ab$. Its path from $a$ to $b$ after omitting $ab$ uses only original gene and matching edges. If $a,b$ had no connection as stated, this path would contain a matching edge $uv$ of weight at most $k/2$. Remove $uv$ and the new $xy$ in the other cycle, then join the two paths crosswise with two matching edges. Both reconnections between distinct paths yield one alternating cycle. This changes the original tour by deleting $ax,by,uv$ and installing $ab$ and two nonnegative-weight edges. The gain is at least
+\[
+ w(ab)-2(k-w(ab))-k/2=3w(ab)-5k/2>0 .
+\]
+The new cycle still contains the fixed marker edge and represents a valid signed ordering. Both improvements contradict maximality.
+\end{proof}
+
+\begin{cor}\label{structure}
+Guess $F=M\cap B$ correctly for an optimal tour. Every heavy edge on a path of $J\cup H\cup F$ is retained. Every proper cycle in that graph has exactly one omitted edge, which is heavy. If the graph itself is a spanning cycle, it is the optimum in this branch.
+\end{cor}
+\begin{proof}
+The graph is a union of alternating paths and cycles, including isolated gene edges as paths. The connecting path in Theorem~\ref{exchange} uses only $J$, $F$ and retained heavy edges. For an omitted heavy edge this path must be the rest of its cycle in the graph. Thus a cycle can omit at most one heavy edge and a path none. A proper cycle cannot be part of a connected tour, so must open once. If the graph is a spanning cycle, deleting a single matching edge leaves exactly two unmatched endpoints, forcing that edge back in.
+\end{proof}
+
+\section{Optimizing the openings and order}
+Cap the nonnegative budget at $k(n+1)$, since every ordering has total distance at most this value. Let $r=\lceil d/k\rceil$ for $k\ge1$. Reject if $|B|>8r$. Enumerate the subsets $F$ of $B$. Compute the components of $J\cup H\cup F$. If this is a spanning cycle, record its score. Otherwise let $p$ be the number of components. Skip the branch if $p>2r$. A feasible optimal tour in its correct branch uses one light joining edge per component after opening its proper cycles, including the closing edge of a one-component path. Lemma~\ref{size} therefore justifies the cutoff.
+
+For each path component, its two endpoint orders are choices of entry and exit. For each proper cycle, choose any heavy edge to remove and use its two orientations of the resulting path. Skip a cycle with no choices. The initial fixed score is $w(H\cup F)$. A cycle opening costs the weight of the removed edge. Each external joining edge earns its weight, including zero if absent from all inputs. In a branch where the guess happened to exclude a medium adjacency subsequently reintroduced as a joining edge, the result is still a legitimate tour, so accepting it is sound.
+
+Choose one component as the first. For each of its orientations and possible openings, fix the entry $a$ and exit $b$. A subset dynamic program stores the best additional weight for the selected components and the current exit. Appending a choice $(u,v)$ earns the connector to $u$, subtracts its opening cost, and sets the exit to $v$. Close by joining the last exit to $a$. An induction on the number of remaining components proves the recurrence: every completion has a first unused component and one of its listed orientations and openings; concatenation gives every candidate. Distinct components are vertex-disjoint. The resulting cycle contains every gene edge and traverses each gene once. Predecessor pointers return the optimal signed order in the branch.
+
+\begin{thm}\label{fpt}
+For $k$ signed linear input orderings, an optimal witness of total breakpoint distance at most $d$, or a correct rejection, can be computed in $2^{10\lceil d/k\rceil}\operatorname{poly}(n,k)$ time. There is no bound on the number of orderings or the size of a proper cycle.
+\end{thm}
+\begin{proof}
+Every assembled candidate is a tour. If an optimum is within budget, its choice of $F$ survives all cutoffs and Corollary~\ref{structure} supplies its openings. The subset recurrence finds a tour at least as good. There are at most $2^{8r}$ choices of $F$ and $2^{2r}$ component subsets in each admitted branch. The total number of orientation/opening choices is at most $2(n+1)$: each cycle choice corresponds to an endpoint of a distinct matching edge, each path contributes two. For fixed first entry there are at most $2(n+1)$ exits per subset; there are at most $2(n+1)$ initial choices and transitions per state. After reading and capping the budget, the score arithmetic uses numbers polynomial in $n,k$. These bounds and polynomial reconstruction give the stated time.
+\end{proof}
+
+\begin{cor}\label{dispersion}
+Let $A=k^{-2}\sum_{i,j}d_{\rm bp}(I_i,I_j)$, and let $\rho$ be the minimum mean distance to a signed ordering. Then $A/2\le\rho\le A$. An optimal ordering without a supplied budget is computable in $2^{O(\lceil A\rceil)}\operatorname{poly}(n,k)$ time.
+\end{cor}
+\begin{proof}
+Average $d(I_i,I_j)\le d(I_i,M)+d(M,I_j)$ over ordered pairs. For the other inequality, the best input as center has mean cost at most the average over input centers, which is $A$. One can compute $k^2 A=\sum_e w(e)(k-w(e))$ by counting ordered input pairs at each adjacency. Use $\lfloor kA\rfloor$ as a valid budget in Theorem~\ref{fpt}.
+\end{proof}
+
+The mean-distance result immediately covers any normalization $d/f(k)$ with $0<f(k)\le Ck$ for a constant $C$, in particular all three denominators in the original question. Corollary~\ref{dispersion} supplies an observable factor-two scale for the optimum total distance for every dataset. How dispersion changes as additional real genomes are sampled depends on the sampling setting. The tests use synthetic signed permutations and cycle families with certified optima. Lean verifies the frequency budgets, the exchange inequality, the subset-table bound, and the dispersion inequalities. The signed tour exchange and the dynamic program are proved in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Tübingen, 2003, Chapters 7 and 9. \url{https://d-nb.info/973911271/34}.
+\bibitem{gn} J. Gramm and R. Niedermeier. Breakpoint medians and breakpoint phylogenies: a fixed-parameter approach. \emph{Bioinformatics} 18 (2002), S128--S139. \href{https://doi.org/10.1093/bioinformatics/18.suppl_2.S128}{Publisher}.
+\bibitem{css} L. Cunha, I. Sau and U. Souza. On the parameterized complexity of the median and closest problems under some permutation metrics. \emph{Algorithms Mol. Biol.} 19 (2024), 24. \href{https://doi.org/10.1186/s13015-024-00269-z}{Publisher}.
+\bibitem{ghs} I. Pe'er and R. Shamir. The median problems for breakpoints are NP-complete. \emph{Electronic Colloquium on Computational Complexity}, TR98-071 (1998). See also M. Haghighi and D. Sankoff, Medians seek the corners, and other conjectures, \emph{BMC Bioinformatics} 13 (2012), S5. \href{https://doi.org/10.1186/1471-2105-13-S19-S5}{Genome-tour reduction}.
+\bibitem{partial} Formal Phylogenetics research project. Normalized distance for signed breakpoint medians. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/549}{PR 549}.
+\end{thebibliography}
+\end{document}

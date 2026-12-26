@@ -1,0 +1,13 @@
+module
+import AlignmentDetours.Solution
+
+#print axioms AlignmentDetoursChallenge.alignment_arc_increases_rank
+#print axioms AlignmentDetoursChallenge.retained_path_count
+#print axioms AlignmentDetoursChallenge.projection_preserves_conserved_summary
+#print axioms AlignmentDetoursChallenge.strict_cost_iff_hull_omits_zero
+#print axioms AlignmentDetoursChallenge.splice_difference
+#print axioms AlignmentDetoursChallenge.realizable_excludes_balanced_detours
+#print axioms AlignmentDetoursChallenge.realizable_iff_detour_hull
+#print axioms AlignmentDetoursChallenge.marked_balance_obstructs_cost
+#print axioms AlignmentDetoursChallenge.two_best_survive_translation
+#print axioms AlignmentDetoursChallenge.coordinate_potentials_imply_margin

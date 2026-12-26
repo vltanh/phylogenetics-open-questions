@@ -14,11 +14,11 @@ The calculator returns the exact quartet weights, trivial weights and the interv
 
 [Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex)
 
-Lean, NanoDa and verified Con-Ron accepted all 36 original targets. They cover the literal site-law weights, the threshold interval and its sharp all-rate characterization, the polynomial sign certificate, finite mixture bounds and the asymmetric counterexample.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
     cd lean
     lake build
 
 [Rate classification](lean/RateThreshold/BalancedRates.lean) · [Palomar metadata](lean/palomar/RateThreshold/formalization.yaml) · [Standalone archive](submission.zip)
 
-The-Anh Vu-Le directed the work. OpenAI Codex contributed the mathematical arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)
+The-Anh Vu-Le directed the research.

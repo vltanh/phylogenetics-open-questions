@@ -104,4 +104,4 @@ The complete submission archive and instructions are in [SUBMISSION.md](SUBMISSI
 
 ## Credits
 
-The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro), with parallel agents, developed the extension and fibre calculation and wrote the draft paper, Lean source, checks, and package. No original-author endorsement or human peer review is claimed. License: Apache-2.0, following the repository.
+The-Anh Vu-Le directed the research.

@@ -102,4 +102,50 @@ theorem six_full_fourier_preimages (v : Params) :
       fourierMix v g1 g2 g3 g4=fourierMix sample g1 g2 g3 g4) ↔ v ∈ witnessSet := by
   exact JCFibres.six_full_fourier_preimages v
 
+theorem reciprocal_pair (q t u y z : ℝ) (ht : t ≠ 0) (hu : u ≠ 0)
+    (hx : q*t+(1-q)*u = 0) (hy : q*y+(1-q)*z = 0)
+    (hc : q*t*y+(1-q)*u*z = 1) : y = -1/u ∧ z = -1/t := by
+  exact JCFibres.reciprocal_pair q t u y z ht hu hx hy hc
+
+theorem opposite_moment (a b c d w : ℝ) :
+    (a - (w*a+(1-w)*b)) * (d - (w*c+(1-w)*d)) +
+    ((w*a*c+(1-w)*b*d) - (w*a+(1-w)*b)*(w*c+(1-w)*d)) = 0 := by
+  exact JCFibres.opposite_moment a b c d w
+
+theorem singular_affine (a b c d e f t u : ℝ)
+    (h0 : a*d = 0) (h1 : a*e+b*d = 0)
+    (h2 : a*f+b*e+c*d ≠ 0) (h3 : b*f+c*e = 0) (h4 : c*f = 0)
+    (h : (a+b*t+c*t^2)*(a+b*u+c*u^2) < 0) :
+    a = 0 ∧ c = 0 ∧ d = 0 ∧ f = 0 ∧ b*e ≠ 0 := by
+  exact JCFibres.singular_affine a b c d e f t u h0 h1 h2 h3 h4 h
+
+theorem opposite_root_bound (F : Polynomial ℝ) (hF : F ≠ 0)
+    (hd : F.natDegree ≤ 4) (s : Finset (ℝ × ℝ))
+    (hs : ∀ p ∈ s, F.eval p.1 = 0 ∧ F.eval p.2 = 0 ∧ p.1*p.2 < 0) :
+    s.card ≤ 8 := by
+  exact JCFibres.opposite_root_bound F hF hd s hs
+
+theorem affine_corner (a b x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+    a ≤ (1-x)*a+x*b ∨ b ≤ (1-x)*a+x*b := by
+  exact JCFibres.affine_corner a b x hx hx'
+
+theorem rank_one_minimum (q r x y : ℝ)
+    (hq : 0 < q) (hr : 0 < r) (hr' : r ≤ 1)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    1+r*(x+y)+(1-r)*x/q ≤ (r*q+1-r)*(1+x/q)*(1+y/q)+r*(1-q) := by
+  exact JCFibres.rank_one_minimum q r x y hq hr hr' hx hy
+
+theorem singular_weights (t u b q w : ℝ) (ht : t ≠ u) (hb : b ≠ 0)
+    (hm : q*t+(1-q)*u = 0) (hw : w*(b*t)+(1-w)*(b*u) = 0) : w = q := by
+  exact JCFibres.singular_weights t u b q w ht hb hm hw
+
+theorem rank_one_box (x y z : ℝ) (F : ℝ → ℝ → ℝ → ℝ)
+    (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 ≤ y) (hy' : y ≤ 1)
+    (hz : 0 ≤ z) (hz' : z ≤ 1)
+    (h₁ : ∀ i j k, F i j k = (1-i)*F 0 j k+i*F 1 j k)
+    (h₂ : ∀ i j k, F i j k = (1-j)*F i 0 k+j*F i 1 k)
+    (h₃ : ∀ i j k, F i j k = (1-k)*F i j 0+k*F i j 1) :
+    ∃ i j k : ℝ, (i=0 ∨ i=1) ∧ (j=0 ∨ j=1) ∧ (k=0 ∨ k=1) ∧ F i j k ≤ F x y z := by
+  exact JCFibres.rank_one_box x y z F hx hx' hy hy' hz hz' h₁ h₂ h₃
+
 end JCFibresChallenge

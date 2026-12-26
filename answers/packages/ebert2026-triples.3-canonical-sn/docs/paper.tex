@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\SN}{SN}
+\title{Which required rooted triples survive in the canonical LCA network?}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A required rooted triple $xy\mid z$ survives in the canonical DAG of Ebert, Lindeberg and Hellmuth precisely when $z$ lies outside the classical SN-closure of $\{x,y\}$. This computes the exact count on sparse as well as dense input. For dense inputs the SN-tree gives a cubic-time algorithm. No positive worst-case count holds even for dense inputs containing exactly one triple on every three leaves and having a nonrealizable input relation. We extend the characterization to prescribed forbidden triples.
+\end{abstract}
+
+In \cite[Section 7, p.~28]{ELH}, Ebert, Lindeberg and Hellmuth ask which required triples their canonical DAG displays when the initial relation is nonrealizable, and how many must survive. They also ask about forbidden triples. Their display notion compares unique least common ancestors (LCAs): $xy\mid z$ is displayed if the LCA of $x,y$ lies strictly below the common value of the LCAs of $x,z$ and $y,z$.
+
+Write $xy=\{x,y\}$, including $xx=\{x\}$. For a relation $B$ between such pairs, let $S$ be the pairs occurring in $B$ together with every singleton. Its closure $\cl(B)$ is the intersection of the transitive cross-consistent supersets of $B$ containing the diagonals on $S$ \cite[Section 3]{ELH}. Cross-consistency says that $ab$ below $q$ follows from $ac$ and $bd$ below $q$ whenever $ab$ is supported. The canonical DAG is the Hasse diagram of the preorder $\cl(B)$ on $S$ after identifying mutual comparisons \cite[Definitions 3.4--3.5]{ELH}. We work with seeds that compare two proper pairs of distinct leaves. This includes the required-triple seed and every new comparison adjoined for forbidden triples. Singletons represent leaves for these seeds.
+
+\begin{lemma}\label{lem:columns}
+For $q\in S$, form $C(q)$ from the leaves of $q$ by repeatedly applying the implication $v\to u$ on leaf sets for every $(u,v)\in B$: when both leaves of $v$ belong to the set, add the leaves of $u$. For $p,q\in S$,
+\[
+(p,q)\in\cl(B)\quad\Longleftrightarrow\quad p\subseteq C(q).
+\]
+The canonical poset is isomorphic to the distinct sets $C(q)$ ordered by inclusion, and the LCA of a supported pair $q$ corresponds to $C(q)$.
+\end{lemma}
+\begin{proof}
+The relation on the right, restricted to $S^2$, contains $B$ and the diagonals on $S$. If $u\subseteq C(v)$, minimality of leaf closure gives $C(u)\subseteq C(v)$; hence the relation is transitive. It is cross-consistent since $ac,bd\subseteq C(v)$ imply $ab\subseteq C(v)$. It is therefore an upper bound for $\cl(B)$.
+
+Conversely write $Q=\cl(B)$ and $A_q=\{x:(xx,q)\in Q\}$. The diagonals on $S$ and cross-consistency show $q\subseteq A_q$: use the comparison $(q,q)$ twice to obtain the singleton predecessors. If $v\in S$ and $v\subseteq A_q$, use the two singleton predecessors as the witnesses for cross-consistency to deduce $(v,q)\in Q$. Thus $A_q$ is closed under the seed's leaf implications. Indeed, $(u,v)\in B$ and $v\subseteq A_q$ give $(u,q)\in Q$ by transitivity and then $u\subseteq A_q$ by cross-consistency. Consequently $C(q)\subseteq A_q$, and $p\subseteq C(q)$ implies $(p,q)\in Q$ as above.
+
+The relation $p\subseteq C(q)$ is equivalent to $C(p)\subseteq C(q)$, proving the order isomorphism. Singleton closures are singletons, since all premises here have two distinct leaves. A supported $q$ has $C(q)$ as its least containing cluster, giving the claimed LCA.
+\end{proof}
+
+For required triples $\mathcal R$, the seed has $xy\le xz$ and $xy\le yz$ for every $xy\mid z\in\mathcal R$. Its leaf implications reduce to
+\[
+ x,z\longrightarrow y,\qquad y,z\longrightarrow x.
+\]
+This is precisely Jansson and Sung's $\SN$-closure \cite[p.~65, Lemma 7]{JS}. Its definition and their single-pair algorithm apply without density assumptions.
+
+\begin{theorem}\label{thm:survive}
+The required triples displayed by $\mathcal G_{R_{\mathcal R}}$ form the set
+\[
+\{xy\mid z\in\mathcal R:z\notin\SN(\{x,y\})\}.
+\]
+\end{theorem}
+\begin{proof}
+The two outer closures $C(xz)$ and $C(yz)$ each contain $x,y,z$. Each contains the other's generators, so they coincide and contain $C(xy)$. They equal $C(xy)$ precisely when $z\in C(xy)$. Apply Lemma~\ref{lem:columns}.
+\end{proof}
+
+The cardinality of the displayed set is the exact survivor count. A pair closure takes $O(n+|\mathcal R|)$ time by indexing each implication under both premise leaves and visiting a newly reached leaf only once. Running this for the $k$ distinct required cherries and scanning the triples costs $O(k(n+|\mathcal R|)+|\mathcal R|)$. If $\mathcal R$ is dense, Jansson, Nguyen and Sung give a tree whose LCA cluster for $x,y$ is exactly $\SN(\{x,y\})$ and construct it in $O(n^3)$ \cite[Lemma 3.5, Theorem 3.1]{JNS}. Precompute the tree LCA for each pair by walking ancestor paths in $O(n^3)$ total, and depth-first entry/exit times for constant-time cluster membership. Scanning the input then takes $O(n^3)$ time overall, linear in the number of dense input triples.
+
+\begin{theorem}\label{thm:zero}
+For every $n\ge4$, some required family has exactly one rooted triple on each three-element subset, its seed is nonrealizable, and none of its required triples survives.
+\end{theorem}
+\begin{proof}
+Place $0,\ldots,n-1$ in cyclic order. Prescribe the cherry $i,i+1$ on each consecutive triple $i,i+1,i+2$ (indices modulo $n$). These leaf triples are distinct even at $n=4$. On the other three-subsets choose a cyclically adjacent cherry if available. If none is available choose any cherry except $\{0,2\}$. This chord is never a cherry. Starting from any adjacent pair $i,i+1$, the prescribed triple $(i-1)i\mid i+1$ adds $i-1$. Repetition around the cycle gives all the leaves. From a nonadjacent pair $i,j$ use the triple on $i,i+1,j$. Its selected cherry is adjacent (also if the triple was prescribed). The cherry therefore contains $i+1$ and one of $i,j$, and the other is its outgroup. The closure of $i,j$ acquires $i+1$ and now contains an adjacent pair. Every pair closure is thus the entire set. Theorem~\ref{thm:survive} gives the count zero.
+
+To verify the question's nonrealizability hypothesis, the seed has $01\le02$ by $01\mid2$. It has no outgoing edge from $02$, since $02$ is never a cherry. There is no reverse path in the raw seed. All proper pairs are supported by density, and Lemma~\ref{lem:columns} gives $02\le01$ in the closure. This violates condition (X2) of \cite[Theorem 3.7]{ELH}. For three leaves a non-thin example is $01\mid2,02\mid1$. Here $12$ has no outgoing edge, but its closure ties it to both other pairs.
+\end{proof}
+
+\paragraph{Prescribed forbidden triples.}
+Initialize $C$ using the required implications. For a forbidden $xy\mid z$ with $xy,xz,yz\in S$, activate the implication $xy\to z$ when $y\in C(xz)$, $x\in C(yz)$ and $z\notin C(xy)$. Add activated implications, recompute leaf closures and repeat to stability. At most $|\mathcal F|$ activations can occur. Call the resulting closure $C_*$.
+
+\begin{corollary}\label{cor:forbid}
+In the canonical DAG from any final relation in \cite[Definition 5.11]{ELH}, and in its forbidden-pair extension, the surviving required triples are precisely $xy\mid z\in\mathcal R$ with $z\notin C_*(xy)$. The extended DAG displays no forbidden triple even when the input is inconsistent.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:columns} translates the four positive comparisons in Definition 5.11 into $y\in C(xz)$ and $x\in C(yz)$: each of the two outer closures must contain all three leaves. Its two absent reverse comparisons both say $z\notin C(xy)$. No triple with an unsupported pair can pass this test because the relation has support $S$. Adjoining the two reverse comparisons adds precisely the one new leaf implication $xy\to z$. Closing the already-closed relation after adjoining them has the same effect as closing the augmented seed, by extensivity, monotonicity and idempotence. The least-model argument now gives the same terminal state for serial or batched activations: in any closed superrelation satisfying the positive four-comparison implications, each activation is forced, while a terminal state satisfies those implications by transitivity. The required-case proof applies to the final closures.
+
+For a supported forbidden triple, display would give exactly the active pattern; termination excludes it. Each remaining forbidden triple contains an unsupported pair to which the extension in Definition 5.7 assigns two incomparable LCAs. Observation 2.5 leaves the LCAs of every other pair and the order on old vertices unchanged, preserving all required-triple tests. To count forbidden displays in the unextended canonical DAG as well, the LCA of any unsupported pair is its unique minimal containing cluster in the family $\{C_*(q):q\in S\}$ when it exists, and is undefined otherwise. The same containment poset therefore suffices for every query. None of these tests presumes a common realization.
+\end{proof}
+
+\paragraph{Verification.}
+The exact checker recomputes the canonical relation and compares the quotient least common ancestor tests with the leaf rule. Lean proves the comparison and survivor equivalences, the effect of adding the reverse-comparison implications, and the activation and terminal exclusion tests for supported forbidden triples. The cyclic construction, schedule independence and the unsupported-pair extension are proved in the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ELH} P.~A. Ebert, A. Lindeberg and M. Hellmuth, \emph{Novel Triple-Based Problems for the Construction of Phylogenetic Networks via Least Common Ancestors}, arXiv:2606.24415v1 (2026). \url{https://arxiv.org/abs/2606.24415v1}.
+\bibitem{JS} J. Jansson and W.-K. Sung, \emph{Inferring a level-1 phylogenetic network from a dense set of rooted triplets}, Theoretical Computer Science 363 (2006), 60--68. \url{https://doi.org/10.1016/j.tcs.2006.06.022}.
+\bibitem{JNS} J. Jansson, N.~B. Nguyen and W.-K. Sung, \emph{Algorithms for Combining Rooted Triplets into a Galled Phylogenetic Network}, SODA 2005, Section 3.1. \url{https://df.lth.se/~jj/Publications/triplets_to_gn4_SODA2005.pdf}.
+\end{thebibliography}
+\end{document}

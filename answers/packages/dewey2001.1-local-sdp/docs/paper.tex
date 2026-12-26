@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{Local statistically dominant paths with arbitrary gap penalties}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Dewey's statistically dominant path method builds a table of sums over
+alignment paths and divides by the number of paths before traceback.
+The local recurrence uses both operations with free starts and ends, optional endpoint masks, and a lower bound on the number of paired positions. The traceback selects among averages over competing
+path families and produces an alignment whose weight meets the chosen
+endpoint average. The algorithm accepts arbitrary gap weights, including
+weights specific to a segment. For length-only gaps, polynomial
+multiplication gives a subcubic evaluation for equal-length inputs
+and a fixed lower bound on paired positions.
+\end{abstract}
+
+\section{The local path families}
+
+Dewey \cite[\S7, p.~188]{Dewey} asks for a local version of his global
+statistically dominant path (SDP) algorithm. The long-gap recursion on
+pp.~182 and 185 first accounts for a whole unpaired run and then takes
+a paired step. The worked example in \S4, p.~184 divides each partition
+sum by its path count before choosing a traceback. The local recurrence uses the same sum and count with paired boundary positions. A paired position may be a match or a mismatch.
+
+For sequences of lengths \(n,m\), use the grid
+\(V=[1,n]\times[1,m]\). Write \(u\prec v\) if both coordinates of \(v\)
+are strictly greater and one increases by exactly one. A path is a
+nonempty sequence of grid points linked by this relation. A point pairs
+the corresponding positions. For each step the positions skipped on
+one sequence constitute a single contiguous internal gap.
+A local path starts and ends at paired positions. Unused prefixes and
+suffixes are omitted with unit weight. This rule gives unique local
+boundaries and allows exactly the interpair transitions described by
+Dewey's diagram (5.4). It specifies a local boundary convention
+independently of the end gaps allowed in his global example.
+
+Let \(q(v)\ge0\) be the pair weight and \(g(u,v)\ge0\) the gap weight,
+with \(g(u,v)=1\) when neither sequence skips a position. For a gap we
+allow any length penalty or segment-specific weight. A finite
+additive gap penalty \(p\) can be encoded by \(g=e^{-p}\).
+The path weight is
+\[
+ w(v_1,\ldots,v_a)=q(v_1)\prod_{s=2}^a g(v_{s-1},v_s)q(v_s).
+\]
+A zero weight is permissible and the path still enters the count.
+Let \(S,T\subseteq V\) be the allowed first and last points. For fully
+local alignment use \(S=T=V\). Choose a minimum \(\ell\ge1\) for the
+number of paired positions.
+
+For \(1\le k\le\ell\), let \(\mathcal P_{v,k}\) consist of paths that
+begin in \(S\), end at \(v\), and have \(\min(a,\ell)=k\). Define
+\[
+ F_{v,k}=\sum_{P\in\mathcal P_{v,k}} w(P),\qquad
+ C_{v,k}=|\mathcal P_{v,k}|,\qquad
+ R_{v,k}=F_{v,k}/C_{v,k}\quad(C_{v,k}>0).
+\]
+This is a separate average at each endpoint over all eligible starts
+and internal paths. Fixing a single point in each of \(S\) and \(T\)
+with \(\ell=1\) recovers the partition sum and path count for the
+corresponding pair-anchored global problem on the same graph. That
+statement imposes paired endpoints in both problems.
+
+\section{The recurrence and traceback}
+
+Put \(s_{v,k}=\mathbf 1_{v\in S,\,k=1}\) and
+\(J_k=\{p\in[1,\ell]:\min(p+1,\ell)=k\}\). In increasing first
+coordinate, compute
+\begin{align}
+ F_{v,k}&=q(v)\left(s_{v,k}+
+        \sum_{u\prec v}\sum_{p\in J_k} g(u,v)F_{u,p}\right),\
+ C_{v,k}&=s_{v,k}+\sum_{u\prec v}\sum_{p\in J_k} C_{u,p}.
+\end{align}
+Here \(J_1=\{1\}\) if \(\ell=1\), and otherwise \(J_1\) is empty.
+For \(1<k<\ell\) there is only \(p=k-1\), and for
+\(k=\ell>1\) the two source layers are \(\ell-1,\ell\).
+
+\begin{theorem}[Local normalized SDP]\label{local}
+The two recurrences compute the stated path sums and counts.
+If an eligible endpoint exists, choose \(v\in T\) maximizing
+\(R_{v,\ell}\) over nonempty families. At a visited state \((v,k)\)
+compare the following mean weights of the final-step families:
+\begin{itemize}
+\item \(q(v)\) for the singleton when \(s_{v,k}=1\);
+\item \(q(v)g(u,v) R_{u,p}\) for each \(u\prec v\), \(p\in J_k\)
+      with \(C_{u,p}>0\).
+\end{itemize}
+Take any maximizer. Stop at a selected singleton, or continue from the
+selected predecessor. This yields \(P\in\mathcal P_{v,\ell}\) with
+\(w(P)\ge R_{v,\ell}\). No endpoint is returned if there is no eligible
+path. An optional threshold \(h\) returns no endpoint when the largest
+mean is at most \(h\). The scan and the tables use
+\(O(\ell nm(n+m))\) arithmetic operations and \(O(\ell nm)\) entries
+for unit-cost weights and indexed masks.
+\end{theorem}
+
+\begin{proof}
+Each path in a cell is the singleton or has a unique last step and
+actual capped predecessor length. Removing the last point gives
+exactly the source family for that branch. The step multiplies every
+weight in the branch by \(q(v)g(u,v)\), and preserves its count.
+These disjoint possibilities give both recurrences including zero
+weights. Only smaller first coordinates are used.
+
+The mean of the whole family is a convex combination of the
+final-step means, with coefficients equal to their fractions of the
+path count. A chosen maximum therefore reaches at least the current
+mean. By induction the prefix produced by continuing the traceback
+reaches at least its own predecessor mean. Multiplication by the
+nonnegative step weight preserves the inequality. The first
+coordinate decreases at each backward step, so a singleton is
+reached. Maximizing at the endpoint then proves the guarantee.
+Each cell lists at most \(2(n+m)\) predecessors over the capped
+layers, with constant additional work per candidate. The endpoint
+scan uses at most \(nm\) cells and traceback at most \(\min(n,m)\)
+states, each examined in \(O(n+m)\) work.
+\end{proof}
+
+Branch averages use the edge weight because each branch fixes its last edge. Dewey compares neighboring cell averages in \S7. Theorem~\ref{local} uses the mean for the complete last-step family, including its pair and gap weights. No statistical null model is assumed when using the
+optional threshold.
+
+For example, with a \(2\times2\) grid, both endpoint masks unrestricted,
+\(\ell=1\), \(q(1,1)=6\), \(q(2,2)=3/2\), and off-diagonal weights
+one, the endpoint means at \((1,1)\) and \((2,2)\) are \(6\) and
+\(21/4\). The algorithm returns the singleton at \((1,1)\). Ranking
+individual paths by maximum product or ranking endpoints by their
+unnormalized sums would instead select \((2,2)\), where the
+two-pair path weighs \(9\) and the sum is \(21/2\). With a
+\(5\times5\) grid, let the three interior diagonal pair weights be six,
+all others \(1/20\), and both gap weights for displacement \(d\ge2\)
+be \(d^{-2}\). With \(\ell=3\) the output uses just the three interior
+pairs, weighs \(216\), and its terminal mean is \(72867/2560\).
+
+\section{Fast evaluation for length-only gap weights}
+
+Suppose the weight for a displacement \(d\ge2\) along the first
+coordinate is \(x_d\), and along the second is \(y_d\). Set the
+coefficients for \(d=0,1\) to zero in both kernels, since the
+ordinary diagonal step is counted separately. With out-of-range
+cells treated as zero, the weighted sum for one predecessor layer
+\(p\) at \((i,j)\) is
+\[
+ F_{i-1,j-1,p}
+  +\sum_{d\ge2}x_d F_{i-d,j-1,p}
+  +\sum_{d\ge2}y_d F_{i-1,j-d,p}.
+\tag{3}
+\]
+The count has the same form with all \(x_d,y_d\) for \(d\ge2\)
+replaced by one and the exterior pair weight removed.
+
+\begin{corollary}[Length convolution]\label{fast}
+If polynomials of length \(b\) can be multiplied in \(M(b)\)
+arithmetic operations, the tables can be evaluated in
+\[
+ O\!\left(\ell\left(nm+nM(m)+m\sum_{r=0}^{\lceil\log_2 n\rceil}
+           2^r M(\lceil n/2^r\rceil)\right)\right)
+\]
+operations for \(n,m\ge1\), where \(M(b)\) includes reading and writing
+\(O(b)\) entries. Using \(M(b)=O(b\log(2b))\), the bound is
+\(O(\ell nm(\log^2(2n)+\log(2m)))\). Transposing the grid can place
+the shorter dimension on the squared logarithm. The endpoint scan
+and traceback add \(O(nm)\) operations. These bounds count arithmetic,
+including those for the polynomial multiplier, and do not bound bit
+complexity or the effect of numerical rounding.
+\end{corollary}
+
+\begin{proof}
+Once row \(i-1\) is available, calculate each convolution in the
+second coordinate of (3) by multiplication with the \(y\) kernel.
+For the first coordinate, process rows by recursive bisection. After
+completing the left half \([a,b)\) of a block \([a,c)\), send all
+contributions from these rows to the pending entries for \([b,c)\)
+before solving the right half. For column \(j\) and layer \(p\),
+multiply the polynomial with coefficients
+\(F_{r,j-1,p}\) of degree \(r-a\), \(a\le r<b\), by the
+\(x\) kernel truncated at degree \(c-a-1\).
+The coefficient of degree \(i-a\) is the contribution to row \(i\).
+This accounts for each ordered source and target row pair exactly
+once, at the smallest recursion block containing both. At a leaf
+row all first-coordinate contributions are therefore ready.
+The method is a divide-and-conquer online convolution
+\cite[\S\,4.2]{Hoeven}. At recursion depth \(r\) there are at most
+\(2^r\) blocks, each of length at most \(\lceil n/2^r\rceil\).
+One multiplies per column and layer in each block and once per row and
+layer for the other convolution. The count is a second pass of the
+same cost. The trace and scan bounds follow from the preceding proof
+and \(\min(n,m)(n+m)\le 2nm\).
+\end{proof}
+
+\section{Earlier local alignments}
+
+Kschischo and L\"assig \cite[Eq.~(2), \S5 and Appendices A--B]{KL}
+use a finite-temperature local alignment partition function and
+compare pair probabilities to maximum-score ridge paths. M\"uckstein, Hofacker
+and Stadler \cite[pp.~S154--S157, Eqs.~(7), (12)--(13)]{MHS}
+give a local partition recurrence and a sum over terminal pairs for
+affine gap costs, with stochastic traceback. Their canonical affine graph permits certain adjacent opposing
+gap runs through a transition from one gap state to the other. Their terminal-pair sum retains the whole weight of each endpoint family for stochastic traceback. The local SDP rule ranks endpoint means and compares conditional averages during deterministic traceback. Mott \cite[pp.~455--457]{Mott} allows non-affine monotone
+gap penalties, with a maximum-score objective. Theorem~\ref{local}
+applies to arbitrary nonnegative gap weights and uses the sum and
+count separately. The local problem here takes one pair of sequences
+and returns a single local alignment.
+
+\paragraph{Credits.}
+T. Gregory Dewey formulated the question and supplied the global
+partition-sum and path-count method.
+
+\begin{thebibliography}{9}
+\bibitem{Dewey} T. Gregory Dewey.
+A sequence alignment algorithm with an arbitrary gap penalty function.
+\emph{Journal of Computational Biology} 8 (2001), 177--190.
+\href{https://doi.org/10.1089/106652701300312931}{doi:10.1089/106652701300312931}.
+\bibitem{KL} Maik Kschischo and Michael L\"assig.
+Finite-temperature sequence alignment.
+\emph{Pacific Symposium on Biocomputing} 5 (2000), 621--632.
+\href{https://psb.stanford.edu/psb-online/proceedings/psb00/kschischo.pdf}{Proceedings PDF}.
+\bibitem{MHS} Ulrike M\"uckstein, Ivo L. Hofacker and Peter F. Stadler.
+Stochastic pairwise alignments.
+\emph{Bioinformatics} 18 (2002), S153--S160.
+\href{https://doi.org/10.1093/bioinformatics/18.suppl_2.s153}{doi:10.1093/bioinformatics/18.suppl\_2.s153}.
+\bibitem{Mott} Richard Mott.
+Local sequence alignments with monotonic gap penalties.
+\emph{Bioinformatics} 15 (1999), 455--462.
+\href{https://doi.org/10.1093/bioinformatics/15.6.455}{doi:10.1093/bioinformatics/15.6.455}.
+\bibitem{Hoeven} Joris van der Hoeven.
+Relax, but don't be too lazy.
+\emph{Journal of Symbolic Computation} 34 (2002), 479--542.
+\href{https://doi.org/10.1006/jsco.2002.0562}{doi:10.1006/jsco.2002.0562}.
+\end{thebibliography}
+\end{document}

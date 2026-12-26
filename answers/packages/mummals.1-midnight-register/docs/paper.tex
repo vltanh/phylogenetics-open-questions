@@ -1,0 +1,346 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{Limits of residue-pair recall at low identity in a hidden-register model}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The MUMMALS study reported low residue-pair recall for divergent
+proteins. PROMALS subsequently exceeded 0.6 on its 10--15\% SCOP
+bin. We give a limit on what identity alone can guarantee. An
+explicit family of nearly full-length latent homologous cores yields
+arbitrarily small expected residue-pair recall from the input
+strings, with every reference identity below 15\% and with any
+fixed number of rows. The bound is exact for two rows. In a
+finite-time uniform-refresh model, a closed-form likelihood
+second moment bounds the recovery advantage and gives a
+20-letter example below 0.217 expected recall. The theorem
+concerns latent homologous pairs in synthetic alignments.
+The published gains concern reference alignments on selected
+datasets.
+\end{abstract}
+
+\section{The benchmark claim}
+Pei and Grishin~\cite[p.~4373]{mummals} report that their
+best results recover about half or fewer of the reference
+residue pairs for divergent sequences. Their Q-score is
+$|P\cap R|/|R|$, where $P$ is the set of candidate residue
+pairs and $R$ is the set of reference residue pairs
+(p.~4367). The model HMM\_3\_3\_1 in Table~2 scores 0.329
+and 0.520 on the SCOP 0--10\% and 10--15\% bins.
+Table~4 counts large differences in Q or TM-score for
+the 1,207 domain pairs below 20\%. The reported limitation
+describes empirical averages and depends on which aligners and
+reference sets are used.
+
+Table~1 of PROMALS~\cite{promals} gives 0.457 and 0.619 on
+the corresponding multiple-alignment tests. PROMALS uses
+homolog searches and predicted secondary structure. The
+first numbers in its slash-separated SCOP cells refer to
+pairwise tests. PROMALS3D~\cite[Table~1]{promals3d} adds
+known structures or homolog templates and reports 0.602
+and 0.805 on SABmark Twilight Zone and Superfamilies
+with DaliLite and sequence constraints, compared with
+0.393 and 0.665 for PROMALS on those tests. The paper
+reports 0.603 for DaliLite plus sequence in the prose
+and 0.602 in Table~1. The structural template method
+The template method conditions on extra observations. SABmark
+uses separate fold and superfamily selection rules~\cite{sabmark}.
+The same study reports that the SABmark pairwise references
+can be mutually inconsistent. An MSA may then be unable
+to satisfy all the reference pairs even with their positions
+given. The reported 0.71 and 0.87 when supplying the
+pairwise references to their method are achieved values
+for that positive control.
+
+Later studies use other benchmarks and metrics.
+Rajapaksa et al.~\cite[Section~4]{raj} study one million
+SCOPe pairs, compare posterior sequence alignments to
+three structural aligners, and describe a change in
+agreement by inferred Markov time.
+Embedding-based alignment~\cite[Section~3.4, Fig.~3B]{eba}
+reports sensitivity and precision over 1,032 HOMSTRAD
+pairs. This test has no reported 15\% identity filter
+in the family-pair selection. Its separate $<30\%$
+structure-similarity experiment measures a different task.
+Each study measures performance under its own sampling and evaluation rules.
+We use Q on deliberately specified ancestral correspondences
+to ask whether an upper cap on identity alone can imply
+accurate alignment.
+
+\section{Disjoint hypotheses with high core coverage}
+Fix the number of rows $r\ge2$, core length $m\ge1$ and the
+number of registers $k\ge2$. Number rows by
+$i=0,\dots,r-1$ and register values by $j=0,\dots,k-1$.
+Row $i$ has $n_i=m+i(k-1)$ residues. In register $j$,
+core site $t=0,\dots,m-1$ is at position $t+ij$ in row $i$.
+All noncore residues are distinct ancestral insertions to
+be aligned with gaps in other rows. A full MSA exists for
+each register by placing the prefix residues in singleton
+columns, then forming the $m$ shared core columns and
+then appending the suffix residues as singletons. Let
+$R_j$ be its residue-pair set. Every $R_j$ has
+$M=m\binom r2$ pairs. For $i<i'$, every pair of positions
+in $R_j$ from those rows has displacement $(i'-i)j$.
+Thus the $R_j$ are pairwise disjoint.
+
+Let $P$ be the pair set of any proposed MSA, and
+$Q(P,j)=|P\cap R_j|/M$. It contains at most $n_i$
+pairs from rows $i<i'$. Define the ratio
+\[
+\gamma=\frac{\sum_{i<i'}n_i}{M}
+       =1+\frac{(r-2)(k-1)}{3m}.
+\]
+The identity follows by summing $i(r-1-i)$ over all rows.
+The smallest core fraction in any row is
+$m/[m+(r-1)(k-1)]$.
+
+\begin{theorem}\label{thm:packing}
+If $p_j$ is a posterior distribution of the hidden register
+given any observation, the optimal conditional expected Q
+obeys
+\[
+\max_j p_j\ \le\ \max_P\sum_jp_j Q(P,j)\ \le\min\{1,\gamma\max_jp_j\}.
+\]
+For two rows it equals $\max_jp_j$, attained by reporting
+the most probable register.
+\end{theorem}
+\begin{proof}
+A proposed $R_{j_*}$ for a maximizer $j_*$ is realizable, and
+scores one under $j_*$ and zero under the other registers.
+For an arbitrary proposed $P$, disjointness gives
+$\sum_j |P\cap R_j|\le |P|\le M\gamma$. Apply the maximum
+posterior weight to every term. The bound one follows
+from the range of Q. With $r=2$, $\gamma=1$.
+A randomized choice of $P$ is a mixture of the same
+bounds.
+\end{proof}
+
+The theorem holds for the complete unrestricted MSA
+output space, even if the algorithm is told the full
+candidate family. It also gives a pointwise expression
+of what extra observations must accomplish. In the
+two-row case an observation determines a better Q
+exactly to the extent that it improves posterior
+register classification. Any statistic computed
+from the same strings can be included in the observation
+without changing their posterior.
+
+\section{All identities below the threshold}
+Let $J$ be uniform on $k$ registers and let all observed
+letters be independent draws from the same alphabet law
+$\pi$, independent of $J$. This is the saturated
+substitution model. It can be viewed as the limit of
+independent descendant evolution at each shared ancestral
+site, with complete loss of ancestral state. For any
+fixed hypothetical register and row pair, the number
+of equal letters in its aligned core is binomial with
+parameters $m$ and $p_0=\sum_x\pi(x)^2$.
+The pair identity is the number of equal letters
+divided by $m$, using jointly aligned residues as the
+denominator.
+
+\begin{theorem}\label{thm:saturated}
+Let $p_0<\alpha=3/20$. For any fixed $r,k$, for all
+sufficiently large $m$ one may condition the string law
+so that all reference identities in all registers are
+strictly below $\alpha$. Every single-MSA estimator has
+expected Q at most $\gamma/k$. For $r=2$ the randomized
+minimax expected score for this class is exactly $1/k$.
+For any fixed $r$ and any $\eta>0$, the expected upper bound
+can be made smaller than $\eta$ while the core fraction
+can be made arbitrarily close to one.
+\end{theorem}
+\begin{proof}
+For each register and row pair, Hoeffding's
+inequality~\cite{hoeffding} bounds the failure probability
+by $\exp(-2m(\alpha-p_0)^2)$. A union bound over
+$k\binom r2$ tests is eventually less than one. Condition
+on their simultaneous success. This event depends only
+on the strings since it tests every candidate register.
+It preserves the uniform prior for $J$ conditional on
+the observed strings. Apply Theorem~\ref{thm:packing}.
+For two rows reporting a uniformly random register
+gives $1/k$ for every datum and true register. Any
+estimator has at most $1/k$ averaged under the conditional
+law just constructed, so it has at most $1/k$ for some
+datum and true register in its support.
+For arbitrary $r$ choose $k$ large first and then send
+$m$ to infinity so that $\gamma$ and the core fraction
+converge to one.
+\end{proof}
+For uniform letters on a 20-symbol alphabet $p_0=0.05$.
+The same argument works near the upper threshold. For
+example, assign one symbol probability $0.35$ and
+distribute the rest uniformly among 19 symbols, giving
+$p_0\approx0.14474$. An additional lower bound on each
+identity, strictly below $p_0$, can be imposed with a
+second one-sided concentration bound. Thus the obstruction
+can persist within a narrow identity band below 15\%.
+
+\section{Finite-time positive signal}
+Use $a\ge2$ equally probable letters and a star history
+with independent uniform ancestral core letters. At a
+core site in each row retain the ancestral letter with
+probability $\varepsilon$ and otherwise draw a uniform
+letter independently. All flank letters are independent
+and uniform. For $0<\varepsilon<1$ this channel is
+realizable at a finite time by a uniform-reset continuous-time
+chain, with $\varepsilon$ equal to the probability of no reset.
+Independence holds across different ancestral sites and
+across descendant channels conditional on the ancestral
+letters. True aligned pairs agree with probability
+\[
+p=\frac1a+\left(1-\frac1a\right)\varepsilon^2.
+\]
+Let $U$ denote the independent uniform law on the row
+strings, and $L_j$ their probability mass function under
+register $j$. Define
+\[
+g=\frac{(1+(a-1)\varepsilon^2)^r+
+            (a-1)(1-\varepsilon^2)^r}{a}.
+\]
+
+\begin{lemma}\label{lem:moment}
+For every fixed register,
+$\E_{X\sim U}[(L_j(X)/U(X))^2]=g^m$.
+\end{lemma}
+\begin{proof}
+The single-column likelihood ratio is
+$\E_Z\prod_i[(1-\varepsilon)+a\varepsilon\ind\{X_i=Z\}]$,
+where $Z$ is uniform. Square this expression using
+two independent $Z,W$. Under a uniform $X_i$, the
+expected product of the factors for $Z,W$ is
+$1+(a-1)\varepsilon^2$ when $Z=W$, and
+$1-\varepsilon^2$ otherwise. Independence across rows
+under the null raises these factors to the power $r$.
+Averaging over $Z,W$ gives $g$. Distinct core
+columns depend on disjoint positions under $U$, and
+flanks contribute a ratio of one. Multiplying their
+second moments gives the assertion.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+Set $\Delta=\tfrac12\sqrt{g^m-1}$ and
+$b=\binom r2\Prb[\operatorname{Bin}(m,p)\ge\lceil 3m/20\rceil]$.
+For uniform $J$, expected Q for any estimator is at most
+$\min(1,\gamma/k+\Delta)$. If $b<1$, expected Q
+conditional on every true pair identity being below 15\%
+is at most
+\[
+\min\left(1,\frac{\gamma/k+\Delta}{1-b}\right).
+\]
+\end{theorem}
+\begin{proof}
+Under the reference joint law take $X\sim U$ independent
+of uniform $J$. The expected score is at most $\gamma/k$
+by Theorem~\ref{thm:packing}. The actual joint density
+relative to this reference is $L_J(X)/U(X)$, of mean
+one and second moment $g^m$ by Lemma~\ref{lem:moment}.
+Total variation is at most $\Delta$ by Cauchy--Schwarz.
+A statistic in $[0,1]$, including an estimator's Q
+averaged over its independent random seed, can gain
+at most $\Delta$ in expectation. Under each true
+register, matches for a fixed row pair are independent
+across core columns with probability $p$. The chance of
+any true pair identity at least 15\% is at most $b$.
+Bound the conditional expectation by dropping the
+success indicator from the nonnegative numerator and
+dividing by success probability.
+\end{proof}
+The case $r=3$, $m=200$, $k=8$, $a=20$ and
+$\varepsilon=1/25$ has $p=0.05152$ and
+$\gamma=1+7/600$. Exact rational calculations give
+$\Delta<0.09$ and $b<10^{-4}$. The conditional bound
+is less than $0.217$. Every row has at least
+$200/214$ core coverage. For fixed $a,r$,
+$g=1+\binom r2(a-1)\varepsilon^4+O(\varepsilon^6)$,
+so a positive $\varepsilon=o(m^{-1/4})$ suffices
+to make the deviation term vanish asymptotically.
+For a given finite $m$, this is an explicit
+sensitivity bound in the amount of retained signal.
+
+\section{Exact inference and checks}
+In two rows, let $h_j$ be the number of observed
+equalities among the $m$ core pairs of register $j$.
+For $0<\varepsilon<1$,
+\[
+\frac{L_j(X)}{U(X)}=
+  (1+(a-1)\varepsilon^2)^{h_j}
+  (1-\varepsilon^2)^{m-h_j}.
+\]
+With a uniform prior, choose the largest $h_j$ by
+scanning $k$ displacements in $O(km)$ time.
+Theorem~\ref{thm:packing} makes this rule exactly
+optimal for recall, even when arbitrary gapped
+predictions are allowed. For several rows, one can
+form a residue-pair posterior table from the $k$
+register masses. A lattice dynamic program adds
+the weights of every pair of simultaneously
+advanced rows, maximizing expected Q over all
+MSAs. This last algorithm has the ordinary
+product-lattice dependence on the row lengths.
+It applies maximum expected accuracy
+scoring~\cite{probcons} to these explicit posteriors.
+
+The independent tests check 120 globally consistent
+reference families and 840 disjoint pair-support
+packings. For 18 small two-row experiments,
+1,512 posterior optima agree across exhaustive
+monotone matchings, the posterior-mode formula
+and the full lattice optimizer. A three-row
+test checks the posterior envelope on all 512
+observations. Separate enumerations confirm 36
+single-column laws and their second moments.
+The 20-letter example uses exact binomial
+probabilities. All input examples in these
+checks are synthetic. Their guarantees apply to the
+constructed latent registers and the specified channel.
+
+\begin{thebibliography}{9}
+\bibitem{mummals} J. Pei and N. V. Grishin.
+MUMMALS: multiple sequence alignment improved by using
+hidden Markov models with local structural information.
+\emph{Nucleic Acids Res.} 34, 4364--4374 (2006).
+\href{https://doi.org/10.1093/nar/gkl514}{DOI}.
+\bibitem{promals} J. Pei and N. V. Grishin.
+PROMALS: towards accurate multiple sequence alignments
+of distantly related proteins.
+\emph{Bioinformatics} 23, 802--808 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btm017}{DOI}.
+\bibitem{promals3d} J. Pei, B.-H. Kim and N. V. Grishin.
+PROMALS3D: a tool for multiple protein sequence and structure alignments.
+\emph{Nucleic Acids Res.} 36, 2295--2300 (2008).
+\href{https://doi.org/10.1093/nar/gkn072}{DOI}.
+\bibitem{sabmark} I. Van Walle, I. Lasters and L. Wyns.
+SABmark---a benchmark for sequence alignment that covers the entire known fold space.
+\emph{Bioinformatics} 21, 1267--1268 (2005).
+\href{https://doi.org/10.1093/bioinformatics/bth493}{DOI}.
+\bibitem{raj} S. Rajapaksa et al.
+On the reliability and the limits of inference of amino acid sequence alignments.
+\emph{Bioinformatics} 38, i255--i263 (2022).
+\href{https://doi.org/10.1093/bioinformatics/btac247}{DOI}.
+\bibitem{eba} L. Pantolini et al.
+Embedding-based alignment: combining protein language models with dynamic
+programming alignment to detect structural similarities in the twilight-zone.
+\emph{Bioinformatics} 40, btad786 (2024).
+\href{https://doi.org/10.1093/bioinformatics/btad786}{DOI}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{J. Amer. Statist. Assoc.} 58, 13--30 (1963).
+\href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
+\bibitem{probcons} C. B. Do et al.
+ProbCons: probabilistic consistency-based multiple sequence alignment.
+\emph{Genome Res.} 15, 330--340 (2005).
+\href{https://doi.org/10.1101/gr.2821705}{DOI}.
+\end{thebibliography}
+\end{document}

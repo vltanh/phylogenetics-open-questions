@@ -52,6 +52,8 @@ axioms and the routes inside them. The CI template checks the list.
 open Lean Elab Command
 
 
+open scoped Classical
+
 namespace Audit
 
 /-- The results from prior work, with a short label: the theorems proved in `External/` or, when

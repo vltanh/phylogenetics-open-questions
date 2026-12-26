@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Induced arc-preserving subsequences for Rivas--Eddy pseudoknots}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gramm asks whether the deletion-parameter algorithm for longest arc-preserving common subsequence and the polynomial algorithm for arc-preserving subsequence extend to the Rivas--Eddy class. We give both extensions, even when only one input admits a decomposition into arc-complete fragments with at most two intervals. A dynamic program stores the kept status of endpoints at the boundary of each fragment in the other input. With deletion budgets $k_1,k_2$ and a supplied decomposition of the first input, it uses near-linear input-length dependence times $(k_1+k_2+1)^8 3^{k_2}$. Setting $k_2=0$ and removing the band gives a polynomial subsequence test. A separate polynomial parser finds a decomposition when none is supplied.
+\end{abstract}
+
+\section{Model and structural assumption}
+
+An arc-annotated word has a letter at each position and an arc set that is a matching on positions. An alignment matches an increasing subsequence of positions of one word to an increasing subsequence of positions of the other. Every matched pair has equal letters. For any two matched pairs, their positions form an arc in the first word if and only if their positions form an arc in the second. Thus deleting a position deletes the arcs incident to it, and every arc whose endpoints both remain is retained. This is Gramm's induced model \cite[Chapter 8, pp.~137--138]{gramm}. In LAPCS, the numbers of deleted positions must be at most $k_1,k_2$. APS asks whether the entire second word is an induced subsequence of the first, so its deletion budget is zero.
+
+An arc-complete set of positions contains either both endpoints or neither endpoint of each arc. A parse has the full first word at the root, and each internal node is split into two disjoint nonempty arc-complete children covering the parent. A leaf is one unpaired position or the two endpoints of an arc. Each fragment is represented by its maximal contiguous runs, and its degree is the number of these runs. We need degree at most two at every node. Rivas and Eddy define their solvable configurations by the one-hole recurrences \cite[pp.~2056--2059, Figs.~8--11]{rivas}. Möhl, Will and Backofen describe the binary arc-complete parse in their Section~3 and explicitly give the degree-two property for the Rivas--Eddy class in Section~5 \cite[Fig.~2 and Table~1]{moehl}. We use that implication. The tables below also allow other arc matchings with such a parse.
+
+Möhl, Will and Backofen supply the structural decomposition. Its edit score allows arc breaking with both endpoints matched and charges an endpoint-decomposable cost when a second-word arc crosses the split \cite[\S2 and \S4.1, Lemma 2]{moehl}. Here both ends of such an arc cannot survive. The state records precisely which endpoints survive, without replacing the induced condition by an edit score. For example, on two identical two-letter words with one arc only in the second word, a finite arc-breaking cost can align both letters, while the induced common subsequence has length one.
+
+\section{Intervals, cut arcs, and exact alignment}
+
+Write $n,m$ for the two lengths. Positions are numbered from $1$ to the length. A half-open interval of cuts $[a,b)$ represents positions $a+1,\ldots,b$, with $0\leq a\leq b\leq m$. A node $F$ with $r\leq2$ first-word runs has a state specifying $r$ ordered, nonoverlapping second-word intervals $J_1,\ldots,J_r$. Empty intervals are allowed and keep their run indices. Each interval is assigned to the corresponding run. Write $J$ for their union. Define $\partial J$ to consist of the second-word arcs with precisely one endpoint in $J$.
+
+For every arc in $\partial J$, a bit records whether its endpoint in $J$ is retained. Bits are exact: an unset bit requires deletion of the corresponding endpoint. The state stores a maximum count of matched positions or an infeasibility symbol. It has a back pointer for constructing the matched pairs. Discard states with $|\partial J|>k_2$. At the root the second-word interval contains all $m$ positions and its cut set is empty.
+
+At a leaf the first-word fragment has one or two positions. Enumerate the choices of which of those positions to match and at most two corresponding positions in the assigned second-word intervals. Test increasing order, letters, the induced arc condition, and agreement with every boundary bit. Keep the greatest number of matched positions. The empty selection is allowed when consistent with the mask.
+
+At an internal node $F$ with children $F^1,F^2$, each parent run is a concatenation of the child runs it contains, in their first-word order. Choose subdivision cuts in each assigned second-word interval in this same order. The resulting child assignments have unions $J^1,J^2$ and partition $J$. Their cut sets satisfy
+\[
+ \partial J^1\cup\partial J^2=\partial J\ \dot\cup\ B,\qquad
+ B=\partial J^1\cap\partial J^2.
+\]
+Here $B$ consists of the arcs with one endpoint in each child. Each parent bit is inherited by the unique child containing its endpoint. For every arc in $B$, choose one of the three retained-status pairs $(0,0),(0,1),(1,0)$. Sum the two child optima if both exist, and maximize over these choices and the subdivisions. Discard a subdivision when $|\partial J|+|B|>k_2$.
+
+\begin{lemma}\label{lem:valid}
+Each reported match set is an induced alignment. Every alignment with the required deletion bounds induces a feasible derivation, and the root table may retain a larger compatible count. This holds with or without the band in Section~\ref{sec:band}.
+\end{lemma}
+\begin{proof}
+Soundness within a leaf follows from the tests. When combining children, the interval subdivision preserves the increasing order of matched pairs within each parent run and across the two parent runs. No first-word arc connects the two arc-complete children. The rule for $B$ ensures no second-word arc between retained child endpoints survives either. Within either child the two sets of induced arcs already agree by induction. The inherited bits give the exact statuses at the parent. This proves soundness for the full root interval.
+
+For completeness, fix any feasible global alignment. Assign every second-word position, including deleted positions, to a position of the first word using a nondecreasing cut map $f:\{0,\ldots,n\}\to\{0,\ldots,m\}$. Set $f(0)=0$, $f(n)=m$. For $0<i<n$, take $f(i)$ to be the greatest matched second-word index paired with a first-word index at most $i$, or zero if no such match exists. The block assigned to first-word position $i$ is $[f(i-1),f(i))$. Every matched second-word position lies in the block of its matched first-word position, and all blocks partition the second word. Thus a first-word run from $a+1$ to $b$ is assigned $[f(a),f(b))$, and every split of the parse gives a subdivision considered by the recurrence.
+
+For a node and its given assignment, an arc of $\partial J$ cannot retain both its endpoints. If it did, they would be paired to first-word positions on opposite sides of the arc-complete fragment. Likewise an arc of $B$ cannot retain both endpoints because the first-word children are arc-complete. These distinct second-word arcs require distinct deletions because they form a matching. Thus all cut and subdivision caps hold. Bits record the chosen global alignment's exact statuses. In particular arcs to positions in the hole between two runs are not omitted from the computation. Their endpoints belong to distinct child fragments at their first separating split, and the inner endpoint status is inherited up to that split. At that split the bridge rule is applied. Hence the alignment induces a derivation in the recurrence. A stored witness may replace an intermediate alignment by a longer one with the same boundary bits.
+
+The root value is at least the size of any feasible global alignment and represents an induced alignment. If it is at least $\max(n-k_1,m-k_2)$, where a negative threshold imposes no restriction, the returned alignment meets both budgets. Otherwise no feasible alignment exists.
+\end{proof}
+
+\section{The band and running time}\label{sec:band}
+
+\begin{theorem}\label{thm:lapcs}
+Let $K=k_1+k_2$. Given a degree-two parse of the first word, an exact LAPCS decision and witness at the two deletion budgets can be computed in
+\[
+ \widetilde O\!\left(m+n(K+1)^8 3^{k_2}\right)
+ \quad\text{time and}\quad
+ \widetilde O\!\left(m+n(K+1)^5 2^{k_2}\right)\quad\text{space},
+\]
+where the tilde suppresses logarithmic factors in $n+m+2$. If no parse is supplied, an additional $O((n+1)^6)$ time and $O((n+1)^4)$ space suffice to find one or report that this parse condition fails.
+\end{theorem}
+
+\begin{proof}
+The case of an empty first or second word is handled by the deletion budgets directly. In a feasible alignment, for every $i$ the difference $f(i)-i$ is the number of second-word prefix deletions minus the number of first-word prefix deletions. Each prefix here ends at the respective cut, and both contain the same number of matched positions. This includes the two terminal cuts. Therefore
+\[
+ \max(0,i-k_1)\leq f(i)\leq\min(m,i+k_2).
+\]
+Restrict each interval endpoint or subdivision cut to this band at its associated first-word cut. Lemma~\ref{lem:valid} still applies because its completeness map satisfies the band. Put $b=K+1$. A node with $r$ first-word runs has at most $b^{2r}$ interval assignments. The child runs together form at most four pieces, so each assignment has at most $b^{4-r}$ subdivisions. There are $O(n)$ nodes since each nonempty atomic leaf contains at least one position. The total number of subdivisions considered is $O(nb^6)$.
+
+For each subdivision let $a=|\partial J|$ and $c=|B|$. If $a+c\leq k_2$, there are $2^a3^c\leq3^{k_2}$ combinations over \emph{all} parent masks and bridge assignments. The child lists have sizes at most $k_2$ and their intersection finds the bridges. Storing and comparing the masks as explicit bit lists and computing their indices and back pointers costs $O(b^2)$ operations per combination. At a leaf of at most two positions, the union $J$ has size $O(b)$ by the band at both ends of each of its one or two runs. Enumerating up to two matched positions costs $O(b^2)$ choices per interval assignment and testing their masks costs $O(b)$ per choice. This cost is within the stated time bound. Per node there are at most $b^4 2^{k_2}$ stored states, with $O(b)$ words each including a back pointer.
+
+To obtain a cut list capped at $k_2+1$, make a segment tree over the second-word positions. At each node store its paired positions sorted by partner position. It takes $O(m\log(m+2))$ space and preprocessing time, sorting by merging child lists. Each of at most two inside intervals and at most three complementary intervals specifies one rectangle query for an inside endpoint with partner outside. A segment tree decomposition and binary search in each sorted list reports the first $k_2+1$ qualifying arcs in $O(\log^2(m+2)+k_2)$ time, stopping early once the cap is exceeded. Each cut arc is reported only at its inside endpoint and in only one rectangle. This cost is within the bound even when charged per subdivision. Standard indexed tables on the cut offsets and masks, or tries with logarithmic and mask-length lookup cost, give the stated time and space accounting.
+
+For parsing, enumerate the $O((n+1)^4)$ unions of at most two maximal runs, and process them by increasing cardinality. An arc-complete atomic fragment succeeds. For every other arc-complete fragment try partitions of its runs into at most four consecutive nonempty pieces, each assigned to one of two proper children with at most two runs. Merge consecutive pieces with the same child when forming its run list. If a parent has $r$ runs there are at most $4-r$ internal cuts. This gives at most $O((n+1)^6)$ assignments to check over all parents. To test arc-completeness in constant time, compare the degree sum in the fragment to twice its number of internal arcs, counted by rectangular queries on a two-dimensional prefix table of arc incidences. A constant number of rectangles suffices for two runs. Tests of already recorded child states use their canonical interval descriptors. Store one successful split per fragment and follow pointers from the root. Every allowed parse is found by this enumeration because the child runs partition the parent in just this manner.
+\end{proof}
+
+\begin{corollary}\label{cor:aps}
+Induced APS for a degree-two-parsable text and any second-word arc matching takes $O(n(m+1)^6+(m+1)^2)$ time given a parse. A parse may first be obtained in $O((n+1)^6)$ time. Thus both the deletion-parameter LAPCS algorithm of Gramm's Section~8.2 and the polynomial APS algorithm of Section~8.3 extend in tractability to Rivas--Eddy structures.
+\end{corollary}
+
+\begin{proof}
+Use $k_2=0$, no band, and require every pattern position matched. Only arc-complete pattern fragments and subdivisions with no bridges survive. Test arc-completeness in constant time using the same prefix-count technique. Leaf tests keep every assigned position and can reject if more than two were assigned. There are at most $(m+1)^{2r}$ interval assignments and $(m+1)^{4-r}$ subdivisions per assignment at a node with $r$ runs. This gives the stated time bound and a direct witness. The degree-two implication for the Rivas--Eddy text gives both extensions in the source's induced model.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. PhD thesis, Universität Tübingen, 2003, §§8.2--8.4. \url{https://d-nb.info/973911271/34}
+\bibitem{rivas} E. Rivas and S. R. Eddy. A dynamic programming algorithm for RNA structure prediction including pseudoknots. \emph{J. Mol. Biol.} 285(5), 2053--2068, 1999. \href{https://doi.org/10.1006/jmbi.1998.2436}{DOI}.
+\bibitem{moehl} M. Möhl, S. Will and R. Backofen. Lifting prediction to alignment of RNA pseudoknots. \emph{RECOMB}, LNBI 5541, 285--301, 2009. \href{https://www.ps.uni-saarland.de/Publications/documents/Moehl_Will_Backofen_PKalign_RECOMB2009.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}

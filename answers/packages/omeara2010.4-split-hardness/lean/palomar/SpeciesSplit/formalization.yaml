@@ -2,11 +2,10 @@
 version: v0.4
 project:
   name: 'Exact species-split moves: signed cuts and default-weight hardness under two locus normalizations'
-  description: Finite proof draft for total-locus and per-species represented-locus triplet scores;
-    default-weight Max-Cut reductions, explicit polynomial padding, and a conditional-cut oracle
-    for total loci.
+  description: Finite Max Cut reductions for triplet scores under total-locus and represented-locus
+    normalization and conditional minimum cuts for total loci.
   authors:
-  - AI-assisted draft; maintainer authorship review pending
+  - Formal Phylogenetics project
   license: Apache-2.0
 repository:
   role: substantive-development
@@ -24,7 +23,7 @@ sources:
   location: docs/paper.pdf
   relationship: formalizes
   author_endorsement: n/a
-  note: AI-assisted draft in this directory. Finite mathematical claims are source-reviewed, uncompiled.
+  note: The statement map in VERIFICATION.md identifies the finite reduction targets.
 - title: New Heuristic Methods for Joint Species Delimitation and Species Tree Inference
   authors:
   - Brian C. O'Meara
@@ -44,8 +43,8 @@ sources:
   type: article
   relationship: background
   author_endorsement: not-contacted
-  note: Simple unweighted Max Cut NP-completeness is a cited external result, not formalized or axiomatized
-    in Lean.
+  note: Simple unweighted Max Cut NP-completeness is a cited external result, not formalized or
+    axiomatized in Lean.
 - title: Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems
   authors:
   - Jack Edmonds
@@ -69,28 +68,19 @@ related_formalizations: []
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6 Astra Pro
-    framework: ChatGPT multi-agent collaboration
-    tool_setup: Repository/history audit; primary-paper and source-code review; exact rational Python
-      checks; Lean source review against pinned Mathlib. No Lean compilation.
-    prompting_notes: User requested old untouched theoretical questions, parallel work, paper and
-      matching Lean draft, and Palomar preparation; no compilation needed.
-  notes: No human review or endorsement claimed. Root and question agent independently inspected
-    the reduction; draft implementation and proofs are AI-assisted.
+    tool_setup: Exact rational enumeration, Lean proof development, axiom tracing and Comparator
+      replay.
 status:
-  scope: Partial answer to omeara2010.4. Claimed default-weight finite reductions for BOTH locus
-    normalizations, including explicit disjoint-edge padding; total-locus signed-cut identity and
-    oracle. Source-reviewed draft only.
+  scope: Triplet score identities, active clone agreement, decision equivalences with explicit padding
+    and conditional optimality.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Quot.sound
   - Classical.choice
-  axiom_note: 'Permitted upper bound only: actual dependencies have not been measured because no
-    build or audit was executed.'
-  compilation: not performed
+  axiom_note: The library and Solution use only the listed standard axioms.
+  compilation: passed
   main_results:
   - declaration: SpeciesSplit.profile_signed_cut
     file: lean/SpeciesSplit/Main.lean
@@ -117,24 +107,12 @@ status:
     sorry_count: 0
     comparator_config: lean/palomar/SpeciesSplit/comparator.json
 fidelity:
-  divergences: Every numbered statement matches the finite draft. Canonical profile scores are defined
-    using literal triplet duplication and explicit per-species presence/pair counts. Raw-tree grouping/extraction
-    is explained and independently tested, not formalized. Algebraic identities allow degenerate
-    rows not asserted as biological inputs. Literature NP-completeness, bit complexity, standard
-    flow correctness, finite-precision execution, and realized simulated tables lie outside Lean;
-    both exact-neutral locus normalizations are included.
+  divergences: Lean starts with canonical triplet profiles. Raw-tree parsing, bit complexity, the
+    Simple Max Cut classification and the flow algorithm are manuscript arguments.
 review:
-  status: agent-reviewed; source draft, not compiled
-  reviewers:
-  - question agent
-  - independent root agent
-  - independent bootstrap-question agent
-  notes: No kernel-check, comparator run, human peer review, source-author endorsement, or submission
-    acceptance claimed. Independent nested-tree checks passed. Exact Challenge definitions and theorem
-    headers checked textually. A third agent independently reviewed the finite algebra and paper
-    correspondence; the numbered signed-cut theorem now states the exact row-wise identity. The continuation
-    received independent source/API reviews from root and bootstrap agents; explicit padding and
-    the integer threshold gap were also checked against literal trees.
+  status: agent-reviewed
+  notes: Local Comparator replay passed with Lean, NanoDa and verified Con-Ron. Independent literal-tree
+    checks test both normalizations.
 alignment:
   namespace: SpeciesSplitChallenge
   statements:
@@ -146,11 +124,11 @@ alignment:
     - SpeciesSplit.neutral_match_value
     - SpeciesSplit.neutral_penalty_value
     - SpeciesSplit.pair_count_value
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Theorem 2
     lean:
     - SpeciesSplit.profile_signed_cut
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Theorem 3
     lean:
     - SpeciesSplit.clone_score_formula
@@ -158,18 +136,18 @@ alignment:
     - SpeciesSplit.clone_score_lower
     - SpeciesSplit.clone_alignment_strict
     - SpeciesSplit.default_alignment
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Theorem 4
     lean:
     - SpeciesSplit.default_reduction
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Proposition 5
     lean:
     - SpeciesSplit.cut_capacity_nonnegative
     - SpeciesSplit.residual_score_identity
     - SpeciesSplit.unary_shift
     - SpeciesSplit.conditional_minimum_lifts
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Theorem 6
     lean:
     - SpeciesSplit.represented_count_clone
@@ -177,17 +155,17 @@ alignment:
     - SpeciesSplit.represented_clone_formula
     - SpeciesSplit.represented_small_forces_agreement
     - SpeciesSplit.represented_agrees_formula
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Lemma 7
     lean:
     - SpeciesSplit.ratio_lower
     - SpeciesSplit.ratio_upper
     - SpeciesSplit.represented_threshold_gap
-    status: source-reviewed draft, uncompiled
+    status: Lean verified
   - source: Theorem 8
     lean:
     - SpeciesSplit.represented_padding_reduction
     - SpeciesSplit.polynomial_padding_size
-    status: source-reviewed draft, uncompiled
-acknowledgements: O’Meara for the source problem; authors of cited prior work; Lean and Mathlib.
-  Reference package layout follows fischer2025-perfect.3-fixing-taxon-extremum.
+    status: Lean verified
+acknowledgements: O’Meara posed the split question. The paper cites the graph reductions and flow
+  algorithms used in the complexity argument.

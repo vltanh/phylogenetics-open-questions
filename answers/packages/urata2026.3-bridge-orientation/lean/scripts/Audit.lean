@@ -1,0 +1,10 @@
+import BridgeOrientation.Solution
+
+#print axioms BridgeOrientation.local_reticulation_budget
+#print axioms BridgeOrientation.prescribed_indegrees_unique
+#print axioms BridgeOrientation.reticulation_search_complete
+#print axioms BridgeOrientation.covered_edge_bound
+#print axioms BridgeOrientation.component_allocation_bound
+#print axioms BridgeOrientation.binomial_fpt_bound
+#print axioms BridgeOrientation.selector_orientation_equiv
+#print axioms BridgeOrientation.selector_rank

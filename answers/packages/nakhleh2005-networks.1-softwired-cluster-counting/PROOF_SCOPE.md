@@ -11,7 +11,7 @@ The Lean graph retains a unary position at each nonincident index of each variab
 ## Correspondence
 
 | Paper result | Lean target |
-| --- | --- |
+|. |. |
 | Explicit switched descendants | `reaches_iff_desc`, `cluster_membership_iff_path` |
 | Contemporaneous temporal times | `leaf_clock`, `arc_clock` |
 | Acyclicity and no shortcuts | `acyclic`, `no_shortcut` |
@@ -26,7 +26,7 @@ The Lean graph retains a unary position at each nonincident index of each variab
 
 ## Formal boundary
 
-The principal new graph/counting/reduction statements are supplied as complete Lean proof drafts, without added axioms or admissions. The contraction module proves literal before/after path equivalence and equality of the entire cluster family; it is stronger than merely noting that a unary vertex and its child have the same descendants.
+The contraction module proves path equivalence and equality of the entire cluster family across a unary contraction.
 
 The paper applies that generic theorem successively to all nonincident spine vertices. It gives direct degree accounting and tree-child verification for the resulting compact binary graph. The complete compact graph normalization process is not packaged as a separate typed end-to-end Lean constructor theorem. The Python program constructs that compact graph independently and checks its structure.
 
@@ -34,4 +34,4 @@ Classical #IndependentSet hardness, published polynomial Cluster Containment for
 
 ## Verification level
 
-The files were mathematically and syntactically reviewed against the pinned Lean/Mathlib source APIs. They were **not compiled or kernel checked**. Source review, even with an independent reviewer, is not a substitute for elaboration and kernel verification. The independent computational checks use actual adjacency lists and switching choices; they are evidence for finite instances, not the uniform proof.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\gap}{\bot}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\ed}{\operatorname{ed}}
+\title{Approximation by guide pairs for metric sum-of-pairs alignment}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A pair alignment can guide the independent placement of all input words. A collision inequality saves a fraction of the distance between the guides. A dynamic program measures how much an alternative alignment of the same pair can change their placements relative to each other. This gives a polynomial-time guarantee uniformly below two when a positive fraction of total pair distance comes from sufficiently stable pairs. Separate bounds use row frequencies and the density of edit costs. The guarantees apply to ordinary unweighted inputs and allow unrestricted gaps.
+\end{abstract}
+
+\section{Problem and algorithm}
+Bonizzoni and Della Vedova \cite[Section 5]{bd} ask for a polynomial approximation with a fixed ratio below two for metric sum-of-pairs alignment. Gusfield's center star \cite[Theorem 2.1]{g} gives $2-2/k$ on $k$ rows. Bafna, Lawler and Pevzner \cite[Theorems 2 and 3]{blp} give $2-\ell/k$ for fixed subset parameter $\ell$ in the applicable range. Here the improvement can stay positive as $k$ grows, even on inputs with distinct words. The conditions for a uniform improvement on arbitrary inputs remain open.
+
+Let $d$ be a rational metric on a finite alphabet including the gap $\gap$. Restrict to the symbols present and the gap, and write $q$ for the resulting alphabet size and $\gamma=1/q$. The input is an explicit nonempty list of words. A feasible alignment inserts gaps in the words to give them equal length. Write $w_i$ for the distinct words and $p_i$ for their observed frequencies. Indices in expectations are independent with law $p$. Let
+\[
+ D_{ij}=\ed(w_i,w_j),\qquad r_i=\E_j D_{ij},\qquad W=\E_i r_i,
+\]
+where $\ed$ is minimum pair alignment cost using $d$. The score is the sum over ordered row pairs of column distances, divided by $k^2$. This scales the ordinary unordered score by $2/k^2$. Its optimum $V$ satisfies $V\ge W$. We can use one aligned representative per type at optimum \cite[Lemma 3]{bd}. Indeed, select an independent uniform copy of each type from any alignment and duplicate that aligned row throughout its type. Expected cross-type cost is unchanged and within-type cost vanishes. For $W=0$ identical placement is exact. Assume $W>0$ below.
+
+Compute a minimum alignment $P_{ij}$ of each pair, using its reversal of row order for $P_{ji}$. A self-pair uses identical rows. The algorithm returns the lowest actual score $U$ among the following candidates, expanding all duplicates identically.
+\begin{enumerate}
+\item For each $i$, merge the pair alignments $P_{ij}$ along $w_i$ to form a star.
+\item For each distinct pair $i,j$, fix $P_{ij}$ as a profile. For each type $z$, minimize the sum of its distances to both profile rows in a common alignment preserving the profile. Denote the minimum by $e_{ijz}$ and set $E_{ij}=\E_z e_{ijz}$. Merge the extensions along the profile. For $i=j$ use the star and put $E_{ii}=2r_i$.
+\end{enumerate}
+
+For a profile, the dynamic program aligns its column sequence to $w_z$. Each step consumes a column, a letter, or both. An absent column consists of gaps, and an absent letter is a gap. The step charge sums the distances from the letter to the column entries. The minimum is the least path cost in the rectangular prefix grid. The guides themselves may be treated as external rows, so that even the words equal to guides can be extended independently.
+
+To merge, identify corresponding profile columns and concatenate the runs inserted at each intervening slot, including both ends. Pad the other rows with gaps during each such run. Projection to the profile and any one extension recovers its given columns up to all-gap columns. This proves feasibility and preserves the distances to the guides. For a star the profile is simply its center word. There are polynomially many prefix problems of polynomial size and the merged length is bounded by the profile length plus the total input length.
+
+\section{Stars and the cost of repeated symbols}
+Put
+\[
+ S=\sum_i p_i^2,\qquad T=\E_{i,j} p_i p_j D_{ij},\qquad
+ B=\E_i\sum_{a\text{ in }w_i}\sum_b d(a,b),
+\]
+counting each occurrence of $a$ and including the gap among the $b$. Since $W>0$ we have $B>0$.
+\begin{theorem}\label{stars}
+The stars alone guarantee
+\[
+ U\le \min\left\{\frac{2(W-T)}{1+S},\,2W-\frac{W^2}{2B}\right\}.
+\]
+The frequency term is at most $(2-S)W$ and equals $(2-2/k)W$ when every word is distinct.
+\end{theorem}
+\begin{proof}
+In star $i$ the projected cost for different types $j,z$ is at most $D_{ij}+D_{iz}$ by the column triangle inequality. A type paired with itself costs zero. Thus $U\le 2\E_j(1-p_j)D_{ij}$. Multiply by $p_i(1+p_i)$ and sum over $i$. Symmetry replaces $(1+p_i)(1-p_j)$ by its average with $(1+p_j)(1-p_i)$, giving $1-p_i p_j$. This gives $(1+S)U\le 2(W-T)$. Use $T\ge0$ and $(2-S)(1+S)\ge2$. For distinct words $S=1/k$ and $T=W/k^2$.
+
+For the other term, consider a column with symbol frequencies $x_b$, including gaps. Write $C=\sum_{a,b}x_a x_b d(a,b)$ and $R(u)=\sum_b x_b d(u,b)$. The triangle inequality through $u$ with equal-symbol pairs charged zero gives
+\begin{equation}\label{one}
+ C+2\sum_b x_b^2 d(u,b)\le 2R(u).
+\end{equation}
+At each nongap center symbol $u$, use $x_b^2\ge 2t x_b-t^2$ for $t\ge0$. At center gaps just use $C\le2R(u)$. Let $f_{ij}$ be the cost of $P_{ij}$ on columns with row $i$ nongap. Summing and then averaging over $i$ gives
+\[
+ U+4t\,\E_{i,j} f_{ij}\le 2W+2t^2B.
+\]
+The same pair paths are used in both directions, so $f_{ij}+f_{ji}\ge D_{ij}$. Set $t=W/(2B)$.
+\end{proof}
+
+Thus a fixed lower bound on the largest frequency or on $W/B$ suffices for a uniform improvement. For a fixed metric, the latter holds if the mean pair distance is at least a positive constant times the mean word length.
+
+\section{A pair of guides}
+\begin{lemma}\label{collision}
+For the symbols $u,v$ of two guides in a column we have
+\[
+ C+\gamma d(u,v)\le R(u)+R(v).
+\]
+Consequently $U+\gamma D_{ij}\le E_{ij}$.
+\end{lemma}
+\begin{proof}
+Average \eqref{one} for the two guide symbols. The saving is at least
+$d(u,v)\sum_b x_b^2$ by the triangle inequality. The latter sum of squares is at least $1/q$, as follows by summing $(x_b-1/q)^2\ge0$. Sum over the merged columns, including columns where both guides are gaps. Their distance sums to $D_{ij}$, and the sum of the right sides equals the average extension cost.
+\end{proof}
+
+\begin{theorem}\label{direct}
+With $[z]_+=\max\{0,z\}$ put
+\[
+ R_*=\E_{i,j}[\gamma D_{ij}+r_i+r_j-E_{ij}]_+ .
+\]
+Then $U\le 2W-R_*$.
+\end{theorem}
+\begin{proof}
+The two stars give $U\le\min(2r_i,2r_j)\le r_i+r_j$. Combine this with Lemma~\ref{collision} for each pair and average.
+\end{proof}
+
+In particular, if every chosen pair profile can be extended optimally to each other word in both distances at once, then $E_{ij}=r_i+r_j$ and the factor is at most $2-1/q$. The next criterion uses only pairs of words to certify a saving.
+
+\section{Stability under changes of pair alignment}
+Fix $i$. Describe a pair alignment with $w_i$ by a script $X$. It specifies the symbol or gap $X_a$ opposite each position $a$ of $w_i$ and the word $X[s]$ inserted into each slot $s$ before, between and after those positions. Ignore double gaps. For two scripts on this anchor put
+\[
+ m(X,Y)=\sum_a d(X_a,Y_a)+\sum_s \ed(X[s],Y[s]).
+\]
+Pair distance obeys the triangle inequality by merging along the middle word. Thus $m$ is a metric. The script $A$ copying $w_i$ has no inserts. The alignment cost of a script $X$ against $w_i$ is $m(A,X)$.
+
+Let $P=P_{ij}$ in this representation. For a fixed script $X$ of a further word $w_z$, the least combined cost to the guides is
+\begin{equation}\label{slot}
+ m(A,X)+m(P,X).
+\end{equation}
+Indeed, the positions of the anchor have fixed costs. Inside a slot, the distance to the anchor charges every inserted letter of $X$ against a gap regardless of placement. The distance to the other guide is minimized by an optimal pair alignment of the inserted words. Such choices in disjoint slots concatenate to an extension of the profile.
+
+For a fixed rational $\lambda\ge0$ define
+\begin{align*}
+ \alpha_{ij}&=\max_{Q}\{m(P,Q)-\lambda(m(A,Q)-D_{ij})\},\\
+ H&=\E_{i,j}[\gamma D_{ij}-\alpha_{ij}]_+ ,
+\end{align*}
+where $Q$ ranges over all scripts of $w_j$ on $w_i$. The maximum is nonnegative by $Q=P$. It may depend on the order of the guides.
+
+\paragraph{Computing the maximum.}
+Start with value $\lambda D_{ij}$ at the empty prefixes. At a slot with $b$ letters of $w_j$ consumed, choose an end $c\ge b$ for the next inserted substring $Y=w_j[b:c]$, using zero-based half-open intervals. Add
+\[
+ \ed(P[s],Y)-\lambda\ed(\varnothing,Y).
+\]
+If an anchor position $a$ follows, place either a gap or the next available letter $y$ of $w_j$ there and add $d(P_a,y)-\lambda d(w_i[a],y)$. Advance past the anchor position and any letter taken. The terminal slot must exhaust $w_j$. Keep the maximum at each state indexed by the next slot and the consumed prefix length. Each complete path specifies a script, and each script supplies a path of exactly its objective value. The recurrence bounds every path by summing its step inequalities and attains its maximum by backtracking. There are polynomially many states, transitions and substring edit problems. For rational costs the intermediate sums have polynomial bit length.
+
+\begin{theorem}\label{stable}
+For the same algorithm,
+\[
+ U+H\le 2V+\lambda(V-W),\qquad
+ \frac UV\le 2-\frac{2H}{(2+\lambda)W+H}.
+\]
+In particular, $H\ge \rho W$ for a constant $\rho>0$ gives the fixed ratio
+$2-2\rho/(2+\lambda+\rho)<2$.
+\end{theorem}
+\begin{proof}
+Fix an optimal alignment with identical rows within each type. Denote pair costs there by $C_{ij}$ and put $v_i=\E_z C_{iz}$. For fixed $i,j$ let $Q$ be its script for $w_j$ on $w_i$, and $X$ its script for $w_z$ on $w_i$. Then
+\[
+ m(A,Q)=C_{ij},\quad m(A,X)=C_{iz},\quad m(Q,X)\le C_{jz}.
+\]
+The inequality allows each slot to be optimized in isolation. Using \eqref{slot} and the triangle inequality through $Q$ gives
+\[
+ E_{ij}\le v_i+v_j+m(P,Q)
+ \le v_i+v_j+\alpha_{ij}+\lambda(C_{ij}-D_{ij}).
+\]
+By Lemma~\ref{collision} this pays for $U+\gamma D_{ij}-\alpha_{ij}$. The stars give $U\le r_i+r_j\le v_i+v_j$ and the excess cost is nonnegative. Therefore
+\[
+ U+[\gamma D_{ij}-\alpha_{ij}]_+
+ \le v_i+v_j+\lambda(C_{ij}-D_{ij}).
+\]
+Averaging proves the first assertion. Multiply it by $2W$ and add $U\le2W$ multiplied by $H+\lambda W$. Cancellation gives the stated ratio. Its upper bound decreases with $H/W$.
+\end{proof}
+
+For example, if pairs satisfying $\alpha_{ij}\le \gamma D_{ij}/2$ contribute at least a fraction $\beta>0$ of $W$, then $\rho=\beta/(2q)$ suffices. This condition permits arbitrary alignments of the remaining pairs.
+
+\section{Sparse edits at separated sites}
+\begin{proposition}\label{separated}
+Use unit costs on $a,b,x$ and the gap. Insert $h\ge 3n$ copies of $x$ between each successive pair of bits of a word of length $n\ge1$ on $a,b$. For any list of such encoded words, the ungapped pair paths are optimal and $\alpha_{ij}=0$ for $\lambda=2$. The profile bound gives $U\le 7W/4$.
+\end{proposition}
+\begin{proof}
+Let $D$ be the Hamming distance of two bit strings, $P$ their ungapped path and $c$ the cost of another path $Q$. If $c\ge h$ then $m(P,Q)\le D+c\le2(c-D)$. If $c<h$, any two bits opposite each other have the same index. Indeed, the consumed prefix lengths at a column boundary differ by at most the cost of preceding columns, and distinct bit coordinates differ by at least $h+1$.
+
+Let $f$ be the number of bit indices whose two bits are not opposite each other. They supply $2f$ unit costs against $x$ or gaps. At least $D-f$ mismatches remain at paired bit indices. Let $u$ count columns matching $x$ against a gap. Thus $c\ge D+f+u$. In the discrepancy from $P$, each paired bit position contributes zero, as does each $x$ matched to $x$. The other columns contribute at most $2f+u$, including inserted letters paid against empty slots. Hence $m(P,Q)\le 2(c-D)$ in both cases. This proves optimality and zero ambiguity. All the ungapped paths coexist and each word attains both pair minima in an extension. Apply Theorem~\ref{direct} with $\gamma\ge1/4$.
+\end{proof}
+
+Taking all bit strings of length $n$ gives vanishing $S$ and $W/B$ as $n$ grows. The guide criterion still applies. On general inputs the argument gives no uniform positive lower bound for $R_*/W$ or $H/W$. A constant improvement on every input remains open here.
+
+\paragraph{Formal scope.}
+Lean verifies preservation of the projected extensions by the slot merge, the star averages, the column and profile inequalities, the script metric from the symbol and word metrics, the cost transfer, the path bound and the ratio calculations. The proofs of the index and counting inequalities for separated sites use the stated displacement and count bounds. The manuscript connects alignments to the finite sums and scripts, proves the dynamic programming characterizations, derives the site counts and establishes polynomial running time.
+
+\begin{thebibliography}{9}
+\bibitem{bd} P. Bonizzoni and G. Della Vedova.
+The complexity of multiple sequence alignment with SP-score that is a metric.
+\emph{Theoretical Computer Science} 259 (2001), 63--79.
+\href{https://doi.org/10.1016/S0304-3975(99)00324-2}{DOI}.
+\bibitem{g} D. Gusfield. Efficient methods for multiple sequence alignment with guaranteed error bounds.
+\emph{Bulletin of Mathematical Biology} 55 (1993), 141--154.
+\href{https://doi.org/10.1007/BF02460299}{DOI}.
+\bibitem{blp} V. Bafna, E. L. Lawler and P. A. Pevzner.
+Approximation algorithms for multiple sequence alignment.
+\emph{Theoretical Computer Science} 182 (1997), 233--244.
+\href{https://doi.org/10.1016/S0304-3975(97)00023-6}{DOI}.
+\end{thebibliography}
+\end{document}

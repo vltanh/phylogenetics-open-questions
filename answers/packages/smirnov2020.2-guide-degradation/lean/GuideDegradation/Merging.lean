@@ -1,5 +1,7 @@
-import GuideDegradation.Rooting
+module
+public import GuideDegradation.Rooting
 
+@[expose] public section
 namespace GuideDegradation
 open Finset
 
@@ -8,9 +10,11 @@ variable {U : Finset α} {V : Finset β} {a : α} {b : β}
 variable {E : Finset (Finset α)} {F : Finset (Finset β)}
 variable {e e' : Finset α} {f f' : Finset β}
 
+omit [DecidableEq α] [DecidableEq β] in
 theorem leftTag_injective : Function.Injective (@leftTag α β) := by
   intro x y h; simpa [leftTag] using h
 
+omit [DecidableEq α] [DecidableEq β] in
 theorem rightTag_injective : Function.Injective (@rightTag α β) := by
   intro x y h; simpa [rightTag] using h
 
@@ -161,14 +165,14 @@ theorem literal_restriction (hE : GoodEdges U a E) (he : e ∈ E) :
       simpa [canonicalSide, absent_anchor hE hdE] using hdE
     · obtain ⟨q, hq, rfl⟩ := mem_image.mp hn
       have hqE := negative_subset he hq
-      rw [canonicalSide, if_pos (present_anchor_complement hE hqE),
+      rw [canonicalSide, ite_eq_left (present_anchor_complement hE hqE),
         Finset.sdiff_sdiff_eq_self (hE.2 q hqE).2.1]
       exact hqE
   · intro hc
     by_cases ha : c ∈ ancestors E e
     · have hn : c ∈ negative E e := mem_insert_of_mem ha
       refine mem_image.mpr ⟨U \ c, mem_union.mpr (Or.inr (mem_image.mpr ⟨c, hn, rfl⟩)), ?_⟩
-      rw [canonicalSide, if_pos (present_anchor_complement hE hc),
+      rw [canonicalSide, ite_eq_left (present_anchor_complement hE hc),
         Finset.sdiff_sdiff_eq_self (hE.2 c hc).2.1]
     · refine mem_image.mpr ⟨c, mem_union.mpr (Or.inl (mem_sdiff.mpr ⟨hc,ha⟩)), ?_⟩
       simp [canonicalSide, absent_anchor hE hc]

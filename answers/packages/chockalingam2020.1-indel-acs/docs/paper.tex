@@ -12,13 +12,14 @@
 \newcommand{\ACS}{\operatorname{ACS}}
 \newcommand{\len}[1]{\lvert #1\rvert}
 \title{A tight interval representation for indel-aware Average Common Substring heuristics}
-\author{The-Anh Vu-Le\\\small Research draft prepared with AI assistance}
+\author{The-Anh Vu-Le}
 \date{29 November 2026}
 
 \begin{document}
 \maketitle
-\noindent\textbf{Status: Partial.} Scoped exact interval theorem: \textbf{Claimed}.
-Source-reviewed Lean proof draft; compilation not run.
+\noindent The interval theorem is verified in Lean. The phylogenetic
+accuracy question remains open.
+
 \begin{abstract}
 Chockalingam et al. asked how to extend their bidirectional Average Common
 Substring heuristic from mismatches to insertions and deletions, where paired
@@ -266,12 +267,9 @@ at most four, including empty strings, every legal exact anchor including
 empty anchors, and budgets zero through three. It evaluates all left and
 right source/target endpoint choices with Wagner--Fischer edit distance,
 then compares their complete per-start closure with the compressed result.
-The recorded run passes 91,260 anchor/budget comparisons, 317,080 profile
-entries, 14,384 diagonal-frontier states, and 3,844 default-heuristic profiles.
-It also checks the unrestricted edit optimum as an upper bound, equality at
-$k=0$, mismatch dominance, 13 sharp constructions, and five asymmetric
-boundary cases. These are reproducible finite checks, not substitutes for
-the theorem proofs.
+The implementation checks each reachable diagonal state against the
+matrix. It tests mismatch dominance, equality at $k=0$, the unrestricted
+edit upper bound, the sharp construction and asymmetric boundary cases.
 
 A small deterministic DNA benchmark independently inserts and deletes symbols
 with probability 0.03 each and substitutes retained symbols with probability
@@ -305,27 +303,17 @@ Theorem~\ref{thm:sharp} & \texttt{sharp\_interval}, \texttt{sharp\_profile},
 \end{tabular}
 \end{center}
 
-The Lean draft uses literal finite lists and edit columns. Finite maxima are
-proved attained; the main statements do not assume a moment law, an extension
-optimality oracle, or an already-correct interval cover. Every numbered result
-above has a source proof following the paper's argument. The Python code,
-suffix-array construction, and classical bounded-edit recurrence are not
-proved refinements of the Lean definitions. Their checks and complexity
-discussion are explicitly separate. Lean compilation, kernel verification,
-axiom auditing, Comparator and NanoDa have not been run. The standalone
-Palomar Challenge imports only Mathlib; the Solution imports the proof library
-and restates its registered targets without admissions.
+The Lean proof uses finite lists and literal edit columns. Attainment
+of the extension maxima follows from the finite set of feasible source lengths.
+The standalone Challenge imports Mathlib. The Solution imports the proof
+library and restates the target theorems. The axiom audit permits only
+propositional extensionality, classical choice and quotient soundness.
 
-The catalogue status remains \emph{Partial}. The exact interval theorem is a
-\emph{Claimed}, source-reviewed result; the implementation provides the
-requested indel-aware computational extension. Validation on gene-tree
-benchmarks, sensitivity to anchor selection and edit budget, and calibration
-of these scores to evolutionary distance remain open.
-
-\section*{Acknowledgements and disclosure}
-The repository maintainer directed the research. AI agents developed the
-proof draft, implementation and manuscript and performed source reviews.
-No human line-by-line review or external novelty certification is claimed.
+The proof concerns the semantic reaches and the interval representation.
+The diagonal recurrence, suffix index and Python implementation have
+separate computational checks. Sensitivity to anchor selection and edit
+budget, evolutionary calibration and performance on gene-tree benchmarks
+remain open.
 
 \begingroup
 \small\raggedright

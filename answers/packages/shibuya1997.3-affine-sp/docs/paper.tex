@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Exact affine-gap enumeration and parametric multiple alignment}
+\author{Formal Phylogenetics Project}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Shibuya and Imai asked for an affine-gap extension of their
+suboptimal and parametric multiple alignments. We give a single
+acyclic graph for exactly scoring natural sum-of-pairs affine gaps,
+preserving their classes of alignment regions that differ from a
+reference. After graph preprocessing, the cost of listing alignments
+below a threshold is linear in the length of the explicit output.
+A one-parameter diagram uses a linear number of shortest-path
+calls in the number of open optimality regions. At each breakpoint
+a directed acyclic graph represents every tied alignment, including
+those never optimal on an open interval. Two coordinate-separated
+edits in a three-row fixture show why affine region costs need
+the state carried by the graph.
+\end{abstract}
+
+\section{Problem and earlier results}
+Shibuya and Imai \cite[\S\S2.1, 3.2--3.5, 4.1, 5]{shibuya}
+use a grid path for a global multiple alignment. They delete
+double-gap columns before scoring each induced pair, enumerate
+alignments whose costs are within a threshold of a global
+optimum, optionally restrict to a specified number of departures
+from its grid path, and give a one-dimensional parametric analysis
+that examines all optimal alignments. Their conclusion asks for
+affine gap costs. We minimize costs, using the negative of their
+similarity score if needed.
+
+Altschul \cite{altschul} connects multiple-alignment gap costs to projected pairwise runs.
+Kececioglu and Starrett \cite[\S3]{kece} use the order of the
+last residue columns, called a shape, to find optimal alignments
+of two fixed input alignments under exact projected affine costs.
+Retzlaff and Stadler \cite[\S2.4 and Appendix B]{retzlaff} give related state
+encoding with gap lengths for partially local multiple alignment.
+Fern\'andez-Baca, Sepp\"al\"ainen, and Slutzki
+\cite[\S\S2--4]{fernandez} study the size of the multiple-alignment
+parametric decomposition, including gap counts. Dewey et al.\cite[Models, alignment summaries, and robustness cones]{dewey}
+compute affine alignment polytopes for pairs. Pachter and Sturmfels
+\cite[Polytope propagation]{pachter} provide a general symbolic
+method for such hulls. Huggins and Yoshida \cite[\S3]{huggins}
+compute polytopes of ordered or unordered top-$k$ distinct
+alignment summaries for pairs. Here distinct paths can share a
+summary, and all of them are retained. The method combines a projected affine state with the original
+physical departure classes, threshold enumeration and all-tie
+parametric traceback. The interaction examples quantify the effect
+of retaining that state across disjoint coordinate segments.
+
+\section{Affine costs on the physical alignment grid}
+Let $d\ge2$, input row lengths $n_1,\ldots,n_d$, and
+$L=\sum_i n_i$. A column consumes one residue from each row of
+a nonempty subset $B\subseteq[d]$ and advances grid coordinate
+$x$ to $x+1_B$. The rows inherit their residue order. In pair
+$(i,j)$, a column with both rows present incurs their substitution
+cost, a column with one present is a gap symbol, and one with
+neither present vanishes. Each maximal run of $r$ gap symbols
+in one row of this projection costs $g+re$. Leading and trailing
+gaps use the same rule. The total is a sum with fixed
+nonnegative pair weights. Substitution costs, $g$ and $e$, can
+be affine functions of one shared parameter $t$. A common
+alternative convention $g_0+(r-1)e$ is obtained by using
+$g=g_0-e$.
+
+For an alignment prefix assign to each row its last emitted
+column number or zero if it has emitted nothing. Group these
+numbers by equality, ordering the groups from earliest to
+latest. All rows start in one block. On appending $B$, remove
+its members from their old blocks, discard empty blocks and
+append $B$ as the newest block. In a pair projection the last
+column is a two-residue column exactly when the last residue
+numbers coincide and are positive. If both are zero there is
+no preceding column. In both cases a subsequent one-residue
+column opens a gap. If the last numbers differ, the later row
+is the only residue in the preceding projected column. Charge
+$e$ for every new gap symbol and $g$ if its orientation is
+different from that last orientation, treating equal numbers
+as neutral. A double gap emits no projected column, so this
+relative order is unchanged for the pair.
+
+\begin{theorem}\label{t:dag}
+The resulting graph on grid positions and ordered partitions
+has one start-to-terminal path per multiple alignment, with
+the same affine cost function. If $b(x)=|\{i:x_i>0\}|$ and
+$F_b=\sum_{k=0}^b k!\,{b\brace k}$ is the ordered Bell number,
+exactly $F_{b(x)}$ shapes are reachable at each unrestricted
+grid vertex $x$. Outdegree is at most $2^d-1$.
+\end{theorem}
+\begin{proof}
+Each nonempty subset of available rows gives exactly one legal
+column and fixes the next coordinate and shape. Projecting any
+graph path onto its column subsets reconstructs the alignment,
+and the deterministic lift is inverse. The projected last
+column rule above gives precisely a charge per gap symbol
+and an additional charge at the initial symbol of each run.
+Substitution costs are unchanged. Each edge increases the
+sum of the coordinates.
+
+Unseen rows have last number zero in a single initial block,
+which is omitted if all rows have been seen. Any ordered
+partition of the seen rows is reachable. First emit all but
+the last residue for every seen row, for instance a row at a
+time. Then emit the last residues of each desired block
+together, in chronological block order. This realizes the
+desired shape. The count and the outdegree follow.
+\end{proof}
+
+The original classes count departures from a fixed physical
+grid path $P$. At any visited vertex $x$ of $P$ other than its
+end, increment a counter when the chosen next subset differs
+from the next subset of $P$. A new departure is counted only
+after returning to some vertex of $P$, since all skipped
+vertices lie off $P$. A single edge can leave and rejoin $P$
+by jumping over one or more of its vertices. This definition
+counts that excursion too. An edge that follows $P$ with a
+different lifted shape does not count as a departure.
+Keep the counter $r\le R$ and require $r=R$ at the terminal
+to obtain precisely class $D_R$, or allow several final counts
+to obtain the corresponding union. This independent product
+costs at most a factor $R+1$ in vertices and edges.
+
+The shape matters even when two edits are disjoint on the
+physical grid. Take three rows $AA,AA,A$ and write a column
+as its residue rows. The reference is $(12,3,12)$. Replace
+its first column by $(2,1)$ or its last by $(1,2)$, or make
+both replacements. The departure counts are respectively
+$0,1,1,2$. With $g=e=1$, zero substitution cost for matches,
+and unit pair weights the four costs are $12,16,16,19$.
+For pair $(1,2)$ the common middle column vanishes, so the
+two adjacent projected row-1 residues in the last case share
+an open charge. For pairs involving row 3 the projections
+stay the same. Thus the two individual increments sum to
+eight, while the joint increment is seven.
+
+The same interaction can occur relative to a globally optimal
+reference. Use four rows $AA,AA,B,ABA$ with substitution
+cost nine for mismatches, gap costs as above, weights $1/4$
+on pairs $(1,3)$ and $(2,3)$, and one elsewhere.
+Take the reference $(124,34,124)$, first edit $(24,1)$
+for its first column and second edit $(1,24)$ for its last.
+The four integer-weight pairs have independent minima
+$0,2,2,4$ on pairs $(1,2),(1,4),(2,4),(3,4)$. Attaining them
+forces each $A$ in rows 1 and 2 to match the corresponding
+$A$ of row 4, and the $B$ in row 3 to match the central $B$
+of row 4. The reference does so, with a cost of six on
+each quarter-weight pair. These two pairs each have
+minimum five, so abandoning any of the four integer-weight
+minima increases the full cost by at least
+$1-2/4>0$. The reference is therefore optimal. The edits
+leave the quarter-weight projections unchanged. For
+pair $(1,4)$ the two changes are additive, with increments
+four each. Pair $(1,2)$ has increments $4,4,7$, and all
+other integer-weight projections are unchanged. The four
+full scores are $11,19,19,26$.
+
+\section{Thresholds, ranks and supported columns}
+In the graph for the selected family let $V,E$ be the numbers
+of vertices and edges, and fix the parameter. Let $D(v)$ be
+the minimum suffix cost to any accepted terminal. Reverse
+topological dynamic programming computes $D$ in $O(V+E)$
+arithmetic operations. Omit vertices without a completion.
+For each vertex sort successors $e=(v,w)$ by
+$w_e+D(w)$, where $w_e$ is the fixed edge cost. Let $T$ be an
+absolute threshold. For the original near-optimal
+enumeration in a selected class, use the \emph{unrestricted}
+optimum plus $\varepsilon$ for $T$. A class-specific threshold is
+also possible by using that class's own optimum.
+
+\begin{theorem}\label{t:threshold}
+Depth-first search that follows an outgoing edge only if the
+current prefix cost plus $w_e+D(w)$ is at most $T$ enumerates
+each admissible alignment exactly once. Sorting uses
+$O(V+E\log(1+\Delta))$ operations for maximum outdegree
+$\Delta$. After sorting, the enumeration uses $O(1+Q)$
+operations and $O(1+L)$ extra stack space, where $Q$ is the
+sum of one plus the number of columns of each output.
+\end{theorem}
+\begin{proof}
+A prefix can be completed within the threshold exactly when
+its cost plus the minimum suffix is at most $T$. Each emitted
+path is admissible, each admissible path has admissible
+prefixes and the lift is unique. A qualifying arc is followed
+once per prefix. Since options are sorted, there is at most
+one rejected arc examination per visited prefix. Each
+visited prefix is the prefix of at least one output. The
+number of such visits is at most $1+Q$, and the recursion
+depth is at most $L$. The empty output can be recognized
+from $D$ at the start before searching.
+\end{proof}
+
+The supported physical columns are obtained without listing
+paths. Compute shortest prefix costs $A(v)$ and retain
+$(x,B)$ if some lifted arc with that coordinate and subset
+satisfies $A(v)+w_e+D(w)\le T$. Concatenating the prefix,
+arc and suffix certifies that each retained column occurs.
+Conversely, any path using the arc has cost at least this
+sum. This costs $O(V+E)$ once the graph and its costs exist.
+
+For ranked suboptimals, add one sink with zero-cost arcs
+from acceptable terminals. Set the reduced cost of
+$(v,w)$ to $w_e+D(w)-D(v)$ on the feasible part of the
+graph. Costs are nonnegative and every path between the
+same endpoints is shifted by the same constant. Eppstein's
+Theorem 3 \cite[p.~666]{eppstein} then gives $k$ implicit
+paths in $O(V+E+k)$ time and space after computing the
+shortest-path tree. Paths can be expanded at cost linear
+in their explicit lengths. Ties at the $k$th cost are
+included by threshold enumeration at that cost when the
+whole boundary tier is desired.
+
+The usual sum of independently optimal pair suffix costs
+still gives a consistent lower bound for a forward shortest
+path search when each pair starts in its induced gap state.
+Any multiple-alignment arc induces either one projected
+step or no step. The pair Bellman inequalities sum to the
+consistency inequality on the lifted graph, using nonnegative
+pair weights. This observation does not supply a comparable
+worst-case bound for the original experiments. The
+accompanying implementation builds all reachable lifted
+states and uses reverse dynamic programming.
+
+\section{The complete one-parameter diagram}
+Write $w_e(t)=a_e+b_et$. Each path is represented by its
+cost line. The optimum on a parameter interval is the
+lower envelope of these lines. At a rational $t$, a backward
+lexicographic pass finds the shortest cost and the minimum
+and maximum total slopes among the shortest paths.
+An arc is tight at $t$ if $D(v)=w_e(t)+D(w)$.
+The tight paths starting at the source and terminating at
+any accepted terminal represent precisely all the
+optimal alignments. An optimal prefix never needs an arc
+with strictly positive reduced cost, since these costs
+are nonnegative and sum to the path cost minus the optimum.
+
+\begin{theorem}\label{t:diagram}
+For rational endpoints and rational input coefficients,
+the exact one-parameter partition into open intervals and
+individual endpoints and breakpoints is computable with
+$O(1+H)$ dynamic-programming calls, where $H$ is the
+number of distinct lines attaining the envelope on an
+open subinterval. Every cell has a tight graph representing
+all its optimal alignments. This includes alignments whose
+lines touch the envelope at an isolated parameter.
+\end{theorem}
+\begin{proof}
+Assume a nonempty feasible family. The optimum immediately
+to the right of an endpoint uses the smallest tied slope,
+and immediately to the left uses the largest tied slope.
+This follows from finiteness and comparing the linear
+changes of the tied lines, as all other lines have a
+positive cost gap at the point. Use the inward-facing
+lines at the extreme endpoints of an interval. If these
+equal, no other line can improve inside, since the
+difference from any competitor is affine and nonpositive
+at both endpoints.
+
+Otherwise intersect the two supporting lines at $t_*$
+strictly inside the interval and evaluate the oracle. If
+their common value is optimal, affinity proves that the
+first line is optimal to the left and the second is optimal
+to the right in that interval. The point $t_*$ is then a
+breakpoint. If the common value is higher, use the largest
+tied slope supporting the envelope immediately to the left
+of $t_*$ and the smallest on the right, recurse on the
+two sides, and mark $t_*$ as a breakpoint if these differ.
+Each strict split discovers a new open support line, since
+the sampled cost is strictly below both lines that bound
+that subproblem and the interiors of the two recursive
+parameter intervals are disjoint. Each terminating
+intersection is a different breakpoint. This gives the
+bound, including one additional representative per open
+interval and all endpoint values. A singleton parameter
+domain needs one call.
+
+An affine path that is equal to the sole envelope line
+anywhere inside one open optimality interval is equal to
+it throughout, since any slope difference would yield a
+strict improvement on one side. The tight graph at a rational
+interior representative therefore works for the entire
+open cell. At every breakpoint and endpoint use that
+parameter's own tight graph. No extremal slope choice is
+used to restrict its path set.
+\end{proof}
+
+With an unweighted common gap-opening parameter and all
+other costs fixed, slopes are integers from zero to
+$(d-1)L$. Every residue can contribute at most one gap
+symbol per incident pair and every run contributes at least
+one gap symbol. Thus $H\le (d-1)L+1$ in that case, while
+many distinct alignments can have the same supporting line.
+The number of lift states can still be large for many rows.
+The threshold method works at any fixed parameter, while
+the diagram describes the optimum and all ties as the
+parameter varies. A diagram of varying suboptimal ranks
+and unrestricted two-parameter cell enumeration are
+separate problems.
+
+\begin{thebibliography}{9}
+\bibitem{shibuya} T. Shibuya and H. Imai. New flexible approaches for
+multiple sequence alignment. \emph{J. Comput. Biol.} 4(3), 385--413,
+1997. \href{https://doi.org/10.1089/cmb.1997.4.385}{DOI}.
+\bibitem{altschul} S. F. Altschul. Gap costs for multiple sequence alignment.
+\emph{J. Theor. Biol.} 138, 297--309, 1989.
+\href{https://doi.org/10.1016/S0022-5193(89)80196-1}{DOI}.
+\bibitem{kece} J. Kececioglu and D. Starrett. Aligning alignments exactly.
+\emph{RECOMB}, 85--96, 2004. \href{https://doi.org/10.1145/974614.974626}{DOI}.
+\bibitem{retzlaff} N. Retzlaff and P. F. Stadler. Partially local multi-way
+alignments. \emph{Math. Comput. Sci.} 12, 207--234, 2018.
+\href{https://doi.org/10.1007/s11786-018-0338-4}{DOI}.
+\bibitem{fernandez} D. Fern\'andez-Baca, T. Sepp\"al\"ainen, and G. Slutzki.
+Parametric multiple sequence alignment and phylogeny construction.
+\emph{J. Discrete Algorithms} 2, 271--287, 2004.
+\href{https://doi.org/10.1016/S1570-8667(03)00078-9}{DOI}.
+\bibitem{dewey} C. N. Dewey, P. M. Huggins, K. Woods, B. Sturmfels, and
+L. Pachter. Parametric alignment of Drosophila genomes.
+\emph{PLoS Comput. Biol.} 2(6), e73, 2006.
+\href{https://doi.org/10.1371/journal.pcbi.0020073}{DOI}.
+\bibitem{pachter} L. Pachter and B. Sturmfels. Parametric inference for
+biological sequence analysis. \emph{Proc. Natl. Acad. Sci. USA} 101,
+16138--16143, 2004. \href{https://doi.org/10.1073/pnas.0406011101}{DOI}.
+\bibitem{huggins} P. Huggins and R. Yoshida. Parametric $k$-best
+alignment. \href{https://arxiv.org/abs/0809.1473}{arXiv:0809.1473}, 2008.
+\bibitem{eppstein} D. Eppstein. Finding the $k$ shortest paths.
+\emph{SIAM J. Comput.} 28(2), 652--673, 1998.
+\href{https://doi.org/10.1137/S0097539795290477}{DOI}.
+\end{thebibliography}
+\end{document}

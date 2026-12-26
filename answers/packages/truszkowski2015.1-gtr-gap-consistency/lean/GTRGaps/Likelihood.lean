@@ -35,7 +35,7 @@ theorem scalar_entropy_lower {p q : ℝ} (hp : 0 ≤ p) (hq : 0 < q) :
           congr 1
           nlinarith
         _ = _ := by field_simp [ne_of_gt ha] <;> ring
-    rw [mul_sub, mul_one, hcancel] at hm
+    rw [mul_sub p _ 1, mul_one, hcancel] at hm
     nlinarith
 
 theorem hellinger_le_divergence {A : Type*} [Fintype A]
@@ -44,9 +44,9 @@ theorem hellinger_le_divergence {A : Type*} [Fintype A]
   have hs := Finset.sum_le_sum (s := Finset.univ)
     (fun a _ ↦ scalar_entropy_lower (hp.1 a) (hq.1 a))
   have he : (∑ a, (Real.sqrt (p a) - Real.sqrt (q a)) ^ 2) =
-      ∑ a, 2 * p a - 2 * Real.sqrt (p a) * Real.sqrt (q a) := by
+      ∑ a, (2 * p a - 2 * Real.sqrt (p a) * Real.sqrt (q a)) := by
     calc
-      _ = ∑ a, p a + q a - 2 * Real.sqrt (p a) * Real.sqrt (q a) := by
+      _ = ∑ a, (p a + q a - 2 * Real.sqrt (p a) * Real.sqrt (q a)) := by
         apply Finset.sum_congr rfl
         intro a ha
         nlinarith [Real.sq_sqrt (hp.1 a), Real.sq_sqrt (hq.1 a).le]
@@ -200,5 +200,60 @@ theorem covered_marginal_likelihood_bound
     ring
   rw [hrearr, ← Finset.sum_mul] at hs
   linarith
+
+theorem quartet_perturbation {δ : ℝ} (hd : 0 < δ) (hu : δ < 1) :
+    ∃ a b c d e : ℝ, 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧ 0 < e ∧
+      a + c = 3 - δ ∧ b + d = 3 ∧ a + e + d = 3 ∧
+      b + e + c = 3 ∧ c + e + d = 2 ∧ a + e + b = 4 := by
+  refine ⟨2 - δ / 2, 2, 1 - δ / 2, 1, δ / 2, ?_⟩
+  repeat' apply And.intro
+  all_goals linarith
+
+theorem quartet_contrast {C : Type*} (i j k l : C) (p q : C → ℝ)
+    {t : ℝ} (hp : 4 * t ≤ p i + p j - p k - p l)
+    (hq : q i + q j = q k + q l) :
+    ∃ c ∈ ({i, j, k, l} : Set C), t ≤ |p c - q c| := by
+  by_contra! h
+  have hi := (abs_lt.mp (h i (by simp))).2
+  have hj := (abs_lt.mp (h j (by simp))).2
+  have hk := (abs_lt.mp (h k (by simp))).1
+  have hl := (abs_lt.mp (h l (by simp))).1
+  linarith
+
+theorem separated_score {C : Type*} [Fintype C] {A : C → Type*} [∀ c, Fintype (A c)]
+    (c : C) {k : C → ℝ} {r p q : ∀ c, A c → ℝ} {t η : ℝ}
+    (hk : ∀ i, 0 ≤ k i) (hr : ∀ i, IsProbability (r i))
+    (hp : ∀ i, IsPositiveProbability (p i)) (hq : ∀ i, IsPositiveProbability (q i))
+    (ht : 0 ≤ t) (hsep : t ≤ l1 (p c) (q c))
+    (hsmall : 16 * regret k r p + 8 * η < k c * t ^ 2) :
+    score k r q < score k r p - η := by
+  have bound (u : ∀ i, A i → ℝ) (hu : ∀ i, IsPositiveProbability (u i)) :
+      k c * divergence (r c) (u c) ≤ regret k r u := by
+    exact Finset.single_le_sum (f := fun i => k i * divergence (r i) (u i))
+      (fun i _ => mul_nonneg (hk i) (divergence_nonnegative (hr i) (hu i)))
+      (Finset.mem_univ c)
+  have hs := mul_le_mul_of_nonneg_left
+    (le_trans (pow_le_pow_left₀ ht hsep 2) (two_model_l1_bound (hr c) (hp c) (hq c))) (hk c)
+  linarith [bound p hp, bound q hq, divergence_eq_score_difference k r p q]
+
+theorem tilted_event {Ω : Type*} [Fintype Ω] (s : Finset Ω)
+    (p q : Ω → ℝ) (hp : ∀ x, 0 < p x) (hq : (1 : ℝ) / 2 ≤ ∑ x ∈ s, q x) :
+    1 ≤ 4 * (∑ x ∈ s, p x) * ∑ x, (q x) ^ 2 / p x := by
+  let u (x : Ω) := Real.sqrt (p x)
+  let v (x : Ω) := q x / u x
+  have hu (x : Ω) : u x ^ 2 = p x := Real.sq_sqrt (hp x).le
+  have hv (x : Ω) : v x ^ 2 = q x ^ 2 / p x := by unfold v; rw [div_pow, hu]
+  have huv (x : Ω) : u x * v x = q x := by
+    have hn : 0 < u x := Real.sqrt_pos.mpr (hp x)
+    unfold v
+    field_simp
+  have h := Finset.sum_mul_sq_le_sq_mul_sq s u v
+  simp_rw [huv, hu, hv] at h
+  have hle : (∑ x ∈ s, q x ^ 2 / p x) ≤ ∑ x, q x ^ 2 / p x :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ s)
+      (fun x _ _ => div_nonneg (sq_nonneg _) (hp x).le)
+  have hv' := mul_le_mul_of_nonneg_left hle (show 0 ≤ ∑ x ∈ s, p x from
+    Finset.sum_nonneg fun x _ => (hp x).le)
+  nlinarith [sq_nonneg ((∑ x ∈ s, q x) - 1 / 2)]
 
 end GTRGaps

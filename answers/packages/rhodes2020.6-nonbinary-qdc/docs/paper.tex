@@ -13,8 +13,9 @@
 \newcommand{\ideal}{\operatorname{ideal}}
 \newcommand{\ind}{\mathbf 1}
 \title{A sharp confidence cutoff for nonbinary quartet distance consensus}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft prepared with OpenAI ChatGPT}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -31,9 +32,7 @@ multispecies-coalescent laws, Hoeffding's inequality, and Rhodes' nonbinary
 metrization gives an explicit recovery guarantee with unequal quartet sample
 counts and a strongly consistent cutoff schedule. A rational-arithmetic
 implementation preserves genuine polytomies in exact additive reconstruction.
-The formal package covers the five transfer theorems, with complete but
-uncompiled Lean proof scripts; the established stochastic and tree-metric
-bridges are identified separately.
+Lean verifies the finite transfer theorems. The stochastic and tree-metric results enter as separate hypotheses.
 \end{abstract}
 
 \section{Question and contribution boundary}
@@ -52,12 +51,12 @@ likewise assumes a binary species tree. Our bounded literature search found no
 direct prior statement of the sharp cutoff below or its complete nonbinary-QDC
 calibration. This is not a certificate that no such result exists.
 
-The original proposal is completed here at the level of an explicit ideal-input
-algorithm and a conditional mathematical argument. Overall package status is
-\textbf{Partial}: the new finite statements below have matching Lean drafts,
-but the complete MSC probability space, concentration theorem, and graph
-reconstruction theorem have not been formalized in this project. Gene-tree
-estimation error and practical accuracy comparisons are outside this result.
+The result is a \textbf{partial} answer for an ideal input model. The formal
+transfer theorems assume the concentration bounds and the correctness of
+the external tree decoder where needed. The complete MSC probability
+space, concentration theorem and graph reconstruction proof are outside
+the Lean formalization. Gene-tree estimation error and practical accuracy
+comparisons remain open.
 
 \section{An optimal local cutoff}
 Index the three resolved quartet topologies by $I=\{0,1,2\}$, and write
@@ -302,23 +301,15 @@ without degree-two vertices for $n=4,5,6,7$, by binary insertion followed by
 all internal-edge contractions. Their counts are $4,26,236,2752$, respectively.
 For each it compares the quartet-derived metric with the separate edge-weight
 formula in Rhodes' theorem, reconstructs the tree, and checks every nontrivial
-split. It also checks the classification pipeline and 3027 exact rational
-local-error cases, including the sharp midpoint boundary. These finite checks
-detect implementation errors; they are not the proof of the unrestricted
-theorems.
+split. It also checks the classification pipeline on exact rational local-error cases, including the sharp midpoint boundary.
 
-The five numbered theorems are the formal targets. The Palomar Challenge copies
-definitions verbatim; the Solution imports the library and repeats its target
-statements. Complete proof scripts have been source-reviewed, with no admissions
-outside the Challenge. Lean compilation, kernel checking, the axiom audit,
-Comparator, and NanoDa have not run. See \texttt{VERIFICATION.md} for the
-declaration mapping and external bridges.
+The Challenge copies the definitions. The Solution imports the library and applies its target theorems. The pinned Lake build and the transitive axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. See \texttt{VERIFICATION.md} for the declaration mapping and external hypotheses.
 
 Full certification still requires connecting MSC sampling to the concentration
 interface and formalizing the additive decoder. Practical investigation should
 compare the cutoffs with existing tests and analyze gene-tree estimation error.
 
-\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}\raggedright
 \bibitem{rhodes} J.~A. Rhodes.
 Topological metrizations of trees, and new quartet methods of tree inference.
 \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}

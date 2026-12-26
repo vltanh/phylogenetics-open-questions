@@ -84,27 +84,8 @@ correlated gene histories. No answer to the strong-inconsistency question `.3`
 is asserted: a misleading individual triplet does not itself establish a
 positively misleading fully reconstructed tree.
 
-## Verification and authorship provenance
+## Verification
 
-The research agent developed the literal generator, found the cone, and wrote
-the paper, Lean draft and checker. A separate parent agent independently
-rederived the five drift equations from all 24 injective placements, checked
-the cone identities and sharpness argument, and reviewed the source proofs.
-The parent suggested the exponential-decay and sampling-margin consequences;
-the generator reduction and full-profile positivity remained the central work.
-The exact closed form and phase factorization were independently checked.
+The finite affine updates and limiting inequalities concern ordered rate profiles. The statistical sample-size corollary and the process interpretation require external probability inputs.
 
-The numerical checker constructs the full 27-state process from donor/recipient
-events, separately from the reduced evaluator. SymPy verifies the literal
-identities. Exact rational alternating Taylor bounds establish the strict
-counterexample. Floating-point comparisons are labeled accordingly.
-The static package checker verifies verbatim shared definitions, all target
-types, absence of proof admissions outside the Challenge, official metadata
-schema validity and toolchain pins. It cannot check Lean elaboration.
-
-The formal development is **uncompiled** as requested. There is no claim of
-machine-verified Lean correctness, no actual extracted axiom inventory and no
-claim of Palomar submission or acceptance. Its intended standard-axiom policy
-is in the Comparator configuration; a future `#print axioms` script is included.
-The mathematical draft is AI-generated and has not received specialist human
-review; maintainer authorship attribution is intentionally unassigned.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

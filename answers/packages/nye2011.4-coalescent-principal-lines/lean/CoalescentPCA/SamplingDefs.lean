@@ -13,8 +13,8 @@ def binaryScore {Ω : Type*} (A : Set Ω) (v0 v1 : ℝ) : Ω → ℝ := by
   classical
   exact fun ω => if ω ∈ A then v1 else v0
 
-/-- The correct centered bootstrap increment at a nonzero observed contrast. -/
-def shiftedFold (sign a b a' b' : ℝ) : ℝ :=
+/-- The centered bootstrap increment at an observed contrast. -/
+def shiftedFold (sign b a' b' : ℝ) : ℝ :=
   a' + sign * (|b + b'| - |b|)
 
 end CoalescentPCA

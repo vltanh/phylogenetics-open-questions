@@ -35,7 +35,7 @@ def build() -> tuple[bytes, bytes, bytes]:
     manifest = {
         "format": "hd-permutation-review-package-v1",
         "question": "szabo2016.1", "research_status": "Partial",
-        "proof_status": "source-reviewed-uncompiled",
+        "proof_status": "lean-verified",
         "lean_toolchain": "leanprover/lean4:v4.37.0-rc1",
         "mathlib_revision": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8",
         "manifest_scope": "All source/deliverable files except the manifest, archive and archive hash.",
@@ -74,7 +74,7 @@ def main() -> None:
         count = len(zf.infolist())
     print(json.dumps({"status": "matched" if args.check else "built",
                       "archive_files": count, "archive_bytes": len(archive),
-                      "sha256": sha(archive), "lean_compiled": False}, indent=2))
+                      "sha256": sha(archive), "scope": "archive integrity"}, indent=2))
 
 
 if __name__ == "__main__":

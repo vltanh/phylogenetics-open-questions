@@ -45,9 +45,9 @@ lemma product_close {a b c d ε : ℝ}
   have hid : a*b-c*d=(a-c)*b+c*(b-d) := by ring
   rw [hid]
   calc
-    _ ≤ |a-c|*b+c*|b-d| := by
+    _ ≤ |a-c| * b+c*|b-d| := by
       simpa [abs_mul,abs_of_nonneg hb,abs_of_nonneg hc] using
-        abs_add ((a-c)*b) (c*(b-d))
+        abs_add_le ((a-c)*b) (c*(b-d))
     _ ≤ ε*b+c*ε := add_le_add
       (mul_le_mul_of_nonneg_right hac hb) (mul_le_mul_of_nonneg_left hbd hc)
     _ ≤ 2*ε := by nlinarith [mul_le_mul_of_nonneg_left hb' hε,mul_le_mul_of_nonneg_right hc' hε]
@@ -66,9 +66,9 @@ lemma termSum_close {ε : ℝ} {m n : Message}
         c*(m i*m j-n i*n j)+(termSum ts m-termSum ts n) := by simp [termSum]; ring
     rw [hid]
     calc
-      _ ≤ |c|*|m i*m j-n i*n j|+|termSum ts m-termSum ts n| := by
-        simpa [abs_mul] using abs_add (c*(m i*m j-n i*n j)) (termSum ts m-termSum ts n)
-      _ ≤ |c|*(2*ε)+2*ε*termMass ts :=
+      _ ≤ |c| * |m i*m j-n i*n j|+|termSum ts m-termSum ts n| := by
+        simpa [abs_mul] using abs_add_le (c*(m i*m j-n i*n j)) (termSum ts m-termSum ts n)
+      _ ≤ |c| * (2*ε)+2*ε*termMass ts :=
         add_le_add (mul_le_mul_of_nonneg_left hp (abs_nonneg c)) ih
       _ = 2*ε*termMass ((c,i,j)::ts) := by simp [termMass]; ring
 
@@ -111,6 +111,7 @@ lemma blind_close {w : ℝ} {m : Message} (hw : 0 ≤ w) (hm : good m) :
   have hed := hm.2.2.1
   have hd : 0 ≤ d m := le_trans he hed
   have hwe : 0 ≤ w*e m := mul_nonneg hw he
+  simp only [d,e] at hd he hed hwe
   intro i
   fin_cases i <;> simp [blind,x,y,z,d,e,signal,abs_of_nonneg hd,abs_of_nonneg he]
   all_goals linarith
@@ -121,26 +122,26 @@ lemma baseDistance_close {r ε : ℝ} {m n : Message} (hclose : close ε m n) :
     have h : |x m-x n| ≤ ε := hclose 0
     calc
       _ = |(x m-x n)+(x n-x (equilibrium r))| := by congr 1; ring
-      _ ≤ |x m-x n|+|x n-x (equilibrium r)| := abs_add _ _
+      _ ≤ |x m-x n|+|x n-x (equilibrium r)| := abs_add_le _ _
       _ ≤ |x n-x (equilibrium r)|+ε := by linarith
   have hy : |y m-y (equilibrium r)| ≤ |y n-y (equilibrium r)|+ε := by
     have h : |y m-y n| ≤ ε := hclose 1
     calc
       _ = |(y m-y n)+(y n-y (equilibrium r))| := by congr 1; ring
-      _ ≤ |y m-y n|+|y n-y (equilibrium r)| := abs_add _ _
+      _ ≤ |y m-y n|+|y n-y (equilibrium r)| := abs_add_le _ _
       _ ≤ |y n-y (equilibrium r)|+ε := by linarith
   have hz : |z m-z (equilibrium r)| ≤ |z n-z (equilibrium r)|+ε := by
     have h : |z m-z n| ≤ ε := hclose 2
     calc
       _ = |(z m-z n)+(z n-z (equilibrium r))| := by congr 1; ring
-      _ ≤ |z m-z n|+|z n-z (equilibrium r)| := abs_add _ _
+      _ ≤ |z m-z n|+|z n-z (equilibrium r)| := abs_add_le _ _
       _ ≤ |z n-z (equilibrium r)|+ε := by linarith
   have hxn : |x n-x (equilibrium r)| ≤ baseDistance r n := le_max_left _ _
   have hyn : |y n-y (equilibrium r)| ≤ baseDistance r n :=
     (le_max_left _ _).trans (le_max_right _ _)
   have hzn : |z n-z (equilibrium r)| ≤ baseDistance r n :=
     (le_max_right _ _).trans (le_max_right _ _)
-  unfold baseDistance
+  unfold baseDistance at hxn hyn hzn ⊢
   apply max_le
   · linarith
   · apply max_le <;> linarith

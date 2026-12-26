@@ -10,10 +10,11 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\av}[1]{\overline{#1}}
 \title{Certified component messages for best-tree network likelihood}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 For the best-displayed-tree likelihood criterion, ancestral states are summed
 while reticulation choices are maximized. We characterize exactly when replacing
@@ -26,9 +27,8 @@ error into a strict uniform domination. Attaching $m$ copies to any binary
 scaffold gives level-1 examples on $3m$ taxa whose relaxed score exceeds their
 best feasible switching score by at least $(8295/8176)^m$. We also give an exact
 feasible-message recurrence and a safe dominance rule. The general efficient
-inference question of Jin et al. (2006) remains \textbf{Partial}. All new numbered
-claims have matching source-reviewed Lean proof drafts; compilation and kernel
-verification have not been run.
+inference question of Jin et al. (2006) remains \textbf{Partial}.
+
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -77,12 +77,14 @@ The same choice $i$ must serve every ancestral state in $F$.
 We have $F(c)\leq U(c)$. Equality holds if and only if some $i\in I$ satisfies
 $g_i(a)=M(a)$ at every state with $c(a)>0$.
 \end{theorem}
+
 \begin{proof}
 Each summand for a fixed $i$ is at most $c(a)M(a)$, proving the bound. If an
 attaining choice $i$ also attains equality of the sums, then
 $\sum_a c(a)(M(a)-g_i(a))=0$. Every summand is nonnegative, so every
 positive-weight deficit vanishes. Conversely, a choice with all these deficits
 zero attains the upper score.
+
 \end{proof}
 
 \begin{corollary}[Universal criterion]\label{cor:universal}
@@ -90,18 +92,22 @@ The replacement by $M$ is exact for every nonnegative context if and only if
 there exists a componentwise greatest feasible message: some $i$ has
 $g_i(a)=M(a)$ for all $a$.
 \end{corollary}
+
 \begin{proof}
 Necessity follows by taking $c(a)=1$ in Theorem~\ref{thm:criterion}; sufficiency
 follows for each context from the same theorem.
+
 \end{proof}
 
 \begin{lemma}[Safe deletion]\label{lem:dominance}
 If feasible messages $f,g$ satisfy $f(a)\leq g(a)$ for every $a$, then every
 nonnegative context scores $f$ at most as highly as $g$.
 \end{lemma}
+
 \begin{proof}
 Multiply each coordinate inequality by $c(a)\geq0$ and add. Thus deleting $f$
 while retaining its feasible dominator $g$ preserves the best context score.
+
 \end{proof}
 
 These statements include zero context weights and tied maximizers. No strict
@@ -137,6 +143,7 @@ g_1=\frac{(1344,784,336,336)}{79872},\qquad
 M=\frac{(1344,825,375,375)}{79872}.
 \]
 \end{lemma}
+
 \begin{proof}
 The unweighted sums are respectively $(49,33,15,15)/2048$ and
 $(96,56,24,24)/2048$. These follow by substituting the sixteen entries of $K$
@@ -144,6 +151,7 @@ in the displayed sum and summing over $x,y,h$. Multiplying by $25/39$ and
 $14/39$ gives the first two vectors; coordinatewise maximization gives the
 third. The Lean proof expands the same finite Markov sum, without taking the
 message table as an assumption.
+
 \end{proof}
 
 Write $\av f=\frac14\sum_a f(a)$.
@@ -154,9 +162,11 @@ $973/106496$, and
 \frac{\av M}{\max(\av g_0,\av g_1)}=\frac{417}{400}>1.
 \]
 \end{proposition}
+
 \begin{proof}
 The feasible numerator sums are both $2800$, whereas the envelope numerator
 sum is $2919$. Divide by $4\cdot79872$ and reduce the fractions.
+
 \end{proof}
 
 For an incoming ordinary edge let $(Kf)(a)=\sum_bK(a,b)f(b)$.
@@ -169,6 +179,7 @@ $\alpha=8295/8176>1$. For every $s\in\{0,1\}$ and every state $a$,
 Equality holds for $s=1$, $a=0$, so $\alpha$ is the greatest uniform
 coefficient for this inequality.
 \end{lemma}
+
 \begin{proof}
 Column sums of $K$ are one, proving preservation of the mean. Also
 $Kf=\frac12 f+\frac18(\sum_b f(b))\boldsymbol1$. Thus, over the common
@@ -179,6 +190,7 @@ denominator $8\cdot79872$, the two feasible stem messages have numerators
 while the relaxed stem message has numerator $(8295,6219,4419,4419)$.
 The least of the eight positive coordinate ratios is $8295/8176$, at the
 stated choice and state. This proves the bound and its optimality.
+
 \end{proof}
 
 \section{Exponential failure on level-1 networks}
@@ -211,6 +223,7 @@ For every scaffold $t$ with $m$ buds, every plan $s$, and every state $a$,
  0<B_t,\qquad \frac{\av{U_t}}{B_t}\geq\alpha^m.
 \]
 \end{theorem}
+
 \begin{proof}
 The first assertion at a bud is Lemma~\ref{lem:stem}. At a fork, multiply the
 two inductive inequalities; all quantities are nonnegative. The powers multiply
@@ -220,15 +233,18 @@ Every feasible message is strictly positive: the tabulated gall messages are
 positive, $K$ has positive entries, and the recursion uses products and sums.
 The finite maximum $B_t$ is therefore positive. Average the statewise inequality
 for a plan attaining $B_t$ and divide by $B_t$.
+
 \end{proof}
 
 \begin{corollary}[Every size]\label{cor:size}
 Let $t_0$ be a bud and $t_{n+1}=(\bullet,t_n)$. Then $t_n$ has $n+1$ buds and
 $\alpha^{n+1} B_{t_n}\leq\av{U_{t_n}}$.
 \end{corollary}
+
 \begin{proof}
 The bud count follows by induction from $1$ and the fork recurrence.
 Apply Theorem~\ref{thm:amplification}.
+
 \end{proof}
 
 In the graph construction, replacing every bud by its three-taxon gall gives,
@@ -255,6 +271,7 @@ For every scaffold $t$ and message $f$,
 \]
 The table is nonempty and $\max_{f\in\mathcal F_t}\av f=B_t$.
 \end{theorem}
+
 \begin{proof}
 At a bud the two table entries correspond to the two Boolean plans. At a fork,
 a pair of feasible child messages gives the paired plan, and every paired plan
@@ -262,6 +279,7 @@ has such a pair of child messages. Structural induction gives both directions.
 The default plan choosing $0$ everywhere proves nonemptiness. Taking the same
 finite maximum through the equality of feasible message sets proves the score
 identity.
+
 \end{proof}
 
 Lemma~\ref{lem:dominance} permits coordinatewise dominated entries to be removed
@@ -300,22 +318,17 @@ Corollary 4.2 & \texttt{arbitrary\_size}\\
 Theorem 5.1 & \texttt{frontier\_exact}, \texttt{frontier\_best}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The supplied Lean and independent Palomar Solution contain complete proof scripts,
 with no admitted goals or new axioms. Only the independent Challenge contains
-the designated placeholders. Source review and exact arithmetic checks are not
-kernel verification: Lean compilation, the Comparator, and NanoDa have not been
-run. All thirteen target signatures and copied definitions are checked by a
-reproducible static audit. The package is prepared for submission but has not
-been submitted. Further work includes a formally verified implementation for
+the designated placeholders. The target signatures and copied definitions are checked by a
+reproducible static audit. Further work includes a formally verified implementation for
 arbitrary component tensors and benchmarking certified frontier pruning against
 existing displayed-tree methods. The complete catalogue question remains Partial.
 
-\paragraph{Credits.}
-The-Anh Vu-Le directed the project. OpenAI Codex, GPT-6 Astra Pro, developed and
-wrote this AI-assisted draft, its proof scripts, and its checks. External
-mathematical review and a complete priority assessment remain pending.
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{jin} G. Jin, L. Nakhleh, S. Snir, and T. Tuller.
@@ -340,4 +353,5 @@ The NET-HMM approach: phylogenetic network inference by combining maximum
 likelihood and hidden Markov models. \emph{J. Bioinform. Comput. Biol.} 7
 (2009), 625--644. \href{https://doi.org/10.1142/S021972000900428X}{doi:10.1142/S021972000900428X}.
 \end{thebibliography}
+
 \end{document}

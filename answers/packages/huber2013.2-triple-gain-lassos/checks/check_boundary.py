@@ -31,13 +31,13 @@ def main():
         perturbed = {v: h[v]+t*result['scale'][v] for v in tree.internal}
         assert not tree.admissible_heights(perturbed)
         assert [tree.subtree_weight(s, perturbed) for s in triples] == values
-    output = {'status': 'passed; exact rational cut-edge computations',
+    output = {'status': 'passed',
               'tree': '((a,(d,e)),(b,c))', 'anchor': 'a',
               'height_order': ['abcde', 'ade', 'bc', 'de'],
               'heights': [2, 1, 0, 0], 'values': list(map(int, values)),
               'kernel_basis': list(map(int, kernel)), 'linear_nullity': 1,
               'feasibility_constraints': ['-2*t >= 0', '4*t >= 0'],
-              'feasible_parameter_set': '{0}', 'lean_invoked': False}
+              'feasible_parameter_set': '{0}'}
     Path(__file__).with_name('observed-boundary.json').write_text(json.dumps(output, indent=2)+'\n')
     print(json.dumps(output, indent=2))
 

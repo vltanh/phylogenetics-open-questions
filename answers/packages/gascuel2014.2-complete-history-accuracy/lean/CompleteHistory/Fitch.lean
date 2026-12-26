@@ -40,7 +40,7 @@ theorem join_attains (S U : RootSet) (b : Bool) (h : permits (joinRoot S U) b) :
 /-- A lower bound for every actual compatible assignment, not an optimality premise. -/
 theorem fitch_lower (T : Tree) (o : Obs T) (h : Ext T) :
     fitchScore T o + outside (fitchSet T o) (rootState T o h) ≤ changes T o h := by
-  induction T generalizing o h with
+  induction T with
   | leaf => cases o <;> simp [fitchScore, fitchSet, rootState, changes, outside, permits]
   | fork l r il ir =>
       have hl := il o.1 h.2.1
@@ -59,9 +59,9 @@ theorem fitch_lower (T : Tree) (o : Obs T) (h : Ext T) :
 /-- Every state in the bottom-up Fitch set occurs in an actual minimum extension. -/
 theorem fitch_attains (T : Tree) (o : Obs T) (b : Bool) (hb : permits (fitchSet T o) b) :
     ∃ h : Ext T, rootState T o h = b ∧ changes T o h = fitchScore T o := by
-  induction T generalizing o b with
+  induction T generalizing b with
   | leaf =>
-      cases o <;> cases b <;> simp_all [fitchSet, permits, rootState, changes, fitchScore]
+      cases o <;> cases b <;> simp_all [fitchSet, permits, rootState, changes, fitchScore, Ext]
   | fork l r il ir =>
       obtain ⟨hl, hlroot, hlscore⟩ := il o.1 (chooseRoot (fitchSet l o.1) b)
         (choose_permits (fitchSet l o.1) b)
@@ -91,7 +91,7 @@ theorem edgeWeight_factor (p : ℝ) (hp : 1 - p ≠ 0) (a b : Bool) :
 
 theorem rawMass_factor (p : ℝ) (hp : 1 - p ≠ 0) (T : Tree) (o : Obs T) (h : Ext T) :
     rawMass p T o h = (1 - p) ^ edgeCount T * (p / (1 - p)) ^ changes T o h := by
-  induction T generalizing o h with
+  induction T with
   | leaf => simp [rawMass, edgeCount, changes]
   | fork l r il ir =>
       simp only [rawMass, edgeCount, changes, il o.1 h.2.1, ir o.2 h.2.2,

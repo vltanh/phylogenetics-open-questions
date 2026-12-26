@@ -115,8 +115,7 @@ def main():
                   all_restrictions=restrictions, partial_histograms=partial,
                   binomial_models=binomial_checks, exact_pgf_checks=pgf_checks,
                   parameters=[parameters(C) for C in (10000, 20000, 1000000)],
-                  lean_verification_record="checks/build-repair-verification.json", model_scope='branch-dependent IID birth-death',
-                  conjecture_status='Partial',
+                  model_scope='branch-dependent IID birth-death',
                   claimed_result='No absolute positive adverse-probability threshold')
     print(json.dumps(result, indent=2))
 

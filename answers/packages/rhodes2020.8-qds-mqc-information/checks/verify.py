@@ -136,6 +136,8 @@ def verify():
     assert [t for t,s in zip(trees6,a_scores) if s==9] == [OPTIMUM_A]
     assert [t for t,s in zip(trees6,b_scores) if s==9] == [OPTIMUM_B]
     assert OPTIMUM_A != OPTIMUM_B
+    assert score(WITNESS_A, OPTIMUM_B) == score(WITNESS_B, OPTIMUM_A) == 8
+    assert max(a + b for a, b in zip(a_scores, b_scores)) == 17
     assert all(min(a,b) <= 8 for a,b in zip(a_scores,b_scores))
     # Verify the local trade without any background quartet assumptions.
     left = (((0,2),(1,4)), ((0,4),(2,3)), ((1,2),(3,4)))
@@ -160,7 +162,8 @@ def verify():
         "six_score_histogram_A":dict(sorted(Counter(a_scores).items())),
         "six_score_histogram_B":dict(sorted(Counter(b_scores).items())),
         "six_separation_vector":list(pair_summary(6,WITNESS_A)),
-        "lean_compiled":False, "comparator_run":False,
+        "witness_pair_max_score_sum":max(a+b for a,b in zip(a_scores,b_scores)),
+        "cross_scores":[score(WITNESS_A,OPTIMUM_B),score(WITNESS_B,OPTIMUM_A)],
     }
     destination = Path(__file__).with_name("verification.json")
     destination.write_text(json.dumps(report,indent=2)+"\n")

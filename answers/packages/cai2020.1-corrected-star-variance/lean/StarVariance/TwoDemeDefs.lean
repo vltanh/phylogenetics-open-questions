@@ -80,7 +80,7 @@ def duringCheck : ℕ → List Shape → List Shape → Bool
 def demeInitial (k : ℕ) : List Shape := List.replicate k leaf
 
 def demeCoefficients : Coeff := fun i =>
-  ∑ k ∈ Finset.range 7, ((6.choose k : ℚ)/64) *
+  ∑ k ∈ Finset.range 7, ((Nat.choose 6 k : ℚ)/64) *
     during 6 (demeInitial k) (demeInitial (6-k)) i
 
 def explicitDemeCoefficients : Coeff := fun i =>

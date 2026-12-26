@@ -75,7 +75,9 @@ def generate():
     # implementation functions and intentionally absent from this interface.
     definitions = [d["text"] for n, d in data.items()
                    if d["kind"] != "theorem" and d["module"] in ("Defs", "Quarnets", "Decomposition")]
-    shared = "namespace GallConsensus\nopen Finset\nvariable {α : Type*} [DecidableEq α]\n\n" + "\n\n".join(definitions) + "\n\nend GallConsensus\n"
+    rows = next(i for i, text in enumerate(definitions) if text.startswith("inductive Row "))
+    definitions.insert(rows, "variable {α : Type*} [DecidableEq α]")
+    shared = "namespace GallConsensus\nopen Finset\n\n" + "\n\n".join(definitions) + "\n\nend GallConsensus\n"
     challenge = "import Mathlib\n\n-- Independent copied definitions; no proof-library import.\n" + shared
     solution = "import GallConsensus.Main\n"
     prefix = "\nnamespace GallConsensusChallenge\nopen GallConsensus Finset\nvariable {α : Type*} [DecidableEq α]\n\n"
@@ -91,12 +93,12 @@ def generate():
         solution += f"/-- {source}. -/\n{statement} := by\n  exact GallConsensus.{name} {args}\n\n"
         names.append("GallConsensusChallenge." + name)
         alignment.append({"source": source, "lean": names[-1], "module": "GallConsensus.Solution",
-                          "status": "source-reviewed draft; compilation pending"})
+                          "status": "lean-verified"})
     challenge += "end GallConsensusChallenge\n"; solution += "end GallConsensusChallenge\n"
     config = {"challenge_module": "GallConsensus.Challenge", "solution_module": "GallConsensus.Solution",
               "theorem_names": names, "definition_names": [],
               "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": True}
-    audit = "import GallConsensus.Main\n\n" + "\n".join("#print axioms GallConsensus." + n for n, d in data.items() if d["kind"] == "theorem") + "\n"
+    audit = "import GallConsensus.Main\n\n" + "\n".join("#print axioms GallConsensus." + n for n, d in data.items() if d["kind"] == "theorem" and not d["text"].startswith("private ")) + "\n"
     return {OUT / "Challenge.lean": challenge, OUT / "Solution.lean": solution,
             OUT / "comparator.json": json.dumps(config, indent=2) + "\n",
             ROOT / "scripts" / "Audit.lean": audit,

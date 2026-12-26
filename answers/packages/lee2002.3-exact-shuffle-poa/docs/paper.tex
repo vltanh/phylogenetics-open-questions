@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\mx}{\operatorname{max}^{(0)}}
+\title{Exact shuffle calibration of local partial-order alignment}
+\author{Formal Phylogenetics project\\Research directed by The-Anh Vu-Le with OpenAI Codex assistance}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A locally optimal partial-order alignment can combine edges from different training sequences. Its random-query score therefore depends on the whole graph. We compute the exact upper tail of this optimum for a fixed graph and a uniformly shuffled query of fixed composition. A finite dynamic program counts distinct completions by their affine alignment frontier. A composition-based bound can certify retention or suppression before the count is complete. Exact counting is \(\#\mathrm P\)-complete for a growing alphabet even when the graph consists of disjoint single edges and isolated vertices. A null-centered score has mean zero, while a positive-score reporting rule can bound the null retention probability. Requiring zero on every shuffle rules out every discovery on the same composition.
+\end{abstract}
+
+\section{Question and prior work}
+Lee, Grasso and Sharlow \cite{lee}, p.~456 and Eq.~(1), use a local Smith--Waterman recursion on a directed acyclic graph, with a restart of score zero. On p.~463 they observe that recombining graph paths can inflate a random-sequence optimum and ask for scoring under which shuffled sequences give zero. Thompson, Higgins and Gibson \cite{clustal}, pp.~4674--4676, use weighted profiles, divergence-dependent matrices and gap costs in progressive alignment. Their earlier profile-search study \cite{profiles} assesses weighted profiles and gap excision. Goldstein and Waterman \cite{goldstein} bound an approximation to a gapless fixed-profile maximum. Kann et al. \cite{kann}, p.~4681, describe distribution calculations for dynamic-programming state under iid letters and use a gapless block and diagonal approximation to a semi-global alignment statistic. Schulz et al. \cite{schulz}, \S\S2.5--2.6 and 3.1, estimate tails of best ungapped and gapped hits in a heuristic DNA search of a compacted colored de Bruijn graph, using direct and importance sampling for a fitted rare-event tail. The repository's draft on faithful branch profiles \cite{grasso} refines a graph to preserve a weighted ensemble of named paths and calibrates a query-channel mixture by a likelihood-ratio bound. Here the statistic is the exact maximum over every local path allowed by a fixed partial-order graph, with a uniform conditional null on the query's composition. The graph may retain all its recombinant paths.
+
+\section{Graph score and state}
+Let \(G=(V,E)\) be a finite directed acyclic graph with a fixed topological order, and let \(\Sigma\) be a finite alphabet of size \(d\). A local alignment pairs a substring of a query with a directed graph path or uses the empty alignment of score zero. Steps pair a query letter \(a\) with a vertex \(v\), consume only a query letter, or consume only a graph vertex. The paired score \(s_v(a)\) is an integer, so vertex-specific profile scores are allowed. A run of length \(k\ge1\) of query-only steps costs \(o_I+(k-1)e_I\). Graph-only runs cost \(o_D+(k-1)e_D\). All four costs are nonnegative integers. Opposing gaps may abut, opening a fresh run. The same analysis works if those switches are deleted from both the optimization and counting recursions.
+
+For a prefix of length \(i\), let \(M_i(v), I_i(v), D_i(v)\) be the best score ending after query position \(i\) and at vertex \(v\), in a paired, query-only or graph-only step, respectively, clipped below by zero. Write \(u\to v\) for an edge and \(\mx\) for the maximum including zero. Initialize all three arrays to zero. On appending letter \(a\), compute
+\begin{align}
+ M_{i+1}(v)&=\max\{0,s_v(a)+\mx_{u\to v}\{M_i(u),I_i(u),D_i(u)\}\},\label{eq:match}\\
+ I_{i+1}(v)&=\mx\{M_i(v)-o_I,D_i(v)-o_I,I_i(v)-e_I\},\label{eq:ins}\\
+ D_{i+1}(v)&=\mx_{u\to v}\{M_{i+1}(u)-o_D,I_{i+1}(u)-o_D,D_{i+1}(u)-e_D\}.\label{eq:del}
+\end{align}
+Every positive value in the recurrence is realized by a valid alignment, by induction in the order of the updates. A gap move yielding a positive value has a positive predecessor because gap costs are nonnegative. A match reached from value zero can instead start at that vertex with that query letter. Conversely, induction on the prefix length and topological vertex order bounds any alignment by the corresponding recurrence value, using the last operation and replacing negative predecessor values with zero. A leading gap run alone cannot yield a positive score. The maximum \(S(x)\) over all rows and the empty score is thus the exact local optimum.
+
+For fixed \(M_i,I_i\), equation~\eqref{eq:del} reconstructs \(D_i\) in topological order, including at \(i=0\). The pair \(R=(M_i,I_i)\) determines continuation under every subsequent letter. Write \(F_a(R)\) for the next pair and \(h(R)=\max(0,\max_v M(v),I(v),D(v))\) for the row maximum. A letter transition costs \(O(|V|+|E|+1)\) arithmetic operations.
+
+\section{Exact tail and certified bounds}
+For a fixed count vector \(c=(c_a)\), let \(\Omega_c\) be the distinct words of those counts and put
+\[
+ B(b)=\frac{(\sum_a b_a)!}{\prod_a b_a!},\qquad
+ N_c(t)=\#\{x\in\Omega_c:S(x)\ge t\}.
+\]
+Uniform permutation of positions yields a uniform member of \(\Omega_c\): each distinct word is produced by exactly \(\prod_a c_a!\) permutations. The graph and scoring scheme are fixed conditional on the composition and any external information in the null. Define \(N_c(0)=B(c)\).
+
+\begin{theorem}[Exact count]
+For each integer \(t\ge1\), group prefixes which have never reached \(t\) by the pair \((b,R)\) of remaining letter counts and score frontier. Start with one empty prefix at \((c,0)\). From a state representing \(k\) distinct prefixes, for each \(a\) with \(b_a>0\), compute \(R'=F_a(R)\) and \(b'=b-\mathbf{1}_a\). If \(h(R')\ge t\), add \(kB(b')\) to the tail count. Otherwise add \(k\) prefixes to the next state \((b',R')\). On completion this gives \(N_c(t)\). The number of surviving states over all prefix lengths is at most \(t^{2|V|}\prod_a(c_a+1)\). With the multinomial counts precomputed on the count grid, the arithmetic bound is
+\[
+ O\!\left(d(|V|+|E|+1)t^{2|V|}\prod_a(c_a+1)\right).
+\]
+\end{theorem}
+\begin{proof}
+For each state and letter, appending that letter is injective on distinct prefixes. Distinct previous prefix-letter pairs cannot produce the same extended prefix. First-hit prefixes from different transitions have disjoint completion sets because a word has exactly one prefix on which it first reaches \(t\). Given \(b'\), each first-hit prefix has \(B(b')\) completions, regardless of the order of its consumed letters. No multiplicity \(b_a\) is used in this distinct-word count. Every counted survivor has two arrays with entries in \(\{0,\ldots,t-1\}\), since all entries are nonnegative and the entire historical score is below \(t\). The count vector fixes the length of every prefix in that state. The stated operation bound follows from the state count, the letter-update cost, and \(B(0)=1\), \(B(b)=\sum_{a:b_a>0}B(b-\mathbf{1}_a)\) for precomputation.
+\end{proof}
+
+A second bound uses the remaining composition to certify that a whole state cannot reach \(t\). For each vertex and remaining count vector set
+\[
+ \begin{split}
+ m_v(b)&=\mx_{a:b_a>0}\{s_v(a)\},\\
+ C(b)&=\sum_a b_a\mx_{v\in V}\{s_v(a)\},\\
+ J_v(b)&=\mx_{v\to w}\{m_w(b)+J_w(b)\},\\
+ J_*(b)&=\mx_{v\in V}\{m_v(b)+J_v(b)\}.
+ \end{split}
+\]
+Thus \(J_v\) is a longest-path bound using graph vertices strictly after \(v\), computed in reverse topological order. Let \(A_v(R)=\max\{M(v),I(v),D(v)\}\) and
+\[
+ U(b,R)=\max\{\min(C(b),J_*(b)),\ \mx_{v\in V}\{A_v(R)+\min(C(b),J_v(b))\}\}.
+\]
+
+\begin{theorem}[Cutoff certificates]
+A surviving state can be discarded if \(U(b,R)<t\). During the count, let \(H\) be the number of already certified hitting words and let \(\mathcal F\) be the disjoint frontier of unresolved prefixes, with groups of sizes \(k_f\) and remaining counts \(b_f\). Then
+\[
+ \frac{H}{B(c)} \le \frac{N_c(t)}{B(c)}
+ \le \frac{H+\sum_{f\in\mathcal F} k_fB(b_f)}{B(c)}.
+\]
+Both bounds can be tightened by continuing the search and are valid at every stopping time, including stops based on the intervals themselves.
+\end{theorem}
+\begin{proof}
+Suffix letters can increase the score by at most \(C(b)\) because each is consumed at most once and gaps have nonpositive score. The same gain is bounded by the sum of the \(m_v(b)\) over the graph vertices used by those paired steps, hence by the appropriate longest-path bound. An alignment starting in the suffix has maximum gain bounded by \(\min(C,J_*)\). For an alignment that crosses the boundary, cut immediately before the first suffix letter is consumed. If the part before the cut consumes graph vertices, it ends at some \(v\) with score at most \(A_v(R)\). A future paired step must use a later graph vertex, even when the first suffix step is a query-only gap at \(v\). If only query letters were consumed before the cut, removing that gap yields an alignment in the suffix with at least the same score. An alignment that finishes before consuming any suffix letter has already been checked. This proves the discard rule. The completions of the unresolved frontier are disjoint from each other and from the resolved words. They are the only additional possible hits. Expanding a frontier prefix partitions its completions by the next letter, so the lower bound increases weakly and the upper bound decreases weakly.
+\end{proof}
+
+\section{Difficulty of exact counting}
+\begin{theorem}[Variable-alphabet hardness]
+With the query length given explicitly, computing \(N_c(t)\) is \(\#\mathrm P\)-complete under polynomial-time Turing reductions. Hardness holds with each letter occurring once, \(t=2\), match score \(1\), all other paired scores \(-3\), all gap costs \(3\), and a graph of isolated directed edges and isolated vertices. Computing the exact upper-tail probability at an observed optimum is \(\#\mathrm P\)-hard in the same setting.
+\end{theorem}
+\begin{proof}
+Membership follows by guessing the word with one computation branch per word using fixed-length letter codes, rejecting invalid codes and wrong counts, and checking its maximum score in polynomial time. For hardness, counting directed Hamiltonian circuits is \(\#\mathrm P\)-complete \cite[\S3, Fact 3]{valiant}. Split one chosen vertex into a source with its outgoing edges and a sink with its incoming edges. Every Hamiltonian path of the new directed graph must start and end at these, and contracting them gives one directed circuit. Thus counting directed Hamiltonian paths is \(\#\mathrm P\)-hard.
+
+Given a directed graph \(D\) on \(d\ge2\) vertices, use the vertices as letters and a fresh isolated edge labeled \(u\to v\) for each missing ordered edge \(u\to v\) with \(u\ne v\) in \(D\). Include an isolated node of every label. A local alignment uses at most two graph vertices. A score of at least two requires matching the two endpoints without gaps, since any mismatch or gap erases more score than those matches can yield. Thus a permutation hits threshold two precisely when some consecutive letters form a missing edge of \(D\). Consequently \(d!-N_c(2)\) counts the directed Hamiltonian paths of \(D\). If \(D\) lacks an ordered edge, start the observed word with that edge's labels to get observed optimum two and recover the count by multiplying its exact tail probability by \(d!\). If no edge is missing the path count is already \(d!\). The alphabet grows in this reduction, so it leaves the exact complexity for fixed protein or DNA alphabets open.
+\end{proof}
+
+\section{Zero scores and retention}
+Let \(p(x)=N_c(S(x))/B(c)\). Under the conditional uniform null, \(\Pr(p(X)\le\alpha)\le\alpha\) for \(0\le\alpha<1\). Indeed the values of \(S\) are grouped in decreasing order, and within a tied group \(p\) is the cumulative mass through that group. A tied group is either accepted for reporting in full or excluded in full. The total mass of qualifying groups is at most \(\alpha\). The same rule using an upper certificate for \(p\) is conservative even if search stops early. A Monte Carlo alternative chooses \(m\) in advance and uses \((1+\#\{j:S(X_j)\ge S(x)\})/(m+1)\) with independent uniform shuffles. Conditional on composition and the fixed scoring inputs, all \(m+1\) scores are exchangeable under the null. For any vector of their values, at most \(\lfloor\alpha(m+1)\rfloor\) indices have upper rank fraction at most \(\alpha\), with the same tie convention. This is the standard random-permutation test \cite[Theorems 1--2]{hemerik}.
+
+To change the scores used for reporting, let \(t_\alpha\) be the least positive integer \(t\) with \(N_c(t)/B(c)\le\alpha\). This exists above the largest possible score and can be found by monotone threshold search. Subtract \(t_\alpha-1\) once from each nonempty alignment's score, retaining zero for the empty alignment. The resulting maximum \(\max(0,S(x)-t_\alpha+1)\) is positive just when \(p(x)\le\alpha\), and the original optimum traceback still gives an optimal nonempty alignment on that event. An exact signed adjustment with mean zero is \(S(x)-\sum_{t\ge1}N_c(t)/B(c)\). A nonnegative score of mean zero under this full-support null must vanish on every word of the composition. Even if the rule randomizes, a guarantee of zero almost surely under the null forces zero almost surely at each individual word of that composition. Thus a rule with any power within the composition must permit some null outcomes with positive score.
+
+For instance, fuse the two central \(B\)'s in the paths \(ABX\) and \(XBA\), retaining both incident choices. Under match score one and mismatch and affine gap costs as in Theorem~3, \(ABA\) reaches three along a recombinant path, while \(AAB\) and \(BAA\) reach only two. The correct tail at three is \(1/3\), and the mean is \(7/3\). The maximum restricted to the two named paths never reaches three. In particular, calibrating those paths would assign a tail of zero to a graph score that occurs with probability \(1/3\).
+
+The guarantee concerns a fixed graph and a composition-exchangeable null query. Modeling nonhomologous protein segments and validating homology in individual retained columns require biological evidence. For a prespecified collection of query windows, applying the test separately at levels whose sum is at most \(\alpha\) gives a union bound on retaining any null window, provided the exchangeability assumption holds for each such window given its composition and the fixed inputs. Empirical performance of graph-profile scores and biological alignment accuracy remain separate questions.
+
+\begin{thebibliography}{10}
+\bibitem{lee} C.~Lee, C.~Grasso, M.~F.~Sharlow. Multiple sequence alignment using partial order graphs. \emph{Bioinformatics} 18 (2002), 452--464. \href{https://doi.org/10.1093/bioinformatics/18.3.452}{DOI}.
+\bibitem{clustal} J.~D.~Thompson, D.~G.~Higgins, T.~J.~Gibson. CLUSTAL W. \emph{Nucleic Acids Res.} 22 (1994), 4673--4680. \href{https://doi.org/10.1093/nar/22.22.4673}{DOI}.
+\bibitem{profiles} J.~D.~Thompson, D.~G.~Higgins, T.~J.~Gibson. Improved sensitivity of profile searches through the use of sequence weights and gap excision. \emph{Comput. Appl. Biosci.} 10 (1994), 19--29. \href{https://doi.org/10.1093/bioinformatics/10.1.19}{DOI}.
+\bibitem{goldstein} L.~Goldstein, M.~S.~Waterman. Approximations to profile score distributions. \emph{J. Comput. Biol.} 1 (1994), 93--104. \href{https://doi.org/10.1089/cmb.1994.1.93}{DOI}.
+\bibitem{kann} M.~G.~Kann, S.~L.~Sheetlin, Y.~Park, S.~H.~Bryant, J.~L.~Spouge. The identification of complete domains within protein sequences using accurate E-values for semi-global alignment. \emph{Nucleic Acids Res.} 35 (2007), 4678--4685. \href{https://doi.org/10.1093/nar/gkm414}{DOI}.
+\bibitem{schulz} T.~Schulz, R.~Wittler, S.~Rahmann, F.~Hach, J.~Stoye. Detecting high-scoring local alignments in pangenome graphs. \emph{Bioinformatics} 37 (2021), 2266--2274. \href{https://doi.org/10.1093/bioinformatics/btab077}{DOI}.
+\bibitem{grasso} Formal Phylogenetics project. When local branch profiles preserve weighted alignment paths. Draft for \texttt{grasso2004.2}. \href{https://github.com/vltanh/phylogenetics-open-questions/blob/9a9dcdfda0b29ae957b74b9d2cb84578dd95317a/answers/packages/grasso2004.2-faithful-branch-profiles/README.md}{Repository package}.
+\bibitem{valiant} L.~G.~Valiant. The complexity of enumeration and reliability problems. \emph{SIAM J. Comput.} 8 (1979), 410--421. \href{https://doi.org/10.1137/0208032}{DOI}.
+\bibitem{hemerik} J.~Hemerik, J.~Goeman. Exact testing with random permutations. \emph{TEST} 27 (2018), 811--825. \href{https://doi.org/10.1007/s11749-017-0571-1}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An exact near-perfect phylogeny algorithm for bounded-support recurrent states"
+  description: "State refinements, block-tree split replacement and bounded obstruction witnesses for exact parameterized reconstruction of complete ternary and almost-ternary data."
+  authors: ["Formal Phylogenetics research draft"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["05C05", "68W40", "92D15"]
+
+sources:
+  - title: "An exact near-perfect phylogeny algorithm for bounded-support recurrent states"
+    authors: ["Formal Phylogenetics research draft"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "Internal manuscript bundled with the source archive."
+  - title: "A polynomial-time algorithm for near-perfect phylogeny"
+    authors: ["David Fernández-Baca", "Jens Lagergren"]
+    id: "doi:10.1137/S0097539799350839"
+    type: article
+    location: "SIAM Journal on Computing 32(5), 1115–1127 (2003)"
+    relationship: background
+    note: "Theorem 1 gives the Hamming lower bound, and section 6 asks the fixed-alphabet parameterized question."
+    author_endorsement: not-contacted
+  - title: "Fixed parameter tractability of binary near-perfect phylogenetic tree reconstruction"
+    authors: ["Guy E. Blelloch", "Kedar Dhamdhere", "Eran Halperin", "R. Ravi", "Russell Schwartz", "Srinath Sridhar"]
+    id: "doi:10.1007/11786986_58"
+    type: article
+    location: "ICALP 2006, 667–678, especially section 1"
+    relationship: background
+    note: "Gives the binary fixed-parameter algorithm and identifies the remaining multistate question."
+    author_endorsement: not-contacted
+  - title: "Generalizing the Splits Equivalence Theorem and Four Gamete Condition"
+    authors: ["Fumei Lam", "Dan Gusfield", "Srinath Sridhar"]
+    id: "doi:10.1137/090776305"
+    type: article
+    location: "SIAM Journal on Discrete Mathematics 25(3), 1144–1175 (2011), Theorem 3"
+    relationship: background
+    note: "Gives the ternary incompatibility obstruction used in the manuscript's witness proof."
+    author_endorsement: not-contacted
+
+status:
+  scope: "Draft statements for the main combinatorial claims. The six library proof bodies are unfinished. Lean compilation and Comparator are deferred."
+  sorry_count: 6
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "The agent derived the algorithm, wrote the manuscript and checked code against independent finite enumeration. The-Anh Vu-Le directed the work."
+  notes: "The count of unfinished proof bodies is a source inventory. It is not a kernel or Comparator finding."
+
+fidelity:
+  divergences: "State labels and vertex indices are natural numbers in the draft. The Lean search specifies correctness and branching; the polynomial compatibility implementation and machine-time analysis are in the manuscript and Python reference."
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Source comparison and finite experimental checks were carried out. No Lean build or independent mathematical review is claimed."
+
+alignment:
+  namespace: "NearPerfectChallenge"
+  statements:
+    - source: "Lemma 1, Refinement equivalence"
+      lean: "NearPerfectChallenge.refinement_iff_budget"
+      module: "NearPerfect.Solution"
+      status: stated
+    - source: "Section 2, normalization of full vertex labels"
+      lean: "NearPerfectChallenge.normalize_labels"
+      module: "NearPerfect.Solution"
+      status: stated
+    - source: "Lemma 2, State-tree replacement"
+      lean: "NearPerfectChallenge.state_tree_replacement"
+      module: "NearPerfect.Solution"
+      status: stated
+    - source: "Lemma 3, Branching witness"
+      lean: "NearPerfectChallenge.bounded_witness"
+      module: "NearPerfect.Solution"
+      status: stated
+    - source: "Theorem 4, local branching bound"
+      lean: "NearPerfectChallenge.bounded_moves"
+      module: "NearPerfect.Solution"
+      status: stated
+    - source: "Theorem 4, correctness of search"
+      lean: "NearPerfectChallenge.witness_search_iff_budget"
+      module: "NearPerfect.Solution"
+      status: stated
+
+acknowledgements: "The authors of the original question and compatibility papers, the Formal Phylogenetics catalogue, Lean and Mathlib."

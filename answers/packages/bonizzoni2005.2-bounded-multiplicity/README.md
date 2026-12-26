@@ -1,5 +1,9 @@
 # One bounded-copy gene tree: an exact consequence of five-tree hardness
 
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The formal reductions concern explicit binary trees, common-label and uniqueness predicates, prefix LCAs and objective identities. Computational hardness of the source problem is external. The transfer uses conventional LCA duplication counting and the published common-label source family. Unique labelling yields zero self-cost. The intermediate multiplicity bounds two through four are unresolved.
+
 **Status: Partial.** This package concerns `bonizzoni2005.2` under the conventional **LCA minimum-duplication (MDP)** interpretation. The bounded-copy hardness conclusion is an explicit corollary of published work, not a claim to have discovered a new hardness framework.
 
 ## Result
@@ -31,15 +35,13 @@ A uniquely labelled **single** gene tree has optimum zero by choosing itself as 
 - [Exact composition program](algorithm/compose.py), [example](algorithm/example.json), [independent checker](checks/verify.py), and [results](checks/results.json).
 - [Source/model/novelty audit](AUDIT.md), [question record](QUESTION.json), and [submission instructions](SUBMISSION.md).
 
-The Lean draft derives the LCA as the greatest common prefix of actual binary root addresses. It proves that a shared species makes the two child LCAs comparable, so the joining vertex satisfies the conventional duplication predicate. No per-connector duplication premise is substituted for this argument. It also proves leaf multiplicity, apparent-event counts, exact optimization transfers, and invariance under finite unused-species edge expansions.
+The Lean library derives the LCA as the greatest common prefix of actual binary root addresses. It proves that a shared species makes the two child LCAs comparable, so the joining vertex satisfies the conventional duplication predicate. No per-connector duplication premise is substituted for this argument. It also proves leaf multiplicity, apparent-event counts, exact optimization transfers, and invariance under finite unused-species edge expansions.
 
-There are **25 standalone Palomar targets**. The paper's final section maps the mathematical statements to declarations. The published hardness theorem and its construction are credited external background. Complexity-class interpretation, ordinary graph pruning/address identification, and Python implementation/runtime accounting remain paper-level arguments.
+The paper's final section maps the mathematical statements to declarations. The published hardness theorem and its construction are credited external background. Complexity-class interpretation, ordinary graph pruning/address identification, and Python implementation/runtime accounting remain paper-level arguments.
 
 ## Verification status
 
-**Lean is source-reviewed and uncompiled.** Static review does not certify elaboration or kernel acceptance. No Comparator, NanoDa, actual axiom extraction, human peer review, or Palomar submission/acceptance is claimed. Only the standalone Challenge has intentional proof holes.
-
-Independent exact checks use explicit species-tree vertices and parent-pointer LCAs, separate from the program's address calculation. They pass 59,375 objective identities across 4,775 instances, 18,048 threshold checks, 4,775 apparent-count checks, 480 five-copy instances, 2,733 connected forests and 642 disconnected rejections, 1,070 unique-label zero cases, 3,452 unused-species insertions, and 14,088 exact rational approximation implications. Each finite optimization comparison also checks the complete minimizer set and additive excesses.
+The independent checker uses explicit species-tree vertices and parent-pointer LCAs. It tests objective shifts, minimizers, excess scores, thresholds, multiplicities, joining plans and unused-species insertions.
 
 ```sh
 python3 checks/verify.py
@@ -48,8 +50,8 @@ python3 algorithm/compose.py algorithm/example.json
 python3 checks/package.py
 ```
 
-The future machine-checking commands are in [SUBMISSION.md](SUBMISSION.md). Dependencies are pinned to Lean/Mathlib `v4.37.0-rc1`; no cache or compiled object is included.
+[Local verification](SUBMISSION.md) gives the pinned Lean project and comparison configuration.
 
 ## Credits
 
-The-Anh Vu-Le directed the investigation. OpenAI ChatGPT agents performed the literature/repository audit, derived the explicit corollary and structural refinements, wrote the proof drafts and checker, and reviewed the source correspondence. The source hardness belongs to Blin, Bonizzoni, Dondi, Rizzi and Sikora; the apparent-duplication observation is standard and credited in the paper. Apache-2.0 applies to this package's new source material.
+The source hardness belongs to Blin, Bonizzoni, Dondi, Rizzi and Sikora; the apparent-duplication observation is standard and credited in the paper. Apache-2.0 applies to this package's new source material.

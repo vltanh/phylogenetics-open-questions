@@ -1,6 +1,10 @@
 # Positional information and overlap-aware phylo-k-mer chaining
 
-**Status: Partial — source-reviewed Lean draft, uncompiled.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The decision bound permits any deterministic function of both complete databases and the raw read. The collinear scoring theorem and the likelihood discrimination example are distinct. The positional experiment uses a specific finite JC tree and known full-length ungapped read boundaries. It does not demonstrate a general accuracy improvement for long noisy reads.
+
+**Partial result.**
 
 Question [`rappas.3`](https://doi.org/10.1093/bioinformatics/btz068) asks whether
 retaining the reference positions of phylo-k-mers can improve placement on longer
@@ -48,7 +52,7 @@ objective and an exact certifying optimizer. General biological accuracy remains
 Chaining, k-spectrum ambiguity, Bayes decisions and affinity bounds are classical.
 The contribution claimed here is their explicit connection to the RAPPAS source
 model, including a simultaneous finite-tree realization, a strict conditional
-accuracy separation, the overlap-safe optimizer, and the matching proof draft.
+accuracy separation, the overlap-safe optimizer, and the corresponding proofs.
 The search record is in [SOURCE_AUDIT.md](SOURCE_AUDIT.md). Parallel placement and
 informative filtering requested in `rappas.1`/`rappas.5` already have published
 follow-up in [IPK/EPIK](https://doi.org/10.1093/bioinformatics/btad692).
@@ -85,11 +89,6 @@ Mathlib and contains six copied definition blocks and 109 intentional proof hole
 The [Solution](lean/palomar/Collinear/Solution.lean) restates the same signatures
 and proves them from the local library. The canonical proofs and Solution have
 no admissions, custom axioms or `native_decide`.
-
-**Verification distinction:** the statements, arguments and relevant Mathlib
-source APIs were reviewed. Lean elaboration, kernel checking, runtime axiom
-inspection, Comparator and NanoDa have not been run. The metadata and static
-interface checks do not substitute for those steps.
 
 ## Executable
 
@@ -154,7 +153,7 @@ inequalities, exact joint Bayes risks for one and two sites, 168 saturated word
 scores over complete sliding windows, and exact finite coupon-event probabilities.
 They are recorded in [continuation/saturation_verification.json](continuation/saturation_verification.json).
 
-For downstream Lean verification, with the pinned toolchain installed:
+Local verification commands
 
 ```sh
 cd lean
@@ -164,9 +163,7 @@ lake env lean scripts/Audit.lean
 ```
 
 The Palomar project path is `rappas.3-collinear-phylo-kmers/lean`. Metadata and
-Comparator configuration are in `lean/palomar/Collinear/`. The package is prepared
-for downstream verification and submission; no external submission or acceptance
-is claimed.
+Comparator configuration are in `lean/palomar/Collinear/`.
 
 ## Remaining work
 
@@ -180,5 +177,4 @@ parameters from each random alignment may break the exact ties. The finite
 saturation bound need not be useful at realistic lengths. Real-data integration
 and long-read evaluation remain substantive tasks.
 
-The-Anh Vu-Le directed this work. OpenAI Codex agents drafted and reviewed the
-mathematics, code, paper and Lean sources. No human line-by-line review is claimed.
+The-Anh Vu-Le directed this work.

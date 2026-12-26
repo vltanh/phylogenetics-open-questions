@@ -4,15 +4,8 @@ noncomputable section
 
 namespace GeodesicNNIGapChallenge
 
-/- Canonical module: Spectral.lean -/
-/-!
-Finite matrix algebra for the spectral calibration.
-Source-reviewed draft; deliberately not compiled in this task.
-
-The paper constructs the flag projectors in a finite-dimensional space.
-This module proves their required algebra from the explicit orthonormality
-identities. It does not postulate a tree-space distance or shortestness.
--/
+/- Module Spectral.lean -/
+/-! Projector identities and the Frobenius norm. -/
 
 open scoped BigOperators
 
@@ -111,8 +104,6 @@ private theorem frob_self_nonneg {d : ℕ} (A : Mat d) : 0 ≤ frob A A := by
 
 theorem flatten_norm_sq {d : ℕ} (A : Mat d) : ‖flatten A‖^2 = frob A A := by
   sorry
-
-/- Canonical module: Calibration.lean -/
 /-!
 Polygonal calibration and exact affine lifts.
 The actual chart relation and chart cost occur as explicit parameters.
@@ -171,14 +162,7 @@ theorem affine_chain_length {V : Type*} [NormedAddCommGroup V]
     (∑ k ∈ Finset.range n,
       dist (affinePoint x y (s k)) (affinePoint x y (s (k+1)))) = ‖y-x‖ := by
   sorry
-
-/- Canonical module: Trees.lean -/
-/-!
-Literal binary trees and a transparent rooted-NNI path presentation.
-Child-order exchanges cost zero; each of the three local reassociations costs
-one genuine rooted NNI. Context constructors preserve that cost. No distance
-or shortcut conclusion is an axiom or an input hypothesis.
--/
+/-! Free child swaps and unit-cost rooted nearest-neighbour interchanges. -/
 
 
 
@@ -187,7 +171,7 @@ inductive Tree where
   | fork : Tree → Tree → Tree
   deriving DecidableEq
 
-open Tree
+open GeodesicNNIGapChallenge.Tree
 
 def taxa : Tree → Finset ℕ
   | leaf a => {a}
@@ -345,16 +329,66 @@ theorem reversal_path_lower_bound (k r : ℕ) (h : Moves r (start k) (finish k))
     k+1 ≤ r := by
   sorry
 
+open scoped Classical in
+noncomputable def reversalDistance (k : ℕ) : ℕ :=
+  Nat.find (show ∃ r, Moves r (start k) (finish k) from ⟨_, reversal_shortcut k⟩)
+
 theorem reversal_distance_bounds (k : ℕ) :
     k+1 ≤ reversalDistance k ∧ reversalDistance k ≤ 2*k+1 := by
   sorry
 
-/- Canonical module: Crossings.lean -/
-/-!
-Affine crossing certificates, exact inversion counts, and the full-measure
-simple-crossing condition. These are statements about actual coordinates,
-not an assumed itinerary length.
--/
+def indicator3 (x y z : ℕ) (s : Multiset ℕ) : ℕ :=
+  if x ∈ s ∧ y ∈ s ∧ z ∉ s then 1 else 0
+
+def depth3 (x y z : ℕ) : Tree → ℕ
+  | leaf _ => 0
+  | fork a b => depth3 x y z a + depth3 x y z b +
+    indicator3 x y z (leafBag a + leafBag b)
+
+theorem indicator3_le (x y z : ℕ) (s : Multiset ℕ) : indicator3 x y z s ≤ 1 := by
+  sorry
+
+theorem Moves.depth3_bound {r : ℕ} {u v : Tree} (h : Moves r u v) (x y z : ℕ) :
+    depth3 x y z u ≤ depth3 x y z v + r ∧ depth3 x y z v ≤ depth3 x y z u + r := by
+  sorry
+
+theorem Moves.split_at {r : ℕ} {a b : Tree} (h : Moves r a b) (i : ℕ) (hi : i ≤ r) :
+    ∃ c, Moves i a c ∧ Moves (r-i) c b := by
+  sorry
+
+theorem depth3_support {x y z : ℕ} {a : Tree} (h : 0 < depth3 x y z a) :
+    x ∈ leafBag a ∧ y ∈ leafBag a := by
+  sorry
+
+theorem depth3_exclusive (x y z : ℕ) (a : Tree) (hx : (leafBag a).count x ≤ 1) :
+    depth3 x y z a = 0 ∨ depth3 x z y a = 0 := by
+  sorry
+
+theorem triplet_bound {r x y z : ℕ} {a b : Tree} (h : Moves r a b)
+    (hx : (leafBag a).count x ≤ 1) (ha : 0 < depth3 x y z a)
+    (hb : 0 < depth3 x z y b) :
+    depth3 x y z a + depth3 x z y b ≤ r + 1 := by
+  sorry
+
+theorem comb_depth3 (x y z : ℕ) (a : Tree) (xs : List Tree)
+    (hx : x ∈ leafBag a) (hy : y ∈ leafBag a) (hz : z ∉ leafBag a)
+    (hxs : ∀ t ∈ xs, ∃ i, t = leaf i ∧ i ≠ x ∧ i ≠ z) :
+    depth3 x y z (comb a xs) = depth3 x y z a + xs.length ∧
+    (leafBag (comb a xs)).count x = (leafBag a).count x := by
+  sorry
+
+theorem reversal_depths (k : ℕ) :
+    depth3 0 1 (k+2) (start k) = k+1 ∧
+    depth3 0 (k+2) 1 (finish k) = k+1 ∧ (leafBag (start k)).count 0 = 1 := by
+  sorry
+
+theorem reversal_exact (k : ℕ) : reversalDistance k = 2*k+1 := by
+  sorry
+
+theorem reversal_excess (k : ℕ) :
+    (k+2).choose 2 = reversalDistance k + k.choose 2 := by
+  sorry
+/-! Affine crossings, inversion counts and genericity. -/
 
 open scoped BigOperators
 open MeasureTheory Filter
@@ -406,8 +440,7 @@ theorem crossing_implies_inversion {m : ℕ} (a b : Fin m → ℝ) (ha : StrictM
   sorry
 
 
-/-- An interior collision has the claimed pair time, as an equality rather
-than a root-existence assertion. -/
+/-- An interior collision determines the crossing parameter. -/
 theorem collision_time_unique {m : ℕ} (a b : Fin m → ℝ) (ha : StrictMono a)
     (p : Fin m × Fin m) (hp : p ∈ inversions b) (s : ℝ)
     (heq : affine (a p.1) (b p.1) s = affine (a p.2) (b p.2) s) :
@@ -478,7 +511,7 @@ def coincidence {m : ℕ} (a : Fin m → ℝ) (p q : OrderedPair m) :
   toFun b := (a q.val.2-a q.val.1)*(b p.val.1-b p.val.2) -
     (a p.val.2-a p.val.1)*(b q.val.1-b q.val.2)
   map_add' := by intro b c; simp only [Pi.add_apply]; ring
-  map_smul' := by intro c b; simp only [Pi.smul_apply, smul_eq_mul]; ring
+  map_smul' := by intro c b; simp [Pi.smul_apply, smul_eq_mul]; ring
 
 private theorem unique_endpoint {m : ℕ} (p q : OrderedPair m) (hpq : p ≠ q) :
     (p.val.1 ≠ q.val.1 ∧ p.val.1 ≠ q.val.2) ∨
@@ -515,7 +548,7 @@ theorem pair_time_injective_generic {m : ℕ} (a b : Fin m → ℝ)
 
 theorem finite_linear_generic {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [Fintype ι]
-    (μ : Measure E) [IsAddHaarMeasure μ] (L : ι → E →ₗ[ℝ] ℝ)
+    (μ : Measure E) [Measure.IsAddHaarMeasure μ] (L : ι → E →ₗ[ℝ] ℝ)
     (hL : ∀ i, L i ≠ 0) :
     (∀ᵐ x ∂μ, ∀ i, L i x ≠ 0) ∧
       IsOpen {x : E | ∀ i, L i x ≠ 0} ∧ Dense {x : E | ∀ i, L i x ≠ 0} := by
@@ -525,8 +558,6 @@ theorem generic_second_full_measure {m : ℕ} (a : Fin m → ℝ) (ha : StrictMo
     (∀ᵐ b ∂volume, GenericSecond a b) ∧
       IsOpen {b | GenericSecond a b} ∧ Dense {b | GenericSecond a b} := by
   sorry
-
-/- Canonical module: Family.lean -/
 private theorem two_power_pair_lt {i j l : ℕ} (hij : i < j) (hjl : j < l) :
     (2:ℝ)^i + 2^j < 2^l := by
   have hi : (2:ℝ)^i < 2^j := pow_lt_pow_right₀ (by norm_num) hij
@@ -593,14 +624,7 @@ theorem reversal_ratio_bounds (k : ℕ) :
 theorem reversal_shortcut_is_strict (k : ℕ) (hk : 2 ≤ k) :
     reversalDistance k < (k+2).choose 2 := by
   sorry
-
-/- Canonical module: Blocks.lean -/
-/-!
-The common-prefix block arithmetic giving a uniform upper bound for every
-endpoint permutation, rather than just the reversed endpoint family.
-Concrete prefix blocks are identified in the manuscript. No ratio bound
-is an input assumption: it follows from pair counts and clade separation.
--/
+/-! Pair counts within common hierarchy groups and prefix blocks. -/
 
 
 
@@ -650,13 +674,7 @@ theorem itinerary_ratio_from_blocks (bs : List ℕ) (K D : ℕ) (hne : bs ≠ []
     (K:ℝ)/(D:ℝ) ≤ ((blockDefect bs:ℝ)+1)/2 ∧
       (K:ℝ)/(D:ℝ) ≤ (bs.sum:ℝ)/2 := by
   sorry
-
-/- Canonical module: Separation.lean -/
-/-!
-Actual edge-endpoint clade separation, its affine preservation, and active
-path isolation. These supply the delicate different-hierarchy-group step
-of the common-support extension without postulating a tree-space metric.
--/
+/-! Clade isolation on supporting trees and coordinate flags. -/
 
 
 
@@ -706,6 +724,61 @@ theorem active_reach_preserves_clade {V I : Type*} (edge : I → V × V)
     (e : I) (he : EdgeInternal edge C e) (t : ℝ) (het : h e = t)
     {x y : V} (hpath : Relation.ReflTransGen (ActiveStep edge h t) x y) :
     x ∈ C ↔ y ∈ C := by
+  sorry
+
+open Submodule
+
+def coords {I V : Type*} [AddCommGroup V] [Module ℝ V] (u : I → V) (S : Set I) :=
+  span ℝ (u '' S)
+
+theorem prefix_shear {I V : Type*} [DecidableEq I] [AddCommGroup V] [Module ℝ V]
+    (u : I → V) (S : Set I) (i j : I) (hne : i ≠ j)
+    (hpre : j ∈ S → i ∈ S) (c : ℝ) :
+    coords (Function.update u j (u j + c • u i)) S = coords u S := by
+  sorry
+
+theorem coords_inf {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (S T : Set I) :
+    coords u S ⊓ coords u T = coords u (S ∩ T) := by
+  sorry
+
+theorem coords_sup {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : I → V) (S T : Set I) :
+    coords u S ⊔ coords u T = coords u (S ∪ T) := by
+  sorry
+
+theorem relative_rank_test {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (S T : Set I) (i : I) (hi : i ∉ S) :
+    coords u (insert i S) ≤ coords u S ⊔ coords u T ↔ i ∈ T := by
+  sorry
+
+theorem forced_middle {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (S T : Set I) (i j : I) (hi : i ∉ T) (hj : j ∈ T) :
+    coords u S ⊔ (coords u (insert i (insert j S)) ⊓ coords u T) =
+      coords u (insert j S) := by
+  sorry
+
+theorem threshold_sandwich {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (a b : I → ℝ) (x y s : ℝ) (hs : 0 ≤ s) (ht : s ≤ 1) :
+    coords u {i | a i ≤ x} ⊓ coords u {i | b i ≤ y} ≤
+      coords u {i | affine (a i) (b i) s ≤ affine x y s} ∧
+    coords u {i | affine (a i) (b i) s ≤ affine x y s} ≤
+      coords u {i | a i ≤ x} ⊔ coords u {i | b i ≤ y} := by
+  sorry
+
+theorem simultaneous_prefix {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (L H T : Set I) (h : L ⊆ H) :
+    coords u H ⊓ (coords u L ⊔ coords u T) = coords u (L ∪ (H ∩ T)) := by
+  sorry
+
+theorem prefix_pair {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (L H T : Set I) (h : L ⊆ H) (v : V) :
+    v ∈ coords u (L ∪ (H ∩ T)) ↔ v ∈ coords u H ∧ v ∈ coords u L ⊔ coords u T := by
+  sorry
+
+theorem block_coordinate {I : Type*} (a b : I → ℝ) (w s : ℝ) (hs : 0 < s) (ht : s < 1)
+    (i j : I) (h₁ : affine (a i) (b i) s = w)
+    (h₂ : affine (a j) (b j) s = w) (hij : a i < a j) : b j < b i := by
   sorry
 
 end GeodesicNNIGapChallenge

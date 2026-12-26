@@ -24,14 +24,22 @@ def statePerm (g : Equiv.Perm α) : Equiv.Perm (State α) where
 
 def statePermHom : Equiv.Perm α →* Equiv.Perm (State α) where
   toFun := statePerm
-  map_one' := by ext s a; simp [statePerm]
-  map_mul' g h := by ext s a; simp [statePerm,Equiv.Perm.mul_apply]
+  map_one' := by ext s a; simp [statePerm, Equiv.Perm.one_def]
+  map_mul' g h := by
+    apply Equiv.ext
+    intro s
+    apply Subtype.ext
+    change s.val.map (g * h).toEmbedding = (s.val.map h.toEmbedding).map g.toEmbedding
+    rw [Finset.map_map]
+    rfl
 
 def group : Subgroup (Equiv.Perm (State α)) := statePermHom.range
 
 def overlap (a b : State α) : Fin 3 :=
-  ⟨(a.val ∩ b.val).card,by have h := Finset.card_le_card (Finset.inter_subset_left a.val b.val)
-                         have ha := a.property; omega⟩
+  ⟨(a.val ∩ b.val).card, by
+    have h : (a.val ∩ b.val).card ≤ a.val.card := Finset.card_le_card Finset.inter_subset_left
+    have ha := a.property
+    omega⟩
 
 end States
 

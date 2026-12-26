@@ -115,4 +115,70 @@ theorem uncorrected_fiber_mass (f : Ω → A) (w : A → ℝ) (Z : ℝ) (a : A) 
     _ = (fiberCount f a : ℝ) * w a / Z := by
       simp [fiberCount, nsmul_eq_mul, mul_div_assoc]
 
+/-- Total weight of a reported pattern under an existing finite model. -/
+noncomputable def baseMass (f : Ω → A) (b : Ω → ℝ) (a : A) : ℝ :=
+  ∑ x ∈ fiber f a, b x
+
+/-- Replace the pattern marginal while retaining the conditional law. -/
+noncomputable def recalibrate (f : Ω → A) (b : Ω → ℝ) (w : A → ℝ) (x : Ω) : ℝ :=
+  b x * (w (f x) / baseMass f b (f x))
+
+theorem recalibrate_nonnegative (f : Ω → A) (b : Ω → ℝ) (w : A → ℝ)
+    (hb : ∀ x, 0 ≤ b x) (hw : ∀ a, 0 ≤ w a) (x : Ω) :
+    0 ≤ recalibrate f b w x :=
+  mul_nonneg (hb x) (div_nonneg (hw _) (Finset.sum_nonneg fun y _ => hb y))
+
+theorem recalibrate_law_iff (f : Ω → A) (b : Ω → ℝ) (w : A → ℝ) :
+    (∀ a, baseMass f (recalibrate f b w) a = w a) ↔
+    (∀ a, baseMass f b a = 0 → w a = 0) := by
+  have factor (a : A) :
+      baseMass f (recalibrate f b w) a = baseMass f b a * (w a / baseMass f b a) := by
+    unfold baseMass
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro x hx
+    simp only [recalibrate, baseMass, (mem_fiber f a x).mp hx]
+  constructor
+  · intro h a hz
+    rw [← h a, factor, hz, zero_mul]
+  · intro h a
+    rw [factor]
+    by_cases hz : baseMass f b a = 0
+    · rw [h a hz, zero_div, mul_zero]
+    · field_simp
+
+theorem recalibrate_normalized [Fintype A] (f : Ω → A) (b : Ω → ℝ) (w : A → ℝ)
+    (support : ∀ a, baseMass f b a = 0 → w a = 0) (hw : ∑ a, w a = 1) :
+    ∑ x, recalibrate f b w x = 1 := by
+  classical
+  have split : (∑ a, baseMass f (recalibrate f b w) a) =
+      ∑ x, recalibrate f b w x := by
+    simpa [baseMass, fiber] using
+      (Finset.sum_fiberwise Finset.univ f (recalibrate f b w))
+  rw [← split]
+  simp_rw [(recalibrate_law_iff f b w).mpr support]
+  exact hw
+
+theorem recalibrate_unique (f : Ω → A) (b : Ω → ℝ) (w r : A → ℝ)
+    (hb : ∀ x, 0 ≤ b x)
+    (h : ∀ a, baseMass f (fun x => b x * r (f x)) a = w a) :
+    (fun x => b x * r (f x)) = recalibrate f b w := by
+  funext x
+  change b x * r (f x) = b x * (w (f x) / baseMass f b (f x))
+  by_cases hx : b x = 0
+  · simp [hx]
+  have hpos : 0 < baseMass f b (f x) :=
+    Finset.sum_pos' (fun y _ => hb y)
+      ⟨x, (mem_fiber f (f x) x).mpr rfl, lt_of_le_of_ne (hb x) (Ne.symm hx)⟩
+  have hfactor : baseMass f b (f x) * r (f x) = w (f x) := by
+    rw [← h (f x)]
+    unfold baseMass
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro y hy
+    change b y * r (f x) = b y * r (f y)
+    rw [(mem_fiber f (f x) y).mp hy]
+  rw [← hfactor]
+  field_simp
+
 end ForestPrior
