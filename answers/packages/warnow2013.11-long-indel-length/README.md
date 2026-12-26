@@ -1,15 +1,23 @@
 # Root-sequence length bounds for tree reconstruction with long indels
 
-This partial answer to [warnow2013.11](../../../questions/warnow2013.11.json) establishes finite sequence-length requirements for recovering an unrooted topology from a true alignment under state-independent overlapping block indels. It covers capped deletions and light-tailed unbounded deletions, including mixed-geometric deletion rates. A second-moment bound covers some heavier tails.
+This partial answer to [warnow2013.11](../../../questions/warnow2013.11.json) gives topology guarantees for a determinant method under state-independent insertions and deletions of overlapping blocks. With a supplied true alignment, a finite per-label deletion hazard suffices for consistency. Bounds on deletion lengths or a finite exponential moment give exponential error bounds.
 
-- [TeX manuscript](docs/paper.tex) and [PDF](docs/paper.pdf)
-- [Primary sources and prior-work audit](docs/SOURCES.md)
-- [Finite generator, matching and coverage checks](checks/verify.py)
-- [Lean draft](lean/LongIndelLength/Main.lean) and [Palomar metadata](lean/palomar/LongIndelLength/formalization.yaml)
-- [Standalone Palomar source archive](palomar-long-indel-length.tar.gz)
+For unaligned words the estimator chooses an increasing matching for each pair by maximizing its empirical joint determinant. The matching size is computed from the observed lengths. The guarantee allows positive insertion and deletion rates under explicit small-exposure and search-cost conditions. Finite first moments suffice for both block laws in this regime, even with infinite variances. General exposures and recovery of a common multiple alignment remain open.
 
-The estimator uses LogDet distances on each pair's shared columns and the four-point rule. The estimated-alignment guarantee bounds the effect of an assumed matching error even when the alignment depends on the observed states. The draft does not bound the matching error of a general aligner.
+- [Manuscript](docs/paper.pdf) and [TeX](docs/paper.tex)
+- [Source comparison](docs/SOURCES.md) and [proof correspondence](docs/FORMALIZATION.md)
+- [Executable checks](checks/verify.py)
+- [Lean library](lean/LongIndelLength/Main.lean), [Challenge](lean/palomar/LongIndelLength/Challenge.lean), [Solution](lean/palomar/LongIndelLength/Solution.lean), [Comparator](lean/palomar/LongIndelLength/comparator.json) and [standalone archive](palomar-long-indel-length.tar.gz)
 
-The standalone Lean project pins Lean and Mathlib. Twelve theorem obligations remain unfinished. The continuous-time history construction, conditioning on true homology, Hoeffding estimates and drift-to-moment arguments still need formal bridges. Lean compilation and Comparator replay were deferred.
+Run the package checks and proof audit from this directory.
 
-Tandy Warnow posed the question. The manuscript credits the original long-indel and likelihood-consistency results and the sources of the determinant estimator. The-Anh Vu-Le directed this contribution. OpenAI Codex with GPT-6.2 prepared the manuscript, executable checks and Lean draft.
+```sh
+python3 -B checks/package.py
+python3 -B checks/verify.py
+(cd lean && lake build && lake env lean -DwarningAsError=true scripts/Audit.lean)
+python3 -B checks/comparator.py
+```
+
+The Challenge contains the benchmark placeholders. The Solution and proof library pass the axiom audit. Local Comparator replay used Lean, NanoDa and verified Con-Ron.
+
+Tandy Warnow posed the question. The-Anh Vu-Le directed this contribution.
