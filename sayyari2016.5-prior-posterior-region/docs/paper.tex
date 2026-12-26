@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbf P}
+\title{The complete prior-sensitivity region of local quartet posteriors}
+\author{The-Anh Vu-Le\\\small Research draft developed with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sayyari and Mirarab asked how branch-length priors affect local posterior
+probabilities computed from quartet frequencies. We characterize every posterior
+vector obtainable by changing the common branch-length prior in their local
+likelihood. For ordered counts $c_1>c_2>c_3$, put
+$\alpha=(c_1-c_3)/(c_2-c_3)>1$. In posterior-odds coordinates
+$x=P_2/P_3$, $y=P_1/P_3$, the unrestricted region is exactly
+$x>1$, $y\ge x^\alpha$; the uniform vector is added if a point mass at
+zero branch length is allowed. Every vector is realized by a prior on at most
+two finite branch lengths, which can both be strictly positive for every
+nonuniform vector. For a prescribed compact branch interval, the additional
+constraint is the chord upper bound of $z\mapsto z^\alpha$.
+The result includes arbitrary nonatomic priors and real-valued counts.
+We give a constructive inverse-prior calculator, exact independent checks,
+and complete source-reviewed Lean proof drafts. Lean compilation and external
+verification have not been performed.
+\end{abstract}
+
+\section{Question, model, and result}
+
+The local posterior calculation of Sayyari and Mirarab \cite{sayyari} assigns
+equal prior mass to the three resolutions of a branch and a common prior to
+its coalescent-unit length. Their default prior is induced by a Yule model;
+they explicitly ask about other branch priors and their parameter $\lambda$.
+The present result describes the entire possible range of the local
+calculation. It gives constraints on the three posterior coordinates jointly,
+rather than separate sensitivity values at a few chosen priors.
+
+Fix observed counts $c_1\ge c_2\ge c_3\ge0$ and write $N=c_1+c_2+c_3$.
+For branch length $t\ge0$, the MSC quartet probabilities under resolution $i$
+are $p(t)=1-2e^{-t}/3$ for the concordant category and $q(t)=e^{-t}/3$ for
+each discordant category. Omitting a common coefficient, the local likelihood is
+\begin{equation}\label{eq:likelihood}
+ L_i(t)=p(t)^{c_i}q(t)^{N-c_i}.
+\end{equation}
+For a common probability prior $\pi$ on finite lengths, let
+\begin{equation}\label{eq:posterior}
+ A_i=\int L_i(t)\,d\pi(t),\qquad P_i=\frac{A_i}{A_1+A_2+A_3}.
+\end{equation}
+Each $L_i$ is positive and at most one, so the evidences are finite and positive.
+For integer independent quartet counts this is ordinary Bayesian inference in
+the stated local model. For real counts it is a characterization of the
+same likelihood expression used for averaged or weighted quartet counts;
+it does not assert that dependent quartet averages have a multinomial law.
+This distinction matters for interpreting calibrated probabilities.
+
+Suppose initially that $c_1>c_2>c_3$. Define
+\begin{equation}\label{eq:change}
+ a=c_1-c_3,\quad b=c_2-c_3,\quad \alpha=a/b,
+ \quad r(t)=3e^t-2,\quad z(t)=r(t)^b.
+\end{equation}
+All these changes of parameter are one-to-one on finite nonnegative lengths.
+For $0\le T_0<T_1<\infty$, put $l=z(T_0)$ and $u=z(T_1)$, so
+$1\le l<u$. Write
+\[
+ C_{l,u}(x)=\frac{(u-x)l^\alpha+(x-l)u^\alpha}{u-l}.
+\]
+
+\begin{theorem}[Exact region on a specified branch interval]\label{thm:bounded}
+The posterior vectors obtainable from all common probability priors supported
+on $[T_0,T_1]$ are exactly
+\begin{equation}\label{eq:bounded}
+ \PP(x,y)=\frac{(y,x,1)}{1+x+y},\qquad
+ l\le x\le u,\qquad x^\alpha\le y\le C_{l,u}(x).
+\end{equation}
+Every such vector is obtained by a prior supported on $T_0$ and at most one
+other length in $[T_0,T_1]$. Thus two support points suffice for the complete
+region, including posterior vectors originally produced by continuous priors.
+\end{theorem}
+
+\begin{theorem}[No upper branch-length restriction]\label{thm:unbounded}
+For common priors supported on strictly positive finite lengths, the exact region is
+\begin{equation}\label{eq:unbounded}
+ \left\{\frac{(y,x,1)}{1+x+y}:x>1,\ y\ge x^\alpha\right\}.
+\end{equation}
+Every vector in this set has a prior on at most two strictly positive finite
+lengths. If zero length is also allowed, the only additional vector is
+$(1/3,1/3,1/3)$, obtained by the prior concentrated at zero.
+\end{theorem}
+
+These are exact attainability results, not asymptotic approximations. For
+example, no symmetric common branch prior can reverse the ordering of the
+three observed counts. A stronger joint constraint is
+\[
+ \frac{P_1}{P_3}\ge
+ \left(\frac{P_2}{P_3}\right)^{(c_1-c_3)/(c_2-c_3)}.
+\]
+Thus even a correctly ordered posterior vector may be impossible under every
+common branch prior. Conversely, all positive vectors satisfying the stated
+constraint and normalization occur. One point of prior support suffices
+exactly on the power curve; two suffice everywhere else.
+
+\section{The two-moment calculation}
+
+The finite-support principle here is an elementary instance of classical
+convex moment geometry \cite{winkler}. We include the proof because it gives
+the inverse construction and has a direct formal counterpart.
+
+\begin{lemma}[A convex moment strip]\label{lem:strip}
+Let $\phi$ be continuous and convex on $[l,u]$, with $l<u$. If a random
+variable $Z$ is supported there, then
+\[
+ x=\E Z,\quad y=\E\phi(Z)
+ \quad\Longrightarrow\quad
+ l\le x\le u,\quad
+ \phi(x)\le y\le
+ \frac{(u-x)\phi(l)+(x-l)\phi(u)}{u-l}.
+\]
+Conversely, every pair satisfying these inequalities is realized by a
+distribution on $\{l,v\}$ for some $v\in[l,u]$.
+\end{lemma}
+\begin{proof}
+The lower bound is Jensen's inequality. Convexity places $\phi$ below its
+endpoint chord, and taking expectations gives the upper bound.
+If $x=l$, the inequalities force $y=\phi(l)$ and the point mass at $l$ works.
+Otherwise, for $v\in[x,u]$ let
+\[
+ w_v=\frac{x-l}{v-l},\qquad
+ F(v)=(1-w_v)\phi(l)+w_v\phi(v).
+\]
+The probabilities $1-w_v,w_v$ have mean $x$. The continuous function $F$
+takes values $\phi(x)$ at $x$ and the endpoint chord at $u$. The intermediate
+value theorem therefore supplies $v$ with $F(v)=y$. This argument also works
+at the upper endpoint and at either moment boundary.
+\end{proof}
+
+\begin{lemma}[The actual Bayes change of measure]\label{lem:tilt}
+In the local quartet model, let $h(t)=L_3(t)$ and
+\[
+ d\nu(t)=\frac{h(t)}{\int h\,d\pi}\,d\pi(t).
+\]
+Then $\nu$ is a probability measure and
+\begin{equation}\label{eq:moments}
+ \frac{P_2}{P_3}=\int z(t)\,d\nu(t),\qquad
+ \frac{P_1}{P_3}=\int z(t)^\alpha\,d\nu(t).
+\end{equation}
+Conversely, suppose weights $1-w,w$ on $z$-coordinates $l,v$ give moments
+$(x,y)$. Let $t_l,t_v$ be the corresponding lengths. Original prior weights
+proportional to
+\begin{equation}\label{eq:inverse}
+ \frac{1-w}{h(t_l)},\qquad \frac{w}{h(t_v)}
+\end{equation}
+produce posterior $\PP(x,y)$.
+\end{lemma}
+\begin{proof}
+Substitution of $r=3e^t-2$ gives
+$p=r/(r+2)$ and $q=1/(r+2)$, hence
+$L_i=r^{c_i}/(r+2)^N$. Therefore $L_2=h r^b=hz$ and
+$L_1=h r^a=hz^\alpha$, proving \eqref{eq:moments} by division by $A_3$.
+The integrability of these moments follows from $\int h z^k\,d\pi<\infty$
+for $k=1,\alpha$, since these are the bounded likelihood evidences.
+For the converse, multiplying the two weights in \eqref{eq:inverse} by the
+lowest-count likelihood cancels that likelihood. The three evidences become
+proportional to $(y,x,1)$. Normalizing the original prior weights changes all
+evidences by the same positive factor and therefore leaves the posterior unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}]
+Apply Lemma~\ref{lem:strip} to $\phi(z)=z^\alpha$ and the measure
+in Lemma~\ref{lem:tilt}. The power function is continuous and convex for
+$\alpha\ge1$. This proves necessity for every common prior, atomic or
+nonatomic. The two-point distribution supplied by Lemma~\ref{lem:strip},
+followed by inverse reweighting \eqref{eq:inverse}, proves sufficiency.
+The inverse of $z(t)$ is $t=\log((z^{1/b}+2)/3)$, so both lengths are in the
+required interval. The construction uses the lower endpoint as its first atom.
+\end{proof}
+
+\section{Unbounded lengths, ties, and topology priors}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+Jensen's inequality gives $y\ge x^\alpha$ for any common prior.
+If lengths are nonnegative, $z\ge1$ and hence $x\ge1$.
+Equality $x=1$ forces $z=1$ almost surely: the nonnegative function $z-1$
+has integral zero. Thus $y=1$ and the prior is concentrated at zero.
+For strictly positive lengths, $z>1$ almost surely, so $x>1$.
+
+For sufficiency, fix $x>1$ and $y\ge x^\alpha$. First take $l=1$.
+For $u\ge x$ the upper chord satisfies
+\[
+ C_{1,u}(x)
+ =1+(x-1)\frac{u^\alpha-1}{u-1}
+ \ge 1+(x-1)u^{\alpha-1}\longrightarrow\infty.
+\]
+The inequality follows from $u^{\alpha-1}\ge1$.
+Thus a sufficiently large finite $u$ makes the bounded strip contain $(x,y)$.
+Theorem~\ref{thm:bounded} yields a two-atom prior.
+
+To keep both lengths strictly positive, choose any $1<l<x$, for example
+$l=(1+x)/2$. For $u\ge x$,
+\[
+ \frac{u^\alpha-l^\alpha}{u-l}\ge u^{\alpha-1},
+\]
+because $l^\alpha=l\,l^{\alpha-1}\le l\,u^{\alpha-1}$.
+Consequently $C_{l,u}(x)\ge l^\alpha+(x-l)u^{\alpha-1}\to\infty$.
+The same bounded-strip construction now has both coordinates at least $l>1$,
+and both branch lengths are strictly positive.
+\end{proof}
+
+\begin{proposition}[Ties and unequal topology prior weights]\label{prop:extensions}
+If $c_1=c_2>c_3$, the region is the line segment with $y=x$ in
+\eqref{eq:bounded}; without a length bound it has $x>1$ for positive lengths.
+If $c_1>c_2=c_3$, its coordinates have $x=1$ and $y>1$ for positive
+lengths. Equal counts give the uniform vector for every common branch prior.
+
+More generally, let the topology prior probabilities be fixed positive
+numbers $\tau_1,\tau_2,\tau_3$. Replace the odds coordinates by
+\[
+ x=\frac{P_2\tau_3}{P_3\tau_2},\qquad
+ y=\frac{P_1\tau_3}{P_3\tau_1}.
+\]
+The same regions apply, and their inverse map is
+$\PP_\tau(x,y)=(\tau_1y,\tau_2x,\tau_3)/(\tau_1y+\tau_2x+\tau_3)$.
+\end{proposition}
+\begin{proof}
+Equal counts give equal likelihoods at every length. For a top tie $a=b$,
+the moment exponent is one, so the lower curve and the upper chord coincide.
+For a bottom tie $b=0$, $L_2=L_3$ and the other evidence ratio is a moment
+of $r^a$. Its possible values are exactly the interval of values of $r^a$,
+already attained by point priors. All counts tied make all evidences equal.
+Unequal positive topology weights multiply the evidences by $\tau_i$;
+division by those prior odds recovers exactly the two ratios in
+Lemma~\ref{lem:tilt}.
+\end{proof}
+
+\section{A constructive sensitivity certificate}
+
+Given counts and a proposed posterior vector, first compute $(x,y,\alpha)$.
+The inequalities in Theorems~\ref{thm:bounded} and \ref{thm:unbounded}
+decide feasibility using three real quantities. A witness requires solving
+the scalar continuous equation $F(v)=y$ from Lemma~\ref{lem:strip}.
+For the strictly convex power function, the secant slope from $l$ is
+increasing, so bisection yields a witness to any specified precision.
+On an unbounded interval, double the tentative upper endpoint until the
+chord reaches $y$; the proof of Theorem~\ref{thm:unbounded} ensures termination.
+The supplied Python calculator is a floating-point reference implementation,
+not extracted verified code; it reports an independent Bayes replay error.
+
+For counts $(12,7,2)$, $\alpha=2$. The target $(0.7,0.2,0.1)$ has
+$(x,y)=(2,7)$, so it is feasible. The moment witness on $\{1,5\}$ uses
+weights $(3/4,1/4)$. Thus $t_0=0$,
+$t_1=\log((5^{1/5}+2)/3)\approx0.1191834358$, and inverse reweighting gives
+prior masses approximately $(0.3185453837,0.6814546163)$.
+Direct evaluation of \eqref{eq:likelihood} recovers the target to a maximum
+absolute error below $7\cdot10^{-16}$ in the saved run.
+In contrast, the ordered vector $(0.45,0.40,0.15)$ is impossible:
+$x=8/3$, $y=3$, but $3<(8/3)^2$.
+
+The example also distinguishes a feasible posterior from an assessment that
+its witnessing prior is scientifically suitable. Selecting a prior remains a
+modeling decision. The geometry provides an exact audit of what a common prior
+can change and what it cannot change.
+
+\section{Formal correspondence and checks}
+
+The Lean project is pinned to Lean/Mathlib \texttt{v4.37.0-rc1}, with the
+Mathlib commit recorded in its manifest. It contains complete proof scripts
+for the algebra, measure tilt, convex moment bounds, constructive intermediate
+value argument, unbounded two-atom realization, and explicit inverse MSC branch
+coordinates. Definitions and all 50 selected
+target statements are copied literally into independent Palomar
+\texttt{Challenge.lean} and \texttt{Solution.lean} files importing only Mathlib.
+Intentional target holes occur only in the Challenge. The draft library and
+Solution contain no admissions or added axioms.
+
+\begin{center}\small
+\begin{tabular}{p{.25\linewidth}p{.66\linewidth}}
+\toprule
+Paper statement & Lean declarations (namespace \texttt{PriorRegion})\\
+\midrule
+Theorem~\ref{thm:bounded} & \texttt{prior\_region\_necessity}, \texttt{power\_moment\_iff},
+\texttt{inverse\_bayes\_two\_atoms}, \texttt{inverse\_prior\_weights},
+\texttt{branchCoordinate\_inverse}, \texttt{branchCoordinate\_interval}\\
+Theorem~\ref{thm:unbounded} & \texttt{positive\_integral\_region},
+\texttt{unbounded\_integral\_region}, \texttt{positive\_two\_atom\_exists},
+\texttt{branchCoordinate\_pos}\\
+Lemma~\ref{lem:strip} & \texttt{integral\_moment\_bounds}, \texttt{two\_atom\_of\_strip},
+\texttt{two\_atom\_moment\_iff}\\
+Lemma~\ref{lem:tilt} & \texttt{integral\_tilt}, \texttt{tilt\_probability},
+\texttt{bayes\_moments}, \texttt{integrable\_tilt}, \texttt{likelihood\_factor},
+\texttt{msc\_likelihood\_identity}, \texttt{msc\_odds\_parameter}\\
+Proposition~\ref{prop:extensions} & \texttt{corrected\_topology\_odds},
+\texttt{positive\_tied\_top\_attainment}, \texttt{positive\_tied\_bottom\_attainment},
+\texttt{strict\_mean\_gt\_one}, \texttt{posterior\_uniform}\\
+Single-point criterion & \texttt{point\_prior\_iff}, \texttt{branchCoordinate\_inverse}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The measure theorems state the ordinary measurability, positive-evidence and
+integrability hypotheses explicitly. In the quartet application the
+likelihoods are positive, continuous and bounded by one; the source includes
+their positivity, boundedness, coordinate change and reweighting identities.
+The paper uses the same proof chain, without an assumed posterior-region
+conclusion or an assumed two-atom theorem. The published MSC quartet law is
+the model definition; its derivation from the continuous-time coalescent is
+cited background, not a new formal claim. The bisection implementation and its
+floating-point stability are not verified software.
+
+Independent exact checks use literal MSC probabilities rather than the moment
+formulas. They pass 560 finite-prior cases and 896 inverse-prior cases.
+A further 120 cases with fractional counts, three-atom original priors and
+two-atom recovered priors pass independent floating-point Bayes replay.
+These computations check the implementation and examples, not the general
+theorems. Source review has checked the proof chain and referenced Mathlib
+APIs. \textbf{No Lean compilation, kernel replay, axiom-audit execution,
+Comparator or NanoDa run is claimed.} The package is prepared for subsequent
+verification and has not been submitted to Palomar.
+
+\section{Prior work and remaining question}
+
+Sayyari and Mirarab \cite{sayyari} derived the local likelihood and evaluated
+the Yule-prior integral. Weighted ASTRAL \cite{weighted} uses the same
+local-posterior expression with weighted counts. The present result keeps
+that expression and varies the common branch prior over an entire class.
+General convex moment geometry and finite-support representations are
+classical \cite{winkler}; Jensen's inequality, Bayes reweighting, and the
+intermediate value theorem are credited ingredients, not claimed inventions.
+The specific contribution is the explicit complete region, its unrestricted
+positive-length form, and the constructive inverse prior for this local
+quartet likelihood. A targeted primary-source search found no earlier
+statement of this characterization; exhaustive bibliographic priority is
+not certified.
+
+The source's broader question remains partially open. This paper does not
+rank the biological appropriateness of Yule, birth--death or Dirichlet
+priors, nor characterize the one-parameter curve obtained by varying only
+Yule $\lambda$. Priors coupling different branches or assigning different
+conditional length distributions to different topologies can leave the common-prior
+model. Joint species-tree likelihood, uncertainty in the four surrounding
+clusters, gene-tree error and dependent-locus calibration also remain outside
+the result. These boundaries preserve the intended local-support question.
+
+\begin{thebibliography}{9}
+\bibitem{sayyari}
+E. Sayyari and S. Mirarab (2016).
+Fast coalescent-based computation of local branch support from quartet frequencies.
+\emph{Molecular Biology and Evolution} 33, 1654--1668.
+\href{https://doi.org/10.1093/molbev/msw079}{doi:10.1093/molbev/msw079}.
+\bibitem{weighted}
+C. Zhang and S. Mirarab (2022).
+Weighting by gene tree uncertainty improves accuracy of quartet-based species trees.
+\emph{Molecular Biology and Evolution} 39, msac215.
+\href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.
+\bibitem{winkler}
+G. Winkler (1988).
+Extreme points of moment sets.
+\emph{Mathematics of Operations Research} 13, 581--587.
+\href{https://doi.org/10.1287/moor.13.4.581}{doi:10.1287/moor.13.4.581}.
+\end{thebibliography}
+\end{document}
