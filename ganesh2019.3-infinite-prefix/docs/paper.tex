@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{array}
+\linespread{0.97}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\title{Large insertion bias can require almost-linear prefixes\newline for phylogenetic reconstruction}
+\author{The-Anh Vu-Le}
+\date{Research draft: November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ganesh and Zhang asked whether phylogenies can be reconstructed from short prefixes of infinitely long sequences, potentially removing restrictions imposed to prevent finite sequences from becoming empty. We give a negative answer to an unrestricted polylogarithmic-prefix extension under large insertion--deletion asymmetry. For every $0\leq\gamma<1$, there are fixed, known, homogeneous mutation probabilities strictly below their Kesten--Stigum threshold, with positive substitution probability and no deletions, for which prefixes of length $O(n^\gamma)$ do not permit uniformly consistent reconstruction. The trees are perfectly balanced and have logarithmic depth. The obstruction comes from expansion of the first ancestral site's descendants, not from extinction: with high probability, every observed prefix lies within this one genealogical family. Two distinct top-level quartet arrangements then share an observation component of fixed positive mass. We prove an explicit finite-prefix testing bound, including the concrete exponent $\frac14\log_2(32/19)\approx0.1880$ for insertion probability $3/4$ and substitution probability $1/64$. The full catalogue question remains \textbf{Partial}; the scoped lower bounds are \textbf{Claimed}. A matching Lean proof draft uses actual finite word channels and a projectively consistent prefix experiment. It is source-reviewed, uncompiled, and not kernel-verified.
+\end{abstract}
+
+\section{Question, model and scope}
+
+The catalogue question \texttt{ganesh2019.3} comes from the future-directions section of Ganesh and Zhang~\cite{GZ19}. Their finite-sequence algorithm works with polylogarithmic root length when depth is polylogarithmic, edge lengths are discretized and below the reconstruction threshold, and insertion and deletion probabilities differ sufficiently little. They explicitly propose infinitely long bitstrings as a way to investigate both greater depth and larger insertion--deletion asymmetry. They also explain that their asymmetric algorithm uses observed finite sequence lengths to locate corresponding blocks. Those lengths are absent in a fixed-prefix experiment.
+
+Our result isolates an information-theoretic obstruction in the proposed observation model. It does not contradict their finite-sequence theorem: our fixed insertion bias violates its small-asymmetry hypothesis. It does not prove nonidentifiability from the entire infinite sequence, nor inconsistency when a fixed tree is observed through prefixes tending to infinity. The asymptotic regime here is a growing number $n$ of leaves and a restricted prefix length $k(n)$.
+
+\paragraph{Channel.}
+At the root is an infinite sequence of independent fair bits. On every edge, independently for each current bit, flip it with probability $s$, retain it, and insert an independent fair bit immediately to its right with probability $p$. All choices are independent between sites and edges. Thus $p_{\rm ins}=p$, $p_{\rm del}=0$ and $p_{\rm sub}=s$. Insertions and flips occur simultaneously, as in the source's CFN--Indel model. We assume $0\leq p<1$ and $0\leq s<1$ for the finite lower bound; the explicit parameter families below have $0<s<1/2$.
+
+A bit and every bit subsequently inserted after one of its descendants are assigned to the same ancestral \emph{family}. Family labels are unobserved. Since nothing is deleted and insertions preserve order, descendants of each root bit form a nonempty contiguous block at every node. Each leaf is an infinite concatenation of these blocks. Its first $k$ bits depend only on the first $k$ root bits. This gives an exact finite construction of each prefix experiment; no finite-to-infinite approximation is involved.
+
+\paragraph{Two trees.}
+For $h\in\N$, take four known, disjointly labelled complete binary clades $C_0,C_1,C_2,C_3$, each of depth $h$ and with $2^h$ leaves. Join them through a rooted binary skeleton of depth two. Tree $T_0(h)$ groups $01\mid23$; tree $T_1(h)$ groups $02\mid13$. There are
+\[
+ n=4\,2^h
+\]
+leaves, total depth $h+2$, and six skeleton edges. All evolutionary edges have the same parameters. The two topologies differ even after suppressing the degree-two root. Edge-length restrictions below use the source's rooted evolutionary-edge convention; they are not assertions about the length of an edge created by suppressing the root.
+
+The observation is the complete ordered first $k$ bits at every labelled leaf. It includes neither alignments nor full sequence lengths. An estimator may know the mutation probabilities, $h$, and the four clades with their complete internal topologies. It may be randomized and have unrestricted running time.
+
+\section{The finite lower bound}
+
+For an integer $r\geq1$ put
+\begin{equation}\label{eq:constants}
+ a_r(p)=1-p+p2^{-r},\qquad
+ q(p,s)=(1-p)(1-s),\qquad c(p,s)=q(p,s)^6.
+\end{equation}
+Let $R_t(h,k)$ be the probability of error when distinguishing $T_0(h)$ and $T_1(h)$ under tree $T_t(h)$. Every full topology estimator induces such a test, so its worst reconstruction error is at least the optimal worst testing error.
+
+\begin{theorem}[Actual-prefix testing bound]\label{thm:main}
+For every $h\geq0$, $k\geq1$, integer $r\geq1$, and every randomized test based on the full ordered leaf prefixes,
+\begin{equation}\label{eq:bound}
+ \max_{t\in\{0,1\}}R_t(h,k)
+ \ \geq\ \frac{c(p,s)}2\left[1-4k^r\{2a_r(p)\}^{h}\right].
+\end{equation}
+Consequently, achieving worst error at most $c(p,s)/4$ requires
+\begin{equation}\label{eq:necessary}
+ 1\leq 8k^r\{2a_r(p)\}^{h}.
+\end{equation}
+These statements hold for the literal substitution/insertion channel and its consistent infinite-root prefix law.
+\end{theorem}
+
+The bracket can be negative, in which case the bound is merely vacuous. All claims about vanishing or nonvanishing error below use regimes in which the bracket tends to one. The error constant is not claimed to be optimal.
+
+\subsection{Expansion of an ancestral family}
+
+For one fixed descendant path, let $Z_j$ be the number of descendants of one original site after $j$ edges. Then $Z_0=1$ and, conditional on $Z_j=m$,
+\begin{equation}\label{eq:branching}
+ Z_{j+1}=m+B,\qquad B\sim\operatorname{Bin}(m,p).
+\end{equation}
+Substitutions do not affect $Z_j$. There is no extinction.
+
+\begin{lemma}[Inverse-power contraction]\label{lem:inverse}
+For every positive integer $m$ and $r\geq1$,
+\[
+ \E[(m+B)^{-r}]\leq a_r(p)m^{-r}.
+\]
+Hence $\E[Z_h^{-r}]\leq a_r(p)^h$.
+\end{lemma}
+\begin{proof}
+The convex function $x\mapsto x^{-r}$ lies below its endpoint chord on $[1,2]$. For $0\leq u\leq1$,
+\[
+ (1+u)^{-r}\leq 1-u+u2^{-r}.
+\]
+Substitute $u=B/m$ and use $\E[B/m]=p$. Iterating conditional expectation proves the second assertion. In the formal source the same argument is applied directly to the finite word-transition law: every output length lies between $m$ and $2m$, and its expectation is $(1+p)m$. Thus the count recurrence is derived from the actual site channel rather than posited as a replacement model.
+\end{proof}
+
+\begin{lemma}[All-leaf coverage]\label{lem:coverage}
+Start the four depth-$h$ clades independently from the same one-bit input. Let $G_{h,k}$ be the event that this bit's descendant family has at least $k$ characters at every leaf. Then
+\[
+ \Prb(G_{h,k}^{\mathrm c})\leq4k^r\{2a_r(p)\}^{h}.
+\]
+\end{lemma}
+\begin{proof}
+There are $4\,2^h$ leaves. At a leaf, $\mathbf1_{\{Z_h<k\}}\leq k^r Z_h^{-r}$. Sum this pointwise inequality over leaves, then take expectations and apply Lemma~\ref{lem:inverse}. Dependencies between different leaves play no role. Equivalently, the expected sum of inverse-power potentials over one complete clade is at most $(2a_r)^h$.
+\end{proof}
+
+\subsection{A common observation component}
+
+\begin{lemma}[Quiet-skeleton subexperiment]\label{lem:common}
+Let $\mu_{h,k}$ be the subprobability law obtained by choosing a fair bit, evolving it down four independent depth-$h$ clades, taking their ordered $k$-prefixes, and retaining only outcomes in $G_{h,k}$. For each $t\in\{0,1\}$ the actual observation law $P_t$ satisfies
+\[
+ P_t(A)\geq c(p,s)\,\mu_{h,k}(A)
+\]
+for every observation event $A$. Moreover,
+\[
+ \mu_{h,k}(\text{all observations})\geq1-4k^r(2a_r)^h.
+\]
+\end{lemma}
+\begin{proof}
+Track the first root bit through the six top skeleton edges. Require that on each edge its current descendant is neither flipped nor followed by an insertion. The family therefore remains exactly the same singleton at all four clade roots. These are six independent pairs of site coins, so this event has probability $q^6=c$. Its probability is the same under either quartet arrangement.
+
+Conditional on this event, the first family's evolution below the four clade roots has the same law under the two trees: the starting bit is common and fair, and the four clade evolutions are independent conditional on that bit. Couple the two experiments using the same first root bit and the same randomness in each labelled clade. Whenever $G_{h,k}$ holds, later ancestral families cannot affect any observed prefix. All their evolution may be integrated out. This proves the common subprobability domination. We use one common event of mass $c$, not two independent events of mass $c^2$. The mass bound is Lemma~\ref{lem:coverage}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $d(x)\in[0,1]$ for the probability that a randomized test outputs $1$ at observation $x$. Its two errors are $\int d\,dP_0$ and $\int(1-d)\,dP_1$. By Lemma~\ref{lem:common}, their sum is at least
+\[
+ c\int[d(x)+1-d(x)]\,d\mu_{h,k}(x)=c\,\mu_{h,k}(\text{all}).
+\]
+The maximum is at least half the sum, which proves~\eqref{eq:bound}. If that maximum is at most $c/4$, divide the resulting inequality by $c>0$ and rearrange to obtain~\eqref{eq:necessary}.
+\end{proof}
+
+\section{Strictly subthreshold parameter families}
+
+For the source's CFN--Indel edge metric, our zero-deletion model has
+\begin{equation}\label{eq:lambda}
+ \lambda=-\log(1-2s)+\tfrac12\log(1+p),\qquad
+ e^{2\lambda}=\frac{1+p}{(1-2s)^2}.
+\end{equation}
+The Kesten--Stigum upper bound is $\lambda<\log\sqrt2$. All our edges are homogeneous, so the discretized-edge condition holds with one edge-length unit. Their lengths are positive constants independent of $n$.
+
+\begin{corollary}[A concrete polynomial requirement]\label{cor:explicit}
+Set $p=3/4$ and $s=1/64$. Then
+\[
+ e^{2\lambda}=\frac{1792}{961}<2,\qquad
+ a_4=\frac{19}{64},\qquad c=\left(\frac{63}{256}\right)^6.
+\]
+Every test obeys
+\[
+ \max_t R_t(h,k)\geq\frac12\left(\frac{63}{256}\right)^6
+ \left[1-4k^4\left(\frac{19}{32}\right)^h\right].
+\]
+To attain worst error at most $c/4$ one must have
+\[
+ k\geq 8^{-1/4}(n/4)^{\gamma_*},\qquad
+ \gamma_* =\tfrac14\log_2(32/19)\approx0.18801812.
+\]
+In particular, all fixed polylogarithmic prefix lengths leave a positive limiting worst-case error.
+\end{corollary}
+\begin{proof}
+Substitute the stated rates and $r=4$ into Theorem~\ref{thm:main}. The necessary-length expression is~\eqref{eq:necessary} with $n=4\,2^h$.
+\end{proof}
+
+\begin{corollary}[Exponents arbitrarily close to one]\label{cor:near}
+For every fixed $0\leq\gamma<1$ there are fixed known probabilities $p\in(0,1)$ and $s\in(0,1/2)$, strictly below the threshold in~\eqref{eq:lambda}, such that prefixes of length $O(n^\gamma)$ cannot yield uniformly consistent reconstruction even on the balanced tree pairs above.
+\end{corollary}
+\begin{proof}
+Choose an integer $r\geq3$ such that $r(1-\gamma)>2$, and put
+\[
+ \delta=2^{-r},\qquad p=1-\delta,\qquad s=\delta/16.
+\]
+Exact algebra gives
+\begin{align*}
+ a_r(p)&=2\delta-\delta^2, & 2a_r(p)&<4\delta=2^{2-r},\\
+ 2(1-2s)^2-(1+p)&=\delta/2+\delta^2/32>0, &
+ c&=[\delta(1-\delta/16)]^6>0.
+\end{align*}
+The second line proves strict subthreshold status. Theorem~\ref{thm:main} implies the slightly weaker but simpler finite bound
+\[
+ \max_t R_t(h,k)\geq\frac c2[1-4k^r2^{(2-r)h}].
+\]
+If $k=O(n^\gamma)$, the subtracted term is
+$O(2^{(r\gamma+2-r)h})$, which tends to zero by the choice of $r$. Thus the limiting inferior of the worst error is at least $c/2>0$.
+
+The rates are fixed after choosing $\gamma$; they do not vary with $n$. The positive distance to the threshold and the error constant depend on $\gamma$. No uniform positive threshold gap or uniform error constant is claimed as $\gamma$ tends to one.
+\end{proof}
+
+\section{Finite word construction and formal correspondence}
+
+The proof draft defines a finite probability experiment as a binary tree of independent coin draws. Its expectation is defined recursively; all channel laws are shown to have probabilities in $[0,1]$. This avoids an assumed central limit theorem, an assumed coupling inequality, or an assumed moment formula.
+
+The site channel returns either a substituted singleton or that singleton followed by a fair inserted bit. The word channel concatenates independent site outputs. The exact append identity, together with commutation of independent expectations, identifies grouping random draws by ancestral family with the original edge-and-site construction. The rooted quartet program explicitly assigns two clades to each of the two top children. Its two assignments give the two labelled splits above. Each complete clade recursively applies the same actual word channel.
+
+For $k$ independent fair root bits, \texttt{rootLaw} concatenates the independent genealogical-family outputs. The minimum-length theorem shows that each root family supplies at least one character to every leaf. Consequently appending any further root sites leaves the first $k$ leaf bits unchanged. The formal \texttt{prefix\_\allowbreak projective\_\allowbreak consistency} theorem establishes equality of every finite observable expectation. This is the exact finite-cylinder construction of the infinite-root experiment. No limit in sequence lengths is substituted for the actual prefix observation.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.59\textwidth}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{InfinitePrefix})\\
+\midrule
+Word channel and infinite prefixes & \texttt{step\_append\_expect}, \texttt{family\_good}, \texttt{rootLaw\_good}, \texttt{rootLaw\_add\_expect}, \texttt{prefix\_\allowbreak projective\_\allowbreak consistency}\\
+Lemma~\ref{lem:inverse} & \texttt{inverse\_nat\_pow\_chord}, \texttt{step\_inverse\_moment}, \texttt{clade\_inverse\_moment}\\
+Lemma~\ref{lem:coverage} & \texttt{bad\_pointwise}, \texttt{four\_bad\_bound}\\
+Lemma~\ref{lem:common} & \texttt{family\_domination}, \texttt{prefix\_absorbs\_tail}, \texttt{observed\_domination}, \texttt{common\_mass\_lower}\\
+Theorem~\ref{thm:main} & \texttt{prefix\_testing\_bound}, \texttt{necessary\_prefix\_budget}\\
+Corollary~\ref{cor:explicit} & \texttt{illustrative\_contraction}, \texttt{illustrative\_overlap}, \texttt{illustrative\_ks}, Theorem~\ref{thm:main}\\
+Corollary~\ref{cor:near} & \texttt{near\_parameter\_bounds}, \texttt{near\_contraction}, \texttt{near\_below\_ks}, \texttt{near\_overlap\_formula}, \texttt{near\_linear\_prefix\_bound}, \texttt{near\_linear\_exponent\_choice}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The finite inequalities and the integer exponent choice are the formal targets. The logarithmic notation for the edge metric and the conversion from geometric decay to asymptotic order are elementary interpretations of those exact inequalities, not separate probabilistic assumptions. The proof scripts have been inspected against the pinned Mathlib source. They have not been elaborated or checked by Lean's kernel. Intentional Challenge placeholders are separate from the proof library and supplied Solution. Comparator and NanoDa have not been run.
+
+\section{Prior work, verification and remaining questions}
+
+Ganesh--Zhang~\cite{GZ19} is the source of the question, model, threshold normalization and finite-sequence upper bounds. Daskalakis--Roch~\cite{DR13} established an earlier alignment-free reconstruction guarantee under indels. Andoni--Braverman--Hassidim~\cite{ABH10} discuss a finite-sequence impossibility caused by empty leaves. That mechanism differs from the present construction: no bit is deleted, every sequence is infinite, and the obstruction concerns the first ancestral family's expansion. The convex chord estimate, negative-moment iteration, Markov/union inequality and two-point testing argument are standard tools; no novelty is attributed to them individually.
+
+An all-state repository PR search for the Ganesh question and infinite-prefix terminology found no previous attempt. Existing repository work on arbitrary-height finite-root reconstruction and fixed-length k-mer statistics was excluded. Targeted searches of the source title, authors, infinite-prefix terminology and pure-insertion lower bounds found no exact previous result. This is a targeted priority audit, not an exhaustive novelty certification. The repository and literature evidence is recorded in \texttt{RESEARCH.md}.
+
+Independent checks verify 93 literal word-transition laws, 387 exact append identities, 720 one-step inverse-moment bounds, 336 branching moment bounds, 1,976 chord instances and 22 parameter-family certificates. Exact first-bit broadcast enumeration covers 32,896 histories. A separate literal-word implementation checks 320 common-randomness and suffix-extension cases. These checks test formulas and the model implementation; the all-size conclusions rest on the written proof, not numerical extrapolation.
+
+The original question remains partial. We do not determine optimal prefix lengths for a fixed subthreshold channel, provide a matching reconstruction algorithm, handle strictly positive deletion probability, or settle arbitrary-depth reconstruction. The almost-linear statement ranges over fixed channels with increasingly large insertion bias and increasingly small threshold margin. The result does establish that infinite inputs and a Kesten--Stigum bound alone cannot support a general polylogarithmic-prefix theorem, even for homogeneous balanced trees.
+
+\paragraph{Research and authorship status.}
+The manuscript and Lean draft were prepared with AI assistance at the maintainer's direction. They are proposed research claims for independent specialist review. No original-author endorsement, external Palomar submission, acceptance or kernel verification is claimed.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{GZ19} A. Ganesh and Q. Zhang.
+Optimal sequence length requirements for phylogenetic tree reconstruction with indels.
+\emph{STOC 2019}, pp. 721--732.
+\href{https://doi.org/10.1145/3313276.3316345}{doi:10.1145/3313276.3316345}.
+Accessible full version: \href{https://arxiv.org/abs/1811.01121}{arXiv:1811.01121v3}, Sections 2 and 5.
+\bibitem{DR13} C. Daskalakis and S. Roch.
+Alignment-free phylogenetic reconstruction: sample complexity via a branching process analysis.
+\emph{Annals of Applied Probability} 23(2) (2013), 693--721.
+\href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.
+\bibitem{ABH10} A. Andoni, M. Braverman and A. Hassidim.
+Phylogenetic reconstruction with insertions and deletions.
+Preprint (2010), full version.
+\url{https://www.mit.edu/~andoni/papers/phylo.pdf}.
+\end{thebibliography}
+\endgroup
+\end{document}
