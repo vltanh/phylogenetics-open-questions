@@ -1,65 +1,155 @@
 version: v0.4
 project:
   name: Certified cases and stability of BROOQS spectral ordering
-  description: Exact small-cycle ordering, instance-dependent recovery and rational boundary cases.
+  description: The centered polar-angle sort recovers every positive four- or five-component cycle. For independent
+    bounded complete observations with the population quartet means it gives the correct order almost surely for
+    all sufficiently large samples on these cycles. A quantitative spectral perturbation bound and exact certificates
+    give a correct nineteen-cycle and a twenty-cycle with persistent incorrect ordering.
   authors:
-  - Formal Phylogenetics research draft
-  license: Apache-2.0
+  - Formal Phylogenetics contributors
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
   arxiv:
   - math.SP
   - q-bio.PE
   msc2020:
-  - '05C50'
+  - 05C50
   - 92D15
 sources:
 - title: Certified cases and stability of BROOQS spectral ordering
   authors:
-  - Formal Phylogenetics research draft
+  - Formal Phylogenetics contributors
   type: original-proof
+  relationship: formalizes
   location: ../../../docs/paper.pdf
-  relationship: other
-  note: The mathematical derivation and exact rational verification are bundled.
-- title: "BROOQS: Quartet-based Resolution of Level-1 Hybridization Cycles without Tests of Symmetry"
+  note: Lean starts at the population quartet formula and independent matrix observations. The network reduction,
+    polygon interpretation, ordinary full Laplacian convention and floating-point replay are discussed in the
+    manuscript.
+- title: 'BROOQS: Quartet-based Resolution of Level-1 Hybridization Cycles without Tests of Symmetry'
   authors:
   - Shayesteh Arasti
   - Siavash Mirarab
   type: preprint
-  location: October 26 2026 revision, Definition 3 and Conjecture 1
+  id: doi:10.64898/2026.08.31.748319
+  location: October 26 2026 revision, Definition 3, Conjecture 1 and Algorithm 1
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Eight draft statement targets with unfinished proofs. Lean compilation and Comparator are deferred.
-  sorry_count: 8
+  scope: The proofs use the parental mixture, supplied components and an exact centered eigensort. The universal
+    conjecture for cycle sizes six through nineteen remains open. The twenty-cycle lies outside the conjectured
+    range. Lean starts at the population quartet formula and independent matrix observations. The network reduction,
+    polygon interpretation, ordinary full Laplacian convention and floating-point replay are discussed in the
+    manuscript.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Source audit, matrix derivations, rational inertia checks and Lean drafting.
+    tool_setup: Pinned Lake build, all-module axiom audit and local Comparator replay.
 fidelity:
-  divergences: The hypotheses start from the conditional parental quartet matrices. The empirical result treats their independent bounded matrix measurements. The native binary64 observation is replayed externally.
+  divergences: Lean starts at the population quartet formula and independent matrix observations. The network
+    reduction, polygon interpretation, ordinary full Laplacian convention and floating-point replay are discussed
+    in the manuscript.
 review:
-  status: unreviewed
-theorems:
-- id: constant_rows
-  lean: CycleSpectralChallenge.constant_rows
-- id: four_recovery
-  lean: CycleSpectralChallenge.four_recovery
-- id: reflected_five_recovery
-  lean: CycleSpectralChallenge.reflected_five_recovery
-- id: stable_order
-  lean: CycleSpectralChallenge.stable_order
-- id: sample_order_bound
-  lean: CycleSpectralChallenge.sample_order_bound
-- id: boundary_nineteen
-  lean: CycleSpectralChallenge.boundary_nineteen
-- id: boundary_twenty
-  lean: CycleSpectralChallenge.boundary_twenty
-- id: binary_replay_population
-  lean: CycleSpectralChallenge.binary_replay_population
+  status: agent-reviewed
+  notes: 'The verification guide identifies the source theorem dependencies, error scales, numerical evidence
+    and distinction between polar sorting and hybrid selection.
+
+    '
+alignment:
+  namespace: CycleSpectralChallenge
+  statements:
+  - source: Lemma 1, Row sums by increasing quartets and the bijection with unordered triples.
+    lean: CycleSpectralChallenge.constant_rows
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 2, The four-component spectral plane has equal radii and perpendicular neighboring vectors.
+    lean: CycleSpectralChallenge.four_recovery
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 3, The symmetric family is a specialization of the positive pentagon theorem.
+    lean: CycleSpectralChallenge.reflected_five_recovery
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 5, The centered operator bound preserves the separated plane and its angular order.
+    lean: CycleSpectralChallenge.stable_order
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 6, Off-diagonal Hoeffding bounds require independence between measurements and allow dependence
+      within one measurement.
+    lean: CycleSpectralChallenge.sample_order_bound
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 7, A positive signed wedge and a correct population order for the specified nineteen-cycle.
+    lean: CycleSpectralChallenge.boundary_nineteen
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 7, A negative signed wedge and a different angular order for the specified twenty-cycle.
+    lean: CycleSpectralChallenge.boundary_twenty
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Lemma 10, The population parameters of the numerical experiment fall in the positive pentagon class.
+    lean: CycleSpectralChallenge.binary_replay_population
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Lemma 1, A parental contribution depends on unordered pairs.
+    lean: CycleSpectralChallenge.symmetric
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 2, The square has consecutive area margin one half.
+    lean: CycleSpectralChallenge.four_margin
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 3, All positive five-component cycles have a separated plane and strict true angular order.
+    lean: CycleSpectralChallenge.five_recovery
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 5, The source only needs the eigenpair and separation hypotheses.
+    lean: CycleSpectralChallenge.stable_centered
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Lemma 4, Any separated spectral planes with strict angular orders induce the same order up to rotation
+      and reversal.
+    lean: CycleSpectralChallenge.unique_order
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 7, The nineteen-cycle has spectral gap at least three and area margin at least 10⁻⁸.
+    lean: CycleSpectralChallenge.nineteen_margin
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 7, The wrong twenty-cycle order has spectral gap at least three and area margin at least 10⁻⁸.
+    lean: CycleSpectralChallenge.twenty_margin
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Corollary 8, Every symmetric constant-row matrix within the specified centered error radius recovers
+      the wrong order and excludes the true one.
+    lean: CycleSpectralChallenge.failure_neighborhood
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Corollary 8, The probability of recovering the true order on the specified twenty-cycle decays at
+      least exponentially.
+    lean: CycleSpectralChallenge.twenty_success_bound
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 3
+    lean: CycleSpectralChallenge.five_margin
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 9
+    lean: CycleSpectralChallenge.eventual_order
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 9
+    lean: CycleSpectralChallenge.small_consistency
+    module: CycleSpectral.Solution
+    status: lean-verified
+  - source: Theorem 9
+    lean: CycleSpectralChallenge.twenty_persistent_failure
+    module: CycleSpectral.Solution
+    status: lean-verified

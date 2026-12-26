@@ -4,6 +4,7 @@ from functools import cmp_to_key
 from itertools import combinations, product
 from math import comb, prod
 import json
+import re
 from pathlib import Path
 
 
@@ -72,7 +73,8 @@ def check_certificate(item):
     radius = Q(item["radius"])
     centers = [Q(x) for x in item["eigenvalues"]]
     intervals = [(center - radius, center + radius) for center in centers]
-    assert len(intervals) == 3
+    assert epsilon > 0 and radius > 0 and len(intervals) == 3
+    assert len(centers) == 3
     for k, (low, high) in enumerate(intervals):
         assert inertia_above(F, low) == k + 2
         assert inertia_above(F, high) == k + 1
@@ -109,11 +111,83 @@ def check_certificate(item):
     if order[1] > order[-1]:
         last = -last
     assert sign_lo < last - 6 * epsilon < last + 6 * epsilon < sign_hi
+    if n == 5:
+        assert gamma == 1 - Q(1, 10**6)
+        assert survivals == [Q(1, 10), 1-Q(1, 10**8), 1-Q(1, 10**13)]
+        assert undirected == list(range(n))
+    else:
+        assert gamma == Q(4999, 5000) and n in (19, 20)
+        assert survivals == [Q(1, 10**5) if i in {n-8, n-6, n-3} else 1-Q(1, 10**6)
+                             for i in range(n-2)]
+        assert undirected == (list(range(19)) if n == 19 else list(range(17)) + [19, 17, 18])
+        limits = (180, 181) if n == 19 else (-54, Q(-539, 10))
+        assert [sign_lo, sign_hi] == [v / Q(10**9) for v in limits]
+        assert intervals[1][0] - intervals[2][1] > 3
+        assert all(wedge(points[i], points[j]) > Q(1, 10**8) + 6 * epsilon
+                   for i, j in zip(order, order[1:] + order[:1]))
+        check_lean_trial(F, undirected)
     return undirected
 
 
+def check_lean_trial(F, order):
+    """Check the integer tables with rational Laplacian and Gram products."""
+    n = len(F)
+    text = (Path(__file__).resolve().parents[1] /
+            f"lean/CycleSpectral/Trial{n}.lean").read_text()
+    data = text.split('def trial : Table := table', 1)[1].split('def orderN', 1)[0]
+    w = json.loads(data)
+    a, b = (864, 867) if n == 19 else (1025, 1028)
+    M = 10**20
+    R = 10**6
+    assert len(w) == n and all(len(row) == n for row in w)
+    assert all(type(x) is int for row in w for x in row)
+    values = [int(x) for x in re.findall(r'def eigen[₁₂] : ℕ := (\d+)', text)]
+    assert len(values) == 2
+    assert 1 < Q(values[0], M) < 699 and 701 < Q(values[1], M) < b - 1
+    Lw = [[sum(z * (v[i] - x) for z, x in zip(row, v))
+            for i, row in enumerate(F)] for v in w]
+
+    def dot(x, y):
+        return sum(i*j for i, j in zip(x, y))
+
+    N = [[dot(x, y) for y in w] for x in w]
+    G = [[dot(x, y) for y in Lw] for x in w]
+    for x, indices, sign in ((250, range(1, n), 1), (700, range(2), -1),
+                             (700, range(2, n), 1), (a, range(3), -1), (b, range(3, n), 1)):
+        for i in indices:
+            off = sum(abs(G[i][j] - x*N[i][j]) for j in indices if j != i)
+            assert off < sign*(G[i][i] - x*N[i][i])
+    for k, t in enumerate(values, 1):
+        assert abs(N[k][k]-M**2) <= M*R
+        assert sum((y - Q(t, M)*x)**2 for x, y in zip(w[k], Lw[k])) <= R**2
+    points = list(zip(w[1], w[2]))
+    seq = order[n-4:] + order[:n-4]
+    for k, i in enumerate(seq):
+        assert (points[i][1] < -10*R if k < n-2 else points[i][1] > 10*R)
+        assert wedge(points[i], points[seq[(k+1) % n]]) * 10**8 > 2*M**2
+    lo, hi = (180001, 180999) if n == 19 else (-53999, -53901)
+    assert lo*M**2 < wedge(points[-2], points[-1])*10**12 < hi*M**2
+
+
+def check_pentagon():
+    """Cross-check the cyclic tridiagonal identity with asymmetric survivals."""
+    values = (Q(1, 10**6), Q(1, 3), Q(1, 2), Q(4, 5), 1 - Q(1, 10**6))
+    for g, a, b, c in product(values, repeat=4):
+        F = matrix(g, [a, b, c])
+        k = [g*(1-a)*(3+b), (1-g)*(1-b)*(3+c), 0, g*(1-b)*(3+a), (1-g)*(1-c)*(3+b)]
+        assert all(k[i] == F[i][(i+1) % 5] + F[(i-1) % 5][(i+2) % 5] -
+                   F[(i-1) % 5][(i+1) % 5] - F[i][(i+2) % 5] for i in range(5))
+        T = [[Q(0)]*5 for _ in range(5)]
+        for i in range(5):
+            T[i][i] = Q(2, 3)*(k[i-1] + k[i])
+            T[i][(i+1) % 5] = T[(i+1) % 5][i] = k[i]
+        mean = [sum(row) / 5 for row in T]
+        for i, j in product(range(5), repeat=2):
+            ptp = T[i][j] - mean[i] - mean[j] + sum(mean) / 5
+            assert 4*(i == j) - F[i][j] == (5+sum(k)/6)*((i == j) - Q(1, 5)) - ptp
+
+
 def check_small_formulas():
-    totals = [0, 0]
     for length in (2, 3):
         for g, a, b in product([Q(1, 5), Q(1, 2), Q(4, 5)], repeat=3):
             if length == 2:
@@ -123,7 +197,6 @@ def check_small_formulas():
                 for j in range(1, 4):
                     k, l = sorted(set(range(1, 4)) - {j})
                     assert F[0][j] == F[k][l]
-                totals[0] += 1
             elif g == Q(1, 2):
                 F = matrix(g, [1 - a, 1 - b, 1 - a])
                 R = [[6 * (F[i][j] - (i != j)) for j in range(5)] for i in range(5)]
@@ -132,12 +205,16 @@ def check_small_formulas():
                             [-u, 2*v, 0, 4*a-4*b, -v],
                             [-u, -v, 4*a-4*b, 0, 2*v], [u, -u-v, -v, 2*v, 0]]
                 assert R == expected
-                totals[1] += 1
-    return totals
 
 
 if __name__ == "__main__":
-    print("Exact small-case checks", check_small_formulas())
-    for item in json.loads(Path(__file__).with_name("certificates.json").read_text()):
+    if not __debug__:
+        raise RuntimeError("Run this checker with Python assertions enabled.")
+    check_small_formulas()
+    check_pentagon()
+    print("Exact four-cycle and pentagon identities passed.")
+    records = json.loads(Path(__file__).with_name("certificates.json").read_text())
+    assert sorted(len(row["survivals"]) + 2 for row in records) == [5, 19, 20]
+    for item in records:
         result = check_certificate(item)
         print(item["name"], result, "last true edge wedge", item["last_true_wedge"])
