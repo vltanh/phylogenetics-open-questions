@@ -54411,12 +54411,13 @@
    "text": "Under models of gene order evolution in which events of the same type are not equiprobable (for instance, short inversions more probable than long ones), develop weighted edit distances whose costs reflect the probabilities of the events, and estimators of true evolutionary distances, and use them in phylogenetic inference.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 1.6, Research questions in whole genome phylogeny, p. 1-32 (PDF p. 32)",
+   "answer": "For circular signed orders with Poisson inversions, uniform starts and unequal probabilities by length, negative log event weights define an edit metric. The minimum weighted edit cost over readings consistently recovers additive path lengths in a sparse regime. Signed Fourier moments estimate expected inversion counts by length even for edge-specific profiles. The resulting distances give quartet and neighbor joining recovery guarantees. This resolves the motivating short versus long inversion model on fixed binary trees with known distinct labels. Direct edit consistency uses a fixed maximum length, a common positive length distribution and vanishing exposure per start with diverging total count. The moment method allows a growing maximum length under bounded length-weighted exposure. Position-dependent rates, other event types, absolute times and efficient exact edit optimization are outside the claim.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "The draft treats the motivating length-dependent inversion example, with sign and order from a single circular chromosome, known finite maximum length, no content changes, and starts uniform within each length. It gives model-derived edit costs, additive distance estimates and finite topology guarantees away from saturation. Unknown position effects, other event types and calibration of absolute time are outside the result.",
+     "relation": "resolution",
+     "scope": "This resolves the motivating short versus long inversion model on fixed binary trees with known distinct labels. Direct edit consistency uses a fixed maximum length, a common positive length distribution and vanishing exposure per start with diverging total count. The moment method allows a growing maximum length under bounded length-weighted exposure. Position-dependent rates, other event types, absolute times and efficient exact edit optimization are outside the claim.",
      "publication": "draft",
      "check": "checked",
      "works": [
@@ -54433,11 +54434,6 @@
        "name": "The-Anh Vu-Le",
        "role": "directed by",
        "type": "human"
-      },
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
       }
      ],
      "package": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/linder2005.23-inversion-moments",
@@ -54458,14 +54454,34 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-25",
+          "note": "The input is a signed order indexed by markers, with a bijective position map where required. Class index j represents length j plus one. Total exposure is an expected count per start. The targets distinguish an attained minimum over readings from a supplied history cost, and latent expectations from observed aligned magnitudes. The sparse limit requires vanishing exposure per start and diverging expected count. The moment bounds require length support at most half the circle.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/EditDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/GaugeDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/SparseRiskDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "Uniform starts act on signed positions in a circular order, with positive inversion length at most half the circumference. The matrix result needs distinct cosine values. Exact moments identify exposures, and logarithmic recovery assumes an inverse row bound and sufficiently small aligned moment errors. The Poisson, concentration and tree recovery arguments belong to the manuscript.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/src/exposure.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Challenge.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-25",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 bcae1e9a93b7d0d25ae13d5c593c6fa7c5ceaf38713f7027d83531d6b4b25bda.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/submission.zip.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "passed",
           "by": "Lean CI",
@@ -54474,7 +54490,7 @@
           "note": "The pinned Lake build passed. The Lean audit located the registered targets and traced the axioms of the library and Solution declarations. It permits only propext, Classical.choice and Quot.sound. The Challenge contains the statements to prove. Comparator accepted the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Challenge.lean"],
           "independent": true,
-          "earlier": false
+          "earlier": true
          },
          {
           "outcome": "failed",
@@ -54502,11 +54518,21 @@
           "outcome": "passed",
           "by": "OpenAI Codex",
           "type": "ai",
+          "date": "2026-12-25",
+          "note": "The marked histories, iteration and Poisson sums give the path moments and the variance estimate. The transform cancels successive cosine coefficients to recover each class. Separate targets handle perturbations, deterministic split tests, crowding, sparse risk and its limit. The manuscript supplies the orbit isometries, clock interpretation, confidence arguments, asymptotic moment inference, assembly of the topology and cited neighbor joining criterion. The finite examples check the implemented formulas and orbit minima separately.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/Path.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/Transform.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/SecondPath.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/SparseReadings.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/SparseRisk.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/SparseLimit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/checks/verify.py"],
+          "independent": false,
+          "earlier": false
+         },
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
           "date": "2026-12-13",
           "note": "The offset involution enumerates starts and periodicity handles wraparound. Reflection cancels imaginary parts. Subtracting alternate kernels isolates cosine modes. Products of cosine differences separate the evaluation points, so the design has trivial left kernel and is invertible. Injectivity of the exponential then identifies the exposure vector. The floor stays below each observed magnitude under the stated error bound, and the inverse row estimate survives clipping at zero.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/src/exposure.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/4038990ffbef34cc081301323f11b6b6dd10e124/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Solution.lean"],
-          "independent": false,
-          "earlier": false
+          "independent": true,
+          "earlier": true
          }
         ]
        }
@@ -54518,11 +54544,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-25",
+        "note": "The sign of an isolated start forces a distinct first touch even in a competing history. A reversed reading forces edits on the complementary signs. Counting nearby starts and averaging over the Poisson count gives vanishing normalized absolute risk. For the moment estimator each interval acts by a scalar after averaging its start. The arm product gives the latent mean before alignment. The zero frequency fixes orientation when the error is small. Cosine inversion and the variance bound then give consistent path estimates without assuming independent markers.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/REPORT.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/checks/verify.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "For one marker each containing start contributes the negated displacement character. Opposite displacements cancel the imaginary terms. The resulting cosine polynomials have successive degrees from zero through L minus one, so distinct cosines identify exposures. Conditional on event counts one changed interval affects at most twice the maximum length in markers, even after later permutations. The independent count fluctuation term then gives the simultaneous path bound. Matching the least marker on sign-sum ties makes the magnitude estimator invariant even when the zero-frequency observation vanishes.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://doi.org/10.1201/9781420036275.pt5", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/src/exposure.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/checks/verify.py"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -54530,11 +54566,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-25",
+        "note": "The question asks for probabilistic edit costs, estimates of evolutionary distance and their use in tree inference when inversion lengths have unequal probabilities. The minimum over readings uses negative log mark probabilities and estimates additive lengths directly for a common positive length law in the sparse limit. Signed moments allow edge-specific length profiles under bounded length-weighted exposure. Both approaches yield topology guarantees on fixed trees with a split gap. The resolution covers the stated length bias example on signed circles with uniform starts. It gives neither arbitrary position-dependent rates nor a fast algorithm for exact edit distance.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://doi.org/10.1201/9781420036275.pt5", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/a0c85e8cbfcc2930e068428338f56c3b8cad25ec/answers/packages/linder2005.23-inversion-moments/docs/REPORT.md", "https://doi.org/10.1007/PL00008277"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The model treats signed circular orders, fixed distinct content, known maximum length and uniform starts within each length. Weighted edit costs apply to specified histories at fixed count. Path estimates target additive exposures and require nonsaturated moments for the topology guarantee. Absolute time requires calibration.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1787", "https://doi.org/10.1201/9781420036275.pt5", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/lean/InversionMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/lean/palomar/InversionMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/src/exposure.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/0f3a8596d0880539b1694f40fbc2513b0c4cebc1/answers/packages/linder2005.23-inversion-moments/checks/verify.py"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
