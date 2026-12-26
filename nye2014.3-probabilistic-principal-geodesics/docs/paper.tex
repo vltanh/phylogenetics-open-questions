@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\KL}{\mathrm{KL}}
+\title{A normalized probabilistic model for principal geodesics\\in branching tree space}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; subject to mathematical review}
+\date{30 November 2026\quad Catalogue question \texttt{nye2014.3}\quad Status: Partial}
+\begin{document}
+\maketitle
+\begin{abstract}
+Principal-geodesic analysis usually optimizes a projection loss without specifying a sampling law. We construct a proper Gaussian-type model supported on every ray of an arbitrary finite metric spider. The density penalizes squared distance to a candidate complete principal line and squared distance of its projection to an axial location. The normalizer is explicit, not constant in that location. A cancellation makes the log likelihood strictly concave in the axial location for every candidate ray pair. Hence the exact maximum-likelihood line requires finitely many pair comparisons and a unique monotone scalar root for each pair. The origin-anchored maximum-likelihood line coincides exactly with the classical two-largest-radial-second-moments principal geodesic. We prove identifiability, strong consistency and explicit asymptotic normality of the fitted location. Independent products of spiders admit globally optimized, nested likelihood-based components of every rank by sorting factor gains. A three-observation example shows why freely estimating location changes the selected line. This is a complete result for a restricted class of tree spaces, not a general-BHV model.
+\end{abstract}
+
+\section{Problem, existing work and scope}
+Nye's 2014 further-work question asks for a probabilistic model and a theory of distributions in phylogenetic tree space to supplement or replace least-squares principal geodesics \cite{nye2014}. The 2011 principal-line formulation \cite{nye2011}, the later weighted-Fr\'echet-mean loci \cite{nye2017}, and tropical approaches are already established. The Gaussian kernel density on BHV space is not new: recent work on Brownian and Bayesian inference \cite{woodman} explicitly discusses its parameter-dependent normalizer. Takazawa and Sei \cite{takazawa} already studied log-concave density estimation, including branching examples. Our construction is different: it assigns anisotropic costs to a \emph{candidate principal geodesic and its signed projection coordinate} and reduces its full maximum-likelihood problem to scalar convex duality. None of those general statistical or geometric ingredients is presented as new. Detailed search boundaries and credits are recorded in \texttt{docs/SOURCES.md}.
+
+A metric spider $\mathcal S_k$ is the union of $k\ge3$ half-lines identified at their origins. A noncentral point is a ray label $j\in\{1,\ldots,k\}$ and radius $r>0$. Distances on one ray are $|r-s|$, and between rays are $r+s$. The measure $\nu$ is one-dimensional Lebesgue length on each open ray, with zero mass at the common origin. Every complete geodesic is the union $L_{jk}$ of two distinct rays; it is isometric to the real line.
+
+Orient $L_{jk}$ positively on ray $j$ and negatively on ray $k$. For a point $x=(i,r)$, put
+\[
+ z_{jk}(x)=\begin{cases}r&i=j,\\-r&i=k,\\0&i\notin\{j,k\},\end{cases}
+ \qquad h_{jk}(x)^2=\begin{cases}0&i\in\{j,k\},\\r^2&i\notin\{j,k\}.\end{cases}
+\]
+These are respectively the signed coordinate of the metric projection $\pi_{jk}x$ and the squared perpendicular residual $d(x,L_{jk})^2$. A location $a\in\mathbb R$ specifies a point of $L_{jk}$, including either sign.
+
+\section{A proper density and a finite global estimator}
+Fix known rates $\lambda>\gamma>0$. Define the density with respect to $\nu$ by
+\begin{equation}\label{density}
+ p_{jk,a}(x)=\frac{\exp\{-\lambda h_{jk}(x)^2-\gamma(z_{jk}(x)-a)^2\}}{Z_k(a)},
+ \qquad j\ne k,\ a\in\mathbb R.
+\end{equation}
+The condition $\lambda>\gamma$ means that off-line displacement has the greater quadratic penalty. The model is not the often-improper $\exp\{-\lambda d(x,L)^2\}$ alone: the second term suppresses both infinite directions along the principal line.
+
+\begin{theorem}[Normalizer and exact log likelihood]\label{likelihood}
+Let
+\[
+ A=\sqrt{\pi/\gamma},\quad H=\frac{\sqrt\pi}{2\sqrt\lambda},\quad
+ B=(k-2)H,\quad M(a)=Ae^{\gamma a^2}+B,\quad K(a)=\log M(a).
+\]
+Then \eqref{density} is a probability density with
+\begin{equation}\label{partition}
+ Z_k(a)=A+B e^{-\gamma a^2}=e^{-\gamma a^2}M(a).
+\end{equation}
+For observations $x_t=(i_t,r_t)$, write $D_j=\sum_{t:i_t=j}r_t$, $Q_j=\sum_{t:i_t=j}r_t^2$, and $Q=\sum_j Q_j$. Their exact log likelihood is
+\begin{equation}\label{ell}
+ \ell_{jk}(a)=-\lambda Q+(\lambda-\gamma)(Q_j+Q_k)
+ +2\gamma a(D_j-D_k)-nK(a).
+\end{equation}
+The normalization is independent of the chosen ray pair but depends on the fitted location $a$.
+\end{theorem}
+\begin{proof}
+On the two included rays the integral is the integral of $\exp[-\gamma(z-a)^2]$ over the entire signed real line, hence $A$. Each of the $k-2$ excluded rays contributes $e^{-\gamma a^2}\int_0^\infty e^{-\lambda r^2}\,dr=H e^{-\gamma a^2}$. Thus \eqref{partition} is exact. Moreover
+\[
+ \sum_t h_{jk}(x_t)^2=Q-Q_j-Q_k,\quad
+ \sum_t(z_{jk}(x_t)-a)^2=Q_j+Q_k-2a(D_j-D_k)+na^2.
+\]
+Substitute both into \eqref{density} and cancel $-n\gamma a^2$ against $-n\log Z_k(a)=n\gamma a^2-nK(a)$.
+\end{proof}
+
+\begin{theorem}[Unique profiled location and global line algorithm]\label{unique}
+Put
+\[
+ w(a)=\frac{Ae^{\gamma a^2}}{Ae^{\gamma a^2}+B}=\frac A{A+Be^{-\gamma a^2}},\qquad 0<w(a)<1.
+\]
+Then
+\begin{equation}\label{curvature}
+ K'(a)=2\gamma a w(a),\qquad
+ K''(a)=2\gamma w(a)+4\gamma^2a^2w(a)(1-w(a))>0.
+\end{equation}
+For each ordered pair $(j,k)$, $\ell_{jk}$ is strictly concave, tends to $-\infty$ as $|a|\to\infty$, and has a unique maximizing location $\widehat a_{jk}$, determined by the monotone equation
+\begin{equation}\label{root}
+ \widehat a_{jk}w(\widehat a_{jk})=\frac{D_j-D_k}{n}.
+\end{equation}
+One can compute the globally maximum-likelihood geodesic by collecting all ray moments in $O(n+k)$ arithmetic operations, solving \eqref{root} by scalar bisection for each of the $\binom k2$ pairs, and comparing their values in \eqref{ell}. No local-search initialization is involved. With root tolerance $\varepsilon$ the numerical cost is $O(n+k+k^2\log(R/\varepsilon))$ for a known radius bracket $R$; this is a real-arithmetic bound, not a bit-complexity certificate.
+\end{theorem}
+\begin{proof}
+Differentiate $K(a)=\log(Ae^{\gamma a^2}+B)$ to obtain \eqref{curvature}. Positivity follows from $A,B,\gamma>0$. Hence $a\mapsto aw(a)$ is strictly increasing, with derivative $K''/(2\gamma)>0$; it tends to $\pm\infty$ at the corresponding tails because $w(a)\to1$. Equation \eqref{root} therefore has precisely one solution. The large-$|a|$ expansion $K(a)=\gamma a^2+\log A+o(1)$ makes \eqref{ell} coercive. Evaluate each finite candidate pair to obtain the global maximum.
+\end{proof}
+
+\begin{corollary}[Exact PCA equivalence at the branching center]\label{pca}
+If $a=0$ is fixed rather than fitted, the maximum-likelihood geodesic is any pair of rays with the two largest values of $Q_j$. Equivalently it minimizes the total squared distances of observations to the line. This holds for every finite sample, with ties treated exactly.
+\end{corollary}
+\begin{proof}
+At $a=0$, all terms of \eqref{ell} except $(\lambda-\gamma)(Q_j+Q_k)$ are independent of $(j,k)$. Since $\lambda-\gamma>0$, maximize the sum of the two second moments. The perpendicular loss is $Q-Q_j-Q_k$.
+\end{proof}
+
+An important distinction is that the \emph{free-location} likelihood need not select the same line. For $k=3$, rates $(\lambda,\gamma)=(1.01,1)$, and three observations $(1,1),(2,2),(3,3)$, fixed-origin PCA selects rays $\{2,3\}$. Solving the exact strict-concavity equations gives the free-location log likelihoods
+\[
+ \begin{array}{c|ccc}\text{pair}&\{1,2\}&\{1,3\}&\{2,3\}\\\hline
+  \text{profiled }\ell&-16.5368464&-15.1727694&-16.4568464
+ \end{array}
+\]
+so the unique fitted pair is $\{1,3\}$. These displayed numerical values are reproducible reference calculations; the theorems above do not depend on rounded comparisons.
+
+\section{Sampling, identification and statistical theory}
+The density has an especially simple sampler. An observation lies on the proposed line with probability $w(a)$; conditional on that event, its signed coordinate is $N(a,(2\gamma)^{-1})$. With the remaining probability $1-w(a)$, choose one of the $k-2$ omitted rays uniformly and draw the radius as $|N(0,(2\lambda)^{-1})|$. The mixture weights follow directly from \eqref{partition}. Hence
+\begin{equation}\label{moments}
+ \E z=aw(a),\quad \operatorname{Var}(z)=\frac{w(a)}{2\gamma}+a^2w(a)(1-w(a)),\quad
+ I(a)=4\gamma^2\operatorname{Var}(z)=K''(a)>0.
+\end{equation}
+
+\begin{theorem}[Identifiability, consistency and asymptotic variance]\label{stat}
+For fixed known $k\ge3$ and $\lambda>\gamma>0$, the model $\{p_{jk,a}\}$ is identifiable, modulo reversing ray-pair orientation and changing $a$ to $-a$. Let $X_1,X_2,\ldots$ be iid from $p_{j_0k_0,a_0}$. For the unrestricted finite-pair maximum-likelihood fit, its \emph{unordered} pair equals $\{j_0,k_0\}$ eventually almost surely. With an agreed orientation, $\widehat a_n\to a_0$ almost surely, and
+\begin{equation}\label{clt}
+ \sqrt n(\widehat a_n-a_0)\ \xrightarrow{d}\ N\left(0,\frac1{I(a_0)}\right),\qquad
+ I(a_0)=2\gamma w(a_0)+4\gamma^2a_0^2w(a_0)(1-w(a_0)).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For different unordered pairs, at least one ray is included in one pair but excluded in the other. On that ray the logarithms of the two densities, as functions of $r$, have quadratic coefficients $-\gamma$ and $-\lambda$, respectively; since $\lambda\ne\gamma$, they cannot be equal almost everywhere. For the same pair, changing $a$ changes the linear coefficient in $r$ on either included ray, so the densities differ unless $a$ agrees after orientation.
+
+The empirical averages $D_j/n$ and $Q_j/n$ converge almost surely to their finite expectations. Formula \eqref{ell} therefore yields uniform convergence of normalized log likelihoods on every compact interval of $a$, simultaneously for finitely many pairs. The expansion $K(a)=\gamma a^2+\log A+o(1)$ and eventual boundedness of all $D_j/n$ uniformly exclude $|a|$ larger than one finite radius. By the Gibbs--Kullback--Leibler inequality and the established identifiability, the population log likelihood has exactly one maximizer (modulo orientation). Compact uniform convergence establishes strong consistency and eventual pair recovery.
+
+For the true pair, $n^{-1}(D_{j_0}-D_{k_0})$ is the sample mean of $z$, and \eqref{moments} gives its mean and variance. The classical iid central limit theorem and inverse-function delta method applied to $a\mapsto a w(a)$ yield \eqref{clt}, since its derivative is $I(a_0)/(2\gamma)$. Eventual recovery of the true pair makes the same asymptotic law valid for the full fit.
+\end{proof}
+
+\begin{proposition}[Deterministic stability and a finite-sample certificate]\label{stability}
+For two normalized moment arrays whose raywise first and second moments differ by at most $\varepsilon_1,\varepsilon_2$, respectively, the log-likelihood surfaces per observation differ uniformly for $|a|\le S$ by at most
+\[
+ \eta=\bigl(\lambda k+2(\lambda-\gamma)\bigr)\varepsilon_2+4\gamma S\varepsilon_1.
+\]
+If the two sets of pairwise profiled maximizers lie in $[-S,S]$, a reference pair with profiled-score margin $\Delta>2\eta$ against all other pairs remains the unique maximizer after perturbation. For any sample with observed radii at most $R$, the profiled solutions satisfy $|\widehat a_{jk}|\le R/w(0)$.
+\end{proposition}
+\begin{proof}
+Apply the triangle inequality term by term to the normalized version of \eqref{ell}. Taking suprema changes a score by at most the same uniform bound. A margin larger than twice that bound cannot reverse the leading pair. The location bound follows from \eqref{root}, $|D_j-D_k|/n\le R$, and $w(a)\ge w(0)$.
+\end{proof}
+
+\section{Likelihood-based higher-dimensional principal flats}
+Consider $X=\prod_{h=1}^m\mathcal S_{k_h}$. This is a CAT(0) product, as occurs in common-split product subspaces of tree space. In each inactive coordinate use the isotropic null density $p_{0,h}(i,r)=e^{-\lambda r^2}/(k_hH)$; in every active coordinate choose the line family \eqref{density}. All factors are conditionally independent. The active factors describe a geodesically convex Euclidean principal flat $\mathbb R^s$; the inactive factors are fixed at the spine for the geometric description, although their observed radii still contribute to likelihood.
+
+\begin{theorem}[Exact nested rank selection]\label{nested}
+For coordinate factor $h$, let $\ell_h^*$ be the globally maximized line log likelihood from Theorem~\ref{unique}, and let $\ell_{0h}=-\lambda\sum_t r_{ht}^2-n\log(k_hH)$ be its null log likelihood. Define $G_h=\ell_h^*-\ell_{0h}$. The global maximum over all product models with exactly $s$ active coordinate factors equals
+\[
+ \sum_h\ell_{0h}+\sum_{q=1}^s G_{(q)},
+\]
+where $G_{(1)}\ge\cdots\ge G_{(m)}$ are the sorted factor gains. Therefore optimal active-factor sets exist and can be chosen nested for all $s$. For \emph{at most} $s$ active factors, retain only positive gains among the top $s$. This is a complete likelihood solution in the stated product model, not a claim about arbitrary non-coordinate BHV surfaces.
+\end{theorem}
+\begin{proof}
+Independence makes the joint log likelihood the sum of factor contributions. Maximization of the active pair and its location is independent within each factor. Relative to the all-null model, selecting an active subset $U$ changes the log likelihood by exactly $\sum_{h\in U}G_h$. Sorting solves this finite uniform-cardinality selection problem, with deterministic tie breaking giving nesting. Allowing fewer than $s$ factors discards negative improvements.
+\end{proof}
+
+\section{Verification and limitations}
+The exact reference solver uses the fully normalized density, a stable evaluation of $K$, and monotone bisection. Independent tests compare direct and reduced likelihood, one-dimensional roots against independent SciPy global optimization, normalization by numerical integration over all rays, exact rational projection-energy algebra, nested rank selection against exhaustive subsets, and sampling under the specified generative law. Tests are consistency checks, not proof substitutes. A matching uncompiled Lean draft establishes the finite-sample algebra, normalization identities conditional on the classical Gaussian integral, curvature algebra, decision inequalities and rank selection under explicit hypotheses. Exact Gaussian integration, geometric quotient identification, differentiation and the iid statistical limit are listed as paper-level bridges; see \texttt{docs/FORMAL\_SCOPE.md}.
+
+The model assumes \emph{known} positive noise rates $\lambda>\gamma$ and accurately observed finite-spider data, with no point mass on unresolved trees. The product extension uses independent coordinate factors; correlated splits, general BHV orthant transitions, unknown rate estimation, topology error and general Frechet-locus principal components remain open. The proposed novelty is limited to this explicitly normalized principal-geodesic model and its scalar global-likelihood and sampling analysis. This is \textbf{Partial} progress on the original broad 2014 question.
+
+\begin{thebibliography}{9}
+\bibitem{nye2011} T. M. W. Nye, \emph{Principal components analysis in the space of phylogenetic trees}, Ann. Statist. 39 (2011), 2716--2739. doi:10.1214/11-AOS915.
+\bibitem{nye2014} T. M. W. Nye, \emph{An algorithm for constructing principal geodesics in phylogenetic treespace}, IEEE/ACM TCBB 11 (2014), 304--315. doi:10.1109/TCBB.2014.2309599.
+\bibitem{nye2017} T. M. W. Nye, X. Tang, G. Weyenberg and R. Yoshida, \emph{Principal component analysis and the locus of the Fr\'echet mean in the space of phylogenetic trees}, Biometrika 104 (2017), 901--922. doi:10.1093/biomet/asx047.
+\bibitem{takazawa} Y. Takazawa and T. Sei, \emph{Maximum likelihood estimation of log-concave densities on tree space}, Stat. Comput. 34 (2024), article 84. doi:10.1007/s11222-024-10400-0.
+\bibitem{woodman} W. M. Woodman and T. M. W. Nye, \emph{Brownian motion, bridges and Bayesian inference in phylogenetic tree space}, arXiv:2506.22135 (2025), Section 3.
+\end{thebibliography}
+\end{document}
