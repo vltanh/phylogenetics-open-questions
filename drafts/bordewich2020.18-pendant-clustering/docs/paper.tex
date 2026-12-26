@@ -1,0 +1,88 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cl}{\mathcal H}
+\newcommand{\lca}{\operatorname{lca}}
+\title{Certifying global--local agreement forests after a matched edge cut}
+\author{Research draft for Dagstuhl Seminar 19443, Section 3.15}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two rooted binary trees, we determine in a single collection of postorder traversals how many common-cluster pieces result from cutting each possible matched global edge. An implicit maximum packing of conflicting triplets gives a lower bound on every agreement forest. Together these give negative certificates allowing arbitrary local edges, and an exact solver for protected-marker pendant local cuts. On 21 of 34 two-tree PACE instances the certificates exclude all clusterings with at most one matched global edge and two local cuts per piece. With one global and one local cut per piece, an explicit family attains unbounded unrestricted acyclic agreement-forest distance. General practical search for arbitrary global and local cuts remains open.
+\end{abstract}
+
+\section{The question and the search space}
+Zeh's problem in Section 3.15 of Dagstuhl Seminar 19443, pp.~145--146 \cite{zeh}, asks for practical algorithms for $(g,\ell,k)$-clusterings. Each of two input trees on the same taxa admits at most $k$ cuts yielding the same forest. Exactly $g$ cuts in each are designated global, and each piece of the common-cluster partition after the global cuts contains at most $\ell$ remaining cuts. The report already gives a theoretical $f(g,\ell)\operatorname{poly}(n)$ algorithm for minimum feasible $k$ at fixed $g,\ell$. The unrestricted minimum $k$ can be smaller. Rooted MAF and MAAF minimize cuts subject to agreement and, for MAAF, acyclicity of the component inheritance graph. With the convention of a planted root taxon $\rho$, keep it in the root component throughout. Equivalently, graft an identical protected root above each of our remaining outside backbones. The packing lower bound and the positive constructions also apply with this augmentation. Our capacity counts concern the supplied unaugmented trees. If a root-encoding leaf is added as a cuttable taxon, recompute capacities on those inputs.
+
+Write $\cl(T)$ for all descendant leaf sets, including singletons and the whole set. Take the inclusion hierarchy of the common clades $\cl(T)\cap\cl(U)$. At each nonsingleton common clade $P$ the quotient contracts its maximal proper common subclades to leaves. A singleton child is an ordinary leaf. Every larger child is a distinct protected marker. The quotients are the canonical common-cluster pieces. Their total number of vertices is $O(n)$ because the total number of children of the common hierarchy is $O(n)$. For a single global cut we consider every \emph{matched edge}, meaning that its two child endpoints have the same (proper) descendant clade $C$. This leaves the inside and outside on matching taxon sets. We also allow any set of global cuts isolating the same chosen singleton taxa in the two trees with a nonempty outside.
+
+\begin{theorem}\label{th:local}
+Fix either such global choice. In each remaining component, retain every marker and use local cuts on ordinary pendant edges. There is an exact minimum-cut algorithm for solutions whose quotient backbones agree and are nonempty. Every solution is an acyclic agreement forest for the original pair. With a candidate pool of $p$ taxa and up to $g$ singleton globals, the runtime is $O((\sum_{j=0}^{g}\binom pj)n^2)$, using $O(n^2)$ working space. For at most one arbitrary matched edge it is $O(n^3)$, independent of $k$ and $\ell$.
+\end{theorem}
+\begin{proof}
+For a quotient pair with $s$ labels, give every marker weight $s+1$ and each ordinary leaf weight one. Compute a maximum-weight rooted agreement subtree. At a pair of vertices the best score either skips a child split by using one of its two child subtrees, or uses both sides of both splits, summing scores in one of the two child matchings. Two leaves score their common weight if equal, zero otherwise. These cases exhaust the possible roots of a common restriction and prove the recurrence by induction. Trace back retained leaves. A single lost marker outweighs all ordinary leaves, so an optimum retaining them all exists exactly when the optimum score retains their full number. The minimum number of ordinary deletions is then the number missing from this optimum. Test this against $\ell$. For $s\ge1$ a feasible optimum is nonempty by positivity. This uses the classical subtree dynamic program \cite{sw}, with protected weights and traceback. A second implementation branches on each unprotected leaf in any conflicting triple. Every legal local deletion set must hit the triple, so depth $\ell$ is sufficient. Our code chooses this search for $\ell\le2$.
+
+Each ordinary leaf belongs to one quotient. Its pendant edge can also be cut directly in both original trees. Graft the nonempty backbones at their retained markers from the smallest common clades upward. This gives identical restricted trees and one singleton for each removed taxon. The choices are independent and their minimum costs add. The only possible nonsingleton components are the outside and, for a matched internal edge, the inside. No vertex inside the detached common clade is an ancestor of an outside taxon. Singleton components have no outgoing inheritance arcs. Therefore the forest is acyclic. Summing the squared quotient sizes costs $O(n^2)$ per trial. There are at most $2n-2$ matched edges. The same reasoning for singleton global choices gives the stated binomial factor; for variable $g$ that enumeration has an exponent depending on $g$ when $p=n$.
+\end{proof}
+
+\section{All single-edge capacities}
+Let $h$ count nontrivial common clades, including the root if nonsingleton. First consider a pair of trees on a set of labels and deleting a single label $x$. Count
+\begin{itemize}
+\item $a_x$, the common cherries containing $x$,
+\item $b_x$, pairs of common clades $A,A\cup\{x\}$ with $x\notin A$ and $|A|\ge2$,
+\item $e_x$, pairs $A,A\cup\{x\}$ in opposite trees with $|A|\ge2$, $x\notin A$, and neither clade shared, counting both directions.
+\end{itemize}
+\begin{theorem}\label{th:sense}
+The new count is $h_x=h-a_x-b_x+e_x$. All $h_x$ can be found together in $O(n)$ lowest-common-ancestor queries and $O(n)$ further word operations on integer taxon IDs. Moreover, for every matched edge with clade $C$ and immediate common parent $P$, the total number $h(C)$ of nontrivial common clades in the two resulting component pairs is
+\[
+ h(C)=h-1+h_{P,C},
+\]
+where $h_{P,C}$ counts common clades of size at least two after deleting the child label for $C$ in the quotient for $P$. All $h(C)$ together satisfy the same query bound.
+\end{theorem}
+\begin{proof}
+Common clades survive deletion except for cherries that become singletons. Two surviving common clades have the same image exactly for the pairs counted by $b_x$. Each image has at most two preimages. A shared image without any common preimage must arise as $A$ in one tree and $A\cup\{x\}$ in the other, and its orientation is unique. This gives $e_x$.
+
+For each clade $A$ of the first tree compute the least clade $B$ of the other containing it, by merging the images of its children using LCA. The clade is common exactly when the sizes agree. For a noncommon $A$, a superset differing by one taxon must be $B$. When $|B|=|A|+1$ the missing ID is the bitwise XOR of the two descendant-ID XORs. The size and inclusion checks make this determination exact. Count such pairs with both clades unshared in both directions. A common pair contributing to $b_x$ is parent and child already in the full tree since their cardinalities are consecutive. Common cherries are recognized directly.
+
+Now cut matched $C$. Every common child of $P$ other than $C$ is retained with its complete internal hierarchy. At least one child remains, so above $P$ its reduced taxon set still functions as a single group. A clade intersecting this group and its exterior must contain the entire group in both trees. Its commonness is thus unchanged at those ancestors upon substituting the reduced set for $P$. Inside the detached $C$, common internal nodes also persist. Within $P$ all surviving child groups are still common. Any new common grouping of two or more of them is precisely a clade of the restricted quotient. The original quotient had only its root as a nontrivial common clade by maximality of its children. Replacing this one contribution proves the formula, including the case that only one child remains. Each proper common clade occurs as a child in exactly one quotient, proving the total bound. The program uses $O(n\log n)$ preprocessing/time with binary lifting and integer IDs of word size.
+\end{proof}
+
+\section{A packing certificate without listing triples}
+For a triple $Q$ with distinct resolutions in the two trees, let $H_T(Q)$ be its minimal connected subtree in $T$. Wu's Lemma~2.2 and the preceding type-one constraints \cite{wu} imply every agreement forest cuts an edge of $H_T(Q)$. Packing--piercing duality for an explicitly listed family of subtrees is classical \cite{alon}. The following construction works with the family given implicitly by the input trees.
+\begin{theorem}\label{th:pack}
+A single postorder of $T$ with $O(n)$ LCA queries in $U$ returns a largest collection of conflicting triple hulls vertex-disjoint in $T$, and a vertex hitting set of equal size. This is also a largest edge-disjoint collection. Its size, or the larger size from reversing the input order, lower-bounds unrestricted MAF and MAAF cut counts.
+\end{theorem}
+\begin{proof}
+After selecting a node, pass no leaves from its subtree upward. At each other processed node retain a summary of its live leaves: their LCA in $U$ and two representatives attaining that LCA (repeat a singleton). The restrictions of $T,U$ to the live set agree. For one empty child pass through the other summary. For two nonempty children compare their two LCAs in $U$. If incomparable, the two live sets occupy disjoint branches of their joint LCA, so the restrictions agree after joining. Take one representative from each child. If comparable, pick the two representatives of the ancestor LCA and one from the other child, treating equal LCAs in either order. The ancestor-side representatives are distinct since the two child sets are disjoint. In $T$ the pair is the cherry of the triple. In $U$ its LCA is at or above the third leaf, so the triple differs. Select the current node, save this triple, and pass the empty summary upward.
+
+The recorded hulls avoid previously blocked subtrees and hence are disjoint. Every conflicting hull contains a selected vertex: otherwise at the highest vertex of that hull its three leaves remain live (a blocker on such a path lies in the hull), and agreement there would contradict the conflict. The selected vertices therefore hit all hulls. Their number equals that of the packing, proving optimality of both. Two triple hulls meeting at an internal vertex each use at least two incident edges there, and a binary tree has degree at most three. At a leaf both use its pendant edge. Thus edge-disjoint hulls are also vertex-disjoint. Wu's cut condition gives the claimed lower bound, which remains valid with the acyclicity constraint.
+\end{proof}
+
+Let $L$ be the resulting lower bound. Without any global cuts there are at most $h\ell$ local cuts. For matched global $C$ there are at most $1+h(C)\ell$ total cuts. Thus each candidate with capacity below $L$ is infeasible \emph{even with arbitrary internal local edges}. Edges of every reduced component occur in a quotient, including the pendant marker edge at a contracted child. A singleton component has zero cuttable edges. Any original cuts rendered redundant by prior suppression can be dropped without changing the forest or increasing a local count. The solver tests these inequalities first, tries remaining candidates in descending capacity order, and may stop at a witness of size $L$. Such a witness certifies both unrestricted optima.
+
+\section{An unbounded optimal family and experiments}
+\begin{theorem}\label{th:comb}
+For every $m\ge1$ there are two rooted binary trees on $3m+3$ leaves with no common proper nonsingleton clade and a $(1,1,m+1)$-clustering attaining both unrestricted minimum cut counts.
+\end{theorem}
+\begin{proof}
+Appending a leaf $z$ means replacing a rooted tree $t$ by $(t,z)$. Start $T$ at $((w,x),u)$ and $U$ at $(w,u)$. For $j=1,\ldots,m$, append fresh $a_j,b_j,c_j$ to $T$ in that order and to $U$ in order $b_j,c_j,a_j$. Finally append $x$ to $U$. Every proper nontrivial clade in $T$ includes $x$; none in $U$ does. Isolating $x$ makes $\{w,u\}$ and each complete block prefix common. Their intermediate prefixes differ because the two three-letter orders have different prefix sets of lengths one and two. In each block quotient, keeping the previous prefix marker and deleting $a_j$ restores agreement. The upper bound is $m+1$. In $T$, the hull of $\{w,x,u\}$ and the hulls of the $m$ disjoint triples $\{a_j,b_j,c_j\}$ are vertex-disjoint. A block hull starts at its first append node and omits the earlier backbone. Each triple conflicts, proving the matching lower bound. Without a global cut there is only one piece and a local budget one cannot suffice.
+\end{proof}
+
+The accompanying Python program used all two-tree instances of the PACE 2026 tiny and public exact archives \cite{pace}. With at most one matched edge and $\ell=2$, it found three upper bounds on the seven tiny instances, none equal to its lower bound. It found no protected-marker pendant solution on the 27 public exact instances. The capacity test alone excluded all candidates on one tiny and 20 exact instances, so even arbitrary local cuts cannot work there with this global restriction. The 34 total inputs range from four to 2,096 taxa. On a single x86-64 Linux run with CPython 3.14.10, the 27 exact searches used 3.12 seconds in total excluding parsing, and six constructed tests up to $m=2048$ all returned matching unrestricted bounds after testing two choices. Per-instance times are in \texttt{checks/benchmark.csv}. Independent exhaustive cut and clade computations checked all 11,261 ordered pairs on up to five taxa; additional direct packing comparisons covered 385 pairs on six through twelve taxa.
+
+Li and Zeh's experiments \cite{li} evaluate classical cluster partitioning. Shi et al.'s recent preprint \cite{shi} combines temporary markers with an algorithm parameterized by the total cut budget. Neither supplies these simultaneous capacities for a global edge. Our implementation addresses the specified matched choices. In particular, arbitrary unmatched global edges, complete search with internal local cuts, and general practical dependence only on $g,\ell$ remain unresolved.
+
+\begin{thebibliography}{9}
+\bibitem{zeh} N. Zeh. Global-Local Clustering. In M. Bordewich et al., \emph{Algorithms and Complexity in Phylogenetics}, Dagstuhl Reports 9(10), 145--146 (2020). \url{https://doi.org/10.4230/DagRep.9.10.134}.
+\bibitem{li} Z. Li and N. Zeh. Computing Maximum Agreement Forests without Cluster Partitioning is Folly. ESA 2017, 56:1--56:14, esp. Sections 2 and 4. \url{https://doi.org/10.4230/LIPIcs.ESA.2017.56}.
+\bibitem{sw} M. Steel and T. Warnow. Kaikoura tree theorems: computing the maximum agreement subtree. Inf. Process. Lett. 48, 77--82 (1993), esp. pp.~79--81. \url{https://doi.org/10.1016/0020-0190(93)90181-8}.
+\bibitem{wu} Y. Wu. A practical method for exact computation of subtree prune and regraft distance. Bioinformatics 25, 190--196 (2009), Lemmas 2.1--2.2. \url{https://doi.org/10.1093/bioinformatics/btn606}.
+\bibitem{alon} N. Alon. Covering a hypergraph of subgraphs, introduction. \url{https://www.cs.tau.ac.il/~nogaa/PDFS/psubgraphs2.pdf}.
+\bibitem{shi} F. Shi et al. Balanced Divide and Conquer for Rooted Maximum Agreement Forests (2026), Theorem 1. \url{https://arxiv.org/abs/2611.27160}.
+\bibitem{pace} PACE 2026 organizing committee. Maximum Agreement Forest, instance archives and format. \url{https://pacechallenge.org/2026/}.
+\end{thebibliography}
+\end{document}
