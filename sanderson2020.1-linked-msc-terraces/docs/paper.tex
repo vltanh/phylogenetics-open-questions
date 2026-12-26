@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+pdftitle={Linked coalescent terraces via path-incidence cones},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pos}{\R_{>0}}
+\newcommand{\nn}{\R_{\geq0}}
+\newcommand{\cone}{\operatorname{cone}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\mrca}{\operatorname{MRCA}}
+\title{Linked coalescent terraces via path-incidence cones}
+\author{The-Anh Vu-Le\\\small Research draft for maintainer review}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Missing taxa can make different species trees observationally equivalent, but sharing branch lengths across loci imposes constraints absent from topology-only terrace arguments. We characterize these constraints exactly for rooted gene-topology observations under the multispecies coalescent. A rooted-triple path-incidence matrix maps positive shared internal lengths to the observed triple lengths. Two candidate trees have the same attainable positive probability family if and only if their displayed observed triples agree and their incidence matrices generate the same nonnegative column cone. Equivalently, two nonnegative matrix factorizations provide a finite, exactly checkable certificate; an explicit formula transports strictly positive parameters, including invisible edges. The criterion extends to full rooted gene-topology laws on arbitrary covered taxon sets through standard MSC sampling consistency and restricted-metric identifiability. For a common anchor-pair cover, we obtain a complete ordered-block classification: two positive families coincide or are disjoint. A four-taxon finite-data example separates shared-length likelihoods despite identical restricted topologies. The contribution refines prior species-tree terrace work; it does not claim the first existential extension of terraces to model-based methods. An uncompiled Lean proof draft and reproducible exact certificate checker accompany the paper.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+
+Sanderson, McMahon, and Steel asked whether terraces extend to certain model-based species-tree methods \cite{sanderson2020}. Habib et al. subsequently characterized additive species-tree terraces and explicitly included the MP-EST pseudo-likelihood score among examples of additive criteria \cite{habib2024}. The distinction between edge-unlinked and edge-linked partition likelihoods is also established in sequence-based phylogenetics \cite{chernomor2016}. Thus the general idea of a model-based extension is already discussed in the literature.
+
+Our new target is more specific: \emph{exact equality of attainable MSC observation-law families when one positive species-tree length vector is shared across all loci}. Maximizing a sum over shared parameters need not give a sum of independently optimized topology scores. Equal restricted topologies therefore do not by themselves settle this target. We supply an exact cone criterion, a constructive certificate, a complete anchor-cover classification, and a finite-data separation example. We mark the catalog question \texttt{sanderson2020.1} \textbf{Partial}: this is a complete result for the stated linked-parameter setting, with prior work credited and other observation models left open.
+
+The core model has one sampled lineage per observed species, rooted gene-tree topologies, independent loci, no gene flow, and positive internal species-tree lengths in coalescent units. Every observed triple is resolved on each candidate tree. Internal coalescent lengths are free positive parameters shared across loci; population sizes and calendar dates are not separately estimated. This parameterization is standard for MSC gene-topology laws \cite{allman2011}. A product over triples is a true likelihood for independent three-taxon loci, and a composite likelihood when several triples come from the same locus. The same algebraic family criterion applies in either use, without asserting independence in the latter.
+
+\section{From an actual tree to a binary incidence matrix}
+
+Represent a finite rooted tree by its laminar hierarchy of descendant-leaf clades, including all singletons and the full leaf set. An internal edge corresponds to a nonroot clade of size at least two. For an observed rooted triple $xy\mid z$, let $u=\mrca(x,y)$ and $v=\mrca(x,y,z)$. The edge entering a clade $C$ lies on the internal path of the restricted triple precisely when $u\subseteq C\subsetneq v$.
+
+\begin{lemma}[Tree-to-incidence bridge]\label{lem:tree}
+For every clade $C$ corresponding to an internal edge,
+\[
+ u\subseteq C\subsetneq v
+ \quad\Longleftrightarrow\quad x,y\in C,\ z\notin C.
+\]
+Consequently, if $A_{ie}$ is one when edge-clade $e$ contains the displayed sister pair of observation $i$ and excludes its third taxon, and zero otherwise, the actual restricted internal lengths are $t=A\ell$.
+\end{lemma}
+\begin{proof}
+A nonempty set of leaves has a unique minimal containing clade: choose a containing clade of minimum cardinality, and use laminarity to compare it with any other containing clade. If $C$ contains $x,y$ and excludes $z$, minimality gives $u\subseteq C$. Laminarity compares $C$ with $v$ because both contain $x$; the alternative $v\subseteq C$ is impossible because $z\in v$. The inclusion $C\subseteq v$ is strict for the same reason. Conversely, $u\subseteq C$ places $x,y$ in $C$. If also $z\in C$, minimality of $v$ would imply $v\subseteq C$, contradicting strict inclusion. Summing the actual edge lengths over this path proves the matrix formula. A separating clade contains two distinct leaves and excludes a third, hence is a genuine internal edge. Every resolved observed row therefore has a one.
+\end{proof}
+
+The MSC rooted-triple law for a positive internal length $t$ is the standard formula \cite{liu2010,allman2011}
+\begin{equation}\label{eq:msc}
+ p_\sigma(t)_k=
+ \begin{cases}1-\frac23e^{-t},&k=\sigma,\\[1mm]\frac13e^{-t},&k\ne\sigma,\end{cases}
+ \qquad k,\sigma\in\{0,1,2\}.
+\end{equation}
+Indeed, the sister lineages coalesce on the internal path with probability $1-e^{-t}$; after failure, the three first coalescing pairs are exchangeable. The source proves the equivalent history formula, positivity, normalization, and injectivity. For $t>0$, the displayed topology is the unique coordinate greater than $1/3$; its probability then determines $t$. This step identifies both the row label and its length, rather than replacing a gene-tree law by a quartet score.
+
+\section{Positive images and an exact certificate}
+
+For a binary $r\times m$ matrix $A$, define
+\[
+ P_A=\{Ax:x\in\pos^m\},\qquad
+ K_A=\{Ax:x\in\nn^m\}.
+\]
+Columns may be zero or repeated. Empty finite index sets are permitted in the algebraic theorem.
+
+\begin{theorem}[Positive-image cone criterion]\label{thm:cone}
+For binary matrices $A\in\{0,1\}^{r\times m}$ and $B\in\{0,1\}^{r\times n}$, the following are equivalent:
+\begin{enumerate}
+\item $P_A=P_B$;
+\item $K_A=K_B$;
+\item there are entrywise nonnegative matrices $C\in\nn^{n\times m}$ and $D\in\nn^{m\times n}$ with $A=BC$ and $B=AD$.
+\end{enumerate}
+Given such $C,D$ and $x>0$, set
+\begin{equation}\label{eq:transport}
+ r=D\mathbf1,\qquad
+ \epsilon=\frac{1}{1+\sum_j r_j/x_j},\qquad
+ y=C(x-\epsilon r)+\epsilon\mathbf1.
+\end{equation}
+Then $y>0$ and $By=Ax$.
+\end{theorem}
+\begin{proof}
+Equality of cones is equivalent to expressing every column of each matrix as a nonnegative combination of columns of the other. Choosing these column representations gives $C,D$; conversely the two factorizations give both cone inclusions.
+
+For the strictly positive direction, $r\geq0$ and $\epsilon>0$. For every $j$, $r_j/x_j<1+\sum_k r_k/x_k$, so $\epsilon r_j<x_j$. Thus $x-\epsilon r>0$ and $y>0$. The equalities $A=BC$, $B=AD$ give
+\[
+ By=BCx-\epsilon BC D\mathbf1+\epsilon B\mathbf1
+    =Ax-\epsilon AD\mathbf1+\epsilon B\mathbf1=Ax.
+\]
+This does not require each column to be visible. Reverse the roles of the matrices to obtain equality of positive images.
+
+It remains to extract cone membership from equality of positive images without silently discarding boundary points. More generally, assume $P_A\subseteq P_B$ and fix a column $A_j$. Put $x^{(q)}=e_j+(q+1)^{-1}\mathbf1$, for natural $q$. Then $x^{(q)}>0$, every coordinate is at most two, and $Ax^{(q)}\to A_j$. Choose $y^{(q)}>0$ with $By^{(q)}=Ax^{(q)}$. Replace coefficients of zero columns of $B$ by zero, leaving the observation unchanged. Each remaining column contains a one, so its coefficient is bounded by the sum of the observed coordinates. Hence all modified vectors lie in the compact box $[0,M]^n$, where $M=2\sum_{i,k}A_{ik}$. The linear image of this box is compact and closed, contains every $Ax^{(q)}$, and therefore contains their limit $A_j$. Thus $A_j\in K_B$. Apply this argument to every column and then in both directions. The same proof covers invisible columns and vacuous finite index sets.
+\end{proof}
+
+Let $\sigma$ collect the displayed labels and define the attainable probability family
+\[
+ \mathcal F(\sigma,A)=\{(p_{\sigma_i}(t_i))_{i=1}^r:t\in P_A\}.
+\]
+
+\begin{theorem}[Linked MSC law families]\label{thm:msc}
+Suppose every row of the binary matrices $A,B$ contains a one. Then
+\[
+ \mathcal F(\sigma,A)=\mathcal F(\tau,B)
+ \quad\Longleftrightarrow\quad
+ \sigma=\tau\ \text{and}\ K_A=K_B.
+\]
+Equivalently, the displayed labels agree and a certificate $A=BC$, $B=AD$, $C,D\geq0$ exists.
+\end{theorem}
+\begin{proof}
+Every attainable row length is positive, because it is a nonempty sum of positive edge lengths. Any one shared law therefore identifies its row labels by the unique coordinate above $1/3$. With labels fixed, equality of the probability vectors identifies each $t_i$ by \eqref{eq:msc}. Thus equality of law families is exactly equality of $P_A,P_B$. Apply Theorem~\ref{thm:cone}.
+\end{proof}
+
+\begin{corollary}[Likelihood terraces]\label{cor:likelihood}
+For every finite count table $N=(N_{ik})$, equal law families give equal sets of attained likelihood values
+\[
+ \left\{\prod_{i,k}p_{\sigma_i}((Ax)_i)_k^{N_{ik}}:x>0\right\}
+ =
+ \left\{\prod_{i,k}p_{\tau_i}((By)_i)_k^{N_{ik}}:y>0\right\}.
+\]
+In particular their profile suprema agree, and a supremum is attained in one model if and only if it is attained in the other.
+\end{corollary}
+\begin{proof}
+Apply the same likelihood function to equal probability sets. The value sets are nonempty and contained in $[0,1]$, since the row laws are probabilities. Equality of sets gives the assertions about suprema and attainment.
+\end{proof}
+
+This implication is deliberately one-way. Equal scores on one data set, or shared boundary suprema, do not establish equality of positive law families. Zero internal lengths also erase the unique coordinate above $1/3$; the topology-label part of Theorem~\ref{thm:msc} is specifically a positive resolved-row statement.
+
+\section{Full rooted gene-topology laws on covered subsets}
+
+The core is a true multilocus likelihood when each locus covers three species. A standard MSC transfer extends its criterion to arbitrary covered subsets $Y_1,\ldots,Y_s$, each of size at least three. Use one row for every rooted triple within every $Y_j$, retaining repetitions if desired. The following explicitly uses standard stochastic-model facts as background; it does not assume equality of the two candidate families.
+
+\begin{corollary}[Transfer through restricted metrics]\label{cor:full}
+Under MSC sampling consistency and the rooted-triple metric identification of \cite[Proposition 1]{allman2011}, two candidate positive binary species trees have equal attainable vectors of full per-locus rooted gene-topology laws if and only if their observed triple labels and the cones of their all-covered-triples incidence matrices agree.
+\end{corollary}
+\begin{proof}
+Sampling consistency maps each full locus law to its rooted-triple marginals, so equality of full families implies equality of the triple families. For the converse, equality of all triple topologies identifies each restricted rooted topology. For every internal edge of a restricted tree, choose two leaves from the two child subtrees below its lower endpoint and a third leaf from the other child subtree of its upper endpoint. The corresponding restricted triple has exactly that edge as its internal path. Its length is therefore recovered from the common triple-length vector. This constructs the entire restricted internal metric, including lengths obtained by contracting paths of the original tree. The rooted MSC gene-topology distribution is determined by that restricted metric; pendant lengths carry one lineage and do not affect it. Consequently the same metric vector has a common encoder into the vector of full locus laws. Equality of $P_A,P_B$ gives equality of their encoded images. The reverse direction was already supplied by the triple marginal map.
+\end{proof}
+
+The Lean transfer lemma states this argument at its exact interface: for a common encoder $E$ and a triple-marginal map $M$ satisfying $M(E(t))=(p_{\sigma_i}(t_i))_i$ on $P_A\cup P_B$, it proves $E(P_A)=E(P_B)$ if and only if $P_A=P_B$. The encoder above is constructed by the cited restricted-metric identification; a formal stochastic-process or full tree-distribution library is not part of this draft. The new cone and positive-parameter claims have no such assumptions.
+
+\section{A complete anchor-pair classification}
+
+Fix an anchor pair $a,b$ and observe all triples $\{a,b,x\}$ for outgroups $x$, with every candidate displaying $ab\mid x$. The actual clade $\{a,b\}$ is forced: its MRCA is contained in a clade excluding every other leaf, hence has no other descendants. All clades containing the anchors lie on one ancestor chain. Columns corresponding to other clades are zero, and the remaining incidence-column supports are nested.
+
+For a binary matrix $A$, let $R_i=\{e:A_{ie}=1\}$ be the support of row $i$. When column supports are nested, the sets $R_i$ are totally ordered by inclusion. Equal row supports form blocks, and inclusion orders those blocks. In the anchor-tree interpretation these are exactly the outgroup attachment groups encountered along the anchor ancestry, with no assumed normal form.
+
+\begin{theorem}[Ordered blocks and disjointness]\label{thm:anchor}
+Let $A,B$ be binary matrices with nested column supports and no zero rows. Then
+\[
+ P_A=P_B\quad\Longleftrightarrow\quad
+ \bigl(R_i^A\subseteq R_j^A\ \Longleftrightarrow\ R_i^B\subseteq R_j^B\bigr)
+ \quad\text{for every }i,j.
+\]
+If the row orders differ, $P_A\cap P_B=\varnothing$. For the anchor cover, these are exactly the linked MSC law-family classes of compatible actual trees.
+\end{theorem}
+\begin{proof}
+Two incomparable row supports would supply columns with opposite memberships on two rows, contradicting nested column supports. For any $x>0$, row inclusion gives $(Ax)_i\leq(Ax)_j$, and strict inclusion gives strict inequality: at least one additional column contributes a positive term. Total comparability therefore yields
+\begin{equation}\label{eq:order}
+ (Ax)_i\leq(Ax)_j\quad\Longleftrightarrow\quad R_i\subseteq R_j.
+\end{equation}
+Thus one common positive observation vector determines the entire row order in both models.
+
+For the converse, let $U_i=\{j:R_i\subseteq R_j\}$. Every nonempty column support is some $U_i$: choose within it a row with minimal support cardinality and use total comparability. Conversely every $U_i$ is a column support: choose, among columns containing $i$, one of minimum support cardinality. A row in that column must contain every column present in row $i$, or nestedness and minimality would be contradicted. Therefore the nonzero column generators are exactly the distinct indicators of the principal upper sets of the row order. Equal row orders give equal cones, hence equal positive images by Theorem~\ref{thm:cone}. Equation~\eqref{eq:order} shows that any shared positive point already forces equality; otherwise the images are disjoint. The hierarchy argument above and Lemma~\ref{lem:tree} apply this matrix theorem to actual anchor trees. Finally, the fixed rooted-triple probability map is injective, so the law-family statement follows.
+\end{proof}
+
+This is a classification of equality classes, not a claim that branch lengths inside an unobserved outgroup subtree are identifiable. For example,
+\[
+ ((a,b),((c,d),e))\quad\text{and}\quad((a,b),(c,(d,e)))
+\]
+are distinct trees with the same law family for the three anchor triples: the only nonzero incidence-column support is all three observations. Their different within-outgroup edges are invisible and may have arbitrary positive lengths.
+
+\section{A strict finite-data separation}
+
+On four taxa, the anchor cover $abc,abd$ has three compatible trees. The balanced tree $((a,b),(c,d))$ gives $t_c=t_d$; the caterpillar $(((a,b),c),d)$ gives $t_c<t_d$; the reverse caterpillar gives $t_c>t_d$. The three positive images are disjoint even though all restricted rooted topologies agree. In suitable edge orders the first two matrices are
+\[
+ A=\begin{pmatrix}1&0\\1&0\end{pmatrix},\qquad
+ B=\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+
+\begin{theorem}[Four observed genes suffice to separate scores]\label{thm:score}
+Use rooted-triple counts $(0,1,1)$ on $abc$ and $(2,0,0)$ on $abd$, with the displayed $ab$ topology listed first. The balanced model has likelihood at most $1/64$ for every positive length vector. The caterpillar with both internal lengths $\log2$ has likelihood $25/1296>1/64$. Hence their profile suprema differ.
+\end{theorem}
+\begin{proof}
+Write the balanced probabilities as $p=1-2q$ and $q=e^{-t}/3$. Its likelihood is $p^2q^2$. Since $p,q\geq0$ and $p+2q=1$,
+\[
+ 0\leq pq\leq\frac18,\qquad
+ \frac1{64}-(pq)^2
+ =\frac{(p-2q)^2}{8}\left(\frac18+pq\right)\geq0.
+\]
+For the caterpillar setting, $t_c=\log2$ and $t_d=2\log2$, so $q_c=1/6$, $p_d=5/6$, and the likelihood is $(1/6)^2(5/6)^2=25/1296$. The balanced supremum is bounded by $1/64$, while the caterpillar supremum is at least its displayed attained value. Multinomial coefficients, if retained, multiply both likelihoods by the same constant and do not change the comparison.
+\end{proof}
+
+The example identifies the limit of applying a topology-only additive argument after joint optimization. It does not challenge the valid additive-score theorem of \cite{habib2024} under that theorem's stated hypotheses.
+
+\section{Certificate algorithm, verification, and remaining work}
+
+The decision procedure is finite. Compute the actual incidence matrices and displayed labels. Reject different labels. For each column $a$ of $A$, solve $Bc=a$, $c\geq0$; then reverse roles. This uses $m+n$ rational linear-feasibility problems. A successful certificate is checked by exact matrix multiplication and nonnegativity; formula~\eqref{eq:transport} supplies positive parameter witnesses.
+
+The reference implementation \texttt{checks/certificate.py} uses exact rational Gaussian elimination and enumerates independent column supports. Completeness of this small-instance search is the standard conic independent-support reduction: subtract a scaled linear dependence from a nonnegative representation until a coefficient vanishes; repeat until the active columns are independent. Rational input then has rational coefficients. This enumeration is exponential in the number of columns; production implementations can use linear programming while retaining exact certificate verification. The code is a reference implementation, not extracted Lean code or a new polynomial-time LP solver.
+
+The independent checker enumerates all rooted binary trees on three through six taxa. The respective tree counts are 3, 15, 105, and 945. It compares incidence rows with independently computed root-address/LCA paths in \textbf{20,013} cases. It examines all \textbf{15} nonempty four-taxon covers and \textbf{1,800} unordered tree pairs including diagonals, then \textbf{5,691} compatible anchor-tree pairs. The anchor covers with two, three, and four outgroups have respectively $3,13,75$ distinct ordered-block classes. Across the two pair screens, \textbf{600} successful cone certificates are checked with exact positive transports. Further checks cover the five-taxon nontrivial terrace, the finite-data rational identity and score, duplicate/invisible columns, and five rejected invalid inputs. These are reproducible finite checks, not replacements for the general proofs.
+
+\paragraph{Formal correspondence.}
+The complete source draft contains \textbf{71} theorem targets. Every new numbered result has a corresponding proof script, with the explicit background interface for Corollary~\ref{cor:full} stated above. The independent Challenge and Solution import only Mathlib and contain literally synchronized definitions and theorem headers. Solution and library sources contain no proof admissions or new axioms. The audit command enforces the permitted set \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. This draft was source-reviewed, but \textbf{not compiled}: no Lean kernel, audit runtime, Comparator, NanoDa, or Palomar acceptance is claimed.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}}
+\toprule
+Paper result & Principal Lean declarations\\
+\midrule
+Lemma~\ref{lem:tree} & \texttt{exists\_mrca}, \texttt{separates\_iff\_path}, \texttt{tree\_path\_incidence}\\
+Theorem~\ref{thm:cone} & \texttt{positive\_transport}, \texttt{positive\_inclusion\_columns}, \texttt{positive\_images\_iff\_certificate}\\
+Theorem~\ref{thm:msc} & \texttt{msc\_law\_injective}, \texttt{probability\_families\_iff\_certificate}\\
+Corollary~\ref{cor:likelihood} & \texttt{likelihood\_values\_equal}, \texttt{profiles\_equal}, \texttt{likelihood\_attainment\_equal}\\
+Corollary~\ref{cor:full} & \texttt{richer\_law\_families\_iff}, with the stated common encoder and marginal interface\\
+Theorem~\ref{thm:anchor} & \texttt{nested\_images\_iff\_order}, \texttt{nested\_images\_equal\_or\_disjoint}, \texttt{anchor\_incidence\_nested}, \texttt{anchor\_families\_iff\_order}\\
+Theorem~\ref{thm:score} & \texttt{balanced\_fixture\_bound}, \texttt{ordered\_fixture\_likelihood}, \texttt{four\_taxon\_profile\_separation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Remaining work.}
+We do not characterize terraces for unrooted gene observations, sequence/site-pattern likelihoods, uncertain gene trees, locus-specific population scalings, or Bayesian integrated likelihoods. Nor do we prove a converse from equality of all finite-data profile suprema to equality of positive families. Zero-length boundary equivalence and empirical terrace-search performance remain separate questions. These limits and the prior-work boundary justify the overall Partial status; the displayed linked-family and anchor-classification theorems themselves are complete within their stated hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{sanderson2020}
+M. J. Sanderson, M. M. McMahon, and M. Steel.
+Terraces in Gene Tree Reconciliation-Based Species Tree Inference.
+bioRxiv (2020). \href{https://doi.org/10.1101/2020.04.17.047092}{doi:10.1101/2020.04.17.047092}.
+Discussion, p.~17.
+
+\bibitem{habib2024}
+M. Habib, K. Roy, S. Hasan, A. H. Rahman, and M. S. Bayzid.
+Terraces in species tree inference from gene trees.
+\emph{BMC Ecology and Evolution} 24, 135 (2024).
+\href{https://doi.org/10.1186/s12862-024-02309-z}{doi:10.1186/s12862-024-02309-z}.
+
+\bibitem{chernomor2016}
+O. Chernomor, A. von Haeseler, and B. Q. Minh.
+Terrace Aware Data Structure for Phylogenomic Inference from Supermatrices.
+\emph{Systematic Biology} 65, 997--1008 (2016).
+\href{https://doi.org/10.1093/sysbio/syw037}{doi:10.1093/sysbio/syw037}.
+
+\bibitem{liu2010}
+L. Liu, L. Yu, and S. V. Edwards.
+A maximum pseudo-likelihood approach for estimating species trees under the coalescent model.
+\emph{BMC Evolutionary Biology} 10, 302 (2010).
+\href{https://doi.org/10.1186/1471-2148-10-302}{doi:10.1186/1471-2148-10-302}.
+
+\bibitem{allman2011}
+E. S. Allman, J. H. Degnan, and J. A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent.
+\emph{Journal of Mathematical Biology} 62, 833--862 (2011).
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\end{thebibliography}
+\end{document}
