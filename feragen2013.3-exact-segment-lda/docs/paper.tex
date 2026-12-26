@@ -1,0 +1,244 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\clamp}{\operatorname{clip}}
+\newcommand{\hull}{\operatorname{hull}}
+\title{Exact PCA and discriminant segments in polyhedral tree spaces:\\ global algorithms, nonattainment, and rational special cases}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex (GPT-6 Astra Pro)}
+\emergencystretch=2em
+\date{29 November 2026\quad---\quad Status: Partial}
+\begin{document}
+\maketitle
+\begin{abstract}
+Feragen et al. ask for exact algorithms for segment PCA and LDA in anatomical tree-space. We give a finite polynomial-formula reduction for every explicitly listed finite polyhedral CAT(0) space, including their vector-attribute model. Classical real quantifier elimination returns global PCA minimizers and distinguishes empty, unbounded, attained finite and unattained finite LDA score sets. Endpoints are unrestricted. The reduction has three quantifier blocks and degree at most three for rational inputs, yielding a singly exponential bound in the explicit input description, with no practical global runtime claim. We also construct rational data in the full four-taxon BHV space with pendant coordinates whose LDA supremum is finite, positive and unattained. For real trees, a faster exact rational algorithm uses three-variable convex quadratic programs and a sharp class-hull overlap bound. The original algorithm-existence objectives are addressed under algebraic input; practical scaling and the broader choice of statistical definitions remain open. Lean supplies source-reviewed uncompiled drafts for the algebraic, formula-semantic and certificate claims. Geometric and classical elimination dependencies are stated explicitly; no kernel verification is claimed.
+\end{abstract}
+
+\section{Question, objective, and exact scope}
+Feragen et al.~\cite{feragen} use a CAT(0) generalization of BHV tree-space with vector-valued edge attributes; their application uses $15$ coordinates per edge. This is a space whose \emph{points} are anatomical trees, and generally is not a real tree. Their equation (5) maximizes
+\[
+ J(\Gamma)=\frac{(\bar x_\Gamma-\bar y_\Gamma)^2}
+ {\sum_{i=1}^m(x_{i,\Gamma}-\bar x_\Gamma)^2+
+  \sum_{j=1}^n(y_{j,\Gamma}-\bar y_\Gamma)^2},                 \tag{1}
+\]
+where the scalar coordinates parameterize metric projections onto $\Gamma$ by arc length. We keep this unnormalized scatter convention. Write the numerator as $N$ and the denominator as $D$. The original real-valued objective is defined only for $D>0$. We report $D=0<N$ as a \emph{perfect-separation certificate}, not as a value of real division by zero. The case $D=N=0$ carries no discriminant information. The source already discusses maximal data piling; we do not claim this degeneracy is new~\cite{ahn}.
+
+We first remove the carrier restriction entirely by reducing the full source problem to exact real algebraic computation. A counterexample then shows why the LDA output must distinguish a supremum from a maximizing segment. The later rational quadratic-program algorithm is a substantially cheaper special case for real trees; it also refines any prescribed geodesic when rational projection coordinates are supplied. The catalogue question additionally asks how these statistics should ideally be defined. We retain \emph{Partial} status for that broader modelling request and practical implementation, while stating precisely the global algorithmic result.
+
+\input{docs/global_theory.tex}
+
+\section{A tractable exact algorithm on real trees}
+
+\begin{theorem}[Exact metric-tree optimization]\label{thm:main}
+Let two nonempty finite labelled samples, of total size $M=m+n$, lie in a real tree, and suppose their pairwise distances are rational. There is a finite exact algorithm which returns one of the following:
+\begin{enumerate}[nosep]
+\item the strict domain $D>0$ is empty;
+\item the strict Fisher score is unbounded above, together with a perfect-separation segment;
+\item the strict Fisher score has a finite rational maximum, together with a maximizing segment whose endpoint coordinates along an observed-point carrier are rational.
+\end{enumerate}
+The algorithm uses $O(M^4)$ convex quadratic programs in three variables with at most six inequalities and one equality. With prefix moments, the supplied implementation uses $O(M^4\log M)$ scalar operations outside these constant-size programs. Exact rational active-set solving also has polynomial bit complexity, since its systems have bounded dimension. The corresponding carrier algorithm uses $O(M^2)$ programs per prescribed carrier, after its projection coordinates are supplied as rational numbers. Exact projection in the original higher-dimensional source space is a separate obligation.
+\end{theorem}
+
+The following sections prove this specialized reduction and supply a complete finite active-set procedure. The implementation is reference code; its refinement to the Lean definitions is not a formal claim.
+
+\section{From continuous endpoints to rational quadratic programs}
+Fix one carrier, with projected coordinates $t_1,\ldots,t_M$. For a subsegment $[a,b]$, $a\le b$, put
+\[
+ \clamp_{[a,b]}(t)=\min\{\max\{t,a\},b\}.
+\]
+
+\begin{lemma}[Projection and clipping]\label{lem:clip}
+In a CAT(0) space, projection onto a subsegment of a carrier is the clamp of projection onto the carrier. If the projected data are not all equal, every informative subsegment has a score-preserving representative with endpoints in $[\min_i t_i,\max_i t_i]$.
+\end{lemma}
+\begin{proof}
+Squared distance to a point along the carrier is strictly convex. If its minimizer on the carrier is $t$, its minimizer on any subinterval is the point of that interval closest to $t$ in the order on the line. Endpoints outside the coordinate range can be moved to the range without changing any clipped coordinate; if the subsegment lies entirely beyond the range, all coordinates are equal and it is uninformative.
+\end{proof}
+
+Let $s_0<\cdots<s_{r-1}$ be the distinct projected coordinates. Enumerate
+\[
+ a\in[s_i,s_{i+1}],\qquad b\in[s_j,s_{j+1}],\qquad a\le b,
+ \qquad 0\le i\le j<r-1.                                 \tag{2}
+\]
+These closed cells cover all ordered endpoints, including boundaries. A datum in a cell is left-clipped, unchanged, or right-clipped, so it is respectively the linear form with row $(1,0,0)$, $(0,0,t)$, or $(0,1,0)$, evaluated at $\theta=(a,b,1)$. A boundary datum may have two descriptions; they agree there. Let $\ell$ be the difference of the two class mean rows, and let $R$ contain the class-centered rows. Then
+\[
+ N=(\ell^T\theta)^2,\qquad D=\|R\theta\|^2=\theta^TQ\theta,
+ \qquad Q=R^TR\succeq0.                                \tag{3}
+\]
+In particular the quadratic is built from the actual labelled sample, not an arbitrary fitted surrogate.
+
+\begin{proposition}[Normalized cell reduction]\label{prop:qp}
+For a cell with bounds $a_l,a_h,b_l,b_h$, let $K$ be the cone
+\[
+ z\ge0,\quad a_lz\le u\le a_hz,\quad b_lz\le v\le b_hz,
+ \quad u\le v.                                           \tag{4}
+\]
+For each $\sigma\in\{-1,1\}$, minimize $w^TQw$ over
+\[
+ w=(u,v,z)\in K,\qquad \ell^Tw=\sigma.                    \tag{5}
+\]
+Every feasible $w$ has $z>0$. Every endpoint pair with nonzero contrast maps to one of (5), preserving the reciprocal score. Conversely a feasible normalized point recovers endpoints $a=u/z$, $b=v/z$ in the cell, with nonzero contrast and $a<b$. A positive minimum $q$ yields maximum score $1/q$ on its sign region. A zero minimum yields a perfect-separation certificate.
+\end{proposition}
+\begin{proof}
+If $z=0$, boundedness of all four cell bounds forces $u=v=0$, contradicting normalization. For $\theta=(a,b,1)$ with contrast $c\ne0$, use $w=\theta/|c|$ and $\sigma=c/|c|$. Equations (3) give $w^TQw=D/c^2$. Conversely divide by $z$. A degenerate interval would give identical projected observations and hence zero contrast, so $a<b$. A positive scaling multiplies both numerator and scatter by its square.
+\end{proof}
+
+The cone slice in (5) is a closed polyhedron, although generally unbounded. The classical Frank--Wolfe attainment theorem applies to its nonnegative quadratic objective~\cite{fw,noll}. Thus every nonempty slice has a minimum. This is why shrinking-segment limits cannot create an unattained finite supremum in this finite scalar problem. Compactness of the endpoint cell by itself would not suffice: its diagonal has $N=D=0$.
+
+\begin{proposition}[Exact optimality certificate]\label{prop:cert}
+Write $K=\{w:Gw\ge0\}$. A feasible $w_*$ with $\ell^Tw_*=\sigma$, and multipliers satisfying
+\[
+ \mu\ge0,\qquad \mu_k(Gw_*)_k=0,\qquad
+ 2Qw_*=G^T\mu+\nu\ell,                                  \tag{6}
+\]
+is a global minimizer of (5). These conditions are finite rational equalities and inequalities. For rational input, whenever (5) is feasible, it has a rational certificate of this form.
+\end{proposition}
+\begin{proof}
+For another feasible $w=w_*+h$,
+\[
+ w^TQw-w_*^TQw_*=h^TQh+2w_*^TQh.
+\]
+The first term is nonnegative. By (6), the second is
+$\mu^TGw-\mu^TGw_*+\nu\ell^T(w-w_*)=\mu^TGw\ge0$.
+For existence, the normal-cone optimality condition for a polyhedron supplies (6) at an attained convex-quadratic minimum, without a strict-feasibility assumption. Fix its active set. Stationarity, active equalities, feasibility and multiplier signs form a nonempty rational polyhedron in $(w,\mu,\nu)$, which has a rational point. Every such point is optimal by the argument just given. These are standard facts of exact convex quadratic programming; implementations already exist~\cite{cgal}.
+\end{proof}
+
+For completeness the supplied solver enumerates \emph{all} subsets of the six inequalities, including degenerate sets. For each it solves stationarity, normalization and active equalities by rational Gaussian elimination. Remaining free parameters must satisfy linear inequalities; exact Fourier--Motzkin elimination either returns a rational witness or rejects the set. It never assumes an invertible KKT matrix. All $2^6$ active sets and all linear systems have bounded size. An empty sign slice has no successful active set; every nonempty slice has one by attainment and (6). A returned certificate is checked independently from the solving routine. Infeasibility certificates are not currently exported.
+
+For moment assembly, the class row sum is $(L,R,T)$ and its uncentered second moment is $\operatorname{diag}(L,R,U)$, where $L,R$ are clipped counts and $T,U$ are the first and second sums of the middle coordinates. The class contribution is
+\[
+ Q_C=\operatorname{diag}(L,R,U)-\frac1{|C|}(L,R,T)^T(L,R,T).
+\]
+Sorted prefix sums supply these values; binary searches locate their endpoints. This proves the operation count in Theorem~\ref{thm:main}. Integer growth is polynomial because each cell contains only a fixed number of rational arithmetic and elimination operations on coefficients with polynomial bit length. The implementation has no performance claim on large applications.
+
+\section{Why the algorithm is global on a real tree}
+Let $H$ be the finite subtree spanned by the observations. Every informative segment can be truncated to its intersection with $H$ without changing its projected observations. If it does not meet $H$, its projection is constant on $H$. Every nondegenerate segment in $H$ extends to a path between two leaves of $H$, and each such leaf is an observed point. Consequently all informative segments are covered by the $\binom M2$ observed-point carriers. Duplicate carriers may be discarded, but this is not necessary for completeness.
+
+In a real tree, the projection of $x$ onto $[u,v]$ is the branch point of the tripod on $u,v,x$. Its coordinate from $u$ is exactly
+\[
+ t_x=\frac{d(u,x)+d(u,v)-d(v,x)}2.                         \tag{7}
+\]
+Indeed, if the branch point has coordinate $t$ and $x$ has height $h$ above it, then $d(u,x)=t+h$ and $d(v,x)=d(u,v)-t+h$. Thus rational pairwise distances give rational coordinates without numerical projection. These elementary real-tree facts complete the geometric part of Theorem~\ref{thm:main}. In a higher-dimensional source space, (7) must \emph{not} be substituted for actual metric projection.
+
+For each carrier the finite cell/sign procedure either finds a positive-contrast optimum or proves that every contrast is zero. In the latter case any positive-scatter carrier has score zero and is optimal. The positive-scatter domain is nonempty exactly when at least one class has two distinct support points: their joining path witnesses positive scatter. This also specifies the fallback output when the best score is zero.
+
+\section{Degeneracy and a sharp finite bound}
+The following classification is specific to real trees. Let $H_A,H_B$ be the compact hulls of the class supports. Their disjointness is equivalent to the existence of a segment projecting the two classes to different single points. If they are disjoint, their unique bridge provides that segment. Conversely, projection onto a real-tree segment maps a subtree to the interval spanned by the projected observations. Intersecting hulls must therefore have intersecting projected intervals, precluding distinct singleton projections.
+
+If $H_A,H_B$ are disjoint and at least one class has two support points, the strict score is unbounded: extend the corresponding bridge endpoint a distance $\epsilon$ into a direction containing a class observation. Because that endpoint lies in its class hull, some class observation remains behind while another is ahead. For sufficiently small $\epsilon$, the projected scatter is a positive constant times $\epsilon^2$, whereas the mean contrast tends to the positive bridge length. If both classes have singleton support, every projected within-class scatter is zero and the strict domain is empty, even when the two singleton supports differ.
+
+\begin{lemma}[Sharp residual inequality]\label{lem:residual}
+For $m$ real observations of mean $\bar x$ and unnormalized scatter $S_x$, each observation satisfies
+\[
+ (x_i-\bar x)^2\le\frac{m-1}{m}S_x.                       \tag{8}
+\]
+The formula includes $m=1$.
+\end{lemma}
+\begin{proof}
+The other centered residuals sum to $-(x_i-\bar x)$. Cauchy--Schwarz on those $m-1$ residuals gives
+$(x_i-\bar x)^2\le(m-1)(S_x-(x_i-\bar x)^2)$, which rearranges to (8). For $m=1$, both sides vanish.
+\end{proof}
+
+\begin{theorem}[Sharp overlap bound]\label{thm:bound}
+For two nonempty real samples with overlapping coordinate intervals and positive total scatter,
+\[
+ J\le\frac{m-1}{m}+\frac{n-1}{n}=2-\frac1m-\frac1n<2.      \tag{9}
+\]
+The bound is attained for every $m,n\ge1$ with $m+n>2$. Therefore, if $H_A\cap H_B\ne\varnothing$ in a real tree, every strict segment score satisfies (9), and Theorem~\ref{thm:main} returns an attained finite maximum whenever the strict domain is nonempty.
+\end{theorem}
+\begin{proof}
+Reverse the labels if necessary so $\bar x\le\bar y$. Choose a point $c$ in the intersection of the two coordinate intervals and $[\bar x,\bar y]$; this intersection is nonempty because each mean lies in its own interval. There are observations $x_i\ge c$ and $y_j\le c$. With $r=(m-1)/m$, $s=(n-1)/n$, (8) implies
+\[
+ (c-\bar x)^2\le rS_x,\qquad (\bar y-c)^2\le sS_y.
+\]
+Weighted Cauchy--Schwarz yields $(\bar y-\bar x)^2\le(r+s)(S_x+S_y)$, including $r=0$ or $s=0$ by continuity or direct cancellation. Dividing proves (9).
+
+For sharpness, take $m-1$ copies of $0$ and one of $1$ in class $A$, and one copy of $1$ and $n-1$ copies of $2$ in class $B$. Their means are $1/m$ and $2-1/n$; their scatters are $r$ and $s$. Their score is exactly $r+s$. Their hulls meet at $1$. These are legitimate repeated observations, not a claim of sharpness under a distinct-observations restriction.
+\end{proof}
+
+\section{A continuous endpoint is necessary}
+For $A=(4,8,9)$ and $B=(2,5,8)$, the best score over all pairs of observed coordinates is $1/6$. The exact continuous optimum is $4/21$, attained on $[23/3,9]$. Thus restricting endpoints to observed trees can miss the best segment even on a Euclidean line. For its cell $a\in[5,8]$, $b\in[8,9]$, one certificate is
+\[
+ \ell=(-1/3,1/3,0),\quad
+ Q=\begin{pmatrix}4/3&-1/3&-8\\-1/3&2/3&-8/3\\-8&-8/3&256/3\end{pmatrix},
+\quad w_*=(69/4,81/4,9/4).
+\]
+Here $\ell^Tw_*=1$, $Qw_*=(21/4)\ell$, and all multipliers $\mu$ vanish, so $q=21/4$. For the recovered unscaled coordinates, $N=16/81$ and $D=28/27$. The complete cell enumeration certifies that no other cell is better; the displayed certificate alone certifies only its own cell.
+
+\input{docs/nonattainment_theory.tex}
+
+\section{Formal correspondence and validation}
+The Lean development is an \emph{uncompiled, source-reviewed draft}. There are no admitted proofs or new axioms in the library or Solution; the independent Challenge intentionally replaces target proofs by placeholders. No kernel, Comparator, NanoDa, executable axiom audit or Palomar submission has been run. Definitions, target signatures and proof replay are synchronized by scripts.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}p{.25\textwidth}X@{}}
+\toprule
+Paper component & Lean coverage and precise boundary \\
+\midrule
+Global formulas & \texttt{selector\_binary}, \texttt{selector\_exists}, \texttt{chain\_length\_lower\_bound}, \texttt{distance\_graph\_iff}, \texttt{projection\_graph\_iff}, \texttt{strict\_ratio\_equation}. Chain realization is an explicit geometric interface, proved by finite-cell geometry in the paper. No QE oracle is introduced as a Lean axiom. \\
+Global output and PCA existence & \texttt{supremum\_formula\_iff}, \texttt{score\_outcomes\_exhaustive} and disjointness results; \texttt{projection\_restriction}, \texttt{projected\_sample\_radius}, \texttt{compact\_reduction\_minimizer}. Properness, geodesic segment geometry, continuity, effective QE/sampling, complexity and compiler refinement are paper or cited arguments. \\
+Theorem~\ref{thm:nonattainment} & \texttt{radius\_fisher\_bound} uses actual class multiplicities and within-class scatters; \texttt{fixture\_radius\_moments} checks their moments for every $d$. \texttt{regression\_equality\_rigid}, exact projection-parameter, score, gap and limit lemmas, and \texttt{opposite\_noise\_forces\_zero\_velocity} cover the algebra. Product-geodesic geometry and its first-derivative exclusion remain the paper proof. \\
+Scalar clipping, (3) & \texttt{regime\_coverage}, \texttt{regime\_exact}, \texttt{mean\_rows}, \texttt{scatter\_rows}, \texttt{contrast\_rows}, \texttt{combined\_quadratic}. Actual sample definitions are used. \\
+Proposition~\ref{prop:qp} algebra & \texttt{cell\_scale\_positive}, \texttt{recover\_cell}, scaling and normalization lemmas. Classical QP attainment and rational optimizer existence remain cited mathematical dependencies. \\
+Proposition~\ref{prop:cert} soundness & \texttt{stationarity\_of\_coordinates}, \texttt{certificate\_minimizes}, \texttt{normalized\_ratio\_bound}, \texttt{clipped\_sample\_certificate}. \texttt{finite\_cover\_certificate} transfers these checks through an explicit finite covering contract. KKT necessity, constructing the sorted covering contract and active-set completeness are paper arguments; no minimizing conclusion is assumed in certificate soundness. \\
+Degeneracy & \texttt{perfect\_iff\_constants}, \texttt{separating\_cut}, \texttt{overlap\_forbids\_perfect}; abstract real-tree hull geometry is not formalized. \\
+Lemma~\ref{lem:residual}, Theorem~\ref{thm:bound} & \texttt{residual\_bound}, \texttt{witness\_scatter\_bound}, \texttt{combine\_scatter\_bounds}, \texttt{overlap\_bound}, \texttt{overlap\_bound\_lt\_two}; sharp moment identity. The repeated-point moment calculation and the geometric hull corollary are paper arguments. \\
+Interior fixture & \texttt{fixture\_moments} proves the actual means, scatter and score; \texttt{fixture\_observed\_endpoints} checks every observed-coordinate pair. Global continuous optimality uses the complete exact solver. \\
+Theorem~\ref{thm:main} & Algebraic certificate and projection-coordinate identity (\texttt{gate\_coordinate}) are formal targets. Real-tree carrier coverage, QP existence, rational bit complexity, code refinement and the unbounded-score limit are not Lean theorems. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The specialized exact Python regressions pass 2,454 checks: cell moments versus direct centering; the interior-endpoint fixture; sharpness including singleton classes; graph-derived tree metrics and independent path gates; endpoint grids as implementation regressions; deliberately corrupted KKT certificates; duplicate observations; finite, unbounded and empty-domain cases. The global compiler has 132 additional exact structural and chain checks. The independent nonattainment script checks 56 arbitrary scalar statistics, 20 escaping segments and 1,400 exact projection certificates in dimensions $1,2,4,7$. Finite grids and finite-domain logical regressions support implementation review and are not proofs of real quantifier elimination or global optimality. The product-geodesic exclusion is a paper argument.
+
+\section{Prior work and remaining work}
+The source objectives and data-piling caveat are due to Feragen et al.; the relevant high-dimensional discriminant phenomenon is studied by Ahn--Marron~\cite{ahn}. Polyhedral quadratic attainment, rational QP solving, KKT conditions, Gaussian and Fourier--Motzkin elimination, Cauchy--Schwarz, effective real quantifier elimination and algebraic sampling are classical. Owen--Provan already compute BHV geodesics in polynomial time~\cite{owen}. Lin et al.~\cite{lin} already use quantifier elimination in tree-space convexity, so applying that technology in this field is not itself new. Sommer--Lauze--Nielsen's ``exact PGA'' concerns numerical nonlinear manifold optimization~\cite{sommer}; the word ``exact'' there does not establish the global algebraic decision result proved here. Feragen--Nye's survey describes the dataset-restricted and later stochastic endpoint searches~\cite{strat}.
+
+The new work claimed here is the explicit uniform global PCA/LDA reduction, including strict-domain output classification and its finite polynomial encoding; the concrete finite-unattained Fisher example in a full BHV space; and the tractable metric-tree specialization with its sharp overlap structure. Targeted primary-source searches through 29 November 2026 found no earlier treatment supplying those results. This is not an exhaustive novelty certification, and the general exact algorithm is an application of established elimination machinery rather than a new elimination method.
+
+Repository searches exclude the existing PC1/open-book work in PR \#246 and geometric-projection counterexample in PR \#77. No previous question directory or PR for \texttt{feragen2013.3} was found in the reviewed repository snapshot. The shared selection log records other exclusions and literature-resolved directions.
+
+The global algorithm-existence task for the stated PCA and strict LDA objectives is resolved by Theorem~\ref{thm:global} for finite algebraic source inputs. What remains is practical scaling in the number of taxa and observations, sharper complexity or hardness bounds, broader principles for choosing statistical objectives and regularization, a complete formalization of geometry/QP/QE dependencies, Lean elaboration and kernel checking, and independent human mathematical and priority review. The finite-unattained example shows that existence of an LDA argmax must not be built into the desired output specification.
+
+\begin{thebibliography}{99}
+\bibitem{feragen} A.~Feragen, M.~Owen, J.~Petersen, M.~M.~W.~Wille, L.~H.~Thomsen, A.~Dirksen and M.~de Bruijne.
+Tree-space statistics and approximations for large-scale analysis of anatomical trees.
+\emph{IPMI 2013}, LNCS 7917, 74--85.
+\href{https://doi.org/10.1007/978-3-642-38868-2_7}{doi:10.1007/978-3-642-38868-2\_7}.
+\bibitem{ahn} J.~Ahn and J.~S.~Marron. The maximal data piling direction for discrimination.
+\emph{Biometrika} 97 (2010), 254--259.
+\href{https://doi.org/10.1093/biomet/asp084}{doi:10.1093/biomet/asp084}.
+\bibitem{fw} M.~Frank and P.~Wolfe. An algorithm for quadratic programming.
+\emph{Naval Research Logistics Quarterly} 3 (1956), 95--110.
+\href{https://doi.org/10.1002/nav.3800030109}{doi:10.1002/nav.3800030109}.
+\bibitem{noll} J.~E.~Martinez-Legaz, D.~Noll and W.~Sosa.
+Minimization of quadratic functions on convex sets without asymptotes.
+\href{https://www.math.univ-toulouse.fr/~noll/PAPERS/frank_and_wolfe.pdf}{Author-hosted manuscript}, introduction (classical attainment theorem).
+\bibitem{cgal} K.~Fischer, B.~G\"artner, S.~Sch\"onherr and F.~Wessendorp.
+\emph{CGAL Linear and Quadratic Programming Solver}, user manual.
+\url{https://doc.cgal.org/latest/QP_solver/index.html}. Exact rational solutions and independently checkable certificates.
+\bibitem{bhv} L.~J.~Billera, S.~P.~Holmes and K.~Vogtmann. Geometry of the space of phylogenetic trees.
+\emph{Advances in Applied Mathematics} 27 (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{owen} M.~Owen and J.~S.~Provan. A fast algorithm for computing geodesic distances in tree space.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 8 (2011), 2--13.
+\url{https://arxiv.org/abs/0907.3942}.
+\bibitem{lin} B.~Lin, B.~Sturmfels, X.~Tang and R.~Yoshida. Convexity in tree spaces.
+\emph{SIAM Journal on Discrete Mathematics} 31 (2017), 2015--2038, especially Example 12.
+\url{https://arxiv.org/abs/1510.08797}.
+\bibitem{basu} S.~Basu. Algorithms in real algebraic geometry: a survey. Theorem 2.27 and Sections 2.2, 2.5.
+\url{https://www.math.purdue.edu/~sbasu/raag_survey2011_final-sep4-2014.pdf}.
+\bibitem{bpr} S.~Basu, R.~Pollack and M.-F.~Roy. \emph{Algorithms in Real Algebraic Geometry}, second edition. Springer, 2006.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
+\bibitem{redlog} Redlog. \emph{Real quantifier elimination, rlqe service documentation}.
+\url{https://www.redlog.eu/documentation/service.php?key=rlqe}. CAD fallback must remain enabled.
+\bibitem{sommer} S.~Sommer, F.~Lauze and M.~Nielsen. Optimization over geodesics for exact principal geodesic analysis.
+\url{https://arxiv.org/abs/1008.1902}.
+\bibitem{strat} A.~Feragen and T.~Nye. Statistics on stratified spaces. Author manuscript, 2019, Section 1.3.2.
+\url{https://www2.compute.dtu.dk/~afhar/papers/strat_stat.pdf}.
+\end{thebibliography}
+\end{document}
