@@ -1,6 +1,14 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Pi
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace QuartetBlob
 

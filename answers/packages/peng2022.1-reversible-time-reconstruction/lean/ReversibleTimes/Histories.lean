@@ -44,47 +44,44 @@ theorem finite_transform {c k : ℝ} (hc : 0 < c) (hk : 0 ≤ k) (d : ℝ) :
     exponential_finite (by linarith)]
   ring
 
-theorem pair_history_exact {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t : ℝ) :
-    pairHistory λ θ t = pairMode λ θ t := by
+theorem pair_history_exact {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t : ℝ) :
+    pairHistory decay θ t = pairMode decay θ t := by
   have hc : 0 < coalescentRate θ := div_pos (by norm_num) hθ
   rw [pairHistory, tail_transform hc (by positivity)]
   dsimp [coalescentRate, pairMode]
-  field_simp [hθ.ne', ne_of_gt (show 0 < 1 + θ * λ by positivity)]
-  ring
+  field_simp [hθ.ne', ne_of_gt (show 0 < 1 + θ * decay by positivity)]
 
 /-- Exact cancellation of the early and all late three-lineage histories. -/
-theorem triple_history_exact {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ)
-    (t₁ t₂ : ℝ) : tripleHistory λ θ t₁ t₂ = tripleMode λ θ t₁ t₂ := by
+theorem triple_history_exact {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ)
+    (t₁ t₂ : ℝ) : tripleHistory decay θ t₁ t₂ = tripleMode decay θ t₁ t₂ := by
   have hc : 0 < coalescentRate θ := div_pos (by norm_num) hθ
-  have he : Real.exp (-coalescentRate θ * (t₂ - t₁)) * Real.exp (-3 * λ * t₂) =
-      Real.exp (-λ * (t₁ + 2 * t₂)) *
-        Real.exp (-(coalescentRate θ + λ) * (t₂ - t₁)) := by
+  have he : Real.exp (-coalescentRate θ * (t₂ - t₁)) * Real.exp (-3 * decay * t₂) =
+      Real.exp (-decay * (t₁ + 2 * t₂)) *
+        Real.exp (-(coalescentRate θ + decay) * (t₂ - t₁)) := by
     rw [← Real.exp_add, ← Real.exp_add]
     congr 1
     ring
   rw [tripleHistory, earlyHistory, lateHistory,
-    finite_transform hc hλ, tail_transform hc (by positivity),
+    finite_transform hc hdecay, tail_transform hc (by positivity),
     tail_transform (by positivity : 0 < 3 * coalescentRate θ) (by positivity), he]
-  have hratio : (3 * coalescentRate θ) / (3 * coalescentRate θ + 3 * λ) =
-      coalescentRate θ / (coalescentRate θ + λ) := by
-    field_simp [ne_of_gt (show 0 < coalescentRate θ + λ by linarith)]
-    ring
+  have hratio : (3 * coalescentRate θ) / (3 * coalescentRate θ + 3 * decay) =
+      coalescentRate θ / (coalescentRate θ + decay) := by
+    field_simp [ne_of_gt (show 0 < coalescentRate θ + decay by linarith)]
   rw [hratio]
-  have hcancel : Real.exp (-λ * (t₁ + 2 * t₂)) *
-      (coalescentRate θ / (coalescentRate θ + λ) *
-        (1 - Real.exp (-(coalescentRate θ + λ) * (t₂ - t₁)))) *
-      (coalescentRate θ / (coalescentRate θ + 2 * λ)) +
-      Real.exp (-λ * (t₁ + 2 * t₂)) *
-        Real.exp (-(coalescentRate θ + λ) * (t₂ - t₁)) *
-      (coalescentRate θ / (coalescentRate θ + λ)) *
-      (coalescentRate θ / (coalescentRate θ + 2 * λ)) =
-      Real.exp (-λ * (t₁ + 2 * t₂)) *
-        (coalescentRate θ / (coalescentRate θ + λ)) *
-        (coalescentRate θ / (coalescentRate θ + 2 * λ)) := by ring
+  have hcancel : Real.exp (-decay * (t₁ + 2 * t₂)) *
+      (coalescentRate θ / (coalescentRate θ + decay) *
+        (1 - Real.exp (-(coalescentRate θ + decay) * (t₂ - t₁)))) *
+      (coalescentRate θ / (coalescentRate θ + 2 * decay)) +
+      Real.exp (-decay * (t₁ + 2 * t₂)) *
+        Real.exp (-(coalescentRate θ + decay) * (t₂ - t₁)) *
+      (coalescentRate θ / (coalescentRate θ + decay)) *
+      (coalescentRate θ / (coalescentRate θ + 2 * decay)) =
+      Real.exp (-decay * (t₁ + 2 * t₂)) *
+        (coalescentRate θ / (coalescentRate θ + decay)) *
+        (coalescentRate θ / (coalescentRate θ + 2 * decay)) := by ring
   rw [hcancel]
   dsimp [coalescentRate, tripleMode]
-  field_simp [hθ.ne', ne_of_gt (show 0 < 1 + θ * λ by positivity),
-    ne_of_gt (show 0 < 1 + θ * λ / 2 by positivity)]
-  ring
+  field_simp [hθ.ne', ne_of_gt (show 0 < 1 + θ * decay by positivity),
+    ne_of_gt (show 0 < 1 + θ * decay / 2 by positivity)]
 
 end ReversibleTimes

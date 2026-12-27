@@ -1,13 +1,10 @@
-# Exact greedy anchor selection: a sharp length-one/length-two boundary
+# Exact greedy anchor selection
 
-**Status: Partial for `dialign-p.1`.** The draft claims a complete characterization
-of a precise selection kernel. The original request for faster parallel alignment
-remains open. **Lean status: source-reviewed, uncompiled draft.** No kernel,
-Comparator, NanoDa, or Palomar acceptance is claimed.
+**Partial answer to dialign-p.1.** For an output with b maximal runs of identical decisions, the ordered scan takes b parallel consistency rounds. A round checks feasible prefixes or individual additions. The bound permits polylogarithmic depth for polylogarithmically many runs. The reference implementation is `greedy_runs` in [anchor_kernel.py](checks/anchor_kernel.py). Supply an ordered pool map to distribute the feasibility tests.
 
 Schmollinger et al. (2004) proposed parallelizing DIALIGN's fragment sorting and
 consistency calculations. This package gives a limit on preserving the exact
-ordered greedy output: using DIALIGN's documented user-defined anchor priorities,
+ordered greedy output. Using DIALIGN's documented user-defined anchor priorities,
 deciding whether a specified anchor is accepted is **P-complete**, even when
 all sequences use the single letter `A`, every sequence has length at most two,
 and every anchor matches just one residue. With maximum sequence length one,
@@ -31,40 +28,28 @@ the constructed instance. It does not rule out useful practical parallelism or
 different selection rules. No DIALIGN binary or performance benchmark was run.
 
 The paper's P-completeness consequence uses published complexity theory and a
-logarithmic-space encoding argument. The Lean draft formalizes all numbered
+logarithmic-space encoding argument. The Lean library formalizes the main
 combinatorial statements and the finite, concrete reduction. It does not
 formalize machine models, P, NC, or the published source hardness theorem.
 
 ## Contents
 
 | File or directory | Purpose |
-| --- | --- |
-| [docs/paper.pdf](docs/paper.pdf) / [paper.tex](docs/paper.tex) | Five-page mathematical draft with proofs and source boundaries |
+|. |. |
+| [docs/paper.pdf](docs/paper.pdf) / [paper.tex](docs/paper.tex) | Manuscript with proofs and source boundaries |
 | [lean/GreedyAnchors/Defs.lean](lean/GreedyAnchors/Defs.lean) | Literal residues, actual sequence lists, feasibility, explicit prefix and scans |
-| [lean/GreedyAnchors/Main.lean](lean/GreedyAnchors/Main.lean) | Proof draft, including a submission target without an assumed prefix enumeration |
+| [lean/GreedyAnchors/Main.lean](lean/GreedyAnchors/Main.lean) | Reduction with explicit prefix enumeration |
 | [lean/palomar/GreedyAnchors](lean/palomar/GreedyAnchors) | Independent Challenge, Solution, comparator configuration, v0.4 metadata |
 | [checks/anchor_kernel.py](checks/anchor_kernel.py) | Graph-to-anchor generator and independent residue-DAG consistency kernel |
 | [checks/verify.py](checks/verify.py) | Finite diagnostic verification |
 | [THEOREM_MAP.md](THEOREM_MAP.md) | Exact numbered-statement correspondence and formalization boundary |
 | [SOURCE_AUDIT.md](SOURCE_AUDIT.md) | Repository exclusions, prior work, and novelty searches |
 | [RESEARCH.md](RESEARCH.md) | What is established, what remains, and why this question was selected |
-| [SUBMISSION.md](SUBMISSION.md) | Reproduction, packaging, and future verification instructions |
+| [SUBMISSION.md](SUBMISSION.md) | Reproduction, packaging, and local verification instructions |
 
-## Validation performed
+## Verification
 
-The independent checker tests literal residue equalities and a quotient DAG,
-rather than using independence as its feasibility rule. Through five vertices:
-
-- 1,100 labeled graphs and 33,867 subset consistency decisions;
-- 13,225 separately constructed three-column witnesses;
-- 4,578 complete greedy runs, including every vertex order through four vertices;
-- 78,488 copying-prefix decisions and 21,237 vertex decisions.
-
-All checks passed. These finite tests support the implementation and catch
-modeling errors; they do not replace the unrestricted proof. The proof library
-and Solution contain no admissions or custom axioms. Challenge holes are
-intentional. Mathematical arguments and Lean sources have been reviewed by
-agents; no person has checked the draft and no Lean compilation was performed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The formal reduction proves the copying prefix, independent-set simulation and explicit column witness. P-completeness also requires the external source problem and the reduction encoding argument. The adaptive scan is a manuscript result. The independent checker compares its decisions and accepted list with sequential greedy selection, and the round count with the runs of that output.
 
 ```sh
 python checks/verify.py --output checks/results.json
@@ -96,6 +81,4 @@ to prove.
 
 [palomar-submission.zip](palomar-submission.zip) is the complete prepared source
 package. [MANIFEST.sha256](MANIFEST.sha256) and [PALOMAR.sha256](PALOMAR.sha256)
-provide payload and archive hashes. See [REVIEW.md](REVIEW.md) for the
-coordinating review and [SELECTION.md](SELECTION.md) for the batch-wide
-previous-work audit. No external submission was made.
+provide payload and archive hashes. See [the proof scope](REVIEW.md).

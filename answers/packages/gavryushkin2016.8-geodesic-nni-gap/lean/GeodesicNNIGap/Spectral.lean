@@ -1,13 +1,6 @@
 import Mathlib
 
-/-!
-Finite matrix algebra for the spectral calibration.
-Source-reviewed draft; deliberately not compiled in this task.
-
-The paper constructs the flag projectors in a finite-dimensional space.
-This module proves their required algebra from the explicit orthonormality
-identities. It does not postulate a tree-space distance or shortestness.
--/
+/-! Projector identities and the Frobenius norm. -/
 
 open scoped BigOperators
 
@@ -135,8 +128,9 @@ private theorem frob_self_nonneg {d : ℕ} (A : Mat d) : 0 ≤ frob A A := by
   exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _
 
 theorem flatten_norm_sq {d : ℕ} (A : Mat d) : ‖flatten A‖^2 = frob A A := by
-  simp [flatten, PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, frob,
-    Real.norm_eq_abs, sq_abs, pow_two]
+  rw [PiLp.norm_sq_eq_of_L2]
+  simp [flatten, Fintype.sum_prod_type, frob,
+    Real.norm_eq_abs, pow_two]
 
 
 end GeodesicNNIGap

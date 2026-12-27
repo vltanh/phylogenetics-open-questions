@@ -1,11 +1,8 @@
 # Exact average-distance fibres on a fixed path backbone
 
-**Question: Partial. Scoped results: Claimed.** Source-reviewed Lean drafts are
-provided; no Lean compilation, kernel replay, Comparator/NanoDa acceptance,
-external Palomar submission, or human peer review is claimed.
+Partial result for [rhodes2025.4](../../../questions/rhodes2025.4.json).
 
-This addresses `rhodes2025.4`, the question of characterizing networks that are
-indistinguishable from different data types, from [Rhodes et al. (2025)](https://doi.org/10.1016/j.aam.2024.102804).
+Lean computes the finite route law of a ranked mixing graph. Raw feasibility uses a positive decoded stem and nonnegative masses with no isolated positive knot. The minimum and spectrum use an explicit run decomposition. The paper interprets the ordered metric knots as a specified caterpillar with corrected pendant lengths.
 
 ## Result
 
@@ -25,22 +22,20 @@ p_n = (1-s_(n-1))/2
 c   = (f_0+f_n-(t_n-t_0))/2.
 ```
 
-The manuscript establishes:
-
-- **Complete equivalence coordinates:** two laws give the same average-distance
+- **Complete equivalence coordinates**. Two laws give the same average-distance
   profile exactly when their canonical masses and mean off-backbone length `c`
   agree.
-- **Exact binary-positive feasibility:** `c>0`, all masses nonnegative, and no
+- **Exact binary-positive feasibility**. `c>0`, all masses nonnegative, and no
   singleton positive-mass run. Strictly interior source positions avoid
   degree-four anchors and zero-length subdivisions.
-- **Minimum attachment sites:** if positive run lengths are `r_1,...,r_b`, then
-  `K = sum ceil(r_i/2)`. An explicit weighted path cover attains it; alternating
+- **Minimum attachment sites**. If positive run lengths are `r_1,...,r_b`, then
+  `K = sum ceil(r_i/2)`. An explicit weighted path cover attains it. Alternating
   positive knots give a matching lower certificate.
-- **Minimum reticulations and spectrum:** the least count is `K-1`, and every
+- **Minimum reticulations and spectrum**. The least count is `K-1`, and every
   larger count has a positive binary realization with the same average
-  distances. A literal ladder realizes the source law; within-gap splitting
+  distances. A literal ladder realizes the source law. Within-gap splitting
   preserves the profile while adding distinct sites.
-- **Arbitrarily large required complexity:** uniform positive masses on
+- **Arbitrarily large required complexity**. Uniform positive masses on
   `2r+2` anchors require `r` reticulations within this class.
 
 The general catalogue question remains open. This does not identify arbitrary
@@ -51,18 +46,15 @@ network coalescent or sequence data, or give a calibrated noisy-data estimator.
 
 - [Manuscript source](docs/paper.tex) and [PDF](docs/paper.pdf).
 - [Formal coverage map](COVERAGE.md), with declaration-level model boundaries.
-- [Research and prior-work record](RESEARCH.md), including retained parked work.
-- [Independent source-review record](research/independent-source-review.md), with review roles and representation boundaries.
-- `lean/PathAttachment/`: finite laws, canonical inversion, path covers,
+- [Source model](RESEARCH.md) and [proof outline](research/independent-source-review.md).
+- `lean/PathAttachment/` covers finite laws, canonical inversion, path covers,
   exact feasibility and minima, graph counting, actual DAG routing, ladder
   construction, and same-profile refinements.
-- `lean/palomar/PathAttachment/`: independent Challenge/Solution, Comparator
+- `lean/palomar/PathAttachment/` contains independent Challenge/Solution, Comparator
   configuration, and official v0.4 metadata.
 - [Exact decoder](checks/attachment.py) and [independent checks](checks/verify.py).
 
 ## Reproduce
-
-From this directory:
 
 ```bash
 python checks/verify.py
@@ -71,40 +63,14 @@ python lean/scripts/sync_palomar.py --check
 python lean/scripts/audit_sources.py
 ```
 
-The final source audit finds 172 proof declarations and 32 independent target
-statements, with zero implementation admissions or custom axioms. These are
-source checks; Lean elaboration and kernel verification remain pending.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The exact checks cover 501 nonempty support patterns through eight anchors,
-all 141 feasible patterns against exhaustive path covers, 38 literal binary
-networks and 304 full parental switchings through eight sites, and 60 distinct
-same-profile laws. They run with Python's standard library.
-
-For a future reviewer who chooses to compile, from `lean/`:
+Run the Lean checks from `lean/`.
 
 ```bash
 lake build PathAttachment Palomar
 lake env lean scripts/Audit.lean
+lake comparator --config=palomar/PathAttachment/comparator.json
 ```
 
-Dependencies are pinned to Lean `v4.37.0-rc1` and Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, with the reference package's locked
-transitive dependencies. Only the Challenge has intentional target holes.
-
-## Attribution and prior art
-
-Rhodes et al. already exhibit five-taxon high-level average-distance mimics;
-Willson, Xu--Ané, and Francis--Steel establish related positive and negative
-results under different structural or metric restrictions. Sullivant (2026)
-already proves stacked-reticulation and two-blob equivalences for broad
-displayed-tree sequence models; qualitative hidden complexity is prior art.
-Repository PR #20 already classifies a fixed star-reticulation parameter
-fibre. The model and result differences are detailed in RESEARCH.md. The elementary
-absolute-distance transform and degree conservation are credited as standard.
-The proposed new contribution is the exact fibre/feasibility/minimum/spectrum
-classification for the stated fixed-backbone class. Priority remains subject
-to specialist literature review.
-
-Research directed by The-Anh Vu-Le and developed with OpenAI ChatGPT agents.
-License: Apache-2.0. Layout follows
-`fischer2025-perfect.3-fixing-taxon-extremum`.
+The exact checks compare the decoder against exhaustive edge covers and evaluate the displayed trees of positive ladders. They include the centered split construction, invalid profiles, repeated sources and endpoint exclusions.

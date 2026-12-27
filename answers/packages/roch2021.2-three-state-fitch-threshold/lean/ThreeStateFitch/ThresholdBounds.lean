@@ -1,7 +1,7 @@
 import ThreeStateFitch.Algebra
 
 /-! Exact rational isolation used to compare the nonlinear certificate with
-the earlier linear-instability boundary. Source-reviewed, uncompiled draft. -/
+the linear instability boundary. -/
 namespace ThreeStateFitch
 noncomputable section
 

@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\pairs}{\mathcal P}
+\title{Projected Noisy filtering of heads-or-tails agreement}
+\author{The-Anh Vu-Le\\\small Research and formalization drafted with OpenAI Codex}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We combine the residue pairs shared by heads and tails alignments with
+the exact circular-breakpoint shuffle score of Noisy. The pairs shared
+by both alignments are exactly the pairs within intersections of their
+residue-coordinate columns. For a fixed common taxon cycle and
+a supplied score cutoff, we find the largest acceptable subcolumn of
+each intersection by dynamic programming. For \(m\) observed residues
+with \(a,b\) copies of the two states, the binary algorithm takes
+\(O(m(a+1)(b+1))\) arithmetic operations. Exact shuffle counting
+extends the algorithm to a fixed finite alphabet. A 24-taxon example
+has no identical whole columns and retains 264 residue pairs shared
+by both alignments. The method gives a direction-invariant filtered
+core and an explicit optimum for the stated pair-retention rule.
+\end{abstract}
+
+\section{Source question}
+Dress et al.~\cite[Computational results, p.~8]{dress} ask how their
+\texttt{noisy} algorithm could address the alignment-reliability
+problems in Landan and Graur's heads-or-tails test. Noisy counts
+changes between adjacent character states around a circular taxon
+order. Its score is the fraction of shuffled columns with
+\emph{strictly more} breakpoints, and the procedure removes sites
+whose score is below a cutoff~\cite[Noise detection using circular
+orderings, p.~4]{dress}. The circle can be estimated by Neighbor-Net
+or QNet. Landan and Graur~\cite[Methods, pp.~1380--1381]{hot}
+align the original sequences and the same sequences reversed in
+residue order, reverse the output columns of the second alignment
+back, and compare the resulting columns or aligned residue pairs.
+They also compare downstream phylogenies.
+
+The pair-overlap criterion predates HoT~\cite[Methods, p.~7121]{mos}.
+Penn et al.~\cite[Methods and Fig.~3]{guidance} compare guide-tree
+sensitivity with HoT. Sela et al.~\cite[Results and Fig.~1]{guidance2}
+combine HoT-derived alternatives with guide-tree and gap-opening
+perturbations and benchmark Noisy as a separate method. Rajan's
+masking method~\cite[Methods]{rajan} clusters columns using compatible
+subsplits and likewise includes Noisy as a comparator. The construction
+here uses position-identified agreement to choose admissible
+subcolumns and the Noisy score to screen their character patterns.
+We use a given common taxon circle. A deterministic ordering
+estimated from the average of the two dissimilarity matrices, when
+both are defined, is one way to make the circle input symmetric.
+
+\section{Shared residue pairs as column intersections}
+Represent a residue by its row identity and ungapped sequence position,
+and retain its character label. Two columns displaying the same
+characters can have different residue identities. Let \(H_i\) and
+\(T_j\) be the sets of identities in columns of the heads and
+normalized tails alignments. Empty columns are immaterial. For every
+nonempty intersection set \(B_{ij}=H_i\cap T_j\), let \(B\) denote
+that class. A class contains at most one residue per taxon and each
+residue belongs to exactly one class. Number the input columns in
+forward sequence order after normalizing tails.
+
+\begin{lemma}[Shared-pair decomposition]
+\label{l:meet}
+The unordered residue pairs co-aligned in both alignments are
+exactly the pairs within the classes \(B_{ij}\). Keeping the classes
+as columns realizes all shared pairs. Keeping any one subset of
+each class as a column gives a masked alignment with correct row
+order and only shared pairs. Either construction permits swapping
+the heads and normalized tails inputs.
+\end{lemma}
+\begin{proof}
+A pair belongs to both pair sets exactly when it has equal column
+index in \(H\) and equal column index in \(T\). These are the two
+indices of its class. For any two retained positions in the same
+row in their original order, both their \(H\) and \(T\) indices
+increase strictly. Thus the sum \(i+j\) increases strictly, so
+sorting by that sum, with ties ordered by the sorted residue
+identities of each retained column, respects row order. This key
+and the classes themselves are invariant under swapping the two
+inputs. The masked alignment places a gap for each missing row
+of an output column.
+\end{proof}
+The classes can be found by scanning the rectangular alignments,
+numbering residues independently in each row, checking that the
+ungapped strings match, and bucketing identities by their two
+column indices. The cost after scanning is linear expected time
+with hashing, plus the sorting of class members by the circle and
+the sorting of output columns. This representation does not
+enumerate all residue pairs.
+
+\section{Projected Noisy score}
+For a class \(B\) and a subset \(U\subseteq B\), read characters
+of the retained rows in their inherited circular order. This gives
+a cyclic word \(w\). Absent rows are omitted. The cyclic order
+and the uniform shuffle null are therefore restricted to exactly
+the same set of rows. This is a projection of the Noisy rule to
+the observed subcolumn. For \(m\ge 1\) write
+\[
+ \nu(w) = \sum_{h=1}^{m} {\boldsymbol 1}\{w_h\ne w_{h+1}\},
+ \qquad w_{m+1}=w_1 .
+\]
+Use zero for the empty word. For a multiplicity vector
+\(\mathbf c\) let \(A_{\mathbf c}(b)\) count distinct linear words
+with that histogram on the labeled positions, with circular
+breakpoint count \(b\). Then
+\[
+ q(w)=\frac{\sum_{b>\nu(w)} A_{\mathbf c(w)}(b)}
+                 {\sum_b A_{\mathbf c(w)}(b)}.
+\]
+Permuting individual letters uniformly gives a uniform word with
+these multiplicities since each word is realized by the same
+number of permutations. Cyclic shifts and reflection leave the
+score invariant. For a fixed histogram, the score is nonincreasing
+in the observed number of breakpoints. The cutoff \(\tau\) is fixed,
+with \(0<\tau\le 1\), and a column passes if \(q(w)\ge \tau\).
+
+\begin{lemma}[Exact shuffle counts]
+\label{l:shuffle}
+For positive binary counts \(a,b\), the number of words with exactly
+\(2r\) cyclic breakpoints is
+\[
+ A_{(a,b)}(2r)=\frac{a+b}{r}
+                  \binom{a-1}{r-1}\binom{b-1}{r-1}
+\]
+for \(1\le r\le\min(a,b)\); all other counts are zero. If one
+state is absent there is one word, with zero breakpoints. For an
+alphabet of \(k\) symbols the histogram follows from the
+first-letter, last-letter and internal-breakpoint word counts.
+\end{lemma}
+\begin{proof}
+In a binary word using both states, runs alternate and there are
+\(r\) runs of each state. Mark a start of a run of the first
+state. Choose this labeled position in \(a+b\) ways, and choose
+the two positive compositions of \(a,b\) into \(r\) ordered
+parts. Every word has \(r\) choices of this mark. This gives the
+binary formula in Dress et al.
+
+For the general count, let \(D(\mathbf c,f,\ell,e)\) count
+linear words with counts \(\mathbf c\), first letter \(f\), last
+letter \(\ell\) and \(e\) internal changes. A one-letter word
+has \(f=\ell\), \(e=0\), and the corresponding unit count. To
+produce a longer word, append \(\ell\) to one with counts
+\(\mathbf c-\mathbf e_\ell\), first letter \(f\) and last
+letter \(p\). Thus
+\[
+ D(\mathbf c,f,\ell,e)=
+   \sum_p D(\mathbf c-\mathbf e_\ell,f,p,e-{\boldsymbol 1}\{p\ne\ell\}),
+\]
+where infeasible indices contribute zero. Closing the word adds
+\({\boldsymbol 1}\{\ell\ne f\}\) breakpoints, which yields
+\(A_{\mathbf c}\) on summing over \(f,\ell,e\).
+\end{proof}
+
+\section{Largest acceptable subcolumn}
+At most one subcolumn may be retained per class. Among all such
+choices, maximize the total number of retained shared pairs.
+An empty choice is permitted and contributes zero pairs. The
+objective for a choice of size \(s\) in one class is \(\binom{s}{2}\).
+
+\begin{theorem}[Exact subcolumn optimization]
+\label{t:dp}
+Let \(B\) have \(m\) residues in its circle word with available
+counts \(c_1,\dots,c_k\). A prefix dynamic program and the exact
+shuffle counts find a largest cutoff-passing subcolumn of \(B\)
+or return the empty choice. If \(P=\prod_{j=1}^k(c_j+1)\), this
+takes \(O(k^3mP)\) arithmetic operations for \(k\ge 2\).
+For two states it takes \(O(m(c_1+1)(c_2+1))\). Applying this
+independently over the classes and sorting them as in
+Lemma~\ref{l:meet} optimizes the total retained pair count.
+\end{theorem}
+\begin{proof}
+Scan a linear representation of the circle word. At each prefix,
+for every count vector and both endpoint letters keep the minimum
+internal number of changes among nonempty subsequences with
+that state. From an existing state skip the new letter, or take
+it, increment its count and add one change if the previous last
+letter differs. A singleton is also possible. Future updates
+depend only on the counts and endpoint letters. Induction on the
+prefix length therefore proves the state minima, and each minimum
+can retain a traceback.
+
+After the scan, add the closing-edge change and minimize over
+the two endpoint letters for each count vector. Among all
+subsequences with that histogram, the resulting minimum
+breakpoint count attains the largest possible Noisy score.
+Hence there exists a passing subcolumn of a given histogram
+exactly when that witness passes. Compare sizes of passing
+subcolumns. Since \(\binom{s}{2}\) is nondecreasing in \(s\) and
+each shared pair occurs inside just one class, independent
+optimization gives the optimum.
+
+There are at most \(k^2 P\) subsequence states at each prefix.
+The general shuffle table has the additional breakpoint index
+of size at most \(m+1\), and each state has at most \(k\)
+predecessor letters. In the binary case precompute the binomial
+coefficients with upper argument at most \(m\) and lower
+argument at most \(\min(c_1,c_2)\). The rectangle costs
+\(O(m(\min(c_1,c_2)+1))\) operations. Summing the run-count
+formula for every attainable \((a,b)\) then costs
+\(O(m(c_1+1)(c_2+1))\) operations, including the denominators.
+The bounds count arithmetic on exact integers and comparisons of
+their ratios. For fixed \(k\) this is polynomial in \(m\).
+\end{proof}
+
+\paragraph{Symmetric implementation.}
+The subsequence algorithm requires a fixed starting position and
+direction on the circle to resolve tied witnesses. The implementation
+rotates the circle to begin with the least row label and uses
+the lexicographically earlier of the two directions. The same
+circle representation therefore yields the same selected residue
+identities after a rotation, reflection, or swap of \(H,T\).
+The source-defined score applies to every tested subset after
+projection. Selection over subsets makes it a descriptive cutoff
+on the retained subcolumn. Calibration as a significance test
+for a data-selected subcolumn would require including the search
+and circle estimation in the null experiment.
+
+\section{Two witnesses}
+For a 24-taxon example, arrange taxa \(0,\dots,23\) cyclically.
+Let \(X\) be taxa \(0,\dots,11\) and \(Y\) the remaining taxa.
+Each taxon has two residues with the same state in that row.
+The designated state occurs in rows \(0,1,12,13\), and the other
+state occurs elsewhere. Heads has two complete columns, the
+first and second residue of each row. Normalized tails has
+three columns: first residues of \(X\), second residues of \(X\)
+together with first residues of \(Y\), and second residues
+of \(Y\). None of the complete columns are identical by position.
+
+Nevertheless there are four intersection classes of size 12, each
+containing two adjacent designated states. Their score is
+\(9/11\); at cutoff \(4/5\) the optimizer retains all four and
+their \(4\binom{12}{2}=264\) shared pairs. Each complete heads
+column has score \(1653/1771\), yet also includes many pairings
+that disagree with tails. Thus strong clustering in a direction's
+column does not certify its directional homology stability.
+
+For an identical heads and tails column on 12 taxa, put the two
+designated states at positions 0 and 2 on the cycle. This has
+four breakpoints and score zero. Omitting taxon 1 leaves two
+adjacent designated states on a circle of 11 and score \(4/5\).
+This is a maximum-size passing subcolumn, retaining 55 shared
+pairs from a class whose whole-column score would reject it.
+
+\section{Checks and remaining scope}
+The reference implementation cross-checks 49 binary and 81
+four-state shuffle histograms, and tests 882 binary and multistate
+subsequence cases against literal subset optimization. In 100
+synthetic alignment pairs it checks pair-retention optima,
+preservation of row order and the swap, rotation and reflection
+identities. The two witnesses above are also checked directly.
+These tests use fixed cycles and synthetic consecutive sequences.
+The downstream tree-accuracy question for this filtering rule,
+and the calibration of a cutoff on real alignments, remain open.
+
+\paragraph{Draft Lean correspondence.}
+\sloppy
+\texttt{sharedPairs} and \texttt{columnOrder} state
+Lemma~\ref{l:meet}. \texttt{binaryCount} and
+\texttt{shuffleRecurrence} specify the counts in Lemma~\ref{l:shuffle}.
+\texttt{prefixMinimum} states the subsequence recurrence and
+\texttt{thresholdOptimal} states the resulting exact maximum-size
+test in Theorem~\ref{t:dp}. \texttt{classwiseOptimal} gives the
+corresponding global pair maximum over the supplied classes.
+The proof bodies remain unfinished.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{dress} A. W. M. Dress et al. Noisy: Identification of
+problematic columns in multiple sequence alignments.
+\emph{Algorithms Mol. Biol.} 3 (2008), 7.
+\href{https://doi.org/10.1186/1748-7188-3-7}{doi:10.1186/1748-7188-3-7}.
+\bibitem{hot} G. Landan and D. Graur. Heads or tails: a simple
+reliability check for multiple sequence alignments.
+\emph{Mol. Biol. Evol.} 24 (2007), 1380--1383.
+\href{https://doi.org/10.1093/molbev/msm060}{doi:10.1093/molbev/msm060}.
+\bibitem{mos} T. Lassmann and E. L. L. Sonnhammer. Automatic
+assessment of alignment quality. \emph{Nucleic Acids Res.}
+33 (2005), 7120--7128.
+\href{https://doi.org/10.1093/nar/gki1020}{doi:10.1093/nar/gki1020}.
+\bibitem{guidance} O. Penn et al. An alignment confidence score
+capturing robustness to guide tree uncertainty.
+\emph{Mol. Biol. Evol.} 27 (2010), 1759--1767.
+\href{https://doi.org/10.1093/molbev/msq066}{doi:10.1093/molbev/msq066}.
+\bibitem{guidance2} I. Sela, H. Ashkenazy, K. Katoh, and T. Pupko.
+GUIDANCE2: accurate detection of unreliable alignment regions
+accounting for the uncertainty of multiple parameters.
+\emph{Nucleic Acids Res.} 43 (2015), W7--W14.
+\href{https://doi.org/10.1093/nar/gkv318}{doi:10.1093/nar/gkv318}.
+\bibitem{rajan} V. Rajan. A method of alignment masking for refining
+the phylogenetic signal of multiple sequence alignments.
+\emph{Mol. Biol. Evol.} 30 (2013), 689--712.
+\href{https://doi.org/10.1093/molbev/mss264}{doi:10.1093/molbev/mss264}.
+\end{thebibliography}
+\end{document}

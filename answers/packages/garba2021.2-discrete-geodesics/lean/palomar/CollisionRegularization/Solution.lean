@@ -4,7 +4,7 @@ namespace CollisionRegularizationChallenge
 
 open scoped BigOperators
 open Finset
-variable {A B : Type*} [Fintype A] [Fintype B]
+variable {A B : Type*} [finA : Fintype A] [finB : Fintype B]
 
 open CollisionRegularization
 

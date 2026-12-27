@@ -5,8 +5,7 @@ Every internal vertex is hidden, including a degree-two root with uniform prior.
 All n leaves are observed. Each of the 2*n-2 edges flips independently with
 probability p. The tree shape does not affect this averaged optimal accuracy.
 
-Exact evaluation takes O(log n) rational arithmetic operations. This is NOT a
-constant-bit-cost bound: the exact result can require Theta(n) output bits even
+Exact evaluation takes O(log n) rational arithmetic operations. The exact result can require Theta(n) output bits even
 at fixed rational p. No tree or leaf pattern is an input to this evaluation.
 """
 

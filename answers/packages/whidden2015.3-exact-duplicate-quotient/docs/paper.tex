@@ -13,12 +13,14 @@
 \newcommand{\TV}{\mathrm{TV}}
 \newcommand{\E}{\mathbb E}
 \title{Exact duplicate-label reduction and an obstruction\newline to deleting repeated sequences}
-\author{The-Anh Vu-Le\thanks{Research direction by the maintainer; mathematical exploration, implementation, and manuscript and Lean drafts by OpenAI Codex (GPT-6 Astra). Independent publication-priority and mathematical review remain necessary.}}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We study the duplicate-sequence question of Whidden and Matsen (2015). Exchangeable copies can be removed from the \emph{labelling} of a Bayesian phylogeny without deleting a leaf, restricting its position, or changing its substitution model. We give the correct density on a canonical coloured topology with its full continuous branch chart, an executable NNI sampler, and a hypergeometric formula recovering named clade probabilities. The group-action principles are standard; the construction specifies their measure and proposal conventions for this question. We also give an arbitrary-size obstruction to deleting copies and re-expanding them as a clade. For $m$ copies of $00$ and two anchors $10,01$, a uniform unrooted topology prior and ordinary independent exponential branch priors can give the duplicate clade posterior probability less than $1/m$. Every such monophyletic re-expansion then has total variation error greater than $1-1/m$. The overall catalogue question remains \textbf{Partial}: near-identical sequences, elimination of branch coordinates, and general mixing improvements are not settled. Lean sources are reviewed drafts and have not been compiled.
+We study the duplicate-sequence question of Whidden and Matsen (2015). Exchangeable copies can be removed from the \emph{labelling} of a Bayesian phylogeny without deleting a leaf, restricting its position, or changing its substitution model. We give the correct density on a canonical coloured topology with its full continuous branch chart, an executable NNI sampler, and a hypergeometric formula recovering named clade probabilities. The group-action principles are standard; the construction specifies their measure and proposal conventions for this question. We also give an arbitrary-size obstruction to deleting copies and re-expanding them as a clade. For $m$ copies of $00$ and two anchors $10,01$, a uniform unrooted topology prior and ordinary independent exponential branch priors can give the duplicate clade posterior probability less than $1/m$. Every such monophyletic re-expansion then has total variation error greater than $1-1/m$. The overall catalogue question remains \textbf{Partial}: near-identical sequences, elimination of branch coordinates, and general mixing improvements are not settled.
+
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -48,6 +50,7 @@ The reduced posterior has unnormalized measure
 \]
 Draw from its normalization, then assign the $n_c$ original names uniformly and independently to the colour-$c$ leaf slots, transporting the branch coordinates with the slots. The resulting named metric tree has exactly the original posterior. The assertion holds with continuous, atomic, or tied-coordinate measures; it does not require a free action on metric trees.
 \end{theorem}
+
 \begin{proof}
 For each $g\in G$, let $L_g:B_C\to X$ attach the names and coordinates to the original state space. Every named topology $T$ in this colour class has precisely $a_C$ preimages among the assignments $g$. If two assignments produce $T$, their coordinate maps differ by an element of $A_C$. Invariance of $\mu_C$ implies
 $(L_g)_*\mu_C=\mu_T$ for every assignment in that fibre, even when the maps disagree at an individual branch vector. Thus, for every nonnegative measurable test $F$,
@@ -57,6 +60,7 @@ $(L_g)_*\mu_C=\mu_T$ for every assignment in that fibre, even when the maps disa
  =\sum_{T\text{ above }C}\int F\,d\mu_T.
 \]
 Sum over $C$ and apply the same identity to $F=1$ to obtain equality of normalizing constants and probability laws. This is a change-of-coordinates identity, not a count of generic metric stabilizers.
+
 \end{proof}
 
 For example, with colours $A,A,B$, the shapes $((A,A),B)$ and $((A,B),A)$ have $m_C=1$ and $2$, respectively. Under a uniform named-topology prior their topology masses are $1/3$ and $2/3$. Almost every independent continuous branch vector has trivial metric stabilizer in \emph{both} shapes. Replacing $a_C$ by that metric stabilizer would incorrectly give equal masses. Sorting branch-decorated subtrees instead would select a different reference domain and require a different density; our implementation does not do that.
@@ -68,8 +72,10 @@ Assign a colour signature to a leaf and the unordered pair of its child signatur
 \]
 A common exact interning registry computes the signatures and $s_C$ in $O(n\log n)$ dictionary time, or expected $O(n)$ with hashing of integer keys. These are structural operation counts; large-integer factorial arithmetic is additional.
 \end{proposition}
+
 \begin{proof}
 Induct from the leaves. A rooted isomorphism must match the two child types, so the unordered-pair signature is complete. An automorphism restricts independently to automorphisms of the two children. If their types differ this accounts for all automorphisms. If they agree, there is also the coset that exchanges the two child trees. The automorphism order consequently multiplies by two exactly at the stated vertices. Orbit-stabilizer gives $m_C$. Postorder processing uses one constant-size dictionary key per vertex; the implementation is iterative.
+
 \end{proof}
 
 \section{Exact coloured NNI and named clade recovery}
@@ -87,8 +93,10 @@ For each $C$, let $h_C$ be a normalized positive density on its full branch char
 \]
 Thus this exact sampler does not have to calculate the potentially enormous orbit sizes in its acceptance ratio. A separate within-chart kernel can use the ordinary conditional branch posterior.
 \end{theorem}
+
 \begin{proof}
 Count directed named NNI edges between the two colour classes. There are $m_Ck(C,D)$ in one direction, and inversion bijects them with the $m_Dk(D,C)$ edges in the other. The proposal density is $k(C,D)h_D(b')/d_0$. In the usual MH ratio, the factors $m_Dk(D,C)/(m_Ck(C,D))$ cancel. Accepted probability flow in either direction is the minimum of the two proposed flows, which proves detailed balance. Staying put with a fixed probability preserves this property. No branch-coordinate map occurs in this particular cross-topology move because the entire new branch vector is drawn from $h_D$.
+
 \end{proof}
 
 The implementation also enumerates $k(C,D)$ exactly for diagnostics. Enumerating all destinations by repeated canonicalization costs $O(n^2\log n)$ structural operations and does not enumerate label permutations. A single raw proposal costs $O(n\log n)$, in addition to the likelihood calculation. These bounds do not imply fast posterior mixing. If one instead proposes uniformly among \emph{distinct} coloured neighbours, the cancellation in Theorem~\ref{thm:nni} is unavailable: orbit-size and neighbour-degree ratios must be retained.
@@ -101,9 +109,11 @@ Let $S$ be a specified nonempty set of original names, with $a_c$ names of colou
 \]
 Averaging this expression over the reduced posterior gives exactly the named clade posterior probability. With a fixed outgroup, apply it to the side of an unrooted split that excludes the outgroup.
 \end{theorem}
+
 \begin{proof}
 For any fixed set of leaf slots of colour profile $a$, the number of assignments placing exactly $S$ in those slots is
 $\prod_c a_c!(n_c-a_c)!$ out of $\prod_c n_c!$. Each slot subset of the required profile is therefore equally likely. Distinct clades of that profile have different leaf-slot sets; after one assignment, at most one can be the named set $S$. Sum their mutually exclusive indicators. This also explains why the denominator contains colour-wise binomial coefficients, not a metric automorphism count.
+
 \end{proof}
 
 \section{Deletion can have error arbitrarily close to one}
@@ -130,6 +140,7 @@ Any duplicate-deletion procedure whose re-expansion distribution $Q$ always plac
 In (a), independent shifted exponential lengths with lower endpoint
 $\tfrac12\log(8E)$ give a concrete example. All branches are finite almost surely, and both constructions use the ordinary substitution likelihood without a no-mutation restriction.
 \end{theorem}
+
 \begin{proof}
 First count topologies by rooting at the first anchor and deleting its pendant edge. Remove the other anchor and suppress its parent. This produces a rooted binary tree on the $m$ duplicate labels. Conversely, reinsert the second anchor above any vertex, including above the root. There are $2m-1$ positions. Exactly the stem position produces $\A$, and deletion is inverse to insertion. If $K$ is the number of base trees, the full space has $K$ good and $(2m-2)K$ bad topologies. This proves the prior probability $1/(2m-1)$ without asymptotic enumeration.
 
@@ -155,6 +166,7 @@ $1+(s+t)u+st v$, between $1-(2u+v)$ and $1+(2u+v)$. Moreover
 $E(2u+v)\le1/8$. Applying the preceding product inequalities directly to these integrated factors shows that the normalized two-site evidence is between $7/8$ and $8/7$. A common scaling puts every evidence between $49$ and $64$.
 
 If $K$ good states have weights at most $U$ and $(2m-2)K$ bad states have weights at least $L$, their posterior mass is at most $U/[U+(2m-2)L]$. Insert the constants of (a) or (b). The displayed strict inequalities follow by cross multiplication for $m\ge2$. Finally $Q(\A)=1$, so the event $\A$ witnesses the total variation lower bound.
+
 \end{proof}
 
 This is an existence and worst-case result. It does not estimate the error in the empirical data sets of \cite{whidden}, prove a similar statement for every branch prior, or criticize PIQMEE within its explicitly different model. It shows that there is no universally accurate justification for monophyletic re-expansion under the unchanged ordinary model. Our exact colour construction retains the nonmonophyletic states causing the obstruction.
@@ -165,7 +177,7 @@ This is an existence and worst-case result. It does not estimate the error in th
 
 Independent exhaustive checks cover 11,463 named trees in five colour profiles, 188 coloured classes, 1,247 directed coloured NNI edges, and 8,066 labelled-clade queries. A separate finite-grid oracle compares 960 named metric states against the full-chart random-label lift, including assignments with tied lengths. These finite checks support the implementation; Theorem~\ref{thm:lift} concerns arbitrary measures, and Theorem~\ref{thm:obstruction} is uniform in $m$. Exact CFN pruning checks the obstruction on all named topologies through $m=6$; its scalar bound is checked at another 10,000 values. No test is used as a proof of the unrestricted statements.
 
-The Lean project gives complete \emph{source} proofs in finite-fibre/continuous-chart and spin-sum coordinates. Its assumptions are exposed, rather than replacing the continuous model by a branch grid. The following bridges from standard phylogenetic objects are proved in prose above and checked by the independent implementation, but are not encoded as concrete graph-isomorphism theorems in Lean: rooted-tree signature correctness and the automorphism recurrence; the tree-to-chart transport and its model invariance; the raw-NNI graph interpretation; the prune/insert bijection; and the assignment of actual tree incidences to the universal spin tables. The elementary exponential integral and independence/Fubini step in (b) are also probabilistic foundations of the moment representation. This boundary is part of the claim, not a claim of full kernel certification of tree inference.
+The Lean project gives proofs in finite-fibre/continuous-chart and spin-sum coordinates. Its assumptions are exposed, rather than replacing the continuous model by a branch grid. The following bridges from standard phylogenetic objects are proved in prose above and checked by the independent implementation, but are not encoded as concrete graph-isomorphism theorems in Lean: rooted-tree signature correctness and the automorphism recurrence; the tree-to-chart transport and its model invariance; the raw-NNI graph interpretation; the prune/insert bijection; and the assignment of actual tree incidences to the universal spin tables. The elementary exponential integral and independence/Fubini step in (b) are also probabilistic foundations of the moment representation. This boundary is part of the claim, not a claim of full kernel certification of tree inference.
 
 \begin{center}\small
 \begin{tabular}{p{0.30\textwidth}p{0.63\textwidth}}
@@ -179,13 +191,16 @@ Theorem~\ref{thm:obstruction}(a) & \texttt{two\_site\_factor\_bounds}\newline\te
 Theorem~\ref{thm:obstruction}(b) & \texttt{exponential\_moment\_budget}\newline\texttt{ordinary\_exponential\_likelihood\_bound}\newline\texttt{exponential\_posterior\_mass\_bound}\newline\texttt{exponential\_deletion\_bound\_strict} \\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-The Palomar Challenge imports definitions only; the Solution restates the selected theorem statements exactly. Proof sources contain no admissions or custom axioms. Lean elaboration, compilation, kernel checking, Comparator and NanoDa have \emph{not} run. Source review and Python verification do not establish that these draft files compile. The package is prepared for review and submission, and has not been submitted externally.
+The independent Challenge imports only definitions. The Solution proves the same statements.
 
 \section{What remains open}
 
 The exact method identifies copies with identical exchangeability information. It does not collapse nearly identical sequences, force copies into clades, or integrate away all duplicate branching events. The raw-NNI sampler retains one coordinate per original branch, and quotienting alone does not establish a mixing improvement for invariant observables. Practical work should compare alternative branch proposals and coloured-state operators while retaining the exact target. Analytically controlled reductions for near-identical sequences and provable posterior mixing gains remain the unresolved parts of the original question.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{whidden} C. Whidden and F. A. Matsen IV. Quantifying MCMC exploration of phylogenetic tree space. \emph{Systematic Biology} 64 (2015), 472--491. \href{https://doi.org/10.1093/sysbio/syv006}{doi:10.1093/sysbio/syv006}.
@@ -193,4 +208,5 @@ The exact method identifies copies with identical exchangeability information. I
 \bibitem{symmetry} L. van Iersel, R. Janssen, M. Jones, Y. Murakami, and C. Reichling. Metropolis--Hastings sampling of phylogenetic networks: correcting for symmetries. Preprint (2026). \href{https://arxiv.org/abs/2608.12430}{arXiv:2608.12430}.
 \bibitem{hastings} W. K. Hastings. Monte Carlo sampling methods using Markov chains and their applications. \emph{Biometrika} 57 (1970), 97--109. \href{https://doi.org/10.1093/biomet/57.1.97}{doi:10.1093/biomet/57.1.97}.
 \end{thebibliography}
+
 \end{document}

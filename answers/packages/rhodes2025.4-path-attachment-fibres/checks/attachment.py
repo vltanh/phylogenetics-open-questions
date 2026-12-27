@@ -28,6 +28,7 @@ def profile(knots, atoms, stem):
 
 
 def canonical(knots, values):
+    knots, values = list(map(Q, knots)), list(map(Q, values))
     if len(knots) < 2 or len(knots) != len(values):
         raise ValueError("At least two equally many knots and profile values are required")
     if any(b <= a for a, b in zip(knots, knots[1:])):
@@ -89,7 +90,18 @@ def network(knots, atoms, stem):
     Edges are (parent, child, substitution length, inheritance probability).
     The path endpoints are base leaves; each interior knot has one side leaf.
     """
-    atoms = sorted(atoms)
+    knots = list(map(Q, knots))
+    stem = Q(stem)
+    atoms = sorted((Q(z), Q(w)) for z, w in atoms)
+    if len(knots) < 2 or any(a >= b for a,b in zip(knots,knots[1:])):
+        raise ValueError("Require strictly increasing knots")
+    if len({z for z,w in atoms}) != len(atoms):
+        raise ValueError("Source positions must be distinct")
+    if any(w <= 0 for z,w in atoms) or sum(w for z,w in atoms) != 1:
+        raise ValueError("Weights must be positive and sum to one")
+    boundaries = set(knots)
+    if any(z in boundaries or not knots[0] < z < knots[-1] for z,w in atoms):
+        raise ValueError("Each source must be strictly inside a gap")
     k = len(atoms)
     if not k or stem <= 0:
         raise ValueError("Nonempty law and positive length required")
@@ -127,7 +139,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("input", help="JSON input path")
     args = ap.parse_args()
-    data = json.load(open(args.input))
+    with open(args.input) as handle:
+        data = json.load(handle, parse_float=Q)
     result = decoder([Q(x) for x in data['knots']], [Q(x) for x in data['profile']])
     print(json.dumps(result,default=str,indent=2))
 

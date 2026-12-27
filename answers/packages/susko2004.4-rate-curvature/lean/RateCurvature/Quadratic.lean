@@ -42,7 +42,7 @@ theorem roots_ordered {a b β : ℝ} (ha : 0 < a) (hb : 0 < b)
     0 < lowerRoot a b β ∧ lowerRoot a b β < upperRoot a b β := by
   have hD := discriminant_pos_of_threshold ha hb h
   have hs := Real.sqrt_pos.2 hD
-  have hs² := Real.sq_sqrt hD.le
+  have hsq := Real.sq_sqrt hD.le
   have hK : 0 < rootCenter a b β := by
     unfold rootCenter
     have hab := mul_pos ha hb
@@ -50,7 +50,7 @@ theorem roots_ordered {a b β : ℝ} (ha : 0 < a) (hb : 0 < b)
   have hprod := mul_pos (sq_pos_of_pos ha) (sq_pos_of_pos hb)
   have hsmall : Real.sqrt (discriminant a b β) < rootCenter a b β := by
     apply (sq_lt_sq₀ hs.le hK.le).mp
-    rw [hs²]
+    rw [hsq]
     unfold discriminant
     nlinarith
   constructor
