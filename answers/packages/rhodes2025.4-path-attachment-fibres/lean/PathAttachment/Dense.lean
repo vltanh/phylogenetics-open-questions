@@ -1,4 +1,8 @@
-import PathAttachment.Feasibility
+module
+
+public import PathAttachment.Feasibility
+
+@[expose] public section
 
 noncomputable section
 
@@ -13,14 +17,16 @@ def uniformRun (L : ℕ) (hL : 0 < L) :
   start := fun _ => 0
   length := fun _ => L
   length_pos := fun _ => hL
-  bound := by intro i; omega
+  bound := fun _ => Nat.le_of_eq ((Nat.zero_add L).trans (Nat.sub_add_cancel hL).symm)
   separated := by
     intro i j hij
     exact (hij (Subsingleton.elim i j)).elim
   nonneg := by
     intro j
     unfold uniformMass
-    split_ifs <;> positivity
+    split
+    · exact div_nonneg zero_le_one (Nat.cast_nonneg L)
+    · exact le_refl _
   support := by
     intro j
     constructor
@@ -30,9 +36,8 @@ def uniformRun (L : ℕ) (hL : 0 < L) :
         simp [uniformMass, h] at hp
       exact ⟨0, Nat.zero_le j, by simpa using hj⟩
     · rintro ⟨i, hi0, hi1⟩
-      change 0 < uniformMass L j
       have hj : j < L := by simpa using hi1
-      rw [uniformMass, if_pos hj]
+      rw [uniformMass, ite_eq_left hj]
       exact div_pos zero_lt_one (Nat.cast_pos.mpr hL)
 
 theorem uniform_run_cost (L : ℕ) (hL : 0 < L) :
@@ -47,7 +52,7 @@ theorem uniform_mass_total (L : ℕ) (hL : 0 < L) :
         ∑ _j ∈ Finset.range L, (1 / (L : ℝ)) := by
       apply Finset.sum_congr rfl
       intro j hj
-      simp only [uniformMass, if_pos (Finset.mem_range.mp hj)]
+      simp only [uniformMass, ite_eq_left (Finset.mem_range.mp hj)]
     _ = (L : ℝ) * (1 / (L : ℝ)) := by simp
     _ = 1 := by field_simp [hn]
 

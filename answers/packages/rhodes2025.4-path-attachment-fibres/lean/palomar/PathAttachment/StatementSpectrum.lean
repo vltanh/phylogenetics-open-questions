@@ -1,4 +1,8 @@
-import PathAttachment.StatementNetworkLink
+module
+
+public import PathAttachment.StatementNetworkLink
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,13 +1,7 @@
-# Verification
+# Scope of the comparison
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+[Rhodes, Baños, Xu and Ané](https://doi.org/10.1016/j.aam.2024.102804) ask about classes of indistinguishable networks in the introduction. Section 7.1, Proposition 7.1 uses a five-taxon configuration with the cut-edge split on the backbone, restrictions on the exits and sufficiently long pendant edges. It allows complications outside the path model. Its sunlet comparison concerns average distances.
 
-## Scope
+Here all competitors use the same weighted caterpillar and added taxon. Correcting for known side pendant lengths gives observations at fixed knots. Off the path, a binary mixing network can create arbitrary dependence between the route length and the chosen source. The decoder uses their mean length and the source marginal. Equal average distances can coexist with different distributions of displayed unrooted trees. The example in Section 5 separates the corresponding minima.
 
-Lean computes the finite route law of a ranked mixing graph. Raw feasibility uses a positive decoded stem and nonnegative masses with no isolated positive knot. The minimum and spectrum use an explicit run decomposition. The paper interprets the ordered metric knots as a specified caterpillar with corrected pendant lengths. The equivalence class uses average distances on a fixed path with a single reticulate taxon. Other displayed-tree data may distinguish the networks.
-
-## Argument
-
-The recursion expands each incoming choice into a convex mixture. For an attachment inside a gap, distance to each anchor is affine in location. Consecutive slopes give the endpoint masses. Alternating marked knots bound the source count, and an edge cover attains it. Degree balance transfers this to a reticulation bound. Centered perturbations preserve both endpoint contributions and give distinct sites. Ladder heights telescope along every route, so the profile is unchanged for every larger count.
-
-The graph uses lower-index parents. In the backwards expansion a positive inheritance weight contributes exactly its mixture coefficient. Every complete route in a realizing ladder has the specified length because edge lengths are differences of increasing vertex heights. The route calculation allows dependence between source location and route length in a general network.
+[The fixed donor tree analysis](https://github.com/vltanh/phylogenetics-open-questions/pull/1191) treats coalescent gene trees and calibrated times. Those data have a different sampling mechanism. In the path model, displayed topology means the direct result of the independent parental choices, followed by pruning and suppression.

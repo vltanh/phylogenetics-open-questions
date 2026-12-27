@@ -1,4 +1,8 @@
-import PathAttachment.StatementRouting
+module
+
+public import PathAttachment.StatementRouting
+
+@[expose] public section
 
 noncomputable section
 
@@ -18,16 +22,29 @@ def ladderProgram (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
     (v : Fin (2 * k)) : RankedStep v :=
   if hsrc : v.val < k then .source
   else if hhyb : v.val + 1 < 2 * k then
-    let p : Fin (2 * k) := ⟨if v.val = k then 0 else v.val - 1, by
-      split_ifs <;> have := v.isLt <;> omega⟩
-    let q : Fin (2 * k) := ⟨v.val - k + 1, by have := v.isLt; omega⟩
-    .mix p q (by dsimp [p]; split_ifs <;> omega) (by dsimp [q]; omega)
+    have lo : k ≤ v.val := Nat.le_of_not_lt hsrc
+    have pos : 0 < v.val := Nat.lt_of_lt_of_le hk lo
+    have pred : (if v.val = k then 0 else v.val - 1) < v.val := by
+      split
+      · exact pos
+      · exact Nat.sub_lt pos Nat.one_pos
+    have above : 1 < k := Nat.lt_of_add_lt_add_left
+      (show k + 1 < k + k from (Nat.two_mul k) ▸
+        Nat.lt_of_le_of_lt (Nat.add_le_add_right lo 1) hhyb)
+    have prev : v.val - k + 1 < v.val :=
+      (Nat.add_lt_add_left above (v.val-k)).trans_eq (Nat.sub_add_cancel lo)
+    let p : Fin (2 * k) := ⟨if v.val = k then 0 else v.val - 1, Nat.lt_trans pred v.isLt⟩
+    let q : Fin (2 * k) := ⟨v.val - k + 1, Nat.lt_trans prev v.isLt⟩
+    .mix p q pred prev
       (ladderHeight k c v.val - ladderHeight k c p.val)
       (ladderHeight k c v.val - ladderHeight k c q.val)
       (routePrefix w q.val / routePrefix w (q.val + 1))
   else
-    let p : Fin (2 * k) := ⟨2 * k - 2, by omega⟩
-    .pass p (by have := v.isLt; dsimp [p]; omega)
+    have bound : 2 ≤ 2*k := Nat.mul_le_mul_left 2 hk
+    have pred : 2*k - 2 < v.val :=
+      (Nat.sub_lt_iff_lt_add bound).mpr (Nat.lt_add_one_of_le (Nat.le_of_not_lt hhyb))
+    let p : Fin (2 * k) := ⟨2 * k - 2, Nat.lt_trans pred v.isLt⟩
+    .pass p pred
       (ladderHeight k c v.val - ladderHeight k c p.val)
 
 def stepMean {N : ℕ} (P : ∀ v : Fin N, RankedStep v) (M : Fin N → ℝ) (v : Fin N) : ℝ :=
@@ -48,12 +65,8 @@ def ladderDistribution (k : ℕ) (w : ℕ → ℝ) (v i : ℕ) : ℝ :=
   else if v + 1 < 2 * k then prefixDistribution w (v - k + 2) i
   else prefixDistribution w k i
 
-def ladderSink (k : ℕ) (hk : 0 < k) : Fin (2 * k) := ⟨2 * k - 1, by omega⟩
-
-/-- The literal ranked ladder has the prescribed independent-parent source
-law and the same total off-backbone length c on average. Each edge length is
-a strict positive difference of a node potential; therefore every complete
-source-to-sink route in fact has total length c. -/
+def ladderSink (k : ℕ) (hk : 0 < k) : Fin (2 * k) := ⟨2 * k - 1,
+  Nat.sub_lt (Nat.mul_pos (by decide) hk) Nat.one_pos⟩
 
 def Route.AllLengths {ι : Type*} : Route ι → ℝ → Prop
   | .source _, c => c = 0

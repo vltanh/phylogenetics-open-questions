@@ -1,5 +1,9 @@
-import PathAttachment.NetworkCount
-import PathAttachment.Physical
+module
+
+public import PathAttachment.NetworkCount
+public import PathAttachment.Physical
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,8 @@
-import PathAttachment.LadderRouting
+module
+
+public import PathAttachment.LadderRouting
+
+@[expose] public section
 
 noncomputable section
 
@@ -29,11 +33,22 @@ structure NetworkWitness (n : ℕ) (t f : ℕ → ℝ) (r : ℕ) where
 def NetworkRealizes (n : ℕ) (t f : ℕ → ℝ) (r : ℕ) : Prop :=
   Nonempty (NetworkWitness n t f r)
 
+/-- Displayed probability of reaching a gap strictly before knot j. -/
+def quartet {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ :=
+  ∑ i, if (A i).edge < j then (A i).weight else 0
+
+def NetworkWitness.leftOf {n r : ℕ} {t f : ℕ → ℝ}
+    (W : NetworkWitness n t f r) (j : ℕ) : ℝ :=
+  ∑ s, if W.sourceEdge s < j then (dagRoute W.program W.sink).mass s else 0
+
+def JointRealizes (n : ℕ) (t f q : ℕ → ℝ) (r : ℕ) : Prop :=
+  ∃ W : NetworkWitness n t f r, ∀ j ≤ n, W.leftOf j = q j
+
 theorem fin_atoms_ladder_realizes {k : ℕ} (hk : 0 < k)
     (n : ℕ) (t : ℕ → ℝ) (ht : StrictMono t) (c : ℝ) (hc : 0 < c)
     (A : Fin k → Atom) (hA : Valid n A) (hweight : weight A = 1)
     (hinj : Function.Injective (fun i => (A i).point t)) :
-    NetworkRealizes n t (profile t c A) (k - 1) := by
+    JointRealizes n t (profile t c A) (quartet A) (k - 1) := by
   classical
   let w : ℕ → ℝ := fun i => if hi : i < k then (A ⟨i, hi⟩).weight else 0
   let P := ladderProgram k hk w c
@@ -44,7 +59,7 @@ theorem fin_atoms_ladder_realizes {k : ℕ} (hk : 0 < k)
     if hi : i.val < k then (A ⟨i.val, hi⟩).point t else 0
   have hw : ∀ i < k, 0 < w i := by
     intro i hi
-    simp only [w, dif_pos hi]
+    simp only [w, dite_eq_left hi]
     exact add_pos (hA ⟨i, hi⟩).1.1 (hA ⟨i, hi⟩).1.2
   have htotal : routePrefix w k = 1 := by
     unfold routePrefix
@@ -117,7 +132,7 @@ theorem fin_atoms_ladder_realizes {k : ℕ} (hk : 0 < k)
     source_right := ?_
     source_injective := ?_
     observation := fun j _ => hobs j
-  }⟩
+  }, ?_⟩
   · have hs₀ : ¬ sink.val < k := by dsimp [sink, ladderSink]; omega
     have hs₁ : ¬ sink.val + 1 < 2 * k := by dsimp [sink, ladderSink]; omega
     simp [ladderRole, hs₀, hs₁]
@@ -138,18 +153,35 @@ theorem fin_atoms_ladder_realizes {k : ℕ} (hk : 0 < k)
     have heq := hinj hpoints
     exact Fin.ext (congrArg (@Fin.val k) heq)
 
+  · intro j _
+    change (∑ s, if edge s < j then (dagRoute P sink).mass s else 0) = quartet A j
+    symm
+    let emb : Fin k → Fin (2*k) := fun i => ⟨i.val, by have := i.isLt; omega⟩
+    have hemb : Function.Injective emb := by
+      intro i l h
+      exact Fin.ext (congrArg (@Fin.val (2*k)) h)
+    unfold quartet
+    apply Fintype.sum_of_injective emb hemb
+    · intro s hs
+      have hnot : ¬s.val < k := by
+        intro hlt
+        exact hs ⟨⟨s.val,hlt⟩,Fin.ext rfl⟩
+      simp [hmass,hnot]
+    · intro i
+      simp [hmass,emb,edge,w,i.isLt]
+
 /-- Every positive finite physical atom law has a concrete binary ranked
 network realization with exactly one fewer reticulation than source sites. -/
-theorem atom_ladder_realizes {ι : Type*} [Fintype ι]
+theorem joint_ladder_realizes {ι : Type*} [Fintype ι]
     (n : ℕ) (t : ℕ → ℝ) (ht : StrictMono t) (c : ℝ) (hc : 0 < c)
     (A : ι → Atom) (hA : Valid n A) (hweight : weight A = 1)
     (hinj : Function.Injective (fun i => (A i).point t)) :
-    NetworkRealizes n t (profile t c A) (Fintype.card ι - 1) := by
+    JointRealizes n t (profile t c A) (quartet A) (Fintype.card ι - 1) := by
   classical
   have hk : 0 < Fintype.card ι := by
     by_contra h
     have hzero : Fintype.card ι = 0 := by omega
-    letI : IsEmpty ι := Fintype.card_eq_zero_iff.mp hzero
+    have : IsEmpty ι := Fintype.card_eq_zero_iff.mp hzero
     have hz : weight A = 0 := by simp [weight]
     linarith
   let E := Fintype.equivFin ι
@@ -169,8 +201,19 @@ theorem atom_ladder_realizes {ι : Type*} [Fintype ι]
       c + ∑ i : ι, (A i).potential t j
     rw [E.symm.sum_comp (fun i => (A i).potential t j)]
   have hr := fin_atoms_ladder_realizes hk n t ht c hc B hB hBw hBi
-  rw [hprofile] at hr
+  have hquart : quartet B = quartet A := by
+    funext j
+    exact E.symm.sum_comp (fun i => if (A i).edge < j then (A i).weight else 0)
+  rw [hprofile,hquart] at hr
   exact hr
+
+theorem atom_ladder_realizes {ι : Type*} [Fintype ι]
+    (n : ℕ) (t : ℕ → ℝ) (ht : StrictMono t) (c : ℝ) (hc : 0 < c)
+    (A : ι → Atom) (hA : Valid n A) (hweight : weight A = 1)
+    (hinj : Function.Injective (fun i => (A i).point t)) :
+    NetworkRealizes n t (profile t c A) (Fintype.card ι - 1) := by
+  obtain ⟨W,_⟩ := joint_ladder_realizes n t ht c hc A hA hweight hinj
+  exact ⟨W⟩
 
 end PathAttachment
 

@@ -1,4 +1,8 @@
-import PathAttachment.Fibres
+module
+
+public import PathAttachment.Fibres
+
+@[expose] public section
 
 noncomputable section
 

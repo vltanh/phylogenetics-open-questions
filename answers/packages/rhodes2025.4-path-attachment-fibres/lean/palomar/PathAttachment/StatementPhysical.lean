@@ -1,5 +1,8 @@
-import PathAttachment.StatementNetworkCount
-import PathAttachment.StatementDense
+module
+
+public import PathAttachment.StatementNetworkCount
+
+@[expose] public section
 
 noncomputable section
 

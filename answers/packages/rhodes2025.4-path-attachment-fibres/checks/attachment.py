@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact decoder for a fixed caterpillar backbone, using rational arithmetic.
 
-Input: {"knots": [...], "profile": [...]}; entries are integers or rational
-strings. Profile entries have the known base-leaf pendant lengths removed.
-Output includes a minimum-site law and a dual certificate for its minimality.
+The JSON object has arrays "knots" and "profile" with integers or rational
+strings and an optional "quartets" array. Subtract known pendant lengths from
+the profile. The result includes a law attaining the minimum number of sites.
 """
 from fractions import Fraction as Q
 import argparse
@@ -47,7 +47,7 @@ def canonical(knots, values):
 
 
 def realize(knots, mass):
-    """Minimum strict-interior-site law; raises on isolated positive masses."""
+    """Realize the minimum interior law or reject an isolated positive mass."""
     blocks = runs(mass)
     if any(len(b) == 1 for b in blocks):
         raise ValueError("No binary strict-interior realization: singleton positive-mass run")
@@ -76,6 +76,7 @@ def realize(knots, mass):
 
 
 def decoder(knots, values):
+    knots = list(map(Q, knots))
     mass, stem = canonical(knots, values)
     atoms, witness = realize(knots,mass)
     return {"canonical_masses":mass,"mean_off_backbone_length":stem,
@@ -84,11 +85,55 @@ def decoder(knots, values):
             "minimum_reticulations":len(atoms)-1}
 
 
+def joint_decoder(knots, values, quartets):
+    """Decode the distances and cumulative quartet probabilities at all knots.
+
+    For an interior knot j, use the displayed probability of h with the
+    first anchor against j and the last anchor. Include endpoints 0 and 1.
+    """
+    knots, values, quartets = (list(map(Q, seq)) for seq in (knots, values, quartets))
+    masses, stem = canonical(knots, values)
+    if len(quartets) != len(knots) or quartets[0] != 0 or quartets[-1] != 1:
+        raise ValueError("Expected a quartet probability per knot with endpoints 0 and 1")
+    prefix = Q(0)
+    gaps, atoms = {}, []
+    for j, (a, b) in enumerate(zip(quartets, quartets[1:])):
+        prefix += masses[j]
+        if a == prefix == b:
+            continue
+        if not a < prefix < b:
+            raise ValueError(f"Incompatible distance and quartet inputs in gap {j}")
+        left, right = prefix - a, b - prefix
+        gaps[j] = (left, right)
+        position = (left * knots[j] + right * knots[j+1]) / (b-a)
+        atoms.append((position, b-a))
+    return {"canonical_masses": masses, "mean_off_backbone_length": stem,
+            "endpoint_totals": gaps, "atoms": atoms,
+            "minimum_attachment_sites": len(atoms),
+            "minimum_reticulations": len(atoms) - 1}
+
+
+def joint_errors(knots, quartets, epsilon, delta):
+    """Return error bounds on endpoint totals and certified occupied gaps."""
+    knots, q = list(map(Q, knots)), list(map(Q, quartets))
+    epsilon, delta = Q(epsilon), Q(delta)
+    if len(knots) < 2 or len(q) != len(knots) or min(epsilon, delta) < 0:
+        raise ValueError("Require aligned knot and quartet arrays and nonnegative radii")
+    radii, occupied = [], []
+    for j, (a, b) in enumerate(zip(knots, knots[1:])):
+        if b <= a:
+            raise ValueError("Knots must increase strictly")
+        radii.append(epsilon / (b-a) + delta)
+        if q[j+1] - q[j] > 2*delta:
+            occupied.append(j)
+    return radii, occupied
+
+
 def network(knots, atoms, stem):
     """Literal binary DAG realizing the decoded law, all edges positive.
 
     Edges are (parent, child, substitution length, inheritance probability).
-    The path endpoints are base leaves; each interior knot has one side leaf.
+    The path endpoints are base leaves. Each interior knot has one side leaf.
     """
     knots = list(map(Q, knots))
     stem = Q(stem)
@@ -141,7 +186,10 @@ def main():
     args = ap.parse_args()
     with open(args.input) as handle:
         data = json.load(handle, parse_float=Q)
-    result = decoder([Q(x) for x in data['knots']], [Q(x) for x in data['profile']])
+    if 'quartets' in data:
+        result = joint_decoder(data['knots'], data['profile'], data['quartets'])
+    else:
+        result = decoder(data['knots'], data['profile'])
     print(json.dumps(result,default=str,indent=2))
 
 

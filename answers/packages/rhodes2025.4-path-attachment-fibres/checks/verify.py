@@ -5,7 +5,7 @@ from itertools import combinations, product
 from collections import defaultdict, deque
 import json
 import random
-from attachment import canonical, decoder, network, profile, realize, runs
+from attachment import canonical, decoder, joint_decoder, joint_errors, network, profile, realize, runs
 
 
 def neighbours(edges):
@@ -50,6 +50,7 @@ def graph_check(knots,atoms,c):
     assert sum(len(incoming[v])==2 for v in vertices)==k-1
     retics=[v for v in vertices if len(incoming[v])==2]
     expected={a:Q(0) for a in leaves if a!='h'};total=Q(0)
+    quartets = [Q(0) for _ in knots]
     for choices in product((0,1),repeat=len(retics)):
         removed=set();prob=Q(1)
         for v,ch in zip(retics,choices):
@@ -57,13 +58,27 @@ def graph_check(knots,atoms,c):
             prob*=kept[3];removed.add((gone[0],gone[1]))
         tree=[e for e in edges if (e[0],e[1]) not in removed]
         total+=prob
+        last = base(len(knots)-1)
+        h0 = distance(tree, 'h', base(0))
+        hn = distance(tree, 'h', last)
+        for i in range(1, len(knots)-1):
+            before = h0 + distance(tree, base(i), last)
+            after = hn + distance(tree, base(0), base(i))
+            other = distance(tree, 'h', base(i)) + distance(tree, base(0), last)
+            assert min(before, after) < other == max(before, after)
+            if before < after:
+                quartets[i] += prob
         for a in expected:expected[a]+=prob*distance(tree,'h',a)
         for i,j in combinations(range(len(knots)),2):
             assert distance(tree,base(i),base(j))==abs(knots[i]-knots[j])+pendant(i)+pendant(j)
     assert total==1
     f=profile(knots,atoms,c)
     for i in range(len(knots)):assert expected[base(i)]==f[i]+pendant(i)
-    # Removing all bridges leaves exactly one nontrivial component if k>1.
+    quartets[-1] = Q(1)
+    assert quartets == [sum(w for z, w in atoms if z < t) for t in knots]
+    compressed = joint_decoder(knots, f, quartets)
+    assert profile(knots, compressed["atoms"], c) == f
+    # Edges on cycles belong to the ladder blob.
     cyclic=[]
     for i,e in enumerate(edges):
         adj=neighbours(edges[:i]+edges[i+1:]);seen={e[0]};todo=[e[0]]
@@ -92,7 +107,60 @@ def brute_min(mask):
     return best
 
 
+def joint_checks():
+    # Same average distances, different sets of occupied edges.
+    t = list(map(Q, range(4)))
+    first = [(Q(1, 2), Q(1, 2)), (Q(5, 2), Q(1, 2))]
+    c = Q(1)
+    f = profile(t, first, c)
+    q = [Q(0), Q(3, 8), Q(5, 8), Q(1)]
+    b = joint_decoder(t, f, q)
+    assert b["minimum_reticulations"] == 2 > decoder(t, f)["minimum_reticulations"] == 1
+    assert profile(t, b["atoms"], c) == f
+    graph_check(t, first, c)
+    graph_check(t, b["atoms"], c)
+    for bad in [[0, Q(1, 4), Q(1, 2), 1], [0, Q(1, 2), Q(1, 4), 1],
+                [0, Q(3, 8), Q(5, 8), 0], [0, Q(3, 8), 1]]:
+        try:
+            joint_decoder(t, f, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("infeasible input accepted")
+    rng = random.Random(430)
+    for n in range(1, 8):
+        knots = [Q(i*i+i, 2) for i in range(n+1)]
+        for rep in range(15):
+            atoms = [(knots[j] + Q(a, 7) * (knots[j+1]-knots[j]), Q(rng.randrange(1, 10)))
+                     for j in range(n) for a in range(1, 7) if rng.randrange(5) == 0]
+            if not atoms:
+                continue
+            total = sum(w for _, w in atoms)
+            atoms = [(z, w/total) for z, w in atoms]
+            f = profile(knots, atoms, c)
+            q = [sum((w for z, w in atoms if z < t), Q(0)) for t in knots]
+            record = joint_decoder(knots, f, q)
+            compressed = record["atoms"]
+            assert profile(knots, compressed, c) == f
+            assert all(sum(w for z, w in compressed if z < t) == p for t, p in zip(knots, q))
+            assert len(compressed) == sum(x < y for x, y in zip(q, q[1:]))
+            if rep == 0:
+                graph_check(knots, compressed, c)
+            eps = Q(1, 100)
+            delta = min(w for z, w in compressed) / 5
+            noisy_q = [p + rng.choice([-delta, delta]) for p in q]
+            noisy_f = [v + rng.choice([-eps, eps]) for v in f]
+            radii, good = joint_errors(knots, noisy_q, eps, delta)
+            assert good == list(record["endpoint_totals"])
+            for j, rad in enumerate(radii):
+                x = (1 + (noisy_f[j+1]-noisy_f[j]) / (knots[j+1]-knots[j])) / 2
+                L, R = record["endpoint_totals"].get(j, (0, 0))
+                assert abs(x - noisy_q[j] - L) <= rad
+                assert abs(noisy_q[j+1] - x - R) <= rad
+
+
 def main():
+    joint_checks()
     assert decoder([0, 3], [2, 3])["atoms"] == [(Q(1), Q(1))]
     for knots, values in [([0, 1], [0, 1]), ([0, 1], [2, 3]),
                           ([0, 1], [2, 4]), ([0, 1], [0, 0]),

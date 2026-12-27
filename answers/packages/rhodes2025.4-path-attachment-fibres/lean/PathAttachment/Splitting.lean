@@ -1,4 +1,8 @@
-import PathAttachment.Feasibility
+module
+
+public import PathAttachment.Feasibility
+
+@[expose] public section
 
 noncomputable section
 
@@ -71,7 +75,7 @@ theorem split_mass (a : Atom) (m : ℕ) (hm : 0 < m) (j : ℕ) :
   by_cases h0 : j = a.edge <;> by_cases h1 : j = a.edge + 1 <;>
     simp [h0, h1, split_left_sum a m hm, split_right_sum a m hm]
 
-theorem split_weight (a : Atom) (m : ℕ) (hm : 0 < m) (i : Fin m) :
+theorem split_weight (a : Atom) (m : ℕ) (_hm : 0 < m) (i : Fin m) :
     (splitAtom a m i).weight = a.weight / (m : ℝ) := by
   simp only [Atom.weight, splitAtom]
   ring

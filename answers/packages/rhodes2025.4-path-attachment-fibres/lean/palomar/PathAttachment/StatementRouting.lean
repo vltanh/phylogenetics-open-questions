@@ -1,4 +1,8 @@
-import PathAttachment.StatementPhysical
+module
+
+public import PathAttachment.StatementPhysical
+
+@[expose] public section
 
 noncomputable section
 

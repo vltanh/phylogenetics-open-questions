@@ -1,4 +1,8 @@
-import PathAttachment.Defs
+module
+
+public import PathAttachment.Defs
+
+@[expose] public section
 
 noncomputable section
 
@@ -52,7 +56,7 @@ theorem atom_prefix_zero (a : Atom) : a.prefix 0 = a.mass 0 := by
   unfold Atom.prefix Atom.mass
   by_cases h : a.edge = 0
   · simp [h]
-  · simp [h, Ne.symm h, Nat.pos_of_ne_zero h]
+  · simp [h, Ne.symm h]
 
 theorem atom_prefix_end (a : Atom) (n : ℕ) (hn : a.edge < n) :
     a.prefix (n - 1) = a.weight - a.mass n := by
@@ -65,12 +69,12 @@ theorem knot_step (t : ℕ → ℝ) (ht : StrictMono t) (i j : ℕ) :
   by_cases hij : i ≤ j
   · have hi0 : t i ≤ t j := ht.monotone hij
     have hi1 : t i ≤ t (j + 1) := ht.monotone (by omega)
-    rw [if_pos hij, abs_of_nonpos (sub_nonpos.mpr hi1),
+    rw [ite_eq_left hij, abs_of_nonpos (sub_nonpos.mpr hi1),
       abs_of_nonpos (sub_nonpos.mpr hi0)]
     ring
   · have hi0 : t j ≤ t i := ht.monotone (by omega)
     have hi1 : t (j + 1) ≤ t i := ht.monotone (by omega)
-    rw [if_neg hij, abs_of_nonneg (sub_nonneg.mpr hi1),
+    rw [ite_eq_right hij, abs_of_nonneg (sub_nonneg.mpr hi1),
       abs_of_nonneg (sub_nonneg.mpr hi0)]
     ring
 

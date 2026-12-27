@@ -1,4 +1,8 @@
-import PathAttachment.StatementRuns
+module
+
+public import PathAttachment.StatementRuns
+
+@[expose] public section
 
 noncomputable section
 

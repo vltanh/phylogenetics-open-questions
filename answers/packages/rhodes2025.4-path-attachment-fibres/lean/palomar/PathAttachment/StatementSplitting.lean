@@ -1,4 +1,8 @@
-import PathAttachment.StatementFeasibility
+module
+
+public import PathAttachment.StatementFeasibility
+
+@[expose] public section
 
 noncomputable section
 

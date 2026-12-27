@@ -1,4 +1,8 @@
-import PathAttachment.StatementAtomLadder
+module
+
+public import PathAttachment.StatementAtomLadder
+
+@[expose] public section
 
 noncomputable section
 

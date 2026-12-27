@@ -1,5 +1,9 @@
-import PathAttachment.NetworkLink
-import PathAttachment.AtomLadder
+module
+
+public import PathAttachment.NetworkLink
+public import PathAttachment.AtomLadder
+
+@[expose] public section
 
 noncomputable section
 
@@ -9,7 +13,7 @@ theorem normalized_law_nonempty {ι : Type*} [Fintype ι]
     (A : ι → Atom) (hw : weight A = 1) : Nonempty ι := by
   classical
   by_contra h
-  letI : IsEmpty ι := ⟨fun i => h ⟨i⟩⟩
+  have : IsEmpty ι := ⟨fun i => h ⟨i⟩⟩
   simp [weight] at hw
 
 theorem normalized_law_card_pos {ι : Type*} [Fintype ι]

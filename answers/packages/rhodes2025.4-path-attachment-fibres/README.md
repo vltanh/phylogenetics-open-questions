@@ -1,76 +1,31 @@
-# Exact average-distance fibres on a fixed path backbone
+# Average distances, displayed quartets and reticulation counts on a fixed caterpillar
 
-Partial result for [rhodes2025.4](../../../questions/rhodes2025.4.json).
+[Paper](docs/paper.pdf) · [Lean correspondence](docs/FORMALIZATION.md) · [Model](COVERAGE.md) · [Sources](RESEARCH.md)
 
-Lean computes the finite route law of a ranked mixing graph. Raw feasibility uses a positive decoded stem and nonnegative masses with no isolated positive knot. The minimum and spectrum use an explicit run decomposition. The paper interprets the ordered metric knots as a specified caterpillar with corrected pendant lengths.
+For one added taxon on a known metric caterpillar, average distances determine the mean length outside the backbone and canonical masses on its knots. A positive binary realization exists exactly for a positive mean and nonnegative masses with no isolated positive knot. Its minimum reticulation count is the sum of half the positive run lengths rounded up separately, minus one. Adding the unrooted displayed topology law determines the mass and first moment in each gap. The joint feasibility test is exact and the joint minimum is the number of occupied gaps minus one. Every larger count occurs in either model.
 
-## Result
+The path and added taxon are fixed. Sources lie strictly inside backbone gaps. The binary mixing graph permits stacks, independent parental choices and freely chosen positive arc lengths. The displayed quartets are marginal topologies of these switchings. The deterministic error bounds require a known metric backbone, with a separation condition for gap selection.
 
-For a **known metric caterpillar backbone and known additional taxon**, consider
-positive binary mixing DAGs whose sources attach strictly inside backbone
-edges. The data are fixed-edge displayed-tree average distances. The model
-allows reticulation stacks and does not impose a clock or tree-childness.
+## Exact examples
 
-If `f_i` is the distance to anchor `i` after subtracting its known pendant
-length, define `s_i = (f_(i+1)-f_i)/(t_(i+1)-t_i)`. The observable law has unique
-canonical masses
-
-```
-p_0 = (1+s_0)/2
-p_i = (s_i-s_(i-1))/2    (0<i<n)
-p_n = (1-s_(n-1))/2
-c   = (f_0+f_n-(t_n-t_0))/2.
+```sh
+python3 -B checks/attachment.py checks/example.json
+python3 -B checks/attachment.py checks/joint.json
+python3 -B checks/verify.py
 ```
 
-- **Complete equivalence coordinates**. Two laws give the same average-distance
-  profile exactly when their canonical masses and mean off-backbone length `c`
-  agree.
-- **Exact binary-positive feasibility**. `c>0`, all masses nonnegative, and no
-  singleton positive-mass run. Strictly interior source positions avoid
-  degree-four anchors and zero-length subdivisions.
-- **Minimum attachment sites**. If positive run lengths are `r_1,...,r_b`, then
-  `K = sum ceil(r_i/2)`. An explicit weighted path cover attains it. Alternating
-  positive knots give a matching lower certificate.
-- **Minimum reticulations and spectrum**. The least count is `K-1`, and every
-  larger count has a positive binary realization with the same average
-  distances. A literal ladder realizes the source law. Within-gap splitting
-  preserves the profile while adding distinct sites.
-- **Arbitrarily large required complexity**. Uniform positive masses on
-  `2r+2` anchors require `r` reticulations within this class.
+Supply increasing `knots` and the `profile` of distances from the added taxon after subtracting each known side pendant length. Use rational strings for fractions. The optional `quartets` vector gives the probability of attachment strictly to the left of each knot, including boundary values 0 and 1. In the joint example, omitting the quartet input reduces the minimum from two reticulations to one. The tests independently compute the displayed splits by the four-point rule for small networks.
 
-The general catalogue question remains open. This does not identify arbitrary
-network topology, recover an unknown backbone, transfer the result to the
-network coalescent or sequence data, or give a calibrated noisy-data estimator.
+## Replay
 
-## Files
+Use the toolchain and dependency pins in `lean/`. The local Comparator check requires the export and kernel executables supplied with the toolchain.
 
-- [Manuscript source](docs/paper.tex) and [PDF](docs/paper.pdf).
-- [Formal coverage map](COVERAGE.md), with declaration-level model boundaries.
-- [Source model](RESEARCH.md) and [proof outline](research/independent-source-review.md).
-- `lean/PathAttachment/` covers finite laws, canonical inversion, path covers,
-  exact feasibility and minima, graph counting, actual DAG routing, ladder
-  construction, and same-profile refinements.
-- `lean/palomar/PathAttachment/` contains independent Challenge/Solution, Comparator
-  configuration, and official v0.4 metadata.
-- [Exact decoder](checks/attachment.py) and [independent checks](checks/verify.py).
-
-## Reproduce
-
-```bash
-python checks/verify.py
-python checks/attachment.py checks/example.json
-python lean/scripts/sync_palomar.py --check
-python lean/scripts/audit_sources.py
+```sh
+python3 -B lean/scripts/audit_sources.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/check_routes.py
+python3 -B checks/build_archive.py --check
 ```
 
-The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
-
-Run the Lean checks from `lean/`.
-
-```bash
-lake build PathAttachment Palomar
-lake env lean scripts/Audit.lean
-lake comparator --config=palomar/PathAttachment/comparator.json
-```
-
-The exact checks compare the decoder against exhaustive edge covers and evaluate the displayed trees of positive ladders. They include the centered split construction, invalid profiles, repeated sources and endpoint exclusions.
+The statement placeholders belong to [Challenge](lean/palomar/PathAttachment/Challenge.lean). [Solution](lean/palomar/PathAttachment/Solution.lean) imports the proof library. The [configuration](lean/palomar/PathAttachment/comparator.json) lists the checked declarations. The archive contains the sources, the compiled manuscript and the replay scripts.

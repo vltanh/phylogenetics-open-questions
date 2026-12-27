@@ -1,4 +1,8 @@
-import PathAttachment.StatementDefs
+module
+
+public import PathAttachment.StatementDefs
+
+@[expose] public section
 
 noncomputable section
 

@@ -36,12 +36,12 @@ def main():
 
     folder = ROOT/'palomar/PathAttachment'
     statements = {'PathAttachment.' + p.stem: p for p in folder.glob('Statement*.lean')}
-    assert imports(challenge) == ['PathAttachment.StatementSpectrum']
+    assert imports(challenge) == ['PathAttachment.StatementJoint']
     pending = imports(challenge)
     seen = set()
     while pending:
         module = pending.pop()
-        if module == 'Mathlib' or module in seen:
+        if module.startswith('Mathlib.') or module in seen:
             continue
         assert module in statements, module
         body = strip_comments(statements[module].read_text())

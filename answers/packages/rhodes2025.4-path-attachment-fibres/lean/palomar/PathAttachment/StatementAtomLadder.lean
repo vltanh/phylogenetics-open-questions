@@ -1,4 +1,8 @@
-import PathAttachment.StatementLadderRouting
+module
+
+public import PathAttachment.StatementLadderRouting
+
+@[expose] public section
 
 noncomputable section
 
@@ -26,5 +30,15 @@ structure NetworkWitness (n : ℕ) (t f : ℕ → ℝ) (r : ℕ) where
 
 def NetworkRealizes (n : ℕ) (t f : ℕ → ℝ) (r : ℕ) : Prop :=
   Nonempty (NetworkWitness n t f r)
+
+def quartet {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ :=
+  ∑ i, if (A i).edge < j then (A i).weight else 0
+
+def NetworkWitness.leftOf {n r : ℕ} {t f : ℕ → ℝ}
+    (W : NetworkWitness n t f r) (j : ℕ) : ℝ :=
+  ∑ s, if W.sourceEdge s < j then (dagRoute W.program W.sink).mass s else 0
+
+def JointRealizes (n : ℕ) (t f q : ℕ → ℝ) (r : ℕ) : Prop :=
+  ∃ W : NetworkWitness n t f r, ∀ j ≤ n, W.leftOf j = q j
 
 end PathAttachment

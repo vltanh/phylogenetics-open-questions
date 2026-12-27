@@ -1,4 +1,8 @@
-import PathAttachment.Runs
+module
+
+public import PathAttachment.Runs
+
+@[expose] public section
 
 noncomputable section
 
@@ -23,7 +27,7 @@ theorem decoded_prefix (n : ℕ) (t f : ℕ → ℝ) (k : ℕ) (hk : k < n) :
     rw [Finset.sum_range_succ, ih (by omega)]
     have hk1 : k + 1 < n := by omega
     simp only [decode, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
-      if_pos hk1, Nat.add_sub_cancel]
+      ite_eq_left hk1, Nat.add_sub_cancel]
     ring
 
 theorem decoded_total (n : ℕ) (hn : 0 < n) (t f : ℕ → ℝ) :
@@ -49,7 +53,7 @@ theorem mass_total {ι : Type*} [Fintype ι] (n : ℕ) (A : ι → Atom)
   simp [Finset.sum_add_distrib, hi, hi1]
 
 theorem recover_decode {ι : Type*} [Fintype ι]
-    (n : ℕ) (hn : 0 < n) (t : ℕ → ℝ) (ht : StrictMono t)
+    (n : ℕ) (_hn : 0 < n) (t : ℕ → ℝ) (ht : StrictMono t)
     (c : ℝ) (A : ι → Atom) (hA : ∀ i, (A i).edge < n) (hw : weight A = 1) :
     ∀ j, mass A j = decode n t (profile t c A) j := by
   intro j
@@ -95,7 +99,7 @@ theorem reconstruct_profile {ι : Type*} [Fintype ι]
       rw [hm] at hh
       have hj1 : j + 1 < n := by omega
       simp only [decode, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
-        if_pos hj1, Nat.add_sub_cancel] at hh
+        ite_eq_left hj1, Nat.add_sub_cancel] at hh
       have hprev := ih (by omega)
       linarith
   have hd : ∀ j ≤ n,

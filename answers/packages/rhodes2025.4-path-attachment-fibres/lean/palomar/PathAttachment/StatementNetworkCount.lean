@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import PathAttachment.StatementDense
 
 @[expose] public section
 
