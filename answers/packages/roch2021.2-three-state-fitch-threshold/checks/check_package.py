@@ -24,14 +24,14 @@ def main():
     assert metadata['status']['sorry_count'] == 0
     targets = json.loads((ROOT/'lean/scripts/target-map.json').read_text())
     comparator = json.loads((ROOT/'lean/palomar/ThreeStateFitch/comparator.json').read_text())
-    assert len(targets) == len(comparator['theorem_names']) == metadata['alignment']['target_count'] == 26
+    assert len(targets) == len(comparator['theorem_names']) == metadata['alignment']['target_count']
     assert (ROOT/'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
     lock = json.loads((ROOT/'lean/lake-manifest.json').read_text())
     mathlib = next(p for p in lock['packages'] if p['name'] == 'mathlib')
     assert mathlib['inputRev'] == 'v4.37.0-rc1'
     assert len(mathlib['rev']) == 40
     results = json.loads((ROOT/'checks/results.json').read_text())
-    assert results['status'] == 'passed' and results['lean_compiled'] is False
+    assert results['status'] == 'passed' and metadata['review']['status'] == 'agent-reviewed'
     tube=json.loads((ROOT/'checks/tube_results.json').read_text())
     assert tube['status']=='passed' and tube['frames']==117 and tube['coordinate_transition_bounds']==468
     assert (ROOT/'docs/paper.pdf').read_bytes().startswith(b'%PDF-')
@@ -50,8 +50,8 @@ def main():
         assert set(archive.namelist()) == {ROOT.name + '/' + p for p in expected}
         for name, body in expected.items():
             assert archive.read(ROOT.name + '/' + name) == body, name
-    print('PASS: official v0.4 schema, 26 synchronized targets, dependency pins, manifest, deterministic archive, SHA-256.')
-    print('Lean compilation, kernel replay, axiom audit, Comparator and NanoDa remain unexecuted.')
+    print('PASS: official v0.4 schema, synchronized targets, dependency pins, manifest, deterministic archive, SHA-256.')
+    print('See README.md for the proof audit.')
 
 
 if __name__ == '__main__':

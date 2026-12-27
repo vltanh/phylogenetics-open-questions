@@ -25,7 +25,7 @@ theorem certificate_step {ι : Type*} [DecidableEq ι]
     · simp [Function.update_of_ne hl]
   by_cases hx : x = i
   · subst x
-    simp only [Function.update_same] at hj
+    simp only [Function.update_self] at hj
     have hcase : j < a i ∨ j = a i := by omega
     rcases hcase with hj | rfl
     · exact hhead.trans (ha i j hj l)
@@ -102,8 +102,8 @@ lemma selected_product_max {α : Type*} [DecidableEq α]
     (prod_nonneg (fun z (_ : z ∈ A ∩ B) => hf z))
   have ha := prod_sdiff (s₁ := A ∩ B) (s₂ := A) inter_subset_left (f := f)
   have hb := prod_sdiff (s₁ := A ∩ B) (s₂ := B) inter_subset_right (f := f)
-  have hsa : A \ (A ∩ B) = A \ B := by ext z; simp; tauto
-  have hsb : B \ (A ∩ B) = B \ A := by ext z; simp; tauto
+  have hsa : A \ (A ∩ B) = A \ B := by ext z; simp
+  have hsb : B \ (A ∩ B) = B \ A := by ext z; simp
   rw [hsa] at ha
   rw [hsb] at hb
   simpa only [ha, hb] using hm

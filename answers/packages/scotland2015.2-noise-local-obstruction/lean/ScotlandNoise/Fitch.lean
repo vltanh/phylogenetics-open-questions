@@ -95,7 +95,7 @@ theorem leafSum_eq_sum {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem leaves_quartet {ι : Type*} (i : ι) (q : Fin 3) :
     leaves (quartet i q) = leaves (quartet i 0) := by
-  fin_cases q <;> simp [quartet, leaves] <;> ac_rfl
+  fin_cases q <;> simp [quartet, leaves, ← Multiset.singleton_add, add_comm, add_left_comm, add_assoc]
 
 theorem family_same_leaves {ι : Type*} (B : Tree ι) (σ : ι → Fin 3) :
     leaves (familyTree B σ) = leaves (trueTree B) := by
@@ -140,7 +140,7 @@ theorem single_change {ι κ : Type*} [DecidableEq ι] [Fintype κ]
       score (trueTree B) D + votes D i 0 - votes D i q := by
   rw [family_cost_difference]
   have hs : leafSum (fun j => votes D j 0 -
-      votes D j (Function.update (fun _ => 0) i q j)) B =
+      votes D j (Function.update (fun _ => (0 : Fin 3)) i q j)) B =
       leafSum (fun j => if j = i then votes D i 0 - votes D i q else 0) B := by
     apply leafSum_congr
     intro j
@@ -184,7 +184,7 @@ theorem observed_repair_optimal {ι κ : Type*} [Fintype κ]
     (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
     score (familyTree B (observedRepair D)) D ≤ score (familyTree B σ) D := by
   rw [family_cost_difference, family_cost_difference]
-  apply add_le_add_left
+  apply add_le_add_right
   apply leafSum_mono
   intro i
   have hm := bestChoice_max (votes D i) (σ i)

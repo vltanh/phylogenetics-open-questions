@@ -124,7 +124,7 @@ theorem left_continuous (n : ℕ) (s : ℝ) (p : Character n → ℝ)
   apply continuous_finsetSum
   intro x _
   apply Continuous.mul continuous_const
-  apply Continuous.pow
+  apply Continuous.pow (f := fun t : ℝ => ∏ i, bitAmplitude (s*t) (x i) (y i)) _ 2
   apply continuous_finsetProd
   intro i _
   unfold bitAmplitude

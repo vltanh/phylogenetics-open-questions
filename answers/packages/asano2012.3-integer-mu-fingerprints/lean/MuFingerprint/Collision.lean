@@ -24,7 +24,7 @@ theorem sample_hash_update {Q : ℕ} (v : Vector α) (w : Sample α Q)
       intro b _
       by_cases h : b = a
       · subst b
-        simp only [Function.update_self, if_pos rfl]
+        simp only [Function.update_self, ite_true]
         ring
       · simp [Function.update_apply, h, Ne.symm h]
     _ = _ := by rw [Finset.sum_add_distrib]; simp

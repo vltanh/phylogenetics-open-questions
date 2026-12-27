@@ -186,8 +186,8 @@ theorem witness_local_completion {n : ℕ} (P : PartialSystem n)
         simpa only [pull,hd] using hh
       rw [heq]
       exact pull_treeLike V d hV
-  obtain ⟨r,hr⟩ := ht (OrderEmbedding.refl (Fin 5))
-  exact ⟨r,by simpa only [row,pull] using hr⟩
+  obtain ⟨r,hr⟩ := ht ((OrderIso.refl (Fin 5)).toOrderEmbedding)
+  exact ⟨r,hr⟩
 
 theorem witness_completion_unique {n : ℕ} (P : PartialSystem n) (hP : WitnessHoles P)
     (Q R : System n) (hQ : TreeLike Q) (hR : TreeLike R)

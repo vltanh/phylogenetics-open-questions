@@ -1,11 +1,18 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+
+set_option autoImplicit false
+
+@[expose] public section
 
 /-! Finite, rational semantics for site-linked parsimony. -/
 namespace LinkedParsimony
 
 open scoped BigOperators
 
--- The original quantified finite-function domains need a classical domain equality.
 noncomputable instance (priority := low) functionFintype {I A : Type*}
     [Fintype I] [Fintype A] : Fintype (I → A) := by
   classical
@@ -31,7 +38,7 @@ instance cubeNonempty (n : ℕ) : Nonempty (Cube n) := by
   induction n with
   | zero => exact inferInstanceAs (Nonempty Unit)
   | succ n ih =>
-      letI : Nonempty (Cube n) := ih
+      let _ : Nonempty (Cube n) := ih
       exact inferInstanceAs (Nonempty (Bool × Cube n))
 
 abbrev CoordinateCost := Bool → Bool → ℚ
@@ -61,7 +68,7 @@ noncomputable def forward {S : Type*} [Fintype S] [Nonempty S]
   | t :: ts, x =>
       minimum (fun y => forward initial ts y + t.transition y x) + t.emission x
 
-/- The head is the latest step. The list order is explicitly reversed time. -/
+/-- Steps occur in reverse chronological order. -/
 def HasTrace {S : Type*} (initial : S → ℚ) : List (Step S) → S → ℚ → Prop
   | [], x, z => z = initial x
   | t :: ts, x, z =>
@@ -110,5 +117,57 @@ def HasTreeCost {A : Type*} : Tree A → (A → A → ℚ) → A → ℚ → Pro
   | .fork c₁ t₁ c₂ t₂, incoming, a, z =>
       ∃ b w₁ w₂, HasTreeCost t₁ c₁ b w₁ ∧ HasTreeCost t₂ c₂ b w₂ ∧
         z = incoming a b + w₁ + w₂
+
+def endpoint {A : Type*} : A → List A → A
+  | a, [] => a
+  | _, b :: bs => endpoint b bs
+
+/-- The states in the list label the unary vertices. Only the final arc can be absent. -/
+def chainCharge {A : Type*} (c : A → A → ℚ) (a b : A) (active : Bool) (xs : List A) : ℚ :=
+  walkCost c a xs + if active then c (endpoint a xs) b else 0
+
+def blockCount (q P : ℕ) := 1 + ∑ d ∈ Finset.Icc 1 q, (P / d - 1)
+
+def chainBound (q P : ℕ) := q * blockCount q P
+
+def compatibleChains {E I A : Type*} (len : E → ℕ) (xs : E → I → List A) :=
+  ∀ e i, (xs e i).length = len e
+
+def historyCost {E I A H : Type*} [Fintype E] [Fintype I]
+    (c : H → E → I → A → A → ℚ) (a b : H → E → I → A)
+    (active : H → E → I → Bool) (fee : H → ℚ) (h : H)
+    (xs : E → I → List A) :=
+  fee h + ∑ e, ∑ i, chainCharge (c h e i) (a h e i) (b h e i) (active h e i) (xs e i)
+
+def cycleCharge {q : ℕ} (d : ℕ) (a b : Fin q) : ℚ :=
+  if b.val = (a.val+1) % d then 0 else 1
+
+structure LinkedSite (A : Type*) (r : ℕ) where
+  costs : List CoordinateCost
+  arity : costs.length = r
+  trees : Cube r → Tree A
+
+def bitFee {r : ℕ} (cs : List CoordinateCost) (h : cs.length = r) : Cube r → Cube r → ℚ :=
+  h ▸ kernel cs
+
+def bitStep {r : ℕ} (cs : List CoordinateCost) (h : cs.length = r) :
+    (Cube r → ℚ) → Cube r → ℚ := h ▸ transform cs
+
+noncomputable def linkedValue {A : Type*} [Fintype A] [Nonempty A] {r : ℕ} (a : A)
+    (first : Cube r → Tree A) : List (LinkedSite A r) → Cube r → ℚ
+  | [], x => message (first x) (fun _ _ => 0) a
+  | u :: us, x =>
+    bitStep u.costs u.arity (linkedValue a first us) x + message (u.trees x) (fun _ _ => 0) a
+
+def realized {A : Type*} {r : ℕ} (a : A) (first : Cube r → Tree A) :
+    List (LinkedSite A r) → Cube r → ℚ → Prop
+  | [], x, z => HasTreeCost (first x) (fun _ _ => 0) a z
+  | u :: us, x, z =>
+    ∃ y p w, realized a first us y p ∧ HasTreeCost (u.trees x) (fun _ _ => 0) a w ∧
+      z = p + bitFee u.costs u.arity y x + w
+
+def dominatesLength {A I : Type*} (c : I → A → A → ℚ) (s t : ℕ) : Prop :=
+  ∀ i a b on (xs : List A), xs.length = t → ∃ ys : List A, ys.length = s ∧
+    chainCharge (c i) a b on ys ≤ chainCharge (c i) a b on xs
 
 end LinkedParsimony

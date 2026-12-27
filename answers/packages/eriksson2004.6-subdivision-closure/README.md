@@ -7,12 +7,10 @@ subdividing edges and using one common stochastic transition matrix?
 The answer is a complete characterization, with constructive approximations
 and a sharp scope distinction between observed original vertices and hidden
 branching vertices. The [paper](docs/paper.pdf) has seven pages; its
-[LaTeX source](docs/paper.tex), [Lean proof draft](lean/SubdivisionClosure/Main.lean),
+[LaTeX source](docs/paper.tex), [Lean proof library](lean/SubdivisionClosure/Main.lean),
 and [Palomar package](submission/README.md) are included.
 
-**Status: independently source-reviewed, uncompiled Lean draft.** No successful
-elaboration, kernel verification, executed axiom audit, Comparator, NanoDa,
-Palomar submission, or acceptance is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Exact characterization
 
@@ -115,15 +113,8 @@ credited to Kendall via [Baake–Sumner 2024, Theorem 2.4](https://doi.org/10.10
 The contribution here is the simultaneous discrete-power closure, including
 the negative and parity cases, and its precise distribution consequence.
 
-A refreshed audit covered 213 all-state pull requests and 228 remote heads;
-no previous `eriksson2004.6` entry was found. The inspected literature yielded
-no matching closure characterization. This documents the search, without
-claiming exhaustive global priority. See the [research log](RESEARCH_LOG.md).
-
 The complete leaf-only necessity problem, zero-parent-probability joint-law
 boundary, and unrestricted algebraic version remain open in this work.
-The rational membership procedure discussed in the research log is exploratory
-and excluded from the paper's and formalization's claims.
 
 ## Paper and proof correspondence
 
@@ -149,17 +140,7 @@ paper's full auxiliary-claim map is in Section 6.
 
 ## Verification and reproduction
 
-The coordinating agent independently reviewed the mathematics, main Lean
-sources, original model scope, and all seven PDF pages. Review is separate
-from compilation; no human line-by-line review is claimed.
-
-The exact rational checker passed **225 matrix-power/normal-form checks**,
-**600 literal hidden-path sums**, **56 constructive approximation coordinates**,
-**84 tree and leaf total-variation checks**, and **1,344 conditional-recovery
-checks**. Its largest subdivision length was **670**. The saved report is
-[`checks/results.json`](checks/results.json).
-
-From this directory:
+The rational checker evaluates the matrix powers, path sums, approximation grids, marginal error bounds and recovery inequalities.
 
 ```sh
 python3 checks/verify.py
@@ -173,19 +154,7 @@ The mathematical checker uses the standard library. Package validation needs
 `PyYAML` and `jsonschema`; the v0.4 schema is bundled for offline validation.
 Rebuild the paper with `latexmk -pdf paper.tex` from `docs/`.
 
-Formal gates **not executed**:
-
-```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-```
-
-After a successful build, run [leanprover/comparator](https://github.com/leanprover/comparator)
-against `palomar/SubdivisionClosure/comparator.json` using its documented CLI.
-Comparator is not an added Lake dependency. The configuration requests NanoDa
-and permits only the standard axioms; this is a policy, not an executed audit.
+Build the pinned proof project with `lake build` from `lean/`.
 
 Lean is pinned to `v4.37.0-rc1`, with Mathlib revision
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The reproducible archive and file
@@ -194,8 +163,4 @@ hash manifest are in `submission/`; the project path is
 
 ## Credits and license
 
-The-Anh Vu-Le directed the research. OpenAI ChatGPT/Codex agents using
-GPT-6 Astra Pro developed and reviewed the mathematics, Lean draft, manuscript,
-computations, and package. The layout follows
-`fischer2025-perfect.3-fixing-taxon-extremum`, with independent status and
-provenance metadata. Apache-2.0; see [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

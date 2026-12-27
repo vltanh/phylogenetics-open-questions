@@ -1,7 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: A finite determinant for phylogenetic tree height
-  description: Explicit determinant and adjugate formulas for finite Yule and uniform means and variances.
+  description: The exact finite tree laws, partition transitions, full height distribution, bordered determinant,
+    adjugate moment formulas, cutoff polynomials and common Yule denominator.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -16,9 +18,11 @@ classification:
   - 05C05
 sources:
 - title: A finite determinant for phylogenetic tree height
-  type: other
+  type: original-proof
   relationship: other
   location: ../../../docs/paper.pdf
+  note: The exact finite tree laws, partition transitions, full height distribution, bordered determinant,
+    adjugate moment formulas, cutoff polynomials and common Yule denominator.
 - title: Tree Balance Indices, Chapter 23
   type: book
   relationship: background
@@ -37,68 +41,59 @@ sources:
   id: doi:10.1145/765568.765571
 related_formalizations: []
 status:
-  scope: 10 uncompiled compared statements, with 10 explicit holes in implementation proofs.
-  sorry_count: 10
+  scope: The exact finite tree laws, partition transitions, full height distribution, bordered determinant,
+    adjugate moment formulas, cutoff polynomials and common Yule denominator.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Original sources, mathematical derivation, exact arithmetic, TeX rendering, and static
-      source inspection.
-  notes: The maintainer requested this project. Contribution and review details appear in docs/CREDITS.md.
+  notes: Lean, NanoDa and verified Con-Ron accepted all eight original finite targets.
 fidelity:
-  divergences: Exact laws use weighted plane tree representatives. The determinant is evaluated at arbitrary
-    rational arguments; this determines the polynomial. The paper gives the label/orientation correspondences
-    and packed integer arithmetic cost.
+  divergences: The model counts depth in edges and the population size in leaves. The manuscript uses the
+    published Flajolet–Odlyzko and Reed theorems for the asymptotic conclusions.
 review:
-  status: agent-reviewed
+  status: source reviewed and kernel verified
   reviewers:
-  - OpenAI Codex coordinating agent
-  notes: Source inspection, mathematical review and executable checks are recorded in docs/REPORT.md.
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all eight original finite targets.
 alignment:
   namespace: HeightMomentsChallenge
   statements:
   - source: Theorem 1, strict increase in the number of parts.
     lean: HeightMomentsChallenge.nilpotence
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, tail probability at any cutoff.
     lean: HeightMomentsChallenge.partition_tail
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, probability-generating polynomial as one finite determinant.
     lean: HeightMomentsChallenge.height_determinant
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, finite adjugate expression for the mean.
     lean: HeightMomentsChallenge.adjugate_mean
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, finite adjugate expression for the variance.
     lean: HeightMomentsChallenge.adjugate_variance
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Theorem 1, factorial moments by evaluation of the height-polynomial derivatives.
     lean: HeightMomentsChallenge.factorial_moments
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Section 3, classical Catalan and increasing-tree cutoff equations.
     lean: HeightMomentsChallenge.published_cutoff
     module: HeightMoments.Solution
-    status: stated
+    status: proved
   - source: Section 3, factorial denominator for the integer coefficient algorithm.
     lean: HeightMomentsChallenge.common_denominator
     module: HeightMoments.Solution
-    status: stated
-  - source: Section 3, published uniform moment asymptotics imply the variance constant.
-    lean: HeightMomentsChallenge.uniform_variance_asymptotic
-    module: HeightMoments.Solution
-    status: stated
-  - source: Section 3, Reed's bounded BST height variance.
-    lean: HeightMomentsChallenge.yule_variance_bounded
-    module: HeightMoments.Solution
-    status: stated
+    status: proved

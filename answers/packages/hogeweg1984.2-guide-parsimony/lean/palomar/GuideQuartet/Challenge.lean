@@ -1,12 +1,10 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public section
 
 -- BEGIN SHARED DEFINITIONS
 namespace GuideQuartet
 open Finset
-local attribute [instance] Classical.propDecidable
-
 abbrev Col := Fin 4 → Fin 4
 abbrev Shape := Fin 3
 abbrev Weights := Col → ℚ
@@ -18,7 +16,13 @@ def states (f : Col) := (Finset.univ.image f).card
 def supports (h : Shape) (f : Col) : Prop :=
   let v := fun i => f (order h i)
   v 0 = v 1 ∧ v 2 = v 3 ∧ v 0 ≠ v 2
+instance (h : Shape) (f : Col) : Decidable (supports h f) := by
+  unfold supports
+  infer_instance
 def neutral (f : Col) := ∀ h : Shape, ¬supports h f
+instance (f : Col) : Decidable (neutral f) := by
+  unfold neutral
+  infer_instance
 def siteCost (h : Shape) (f : Col) : ℕ :=
   let v := fun i => f (order h i)
   Finset.univ.inf' Finset.univ_nonempty (fun a : Fin 4 =>
@@ -86,11 +90,23 @@ def key (t : Tree) : Finset (Finset ℕ) :=
     fun a => 1 < a.card ∧ 1 < (leaves t \ a).card
 
 abbrev Site := ℕ → Bool
+def localState (pattern : Fin 4) (i : ℕ) : Bool :=
+  if pattern = 0 then true
+  else if pattern = 1 then decide (i = 0 ∨ i = 1)
+  else if pattern = 2 then decide (i = 1)
+  else decide (i = 3)
+
+def groupSite (g : ℕ) (pattern : Fin 4) : Site :=
+  fun i => if i/4 = g then localState pattern (i%4) else false
+
+def siteCopies (k : ℕ) (pattern : Fin 4) : ℕ :=
+  if pattern = 0 then 3*k+3 else if pattern = 1 then k else k+1
+
 def groupData (m k : ℕ) : List Site := (List.range m).flatMap fun g =>
-  List.replicate (3*k+3) (fun i => decide (i/4 = g)) ++
-  List.replicate k (fun i => decide (i/4 = g ∧ (i%4 = 0 ∨ i%4 = 1))) ++
-  List.replicate (k+1) (fun i => decide (i/4 = g ∧ i%4 = 1)) ++
-  List.replicate (k+1) (fun i => decide (i/4 = g ∧ i%4 = 3))
+  List.replicate (siteCopies k 0) (groupSite g 0) ++
+  List.replicate (siteCopies k 1) (groupSite g 1) ++
+  List.replicate (siteCopies k 2) (groupSite g 2) ++
+  List.replicate (siteCopies k 3) (groupSite g 3)
 
 def groupLength (m k : ℕ) (t : Tree) : ℕ := ((groupData m k).map fun f => (fitch f t).2).sum
 def matrix (m k : ℕ) (base : Option Tree) (i j : ℕ) : ℚ :=

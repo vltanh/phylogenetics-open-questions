@@ -6,6 +6,8 @@ Even a single cut minimizing the secondary objective is APX-hard. The reduction 
 
 Run `python -B checks/verify.py`. The implementation constructs the actual words and metric, computes true pairwise secondary matrices and supplies an exact product-weight algorithm. The checks cover all 87,112 cut assignments in 202 sparse- and unit-weight graph instances and 40 further aggregation instances. [Algorithms](checks/secondary.py) · [Verification](checks/verify.py)
 
-The Palomar draft contains 17 uncompiled targets, including both word encodings, the actual edit recurrence, deterministic repair, the two L-reduction inequalities and equivalence of grouped optimization. Eleven explicit proof obligations remain. Complexity-class transfer and running-time analysis are paper-level arguments. The paper and mathematical statements received independent agent review. Compilation, Comparator and kernel replay remain pending. [Formal definitions](lean/SecondaryCut/Defs.lean) · [Draft proofs](lean/SecondaryCut/Results.lean) · [Registry metadata](lean/palomar/SecondaryCut/formalization.yaml)
+## Lean formalization
 
-Standalone package branch `packages/tonges1996.1`.
+The proofs cover the [edit costs and tables](lean/SecondaryCut/Edits.lean), [graph reduction and cut repair](lean/SecondaryCut/Reduction.lean), and [identical-word aggregation](lean/SecondaryCut/Aggregation.lean). The manuscript gives the complexity-class transfer and running-time analysis.
+
+Run `lake build` from `lean/` with the pinned toolchain. Lean, NanoDa, and verified Con-Ron accepted all 17 targets. The [source archive](submission.zip) contains the manuscript, proofs, and executable examples. [Formalization metadata](lean/palomar/SecondaryCut/formalization.yaml)

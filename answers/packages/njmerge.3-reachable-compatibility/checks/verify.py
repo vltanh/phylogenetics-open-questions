@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent graph-tree and exact-matrix checks; not a Lean kernel check."""
+"""Independent graph-tree and exact-matrix checks."""
 from __future__ import annotations
 from collections import Counter
 from fractions import Fraction as F
@@ -101,8 +101,13 @@ def verify_five_taxa(counts):
         counts['thin_five_taxon_profiles'] += 1
         counts['forced_copy_steps'] += len(gaps)
         current = artifact[0]
+        exact = reduction.exact_compatible(current)
+        assert exact
         for _, x, y, z in artifact[1]:
             current = reduction.update_profile(current, x, y, z)
+            after = reduction.exact_compatible(current)
+            assert exact or not after
+            exact = after
             for q, r in combinations(current, 2):
                 actual_pair_witness(q, r)
                 counts['actual_pair_tree_witnesses'] += 1
@@ -111,7 +116,7 @@ def verify_five_taxa(counts):
         mask = (1 << len(five))-1
         for q in profile:
             mask &= masks[q]
-        assert bool(mask) == expected
+        assert bool(mask) == expected == exact == reduction.exact_compatible(profile)
         inverse = {v: k for k, v in artifact[3].items()}
         renamed_back = [tuple(inverse[a] for a in q) for q in current]
         assert renamed_back == profile
@@ -181,8 +186,83 @@ def verify_pendant_algebra(counts):
                 counts['pendant_reduction_identities'] += 1
 
 
+def replay_exact(data):
+    result = reduction.exact_njmerge(data)
+    if not result["compatible"]:
+        return False
+    labels = result["leaves"]
+    clusters = {i: {x} for i, x in enumerate(labels)}
+    active = set(clusters)
+    for join in result["joins"]:
+        x, y, z = (join[k] for k in ("x", "y", "z"))
+        assert x != y and {x, y} <= active and z not in clusters
+        clusters[z] = clusters[x] | clusters[y]
+        active = (active - {x, y}) | {z}
+    assert active == {result["root"]} and clusters[result["root"]] == set(labels)
+    for a, b, c, d in data["initial_quartets"]:
+        assert any(s & {a, b, c, d} in ({a, b}, {c, d}) for s in clusters.values())
+    return True
+
+
+def test_exact(counts):
+    rng = random.Random(421)
+    six = trees(6)
+    rows = [q for s in combinations(range(6), 4) for q in quartet_choices(s)]
+    masks = {q: sum(1 << i for i, t in enumerate(six) if displays(t, q)) for q in rows}
+    cherry = {(x, y): sum(1 << i for i, tree in enumerate(six) if tree[x] & tree[y])
+              for x, y in combinations(range(6), 2)}
+    for q, r in combinations(rows, 2):
+        assert reduction.exact_compatible([q, r]) == bool(masks[q] & masks[r])
+    for size in range(15):
+        for _ in range(20):
+            profile = rng.sample(rows, size)
+            witness = (1 << len(six)) - 1
+            for q in profile:
+                witness &= masks[q]
+            assert reduction.exact_compatible(profile) == bool(witness)
+            for (x, y), mask in cherry.items():
+                expected = bool(witness & mask)
+                assert (reduction.proposal(profile, x, y, 6) is not None) == expected
+                counts['exact_cherry_checks'] += 1
+            metric = [[abs(i-j) for j in range(6)] for i in range(6)]
+            data = dict(initial_labels=list(range(6)), initial_quartets=profile, metric=metric)
+            assert replay_exact(data) == bool(witness)
+            counts['exact_six_taxon_runs'] += 1
+    example = [(0, 1, 2, 3), (0, 1, 2, 4), (0, 3, 1, 4)]
+    data = reduction.serializable(example, reduction.build(example))
+    assert replay_exact(data)
+    result = reduction.exact_njmerge(data)
+    assert result['rejected_proposals'] > 0
+    counts['example_rejected_proposals'] = result['rejected_proposals']
+    counts['example_first_rejection_step'] = next(i for i, (a, b) in
+        enumerate(zip(result['joins'], data['history']), 1) if {a["x"], a["y"]} != {b["x"], b["y"]})
+    assert counts["example_first_rejection_step"] == len(data["history"])
+    current = data["initial_quartets"]
+    for join in data["history"][:-1]:
+        current = reduction.proposal(current, **join)
+        assert current is not None
+    assert reduction.proposal(current, **data["history"][-1]) is None
+    private = [(i, i+1, i+2, i+3) for i in range(20000)]
+    assert reduction.exact_compatible(private)
+    assert not reduction.exact_compatible(private + example)
+    counts['private_chain_rows'] = len(private)
+    n = 10000
+    ring = [(2*i, 2*i+1, (2*i+2) % (2*n), (2*i+3) % (2*n)) for i in range(n)]
+    assert set(Counter(label for row in ring for label in row).values()) == {2}
+    assert reduction.residual(ring) == []
+    assert reduction.exact_compatible(ring)
+    assert not reduction.exact_compatible(ring + example)
+    counts['fixed_mate_cycle_rows'] = len(ring)
+    for labels in ([0], [0, 'a'], ['x', 3, '4']):
+        data = dict(initial_labels=labels, initial_quartets=[],
+                    metric=[[0 for _ in labels] for _ in labels])
+        assert replay_exact(data)
+    assert reduction.exact_compatible([])
+
+
 def main():
     counts = Counter()
+    test_exact(counts)
     verify_pair_criterion(counts)
     verify_pendant_algebra(counts)
     verify_arbitrary_histories(counts)

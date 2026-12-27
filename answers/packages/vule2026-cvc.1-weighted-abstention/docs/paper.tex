@@ -1,0 +1,530 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Calibrating votes and abstentions in constrained cluster ensembles}
+\author{}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can clustering properties learned from the votes on a graph improve
+its consensus partition? On a chain of cliques, weighted Constrained
+Voting Consensus uses agreements with a voter of partial coverage
+to choose between full voters. With the specified accuracies and
+tie convention, the weighted rule beats ordinary inclusive majority
+in exact partition recovery precisely for chains with at least five
+bridges. Its accuracy on individual bridges tends to $0.9$, compared
+with $0.771$ for majority. Both exact recovery probabilities tend to
+zero. More generally, an oriented informative voter and suitable
+agreement moments identify posterior edge probabilities from
+unlabeled symmetric, conditionally independent votes. In a separate
+sparse block model we determine when singleton abstention allows
+a minimum-cut procedure to recover the planted blocks.
+\end{abstract}
+
+\section{Source and voting conventions}
+Vu-Le et al.\ \cite[Conclusions]{cvc} propose data-driven
+weighted versions of Constrained Voting Consensus (CVC)
+that take the properties of input clusterings into account.
+A clustering can vote yes if it co-clusters the endpoints
+of an observed edge, no if both endpoints are in non-singleton
+clusters but are separated, and abstain if either endpoint
+is a singleton. The source distinguishes inclusive majority
+(at least one half), strict majority (more than one half),
+and strict consensus (all eligible voters in favor).
+A weight of zero is assigned when no voter is eligible.
+We remove all edges with no positive support in the
+unweighted versions considered here. The published
+Supplementary Theorems 1--2 give sufficient conditions for
+perfect precision or component recovery in ensembles whose
+inputs all have perfect precision. We allow a coarsening
+voter that merges true blocks and always votes.
+The earlier two-voter use of inclusive majority appears in
+\cite[\S 2.5]{dense} and \cite[Materials and methods]{cvc}.
+
+\section{Calibrated weights}
+For an edge from a calibration population let $Y\in\{-1,1\}$
+indicate whether the endpoints share a true block, with
+$\Pr(Y=1)=\pi$. Voter $j$ gives $V_j\in\{-1,0,1\}$, where zero
+means abstention. Given $Y$, suppose the votes are independent.
+Voter $j$ votes with probability $q_j$ independently of the
+class, and, when it votes, it is correct with probability
+$r_j$, the same for both classes. This is a specialization
+of the label-function model with abstention in Ratner et
+al.\ \cite[\S 3]{ratner}. The rank-one method for binary
+non-abstaining votes appears in Jaffe, Nadler, and Kluger
+\cite[\S 3, Eq.~(5)]{jaffe}. We give explicit calibration
+and edge weights in the CVC convention. Section~\ref{sec:wcc} isolates the effect
+of eligibility. Section~\ref{sec:chain} uses the calibration model
+on the bridges of an observed graph.
+
+\begin{theorem}\label{thm:weights}
+Let $0<\pi<1$, $0\le q_j\le1$, and $0<r_j<1$ whenever
+$q_j>0$. Write $u_j=q_j(2r_j-1)$. If a designated voter $i$
+has known orientation $u_i>0$ and two other distinct voters
+have nonzero $u_j$, the unlabeled law identifies $\pi$, all
+coverages and the accuracies at positive coverage. For any
+vote pattern $v$ of positive probability the posterior of
+$Y=1$ is the logistic transform of
+\begin{equation}\label{eq:odds}
+ \log(\pi/(1-\pi))+
+   \sum_{j:v_j\ne0} v_j\log(r_j/(1-r_j)).
+\end{equation}
+It uniquely minimizes conditional squared loss for the indicator of $Y=1$. Thresholding
+at one half minimizes equal-cost classification error.
+\end{theorem}
+\begin{proof}
+Conditional independence multiplies the likelihood ratios.
+On a supported pattern both class likelihoods are positive.
+An abstention has ratio one, a yes has ratio $r_j/(1-r_j)$
+and a no has its inverse. Including the prior gives
+\eqref{eq:odds}. For posterior $w$, predicting $x$ incurs
+squared loss $w(1-w)+(x-w)^2$ in expectation. The errors of
+acceptance and rejection have probabilities $1-w$ and $w$.
+
+For identification, the conditional mean is
+$\mathbb E[V_j\mid Y]=u_jY$. For distinct $i,j$ let
+$C_{ij}=\mathbb E[V_iV_j]=u_i u_j$. For the oriented voter $i$
+and the other informative voters $a,b$,
+$u_i=\sqrt{C_{ia}C_{ib}/C_{ab}}$. Then each other $u_j$
+equals $C_{ij}/u_i$, including negative or zero values.
+The observable first absolute moment gives
+$q_j=\mathbb E|V_j|$, and $r_j=(1+u_j/q_j)/2$.
+Finally $\mathbb E V_i=u_i(2\pi-1)$ recovers $\pi$.
+A voter that never votes has no influence and needs no
+calibration.
+\end{proof}
+
+The posterior is a statistical edge score. CVC assigns zero
+weight if all voters abstain, even though the posterior then
+equals the prior whenever the pattern is possible. With this
+constraint the same minimization applies on eligible patterns.
+A rule requiring positive support can similarly mask patterns
+without a yes.
+
+\begin{proposition}\label{prop:pair}
+Write $m_i=\mathbb E V_i$ and $s=2\pi-1$. Suppose a designated
+voter $i$ has $u_i>0$, and $u_j\ne0$ for a second voter $j$.
+If $s\ne0$, the unlabeled vote law determines the prior and all
+accuracies of voters with positive coverage. At $s=0$ the pair
+alone does not suffice in general. A third informative voter
+suffices even if the signs of the other voters are unknown.
+\end{proposition}
+\begin{proof}
+The sign of $m_i$ is the sign of $s$. If $s\ne0$ then
+$m_j\ne0$, and
+\[
+ u_i=\sqrt{C_{ij}m_i/m_j},\qquad s=m_i/u_i,
+ \qquad u_\ell=C_{i\ell}/u_i\quad(\ell\ne i).
+\]
+The radicand equals $u_i^2$ even if $j$ is worse than chance.
+Coverage is the probability of a nonzero vote, so division by
+positive coverage gives each accuracy as in Theorem~\ref{thm:weights}.
+
+At balance, put $d_h=2r_h-1$. For $x,y\in\{-1,1\}$ the
+joint mass at $(x,y)$ is $q_i q_j(1+xy d_i d_j)/4$.
+When either voter abstains the probabilities depend only on
+coverage. Thus $(r_i,r_j)=(9/10,3/5)$ and $(7/10,7/10)$
+give the same law at fixed coverage, even though their posterior
+odds on $(+1,-1)$ at full coverage are $6$ and $1$. With a third informative voter
+$h$, $C_{ij}C_{ih}/C_{jh}=u_i^2$ determines the oriented
+anchor without a condition on $s$.
+\end{proof}
+
+For the oriented estimator of Theorem~\ref{thm:weights},
+take $N$ independent calibration draws. The required empirical
+moments are bounded means, and Hoeffding's inequality
+and a union bound give maximum moment error
+$O(\sqrt{\log(k/\delta)/N})$ with probability $1-\delta$.
+The signed anchor mean, the three anchor cross moments, one anchor pair moment
+per additional voter, and $k$ absolute moments suffice.
+If $\pi$, $1-\pi$, all positive $q_j$, all $r_j$ and $1-r_j$ at positive coverage, and the
+anchor magnitudes $|u_j|$ are bounded below by a fixed positive constant,
+the formulas have uniformly bounded derivatives on a
+small neighborhood of the true moments. Compute the ratios only when
+denominators and the radicand clear fixed positive safety margins
+in absolute value and the radicand is positive. These margins
+can be chosen strictly below the corresponding population bounds.
+Omit voters with zero observed coverage and use a fixed fallback
+on failed tests. For sufficiently large $N$ on the concentration
+event all required tests pass. Clip the probability
+estimates to intervals containing the truth and bounded away
+from singularities. The error of \eqref{eq:odds} is
+$O(k\sqrt{\log(k/\delta)/N})$, uniformly over supported patterns.
+Thus the empirical rule makes the same equal-cost decision
+whenever the true log odds exceed that error in magnitude.
+On this event the excess equal-cost risk on a fresh draw from the
+same population, relative to the posterior decision before any
+masking, is at most a constant times this error. Indeed, on a
+disagreement the conditional excess is $|2w-1|$, bounded by
+half the log-odds error since the logistic function is
+$1/4$-Lipschitz. Averaging over the calibration sample adds
+at most $\delta$ to this bound.
+
+A constrained vote fraction does not keep voter identity.
+For $\pi=1/2$ and two accuracies $0.9$ and $0.6$, the two
+vote patterns $(+1,-1)$ and $(-1,+1)$ have the same
+supported fraction, yet \eqref{eq:odds} gives opposite
+decisions with odds $6$ and $1/6$. If coverage differs by class, an abstention
+itself contributes the log ratio of its two conditional
+probabilities and can then be informative. Without a
+model for dependence, unlabeled votes need not identify
+even symmetric individual accuracy. For instance with
+a balanced truth, take all $V_j$ identical and always
+voting, with common conditional symmetric accuracy $r$.
+Their complete observed joint law is the same for every
+$r\in(1/2,1)$.
+
+\section{A recovery regime for selective coverage}\label{sec:wcc}
+First note an exact property of the two-voter unweighted
+case. For distinct endpoints a yes vote cannot be
+ineligible. With either free voting or constrained
+voting, inclusive majority keeps an edge if and only
+if at least one voter votes yes. Therefore changing
+eligibility has no effect on this unweighted consensus
+network with two voters and inclusive majority.
+For a pair under constrained eligibility, strict majority equals
+unanimity among eligible voters with positive support. Eligibility matters for these strict
+rules when a yes is paired with an abstention. This conclusion
+uses the tie convention in the version of record
+\cite[Materials and methods]{cvc}.
+
+Consider two true blocks of size $m$. A supplied
+high-recall clustering merges the blocks, and a supplied
+high-precision clustering partitions each true block
+into a fixed number $r\ge2$ of non-singleton fragments,
+with limiting proportions $\pi_1,\ldots,\pi_r>0$, and
+singleton abstainers with proportion $0<\rho<1$.
+Assume each of these group sizes has an $O(1)$ error
+from its proportion times $m$ and
+$\sum_i\pi_i=1-\rho$. These two clusterings are fixed
+before the graph edges used below are drawn. After labeling
+the vertices separately in each block, assume the same fragment
+map $f_m$ in both blocks. Its value is a fragment index or the
+singleton marker. Matching indices across blocks denote distinct
+clusters.
+The held-out graph has independent undirected edges with within-block
+probability $a\log m/m$ and cross-block edge probability
+$b\log m/m^2$, for $a>0$, $b\ge0$ and sufficiently large $m$.
+Count each unordered pair once, in lexicographic order. Run the constrained voting rule with
+strict majority or unanimity, discard weights,
+and run WCC on the resulting graph starting from
+the merged cluster. Here WCC splits a part along its
+minimum edge cut when the cut has at most $k(s)=c\log s+O(1)$
+edges for part size $s$, with fixed $c>0$.
+
+Write
+\[
+ d=\rho+\min_i\pi_i,\qquad b_\rho=b(2\rho-\rho^2),
+ \qquad a_c>c,\qquad a_c-c+c\log(c/a_c)=1.
+\]
+The rate $\varphi_c(x)=x-c+c\log(c/x)$ increases strictly
+from zero to infinity for $x>c$, and $a_c=1+c+c\log(a_c/c)>1+c$.
+
+\begin{theorem}\label{thm:network}
+Under the stated model the recovery probability tends
+to one if $ad\ge a_c$ and $b_\rho<c$. It tends to zero
+if $ad<a_c$ or $b_\rho>c$. When $ad\ge a_c$ and
+$b_\rho=c$, the limiting probability is $1/2$.
+These limits hold for any deterministic tie rule and for the
+event that some legal run recovers the planted partition.
+\end{theorem}
+\begin{proof}
+The coarsening voter always supports edges of the initial
+merged cluster. The precision voter vetoes an edge exactly
+when its endpoints lie in distinct covered fragments.
+It abstains on any edge touching a singleton. Thus the
+retained graph inside a true block has potential edges
+within each fragment and all potential edges touching an
+abstainer. With $H$ singleton vertices per
+block the number of potential cross pairs is
+$n=m^2-(m-H)^2$. Their surviving count $X$ has law
+$\mathrm{Bin}(n,p)$ for $p=b\log m/m^2$. Thus
+$np=b_\rho\log m+O(\log m/m)$.
+
+\paragraph{Single vertices.}
+Write $L=\log m$, $K=a_c$ and $t=\max\{k(m),k(2m)\}$.
+The available degrees are $m-1$ for a singleton and
+$H+B_i-1$ for a vertex of fragment size $B_i$.
+For $n'=d'm+O(1)$, $x=ad'>0$ and $0<y\le x$, the
+mass of $\mathrm{Bin}(n',aL/m)$ at $l=yL+O(1)$ is
+\[
+ \Theta\left(m^{-\varphi_y(x)}/\sqrt L\right).
+\]
+Indeed, bound $\binom{n'}l$ between $(n'-l)^l/l!$ and
+$(n')^l/l!$. Their ratio tends to one since $l^2/n'=o(1)$.
+The failure factor is $\exp(-xL+o(1))$. By Stirling's
+formula the log mass is
+$-xL+l+l\log(xL/l)-\frac12\log L+O(1)$, as required.
+If $x>c$, the lower tail through $cL+O(1)$ has the
+same order as its last mass. Consecutive mass ratios
+going down the tail are bounded by $c/x+o(1)<1$.
+For $ad\ge K$, all vertex types have $x\ge K$.
+The chance of any degree at most $t$ is then
+$O(1/\sqrt L)$, including at equality.
+
+If $x=ad<K$, consider vertices in a fragment attaining
+the minimum share. For $y=\min(x,c)$ we have
+$\varphi_y(x)<1$. Taking $l=\lfloor yL-C-3\rfloor$
+with $|k(m)-cL|\le C$ gives a lower bound on the
+probability $P$ of degree at most $k(m)$, so $mP\to\infty$.
+A pair of these indicators shares only its edge, of
+probability $p_0=aL/m$. Remove the shared edge
+from one degree test, which can only enlarge that event.
+Its probability is at most $P/(1-p_0)$ and it is independent
+of the other test. The joint probability is at most
+$P^2/(1-p_0)$, so the covariance is at most
+$p_0P^2/(1-p_0)$. For $B$ vertices the variance of the count divided by
+the squared mean is at most $1/(BP)+p_0/(1-p_0)=o(1)$.
+With high probability the block fails the stopping test.
+
+\paragraph{Larger sides.}
+Suppose $ad\ge K$. Put $z=\log(K/c)$, $\beta=1-e^{-z}$,
+$g=zc/8$ and $\delta=g/(\beta a)$. A cut with $n_S$
+potential edges has probability at most
+$\exp(zt-\beta n_S aL/m)$ of size at most $t$, by applying
+Markov's inequality to the negative exponential of its size.
+Eventually $t\le5cL/4$ and
+$\min_i(H+B_i)\ge(K/a-\delta)m$. For a side of size
+$2\le s\le\min(\delta m,m/2)$,
+\[
+ n_S\ge s\big(\min_i(H+B_i)-s\big)
+      \ge s(K/a-2\delta)m .
+\]
+Since $\beta K=K-c=1+zc$ and $5zc/4\le5zcs/8$, the
+exponent is at most $-(1+g)sL$.
+
+For $\delta m\le s\le m/2$, let $j$ count the singleton
+vertices on the side. Pairs touching a singleton contribute
+\[
+ j(m-s)+(s-j)(H-j)\ \ge\ sH/4 .
+\]
+The first term suffices if $j\ge s/2$ or $j\ge H/2$.
+Otherwise use the second. Since $H\ge\rho m/2$ eventually,
+$n_S\ge\rho\delta m^2/8$ and the exponent is at most
+$-2m$ for large $m$. Summing over the sides of either
+block gives an upper bound per block of
+$(1+m^{-(1+g)})^m-1+2^m e^{-2m}=o(1)$.
+
+\paragraph{Choice of cut.}
+A legal run exists by finite minimization and recursion on
+strictly smaller parts. Recovery requires the first cut to
+separate the blocks, and each block to stop. If every internal
+cut in both blocks exceeds $t$, any cut splitting a block
+exceeds $k(2m)$. Thus when $X\le k(2m)$ every legal run gives
+the planted partition. For $ad\ge K$ the success probability
+differs from $\Pr(X\le k(2m))$ by $o(1)$, without conditioning
+on a tie rule.
+
+\paragraph{Cross count.}
+Set $T=k(2m)$, $x=b_\rho$ and $s=L$ if $x\ne c$,
+$s=\sqrt{cL}$ otherwise. For fixed real $u$, put
+$w=\mathrm{i}u/s$. The characteristic function of $(X-T)/s$
+is $e^{-Tw}(1+p(e^w-1))^n$. Its exponent is
+\[
+ (np-T)w+np\,w^2/2+O(np|w|^3+np^2|w|^2).
+\]
+The remainder tends to zero since $np|w|^2$ stays bounded
+and $p,w\to0$. The limit law by L\'evy's continuity theorem
+is a point mass at $x-c$ off the boundary and standard normal
+at equality. Neither law charges zero. The probability of the
+closed left half-line therefore has the asserted limit.
+\end{proof}
+
+For equal precision fragments,
+$d=\rho+(1-\rho)/r$. Thus the positive conditions give
+a lower bound on abstention to preserve within-block
+cuts, and an upper bound to remove enough cross edges
+if $b>c$. A concrete instance is $c=1/\log10$,
+$a=6$, $b=0.7$, $r=2$ and $\rho=0.3$.
+Here $ad=3.9>a_c\approx2.12358$ and
+$b_\rho=0.357<c<b$. With high probability WCC
+on the unmodified graph retains the erroneous merge.
+Every internal cut dominates the corresponding masked cut
+and the full cross count has mean $b\log m$ and exceeds
+$k(2m)$ with high probability. Strict CVC followed by
+WCC recovers the two true blocks with high probability.
+Free strict consensus keeps only
+edges within individual precision fragments. Singleton vertices
+are isolated. No disconnected true block passes the stopping
+test for large $m$.
+With inclusive unweighted majority, both eligibility
+rules retain the original merged-cluster edges.
+
+The recovery theorem is for a controlled held-out graph
+with a pure coarsening and a pure fragmented voter.
+It does not imply the same phase boundary for the
+published Leiden-CPM-plus-WCC pipeline, or justify
+conditional voter independence when the input methods
+are run on the same graph.
+\section{Learning and applying weights on the same graph}\label{sec:chain}
+
+We give an example where the data used to select voter weights
+are the very edges on which recovery is evaluated. The calculation
+must account for this dependence.
+
+\paragraph{Graph and voters.}
+Arrange $N+1$ cliques along a path. Each contains $d\ge2$
+core vertices and separate left and right ports. A bridge joins
+the right port of each clique to the left port of its successor.
+All these edges are observed. The bridges are recognizable as the
+cut edges. Give each bridge an independent fair sign.
+The true communities are the connected components using all
+clique edges and just the positive bridges.
+
+On each bridge independently draw the votes of Section~2, with
+\[
+ (q_1,q_2,q_3)=(1,1,1/2),\qquad
+ (r_1,r_2,r_3)=(9/10,3/5,3/5).
+\]
+These votes arise from actual clusterings. For each voter merge
+cliques along its yes bridges and put each port of an abstained
+bridge in its own singleton. The core stays together. No port
+belongs to two bridges, and there is no alternative path across
+a missing bridge. Thus singleton eligibility gives precisely
+the sampled votes. Within a clique the full voters vote yes
+and the partial voter never votes no. For the positive weights
+below all clique edges survive, and the component partition
+is correct exactly when every bridge decision is correct.
+
+\paragraph{Rule.}
+For signed votes $V_{ji}$ of voter $j$ on bridge $i$ let
+\[
+ Z_i=V_{3i}(V_{1i}-V_{2i})/2,\qquad S_N=\sum_{i=1}^N Z_i .
+\]
+Choose weights $(3,1,1)$ if $S_N>0$ and $(1,3,1)$ otherwise.
+Keep edges with positive support reaching at least half the
+eligible weight. Hence every bridge follows the favored full
+voter. The rule compares the full voters' agreements on the
+reference voter's covered bridges. It requires neither class
+labels nor accuracy values. By the moment formula its mean
+score is $q_3(2r_3-1)(r_1-r_2)=0.03$. A positively oriented
+reference therefore ranks the full voters in expectation.
+The tie convention favors the less accurate voter in this model.
+
+\begin{theorem}\label{thm:chain}
+Write $A_N$ and $M_N$ for exact partition recovery probabilities
+under this rule and under equal weights with inclusive majority.
+Then $A_0=M_0=1$ and $M_N=0.771^N$. For $1\le N<5$,
+$A_N<M_N$, while for $N\ge5$, $A_N>M_N$.
+Moreover $A_N/0.9^N\to1$. On every bridge the weighted
+accuracy differs from $0.9$ by at most
+$(\sqrt{1-0.03^2})^N$, while majority has accuracy $0.771$.
+\end{theorem}
+\begin{proof}
+When the reference votes, majority is correct with probability
+$0.9(1-0.4^2)+0.1(0.6)^2=0.792$. When it abstains,
+disagreements go to yes. Balanced truth and symmetric errors
+give accuracy $(0.9+0.6)/2=0.75$. Averaging gives $0.771$.
+Independence across bridges gives $M_N$, and both rules are
+exact on the empty chain.
+
+\paragraph{Finite comparison.}
+Let $F_n(k)$ be the probability that voter 1 is correct on
+all $n$ bridges and $S_n>k$. On one trial, the masses of
+voter 1 being correct with score $+1,0,-1$ respectively are
+\[
+ (p,u,q)=(0.108,0.720,0.072)=(27,180,18)/250 .
+\]
+For example $p=0.9\cdot0.4\cdot0.5\cdot0.6$. Thus
+$F_0(k)=\mathbf1_{\{k<0\}}$ and
+\[
+ F_{n+1}(k)=pF_n(k-1)+uF_n(k)+qF_n(k+1).
+\]
+Put $P_n(k)=F_n(k-1)-F_n(k)$ and
+$E_n(k)=pP_n(k)-qP_n(k+1)$. Both obey the same recurrence.
+Reflecting the signs of all nonzero steps gives
+$P_n(-k)=(q/p)^kP_n(k)$ for $k\ge0$. In particular
+$E_n(-1)+E_n(0)=(p-q)P_n(0)\ge0$. Induction gives
+$E_n(k)\ge0$ on $k\ge0$. It holds at $n=0$, the recurrence
+preserves positivity for $k>0$, and at $k=0$ one groups
+$p(E_n(-1)+E_n(0))$ and uses $u\ge p$. Consequently
+\[
+ F_{n+1}(0)-0.9 F_n(0)=E_n(0)\ge0 .
+\]
+Exact recursion gives $250^7 F_7(0)=11980014304030065$,
+so $F_7(0)>0.771^7$. This proves the strict gain for $n\ge7$.
+
+The complementary branch chooses voter 2. The one-trial
+probability that voter 2 is right and the score is nonpositive
+is $0.6-0.6\cdot0.1\cdot0.5\cdot0.4=0.588$. Therefore
+\[
+ F_n(0)+0.588^n\le A_n\le F_n(0)+0.6^n .
+\]
+For $n=1,\ldots,6$ the recursion gives the following integers.
+\[
+\begin{array}{c|rrr}
+ n & 1&2&3\\
+ 250^n F_n(0)&27&10449&3077109\\[2pt]
+ n &4&5&6\\
+ 250^n F_n(0)&816037497&205244462817&50065177966065
+\end{array}
+\]
+The upper bound is below $M_n$ through $n=4$. The lower
+bound exceeds $M_n$ for $n=5,6$.
+
+\paragraph{Rates.}
+For a single-trial event $G$ write $R=\Pr(G)$ and
+$D=\mathbb E[Z\mathbf1_G]$. If all trials in $G$ and a
+positive total score imply success, then for $N>0$
+\[
+ \Pr(\mathrm{success})\ge
+ \mathbb E[S_N\mathbf1_{\{\text{all in }G\}}]/N
+ =D R^{N-1}.
+\]
+For voter 1 correct we have $R=0.9$, $D=p-q=0.036$.
+The bound $0.9^N/25$ alone suffices for $N\ge21$.
+
+For $0<D<R$, take $h=\log((R-D)/\sqrt{R^2-D^2})<0$.
+Convexity on $[-1,1]$ gives the chord bound
+$e^{hz}\le(R-Dz)/\sqrt{R^2-D^2}$. Independence implies
+\[
+ \Pr(S_N\le0,\ \text{all in }G)
+ \le \big(\mathbb E[e^{hZ}\mathbf1_G]\big)^N
+ \le (\sqrt{R^2-D^2})^N .
+\]
+For $D=R>0$ every positive-mass trial in $G$ has score one,
+so the bound holds directly, with the usual empty-product
+convention. For voter 1 correct the resulting bounds are
+\[
+ 0.9^N-(\sqrt{0.9^2-0.036^2})^N\le A_N\le 0.9^N+0.6^N.
+\]
+The upper bound uses the need for some full voter to be correct
+everywhere. Dividing by $0.9^N$ proves the ratio limit.
+Taking $G$ to be the whole space gives $R=1$, $D=0.03$.
+On each bridge our decision agrees with voter 1 outside
+$\{S_N\le0\}$, proving the accuracy bound without any
+independence assumption between selection and that decision.
+\end{proof}
+
+All internal edges are correct under either rule. Hence for
+large $N$ weighting strictly reduces the expected number of
+incorrect edges and increases exact partition recovery on the
+same graphs. Both recovery probabilities nevertheless tend
+to zero. These conclusions concern the specified vote law,
+reference orientation and tie rule. Arbitrary dependent
+clusterings and empirical performance on the networks of
+\cite{cvc} require separate analysis.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{cvc} T.-A. Vu-Le et al. Improving community detection
+with CVC, a new cluster ensemble method.
+\emph{Applied Network Science} 11:53, 2026.
+\href{https://doi.org/10.1007/s41109-026-00809-z}{doi:10.1007/s41109-026-00809-z}.
+\bibitem{dense} T.-A. Vu-Le et al. Dense subgraph clustering and
+a new cluster ensemble method.
+\href{https://arxiv.org/abs/2508.17013v2}{arXiv:2508.17013v2}.
+\bibitem{jaffe} A. Jaffe, B. Nadler, and Y. Kluger.
+Estimating the accuracies of multiple classifiers without
+labeled data. \emph{AISTATS}, PMLR 38:407--415, 2015.
+\href{https://proceedings.mlr.press/v38/jaffe15.html}{PMLR record}.
+\bibitem{ratner} A. Ratner, C. De Sa, S. Wu, D. Selsam and C. R\'e.
+Data programming: Creating large training sets, quickly.
+\emph{NeurIPS}, 2016.
+\href{https://proceedings.neurips.cc/paper_files/paper/2016/file/6709e8d64a5f47269ed5cea9f625f7ab-Paper.pdf}{Conference paper}.
+\end{thebibliography}
+\end{document}

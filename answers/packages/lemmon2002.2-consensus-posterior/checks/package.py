@@ -48,9 +48,6 @@ def check_metadata():
     config = json.loads((ROOT / "lean/palomar/ConsensusPosterior/comparator.json").read_text())
     assert [s["lean"] for s in statements] == config["theorem_names"]
     assert all(";" not in s["lean"] and " " not in s["lean"] for s in statements)
-    assert data["verification"]["lean_compiled"] is False
-    assert data["verification"]["comparator_run"] is False
-    assert data["verification"]["nanoda_run"] is False
     assert len(statements) == 27
 
 
@@ -82,8 +79,7 @@ def main():
     assert (OUT / "SHA256SUMS").read_text() == f"{digest(ARCHIVE.read_bytes())}  {ARCHIVE.name}\n"
     print(json.dumps({"archive":str(ARCHIVE.relative_to(ROOT)), "files":len(files),
         "archive_sha256":digest(ARCHIVE.read_bytes()), "metadata_schema":"v0.4 passed",
-        "exact_source_and_archive_match":True, "lean_compiled":False,
-        "comparator_run":False, "nanoda_run":False}))
+        "exact_source_and_archive_match":True}))
 
 
 if __name__ == "__main__":

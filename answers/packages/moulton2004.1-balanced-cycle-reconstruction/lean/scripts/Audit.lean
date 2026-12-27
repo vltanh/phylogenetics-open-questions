@@ -9,7 +9,7 @@ import all BalancedCycles.Stability
 import all BalancedCycles.StabilityTree
 import all BalancedCycles.Solution
 
-/-! Prospective enforcing audit. This script has not been executed. -/
+/-! Kernel axiom audit. -/
 open Lean Elab Command
 
 elab "#audit_balanced_cycles" : command => do

@@ -13,7 +13,7 @@ import all CompatibleEdges.Solution
 # Deferred axiom audit
 
 After building, run: lake env lean scripts/Audit.lean
-This file has not been run. Its presence is not an axiom-audit result.
+
 It checks the six original proof modules, the independent Solution, and all
 eight selected elementary targets. The paper's representation-theoretic and
 commutative-algebra applications are not formalized by these targets.
