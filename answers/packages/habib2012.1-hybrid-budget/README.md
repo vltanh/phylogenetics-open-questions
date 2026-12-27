@@ -1,14 +1,30 @@
-# Counting hybrid vertices under a level bound
+# Counting hybrid vertices under a level bound for dense rooted triplets
 
-This draft addresses `habib2012.1`. Habib and To asked whether minimizing the total number of hybrids in a witness to dense rooted triplets is fixed-parameter tractable in the maximum number per network block. Their theorem gives polynomial time at each fixed level with an exponent depending on the cap.
+A witness must display every requested triplet, and may display others. Its cost counts all hybrids, while the level cap limits the hybrids in any individual block. [Habib and To's question](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions/habib2012.1.json) asks for a fixed-parameter algorithm in that cap alone. **The answer is partial.** The [paper](docs/paper.pdf) gives an exact algorithm in the residual taxon count and sharp costs for a family where raising the cap saves hybrids.
 
-A tree-compatible SN-set with a dominating representative can be compressed without changing the optimum at any cap. A finite search after repeated compression is fixed-parameter tractable in the size of the unique residual profile. Reticulating SN-sets can share hybrids: two fully ambiguous three-taxon modules require four hybrids at cap two and only three at cap three. The draft gives a general module-count lower bound and an exact cap-three family with arbitrarily many modules. The level-only FPT question remains open.
+## Main results
 
-- [Paper](docs/paper.pdf) and [TeX source](docs/paper.tex)
-- [Source audit](SOURCE_AUDIT.md)
-- [Draft Lean statements](lean/HybridBudget/Main.lean) and [Palomar metadata](lean/palomar/HybridBudget/formalization.yaml)
-- [Standalone Palomar archive](submission/palomar-submission.tar.gz) and [checksum](submission/SHA256SUMS)
+* Contract a tree-compatible SN-set to a member that dominates it on every pair of outsiders. The optimum at each cap is preserved. Repeating this operation yields the same profile up to relabelling.
+* On a residual profile with $p$ taxa, any feasible cap admits a witness with at most $p-1$ hybrids. At most $4p-3$ vertices suffice for an exact search. The running time after polynomial preprocessing is $2^{O(p\log(p+1))}$.
+* Suppose each leaf of a binary macro tree represents a module of three taxa requiring all internal resolutions. Use the tree's resolution between distinct modules, and group any pair from one module against each outsider. With $m$ modules, the optimum is $2m$ at cap two and $m+\lceil m/2\rceil$ at cap three. The modules can be paired across intervening side branches. The lower bound $m+\lceil m/(k-1)\rceil$ at cap $k\ge2$ allows arbitrary dense demands across distinct modules.
+* On a three-module caterpillar the optimum is four at every cap of at least four. On a four-module caterpillar the optimum is five at every cap of at least five. Grouping into caterpillar clades gives exact values whenever their costs meet the level lower bound.
 
-Run `python3 -B checks/verify.py` to check displayed triplets, level caps, hybrid counts, and the reduction on synthetic small profiles. The verifier uses only the Python standard library. It checks the explicit module witnesses and the preprocessing. The bounded-core enumeration and its runtime analysis are specified in the manuscript. The ten draft Lean proof targets have explicit `sorry` placeholders. Lean and Comparator compilation are deferred.
+These module profiles are irreducible and give unbounded $p$ at fixed level.
 
-Michel Habib and Thu-Hien To posed the question and developed the dense SN-set algorithm. The-Anh Vu-Le directed the research. OpenAI Codex contributed the proof drafts, code, checks and Lean statements.
+## Compute a witness
+
+Use Python 3.10 or later from this directory.
+
+```sh
+python3 -B checks/solve.py checks/dense.json
+python3 -B checks/solve.py checks/macro.json
+python3 -B checks/verify.py
+```
+
+A [dense input](checks/dense.json) has distinct nonnegative integer `taxa`, a nonnegative integer `cap` and a list of `triplets`. Each row `[a,b,c]` requires $ab\mid c$. Supply at least one resolution of each triple. After reduction the solver enumerates binary networks in topological order. Use this mode on small residual profiles. A [macro input](checks/macro.json) supplies a binary tree of distinct nonnegative integer leaves using nested pairs. Index $i$ represents taxa $3i,3i+1,3i+2$. This mode handles caps through three. At higher caps it tests the caterpillar clades and the cap-three pairing against the level lower bound. It reports an unsupported instance when neither construction proves optimality.
+
+The result is `infeasible` or `optimal`. A returned network lists its root, directed arcs, `[vertex,taxon]` labels, total hybrids and level. The [macro example](checks/macro.json) pairs groups that are siblings in the tree induced by the remaining active modules. Other branches may separate them in the full tree. At cap three this uses six hybrids. Pairing only the original sibling groups would use seven. At cap five the caterpillar construction attains five on this example.
+
+## Proofs and verification
+
+See the [TeX source](docs/paper.tex), [source audit](SOURCE_AUDIT.md), [proof map](docs/FORMALIZATION.md), [Lean project](lean/README.md) and [verification guide](VERIFICATION.md). The [source archive](submission/palomar-submission.tar.gz) and its [checksum](submission/SHA256SUMS) package the manuscript, proofs and checks.

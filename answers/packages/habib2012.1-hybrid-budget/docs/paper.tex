@@ -1,118 +1,759 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Counting hybrid vertices under a level bound for dense rooted triplets},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Counting hybrid vertices under a level bound for dense rooted triplets}
-\author{Formal Phylogenetics research draft}
-\date{}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\trip}[3]{#1#2\mid #3}
+\newcommand{\red}[3]{(#1\setminus #2)\cup\{#3\}}
+\newcommand{\rest}[2]{#1|_{#2}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\hyb}{\operatorname{hyb}}
+\newcommand{\lev}{\operatorname{lev}}
+\definecolor{tree}{HTML}{18445F}
+\definecolor{event}{HTML}{A13814}
+\definecolor{muted}{HTML}{476072}
+\setlength{\emergencystretch}{1em}
+\title{Counting hybrid vertices under a level bound\\for dense rooted triplets}
+\author{The-Anh Vu-Le}
+\date{December 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-We give a polynomial reduction preserving the optimum total number of hybrid vertices at every level cap. It contracts tree-compatible SN-sets with a dominating representative. The residual profile is unique up to relabelling and its size gives a fixed-parameter algorithm. Reticulating SN-sets behave differently. For $m$ three-taxon SN-sets each requiring all three rooted resolutions, any level-$k$ witness uses at least $m+\lceil m/(k-1)\rceil$ hybrid vertices when $k\geq2$. This is attained at level two for every binary macro tree and at level three when all possible modules can be paired as sibling cherries. Even full triplet profiles can therefore admit a strict reduction in total cost by sharing a higher-level block across SN-sets.
+Increasing the level cap can lower the total cost of displaying a
+dense set of rooted triplets. For $m\ge2$ fully
+ambiguous three-taxon groups arranged on any binary tree, the minimum
+total cost drops from $2m$ at level two to $m+\lceil m/2\rceil$ at
+level three. The construction can pair groups separated by other
+branches of the tree. At any cap $k\ge 2$, the lower bound
+$m+\lceil m/(k-1)\rceil$ holds even without a prescribed tree on
+the groups. At levels four and five this bound is attained by
+clades of three and four modules respectively, arranged as
+caterpillars within each clade. For general instances, contracting tree-compatible SN-sets
+with dominating representatives preserves every budget and gives a
+unique residual profile up to relabelling. On $p$ remaining taxa, the
+optimum at each feasible cap is at most $p-1$. A direct search takes
+$2^{O(p\log(p+1))}$ time after polynomial preprocessing. The question
+of fixed-parameter tractability in the level alone remains open.
 \end{abstract}
 
-\section{Objective and previous work}
-Let $T$ be a dense set of rooted triplets on a nonempty finite leaf set $X$. The notation $ab\mid c$ means that $a,b$ are closer to each other than to $c$. A dense set requires at least one resolution on every three-element subset. A witness must display all required triplets and may display additional triplets. Each requirement can use a different switching. A network is rooted binary as in Habib and To~\cite[Defs.~1--3]{habib}, with a singleton allowed as the degenerate tree. The total number of indegree-two vertices of a network $N$ is $r(N)$. Its level is the largest number of such vertices in an undirected biconnected component, or zero in a tree. For an integer $k\geq 0$, let $r_k(T)$ be the smallest $r(N)$ among witnesses of level at most $k$, with value $+\infty$ when there is no witness.
+\section{Triplets, level and total cost}
 
-Habib and To~\cite[\S6, p.~1250013-29]{habib} ask whether this optimization is fixed-parameter tractable in $k$. Their Theorem 2 gives time $O(|T|^{k+1}|X|^{\lfloor 4k/3\rfloor+1})$. The same algorithm can run over successive caps to minimize level and then total hybrids. The exponent in this bound depends on $k$. General dense NP-hardness for two-tree triplet unions~\cite[Thms.~1--3 and Cors.~3--4]{iersel} does not yield a parameterized lower bound in $k$. The fixed-level exact methods of Jansson, Nguyen and Sung~\cite{jansson} and Habib and To use the highest-block decomposition. Earlier project work contracts dominating SN-sets for minimum \emph{level}~\cite{pr678}, and factors that objective on full triplet profiles~\cite{pr1304}. We use the same representative condition for a cost-preserving contraction when the internal requirements have a tree witness. The example in Section~\ref{sec:modules} rules out adding the internal optimum in general.
+For three distinct taxa $a,b,c$, the rooted triplet $\trip ab c$
+puts $a$ and $b$ together below their common ancestor with $c$.
+A profile consists of a finite nonempty set $X$ of taxa and a table
+$T$ of such requirements. Either order of the closer pair denotes
+the same demand. We call $T$ dense if it requires at least one
+resolution on each triple of taxa. A witness must display every
+demand and may display additional resolutions. Thus the input
+specifies positive observations.
 
-\section{Removing tree-compatible sets}
-A set $S\subseteq X$ is an SN-set if every required triplet on two taxa $a,b\in S$ and one taxon $c\notin S$ is $ab\mid c$. Density makes the SN-sets laminar and they can be computed in time $O(|X|^3)$~\cite[\S2.1]{habib}. Write $T|Y$ for the subtable on $Y\subseteq X$. A representative $x\in S$ dominates $S$ if each requirement on $s\in S$ and two distinct outsiders remains a requirement on replacing $s$ by $x$.
+We use the binary networks of Habib and To~\cite[Defs.~1--3]{habib}.
+The root has indegree zero and outdegree two. Every other vertex has
+indegree and outdegree $(1,2)$, $(2,1)$ or $(1,0)$, and the sinks
+are labelled bijectively by $X$. The graph is a finite rooted
+directed acyclic graph without parallel arcs, with all vertices
+reachable from the root. We allow a singleton labelled root when
+$|X|=1$. A vertex of indegree two is a \emph{hybrid}. Its two
+incoming arcs lie on an undirected cycle by following root paths
+through the different parents.
+
+A switching retains one incoming arc at every hybrid and all
+other arcs. It displays $\trip ab c$ if some vertex reaches both
+$a,b$ and does not reach $c$. Reachability includes the empty
+path. The switching is a rooted tree before suppression of unary
+vertices and removal of unlabelled sinks. Within it, the least
+common ancestors of the pair and of the triple supply the two
+branching vertices of a triplet subdivision. Conversely the paths
+of a subdivision prescribe compatible incoming choices. Complete
+them arbitrarily to a switching. The unique path to the
+outgroup then avoids the closer pair's branch. This agrees with the
+subdivision convention in~\cite{habib}, where the outgroup is
+written first. Different triplets may use different switchings.
+
+Write $\hyb(N)$ for the total number of hybrids. The level
+$\lev(N)$ is the largest hybrid count in a nontrivial undirected
+block, or zero for a tree. We take blocks to be maximal
+biconnected subgraphs, as in the decomposition by cut-arcs
+in~\cite[\S2]{habib}. Distinct nontrivial blocks cannot share a
+vertex because each would contribute at least two incident edges
+and the maximum degree is three. Deleting all undirected bridges
+therefore gives the nontrivial blocks and isolated vertices. We can
+count hybrids in these components since every hybrid lies on a cycle.
+
+Let $r_k(T)$ be the minimum total cost of a witness at level at most
+$k$, with value $+\infty$ when there is none. Habib and
+To~\cite[Theorem~2 and \S6, p.~1250013-29]{habib} give a running
+time of $O(|T|^{k+1}|X|^{\floor{4k/3}+1})$ and ask whether the
+problem admits a bound $f(k)(|T|+|X|)^{O(1)}$. Dense NP-hardness
+results with growing level~\cite{war} do not settle this question.
+Exact reflection, which forbids extra displayed resolutions, is
+a different objective~\cite{simplest}. This distinction matters
+even when some network reflects the given table.
+
+\section{A reduction that preserves every budget}
+
+For $Y\subseteq X$, write $\rest{T}{Y}$ for the requirements with
+all taxa in $Y$. A set $S\subseteq X$ is an \emph{SN-set} if every
+requirement on two taxa in $S$ and one outside pairs the two in
+$S$. An element $x$ of $S$ \emph{dominates} $S$ if every requirement
+on one member of $S$ and two outsiders is still required after
+replacing that member by $x$. This condition also appears in
+the level problem~\cite{pr678}. We need a tree witness for the
+removed part to preserve the total cost.
 
 \begin{lemma}\label{lem:restrict}
-Restriction of a witness to a nonempty subset of its taxa preserves the displayed triplets on the retained taxa and cannot increase its level or total count.
+If $\varnothing\ne Y\subseteq X$, a witness for $T$ restricts to
+one for $\rest{T}{Y}$ without increasing its level or total cost.
+Density is unnecessary.
 \end{lemma}
 \begin{proof}
-Keep all directed root-to-retained-leaf paths, suppress indegree-one outdegree-one vertices and a unary root, and coalesce parallel arcs and repeat suppression when necessary. The paths of any switching witnessing a retained triplet still induce that triplet after trimming, with duplicates interchangeable. No reticulation is created. Undirected cycles after suppression lift to old cycles, and internally disjoint paths certifying a common block lift through the same subdivisions. Deletions, suppressions and duplicate coalescences thus preserve the level bound.
+Forget the labels outside $Y$. We describe the cleanup also for
+intermediate graphs used below. They obey the same degree upper
+bounds, with outdegree at most one at hybrids. Labels are distinct
+reachable sinks of indegree at most one. We permit a unary root,
+unlabelled sinks and unary nonhybrid vertices. Ignore isolated
+unlabelled vertices.
+
+Repeatedly remove an unlabelled sink, suppress an unlabelled vertex
+of indegree and outdegree one, or remove a unary root and make its
+child the root. That child has no other parent since such a parent
+would have to be reachable through the child. Coalesce any duplicate
+arcs. Each move reduces the reachable vertex count, keeps all labels
+reachable, and preserves acyclicity since every shortcut expands to
+a path before suppression. No surviving vertex gains indegree or outdegree.
+The degree rules at termination give a binary network.
+
+Apply the same suppression to a switching, keeping a shortcut
+if the path giving it was selected. Two possible routes between
+the same endpoints cannot both be selected at their last vertex.
+Thus coalescence preserves the projected choice. Reachability
+between retained vertices in the switching is unchanged. If the
+witness vertex for a pair was suppressed, its unique selected
+child witnesses the same triplet. For the level bound, an
+undirected nonbridge has an alternate path avoiding its edge.
+Each such path after suppression expands to one before suppression.
+For a new shortcut, the alternate path avoids its suppressed
+vertex, so both edges forming the shortcut were nonbridges. Hence
+a chain of nonbridges lifts to a chain of nonbridges, and no new
+hybrid is created. The two bounds follow.
 \end{proof}
 
 \begin{theorem}\label{thm:prune}
-If $S$ is an SN-set, $T|S$ has a tree witness, and $x$ dominates $S$, then for every $k\geq0$,
+Let $T$ be dense. Suppose $S$ is an SN-set with a tree witness
+for $\rest{T}{S}$ and $x$ dominates $S$. For $Y=\red X S x$ and
+every $k\ge0$,
 \[
- r_k(T)=r_k\bigl(T|((X\setminus S)\cup\{x\})\bigr).
+                    r_k(T)=r_k(\rest{T}{Y}).
 \]
-An optimal reduced witness lifts by grafting a tree for $T|S$ at $x$.
 \end{theorem}
 \begin{proof}
-Lemma~\ref{lem:restrict} gives the lower bound on $r_k(T)$. For the reverse, install the rooted tree on $S$ in place of the reduced leaf $x$. Grafting uses a bridge and adds zero hybrid vertices. Requirements wholly within or wholly outside $S$ hold by construction. Those on two taxa in $S$ have those two as the sister pair. Those on one taxon in $S$ follow from the corresponding requirement on $x$ and the two outsiders, because grafting preserves that triplet when $x$ is replaced by any leaf of the graft.
+Restriction in Lemma~\ref{lem:restrict} gives one inequality.
+For the other, graft the tree for $S$ at $x$ in a reduced witness,
+using a bridge and suppressing unary vertices. No hybrid is added.
+Requirements internal to the tree hold, and an internal pair
+against an outsider is displayed in every switching. A triplet
+using exactly one taxon of $S$ follows from its counterpart
+using $x$, by dominance. Triplets avoiding $S$ are unaffected.
+More generally the graft can be a network at the same cap, in
+which case its total cost is added to that of the reduced witness.
 \end{proof}
 
 \begin{theorem}\label{thm:confluence}
-After exhaustively contracting tree-compatible nonsingleton SN-sets with dominating representatives, the residual profile is unique up to a relabelling of taxa.
+Exhaustive contraction of nonsingleton sets satisfying
+Theorem~\ref{thm:prune} terminates. All terminal profiles are
+isomorphic by bijections of taxa preserving the demands.
 \end{theorem}
 \begin{proof}
-Each contraction deletes at least one taxon. Consider two possible contractions of $A,B$, with representatives $x,y$. The SN-sets of a dense profile are laminar. If $A,B$ are disjoint, restricting to the survivors of either contraction preserves the other's SN property, internal tree compatibility and dominance. Applying both steps in either order gives the same restrictions. If $A=B$, their representatives dominate each other on every outside pair, so the resulting tables agree up to relabelling.
+Each contraction strictly decreases the number of taxa. Density
+is inherited by every restriction. Two SN-sets $A,B$ in a dense
+table are nested or disjoint. Otherwise a triple from
+$A\cap B,A\setminus B,B\setminus A$ would be forced to have two
+different unique resolutions.
 
-Suppose $A\subsetneq B$. Reducing $A$ leaves the SN-set $B'=(B\setminus A)\cup\{x\}$ with a tree-compatible restriction. If $y\notin A$, it still dominates $B'$ and one can reduce to $y$. If $y\in A$, then $x$ dominates $y$ on all pairs outside $B$, since these pairs are also outside $A$. Conversely $y$ dominates $x$ on those pairs. Thus $x$ dominates all surviving members of $B'$ and its outside requirements equal $y$'s. Reducing to $x$ gives the quotient by $B$ up to relabelling $y$ as $x$. Any pair of one-step reductions therefore has outcomes that join after at most one further step each, up to relabelling. By induction on the strictly decreasing number of taxa, the normal forms of those outcomes agree.
+Write $x,y$ for the chosen representatives of $A,B$. Disjoint
+contractions commute since none of the remaining conditions on
+either set is lost on removing labels in the other. Suppose
+$A\subseteq B$, allowing equality. Put $z=y$ if $y\notin A$ and
+$z=x$ otherwise. Then $z$ dominates $B$ in the original table.
+Indeed, first substitute $y$ and, if needed, substitute $x$ on
+the same pair of outsiders. After shrinking $A$, the surviving
+part of $B$ remains an SN-set. It has a tree by
+Lemma~\ref{lem:restrict} and is dominated by $z$. Contract it if
+it is nonsingleton. The result equals the contraction of $B$ to
+$z$. The latter is isomorphic to the contraction to $y$, because
+each of these representatives dominates the other on all pairs
+outside $B$. Swapping the two labels realizes the isomorphism.
+
+To pass from this local property to terminal outcomes, transfer
+any subsequent contraction through a relabelling, assigning each
+leaf the corresponding new label. This transports the tree,
+SN and dominance conditions and hence irreducibility. For two
+different first steps take the joining outcomes above, finish
+one and transport that finish to the other. Induction on the
+strictly smaller profiles after the first steps identifies each
+proposed terminal outcome with its corresponding finish. If a
+sequence has no step, irreducibility rules out any competing
+first step.
 \end{proof}
 
-Compute reductions in any order and record the grafts. Tree compatibility can be tested by BUILD~\cite{aho}. Checking all representatives directly, recomputing the SN hierarchy, and storing the tree witnesses take polynomial time in $n=|X|$. Let $p$ be the number of taxa in the unique residual profile. Grafting the stored trees in reverse order lifts its solutions. In particular, replacing each original taxon by an arbitrarily large rooted binary tree, with triplet requirements obtained by grafting, leaves $p$ unchanged: the added clusters are eligible for contraction, so one reduction order first recovers the original profile.
+\section{A sharp finite search bound}
 
-\begin{lemma}\label{lem:bound}
-If a profile on $p\geq1$ taxa has a witness at level at most $k$, it has one at that level with at most $k\lfloor(p-1)/2\rfloor$ hybrids. This bound may also be imposed on a minimum-total witness.
+\begin{lemma}\label{lem:spines}
+For any table on $n\ge1$ taxa there exists a witness with at most
+$n-1$ hybrids and level at most $n-1$. In particular, the product
+budget $n(n-1)$ suffices for both.
 \end{lemma}
 \begin{proof}
-Nontrivial undirected blocks in a binary network are vertex-disjoint since a shared vertex would have degree at least four. Collapsing blocks gives a rooted tree of components connected by bridges. Each bridge is directed away from its root component, because all vertices are reachable from the network root. Each block has a single entry point and at least one exit. Every switching gives a rooted tree on the exits of a block if the child components are replaced by labelled leaves. When there are one or two exits this tree is unique, so the block can be replaced with a single branch or binary fork without losing any displayed triplets. After these replacements, each remaining nontrivial block has at least three exits. In the component tree the sum of outdegree minus one over internal nodes is $p-1$, so at most $\lfloor(p-1)/2\rfloor$ blocks can each contribute two or more. Every reticulation belongs to a nontrivial block, since its two incoming arcs are on a cycle formed by two root paths. This gives the count.
+We use the full-triplet construction of van Iersel, Kelk and
+Mnich~\cite[\S3]{full}. For $n=1$ take the singleton. Otherwise
+give the root two caterpillar branches carrying the same list of
+taxa, except that a fixed anchor occurs on the first side only.
+For each duplicated taxon, redirect the arcs to its copies into
+one hybrid with that taxon as its child. A side with just one
+copy uses the root as its parent. For any required triplet,
+place the closer pair on one side and the outgroup on the other.
+Choose the sides so the anchor, if involved, is on the first.
+This is a switching with the desired separation. Each nonanchor
+accounts for at most one hybrid.
+\end{proof}
+
+\paragraph{Splitting the cost at a bridge.}
+We will use the following observation with the intermediate
+graphs in the restriction proof. An undirected bridge is
+directed away from the root. The vertices on its lower side
+are exactly the descendants of its head $z$, including $z$.
+An arc entering a proper descendant starts in this set, and
+$z$ has just one parent. In particular every descendant of $z$
+remains below it in every switching. The same conclusion holds
+for any $z$ with this condition on arcs entering proper
+descendants, whether or not $z$ is itself a hybrid. We call
+its descendants a \emph{closed region}.
+
+Let $A$ denote the labels in the region below a bridge. It is
+an SN-set even for a sparse table, because a pair below $z$ is
+always separated from an outsider. Any internal triplet is
+decided solely by the incoming choices strictly below $z$.
+Indeed, a vertex witnessing the pair cannot be outside the
+region, since then it would reach all three labels through $z$.
+A triplet with at most one taxon below $z$ is decided outside
+the proper descendants. In any path from an outside vertex
+to an inside label, the part ending at $z$ is sufficient,
+and the inside label can be exchanged for any other one.
+
+To separate the costs, fix an arbitrary switching. Form one
+graph by retaining both incoming arcs only at hybrids strictly
+below $z$ and using the fixed choice elsewhere. Form the other
+by reversing those roles. Both graphs retain all root paths
+of the fixed switching. Their costs add to the original cost
+and their levels do not increase, since edge deletion cannot
+turn a bridge into a nonbridge. In each graph a required
+switching on the unfixed part may be used independently.
+
+\begin{theorem}\label{thm:budget}
+For any table on $n\ge 1$ taxa with a witness of cost $r$ and
+level at most $k$, there exists one at the same cap with cost
+at most
+\[
+             \min\{r,\ n-1,\ k\floor{(n-1)/2}\}.
+\]
+\end{theorem}
+\begin{proof}
+Induct on the number of hybrids in the intermediate graph.
+At most two labels require only a tree. If $n\ge 3$ and
+$r\le k$, use the given graph when $r\le n-1$ and the witness
+from Lemma~\ref{lem:spines} otherwise. Here
+$k\le k\floor{(n-1)/2}$.
+
+If $r>k$, at least two components after bridge deletion contain
+hybrids. Take a bridge separating two such components. In the
+preceding split each graph has strictly fewer hybrids. If
+$A=\varnothing$, retain the outside graph and use induction.
+Otherwise choose $x\in A$, write $Y=\red X A x$, and use the
+inside graph for $\rest{T}{A}$. For the outside graph use a
+projected table on $Y$. Omit demands whose closer pair is
+in $A$ and replace any remaining label in $A$ by $x$. The
+SN property ensures that no projected demand repeats a taxon.
+The switching observation proves containment. This projection
+need not be a subtable of $T$.
+
+Apply induction to the two graphs with the indicated label sets,
+then graft the inside witness at $x$. Internal demands are
+recovered, and an inside pair against any outsider holds by
+separation at the graft. All other requirements hold by their
+projections. The total is at most $r$. The linear bounds add
+to $n-1$ since $(|A|-1)+(|Y|-1)=n-1$. The inequality $\floor{a/2}+\floor{b/2}\le\floor{(a+b)/2}$
+for nonnegative $a,b$ gives the bound involving $k$. The bridge used for the
+graft preserves the cap. Cleanup preserves these conclusions.
+\end{proof}
+
+The following endpoint, known from~\cite[Propositions 1 and 2]{full},
+illustrates that neither the level nor the total in the universal
+construction can be reduced uniformly.
+
+\begin{theorem}\label{thm:sharp}
+Suppose $n\ge3$ and all resolutions of every triple are required.
+A witness of level at most $k$ and cost at most $r$ exists if
+and only if $k\ge n-1$ and $r\ge n-1$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:spines} gives sufficiency. A switching tree
+displays only one resolution per triple. Thus three labels
+require at least two hybrids, since one hybrid offers only two
+switchings. For the lower bound on total cost choose a hybrid
+with no hybrid strictly below it. Its descendants form a closed
+region, since each proper descendant has a unique parent.
+At most one label lies there. In fact, two such labels force a
+fixed pair against any outside taxon, and if all labels are
+inside then the switches cannot change the induced tree there.
+
+For $n>3$ remove the sole such label, or any one if the region
+is empty. Fix the incoming choice at the selected hybrid. No
+path to a retained label passes through it, so all resolutions
+remain available. The resulting graph costs at least one less.
+Induction proves the bound $n-1$.
+
+If the total exceeds the level cap, split the cost at a bridge
+with hybrids on both sides. The lower side contains either all
+labels or at most one, by the forced-pair argument. In the
+former case use the inside graph and in the latter the outside
+graph. All demands are retained at strictly smaller cost. Repeat
+until the total is at most the cap. The total lower bound then
+implies $k\ge n-1$.
+\end{proof}
+
+\begin{lemma}\label{lem:codes}
+A binary network with $p$ leaves and $b$ hybrids has
+$v=2p+2b-1$ vertices. For fixed $v$ and a specified set of
+$p$ labels the number of codes covering these graphs is
+\[
+                   v\big((v+1)^2(p+1)\big)^v.
+\]
+\end{lemma}
+\begin{proof}
+At each vertex, indegree plus one plus a root indicator equals
+outdegree plus twice a leaf indicator plus twice a hybrid
+indicator. Summing cancels the degree sums. This includes the
+singleton root. Number the vertices. A code names the root
+and assigns each vertex an ordered pair of optional parents
+and an optional taxon. Every binary network has such an
+encoding. Empty parent slots are allowed, and the validity
+checks discard invalid graphs. Multiplying the choices gives
+the formula.
 \end{proof}
 
 \begin{theorem}\label{thm:fpt}
-The minimum-total problem with an input level cap is fixed-parameter tractable in $p$ alone. It also constructs a witness. Neither the tree-compatible pruning nor this bound requires full triplet profiles.
+Let $p$ be the number of taxa left after exhaustive contraction.
+At any given level cap, a minimum-cost witness for a dense table,
+or a report of infeasibility, can be obtained in
+$2^{O(p\log(p+1))}$ time in addition to polynomial work on the
+input.
 \end{theorem}
 \begin{proof}
-For $p\geq2$, take $p$ full rooted caterpillars, one with each taxon as its root outgroup. Together they display all triplets. Put the trees under a binary scaffold on their roots and replace the $p$ copies of each taxon's leaf by a binary directed merge tree ending in one labelled leaf. Its $p-1$ hybrid vertices can choose to connect the label to any specified one of the $p$ trees. Choosing all labels from any chosen tree in one switching displays that tree. This construction has $B=p(p-1)$ hybrids. If $k\geq B$ it gives an upper bound $B$ for the optimum. If $k<B$, Lemma~\ref{lem:bound} gives an upper bound $B\lfloor(p-1)/2\rfloor$ whenever feasible. For $p=1$ the solution is a leaf. Thus $R=B\max(1,\lfloor(p-1)/2\rfloor)$ bounds the search for $p\geq2$ in either case.
+Find candidate SN-sets by taking closures of pairs. Start with
+the two labels and, whenever a demand puts the outgroup and
+one member of the closer pair in the set, add the other member.
+This computes the smallest SN-set containing that pair. By
+laminarity, maximal proper nonempty SN-subsets of a nonsingleton
+SN-set partition it. Choosing one label from each of two
+different parts generates the entire set. Thus polynomially
+many closures suffice. Test tree compatibility by
+BUILD~\cite{aho} and test dominance by scanning the demands.
+Repeat after each contraction and record the removed tree
+and its representative. This takes polynomial time.
 
-Set $k'=\min(k,B)$. If $k\geq B$, every minimum-total witness has level at most its total count, which is at most $B$. Thus an implementation can use Habib and To's dense solver on the core at cap $k'$ with no loss. For $p\geq3$, their runtime $O(|T_{\mathrm{core}}|^{k'+1}p^{\lfloor4k'/3\rfloor+1})$ is $2^{O(p^2\log(p+1))}$, in addition to polynomial work on the original input. For $p\leq2$, use the unique tree.
+By Theorem~\ref{thm:prune}, it suffices to minimize on the
+remaining table and undo the recorded grafts in reverse order.
+Theorem~\ref{thm:budget} bounds the necessary costs $b$ by
+$p-1$ even when $k$ is much larger. For each $b$ from zero to
+$p-1$ use Lemma~\ref{lem:codes} at $v=2p+2b-1\le4p-3$.
+Check binary degrees, labels, acyclicity, reachability and the
+cap, then test triplet display by enumerating switchings.
+A passing witness has exactly that cost by the degree sum.
+A minimum passing cost is the optimum and an empty set of
+passing costs gives infeasibility. One may retain the attaining
+code while scanning.
 
-There is also an independent finite search. A binary network with $p$ leaves and $r$ hybrids has $2p+2r-1$ vertices by the in- and outdegree sums. Enumerate labelled directed graphs up to this size for $r=0,\ldots,R$, test the binary DAG and level requirements, and test triplet containment by enumerating switchings. The first feasible count is optimal and failure gives infeasibility. Lift by Theorem~\ref{thm:prune}. The same procedure with increasing level caps up to $B$ can also minimize level first.
+The number of codes is $2^{O(p\log(p+1))}$. Ordinary graph
+search makes the structural tests polynomial per code, and at
+most $2^{p-1}$ switchings suffice per valid graph. Even the
+alternative finite test for reachability, checking all
+successor-closed vertex subsets containing the start, costs
+only $2^{O(p)}$ times a polynomial. A path stays within each
+such subset, and the reachable vertices themselves are such a
+subset. The bound also allows enumerating all arc subsets
+to recognize switchings because there are at most $2v$ arcs.
+Labels may be numbered consecutively and $k$ truncated to
+$p-1$ before the search. This proves the time bound.
 \end{proof}
 
-\section{Sharing hybrids across reticulating SN-sets}\label{sec:modules}
-Suppose the taxa are partitioned into $m\geq1$ modules of three taxa. Each module $A_i$ is an SN-set and demands all three internal resolutions. We first permit arbitrary dense requirements on triples in three distinct modules.
+\section{Sharing hybrids across ambiguous groups}
+
+Let $X$ be partitioned into $m\ge1$ three-taxon SN-sets
+$A_1,\ldots,A_m$, each requiring all three internal resolutions.
+Call these sets \emph{modules}. Density and the SN property force
+$\trip ab c$ for distinct $a,b\in A_i$ and $c\in A_j$, $i\ne j$.
+For lower bounds it is enough to retain the internal demands and
+these forced pairs. In particular no hypothesis on the topology
+across three distinct modules is needed.
 
 \begin{lemma}\label{lem:global}
-Any witness for these modules uses at least $m+1$ hybrid vertices altogether.
+Any witness for the modules has at least $m+1$ hybrids.
 \end{lemma}
 \begin{proof}
-For $m=1$, a single hybrid gives at most two switching trees. For $m\geq2$, choose a hybrid with no hybrid descendants. Its nonempty descendant leaf set $C$ is a clade in every switching and the tree within $C$ is independent of the switching. It cannot contain all three leaves of any module. If it meets two modules $A_i,A_j$, take $a\in A_i\cap C$, $b\in A_i\setminus C$ and $c\in A_j\cap C$. Every switching displays $ac\mid b$, whereas the input requires $ab\mid c$. Thus $C$ lies within a single module. Delete that entire module and restrict. This removes the chosen hybrid and preserves the other $m-1$ modules. The induction lower bound and the lost hybrid give at least $m+1$.
+A single module needs at least two hybrids since its three
+resolutions need three different switching trees. Suppose
+$m>1$ and choose a hybrid with no hybrid strictly below it.
+Its closed region cannot contain a whole module since its
+internal tree is fixed in all switchings. If the region meets
+$A_i$ and $A_j$, take $a\in A_i$ and $c\in A_j$ inside, and
+$b\in A_i$ outside. The region forces $\trip ac b$ in every
+switching, excluding the required $\trip ab c$.
+Thus the region meets at most one module.
+
+Remove that module, choosing an arbitrary one if the region
+meets none. Fix the incoming arc of the chosen hybrid. The
+retained demands only use labels outside its entire descendant
+region, so their paths are unaffected. The remaining $m-1$
+modules still require their internal and forced-pair demands.
+Induction charges at least $m$ hybrids in addition to the one
+whose choice was fixed.
 \end{proof}
 
 \begin{theorem}\label{thm:lower}
-No witness has level at most one. For each $k\geq 2$ every level-at-most-$k$ witness has at least
+Every witness for the modules at level at most $k$ satisfies
 \[
- m+\left\lceil\frac{m}{k-1}\right\rceil
+       k\ge2,\qquad
+       \hyb(N)\ \ge\ m+\ceil{\frac{m}{k-1}}.
 \]
-hybrid vertices.
 \end{theorem}
 \begin{proof}
-In the rooted component tree used in Lemma~\ref{lem:bound}, follow the three leaves of a module to the first component in which their exit branches separate. If the three leaves follow two exits, the two in the same exit are a clade relative to the third in every switching, a contradiction. Thus they occupy three exits, and only the switchings of that component determine their displayed resolutions. A singleton component cannot produce three exits. This assigns each module to one nontrivial block.
+Write $r=\hyb(N)$. We prove $km\le(k-1)r$ and $k\ge2$ when
+there is at least one module. For a subproblem with no modules
+the inequality alone holds. If $r\le k$ then
+Lemma~\ref{lem:global} gives $m+1\le r\le k$, whence
+$km\le kr-k\le(k-1)r$.
 
-Suppose a block has been assigned $g\geq1$ modules. No exit serving one of these modules can serve another, since it contains a proper nonempty subset of each module and would force a forbidden mixed sister pair. Treat the exits as leaves, retaining three distinct exits for each assigned module. By restriction of the single block, each assigned module still requires all three internal resolutions, and a cross triplet on two members of a module and one outsider has its original required orientation. The block therefore contains at least $g+1$ hybrids by Lemma~\ref{lem:global}. It follows that $k\geq2$, each occupied block serves at most $k-1$ modules, and summing the block costs proves the bound.
+If $r>k$, split the cost at a bridge with hybrids on both sides.
+Assign a module to the inside if all its labels are there.
+Every remaining module has at most one label inside, since two
+inside against one outside would force a single resolution.
+Use the graphs with fixed choices from the bridge argument.
+For the inside modules every needed triplet is internal. For
+the remaining modules every relevant closer pair has a member
+outside. Its witnessing vertex must therefore be outside, so
+all needed triplets persist in the outside graph even with the
+inside choices fixed. Each group of modules thus retains the
+hypotheses used in the total lower bound. We may ignore demands
+between the groups.
+
+Both graphs have smaller cost, and the costs add to $r$.
+Induction on the cost proves the level condition on any nonempty
+part. Summing the scaled inequalities proves $km\le(k-1)r$.
+Equivalently $m\le(k-1)(r-m)$, which gives the result.
 \end{proof}
 
-For an exact family, let $M$ be any rooted binary tree on the $m$ module labels. Use all three resolutions within each module. For two taxa in a module and one outside require their within-module sister pair. For three taxa in different modules use the triplet of $M$. This is a full reflective profile: it arises by grafting independent networks for the single-module full profiles onto $M$. Containment in a witness permits extra displayed triplets.
+\begin{proposition}\label{prop:core}
+The profile of the modules admits no contraction by the
+tree-compatible rule.
+\end{proposition}
+\begin{proof}
+Any SN-set meeting a module is nested with it by density. A proper subset of a module containing two
+taxa cannot be an SN-set, because all three internal resolutions
+are required. Hence every nonsingleton SN-set contains an
+entire module and has no tree witness.
+\end{proof}
+
+\subsection{An exact family at levels two and three}
+
+Fix a rooted binary tree $M$ on the module indices. On three
+taxa in distinct modules take just the resolution of $M$ on
+their indices. Together with the internal and forced-pair
+demands this specifies the entire table $T_M$. A network
+reflecting $T_M$ can be obtained by grafting independent
+three-taxon universal networks at the leaves of $M$. We
+minimize over all witnesses containing $T_M$.
+
+\begin{figure}[!b]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=0.80cm,
+    every node/.style={font=\small},line width=.65pt,
+    link/.style={draw=tree,-{Stealth[length=1.7mm]}},
+    retic/.style={draw=event,-{Stealth[length=1.7mm]}},
+    branch/.style={circle,inner sep=0pt,minimum size=4pt,fill=tree},
+    hy/.style={diamond,draw=event,fill=event!10,inner sep=1.7pt}]
+\node[branch,label=above:$w$] (w) at (0,6) {};
+\node[branch] (l) at (-2.6,5.35) {};
+\node[branch] (r) at (2.6,5.35) {};
+\node[branch,label=left:$U_1$] (u1) at (-2.6,4.5) {};
+\node[branch,label=right:$U_2$] (u2) at (2.6,4.5) {};
+\node[branch,label=left:$P_1$] (p1) at (-3.9,3.2) {};
+\node[branch,label=right:$P_2$] (p2) at (3.9,3.2) {};
+\node[branch,label=above right:$Q_1$] (q1) at (-1.5,3.9) {};
+\node[branch,label=above left:$Q_2$] (q2) at (1.5,3.9) {};
+\node[hy,label=right:$B$] (gate) at (0,3) {};
+\node[branch,label=right:$V$] (v) at (0,2.1) {};
+\node[hy,label=below left:$H_1$] (h1) at (-1.5,1) {};
+\node[hy,label=below right:$H_2$] (h2) at (1.5,1) {};
+\foreach \i/\x/\outang/\inang in {1/-1/-35/180,2/1/-145/0} {
+  \node (a\i) at (4.05*\x,0) {$a_{\i}$};
+  \node (b\i) at (2.75*\x,0) {$b_{\i}$};
+  \node (c\i) at (1.5*\x,0) {$c_{\i}$};
+  \draw[link] (u\i) to (p\i);
+  \draw[link] (u\i) to (q\i);
+  \draw[link] (p\i) to (a\i);
+  \draw[link] (q\i) to (b\i);
+  \draw[retic] (q\i) to (gate);
+  \draw[retic] (v) to (h\i);
+  \draw[link] (h\i) to (c\i);
+  \draw[retic] (p\i) to[out=\outang,in=\inang] (h\i);
+}
+\draw[link] (w) to (l);
+\draw[link] (w) to (r);
+\draw[link] (l) to (u1);
+\draw[link] (r) to (u2);
+\draw[link] (gate) to (v);
+\draw[link] (l) to (-4,5.1) node[left,muted] {$S$};
+\draw[link] (r) to (4,5.1) node[right,muted] {$S'$};
+\end{tikzpicture}
+\caption{Pairing two module positions in the macro tree.
+$S,S'$ represent optional side branches on the paths from $w$.
+The diamonds are hybrids. Where two drawn arcs cross without
+a vertex, they have no common endpoint.}
+\label{fig:pair}
+\end{figure}
 
 \begin{theorem}\label{thm:family}
-The exact optimum is $2m$ at level cap two. At level cap three an explicit construction uses $2m-c(M)$ hybrids, where $c(M)$ is the number of cherries of $M$. When $c(M)=\lfloor m/2\rfloor$ this attains the exact optimum $m+\lceil m/2\rceil$. With two modules, the two caps give optima four and three respectively, and the latter is also the unrestricted optimum.
+For every binary macro tree $M$ on $m$ modules,
+\[
+               r_2(T_M)=2m,\qquad
+               r_3(T_M)=m+\ceil{m/2}.
+\]
 \end{theorem}
 \begin{proof}
-For a single module on $a,b,c$, take a tree fork $U$ with children $P,Q$ and leaves $a,b$ below $P,Q$ respectively. A new root has children $U$ and a hybrid $B$, whose other parent is $Q$. A second hybrid $H$ has parents $P,B$ and child $c$. Choosing the parent of $H$ to be $P$ gives $ac\mid b$. Otherwise choosing the parent of $B$ to be $Q$ gives $bc\mid a$, and choosing it to be the root gives $ab\mid c$. Graft this at each leaf of $M$ for the cap-two construction.
+The lower bounds are Theorem~\ref{thm:lower}. At level two
+use Lemma~\ref{lem:spines} on each module and graft at the
+corresponding leaf of $M$.
 
-For two sibling modules $a,b,c$ and $d,e,f$, a root has children $U_1,U_2$. The children of $U_1$ are $P_1,Q_1$, and those of $U_2$ are $P_2,Q_2$. Put the four anchor leaves $a,b,d,e$ below $P_1,Q_1,P_2,Q_2$, respectively. A hybrid $B$ has parents $Q_1,Q_2$ and child $V$. The tree vertex $V$ is the second parent of both hybrids $H_1,H_2$, whose first parents are $P_1,P_2$ and whose children are $c,f$, respectively. Choosing each $H_i$'s first parent makes both modules clades, thereby displaying all the prescribed cross triplets. Within module $i$, choosing that same parent attaches its third leaf at $P_i$. Choosing the other parent then selecting $Q_i$ at $B$ attaches it at $Q_i$. Selecting $Q_{3-i}$ at $B$ puts it outside the two anchors. These switchings give all three required internal orientations. The network is binary and has exactly three hybrids.
+For level three, allow some modules to be represented by just a
+single taxon. Call the modules still carrying three taxa
+\emph{active}. We construct a witness at cost at most
+$g+\ceil{g/2}$ for any restriction consisting of $g$ active
+modules and arbitrary single representatives of other modules.
+For $g=0$ the restricted tree suffices, and for $g=1$ a single
+graft suffices as above.
 
-Replace each macro cherry by the paired construction and graft single-module witnesses at remaining leaves. Binary macro cherries are disjoint. The rooted macro relationships hold in the switching selecting the fixed placements at the cherries. Requirements within the groups also hold because the attached networks lie below bridges. The count is $3c(M)+2(m-2c(M))=2m-c(M)$. Compare with Theorem~\ref{thm:lower} for $k=2,3$, and Lemma~\ref{lem:global} for the unrestricted two-module case.
+For $g\ge2$, choose a deepest vertex $w$ of $M$ having at least
+two active descendants. Each child subtree has at most one
+active module. Thus exactly two active modules descend from
+$w$. The rooted subtree there may contain arbitrarily many
+single representatives. We first solve this entire part,
+retaining its macro branches. At the two active positions
+$U_1,U_2$ install the graph of Figure~\ref{fig:pair}.
+Each $U_i$ has children $P_i,Q_i$ with respective labelled
+children $a_i,b_i$. The parents of hybrid $B$ are $Q_1,Q_2$.
+Its child $V$ branches to $H_1,H_2$. Hybrid $H_i$ has other
+parent $P_i$ and child $c_i$. These are exactly three hybrids.
+
+Choosing the parent $P_i$ for each $H_i$ puts the modules at
+their respective macro positions, displaying all prescribed
+triplets except possibly those internal to one module.
+For any one module, the following choices suffice.
+\[
+\begin{array}{ccc}
+\toprule
+\text{Parent of }H_i & \text{Parent of }B & \text{Resolution}\\
+\midrule
+P_i & \text{either} & a_i c_i\mid b_i\\
+V   & Q_i & b_i c_i\mid a_i\\
+V   & Q_{3-i} & a_i b_i\mid c_i\\
+\bottomrule
+\end{array}
+\]
+For the last row the third taxon goes through the other
+macro position, outside the subtree of $U_i$. Side branches
+on the paths from $w$ to $U_1,U_2$ remain in place.
+
+All currently retained taxa below $w$ form an SN-set. Any
+member dominates it. Indeed, for two outsiders in the same
+module the forced pair is independent of the inside member.
+With outsiders in different modules, replacing one descendant
+of $w$ by another preserves the macro resolution. Replace
+the entire part by a single representative, apply induction
+with $g-2$ active modules, then graft the constructed part back
+at that representative. The connecting bridge preserves level
+three. If the part is the whole profile, the reduced witness
+is the singleton. The resulting cost is at most
+\[
+          3+(g-2)+\ceil{(g-2)/2}=g+\ceil{g/2}.\qedhere
+\]
 \end{proof}
 
-The loss from forcing separate witnesses for all modules can be a factor of $4/3$ at level three, by taking any even $m$ with $m/2$ macro cherries. Minimum level alone is two for every example. This rules out transferring the independent-factor rule for minimum level to the total hybrid objective. In these examples every nonsingleton SN-set includes a full module: a proper overlap with a fully ambiguous triple, or a set combining part of one module with outsiders, would violate the SN property. Hence the residual taxon count is unbounded even at level two. The examples and the residual parameter leave the general question of fixed-parameter tractability in the level alone open.
+\begin{corollary}\label{cor:cherry}
+Let $c(M)$ denote the number of unordered sibling leaf pairs
+of $M$. Then $c(M)\le\floor{m/2}$ and
+$r_3(T_M)\le 2m-c(M)$, with equality if $c(M)=\floor{m/2}$.
+\end{corollary}
+\begin{proof}
+Binary sibling pairs are disjoint, since each leaf has
+a unique parent with two children. Apply
+Theorem~\ref{thm:family} and the identity
+$m+\ceil{m/2}=2m-\floor{m/2}$.
+\end{proof}
+
+For example, take the macro tree $(((1,2),3),4)$. The
+initial pair is $(1,2)$. After replacing it by its
+representative, the second pair $(3,4)$ has that
+representative on a side branch. The cost at cap three is
+six, whereas using just original sibling pairs gives seven.
+More generally imposing independence of all modules costs
+$2m$, a factor $4/3$ above the optimum for even $m$ at
+cap three. For $m=2$ the optimum three at that cap also meets
+the unrestricted total lower bound. This explains why
+factorization of minimum level on reflective profiles
+\cite{pr1304} does not imply additivity of minimum total cost.
+
+By Proposition~\ref{prop:core} the residual taxon count
+in these examples is $3m$ even though they admit witnesses
+at cap two. The residual search bound consequently leaves
+open the fixed-parameter question for $k$ alone.
+
+\subsection{Sharing beyond pairs}
+
+A caterpillar on $d=3$ or $4$ module positions can be indexed as
+$((2,0),1)$ or $(((2,3),0),1)$, respectively. In either case,
+a demand on distinct modules has outgroup $1$, or has outgroup
+$0$ and both closer positions in $\{2,3\}$.
+
+\begin{theorem}\label{thm:comb}
+For the caterpillar profile on $d\in\{3,4\}$ modules the optimum
+at every level cap $k\ge d+1$ is $d+1$.
+\end{theorem}
+\begin{proof}
+The lower bound is Lemma~\ref{lem:global}. We specify a witness
+of cost $d+1$. In module $i$ let the taxa be $a_i,b_i,c_i$.
+Use a fork $U_i$ with children $P_i,Q_i$, which have respective
+leaf children $a_i,b_i$. The root forks to $U_0,U_1$.
+Hybrid $B$ has parents $Q_0,Q_1$. Its child is $U_2$ for $d=3$,
+and a fork to $U_2,U_3$ for $d=4$. Hybrid $H_i$, for $i=0,1$,
+has one parent $P_i$ and a child $V_i$ branching to $c_i$
+and a hybrid. The remaining arcs are given in the table.
+Each $J_j$ has sole child $c_j$.
+\[
+\begin{array}{ccccc}
+\toprule
+ d & \text{other parent of }H_0 & \text{other parent of }H_1 &
+     \text{parents of }J_2 & \text{parents of }J_3\\
+\midrule
+ 3 & P_2 & Q_2 & V_0,V_1 & \text{absent}\\
+ 4 & P_2 & P_3 & V_0,Q_2 & V_1,Q_3\\
+\bottomrule
+\end{array}
+\]
+The degree requirements follow from this list. Placing the outer
+forks first, then $B$, the inner forks, $H_i,V_i$, the $J_j$
+and the leaves gives an acyclic order. The level is at most the
+total cost.
+
+To see all internal triplets it suffices to place $c_i$ below
+$P_i$, below $Q_i$, or outside $U_i$ in separate switchings.
+For an outer module choose the direct parent of $H_i$ or its
+inner parent with $B$ reached from $Q_i$ or $Q_{1-i}$.
+For $d=3$, route $J_2$ via $V_0$ or $V_1$ with the
+corresponding $H_i$ reached from inside, or choose the outer
+parent of $H_0$ and use $V_0$. For $d=4$ the choices for
+$J_j$ are via $V_{j-2}$ with either parent of $H_{j-2}$,
+or directly via $Q_j$.
+
+For an outer module $i$, separate its entire group by routing
+$B$ through the other side, both $H$ vertices directly from
+their outer parents and every $J$ away from $V_i$. For
+$d=4$ choose the outer parents of both $H$ vertices and the
+direct $Q_j$ parents of both $J_j$. This separates each inner
+module and their union. For $d=3$ the inner module can be
+separated from either specified outsider module $i$ by sending
+$J_2$ through $V_{1-i}$ from inside and choosing $P_i$ for $H_i$.
+The inner cluster then contains $c_{1-i}$, which does not affect
+a test against module $i$. Finally to exclude module $1$ while
+grouping all others, use the switching separating module $1$
+above. The opposite root branch contains the required labels.
+These separations display every prescribed resolution.
+\end{proof}
+
+\begin{theorem}\label{thm:pack}
+Suppose a sequence of contractions leaves a tree-compatible
+profile. Each step contracts an SN-set to a dominating
+representative. Its restricted profile consists of $d$ modules
+on a binary macro tree, where $1\le d\le4$ and $d+1\le k$.
+For $d=4$ require a caterpillar. If $b$ steps account for a
+sum of $m$ modules, the original profile has a witness of cost
+at most $m+b$ at cap $k$. If the original profile itself has
+$m$ modules and $b=\ceil{m/(k-1)}$, this is optimal.
+\end{theorem}
+\begin{proof}
+A single module costs two at cap two, and a pair costs three
+at cap three by Theorem~\ref{thm:family}. For $d=3,4$ use
+Theorem~\ref{thm:comb}. A binary tree on three leaves is a
+caterpillar. Each piece therefore costs at most $d+1$.
+Reverse the contractions, joining witnesses at the designated
+labels by bridges. Internal triplets are local, two inside
+labels pair against an outsider, and a demand with just one
+inside label is recovered by dominance. The costs add and
+the cap is preserved. The last claim is Theorem~\ref{thm:lower}.
+\end{proof}
+
+For example, take any binary tree and replace each leaf by a
+three-position caterpillar at cap four, or by a four-position
+caterpillar at cap five. Each replacement gives a clade of
+modules. It is an SN-set and any of its labels dominates, since
+substitution leaves the macro relation to two outside labels
+unchanged. Contracting the clades leaves the original tree.
+Thus the bound is attained at arbitrary multiples of the group
+size. At cap five, putting four modules in each such clade
+costs five hybrids per clade, compared with six per clade
+for the optimum at cap three.
 
 \begin{thebibliography}{9}
-\bibitem{habib} M.~Habib and T.-H.~To. Constructing a minimum phylogenetic network from a dense triplet set. \emph{J. Bioinform. Comput. Biol.} 10(5), 1250013, 2012. \href{https://doi.org/10.1142/S0219720012500138}{doi:10.1142/S0219720012500138}.
-\bibitem{iersel} L.~van Iersel and S.~Kelk. When two trees go to war. \emph{J. Theor. Biol.} 269(1), 245--255, 2011. \href{https://doi.org/10.1016/j.jtbi.2010.10.032}{doi:10.1016/j.jtbi.2010.10.032}.
-\bibitem{jansson} J.~Jansson, N.~B.~Nguyen and W.-K.~Sung. Algorithms for combining rooted triplets into a galled phylogenetic network. \emph{SIAM J. Comput.} 35(5), 1098--1121, 2006. \href{https://doi.org/10.1137/S0097539704446529}{doi:10.1137/S0097539704446529}.
-\bibitem{aho} A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski and J.~D.~Ullman. Inferring a tree from lowest common ancestors with an application to the optimization of relational expressions. \emph{SIAM J. Comput.} 10(3), 405--421, 1981. \href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
-\bibitem{pr678} Formal Phylogenetics research draft. Decomposing minimum-level dense triplet reconstruction on dominating representatives. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/678}{Repository PR 678}.
-\bibitem{pr1304} Formal Phylogenetics research draft. Factor containment level for full triplet profiles. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1304}{Repository PR 1304}.
+\bibitem{habib}
+M.~Habib and T.-H.~To.
+Constructing a minimum phylogenetic network from a dense triplet set.
+\emph{J. Bioinform. Comput. Biol.} 10(5), 1250013, 2012.
+\href{https://doi.org/10.1142/S0219720012500138}{doi:10.1142/S0219720012500138}.
+\bibitem{full}
+L.~van Iersel, S.~Kelk and M.~Mnich.
+Uniqueness, intractability and exact algorithms:
+reflections on level-$k$ phylogenetic networks.
+\href{https://arxiv.org/abs/0712.2932}{arXiv:0712.2932v3}, 2008.
+\bibitem{war}
+L.~van Iersel and S.~Kelk.
+When two trees go to war.
+\emph{J. Theor. Biol.} 269(1), 245--255, 2011.
+\href{https://doi.org/10.1016/j.jtbi.2010.10.032}{doi:10.1016/j.jtbi.2010.10.032}.
+\bibitem{simplest}
+L.~van Iersel and S.~Kelk.
+Constructing the simplest possible phylogenetic network from triplets.
+\emph{Algorithmica} 60, 207--235, 2011.
+\href{https://doi.org/10.1007/s00453-009-9333-0}{doi:10.1007/s00453-009-9333-0}.
+\bibitem{aho}
+A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski and J.~D.~Ullman.
+Inferring a tree from lowest common ancestors with an application
+to the optimization of relational expressions.
+\emph{SIAM J. Comput.} 10(3), 405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{pr678}
+\emph{Decomposing minimum-level dense triplet reconstruction on
+dominating representatives}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/678}{Catalogue PR 678}.
+\bibitem{pr1304}
+\emph{Factor containment level for full triplet profiles}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1304}{Catalogue PR 1304}.
 \end{thebibliography}
 
-\paragraph{Attribution.} Habib and To posed the question and gave the dense SN-set dynamic program. The manuscript and draft Lean statements were developed by OpenAI Codex under direction from The-Anh Vu-Le for the Formal Phylogenetics project. The cited papers' authors have not endorsed this draft.
 \end{document}

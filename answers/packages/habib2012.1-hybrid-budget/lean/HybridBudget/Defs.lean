@@ -1,4 +1,17 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Logic.Relation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+@[expose] public section
 
 set_option autoImplicit false
 
