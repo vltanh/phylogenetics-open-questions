@@ -4,6 +4,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from itertools import combinations, product
 
+from instances import topology
+
 
 @dataclass
 class Parts:
@@ -15,11 +17,7 @@ class Parts:
 
 
 def decompose(graph):
-    children = [[] for _ in graph.labels]
-    parents = [[] for _ in graph.labels]
-    for u, v in graph.edges:
-        children[u].append(v)
-        parents[v].append(u)
+    parents, children = topology(graph, tree_child=True)
     reticulations = [v for v, incoming in enumerate(parents) if len(incoming) == 2]
     base = {graph.root}
     pending = [graph.root]
@@ -38,27 +36,33 @@ def decompose(graph):
 
 def pair_tables(parts, alphabet):
     """Return the exact Hamming continuation cost at each hybrid for every parent pair."""
-    from functools import cache
-
     alphabet = tuple(sorted(set(alphabet)))
     if not alphabet or any(label is not None and label not in alphabet
                            for label in parts.graph.labels):
         raise ValueError("the alphabet must include every observed state")
     sets = tuple(frozenset(a) for size in (1, 2) for a in combinations(alphabet, size))
 
-    @cache
-    def future(v, present):
-        label = parts.graph.labels[v]
-        if label is not None:
-            return 0 if present == {label} else float("inf")
-        return sum(min(len(following - present) + future(child, following)
-                       for following in sets if len(following) <= len(present))
-                   for child in parts.children[v])
-
-    return {h: {(a, b): min(len(present - {a, b}) + future(h, present)
-                            for present in sets)
-                for a, b in product(alphabet, repeat=2)}
-            for h, _, _ in parts.reticulations}
+    tables = {}
+    for h, _, _ in parts.reticulations:
+        future = {}
+        for v in reversed(list(descendants(parts, h))):
+            label = parts.graph.labels[v]
+            if label is not None:
+                future[v] = {present: 0 if present == {label} else float("inf")
+                             for present in sets}
+            else:
+                future[v] = {
+                    present: sum(
+                        min(len(child_set - present) + future[child][child_set]
+                            for child_set in sets if len(child_set) <= len(present))
+                        for child in parts.children[v])
+                    for present in sets
+                }
+        tables[h] = {
+            (a, b): min(len(present - {a, b}) + future[h][present] for present in sets)
+            for a, b in product(alphabet, repeat=2)
+        }
+    return tables
 
 
 @dataclass
@@ -171,6 +175,8 @@ def cut(energy, flip):
         entries[(index[v], index[u])] += abs(w)
     rows, cols, capacity = zip(*((u, v, c) for (u, v), c in entries.items()))
     size = len(index)+2
+    if max(capacity) >= 2**31:
+        raise OverflowError("SciPy maximum_flow requires signed 32-bit capacities")
     network = coo_array((np.array(capacity, dtype=np.int64), (rows, cols)),
                         shape=(size, size)).tocsr()
     result = maximum_flow(network, 0, 1)
@@ -189,13 +195,31 @@ def cut(energy, flip):
     return optimum, assigned
 
 
+def minimum_deletion(energy):
+    """Minimize sign violations in successive prefixes by pinning an endpoint per deleted edge."""
+    prefix = Energy({v: (0, 0) for v in energy.unary}, {})
+    deleted = ()
+    for edge, weight in energy.edge.items():
+        if weight == 0:
+            continue
+        prefix.edge[edge] = -1 if weight < 0 else 1
+        prefix.constant += int(weight < 0)
+        if switching(prefix, deleted) is not None:
+            continue
+        cost, bits = solve_binary(prefix, deleted + (edge,))
+        deleted = tuple((u, v) for (u, v), sign in prefix.edge.items()
+                        if (bits[u] != bits[v]) != (sign < 0))
+        assert len(deleted) == cost
+    return deleted
+
+
 def solve_binary(energy, deleted=None):
     """Optimize by cuts. A supplied edge deletion set must leave a balanced graph."""
     flip = switching(energy)
     if flip is not None:
         return cut(energy, flip)
     if deleted is None:
-        deleted = [pair for pair, weight in energy.edge.items() if weight < 0]
+        deleted = minimum_deletion(energy)
     else:
         deleted = list(deleted)
     if any(pair not in energy.edge for pair in deleted) or switching(energy, deleted) is None:

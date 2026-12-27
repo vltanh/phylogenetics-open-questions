@@ -1,191 +1,12 @@
 module
 
-public import Mathlib
-
-/-! Networks are finite directed arc sets with numbered leaf labels.
-Parental lineage sets yield symmetric pairwise costs.
-The binary energy uses integer weights at twice the parsimony scale. -/
+public import SignedParsimony.TernaryDefs
+public import SignedParsimony.StructureDefs
+public import SignedParsimony.SplitDefs
 
 set_option autoImplicit false
 
 @[expose] public section
-
-namespace SignedParsimony
-
-abbrev Arc := ℕ × ℕ
-
-structure Network where
-  root : ℕ
-  arcs : Finset Arc
-  deriving DecidableEq
-
-def Network.nodes (N : Network) : Finset ℕ :=
-  insert N.root ((N.arcs.image Prod.fst) ∪ (N.arcs.image Prod.snd))
-
-def Network.parents (N : Network) (v : ℕ) : Finset ℕ :=
-  (N.arcs.filter fun e => e.2 = v).image Prod.fst
-
-def Network.children (N : Network) (v : ℕ) : Finset ℕ :=
-  (N.arcs.filter fun e => e.1 = v).image Prod.snd
-
-def Network.inDegree (N : Network) (v : ℕ) : ℕ := (N.parents v).card
-
-def Network.outDegree (N : Network) (v : ℕ) : ℕ := (N.children v).card
-
-def Network.leaves (N : Network) : Finset ℕ :=
-  N.nodes.filter fun v => N.outDegree v = 0
-
-def Network.reticulations (N : Network) : Finset ℕ :=
-  N.nodes.filter fun v => N.inDegree v = 2
-
-def arcRel (A : Finset Arc) (u v : ℕ) : Prop := (u, v) ∈ A
-
-def Network.Binary (N : Network) : Prop :=
-  N.inDegree N.root = 0 ∧
-  (N.outDegree N.root = 2 ∨ N.nodes = {N.root}) ∧
-  (∀ v, ¬ Relation.TransGen (arcRel N.arcs) v v) ∧
-  (∀ v ∈ N.nodes, v ≠ N.root →
-    (N.inDegree v = 1 ∧ (N.outDegree v = 0 ∨ N.outDegree v = 2)) ∨
-      (N.inDegree v = 2 ∧ N.outDegree v = 1))
-
-def Network.TreeChild (N : Network) : Prop :=
-  N.Binary ∧
-    ∀ v ∈ N.nodes, N.outDegree v ≠ 0 →
-      ∃ w ∈ N.children v, N.inDegree w = 1
-
-def Network.Normal (N : Network) : Prop :=
-  N.TreeChild ∧
-    ∀ e ∈ N.arcs, ¬ Relation.TransGen (arcRel (N.arcs.erase e)) e.1 e.2
-
-abbrev Character := ℕ → ℕ
-abbrev Lineage := ℕ → Finset ℕ
-abbrev Assignment := ℕ → Bool
-
-def SemiSimplex (N : Network) : Prop :=
-  N.TreeChild ∧ ∀ h ∈ N.reticulations, ∀ k ∈ N.reticulations,
-    ¬ Relation.TransGen (arcRel N.arcs) h k
-
-def treeArc (N : Network) (u v : ℕ) : Prop := (u,v) ∈ N.arcs ∧ v ∉ N.reticulations
-
-noncomputable def rootComponent (N : Network) : Finset ℕ := by
-  classical
-  exact N.nodes.filter (Relation.ReflTransGen (treeArc N) N.root)
-
-noncomputable def pendant (N : Network) (h : ℕ) : Finset ℕ := by
-  classical
-  exact N.nodes.filter (Relation.ReflTransGen (treeArc N) h)
-
-def rootedLabeling (N : Network) (S : Finset ℕ) (label x : Character) : Prop :=
-  (∀ v ∈ rootComponent N, x v ∈ S) ∧
-    ∀ v ∈ rootComponent N, v ∈ N.leaves → x v = label v
-
-def incoming (N : Network) (A : Lineage) (v : ℕ) : Finset ℕ :=
-  (N.parents v).biUnion A
-
-def charge (N : Network) (A : Lineage) (v : ℕ) : ℕ :=
-  (A v \ incoming N A v).card
-
-def validLineage (N : Network) (S : Finset ℕ) (label : Character) (A : Lineage) : Prop :=
-  (A N.root).card = 1 ∧
-  (∀ v ∈ N.nodes, (A v).Nonempty ∧ A v ⊆ S) ∧
-  (∀ v ∈ N.leaves, A v = {label v}) ∧
-  (∀ v ∈ N.nodes.erase N.root, (A v).card ≤ ∑ u ∈ N.parents v, (A u).card)
-
-def ppsCost (N : Network) (A : Lineage) : ℕ :=
-  ∑ v ∈ N.nodes.erase N.root, charge N A v
-
-def agreement (N : Network) (x : Character) (A : Lineage) : Prop :=
-  ∀ v ∈ rootComponent N, A v = {x v}
-
-def attainableMinimum {α : Type} (predicate : α → Prop) (cost : α → ℕ) (value : ℕ) :
-    Prop :=
-  (∃ x, predicate x ∧ cost x = value) ∧ ∀ x, predicate x → value ≤ cost x
-
-def pendantFeasible (N : Network) (S : Finset ℕ) (label : Character) (h : ℕ)
-    (A : Lineage) : Prop :=
-  (A h).card ≤ 2 ∧
-  (∀ v ∈ pendant N h, (A v).Nonempty ∧ A v ⊆ S) ∧
-  (∀ v ∈ pendant N h, v ∈ N.leaves → A v = {label v}) ∧
-  (∀ v ∈ (pendant N h).erase h, (A v).card ≤ ∑ u ∈ N.parents v, (A u).card)
-
-noncomputable def pendantCost (N : Network) (h a b : ℕ) (A : Lineage) : ℕ :=
-  (A h \ ({a,b} : Finset ℕ)).card + ∑ v ∈ (pendant N h).erase h, charge N A v
-
-def BoundaryTables (N : Network) (S : Finset ℕ) (label : Character)
-    (table : ℕ → ℕ → ℕ → ℕ) : Prop :=
-  ∀ h ∈ N.reticulations, ∀ a ∈ S, ∀ b ∈ S,
-    attainableMinimum (pendantFeasible N S label h) (pendantCost N h a b) (table h a b)
-
-noncomputable def rootCost (N : Network) (x : Character) : ℕ :=
-  ∑ e ∈ N.arcs.filter (fun e => e.2 ∈ rootComponent N), if x e.1 = x e.2 then 0 else 1
-
-noncomputable def tableCost (N : Network) (table : ℕ → ℕ → ℕ → ℕ) (x : Character) : ℕ :=
-  ∑ h ∈ N.reticulations, table h
-    (x ((N.parents h).toList.headD 0)) (x ((N.parents h).toList.getLast?.getD 0))
-
-def binaryStates : Finset ℕ := {0,1}
-
-noncomputable def hasColor (N : Network) (label : Character) (h s : ℕ) : ℕ := by
-  classical
-  exact if ∃ v ∈ pendant N h, v ∈ N.leaves ∧ label v = s then 1 else 0
-
-noncomputable def binaryTable (N : Network) (label : Character) (h a b : ℕ) : ℕ :=
-  if a = b then hasColor N label h (1-a) else 0
-
-noncomputable def free (N : Network) : Finset ℕ := rootComponent N \ N.leaves
-
-def bitVal (p : Bool) : ℕ := if p then 1 else 0
-
-def completeBits (N : Network) (label : Character) (x : Assignment) (v : ℕ) : ℕ :=
-  if v ∈ N.leaves then label v else bitVal (x v)
-
-structure Energy where
-  vertices : Finset ℕ
-  unary : ℕ → Bool → ℤ
-  weight : Arc → ℤ
-  offset : ℤ
-
-def Energy.edges (E : Energy) : Finset Arc :=
-  (E.vertices.product E.vertices).filter fun e => e.1 < e.2 ∧ E.weight e ≠ 0
-
-def Energy.eval (E : Energy) (x : Assignment) : ℤ :=
-  E.offset + (∑ v ∈ E.vertices, E.unary v (x v)) +
-    ∑ e ∈ E.edges, if x e.1 = x e.2 then 0 else E.weight e
-
-noncomputable def signedReduction (N : Network) (label : Character) : Energy where
-  vertices := free N
-  offset := ∑ h ∈ N.reticulations, 2 * (hasColor N label h 1 : ℤ)
-  unary := fun v t =>
-    (∑ w ∈ N.children v ∩ N.leaves, if label w = bitVal t then 0 else 2) +
-    (if t then
-      ∑ h ∈ N.reticulations.filter (fun h => v ∈ N.parents h),
-        ((hasColor N label h 0 : ℤ) - (hasColor N label h 1 : ℤ))
-     else 0)
-  weight := fun e =>
-    (if e ∈ N.arcs ∨ (e.2,e.1) ∈ N.arcs then 2 else 0) -
-      ∑ h ∈ N.reticulations.filter (fun h => N.parents h = {e.1,e.2}),
-        ((hasColor N label h 1 : ℤ) + (hasColor N label h 0 : ℤ))
-
-def Balanced (E : Energy) : Prop :=
-  ∃ flip : Assignment, ∀ e ∈ E.edges, (flip e.1 ≠ flip e.2 ↔ E.weight e < 0)
-
-def agreeOn (U : Finset ℕ) (x y : Assignment) : Prop :=
-  ∀ v ∈ U, x v = y v
-
-def flipped (p x : Assignment) : Assignment := fun v => (p v).xor (x v)
-
-def MetricRepresentation (E : Energy) : Prop :=
-  ∃ p : Assignment, ∃ H : Energy, ∃ offset : ℤ,
-    E.vertices ⊆ H.vertices ∧ (∀ e ∈ H.edges, 0 ≤ H.weight e) ∧
-    (∀ v ∈ H.vertices, ∀ b : Bool, 0 ≤ H.unary v b) ∧
-    ∀ x : Assignment,
-      (∃ y, agreeOn E.vertices x y ∧ E.eval (flipped p x) = offset + H.eval y) ∧
-      ∀ y, agreeOn E.vertices x y → E.eval (flipped p x) ≤ offset + H.eval y
-
-def removeEdges (E : Energy) (D : Finset Arc) : Energy :=
-  { E with weight := fun e => if e ∈ D then 0 else E.weight e }
-
-end SignedParsimony
 
 namespace SignedParsimonyChallenge
 
@@ -235,6 +56,120 @@ theorem normal_unbalanced (N : Network) (hn : N.Normal) (hs : SemiSimplex N)
     (hr : N.reticulations.Nonempty) (label : Character)
     (valid : ∀ v ∈ N.leaves, label v ∈ binaryStates) :
     ¬ Balanced (signedReduction N label) := by
+  sorry
+
+theorem tree_child_nonempty (N : Network) (t : N.TreeChild) (S : Finset ℕ)
+    (label : Character) (A : Lineage) :
+    sourceLineage N S label A ↔ validLineage N S label A := by
+  sorry
+
+theorem metric_extension (R : Finset Row) (F : Finset Atom) (x : Bits) (h : satisfies R x) :
+    ∃ z : Coloring, z.read = x ∧ metricCost R F z = baseline R F + mass x F := by
+  sorry
+
+theorem metric_projection (R : Finset Row) (F : Finset Atom) (z : Coloring)
+    (bound : metricCost R F z ≤ baseline R F + F.card) :
+    satisfies R z.read ∧ metricCost R F z = baseline R F + mass z.read F := by
+  sorry
+
+theorem uniform_extension (N : Network) (S : Finset ℕ) (label : Character)
+    (labels : ∀ v ∈ N.leaves, label v ∈ S)
+    (A : Lineage) (h : sourceLineage N S label A) :
+    ∃ z : Coloring, (∀ v ∈ N.nodes, decode S z v = A v) ∧
+      uniformCost N S label z = shift N S label + ppsCost N A := by
+  sorry
+
+theorem uniform_projection (N : Network) (S : Finset ℕ) (label : Character)
+    (labels : ∀ v ∈ N.leaves, label v ∈ S) (z : Coloring)
+    (bound : uniformCost N S label z ≤ shift N S label + (fees N S).card) :
+    sourceLineage N S label (decode S z) ∧
+      shift N S label + ppsCost N (decode S z) ≤ uniformCost N S label z := by
+  sorry
+
+theorem uniform_additive (N : Network) (b : N.Binary) (S : Finset ℕ)
+    (a : ℕ) (ha : a ∈ S) (label : Character) (labels : ∀ v ∈ N.leaves, label v ∈ S)
+    (z : Coloring) :
+    sourceLineage N S label (safeDecode N S label a z) ∧
+    shift N S label + ppsCost N (safeDecode N S label a z) ≤ uniformCost N S label z ∧
+    ∀ k e : ℕ, uniformCost N S label z ≤ shift N S label + k + e →
+      ppsCost N (safeDecode N S label a z) ≤ k + e := by
+  sorry
+
+theorem uniform_budget (N : Network) (b : N.Binary) (S : Finset ℕ) (sub : S.Nonempty)
+    (label : Character) (labels : ∀ v ∈ N.leaves, label v ∈ S) (k : ℕ) :
+    (∃ A, sourceLineage N S label A ∧ ppsCost N A ≤ k) ↔
+      ∃ z, uniformCost N S label z ≤ shift N S label + k := by
+  sorry
+
+theorem uniform_optimum (N : Network) (b : N.Binary) (S : Finset ℕ) (sub : S.Nonempty)
+    (label : Character) (labels : ∀ v ∈ N.leaves, label v ∈ S) :
+    ∃ k, attainableMinimum (sourceLineage N S label) (ppsCost N) k ∧
+      attainableMinimum (fun _ => True) (uniformCost N S label) (shift N S label + k) ∧
+      ∀ z, uniformCost N S label z = shift N S label + k →
+        sourceLineage N S label (decode S z) ∧ ppsCost N (decode S z) = k := by
+  sorry
+
+theorem uniform_size (N : Network) (b : N.Binary) (S : Finset ℕ) (sub : S.Nonempty)
+    (label : Character) :
+    (∑ r ∈ rows N S label, r.slots.card ^ 2) ≤
+      17 * N.nodes.card * S.card ^ 2 + 4 * N.nodes.card + 16 * N.nodes.card * S.card ∧
+    (fees N S).card ≤ N.nodes.card * S.card := by
+  sorry
+
+theorem common_tables (N : Network) (hN : SemiSimplex N) (S : Finset ℕ)
+    (label : Character) (valid : ∀ v ∈ N.leaves, label v ∈ S) :
+    (∀ A, validLineage N S label A → ∃ x, rootedLabeling N S label x ∧ agreement N x A) ∧
+    ∃ V : ℕ → ℕ → ℕ → ℕ, BoundaryTables N S label V ∧
+      ∀ x, rootedLabeling N S label x →
+        attainableMinimum (fun A => validLineage N S label A ∧ agreement N x A)
+          (ppsCost N) (rootCost N x + tableCost N V x) := by
+  sorry
+
+theorem table_shape (N : Network) (S : Finset ℕ) (label : Character)
+    (V : ℕ → ℕ → ℕ → ℕ) (table : BoundaryTables N S label V)
+    (h a b : ℕ) (hh : h ∈ N.reticulations) (ha : a ∈ S) (hb : b ∈ S) :
+    V h a b = V h b a ∧ V h a b ≤ V h a a ∧ V h a a ≤ V h a b + 1 := by
+  sorry
+
+theorem binary_budget (N : Network) (hN : SemiSimplex N) (label : Character)
+    (valid : ∀ v ∈ N.leaves, label v ∈ binaryStates) (k : ℕ) :
+    (∃ A, validLineage N binaryStates label A ∧ ppsCost N A ≤ k) ↔
+      ∃ x, (signedReduction N label).eval x ≤ 2 * (k : ℤ) := by
+  sorry
+
+theorem balance_rules (N : Network) (hs : SemiSimplex N)
+    (label : Character) (valid : ∀ v ∈ N.leaves, label v ∈ binaryStates) :
+    Balanced (signedReduction N label) ↔ ∃ p, flipRules N label p := by
+  sorry
+
+theorem disjoint_balance (N : Network) (hs : SemiSimplex N) (hg : disjointGalls N)
+    (label : Character) (valid : ∀ v ∈ N.leaves, label v ∈ binaryStates) :
+    Balanced (signedReduction N label) ↔ ∀ h ∈ N.reticulations, near N h := by
+  sorry
+
+theorem positive_switch (E : Energy) (h : Balanced E) :
+    ∃ (p : Assignment) (H : Energy) (c : ℤ),
+      H.vertices = E.vertices ∧ H.offset = 0 ∧
+      (∀ e, H.weight e = |E.weight e|) ∧ (∀ v b, 0 ≤ H.unary v b) ∧
+      ∀ x, E.eval (flipped p x) = c + H.eval x := by
+  sorry
+
+theorem ternary_representation (E : Energy) :
+    (∀ z : Cover, E.eval z.bits ≤ correction E + coverCost E z) ∧
+    ∀ x : Assignment, ∃ z, z.visible = paint ∘ x ∧ z.bits = x ∧
+      E.eval x = correction E + coverCost E z := by
+  sorry
+
+theorem branch_on_vertices (E : Energy) (U : Finset ℕ) (hu : U ⊆ E.vertices)
+    (p : Assignment) (hp : ∀ e ∈ E.edges, e.1 ∉ U → e.2 ∉ U →
+      (p e.1 ≠ p e.2 ↔ E.weight e < 0)) (pinned : Assignment) :
+    ∃ H : Energy, Balanced H ∧ H.vertices = E.vertices \ U ∧
+      ∀ x, agreeOn U x pinned → E.eval x = H.eval x := by
+  sorry
+
+theorem deletion_subdivision (E : Energy) (k : ℕ) :
+    (∃ D, D ⊆ E.edges ∧ D.card ≤ k ∧ Balanced (removeEdges E D)) ↔
+    ∃ p middle, bipartiteCost E p middle ≤ k := by
   sorry
 
 end SignedParsimonyChallenge

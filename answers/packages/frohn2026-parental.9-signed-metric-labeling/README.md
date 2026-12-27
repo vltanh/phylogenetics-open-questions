@@ -1,15 +1,49 @@
-# Parental parsimony as signed metric labeling at reticulation depth one
+# Parental parsimony as uniform metric labeling
 
-This package answers part of `frohn2026-parental.9`. It reduces the native Hamming PPS on binary tree-child networks of reticulation depth at most one to exact pairwise labeling. For a binary character, it characterizes when the resulting objective admits a nonnegative metric-labeling representation after independent flips and gives exact cut algorithms.
+For [frohn2026-parental.9](../../../questions/frohn2026-parental.9.json), the Hamming parental parsimony score on a rooted binary network is the optimum of a three-label uniform metric instance minus an explicit constant. For a network on `n` vertices and an alphabet of size `q`, the graph has `O(n q²)` vertices and edges. The construction works at arbitrary reticulation depth. Each feasible lineage assignment has an extension of the shifted cost, and every coloring gives feasible lineage sets whose additive error is at most that of the coloring.
 
-- [Manuscript, TeX](docs/paper.tex) and [PDF](docs/paper.pdf)
-- [Source audit](SOURCE_AUDIT.md)
-- [Pairwise reduction and exact optimizer](src/signed_labeling.py) and [native integer-program cross-check](checks/verify.py)
-- [Lean definitions](lean/SignedParsimony/Defs.lean) and [seven draft theorem statements](lean/SignedParsimony/Main.lean)
-- [Standalone Palomar source archive](submission/palomar-submission.tar.gz) and [SHA-256](submission/SHA256SUMS)
+On semi-simplex tree-child networks, boundary tables retain the biological states. For binary characters the resulting signed energy has a pointwise nonnegative binary metric representation after bit flips exactly when its aggregate graph is balanced. This remains true with hidden binary variables. Three labels always suffice. A cut algorithm with branching is fixed-parameter tractable in the minimum number of interactions deleted to achieve balance.
 
-The reference graph is a binary tree-child network with reticulation depth at most one. The graph container and synthetic examples are in `src/instances.py`. Call `decompose(graph)` first. `pair_tables` takes a finite Hamming alphabet, while `binary_energy` prepares a signed graph for the binary case. `solve_binary` reports twice the integer PPS cost and a minimizing root-component label assignment. It uses one minimum cut if the graph is balanced, or branches on a supplied balance deletion set, with all negative edges as the default deletion set. `binary_lineages` recovers the full set-valued assignment. The theoretical reduction to edge bipartization supplies fixed-parameter preprocessing for obtaining a smaller deletion set.
+See the [paper](docs/paper.pdf), [TeX source](docs/paper.tex), [source audit](SOURCE_AUDIT.md), [proof map](docs/FORMALIZATION.md), [Comparator configuration](lean/palomar/SignedParsimony/comparator.json) and [metadata](lean/palomar/SignedParsimony/formalization.yaml). The score equivalence uses the published lineage characterization. The construction recovers lineage sets. The additive offset gives no multiplicative approximation guarantee for parsimony.
 
-Install the pinned NumPy and SciPy packages from `checks/requirements.txt` and run `python checks/verify.py`. The tests compare pair tables, signed objectives, cut solutions and reconstructed assignments with the native integer program. Run `python checks/sync_palomar.py` and `python checks/package_submission.py` to regenerate the standalone archive. Seven theorem proofs are unfinished. Lean compilation and Comparator are deferred.
+## Run the construction
 
-Martin Frohn posed the question. OpenAI Codex derived the reduction and criterion, implemented and checked the algorithms, and drafted Lean under vltanh’s direction. The native-program checker and synthetic network infrastructure reuse [PR #1955](https://github.com/vltanh/phylogenetics-open-questions/pull/1955) at commit `2b66c048e0404893007417e613655eb39e966889`.
+In [instances.py](src/instances.py), labels are indexed by vertex. Use `None` at internal vertices and an observed integer at each leaf. Run this example from the package root.
+
+```sh
+PYTHONPATH=src python3 -B - <<'PY'
+from instances import Network
+from uniform import Uniform
+
+net = Network([None, 0, 1], [(0, 1), (0, 2)])
+model = Uniform(net, (0, 1))
+sets = {0: {0}, 1: {0}, 2: {1}}
+z = model.extend(sets)
+assert model.safe_decode(z) == sets
+print(model.metric.value(z) - model.shift)
+PY
+```
+
+[Uniform](src/uniform.py) supplies the nonnegative cost vectors in `metric.unary` and edge weights in `metric.edges`. Use the common label set `{0,1,2}`. The routine `extend` takes a feasible lineage and constructs its coloring. Use `safe_decode` on any coloring returned by an optimizer. It reads membership bits up to the cost threshold `shift + len(change)` and uses feasible singletons above it. For a signed binary energy, `ternary_cover` gives a smaller graph with `signed optimum = correction + metric optimum`.
+
+The [signed solver](src/signed_labeling.py) takes `parts = decompose(net)`. Use `pair_tables(parts, alphabet)` for the finite-alphabet dynamic program or `energy = binary_energy(parts)` for binary observations. The call `cost, x = solve_binary(energy)` returns twice the minimum score and an optimal assignment to the free root-component vertices. Use `binary_lineages(parts, x)` to recover the lineage sets. The solver computes a minimum balancing deletion set by iterative compression unless given a suitable deletion set.
+
+## Verification
+
+Install [the pinned numerical dependencies](checks/requirements.txt) in a Python environment. Run from the package root.
+
+```sh
+python3 -m pip install -r checks/requirements.txt
+python3 -B checks/verify.py
+python3 -B checks/sync_palomar.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+cd ..
+python3 -B checks/comparator.py
+python3 -B checks/package_submission.py
+```
+
+The [finite checks](checks/verify.py) compare cut solutions, fixed assignments, deletions and reconstructed sets with independent integer programs and enumeration. The [uniform checks](checks/uniform_models.py) include stacked reticulations, empty internal sets, arbitrary-depth tree-child inputs, bounds on the decoding error, and a separate one-hot optimizer for small metric instances. The [proof map](docs/FORMALIZATION.md) describes the audit, required local Comparator tools and scope of the formal claims.
+
+Martin Frohn posed the question. The-Anh Vu-Le directed the research. The native-program checker and synthetic network examples draw on [PR #1955](https://github.com/vltanh/phylogenetics-open-questions/pull/1955) at commit `2b66c048e0404893007417e613655eb39e966889`.

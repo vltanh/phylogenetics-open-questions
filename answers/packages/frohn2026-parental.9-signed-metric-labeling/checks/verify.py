@@ -9,8 +9,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from instances import Network, alternating_spine, normal_spines
 from native_models import pps
-from signed_labeling import (binary_energy, binary_lineages, decompose, pair_tables,
-                             solve_binary, switching)
+from signed_labeling import (Energy, binary_energy, binary_lineages, decompose, minimum_deletion,
+                             pair_tables, solve_binary, switching)
+from uniform import ternary_cover
+from uniform_models import check_uniform
 
 
 def match_spine(matching, descendants, terminal=0):
@@ -58,7 +60,7 @@ def check_lineages(parts, assignment, expected):
     assert cost == expected
 
 
-def minimum_deletion(energy):
+def exhaustive_deletion(energy):
     edges = tuple(energy.edge)
     for k in range(len(edges)+1):
         for excluded in combinations(edges, k):
@@ -73,23 +75,29 @@ def binary_case(graph, exhaustive=True):
     negative_endpoints = [v for pair, w in energy.edge.items() if w < 0 for v in pair]
     assert len(negative_endpoints) == len(set(negative_endpoints))
     exact = pps(graph).solve(True)
+    cover = ternary_cover(energy)
     optimum, assignment = solve_binary(energy)
     assert isclose(optimum, 2*exact, abs_tol=1e-8)
     check_lineages(parts, assignment, exact)
-    tested = 0
     if exhaustive:
         deleted = minimum_deletion(energy)
+        assert len(deleted) == len(exhaustive_deletion(energy))
         for row in product((0, 1), repeat=len(energy.unary)):
             reference_bits = dict(zip(energy.unary, row, strict=True))
             assert energy.value(reference_bits) == 2*direct_cost(parts, reference_bits, tables)
-            tested += 1
+            z = cover.extend(reference_bits)
+            assert cover.bits(z) == reference_bits
+            assert cover.correction + cover.metric.value(z) == energy.value(reference_bits)
         assert solve_binary(energy, deleted)[0] == optimum
-    return tested
 
 
 def multiple_labels(graph, alphabet):
     parts = decompose(graph)
     tables = pair_tables(parts, alphabet)
+    for table in tables.values():
+        for a, b in product(alphabet, repeat=2):
+            assert table[a, b] == table[b, a]
+            assert table[a, b] <= table[a, a] <= table[a, b] + 1
     free = [v for v in parts.base if graph.labels[v] is None]
     candidates = []
     for row in product(alphabet, repeat=len(free)):
@@ -101,10 +109,25 @@ def multiple_labels(graph, alphabet):
         assignment = dict(zip(free, row, strict=True))
         fixed.equalities.extend(({("a", v, s): 1}, 1) for v, s in assignment.items())
         assert isclose(direct_cost(parts, assignment, tables), fixed.solve(True), abs_tol=1e-8)
-    return len(candidates)
+
+
+def arbitrary_signs():
+    vertices = range(4)
+    pairs = tuple(combinations(vertices, 2))
+    for signs in product((-1, 0, 1), repeat=len(pairs)):
+        edges = {e: w for e, w in zip(pairs, signs, strict=True) if w}
+        energy = Energy({v: (-v, v % 2) for v in vertices}, edges, -1)
+        deletion = minimum_deletion(energy)
+        assert switching(energy, deletion) is not None
+        assert len(deletion) == len(exhaustive_deletion(energy))
+        optimum = min(energy.value(dict(enumerate(x))) for x in product((0, 1), repeat=4))
+        cost, x = solve_binary(energy, deletion)
+        assert cost == energy.value(x) == optimum
 
 
 def main():
+    check_uniform()
+    arbitrary_signs()
     random = Random(451)
     networks = [alternating_spine(length).graph for length in range(2, 5)]
     gate = match_spine([(0,3),(1,2)], [(0,), (0,1)])
@@ -120,13 +143,13 @@ def main():
             match = tuple(zip(vertices[::2], vertices[1::2], strict=True))
             samples = [random.choice([(0,), (1,), (0,1)]) for _ in match]
             networks.append(match_spine(match, samples, random.randrange(2)))
-    profiles = sum(binary_case(graph, exhaustive=i != 5) for i, graph in enumerate(networks))
-    multi = sum(multiple_labels(match_spine(matching, sample), (0, 1, 2))
-                for matching, sample in ([((0,1),(2,3)), ((0,1,2),(0,2))],
-                                         [((0,3),(1,2)), ((1,2),(0,1))],
-                                         [((0,1),), ((0,1,2),)]))
-    print(f"Checked {len(networks)} binary networks, {profiles} binary energy assignments "
-          f"and {multi} multistate profiles against native integer programs.")
+    for i, graph in enumerate(networks):
+        binary_case(graph, exhaustive=i != 5)
+    for matching, sample in ([((0,1),(2,3)), ((0,1,2),(0,2))],
+                             [((0,3),(1,2)), ((1,2),(0,1))],
+                             [((0,1),), ((0,1,2),)]):
+        multiple_labels(match_spine(matching, sample), (0, 1, 2))
+    print("Uniform labeling, signed cuts, balance deletion and native PPS checks passed.")
 
 
 if __name__ == "__main__":
