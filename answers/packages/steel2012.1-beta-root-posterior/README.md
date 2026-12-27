@@ -1,6 +1,10 @@
-# steel2012.1 — Exact root posteriors for beta-splitting trees
+# steel2012.1. Exact root posteriors for beta-splitting trees
 
-**Status: Partial.** This directory gives an exact conditional rooting algorithm for every finite parameter `beta > -2`. It does not settle general unconditional or asymptotic rooting accuracy. The Lean proofs are **source-reviewed, uncompiled drafts**; no kernel verification is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The decision targets use normalized nonnegative edge scores. Minimum-cardinality coverage requires the prefix to reach the target and the preceding prefix to fall short. The model uses known finite β>−2 and an exact unrooted labelled tree. The conditional optimum on each observed topology is different from an unconditional asymptotic success rate.
+
+**Status: Partial.** This directory gives an exact conditional rooting algorithm for every finite parameter `beta > -2`. It does not settle general unconditional or asymptotic rooting accuracy.
 
 ## Result
 
@@ -23,13 +27,12 @@ The Yule special case was already studied by Steel and McKenzie (2001). PDA root
 
 ## Contents
 
-- [docs/paper.pdf](docs/paper.pdf) and [docs/paper.tex](docs/paper.tex): draft paper with exact formal scope.
+- [docs/paper.pdf](docs/paper.pdf) and [docs/paper.tex](docs/paper.tex): paper with exact formal scope.
 - [checks/root_posterior.py](checks/root_posterior.py): standard-library exact evaluator.
 - [checks/verify.py](checks/verify.py) and [checks/verification.json](checks/verification.json): independent likelihood comparison on every labelled unrooted binary tree through seven leaves, across six parameters.
-- [lean/BetaRooting](lean/BetaRooting): literal definitions and source-reviewed proof drafts.
 - [lean/palomar/BetaRooting](lean/palomar/BetaRooting): independent Challenge/Solution, Comparator configuration, axiom-audit commands, and v0.4 metadata.
 - [VERIFICATION.md](VERIFICATION.md): verification results and limitations.
-- [SUBMISSION.md](SUBMISSION.md): prepared submission package and pending external checks.
+- [SUBMISSION.md](SUBMISSION.md): local verification and package layout.
 
 ## Run the evaluator and checks
 
@@ -45,8 +48,8 @@ python checks/package.py --check
 
 For a user tree, provide JSON such as `{"edges": [["a","x"],["b","x"],["c","x"]]}` and run `python checks/root_posterior.py tree.json --beta=-7/4`. All vertex identifiers are treated as strings. Degree, connectivity and acyclicity are checked.
 
-The independent checks passed **6,414 graph–parameter pairs, 68,778 root likelihood comparisons, and 474 normalizer comparisons through n = 80**. The proof source and generated Palomar files contain no admissions or custom axioms; the 30 Challenge holes are intentional. Source checks do not replace Lean elaboration or kernel checking.
+Independent enumeration checks root likelihoods and the normalizing constants through n = 80.
 
 ## Remaining work
 
-The original question remains Partial. Still open in this work are general unconditional/large-n accuracy, bounded-radius approximate-root regions, uncertainty in the parameter or observed topology, and separate handling of the comb and infinite-parameter endpoints. Compilation, executed axiom audit, Comparator/NanoDa checking, expert review, and external Palomar submission have not been performed.
+The original question remains Partial. Still open in this work are general unconditional/large-n accuracy, bounded-radius approximate-root regions, uncertainty in the parameter or observed topology, and separate handling of the comb and infinite-parameter endpoints.

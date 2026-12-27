@@ -14,12 +14,14 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\score}{F_D}
 \title{Global certificates for Brownian contrast likelihood\\\large A partial answer to catalogue question \texttt{felsenstein1973.1}}
-\author{Research draft prepared for the Formal Phylogenetics repository}
+\author{}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Felsenstein's 1973 request for a reliable global tree search is not settled here. The one-character Brownian problem already has an exact solution in the literature. For any number of independent characters, we give an explicit certificate for the output of any Brownian tree search. For a supplied contrast precision $K_0$, put $c=\tr(SK_0)$, let $d$ be the contrast dimension, and let $\rho$ be the largest ratio of candidate pair variance to empirical mean-square pair difference. After multiplying all candidate branch variances by $c/d$, the difference between its log likelihood and the global optimum is at most $(md/2)\log(c\rho/d)$. A ratio of one proves global optimality, including against latent trees. An observed-taxon minimum spanning tree gives a default candidate; a feasible positive path packing improves its bound. The log-determinant argument, scale optimization, matrix attainment, and packing inequality have matching Lean proof drafts. The biological-to-matrix bridge is cited background. Lean has been reviewed as source but not compiled; the accompanying rational checker has finite implementation tests. Status: \textbf{Partial}.
+Felsenstein's 1973 request for a reliable global tree search is not settled here. The one-character Brownian problem already has an exact solution in the literature. For any number of independent characters, we give an explicit certificate for the output of any Brownian tree search. For a supplied contrast precision $K_0$, put $c=\tr(SK_0)$, let $d$ be the contrast dimension, and let $\rho$ be the largest ratio of candidate pair variance to empirical mean-square pair difference. After multiplying all candidate branch variances by $c/d$, the difference between its log likelihood and the global optimum is at most $(md/2)\log(c\rho/d)$. A ratio of one proves global optimality, including against latent trees. An observed-taxon minimum spanning tree gives a default candidate; a feasible positive path packing improves its bound. The log-determinant argument, scale optimization, matrix attainment, and packing inequality have matching Lean proofs. The biological-to-matrix bridge is cited background. Status: \textbf{Partial}.
+
 \end{abstract}
 
 \section{Question, prior work, and precise scope}
@@ -69,8 +71,10 @@ For a square matrix $A$, define $r_A(v)=\|A^Tv\|^2$. In formulas involving a non
 \begin{lemma}[Spectral inequality]\label{lem:spectral}
 If $K\succ0$, then $\log\det K\le\tr K-d$.
 \end{lemma}
+
 \begin{proof}
-Write its positive eigenvalues as $\lambda_i$. Sum $\log\lambda_i\le\lambda_i-1$, and use determinant and trace as product and sum of eigenvalues. This is the actual spectral argument in the Lean draft.
+Write its positive eigenvalues as $\lambda_i$. Sum $\log\lambda_i\le\lambda_i-1$, and use determinant and trace as product and sum of eigenvalues. This is the actual spectral argument in the Lean library.
+
 \end{proof}
 
 \begin{theorem}[A global factor certificate]\label{thm:factor}
@@ -80,6 +84,7 @@ Suppose $A$ is nonsingular, $\rho>0$, and $r_A(v_e)\le\rho D_e$ for every $e$. F
 \end{equation}
 In particular $\rho=1$ gives the unscaled factor bound.
 \end{theorem}
+
 \begin{proof}
 Let $M=A^TK(w)A$. Positivity and invertibility give $M\succ0$, while
 \[
@@ -87,6 +92,7 @@ Let $M=A^TK(w)A$. Positivity and invertibility give $M\succ0$, while
  \log\det(\rho^{-1}M)=-d\log\rho+2\log|\det A|+\log\det K(w).
 \]
 Apply Lemma~\ref{lem:spectral} to $\rho^{-1}M$ and rearrange. All assumptions are scalar inequalities or matrix identities that can be checked on the supplied certificate.
+
 \end{proof}
 
 \begin{corollary}[Gap for a supplied candidate]\label{cor:candidate}
@@ -96,8 +102,10 @@ In addition to the assumptions of Theorem~\ref{thm:factor}, let $w_0$ be real we
 \end{equation}
 Nonnegativity of $w_0$ is not needed for this algebraic statement.
 \end{corollary}
+
 \begin{proof}
 The factor identity gives $\log\det K(w_0)=-2\log|\det A|$. Subtract its score from \eqref{eq:factorbound}.
+
 \end{proof}
 
 \begin{theorem}[Optimal scale and normalized gap]\label{thm:normalize}
@@ -106,6 +114,7 @@ For $K(w_0)\succ0$, $c=c_D(w_0)>0$, and $d>0$, the function $t\mapsto\score(tw_0
  \score(w)-\score((d/c)w_0)\le d\log(c\rho/d).
 \end{equation}
 \end{theorem}
+
 \begin{proof}
 The determinant and cost scale as
 \[
@@ -114,14 +123,17 @@ The determinant and cost scale as
 Set $u=tc/d>0$. The inequality $\log u\le u-1$ proves maximality at $d/c$. Subtract the displayed scale gain at $t=d/c$ from \eqref{eq:rawgap}. The identity
 $\log(d/c)+\log(c\rho/d)=\log\rho$
 then gives \eqref{eq:normalized}.
+
 \end{proof}
 
 \begin{proposition}[Nonnegative reported gap]\label{prop:ratio}
 Let $d>0$, $w_{0,e}\ge0$, $A^TK(w_0)A=I$, and $r_A(v_e)\le\rho D_e$. Then $1\le c_D(w_0)\rho/d$.
 \end{proposition}
+
 \begin{proof}
 Take the trace of the factor identity:
 $d=\sum_e w_{0,e}r_A(v_e)\le\rho\sum_e w_{0,e}D_e$, then divide by $d>0$. No positivity or invertibility assumptions beyond those stated are needed for this implication.
+
 \end{proof}
 
 For the Brownian application, take $AA^T=\Sigma_0=K_0^{-1}$ and all pair vectors $v_e=b_{ij}$. Then $r_A(b_{ij})=R_{ij}$. Put
@@ -145,12 +157,14 @@ Let $S,B,P$ be real square matrices with $\det B\ne0$, $\det P\ne0$, and $BP=I$.
 \]
 Then $K_B\succ0$ and $\log\det K_B-\tr(SK_B)=F_B$.
 \end{theorem}
+
 \begin{proof}
 The diagonal middle matrix is positive definite, and conjugation by $B$ preserves positivity. Determinants give
 $\log\det K_B=2\log|\det B|-\sum_i\log a_i$.
 Cyclic invariance of trace gives
 $\tr(SK_B)=\sum_i a_i^{-1}(BSB^T)_{ii}=d$.
 Finally $BP=I$ gives $\log|\det B|=-\log|\det P|$.
+
 \end{proof}
 
 \begin{theorem}[Weighted factor, exactness, and anisotropic gap]\label{thm:packing}
@@ -169,11 +183,13 @@ For any positive $a_i$, this implies
 \end{equation}
 If $y=a$ is feasible in \eqref{eq:packing}, then $\score(w)\le F_B$. Theorem~\ref{thm:attain} identifies $F_B$ with an explicit Gaussian score. Feasibility of that candidate in the same precision cone is a separate requirement for a global optimum.
 \end{theorem}
+
 \begin{proof}
 Use $A=P\diag(\sqrt{y_i})$. Direct multiplication gives
 $r_A(v)=\sum_i y_i((P^Tv)_i)^2$ and
 $\log|\det A|=\log|\det P|+\tfrac12\sum_i\log y_i$.
 Apply Theorem~\ref{thm:factor} with $\rho=1$; subtract $F_B$ and use the logarithm quotient identity. These factor identities and each bound are separately represented in Lean.
+
 \end{proof}
 
 \begin{lemma}[The path interface and dimension bound]\label{lem:path}
@@ -182,8 +198,10 @@ $((P^Tv_e)_i)^2=1$ for $i\in Q_e$ and $0$ otherwise. If $\sum_{i\in Q_e}y_i\le D
 Separately, for a path $Q\subseteq I$, $D\ge0$, and $a_i\le D$ for every $i\in Q$,
 $\sum_{i\in Q}a_i\le |I|D$.
 \end{lemma}
+
 \begin{proof}
 Substitute the squared-coordinate identity in the finite sum. For the second assertion, sum $a_i\le D$ over the path and use $|Q|\le|I|$.
+
 \end{proof}
 
 For an observed tree, standard incidence identities give $|\det P|=1$ and $(P^Tb_{ij})_e\in\{-1,0,1\}$, nonzero exactly on the unique $i$--$j$ path. Its fitted variance on edge $e=ij$ is $a_e=D_{ij}$, and its score is $-\sum_e\log D_e-d$. The edge fit and minimum-spanning-tree reduction are known \cite{lu}; they can also be obtained by the elementary edge inequality below. Monotonicity of the logarithm preserves the ordering of edges used by the spanning-tree greedy algorithm, so an MST for costs $D$ also minimizes $\sum_e\log D_e$.
@@ -196,8 +214,10 @@ For a tighter bound, choose positive $y_e$ with $\sum_{e\in Q_{ij}}y_e\le D_{ij}
 For $a,t>0$, $-\log t-a/t\le-\log a-1$. The inequality also holds after summation over any finite set of positive $a_i,t_i$. Moreover,
 $F_B=-2\log|\det P|+\sum_i(-\log a_i-a_i/a_i)$.
 \end{lemma}
+
 \begin{proof}
 Apply $\log u\le u-1$ to $u=a/t$. Sum the resulting inequalities. The final identity uses $a_i/a_i=1$.
+
 \end{proof}
 
 \begin{proposition}[Objective and data interfaces]\label{prop:interfaces}
@@ -205,8 +225,10 @@ For arbitrary $S$, vectors $v_e$, and weights $w_e$, let $D_e=v_e^TSv_e$. Then
 $\log\det K(w)-\tr(SK(w))=\score(w)$.
 For any finite character index set, every empirical mean-square pair distance is nonnegative and is unchanged by subtracting the same character-dependent vector from all taxa.
 \end{proposition}
+
 \begin{proof}
 Expand the trace of the sum of rank-one matrices: $\tr(Sv_ev_e^T)=v_e^TSv_e$. The distance statements follow from nonnegative squares and cancellation of the common shift. The finite-sum definitions in Lean use real division, including its totalized value when the character set is empty; the biological and algorithmic application requires $m\ge1$.
+
 \end{proof}
 
 \section{Algorithm and reproducible examples}
@@ -226,7 +248,7 @@ On the same data, use edges $(0,4),(1,4),(4,5),(2,5),(3,5)$ with respective vari
 For rows $(0,0),(-2,-2),(-2,-1),(-2,1)$, the MST edges $(2,1),(3,2),(2,0)$ have variances $1/2,2,5/2$. The scalar ratio is $9/5$, giving a log-likelihood gap at most $3\log(9/5)\approx1.7634$. The feasible packing $(1/2,10/9,25/18)$ improves this to $\log(81/25)\approx1.1756$. We do not claim this packing is optimal.
 
 \section{Formalization, verification, and remaining work}
-The Lean project follows the reference directory's Defs/library/Challenge/Solution/Comparator organization. The Challenge imports only Mathlib and copies the exact definitions; its explicit admissions are challenge targets. The Solution imports the proof library and restates exactly the same signatures. The library and Solution contain no admissions or new axiom declarations in a source scan. The requested verification is a static proof review and interface check: \textbf{Lean has not been compiled, its kernel has not checked these files, and elaboration corrections may remain.} The package includes a pinned toolchain, dependency manifest, axiom-audit script, and Palomar metadata for that next step.
+The Lean project follows the reference directory's Defs/library/Challenge/Solution/Comparator organization. The Challenge imports only Mathlib and copies the exact definitions; its explicit admissions are challenge targets. The Solution imports the proof library and restates exactly the same signatures. The library and Solution contain no admissions or new axiom declarations in a source scan.
 
 The matrix theorems prove the substantive log-determinant inequalities from eigenvalues; no hypothesis asserts that a candidate is globally optimal. The background inclusion of Brownian trees in the cone, graph incidence identities, and Gaussian probability-density interpretation are not formalized here. The executable is also not a verified refinement of the Lean definitions. These are explicit boundaries of the formalization, not omitted hypotheses of its matrix statements.
 
@@ -251,6 +273,8 @@ The executable checks three exact examples, twelve choices of reference taxon, t
 
 The reliable unrestricted search sought in 1973 still requires work when the certificate leaves a positive gap. Promising next steps are stronger feasible dual covariances, integration with tree-search stopping rules, and a separate study of unknown character covariance. Neither a Brownian topology hardness theorem nor a complete multi-character optimizer is claimed. In particular, hardness for discrete sequence models must not be transferred to this model without a reduction.
 
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
 \begin{thebibliography}{9}
 \bibitem{felsenstein1973} J. Felsenstein. Maximum-likelihood estimation of evolutionary trees from continuous characters. \emph{American Journal of Human Genetics} 25 (1973), 471--492. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC1762641/}.
 \bibitem{felsenstein1981} J. Felsenstein. Evolutionary trees from gene frequencies and quantitative characters: finding maximum likelihood estimates. \emph{Evolution} 35 (1981), 1229--1242. \href{https://doi.org/10.1111/j.1558-5646.1981.tb04991.x}{doi:10.1111/j.1558-5646.1981.tb04991.x}.
@@ -259,4 +283,5 @@ The reliable unrestricted search sought in 1973 still requires work when the cer
 \bibitem{pavez} E. Pavez. Laplacian constrained precision matrix estimation: existence and high dimensional consistency. \emph{Proceedings of Machine Learning Research} 151 (2022), 9711--9722. \url{https://proceedings.mlr.press/v151/pavez22a.html}.
 \bibitem{sturmfels} B. Sturmfels, C. Uhler, and P. Zwiernik. Brownian motion tree models are toric. \emph{Kybernetika} 56 (2020), 1154--1175. \href{https://doi.org/10.14736/kyb-2020-6-1154}{doi:10.14736/kyb-2020-6-1154}.
 \end{thebibliography}
+
 \end{document}

@@ -10,32 +10,35 @@
 \newcommand{\OPT}{\operatorname{OPT}}
 \newcommand{\VC}{\operatorname{vc}}
 \title{Which pairwise comparisons determine a multiple alignment?}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026\quad---\quad Partial answer to \texttt{fsa.1}}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Fast Statistical Alignment asks which sequence pairs should be compared to obtain
 the best multiple alignment with few comparisons. We study exact identification
 from error-free pairwise homology information. A selected comparison reports all
-matches and nonmatches between its two rows. We characterize identifying query
-sets by two conditions: every homology column is connected by observed matches,
-and every incomparable pair of columns has an observed nonmatch. Failure has an
-explicit splitting or merging witness. The criterion gives a polynomial
-certificate from the observed comparisons themselves. Choosing the fewest
-identifying comparisons is NP-complete, even when every column has two or three
+matches and nonmatches between its two rows. Observed matches must connect each homology column, and observed
+nonmatches must distinguish each incomparable column pair. We prove
+that these conditions suffice. When either condition fails, splitting
+or merging columns gives an explicit alternative alignment. The
+criterion gives a polynomial certificate from the observations alone.
+Deciding whether a supplied alignment admits an identifying set within
+a given budget is NP-complete. Finding a smallest set is NP-hard,
+even when every column has two or three
 residues and the intrinsic column order is a chain. A linear-size reduction from
 Vertex Cover has exact optimum $5m-2+\VC(G)$, where $m$ is the number of source
-edges. Subset-connectivity design is established background; the result connects
+edges. Subset-connectivity design is established background. The result connects
 it to actual sequence orders and both positive and negative homology evidence.
 No claim is made about recovery from noisy posterior estimates or FSA's greedy
-alignment accuracy. Lean sources are reviewed drafts, not kernel checked.
+alignment accuracy.
+
 \end{abstract}
 
 \section{Question and scope}
 Bradley et al.\ ask for a theory of selecting sequence pairs between the
-$N-1$ and $\binom N2$ extremes\cite{fsa}. Their alignment ontology is homology:
-different linear arrangements of incomparable gap columns represent the same
+$N-1$ and $\binom N2$ extremes\cite{fsa}. Their alignment ontology is homology. Different linear arrangements of incomparable gap columns represent the same
 alignment. We retain that ontology. We replace estimation of pairwise posteriors
 by an ideal oracle returning the true pairwise homology relation. This separates
 the combinatorial sufficiency of comparisons from their statistical reliability.
@@ -44,11 +47,9 @@ The result is a partial answer to catalogue question \texttt{fsa.1}.
 Graphs of selected pairwise alignments and reconstruction of consistent columns
 are classical\cite{miller}. Connecting each specified subset of a vertex set is
 the Minimum Topic-Connected Overlay, or Subset Interconnection Design,
-problem\cite{hosoda,chen}. We do not claim either framework or its hardness as
-new. Our contributions are the full identification criterion including
-nonmatches, explicit ambiguity witnesses respecting row order, and the guarded
-reduction to ordinary sequence-pair queries. Targeted primary-source searches
-found no matching identification theorem; this is not a guarantee of priority.
+problem\cite{hosoda,chen}. The identification problem also involves
+nonmatches and row order. The guarded construction below realizes
+subset connectivity on ordinary sequence pairs in a valid alignment.
 
 \section{Exact observations and intrinsic order}
 There are finitely many rows, each with linearly ordered residue positions.
@@ -61,7 +62,7 @@ equality relation on residues. Every finite acyclic column graph has a numeric
 presentation by a topological ordering.
 
 Write $C\prec D$ when a nonempty directed path of row-precedence steps joins
-columns $C$ and $D$. This is the intrinsic order; a chosen displayed order of
+columns $C$ and $D$. This is the intrinsic order. A chosen displayed order of
 columns can contain additional comparisons. Two distinct columns are
 \emph{incomparable} when neither $C\prec D$ nor $D\prec C$.
 
@@ -85,7 +86,7 @@ nonmatch.
 
 \section{Identification and constructive witnesses}
 \begin{theorem}[Exact identification]\label{thm:unique}
-An alignment is identified by $Q$ if and only if both conditions hold:
+An alignment is identified by $Q$ if and only if both of the following conditions hold.
 \begin{enumerate}
 \item Every column's positive graph is connected.
 \item Every incomparable pair of columns has a negative certificate.
@@ -93,13 +94,13 @@ An alignment is identified by $Q$ if and only if both conditions hold:
 These conditions cover arbitrary finite row lengths, including empty rows and
 singleton columns.
 \end{theorem}
+
 \begin{proof}
 First suppose a column's positive graph is disconnected. Choose one component
 and split it from the rest of that column. No queried match crosses the split,
-so every pairwise answer stays unchanged. The new partition remains valid:
-in a numeric presentation replace each label $a$ by $2a$, using $2a+1$ for the
-other part of the split column. Row order remains strictly increasing because
-two distinct residues in one row previously had distinct labels.
+so every pairwise answer stays unchanged. The new partition remains valid. Give each residue of label $a$ the label $2a$ if it belongs to the
+chosen component, and $2a+1$ otherwise. Distinct labels remain
+strictly ordered, and only the chosen column splits.
 
 Next suppose incomparable columns with labels $a,b$ have no negative certificate.
 Let $M$ bound all current labels, and let $D$ contain every column preceding $a$
@@ -115,24 +116,27 @@ Replace a label $x$ by
 \]
 The set $D$ is downward closed. Every predecessor of $a$ or $b$ lies in $D$,
 and no successor of either can lie in $D$. Hence $f$ strictly preserves every
-row-precedence step. Its only collision between distinct old columns is $a,b$.
+row-precedence step. Its only collision between distinct original columns is $a,b$.
 That collision changes no queried answer because there is no queried row pair
 across those columns. We have another valid alignment.
 
 Conversely, let $B$ be consistent. Positive connectivity makes $B$ constant on
 each entire column of $A$, since every positive edge is also a match in $B$.
-Thus $B$ can only merge columns of $A$. It cannot merge comparable columns:
+Thus $B$ can only merge columns of $A$. It cannot merge comparable columns because
 strict row order propagates along a path between them. It cannot merge
 incomparable columns either, because their negative certificate must remain a
 nonmatch. Therefore no two distinct columns merge, proving equality of homology.
+
 \end{proof}
 
 \begin{corollary}[A chain of columns]\label{cor:chain}
 If the intrinsic order of the columns is a chain, $Q$ identifies the alignment
 exactly when all positive column graphs are connected.
 \end{corollary}
+
 \begin{proof}
 There are no incomparable pairs to check in Theorem~\ref{thm:unique}.
+
 \end{proof}
 
 \paragraph{A certificate without a supplied true alignment.}
@@ -144,15 +148,14 @@ of the components supplies a valid completion. By construction every component
 is positively connected, so Theorem~\ref{thm:unique} reduces uniqueness to checking
 negative certificates between incomparable components. If one is missing, the
 merging construction above supplies a second completion. This procedure uses
-only observed answers; it does not presuppose knowledge of the target.
+only observed answers. It does not presuppose knowledge of the target.
 With $r$ residues and $c$ positive components, a direct implementation uses
 $O(r^2+c^3)$ time and $O(r^2+c^2)$ space after reading the observations.
-Faster reachability implementations are optional.
 
 \paragraph{Why row-graph connectivity is insufficient.}
 Take three one-residue rows, query pairs $12$ and $23$, and observe no matches.
 The row query graph is connected. Both the all-singleton alignment and the
-alignment merging rows $1,3$ fit all observations. Their two columns have no
+alignment merging rows $1,3$ fit all observations. The first and third singleton columns lack a
 negative certificate. Conversely, even a positively connected homology column
 does not by itself rule out merges with other columns.
 
@@ -164,7 +167,7 @@ $0\le i<k-1$. Replace the list of supports by
  S_0,\{p_0,z_0\},\{z_0,p_1\},S_1,
  \{p_1,z_1\},\{z_1,p_2\},S_2,\ldots,S_{k-1}.
 \]
-These are genuine alignment columns: give each row one residue at each of its
+To realize these columns, give each row one residue at each of its
 occurrences, in the displayed order. Let $F$ contain the two guard queries
 $\{p_i,z_i\}$ and $\{z_i,p_{i+1}\}$ for each $i$.
 
@@ -174,6 +177,7 @@ A query set identifies it if and only if it contains $F$ and its restriction
 to original rows connects every $S_i$ as an induced subgraph. If adjacent
 representatives are different, then $|F|=2(k-1)$.
 \end{lemma}
+
 \begin{proof}
 Every two consecutive displayed columns share a residue row, so row precedence
 joins every consecutive pair. Corollary~\ref{cor:chain} applies. The two-residue
@@ -182,17 +186,15 @@ no fresh row, so queries incident to a fresh row cannot help connect an original
 support. Every guard pair contains its own fresh row. Pairs from different
 boundaries are therefore distinct, and the two pairs at one boundary are distinct
 exactly when $p_i\ne p_{i+1}$.
+
 \end{proof}
 
-The guard step is needed: merely listing arbitrary topic supports as columns
-does not ensure that negative evidence is unnecessary. It also shows that
-subset-connectivity design occurs inside a strictly ordered multiple alignment,
-not just inside an unconstrained equivalence-relation problem.
+The guards make consecutive supports intersect, so row order
+itself precludes any merger of distinct columns.
 
 \section{The fewest-comparisons problem}
 The optimization input here is a target alignment. The goal is its smallest
-identifying query certificate. The target-free procedure above is different:
-it checks the information already obtained, without solving this optimization.
+identifying query certificate. The target-free procedure above checks the information already obtained, without solving this optimization.
 
 \begin{theorem}[Exact Vertex Cover reduction]\label{thm:hard}
 Let $G=(V,E)$ be a simple graph with $m\ge1$ edges. One can construct an alignment
@@ -205,12 +207,13 @@ residues and the intrinsic column order is a chain. Therefore the decision
 problem of selecting at most $K$ identifying comparisons is NP-complete under
 these restrictions.
 \end{theorem}
+
 \begin{proof}
 Introduce a backbone row $b$. For every edge $e=\{u,v\}$, make two topics
 $\{u,v\}$ and $\{b,u,v\}$, in that order. Choose representatives $u$ and $b$.
 Consecutive representatives are different. Apply Lemma~\ref{lem:guard} to these
 $2m$ topics. There are $4m-2$ distinct forced guard queries and $m$ distinct
-forced original-edge queries. All these pairs are disjoint as query families:
+forced original-edge queries. All these pairs are disjoint as query families because
 guards contain a fresh row, whereas edge queries contain two original vertices.
 
 Once the query $\{u,v\}$ is present, the triangle topic $\{b,u,v\}$ is connected
@@ -224,7 +227,7 @@ guard queries and these spokes give
 \[
  |Q|\ge m+(4m-2)+|C_Q|.
 \]
-This bound permits every other row pair as a query; no unintended query can
+This bound permits every other row pair as a query. No unintended query can
 replace a forced guard, a forced edge, or an endpoint spoke in a triangle.
 
 For every vertex cover $C$, querying exactly all forced pairs and
@@ -236,17 +239,18 @@ and also the all-budget equivalence
  \quad\Longleftrightarrow\quad
  \exists C\text{ a vertex cover},\ |C|\le K.
 \]
-The topics have $5m$ residues; the $4m-2$ guard columns have two residues each.
-The claimed input sizes follow. Vertex Cover is NP-complete\cite{karp}; removing
+The topics have $5m$ residues. The $4m-2$ guard columns have two residues each.
+The claimed input sizes follow. Vertex Cover is NP-complete\cite{karp}. Removing
 isolated source vertices and excluding the empty-edge trivial case preserves its
 hardness. Membership in NP follows from the polynomial criterion in
 Theorem~\ref{thm:unique}.
+
 \end{proof}
 
 \paragraph{Relation to earlier design hardness.}
 The pair-and-triangle constraints encode Vertex
 Cover. We supply their explicit ordered-alignment realization and exact additive
-cost, rather than claim new hardness for general topic-connected overlays.
+cost within the subset-connectivity framework.
 No approximation-hardness conclusion is inferred merely from this additive
 offset.
 
@@ -255,23 +259,23 @@ offset.
 two different valid completions when identification fails. It also provides a
 greedy certificate selector for a supplied target and a literal generator for
 Theorem~\ref{thm:hard}. The selector increases positive connectivity and negative
-coverage; its output is checked by the exact certifier. No new approximation
+coverage. Its output is checked by the exact certifier. No new approximation
 factor or biological-accuracy guarantee is asserted.
 
 The Lean model represents each residue by its row and position. A valid natural
-column-label map strictly increases within every row; equality of labels is the
+column-label map strictly increases within every row. Equality of labels is the
 homology relation. Split and merge maps are defined explicitly. Incidence
 alignments instantiate that model from the actual support columns. The graph
 reduction uses actual unordered row pairs, allows extra queries, projects them
 to a vertex cover, and supplies a converse query set. The table lists the central
-correspondence; the accompanying \texttt{COVERAGE.md} gives the complete target map.
+correspondence. The accompanying \texttt{COVERAGE.md} gives the complete target map.
 
 \begin{center}\small
 \begin{tabular}{@{}p{0.35\linewidth}p{0.58\linewidth}@{}}
 \toprule
 Mathematical statement & Lean declaration(s)\\
 \midrule
-Theorem~\ref{thm:unique} & \texttt{identification\_iff}; constructive \texttt{split\_*}, \texttt{merge\_*}\\
+Theorem~\ref{thm:unique} & \texttt{identification\_iff}, constructive \texttt{split\_*}, \texttt{merge\_*}\\
 Corollary~\ref{cor:chain} & \texttt{chain\_identification\_iff}\\
 Incidence and chain semantics & \texttt{incidence\_connected\_iff}, \texttt{adjacent\_supports\_chain}\\
 Lemma~\ref{lem:guard} & \texttt{guarded\_identification\_iff}, \texttt{card\_guardQueries}\\
@@ -279,26 +283,23 @@ Theorem~\ref{thm:hard}, finite equivalence & \texttt{graph\_identification\_iff}
 Converse witness and cost & \texttt{graph\_canonical\_identifies}, \texttt{graph\_canonical\_card}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
-Vertex Cover's classical complexity theorem, generic topological sorting, and
-machine-operation counts are cited or ordinary algorithmic background, not new
-Lean axioms. Python-to-Lean refinement and code execution complexity are not
-formalized. All new central finite statements use the same definitions and
-constructions in paper and Lean. Sources were reviewed without compilation,
-as requested: kernel checking, executed axiom audits, Comparator and NanoDa remain
-pending. An independent implementation checked all alternatives for 207 small
-homology partitions and 1,906 observation classes. Additional literal-reduction
-checks cover 71 graphs, 1,068 cover subsets and 2,624 arbitrary query graphs.
-Finite checks support the implementation and do not prove the general theorems.
+Lean proves the exact budget equivalence for the finite alignment
+construction. The polynomial encoding, reduction from Vertex Cover,
+and complexity analysis use the arguments above. The program uses
+the finest positive quotient. Independent enumeration groups small
+alignments by observation and checks that the certifier returns
+the unique homology relation or distinct consistent witnesses.
+The reduction checks compare arbitrary query sets against the cover
+criterion and test the canonical construction.
 
-The original statistical question remains open beyond this ideal observation
-model. In particular, the results do not determine which pairs give accurate
-posterior estimates, certify FSA's annealing optimizer, provide an optimal adaptive
-query policy, or recover a unique biological history from sequence letters alone.
-The reduction concerns the smallest certificate for a supplied alignment; the
-observation-only checker requires no supplied target. Independent human and
-publication-priority review remain outstanding.
+The results concern exact homology. Choosing pairs under uncertain
+posteriors, controlling alignment error and analyzing adaptive
+selection remain open in this model.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}\small
 \bibitem{fsa} R.~K. Bradley, A. Roberts, M. Smoot, S. Juvekar, J. Do,
@@ -322,4 +323,5 @@ publication-priority review remain outstanding.
  pp.~85--103, Plenum (1972).
  \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
 \end{thebibliography}
+
 \end{document}

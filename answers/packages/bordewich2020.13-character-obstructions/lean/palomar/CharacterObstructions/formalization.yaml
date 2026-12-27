@@ -1,8 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Compressing low-state characters in local obstructions to perfect phylogeny
-  description: Linear instance compression in the number of high-state characters
-    and an exact eight-state barrier for the interior lobster splice.
+  description: Exact distinct binary-factor count and the verified reduction for profile compression and the
+    linear obstruction bound under three explicit structural hypotheses. The eight-state splice witness for
+    sixteen taxa is verified.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -18,7 +20,7 @@ classification:
 sources:
 - title: Compressing low-state characters in local obstructions to perfect phylogeny
   type: original-proof
-  relationship: other
+  relationship: formalizes
   location: ../../../docs/paper.pdf
 - title: Algorithms and Complexity in Phylogenetics, Section 5.1
   type: article
@@ -36,72 +38,62 @@ sources:
   type: article
   relationship: background
   id: doi:10.1093/bioinformatics/bty589
+- title: Generalizing the Splits Equivalence Theorem and the Four Gamete Condition
+  type: article
+  relationship: background
+  id: doi:10.1137/090776305
 related_formalizations: []
 status:
-  scope: Uncompiled phylogenetic edge-split models, gapless characters, binary resolutions
-    and explicit endpoint/splice trees.
-  sorry_count: 9
+  scope: Exact distinct binary-factor count and the verified reduction for profile compression and the linear
+    obstruction bound under three explicit structural hypotheses. The eight-state splice witness for sixteen
+    taxa is verified.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-  - sorryAx
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, mathematical analysis, executable independent
-      checks and drafting of Lean statements and proof bodies. No compilation or kernel
-      replay performed.
-    cost:
-      wall_time: not tracked
-      spend_usd: not tracked
-      hardware: local workspace
-  spend_usd: not tracked
+  notes: Lean, NanoDa and verified Con-Ron accepted all six scoped targets.
 fidelity:
-  divergences: Runtime and the ten-taxon table are in the manuscript and Python checks.
-    Lean represents a tree through its compatible full edge splits. All nine formal
-    proof bodies remain unfinished.
+  divergences: The split representation captures display by separating state pairs with full edge splits. Lean
+    gives the exact factor count, conditional witness extraction and linear bound, plus the eight-state witness
+    at n=8, i=4. The global reduction explicitly assumes the published ternary obstruction theorem and the
+    manuscript lemmas for one-character extension and state-tree factorization. The manuscript proves the last
+    two lemmas, explains polynomial running time, and gives the arbitrary-size sharp splice threshold. Those
+    parts are outside the six Lean targets.
 review:
-  status: not-reviewed
-  notes: Machine-assisted mathematical review, exhaustive small-instance checks and
-    static package inspection. No human peer review, Lean build or kernel replay.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all six scoped targets.
 alignment:
   namespace: CharacterObstructionsChallenge
   statements:
-  - source: Lemma 1, state-tree binary factor equivalence
-    lean: CharacterObstructionsChallenge.factor_resolution
-    module: CharacterObstructions.Solution
-    status: draft
-  - source: Lemma 2, one multistate character with compatible binary characters
-    lean: CharacterObstructionsChallenge.one_multistate
-    module: CharacterObstructions.Solution
-    status: draft
-  - source: Theorem 3, individual factor safety with a compatible low-state profile
-    lean: CharacterObstructionsChallenge.safe_factors
-    module: CharacterObstructions.Solution
-    status: draft
-  - source: Theorem 3, distinct factors of a character
+  - source: Theorem 3, exact count of distinct binary factors
     lean: CharacterObstructionsChallenge.factor_count
     module: CharacterObstructions.Solution
-    status: draft
-  - source: Theorem 3, extraction preserving all high-state subfamilies
-    lean: CharacterObstructionsChallenge.compress
+    status: proved
+  - source: Theorem 3, safety of a collection of binary factors
+    lean: CharacterObstructionsChallenge.safe_factors_of
     module: CharacterObstructions.Solution
-    status: draft
-  - source: Corollary 4, linear minimal-obstruction bound
-    lean: CharacterObstructionsChallenge.linear_obstruction
+    status: proved
+  - source: Theorem 3, preservation of every binary-factor subfamily
+    lean: CharacterObstructionsChallenge.preserve_factor_profiles
     module: CharacterObstructions.Solution
-    status: draft
-  - source: Theorem 5, a splice-rejecting common character forces the specified quartet
-    lean: CharacterObstructionsChallenge.forced_quartet
+    status: proved
+  - source: Theorem 3, extraction preserving every high-state subfamily
+    lean: CharacterObstructionsChallenge.compress_of
     module: CharacterObstructions.Solution
-    status: draft
-  - source: Theorem 5, eight states are required on the two lobster endpoints
-    lean: CharacterObstructionsChallenge.eight_necessary
+    status: proved
+  - source: Corollary 4, conditional linear bound on minimal obstructions
+    lean: CharacterObstructionsChallenge.linear_obstruction_of
     module: CharacterObstructions.Solution
-    status: draft
-  - source: Theorem 5, the interior splice threshold is attained
-    lean: CharacterObstructionsChallenge.eight_attained
+    status: proved
+  - source: Theorem 5, attaining witness on sixteen taxa
+    lean: CharacterObstructionsChallenge.splice_witness_eight
     module: CharacterObstructions.Solution
-    status: draft
+    status: proved

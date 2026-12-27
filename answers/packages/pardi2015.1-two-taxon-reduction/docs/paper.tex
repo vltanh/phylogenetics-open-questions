@@ -1,27 +1,33 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{lemma}{Lemma}
 \newtheorem{theorem}[lemma]{Theorem}
 \newtheorem{corollary}[lemma]{Corollary}
-\title{Two-taxon reduction for the NELP conjecture}
-\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
-\date{Draft}
+\title{Indistinguishable weighted networks with different NELP status}
+\author{The-Anh Vu-Le}
+\date{}
+\hypersetup{pdftitle={Indistinguishable weighted networks with different NELP status},pdfauthor={The-Anh Vu-Le}}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Pardi and Scornavacca ask whether two funnel-free networks that display
-the same rooted weighted trees can differ in whether they have equally
-long paths. We prove that any counterexample has a counterexample on two
-taxa with finite sets of positive integer lengths. Indeed, every path
-collision survives restricting to some taxon pair and performing the
-authors' canonical reductions. We also prove that a two-taxon display
-set that factors into independent choices of branch depth and the two
-pendant lengths has a unique funnel-free realization. Consequently the
-conjecture holds when either network has rooted-tree topology, even
-with several lengths per edge.
+A funnel-free network with no equally long paths (NELP) can
+display exactly the same rooted weighted trees as a funnel-free
+network violating NELP. This disproves a conjecture of Pardi and
+Scornavacca. The construction works on two taxa and permits all
+edge values to lie in \(\{1,2\}\). In the network with a collision,
+a change of route compensates for a change of stem length.
+Every violation of NELP on a funnel-free network survives the
+canonical restriction to some pair of taxa in every reduction
+order. On two taxa, simultaneous attainment of the maximum
+branch depth and both maximum pendant lengths characterizes
+tree topology and determines the realization. These results give
+invariance when either network has tree topology. A common
+integer reweighting preserves indistinguishability and both
+networks' NELP status.
 \end{abstract}
 
 \section{Model and prior results}
@@ -44,19 +50,171 @@ Pardi and Scornavacca \cite{ps}. Their conjecture asks whether an
 indistinguishable funnel-free pair can contain one NELP network and
 one non-NELP network \cite[Methods, p.~20]{ps}.
 
-We use three facts from their Supporting Information \cite{s1}.
-First, a pair of distinct nonroot vertices of a funnel-free network
-has two vertex-disjoint paths to different leaves (Proposition 4).
-Second, NELP is equivalent to uniqueness of weighted root-to-leaf
-paths by taxon and total length (Lemma 9). Third, the trees on a
-nonempty subset of taxa weakly displayed by the network can be
-obtained by restricting its full displayed trees (Lemmas 7--8 and
-Proposition 3). In these restrictions the original root is kept.
-In addition, funnel suppression and multiedge merging preserve
-displayed trees \cite[Methods]{ps}. Funnel suppression replaces
-two consecutive choices with their sum, and multiedge merging
-takes the union of the length sets. Both operations preserve NELP
-when it holds \cite[Lemma 1]{ps}.
+\paragraph{Display coordinates.}
+For each leaf record its root distance, and for each pair record
+the length of their common weighted prefix. Root paths to all the
+leaves describe an embedding exactly when every visited nonroot
+vertex has the same incoming weighted edge wherever it occurs.
+Indeed the union of such paths is a rooted tree before suppression.
+A pair of these paths cannot meet again after they diverge, since
+tracing the unique incoming edges backwards would force agreement.
+The code is invariant under suppression and determines the tree.
+Take an interval from zero to each leaf distance and identify points
+at equal depth on different intervals up through their recorded
+common depth. In the tree these identifications hold exactly at
+points shared by the corresponding paths. Every point is covered,
+and the quotient recovers the tree with its lengths by retaining
+the root, leaves and branch points. Positivity ensures that no
+edge is lost. This argument includes the initial stem.
+
+\paragraph{Path facts.}
+We recall the arguments behind Proposition~4, Lemma~9 and the
+restriction principle of Proposition~3 of \cite{s1}.
+Distinct nonroot vertices of a funnel-free network have disjoint
+tails to different leaves. Induct on the sum of their numbers of
+proper descendants. If both are leaves, take empty paths. Otherwise
+choose the vertex with more descendants, breaking a tie arbitrarily.
+It has a child different from the other vertex. Advance to that
+child, apply induction and prepend the edge. The other tail cannot
+visit the vertex just advanced from, since an ancestor has strictly
+more proper descendants than its descendant.
+
+A collision between distinct weighted paths with common endpoints
+and equal total length extends to a collision from the root to a
+leaf. Prepend a common root path and append a common path to a
+descendant leaf. Acyclicity ensures the concatenations are paths,
+and cancellation recovers the original distinction.
+
+Any compatible pair of root paths to different leaves extends to
+a full display. Keep the incoming weighted edges on the paths and
+choose one incoming weighted edge at each remaining nonroot
+vertex. Following parents backwards terminates at the root by
+finiteness and acyclicity. Taking just the paths to labelled leaves
+gives the extension. Conversely any full display restricts to
+the selected pair by taking the corresponding paths. Thus the
+pair observations are determined by the full display set.
+
+\section{A pair with identical weighted displays}
+
+Fix positive real numbers \(c,d,\ell,x,y\). Both networks in
+Figure~\ref{fig:pair} have root \(r\), an edge from \(r\) to \(a\),
+and vertices \(t,u\) with the same labelled children \(X,Y\).
+The edges into \(X\) have length \(x\) and those into \(Y\) have
+length \(y\). Both have an edge \(at\) of length \(\ell\).
+
+In \(T\) the edge \(ra\) has length \(c\). The other edges above
+\(t,u\) are \(av,vu,vt\) of lengths \(d,\ell,\ell+d\), respectively.
+In \(N\) the edge \(ra\) carries \(\{c,c+d\}\), the edge \(au\)
+has length \(\ell+d\), and \(v\) is absent. All lengths except
+the indicated pair are singletons. Each drawing specifies a
+simple acyclic digraph. Every nonroot internal vertex has outdegree
+two, so both networks are canonical.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.9cm,
+  dot/.style={circle,fill=black,inner sep=1.5pt},
+  arc/.style={->,>=stealth,shorten >=2pt,shorten <=2pt,semithick},
+  len/.style={midway,fill=white,inner sep=1.1pt,font=\small}]
+\foreach \shift/\tag in {0/T,7/N}{
+ \begin{scope}[xshift=\shift cm]
+ \node[dot,label=left:\(r\)] (r\tag) at (0,4.65) {};
+ \node[dot,label=left:\(a\)] (a\tag) at (0,3.5) {};
+ \node[dot,label=left:\(t\)] (t\tag) at (-1.6,1.5) {};
+ \node[dot,label=right:\(u\)] (u\tag) at (1.6,1.5) {};
+ \node[dot,label=below:\(X\)] (X\tag) at (-1.6,0) {};
+ \node[dot,label=below:\(Y\)] (Y\tag) at (1.6,0) {};
+ \node at (-2.1,4.2) {\large \(\tag\)};
+ \draw[arc] (a\tag) -- node[len,left] {\(\ell\)} (t\tag);
+ \draw[arc] (t\tag) -- node[len,left] {\(x\)} (X\tag);
+ \draw[arc] (u\tag) -- node[len,right] {\(y\)} (Y\tag);
+ \draw[arc] (t\tag) -- node[len,pos=.78] {\(y\)} (Y\tag);
+ \draw[arc,preaction={draw=white,line width=3pt,-}] (u\tag) -- node[len,pos=.78] {\(x\)} (X\tag);
+ \end{scope}}
+\node[dot,label=right:\(v\)] (v) at (1.6,2.95) {};
+\draw[arc] (rT) -- node[len,right] {\(c\)} (aT);
+\draw[arc] (aT) -- node[len,above] {\(d\)} (v);
+\draw[arc] (v) -- node[len,right] {\(\ell\)} (uT);
+\draw[arc] (v) -- node[len] {\(\ell+d\)} (tT);
+\draw[arc,blue!65!black] (rN) -- node[len,right] {\(\{c,c+d\}\)} (aN);
+\draw[arc] (aN) -- node[len,right] {\(\ell+d\)} (uN);
+\end{tikzpicture}
+\caption{The weighted paths in \(T\) are separated by length for each
+fixed pair of endpoints. In \(N\), a longer stem can offset a shorter
+route below \(a\). Crossings without dots are not vertices.}
+\label{fig:pair}
+\end{figure}
+
+Write a displayed tree as \((h,p,q)\), giving the depth of the
+branch point from \(r\) and the lengths of the arms to \(X,Y\)
+in that order. Put \(s=c+\ell\).
+
+\begin{lemma}[The common display set]\label{lem:rows}
+For either network the full set of triples is
+\[
+\begin{split}
+ &\{(s+id,x,y):i\in\{0,1,2\}\}\\
+ {}\cup{}&
+ \{(c+jd,\ell+x,\ell+d+y),\
+     (c+jd,\ell+d+x,\ell+y):j\in\{0,1\}\}.
+\end{split}
+\]
+\end{lemma}
+\begin{proof}
+In \(T\) the routes to the parents of either leaf are
+\[
+ A=rat,\qquad B=ravu,\qquad C=ravt,
+\]
+of lengths \(s,s+d,s+2d\). Using the same route twice gives the
+first row. Routes \(A,C\) cannot be used together because they enter
+\(t\) along different edges. Routes \(A,B\) branch at \(a\), while
+\(B,C\) branch at \(v\). Each can be used in either order, giving the
+second row. This exhausts the paths.
+
+In \(N\) the chosen length of \(ra\) must be common to the two
+paths. With length \(c+jd\), the parent routes have lengths \(s+jd\)
+and \(s+(j+1)d\). Equal choices of parent give the first row and
+distinct parents the second. In particular the first row at \(i=1\)
+arises both through \(u\) with the short stem and through \(t\)
+with the long stem. The observed set counts it once.
+\end{proof}
+
+\begin{theorem}[Failure of NELP invariance]\label{thm:failure}
+The funnel-free networks \(T,N\) are indistinguishable.
+Network \(T\) satisfies NELP and \(N\) violates it.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:rows} gives equality of the full rooted weighted
+tree sets. In \(T\) the possible root distances to \(X\) are
+\(s+x,s+d+x,s+2d+x\), each reached by a unique weighted path.
+The same holds at \(Y\) with \(y\) in place of \(x\). Positivity
+of \(d\) separates these lengths. The root-to-leaf collision
+criterion of Section~1 gives NELP for all endpoints.
+
+In \(N\) the paths to \(X\) through \(u\) with initial length \(c\)
+and through \(t\) with initial length \(c+d\) are distinct and
+have the same length \(s+d+x\).
+\end{proof}
+
+\begin{corollary}[Small integer lengths]\label{cor:small}
+The conjecture fails with all edge values in \(\{1,2\}\), singleton
+lengths on the NELP side and just the initial edge multivalued on
+the other side.
+\end{corollary}
+\begin{proof}
+Take \(c=d=\ell=x=y=1\) in Theorem~\ref{thm:failure}. The edge
+\(vt\) in \(T\) and \(au\) in \(N\) have length two, and \(ra\)
+in \(N\) has lengths one and two. All other values are one.
+\end{proof}
+
+In the integer example the triples are
+\[
+ (2,1,1), (3,1,1), (4,1,1), (1,2,3), (1,3,2), (2,2,3), (2,3,2).
+\]
+Thus the canonical form of \(T\) fails to be unique among all
+canonical networks. Uniqueness \emph{within} the NELP class, as in
+Corollary~2 of \cite{ps}, is unaffected. The comparison concerns
+display sets. It imposes no equality of probabilities on those sets.
 
 \section{Preserving a collision on two taxa}
 For taxa \(x,y\), remove vertices and arcs that are outside the
@@ -64,10 +222,26 @@ union of the root-to-\(x\) and root-to-\(y\) paths. Perform funnel
 suppression and multiedge merging until neither applies. Call the
 result \(N_{xy}\), with any choice of reduction order. The observations
 of \(N_{xy}\) are the original weakly displayed trees on \(\{x,y\}\).
-Indeed all embeddings on those two labels survive pruning, and the
-subsequent reductions preserve displayed trees. If \(N\) has NELP,
-then the pruned graph has NELP as a subnetwork and the final
-\(N_{xy}\) has it by the preservation result above.
+Pruning changes neither root path family. Each suppression at a
+nonroot vertex \(v\) with sole child \(w\) replaces edges through
+\(v\) by shortcuts to \(w\), adjoining the pairwise sums of their
+lengths to any existing direct length sets. Reachability of
+surviving vertices persists, no new sink appears and a cycle would
+expand to one in the original network. Each step removes a vertex,
+so the procedure terminates.
+
+Paths between surviving vertices compress deterministically,
+preserving length and the arrival depth at every retained vertex.
+Each shortcut length expands either to an original direct edge or
+to a pair through \(v\). A fork cannot branch at \(v\), and
+compression keeps its arms disjoint off their branch. Conversely,
+when expanding a fork, if both arms acquired \(v\) they would
+already have shared \(w\) after branching. Thus expansions of its
+stem and arms realize the same observation. Finally, distinct
+compressed paths have distinct expansions because recompression
+recovers each path. This proves forward preservation of NELP for
+each step, as in \cite[Lemma~1]{ps}. Pruning preserves NELP by
+inclusion.
 
 \begin{lemma}[Keeping a branch on a selected taxon path]\label{lem:witness}
 Let \(v\) be a branching vertex of a funnel-free network and \(x\)
@@ -83,7 +257,7 @@ from them to distinct leaves. Prepend the edges from \(v\), forming
 two arms that meet only at \(v\). If one arm reaches \(x\), use it and
 the other arm. Otherwise take any \(v\)-to-\(x\) path and let \(w\)
 be its last intersection with the two arms. If \(w=v\), the path and
-either old arm suffice. If \(w\ne v\), follow the old arm containing
+either original arm suffice. If \(w\ne v\), follow the original arm containing
 \(w\) up to \(w\), then the new path to \(x\). Its suffix avoids the
 other arm by the choice of \(w\). Keep that other arm.
 
@@ -103,37 +277,30 @@ witnesses failure for every reduction order.
 \begin{proof}
 The forward implication was observed above. For the converse, let
 \(P,Q\) be different equally long weighted root-to-leaf paths to the
-same \(x\). If their underlying paths differ, some intermediate
-vertex \(v\) lies on exactly one of them. To see this, common vertices
-of two directed paths occur in the same order in a DAG, and the
-graph has no parallel edges. The vertex \(v\) is nonroot, internal,
-and hence branching. Use Lemma~\ref{lem:witness} to select \(y\).
-The images of \(P,Q\) retain equal length, with \(v\) still occurring
-on just one, so they are distinct.
-
-Otherwise the two paths differ only in edge lengths. At the head
-\(v\) of their first differing edge the prefix lengths are unequal.
-This vertex precedes \(x\), since the two total lengths agree, so
-it is a nonroot branching vertex. Again choose \(y\) by
-Lemma~\ref{lem:witness}. Both reduced paths still pass through \(v\);
-the length from the root to \(v\) in each one has been preserved.
-The unequal prefix lengths ensure that the two reduced paths
-remain distinct, with equal total length.
+same \(x\). Record each visited vertex other than the
+root together with its arrival depth. These records determine
+the path. Common vertices occur in the same order by acyclicity,
+and successive depth differences supply the edge lengths. Thus
+a record \((v,t)\) occurs on exactly one path. The leaf has the
+same record on both, so \(v\) is internal and, by funnel freedom,
+branching. Use Lemma~\ref{lem:witness} to choose \(y\).
+Pruning retains both paths to \(x\). In every suppression order
+the vertex \(v\) survives, hence the difference at \((v,t)\)
+persists even when both paths go through \(v\). Their totals
+remain equal.
 \end{proof}
 
-\begin{corollary}[Reduction of the conjecture]\label{cor:two}
-The original conjecture holds for all finite taxon sets if and only
-if it holds for two taxa.
+\begin{corollary}[Restriction of a mixed pair]\label{cor:two}
+Every indistinguishable pair of funnel-free networks with opposite
+NELP status admits a common taxon pair on which the reduced networks
+are indistinguishable, funnel-free and still have opposite NELP status.
 \end{corollary}
 \begin{proof}
 If \(N,N'\) are indistinguishable and \(N\) violates NELP, choose a
 pair as in Theorem~\ref{thm:detect}. The same restriction and canonical
 reduction on \(N'\) yields a funnel-free NELP network on that pair
 if \(N'\) had NELP. Their pair display sets agree because the weak
-display sets are determined by the full display sets. The reverse
-implication is immediate. A collision already needs at least two
-taxa in a funnel-free network by Lemma~\ref{lem:witness} and the
-construction of \(v\).
+display sets are determined by the full display sets.
 \end{proof}
 
 \section{Rectangular display sets}
@@ -145,19 +312,26 @@ set is rectangular since lengths are chosen independently on its
 edges. With a branch at the root, \(H=\{0\}\).
 
 \begin{theorem}[Rectangular rigidity]\label{thm:rectangle}
-A funnel-free network on two taxa with a rectangular display set
-has rooted-tree topology. Its root is the branch vertex or has one
-edge directly to the branch vertex. The display set determines
-the topology and all length sets uniquely.
+For a funnel-free network on two taxa the following are equivalent.
+\begin{enumerate}
+\item The topology is a rooted tree.
+\item The display set is rectangular.
+\item A single display attains the coordinatewise maxima of
+\(h,p,q\) simultaneously.
+\end{enumerate}
+Under these conditions the branch is the root or its unique
+child. The display set determines the funnel-free realization
+up to a label-preserving isomorphism of weighted networks.
 \end{theorem}
 \begin{proof}
-Any weighted prefix to a branching vertex realizes its total
-length as an observed branch depth. Choose two distinct children
+Tree topology gives rectangularity by independent choices, and
+a finite nonempty product contains its coordinatewise maximum.
+Suppose this maximum is displayed. Any weighted prefix to a branching
+vertex realizes its total
+length as an observed branch depth. Choose distinct children
 and disjoint tails to leaves by Proposition 4 of \cite{s1}, then
-adjoin the prefix. Consequently \(h_*=\max H\) is the largest
-weighted root-to-branching-vertex depth. Let \(p_*=\max P\)
-and \(q_*=\max Q\). Rectangularity gives an embedding of
-\((h_*,p_*,q_*)\), with branch vertex \(v\). This vertex can
+adjoin the prefix. Write \((h_*,p_*,q_*)\) for the maximum triple
+and fix a realizing fork with branch vertex \(v\). This vertex can
 have no internal child. Such a child would be a nonroot
 branching vertex, with greater depth along the given prefix.
 Thus both pendant arms from \(v\) are direct edges carrying
@@ -171,8 +345,7 @@ gives disjoint tails from \(v,w\) to the two leaves. On the
 taxon, namely \(p_*\) or \(q_*\). Prepending the edge from
 \(u\) to \(v\) gives a tree branching at \(u\), whose pendant
 length for that taxon is strictly larger than the corresponding
-maximum at \(h_*\). This contradicts the common maximum over the
-rectangular set. Hence \(u\) has outdegree one, so it is the root.
+maximum. This contradicts the choice of the triple. Hence \(u\) has outdegree one, so it is the root.
 All vertices are reachable from the root and \(v\) has only leaf
 children, so there are no other nodes.
 
@@ -194,69 +367,94 @@ restriction and canonical reduction. By Theorem~\ref{thm:rectangle}
 the two reduced networks on each pair are isomorphic, and therefore
 agree on NELP. Theorem~\ref{thm:detect} transfers this to the original
 networks. If one original network has tree topology, any restriction
-before suppression still has tree topology. Its reduced two-taxon
-display set is therefore rectangular. The original tree hypothesis
+before suppression still has tree topology. Suppressing a unary
+vertex replaces the sole parent of its child with that vertex's
+own parent. The reduced two-taxon display set is therefore rectangular. The original tree hypothesis
 does not restrict the number of lengths on its edges.
 \end{proof}
 
 \section{Integer counterexample bounds}
-\begin{theorem}[Finite integer lengths for a counterexample]\label{thm:integer}
-Suppose there is a mixed NELP/non-NELP pair with equal display sets.
-On the same two underlying networks, with the same number of values
-on each edge, there is such a pair with positive integer lengths.
-If \(d\) is the total number of edge-length values in both networks,
-each new length can be bounded by \(d^{d/2}\).
+\begin{theorem}[Integer reweighting]\label{thm:integer}
+Let two networks be indistinguishable. There is a common
+reweighting by positive integers preserving indistinguishability,
+the graphs, the cardinality of each edge's length set and each
+network's NELP status. For \(d\) the sum of the length-set
+cardinalities over all edges of both networks, each integer
+\(a\) satisfies \(a^2\le d^d\). In particular a mixed pair of
+funnel-free networks has a mixed integer realization on the same
+graphs.
 \end{theorem}
 \begin{proof}
-Use one variable for each edge-length value. Impose a strict
-positivity constraint on every variable and preserve the strict
-order of the values on each edge. All the original finite
-combinations of parent-edge choices and length choices remain
-valid with the same displayed topologies. For each combination
-in one network choose a combination in the other that displays
-the same weighted tree, and vice versa. Impose equality on the
-resulting pairs of corresponding displayed branch lengths.
-Each displayed branch length is a sum along a directed path, so
-these give homogeneous equations with coefficients in
-\(\{-1,0,1\}\).
+Index every occurrence of a length on an edge separately, including
+equal lengths on different edges. Write \(w_i\) for its value and
+\(w(S)\) for the sum on an index subset \(S\). For every pair
+with \(w(S)\le w(T)\) impose
+\[
+ x(T)-x(S)\ \ge\
+ \begin{cases}
+  1 & w(S)<w(T),\\
+  0 & w(S)=w(T).
+ \end{cases}
+\]
+Equality gives constraints in both directions. The system is
+feasible by scaling \(w\) to make every positive difference at
+least one. Comparing a singleton to the empty set gives \(x_i\ge1\).
+If \(d=0\) there are no lengths to choose.
 
-Keep one path collision in the network violating NELP by an
-equation on the two path lengths. In the NELP network, preserve
-the original sign of the difference for each pair of paths to
-the same taxon. This gives finitely many strict homogeneous
-inequalities with the same coefficient set. Their preservation
-suffices by Lemma 9 of \cite{s1}. The original lengths solve the
-system. Scale that solution so the positive side of every strict
-inequality is at least one, and use these non-strict inequalities
-to define a closed polyhedron. Since every coordinate is bounded
-below by one, minimizing their sum has a nonempty bounded
-optimal face. A vertex of that face is a vertex of the
-polyhedron. It satisfies \(d\) independent tight equations with
-matrix entries in \(\{-1,0,1\}\) and right-hand sides in
-\(\{0,1\}\). By Cramer's rule, multiplying this vertex by the
-positive absolute determinant gives an integer solution to the
-original homogeneous constraints. Each coordinate is the
-absolute value of a determinant with column norms at most
-\(\sqrt d\), and is at most \(d^{d/2}\) by Hadamard's inequality.
-The display correspondences, required collision and strict
-inequalities still hold.
+Minimize \(\sum_i x_i\) and take an extreme point of the optimal
+face. The sublevel set through any feasible point is compact,
+so this face exists and is compact. The tight rows span the
+coordinate space. Otherwise a sufficiently small displacement in
+both directions along a common null vector would remain feasible,
+because there are finitely many slack rows. Both displaced points
+would be optimal by linearity, contradicting extremality.
+
+Choose \(d\) independent tight rows with matrix \(A\). Multiplying
+the solution by \(|\det A|\) gives a positive integer vector
+\(a\) by Cramer's rule. Each \(a_i\) is the absolute determinant
+of a matrix \(B\) obtained by replacing a column by the active
+right-hand side. All entries of \(B\) belong to
+\(\{-1,0,1\}\). The eigenvalues of \(B^t B\) are nonnegative
+with sum at most \(d^2\), hence
+\[
+ a_i^2=\det(B^t B)\le
+ \left(\frac{\operatorname{tr}(B^t B)}d\right)^d\le d^d.
+\]
+The scaling preserves the entire weak order on subset sums.
+
+Define \(f(w(S))=a(S)\). The preserved comparisons make this
+a well-defined injection on the relevant sums, with \(f(0)=0\).
+It sends each edge value to its assigned integer, even when a
+value occurs on several edges. Each weighted path uses a subset
+of the indices by acyclicity, so its length and the length of
+each shared prefix are transformed by \(f\). Relabelling is a
+bijection on weighted paths preserving compatibility, and thus
+preserves both equality and inequality of path totals. Each
+display code is transformed by applying the same \(f\) entrywise,
+and every display of the reweighted network arises this way.
+The asserted conclusions follow.
 \end{proof}
 
-Corollary~\ref{cor:two} and Theorem~\ref{thm:integer} reduce the
-remaining search to positive integer lengths on two-taxon networks
-without rectangular display sets. A bound on the total number of
-lengths bounds the number of arcs and vertices, so it yields a
-finite exact search. The
-unbounded two-taxon case remains open in this analysis.
+With a prescribed upper bound on the total number of length options,
+the number of arcs and vertices is bounded as well. Thus
+Theorem~\ref{thm:integer} permits finite searches for mixed
+realizations subject to additional topological restrictions.
 
-\paragraph{Attribution.}
-Fabio Pardi and Celine Scornavacca formulated the conjecture and
-proved the source lemmas about disjoint tails, weak display and
-NELP-preserving canonical reduction. OpenAI Codex developed the
-two-taxon reduction, rectangular case, arithmetic bound and
-formal statements under the research direction of The-Anh Vu-Le.
+\section{Formal scope}
+The Lean statements use finite active vertex sets, weighted paths
+and the display coordinates of Section~1. They quantify over
+all finite capacities of the vertex sets and all orders of
+suppression. The counterexample uses explicit edge lists and finite path
+tables. Lean checks all network hypotheses, exhaustiveness of each
+table, the common display set, the opposite path properties, and
+the integer specialization. The library proves the disjoint tail, path extension
+and suppression arguments in this model. The interpretation of
+the coordinates as a representation of rooted weighted trees
+is the reconstruction argument in Section~1. The finite
+enumeration programs are separate from the proofs.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{ps} F. Pardi and C. Scornavacca.
 Reconstructible phylogenetic networks: do not distinguish the
 indistinguishable. \emph{PLOS Computational Biology}

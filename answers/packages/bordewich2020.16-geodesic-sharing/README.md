@@ -1,7 +1,26 @@
-# Sharing shortest paths in optimal metric realizations
+# Sharing shortest paths in optimal realizations of split metrics
 
-**Partial for bordewich2020.16.** For any totally split-decomposable finite metric, each group of potentially interacting routes can be optimized independently. The tight-span one-skeleton contains an optimal realization when each group has at most two demands or all its demands share a terminal. The test uses the distance matrix and permits arbitrarily large dimension. Components with several sources and more than two interacting distances remain open in general. [Original question, §3.6](https://doi.org/10.4230/DagRep.9.10.134)
+Partial result for [Moulton’s tight-span question](../../../questions/bordewich2020.16.json). See the [paper](docs/paper.pdf) and [TeX source](docs/paper.tex).
 
-The [paper](docs/paper.pdf) and [TeX](docs/paper.tex) give the decomposition, an exact parameterized algorithm for unrestricted length, the treatment of octahedral blocks, and a subset recurrence for a single source. The [report](docs/REPORT.md) records proof status and executed checks. The [Lean project](lean/GeodesicSharing) and [standalone Palomar specification](lean/palomar/GeodesicSharing) accompany the manuscript.
+Interaction components of indecomposable distances separate optimal realization costs. The tight-span skeleton attains the optimum for components with at most two demands, a common terminal, or a triangle partition where no cut crosses three pairwise interacting demands. In the triangle case the optimum is half the sum of the required distances. For the octahedral gate metric it is three times the sum of the split weights.
 
-Run `python3 -B checks/verify.py` to compare the two-demand formula and the subset algorithm with direct unions of geodesics on small graphs.
+The general question remains open. The [decomposition](lean/GeodesicSharing/Glue.lean) and [bounded attainment](lean/GeodesicSharing/Minimum.lean) hold for arbitrary finite metrics. The [two-demand formula](lean/GeodesicSharing/Pairing.lean), [rooted hierarchy](lean/GeodesicSharing/Rooted.lean) and [triangle construction](lean/GeodesicSharing/Triangle.lean) use weakly compatible splits.
+
+In the [octahedral example](lean/GeodesicSharing/Octahedron.lean) all swaps belong to a single interaction component with no common terminal. The triangles through each fixed index partition the swaps. Their median spokes realize the metric inside the rhombic dodecahedron.
+
+## Verification
+
+Lean proves cost decomposition, bounded attainment, distances between surviving corners, the pair and hierarchy formulas, the cut lower bound, the triangle criterion and its application to the octahedral gates. The paper identifies the coordinate graph with the polyhedral skeleton, evaluates the gate distance sum and gives the algorithmic bounds.
+
+Run from the package directory with Python 3 and the pinned Lean toolchain.
+
+```sh
+python3 -B checks/verify.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The [verification report](docs/REPORT.md) describes the proof boundaries and finite checks. The [comparison configuration](lean/palomar/GeodesicSharing/comparator.json) and [statement map](lean/palomar/GeodesicSharing/formalization.yaml) identify the targets.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.

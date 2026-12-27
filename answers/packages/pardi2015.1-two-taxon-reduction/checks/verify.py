@@ -84,6 +84,51 @@ def trim_tree(tree, taxa, *, root=False):
     return 0, ("node", tuple(sorted(children)))
 
 
+def coordinates(tree):
+    distances = {}
+    common = {}
+
+    def visit(item, depth):
+        kind, data = item
+        if kind == "leaf":
+            distances[data] = depth
+            common[data, data] = depth
+            return {data}
+        left = set()
+        for length, branch in data:
+            right = visit(branch, depth + length)
+            for x in left:
+                for y in right:
+                    common[x, y] = common[y, x] = depth
+            left.update(right)
+        return left
+
+    visit(tree, 0)
+    return tuple(sorted(distances.items())), tuple(sorted(common.items()))
+
+
+def decode(code):
+    distances, common = map(dict, code)
+
+    def visit(taxa, depth, root=False):
+        if len(taxa) == 1 and not root:
+            x, = taxa
+            assert depth == distances[x]
+            return "leaf", x
+        children = []
+        rest = set(taxa)
+        while rest:
+            x = min(rest)
+            clade = {y for y in rest if common[x, y] > depth}
+            assert x in clade
+            below = min(common[x, y] for y in clade)
+            children.append((below - depth, visit(clade, below)))
+            rest.difference_update(clade)
+        return "node", tuple(sorted(children))
+
+    return visit(set(distances), 0, root=True)
+
+
 def pair_triples(network):
     result = set()
     for tree in network.displays():
@@ -106,6 +151,8 @@ def rectangular(triples):
 def check_pairs(N, display_check=False):
     pair_results = []
     full = N.displays() if display_check else set()
+    for tree in full:
+        assert decode(coordinates(tree)) == tree
     for taxa in combinations(N.taxa, 2):
         normal = N.restrict(taxa)
         reverse = N.restrict(taxa, reverse=True)
@@ -114,8 +161,18 @@ def check_pairs(N, display_check=False):
         if display_check:
             assert normal.displays() == {trim_tree(T, set(taxa), root=True)[1] for T in full}
         triples = pair_triples(normal)
-        if rectangular(triples):
-            assert len(set(p for p, _ in normal.edges)) <= 2
+        joint_maximum = tuple(map(max, zip(*triples))) in triples
+        tree = len({v for _, v in normal.edges}) == len(normal.edges)
+        assert tree == rectangular(triples) == joint_maximum
+        if tree:
+            H, P, Q = (set(values) for values in zip(*triples))
+            branch, = {u for u, v in normal.edges if v in taxa}
+            expected = {(branch, taxa[0]): P, (branch, taxa[1]): Q}
+            if branch == normal.root:
+                assert H == {0}
+            else:
+                expected[normal.root, branch] = H
+            assert normal.edges == expected
         pair_results.append(normal.nelp())
     assert N.nelp() == all(pair_results)
 
@@ -160,4 +217,4 @@ def random_cases():
 if __name__ == "__main__":
     fixtures()
     random_cases()
-    print("Checked three explicit examples and all pair restrictions of 160 exact weighted networks.")
+    print("Checked pair displays, topology, edge sets and NELP on exact weighted networks.")

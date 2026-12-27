@@ -1,4 +1,10 @@
-import LinkedParsimony.Histories
+module
+
+public import LinkedParsimony.Histories
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace LinkedParsimony
 

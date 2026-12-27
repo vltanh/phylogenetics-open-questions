@@ -1,0 +1,3 @@
+Václav Chvátal and David Sankoff formulated the finite significance problem. James C. Fu and W.Y. Wendy Lou proved the general finite law. Daniella Bar-Lev, Tuvi Etzion and Eitan Yaakobi obtained the radius-one average. The paper identifies the sources of the other results used for context.
+
+The Formal Phylogenetics project supplied the question catalogue and package conventions. The repository maintainer requested this investigation. OpenAI Codex (GPT-6) read the sources, developed the bounded-deficit transfer, derived the radius-two recurrence and leading coefficient, wrote the draft and software, and executed the listed checks on December 1, 2026. Human review and external-author endorsement have not been recorded.

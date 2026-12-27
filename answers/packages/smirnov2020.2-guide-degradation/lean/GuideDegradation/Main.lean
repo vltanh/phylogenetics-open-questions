@@ -1,3 +1,3 @@
-import GuideDegradation.Iteration
-
-/-! All target theorems are exported by the modules above. -/
+module
+public import GuideDegradation.Iteration
+public import GuideDegradation.Four

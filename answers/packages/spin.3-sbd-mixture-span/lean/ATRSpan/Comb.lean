@@ -69,7 +69,30 @@ theorem modeTensor_fork (π : κ → ℝ) (f : J → κ → ℝ) (l r : Shape)
     modeTensor π f m x =
       modeTensor π f (fun i : Shape.Leaf l => m (Sum.inl i)) (leftPattern x) *
       modeTensor π f (fun i : Shape.Leaf r => m (Sum.inr i)) (rightPattern x) := by
-  simp [modeTensor, Shape.Leaf, Fintype.prod_sum_type, leftPattern, rightPattern]
+  exact Fintype.prod_sum_type
+    (fun i : l.Leaf ⊕ r.Leaf => π (x i) * modeValue f (m i) (x i))
+
+theorem modeTensor_leaf (π : κ → ℝ) (f : J → κ → ℝ)
+    (m : Shape.Leaf .leaf → Option J) (x : Shape.Leaf .leaf → κ) :
+    modeTensor π f m x = π (x ()) * modeValue f (m ()) (x ()) := by
+  exact Fintype.prod_unique (fun i : Unit => π (x i) * modeValue f (m i) (x i))
+
+theorem modeTensor_comb_zero (π : κ → ℝ) (f : J → κ → ℝ)
+    (m : Shape.Leaf (comb 0) → Option J) (x : Shape.Leaf (comb 0) → κ) :
+    modeTensor π f m x =
+      (π (x (Sum.inl ())) * modeValue f (m (Sum.inl ())) (x (Sum.inl ()))) *
+      (π (x (Sum.inr ())) * modeValue f (m (Sum.inr ())) (x (Sum.inr ()))) := by
+  exact (modeTensor_fork π f .leaf .leaf m x).trans
+    (congrArg₂ (· * ·) (modeTensor_leaf π f _ _) (modeTensor_leaf π f _ _))
+
+theorem modeTensor_comb_succ (π : κ → ℝ) (f : J → κ → ℝ) (n : ℕ)
+    (m : Shape.Leaf (comb (n+1)) → Option J) (x : Shape.Leaf (comb (n+1)) → κ) :
+    modeTensor π f m x =
+      (π (x (Sum.inl ())) * modeValue f (m (Sum.inl ())) (x (Sum.inl ()))) *
+        modeTensor π f (fun i : (comb n).Leaf => m (Sum.inr i))
+          (fun i => x (Sum.inr i)) := by
+  exact (modeTensor_fork π f .leaf (comb n) m x).trans
+    (congrArg₂ (· * ·) (modeTensor_leaf π f _ _) rfl)
 
 /-- Exact contraction of a planted comb. Every internal node contributes its actual cubic moment. -/
 theorem comb_contraction (π : κ → ℝ) (f : J → κ → ℝ) (j : J) :
@@ -93,12 +116,12 @@ theorem comb_contraction (π : κ → ℝ) (f : J → κ → ℝ) (j : J) :
           (if b = x (Sum.inr ()) then 1 else 0)) = _
       rw [leaf_transfer, leaf_transfer]
     simp_rw [hm]
-    simp only [combCoefficient, cubicMoment, modeValue, modeTensor, comb, Shape.Leaf,
-      Fintype.prod_sum_type, Fintype.prod_unique]
+    rw [modeTensor_comb_zero]
+    simp only [combCoefficient, cubicMoment, modeValue]
     rw [Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro a _
-    ring
+    ring!
   | succ n ih =>
     intro m x
     let mt : Shape.Leaf (comb n) → Option J := fun i => m (Sum.inr i)
@@ -112,14 +135,13 @@ theorem comb_contraction (π : κ → ℝ) (f : J → κ → ℝ) (j : J) :
           (if b = x (Sum.inl ()) then 1 else 0)) *
         (∑ b, modeKernel π f (some j) a b *
           message (comb n) (fun e => modeKernel π f (combModes j n mt e)) xt b) = _
-      rw [leaf_transfer, mode_transfer, ih]
-      rfl
+      rw [leaf_transfer, mode_transfer]
+      simp only [modeValue, ih]
     simp_rw [hm]
     rw [show modeTensor π f m x =
         (π (x (Sum.inl ())) * modeValue f (m (Sum.inl ())) (x (Sum.inl ()))) *
           modeTensor π f mt xt by
-      simpa [comb, modeTensor, Shape.Leaf, leftPattern, rightPattern, mt, xt,
-        Fintype.prod_unique] using modeTensor_fork π f .leaf (comb n) m x]
+      exact modeTensor_comb_succ π f n m x]
     change _ = (cubicMoment π f (some j) (m (Sum.inl ())) (some j) *
       combCoefficient π f j n mt) * _
     unfold cubicMoment
@@ -149,22 +171,22 @@ theorem comb_law (π : κ → ℝ) (f : J → κ → ℝ) (j : J) (n : ℕ)
         (if b = x (Sum.inl ()) then 1 else 0)) *
       (∑ b, modeKernel π f (some j) a b *
         message (comb n) (fun e => modeKernel π f (combModes j n mt e)) xt b) = _
-    rw [leaf_transfer, mode_transfer, comb_contraction, hhead]
-    rfl
+    rw [leaf_transfer, mode_transfer, hhead]
+    simp only [modeValue, comb_contraction]
   simp_rw [hm]
   change _ = (squareMoment π f j * combCoefficient π f j n mt) * modeTensor π f m x
   rw [show modeTensor π f m x =
       (π (x (Sum.inl ())) * f j (x (Sum.inl ()))) * modeTensor π f mt xt by
-    simpa [comb, modeTensor, Shape.Leaf, leftPattern, rightPattern, mt, xt,
-      Fintype.prod_unique, hhead, modeValue]
-      using modeTensor_fork π f .leaf (comb n) m x]
+    have h := modeTensor_comb_succ π f n m x
+    rw [hhead] at h
+    exact h]
   unfold squareMoment
   rw [Finset.sum_mul, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro a _
   ring
 
-/-- The nonzero coefficient is explicitly a product of local moments, not a spanning assumption. -/
+/-- Nonzero local moments place a comb mode tensor in the tree span. -/
 theorem comb_modeTensor_mem (π : κ → ℝ) (f : J → κ → ℝ) (j : J)
     (hπ : ∀ a, 0 < π a) (hs : ∑ a, π a = 1)
     (hm : MeanZero π f) (ho : Orthogonal π f) (n : ℕ)
@@ -228,36 +250,65 @@ def pairModes (j : J) (n : ℕ) (i : Shape.Leaf (comb n)) : Option J :=
 
 @[simp] theorem combLastLeft_ne_right (n : ℕ) : combLastLeft n ≠ combLastRight n := by
   induction n with
-  | zero => simp [combLastLeft, combLastRight]
-  | succ n ih => simpa [combLastLeft, combLastRight] using ih
+  | zero => exact @Sum.inl_ne_inr Unit () Unit ()
+  | succ n ih => exact fun h => ih (@Sum.inr.inj Unit (comb n).Leaf _ _ h)
 
 @[simp] theorem combFirst_ne_right (n : ℕ) : combFirst n ≠ combLastRight n := by
-  cases n <;> simp [combFirst, combLastRight]
+  cases n with
+  | zero => exact @Sum.inl_ne_inr Unit () Unit ()
+  | succ n => exact @Sum.inl_ne_inr Unit () (comb n).Leaf (combLastRight n)
 
 @[simp] theorem combFirst_ne_left (n : ℕ) :
     combFirst (n+1) ≠ combLastLeft (n+1) := by
-  simp [combFirst, combLastLeft]
+  exact @Sum.inl_ne_inr Unit () (comb n).Leaf (combLastLeft n)
 
 @[simp] theorem pairModes_first (j : J) (n : ℕ) :
     pairModes j n (combFirst n) = some j := by simp [pairModes]
 
+private theorem mode_ite_congr (j : J) {P Q : Prop} {dp : Decidable P} {dq : Decidable Q}
+    (h : P ↔ Q) :
+    @ite (Option J) P dp (some j) none = @ite (Option J) Q dq (some j) none := by
+  cases dp with
+  | isTrue hp =>
+    cases dq with
+    | isTrue _ => rfl
+    | isFalse hn => exact (hn (h.mp hp)).elim
+  | isFalse hn =>
+    cases dq with
+    | isTrue hq => exact (hn (h.mpr hq)).elim
+    | isFalse _ => rfl
+
 @[simp] theorem pairModes_tail (j : J) (n : ℕ) (i : Shape.Leaf (comb n)) :
     pairModes j (n+1) (Sum.inr i) = endMode j n i := by
-  simp [pairModes, endMode, combFirst, combLastRight]
+  unfold pairModes endMode
+  apply mode_ite_congr
+  constructor
+  · rintro (he | he)
+    · exact False.elim ((@Sum.inl_ne_inr Unit () (comb n).Leaf i) he.symm)
+    · exact @Sum.inr.inj Unit (comb n).Leaf _ _ he
+  · intro h
+    subst i
+    exact Or.inr rfl
 
 /-- A planted comb with only its final leaf active has a power of the positive quadratic moment. -/
 theorem combCoefficient_endMode (π : κ → ℝ) (f : J → κ → ℝ) (j : J) (n : ℕ) :
     combCoefficient π f j n (endMode j n) = squareMoment π f j ^ (n+1) := by
   induction n with
-  | zero => simp [combCoefficient, endMode, combLastRight, cubicMoment_zero_middle]
+  | zero =>
+    have hl : endMode j 0 (combLastLeft 0) = none := if_neg (combLastLeft_ne_right 0)
+    have hr : endMode j 0 (combLastRight 0) = some j := if_pos rfl
+    change cubicMoment π f (some j) (endMode j 0 (combLastLeft 0))
+      (endMode j 0 (combLastRight 0)) = squareMoment π f j ^ 1
+    rw [hl, hr, cubicMoment_zero_middle, pow_one]
   | succ n ih =>
     have ht : (fun i : Shape.Leaf (comb n) => endMode j (n+1) (Sum.inr i)) =
-        endMode j n := by funext i; simp [endMode, combLastRight]
-    rw [combCoefficient, ht]
-    simp only [endMode, combLastRight, Sum.inl_ne_inr, if_false,
-      cubicMoment_zero_middle, ih]
-    simp only [pow_succ]
-    ring
+        endMode j n := by
+      funext i
+      unfold endMode
+      apply mode_ite_congr
+      exact ⟨fun he => @Sum.inr.inj Unit (comb n).Leaf _ _ he, fun h => by subst i; rfl⟩
+    have hf : endMode j (n+1) (Sum.inl ()) = none := if_neg (combFirst_ne_right (n+1))
+    rw [combCoefficient, ht, hf, cubicMoment_zero_middle, ih, pow_succ _ (n+1), mul_comm]
 
 theorem comb_pair_law (π : κ → ℝ) (f : J → κ → ℝ) (j : J) (n : ℕ) :
     treeLaw π (comb n) (fun e => modeKernel π f (combModes j n (pairModes j n) e)) =
@@ -275,11 +326,16 @@ theorem comb_pair_law (π : κ → ℝ) (f : J → κ → ℝ) (j : J) (n : ℕ)
         (∑ b, modeKernel π f (pairModes j 0 (Sum.inr ())) a b *
           (if b = x (Sum.inr ()) then 1 else 0)) = _
       rw [leaf_transfer, leaf_transfer]
-      simp [pairModes, combFirst, combLastRight, modeValue]
+      have hl : pairModes j 0 (Sum.inl ()) = some j := pairModes_first j 0
+      have hr : pairModes j 0 (Sum.inr ()) = some j := if_pos (Or.inr rfl)
+      rw [hl,hr]
+      rfl
     simp_rw [hm]
-    simp only [pow_one, Pi.smul_apply, smul_eq_mul, squareMoment, modeTensor,
-      comb, Shape.Leaf, Fintype.prod_sum_type, Fintype.prod_unique,
-      pairModes, combFirst, combLastRight, or_true, true_or, if_true, modeValue]
+    change _ = squareMoment π f j ^ 1 * modeTensor π f (pairModes j 0) x
+    have hl : pairModes j 0 (Sum.inl ()) = some j := pairModes_first j 0
+    have hr : pairModes j 0 (Sum.inr ()) = some j := if_pos (Or.inr rfl)
+    rw [modeTensor_comb_zero, hl, hr, pow_one]
+    simp only [squareMoment, modeValue]
     rw [Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro a _
@@ -307,7 +363,12 @@ theorem comb_pair_modeTensor_mem (π : κ → ℝ) (f : J → κ → ℝ) (j : J
 
 @[simp] theorem card_comb_leaf (n : ℕ) : Fintype.card (Shape.Leaf (comb n)) = n+2 := by
   induction n with
-  | zero => simp [comb, Shape.Leaf]
-  | succ n ih => simp [comb, Shape.Leaf, Fintype.card_sum, ih]; omega
+  | zero =>
+    change Fintype.card (Unit ⊕ Unit) = 0 + 2
+    simp
+  | succ n ih =>
+    change Fintype.card (Unit ⊕ (comb n).Leaf) = n + 1 + 2
+    rw [Fintype.card_sum, Fintype.card_unit, ih]
+    omega
 
 end ATRSpan

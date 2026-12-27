@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\symdiff}{\mathbin{\triangle}}
+\title{Fixed-parameter signed breakpoint medians with unequal and repeated content}
+\author{The-Anh Vu-Le\\AI-assisted research with OpenAI Codex}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Gramm asks to extend Algorithm BM to unequal gene sets or repeated elements. We give an exact algorithm for one signed linear median with fixed terminal markers. The score counts the symmetric difference of full adjacency sets under best pairwise within-family copy matching. Median multiplicities can be prescribed or chosen within the observed range of each family. For doubled cost budget $D$ and $R$ input occurrences from families duplicated in some input, the decision and witness algorithm takes $O^*(4^D R^R)$ time, where $O^*$ suppresses polynomial factors and $0^0=1$. The proof uses an exchange argument to retain all unanimous available adjacencies and a subset dynamic program on the remaining blocks.
+\end{abstract}
+
+\section{Problem and score}
+
+Gramm's \emph{Breakpoint Median} uses signed permutations on one content set, fixed start and end markers $s,t$, and a sum of breakpoint distances \cite[\S7.1, Definitions 7.1.1--7.1.4]{gramm}. Algorithm BM fixes supported links or defers unsupported ones, and is fixed-parameter in the sum budget \cite[Fig.~7.1 and \S7.2]{gramm}. The first question on p.~135 asks for the same type of algorithm when input contents differ or elements repeat. The request leaves the extended distance and the admissible median contents unspecified.
+
+An input word lists signed occurrences of gene families from $s$ to $t$. Distinguish occurrences within a word and equip each with two extremities. The sign gives the order of the two extremities when traversing the word. Its adjacency set $A(W)$ matches the outgoing extremity of each occurrence to the incoming extremity of the next. It includes the first and last links to the distinct $s,t$ vertices. For the empty word the sole adjacency is $\{s,t\}$. Orientation reversal of an internal segment preserves its internal adjacency edges as unordered pairs of extremities. The two ends of each occurrence also form a \emph{gene edge}. These gene edges and $A(W)$ together make a simple $s$--$t$ path.
+
+For words $U,W$, a partial copy matching identifies distinct occurrences pairwise within the same family, preserving extremity names independently of signs. Let $S(U,W)$ be the maximum number of shared adjacencies under such a matching. An adjacency incident to an unmatched occurrence is never shared. We keep the full words when checking adjacency. In particular, deleting an unmatched occurrence never creates a shared adjacency across its former position. Define the doubled distance and total cost by
+\[
+ \Delta(U,W)=|U|+|W|+2-2S(U,W),\qquad
+ F(M)=\sum_{i=1}^k\Delta(M,W_i).
+\]
+For a fixed matching this is $|A(U)\symdiff A(W)|$ after identification. A partial matching can be extended to the largest possible matching within each family, preserving its shared adjacencies. On distinct, equal contents, $\Delta/2$ is exactly Gramm's distance, including the terminal links. More generally, equip a universe of occurrence labels with enough labels in each family for the words being compared. The minimum symmetric difference over relabellings is the quotient metric of the symmetric-difference metric under the group of within-family label permutations. Indeed, representatives of a common middle word can be made identical by relabelling both its pair and the rest of that pair, and symmetric difference obeys the triangle inequality on the resulting representatives. Distance zero identifies equal signed words because each adjacency set and its gene edges determine the unique $s$--$t$ traversal. The minimum is independent of extra unused labels.
+
+For $k\geq1$, put $n_{ig}$ for the input multiplicity of family $g$ in word $i$, with lower and upper limits $\ell_g=\min_i n_{ig}$ and $u_g=\max_i n_{ig}$. The output is a word with $F(M)\leq D$ and multiplicities $m_g$ between $\ell_g$ and $u_g$, or an exact failure decision. A prescribed vector satisfying the same bounds is also allowed.
+
+\begin{theorem}\label{thm:alg}
+Let $R=\sum_{g:u_g\geq2}\sum_i n_{ig}$. The decision and witness problem above takes time $O^*(4^D R^R)$ with $0^0=1$. With prescribed multiplicities the bound is $O^*(2^D R^R)$. In the absence of repeated families the corresponding bounds are $O^*(4^D)$ and $O^*(2^D)$. These are parameterized by the doubled cost budget $D$ and the total number $R$ of input occurrences in families repeated in some input.
+\end{theorem}
+
+\begin{lemma}\label{lem:bounds}
+If $F(M)\leq D$, then $\sum_g(u_g-\ell_g)\leq D$. Hence at most $2^D$ candidate inventory vectors need be considered on an input that passes this lower-bound test.
+\end{lemma}
+
+\begin{proof}
+For each input $W_i$ and each pairwise matching, the two words together have at least $\sum_g |m_g-n_{ig}|$ unmatched occurrences. The two extremities of each unmatched occurrence are covered by unmatched adjacencies. An unmatched adjacency covers at most two of these extremities. Thus
+$\Delta(M,W_i)\geq \sum_g|m_g-n_{ig}|$.
+When $u_g>\ell_g$, two distinct inputs attain the two extremes, so the sum of absolute differences for this family is at least $u_g-\ell_g$. The same inequality holds when the extremes coincide. Finally, $1+j\leq 2^j$ for each integer $j\geq0$, so the product of the interval lengths is at most $2^D$.
+\end{proof}
+
+\section{Contraction at fixed occurrence labels}
+
+Fix a candidate inventory and label its copies of family $g$ with $1,\dots,m_g$. In each input independently assign distinct copy labels from $1,\dots,u_g$ to its occurrences of $g$. At least one input contains all $u_g$ labels in each family. Every selected median copy therefore appears in at least one labelled input. Write $B=\sum_i (|W_i|+1)+k(|M|+1)$. For an adjacency $e$ on the selected extremities and markers, let $w(e)$ count labelled inputs containing $e$. For fixed labels the doubled score is
+\[
+ B-2\sum_{e\in A(M)}w(e).
+\]
+Thus maximizing total supported adjacency weight minimizes the score. Optimizing each input's labels independently recovers the optimum pairwise matchings for any fixed labelled median. For a largest within-family matching, assign each matched input occurrence its median partner's label. If any input copies remain unmatched, the other labels suffice since the maximum number of copies on either side is $u_g$. Conversely equal labels induce an admissible partial matching. All label choices are independent across inputs, so we can optimize over labels and the median in either order.
+
+Call an available adjacency unanimous if $w(e)=k$. These edges form a matching on extremities and markers, since they are contained in every input adjacency set. Together with the selected gene edges they form a path forest. They cannot create a cycle, since every vertex on a cycle would be incident to an edge present in every input and the cycle would occur in an input. If they connect $s$ to $t$, the resulting path already includes every selected copy. A unanimous $s$--$t$ path occurs in each labelled input and leaves no position for any other copy. Every selected copy appears in some input.
+
+\begin{lemma}\label{lem:unanimous}
+Some maximum-weight median contains all unanimous available adjacencies.
+\end{lemma}
+
+\begin{proof}
+Start with the positive-weight adjacencies of a maximum-weight median, along with all selected gene edges. This forest can be completed to an $s$--$t$ path, and its adjacency weight equals the optimum. To add a missing unanimous edge $e$, note that its endpoints have no other positive-weight adjacency incident to them. Hence they are free to connect in the current forest. If the new component is a cycle, the obstructing cycle contains a nonunanimous adjacency besides $e$. A cycle made of unanimous adjacencies and gene edges would occur in every input. If the new component is an $s$--$t$ path that omits a selected copy, it also contains a nonunanimous adjacency besides $e$. Otherwise that path would be the entire path of every input, contrary to the appearance of the omitted copy in at least one input.
+
+In either obstruction, remove one such nonunanimous edge. The graph again consists of paths and has no premature $s$--$t$ component. Its weight has not decreased, since the removed edge has weight less than $k$. When there is no obstruction, simply retain $e$. To complete any such forest, orient and order its internal components between the components incident to $s$ and $t$, and link consecutive component endpoints. The full $s$--$t$ component, if present, already gives a completion. The new adjacency weights are nonnegative. Each addition keeps earlier unanimous edges, so repeating the operation yields an optimum with all of them.
+\end{proof}
+
+\section{Algorithm and remaining scope}
+
+Contract unanimous adjacencies and gene edges into path blocks. Let $c$ be the number of unanimous adjacencies. The number of remaining joins is $J=|M|+1-c$, counting the joins to terminal blocks. Every median with the given labels has at least $J$ nonunanimous adjacencies. Its cost is at least $J$, since each such adjacency is absent from some input, contributing at least one to the median side of the symmetric differences. Reject this pair of inventory and labelling if $J>D$.
+
+If $J=0$, read out the single block. Otherwise the $s$ and $t$ blocks are oriented by their terminals, with $J-1$ internal blocks individually reversible. Use a subset dynamic program storing the best remaining join weight given the subset of internal blocks still unused and the current right endpoint $x$. For no unused block, the value is the weight of the link from $x$ to the left end of the terminal block at $t$. For a nonempty subset, try each block $b$ in that subset in either orientation, add the weight joining $x$ to its left end, and recurse with the smaller subset at its right end. A stored maximizer yields the full word. The step examines both orientations and all possible next blocks, so induction on the unused subset proves optimality. Joins of weight zero are included. The number of states and transitions is $O(2^J(J+1)^2)$, and building the labelled input vote tables and contracting paths costs polynomial time in the input length.
+
+For families with $u_g\leq1$ the labellings are unique. Otherwise each occurrence has at most $u_g\leq R$ possible labels, so there are at most $R^R$ choices for labellings. Lemma~\ref{lem:bounds} bounds the number of inventories. Combining the bounds, accepting exactly the labelled optima of cost at most $D$, and erasing the copy labels from a witness proves Theorem~\ref{thm:alg}. Increasing $D$ from zero until the first feasible threshold also returns an optimal median. At least one input word is an admissible median.
+
+Sankoff and Blanchette \cite[\S 3--4]{sb} and Bryant \cite[\S 2--3]{bryant} study unequal contents using common-content projections. Kehr, Reinert and Darling \cite[\S 2--3]{kehr} admit unequal contents in an exact mixed-chromosome matching formulation that assumes distinct occurrences. Blin, Chauve and Fertin \cite[\S2]{bcf} use within-family pairwise matchings with breakpoint costs at boundaries of unmatched segments. Kováč \cite[\S2]{kovac} minimizes ordinary breakpoint distance over label assignments in a duplicated, equal-content model. The present algorithm keeps one oriented terminal-to-terminal path, counts all unmatched adjacencies, and allows independently matched repeated occurrences and unequal contents together. Its guarantee uses bounded $R$ and the stated inventory and distance conventions. Projection-based breakpoint scores and distance-parameter tractability independent of copy ambiguity are separate questions.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm, \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}, PhD thesis, Universität Tübingen, 2003, pp.~110--135. \url{https://d-nb.info/973911271/34}
+\bibitem{sb} D. Sankoff and M. Blanchette, The median problem for breakpoints in comparative genomics, \emph{COCOON}, LNCS 1276, 1997, pp.~251--263. \url{https://albuquerque.bioinformatics.uottawa.ca/Papers/RefConference/1997_Sankoff_Blanchette.pdf}
+\bibitem{bryant} D. Bryant, A lower bound for the breakpoint phylogeny problem, \emph{J. Discrete Algorithms} 2(2), 2004, pp.~229--255. \href{https://doi.org/10.1016/S1570-8667(03)00077-7}{doi:10.1016/S1570-8667(03)00077-7}.
+\bibitem{kehr} B. Kehr, K. Reinert and A. E. Darling, Hidden breakpoints in genome alignments, \emph{WABI}, LNCS 7534, 2012, pp.~391--403. \href{https://doi.org/10.1007/978-3-642-33122-0_31}{doi:10.1007/978-3-642-33122-0\_31}.
+\bibitem{bcf} G. Blin, C. Chauve and G. Fertin, The breakpoint distance for signed sequences, \emph{CompBioNets}, Texts in Algorithms 3, 2004, pp.~3--16. \url{https://www.cecm.sfu.ca/~cchauve/Publications/CompBioNets04.ps}
+\bibitem{kovac} J. Kováč, On the complexity of rearrangement problems under the breakpoint distance, \emph{J. Comput. Biol.} 21(1), 2014, pp.~1--15. \href{https://doi.org/10.1089/cmb.2013.0004}{doi:10.1089/cmb.2013.0004}.
+\end{thebibliography}
+
+\paragraph{Attribution.}
+Jens Gramm formulated the question. The-Anh Vu-Le directed the research and OpenAI Codex developed the extension and drafted the argument and code with AI assistance.
+
+\end{document}

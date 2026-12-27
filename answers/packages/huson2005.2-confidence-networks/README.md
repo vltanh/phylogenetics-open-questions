@@ -1,0 +1,11 @@
+# Exact simultaneous split-weight intervals from Gaussian contrasts
+
+**Partial answer** to `huson2005.2`. This draft gives finite-sample confidence networks with exact simultaneous coverage under independent Gaussian replicate scores and known relative replicate precisions. The covariance between splits may be arbitrary, unknown and singular. Marginal coverage is exactly balanced when fixed coordinate scales are proportional to their true standard deviations. The algorithm calibrates a single set of weighted contrasts from the observed rows, with no bootstrap resampling. [Original confidence network and calibration problem](https://doi.org/10.1093/molbev/msj030)
+
+For a fixed circular family, a four-distance inverse gives one score per split, including splits of true weight zero. A tree is covered exactly when the interval box covers all its weights, provided its positive splits are in that circular family. The draft also proves an unconditional coverage bound for projection onto a set selected from the same data, and exact conditional coverage when an independent pilot chooses the target family before calibration. Dependent or discrete sequence rows and reselecting the network order on the inference data remain outside the exact Gaussian result.
+
+- [Draft paper](docs/paper.pdf), [TeX](docs/paper.tex), [checks and scope](docs/REPORT.md), and [credits](docs/CREDITS.md)
+- [Python implementation](code/intervals.py) and [executable checks](code/check.py)
+- [Lean definitions](lean/ConfidenceNetworks/Defs.lean), [Lean targets](lean/ConfidenceNetworks/Results.lean), and [standalone pinned Palomar source](palomar-source.zip) with [checksum](palomar-source.zip.sha256)
+
+Run `python -B code/check.py` from this directory. For scores supplied as one vector per replicate, call `confidence_intervals(rows, scales, precisions=..., alpha=...)`. With equally ordered symmetric distance matrices, call `confidence_network(distances, scales, precisions=..., alpha=...)`. Its output maps the lexicographically ordered gap pairs to interval endpoints and also returns the rank and its critical value. A pair whose lower endpoint exceeds its upper endpoint makes the confidence region empty. Seven draft Lean proofs are unfinished. Lean compilation, Comparator and NanoDa are deferred.

@@ -6,8 +6,8 @@ open scoped BigOperators Classical
 
 namespace CriticalHeight
 
-theorem mean_map {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (f : Ω → Σ) (g : Σ → ℝ) :
+theorem mean_map {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (f : Ω → Ξ) (g : Ξ → ℝ) :
     mean (Law.map p f) g = mean p (fun x => g (f x)) := by
   classical
   unfold mean Law.map Law.weight
@@ -17,14 +17,14 @@ theorem mean_map {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
   intro x _
   simp [ite_mul]
 
-theorem mean_joint {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Ω → Law Σ) (f : Ω × Σ → ℝ) :
+theorem mean_joint {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Ω → Law Ξ) (f : Ω × Ξ → ℝ) :
     mean (Law.joint p q) f = mean p (fun x => mean (q x) (fun y => f (x, y))) := by
   simp only [mean, Law.joint, Law.weight, Fintype.sum_prod_type]
   simp_rw [Finset.mul_sum, mul_assoc]
 
-theorem mean_prod {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (f : Ω → ℝ) (g : Σ → ℝ) :
+theorem mean_prod {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (f : Ω → ℝ) (g : Ξ → ℝ) :
     mean (Law.prod p q) (fun z => f z.1 * g z.2) = mean p f * mean q g := by
   rw [Law.prod, mean_joint]
   have hi : ∀ x, mean q (fun y => f x * g y) = f x * mean q g := by
@@ -33,13 +33,13 @@ theorem mean_prod {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
   simp_rw [hi]
   exact mean_mul_const p f (mean q g)
 
-theorem mean_prod_left {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (f : Ω → ℝ) :
+theorem mean_prod_left {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (f : Ω → ℝ) :
     mean (Law.prod p q) (fun z => f z.1) = mean p f := by
   simpa [mean_const] using mean_prod p q f (fun _ => 1)
 
-theorem mean_prod_right {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) (g : Σ → ℝ) :
+theorem mean_prod_right {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (q : Law Ξ) (g : Ξ → ℝ) :
     mean (Law.prod p q) (fun z => g z.2) = mean q g := by
   simpa [mean_const] using mean_prod p q (fun _ => 1) g
 
@@ -80,13 +80,15 @@ theorem tensor_centered_cross_zero {I : Type*} [Fintype I]
   classical
   let a : ∀ k, Ω k → ℝ := fun k x => if k = i then f k x - m k else 1
   let b : ∀ k, Ω k → ℝ := fun k x => if k = j then f k x - m k else 1
+  let g : ∀ k, Ω k → ℝ := fun k x => a k x * b k x
   have he : (fun z : ∀ k, Ω k => (f i (z i) - m i) * (f j (z j) - m j)) =
-      (fun z => ∏ k, a k (z k) * b k (z k)) := by
+      (fun z => ∏ k, g k (z k)) := by
     funext z
-    simp [a, b, Finset.prod_mul_distrib]
-  rw [he, mean_tensor_product]
+    simp only [g, Finset.prod_mul_distrib]
+    simp [a, b]
+  rw [he, mean_tensor_product p g]
   apply Finset.prod_eq_zero (Finset.mem_univ i)
-  simp only [a, b, if_pos rfl, if_neg hij, mul_one]
+  simp only [g, a, b, if_pos rfl, if_neg hij, ite_true, mul_one]
   rw [mean_sub, mean_const, hm, sub_self]
 
 theorem mean_stationary_kernel {α : Type*} [Fintype α]

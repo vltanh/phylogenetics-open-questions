@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A uniform parsimony margin against tree bisection and reconnection}
+\author{OpenAI Codex (draft)\\Research direction by The-Anh Vu-Le}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let binary characters evolve on an unrooted binary phylogenetic tree with
+a common edge-flip probability $0<p\leq 1/100$. The generating tree beats
+every distinct tree reachable by one tree bisection and reconnection in
+expected parsimony score, by at least $2p/5$ per site. Over $m$ independent
+sites the probability that any of these competitors ties or beats the
+generating tree is at most $16n^3 e^{-mp/100}$, where $n$ is the number of
+taxa. This gives a size-independent local guarantee for the caterpillars
+in Warnow's question.
+\end{abstract}
+
+\section{Model and scope}
+Write $T$ for an unrooted binary tree with $n\ge4$ distinctly labelled
+leaves. For each site, choose a fair bit at a vertex, then transmit bits
+independently on the edges, flipping with probability $p$ on each edge.
+The resulting leaf character is $\chi$. The symmetric transition kernel
+makes this law independent of the root vertex. For a candidate $U$, let
+$\ell_U(\chi)$ be the minimum number of disagreeing edges over all
+extensions of $\chi$ to its vertices. The score of an alignment is the sum
+of the scores of its sites.
+
+In tree bisection and reconnection (TBR), delete an edge of $T$, suppress the
+two resulting degree-two vertices whenever present, subdivide a chosen
+edge in each remaining component, and connect the two subdivision points.
+For a component that consists of one leaf, use that leaf as the endpoint.
+The two original attachment positions are available for reconnection.
+The neighborhood consists of the distinct topologies obtained with one
+TBR, including the subtree prune and regraft and nearest-neighbor
+interchange neighborhoods.
+
+\begin{theorem}\label{thm:margin}
+Let $0<p\le 1/100$. For any TBR neighbor $U$ of $T$,
+\[
+ \mathbb E[\ell_U(\chi)-\ell_T(\chi)]\ \ge\ 2p/5.
+\]
+If $\chi_1,\ldots,\chi_m$ are independent sites of this law, then
+\[
+ \Pr\!\left(\exists\text{ TBR neighbor }U:
+ \sum_{j=1}^m\ell_U(\chi_j)\le\sum_{j=1}^m\ell_T(\chi_j)\right)
+ \ \le\ 16n^3 e^{-mp/100}.
+\]
+\end{theorem}
+
+Warnow~\cite[Section 5.3, item 3, manuscript p.~30]{warnow} asks about global
+statistical consistency on equal-edge Cavender--Farris caterpillars.
+We take the common small probability to be fixed independently of the
+number of taxa, as in the broader conjecture of Steel
+\cite[PC2, pp.~3--4]{pc}. Theorem~\ref{thm:margin} compares against all
+one-move rivals, including non-caterpillars. A distant rival can still
+score below a strict local optimum. Global consistency, and convergence
+of a search from an arbitrary starting tree, remain open here.
+
+\section{Fitch sets and attachment costs}
+For a rooted binary component, the Fitch set at a leaf is its observed
+singleton. At a fork, intersect the two child sets if they intersect,
+and take their union otherwise. The score is the number of unions
+\cite[pp.~407--409]{fitch}. To see the relevant cost property explicitly,
+suppose the optimal scores of the children are $c_1,c_2$, with Fitch sets
+$F_1,F_2$. If the parent is prescribed state $s$, the contribution via
+child $i$ is $c_i+\mathbf 1_{s\notin F_i}$. Indeed, the minimum can always
+be realized for an extra flip cost of at most one, and with zero extra cost
+precisely for $s\in F_i$. Minimizing the sum over $s$ gives the stated
+recursion and shows that the set consists of the optimal root states.
+
+Fix the edge cut in a TBR move. For each choice of attachment point on a
+component, root that component at the attachment point. The optimum free
+score of the component is invariant under that choice: subdividing an
+edge preserves its minimum score since the two-edge path realizes the
+least cost of the original edge. The score after reconnecting the two
+components is the sum of their free scores plus the indicator that the
+two root sets are opposite singletons. Thus if $I$ and $J$ are these
+indicators for the original and rival attachments, respectively, then
+\begin{equation}\label{eq:cancel}
+  \ell_U(\chi)-\ell_T(\chi)=J-I
+\end{equation}
+site by site.
+
+\begin{lemma}\label{lem:fitch}
+In any rooted binary component of the generating tree, conditional on its
+true root bit, the Fitch set is ambiguous with probability at most $3p$
+and is the wrong singleton with probability at most $8p^2$. In particular,
+it is the correct singleton with probability at least $a=1-4p$.
+\end{lemma}
+\begin{proof}
+A leaf is correct with certainty. For each incoming child message, the
+ambiguity bound is unchanged by the flip on its child edge, and its
+probability of being wrong relative to the parent is at most
+$p+8p^2\le 1.08p$. The two messages are independent given the parent bit.
+An ambiguous output requires two ambiguous messages or opposite
+singletons. Its probability is at most $9p^2+2(1.08)p\le 3p$.
+A wrong output requires two wrong messages or one wrong and one
+ambiguous message. Its probability is at most
+$((1.08)^2+2(1.08)(3))p^2\le 8p^2$.
+The correct bound follows from $3p+8p^2\le4p$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:margin}}
+Let $x_1,x_2$ be the original endpoints of the cut edge. Conditional on
+their bits, the two original Fitch sets satisfy Lemma~\ref{lem:fitch}.
+If the bits agree, opposite singleton sets require at least one wrong
+singleton. Therefore
+\begin{equation}\label{eq:true}
+ \mathbb E I\le p+16p^2\le 29p/25.
+\end{equation}
+
+On a component whose attachment is unchanged, put $y_i=x_i$.
+If the attachment moves to an edge $f_i$, the edge is an original edge
+of $T$ since the newly created edge from suppressing $x_i$ is the old
+attachment. Put $y_i$ at the end of $f_i$ closer to $x_i$, and $z_i$ at
+the farther end. The vertex $y_i$ has an off-path branch other than the
+branch toward $x_i$ and the edge $f_i$. It is an internal vertex distinct
+from $x_i$. Conditional on the states along the path from $y_1$ to $y_2$,
+consider the three events for this component:
+\begin{enumerate}
+\item $f_i$ does not flip;
+\item the Fitch set from the off-path branch is the singleton
+of the bit of $y_i$ (it suffices that its first edge does not flip and the
+rooted subtree beyond that edge produces the correct singleton);
+\item the rooted subtree beyond $f_i$ produces the singleton of the bit
+of $z_i$.
+\end{enumerate}
+The probability of their intersection is at least $(1-p)^2 a^2$ by
+independent transitions in the off-path branches and
+Lemma~\ref{lem:fitch}. When these events hold, the Fitch set at $y_i$
+in the component rooted on $f_i$ contains the bit of $y_i$. This holds
+regardless of the message from the direction of $x_i$: combining an
+arbitrary nonempty set with the correct singleton gives a set containing
+that singleton. The correct singleton from $z_i$ then makes the Fitch
+set at the new root exactly the singleton of the bit of $y_i$.
+On an unchanged component the conditional probability that the Fitch
+set at $x_i$ is its correct singleton is at least $a$.
+
+The sufficient events on the two sides are conditionally independent
+given the whole path, because their randomness is on disjoint off-path
+edges. Since at least one attachment moves, this path runs across at
+least two true edges. Opposite endpoint bits have probability
+$(1-(1-2p)^d)/2\ge 2p(1-p)$, where $d\ge2$ is the path length.
+Using $(1-p)^2a^2\le a$ for either component yields
+\begin{equation}\label{eq:rival}
+ \mathbb E J\ge 2p(1-p)^5(1-4p)^4\ge 8p/5.
+\end{equation}
+The last inequality follows by evaluating the two decreasing positive
+factors at $p=1/100$. Subtracting \eqref{eq:true} from \eqref{eq:rival}
+proves the population bound via \eqref{eq:cancel}.
+
+For the empirical bound use the threshold $h=27mp/20$ for each of the
+two sums of indicators. The bad event for this move is contained in
+$\{\sum I_j\ge h\}\cup\{\sum J_j\le h\}$.
+For each indicator separately the sites are independent. With $\lambda
+=\log(7/6)$, the exponential moment bound $1+t\le e^t$ gives
+\[
+ \Pr(\textstyle\sum I_j\ge h)
+ \le \exp\big(mp(\tfrac{29}{150}-\tfrac{27}{20}\lambda)\big),
+ \qquad
+ \Pr(\textstyle\sum J_j\le h)
+ \le \exp\big(mp(\tfrac{27}{20}\lambda-\tfrac{8}{35})\big).
+\]
+The alternating-series bounds $11/72\le\lambda\le 11/72+1/648$
+put each exponent at most $-mp/100$. There are fewer than $8n^3$ moves:
+there are $2n-3$ cut edges and each component has at most $2n-3$ choices
+of endpoint, including the singleton case. The union bound proves the
+second conclusion.
+
+\section{Relation to earlier results}
+Steel~\cite[Theorem 1(A), pp.~40--41]{steel} proves global consistency
+when the minimum internal flip probability is at least
+$p_{\mathrm{sum}}^2/(1-p_{\mathrm{sum}})$ with $p_{\mathrm{sum}}<1$.
+Here $p_{\mathrm{sum}}=(2n-3)p$, so that condition cannot certify
+arbitrarily large trees for one fixed $p$. Steel's doctoral thesis
+\cite[Corollary 7.29 and Conjecture 7.40]{thesis} gives equal-edge
+inconsistency examples with balanced subtrees, where the sufficient
+probability for failure is bounded away from zero. These examples do
+not settle the caterpillar question for small $p$.
+
+Kim~\cite[pp.~364--367]{kim} compares the three resolutions around one
+interior edge using four rooted subtrees. Fischer
+\cite[Proposition 1]{fischer} gives a Fitch-set comparison in an NNI
+neighborhood for alignments comprising all binary characters of a
+specified parsimony score on the generating tree. That alignment differs
+from the random Cavender--Farris data here. Robinson and Housworth
+\cite[Proposition 0.19 and the conclusions]{robinson} control errors
+in internal state estimates under the same equal-edge model and leave
+the global comparison open. An earlier draft in the same
+catalogue \cite{pr703} gives quantitative uniform NNI bounds for
+short edges, with a larger probability range for equal edges and
+results for bounded ratios. The attachment comparison here permits the
+two ends to move simultaneously over arbitrarily long paths, at the
+stated small common probability. \v{S}tefankovi\v{c} and Vigoda
+\cite[Theorem 1.1 and Section 2]{sv} analyze a likelihood-based SPR chain
+in a regime where sites with at least two changes have small total
+probability. The Fitch-set argument here allows the expected total
+number of flips per site to grow with $n$.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. Warnow, Some combinatorial optimization problems in
+phylogenetics, in \emph{Graph Theory and Combinatorial Biology}
+(Balatonlelle, 1996), Bolyai Soc. Math. Stud. 7, 1999, pp. 363--413.
+\href{https://tandy.cs.illinois.edu/tandy-balatonlelle.pdf}{Author's manuscript}.
+\bibitem{pc} M. Steel, \emph{Phylogenetics: Challenges and Conjectures},
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf}{author's list}, PC2.
+\bibitem{fitch} W. M. Fitch, Toward defining the course of evolution:
+minimum change for a specific tree topology, \emph{Systematic Zoology}
+20 (1971), 406--416. \href{https://doi.org/10.2307/2412116}{DOI}.
+\bibitem{steel} M. Steel, Sufficient conditions for two tree
+reconstruction techniques to succeed on sufficiently long sequences,
+\emph{SIAM J. Discrete Math.} 14 (2000), 36--48.
+\href{https://doi.org/10.1137/S0895480198343571}{DOI}.
+\bibitem{thesis} M. Steel, \emph{Distributions on Bicoloured Evolutionary
+Trees}, Massey University, 1989.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/msteel_thesis.pdf}{Thesis}.
+\bibitem{kim} J. Kim, General inconsistency conditions for maximum
+parsimony: effects of branch lengths and increasing numbers of taxa,
+\emph{Systematic Biology} 45 (1996), 363--374.
+\href{https://doi.org/10.1093/sysbio/45.3.363}{DOI}.
+\bibitem{fischer} M. Fischer, On the correctness of maximum parsimony
+for data with few substitutions in the NNI neighborhood of phylogenetic
+trees, \emph{Ann. Comb.} 29 (2025), 615--635.
+\href{https://doi.org/10.1007/s00026-024-00725-y}{DOI}.
+\bibitem{robinson} F. Robinson and E. A. Housworth, Statistical
+consistency of the method of maximum parsimony, Indiana University REU
+proceedings, 2011, pp. 127--136. \href{https://math.indiana.edu/documents/reu/reubook2011.pdf#page=128}{Report}.
+\bibitem{pr703} Formal Phylogenetics, \emph{Short-edge parsimony beats
+every NNI with logarithmic sequence length}, draft,
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/703}{PR \#703}.
+\bibitem{sv} D. \v{S}tefankovi\v{c} and E. Vigoda, Fast convergence of
+Markov chain Monte Carlo algorithms for phylogenetic reconstruction with
+homogeneous data on closely related species, \emph{SIAM J. Discrete Math.}
+25 (2011), 1194--1211. \href{https://doi.org/10.1137/100790550}{DOI}.
+\end{thebibliography}
+\end{document}

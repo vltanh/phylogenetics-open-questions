@@ -159,9 +159,9 @@ def cherryCharacter {ι : Type*} [DecidableEq ι]
   decide (x.1 = i) && (if s then decide (2 ≤ x.2.val) else decide (x.2.val < 2))
 
 def canonicalSignal {ι β : Type*} [DecidableEq ι]
-    (macro : β → ι → Bool) : ((ι × Bool) ⊕ β) → (ι × Fin 4) → Bool
+    (macroPattern : β → ι → Bool) : ((ι × Bool) ⊕ β) → (ι × Fin 4) → Bool
   | .inl (i, s), x => cherryCharacter i s x
-  | .inr j, x => macro j x.1
+  | .inr j, x => macroPattern j x.1
 
 noncomputable def mpProbability {ι κ : Type*} [Fintype ι] [Fintype κ]
     (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) : ℝ := by

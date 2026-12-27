@@ -1,3 +1,5 @@
 # Weighted network displays and pair restriction
 
-The standalone package includes the manuscript in docs/ and the exact Python checks in checks/verify.py. The Lean project and Mathlib are pinned by lean-toolchain, lakefile.toml and lake-manifest.json. The seven draft challenge and solution proofs remain unfinished. Lean compilation and Comparator were deferred.
+Run `lake build` and `lake env lean scripts/Audit.lean` from the project directory. The [library](NelpPairs/Results.lean) proves the results in the display coordinate model. The [Solution](palomar/NelpPairs/Solution.lean) exports the corresponding proof terms. Only the [Challenge](palomar/NelpPairs/Challenge.lean) uses placeholders for independent comparison.
+
+The archive includes the paper, source notes and exact checks. In the catalogue checkout they are in the parent directory.

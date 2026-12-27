@@ -1,5 +1,7 @@
-import GuideDegradation.Caterpillar
+module
+public import GuideDegradation.Caterpillar
 
+@[expose] public section
 namespace GuideDegradation
 open Finset
 
@@ -24,7 +26,7 @@ theorem centroid_step_singleton (hE : GoodEdges U a E) (hF : GoodEdges V b F)
     stepOutputs k (candidates U V E F) G T = {G} := by
   classical
   have hc : ∀ s, Centroid k T s ↔ s = none := candidate_centroid hE hF hUk hVk hT
-  rw [stepOutputs, if_pos hc]
+  rw [stepOutputs, ite_eq_left hc]
   ext R
   have hopt := feasible_guide_unique hG (candidates_uniform_card hE hF)
     (T := R)
