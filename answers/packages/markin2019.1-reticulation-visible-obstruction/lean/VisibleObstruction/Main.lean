@@ -62,7 +62,7 @@ theorem exact_optimum (we wr : ℕ) :
     rcases hz with ⟨n,k,N,_,s,rfl⟩
     exact universal_weighted_lower N s we wr
 
-/-- Three distinct exact inputs force two reticulations; this is not an assumed graph property. -/
+/-- Three distinct exact inputs require at least two reticulations. -/
 theorem at_least_two_reticulations {n k : ℕ} (N : Network n k 5)
     (hdisplay : ∀ i : Fin 3, ∃ s : Switch k, display N s = inputTrees i) : 2 ≤ k := by
   classical
@@ -95,7 +95,7 @@ theorem witness_is_orchard :
   rw [h]
   exact orchard_witness
 
-/-- Necessity uses the literal middle-tree competitor; no objective normalization is changed. -/
+/-- The middle input gives the competing score. -/
 theorem witness_optimal_iff (we wr : ℕ) :
     (∀ n k : ℕ, ∀ N : Network n k 5, ∀ s : Fin 3 → Switch k,
       score witness inputTrees chosenSwitches we wr ≤ score N inputTrees s we wr) ↔
@@ -177,7 +177,7 @@ theorem exact_network_optimum (we wr : ℕ) :
     rcases hz with ⟨n,k,N,_,rfl⟩
     exact networkCost_lower N we wr
 
-/-- The complete optimality threshold, now for the original minimized objective. -/
+/-- The optimality threshold for the minimum over switchings. -/
 theorem source_optimal_iff (we wr : ℕ) :
     (∀ n k : ℕ, ∀ N : Network n k 5, Valid N →
       networkCost witness inputTrees we wr ≤ networkCost N inputTrees we wr) ↔
