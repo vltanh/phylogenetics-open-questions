@@ -1,9 +1,14 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib.Tactic
+public import Mathlib.Analysis.Real.Sqrt
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace DistanceMoments
+
+noncomputable section
 
 abbrev Metric (X : Type) := X × X → ℝ
 abbrev Switch (H : Type) := H → Bool
@@ -141,4 +146,5 @@ noncomputable def Cactus.Transfer [Fintype H] [DecidableEq E] (N : Cactus X V E 
   ∑ h, ((if N.bridge h = e then s h else 0) -
     (if N.incoming h false = e ∨ N.incoming h true = e then s h else 0))
 
+end
 end DistanceMoments

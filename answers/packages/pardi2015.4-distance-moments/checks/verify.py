@@ -1,7 +1,15 @@
-"""Exact displayed metric, quartet decoder, and length-fiber regression."""
+"""Exact display enumeration, independent inversion and finite data comparisons."""
+from collections import defaultdict
+from decimal import Decimal, localcontext
+from pathlib import Path
+from random import Random
+import sys
 from fractions import Fraction as F
 from itertools import combinations, product
 from math import isqrt, prod
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from distance_moments import compare, displays, reconstruct, reports, scan
 
 
 def average(law, f):
@@ -127,6 +135,116 @@ def rank(rows):
     return len(pivots)
 
 
+def round_trip(labels, edges, switches):
+    law = displays(labels, edges, switches)
+    recovered_edges, recovered_switches = reconstruct(labels, law)
+    assert len(recovered_edges) == len(edges)
+    assert len(recovered_switches) == len(switches)
+    assert displays(labels, recovered_edges, recovered_switches) == law
+    return law
+
+
+def random_cactus(sizes, seed, joint_hybrids=False):
+    rng = Random(seed)
+    edges, switches, labels = [], [], []
+
+    def edge(a, b):
+        edges.append((a, b, F(rng.randint(1, 6), rng.randint(1, 4))))
+
+    free = []
+    for i, size in enumerate(sizes):
+        node = [(i, j) for j in range(size)]
+        p = rng.choice((F(1, 2), F(1, 4), F(3, 4), F(1, 3), F(6, 7)))
+        switches.append((len(edges), len(edges) + 1, p))
+        edge(node[0], node[1])
+        edge(node[0], node[-1])
+        for a, b in zip(node[1:-1], node[2:]):
+            edge(a, b)
+        if free:
+            if joint_hybrids:
+                edge(free.pop(0), node.pop(0))
+            else:
+                edge(free.pop(rng.randrange(len(free))), node.pop(rng.randrange(size)))
+        free.extend(node)
+    for i, a in enumerate(free):
+        if i % 4 == 0:
+            vertex = ("fork", i)
+            edge(a, vertex)
+            for _ in range(2):
+                label = len(labels)
+                labels.append(label)
+                edge(vertex, label)
+        else:
+            label = len(labels)
+            labels.append(label)
+            edge(a, label)
+    rng.shuffle(labels)
+    return labels, edges, switches
+
+
+def test_topology():
+    round_trip((0, 1), [(0, 1, 5)], [])
+    round_trip((0, 1, 2), [(0, 3, 5), (1, 3, 2), (2, 3, 7)], [])
+    round_trip((0, 1, 2, 3), [(0, 4, 1), (1, 4, 1), (4, 5, 2), (2, 5, 1), (3, 5, 1)], [])
+    for seed in range(4):
+        for sizes in ((4,), (5,), (7,), (4, 4), (5, 4), (4, 5, 4)):
+            round_trip(*random_cactus(sizes, seed))
+    round_trip(*random_cactus((5, 5), 91, joint_hybrids=True))
+
+    # The middle nonhybrid port has zero response for these balanced lengths.
+    edges = [(0, 1, 1), (0, 3, 1), (1, 2, 1), (2, 3, 1)] + [(i, i + 4, 1) for i in range(4)]
+    labels = range(4, 8)
+    original = round_trip(labels, edges, [(0, 1, F(1, 2))])
+    rotated = round_trip(labels, edges, [(0, 2, F(1, 2))])
+    assert rotated != original
+    assert displays(labels, edges, [(1, 0, F(1, 2))]) == original
+
+
+def decimal(f):
+    return Decimal(f.numerator) / Decimal(f.denominator)
+
+
+def test_fit(truth, moved, slid):
+    candidates = [truth, moved, slid]
+    weights = (F(2), F(3), F(5))
+    eta = F(1, 8)
+    alphabet = set().union(*candidates)
+    base = {x: F(1, len(alphabet)) for x in alphabet}
+    P, _, Q = [reports(m, base, eta) for m in candidates]
+    assert sum(P.values()) == sum(Q.values()) == 1
+    assert min(P.values()) > 0 and min(Q.values()) > 0 and P != Q
+    assert compare(candidates, [], weights)[1] == (F(1, 5), F(3, 10), F(1, 2))
+    losses = {}
+    for x in alphabet:
+        values, prob = compare(candidates, [x], weights, eta)
+        assert prob[0] / prob[1] == weights[0] / weights[1]
+        assert values[0] == values[1]
+        for i, model in [(0, P), (2, Q)]:
+            assert values[i] == sum((m - (y == x)) ** 2 for y, m in model.items())
+        losses[x] = values[2] - values[0]
+    delta = sum(P[x] * losses[x] for x in alphabet)
+    assert delta == sum((P[x] - Q[x]) ** 2 for x in alphabet) > 0
+    var = sum(P[x] * (losses[x] - delta)**2 for x in alphabet)
+    with localcontext() as ctx:
+        ctx.prec = 60
+        affinity = sum(decimal(P[x] * Q[x]).sqrt() for x in alphabet)
+        assert 0 < affinity < 1
+        for n in range(1, 4):
+            mass = wrong = error = F(0)
+            for data in product(alphabet, repeat=n):
+                prob = prod(P[x] for x in data)
+                scores, post = compare(candidates, data, weights, eta)
+                assert sum(post) == 1
+                assert post[0] / post[1] == weights[0] / weights[1]
+                assert scores[2] - scores[0] == sum(losses[x] for x in data)
+                mass += prob
+                wrong += prob * post[2]
+                error += prob * (scores[2] <= scores[0])
+            assert mass == 1
+            assert decimal(wrong) < decimal(weights[2] / weights[0]).sqrt() * affinity ** n
+            assert error <= var / (n * delta**2)
+
+
 if __name__ == "__main__":
     lengths = [length for _, _, length in EDGES]
     truth = law(lengths)
@@ -170,4 +288,20 @@ if __name__ == "__main__":
     slid[1] -= F(1, 2)
     assert decode(law(slid), LABELS)[0] == mean
     assert law(slid) != truth
-    print("Verified both switch laws, fourth-moment error correction, and the length fiber.")
+    switches = [(0, 1, PROBS[0]), (4, 5, PROBS[1])]
+    base = round_trip(LABELS, EDGES, switches)
+    assert base == rebuilt
+    oriented = scan(LABELS, base)
+    assert oriented == (mean, recovered)
+    for atoms in [[(-1, F(1, 6)), (0, F(2, 3)), (1, F(1, 6))], [(-1, F(2, 3)), (2, F(1, 3))]]:
+        err = {tuple(n * a for n in noise): p for a, p in atoms}
+        observed = defaultdict(F)
+        for x, p in base.items():
+            for y, q in err.items():
+                observed[tuple(i + j for i, j in zip(x, y))] += p * q
+        assert scan(LABELS, observed, err) == oriented
+        assert displays(LABELS, *reconstruct(LABELS, observed, err)) == base
+
+    test_fit(base, {d: w for w, d in law(transferred)}, {d: w for w, d in law(slid)})
+    test_topology()
+    print("Reconstruction, error correction, length fibers and finite fit checks passed.")
