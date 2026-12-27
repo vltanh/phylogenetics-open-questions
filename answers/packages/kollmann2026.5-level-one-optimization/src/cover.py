@@ -10,8 +10,10 @@ from level_one import Gall, decompose, labels
 class Plan:
     kind: str
     children: tuple
-    weight: int
+    weight: int | None
     label: str | None = None
+    packed: bool = True
+    paired: bool = False
 
     @property
     def counts(self):
@@ -19,7 +21,16 @@ class Plan:
 
     @property
     def ordinary(self):
+        if self.paired:
+            (x, y, m), (u, v, n) = (q.counts for q in self.children)
+            a, b = x * y, u * v
+            return (a * b + a + b) * m * n
         return prod(self.counts)
+
+    @property
+    def simple_thick(self):
+        return (self.kind == "diamond" and min(self.counts) > 1
+                and all(q.packed for q in self.children))
 
 
 def block(node):
@@ -40,7 +51,7 @@ def block(node):
 
 
 def plan(node, *, at_root=True):
-    """Plan the orchard cover; raises ValueError outside the proved recurrence."""
+    """Plan a minimum cover on the nested and paired domains."""
     kind, parts = block(node)
     if kind == "leaf":
         return Plan(kind, (), 1, node)
@@ -48,6 +59,15 @@ def plan(node, *, at_root=True):
         raise ValueError("orchard recurrence requires short galls")
     children = tuple(plan(child, at_root=False) for child in parts)
     weights = tuple(child.weight for child in children)
+    packed = all(child.packed for child in children)
+    if sum(not child.packed for child in children) > 1:
+        if at_root and kind in ("fork", "triangle") and all(q.simple_thick for q in children):
+            (x, y, m), (u, v, n) = (q.counts for q in children)
+            a, b = x * y, u * v
+            size = (a * b + a + b) * m * n
+            survival = size if kind == "fork" else size + weights[1]
+            return Plan(kind, children, survival, packed=False, paired=True)
+        raise ValueError("incomparable thick diamonds outside the paired case")
     if kind == "fork":
         x, y = weights
         survival = max(x * y, x + y)
@@ -60,9 +80,13 @@ def plan(node, *, at_root=True):
     else:
         x, y, z = weights
         survival = max(x * y * z, x + y) + z
-        if x * y * z > x + y and not at_root:
-            raise ValueError("interior diamond exceeds the survival bound")
-    return Plan(kind, children, survival)
+        if min(weights) > 1:
+            packed = False
+            if not children[2].packed:
+                if not at_root:
+                    raise ValueError("thick diamond below the hybrid of a thick diamond")
+                survival = None
+    return Plan(kind, children, survival, packed=packed)
 
 
 def _bad_gall(node, at_root=True):
@@ -134,7 +158,7 @@ def survival_row(p, index):
                 return chosen, "b"
             if y == 1:
                 return chosen, "a"
-            return chosen, "a" if (i + j) % 2 == 0 else "b"
+            return chosen, "a" if (i == 0) == (j == 0) else "b"
         if p.kind == "triangle":
             return chosen, "a"
         x, y, z = counts
@@ -143,7 +167,7 @@ def survival_row(p, index):
             return chosen, "b"
         if y == 1:
             return chosen, "b" if z > 1 and i == mixed_choice(k) else "a"
-        return chosen, "a" if (i + j) % 2 == 0 else "b"
+        return chosen, "a" if (i == 0) == (j == 0) else "b"
 
     extra = index - ordinary
     if p.kind == "fork":
@@ -163,19 +187,19 @@ def diamond_row(index, counts):
     if index < size:
         i, j, k = coordinates(index, counts)
         if x == y == 1 and z > 1:
-            return (i, j, k), "a" if k % 2 == 0 else "b"
+            return (i, j, k), "a" if k == 0 else "b"
         if x == 1:
             choose_a = z > 1 and j == mixed_choice(k)
             return (i, j, k), "a" if choose_a else "b"
         if y == 1:
             choose_b = z > 1 and i == mixed_choice(k)
             return (i, j, k), "b" if choose_b else "a"
-        return (i, j, k), "a" if (i + j) % 2 == 0 else "b"
+        return (i, j, k), "a" if (i == 0) == (j == 0) else "b"
     extra = index - size
     if extra >= z:
         return (0, 0, 0), "a" if x == 1 else "b"
     if x == y == 1 and z > 1:
-        return (0, 0, extra), "hb" if extra % 2 == 0 else "ha"
+        return (0, 0, extra), "hb" if extra == 0 else "ha"
     if x == 1 and z > 1:
         return (0, mixed_choice(extra), extra), "hb"
     if y == 1 and z > 1:
@@ -215,19 +239,71 @@ def local_picks(kind, reps, winner):
 def _emit(p, index, survival, picks):
     if p.kind == "leaf":
         return p.label
+    if p.paired:
+        return _paired(p, index, survival, picks)
     if survival:
         chosen, winner = survival_row(p, index)
     else:
         chosen, winner = coordinates(index, p.counts), "a"
+    return _block_row(p, chosen, winner, picks)
+
+
+def _block_row(p, chosen, winner, picks):
     reps = [_emit(q, i, True, picks) for q, i in zip(p.children, chosen, strict=True)]
     picks.extend(local_picks(p.kind, reps, winner))
     port = {"a": 0, "b": 1}.get(winner, len(reps) - 1)
     return reps[port]
 
 
+def _regular(p, cell, layer, picks, *, spare=False):
+    width = p.counts[1]
+    if spare and cell >= width * mixed_choice(layer):
+        cell += 2
+    i, j = divmod(cell, width)
+    winner = "a" if (i == 0) == (j == 0) else "b"
+    return _block_row(p, (i, j, layer), winner, picks)
+
+
+def _hybrid(p, layer, position, turn, picks):
+    return _block_row(p, (mixed_choice(layer), position, layer),
+                      "hb" if turn else "ha", picks)
+
+
+def _paired(p, index, survival, picks):
+    left, right = p.children
+    x, y, m = left.counts
+    u, v, n = right.counts
+    a, b = x * y, u * v
+    if index >= p.ordinary:
+        reps = (_emit(left, 0, True, picks), _emit(right, index - p.ordinary, True, picks))
+        winner = "h"
+    else:
+        offset, k, t = coordinates(index, (a * b + a + b, m, n))
+        first = True
+        if offset < a * b:
+            i, j = divmod(offset, b)
+            reps = (_regular(left, i, k, picks), _regular(right, j, t, picks))
+            first = (i == 0) == (j == 0)
+        elif offset < a * b + a - 2:
+            reps = (_regular(left, offset - a * b, k, picks, spare=True),
+                    _hybrid(right, t, 0, 0, picks))
+        elif offset < a * b + a + b - 4:
+            reps = (_hybrid(left, k, 0, 0, picks),
+                    _regular(right, offset - a * b - a + 2, t, picks, spare=True))
+        else:
+            i, j = divmod(offset - (a * b + a + b - 4), 2)
+            reps = (_hybrid(left, k, i, j, picks), _hybrid(right, t, j, i, picks))
+            first = bool(i)
+        winner = "a" if first or p.kind == "triangle" or not survival else "b"
+    picks.extend(local_picks(p.kind, reps, winner))
+    return reps[0 if winner == "a" else 1]
+
+
 def sequence(p, index, *, survival=False):
     """Return the effective pick pairs and final leaf for a zero-based cover row."""
     limit = p.weight if survival else p.ordinary
+    if limit is None:
+        raise ValueError("survival value outside the nested domain")
     if not 0 <= index < limit:
         raise IndexError("portfolio index out of range")
     result = []

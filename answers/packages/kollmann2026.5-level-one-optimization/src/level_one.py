@@ -1,7 +1,7 @@
-"""Recognize finite orchard covering on rooted binary level-one networks."""
+"""Decompose a labelled binary level-one network at its bridges."""
 from dataclasses import dataclass
 
-from network import Network, arcs
+from network import arcs
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,24 @@ def bridges(net):
 
 def decompose(net):
     """A leaf, a binary fork, or a gall with source-to-hybrid side lists."""
+    indegrees = {v: len(net.parents[v]) for v in net.children}
+    for v, children in net.children.items():
+        if not isinstance(v, str):
+            raise ValueError("vertex names must be strings")
+        valid = {(0, 0), (0, 2)} if v == net.root else {(1, 0), (1, 2), (2, 1)}
+        if (indegrees[v], len(children)) not in valid:
+            raise ValueError("invalid binary degrees")
+    queue = [net.root]
+    visited = 0
+    while queue:
+        v = queue.pop()
+        visited += 1
+        for w in net.children[v]:
+            indegrees[w] -= 1
+            if indegrees[w] == 0:
+                queue.append(w)
+    if visited != len(indegrees):
+        raise ValueError("expected a rooted acyclic network")
     cut = bridges(net)
     cycle_graph = {v: set() for v in net.children}
     for a,b in net.arcs:
@@ -95,6 +113,7 @@ def labels(spec):
 def to_network(spec):
     used = labels(spec)
     children = {}
+    assigned = set()
     counter = 0
 
     def fresh():
@@ -106,10 +125,15 @@ def to_network(spec):
         return label
 
     def build(node):
-        if isinstance(node,str):
+        if isinstance(node, str):
+            if node in assigned:
+                raise ValueError('leaf labels must be distinct')
+            assigned.add(node)
             return node
         r = fresh()
         if isinstance(node,Gall):
+            if not node.left and not node.right:
+                raise ValueError('parallel arcs do not form a simple gall')
             h = fresh()
             children[h] = [build(node.hybrid)]
             ends = []
