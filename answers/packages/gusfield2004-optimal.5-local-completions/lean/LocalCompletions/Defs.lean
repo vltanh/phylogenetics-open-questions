@@ -1,8 +1,12 @@
-import Mathlib
+module
 
-open scoped BigOperators
+public import Mathlib.Tactic
 
-namespace LocalCompletions
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace LocalCompletionsChallenge
 
 abbrev Partial (R C : Type*) := R → C → Option Bool
 abbrev Complete (R C : Type*) := R → C → Bool
@@ -75,4 +79,57 @@ def RowExtension (U : Partial R C) (q p : R) : Prop :=
 def siteProjection (U : Partial R C) (K : Finset C) : Partial R {i : C // i ∈ K} :=
   fun r i => U r i.1
 
-end LocalCompletions
+end LocalCompletionsChallenge
+
+
+namespace LocalCompletionsChallenge
+
+variable {R C T D : Type*}
+
+def pull (X : Complete R C) (f : T → R) (g : D → C) : Complete T D :=
+  fun t d => X (f t) (g d)
+
+abbrev Hole (U : Partial R C) := {p : R × C // U p.1 p.2 = none}
+
+def fill (U : Partial R C) (a : Hole U → Bool) : Complete R C :=
+  fun r i => if h : U r i = none then a ⟨(r,i), h⟩ else (U r i).getD false
+
+variable {V : Type*}
+
+abbrev StarRow (V : Type*) := Option (V ⊕ (V × Bool))
+
+abbrev data (x : V) : StarRow V := some (.inl x)
+abbrev arm (x : V) (b : Bool) : StarRow V := some (.inr (x,b))
+
+def monoArc (G : V → V → Prop) (c : V → Bool) (x y : V) := G x y ∧ c x = c y
+
+def TwoAcyclic (G : V → V → Prop) :=
+  ∃ c : V → Bool, ∀ x, ¬Relation.TransGen (monoArc G c) x x
+
+def Increases (G : V → V → Prop) (c : V → Bool) (r : V → ℕ) :=
+  ∀ x y, G x y → c x = c y → r x < r y
+
+def orient (X : Complete R C) (z : C → Bool) : Complete R C :=
+  fun r j => X r j ^^ z j
+
+def FreeRoot [LinearOrder C] (U : Partial R C) : Prop :=
+  ∃ X z, Completes U X ∧ SongGood (orient X z)
+
+def starMatrix [DecidableEq V] (G : V → V → Prop) [DecidableRel G] :
+    Partial (StarRow V) (WithTop V)
+  | none, _ => some false
+  | some (.inl y), i => WithTop.recTopCoe (some false)
+      (fun x => if x = y then some true else if G x y then some false else none) i
+  | some (.inr (y,b)), i => WithTop.recTopCoe (some true)
+      (fun x => if x = y then some b else none) i
+
+def realize (c : V → Bool) (r : V → ℕ) :
+    Complete (StarRow V) (WithTop V)
+  | none, _ => false
+  | some (.inl y), i => WithTop.recTopCoe false
+      (fun x => decide (c y = c x ∧ r y ≤ r x)) i
+  | some (.inr (y,b)), i => WithTop.recTopCoe true
+      (fun x => decide ((b = c y) ↔ c x = true)) i
+
+
+end LocalCompletionsChallenge

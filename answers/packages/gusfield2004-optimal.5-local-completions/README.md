@@ -1,13 +1,32 @@
-# Local completion of missing entries for root-known galled-trees
+# Exact completion of galled trees and hardness with one gall
 
-Partial draft for [gusfield2004-optimal.5](../../../questions/gusfield2004-optimal.5.json). A possible-conflict graph partitions the sites into independent completion problems. Within each part, maximal partial row types suffice. Adjacent identical partial columns can be compressed and recovered. The algorithm finds a feasible completion with the minimum number of galls, and its exponential term depends on the largest number of missing cells in one part's retained row types.
+[Question gusfield2004-optimal.5](../../../questions/gusfield2004-optimal.5.json) asks how to handle missing entries in ordered binary samples.
 
-- [Reference completion solver](local_completion.py) and [exact checks](checks/verify.py), run with `python3 checks/verify.py`
-- [Paper source](docs/paper.tex) and [PDF](docs/paper.pdf)
-- [Source and prior-work audit](RESEARCH.md)
-- [Draft Lean statements](lean/LocalCompletions/Main.lean) and [Lean notes](lean/README.md)
-- [Standalone Palomar archive](palomar-source.zip) and [SHA-256 checksum](palomar-source.zip.sha256)
+For independent missing bits in ordered haploid samples, deciding whether a galled completion exists is NP-complete, even with a given ancestor, one allowed gall and a specified crossover. The same reduction permits a free ancestor. With a fixed root the possible-conflict components separate minimum-gall optimization. After compressing dominated consecutive sites and projected rows, the search takes polynomial time times $1+\sum_B 2^{d_B}$, where $d_B$ counts the remaining missing bits in block $B$.
 
-The Python function `solve(rows, root)` takes equal-length strings containing `0`, `1` or `?`. It uses the supplied binary ancestral row, or the all-zero row if omitted. A successful result contains the minimum gall count and all completed rows in original order. The paper obtains the network from those rows by invoking the published complete-data constructor. The Python solver supplies the completed matrix and cost. Complexity for unrestricted missingness with known root and practical performance on large data remain open.
+The [paper](docs/paper.pdf) gives the reduction and a minimum-gall completion algorithm. The [proof map](docs/FORMALIZATION.md) explains the matrix formulation. See the [source check](RESEARCH.md), [manuscript](docs/paper.tex), [Lean package](lean/README.md), [solver](local_completion.py) and [reproduction checks](checks/verify.py).
 
-Dan Gusfield, Satish Eddhu and Charles Langley posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed the reductions, implementation, checks, draft Lean and Palomar files.
+## Use
+
+`solve(rows, root)` accepts equal-width strings over `01?` and a known binary root. It defaults to an all-zero ancestor. It returns the optimum and the completed rows in sample order, or `None` if no completion works. Apply the complete-data constructor to those rows to obtain a network. The hardness proof permits an unknown ancestor as well.
+
+```python
+from local_completion import solve
+
+assert solve(["01", "10", "11", "?1"])[0] == 1
+assert solve(["000", "010", "101", "111"]) is None
+```
+
+## Reproduce
+
+Run these commands from the package with Python 3.10 or later, the pinned toolchain and the external Comparator kernels.
+
+```sh
+python3 -B checks/verify.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
+python3 -B checks/build_archive.py --check
+sha256sum -c palomar-source.zip.sha256
+```
+
+The [source archive](palomar-source.zip) contains the code, paper and checks. The [manifest](MANIFEST.sha256) covers the distributed package. Verification of the extracted payload uses the build, Comparator and matrix checks above.

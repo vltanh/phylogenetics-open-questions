@@ -1,8 +1,8 @@
 version: v0.4
 project:
-  name: Local completion of missing entries for root-known galled-trees
-  description: Exact root-known galled completion by possible conflict components
-    and typed reductions.
+  name: Exact completion of galled trees and hardness with one gall
+  description: Galled completion under independent missing bits. The matrix criterion supports the directed acyclic
+    coloring reduction, normalized graph projection, additive minimum cost and finite block search.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -13,71 +13,132 @@ classification:
   - cs.DS
   - q-bio.PE
 sources:
-- title: Local completion of missing entries for root-known galled-trees
+- title: Exact completion of galled trees and hardness with one gall
   authors:
   - The-Anh Vu-Le
   type: original-proof
   relationship: other
-  location: docs/paper.tex in the standalone source archive
-- title: Optimal, efficient reconstruction of phylogenetic networks with constrained
-    recombination
+  location: ../../../docs/paper.pdf
+- title: Optimal, efficient reconstruction of phylogenetic networks with constrained recombination
   authors:
   - Dan Gusfield
   - Satish Eddhu
   - Charles Langley
-  type: article
+  type: paper
   relationship: background
   id: doi:10.1142/S0219720004000521
   location: §§1.1, 2.1 and 7–9, and §11 p. 211
+  author_endorsement: not-contacted
 - title: A Concise Necessary and Sufficient Condition for the Existence of a Galled-Tree
   authors:
   - Yun S. Song
-  type: article
+  type: paper
   relationship: background
   id: doi:10.1109/TCBB.2006.15
   location: Corollary 1, pp. 190–191
+  author_endorsement: not-contacted
+- title: The circular chromatic number of a digraph
+  authors:
+  - Drago Bokal
+  - Gašper Fijavž
+  - Martin Juvan
+  - P. Mark Kayll
+  - Bojan Mohar
+  type: paper
+  relationship: background
+  id: doi:10.1002/jgt.20003
+  location: Theorem 3.1
+  author_endorsement: not-contacted
 status:
-  scope: Seven draft targets on possible conflict, decomposition and exact row and
-    column reductions.
-  sorry_count: 7
+  scope: Galled completion under independent missing bits. The matrix criterion supports the directed acyclic
+    coloring reduction, normalized graph projection, additive minimum cost and finite block search.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: OpenAI Codex drafted the reductions, manuscript, checks and Lean source
-      under research direction.
-    prompting_notes: Continue the research for gusfield2004-optimal.5.
+    tool_setup: Lean, Mathlib, Lake, axiom and dependency audits, external kernels and independent finite enumeration.
 fidelity:
-  divergences: The Lean draft encodes galled feasibility and cost via the published
-    complete-data criterion on normalized matrices. The original graph reconstruction,
-    operation bounds and optional perfect phylogeny step are described in the manuscript.
+  divergences: Lean proves the directed graph reduction in both directions for fixed and free ancestors, the forced
+    graph count, the projection bound, additive optimization, row and column compression, and the exact size and
+    attainment of the assignment search. The published complete-data criterion and network constructor, source
+    NP-completeness, polynomial resource bounds and Python implementation are external.
 review:
-  status: unchecked
-  notes: Python checks compared 605 partial matrices to global completion enumeration.
-    Lean compilation is deferred.
+  status: agent-reviewed
+  notes: Comparator checks the Challenge and Solution exports. An axiom audit covers every library and Solution
+    declaration. Independent tests enumerate completions, ancestral states and directed colorings.
 alignment:
   namespace: LocalCompletionsChallenge
   statements:
-  - source: Section 2
-    lean: LocalCompletionsChallenge.matching_characterizes_possible_conflict
-    status: statement draft
-  - source: Theorem 1
-    lean: LocalCompletionsChallenge.feasible_by_blocks
-    status: statement draft
-  - source: Theorem 1
-    lean: LocalCompletionsChallenge.optimum_by_blocks
-    status: statement draft
-  - source: Theorem 2
-    lean: LocalCompletionsChallenge.feasible_by_row_core
-    status: statement draft
-  - source: Theorem 2
-    lean: LocalCompletionsChallenge.optimum_by_row_core
-    status: statement draft
-  - source: Theorem 3
-    lean: LocalCompletionsChallenge.feasible_by_site_runs
-    status: statement draft
-  - source: Theorem 3
-    lean: LocalCompletionsChallenge.optimum_by_site_runs
-    status: statement draft
+  - lean: LocalCompletionsChallenge.matching_characterizes_possible_conflict
+    module: LocalCompletions.Solution
+    source: Lemma 5. Distinct row matching
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.feasible_by_blocks
+    module: LocalCompletions.Solution
+    source: Theorem 6. Independent components
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.optimum_by_blocks
+    module: LocalCompletions.Solution
+    source: Theorem 6. Independent components
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.feasible_by_row_core
+    module: LocalCompletions.Solution
+    source: Proposition 8. Maximal row types
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.optimum_by_row_core
+    module: LocalCompletions.Solution
+    source: Proposition 8. Maximal row types
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.feasible_by_site_runs
+    module: LocalCompletions.Solution
+    source: Proposition 9. Ordered representatives
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.optimum_by_site_runs
+    module: LocalCompletions.Solution
+    source: Proposition 9. Ordered representatives
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.projection_bound
+    module: LocalCompletions.Solution
+    source: Lemma 7. Pullback of samples and sites
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.dominated_runs
+    module: LocalCompletions.Solution
+    source: Proposition 9. Ordered representatives
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.fill_unique
+    module: LocalCompletions.Solution
+    source: Lemma 10. Assignment enumeration
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.search_size
+    module: LocalCompletions.Solution
+    source: Lemma 10. Assignment enumeration
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.best_fill
+    module: LocalCompletions.Solution
+    source: Lemma 10. Assignment enumeration
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.ranking
+    module: LocalCompletions.Solution
+    source: Lemma 1. Ranking directed color classes
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.star_fills
+    module: LocalCompletions.Solution
+    source: Lemma 3. Constructing a completion
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.star_good
+    module: LocalCompletions.Solution
+    source: Lemma 3. Constructing a completion
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.star_equivalence
+    module: LocalCompletions.Solution
+    source: Theorem 4. Fixed and free ancestors
+    status: lean-verified
+  - lean: LocalCompletionsChallenge.forced_cost
+    module: LocalCompletions.Solution
+    source: Lemma 2. Forced graph count
+    status: lean-verified
