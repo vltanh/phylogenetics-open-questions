@@ -1,0 +1,277 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\KL}{D_{\rm KL}}
+\title{A six-taxon inconsistency of likelihood star decomposition}
+\author{Formal Phylogenetics}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The no-clock likelihood star-decomposition rule can select a wrong cherry
+under its correctly specified Jukes--Cantor model. We give a six-taxon family
+with strictly positive branch lengths for which the first refinement
+uniquely maximizes population likelihood at a split absent from the
+generating tree. With independent sites, exact empirical likelihood scores
+eventually select this split almost surely. The proof uses local likelihood
+geometry at a star and rational comparisons of all first-step candidates.
+\end{abstract}
+
+\section{The rule in Bryant's question}
+
+Bryant asks in Section 4 of \cite{bryant} whether the PAML
+star-decomposition heuristic gives a consistent phylogenetic estimator.
+Yang's manual \cite{manual}, p.~33, describes \texttt{runmode = 2} as starting
+with a star and repeatedly joining the pair that gives the largest
+likelihood increase. The archived 1996 PAML 1.2 source \cite{oldpaml}
+scores each trial tree, retains the best strictly improving refinement,
+and builds the next trial trees from it. The collapse flag is zero.
+BASEML 4.10.10 retains these features \cite{newpaml}.
+On the initial six-leaf unrooted star every two-leaf split is considered.
+
+We analyze exact maximization of likelihood over all branch lengths
+separately for each candidate, under homogeneous JC69 with no clock and
+constant rates. Each refinement preserves previously inserted splits.
+A run that stops when no further refinement improves likelihood returns
+the current tree. Thus a wrong first split suffices for inconsistency.
+Yang's consistency result \cite{yangml} concerns global maximum likelihood
+over trees. Morrison's study \cite[Tables 5--6 and p.~1001]{morrison}
+compares PAUP* star decomposition with other searches on finite alignments.
+
+\section{A counterexample family}
+
+Write branch length in units for which the fidelity is $e^{-t}$.
+The JC69 transition between states $a$ and $b$, with fidelity $f$, is
+\[
+ K_f(a,b)=\tfrac14\bigl(1+(4\mathbf1_{a=b}-1)f\bigr).
+\]
+The root state is uniform. We permit $f\in[0,1]$ in fits, with $f=0$
+for the infinite-length limit and $f=1$ for length zero. Suprema over
+finite nonnegative lengths give the same scores. For an observed pattern
+distribution $p$ on $\Omega=\{0,1,2,3\}^6$, let $L_S(p)$ be the maximum
+of $\sum_x p(x)\log q(x)$ over the model for splitting the star by
+$S\mid S^c$. The best star score is $L_\star(p)$. A candidate law with a
+zero coordinate where $p$ has positive mass has score $-\infty$.
+
+The six pendant fidelities, in leaf order $0,\ldots,5$, are
+\begin{equation}
+ a=(1,8,7,8,3,9)/10. \label{eq:pendants}
+\end{equation}
+Write $ij$ for $\{i,j\}$ and $012$ for $\{0,1,2\}$.
+The true internal splits are $01$, $012$ and $45$ with complementary
+sides understood. Their lengths are $\epsilon$, $5\epsilon$ and
+$\epsilon$, respectively. Let $p_\epsilon$ be its pattern distribution
+and $p_0$ the contracted star distribution.
+
+\begin{theorem}\label{thm:main}
+For every sufficiently small $\epsilon>0$, the generating JC69 tree has
+strictly positive lengths and
+\[
+ L_{12}(p_\epsilon)>L_\star(p_\epsilon),\qquad
+ L_{12}(p_\epsilon)>L_S(p_\epsilon)
+ \quad\text{for every two-leaf }S\ne12.
+\]
+The inequalities hold throughout an open neighborhood of $p_\epsilon$.
+On independent sites drawn from the generating tree, no-clock
+star decomposition with exact likelihood scores almost surely chooses
+the false split $12\mid0345$ at the first step for all sufficiently large
+sample sizes. Its probability of returning the generating topology
+tends to zero.
+\end{theorem}
+
+\section{The population likelihood calculation}
+
+Use $\langle u,v\rangle=\sum_x u(x)v(x)/p_0(x)$. All pattern
+probabilities at the star are positive because the pendant fidelities
+are interior. Write $B_i$ for the derivative at the star when
+pendant fidelity $a_i$ varies as $a_i e^u$ at $u=0$. Write $D_S$ for
+the derivative when only an inserted edge on $S\mid S^c$ has length
+$t$ varying from zero. Let $V$ be the span of the $B_i$ and let $\Pi$ be
+orthogonal projection onto $V^\perp$. The generating direction is
+\[
+ d=D_{01}+5D_{012}+D_{45},\qquad
+ p_\epsilon=p_0+\epsilon d+O(\epsilon^2).
+\]
+This follows by multivariable differentiation of the tree law. Each
+partial derivative contracts the other two true internal edges.
+
+\begin{lemma}[First-refinement expansion]\label{lem:profile}
+Consider interior star pendant fidelities, a split with at least two
+leaves on each side, and a positive distribution curve with
+$p_\epsilon=p_0+\epsilon d+O(\epsilon^2)$. As $\epsilon\downarrow0$,
+\[
+ L_S(p_\epsilon)-L_\star(p_\epsilon)
+ =\frac{\epsilon^2}{2}G_S+O(\epsilon^3),\qquad
+ G_S=\frac{\max(0,\langle\Pi D_S,\Pi d\rangle)^2}
+              {\langle\Pi D_S,\Pi D_S\rangle}.
+ \tag{1}
+\]
+The denominator is positive.
+\end{lemma}
+
+\begin{proof}
+Maximizing expected log likelihood is equivalent to minimizing
+$\KL(p_\epsilon\|q)$. For a one-edge refinement with pendant fidelities
+$b_i$ and inserted-edge fidelity $r$, the observable
+$c_{ij}(q)=(4\Pr_q(X_i=X_j)-1)/3$ is $b_i b_j$ on the same side
+and $b_i b_j r$ across the split. Indeed the JC69 transition along a
+path has fidelity equal to the product of its edge fidelities.
+Pick distinct $i,j\in S$ and distinct $k,l\notin S$. Then
+\[
+ r^2=\frac{c_{ik}c_{jl}}{c_{ij}c_{kl}} .
+\]
+Near $p_0$ the positive root determines $r$ smoothly. Divide the
+cross-split moments by $r$ to obtain all $m_{ij}=b_i b_j$.
+For distinct $i,j,k$, $b_i=\sqrt{m_{ij}m_{ik}/m_{jk}}$.
+On the star use $r=1$ directly. These formulas recover unique
+parameters at $p_0$ and give a smooth local inverse. Differentiation
+shows that $D_S$ and the six $B_i$ are linearly independent.
+
+The compact fidelity domains afford global minimizers of the extended
+divergence. Taking the star parameters gives divergence $O(\epsilon^2)$.
+By compactness and lower semicontinuity, every limit of minimizing laws as
+$\epsilon\downarrow0$ has zero divergence from $p_0$, so it equals $p_0$.
+Moreover, on a small neighborhood of $p_0$, the $q$-Hessian of
+$-\sum_x p(x)\log q(x)$ has a uniform positive lower bound. Its linear
+term at $q=p$ vanishes on zero-sum differences. Taylor's theorem therefore
+gives $\KL(p\|q)\ge c\|q-p\|^2$ there for some $c>0$. This proves that
+all minimizing laws differ from $p_0$ by $O(\epsilon)$, and the smooth
+inverse gives the same rate for their parameters, including $t=-\log r$.
+
+Use pendant log offsets $\epsilon u_i$ and split length $\epsilon v$
+with $v\ge0$. For bounded $u,v$, the fitted curve has first derivative
+$\sum_i u_iB_i+vD_S$, with uniform remainder $O(\epsilon^2)$.
+On the positive finite simplex,
+\[
+ \KL(p\|q)=\tfrac12\sum_x (p(x)-q(x))^2/p_0(x)
+                  +O\bigl((\|p-p_0\|+\|q-p_0\|)^3\bigr).
+\]
+The quadratic minimization first removes the span $V$. Compared to the
+star, minimizing $\|\Pi d-v\Pi D_S\|^2$ over $v\ge0$ reduces the minimum
+by $G_S$. The fixed quadratic optimizer gives a feasible fit for all
+sufficiently small $\epsilon$. Conversely, all actual optimizers
+have bounded scaled offsets, so their quadratic residual is at least
+this minimum and their remainder is uniformly $O(\epsilon^3)$.
+Subtracting the fitted minima proves (1).
+\end{proof}
+
+\begin{lemma}[Rational first-step certificate]\label{lem:exact}
+For the stated star and direction, $318<G_{12}<320$. The largest
+of the other fourteen coefficients is between $179$ and $180$.
+The largest coefficient of the true two-leaf splits $01$ and $45$
+is between $10$ and $11$.
+\end{lemma}
+
+\begin{proof}
+For pattern $x$ put $U_i(y)=10+(4\mathbf1_{y=x_i}-1)\cdot 10a_i$ and
+$A_E=\sum_y\prod_{i\in E}U_i(y)$ for any leaf set $E$.
+Then $p_0(x)=A_{\{0,\ldots,5\}}/(4\cdot40^6)$.
+All derivative coordinates have denominator $16\cdot40^6$. Their numerators
+are
+\[
+ \begin{aligned}
+ B_i &: 4\sum_y (U_i(y)-10)\prod_{j\ne i}U_j(y),\\
+ D_S &: A_S A_{S^c}-4A_{\{0,\ldots,5\}} .
+ \end{aligned}
+\]
+The first formula differentiates one pendant kernel. The second
+differentiates the transition between the split sides, since the
+derivative of $K_{e^{-t}}$ at zero is the uniform transition minus the
+identity.
+
+Form the Gram matrix of the six pendant directions, fifteen candidate
+directions and $D_{012}$, summing coordinate products divided by $p_0(x)$.
+Schur-complement the pendant rows and columns in order. Each elimination
+subtracts the orthogonal component along one remaining pendant direction,
+so this is the residual Gram matrix $R$ of the $\Pi D_S$.
+
+The included \texttt{checks/verify.py} groups the $4096$ site patterns
+under state permutations into $187$ classes. It computes the matrix
+and, for each pair $S$, the score
+\[
+ \frac{\max(0,R_{S,01}+5R_{S,012}+R_{S,45})^2}{R_{S,S}}
+\]
+in exact rational arithmetic. It checks the stated bounds before rounding.
+For display, the results rounded to six decimals are
+\[
+\begin{array}{c r@{\qquad}c r@{\qquad}c r}
+\toprule
+ S&G_S&S&G_S&S&G_S\\
+\midrule
+01&3.652979&12&318.886208&24&0\\
+02&1.006748&13&0&25&0\\
+03&0&14&0&34&0.073010\\
+04&0&15&0&35&179.385159\\
+05&0&23&0&45&10.039370\\
+\bottomrule
+\end{array}
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The expansion and the strict rational bounds put $L_{12}$ above the
+star and the fourteen other one-edge models for all sufficiently small
+positive $\epsilon$. The true splits exclude $12$.
+
+For continuity, let a positive distribution $p$ vary in a neighborhood
+where each mass is at least $m>0$. All fitted models contain the uniform
+law with score $-\log|\Omega|$. A candidate with some $q(x)<\eta$ has
+score at most $m\log\eta$ because all other log probabilities are
+nonpositive. Choose $\eta$ with $m\log\eta<-\log|\Omega|$.
+Comparisons can therefore use only model laws whose coordinates are
+at least $\eta$. On that restricted set the values $|\log q(x)|$ are
+uniformly bounded, making the optimal log score continuous in $p$.
+Hence the first-stage inequalities survive in an open neighborhood.
+The strong law at each pattern yields almost sure convergence of empirical
+frequencies into that neighborhood. Subsequent refinements preserve
+$12$, so the success indicator converges almost surely to zero.
+Bounded convergence gives the same limit for its expectation.
+\end{proof}
+
+\section{Connection to BASEML}
+
+PAML 1.2 uses \texttt{ming1} inside \texttt{TreeSearch}. BASEML 4.10.10
+calls \texttt{TreeScore}, with separately specified numerical methods
+and branch bounds \cite{oldpaml,newpaml}. The exact-score theorem also
+forces the wrong first choice whenever per-site numerical scores
+converge to these population scores. This criterion is separate
+from how the programs perform numerical optimization.
+
+The included demonstration computes pattern probabilities at
+$e^{-\epsilon}=49/50$ and rounds expected counts by largest remainder
+to a deterministic alignment with $300{,}000$ columns. BASEML 4.10.10,
+with homogeneous JC69, no clock and \texttt{runmode = 2}, chooses the
+false cherry first and returns a tree containing it. An archived PAML
+1.2 build, with a C linkage adjustment for the current compiler, does
+the same.
+
+\begin{thebibliography}{9}
+\bibitem{bryant} D. Bryant, On the uniqueness of the selection criterion
+in neighbor-joining. \emph{Journal of Classification} 22 (2005), 3--15,
+Section 4. \href{https://doi.org/10.1007/s00357-005-0003-x}{DOI}.
+\href{https://www.maths.otago.ac.nz/~dbryant/Papers/05UniqueNJ.pdf}{Author manuscript},
+pp.~10--11.
+\bibitem{manual} Z. Yang, \emph{PAML Manual}, Tree search algorithms,
+p.~33. \href{https://web.mit.edu/6.891/www/lab/pamlDOC.pdf#page=34}{Archived manual}.
+See also Z. Yang, PAML: A program package for phylogenetic analysis by maximum
+likelihood. \emph{Bioinformatics} 13 (1997), 555--556.
+\href{https://doi.org/10.1093/bioinformatics/13.5.555}{DOI}.
+\bibitem{oldpaml} Z. Yang, PAML 1.2 source archive (1996),
+\href{https://github.com/abacus-gene/paml/blob/0c9b4d1b5512efd973eccfad16e896902cb96032/treesub.c#L1274-L1479}{\texttt{TreeSearch} and \texttt{DecompTree}}.
+\bibitem{newpaml} Z. Yang and contributors, BASEML 4.10.10,
+\href{https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4960-L5168}{star decomposition}
+and \href{https://github.com/abacus-gene/paml/blob/4c7902fe972737ef5e80bb18f159a6e6acace3d3/src/treesub.c#L4837-L4864}{numerical tree scoring}.
+\bibitem{yangml} Z. Yang, Statistical properties of the maximum likelihood
+method of phylogenetic estimation and comparison with distance matrix methods.
+\emph{Systematic Biology} 43 (1994), 329--342.
+\href{https://doi.org/10.1093/sysbio/43.3.329}{DOI}.
+\bibitem{morrison} D. A. Morrison, Increasing the efficiency of searches for
+the maximum likelihood tree in a phylogenetic analysis of up to 150
+nucleotide sequences. \emph{Systematic Biology} 56 (2007), 988--1010.
+\href{https://doi.org/10.1080/10635150701779808}{DOI}.
+\end{thebibliography}
+
+\end{document}

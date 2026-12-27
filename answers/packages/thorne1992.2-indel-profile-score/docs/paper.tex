@@ -1,0 +1,439 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,
+ pdftitle={Indel-rate profiling and the cost of fixing base frequencies in statistical alignment},
+ pdfauthor={}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Indel-rate profiling and the cost of fixing base frequencies in statistical alignment}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Thorne, Kishino and Felsenstein asked how fixing some evolutionary parameters,
+instead of jointly maximizing them, affects statistical alignment. In the
+TKF91 boundary of their fragment model, every positive-likelihood interior
+local maximum with a freely fitted substitution-mixture parameter satisfies
+$\lambda/\mu=(|x|+|y|)/(|x|+|y|+2)$ exactly, for arbitrary finite input words.
+An explicit likelihood-rescaling curve proves this without treating related
+sequences as independent. Conversely, for one residue against any positive
+number of residues, an exact score identity gives a strict conditional
+likelihood improvement at every finite plug-in fit with nonzero substitution
+contrast. Pooled empirical frequencies retain this obstruction. For the homogeneous TKF92
+model with positive fragment continuation we construct pairs of length
+$16k$ per row for which the unrestricted likelihood supremum is at
+least $(101/100)^k$ times the supremum with pooled composition whenever
+$k\ge6$. This loss persists under optimization of all other parameters.
+\end{abstract}
+
+\section{Question and scope}
+Thorne, Kishino and Felsenstein \cite[Section 4.1, p.~10]{tkf92} use observed
+base frequencies and fix an insertion-rate parameter instead of jointly
+maximizing all parameters. Their Eq.~(12), at fragment continuation $r=0$,
+reduces to
+\begin{equation}\label{eq:q}
+ q_N=\frac{N}{N+2},\qquad N=|x|+|y|.
+\end{equation}
+The geometric stationary length law, TKF91 lineage probabilities and exact
+likelihood recursions are published background \cite{tkf91,hein2000,lunter2005}.
+Lunter et al.
+\cite[Section 1.2.3, Eqs.~(1.11)--(1.12)]{lunter2005} motivate the
+prescription by a single-sequence geometric likelihood. Evolutionary
+EM offers joint indel-rate fitting \cite{holmes2005}. We study the
+prescription for related words through the joint likelihood. The
+scaling argument and the conditional score concern the $r=0$ boundary.
+Theorem~\ref{thm:loss} treats composition in the fragment model.
+
+Fix a positive residue distribution $\pi$ and a fixed matrix $R$ such that
+\begin{equation}\label{eq:sub}
+ P_e(a,b)=\pi_b(1+eR_{ab}),\qquad 0<e<1,
+\end{equation}
+is a valid substitution family. Equal-input substitutions have
+$R_{ab}=\mathbf1_{a=b}/\pi_b-1$ and $e=\exp(-\sigma t)$. More generally
+$P_e=(1-e)\Pi+eQ$, for a fixed stationary kernel $Q$.
+The source's F84 model has this form when its within-group substitution
+component is fixed and its common equal-input rate varies. For $r=0$ we condition
+on $\pi$ and $R$. A joint local maximum over additional parameters
+must satisfy the same necessary condition if the interior assumptions hold.
+
+\section{Exact scaling of the word likelihood}
+Use the standard indel coordinates $\rho=\lambda/\mu$ and
+$b=\lambda\beta(t)$. Finite positive indel rates and time correspond to
+\begin{equation}\label{eq:physical}
+ 0<b<\rho<1,\quad
+ u=\frac{\rho-b}{\rho(1-b)}\in(0,1),\quad
+ p=\exp\left(\frac{\log u}{1-\rho}\right),\quad
+ \mu t=-\frac{\log u}{1-\rho}>0.
+\end{equation}
+Here $p$ is the ancestral mortal link's survival probability. Set
+$A=\rho-(\rho+1)b$ and $C=\rho p(1-b)e$. After dividing by the positive
+residue factor $\prod_i\pi_{x_i}\prod_j\pi_{y_j}$, the joint likelihood is
+\begin{equation}\label{eq:L}
+ L=(1-\rho)(1-b)H_{x,y}(b,A,C).
+\end{equation}
+The published one-state reduction gives the signed recurrence
+\begin{align*}
+ H_{\varnothing,\varnothing}&=1,\\
+ H_{ax,\varnothing}&=bH_{x,\varnothing},&
+ H_{\varnothing,by}&=bH_{\varnothing,y},\\
+ H_{ax,by}&=bH_{x,by}+bH_{ax,y}+(A+CR_{ab})H_{x,y}.
+\end{align*}
+The diagonal coefficient can be negative: individual recurrence paths are
+not posterior histories. The classical CTMC-to-recurrence representation is
+background. Independent positive lineage enumeration checks it in the
+executable accompanying this paper.
+
+\begin{lemma}[Weighted homogeneity]\label{lem:hom}
+For every real $s$ and every pair of finite words,
+\[
+ H_{x,y}(sb,s^2A,s^2C)=s^N H_{x,y}(b,A,C).
+\]
+\end{lemma}
+
+\begin{proof}
+Induct on the two word lengths. Every gap consumes one residue and
+contributes one factor $s$; every paired step consumes two and contributes
+$s^2$. Each summand in the recurrence consequently has total degree $N$.
+
+\end{proof}
+
+\begin{theorem}[Exact scaling and interior ratio]\label{thm:interior}
+At a physical point with $0<C<\rho p(1-b)$ define
+\[
+ b_s=sb,\quad A_s=s^2A,\quad C_s=s^2C,\quad
+ \rho_s=\frac{s^2A+sb}{1-sb}.
+\]
+For all $s$ sufficiently near $1$ this remains physical after setting
+$e_s=C_s/[\rho_s p_s(1-b_s)]$. Its likelihood and derivative are
+\begin{align}
+ L_s&=H_{x,y}(b,A,C)s^N(1-2bs-As^2),\label{eq:scale}\\
+ L'_1&=H_{x,y}(b,A,C)(1-b)\{N(1-\rho)-2\rho\}.\label{eq:score}
+\end{align}
+Every nonzero-likelihood local maximum in this physical interior satisfies
+$\rho=q_N$, for arbitrary input lengths and alphabet size.
+\end{theorem}
+
+\begin{proof}
+Substitution gives
+$\rho_s-(\rho_s+1)b_s=s^2A$ and
+$(1-\rho_s)(1-b_s)=1-2bs-As^2$.
+Lemma~\ref{lem:hom} proves \eqref{eq:scale}.
+The curve returns the original point at $s=1$. Strict physical inequalities
+persist locally by continuity, including $0<e_s<1$.
+Differentiation and $A=\rho-(\rho+1)b$ give \eqref{eq:score}.
+At a local maximum, the derivative vanishes. Its first two factors are
+nonzero, hence $N(1-\rho)=2\rho$, equivalent to \eqref{eq:q}.
+
+\end{proof}
+
+When $\rho\ne q_N$, the sign of \eqref{eq:score} supplies a corrective scale
+step. A sufficiently small step of the appropriate sign is feasible and
+increases the likelihood. Once $H$ is computed, the exact change follows
+from the scalar factor in \eqref{eq:scale}. The prototype implements this
+calculation. The theorem justifies removing the ratio as a free coordinate
+when enumerating interior stationary candidates. A maximum may still occur on the boundary.
+
+\section{Holding the substitution fit fixed}
+Let the first row contain one residue $a$ and the second have length $m=k+1$.
+Keep the substitution transition and $\pi$ fixed while varying indel rates
+at the same branch time. Define
+\[
+ c=\sum_{j=1}^m\frac{P(a,y_j)}{\pi_{y_j}}-m.
+\]
+Here $c$ is a contrast sum, distinct from the preceding kernel parameter $C$.
+
+\begin{lemma}[One-row marginal]\label{lem:row}
+The normalized likelihood is
+\begin{equation}\label{eq:row}
+ F=(1-\rho)(1-b)b^{m-1}
+ \{m\rho(1-b)-mb+(m+1)b^2+c\rho p(1-b)\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The immortal link has $i$ descendants with probability $(1-b)b^i$.
+The mortal link is extinct with probability $b/\rho$, survives with $j\ge1$
+descendants with weight $p(1-b)b^{j-1}$, or loses the original and has
+$j\ge1$ descendants with weight $(1-p-b/\rho)(1-b)b^{j-1}$.
+Positive mortal-family size gives $m$ possible cuts of the observed word.
+The surviving-original terms sum the $m$ substitution ratios. Including
+the stationary one-link factor gives
+\[
+ (1-\rho)\rho\left[\frac{(1-b)b^{m+1}}\rho+(1-b)^2b^{m-1}
+ \left\{m(1-p-b/\rho)+p\sum_j\frac{P(a,y_j)}{\pi_{y_j}}\right\}\right].
+\]
+Expansion proves \eqref{eq:row}.
+
+\end{proof}
+
+\begin{theorem}[Conditional score]\label{thm:conditional}
+Suppose $0<b<\rho<1$, $m\ge1$, and $\rho=(m+1)/(m+3)$. Set
+\[
+ v=\frac{b(1-b)}{2\rho-(\rho+1)b},\qquad
+ G(u)=\log u+\frac{2(1-u)}{1+u}.
+\]
+Along $(\rho,b)\mapsto(\rho+z,b+vz)$, with survival changed according to
+\eqref{eq:physical} but substitution contrast $c$ fixed,
+\begin{equation}\label{eq:conditional}
+ \left.\frac{dF}{dz}\right|_0
+ =c\frac{\rho p(1-b)^2b^{m-1}}{1-\rho}G(u).
+\end{equation}
+Here $G(u)<0$. The derivative is nonzero exactly when $c\ne0$ and has the
+opposite sign. Such a finite plug-in fit is not a conditional local maximum
+of the full joint likelihood.
+\end{theorem}
+
+\begin{proof}
+The denominator of $v$ is $\rho(1-b)+(\rho-b)>0$. The direction is locally
+physical because the indel domain is open. Differentiation gives
+\[
+ \frac{p'}p=\frac{\log u}{(1-\rho)^2}+
+ \frac{(1-v)/(\rho-b)-1/\rho+v/(1-b)}{1-\rho}.
+\]
+Differentiate \eqref{eq:row} and substitute this expression and the ratio
+constraint. The length-only terms cancel, leaving \eqref{eq:conditional}.
+Finally $G(1)=0$ and
+$G'(u)=(1-u)^2/[u(1+u)^2]>0$ for $0<u<1$.
+The mean-value theorem proves the strict inequality.
+
+\end{proof}
+
+\begin{corollary}[Empirical composition]\label{cor:empirical}
+For equal-input substitutions with $e>0$, let $a$ occur $h<m$ times in the
+second row. Pooled empirical composition gives
+\[
+ \widehat\pi_a=\frac{h+1}{m+1},\qquad
+ c=e\left(\frac{h}{\widehat\pi_a}-m\right)=e\frac{h-m}{h+1}<0.
+\]
+The source ratio has a positive conditional correction score at every finite
+indel time.
+\end{corollary}
+
+\begin{proof}
+Substitute the empirical frequency in the equal-input transition ratios.
+Every unmatched position contributes $1-e$. The displayed algebra and sign
+follow, and Theorem~\ref{thm:conditional} applies.
+
+\end{proof}
+
+This is a conditional statement. If the substitution distance is also
+unbounded and fitted from these short rows, the equal-input likelihood
+prefers substitution saturation $e=0$, where this obstruction disappears.
+
+\begin{proposition}[Finite witness above indel saturation]\label{prop:witness}
+Take $x=a$, $y=ab$, composition $(2/3,1/3)$ and fixed finite substitution
+parameter $e=1/2$. Then $c=-1/4$. At
+\[
+ \rho=3/5,\quad b=11/35,\quad u=25/36,\quad p=3125/7776,
+\]
+the normalized likelihood exceeds the infinite-indel-time endpoint at the
+same ratio by exactly $56311/13505625>0$.
+\end{proposition}
+
+\begin{proof}
+Equation~\eqref{eq:physical} gives $p=(25/36)^{5/2}=(5/6)^5$.
+By \eqref{eq:row}, $F=2615327/67528125$. The endpoint is
+$(1-3/5)^2(3/5)^3=108/3125$. The difference gives the claim.
+
+\end{proof}
+
+\section{A global likelihood loss in the fragment model}
+
+Consider the homogeneous, stationary TKF92 model of
+\cite[Sections 2.1, 2.2 and 3.1]{tkf92}, with geometric fragment
+continuation $0<r<1$. All rates multiplied by time are finite and
+positive and $0<\rho=\lambda/\mu<1$. The substitution model has
+general and within-group retention probabilities $g,w\in(0,1)$.
+In the notation of Eq.~(5) of that paper these are the exponentials
+of the negatives of the corresponding rate-time products.
+For an ancestral letter $a$, draw a fresh letter from $\pi$ with
+probability $1-g$, redraw within the group of $a$ with probability
+$g(1-w)$, or copy $a$ with probability $gw$. The groups are
+$\{\mathtt A,\mathtt G\}$ and $\{\mathtt C,\mathtt T\}$.
+
+Take the following pair for an integer $k\ge1$, with powers denoting
+word repetition.
+\[
+ x=(\mathtt A^7\mathtt G^7\mathtt C\mathtt T)^k,\qquad
+ y=(\mathtt A^7\mathtt G^7\mathtt A\mathtt G)^k .
+\]
+In the displayed group order the pooled frequency vector is
+$\widehat\pi=(15,15,1,1)/32$. Divide all likelihoods, including
+those at other compositions, by the same positive product of
+independent pooled letter probabilities for the observed pair.
+Write $P$ for the supremum at $\widehat\pi$ over all remaining parameters,
+and $U$ for the supremum allowing arbitrary positive composition.
+Let $D$ denote the supremum imposing both the pooled composition
+and the source ratio rule \cite[Eq.~(12)]{tkf92},
+\[
+ \rho=\frac{32k(1-r)-4r+\sqrt{(32k(1-r))^2+16r}}{2(32k+2)(1-r)}.
+\]
+All suprema are finite by the common normalization. The restricted
+family is nonempty by continuity near $r=0$.
+
+\begin{theorem}[Loss from fixing composition]\label{thm:loss}
+We have $D\le P$. For $k=1$, $P>4$ and $U\ge(2001/2000)P$.
+For every $k\ge6$,
+\[
+ 0<P,\qquad U\ge(101/100)^k P.
+\]
+In particular the log-likelihood loss from fixing composition
+can grow at least linearly in the word length, even when all the
+remaining parameters are optimized.
+\end{theorem}
+
+\begin{proof}
+For $0<h\le1$ multiply both purine frequencies by $h$ and
+both pyrimidine frequencies by $16-15h$. This preserves total mass
+and changes the independent letter product by
+$V(h)^k$ where $V(h)=h^{30}(16-15h)^2$.
+
+\paragraph{Finite representation.}
+Fix the remaining parameters $\theta=(\rho,r,\mu t,g,w)$.
+Group indel histories producing the required lengths by the type
+of each descendant site. A site is inserted, paired across groups,
+paired within a group with a different base, or paired with an
+identical base. Pairings are fixed before sampling residues, and
+the types use the two fixed observed words. Keep singleton fragments
+with no indels in a separate class. This gives a finite distribution
+of weights $m_i$ independent of composition, with $\sum_i m_i\le1$.
+The missing mass includes histories of incompatible lengths.
+This grouping also works for histories with arbitrarily many indel
+events.
+
+The ancestral letters and inserted letters have the independent
+law. All descendant letters are purines. Relative to an independent
+draw at the shifted composition, each site has density
+$a+bB/h$, where $B=32/15$ and the coefficients in the stated order are
+\[
+ (1,0),\quad (1-g,0),\quad
+ (1-g,g(1-w)/2),\quad (1-g,g(1-w)/2+gw).
+\]
+Indeed the conditional probability of each purine given its group is
+$1/2$. The coefficients are nonnegative and $a+b\le1$.
+Conditional independence gives a product over sites. Expand it by
+choosing a subset $S$ of the informative terms. The coefficient
+$p_{i,S}=m_i\prod_{j\in S} b_{ij}\prod_{j\notin S}a_{ij}$ has total
+mass at most one, since summation over subsets gives
+$m_i\prod_j(a_{ij}+b_{ij})\le m_i$ for each $i$. Therefore
+\[
+ L_\theta(h)=V(h)^k\sum_{i,S}p_{i,S}B^{|S|}h^{-|S|}.
+\]
+Equivalently one may separate copies from within-group redraws
+and use factors $32/(15h)$ and $16/(15h)$ respectively. In either
+case the gain at $h=1$ for a term with $d$ informative draws is
+bounded by $B^d$.
+
+\paragraph{A feasible lower bound.}
+Choose $\rho=16/17$, $r=1/100$, $\mu t=1/1000$, $g=3/4$ and
+$w=15/16$. Consider $16k$ initial singleton fragments and no births
+or deaths. The stationary link count contributes
+$(1-\rho)\rho^{16k}$ and the lengths contribute $(1-r)^{16k}$.
+Including the immortal link there are $16k+1$ potential birth links
+and $16k$ death links. The no-event probability is
+$\exp(-[16k+(16k+1)\rho]\mu t)$.
+At each of the $14k$ matching positions the substitution factor is
+$(1-g)+g(1-w)16/15+gw\,32/15=9/5$, and at each of the $2k$
+cross-group positions it is $1-g=1/4$. Thus
+\[
+ P\ \ge\ \frac1{17}
+ \left[(16/17)^{16}(99/100)^{16}(9/5)^{14}(1/4)^2\right]^k
+ e^{-[16k+(16k+1)16/17]/1000}
+ \ \ge\ 72^k/17.
+\]
+For the last step use $e^{-0.04}\ge0.96$ and multiply out the
+rational factors, using $16k+(16k+1)16/17\le40k$. This bound requires no maximizer.
+
+\paragraph{Comparison of suprema.}
+Terms with $d=0$ have total contribution at most one at $h=1$.
+All others gain a factor at least $1/h$ inside the sum. Writing $Z$ for the contribution with $d=0$, the inner sum is
+at least $Z+h^{-1}(L_\theta(1)-Z)$, hence at least
+$h^{-1}(L_\theta(1)-(1-h))$. More generally,
+terms with $d<j$ contribute at most $B^j$ at $h=1$. Consequently
+\[
+ U\ge V(h)^k h^{-1}(P-(1-h)),\qquad
+ U\ge V(h)^k h^{-j}(P-B^j).
+\]
+Indeed the inequalities hold with $L_\theta(1)$ in place of $P$
+for every $\theta$. Taking suprema preserves these increasing affine
+bounds. Also $D\le P$ by inclusion.
+For $k=1$, substitute $h=499/500$ into the first bound and use
+$P\ge72/17>4$. Rational arithmetic gives
+$V(h)h^{-1}(1-(1-h)/4)\ge2001/2000$.
+
+For $k\ge6$, set $j=4k$ and $h=99/100$. Since $3B^4\le72$ and
+$3^6\ge40\cdot17$, $B^{4k}\le P/40$.
+Direct calculation gives
+\[
+ V(h)h^{-4}\ge(101/100)(1007/1000),\qquad
+ (1007/1000)^6\ge40/39 .
+\]
+The second bound yields the claimed factor.
+\end{proof}
+
+This is a worst-case effect on the observed joint likelihood. The
+construction leaves open the sampling distribution of the estimates
+and the additional loss, if any, caused solely by the rate rule with
+positive fragment continuation.
+
+\section{Formal correspondence}
+The TKF91 proofs start from the signed recurrence and the positive
+lineage probabilities. In the fragment model, \texttt{Pairings}
+specifies a subprobability distribution for each rate point. It
+records the probability and column types of the singleton no-indel
+event. The link law giving this distribution, the word counts and
+the identification of the physical optimization domains are
+model arguments in the paper. The Lean theorem takes least upper
+bounds for the pooled and ratio-constrained fits and needs only
+an upper bound on the shifted fits for $U$. The substitution
+expansion, lower bound and comparison of suprema are formal proofs.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}}
+\toprule
+Paper & Lean declarations \\
+\midrule
+Physical coordinates & \texttt{decay\_bounds}, \texttt{physical\_time\_pos} \\
+Lemma~\ref{lem:hom} & \texttt{kernel\_homogeneous} \\
+Theorem~\ref{thm:interior} & \texttt{likelihood\_scale}, \texttt{scalePolynomial\_derivative}, \texttt{scalePoint\_eventually\_feasible}, \texttt{interior\_local\_max\_ratio} \\
+Lemma~\ref{lem:row} & \texttt{lineageSum\_eq\_oneRow} \\
+Theorem~\ref{thm:conditional} & \texttt{survival\_direction\_derivative}, \texttt{oneRow\_direction\_derivative}, \texttt{oneRow\_score\_identity}, \texttt{logRemainder\_neg}, \texttt{oneRow\_not\_local\_max\_on} \\
+Corollary~\ref{cor:empirical} & \texttt{empiricalContrast\_formula}, \texttt{empiricalContrast\_neg} \\
+Proposition~\ref{prop:witness} & \texttt{conditional\_witness\_survival}, \texttt{conditional\_witness\_gap} \\
+Theorem~\ref{thm:loss} & \texttt{site\_expansion}, \texttt{site\_lower}, \texttt{singleton\_lower}, \texttt{shift\_first}, \texttt{shift\_comparison}, \texttt{fragment\_profile\_gap}, \texttt{site\_profile\_gap} \\
+\bottomrule
+\end{tabular}
+
+\end{center}
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+
+\begin{thebibliography}{9}
+\bibitem{tkf91} J.~L. Thorne, H. Kishino and J. Felsenstein.
+An evolutionary model for maximum likelihood alignment of DNA sequences.
+\emph{J. Mol. Evol.} 33 (1991), 114--124.
+\href{https://doi.org/10.1007/BF02193625}{doi:10.1007/BF02193625}.
+\bibitem{tkf92} J.~L. Thorne, H. Kishino and J. Felsenstein.
+Inching toward reality: An improved likelihood model of sequence evolution.
+\emph{J. Mol. Evol.} 34 (1992), 3--16.
+\href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+\bibitem{hein2000} J. Hein, C. Wiuf, B. Knudsen, M.~B. M\o ller and G. Wibling.
+Statistical alignment: Computational properties, homology testing and goodness-of-fit.
+\emph{J. Mol. Biol.} 302 (2000), 265--279.
+\href{https://doi.org/10.1006/jmbi.2000.4061}{doi:10.1006/jmbi.2000.4061}.
+\bibitem{lunter2005} G. Lunter, A.~J. Drummond, I. Mikl\'os and J. Hein.
+Statistical alignment: Recent progress, new applications, and challenges.
+In \emph{Statistical Methods in Molecular Evolution}, Springer, 2005.
+\href{https://www.cs.auckland.ac.nz/~alexei/2005_Lunter_etal_bookchapter.pdf}{Author-hosted chapter}.
+\bibitem{holmes2005} I. Holmes.
+Using evolutionary expectation maximization to estimate indel rates.
+\emph{Bioinformatics} 21 (2005), 2294--2300.
+\href{https://doi.org/10.1093/bioinformatics/bti177}{doi:10.1093/bioinformatics/bti177}.
+\end{thebibliography}
+
+\end{document}

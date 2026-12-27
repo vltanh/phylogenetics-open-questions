@@ -1,0 +1,715 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Recognizing hybrid vertices and their parents from character supports},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\pr}{\operatorname{par}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\mrca}{\operatorname{mrca}}
+\newcommand{\np}{\rightsquigarrow}
+\newcommand{\set}[1]{\{#1\}}
+\definecolor{edge}{HTML}{18445F}
+\definecolor{event}{HTML}{973816}
+\setlength{\emergencystretch}{1em}
+\title{Recognizing hybrid vertices and their parents\\from character supports}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Willson's Simple Homoplasy Model, the observed carriers of a mutation
+can identify a hybrid vertex even when its status and its parents are
+unknown. Under assumptions (A1) through (A4), a hybrid exists exactly
+when some observed supports cross. If the only crossing consists of
+the pairs $\{x,p\}$ and $\{x,q\}$ and these labels have no private
+mutations, then $x$ is hybrid with parents $p,q$. We characterize a
+fully transmitting terminal hybrid by a local test when every parent
+of a hybrid has an originating mutation. Without this condition a finite
+search decides exactly which sampled parent triples all explanations
+share. It suffices to enumerate graph shapes with at most
+$\min(3k-5,k+s-2)$ vertices for $k\ge3$ samples and $s$ distinct
+nonempty supports. The table can admit different parent assignments, even at a
+known hybrid leaf.
+\end{abstract}
+
+\section{An inference from observed characters}
+
+For a binary character $i$, write $S_i$ for the set of sampled vertices
+where it differs from the root. Consider the table
+\[
+\begin{array}{c|rrrr}
+      &r&p&q&x\\ \hline
+ i    &0&1&0&1\\
+ j    &0&0&1&1
+\end{array}
+\]
+with root $r$. Could $x$ be a tree vertex that inherited both mutations
+from an unobserved parent? Could $p$ be a descendant of a hidden parent
+of $x$? Both alternatives are impossible under the hypotheses of
+Theorem~\ref{thm:isolated}. The argument works in larger tables and
+places no restrictions on the arrangement of hybrid events beyond
+the graph and inheritance axioms below.
+
+Willson~\cite[\S5, p.~348]{willson} asks for a criterion to recognize
+a sampled hybrid and its sampled parents. His reconstruction theorem
+uses (A1) through (A8). In its terminal step
+\cite[Lemmas~4.12--4.15]{willson}, all private sets are empty and a
+unique pair of sampled genomes covers the genome of the hybrid.
+Each parent loses some mutation. We ask which individual triples the
+data force, allowing a table to admit several networks.
+Theorem~\ref{thm:recognize} treats full transmission, including the
+case of a hybrid parent. Theorem~\ref{thm:search} handles arbitrary
+patterns of loss permitted by the model. These conclusions concern
+local identification. Distinct global topologies can have identical
+observations, as in Willson's Figure~3 and Proposition~\ref{prop:limits}.
+
+\subsection*{Graph and transmission assumptions}
+
+Write $u\le v$ for directed reachability, including equality, and $u\to v$
+for a single arc. Denote parents and children by $\pr(v)$ and $\ch(v)$.
+A vertex of indegree at most one is normal. The others are hybrid.
+A normal path $u\np v$ has only normal vertices after $u$ and may have
+length zero. We use Willson's numbering.
+\begin{description}
+\item[(A1)] The network is a finite rooted directed acyclic graph.
+Its root $r$ reaches every vertex. An arc $u\to v$ excludes any
+intermediate $u<w<v$. The observed base set $X$ contains $r$ and
+every vertex of outdegree at most one. Every vertex has a normal path
+to some vertex of $X$.
+\item[(A2)] At each vertex $v$, let $M(v)$ be the set of mutated
+characters and $O(v)\subseteq M(v)$ the set originating there.
+The sets $O(v)$ are pairwise disjoint and $M(r)=\varnothing$.
+A normal child $v$ of $u$ has $M(v)=M(u)\cup O(v)$. For each hybrid $v$,
+\[
+ M(v)=O(v)\cup\bigcup_{u\in\pr(v)}\bigl(M(u)\cap M(v)\bigr),
+ \qquad O(u)\subseteq M(v)\quad(u\in\pr(v)).
+\]
+This is (SH1) through (SH5), with the parental contributions substituted
+from (SH5b). In particular an originating mutation reaches every child.
+\item[(A3)] Every hybrid has exactly two parents.
+\item[(A4)] Every normal vertex other than $r$ has a nonempty origin set.
+\end{description}
+Assumptions (A1) and (A2) apply throughout. We specify the use of (A3)
+and (A4) separately. In the source, (A5) requires each parent of a
+hybrid to be normal and its other children to be normal. Condition (A6)
+restricts alternative branches at grandparents, (A7) requires loss from
+each parent at a hybrid, and (A8) excludes pseudocycles.
+
+The data are $M(x)$ for $x\in X$, or equivalently their columns $S_i$.
+For $x\in X$ put
+\[
+ S_i=\{a\in X:i\in M(a)\},\qquad
+ Q(x)=\{i:S_i=\{x\}\},\qquad I(x)=M(x)\setminus Q(x).
+\]
+A character in $Q(x)$ is private. In general $I(x)$ is just the
+nonprivate part of the observed genome. For $|X|\ge3$, $Q(x)$ equals
+Willson's stem $d(x)$, since intersecting $M(x)\setminus(M(a)\cup M(b))$
+over all other distinct $a,b$ excludes every character present at any
+other sample.
+
+\section{Origins and normal paths}
+
+Tracing a mutation backwards through carrying parents must end at its
+unique origin, by finiteness, acyclicity and (A2). Every carrier is a
+descendant of the origin, and a mutation present at a vertex persists
+along every normal path from it. In particular any mutation present
+anywhere is observed. Call an observed endpoint of a normal path from
+$v$ a \emph{witness} of $v$.
+
+We use some elementary consequences of nonredundancy.
+Distinct parents of one vertex are incomparable, as are distinct children
+of one vertex. If $u\np a$ and $z\le a$, tracing the unique parents
+back from $a$ shows that $z\le u$ or that $z$ lies on the path after
+$u$. In particular $z$ and $u$ are comparable. If $c,d$ are distinct
+children of $v$ with $c\np a$ and $d\np b$, then $d\not\le a$ and
+$c\not\le b$, so $a\ne b$. When $c$ is normal, every common ancestor
+of $a,b$ is an ancestor of $v$. Indeed, it cannot lie on the path
+$v\np a$ after $v$, as this would imply $c\le b$. These are the
+normal-path arguments of Willson~\cite[Lemmas~3.2--3.3]{willson}.
+
+For a nonempty set $S$ let $\mrca(S)$ mean a common ancestor descended
+from every common ancestor, when one exists. If $i$ originates at $u$,
+then $u=\mrca(S_i)$. This follows immediately when $u$ is observed.
+Otherwise $u$ has distinct children $c,d$, with $c$ normal by (A1).
+Witnesses of these children carry $i$, and their common ancestors all
+precede or equal $u$ by the preceding argument.
+
+\begin{lemma}\label{lem:carrier}
+The origin of any observed mutation $i$ is $\mrca(S_i)$.
+For every vertex $v$,
+\[
+\begin{aligned}
+ i\in M(v) &\iff \exists a\in S_i\quad v\np a
+             \ \text{and}\ \mrca(S_i)\le v,\\
+ O(v) &= M(v)\setminus\bigcup_{u\in\pr(v)}M(u).
+\end{aligned}
+\]
+An empty support makes the condition on the first line false.
+\end{lemma}
+\begin{proof}
+The origin calculation above applies to a carrier of any observed
+mutation. A carrier $v$ has an observed witness carrying $i$, and the
+origin precedes or equals $v$. For the converse, follow the normal path
+from $v$ to $a$ backwards. If $i$ is absent at $v$, it must originate
+strictly below $v$ on that path, contradicting the location of its
+origin. Finally a mutation originating at $v$ cannot be present at a
+parent, and every other mutation at $v$ has a carrying parent.
+\end{proof}
+
+This gives a characterwise formula for the fixed-network determination
+in Willson~\cite[Theorem~3.1]{willson}. See also \cite{normal} for the
+role of normality. In accumulation phylogenies~\cite{baroni}, characters
+persist along all arcs. The possible loss of an older mutation at a
+hybrid makes the normal-path requirement in the formula useful here.
+A reconstruction from weighted distances~\cite{dist} uses different
+observations.
+
+\begin{lemma}\label{lem:private}
+For $x\in X$, $S_i=\{x\}$ if and only if $x$ is a leaf and $i\in O(x)$.
+In particular $Q(x)=O(x)$ at a leaf.
+\end{lemma}
+\begin{proof}
+The most recent common ancestor of a singleton is its member, so the
+origin is $x$. A child of $x$ would have an observed witness carrying
+$i$ strictly below $x$. Conversely a mutation originating at a leaf
+has no other possible carrier.
+\end{proof}
+
+We record a useful observation about a support $\{x,p\}$ with $x\ne p$.
+If its origin is $p$, then $p$ has a child and every witness of every
+child must be $x$. Distinct children have distinct witnesses, so $p$
+has a single child $c$ and $c\np x$. If the origin $u$ is hidden, take
+distinct children, one normal, and witnesses of both. Since the
+witnesses are distinct carriers, the children can be named $c,d$ with
+$c\np x$ and $d\np p$.
+
+\begin{lemma}\label{lem:pair}
+Let $x$ be a hybrid leaf. A mutation with support $\{x,p\}$, $p\ne x$,
+originates at a parent $u$ of $x$ with $u\np p$. Distinct labels $p$
+give distinct parent origins. If all parents of $x$ are sampled, then
+$p$ is a parent.
+\end{lemma}
+\begin{proof}
+An observed origin must be $p$ since the leaf $x$ cannot reach $p$.
+In either case of the preceding observation, $c\np x$ forces $c=x$,
+as no nontrivial normal path ends at a hybrid. In the hidden case $d$
+is therefore normal, giving $u\np p$. If two such origins coincided,
+the witness $p$ of one would carry the other mutation as well, which
+forces the labels to coincide. A sampled parent origin can only be $p$.
+\end{proof}
+
+\begin{theorem}\label{thm:pool}
+Let $x$ be a leaf and $Y\subseteq X\setminus\{x\}$ contain every parent
+of $x$. If $i\in I(x)$ and $S_i\cap Y=\{p\}$, then $p$ is a parent.
+Under (A3), distinct parents $p,q$ forced in this way identify $x$ as a
+hybrid with parent set $\{p,q\}$. For a nonroot leaf under (A3) and
+(A4), the true parent set occurs in the following list of candidates in $Y$.
+\[
+\begin{aligned}
+ \{p\} &: \quad Q(x)\ne\varnothing,\quad M(p)=I(x),\\
+ \{p,q\} &: \quad p\ne q,\quad I(x)\subseteq M(p)\cup M(q).
+\end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:private}, each member of $I(x)$ is inherited from
+some parent. This proves the sole-carrier assertion and the coverage
+condition. A normal child inherits its parent's whole genome, disjoint
+from its own originating mutations. The latter are nonempty by (A4).
+\end{proof}
+
+The pool can use prior information. For instance, let the root have
+children $p,q,s$ with distinct originating markers. Give $p,q$ a hybrid
+leaf $x$ and $p,s$ another hybrid leaf $y$, transmitting all markers.
+The marker from $p$ is seen at $p,x,y$ and still forces $p$ at $x$
+if $Y=\{p,q,s\}$. Without a pool promise or known leaf status one
+needs a different test.
+
+\section{Recognition directly from the table}
+
+Say that two sets \emph{cross} if they intersect and neither contains
+the other. A family without a crossing is laminar.
+
+\begin{lemma}\label{lem:cross}
+Under (A4), a hybrid exists if and only if two observed supports cross.
+\end{lemma}
+\begin{proof}
+If every vertex is normal, the origins of two mutations carried by
+the same vertex lie on its path from the root. Each mutation persists
+along all paths from its origin, so their supports are nested.
+
+Conversely take a hybrid $h$ with no strict hybrid ancestor, and take
+distinct parents $u,v$ of $h$. Both are normal. Neither is the root
+since they are incomparable. Choose $i\in O(u)$ and $j\in O(v)$ by
+(A4). Every witness of $h$ carries both mutations. A witness $a$ of
+$u$ carries $i$ and cannot carry $j$, since $v\le a$ and $u\np a$
+would imply comparability of $u,v$. A witness of $v$ likewise carries
+$j$ and lacks $i$. Thus $S_i$ and $S_j$ cross.
+\end{proof}
+
+\begin{theorem}[Isolated crossing]\label{thm:isolated}
+Assume (A3) and (A4). Suppose a crossing occurs and every crossing is
+between the same supports $\{x,p\}$ and $\{x,q\}$.
+If $Q(x)=Q(p)=Q(q)=\varnothing$, then $x$ is hybrid,
+$\pr(x)=\{p,q\}$, and $\ch(p)=\ch(q)=\{x\}$.
+\end{theorem}
+\begin{proof}
+The supports in the hypothesis make $x,p,q$ distinct. First,
+\[
+ M(x)=M(p)\cup M(q).
+\]
+Indeed a character at $p$ absent from $x$ must have another observed
+carrier, so its support would cross $\{x,p\}$ without containing $x$.
+The same applies to $q$. Conversely a character of $x$ absent from
+both $p$ and $q$ has another carrier, giving a crossing with $\{x,p\}$
+whose other support omits $q$.
+
+Take $h,u,v,i,j$ as in the proof of Lemma~\ref{lem:cross}. Interchange
+the parents if necessary so $S_i=\{x,p\}$ and $S_j=\{x,q\}$.
+A witness of $h$ carries both markers and hence is $x$. A witness of
+$u$ carries $i$ but lacks $j$ and hence is $p$. Thus
+$h\np x$ and $u\np p$.
+
+Suppose $u\ne p$. Then $p$ is normal and nonroot. A mutation originating
+at $p$ exists by (A4) and occurs in $M(x)$ by the equality above, so
+$p\le x$. On tracing $h\np x$ backwards, either $p\le h$ or $p$ lies
+on the normal path after $h$. The second case would put $j$ in $M(p)$,
+as would $p=h$. The first case with $p\ne h$ gives $u<p<h$, violating
+nonredundancy of $u\to h$. Hence $u=p$, and symmetrically $v=q$.
+
+If $h\ne x$, the normal nonroot vertex $x$ would originate a mutation
+carried by $p$ or $q$, both strict ancestors. Thus $h=x$ and (A3)
+identifies its entire parent set. Each parent originates a mutation
+with the stated pair support. Its only child must be $x$ by the
+witness argument for such supports.
+\end{proof}
+
+An isolated crossing is an observable sufficient condition. It requires
+no prior leaf designation and can also recognize an internal hybrid.
+The next test uses supports of characters present in the proposed
+triple and works even when other crossings occur.
+
+\subsection*{A terminal hybrid with full transmission}
+
+Call the parents of hybrids \emph{active} if
+\[
+  O(u)\ne\varnothing \quad\text{whenever }u\to h
+                                  \text{ and }h\text{ is hybrid}.
+  \tag{P}
+\]
+This condition permits multiple hybrid children and permits a hybrid
+parent with a mutation of its own.
+
+\begin{lemma}[Orientation]\label{lem:orient}
+Assume (A4). Condition (A5) implies (P). Under (P), if
+$S_i=\{x,p\}$ and $M(p)\subsetneq M(x)$, then $i\in O(p)$.
+\end{lemma}
+\begin{proof}
+No parent of a hybrid is the root, so (A5) and (A4) give (P).
+
+We first exclude any configuration $u\to d$, $d\np p$, $u\np x$
+with $d$ hybrid. Another parent $v$ of $d$ originates a mutation
+by (P). This mutation reaches $d$, then $p$, and hence belongs to
+$M(x)$. Consequently $v\le x$ and $u\np x$, which makes $v$ and
+$u$ comparable.
+
+The origin of $i$ cannot be $x$. Such an origin would have a child
+$d$ with $d\np p$. If $d$ were normal, then $M(x)\subseteq M(p)$,
+and if $d$ were hybrid we would have the excluded configuration with
+$u=x$. If the origin $u$ were hidden, choose the children $c,d$ of
+the pair-support observation above with $c\np x$, $d\np p$ and at
+least one of them normal. If $d$ is normal, then $p$ is normal and
+nonroot. A mutation from $O(p)$ belongs to $M(x)$, giving $d\le p\le x$
+in contradiction to the separation of the branches through $c,d$.
+If $d$ is hybrid then $c$ is normal, so $u\np x$ and we again have
+the excluded configuration. Only the origin $p$ remains.
+\end{proof}
+
+\begin{theorem}[Full transmission]\label{thm:recognize}
+Assume (A3), (A4) and (P). For distinct $x,p,q\in X$ the table satisfies
+\[
+ \exists i,j\qquad S_i=\{x,p\},\qquad S_j=\{x,q\},\qquad
+ I(x)=M(p)\cup M(q)                                      \tag{1}
+\]
+if and only if $x$ is a hybrid leaf with parent set $\{p,q\}$,
+$\ch(p)=\ch(q)=\{x\}$, and $M(p)\cup M(q)\subseteq M(x)$.
+\end{theorem}
+\begin{proof}
+Suppose (1) holds. Each of $M(p),M(q)$ is a proper subset of
+$M(x)$ because it lacks the other marker. Lemma~\ref{lem:orient}
+gives $i\in O(p)$ and $j\in O(q)$, hence $p<x$ and $q<x$.
+Only $x$ among observed vertices carries both markers.
+
+Suppose $x$ is normal and let $t$ be its parent. Both markers must
+be inherited, so $t$ carries them. In particular $t$ is hidden and
+$p,q$ are strict ancestors of $t$. A mutation originating at $t$
+would reach $x$ and would be nonprivate there by
+Lemma~\ref{lem:private}. By (1) it would occur at $p$ or $q$,
+an impossibility. Thus $O(t)=\varnothing$. By (P) every child of
+$t$ is normal. Since $t$ is hidden, it has a child $d$ other than
+$x$. A witness of $d$ would carry both markers, so $d\le x$,
+contradicting nonredundancy of $t\to x$.
+
+It follows that $x$ is hybrid. The pair supports from the observed
+origins $p,q$ each force a unique child with a normal path to $x$.
+That child can only be $x$, and (A3) gives the parent set.
+Any mutation originating at $x$ must be private by (1), since it is
+absent from its strict ancestors. If such a mutation exists,
+Lemma~\ref{lem:private} makes $x$ a leaf. Otherwise (P) allows only
+normal children of $x$. Any such child would have a witness carrying
+both markers strictly below $x$, again impossible. Full transmission
+follows from (1).
+
+Conversely each parent originates a mutation by (P). These reach $x$
+and have exactly the required pair supports because $x$ is a leaf
+and the sole child of each parent. The coverage argument in
+Theorem~\ref{thm:pool} yields $I(x)\subseteq M(p)\cup M(q)$.
+Full transmission gives the reverse inclusion, since each parental
+mutation is observed at a vertex other than $x$.
+\end{proof}
+
+The test permits a private set at $x$, and the other samples may have
+private mutations of their own. A terminal event satisfying (1)
+violates (A7). The proof uses neither (A6) nor (A8). Condition (P)
+is a hypothesis on the underlying network, so one cannot generally
+apply (1) to all explanations of a table.
+
+\section{Where identification fails}
+
+\begin{proposition}\label{prop:limits}
+Under (A3) and (A4) the following examples exist.
+\begin{enumerate}
+\item A hybrid leaf has the same pair supports in two networks agreeing
+on the entire observed table. A label names a parent in one and a
+normal descendant of a hidden parent in the other. Both networks
+satisfy (A5), (A7) and admit increasing times equal on co-parents.
+\item A fully transmitting terminal hybrid satisfies (1) and (P) with
+one parent itself hybrid.
+\item The same table satisfies (1) at a hybrid leaf in a network with
+(P) and at a normal internal vertex in one without (P).
+\item The isolated crossing test can identify an internal hybrid even
+when every private set is empty.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In the examples, juxtaposition denotes a set of markers and a dot
+denotes the empty set. Each table gives all mutated genomes,
+including any unobserved row. Origins are the markers at a vertex
+absent from all its parents.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=.82cm,>=stealth,
+  sample/.style={draw=edge,circle,inner sep=1pt,minimum size=5.4mm,text=edge},
+  hybrid/.style={sample,draw=event,text=event,fill=event!6},
+  hidden/.style={sample,dashed},arc/.style={->,edge,thick},
+  swap/.style={->,event,very thick}]
+\foreach \dx/\first/\second/\panel in {0/p/u/A,6.6/u/p/B}{
+\begin{scope}[shift={(\dx,0)}]
+\node[sample] (r) at (0,0) {$r$};
+\node[sample] (s) at (0,-1) {$s$};
+\node[hidden] (u) at (0,-2) {$u$};
+\node[sample] (p) at (0,-3.2) {$p$};
+\node[sample] (q) at (-2,-2.5) {$q$};
+\node[sample] (w) at (2,-2.5) {$w$};
+\node[hybrid] (x) at (-1.25,-4.5) {$x$};
+\node[hybrid] (y) at (1.25,-4.5) {$y$};
+\draw[arc] (r) to (s);
+\foreach \a/\b in {s/u,s/q,s/w,u/p,q/x,w/y}{\draw[arc] (\a) to (\b);}
+\draw[swap] (\first) to (x);
+\draw[swap] (\second) to (y);
+\node[font=\bfseries] at (-1.9,0) {\panel};
+\end{scope}}
+\end{tikzpicture}
+\caption{The observed genomes coincide. The dashed vertex $u$ is
+hidden. In A the mutation shared by $p$ and $x$ originates at $p$,
+and in B it originates at $u$.}
+\label{fig:ambiguous}
+\end{figure}
+
+\emph{A hidden parent.}
+Use the graphs in Figure~\ref{fig:ambiguous}, with $u$ the only hidden
+vertex. Their common arcs are $r\to s$, $s\to u,q,w$, $u\to p$,
+$q\to x$ and $w\to y$. Add $p\to x,u\to y$ in A and
+$u\to x,p\to y$ in B. The genomes are
+\[
+\begin{array}{c|cccccccc}
+v&r&s&u&p&q&w&x&y\\\hline
+ M_A(v)&\cdot&\rho&\rho\delta&\rho\alpha\delta&\rho\beta&\rho\gamma&\alpha\beta&\delta\gamma\\
+ M_B(v)&\cdot&\rho&\rho\alpha&\rho\alpha\delta&\rho\beta&\rho\gamma&\alpha\beta&\delta\gamma.
+\end{array}
+\]
+The markers $\rho,\beta,\gamma$ originate at $s,q,w$ respectively.
+The origins of $\alpha,\delta$ exchange positions between $u,p$.
+Each hybrid receives both immediate origins and loses $\rho$ from
+both parents. The hidden vertex $u$ has a normal child $p$ in the
+sample. The time vectors in table order are $(0,1,2,3,3,2,4,4)$
+and $(0,1,2,3,2,3,4,4)$. Strict increase along arcs with equality
+on co-parents implies acyclicity and excludes redundant arcs.
+All parents of hybrids are normal and have only one hybrid child.
+Condition (A6) fails at the event with parent $p$, since the only
+other child of $u$ is hybrid. The observed support of $\alpha$ is
+$\{p,x\}$ in both tables, but only A has the arc $p\to x$.
+
+\emph{Two uses of the same graph.}
+For the second and fourth assertions let the root $0$ have children
+$1,2,4$. Let $3$ have parents $1,2$ and $5$ have parents $3,4$.
+Sample all vertices. Times in vertex order are $(0,1,1,2,2,3)$.
+Take genomes
+\[
+\begin{array}{c|cccccc}
+v&0&1&2&3&4&5\\\hline
+\text{active}&\cdot&c&d&acd&b&abcd\\
+\text{internal}&\cdot&a&b&ab&c&c .
+\end{array}
+\]
+In the first row, $3$ originates $a$ and transmits all its mutations
+to $5$. All parents of hybrids originate markers. Condition (1)
+holds with $(x,p,q)=(5,3,4)$, while (A5) and (A7) fail.
+In the second row $3$ originates nothing, so $5$ may lose both $a,b$.
+The supports of $a,b$ cross at $3$, and that of $c$ is disjoint from
+both. Thus the first hybrid is identified even though it has a child.
+
+\emph{The role of activity.}
+For the third assertion, use observed set $\{0,\ldots,7\}$.
+In both graphs the root $0$ has children $1,2$, and both $3$ and $4$
+have parents $1,2$. The table is
+\[
+\begin{array}{c|cccccccc}
+v&0&1&2&3&4&5&6&7\\\hline
+M(v)&\cdot&c&d&cd&cd&a&b&ab .
+\end{array}
+\]
+In graph C add $0\to5,6$ and $5,6\to7$. The new branches have
+origins $a$ at $5$ and $b$ at $6$. In graph D add a hidden vertex
+$8$ with $M(8)=\{b\}$ and arcs
+\[
+ 0\to8,\qquad 8\to7,6,\qquad 4\to6,\qquad 7,3\to5.
+\]
+Here $b$ originates at $8$ and $a$ at $7$. The hidden vertex has
+normal child $7$. At the hybrid children $5,6$ the contributions
+from $3,4$ can be empty because $O(3)=O(4)=\varnothing$.
+Valid time vectors in vertex order are $(0,1,1,2,2,1,1,2)$ for C
+and $(0,1,1,3,2,4,4,3,2)$ for D.
+Condition (1) holds with $(x,p,q)=(7,5,6)$ throughout, whereas
+$7$ is a hybrid leaf in C and normal with child $5$ in D.
+\end{proof}
+
+\section{Exact insertion into a given network}
+
+Let $B$ be a known backbone satisfying (A1) through (A4), with observed
+set $X_0$. Its genomes and origins can be obtained from its observed
+rows by Lemma~\ref{lem:carrier}. A new sampled leaf $x$ is to have
+genome $G$ and prescribed parent set $P$ in $B$. Preserve all old arcs,
+genomes, origins, observed labels and the root. Put
+\[
+ R=G\setminus\bigcup_{a\in X_0}M(a),\qquad J=G\setminus R .
+\]
+Since every mutation anywhere in $B$ is observed, $R$ is absent from
+the entire backbone.
+
+\begin{theorem}\label{thm:attach}
+Such an extension satisfying (A1) through (A4) exists exactly in the
+following cases, with no sampling requirement on $P$.
+\begin{enumerate}
+\item $P=\{p\}$, $R\ne\varnothing$ and $M(p)=J$.
+\item $P=\{p,q\}$, where $p,q$ are incomparable by ancestry and
+\[
+ J\subseteq M(p)\cup M(q),\qquad O(p)\cup O(q)\subseteq G.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The new leaf cannot be the root, so (A3) leaves only a singleton or a
+pair. Incomparability is necessary to exclude redundancy. The new
+private set $R$ equals $O(x)$ by Lemma~\ref{lem:private}. The normal
+inheritance identity used in Theorem~\ref{thm:pool} holds for any
+parent, sampled or hidden. With (A4) it gives the singleton conditions. For a pair, (A2)
+requires coverage of $J$ and transmission of both parental origin sets.
+
+Conversely, adjoin a fresh vertex with exactly the incoming arcs from
+$P$, and set $O(x)=R$ and $M(x)=G$. No old origin conflicts with $R$.
+For a singleton the hypotheses give normal inheritance and positivity.
+For a pair take each parental contribution to be the intersection of
+the parent's genome with $G$. The inclusions give precisely the hybrid
+equation and immediate transmission requirements. The new vertex is
+a sink, so there is no new path between old vertices. No incoming
+arc is redundant by incomparability. Old vertices keep their normal
+witnesses. Their outdegrees can only increase, so any old vertex ending with
+outdegree at most one was already sampled. The new sampled leaf
+is its own witness.
+\end{proof}
+
+The construction allows hidden parents because it starts from a valid
+backbone. Deleting a leaf from an arbitrary network could leave an
+unobserved unary vertex, so using this test in reverse requires checking
+the backbone condition first.
+
+\section{Exact recognition across all explanations}
+
+Let $D$ be a table of $k$ labeled genomes with a designated root row
+$r$, and let $s$ be the number of distinct nonempty supports of its
+columns. An explanation is a network satisfying (A1) through (A4)
+together with an injection $\ell$ of the labels onto the base set.
+The root is $\ell(r)$, and the genome at $\ell(a)$ is $D(a)$ for
+each label $a$. We allow arbitrary unmeasured vertices consistent
+with these conditions.
+
+Put $c=(k-3)_+$, where $a_+=\max\{0,a\}$, and set
+\[
+ B(k,s)=\min\{k+(k-2)_++c,\;1+c+s\}.
+\]
+
+\begin{lemma}\label{lem:bound}
+Every explanation has at most $c$ hybrids and at most $B(k,s)$ vertices.
+For $k\ge3$ the vertex bound is $\min\{3k-5,k+s-2\}$.
+The hybrid and both vertex bounds can be attained simultaneously.
+\end{lemma}
+\begin{proof}
+Let $n$ be the vertex count and $h$ the number of hybrids.
+Choose one observed witness reached by a normal path from each hybrid.
+These witnesses are distinct. Normal paths with the same endpoint
+trace back along unique incoming arcs until one starting point is reached,
+and a hybrid cannot occur after the start of a normal path.
+For the use of normal paths in size bounds see \cite{normal}.
+
+If $h>0$, choose a hybrid with no hybrid ancestor other than itself.
+Both its parents are reached from the root by normal paths.
+Each parent has an observed witness on a continuation of such a path.
+The witnesses differ since the parents are incomparable, and neither
+is the root. These samples and the root cannot be witnesses of any
+hybrid, by the same backwards tracing argument. Thus $h+3\le k$
+whenever $h>0$, giving $h\le c$ in all cases.
+
+Each hidden vertex has at least two children, and the sampled root
+has at least one if $n>1$. In this case counting arcs by both ends gives
+\[
+  2(n-k)+1\le |E|=n-1+h,\qquad n\le 2k-2+h .
+\]
+Allowing the singleton graph yields $n\le k+(k-2)_++c$.
+By (A4) each of the $n-1-h$ normal nonroot vertices originates a
+mutation. Choose one at each vertex. Their supports are nonempty and
+distinct since the most recent common ancestor of each support is its
+origin. Hence $n-1-h\le s$, giving $n\le 1+c+s$.
+
+For equality take the arcs
+\[
+ 0\to1,\quad 1\to2,3,\quad 2\to4,6,\quad 3\to5,6
+\]
+with root $0$ and observed vertices $0,4,5,6$.
+Every hidden vertex has a normal path to a sample and the arcs join
+successive levels. At each normal nonroot vertex originate a distinct
+marker, and at the hybrid $6$ transmit both parental genomes in full.
+The markers have supports $\{4,5,6\},\{4,6\},\{5,6\},\{4\},\{5\}$,
+respectively. Here $h=1$, $k=4$, $s=5$ and both bounds give $n=7$.
+\end{proof}
+
+For a property $T$ of the network and labeling, define
+$\mathcal S_D(T)$ by the following finite test.
+\begin{enumerate}
+\item Enumerate $n\le B(k,s)$, label placements $\ell$ into
+$\{0,\ldots,n-1\}$ and a parent set of size at most two for each
+vertex. Discard noninjective placements and graphs failing (A1)
+with root $\ell(r)$ and base set $\operatorname{im}\ell$.
+\item For each observed character, find the most recent common
+ancestor of its support in this graph. Reject the shape if any is
+missing. Place the origin there. Determine the character's
+carriers using normal paths as in Lemma~\ref{lem:carrier}. Assign
+no unobserved mutations.
+\item Check the sample rows and all assumptions (A1) through (A4).
+The test succeeds if some retained explanation satisfies $T$.
+\end{enumerate}
+For the triple $x,p,q$ let $H$ assert that $\ell(x)$ is hybrid with
+parent set $\{\ell(p),\ell(q)\}$.
+
+\begin{theorem}\label{thm:search}
+At a fixed labeled graph satisfying (A1), at most one assignment of
+genomes and origins is compatible with the table and (A2).
+For any $T$, $\mathcal S_D(T)$ holds exactly when some explanation
+satisfies $T$. In particular
+\[
+ \mathcal S_D(H)\ \land\ \neg\mathcal S_D(\neg H)
+\]
+holds exactly when the table admits an explanation and every
+explanation has the specified hybrid and parents.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:carrier}, each character in a compatible assignment
+has the origin and carriers computed in the test. This proves uniqueness
+even if no positivity or indegree bound is imposed. A retained witness
+is an explanation by the checks in the final step. Conversely, given
+any explanation satisfying $T$, Lemma~\ref{lem:bound} includes its
+size in the search. Index its vertices, retaining the labeling, and
+choose its actual parent sets. The computed decoration is exactly
+its own, so the test finds it. Applying this equivalence to $H$ and
+$\neg H$ gives the stated nonvacuous recognition criterion.
+\end{proof}
+
+Here $T$ may refer to the indexing if the explanation is given on
+an indexed vertex set. For abstract graphs one takes a property
+invariant under relabeling of vertices, as $H$ is. For an algorithm,
+the test for $T$ must be effective. In particular one can require
+that the hybrid be a leaf or that it be the only child of each parent.
+Testing every sampled triple finds all forced triples. When the
+positive and negative tests both succeed, their witnesses establish
+ambiguity. If neither succeeds, the table is incompatible.
+
+\paragraph{Cost.}
+For $m$ characters, the crossing and full-transmission tests are
+polynomial in $k,m$. For example a scan of all column pairs takes
+$O(km^2)$ time. With backbone genomes, origins and reachability
+available, all insertions among $b$ possible parents take
+$O(b^2(m+1))$ time. For exact recognition each index has
+$1+n+\binom n2$ possible parent sets, and there are at most $n^k$
+placements. Reachability, normal paths, common ancestors and
+transmission are polynomial checks. Thus a direct enumeration gives
+a $2^{O(k\log k)}\operatorname{poly}(k,m)$ time bound for $H$.
+
+\paragraph{Enumeration checks.}
+An implementation can enumerate vertices by increasing longest-path
+depth, breaking ties by index. The root is first, earlier vertices
+supply the parents, and hidden vertices can be named in their order
+of appearance. This represents every graph up to hidden relabeling.
+A hidden vertex still without a normal child needs a future normal
+vertex of its own. Distinct such requests cannot use the same
+child. The bounds on normal and hybrid vertices in the proof of
+Lemma~\ref{lem:bound} therefore permit early rejection. A normal
+edge between sampled vertices requires strict genome containment by
+(A4). A laminar table needs no hybrid choices by Lemma~\ref{lem:cross}.
+
+The accompanying tests compare the resulting graph sets with direct
+enumeration of graphs, origin locations and carrier sets, up to
+permutations of hidden vertices. They use all binary tables with empty
+root row for $(k,m)\in\{(3,3),(4,2),(4,3),(5,2)\}$. This independent
+check includes incompatible rows and multiple explanations. Its role
+is to test the implementation. The mathematical criterion applies at
+all sample sizes.
+
+\begin{thebibliography}{9}
+\bibitem{willson}
+S.~J.~Willson.
+Reconstruction of certain phylogenetic networks from the genomes at
+their leaves. \emph{Journal of Theoretical Biology} 252 (2008), 338--349.
+\href{https://doi.org/10.1016/j.jtbi.2008.02.015}{\mbox{doi:10.1016/j.jtbi.2008.02.015}}.
+\bibitem{normal}
+S.~J.~Willson.
+Properties of normal phylogenetic networks.
+\emph{Bulletin of Mathematical Biology} 72 (2010), 340--358.
+\href{https://doi.org/10.1007/s11538-009-9449-z}{\mbox{doi:10.1007/s11538-009-9449-z}}.
+\bibitem{baroni}
+M.~Baroni and M.~Steel.
+Accumulation phylogenies.
+\emph{Annals of Combinatorics} 10 (2006), 19--30.
+\href{https://doi.org/10.1007/s00026-006-0271-0}{\mbox{doi:10.1007/s00026-006-0271-0}}.
+\bibitem{dist}
+S.~J.~Willson.
+Reconstruction of some hybrid phylogenetic networks with homoplasies
+from distances. \emph{Bulletin of Mathematical Biology} 69 (2007), 2561--2590.
+\href{https://doi.org/10.1007/s11538-007-9232-y}{\mbox{doi:10.1007/s11538-007-9232-y}}.
+\end{thebibliography}
+\end{document}

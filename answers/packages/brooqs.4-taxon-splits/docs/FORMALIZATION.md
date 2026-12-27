@@ -1,0 +1,17 @@
+# Taxon-level recovery from quartet similarities
+
+The [manuscript](paper.pdf) uses the labels in [paper_routes.tsv](paper_routes.tsv). The declarations in [Main](../lean/TaxonSplits/Main.lean) call the corresponding proofs in `TaxonSplitsProof`. [Defs](../lean/TaxonSplits/Defs.lean) and [Framework](../lean/TaxonSplits/Framework.lean) define the inputs and outputs. A split is oriented away from taxon zero. A display is a finite set of compatible internal splits with deficits strictly between zero and one.
+
+| Paper | Lean results | Interpretation |
+| --- | --- | --- |
+| `thm:approx` | `tree_product_bound`, `tree_expansion`, `mixture_product_bound`, `product_le_error`, `mixture_expansion` | Pair enumeration gives the linear coefficient. Compatibility rules out conflicting active edges. The product defect dominates each path defect and is bounded by half the squared total deficit. |
+| `thm:approx` | `edge_distance_identity`, `represents_linear` | The split coefficient contributes a balance-independent internal weight and endpoint terms. The mixture probabilities sum to one. |
+| `thm:circular` | `weight_iff`, `circular_index`, `pendant_safe` | Positive probabilities identify support. An interval order gives the lower bound and an attaining quartet for every internal split. A sufficient signal makes the pendant coefficients nonnegative. |
+| `thm:recover` | `isolation_lipschitz`, `product_support`, `threshold_support`, `recover_displayed` | The intermediate comparisons accept the isolation identity as input. The last theorem derives it from circularity and proves existence of an attaining index above the cutoff exactly for displayed splits. |
+| `thm:compress` | `proxy_error`, `truncate_band`, `spectral_support`, `recover_proxy` | The centered quadratic form bound controls the hollow entries. The spectral expansion and Parseval identity are inputs to the band calculation. The final decoder takes circularity and the numerical margin. |
+| `thm:sample` | `matrix_tail`, `sample_recovery` | Independent bounded matrix observations suffice. The outer probability controls direct recovery and all proxies with the stated accuracy on the same data. |
+| `prop:spectral` | `split_eigenpair`, `projected_sign`, `spectral_sign` | The unit split vector, variational estimate and both sign margins are proved. The operator error bound is an input. |
+
+The quartet law is the starting point in Lean. The biological conditioning, circularity for level-one networks and reconstruction of the graph from the split union are manuscript arguments. The sufficient row-sum estimate for the operator error, complexity of enumeration and spectral examples are separate from the formal targets. The exact test suite checks the split decoder on synthetic network mixtures. Numerical matrix diagonalization is subject to rounding.
+
+The [Challenge](../lean/palomar/TaxonSplits/Challenge.lean) imports the definitions and contains the comparison placeholders. The [Solution](../lean/palomar/TaxonSplits/Solution.lean) imports the library. The [audit](../lean/scripts/Audit.lean) traverses the library and Solution, including generated declarations. It admits only `propext`, `Classical.choice` and `Quot.sound`. The [target generator](../checks/sync_palomar.py) reads the signatures and labels in Main. The [replay](../checks/comparator.py) exports both sides locally and checks the solution using Lean, nanoda and verified con-ron.
