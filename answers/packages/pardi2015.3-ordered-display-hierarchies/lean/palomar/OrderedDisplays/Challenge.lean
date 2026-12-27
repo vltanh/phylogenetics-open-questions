@@ -1,13 +1,14 @@
-import OrderedDisplays.Defs
+module
 
-open scoped BigOperators
-set_option autoImplicit false
+public import OrderedDisplays.Model
+
+@[expose] public section
+
+open OrderedDisplays OrderedDisplays.Quartet OrderedDisplays.Network
+open OrderedDisplays.Network.Triangle
 
 namespace OrderedDisplaysChallenge
 
-open OrderedDisplays
-
-/-- Lemma 1. The LCA path determines the unique smallest absolute exponential base. -/
 theorem smallest_exponential_base {L : Type} [DecidableEq L]
     (t : Hierarchy L) (ht : Valid t) (i j : L) (hi : i ∈ labels t) (hj : j ∈ labels t)
     (hij : i ≠ j) :
@@ -18,7 +19,6 @@ theorem smallest_exponential_base {L : Type} [DecidableEq L]
       ∀ k : ℕ, normalizedCross t i j k = ∑ a ∈ B, coefficient a * a^k := by
   sorry
 
-/-- Theorem 1. Bounded-lag marginal and pair-law identification. -/
 theorem finite_hierarchy_reconstruction {L : Type} [DecidableEq L]
     (s t : Hierarchy L) (hs : Valid s) (ht : Valid t)
     (d : ℕ) (hds : depth s ≤ d) (hdt : depth t ≤ d)
@@ -27,7 +27,6 @@ theorem finite_hierarchy_reconstruction {L : Type} [DecidableEq L]
     Same s t := by
   sorry
 
-/-- Theorem 2. Figure S10 has matching marginals but different lag determinants. -/
 theorem figure_S10_lag_separation (p q rho sigma rho' sigma' : ℝ)
     (h₁ : Valid (figS10First p q rho sigma))
     (h₂ : Valid (figS10Second (1-(1-p)*(1-q)) (p/(1-(1-p)*(1-q))) rho' sigma')) :
@@ -37,11 +36,190 @@ theorem figure_S10_lag_separation (p q rho sigma rho' sigma' : ℝ)
       lagDet s 0 = 0 ∧ 0 < lagDet t 0 := by
   sorry
 
-/-- Emission reduction at positive lags, with a common left-invertible emission matrix. -/
 theorem deconvolve_pair_law {L X : Type} [Fintype L] [Fintype X] [DecidableEq L]
     (E : Matrix X L ℝ) (left : Matrix L X ℝ) (h : left * E = 1)
     (J : Matrix L L ℝ) :
     left * (E * J * E.transpose) * left.transpose = J := by
+  sorry
+
+theorem binary_stationary {p r : ℝ} (h : Switch p r) : (binary p r).Stationary := by
+  sorry
+
+theorem binary_invertible {p r : ℝ} (hr : r ≠ 0) : (binary p r).invertible := by
+  sorry
+
+theorem experiment_properties {L : Type} {t : Hierarchy L}
+    (ht : Valid t) :
+    (experiment t).chain.Stationary ∧ (experiment t).chain.invertible := by
+  sorry
+
+theorem experiment_size {L : Type}
+    (t : Hierarchy L) :
+    Fintype.card (experiment t).State = 2^((labels t).length - 1) := by
+  sorry
+
+theorem two_lags {L : Type} [DecidableEq L]
+    (s t : Hierarchy L) (hs : Valid s) (ht : Valid t) (m : ℕ)
+    (hm : Odd m) (hv : 1 < m ∨ PositiveHold s)
+    (hπ : ∀ i, marginal i s = marginal i t)
+    (hj : ∀ k : ℕ, k = m ∨ k = m*2 → ∀ i j, i ≠ j → joint k i j s = joint k i j t) :
+    Same s t := by
+  sorry
+
+theorem lag_one_collision :
+    let u := figS10First (1/3) (1/2) (1/2) (3/5)
+    let v := figS10Second (2/3) (1/2) (1/2) (3/5)
+    Valid u ∧ Valid v ∧ PositiveHold u ∧ PositiveHold v ∧
+    (∀ i, marginal i u = marginal i v) ∧
+    (∀ i j, joint 1 i j u = joint 1 i j v) ∧ ¬ Same u v := by
+  sorry
+
+theorem emission_lift {H K X : Type} [Fintype H] [Fintype K]
+    (P : Chain H) (Q : Chain K)
+    [Nonempty H] [Fintype X] (e : H → X → ℝ) (f : K → X → ℝ)
+    (hp : P.invertible) (hq : Q.invertible) (he : ∀ i, ∑ x, e i x = 1)
+    (hf : ∀ i, ∑ x, f i x = 1) :
+    (∀ w : List X, w.length < Fintype.card H + Fintype.card K → P.law e w = Q.law f w) ↔
+    (∀ w : List ((X → ℝ) → ℝ), P.test e w = Q.test f w) := by
+  sorry
+
+theorem site_reconstruction {X : Type} [Fintype X]
+    (s t : Hierarchy (X → ℝ)) (hs : Valid s) (ht : Valid t)
+    (he : ∀ x ∈ labels s, Distribution x) (hf : ∀ x ∈ labels t, Distribution x)
+    (hw : ∀ w : List X,
+      w.length < 2^((labels s).length - 1) + 2^((labels t).length - 1) →
+      siteLaw s w = siteLaw t w) : Same s t := by
+  sorry
+
+theorem bounded_site_reconstruction {X : Type} [Fintype X]
+    (s t : Hierarchy (X → ℝ)) (hs : Valid s) (ht : Valid t)
+    (he : ∀ x ∈ labels s, Distribution x) (hf : ∀ x ∈ labels t, Distribution x)
+    (m : ℕ) (h₁ : (labels s).length ≤ m) (h₂ : (labels t).length ≤ m)
+    (hw : ∀ w : List X, w.length < 2^m → siteLaw s w = siteLaw t w) : Same s t := by
+  sorry
+
+theorem distinct (A B : Tripod)
+    {i j : Arm} (hij : i ≠ j) : A.column i ≠ B.column j := by
+  sorry
+
+theorem left_inverse (A : Tripod) : ∃ left : Matrix Arm Pattern ℝ, left * A.emissions = 1 := by
+  sorry
+
+theorem pair_formula (A : Tripod) (t : Hierarchy Arm) (ht : Valid t)
+    (k : ℕ) (x y : Pattern) :
+    A.siteJ t k x y =
+      (experiment t).chain.pair k (fun h => A.column ((experiment t).output h) x)
+        (fun h => A.column ((experiment t).output h) y) := by
+  sorry
+
+theorem pair_separation (A : Tripod) (p q r s r' s' : ℝ)
+    (h₁ : Valid (figS10First p q r s))
+    (h₂ : Valid (figS10Second (1-(1-p)*(1-q)) (p/(1-(1-p)*(1-q))) r' s')) :
+    let t := figS10First p q r s
+    let u := figS10Second (1-(1-p)*(1-q)) (p/(1-(1-p)*(1-q))) r' s'
+    A.siteJ t 1 ≠ A.siteJ u 1 ∨ A.siteJ t 2 ≠ A.siteJ u 2 := by
+  sorry
+
+theorem figure_sites (A B : Tripod)
+    (p q r s u v w z : ℝ) (ha : Switch p r) (hb : Switch q s)
+    (hc : Switch u w) (hd : Switch v z) :
+    ∃ word : List Pattern, word.length < 8 ∧
+      siteLaw (A.first p q r s) word ≠ siteLaw (B.second u v w z) word := by
+  sorry
+
+theorem intrinsic_skeleton {X : Type} {G F : Graph X}
+    (S : Skeleton G) (T : Skeleton F) (C : Coincide G F) :
+    namedGraph G = namedGraph F := by
+  sorry
+
+theorem skeleton_reconstruction {X : Type} {G F : Graph X}
+    (S : Skeleton G) (T : Skeleton F) (RG : Registered G)
+    (RF : Registered F) (C : Coincide G F) : G = F := by
+  sorry
+
+theorem ordered_network {X V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : Net X V) (M : Net X W) (h : N.Sound) (h' : M.Sound)
+    (hm : ∀ f, N.single f = M.single f)
+    (hj : ∀ k : ℕ, k = 3 ∨ k = 6 → ∀ f g, N.lagged k f g = M.lagged k f g) :
+    N.graph = M.graph ∧
+    ∃ e : V ≃ W, ∀ v, N.tag v = M.tag (e v) ∧ Same (N.tree v) (M.tree (e v)) := by
+  sorry
+
+theorem network_sites {X V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    {A : Type} [Fintype A] (N : Net X V) (M : Net X W)
+    (h : N.Sound) (h' : M.Sound) (u : N.Space → A → ℝ) (v : M.Space → A → ℝ)
+    (hu : ∀ s, Distribution (u s)) (hv : ∀ s, Distribution (v s))
+    (decode : (A → ℝ) → Display X)
+    (du : ∀ s, decode (u s) = N.view s) (dv : ∀ s, decode (v s) = M.view s)
+    (hw : ∀ word : List A,
+      word.length < 2^(∑ i, ((labels (N.tree i)).length - 1)) +
+        2^(∑ i, ((labels (M.tree i)).length - 1)) →
+      N.chain.law u word = M.chain.law v word) :
+    N.graph = M.graph ∧
+    ∃ e : V ≃ W, ∀ i, N.tag i = M.tag (e i) ∧ Same (N.tree i) (M.tree (e i)) := by
+  sorry
+
+theorem symmetric_network_sites {X V W : Type} [Fintype X] [DecidableEq X] [Fintype V] [DecidableEq V]
+    [Fintype W] [DecidableEq W]
+    (N : Net X V) (M : Net X W) (h : N.Sound) (h' : M.Sound)
+    (R : N.Space → X → Route X) (T : M.Space → X → Route X)
+    (hr : N.Tracks R) (ht : M.Tracks T) (k : ℝ) (hk : 0 < k) (hu : k < 1)
+    (hw : ∀ word : List (Column X),
+      word.length < 2^(∑ i, ((labels (N.tree i)).length - 1)) +
+        2^(∑ i, ((labels (M.tree i)).length - 1)) →
+      N.siteData k R word = M.siteData k T word) :
+    N.graph = M.graph ∧
+    ∃ e : V ≃ W, ∀ i, N.tag i = M.tag (e i) ∧ Same (N.tree i) (M.tree (e i)) := by
+  sorry
+
+theorem unknown_marker {X V W : Type} [Fintype X] [DecidableEq X]
+    [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+    (N : Net X V) (M : Net X W) (h : N.Sound) (h' : M.Sound)
+    (R : N.Space → X → Route X) (T : M.Space → X → Route X)
+    (hr : N.Tracks R) (ht : M.Tracks T)
+    (hs : ∃ v w d m, v ≠ w ∧ N.graph v (none,d) ∧ N.graph w (none,m))
+    (hs' : ∃ v w d m, v ≠ w ∧ M.graph v (none,d) ∧ M.graph w (none,m))
+    (k l : ℝ) (hk : 0 < k) (hu : k < 1) (hl : 0 < l) (hv : l < 1)
+    (hw : ∀ word : List (Column X),
+      word.length < 2^(∑ i, ((labels (N.tree i)).length - 1)) +
+        2^(∑ i, ((labels (M.tree i)).length - 1)) →
+      N.siteData k R word = M.siteData l T word) :
+    k = l ∧ N.graph = M.graph ∧
+    ∃ e : V ≃ W, ∀ i, N.tag i = M.tag (e i) ∧ Same (N.tree i) (M.tree (e i)) := by
+  sorry
+
+theorem different_child (m x : Bool) : reticulate m x ↔ x = m := by
+  sorry
+
+theorem same_view (s : Bool) : display (graph false s) = display (graph true s) := by
+  sorry
+
+theorem tied_paths (m : Bool) :
+    route m false (some m) ≠ route m true (some m) ∧
+    Realizes (fun u a => ∃ s, graph m s u a) (some m,4) (route m false (some m)) ∧
+    Realizes (fun u a => ∃ s, graph m s u a) (some m,4) (route m true (some m)) := by
+  sorry
+
+theorem same_ordered_law {A : Type} (p r : ℝ) (e : Display Taxon → A → ℝ) (w : List A) :
+    (binary p r).law (fun s => e (display (graph false s))) w =
+      (binary p r).law (fun s => e (display (graph true s))) w := by
+  sorry
+
+theorem sharp_separation (A B : Tripod) (p q r s u v w z : ℝ)
+    (ha : Switch p r) (hb : Switch q s) (hc : Switch u w) (hd : Switch v z) :
+    ∃ word : List Pattern, word.length ≤ 3 ∧
+      siteLaw (A.first p q r s) word ≠ siteLaw (B.second u v w z) word := by
+  sorry
+
+theorem sharp_collision (A : Tripod) (word : List Pattern) (hw : word.length ≤ 2) :
+    siteLaw (A.first (1/3) (1/2) (1/2) (3/5)) word =
+    siteLaw (A.second (2/3) (1/2) (1/2) (3/5)) word := by
+  sorry
+
+theorem determinant_error (x y z u v w e : ℝ)
+    (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hv : |v| ≤ 1) (hw : |w| ≤ 1)
+    (hx' : |u-x| ≤ e) (hy' : |v-y| ≤ e) (hz' : |w-z| ≤ e) :
+    |(u*w-v^2)-(x*z-y^2)| ≤ 4*e := by
   sorry
 
 end OrderedDisplaysChallenge

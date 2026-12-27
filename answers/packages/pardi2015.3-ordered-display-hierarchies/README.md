@@ -1,16 +1,34 @@
-# Identifying reticulation order from lagged displayed trees
+# Recovering reticulation order from weighted displays and ordered sites
 
-The two networks in [Pardi and Scornavacca, Figure S10](https://doi.org/10.1371/journal.pcbi.1004135.s001) can assign the same probabilities to the same three weighted displayed trees. With independent stationary binary Markov switches at their two reticulations, one display depends on one switch in the first network and on both switches in the second. Its indicator's lag-zero, lag-one, and lag-two covariances give an exact separating determinant.
+[Pardi and Scornavacca](https://doi.org/10.1371/journal.pcbi.1004135) ask whether site order can reduce ambiguity between phylogenetic networks. In [Figure S10](https://doi.org/10.1371/journal.pcbi.1004135.s001), the same weighted trees can occur with exactly the same frequencies. The probability that a given tree recurs separates the networks. With binary symmetric mutation, the site laws already differ on a word of at most three consecutive patterns, even when the positive edge lengths are unknown and can differ between networks. The bound is sharp. There are positive transitions for which all adjacent-pair probabilities coincide.
 
-The general algorithm recovers a binary decision hierarchy with distinct terminal display labels when every switch has a nonzero eigenvalue of absolute value less than one. It finds the base of smallest absolute value in each cross-lag exponential expansion and reconstructs the hierarchy from the resulting distances. Repeated eigenvalues and product collisions are permitted. It recovers the stationary branch probabilities and transition laws, including signed correlations. Completely fresh switches can erase the hierarchy. The paper also gives an open set where the same figure can be distinguished from ordered site patterns under shared binary symmetric emissions.
+## Identification and its limits
 
-    python checks/verify.py
-    python checks/package.py
+At each nonroot vertex a binary decision tree chooses an incoming attachment. Its switches are independent stationary Markov chains with positive stationary masses and a nonzero second eigenvalue of absolute value less than one. At every aligned position, even unused switches advance. A weighted arc records a parent and the total attachment length.
 
-The exact checks cover signed and repeated rates, coincident exponential bases, a recovered hierarchy, the published weighted tie and the emission rank condition. PDF and standalone Palomar source are included. Lean v4.37.0-rc1 and Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8 are pinned. The Palomar schema is v0.4 at 99c678e569c7c4c0772db297c5ddd5e4c9b6322e with SHA-256 25ff6b25ca4511635aff4443cf20480c15e59dddf19591c730950b442ea54fce.
+On a finite rooted branching skeleton with positive lengths, assume that nonroot internal vertices have at least two distinct children and different routes to any one taxon have different lengths. The display marginal and joint display laws at lags 3 and 6 determine the weighted skeleton, the incoming decision trees and their switch laws up to exchanging children and switch states. A finite word bound applies to ordered binary symmetric sites with a root reference taxon. Its attenuation can be learned if both roots branch.
 
-[TeX](docs/paper.tex) · [PDF](docs/paper.pdf) · [Theorem map](docs/theorem-map.tsv) · [Palomar source](submission/palomar-source.zip)
+The results concern population laws. They leave the division of a total length along a stack unspecified. If route lengths tie, distinct labelled triangles can agree at every site order.
 
-Four draft Lean proofs remain unfinished. The continuity argument for the full-rank binary emissions and the pointwise consistency argument appear in the manuscript. Lean and Comparator execution were deferred.
+## Paper and proofs
 
-Fabio Pardi and Céline Scornavacca posed the question and gave the weighted pair. The-Anh Vu-Le directed research for Formal Phylogenetics. OpenAI Codex developed the draft, the exact checks, and the Lean statements.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Statement table](docs/theorem-map.tsv) · [Audit report](docs/REPORT.md) · [Credits](docs/CREDITS.md)
+
+The Lean proofs follow the paper's arguments. The [audit report](docs/REPORT.md) explains the representation of graphs, probability laws and the passage from the published figure to weighted tripods.
+
+## Local checks
+
+Run from the package root with Python 3.10 or later, PyYAML, jsonschema and the [pinned Lean toolchain](lean/lean-toolchain).
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/catalogue.py
+cd lean
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+cd ..
+python3 -B checks/comparator.py
+python3 -B checks/package.py
+```
+
+The [verification guide](docs/VERIFICATION.md) covers the independent examples, proof dependencies and kernel replay. The [standalone archive](submission/palomar-source.zip) includes the [Comparator configuration](lean/palomar/OrderedDisplays/comparator.json) and [formalization metadata](lean/palomar/OrderedDisplays/formalization.yaml).
