@@ -45,6 +45,13 @@ def eliminate(factors, rules, order):
     for rule in rules.values():
         if any(not 0 <= x <= 1 or weight <= 0 for x, weight in rule.items()) or sum(rule.values()) != 1:
             raise ValueError("each rule must have positive weights summing to one on [0,1]")
+    factors = list(factors)
+    for factor in factors:
+        scope = factor.scope
+        if len(set(scope)) != len(scope) or not set(scope) <= set(rules):
+            raise ValueError("each scope must contain distinct known variables")
+        if set(factor.table) != set(product((0, 1), repeat=len(scope))):
+            raise ValueError("expected a score for each switch assignment")
     domains = {var: tuple(rule) for var, rule in rules.items()}
     tables = [
         tabulate(factor.scope, domains, lambda point: bernoulli_factor(factor.scope, factor.table, point))
@@ -73,6 +80,8 @@ def eliminate(factors, rules, order):
 def beta_switch_moment(alpha, beta, ones, zeros):
     """Evaluate the Beta expectation of x**ones * (1-x)**zeros."""
     alpha, beta = Q(alpha), Q(beta)
+    if min(alpha, beta) <= 0 or min(ones, zeros) < 0:
+        raise ValueError("positive shapes and nonnegative exponents required")
     total = ones + zeros
     return (prod(alpha + k for k in range(ones)) * prod(beta + k for k in range(zeros))
             / prod(alpha + beta + k for k in range(total))) if total else Q(1)

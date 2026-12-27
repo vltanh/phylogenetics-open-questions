@@ -1,13 +1,33 @@
 # Exact integration of shared reticulation probabilities
 
-This draft addresses `jin2006.3` for the all-tree likelihood at fixed network and substitution parameters. Fresh independent probabilities have exactly the same effect as their means. For probabilities shared across sites, the draft characterizes which moments change the likelihood, gives an exact width-sensitive algorithm, and proves sharp joint support bounds when the switching emissions have full column rank.
+For Jin et al.’s all-tree score, independent fresh reticulation probabilities reduce exactly to their means. Sharing changes the observable law through rectangular moments. A sharp error bound uses the joint parent counts, and a Jukes–Cantor network can be distinguished from a tree with the same one-site law. Every product prior admits an exact grid with at most ⌊d/2⌋+1 nodes for a coordinate used at d sites. Under local column independence this grid is minimal even among signed joint formulas. Bucket elimination bounds the cost by the scope width. For fresh independent draws the expected best-tree score lies between the best-tree and all-tree scores at the means.
 
-- [Paper PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Source and prior work](docs/SOURCES.md)
-- [Python implementation](checks/integrate.py) and [exact synthetic checks](checks/verify.py)
-- [Draft Lean alignment](docs/FORMALIZATION.md)
-- [Pinned standalone Palomar archive](submission/palomar-source.zip) and [SHA-256](submission/palomar-source.sha256)
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Sources](docs/SOURCES.md)
 
-Run `python -B checks/verify.py` with Python 3.10 or newer. The reference integration routine takes one `Factor` per observed site. Its table maps tuples of binary switches in scope order to conditional likelihoods. Each probability variable has a quadrature rule mapping nodes to weights, and the caller supplies an elimination order. Passing fractions permits exact evaluation when these inputs are rational. A direct beta-moment expansion serves as an independent check.
+## Model
 
-Guohua Jin, Luay Nakhleh, Sagi Snir and Tamir Tuller posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, implementation, synthetic checks and draft Lean statements.
+A site sums over independent parent choices conditional on a vector of inheritance probabilities. A shared probability allows new switches at each use. Observations at different sites are conditionally independent. The data law can have dependent sites after integration. The best-tree criterion maximizes over switches and need not be a probability law.
+
+## Reproduction
+
+From the package root, use Python 3.10 or later and the Lean toolchain in `lean/lean-toolchain`. Comparator requires Lean's export tool, NanoDa and verified con-ron.
+
+```sh
+python3 -B checks/verify.py
+python3 -B checks/discrimination.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/comparator.py
+tectonic docs/paper.tex
+```
+
+The discrimination table has columns for block length, Beta(4,4), uniform, Beta(1/2,1/2), the endpoint law and elapsed seconds for the row. Probabilities use rational arithmetic. Timings depend on the computer.
+
+In the catalogue package, verify the distribution before regenerating the PDF.
+
+```sh
+sha256sum -c MANIFEST.sha256
+(cd submission && sha256sum -c palomar-source.sha256)
+python3 -B checks/package.py
+```
+
+The archive contains the sources, the paper, the proof map and the executable checks. The manifest and submission directory are distribution files. The Lean library and `Solution` contain the proofs. The separate `Challenge` contains statement placeholders.
