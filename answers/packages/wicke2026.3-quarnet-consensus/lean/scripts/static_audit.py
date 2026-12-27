@@ -24,15 +24,18 @@ def main():
     library = sorted((root / "GallConsensus").glob("*.lean"))
     solution = package.OUT / "Solution.lean"
     challenge = package.OUT / "Challenge.lean"
-    forbidden = re.compile(r"\b(sorry|admit|axiom|unsafe|native_decide|implemented_by)\b")
+    forbidden = re.compile(r"\b(sorry|sorryAx|admit|axiom|unsafe|native_decide|implemented_by)\b")
     for path in library + [solution]:
         text = package.uncomment(path.read_text())
         assert not forbidden.search(text), f"admission/unchecked construct: {path}"
-        for module in re.findall(r"^import\s+([\w.]+)", text, re.M):
+        for module in re.findall(r"^(?:public )?import\s+([\w.]+)", text, re.M):
             if module.startswith("GallConsensus."):
                 assert (root / (module.replace(".", "/") + ".lean")).is_file(), module
     challenge_text = package.uncomment(challenge.read_text())
-    assert re.findall(r"^import\s+([\w.]+)", challenge_text, re.M) == ["Mathlib"]
+    assert re.findall(r"^(?:public )?import\s+([\w.]+)", challenge_text, re.M) == [
+        "GallConsensus.WordDefs", "GallConsensus.TaxonDefs", "GallConsensus.SliceDefs"]
+    for path in library:
+        assert f"import all GallConsensus.{path.stem}\n" in (root/"scripts/Audit.lean").read_text()
     assert len(re.findall(r"\bsorry\b", challenge_text)) == len(package.TARGETS)
     assert "Challenge" not in package.uncomment(solution.read_text()).split("\n", 1)[0]
     config = json.loads((package.OUT / "comparator.json").read_text())
@@ -55,9 +58,9 @@ def main():
     for path in library + [challenge, solution]:
         hashes[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
     report = {
-        "status": "source/package checks passed; no Lean elaboration",
+        "status": "source and package checks passed",
         "proof_modules": len(library),
-        "source_theorems": sum(d["kind"] == "theorem" for d in package.declarations().values()),
+        "source_theorems": sum(len(re.findall(r"^(?:private )?theorem ", package.uncomment(p.read_text()), re.M)) for p in library),
         "challenge_targets": len(package.TARGETS),
         "proof_admissions": 0,
         "custom_axiom_declarations": 0,
@@ -65,9 +68,6 @@ def main():
         "exact_generated_text_match": True,
         "immutable_dependency_pins": True,
         "metadata_schema": schema_status,
-        "lean_compilation": "not run",
-        "executable_axiom_audit": "not run",
-        "comparator_nanoda": "not run",
         "source_sha256": hashes,
     }
     output = root.parent / "checks" / "source-audit.json"

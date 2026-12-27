@@ -1,4 +1,8 @@
-import Unrooted.Trees
+module
+
+public import Unrooted.Trees
+
+@[expose] public section
 
 namespace Unrooted
 
@@ -12,7 +16,7 @@ theorem pow_ratio_monotone (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
   | succ b hab ih =>
     have hb : 1 ≤ b := by omega
     have he : b-1+1 = b := by omega
-    have hmul : 2^b = 2^(b-1) * 2 := by rw [← he, pow_succ]
+    have hmul : 2^b = 2^(b-1) * 2 := by rw [← pow_succ, he]
     simp only [Nat.add_sub_cancel]
     rw [hmul]
     nlinarith [Nat.zero_le (2^(a-1))]
@@ -40,7 +44,7 @@ theorem scalar_pa_ratio (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
       _ ≤ ((n-1 : ℕ) : ℝ)/(4*c) := by
         apply (div_le_div_iff₀ (by norm_num) (by positivity)).2
         nlinarith
-      _ = paRatio n * (1/(2*c)) := by unfold paRatio; field_simp [ne_of_gt hcR] <;> ring
+      _ = paRatio n * (1/(2*c)) := by unfold paRatio; field_simp [ne_of_gt hcR]; ring
 
 theorem scalar_fp_ratio (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
     (hcn : c ≤ n-1) (hq : 1 ≤ q) (hqu : q ≤ 2^(c-1)) :
@@ -58,7 +62,7 @@ theorem scalar_fp_ratio (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
     (1 : ℝ)/(2*c) ≤ 2^(n-2)/(2*q*((n-1 : ℕ) : ℝ)) := by
       apply (div_le_div_iff₀ (by positivity) (by positivity)).2
       nlinarith
-    _ = fpRatio n * (1/(2*q)) := by unfold fpRatio; field_simp [ne_of_gt hqR, ne_of_gt hnR] <;> ring
+    _ = fpRatio n * (1/(2*q)) := by unfold fpRatio; field_simp [ne_of_gt hqR, ne_of_gt hnR]
 
 theorem scalar_pa_gap (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
     (hcn : c ≤ n-1) (hq : 1 ≤ q) (hqu : q ≤ 2^(c-1))
@@ -75,8 +79,9 @@ theorem scalar_pa_gap (n c q : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c)
       apply (div_le_div_iff₀ (by positivity) (by norm_num)).2
       nlinarith
     unfold paGap
-    norm_num
-    linarith
+    push_cast
+    rw [sub_self]
+    exact sub_nonneg.mpr hz
   · have hc2 : 2 ≤ c := by omega
     have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hql hc2
     have hcnR : (c : ℝ) ≤ (n-1 : ℕ) := by exact_mod_cast hcn
@@ -131,4 +136,5 @@ theorem coefficient_bounds (v : View) (h : v.Valid) (hn : 3 ≤ v.taxa) :
     scalar_pa_gap _ _ _ hn hc hcn hq hqu hql,
     scalar_fp_gap _ _ _ hn hc hcn hq hqu⟩
 
+end
 end Unrooted

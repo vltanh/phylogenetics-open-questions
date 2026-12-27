@@ -2,7 +2,7 @@
 
 ## Original formulation
 
-Navidi, Churchill and von Haeseler's Assumptions 2.1–2.3 make sites independent, use one tree across sites and impose conditional independence across lineages given the ancestral base at a site. Equation (2.1) assigns a $4\times4$ transition matrix to each branch. Equation (2.2) sums over the unobserved internal bases. The paragraph following (2.2) proposes that the substitution probability at an interior site can use the identities of the immediately preceding and succeeding bases. The $4^2=16$ possibilities are contexts indexing the central base's $4\times4$ matrices. The original data are aligned sequences and the model concerns substitutions. [Navidi, Churchill and von Haeseler (1993), §2, pp. 544–545](https://doi.org/10.2307/2532566) · [Publisher PDF in the companion library](https://github.com/formal-phylogenetics/lean4-phylo-library/blob/dc4b67075dd3221ed5a814b3513e64f0f30103c8/papers/lean4-phylo-algebraic/navidi1993/paper.pdf)
+Navidi, Churchill and von Haeseler's Assumptions 2.1–2.3 make sites independent, use one tree across sites and impose conditional independence across lineages given the ancestral base at a site. Equation (2.1) assigns a $4\times4$ transition matrix to each branch. Equation (2.2) sums over the unobserved internal bases. The paragraph following (2.2) proposes that the substitution probability at an interior site can use the identities of the immediately preceding and succeeding bases. The $4^2=16$ possibilities are contexts indexing the central base's $4\times4$ matrices. The original data are aligned sequences and the model concerns substitutions. [Navidi, Churchill and von Haeseler (1993), §2, pp. 544–545](https://doi.org/10.2307/2532566)
 
 ## The discrete-time construction
 

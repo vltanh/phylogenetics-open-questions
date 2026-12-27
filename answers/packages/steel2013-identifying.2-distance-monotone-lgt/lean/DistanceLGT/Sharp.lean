@@ -96,7 +96,6 @@ theorem fork_late_deriv_zero {c d : ℝ} (hc : 1 ≤ c) :
 
 theorem fork_late_zero (c d : ℝ) : forkLate c 0 d = d := by
   simp [forkLate]
-  ring
 
 theorem fork_threshold_factorization (c t d : ℝ) :
     2*forkLate c t d =
@@ -161,12 +160,13 @@ theorem fork_ratio_sharp {c : ℝ} (hc : 1 ≤ c) (hc15 : c < 3/2) :
     have hnon : 0 ≤ forkLate c t 0 := le_of_not_gt hn
     have := mul_nonneg (inv_pos.mpr ht).le hnon
     linarith
-  have hcδ := (fork_late_continuous_delta c t).continuousAt
+  have hcδ := (fork_late_continuous_delta c t).continuousAt (x := 0)
   have hδneg : ∀ᶠ d in 𝓝 (0 : ℝ), forkLate c t d < 0 :=
     hcδ.eventually (eventually_lt_nhds hV)
   have hδsmall : ∀ᶠ d in 𝓝 (0 : ℝ), d < 1 := eventually_lt_nhds (by norm_num)
   have hδright : ∀ᶠ d in 𝓝[>] (0 : ℝ), 0 < d ∧ d < 1 ∧ forkLate c t d < 0 :=
-    self_mem_nhdsWithin.and ((hδsmall.and hδneg).filter_mono nhdsWithin_le_nhds)
+    (show ∀ᶠ d in 𝓝[>] (0 : ℝ), 0 < d from self_mem_nhdsWithin).and
+      ((hδsmall.and hδneg).filter_mono nhdsWithin_le_nhds)
   obtain ⟨d,hd0,hd1,hdneg⟩ := hδright.exists
   exact ⟨t,d,ht,hd0,hd1,hdneg⟩
 
@@ -199,7 +199,7 @@ theorem exponential_bias {lambda beta near far t : ℝ} (hl : 0 ≤ lambda)
       Real.exp_log (by norm_num)
     rw [hlog] at hi
     exact hi
-  rw [exponential_rate_ratio]
+  rw [exponential_rate_ratio lambda beta near far t]
   have hz : 0 ≤ lambda*Real.exp (-beta*(2*(far-t))) := mul_nonneg hl (Real.exp_pos _).le
   nlinarith [mul_le_mul_of_nonneg_right he hz]
 

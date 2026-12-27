@@ -43,7 +43,9 @@ theorem product_two_coordinates {I A : Type*} [Fintype I] [Fintype A]
     (if k = i then g a else 1) * (if k = j then h a else 1)
   have he := product_expectation p u
   have hx (x : I → A) : (∏ k, u k (x k)) = g (x i) * h (x j) := by
-    simp [u, Finset.prod_mul_distrib]
+    unfold u
+    rw [Finset.prod_mul_distrib]
+    simp
   have hu (k : I) : (∑ a, p a * u k a) =
       (if k = i then ∑ a, p a * g a else 1) *
       (if k = j then ∑ a, p a * h a else 1) := by
@@ -55,7 +57,8 @@ theorem product_two_coordinates {I A : Type*} [Fintype I] [Fintype A]
         simp [u, hi]
       · simp [u, hi, hj, hp.2]
   simp_rw [hx, hu] at he
-  simpa [Finset.prod_mul_distrib] using he
+  rw [Finset.prod_mul_distrib] at he
+  simpa using he
 
 theorem mean_sum {Ω I : Type*} [Fintype Ω] [Fintype I]
     (w : Ω → ℝ) (X : I → Ω → ℝ) :
@@ -96,7 +99,7 @@ theorem histogram_variance {I A : Type*} [Fintype I] [Fintype A]
   let z : A → ℝ := fun b ↦ (if b = a then 1 else 0) - p a
   have hm := centered_indicator_moments hp a
   have hdiag (i : I) : mean (productWeight p) (fun x : I → A ↦ z (x i) ^ 2) =
-      p a * (1 - p a) := by rw [product_coordinate_mean hp]; exact hm.2
+      p a * (1 - p a) := by rw [product_coordinate_mean hp i (fun y => (z y)^2)]; exact hm.2
   have hcross (i j : I) (hij : i ≠ j) :
       mean (productWeight p) (fun x : I → A ↦ z (x i) * z (x j)) = 0 := by
     rw [product_two_coordinates hp i j hij, hm.1, zero_mul]
@@ -194,5 +197,6 @@ theorem expected_saturated_regret {I A : Type*} [Fintype I] [Fintype A]
   simp_rw [he]
   rw [← Finset.sum_div, Finset.sum_sub_distrib]
   simp [hp.2, ne_of_gt hnR]
+  field_simp [hnR.ne']
 
 end GTRGaps

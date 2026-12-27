@@ -31,7 +31,6 @@ theorem collapse_step (R : W → W → Prop) (x y : W) (hy : y ≠ x)
     have hh : collapseVertex x y hy x = collapseVertex x y hy y := by
       simp [collapseVertex, hy]
     rw [hh]
-    exact .refl
   · by_cases hv : v = x
     · subst v
       have hh : contractedArc R x ⟨u, hu⟩ ⟨y, hy⟩ := Or.inr ⟨h, hxy⟩
@@ -94,7 +93,7 @@ theorem contraction_preserves_cluster_family (R : W → W → Prop) (leaf : L �
   · rintro ⟨u, rfl⟩
     refine ⟨u.val, ?_⟩
     ext l
-    simpa only [collapse_kept] using
+    simpa only [Set.mem_setOf_eq, collapse_kept] using
       (collapse_reaches_iff R leaf x y hy hxy only leaf_kept u.val l).symm
 
 end Contraction

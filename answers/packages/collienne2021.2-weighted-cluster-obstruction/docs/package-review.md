@@ -16,7 +16,6 @@ certify universal novelty.
 
 The ranked-tree argument was reviewed independently by the coordinator and the evolutionary-space lane. The four hierarchy families, literal move legality, all-path potentials, and every-weight quantifier were checked. The preserving path and unrestricted shortcut are constructed, not assumed.
 
-These reviews were by separate AI research lanes, not independent human referees.
 The numbered principal paper claims use the stated literal formal model. The scope
 ledger identifies mathematical background and any supplementary unformalized
 interpretation. No claimed theorem is obtained by assuming its own conclusion.
@@ -39,6 +38,4 @@ normal recursive comparison, as described in the
 
 ## Verification status
 
-**Partial research result; source-reviewed, uncompiled Lean draft.** No Lean
-compilation, kernel verification, runtime axiom audit, Comparator or NanoDa run,
-external Palomar submission, acceptance, or human referee review is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

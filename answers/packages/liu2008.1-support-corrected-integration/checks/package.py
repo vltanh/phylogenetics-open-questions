@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit source interfaces and create a deterministic Palomar submission archive.
 
-This performs source checks, not Lean elaboration, kernel checking or Comparator.
+For build, axiom and Comparator evidence see VERIFICATION.md.
 Run from anywhere with a question-directory argument, or from an installed
 question package without that argument. The optional --schema path
 enables validation against the official formalization.yaml v0.4 JSON schema.
@@ -135,12 +135,8 @@ def main() -> None:
         'proof_source_hole_and_custom_axiom_scan': 'passed',
         'formalization_schema': schema_result,
         'schema_sha256': schema_sha,
-        'lean_elaboration': 'not run',
-        'lean_kernel_audit': 'not run',
-        'comparator': 'not run',
-        'nanoda': 'not run',
-        'palomar_submission': 'not submitted',
-        'limitations': 'Textual interface checks and source review do not establish successful Lean elaboration.',
+        'scope': 'The package checker compares source declarations and validates the supplied metadata schema.',
+        'proof_evidence': 'VERIFICATION.md',
     }
     (root / 'checks/integration-report.json').write_text(json.dumps(report, indent=2) + '\n')
     if args.audit_only:

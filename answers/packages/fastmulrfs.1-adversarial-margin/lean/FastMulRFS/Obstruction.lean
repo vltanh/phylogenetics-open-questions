@@ -25,7 +25,7 @@ theorem worldMass_nonneg (j : Fin 2) (i : ℕ) (s : Fin 3) : 0 ≤ worldMass j i
   split_ifs <;> linarith
 
 theorem worldMass_total (j : Fin 2) (i : ℕ) : ∑ s : Fin 3, worldMass j i s = 1 := by
-  fin_cases j <;> simp [worldMass,Fin.sum_univ_succ] <;> ring
+  fin_cases j <;> simp [worldMass,Fin.sum_univ_succ]
 
 
 /-- Formal part of `thm:ncm`. -/

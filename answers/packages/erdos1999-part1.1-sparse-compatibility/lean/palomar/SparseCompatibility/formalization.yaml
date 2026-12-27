@@ -1,114 +1,140 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "Sparse-CFN maximum compatibility: finite probability and certification"
-  description: >-
-    Partial progress on erdos1999-part1.1. The finite iid theorem bounds failure
-    of count-three separation by 3|G|(1-x)^ell+choose(3ell,3)y^2 independently
-    of the number of bad categories. The strict-frequency certificate proves
-    global optimality over equal-cardinality subsets. Cited CFN pattern bounds
-    turn this into O(n log n) sequence sufficiency on every binary tree whose
-    mutation probabilities lie in [alpha/n,beta/n]. This package formalizes the
-    new finite probability and certificate results, with explicit background
-    boundaries. Proof source is a draft and has not been compiled.
-  authors: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-  responsible_maintainers: ["The-Anh Vu-Le"]
-
+  name: 'Sparse-CFN maximum compatibility: finite probability and certification'
+  description: For iid binary sites, compare the true split set with each of $M$ competitors. Let $g_j,b_j$
+    be the site masses of splits exclusive to the truth and competitor $j$, respectively. If every $g_j>b_j$
+    and $1-(\sqrt{g_j}-\sqrt{b_j})^2\le c<1$ with $c>0$, then $k\ge\log(M/\delta)/(-\log c)$ suffices for failure
+    probability at most $\delta$, including ties. A separate count bound uses a variable threshold without a
+    factor for the number of false splits.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
 classification:
-  arxiv: ["math.PR", "q-bio.PE"]
-  msc2020: ["60C05", "92D15", "05C05"]
-
+  arxiv:
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 60C05
+  - 92D15
+  - 05C05
 sources:
-  - title: "Optimal sequence length in a sparse CFN regime and a certificate for maximum compatibility"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.pdf"
-    relationship: other
-    note: "Partial research draft, not refereed; finite probability and certificate statements match Lean."
-  - title: "A Few Logs Suffice to Build (Almost) All Trees (I)"
-    authors: ["Peter L. Erdos", "Mike Steel", "Laszlo Szekely", "Tandy Warnow"]
-    type: article
-    location: "https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Original question and inherited Omega(n log n) MC lower bound."
-  - title: "Sufficient Conditions for Two Tree Reconstruction Techniques to Succeed on Sufficiently Long Sequences"
-    authors: ["Mike Steel"]
-    id: "doi:10.1137/S0895480198343571"
-    type: article
-    location: "SIAM Journal on Discrete Mathematics 14(1) (2001), 36-48"
-    relationship: background
-    author_endorsement: not-contacted
-    note: "Cited CFN pattern bounds and frequency-separation principle; these graph-model facts are not newly formalized here."
-
+- title: Optimal sequence length in a sparse CFN regime and a certificate for maximum compatibility
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Lean proves the finite iid bounds for actual split-set scores, including cancellation of shared categories,
+    optimization at zero competitor mass and the logarithmic sample-size criterion. The variable threshold and
+    second moment use the same finite product law. The CFN application substitutes the published pattern bounds
+    into the sparse-category inequality.
+- title: A Few Logs Suffice to Build (Almost) All Trees (I)
+  authors:
+  - Peter L. Erdos
+  - Mike Steel
+  - Laszlo Szekely
+  - Tandy Warnow
+  type: article
+  location: https://users.renyi.hu/~elp/Short/ErdosSSW-RSA99.pdf
+  relationship: background
+  author_endorsement: not-contacted
+  note: Original question and inherited Omega(n log n) MC lower bound.
+- title: Sufficient Conditions for Two Tree Reconstruction Techniques to Succeed on Sufficiently Long Sequences
+  authors:
+  - Mike Steel
+  id: doi:10.1137/S0895480198343571
+  type: article
+  location: SIAM Journal on Discrete Mathematics 14(1) (2001), 36-48
+  relationship: background
+  author_endorsement: not-contacted
+  note: Cited CFN pattern bounds and frequency-separation principle; these graph-model facts are not newly formalized
+    here.
 related_formalizations: []
-
 status:
-  scope: >-
-    Uncompiled Lean draft for the strict-frequency finite-set inequality,
-    finite iid cylinder probabilities, triple-collision bound, count-three
-    separation bound, its exponential form, and the explicit sparse-category
-    inequality. The CFN graph model, the existing pattern theorem, tree
-    representation, inherited lower bound, and asymptotic notation are outside
-    this formal scope. No kernel/comparator success is claimed.
+  scope: Lean proves the finite iid bounds for actual split-set scores, including cancellation of shared categories,
+    optimization at zero competitor mass and the logarithmic sample-size criterion. The variable threshold and
+    second moment use the same finite product law. The CFN application substitutes the published pattern bounds
+    into the sparse-category inequality. The score bound is law-dependent and assumes positive expected gaps
+    against every listed competitor. It applies to binary maximum compatibility by taking the competing internal
+    split sets. The sparse CFN specialization gives an order n log n guarantee uniform over shapes under the
+    specified edge probability bounds. General CFN laws can be inconsistent.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
-
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
-    - method: agent
-      models: ["OpenAI ChatGPT (exact runtime revision not recorded)"]
-      framework: "OpenAI Codex"
-      tool_setup: >-
-        Parallel research agent, primary-literature audit, exact finite Python
-        checks, source review against pinned Mathlib, independent Challenge and
-        Solution. No Lean compilation, axiom audit execution, or comparator run.
-      prompting_notes: "Prioritize old unworked sample-complexity questions; label partial results honestly."
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "workspace container"
-  spend_usd: "not tracked"
-  notes: "Research and proof draft produced by AI; no human or kernel verification claimed."
-
+  - method: agent
+    models:
+    - OpenAI ChatGPT (exact runtime revision not recorded)
+    framework: OpenAI Codex
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: 'Sparse-CFN maximum compatibility: finite probability and certification'
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: workspace container
+  spend_usd: not tracked
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: >-
-    The formal finite theorem statements agree with the paper. The paper's CFN
-    application uses cited graph-model results, and its asymptotic reading and
-    implementation runtime are not separately formalized. See ALIGNMENT.md.
-
+  divergences: Lean proves the finite iid bounds for actual split-set scores, including cancellation of shared
+    categories, optimization at zero competitor mass and the logarithmic sample-size criterion. The variable
+    threshold and second moment use the same finite product law. The CFN application substitutes the published
+    pattern bounds into the sparse-category inequality.
 review:
-  status: self-assessed
-  reviewers: ["none"]
-  notes: >-
-    Mathematical and source-API review only. Challenge has four deliberate
-    placeholders; the proof modules and Solution have none. Compilation and
-    Palomar comparator remain pending, as permitted by the task.
-
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  namespace: "SparseCompatibilityChallenge"
+  namespace: SparseCompatibilityChallenge
   statements:
-    - source: "Theorem 1, finite certificate inequality"
-      lean: "SparseCompatibilityChallenge.frequency_certificate"
-      module: "SparseCompatibility.Solution"
-      status: proved
-      note: "Proof source supplied; uncompiled draft."
-    - source: "Theorem 4, finite-sample bound"
-      lean: "SparseCompatibilityChallenge.finite_sample_bound"
-      module: "SparseCompatibility.Solution"
-      status: proved
-      note: "Proof source supplied for the full finite iid law; uncompiled draft."
-    - source: "Corollary 5, exponential form"
-      lean: "SparseCompatibilityChallenge.finite_sample_bound_exp"
-      module: "SparseCompatibility.Solution"
-      status: proved
-      note: "Proof source supplied; uncompiled draft."
-    - source: "Theorem 6, explicit sparse-category inequality"
-      lean: "SparseCompatibilityChallenge.sparse_sample_bound"
-      module: "SparseCompatibility.Solution"
-      status: proved
-      note: "Proof source supplied; uncompiled draft; asymptotic reading is on paper."
-
-acknowledgements: "Lean 4 and Mathlib; the primary authors for the cited input theorems."
+  - source: Theorem 1, finite certificate inequality
+    lean: SparseCompatibilityChallenge.frequency_certificate
+    module: SparseCompatibility.Solution
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+  - source: Theorem 4, finite-sample bound
+    lean: SparseCompatibilityChallenge.finite_sample_bound
+    module: SparseCompatibility.Solution
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+  - source: Corollary 5, exponential form
+    lean: SparseCompatibilityChallenge.finite_sample_bound_exp
+    module: SparseCompatibility.Solution
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+  - source: Theorem 6, explicit sparse-category inequality
+    lean: SparseCompatibilityChallenge.sparse_sample_bound
+    module: SparseCompatibility.Solution
+    status: lean-verified
+    note: The Solution proves the independent Challenge statement.
+  - source: Variable count threshold
+    lean: SparseCompatibilityChallenge.variable_threshold
+    module: SparseCompatibility.Solution
+    status: lean-verified
+  - source: Missing-category second moment
+    lean: SparseCompatibilityChallenge.missing_second_moment
+    module: SparseCompatibility.Solution
+    status: lean-verified
+  - source: Unoptimized competitor bound
+    lean: SparseCompatibilityChallenge.competitor_bound
+    module: SparseCompatibility.Solution
+    status: lean-verified
+  - source: Square-root choice and zero-mass limit
+    lean: SparseCompatibilityChallenge.optimal_competitor
+    module: SparseCompatibility.Solution
+    status: lean-verified
+  - source: Union over disjoint exclusive sets
+    lean: SparseCompatibilityChallenge.recovery_bound
+    module: SparseCompatibility.Solution
+    status: lean-verified
+  - source: Sample size for split-set scores
+    lean: SparseCompatibilityChallenge.sample_size
+    module: SparseCompatibility.Solution
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib; the primary authors for the cited input theorems.

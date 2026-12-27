@@ -1,9 +1,12 @@
 version: v0.4
 project:
-  name: The complexity of cherry-picking covers for an explicit family of subtrees
-  description: Exact graph-coloring equivalence and value-preserving reductions for binary reference trees.
+  name: Cherry-picking covers of explicitly listed phylogenetic subnetworks
+  description: Explicit network lists admit polynomial certificates and give NP-completeness at each fixed budget
+    of at least three, even on normal references with one reticulation. On binary trees, profiles give a coloring
+    equivalence and ordinary pairs admit a matching algorithm. Mixed pairs admit a single-exponential algorithm
+    in the budget and a factor-two approximation. Survival pairs encode minimum vertex cover.
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
@@ -11,54 +14,382 @@ classification:
   arxiv:
   - math.CO
   - cs.CC
+  - q-bio.PE
   msc2020:
-  - '05C15'
+  - 05C15
+  - 05C70
   - 92D15
 sources:
-- title: The complexity of cherry-picking covers for an explicit family of subtrees
+- title: Cherry-picking covers of explicitly listed phylogenetic subnetworks
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: Manuscript and exact finite checks accompany the theorem statements.
+  note: Explicit network lists admit polynomial certificates and give NP-completeness at each fixed budget of at
+    least three, even on normal references with one reticulation. On binary trees, profiles give a coloring equivalence
+    and ordinary pairs admit a matching algorithm. Mixed pairs admit a single-exponential algorithm in the budget
+    and a factor-two approximation. Survival pairs encode minimum vertex cover.
 - title: How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree?
   authors:
   - Bálint Kollmann
   - Yukihiro Murakami
   - Takatora Suzuki
   type: preprint
-  location: arXiv 2608.19916v2, section 7
+  location: Sections 2 and 3, Section 7 on p. 19, Appendix A
+  relationship: background
+  author_endorsement: not-contacted
+  id: arXiv:2608.19916v2
+  note: CoveringNumber, survival, effective cherry-picking and tree-child sequences.
+- title: Deciding the existence of a cherry-picking sequence is hard on two trees
+  authors:
+  - Jan Döcker
+  - Leo van Iersel
+  - Steven Kelk
+  - Simone Linz
+  id: arXiv:1712.02965
+  type: preprint
+  location: Common leaf order on independently supplied trees
+  relationship: background
+  author_endorsement: not-contacted
+- title: Some simplified NP-complete graph problems
+  authors:
+  - M. R. Garey
+  - D. S. Johnson
+  - L. Stockmeyer
+  id: doi:10.1016/0304-3975(76)90059-1
+  location: Graph 3-colorability and node cover
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: Some APX-completeness results for cubic graphs
+  authors:
+  - Paola Alimonti
+  - Viggo Kann
+  id: doi:10.1016/S0304-3975(98)00158-3
+  location: Theorem 3.1 and page 129
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: Which problems have strongly exponential complexity?
+  authors:
+  - Russell Impagliazzo
+  - Ramamohan Paturi
+  - Francis Zane
+  id: doi:10.1006/jcss.2001.1774
+  location: Section 2
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: Khachiyan’s linear programming algorithm
+  authors:
+  - Bengt Aspvall
+  - Richard E. Stone
+  id: doi:10.1016/0196-6774(80)90002-4
+  location: Polynomial-time linear programming
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: On the arc-chromatic number of a digraph
+  authors:
+  - S. Poljak
+  - V. Rödl
+  id: doi:10.1016/S0095-8956(81)80024-X
+  location: Arc coloring for symmetric digraphs
+  type: published
+  relationship: background
+  author_endorsement: not-contacted
+- title: On the set of divisors of a number
+  authors:
+  - N. G. de Bruijn
+  - C. van Ebbenhorst Tengbergen
+  - D. Kruyswijk
+  location: Nieuw Archief voor Wiskunde (2) 23 (1951), pp. 191–193
+  note: Symmetric chain construction specialized to subsets
+  type: published
   relationship: background
   author_endorsement: not-contacted
 status:
-  scope: Seven theorem statements have unfinished proofs. Lean and Comparator are deferred.
-  sorry_count: 7
+  question_status: Claimed
+  result_status: Claimed
+  scope: General explicitly listed subnetworks of simple rooted networks, with optional tree-child and survival
+    requirements. The hardness holds for finite optima. Implicit target families and separate classifications within
+    every network class are outside this scope.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary-source audit, exact finite verification, and Lean drafting.
+    framework: Lean 4 and Python
+    tool_setup: Pinned Lake project, local Comparator with Lean, NanoDa and verified Con-Ron, all-module transitive
+      axiom audit, exact graph checks and manuscript route comparison.
+    prompting_notes: Check the profiles, matching invariant, subdivisions, dart conflicts, replay on arbitrary-degree
+      graphs and substitution at a leaf.
+  notes: The Challenge imports only shared definitions. The Solution imports the proofs.
 fidelity:
-  divergences: The Lean model numbers leaves and addresses forks by paths. It states the exact reductions underlying the complexity classification without formalizing polynomial time or importing the source NP-completeness theorem.
+  divergences: Leaves use natural-number names. Suppression advances a unary root and merges coincident arcs. A
+    branching root can parent the second leaf of a reticulated pick. Targets are promised subnetworks. Binary hardness
+    constructions include subnetwork witnesses. The kernel proves the budget equivalences and search specification.
+    Encoding sizes, running times, histogram construction, LP assembly, global allocation, complexity results, the
+    gap family and Python execution lie outside these proofs.
 review:
-  status: unreviewed
+  status: AI reviewed and Lean verified
+  reviewers:
+  - Automated mathematical review
+  notes: Review covers source conventions, interleavings, pair matching, reservation bounds, rounding, graph coloring,
+    normalization and survivor agreement. The local build, transitive axiom audit, Comparator, executable checks
+    and numbered proof comparison passed.
 theorems:
+- id: shortest
+  lean: ExplicitCoverChallenge.shortest
 - id: canonical_profile
   lean: ExplicitCoverChallenge.canonical_profile
 - id: minimal_profile
   lean: ExplicitCoverChallenge.minimal_profile
+- id: mixed_requests
+  lean: ExplicitCoverChallenge.mixed_requests
 - id: coverable_iff_colorable
   lean: ExplicitCoverChallenge.coverable_iff_colorable
+- id: sparse_cover
+  lean: ExplicitCoverChallenge.sparse_cover
 - id: two_coloring_sparsification
   lean: ExplicitCoverChallenge.two_coloring_sparsification
+- id: pair_matching
+  lean: ExplicitCoverChallenge.pair_matching
+- id: table_states
+  lean: ExplicitCoverChallenge.table_states
+- id: table
+  lean: ExplicitCoverChallenge.table
+- id: boundary_table
+  lean: ExplicitCoverChallenge.boundary_table
+- id: permute
+  lean: ExplicitCoverChallenge.permute
+- id: reserve
+  lean: ExplicitCoverChallenge.reserve
+- id: double
+  lean: ExplicitCoverChallenge.double
+- id: integral
+  lean: ExplicitCoverChallenge.integral
+- id: fan
+  lean: ExplicitCoverChallenge.fan
+- id: subdivided
+  lean: ExplicitCoverChallenge.subdivided
+- id: survival_pairs
+  lean: ExplicitCoverChallenge.survival_pairs
+- id: references
+  lean: ExplicitCoverChallenge.references
 - id: comb_target_size
   lean: ExplicitCoverChallenge.comb_target_size
 - id: comb_graph_reduction
   lean: ExplicitCoverChallenge.comb_graph_reduction
+- id: perfect_target
+  lean: ExplicitCoverChallenge.perfect_target
 - id: perfect_graph_reduction
   lean: ExplicitCoverChallenge.perfect_graph_reduction
+- id: chain_labels
+  lean: ExplicitCoverChallenge.chain_labels
+- id: middle_sets
+  lean: ExplicitCoverChallenge.middle_sets
+- id: dart_color
+  lean: ExplicitCoverChallenge.dart_color
+- id: middle_lower
+  lean: ExplicitCoverChallenge.middle_lower
+- id: triple_size
+  lean: ExplicitCoverChallenge.triple_size
+- id: triple_modes
+  lean: ExplicitCoverChallenge.triple_modes
+- id: triple_reduction
+  lean: ExplicitCoverChallenge.triple_reduction
+- id: three
+  lean: ExplicitCoverChallenge.three
+- id: certificate
+  lean: ExplicitCoverChallenge.certificate
+- id: entry_search
+  lean: ExplicitCoverChallenge.entry_search
+- id: verify
+  lean: ExplicitCoverChallenge.verify
+- id: search
+  lean: ExplicitCoverChallenge.search
+- id: play
+  lean: ExplicitCoverChallenge.play
+- id: general_certificate
+  lean: ExplicitCoverChallenge.general_certificate
+- id: general_verify
+  lean: ExplicitCoverChallenge.general_verify
+- id: general_search
+  lean: ExplicitCoverChallenge.general_search
+- id: specialize
+  lean: ExplicitCoverChallenge.specialize
+- id: drawing
+  lean: ExplicitCoverChallenge.drawing
+- id: graph_rows
+  lean: ExplicitCoverChallenge.graph_rows
+- id: graph_tree
+  lean: ExplicitCoverChallenge.graph_tree
+- id: graft
+  lean: ExplicitCoverChallenge.graft
+- id: inside
+  lean: ExplicitCoverChallenge.inside
+- id: classes
+  lean: ExplicitCoverChallenge.classes
+- id: network
+  lean: ExplicitCoverChallenge.network
+- id: diamond
+  lean: ExplicitCoverChallenge.diamond
+- id: normal_cases
+  lean: ExplicitCoverChallenge.normal_cases
+alignment:
+  namespace: ExplicitCoverChallenge
+  verification_status: Lean verified
+  statements:
+  - source: lem:shortest
+    lean:
+    - shortest
+  - source: lem:canonical
+    lean:
+    - canonical_profile
+  - source: lem:profile
+    lean:
+    - minimal_profile
+  - source: thm:mixed
+    lean:
+    - mixed_requests
+  - source: thm:color
+    lean:
+    - coverable_iff_colorable
+  - source: thm:two
+    lean:
+    - sparse_cover
+  - source: lem:sparse
+    lean:
+    - two_coloring_sparsification
+  - source: thm:pairs
+    lean:
+    - pair_matching
+  - source: lem:states
+    lean:
+    - table_states
+  - source: thm:states
+    lean:
+    - table
+  - source: thm:compact
+    lean:
+    - boundary_table
+  - source: lem:permute
+    lean:
+    - permute
+  - source: thm:reserve
+    lean:
+    - reserve
+  - source: lem:double
+    lean:
+    - double
+  - source: lem:integral
+    lean:
+    - integral
+  - source: lem:fan
+    lean:
+    - fan
+  - source: lem:subdivision
+    lean:
+    - subdivided
+  - source: thm:survivalpairs
+    lean:
+    - survival_pairs
+  - source: lem:reference
+    lean:
+    - references
+  - source: lem:combsize
+    lean:
+    - comb_target_size
+  - source: thm:comb
+    lean:
+    - comb_graph_reduction
+  - source: lem:perfectsize
+    lean:
+    - perfect_target
+  - source: thm:balanced
+    lean:
+    - perfect_graph_reduction
+  - source: lem:chains
+    lean:
+    - chain_labels
+  - source: lem:middle
+    lean:
+    - middle_sets
+  - source: thm:arcs
+    lean:
+    - dart_color
+  - source: lem:three
+    lean:
+    - middle_lower
+  - source: lem:triplesize
+    lean:
+    - triple_size
+  - source: thm:triplemodes
+    lean:
+    - triple_modes
+  - source: thm:triple
+    lean:
+    - triple_reduction
+  - source: cor:budget
+    lean:
+    - three
+  - source: lem:limit
+    lean:
+    - certificate
+  - source: thm:catalogue
+    lean:
+    - entry_search
+  - source: lem:check
+    lean:
+    - verify
+  - source: thm:execute
+    lean:
+    - search
+  - source: lem:normalize
+    lean:
+    - play
+  - source: lem:wide
+    lean:
+    - general_certificate
+  - source: lem:wideverify
+    lean:
+    - general_verify
+  - source: thm:widesearch
+    lean:
+    - general_search
+  - source: cor:models
+    lean:
+    - specialize
+  - source: lem:drawing
+    lean:
+    - drawing
+  - source: lem:graphrows
+    lean:
+    - graph_rows
+  - source: thm:graphtree
+    lean:
+    - graph_tree
+  - source: thm:graft
+    lean:
+    - graft
+  - source: thm:inside
+    lean:
+    - inside
+  - source: lem:classes
+    lean:
+    - classes
+  - source: thm:network
+    lean:
+    - network
+  - source: lem:diamond
+    lean:
+    - diamond
+  - source: cor:normal
+    lean:
+    - normal_cases

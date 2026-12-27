@@ -1,9 +1,9 @@
 # Complete paper-to-Lean map
 
-All declarations below have uncompiled proof drafts in `lean/HoldoutCalibration/Main.lean` and exact matching independent Challenge/Solution interfaces. The canonical definitions are in `Defs.lean`.
+ The canonical definitions are in `Defs.lean`.
 
 | Paper claim or proof step | Lean declaration | Scope |
-| --- | --- | --- |
+|---|---|---|
 | Theorem 1: finite selection experiment and word-product bridge | `HoldoutCalibration.word_mass_append_two` | Explicit finite real-weight statement; no hidden stochastic-process axiom. |
 | Theorem 1: finite selection experiment and word-product bridge | `HoldoutCalibration.literal_word_mixture` | Explicit finite real-weight statement; no hidden stochastic-process axiom. |
 | Theorem 1: finite selection experiment and word-product bridge | `HoldoutCalibration.accepted_mass_factorization` | Explicit finite real-weight statement; no hidden stochastic-process axiom. |
@@ -54,4 +54,6 @@ All declarations below have uncompiled proof drafts in `lean/HoldoutCalibration/
 
 ## Explicit boundary
 
-All new numbered finite claims are mapped. The model starts with normalized finite selector and probe laws; the literal word lemma proves the append/product identity. The table-marginal theorem identifies an unknown product background only when both classes share each sequence's marginal composition. Classical Hoeffding concentration and JC logarithmic interpretation are cited external background. Python implementation refinement, whole-genome joint construction, original FSWM greedy assignment, empirical accuracy and dependent-window consistency are not formalized or claimed. Source synchronization is not kernel checking.
+The model starts with normalized finite selector and probe laws; the literal word lemma proves the append/product identity. The table-marginal theorem identifies an unknown product background only when both classes share each sequence's marginal composition. Classical Hoeffding concentration and JC logarithmic interpretation are cited external background. Python implementation refinement, whole-genome joint construction, original FSWM greedy assignment, empirical accuracy and dependent-window consistency are not formalized or claimed.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

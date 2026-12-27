@@ -122,7 +122,11 @@ def moments(a: Profile, b: Profile) -> dict[str, Fraction | int]:
 
 def encode_fraction(x):
     if isinstance(x, Fraction):
-        return {"exact": str(x), "decimal": float(x)}
+        try:
+            decimal = float(x)
+        except OverflowError:
+            decimal = None
+        return {"exact": str(x), "decimal": decimal}
     return x
 
 

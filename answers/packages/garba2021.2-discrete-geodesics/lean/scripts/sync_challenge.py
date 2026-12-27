@@ -33,12 +33,12 @@ def outputs():
     defs = (ROOT / NS / "Defs.lean").read_text()
     defs_body = defs.split("namespace " + NS, 1)[1].rsplit("end " + NS, 1)[0]
     header = (f"\nnamespace {NS}Challenge\n\nopen scoped BigOperators\n"
-              "open Finset\nvariable {A B : Type*} [Fintype A] [Fintype B]\n\n")
+              "open Finset\nvariable {A B : Type*} [finA : Fintype A] [finB : Fintype B]\n\n")
     sigs = signatures()
     challenge = ("import Mathlib\n\n/-! Independent statements: proof holes are intentional\n"
                  "Challenge goals, never used by the implementation or Solution. -/\n" +
-                 f"namespace {NS}Challenge\n" + defs_body +
-                 "\nopen Finset\nvariable {A B : Type*} [Fintype A] [Fintype B]\n\n" +
+                 f"namespace {NS}\n" + defs_body + f"\nend {NS}\nnamespace {NS}Challenge\nopen {NS}\n" +
+                 "\nopen Finset\nvariable {A B : Type*} [finA : Fintype A] [finB : Fintype B]\n\n" +
                  "\n\n".join(sig + " := by\n  sorry" for _, sig in sigs) +
                  f"\n\nend {NS}Challenge\n")
     # The wrappers infer parameters from exactly matching goal signatures.

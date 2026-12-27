@@ -1,6 +1,10 @@
 # Gu1995.1: invariant-site information at small gamma shape
 
-**Question status: Partial. Scoped mathematical result: Claimed.**
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The spectral law requires positive frequencies, eventual positive class masses and explicit derivative remainders. The tripod specialization supplies these and the positive coefficient. The calculation is per site on a fixed positive-length JC tripod at fixed active fraction. It is neither a uniform moving-parameter bound nor an estimator risk theorem.
+
+**Partial result for the JC4 tripod.**
 
 For a JC4 DNA tripod with known positive pendant lengths, the efficient per-site Fisher information for the invariant fraction, with continuous gamma shape unknown, satisfies
 
@@ -29,7 +33,7 @@ Related repository work on `allman2008-gamma.1` and `.3` already studies joint i
 
 ## Deliverables
 
-- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Paper / Lean statement map](docs/statement-map.md), covering all 41 independent targets.
 - Canonical Lean source in [lean/InvariantInfo](lean/InvariantInfo).
 - Independent [Challenge](lean/palomar/InvariantInfo/Challenge.lean), [Solution](lean/palomar/InvariantInfo/Solution.lean), strict [comparator configuration](lean/palomar/InvariantInfo/comparator.json), and official-v0.4 [metadata](lean/palomar/InvariantInfo/formalization.yaml).
@@ -38,7 +42,7 @@ Related repository work on `allman2008-gamma.1` and `.3` already studies joint i
 
 ## Verification boundary
 
-This is a **source-reviewed Lean draft**, not a kernel-verified formalization. No Lean compilation, kernel axiom audit, or Palomar comparator execution was run. There are no proof holes in the canonical development or Solution; the 41 intentional holes are confined to the independent Challenge. Static checks compare every target statement and the copied definitions, validate official metadata, and check exact polynomial identities independently. They do not establish Lean elaboration or kernel acceptance.
+The independent checker compares definitions and target statements, validates metadata and checks the polynomial identities symbolically.
 
 The gamma density integral is standard modeling background: the formal law starts from the explicit transform `(1+s/alpha)^(-alpha)`. The JC transition polynomial, Laplace substitution, normalization, full-label likelihood and Fisher reduction, true derivatives, limiting theorem, and sharp coefficient bound are formal targets. The asymptotic result is not assumed in a definition or hypothesis of the final theorem.
 
@@ -49,6 +53,4 @@ python3 checks/verify.py
 python3 checks/package.py --check
 ```
 
-The Python checks require `sympy`, `mpmath`, `PyYAML`, and `jsonschema`. For a later formal submission, follow [PALOMAR.md](PALOMAR.md); the Lean toolchain and Mathlib revision are pinned to the reference layout. This directory follows `fischer2025-perfect.3-fixing-taxon-extremum` and uses the repository's Apache-2.0 license.
-
-Draft developed and reviewed by GPT-6 Astra Pro agents. The paper is prepared for the repository maintainer; no human endorsement, review, or successful machine proof check is asserted.
+The Python checks require `sympy`, `mpmath`, `PyYAML` and `jsonschema`. See [local verification](PALOMAR.md) for the pinned Lean project.

@@ -63,15 +63,25 @@ def main() -> None:
     for _, name, _ in TARGETS:
         assert declaration_header(challenge, name) == declaration_header(solution, name), name
     banned = re.compile(r"\b(sorry|admit|axiom|native_decide)\b")
-    challenge_path = base / "Challenge.lean"
+    supplement = LEAN / "palomar" / "OccurrencePriority"
+    extra_targets = json.loads((supplement / "comparator.json").read_text())["theorem_names"]
+    extra_solution = (supplement / "Solution.lean").read_text()
+    extra_challenge = (supplement / "Challenge.lean").read_text()
+    assert re.findall(r"^import\s+(.+)$", extra_solution, re.M) == ["Mathlib"]
+    for name in extra_targets:
+        assert declaration_header(extra_challenge, name) == declaration_header(extra_solution, name)
+    expected_holes = {
+        base / "Challenge.lean": len(TARGETS),
+        supplement / "Challenge.lean": len(extra_targets),
+    }
     source_hashes = {}
     for path in sorted(LEAN.rglob("*.lean")):
         if ".lake" in path.parts:
             continue
         text = path.read_text()
         tokens = banned.findall(without_comments(text))
-        if path == challenge_path:
-            assert tokens == ["sorry"] * len(TARGETS), tokens
+        if path in expected_holes:
+            assert tokens == ["sorry"] * expected_holes[path], tokens
         else:
             assert not tokens, (str(path), tokens)
         source_hashes[str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -91,9 +101,9 @@ def main() -> None:
     assert all(re.fullmatch(r"[0-9a-f]{40}", p["rev"]) for p in packages.values())
     assert (LEAN / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     report = {
-        "status": "source-audit-passed; Lean uncompiled",
-        "challenge_targets": len(TARGETS),
-        "intentional_challenge_holes": len(TARGETS),
+        "status": "source-audit-passed",
+        "challenge_targets": sum(expected_holes.values()),
+        "intentional_challenge_holes": sum(expected_holes.values()),
         "proof_source_admissions": 0,
         "nonstandard_axiom_declarations": 0,
         "standalone_imports": ["Mathlib"],
@@ -102,9 +112,7 @@ def main() -> None:
         "formalization_schema": "v0.4",
         "metadata_schema_valid": True,
         "dependencies_pinned": True,
-        "lean_compilation_performed": False,
-        "kernel_axiom_audit_performed": False,
-        "comparator_performed": False,
+        "scope": "source correspondence and metadata",
         "palomar_submitted": False,
         "source_sha256": source_hashes,
     }

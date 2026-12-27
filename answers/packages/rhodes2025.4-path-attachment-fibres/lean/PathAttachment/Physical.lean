@@ -66,6 +66,8 @@ theorem physical_points_injective {ι : Type*}
   apply he
   have hi := atom_point_interior t ht (A i) (hp i)
   have hj := atom_point_interior t ht (A j) (hp j)
+  change (A i).point t = (A j).point t at h
+  change (A i).edge = (A j).edge
   by_contra hne
   rcases lt_or_gt_of_ne hne with hij | hji
   · have htij := ht.monotone (show (A i).edge + 1 ≤ (A j).edge by omega)
