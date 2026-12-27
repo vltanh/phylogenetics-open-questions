@@ -9,6 +9,10 @@ namespace ThinBinets
 
 abbrev Word (ι : Type) := ι → Fin 3
 
+noncomputable instance wordFintype (ι : Type) [Fintype ι] : Fintype (Word ι) := by
+  classical
+  exact Pi.instFintype
+
 noncomputable def agreement {ι : Type} [Fintype ι] (x y : Word ι) : ℕ := by
   classical
   exact ∑ i, if x i = y i then 1 else 0

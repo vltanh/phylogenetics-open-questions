@@ -2,7 +2,7 @@ import CompleteHistory.Asymptotics
 
 /-!
 Limit consequences of the finite complete-history accuracy bounds.
-Source-reviewed draft only: no compilation or kernel replay has been performed.
+
 -/
 
 namespace CompleteHistory
@@ -80,11 +80,11 @@ The recurrence index `n` means that the tree has `n + 1` observed leaves. -/
 theorem accuracy_consistency_iff (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 1) ↔
-      Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 0) := by
+      Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop (𝓝 0) := by
   constructor
   · intro hsuccess
     have hlog : Tendsto (fun n => Real.log (accuracy (p n) n)) atTop (𝓝 0) := by
-      simpa only [Real.log_one] using
+      simpa only [Real.log_one, Function.comp_def] using
         (Real.continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp hsuccess
     have hupper : Tendsto (fun n => -2 * Real.log (accuracy (p n) n)) atTop (𝓝 0) := by
       simpa only [mul_zero] using hlog.const_mul (-2)
@@ -106,12 +106,12 @@ theorem accuracy_consistency_iff (p : ℕ → ℝ)
 separate assumption that the flip probability tends to zero. -/
 theorem accuracy_tends_zero_of_scale_top (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2)
-    (hscale : Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop) :
+    (hscale : Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 0) := by
   have hhalf : Tendsto
-      (fun n => (((n : ℝ) + 1) * (p n) ^ 2) * (1 / 2)) atTop atTop :=
+      (fun n : ℕ => (((n : ℝ) + 1) * (p n) ^ 2) * (1 / 2)) atTop atTop :=
     hscale.atTop_mul_const (by norm_num)
-  have hmain : Tendsto (fun n => (n : ℝ) * (p n) ^ 2) atTop atTop := by
+  have hmain : Tendsto (fun n : ℕ => (n : ℝ) * (p n) ^ 2) atTop atTop := by
     apply tendsto_atTop_mono' atTop ?_ hhalf
     filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
     have hnR : 1 ≤ (n : ℝ) := by exact_mod_cast hn
@@ -156,7 +156,7 @@ CFN range, without an additional small-probability assumption. -/
 theorem accuracy_vanishing_iff (p : ℕ → ℝ)
     (hp : ∀ n, 0 ≤ p n) (hpHalf : ∀ n, p n ≤ 1 / 2) :
     Tendsto (fun n => accuracy (p n) n) atTop (𝓝 0) ↔
-      Tendsto (fun n => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop := by
+      Tendsto (fun n : ℕ => ((n : ℝ) + 1) * (p n) ^ 2) atTop atTop := by
   constructor
   · intro hzero
     have hpos : ∀ᶠ n in atTop, 0 < accuracy (p n) n :=

@@ -13,7 +13,7 @@
 \newcommand{\OPT}{\operatorname{OPT}}
 \title{Exact core-insertion bounds for weighted quartet inconsistency}
 \author{Research draft prepared for The-Anh Vu-Le}
-\date{November 29, 2026\\\small Status: Partial; source-reviewed Lean draft, uncompiled}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -25,7 +25,7 @@ The target is catalogue question \texttt{gramm2003-consensus.10}: stronger heuri
 
 Min-sum elimination and incremental lower bounds are general principles of valued constraint optimization \cite{cooper}. Optimizing the placement of one leaf on a backbone is also established in quartet inference \cite{mai}. Our contribution here is the explicit core-selected tree subproblem, its simultaneous realization, the all-four-core update neighborhood, and the resulting weighted certificates. We do not claim that finite minimization or optimal leaf placement is new. The recorded repository/literature audit found no earlier attempt on this question or this complete combination; historical priority remains provisional.
 
-The result is \textbf{Partial}: it supplies exact computable bounds and safe rules in the direction requested, while practical integration, useful core selection on biological data, and empirical running-time improvement remain open. The source-reviewed Lean draft proves the stated finite arithmetic and concrete tree-pruning identities. Compilation, kernel checking, Comparator and NanoDa have not been run. Section~\ref{sec:formal} records the exact formal boundary.
+The bounds are exact for the selected supports. Core selection and practical speedups on biological data remain open. Section~\ref{sec:formal} gives the formal scope.
 
 \section{Costs and selected subproblems}
 Let $X$ be a finite taxon set, $n=|X|\ge4$, and $\T(X)$ the unrooted binary trees on $X$. For each four-set $Q$, let $w_Q:\{0,1,2\}\to\Q$ give the three topology costs; for sorted $a<b<c<d$, the codes are $ab|cd,ac|bd,ad|bc$. Minimize
@@ -137,7 +137,7 @@ Its anchor conflict counts are $(31,30,30,30,30,29)$. Even the strongest anchor 
 The independent checker uses rooted binary-tree enumeration and edge-cluster splits, while the implementation uses leaf insertion and graph distances. It verifies $1{,}068$ distinct tree profiles, $855$ conditional exactness comparisons, $80$ general-core optima and attaining graphs, $40$ incremental rational row changes, and $33$ safe exclusions over four budgeted instances. These checks catch indexing and implementation errors; they do not replace the general proof or Lean kernel verification.
 
 \section{Formal correspondence and remaining work}\label{sec:formal}
-The formal package contains actual binary syntax, literal deletion/unary suppression, edge-ladder decoration, the finite five-taxon table evaluated from edge splits, exact finite minima, cost normalization, sound budget exclusion, monotonicity of the selected-support hierarchy, update locality, replacement injectivity, and the arbitrary-size weighted family. The accompanying \texttt{CORRESPONDENCE.md} gives declaration-level mappings and identifies interpretation boundaries. Standard translation between anchored binary syntax and unrooted binary graphs, RAM operation accounting, and correspondence of the Python implementation to the Lean code remain mathematical/source-review obligations rather than claims of executed formal verification.
+Lean formalizes binary trees, pruning, edge subdivision, quartet tables, finite minima and cost updates. The argument relating the anchored representation to unrooted graphs and the operation counts appear in the paper. The Python implementation has independent finite tests. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
 
 The remaining research is to select or combine cores effectively and integrate these certificates with exact MQI solvers. Overlapping selected objectives cannot simply be summed without accounting for duplicated cost. No $n$-factor or constant-factor approximation is established; no general polynomial kernel improvement or polynomial algorithm for quadratic error budgets is claimed. The deliverable is a concrete weighted pruning method and an exact solvable support class, prepared for further verification and specialist review.
 

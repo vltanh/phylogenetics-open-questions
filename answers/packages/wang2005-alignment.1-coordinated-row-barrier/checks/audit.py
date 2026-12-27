@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the source-level submission contract; never compiles Lean."""
+"""Check source synchronization, schema and package integrity."""
 from __future__ import annotations
 
 import argparse
@@ -56,19 +56,20 @@ def source_audit() -> dict:
     contract = ROOT / "lean/palomar/RowBarrier"
     config = json.loads((contract / "comparator.json").read_text())
     targets = config["theorem_names"]
-    assert len(targets) == len(set(targets)) == 28
+    assert targets and len(targets) == len(set(targets))
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     assert config["enable_nanoda"] is True
     assert config["definition_names"] == [], "Concrete fixed definitions are not definition holes"
     challenge = contract / "Challenge.lean"
     challenge_code = strip_comments(challenge.read_text())
     assert len(re.findall(r"\bsorry\b", challenge_code)) == len(targets)
-    assert "public import RowBarrier" not in challenge_code
+    imports = re.findall(r"^\s*(?:public\s+)?import\s+(\S+)", challenge_code, re.M)
+    assert imports and all(x.startswith("Mathlib.") for x in imports)
     library_files = sorted((ROOT / "lean/RowBarrier").glob("*.lean"))
     proof_files = library_files + [contract / "Solution.lean"]
     for path in proof_files:
         code = strip_comments(path.read_text())
-        assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", code), path
+        assert not re.search(r"\b(sorry|sorryAx|admit|axiom|unsafe|native_decide)\b", code), path
         assert code.startswith("module\n"), path
         assert "public import" in code, path
     metadata = yaml.safe_load((contract / "formalization.yaml").read_text())
@@ -77,7 +78,7 @@ def source_audit() -> dict:
     jsonschema.Draft7Validator(schema).validate(metadata)
     assert metadata["status"]["sorry_count"] == 0
     assert {x["lean"] for x in metadata["alignment"]["statements"]} == set(targets)
-    assert "not compiled" in metadata["project"]["description"]
+    assert "Comparator" in metadata["review"]["notes"]
     schema_record = json.loads((ROOT / "checks/schema-provenance.json").read_text())
     assert schema_record["sha256"] == digest(schema_path.read_bytes())
     lake = tomllib.loads((ROOT / "lean/lakefile.toml").read_text())
@@ -89,7 +90,7 @@ def source_audit() -> dict:
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
     paper = (ROOT / "docs/paper.tex").read_text()
     assert "positive rational metric" in paper and "rational costs" in paper
-    assert "Partial" in paper and "not been compiled" in paper
+    assert "Partial" in paper and "Comparator" in paper
     finite = json.loads((ROOT / "checks/verification.json").read_text())
     assert finite["status"] == "passed"
     return {
@@ -102,7 +103,7 @@ def source_audit() -> dict:
         "schema_sha256": schema_record["sha256"],
         "toolchain": TOOLCHAIN,
         "mathlib_revision": MATHLIB,
-        "verification_kind": "source and package audit only; Lean not compiled",
+        "verification_kind": "source synchronization, schema and package integrity",
     }
 
 

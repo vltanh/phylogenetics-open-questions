@@ -1,8 +1,11 @@
 import GlobalSymmetry.Defs
 
+noncomputable section
+
+open scoped Classical
+
 namespace GlobalSymmetry
 open scoped BigOperators
-noncomputable section
 variable {S : Type} [DecidableEq S]
 
 lemma minimum_le (d : Finset S) (hd : d.Nonempty) (f : S → ℚ)
@@ -24,7 +27,7 @@ theorem value_lower (p : Problem S) (x : Config p) :
   | node d hd u n edge child ih =>
     rcases x with ⟨a, xs⟩
     dsimp only [head, value, energy]
-    apply add_le_add_left
+    apply add_le_add_right
     apply Finset.sum_le_sum
     intro i hi
     calc
@@ -33,7 +36,7 @@ theorem value_lower (p : Problem S) (x : Config p) :
           edge i a.val (head (child i) (xs i)) + value (child i) (head (child i) (xs i)) :=
         minimum_le _ _ _ _ (head_mem _ _)
       _ ≤ edge i a.val (head (child i) (xs i)) + energy (child i) (xs i) :=
-        add_le_add_left (ih i (xs i)) _
+        add_le_add_right (ih i (xs i)) _
 
 /-- Backtracking attains every admissible root-state table entry. -/
 theorem value_attained (p : Problem S) (a : S) (ha : a ∈ domain p) :
@@ -88,7 +91,7 @@ theorem directed_work_bound {V E : Type} [Fintype E]
       intro e he
       exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 (hK (ends e).1)) (hK (ends e).2)
     _ = 2 * Fintype.card E * K^2 := by
-      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, pow_two]
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Nat.cast_id, pow_two]
       ring
 
 end GlobalSymmetry

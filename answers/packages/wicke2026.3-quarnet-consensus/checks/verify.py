@@ -5,11 +5,12 @@ from math import comb
 import json
 import random
 from pathlib import Path
-from consensus import distance, solve, kendall, anchor_score, unfold, amplification
+from check_level_one import verify as verify_level_one
+from consensus import distance, solve, solve_rows, kendall, anchor_score, unfold, amplification
 
 
 def make_graph(order, sizes, hybrid_size):
-    """Literal mixed graph: cycle H,*order; two arrows enter vertex H."""
+    """Two arrows enter H in the cycle (H, *order)."""
     graph = defaultdict(set)
     leaves = {}
     ports = ("H",) + tuple(order)
@@ -46,7 +47,7 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
     """Apply actual gall pruning, 2-hybrid deletion, triangle contraction.
 
     The surviving cycle has one vertex per represented port. With <=3
-    represented ports it contracts completely; without H its 2-reticulation
+    represented ports it contracts completely. Without H its 2-reticulation
     is deleted. No assumed score formula is used by this graph evaluator.
     """
     graph, leaves, directed = make_graph(order, sizes, hybrid_size)
@@ -114,7 +115,7 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
             words.append(tuple(next(leaves[u] for u in graph[v] if u in leaves)
                                for v in sequence))
         return ("cycle", min(words, key=repr))
-    # Every remaining graph is a quartet tree; extract its unique 2|2 split.
+    # Extract the unique 2|2 split from the remaining quartet tree.
     assert sum(len(ns) for ns in graph.values()) // 2 == len(graph) - 1
     splits = set()
     for v in graph:
@@ -136,7 +137,35 @@ def graph_quarnet(order, sizes, hybrid_size, selected):
 
 def main():
     rng = random.Random(20261129)
-    stats = {}
+    if not __debug__:
+        raise RuntimeError('Run without optimization to execute the assertions')
+    stats = verify_level_one()
+    ports = tuple("abcde")
+    rows = [("abc", 9), ("acb", 8), ("abc", 1), ("dcb", 2),
+            ("abcd", 12), ("dcba", 1), ("acbd", 10), ("debc", 5), ("adec", 0)]
+
+    def direct(order):
+        score = 7
+        for word, weight in rows:
+            retained = [x for x in order if x in word]
+            if len(word) == 3:
+                agrees = retained[1] == word[1]
+            else:
+                agrees = set(retained[:2]) in (set(word[:2]), set(word[2:]))
+            if not agrees:
+                score += weight
+        return score
+
+    answer = solve_rows(ports, iter(rows), 7)
+    assert direct(answer["order"]) == answer["score"] == min(map(direct, permutations(ports)))
+    assert solve_rows(ports, [], 3)["score"] == 3
+    for bad in [[("aac", 1)], [("abf", 1)], [("abc", -1)], [("abc", True)], [("ab", 1)]]:
+        try:
+            solve_rows(ports, bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+    stats["weighted_rows_optimum"] = answer["score"]
     comparisons = 0
     restrictions = 0
     for n, h, size in [(3, 1, 1), (4, 1, 1), (3, 2, 2), (4, 2, 1)]:

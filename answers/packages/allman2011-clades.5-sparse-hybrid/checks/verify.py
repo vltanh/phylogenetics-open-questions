@@ -128,7 +128,7 @@ D = lcm(*(v.denominator for v in law.values()))
 example = {"taxa": ["a", "b", "c", "d"], "frequencies": [
     {"clade": ["abcd"[i] for i in range(4) if c & (1 << i)], "frequency": str(p[c])}
     for c in sorted(p)]}
-(ROOT / "checks/example.json").write_text(json.dumps(example, indent=2) + "\n")
+assert example == json.loads((ROOT / "checks/example.json").read_text())
 counts["greedy_witness"] = {"survivals": ["4/5", "19/20"], "tolerance": "1/100",
                             "false_clade_gap": str(gap), "greedy": sorted(greedy),
                             "hybrid": [3, 7], "integer_profile_size": D,
@@ -154,5 +154,4 @@ p = {(1 << j) - 1: Q(1) for j in range(2, n)}
 r = infer(p, n, Q(1, 100))
 assert len(r["clades"]) == n - 2 and r["coordinate_additions"] == 0
 counts["large_anchor_taxa"] = n
-(ROOT / "checks/results.json").write_text(json.dumps(counts, indent=2, sort_keys=True) + "\n")
 print(json.dumps({k: v for k, v in counts.items() if k != "greedy_witness"}, indent=2))

@@ -1,0 +1,10 @@
+import PathRealization.Solution
+
+#print axioms PathRealization.admissible_core_structure
+#print axioms PathRealizationChallenge.admissible_core_structure
+#print axioms PathRealization.bounded_of_admissible
+#print axioms PathRealizationChallenge.bounded_of_admissible
+#print axioms PathRealization.partition_iff
+#print axioms PathRealizationChallenge.partition_iff
+#print axioms PathRealization.bounded_realization
+#print axioms PathRealizationChallenge.bounded_realization

@@ -1,1 +1,3 @@
-import PathAttachment.Spectrum
+module
+
+public import PathAttachment.Joint

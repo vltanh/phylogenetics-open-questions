@@ -1,39 +1,68 @@
-# Output size and processor dependence in parametric module allocation
+# Parametric module allocation on graphs of bounded pathwidth
 
-**Partial answer to `bodlaender2000.1`.** Even on a path of $m$ modules, the sequence of optimal affine cost pieces can have $m^{\Omega(\log m)}$ members when the number $p$ of processors equals $m$. A running time polynomial jointly in the explicit input dimensions cannot list that sequence. On the positive side, bounded integral ranges of local cost slopes give an algorithm whose exponent of $m$ is independent of $p$. The general possibility of a bound $f(p,w)m^{g(w)}$ for width $w$ is not decided by the lower bound here.
+**Draft resolution of `bodlaender2000.1`.** For $m$ modules, $p$ processors and pathwidth $k$, the optimum has at most $f(p,k,\varepsilon)m^{1+\varepsilon}$ affine pieces for every $\varepsilon>0$. The draft gives the same arithmetic bound for enumerating the pieces with allocation pointers and $O(mL)$ additional time to print all $L$ assignments. The proof applies to arbitrary affine cost tables.
 
-## Original optimization problem
+Section 3.5 of Bodlaender et al. bounds pathwidth. For this input class the draft removes processor dependence from the exponent even for explicit assignments. Its parameter dependence permits superpolynomial output at $p=m$. The generalization to bounded treewidth without a pathwidth bound lies outside the theorem.
 
-There are $m$ modules, $p$ processors, an affine execution cost for each module/processor choice and an affine communication or interference cost for each communication edge and processor pair. Summing all selected costs gives the cost of an allocation. A processor may receive several modules. There is one common real parameter $t$. Fernández-Baca and Medepalli ask for the sequence of optimal allocations as $t$ goes from zero to infinity, a representative optimum for each cost piece. Running the static width-$w$ optimization for one prescribed $t$ gives a different output. Bodlaender et al. ask about removing the dependence on $p$ from the exponent of the parametric algorithm after discussing the distinct dependence on width in the static problem. [Bodlaender et al., §3 and §5, p. 186](https://doi.org/10.1016/S0304-3975(98)00342-9) · [Authors' report, §3.5 and §5](https://ics-archive.science.uu.nl/research/techreps/repo/CS-1995/1995-36.pdf) · [Fernández-Baca and Medepalli, pp. 738–742](https://doi.org/10.1109/12.277293)
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Allocation algorithm](solve.py) · [Exact checks](check.py) · [Lean statements](lean/palomar/Alloc/Solution.lean)
 
-## Width-one output lower bound
+## How do disjoint paths bound the output?
 
-Gajjar and Radhakrishnan construct directed acyclic graphs with $N$ vertices, source $s$, sink $z$ and integer affine edge weights of coefficient bit length $O(\log^3 N)$. Their $s$–$z$ shortest-path value over the real line has $N^{\Omega(\log N)}$ different linear pieces. The following reduction preserves those pieces on a finite, nonnegative parameter interval. [Gajjar and Radhakrishnan, Theorem 1 and the definition on pp. 1–2](https://arxiv.org/pdf/1811.05115#page=2)
+A bag of a path decomposition has at most $p^{k+1}$ possible assignments. The optimum is a shortest path through layers of these assignments. In a layer of fixed size, only boundedly many disjoint shortest paths fit at the same parameter. The proof counts collections of these paths, working down from larger collections.
 
-Let $W\ge1$ bound the absolute values of the integer edge coefficients. A path cost has slope and intercept of magnitude at most $NW$. Two distinct nonparallel path-cost lines meet at a parameter of magnitude at most $2NW$, since the nonzero slope difference is an integer of magnitude at least one. Put $R=2NW+1$ and replace the old parameter by $t-R$. All the original pieces have intervals of positive length inside $[0,2R]$.
+If an extra path fits throughout a block, the larger collections help bound how many different smaller collections can occur. Otherwise competitors must meet. When the same pair meets again, their costs between meetings determine which can be optimal. These comparisons force common boundary sets within short sequences of blocks. Charging changes to overlapping windows controls the exponent.
 
-Use a path of $m=N$ modules, with the $p=N$ processors named by the vertices of the directed graph. A legal assignment starts at $s$, follows graph arcs, and on reaching $z$ stays there until the last module. Its last processor must be $z$. Implement a transition from processor $u$ to processor $v$ between consecutive modules using the arc cost at $t-R$ if $uv$ is an arc, and zero if $u=v=z$. The ordered module endpoints fix the direction of the transition even though the module graph is undirected. Add the same affine term $Q(t)=Wt+(R+1)W$ to every allowed transition, including a waiting step. Then all allowed costs have nonnegative slope and intercept, and all legal allocations acquire exactly $(N-1)Q(t)$ in total extra cost. Every graph path can be padded to exactly $N$ module positions because the original graph is acyclic. Conversely every legal assignment gives an $s$–$z$ path on dropping padding.
+## Exact computation
 
-For a forbidden transition charge a finite constant $M$ strictly larger than $(N-1)$ times the largest allowed transition value at $2R$. Charge $M$ as an execution cost for a wrong first or last processor and zero for all other execution costs. Every cost is nonnegative on $t\ge0$, so an illegal assignment costs at least $M$ on $[0,2R]$. A legal assignment costs less there. This realizes the desired shortest-path envelope plus a common affine function throughout that interval. Behavior outside the interval cannot reduce its count of distinct pieces. All tables have polynomial size and polynomial coefficient bit length.
+`solve.py` takes JSON with module indices starting at zero. Supply the path decomposition as a list of bags. The entry `unary[v][i]` is the slope and intercept at module $v$ and processor $i$. An edge entry `[u,v,table]` uses `table[i][j]` in that endpoint order. Use integers or quoted rational numbers. Each output row gives the left endpoint of an optimal interval on $[0,\infty)$, the cost line and a representative assignment.
 
-The module communication graph has width one even though the shortest-path graph used to build its tables has many states. Consequently the input length is polynomial in $m$, whereas listing one record per optimal piece takes superpolynomial time in that length even at width one. The construction grows $p$ with $m$ and therefore leaves room for an arbitrary prefactor depending on $p$. A representation that answers an individual parameter query does not by itself enumerate the requested optimality regions.
+```sh
+echo '{"unary":[[[3,0],[1,4]],[[1,0],[0,9]]],"bags":[[0,1]],"edges":[[0,1,[[[0,0],[0,2]],[[0,1],[0,0]]]]]}' | python3 -B solve.py
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-## Positive result for bounded slope variation
+The example changes allocations at $5/2$ and $8$. The checks compare exact breakpoints and witnesses against all assignments on small graphs. They test ties and invalid decompositions, shortest path contact intervals and the exchange bound on disjoint paths.
 
-Call each module or communication edge a term. Assume that for each term $j$ its table of slopes lies in a translate of a common lattice $h\mathbb Z$ for some $h>0$. Set
+## Verification
 
-$$
-S=\sum_j\frac{\max a_j-\min a_j}{h},
-$$
+Lean proves the permutation bound from excess costs, meeting and spare path lemmas, agreement from local comparisons, interval and window accounting, the numerical recurrence bound given the row inequalities, and the allocation cost identity. The manuscript constructs the sample lists and comparison cells, derives the hypotheses and row inequalities from the paths, and gives the algorithm, runtime and growing width reduction.
 
-where the extrema range over the choices for the individual term. Each allocation selects exactly one entry from every table. After subtracting the sum of their minimum slopes, the allocation's slope is one of $0,h,\ldots,Sh$. Of all allocations of the same slope only a least-intercept line can have a cost piece. Thus at most $S+1$ lines suffice on the entire parameter domain. Distinct allocations with identical cost lines need just one representative. The count specializes the bounded-integer-coefficient observation in parametric binary optimization. Bounded integral slope entries give $S=O(m+|E|)$ when their range is bounded by an absolute constant. The bound still permits unbounded, different common slope offsets for different terms. [Carstensen, *Complexity of some parametric integer and network programming problems*](https://doi.org/10.1007/BF02591893)
+The [Challenge](lean/palomar/Alloc/Challenge.lean) contains independent statement placeholders for the [comparator](lean/palomar/Alloc/comparator.json). The audit covers the library and Solution.
 
-The Eisner–Severance method recovers the envelope using a linear number of static oracle calls in its number of pieces. For completeness, choose the optimum at zero using minimum slope to break ties, and the eventual optimum using minimum slope followed by minimum intercept. If these lines coincide, they give the entire envelope. Otherwise intersect the two lines at $q$ and ask the static oracle for the minimum there, breaking ties by minimum slope. If the minimum equals the common value, the endpoint lines give the lower envelope between their known regions: an affine competitor above each relevant endpoint cannot dip below their line between the endpoints. If the minimum is smaller, the returned line supports a new interval (the slope tie-break selects the right-hand piece), and the two subproblems separated by this line can be treated recursively. Each split adds a new piece. Adjacent optimal lines agree at their common breakpoint, where either allocation is valid. [Eisner and Severance, pp. 619–635](https://doi.org/10.1145/321978.321982)
-
-Given a tree decomposition of width $w$ with $O(\operatorname{poly}(w)m)$ bags, a fixed-parameter-value oracle is the usual dynamic program with one table entry per assignment of a bag to processors. Charge each unary or binary cost at one bag containing its endpoints. Elimination minimizes over the forgotten processor, joins add child costs conditional on the shared assignment, and pointers recover a representative assignment. Lexicographic additive weights implement the slope tie-breaks. This takes $p^{w+1}\operatorname{poly}(w)(m+|E|)$ arithmetic operations per oracle call on a nice decomposition. Intersections and lexicographic comparisons use exact arithmetic for rational coefficients. The whole enumeration on this class takes $O((S+1)p^{w+1}\operatorname{poly}(w)(m+|E|))$ arithmetic operations, with an additional polynomial factor in the coefficient encoding lengths for bit computation. This gives the requested independence of the exponent of $m$ for polynomially bounded $S$.
-
-## Checks and attribution
-
-Searches of the answer packages, PR label audit and open and closed PRs by the stable ID and “module allocation” found no previous catalogue package. The cited static hardness result concerns width as parameter. The explicit output example concerns an unbounded number of processors even at width one. A uniform bound with an arbitrary processor-dependent prefactor on general slopes would require more than either argument.
-
-The Formal Phylogenetics project provided the question. OpenAI Codex checked the primary formulations and developed the reduction and slope-range application. Credit for the shortest-path construction belongs to Gajjar and Radhakrishnan, the parametric oracle method to Eisner and Severance, and the original allocation framework to the cited authors. The arguments have no independent mathematical assessment or formal proof check.
+| Declaration in `AllocChallenge` | Manuscript |
+|---|---|
+| `no_return` | Lemma 6, comparison between contacts |
+| `miss` | Lemma 6, a missing vertex at a scarce start |
+| `fresh` | Lemma 6, two contacts of the same strands |
+| `common` | Lemma 6, equal sets in a window |
+| `agreement` | Lemma 6, equality of all arc sets |
+| `spare` | Lemma 4, a strand avoiding the smaller tuple |
+| `augment` | Lemmas 4 and 6, adjoining a disjoint strand |
+| `flip_mem` | Section 2, activity changes |
+| `variation` | Section 2, interval boundaries |
+| `meetings` | Lemma 4, number of changes |
+| `calm` | Lemma 4, constant relation on a block |
+| `line_interval` | Section 2, affine comparisons |
+| `exchange` | Lemma 3, cumulative permutations and excess |
+| `concentrate` | Lemma 5, zero weights outside a full child |
+| `charged` | Lemma 7, bounded multiplicity |
+| `count` | Lemma 7, counting by boundary sets and cells |
+| `window_cost` | Lemma 7, local refinement cost |
+| `overlay` | Section 2, combined activity changes |
+| `active` | Section 2, lists within a cell |
+| `envelope` | Theorem 2, triangular recurrence |
+| `exponent` | Theorem 2, subdivision factor |
+| `near_linear` | Theorem 2, exponent after padding |
+| `accumulate` | Theorem 2, cumulative row estimate |
+| `overlap` | Theorem 1, equality on a vertex interval |
+| `allocation` | Theorem 1, cost of the induced allocation |
+| `lattice` | Section 6, normalized slopes |
+| `penalty` | Section 6, excluding illegal assignments |
+| `scarce` | Lemma 6, every competing strand meets the tuple |
+| `frequency` | Lemma 7, window incidence |
+| `join_count` | Lemma 5, indexing candidates within cells |
+| `split_cost` | Lemma 5, combining the cases |
+| `local_row` | Lemma 7, contribution of earlier rows |

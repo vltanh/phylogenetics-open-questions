@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\Part}{Part}
+\title{Posterior sampling of parameter links across\\prespecified phylogenetic data blocks}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A partition of the input data blocks for each parameter family specifies
+which blocks share which values. A prior-conditional reassignment is a
+birth or death move on this space and needs only the likelihood ratio for
+one data block. For product partition weights, one can instead integrate
+a parameter family conditional on the other model components. A ranked
+subset transform gives all its partition normalizers in
+$O(n^2 2^n)$ arithmetic operations, once the block integrals are available.
+These normalizers give exact conditional draws and co-assignment
+probabilities.
+\end{abstract}
+
+\section{Model and the requested extension}
+
+The Discussion of Huelsenbeck, Larget and Alfaro \cite[p.~1132]{hla}
+proposes letting an MCMC chain visit submodels that share different
+parameters across data partitions, integrating over those submodels when
+inferring phylogeny. Fix $n$ nonempty data blocks. For each parameter
+family $r$ take a partition $\mathcal P_r$ of $[n]$. Each group $B$
+of that partition has one parameter value $\theta_{r,B}$, shared by
+the input blocks in $B$. A separate $\mathcal P_r$ is used for each
+family, so exchangeabilities, base frequencies and rate variation,
+for example, may have different linking patterns. A category label
+records a deliberate sharing constraint even if independent values
+happen to coincide. The tree and other common parameters are $t$.
+Given all parameters the likelihood factors as
+\[
+ L(t,\mathcal P,\theta)=\prod_{i=1}^n
+     \ell_i\big(t,(\theta_{r,B_r(i)})_r\big).
+\]
+Each $\ell_i$ can depend jointly on all its families. Take proper
+priors on the global parameters, and conditional priors on each
+family's partition and group parameters given the global
+parameters and hyperparameters. For the explicit proposals below
+the group parameters in a family have independent base law $H_r$,
+and the partition prior assigns positive mass to every allowed
+partition. Restrict proposals to those allowed partitions. For the
+one-block likelihood simplification the prior for the family is
+conditionally independent of the other families' values and
+partitions given the common parameters. These assumptions allow
+the full space of linking patterns by choosing partition priors
+with full support. Likelihoods and conditional integrals are assumed
+measurable and normalizing constants positive and finite where used.
+
+Neal's Algorithm~5 \cite[Section~5]{neal} proposes Dirichlet-process
+allocations from their conditional prior. Wu, Suchard and Drummond
+\cite[Equations~(3)--(7)]{wu} use one or two Dirichlet processes to
+group alignment sites into rate and substitution categories while
+averaging the tree posterior. Moore et al. \cite[pp.~7--11]{moore}
+apply independent Dirichlet-process priors to the linking partitions
+of prescribed data subsets in AutoParts. They use Neal's auxiliary
+allocation method, Algorithm~8. The model here permits other
+full-support partition priors and uses a prior-conditional
+Metropolis move.
+
+\section{Prior-conditional birth and death}
+
+For a selected family and input block $i$, remove $i$ from that
+family's partition. Keep the remaining blocks and all their
+parameters, omitting the old parameter if $i$ was a singleton.
+Also keep $t$, all other families and the hyperparameters. Call
+this retained state $z$. Draw the candidate from the family's prior
+conditional on $z$. It joins an existing block or creates a
+singleton with a value drawn from $H_r$. This can change the number of
+independently drawn group parameters. If a product partition prior
+has mass proportional to $\prod_{B\in\mathcal P_r}g(B)$ with
+$g(B)>0$, the relative conditional weights are
+$g(B\cup\{i\})/g(B)$ for joining $B$ and $g(\{i\})$ for a
+singleton. For a general prior one may compute weights by direct
+evaluation of the candidate partition masses. For a Dirichlet
+process take $g(B)=\alpha(|B|-1)!$, giving the familiar
+$|B|$ and $\alpha$ weights.
+
+\begin{theorem}\label{thm:kernel}
+Accepting this birth/death proposal with probability
+$\min\{1,\ell_i(\mathrm{new})/\ell_i(\mathrm{old})\}$ on the
+positive-likelihood support leaves the joint posterior invariant.
+Posterior draws of $t$ consequently average over the linking
+submodels whenever a sampler targeting the posterior is used.
+\end{theorem}
+
+\begin{proof}
+Disintegrate the prior into the retained component $z$ and its
+conditional probability law $Q_z$ for the removed state. At fixed
+$z$ the posterior density relative to $Q_z$ is proportional to the
+likelihood, and only the factor at $i$ changes. The unnormalized
+accepted flow from state $x$ to $y$ in that fiber is
+\[
+ Q_z(dx)Q_z(dy)\min\{\ell_i(x),\ell_i(y)\},
+\]
+times the fixed contribution of the other likelihood factors.
+It is symmetric. Rejection remains at the source and preserves
+symmetry. Integrating over retained states proves invariance in
+the full space, including transitions across dimensions. Prior
+new-value densities are already included in $Q_z$. This argument
+also covers atoms and mixed prior laws, so a coordinate Jacobian
+is unnecessary for the prior-based proposal. The zero-likelihood
+states have posterior mass zero. A random mixture with other
+posterior-invariant transitions, including conventional
+tree and within-group parameter updates, retains invariance.
+Marginalizing the target over all partitions and their group
+parameters gives the stated tree posterior.
+\end{proof}
+
+If the full likelihood is at most $L_{\max}<\infty$ and has
+positive prior mean $Z_\pi$, a full prior refresh ensures convergence
+even if some local moves cannot connect the allowed partitions. For
+a proposal $y$ from the full prior $\mu$ and a current state $x$
+of positive likelihood,
+\[
+ \min\{1,L(y)/L(x)\}\ge L(y)/L_{\max}.
+\]
+The accepted transition therefore dominates $(Z_\pi/L_{\max})$
+times the posterior. Mixing it with posterior-invariant transitions that stay on the
+positive-likelihood support, using a fixed refresh probability
+$\varepsilon>0$ gives total variation distance after $s$ steps at
+most $(1-\varepsilon Z_\pi/L_{\max})^s$ from any positive-likelihood
+start. This follows by coupling on the shared posterior component
+at each transition. The convergence guarantee can be slow when the prior
+predictive probability of the data is small.
+
+\section{An exact conditional sum and sampler}
+
+Fix $t$ and all other families. Suppose the selected family's
+prior has product weights $g(B)$ and the independent group law is
+$H$. Define, for each nonempty $B\subseteq[n]$,
+\[
+ w(B)=g(B)\int\prod_{i\in B}\ell_i(t,\theta)\,H(d\theta).
+\]
+All suppressed parameters in $\ell_i$ are fixed. The conditional
+partition law is proportional to $\prod_{B\in\mathcal P}w(B)$.
+Write $Z(S)=\sum_{\mathcal P\in\Part(S)}\prod_{B\in\mathcal P}w(B)$
+with $Z(\varnothing)=1$.
+
+\begin{theorem}\label{thm:rank}
+All values $Z(S)$ can be computed in $O(n^2 2^n)$ arithmetic
+operations and $O(n2^n)$ space from the block weight table.
+Specifically, put
+$G_U(x)=\sum_{\varnothing\ne B\subseteq U} w(B)x^{|B|}$. Then
+\[
+ Z(S)=[x^{|S|}]\sum_{U\subseteq S}(-1)^{|S|-|U|}\exp G_U(x).
+\]
+\end{theorem}
+\begin{proof}
+Expand the exponential as a formal series. An ordered list of
+$j$ nonempty blocks contributes its weight divided by $j!$ when
+its total cardinality is $|S|$. Inclusion--exclusion cancels the
+list unless its union is all of $S$. With that union and total
+cardinality, the blocks are disjoint. Each unordered partition's
+$j!$ permutations cancel its factorial factor. This proves the
+identity, including the empty set.
+
+A ranked zeta transform forms all the coefficients of the
+$G_U$ in $O(n^2 2^n)$ operations. At each subset independently,
+let $g_k=[x^k]G_U$ and $e_k=[x^k]\exp G_U$. Use $e_0=1$ and
+$ke_k=\sum_{j=1}^k jg_je_{k-j}$, obtained by differentiating.
+Coefficients through $n$ cost $O(n^2)$ arithmetic operations per
+subset. The ranked M\"obius transform costs $O(n^2 2^n)$ overall
+and the diagonal ranks give the values $Z(S)$.
+\end{proof}
+
+The use of inclusion--exclusion and subset rank follows
+Björklund, Husfeldt and Koivisto \cite[Lemma~4 and Theorems~2--3]{bhk}.
+Kohonen and Corander \cite[Proposition~2 and Corollary~2]{kc}
+track the posterior jointly with the number of blocks and give
+$O(n^3 2^n)$ arithmetic for pairwise co-occurrence in that model.
+The displayed calculation uses the exponential of a set power
+series, which sums over all block counts directly. The subset
+exponential also admits an \(O(n^2 2^n)\) construction by recursive
+subset convolution \cite{elegia}.
+The product restriction on the unordered partition weights is
+what permits this computation without retaining a table indexed
+by the number of blocks.
+
+\begin{theorem}\label{thm:sampling}
+When $Z(S)>0$ and $i\in S$, the probability that $B$ is the block
+containing $i$ in the conditional partition is
+$w(B)Z(S\setminus B)/Z(S)$ for $i\in B\subseteq S$.
+After computing the normalizers, one exact partition draw takes
+$O(2^n)$ additional arithmetic operations. The probability that
+any specified nonempty $R\subseteq[n]$ shares a group is
+\[
+ \frac{1}{Z([n])}\sum_{B\supseteq R}w(B)Z([n]\setminus B).
+\]
+All these co-assignment numerators cost $O(n2^n)$ additional
+arithmetic operations.
+\end{theorem}
+\begin{proof}
+The block containing $i$ is unique. Once it is fixed, all
+complement partitions contribute exactly the stated factor.
+Sample that block and recurse on its complement. The numbers
+of candidate blocks tested along the recursion sum to a geometric
+series bounded by $2^n$. A sharing event for nonempty $R$ also
+specifies a unique block containing $R$. Summing its mass gives
+the formula. The supersets zeta transform computes all numerator
+sums at once. After drawing the partition, draw each group value
+independently from $H$ tilted by the product of its likelihood
+factors. This is an exact conditional update whenever those
+integrals and draws are available.
+\end{proof}
+
+The subset algorithm counts arithmetic operations after the
+block weight table has been computed. It does not bound the
+cost of numerical integration or the mixing time of tree moves.
+The one-block reversible move remains available without integrals
+for large numbers of blocks. In a one-family model the same
+normalizer gives the likelihood conditional on the tree after
+integrating the sharing constraints and group values. Divide by
+the partition prior normalizer computed with $g$ alone when it
+depends on a parameter being updated.
+
+\paragraph{Credit.}
+John P. Huelsenbeck, Bret Larget and Michael E. Alfaro posed the
+linking-model question. The-Anh Vu-Le directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{hla} J. P. Huelsenbeck, B. Larget and M. E. Alfaro.
+Bayesian phylogenetic model selection using reversible jump Markov chain Monte Carlo.
+\emph{Mol. Biol. Evol.} 21 (2004), 1123--1133.
+\href{https://doi.org/10.1093/molbev/msh123}{doi:10.1093/molbev/msh123}.
+\bibitem{neal} R. M. Neal. Markov chain sampling methods for Dirichlet process mixture models.
+\emph{J. Comput. Graph. Stat.} 9 (2000), 249--265.
+\href{https://doi.org/10.1080/10618600.2000.10474879}{doi:10.1080/10618600.2000.10474879}.
+\bibitem{wu} C.-H. Wu, M. A. Suchard and A. J. Drummond.
+Bayesian selection of nucleotide substitution models and their site assignments.
+\emph{Mol. Biol. Evol.} 30 (2013), 669--688.
+\href{https://doi.org/10.1093/molbev/mss258}{doi:10.1093/molbev/mss258}.
+\bibitem{moore} B. R. Moore, J. McGuire, F. Ronquist and J. P. Huelsenbeck.
+Bayesian analysis of partitioned data.
+Preprint, 2014. \href{https://arxiv.org/abs/1409.0906v1}{arXiv:1409.0906v1}.
+\bibitem{elegia} Elegia.
+Optimal algorithm on polynomial composite set power series.
+Technical note, 2021. \href{https://codeforces.com/blog/entry/92183}{Set power series}.
+\bibitem{bhk} A. Björklund, T. Husfeldt and M. Koivisto.
+Set partitioning via inclusion--exclusion.
+\emph{SIAM J. Comput.} 39 (2009), 546--563.
+\href{https://doi.org/10.1137/070683933}{doi:10.1137/070683933}.
+\bibitem{kc} J. Kohonen and J. Corander. Computing exact clustering
+posteriors with subset convolution.
+\href{https://arxiv.org/abs/1310.1034}{arXiv:1310.1034}.
+\end{thebibliography}
+\end{document}

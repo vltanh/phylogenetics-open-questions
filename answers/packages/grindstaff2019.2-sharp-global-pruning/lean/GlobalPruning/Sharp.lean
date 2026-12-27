@@ -116,7 +116,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
   · rw [bhv_sameOrthant (prune_isTree _ hx) zero_isTree
       (sameOrthant_zero (prune_isTree _ hx)), dist_zero_right]
     rw [prune_indicator_single _ {0} (Finset.singleton_nonempty _) (ladder_restriction m)]
-    simp [EuclideanSpace.norm_eq, ladder_card, Real.sqrt_sq_eq_abs]
+    simp [EuclideanSpace.norm_eq, ladder_card, Real.sqrt_sq_eq_abs] <;> positivity
 
 /-- Every universal Lipschitz factor must be at least sqrt(m+1). -/
  theorem sharp_factor (m : ℕ) (C : ℝ)
@@ -140,6 +140,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
   rw [hdist, hp]
   have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 62 by norm_num)
   have hn := Real.sqrt_nonneg (62 : ℝ)
-  norm_num at * <;> nlinarith
+  norm_num
+  nlinarith [sq_nonneg (Real.sqrt 62 - 8)]
 
 end GlobalPruning

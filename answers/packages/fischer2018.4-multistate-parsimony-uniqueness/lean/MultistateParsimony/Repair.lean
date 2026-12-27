@@ -1,8 +1,10 @@
 import MultistateParsimony.Defs
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 @[simp] theorem erase_toggle (A : Finset α) (x : α) :
     (toggle A x).erase x = A.erase x := by
@@ -13,7 +15,7 @@ theorem erase_fiber (A : Finset α) (x : α) :
     A = A.erase x ∨ A = insert x (A.erase x) := by
   by_cases hx : x ∈ A
   · exact Or.inr (Finset.insert_erase hx).symm
-  · exact Or.inl (Finset.erase_eq_of_not_mem hx).symm
+  · exact Or.inl (Finset.erase_eq_of_notMem hx).symm
 
 theorem erase_eq_cases {A B : Finset α} {x : α}
     (h : A.erase x = B.erase x) : B = A ∨ B = toggle A x := by
@@ -23,13 +25,13 @@ theorem erase_eq_cases {A B : Finset α} {x : α}
       _ = insert x (A.erase x) := by rw [h]
       _ = A := insert_erase hx
   · right
-    simpa [toggle, hx, erase_eq_of_not_mem hy] using h.symm
+    simpa [toggle, hx, erase_eq_of_notMem hy] using h.symm
   · right
     calc B = insert x (B.erase x) := (insert_erase hy).symm
-      _ = insert x A := by rw [← h, erase_eq_of_not_mem hx]
+      _ = insert x A := by rw [← h, erase_eq_of_notMem hx]
       _ = toggle A x := by simp [toggle, hx]
   · left
-    simpa [erase_eq_of_not_mem hx, erase_eq_of_not_mem hy] using h.symm
+    simpa [erase_eq_of_notMem hx, erase_eq_of_notMem hy] using h.symm
 
 theorem mem_deck_iff (S : SplitSystem α) (x : α) (A : Finset α) :
     (x,A) ∈ deck S ↔ ∃ B ∈ S, B.erase x = A := by
@@ -61,13 +63,13 @@ private theorem third_point {A : Finset α} (hA : 3 ≤ A.card)
     by_cases hx : x ∈ A
     · have hh := card_erase_add_one hx
       omega
-    · rw [erase_eq_of_not_mem hx]
+    · rw [erase_eq_of_notMem hx]
       omega
   have h2 : (A.erase x).card ≤ ((A.erase x).erase y).card + 1 := by
     by_cases hy : y ∈ A.erase x
     · have hh := card_erase_add_one hy
       omega
-    · rw [erase_eq_of_not_mem hy]
+    · rw [erase_eq_of_notMem hy]
       omega
   have hpos : 0 < ((A.erase x).erase y).card := by omega
   obtain ⟨z,hz⟩ := card_pos.mp hpos
@@ -126,9 +128,9 @@ theorem inside_repairs_le_one (S : SplitSystem α) (hS : PairwiseCompatible S)
   have hxA := (mem_filter.mp hx).2
   have hyA := (mem_filter.mp hy).2
   have hxS : A.erase x ∈ S := by
-    simpa [repairs,toggle,hxA] using (mem_filter.mp hx).1
+    simpa [repairs,toggle,hxA] using (mem_filter.mp (mem_filter.mp hx).1).2
   have hyS : A.erase y ∈ S := by
-    simpa [repairs,toggle,hyA] using (mem_filter.mp hy).1
+    simpa [repairs,toggle,hyA] using (mem_filter.mp (mem_filter.mp hy).1).2
   by_contra hxy
   exact incompatible_erases hA hproper hxA hyA hxy (hS _ hxS _ hyS)
 
@@ -140,9 +142,9 @@ theorem outside_repairs_le_one (S : SplitSystem α) (hS : PairwiseCompatible S)
   have hxA := (mem_filter.mp hx).2
   have hyA := (mem_filter.mp hy).2
   have hxS : insert x A ∈ S := by
-    simpa [repairs,toggle,hxA] using (mem_filter.mp hx).1
+    simpa [repairs,toggle,hxA] using (mem_filter.mp (mem_filter.mp hx).1).2
   have hyS : insert y A ∈ S := by
-    simpa [repairs,toggle,hyA] using (mem_filter.mp hy).1
+    simpa [repairs,toggle,hyA] using (mem_filter.mp (mem_filter.mp hy).1).2
   by_contra hxy
   exact incompatible_inserts hA hC hxA hyA hxy (hS _ hxS _ hyS)
 
@@ -151,17 +153,19 @@ theorem at_most_three_repairs (S : SplitSystem α) (hS : PairwiseCompatible S)
     (A : Finset α) (hA : Internal A) (hn : 5 ≤ Fintype.card α) :
     (repairs S A).card ≤ 3 := by
   have hsum : A.card + (complement A).card = Fintype.card α := by
-    rw [complement, Finset.card_sdiff (Finset.subset_univ A), Finset.card_univ]
+    rw [complement, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ]
     have ha := Finset.card_le_univ A
     omega
   have hproper : A ≠ univ := by
     intro h
     simpa [h,complement] using hA.2
+  have ha := hA.1
+  have hc := hA.2
   have hnon : A.Nonempty := card_pos.mp (by omega)
   have split : ((repairs S A).filter (fun x => x ∈ A)).card +
       ((repairs S A).filter (fun x => x ∉ A)).card = (repairs S A).card := by
     simpa using Finset.card_filter_add_card_filter_not (s := repairs S A)
-      (p := fun x => x ∈ A)
+      (fun x => x ∈ A)
   have inbd : ((repairs S A).filter (fun x => x ∈ A)).card ≤ A.card :=
     card_le_card (fun x hx => (mem_filter.mp hx).2)
   have outbd : ((repairs S A).filter (fun x => x ∉ A)).card ≤ (complement A).card :=

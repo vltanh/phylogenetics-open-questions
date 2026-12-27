@@ -17,12 +17,14 @@ theorem binomialOutcomeWeight_normalized {ι : Type*} [Fintype ι]
     (n : ι → ℕ) : (∑ z : BinomialOutcome n, binomialOutcomeWeight n z) = 1 := by
   classical
   unfold binomialOutcomeWeight
-  rw [← Fintype.prod_sum]
   have hcoord : ∀ j, (∑ r : Fin (n j + 1), fairBinomial (n j) r.val) = 1 := by
     intro j
     rw [Fin.sum_univ_eq_sum_range]
     exact fairBinomial_normalized (n j)
-  simp [hcoord]
+  calc
+    _ = ∏ j, ∑ r : Fin (n j + 1), fairBinomial (n j) r.val :=
+      (Fintype.prod_sum (fun j (r : Fin (n j + 1)) => fairBinomial (n j) r.val)).symm
+    _ = 1 := by simp [hcoord]
 
 theorem shiftedBinomialPoint_injective {ι : Type*} (n : ι → ℕ) (b : ι → ℤ) :
     Function.Injective (shiftedBinomialPoint n b) := by

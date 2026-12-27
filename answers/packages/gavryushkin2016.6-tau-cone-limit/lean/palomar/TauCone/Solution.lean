@@ -219,7 +219,7 @@ theorem one_le_bad_of_not_good {α : Type*} {n k : ℕ} {A B : ℕ → Setoid α
     by_cases h2 : Refines (B 1) (A (n-k)) <;>
       by_cases h3 : Refines (B k) (A (n-2)) <;>
         by_cases h4 : Refines (A k) (B (n-2)) <;>
-          simp_all [Good, badCount, flag]
+          simp_all [Good, badCount, flag] <;> norm_num
 
 theorem failure_domination {α : Type*} {n k : ℕ}
     {A B : ℕ → Setoid α} {p q : ℕ → ℝ}
@@ -274,7 +274,7 @@ theorem phi_collapse (a b : ℕ) {u : ℝ} (hu : 0 ≤ u) (hu1 : u ≤ 1) :
         (sub_nonneg.mpr (pow_le_pow_left₀ hv (le_of_lt (lt_of_not_ge h)) a))
         (sub_nonneg.mpr (pow_le_pow_left₀ hv (le_of_lt (lt_of_not_ge h)) b))
   have hh := mul_nonneg (mul_nonneg hu hv) hprod
-  rw [← phi_collapse_identity] at hh
+  rw [← mul_assoc, ← phi_collapse_identity] at hh
   linarith
 
 theorem phi_nonneg (a : ℕ) {u : ℝ} (hu : 0 ≤ u) (hu1 : u ≤ 1) :
@@ -301,7 +301,7 @@ theorem block_product_continuous (es : List ℕ) : Continuous (blockProduct es) 
 theorem integral_phi (a : ℕ) :
     (∫ u in (0:ℝ)..1, phi a u) = 2/((a:ℝ)+1) := by
   have hpow : (∫ u in (0:ℝ)..1, u^a) = 1/((a:ℝ)+1) := by
-    simp [intervalIntegral.integral_pow]
+    simp [integral_pow]
   have hflip : (∫ u in (0:ℝ)..1, (1-u)^a) = 1/((a:ℝ)+1) := by
     calc
       _ = ∫ u in (0:ℝ)..1, u^a := by
@@ -319,8 +319,8 @@ theorem integral_phi (a : ℕ) :
 theorem integral_block_product_bound (es : List ℕ) :
     (∫ u in (0:ℝ)..1, blockProduct es u) ≤ 2/((es.sum:ℝ)+2) := by
   have hphi : Continuous (phi (es.sum+1)) :=
-    (continuous_id.pow _).add ((continuous_const.sub continuous_id).pow _)
-  have h := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ) ≤ 1)
+    (continuous_id.pow (es.sum+1)).add ((continuous_const.sub continuous_id).pow (es.sum+1))
+  have h := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) (by norm_num : (0:ℝ) ≤ 1)
     ((block_product_continuous es).intervalIntegrable 0 1)
     (hphi.intervalIntegrable 0 1)
     (fun u hu => block_product_bound es hu.1 hu.2)
@@ -393,8 +393,8 @@ theorem survival_formula (k t : ℕ) (hk : 2 ≤ k) :
     have h3 : (k:ℝ)+(t:ℝ)-1 ≠ 0 := by linarith
     have h4 : (k:ℝ)+(t:ℝ) ≠ 0 := by linarith
     have h5 : (k:ℝ)+(t:ℝ)+1 ≠ 0 := by positivity
-    simp only [survival, ih, Nat.cast_add, Nat.cast_one]
-    field_simp
+    simp only [survival, ih, Nat.cast_add, Nat.cast_one, ← add_assoc, add_sub_cancel_right]
+    field_simp [h1,h2,h3,h4,h5]
     <;> ring
 
 theorem cherry_tail_formula (k t : ℕ) (hk : 2 ≤ k) :
@@ -437,7 +437,8 @@ theorem integrate_certificate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
     (hz : Integrable z μ) (hdom : ∀ ω, f ω ≤ b ω + z ω) :
     (∫ ω, f ω ∂μ) ≤ (∫ ω, b ω ∂μ) + (∫ ω, z ω ∂μ) := by
   have h := integral_mono hf (hb.add hz) hdom
-  simpa only [integral_add hb hz] using h
+  rw [← integral_add hb hz]
+  exact h
 
 /-- Four event expectations require no independence among the events. -/
 theorem four_event_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -447,8 +448,9 @@ theorem four_event_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
     (ha₁ : (∫ ω, b₁ ω ∂μ) ≤ a) (ha₂ : (∫ ω, b₂ ω ∂μ) ≤ a)
     (hb₃ : (∫ ω, b₃ ω ∂μ) ≤ b) (hb₄ : (∫ ω, b₄ ω ∂μ) ≤ b) :
     (∫ ω, b₁ ω + b₂ ω + b₃ ω + b₄ ω ∂μ) ≤ 2*a + 2*b := by
-  rw [integral_add ((h₁.add h₂).add h₃) h₄,
-    integral_add (h₁.add h₂) h₃, integral_add h₁ h₂]
+  have h₁₂ : Integrable (fun x => b₁ x + b₂ x) μ := h₁.add h₂
+  have h₁₂₃ : Integrable (fun x => b₁ x + b₂ x + b₃ x) μ := h₁₂.add h₃
+  rw [integral_add h₁₂₃ h₄, integral_add h₁₂ h₃, integral_add h₁ h₂]
   linarith
 
 /-- Every one-coordinate first moment suffices; coordinates need not be independent. -/
@@ -480,7 +482,7 @@ theorem expected_failure_general {Ω α : Type*} [MeasurableSpace Ω] (μ : Meas
       (∫ ω, mass (p ω) (peripheral n k) + mass (q ω) (peripheral n k) ∂μ) := by
   exact (integrate_certificate μ hfi hbi hzi
     (fun ω => failure_domination hk hkn (hA ω) (hB ω) (hp ω) (hq ω))).trans
-    (add_le_add_right hb _)
+    (add_le_add hb le_rfl)
 
 theorem balanced_failure_bound {Ω α : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {n k : ℕ} (A B : Ω → ℕ → Setoid α) (p q : Ω → ℕ → ℝ)
@@ -521,7 +523,7 @@ open MeasureTheory
 namespace TauConeChallenge
 
 theorem uniform_square_mean : (∫ x in (0:ℝ)..1, x^2) = 1/3 := by
-  norm_num [intervalIntegral.integral_pow]
+  norm_num [integral_pow]
 
 theorem uniform_square_variance :
     (∫ x in (0:ℝ)..1, (x^2-1/3)^2) = 4/45 := by
@@ -535,7 +537,7 @@ theorem uniform_square_variance :
       (fun x : ℝ => x^4-(2/3)*x^2+1/9) := by funext x; ring
   rw [heq, intervalIntegral.integral_add (h4.sub h2) h0,
     intervalIntegral.integral_sub h4 h2, intervalIntegral.integral_const_mul]
-  norm_num [intervalIntegral.integral_pow]
+  norm_num [integral_pow]
 
 /-- The finite variance identity used for squared uniform coordinates.
 Centered cross moments vanish under pairwise independence. -/
@@ -664,8 +666,8 @@ theorem expected_cube_failure {Ω α : Type*} [MeasurableSpace Ω] (μ : Measure
   have h := integrate_certificate μ hfi hbi (hi₁.add hi₂)
     (fun ω => cube_failure_domination hk hkn (hA ω) (hB ω)
       (hu ω) (hv ω) (hut ω) (hvt ω) ha)
-  rw [integral_add hi₁ hi₂, integral_div, integral_div, hm₁, hm₂] at h
-  have h' := h.trans (add_le_add_right hb _)
+  rw [integral_add' hi₁ hi₂, integral_div, integral_div, hm₁, hm₂] at h
+  have h' := h.trans (add_le_add hb le_rfl)
   calc
     _ ≤ 2*cherryBound n k + 2*cutBound n k +
       (cubeVariance n/(cubeMean n k)^2 + cubeVariance n/(cubeMean n k)^2) := h'
@@ -728,7 +730,7 @@ theorem cube_bound_linear_rate {n : ℕ} (hn : 6 ≤ n) :
     _ = _ := by field_simp [ne_of_gt hN] <;> ring
 
 theorem cube_probability_linear_rate {μ : ℕ → ℝ}
-    (hfinite : ∀ n k, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
+    (hfinite : ∀ n k : ℕ, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
       1-μ n ≤ cubeBound n k) {n : ℕ} (hn : 6 ≤ n) :
     1-μ n ≤ 272/(5*((n:ℝ)-1)) := by
   have hvalid := cube_choice_valid hn
@@ -788,7 +790,7 @@ theorem finite_bound_rate {n r : ℕ} (hr : 2 ≤ r) (hn : r^2+2 ≤ n) :
     apply (div_le_div_iff₀ hN2 hr0).mpr
     nlinarith
   unfold finiteBound
-  linarith
+  exact (add_le_add (add_le_add ha hb) hc).trans_eq (by ring)
 
 theorem rate_choice_valid {n r : ℕ} (hr : 2 ≤ r) (hn : r^2+2 ≤ n) :
     2*r ≤ n := by

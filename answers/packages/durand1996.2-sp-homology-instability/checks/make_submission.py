@@ -22,7 +22,7 @@ if __name__ == '__main__':
     paths = source_files()
     manifest = {'format': 1, 'question': 'durand1996.2',
                 'project_path': ROOT.name+'/lean',
-                'proof_status': 'source-reviewed-uncompiled',
+                'proof_status': 'lean-verified',
                 'files': {p.relative_to(ROOT).as_posix(): sha256(p) for p in paths}}
     manifest_path = ROOT/'submission-manifest.json'
     manifest_path.write_text(json.dumps(manifest, indent=2)+'\n')

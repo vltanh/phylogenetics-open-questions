@@ -47,4 +47,3 @@ public = re.findall(r'(?m)^(?:theorem|lemma)\s+(\w+)', source)
 for name in public:
     assert '#print axioms '+NS+'.'+name+'\n' in audit
 print(f'PASS: {len(targets)} synchronized independent targets; {len(public)} library audit entries; no proof admissions.')
-print('Static source checks only: Lean, kernel, Comparator and NanoDa were not run.')

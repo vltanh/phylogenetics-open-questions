@@ -2,7 +2,7 @@
 
 **Catalogue question:** `farach1995.2` — intermediate models between additive and ultrametric trees with bounded variation in evolutionary rates.
 
-**Status:** partial positive result, provisional novelty. The input is a supplied positive weighted tree; noisy distance fitting and unknown-topology search remain open. The paper and Lean draft were source-reviewed. Lean compilation, kernel checking, the executable axiom audit, Comparator and NanoDa were **not run**.
+**Status:** partial positive result, provisional novelty. The input is a supplied positive weighted tree; noisy distance fitting and unknown-topology search remain open. The pinned Lean build and standard-axiom audit passed. Lean, NanoDa and verified con-ron accepted all sixteen Solution targets through Comparator.
 
 ## Result
 
@@ -54,7 +54,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-Then run Palomar's Comparator and NanoDa using `palomar/BoundedRate/comparator.json`. The enforcing audit imports every library module and rejects any dependency outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`. Metadata uses `proved` for supplied source proof bodies, with explicit uncompiled status; it does not report a completed kernel verification. No external submission or source-author endorsement is claimed.
+Then run Palomar's Comparator and NanoDa using `palomar/BoundedRate/comparator.json`. The enforcing audit imports every library module and rejects any dependency outside Lean's standard `propext`, `Quot.sound` and `Classical.choice`.
 
 The elementary rational-closure and complexity analyses and the Python implementation are documented and checked, but not formalized as Lean cost or executable-equivalence theorems. Historical priority remains provisional pending specialist review.
 

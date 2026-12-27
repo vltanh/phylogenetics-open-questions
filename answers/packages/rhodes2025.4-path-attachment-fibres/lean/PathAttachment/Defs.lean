@@ -1,4 +1,24 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.SplitIfs
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 /-! Finite strict-interior attachment laws on an ordered metric path.
 The pair `left,right` is the barycentric transfer of an atom's positive weight
@@ -29,7 +49,7 @@ def Valid {ι : Type*} (n : ℕ) (A : ι → Atom) : Prop :=
   ∀ i, (A i).Positive ∧ (A i).edge < n
 def weight {ι : Type*} [Fintype ι] (A : ι → Atom) : ℝ := ∑ i, (A i).weight
 def mass {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ := ∑ i, (A i).mass j
-def prefix {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ := ∑ i, (A i).prefix j
+def «prefix» {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ := ∑ i, (A i).prefix j
 def potential {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (A : ι → Atom) (j : ℕ) : ℝ :=
   ∑ i, (A i).potential t j
 def profile {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (c : ℝ) (A : ι → Atom) (j : ℕ) : ℝ :=
