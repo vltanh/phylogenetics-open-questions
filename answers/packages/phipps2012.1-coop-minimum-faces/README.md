@@ -1,28 +1,43 @@
-# Certificates and a disk-dual model for the minimum-face COOP problem
+# Minimum-face COOP networks from unweighted disk fillings
 
-For phipps2012.1, a rational instance has a polynomial-size rational realization certificate whenever it is feasible. The paper gives a bounded exact search over rotation systems and shortest-path trees. It also reformulates the optimum as the minimum number of hidden vertices in a disk-embedded graph whose interval terminal-cut values equal the input metric. The general hardness classification remains open. [Phipps and Bereg, §§1 and 6](https://doi.org/10.1109/TCBB.2011.109)
+[phipps2012.1](../../../questions/phipps2012.1.json) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Source review](SOURCE_AUDIT.md) · [Verification](VERIFICATION.md)
 
-The result uses the source convention that the taxa are leaves in a prescribed circular order. The disk-dual equivalence allows nonnegative edge lengths. The certificate proof also covers a strict positivity requirement. The 2026 disk realization preprint of Chen, Pylyavskyy and Tan minimizes edges and gives a complementary computable lower bound on the face objective. [Chen, Pylyavskyy and Tan, Theorems 1, 23 and 36](https://arxiv.org/abs/2607.02883v2)
+**Partial.** For a fixed taxon order, a minimum-face realization of a circular split metric can be constructed in \(2^{O(r\log(r+2))}\operatorname{poly}(L)\) time, where \(L\) is input bit length. The decision problem with a binary face cap belongs to NP. Unrestricted polynomial-time solvability and NP-hardness remain open.
 
-## Run
+Draw each positive split as a chord joining gaps between the taxa. For distinct gaps \(i,j\), let \(\delta(i,j)\) be one plus the maximum number of disjoint chords strictly separating them. The parameter \(r\) is the largest such requirement. It can stay at three while the optimum grows arbitrarily.
 
-The Python implementation uses only the standard library. Its input lists graph edges as triples of endpoints and rational lengths, vertex rotations as cyclic lists of darts, and the ordered terminals. Darts 2e and 2e+1 correspond to the two directions of edge e in the input order.
+**The face optimum equals the minimum number of interior vertices in a triangulated disk whose unweighted distances between boundary gaps dominate \(\delta\).** The proof constructs weighted networks by removing triangles and routing demands on the remaining disk. This works with zero distances and with arbitrary positive reweightings of a given support. When every diagonal occurs, the problem is exactly isometric disk filling of a cycle.
 
-```sh
-python3 checks/boundary_dual.py checks/example.json
-python3 checks/verify.py
-```
+The largest optimum on \(n\) taxa is \((1/6+o(1))n^2\). In a disk preserving all distances of its boundary cycle, the number \(f\) of interior vertices satisfies \(6f\ge n^2-(4+n\bmod 2)n+6\). The [area calculation](checks/area.py) gives a lower bound for arbitrary support from the adjacent minors of the requirement table. For disks retaining at least a fixed fraction \(0<\alpha\le1\) of each boundary distance, the sharp leading constant is \(\alpha^2/6\).
 
-The converter computes the boundary distances as exact interval minimum cuts. The verifier independently checks primal and reconstructed shortest-path distances, the number of dual hidden vertices, and the minimum source sides of the cuts on 104 embeddings and 2,582 terminal pairs.
+## Construct a network
 
-## Artifacts
+Use Python 3.11 or newer from the package root. The searches use the standard library and are intended for small instances.
 
-- [Draft paper](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Exact implementation](checks/boundary_dual.py), [example](checks/example.json), and [independent checks](checks/verify.py)
-- [Lean definitions](lean/CoopMinimumFaces/Defs.lean) and [draft statements](lean/CoopMinimumFaces/Main.lean)
-- [Challenge](lean/palomar/CoopMinimumFaces/Challenge.lean), [Solution](lean/palomar/CoopMinimumFaces/Solution.lean), [Comparator](lean/palomar/CoopMinimumFaces/comparator.json), and [Palomar metadata](lean/palomar/CoopMinimumFaces/formalization.yaml)
-- [Standalone source archive](submission/palomar-submission.tar.gz) and [SHA-256](submission/SHA256SUMS)
+~~~sh
+python3 -B checks/fillings.py checks/example-metric.json
+python3 -B checks/fillings.py --contour checks/example-metric.json
+python3 -B checks/boundary_dual.py checks/example.json
+~~~
 
-Six Lean proof bodies remain unfinished. These cover the normalized size bound, the absolute size bound, the potential certificate, nested minimum cuts, the face/hidden-vertex equivalence, and the lower bound from edge count. The bit-complexity and exhaustive-search results remain at manuscript level. Lean and Comparator compilation were deferred. Lean is pinned to v4.37.0-rc1 and Mathlib to 31ce06eaadf4a200c0e1407c5f10953cf606b8f8.
+[The matrix](checks/example-metric.json) has unit weight on every diagonal of a hexagon. Its minimum is three bounded faces. [The default search](checks/fillings.py) glues disks along geodesics. [The contour search](checks/contours.py) uses a forest rooted at the gaps and stores the distance constraints of each fragment. Both use triangle peeling to assign rational edge lengths and check the result by exact shortest paths.
 
-Paul Phipps and Sergey Bereg posed the question. The-Anh Vu-Le directed the contribution. OpenAI Codex assisted with the proofs, code, manuscript, and draft formalization.
+The construction input is a square symmetric JSON matrix with zero diagonal and at least three taxa listed in the prescribed order. Use integers or quoted rational numbers. The output records the bounded-face count and an embedding in the format read by [the disk converter](checks/boundary_dual.py).
+
+| Embedding field | Meaning |
+| --- | --- |
+| `edges` | Triples of vertex identifiers and nonnegative edge length. Identifiers start at zero. |
+| `rotations` | One cyclic list of outgoing darts per vertex. Edge \(k\) gives dart \(2k\) at the first endpoint and \(2k+1\) at the second. |
+| `terminals` | Distinct leaves in the given cyclic order, allowing reflection. |
+
+The converter returns all distances from interval minimum cuts in the disk dual. [The embedding example](checks/example.json) is a separate input with fractional weights. The scripts use nonnegative lengths. The paper treats strict positivity by removing and restoring singleton weights.
+
+## Formal scope
+
+[Lean](lean/CoopMinimumFaces/Main.lean) proves the size and potential criteria, the equivalence between rank and hidden-vertex bounds on disk maps, and the conversion of a numerical triangle shelling to a normalized COOP network. It includes the packing exchange, coloring, capacity and distance-profile arguments. It proves the area bounds from oriented triangle and geodesic data, the exact cycle sums and the distance comparison for the annulus. The geometric connection to drawings, the existence of the shelling on triangulations and the running-time analysis are explained in the [proof map](docs/FORMALIZATION.md).
+
+[Challenge](lean/palomar/CoopMinimumFaces/Challenge.lean) · [Solution](lean/palomar/CoopMinimumFaces/Solution.lean) · [Comparator](lean/palomar/CoopMinimumFaces/comparator.json) · [Metadata](lean/palomar/CoopMinimumFaces/formalization.yaml) · [Standalone archive](submission/palomar-submission.tar.gz) · [Checksum](submission/SHA256SUMS)
+
+Paul Phipps and Sergey Bereg posed the question. The-Anh Vu-Le directed the work. OpenAI Codex assisted with the mathematics, formal proofs, manuscript and executable checks.
+
+[Apache-2.0](LICENSE) · [Third-party notices](lean/THIRD_PARTY.md)

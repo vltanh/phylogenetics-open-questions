@@ -1,300 +1,1598 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\title{Certificates and a disk-dual model for the minimum-face COOP problem}
-\author{The-Anh Vu-Le with OpenAI Codex assistance}
-\date{Draft, December 2026}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\var}{\operatorname{var}}
+\newcommand{\first}{\operatorname{ret}}
+\newcommand{\bit}[2]{[#1\ne #2]}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\poly}{\operatorname{poly}}
+\title{Minimum-face COOP networks from unweighted disk fillings}
+\author{The-Anh Vu-Le}
+\date{}
+\hypersetup{pdftitle={Minimum-face COOP networks from unweighted disk fillings},
+pdfauthor={The-Anh Vu-Le}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the decision version of Phipps and Bereg's minimum-face
-problem for circularly ordered outer-labelled planar realizations.
-For rational data, a feasible instance has a polynomial-size
-rational certificate even if the face bound is encoded in binary.
-We give an exact bounded search through rotation systems and
-shortest-path trees. In the split disk dual, the same optimum
-counts the minimum number of internal vertices realizing
-the input as an interval terminal-cut matrix. The cut formulation
-also supplies a nested choice of optimal cuts when intervals grow.
-The general hardness question remains open.
+A circular split metric prescribes distances among the labelled
+leaves of a plane network. How few bounded faces suffice?
+Place a vertex in each gap between consecutive leaves.
+For two distinct gaps, let their requirement be one plus the
+maximum number of vertex-disjoint noncrossing positive split chords
+strictly separating them. The optimum is the least number of
+interior vertices of a triangulated disk in which every boundary
+distance meets its requirement, with all edges of length one.
+Peeling triangles constructs a weighted network from such a disk.
+If the largest requirement is \(r\), the construction problem
+takes \(2^{O(r\log(r+2))}\poly(L)\) time for binary input length
+\(L\). The optimum can grow arbitrarily at \(r=3\).
+The worst optimum on \(n\) taxa is \((1/6+o(1))n^2\).
+For disk fillings of an \(n\)-cycle retaining a fixed fraction
+\(\alpha\) of each rim distance, the minimum interior size is
+\((\alpha^2/6+o(1))n^2\).
+Decision with a binary face cap belongs to NP.
+Whether computing the optimum is NP-hard remains open.
 \end{abstract}
 
-\section{The exact objective}
-Phipps and Bereg~\cite{phipps}, Section 1, fix a circular order on
-taxa \(t_0,\ldots,t_{n-1}\) and a weighted circular split system
-\(S\) inducing a distance matrix \(d_S\). A COOP realization is an
-undirected weighted plane graph whose leaves are the taxa in that
-order on the outer face and whose shortest distances equal \(d_S\).
-The counted faces are the bounded faces: a tree has zero.
-Section 6, page 546, asks about minimizing that number.
-We consider rational distances and nonnegative edge lengths.
-The certificate result also applies to strictly positive lengths.
-We assume \(n\ge3\), as the two-taxon case is a single edge.
+\section{The data and the objective}
 
-Bao and Bereg~\cite{bao}, Theorem 1, minimize the number of faces
-in a \emph{split network} that realizes its specified split system.
-Their optimum is the number \(q\) of incompatible split pairs.
-This supplies an upper bound of \(q\) for the COOP problem,
-using zero pendant edges if needed to make the taxa leaves.
-It can be strict. Phipps and Bereg's Section 2 already gives a
-single face for appropriate fully incompatible circular split
-systems, even when \(q>1\). Their Theorem 1 decides the
-one-face case by a clique test in an incident graph
-on the nonisolated splits. We retain their general objective
-and arbitrary external cyclic leaf order throughout.
+Let \(t_0,\ldots,t_{n-1}\) be the taxa in their prescribed cyclic order,
+with \(n\ge3\). Gap \(i\) follows \(t_i\). The chord \(ab\)
+between distinct gaps represents a split, one side of which is
+the clockwise arc \(t_{a+1},\ldots,t_b\). Write \(s_{ab}\) for
+its indicator. Aggregate weights of equal splits and let \(S\)
+consist of the pairs with positive weight. The input distances are
+\[
+ d(i,j)=\sum_{ab\in S} w_{ab}\bit{s_{ab}(t_i)}{s_{ab}(t_j)} .
+\]
+Lengths are nonnegative. Zero distances between distinct labels
+are allowed. All bit bounds refer to rational input in binary,
+including the explicit taxon order. A COOP network is a connected
+weighted plane graph whose leaves are exactly these labelled vertices,
+encountered in order on the outer face. Distances are shortest path
+lengths. The number of bounded faces equals its cycle rank
+\(\rk(G)=|E|-|V|+1\). Denote the least possible rank by
+\(\opt(d)\). This is the construction problem of
+Phipps and Bereg~\cite[\S\S1,6]{phipps}.
+No edge coloring by splits is required of the output.
+The case of two taxa takes one edge.
 
-\section{Polynomial certificates and an exact search}
+The matrix and split input models are interchangeable. With cyclic
+subscripts, set
+\begin{equation}\label{eq:mixed}
+ 2 w_{ab}= d(a,b)+d(a+1,b+1)-d(a,b+1)-d(a+1,b).
+\end{equation}
+For a single split the right side vanishes unless it changes sides
+at both gaps, in which case the coefficient is twice its weight.
+Thus the split matrices are independent. Their number is the
+dimension of the space of symmetric zero-diagonal tables, so this
+inversion holds throughout that space. Nonnegativity tests membership.
+For adjacent gaps it follows from the triangle inequality. For
+nonadjacent gaps it follows from the Kalmanson inequalities
+\[
+ D(a,c)+D(b,d)\ge
+ \max\{D(a,b)+D(c,d),D(a,d)+D(b,c)\}
+\]
+for four points in cyclic order. Conversely each split satisfies
+these inequalities and the triangle inequality.
 
-\begin{lemma}\label{lem:size}
-A COOP realization of face count \(f\) can be normalized to
-a simple graph of face count at most \(f\), with at most
-\(n+2f-2\) internal vertices and \(2n+3f-3\) edges.
-Independently of \(f\), any feasible realization has another
-of no greater face count with \(O(n^4)\) vertices and edges.
+\paragraph{Main result.}
+For distinct gaps \(i,j\), define
+\begin{equation}\label{eq:req}
+ \delta(i,j)=1+\max\{|C|:\ C\subseteq S,\;
+  C\text{ consists of pairwise disjoint chords strictly separating }i,j\}.
+\end{equation}
+Here disjoint chords have distinct endpoints and do not cross.
+A strict separator has one end in each \emph{open} arc between
+\(i,j\). Use \(\delta(i,i)=0\) and \(r=\max_{i,j}\delta(i,j)\).
+An unweighted disk filling is a finite simplicial triangulation of
+a closed disk with the gap cycle as its boundary. The graph metric
+of its edges is denoted by \(D\). The central identity is
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+   \opt(d)=\min\{\#\text{ interior vertices of a filling}:D\ge\delta\}.}
+\end{equation}
+The right side uses only support. The search below returns a
+minimizer and rational edge lengths, in time
+\(2^{O(r\log(r+2))}\poly(L)\), with \(r\le\lfloor n/2\rfloor\).
+In particular the problem is polynomial when
+\(r=O(\log L/\log\log L)\). A separate search by cutting along
+geodesics has exponent \(O(n\log n)\) and small state spaces on
+the examples.
+
+The disjointness obstruction behind~\eqref{eq:req} is related to
+repelling pairs of Chen, Pylyavskyy and Tan~\cite{chen}.
+Their Theorems 1 and 23 concern shortest path structures and
+chain capacities. Their minimum-size problem counts edges and
+allows terminals of arbitrary degree. The arguments below prove
+the needed criterion directly by routing in triangulations.
+In particular, no perturbation of coincident taxa is necessary.
+
+\section{Plane maps and certificates}
+
+A rotation system lists outgoing darts in cyclic order at every
+vertex. Edge \(k\), in zero-based order, has darts \(2k,2k+1\)
+based at its listed endpoints. Write \(\tau\) for reversal,
+\(\rho\) for rotation to the next dart, and \(\phi=\rho\tau\).
+A face is a cycle of \(\phi\). In a connected system with an
+edge, the sphere condition is \(V-E+F=2\), writing \(V,E,F\)
+for cardinalities and counting the outer face in \(F\).
+A disk map marks distinct vertices in given order on one face,
+choosing particular occurrences. A permissible reflection changes
+the convention for clockwise order. The maps may have parallel
+edges or loops. A normalized COOP map is simple and every
+unmarked vertex has degree at least three.
+
+\begin{lemma}\label{lem:degree}
+A normalized map with \(n\) leaves and rank \(f\) has
+\(V-n+2\le n+2f\) and \(E+3\le 2n+3f\).
 \end{lemma}
 \begin{proof}
-Delete loops, keep one cheapest edge from each parallel class,
-and suppress any unlabelled vertex of degree two by adding
-its two lengths. Prune unlabelled leaves created by these
-operations. Each change preserves terminal distances, and the
-operations can be made inside the original disc embedding
-or by deleting edges from it. The prescribed leaf order
-is preserved. After normalization, each internal vertex has
-degree at least three. If the number of internal vertices is
-\(r\), the new graph has \(m=n+r-1+f'\) edges, where \(f'\le f\).
-The inequality \(2m\ge n+3r\) gives the stated bounds.
-
-For the second claim choose one shortest path between each
-pair of taxa, resolving all ties consistently. For example,
-take the sum of distinct powers of two assigned to the
-edges of a path as a secondary positive length, ordered
-lexicographically after the true length. This gives a unique
-chosen simple geodesic for every pair of vertices.
-Subpaths of chosen geodesics are the chosen geodesics
-for their endpoints. Thus two chosen paths intersect
-in either nothing or one path, which can be a single vertex.
-Keep the union of the \(\binom n2\) chosen terminal paths.
-A surviving unlabelled branch vertex of degree at least
-three is an endpoint of the intersection of two paths:
-choose two paths with different sets of incident edges
-at that vertex. There are at most two such endpoints per
-pair of paths. Suppressing degree-two vertices and deleting
-parallel edges as above preserves the paths' distances and
-does not raise face count. The graph is planar and simple
-after normalization, so the edge bound follows from its
-vertex bound. This also preserves positivity of edge lengths
-when that is required.
+The rotation rows partition the darts, including both darts of a
+loop. Hence \(2E\ge n+3(V-n)\). Substitute \(E=V-1+f\).
 \end{proof}
 
-\begin{theorem}\label{thm:np}
-The rational minimum-face decision problem belongs to NP.
-For a supplied face cap \(F\), direct exact optimization
-through these candidates takes
+\begin{theorem}\label{thm:cert}
+For nonnegative rational edge lengths, a prescribed table records
+the exact terminal distances if and only if each row \(s\)
+has a potential \(p_s\) with
 \[
- 2^{\,O((n+F+nF)\log(n+F))}\operatorname{poly}(L)
+ p_s(t_s)=0,\quad p_s(t_j)=d(s,j),\quad
+ |p_s(u)-p_s(v)|\le w_{uv}
 \]
-time for input bit length \(L\), and returns a realization
-when one exists.
+for every terminal \(t_j\) and edge \(uv\), together with
+walks from \(t_s\) to \(t_j\) of length \(d(s,j)\).
+This equivalence needs no embedding or connectivity assumption.
 \end{theorem}
 \begin{proof}
-Let \(D=\max_{i,j} d_S(t_i,t_j)\). We may require \(0\le w_e\le D\),
-since clipping any longer edge to \(D\) leaves all witnessed
-shortest distances unchanged. A path using a clipped edge
-still has length at least \(D\), and a shortest path of smaller
-length used no such edge. Fix a candidate graph and for each
-taxon \(s\) choose one spanning shortest-path tree \(T_s\);
-a consistent positive tie-breaking rule gives such a tree
-even when lengths are zero. There are variables \(w_e\)
-and vertex potentials \(p_s(v)\). Set \(p_s(s)=0\) and
-\(p_s(t)=d_S(s,t)\) for every taxon \(t\).
-For each edge \(uv=e\), impose
-\[
- |p_s(u)-p_s(v)|\le w_e.
-\]
-For each edge \(uv=e\) in \(T_s\) with parent \(u\) and
-child \(v\), impose \(p_s(v)-p_s(u)=w_e\).
-These conditions are linear and can be tested in rational
-polynomial time. The inequalities bound every \(s\)-to-\(t\)
-path length below by the desired distance. Equality along
-the tree supplies a path of exactly that length.
-Conversely, actual shortest distances and a shortest-path
-tree satisfy the system. To require positive lengths,
-maximize a common lower bound \(\eta\) subject to
-\(0\le\eta\le w_e\) for every edge, and test whether the
-maximum is positive.
-
-The feasible system is bounded. Edge lengths have been
-capped and vertex potentials are bounded by tree path
-lengths from their zero roots. Clearing denominators and
-using a rational vertex of the polytope bounds the bit
-length of a solution by the usual determinant bound
-for a matrix with polynomially many entries and polynomial
-bit lengths. This applies also to the maximizing vertex
-for \(\eta\). Lemma~\ref{lem:size} bounds the witness graph
-size independently of the numerical value of \(F\).
-A verifier checks a rotation system and a designated
-outer face, the order of the labelled leaves, Euler's
-face count, and all rational shortest distances.
-This is a polynomial-size, polynomial-time certificate.
-
-For the search, enumerate all graphs with the first size
-bound of Lemma~\ref{lem:size} and enumerate rotation systems.
-There are \(2^{O((n+F)\log(n+F))}\) descriptions. Filter by
-connectedness, Euler characteristic two, the terminal
-leaf order and the cap. Each spanning tree omits exactly
-\(f'\) edges when the graph has rank \(f'\le F\). Hence an
-\(m\)-edge graph has at most \(\binom m{f'}\) candidates.
-At most \(m^{nF}\) collections of shortest-path tree
-candidates need to be considered. Solve the linear
-system for each collection. Reversing the proof constructs
-a realization from any feasible system. Inspecting
-the feasible cyclic ranks returns a minimum at most \(F\).
+Telescope the inequalities along any walk for the lower bound.
+The specified walks attain it. Conversely, on reachable vertices
+take shortest distances from \(t_s\). Every nonempty set of
+possible walk lengths has a minimum since multiplying by the
+product of the edge denominators puts it in the nonnegative
+integers. An edge extends walks in both directions, giving the
+inequality. Set the potential to zero at all unreachable vertices.
+No edge joins those vertices to a reachable one.
 \end{proof}
 
-Chen, Pylyavskyy and Tan~\cite{repel}, Theorems 1 and 23,
-give a complementary fixed-embedding feasibility test for
-nonnegative lengths using compatible shortest-path structures.
-Using that preprint's constructive test in place of the
-shortest-path-tree enumeration removes the \(nF\) term
-in the exponent for the nonnegative model. Our certificate
-and direct search above do not depend on that result.
-Their Theorem 36 constructs minimum-\emph{edge} realizations
-in the disk model with boundary terminals. If \(m_*(d_S)\)
-is their minimum edge count, our normalization gives
-a lower bound
+For the map operations it helps to keep a fixed finite supply of
+darts. Reversal is an involution and its fixed points are unused.
+Rotation fixes unused darts. Only active cycles count. For a
+permutation \(\pi\) write \(\first_U\pi\) for its first return
+on \(U\), extended by the identity off \(U\).
+A marked dart records the starting corner at its vertex.
+
+\begin{lemma}\label{lem:representation}
+A disk map with at least two marks can be represented by finite
+permutations with arbitrarily many spare darts. Its marks are darts
+in distinct rotation cycles, cycled in the prescribed order by the
+face permutation's first return to them. Conversely this data on
+a connected sphere map gives a rotation system with the same
+marked order, degrees, edge and face counts and weighted distances.
+\end{lemma}
+\begin{proof}
+Each vertex has a dart, since it is connected to a different vertex.
+Permute each rotation row cyclically and append unused fixed points.
+Following a face from a dart until first return lists precisely
+its cycle, within the bound of \(2E\) steps. A sublist witnessing
+the marked order selects the darts. Conversely name the active
+rotation cycles by distinct integers, choose one dart of each
+reversal pair and enumerate the pairs. Send the chosen darts to
+even numbers and their reverses to the corresponding odd numbers.
+At a named vertex list the codes in rotation order. These rows
+partition the dart codes and the resulting face permutation is
+conjugate to the original on the active set. Starting at the first
+mark gives the required sublist. Two successive darts make a walk
+step exactly when the reversal of the first belongs to the
+rotation cycle of the second. Coding and decoding therefore preserve
+walks and their costs, including the empty walk at one vertex.
+\end{proof}
+
+\begin{lemma}\label{lem:normal}
+A disk map realizing a table on \(n\ge3\) marked leaves can
+be normalized without increasing rank or changing the table.
+In the finite permutation model one can require minimum edge count
+among such realizations of no greater rank, allowing unmarked leaves
+during minimization.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:representation} and minimize the integer edge
+count, keeping the marked darts. An edge that is not a bridge
+cannot be avoided by some shortest walk for each pair of marks.
+Indeed, deletion would preserve all distances. Here are details
+of the map operations used in this argument.
+
+In a connected sphere map the two sides of a nonbridge are on
+distinct faces. This is the bridge criterion for plane maps,
+also obtained by the cycle count under deletion.
+For a deleted pair \(x,\tau x\), let \(K\) be the surviving darts.
+Rotation takes first returns to \(K\). The face permutation is
+the first return of \(\phi(x\ \tau x)\), with the transposition
+on the right. The transposition joins the distinct face cycles.
+At least one cycle contains no mark. Skipping that cycle gives
+the same return on the other darts, since the two return
+permutations agree except possibly at one dart and hence agree
+everywhere. No marked leaf is deleted. The operation preserves
+planarity, loses one edge and at least one face, and cannot increase
+the vertex count. Euler's identity with twice the number of active
+components on the right gives connectivity and no increase in rank.
+Thus a loop or a heavier edge in a parallel class, with either
+choice in a tie, is impossible. Traversals could be replaced by an
+empty walk or by the cheaper representative.
+
+Suppose an unmarked vertex \(v\) has degree one or two. At least
+one incident edge \(vu\) has a nonleaf end \(u\), since otherwise
+its component contains at most two marked leaves. Contract \(vu\).
+This is deletion in the dual followed by dualization. The nonloop
+condition gives the preceding distinct-face argument in the dual.
+Faces of the contraction follow the original faces skipping the
+contracted darts, and the rotations at \(u,v\) merge. The marked
+order is preserved and the face count does not increase.
+
+If \(vz\) is the remaining edge, add \(w_{vu}\) to its weight.
+To verify distance preservation, consider functions on vertices
+whose jumps are bounded by edge lengths. From the original graph
+keep the value at \(u\) for the merged vertex. The triangle
+inequality gives the new jump bound. To extend in the other
+direction choose the value at \(v\) in the intersection of the
+closed intervals centered at the values at \(u,z\) with radii
+\(w_{vu},w_{vz}\). The new bound guarantees intersection. For
+degree one take the value at \(u\). The possible terminal
+restrictions coincide. Their greatest difference between two
+terminals is the distance, by telescoping and using distance from
+one endpoint. This contradicts minimality and proves the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:reuse}
+On an edge-minimal map as above, let \(P=\binom n2\). Then
+\(E+P\le V+\binom P2\).
+\end{lemma}
+\begin{proof}
+Process the unordered terminal pairs in any order. Choose a shortest
+walk, minimizing as a secondary objective its number of traversals
+of edges outside the union of the earlier walks. With \(k\)
+earlier walks, let \(\Delta E,\Delta V\) count the new edges and
+vertices added to the union. Charge each traversal of a new edge
+at its starting vertex, and charge the final vertex as well.
+A new vertex receives its own charge. At an old vertex charge any
+earlier walk containing it.
+
+No departure along a new edge can be followed by another visit
+to its starting vertex, since erasing the intervening walk would
+improve one of the objectives. Nor can the walk return to any
+vertex on an earlier walk containing that departure vertex.
+The earlier subwalk, in either direction, is shortest between
+the two visits and uses only old edges. This would save a new
+traversal. Thus all charges are distinct, even with zero weights.
+Consequently \(\Delta E+1\le\Delta V+k\).
+
+Summing bounds the connected union. Extend it to all vertices by
+adding one edge per missed vertex. Any edge still missing would
+be a nonbridge avoided by the selected walks, contrary to the
+deletion argument of Lemma~\ref{lem:normal}.
+\end{proof}
+
+\begin{theorem}\label{thm:size}
+Every COOP realization admits a normalized one of no greater rank,
+with the same distances in the given order and
 \[
- f_{\min}\ \ge\
- \max\left(0,\left\lceil\frac{m_*(d_S)-2n+3}{3}\right\rceil\right).
+ f+P\le 1+\binom P2,\qquad V+2P\le 2n+2\binom P2.
 \]
-Their disk model allows boundary terminals of arbitrary
-degree. For the equilateral three-terminal metric, a triangle
-with unit edges and a tripod with half-unit edges both
-minimize the edge count. They have one face and zero faces
-respectively. A two-edge path cannot realize the metric.
+In particular \(V\le 2\binom P2\).
+\end{theorem}
+\begin{proof}
+Take the minimum from Lemma~\ref{lem:normal}.
+Substitute \(E=V-1+f\) in Lemma~\ref{lem:reuse}.
+Return to the list representation using
+Lemma~\ref{lem:representation} and apply
+Lemma~\ref{lem:degree}. Finally \(P\ge n\).
+\end{proof}
 
-\section{The interval cut model}
+\begin{corollary}\label{cor:edge}
+If every disk realization with the prescribed boundary distances
+has at least \(B\) edges, every COOP realization of rank \(f\)
+satisfies \(B+3\le 2n+3f\).
+\end{corollary}
+\begin{proof}
+Use the normalized realization of Theorem~\ref{thm:size}
+as a disk graph, then apply Lemma~\ref{lem:degree}.
+\end{proof}
 
-Place the COOP realization in a disc whose only boundary
-vertices are the taxa, and add a boundary cycle through
-them. Let \(g_i\) name the dual vertex in the inner face
-incident to the boundary arc from \(t_i\) to \(t_{i+1}\)
-(indices modulo \(n\)). These \(n\) faces are distinct:
-a spanning tree of the original graph separates the
-\(n\) boundary gaps into \(n\) such faces, and adding
-edges can only split faces further. Besides those gap
-vertices the disk dual \(H\) has one hidden vertex per
-original bounded face. Keep only the duals of the original
-edges and put capacity \(w_e\) on the dual of \(e\).
-This is the split outer-face dual construction used in
-planar terminal-cut work such as~\cite{cutdual}, Section 3.1.
+For example the minimum edge count in~\cite[Theorem 36]{chen},
+when applicable, gives such a bound. The objectives can differ.
+For three terminals at pairwise distance one, the unit triangle
+and the tripod of half-unit edges both minimize edges among disk
+graphs. A two-edge path would force an additive distance.
+The tripod has smaller rank.
 
-For \(0\le i<j<n\), define \(I_{ij}=\{g_i,\ldots,g_{j-1}\}\).
-For a boundary gap subset \(I\) write \(\lambda_H(I)\)
-for the minimum capacity of a cut whose source side
-contains exactly \(I\) among the gaps. The sides of the
-hidden vertices may be chosen freely.
+\paragraph{Certificates for rational instances.}
+A face cap \(F_0\) may be supplied in binary.
+Theorem~\ref{thm:size} bounds the size of a witness independently
+of this number. The geometric reductions in its proof apply to real
+weights too, using a simple shortest path for attainment.
+Clip each length to the maximum terminal distance. A path affected
+by clipping still costs at least this maximum.
+For each source choose a spanning shortest path tree, breaking ties
+by hop count. A predecessor on a lexicographically shortest path
+has smaller hop count at its own minimum distance, so these choices
+form a tree. In addition to the inequalities and prescribed values
+of Theorem~\ref{thm:cert}, impose
+\(p_s(v)-p_s(u)=w_{uv}\) on each parent-child edge of that tree.
+These rational linear systems characterize the possible weights as
+the trees vary. All variables are bounded by clipping and tree paths.
+After rowwise denominator clearing, the determinant bound on a vertex
+of a nonempty polytope gives polynomial bit length. For strict
+positivity maximize a common lower bound on edge lengths and test
+if it is positive. A positive realization has positive maximum
+distance, and the reductions preserve positivity.
+
+A verifier checks the darts, sphere identity, distances, leaf
+order and rank in polynomial time. Thus decision belongs to NP.
+A direct search enumerates graphs and rotations of size
+\(O(n+F_0)\), with \(2^{O((n+F_0)\log(n+F_0))}\) descriptions.
+A tree omits exactly the rank many edges, so \(E^{nF_0}\)
+tree collections suffice on each graph. Polynomial-time rational
+linear programming gives the bound
+\[
+  2^{O((n+F_0+nF_0)\log(n+F_0))}\poly(L).
+\]
+One can first truncate the cap using Theorem~\ref{thm:size}.
+The filling method below gives shorter certificates and avoids
+tree enumeration.
+
+\section{Interval cuts in a disk}
+
+A capacitated disk graph has gaps as its marked vertices.
+For \(i<j\) the prescribed source gaps are \(i,\ldots,j-1\).
+A feasible side includes exactly these marks and any subset of
+the hidden vertices. Its cost is the sum of capacities across
+the cut. The graph realizes the table by cuts if the minimum
+is \(d(i,j)\) for every \(i<j\).
+
+\begin{lemma}\label{lem:nesting}
+For nonnegative capacities each prescribed gap set has an
+inclusion-minimal cheapest side. Every such choice is monotone
+under inclusion of the prescribed gap sets.
+\end{lemma}
+\begin{proof}
+Among the finitely many minimum sides take one of smallest
+cardinality. For nested prescriptions and respective minimum
+sides \(U,V\), the sets \(U\cap V,U\cup V\) are feasible for
+the respective prescriptions. On each edge the sum of their
+crossing indicators is at most the corresponding sum for
+\(U,V\). Thus they too are cheapest. Inclusion minimality for
+the smaller prescription forces \(U=U\cap V\).
+\end{proof}
+
+\begin{lemma}\label{lem:splice}
+Let \(M\) have \(n>0\) distinct marked vertices, represented by
+darts \(t_i\) on one face, and set \(U=\{t_i\}\),
+\(\beta=\first_U\phi\). The map \(N\) given by
+\[
+ \tau_N=\tau,\qquad
+ \rho_N=\beta^{-1}\phi,\qquad
+ \phi_N=\beta^{-1}\rho
+\]
+is a connected sphere map on the same edges. The marked darts
+are on distinct vertices and one face in reverse order. Its
+counts satisfy
+\[
+ V_N+1=F_M+n,\qquad F_N+n=V_M+1 .
+\]
+Reflection restores the prescribed orientation without changing
+vertex incidences or costs.
+\end{lemma}
+\begin{proof}
+For a permutation \(\sigma\) supported on \(U\),
+\(\first_U(\sigma\pi)=\sigma\first_U\pi\). Until a return the
+trajectory is unchanged. Cycles avoiding \(U\) are unaffected,
+and the number of cycles meeting \(U\) is the cycle count of the
+return restricted to \(U\). The return of \(\rho\) is the
+identity there. Hence the marked face splits into \(n\)
+rotation cycles, while the \(n\) marked rotations give one
+face cycle with inverse order.
+
+All marks remain mutually connected on the latter face.
+Because \(\phi=\beta\rho_N\), each old step by \(\phi\)
+is attainable by a rotation of \(N\) and possibly a move among
+marks. Reversal is unchanged. This proves connectivity, and the
+counts give Euler characteristic two. For reflection replace
+rotation by its inverse and each marked dart \(x\) by
+\(\rho_N^{-1}x\). Indeed the new face permutation is the conjugate
+of \(\phi_N^{-1}\) by \(\rho_N^{-1}\).
+\end{proof}
+
+The next computation permits either direction of the construction.
+Suppose \(M,N\) are connected, with the same reversal and
+\(\rho_N=\sigma\phi_M\). The permutation \(\sigma\) fixes darts
+off the terminal marks \(t_i\) in \(M\). In \(N\) use gap marks
+\(g_i\), with \(\{t_i,\sigma t_i\}=\{g_{i-1},g_i\}\) as
+unordered pairs. The marks in each map are at distinct vertices,
+and \(E+n+1=V_M+V_N\).
+
+\begin{lemma}\label{lem:gradient}
+Over \(\F\), a mask on the edges has even degree at the
+unmarked vertices of \(M\) exactly when it is a gradient
+in \(N\), the sum of the endpoint colors of each edge.
+The degree parity at \(t_i\) is then \(c(g_{i-1})+c(g_i)\).
+\end{lemma}
+\begin{proof}
+Sum the gradient at all darts of a rotation cycle of \(M\),
+counting a loop twice. For each dart \(x\) the vertex of
+\(\tau x\) in \(N\) equals that of \(\sigma\rho_M x\), since
+\(\rho_N\tau=\sigma\rho_M\). Reindexing the sum by rotation
+leaves the terms \(c(x)+c(\sigma x)\), reading colors at their
+vertices in \(N\). Only the marks can contribute.
+
+For the converse, every assignment of parities at hidden
+vertices of \(M\) is attainable. For each requested odd vertex
+take the parity mask of a walk to one fixed terminal and add
+the masks. Fix one such choice per assignment, using zero for
+zero. Add this chosen mask to a gradient whose color is pinned
+to zero at one gap. The resulting edge mask determines the parity
+assignment, hence the chosen mask, hence the gradient. It determines
+the pinned coloring by connectivity. This is an injection with
+\((V_M-n)+(V_N-1)=E\) independent input bits and \(E\) output
+bits. It is onto. For zero hidden parity the chosen mask vanishes.
+\end{proof}
+
+\begin{lemma}\label{lem:interval}
+For maps as in the preceding computation, with shared nonnegative
+edge weights, the shortest distance from \(t_i\) to \(t_j\),
+\(i<j\), is the minimum cut cost for gaps \(i,\ldots,j-1\).
+\end{lemma}
+\begin{proof}
+Take the edge multiplicities of a walk modulo two.
+Only its endpoints have odd degree. Lemma~\ref{lem:gradient}
+gives a coloring whose successive gap bits change exactly at
+\(i,j\). Complementing if necessary gives the required side.
+Only odd-use edges are charged, so its cost is at most the walk
+length. Conversely any feasible cut gives an edge mask odd
+exactly at the two terminals. Starting at the first, follow and
+erase a selected edge at each step. Before reaching the target
+the current vertex is odd in the remainder and a step exists.
+Finiteness forces arrival, at cost at most the cut cost.
+
+In an indexed map each feasible side is precisely a coloring on
+vertex classes with these marked bits. Indeed the ordered
+sublist of gaps indexed by \([i,j)\) contains exactly those
+distinct marks. Summing charges on darts counts the edge sum
+twice on both sides of the identification.
+\end{proof}
+
+\begin{lemma}\label{lem:leaves}
+With a spare dart pair per mark one can replace each marked
+corner by a marked leaf of length zero. Rank, order and
+distances are preserved.
+\end{lemma}
+\begin{proof}
+Insert a fresh dart \(a\) immediately before the marked dart
+\(u\) in its rotation and put its reverse \(b\) alone at the
+new vertex. On the boundary the visit to \(u\) is replaced by
+\(a,b,u\). Mark \(b\). Skipping the new darts gives the original
+face cycles, and connectivity is preserved. One vertex and one
+edge have been added. As in Lemma~\ref{lem:normal}, compare
+potential restrictions. A potential extends uniquely at the new
+leaf by copying the old value. Iterate at the remaining marks.
+\end{proof}
 
 \begin{theorem}\label{thm:dual}
-In the nonnegative model, the fewest bounded faces of a
-COOP realization of \(d_S\) equals the fewest hidden
-vertices of a connected disk-embedded capacitated graph
-on gaps \(g_0,\ldots,g_{n-1}\) in prescribed order with
-\(\lambda_H(I_{ij})=d_S(t_i,t_j)\) for every pair.
+A COOP network of rank \(f\) gives a capacitated disk map
+realizing its table by interval cuts, with exactly \(f\) hidden
+vertices. Conversely a cut realization of a symmetric nonnegative
+table satisfying the triangle inequality and having zero diagonal
+gives a normalized COOP network of rank at most the number of
+hidden vertices. Thus for any cap the two existence tests coincide.
 \end{theorem}
 \begin{proof}
-For the forward map, a simple primal path from \(t_i\) to
-\(t_j\) is a separating arc in the disc. No other terminal
-can lie in its interior because the terminals are leaves.
-The two sides of the arc give a dual cut with the desired
-boundary assignment. Every cut edge arises from an
-edge of the arc. Hence \(\lambda_H(I_{ij})\le d_S(t_i,t_j)\).
+Use Lemma~\ref{lem:representation} to work on darts.
+For a network apply Lemma~\ref{lem:splice} to its terminal marks.
+Take \(g_i=t_i\) on the same darts before reflection.
+Then \(\sigma=\beta^{-1}\) sends \(t_i\) to \(g_{i-1}\).
+The counts give \(E+n+1=V_M+V_N\), so the new map has
+\(E-V_M+1\) hidden vertices. Lemma~\ref{lem:interval} supplies
+the cut values. Reflect and encode.
 
-Conversely, color the faces of the augmented primal by
-the sides of an interval cut in \(H\). Among the primal
-edges retain those whose incident inner faces have opposite
-colors. Around an interior primal vertex the number of
-color changes is even. At a boundary vertex it has
-parity one exactly when the two neighboring boundary
-gaps differ in color. Thus only \(t_i,t_j\) have odd
-degree in the retained edge set. They belong to one
-connected component and there is a path between them.
-Its length is no greater than the cut capacity. This
-proves equality, including ties and zero lengths.
-
-For the inverse map, put a boundary cycle around the
-supplied embedded gap graph and take the interior-face
-dual of the resulting graph. For each boundary edge
-\(g_{i-1}g_i\), put a new leaf \(t_i\) on the boundary
-and connect it with zero length to the inner face
-incident to that edge. Again the original edges in the
-new graph correspond to capacitated dual edges. The same
-arc and parity proof gives the desired distances.
-If the gap graph has \(m\) edges and \(h\) hidden vertices,
-it has \(m-h+1\) inner faces after the boundary cycle
-is added. The inverse graph before pruning therefore
-has cycle rank \(m-(m-h+1)+1=h\). The new leaves add
-no cycles. Unlabelled leaves or loops can be removed
-without raising that count. The two constructions give
-opposite inequalities for the optimal counts.
+Conversely start from the disk graph \(N\) with gap marks.
+Apply the splice to \(N\) to obtain \(M\), with terminal marks
+\(t_i=g_{i-1}\). In this direction \(\rho_N=\beta\phi_M\),
+where \(\beta\) is the original return on gaps. The same count
+and interval arguments give the rank and distances, using
+symmetry and the zero diagonal to fill in the table. Reflect,
+add marked leaves by Lemma~\ref{lem:leaves} and normalize by
+Lemma~\ref{lem:normal}. The encoding supplies the desired map.
 \end{proof}
 
-\begin{lemma}\label{lem:nested}
-For every prescribed gap set \(I\), there is a unique
-inclusion-minimal minimum source side \(U(I)\). If
-\(I\subseteq J\) then \(U(I)\subseteq U(J)\).
+\section{From a network to an unweighted filling}
+
+\paragraph{Measuring a cut.}
+Two terminal pairs \(ab,cd\) repel if
+\[
+ d(a,b)+d(c,d)<
+ \max\{d(a,c)+d(b,d),d(a,d)+d(b,c)\}.
+\]
+Their geodesics cannot meet, since switching at a shared vertex
+gives walks of unchanged total cost for both other pairings.
+In a circular split metric, pairs with four distinct endpoints
+repel exactly when a positive split puts \(a,b\) on one side
+and \(c,d\) on the other. Indeed alternating pairs have the
+largest distance sum by the Kalmanson inequalities. For either
+nonalternating pairing, its deficit from the alternating sum is
+twice the weight of the indicated separating splits. Pairs
+meeting at an endpoint cannot repel by the triangle inequality.
+
+For a cut between two gaps \(i,j\), the maximum size of a
+pairwise repelling family joining the two terminal arcs equals
+\(\delta(i,j)\). Such pairs are disjoint and nonalternating,
+so list their endpoints in order from \(i\) towards \(j\) on
+both arcs. Each pair of successive matches needs a positive
+chord between them, with an end between the consecutive terminals
+on each arc. The chords are disjoint strict separators.
+Conversely a packing of \(k\) separators splits both arcs into
+\(k+1\) corresponding nonempty groups. Match one terminal
+per group across the cut. Each two matches have a separating
+positive chord. This also computes \(\delta\) without terminal
+weights. On the open gap arcs, read from \(i\) toward \(j\),
+find a longest matching increasing on both lists. The usual
+grid recurrence skips a row, skips a column or takes a supported
+entry and advances both indices. The entire table takes
+\(O(n^4)\) time.
+
+\paragraph{The requirement is a Kalmanson metric.}
+Adjacent gaps have requirement one. For the triangle inequality
+at an intermediate gap \(k\), put each separator of \(i,j\)
+into the packing for \(i,k\) or \(k,j\) according to its side
+at \(k\). At most one chord ending at \(k\) is lost.
+The two added units cover that loss.
+
+For distinct cyclic \(i,i+1,j,j+1\) the grid also proves
+\[
+ \delta(i,j)+\delta(i+1,j+1)\ge
+ \delta(i,j+1)+\delta(i+1,j).
+\]
+Use rows from \(i+1\) through \(j\) and columns from \(i\)
+backwards through \(j+1\), of sizes \(p,q\).
+Grid paths go down, right, or diagonally down-right on a
+supported entry, scoring one only on a diagonal step.
+The two terms on the right, minus their units, use paths from
+\((0,1)\) to \((p,q-1)\) and from \((1,0)\) to \((p-1,q)\).
+They intersect at a grid vertex by boundary alternation.
+Exchange tails there to get paths for the two terms on the left.
+This proves the inequality, including empty inner lists.
+Summing over adjacent subarcs gives the general crossing
+inequalities, or use~\eqref{eq:mixed} on \(\delta\).
+
+\paragraph{Necessity of the lower bounds.}
+Among realizations of no greater rank choose a normalized one
+minimal in edges, allowing marked leaves and arbitrary hidden
+degrees during minimization. Each component after deleting a
+hidden vertex contains a terminal. Otherwise discarding that
+component cannot affect any simple terminal geodesic and reduces
+edge count without increasing rank. Add a rim through the leaves.
+The resulting sphere graph is two-connected. Removing a hidden
+vertex leaves all components joined by the rim. Removing a leaf
+of the original graph leaves that graph connected. In particular
+no face visits a vertex twice, since two visits would give a
+separating curve through that vertex and the face.
+
+Inside the rim put one dual vertex per region. Each gap has
+its own region, since two different gaps are separated by a
+simple terminal path. There are exactly \(f\) other regions
+for rank \(f\). Dualize every original edge. The pendant
+edges yield the gap cycle, and each hidden primal vertex has
+a simple polygon as its dual face. Add diagonals in each such
+polygon to triangulate. Every old or new dual edge can be
+traversed between its regions through one incident hidden
+primal vertex, crossing the primal only there. For an old
+edge choose a hidden endpoint of its primal edge.
+Thus a walk of \(k\) dual edges between two gaps gives a curve
+from gap to gap meeting the primal at at most \(k\) vertices.
+Each terminal path joining opposite arcs must meet it. The
+repelling family just constructed has vertex-disjoint geodesics,
+so \(k\ge\delta(i,j)\). This argument also covers a walk that
+visits intermediate gap regions.
+
+Parallel edges can be removed in pairs by excising the open
+digon between them and identifying its sides, retaining a
+boundary edge if present. More precisely the enclosed region
+of their Jordan curve contains no boundary vertices. Replace it
+and its two bounding edges by one arc between the same endpoints.
+Every surviving walk lifts at the same cost by choosing one of
+the old arcs for each use. Outside triangles retain their distinct
+vertices. There are no loops because the polygons were simple.
+Iterating gives a simplicial disk with no more interior vertices
+and no shorter boundary distances. This proves the lower bound
+on \(\opt(d)\) in~\eqref{eq:main}.
+
+\section{Routing through a triangulation}
+
+For the reverse bound the graph on the gaps must carry demands
+for all the positive splits simultaneously. A family of walks
+\(P_{ab}\) is \emph{tight} if for every coloring of the boundary
+by a cyclic interval and its complement there is a common vertex
+coloring extending it such that
+\[
+ \var_c(P_{ab})=\bit{c(a)}{c(b)}
+\]
+for every demand \(ab\). Here \(\var_c\) counts changes of bit
+along a walk, with multiplicity. Erasing a cycle preserves
+tightness because each variation can only decrease and is
+bounded below by the endpoint discrepancy.
+
+\paragraph{A triangle at the distinguished edge.}
+Use linear order \(0,\ldots,m\) along the boundary and distinguish
+edge \(0m\). A demand on this edge uses it directly. Remove that
+demand from \(S\). Write \(\mathcal P_S(p;l,u)\) for the
+packings of strictly nested chords about \(p\) with endpoints
+strictly in \((l,u)\). From outside to inside these have
+\[
+ l<a_1<\cdots<a_k<p<b_k<\cdots<b_1<u .
+\]
+The empty packing is allowed. Write \(\operatorname{Safe}(S,D)\)
+when for every \(0\le i\le t<j\le m\) and packings
+\[
+ I\in\mathcal P_S(i;-1,t+1),\qquad
+ J\in\mathcal P_S(j;t,m+1)
+\]
+one has \(1+|I|+|J|\le D(i,j)\).
+This is just \(D\ge\delta\). Each disjoint family of strict
+separators of \(i,j\) splits into chords surrounding \(i\) and
+those surrounding \(j\). The former end strictly before the
+latter begin, giving a cut after \(t\).
+
+Suppose the triangle on \(0m\) has interior third vertex \(x\).
+Remove it and the edge \(0m\), exposing \(x=m+1\).
+Use \(D\) for the \emph{remaining} distances on the old vertices
+and \(h(p)\) for distance to \(x\). Old distances can only
+increase, so safety persists for \(S\) on the old order.
+The numerical conditions used below are
+\begin{align*}
+ h(i)&\ge1,\qquad D(0,i)\le1+h(i),\qquad D(i,m)\le h(i)+1,\\
+ D(i,j)&\le h(i)+h(j),\\
+ D(i,p)+h(j)&\le D(i,j)+h(p),\\
+ h(i)+D(p,j)&\le D(i,j)+h(p).
+\end{align*}
+Use the bounds for distinct old endpoints in increasing order,
+with \(i<p<j\) in the last two. The first bounds follow by
+going through \(x\). The last inequalities follow by switching
+intersecting paths between alternating boundary vertices.
+
+Select \(ab\in S\) when there is a witness \(a<p<b\) and
+a packing strictly inside \(ab\) about \(p\) of size \(h(p)-1\).
+Write \(R\) for the unselected chords and \(S'\) for \(R\)
+together with \(ax,bx\) for each selected \(ab\).
+Equal spokes are shared.
+
+\begin{lemma}\label{lem:expose}
+Under the numerical conditions and safety above, selected
+chords pairwise cross or share an endpoint. None lies strictly
+inside a chord of \(S\). The appended table, with values
+\(h(i)\) at \(i,x\), is safe for \(S'\).
 \end{lemma}
 \begin{proof}
-For two feasible source sides \(U,V\) with prescribed
-boundary sets \(I,J\), the cut function is submodular.
-If \(I\subseteq J\), then \(U\cap V\) is feasible for \(I\)
-and \(U\cup V\) for \(J\). When \(U,V\) are minimum,
-submodularity forces both of those feasible sides to
-be minimum as well. In particular the intersection of
-the minima for a single \(I\) is minimum, giving the
-unique inclusion-minimal choice. For nested sets minimality
-of \(U(I)\) now implies \(U(I)=U(I)\cap U(J)\).
+A nonempty packing about \(p\) has size at most \(h(p)\).
+Its outer chord misses at least one of \(0,m\), so the whole
+packing separates \(p\) from that endpoint. Use safety and
+the first distance bounds. Thus a selected chord cannot lie
+strictly inside another, and a packing of retained chords has
+size at most \(h(p)-1\). Two selected chords in disjoint
+closed intervals with witnesses \(p,q\) give a packing of
+size \(h(p)+h(q)\) separating \(p,q\), contradicting
+\(D(p,q)\le h(p)+h(q)\). This proves the incidence claim.
+
+For a pair \(i,x\) only a retained packing surrounding \(i\)
+can separate, giving the bound. For old \(i<j\) a packing
+using a new chord has exactly one such chord, say \(ax\)
+with \(i<a<j\). By reflection suppose \(a\) is the left
+end of a selected \(ab\) with witness \(p\). The other chords
+are retained packings \(I\) surrounding \(i\) strictly left
+of \(a\), and \(J\) surrounding \(j\) strictly right of \(a\).
+Write \(k=|I|,\ l=|J|\). The goal is \(D(i,j)\ge k+l+2\).
+
+If \(p<j\), safety for \(i,p\) gives \(D(i,p)\ge1+k+h(p)\).
+Since \(h(j)\ge1+l\), the crossing inequality gives the claim.
+For \(j\le p\) consider the witness packing of length \(h(p)-1\)
+strictly inside \(ab\) and the retained packing \(J\).
+Either there is an \(S\)-packing of length \(l\) about \(j\)
+strictly inside \(ab\), or a packing of length \(h(p)\)
+about \(p\) with retained outer chord. The latter is impossible.
+
+Here is the exchange argument for this alternative.
+Use an \(S\)-packing of length \(k'\) about \(p\) in \((A,B)\)
+and a retained packing of length \(l'\) about \(j\) in
+\((C,D')\), where \(A\le C,\ j\le p<B\).
+If the retained packing is empty or its outer chord \(cd\)
+ends before \(B\), the first alternative holds immediately.
+Otherwise \(d\ge B\). If the first packing is empty or has
+outer chord \(zy\) with \(c<z\), put it inside \(cd\) to get
+the second alternative, of length \(k'+1\).
+It remains that \(z\le c<j\le p<y\).
+Recurse after removing both outer chords with open bounds
+\((z,y)\) and \((c,d)\). In the first outcome prepend \(zy\)
+and in the second prepend \(cd\). This proves the alternative
+by induction, with the second packing's new outer chord retained.
+Apply it with \(A=C=a,\ B=b,\ D'=m+1\).
+
+Prepend \(ab\) to the resulting packing about \(j\) and combine
+with \(I\). Old safety yields \(D(i,j)\ge k+l+2\).
+For a right endpoint the reflected argument uses the other
+crossing inequality.
 \end{proof}
-For a fixed start gap, each hidden vertex enters
-the canonical source side at most once as the interval
-grows. This gives a compact monotone certificate for
-the interval cuts of a supplied dual graph.
 
-\section{Checks and scope}
-The accompanying standard-library implementation constructs
-the disk dual from a rotation system and reverses it.
-It computes interval values by exact rational max flow.
-An independent oracle enumerates hidden-vertex assignments
-on small graphs and compares both optimum weights and
-the minimum source sides with the flow implementation.
-It also checks primal shortest paths and the reverse
-construction on stars, rings and grids. The Lean draft states
-the finite correspondence, normalization bounds and
-certificate conditions, and identifies unfinished proofs.
-Lean and Comparator compilation are deferred.
-The complexity classification of the unrestricted COOP
-problem remains open.
+\begin{lemma}\label{lem:bands}
+For every interval coloring \(f\) of the old boundary there
+are interval colorings \(u,v\) of the extended boundary whose
+exclusive or agrees with \(f\) on the old vertices. For each
+\(ab\in S\) the sum over both colorings of the endpoint
+discrepancies on its replacement equals \(\bit{f(a)}{f(b)}\).
+Count both spokes for a selected chord, the one retained chord
+otherwise.
+\end{lemma}
+\begin{proof}
+Take the ones of \(f\) to be a linear interval \(I=[s,t]\)
+in \(0,\ldots,m\), possibly empty. A complement is handled by
+complementing one output coloring. If no selected chord has both
+ends in \(I\), extend \(f\) by zero at \(x\) and use a constant
+zero second coloring. Every selected chord has a zero end, which
+proves the sum identity.
 
-\paragraph{Credit}
-Paul Phipps and Sergey Bereg posed the minimum-face
-question. The-Anh Vu-Le directed the contribution.
-OpenAI Codex assisted with the proofs, implementation,
-finite checks, manuscript, and draft formalization.
+Otherwise choose a selected witness chord in \(I\).
+No chord of \(S\) can have one end strictly left of \(I\)
+and one strictly right, by Lemma~\ref{lem:expose}.
+Nor can a selected chord have both ends in either exterior block,
+by incidence with the witness. Use the indicator of the complement
+of the left block and the indicator of the right block, excluding
+\(x\) from both blocks. Their exclusive or is one on \(I\)
+and at \(x\). Each retained chord has a discrepancy in at most
+one of these indicators. Each selected chord has an end in \(I\),
+and the discrepancies on its spokes sum to the number of its
+ends outside \(I\). This is exactly the prescribed bit change.
+\end{proof}
 
+\paragraph{Numerical shellings.}
+The following formulation isolates the input needed for a finite
+induction. A piece records a vertex set, its ordered marks, a table
+of upper-triangle entries, and available undirected links.
+Its distinguished edge is required. A single edge has two
+distinct marked ends. Otherwise a shelling uses one of the
+following rules.
+\begin{itemize}
+\item Divide at \(0<i<m\) when the triangle has third vertex
+\(i\). Require \(D(0,i)=D(i,m)=1\) and shellings on
+\(0,\ldots,i\) and \(i,\ldots,m\), with restricted tables.
+The child vertex sets have union the parent set and share only
+the marked vertex \(i\).
+\item Expose a vertex at position \(m+1\), keeping the vertex
+set. The child table on the old interval dominates the parent
+table. Use this child restriction and the new column \(h\)
+in the numerical conditions above. Require a shelling with the
+extended boundary and child table.
+\end{itemize}
+Every triangulated disk has such a description for its boundary
+distances. Remove the triangle at the distinguished edge,
+using its nonbase edges as the new boundary. A division leaves
+distances unchanged in each child, since excursions out can
+be replaced by the child base edge or a trivial walk. The
+exposure inequalities were proved above. Each step consumes
+one triangle. In a division a child consisting of just an edge
+is permitted.
+
+\begin{theorem}\label{thm:shell}
+On a numerical shelling, safety implies a tight family of walks
+using only the available links. The family works simultaneously
+for all interval colorings.
+\end{theorem}
+\begin{proof}
+Induct on the shelling. A base demand uses the distinguished
+edge, so set it aside. Safety is preserved by dropping a demand
+or increasing table entries. A single edge is immediate.
+In a division no remaining chord \(ab\) can satisfy \(a<i<b\).
+If \(a>0\) this would contradict \(D(0,i)=1\), and if \(b<m\)
+it would contradict \(D(i,m)=1\). Both child supports inherit
+safety by using their packings in the original order.
+Restrict the interval coloring to each child. The child
+extensions agree at \(i\), so together they give the required
+extension. The distinguished edge attains its discrepancy.
+
+For exposure apply Lemma~\ref{lem:expose} and recurse on \(S'\).
+Keep the walks of retained chords. For each selected chord
+join its spoke walks, reversing the second. Extend the two
+colorings of Lemma~\ref{lem:bands} independently in the child
+and take their exclusive or. On each edge a change of the
+resulting bit requires a change in at least one input bit.
+The variation on each joined or retained walk is therefore
+at most the endpoint discrepancy by the sum identity.
+Telescoping along the walk gives the reverse bound. This proves
+tightness, including on the set-aside edge.
+\end{proof}
+
+All tests are constructive. To detect selected chords, for each
+\(a<p<b\) compute the longest nested packing between the open
+intervals \((a,p)\) and \((p,b)\) by the increasing-matching
+recurrence, reversing the second order. One can erase cycles
+at each join. Walks then have linear size in the graph, even
+when many demands share the same spokes. The shelling,
+selection and reconstruction cost polynomial time.
+
+\begin{lemma}\label{lem:load}
+On a simple disk graph with a tight family, give each edge
+the load
+\[
+  w_e=\sum_{ab\in S} w_{ab}\,\#_e(P_{ab}),
+\]
+where the multiplicity counts all traversals. These capacities
+realize the input by interval cuts for any nonnegative split
+weights.
+\end{lemma}
+\begin{proof}
+Weights do not affect the darts, rotations or face order.
+For a side coloring \(c\) the cut costs
+\(\sum_{ab}w_{ab}\var_c(P_{ab})\), by exchanging the sums,
+identifying each undirected edge by its sorted endpoints.
+As in Theorem~\ref{thm:shell}, every walk pays at least its
+endpoint discrepancy. For gaps in \([i,j)\), two ends of a
+chord have different colors exactly when the split separates
+\(t_i,t_j\). Thus the cut costs at least \(d(i,j)\).
+A common extension from tightness gives equality. Restricting
+its ones to the actual vertex set gives a feasible side since
+the marked vertices are distinct and in order.
+\end{proof}
+
+\begin{theorem}\label{thm:filling}
+Let a simple disk map on at least three gap marks carry a
+numerical shelling and satisfy safety. Then for any nonnegative
+rational weights on its specified demand set there is a normalized
+COOP realization of rank at most its number of hidden vertices.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:shell} and Lemma~\ref{lem:load}.
+The split table is symmetric, nonnegative and zero on the
+diagonal, with the triangle inequality term by term.
+Apply Theorem~\ref{thm:dual} to the loaded graph.
+\end{proof}
+
+This proves the upper bound in~\eqref{eq:main}. For a
+triangulation the primal has a particularly simple form.
+Place a hidden vertex in each triangle, join triangles across
+common edges and put leaf \(t_i\) across rim edge \((i-1)i\).
+Use the load of the edge crossed. This is the inverse disk
+construction with the rim edges giving the pendants. Equivalently
+add a parallel exterior rim in the inverse construction and
+suppress the resulting degree-two vertices on the pendants.
+The triangle vertices are trivalent and the rank is exactly
+the filling cost. With simple paths each length is a subset
+sum of input weights. Integral split data give integral lengths.
+
+\paragraph{Strictly positive lengths.}
+Singleton chords, between consecutive gaps, do not affect
+\(\delta\), since they never strictly separate two gaps.
+The singleton weight at \(i\) is
+\[
+ \lambda_i=\tfrac12(d(i-1,i)+d(i,i+1)-d(i-1,i+1)).
+\]
+A pendant of length \(p\) forces \(p\le\lambda_i\), by
+joining the paths from its neighbor to \(t_{i-1},t_{i+1}\).
+Thus positivity requires all \(\lambda_i>0\).
+Conversely realize the metric without singleton weights at
+the common optimum. Restore each weight on its pendant.
+Contract zero edges, discard loops, keep cheapest parallel
+representatives and prune unlabelled leaves. Contracting zero
+edges preserves distances since walks lift through zero
+components. No taxon is contracted and the order is preserved.
+Suppression of unlabelled degree-two vertices adds lengths.
+The result has positive lengths and cannot cost more.
+This proves equality of optima whenever strict feasibility holds.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=0.91, every node/.style={font=\small}]
+\definecolor{ink}{HTML}{21435C}
+\definecolor{hot}{HTML}{B84B22}
+\definecolor{shade}{HTML}{DFEBEF}
+\foreach \offset in {0,7.1}{
+\begin{scope}[xshift=\offset cm]
+\foreach \i in {0,...,5} {
+  \coordinate (g\i) at (120-60*\i:2);
+  \node[ink] at (120-60*\i:2.33) {\(\i\)};
+}
+\draw[ink,thick] (g0)--(g1)--(g2)--(g3)--(g4)--(g5)--cycle;
+\end{scope}}
+\foreach \i/\j in {0/2,0/3,0/4,1/3,1/4,1/5,2/4,2/5,3/5}
+  \draw[ink!55] (120-60*\i:2)--(120-60*\j:2);
+\draw[hot,very thick] (60:2)--(180:2) (0:2)--(240:2);
+\begin{scope}[xshift=7.1cm]
+\coordinate (a) at (60:0.82);
+\coordinate (b) at (-60:0.82);
+\coordinate (c) at (180:0.82);
+\filldraw[fill=shade,draw=ink] (a)--(b)--(c)--cycle;
+\foreach \i in {0,1,2}\draw[ink] (a)--(120-60*\i:2);
+\foreach \i in {2,3,4}\draw[ink] (b)--(120-60*\i:2);
+\foreach \i in {4,5,0}\draw[ink] (c)--(120-60*\i:2);
+\foreach \p in {a,b,c}\fill[hot] (\p) circle (2.5pt);
+\end{scope}
+\end{tikzpicture}
+\caption{All diagonals on six gaps and a minimum filling.
+The highlighted chords separate \(0\) from \(3\) and force
+distance three. The interior triangle supplies a hub for each
+successive pair of rim edges.}
+\label{fig:six}
+\end{figure}
+
+\paragraph{A small exact case.}
+Give every diagonal of a hexagon unit weight and the singleton
+splits zero weight. The first distance row is
+\((0,3,6,7,6,3)\). All gap distances in a filling must equal
+the cycle distances. Hence a triangle on a rim edge needs an
+interior vertex, and no such vertex can touch opposite gaps.
+At most three gaps can neighbor it, accounting for at most
+two rim edges. At least three interior vertices are needed.
+Figure~\ref{fig:six} attains the bound. Adjacent and two-step
+distances are unchanged, and no opposite pair has a common
+neighbor. Its weighted dual has exactly three bounded faces.
+
+\section{The structure of minimum fillings}
+
+\paragraph{Size and depth.}
+The rim always gives \(D(i,j)\le d_{C_n}(i,j)\), and
+\(\delta(i,j)\le d_{C_n}(i,j)\) by counting the usable
+gaps on the shorter open arc. Set \(h=\lfloor r/2\rfloor\).
+A filling with \(nh+1\) interior vertices suffices.
+Take \(h\) additional concentric copies of the rim. Join
+corresponding vertices of consecutive cycles, triangulate
+each quadrilateral by one diagonal, and cone off the last cycle.
+A step avoiding the cone point moves at most one cyclic position.
+A path via the cone point has length at least \(2(h+1)\).
+
+In a minimum filling every edge with an interior endpoint
+lies on a shortest boundary path of length exactly its
+requirement. To prove this, contract such an edge. The two
+incident triangles disappear, each pair of sides at an opposite
+vertex identifying. This gives a triangular disk map with the
+same rim and one fewer interior vertex, possibly with parallel
+edges. Indeed contraction takes place in the union of the
+incident stars, and only the triangles containing both endpoints
+can degenerate. No other edge becomes a loop. Excise digons as
+above. If a boundary distance violates a requirement, lift that
+path to the contracted graph and take a simple path there.
+A lift to the original takes at most one extra step along the
+contracted edge, since the merged vertex occurs at most once.
+The distances and requirements are integers. Therefore that
+step is necessary and the lifted path is a tight boundary
+geodesic. In the absence of such a violation contraction would
+contradict minimality. In particular each interior vertex is
+at graph distance at most \(h\) from the rim.
+
+\paragraph{Worst support.}
+The optimum is monotone in support by~\eqref{eq:main}.
+When all diagonals occur, a full matching between the shorter
+open gap arc and consecutive positions on the longer one gives
+\(\delta=d_{C_n}\). Thus the worst optimum on \(n\) taxa is
+exactly the least vertex count of an isometric \emph{disk}
+filling of \(C_n\), minus \(n\). This is the disk case of the
+discrete filling problem of Briggs and Wells~\cite[Question 1.3]{bw}.
+Their Theorem 2.1 gives a leading lower bound \(n^2/8\) on the
+total vertex count for abstract triangulations. The disk condition
+allows a sharper bound.
+
+\subsection{Area from boundary distances}
+
+Use cyclic subscripts and write \(F\) for the number of triangles
+and \(f\) for the number of interior vertices, so \(F=2f+n-2\).
+For a boundary table \(A\) put
+\[
+ W(A)=\sum_{i,j}
+ \bigl(A_{ij}A_{i+1,j+1}-A_{i,j+1}A_{i+1,j}\bigr).
+\]
+The sum pairs consecutive distance functions, as in the area
+argument for Finsler disks in Ivanov~\cite[\S3]{ivanov}.
+Cossarini~\cite{cossarini} studies discrete area and differential
+forms for wall systems. Here the relevant local quantity for an
+unweighted triangle is the change in its edges of zero slope.
+
+\begin{lemma}\label{lem:area}
+Write \(r_i\) for the rim vertices, \(\phi_i(x)\) for the
+graph distance to \(r_i\), and \(D_{ij}=\phi_i(r_j)\).
+Let \(t(x,y)\) count the changes of
+\([\phi_i(x)=\phi_i(y)]\) as \(i\) goes once around the rim.
+Then \(t(x,y)\le4\). For any antisymmetric \(q\) with
+\(q(x,y)+t(x,y)\le4\) on oriented edges,
+\[
+  2W(D)+\sum_i q(r_i,r_{i+1})\le 12F.
+\]
+In particular \(W(D)\le 6F\).
+\end{lemma}
+\begin{proof}
+Fix \(x,y\). A shortest path from a rim vertex strictly closer
+to \(x\) stays strictly closer to \(x\) all the way to \(x\).
+Indeed at any intermediate \(z\), a route via \(z\) to \(y\)
+cannot improve on the distance to \(y\). The analogous assertion
+holds for the weak preference for \(y\) along a shortest path to
+\(y\). These two families of paths are disjoint. If there were
+two distinct exits from strict preference for \(x\), say at
+\(i\) and \(j\), the paths to \(x\) from \(r_i,r_j\) and the
+paths to \(y\) from \(r_{i+1},r_{j+1}\) would connect alternating
+rim pairs. This is impossible in a disk by the Jordan curve
+theorem. The paths within each family may share vertices, since
+a connected union contains a simple path between its ends.
+Contacts with the rim away from the ends can be pushed slightly
+inwards in disjoint neighborhoods. Thus each strict preference
+indicator changes at most twice. The tie indicator changes only
+when one of these indicators changes.
+
+Orient the faces to induce the given order on the rim. On a
+triangle \(xyz\) put \(a_i=\phi_i(y)-\phi_i(x)\) and
+\(b_i=\phi_i(z)-\phi_i(x)\). The integers \(a_i,b_i,b_i-a_i\)
+are between \(-1\) and \(1\). A nonconstant restriction has a
+unique flat edge, on which the endpoint values agree. Its vector
+\((a_i,b_i)\) is one of \((1,0),(0,1),(1,1)\) up to sign.
+Consecutive nonzero vectors with distinct flat edges have
+determinant of absolute value one, and the flat indicators
+change on two edges. In every other case the determinant
+vanishes. Consequently
+\[
+ 2\sum_i (a_i b_{i+1}-b_i a_{i+1})
+ \le t(x,y)+t(y,z)+t(z,x).
+\]
+Each determinant is the sum over the directed sides \(uv\) of
+\(\phi_i(u)\phi_{i+1}(v)-\phi_i(v)\phi_{i+1}(u)\).
+Add the oriented \(q\)-terms once per face. The resulting
+bound per triangle is \(12\), and both types of oriented edge
+terms cancel on interior edges. The rim gives the claimed sum.
+Take \(q=0\) for the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:increase}
+Let \(A,B\) be Kalmanson metrics with unit rim edges. If
+\(A\ge\alpha B\) entrywise, \(0\le\alpha\le1\), then
+\[
+ W(A)+2n\ \ge\ \alpha^2\bigl(W(B)+2n\bigr).
+\]
+In particular, \(A\ge B\) implies \(W(A)\ge W(B)\).
+\end{lemma}
+\begin{proof}
+For any table define
+\[
+ P(A)_{ij}=A_{i+1,j+1}+A_{i-1,j-1}-A_{i+1,j-1}-A_{i-1,j+1}.
+\]
+Cyclic reindexing in each variable gives
+\(2W(A)=\langle A,P(A)\rangle\) and makes \(P\) self-adjoint
+for the entrywise inner product. In fact the two positive shifts
+are inverses of each other, as are the two negative shifts.
+Thus
+\[
+ 2(W(A)-W(B))=\langle A-B,P(A)+P(B)\rangle.
+\]
+For nonadjacent distinct \(i,j\) the cyclic order of
+\(i-1,i+1,j-1,j+1\) gives \(P(A)_{ij}\ge0\) by the crossing
+inequality. Coincidences reduce to the triangle inequality or
+nonnegativity. At \(j=i+1\) the entry is
+\(1-A_{i-1,i+2}\ge-2\), and the same bound holds at \(j=i-1\).
+These facts apply to \(B\) as well. Replace \(B\) by \(\alpha B\)
+in the identity. Diagonal terms vanish. Only ordered rim edges
+can give a negative contribution, each at least
+\(-2(1-\alpha)(1+\alpha)\). There are \(2n\) such terms.
+For \(\alpha=u/v\) the entire comparison can be made over the
+integers by scaling the two tables by \(v,u\), respectively.
+\end{proof}
+
+\begin{theorem}\label{thm:support}
+Every COOP realization satisfies
+\[
+ 12\rk(G)\ \ge\ W(\delta)-6(n-2).
+\]
+The right side takes \(O(n^2)\) arithmetic operations given the
+requirement table.
+\end{theorem}
+\begin{proof}
+Take a minimum filling as in~\eqref{eq:main}.
+The boundary table \(D\) is Kalmanson, since geodesics between
+alternating rim pairs meet and can exchange tails. The requirement
+table is Kalmanson by the grid argument. Both have unit rim edges.
+Lemma~\ref{lem:increase} gives \(W(\delta)\le W(D)\).
+By Lemma~\ref{lem:area} the latter is at most \(6F\), and
+\(f=\opt(d)\le\rk(G)\). The sum for \(W\) has constant cost per
+ordered pair.
+\end{proof}
+
+\begin{theorem}\label{thm:circle}
+Let \(C=d_{C_n}\), and put \(p=n\bmod 2\). Then
+\(W(C)=n(2n-4-p)\). Every isometric disk filling of \(C_n\)
+satisfies
+\[
+ 3F\ge n(n-1-p),\qquad 6f\ge n^2-(4+p)n+6 .
+\]
+Consequently \(\max_d\opt(d)=(1/6+o(1))n^2\).
+\end{theorem}
+\begin{proof}
+Write \(c_j=\min(j,n-j)\) for \(0\le j<n\) and extend
+periodically. Every row contributes
+\[
+ \sum_j(c_j^2-c_{j+1}c_{j-1})
+   =\tfrac12\sum_j(c_{j+1}-c_{j-1})^2.
+\]
+The differences have absolute value two away from zero and the
+most distant positions. They vanish at zero and, for even \(n\),
+at the antipode. For odd \(n\) the two most distant positions
+have absolute difference one. This gives the stated value of
+\(W(C)\).
+
+On each rim edge the tie set is empty for even \(n\) and a
+singleton for odd \(n\). Thus \(t=2p\) there. In
+Lemma~\ref{lem:area} set \(q=4-2p\) along the oriented rim, its
+negative on reverse edges and zero elsewhere. The result is
+\(12F\ge 2n(2n-4-p)+n(4-2p)\). Substitute \(F=2f+n-2\).
+For the upper bound He~\cite[Theorem 1]{he} constructs an
+isometric filling with at most \((1/6+o(1))n^2\) total vertices.
+The construction joins triangulated annuli and caps the last
+cycle by a cone, so it is a disk. Subtract \(n\) and use the
+full diagonal support characterization.
+\end{proof}
+
+\begin{theorem}\label{thm:loss}
+For fixed \(0<\alpha\le1\), the least number of interior
+vertices of a triangulated disk with \(D\ge\alpha C\) is
+\((\alpha^2/6+o(1))n^2\). Every such disk satisfies
+\[
+ 6F+2n\ \ge\ \alpha^2 n(2n-2-p).
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemmas~\ref{lem:area} and~\ref{lem:increase} to \(D,C\)
+and substitute the formula of Theorem~\ref{thm:circle}. This
+also gives the leading lower bound for \(f\).
+
+Let \(m=\max(3,\lceil\alpha n\rceil)\). Use an isometric
+\(m\)-disk as in Theorem~\ref{thm:circle} and surround it by
+an \(n\)-cycle. Put \(a_i=\lfloor mi/n\rfloor\), including
+\(a_n=m\), with vertex indices taken modulo the respective
+cycle lengths. Join outer \(i\) to inner \(a_i\).
+The sector between consecutive joins is a triangle if
+\(a_i=a_{i+1}\). Otherwise \(a_{i+1}=a_i+1\), and we split
+the quadrilateral by joining outer \(i\) to inner \(a_{i+1}\).
+These sectors form a triangulated annulus. Projection of outer
+\(i\) to \(a_i\), fixing the disk, maps every edge to an edge
+or a point, so it preserves the lower bound on distances between
+inner vertices.
+
+For a path between outer vertices \(i,j\) that stays on the
+rim the assertion is immediate. Otherwise take its first and
+last visits to the inner disk, at \(x,y\). Let \(i',j'\) be the
+outer endpoints of the respective crossing edges. With lifts
+in the closed intervals \([0,n]\) and \([0,m]\) each satisfies
+\[
+ |nx-mi'|\le n,\qquad |ny-mj'|\le n.
+\]
+The direct separation and the complementary separation on the
+inner circle therefore each lose at most two from their scaled
+outer counterparts. Explicitly
+\[
+ \frac mn d_{C_n}(i',j')\le d_{C_m}(x,y)+2.
+\]
+The two crossing edges pay for this loss. The outer portions
+of the path pay at least their lengths scaled by \(m/n\), so
+the triangle inequality gives the claimed lower bound for
+\(i,j\). The inner disk contributes all its vertices, including
+its rim, to the interior of the result. Their number is at most
+\((1/6+o(1))m^2\).
+\end{proof}
+
+The alternating-path argument uses the topology of a disk.
+It leaves the analogous asymptotic lower bound for general
+abstract triangulations open.
+
+\subsection{Geodesic decompositions}
+
+\paragraph{A first exact search.}
+A boundary chord of a triangulation cuts it into two disks.
+If there is none and the disk is larger than a triangle, use a
+tight geodesic containing an edge with an interior endpoint.
+Take the portion containing that edge between successive
+boundary visits. It is a simple crosscut with only interior
+vertices between its ends. Its length \(\ell\) is at most both
+boundary arc lengths, because it is geodesic. The same holds
+for a chord with \(\ell=1\). Each child perimeter is therefore
+at most the parent perimeter.
+
+When combining disks, identify equal-length boundary arcs with
+opposite orientations, requiring that each arc be geodesic in
+its own disk. No edge between nonconsecutive vertices of the
+identified arc can appear on either side. Hence gluing gives
+a simplicial triangulation. A same-side path cannot save length
+by excursions to the other side, since each excursion can use
+the geodesic arc instead. The distance across the sides is
+\[
+ \min_{z\text{ on the arc}}\{D_1(a,z)+D_2(z,b)\}.
+\]
+In particular this operation needs only the two boundary tables.
+The interior count is \(f_1+f_2+\ell-1\), and the triangle
+count \(n+2f-2\) is additive.
+
+Each child of a minimum disk is itself minimum subject to
+its own actual boundary distances as lower bounds.
+A smaller replacement with distances at least as large
+would keep the joining arc geodesic and, by the same formulas,
+would not shorten any parent boundary distance.
+Thus the splitting argument applies recursively using each
+child's own table as requirements. Generate from triangles
+by increasing triangle count, allowing all compatible seams
+and all rotations, through the size bound. Use perimeters
+at most \(n\). Store one witness per boundary table and cost.
+A higher cost for the very same boundary table can be discarded.
+This is an exact dynamic program even when a child perimeter
+equals the parent's.
+
+A disk table on \(p\) vertices is integral and Kalmanson by
+intersection of alternating geodesics. Its adjacent entries are
+one. By~\eqref{eq:mixed}, twice the table has integral split
+weights. The chords on the slots between its successive
+boundary vertices, with those multiplicities, have degree
+two at every slot because the adjacent distances doubled are
+two. Pairing \(2p\) half-edges therefore overcounts all such
+tables, giving \(2^{O(p\log p)}\) possibilities. Polynomial
+size bounds, pairwise combination and reconstruction give total
+time \(2^{O(n\log n)}\poly(L)\).
+
+\section{A search parameterized by maximum requirement}
+
+The depth bound permits a different split, without storing all
+the boundary distances of every piece. Choose a spanning forest
+in a minimum disk by joining each interior vertex to a neighbor
+one step closer to the rim. The roots are the \(n\) rim vertices.
+Cut the disk along its tree edges. Equivalently, slit one edge
+at a time from an exposed parent to an interior child, duplicating
+the parent position at the slit. This produces a triangulated
+polygon with \(n+2f\) sides, as in Figure~\ref{fig:contour}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=0.97, every node/.style={font=\small}]
+\definecolor{ink}{HTML}{21435C}
+\definecolor{hot}{HTML}{B84B22}
+\definecolor{shade}{HTML}{DFEBEF}
+\foreach \i in {0,...,5}{
+  \coordinate (g\i) at (120-60*\i:2);
+  \node[ink] at (120-60*\i:2.3) {\(\i\)};
+}
+\draw[ink] (g0)--(g1)--(g2)--(g3)--(g4)--(g5)--cycle;
+\coordinate (a) at (60:0.82);
+\coordinate (b) at (-60:0.82);
+\coordinate (c) at (180:0.82);
+\filldraw[fill=shade,draw=ink] (a)--(b)--(c)--cycle;
+\foreach \i in {1,2}\draw[ink] (a)--(g\i);
+\foreach \i in {3,4}\draw[ink] (b)--(g\i);
+\foreach \i in {5,0}\draw[ink] (c)--(g\i);
+\foreach \p/\i in {a/0,b/2,c/4}{
+  \draw[hot,very thick] (\p)--(g\i);
+  \node[fill=white,inner sep=1pt,text=hot] at (\p) {\(\p\)};
+}
+\draw[ink,->,thick] (2.8,0)--(3.8,0);
+\begin{scope}[xshift=6.6cm]
+\foreach \i/\lab in {0/0,1/a,2/0,3/1,4/2,5/b,6/2,7/3,8/4,9/c,10/4,11/5}{
+  \coordinate (r\i) at (120-30*\i:2);
+  \node[ink] at (120-30*\i:2.3) {\(\lab\)};
+}
+\fill[fill=shade] (r1)--(r5)--(r9)--cycle;
+\draw[ink] (r0)--(r1)--(r2)--(r3)--(r4)--(r5)--(r6)--(r7)--(r8)--(r9)--(r10)--(r11)--cycle;
+\foreach \i/\j in {1/3,1/4,5/7,5/8,9/11,9/0,1/5,5/9,9/1}
+   \draw[ink] (r\i)--(r\j);
+\foreach \i/\j/\k in {0/1/2,4/5/6,8/9/10}
+   \draw[hot,very thick] (r\i)--(r\j)--(r\k);
+\end{scope}
+\end{tikzpicture}
+\caption{Cutting the hexagon filling along a shortest forest.
+Each highlighted edge contributes an opening and a closing
+step. For example the interval from \(a\) to \(b\) has
+stacks \((0,a)\) and \((2,b)\) and accounts for gaps \(0,1\).}
+\label{fig:contour}
+\end{figure}
+
+
+\paragraph{Contour words.}
+Reserve the final edge \(n-1,0\). In order from root \(0\)
+to root \(n-1\), the remaining sides form a word of steps.
+The current stack is a root-to-vertex path.
+An opening step pushes a fresh child, a closing step pops to
+the parent, and a rim step advances from \(i\) to \(i+1\)
+at depth zero. Depth stays in \([0,h]\).
+The polygon can be parsed from its triangulation. An interval
+of one step is a leaf. Otherwise the triangle incident to its
+closing edge divides the interval into two consecutive nonempty
+intervals. Combine them by inserting the edge joining the first
+and last positions. At the top this inserts the reserved edge.
+
+In a fragment retain the full stacks at its first and last
+positions, including all edges of those stacks even if not
+traversed within the fragment. Use as interface \(C\) the list
+going from the first root up its stack to the first tip, then
+from the last tip down its stack to the last root.
+If the roots agree a common prefix may occur twice, and
+zero distances record these identifications. Children share
+exactly their middle stack. The left child has already popped
+every vertex of its history that is no longer on this stack.
+Such a vertex cannot be revisited in the right child because
+a push creates a fresh vertex and root indices increase.
+Consequently matching middle roots and depths suffices to
+identify the stacks in order. The same argument shows that
+the rest of a completed disk can contact the fragment only
+on its interface.
+
+Reject a closing edge with equal or already adjacent endpoints.
+Keep the distance from root to tip on either exposed stack
+equal to its depth. A shorter subpath would shorten the whole
+stack. These conditions hold in the forest of a minimum disk.
+When composing there can be no common nontree edge, because
+its endpoints would be on the middle stack and either duplicate
+a tree edge or shorten the stack. The common edges of that
+stack are identified. The closing-edge test therefore prevents
+all loops and parallel edges, other than the intended identifications
+of matched tree steps. It can be checked before insertion by
+computing shortest distances on the union of the child interfaces
+using the child distances. Recompute with the closing edge to
+obtain a metric \(M\) on that union. These computations are
+exact by breaking walks at successive interface visits.
+
+Conversely a complete parse from depth zero to depth zero at
+the specified roots recovers a disk. Fold pairs of matching
+tree sides starting at the innermost pairs. At each fold the
+two sides are consecutive, and identifying them in opposite
+directions closes the sector at the tip and joins the sectors
+at the parent. This preserves a topological disk with at least
+the prescribed rim remaining. The tests prevent degenerate
+triangles and repeated edges in the quotient. Distinct faces
+cannot have the same three edges, since such faces would
+close a sphere component. Thus any accepted parse gives a
+simplicial filling. The tests need only retain one forest
+of some optimum.
+
+\paragraph{What a fragment must remember.}
+A fragment from root \(i\) to root \(j\) accounts for the
+gaps \(A=[i,j)\), one per rim step. Put
+\(B=[j,n)\cup[0,i)\) in this cyclic order.
+Let \(d\) be distance in the fragment, including its stack
+edges. Reject a pair in \(A\) with \(d(a,b)<\delta(a,b)\).
+One may also reject such a pair with \(b=j\), since \(j\)
+is exposed. Apart from the root indices, depths and word
+length, store the interface distance matrix and the functions
+\begin{align}
+ H(x,b)&=\max_{a\in A}\{\delta(a,b)-d(x,a)\},
+    &&x\in C,\ b\in B,\label{eq:outside}\\
+ Q(x,y)&=\max_{a,c\in A}\{\delta(a,c)-d(x,a)-d(y,c)\},
+    &&x,y\in C.\label{eq:inside}
+\end{align}
+If \(A\) is empty, omit both. Use signed integers, including
+negative values. The potential for shortcuts between previously
+processed labels is expressed by \(Q\).
+
+\begin{lemma}\label{lem:across}
+Let \(A,A'\) be the disjoint nonempty processed sets of the
+two children. For \(x,y\) on their respective interfaces define
+\[
+ J(x,y)=\max_{a\in A,b\in A'}\{
+       \delta(a,b)-d_1(x,a)-d_2(y,b)\}.
+\]
+Then
+\[
+ J(x,y)=\max_{a\in A}\min_{b\in A'}
+   \{H_1(x,b)+H_2(y,a)-\delta(a,b)\}.
+\]
+In particular the test \(J(x,y)\le k\) uses only interface
+records and the input.
+\end{lemma}
+\begin{proof}
+Suppose \(J(x,y)\le k\). For a given \(a\) choose \(b\)
+attaining \(H_2(y,a)\). Then
+\(H_1(x,b)\le d_2(y,b)+k\), which gives the required
+upper bound for the minimum. Conversely suppose each \(a\)
+has some \(b\) with the displayed expression at most \(k\).
+Use \(H_1(x,b)\ge\delta(a,b)-d_1(x,a)\).
+It follows that \(H_2(y,a)\le k+d_1(x,a)\).
+Expanding the maximum in \(H_2\) proves \(J(x,y)\le k\).
+\end{proof}
+
+\paragraph{Composition.}
+Use \(K_{11}=Q_1,\ K_{22}=Q_2,\ K_{12}=J\) and
+\(K_{21}(y,x)=J(x,y)\). Omit terms involving an empty
+processed set. Reject if
+\[
+ M(x,y)<K_{st}(x,y)
+ \quad\text{for any }x\in C_s,\ y\in C_t .
+\]
+Indeed the old within-child tests cover paths staying in a
+child. Every other path between processed labels has initial
+and final segments in its respective children, meeting the
+interface at \(x,y\). The middle part has least possible
+length \(M(x,y)\). Conversely these segments and a shortest
+middle path can always be concatenated. This proves the test
+even for paths switching sides repeatedly. For the new
+interface vertices \(u,v\) and remaining external labels \(b\),
+the same decomposition gives
+\begin{align*}
+ H(u,b)&=\max_{s,x\in C_s}\{H_s(x,b)-M(x,u)\},\\
+ Q(u,v)&=\max_{s,t,\ x\in C_s,\ y\in C_t}
+   \{K_{st}(x,y)-M(x,u)-M(y,v)\}.
+\end{align*}
+Each new interface position is on a child interface. The optional
+test against root \(j\) uses \(H(j,j)\le0\). At the top,
+\(n-1\) is the only unprocessed label and this test is required.
+The equations prove that fragments with equal records are
+interchangeable. A direct implementation may recompute a
+record on an explicit representative graph.
+
+\paragraph{How many records can occur?}
+For ordered sets say a matrix \(T\) has the maximum-form
+Monge inequality if
+\[
+ T(a,b)+T(c,d)\ge T(a,d)+T(c,b)\qquad (a\le c,\ b\le d).
+\]
+For a symmetric table \(Q\) write the nested-pair inequality as
+\[
+ Q(u,x)+Q(v,y)\ge Q(u,y)+Q(v,x)
+       \qquad (u\le v\le x\le y).
+\]
+The table \(\delta\) satisfies the former between \(A,B\)
+and the latter within \(A\), including repetitions by the
+triangle inequality. The matrix \(-d(x,a)\) for \(C,A\)
+has the maximum-form inequality. Indeed the interface is
+ordered from the first root to the last, while the processed
+arc follows the other side between those roots. The crossed
+paths meet, so swapping ends does not increase the distance
+sum. The interface distance matrix satisfies the nested-pair
+inequality for the same reason using its cyclic boundary order.
+These assertions apply to boundary occurrences. One can draw
+the fragment as the polygon interval with matched sides folded,
+keeping unmatched stack sides on the outside. Shared prefixes
+occur when \(i=j\) and can be drawn as a path leading to the
+rest of the fragment. A walk around its outer face visits
+the two occurrences in order. For a repeated vertex, place
+the two visits on a small outer collar and connect them to
+that vertex in their respective corners. Alternation still
+forces a meeting.
+
+\begin{lemma}\label{lem:profiles}
+For nonempty \(A\) the columns \(\delta(\cdot,b)\) on
+\(A\), modulo constant offsets, have at most \(2r+1\)
+classes. The matrix \(H\) on \(C,B\) has the maximum-form
+Monge inequality and \(Q\) on \(C,C\) satisfies the nested-pair
+inequality. These conclusions use only the matrix inequalities
+above, symmetry of \(\delta\) and its range.
+\end{lemma}
+\begin{proof}
+Write \(a,z\) for the first and last elements of \(A\).
+For \(b\le c\) in \(B\),
+\(\delta(i,c)-\delta(i,b)\) is nondecreasing in \(i\in A\).
+If \(\delta(z,b)-\delta(a,b)\) and
+\(\delta(z,c)-\delta(a,c)\) agree, that difference is
+constant. These integer tags lie in \([-r,r]\).
+
+For \(x\le y\) and \(b\le c\) choose maximizing labels
+\(a,d\) for \(H(x,c),H(y,b)\).
+If \(a\le d\) use the Monge inequality on \(\delta\)
+to exchange the external labels. If \(d\le a\) use the one
+on \(-d(\cdot,\cdot)\) to exchange the interface positions.
+In either case \(H(x,b)+H(y,c)\) is at least the original sum.
+
+For \(u\le v\le x\le y\), choose maximizing pairs
+\(a,b\) for \(Q(u,y)\) and \(c,d\) for \(Q(v,x)\).
+Take \(a\le b,\ c\le d\) by symmetry and the distance
+inequality. If \(c\le a\), exchanging \(u,v\) can only
+improve the sum. If \(b\le d\), exchange \(x,y\) instead.
+In the remaining order \(a<c\le d<b\) use
+\(\delta(a,b)+\delta(c,d)\le\delta(a,d)+\delta(c,b)\).
+These choices contribute to \(Q(u,x)+Q(v,y)\) as required.
+\end{proof}
+
+An interface is a walk of length at most \(2h+1\).
+Thus all distances there are \(O(r)\).
+For \(A\ne\varnothing\), taking the first root as a maximizing
+candidate shows \(H,Q\) are bounded below by \(-(2h+1)\)
+and \(-2(2h+1)\) respectively. Their upper bound is \(r\).
+Along the interface any entry changes by at most one per step
+in either interface argument. Store one column of \(H\) per
+tag. All remaining values are determined by input offsets,
+since adding a constant to a column before taking a maximum
+adds the same constant afterwards.
+
+These bounds give \(2^{O(r\log(r+2))}\) numerical records.
+For \(H\) choose the first row on the representative columns
+in order. Each subsequent row differs from its predecessor
+by a nondecreasing sequence in \(\{-1,0,1\}\), specified
+by two breakpoints. For the symmetric distance and \(Q\)
+matrices use their upper triangles. The first row has
+\(O(r)\) entries of \(O(\log(r+2))\) bits. In each subsequent
+row, over the remaining columns the same monotonicity of
+increments follows from the nested-pair inequality. The
+argument counts even a record stored uncompressed.
+
+Enumerate by increasing word length through
+\(n-1+2(nh+1)\). Each leaf has the specified stack and step.
+For each split of a length combine matching shorter fragments.
+Keep a representative with its construction per record.
+The indices, lengths and positions contribute polynomial
+factors. One may discard a longer fragment with identical
+remaining data, since it can be replaced by the shorter
+fragment in any completed parse. Both have the same starting
+and ending depths and root indices. Thus the shorter fragment
+saves matched pairs of steps without changing any future test.
+In particular the last root and the closing edge are retained.
+All operations on a pair of records take polynomial time,
+including on explicit witnesses of polynomial size. The first
+acceptance gives the minimum \(f=(\text{length}-n+1)/2\).
+Together with triangle peeling and taking the dual this proves
+the asserted construction time.
+
+\paragraph{Small requirement and large optimum.}
+Take \(q\ge2\) disjoint consecutive blocks of four gaps each
+and use both diagonals of each block, with positive weights.
+A strict separator must have \(i\) or \(j\) within its block,
+and the two block diagonals cross. Thus \(r=3\), attained by
+choosing positions strictly inside diagonals of different blocks.
+Every triangulated filling has tight walks by the shelling
+argument. A walk cannot use a third gap, since the coloring
+isolating that gap would then incur extra changes. Within each
+block the alternating walks meet at an interior vertex. Walks
+in distinct blocks cannot meet, by the interval coloring that
+isolates one entire block. So the cost is at least \(q\).
+Cone each block quadrilateral to one vertex and triangulate
+the remaining central polygon. Each pair of diagonals routes
+through its block center. For any interval coloring the center
+can take the forced bit of a monochromatic diagonal, if any.
+Opposite forced bits are impossible by alternation. The load
+argument gives the matching upper bound. Hence the parameter
+\(r\) permits unbounded optimum even at a fixed value.
+
+\section{Scope}
+
+The exact search gives an upper bound on complexity. It leaves
+open unrestricted polynomial-time solvability and NP-hardness
+of minimum-face construction. The executable searches use
+rational arithmetic on the input and unweighted graph operations
+on the fillings.
+
+The Lean development proves the map, certificate and disk
+duality statements on indexed rotation systems. Its finite
+shelling argument proceeds from the numerical rules to a
+normalized COOP network. It proves the separator exchange,
+coloring and load lemmas and the matrix identities for profile
+compression and cross tests. For the area bounds it proves
+the inequalities from geodesic intersection data and oriented
+boundary cancellation, including the cycle sums, rational
+comparisons and the distance estimate across the annulus.
+The geometric passages between
+plane drawings and triangulations, the proof that a triangulated
+disk supplies the numerical rules and intersection data,
+the annular constructions, the limiting arguments, the algorithms and
+complexity estimates are mathematical arguments outside Lean.
+
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{phipps} P. Phipps and S. Bereg.
-Optimizing Phylogenetic Networks for Circular Split Systems.
-IEEE/ACM TCBB 9, pp.~535--547, 2012.
+Optimizing phylogenetic networks for circular split systems.
+\emph{IEEE/ACM Trans.\ Comput.\ Biol.\ Bioinform.}
+9(2), 535--547, 2012.
 \href{https://doi.org/10.1109/TCBB.2011.109}{doi:10.1109/TCBB.2011.109}.
-\bibitem{bao} L. Bao and S. Bereg. Counting Faces in Split Networks.
-ISBRA 2009, LNCS 5542, pp.~112--123.
-\href{https://doi.org/10.1007/978-3-642-01551-9_12}{doi:10.1007/978-3-642-01551-9\_12}.
-\bibitem{repel} Y. Chen, P. Pylyavskyy, and Z. Tan.
-Paths and Intersections: Repelling Pairs, 2026.
-\href{https://arxiv.org/abs/2607.02883v2}{arXiv:2607.02883v2}.
-\bibitem{cutdual} Y. Chen and Z. Tan.
-Cut-Preserving Vertex Sparsifiers for Planar and Quasi-Bipartite Graphs.
-ICALP 2025.
-\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.53}{doi:10.4230/LIPIcs.ICALP.2025.53}.
+\bibitem{chen} Y. Chen, P. Pylyavskyy and Z. Tan.
+Paths and intersections: repelling pairs.
+\href{https://arxiv.org/abs/2607.02883v2}{arXiv:2607.02883v2}, 2026.
+\bibitem{bw} J. Briggs and C. Wells.
+A discrete view of Gromov's filling area conjecture.
+\href{https://arxiv.org/abs/2602.17859}{arXiv:2602.17859}, 2026.
+\bibitem{he} R. He.
+An upper bound for discrete isometric filling of cycles.
+\href{https://arxiv.org/abs/2605.08909}{arXiv:2605.08909}, 2026.
+\bibitem{ivanov} S. V. Ivanov.
+Filling minimality of Finslerian 2-discs.
+\emph{Proc.\ Steklov Inst.\ Math.} 273, 176--190, 2011.
+\href{https://arxiv.org/abs/0910.2257}{arXiv:0910.2257}.
+\bibitem{cossarini} M. Cossarini.
+Discrete surfaces with length and area and minimal fillings of the circle.
+\href{https://arxiv.org/abs/2009.02415}{arXiv:2009.02415}, 2020.
 \end{thebibliography}
 \end{document}

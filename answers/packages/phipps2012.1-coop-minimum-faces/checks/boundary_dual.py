@@ -243,8 +243,19 @@ def interval_matrix(coop):
 
 
 def load(data):
-    return Embedding(tuple((a, b, Fraction(cost)) for a, b, cost in data["edges"]),
-                     tuple(map(tuple, data["rotations"])), tuple(data["terminals"]))
+    def index(x):
+        if type(x) is not int or x < 0:
+            raise ValueError("Use nonnegative integer identifiers")
+        return x
+
+    def exact(x):
+        if type(x) not in (int, str):
+            raise ValueError("Use integer or quoted rational lengths")
+        return Fraction(x)
+
+    edges = tuple((index(a), index(b), exact(cost)) for a, b, cost in data["edges"])
+    rotations = tuple(tuple(map(index, row)) for row in data["rotations"])
+    return Embedding(edges, rotations, tuple(map(index, data["terminals"])))
 
 
 def main():
