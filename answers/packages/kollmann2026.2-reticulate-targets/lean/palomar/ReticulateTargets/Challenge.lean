@@ -1,10 +1,6 @@
 module
 
-public import Mathlib
-
-/-! Networks are finite directed arc sets with numbered leaf labels.
-A minimal sequence changes the network at every step. A subnetwork is encoded
-by a partial switching and pruning to a nonempty leaf set. -/
+public import Mathlib.Tactic
 
 set_option autoImplicit false
 
@@ -242,12 +238,270 @@ def Shape.subnetworkValue (P : Shape) : ℕ :=
 
 end ReticulateTargets
 
-namespace ReticulateTargetsChallenge
+namespace ReticulateTargets
+open Finset Relation
 
-open ReticulateTargets
+noncomputable section
+open scoped Classical
+
+namespace Network
+
+abbrev E (N : Network) := arcRel N.arcs
+
+abbrev Reaches (N : Network) := ReflTransGen N.E
+
+abbrev Before (N : Network) := TransGen N.E
+
+structure Clean (N : Network) : Prop where
+  root (v : ℕ) : ¬ N.E v N.root
+  acyc (v : ℕ) : ¬ N.Before v v
+
+def remap (x y v : ℕ) := if v = x then y else v
+
+def splice (N : Network) (x y : ℕ) : Network :=
+  ⟨remap x y N.root, (N.arcs.filter (fun a => a.1 ≠ x)).image fun a => (a.1, remap x y a.2)⟩
+
+structure Can (N : Network) (x y : ℕ) : Prop where
+  out : N.children x = {y}
+  incoming : x = N.root ∨ N.inDegree x = 1
+
+structure Rooted (N : Network) : Prop extends N.Clean where
+  conn (v : ℕ) : v ∈ N.nodes → N.Reaches N.root v
+
+def Step (N M : Network) : Prop := N.Rooted ∧ ∃ x y, N.Can x y ∧ M = N.splice x y
+
+abbrev Moves (N M : Network) := ReflTransGen Step N M
+
+def Stable (N : Network) : Prop := ∀ x y, ¬N.Can x y
+
+def Below (N M : Network) : Prop := N.root = M.root ∧ N.arcs ⊆ M.arcs
+
+def trim (N : Network) (p : Arc) : Network := ⟨N.root,N.arcs.erase p⟩
+
+structure Part (N P : Network) : Prop where
+  below : P.Below N
+  reach : P.Rooted
+  leaves : P.leaves ⊆ N.leaves
+
+def Display (N M : Network) : Prop := M.Stable ∧ ∃ P, N.Part P ∧ P.Moves M
+
+def switchings (N : Network) := N.arcs.powerset.filter N.PartialSwitching
+
+def outputs (N : Network) : Finset Network :=
+  N.switchings.biUnion fun A => ((N.leaves.powerset.erase ∅).image (N.prune A))
+
+/-- Substitute a network for the leaf x. The root of H may change during a reduction. -/
+def fill (B : Network) (x : ℕ) (H : Network) : Network :=
+  ⟨remap x H.root B.root, (B.arcs.image fun e => (e.1,remap x H.root e.2)) ∪ H.arcs⟩
+
+/-- The attachment vertex is the only allowed overlap. -/
+structure Link (B : Network) (x : ℕ) (H : Network) : Prop where
+  hole : x ∈ B.leaves
+  apart (u : ℕ) : u ∈ B.nodes → u ∈ H.nodes → u = x
+
+def words (X : Finset ℕ) : ℕ → Finset (List Pair)
+  | 0 => {[]}
+  | k+1 => insert [] ((X ×ˢ X).biUnion fun p => (words X k).image (p :: ·))
+
+def SequenceOK (N : Network) (tc : Bool) (S : List Pair) :=
+  MinimalReduction N S ∧ (tc = true → TreeChildSequence S)
+
+def candidates (N : Network) (tc : Bool) :=
+  (words N.leaves N.arcs.card).filter (SequenceOK N tc)
+
+inductive Family
+  | all
+  | orchard
+  | treeChild
+  deriving DecidableEq
+
+def Family.accept : Family → Network → Prop
+  | .all, _ => True
+  | .orchard, M => ∃ S, MinimalReduction M S
+  | .treeChild, M => M.TreeChild
+
+def queries (N : Network) (q : Family) := N.outputs.filter q.accept
+
+def Covers (N : Network) (q : Family) (F : Finset (List Pair)) (surv tc : Bool) : Prop :=
+  (∀ S ∈ F, N.SequenceOK tc S) ∧
+    ∀ T, Subnetwork N T → q.accept T → ∃ S ∈ F, Reduced N T S surv
+
+/-- A deterministic suppression order for evaluating finite instances. -/
+def unarySet (N : Network) : Finset ℕ :=
+  N.nodes.filter fun v => N.outDegree v = 1 ∧ (v = N.root ∨ N.inDegree v = 1)
+
+def contract : ℕ → Network → Network
+  | 0, N => N
+  | k+1, N =>
+    if N.unarySet = ∅ then N else
+    let x := N.unarySet.sup id
+    contract k (N.splice x ((N.children x).sup id))
+
+def cut (N : Network) (p : Pair) : Option Arc :=
+  let u := (N.parents p.1).sup id
+  let v := (N.parents p.2).sup id
+  if p.1 ≠ p.2 ∧ p.1 ∈ N.leaves ∧ p.2 ∈ N.leaves ∧ N.parents p.1 = {u} ∧
+      N.parents p.2 = {v} then
+    if u = v then some (u,p.1)
+    else if N.inDegree u = 2 ∧ (v,u) ∈ N.arcs then some (v,u)
+    else none
+  else none
+
+def play (N : Network) (p : Pair) : Network :=
+  match N.cut p with
+  | none => N
+  | some e => contract N.nodes.card (N.trim e)
+
+def run (N : Network) (S : List Pair) := S.foldl play N
+
+def plays (N : Network) := (N.leaves ×ˢ N.leaves).filter fun p => (N.cut p).isSome
+
+def rows : ℕ → Network → Finset (List Pair)
+  | 0, N => if N.arcs = ∅ then {[]} else ∅
+  | k+1, N => if N.arcs = ∅ then {[]} else
+    N.plays.biUnion fun p => (rows k (N.play p)).image (List.cons p)
+
+def game (N : Network) := rows N.arcs.card N
+
+def viable (N M : Network) : Bool :=
+  decide ((∀ u ∈ M.nodes, u ≠ M.root → (M.parents u).Nonempty) ∧ M.leaves ⊆ N.leaves)
+
+def instances (N : Network) :=
+  (N.arcs.powerset.filter (fun A => N.viable ⟨N.root,A⟩)).image
+    (fun A => contract N.nodes.card ⟨N.root,A⟩)
+
+def serves (N M : Network) (S : List Pair) (s : Bool) : Bool :=
+  decide ((M.run S).arcs = ∅ ∧ (s = true → (N.run S).root = (M.run S).root))
+
+def tcCheck : List Pair → Bool
+  | [] => true
+  | p :: S => decide (∀ q ∈ S, q.2 ≠ p.1) && tcCheck S
+
+def eligible (N : Network) (tc : Bool) :=
+  N.game.filter fun S => tc = true → tcCheck S
+
+def accepts : Family → Network → Bool
+  | .all, _ => true
+  | .orchard, M => decide M.game.Nonempty
+  | .treeChild, M => decide (∀ v ∈ M.nodes, M.outDegree v ≠ 0 →
+      ∃ w ∈ M.children v, M.inDegree w = 1)
+
+def demands (N : Network) (q : Family) := N.instances.filter fun M => accepts q M
+
+def remaining (N : Network) (s : Bool) (S : List Pair) (T : Finset Network) :=
+  T.filter fun M => ¬N.serves M S s
+
+def solve (N : Network) (s tc : Bool) : ℕ → Finset Network → Bool
+  | 0, T => decide (T.card = 0)
+  | k+1, T => decide (T.card = 0 ∨ ∃ M ∈ T, ∃ S ∈ N.eligible tc,
+      N.serves M S s ∧ N.solve s tc k (N.remaining s S T))
+
+def test (N : Network) (q : Family) (s tc : Bool) (k : ℕ) :=
+  N.solve s tc k (N.demands q)
+
+end Network
+
+open Network
+
+def residual (N : Network) (S : List Pair) (T : Finset Network) (surv : Bool) :=
+  T.filter fun M => ¬Reduced N M S surv
+
+def feasible (N : Network) (surv tc : Bool) : ℕ → Finset Network → Prop
+  | 0, T => T = ∅
+  | k+1, T => T = ∅ ∨ ∃ M ∈ T, ∃ S ∈ N.candidates tc, Reduced N M S surv ∧
+      feasible N surv tc k (residual N S T surv)
+
+def Matches (B H : Network) (x : ℕ) (S I O : List Pair) : Prop :=
+  (∀ T, B.Display T → x ∉ T.leaves → ∀ s, Reduced (B.fill x H) T S s ↔ Reduced B T O s) ∧
+  (∀ U, H.Display U → ∀ s, Reduced (B.fill x H) U S s ↔
+    Reduced H U I s ∧ (s = true → (B.reduce O).root = x)) ∧
+  (∀ T U, B.Display T → H.Display U → x ∈ T.leaves → T.arcs ≠ ∅ →
+    ∀ s, Reduced (B.fill x H) (T.fill x U) S s ↔ Reduced B T O s ∧ Reduced H U I true)
+
+namespace Shape
+
+def Short : Shape → Prop
+  | .tip _ => True
+  | .fork _ a b | .triangle _ _ _ a b => a.Short ∧ b.Short
+  | .diamond _ _ _ _ a b h => a.Short ∧ b.Short ∧ h.Short
+  | .shortcut _ _ _ _ _ _ _ => False
+
+def survivalCost : Shape → ℕ
+  | .tip _ => 1
+  | .fork _ a b => max (a.survivalCost*b.survivalCost) (a.survivalCost+b.survivalCost)
+  | .triangle _ _ _ a h => a.survivalCost*h.survivalCost + h.survivalCost
+  | .diamond _ _ _ _ a b h => GridValue a.survivalCost b.survivalCost h.survivalCost
+  | .shortcut _ _ _ _ _ _ _ => 0
+
+def ordinaryCost : Shape → ℕ
+  | .tip _ => 1
+  | .fork _ a b | .triangle _ _ _ a b => a.survivalCost*b.survivalCost
+  | .diamond _ _ _ _ a b h => GridValue a.survivalCost b.survivalCost h.survivalCost
+  | .shortcut _ _ _ _ _ _ _ => 0
+
+end Shape
+end
+end ReticulateTargets
+
+namespace ReticulateTargetsChallenge
+open ReticulateTargets ReticulateTargets.Network
+
+theorem target_form (N M : Network) (b : N.Binary) :
+    Subnetwork N M ↔ ∃ T, N.Display T ∧ IsoOnLeaves T M := by
+  sorry
+
+theorem row_bound (N : Network) (S : List Pair) (m : MinimalReduction N S) :
+    S.length ≤ N.arcs.card := by
+  sorry
+
+theorem exact_search (N : Network) (h : N.Binary) (q : Family) (surv tc : Bool) (k : ℕ) :
+    feasible N surv tc k (N.queries q) ↔
+    ∃ F, N.Covers q F surv tc ∧ F.card ≤ k := by
+  sorry
+
+theorem pivot_rule (N : Network) (surv tc : Bool) (k : ℕ)
+    (T : Finset Network) (M : Network) (hm : M ∈ T) :
+    feasible N surv tc (k+1) T ↔
+    ∃ S ∈ N.candidates tc, Reduced N M S surv ∧ feasible N surv tc k (residual N S T surv) := by
+  sorry
+
+theorem unrestricted_finite (N : Network) (h : N.Binary) (q : Family) (surv tc : Bool) :
+    (∃ F, N.Covers q F surv tc) ↔
+      ∀ M ∈ N.queries q, ∃ S ∈ N.candidates tc, Reduced N M S surv := by
+  sorry
+
+theorem exact_minimum (N : Network) (h : N.Binary) (surv tc : Bool) (k : ℕ) :
+    Optimal N surv tc k ↔
+    feasible N surv tc k (N.queries .all) ∧
+      ∀ j < k, ¬ feasible N surv tc j (N.queries .all) := by
+  sorry
+
+theorem decision_spec (N : Network) (h : N.Binary) (q : Family) (s tc : Bool) (k : ℕ) :
+    N.test q s tc k = true ↔ ∃ F, N.Covers q F s tc ∧ F.card ≤ k := by
+  sorry
+
+theorem search_limit (N : Network) (h : N.Binary) (q : Family) (s tc : Bool) :
+    N.test q s tc (N.eligible tc).card = true ↔ ∃ F, N.Covers q F s tc := by
+  sorry
+
+theorem isolate (B H : Network) (x : ℕ) (b : B.Binary) (k : H.Binary)
+    (l : B.Link x H) (S : List Pair) (m : MinimalReduction (B.fill x H) S) :
+    ∃ I O, MinimalReduction H I ∧ MinimalReduction B O ∧
+      (TreeChildSequence S → TreeChildSequence I ∧ TreeChildSequence O) ∧ Matches B H x S I O := by
+  sorry
+
+theorem combine (B H : Network) (x : ℕ) (b : B.Binary) (k : H.Binary) (l : B.Link x H)
+    (I O : List Pair) (i : MinimalReduction H I) (o : MinimalReduction B O) :
+    ∃ S, MinimalReduction (B.fill x H) S ∧
+      (TreeChildSequence I → TreeChildSequence O → TreeChildSequence S) ∧ Matches B H x S I O := by
+  sorry
 
 theorem level_one_targets_tree_child (N M : Network) (hN : LevelOne N) (hM : Subnetwork N M) :
     LevelOne M ∧ M.TreeChild ∧ ∃ S : List Pair, MinimalReduction M S ∧ TreeChildSequence S := by
+  sorry
+
+theorem level_one_families (N : Network) (h : LevelOne N) (q : Family)
+    (F : Finset (List Pair)) (s tc : Bool) : N.Covers q F s tc ↔ Cover N F s tc := by
   sorry
 
 theorem nonterminal_obstruction (N : Network) (hN : LevelOne N) (hwide : ¬ShortArms N) :
@@ -279,12 +533,50 @@ theorem equal_finite_subnetwork_optima (N : Network) (hN : LevelOne N)
     ∃ k : ℕ, Optimal N false false k ∧ Optimal N false true k := by
   sorry
 
+theorem tcs_survival_obstruction (N : Network) (b : N.Binary) (t : N.reticulations ≠ ∅) :
+    ∃ y ∈ N.leaves, ∀ S, MinimalReduction N S → TreeChildSequence S →
+      ¬Reduced N ⟨y,∅⟩ S true := by
+  sorry
+
+theorem tcs_survival (N : Network) (b : N.Binary) (q : Family) :
+    (∃ F, N.Covers q F true true) ↔ N.Tree := by
+  sorry
+
+theorem tcs_survival_value (N : Network) (b : N.Binary) (k : ℕ) :
+    Optimal N true true k ↔ N.Tree ∧ Optimal N true false k := by
+  sorry
+
+theorem short_shape_values (P : Shape) (hids : P.vertices.Nodup) (hP : P.Short) :
+    Optimal P.graph true false P.survivalCost ∧ Optimal P.graph false false P.ordinaryCost := by
+  sorry
+
 theorem survival_fork_triangle (P : Shape) (hids : P.vertices.Nodup)
     (hP : P.OnlyTriangles) : Optimal P.graph true false P.weight := by
   sorry
 
 theorem exact_subnetwork_cover_value (P : Shape) (hids : P.vertices.Nodup)
     (hP : P.ValueDomain) : Optimal P.graph false false P.subnetworkValue := by
+  sorry
+
+theorem level_one_values (N : Network) (h : LevelOne N) (s : ShortArms N) :
+    ∃ P : Shape, P.vertices.Nodup ∧ P.Short ∧ P.graph = N ∧
+      Optimal N true false P.survivalCost ∧ Optimal N false false P.ordinaryCost := by
+  sorry
+
+theorem stuck_display (N : Network) (h : N.Binary) (hi : ¬LevelOne N) :
+    ∃ M : Network, Subnetwork N M ∧ M.arcs ≠ ∅ ∧ (∀ p, M.pick p = M) ∧
+      (∀ S, (M.reduce S).arcs ≠ ∅) ∧ ¬M.TreeChild := by
+  sorry
+
+theorem hereditary_iff (N : Network) (h : N.Binary) :
+    ((∀ M, Subnetwork N M → ∃ S, MinimalReduction M S) ↔ LevelOne N) ∧
+    ((∀ M, Subnetwork N M → M.TreeChild) ↔ LevelOne N) := by
+  sorry
+
+theorem full_classification (N : Network) (h : N.Binary) :
+    (FiniteCover N false ↔ LevelOne N ∧ ShortArms N) ∧
+    ((∃ F, Cover N F true false) ↔ LevelOne N ∧ ShortArms N) ∧
+    (FiniteCover N true ↔ N.reticulations = ∅ ∨ RootTriangleOnly N) := by
   sorry
 
 end ReticulateTargetsChallenge

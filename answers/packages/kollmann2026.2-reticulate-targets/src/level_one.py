@@ -36,6 +36,7 @@ def bridges(net):
 
 def decompose(net):
     """A leaf, a binary fork, or a gall with source-to-hybrid side lists."""
+    net.check_binary()
     cut = bridges(net)
     cycle_graph = {v: set() for v in net.children}
     for a,b in net.arcs:

@@ -42,18 +42,41 @@ class Network:
                 stack.extend(self.children[v])
         return seen
 
-    def check_tree_child(self):
+    def check_binary(self):
+        """Validate a rooted simple binary DAG with string vertex identifiers."""
+        if not all(isinstance(v, str) for v in self.children):
+            raise ValueError("use strings for vertex names")
+        indegree = {}
         for v, children in self.children.items():
-            parents = self.parents[v]
+            indegree[v] = len(self.parents[v])
             expected = {(0, 0), (0, 2)} if v == self.root else {(1, 0), (1, 2), (2, 1)}
-            assert (len(parents), len(children)) in expected
-            assert not children or any(len(self.parents[w]) == 1 for w in children)
-            assert v not in self.descendants(v)
-        assert self.descendants(self.root) == set(self.children) - {self.root}
+            if (indegree[v], len(children)) not in expected:
+                raise ValueError(f"invalid binary degrees at {v!r}")
+        pending, seen = [self.root], 0
+        while pending:
+            u = pending.pop()
+            seen += 1
+            for v in self.children[u]:
+                indegree[v] -= 1
+                if indegree[v] == 0:
+                    pending.append(v)
+        if seen != len(indegree):
+            raise ValueError("expected an acyclic graph reachable from the root")
+
+    @cached_property
+    def tree_child(self):
+        return all(not children or any(len(self.parents[w]) == 1 for w in children)
+                   for children in self.children.values())
+
+    def check_tree_child(self):
+        self.check_binary()
+        if not self.tree_child:
+            raise ValueError("an internal vertex has only reticulate children")
 
     def normal(self):
-        return all(p not in self.descendants(q) and q not in self.descendants(p)
-                   for p, q in (self.parents[r] for r in self.reticulations))
+        return self.tree_child and all(
+            p not in self.descendants(q) and q not in self.descendants(p)
+            for p, q in (self.parents[r] for r in self.reticulations))
 
     def suppress(self):
         arcs, root = set(self.arcs), self.root
