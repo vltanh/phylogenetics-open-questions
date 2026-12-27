@@ -38312,29 +38312,24 @@
    "text": "Explore various distributions of reticulation edge probabilities, weighing the gain in model accuracy against the increase in running time.",
    "kind": "theoretical",
    "tag": "direction",
-   "state": "partial",
+   "state": "claimed",
    "at": "Section 5 (Conclusions and future research), pp. 2609–2610",
-   "answer": "Tidwell and Nakhleh integrated Beta reticulation probabilities in a gene-tree coalescent likelihood. A draft for Jin et al.’s displayed-tree likelihood shows that fresh independent draws reduce to their means and gives exact width-sensitive integration and support bounds when probabilities are shared across sites.",
+   "answer": "For Jin et al.’s all-tree score, independent fresh reticulation probabilities reduce exactly to their means. Sharing changes the observable law through rectangular moments. A sharp error bound uses the joint parent counts, and a Jukes–Cantor network can be distinguished from a tree with the same one-site law. Every product prior admits an exact grid with at most ⌊d/2⌋+1 nodes for a coordinate used at d sites. Under local column independence this grid is minimal even among signed joint formulas. Bucket elimination bounds the cost by the scope width. For fresh independent draws the expected best-tree score lies between the best-tree and all-tree scores at the means. The result compares predictive accuracy and integration cost at given networks, transition parameters and sharing scopes. Lean verifies the moment, quadrature, rank, total variation, substitution and score identities and the elimination step. The manuscript derives the arithmetic costs and the block discrimination table. It does not infer the scopes or estimate accuracy on biological data. Tidwell and Nakhleh integrate a Beta(2,2) prior in a separate gene-tree coalescent model.",
    "by": [
     {
-     "relation": "partial_answer",
-     "scope": "Treats distributions of reticulation probabilities in the all-tree, average ancestral-state criterion of Eq. (4), allowing independent site draws and shared group draws in a specified scope graph. Gives statistical equivalence and visibility criteria and an exact runtime bound for the integration step. The network and ordinary substitution parameters are fixed. Empirical network-recovery comparisons, inference of sharing scopes and the max-over-trees criterion remain open.",
+     "relation": "resolution",
+     "scope": "The result compares predictive accuracy and integration cost at given networks, transition parameters and sharing scopes. Lean verifies the moment, quadrature, rank, total variation, substitution and score identities and the elimination step. The manuscript derives the arithmetic costs and the block discrimination table. It does not infer the scopes or estimate accuracy on biological data.",
      "publication": "draft",
      "check": "checked",
      "works": [
       {
        "title": "Exact integration of shared reticulation probabilities",
        "url": "https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/jin2006.3-reticulation-moments",
-       "shows": "In a binary all-tree likelihood at fixed network and substitution parameters, fresh independent draws of reticulation probabilities are equivalent to their means. If a probability is shared by $d$ sites, its degree in the joint likelihood is at most $d$. All rectangular moments up to these degrees are observable when the local switching-emission matrices have full column rank. Independent positive full-support laws admit an exact Gaussian grid, and its joint support size is minimal under this emission condition even among dependent finite replacements. Bucket elimination gives exact evaluation with a cost controlled by scope width. For two sites sharing one probability the total variation from the matched-mean independent model is exactly twice the variance times the product of the two switching-emission total variations.",
+       "shows": "For Jin et al.’s all-tree score, independent fresh reticulation probabilities reduce exactly to their means. Sharing changes the observable law through rectangular moments. A sharp error bound uses the joint parent counts, and a Jukes–Cantor network can be distinguished from a tree with the same one-site law. Every product prior admits an exact grid with at most ⌊d/2⌋+1 nodes for a coordinate used at d sites. Under local column independence this grid is minimal even among signed joint formulas. Bucket elimination bounds the cost by the scope width. For fresh independent draws the expected best-tree score lies between the best-tree and all-tree scores at the means.",
        "draft": true
       }
      ],
      "credits": [
-      {
-       "name": "OpenAI Codex",
-       "role": "by",
-       "type": "ai"
-      },
       {
        "name": "The-Anh Vu-Le",
        "role": "directed by",
@@ -38350,15 +38345,32 @@
          "name": "The-Anh Vu-Le",
          "role": "directed by",
          "type": "human"
-        },
-        {
-         "name": "OpenAI Codex",
-         "role": "by",
-         "type": "ai"
         }
        ],
        "stages": {
+        "statement": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-27",
+          "note": "The original targets remain derivable with the same switching definitions. ProductMoments is moment factorization and hasLeftInverse is local linear recovery. The signed lower bound uses joint full support, whereas grid minimality only needs distinct nodes, positive weights and the degree limit. The count bound and the concrete substitution example specify their observation channels. The proof map identifies the costs and numerical comparisons outside Lean.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/PairDefs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Channel.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Challenge.lean"],
+          "independent": false,
+          "earlier": false
+         }
+        ],
         "kernel": [
+         {
+          "outcome": "passed",
+          "by": "Lean CI",
+          "type": "machine",
+          "date": "2026-12-27",
+          "note": "A fresh build of the extracted archive with the pinned Lean toolchain and dependency revisions passed. The library and Solution pass collectAxioms with only propext, Classical.choice and Quot.sound permitted. Comparator accepted the local exports with Lean, NanoDa and verified con-ron. Only the separate Challenge contains placeholders. Archive SHA-256 9ae6d0ecfa62b5db4093d54692c5d9a8346abf759cce95dc6b5b36ee4eb100cc.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/lean-toolchain", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/lake-manifest.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/scripts/Audit.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/comparator.json", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/checks/comparator.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/submission/palomar-source.sha256"],
+          "independent": true,
+          "earlier": false
+         },
          {
           "outcome": "failed",
           "by": "Lean CI",
@@ -38367,6 +38379,18 @@
           "note": "The declaration `rectangular_moments_suffice` in palomar/ReticulationMoments/Solution.lean at line 11 uses `sorry` according to Lean. The admission introduces `sorryAx`, which is outside the permitted axioms.",
           "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean#L11", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean#L14", "https://github.com/vltanh/phylogenetics-open-questions/blob/1151851c0ca585aa89b3b8e35663aed92dadd631/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean#L20"],
           "independent": true,
+          "earlier": true
+         }
+        ],
+        "proof": [
+         {
+          "outcome": "passed",
+          "by": "OpenAI Codex",
+          "type": "ai",
+          "date": "2026-12-27",
+          "note": "The Lean route uses local switch expansions, inversion, compressed multiplication in the polynomial inner product, an almost-everywhere root bound in the singular case, and an evaluation rank test. Fiberwise sums give the count variation bound. Direct transition products give the tree comparison via the two-site identity. The best-score bounds invoke the fresh-draw result. Paper references agree with the audited proof dependencies.",
+          "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/FORMALIZATION.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/paper_routes.tsv", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Finite.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Optimal.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Tensor.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Loss.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Best.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Pair.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean"],
+          "independent": false,
           "earlier": false
          }
         ]
@@ -38379,11 +38403,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "Checked the full conditional switch expansion, count multiplicities, two-site variance identity, and fresh maximum inequalities against the displayed-tree criteria. Positive and singular Gram forms cover arbitrary product priors. Grid interpolation and cube positivity give distinct lower-bound arguments, valid even for signed weights. Independent ancestral-state sums reproduce the tree and network comparison. Rational count probabilities and switching expansion test the numerical and cost examples.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://www.cs.rice.edu/~nakhleh/Papers/NetworksML06.pdf#page=3", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/checks/verify.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/checks/discrimination.py", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/checks/integrate.py"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "Each site factor is multiaffine in its switches, giving the stated scope degrees. A left inverse for the emission matrix extracts any selected product of local switch indicators. Across sites this recovers all rectangular moments. The full-support moment matrix is positive definite and each discrete atom contributes rank one, giving the grid-size lower bound.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://doi.org/10.1093/bioinformatics/btl452", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/jin2006.3-reticulation-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ],
       "fit": [
@@ -38391,11 +38425,21 @@
         "outcome": "passed",
         "by": "OpenAI Codex",
         "type": "ai",
+        "date": "2026-12-27",
+        "note": "Section 5 asks how distributions change accuracy and cost. At prescribed parameters this answer gives observable moments, exact or approximate grid criteria, width-dependent arithmetic bounds and a reproducible network-versus-tree discrimination comparison for several laws. It separates the best-tree score and the coalescent prior of Tidwell and Nakhleh. These are theoretical and model-specific predictions, without estimation from field data.",
+        "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://www.cs.rice.edu/~nakhleh/Papers/NetworksML06.pdf#page=3", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/SOURCES.md", "https://github.com/vltanh/phylogenetics-open-questions/blob/655b8499ae1eb01f1552121e35b1ebd8db577f7b/answers/packages/jin2006.3-reticulation-moments/docs/FORMALIZATION.md"],
+        "independent": false,
+        "earlier": false
+       },
+       {
+        "outcome": "passed",
+        "by": "OpenAI Codex",
+        "type": "ai",
         "date": "2026-12-12",
         "note": "The results apply to the all-tree average with specified shared draws and fixed network parameters. Fresh independent draws collapse to means. The max-over-trees objective and empirical recovery are outside scope.",
         "evidence": ["https://github.com/vltanh/phylogenetics-open-questions/pull/1523", "https://doi.org/10.1093/bioinformatics/btl452", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/jin2006.3-reticulation-moments/docs/paper.tex", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/jin2006.3-reticulation-moments/lean/ReticulationMoments/Defs.lean", "https://github.com/vltanh/phylogenetics-open-questions/blob/80016110af9259867e7f4b877ece34b5aaa4b734/answers/packages/jin2006.3-reticulation-moments/lean/palomar/ReticulationMoments/Solution.lean"],
-        "independent": false,
-        "earlier": false
+        "independent": true,
+        "earlier": true
        }
       ]
      }
