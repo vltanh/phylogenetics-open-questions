@@ -157,4 +157,31 @@ theorem jc_path_lift {ι : Type*} [Fintype ι]
   exact path_lift weight length bound hw hs hlen hbound (jc_strict hq0 hq1)
     .JC (jc_in_family .JC q)
 
+theorem jc_marginal {ι : Type*} [Fintype ι] (weight q : ι → ℝ)
+    (hs : Finset.univ.sum weight = 1) (g : Fin 4 → Fin 4 → ℝ) :
+    ∑ i, weight i * jcResponse (q i) g = jcResponse (∑ i, weight i * q i) g := by
+  unfold jcResponse
+  conv_lhs => simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  let k : ℝ := if x = y then 3 else -1
+  have hf (i : ι) : weight i * ((1 + k * q i) / 16 * g x y) =
+      weight i * (g x y / 16) + (weight i * q i) * (k * g x y / 16) := by ring
+  simp only [← show k = (if x = y then 3 else -1 : ℝ) from rfl, hf,
+    Finset.sum_add_distrib, ← Finset.sum_mul, hs]
+  ring
+
+theorem jc_glue {ι : Type*} [Fintype ι]
+    (weight : ι → ℝ) (length : ι → ℕ) (bound : ℕ)
+    (hw : ∀ i, 0 < weight i) (hs : Finset.univ.sum weight = 1)
+    (hlen : ∀ i, 1 ≤ length i) (hbound : ∀ i, length i ≤ bound)
+    {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (g : Fin 4 → Fin 4 → ℝ) :
+    ∑ i, weight i * jcResponse ((pathAmplifier (jc q) weight length bound).x *
+      pathTime (jc q) bound ^ length i) g = jcResponse q g := by
+  rw [jc_marginal weight _ hs]
+  have h := (jc_path_lift weight length bound hw hs hlen hbound hq0 hq1).2.2.2.2.2
+  exact congrArg (fun r => jcResponse r g) (congrArg Channel.x h)
+
 end RootBlobImage

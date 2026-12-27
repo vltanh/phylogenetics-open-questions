@@ -1,0 +1,11 @@
+import NegativeComplexity.Solution
+
+#print axioms NegativeComplexity.binary_normalizations
+#print axioms NegativeComplexity.log_interval
+#print axioms NegativeComplexity.color_invariant_complexity
+#print axioms NegativeComplexity.binary_entropy_contraction
+#print axioms NegativeComplexity.information_one_step
+#print axioms NegativeComplexity.strict_nonreconstruction
+#print axioms NegativeComplexity.explicit_negative
+#print axioms NegativeComplexity.witness_strictly_subcritical
+#print axioms NegativeComplexity.binary_counterexample

@@ -12,9 +12,7 @@ the selected incoming arcs of the network.  The theorem
 every source, and `literal_exit_expectation` gives the corresponding identity
 for every real-valued downstream function of the source.
 
-This closes the finite combinatorial bridge; it does not introduce any
-continuous-time coalescent or measure-theoretic assumption.  Source-reviewed
-proof draft, not compiled or kernel-verified.
+All probability weights in this file come from the uniform finite average.
 -/
 
 namespace RareRoute.BitLaw
@@ -23,9 +21,6 @@ open Finset RareRoute.Graph
 noncomputable section
 
 /-- Uniform averaging over all assignments of `n` independent fair bits. -/
-def bitAverage (n : ℕ) (f : (Fin n → Bool) → ℝ) : ℝ :=
-  (∑ bits : Fin n → Bool, f bits) / (2:ℝ)^n
-
 theorem bit_vector_count (n : ℕ) : Fintype.card (Fin n → Bool) = 2^n := by
   simp [Fintype.card_fun]
 
@@ -67,15 +62,16 @@ theorem prefixExit_snoc {k : ℕ} (bits : Fin (k+1) → Bool) (b : Bool)
   induction n with
   | zero =>
     intro hn
-    have hb : Fin.snoc bits b (0 : Fin (k+2)) = bits 0 := by
+    have hb : Fin.snoc (α := fun _ : Fin (k+2) => Bool) bits b (0 : Fin (k+2)) = bits 0 := by
       simpa using (Fin.snoc_castSucc b bits (0 : Fin (k+1)))
     simp only [prefixExit_zero, hb]
   | succ n ih =>
     intro hn
     rw [prefixExit_succ, prefixExit_succ]
-    have hb : Fin.snoc bits b (⟨n+1, by omega⟩ : Fin (k+2)) =
-        bits (⟨n+1, by omega⟩ : Fin (k+1)) := by
-      exact Fin.snoc_castSucc b bits ⟨n+1, by omega⟩
+    let i : Fin (k+1) := ⟨n+1, by omega⟩
+    have hb : Fin.snoc (α := fun _ : Fin (k+2) => Bool) bits b
+        (⟨n+1, by omega⟩ : Fin (k+2)) = bits i :=
+      Fin.snoc_castSucc (α := fun _ : Fin (k+2) => Bool) b bits i
     rw [hb, ih (by omega)]
 
 /-- At the new hybrid, true continues along the old literal graph and false
@@ -96,7 +92,8 @@ theorem literal_exit_expectation (k : ℕ) (f : ℕ → ℝ) :
   | zero =>
     rw [bitAverage_snoc]
     simp only [Fin.snoc_zero, prefixExit_zero, ↓reduceIte, bitAverage_const]
-    norm_num [sourceMass, sourceWeight, Fin.sum_univ_two] <;> ring
+    rw [Fin.sum_univ_two]
+    norm_num [sourceMass, sourceWeight] <;> ring
   | succ k ih =>
     have hs : (∑ i : Fin (k+3), sourceMass (k+2) i * f i.val) =
         ((∑ i : Fin (k+2), sourceMass (k+1) i * f i.val) + f (k+2)) / 2 := by
@@ -107,7 +104,7 @@ theorem literal_exit_expectation (k : ℕ) (f : ℕ → ℝ) :
       rw [← Finset.sum_div]
       ring
     rw [bitAverage_snoc]
-    simp only [terminalExit_snoc, ↓reduceIte]
+    simp only [terminalExit_snoc, Bool.false_eq_true, ↓reduceIte]
     rw [ih, bitAverage_const]
     exact hs.symm
 

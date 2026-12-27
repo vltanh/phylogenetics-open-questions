@@ -1,12 +1,11 @@
 import Mathlib
 
-/- Generated independent source replay. Lean has not been compiled. -/
+/- Finite spectral calibration and partition flats. -/
 
 noncomputable section
 
 /-!
 Finite matrix algebra for the spectral calibration.
-Source-reviewed draft; deliberately not compiled in this task.
 
 The paper constructs the flag projectors in a finite-dimensional space.
 This module proves their required algebra from the explicit orthonormality
@@ -338,9 +337,10 @@ theorem simultaneous_parent_choice (family : Finset (Finset ℕ))
 def parentGraph (p : ℕ → ℕ) : SimpleGraph ℕ where
   Adj u v := u ≠ v ∧ (p u = v ∨ p v = u)
   symm := by
+    constructor
     intro u v h
     exact ⟨h.1.symm, h.2.symm⟩
-  loopless := by intro u h; exact h.1 rfl
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 inductive DecreasingPath (p : ℕ → ℕ) (C : Finset ℕ) : ℕ → ℕ → Prop
   | refl (v : ℕ) (hv : v ∈ C) : DecreasingPath p C v v

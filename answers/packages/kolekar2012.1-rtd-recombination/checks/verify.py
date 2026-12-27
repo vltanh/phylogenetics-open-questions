@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rtd_mosaic import Moments, ZERO, long_run_sequence, run_formula, scan
+from rtd_mosaic import Moments, ZERO, long_run_sequence, run_formula, scan, profile
 
 
 def regex_gaps(s, w):
@@ -31,7 +31,7 @@ def main():
     # Formula verified independently by Python's regex matching convention.
     for K in range(1, 5):
         for L in (K, K+1):
-            for r in range(1, 6):
+            for r in range(6):
                 for a in product(range(K, K+3), repeat=r):
                     s = long_run_sequence(L, list(a))
                     for k in range(1, K+1):
@@ -40,6 +40,15 @@ def main():
                             assert Counter(regex_gaps(s,w)) == run_formula(L,list(a),w), (K,L,a,w)
                             counts["literal_formula_pairs"] += 1
                     counts["run_genomes"] += 1
+    assert profile("ACGT", 1) == profile("A", 1) == {}
+    assert profile("AA", 1) == {"A": (0,)}
+    for seq in ("", "C", "CCCCCCCC", "ACGTGTGT", "CACAAAAAC", "TCGGGGGC"):
+        for k in range(1, 5):
+            expected = {}
+            for word in map("".join, product("ACGT", repeat=k)):
+                if (gaps := regex_gaps(seq, word)):
+                    expected[word] = tuple(sorted(gaps))
+            assert profile(seq, k) == expected
     # Complete fibre equality, both directions, all pairs in each small class.
     for K in (1,2,3):
         L = K + 1
@@ -89,7 +98,7 @@ def main():
     assert [m.start() for m in re.finditer("AAA",seq)]==[0,3]
     assert [m.start()+1 for m in re.finditer("AAA",seq[1:])]==[1,4]
     result={"status":"passed","counts":dict(sorted(counts.items())),
-            "lean_compilation":"not run","claim":"finite checks support, not replace, the proofs"}
+            "scope":"literal gap multisets, fixed-separator fibres and breakpoint summaries"}
     destination=Path(__file__).with_name("verification.json")
     destination.write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))

@@ -1,14 +1,17 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 
--- BEGIN SHARED DEFINITIONS
 namespace SackinOrbits
 
 inductive Tree where
   | leaf
   | fork (left right : Tree)
   deriving DecidableEq
+
+def Tree.perfect : ℕ → Tree
+  | 0 => .leaf
+  | h+1 => .fork (.perfect h) (.perfect h)
 
 def Tree.leaves : Tree → ℕ
   | .leaf => 1
@@ -27,11 +30,27 @@ inductive Iso : Tree → Tree → Prop where
   | direct {a b c d} : Iso a c → Iso b d → Iso (.fork a b) (.fork c d)
   | swap {a b c d} : Iso a d → Iso b c → Iso (.fork a b) (.fork c d)
 
+/-- All leaves have depth h or h+1. At h=0 the tree is a leaf or cherry. -/
+def AtLevels : ℕ → Tree → Prop
+  | 0, t => t = .leaf ∨ t = .fork .leaf .leaf
+  | _ + 1, .leaf => False
+  | h + 1, .fork a b => AtLevels h a ∧ AtLevels h b
+
 def minCodes (n : ℕ) : Set ℕ :=
   {c | ∃ t : Tree, t.code = c ∧ t.leaves = n ∧
           ∀ u : Tree, u.leaves = n → t.sackin ≤ u.sackin}
 
 abbrev Word (h : ℕ) := Fin h → Bool
+
+def consWord {h : ℕ} (b : Bool) : Word h ↪ Word (h+1) :=
+  ⟨@Fin.cons h (fun _ => Bool) b, @Fin.cons_right_injective h (fun _ => Bool) b⟩
+
+def childMarks {h : ℕ} (b : Bool) (marks : Finset (Word (h+1))) : Finset (Word h) :=
+  Finset.univ.filter (fun w => consWord b w ∈ marks)
+
+def markedTree : (h : ℕ) → Finset (Word h) → Tree
+  | 0, marks => if marks.card = 0 then .leaf else .fork .leaf .leaf
+  | h+1, marks => .fork (markedTree h (childMarks false marks)) (markedTree h (childMarks true marks))
 
 def prefixLength {h : ℕ} (x y : Word h) : ℕ := by
   classical
@@ -41,8 +60,10 @@ def markOrbit {h : ℕ} (s : Finset (Word h)) : Set (Finset (Word h)) :=
   {t | ∃ f : Equiv.Perm (Word h),
          (∀ x y, prefixLength (f x) (f y) = prefixLength x y) ∧ s.map f.toEmbedding = t}
 
-def orbitCount (h j : ℕ) : ℕ :=
-  ({o : Set (Finset (Word h)) | ∃ s : Finset (Word h), s.card = j ∧ markOrbit s = o} : Set _).ncard
+def markOrbits (h j : ℕ) : Set (Set (Finset (Word h))) :=
+  {o | ∃ s : Finset (Word h), s.card = j ∧ markOrbit s = o}
+
+def orbitCount (h j : ℕ) : ℕ := (markOrbits h j).ncard
 
 abbrev Depths (j r : ℕ) := Fin j → Fin j → Fin (r + 1)
 
@@ -73,4 +94,3 @@ def rowSum (h : ℕ) : ℕ :=
   ∑ j ∈ Finset.range (2^h), (minCodes (2^h+j+1)).ncard
 
 end SackinOrbits
--- END SHARED DEFINITIONS

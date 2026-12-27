@@ -26,14 +26,18 @@ theorem depth_ultrametric (t : BTree α) (p q r : t.Leaf) :
   | leaf a => simp [depth]
   | fork l r il ir =>
     cases p <;> cases q <;> cases r <;> simp only [depth]
-    · have h := il _ _ _; omega
+    · rename_i p q r
+      have h := il p q r
+      omega
     · omega
     · omega
     · omega
     · omega
     · omega
     · omega
-    · have h := ir _ _ _; omega
+    · rename_i p q r
+      have h := ir p q r
+      omega
 
 theorem mult_eq_card [DecidableEq α] (t : BTree α) (a : α) :
     t.mult a = Fintype.card {p : t.Leaf // t.label p = a} := by
@@ -41,8 +45,17 @@ theorem mult_eq_card [DecidableEq α] (t : BTree α) (a : α) :
   induction t with
   | leaf b =>
     by_cases h : b = a
-    · subst b; simp [mult, Leaf, label, Fintype.card_subtype]
-    · simp [mult, Leaf, label, Fintype.card_subtype, h]
+    · subst b
+      let e : {p : (leaf a).Leaf // (leaf a).label p = a} ≃ PUnit :=
+        { toFun := fun p => p.val
+          invFun := fun p => ⟨p, rfl⟩
+          left_inv := fun p => Subtype.ext rfl
+          right_inv := fun _ => rfl }
+      rw [mult, if_pos rfl]
+      simpa only [Fintype.card_punit] using (Fintype.card_congr e).symm
+    · letI : IsEmpty {p : (leaf b).Leaf // (leaf b).label p = a} :=
+        ⟨fun p => h p.property⟩
+      rw [mult, if_neg h, Fintype.card_of_isEmpty]
   | fork l r il ir =>
     let e : {p : (fork l r).Leaf // (fork l r).label p = a} ≃
         ({p : l.Leaf // l.label p = a} ⊕ {p : r.Leaf // r.label p = a}) :=

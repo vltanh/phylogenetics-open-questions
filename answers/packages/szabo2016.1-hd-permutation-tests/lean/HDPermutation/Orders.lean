@@ -4,10 +4,13 @@ public import HDPermutation.Dynamic
 
 @[expose] public section
 
+noncomputable section
+
+open scoped Classical
+
 namespace HDPermutation
 
 open scoped BigOperators
-noncomputable section
 
 /- BEGIN CHALLENGE DEFINITIONS -/
 
@@ -188,9 +191,9 @@ theorem scheduleMultiplicity_succ {S : Type*} [DecidableEq S]
       else scheduleMultiplicity schedule n s := by
   by_cases hs : s = schedule n
   · subst s
-    simp [scheduleMultiplicity, Finset.range_succ, Finset.filter_insert]
+    simp [scheduleMultiplicity, Finset.range_add_one, Finset.filter_insert]
   · have hs' : schedule n ≠ s := Ne.symm hs
-    simp [scheduleMultiplicity, Finset.range_succ, Finset.filter_insert, hs, hs']
+    simp [scheduleMultiplicity, Finset.range_add_one, Finset.filter_insert, hs, hs']
 
 theorem decrement_scheduleMultiplicity {S : Type*} [DecidableEq S]
     (schedule : ℕ → S) (n : ℕ) :

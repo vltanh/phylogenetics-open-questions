@@ -1,32 +1,35 @@
-# Recognizing flat split systems
+# Recognizing flat split systems in polynomial time
 
-**Partial** for `bordewich2020.14`. Moulton's general recognition question remains open. We give exact algorithms in two parameters, a reduction relating two published open problems, and a linear-time characterization of an infinite class of nonmaximum split systems. [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Dagstuhl report, §3.6, p. 140](https://doi.org/10.4230/DagRep.9.10.134)
+[Moulton’s recognition problem](../../../questions/bordewich2020.14.json) is in P. The [manuscript](docs/paper.pdf) gives the construction and complexity analysis. See the [source](docs/paper.tex) and the [graph theorem](https://doi.org/10.1137/19M1263789).
 
-| Available information | What it gives |
-| --- | --- |
-| An order of the n taxa | Determine feasible orientations of all m splits by pair scans and graph parity in O(nm² + m + n) time. There are exactly two choices per connected component if feasible. Enumerating orders gives an exact general test. |
-| At most h four-sets admit multiple unobserved Radon partitions | Select each local circuit and check signed-circuit elimination. The exact running time is 7ʰ times a polynomial in the input size. |
-| A deficit d from the maximum count of n(n−1)/2 distinct splits | Grow candidate full systems by adjoining neighboring topes. This takes n to a power O(d + 1) on n ≥ 4 taxa. |
-| Two taxa separated by every split | Flatness on this class is polynomially equivalent to unsigned ABA-free hypergraph recognition by adding or deleting the two taxa. The complexity of unsigned ABA-free recognition is itself a published open question. |
-| One distinguished side consists of a plus two graph vertices, with an opposite sentinel b | Flatness holds exactly when the graph has an interval line graph. The published linear-time separation-dimension test applies. Every cycle of length ≥ 4 yields a nonflat system for which every proper split subfamily is flat. |
+## Recognition
 
-The manuscript credits the published pseudoline, tope and full-system characterizations, ABA-free transposition and prefix flipping, and the graph separation theorem. The 2025 NP-hardness theorem for longer alternating patterns and the NP-hardness theorem for partial chirotopes address different input constraints. [Balvočiūtė, Bryant and Spillner](https://doi.org/10.1137/15M1040852) · [Keszegh and Pálvölgyi](https://arxiv.org/abs/1410.0258) · [Damásdi et al., Problem 17](https://doi.org/10.46298/dmtcs.14610) · [Basavaraju et al., Theorem 3](https://arxiv.org/abs/1404.4486) · [Baier](https://arxiv.org/abs/math/0504430)
+For each candidate taxon, called the anchor, take the side of every split that excludes it. In the resulting incidence matrix, seek independent row and column orders that avoid the submatrix `[[0,1],[1,0]]`. Such orders exist for some anchor exactly when the split system is flat.
 
-## Run the recognizer
+The algorithm connects ordered row pairs to ordered column pairs whenever they form an identity submatrix in the indicated orders. An anchor fails if a pair and its reversal belong to the same connected component. This is the invertible-pair test of Hell, Huang, Lin and McConnell. It costs O(1 + m² + n² + m²n²) basic operations per anchor on an explicit matrix with m rows and n columns. Testing an unsigned hypergraph for an ABA-free order requires a single matrix test, answering [Problem 17 of Damásdi et al.](https://doi.org/10.46298/dmtcs.14610).
 
-Each split is given by either of its two nonempty sides. Taxa are labelled from 0 through n−1. The order method returns a taxon permutation and a flip bit for each input side. The circuit method returns the positive and negative bit masks of each selected circuit up to sign. The deficit method returns the encoded splits of a full completion. All three are exact searches.
+## Reproduce
+
+Each split is represented by either nonempty proper side on labels from 0 through n minus one. The default method prints the decision and a successful anchor when one exists. The example omits the singleton split at label 3.
 
 ```sh
-echo '{"n":4,"splits":[[0],[1],[0,1],[0,2]]}' | python3 -B checks/recognize.py --method order
-echo '{"n":4,"splits":[[0],[1],[0,1],[0,2]]}' | python3 -B checks/recognize.py --method circuits
-echo '{"n":4,"splits":[[0],[1],[0,1],[0,2]]}' | python3 -B checks/recognize.py --method deficit
+echo '{"n":4,"splits":[[0],[1],[2],[0,1],[0,2],[1,2]]}' | python3 checks/recognize.py
 python3 -B checks/verify.py
+cd lean
+python3 scripts/sync_challenge_defs.py --check
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-The independent checker builds all maximum systems on four and five taxa by adjacent swaps, then tests containment. The order and circuit solvers agreed on all 128 four-taxon systems and 252 five-taxon oracle calls, including all 132 maximum systems. The deficit solver matched all 128 four-taxon calls and 191 five-taxon calls with size at least eight. The graph characterization matched general flatness recognition for all 64 labelled graphs on four vertices. Parity feasibility matched exhaustive side choices on 490 three-split inputs.
+The optional `--method order` returns a taxon permutation and orientation bits by exhaustive search. The options `--method circuits` and `--method deficit` search for signed circuits or a full extension. The [test suite](checks/verify.py) checks every family through five taxa against reduced sequences of adjacent swaps. It compares the unsigned test with direct permutations of every four-by-four Boolean matrix, including duplicate and constant rows.
 
-## Lean and standalone package
+## Proof guide
 
-The [definitions](lean/FlatRecognition/Defs.lean) use the published allowable-sequence model on labelled taxa. The [results](lean/FlatRecognition/Results.lean) specify the order/sign and circuit equivalences, count, opposite-pair reduction, graph characterization, cycle obstructions, and neighboring-tope completion. The [Palomar Challenge](lean/palomar/FlatRecognition/Challenge.lean), [Solution](lean/palomar/FlatRecognition/Solution.lean) and [metadata](lean/palomar/FlatRecognition/formalization.yaml) accompany the source.
+- [Orders](lean/FlatRecognition/Orders.lean) proves the matrix condition and duality. [Anchor](lean/FlatRecognition/Anchor.lean) proves the block rotation that removes the orientation choices.
+- [Swaps](lean/FlatRecognition/Swaps.lean) and [Bridge](lean/FlatRecognition/Bridge.lean) prove the allowable-sequence equivalence and `polynomial_reduction`. [Links](lean/FlatRecognition/Links.lean) relates the ordered-pair graph to the decision.
+- [Parity](lean/FlatRecognition/Parity.lean) identifies all signings with functions from connected components to bits. [Graph](lean/FlatRecognition/Graph.lean) and [Cycle](lean/FlatRecognition/Cycle.lean) handle graph inputs with opposite taxa.
+- [Completion](lean/FlatRecognition/Completion.lean) identifies the local circuit test and proves the induction for neighboring topes. The [definitions](lean/FlatRecognition/Defs.lean) specify the imported mathematical hypotheses `completionLaw`, `circuitLaw` and `wallLaw`.
 
-The four-page PDF built. The registry metadata, v0.4 schema, Lean module source layout and Challenge definition synchronization passed static checks. Of 14 Lean targets, 10 implementation proofs have explicit holes, including the geometric bridge, parity conversion and count, duality, opposite-pair reduction, graph separation and interval equivalence, cycle family, and both matroid characterizations. The four other scripts and all target statements await compilation. The Challenge also has 14 conventional placeholders. The paper gives the complexity analysis. Lean compilation, kernel checking, Comparator and registry submission remain pending.
+Lean proves the reduction from allowable sequences to anchored Slash-free matrices in both directions and verifies the obstruction by a path to a reversed pair. The executable decision criterion uses the sufficient direction of the published invertible-pair theorem as a hypothesis. The optional circuit and deficit criteria use explicit assumptions on full extensions, orthogonality and connectivity. The paper gives the geometric interpretation and running times.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness. The [comparison configuration](lean/palomar/FlatRecognition/comparator.json) lists the targets. The [statement map](lean/palomar/FlatRecognition/formalization.yaml) relates them to the manuscript.

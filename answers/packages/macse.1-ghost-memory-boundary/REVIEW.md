@@ -1,6 +1,6 @@
 # Independent mathematical and source-model review
 
-Review date: 2026-11-29. An independent research agent reviewed the definitions, proof arguments, and connection to MACSE. This is source review, not Lean compilation, kernel validation, or human peer review.
+The ghost rule deletes a projected column if either member is a ghost. Positive directional opening increments are needed to distinguish every pair of memory states. The interleaving optimum takes fixed input profiles.
 
 ## Mathematical findings
 
@@ -27,25 +27,11 @@ The MACSE 2011 article motivates ghosts using a partial codon opposite a ghost c
 - Arbitrary unrestricted histories are used for state minimality. No claim has been established that every state is reachable at one fixed pair of profile-prefix coordinates, or that a fixed-profile algorithm necessarily runs in time exponential in the number of cross-profile pairs.
 - A finite-state product dynamic program is a standard construction. If supplied, its novelty should not be asserted separately from the exact state characterization.
 
-## Formal source review
+## Proof scope
 
-The independent file `lean/GhostMemory/Ordinary.lean` uses the actual `Cell`, `Mode`, `pairEvent`, `step`, `run`, and `initial` definitions from `Defs.lean`. Its principal targets are:
+A continuation first probes the differing pair and orientation, so other pairs cannot compensate for its opening cost. For ordinary histories the last update times constrain reachable comparisons. The recurrence proves a lower bound over merge scripts and constructs an attaining interleaving, including within-profile costs.
 
-- `ordinary_step`
-- `ordinary_initial_run`
-- `ordinary_timeState_reachable`
-- `ordinary_reachable_iff`
-- `ordinary_no_strict_cycle`
-
-The proof uses elementary constructor cases, induction on histories and schedule lengths, and arithmetic. The `Finset.le_sup` API was checked in the pinned Mathlib source. No Lean command, kernel check, runtime axiom inspection, Comparator run, or NanoDa run was performed.
-
-The quotient and private-write proof arguments were reviewed independently from the implementation. A final source audit covered `Main.lean` and `Merge.lean`: constructor binder order follows the declared `Merges` constructors, recursion decreases the sum of the two profile lengths, and the finite cardinality arguments use existing APIs in the pinned Mathlib source. `private_charge` was made explicit about its intermediate selected summand, avoiding reliance on definitional reduction of the private-pair event. The within-profile projection proofs now name their head event and inductive constructor arguments explicitly.
-
-`bestMerge_exact` proves both a lower bound for every legal merge and an attaining traceback for the concrete three-move recurrence; it does not assume an optimization oracle. `bestMerge_canonical` justifies identifying continuation-equivalent states. `within_left_events` and `within_right_events` show that true-gap padding preserves each within-profile projected event stream, so its cost is a constant across literal merges. The cross-profile bound therefore applies after these constants are removed, with zero penalties on within-profile pairs. The full raw model still has one coordinate per unordered pair; the cross-profile corollary is not a claim that all its states occur at a single fixed profile-prefix cell.
-
-The `no_fixed_window` witness was strengthened to require a residue in every displayed column. Its shared suffix has a ghost in the selected pair's first row and residues in the other rows, so it is nonempty yet transparent to that pair. A private left suffix then distinguishes the histories by exactly the positive opening increment. This avoids relying on all-ghost empty columns. The supporting theorem is `run_invisible_repeat`.
-
-No mathematical blocker was found in the stated model after these repairs. Generated submission files still require the coordinating agent's final synchronization and static checks. All Lean findings remain source-level review; compilation and kernel verification have not been performed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Primary references inspected
 

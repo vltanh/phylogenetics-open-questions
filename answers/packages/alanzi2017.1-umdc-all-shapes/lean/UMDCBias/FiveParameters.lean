@@ -46,76 +46,91 @@ theorem lawC_positive {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
   · have he : lawC X Y Z 0 = (1-X)*(1-Y)^3*(1-(Z^6)) + (1-X)*(1-Y)^3*(Z^6) + (7/3:ℝ)*(1-X)*Y*(1-Y)^2*(1-(Z^6)) + (7/3:ℝ)*(1-X)*Y*(1-Y)^2*(Z^6) + (5/3:ℝ)*(1-X)*Y^2*(1-Y)*(1-(Z^6)) + (5/3:ℝ)*(1-X)*Y^2*(1-Y)*(Z^6) + (1/3:ℝ)*(1-X)*Y^3*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y^3*(Z^6) + (1/3:ℝ)*X*(1-Y)^3*(1-(Z^6)) + (1/3:ℝ)*X*(1-Y)^3*(Z^6) + (2/3:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (2/3:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 0
     rw [he]
     positivity
   · have he : lawC X Y Z 1 = (1/3:ℝ)*(1-X)*Y*(1-Y)^2*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y*(1-Y)^2*(Z^6) + (2/3:ℝ)*(1-X)*Y^2*(1-Y)*(1-(Z^6)) + (2/3:ℝ)*(1-X)*Y^2*(1-Y)*(Z^6) + (1/3:ℝ)*(1-X)*Y^3*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y^3*(Z^6) + (1/6:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (1/6:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 1
     rw [he]
     positivity
   · have he : lawC X Y Z 2 = (1/3:ℝ)*(1-X)*Y*(1-Y)^2*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y*(1-Y)^2*(Z^6) + (2/3:ℝ)*(1-X)*Y^2*(1-Y)*(1-(Z^6)) + (2/3:ℝ)*(1-X)*Y^2*(1-Y)*(Z^6) + (1/3:ℝ)*(1-X)*Y^3*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y^3*(Z^6) + (1/6:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (1/6:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/9:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 2
     rw [he]
     positivity
   · have he : lawC X Y Z 3 = (1/3:ℝ)*X*(1-Y)^3*(1-(Z^6)) + (1/3:ℝ)*X*(1-Y)^3*(Z^6) + (2/3:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (2/3:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 3
     rw [he]
     positivity
   · have he : lawC X Y Z 4 = (1/6:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (1/6:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 4
     rw [he]
     positivity
   · have he : lawC X Y Z 5 = (1/6:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (1/6:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/9:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 5
     rw [he]
     positivity
   · have he : lawC X Y Z 6 = (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 6
     rw [he]
     positivity
   · have he : lawC X Y Z 7 = (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 7
     rw [he]
     positivity
   · have he : lawC X Y Z 8 = (1/6:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (1/6:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/9:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 8
     rw [he]
     positivity
   · have he : lawC X Y Z 9 = (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 9
     rw [he]
     positivity
   · have he : lawC X Y Z 10 = (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 10
     rw [he]
     positivity
   · have he : lawC X Y Z 11 = (1/6:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (1/6:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 11
     rw [he]
     positivity
   · have he : lawC X Y Z 12 = (1/3:ℝ)*X*(1-Y)^3*(1-(Z^6)) + (1/3:ℝ)*X*(1-Y)^3*(Z^6) + (2/3:ℝ)*X*Y*(1-Y)^2*(1-(Z^6)) + (2/3:ℝ)*X*Y*(1-Y)^2*(Z^6) + (1/3:ℝ)*X*Y^2*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*Y^2*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 12
     rw [he]
     positivity
   · have he : lawC X Y Z 13 = (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 13
     rw [he]
     positivity
   · have he : lawC X Y Z 14 = (1/18:ℝ)*X*Y^3*(1-(Z^6)) + (1/15:ℝ)*X*Y^3*(Z^6) := by
       norm_num [lawC]
       <;> ring
+    change 0 < lawC X Y Z 14
     rw [he]
     positivity
 
@@ -132,76 +147,91 @@ theorem lawB_positive {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
   · have he : lawB X Y Z 0 = (1-X)*(1-Y)^3*(1-Z) + (1-X)*(1-Y)^3*Z + 3*(1-X)*Y*(1-Y)^2*(1-Z) + (7/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + 3*(1-X)*Y^2*(1-Y)*(1-Z) + (5/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + (1-X)*Y^3*(1-Z) + (1/3:ℝ)*(1-X)*Y^3*Z + (1/3:ℝ)*X*(1-Y)^3*(1-Z) + (1/3:ℝ)*X*(1-Y)^3*Z + X*Y*(1-Y)^2*(1-Z) + (2/3:ℝ)*X*Y*(1-Y)^2*Z + X*Y^2*(1-Y)*(1-Z) + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/3:ℝ)*X*Y^3*(1-Z) + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 0
     rw [he]
     positivity
   · have he : lawB X Y Z 1 = (1/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + (2/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + (1/3:ℝ)*(1-X)*Y^3*Z + (1/6:ℝ)*X*Y*(1-Y)^2*Z + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 1
     rw [he]
     positivity
   · have he : lawB X Y Z 2 = (1/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + (2/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + (1/3:ℝ)*(1-X)*Y^3*Z + (1/6:ℝ)*X*Y*(1-Y)^2*Z + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 2
     rw [he]
     positivity
   · have he : lawB X Y Z 3 = (1/3:ℝ)*X*(1-Y)^3*(1-Z) + (1/3:ℝ)*X*(1-Y)^3*Z + X*Y*(1-Y)^2*(1-Z) + (2/3:ℝ)*X*Y*(1-Y)^2*Z + X*Y^2*(1-Y)*(1-Z) + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/3:ℝ)*X*Y^3*(1-Z) + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 3
     rw [he]
     positivity
   · have he : lawB X Y Z 4 = (1/6:ℝ)*X*Y*(1-Y)^2*Z + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 4
     rw [he]
     positivity
   · have he : lawB X Y Z 5 = (1/6:ℝ)*X*Y*(1-Y)^2*Z + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 5
     rw [he]
     positivity
   · have he : lawB X Y Z 6 = (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 6
     rw [he]
     positivity
   · have he : lawB X Y Z 7 = (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 7
     rw [he]
     positivity
   · have he : lawB X Y Z 8 = (1/6:ℝ)*X*Y*(1-Y)^2*Z + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 8
     rw [he]
     positivity
   · have he : lawB X Y Z 9 = (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 9
     rw [he]
     positivity
   · have he : lawB X Y Z 10 = (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 10
     rw [he]
     positivity
   · have he : lawB X Y Z 11 = (1/6:ℝ)*X*Y*(1-Y)^2*Z + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 11
     rw [he]
     positivity
   · have he : lawB X Y Z 12 = (1/3:ℝ)*X*(1-Y)^3*(1-Z) + (1/3:ℝ)*X*(1-Y)^3*Z + X*Y*(1-Y)^2*(1-Z) + (2/3:ℝ)*X*Y*(1-Y)^2*Z + X*Y^2*(1-Y)*(1-Z) + (1/3:ℝ)*X*Y^2*(1-Y)*Z + (1/3:ℝ)*X*Y^3*(1-Z) + (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 12
     rw [he]
     positivity
   · have he : lawB X Y Z 13 = (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 13
     rw [he]
     positivity
   · have he : lawB X Y Z 14 = (1/15:ℝ)*X*Y^3*Z := by
       norm_num [lawB]
       <;> ring
+    change 0 < lawB X Y Z 14
     rw [he]
     positivity
 
@@ -218,76 +248,91 @@ theorem lawP_positive {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
   · have he : lawP X Y Z 0 = (1-X)*(1-Y)*(1-(Z^6)) + (1-X)*(1-Y)*(Z^6) + (1/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y*(Z^6) + (1/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*(1-Y)*(Z^6) + (1/9:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 0
     rw [he]
     positivity
   · have he : lawP X Y Z 1 = (1/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 1
     rw [he]
     positivity
   · have he : lawP X Y Z 2 = (1/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (1/3:ℝ)*(1-X)*Y*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 2
     rw [he]
     positivity
   · have he : lawP X Y Z 3 = (1/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 3
     rw [he]
     positivity
   · have he : lawP X Y Z 4 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 4
     rw [he]
     positivity
   · have he : lawP X Y Z 5 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 5
     rw [he]
     positivity
   · have he : lawP X Y Z 6 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 6
     rw [he]
     positivity
   · have he : lawP X Y Z 7 = (1/9:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 7
     rw [he]
     positivity
   · have he : lawP X Y Z 8 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 8
     rw [he]
     positivity
   · have he : lawP X Y Z 9 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 9
     rw [he]
     positivity
   · have he : lawP X Y Z 10 = (1/9:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 10
     rw [he]
     positivity
   · have he : lawP X Y Z 11 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 11
     rw [he]
     positivity
   · have he : lawP X Y Z 12 = (1/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (1/3:ℝ)*X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 12
     rw [he]
     positivity
   · have he : lawP X Y Z 13 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 13
     rw [he]
     positivity
   · have he : lawP X Y Z 14 = (1/18:ℝ)*X*Y*(1-(Z^6)) + (1/15:ℝ)*X*Y*(Z^6) := by
       norm_num [lawP]
       <;> ring
+    change 0 < lawP X Y Z 14
     rw [he]
     positivity
 
@@ -318,7 +363,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · exact (hi2 rfl).elim
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 3) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
@@ -333,7 +378,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 4) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)^3 + (16/3:ℝ)*(1-X)*Y*(1-Y)^2 + (14/3:ℝ)*(1-X)*Y^2*(1-Y) + (4/3:ℝ)*(1-X)*Y^3 + X*(1-Y)^3 + (11/6:ℝ)*X*Y*(1-Y)^2 + (2/3:ℝ)*X*Y^2*(1-Y) := by
@@ -347,7 +392,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 5) -
           fiveExpected (lawC X Y Z) (fivePseudo 2) =
           (1-X)*(1-Y) + (4/3:ℝ)*(1-X)*Y := by
@@ -361,7 +406,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_right (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 6) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -375,7 +420,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 7) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (4/3:ℝ)*(1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -389,7 +434,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 8) -
           fiveExpected (lawC X Y Z) (fivePseudo 2) =
           (1-X)*(1-Y) + (4/3:ℝ)*(1-X)*Y := by
@@ -403,7 +448,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_right (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 9) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -417,7 +462,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 10) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (4/3:ℝ)*(1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -431,7 +476,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 11) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)^3 + (16/3:ℝ)*(1-X)*Y*(1-Y)^2 + (14/3:ℝ)*(1-X)*Y^2*(1-Y) + (4/3:ℝ)*(1-X)*Y^3 + X*(1-Y)^3 + (11/6:ℝ)*X*Y*(1-Y)^2 + (2/3:ℝ)*X*Y^2*(1-Y) := by
@@ -445,7 +490,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 12) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           (1-X) := by
@@ -459,7 +504,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 13) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -473,7 +518,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
   · have he : fiveExpected (lawC X Y Z) (fivePseudo 14) -
           fiveExpected (lawC X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -487,7 +532,7 @@ theorem five_C_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
       positivity
     have hm := min_le_left (fiveExpected (lawC X Y Z) (fivePseudo 0))
       (fiveExpected (lawC X Y Z) (fivePseudo 2))
-    linarith
+    exact lt_of_le_of_lt hm (sub_pos.mp hp)
 
 /-- Every omitted pseudocaterpillar is strictly worse than a retained one. -/
 theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
@@ -513,7 +558,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 2) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           (1-X)*(1-Y)^3*(1-Z) + (1-X)*(1-Y)^3*Z + 3*(1-X)*Y*(1-Y)^2*(1-Z) + 2*(1-X)*Y*(1-Y)^2*Z + 3*(1-X)*Y^2*(1-Y)*(1-Z) + (1-X)*Y^2*(1-Y)*Z + (1-X)*Y^3*(1-Z) + X*(1-Y)^3*(1-Z) + X*(1-Y)^3*Z + 3*X*Y*(1-Y)^2*(1-Z) + (11/6:ℝ)*X*Y*(1-Y)^2*Z + 3*X*Y^2*(1-Y)*(1-Z) + (2/3:ℝ)*X*Y^2*(1-Y)*Z + X*Y^3*(1-Z) := by
@@ -525,7 +570,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 3) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           (1-X) := by
@@ -537,7 +582,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 4) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)^3*(1-Z) + 2*(1-X)*(1-Y)^3*Z + 6*(1-X)*Y*(1-Y)^2*(1-Z) + (16/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + 6*(1-X)*Y^2*(1-Y)*(1-Z) + (14/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + 2*(1-X)*Y^3*(1-Z) + (4/3:ℝ)*(1-X)*Y^3*Z + X*(1-Y)^3*(1-Z) + X*(1-Y)^3*Z + 3*X*Y*(1-Y)^2*(1-Z) + (11/6:ℝ)*X*Y*(1-Y)^2*Z + 3*X*Y^2*(1-Y)*(1-Z) + (2/3:ℝ)*X*Y^2*(1-Y)*Z + X*Y^3*(1-Z) := by
@@ -549,7 +594,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 5) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)^3*(1-Z) + 2*(1-X)*(1-Y)^3*Z + 6*(1-X)*Y*(1-Y)^2*(1-Z) + (16/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + 6*(1-X)*Y^2*(1-Y)*(1-Z) + (14/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + 2*(1-X)*Y^3*(1-Z) + (4/3:ℝ)*(1-X)*Y^3*Z + X*(1-Y)^3*(1-Z) + X*(1-Y)^3*Z + 3*X*Y*(1-Y)^2*(1-Z) + (11/6:ℝ)*X*Y*(1-Y)^2*Z + 3*X*Y^2*(1-Y)*(1-Z) + (2/3:ℝ)*X*Y^2*(1-Y)*Z + X*Y^3*(1-Z) := by
@@ -561,7 +606,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 6) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-Z) + 2*(1-X)*(1-Y)*Z + 2*(1-X)*Y*(1-Z) + (1-X)*Y*Z + (4/3:ℝ)*X*(1-Y)*(1-Z) + (4/3:ℝ)*X*(1-Y)*Z + (4/3:ℝ)*X*Y*(1-Z) := by
@@ -573,7 +618,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 7) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-Z) + 2*(1-X)*(1-Y)*Z + 2*(1-X)*Y*(1-Z) + (4/3:ℝ)*(1-X)*Y*Z + (4/3:ℝ)*X*(1-Y)*(1-Z) + (4/3:ℝ)*X*(1-Y)*Z + (4/3:ℝ)*X*Y*(1-Z) := by
@@ -585,7 +630,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 8) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)^3*(1-Z) + 2*(1-X)*(1-Y)^3*Z + 6*(1-X)*Y*(1-Y)^2*(1-Z) + (16/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + 6*(1-X)*Y^2*(1-Y)*(1-Z) + (14/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + 2*(1-X)*Y^3*(1-Z) + (4/3:ℝ)*(1-X)*Y^3*Z + X*(1-Y)^3*(1-Z) + X*(1-Y)^3*Z + 3*X*Y*(1-Y)^2*(1-Z) + (11/6:ℝ)*X*Y*(1-Y)^2*Z + 3*X*Y^2*(1-Y)*(1-Z) + (2/3:ℝ)*X*Y^2*(1-Y)*Z + X*Y^3*(1-Z) := by
@@ -597,7 +642,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 9) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-Z) + 2*(1-X)*(1-Y)*Z + 2*(1-X)*Y*(1-Z) + (1-X)*Y*Z + (4/3:ℝ)*X*(1-Y)*(1-Z) + (4/3:ℝ)*X*(1-Y)*Z + (4/3:ℝ)*X*Y*(1-Z) := by
@@ -609,7 +654,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 10) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-Z) + 2*(1-X)*(1-Y)*Z + 2*(1-X)*Y*(1-Z) + (4/3:ℝ)*(1-X)*Y*Z + (4/3:ℝ)*X*(1-Y)*(1-Z) + (4/3:ℝ)*X*(1-Y)*Z + (4/3:ℝ)*X*Y*(1-Z) := by
@@ -621,7 +666,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 11) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)^3*(1-Z) + 2*(1-X)*(1-Y)^3*Z + 6*(1-X)*Y*(1-Y)^2*(1-Z) + (16/3:ℝ)*(1-X)*Y*(1-Y)^2*Z + 6*(1-X)*Y^2*(1-Y)*(1-Z) + (14/3:ℝ)*(1-X)*Y^2*(1-Y)*Z + 2*(1-X)*Y^3*(1-Z) + (4/3:ℝ)*(1-X)*Y^3*Z + X*(1-Y)^3*(1-Z) + X*(1-Y)^3*Z + 3*X*Y*(1-Y)^2*(1-Z) + (11/6:ℝ)*X*Y*(1-Y)^2*Z + 3*X*Y^2*(1-Y)*(1-Z) + (2/3:ℝ)*X*Y^2*(1-Y)*Z + X*Y^3*(1-Z) := by
@@ -633,7 +678,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 12) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           (1-X) := by
@@ -645,7 +690,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 13) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-Z) + 2*(1-X)*(1-Y)*Z + 2*(1-X)*Y*(1-Z) + (1-X)*Y*Z + (4/3:ℝ)*X*(1-Y)*(1-Z) + (4/3:ℝ)*X*(1-Y)*Z + (4/3:ℝ)*X*Y*(1-Z) := by
@@ -657,7 +702,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawB X Y Z) (fivePseudo 14) -
           fiveExpected (lawB X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-Z) + 2*(1-X)*(1-Y)*Z + 2*(1-X)*Y*(1-Z) + (1-X)*Y*Z + (4/3:ℝ)*X*(1-Y)*(1-Z) + (4/3:ℝ)*X*(1-Y)*Z + (4/3:ℝ)*X*Y*(1-Z) := by
@@ -669,7 +714,7 @@ theorem five_B_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawB X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
 
 /-- Every omitted pseudocaterpillar is strictly worse than a retained one. -/
 theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
@@ -695,7 +740,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 2) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           (1-X)*(1-Y)*(1-(Z^6)) + (1-X)*(1-Y)*(Z^6) + X*(1-Y)*(1-(Z^6)) + X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -707,7 +752,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 3) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           (1-X)*(1-Y)*(1-(Z^6)) + (1-X)*(1-Y)*(Z^6) + (1-X)*Y*(1-(Z^6)) + (1-X)*Y*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -719,7 +764,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 4) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (4/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (4/3:ℝ)*(1-X)*Y*(Z^6) + X*(1-Y)*(1-(Z^6)) + X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -731,7 +776,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 5) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (4/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (4/3:ℝ)*(1-X)*Y*(Z^6) + X*(1-Y)*(1-(Z^6)) + X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -743,7 +788,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 6) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (1-X)*Y*(1-(Z^6)) + (1-X)*Y*(Z^6) + (4/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (4/3:ℝ)*X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -755,7 +800,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 7) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (4/3:ℝ)*(1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -767,7 +812,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 8) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (4/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (4/3:ℝ)*(1-X)*Y*(Z^6) + X*(1-Y)*(1-(Z^6)) + X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -779,7 +824,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 9) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (1-X)*Y*(1-(Z^6)) + (1-X)*Y*(Z^6) + (4/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (4/3:ℝ)*X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -791,7 +836,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 10) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y) + (4/3:ℝ)*(1-X)*Y + (4/3:ℝ)*X*(1-Y) := by
@@ -803,7 +848,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 11) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (4/3:ℝ)*(1-X)*Y*(1-(Z^6)) + (4/3:ℝ)*(1-X)*Y*(Z^6) + X*(1-Y)*(1-(Z^6)) + X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -815,7 +860,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 12) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           (1-X)*(1-Y)*(1-(Z^6)) + (1-X)*(1-Y)*(Z^6) + (1-X)*Y*(1-(Z^6)) + (1-X)*Y*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -827,7 +872,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 13) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (1-X)*Y*(1-(Z^6)) + (1-X)*Y*(Z^6) + (4/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (4/3:ℝ)*X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -839,7 +884,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
   · have he : fiveExpected (lawP X Y Z) (fivePseudo 14) -
           fiveExpected (lawP X Y Z) (fivePseudo 0) =
           2*(1-X)*(1-Y)*(1-(Z^6)) + 2*(1-X)*(1-Y)*(Z^6) + (1-X)*Y*(1-(Z^6)) + (1-X)*Y*(Z^6) + (4/3:ℝ)*X*(1-Y)*(1-(Z^6)) + (4/3:ℝ)*X*(1-Y)*(Z^6) + (1/18:ℝ)*X*Y*(1-(Z^6)) := by
@@ -851,7 +896,7 @@ theorem five_P_other_gap {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
         fiveExpected (lawP X Y Z) (fivePseudo 0) := by
       rw [he]
       positivity
-    linarith
+    exact sub_pos.mp hp
 
 theorem five_boundary_identity (X Y Z : ℝ) :
     fiveExpected (lawC X Y Z) (fivePseudo 2) -

@@ -19,6 +19,8 @@ def transform(values, *, inverse=False):
 
 def outgroup_partition(n, weights):
     """Find a smallest partition compatible with all distinct-label observations."""
+    if n == 0:
+        return []
     adjacent = [0] * n
     for c, d in combinations(range(n), 2):
         other = [x for x in range(n) if x != c and x != d]

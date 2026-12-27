@@ -200,10 +200,7 @@ def main():
         "conditional_recovery_checks": conditional_checks,
         "largest_subdivision_length": largest_subdivision_length,
         "positive_commuting_star_obstruction_checked": True,
-        "lean_compiled": False,
-        "scope": "Finite independent checks, not a proof of universal closure or Lean elaboration",
     }
-    (Path(__file__).resolve().parent / "results.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 
 

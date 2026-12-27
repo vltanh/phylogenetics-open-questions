@@ -5,6 +5,9 @@ from fractions import Fraction
 from itertools import combinations, product
 from math import comb
 
+from examples import run as run_reconstruction_checks
+from reconstruct import nested
+
 
 def descendants(arcs, start):
     reached = {start}
@@ -92,6 +95,13 @@ def determine_test(arcs, leaves, blob_sizes):
             for key in successes for i in range(len(blobs))
         ) or len(successes) == len(rows)
 
+    full = frozenset(leaves)
+    wired = {u: frozenset(descendants(arcs, u) & leaves) for u in vertices}
+    for u, v in arcs:
+        pair = (wired[u], wired[v])
+        assert has_witness(lambda cs: pair in nested(full, cs))
+    assert len(retics) <= len(leaves) - 1
+    assert len(vertices) == 2 * (len(leaves) + len(retics)) - 1
     baseline = rows[0][0]
     local_support = frozenset.union(*(c for k, c in rows
                                      if sum(a != b for a, b in zip(k, baseline)) <= 1))
@@ -159,6 +169,62 @@ def check_count_threshold():
                         assert sum(observed) > b
 
 
+def check_corruption():
+    """Couple neighbouring family members using full switched trees as rows."""
+    g = 2
+    eta = Fraction(1, 5)
+    words = list(product((0, 1), repeat=g))
+    row = {}
+    for r in words:
+        left, a = gall("L", r[0])
+        right, b = gall("R", r[1])
+        edges = left | right | {("root", "Lu"), ("root", "Ru")}
+        for flags in words:
+            state = {side+"h": side+("p" if flag else "q")
+                     for side, flag in zip("LR", flags)}
+            row[r, flags] = switched_clusters(edges, a | b, state)
+    possible = set(row.values())
+
+    def distance(x, y):
+        return sum(l != r for l, r in zip(x, y))
+
+    for m in range(5):
+        for budget in range(m+1):
+            p = sum(comb(m, k)*eta**k*(1-eta)**(m-k)
+                    for k in range(min(2*budget, m)+1))
+            failure = Fraction(0)
+            for matrix in product(words, repeat=m):
+                sparse = [j for j in range(g) if sum(t[j] for t in matrix) <= 2*budget]
+                if not sparse:
+                    continue
+                j = sparse[0]
+                hits = sum(map(sum, matrix))
+                failure += eta**hits*(1-eta)**(m*g-hits)
+                for r in words:
+                    s = tuple(v ^ (i == j) for i, v in enumerate(r))
+                    x = tuple(row[r, t] for t in matrix)
+                    y = tuple(row[s, t] for t in matrix)
+                    diff = [i for i in range(m) if x[i] != y[i]]
+                    assert len(diff) == sum(t[j] for t in matrix) <= 2*budget
+                    mid = tuple(y[i] if i in diff[:budget] else x[i] for i in range(m))
+                    assert set(mid) <= possible
+                    assert max(distance(x, mid), distance(y, mid)) <= budget
+            assert failure == 1-(1-p)**g
+            assert min(1, g*p)/4 <= failure/2
+    for m in range(9):
+        rate = [eta if i % 2 else 2*eta for i in range(m)]
+        for budget in range(m+1):
+            exact = Fraction(0)
+            for a in product((0, 1), repeat=m):
+                if sum(a) <= 2*budget:
+                    probability = Fraction(1)
+                    for bit, w in zip(a, rate):
+                        probability *= w if bit else 1-w
+                    exact += probability
+            assert exact <= sum(comb(m, k)*eta**k*(1-eta)**(m-k)
+                                for k in range(min(2*budget, m)+1))
+
+
 def main():
     families = list(test_families())
     patterns = sum(determine_test(*case) for case in families)
@@ -168,8 +234,10 @@ def main():
             for eta in (Fraction(1, 5), Fraction(1, 2)):
                 check_exact_lower(g, m, eta)
     check_count_threshold()
-    print(f"Verified {patterns} local patterns across {len(families)} networks, "
-          "24 exact Bayes lower-bound instances and the count threshold for m <= 7.")
+    check_corruption()
+    run_reconstruction_checks()
+    assert patterns > 0
+    print("Verified local patterns, exact Bayes bounds, thresholds and sparse-column attacks.")
 
 
 if __name__ == "__main__":

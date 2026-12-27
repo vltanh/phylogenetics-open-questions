@@ -1,6 +1,11 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 set_option autoImplicit false
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -39,6 +44,18 @@ def Network.binaryTreeChild (N : Network V X) : Prop :=
     (N.indegree v = 1 ∧ N.outdegree v = 2) ∨
     (N.indegree v = 2 ∧ N.outdegree v = 1)) ∧
   (∀ v, 0 < N.outdegree v → ∃ w, N.arc v w ∧ N.indegree w = 1)
+
+/-- Binary networks with a tree edge at each branching vertex. -/
+def Network.binary (N : Network V X) : Prop :=
+  (∀ v, ¬Relation.TransGen N.arc v v) ∧
+  (∀ v, reach N.arc N.root v) ∧
+  N.indegree N.root = 0 ∧ N.outdegree N.root = 2 ∧
+  (∀ v, N.outdegree v = 0 ↔ ∃ x, N.leaf x = v) ∧
+  (∀ x, N.indegree (N.leaf x) = 1) ∧
+  (∀ v, v ≠ N.root → 0 < N.outdegree v →
+    (N.indegree v = 1 ∧ N.outdegree v = 2) ∨
+    (N.indegree v = 2 ∧ N.outdegree v = 1)) ∧
+  (∀ v, ¬N.retic v → 0 < N.outdegree v → ∃ w, N.arc v w ∧ N.indegree w = 1)
 
 def Network.bridge (N : Network V X) (u v : V) : Prop :=
   N.arc u v ∧ ¬reach
@@ -118,6 +135,97 @@ def reveal {m g : ℕ} (bits : Fin g → Bool) (flags : Flags m g) :
 
 def flagMass {m g : ℕ} (η : ℝ) (flags : Flags m g) : ℝ :=
   ∏ i, ∏ j, if flags i j then η else (1 - η)
+
+variable {W : Type} [Fintype W]
+
+def Network.temporal (N : Network V X) (τ : V → ℕ) : Prop :=
+  ∀ u v, N.arc u v → if N.indegree v = 2 then τ u = τ v else τ u < τ v
+
+def Network.isomorphic (N : Network V X) (M : Network W X) : Prop :=
+  ∃ f : V ≃ W, f N.root = M.root ∧ (∀ i, f (N.leaf i) = M.leaf i) ∧
+    ∀ u v, N.arc u v ↔ M.arc (f u) (f v)
+
+def Network.localStates (N : Network V X) (B : Finset V) : Finset (V → V) := by
+  classical
+  exact (Finset.univ.filter N.legalSwitch).image
+    (fun s v => if v ∈ B ∧ N.retic v then s v else v)
+
+def Network.patterns (N : Network V X) (s : V → V) :
+    Finset (Finset X × Finset (Finset X)) :=
+  ((Finset.univ : Finset (Finset X)).filter fun S => 3 ≤ S.card ∧ S.card ≤ 4).image
+    fun S => (S, N.projectedClusters s S)
+
+def Network.support (N : Network V X) : Finset (Finset X × Finset (Finset X)) := by
+  classical
+  exact (Finset.univ.filter N.legalSwitch).biUnion N.patterns
+
+def Network.activeStates (N : Network V X) : Finset (Finset V × (V → V)) := by
+  classical
+  exact (N.activeBlocks Finset.univ).biUnion fun B =>
+    (N.localStates B).image (fun r => (B, r))
+
+def Network.wired (N : Network V X) (v : V) : Finset X := by
+  classical
+  exact Finset.univ.filter (fun i => reach N.arc v (N.leaf i))
+
+def Network.hierarchy (N : Network V X) : Finset (Finset X) :=
+  Finset.univ.image N.wired
+
+def Network.report (N : Network V X) (s : V → V) : Finset (Finset X) :=
+  insert Finset.univ (N.projectedClusters s Finset.univ)
+
+def Network.cooccurs (N : Network V X) (C D : Finset X) :=
+  ∃ s, N.legalSwitch s ∧ C ∈ N.report s ∧ D ∈ N.report s
+
+def Network.skeletonArc (N : Network V X) (u v : V) :=
+  ¬N.retic u ∧ ¬N.retic v ∧ ∃ z, Relation.ReflTransGen
+    (fun x y => N.arc x y ∧ N.retic y) u z ∧ N.arc z v
+
+def Network.skeletonIso (N : Network V X) (M : Network W X) :=
+  ∃ f : {v // ¬N.retic v} ≃ {w // ¬M.retic w},
+    (∀ v, v.val = N.root ↔ (f v).val = M.root) ∧
+    (∀ v i, v.val = N.leaf i ↔ (f v).val = M.leaf i) ∧
+    ∀ u v, N.skeletonArc u.val v.val ↔ M.skeletonArc (f u).val (f v).val
+
+abbrev Duo (X : Type) := Finset X × Finset X
+
+def Network.pairs (N : Network V X) (s : V → V) : Finset (Duo X) :=
+  (N.report s) ×ˢ (N.report s)
+
+def Network.required (N : Network V X) : Finset (Duo X) := by
+  classical
+  exact ((Finset.univ : Finset (V × V)).filter (fun e => N.arc e.1 e.2)).image
+    fun e => (N.wired e.1,N.wired e.2)
+
+def Network.possible (N : Network V X) : Finset (Duo X) := by
+  classical
+  exact Finset.univ.filter fun e => N.cooccurs e.1 e.2
+
+def maximalPair (Q : Finset (Duo X)) (C D : Finset X) : Prop :=
+  D ⊂ C ∧ (C,D) ∈ Q ∧ ∀ E, E ⊂ C → D ⊆ E → (C,E) ∈ Q → E = D
+
+def decode (Q : Finset (Duo X)) : Finset (Finset X) := by
+  classical
+  exact Finset.univ.filter (reach (maximalPair Q) Finset.univ)
+
+def Network.marginal {Ω : Type} [Fintype Ω] {m : ℕ} (N : Network V X)
+    (w : Fin m → Ω → ℝ) (sw : Fin m → Ω → V → V) (β : ℝ) : Prop :=
+  ∀ B ∈ N.blocks, 1 < B.card → ∀ s, N.legalSwitch s → ∀ i,
+    β ≤ eventMass (w i) (fun x => ∀ v ∈ B, N.retic v → s v = sw i x v)
+
+def retain {Ω P : Type} [Fintype Ω] {m : ℕ} (w : Fin m → Ω → ℝ)
+    (source record : Fin m → Ω → Finset P) (α : ℝ) : Prop :=
+  (∀ i x, record i x ⊆ source i x) ∧
+    ∀ p i, α * eventMass (w i) (fun x => p ∈ source i x) ≤
+      eventMass (w i) (fun x => p ∈ record i x)
+
+def risk (m : ℕ) (β : ℝ) (b : ℕ) :=
+  Real.exp (-((m : ℝ) * β - 2 * (b : ℝ)) ^ 2 / (2 * (m : ℝ) * β))
+
+/-- Probability of at most twice the replacement budget in independent trials. -/
+def sparseTail (m : ℕ) (γ : ℝ) (b : ℕ) :=
+  eventMass (fun a : Fin m → Bool => ∏ i, if a i then γ else 1 - γ)
+    (fun a => (Finset.univ.filter (fun i => a i = true)).card ≤ 2*b)
 
 end
 

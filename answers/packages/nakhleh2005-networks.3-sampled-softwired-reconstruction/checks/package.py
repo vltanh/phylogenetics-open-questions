@@ -7,9 +7,10 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-source_paths = [ROOT / "README.md"]
-source_paths.extend((ROOT / "docs").glob("*"))
-source_paths.extend((ROOT / "checks").glob("*.py"))
+source_paths = [ROOT / name for name in ("README.md", "SOURCE_AUDIT.md", "VERIFICATION.md")]
+source_paths.extend(p for p in (ROOT / "docs").iterdir()
+                    if p.suffix in {".md", ".tsv", ".tex", ".pdf"})
+source_paths.extend(p for p in (ROOT / "checks").iterdir() if p.suffix in {".py", ".json"})
 source_paths.extend(path for path in (ROOT / "lean").rglob("*")
                     if path.is_file() and ".lake" not in path.relative_to(ROOT).parts)
 buffer = BytesIO()
