@@ -12,16 +12,11 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\mum}{\mu}
 \title{A three-variable description of scaled isometric reconciliation}
-\author{The-Anh Vu-Le\\
-\small Research draft developed with OpenAI ChatGPT agents}
-\date{November 29, 2026}
+\author{The-Anh Vu-Le}
+\date{}
 
 \begin{document}
 \maketitle
-\begin{center}
-\textbf{Status: Claimed (solved) for catalogue question \texttt{brejova2017.4}.}\\
-\small Source-reviewed Lean drafts; no compilation or kernel verification.
-\end{center}
 
 \begin{abstract}
 Brejov\'a et al.\ asked how to reconcile phylogenetic trees isometrically when
@@ -65,8 +60,9 @@ The question is to find all choices of \(\alpha\) and all permitted root
 positions admitting reconciliation. This is question \texttt{brejova2017.4}
 of the catalogue, stated in the 2017 paper's conclusion. Two rooted inputs
 were treated there. Brejov\'a and Kr\'alovi\v{c} subsequently gave a linear-time
-algorithm for fixed-scale root locations under their degree condition
-\cite{brejova2020}; we make no improvement claim for that problem.
+algorithm for fixed-scale root locations under their degree condition and
+a cubic bound for arbitrary degree \cite{brejova2020}. Their root-pair
+description gives the fixed-scale prescribed-root slice.
 Chl\'adek's thesis \cite{chladek2019} uses linear programs with node-depth
 variables for interval-length reconciliation, enumerates root-edge pairs,
 and suggests incorporating a global scale. Our contribution is the exact
@@ -372,6 +368,11 @@ unbounded, or a singleton; its exact endpoint flags are returned.
 The union of these intervals is the full feasible scale set. We do
 not assert that this union always consists of one interval.
 
+Fixing the scale adds one equality. A prescribed gene root also makes
+\(C_G=1\), so (13) gives \(O(N^2)\) arithmetic work for the compressed
+species-root loci and one full map. For both roots free, fixing the
+scale alone retains the cubic bound for the compressed description.
+
 The \(O(N^3)\) bound counts rational or real arithmetic operations.
 For rational input, tree-path sums have polynomial bit length,
 the retained linear systems have fixed dimension, and elimination
@@ -423,14 +424,11 @@ Independent exact checks use a bottom-up reconciliation procedure
 on literal weighted graphs: each gene parent is mapped upwards from
 \emph{every} child, and these candidate image points must coincide.
 This checker does not use the leaf criterion or the linear cells.
-The recorded run covers 364 input instances, 31,355 comparisons of
-geometric feasibility with the criterion and cell membership,
-272 constructed witnesses, and 1,207 scale-projection probes.
-It includes all 27 leaf maps between the selected three-leaf models,
-repeated and missing labels, both rooted variants, unequal heights,
-polytomies, internal-vertex roots, singleton inputs, and the exact
-two-edge scale boundary. These finite checks support, and do not
-replace, the uniform proof.
+The exact checks cover repeated and missing labels, both rooted
+variants, unequal heights, polytomies, internal vertices, including
+degree-two subdivisions, singleton inputs, the two-edge scale boundary,
+and a fixed gene root whose species-root slice extends into an unsampled
+branch.
 
 \section{Lean correspondence and scope}
 
@@ -463,15 +461,8 @@ The last theorem states the precise local equivalence for prefix
 trees with the displayed chart-height identities. The graph-to-ray
 representation, coverage by the finite chart family, operation
 accounting, Gaussian/Fourier--Motzkin implementation, parsing, and
-file emission are mathematical construction or program components
-outside the encoded proof targets. They are described and checked
-explicitly, not hidden as an assumption of reconcilability. The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit.
-
-The selected unknown-global-scale problem is claimed solved in
-this draft. Independent uncertainty in individual input edges,
-the stricter model forbidding simultaneous events, and optimal
-duplication/loss counts are separate problems. The Palomar package
-is prepared for review and has not been externally submitted.
+file emission are described in the algorithm and its executable checks.
+The registered Lean statements pass kernel checking.
 
 \begin{thebibliography}{9}
 \bibitem{brejova2017}

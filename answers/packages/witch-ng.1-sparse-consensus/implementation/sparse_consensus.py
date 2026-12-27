@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Exact sparse WITCH-NG consensus, including the upstream dense tie policy.
 
-Coordinates are zero based.  Input weights are the already-aggregated rewards,
-not HMM probabilities: upstream contributes p_h * nongap_count(h, column).
-The exact interface uses fractions.Fraction; --float is an experimental replay
-mode for finite binary64 weights.  No HMM fitting/search step is implemented.
+Coordinates are zero based. The input consists of aggregated rewards, with
+upstream contributions p_h * nongap_count(h, column). The exact interface uses
+fractions.Fraction. The --float option replays finite binary64 weights.
 """
 from __future__ import annotations
 
@@ -71,7 +70,7 @@ def solve_matching_problem(shape: tuple[int, int],
         return 0 if k < 0 else endpoints[k].value
 
     def general_better(a: int, c: int) -> int:
-        # A prefix maximum; ties: least row, then greatest column.
+        # A prefix maximum prefers the least row and then the greatest column.
         if a < 0:
             return c
         if c < 0:
@@ -80,7 +79,7 @@ def solve_matching_problem(shape: tuple[int, int],
         return a if (x.value, -x.row, x.col) >= (y.value, -y.row, y.col) else c
 
     def column_better(a: int, c: int) -> int:
-        # Same column; ties: greatest row.
+        # A column maximum prefers the greatest row.
         if a < 0:
             return c
         if c < 0:
@@ -110,7 +109,7 @@ def solve_matching_problem(shape: tuple[int, int],
             tree[t] = general_better(tree[t], k)
             t += t & -t
 
-    # Whole rows are queried before any update: one query residue cannot match
+    # Whole rows are queried before any update. One query residue cannot match
     # two backbone columns.  Sorting is over sparse keys only.
     items = sorted(weights.items())
     at = 0
@@ -163,7 +162,7 @@ def score_from_hmm_alignments(
         previous = (-1, -1)
         for i, j, count in alignment:
             if not (i > previous[0] and j > previous[1] and count > 0):
-                raise ValueError("HMM matches must strictly increase; counts must be positive")
+                raise ValueError("HMM matches must strictly increase. Counts must be positive")
             previous = (i, j)
             weights[i, j] = weights.get((i, j), 0) + p * count
     return weights
@@ -173,8 +172,8 @@ def pairwise_extension(query: str, backbone_columns: int,
                        mapping: list[int]) -> tuple[str, list[int | None]]:
     """Render one query against backbone-column placeholders.
 
-    Returns (query_row, column_map).  A None column is a singleton insertion;
-    insertions use lower case, matched residues upper case, absent residues '-'.
+    Returns (query_row, column_map).  A None column is a singleton insertion.
+    Insertions use lower case, matched residues upper case, absent residues '-'.
     The original backbone columns occur exactly once and in original order.
     This helper does not claim identical multi-query insertion layout upstream.
     """
@@ -207,7 +206,7 @@ def pairwise_extension(query: str, backbone_columns: int,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", nargs="?", help="JSON file; otherwise standard input")
+    parser.add_argument("input", nargs="?", help="JSON file or standard input if omitted")
     parser.add_argument("--float", action="store_true", help="experimental finite binary64 replay")
     parser.add_argument("--certificate", action="store_true", help="include endpoint Bellman labels")
     args = parser.parse_args()

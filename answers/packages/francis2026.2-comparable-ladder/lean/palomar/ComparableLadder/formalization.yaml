@@ -1,40 +1,189 @@
 version: v0.4
 project:
-  name: Pendant extensions of the Figure 8 rooted-triple collision
-  description: Draft switching statements accompanying francis2026.2
-  authors: [The-Anh Vu-Le]
+  name: Reconstructing normal networks from rooted triples with comparable near-siblings
+  description: Among binary normal networks without near-stacks or incomparable near-siblings, equality of complete
+    displayed rooted triples is equivalent to rooted label-preserving isomorphism. Comparable near-siblings are
+    unrestricted. The recognition algorithm reconstructs a network or rejects the data in $O(n^5)$ time and $O(n^3)$
+    space.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
-  responsible_maintainers: [The-Anh Vu-Le]
+repository:
+  role: substantive-development
 classification:
-  arxiv: [math.CO, q-bio.PE]
-  msc2020: ['05C05', '92D15']
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C75
+  - 92D15
 sources:
-- title: When pendant extensions preserve the Figure 8 rooted-triple collision
-  authors: [The-Anh Vu-Le]
+- title: Reconstructing normal networks from rooted triples with comparable near-siblings
+  authors:
+  - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
-  relationship: other
-  note: Table 1, Theorem 1 and Corollary 2
+  id: https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/francis2026.2-comparable-ladder
+  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Lean checks the graph-level equivalence, direct visibility and single-witness tests, display recurrences
+    and the switched-tree extension criterion. The manuscript explains the finite graph encoding, the switching
+    interpretation, algorithm costs and the census.
 - title: Binary normal networks without near reticulations can be reconstructed from their rooted triples
-  authors: [Andrew Francis, Charles Semple]
+  authors:
+  - Andrew Francis
+  - Charles Semple
   id: doi:10.1007/s00285-026-02483-2
   type: article
-  location: https://doi.org/10.1007/s00285-026-02483-2
+  location: Section 7, question (i), Figure 8 and Definition 4.2
   relationship: background
-  note: Section 7 p. 19 and Figure 8
   author_endorsement: not-contacted
+  note: Reconstruction with no near-reticulations and the question of allowing comparable near-siblings.
+- title: Caterpillars on three and four leaves are sufficient to reconstruct binary normal networks
+  authors:
+  - Simone Linz
+  - Charles Semple
+  id: doi:10.1007/s00285-020-01533-7
+  type: article
+  location: Theorem 2 and Lemma 2
+  relationship: background
+  author_endorsement: not-contacted
+  note: Reconstruction with additional four-leaf data and ordinary cherry recognition.
+status:
+  scope: This answers the comparable near-sibling question of Francis and Semple within the class retaining the
+    other exclusions. Theorem 1 characterizes independent pendant extensions of their Figure 8 collision when
+    a near-stack is present. The near-stack conjecture without near-siblings is separate. Lean checks the graph-level
+    equivalence, direct visibility and single-witness tests, display recurrences and the switched-tree extension
+    criterion. The manuscript explains the finite graph encoding, the switching interpretation, algorithm costs
+    and the census.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: Exact switching enumeration and published-source audit
-status:
-  scope: Draft of the core collision, one-leaf matching, general pendant-tree graft classification and elongation obstruction in the explicit switching model.
-  sorry_count: 4
-  sorry_in_definitions: 0
-  axioms: []
-review:
-  status: unchecked
-  notes: Lean and Comparator compilation deferred.
+    tool_setup: Pinned Lake build, all-module axiom audit and local Comparator replay.
 fidelity:
-  divergences: Normality, nonisomorphism, switching-embedding equivalence and the finite network census remain at manuscript level.
+  divergences: 'The graph formalization represents a triple by a cluster with paths to its paired leaves disjoint
+    from a root path to the excluded leaf. The paper relates this convention to displayed rooted trees and explains
+    the natural-number encoding of finite graphs. In the pendant model the graph-to-switching interpretation,
+    normality of the grafted graphs and their nonisomorphism belong to the paper. Algorithmic complexity and census
+    results are outside the formal statements.
+
+    '
+review:
+  status: AI reviewed and Lean verified
+  notes: The proof map gives hypotheses and links to implementation declarations.
+alignment:
+  namespace: ComparableLadderChallenge
+  statements:
+  - source: Theorem 1, Equality of displayed triples for the bare switchings
+    lean: ComparableLadderChallenge.core_collision
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 1, Classification for one added leaf
+    lean: ComparableLadderChallenge.single_leaf_matching
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 1, Classification for arbitrary lists of labelled binary grafts
+    lean: ComparableLadderChallenge.extension_classification
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Corollary 2, Separation from the mirrored family on stretching the path
+    lean: ComparableLadderChallenge.elongation_separates
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 1, Recovery up to child swaps from inclusion of distinct-leaf triples
+    lean: ComparableLadderChallenge.triples_determine
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 3, Existence of an ordinary or reticulated cherry
+    lean: ComparableLadderChallenge.reduces
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 3, Ordinary cherry test
+    lean: ComparableLadderChallenge.ordinary_iff
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 4, Ascent along comparable near-siblings
+    lean: ComparableLadderChallenge.ladder_ascent
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 4, Rerouting the excluded root path
+    lean: ComparableLadderChallenge.ladder_reroute
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 4, Transfer to the tree-path witness in condition W5
+    lean: ComparableLadderChallenge.ladder_separation
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 4, The candidate conditions force a reticulation parent
+    lean: ComparableLadderChallenge.parent_is_retic
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 5, Recovery from the local parent data
+    lean: ComparableLadderChallenge.side_recovery
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 5, Recognition in the graph given the reticulation parent
+    lean: ComparableLadderChallenge.recognized
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 6, A reticulated cherry meets all the candidate conditions
+    lean: ComparableLadderChallenge.genuine
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 7, Oriented reticulated cherry and exact visibility-set recognition
+    lean: ComparableLadderChallenge.oriented_iff
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 8, Normality and preservation of triples and visibility on surviving vertices
+    lean: ComparableLadderChallenge.peel_preserves
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 8, Ordinary cherry deletion away from the root
+    lean: ComparableLadderChallenge.ordinary_deletion
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 8, Reticulated cherry deletion and visibility of the attachment head
+    lean: ComparableLadderChallenge.oriented_deletion
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 9, Uniqueness of an eligible head with specified nonempty visibility
+    lean: ComparableLadderChallenge.unique_head
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 10, Label-preserving isomorphism from equality on distinct triples
+    lean: ComparableLadderChallenge.reconstruction
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 10, Injectivity and invariance under relabelling the internal vertices
+    lean: ComparableLadderChallenge.reconstruction_iff
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 11, Recognition testing condition W4 on one representative
+    lean: ComparableLadderChallenge.one_witness
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Theorem 11, Visibility set from the displayed triples of the oriented pair
+    lean: ComparableLadderChallenge.selected_iff
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 12, Boundary values by visibility and endpoint equality
+    lean: ComparableLadderChallenge.display_terminal
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 12, Recurrence for the later paired endpoint
+    lean: ComparableLadderChallenge.display_paired_step
+    module: ComparableLadder.Solution
+    status: lean-verified
+  - source: Lemma 12, Recurrence for the later excluded endpoint
+    lean: ComparableLadderChallenge.display_excluded_step
+    module: ComparableLadder.Solution
+    status: lean-verified

@@ -1,0 +1,380 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\one}{\mathbf{1}}
+\title{Model probabilities and action weights for decision-theoretic jModelTest scores}
+\author{The-Anh Vu-Le\\Formal Phylogenetics\\With assistance from OpenAI Codex}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The decision-theoretic jModelTest score is an expected branch-length
+loss across candidate models. Its vector of risks can coincide for
+different positive model probability vectors even when all fitted
+branch-length vectors are distinct. Given their unsquared Euclidean
+distance matrix, the exact risk differences uniquely identify total
+probability for each distinct fitted vector. We give the linear inverse,
+its conditioning bound, and sharp ranges for model summaries when
+several models share a vector. For decision-making, we construct
+weights that minimize relative entropy to a reference distribution
+subject to an explicit expected regret budget. The resulting weights are
+invariant to a common shift and change of scale of the risks and to
+splitting an action into copies with the same total reference mass.
+\end{abstract}
+
+\section{State probabilities and action risks}
+Posada \cite[Model Selection Uncertainty, p.~1254 and Table 2]{Posada}
+used normalized reciprocal decision-theoretic (DT) scores as a provisional
+way to produce cumulative sets, parameter importance, and model averages.
+In the decision theory of Minin, Abdo, Joyce, and Sullivan
+\cite[p.~676, Eqs.~(1) and (4)]{Minin}, the state $j$ is a model, with model
+probability $p_j$. The action $i$ uses that model's fitted branch vector
+$b_i$ on the fixed species set and fixed topology.
+For a finite set of $m\ge1$ candidate models the expected loss is
+\begin{equation}\label{eq:risk}
+     D_{ij}=\|b_i-b_j\|_2,\qquad r_i=\sum_{j=1}^m D_{ij}p_j.
+\end{equation}
+Equation (3) of that paper introduces squared Euclidean distance, but
+Eq.~(4) takes its square root inside the expectation as in
+\eqref{eq:risk}. For the implementation, the $p_j$ are proportional to
+$\exp(-\mathrm{BIC}_j/2)$ with equal model priors. The paper's quantity
+$P(M_j\mid\mathrm{data})$ can also be estimated directly from marginal
+likelihoods or by sampling candidate models under specified priors.
+A model probability uses a likelihood or evidence approximation,
+whereas a risk averages action loss against those probabilities.
+
+The pinned jModelTest 2 code \cite{JModelTest2,CodeDT,CodeDistance}
+computes exactly the formula in \eqref{eq:risk} in real arithmetic.
+The Euclidean vectors in that implementation concatenate the lengths
+of internal and external node-indexed branches. For a fixed topology
+with corresponding branches, these are the intended branch-length
+coordinates. In its flexible-topology option, the function still
+compares node indices. The inversion below applies to the computed
+vectors. Its use does not certify branch homology across fitted
+topologies. The weights then used in the code are normalized
+reciprocals of $r_i$ with an additional zeroing cutoff on very large
+risk gaps. A zero risk can also make reciprocal normalization
+undefined. The mathematical results below concern the risk vector,
+derived before reciprocal weighting, together with the required
+additional inputs.
+
+Under zero-one loss the action risk is $1-p_i$
+\cite[Eq.~(2)]{Minin}. Under branch-length loss an action with low model
+probability can minimize expected loss. On a fixed topology with all
+coordinates identical except one branch and its values $(1,2,3)$,
+take $p=(49,2,49)/100$. The risks are $(1,49/50,1)$, so the uniquely
+best action has mass $1/50$. A distribution over actions incurs expected
+loss $\sum_i q_i r_i$. This is at least $\min_i r_i$, with equality
+exactly when it concentrates on risk-minimizing actions. Selecting
+a randomized action, assigning probability to a state, and forming a
+deterministic average of fitted estimates are different decision or
+inference problems.
+
+\section{What the score determines}
+\begin{proposition}[Obstruction with unknown distances]\label{prop:obstruction}
+The vector $r$ alone does not determine $p$ for three models, even with
+positive $p$ and three distinct positive fitted vectors on one fixed
+topology. For two models with distinct fitted vectors the raw scores
+determine $p$.
+\end{proposition}
+\begin{proof}
+Keep all branch coordinates constant except one, using either length
+vector $(1,3,5)$ and masses $(1/4,1/2,1/4)$ or length vector
+$(1,5/2,5)$ and masses $(1/6,8/15,3/10)$. Each row product in
+\eqref{eq:risk} gives the same three risks $(2,1,2)$. The underlying
+abstract DT inputs may be viewed as BIC evidence vectors by assigning
+$\mathrm{BIC}_j=-2\log p_j$ plus a common constant. The construction
+is algebraic for the DT scoring formula and assumes no particular
+alignment gives these fitted lengths and BIC values.
+For two vectors at distance $d>0$, $r_1=dp_2$, $r_2=dp_1$ and
+$r_1+r_2=d$, so $p_1=r_2/(r_1+r_2)$ and $p_2=r_1/(r_1+r_2)$.
+\end{proof}
+
+For known geometry, let $G_1,\ldots,G_h$ be the classes of models with
+identical fitted vectors. Let $P_a=\sum_{j\in G_a}p_j$ and $d_{ab}$
+be the Euclidean distance between distinct class representatives.
+Every model in a class has the same score $R_a=\sum_b d_{ab}P_b$.
+Use $H=I-\one\one^{\mathsf T}/h$ to center class-indexed vectors. The
+unsquared distance is essential to the next result.
+
+\begin{theorem}[Exact inverse from known distances]\label{thm:inverse}
+For exact class score differences and known distances $d$, the class
+masses $P$ are determined uniquely, even if the fitted vectors lie
+in a proper affine subspace. They solve $H dP=HR$ and
+$\one^{\mathsf T}P=1$. Every split of these masses within their classes
+gives the same original model-level score vector.
+\end{theorem}
+\begin{proof}
+For listed real coordinates $s_1\le\cdots\le s_h$ and
+$\sum_i v_i=0$, the sum of pairwise absolute distances with coefficients
+$v_i v_j$ is
+\begin{equation}\label{eq:line}
+  \sum_{i,j} v_i v_j |s_i-s_j|=
+          -2\sum_{k=1}^{h-1}(s_{k+1}-s_k)
+                   \left(\sum_{i=1}^k v_i\right)^2.
+\end{equation}
+Indeed, $|s_i-s_j|$ adds each intervening gap, and the sum over ordered
+pairs separated by gap $k$ is
+$2(\sum_{i\le k}v_i)(\sum_{j>k}v_j)=-2(\sum_{i\le k}v_i)^2$.
+For distinct Euclidean vectors, project onto a random uniform unit
+direction. By rotation invariance, expected absolute projected
+distance is Euclidean distance times a positive dimensional constant.
+Almost every direction separates all distinct class representatives
+because each equality of projections excludes a hyperplane of
+directions. After sorting projections, at least one prefix sum
+of the coefficients is nonzero if $v\ne0$ and $\sum_i v_i=0$.
+Taking expectations in \eqref{eq:line} therefore gives $v^{\mathsf T}dv<0$.
+This strict negative type is also a classical consequence of
+Micchelli \cite[Remark 3.2]{Micchelli} with
+$F(t)=-\sqrt t$.
+
+If two solutions have difference $v$, then $v=Hv$ and $Hdv=0$,
+so $v^{\mathsf T}dv=0$. Hence $v=0$. Existence follows from the
+class masses that generated $R$, and Eq.~\eqref{eq:risk} depends
+only on those masses. For a finite computation, subtract the
+row for one reference class from the other rows and append the
+unit-sum equation. The resulting square nonsingular system is
+solvable in $O(h^3)$ arithmetic operations. For $h=1$ the only
+class mass is one.
+\end{proof}
+
+\begin{corollary}[Sharp summary ranges]\label{cor:bounds}
+If $f_j$ is a specified scalar model summary, the possible means
+$\sum_j p_j f_j$ compatible with the risks and known distances form
+exactly the interval
+\[
+   \left[\sum_a P_a\min_{j\in G_a} f_j,         \sum_a P_a\max_{j\in G_a} f_j\right].
+\]
+\end{corollary}
+\begin{proof}
+Each group contributes a weighted average within its range.
+Concentrating each group on its minimizer or maximizer attains
+the respective endpoints. Mixing these allocations attains every
+intermediate value.
+\end{proof}
+
+For parameter inclusion, use the indicator $f_j$ that the model
+carries the parameter. For the weight of a specified tree split,
+use the indicator of that split in each fitted tree. These ranges
+are for the unrestricted probability simplex. When all class masses are positive and model masses must be strictly
+positive, the same endpoints give the infimum and supremum. If reproducing the fitted
+state probabilities within a tied class matters, the original
+BIC values or model evidence provide the additional input.
+
+If the parameter average is conditional on inclusion, let $f_j$
+indicate inclusion and let $\theta_j$ be the corresponding estimate.
+The ratio is $\sum_j p_j f_j\theta_j/\sum_j p_j f_j$ when the
+denominator is positive. To bound this ratio, it suffices to allocate
+all mass of each group to one member. Any allocation is a convex
+combination of such allocations, and its ratio is a weighted average
+of the positive-denominator ratios with weights proportional to the
+respective denominators. For a lower bound, reduce each group with
+a present parameter to the smallest present estimate. Its contribution
+is compulsory if all its members carry the parameter and otherwise
+optional. In an optimal allocation with positive compulsory mass,
+every optional estimate strictly below the optimal ratio must be included,
+and every estimate strictly above it omitted. Adding or removing one
+group proves both claims by the weighted-mean formula. Thus the
+smallest ratio is achieved among prefixes of the optional estimates
+sorted increasingly, including the empty prefix if there is compulsory
+mass. When there is no compulsory mass, the smallest present estimate
+attains the bound. Reverse the procedure for the upper bound. The
+resulting extrema are sharp. The same ratio formula can be used with
+the action weights to describe the selected actions conditional on
+their carrying the parameter.
+
+\begin{proposition}[Stability and near coincidences]\label{prop:stability}
+For $h\ge2$, let $\gamma>0$ be the smallest eigenvalue of
+$-HdH$ restricted to the zero-sum subspace.
+From perturbed scores $\widetilde R$ and the exact distance matrix,
+the unit-sum linear inverse $\widetilde P$ satisfies
+\[
+   \|\widetilde P-P\|_2
+        \le \frac{\|H(\widetilde R-R)\|_2}{\gamma}.
+\]
+The same bound holds for a simplex-constrained fit minimizing
+$\|H(dq-\widetilde R)\|_2$. Furthermore $\gamma\le d_{ab}$
+for any distinct classes $a,b$.
+\end{proposition}
+\begin{proof}
+On zero-sum differences, $-HdH$ is symmetric positive definite
+by Theorem~\ref{thm:inverse}. The inverse on that subspace has
+operator norm $1/\gamma$. For the constrained fit, let $y=Hdq$
+and let $y_*=HdP$. The fitted $y$ is the Euclidean projection of
+$H\widetilde R$ onto the compact convex image of the simplex,
+which contains $y_*$. The projection satisfies
+$\|y-y_*\|_2\le\|H\widetilde R-y_*\|_2$.
+For the upper bound on $\gamma$, take the unit vector
+$(e_a-e_b)/\sqrt{2}$ in the Rayleigh quotient of $-HdH$, yielding
+$d_{ab}$ because $d$ is symmetric with zero diagonal.
+\end{proof}
+
+This bound assumes exact distances. In particular, enough precision
+in the score table matters when fits come close. With three lengths
+$(1,1+\epsilon,3)$ and $0<\epsilon<1$, shifting probability
+$1/6$ from the second to the first changes each risk by at most
+$\epsilon/6$ by the reverse triangle inequality. Scores rounded
+for display or derived with different distance conventions need
+not permit exact recovery. With original BIC evidence in hand,
+one can use the normalized evidence directly.
+
+\section{A weights rule with a regret budget}
+Take a reference distribution $\pi$ with positive mass on every
+action. A uniform reference treats model labels equally. A reference
+can also allocate equal total mass to groups of fitted actions.
+Let $r_* = \min_i r_i$, $g_i=r_i-r_*$, and
+$G_\pi=\sum_i\pi_i g_i$. Choose a fraction $\rho\in[0,1]$ of the
+reference's expected excess risk to tolerate. Define the action
+weights by the optimization
+\begin{equation}\label{eq:budget}
+  q^\rho=\operatorname*{arg\,min}_{q\in\Delta_m}
+              \KL(q\|\pi)\quad
+              \text{subject to}\quad \sum_i q_i g_i\le\rho G_\pi .
+\end{equation}
+The constant $\rho$ specifies a decision objective. For example,
+$\rho=1/4$ retains at most one quarter of the uniform reference's
+excess risk when that reference is used. Sampling coverage would require its own calibration. The divergence
+chooses among within-budget distributions by proximity to $\pi$.
+This is a one-constraint information projection
+\cite{Csiszar}. The exponential form also appears in loss-based
+generalized Bayes \cite[Section 2.2]{Bissiri}. The data-derived
+risk here is computed from all candidate fits at once. We use
+the weights for the decision objective \eqref{eq:budget} without
+assuming an additive observation loss or a model likelihood.
+
+\begin{theorem}[Unique regret-constrained weights]\label{thm:gibbs}
+If $G_\pi=0$ or $\rho=1$, the unique solution is $\pi$. If
+$G_\pi>0$ and $\rho=0$, it is $\pi$ conditioned on $g_i=0$.
+In all other cases the unique solution is
+\[
+   q_i(\beta)=\frac{\pi_i e^{-\beta g_i}}
+                         {\sum_j\pi_j e^{-\beta g_j}},
+\]
+where the unique $\beta>0$ satisfies $\sum_i q_i(\beta)g_i=\rho G_\pi$.
+The root can be found by doubling an upper bracket and then bisection.
+\end{theorem}
+\begin{proof}
+At $\beta=0$ the mean gap is $G_\pi$, and it tends to zero as
+$\beta\to\infty$. Its derivative is $-\Var_{q(\beta)}(g)$, strictly
+negative at any finite $\beta$ when $G_\pi>0$. This gives the
+unique root. For $q=q(\beta)$ at that root and any feasible $v$,
+\[
+  \KL(v\|\pi)-\KL(q\|\pi)
+    =\KL(v\|q)+\beta\bigl(\textstyle\sum_i q_i g_i-\sum_i v_i g_i\bigr).
+\]
+The right side is nonnegative, with equality only at $v=q$.
+If the entire simplex is feasible or contains $\pi$, its minimum
+is $\pi$. For zero budget only best actions can receive mass.
+On this face, $\KL(v\|\pi)$ differs from the divergence to the
+conditional reference by the constant
+$-\log\sum_{i:g_i=0}\pi_i$, proving the remaining case.
+\end{proof}
+
+\begin{corollary}[Invariances and averaging]\label{cor:invariance}
+The action weights are invariant under $r_i\mapsto ar_i+b$ for any
+common $a>0$ and $b$. If an action is replaced by copies of the
+same risk with reference masses summing to its old mass, the weights
+aggregate to the old distribution. On a common branch coordinate
+space, the averaged branch vector $\bar b=\sum_i q_i^\rho b_i$
+satisfies
+\[
+   \sum_j p_j\|\bar b-b_j\|_2\le r_*+\rho G_\pi .
+\]
+\end{corollary}
+\begin{proof}
+The affine change multiplies both sides of the regret constraint
+by $a$ and leaves its feasible set unchanged. Copies with the
+same gap contribute to the Gibbs numerator and denominator
+through their total reference mass. The same argument applies to
+the conditioned reference at zero budget and to the unaltered
+reference at unit budget or constant risks. For averaging, convexity
+of the norm gives
+$\sum_j p_j\|\bar b-b_j\|_2\le\sum_i q_i^\rho r_i$.
+The regret budget bounds this upper expression.
+\end{proof}
+
+When ranking by the action weights, a set of cumulative mass at
+least $1-\alpha$ covers the decision rule's randomized action with
+at least that probability. If using Posada's randomized treatment
+of the model crossing that threshold, independent inclusion with the
+specified fraction gives expected action mass exactly $1-\alpha$.
+Such mass has a policy interpretation. State probabilities or
+a repeated-sampling guarantee require their own evidence or
+sampling model. For state averaging, use $p$, or the group ranges
+if only the geometry and risks are known. A parameter-inclusion
+sum using $q^\rho$ measures how frequently an action carrying that
+parameter is selected. For different topologies, a consensus or a
+weighted split sum is a summary of the action distribution. The
+branch norm guarantee here is for averaging compatible branch
+coordinates, without a separate topology loss guarantee.
+
+\section{Relation to prior work}
+Evans and Sullivan \cite[Eqs.~(1)--(2), Methods and Discussion]{Evans}
+estimated model probabilities by reversible-jump sampling and
+inserted them into the same expected loss for model selection.
+Their estimated and BIC-based risks can differ, so the inverse
+recovers the probabilities that generated the supplied risks,
+with the same qualifications as those inputs. Their comparison
+does not derive probability weights from the DT score table.
+The examples and inversion here identify when state weights
+are available from an existing risk calculation. The regret
+construction supplies action weights with an explicit policy
+interpretation even if the geometry is unavailable.
+
+\paragraph{Attribution.}
+David Posada identified the weighting problem. Vladimir Minin, Zaid
+Abdo, Paul Joyce and Jack Sullivan formulated the phylogenetic
+risk. \mbox{OpenAI Codex} assisted with the literature audit, proofs, software,
+checks and Lean draft under The-Anh Vu-Le's direction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Posada}
+D. Posada. jModelTest: phylogenetic model averaging.
+\emph{Molecular Biology and Evolution} 25 (2008), 1253--1256.
+\href{https://doi.org/10.1093/molbev/msn083}{DOI 10.1093/molbev/msn083}.
+\bibitem{Minin}
+V. Minin, Z. Abdo, P. Joyce, and J. Sullivan.
+Performance-based selection of likelihood models for phylogeny estimation.
+\emph{Systematic Biology} 52 (2003), 674--683.
+\href{https://doi.org/10.1080/10635150390235494}{DOI 10.1080/10635150390235494}.
+\bibitem{JModelTest2}
+D. Darriba, G. L. Taboada, R. Doallo, and D. Posada.
+jModelTest 2: more models, new heuristics and parallel computing.
+\emph{Nature Methods} 9 (2012), 772.
+\href{https://doi.org/10.1038/nmeth.2109}{DOI 10.1038/nmeth.2109}.
+\bibitem{CodeDT}
+jModelTest 2 primary source at Git revision
+\texttt{75f60b696b1abeb9a96921e60ab74fa355710074}.
+\href{https://github.com/ddarriba/jmodeltest2/blob/75f60b696b1abeb9a96921e60ab74fa355710074/src/main/java/es/uvigo/darwin/jmodeltest/selection/DT.java\#L53-L100}{DT.java, lines 53--100}.
+\bibitem{CodeDistance}
+jModelTest 2 Euclidean distance at the same revision.
+\href{https://github.com/ddarriba/jmodeltest2/blob/75f60b696b1abeb9a96921e60ab74fa355710074/src/main/java/es/uvigo/darwin/jmodeltest/tree/TreeUtilities.java\#L311-L334}{TreeUtilities.java, lines 311--334}.
+\bibitem{Micchelli}
+C. A. Micchelli. Interpolation of scattered data: distance matrices and
+conditionally positive definite functions.
+\emph{Constructive Approximation} 2 (1986), 11--22.
+\href{https://doi.org/10.1007/BF01893414}{DOI 10.1007/BF01893414}.
+\bibitem{Csiszar}
+I. Csisz\'ar. $I$-divergence geometry of probability distributions and
+minimization problems. \emph{Annals of Probability} 3 (1975), 146--158.
+\href{https://doi.org/10.1214/aop/1176996454}{DOI 10.1214/aop/1176996454}.
+\bibitem{Bissiri}
+P. G. Bissiri, C. C. Holmes, and S. G. Walker.
+A general framework for updating belief distributions.
+\emph{Journal of the Royal Statistical Society B} 78 (2016), 1103--1130.
+\href{https://doi.org/10.1111/rssb.12158}{DOI 10.1111/rssb.12158}.
+\bibitem{Evans}
+J. Evans and J. Sullivan. Approximating model probabilities in Bayesian
+information criterion and decision-theoretic approaches to model
+selection in phylogenetics.
+\emph{Molecular Biology and Evolution} 28 (2011), 343--349.
+\href{https://doi.org/10.1093/molbev/msq195}{DOI 10.1093/molbev/msq195}.
+\end{thebibliography}
+\end{document}

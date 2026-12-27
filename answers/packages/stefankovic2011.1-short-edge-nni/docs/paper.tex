@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{The next likelihood term on short-edge NNI plateaus}
+\author{Formal Phylogenetics project\\The-Anh Vu-Le, project direction\\OpenAI Codex, AI-assisted research and drafting}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a pure short-edge Jukes--Cantor tree we derive the next
+coefficient of the optimized population log likelihood as a
+variational problem in minimum-cut polynomials. A linear-time
+pruning evaluator and a concave upper bound give ways to certify the
+coefficient. On five leaves the second-order comparison on every
+parsimony plateau edge reduces to a scalar objective with a
+quadratic derivative test. This yields a short-edge heat-bath NNI
+mixing theorem in an explicit class. Equal generating edge rates
+give a plateau through both coefficients, leaving the unrestricted
+NNI question open.
+\end{abstract}
+
+\section{Population likelihood at a short pure tree}
+
+Let $T_*$ be a fixed unrooted binary generating tree with $n$ leaves.
+Use the fixed four-state Jukes--Cantor model. On an edge of length
+$t$, the probability of a substitution is
+$3(1-e^{-4t/3})/4$. It is convenient to use these substitution
+probabilities as coordinates. Write the generating probabilities as
+$\alpha_s\epsilon+O(\epsilon^2)$, where each split $s$ of $T_*$ has
+$\alpha_s>0$. Edge coefficients are fixed as $\epsilon\downarrow0$.
+
+On any candidate topology $T$, let $d_s$ be the minimum number of
+edges whose removal separates opposite leaf colors of the binary
+character assigning the two sides of $s$ different colors.
+Let $\mathcal C_s$ be the set of its minimum-cardinality cuts. For
+vectors $r=(r_e:e\in E(T))$, define
+\[
+ P_s(r)=\sum_{C\in\mathcal C_s}\prod_{e\in C}r_e,\qquad
+ A_T=\sum_s\alpha_s d_s,\qquad
+ B_T=\max_{\substack{r_e\ge0\\\sum r_e=A_T}}
+       \left[-\sum_e r_e+\sum_s\alpha_s\log P_s(r)\right].
+\tag{1}
+\]
+A logarithm of zero gives score $-\infty$. Each $P_s$ has degree
+$d_s$. The leading parsimony term of the optimized population log
+likelihood is due to \v{S}tefankovi\v{c} and Vigoda~\cite{sv}.
+Their Theorem 1 proves heat-bath SPR convergence, and their
+Section 4 asks about NNI when the leading term is constant on
+some moves. For compatible binary characters Urheim, Ford and
+St.~John~\cite[Theorem 3]{urheim} show that the parsimony criterion
+can have NNI local optima, and their examples include plateaus.
+
+\begin{theorem}\label{thm:asymptotic}
+For fixed $T_*,T$ and the fixed Jukes--Cantor generator, the
+population log likelihood profiled over the branch lengths of $T$
+has expansion
+\[
+ L_T(\epsilon)=-\log4+
+     A_T\epsilon\log\epsilon+
+     \epsilon(B_T-A_T\log3)+o(\epsilon).
+\tag{2}
+\]
+\end{theorem}
+
+\begin{proof}
+A minimum assignment for a two-state terminal pattern uses only
+those two states. A connected component with a different state
+contains no terminals and can be recolored to the color of a
+neighbor, strictly saving at least one changed edge. A
+minimum-cardinality separating cut is inclusion-minimal and
+each of its components has a leaf and a uniquely prescribed
+color. Thus the optimal assignments are counted once by their cuts.
+
+Let the fitted substitution probabilities be $\epsilon r_e$.
+For an ordered pair of distinct states assigned to the sides of
+$s$, the true pattern probability is
+$\alpha_s\epsilon/12+O(\epsilon^2)$. The fitted pattern probability
+is $\epsilon^{d_s}4^{-1}3^{-d_s}(P_s(r)+O(\epsilon))$ uniformly
+for $r$ bounded. The true and fitted aggregate probabilities of
+constant patterns are $1-\epsilon\sum_s\alpha_s+O(\epsilon^2)$
+and $1-\epsilon\sum_e r_e+O(\epsilon^2)$, respectively. The
+$\log 4$ corrections cancel between the constant sites and the
+twelve ordered pairs per split. At strictly positive $r$ all
+remaining patterns contribute $O(\epsilon^2|\log\epsilon|)$.
+This supplies the lower bound with the bracket in (1).
+Homogeneous scaling optimizes that bracket at $\sum_e r_e=A_T$.
+The lower bound extends to a maximizing boundary vector with
+positive $P_s(r)$ by approximating it with positive vectors.
+
+For the upper bound let $t$ be the sum of fitted substitution
+probabilities. If any one remains bounded away from zero, a
+pair of leaves on opposite sides of its edge has disagreement
+probability bounded away from zero, since Jukes--Cantor
+fidelities multiply along paths. Its constant-pattern fit is
+then separated below $-\log4$. A positive short fit achieves
+$-\log4+o(1)$, hence all fitted probabilities at a near optimum
+tend to zero. For small $t$ the constant contribution is bounded
+above by $-\log4-t/2+O(\epsilon)$. A single-split pattern has
+probability at most a constant times $t^{d_s}$. For
+$t\ge\epsilon$ this bounds the objective by
+\[
+ -\log4 + A_T\epsilon\log\epsilon
+ -t/2 + A_T\epsilon\log(t/\epsilon)+O(\epsilon).
+\]
+Comparing with the positive-vector lower bound forces
+$t=O(\epsilon)$. If $t<\epsilon$ this bound holds directly.
+Writing the near optima as bounded $r$ allows a convergent
+subsequence. If any $P_s(r)$ vanished in its limit, the
+contribution divided by $\epsilon$ after subtracting the
+leading term would tend to $-\infty$. For the remaining
+limits, the constant and one-split expansions give (2) as an
+upper bound. Contributions of other patterns to this upper
+bound can be dropped because their log probabilities are
+nonpositive.
+\end{proof}
+
+\paragraph{Computing and bounding (1).}
+For given $r$, ordinary rooted pruning with two states can store
+a pair consisting of the number of changes and the sum of
+their monomials. For each child, add one change and multiply by
+$r_e$ if the colors differ. Keep the smallest count and add
+monomial sums at ties. Add counts across children and multiply
+their sums. This evaluates each $P_s(r)$ in $O(n)$ arithmetic
+operations, including when some $r_e=0$. The count in the
+recurrence remains the unweighted minimum.
+
+An integral maximum flow between the two classes of leaves
+gives $d_s$ edge-disjoint opposite-color paths
+$\mathcal P_s$. Each member of $\mathcal C_s$ must use exactly one
+edge from each path and no other edge. Hence
+\[
+ P_s(r)\le \prod_{P\in\mathcal P_s}\sum_{e\in P}r_e.
+\tag{3}
+\]
+On $\sum r=A_T$, the right-hand side gives the concave bound
+$G(r)=-A_T+\sum_s\alpha_s\sum_{P\in\mathcal P_s}\log(\sum_{e\in P}r_e)$.
+At a positive test point $x$ on that simplex its tangent gives
+$B_T\le G(x)+A_T(\max_e\partial_eG(x)-1)$.
+Here $\nabla G(x)\cdot x=A_T$ by linearity of the path sums.
+An evaluation using (1) at any positive test point is a lower
+bound. Bounds for different populations or candidate trees can
+be compared without optimizing a full likelihood for each
+$\epsilon$.
+
+\section{Five leaves}
+
+Write the generating cherries as $\{a_1,a_2\}$ and $\{b_1,b_2\}$,
+with fifth leaf $z$. Call their split coefficients $\alpha_A$ and
+$\alpha_B$ and write $\alpha_\ell$ for the coefficient of pendant
+leaf $\ell$. Any absent target cherry has binary parsimony
+score two. An NNI preserves one current cherry and can choose
+any other pair in the three remaining leaves. Thus every
+non-generating tree can improve $A_T$ at one NNI except the two
+crossed trees that retain $z$ as the single unpaired leaf and
+pair each $a$ with a $b$. On those trees all four neighbors
+have the same $A_T$. Indeed any non-crossed current cherry is
+disjoint from some missing true cherry unless a true cherry
+is already present, in which case one preserves it to add the other.
+
+At a crossed tree the two target polynomials are
+$r_{a_1}r_{a_2}$ and $r_{b_1}r_{b_2}$. The maximizing pendant rates
+are $\alpha_\ell+\alpha_A$ on the $a$ leaves,
+$\alpha_\ell+\alpha_B$ on the $b$ leaves, and $\alpha_z$ on $z$.
+The internal rates are zero. Every neighbor can be written,
+after relabeling, as preserving $\{a_1,b_1\}$ and pairing
+$\{a_2,z\}$. Its middle leaf is $b_2$. With $j$ the interior edge
+at $\{a_2,z\}$, the two target polynomials are
+\[
+ r_{a_1}r_{a_2},\qquad r_{b_1}r_{b_2}+r_{a_1}r_j .
+\tag{4}
+\]
+The two terms in the second polynomial come from putting both
+1-colors on the pendant edges or grouping $b_1$ with the middle
+leaf and cutting the off-side cherry edge. Enumerating the
+eight internal colorings also verifies (4). Pendant split
+polynomials are their corresponding pendant rates throughout.
+
+\begin{proposition}\label{thm:quadratic}
+Let $a=\alpha_{a_1}+\alpha_A$, $b=\alpha_B$,
+$c=\alpha_{b_1}$ and $d=\alpha_{b_2}$. The neighboring value of
+$B_T$ in (4) is given, up to a constant common to the crossed
+tree, by maximizing
+\[
+ \Phi(w)=b h(w)+\sum_i \bigl(D_i(w)\log D_i(w)-D_i(w)\bigr),
+ \qquad 0\le w\le1,
+\]
+where $h(w)=-w\log w-(1-w)\log(1-w)$ and the variable
+$D_i$ are $a+bw$, $c+b(1-w)$, $d+b(1-w)$, and $bw$.
+The crossed score uses $w=0$. All interior stationary points
+are among the roots in $0<z'=1-w<1$ of
+\[
+ -2b^2(z')^2+b(a+b-c-d)z'-cd=0 .
+\tag{5}
+\]
+In particular there is strict improvement if $ba>(c+b)(d+b)$.
+When all generating coefficients are equal all eight
+crossed-neighbor comparisons tie in $B_T$.
+\end{proposition}
+
+\begin{proof}
+Use the variational formula for $\log(x+y)$ with mixture weight
+$w$ on the second monomial. The inner optimum of
+$\sum_i D_i\log r_i-\sum_i r_i$ occurs at $r_i=D_i$.
+It obeys the required simplex budget by homogeneity.
+Differentiating after this substitution yields
+$b\log\{b(1-w)(a+bw)/[(c+b(1-w))(d+b(1-w))]\}$.
+Its zeros give (5). The strict inequality in the statement
+makes its right derivative at zero positive. For all generating
+coefficients equal, rescaling reduces (5) to the quadratic
+$-2(z')^2+z'-1$, which is strictly negative. The score then
+attains its maximum at $w=0$.
+\end{proof}
+
+\begin{theorem}\label{thm:mixing}
+Suppose the strict inequality of Proposition~\ref{thm:quadratic}
+holds for one choice of retained $a$ leaf and orientation of the
+two true cherries. For all sufficiently short generating
+branches with these coefficients, the five-leaf heat-bath NNI
+chain mixed over branch lengths has mixing time at most
+$250$ updates for sufficiently many iid sites, with probability
+tending to one. Use any fixed positive topology prior and a
+conditional branch prior giving positive mass to every
+interior neighborhood. An update chooses an internal edge
+uniformly and heat-baths over the three topologies at that edge.
+Mixing is measured at total variation $1/(2e)$.
+\end{theorem}
+
+\begin{proof}
+Both crossed trees have a neighbor of the indicated type,
+since either crossed cherry containing the chosen $a$ leaf
+can be preserved and either of the $b$ pendant coefficients
+may be $c$. Thus all non-generating states have a neighbor
+strictly better in the ordering by lower $A_T$ and, at ties,
+higher $B_T$. Equation (2) preserves every strict comparison
+for sufficiently small fixed $\epsilon$. The generating
+topology is the unique best in this ordering.
+
+There are finitely many site patterns, each with positive
+true probability for the fixed generating law. On the event
+that all empirical frequencies are within relative error
+$\xi$ of the true frequencies, a topology's empirical optimum
+per site is bounded above by $(1-\xi)$ times its population
+optimum, since the log pattern probabilities are nonpositive.
+For a strictly better topology a positive prior-mass
+interior neighborhood has population likelihood arbitrarily
+close to its optimum and bounded log probabilities. Taking
+$\xi$ small transfers each strict comparison to an exponential
+gap in marginal likelihood. The event has probability tending
+to one by concentration. In particular stationary mass tends
+to one on the generating topology.
+
+For large sample size, any transition to a strictly worse
+level has total probability tending to zero. From a
+non-generating level, an edge which contains a strict
+improvement is chosen with probability at least $1/2$.
+The heat bath on that edge selects a strictly better level
+with probability tending to one. Suppress downward steps
+in a comparison chain. Each upward step takes a geometric
+waiting time of mean at most $1/0.49$, and there are at most
+14 upward steps. By Markov's inequality the chance of failing
+to reach the generating tree within $250$ steps is at most
+$14/(250\cdot0.49)$. The probability of a suppressed step in
+the first $250$ updates tends to zero. Adding the vanishing
+stationary mass away from the generating topology gives
+total variation less than $1/(2e)$ for large samples.
+\end{proof}
+
+For example, a retained $a$ leaf with coefficient five and
+all other coefficients one meets the strict test. The
+equal-coefficient case shows where comparing $A_T$ and $B_T$
+leaves the mixing question unresolved. The general
+reversible-model theorem, higher-order comparisons on these
+plateaus, and arbitrary numbers of leaves remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{sv} D. \v{S}tefankovi\v{c} and E. Vigoda,
+Fast convergence of Markov chain Monte Carlo algorithms for
+phylogenetic reconstruction with homogeneous data on closely
+related species. \emph{SIAM J. Discrete Math.} 25 (2011),
+1194--1211. \href{https://arxiv.org/abs/1003.5964}{arXiv:1003.5964}.
+\bibitem{urheim} E. Urheim, E. Ford and K. St. John,
+Characterizing local optima for maximum parsimony.
+\emph{Bull. Math. Biol.} 78 (2016), 1058--1075.
+\href{https://doi.org/10.1007/s11538-016-0174-0}{doi:10.1007/s11538-016-0174-0}.
+\end{thebibliography}
+\end{document}

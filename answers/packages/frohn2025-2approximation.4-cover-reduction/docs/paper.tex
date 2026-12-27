@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\sps}{\mathrm{SPS}}
+\title{Softwired parsimony beyond tree-child networks}
+\date{Draft}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+One nonleaf without a tree child per root-to-leaf path suffices to make every sublinear approximation factor NP-hard for binary characters. This holds on temporal, stack-free, tree-sibling orchard networks of logarithmic height. We construct a network of linear size with score one for a properly two-colourable hypergraph and linear score for a bounded-degree hypergraph far from two-colourable. In the other direction, for any fixed alphabet the factor two extends to a logarithmic total number of nonleaves without a tree child. Under the Exponential Time Hypothesis any superlogarithmic allowance makes every constant factor impossible. We give a separate score-preserving transfer up to a factor of two from hypergraph vertex cover.
+\end{abstract}
+
+\section{The parameters}
+A rooted binary network has a root of outdegree two, tree vertices of degrees $(1,2)$, reticulations of degrees $(2,1)$, and distinctly named leaves of degrees $(1,0)$. It is directed and acyclic. Write $L$ for its number of leaves. An \emph{omnian} is a nonleaf all of whose children are reticulations. Write $b$ for the number of omnians and $a$ for their maximum number on a directed root-to-leaf path. Tree-child networks have $b=0$.
+
+Each leaf has a prescribed state. A switching retains exactly one incoming arc of every reticulation. Its score is the minimum number of state changes along retained arcs over extensions to all vertices. The softwired parsimony score is the minimum over switchings. This agrees with minimizing over displayed trees. Suppressing unary vertices and pruning unlabelled ends cannot increase the cost. Conversely extend a tree labelling across each suppressed path with at most one change and assign each discarded branch the state of its attachment. A displayed-tree embedding specifies the needed choices and permits arbitrary completion at unused reticulations \cite[Lemma 4.5 and Corollary 4.6]{fischer}.
+
+Frohn and Kelk \cite[Proposition 4 and Section 5]{fk} give a factor two on tree-child networks and ask how far the algorithmic guarantee extends, in particular to orchard networks. Fischer et al.\ \cite[Theorem 4.8]{fischer} give hardness for $L^{1/3-\varepsilon}$ on general binary networks.
+\begin{theorem}\label{linear}
+For some absolute $\eta>0$ it is NP-hard to distinguish $\sps=1$ from $\sps\ge1+\eta L$. The instances have a binary character and are temporal, stack-free, tree-sibling orchards of height $O(\log L)$. Every root-to-leaf path has at most one omnian and at most three reticulations.
+\end{theorem}
+Consequently, unless $\mathrm P=\mathrm{NP}$, no polynomial algorithm guarantees $o(L)$ on this class. Labelling internal vertices by a majority state gives at most $L/2$ changes for binary characters. Nonconstant characters require at least one change. Thus the worst-case order is linear.
+
+\begin{theorem}\label{positive}
+With $p$ observed states, a factor two is attainable in $p^b$ times polynomial time. A single polynomial run gives cost at most $2\opt+b\min(2,p-1)$. For fixed alphabet size at least two the logarithmic scale of $b$ is sharp under the Exponential Time Hypothesis (ETH). For every allowance $F$ with $F(L)/\log L\to\infty$, even a constant factor on $b\le F(L)$ would contradict ETH.
+\end{theorem}
+The positive bounds use the published factor-two algorithm as a subroutine. The instances in Theorem~\ref{linear} have $b$ proportional to $L$, so a guarantee $2\opt+o(b)$ would contradict the same gap.
+
+\section{From colour tests to a network}
+Let $H$ be a hypergraph with $n\ge1$ vertices and $m$ indexed edges of sizes two or three. A proper colouring by bits uses both bits on every edge. Fix an order of the edges and an order of the vertices in each. For each edge require a public leaf in state zero and then another in state one. Call each individual requirement a test. The following construction allows any positive number $k$ of repetitions of this entire ordered list in succession.
+
+\paragraph{Sources.}
+Take two balanced binary trees, one for each bit. Each has $n$ tips, one per vertex. A tip for bit $i$ and vertex $v$ gets a private leaf in state $i$ and an arc into the source reticulation of $v$, whose other parent is the opposite tip for $v$. Below that reticulation, give $v$ a chain of tree vertices called ports, one for every test involving $v$ in global order. End the chain at a tree vertex $q_v$, even for an empty chain.
+
+\paragraph{Side branches.}
+To give a tree vertex $u$ a side branch, make a reticulation with parents $u$ and a fresh scaffold tip $d$. Give the reticulation and $d$ their own state-zero leaves. Use two such branches at every $q_v$. For each use of this operation the tip, reticulation and leaves are private to that use. Complete the network above by joining all the fresh tips and the roots of the two source trees as tips of a balanced binary scaffold.
+
+\paragraph{Selectors.}
+Use the ports for a test as follows. A reticulation $h$ takes the first two ports as parents. For a pair, make the public leaf the child of $h$. For a triple, give $h$ a tree child $t$ with a side branch as above. A final reticulation has parents $t$ and the third port, and child the public leaf. Thus any of the named ports may supply the test.
+
+\begin{lemma}\label{shape}
+With $m_3$ triples the construction has $L=6n+2km+4km_3$ and $b=n+2km_3$. It is binary, temporal, stack-free, tree-sibling and orchard, with $a=1$. A path has at most three reticulations.
+\end{lemma}
+\begin{proof}
+The source tips give $2n$ leaves and the terminal branches $4n$. Each test gives its public leaf and each triple test gives two side leaves. The omnians are precisely $q_v$ and the intermediate vertices $t$. All their descendants are reticulations with leaf children or leaves themselves. Every reticulation has a non-reticulation child and a parent with a non-reticulation child other than itself. For the final selector this parent is the third port. A path visits at most one source and at most two further reticulations.
+
+Assign times increasing on the internal scaffold and within the source trees before the source tips. Put all source tips and source reticulations at the next time. Use fresh increasing time slots in test order. The first two ports and $h$ share a time. In a triple, $t$, its side reticulation and the corresponding tip $d$, the third port and the final reticulation share a later time. Put each $q_v$ and its side reticulations and their scaffold tips after the tests at a common time. Leaves come last. Arcs entering reticulations preserve time and all others strictly increase it. Equal-time arcs cannot form a directed cycle since no reticulation has a reticulation child.
+
+For orchard membership use the cherry operations of \cite[Section 2]{orchard}. A cut deletes the reticulation arc of a reticulated cherry and suppresses the resulting unary vertices. First cut each side arc from its scaffold tip $d$, using the leaf of $d$ and the leaf below the side reticulation. This exposes a leaf directly at the original side parent. Each $q_v$ thus supports an ordinary cherry. Reduce it to one leaf. Process tests in reverse order. The continuation of each current port is a leaf. For a triple cut the arc from the third port to the final reticulation using the public leaf and this continuation. The public leaf and the exposed side leaf at $t$ form a cherry. Reduce it so the public leaf is under $h$. For both arities cut the second port arc into $h$, then reduce the ordinary cherry at the first port, keeping its continuation. Each step leaves a continuation for preceding tests. Finally cut one incoming arc at each source using the corresponding private leaf and the exposed leaf under that source. The remaining tree reduces by ordinary cherries.
+\end{proof}
+
+When $k=1$ and the incidence degree is bounded, the chain lengths are bounded, so the balanced trees give logarithmic height. The construction uses $O(n+km)$ vertices and arcs.
+
+\section{Exact cost and the linear gap}
+Give each port a bit, independently of the other ports. A \emph{word} at $v$ lists its port bits in chronological order. Write $c_v$ for its number of adjacent changes, zero on an empty word. A test misses if none of its ports has the required bit. Put $U$ equal to the number of misses.
+
+\begin{lemma}\label{word}
+For every list of tests the minimum score is
+\[
+  1+\min_{\text{port bits}}\left(\sum_v c_v+U\right).
+\]
+\end{lemma}
+\begin{proof}
+In any switching the undirected path between a private zero and a private one at the source tips survives and costs at least one. The port chains survive. Each public leaf has a retained path back to a port of its own test. A miss costs a change on that path. These paths are disjoint in edges from one another, from the source path and from the chain edges.
+
+Conversely, label the scaffold zero and each source tree by its bit. Only the arc entering the one tree changes. At each source select the parent agreeing with the first port bit, or either parent for an empty word. Extend the last bit to $q_v$, using the source bit if necessary. Retain every side arc from its scaffold tip, with state zero. Route a public leaf to a matching port if possible, and otherwise to any port. Copy the port state up to the last arc to the leaf. Any unused selector segment can take its attachment state. This realizes the asserted cost including on the unpruned switching.
+\end{proof}
+
+For a direct algorithm on small instances keep a cost table on all bit vectors indexed by the vertices of $H$, initially zero. At each test minimize the preceding table plus Hamming distance to each new vector, then add the miss indicator. The distance minimization takes one pass per coordinate, replacing paired entries $x,y$ simultaneously by $\min(x,y+1),\min(y,x+1)$. The minimum final entry plus one gives the score. Indeed each word can be extended constantly across gaps between tests, making changes only just before the next use. Conversely projection onto the used positions can only reduce the changes.
+
+\paragraph{Rounding.}
+Consider one pass over the tests. Take the first bit on each chain as a colouring, choosing zero for an empty word. Write $M$ for its monochromatic edge count. A monochromatic edge either has a missed test or touches a chain with a change. Thus if all degrees are at most $B\ge1$,
+\[
+ M\le U+\sum_e\sum_{v\in e}c_v
+   =U+\sum_v\deg(v)c_v
+   \le B\left(U+\sum_v c_v\right).
+\]
+This inequality allows a chain to change several times. In a switching one may replace $U$ by the sum of changes on the retained selector routes, by the lower-bound argument of Lemma~\ref{word}.
+
+\begin{proof}[Proof of Theorem~\ref{linear}]
+Use the bounded-degree 3-uniform hypergraph gap stated at the start of the proof of Theorem 11 in \cite{cgw}, also described before the proof of Theorem 11 in \cite{sphere}. For absolute constants $B$ and $\gamma>0$ it is NP-hard to distinguish proper two-colourability from every colouring leaving at least $\gamma m$ edges monochromatic, with maximum incidence degree at most $B$. Discard isolated vertices, so $n\le3m$. Take $k=1$. In the yes case constant words from a proper colouring make all tests succeed, hence $\sps=1$. In the no case rounding gives
+\[
+ \sps\ge1+\frac{\gamma m}{B}\ge1+\frac{\gamma L}{24B}
+\]
+because $L=6(n+m)$. Lemma~\ref{shape} gives the remaining restrictions. A sublinear ratio on these instances distinguishes the cases for all sufficiently large $L$. Bounded instances can be decided by enumeration.
+\end{proof}
+
+\section{Repeated tests and the total number of omnians}
+For any hypergraph with no proper colouring, every pass through its tests must have a miss or a change between ports of that pass on some chain. Otherwise every used word is constant within the pass and the public leaves witness both bits on every edge. The internal changes of different passes use disjoint arcs. Thus $k$ passes give score at least $1+k$ on no instances and exactly one on yes instances.
+
+Here is a linear-size encoding of an ordinary 3-CNF formula as a hypergraph of pairs and triples. For each variable and for each fresh clause variable use two vertices joined by a pair to represent opposite literals. Add a common anchor. Complementing all bits if necessary makes the anchor zero. For clause literals $x,y,z$, use the edges
+\[
+ \{x,y,t\},\qquad \{\neg t,z,\text{anchor}\},
+\]
+where $t$ is the private clause variable. A repeated literal is represented only once in its edge. If $x=y=0$ in value, $t$ must be one and $z$ must be one. Otherwise $t=0$ works. This proves the equivalence with satisfiability. Repeating literals pads nonempty shorter clauses. Empty clauses can be handled directly.
+
+\begin{proof}[Proof of Theorem~\ref{positive}]
+Any unobserved state can be mapped to an observed state without creating a change. For each omnian $u$, subdivide one outgoing arc by a tree vertex and give it a private leaf. The distinct arcs may share a head. All nonleaves have a tree child in the resulting network. A switching projects by retaining the corresponding original parent choices, removing the new leaves and suppressing the subdivisions. Cost cannot increase, even when the second half of a subdivided arc was discarded.
+
+Try all $p^b$ assignments to the private leaves. For an optimum switching and extension of the original instance, label the subdivision and leaf by the state of $u$, keeping the corresponding choices. The cost is unchanged. Apply the tree-child algorithm \cite[Proposition 4]{fk} for each assignment and take the cheapest projection. For the assignment just described, the extension and projection inequalities give the factor two. The algorithm uses the parent choices in the constructive tree-child procedure.
+
+Alternatively, choose arbitrary observed labels on the new leaves. The lift costs at most $b$ extra and projection gives a bound $2\opt+2b$. For $p\ge2$ one may instead use a pendant binary tree bearing one leaf of each state at each subdivision. It costs at least $p-1$ internally since removing change edges leaves at least $p$ monochromatic components. Giving its internal vertices and the subdivision the state at $u$ attains that increment. Thus the augmented optimum is exactly $\opt+b(p-1)$ and projection saves at least $b(p-1)$. A single factor-two run therefore gives $2\opt+b(p-1)$. Choose the smaller bound before running the algorithm. A constant character has zero cost.
+
+For fixed $p$, the enumeration is polynomial when $b=O(\log L)$. To prove the obstruction, suppose a polynomial algorithm achieved a constant factor $c$ for $b\le F(L)$ with $F(L)/\log L\to\infty$. Use $k$ fixed with $1+k>c$ in the formula construction. ETH and sparsification \cite{ipz} give constants $C,\delta>0$ such that 3-SAT on $s$ variables with at most $Cs$ clauses cannot be decided in time $O(2^{\delta s})$. Indeed otherwise sparsification into at most $2^{\varepsilon s}$ sparse instances would give arbitrarily small exponential constants.
+
+The unpadded network has $O(s)$ vertices and $b=O(s)$. Add a root above it with a second child a balanced tree of $\lceil 2^{\lambda s}\rceil$ zero leaves, for a positive rational constant $\lambda$. The original scaffold root is zero in the yes construction. Restriction preserves the lower bound in the no case. The padding adds no omnians and preserves temporality, the path bounds and orchard membership. For every fixed $\lambda>0$ the allowance eventually covers $b$, since $\log L=\Theta(\lambda s)$. Construction and approximation take $2^{O(\lambda s)}$ times a polynomial in $s$, with exponent constant independent of $\lambda$ for the fixed algorithm. Choose $\lambda$ small enough to contradict the stated $\delta$, evaluating finitely many smaller cases directly. Comparing the returned tree's score with $1+k$ distinguishes the cases.
+\end{proof}
+
+\section{The cover reduction}
+For comparison with the tree-child case, let $H$ be an arbitrary unweighted hypergraph with $n\ge2$ vertices and edge sizes at least two. A cover meets every edge, and $\tau$ is the minimum size. Replace the source and terminal structures by a gate for each vertex with one private zero leaf and one port chain ending at a second private zero leaf. Put the gates at scaffold tips. Use two copies of each edge with demand one on both. For larger edges, incorporate each subsequent port by a fresh reticulation with parents the accumulated selector and that port. Either use the resulting stack, or subdivide each link between reticulations with a tree vertex bearing a side branch as in Section 2. The construction is linear in the incidence list plus $n$.
+
+In the latter version cut the side arcs from the scaffold tips first as in Lemma~\ref{shape}. Work backwards through the edge copies. Cut the last input port arc of the current selector, reducing the exposed cherry if there is a side leaf. Iterate to the initial pair and remove the public leaf at the remaining port. The same sequence without the side steps works in the version with stacks. Assign successive times to the reticulations of each decorated selector, synchronizing their parents and matching side reticulations as in Section 2. For a stack use one common time per selector. The decorated network is temporal, tree-sibling and stack-free. For graphs there are no side branches. Each nonleaf has a tree child and there are no shortcuts, since a path leaving a private chain through a selector terminates at a leaf. Thus graph instances are normal.
+
+\begin{theorem}\label{cover}
+The cover network has $\sps=2\tau$. From a displayed tree of cost $s$ one obtains in polynomial time a cover of size at most $s/2$.
+\end{theorem}
+\begin{proof}
+A cover gives state-one ports on its chosen chains and zero elsewhere on the scaffold and chains. Give the gates state zero. Supply each public leaf from a chosen port, using the side arcs from scaffold tips. As in Lemma~\ref{word}, unused segments can copy the attachment state. Each chosen nonempty chain costs two. Conversely let $D$ contain every vertex whose word has a one. Its path between private zero leaves pays at least twice. Each edge missed by $D$ costs an additional change on each copy route. The charged paths share no edges, so adding one selected endpoint from each missed edge gives a cover of size at most $s/2$.
+
+Given only a displayed tree, delete side leaves, including those at the extra scaffold tips, and suppress unary vertices. The restriction cannot cost more and is displayed by the construction without side branches. Every gate is the LCA of its private leaves, with disjoint descendant sets at distinct gates. Each public leaf identifies its selected endpoint by the gate above it. Reconstruct the choices accordingly. The order of the surviving public attachments on each chain is fixed. Pruning unused selector segments therefore recovers the restricted tree. A minimum labelling by tree dynamic programming lifts to this switching for the preceding decoder.
+\end{proof}
+
+The reduction transfers approximation factors exactly. For fixed rank $r\ge3$ the hypergraph vertex cover obstruction $r-1-\varepsilon$ \cite[Theorem 1.1 and Section 2]{dgkr} gives an obstruction even before using the linear gap. For graphs the error in the recovered cover is at most half the error in the switching score. Together with bounded-degree vertex cover hardness \cite[Theorem 3.1]{ak} and \cite[Proposition 4]{fk}, this gives APX-completeness for binary tree-child softwired parsimony. The separate fixed-factor implications for graphs are detailed in the accompanying scope note.
+
+\section{What the formalization checks}
+A trace records the ordered port words, the vertex and initial bit supplying each demand, and the intermediate bits on its retained route. The incidence and membership conditions are explicit. For the cover transfer, even a relaxation allowing the chosen bit to occur anywhere in its vertex word has optimum $2\tau$. Constant words attain the bound, with isolated vertices left unselected in an optimum. For the colour tests the ordered model ties the chosen bit to its position. At fixed port labels the minimum route contribution is exactly the number of misses. Lean proves the word and route inequalities, optimum in the trace model, consistency tests and formula encoding, the rounding and repetition bounds, and the numerical projection guarantees given the lift and projection conditions. The network realization, cherry reductions, decomposition into disjoint paths, implementation, running times and external hardness inputs are arguments or premises of the paper. The formalization does not encode complexity classes.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{fk} M. Frohn and S. Kelk. \href{https://doi.org/10.1007/s10479-024-06452-0}{A 2-approximation algorithm for the softwired parsimony problem on binary, tree-child phylogenetic networks}. Annals of Operations Research (2025).
+\bibitem{fischer} M. Fischer, L. van Iersel, S. Kelk and C. Scornavacca. \href{https://doi.org/10.1137/140959948}{On computing the maximum parsimony score of a phylogenetic network}. SIAM Journal on Discrete Mathematics (2015).
+\bibitem{orchard} L. van Iersel, R. Janssen, M. Jones and Y. Murakami. \href{https://doi.org/10.1007/s11538-022-01037-z}{Orchard networks are trees with additional horizontal arcs}. Bulletin of Mathematical Biology (2022).
+\bibitem{cgw} M. Charikar, V. Guruswami and A. Wirth. \href{https://i11www.iti.kit.edu/_media/teaching/winter2006/graphclustering/cgw-cqi-05.pdf}{Clustering with qualitative information}. FOCS (2003), proof of Theorem 11.
+\bibitem{sphere} C. Jones and M. McPartlon. \href{https://arxiv.org/abs/1907.05515}{Spherical discrepancy minimization and algorithmic lower bounds for covering the sphere} (2019), p.~25.
+\bibitem{ipz} R. Impagliazzo, R. Paturi and F. Zane. \href{https://cseweb.ucsd.edu/~russell/ipz.pdf}{Which problems have strongly exponential complexity?} Journal of Computer and System Sciences (2001).
+\bibitem{dgkr} I. Dinur, V. Guruswami, S. Khot and O. Regev. \href{https://cims.nyu.edu/~regev/papers/hyper_vc.pdf}{A new multilayered PCP and the hardness of hypergraph vertex cover}.
+\bibitem{ak} P. Alimonti and V. Kann. \href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Some APX-completeness results for cubic graphs}. Theoretical Computer Science (2000).
+\end{thebibliography}
+\end{document}

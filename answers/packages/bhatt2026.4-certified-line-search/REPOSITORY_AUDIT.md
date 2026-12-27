@@ -38,4 +38,4 @@ The catalogue has 29 rows in **Tropical geometry and tropical statistics**, of w
 
 `bhatt2026.3` is a broad stochastic-evolution programme. It was not opened as a separate package that would duplicate the sampling work or the existing evolutionary-calibration PR.
 
-Each selected question has its own primary-literature discussion, exact claim boundary, theorem correspondence and validation record. The batch uses **Partial** for progress on these broad catalogue questions even when an individual theorem is stated for unrestricted taxon counts. Source-reviewed Lean drafts are not described as kernel-verified when they have not been compiled.
+Each selected question has its own primary-literature discussion, exact claim boundary, theorem correspondence and validation record. The batch uses **Partial** for progress on these broad catalogue questions even when an individual theorem is stated for unrestricted taxon counts.

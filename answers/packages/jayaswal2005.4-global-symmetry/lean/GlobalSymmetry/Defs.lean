@@ -1,10 +1,13 @@
 import Mathlib
 
 /-! Canonical definitions. No theorem from the proof library is imported here. -/
+noncomputable section
+
+open scoped Classical
+
 namespace GlobalSymmetry
 
 open scoped BigOperators
-noncomputable section
 
 variable {S : Type} [DecidableEq S]
 

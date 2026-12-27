@@ -13,7 +13,7 @@ theorem finiteMoment_derivative (w r : ι → ℝ) (k : ℕ) (t : ℝ) :
     HasDerivAt (finiteMoment w r k) (-finiteMoment w r (k + 1) t) t := by
   have h : HasDerivAt (finiteMoment w r k)
       (∑ i, (w i * (Real.exp (-r i * t) * (-r i))) * r i ^ k) t := by
-    simpa only [finiteMoment, mul_one] using
+    simpa only [finiteMoment, id_eq, mul_one] using!
       (HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
         (((((hasDerivAt_id t).const_mul (-r i)).exp).const_mul (w i)).mul_const (r i ^ k)))
   convert h using 1
@@ -162,16 +162,14 @@ theorem finite_tilted_tail_bound {a δ t : ℝ} (w r : ι → ℝ) (j : ι)
   have hid : (((1 - w j) / w j) * Real.exp (-δ * t)) *
       (w j * Real.exp (-a * t)) =
       (1 - w j) * Real.exp (-a * t) * Real.exp (-δ * t) := by
-    field_simp [ne_of_gt (hw j)]
-    ring
+    field_simp [ne_of_gt (hw j)] <;> ring
   rw [hid] at hmul
   have hnum := le_trans htail hmul
   unfold tiltedWeight
   rw [hj]
   have heq : 1 - w j * Real.exp (-a * t) / finiteMoment w r 0 t =
       (finiteMoment w r 0 t - w j * Real.exp (-a * t)) / finiteMoment w r 0 t := by
-    field_simp [ne_of_gt hL]
-    ring
+    field_simp [ne_of_gt hL] <;> ring
   rw [heq]
   exact (div_le_iff₀ hL).2 hnum
 

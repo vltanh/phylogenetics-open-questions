@@ -27,7 +27,7 @@ theorem normalizerIndex_step (b : ℝ) (k : ℕ) :
     normalizerIndex b (k + 1) =
       (2 * b + k) * normalizerIndex b k + rising b (k + 1) := by
   rw [normalizerIndex_full]
-  rw [Nat.sum_choose_succ_mul (truncated b) (k + 1)]
+  rw [Finset.sum_choose_succ_mul (truncated b) (k + 1)]
   rw [← sum_add_distrib]
   rw [sum_range_succ]
   have hend :
@@ -64,7 +64,7 @@ lemma normalizerIndex_pos {b : ℝ} (hb : 0 < b) (k : ℕ) :
 lemma normalizer_index (b : ℝ) (k : ℕ) :
     normalizer b (k + 2) = normalizerIndex b k := by
   unfold normalizer normalizerIndex
-  simp only [Nat.add_sub_cancel]
+  rw [show k + 2 - 1 = k + 1 by omega]
   apply sum_congr rfl
   intro i hi
   have hik : i ≤ k := by simpa only [mem_range, Nat.lt_succ_iff] using hi

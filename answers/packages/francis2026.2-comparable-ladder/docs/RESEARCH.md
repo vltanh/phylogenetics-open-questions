@@ -1,45 +1,11 @@
 # Source and scope for francis2026.2
 
-- Francis and Semple ask in Section 7 p. 19 question (i) how far comparable
-  near-siblings must be excluded for reconstruction from displayed rooted
-  triples. Their Theorem 1.3 excludes both kinds of near-reticulation.
-  Lemma 3.1's collision proof assumes the two near-siblings are
-  noncomparable. Their Figure 8 shows a collision with both comparable
-  near-siblings and a near-stack. The authors specifically ask about
-  extending the arc from the upper reticulation to the other parent of
-  the lower reticulation. [Version of record](https://doi.org/10.1007/s00285-026-02483-2)
-- Linz and Semple prove reconstructibility for all binary normal networks
-  from triples together with four-leaf caterpillars, and give a collision
-  for triples alone in Figure 1. Their Theorem 2 uses both data types.
-  [Primary paper](https://doi.org/10.1007/s00285-020-01533-7)
-- The finite check uses the isolation reduction that preserves normality
-  in Bordewich, Huber, Moulton and Semple, Lemma 3.2, also used in the
-  proof of Lemma 5.1 of the question source.
-  [Primary paper](https://doi.org/10.1007/s00285-018-1218-x)
+[Francis and Semple](https://doi.org/10.1007/s00285-026-02483-2), Section 7, page 19, question (i), ask how far comparable near-siblings must be excluded for reconstruction from displayed rooted triples. Their Theorem 1.3 excludes all near-reticulations. Lemma 3.1 exploits incomparable near-siblings. Their Figure 8 exhibits a collision involving comparable near-siblings together with a near-stack. They ask about lengthening the path to the other parent of the lower reticulation.
 
-The catalogue and all-state PR search found no earlier package on this
-specific elongation or the possible slot pairings. The related complete
-image recognizer works on normal networks without any near-reticulations.
-[PR #1956](https://github.com/vltanh/phylogenetics-open-questions/pull/1956)
+[Theorem 10](paper.pdf) allows comparable near-siblings while retaining the prohibitions on near-stacks and incomparable near-siblings. The proof extends the candidate test of Definition 4.2 of Francis and Semple. It locates the top of a chain of comparable near-siblings and reroutes paths around the top reticulation. This gives recognition of oriented reticulated cherries with their attachment information. The induction uses preservation of visibility sets under deletion. Uniqueness is within this class. The separate near-stack question of Conjecture 1.4 lies outside this argument.
 
-The new proof covers extensions by ordered lists of independent rooted
-binary trees attached along subdivided sides. Each fresh label has a
-six-coordinate signature of triples involving two old labels. It can
-preserve the collision only in one of seven matches. The same-slot
-anchor recovers all within-slot grafts and their order, and switching
-checks sufficiency. The source's requested stretch with a pendant graft
-breaks this collision; the classification permits the other core to
-put that graft anywhere.
+Theorem 1 treats both Figure 8 cores with independent lists of rooted binary trees attached along subdivided sides. Triples with a single fresh label determine which slot matches are possible. Rooted trees recovered with an anchor determine the ordered grafts within each slot. A graft on either elongation slot breaks the collision regardless of how the opposite core distributes its grafts. Interactions via new reticulation arcs lie outside this extension calculation.
 
-The finite census finds no collision within the binary normal subclass
-with no near-stack and no noncomparable near-siblings, up to six leaves
-and two reticulations. Both single-leaf elongations of the left core are
-unique in the broader five-leaf binary normal census at the same
-reticulation cap. The attempted six-leaf search provides no evidence
-about larger reticulation counts. Additional interactions through
-reticulation arcs, other core topologies and unbounded class-wide
-identifiability remain open.
+[Linz and Semple](https://doi.org/10.1007/s00285-020-01533-7), Theorem 2, obtain reconstruction for all binary normal networks using triples together with four-leaf caterpillars. Their Figure 1 gives an obstruction for triples alone.
 
-No external biological data were used. The examples and exact census
-are combinatorial. No independent mathematical review or formal proof
-compilation is claimed.
+The finite census uses the isolation reduction from [Bordewich, Huber, Moulton and Semple](https://doi.org/10.1007/s00285-018-1218-x), Lemma 3.2, as in the proof of Francis and Semple, Lemma 5.1. The class census through six labels has unrestricted reticulation count. It compares the single-witness test against actual cherries, checks the display table against switching, and reconstructs every network in that census. Testing every four-label triple set against the enumerated image checks acceptance and rejection. A separate broader census caps the number of reticulations at two.

@@ -20,7 +20,8 @@ theorem witness_minimum (i j : Fin 3) (hij : i ≠ j) (a b : ℝ) :
   have ha := cube_max_nonneg a
   have hb := cube_max_nonneg b
   fin_cases i <;> fin_cases j <;>
-    norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at * <;> nlinarith
+    norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at hij <;>
+    norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] <;> nlinarith
 
 /-- Up to order, every minimizing pair uses rays 0 and 1 and reaches radius one. -/
 theorem witness_equality (i j : Fin 3) (hij : i ≠ j) (a b : ℝ) :
@@ -34,7 +35,9 @@ theorem witness_equality (i j : Fin 3) (hij : i ≠ j) (a b : ℝ) :
   · intro he
     have hp : (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) := by
       fin_cases i <;> fin_cases j <;>
-        norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at * <;> nlinarith
+        norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at hij <;>
+        norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ] at he <;>
+        norm_num <;> nlinarith
     have hz : (max (1-a) 0)^3 = 0 ∧ (max (1-b) 0)^3 = 0 := by
       rcases hp with ⟨hi, hj⟩ | ⟨hi, hj⟩
       · norm_num [witnessRisk, witnessProbability, Fin.sum_univ_succ, hi, hj] at he
