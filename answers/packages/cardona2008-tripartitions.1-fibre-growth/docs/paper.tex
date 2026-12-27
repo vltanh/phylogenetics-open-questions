@@ -1,281 +1,621 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{hyperref}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
-\title{The largest tripartition classes in binary tree-child networks}
-\author{Formal Phylogenetics research draft}
-\date{2 December 2026}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Set}{F_{\mathrm{set}}}
+\newcommand{\Bag}{F_{\mathrm{multi}}}
+\newcommand{\dom}{\mathop{\rm Dom}}
+\newcommand{\per}{\mathop{\rm per}}
+\newcommand{\Piv}{\mathcal J}
+\title{How many tree-child networks share their tripartitions?}
+\author{The-Anh Vu-Le}
+\date{}
 
 \begin{document}
 \maketitle
-
 \begin{abstract}
-For unweighted arc tripartitions, the largest class with a common
-set or multiset among rooted binary tree-child networks on \(n\) taxa
-has size \(\exp(n\log n+O(n))\). The lower bound is \((n-2)!\)
-even for a common multiset and a common leaf-labelled reachability
-order. That example has an exactly counted class within its fixed
-reachability order. For the upper bound, the tripartitions determine
-the reachability order up to the lengths of certain chains, after
-which only the shortcuts vary. With unbounded hybrid indegree,
-one arc-set class can be infinite on four taxa and multiset class sizes
-are unbounded on the same fixed labels.
+On \(n\ge 2\) labelled leaves, the largest family of nonisomorphic binary
+tree-child networks with the same multiset of arc tripartitions has size
+\((n-2)!\). For a given network the exact size of its class is the
+permanent of a matrix testing alternative shortcut arcs independently.
+If repetitions are discarded, the largest class has logarithm
+\(n\log(2n)-n+O(\sqrt n\log n)\).
+The B and AB weights of Cardona, Rossell\'o and Valiente leave both
+equivalence relations unchanged in the binary class.
+Allowing unbounded hybrid indegree makes a single set class infinite
+already on two leaves. On each fixed leaf set of size at least three,
+multiset classes can grow exponentially in the number of vertices,
+even with both weights retained.
 \end{abstract}
 
-\section{Tripartitions and the extremal question}
+\section{The question and the descriptors}
 
-A rooted binary network on \(X\) is a finite acyclic directed graph of
-the following types. Its root has indegree zero and outdegree two.
-Its leaves have indegree one and are bijectively labelled by \(X\).
-Its other vertices have degree pairs \((1,2)\) or \((2,1)\), with the
-latter called reticulations. Each internal vertex of a tree-child
-network has a child of indegree one. We allow shortcuts, meaning
-arcs whose endpoints are already joined in the same direction by a
-path of length at least two. Isomorphisms preserve the leaf labels.
+Cardona, Rossell\'o and Valiente ask how well tripartitions discriminate
+phylogenetic networks \cite[Sec.~10, p.~369]{trip}. Their Fig.~12
+exhibits a collision on tree-child networks. Their Theorem~8 and
+Corollary~9 establish separation under the extra requirement that
+hybrid parents be incomparable. We quantify discrimination by the
+number of isomorphism classes consistent with one observation, called
+its \emph{fibre}. We allow comparable parents throughout.
 
-At a vertex \(v\), let \(C(v)\) consist of its reachable leaves and
-\(A(v)\) of the leaves \(x\) such that every root-to-\(x\) path
-contains \(v\). Paths of length zero are allowed. Each arc \(u\to v\)
-contributes the unweighted tripartition
+A rooted network is a finite simple directed acyclic graph with a
+root from which every vertex is reachable. Its leaves are bijectively
+labelled by \(X\), where \(n=|X|\ge2\). Isomorphisms preserve the root
+and labels. In the binary model the root has degree pair \((0,2)\),
+leaves have \((1,0)\), and other vertices have \((1,2)\) or \((2,1)\)
+in the order (indegree, outdegree). A vertex of indegree at least two
+is a \emph{hybrid}. A vertex of indegree one is \emph{ordinary}. Every nonleaf has a child of indegree one, the
+tree-child condition. We later let hybrid indegree vary, keeping the
+other restrictions. This gives a subclass of the tree-child networks
+of \cite[Sec.~9]{trip}.
+
+Write \(u\preceq v\) when \(u\) reaches \(v\), including equality.
+Write \(u\prec v\) for strict order. A vertex \(u\) dominates \(v\)
+if every path from the root to \(v\) contains \(u\). Let
 \[
- (A(v),\,C(v)\setminus A(v),\,X\setminus C(v)).
+ C(u)=\{x\in X:u\preceq x\},\qquad
+ A(u)=\{x\in X:u\text{ dominates }x\},\qquad
+ K(u)=(C(u),A(u)).
 \]
-These are the tripartitions of \cite[Sec.~3]{trip}. An arc set of
-tripartitions discards repeated triples and an arc multiset keeps
-them. For \(n=|X|\), let \(F_{\mathrm{set}}(n)\) and \(F_{\mathrm{multi}}(n)\)
-be the largest number of pairwise nonisomorphic binary tree-child
-networks with a common arc set or arc multiset of tripartitions,
-respectively.
+Each arc into \(u\) contributes the tripartition
+\((A(u),B(u),X\setminus C(u))\), with \(B(u)=C(u)\setminus A(u)\).
+This is equivalent to recording the key \(K(u)\).
+The arc multiset has multiplicity
+\(\mu(K)=\sum_{u:K(u)=K}\deg^-(u)\). The arc set records its
+support. The root contributes no incoming arc. For \(x\in C(u)\),
+the weight of \(x\) is the maximum number of hybrids on a directed
+path from \(u\) to \(x\), endpoints included. The B scheme records
+weights on \(B(u)\) and the AB scheme on all of \(C(u)\)
+\cite[Sec.~3, p.~358]{trip}. No parent-cluster data are appended.
 
-\begin{theorem}\label{thm:growth}
-For \(n\ge3\),
+Let \(\Bag(n)\) and \(\Set(n)\) denote the largest binary tree-child
+fibres for the multiset and the set. Write
 \[
- (n-2)!\ \le F_{\mathrm{multi}}(n)
- \ \le F_{\mathrm{set}}(n)
- \ \le 2^{8n}(4n)^{n-1}.
+ D(N)=\prod_{i=0}^{N-1}(2i+1),\qquad N=n-1.
 \]
-In particular, the logarithm of each extremal class size is
-\(n\log n+O(n)\).
+The main bounds, valid under every weighting convention above, are
+\[
+ \Bag(n)=(n-2)!,\qquad
+ \frac{D(N)}{(2N+1)^{\,2\lfloor\sqrt N\rfloor+1}}\le \Set(n)\le D(N).
+\]
+A set forgets enough information to increase the largest fibre by a
+factor \(2^{n+o(n)}\). The multiset proof recovers the whole
+reachability order. For sets the argument instead locates each shortcut
+tail by a single insertion into an ordered chain.
+
+\section{Recovering the order and counting a multiset fibre}
+
+A cover \(u\lessdot v\) is a strict comparison with no intermediate
+vertex. Every cover is an arc. The other arcs are \emph{shortcuts}.
+Their tails are \emph{senders}. In a binary tree-child network a shortcut
+enters a hybrid, since the indirect path supplies another parent.
+At most one shortcut enters a given head. Otherwise each of its two
+parents would have to reach the other. A sender has an ordinary
+child of indegree one, so at most one shortcut leaves it.
+
+\begin{theorem}\label{thm:order}
+In a binary tree-child network, the support determines the order of
+distinct keys and the indegree of the first occurrence of each key.
+The multiset determines the full labelled order, vertex keys, indegrees
+and domination relation up to unique isomorphism of these data.
+On this order, all networks in the fibre differ only in the matching
+of shortcut heads to senders.
 \end{theorem}
-
-The 2008 paper asks for the discriminating power of tripartitions
-\cite[Sec.~10, p.~369]{trip}. Its Fig.~12 gives a failure of
-separation on tree-child networks. Its Theorem~8 and Corollary~9
-give separation when hybrid parents are incomparable in reachability,
-which forbids shortcuts. Theorem~\ref{thm:growth} quantifies the
-largest classes when shortcuts are allowed. The exact extremal binary
-class sizes are not determined here.
-
-\section{A factorial class with fixed reachability}
-
-Let \(k=n-2\ge1\). The leaf labels are \(a,c,d_1,\ldots,d_k\).
-Start with the following directed graph \(R_k\):
-\[
-\begin{gathered}
- r\ \to\ x_1\ \to\ \cdots\ \to\ x_k\ \to\ p,
- \qquad p\to a,\quad p\to g,\qquad
- g\ \to\ u_1\ \to\ \cdots\ \to\ u_k\ \to\ c,\\
- u_j\to h_j\to d_j\qquad(1\le j\le k).
-\end{gathered}
-\]
-Thus \(R_k\) is a rooted tree with some vertices of outdegree one.
-For each permutation \(\pi\) of \([k]\), form the network
-\(N_\pi\) by adding arcs \(r\to g\) and \(x_i\to h_{\pi(i)}\)
-for all \(i\). These arcs run forward along reachability in
-\(R_k\) and are redundant for that order. Each of \(r,x_i\)
-acquires a second child and keeps a tree child. Each of \(g,h_j\)
-acquires a second parent and retains its sole tree child.
-Consequently the networks \(N_\pi\) are binary and tree-child.
-
-\begin{theorem}\label{thm:fixed}
-There are exactly \((k+1)!\) binary tree-child networks, up to
-leaf-label-preserving isomorphism, with leaf-labelled reachability
-order isomorphic to that of \(R_k\). Among these networks, exactly
-\(k!\) have the tripartition set of \(N_{\mathrm{id}}\).
-They are the \(N_\pi\), and they all have the same tripartition
-multiset as \(N_{\mathrm{id}}\).
-\end{theorem}
-
 \begin{proof}
-All \(N_\pi\) have the same reachable leaf sets and indegrees.
-The sets of paths to \(a\) and \(c\) are independent of \(\pi\).
-For each \(j\), the only strict ancestors of \(d_j\) other than
-itself are \(r,h_j\). Indeed, the path through \(r\to g\) and
-the path along the donor chain followed by the shortcut into
-\(h_j\) have only \(r,h_j,d_j\) in common. Thus \(A(v)\) is
-independent of \(\pi\) for every vertex \(v\). As each triple is
-counted once per incoming arc of its vertex, the arc multisets agree.
+Every vertex \(v\) is visible, meaning \(A(v)\ne\varnothing\).
+Follow children of indegree one until reaching a leaf. Every path
+to that leaf uses the same terminal segment. If \(u\) reaches a leaf
+in \(A(v)\), a path through \(u\) to that leaf contains both \(u,v\),
+so they are comparable. This visible comparison and the resulting
+order of keys are related to the quotient in \cite{topology}.
 
-Every graph with the given reachability order must contain its
-Hasse arcs, and other arcs must be shortcuts. Here the Hasse arcs
-are exactly the arcs of \(R_k\). Use any leaf-label-preserving
-order isomorphism to pull the new arcs back to its named vertices.
-The degree constraints force a total of \(k+1\) new arcs.
-The root needs one more outgoing arc. The \(2k+1\) vertices
-\(x_i,g,h_j\) each have degree pair \((1,1)\) in \(R_k\), so
-each needs exactly one additional incidence. All others already
-have their required degrees. Each \(h_j\) must receive an arc
-because its only strict descendant is its existing child.
+If \(C(v)\subsetneq C(u)\), comparability gives \(u\prec v\).
+Vertices with equal \(C\) form a chain. Suppose \(u\prec v\) on this
+chain and choose \(a\in A(u)\). Append a path from \(v\) to \(a\)
+to any root path ending at \(v\). The occurrence of \(u\) must be
+in the prefix, so \(u\) dominates \(v\) and \(A(v)\subseteq A(u)\).
+Thus distinct keys compare by proper reverse inclusion of \(C\),
+or by proper reverse inclusion of \(A\) when \(C\) agrees. Every
+key forms a convex chain. Adjoin the root key \((X,X)\) to the
+observed support if absent.
 
-Exactly one of \(x_1,\ldots,x_k,g\) must therefore receive an
-arc. If it were \(x_i\), its \(R_k\)-parent \(r\) or \(x_{i-1}\)
-would be a sender. Both of that parent's children would then
-be reticulations, since one is \(x_i\) and the extra arc always
-enters a vertex that receives an additional parent. This
-contradicts the tree-child condition. Thus \(g\) receives the
-remaining arc. All \((k+1)!\) bijections from the senders
-\(r,x_1,\ldots,x_k\) to the receivers \(g,h_1,\ldots,h_k\)
-are feasible. Each adds just shortcuts already allowed by the
-reachability relation, and every sender keeps a tree child.
+For \(u\preceq v\), domination of \(v\) by \(u\) is equivalent to
+\(A(u)\cap A(v)\ne\varnothing\). One direction uses visibility of
+\(v\) and the other uses the same path extension. For a cover
+\(u\lessdot v\) this intersection condition is equivalent to
+\(\deg^-(v)=1\). Indeed if \(u\) dominates \(v\), any other parent
+would be strictly between them. The converse follows from unique
+parenthood. In particular all but the first member of a fixed
+\(C\)-chain have indegree one.
 
-All completions fix the entire unique backward chain from \(a\)
-through \(p,x_k,\ldots,x_1,r\), since none of these vertices
-receive any new arcs. The parent \(h_j\) of each labelled leaf
-\(d_j\) is fixed as well. The remaining receiver \(g\) is the other
-child of \(p\). Hence distinct assignments of added arcs are
-nonisomorphic.
-
-If the additional parent of \(g\) is \(x_i\), every root-to-\(c\)
-path contains \(x_i\). It also dominates \(a\) and reaches all
-of \(X\). In each \(N_\pi\) the only nonroot vertices that reach
-all of \(X\) are \(p,x_1,\ldots,x_k\), and their strict sets
-are all \(\{a\}\). The pair \((C(x_i),A(x_i))\) in this
-completion therefore gives an arc tripartition absent in
-\(N_{\mathrm{id}}\). The completions with its tripartition set
-are exactly those with \(r\to g\), the claimed \(k!\) choices.
+For the first member of a nonroot key, the incoming covers come
+from the last members of its immediate predecessor keys. The
+intersection test on any such cover gives indegree one or two.
+The first member of the root key is the root. Thus the length of
+a key chain with first indegree \(d\) is \(\mu(K)+1-d\).
+Expanding each key to this length recovers the order. Leaf \(x\)
+is the last member of its singleton cluster. A labelled order
+isomorphism preserves clusters, hence preserves rank on every
+\(C\)-chain, proving uniqueness. Outdegrees follow from indegrees
+and the leaf markings. The deficits of the cover graph relative
+to these degrees specify precisely the senders and shortcut heads,
+each with deficit one.
 \end{proof}
 
-\section{Bounding every class}
+For a network \(G\) let \(\dom(v)\) be its set of dominators.
+Form a zero-one matrix \(M_G\) indexed by shortcut heads \(y\) and
+senders \(x\). Set \(M_G(y,x)=1\) exactly when \(x\prec y\),
+\(x\not\lessdot y\) and
+\[
+ \dom(y)=\{y\}\cup\left(\dom(x)\cap
+          \bigcap_{u\lessdot y}\dom(u)\right).
+\]
+Each row can equivalently be indexed by its sender in \(G\).
 
-Let \(t\) be the number of nonroot internal tree vertices and
-\(b\) the number of reticulations. The degree sum gives
-\(t=n+b-2\). Every one of the \(t+1+b\) internal vertices has
-at least one child of indegree one, and those children
-are all distinct across the parents. Since there are \(t+n\)
-vertices of indegree one, \(b\le n-1\). The total number of
-vertices is therefore at most \(4n-3\).
+\begin{theorem}\label{thm:permanent}
+The multiset fibre containing a binary tree-child network \(G\)
+has size \(\per M_G\). In particular the empty matrix gives size one.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:order}, a network in the fibre induces a matching
+on the same order. For every nonroot vertex \(v\) the dominators
+other than itself are the common dominators of all its parents, by
+considering the last arc of each path. Hence every matched entry
+is one.
 
-Every vertex of a tree-child network is visible, meaning that
-its \(A\)-set is nonempty. To see this, repeatedly choose a
-child of indegree one until reaching a leaf. The resulting
-suffix occurs on every root path to that leaf. An arc tripartition
-set gives all distinct keys \((C,A)\) after adding the
-root's key \((X,X)\).
+Conversely add the arcs of any perfect matching of ones to the
+cover graph. These arcs go strictly forward and leave all comparisons
+unchanged. They fill exactly the degree deficits, and each ordinary
+child witnessing the tree-child condition in \(G\) remains a cover
+child of indegree one. By induction in the order, all dominator sets
+are unchanged. The root case is immediate, the nonheads keep their
+parent sets and the matrix test handles every changed parent set.
+Thus keys and indegrees agree. Distinct matchings give nonisomorphic
+networks by the rigidity of the labelled order.
+\end{proof}
 
-We record the reachability information in these keys.
-If \(u\) reaches a leaf \(x\in A(v)\), then \(u,v\) lie on
-a common root-to-\(x\) path and hence are comparable.
-For \(C(v)\subsetneq C(u)\), this observation forces
-\(u\) to reach \(v\), and the reverse order is impossible.
-For \(C(u)=C(v)\), both vertices are comparable. If \(u\)
-reaches \(v\), append a path from \(v\) to a leaf of \(A(u)\)
-to any root-to-\(v\) path. The resulting path contains \(u\),
-so \(u\) dominates \(v\) and \(A(v)\subseteq A(u)\).
-Consequently the reachability of two different keys is determined
-by strict inclusion of their \(C\)-sets, or strict inclusion
-of their \(A\)-sets when the \(C\)-sets coincide. Each key
-class is itself a chain. This uses the visible comparison
-behind \cite[Lemma~33]{cluster} and gives the reachability part
-of the joint quotient in \cite{topology}.
+\begin{lemma}\label{lem:factorial}
+Every binary tree-child multiset fibre on \(n\ge2\) leaves has size at
+most \((n-2)!\).
+\end{lemma}
+\begin{proof}
+With \(b\) hybrids and \(t\) internal tree vertices other than the root,
+the degree sum gives \(t=n+b-2\). Choosing one child of indegree one
+per nonleaf gives \(t+1+b\le t+n\), hence \(b\le n-1\). In particular
+the network has \(2(n+b)-1\) vertices. Let \(s\) be the number of
+shortcuts. Theorem~\ref{thm:order} bounds the fibre by \(s!\), with
+\(s\le b\). Only \(s=b=n-1\) needs more care.
 
-Choose a positive integer chain length for each key, summing
-to at most \(4n-3\). For any fixed ordering of the keys these
-lengths inject into subsets of \(\{1,\ldots,4n\}\) by taking
-their partial sums. There are at most \(2^{4n}\) choices.
-Given the lengths, the full leaf-labelled reachability order
-is fixed up to isomorphism: replace each key by its chain
-and keep all comparisons between different keys.
-The leaf of label \(x\) is the last vertex of the chain of
-key \((\{x\},\{x\})\). This fixes all leaf markings.
+In this case every hybrid receives a shortcut. Choose a hybrid \(y\)
+with no hybrid strictly above it. Its shortcut parent \(x\) reaches
+the other parent by a nonempty path. This other parent has a unique
+root path, so \(x\) dominates \(y\). In any other matching arising
+in the fibre, the shortcut parent \(x'\) of \(y\) likewise dominates
+\(y\). Domination and reachability agree across the fibre. Applying
+domination to a path ending with \(x'\to y\) gives \(x\preceq x'\),
+and the reverse gives \(x'\preceq x\). Hence the pair is forced,
+leaving at most \((s-1)!\) matchings.
+\end{proof}
 
-For a fixed order of at most \(4n-3\) vertices, every graph
-must contain the Hasse arcs. Any other arc is a shortcut
-and enters a reticulation, since an alternate path must reach
-the same head by a different parent. Two shortcuts cannot
-enter the same reticulation: each alternate path would have
-to reach the other parent, contrary to acyclicity. Thus
-there are at most \(n-1\) shortcut heads. The head set has
-at most \(2^{4n}\) choices, and the tails at most
-\((4n)^{n-1}\) choices. Multiplying the bounds proves the
-upper estimate in Theorem~\ref{thm:growth}. Its lower estimate
-comes from Theorem~\ref{thm:fixed}. Using the elementary
-bounds \(\log(m!)=m\log m+O(m)\) gives the two logarithmic
-asymptotics.
+\section{A sharp family for multisets}
 
-For comparison, Fuchs, Yu, and Zhang prove that the number of
-all binary tree-child networks has logarithm \(2n\log n+O(n)\)
-\cite[Theorem~1]{enumeration}. Their degree convention adds a
-planted root of outdegree one, which gives a bijection with
-the networks here on \(n\ge2\) leaves. Counting all networks
-alone therefore gives a weaker upper coefficient. The
-quantitative result above concerns unweighted arc tripartitions
-and the stated binary class.
+For \(d,k\ge0\) start with the chain and branches
+\[
+\begin{gathered}
+ r\to x_1\to\cdots\to x_d\to p\to g\to u_1\to\cdots\to u_k\to c,\\
+ p\to a,\qquad u_j\to h_j\to d_j\quad(1\le j\le k).
+\end{gathered}
+\]
+Empty runs are omitted. The leaves are \(a,c,d_1,\ldots,d_k\).
+For a function \(f\) from \(r,x_1,\ldots,x_d\) to
+\(g,h_1,\ldots,h_k\), add the arcs \(v\to f(v)\).
+Call the assignment \emph{anchored} if it is onto and \(f(r)=g\).
+
+\begin{lemma}\label{lem:spine}
+Every surjective assignment gives a tree-child network, binary
+when the assignment is bijective. At fixed \(d,k\), distinct
+assignments give nonisomorphic networks.
+\end{lemma}
+\begin{proof}
+Each added arc is a shortcut. The chain from \(r\) to \(c\) and the
+branches remain the cover graph. Every sender keeps a child of
+indegree one. The vertices \(p,u_j\) keep such a child as well, and
+the heads \(g,h_j\) have indegree one plus the number of assignments
+to them and a sole child of indegree one. These are all internal
+vertices. In the order, the ancestors of \(c\), including \(c\),
+are exactly the displayed chain. Its positions are fixed by an
+isomorphism. Each \(h_j\) is fixed as the unique parent of the
+labelled leaf \(d_j\), so the assignment is recovered.
+\end{proof}
+
+Write \(R_k\) for the cover graph when \(d=k\).
+When \(k\ge1\), identify both ordered lists of senders and receivers
+with \(\{0,\ldots,k\}\), starting with \(r\) and \(g\), respectively.
+Write \(N_\pi\) for the assignment of a permutation \(\pi\).
+
+\begin{lemma}\label{lem:fixed}
+The binary tree-child networks with the labelled order of \(R_k\)
+are precisely the \((k+1)!\) networks \(N_\pi\) for \(k\ge1\).
+For general \(d,k\), all anchored assignments have the same
+support, even across different \(d\) at fixed \(k\). At fixed \(d,k\)
+their multisets agree whenever their numbers of assignments to
+each head agree.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:spine} gives distinct valid completions.
+Conversely pull a completion back to the labelled cover graph.
+All additional arcs are shortcuts, so each enters a hybrid.
+The root has one missing outgoing arc. Each \(x_i,g,h_j\) has
+cover degrees \((1,1)\), hence needs one more incidence. The
+forks \(p,u_j\) and leaves have no missing degrees. Each \(h_j\)
+must receive, since it has no further descendant to which it
+could send. Each \(x_i\) has to be ordinary, since its predecessor
+has no other cover child and any shortcut child is hybrid. So all
+\(x_i\) send, and \(g\) must receive. This forces a bijection.
+
+For the anchored case there is a unique path to \(a\), through
+the chain down to \(p\). The dominators of \(c\) are \(r\) and
+the chain from \(g\) to \(c\), using \(r\to g\). For \(d_j\),
+a path through that arc and a path along the sender chain taking
+a shortcut into \(h_j\) meet only at \(r,h_j,d_j\). These are
+therefore all dominators of \(d_j\). The reachable clusters follow
+from the cover graph. In particular the \(x_i\) all have the key
+\((X,\{a\})\) of \(p\). Sending these positions to \(p\) and
+identifying the other named vertices matches all nonroot keys in
+both directions across different \(d\). At fixed \(d\) and head
+counts, corresponding indegrees agree as well.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+For \(k\ge1\), exactly the \(k!\) permutations fixing zero give
+the support of \(N_{\rm id}\), and all give its multiset. For all
+\(n\ge2\), \(\Bag(n)=(n-2)!\).
+\end{theorem}
+\begin{proof}
+The anchored permutations agree by Lemma~\ref{lem:fixed}. Otherwise
+some \(x_i\) is the extra parent of \(g\). It dominates both \(a\)
+and \(c\), since both routes into \(g\) pass through it. No nonroot
+vertex has these strict descendants in the anchored case. Thus the
+supports differ. The anchored class gives the required lower bound
+for \(k=n-2>0\). For \(n=2\) use Lemma~\ref{lem:spine} with
+\(d=k=0\). Lemma~\ref{lem:factorial} gives the upper bound.
+\end{proof}
+
+\section{An insertion bound for sets}
+
+Work with chains of constant \(C\), which can contain several
+different keys. Call the last vertex of each such chain its
+\emph{anchor}. A nonleaf anchor is called a \emph{fork}.
+
+\begin{lemma}\label{lem:skeleton}
+The support identifies the anchors, hybrids and the cover parents of
+each hybrid. It identifies the shortcut heads, each having a unique
+cover parent called its primary parent. The primary parents are
+distinct forks. Every remaining vertex is a sender, named by its
+shortcut head.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:order}, the first key of each cluster and its
+first indegree are known, as is the last key. Only the first vertex
+can be a hybrid. The last vertex of a singleton cluster is its labelled
+leaf. Every vertex with a single cover child shares its cluster with
+that child. A vertex with two cover children cannot have a proper
+descendant of the same cluster. Otherwise one of those children
+would have the full cluster and would be comparable to the other
+by visibility, contradicting the covers. Thus anchors are exactly
+the leaves and the vertices with two cover children. The remaining
+vertices have one cover child and are either hybrids or senders.
+
+Each cover parent of a hybrid is a fork. Indeed the comparison
+to the hybrid strictly decreases the cluster, so any later vertex
+of the parent's cluster would be intermediate. The cover parents
+are therefore the anchors corresponding to the immediate predecessor
+keys of the hybrid. The hybrids with a single cover parent are
+exactly the shortcut heads. No fork is a parent of two hybrids by
+the tree-child condition. Finally each shortcut head identifies its
+unique sender, independently of the cluster to which that sender
+belongs.
+\end{proof}
+
+\begin{theorem}\label{thm:slots}
+For all \(n\ge2\), \(\Set(n)\le D(n-1)=(2n-3)!!\).
+In particular \(\Set(n)\le 2^{8n}(4n)^{n-1}\) for \(n\ge3\).
+\end{theorem}
+\begin{proof}
+Use the vertex names supplied by Lemma~\ref{lem:skeleton}. Write
+\(s,b,f\) for the numbers of senders, hybrids and forks. The
+degree sum and the injection of nonleaves into ordinary children
+give \(s\le b\le n-1\) and \(f=n+b-1-s\).
+For each sender \(x\) write \(p_x\) for the primary parent of its
+target. An indirect path to the target ends with its primary arc,
+so \(x\prec p_x\) and \(C(x)\supseteq C(p_x)\).
+
+Start with each anchor and the optional initial hybrid in its chain.
+Insert senders in decreasing order of \(|C(p_x)|\), breaking ties
+once for the whole fibre. At step \(i=1,\ldots,s\), record the
+first already present vertex after \(x\) in its own cluster chain.
+Such a vertex exists because of the anchor. It cannot be a hybrid,
+and its cluster contains the nonsingleton cluster \(C(p_x)\), so
+it is a fork or an earlier sender. This record suffices to reconstruct
+the chain by inserting \(x\) immediately before that vertex.
+After the last insertion the chains and strict cluster inclusions
+recover all comparisons, hence all covers. The shortcut arcs are
+specified by the sender names. The code therefore distinguishes
+networks up to labelled isomorphism.
+
+No primary fork of a later sender \(y\) is a possible record. If
+\(C(p_y)\) contained \(C(p_x)\), the inclusion would be proper
+because these are distinct anchors, forcing \(y\) earlier. Thus
+the number of choices at step \(i\) is at most
+\[
+ f-(s-i)+(i-1)=n+b-2s+2i-2
+ \ \le\ 2(n-1-s+i)-1 .
+\]
+The product gives the last \(s\) factors of \(D(n-1)\), which is
+at most \((2n)^{n-1}\).
+\end{proof}
+
+\section{Large set fibres by moving donors}
+
+Fix \(N>0\). Use a word of distinct symbols \(S_i,P_i\)
+for \(1\le i\le N\) occupying positions \(0,\ldots,2N-1\).
+Write \(s_i,p_i\) for their positions. Require \(s_i<p_i\)
+and \(p_1<\cdots<p_N\). Choose \emph{pivots} \(\Piv\subseteq[N]\).
+All pivot donors \(S_j\), \(j\in\Piv\), precede all \(P_i\)
+and occur in decreasing index order. For each nonpivot \(i\) require
+some \(j\in\Piv\) with
+\[
+ j<i,\qquad s_j<s_i<p_j .
+\]
+Call these nonpivot donors hidden.
+
+Use vertices \(b_0,\ldots,b_{2N}\) with root \(b_0\), terminal leaf
+\(c=b_{2N}\), hybrids \(g_i\), and side leaves \(z_i\).
+Every \(g_i\) has parents \(b_{s_i},b_{p_i}\).
+Include \(b_{s_i}\to b_{s_i+1}\). The remaining arcs are
+\[
+\begin{array}{c|cc}
+ &\text{continuation}&\text{side leaf}\\ \hline
+ i\in\Piv & g_i\to b_{p_i+1}& b_{p_i}\to z_i\\
+ i\notin\Piv & b_{p_i}\to b_{p_i+1}& g_i\to z_i .
+\end{array}
+\]
+Thus the main line visits all \(b_t\) in order, interleaving the
+pivot hybrids just after their primary positions.
+
+\begin{lemma}\label{lem:pivots}
+All admissible words with the same pivot indices give binary
+tree-child networks with the same support. Distinct words give
+nonisomorphic networks.
+\end{lemma}
+\begin{proof}
+The line and the side branches reach every vertex. The degree and
+tree-child conditions follow from the arcs above. The time stamps
+\[
+ \tau(b_t)=2t,\qquad \tau(g_i)=2p_i+1,\qquad \tau(z_i)=2p_i+2
+\]
+increase along every arc. The nonhybrids other than the side leaves
+are exactly the \(b_t\), ordered by reachability. The last such
+vertex reaching \(z_i\) is \(b_{p_i}\). Its hybrid child is \(g_i\),
+whose other parent identifies \(s_i\). This recovers the word.
+
+A vertex \(x\) reaches \(b_t\) just when it is on the line and
+\(\tau(x)\le2t\). It dominates \(b_t\) exactly when, in addition,
+\[
+ \forall j\in\Piv,\quad
+ p_j<t \ \Longrightarrow\
+ \tau(x)\le2s_j\ \text{ or }\ 2p_j<\tau(x).
+\]
+Write \(Q(x,t)\) for all these conditions together. For necessity,
+each shortcut \(b_{s_j}\to g_j\) with \(p_j<t\) bypasses precisely
+the indicated part of the line. For sufficiency, every path to
+\(b_t\) stays on the line with just such intervals skipped. A line
+vertex missed by the path belongs to a skipped interval, contradicting
+the condition.
+
+The leaf \(z_i\) and, for \(i\notin\Piv\), the vertex \(g_i\)
+both reach and dominate \(z_i\). For all other \(x\), reachability
+of \(z_i\) is equivalent to being on the line at or before \(b_{p_i}\).
+Domination of \(z_i\) is equivalent to \(Q(x,p_i)\) together with
+\[
+ i\notin\Piv\quad\Longrightarrow\quad
+ \tau(x)\le 2s_j\quad\text{for every }j\in\Piv,\ j<i .
+\]
+Indeed for a nonpivot the extra requirement is domination of
+\(b_{s_i}\), since \(g_i\) has two parents. Choose a pivot \(a<i\)
+with \(s_a<s_i<p_a\). If \(x\) dominates both parents,
+\(\tau(x)\le2s_i<2p_a\), so \(Q(x,p_i)\) forces
+\(\tau(x)\le2s_a\). For \(j<a\) the reverse order of pivot donors
+gives the required bound. For \(a<j<i\), \(p_j>p_a\) and
+\(Q(x,p_i)\) gives it directly. Conversely the extra condition at
+\(a\) places \(x\) before \(b_{s_i}\), and \(Q(x,p_i)\) then
+implies \(Q(x,s_i)\).
+
+Consequently the keys at all primary positions, pivot donors, gates
+\(g_i\) and leaves depend only on the pivot set. The comparisons in
+the formulas involve only primary positions and pivot donors, whose
+relative order is fixed. At a hidden donor the same comparisons
+hold as at the next position \(b_{s_i+1}\), so its key repeats.
+Following these repetitions leads to a nonhidden position. The root
+is always the pivot donor with greatest index, since a hidden donor
+cannot come first. Thus the nonroot keys agree as sets.
+\end{proof}
+
+For a list of nonnegative integers describing blocks, start at
+width \(u=0\) and volume \(V=1\). A block with \(m\) hidden
+donors changes these values by
+\[
+ (u,V)\longmapsto
+ \left(u+1+m,\ V\prod_{i=0}^{m-1}(2u+1+i)\right).
+\]
+The list in the formalization places the last block first.
+
+\begin{theorem}\label{thm:layers}
+At every positive final width \(N\), there are \(V\) pairwise
+nonisomorphic binary tree-child networks sharing one support on
+\(N+1\) leaves. In particular
+\[
+ D(N)\le \Set(N+1)(2N+1)^{\,2\lfloor\sqrt N\rfloor+1}.
+\]
+\end{theorem}
+\begin{proof}
+Start with the empty word. At width \(u\) add a pivot with index
+\(u+1\) by prepending its donor and appending its primary. Add
+\(m\) hidden pairs successively in increasing index order. Append
+the primary at the end and insert the donor strictly between the
+new pivot's donor and primary. With \(i\) hidden pairs of this
+block in place there are \(2u+1+i\) such gaps. Each choice respects
+the conditions, and deleting the last pair recovers the previous
+word. These operations give \(V\) distinct words with the same pivot
+indices. Apply Lemma~\ref{lem:pivots}.
+
+For \(b=\lfloor\sqrt N\rfloor\), partition \(N\) into at most
+\(b+1\) positive summands of size at most \(b+1\), possible since
+\(N<(b+1)^2\). Use blocks with these increments, so \(m\le b\).
+For \(0\le i<m\),
+\[
+ (2(u+i)+1)(u+1)\le(2u+1+i)(u+1+m),
+\]
+since \(i(u+1)\le m(2u+1+i)\). Multiplication bounds the ratio
+of the first \(m\) new factors of \(D\) to the volume increment by
+\(((u+1+m)/(u+1))^b\). The remaining new factor is at most
+\(2N+1\). The ratios telescope after increasing \(u+1+m\) in each
+numerator to the new width plus one. For \(q\) blocks this gives
+\[
+ D(N)\le V(2N+1)^q(N+1)^b\le V(2N+1)^{2b+1}.
+ \qedhere
+\]
+\end{proof}
+
+Together Theorems~\ref{thm:slots} and~\ref{thm:layers} give
+\(\log\Set(n)=\log D(n-1)+O(\sqrt n\log n)\).
+Using \(D(N)=(2N)!/(2^N N!)\) and comparing
+\(\sum_{j=1}^m\log j\) with its integral yields
+\[
+ \log\Set(n)=n\log(2n)-n+O(\sqrt n\log n),\qquad
+ \log\frac{\Set(n)}{\Bag(n)}=n\log 2+O(\sqrt n\log n)
+\]
+by Theorem~\ref{thm:exact}. The exact value of \(\Set(n)\)
+for general \(n\) is open.
+
+\section{What the weights reveal}
+
+\begin{lemma}\label{lem:weight}
+In any rooted acyclic network, for \(u\preceq v\), the maximum
+number of hybrids on a path from \(u\) to \(v\) equals the maximum
+cardinality of a chain of hybrids in the closed interval \([u,v]\).
+\end{lemma}
+\begin{proof}
+The hybrids on any such path form a chain. Conversely, list any
+such chain in order, join successive elements by paths and append
+the requisite initial and final segments. For the empty chain use
+any path from \(u\) to \(v\). Acyclicity prevents repetitions beyond
+the common endpoints of the segments.
+\end{proof}
+
+Use this chain description for the weights, with value zero at
+unreachable leaves.
+
+\begin{theorem}\label{thm:weight}
+On binary tree-child networks, equality of the arc sets is
+equivalent to equality of the B-weighted sets and to equality of
+the AB-weighted sets. The same holds separately for arc multisets.
+\end{theorem}
+\begin{proof}
+Forgetting the weights recovers the unweighted observation, summing
+multiplicities over each key when necessary. Conversely, for
+multisets the order and the hybrid markings of Theorem~\ref{thm:order}
+match the chains in every relevant interval, and preserve the
+multiplicities from the indegrees.
+
+For sets, use the hybrid correspondence of Lemma~\ref{lem:skeleton}.
+A nonroot occurrence of any key can be matched to one with the
+same hybrid status. This holds for hybrids by the correspondence.
+For ordinary occurrences, if the occurrence found in the other graph
+is a hybrid, its only child is ordinary with the same key. Indeed
+a path to a leaf through either of them passes through both.
+
+A vertex reaches a hybrid exactly when it is that hybrid or the
+hybrid cluster is a proper subset of its cluster. This uses visibility
+and the fact that a hybrid can only be first in its cluster. Thus
+matched occurrences reach corresponding hybrids. The order among
+hybrids follows from cluster inclusions, and which leaves lie below
+them follows from their clusters. The longest chain sizes agree in
+each relevant interval, proving equality under both schemes.
+\end{proof}
 
 \section{Unbounded hybrid indegree}
 
-The original tree-child convention in \cite[Sec.~9]{trip}
-allows arbitrary hybrid indegree. To distinguish this from
-the binary bound, we retain outdegree two at the root and
-internal tree vertices and outdegree one at hybrids.
+The assumption on hybrid indegree in the finite bounds is essential.
+Here tree vertices still branch into two children and hybrids have
+one child, but hybrids may have any indegree at least two.
 
-\begin{theorem}\label{thm:nonbinary}
-On any fixed set of \(n\ge4\) leaf labels, that class contains
-an infinite arc-tripartition set class. Its arc-tripartition
-multiset class sizes are unbounded even with \(n\) fixed.
+\begin{theorem}\label{thm:words}
+For each \(n\ge2\) a single set fibre contains infinitely many
+networks, simultaneously for unweighted, B-weighted and AB-weighted
+tripartitions. For each \(n\ge3\) multiset fibre sizes are unbounded
+even with these observations combined.
+More precisely for \(k,m\ge0\), some common multiset is realized by
+\(R\) pairwise nonisomorphic networks on \(k+2\) leaves and
+\(m+4k+5\) vertices, with
+\[
+ (k+1)^m\le (k+m+2)^{k+1} R .
+\]
 \end{theorem}
-
 \begin{proof}
-Keep the \(k=n-2\) targets of \(R_k\) and \(r\to g\).
-Replace its donor chain by \(2m+k-2\) donors, for \(m\ge1\).
-Give each of the first \(2m\) donors one shortcut to one
-of \(h_1,h_2\), with precisely \(m\) donors sending to
-each. Each of the other \(k-2\) donors sends to a distinct
-one of \(h_3,\ldots,h_k\). The degree and tree-child checks
-are unchanged except that the first two targets now have
-indegree \(m+1\). For each target, a path through the root's
-arc to \(g\) and a path through one of its donor shortcuts
-still have only the root, target, and target leaf in common.
-The other leaf paths are independent of the assignment.
-All choices of the \(m\) donors for \(h_1\) therefore have
-equal multisets and the same anchored backward chain from
-\(a\) distinguishes every choice. This gives
-\(\binom{2m}{m}\) networks sharing a multiset for each \(m\).
+Use Lemma~\ref{lem:spine} with \(d=k+m\), assign the root \(r\)
+to \(g\) and the first \(k\) donors \(x_i\) to \(h_i\).
+Each remaining donor chooses an arbitrary letter of the alphabet
+\(g,h_1,\ldots,h_k\) as its head. These assignments are anchored.
+By Lemma~\ref{lem:fixed} their supports agree. The correspondence
+collapsing nonroot donors onto \(p\) preserves all reachable hybrids,
+the order on hybrids and their reachable labels. Indeed these
+hybrids are exactly the named heads and every donor and \(p\)
+reaches them all. Thus the same chain weights occur at matched
+positions, independently of \(m\). Increasing \(m\) increases the
+number of vertices, giving an infinite set fibre.
 
-As \(m\) varies, only the repetitions of tripartitions change.
-All donors have \(C=X\) and \(A=\{a\}\), also the key of \(p\).
-The keys of the remaining vertices are unchanged.
-Taking one graph per \(m\) gives infinitely many vertex
-counts in a single arc-set class. Any particular arc
-multiset class is finite, since its cardinality fixes the
-number of arcs and each nonroot vertex has an incoming arc.
+At a fixed \(m\), identical letter counts give equal indegrees at
+corresponding vertices, so the weighted multisets agree too. When
+\(k\ge1\), taking one \(h_1\) among \(m\ge1\) letters otherwise
+all \(g\) gives \(m\) distinct networks in one multiset fibre.
+For the quantitative estimate group the \((k+1)^m\) words by
+the number of assigned senders at each head. Each coordinate
+is at most \(k+m+1\), so a largest group has the asserted size.
 \end{proof}
 
-\paragraph{Credits.}
-Gabriel Cardona, Francesc Rossell\'o, and Gabriel Valiente posed
-the question. The-Anh Vu-Le directed the Formal Phylogenetics
-investigation. OpenAI Codex developed the proofs, computational
-checks, and draft Lean source.
+Each individual multiset fibre is finite since the total multiplicity
+fixes the number of arcs and each nonroot vertex has an incoming
+arc. The exponential lower bound varies the multiset with \(m\).
+The infinite and unbounded examples lie inside the tree-child class
+of \cite[Sec.~9]{trip} and hence apply to any larger class containing
+them.
+
+\paragraph{Computational checks.}
+The accompanying enumeration generates small binary tree-child
+networks from labelled binary trees by subdividing edges to insert
+one hybrid and one new parent, allowing the parent above the root.
+For completeness of this generation, remove a parent arc into any
+hybrid. Suppress its tail and head, promoting the tail's remaining
+child if the tail was the root. Both suppressed vertices have ordinary
+remaining children. These children are distinct, so suppression
+preserves simplicity, and affected parents gain an ordinary child.
+This is the inverse operation. Canonical names by cluster and rank
+on its chain remove duplicates. The checks compare computed fibre
+sizes against the matching formula, recompute weights by enumerating
+paths and test the word constructions.
 
 \begin{thebibliography}{9}
 \bibitem{trip}
-G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+G.~Cardona, F.~Rossell\'o and G.~Valiente.
 Tripartitions do not always discriminate phylogenetic networks.
-\emph{Math.\ Biosci.}, 211:356--370, 2008.
+\emph{Mathematical Biosciences} 211 (2008), 356--370.
 \href{https://doi.org/10.1016/j.mbs.2007.11.003}{doi:10.1016/j.mbs.2007.11.003}.
-\bibitem{cluster}
-M.~Hellmuth, D.~Schaller, and P.~F.~Stadler.
-Clustering systems of phylogenetic networks.
-\emph{Theory Biosci.}, 142:301--358, 2023.
-\href{https://doi.org/10.1007/s12064-023-00398-w}{doi:10.1007/s12064-023-00398-w}.
+
 \bibitem{topology}
-Formal Phylogenetics.
-The topology determined by phylogenetic tripartitions.
-\href{https://github.com/vltanh/phylogenetics-open-questions/tree/aba511c4aeb0b19dd46de0c28865d04d02d07d16/answers/packages/cardona2008-tripartitions.3-visible-topology}{Draft and source}.
-\bibitem{enumeration}
-M.~Fuchs, G.-R.~Yu, and L.~Zhang.
-On the asymptotic growth of the number of tree-child networks.
-\emph{European J. Combin.}, 93:103278, 2021.
-\href{https://doi.org/10.1016/j.ejc.2020.103278}{doi:10.1016/j.ejc.2020.103278}.
+\emph{The topology determined by phylogenetic tripartitions}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/aba511c4aeb0b19dd46de0c28865d04d02d07d16/answers/packages/cardona2008-tripartitions.3-visible-topology}{Catalogue manuscript and formalization}.
 \end{thebibliography}
 \end{document}
