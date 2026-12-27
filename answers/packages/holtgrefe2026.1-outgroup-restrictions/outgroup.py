@@ -7,7 +7,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 
-from mixed_graph import Network, edge, neighbors, simplify
+from mixed_graph import Network, components_and_links, edge, neighbors, simplify
 
 
 @dataclass(frozen=True)
@@ -151,11 +151,94 @@ def local_outgroup_candidates(network, level):
     return sorted(candidates)
 
 
+def lost_cluster(tree):
+    """Descendants of the unique redundant diamond, or the empty set."""
+    groups, _ = components_and_links({edge(a, b, True) for a, b in tree.arcs})
+    hidden = [(g, cuts) for g, cuts in groups if len(g) > 1 and len(cuts) == 2
+              and tree.root not in g]
+    if not hidden:
+        return frozenset()
+    if len(hidden) != 1:
+        raise ValueError("Multiple redundant blocks")
+    (group, cuts), = hidden
+    if len(group) != 4:
+        raise ValueError("Expected a diamond")
+    exit_vertex, = (b for a, b, _ in cuts if a in group)
+    below = reachable(exit_vertex, rooted_neighbors(tree.arcs)[1])
+    return frozenset(a for a, v in tree.leaves.items() if v in below)
+
+
+def restore_diamond(tree, cluster):
+    if not cluster:
+        return tree
+    _, children = rooted_neighbors(tree.arcs)
+    hits = []
+    for a, b in tree.arcs:
+        below = reachable(b, children)
+        if {x for x, v in tree.leaves.items() if v in below} == cluster:
+            hits.append((a, b))
+    if len(hits) != 1:
+        raise ValueError("Expected one edge with the recovered leaf set")
+    (a, b), = hits
+    start = max(children) + 1
+    h, p, u, v = range(start, start + 4)
+    diamond = {(a, h), (h, p), (h, u), (p, u), (p, v), (u, v), (v, b)}
+    return Rooted(tree.root, tree.leaves, (tree.arcs - {(a, b)}) | diamond)
+
+
+def decode_cluster(labels, observations):
+    """Invert loss traces (ordered inside-outside pairs) at distinct deletions."""
+    if len(observations) != 2:
+        raise ValueError("Expected distinct probe labels")
+    t = min(set(labels) - observations.keys())
+    pairs = set()
+    for y, lost in observations.items():
+        pairs.update((u, v) for u in lost for v in set(labels) - lost - {y})
+    row = {v for u, v in pairs if u == t}
+    if row:
+        return frozenset(set(labels) - row)
+    return frozenset(u for u, v in pairs if v == t)
+
+
+def ordinary_cards(anchored, outgroup):
+    """Lift the anchored deletion family of a simple rooted piece at level k ≤ 3.
+
+    Keys are deleted ingroup labels. The rooted piece must have at least
+    max(4, k+2) labels and a reticulation. The input is a realized family.
+    """
+    labels = set(anchored)
+    if outgroup in labels or len(labels) < 4:
+        raise ValueError("Expected at least four ingroup labels")
+    for x, net in anchored.items():
+        if set(net.leaves) != (labels - {x}) | {outgroup}:
+            raise ValueError("Inconsistent card labels")
+    visible = {x: from_outgroup(net, outgroup) for x, net in anchored.items()}
+    probes = sorted(x for x, net in anchored.items() if net.reticulation_count() > 0)
+    if len(probes) < 2:
+        raise ValueError("Missing reticulate probes")
+    result = {y: visible[y] for y in probes}
+    for x in labels - result.keys():
+        rest = labels - {x}
+        observations = {y: lost_cluster(visible[y].rooted_restriction(rest - {y}))
+                        for y in probes[:2]}
+        result[x] = restore_diamond(visible[x], decode_cluster(rest, observations))
+    return result
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("example", type=Path)
+    parser.add_argument("--cards", action="store_true",
+                        help="Lift realized marked deletions of a simple piece")
     args = parser.parse_args()
     data = json.loads(args.example.read_text())
+    if args.cards:
+        cards = {x: Network.load(net) for x, net in data["cards"].items()}
+        ordinary = ordinary_cards(cards, data["outgroup"])
+        result = {x: {"loss": sorted(lost_cluster(net)), "ordinary": net.dump()}
+                  for x, net in sorted(ordinary.items())}
+        print(json.dumps(result, indent=2))
+        return
     network = Network.load(data["network"])
     taxa = rootable_taxa(network)
     result = {"rootable_taxa": taxa,

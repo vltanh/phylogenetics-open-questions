@@ -62,8 +62,7 @@ def components_and_links(edges):
 def simplify(edges, leaf_vertices):
     edges = set(edges)
     while True:
-        # After parallel arcs coalesce, the surviving link is undirected:
-        # its old head is no longer a reticulation and can be suppressed.
+        # A merged link stays directed only if its head has indegree two.
         indegree = Counter(b for _, b, directed in edges if directed)
         edges = {edge(a, b, directed and indegree[b] == 2) for a, b, directed in edges}
         graph = neighbors(edges)
