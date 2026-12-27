@@ -1,0 +1,33 @@
+# Proof correspondence
+
+The [paper](paper.pdf) studies selection of a guide or an edge using the same loci as the test. The star and specified-tree nulls follow [Rhodes et al.](https://doi.org/10.64898/2026.05.28.728501), Section 5.2. Algorithm 7.1 describes which quartets can enter the test and Section 10, pp. 25–26, asks about conditional calibration. The probabilities below concern the selected quartet hypotheses. They imply no unrestricted equivalence between network topology and a particular concordance factor.
+
+The [paper targets](../lean/SelectiveQuartets/Main.lean) use namespace `SelectiveQuartetsResults`. The [Challenge](../lean/palomar/SelectiveQuartets/Challenge.lean) and [Solution](../lean/palomar/SelectiveQuartets/Solution.lean) use namespace `SelectiveQuartets`. [Inputs](../lean/SelectiveQuartets/Inputs.lean) imports the definitions for the Challenge.
+
+| TeX label | Lean targets | Scope |
+| --- | --- | --- |
+| `prop:bias` | `witness_selection`, `witness_rejection` | Exact integer masses in the full five-taxon guide search from the given agreement matrix. |
+| `prop:rare` | `fair_second_moment`, `selected_edge_bias` | Fair-binomial second moment and ordinary minor tail bound under the score inequality for the specified edge. |
+| `prop:msc` | `edge_census`, `star_parameters`, `coalescent_inflation` | Coefficients for an edge in the unrestricted guide, probabilities under the coalescent mixture and the conditional rejection inequality. |
+| `thm:local` | `selection_window`, `discrete_conditional_calibration`, `selected_order_monotone` | Guide priority, inclusive restricted tails and lower-tail comparison with the boundary for arbitrary common acceptance weights. |
+| `thm:criterion` | `row_null`, `row_decomposition`, `component_criterion` | Decomposition of each null record law and the exact inequality criterion for arbitrary independent null weights. |
+| `thm:conditional` | `selective_calibration` | Conditional error bound for the maximum restricted tail over compatible components. |
+| `prop:ball` | `label_expansion`, `ball_certificate`, `protected_comparisons` | Component projection, conservative replacement bound by label sums and a strict score margin sufficient to protect comparisons. |
+| `thm:gaussian` | `score_slice_iff` | Linear comparison inequalities on a scalar line, including zero slopes. |
+| `prop:simul` | `weighted_simultaneous` | Finite union bound with individual probability bounds on the fixed null family as inputs. |
+
+## Formal inputs and interpretation
+
+[Defs](../lean/SelectiveQuartets/Defs.lean) supplies count, score and witness definitions. [Witness](../lean/SelectiveQuartets/Witness.lean) evaluates the selected and rejected integer sums by kernel reduction. [Rare](../lean/SelectiveQuartets/Rare.lean) derives the ordinary tail bound from the comparison of the candidate scores. The [executable checks](../checks/verify.py) reconstruct the agreement coefficients from trees, compare them to the formal table and replay the rational probabilities. The tree identification, cancellation of common factors and statistical interpretations are manuscript arguments.
+
+[EdgeDefs](../lean/SelectiveQuartets/EdgeDefs.lean) indexes trees by their cherries and scores sorted tuples. [Edge](../lean/SelectiveQuartets/Edge.lean) verifies the selection and rejection coefficients in base 100000. Each coefficient counts at most $15^4$ ordered samples, so there are no carries between cells. Lean proves the ratio inequality for $h\ge4$ and the conversion from the probability of no coalescence. The paper derives the tree law from exchangeability and gives the counting interpretation. The executable check reconstructs the full score table, enumerates ordered samples and runs the exact star test.
+
+[Calibration](../lean/SelectiveQuartets/Calibration.lean) proves the finite inequalities. A retained set of positive mass can be restricted by any guide rule. For local T1 inference, the binomial probability of retaining a given major count supplies the common weights. The paper derives these weights from the multinomial law, conditions on counts, and combines the tests. Its Gaussian and plug-in distribution arguments are analytical. The Gaussian simulation checks specific pivots and guide slices.
+
+[ComponentDefs](../lean/SelectiveQuartets/ComponentDefs.lean) represents records by the disjoint sum of finite types for the target splits. A triple gives one possible record from each type. A singleton gives only a major record. In the star case the singleton has zero weight, so it never contributes to any positive component. [Components](../lean/SelectiveQuartets/Components.lean) allows arbitrary nonnegative, possibly unnormalized site laws with ordered null totals. Its criterion compares masses on sets `R` and `E`. Taking `R` inside `E` gives the conditional test interpretation. The product expansion allows different null weights by site. The selective theorem takes the actual retained set and any real statistic, with no regularity assumption on the selector. Identification of that set with a concrete algorithm and conditional independence of usable records belong to the statistical model.
+
+[BallDefs](../lean/SelectiveQuartets/BallDefs.lean) defines target labels, compatible forced sites and Hamming distance. [Ball](../lean/SelectiveQuartets/Ball.lean) assumes all full records within the supplied radius retain the event, and an upper comparison between the unrestricted label tail and label mass within that radius for each compatible forced set. It bounds the selective tail by the comparison factor. The score lemma certifies strict margins against bounded replacement losses. The paper counts the label words by binomial coefficients, derives the guide-specific bounds and explains conditioning on ineligible sites. The executable checks compare the formulas to word enumeration and use exact rational likelihood ratios.
+
+## Verification
+
+The [Lean checks](../lean/README.md) build the library, wrappers and audit. The [audit](../lean/scripts/Audit.lean) imports all declarations of the library and Solution and applies `collectAxioms` to paper results, Solution targets and every participating declaration. It excludes the Challenge templates. Lean's permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. The local Comparator replay accepted the targets under Lean, NanoDa and verified con-ron. [sync_palomar.py](../checks/sync_palomar.py) derives wrappers, Comparator theorem names and audit references from Main. The [metadata](../lean/palomar/SelectiveQuartets/formalization.yaml) maps the targets to paper statements.

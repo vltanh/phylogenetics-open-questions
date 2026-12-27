@@ -50,9 +50,21 @@ def outputs():
     shared = "\n".join(bodies[name] for name in DEFINITION_MODULES)
     challenge = preamble + "-- BEGIN SHARED DEFINITIONS\n" + shared
     challenge += "-- END SHARED DEFINITIONS\n\n"
-    challenge += "variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}\n\n"
-    challenge += "variable {V E I : Type*} (G : AffineNetwork V E I)\n\n"
-    challenge += "\n".join(statements) + postamble
+    for target, statement in zip(TARGETS, statements, strict=True):
+        owner, = [name for name, body in bodies.items()
+                  if re.search(r"^theorem " + re.escape(target) + r"\b", body, re.M)]
+        variables = ""
+        if owner in ("Hull", "Affine"):
+            variables = "variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}"
+        elif owner == "Projection":
+            variables = "variable {d : ℕ}"
+        elif owner == "Orthant":
+            source = bodies[owner]
+            context = "variable {V E I : Type*} (G : AffineNetwork V E I)"
+            if source.index(context) < source.index("theorem " + target):
+                variables = context
+        challenge += "section\n" + variables + "\n\n" + statement + "\nend\n\n"
+    challenge += postamble
     # Sections prevent module-level variable declarations accumulating in replay.
     solution = preamble + "-- BEGIN SHARED DEFINITIONS\n" + shared
     solution += "-- END SHARED DEFINITIONS\n\n"

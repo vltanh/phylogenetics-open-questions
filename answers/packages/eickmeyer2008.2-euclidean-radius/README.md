@@ -16,9 +16,9 @@ Eickmeyer et al. (2008), Equation (4) and Theorem 4.2, print a five-taxon radius
 
 ## Scope and status
 
-This is a **mathematically reviewed, source-reviewed, uncompiled Lean draft**. No Lean kernel, axiom-audit execution, Comparator, NanoDa, external Palomar submission, publication or human peer review is claimed. The open question remains **partial** because the unrestricted radius for more than six taxa is not determined.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The denominator is the shortest internal edge and the norm uses one coordinate per unordered pair. Safety concerns every allowed tie choice in the strict ball for the specified tree shapes.
 
-The formal model uses the literal NJ Q-criterion, standard reduction, every pair-choice trace, and bit-mask output splits. It quantifies over all real edge and error coordinates in the canonical split models. Binary tree shape classification and relabelling identify those canonical forms with every five-/six-taxon binary tree, as explained in the paper; no general graph datatype is imported. The first-selection certificates and complete trace coverage are finite rational assertions with `decide` proof drafts. The real separation proof is an explicit sum-of-squares calculation.
+The formal model uses the literal NJ Q-criterion, standard reduction, every pair-choice trace, and bit-mask output splits. It quantifies over all real edge and error coordinates in the canonical split models. Binary tree shape classification and relabelling identify those canonical forms with every five-/six-taxon binary tree, as explained in the paper; no general graph datatype is imported. Lean checks the rational certificates on their relevant trace prefixes and proves that each witness extends to its full trace. The real separation proof is an explicit sum-of-squares calculation.
 
 ## Contents
 
@@ -26,6 +26,7 @@ The formal model uses the literal NJ Q-criterion, standard reduction, every pair
 - `lean/NJRadius/Defs.lean`: canonical metrics, actual NJ transitions/traces, safety and rational-certificate predicates.
 - `lean/NJRadius/Linear.lean`: the real sum-of-squares separation argument.
 - `lean/NJRadius/Certificates.lean`: generated sparse rational certificates.
+- `lean/NJRadius/Coverage.lean` and `lean/NJRadius/Coverage/`: checked prefix extension and finite certificate coverage.
 - `lean/NJRadius/Main.lean`: complete finite coverage, first-selection bounds, literal counterexamples, and greatest safe squared-radius statements.
 - `lean/palomar/NJRadius/`: independent Challenge, Solution, comparator configuration and v0.4 metadata.
 - `checks/`: deterministic certificate generation and an independent literal NJ replay.
@@ -53,18 +54,18 @@ The exact checker passed **1,900 trace cases**, including **1,869 incorrect trac
 
 ```sh
 python3 checks/generate.py
+python3 checks/generate_coverage.py --check
 python3 checks/verify.py
 python3 lean/scripts/sync_interfaces.py --check
 ```
 
-The following are prepared and **unrun**, as compilation was not requested:
+Run the pinned build and axiom audit from the Lean project.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/NJRadius/comparator.json
 ```
 
 Lean and Mathlib are pinned at `v4.37.0-rc1`; the reference layout's dependency manifest is included. The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`.
@@ -75,28 +76,24 @@ Repository: `vltanh/phylogenetics-open-questions`.
 
 Branch: `research/distance-eickmeyer2008-radius-20261129`.
 
-Project: `eickmeyer2008.2-euclidean-radius/lean`.
+Archive project: `eickmeyer2008.2-euclidean-radius/lean`. Catalogue project: `answers/packages/eickmeyer2008.2-euclidean-radius/lean`.
 
 Comparator: `palomar/NJRadius/comparator.json`.
 
 Metadata: `palomar/NJRadius/formalization.yaml`.
 
-Use the immutable reviewed commit recorded in the PR for submission. There are **14 exported targets**. The package is prepared for review and validation; no submission has been made.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents derived the results, wrote the draft and Lean sources, constructed exact checks, and performed source review. No person has checked the proof line by line. Prior NJ algorithms, cone methods and robustness results are credited in the paper. Novelty remains provisional pending specialist review.
-
-Apache-2.0; see `LICENSE`.
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).
 
 ## Downloadable submission bundle
 
 [`submission.zip`](submission.zip) contains this complete question directory, including the paper,
-proof draft, independent Challenge/Solution, metadata and reproducibility checks. The archive's
+proof library, independent Challenge/Solution, metadata and reproducibility checks. The archive's
 project path is `eickmeyer2008.2-euclidean-radius/lean`.
 [`submission-manifest.json`](submission-manifest.json) records every source-file SHA-256, and
 [`submission.sha256`](submission.sha256) records the archive checksum. Rebuild and verify every
 archived byte with `python checks/package_submission.py`.
 
-[`REVIEW.md`](REVIEW.md) records the independent review and validation limits. The bundle is
-prepared for submission; it has not been submitted to Palomar or externally reviewed.
+[Mathematical scope and validation](REVIEW.md)

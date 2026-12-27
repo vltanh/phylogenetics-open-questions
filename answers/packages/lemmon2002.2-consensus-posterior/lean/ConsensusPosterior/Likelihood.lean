@@ -1,7 +1,7 @@
 import ConsensusPosterior.Defs
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 namespace ConsensusPosterior
@@ -36,12 +36,18 @@ theorem exact_likelihoods :
 
 private theorem integral_affine (l u A B : ℝ) :
     (∫ x in l..u, A+B*x) = (u-l)*(A+B*(l+u)/2) := by
-  rw [intervalIntegral.integral_add intervalIntegrable_const
-    ((continuous_const.mul continuous_id).intervalIntegrable l u),
-    intervalIntegral.integral_const, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_id]
-  simp only [smul_eq_mul]
-  ring
+  have hadd := intervalIntegral.integral_add
+    (f := fun _ : ℝ => A) (g := fun x : ℝ => B * x)
+    (μ := MeasureTheory.volume) (a := l) (b := u)
+    intervalIntegrable_const ((continuous_const.mul continuous_id).intervalIntegrable l u)
+  calc
+    _ = (∫ _ : ℝ in l..u, A) + (∫ x in l..u, B * x) := hadd
+    _ = _ := by
+      have hmul : (∫ x in l..u, B * x) = B * (∫ x in l..u, x) :=
+        intervalIntegral.integral_const_mul B (id : ℝ → ℝ)
+      rw [intervalIntegral.integral_const, hmul, integral_id]
+      simp only [smul_eq_mul]
+      ring
 
 theorem mean_transition_on {l u : ℝ} (hlu : l ≠ u) (a b : Base) :
     meanTransitionOn l u a b = transition ((l+u)/2) a b := by
@@ -97,10 +103,10 @@ theorem posterior_at_saturation : posterior0 0 = 1/3 := by
 theorem posterior_saturation_limit :
     Tendsto posterior0 (𝓝[>] (0:ℝ)) (𝓝 (1/3:ℝ)) := by
   have hg : Continuous goodLikelihood := by
-    simp_rw [good_formula]
+    rw [show goodLikelihood = (fun x : ℝ => (1-x) * (4*x^4 + 3*x^3 + 7*x^2 + x + 1) / 256) from funext good_formula]
     fun_prop
   have hb : Continuous badLikelihood := by
-    simp_rw [bad_formula]
+    rw [show badLikelihood = (fun x : ℝ => (1-x)^2 * (4*x^3 + x^2 + 2*x + 1) / 256) from funext bad_formula]
     fun_prop
   have hc : ContinuousAt posterior0 0 := by
     apply hg.continuousAt.div

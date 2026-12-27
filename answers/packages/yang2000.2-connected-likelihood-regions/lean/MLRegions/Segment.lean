@@ -4,7 +4,7 @@ namespace MLRegions
 open scoped BigOperators
 noncomputable section
 universe u
-variable {ι : Type u} [Fintype ι]
+variable {ι : Type u}
 
 @[simp] theorem mix_zero (p q : Vector ι) : mix p q 0 = p := by
   funext i
@@ -19,13 +19,15 @@ variable {ι : Type u} [Fintype ι]
   simp only [mix]
   ring
 
+variable [Fintype ι]
+
 theorem mix_probability (p q : Vector ι) (hp : Probability p) (hq : Probability q)
     {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) : Probability (mix p q t) := by
   constructor
   · intro i
     exact add_nonneg (mul_nonneg (sub_nonneg.mpr ht1) (hp.1 i))
       (mul_nonneg ht (hq.1 i))
-  · change (∑ i, (1 - t) * p i + t * q i) = 1
+  · change (∑ i, ((1 - t) * p i + t * q i)) = 1
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hp.2, hq.2]
     ring
 
@@ -50,7 +52,7 @@ theorem mix_support (p q : Vector ι) (hp : Probability p) (hq : Probability q)
     have hq0 : q i = 0 := le_antisymm (le_of_not_gt hn) (hq.1 i)
     have hp0 : p i = 0 := le_antisymm
       (le_of_not_gt (fun hpi => by simpa [hq0] using hpq i hpi)) (hp.1 i)
-    simpa [mix, hp0, hq0] using hm
+    simp [mix, hp0, hq0] at hm
   · intro hqi
     exact add_pos_of_nonneg_of_pos
       (mul_nonneg (sub_nonneg.mpr ht1) (hp.1 i)) (mul_pos ht hqi)

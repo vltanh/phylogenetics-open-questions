@@ -5,6 +5,8 @@
 - [Paper](docs/paper.pdf) and [TeX](docs/paper.tex)
 - [Source audit](docs/CREDITS.md) and [verification report](docs/REPORT.md)
 - [Integer coefficient counter](checks/count.py) and [independent DAG checker](checks/verify.py)
-- [Lean definitions](lean/GalledTreeChild/Defs.lean), [targets](lean/GalledTreeChild/Results.lean) and [Palomar source](lean/palomar/GalledTreeChild)
+- [Lean graph bounds](lean/GalledTreeChild/Bounds.lean) and [coefficient support](lean/GalledTreeChild/Coefficients.lean)
 
-Run `python checks/verify.py` from the package root. The implementation reproduces all ten published totals and independently checks the ten individual reticulation-count cells up to four leaves. Four Lean library theorems remain unfinished and uncompiled.
+Run `python checks/verify.py` from the package root. The implementation reproduces the published totals and agrees with direct DAG enumeration through four leaves.
+
+From `lean/`, run `lake build` and `lake env lean scripts/Audit.lean`. Lean proves that the reticulation count is less than the leaf count in every binary tree-child graph. It also verifies that the graph count and coefficient formula both vanish at and above that threshold. The [draft targets](lean/GalledTreeChild/Results.lean) cover the feasible coefficients, attainment and the asymptotic equivalents.

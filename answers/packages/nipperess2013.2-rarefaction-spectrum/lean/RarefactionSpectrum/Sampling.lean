@@ -114,6 +114,7 @@ theorem rooted_sample_spectrum {α ε : Type*} [DecidableEq α]
   · rfl
   · intro e he
     have hp := card_pos.mpr (hA e he).2
+    have hle := card_le_card (hA e he).1
     omega
 
 private theorem kernel_min (N a m : ℕ) (ha : a ≤ N) :

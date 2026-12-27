@@ -5,6 +5,9 @@ noncomputable section
 namespace PosteriorEdge
 open scoped BigOperators
 
+local instance classicalDecidableEq (α : Type*) : DecidableEq α :=
+  Classical.decEq α
+
 abbrev Vec4 := Fin 4 → ℝ
 abbrev Rates := Fin 3 → ℝ
 
@@ -92,12 +95,13 @@ def graphWeight {V E : Type*} [Fintype E] (ends : E → V × V)
     (r : E → ℝ) (x : V → Bool) : ℝ :=
   (1/2) * ∏ e, (1+r e*spin (x (ends e).1)*spin (x (ends e).2))/2
 
-def marginalWeight {L H E : Type*} [Fintype H] [Fintype E]
-    (ends : E → (L ⊕ H) × (L ⊕ H)) (r : E → ℝ) (x : L → Bool) : ℝ :=
-  ∑ h : H → Bool, graphWeight ends r (Sum.elim x h)
+noncomputable def marginalWeight {L H E : Type*} [Fintype H] [Fintype E]
+    (ends : E → (L ⊕ H) × (L ⊕ H)) (r : E → ℝ) (x : L → Bool) : ℝ := by
+  classical
+  exact ∑ h : H → Bool, graphWeight ends r (Sum.elim x h)
 
 def pairedLogLikelihood {J : Type*} [Fintype J] (q d u : J → ℝ) : ℝ :=
-  ∑ j, ((q j+d j)/2)*Real.log (u j/2) + ((q j-d j)/2)*Real.log (u j/2)
+  ∑ j, (((q j+d j)/2)*Real.log (u j/2) + ((q j-d j)/2)*Real.log (u j/2))
 
 def correlations (q : Vec4) : Fin 3 → ℝ :=
   ![q 0+q 1-q 2-q 3, q 0-q 1+q 2-q 3, q 0-q 1-q 2+q 3]

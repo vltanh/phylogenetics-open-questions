@@ -109,14 +109,24 @@ def choices(rows):
 
 
 def compress_runs(rows):
-    retained, expand = [], []
-    previous = None
-    for i, col in enumerate(zip(*rows)):
-        if col != previous:
-            retained.append(i)
-            previous = col
-        expand.append(len(retained) - 1)
-    return ["".join(row[i] for i in retained) for row in rows], expand
+    """Merge consecutive sites whenever a retained site extends its neighbor."""
+    runs = []
+    for j, column in enumerate(zip(*rows)):
+        leader, size = j, 1
+        while runs:
+            previous, index, count = runs[-1]
+            if extends(previous, column):
+                runs[-1] = previous, index, count + size
+                break
+            if not extends(column, previous):
+                runs.append((column, leader, size))
+                break
+            runs.pop()
+            size += count
+        else:
+            runs.append((column, leader, size))
+    expand = [i for i, (_, _, size) in enumerate(runs) for _ in range(size)]
+    return ["".join(row[j] for _, j, _ in runs) for row in rows], expand
 
 
 def normalize(rows, root):
@@ -162,3 +172,34 @@ def solve(partial_rows, root=None):
             for j, bit in zip(columns, completed_core[representative[i]]):
                 target[j] = bit
     return value, normalize(["".join(row[j] for j in expand) for row in filled], root)
+
+
+def star_matrix(n, arcs):
+    """Return the reduction instance for a nonempty loopless digraph on range(n)."""
+    edges = frozenset(arcs)
+    if n < 1 or any(i == j or min(i, j) < 0 or max(i, j) >= n for i, j in edges):
+        raise ValueError("Expected a nonempty loopless digraph")
+    rows = ["0" * (n + 1)]
+    for y in range(n):
+        rows.append("".join("1" if x == y else "0" if (x, y) in edges else "?"
+                            for x in range(n)) + "0")
+    for y in range(n):
+        for b in "01":
+            rows.append("?" * y + b + "?" * (n - y - 1) + "1")
+    return rows
+
+
+def from_ranking(color, ranks):
+    """Place the data on nested supports and the arm rows in opposite classes."""
+    n = len(color)
+    if not n or len(ranks) != n or set(color) - {0, 1}:
+        raise ValueError("Expected a binary coloring and a rank at each vertex")
+    rows = ["0" * (n + 1)]
+    for y in range(n):
+        rows.append("".join("1" if color[x] == color[y] and ranks[y] <= ranks[x] else "0"
+                            for x in range(n)) + "0")
+    for y in range(n):
+        for b in (0, 1):
+            rows.append("".join("1" if (b == color[y]) == bool(v) else "0" for v in color)
+                        + "1")
+    return rows

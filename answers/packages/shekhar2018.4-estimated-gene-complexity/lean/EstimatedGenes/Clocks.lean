@@ -29,7 +29,7 @@ theorem clock_envelope (H : ℝ) (E t : ℕ → ℝ) (m : ℕ)
       have hmax : max (t k) H ≤ clockEnvelope H E k := max_le ht hh
       calc
         t (k + 1) ≤ max (t k) H + E k := hstep k hkm
-        _ ≤ clockEnvelope H E k + E k := add_le_add_right hmax _
+        _ ≤ clockEnvelope H E k + E k := add_le_add_left hmax _
         _ = clockEnvelope H E (k + 1) := by simp [clockEnvelope, sum_range_succ]; ring
 
 /-- Event times are monotone when every inter-event clock is nonnegative. -/

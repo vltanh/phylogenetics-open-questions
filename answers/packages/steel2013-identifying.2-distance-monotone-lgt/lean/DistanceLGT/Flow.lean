@@ -87,7 +87,7 @@ theorem poisson_weights {m : ℝ} (hm : 0 ≤ m) : ProbWeights (poisson m) := by
       simpa [Real.exp_eq_exp_ℝ] using (NormedSpace.expSeries_div_hasSum_exp m)
     have h' := HasSum.mul_left (Real.exp (-m)) h
     have he : Real.exp (-m)*Real.exp m = 1 := by rw [← Real.exp_add]; simp
-    simpa [poisson,he] using h'
+    simpa only [he] using! h'
 
 theorem poisson_zero (m : ℝ) : poisson m 0 = Real.exp (-m) := by simp [poisson]
 
@@ -167,7 +167,7 @@ theorem epoch_normalized {e : Epoch} (he : e.Valid) :
     div_le_div_of_nonneg_right hyx hR.le, ?_⟩,mul_nonneg hR.le ht⟩
   have heq : 2*(e.x/e.scale)+4*(e.y/e.scale)+6*(e.z/e.scale) =
       (e.scale-1)/e.scale := by
-    have heqR : e.scale-1 = 2*e.x+4*e.y+6*e.z := by simp [Epoch.scale]; ring
+    have heqR : e.scale-1 = 2*e.x+4*e.y+6*e.z := by simp [Epoch.scale]
     rw [heqR]
     ring
   rw [heq]
@@ -193,7 +193,7 @@ theorem pect_run_invariant (es : List Epoch) (he : ∀ e ∈ es, e.Valid)
       have hm : -mass es + -e.mass = -mass (e::es) := by
         simp [mass] <;> ring
       rw [← mul_assoc,← Real.exp_add,hm]
-    simpa [pectRun,ex] using tail
+    simpa [pectRun,pectEpoch,ex] using! tail
 
 theorem fork_run_safe (es : List Epoch)
     (he : ∀ e ∈ es, e.Valid ∧ 3*e.z ≤ 2*e.y)
@@ -219,7 +219,7 @@ theorem fork_run_safe (es : List Epoch)
       have hm : -mass es + -e.mass = -mass (e::es) := by
         simp [mass] <;> ring
       rw [← mul_assoc,← Real.exp_add,hm]
-    simpa [forkRun,ex] using tail
+    simpa [forkRun,forkEpoch,ex] using! tail
 
 theorem fork_run_invariant (es : List Epoch) (he : ∀ e ∈ es, e.Valid)
     {h : Vec 2} (hb : Box h) (hp : ForkCone h) (d : ℝ) (hu : d ≤ h 0) :
@@ -239,7 +239,7 @@ theorem fork_run_invariant (es : List Epoch) (he : ∀ e ∈ es, e.Valid)
       have hm : -mass es + -e.mass = -mass (e::es) := by
         simp [mass] <;> ring
       rw [← mul_assoc,← Real.exp_add,hm]
-    simpa [forkRun,ex] using tail
+    simpa [forkRun,forkEpoch,ex] using! tail
 
 theorem fork_early_positive (es : List Epoch) (he : ∀ e ∈ es, e.Valid)
     {d : ℝ} (hd : 0 ≤ d) (hd1 : d ≤ 1) :
@@ -287,9 +287,12 @@ theorem pect_limit_margin (es : ℕ → List Epoch)
       mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by linarith [hB n])) hd.le
     fin_cases i <;> simp only [Fin.castLE_mk]
     · exact hexp.trans hr.2.2.1
-    · have := hr.2.1.2.2.2.1; linarith [hexp.trans hr.2.2.1]
+    · change _ ≤ pectRun (es n) (pectTerminal d) 1
+      have := hr.2.1.2.2.2.1
+      linarith [hexp.trans hr.2.2.1]
     · exact hexp.trans hr.2.2.2
-    · have hs := hr.2.1.2.2.1
+    · change _ ≤ pectRun (es n) (pectTerminal d) 3
+      have hs := hr.2.1.2.2.1
       have heq := hr.2.1.2.2.2.2.2
       linarith [hexp.trans hr.2.2.2]
   have hl : ∀ i : Fin 4, Real.exp (-B)*d ≤ h (Fin.castLE (by decide : 4 ≤ 5) i) := by

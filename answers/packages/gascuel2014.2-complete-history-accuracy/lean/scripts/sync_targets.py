@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize independent definitions, exact target headers and proof wrappers.
-
-Source checks only. This does not invoke Lean or verify elaboration, kernel
-proofs, axiom dependencies, Comparator, NanoDa, or manuscript interpretation.
-"""
+"""Synchronize independent definitions, exact target headers and proof wrappers."""
 from pathlib import Path
 import argparse
 import json
@@ -14,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = [
     ("Fitch", "fitch_lower", "T o h", "Theorem 1 proof: lower bound for every actual assignment"),
     ("Fitch", "fitch_attains", "T o b hb", "Theorem 1 proof: constructive Fitch attainer"),
-    ("Fitch", "fitch_optimal", "T o", "Theorem 1 proof: actual minimum, no optimality premise"),
-    ("Fitch", "pointwise_map", "p hp0 hp1 T o", "Theorem 1, equation (4): maximum joint mass per observation"),
+    ("Fitch", "fitch_optimal", "T o", "Theorem 1 proof, minimum over assignments"),
+    ("Fitch", "pointwise_map", "p hp0 hp1 T o", "Theorem 1, maximum joint mass per observation"),
     ("Enumeration", "histogram_fold", "t T", "Lemma 2: weighted three-set enumeration, credited background"),
     ("Enumeration", "combine_assoc", "t x y z", "Lemma 2: associative pair product"),
     ("Enumeration", "fold_shape_independent", "t T", "Lemma 2: shape-independent fold, credited background"),
@@ -32,7 +28,7 @@ TARGETS = [
     ("Asymptotics", "root_characteristic", "p hp hp1", "Theorem 3 proof: characteristic equation"),
     ("Asymptotics", "root_bounds", "p hp hp1", "Theorem 3: 1-p <= R <= 1"),
     ("Asymptotics", "root_positive", "p hp hp1", "Theorem 3 proof: positive dominant root"),
-    ("Asymptotics", "root_gap_identity", "p hp hp1", "Theorem 3, equation (10): exact root-gap identity"),
+    ("Asymptotics", "root_gap_identity", "p hp hp1", "Theorem 3, exact root-gap identity"),
     ("Asymptotics", "root_lt_one", "p hp hp1", "Theorem 3 proof: strict decay at fixed positive p"),
     ("Asymptotics", "root_global_gap", "p hp hp1", "Theorem 3: global quadratic root-gap bounds"),
     ("Asymptotics", "accuracy_bounds", "p hp hp1 k", "Theorem 3: (1-p)R^k <= accuracy <= R^k"),
@@ -42,7 +38,7 @@ TARGETS = [
     ("Asymptotics", "accuracy_log_bounds", "p hp hp1 k", "Theorem 3 proof: logarithm of the recurrence sandwich"),
     ("Asymptotics", "accuracy_global_log_upper", "p hp hp1 k", "Theorem 3: global logarithmic upper bound"),
     ("Asymptotics", "accuracy_global_upper", "p hp hp1 k", "Corollary 4 proof: global exponential upper bound"),
-    ("Asymptotics", "accuracy_log_error", "p hp hp1 k", "Theorem 3, equation (9): finite-size logarithmic error"),
+    ("Asymptotics", "accuracy_log_error", "p hp hp1 k", "Theorem 3, finite-size logarithmic error"),
     ("Limits", "accuracy_log_critical_window", "p k lam hp hp0 hscale", "Corollary 4 proof: logarithmic critical window"),
     ("Limits", "accuracy_critical_window", "p k lam hp hp0 hscale", "Corollary 4(i): general-filter critical window with p -> 0"),
     ("Limits", "flip_tends_zero_of_scale", "p k hp hscale", "Corollary 4(ii) proof: vanishing scale forces p -> 0"),
@@ -55,6 +51,27 @@ TARGETS = [
     ("Main", "tree_critical_window", "p lam hp hpHalf T hn hscale", "Corollary 4(i): arbitrary tree shapes, exact finite-scale hypotheses"),
     ("Main", "tree_consistency_iff", "p hp hpHalf T hn", "Corollary 4(ii): arbitrary tree shapes, both directions"),
     ("Main", "tree_vanishing_iff", "p hp hpHalf T hn", "Corollary 4(iii): arbitrary tree shapes, both directions"),
+    ('Prior', 'priorCombine_sym', 't L R hL hR', 'Theorem 5, prior histogram'),
+    ('Prior', 'priorHist_sym', 't T', 'Theorem 5, prior histogram'),
+    ('Prior', 'priorHist_nonnegative', 't ht T', 'Theorem 5, prior histogram'),
+    ('Prior', 'priorHist_tie_bound', 't ht T', 'Theorem 5, prior histogram'),
+    ('Prior', 'parent_optimum', 'T o b', 'Theorem 5, prior histogram'),
+    ('Prior', 'prior_pointwise', "p a hp hp' ha ha' T o", 'Theorem 5, prior histogram'),
+    ('Prior', 'prior_pair', 't T', 'Theorem 5, prior histogram'),
+    ('Prior', 'prior_negative', 't T', 'Theorem 5, prior histogram'),
+    ('Prior', 'prior_sum', 'p a ht T', 'Theorem 5, prior histogram'),
+    ('Prior', 'prior_optimal', "p a hp hp' ha ha' T", 'Theorem 5, prior histogram'),
+    ('Prior', 'gain_identity', "a u ha ha' _hu hu'", 'Theorem 6, root split'),
+    ('Prior', 'prior_expansion', "p a hp hp' ha ha' T hT", 'Theorem 6, root split'),
+    ('Prior', 'split_formula', "p a hp hp' ha ha' l r", 'Theorem 6, root split'),
+    ('Prior', 'gain_strict', "a t ht ht'", 'Theorem 6, root split'),
+    ('Prior', 'size_bounds', 't ht m n', 'Theorem 6, root split'),
+    ('Prior', 'size_separation', 't ht m', 'Theorem 6, root split'),
+    ('Prior', 'prior_bounds', "p a hp hp' ha ha' T", 'Corollary 7, uniform prior error'),
+    ('Prior', 'prior_error', "p a hp hp' ha ha' T k hn", 'Corollary 7, uniform prior error'),
+    ('Prior', 'prior_limits', "p a hp hp' ha ha' T hn c", 'Corollary 7, uniform prior error'),
+    ('Prior', 'rounding_bounds', "r hr hr' n x y h", 'Theorem 8, rounding error'),
+    ('Prior', 'relative_error', "e he he' n hn x y h", 'Theorem 8, rounding error'),
 ]
 
 
@@ -66,7 +83,7 @@ def render():
     lead = ("\nnamespace CompleteHistoryChallenge\n\nopen CompleteHistory Filter\n"
             "open scoped BigOperators Topology\n\n")
     challenge = "import Mathlib\n\n" + shared + "\n" + lead
-    solution = "import CompleteHistory.Main\n" + lead
+    solution = "import CompleteHistory.Prior\n" + lead
     for module, name, args, _ in TARGETS:
         source = (ROOT / f"CompleteHistory/{module}.lean").read_text()
         start = source.index(f"theorem {name} ")
@@ -104,13 +121,12 @@ def main():
         else:
             path.write_text(expected)
     for path in ROOT.rglob("*.lean"):
-        if path.name == "Challenge.lean":
+        if path.name == "Challenge.lean" or path.relative_to(ROOT).parts[0] not in ("CompleteHistory", "palomar", "scripts"):
             continue
         source = re.sub(r"/-.*?-/", "", path.read_text(), flags=re.S)
         source = re.sub(r"--[^\n]*", "", source)
         assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", source), path
-    print(f"{len(TARGETS)} synchronized targets; independent definitions and admission scan passed.")
-    print("Source checks only; Lean, kernel replay, Comparator, and NanoDa were not run.")
+    print("Shared definitions, headers and admission checks passed.")
 
 
 if __name__ == "__main__":

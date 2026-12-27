@@ -14,7 +14,15 @@ theorem scaled_grid_program {N : ℕ} {δ : ℝ} (hδ : 0 ≤ δ)
   calc
     _ = (execute δ es (embed δ u) (embed δ v)).2 := by
       have h := congrArg Prod.snd (execute_scale hδ 1 es (embed 1 u) (embed 1 v))
-      simpa only [embed,mul_one,one_mul] using h.symm
+      have hu : (fun j => δ * embed 1 u j) = embed δ u := by
+        funext j
+        simp only [embed, one_mul]
+      have hv : (fun j => δ * embed 1 v j) = embed δ v := by
+        funext j
+        simp only [embed, one_mul]
+      change (execute (δ * 1) es (fun j => δ * embed 1 u j) (fun j => δ * embed 1 v j)).2 = _ at h
+      rw [mul_one, hu, hv] at h
+      exact h.symm
     _ = _ := grid_program_decomposition δ es u v
 
 /-- Quantitative convergence follows from proved program perturbation bounds;

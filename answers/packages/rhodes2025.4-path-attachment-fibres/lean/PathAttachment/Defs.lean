@@ -29,7 +29,7 @@ def Valid {ι : Type*} (n : ℕ) (A : ι → Atom) : Prop :=
   ∀ i, (A i).Positive ∧ (A i).edge < n
 def weight {ι : Type*} [Fintype ι] (A : ι → Atom) : ℝ := ∑ i, (A i).weight
 def mass {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ := ∑ i, (A i).mass j
-def prefix {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ := ∑ i, (A i).prefix j
+def «prefix» {ι : Type*} [Fintype ι] (A : ι → Atom) (j : ℕ) : ℝ := ∑ i, (A i).prefix j
 def potential {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (A : ι → Atom) (j : ℕ) : ℝ :=
   ∑ i, (A i).potential t j
 def profile {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (c : ℝ) (A : ι → Atom) (j : ℕ) : ℝ :=

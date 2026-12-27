@@ -5,7 +5,7 @@ open Set MeasureTheory
 open scoped BigOperators Matrix.Norms.L2Operator
 namespace ReversibleTimesChallenge
 
-def pairMode (λ θ t : ℝ) : ℝ := Real.exp (-2 * λ * t) / (1 + θ * λ)
+def pairMode (decay θ t : ℝ) : ℝ := Real.exp (-2 * decay * t) / (1 + θ * decay)
 
 def coalescentRate (θ : ℝ) : ℝ := 2 / θ
 
@@ -17,34 +17,34 @@ def finiteTransform (c k d : ℝ) : ℝ :=
   ∫ x : ℝ in 0..d, c * Real.exp (-c * x) * Real.exp (-k * x)
 
 /-- Exact pair history, with its exponential coalescent delay retained. -/
-def pairHistory (λ θ t : ℝ) : ℝ :=
-  Real.exp (-2 * λ * t) * tailTransform (coalescentRate θ) (2 * λ)
+def pairHistory (decay θ t : ℝ) : ℝ :=
+  Real.exp (-2 * decay * t) * tailTransform (coalescentRate θ) (2 * decay)
 
 /-- The sister pair coalesces before entering the root population. -/
-def earlyHistory (λ θ t₁ t₂ : ℝ) : ℝ :=
-  Real.exp (-λ * (t₁ + 2 * t₂)) *
-    finiteTransform (coalescentRate θ) λ (t₂ - t₁) *
-    tailTransform (coalescentRate θ) (2 * λ)
+def earlyHistory (decay θ t₁ t₂ : ℝ) : ℝ :=
+  Real.exp (-decay * (t₁ + 2 * t₂)) *
+    finiteTransform (coalescentRate θ) decay (t₂ - t₁) *
+    tailTransform (coalescentRate θ) (2 * decay)
 
 /-- No earlier coalescence; all three equally likely root histories have the same contrast. -/
-def lateHistory (λ θ t₁ t₂ : ℝ) : ℝ :=
-  Real.exp (-coalescentRate θ * (t₂ - t₁)) * Real.exp (-3 * λ * t₂) *
-    tailTransform (3 * coalescentRate θ) (3 * λ) *
-    tailTransform (coalescentRate θ) (2 * λ)
+def lateHistory (decay θ t₁ t₂ : ℝ) : ℝ :=
+  Real.exp (-coalescentRate θ * (t₂ - t₁)) * Real.exp (-3 * decay * t₂) *
+    tailTransform (3 * coalescentRate θ) (3 * decay) *
+    tailTransform (coalescentRate θ) (2 * decay)
 
-def tripleHistory (λ θ t₁ t₂ : ℝ) : ℝ :=
-  earlyHistory λ θ t₁ t₂ + lateHistory λ θ t₁ t₂
+def tripleHistory (decay θ t₁ t₂ : ℝ) : ℝ :=
+  earlyHistory decay θ t₁ t₂ + lateHistory decay θ t₁ t₂
 
-def tripleMode (λ θ t₁ t₂ : ℝ) : ℝ :=
-  Real.exp (-λ * (t₁ + 2 * t₂)) / ((1 + θ * λ / 2) * (1 + θ * λ))
+def tripleMode (decay θ t₁ t₂ : ℝ) : ℝ :=
+  Real.exp (-decay * (t₁ + 2 * t₂)) / ((1 + θ * decay / 2) * (1 + θ * decay))
 
 def spectralContrast (a b θ : ℝ) : ℝ :=
   (b / a) * Real.log (1 + a * θ) - Real.log (1 + b * θ)
 
-def recoverTime (λ θ d : ℝ) : ℝ :=
-  -(Real.log d + Real.log (1 + θ * λ)) / (2 * λ)
+def recoverTime (decay θ d : ℝ) : ℝ :=
+  -(Real.log d + Real.log (1 + θ * decay)) / (2 * decay)
 
-def populationOffset (λ θ : ℝ) : ℝ := Real.log (1 + θ * λ) / (2 * λ)
+def populationOffset (decay θ : ℝ) : ℝ := Real.log (1 + θ * decay) / (2 * decay)
 
 def f81Ratio (z : ℝ) : ℝ := (2 + z)^2 / (4 * (1 + z))
 
@@ -56,47 +56,47 @@ def tripleRatio (x y m : ℝ) : ℝ := x * y^2 / m^2
 def mean {κ : Type*} [Fintype κ] (π f : κ → ℝ) : ℝ := ∑ i, π i * f i
 
 def f81Transition {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π : κ → ℝ) (λ t : ℝ) (i j : κ) : ℝ :=
-  π j + Real.exp (-λ * t) * ((if i = j then 1 else 0) - π j)
+    (π : κ → ℝ) (decay t : ℝ) (i j : κ) : ℝ :=
+  π j + Real.exp (-decay * t) * ((if i = j then 1 else 0) - π j)
 
 def transport {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π : κ → ℝ) (λ t : ℝ) (f : κ → ℝ) (i : κ) : ℝ :=
-  ∑ j, f81Transition π λ t i j * f j
+    (π : κ → ℝ) (decay t : ℝ) (f : κ → ℝ) (i : κ) : ℝ :=
+  ∑ j, f81Transition π decay t i j * f j
 
 /-- The ordinary pruning expectation of one centered contrast at three gene-tree tips. -/
 def geneTriple {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ T₁ T₂ : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay T₁ T₂ : ℝ) : ℝ :=
   mean π (fun r =>
-    transport π λ (T₂ - T₁) (fun s => (transport π λ T₁ f s)^2) r *
-    transport π λ T₂ f r)
+    transport π decay (T₂ - T₁) (fun s => (transport π decay T₁ f s)^2) r *
+    transport π decay T₂ f r)
 
 def pairObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay θ t : ℝ) : ℝ :=
   ∫ x : ℝ in Ioi 0,
     coalescentRate θ * Real.exp (-coalescentRate θ * x) *
-      mean π (fun r => (transport π λ (t + x) f r)^2)
+      mean π (fun r => (transport π decay (t + x) f r)^2)
 
 /-- The early and late finite-coalescent-history expectations of actual pruning values. -/
 def earlyObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t₁ t₂ : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay θ t₁ t₂ : ℝ) : ℝ :=
   ∫ x : ℝ in 0..(t₂ - t₁),
     coalescentRate θ * Real.exp (-coalescentRate θ * x) *
       (∫ y : ℝ in Ioi 0,
         coalescentRate θ * Real.exp (-coalescentRate θ * y) *
-          geneTriple π f λ (t₁ + x) (t₂ + y))
+          geneTriple π f decay (t₁ + x) (t₂ + y))
 
 def lateObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t₁ t₂ : ℝ) : ℝ :=
+    (π f : κ → ℝ) (decay θ t₁ t₂ : ℝ) : ℝ :=
   Real.exp (-coalescentRate θ * (t₂ - t₁)) *
     (∫ x : ℝ in Ioi 0,
       (3 * coalescentRate θ) * Real.exp (-(3 * coalescentRate θ) * x) *
         (∫ y : ℝ in Ioi 0,
           coalescentRate θ * Real.exp (-coalescentRate θ * y) *
-            geneTriple π f λ (t₂ + x) (t₂ + x + y)))
+            geneTriple π f decay (t₂ + x) (t₂ + x + y)))
 
 def tripleObservation {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (π f : κ → ℝ) (λ θ t₁ t₂ : ℝ) : ℝ :=
-  earlyObservation π f λ θ t₁ t₂ + lateObservation π f λ θ t₁ t₂
+    (π f : κ → ℝ) (decay θ t₁ t₂ : ℝ) : ℝ :=
+  earlyObservation π f decay θ t₁ t₂ + lateObservation π f decay θ t₁ t₂
 
 def indicatorContrast {κ : Type*} [DecidableEq κ] (π : κ → ℝ) (i j : κ) : ℝ :=
   (if j = i then 1 else 0) - π i
@@ -156,28 +156,28 @@ theorem finite_transform {c k : ℝ} (hc : 0 < c) (hk : 0 ≤ k) (d : ℝ) :
     finiteTransform c k d = c / (c + k) * (1 - Real.exp (-(c + k) * d)) := by
   sorry
 
-theorem pair_history_exact {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t : ℝ) :
-    pairHistory λ θ t = pairMode λ θ t := by
+theorem pair_history_exact {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t : ℝ) :
+    pairHistory decay θ t = pairMode decay θ t := by
   sorry
 
-theorem triple_history_exact {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ)
-    (t₁ t₂ : ℝ) : tripleHistory λ θ t₁ t₂ = tripleMode λ θ t₁ t₂ := by
+theorem triple_history_exact {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ)
+    (t₁ t₂ : ℝ) : tripleHistory decay θ t₁ t₂ = tripleMode decay θ t₁ t₂ := by
   sorry
 
-theorem pair_mode_pos {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t : ℝ) :
-    0 < pairMode λ θ t := by
+theorem pair_mode_pos {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t : ℝ) :
+    0 < pairMode decay θ t := by
   sorry
 
-theorem log_pair_mode {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t : ℝ) :
-    Real.log (pairMode λ θ t) = -2 * λ * t - Real.log (1 + θ * λ) := by
+theorem log_pair_mode {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t : ℝ) :
+    Real.log (pairMode decay θ t) = -2 * decay * t - Real.log (1 + θ * decay) := by
   sorry
 
-theorem recover_time {λ θ : ℝ} (hλ : 0 < λ) (hθ : 0 < θ) (t : ℝ) :
-    recoverTime λ θ (pairMode λ θ t) = t := by
+theorem recover_time {decay θ : ℝ} (hdecay : 0 < decay) (hθ : 0 < θ) (t : ℝ) :
+    recoverTime decay θ (pairMode decay θ t) = t := by
   sorry
 
-theorem population_bracket {λ θ t : ℝ} (hλ : 0 < λ) (hθ : 0 < θ) (ht : 0 ≤ t) :
-    θ ≤ (1 / pairMode λ θ t - 1) / λ := by
+theorem population_bracket {decay θ t : ℝ} (hdecay : 0 < decay) (hθ : 0 < θ) (ht : 0 ≤ t) :
+    θ ≤ (1 / pairMode decay θ t - 1) / decay := by
   sorry
 
 theorem contrast_from_modes {a b θ : ℝ} (ha : 0 < a) (hb : 0 < b)
@@ -202,29 +202,29 @@ theorem two_modes_identify {a b θ η t s : ℝ} (ha : 0 < a) (hab : a < b)
     (hB : pairMode b θ t = pairMode b η s) : θ = η ∧ t = s := by
   sorry
 
-theorem one_mode_fibre {λ θ η t s : ℝ} (hλ : 0 < λ) (hθ : 0 < θ) (hη : 0 < η) :
-    pairMode λ θ t = pairMode λ η s ↔
-      t + populationOffset λ θ = s + populationOffset λ η := by
+theorem one_mode_fibre {decay θ η t s : ℝ} (hdecay : 0 < decay) (hθ : 0 < θ) (hη : 0 < η) :
+    pairMode decay θ t = pairMode decay η s ↔
+      t + populationOffset decay θ = s + populationOffset decay η := by
   sorry
 
-theorem one_mode_shift {λ θ η t : ℝ} (hλ : 0 < λ) (hθ : 0 < θ) (hη : 0 < η) :
-    pairMode λ η (t + populationOffset λ θ - populationOffset λ η) =
-      pairMode λ θ t := by
+theorem one_mode_shift {decay θ η t : ℝ} (hdecay : 0 < decay) (hθ : 0 < θ) (hη : 0 < η) :
+    pairMode decay η (t + populationOffset decay θ - populationOffset decay η) =
+      pairMode decay θ t := by
   sorry
 
-theorem one_mode_age_differences {λ θ η t₁ t₂ s₁ s₂ : ℝ}
-    (hλ : 0 < λ) (hθ : 0 < θ) (hη : 0 < η)
-    (h₁ : pairMode λ θ t₁ = pairMode λ η s₁)
-    (h₂ : pairMode λ θ t₂ = pairMode λ η s₂) : t₁ - t₂ = s₁ - s₂ := by
+theorem one_mode_age_differences {decay θ η t₁ t₂ s₁ s₂ : ℝ}
+    (hdecay : 0 < decay) (hθ : 0 < θ) (hη : 0 < η)
+    (h₁ : pairMode decay θ t₁ = pairMode decay η s₁)
+    (h₂ : pairMode decay θ t₂ = pairMode decay η s₂) : t₁ - t₂ = s₁ - s₂ := by
   sorry
 
-theorem positive_shift_iff (λ θ η t : ℝ) :
-    0 < t + populationOffset λ θ - populationOffset λ η ↔
-      populationOffset λ η < t + populationOffset λ θ := by
+theorem positive_shift_iff (decay θ η t : ℝ) :
+    0 < t + populationOffset decay θ - populationOffset decay η ↔
+      populationOffset decay η < t + populationOffset decay θ := by
   sorry
 
-theorem rate_scale_invariance {λ θ t c : ℝ} (hc : c ≠ 0) :
-    pairMode (c * λ) (θ / c) (t / c) = pairMode λ θ t := by
+theorem rate_scale_invariance {decay θ t c : ℝ} (hc : c ≠ 0) :
+    pairMode (c * decay) (θ / c) (t / c) = pairMode decay θ t := by
   sorry
 
 theorem integrated_pair_exact (S : Matrix κ κ ℝ) {θ : ℝ} (hθ : 0 < θ)
@@ -271,15 +271,15 @@ theorem unknown_generator_identified (π : κ → ℝ) (S R : Matrix κ κ ℝ)
   sorry
 
 theorem operator_modes_equal (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
-    {θ η t s λ : ℝ} (hλ : -λ ∈ spectrum ℝ S)
+    {θ η t s decay : ℝ} (hdecay : -decay ∈ spectrum ℝ S)
     (he : pairOperator S θ t = pairOperator S η s) :
-    pairMode λ θ t = pairMode λ η s := by
+    pairMode decay θ t = pairMode decay η s := by
   sorry
 
 theorem one_rate_operators_iff (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
-    {λ θ η t s : ℝ} (hλS : -λ ∈ spectrum ℝ S)
-    (hspec : ∀ z ∈ spectrum ℝ S, z = 0 ∨ z = -λ) :
-    pairOperator S θ t = pairOperator S η s ↔ pairMode λ θ t = pairMode λ η s := by
+    {decay θ η t s : ℝ} (hdecayS : -decay ∈ spectrum ℝ S)
+    (hspec : ∀ z ∈ spectrum ℝ S, z = 0 ∨ z = -decay) :
+    pairOperator S θ t = pairOperator S η s ↔ pairMode decay θ t = pairMode decay η s := by
   sorry
 
 theorem known_generator_parameters_identified (S : Matrix κ κ ℝ) (hS : S.IsHermitian)
@@ -410,41 +410,41 @@ theorem mean_const_mul (π f : κ → ℝ) (a : ℝ) :
     mean π (fun i => a * f i) = a * mean π f := by
   sorry
 
-theorem transport_formula (π f : κ → ℝ) (λ t : ℝ) (i : κ) :
-    transport π λ t f i =
-      mean π f + Real.exp (-λ * t) * (f i - mean π f) := by
+theorem transport_formula (π f : κ → ℝ) (decay t : ℝ) (i : κ) :
+    transport π decay t f i =
+      mean π f + Real.exp (-decay * t) * (f i - mean π f) := by
   sorry
 
 theorem transport_centered (π f : κ → ℝ) (hf : mean π f = 0)
-    (λ t : ℝ) (i : κ) : transport π λ t f i = Real.exp (-λ * t) * f i := by
+    (decay t : ℝ) (i : κ) : transport π decay t f i = Real.exp (-decay * t) * f i := by
   sorry
 
-theorem transport_const_mul (π f : κ → ℝ) (λ t a : ℝ) (i : κ) :
-    transport π λ t (fun j => a * f j) i = a * transport π λ t f i := by
+theorem transport_const_mul (π f : κ → ℝ) (decay t a : ℝ) (i : κ) :
+    transport π decay t (fun j => a * f j) i = a * transport π decay t f i := by
   sorry
 
 theorem gene_triple_exact (π f : κ → ℝ) (hf : mean π f = 0)
-    (λ T₁ T₂ : ℝ) :
-    geneTriple π f λ T₁ T₂ =
-      Real.exp (-λ * (T₁ + 2 * T₂)) * mean π (fun i => (f i)^3) := by
+    (decay T₁ T₂ : ℝ) :
+    geneTriple π f decay T₁ T₂ =
+      Real.exp (-decay * (T₁ + 2 * T₂)) * mean π (fun i => (f i)^3) := by
   sorry
 
 theorem early_observation_exact (π f : κ → ℝ) (hf : mean π f = 0)
-    (λ θ t₁ t₂ : ℝ) :
-    earlyObservation π f λ θ t₁ t₂ =
-      mean π (fun i => (f i)^3) * earlyHistory λ θ t₁ t₂ := by
+    (decay θ t₁ t₂ : ℝ) :
+    earlyObservation π f decay θ t₁ t₂ =
+      mean π (fun i => (f i)^3) * earlyHistory decay θ t₁ t₂ := by
   sorry
 
 theorem late_observation_exact (π f : κ → ℝ) (hf : mean π f = 0)
-    (λ θ t₁ t₂ : ℝ) :
-    lateObservation π f λ θ t₁ t₂ =
-      mean π (fun i => (f i)^3) * lateHistory λ θ t₁ t₂ := by
+    (decay θ t₁ t₂ : ℝ) :
+    lateObservation π f decay θ t₁ t₂ =
+      mean π (fun i => (f i)^3) * lateHistory decay θ t₁ t₂ := by
   sorry
 
 theorem triple_observation_exact (π f : κ → ℝ) (hf : mean π f = 0)
-    {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
-    tripleObservation π f λ θ t₁ t₂ =
-      mean π (fun i => (f i)^3) * tripleMode λ θ t₁ t₂ := by
+    {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
+    tripleObservation π f decay θ t₁ t₂ =
+      mean π (fun i => (f i)^3) * tripleMode decay θ t₁ t₂ := by
   sorry
 
 theorem indicator_mean (π : κ → ℝ) (hπ : ∑ i, π i = 1) (i : κ) :
@@ -473,31 +473,31 @@ theorem binary_symmetric_third_zero (f : Fin 2 → ℝ)
   sorry
 
 theorem pair_observation_exact (π f : κ → ℝ) (hf : mean π f = 0)
-    {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t : ℝ) :
-    pairObservation π f λ θ t =
-      mean π (fun i => (f i)^2) * pairMode λ θ t := by
+    {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t : ℝ) :
+    pairObservation π f decay θ t =
+      mean π (fun i => (f i)^2) * pairMode decay θ t := by
   sorry
 
 theorem normalized_pair_observation (π f : κ → ℝ) (hf : mean π f = 0)
     (hm : mean π (fun i => (f i)^2) ≠ 0)
-    {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t : ℝ) :
-    pairObservation π f λ θ t / mean π (fun i => (f i)^2) = pairMode λ θ t := by
+    {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t : ℝ) :
+    pairObservation π f decay θ t / mean π (fun i => (f i)^2) = pairMode decay θ t := by
   sorry
 
 theorem normalized_triple_observation (π f : κ → ℝ) (hf : mean π f = 0)
     (hm : mean π (fun i => (f i)^3) ≠ 0)
-    {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
-    tripleObservation π f λ θ t₁ t₂ / mean π (fun i => (f i)^3) =
-      tripleMode λ θ t₁ t₂ := by
+    {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
+    tripleObservation π f decay θ t₁ t₂ / mean π (fun i => (f i)^3) =
+      tripleMode decay θ t₁ t₂ := by
   sorry
 
-theorem triple_mode_pos {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
-    0 < tripleMode λ θ t₁ t₂ := by
+theorem triple_mode_pos {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
+    0 < tripleMode decay θ t₁ t₂ := by
   sorry
 
-theorem f81_observable_ratio {λ θ : ℝ} (hλ : 0 ≤ λ) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
-    tripleRatio (pairMode λ θ t₁) (pairMode λ θ t₂) (tripleMode λ θ t₁ t₂) =
-      f81Ratio (θ * λ) := by
+theorem f81_observable_ratio {decay θ : ℝ} (hdecay : 0 ≤ decay) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
+    tripleRatio (pairMode decay θ t₁) (pairMode decay θ t₂) (tripleMode decay θ t₁ t₂) =
+      f81Ratio (θ * decay) := by
   sorry
 
 theorem f81_ratio_excess {z : ℝ} (hz : 0 ≤ z) :
@@ -511,53 +511,53 @@ theorem f81_population_inverse {z : ℝ} (hz : 0 ≤ z) :
     recoverScaledPopulation (f81Ratio z) = z := by
   sorry
 
-theorem f81_recover_population {λ θ : ℝ} (hλ : 0 < λ) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
+theorem f81_recover_population {decay θ : ℝ} (hdecay : 0 < decay) (hθ : 0 < θ) (t₁ t₂ : ℝ) :
     recoverScaledPopulation
-      (tripleRatio (pairMode λ θ t₁) (pairMode λ θ t₂) (tripleMode λ θ t₁ t₂)) / λ = θ := by
+      (tripleRatio (pairMode decay θ t₁) (pairMode decay θ t₂) (tripleMode decay θ t₁ t₂)) / decay = θ := by
   sorry
 
-theorem f81_parameters_identified {λ θ η t₁ t₂ s₁ s₂ : ℝ}
-    (hλ : 0 < λ) (hθ : 0 < θ) (hη : 0 < η)
-    (h₁ : pairMode λ θ t₁ = pairMode λ η s₁)
-    (h₂ : pairMode λ θ t₂ = pairMode λ η s₂)
-    (h₃ : tripleMode λ θ t₁ t₂ = tripleMode λ η s₁ s₂) :
+theorem f81_parameters_identified {decay θ η t₁ t₂ s₁ s₂ : ℝ}
+    (hdecay : 0 < decay) (hθ : 0 < θ) (hη : 0 < η)
+    (h₁ : pairMode decay θ t₁ = pairMode decay η s₁)
+    (h₂ : pairMode decay θ t₂ = pairMode decay η s₂)
+    (h₃ : tripleMode decay θ t₁ t₂ = tripleMode decay η s₁ s₂) :
     θ = η ∧ t₁ = s₁ ∧ t₂ = s₂ := by
   sorry
 
 theorem f81_data_identified (π f : κ → ℝ) (hf : mean π f = 0)
     (hm₂ : mean π (fun i => (f i)^2) ≠ 0)
     (hm₃ : mean π (fun i => (f i)^3) ≠ 0)
-    {λ θ η t₁ t₂ s₁ s₂ : ℝ} (hλ : 0 < λ) (hθ : 0 < θ) (hη : 0 < η)
-    (h₁ : pairObservation π f λ θ t₁ = pairObservation π f λ η s₁)
-    (h₂ : pairObservation π f λ θ t₂ = pairObservation π f λ η s₂)
-    (h₃ : tripleObservation π f λ θ t₁ t₂ = tripleObservation π f λ η s₁ s₂) :
+    {decay θ η t₁ t₂ s₁ s₂ : ℝ} (hdecay : 0 < decay) (hθ : 0 < θ) (hη : 0 < η)
+    (h₁ : pairObservation π f decay θ t₁ = pairObservation π f decay η s₁)
+    (h₂ : pairObservation π f decay θ t₂ = pairObservation π f decay η s₂)
+    (h₃ : tripleObservation π f decay θ t₁ t₂ = tripleObservation π f decay η s₁ s₂) :
     θ = η ∧ t₁ = s₁ ∧ t₂ = s₂ := by
   sorry
 
-theorem one_rate_spectral_sum (U : Matrix κ κ ℝ) (k₀ : κ) (λ : ℝ)
+theorem one_rate_spectral_sum (U : Matrix κ κ ℝ) (k₀ : κ) (decay : ℝ)
     (horth : ∀ i j, ∑ k, U i k * U j k = if i = j then 1 else 0)
     (i j : κ) :
-    (∑ k, U i k * (if k = k₀ then 0 else -λ) * U j k) =
-      λ * (U i k₀ * U j k₀ - (if i = j then 1 else 0)) := by
+    (∑ k, U i k * (if k = k₀ then 0 else -decay) * U j k) =
+      decay * (U i k₀ * U j k₀ - (if i = j then 1 else 0)) := by
   sorry
 
 theorem one_rate_generator (π : κ → ℝ) (hπ : ∀ i, 0 < π i)
-    (U : Matrix κ κ ℝ) (k₀ : κ) (λ : ℝ)
+    (U : Matrix κ κ ℝ) (k₀ : κ) (decay : ℝ)
     (horth : ∀ i j, ∑ k, U i k * U j k = if i = j then 1 else 0)
     (hzero : ∀ i, U i k₀ = Real.sqrt (π i)) (i j : κ) :
     unsymmetrize π
-      (fun a b => ∑ k, U a k * (if k = k₀ then 0 else -λ) * U b k) i j =
-      λ * (π j - if i = j then 1 else 0) := by
+      (fun a b => ∑ k, U a k * (if k = k₀ then 0 else -decay) * U b k) i j =
+      decay * (π j - if i = j then 1 else 0) := by
   sorry
 
-theorem normalized_f81_rate (π : κ → ℝ) (hπ : ∑ i, π i = 1) (λ : ℝ) :
-    weightedRate π (fun i j => λ * (π j - if i = j then 1 else 0)) =
-      λ * (1 - ∑ i, (π i)^2) := by
+theorem normalized_f81_rate (π : κ → ℝ) (hπ : ∑ i, π i = 1) (decay : ℝ) :
+    weightedRate π (fun i j => decay * (π j - if i = j then 1 else 0)) =
+      decay * (1 - ∑ i, (π i)^2) := by
   sorry
 
-theorem f81_rate_from_normalization (π : κ → ℝ) (hπ : ∑ i, π i = 1) (λ : ℝ)
-    (hn : weightedRate π (fun i j => λ * (π j - if i = j then 1 else 0)) = 1) :
-    λ = 1 / (1 - ∑ i, (π i)^2) := by
+theorem f81_rate_from_normalization (π : κ → ℝ) (hπ : ∑ i, π i = 1) (decay : ℝ)
+    (hn : weightedRate π (fun i j => decay * (π j - if i = j then 1 else 0)) = 1) :
+    decay = 1 / (1 - ∑ i, (π i)^2) := by
   sorry
 
 end ReversibleTimesChallenge

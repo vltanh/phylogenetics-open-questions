@@ -1,13 +1,7 @@
-# Status
+# Scope
 
-**Partial — source-reviewed, uncompiled research draft.**
+Under the multispecies coalescent, thresholding true full gene-tree edges at any fixed finite length preserves the strict correct-quartet advantage. With Jukes–Cantor sites and the four-point estimator, an explicit sufficient fixed sequence length ensures consistency of exact maximum-quartet inference after collapse by nonparametric bootstrap support at any fixed cutoff below one. The result permits population-specific rates shared by lineages and full-tree anomaly zones.
 
-Established on paper: full-path topology/length-multiset measure decomposition for arbitrary finite taxon counts, allowing fixed finite positive coalescent and metric rates specific to each species population; strict quartet signal after any finite threshold on full gene-tree edges; exact-MQSST oracle consistency; common-rate explicit four-taxon integrals; exact path-projectivity criterion.
+Lean covers finite carrier invariance, quartet integrals, path identities, strict finite scores, coupling loss for signed margins, the failed-replicate bound and four-point stability. The general process coupling, concentration and consistency assertions use manuscript arguments. The bootstrap result is for conditional iid sites and exact quartet optimization with the specified distance estimator. It does not establish the same guarantee for arbitrary sequence lengths, aLRT support or heuristic searches.
 
-Remaining original scope: support-based collapse on finite-sequence estimated gene trees; inherited lineage-specific rate effects; practical error/support calibration. The deterministic true-length full-tree threshold subcase is now settled on paper, including population-specific effective sizes and metric rates shared by all lineages in that population.
-
-Formal scope: four-taxon integrals and finite full-genealogy carrier-tree invariances are proved in the source. The continuous-time arbitrary-n MSC coupling, positive-history witness and asymptotic/candidate bridges are paper-level arguments, not fully formalized results.
-
-Prepared: paper, reference implementation, independent checks, matching Lean Challenge/Solution, pinned dependencies, v0.4 metadata, enforcing audit source, deterministic submission archive.
-
-Not performed: Lean compilation, kernel validation, runtime axiom audit, Comparator, NanoDa, Palomar submission, or specialist novelty review.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

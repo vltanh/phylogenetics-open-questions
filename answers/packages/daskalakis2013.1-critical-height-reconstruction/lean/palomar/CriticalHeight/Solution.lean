@@ -2,240 +2,12 @@ import CriticalHeight.Budget
 import CriticalHeight.Distortion
 import CriticalHeight.ModelCertificate
 
-/-!
-Finite probability certificates and the deterministic quantities of the paper.
-The probability model is explicit: weights on a finite type, with nonnegative
-weights summing to one. These definitions do not assume any desired error bound.
--/
-
 noncomputable section
 open scoped Classical
-
 namespace CriticalHeightChallenge
-
-def Law (Ω : Type*) [Fintype Ω] :=
-  {weight : Ω → ℝ // (∀ ω, 0 ≤ weight ω) ∧ (∑ ω, weight ω) = 1}
-
-namespace Law
+open CriticalHeight
 
 variable {Ω : Type*} [Fintype Ω]
-
-def weight (p : Law Ω) : Ω → ℝ := p.1
-
-theorem nonneg (p : Law Ω) (ω : Ω) : 0 ≤ p.weight ω := p.2.1 ω
-
-theorem total (p : Law Ω) : (∑ ω, p.weight ω) = 1 := p.2.2
-
-end Law
-
-variable {Ω : Type*} [Fintype Ω]
-
-def mean (p : Law Ω) (X : Ω → ℝ) : ℝ := ∑ ω, p.weight ω * X ω
-
-def mass (p : Law Ω) (A : Ω → Prop) : ℝ := by
-  classical
-  exact ∑ ω, if A ω then p.weight ω else 0
-
-def moment2 (p : Law Ω) (X : Ω → ℝ) (m : ℝ) : ℝ :=
-  mean p (fun ω => (X ω - m) ^ 2)
-
-def variance (p : Law Ω) (X : Ω → ℝ) : ℝ := moment2 p X (mean p X)
-
-def mixtureMass {Η Σ : Type*} [Fintype Η] [Fintype Σ]
-    (p : Law Η) (q : Η → Law Σ) (A : Η → Σ → Prop) : ℝ :=
-  mean p (fun h => mass (q h) (A h))
-
-def finiteRisk (n B L D H R C s : ℝ) : ℝ :=
-  3 * n * D / (B * L) +
-  512 * n ^ 2 * B ^ 2 * L * D / H ^ 2 +
-  n ^ 2 * B * L / R ^ 2 + C * n ^ 2 / (B * s ^ 2)
-
-def bias (L H R : ℝ) : ℝ := (2 * H + R) / L
-
-def prefixMean (j A ι : ℝ) : ℝ := j + ι * A
-
-def prefixVariance (j A ι : ℝ) : ℝ := 2 * j * A + ι * (A ^ 2 + A)
-
-def criticalGenerator (ι : ℝ) (f : ℝ → ℝ) (z : ℝ) : ℝ :=
-  (z + ι) * (f (z + 1) - f z) + z * (f (z - 1) - f z)
-
-def correlation (B L : ℝ) {J : Type*} [Fintype J]
-    (left right : J → ℝ) : ℝ := (∑ i, left i * right i) / (B * L)
-
-def innerSites {α : Type*} [DecidableEq α] (S : Finset α)
-    (position : α → ℝ) (s e H : ℝ) : Finset α := by
-  classical
-  exact S.filter fun x => s + H < position x ∧ position x ≤ e - H
-
-def outerSites {α : Type*} [DecidableEq α] (S : Finset α)
-    (position : α → ℝ) (s e H : ℝ) : Finset α := by
-  classical
-  exact S.filter fun x => s - H < position x ∧ position x ≤ e + H
-
-def jointBlock {α : Type*} [DecidableEq α] (S : Finset α)
-    (left right : α → ℝ) (s e : ℝ) : Finset α := by
-  classical
-  exact S.filter fun x => s < left x ∧ left x ≤ e ∧ s < right x ∧ right x ≤ e
-
-
-
-namespace Law
-
-def unit : Law PUnit := ⟨fun _ => 1, by simp, by simp⟩
-
-def map {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (f : Ω → Σ) : Law Σ := by
-  classical
-  refine ⟨fun y => ∑ x, if f x = y then p.weight x else 0, ?_, ?_⟩
-  · intro y
-    apply Finset.sum_nonneg
-    intro x _
-    split_ifs
-    · exact p.nonneg x
-    · exact le_rfl
-  · rw [Finset.sum_comm]
-    simpa using p.total
-
-/-- A finite probability kernel, sampled after its first coordinate. -/
-def joint {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Ω → Law Σ) : Law (Ω × Σ) :=
-  ⟨fun z => p.weight z.1 * (q z.1).weight z.2,
-    by intro z; exact mul_nonneg (p.nonneg _) ((q _).nonneg _),
-    by
-      simp only [Fintype.sum_prod_type]
-      simp_rw [← Finset.mul_sum, Law.total, mul_one]
-      exact p.total⟩
-
-def prod {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (q : Law Σ) : Law (Ω × Σ) := joint p (fun _ => q)
-
-/-- A genuine finite independent product law, including heterogeneous spaces. -/
-def tensor {I : Type*} [Fintype I] {Ω : I → Type*} [∀ i, Fintype (Ω i)]
-    (p : ∀ i, Law (Ω i)) : Law (∀ i, Ω i) := by
-  classical
-  refine ⟨fun z => ∏ i, (p i).weight (z i), ?_, ?_⟩
-  · intro z
-    exact Finset.prod_nonneg fun i _ => (p i).nonneg _
-  · have h := Fintype.prod_sum (fun i x => (p i).weight x)
-    simpa only [Law.total, Finset.prod_const_one] using h.symm
-
-end Law
-
-/-- States of an ancestor and its two independent descendants. -/
-def markovPairLaw {α : Type*} [Fintype α]
-    (π : Law α) (left right : α → Law α) : Law (α × (α × α)) :=
-  Law.joint π (fun a => Law.prod (left a) (right a))
-
-def pairLeft {α : Type*} (w : α → ℝ) (z : α × (α × α)) : ℝ := w z.2.1
-def pairRight {α : Type*} (w : α → ℝ) (z : α × (α × α)) : ℝ := w z.2.2
-
-/-- An unpaired right site is a fresh independent stationary draw. -/
-def siteLaw {α : Type*} [Fintype α]
-    (π : Law α) (left right : α → Law α) (paired : Bool) : Law (α × (α × α)) :=
-  markovPairLaw π left (if paired then right else fun _ => π)
-
-universe u
-
-def TensorSpace (Ω : Type u) : ℕ → Type u
-  | 0 => PUnit
-  | n + 1 => Ω × TensorSpace Ω n
-
-def tensorSpaceFintype (Ω : Type u) [Fintype Ω] : (n : ℕ) → Fintype (TensorSpace Ω n)
-  | 0 => inferInstance
-  | n + 1 => by
-      letI := tensorSpaceFintype Ω n
-      exact instFintypeProd Ω (TensorSpace Ω n)
-
-instance {Ω : Type u} [Fintype Ω] (n : ℕ) : Fintype (TensorSpace Ω n) :=
-  tensorSpaceFintype Ω n
-
-/-- Site draws are independent; the Boolean records only homology, never states. -/
-def blockLaw {Ω : Type u} [Fintype Ω] (site : Bool → Law Ω) :
-    (paired : List Bool) → Law (TensorSpace Ω paired.length)
-  | [] => Law.unit
-  | b :: bs => Law.prod (site b) (blockLaw site bs)
-
-def blockSum {Ω : Type u} (f : Ω → ℝ) : (n : ℕ) → TensorSpace Ω n → ℝ
-  | 0, _ => 0
-  | n + 1, z => f z.1 + blockSum f n z.2
-
-def sharedCount : List Bool → ℕ
-  | [] => 0
-  | b :: bs => (if b then 1 else 0) + sharedCount bs
-
-def blockProduct {α : Type*} (w : α → ℝ) (paired : List Bool)
-    (z : TensorSpace (α × (α × α)) paired.length) : ℝ :=
-  blockSum (pairLeft w) paired.length z * blockSum (pairRight w) paired.length z
-
-def retainedLaw {α I : Type*} [Fintype α] [Fintype I]
-    (π : Law α) (left right : α → Law α) (paired : I → List Bool) :
-    Law (∀ i, TensorSpace (α × (α × α)) (paired i).length) :=
-  Law.tensor (fun i => blockLaw (siteLaw π left right) (paired i))
-
-def retainedEstimate {α I : Type*} [Fintype I]
-    (w : α → ℝ) (paired : I → List Bool) (B L : ℝ)
-    (z : ∀ i, TensorSpace (α × (α × α)) (paired i).length) : ℝ :=
-  (∑ i, blockProduct w (paired i) (z i)) / (B * L)
-
-def retainedCenter {I : Type*} [Fintype I] (paired : I → List Bool) (q B L : ℝ) : ℝ :=
-  (∑ i, q * sharedCount (paired i)) / (B * L)
-
-def forgetAncestorBlock {α : Type*} : (n : ℕ) →
-    TensorSpace (α × (α × α)) n → TensorSpace (α × α) n
-  | 0, _ => PUnit.unit
-  | n + 1, z => (z.1.2, forgetAncestorBlock n z.2)
-
-def observedBlockProduct {α : Type*} (w : α → ℝ) (n : ℕ)
-    (z : TensorSpace (α × α) n) : ℝ :=
-  blockSum (fun x => w x.1) n z * blockSum (fun x => w x.2) n z
-
-def retainedObservedLaw {α I : Type*} [Fintype α] [Fintype I]
-    (π : Law α) (left right : α → Law α) (paired : I → List Bool) :
-    Law (∀ i, TensorSpace (α × α) (paired i).length) :=
-  Law.map (retainedLaw π left right paired)
-    (fun z i => forgetAncestorBlock (paired i).length (z i))
-
-def retainedObservedEstimate {α I : Type*} [Fintype I]
-    (w : α → ℝ) (paired : I → List Bool) (B L : ℝ)
-    (z : ∀ i, TensorSpace (α × α) (paired i).length) : ℝ :=
-  (∑ i, observedBlockProduct w (paired i).length (z i)) / (B * L)
-
-
-
-/-- A probability law with possibly infinite support. No finite-support
-restriction is imposed on indel family counts or structural histories. -/
-def DiscreteLaw (Ω : Type*) :=
-  {weight : Ω → ℝ // (∀ ω, 0 ≤ weight ω) ∧ HasSum weight 1}
-
-namespace DiscreteLaw
-
-def weight {Ω : Type*} (p : DiscreteLaw Ω) : Ω → ℝ := p.1
-
-theorem nonneg {Ω : Type*} (p : DiscreteLaw Ω) (ω : Ω) : 0 ≤ p.weight ω := p.2.1 ω
-
-theorem hasSum {Ω : Type*} (p : DiscreteLaw Ω) : HasSum p.weight 1 := p.2.2
-
-theorem summable {Ω : Type*} (p : DiscreteLaw Ω) : Summable p.weight := p.hasSum.summable
-
-theorem total {Ω : Type*} (p : DiscreteLaw Ω) : (∑' ω, p.weight ω) = 1 := p.hasSum.tsum_eq
-
-end DiscreteLaw
-
-def discreteMass {Ω : Type*} (p : DiscreteLaw Ω) (A : Ω → Prop) : ℝ := by
-  classical
-  exact ∑' ω, if A ω then p.weight ω else 0
-
-/-- Convergence is part of a moment bound, so an undefined divergent real
-`tsum` can never be used as a zero second moment. -/
-def discreteMomentBound {Ω : Type*} (p : DiscreteLaw Ω) (X : Ω → ℝ) (m V : ℝ) : Prop :=
-  ∃ v, HasSum (fun ω => p.weight ω * (X ω - m) ^ 2) v ∧ v ≤ V
-
-def discreteMixtureMass {Η : Type*} {Σ : Η → Type*} [∀ h, Fintype (Σ h)]
-    (p : DiscreteLaw Η) (q : ∀ h, Law (Σ h)) (A : ∀ h, Σ h → Prop) : ℝ :=
-  ∑' h, p.weight h * mass (q h) (A h)
-
-
-def clipUnit (x : ℝ) : ℝ := min 1 (max 0 x)
 
 /- Matching statements proved from the supplied library. -/
 
@@ -243,9 +15,9 @@ theorem finite_chebyshev (p : Law Ω) (X : Ω → ℝ) (m r : ℝ) (hr : 0 < r) 
     mass p (fun ω => r ≤ |X ω - m|) ≤ moment2 p X m / r ^ 2 := by
   exact CriticalHeight.finite_chebyshev p X m r hr
 
-theorem finite_mixture_event_bound {Η Σ : Type*} [Fintype Η] [Fintype Σ]
-    (p : Law Η) (q : Η → Law Σ) (good : Η → Prop)
-    (A : Η → Σ → Prop) (b : ℝ) (hb : 0 ≤ b)
+theorem finite_mixture_event_bound {Η Ξ : Type*} [Fintype Η] [Fintype Ξ]
+    (p : Law Η) (q : Η → Law Ξ) (good : Η → Prop)
+    (A : Η → Ξ → Prop) (b : ℝ) (hb : 0 ≤ b)
     (hgood : ∀ h, good h → mass (q h) (A h) ≤ b) :
     mixtureMass p q A ≤ mass p (fun h => ¬ good h) + b := by
   exact CriticalHeight.finite_mixture_event_bound p q good A b hb hgood
@@ -376,13 +148,13 @@ theorem survival_tail {Ω E : Type*} [Fintype Ω] [Fintype E]
   exact CriticalHeight.survival_tail p X m n B L R hL hR hcard hv
 
 theorem finite_reconstruction_certificate
-    {Η Σ V E W P : Type*}
-    [Fintype Η] [Fintype Σ] [Fintype V] [Fintype E] [Fintype W] [Fintype P]
-    (p : Law Η) (q : Η → Law Σ)
+    {Η Ξ V E W P : Type*}
+    [Fintype Η] [Fintype Ξ] [Fintype V] [Fintype E] [Fintype W] [Fintype P]
+    (p : Law Η) (q : Η → Law Ξ)
     (Z : V → Η → ℝ) (zm : V → ℝ)
     (F : E → Η → ℝ) (fm target : E → ℝ)
     (N : W → Η → ℝ) (nm : W → ℝ)
-    (X : Η → P → Σ → ℝ) (xm : Η → P → ℝ) (truth : P → ℝ)
+    (X : Η → P → Ξ → ℝ) (xm : Η → P → ℝ) (truth : P → ℝ)
     (n B L D H R C s : ℝ)
     (hn : 0 ≤ n) (hB : 0 < B) (hL : 0 < L) (hD : 0 ≤ D)
     (hH : 0 < H) (hDH : 2 * D ≤ H) (hR : 0 < R)
@@ -457,8 +229,8 @@ theorem log_distance_distortion (d y M τ : ℝ) (hτ : 0 < τ)
     0 < y ∧ |-Real.log y - d| < τ := by
   exact CriticalHeight.log_distance_distortion d y M τ hτ herr hshort
 
-theorem mean_map {Ω Σ : Type*} [Fintype Ω] [Fintype Σ]
-    (p : Law Ω) (f : Ω → Σ) (g : Σ → ℝ) :
+theorem mean_map {Ω Ξ : Type*} [Fintype Ω] [Fintype Ξ]
+    (p : Law Ω) (f : Ω → Ξ) (g : Ξ → ℝ) :
     mean (Law.map p f) g = mean p (fun x => g (f x)) := by
   exact CriticalHeight.mean_map p f g
 
@@ -591,9 +363,9 @@ theorem discrete_chebyshev {Ω : Type*} (p : DiscreteLaw Ω)
     discreteMass p (fun ω => r ≤ |X ω - m|) ≤ V / r ^ 2 := by
   exact CriticalHeight.discrete_chebyshev p X m r V hr hV
 
-theorem discrete_mixture_event_bound {Η : Type*} {Σ : Η → Type*}
-    [∀ h, Fintype (Σ h)] (p : DiscreteLaw Η) (q : ∀ h, Law (Σ h))
-    (good : Η → Prop) (A : ∀ h, Σ h → Prop) (b : ℝ) (hb : 0 ≤ b)
+theorem discrete_mixture_event_bound {Η : Type*} {Ξ : Η → Type*}
+    [∀ h, Fintype (Ξ h)] (p : DiscreteLaw Η) (q : ∀ h, Law (Ξ h))
+    (good : Η → Prop) (A : ∀ h, Ξ h → Prop) (b : ℝ) (hb : 0 ≤ b)
     (hgood : ∀ h, good h → mass (q h) (A h) ≤ b) :
     discreteMixtureMass p q A ≤ discreteMass p (fun h => ¬good h) + b := by
   exact CriticalHeight.discrete_mixture_event_bound p q good A b hb hgood
@@ -627,13 +399,13 @@ theorem discrete_survival_tail {Ω E : Type*} [Fintype E]
   exact CriticalHeight.discrete_survival_tail p X m n B L R hL hR hcard hv
 
 theorem discrete_reconstruction_certificate
-    {Η V E W P : Type*} {Σ : Η → Type*}
-    [∀ h, Fintype (Σ h)] [Fintype V] [Fintype E] [Fintype W] [Fintype P]
-    (p : DiscreteLaw Η) (q : ∀ h, Law (Σ h))
+    {Η V E W P : Type*} {Ξ : Η → Type*}
+    [∀ h, Fintype (Ξ h)] [Fintype V] [Fintype E] [Fintype W] [Fintype P]
+    (p : DiscreteLaw Η) (q : ∀ h, Law (Ξ h))
     (Z : V → Η → ℝ) (zm : V → ℝ)
     (F : E → Η → ℝ) (fm target : E → ℝ)
     (N : W → Η → ℝ) (nm : W → ℝ)
-    (X : ∀ h, P → Σ h → ℝ) (xm : Η → P → ℝ) (truth : P → ℝ)
+    (X : ∀ h, P → Ξ h → ℝ) (xm : Η → P → ℝ) (truth : P → ℝ)
     (n B L D H R C s : ℝ)
     (hn : 0 ≤ n) (hB : 0 < B) (hL : 0 < L) (hD : 0 ≤ D)
     (hH : 0 < H) (hDH : 2 * D ≤ H) (hR : 0 < R)
@@ -664,10 +436,10 @@ theorem discrete_reconstruction_certificate
   exact CriticalHeight.discrete_reconstruction_certificate p q Z zm F fm target N nm X xm truth n B L D H R C s hn hB hL hD hH hDH hR hC hs hVcard hEcard hWcard hPcard hzm hzv hfm hfv hnv hxm hxv
 
 theorem marked_reconstruction_certificate
-    {Η V E W P I α : Type*} {Σ : Η → Type*}
-    [∀ h, Fintype (Σ h)] [Fintype V] [Fintype E] [Fintype W]
+    {Η V E W P I α : Type*} {Ξ : Η → Type*}
+    [∀ h, Fintype (Ξ h)] [Fintype V] [Fintype E] [Fintype W]
     [Fintype P] [Fintype I] [Fintype α]
-    (p : DiscreteLaw Η) (state : ∀ h, Law (Σ h)) (π : Law α)
+    (p : DiscreteLaw Η) (state : ∀ h, Law (Ξ h)) (π : Law α)
     (left right : P → α → Law α) (w : α → ℝ)
     (qa qb survival : P → ℝ)
     (Z : V → Η → ℝ) (zm : V → ℝ)
@@ -675,7 +447,7 @@ theorem marked_reconstruction_certificate
     (N : W → Η → ℝ) (nm : W → ℝ)
     (inside outside : P → I → W)
     (paired : Η → P → I → List Bool)
-    (read : ∀ h j, Σ h → ∀ i, TensorSpace (α × α) (paired h j i).length)
+    (read : ∀ h j, Ξ h → ∀ i, TensorSpace (α × α) (paired h j i).length)
     (n B L D H R C s κ : ℝ)
     (hn : 0 ≤ n) (hB : 0 < B) (hL : 1 ≤ L) (hD : 0 ≤ D)
     (hH : 0 < H) (hDH : 2 * D ≤ H) (hR : 0 < R)
