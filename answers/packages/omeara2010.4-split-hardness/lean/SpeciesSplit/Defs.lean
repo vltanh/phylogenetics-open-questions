@@ -3,9 +3,9 @@ import Mathlib
 /-!
 Canonical finite objects for the paper. A profile row is one distinct rooted
 triplet topology, with the cherry pair canonically ordered before grouping.
-Repeated loci are counted by `r`, not merged as observations.
-`profileScore` uses the TOTAL number of loci, as in O'Meara's displayed formula;
-`representedScore` instead counts the loci represented in each species.
+Each occurrence contributes to the row multiplicity `r`.
+`profileScore` uses the total number of loci in O'Meara's formula.
+`representedScore` counts loci separately for each species.
 -/
 
 namespace SpeciesSplit
@@ -82,15 +82,15 @@ def profileConstant {ι : Type*} (I : Finset ι) (r : ι → ℕ)
     (w penalty : ℚ) : ℚ :=
   w * penalty / dataSize I r * ∑ i ∈ I, (pairCount (r i) : ℚ)
 
-/-- A signed multigraph: each row supplies its cherry edge and three pair corrections. -/
+/-- Each row contributes its cherry edge and the corrections for pairs in the triplet. -/
 def signedRows {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
     (T : ι → Triple α) (w penalty : ℚ) (color : α → Bool) : ℚ :=
   ∑ i ∈ I,
-    (1 - w) * (r i : ℚ) * cut (color (T i).a) (color (T i).b) -
+    ((1 - w) * (r i : ℚ) * cut (color (T i).a) (color (T i).b) -
     w * penalty / (2 * dataSize I r) * (pairCount (r i) : ℚ) *
       (cut (color (T i).a) (color (T i).b) +
        cut (color (T i).a) (color (T i).c) +
-       cut (color (T i).b) (color (T i).c))
+       cut (color (T i).b) (color (T i).c)))
 
 def cloneTriple {α : Type*} (u v : α) : Triple (α ⊕ α) :=
   ⟨Sum.inl u, Sum.inr u, Sum.inl v⟩

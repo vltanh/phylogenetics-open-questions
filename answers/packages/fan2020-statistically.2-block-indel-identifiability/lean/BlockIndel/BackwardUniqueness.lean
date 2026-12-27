@@ -57,7 +57,7 @@ theorem flat_point_backward {f : ℝ → ℝ} {A D u b : ℝ}
     have hp : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
     simpa using tendsto_const_nhds.mul (hp.comp (tendsto_add_atTop_nat 1))
-  have hz : |f u| ≤ 0 := le_of_tendsto hlim (Eventually.of_forall hpow)
+  have hz : |f u| ≤ 0 := ge_of_tendsto hlim (Eventually.of_forall hpow)
   exact abs_eq_zero.mp (le_antisymm hz (abs_nonneg _))
 
 theorem backward_zero_step {f : ℝ → ℝ} {A D h a : ℝ}

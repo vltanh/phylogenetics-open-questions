@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import Mathlib.Tactic
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ def children {n : ℕ} : Vertex n → Finset (Vertex n)
 
 /-- The unique incoming neighbour of each nonroot vertex. -/
 def parent {n : ℕ} : Vertex n → Option (Vertex n)
-  | .inl i => if h : i.val = 0 then none else some (.inl ⟨i.val - 1, (Nat.sub_le i.val 1).trans_lt i.isLt⟩)
+  | .inl i => if _h : i.val = 0 then none else some (.inl ⟨i.val - 1, (Nat.sub_le i.val 1).trans_lt i.isLt⟩)
   | .inr j => some (.inl ⟨min j.val n, (Nat.min_le_right j.val n).trans_lt (Nat.lt_succ_self n)⟩)
 
 def rank {n : ℕ} : Vertex n → ℕ
@@ -66,7 +66,7 @@ def subsetWeight {n : ℕ} (a : Fin n → ℕ) (s : Finset (Fin n)) : ℕ := ∑
 def pathLength {n : ℕ} (a : Fin n → ℕ) (p : WeightedPath n) : ℕ :=
   edgeCount p.source p.target + subsetWeight a p.selected
 
-/-- Pardi--Scornavacca NELP, on the explicitly represented caterpillar paths.
+/-- Pardi and Scornavacca NELP, on the explicitly represented caterpillar paths.
     For the graph interpretation assume `0 < a i`: the two edge lengths are
     then distinct positive numbers `1` and `1 + a i`. -/
 def NELP {n : ℕ} (a : Fin n → ℕ) : Prop :=
@@ -80,7 +80,7 @@ def terminalPath {n : ℕ} (s : Finset (Fin n)) : WeightedPath n where
   selected := s
   selected_valid := by
     intro i hi
-    simp [spineIndices, depth, root, terminal, i.isLt]
+    simp [spineIndices, depth, root, terminal]
 
 def SubsetCollision {n : ℕ} (a : Fin n → ℕ) : Prop :=
   ∃ s t : Finset (Fin n), s ≠ t ∧ subsetWeight a s = subsetWeight a t
@@ -112,7 +112,7 @@ def RootWalkNELP {α : Type*} (E : α → α → ℕ → Prop) (r : α) : Prop :
   ∀ t p q, walkValid E r t p → walkValid E r t q →
     walkLength p = walkLength q → p = q
 
-/-- A histogram which counts multiplicities, not merely attainable lengths. -/
+/-- A histogram which counts path multiplicities. -/
 def histogram : List ℕ → ℕ → ℕ
   | [], _ => 0
   | x :: xs, d => (if x = d then 1 else 0) + histogram xs d

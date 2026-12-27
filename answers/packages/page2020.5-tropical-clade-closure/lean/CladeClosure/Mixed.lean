@@ -64,10 +64,10 @@ theorem mixed_cycle_characterization (A B : R → I → ℝ) (strict : R → Boo
     exact ⟨x, (mixed_iff_positive_margin A B strict x).mpr ⟨δ, hδ, hx⟩⟩
 
 theorem coordinate_conditions_bridge (U : I → Dissimilarity X)
-    (left right : R → X × X) (strict : R → Bool) (λ : I → ℝ) :
-    CoordinateConditions left right strict (tropical U λ) ↔
+    (left right : R → X × X) (strict : R → Bool) (weights : I → ℝ) :
+    CoordinateConditions left right strict (tropical U weights) ↔
       MixedMatrix (fun r j => U j (left r).1 (left r).2)
-        (fun r j => U j (right r).1 (right r).2) strict λ := by
+        (fun r j => U j (right r).1 (right r).2) strict weights := by
   rfl
 
 end CladeClosure

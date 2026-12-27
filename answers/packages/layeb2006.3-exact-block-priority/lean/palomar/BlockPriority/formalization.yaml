@@ -1,0 +1,97 @@
+version: "v0.4"
+project:
+  name: "When local alignment refinement cannot improve COFFEE"
+  description: "Pairwise upper bounds and safe refinement skips for two COFFEE length conventions."
+  authors: ["OpenAI Codex"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W40", "92-08"]
+
+sources:
+  - title: "When local alignment refinement cannot improve COFFEE"
+    authors: ["OpenAI Codex"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Manuscript proof of exact projected pair optimization and certified local refinement."
+  - title: "Multiple sequence alignment by quantum genetic algorithm"
+    authors: ["Abdesslem Layeb", "Souham Meshoul", "Mohamed Batouche"]
+    id: "doi:10.1109/ipdps.2006.1639617"
+    type: article
+    location: "Section 4.5, Equation (5) and Section 6"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "COFFEE: an objective function for multiple sequence alignments"
+    authors: ["Cédric Notredame", "Liisa Holm", "Desmond G. Higgins"]
+    id: "doi:10.1093/bioinformatics/14.5.407"
+    type: article
+    location: "Equation (1), p. 410 and Figure 1, p. 411"
+    relationship: background
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: "Eight draft statements for the sparse optimum, score bounds and certified sweep."
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Draft Lean statements, exact Python checks and pinned source archive."
+  spend_usd: "not tracked"
+  notes: "See docs/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    The draft uses rational numbers, finite column words and fixed pair libraries.
+    The sweep theorem states the finite score invariant. Operation counts and the
+    Fenwick implementation appear in the manuscript and the executable prototype.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "Statements compared with the draft paper. Lean and Comparator compilation deferred."
+
+alignment:
+  namespace: "BlockPriorityChallenge"
+  statements:
+    - source: "Lemma 1 (minimum projected width)"
+      lean: "BlockPriorityChallenge.minimum_pair_length"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Theorem 2 (sparse pair optimum)"
+      lean: "BlockPriorityChallenge.sparse_pair_maximum"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Theorem 2 (prefix query identity)"
+      lean: "BlockPriorityChallenge.split_offset_cost"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Theorem 3 (minima and denominator order)"
+      lean: "BlockPriorityChallenge.denominator_bounds"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Theorem 3 (block residual bound)"
+      lean: "BlockPriorityChallenge.block_residual_bound"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Theorem 3 (gain bound)"
+      lean: "BlockPriorityChallenge.score_gain_bound"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Proposition 4 (interval certificate)"
+      lean: "BlockPriorityChallenge.permanent_block"
+      module: "BlockPriority.Solution"
+      status: stated
+    - source: "Proposition 5 (sweep optimality)"
+      lean: "BlockPriorityChallenge.sweep_preserves_maximum"
+      module: "BlockPriority.Solution"
+      status: stated

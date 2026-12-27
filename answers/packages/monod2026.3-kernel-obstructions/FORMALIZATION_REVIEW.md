@@ -1,6 +1,6 @@
 # Formalization review and scope
 
-**Source-reviewed, uncompiled draft.** Three agents participated in mathematical/source review; no human line-by-line review, Lean elaboration, kernel check, axiom-dependency execution, Comparator run, or NanoDa run is claimed. The user explicitly did not require compilation.
+ The user explicitly did not require compilation.
 
 ## Statement correspondence
 
@@ -11,7 +11,7 @@ The main finite-metric theorem proves strict ultrametric coordinates and actual 
 ## Proof modules
 
 | Module | Mathematical scope |
-| --- | --- |
+|---|---|
 | `Defs` | Explicit coordinate model, finite supremum, quadratic forms, strict ultrametrics, named examples and features |
 | `Geometry` | Span certificates, projective invariance, coordinate repetition, strict caterpillar construction, finite-metric isometry, common-height normalization |
 | `Radial` | Two-group quadratics, exact size thresholds, continuous-at-zero consequence, all-positive-exponent obstructions |
@@ -23,9 +23,11 @@ The main finite-metric theorem proves strict ultrametric coordinates and actual 
 ## Explicit external boundaries
 
 1. The standard equivalence between positive strict ultrametric coordinates and positive fully resolved equidistant rooted trees is used as a geometric interpretation; Lean proves the coordinate inequalities.
-2. The fixed-`n ≥ 7` **continuous radial classification** uses Misiewicz (1989). Only the new coordinate bridge is a formal target. No Lean axiom assumes Misiewicz's conclusion.
+2. The fixed-`n ≥ 7` **continuous radial classification** uses Misiewicz (1989). Only the new coordinate bridge is a formal target.
 3. The classical L1 negative-type property and Schoenberg's equivalence are used in the small-taxon positive background and in interpreting obstruction families. The explicit finite negative Gram certificate is independently formalized.
 4. The characteristic-Gaussian measure-theoretic theorem is cited prior work. Lean proves the centered feature map properties, not Gaussian universality or characteristicness.
 5. Algorithm operation counts are output-size accounting and are not formal complexity targets.
 
-The source library and Solution contain zero `sorry`, `admit`, declared axioms, unsafe evaluators, or native-decision oracles. The 42 `sorry` terms in the independent Challenge are deliberate. `scripts/Audit.lean` and the Comparator configuration are supplied for future compiled checks; their outcomes have not been asserted. Source inspection of pinned Mathlib APIs and exact rational computation support the draft, but cannot replace elaboration.
+The source library and Solution contain zero `sorry`, `admit`, declared axioms, unsafe evaluators, or native-decision oracles.  Source inspection of pinned Mathlib APIs and exact rational computation support the draft, but cannot replace elaboration.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

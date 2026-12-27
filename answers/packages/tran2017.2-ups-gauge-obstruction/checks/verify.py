@@ -4,11 +4,11 @@ from itertools import product
 from pathlib import Path
 import json
 
-# Independent suffix-recursive enumerator score maximum (not NW recurrence).
+# Evaluate every alignment using raw column scores.
 def exhaustive_opt(s,x,y):
     return max(raw_score(s,a) for a in alignments(x,y))
 
-# Independent two-table evaluator; indices count consumed residues.
+# Independent two-table evaluator. Indices count consumed residues.
 def fast_partitions(s,cols):
     x,y=rows(cols)
     m,n=len(x),len(y)
@@ -87,24 +87,44 @@ for s in (Scores(),sm,sp):
         for b in subproblems:
             assert nw(s,*rows(b))==exhaustive_opt(s,*rows(b))
             counts['witness_subproblems']+=1
-# Necessity of singleton normality: reoptimizing a bad singleton hides its loss.
+# Reoptimizing a bad singleton hides its loss.
 class BadMismatch(Scores):
     def sub(self,a,b): return Q(1 if a==b else -3)
 bad=BadMismatch(); bad_singleton=decode('A','C')
 assert partition_deficit(bad,bad_singleton)==0
 assert ordinary_regret(bad,bad_singleton)==1
 assert nw(bad,*rows(bad_singleton))==exhaustive_opt(bad,*rows(bad_singleton))
-# The arbitrary-row-count lift is an executable observation, not an added Lean theorem.
-for n in range(2,21):
-    for r in range(1,n):
-        a=[tuple(p[0] for p in A)]*r+[tuple(p[1] for p in A)]*(n-r)
-        b=[tuple(p[0] for p in B)]*r+[tuple(p[1] for p in B)]*(n-r)
-        assert family_ups(sm,a)<family_ups(sm,b)
-        assert family_ups(sp,b)<family_ups(sp,a)
+# Enumerate assignments, including interleaved copies of both rows.
+for n in range(2,8):
+    for bits in product((0,1), repeat=n):
+        r=sum(bits)
+        if r==0 or r==n:
+            continue
+        mixed=r*(n-r)
+        pairs=n*(n-1)//2
+        a=[tuple(p[i] for p in A) for i in bits]
+        b=[tuple(p[i] for p in B) for i in bits]
+        for msa in (a,b):
+            assert all(any(z is not None for z in p) for p in zip(*msa))
+            assert all([z for z in row if z is not None]==list("AAA") for row in msa)
+        assert family_ups(sm,a)-family_ups(sm,b)==Q(-mixed,5*pairs)
+        assert family_ups(sp,a)-family_ups(sp,b)==Q(8*mixed,95*pairs)
+        for c in shifts:
+            s=Scores(c)
+            assert family_deficit(s,a)-family_deficit(s,b)==-6*mixed
+            assert sum(raw_score(s,x)-raw_score(s,y)
+                       for x,y in zip(msa_pairs(a),msa_pairs(b),strict=True))==3*mixed
         counts['multiple_row_cases']+=1
+
+for bad_rows in (("A", "AA"), ("A",)):
+    try:
+        family_deficit(base, bad_rows)
+    except ValueError:
+        continue
+    raise AssertionError("Invalid row lengths or missing partner")
 
 result={'status':'passed','exact_counts':counts,
         'central_witness':{'minus':['0','1/5'],'plus':['9/19','37/95'], 'projected_deficits':[12,18]},
-        'limits':'Finite checks support source review; no Lean compilation/kernel/Comparator/NanoDa run.'}
+        'scope':'rational dynamic programming, explicit alignments and replicated rows'}
 print(json.dumps(result,indent=2))
 Path(__file__).with_name('verification.json').write_text(json.dumps(result,indent=2)+'\n')

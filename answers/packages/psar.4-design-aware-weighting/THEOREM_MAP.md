@@ -1,6 +1,6 @@
 # Paper-to-Lean map
 
-Every entry is a complete proof-source draft, not a kernel-verified result. The library namespace is `PsarWeights`; the standalone namespace is `PsarWeightsChallenge`.
+The proof-library namespace is `PsarWeights`. The standalone Solution proves the same statements in `PsarWeightsChallenge`.
 
 | Paper statement | Declaration |
 |---|---|

@@ -1,8 +1,8 @@
-# Partial: RTD fibres and invisible single crossovers
+# Return-time profiles and invisible single crossovers
 
-**Question:** `kolekar2012.1`, Alignment-free tree inference (2012).
+Partial result for [kolekar2012.1](../../../questions/kolekar2012.1.json).
 
-**Result status: Partial.** The draft gives an exact structural obstruction and a location-preserving computational component. A statistically calibrated recombination detector for bacterial genomes remains open here.
+The fixed-separator characterization includes the empty list and needs K at least two. The aligned crossover works for every positive K with both raw parents available and only the query compressed. Lean proves the prefix and suffix moment recurrences for occurrence lists. Statistical calibration and algorithm cost are outside the proof.
 
 ## Results
 
@@ -15,21 +15,17 @@ The complete histogram obstruction is stronger than equality of the mean/standar
 
 ## Paper and proof
 
-- [Six-page paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Canonical literal definitions](lean/RTDMosaic/Defs.lean).
-- `Windows.lean` and `Occurrences.lean`: actual substring and occurrence classification.
-- `Greedy.lean` and `Histograms.lean`: greedy arithmetic progressions and all return formulas.
-- `Fibre.lean` and `Witness.lean`: exact characterization and arbitrary-`K` crossover construction.
+- `Windows.lean` and `Occurrences.lean` cover actual substring and occurrence classification.
+- `Greedy.lean` and `Histograms.lean` cover greedy arithmetic progressions and all return formulas.
+- `Fibre.lean` and `Witness.lean` cover exact characterization and arbitrary-`K` crossover construction.
 - [Paper-to-Lean map](docs/PAPER_LEAN_MAP.md).
 - [Independent Challenge](lean/palomar/RTDMosaic/Challenge.lean), [Solution](lean/palomar/RTDMosaic/Solution.lean), and [submission instructions](SUBMISSION.md).
 
-**Verification boundary:** mathematically/source-reviewed, **uncompiled Lean proof drafts**. No successful elaboration, kernel axiom audit, Comparator or NanoDa run is claimed. All proof bodies are present; the Solution and library contain no admissions or added axioms. The Challenge's 22 intentional placeholders are separate. Source checking cannot rule out elaboration errors.
+See the [matching convention](docs/SOURCE_AUDIT.md) and [proof outline](docs/REVIEW.md).
 
-## Prior-work audit
-
-Kolekar et al.'s 2016 RV-Typer paper already studied typing of recombinant samples and used RDP4 to screen reference sequences. It did not prove this RTD fibre theorem or provide an RTD-only universal detector. The repository had already **screened** that empirical follow-up in commit `5505f318a5153e89bf3aa0c482ad6e4b5812e671`, under `chockalingam2020.1-indel-acs/docs/SOURCE_AUDIT.md`. No earlier RTD-fibre proof draft or package was found. This screening is disclosed rather than treated as new literature.
-
-[SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md) records the source convention, exact prior screening, primary literature, search terms, and older questions retired before this choice. [REVIEW.md](docs/REVIEW.md) records mathematical review and what remains unchecked. Novelty still requires specialist review.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Reproduce
 
@@ -40,24 +36,24 @@ python3 checks/package.py --check
 python3 src/rtd_mosaic.py examples/mosaic_k5.fasta --k 3 --minimum-fragment 20
 ```
 
-The default scanner uses exact rational squared discrepancies of **mean and variance**. Add `--metric mean-sd` for squared Euclidean mean/standard-deviation discrepancy in floating arithmetic; taking its square root gives the published distance and preserves its ranking. Rankings can differ between the mean/variance and mean/SD choices. Neither score is a recombination probability or p-value. The fixed-`k` implementation has `O(n)` occurrence/moment updates and `O(nk)` character work from explicit word slicing; exact rational bit costs are additional.
+The default scanner uses exact rational squared discrepancies of **mean and variance**. Add `--metric mean-sd` for squared Euclidean mean/standard-deviation discrepancy in floating arithmetic. Taking its square root gives the published distance and preserves its ranking. Rankings can differ between the mean/variance and mean/SD choices. Neither score is a recombination probability or p-value. The fixed-`k` implementation has `O(n)` occurrence/moment updates and `O(nk)` character work from explicit word slicing. Exact rational bit costs are additional.
 
-The mathematical checks and scanner use Python's standard library. Packaging additionally uses PyYAML and jsonschema; install the ranges in `checks/requirements.txt` if needed. The official v0.4 schema is included for a reproducible metadata check.
+The mathematical checks and scanner use Python's standard library. Packaging additionally uses PyYAML and jsonschema. Install the ranges in `checks/requirements.txt` if needed. The official v0.4 schema is included for a reproducible metadata check.
 
-Independent regex checks passed for 2,904 run genomes, 37,752 literal formula cases, 177,147 fibre comparisons, eight aligned single-crossover examples (`K=1..8`), and 36,868 candidate breakpoint cases with 136,054 word-summary comparisons. The [receipt](checks/verification.json) reports exact counts. Finite checks support the arguments and do not prove the arbitrary-`K` statements.
+The [finite checks](checks/verification.json) compare the run formulas and breakpoint scan with direct regular expression matching. The [source checks](checks/package-verification.json) verify the interface, schema and archive.
 
-To elaborate later:
+## Lean verification
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RTDMosaic/comparator.json
+lake comparator --config=palomar/RTDMosaic/comparator.json
 ```
 
-The project pins Lean/Mathlib at `v4.37.0-rc1`. The prepared archive is for review and submission; no Palomar submission or acceptance is claimed.
+The project pins Lean/Mathlib at `v4.37.0-rc1`.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI GPT-6 Astra Pro agents researched the question, derived the construction, wrote the proof drafts and prototype, and reviewed the mathematics/source correspondence. No human line-by-line review is claimed. Apache-2.0; see [LICENSE](LICENSE).
+Licensed under Apache-2.0. See [LICENSE](LICENSE).

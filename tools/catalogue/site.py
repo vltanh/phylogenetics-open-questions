@@ -2,8 +2,9 @@
 """Write the question data that the Formal Phylogenetics site reads from this repository.
 
     python tools/catalogue/site.py                         write site/questions/
-    python tools/catalogue/site.py --check                 fail when site/questions/ is out of date
+    python tools/catalogue/site.py --check                 fail when an export is out of date
     python tools/catalogue/site.py --snapshot <site>       also write the site's copy, <site>/data/questions/
+    python tools/catalogue/site.py --check --snapshot <site>  check both copies
 
 site/questions/<hub>.json gives each paper of the hub its questions in order, each with where the
 paper poses it, its status, what is known now, its Lean formalizations, and the answers that settle
@@ -24,6 +25,13 @@ from papers import load_papers
 
 REPOSITORY = "https://github.com/vltanh/phylogenetics-open-questions"
 ORDER = ("resolution", "partial_answer", "correction", "alternative_proof", "extension")
+# the private repository of the sources' files, whose links no reader of the site can open
+PRIVATE = "https://github.com/formal-phylogenetics/lean4-phylo-library/"
+
+
+def public(evidence):
+    """The evidence of a check that the site shows: its links, but those into the private sources."""
+    return [e for e in evidence if not e.startswith(PRIVATE)]
 
 
 def as_text(obj):
@@ -67,7 +75,7 @@ class Provenance:
                 who = people.get(a["verifier_id"], {})
                 found.append({k: v for k, v in {
                     "outcome": a["outcome"], "by": who.get("name", a["verifier_id"]), "type": who.get("type"),
-                    "date": a["date"], "note": a["note"], "evidence": a["evidence"],
+                    "date": a["date"], "note": a["note"], "evidence": public(a["evidence"]),
                     "independent": independent(self.data, a), "earlier": not current(self.data, a)}.items()
                     if v is not None})
             if found:
@@ -83,8 +91,8 @@ class Provenance:
 
 
 def answer_entry(answer, rel, papers, derived, prov, formalized):
-    """An answer as the site lists it under a question: the works it rests on, who made it, its Lean
-    formalizations and the checks of each stage."""
+    """An answer as the site lists it under a question, with its scope, works, makers,
+    Lean formalizations and checks."""
     works = []
     for source in answer["sources"]:
         if "paper" in source:
@@ -99,7 +107,8 @@ def answer_entry(answer, rel, papers, derived, prov, formalized):
         works.append({"title": answer["title"], "url": f"{REPOSITORY}/tree/main/{answer['package']}",
                       "shows": answer["statement"], "draft": True})
     entry = {
-        "relation": rel["type"], "publication": answer["publication"], "check": derived.check[rel["id"]],
+        "relation": rel["type"], "scope": rel["scope"],
+        "publication": answer["publication"], "check": derived.check[rel["id"]],
         "works": works, "credits": prov.credits(answer),
         "package": f"{REPOSITORY}/tree/main/{answer['package']}" if "package" in answer and not own else None,
         "lean": [prov.lean("answer_formalizations", f) for f in formalized],
@@ -169,26 +178,28 @@ def files(data, papers):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="fail when site/questions/ is out of date")
-    parser.add_argument("--snapshot", type=Path, help="the site's checkout, to write its copy of the files too")
+    parser.add_argument("--check", action="store_true", help="check the exports instead of writing them")
+    parser.add_argument("--snapshot", type=Path, help="the site's checkout, to include its copy of the files")
     args = parser.parse_args()
-    target = ROOT / "site" / "questions"
+    directories = [ROOT / "site" / "questions"]
+    if args.snapshot:
+        directories.append(args.snapshot / "data" / "questions")
     wanted = files(load(), load_papers())
-    present = {p.name for p in target.glob("*.json")} if target.is_dir() else set()
-    stale = sorted(name for name, text in wanted.items()
-                   if not (target / name).exists() or (target / name).read_text(encoding="utf-8") != text)
-    stale += sorted(present - wanted.keys())
-    if args.check:
-        if stale:
-            sys.exit("site/questions/ is out of date: " + ", ".join(stale) + ". Run python tools/catalogue/site.py.")
-        print("site/questions/ is up to date")
-        return
-    for directory in [target] + ([args.snapshot / "data" / "questions"] if args.snapshot else []):
+    for directory in directories:
+        present = {p.name for p in directory.glob("*.json")}
+        extra = sorted(present - wanted.keys())
+        if args.check:
+            stale = sorted(name for name, text in wanted.items()
+                           if name not in present or (directory / name).read_text(encoding="utf-8") != text)
+            if stale or extra:
+                sys.exit(f"{directory} is out of date: " + ", ".join(stale + extra))
+            print(directory, "is up to date")
+            continue
         directory.mkdir(parents=True, exist_ok=True)
         for name, text in wanted.items():
             (directory / name).write_text(text, encoding="utf-8")
-        for extra in sorted({p.name for p in directory.glob("*.json")} - wanted.keys()):
-            (directory / extra).unlink()
+        for name in extra:
+            (directory / name).unlink()
         print("wrote", directory)
 
 

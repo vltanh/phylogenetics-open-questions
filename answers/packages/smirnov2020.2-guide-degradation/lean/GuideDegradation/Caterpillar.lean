@@ -1,5 +1,7 @@
-import GuideDegradation.Merging
+module
+public import GuideDegradation.Merging
 
+@[expose] public section
 namespace GuideDegradation
 open Finset
 
@@ -7,7 +9,6 @@ theorem catTaxa_card (m : ℕ) : (catTaxa m).card = m+2 := by simp [catTaxa]
 
 theorem suffix_card (m j : ℕ) : (suffix m j).card = m+2-j := by
   rw [suffix, Nat.card_Icc]
-  omega
 
 theorem catChain_card (m : ℕ) : (catChain m).card = m := by
   have hinj : Set.InjOn (suffix m) (Icc 1 m) := by

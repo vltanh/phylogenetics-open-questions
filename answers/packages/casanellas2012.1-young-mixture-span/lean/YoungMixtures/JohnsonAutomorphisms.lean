@@ -20,7 +20,8 @@ theorem state_eq_pair (s : State α) {a b : α} (hab : a ≠ b)
     (ha : a ∈ s.val) (hb : b ∈ s.val) : s.val = {a,b} := by
   have hs : ({a,b} : Finset α) ⊆ s.val := by
     intro x hx
-    rcases Finset.mem_pair.mp hx with rfl | rfl
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl
     · exact ha
     · exact hb
   exact (Finset.eq_of_subset_of_card_le hs
@@ -196,7 +197,10 @@ theorem overlap_preserving_induced (hα : 5 ≤ Fintype.card α)
   have hp := state_eq_pair (σ s) hneq hfa hfb
   apply Subtype.ext
   calc
-    (statePerm g s).val = {f a,f b} := by simp [statePerm,hs,g]
+    (statePerm g s).val = {f a,f b} := by
+      change s.val.map g.toEmbedding = _
+      rw [hs, Finset.map_insert, Finset.map_singleton]
+      rfl
     _ = (σ s).val := hp.symm
 
 theorem statePerm_injective (hα : 3 ≤ Fintype.card α) :

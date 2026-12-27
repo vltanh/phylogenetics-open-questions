@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\diam}{\operatorname{diam}}
+\title{Sample-length lower bounds for clipped Jukes--Cantor neighbor joining}
+\author{Formal Phylogenetics contributors}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Neighbor joining can require exponentially
+many sites on Jukes--Cantor trees with
+uniformly bounded positive branch lengths.
+For the four-state model, we construct a
+caterpillar on which the first join is wrong
+with probability tending to one when
+log sequence length is at most a small
+constant times the number of taxa,
+using clipping at the sampling scale.
+For clipping at the inverse sequence length
+we show failure with probability tending to
+one at every polynomial length and a
+stretched-exponential fixed-confidence
+lower bound. The proof controls the
+dependence of corrected distances directly.
+\end{abstract}
+
+\section{Model and convergence question}
+
+Huson, Nettles, Rice, Warnow, and Yooseph
+ask for the convergence rate of neighbor
+joining (NJ) on Jukes--Cantor trees
+\cite[\S2.3.1, p.~6]{huson}.
+Atteson's radius yields a sufficient
+sample length exponential in true diameter
+\cite{atteson}.
+Lacey and Chang quantify the small
+signal relative to its standard deviation
+on an equally spaced legless binary-state
+caterpillar \cite[\S\S2.3, 3.3]{lacey}.
+Their sign-probability conclusion assumes
+additional distributional behavior in
+(12). A vanishing ratio of the mean to
+the standard deviation alone cannot
+provide that sign limit. We analyze
+the four-state model on a caterpillar
+with positive pendant edges. Two strict
+competing joins give a direct probability
+bound with no normal approximation.
+
+We use stationary independent sites
+under the four-state Jukes--Cantor model.
+Branch length \(t\) is in correlation-exponent
+units. The transition matrix is
+\(e^{-t}I+(1-e^{-t})U\), where
+\(U\) draws a uniform state independently
+of the input. For taxa at path distance
+\(D_{ij}\), the match probability is
+\(1/4+(3/4)e^{-D_{ij}}\).
+Given \(L\ge2\) sites let \(\hat m_{ij}\)
+be their observed matching fraction and set
+\[
+ \widehat\rho_{ij}=(4\hat m_{ij}-1)/3,
+ \qquad d_{ij}^{(a)}=-\log\max\{\widehat\rho_{ij},L^{-a}\},
+ \qquad a\in\{1/2,1\}.
+ \tag{1}
+\]
+Set diagonal entries to zero.
+The omitted constant factor in the
+usual correction does not affect NJ.
+For \(a=1\) the cap is on the inverse-count
+scale. Using the maximum finite corrected
+value for \(L\) divisible by four replaces
+\(L^{-1}\) by \(4/(3L)\), and the same
+proof applies. For \(a=1/2\) the cap
+is on the sampling scale of the correlation
+estimate.
+
+\section{The two competing joins}
+
+For \(n\ge8\) let the spine have vertices
+\(0,\ldots,n-3\) and all edges of length one.
+Attach two leaves of pendant length three
+at each end. At each interior spine
+vertex attach one leaf of pendant length
+one. These are binary trees, with all
+branch lengths in \([1,3]\) and diameter
+\(n+3\). The only true cherries are at
+the two ends. Each has true distance
+six. At each end, the two leaves at the
+first and second interior spine vertices
+form a competing noncherry of distance
+three. If both competing pairs have
+strictly better first-join score than their
+corresponding true cherries, every first
+join is wrong, regardless of tie breaking.
+
+Write \(R=a\log L\),
+\(S_i=\sum_k d_{ik}^{(a)}\), and use the
+equivalent normalized NJ criterion
+\cite{saitou,lacey}
+\[
+                    Q_{ij}=d_{ij}^{(a)}-\frac{S_i+S_j}{n-2}.
+\]
+All the distances are in \([0,R]\).
+The expectation of \(d_{ik}^{(a)}\) is some
+function \(m_L(D_{ik})\) of true distance,
+since the site matches are independent
+Bernoulli trials with the stated probability.
+For each of the four leaves at or just
+inside the left end, distances to the interior
+leaf at spine position \(j\ge3\) have the form
+\(j+c_i\) with \(c_i\in\{4,1,0\}\).
+The bulk interior indices are consecutive.
+Shifting such a sum by at most four changes
+its expectation by at most \(4R\), by
+cancelling the overlap. The six remaining
+taxa contribute at most \(6R\) to any
+difference between the expectations of
+two such rows. The same argument applies
+from the right end.
+Thus the difference of the expected sum of
+two rows for either comparison is at most
+\(20R\) in absolute value.
+
+\section{Uniform control of row-sum noise}
+
+\begin{lemma}\label{lem:row}
+For the corrected distances in (1),
+there is an absolute constant \(C\)
+such that
+\[
+  \Var(S_i)\le C n V,\qquad
+  V=\begin{cases}
+       4/9 & (a=1/2),\\
+       R^2/4 & (a=1).
+     \end{cases}
+ \tag{2}
+\]
+The bound holds for every leaf in the
+caterpillar and every \(L\ge2\).
+\end{lemma}
+\begin{proof}
+Condition on the sequence of leaf \(i\).
+Root the tree at its attachment vertex,
+which is possible by stationarity and
+reversibility. Conditioned on the leaf
+sequence, the site processes remain
+independent, with a biased distribution
+at that attachment vertex. Transitions
+on both spine arms retain their original
+Markov kernels.
+
+A reset channel
+\(Y=X\) with probability \(p\),
+and otherwise an independent uniform
+state, contracts maximal correlation
+by at most \(\sqrt p\) for any input law.
+Indeed, for test functions \(f,g\)
+its covariance is
+\(p\Cov(f(X),g(X))\).
+The variance of \(g(Y)\) is at least
+\(p\Var(g(X))\) by conditioning on the
+reset decision. Cauchy--Schwarz gives
+the claim. The bound tensorizes
+over independent pairs of site states:
+the conditional expectation operator
+of independent pairs is the tensor
+product of the one-site operators.
+Its largest nonconstant singular value
+is the largest of the one-site values,
+since the constant singular values are
+one and all other values are at most one
+\cite{witsenhausen}.
+Along a spine path of length \(h\),
+the reset parameter is \(e^{-h}\).
+
+For two comparison taxa \(j,k\) on the
+same spine arm, apply this contraction
+on the path between their attachment
+vertices, of length \(|v_j-v_k|\).
+Conditioning on the two attachment
+states integrates any independent
+pendant emissions without increasing
+variance. For opposite arms, condition
+on the focal attachment state.
+The two branches are then conditionally
+independent, and contraction on their
+respective paths gives a product
+\(e^{-(|v_j-v_i|+|v_k-v_i|)/2}\),
+which again equals \(e^{-|v_j-v_k|/2}\).
+Leaves with the same attachment vertex
+use the Cauchy--Schwarz bound with
+factor one.
+
+Given the focal sequence, the
+distribution of any match count against
+a fixed leaf depends only on their path
+distance. Thus the conditional mean of
+each corrected distance is constant
+in the focal sequence. For \(a=1\)
+its conditional variance is at most
+\(R^2/4\) by its range.
+For \(a=1/2\) the function
+\(-\log\max\{x,L^{-1/2}\}\) is
+\(\sqrt L\)-Lipschitz and the conditional
+variance of \(\widehat\rho_{ij}\) is at
+most \(4/(9L)\).
+For a Lipschitz function the variance
+is bounded by its Lipschitz constant
+squared times the input variance,
+by comparison to an independent copy.
+This proves the claimed \(4/9\) bound.
+
+Summing the covariance bound over all
+pairs of taxa in the row gives (2),
+because there are at most two leaves at
+each spine position and
+\(\sum_{h\in\mathbb Z} e^{-|h|/2}<\infty\).
+The constant conditional means allow the
+same bound after removing the conditioning.
+\end{proof}
+
+\section{Worst-case sequence lengths}
+
+\begin{theorem}\label{thm:lower}
+On the displayed family, let
+\(L=L_n\to\infty\) as \(n\to\infty\).
+\begin{enumerate}
+\item With \(a=1\) and
+\(\log L_n=o(\sqrt n)\), the probability
+of a wrong first join tends to one.
+For any fixed \(\eta\in(0,1)\) there is
+\(c_\eta>0\) such that \(\log L_n\le
+c_\eta\sqrt n\) implies limiting
+inferior probability of a wrong join
+at least \(1-\eta\).
+\item With \(a=1/2\), there is a constant
+\(c>0\) such that \(\log L_n\le cn\)
+implies the probability of a wrong
+first join tends to one.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The distance estimates on the four
+competing and true pairs converge in
+probability to their finite true distances.
+This follows from the binomial law and
+the fact that the clipping floors go to
+zero. Hence each true-minus-competing
+pair distance exceeds two with probability
+tending to one. The expectation of the difference
+between the normalized row terms has
+absolute value at most \(20R/(n-2)\).
+The variance is at most
+\(16 CnV/(n-2)^2\) by
+Lemma~\ref{lem:row} and Cauchy--Schwarz.
+For \(a=1\), the expectation tends to
+zero in both stated windows. The variance
+tends to zero in the first window and is
+as small as desired in the second by
+choosing \(c_\eta\) small. Chebyshev's
+inequality, applied to the two comparisons
+and combined by a union bound, gives
+the two conclusions. For \(a=1/2\)
+the variance tends to zero even in the
+larger window. Taking \(c\) sufficiently
+small, for example \(1/40\), keeps the
+expectation bound below one for all
+large \(n\). Both competing pairs then
+strictly beat their corresponding true
+cherries with probability tending to one.
+\end{proof}
+
+For comparison, the radius argument also
+applies with clipping at either specified
+floor. For fixed minimum edge length
+\(f>0\), let \(\epsilon_f\in(0,1/2)\)
+be small enough that relative error at
+most \(\epsilon_f\) in the correlation
+implies additive error less than \(f/2\)
+in its negative logarithm.
+Hoeffding's inequality and a union bound
+over leaf pairs impose such relative accuracy
+with probability \(1-\eta\) once
+\[
+         L\ge C_f e^{2\diam(T)}\log(n/\eta).
+\]
+At this length \(L^{-1/2}\) is less
+than the minimum empirical correlation
+on the same event, by increasing \(C_f\)
+if necessary. Both floors are thus inactive
+and Atteson's radius gives exact recovery.
+For a bounded edge-length class,
+\(\diam(T)=O(n)\). This upper bound and
+Theorem~\ref{thm:lower} give a worst-case
+sample-length order \(\exp(\Theta(n))\)
+for the sampling-scale floor on the class
+of binary trees with edge lengths
+in \([1,3]\), at every fixed confidence
+bounded away from zero and one.
+For inverse-count clipping, an exponential
+upper bound and a stretched-exponential
+lower bound remain. The equally spaced
+legless model of Lacey and Chang and
+other saturation rules are separate cases.
+
+\paragraph{Credits.}
+Daniel Huson, Scott Nettles, Kenneth Rice,
+Tandy Warnow, and Shibu Yooseph posed the question.
+The-Anh Vu-Le directed this work.
+OpenAI Codex (GPT-6.2) assisted with the
+manuscript, checks, and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{huson}
+D. Huson, S. Nettles, K. Rice, T. Warnow,
+and S. Yooseph. Hybrid tree reconstruction
+methods. \emph{Journal of Experimental Algorithmics}
+4, Article 5 (1999).
+\href{https://doi.org/10.1145/347792.347812}{DOI}.
+\bibitem{atteson}
+K. Atteson. The performance of neighbor-joining
+methods of phylogenetic reconstruction.
+\emph{Algorithmica} 25, 251--278 (1999).
+\href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{lacey}
+M. R. Lacey and J. T. Chang.
+A signal-to-noise analysis of phylogeny estimation
+by neighbor-joining: insufficiency of polynomial
+length sequences. \emph{Mathematical Biosciences}
+199, 188--215 (2006).
+\href{https://doi.org/10.1016/j.mbs.2005.11.003}{DOI}.
+\bibitem{saitou}
+N. Saitou and M. Nei. The neighbor-joining
+method: a new method for reconstructing
+phylogenetic trees. \emph{Molecular Biology and
+Evolution} 4, 406--425 (1987).
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{DOI}.
+\bibitem{witsenhausen}
+H. S. Witsenhausen.
+On sequences of pairs of dependent random
+variables. \emph{SIAM Journal on Applied
+Mathematics} 28, 100--113 (1975).
+\href{https://doi.org/10.1137/0128010}{DOI}.
+\end{thebibliography}
+\end{document}
