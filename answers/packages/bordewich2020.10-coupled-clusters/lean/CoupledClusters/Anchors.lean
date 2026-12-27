@@ -1,23 +1,22 @@
 module
+
 public import CoupledClusters.Counting
 
-@[expose] public noncomputable section
+set_option autoImplicit false
 
+@[expose] public section
+
+namespace CoupledClustersChallenge
+open CoupledClusters
+noncomputable section
 open Finset
 open scoped Classical
-namespace CoupledClusters
 
-/-- The distinct families of proper clades of all switchings. -/
-def switchedFamilies (N : Graph) (X : Finset ℕ) : Finset Row :=
-  (N.arcs.powerset.filter (switching N)).image (fun A => clades N A X)
-
-theorem switched_families_count {N : Graph} {X : Finset ℕ} (h : net N X) :
+lemma switched_families_count {N : Graph} {X : Finset ℕ} (h : net N X) :
     (switchedFamilies N X).card ≤ 2 ^ rank N :=
-  card_image_le.trans (switching_count h)
+  card_image_le.trans (Proof.switching_count h)
 
-/-- Any displayed anchored row fills one switching when proper clades of all
-    switchings obey the binary-tree cardinality cap. -/
-theorem anchor_mem_switchings {P : Profile} {N : Graph}
+lemma anchor_mem_switchings {P : Profile} {N : Graph}
     (display : ∀ t ∈ P.rows, Displays N P.taxa t)
     (cap : ∀ A, switching N A → (clades N A P.taxa).card ≤ P.taxa.card - 2) :
     anchors P ⊆ switchedFamilies N P.taxa := by
@@ -27,7 +26,8 @@ theorem anchor_mem_switchings {P : Profile} {N : Graph}
   have eq := eq_of_subset_of_card_le hDisplay (hCard ▸ cap A hSwitch)
   exact mem_image.mpr ⟨A, mem_filter.mpr ⟨mem_powerset.mpr hSwitch.1, hSwitch⟩, eq.symm⟩
 
-theorem anchor_cap_of {P : Profile} {k : ℕ} (h : Feasible P k)
+/-- `lem:capof` A clade bound implies the anchor cap. -/
+theorem Proof.anchor_cap_of {P : Profile} {k : ℕ} (h : Feasible P k)
     (cap : ∀ N, net N P.taxa → ∀ A, switching N A →
       (clades N A P.taxa).card ≤ P.taxa.card - 2) :
     (anchors P).card ≤ 2 ^ k := by
@@ -35,9 +35,8 @@ theorem anchor_cap_of {P : Profile} {k : ℕ} (h : Feasible P k)
   exact (card_le_card (anchor_mem_switchings display (cap N hNet))).trans
     ((switched_families_count hNet).trans (Nat.pow_le_pow_right (by decide) hBudget))
 
-/-- With all but one switchings occupied by fully resolved inputs, the
-    unresolved inputs still needing a witness share a single clade family. -/
-theorem residual_common_switching_of {P : Profile} {k : ℕ} (h : Feasible P k)
+/-- `lem:switchof` A clade bound gives a common residual switching near capacity. -/
+theorem Proof.residual_common_switching_of {P : Profile} {k : ℕ} (h : Feasible P k)
     (near : 2 ^ k - 1 ≤ (anchors P).card)
     (cap : ∀ N, net N P.taxa → ∀ A, switching N A →
       (clades N A P.taxa).card ≤ P.taxa.card - 2) :
@@ -65,4 +64,5 @@ theorem residual_common_switching_of {P : Profile} {k : ℕ} (h : Feasible P k)
     obtain ⟨row, hr, hsub⟩ := find t ht unmatched
     simpa only [card_le_one_iff.mp small hr hT] using hsub
 
-end CoupledClusters
+end
+end CoupledClustersChallenge

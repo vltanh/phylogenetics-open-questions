@@ -1,24 +1,24 @@
 module
+
 public import CoupledClusters.Reductions
 
-@[expose] public noncomputable section
+set_option autoImplicit false
 
+@[expose] public section
+
+namespace CoupledClustersChallenge
+open CoupledClusters
+noncomputable section
 open Finset
-namespace CoupledClusters
+open scoped Classical
 
-def copiedVertices (q : ℕ) (verts : Finset V) : Finset V :=
-  (range q).biUnion (fun j => verts.image (copyV j))
-
-def copiedArcs (q : ℕ) (arcs : Finset Arc) : Finset Arc :=
-  (range q).biUnion (fun j => arcs.image (fun e => (copyV j e.1, copyV j e.2)))
-
-private theorem copy_same_source {i j : ℕ} {x y : V} (h : copyV i x = copyV j y) : x = y := by
+lemma copy_same_source {i j : ℕ} {x y : V} (h : copyV i x = copyV j y) : x = y := by
   cases x <;> cases y <;> simp [copyV] at h ⊢
   · exact h
   · exact h.2
 
-/-- Replicating the original bags decomposes the copies identified at labelled leaves. -/
-theorem width_copied {verts : Finset V} {arcs : Finset Arc} {w q : ℕ} (positive : 0 < q)
+/-- `lem:copy` Bag replication handles copies with shared leaves. -/
+theorem Proof.width_copied {verts : Finset V} {arcs : Finset Arc} {w q : ℕ} (positive : 0 < q)
     (decomp : WidthAtMost verts arcs w) :
     WidthAtMost (copiedVertices q verts) (copiedArcs q arcs) (q * (w + 1) - 1) := by
   obtain ⟨B, hCount, hOrder, hBags, hVertices, hEdges, hTree⟩ := decomp
@@ -60,4 +60,5 @@ theorem width_copied {verts : Finset V} {arcs : Finset Arc} {w q : ℕ} (positiv
       (mem_inter.mpr ⟨hx, same ▸ hy⟩)
     exact mem_biUnion.mpr ⟨a, ha, mem_image.mpr ⟨x, parent, ex⟩⟩
 
-end CoupledClusters
+end
+end CoupledClustersChallenge

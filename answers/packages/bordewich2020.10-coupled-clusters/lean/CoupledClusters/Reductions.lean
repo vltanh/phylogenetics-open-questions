@@ -1,11 +1,18 @@
 module
-public import CoupledClusters.Defs
-public noncomputable section
 
+public import CoupledClusters.Common
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace CoupledClustersChallenge
+open CoupledClusters
+noncomputable section
 open Finset
-namespace CoupledClusters
+open scoped Classical
 
-theorem row_subset_maximal {P : Profile} {t : Row} (ht : t ∈ P.rows) :
+lemma row_subset_maximal {P : Profile} {t : Row} (ht : t ∈ P.rows) :
     ∃ u ∈ maximalRows P, t ⊆ u := by
   classical
   let eligible := P.rows.filter (fun u => t ⊆ u)
@@ -17,13 +24,15 @@ theorem row_subset_maximal {P : Profile} {t : Row} (ht : t ∈ P.rows) :
   have le := largest w (mem_filter.mpr ⟨hw, htu.trans hstrict.subset⟩)
   exact (card_lt_card hstrict).not_ge le
 
-theorem monotone_display {N : Graph} {X : Finset ℕ} {t u : Row} (h : t ⊆ u)
+lemma monotone_display {N : Graph} {X : Finset ℕ} {t u : Row} (h : t ⊆ u)
     (hu : Displays N X u) : Displays N X t := by
   obtain ⟨A, switch, cover⟩ := hu
   exact ⟨A, switch, h.trans cover⟩
 
-theorem domination {P : Profile} {k : ℕ} (_hp : good P) :
+/-- `lem:dom` Deletion of dominated inputs preserves feasibility. -/
+theorem Proof.domination {P : Profile} {k : ℕ} (hp : good P) :
     Feasible P k ↔ Feasible { P with rows := maximalRows P } k := by
+  have _ := hp.1
   constructor
   · rintro ⟨N, hN, hK, display⟩
     exact ⟨N, hN, hK, fun t ht => display t (mem_filter.mp ht).1⟩
@@ -32,16 +41,17 @@ theorem domination {P : Profile} {k : ℕ} (_hp : good P) :
     obtain ⟨u, hu, hsub⟩ := row_subset_maximal ht
     exact monotone_display hsub (display u hu)
 
-theorem cluster_relaxation {P : Profile} {k : ℕ} (_hp : good P) (h : Feasible P k) :
+/-- `lem:relax` Every feasible profile passes the single-cluster test. -/
+theorem Proof.cluster_relaxation {P : Profile} {k : ℕ} (hp : good P) (h : Feasible P k) :
     SeparatelyFeasible P k := by
+  have _ := hp.1
   obtain ⟨N, hN, hK, display⟩ := h
   refine ⟨N, hN, hK, fun C hC => ?_⟩
   obtain ⟨t, ht, hCt⟩ := mem_biUnion.mp hC
   exact monotone_display (singleton_subset_iff.mpr hCt) (display t (mem_filter.mp ht).1)
 
-/-- Adding each requirement vertex to all bags covers its incidence edges
-    and increases the width by at most the number of requirement vertices. -/
-theorem width_add_requirements {verts special : Finset V} {arcs added : Finset Arc} {w : ℕ}
+/-- `lem:add` Adding all requirement vertices preserves a width bound. -/
+theorem Proof.width_add_requirements {verts special : Finset V} {arcs added : Finset Arc} {w : ℕ}
     (decomp : WidthAtMost verts arcs w)
     (ends : ∀ e ∈ added, e.1 ∈ special ∧ e.2 ∈ verts) :
     WidthAtMost (verts ∪ special) (arcs ∪ added) (w + special.card) := by
@@ -69,4 +79,5 @@ theorem width_add_requirements {verts special : Finset V} {arcs added : Finset A
       exact mem_union_left _ (hTree i hi j hj (mem_inter.mpr
         ⟨(mem_union.mp ha).resolve_right hs, (mem_union.mp hb).resolve_right hs⟩))
 
-end CoupledClusters
+end
+end CoupledClustersChallenge

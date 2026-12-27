@@ -1,20 +1,32 @@
-# Combining multifurcating trees with few coupled cluster requirements
+# Combining multifurcating trees by local triples and binary coverage
 
-**Result status: Partial.** For rooted multifurcating trees on one taxon set, the manuscript constructs a network in fixed-parameter time in the total reticulation budget and the number of undominated inputs specifying at least two proper nonsingleton clusters. A separate reduction applies when there are at least $2^k-1$ distinct binary inputs for budget $k$. The unrestricted rank-only construction remains open.
+**Partial solution to [Dagstuhl Report 19443, problem 8](https://doi.org/10.4230/DagRep.9.10.134).** Given rooted trees on the same taxa, find a minimum-reticulation network within a budget `k` that displays them. Every input must be displayed by a single switching. Different inputs may use different switchings.
 
-## Lean coverage
+A row lists the proper nonsingleton clusters of a tree. After removing rows contained in others, let `b` count those with at least two clusters. The [paper](docs/paper.pdf) gives a fixed-parameter algorithm in `k + b`, and another bound using the treewidth of a selected graph of marked clusters and row incidences. Its finite criterion solves rooted triple constraints in components separated at the reticulations.
 
-Lean, NanoDa and verified Con-Ron accepted eight targets. They verify domination, relaxation to individual clusters, the exact reticulation count, the upper bound on switchings, replication of bags with shared leaves, and extension of their bags by requirement vertices. Under the binary proper-clade cardinality bound, they also verify the cap on distinct binary inputs and the existence of one common switching for the unmatched inputs near that cap.
+The budget alone suffices when covering the rows missing at most `k` binary clades requires at least `2^k − 1` distinct binary refinements. The search completes uncovered rows, then packs any residual demands into one row. This promise allows profiles with no binary inputs and unbounded degree, row count and incidence width. The unrestricted budget-only question remains open here.
 
-The manuscript supplies the switch normalization, local template equivalence and fixed-parameter construction using softwired-cluster representations, BUILD and bounded-treewidth model checking. The Python program enumerates components, ranks and switchings and reconstructs actual witnesses on small inputs.
+## Example
 
-## Reproduction
+The [rank-two family](checks/examples.py) places one taxon next to different pendant edges. Conflicting cherries force distinct refinements. The remaining rows include every pair of caterpillar clades together with a common demand. From the package root, run the following in Python 3.10 or later.
 
-```sh
-python3 -B checks/verify.py
-sha256sum -c submission.sha256
-sha256sum -c MANIFEST.sha256
-(cd lean && lake build)
+```python
+import sys
+sys.path.insert(0, "checks")
+from examples import fans
+from completion import branches, needs_capacity
+from oracle import answer, switch_clusters
+
+taxa, rows, pivots, witness = fans(7)
+assert all(len(t) < len(taxa) - 2 for t in rows)
+assert needs_capacity(taxa, pivots, 2)
+choices = switch_clusters(witness, taxa)
+assert answer([choices], rows)
+assert any(answer([choices], p) for p in branches(taxa, rows, pivots, 2))
 ```
 
-The standalone archive is `submission.zip`. The Lean toolchain is pinned to v4.36.0.
+## Verification scope
+
+The [Lean proofs](lean/CoupledClusters.lean) cover the graph reductions, width bounds, component criterion, completion bound, preservation of optimal rank and machine implications. The machine results assume `HostRun` or `PackedRun`. Their algorithmic justification uses external results in the [manuscript](docs/paper.tex). The [Python solver](checks/components.py) uses exhaustive template search for finite checks.
+
+See the [proof map](docs/FORMALIZATION.md), [scope report](docs/REPORT.md), [verification commands](VERIFICATION.md) and [sources](docs/CREDITS.md). The [Challenge](lean/palomar/CoupledClusters/Challenge.lean) and [Solution](lean/palomar/CoupledClusters/Solution.lean) share graph and machine definitions. The [metadata](lean/palomar/CoupledClusters/formalization.yaml) and [Comparator configuration](lean/palomar/CoupledClusters/comparator.json) identify the checked targets.

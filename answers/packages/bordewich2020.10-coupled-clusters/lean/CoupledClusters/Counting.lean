@@ -1,13 +1,18 @@
 module
+
 public import CoupledClusters.Reductions
 
-public noncomputable section
+set_option autoImplicit false
 
+@[expose] public section
+
+namespace CoupledClustersChallenge
+open CoupledClusters
+noncomputable section
 open Finset
 open scoped Classical
-namespace CoupledClusters
 
-private theorem mem_pre {A : Finset Arc} {u v : V} : u ∈ pre A v ↔ (u, v) ∈ A := by
+lemma mem_pre {A : Finset Arc} {u v : V} : u ∈ pre A v ↔ (u, v) ∈ A := by
   constructor
   · intro hu
     obtain ⟨e, he, hfirst⟩ := mem_image.mp hu
@@ -17,14 +22,14 @@ private theorem mem_pre {A : Finset Arc} {u v : V} : u ∈ pre A v ↔ (u, v) �
   · intro huv
     exact mem_image.mpr ⟨(u, v), mem_filter.mpr ⟨huv, rfl⟩, rfl⟩
 
-private theorem pre_subset {A B : Finset Arc} (h : A ⊆ B) (v : V) : pre A v ⊆ pre B v :=
+lemma pre_subset {A B : Finset Arc} (h : A ⊆ B) (v : V) : pre A v ⊆ pre B v :=
   fun _ hu => mem_pre.mpr (h (mem_pre.mp hu))
 
-private theorem root_mem {N : Graph} {X : Finset ℕ} (h : net N X) : N.root ∈ N.vertices := h.2.2.2.1
-private theorem arc_vertices {N : Graph} {X : Finset ℕ} (h : net N X) {e : Arc} (he : e ∈ N.arcs) :
+lemma root_mem {N : Graph} {X : Finset ℕ} (h : net N X) : N.root ∈ N.vertices := h.2.2.2.1
+lemma arc_vertices {N : Graph} {X : Finset ℕ} (h : net N X) {e : Arc} (he : e ∈ N.arcs) :
     e.1 ∈ N.vertices ∧ e.2 ∈ N.vertices := h.1 e he
 
-private theorem root_pre_zero {N : Graph} {X : Finset ℕ} (h : net N X) : (pre N.arcs N.root).card = 0 := by
+lemma root_pre_zero {N : Graph} {X : Finset ℕ} (h : net N X) : (pre N.arcs N.root).card = 0 := by
   have d := h.2.2.2.2.2 N.root (root_mem h)
   by_cases hn : X.card = 1
   · simp [hn] at d
@@ -32,7 +37,7 @@ private theorem root_pre_zero {N : Graph} {X : Finset ℕ} (h : net N X) : (pre 
   · simp [hn] at d
     exact card_eq_zero.mpr d.2.1
 
-private theorem nonroot_pre_count {N : Graph} {X : Finset ℕ} (h : net N X)
+lemma nonroot_pre_count {N : Graph} {X : Finset ℕ} (h : net N X)
     {v : V} (hv : v ∈ N.vertices) (hne : v ≠ N.root) :
     (pre N.arcs v).card = 1 ∨ (pre N.arcs v).card = 2 := by
   have d := h.2.2.2.2.2 v hv
@@ -44,10 +49,10 @@ private theorem nonroot_pre_count {N : Graph} {X : Finset ℕ} (h : net N X)
     · simp [hn, hne, ht] at d
       exact d.elim (fun k => Or.inl k.1) (fun k => Or.inr k.1)
 
-private theorem arc_sum {N : Graph} {X : Finset ℕ} (h : net N X) :
+lemma arc_sum {N : Graph} (ends : ∀ e ∈ N.arcs, e.1 ∈ N.vertices ∧ e.2 ∈ N.vertices) :
     N.arcs.card = ∑ v ∈ N.vertices, (pre N.arcs v).card := by
   rw [card_eq_sum_card_fiberwise (f := Prod.snd) (t := N.vertices)
-    (fun _ he => (arc_vertices h he).2)]
+    (fun _ he => (ends _ he).2)]
   apply sum_congr rfl
   intro v _
   unfold pre
@@ -56,12 +61,12 @@ private theorem arc_sum {N : Graph} {X : Finset ℕ} (h : net N X) :
   intro a ha b hb eq
   exact Prod.ext eq ((mem_filter.mp ha).2.trans (mem_filter.mp hb).2.symm)
 
-/-- The arc-surplus rank is exactly the number of indegree-two vertices. -/
-theorem rank_eq_indegree_two {N : Graph} {X : Finset ℕ} (h : net N X) :
+lemma graph_incoming {N : Graph} (ends : ∀ e ∈ N.arcs, e.1 ∈ N.vertices ∧ e.2 ∈ N.vertices)
+    (rootV : N.root ∈ N.vertices) (hz : (pre N.arcs N.root).card = 0)
+    (count : ∀ v ∈ N.vertices, v ≠ N.root →
+      (pre N.arcs v).card = 1 ∨ (pre N.arcs v).card = 2) :
     rank N = (N.vertices.filter (fun v => (pre N.arcs v).card = 2)).card := by
   let R := N.vertices.filter (fun v => (pre N.arcs v).card = 2)
-  have hz := root_pre_zero h
-  have rootV := root_mem h
   have filter_eq : (N.vertices.erase N.root).filter (fun v => (pre N.arcs v).card = 2) = R := by
     ext v
     simp only [R, mem_filter, mem_erase]
@@ -70,12 +75,12 @@ theorem rank_eq_indegree_two {N : Graph} {X : Finset ℕ} (h : net N X) :
     · rintro ⟨hv, ht⟩
       exact ⟨⟨fun eq => by simp [eq, hz] at ht, hv⟩, ht⟩
   have incoming : N.arcs.card = (N.vertices.erase N.root).card + R.card := by
-    rw [arc_sum h, ← sum_erase_add _ _ rootV, hz, add_zero]
+    rw [arc_sum ends, ← sum_erase_add _ _ rootV, hz, add_zero]
     calc
       _ = ∑ v ∈ N.vertices.erase N.root, (1 + if (pre N.arcs v).card = 2 then 1 else 0) := by
         apply sum_congr rfl
         intro v hv
-        rcases nonroot_pre_count h (mem_erase.mp hv).2 (mem_erase.mp hv).1 with ht | ht
+        rcases count v (mem_erase.mp hv).2 (mem_erase.mp hv).1 with ht | ht
         · simp [ht]
         · simp [ht]
       _ = _ := by simp [sum_add_distrib, filter_eq]
@@ -84,8 +89,14 @@ theorem rank_eq_indegree_two {N : Graph} {X : Finset ℕ} (h : net N X) :
   have positive := card_pos.mpr ⟨N.root, rootV⟩
   omega
 
-/-- Arc choices are determined by one bit per reticulation. -/
-theorem switching_count {N : Graph} {X : Finset ℕ} (h : net N X) :
+/-- `lem:rank` Arc surplus counts the indegree-two vertices. -/
+theorem Proof.rank_eq_indegree_two {N : Graph} {X : Finset ℕ} (h : net N X) :
+    rank N = (N.vertices.filter (fun v => (pre N.arcs v).card = 2)).card := by
+  exact graph_incoming (fun _ e => arc_vertices h e) (root_mem h) (root_pre_zero h)
+    (fun _ hv hne => nonroot_pre_count h hv hne)
+
+/-- `lem:switch` A rank bound caps the number of distinct switchings. -/
+theorem Proof.switching_count {N : Graph} {X : Finset ℕ} (h : net N X) :
     (N.arcs.powerset.filter (switching N)).card ≤ 2 ^ rank N := by
   classical
   let R := N.vertices.filter (fun v => (pre N.arcs v).card = 2)
@@ -149,6 +160,7 @@ theorem switching_count {N : Graph} {X : Finset ℕ} (h : net N X) :
     S.card ≤ (univ : Finset (R → Bool)).card :=
       card_le_card_of_injOn code (fun _ _ => mem_univ _) injective
     _ = 2 ^ rank N := by
-      simp [rank_eq_indegree_two h, R]
+      simp [Proof.rank_eq_indegree_two h, R]
 
-end CoupledClusters
+end
+end CoupledClustersChallenge
