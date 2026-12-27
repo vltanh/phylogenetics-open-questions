@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\one}{\mathbf 1}
+\title{Subquadratic excess for binary near-perfect phylogeny}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary phylogeny of minimum length $d+q$ can be approximated in
+deterministic polynomial time with length $d+O(q\log(q+1))$, where
+$d$ counts varying coordinates. The algorithm builds a tree from a
+compatible family of splits. A flow program controls how often paths
+can leave a region of this tree and return. The extra traffic pays for
+contracting unreliable splits. A hierarchy on the residual states and
+minimum cuts on the surviving tree supply the remaining coordinates.
+The algorithm needs no value of $q$.
+\end{abstract}
+
+\section{Question and result}
+The input is a nonempty finite list of equal-length binary strings.
+A solution is a tree of edges of the Boolean cube spanning these
+terminals, possibly using additional vertices. A Hamming-length edge
+can be expanded to a shortest path. Identifying equal vertices and
+taking a spanning tree can only decrease length. Constant coordinates
+can be suppressed by projection and restored at zero cost. Each varying
+coordinate must change, so $\opt=d+q$ with $q\ge0$.
+
+Awasthi, Blum, Morgenstern and Sheffet \cite[pp.~26 to 27 and 35]{abms}
+give a randomized $d+O(q^2)$ guarantee. They ask whether the excess can
+be subquadratic, or even linear. The following answers the subquadratic
+question. The linear guarantee for unrestricted inputs remains open.
+
+\begin{theorem}\label{main}
+There is a deterministic algorithm, polynomial in the explicit input
+length, producing a tree of length at most
+\begin{equation}\label{target}
+         d + 1920q\bigl(1+\log((24q+1)(3q+1))\bigr).
+\end{equation}
+Here $\log$ is natural. Repeated coordinates are allowed.
+\end{theorem}
+
+If $q=0$ the bound is exact. For $q\to\infty$ the excess is $o(q^2)$.
+The factor in \eqref{target} is a worst-case bound. One can take the
+cheapest of the constructed tree, a terminal minimum spanning tree
+and the radius-two construction of Section~\ref{special} when applicable.
+
+\section{A tree of compatible coordinates}
+Complement columns to put a chosen terminal at zero and remove
+duplicate rows. Label the coordinates by their indices. Call two
+coordinates conflicting if all four ordered bit pairs occur on the
+terminals. Form a maximal matching of conflicting pairs, let $C$
+be its endpoint set and write $c=|C|$. In an optimum tree, splits
+whose coordinates change just once are edge splits and cannot
+conflict. There are at most $q$ coordinates that change more than
+once. Each matching edge uses one of them, so $c\le2q$.
+
+Let $H$ be the remaining coordinates. The sets of terminals carrying
+a one in each $H$-coordinate are nested or disjoint, since the
+all-zero terminal supplies the pair $00$. Build the rooted inclusion
+tree of the distinct sets with the full terminal set at its root.
+For each distinct set, replace its incoming edge by a path with one
+edge per copy of the set. Name these edges by their coordinates.
+Write $T$ for this unit-edge tree. Place each terminal at the deepest
+set containing it, below all copies of that set, or at the root if
+necessary. Each vertex $v$ of $T$ carries the $H$-bits of its path
+from the root. Distances in $T$ equal Hamming distances on these
+bits, and each tree edge separates terminals.
+
+Let $Y$ consist of the distinct observed $C$-words. The product
+graph $G$ has vertices $(v,y)\in T\times Y$. A horizontal edge
+follows one edge of $T$ at fixed $y$. A vertical edge joins two
+different words at fixed $v$ and has length their Hamming distance.
+Terminals have their prescribed positions and words.
+
+\section{A relaxation with constraints on excursions}
+Give every undirected edge $a$ of $G$ a nonnegative capacity $u_a$.
+For an edge $e$ of $T$ let $G_e$ consist of its horizontal copies.
+Set
+\[
+ z_e=\sum_{a\in G_e}u_a-1\ge0,\qquad
+ V=\sum_{a\ \mathrm{vertical}}u_a\,\ell_a,\qquad
+ K=V+\sum_e z_e.
+\]
+Minimize $K$. For each unordered pair of terminals take a separate
+unit flow between them with the usual conservation equations.
+The two directed arc loads on $a$ for this pair sum to at most $u_a$.
+Capacities apply to each pair separately. In addition, if $e$ does
+not separate this pair in $T$, require
+\begin{equation}\label{off}
+ \sum_{a\in G_e}\bigl(f_a^++f_a^-\bigr)\le 2z_e
+\end{equation}
+for its flow. Both directions across this cut have the same total
+load by conservation. Thus each is at most $z_e$. A flow can be
+reversed to match either ordering of its terminals.
+
+\begin{lemma}\label{lp}
+The optimum program value satisfies $K\le6q$ and $|Y|\le c+q+1$.
+\end{lemma}
+\begin{proof}
+In an optimum cube tree write $h,v$ for the total changes on $H,C$,
+respectively. Thus $h+v=d+q$, $h\ge d-c$ and $v\le c+q$.
+Removing the edges changing $C$ leaves at most $v+1$ components
+with constant $C$-words. This proves the bound on $|Y|$.
+
+Map the optimum tree into $T$, fixing the terminal positions,
+without increasing distances measured just on $H$. Here is the
+extension argument. Give each optimum edge length one on an
+$H$-change and zero otherwise. Between terminals this path distance
+dominates their distance in $T$. To place a new vertex, use the
+closed balls about already assigned images with radii their source
+path distances to the new vertex. They intersect pairwise by the
+triangle inequality and integrality of lengths. A finite family
+of pairwise intersecting subtrees meets at a common vertex. Indeed,
+choose a subtree whose point nearest the root is deepest. On the path
+from the root to any intersection with this subtree the two nearest
+points occur in depth order, so the deeper one lies in both.
+Assign an intersection vertex and iterate. Total image length is
+at most $h$.
+
+For the other projection, require all assigned states to lie in $Y$.
+A labeling of length at most $2v$ suffices. Regard all terminals as
+leaves, adding zero edges as needed. Prune unnecessary leaves, root
+at a subdivision vertex, putting the original length on one side,
+and resolve branching by zero edges to get a
+binary tree. Suppress unary vertices by adding lengths on each
+projection. These operations preserve the needed distance bounds.
+Equivalently perform them before extending into $T$. A single terminal
+is immediate. At each fork choose one child's representative uniformly
+as the parent representative, starting with the given leaf words.
+Measure distances to the chosen leaves in the source tree using only
+the $C$-lengths. If the children have expected representative distances
+$p_1,p_2$ and incoming lengths $x,y$, then the parent expectation is
+$(p_1+x+p_2+y)/2$. The expected sum of the label distances to
+the two children is at most $p_1+x+p_2+y$, by the path between the
+chosen leaves. Thus the expected label cost below a node plus twice
+its expected representative distance is at most twice the source
+$C$-length below it, by induction. Fix a realization of cost at most
+$2v$. Random choices here prove existence of a feasible bound only.
+
+Route every resulting source edge in $G$ by a vertical move if needed
+and then the horizontal path. Give each product edge capacity equal
+to its total traversals. A source path between terminals supplies its
+flow. If $s_e$ routes use $e$, then $s_e\ge1$ and $z_e=s_e-1$.
+A path whose endpoints are on the same side uses $e$ an even number
+of times, at most $s_e$. This is zero for $s_e=1$ and at most
+$2(s_e-1)$ otherwise. Hence \eqref{off} holds. The objective is at most
+\[
+          h-(d-c)+2v=q+c+v\le2(q+c)\le6q. \qedhere
+\]
+\end{proof}
+
+\section{The residual metric}
+Use an optimal rational solution. Contract in $T$ exactly the edges
+of $R=\{e:z_e\ge1/4\}$ to form a tree $S$. Put $r=|R|$. Keep the
+bits for the uncontracted edges, which give a well-defined label
+on each vertex of $S$. The residual label of $(v,y)$ is the
+restriction of its $H$-word to $R$ together with $y$. Let $M$ be
+the set of all these labels, $m=|M|$, and write $\rho$ for Hamming
+distance on $M$. Every label on the $R$ coordinates is constant on
+a component of $T$ with those edges deleted. Consequently
+\[
+ r\le4K,\qquad m\le(r+1)(c+q+1).
+\]
+Give each pair of distinct residual labels the sum of the capacities
+of edges projecting to this pair, denoted by $w_{xy}$ for the unordered
+pair $\{x,y\}$. With sums over unordered pairs throughout,
+\begin{equation}\label{mass}
+ W=\sum_{\{x,y\}}w_{xy}\rho(x,y)
+   =V+\sum_{e\in R}(1+z_e)\le K+r\le5K .
+\end{equation}
+In particular the cost of restoring contracted coordinates is included.
+For $D\subseteq M$ let $w(D)$ be the total pair weight with one end
+in $D$ and the other outside.
+
+\section{Assigning a binary split of the residual labels}
+Introduce one port for each edge of $S$, shared by its endpoints,
+and a separate port for each terminal at its vertex. The bag at a
+vertex consists of its incident ports. For $D\subseteq M$ prescribe
+value one on exactly the terminals with residual label in $D$.
+Choose a set $A_D$ of ports valued one, respecting the prescription,
+to minimize the number $p(D)$ of mixed bags, those meeting both sides.
+Use the least optimal set under inclusion.
+
+This is an ordinary cut computation. For each bag introduce vertices
+$u,v$ and an arc $u\to v$ of capacity one. From each port in the
+bag put a large-capacity arc to $u$ and from $v$ one back to that
+port. Force prescribed sides by large arcs from the source or to
+the sink. A capacity larger than the number of bags suffices. For
+fixed port sides each mixed bag costs one and a constant bag costs
+zero. Reachability from the source in a maximum flow's residual
+graph gives the least minimum source side, hence the least port set.
+
+\begin{lemma}\label{nested}
+If $D\subseteq E$, then $A_D\subseteq A_E$. For disjoint $D,E$,
+$A_D$ and $A_E$ are disjoint.
+\end{lemma}
+\begin{proof}
+Write $F(A)$ for the mixed-bag count. Each bag's indicator is symmetric
+under complement and submodular. Indeed for a nonempty bag it is the
+sum of the indicators of meeting $A$ and meeting its complement,
+minus one. Hence
+\[
+ F(A\cap B)+F(A\cup B)\le F(A)+F(B),\qquad
+ F(A\setminus B)+F(B\setminus A)\le F(A)+F(B).
+\]
+The second follows from the first by complementing $B$. For nested
+prescriptions the intersection and union are feasible for the smaller
+and larger prescription. By optimality both are optimal, so the
+least smaller solution equals the intersection. For disjoint
+prescriptions use the differences instead.
+\end{proof}
+
+\begin{lemma}\label{charge}
+For every residual split, $p(D)\le2w(D)$.
+\end{lemma}
+\begin{proof}
+Consider all paths of $S$ joining opposite terminal colours, including
+a path consisting of one vertex when both occur there. Root $S$.
+The top of a path is its vertex of minimum depth. Choose a path with
+deepest top, mark the top, discard every path through that vertex and
+repeat. A remaining path intersecting the chosen path would contain
+its top, by the depth order along the root path from an intersection.
+Thus the selected paths are vertex-disjoint. Let $s$ be their number.
+
+The marked vertices meet every opposite-colour path. In the incidence
+graph of bags and ports, delete the marked bag vertices. No component
+contains opposite terminal colours, since a connecting walk would have
+to visit the bags of the unique path in $S$. Give each component its
+terminal colour or zero if it has none. Only the marked bags can be
+mixed. Therefore $p(D)\le s$, which settles the case $s=0$.
+
+Grow the selected paths into a partition of $S$ into connected cells,
+each with one selected path. Repeatedly attach an unassigned neighbour
+to an existing cell. There are $s-1$ edges between cells, since their
+contraction quotient is a tree. Assign a product vertex to the cell
+of its projection to $S$.
+
+For each cell $i$ use the flow from the colour-one end of its path to
+the colour-zero end. Let $L_i$ be the total outgoing flow of this pair
+across the cell boundary. Every boundary edge $e$ has both terminals
+of the pair on the same side of its cut, so \eqref{off} bounds
+the outward flow across its copies by $z_e$. The same estimate holds
+for the other cell's own pair, possibly a different commodity. Hence
+\[
+                    \sum_i L_i\le 2\sum_{e\ \mathrm{between\ cells}} z_e
+                         \le (s-1)/2 .
+\]
+Apply flow conservation to the vertices in cell $i$ whose label is
+in $D$. The unit leaving this set either exits the cell or crosses
+the label cut. With $\partial_i$ the directed arcs from labels in
+$D$ to labels outside $D$ whose tails belong to this cell,
+\[
+                         1\le L_i+\sum_{a\in\partial_i}u_a .
+\]
+The sets $\partial_i$ are disjoint and a crossing undirected edge is
+counted in just one direction. Their summed capacity is $w(D)$.
+Thus $s\le(s-1)/2+w(D)$, proving the lemma. This argument uses the
+terminal-pair constraints, even though the capacities of distinct
+commodities need not add.
+\end{proof}
+
+\section{A deterministic hierarchy}
+We give the details of a weighted variant of the partition argument
+of Fakcharoenphol, Rao and Talwar \cite{frt}. For a partition of $M$,
+its separation weight is the sum of the $w_{xy}$ for pairs in different
+parts. Put $H_m=\sum_{j=1}^m1/j$.
+
+\begin{lemma}\label{hier}
+One can construct nested partitions $\mathcal P_0,\ldots,\mathcal P_N$
+in polynomial time. The first consists of singletons and the last
+is $\{M\}$. Each part at level $i$ has diameter at most $4\cdot2^i$.
+If $F_i$ is its level's separation weight, then
+\begin{equation}\label{fine}
+                 \sum_{i=0}^{N-1}2^iF_i\le2H_m W .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take the least $N\ge0$ with $2^N-1\ge\operatorname{diam}(M)$.
+For $i<N$ choose a radius from
+$I_i=\{2^i-1,\ldots,2^{i+1}-2\}$. In an ordering of all centres
+in $M$, assign each label to the first centre at distance at most
+the radius. The parts have diameter at most twice the radius.
+For a radius $j$, put $B_x=\{a:\rho(a,x)\le j\}$. In a uniform
+random order, a pair is separated with probability
+\[
+              P_j(x,y)=\frac{|B_x\triangle B_y|}{|B_x\cup B_y|}.
+\]
+Separation occurs exactly when the earliest centre in the union
+belongs to the symmetric difference. Choose a radius minimizing $\sum w_{xy}P_j(x,y)$ in
+the band. Choose the order by conditional expectations. Among
+pairs still unassigned at both ends the same formula applies,
+since no covering centre has appeared. The first hit of either
+endpoint determines the pair's separation permanently. Some
+remaining centre has conditional cost at most the current expectation.
+Centres hitting no new label may be skipped. The resulting separation
+weight $U_i$ satisfies
+\[
+                   2^i U_i\le \sum_{j\in I_i}\sum_{\{x,y\}}w_{xy}P_j(x,y).
+\]
+
+For a fixed pair order the centres by increasing
+$\min\{\rho(a,x),\rho(a,y)\}$, breaking ties arbitrarily.
+Centre number $l$ contributes to the numerator only for integer
+radii between this minimum inclusive and the corresponding maximum
+exclusive. There are at most $\rho(x,y)$ such integers, and the
+denominator at each is at least $l$. The bands are disjoint.
+Summing gives $\sum_i2^i U_i\le H_m W$.
+
+Take $\mathcal P_N=\{M\}$ and refine downwards by intersecting
+$\mathcal P_{i+1}$ with the level-$i$ partition and discarding empty
+intersections. Radius zero gives singletons. We have $F_N=0$ and
+$F_i\le U_i+F_{i+1}$. Summing with weights $2^i$ gives
+$\sum_{i<N}2^iF_i+F_0\le2\sum_{i<N}2^iU_i$.
+\end{proof}
+
+\section{Constructing the phylogeny}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Form a rooted tree of the parts in Lemma~\ref{hier}, with parent a
+part at the next coarser level. Each part has a representative label
+inside it, say its lexicographic minimum. Identical consecutive parts
+can be identified. Assign all ports to the root initially. For each
+nonroot part $D$ compute $A_D$ as in Lemma~\ref{nested}. Each port
+belongs to the selected sides of a single chain of parts, including
+all ancestors up to the root when the root side is taken to be
+all ports. Place the port at the deepest part of that chain, or
+at the root if it belongs to none. A terminal port is at its
+singleton. For each nonroot $D$, the ports in its descendant subtree,
+including $D$, are exactly $A_D$.
+
+At a vertex of $S$ connect the assigned positions in its bag by
+their minimal subtree in the hierarchy. Use the representative
+as the residual label of each hierarchy vertex and keep the
+surviving bits of this vertex of $S$ fixed. Expand hierarchy edges
+by shortest Hamming paths on the residual coordinates. A link to
+a child $D$ is needed in exactly $p(D)$ bags, since both sides must
+occur in the bag. Its length is at most the parent diameter, bounded
+by $8\cdot2^i$ for a child at level $i$. The cost at that level is
+at most
+\[
+      8\cdot2^i\sum_{D\in\mathcal P_i}p(D)
+          \le16\cdot2^i\sum_{D\in\mathcal P_i}w(D)
+          =32\cdot2^i F_i .
+\]
+Here each separated pair contributes to the boundaries of both parts.
+Join the two copies of each edge port by its surviving coordinate
+edge. Their residual labels agree because they are the same port.
+The union is connected and spans all prescribed terminals. Identifying
+coincident vertices and taking a spanning tree gives length at most
+\[
+                        d-c-r+64H_m W .
+\]
+This covers the singleton residual space too, with no hierarchy links.
+By Lemma~\ref{lp} and \eqref{mass}, $r\le24q$, $W\le30q$ and
+$m\le(24q+1)(3q+1)$. Since $H_m\le1+\log m$, \eqref{target} follows.
+
+The product graph has at most $(d+1)|Y|$ vertices and $|Y|$ is
+at most the input row count. Explicit pair flows, conservation,
+capacity and excursion inequalities form a polynomial-size rational
+linear program. Polynomial-time rational linear programming suffices.
+The residual alphabet is an image of the product vertices. Radii
+need only range up to a constant times $d+1$. Enumerating radii and
+conditional expectations uses polynomially many rational operations
+with polynomial bit length. The probabilities have denominators at
+most $m$. The minimum cuts have polynomial-size integral capacities
+and each expansion uses at most $d$ unit changes. Undo the initial
+complement and restore the constant bits. No step uses $q$.
+\end{proof}
+
+\section{Observed radius two}\label{special}
+\begin{proposition}\label{radius}
+If an observed terminal has Hamming distance at most two from every
+terminal, a deterministic polynomial-time algorithm achieves $d+2q$.
+\end{proposition}
+\begin{proof}
+Find a suitable centre by scanning rows, and translate it to zero.
+Let $A$ consist of the singleton supports. Each weight-two support
+gives an edge of a simple graph on the varying coordinates. Attach a
+private pendant vertex to each $a\in A$. Use the origin and the edge
+supports of this augmented graph as terminals, omitting the original
+singletons. The new optimum is exactly the old one plus $|A|$. One
+can attach the private unit edges to the original tree. Conversely
+project out the private coordinates. Every one of them changes at
+least once, and the projection spans all original terminals including
+the singletons. Dimension rises by $|A|$, preserving the excess.
+
+For the origin and all edge supports of a graph with $m'$ edges and
+cover number $\tau$, the optimum is $m'+\tau$, by the construction
+of Miller and Perkel \cite[Theorem 4.1 and proof]{mp}. A cover supplies
+the singleton intermediates, each adjacent to zero. Each pair terminal
+attaches to a chosen endpoint.
+
+For clarity, the reverse count allows all cube vertices. In any connected
+vertex set spanning the terminals, select the coordinates of its
+singleton vertices. Group the weight-three supports into components
+by adjacency through a shared pair. In a component with at least two
+triples, start with two adjacent triples and select both coordinates
+of their common pair. Each later triple in connected order shares a
+covered pair with an earlier triple, hence needs at most one more
+coordinate to cover all its pairs. An isolated triple having a selected
+singleton below it needs at most one more coordinate as well. An
+isolated triple without such a singleton must have a weight-four
+neighbour. Any pair below it in the set can only return to this triple,
+so a path to zero must go up. Two such isolated triples cannot share
+a weight-four neighbour since they would share a pair. Charge two
+chosen coordinates to the triple and that neighbour. Every edge
+support outside these triples has a singleton neighbour on a path
+to zero. This covers all edges using at most the number of vertices
+beyond zero and the edge terminals, giving the reverse bound.
+
+In each nonempty connected component write $m',v',\tau$ for its edge
+count, vertex count and cover number. Its optimum excess contribution
+is $m'-v'+\tau$. There are no isolates. On a tree use a minimum cover,
+obtained by choosing a leaf's neighbour and deleting that neighbour
+and its incident edges until no edges remain. A cover omitting the
+neighbour can exchange the leaf for it. For a cyclic component use
+both endpoints of a maximal matching. The result is a cover of size
+at most $2\tau$. Since $m'\ge v'$ there, its excess is at most
+$2(m'-v'+\tau)$. Tree components have nonnegative excess $\tau-1$
+and are solved exactly. Sum the bounds. Replace any selected private
+vertex by its parent, discarding duplicates. This selects all required
+singletons. The construction on the original graph saves at least
+the private edge count, giving $d+2q$. An empty graph after translation
+requires no edges.
+\end{proof}
+
+\section{Verification scope}
+The question is \texttt{awasthi2012.1} in the Formal Phylogenetics
+catalogue. The Lean project treats finite real capacities, binary
+cuts on finite bags, rooted path families and the numerical estimates.
+Flow conservation is stated against arbitrary vertex potentials.
+The packing proof assumes the top-intersection property proved for
+paths in Lemma~\ref{charge}. The separator interface states that a
+hit on every opposite-colour path blocks incidence reachability.
+The level estimates use the stated mass and diameter inequalities.
+The final theorem in Lean is a bound given these numerical certificates.
+
+The construction of the compatible tree, its extension from terminal
+positions, feasibility of the program from an optimum tree, formation
+of the cells, the choice of radii and orders, realization of the
+ports in the cube and polynomial running time are manuscript arguments.
+For Proposition~\ref{radius} Lean checks the component inequality.
+The graph encoding, the implementation and the finite experiments
+are outside the formal proof. The implementation reconstructs rational primal and dual vectors
+from floating-point proposals. It checks all constraints, dual signs,
+reduced costs and equality of the objective values before rounding.
+It reports failure if it cannot certify an optimum within its
+reconstruction limits. The polynomial-time algorithm of
+Theorem~\ref{main} uses rational optimization.
+
+\begin{thebibliography}{9}
+\bibitem{abms} P. Awasthi, A. Blum, J. Morgenstern and O. Sheffet.
+\href{https://doi.org/10.1007/978-3-642-32512-0_3}{Additive approximation for near-perfect phylogeny construction}.
+APPROX/RANDOM, 2012.
+\bibitem{frt} J. Fakcharoenphol, S. Rao and K. Talwar.
+\href{https://doi.org/10.1016/j.jcss.2004.04.011}{A tight bound on approximating arbitrary metrics by tree metrics}.
+Journal of Computer and System Sciences, 2004.
+\bibitem{mp} Z. Miller and M. Perkel.
+\href{https://sites.miamioh.edu/millerz/files/2022/01/Steiner192.pdf}{The Steiner problem in the hypercube}.
+Section 4.
+\end{thebibliography}
+\end{document}

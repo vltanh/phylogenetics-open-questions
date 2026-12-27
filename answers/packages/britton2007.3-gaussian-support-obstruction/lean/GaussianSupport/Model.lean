@@ -21,7 +21,7 @@ theorem cfn_bridge (a x : ℝ) (ha : a ^ 2 = 1 / 5) (t : Topology) (p : Pattern)
       _ = 1 / 25 := by norm_num
   fin_cases t <;> fin_cases p <;>
     norm_num [cfnProbability, patterns, rawCFN, transition, probability] <;>
-    ring_nf <;> norm_num [ha, ha4]
+    ring_nf <;> norm_num [ha, ha4] <;> ring
 
 theorem probability_sum (t : Topology) (x : ℝ) :
     ∑ p : Pattern, probability t x p = 1 := by

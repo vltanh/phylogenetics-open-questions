@@ -2,7 +2,7 @@ import Mathlib
 
 /-!
 Canonical statements for the finite DNA equal-input model.
-This is an uncompiled, mathematically reviewed proof draft.
+
 -/
 
 -- BEGIN SHARED DEFINITIONS
@@ -122,6 +122,51 @@ def refineBracket {k : ℕ} (A : Fin (k+1) → ℝ) (D : ℝ) (b : ℝ × ℝ) :
 def bisect {k : ℕ} (A : Fin (k+1) → ℝ) (D : ℝ) : ℕ → ℝ × ℝ
   | 0 => (0, 1)
   | n+1 => refineBracket A D (bisect A D n)
+
+/-- The two different nontrivial DNA characters mark the start and end of a lag. -/
+def lagWord (L i a : ℕ) : Word L := fun z =>
+  if z.val = i then 1 else if z.val = i + a + 1 then 2 else 0
+
+abbrev Triple (L k : ℕ) := Fin (k-1) × Fin (L-k+1) × Fin (L-k+1)
+
+def joint {L : ℕ} (ρ : ℝ) (G : Word L → Word L → ℝ) : ℝ :=
+  average (fun x => ∑ y, wordTransition ρ x y * G x y)
+
+def lagTerm {L k : ℕ} (u : Triple L k) (x y : Word L) : ℝ :=
+  character (lagWord L u.2.1.val u.1.val) x * character (lagWord L u.2.2.val u.1.val) y
+
+def lagTotal (k : ℕ) {L : ℕ} (x y : Word L) : ℝ :=
+  ∑ u : Triple L k, lagTerm u x y
+
+def lagScore (k : ℕ) {L : ℕ} (x y : Word L) : ℝ :=
+  lagTotal k x y / (((k-1 : ℕ) : ℝ) * ((L-k+1 : ℕ) : ℝ))
+
+def lagProjection {L k : ℕ} (h : k ≤ L) (r : ℕ) (x : Word L) (a : Fin (k-1)) : ℝ :=
+  (∑ z : Word k, convolutionProfile h (ball r) x z * character (lagWord k 0 a.val) z) /
+    krawtchoukBall k r 2
+
+def projectedScore {L k : ℕ} (h : k ≤ L) (r : ℕ) (x y : Word L) : ℝ :=
+  (∑ a, lagProjection h r x a * lagProjection h r y a) /
+    (((k-1 : ℕ) : ℝ) * ((L-k+1 : ℕ) : ℝ))
+
+def lagMean {L k : ℕ} (ρ : ℝ) (u : Triple L k) : ℝ :=
+  if u.2.1 = u.2.2 then ρ^2 else 0
+
+def collision (i j : ℕ) : ℝ := if i = j then 1 else 0
+
+def lagBudget {L k : ℕ} (v u : Triple L k) : ℝ :=
+  (if v = u then 1 else 0) + (if v = (u.1,u.2.2,u.2.1) then 1 else 0) +
+  if u.2.1 = u.2.2 ∧ v.2.1 = v.2.2 then
+    collision u.2.1.val v.2.1.val +
+    collision (u.2.1.val + u.1.val + 1) v.2.1.val +
+    collision u.2.1.val (v.2.1.val + v.1.val + 1) +
+    collision (u.2.1.val + u.1.val + 1) (v.2.1.val + v.1.val + 1)
+  else 0
+
+def clippedRoot (z : ℝ) : ℝ := Real.sqrt (max 0 (min 1 z))
+
+def lagRisk {L k : ℕ} (h : k ≤ L) (r : ℕ) (ρ ε : ℝ) : ℝ :=
+  joint ρ (fun x y => if ε ≤ |clippedRoot (projectedScore h r x y) - ρ| then 1 else 0)
 
 end KernelCalibration
 -- END SHARED DEFINITIONS

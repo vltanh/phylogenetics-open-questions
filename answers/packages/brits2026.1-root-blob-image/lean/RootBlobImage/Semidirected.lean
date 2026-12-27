@@ -231,4 +231,105 @@ theorem semi_continuous_boundary_not_network
   rw [← heq] at hg
   norm_num [RateInterior,continuousBoundary] at hg
 
+def turn (a : Channel) : Channel := ⟨a.y, a.z, a.x⟩
+
+theorem turn_adm {a : Channel} (h : Admissible a) : Admissible (turn a) := by
+  refine ⟨h.y_pos,h.y_lt,h.z_pos,h.z_lt,h.x_pos,h.x_lt,?_,?_,?_⟩
+  all_goals
+    have h1 := h.p1_nonneg
+    have h2 := h.p2_nonneg
+    have h3 := h.p3_nonneg
+    dsimp [p1,p2,p3,turn] at *
+    linarith
+
+theorem turn_rates {a : Channel} (h : K3Rates a) : K3Rates (turn a) :=
+  ⟨h.2.1,h.2.2,h.1⟩
+
+def IsK3Mixture (a : Channel) : Prop :=
+  ∃ b c : Channel, ∃ p : ℝ, Admissible b ∧ Admissible c ∧
+    K3Rates b ∧ K3Rates c ∧ 0 < p ∧ p < 1 ∧ blend p b c = a
+
+theorem turn_mixture {a : Channel} (h : IsK3Mixture a) : IsK3Mixture (turn a) := by
+  rcases h with ⟨b,c,p,hb,hc,rb,rc,hp,hq,rfl⟩
+  exact ⟨turn b,turn c,p,turn_adm hb,turn_adm hc,turn_rates rb,turn_rates rc,hp,hq,rfl⟩
+
+theorem k3_side {u z : ℝ} (hu : 0 < u) (hu' : u < 1) (hz : 0 < z) (hz' : z < 1) :
+    Admissible ⟨u,u*z,z⟩ ∧ Admissible ⟨u*z,u,z⟩ ∧
+    K3Rates ⟨u,u*z,z⟩ ∧ K3Rates ⟨u*z,u,z⟩ := by
+  have h := mul_pos hu hz
+  have h' : u*z < 1 := by nlinarith
+  have ha := mul_pos (sub_pos.mpr hu') (sub_pos.mpr hz')
+  have hb := mul_pos (sub_pos.mpr hu') (show 0 < 1+z by linarith)
+  have hc := mul_pos (sub_pos.mpr hz') (show 0 < 1+u by linarith)
+  have hd := mul_pos hu (show 0 < 1-z*z by nlinarith)
+  have he := mul_pos hz (show 0 < 1-u*u by nlinarith)
+  refine ⟨⟨hu,hu',h,h',hz,hz',?_,?_,?_⟩,⟨h,h',hu,hu',hz,hz',?_,?_,?_⟩,
+    ⟨?_,?_,?_⟩,⟨?_,?_,?_⟩⟩ <;> dsimp [p1,p2,p3] <;> linarith
+
+theorem k3_slice {x y z : ℝ} (hz : 0 < z) (hz' : z < 1)
+    (hx : x < 1) (hy : y < 1) (h1 : z ≤ x) (h2 : z ≤ y) (h3 : x+y < 1+z) :
+    IsK3Mixture ⟨x,y,z⟩ := by
+  let u := (x+y)/(1+z)
+  have hd : 0 < 1+z := by linarith
+  have hu : 0 < u := div_pos (by linarith) hd
+  have hu' : u < 1 := (div_lt_iff₀ hd).2 (by linarith)
+  have he : u * (1+z) = x+y := div_mul_cancel₀ _ hd.ne'
+  have hux : x < u := (lt_div_iff₀ hd).2 (by nlinarith)
+  have huy : y < u := (lt_div_iff₀ hd).2 (by nlinarith)
+  have hp : 0 < u-u*z := by nlinarith
+  let p := (x-u*z)/(u-u*z)
+  obtain ⟨ha,hb,ra,rb⟩ := k3_side hu hu' hz hz'
+  refine ⟨⟨u,u*z,z⟩,⟨u*z,u,z⟩,p,ha,hb,ra,rb,div_pos (by linarith) hp,
+    (div_lt_iff₀ hp).2 (by linarith),?_⟩
+  have hf : p * (u-u*z) = x-u*z := div_mul_cancel₀ _ hp.ne'
+  ext <;> dsimp [blend] <;> linarith
+
+theorem k3_mixture {a : Channel} (h : Strict a) : IsK3Mixture a := by
+  have hx := h.adm.x_pos
+  have hy := h.adm.y_pos
+  have hz := h.adm.z_pos
+  have ux := h.adm.x_lt
+  have uy := h.adm.y_lt
+  have uz := h.adm.z_lt
+  have h1 := h.p1_pos
+  have h2 := h.p2_pos
+  have h3 := h.p3_pos
+  dsimp [p1,p2,p3] at h1 h2 h3
+  by_cases hm : a.z ≤ a.x ∧ a.z ≤ a.y
+  · exact k3_slice hz uz ux uy hm.1 hm.2 (by linarith)
+  by_cases hn : a.x ≤ a.y
+  · exact turn_mixture (turn_mixture (k3_slice hx ux uy uz hn (by grind) (by linarith)))
+  · exact turn_mixture (k3_slice hy uy uz ux (by grind) (by linarith) (by linarith))
+
+noncomputable def k3Lift (b c : Channel) (p t : ℝ) : Blob :=
+  ⟨jc t,jc t,b,c,jc t,jc t,jc t,jc t,p,1/2⟩
+
+theorem k3_lift_formula (b c : Channel) (p t : ℝ) :
+    effective (k3Lift b c p t) = mul (jc (contraction t)) (blend p b c) := by
+  ext <;> dsimp [k3Lift,effective,blend,pathUU,pathUV,pathVU,pathVV,jc,mul,contraction] <;> ring
+
+theorem k3_jc {t : ℝ} (ht : 0 < t) (ht' : t < 1) : K3Rates (jc t) := by
+  have h : t*t ≤ t := by nlinarith
+  exact ⟨h,h,h⟩
+
+/-- Independent edge generators permit the full strict stochastic diamond image. -/
+theorem k3_rate_image_iff (a : Channel) :
+    (∃ b : Blob, SemiValid b ∧ K3Edges b ∧ effective b = a) ↔ Strict a := by
+  constructor
+  · rintro ⟨b,hb,_,rfl⟩
+    exact semi_effective_strict hb
+  · intro h
+    let t := liftTime a
+    obtain ⟨ht,ht'⟩ := liftTime_bounds h
+    obtain ⟨b,c,p,hb,hc,rb,rc,hp,hp',he⟩ := k3_mixture (amplified_strict h)
+    have hj := (jc_strict ht ht').adm
+    have rj := k3_jc ht ht'
+    have r2 : K3Rates (mul (jc t) (jc t)) :=
+      k3_jc (mul_pos ht ht) (show liftTime a * liftTime a < 1 by nlinarith)
+    refine ⟨k3Lift b c p t, valid_semivalid ?_,⟨r2,rb,rc,rj,rj,rj,rj⟩,?_⟩
+    · exact ⟨hj,hj,hb,hc,hj,hj,hj,hj,hp,hp',by norm_num [k3Lift],by norm_num [k3Lift]⟩
+    · rw [k3_lift_formula,he]
+      have hs := (contraction_gap h).1.ne'
+      ext <;> dsimp [jc,mul,amplify,t] <;> field_simp
+
 end RootBlobImage

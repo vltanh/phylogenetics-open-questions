@@ -1,6 +1,6 @@
-# Paper–Lean fidelity and source-review ledger
+# Paper and Lean scope
 
-The paper and Lean describe the same analytic construction. No Lean elaboration or kernel check was performed. This ledger distinguishes explicit formal calculations from standard stochastic-model interpretation; it must accompany the paper and submission.
+The pinned library and Solution build. Comparator checks the target statements and accepts the proofs with Lean, NanoDa and verified Con-Ron.
 
 ## Model and target
 
@@ -22,8 +22,6 @@ This is a finite-sample pointwise-risk result. Parameters are allowed to depend 
 | Lemma 4.2 | `conditional_locus_failure_bound`, `physical_locus_failure_bound`, `locus_failure_bound`, `product_failure_le_sum`, `multilocus_failure_bound`, `ml_error_bound_by_nonconstant`, `ml_error_lower_on_losing_constant` | Retention, integration, union/product bound, and both directions of constant-event containment |
 | Theorem 5.1 | `witness_parameters`, `witness_sequence_bound`, `witness_gene_bound`, `arbitrary_pointwise_separation`, `witness_older_sequence_bound`, `arbitrary_risk_crossing` | Exact parameter values, strict positivity, younger error separation, and older alignment-risk lower bound |
 
-There are 48 independently restated targets. Helper lemmas have supplied proofs but need not be separate targets. The copied definitions include `noncomputable section` so real division is handled honestly.
-
 ## Stochastic-model boundary
 
 The proof source does not introduce a graph data type for every labeled species tree and does not construct the full MSC measure from that graph. The following standard model facts connect its analytic objects to the experiment:
@@ -38,19 +36,3 @@ The proof source does not introduce a graph data type for every labeled species 
 These inputs are stated in the paper, referenced to primary MSC sources, and checked independently where finite computation is possible. They are not custom Lean axioms. They also are not asserted to be a complete formal construction of the MSC experiment.
 
 The final declaration `arbitrary_pointwise_separation` takes an explicit alignment-error upper bound. `arbitrary_risk_crossing` additionally takes the older alignment-error lower bound. The paper proves those bounds by the preceding literal JC calculation, integrals, finite products, mean-length bound, and event inclusions. This explicit assembly boundary is not omitted from the metadata or README.
-
-## Source review
-
-The following interfaces were inspected in pinned Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`:
-
-- Real exponential monotonicity, `exp_natCast_mul`, `add_one_le_exp`, and derivative rules.
-- `pow_lt_one₀`, `pow_lt_pow_left₀`, and `pow_le_pow_left₀`.
-- Finite product positivity, `prod_lt_prod_of_nonempty₀`, and `prod_le_one₀`.
-- `cdf_expMeasure_eq`, `isProbabilityMeasure_expMeasure`, and `cdf_eq_real`.
-- `measureReal_compl`, `measureReal_mono`, `measureReal_nonneg`, and `probReal_univ`.
-- `integral_pos_iff_support_of_nonneg`, `integral_mono`, integral subtraction and constant multiplication.
-- `is_const_of_deriv_eq_zero` for the linear-ODE integrating-factor uniqueness proof.
-
-Independent source review corrected an initially nonexistent probability-normalization lemma name, made the negative exponential power conversion explicit, and supplied positivity and nonzero denominator hypotheses explicitly. These inspections do not establish that Lean elaboration succeeds; that remains pending.
-
-The independent checkers verify both the literal pruning arithmetic and actual allowed-pair history exposures. The coordinator's separate calculation builds the entire 15-state labeled-partition process from population membership, independently of the reduced three-state expression. The full site-pattern calculation also uses a partition process, rather than the positive agreement polynomial. Numerical components are supplementary.

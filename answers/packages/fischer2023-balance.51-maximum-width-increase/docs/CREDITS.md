@@ -1,1 +1,0 @@
-The-Anh Vu-Le requested this study. OpenAI Codex (GPT-6) developed the capped-increment algorithm, conditioned-walk moment bound and model comparison, then drafted the paper and Lean sources and ran exact checks on December 1, 2026. The capped-width and width/height companion projects are credited in the paper and source notices.

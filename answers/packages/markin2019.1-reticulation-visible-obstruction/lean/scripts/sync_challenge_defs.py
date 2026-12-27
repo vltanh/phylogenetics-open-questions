@@ -3,23 +3,27 @@
 from pathlib import Path
 import argparse
 R=Path(__file__).resolve().parents[1]
-PAIRS=[('VisibleObstruction/Defs.lean','SHARED DEFINITIONS'),
-       ('VisibleObstruction/OrchardDefs.lean','SHARED ORCHARD DEFINITIONS')]
-C=R/'palomar/VisibleObstruction/Challenge.lean'
+DEST = R / 'palomar/VisibleObstruction'
 
-def block(s,tag):
-    begin='-- BEGIN '+tag;end='-- END '+tag
-    assert s.count(begin)==s.count(end)==1,(tag,'markers')
-    a=s.index(begin);b=s.index(end)+len(end)
-    return a,b,s[a:b]
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args()
-    c=C.read_text()
-    for path,tag in PAIRS:
-        _,_,src=block((R/path).read_text(),tag);i,j,current=block(c,tag)
-        if a.check:assert current==src,(path,'definition copy mismatch')
-        else:c=c[:i]+src+c[j:]
-    if not a.check:C.write_text(c)
-    print('PASS: both canonical definition blocks match')
-if __name__=='__main__':main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    for module in ('Defs', 'OrchardDefs'):
+        content = (R / 'VisibleObstruction' / (module + '.lean')).read_text()
+        content = content.replace('public import VisibleObstruction.Defs\n',
+                                  'public import VisibleObstruction.StatementDefs\n')
+        imports = [line for line in content.splitlines() if line.startswith(('import ', 'public import '))]
+        expected = 'Mathlib' if module == 'Defs' else 'VisibleObstruction.StatementDefs'
+        assert imports == ['public import ' + expected]
+        target = DEST / ('Statement' + module + '.lean')
+        if args.check:
+            assert target.read_text() == content, target
+        else:
+            target.write_text(content)
+    assert 'public import VisibleObstruction.StatementOrchardDefs\n' in (DEST / 'Challenge.lean').read_text()
+
+
+if __name__ == '__main__':
+    main()

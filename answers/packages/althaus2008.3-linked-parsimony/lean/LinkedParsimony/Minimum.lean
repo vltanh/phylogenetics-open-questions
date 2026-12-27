@@ -1,4 +1,10 @@
-import LinkedParsimony.Defs
+module
+
+public import LinkedParsimony.Defs
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace LinkedParsimony
 open scoped BigOperators

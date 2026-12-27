@@ -1,18 +1,23 @@
-import GaussianBoundary.Scalar
+module
+
+public import GaussianBoundary.Scalar
+
+@[expose] public section
 
 noncomputable section
-open scoped BigOperators Matrix MatrixOrder
+open scoped Topology BigOperators Matrix MatrixOrder
 open Matrix
 
 namespace GaussianBoundary
 
-variable {I : Type*} [Fintype I] [DecidableEq I]
+variable {I : Type*} [finiteI : Fintype I] [decI : DecidableEq I]
 
 theorem stein_spectral {A : Matrix I I ℝ} (hA : A.PosDef) :
     steinGap A = ∑ i, scalarGap (hA.isHermitian.eigenvalues i) := by
   rw [steinGap, hA.isHermitian.trace_eq_sum_eigenvalues,
-    hA.isHermitian.det_eq_prod_eigenvalues,
-    Real.log_prod (fun i _ => (hA.eigenvalues_pos i).ne')]
+    hA.isHermitian.det_eq_prod_eigenvalues]
+  simp only [RCLike.ofReal_real_eq_id, id_eq]
+  rw [Real.log_prod (fun i _ => (hA.eigenvalues_pos i).ne')]
   simp [scalarGap, Finset.sum_sub_distrib]
 
 theorem stein_nonneg {A : Matrix I I ℝ} (hA : A.PosDef) : 0 ≤ steinGap A := by
@@ -142,7 +147,7 @@ theorem spectral_entry_bound {A : Matrix I I ℝ} (hA : A.PosDef) {r : ℝ}
       Matrix.diagonal (fun k => hA.isHermitian.eigenvalues k - 1) *
       (star U : Matrix I I ℝ) := by
     rw [← Matrix.diagonal_sub, Matrix.diagonal_one, mul_sub, sub_mul,
-      mul_one, Unitary.coe_mul_star_self, ← hs]
+      mul_one, Unitary.mul_star_self_of_mem U.property, ← hs]
   have hu (k l : I) : |(U : Matrix I I ℝ) k l| ≤ 1 := by
     simpa only [Real.norm_eq_abs] using entry_norm_bound_of_unitary U.property k l
   change |(A - 1) i j| ≤ _

@@ -46,7 +46,7 @@ theorem log_one_sub_lower {x : ℝ} (h0 : 0 ≤ x) (hhalf : x ≤ 1/2) :
     field_simp [ne_of_gt hpos]
     ring
   have hbound : -2*x ≤ 1-(1-x)⁻¹ := by
-    apply (mul_le_mul_right hpos).mp
+    apply le_of_mul_le_mul_right _ hpos
     rw [hId]
     have : 0 ≤ x*(1-2*x) := mul_nonneg h0 (by linarith)
     nlinarith

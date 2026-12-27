@@ -1,6 +1,6 @@
 module
 public import Mathlib
-public noncomputable section
+@[expose] public noncomputable section
 namespace I2Min
 open scoped BigOperators
 
@@ -64,6 +64,6 @@ def grammar (N : ℕ) (b : ℕ → ℕ) : Tree → Prop
       grammar N b l ∧ grammar N b r
 
 def lowerCertificate (n : ℕ) (x : ℕ → ℚ) : Prop :=
-  x 1=0 ∧ ∀ i j, 1≤i → 1≤j → i+j≤n → x (i+j) ≤ x i+x j+toll i j
+  x 1 = 0 ∧ (∀ i j : ℕ, 1 ≤ i → 1 ≤ j → i+j ≤ n → x (i+j) ≤ x i+x j+toll i j)
 
 end I2Min

@@ -4,8 +4,7 @@
 
 **Status:** partial answer to the catalogue row. This package gives a mathematical
 hardness proof for **maximum LCA-mapping duplication** and **maximum rooted RF
-supertrees**, allowing incomplete input gene trees. The Lean proofs passed the pinned build and both Comparator kernels. The original
-loss, duplication–loss, and deep-coalescence questions remain open here.
+supertrees**, allowing incomplete input gene trees. The Lean proofs passed the pinned build and both Comparator kernels. The duplication result applies under Chang et al.’s convention. Their RF problem requires all inputs to contain every species taxon, so the RF result covers an extension with incomplete taxon sets.
 
 ## Result
 
@@ -94,11 +93,7 @@ For Palomar the project path is
 
 The loss, duplication–loss, and deep-coalescence objectives need a different
 argument because full-species-tree paths may affect their costs. The
-complete-taxon promise, a single input gene tree, and broader claims of
-publication novelty are not resolved here. The full Chang publisher PDF was
-unavailable in this audit; its catalogue question and indexed abstract were
-available, and the standard scoring conventions were verified from accessible
-primary papers.
+original complete-taxon RF promise and the single-input case remain open in this package. Chang et al. specify the equal-taxon condition for RF in Section 2, pp. 1342005-4–5.
 
 The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6 Astra Pro) wrote the
 argument, Lean drafts, manuscript, and checks. No human review is claimed.

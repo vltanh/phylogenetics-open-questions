@@ -14,8 +14,9 @@ Let $p$ be the number of distinct leaf sets in a collection of rooted
 binary trees. We construct a network displaying the trees with at most
 $k$ reticulations, or determine that none exists, in fixed-parameter
 time in $(k,p)$. This includes the case parameterized by $k$ and the total
-number of taxa missing from any tree. A seminar working group previously
-announced a kernel for the latter case. We give a separate proof using
+number of taxa absent from at least one input tree. A Dagstuhl working
+group previously announced fixed-parameter tractability for this pair
+of parameters and for the budget and number of trees. We give a separate proof using
 a bound on the number of trees per leaf set, a tree decomposition of
 the input display graph, and supertree compatibility inside the network
 components. An alternative construction uses bounded edits to a reference tree. The proof recovers an optimal witness within the supplied budget.
@@ -37,10 +38,10 @@ consists of one leaf, any binary tree on $X$ suffices, including the
 single labelled vertex when $n=1$.
 
 Dorn, Komusiewicz, McCartin, Nichterlein, Weller and Zeh announce two
-positive results in the same report~\cite[\S4.2, p.~147]{dag}: a bound
-of $O(k^2+\ell)$ on the kernel size, extending a common-leaf-set
-reduction, and fixed-parameter tractability in $k$ and the number of
-trees, using display-graph treewidth. Their summary gives no reduction
+positive results in the same report~\cite[\S4.2, p.~147]{dag}: fixed-parameter
+tractability in $(k,\ell)$ via an announced $O(k^2+\ell)$ kernel,
+and in $(k,t)$ via display-graph treewidth, where $t$ is the number
+of input trees. Their summary gives no reduction
 rules or proofs for the overlapping-leaf-set case. The original
 common-leaf-set theorem of van Iersel and Linz~\cite[Theorem~1]{kernel}
 proves a bound of $20k^2$ taxa under its equal-leaf-set hypothesis.
@@ -82,7 +83,7 @@ restriction is displayed.
 
 \begin{lemma}\label{count}
 After deduplicating identical leaf-labelled trees, a feasible instance
-contains at most $2^k$ trees on each leaf set, and at most $t=p2^k$
+contains at most $2^k$ trees on each leaf set, and at most $p2^k$
 distinct trees altogether.
 \end{lemma}
 \begin{proof}
@@ -238,8 +239,8 @@ in its component. Each component is now a rooted binary tree on its
 home taxa and its own outgoing slots. It may consist of one label.
 The component template has two distinct incoming slots at each
 nonroot component; their donors may coincide. Its orientation is acyclic.
-Conversely joining slot leaves to their recipient reticulations recovers
-the network when the component trees are known.
+Joining the slot leaves to their recipient reticulations recovers the
+network from its component trees.
 
 Enumerate all topologically numbered templates on $r+1$ components,
 including the donor of each of $2r$ distinct slots. For each input $i$
@@ -320,10 +321,26 @@ The reference programs explicitly enumerate home partitions or
 subdivision positions for small-instance checks. The FPT
 bounds use MSO in these placement steps.
 
+\section{Lean formalization}
+The formalization verifies that every switching reaches every vertex
+from the root, rank counts the reticulations, and the number of
+switchings is at most \(2^r\). It proves the corresponding bounds on
+tree codes and the comparison \(p\leq 2^\ell\), \(a\leq\ell\). It gives
+the exact binary-network vertex and arc counts and the edit-count
+bounds once a subdivision gives the bound on deleted arcs. A valid
+edited witness implies feasibility. A general machine-level theorem
+also converts a constructive algorithm to a decision algorithm.
+The manuscript establishes the display-graph width bound, the
+embedding and component-assembly arguments, and their FPT running
+times.
+
+The-Anh Vu-Le directed the work. OpenAI Codex contributed the
+mathematical arguments, implementation and Lean formalization.
+
 \begin{thebibliography}{9}
 \bibitem{dag} M.~Bordewich et al., Algorithms and Complexity in
 Phylogenetics, \href{https://doi.org/10.4230/DagRep.9.10.134}{Dagstuhl
-Reports 9(10), 134--159 (2020)}. Working group report by B. Dorn,
+Reports 9(10), 134--151 (2020)}. Working group report by B. Dorn,
 C. Komusiewicz, C. McCartin, A. Nichterlein, M. Weller and N. Zeh, p.~147.
 \bibitem{kernel} L.~van Iersel and S.~Linz, A quadratic kernel for
 computing the hybridization number of multiple trees,

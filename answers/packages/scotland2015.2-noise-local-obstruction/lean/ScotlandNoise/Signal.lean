@@ -19,8 +19,8 @@ theorem cherry_vote {ι : Type*} [DecidableEq ι]
     simp [h]
 
 theorem canonical_exactSignal {ι β : Type*}
-    [Fintype ι] [DecidableEq ι] [Fintype β] (macro : β → ι → Bool) :
-    ExactSignal (canonicalSignal macro) := by
+    [Fintype ι] [DecidableEq ι] [Fintype β] (macroPattern : β → ι → Bool) :
+    ExactSignal (canonicalSignal macroPattern) := by
   intro i q
   simp only [votes, Fintype.sum_sum_type, canonicalSignal]
   rw [Fintype.sum_prod_type]
@@ -32,16 +32,16 @@ theorem canonical_exactSignal {ι β : Type*}
 
 theorem canonical_mp_bound {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β]
-    (B : Tree ι) (macro : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
-    mpProbability B (canonicalSignal macro) ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
+    (B : Tree ι) (macroPattern : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
+    mpProbability B (canonicalSignal macroPattern) ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
   exact three_noise_mp_bound B _ hB
-    (exactSignal_allowance _ (canonical_exactSignal macro))
+    (exactSignal_allowance _ (canonical_exactSignal macroPattern))
 
 theorem canonical_family_exact {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β]
-    (B : Tree ι) (macro : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
-    familyProbability B (canonicalSignal macro) = (255 / 256 : ℝ) ^ Fintype.card ι := by
-  exact three_noise_family_exact B _ hB (canonical_exactSignal macro)
+    (B : Tree ι) (macroPattern : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
+    familyProbability B (canonicalSignal macroPattern) = (255 / 256 : ℝ) ^ Fintype.card ι := by
+  exact three_noise_family_exact B _ hB (canonical_exactSignal macroPattern)
 
 theorem canonical_character_count {ι β : Type*} [Fintype ι] [Fintype β] :
     Fintype.card ((ι × Bool) ⊕ β) = 2 * Fintype.card ι + Fintype.card β := by
@@ -76,12 +76,12 @@ theorem comb_unique (r : ℕ) : ∀ i, occurrences i (combBackbone r) = 1 := by
       refine Fin.cases ?_ (fun j => ?_) i
       · simp [combBackbone, occurrences, occurrences_succ_zero]
       · simp [combBackbone, occurrences,
-          occurrences_map Fin.succ Fin.succ_injective, hr]
+          occurrences_map Fin.succ (Fin.succ_injective _), hr, Ne.symm (Fin.succ_ne_zero j)]
 
 theorem every_size_bound (r : ℕ) {β : Type*} [Fintype β]
-    (macro : β → Fin (r + 1) → Bool) :
-    mpProbability (combBackbone r) (canonicalSignal macro) ≤
+    (macroPattern : β → Fin (r + 1) → Bool) :
+    mpProbability (combBackbone r) (canonicalSignal macroPattern) ≤
       (255 / 256 : ℝ) ^ (r + 1) := by
-  simpa using canonical_mp_bound (combBackbone r) macro (comb_unique r)
+  simpa using canonical_mp_bound (combBackbone r) macroPattern (comb_unique r)
 
 end ScotlandNoise

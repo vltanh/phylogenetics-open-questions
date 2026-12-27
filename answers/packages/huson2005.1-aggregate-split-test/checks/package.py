@@ -1,44 +1,60 @@
-"""Build the standalone pinned source archive and check its manifest."""
+"""Build or verify the reproducible archive of manuscript, checks and Lean sources."""
+
+from argparse import ArgumentParser
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE = ROOT / "palomar-source.zip"
-PREFIX = "AggregateSplits-source"
+SKIP = {".git", ".lake", "__pycache__"}
+AUX = {".pyc", ".aux", ".fls", ".log", ".out", ".olean", ".ilean", ".trace", ".synctex.gz"}
 
 
-def write_file(archive, name, data):
-    entry = ZipInfo(f"{PREFIX}/{name}", date_time=(2000, 1, 1, 0, 0, 0))
-    entry.compress_type = ZIP_DEFLATED
-    entry.external_attr = 0o100644 << 16
-    archive.writestr(entry, data)
+def sources():
+    for name in (".gitignore", "LICENSE", "LEAN.md", "README.md"):
+        yield ROOT / name
+    for directory in ("docs", "checks", "lean"):
+        for path in (ROOT / directory).rglob("*"):
+            if SKIP.intersection(path.relative_to(ROOT).parts) or not path.is_file():
+                continue
+            if path.suffix not in AUX and not path.name.endswith(".synctex.gz"):
+                yield path
 
 
-def main():
-    files = [ROOT / "LICENSE", ROOT / "README.md"]
-    for directory in ("checks", "docs", "lean"):
-        files.extend(path for path in (ROOT / directory).rglob("*")
-                     if path.is_file() and not any(
-                         parent.startswith(".") or parent == "__pycache__"
-                         for parent in path.relative_to(ROOT).parts))
-    files = {path.relative_to(ROOT).as_posix(): path.read_bytes()
-             for path in sorted(files)}
-    manifest = "".join(f"{sha256(data).hexdigest()}  {name}\n"
-                       for name, data in files.items()).encode()
-    with ZipFile(ARCHIVE, "w") as archive:
-        for name, data in files.items():
-            write_file(archive, name, data)
-        write_file(archive, "SHA256SUMS", manifest)
-    with ZipFile(ARCHIVE) as archive:
-        assert archive.testzip() is None
-        assert archive.read(f"{PREFIX}/SHA256SUMS") == manifest
-        for name, data in files.items():
-            assert archive.read(f"{PREFIX}/{name}") == data
-    print(f"Verified {len(files)} archived files, manifest, and integrity")
-    print(f"Archive SHA-256 {sha256(ARCHIVE.read_bytes()).hexdigest()}")
+def bundle():
+    paths = sorted(sources())
+    for key in ("docs/paper.pdf", "docs/paper.tex", "docs/FORMALIZATION.md", "docs/theorem-map.tsv",
+                "checks/verify.py", "checks/catalogue.py", "checks/palomar-v0.4.schema.json",
+                "lean/palomar/AggregateSplits/comparator.json",
+                "lean/palomar/AggregateSplits/formalization.yaml"):
+        if ROOT / key not in paths or not (ROOT / key).stat().st_size:
+            raise SystemExit(f"Missing deliverable {key}")
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        for path in paths:
+            record = ZipInfo(path.relative_to(ROOT).as_posix(), (2026, 12, 3, 0, 0, 0))
+            record.compress_type = ZIP_DEFLATED
+            record.create_system = 3
+            record.external_attr = 0o100644 << 16
+            archive.writestr(record, path.read_bytes())
+    return buffer.getvalue()
 
 
 if __name__ == "__main__":
-    main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--destination", type=Path, default=ROOT)
+    args = parser.parse_args()
+    target = args.destination / "palomar-source.zip"
+    checksum = args.destination / "palomar-source.zip.sha256"
+    payload = bundle()
+    digest = f"{sha256(payload).hexdigest()}  {target.name}\n"
+    if args.write:
+        args.destination.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(payload)
+        checksum.write_text(digest)
+    if payload != target.read_bytes() or digest != checksum.read_text():
+        raise SystemExit("Archive or checksum differs from the standalone sources.")
+    print("Archive and sources agree.")

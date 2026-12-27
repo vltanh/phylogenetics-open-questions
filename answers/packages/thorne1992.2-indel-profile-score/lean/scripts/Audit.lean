@@ -21,3 +21,15 @@ import IndelProfile.Main
 #print axioms IndelProfile.empiricalContrast_neg
 #print axioms IndelProfile.conditional_witness_survival
 #print axioms IndelProfile.conditional_witness_gap
+#print axioms IndelProfile.singleton_lower
+#print axioms IndelProfile.shift_comparison
+#print axioms IndelProfile.shift_first
+#print axioms IndelProfile.finite_profile_loss
+#print axioms IndelProfile.exponential_profile_loss
+#print axioms IndelProfile.counts_shifted
+#print axioms IndelProfile.counts_pooled
+#print axioms IndelProfile.no_change_identity
+#print axioms IndelProfile.fragment_profile_gap
+#print axioms IndelProfile.site_expansion
+#print axioms IndelProfile.site_lower
+#print axioms IndelProfile.site_profile_gap

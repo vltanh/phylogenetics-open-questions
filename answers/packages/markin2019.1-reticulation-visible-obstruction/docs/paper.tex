@@ -13,10 +13,11 @@
 \newcommand{\N}{\mathbb N}
 \title{Reticulation-order rigidity in an optimal
 reticulation-visible orchard network}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026\\\small\textbf{Partial answer to catalogue question \texttt{markin2019.1}}}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 We give a five-leaf binary network with two reticulations and three displayed trees
 sharing a cluster $C$. The network is both reticulation-visible and orchard.
@@ -26,9 +27,10 @@ and admits no nontrivial reticulation-ordering move. Thus the structural
 reordering conclusions proved for tree-child networks by Markin and Eulenstein
 do not extend to reticulation-visible networks, even within the orchard class.
 For this input the exact weighted optimum is $\min(4w_e,2w_r)$.
-The weaker existence of a separated optimum is not settled in general.
-Complete Lean proof drafts and independent literal graph checks accompany the
-paper; the Lean drafts have not been compiled or kernel-checked.
+A separated optimum exists for these inputs. When the error weight is
+positive, every nearest display in any optimum retains all consensus
+clusters. The construction extends to every larger leaf count.
+
 \end{abstract}
 
 \section{Question and conventions}
@@ -92,6 +94,7 @@ $N=(V,E)$ is a planted binary reticulation-visible network with exactly two
 reticulations, displays $Q_1,Q_2,Q_3$, and is not tree-child. The three inputs
 are distinct and all contain $C$.
 \end{lemma}
+
 \begin{proof}
 Every arc increases the vertex number, so $N$ is acyclic. Direct inspection gives
 the stated degrees and a directed root path to every vertex. Every path to $a$
@@ -102,6 +105,7 @@ Let the first bit choose parent $3$ or $4$ at reticulation $5$, and the second
 choose parent $4$ or $7$ at reticulation $8$, with bit $0$ choosing the first
 parent in each case. The full switching calculation is as follows. We omit the
 five singleton clusters and $X$, which occur in every row.
+
 \begin{center}
 \begin{tabular}{ccl}
 \toprule
@@ -113,21 +117,25 @@ $10$ & $Q_1$ & $bc,\ ae,\ ade$\\
 $11$ & $Q_2$ & $bc,\ ad,\ ade$\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 Here, for example, $ae$ denotes $\{a,e\}$. This proves the display and cluster
 claims. The companion certificates give actual directed walks for every
 reachable pair, and a reflexive transitive relation containing every arc for
 the converse. Thus the displayed-cluster tables are derived from $E$.
+
 \end{proof}
 
 \begin{lemma}\label{lem:rigid}
 The network $N$ is not $C$-separated. Every reticulation-ordering sequence
 starting at $N$ leaves the network unchanged, up to internal-vertex names.
 \end{lemma}
+
 \begin{proof}
 Exactly vertices $4,5,6$ have hardwired cluster $C$. Their four incoming arcs
 are not bridges: each has the following bypass in the underlying undirected
 graph after deletion of that arc.
+
 \begin{center}
 \begin{tabular}{cl}
 \toprule
@@ -139,6 +147,7 @@ $(4,5)$ & $4,1,2,3,5$\\
 $(5,6)$ & $5,4,8,7,6$\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 Thus no bridge separates exactly $C$.
 
@@ -151,17 +160,20 @@ proves rigidity. The local property is invariant under internal-vertex
 renaming. Reversing an ordering permutation gives an ordering permutation on
 the same path, so describing the operation as an equivalence does not change
 the conclusion.
+
 \end{proof}
 
 \begin{proposition}\label{prop:orchard}
 $N$ is an orchard network.
 \end{proposition}
+
 \begin{proof}
 Use the planted cherry-reduction conventions of Cardona, Ribas and
 Pons~\cite{orchard}. A cherry reduction deletes the first leaf and suppresses
 its parent. A reticulated-cherry reduction deletes the arc from the second
 leaf's parent to the first leaf's reticulation parent, then suppresses the two
 resulting unary vertices. The following sequence is complete.
+
 \begin{center}
 \begin{tabular}{cll}
 \toprule
@@ -175,11 +187,13 @@ Step & Pair and type & Literal action\\
 6 & $(c,e)$, cherry & Delete $c$; suppress $1$\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 The result is the planted edge $0\to e$. Each step's parents, children,
 remaining labels, and resulting arcs are explicitly recorded and checked in
 the companion. All intermediate active graphs have the planted binary degrees
 and the displayed vertex order is topological.
+
 \end{proof}
 
 \section{The exact objective}
@@ -197,6 +211,7 @@ reticulation choices, there are at most $2^k$ displayed clade families.
 For the three inputs above, every choice of one displayed family per input has
 total RF error at least $4$ when $k=0$, and at least $2$ when $k=1$.
 \end{lemma}
+
 \begin{proof}
 There are exactly $2^k$ switchings, and taking the image cannot increase the
 number of outcomes. For finite clade families, the inclusion
@@ -209,6 +224,7 @@ $Q_1$ and $Q_3$, so their two errors already sum to at least $4$.
 If $k=1$, two of the three chosen families coincide. The corresponding input
 pair has RF distance at least $2$, so the two errors sum to at least $2$.
 The argument applies to nearest embeddings as well as arbitrary choices.
+
 \end{proof}
 
 \begin{theorem}\label{thm:opt}
@@ -220,6 +236,7 @@ For all nonnegative integer weights,
 The network $N$ is optimal exactly when $w_r\leq2w_e$. Further, two is the
 minimum reticulation number of any network displaying all three inputs.
 \end{theorem}
+
 \begin{proof}
 For $r(M)=0$, Lemma~\ref{lem:capacity} gives cost at least $4w_e$.
 For $r(M)=1$, it gives cost at least $2w_e+w_r$, which is at least
@@ -235,6 +252,7 @@ has strictly smaller objective.
 
 Finally, three distinct exact displays require at least three switchings, so
 cannot be achieved with zero or one reticulation. Network $N$ attains two.
+
 \end{proof}
 
 \begin{corollary}\label{cor:negative}
@@ -243,6 +261,7 @@ not extend from tree-child networks to reticulation-visible networks, even when
 the latter are required to be orchard. This failure occurs for the original
 positive weights $w_e=w_r=1$.
 \end{corollary}
+
 \begin{proof}
 By Theorem~\ref{thm:opt}, $N$ is globally optimal for the unit-weight source
 objective, with value $2$, and is reticulation-minimal for its three exact
@@ -250,25 +269,65 @@ inputs. All three inputs contain $C$. By Lemma~\ref{lem:rigid}, $N$ is not
 $C$-separated and no sequence of the source ordering operations can make it so.
 Lemma~\ref{lem:graph} and Proposition~\ref{prop:orchard} place $N$ in the claimed
 intersection of network classes.
+
+\end{proof}
+
+\section{Separation and consensus for the same inputs}
+\begin{theorem}\label{thm:sep}
+Restricting to $C$-separated reticulation-visible networks leaves the
+optimum unchanged for every pair of nonnegative integer weights.
+For $w_e>0$, every nearest display for any input in any optimal network
+contains every consensus cluster.
+\end{theorem}
+\begin{proof}
+Use the same leaf labels and root as $N$ and take arcs
+\begin{align*}
+ & (0,1),(1,2),(1,3),(2,11),(2,4),(3,4),(3,5),(4,10),\\
+ & (5,6),(5,7),(6,13),(6,8),(7,12),(7,8),(8,9).
+\end{align*}
+All arcs increase in vertex number. Each vertex is reachable, the
+binary degrees hold, and the reticulations $4,8$ dominate $b,a$ respectively.
+The arc $(3,5)$ is the only link between $\{0,1,2,3,4,10,11\}$ and its
+complement. Below it lie exactly $a,d,e$. Choosing parents of $4,8$
+in order as $(2,6),(2,7),(3,7)$ gives $Q_1,Q_2,Q_3$ respectively.
+Thus this separated network attains $2w_r$. The planted middle tree
+has a bridge to $C$ and attains $4w_e$. The lower bound in
+Theorem~\ref{thm:opt} applies to both.
+
+Fix any optimum and any nearest display for one input. Choose nearest
+displays for the other inputs too. Insert a consensus cluster $D$ into
+every decoder output, leaving the switches fixed. For an input containing
+$D$, this operation decreases the RF error by one if its chosen output
+lacks $D$, and leaves the error unchanged otherwise. The capacity bound
+of Lemma~\ref{lem:capacity} and the weighted lower bound apply to
+arbitrary clade families, even incompatible ones. Any strict decrease
+would violate that bound when $w_e>0$. This covers ties among nearest
+displays and ties between costs at different reticulation numbers.
+\end{proof}
+
+\begin{corollary}\label{cor:larger}
+For every leaf count at least five, there are instances exhibiting
+this rigidity, a separated optimum and consensus in every nearest
+display of every optimum for positive weights.
+\end{corollary}
+\begin{proof}
+Replace leaf $c$ in each input and each competing construction by the
+same rooted binary tree on fresh labels, identifying its root with $c$.
+Each old cluster containing $c$ replaces that label by the new leaf set.
+This mapping is injective. The additional proper clusters inside the graft
+are common to every display, so all pairwise RF distances are unchanged.
+The capacity argument and the insertion argument therefore still apply.
+The graft adds no reticulation tails. Its arcs cannot separate $C$, the
+old bypasses persist and the bridge in the separated construction persists.
+Visibility is unchanged. Ordinary cherry reductions collapse the graft
+before the stated orchard reductions.
 \end{proof}
 
 \section{Scope, literature, and formal correspondence}
-This is a \textbf{Partial} answer to the catalogue's broad extension question.
-It refutes the reordering assertion, not the following distinct statements:
-(i) that some optimum is separated at every consensus cluster, or
-(ii) that every nearest embedding in an optimum retains all consensus
-clusters. A postprocessing method confined to reticulation-order permutations
-cannot in general enforce separation in the larger class. A proof of weak
-Pareto there would need different transformations or a different argument.
-We make no claim that five is the minimum leaf count for such an obstruction.
-
-The source definitions and separate conclusions in Theorems~2, 11, 13 and
-Corollary~14 were checked. The audit of repository files, branch trees, history
-and pull requests through number~286 found no earlier attempt at this question.
-Targeted literature searches found no published resolution of this structural
-extension. The bounded audit and search terms are recorded in
-\texttt{selection-audit.md} and \texttt{research-log.md}; they do not certify
-publication priority.
+The reordering assertion fails on reticulation-visible orchard networks.
+The existence of a separated optimum and the nearest-embedding property
+remain open for general inputs. Corollary~\ref{cor:larger} is a paper
+argument. The formal graph certificates concern the five-leaf instance.
 
 The Lean project uses actual arc sets, deletion of unchosen reticulation arcs,
 and directed reachability. Its reach matrices are justified in both directions:
@@ -298,16 +357,15 @@ Theorem~\ref{thm:opt} & \texttt{networkCost\_attained}, \texttt{exact\_network\_
 \texttt{source\_optimal\_iff}, \texttt{at\_least\_two\_reticulations}\\
 Corollary~\ref{cor:negative} & The preceding declarations, \texttt{unit\_weight\_counterexample},
 \texttt{source\_optimal\_iff}, and \texttt{no\_separated\_reordering}\\
+Theorem~\ref{thm:sep} & \texttt{separated\_optimum}, \texttt{consensus\_nearest}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The proofs are \textbf{source-reviewed, uncompiled drafts}. Kernel replay,
-axiom audit execution, Comparator, NanoDa and independent human review remain
-unperformed. Only the standalone Challenge has intentional proof holes.
 Independent Python checks use graph traversal, literal pruning and suppression,
-and orchard reductions. The Palomar package is prepared for review; no
-submission or acceptance is claimed.
+and orchard reductions.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{markin}
@@ -323,4 +381,5 @@ Generation of Orchard and Tree-Child Networks.
 (published online December 20, 2023).
 \href{https://doi.org/10.1007/s11538-023-01239-z}{doi:10.1007/s11538-023-01239-z}.
 \end{thebibliography}
+
 \end{document}

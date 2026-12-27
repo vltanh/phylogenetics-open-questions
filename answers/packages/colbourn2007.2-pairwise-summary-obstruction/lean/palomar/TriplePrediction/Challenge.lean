@@ -51,6 +51,14 @@ def pairEnd (n t : ℕ) : Point := ⟨n*t, n*t, 0⟩
 def within (n t : ℕ) (p : Point) : Prop :=
   p.x ≤ n*t ∧ p.y ≤ n*t ∧ p.z ≤ n*t
 
+instance (m : Mask) : Decidable (nonempty m) := by
+  unfold nonempty
+  infer_instance
+
+instance (n t : ℕ) (p : Point) : Decidable (within n t p) := by
+  unfold within
+  infer_instance
+
 def Cell.point {n : ℕ} (c : Cell n) : Point := ⟨c.x, c.y, c.z⟩
 
 def permute : Order → Point → Point
@@ -172,7 +180,7 @@ def histories : (xs ys : List Bool) → List (PairHistory xs ys)
       (histories (a::xs) ys).map (.insert b) ++
       (histories xs ys).map (.pair a b)
 termination_by xs ys => xs.length+ys.length
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals (simp_wf <;> omega)
 
 def summaries (xs ys : List Bool) : List Summary :=
   (histories xs ys).map historySummary

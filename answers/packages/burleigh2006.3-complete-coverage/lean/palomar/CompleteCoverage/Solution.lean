@@ -2,6 +2,8 @@ import Mathlib
 
 namespace CompleteCoverageChallenge
 
+universe u v
+
 section Part0
 /-!
 Finite, literal rooted binary trees, tree restriction, and the two-comb family.
@@ -9,15 +11,16 @@ The empty value is an internal convenience for pruning; valid nonempty values
 have exactly two nonempty children at every internal vertex.
 -/
 
+
 noncomputable section
 
-inductive Tree (α : Type*) where
+inductive Tree (α : Type u) where
   | empty : Tree α
   | leaf : α → Tree α
   | fork : Tree α → Tree α → Tree α
   deriving DecidableEq
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type u} [DecidableEq α]
 
 def join : Tree α → Tree α → Tree α
   | .empty, t => t
@@ -75,7 +78,7 @@ variable [Fintype α]
 
 def sign (b : α → Bool) : ℝ := ∏ x, factor (b x)
 
-def denominator (α : Type*) [Fintype α] : ℝ := 2 ^ Fintype.card α
+def denominator (α : Type u) [Fintype α] : ℝ := 2 ^ Fintype.card α
 
 /-- s is either 1 or -1; the two choices are uniform parity laws. -/
 def maskMass (s : ℝ) (b : α → Bool) : ℝ :=
@@ -114,7 +117,7 @@ end
 end Part0
 
 section Part1
-variable {α : Type*} [DecidableEq α]
+variable {α : Type u} [DecidableEq α]
 
 @[simp] theorem leaves_join (s t : Tree α) :
     leaves (join s t) = leaves s ∪ leaves t := by
@@ -175,18 +178,25 @@ theorem valid_bicomb (c d : List α) (h : (c ++ d).Nodup) (b : α → Bool) :
   ext x
   simp only [bicomb, leaves_join, leaves_comb, Finset.mem_union,
     List.mem_toFinset, List.mem_filter, List.mem_append]
-  cases b x <;> simp_all
+  cases b x <;> simp_all [or_comm]
+
+@[simp] private theorem join_empty_right (t : Tree α) : join t .empty = t := by
+  cases t <;> rfl
 
 @[simp] theorem restrict_join (keep : α → Bool) (s t : Tree α) :
     restrict keep (join s t) = join (restrict keep s) (restrict keep t) := by
-  cases s <;> cases t <;> simp [join, restrict]
+  cases t with
+  | empty => simp only [join_empty_right, restrict]
+  | leaf a => cases s <;> rfl
+  | fork l r => cases s <;> rfl
 
 @[simp] theorem restrict_comb (keep : α → Bool) (xs : List α) :
     restrict keep (comb xs) = comb (xs.filter keep) := by
   induction xs with
   | nil => rfl
   | cons a xs ih =>
-      cases h : keep a <;> simp [comb, restrict, h, ih, join]
+      simp only [comb, restrict_join, restrict]
+      cases h : keep a <;> simp [comb, h, ih, join]
 
 @[simp] theorem restrict_all (t : Tree α) (h : Valid t) :
     restrict (fun _ => true) t = t := by
@@ -257,7 +267,7 @@ theorem no_clade_comb_tail {C : Finset α} (hC : 2 ≤ C.card) (p q : List α)
   | nil =>
       intro h
       have hc : C ⊆ q.toFinset := by simpa using clade_subset h
-      have he : C = ∅ := Finset.eq_empty_iff_forall_not_mem.mpr (by
+      have he : C = ∅ := Finset.eq_empty_iff_forall_notMem.mpr (by
         intro x hx
         exact Finset.disjoint_left.mp hd hx (hc hx))
       simp [he] at hC
@@ -317,7 +327,7 @@ theorem bicomb_clade_rule (c d : List α) (b : α → Bool)
       (∀ x ∈ c, b x = false) := by
   have hcn : c.toFinset.Nonempty := Finset.card_pos.mp (by omega)
   have hdis : Disjoint c.toFinset d.toFinset := by
-    simpa only [Finset.disjoint_left, List.mem_toFinset] using hcd
+    simpa only [Finset.disjoint_left, List.mem_toFinset, List.disjoint_left] using hcd
   have hdne : d.toFinset.Nonempty := by
     obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil d hd
     exact ⟨x, by simpa using hx⟩
@@ -358,7 +368,7 @@ end Part1
 
 section Part2
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 def flipEquiv (x : α) : (α → Bool) ≃ (α → Bool) where
   toFun := flip x
@@ -377,7 +387,7 @@ theorem sign_cases (b : α → Bool) : sign b = 1 ∨ sign b = -1 := by
     | empty => simp
     | @insert x s hx ih =>
         rw [Finset.prod_insert hx]
-        rcases ih with ih | ih <;> cases hb : b x <;> simp [factor, hb, ih]
+        rcases ih with ih | ih <;> rw [ih] <;> cases hb : b x <;> norm_num [factor, hb]
   exact aux Finset.univ
 
 @[simp] theorem sign_sq (b : α → Bool) : sign b * sign b = 1 := by
@@ -495,7 +505,7 @@ theorem clade_indicator_decomposition (c d : List α) (b : α → Bool)
     (hcover : ∀ x, x ∈ c ∨ x ∈ d) :
     indicator (Clade c.toFinset (bicomb c d b)) =
       indicator (b = targetMask c.toFinset) + indicator (∀ x ∈ c, b x = false) := by
-  rw [bicomb_clade_rule c d b hc hd hcd, target_mask_rule c d b hcd hcover]
+  simp only [indicator, bicomb_clade_rule c d b hc hd hcd, target_mask_rule c d b hcd hcover]
   have hcn : c.toFinset.Nonempty := Finset.card_pos.mp (by omega)
   obtain ⟨x, hx⟩ := hcn
   by_cases h : b = targetMask c.toFinset
@@ -526,7 +536,8 @@ theorem signed_clade_sum (c d : List α)
       rw [flip_other x y b hyx]
     simp [indicator, he]
   simp_rw [clade_indicator_decomposition c d _ hc hd hcd hcover, mul_add]
-  rw [Finset.sum_add_distrib, signed_cancel x _ hinv, add_zero]
+  have hz := signed_cancel x (fun b => indicator (∀ y ∈ c, b y = false)) hinv
+  rw [Finset.sum_add_distrib, hz, add_zero]
   simp [indicator]
 
 /-- Every prescribed nontrivial clade has an explicit nonzero ambiguity. -/
@@ -557,11 +568,11 @@ end Part2
 
 section Part3
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 /-- Every finite distribution on actual full-taxon valid rooted trees. Repeated
 atoms and zero weights are permitted; thus this includes every ordinary law. -/
-structure Law (α : Type*) [DecidableEq α] [Fintype α] where
+structure Law (α : Type u) [DecidableEq α] [Fintype α] where
   size : ℕ
   tree : Fin size → Tree α
   weight : Fin size → ℝ
@@ -582,7 +593,7 @@ def Identifiable (C : Finset α) (w : (α → Bool) → ℝ) : Prop :=
     P.expect (fun t => indicator (Clade C t)) =
       Q.expect (fun t => indicator (Clade C t))
 
-noncomputable def Law.ofFunction {ι : Type*} [Fintype ι]
+noncomputable def Law.ofFunction {ι : Type v} [Fintype ι]
     (t : ι → Tree α) (p : ι → ℝ)
     (hn : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
     (hv : ∀ i, Valid (t i)) (hf : ∀ i, leaves (t i) = Finset.univ) : Law α where
@@ -594,7 +605,7 @@ noncomputable def Law.ofFunction {ι : Type*} [Fintype ι]
   valid := fun j => hv _
   full := fun j => hf _
 
-theorem Law.ofFunction_expect {ι : Type*} [Fintype ι]
+theorem Law.ofFunction_expect {ι : Type v} [Fintype ι]
     (t : ι → Tree α) (p : ι → ℝ)
     (hn : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
     (hv : ∀ i, Valid (t i)) (hf : ∀ i, leaves (t i) = Finset.univ)
@@ -627,7 +638,7 @@ theorem Law.observe_full (P : Law α) (w : (α → Bool) → ℝ) (g : Tree α �
       simp only [if_pos rfl]
       apply P.expect_congr
       intro t hv _
-      rw [restrict_all t hv]
+      simp [restrict_all t hv]
     · simp [hk, Law.expect_zero]
   simp_rw [he, mul_ite, mul_zero]
   simp
@@ -707,7 +718,7 @@ end Part3
 
 section Part4
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 @[simp] theorem bernoulli_const (p : ℝ) (m : ℕ) (a : ℝ) :
     bernoulliExpectation p m (fun _ => a) = a := by
@@ -756,7 +767,7 @@ theorem bernoulli_second (p : ℝ) (m : ℕ) :
   | zero => simp [bernoulliExpectation]
   | succ m ih =>
       have he : (fun k : ℕ => ((k+1 : ℕ) : ℝ)^2) =
-          (fun k => (k : ℝ)^2 + 2*(k : ℝ) + 1) := by
+          (fun k : ℕ => (k : ℝ)^2 + 2*(k : ℝ) + 1) := by
         funext k; push_cast; ring
       rw [bernoulliExpectation, ih, he, bernoulli_add, bernoulli_add,
         bernoulli_smul, ih, bernoulli_mean, bernoulli_const]
@@ -766,7 +777,7 @@ theorem bernoulli_second (p : ℝ) (m : ℕ) :
 theorem bernoulli_variance (p : ℝ) (m : ℕ) :
     bernoulliExpectation p m (fun k => ((k : ℝ)-m*p)^2) = m*p*(1-p) := by
   have he : (fun k : ℕ => ((k : ℝ)-m*p)^2) =
-      (fun k => (k : ℝ)^2 + (-2*m*p)*(k : ℝ) + (m*p)^2) := by
+      (fun k : ℕ => (k : ℝ)^2 + (-2*m*p)*(k : ℝ) + (m*p)^2) := by
     funext k; ring
   rw [he, bernoulli_add, bernoulli_add, bernoulli_smul, bernoulli_second,
     bernoulli_mean, bernoulli_const]
@@ -794,7 +805,7 @@ theorem majority_low_bound (m : ℕ) (hm : 0 < m) (p ε : ℝ)
       exact div_nonneg (sq_nonneg _) (le_of_lt hd)
   have hb := bernoulli_mono p hp m _ _ point
   have he : (fun k : ℕ => ((k : ℝ)-m*p)^2 / ((m : ℝ)*ε)^2) =
-      (fun k => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
+      (fun k : ℕ => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
     funext k; ring
   rw [he, bernoulli_smul, bernoulli_variance] at hb
   have hv : m*p*(1-p) ≤ m/4 := by
@@ -838,7 +849,7 @@ theorem majority_high_bound (m : ℕ) (hm : 0 < m) (p ε : ℝ)
     change 1+(-1)*majoritySupport m p = _
     ring
   have he : (fun k : ℕ => ((k : ℝ)-m*p)^2 / ((m : ℝ)*ε)^2) =
-      (fun k => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
+      (fun k : ℕ => (1/((m : ℝ)*ε)^2)*((k : ℝ)-m*p)^2) := by
     funext k; ring
   rw [hf, he, bernoulli_smul, bernoulli_variance] at hb
   have hv : m*p*(1-p) ≤ m/4 := by
@@ -902,7 +913,7 @@ end Part4
 
 section Part5
 open scoped BigOperators
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type u} [DecidableEq α] [Fintype α]
 
 noncomputable def Law.point (t : Tree α) (hv : Valid t)
     (hf : leaves t = Finset.univ) : Law α :=
@@ -1000,7 +1011,6 @@ theorem centered_witness (c d : List α)
   have hh : (0 : ℝ) ≤ 1/2 ∧ (1 : ℝ)/2 ≤ 1 := by norm_num
   refine ⟨A.mix R (1/2) hh, B.mix R (1/2) hh, ?_, ?_, ?_⟩
   · intro f
-    rw [Law.mix_observe, Law.mix_observe]
     have he : A.observe w f = B.observe w f := by
       rw [parityLaw_observe, parityLaw_observe]
       apply proper_joint_experiments_equal c d w _ s f
@@ -1011,7 +1021,7 @@ theorem centered_witness (c d : List α)
         have hy : keep y ≠ false := by intro h; exact he ⟨y,h⟩
         cases hy' : keep y <;> simp_all
       exact hk (heq ▸ hw)
-    rw [he]
+    simp only [Law.mix_observe, he]
   · change (A.mix R (1/2) hh).expect F = _
     rw [Law.mix_expect, hR]
     change (1/2)*ph+(1-1/2)*a = _

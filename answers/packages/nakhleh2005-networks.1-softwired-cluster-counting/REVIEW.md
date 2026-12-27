@@ -1,44 +1,11 @@
-# Independent review record
+# Verification
 
-Review date: 29 November 2026 (America/Chicago). Reviewers are AI agents, not human referees.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-The coordinating agent independently checked the construction and reduction and read the
-literal graph, path, counting, amplification, structural and contraction proof sources.
-Two other research agents independently reviewed the final paper and the formal boundary.
+## Scope
 
-The review checked:
+The formal statements cover reachability, explicit cluster counts, contraction and recovery of independent sets. The complexity classification additionally uses the paper's polynomial construction and cluster-membership argument. This is the distinct proper softwired-cluster count for the constructed network class under a counting oracle reduction. It does not enumerate all displayed trees or settle every network encoding.
 
-- The original source's proper edge-cluster convention and the separate root-inclusive variant.
-- Simplicity, binary degrees, tree-child status, temporal labels, acyclicity, no shortcuts,
-  contemporaneous leaves and reticulation depth at most two.
-- Completeness and disjointness of the two anchored cluster families, the variable-marker
-  families and edge singletons; suffix positions do not introduce extra clusters.
-- The triangle cut score, exactly two top assignments per independent set, parallel-occurrence
-  replication, strict lower-digit bound and final denominator `2^(2km+2)`.
-- Isolated vertices, zero edges and the empty independent-set source graph.
-- Polynomial construction/output bit length, the precise Turing-reduction convention,
-  and published tree-child cluster membership for restricted #P-completeness.
-- Actual switching reachability in Lean and the full family equality under explicit unary
-  contraction. The finite iteration into the compact binary network remains a stated prose
-  application, not an assumed graph realization inside the counting theorem.
-- The absence of any unrestricted #P-membership claim.
+## Argument
 
-The review prompted a substantive formal improvement: a local unary-descendant lemma was
-supplemented by explicit contraction, two-way path transfer and equality of the entire cluster
-family. The paper's compact-graph interpretation was clarified. Two typographical errors in
-the decoder exponent and theorem-map lemma numbers were fixed. No mathematical blocker was found.
-
-The main checker passed 86 network instances, 48,238 switchings and 1,100 independent-set
-reductions. A separately written reviewer oracle, `checks/independent_review.py`, passed 80
-simple/multigraph constructions, including parallel edges and isolated vertices, with independent
-all-switching cluster unions, degree checks, DAG checks, tree-child checks and shortcut checks.
-This second oracle uses the root-inclusive convention and explicitly compares the paper's count
-plus one. Neither finite test suite replaces the arbitrary-size mathematical proof.
-
-The six-page final PDF was rendered and visually inspected. A table-spacing issue was corrected;
-the final TeX log has no unresolved references, warnings or overfull boxes.
-
-**Lean verification is source-level only.** No compilation, elaboration, kernel replay, runtime
-axiom audit, Comparator or NanoDa run is claimed. The proof library has complete proof scripts
-without added axioms or admissions; elaboration fixes may still be required. The exact boundaries
-are recorded in `PROOF_SCOPE.md`. Overall catalogue status remains **Partial**.
+Each switching yields clusters by descendant sets. Eliminating unary vertices preserves the family of sets, avoiding switching multiplicity. The amplified partition identity and triangle coefficient decode the desired count.

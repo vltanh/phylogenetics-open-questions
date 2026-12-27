@@ -33,9 +33,10 @@ def failureGraph {V : Type*} (minimum t : ℤ) (R : V → V → ℤ)
     (hR : ∀ a b, R a b = R b a) : SimpleGraph V where
   Adj a b := a ≠ b ∧ R a b < t - minimum
   symm := by
+    constructor
     intro a b h
     exact ⟨Ne.symm h.1, by simpa only [hR b a] using h.2⟩
-  loopless := by intro a h; exact h.1 rfl
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 def blockScore {I V S : Type*} [Fintype I] (s : S → S → ℤ)
     (offset : V → V → ℤ) (x : I → V → S) (a b : V) : ℤ :=

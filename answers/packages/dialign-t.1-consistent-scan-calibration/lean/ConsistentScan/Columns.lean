@@ -43,17 +43,18 @@ theorem graphScore_columns (col : V → C) (left right : E → V)
   classical
   unfold localColumnScore graphScore
   simp only [splitLabels_apply]
-  rw [← Fintype.sum_sigma]
-  exact (Equiv.sigmaFiberEquiv (fun e => col (left e))).sum_comp
-    (fun e => σ (x (left e)) (x (right e)))
+  let equiv := Equiv.sigmaFiberEquiv (fun e => col (left e))
+  let f := fun e => σ (x (left e)) (x (right e))
+  exact (Fintype.sum_sigma (f ∘ equiv)).symm.trans (equiv.sum_comp f)
 
 theorem column_mass_partition (col : V → C) (p : V → A → ℚ) (x : V → A) :
     (∏ c, ∏ v : ColumnSite col c, p v.val (splitLabels col x c v)) =
       ∏ v, p v (x v) := by
   classical
   simp only [splitLabels_apply]
-  rw [← Fintype.prod_sigma]
-  exact (Equiv.sigmaFiberEquiv col).prod_comp (fun v => p v (x v))
+  let equiv := Equiv.sigmaFiberEquiv col
+  let f := fun v => p v (x v)
+  exact (Fintype.prod_sigma (f ∘ equiv)).symm.trans (equiv.prod_comp f)
 
 /-- Literal comparison-graph PGF factorization. Each shared residue is sampled
 once; cycles, nonuniform backgrounds and asymmetric scores are all retained. -/
@@ -68,6 +69,9 @@ theorem graphPGF_columns (col : V → C) (left right : E → V)
   unfold scorePGF
   refine Fintype.sum_equiv (splitLabels col) _ _ ?_
   intro x
+  change Polynomial.monomial (graphScore left right σ x) (∏ v, p v (x v)) =
+    Polynomial.monomial (∑ c, localColumnScore col left right hc σ c (splitLabels col x c))
+      (∏ c, ∏ v : ColumnSite col c, p v.val (splitLabels col x c v))
   rw [graphScore_columns, column_mass_partition]
 
 end
