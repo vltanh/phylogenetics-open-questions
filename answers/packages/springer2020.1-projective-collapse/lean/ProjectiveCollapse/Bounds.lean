@@ -14,7 +14,7 @@ theorem exp_set_integral_bound (r : ℝ) (hr : 0 < r) (s : Set ℝ)
     (∫⁻ x in s, f x ∂ProbabilityTheory.expMeasure r)
       ≤ ∫⁻ x in s, B ∂ProbabilityTheory.expMeasure r := setLIntegral_mono' hs hf
     _ = B * ProbabilityTheory.expMeasure r s := setLIntegral_const s B
-    _ ≤ B * 1 := mul_le_mul_left' prob_le_one B
+    _ ≤ B * 1 := mul_le_mul_of_nonneg_left prob_le_one zero_le
     _ = B := mul_one B
 
 theorem avg_bound (r : ℝ) (hr : 0 < r) (f : Weight) (B : ℝ≥0∞)
@@ -45,8 +45,8 @@ theorem root_continuation_bound (r : ℝ) (h : Weight) (hh : ∀ l, h l ≤ 1) :
     Finset.sum_le_sum (fun j _ => root_choice_bound j r h hh)
   calc
     rootContinuation r h ≤ (1/3 : ℝ≥0∞) * (∑ _j : Fin 3, (1 : ℝ≥0∞)) :=
-      mul_le_mul_left' hs _
-    _ = 1 := by norm_num
+      mul_le_mul_of_nonneg_left hs zero_le
+    _ = 1 := by norm_num <;> exact ENNReal.inv_mul_cancel (by norm_num) (by simp)
 
 theorem root_score_bound (q : Fin 3) (h : Weight) (hh : ∀ l, h l ≤ 1) :
     rootScore q h ≤ 1 := by
@@ -59,11 +59,11 @@ theorem root_score_bound (q : Fin 3) (h : Weight) (hh : ∀ l, h l ≤ 1) :
     intro j hj
     split_ifs
     · exact root_choice_bound j 0 h hh
-    · exact zero_le _
+    · exact zero_le
   calc
     rootScore q h ≤ (1/18 : ℝ≥0∞) *
-        (∑ _p : Fin 6, ∑ _j : Fin 3, (1 : ℝ≥0∞)) := mul_le_mul_left' hs _
-    _ = 1 := by norm_num
+        (∑ _p : Fin 6, ∑ _j : Fin 3, (1 : ℝ≥0∞)) := mul_le_mul_of_nonneg_left hs zero_le
+    _ = 1 := by norm_num <;> exact ENNReal.inv_mul_cancel (by norm_num) (by simp)
 
 theorem after_first_bound (t r : ℝ) (ht : 0 ≤ t) (h : Weight) (hh : ∀ l, h l ≤ 1) :
     afterFirst t r h ≤ 2 := by
@@ -110,9 +110,9 @@ theorem threshold_bounded (τ l : ℝ) : thresholdWeight τ l ≤ 1 := by
   simp only [thresholdWeight]
   split_ifs <;> simp
 
-theorem poisson_bounded (λ l : ℝ) : poissonWeight λ l ≤ 1 := by
+theorem poisson_bounded (rate l : ℝ) : poissonWeight rate l ≤ 1 := by
   apply ENNReal.ofReal_le_one.mpr
-  have := Real.exp_pos (-λ*l)
+  have := Real.exp_pos (-rate*l)
   linarith
 
 /-- Strict correct signal for any tail-positive bounded retention, both rooted shapes. -/
@@ -129,10 +129,10 @@ theorem threshold_signal (s t τ : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     caterpillarScore s t q (thresholdWeight τ) < caterpillarScore s t 0 (thresholdWeight τ) := by
   exact strict_quartet_signal s t hs ht q hq _ (threshold_bounded τ) (threshold_tail_positive τ)
 
-theorem poisson_signal (s t λ : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hλ : 0 < λ)
+theorem poisson_signal (s t rate : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hrate : 0 < rate)
     (q : Fin 3) (hq : q ≠ 0) :
-    balancedScore s t q (poissonWeight λ) < balancedScore s t 0 (poissonWeight λ) ∧
-    caterpillarScore s t q (poissonWeight λ) < caterpillarScore s t 0 (poissonWeight λ) := by
-  exact strict_quartet_signal s t hs ht q hq _ (poisson_bounded λ) (poisson_tail_positive λ hλ)
+    balancedScore s t q (poissonWeight rate) < balancedScore s t 0 (poissonWeight rate) ∧
+    caterpillarScore s t q (poissonWeight rate) < caterpillarScore s t 0 (poissonWeight rate) := by
+  exact strict_quartet_signal s t hs ht q hq _ (poisson_bounded rate) (poisson_tail_positive rate hrate)
 
 end ProjectiveCollapse

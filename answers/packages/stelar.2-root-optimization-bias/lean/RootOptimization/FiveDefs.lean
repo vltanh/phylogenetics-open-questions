@@ -2,6 +2,8 @@ import RootOptimization.Defs
 
 set_option autoImplicit false
 
+noncomputable section
+
 namespace RootOptimization
 
 abbrev Forest := List (Tree (Fin 5))

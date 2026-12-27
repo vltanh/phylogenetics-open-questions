@@ -1,6 +1,6 @@
 import Mathlib
 
-/- Independent theorem-free canonical definitions. -/
+noncomputable section
 
 /-!
 Finite population moments of the binary affiliation random-graph model.
@@ -265,7 +265,7 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 theorem proportions_recovered (p : ι → ℝ) (q : κ → ℝ)
     (hp : ∀ i, 0 < p i) (hq : ∀ j, 0 < q j)
     (h : ∀ k, k ≤ 2 * (atomSet p).card → moment p p k = moment q q k) :
-    ∀ a, multiplicity p a = multiplicity q a := by
+    ∀ a, Atomic.multiplicity p a = Atomic.multiplicity q a := by
   sorry
 end
 

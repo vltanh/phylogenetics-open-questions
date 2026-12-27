@@ -1,36 +1,15 @@
-# Research and source record
+# Question and sources
 
-Status: **Partial**. Reviewed November 29, 2026 (user's local date).
+[Cummings, Curiel, Currie, Kagy, Ranasinghe and Rhodes](https://arxiv.org/abs/2608.03544) specify the independent-inheritance coalescent in Section 2.2 and give a symbolic concordance-factor recursion in Section 3. Their Section 4, p. 14, explains the exclusion of 2-cycles from the finite classification. Section 5, p. 22, asks what quintets identify about these cycles when restricting larger networks. The catalogue entry is [cummings2026.1](QUESTION.json).
 
-## Source question
+[Allman, Baños, Garrote-Lopez and Rhodes, Lemma 4](https://doi.org/10.1007/s11538-024-01339-4) treat suppression of 2-cycles for quartet concordance factors. [Work on logDet distances](https://pmc.ncbi.nlm.nih.gov/articles/PMC9192096/) studies coalescence of a pair through chains. [Kagy's research page](https://brysonkagy.github.io/research/) and the [SIAM AG25 abstracts](https://www.siam.org/media/13rgukxr/ag25_abstracts.pdf#page=31) describe related quintet identifiability work. The question here concerns equivalence of entire chains under substitution on a fixed stem.
 
-Cummings, Curiel, Currie, Kagy, Ranasinghe and Rhodes, *Identifiability of phylogenetic networks and quintet concordance factors*, arXiv:2608.03544v1, August 4, 2026. Section 4, p.14, excludes 2-cycles because chains make the topology family infinite. Section 5, p.22, explicitly leaves their analysis and the extension to more than five taxa for forthcoming work.
+## Quantifiers and limitations
 
-- Original paper: https://arxiv.org/abs/2608.03544
-- Original PDF read in full where relevant, including model pp.3–4, recursion Section3, scope p.14, discussion p.22.
-- Original implementation: https://github.com/jcu237/SymbolicCoalescentModel
+Fix a two-terminal chain without side attachments. Substitution compares the quintet distributions while leaving the rest of each network and its parameters unchanged. Equality in every context forces equality of the signature because the known caterpillar of Theorem 16 is an admissible context. The converse uses exchangeability conditional on the entering forest. The rooted subtrees already present at entry have to be retained. Label symmetry at a singleton entry does not apply indiscriminately to a mixture of different lower merger histories.
 
-## Prior results credited
+Theorems 24 to 26 identify the readings available on a known stem. The calibrated quartet and quintet events identify survival coordinates when enough outside taxa are present. Distinct continuation probabilities separate the slope and intercept. The network and all parameters outside the stem are fixed in this argument.
 
-- Allman, Baños, Garrote-Lopez and Rhodes, *Identifiability of Level-1 Species Networks from Gene Tree Quartets*, 2024, Lemma4: quartet-CF suppression of 2-cycles. https://doi.org/10.1007/s11538-024-01339-4
-- Allman and coauthors' logDet work already studies two-lineage coalescence through arbitrary chains of 2-cycles; that is not claimed here as new. https://pmc.ncbi.nlm.nih.gov/articles/PMC9192096/
-- Cummings et al.'s symbolic algorithm computes arbitrary n-tet CFs; a generic network-coalescent recursion is not claimed here as new.
-- Kagy's author research page and Currie's author CV advertise quintet/2-cycle identifiability research, including a 2025 talk. Simple 2-cycle detectability is explicitly excluded as a novelty claim. https://brysonkagy.github.io/research/ and https://web.njit.edu/~bc479/webcv.html
+The nonidentifiability construction uses an adjacent interval whose length may vary along with the hybrid parameters. It gives exact ambiguity for every larger cycle count at regular positive blocks, with no assertion of a uniform neighborhood as the desired count grows. The ordinary-edge construction is a separate existence theorem, using a real root in a rational bracket.
 
-## What this draft adds for the chosen question
-
-The exact three-lineage rooted-history semigroup, all-chain products, stochastic half-inheritance image and constructive inverse, positive cancellation and open count ambiguity for every finite cycle count, and a sharp positive quintet witness that distinguishes cycle order with four entering lineages. The open overlap concerns every surrounding network to which the at-most-three-entering-lineage hypothesis applies; a specific context need not identify the two coordinates.
-
-The coordinate formula and independence arguments are derived from the source's actual NMSC model. The seven-state matrix remembers the first merger; this avoids a loss of rooted-tree information that would invalidate a partition-only argument. The four-lineage boundary retains the balanced/caterpillar distinction and is independently checked on all fifteen unrooted quintet outcomes.
-
-## Exclusions and unsuccessful directions
-
-Repository PR inventory was screened before choosing the question, including all returned PRs through #251. No package for `cummings2026.1` or matching quintet/2-cycle analysis appeared. Existing quartet suppression, previous triangle parameterization, NANUQ error models and Yang/QS-Net work were excluded.
-
-A numerical exploration of the full one-cycle stochastic image for arbitrary inheritance showed that a guessed symmetric lower envelope is false; no such envelope is claimed. That route was stopped. The half-inheritance image instead has an exact elementary inverse and is proved without optimization.
-
-No full classification of arbitrary four- or five-lineage chains was obtained. The four-lineage counterexample proves that the commuting two-coordinate reduction cannot solve that remaining gate.
-
-## Novelty limits
-
-This was a bounded primary-source and repository search, not an exhaustive bibliographic priority certification. The authors explicitly announced forthcoming 2-cycle work, so specialist comparison with that work remains necessary. The draft is labeled Partial and prepared for review, not represented as a peer-reviewed or externally accepted resolution.
+The result is **Partial**. A fixed unknown surrounding network may conceal some signature coordinates. Identifying its global topology, describing the full stochastic image at arbitrary inheritance, and dealing with side attachments inside the chain are outside this classification. The observations are unrooted topological quintet probabilities. They impose no equality of branch-length distributions.

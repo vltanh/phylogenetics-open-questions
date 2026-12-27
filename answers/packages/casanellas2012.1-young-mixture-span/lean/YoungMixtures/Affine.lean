@@ -8,31 +8,40 @@ namespace YoungMixtures
 namespace Tree
 variable {B K : Type} [Fintype B] [CommSemiring K]
 
+set_option maxHeartbeats 1500000 in
 theorem conditional_total (T : Tree) (θ : T.Params B K)
     (hθ : T.StochasticParams θ) (b : B) :
     ∑ x : T.Leaves → B, T.conditional θ b x = 1 := by
   induction T generalizing b with
   | leaf =>
-      let e : (Unit → B) ≃ B :=
+      let e : (Tree.leaf.Leaves → B) ≃ B :=
         ⟨fun x => x (),fun b _ => b,
-          by intro x; funext u; cases u; rfl,by intro b; rfl⟩
+          by intro x; funext u; change Unit at u; cases u; rfl,by intro b; rfl⟩
+      let f (s : B) : K := if b = s then 1 else 0
       calc
-        _ = ∑ s : B, if b = s then (1 : K) else 0 := e.sum_comp _
-        _ = 1 := by simp
+        _ = ∑ x : Tree.leaf.Leaves → B, f (e x) := rfl
+        _ = ∑ s : B, f s := Equiv.sum_comp e f
+        _ = 1 := by simp [f]
   | node J fin children ih =>
       letI := fin
+      change ((j : J) → Matrix B B K × Params B K (children j)) at θ
+      let E : ((Tree.node J fin children).Leaves → B) ≃ ∀ j, (children j).Leaves → B :=
+        Equiv.piCurry (fun (j : J) (_ : (children j).Leaves) => B)
+      let F (j : J) (x : (children j).Leaves → B) : K :=
+        ∑ s, (θ j).1 b s * (children j).conditional (θ j).2 s x
       calc
-        _ = ∑ xs : ∀ j, (children j).Leaves → B,
-            ∏ j, ∑ s, (θ j).1 b s * (children j).conditional (θ j).2 s (xs j) :=
-          (Equiv.piCurry (fun (j : J) (_ : (children j).Leaves) => B)).sum_comp _
-        _ = ∏ j, ∑ x : (children j).Leaves → B,
-            ∑ s, (θ j).1 b s * (children j).conditional (θ j).2 s x :=
-          (Fintype.prod_sum _).symm
+        _ = ∑ x : (Tree.node J fin children).Leaves → B, ∏ j, F j (E x j) := rfl
+        _ = ∑ xs : ∀ j, (children j).Leaves → B, ∏ j, F j (xs j) :=
+          Equiv.sum_comp E (fun xs => ∏ j, F j (xs j))
+        _ = ∏ j, ∑ x : (children j).Leaves → B, F j x := (Fintype.prod_sum F).symm
         _ = 1 := by
           apply Finset.prod_eq_one
           intro j hj
+          unfold F
           rw [Finset.sum_comm]
-          simp_rw [← Finset.mul_sum, ih j (θ j).2 (hθ j).2, mul_one]
+          have hm : ∀ s : B, ∑ x : (children j).Leaves → B, (children j).conditional (θ j).2 s x = 1 :=
+            ih j (θ j).2 (hθ j).2
+          simp_rw [← Finset.mul_sum, hm, mul_one]
           exact (hθ j).1 b
 
 theorem distribution_total {I : Type} [Fintype I] (T : Tree) (e : T.Leaves ≃ I)
@@ -46,8 +55,7 @@ theorem distribution_total {I : Type} [Fintype I] (T : Tree) (e : T.Leaves ≃ I
   rw [Finset.sum_comm]
   simp_rw [← Finset.mul_sum]
   have htotal (b : B) : (∑ x : I → B, T.conditional θ b (x ∘ e)) = 1 := by
-    rw [E.sum_comp (fun y => T.conditional θ b y)]
-    exact T.conditional_total θ hθ b
+    exact (Equiv.sum_comp E (fun y => T.conditional θ b y)).trans (T.conditional_total θ hθ b)
   simp_rw [htotal, mul_one]
   exact hπ
 

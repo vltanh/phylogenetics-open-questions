@@ -142,12 +142,16 @@ theorem even_laminar {α : Type*} [Fintype α] [DecidableEq α]
         apply Finset.disjoint_left.mpr
         intro x hx hy
         simp only [C,Finset.mem_filter,Finset.mem_univ,true_and] at hx
-        simp [bucket,Function.comp_apply,hx,macroIndex,heq.symm] at hy
+        change x ∈ Finset.univ.filter (fun z => macroIndex (f z) = i) at hy
+        have he := (Finset.mem_filter.mp hy).2
+        rw [hx] at he
+        exact heq he.symm
     · left
       intro x hx
       have hi' : i<h := by simpa using hi
       simp only [C,Finset.mem_filter,Finset.mem_univ,true_and] at hx
-      simp [suffix,Function.comp_apply,hx,macroIndex,hi'.le]
+      change x ∈ Finset.univ.filter (fun z => i ≤ macroIndex (f z))
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [hx]; exact hi'.le⟩
   intro A hA B hB
   change A ∈ insert C _ at hA
   change B ∈ insert C _ at hB
@@ -196,8 +200,15 @@ theorem even_display_iff {α : Type*} [Fintype α] [DecidableEq α]
   all_goals simp only [macroIndex,Sum.inl_ne_inr,Sum.inr_ne_inl,Sum.inr.injEq,
     reduceCtorEq,not_false_eq_true,and_true,true_and,
     and_false,false_and,if_true,if_false,zero_add,add_zero]
+  all_goals try have hi := i.isLt
+  all_goals try have hj := j.isLt
+  all_goals try have hk := k.isLt
   all_goals unfold baseDisplays
-  all_goals split_ifs <;> simp_all <;> omega
+  all_goals split_ifs <;> simp_all <;> try omega
+  have display_eq_one (p : Prop) [Decidable p] : p ↔ (if p then (1 : ℝ) else 0) = 1 := by
+    by_cases hp : p <;> simp [hp]
+  exact display_eq_one (baseDisplays (macroIndex (Sum.inl i : EvenSlot h))
+    (macroIndex (Sum.inl j : EvenSlot h)) (macroIndex (Sum.inr c : EvenSlot h)))
 
 theorem even_kernel_binary {h : ℕ} (a b c : EvenSlot h) :
     evenKernel a b c=0 ∨ evenKernel a b c=1 := by
@@ -252,6 +263,8 @@ theorem odd_hierarchy_guarantee {α ι : Type*} [Fintype α] [Fintype ι]
     intro i _
     congr 1
     rw [base_display_iff k g hg]
-    rfl
+    dsimp only [g]
+    unfold baseKernel
+    split_ifs <;> rfl
 
 end WeightedSmall

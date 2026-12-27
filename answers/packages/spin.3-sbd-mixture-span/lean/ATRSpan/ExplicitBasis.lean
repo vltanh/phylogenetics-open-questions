@@ -65,7 +65,7 @@ theorem pole_moment (w : κ → ℝ) (hs : ∑ r, w r ^ 2 = 1) (a : κ) (m : ℕ
       w a ^ 2 * (1 / w a) ^ m + (1 - w a ^ 2) * (1 / (1 + w a)) ^ m := by
   rw [weightedSum, ← Finset.add_sum_erase (Finset.univ : Finset κ)
     (fun r => w r ^ 2 * pole w a r ^ m) (Finset.mem_univ a)]
-  simp only [pole, if_pos rfl]
+  simp only [pole, ↓reduceIte]
   congr 1
   calc
     _ = ∑ r ∈ (Finset.univ : Finset κ).erase a,
@@ -157,8 +157,8 @@ theorem weightedSum_three_spikes (w : κ → ℝ) (hw : ∀ r, 0 < w r) (i j k :
   · subst j
     subst k
     simp [spike, ne_of_gt (hw i)]
-  · simp [spike, hij, hik]
-  · simp [spike, hij, hik]
+  · subst j; simp [spike, hik]
+  · subst k; simp [spike, hij]
   · simp [spike, hij, hik]
 
 theorem weightedSum_two_spikes_pole (w : κ → ℝ) (hw : ∀ r, 0 < w r)
@@ -260,7 +260,7 @@ theorem rawVector_diagonal_third_positive (w : κ → ℝ) (hw : ∀ r, 0 < w r)
     (hmax : ∀ r, w r ^ 2 ≤ w a ^ 2) (hj : j ≠ a) :
     0 < weightedSum w (fun r => rawVector w a j r * rawVector w a j r * rawVector w a j r) := by
   rw [rawVector_third w hw hs a j j j hj hj hj]
-  simp only [and_self, if_pos rfl]
+  simp only [and_self, ↓reduceIte]
   have ha : w a ≠ 0 := ne_of_gt (hw a)
   have hj0 : w j ≠ 0 := ne_of_gt (hw j)
   have hb : 1 + w a ≠ 0 := ne_of_gt (by linarith [hw a])
@@ -273,6 +273,8 @@ theorem rawVector_diagonal_third_positive (w : κ → ℝ) (hw : ∀ r, 0 < w r)
     field_simp [ha, hj0, hb]
     <;> ring
   rw [he]
+  have hja := hw j
+  have haa := hw a
   exact div_pos hn (by positivity)
 
 theorem rawVector_third_ne_zero (w : κ → ℝ) (hw : ∀ r, 0 < w r)
@@ -280,20 +282,24 @@ theorem rawVector_third_ne_zero (w : κ → ℝ) (hw : ∀ r, 0 < w r)
     (hmax : ∀ r, w r ^ 2 ≤ w a ^ 2) (i j k : κ)
     (hi : i ≠ a) (hj : j ≠ a) (hk : k ≠ a) :
     weightedSum w (fun r => rawVector w a i r * rawVector w a j r * rawVector w a k r) ≠ 0 := by
+  have hia := hw i
+  have hja := hw j
+  have hka := hw k
+  have haa := hw a
   by_cases hij : i = j
   · subst j
     by_cases hik : i = k
     · subst k
       exact ne_of_gt (rawVector_diagonal_third_positive w hw hs hc a i hmax hi)
     · rw [rawVector_third w hw hs a i i k hi hi hk]
-      simp only [if_pos rfl, hik, and_false, if_false, add_zero, zero_sub]
+      simp only [↓reduceIte, hik, and_false, if_false, add_zero, zero_sub]
       have hp : 0 < w k / (1 + w a) := by positivity
       have hq : 0 < w i * w i * w k / (w a * (1 + w a) ^ 2) := by positivity
       exact ne_of_lt (by linarith)
   · rw [rawVector_third w hw hs a i j k hi hj hk]
+    simp only [if_neg hij, if_neg (show ¬(i = j ∧ i = k) from fun h => hij h.1)]
     by_cases hik : i = k <;> by_cases hjk : j = k <;>
-      simp only [hij, hik, hjk, false_and, and_false, if_false, if_true, zero_add, add_zero,
-        zero_div, zero_sub]
+      simp only [hik, hjk, ↓reduceIte, zero_add, add_zero, zero_div, zero_sub]
     · exact (hij (hik.trans hjk.symm)).elim
     · have hp : 0 < w j / (1 + w a) := by positivity
       have hq : 0 < w i * w j * w k / (w a * (1 + w a) ^ 2) := by positivity
@@ -303,7 +309,8 @@ theorem rawVector_third_ne_zero (w : κ → ℝ) (hw : ∀ r, 0 < w r)
       have hq : 0 < w i * w j * w k / (w a * (1 + w a) ^ 2) := by positivity
       simp only [hjk] at hq
       exact ne_of_lt (by linarith)
-    · exact neg_ne_zero.mpr (ne_of_gt (by positivity))
+    · have hq : 0 < w i * w j * w k / (w a * (1 + w a) ^ 2) := by positivity
+      exact ne_of_lt (by linarith only [hq])
 
 theorem sum_weight_spike (w : κ → ℝ) (hw : ∀ r, 0 < w r) (r : κ) :
     (∑ j, w j * spike w j r) = 1 := by
@@ -314,7 +321,7 @@ theorem sum_two_spikes (w : κ → ℝ) (r s : κ) :
   rw [Finset.sum_eq_single r]
   · by_cases hrs : r = s
     · subst s
-      simp only [spike, if_pos rfl]
+      simp only [spike, ↓reduceIte]
       ring
     · simp [spike, Ne.symm hrs, hrs]
   · intro j _ hj
@@ -359,21 +366,21 @@ theorem rawVector_complete (w : κ → ℝ) (hw : ∀ r, 0 < w r)
   by_cases hra : r = a <;> by_cases hsa : s = a
   · subst r
     subst s
-    simp only [rawVector, spike, pole, if_pos rfl]
+    simp only [rawVector, spike, pole, ↓reduceIte]
     field_simp [ha, hb]
     <;> ring
   · subst r
     have has : a ≠ s := Ne.symm hsa
-    simp only [rawVector, spike, pole, if_pos rfl, if_neg hsa, if_neg has]
+    simp only [rawVector, spike, pole, ↓reduceIte, if_neg hsa, if_neg has]
     field_simp [ha, hs0, hb]
     <;> ring
   · subst s
-    simp only [rawVector, spike, pole, if_pos rfl, if_neg hra]
+    simp only [rawVector, spike, pole, ↓reduceIte, if_neg hra]
     field_simp [ha, hr, hb]
     <;> ring
   · by_cases hrs : r = s
     · subst s
-      simp only [rawVector, spike, pole, if_neg hra, if_pos rfl]
+      simp only [rawVector, spike, pole, if_neg hra, ↓reduceIte]
       field_simp [ha, hr, hb]
       <;> ring
     · simp only [rawVector, spike, pole, if_neg hra, if_neg hsa, if_neg hrs]

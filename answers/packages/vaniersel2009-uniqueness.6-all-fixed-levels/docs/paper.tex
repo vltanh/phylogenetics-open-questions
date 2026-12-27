@@ -1,0 +1,101 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\opt}{\operatorname{OPT}}
+\title{APX-completeness of maximum triplet consistency\\at every fixed network level}
+\author{Research draft for van Iersel, Kelk and Mnich's positive-level question}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed $k\ge1$, maximizing the number of distinct input triplets displayed by a rooted binary level-$k$ network is APX-complete. This holds when every taxon occurs only $O_k(1)$ times and an optimum has one nontrivial biconnected component. A private copy of a rigid network forces each displayed comparison in a fully satisfied gadget to respect an order along one generator edge. An expander enforces agreement about that edge without any taxon of unbounded frequency. The reduction preserves additive loss with constant one and uses no conjectural hardness assumption.
+\end{abstract}
+
+\section{Networks, comparisons and earlier results}
+A network is a rooted acyclic digraph, reachable from its root, whose degrees are $(0,2)$ at the root, $(1,0)$ at its distinctly labelled leaves, $(1,2)$ at tree vertices and $(2,1)$ at reticulations. A blob is a nontrivial undirected biconnected component. In a level-at-most-$k$ network each blob contains at most $k$ reticulations. We may require at least three outgoing arcs per blob. A switching retains one incoming arc at each reticulation. The network displays $ab|c$ if a switching has a vertex ancestral to $a,b$ and not $c$. Each triplet may use its own switching. Given a set $T$ of distinct triplets, $\opt_k(T)$ maximizes the number displayed.
+
+Van Iersel, Kelk and Mnich~\cite[\S7, p.~621]{vkm} ask if the APX-completeness known for trees extends to positive levels. Their Theorem~3 proves ordinary NP-hardness, even on dense input. Its tournament construction uses high-multiplicity structural evidence and cubic filler. A constant fraction of those observations can overwhelm the information about the ordering. Byrka et al.~\cite[\S5]{byrka} give APX-completeness on trees and discuss extensions of approximability beyond trees. Repository PR~\cite{one} proves the distinct-unweighted level-one case with two common taxa and an exact affine score. The separate conditional sharp-threshold result~\cite{ugc} uses the Unique Games Conjecture. Here we prove unconditional APX-hardness for each positive fixed level with a linear number of observations and no density promise.
+
+\section{What a rigid profile fixes in a larger network}
+Contract blobs and keep bridge attachments. The result is a rooted tree, since distinct nontrivial blocks in a binary network cannot share a vertex (each would require two incident edges). For a blob $B$, delete the outgoing bridges and suppress the resulting one-in, one-out vertices of the internal digraph. Keep parallel arcs as distinct edge occurrences. The resulting generator has an edge side for each directed edge and a sink side for each reticulation of internal outdegree zero. An exit of $B$ is an outgoing bridge. Its tail is either on a subdivided edge, at a distinct attachment position along that side, or is a sink. Leaves below one exit stay together in every switching.
+
+Use the published rigid network $F_k$. For $k\ge2$ take the simple network of \cite[Theorem 1 and Figs.~5 and 7(a)]{vkm}, with one leaf per side of its rank-$k$ generator. Let $S=S_{5k-4}$ be its lower left edge entering the last reticulation sink $r$, write $z$ for the marker of $S$ and $x$ for the marker of sink $S_{5k-2}$. For $k=1$ use Fig.~6(b) and the paragraph after Theorem~1 of the same paper: the left edge has two markers, the right edge $S$ has just $z=s_3$, and the sink has $x=s_4$. Every side has at least one marker, and both distinguished sides have exactly one. Each $F_k$ has at least two further markers. The result used from \cite{vkm} is \emph{containment uniqueness}: on its given leaf set, every admissible level-at-most-$k$ network displaying all of its displayed triplets is isomorphic to $F_k$ with those labels. In particular it is simple and its only blob has cycle rank $k$.
+
+\begin{lemma}[Lifting a fully displayed frame]\label{lift}
+Suppose a level-at-most-$k$ network $N$ with extra taxa displays the complete positive profile of $F_k$ on some of its leaves. There is a blob $B$ of $N$ with the same directed generator as $F_k$. All frame labels are below distinct exits of $B$ on their indicated sides and in the indicated order. The blob is the first separating node of any two frame labels in the rooted tree obtained by contracting the blobs of $N$.
+\end{lemma}
+\begin{proof}
+Retain all root-to-frame-leaf paths. Suppress unary vertices, remove redundant parallel copies, bypass blobs with one surviving exit, and replace blobs with two surviving exits by an ordinary binary join of their two children. These operations preserve the answers to all triplets of retained leaves. Switchings restrict and extend through unused branches. For two exits, any triple meeting both either has a pair in one child or its third leaf is outside the block; the binary join gives the same answers. In particular the cleaned restriction is an admissible witness. Rigidity identifies it with $F_k$.
+
+Its nontrivial block lifts as a subdivision to one original blob $B$. Indeed a bridge cannot separate two edges of a single biconnected block, ordinary suppressions expand to paths, and none of the bypassed or two-exit blobs can supply an internal edge of the surviving block: their replacement connects only bridge-separated branches. The cycle rank of its lifted subgraph is $k$. The rank of $B$ is at most $k$: it has a unique entry, every other vertex has at least one internal incoming arc, and each internal excess incoming arc comes from a reticulation. Every edge of $B$ belongs to an undirected cycle. Removing any one edge leaves $B$ connected and lowers its cycle rank by one. Since cycle rank is monotone under subgraph inclusion, the lifted subgraph must contain \emph{every} internal edge of $B$. Thus only subdivisions remain along the generator edges. The direction of each edge is preserved by the restriction. If two frame leaves used the same exit of $B$, they would still lie in one proper pendant cluster of size at least two in the restriction, contradicting simplicity. Therefore each frame marker has its prescribed generator side, with its exit passing below the corresponding attachment. In the contracted rooted tree, distinct exits put the least common ancestor of the two labels at $B$.
+\end{proof}
+
+\begin{lemma}[Changing one marker and comparing two exits]\label{side}
+Two fully displayed copies of a frame differing only in the name of the marker on $S$ locate both markers on the same directed generator edge of the same original blob. The analogous assertion for changing $x$ locates both leaves below the same reticulation sink exit. If $a,b$ use exits along this edge and $x$ is below its sink endpoint, display of $bx|a$ implies that the exit of $a$ is strictly above that of $b$.
+\end{lemma}
+\begin{proof}
+The two frames share at least two distinct marker leaves. Lemma~\ref{lift} identifies their original blobs through the least common ancestor of that fixed pair. Both frames therefore use the full generator of this same blob. Each unchanged label fixes its own side by its actual exit from the blob, irrespective of the names chosen for the other leaves. When $z$ is replaced, every other edge side has an unchanged marker. The two generator identifications must send $S$ to the unique remaining edge occurrence, even if the abstract generator has automorphisms. When $x$ is replaced all other sinks are fixed, leaving a unique sink. This argument also distinguishes parallel edge occurrences at level one.
+
+If $a,b$ are below the same exit, that bridge separates them from $x$, so only $ab|x$ can be displayed. Otherwise the two attachment positions have a strict order. In a switching which retains the last arc of $S$ into its sink, the lower position groups with $x$. In a switching using the other incoming arc, the path to $x$ diverges no later than the start of $S$: every internal point of the subdivided side has only its side continuation and its outgoing bridge. Thus neither switching can group the higher of $a,b$ with $x$ to the exclusion of the lower one.
+\end{proof}
+
+\section{One private set per directed comparison}
+Take a simple loopless directed graph $D=(V,A)$ with $m\ge1$ arcs. Delete isolated vertices; they can be restored in any ordering. Write $F(\pi)$ for the number of forward arcs and $A^*=\max_\pi F(\pi)$. Any order and its reverse give $A^*\ge m/2$.
+For an ordered pair of distinct public leaves $(x,z)$ and a fresh set $P$ of the other frame labels, write $Q(x,z;P)$ for the set of triplets displayed by the correspondingly labelled $F_k$. This is a constant-size set for fixed $k$. For each arc $e=(u,v)$ take a disjoint private copy $P_e$ and add
+\[
+ Q(x,z;P_e)\ \cup\ Q(x,u;P_e)\ \cup\ Q(x,v;P_e),
+ \qquad\text{and the observation } xv|u .
+\]
+Use two master taxa $x,z$ distinct from all source vertices. The union preceding the last observation has a fixed size $B_k$. Each of its triplets contains a private leaf since any one frame contains only two public ones. All sets for different arcs are disjoint, even when arcs share endpoints. Data observations are distinct since the source is simple.
+\begin{theorem}[Exact affine reduction]\label{basic}
+There are $(B_k+1)m$ distinct observations. Their optimum is $B_km+A^*$. From any feasible network $N$ one can extract an order $\pi$ in polynomial time with $\operatorname{score}(N)\le B_km+F(\pi)$. There is an attaining network with one blob.
+\end{theorem}
+\begin{proof}
+Call an arc good when its entire union of three frame profiles is displayed. For each good arc, Lemmas~\ref{lift}--\ref{side} place $u,v,z$ on the same directed side with $x$ below its sink. Across good arcs the shared $x,z$ determine the same blob by their first separation, and the fixed exit of $z$ determines the same edge side. Sort source leaves on this side by their attachments from highest to lowest, refine ties arbitrarily and extend to all vertices. Every good arc with its data triplet displayed is forward. A bad arc loses a private guard and its data count is at most one. This proves the inequality, also when there are no good arcs. Good arcs and a witnessing blob can be found in polynomial time: test their constantly many triplets, find bridge components, and read the attachment order along a generator edge. Display testing is polynomial at fixed level by checking the at most $2^k$ switchings in the first separating block, with the forced answer if two leaves share an exit.
+
+Conversely take the generator of $F_k$. At the attachment for each nondistinguished marker, hang one ordinary binary tree containing all of its copies, separately for each original marker if two lie on a side. Place $x$ at the sink and $z$ and all vertex taxa on distinct attachments along $S$, placing vertices in order $\pi$. Every frame restricts to the prescribed $F_k$ and the data triplets count exactly $F(\pi)$ by Lemma~\ref{side} and the switching through $S$. Taking the best order proves optimality. The two L-reduction inequalities follow with constants $(2B_k+1,1)$.
+\end{proof}
+\section{Bounding the occurrence of every taxon}
+Give each arc index $i$ its own distinct anchor pair $x_i,z_i$. Its local guards and data are as above with these anchors. To align the indices, take the eight-regular Margulis--Gabber--Galil multigraph on the $M=l^2$ points of $\mathbb Z_l^2$, $l=\lceil\sqrt m\rceil$. The first $m$ indices carry data, and the rest only anchors. For each point $(a,b)$ emit one undirected link to each of $(a+2b,b),(a+2b+1,b),(a,b+2a),(a,b+2a+1)$ modulo $l$. Retain parallel links with different private labels and discard loops. Its edge boundary for each $0<|U|\le M/2$ has size at least $h|U|$ with $h=(8-5\sqrt2)/2$: the adjacency eigenvalue bound is $5\sqrt2$ \cite[Theorem 8.2]{hlw}, using the expander of \cite{gg}. Apply the variational bound to $\mathbf1_U-(|U|/M)\mathbf1$ to obtain $|\partial U|\ge(8-5\sqrt2)|U|(1-|U|/M)$. Removing loops leaves all boundaries unchanged. For $M=1$ there is no link.
+
+For each nonloop link $\{i,j\}$ take $H=5$ disjoint private sets. For each of them include the synchronizing guards
+\[
+ Q(x_i,z_i;P)\ \cup\ Q(x_i,z_j;P)\ \cup\ Q(x_j,z_j;P).
+\]
+Write $C_k$ for the size of this fixed union and $G$ for the total number of distinct guards in the instance. The private sets for different copies, links and local arc gadgets are disjoint. Each guard uses a member of exactly one such private set. In particular $G=B_km+5C_k|E|$, where $E$ counts the retained links with multiplicity. A fully displayed copy, by Lemma~\ref{side}, puts both pairs in the same blob, uses the same side for their side markers and places their sink markers below the same exit. Call a link good if \emph{one} of its five copies is fully displayed.
+
+\begin{theorem}[Bounded occurrence]\label{exp}
+The new instance has $\opt_k=G+A^*$ and admits a polynomial repair to an order with $F(\pi)\ge\operatorname{score}(N)-G$. An optimum has one blob. For source maximum total degree $\Delta$, each taxon occurs in at most $\max\{\Delta(B_k+1),B_k+1+40C_k\}$ observations.
+\end{theorem}
+\begin{proof}
+For any given source order, put all $x_i$ in a pendant binary tree at the sink. Place all $z_i$ and all source taxa at distinct attachment positions on $S$, with source taxa in their given order. Group the private marker copies into trees as in Theorem~\ref{basic}. Each guard is displayed and the data scores give $F(\pi)$. This realizes the lower bound in one blob.
+
+For the converse let $b$ be the number of bad links. They cost at least $5b$ distinct guards. In the graph of good links choose a largest component $U_0$. Each other component has size at most $M/2$. Summing its expansion inequality over these components counts a bad link at most twice. Therefore $M-|U_0|\le2b/h\le5b$. At most this many real arc indices are outside $U_0$. Within $U_0$, every fully guarded local arc uses one common directed side. Indeed the first separating blob and both actual sides for the pair $x_i,z_i$ are fixed by any good incident link and propagate along good links. If $U_0$ is a singleton, use its own fully guarded local arc, when present. If there is none, there are no inner data scores requiring an order. Sort and extend the attachment order as before. Each inner good local arc contributing a data score is forward. Every inner bad local arc has already lost a different local guard; all outer data scores are bounded by $5b$, absorbed by the lost link guards. Hence $\operatorname{score}(N)\le G+F(\pi)$. The construction of $\pi$ is polynomial, as each local group and each link copy uses a fixed number of tests. For occurrences, a source vertex belongs only to its incident local groups. An anchor belongs to one local group at most and to at most eight links with five copies each. A private taxon occurs within its own group only.
+\end{proof}
+\begin{corollary}[All fixed levels]\label{apx}
+For every fixed $k\ge1$, distinct unweighted MaxCL-$k$ is APX-complete, even if every taxon has bounded occurrence and there exists an optimal network containing just one blob.
+\end{corollary}
+\begin{proof}
+For a self-contained source restriction reduce from minimum vertex cover on graphs of maximum degree three, which is APX-complete by Alimonti and Kann~\cite[Theorem 3.1]{ak}. Delete isolated vertices of $J$. For each remaining $v$ make two vertices $v^-,v^+$ with internal arc $v^-\to v^+$. For each edge $uv$ add $u^+\to v^-$ and $v^+\to u^-$. This simple loopless digraph has total degree at most four. A vertex cover deletes one internal arc per chosen vertex and breaks every directed cycle: any two consecutive traversed internal arcs would correspond to adjacent uncovered vertices. Conversely, given an order, delete its backward arcs. Replace each deleted external arc $u^+\to v^-$ by the internal arc of $u$, which every cycle using that external arc traverses. The resulting internal deletions still hit all cycles. Their vertices form a cover because every original edge gave a directed four-cycle. Thus
+\[
+ A^*=m-\operatorname{vc}(J),\qquad
+ |C|-\operatorname{vc}(J)\le A^*-F(\pi).
+\]
+Here $m=|V(J)|+2|E(J)|\le4|E(J)|\le12\operatorname{vc}(J)$ and $M\le4m$. There are at most $4M$ links. Hence the total target optimum is bounded by $12(B_k+80C_k+1)\operatorname{vc}(J)$, and the composed reduction has additive-loss constant one by Theorem~\ref{exp}. Empty source graphs are trivial. This gives APX-hardness with $\Delta\le4$. Finally a uniformly labelled caterpillar displays each observed triplet with probability $1/3$. Conditional expectation derandomizes this, giving a deterministic constant-factor approximation, as in \cite[Theorem 1]{byrka}. Reduced level-$k$ networks on $n$ leaves have $O_k(n)$ vertices by the blob tree and binary degree counts, and displayed scores can be checked in polynomial time. This proves membership in APX. The hard instances are sparse. The ordinary NP-hard dense result is Theorem~3 of \cite{vkm}; APX-hardness under a density promise is a separate question.
+\end{proof}
+\paragraph{Scope of verification.}
+The accompanying program constructs the directed marked generators, evaluates all softwired triplets by switchings, and checks the local and link unions, the order comparisons and the disjointness properties on finite examples. It also tests the covering reduction and the charging inequality independently. Lemma~\ref{lift} and the cited rigidity theorem justify the statement for arbitrary competing networks. The tested pairs $(B_k,C_k)$ for $k=1,2,3,4$ are $(17,18),(164,179),(671,727),(1718,1841)$. The two-anchor level-one reduction in \cite{one} has the smaller local baseline eight. For general fixed $k$, $B_k,C_k=O(k^3)$ since each frame has $O(k)$ markers.
+\begin{thebibliography}{9}\small
+\bibitem{vkm} L. van Iersel, S. Kelk and M. Mnich, Uniqueness, intractability and exact algorithms: reflections on level-$k$ phylogenetic networks. \emph{J. Bioinform. Comput. Biol.} 7 (2009). \href{https://doi.org/10.1142/S0219720009004308}{doi:10.1142/S0219720009004308}.
+\bibitem{byrka} J. Byrka, P. Gawrychowski, K. T. Huber and S. Kelk, Worst-case optimal approximation algorithms for maximizing triplet consistency within phylogenetic networks. \emph{J. Discrete Algorithms} 8 (2010), 65--75. \href{https://doi.org/10.1016/j.jda.2009.01.004}{doi:10.1016/j.jda.2009.01.004}.
+\bibitem{ak} P. Alimonti and V. Kann, Some APX-completeness results for cubic graphs. \emph{Theor. Comput. Sci.} 237 (2000), 123--134. \href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\bibitem{gg} O. Gabber and Z. Galil, Explicit constructions of linear-sized superconcentrators. \emph{J. Comput. System Sci.} 22 (1981), 407--420. \href{https://doi.org/10.1016/0022-0000(81)90040-4}{doi:10.1016/0022-0000(81)90040-4}.
+\bibitem{hlw} S. Hoory, N. Linial and A. Wigderson, Expander graphs and their applications. \emph{Bull. Amer. Math. Soc.} 43 (2006), 439--561. \href{https://doi.org/10.1090/S0273-0979-06-01126-8}{doi:10.1090/S0273-0979-06-01126-8}.
+\bibitem{one} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/203}{Repository PR 203}, earlier exact level-one reduction with two unbounded anchors.
+\bibitem{ugc} \href{https://github.com/vltanh/phylogenetics-open-questions/pull/652}{Repository PR 652}, sharp objective-relative UGC threshold for every fixed level.
+\end{thebibliography}
+\end{document}

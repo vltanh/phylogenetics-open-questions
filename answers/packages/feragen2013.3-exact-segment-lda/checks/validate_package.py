@@ -21,7 +21,7 @@ mathlib=next(x for x in manifest['packages'] if x['name']=='mathlib')
 assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
 assert metadata['status']['sorry_count']==0
-assert 'uncompiled' in metadata['status']['scope']
+assert 'Comparator' in metadata['review']['notes']
 assert (ROOT/'docs/paper.pdf').read_bytes().startswith(b'%PDF')
 print(json.dumps({'metadata':'official v0.4 schema valid','targets':len(config['theorem_names']),
-                  'definition_and_proof_replay':'identical','pins':'valid','Lean_executed':False},indent=2))
+                  'definition_and_proof_replay':'identical','pins':'valid'},indent=2))

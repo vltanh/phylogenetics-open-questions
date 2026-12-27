@@ -102,7 +102,7 @@ theorem refined_same_profile {ι : Type*} [Fintype ι] [DecidableEq ι]
   exact @PathAttachment.refined_same_profile ι _ _ n t c A hA i m hm
 
 theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
-    let R := uniformRun L (by omega)
+    let R := uniformRun L (Nat.lt_of_lt_of_le (Nat.succ_pos 1) hL)
     Valid (L - 1) (coverAtom (uniformMass L) R.edges) ∧
     weight (coverAtom (uniformMass L) R.edges) = 1 ∧
     (∀ j, mass (coverAtom (uniformMass L) R.edges) j = uniformMass L j) ∧
@@ -113,7 +113,7 @@ theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
   exact @PathAttachment.uniform_minimum_sites L hL
 
 theorem arbitrarily_large_site_minimum (r : ℕ) :
-    (uniformRun (2 * r + 2) (by omega)).cost = r + 1 := by
+    (uniformRun (2 * r + 2) (Nat.succ_pos (2 * r + 1))).cost = r + 1 := by
   exact @PathAttachment.arbitrarily_large_site_minimum r
 
 theorem binary_degree_count {V : Type*} [Fintype V]
@@ -249,5 +249,64 @@ theorem network_reticulation_spectrum {b n : ℕ} (hn : 0 < n)
     (hc : 0 < decodedStem n t f) (r : ℕ) :
     NetworkRealizes n t f r ↔ R.cost - 1 ≤ r := by
   exact @PathAttachment.network_reticulation_spectrum b n hn t f ht R hr hc r
+
+theorem joint_ladder_realizes {ι : Type*} [Fintype ι]
+    (n : ℕ) (t : ℕ → ℝ) (ht : StrictMono t) (c : ℝ) (hc : 0 < c)
+    (A : ι → Atom) (hA : Valid n A) (hweight : weight A = 1)
+    (hinj : Function.Injective (fun i => (A i).point t)) :
+    JointRealizes n t (profile t c A) (quartet A) (Fintype.card ι - 1) := by
+  exact @PathAttachment.joint_ladder_realizes ι _ n t ht c hc A hA hweight hinj
+
+theorem gap_inverse {ι : Type*} [Fintype ι] (t : ℕ → ℝ) (ht : StrictMono t)
+    (c : ℝ) (A : ι → Atom) (hw : weight A = 1) (j : ℕ) :
+    gapLeft A j = levelMass t (profile t c A) j - quartet A j ∧
+    gapRight A j = quartet A (j+1) - levelMass t (profile t c A) j := by
+  exact @PathAttachment.gap_inverse ι _ t ht c A hw j
+
+theorem joint_fibre {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (n : ℕ) (t : ℕ → ℝ) (ht : StrictMono t) (c d : ℝ)
+    (A : ι → Atom) (B : κ → Atom) (ha : Valid n A) (hb : Valid n B)
+    (wa : weight A = 1) (wb : weight B = 1) :
+    ((∀ j ≤ n, profile t c A j = profile t d B j) ∧
+     ∀ j ≤ n, quartet A j = quartet B j) ↔
+    c = d ∧ ∀ j < n, gapLeft A j = gapLeft B j ∧ gapRight A j = gapRight B j := by
+  exact @PathAttachment.joint_fibre ι κ _ _ n t ht c d A B ha hb wa wb
+
+theorem joint_necessary {n r : ℕ} (hn : 0 < n) (t f q : ℕ → ℝ)
+    (ht : StrictMono t) (h : JointRealizes n t f q r) :
+    JointValid n t f q ∧ (occupied n q).card - 1 ≤ r := by
+  exact @PathAttachment.joint_necessary n r hn t f q ht h
+
+theorem gap_reconstruct {n : ℕ} (t f q : ℕ → ℝ)
+    (ht : StrictMono t) (ok : JointValid n t f q) :
+    let A := gapLaw n t f q
+    Valid n A ∧ weight A = 1 ∧ Function.Injective (fun i => (A i).edge) ∧
+      (∀ j ≤ n, profile t (decodedStem n t f) A j = f j) ∧
+      ∀ j ≤ n, quartet A j = q j := by
+  exact @PathAttachment.gap_reconstruct n t f q ht ok
+
+theorem refined_quartet {ι : Type*} [Fintype ι] [DecidableEq ι] (A : ι → Atom)
+    (i : ι) (m : ℕ) (hm : 0 < m) (j : ℕ) :
+    quartet (refinedAtoms A i m) j = quartet A j := by
+  exact @PathAttachment.refined_quartet ι _ _ A i m hm j
+
+theorem joint_spectrum {n : ℕ} (hn : 0 < n) (t f q : ℕ → ℝ)
+    (ht : StrictMono t) (r : ℕ) :
+    JointRealizes n t f q r ↔ JointValid n t f q ∧ (occupied n q).card - 1 ≤ r := by
+  exact @PathAttachment.joint_spectrum n hn t f q ht r
+
+theorem gap_stability (t f g q u : ℕ → ℝ) (ht : StrictMono t) (j : ℕ)
+    (ε δ : ℝ) (a : |f j - g j| ≤ ε) (b : |f (j+1) - g (j+1)| ≤ ε)
+    (p : |q j - u j| ≤ δ) (r : |q (j+1) - u (j+1)| ≤ δ) :
+    let E := ε / (t (j+1) - t j) + δ
+    |(levelMass t f j - q j) - (levelMass t g j - u j)| ≤ E ∧
+    |(q (j+1) - levelMass t f j) - (u (j+1) - levelMass t g j)| ≤ E := by
+  exact @PathAttachment.gap_stability t f g q u ht j ε δ a b p r
+
+theorem gap_selection (q u : ℕ → ℝ) (j : ℕ) (δ : ℝ)
+    (p : |q j - u j| ≤ δ) (r : |q (j+1) - u (j+1)| ≤ δ)
+    (sep : q j < q (j+1) → 4*δ < q (j+1) - q j) :
+    2*δ < u (j+1) - u j ↔ q j < q (j+1) := by
+  exact @PathAttachment.gap_selection q u j δ p r sep
 
 end PathAttachmentChallenge

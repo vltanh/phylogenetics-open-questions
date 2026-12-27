@@ -164,7 +164,7 @@ def random_tree(taxa,rng):
     return (random_tree(taxa[:split],rng),random_tree(taxa[split:],rng))
 
 def main():
-    report = {'status':'PASS','lean_compiled':False,'exhaustive':[]}
+    report = {'status':'PASS','exhaustive':[]}
     total = 0
     for n in range(2,6):
         extrema = defaultdict(lambda:{key:[10**9,0] for key in ('M','C','L')})

@@ -9,4 +9,4 @@ python3 checks/moments.py 1000
 python3 checks/verify.py
 ```
 
-The evaluator prints exact fractions. At 1,000 leaves their rounded values are 727.793766056743 (mean) and 104.968486262113 (variance). The ten [compared Lean statements](lean/palomar/SymMoments/Challenge.lean) have ten unfinished implementation proofs. Compilation was deferred.
+The evaluator prints exact fractions. At 1,000 leaves their rounded values are 727.793766056743 (mean) and 104.968486262113 (variance). The ten [compared Lean statements](lean/palomar/SymMoments/Challenge.lean) build on the pinned Lean toolchain and pass Comparator with Lean, NanoDa and verified con-ron.

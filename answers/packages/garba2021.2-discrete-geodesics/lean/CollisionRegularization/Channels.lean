@@ -27,7 +27,6 @@ theorem h2_expand (p q : A → ℝ) (hp : ∀ a, 0 ≤ p a) (hq : ∀ a, 0 ≤ q
     h2 p q = ∑ a, (p a + q a - 2 * (Real.sqrt (p a) * Real.sqrt (q a))) := by
       apply sum_congr rfl
       intro a _
-      dsimp [h2]
       nlinarith [Real.sq_sqrt (hp a), Real.sq_sqrt (hq a)]
     _ = _ := by simp only [sum_sub_distrib, sum_add_distrib, mul_sum]
 
@@ -41,8 +40,8 @@ theorem affinity_le (p q : A → ℝ) (hp : ∀ a, 0 ≤ p a) (hq : ∀ a, 0 ≤
   have eq : (∑ a, Real.sqrt (q a) ^ 2) = ∑ a, q a :=
     sum_congr rfl (fun a _ => Real.sq_sqrt (hq a))
   rw [ep, eq] at cs
-  have sp := Real.sq_sqrt (sum_nonneg (fun a _ => hp a))
-  have sq := Real.sq_sqrt (sum_nonneg (fun a _ => hq a))
+  have sp := Real.sq_sqrt (sum_nonneg (s := univ) (fun a _ => hp a))
+  have sq := Real.sq_sqrt (sum_nonneg (s := univ) (fun a _ => hq a))
   apply (sq_le_sq₀ (sum_nonneg (fun a _ => mul_nonneg
     (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)))
     (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))).mp
@@ -55,8 +54,8 @@ theorem merge_contraction (p q : A → ℝ)
     (Real.sqrt (∑ a, p a) - Real.sqrt (∑ a, q a)) ^ 2 ≤ h2 p q := by
   rw [h2_expand p q hp hq]
   have ha := affinity_le p q hp hq
-  have hp' := Real.sq_sqrt (sum_nonneg (fun a _ => hp a))
-  have hq' := Real.sq_sqrt (sum_nonneg (fun a _ => hq a))
+  have hp' := Real.sq_sqrt (sum_nonneg (s := univ) (fun a _ => hp a))
+  have hq' := Real.sq_sqrt (sum_nonneg (s := univ) (fun a _ => hq a))
   nlinarith
 
 theorem weighted_sqrt_difference (p q c : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q)

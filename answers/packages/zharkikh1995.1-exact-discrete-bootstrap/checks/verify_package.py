@@ -34,10 +34,10 @@ schema=json.loads((root/'checks/formalization.schema.json').read_text())
 jsonschema.validate(meta,schema)
 assert meta['version']=='v0.4'
 assert meta['status']['sorry_count']==0
-assert 'not compiled' in meta['project']['description']
+assert 'Comparator' in meta['review']['notes']
 assert (root/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
 manifest=json.loads((root/'lean/lake-manifest.json').read_text())
 assert next(x for x in manifest['packages'] if x['name']=='mathlib')['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-report={'status':'static checks passed; Lean not executed','challenge_targets':len(targets),'shared_definitions_identical':True,'theorem_headers_identical':True,'proof_source_admissions':0,'metadata_schema':'v0.4','compiled':False,'kernel_verified':False,'comparator_executed':False}
+report={'status':'static checks passed','challenge_targets':len(targets),'shared_definitions_identical':True,'theorem_headers_identical':True,'proof_source_admissions':0,'metadata_schema':'v0.4'}
 (root/'checks/package-verification.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

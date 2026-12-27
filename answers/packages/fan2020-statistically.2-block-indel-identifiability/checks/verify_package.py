@@ -86,7 +86,6 @@ def main():
                 proof_development_admissions=0,custom_axiom_declarations=0,
                 theorem_headers_identical=True,metadata_schema='v0.4',
                 metadata_valid=True,lean_toolchain=toolchain,mathlib_commit=PIN,
-                lean_compiled=False,kernel_verified=False,comparator_run=False,nanoda_run=False,
                 external_submission=False,pdf_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest(),
                 tex_sha256=hashlib.sha256((ROOT/'docs/paper.tex').read_bytes()).hexdigest(),
                 checked_source_hashes=checked)

@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{Graph realization for mutation paths between named samples}
+\author{Formal Phylogenetics catalogue research contributors}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an application of graph realization to partial pairwise
+mutation data. Each observation supplies the identities of two
+samples and the set of one-time mutation events separating them.
+Samples can recur in many observations. We reduce recognition and
+tree construction to ordinary graph realization, which constrains
+path edge sets without named endpoints. The reduction adds two
+edges per sample and three path sets per observation and preserves
+both feasibility and labelled witnesses.
+\end{abstract}
+
+\section{Data and the graph realization problem}
+
+Gusfield \cite[\S3 and \S4, p.~174]{Gusfield} asks for further
+phylogenetic applications of graph realization. His application
+encodes information from unphased diploid genotypes as path sets.
+Here the input consists of a set \(E\) of \(m\) distinct mutation
+labels, a set \(X\) of \(n\) sample names, and observations
+\((i,j,S)\), where \(i,j\in X\), \(i\ne j\), and \(S\subseteq E\).
+The observation specifies exactly the labels on the path from
+sample \(i\) to sample \(j\). Only the listed pairs constrain the
+answer. Duplicate observations pose separate constraints.
+A self-comparison is feasible exactly when its set is empty,
+so we discard such comparisons after that check.
+
+The output is a tree \(T\) whose edges are bijectively labelled by
+\(E\), together with a vertex \(v_i\) for each sample. Distinct
+samples may occupy the same vertex, representing the same event
+state. If the samples must be leaves, attach a distinct pendant
+edge with no mutation to each marked vertex. A designated
+ancestral sample can be made the root, or a root may be selected
+when reconstructing a representative. An event's binary state
+at a vertex is one precisely when its edge lies on the path
+from the root to that vertex. Each event then arises exactly
+once. The events separating two named samples are the
+symmetric difference of these root-path event sets. This
+follows because the two root paths share an initial segment
+that cancels from the difference.
+
+Ordinary graph realization takes labelled edges and a collection
+of subsets that must each induce a path, without specifying
+that paths from different observations share named ends.
+Bixby and Wagner \cite[\S\,1 and \S\S\,6--7]{BW} give an almost
+linear-time witness-producing algorithm in their sparse
+matrix representation. In that representation, edge labels
+are rows and requested path sets are columns. This is also
+the graph-realization definition used in Gusfield's \S3.
+
+Ignoring the named endpoints can admit impossible data. For example,
+with only one event \(a\), three pairwise comparisons among
+three specimens could all list \(\{a\}\). The single edge realizes
+every set individually. However, opposite ends of one edge cannot
+give opposite states to all three pairs at once. Even checking
+parity around each measured cycle is insufficient: consider two
+events and four named samples indexed by the states \(00,10,01,11\),
+and prescribe their six pairwise symmetric differences. Each
+cycle has even parity in both coordinates and the requested sets
+are paths on a two-edge tree. The two event splits of the four
+names have all four combinations, so they cannot both be
+tree-edge splits.
+
+\section{Forcing a shared endpoint}
+
+Introduce fresh edge labels \(a_i,b_i\) for each \(i\in X\).
+Demand \(\{a_i,b_i\}\) as a path, so the two edges meet at a
+unique vertex, which we call the center of the pair.
+
+\begin{lemma}[Exchanging the attached edge]\label{exchange}
+Let two distinct edges \(a,b\) of a tree share vertex \(v\).
+Let \(F\) be a nonempty edge set containing neither.
+If both \(F\cup\{a\}\) and \(F\cup\{b\}\) are paths, then
+\(F\) is a path with endpoint \(v\). Each of \(a,b\) extends it
+at \(v\).
+\end{lemma}
+\begin{proof}
+If \(a\) is internal in its path, deleting it leaves two
+nonempty components of \(F\), one on each side of \(a\).
+The edge \(b\) would have to connect those components for
+its union with \(F\) to be a path. This supplies a route
+connecting the endpoints of \(a\) without \(a\), which is
+impossible in a tree. Thus \(a\) is terminal, and the same
+argument applies to \(b\). It follows that \(F\) is a path
+and each edge touches it at an endpoint. If the point
+of contact for \(a\) were different from that for \(b\),
+the unique path between contacts would use at least one
+of \(a,b\) because they share vertex \(v\). But it must
+lie within \(F\). They therefore both attach at \(v\),
+which is an endpoint of \(F\).
+\end{proof}
+
+For each observation \((i,j,S)\) add the three columns
+\[
+ S\cup\{a_i,a_j\},\qquad
+ S\cup\{b_i,a_j\},\qquad
+ S\cup\{a_i,b_j\}.
+\tag{1}
+\]
+The common first column lets us enforce both endpoints using
+one exchange each.
+
+\begin{theorem}[Reduction and reconstruction]\label{reduction}
+The observations admit a labelled phylogeny if and only if
+the path sets (1) and \(\{a_i,b_i\}\), for all samples, admit an
+ordinary graph realization. If there are \(q\) observations
+and their sets have total size \(L\), the reduction has
+\(m+2n\) rows, \(n+3q\) columns and \(2n+3L+6q\) nonzero entries,
+counted with multiplicity. Reduction and witness decoding take
+linear overhead in these sizes when using indexed labels.
+\end{theorem}
+\begin{proof}
+From a phylogeny attach \(a_i,b_i\) as new pendant edges at \(v_i\).
+Each pair of marker edges is a two-edge path.
+For any observation every set in (1) consists of the observed
+path plus one arm at either end. This works when \(S\) is empty:
+the two names then have the same center.
+
+Conversely take an arbitrary realization and let \(v_i\) be the
+common endpoint of \(a_i,b_i\). With \(F=S\cup\{a_j\}\), apply
+Lemma~\ref{exchange} to the first and second sets in (1).
+It shows that in the common path the edge \(a_i\) is terminal
+and its inward endpoint is \(v_i\). Exchanging \(a_j\) with
+\(b_j\) proves the corresponding property for \(a_j\) and \(v_j\).
+The two terminal edges are distinct. Removing them leaves a
+path from \(v_i\) to \(v_j\) with edge set \(S\). If \(S\) is
+empty, the terminal edges meet at their common inward endpoint.
+
+Contract all the marker edges, map samples to the images of
+their centers, and keep the event edges and their labels.
+A contraction of tree edges leaves a tree with the uncontracted
+edges still distinct. Each just-certified sample path uses
+only event edges. Its endpoints and those edges give the same
+path in the quotient tree. This proves every original
+observation in the output.
+
+The encoding counts follow by writing one size-two column
+for every sample and three columns of size \(|S|+2\) per
+observation. For decoding, obtain each center from its two
+pairs of endpoints. A traversal of the subgraph of marker
+edges identifies their connected components for contraction.
+The edge list of the quotient and the marked vertices then
+take one additional scan. If desired, checking a supplied
+realization requires one tree check and one scan of each
+required path's edges to check connectedness and maximum
+degree two.
+\end{proof}
+
+\section{Scope and related applications}
+
+The theorem uses exact sets of mutation labels. It can handle
+sparse or disconnected collections of sample pairs. It returns
+one compatible tree and does not require uniqueness of the
+phylogeny or completeness of the observation graph.
+If a chosen implementation returns separate blocks of the
+basis forest, one can identify a vertex from each block at a
+common vertex, since any given path set lies within one
+block. Unused event labels can be restored as pendant edges.
+The resulting witness can be checked against all the columns.
+
+Barzuza, Beckmann, Shamir and Pe'er \cite[Abstract and
+problem formulation]{Barzuza} use graph realization
+for perfect-phylogeny reconstruction from XOR genotypes.
+There, the XOR of the two unknown haplotypes of an individual
+gives a path set. Its two endpoints are not named samples
+that recur across different paired observations. The
+endpoint-exchange construction obtains a joint realization
+with all names respected, using the same graph-realization
+problem as a subroutine.
+
+The reference code generates sparse graph-realization inputs
+and decodes trees. A replay uses Ohto's implementation of
+Bixby--Wagner \cite[README, sections 2--4]{Ohto}.
+The algebraic result applies to any exact implementation of
+the path-set problem.
+
+\paragraph{Credits.} Dan Gusfield posed the applications
+question and gave the path-set encoding for perfect-phylogeny
+haplotyping. Bixby and Wagner gave the graph-realization
+algorithm. Takahiro Ohto wrote the tested implementation.
+The-Anh Vu-Le directed the catalogue research.
+
+\begin{thebibliography}{9}
+\bibitem{Gusfield} Dan Gusfield.
+Haplotyping as perfect phylogeny: Conceptual framework and efficient solutions.
+\emph{RECOMB} (2002), 166--175.
+\href{https://doi.org/10.1145/565196.565218}{doi:10.1145/565196.565218}.
+\bibitem{BW} Robert E. Bixby and Donald K. Wagner.
+An almost linear-time algorithm for graph realization.
+\emph{Mathematics of Operations Research} 13 (1988), 99--123.
+\href{https://doi.org/10.1287/moor.13.1.99}{doi:10.1287/moor.13.1.99}.
+\bibitem{Barzuza} Tamar Barzuza, Jacques S. Beckmann, Ron Shamir
+and Itsik Pe'er. Computational problems in perfect phylogeny
+haplotyping: Typing without calling the allele.
+\emph{IEEE/ACM Transactions on Computational Biology and
+Bioinformatics} 5 (2008), 101--109.
+\href{https://doi.org/10.1109/TCBB.2007.1063}{doi:10.1109/TCBB.2007.1063}.
+\bibitem{Ohto} Takahiro Ohto. Graph Realization Program, 3.0.0.
+2003. \href{https://www.math.keio.ac.jp/~kakimura/GRP/}{Source archive and README}.
+\end{thebibliography}
+\end{document}

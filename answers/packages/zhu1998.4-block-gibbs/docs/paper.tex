@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\A}{\mathcal A}
+\newcommand{\X}{\mathcal X}
+\title{A Bayesian block model for multiple sequence alignment\thanks{Research draft for catalogue question \texttt{zhu1998.4}.}}
+\author{The Phylogenetics Open Questions contributors}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a multiple-alignment posterior that reduces at two rows to the Bayes block aligner of Zhu, Liu, and Lawrence for positive symmetric normalized substitution families. A Gibbs move resamples one complete row against the alignment of the remaining rows by a two-coordinate dynamic program that tracks the number of aligned blocks. Resampling the substitution matrix uses a finite categorical law. With positive weights on all multiple-alignment block counts, the random-scan chain converges from every alignment. The procedure avoids summing over all multiple alignments.
+\end{abstract}
+
+\section{The pair model and the extension}
+Zhu, Liu, and Lawrence \cite{zhu}, Sections~2.1--2.3, use collinear partial matchings of two strings. A block is a maximal run of matches that advance by one residue in each row. Any nonempty unmatched stretch between consecutive blocks may contain residues from either or both strings. Their prior chooses a feasible block count $k$, then chooses a matching uniformly among the $N_k$ with exactly $k$ blocks. Their model includes the empty matching at $k=0$. The substitution family is finite and is independent of the alignment a priori. Their Section~5 asks for a multiple-alignment extension using Gibbs sampling.
+
+Fix an alphabet $\X$, $r\geq 2$ labelled rows of lengths $n_1,\ldots,n_r$, and a nonempty finite substitution index set $\Theta$. For each $\theta\in\Theta$, let $F_\theta$ be a positive symmetric probability mass on $\X^2$. Set
+\[
+ b_\theta(x)=\sum_y F_\theta(x,y),\qquad
+ P_\theta(x,y)=F_\theta(x,y)/b_\theta(x).
+\]
+Thus $b_\theta P_\theta=b_\theta$. At two rows we use the log-odds and background conventions of Zhu et al.:
+\[
+ e^{\psi_\theta(x,y)}=\frac{F_\theta(x,y)}{b_\theta(x)b_\theta(y)} .
+\]
+A supplied rounded score table must correspond to a normalized joint mass under the given background for the pair identity below. No matrix square root is needed.
+
+Represent an ordered alignment by nonempty column supports $S_1,\ldots,S_C\subseteq\{1,\ldots,r\}$, with row $i$ present exactly $n_i$ times. Its letters are read in sequence order. For $r=2$, forbid a row-2 singleton immediately followed by a row-1 singleton. For each collinear partial matching there is exactly one legal representation, obtained by taking all row-1 singletons before all row-2 singletons between matches and at the ends. This is the convention in Zhu et al., Section~3.1. For $r\geq3$, every ordered alignment is legal. In particular, permuting adjacent disjoint supports may give distinct states.
+
+Let $S_0=\emptyset$. Define the block statistic
+\[
+ K(A)=\sum_{j=1}^C \mathbf 1\{|S_j|\ge 2,\ S_j\ne S_{j-1}\}.
+\]
+It counts maximal runs of columns with the same homology support of size at least two. At $r=2$ this is exactly the source statistic. Give $A$ prior mass proportional to $f(K(A))$, independently of the matrix prior $q(\theta)>0$. At $r=2$, set $f(k)=p_k/N_k$ for feasible $k$ and $p_k$ equal to the source block-count prior, allowing its hard cap. For $r\ge3$, choose strictly positive finite weights $f(k)$, such as $1/(k+1)$. This chooses a prior per ordered alignment. Its induced block-count mass is proportional to $N_k f(k)$, where $N_k$ now counts ordered multiple alignments. If those counts are available one may also use weights $p_k/N_k$ to prescribe positive block-count masses. Our algorithm only needs relative values of $f$. In particular, posterior Gibbs updates with the explicit default do not require computing the multiple-alignment counts.
+
+For a nonempty column $z=(z_i)_{i\in S}$, choose its parent row uniformly from $S$, draw the letter there from $b_\theta$, and independently draw the other letters conditional on that letter according to $P_\theta$. The resulting column mass and unnormalized posterior weight are
+\begin{align}
+ H_\theta(z)
+ &=\frac{1}{|S|}\sum_{a\in S} b_\theta(z_a)
+       \prod_{i\in S\setminus\{a\}}P_\theta(z_a,z_i),\label{eq:emit}\\
+ w(A,\theta)&=q(\theta)f(K(A))\prod_{j=1}^C H_\theta(z_j).\label{eq:weight}
+\end{align}
+Hence the data are generated conditional on their lengths by independently generating letters in each selected column. The parent row is integrated out in every column. There is no latent phylogeny. A finite matrix index can carry a distance label as in the source pair model. At more than two rows a label indexes this column law, and the model in general does not impose the same pairwise joint law on every marginal of a larger column. For example the pair marginal of a full three-row column is $(2F_\theta+P_\theta^{\mathsf T}\operatorname{diag}(b_\theta)P_\theta)/3$.
+
+\begin{theorem}[Pair specialization]\label{thm:pair}
+For two rows of fixed lengths, with the stated row order, $q$ equal to the source matrix prior and $f(k)=p_k/N_k$, normalizing \eqref{eq:weight} yields the joint alignment, block-count and matrix posterior of Zhu et al., Sections~2.1--2.3, for the normalized substitution families above.
+\end{theorem}
+\begin{proof}
+Each summand of \eqref{eq:emit} is a probability mass because every conditional row law sums to one. A singleton has mass $b_\theta$. For a two-row column the two summands are $F_\theta(x,y)$ and $F_\theta(y,x)$, with mean $F_\theta(x,y)$. Multiplying over columns gives the background product over all residues times the log-odds factors of exactly the matched pairs. This is the source likelihood, including its matrix-specific background. The unique legal ordered display preserves the match blocks, so its prior is $p_k/N_k$ and its null is the unique all-unmatched matching. The agreement is termwise, so conditional probabilities follow by normalizing.
+\end{proof}
+
+\section{The Gibbs moves}
+Fix $\theta$, a row $h$ of length $m$, and its complement profile $B$ of length $L$. The profile drops row $h$ and deletes columns that become empty. Every alignment extending $B$ corresponds to one path from $(0,0)$ to $(m,L)$, with the following moves:
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+Move & Coordinates consumed & Column emitted \\
+\midrule
+row & $(1,0)$ & The next letter of row $h$ alone \\
+profile & $(0,1)$ & The next profile column \\
+joint & $(1,1)$ & The next profile column and row-$h$ letter\
+\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed a full column either survives removal of $h$ or consists of $h$ alone. In reverse the moves recover the columns uniquely.
+
+Use state $(i,j,u,k)$, where $(i,j)$ are the consumed lengths, $u$ is the last move or the start marker, and $k$ counts block starts so far. Given $j$ and $u$, the previous support is determined: the singleton $\{h\}$, the support of the column $B_j$, that support with $h$ added, or the empty set initially. In a transition appending column $z$ with support $S$, increase $k$ by $\mathbf1\{|S|\ge2, S\ne S_{\rm previous}\}$. At $r=2$ omit the forbidden consecutive singleton order in the global row labels irrespective of which row is being resampled. Give each transition weight $H_\theta(z)$ and each final state weight $f(k)$.
+
+\begin{theorem}[Exact row conditionals]\label{thm:dp}
+The sum of path weights, including final weights, is the unnormalized row conditional mass at fixed $B$ and $\theta$. A forward table with stochastic traceback samples this conditional. After emission weights are tabulated, the table has $O((m+1)(L+1)(m+L+1))$ arithmetic operations and entries. If a cap is imposed, the last factor can be replaced by one plus the cap.
+\end{theorem}
+\begin{proof}
+Initialize the empty prefix to weight one. In increasing $i+j$, propagate its accumulated mass to every successor by multiplying with the edge weight and adding. The same recurrence for every state sums over all prefixes by partitioning them by their last edge. The paths have length at most $m+L$, and each state has at most three outgoing moves. The statistic is monotone, so a cap permits discarding all prefixes exceeding it. Multiplying each final sum by $f(k)$ gives the required total by the path bijection and \eqref{eq:weight}. Choose a final state proportionally to this weighted sum. At an intermediate state choose an incoming edge proportionally to its weight times its predecessor's forward sum. The conditional probability of a path is the product of these probabilities, whose intermediate forward factors cancel, giving its full weight divided by the total.
+\end{proof}
+The strict positive case includes constant $f$ and, more generally, $f(k)=c\lambda^k$ for $c,\lambda>0$. For these weights one may multiply each edge by $\lambda$ to the power of its block increment and omit the count from the table. The same bound then has only the first two factors. Formula~\eqref{eq:emit} tabulates the emission weights for the $O((m+1)(L+1))$ candidate columns of at most $r$ letters using a polynomial number of operations. A matrix update at fixed $A$ chooses among $\theta\in\Theta$ with weights $q(\theta)\prod_j H_\theta(z_j)$.
+
+\begin{theorem}[Convergence]\label{thm:chain}
+Choose each row update and the matrix update with positive state-independent probabilities. If $r\ge3$ and $f$ is everywhere positive on feasible counts, the resulting chain is reversible, irreducible, and aperiodic on all pairs $(A,\theta)$. For $r=2$ these conclusions hold on the support of any nonempty count prior. In either case the stationary law is the normalized \eqref{eq:weight}, and the law from every supported starting state converges to it.
+\end{theorem}
+\begin{proof}
+Each move resamples a full conditional on a fiber, giving detailed balance because the flow between two states in that fiber is their product of masses divided by the fiber mass. A state-independent mixture preserves detailed balance. For $r\ge3$, in the order of row labels repeatedly delete a row and append all its letters as singleton columns at the right. After visiting all rows, the resulting alignment is the same fixed ordered list of row blocks, independently of the initial state. Every intermediate state is supported, and each move has positive probability. The reverse moves have positive probability by detailed balance. For $r=2$ either complement profile is fixed by its sequence, so a single row update can reach every supported pair alignment. A matrix move can change to any index at any supported alignment, and each state has a positive self-loop. The convergence claim then follows from the finite-state Markov-chain theorem \cite{levin}.
+\end{proof}
+The row conditionals are sampled exactly. By finite-state ergodicity, sample averages converge almost surely to posterior expectations. Marginal estimates from finite runs are Monte Carlo estimates. General mixing rates, the hard-cap chain at three or more rows, and empirical calibration of multirow block priors remain separate questions.
+
+\section{Comparison with earlier work}
+The 1995 reference in the source is the two-author ASA proceedings chapter \cite{liu95}. Its bibliographic entry is confirmed in the source. Liu, Neuwald, and Lawrence \cite{liu}, Sections~2--4, sample local motif placements with column profiles and a fragmentation model. Liu and Lawrence \cite{liu99}, pp.~47--50 and the discussion on p.~51, review the Zhu block model alongside a separate global pair model with random gap parameters and identify multiple alignment as a setting for MCMC. Neuwald et al. \cite{neuwald}, algorithm description on pp.~1666--1668, use iterative ordered motif/profile models. These target laws differ from \eqref{eq:weight}.
+
+Holmes and Bruno \cite{holmes}, Section~3, develop exact block conditionals for node and branch alignments on a fixed tree under the TKF links model. Their node update already uses a constrained profile, with a latent ancestral sequence to be resampled. Jensen and Hein \cite{jensen}, Sections~2--4, give a genuine Gibbs sampler for alignment on a fixed binary tree in the TKF model, updating an ancestral sequence together with its three incident alignments. Lunter et al. \cite{lunter}, Methods, sample a joint tree and alignment posterior for the TKF process. Redelings and Suchard \cite{redelings}, pp.~406--408 and Appendix, use forward/backward profile constraints and Gibbs proposals. Their single-branch move is accepted with probability one; other moves use Metropolis correction for a different target indel prior. Suchard and Redelings \cite{bali} implement the joint MCMC in BAli-Phy. Nov\'ak et al. \cite{stat}, Section~2, implement joint evolutionary alignment and tree sampling in StatAlign with a modified TKF92 indel model. These are model-based solutions to Bayesian multiple-alignment sampling. The present construction preserves the pair block-alignment posterior, uses an explicit multirow block statistic, and avoids ancestral sequence and topology variables. The related repository draft for Allison and Wallace studies generic cut updates and score interpretations \cite{allison}; it takes an alignment weight as input, while \eqref{eq:weight} supplies a normalized observation model and its Zhu-specific specialization.
+
+\begin{thebibliography}{13}
+\bibitem{zhu} J. Zhu, J. S. Liu, and C. E. Lawrence. Bayesian adaptive sequence alignment algorithms. \emph{Bioinformatics} 14, 25--39 (1998). \url{https://doi.org/10.1093/bioinformatics/14.1.25}.
+\bibitem{liu95} J. S. Liu and C. E. Lawrence. Statistical models for multiple sequence alignment: unification and generalization. \emph{Proceedings of the American Statistical Association, Statistical Computing Section}, 21:1--8 (1995). Bibliography of \cite{zhu}, p.~39.
+\bibitem{liu} J. S. Liu, A. F. Neuwald, and C. E. Lawrence. Bayesian models for multiple local sequence alignment and Gibbs sampling strategies. \emph{JASA} 90, 1156--1170 (1995). \url{https://doi.org/10.1080/01621459.1995.10476622}.
+\bibitem{liu99} J. S. Liu and C. E. Lawrence. Bayesian inference on biopolymer models. \emph{Bioinformatics} 15, 38--52 (1999). \url{https://doi.org/10.1093/bioinformatics/15.1.38}.
+\bibitem{neuwald} A. F. Neuwald, J. S. Liu, D. J. Lipman, and C. E. Lawrence. Extracting protein alignment models from the sequence database. \emph{Nucleic Acids Research} 25, 1665--1677 (1997). \url{https://doi.org/10.1093/nar/25.9.1665}.
+\bibitem{holmes} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17, 803--820 (2001). \url{https://doi.org/10.1093/bioinformatics/17.9.803}.
+\bibitem{jensen} J. L. Jensen and J. Hein. Gibbs sampler for statistical multiple alignment. \emph{Statistica Sinica} 15, 889--907 (2005). \url{https://www3.stat.sinica.edu.tw/statistica/J15N4/J15N43/J15N43.html}.
+\bibitem{lunter} G. Lunter, I. Mikl\'os, A. Drummond, J. L. Jensen, and J. Hein. Bayesian coestimation of phylogeny and sequence alignment. \emph{BMC Bioinformatics} 6, 83 (2005). \url{https://doi.org/10.1186/1471-2105-6-83}.
+\bibitem{redelings} B. D. Redelings and M. A. Suchard. Joint Bayesian estimation of alignment and phylogeny. \emph{Systematic Biology} 54, 401--418 (2005). \url{https://doi.org/10.1080/10635150590947041}.
+\bibitem{bali} M. A. Suchard and B. D. Redelings. BAli-Phy: simultaneous Bayesian inference of alignment and phylogeny. \emph{Bioinformatics} 22, 2047--2048 (2006). \url{https://doi.org/10.1093/bioinformatics/btl175}.
+\bibitem{stat} A. Nov\'ak, I. Mikl\'os, R. Lyngs\o, and J. Hein. StatAlign: an extendable software package for joint Bayesian estimation of alignments and evolutionary trees. \emph{Bioinformatics} 24, 2403--2404 (2008). \url{https://doi.org/10.1093/bioinformatics/btn457}.
+\bibitem{allison} Phylogenetics Open Questions, answer draft \texttt{allison1994.6}, PR 907. \url{https://github.com/vltanh/phylogenetics-open-questions/pull/907}.
+\bibitem{levin} D. A. Levin and Y. Peres, with E. L. Wilmer. \emph{Markov Chains and Mixing Times}, second edition. AMS (2017), Chapter 4. \url{https://pages.uoregon.edu/dlevin/MARKOV/markovmixing.pdf}.
+\end{thebibliography}
+\end{document}

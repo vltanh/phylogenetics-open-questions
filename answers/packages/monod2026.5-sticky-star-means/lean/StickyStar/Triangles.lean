@@ -33,11 +33,11 @@ theorem incident_difference_bound (v : Array X) {r a b : X}
   by_cases hab : a = b
   · subst b
     simpa only [sub_self, abs_zero] using triangleSum_nonneg v
-  · have hterm : triOsc (v r a) (v r b) (v a b) ≤ triangleSum v :=
+  · have bound : triOsc (v r a) (v r b) (v a b) ≤ triangleSum v :=
       term_le_tripleSum (fun i j k => triOsc (v i j) (v i k) (v j k))
         (fun i j k _ => triOsc_nonneg (v i j) (v i k) (v j k))
         (r := r) (a := a) (b := b) ⟨hra, hrb, hab⟩
-    exact (abs_sub_le_triOsc (v r a) (v r b) (v a b)).trans hterm
+    exact (abs_sub_le_triOsc (v r a) (v r b) (v a b)).trans bound
 
 theorem any_difference_bound (v : Array X) (hs : Symmetric v)
     {a b c d : X} (hab : a ≠ b) (hcd : c ≠ d) :
