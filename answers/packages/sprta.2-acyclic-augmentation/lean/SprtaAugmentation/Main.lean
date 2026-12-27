@@ -1,7 +1,6 @@
 import SprtaAugmentation.Defs
 
 /-!
-Source-reviewed draft, not compiled in this task.
 The proofs below establish the actual closed-walk correspondence. In particular,
 neither the interaction criterion nor the port reduction occurs as a hypothesis.
 -/
@@ -19,7 +18,7 @@ theorem single (h : R x y) : Walk R x y := .cons h (.nil y)
 theorem append (h : Walk R x y) (k : Walk R y z) : Walk R x z := by
   induction h with
   | nil => exact k
-  | cons h _ ih => exact .cons h ih
+  | cons h _ ih => exact .cons h (ih k)
 
 theorem mono (hRS : ∀ a b, R a b → S a b) (h : Walk R x y) : Walk S x y := by
   induction h with
@@ -148,7 +147,15 @@ theorem line_graph_criterion {I : Type u} {E : Type v}
     intro x y h
     exact False.elim h
   have h := interaction_criterion (fun (_ _ : I) => False) chosen source target hempty
-  simpa only [Augmented, Interaction, LineGraph, walk_empty_iff, false_or] using h
+  have base : Augmented (fun (_ _ : I) => False) chosen source target =
+      Proposal chosen source target := by
+    funext i j
+    simp [Augmented]
+  have edges : Interaction (fun (_ _ : I) => False) chosen source target =
+      LineGraph chosen source target := by
+    funext e f
+    simp [Interaction, LineGraph, walk_empty_iff]
+  rwa [base, edges] at h
 
 section Ports
 

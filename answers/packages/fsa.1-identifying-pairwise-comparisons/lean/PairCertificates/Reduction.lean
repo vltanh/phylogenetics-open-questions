@@ -151,6 +151,7 @@ theorem identification_budget_iff [Fintype V] (G : EdgeData V) (hm : 0 < G.count
   have hsum : (graphEdges G).card + (graphGuards G).card = 5 * G.count - 2 := by
     rw [graphEdges_card, graphGuards_card]
     omega
+  unfold graphGuards at hsum
   constructor
   · rintro ⟨Q, hQ, hbound⟩
     apply (design_budget_iff (graphEdges G)
@@ -172,8 +173,9 @@ theorem graph_canonical_identifies (G : EdgeData V) (hm : 0 < G.count)
 
 theorem graph_canonical_card (G : EdgeData V) (hm : 0 < G.count) (C : Finset V) :
     (canonicalQueries (graphEdges G) (graphGuards G) C).card = 5 * G.count - 2 + C.card := by
-  rw [card_canonicalQueries (graphEdges G)
-    (guardQueries_isGuardFamily (graphReps G) (2 * G.count)) C,
+  have hh : GuardFamily (graphGuards G) :=
+    guardQueries_isGuardFamily (graphReps G) (2 * G.count)
+  rw [card_canonicalQueries (graphEdges G) hh C,
     graphEdges_card, graphGuards_card]
   omega
 

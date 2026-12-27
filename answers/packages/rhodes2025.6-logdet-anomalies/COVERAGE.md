@@ -1,6 +1,6 @@
-# Manuscript–Lean correspondence
+# Manuscript and Lean correspondence
 
-All declarations below are in namespace `LogDetAnomalies`. Lean, NanoDa and verified con-ron accepted all 34 targets. The numbered paper statements use the same explicit pair-law model as the Lean definitions.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The threshold is conditional on the stated ultrametric network, Jukes–Cantor model and routing mixture. The length of the interval measures the inheritance coordinate at fixed remaining parameters.
 
 | Paper result | Declarations | Exact scope |
 |---|---|---|

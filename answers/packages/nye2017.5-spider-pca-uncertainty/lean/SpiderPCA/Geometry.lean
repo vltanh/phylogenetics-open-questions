@@ -2,7 +2,7 @@ import SpiderPCA.Defs
 
 noncomputable section
 namespace SpiderPCA
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 lemma tail_le_sq {r a q : ℝ} (hr : 0 ≤ r) (ha : 0 ≤ a)
     (hq : 0 ≤ q) (hqa : q ≤ a) : (max (r-a) 0)^2 ≤ (r-q)^2 := by
@@ -33,15 +33,15 @@ theorem cross_projection (i j : α) (hij : i ≠ j) (a b : ℝ)
     · by_cases hxi : x.ray = i
       · simpa [crossResidual, squaredDistance, hy, hxi] using tail_le_sq hx ha hyr hya
       · by_cases hxj : x.ray = j
-        · simpa [crossResidual, squaredDistance, hy, hxi, hxj] using tail_le_other hx hb hyr
-        · simp only [crossResidual, hxi, hxj, if_false, squaredDistance, hy]
+        · simpa [crossResidual, squaredDistance, hy, hxi, hxj, hij, Ne.symm hij] using tail_le_other hx hb hyr
+        · simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_false, squaredDistance, hy]
           nlinarith [sq_nonneg y.radius, mul_nonneg hx hyr]
     · by_cases hxi : x.ray = i
       · have hxy : x.ray ≠ j := by simpa [hxi] using hij
-        simpa [crossResidual, squaredDistance, hy, hxi, hxy] using tail_le_other hx ha hyr
+        simpa [crossResidual, squaredDistance, hy, hxi, hxy, hij] using tail_le_other hx ha hyr
       · by_cases hxj : x.ray = j
-        · simpa [crossResidual, squaredDistance, hy, hxi, hxj] using tail_le_sq hx hb hyr hyb
-        · simp only [crossResidual, hxi, hxj, if_false, squaredDistance, hy]
+        · simpa [crossResidual, squaredDistance, hy, hxi, hxj, hij, Ne.symm hij] using tail_le_sq hx hb hyr hyb
+        · simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_false, squaredDistance, hy]
           nlinarith [sq_nonneg y.radius, mul_nonneg hx hyr]
   · by_cases hxi : x.ray = i
     · by_cases hxa : x.radius ≤ a
@@ -52,11 +52,11 @@ theorem cross_projection (i j : α) (hij : i ≠ j) (a b : ℝ)
     · by_cases hxj : x.ray = j
       · by_cases hxb : x.radius ≤ b
         · refine ⟨⟨j, x.radius⟩, Or.inr ⟨rfl, hx, hxb⟩, ?_⟩
-          simp [squaredDistance, crossResidual, hxi, hxj, max_eq_right (by linarith : x.radius-b ≤ 0)]
+          simp [squaredDistance, crossResidual, hxi, hxj, hij, Ne.symm hij, max_eq_right (by linarith : x.radius-b ≤ 0)]
         · refine ⟨⟨j, b⟩, Or.inr ⟨rfl, hb, le_rfl⟩, ?_⟩
-          simp [squaredDistance, crossResidual, hxi, hxj, max_eq_left (by linarith : 0 ≤ x.radius-b)]
+          simp [squaredDistance, crossResidual, hxi, hxj, hij, Ne.symm hij, max_eq_left (by linarith : 0 ≤ x.radius-b)]
       · refine ⟨⟨i, 0⟩, Or.inl ⟨rfl, le_rfl, ha⟩, ?_⟩
-        simp [squaredDistance, crossResidual, hxi, hxj]
+        simp [squaredDistance, crossResidual, hxi, hxj, hij, Ne.symm hij]
 
 lemma penalty_nonneg (D : List (Datum α)) (hD : Valid D) (i : α) (a : ℝ) :
     0 ≤ penalty D i a := by
@@ -76,14 +76,14 @@ theorem score_decomposition (D : List (Datum α)) (i j : α) (hij : i ≠ j) (a 
     by_cases hxi : x.point.ray = i
     · have hxj : x.point.ray ≠ j := by simpa [hxi] using hij
       simp only [crossLoss, total, score, penalty, List.map_cons, List.sum_cons] at *
-      simp only [crossResidual, hxi, hxj, if_true, if_false] at *
+      simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_true, if_false] at *
       linarith
     · by_cases hxj : x.point.ray = j
       · simp only [crossLoss, total, score, penalty, List.map_cons, List.sum_cons] at *
-        simp only [crossResidual, hxi, hxj, if_true, if_false] at *
+        simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_true, if_false] at *
         linarith
       · simp only [crossLoss, total, score, penalty, List.map_cons, List.sum_cons] at *
-        simp only [crossResidual, hxi, hxj, if_true, if_false] at *
+        simp only [crossResidual, hxi, hxj, hij, Ne.symm hij, if_true, if_false] at *
         linarith
 
 lemma penalty_zero_iff (D : List (Datum α)) (hD : Valid D) (i : α) (a : ℝ) :

@@ -1,10 +1,17 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace OutgroupRestriction
 
 abbrev Arcs := Finset (ℕ × ℕ)
 
-/-- The two rooted trinets of Section 3, with labels a=1, b=8, c=9. -/
+/-- Rooted trinets in the single-card obstruction, with labels a=1, b=8, c=9. -/
 def withTwoReticulations : Arcs :=
   {(0, 1), (0, 2), (2, 4), (2, 5), (4, 5), (4, 6), (5, 6), (6, 10), (10, 8), (10, 9)}
 

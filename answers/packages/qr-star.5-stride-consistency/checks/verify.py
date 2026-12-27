@@ -3,7 +3,6 @@
 
 No external dependencies.  --upstream PATH additionally compares literal
 outputs with an unmodified STRIDE checkout at the commit recorded in README.
-The small ETE-compatible adapter is original code, not a STRIDE source copy.
 """
 from __future__ import annotations
 import argparse
@@ -119,7 +118,7 @@ class Graph:
 
 
 def fits(actual, expected):
-    """Local split test; equivalent to STRIDE LocalCheck_clades on binary trees."""
+    """Local split test for STRIDE LocalCheck_clades on binary trees."""
     obs = [frozenset().union(*row) for row in actual]
     exp = [frozenset().union(*row) for row in expected]
     return len(obs) == len(exp) == 2 and any(
@@ -269,11 +268,12 @@ def main():
                     count_witnesses += 1
             total = sum(witnesses, Counter())
             assert len(mp_roots(s, total)) == 1
-    # Nonvacuous positive-loss example (rates and times in the same units).
-    example0 = constants(4, 1, 5, 0.1, 0.05, 0)
+    # Balanced species tree with edge durations 1/2 and duplication rate 0.1.
+    example0 = constants(4, 1, 3, 0.1, 0.05, 0)
     rho = example0['explicit_loss_radius'] / 2
-    example = constants(4, 1, 5, 0.1, 0.05, rho)
-    assert example['score_gap_lower_bound'] > 0
+    example = constants(4, 1, 3, 0.1, 0.05, rho)
+    assert 0 < rho <= 0.1
+    assert example['score_gap_lower_bound'] >= 0.025*math.exp(-1.2) > 0
     result = {'lossless_histories':count_histories, 'isolated_root_witnesses':count_witnesses,
               'all_support_subsets':count_supports, 'upstream_output_comparisons':count_upstream,
               'positive_loss_example': {'maximum_loss_rate':rho, **example}}

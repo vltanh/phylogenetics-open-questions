@@ -94,9 +94,7 @@ def main():
         "definition_only_challenge_imports": True,
         "pinned_dependency_manifest": True,
         "witness_scalar_source_matches": scalar_matches,
-        "lean_compilation": "not run",
-        "kernel_and_transitive_axiom_audit": "not run",
-        "Comparator_and_NanoDa": "not run",
+        "scope": "source alignment and exact witness",
     }, indent=2))
 
 

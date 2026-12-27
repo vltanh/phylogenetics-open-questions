@@ -11,8 +11,8 @@
 \maketitle
 \begin{abstract}
 The \(\widehat s\)-shape statistic on \(n\) phylogenetic leaves equals
-Fill's shape functional on \(n-1\) binary-search-tree keys. This
-identification supplies both model laws, including the uniform
+Fill's shape functional on \(n-1\) binary-search-tree keys. The published
+correspondence supplies both model laws, including the uniform
 variance asymptotic \(8(1-\log2)n\log n\) in natural-log units.
 We give exact finite moment sums including the root. A comparison
 with a cherry-count test proves that the equal-prior test based on
@@ -20,7 +20,7 @@ the shape statistic distinguishes Yule from uniform sampling with
 exponentially decreasing error.
 \end{abstract}
 
-\section{Which logarithm and which size?}
+\section{Logarithm base and the number of internal keys}
 Following Fischer et al.\ \cite[Ch.~9, pp.~89--91]{survey}, for a binary
 tree with \(n\) leaves define
 \(S(T)=\sum_{v\text{ internal}}\log(n_v-1)\), where \(n_v\) counts
@@ -29,6 +29,8 @@ the convention of base two. We use natural logs; dividing by
 \(\log b\) gives the statistic in any base \(b>1\), and divides
 the variance by \((\log b)^2\).
 
+Blum, Fran\c{c}ois and Janson \cite[Remark~5 and Section~3, Lemmas~1--2]{bfj}
+give the correspondence under both sampling laws and identify the likelihood test.
 After orienting the two children of every fork independently and
 uniformly, remove the external leaves to obtain an ordered binary
 skeleton with \(m=n-1\) keys. A subtree with \(k\) descendant leaves
@@ -50,10 +52,13 @@ The internal-key count above explains which statistic receives
 Fill's moment theorem. Their exchangeable clade sum (Proposition 10
 in the journal article) runs to \(n-1\); counting all the vertices
 of the stated statistic requires adding the deterministic root
-\(\log(n-1)\). Bauman--Rosenberg \cite[Sec.~6.1]{br} point this
-out for Yule. The same correction applies to PDA.
+\(\log(n-1)\). Bauman--Rosenberg \cite[Thm.~6.2]{br} point this
+out for Yule. The same correction applies to PDA. We use the corrected
+clade sum below. The termwise estimate in the proof of
+\cite[Thm.~12]{cleary} fails at \(k=2\) when \(n\ge3\), since
+\(\log(k-1)=0\) there.
 
-\section{The published solution}
+\section{Finite moments and limiting distributions}
 For \(2\le k\le n\), write \(A(n,k)\) for the expected number of
 \(k\)-leaf clades, and \(p_k(i)\) for the left daughter probability
 at \(1\le i<k\). Under Yule use
@@ -104,7 +109,8 @@ product gives \(Q(T)=\prod_v(n_v-1)^{-1}=e^{-S(T)}\), while its
 PDA probability equals \(1/C_{n-1}\). Thus the rule is optimal
 for equal priors. The same likelihood ratio holds after forgetting
 the orientation, since it is constant on all representatives of an
-unordered shape.
+unordered shape. McKenzie and Steel \cite{ms} previously used the
+different cherry distributions to test the two models.
 \begin{theorem}
 There are constants \(A,c_0>0\) independent of \(n\) such that
 each of the two error probabilities of this \(S\)-only rule is at
@@ -120,8 +126,10 @@ Hence for \(X_m=J_m-m/3\),
  \E(\epsilon_{m+1}\mid T_m)=0,\quad |\epsilon_{m+1}|\le1.
 \]
 For \(n\ge3\), \(X_3=0\), and \(X_n\) is a sum of these martingale
-differences with deterministic weights in \([0,1]\). Azuma's
-inequality bounds the lower-tail error by \(e^{-n/1152}\).
+differences. The weight on \(\epsilon_{m+1}\) is
+\((m-1)m/[(n-2)(n-1)]\) for \(3\le m<n\), hence at most one.
+Azuma's inequality \cite{azuma} at deviation \(n/24\) bounds the
+lower-tail error by \(e^{-n/1152}\).
 
 In a plane skeleton with \(j\) cherries, the cherries are childless
 keys, there are \(j-1\) keys with two children and \(n-2j\)
@@ -132,13 +140,17 @@ side of each unary child gives exactly
 \[
  C_{j-1}\binom{n-2}{2j-2}2^{n-2j}
 \]
-such plane skeletons. Since \(C_{j-1}\le4^{j-1}\) and
+such plane skeletons. Dividing by \(C_{n-1}\) gives the rooted PDA
+cherry law of Wu and Choi \cite[Thm.~6, Eq.~(20)]{wu}, after
+cancelling the factorials. Since \(C_{j-1}\le4^{j-1}\) and
 \(C_{n-1}\asymp4^{n-1}n^{-3/2}\), the PDA upper-tail probability
 is bounded by a constant times \(n^{3/2}\) times the corresponding
 upper tail of \(\mathrm{Bin}(n-2,1/2)\) at \(2j-2\ge7n/12-2\).
-For sufficiently large \(n\) this threshold exceeds the binomial
-mean by at least \(n/24\), giving \(e^{-\Omega(n)}\) by Hoeffding's
-inequality. Both cherry-test errors are exponentially small. The
+For \(n\ge24\) this threshold exceeds the binomial mean by at least
+\(n/24\). Hoeffding's inequality \cite[Thm.~2]{hoeffding}
+then bounds the binomial tail by \(e^{-n/288}\).
+The polynomial factor is absorbed into a bound proportional to
+\(e^{-n/1152}\). Both cherry-test errors decay at least at that rate. The
 sum of the corresponding likelihood-test errors is no larger, by
 equal-prior optimality. Changing the constants covers the finitely
 many small sizes.
@@ -149,7 +161,18 @@ weights, the cherry counting formula, and all linear and quadratic
 coefficients when \(\log(k)\) is represented in the formal symbols
 \(\log p\) at primes \(p\). The cherry sum normalizes to the Catalan
 number through 256 leaves.
-\begin{thebibliography}{9}
+
+\paragraph{Formalization.}
+The Lean package proves the skeleton bijection and key-count shift,
+the pointwise score identity, the two exact finite moment sums,
+the plane shape probabilities, equal-prior optimality, and transfer
+from a bound on both errors of a comparison test. The cherry count
+enumeration and concentration bounds are proved above. The limiting
+laws are consequences of the cited results.
+
+\paragraph{Yule covariance formula.} The unreviewed preprint \cite[Thms.~5.10 and 6.2, Eq.~(6.4), App.~A.5]{br} gives the corrected finite Yule mean and also the variance, by contracting the clade-number covariance with the log-size toll. Its model is Yule throughout this calculation.
+
+\begin{thebibliography}{99}
 \bibitem{survey} M.~Fischer et al., \emph{Tree Balance Indices}
 (2023), \href{https://doi.org/10.1007/978-3-031-39800-1_9}{Ch.~9}.
 \bibitem{fill} J.~A.~Fill, \href{https://onlinelibrary.wiley.com/doi/abs/10.1002/\%28SICI\%291098-2418\%28199601\%298\%3A1\%3C1\%3A\%3AAID-RSA1\%3E3.0.CO\%3B2-1}{On the distribution of binary search trees under the random permutation model}, RSA (1996).
@@ -157,9 +180,19 @@ number through 256 leaves.
 \bibitem{cleary} S.~Cleary, M.~Fischer and K.~St.~John,
 \href{https://doi.org/10.1007/s11538-025-01522-1}{The GFB tree and tree imbalance indices} (2025).
 \bibitem{br} D.~J.~Bauman and N.~A.~Rosenberg,
-\href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape} (2026).
+\href{https://arxiv.org/abs/2610.40894}{Basis statistics for phylogenetic tree shape}, unreviewed preprint (2026).
 \bibitem{zhu} S.~Zhu, C.~Than and T.~Wu, \href{https://arxiv.org/abs/1407.3880}{Clades and clans: a comparison study of two evolutionary models} (2015).
-\bibitem{martinez} T.~Martínez Coronado, \href{https://portalinvestigacio.uib.es/documentos/618a15fb284ce15c8f46422f}{New results on old and new balance indices}, thesis (2020).
+\bibitem{martinez} T.~Martínez Coronado, \href{https://repositori.uib.cat/items/a6cef9fb-3c0f-44ff-83fd-93c675fb5708}{New results on old and new balance indices}, thesis (2022).
 \bibitem{companion} T.-A.~Vu-Le, \href{https://github.com/vltanh/phylogenetics-open-questions/pull/616}{Finite Colless-like moments and a uniform variance bound}, companion draft (2026).
+\bibitem{bfj} M.~G.~B.~Blum, O.~Fran\c{c}ois, and S.~Janson,
+\href{https://doi.org/10.1214/105051606000000547}{The mean, variance and limiting distribution of two statistics sensitive to phylogenetic tree balance}, Ann.~Appl.~Probab. (2006).
+\bibitem{ms} A.~McKenzie and M.~Steel,
+\href{https://doi.org/10.1016/S0025-5564(99)00060-7}{Distributions of cherries for two models of trees}, Math.~Biosci. (2000).
+\bibitem{wu} T.~Wu and K.~P.~Choi,
+\href{https://doi.org/10.1016/j.tpb.2015.11.004}{On joint subtree distributions under two evolutionary models}, Theor.~Popul.~Biol. (2016).
+\bibitem{azuma} K.~Azuma,
+\href{https://doi.org/10.2748/tmj/1178243286}{Weighted sums of certain dependent random variables}, Tohoku Math.~J. (1967).
+\bibitem{hoeffding} W.~Hoeffding,
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}, J.~Amer.~Statist.~Assoc. (1963).
 \end{thebibliography}
 \end{document}

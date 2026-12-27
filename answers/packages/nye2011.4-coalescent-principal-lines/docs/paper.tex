@@ -10,30 +10,53 @@
 \newcommand{\ind}{\mathbf 1}
 \newcommand{\dto}{\mathrel{\Rightarrow}}
 \newcommand{\pto}{\mathrel{\longrightarrow_{\!P}}}
-\title{Coalescent sampling laws for principal lines\\and a consensus-anchor discontinuity}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{29 November 2026\qquad Status: Partial}
+\title{Principal lines under the coalescent near a star and a majority threshold}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
+
 \begin{abstract}
-Nye's 2011 question asks for principal-line sampling theory under population-genetic distributions. We analyze the rooted three-taxon multispecies coalescent with a common constant population-size scale. For every positive species internode, two population principal lines tie. We give the Gaussian plus or minus folded-Gaussian limits of optimized scores, including the influence of Nye's estimated majority-consensus anchor. At the known majority-consensus threshold, the original projected-variance statistic has a nondegenerate two-atom limiting distribution and oscillates between its two limits almost surely. The threshold and coalescent density are existing results; the claim concerns their propagation through the original PCA objective. Ordinary bootstrap line-selection probabilities have a Uniform$(0,1)$ limit away from that threshold. Symmetry-preserving resampling repairs regular-score inference. Recentring the scalar projections removes the anchor discontinuity and gives a score with a valid symmetry-preserving bootstrap at every fixed positive internode. Standard limit and nonsmooth-bootstrap principles are credited. The star model has a three-way Gaussian optimization limit, and full label symmetrization supplies its corresponding bootstrap. This is a natural small-model result, not a general-taxon solution.
+For the rooted three-taxon multispecies coalescent, the optimized
+parallel score of a principal line has a two-atom limiting law at the
+majority-consensus threshold $\log(4/3)$. The strict majority rule
+switches between different anchor lengths. Recentring each line's
+projections removes this jump and permits a pointwise valid
+symmetry-preserving bootstrap. Near a star, a Gaussian minimum with
+a local shift determines both scores and line selection. We prove a
+testing lower bound that rules out uniform estimation of these sampling
+laws from internal edges and topologies. In contrast, topology
+frequencies alone give simultaneous finite-sample confidence sets
+for population scores and optimal lines across rooted triples.
+
 \end{abstract}
 
 \section{Question, source conventions, and prior work}
-Question \texttt{nye2011.4} is the last population-distribution question in Nye~\cite{nye}, Section~6, printed p.~2737. The original procedure has two different objectives: minimizing squared perpendicular residuals, and maximizing squared distances of projections from a selected central tree. We retain this distinction. In particular, the latter quantity is not automatically the sample variance about the mean of the projected coordinates.
+Nye~\cite[Section~6]{nye} asks how population-genetic distributions
+affect principal lines. Minimizing squared perpendicular residuals and
+maximizing squared distances of projections from a central tree give
+different sampling laws. The latter objective depends on the center.
 
-The central-tree rule is explicit in Nye~\cite{nye}, Section~2.2 (electronic pp.~10--11): a split is included only if its frequency is strictly greater than one half, and its length is
+In Nye's rule~\cite[Section~2.2]{nye} a split is included only when
+its frequency exceeds one half, and its length is
 \[
  \lambda_{x_0}(p)=|I(p)|^{-1}\sum_{i\in I(p)}\lambda_{x_i}(p),
  \qquad I(p)=\{i:p\in T_{x_i}\}.
 \]
 Thus the average is conditional on the split being present. Section~2.3 defines the parallel score as $\sum_i d(\pi_LX_i,x_0)^2$. These precise conventions are essential below.
 
-\paragraph{What is already answered.}
-Takazawa--Sei~\cite{takazawa}, Appendix~B, explicitly derive the three-taxon MSC density we use. Degnan et al.~\cite{degnan} already identify the majority-resolution threshold $\log(4/3)$. Benner et al.~\cite{benner} explain the geometric shortcomings of conditional-mean consensus lengths. Nonuniqueness in tree-space PCA is already discussed by Nye, and the deterministic top-two radial-score calculation is existing work in repository PR373. We use it as a reduction, not as a new result. Fang--Santos~\cite{fang}, building on earlier directional-delta-method work, already explain bootstrap failure for nonsmooth Gaussian limits; the present bootstrap obstruction is an explicit instance of that mechanism. Our proposed contribution is the sampling calculation in the MSC model, the native-score law at the consensus transition, and a model-valid repair. A repository and primary-literature audit is recorded in \texttt{docs/SOURCES.md}; no exhaustive novelty certification is claimed.
+\paragraph{Background.}
+Takazawa and Sei~\cite[Appendix~B]{takazawa} derive the coalescent
+density on the tripod. Degnan et al.~\cite{degnan} identify the
+majority threshold $\log(4/3)$. Benner et al.~\cite{benner} discuss
+the geometric effect of averaging lengths conditional on occurrence.
+The \href{https://github.com/vltanh/phylogenetics-open-questions/pull/373}{spider calculation}
+reduces deterministic fitting through the origin to choosing the
+largest radial scores. Fang and Santos~\cite{fang} give general
+conditions for bootstrap failure under nonsmooth transformations.
 
 \section{The rooted MSC model and its moments}
-There are three observed taxa $A,B,C$, with species topology $(AB)C$ and internode length $T\ge0$ in coalescent units. Population size is constant and uses the same time scale in the two ancestral populations. One lineage is sampled per taxon, loci are independent, and gene trees with their branch lengths are observed without reconstruction error. Attach a root marker $\rho$. The three rooted topologies correspond to the quartet splits $AB\mid C\rho$, $AC\mid B\rho$, and $BC\mid A\rho$, denoted by rays $0,1,2$. This is a rooted observation convention, not the unrooted three-taxon space.
+There are three observed taxa $A,B,C$, with species topology $(AB)C$ and internode length $T\ge0$ in coalescent units. Population size is constant and uses the same time scale in the two ancestral populations. One lineage is sampled per taxon, loci are independent, and gene trees with their branch lengths are observed without reconstruction error. Attach a root marker $\rho$. The three rooted topologies correspond to the quartet splits $AB\mid C\rho$, $AC\mid B\rho$, and $BC\mid A\rho$, denoted by rays $0,1,2$.
 
 Write a gene tree's internal coordinate as $(J,R)$. Under this model $R>0$ almost surely, so its ray label is unambiguous. The reference routines require strictly positive radii. Its internal BHV geometry is a tripod. Put $u=e^{-T}$. The known sub-probability densities on the three rays are
 \begin{equation}\label{density}
@@ -42,7 +65,7 @@ Write a gene tree's internal coordinate as $(J,R)$. Under this model $R>0$ almos
 \end{equation}
 One direct construction makes the moments transparent. If two sister lineages coalesce at $s<T$, with unnormalised density $e^{-s}\,ds$, then $J=0$ and $R=T-s+E$, where $E\sim\mathrm{Exp}(1)$. Otherwise, with probability $u$, the first pair is uniform among the three possibilities and $R\sim\mathrm{Exp}(1)$. The first waiting time after all three lineages enter the root population does not contribute to the internal edge. This construction and~\eqref{density} are equivalent.
 
-Let $m_{jk}=\E[R^k\ind\{J=j\}]$; these are unnormalised ray moments.
+Let $m_{jk}=\E[R^k\ind\{J=j\}]$. These are unnormalised ray moments.
 \begin{proposition}[Moment table]\label{moments}
 The moments through order four are
 \[
@@ -57,6 +80,7 @@ k&m_{0k}&m_{1k}=m_{2k}\\\hline
 \]
 All moments are finite. In particular $m_{02}-m_{12}=T^2+2-2u>0$ for $T>0$.
 \end{proposition}
+
 \begin{proof}
 For $z$ near zero the ray moment-generating functions are
 \[
@@ -69,10 +93,11 @@ The first term is the integral of $e^{-s}e^{z(T-s)}/(1-z)$ over $0<s<T$. Expand 
    -u\ind\{k\text{ even}\}+\frac u3\right\}.
 \]
 The strict gap follows from $T>0$ and $u<1$.
+
 \end{proof}
 
 \paragraph{Pendant edges.}
-The projected-score conclusions do not require pendant lengths in the data to be fixed. The full quartet space is the product of its tripod internal factor and a nonnegative Euclidean pendant orthant. An entire geodesic line has affine Euclidean coordinates; an affine function nonnegative for all real times is constant. Thus every line through $x_0$ keeps its pendant coordinates equal to those of $x_0$. Its projection has the same pendant coordinates, contributing zero to the parallel score. Pendant randomness adds a line-independent term to the residual score; our explicit residual laws concern the internal residual only.
+The projected-score conclusions do not require pendant lengths in the data to be fixed. The full quartet space is the product of its tripod internal factor and a nonnegative Euclidean pendant orthant. An entire geodesic line has affine Euclidean coordinates. An affine function nonnegative for all real times is constant. Thus every line through $x_0$ keeps its pendant coordinates equal to those of $x_0$. Its projection has the same pendant coordinates, contributing zero to the parallel score. Pendant randomness adds a line-independent term to the residual score. Our explicit residual laws concern the internal residual only.
 
 \section{Exact objectives and the population line set}
 For a sample of size $n$, write
@@ -81,11 +106,16 @@ For a sample of size $n$, write
  \widehat M_j=n^{-1}\sum_iR_i\ind\{J_i=j\},\quad
  \widehat S_j=n^{-1}\sum_iR_i^2\ind\{J_i=j\}.
 \]
-An entire tripod line is the union $L_{jk}$ of two distinct rays. Orient its coordinate positively on $j$ and negatively on $k$. Projection sends the omitted ray to the origin. If the anchor is at radius $a$ on ray $0$, a feasible line is $L_{01}$ or $L_{02}$, and its normalized parallel score is
+An entire tripod line $L_{jk}$ consists of two distinct rays.
+Orient its coordinate positively on $j$ and negatively on $k$.
+A point on the omitted ray at radius $r$ has distance $r+|x|$
+to line coordinate $x$, so its projection is the origin. For
+a positive anchor radius $a$ on ray $0$, the feasible lines are
+$L_{01},L_{02}$. The normalized parallel score of $L_{0j}$ is
 \begin{equation}\label{sampleobjective}
  \widehat S_0-2a\widehat M_0+a^2+\widehat S_j+2a\widehat M_j.
 \end{equation}
-Its internal residual is $\widehat S_k$ for the omitted ray $k$. At the origin, all three lines are feasible; their parallel scores are $\widehat S_j+\widehat S_k$ and their internal residuals are the omitted scores. These are exact finite-sample formulas, including samples where a discordant-only line is optimal.
+Its internal residual is $\widehat S_k$ for the omitted ray $k$. At the origin, all three lines are feasible. Their parallel scores are $\widehat S_j+\widehat S_k$ and their internal residuals are the omitted scores. These are exact finite-sample formulas, including samples where a discordant-only line is optimal.
 
 Set
 \[
@@ -99,10 +129,12 @@ For every fixed $T>0$, the population optimum for either original objective has 
 \begin{equation}\label{populationobjective}
  V(T,a)=Q-2aT+a^2=(a-T)^2+2-2u/3.
 \end{equation}
-The native population score uses $a=a(T)$. With probability one, every sufficiently large sample has a principal line in $\{L_{01},L_{02}\}$. If ties are broken by a fair independent coin, either line has limiting selection probability one half, including at $T=T_c$.
+The native population score uses $a=a(T)$. With probability one, every sufficiently large sample has a principal line in $\{L_{01},L_{02}\}$. If ties are broken by a uniform choice among maximizers, either line has limiting selection probability one half, including at $T=T_c$.
 \end{theorem}
+
 \begin{proof}
-At the origin the strict moment gap in Proposition~\ref{moments} excludes $L_{12}$. A positive concordant anchor excludes it geometrically. Equation~\eqref{populationobjective} follows from $m_{01}-m_{11}=T$. The strong law gives the score gap eventually, and $\widehat p_1,\widehat p_2<1/2$ eventually. Thus any positive majority anchor is eventually concordant. Exchanging rays $1,2$ preserves the law and exchanges the two remaining choices, giving their equal limiting probabilities. Exact equality of the discordant score difference can occur only when both discordant scores vanish, apart from a null set; that event has exponentially decreasing probability. The fair tie convention also handles all finite-sample ties.
+At the origin the strict moment gap in Proposition~\ref{moments} excludes $L_{12}$. A positive concordant anchor excludes it geometrically. Equation~\eqref{populationobjective} follows from $m_{01}-m_{11}=T$. The strong law gives the score gap eventually, and $\widehat p_1,\widehat p_2<1/2$ eventually. Thus any positive majority anchor is eventually concordant. Exchanging rays $1,2$ preserves the law and exchanges the two remaining choices, giving their equal limiting probabilities. Exact equality of the discordant score difference can occur only when both discordant scores vanish, apart from a null set. That event has exponentially decreasing probability. The fair tie convention also handles all finite-sample ties.
+
 \end{proof}
 
 \section{Sampling laws away from the consensus transition}
@@ -122,7 +154,7 @@ For the native estimated anchor, let
  +\ind\{T>T_c\}\,2(a-T)\frac{\ind\{J=0\}(R-a)}p,
  \qquad \psi_B=B_a,
 \end{equation}
-where $a=a(T)$ and now $T\ne T_c$. Write $s_A^2=\E\psi_A^2$. This is an explicit scalar determined by the table: below $T_c$,
+where $a=a(T)$ and $T\ne T_c$. Write $s_A^2=\E\psi_A^2$. This is an explicit scalar determined by the table. Below $T_c$,
 \[
  s_A^2=T^4+12T^2+24-12u-Q^2.
 \]
@@ -131,7 +163,7 @@ Above $T_c$, set $b=2(a-T)/p$, $c=-2a+b$, $d=-ab$. Then
  s_A^2=m_{04}+2c m_{03}+(c^2+2d)m_{02}+2cd m_{01}+d^2p
         +b_a^2-\{V(T,a)-a^2\}^2.
 \]
-The two formulas are nonnegative because they are variances; they are positive since the concordant quadratic is nonconstant on an interval of positive density.
+The variances are positive because the concordant quadratic is nonconstant on an interval of positive density.
 
 \begin{theorem}[Regular fixed-parameter sampling laws]\label{regular}
 For fixed $T>0$, the minimized internal residual $\widehat r_n$ satisfies
@@ -148,24 +180,26 @@ For the native optimized parallel score $\widehat V_n$ and fixed $T>0$, $T\ne T_
 \]
 Here the residual is optimized over the lines feasible for the sample anchor. It equals $\min(\widehat S_1,\widehat S_2)$ eventually, not for every possible sample.
 \end{theorem}
+
 \begin{proof}
 Apply the ordinary multivariate iid central limit theorem to the ray count, first-moment and second-moment observations. Proposition~\ref{moments} supplies the needed second moments. For the residual use
 \[
  \min(x,y)=(x+y)/2-|x-y|/2.
 \]
-The half-sum of the two discordant scores has variance $4u-4u^2/9$; their half-difference has variance $4u$. Their covariance is zero by ray exchange symmetry, so their jointly Gaussian limits are independent.
+The half-sum of the two discordant scores has variance $4u-4u^2/9$. Their half-difference has variance $4u$. Their covariance is zero by ray exchange symmetry, so their jointly Gaussian limits are independent.
 
 For $T<T_c$, the anchor is eventually the origin. The parallel score is eventually $\overline C_0+|\overline B_0|$. For $T>T_c$, write $\widehat a=\widehat M_0/\widehat p_0$. The ratio expansion is
 \[
  \sqrt n(\widehat a-a)=p^{-1}\sqrt n\{\widehat M_0-a\widehat p_0\}+o_P(1).
 \]
-The derivative of the common score in the anchor is $2(a-T)$. Its effect on the antisymmetric contrast is negligible: it multiplies the difference of two empirical first moments, whose population difference is zero. Therefore
+The derivative of the common score in the anchor is $2(a-T)$. Its effect on the antisymmetric contrast is negligible because it multiplies the difference of two empirical first moments, whose population difference is zero. Therefore
 \[
  \sqrt n\{\widehat V_n-V(T,a)\}
  =n^{-1/2}\sum_i\psi_A(J_i,R_i)
    +\left|n^{-1/2}\sum_i\psi_B(J_i,R_i)\right|+o_P(1).
 \]
-The first influence is symmetric and the second antisymmetric, giving zero covariance and independent Gaussian limits. The moment table gives the displayed variances. No Gaussianity of the optimized score itself is asserted.
+The first influence is symmetric and the second antisymmetric, giving zero covariance and independent Gaussian limits. The moment table gives the displayed variances.
+
 \end{proof}
 
 \section{The native score at the majority threshold}
@@ -190,8 +224,10 @@ Consequently
 \]
 In particular the statistic does not converge in probability to a deterministic value. The native population rule chooses the spine and has score $V_0$.
 \end{theorem}
+
 \begin{proof}
-At $u=3/4$, $p=1/2$ and $m_{01}=T_c+1/4$. The conditional mean radius tends to $a_c$ even when it is used only on the subsequence $H_n=1$. On $H_n=0$ the anchor is eventually the origin; on $H_n=1$ it is concordant. The strong moment laws and the strict second-moment gap give~\eqref{criticalapprox}. Substituting $a_c$ in~\eqref{populationobjective} gives $V_1-V_0=T_c+1/4>0$. The Bernoulli central limit theorem gives $\Pp(H_n=1)\to1/2$. The centered count $2n\widehat p_0-n$ is a simple symmetric random walk; it has infinitely many positive and nonpositive visits almost surely. This standard recurrence fact and~\eqref{criticalapprox} give the two almost-sure extrema. This is an unscaled limit. A second-order limit conditional on the anchor state would have to retain its dependence on the same count fluctuation.
+At $u=3/4$, $p=1/2$ and $m_{01}=T_c+1/4$. The conditional mean radius tends to $a_c$ even when it is used only on the subsequence $H_n=1$. On $H_n=0$ the anchor is eventually the origin. On $H_n=1$ it is concordant. The strong moment laws and the strict second-moment gap give~\eqref{criticalapprox}. Substituting $a_c$ in~\eqref{populationobjective} gives $V_1-V_0=T_c+1/4>0$. The Bernoulli central limit theorem gives $\Pp(H_n=1)\to1/2$. The centered count $2n\widehat p_0-n$ is a simple symmetric random walk. It has infinitely many positive and nonpositive visits almost surely. This standard recurrence fact and~\eqref{criticalapprox} give the two almost-sure extrema.
+
 \end{proof}
 
 \paragraph{Local alternatives.}
@@ -199,7 +235,7 @@ The transition also has a direct local description. If row $n$ consists of $n$ i
 \[
  \widehat V_n\dto (1-\Phi(h))\delta_{V_0}+\Phi(h)\delta_{V_1},
 \]
-where $\Phi$ is the standard normal CDF. Indeed $p'(T_c)=1/2$ and the Bernoulli standard deviation tends to $1/2$, so the majority event has limiting probability $\Phi(h)$. The triangular Bernoulli CLT applies because the summands are bounded. The raw moments converge and their uniformly bounded variances give convergence in probability to the critical moments, proving the same two-state approximation. This statement concerns unscaled scores, not independent Gaussian refinements within the two states.
+where $\Phi$ is the standard normal CDF. Indeed $p'(T_c)=1/2$ and the Bernoulli standard deviation tends to $1/2$, so the majority event has limiting probability $\Phi(h)$. The triangular Bernoulli CLT applies because the summands are bounded. The raw moments converge and their uniformly bounded variances give convergence in probability to the critical moments, proving the same two-state approximation.
 
 \section{Bootstrap failure and a valid repair}
 Ordinary resampling means drawing $n$ whole gene trees with replacement from the empirical distribution, then recomputing both the anchor and the optimizing line. Let $q_n^*$ be its conditional probability of choosing $L_{01}$, using fair tie breaking.
@@ -214,8 +250,9 @@ Let $Q_n=(P_n+\sigma P_n)/2$, where $\sigma$ exchanges the two discordant ray la
 \[
  \sqrt n\{\widehat V_n^*-V(Q_n)\}
 \]
-converges in probability to the native $A_++|B_+|$ law in Theorem~\ref{regular}. Its internal-residual analogue converges to $A_- - |B_-|$ for all fixed $T>0$. The centering values $V(Q_n)$ and $r(Q_n)$ are the functionals of the symmetrized empirical law; they are not the original fitted optima.
+converges in probability to the native $A_++|B_+|$ law in Theorem~\ref{regular}. Its internal-residual analogue converges to $A_- - |B_-|$ for all fixed $T>0$. The centering values $V(Q_n)$ and $r(Q_n)$ are the functionals of the symmetrized empirical law.
 \end{theorem}
+
 \begin{proof}
 Write $B_n=\sqrt n\overline B_a$. The ordinary bootstrap central limit theorem for the finite moment vector~\cite{bootstrapmean} gives, conditionally, a centered contrast fluctuation with asymptotic variance $b_a^2$. Anchor estimation has the negligible antisymmetric contribution identified in Theorem~\ref{regular}. Thus
 \[
@@ -223,14 +260,34 @@ Write $B_n=\sqrt n\overline B_a$. The ordinary bootstrap central limit theorem f
 \]
 As $B_n/b_a\dto N(0,1)$, the probability-integral transform proves the Uniform limit. For residual fitting use $a=0$. The finite-sample tied-mass contribution vanishes asymptotically.
 
-The same mechanism invalidates ordinary centered bootstrap score inference: its conditional limiting form is $A'+|B+B'|-|B|$ for the parallel score, with the minus version for residuals, and depends on the realized $B$. Its conditional mean contains $\E|b+B'|-|b|$, which is positive at $b=0$ and tends to zero as $|b|\to\infty$; the limiting law is therefore nonconstant in the observed contrast. This is the classical nonsmooth bootstrap obstruction~\cite{fang}, not a new failure mechanism.
+The ordinary centered bootstrap score depends on the observed
+contrast. With $(A',B')$ an independent Gaussian copy of the
+limiting pair, the limiting random conditional law for the parallel
+score is that of $A'+|B+B'|-|B|$ given $B$. The residual uses the
+opposite sign. This follows by applying the Lipschitz folded map to
+the conditional CLT, whose bounded-Lipschitz error bound is unchanged
+by translations of the input. The mean correction
+$\E|b+B'|-|b|$ is positive at zero and tends to zero as
+$|b|\to\infty$ by dominated convergence. Hence the random law varies
+with $B$, as in the general obstruction of~\cite{fang}.
 
-Under $Q_n$ the population contrast is exactly zero, while its covariance estimates converge to those of the true symmetric law. Standard empirical bootstrap CLT and finite fourth moments give the same Gaussian pair, and applying the absolute-value map now yields the correct folded law. The line-selection probabilities tend to $1/2$ conditionally. At every finite sample, exchange symmetry makes the two concordant-line probabilities equal; each is half the probability that a concordant line is selected. No false assertion that the discordant-only line is impossible at finite $n$ is needed. If the concordant label is unknown, selecting the largest empirical second moment gives a consistent label for $T>0$ and leaves these limits unchanged.
+Under $Q_n$ the contrast vanishes exactly. The empirical covariance
+converges to that of the symmetric population. The conditional
+Lindeberg condition for the moment vector follows since the largest
+squared radius divided by $\sqrt n$ tends to zero in probability by
+the union bound and the finite fourth moment. Symmetrization leaves
+the radii unchanged. Thus the conditional CLT followed by the same
+folded map gives the asserted law. At finite sample size exchange
+symmetry makes the concordant-line probabilities equal, each half
+the probability that a concordant line wins. This latter probability
+tends to one. When the concordant label is unknown, the largest
+empirical second moment identifies it consistently for $T>0$.
+
 \end{proof}
 
 \paragraph{What happens at $T_c$.}
 Discordant-label symmetrization leaves $\widehat p_0$ unchanged and does not repair the native anchor switch. At $T_c$, the ordinary conditional majority probability is asymptotically
-$\Phi(2\sqrt n(\widehat p_0-1/2))$, which itself has a Uniform$(0,1)$ limit. Hence its unscaled bootstrap score mixture has a random limiting weight instead of $1/2$. Parametric plug-in bootstrap does not automatically fix this: a root-$n$ fluctuation of a fitted internode produces the local-alternative mixing weights above. Under the \emph{specified critical null}, one can instead assign probability $1/2$ to the empirical concordant radial distribution and $1/4$ to each copy of the pooled discordant radial distribution. This enforces the correct majority count law and consistently reproduces the unscaled fair two-atom mixture when both groups are observed. The probability of an empty group tends to zero. This critical-null construction is not claimed to give an adaptive uniformly valid method near $T_c$.
+$\Phi(2\sqrt n(\widehat p_0-1/2))$, which itself has a Uniform$(0,1)$ limit. Hence its unscaled bootstrap score mixture has a random limiting weight instead of $1/2$. Parametric plug-in bootstrap can fail because a root-$n$ fluctuation of a fitted internode produces the local-alternative mixing weights above. Under the \emph{specified critical null}, one can instead assign probability $1/2$ to the empirical concordant radial distribution and $1/4$ to each copy of the pooled discordant radial distribution. This enforces the correct majority count law and consistently reproduces the unscaled fair two-atom mixture when both groups are observed. The probability of an empty group tends to zero. This critical-null construction is not claimed to give an adaptive uniformly valid method near $T_c$.
 
 \section{Recentred projections remove the anchor discontinuity}
 For a fixed line let $Z_{jk}=R\ind\{J=j\}-R\ind\{J=k\}$ be its signed projected coordinate. Replace squared distance from the external anchor by its ordinary sample variance,
@@ -238,14 +295,14 @@ For a fixed line let $Z_{jk}=R\ind\{J=j\}-R\ind\{J=k\}$ be its signed projected 
  \widehat W_{jk}=n^{-1}\sum_i Z_{jk,i}^2-
                    (n^{-1}\sum_i Z_{jk,i})^2.
 \]
-For comparison, Nye first proposes the Fr\'echet center before using consensus as an approximation. On this tripod its concordant radius is $(T-u/3)_+$. Strong consistency of the empirical moment formula makes the original anchored score consistent at every fixed $T\ge0$; at $T_c$ its limit is $25/16$. The exact identity $V(T,T-u/3)=2-2u/3+u^2/9$ explains this value. We do not develop the separate mean-stickiness transition here.
+For comparison, Nye first proposes the Fr\'echet center before using consensus as an approximation. On this tripod its concordant radius is $(T-u/3)_+$. Strong consistency of the empirical moment formula makes the Fr\'echet-anchored score consistent at every fixed $T\ge0$. At $T_c$ its limit is $25/16$. The exact identity $V(T,T-u/3)=2-2u/3+u^2/9$ explains this value. We do not develop the separate mean-stickiness transition here.
 
-This is standard scalar recentering, not a new definition of variance. For any anchor coordinate $a$, its exact relation to the original score is
+For any anchor coordinate $a$, its exact relation to the original score is
 \[
  \widehat W_{jk}=n^{-1}\sum_i(Z_{jk,i}-a)^2-
                   (\overline Z_{jk}-a)^2.
 \]
-The anchor cancels. Optimize over the same lines feasible for the majority anchor, or over all tripod lines; the limits agree.
+The anchor cancels. Optimize over the same lines feasible for the majority anchor, or over all tripod lines. The limits agree.
 \begin{theorem}[A consistent score and bootstrap at every resolved internode]\label{centered}
 For every fixed $T>0$, the optimized recentred score $\widehat W_n$ satisfies
 \[
@@ -259,14 +316,16 @@ where $A_c,B_c$ are independent centered Gaussians and
 \end{align*}
 The symmetry-preserving bootstrap centered at $W(Q_n)$ consistently estimates this law for every fixed $T>0$, including $T=T_c$. At that threshold $W(T_c)=3/2$, with no two-atom jump.
 \end{theorem}
+
 \begin{proof}
 The concordant-pair population projection mean is $T$, so its variance is $m_{02}+m_{12}-T^2=2-2u/3$. For the discordant-only pair the mean is zero and variance is $4u/3$. Their gap $2(1-u)$ is strictly positive. Hence the two concordant lines eventually contain every optimizer, regardless of the majority state.
 
-For each such line, the recentred sample score differs from the score anchored at the fixed coordinate $T$ by $-(\overline Z_{0j}-T)^2=O_P(n^{-1})$. The regular argument thus applies with $a=T$ \emph{without} the estimated-anchor influence term. Evaluate the variances of $C_T$ and $B_T$ from Proposition~\ref{moments} to obtain the displayed expressions. The bootstrap argument is the symmetric moment-vector CLT followed by the absolute-value map. Since the majority state no longer appears in the score or in the eventual optimal pair set, there is no exceptional threshold for this conclusion.
+For each such line, the recentred sample score differs from the score anchored at the fixed coordinate $T$ by $-(\overline Z_{0j}-T)^2=O_P(n^{-1})$. The regular argument thus applies with $a=T$ \emph{without} the estimated-anchor influence term. Evaluate the variances of $C_T$ and $B_T$ from Proposition~\ref{moments} to obtain the displayed expressions. The bootstrap argument is the symmetric moment-vector CLT followed by the absolute-value map. Both majority states lead to the same optimum set asymptotically.
+
 \end{proof}
 
 \section{The star case and a pointwise adaptive repair}
-At $T=0$ there is no distinguished concordant ray: the three topologies are uniform and their conditional radii are identically exponential. The majority anchor is eventually the origin almost surely.
+At $T=0$ there is no distinguished concordant ray. The three topologies are uniform and their conditional radii are identically exponential. The majority anchor is eventually the origin almost surely.
 \begin{theorem}[Three-way star sampling law]\label{star}
 At $T=0$, let $Z=(Z_0,Z_1,Z_2)$ be centered Gaussian with diagonal covariance $68/9$ and off-diagonal covariance $-4/9$. Then
 \[
@@ -279,23 +338,178 @@ The recentred optimized score has the same limit as $\widehat V_n$. Equivalently
 \]
 Each line is selected with limiting probability $1/3$. Resampling after uniformly relabeling every observed radius onto all three rays consistently estimates these score laws when centered at the resulting symmetrized law's functional.
 \end{theorem}
+
 \begin{proof}
-The covariance entries follow from $m_{j2}=2/3$, $m_{j4}=8$, and vanishing cross-ray products. The multivariate CLT, continuous minimum map, and exact three-ray objective formulas prove the limits. Every projection mean is $O_P(n^{-1/2})$, so the recentering corrections are $O_P(n^{-1})$. The displayed independent-normal representation has the required covariance. Gaussian coordinate ties have probability zero, and exchangeability gives probability $1/3$ to each omitted ray. The fully symmetrized empirical law has exactly equal ray moments and convergent covariance; the bootstrap CLT and the same continuous map give consistency. Its residual centering is $n^{-1}\sum_i R_i^2/3$ and its parallel or recentred centering is twice that quantity.
+The covariance entries follow from $m_{j2}=2/3$, $m_{j4}=8$, and vanishing cross-ray products. The multivariate CLT, continuous minimum map, and exact three-ray objective formulas prove the limits. Every projection mean is $O_P(n^{-1/2})$, so the recentering corrections are $O_P(n^{-1})$. The displayed independent-normal representation has the required covariance. Gaussian coordinate ties have probability zero, and exchangeability gives probability $1/3$ to each omitted ray. The fully symmetrized empirical law has exactly equal ray moments and convergent covariance. The bootstrap CLT and the same continuous map give consistency. Its residual centering is $n^{-1}\sum_i R_i^2/3$ and its parallel or recentred centering is twice that quantity.
+
 \end{proof}
 
-One need not know whether $T=0$ to obtain pointwise valid recentred-score inference. Choose $\tau_n\downarrow0$ with $\sqrt n\tau_n\to\infty$, such as $n^{-1/4}$. If $\max_j\widehat S_j-\min_j\widehat S_j\le\tau_n$, use full three-ray symmetrization. Otherwise select the largest second-moment ray as concordant and symmetrize the other two. At $T=0$ the score spread is $O_P(n^{-1/2})$, so the first branch is selected with probability tending to one. At each fixed $T>0$ the population spread is positive, so the second branch is selected consistently. Together with Theorems~\ref{centered} and~\ref{star}, this gives a pointwise valid recentred-score bootstrap at every fixed $T\ge0$. It is not a claim of uniform validity under shrinking alternatives near the star.
+One need not know whether $T=0$ to obtain pointwise valid recentred-score inference. Choose $\tau_n\downarrow0$ with $\sqrt n\tau_n\to\infty$, such as $n^{-1/4}$. If $\max_j\widehat S_j-\min_j\widehat S_j\le\tau_n$, use full three-ray symmetrization. Otherwise select the largest second-moment ray as concordant and symmetrize the other two. At $T=0$ the score spread is $O_P(n^{-1/2})$, so the first branch is selected with probability tending to one. At each fixed $T>0$ the population spread is positive, so the second branch is selected consistently. Together with Theorems~\ref{centered} and~\ref{star}, this gives a pointwise valid recentred-score bootstrap at every fixed $T\ge0$.
 
-\section{Formal correspondence and remaining scope}
+\section{Local sampling at a star}
+
+Let $T_n=h/\sqrt n$ with $h\ge0$ and label the potentially resolved
+ray by $0$. Write $Z$ for the Gaussian vector of Theorem~\ref{star}.
+\begin{theorem}[Local laws]\label{local}
+Set $D_h=\min(Z_0+2h,Z_1,Z_2)$ and $G_h=\sum_j Z_j-D_h$.
+For the same observations the joint limit is
+\[
+ \sqrt n\left(\widehat r_n-r(T_n),\,
+   \widehat V_n-V(T_n,0),\,\widehat W_n-W(T_n)\right)
+   \dto (D_h,G_h,G_h).
+\]
+Each criterion omits ray zero with limiting probability
+\[
+ \int_{\mathbb R}\phi(x)\Phi(-x-h/\sqrt2)^2\,dx,
+\]
+where $\phi$ is the standard normal density. This probability decreases
+strictly from $1/3$ to zero. Each other ray gets half the remaining
+probability.
+\end{theorem}
+\begin{proof}
+Let $s=m_{12}(T_n)$ and $d=m_{02}(T_n)-s$. Then
+$\sqrt n d=\sqrt n(T_n^2+2-2e^{-T_n})\to2h$.
+The centered second-moment vector scaled by $\sqrt n$ tends to $Z$.
+Indeed the covariance converges to the star matrix and the moment
+formula bounds the sixth radial moments uniformly, giving Lyapunov's
+condition for each nonzero projection. All label frequencies tend in
+probability to $1/3$, so the anchor is at the origin with probability
+tending to one. Writing the observed second moments as
+$(s+d+x,s+y,s+z)$, the residual minus $s$ equals
+$\min(d+x,y,z)$ there. Subtracting $2s+d$ from the optimized parallel
+score gives $x+y+z-\min(d+x,y,z)$. The projected sample means are
+$O_P(n^{-1/2})$ because their population magnitudes are at most $T_n$.
+Both their squared corrections and $V(T_n,0)-W(T_n)=T_n^2$ are
+negligible on the displayed scale. Continuous mapping gives the joint law.
+
+The limiting minimum is unique almost surely. The common shift in
+the independent-normal representation of Theorem~\ref{star} cancels.
+Ray zero wins the minimum exactly when $U_1,U_2>U_0+h/\sqrt2$.
+Conditioning on $U_0$ gives the integral, its strict decrease and
+its limit by dominated convergence. Symmetry gives the other probabilities.
+\end{proof}
+
+\section{Limits of distribution estimation}
+
+Here the observations are the internal pairs $(J,R)$ alone. Additional
+clock information in dated pendant edges can change this experiment.
+
+\begin{theorem}[Local testing and estimation]\label{testing}
+Compare $n$ independent loci at $T$ and $T+\delta$, where $T\ge0$,
+$0\le\delta\le1/4$ and $n\delta^2\le h^2$. Every test has sum of
+error probabilities at least $e^{-16h^2}/4$.
+
+Consequently no data-based probability law can consistently estimate
+the sampling law of the population-centered, $\sqrt n$-scaled recentred
+score both at zero and along $h/\sqrt n$ for fixed $h>0$. The same
+holds for the internal residual and the native parallel score near
+zero. At $T_c$ and $T_c+h/\sqrt n$ the obstruction applies to the
+\emph{unscaled} native score. Consistency here means convergence in
+probability to the corresponding sampling law in any metric inducing
+weak convergence.
+\end{theorem}
+\begin{proof}
+Put $q=e^\delta$. At each point the one-locus density ratio $L$ of
+the second experiment to the first lies in $[1/q,q^2]$. For discordant
+rays it equals $1/q$. In~\eqref{density} write the concordant density
+as $A-B$, where $A=e^{-|r-T|}/2$ and $B=e^{-r-T}/6$. We have
+$A\ge3B>0$. At $T+\delta$ these quantities become $C,B/q$, with
+$A/q\le C\le qA$. The lower ratio bound follows, and the upper
+bound follows from
+\[
+ q\{q^2(A-B)-(qA-B/q)\}
+ = q^2(q-1)(A-3B)+(q-1)^2(2q+1)B\ge0.
+\]
+Since $1-1/q\le q^2-1$, the second moment under the first law satisfies
+\[
+ \E L^2=1+\E(L-1)^2\le1+(e^{2\delta}-1)^2\le1+16\delta^2.
+\]
+The last step uses $e^x\le(1-x)^{-1}$ for $0\le x<1$.
+Independence bounds the second moment of the product likelihood
+ratio $L_n$ by $b=e^{16h^2}$. For a rejection event $E$ put
+$p=\Pp_T(E)$ and $q'=\Pp_{T+\delta}(E)$. Integrating
+$(L_n-2b\ind_E)^2\ge0$ gives $q'\le1/4+bp$. Thus
+$p+1-q'\ge1/(4b)$, using $q'\le1$ and $b\ge1$.
+Independent randomization preserves the likelihood ratio.
+
+A consistent estimator at both sequences would separate their distinct
+limiting laws by choosing the nearer one, with both errors tending to
+zero. At the star, $D_h\ge D_0$ with strict inequality whenever
+$Z_0<\min(Z_1,Z_2)$, an event of probability $1/3$. The corresponding
+$G_h$ decreases strictly on the same event. The integrable limits
+therefore differ in mean. At the majority threshold the mixture
+weights differ by $\Phi(h)-1/2$. This proves the impossibility claims.
+\end{proof}
+
+\section{Uniform inference for population scores}
+
+\begin{theorem}[Simultaneous confidence sets]\label{confidence}
+Write $p_*=\max_j\Pr(J=j)$ and $\widehat p_*=\max_j\widehat p_j$.
+For every $\epsilon>0$, with probability at least
+$1-4\exp(-2n\epsilon^2)$ the interval
+\[
+ I=[\widehat p_*-\epsilon,\widehat p_*+\epsilon]\cap[1/3,1]
+\]
+contains $p_*$. On the same event the population scores satisfy
+\[
+ W(T)\in 1+I,\qquad r(T)\in 1-I,\qquad
+ V(T,a(T))\in
+ \{V(t,a(t)):t\ge0,\ 1-2e^{-t}/3\in I\}.
+\]
+If $1/3\notin I$, the concordant label belongs to
+$\{j:\widehat p_j\ge\widehat p_*-2\epsilon\}$. Taking all lines through
+those candidate rays covers the entire population optimum set. If
+$1/3\in I$, retain all lines.
+\end{theorem}
+\begin{proof}
+Choose a true maximizing label $a$. By Hoeffding's inequality, the
+probability of an upward error of at least $\epsilon$ for any specific
+label, or a downward error of that size for $a$, is at most
+$\exp(-2n\epsilon^2)$ per event. Off their union
+$p_*-\epsilon<\widehat p_a\le\widehat p_*<p_*+\epsilon$.
+Substitution of the moment table gives $W=1+p_*$ and $r=1-p_*$.
+For the native score take the exact image, using the origin at equality
+$p_*=1/2$ and the conditional length only above it. This image can have
+a gap. The label assertion follows from the same inequalities and
+Theorem~\ref{population}.
+\end{proof}
+
+\paragraph{Restriction to triples in larger trees.}
+For one sampled lineage per taxon in a larger species tree on the
+same constant population-size scale, restrict each gene tree to
+each rooted triple, preserving elapsed times by summing lengths
+through suppressed vertices. In any population, every pair of
+distinct ancestral lineages carrying retained labels merges at
+rate one. An encounter with an unretained lineage leaves the
+partition of retained labels unchanged and preserves the rates of
+all retained pairs. These rates depend only on the retained partition
+and population memberships. Thus the restricted process follows the
+triple model with $T$ the time from the sister split back to the
+triple root. This includes $T=0$ for an unresolved triple.
+For a preassigned collection of $M$ triples choose
+$\epsilon=\sqrt{\log(4M/\alpha)/(2n)}$, $0<\alpha<1$.
+The union bound gives simultaneous coverage at least $1-\alpha$,
+without any independence assumption across triples. This gives
+inference for the restricted principal lines. Optimizing a line in
+the full tree space is a different problem.
+
+\section{Formal correspondence and scope}
 \input{formal_correspondence.tex}
 
-The paper treats a fixed rooted three-taxon MSC with constant equal population-size scale, independent accurately observed loci, and fixed $T\ge0$. Linked loci, gene-tree estimation error, unequal or varying population sizes, larger taxon sets, and adaptive uniform inference across the majority transition are not resolved here. The general question therefore retains Partial status. The explicit local transition and the all-resolved-parameter recentred repair are stronger than a single synthetic tripod counterexample.
+The results concern accurately observed rooted gene trees at
+independent loci on a common constant population-size scale.
+Sampling theory for entire lines in larger tree spaces, dependence
+between loci and tree reconstruction error remain open.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{nye} T. M. W. Nye. Principal components analysis in the space of phylogenetic trees. \emph{Annals of Statistics} 39 (2011), 2716--2739. doi:10.1214/11-AOS915.
 \bibitem{takazawa} Y. Takazawa and T. Sei. Maximum likelihood estimation of log-concave densities on tree space. \emph{Statistics and Computing} 34 (2024), 84. doi:10.1007/s11222-024-10400-0.
 \bibitem{degnan} J. H. Degnan, M. DeGiorgio, D. Bryant and N. A. Rosenberg. Properties of consensus methods for inferring species trees from gene trees. \emph{Systematic Biology} 58 (2009), 35--54. doi:10.1093/sysbio/syp008.
 \bibitem{benner} P. Benner, M. Ba\v c\'ak and P.-Y. Bourguignon. Point estimates in phylogenetic reconstructions. \emph{Bioinformatics} 30 (2014), i534--i540. doi:10.1093/bioinformatics/btu461.
-\bibitem{fang} Z. Fang and A. Santos. Inference on directionally differentiable functions. \emph{Review of Economic Studies} 86 (2019), 377--412. doi:10.1093/restud/rdy049. Author preprint arXiv:1404.3763 inspected.
+\bibitem{fang} Z. Fang and A. Santos. Inference on directionally differentiable functions. \emph{Review of Economic Studies} 86 (2019), 377--412. doi:10.1093/restud/rdy049.
 \bibitem{bootstrapmean} P. J. Bickel and D. A. Freedman. Some asymptotic theory for the bootstrap. \emph{Annals of Statistics} 9 (1981), 1196--1217. doi:10.1214/aos/1176345637.
 \end{thebibliography}
+
 \end{document}

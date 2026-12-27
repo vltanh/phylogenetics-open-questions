@@ -18,6 +18,6 @@ python3 checks/nj_boundary.py 4 '[0,1,1,1,1,0]'
 python3 -B checks/verify.py
 ```
 
-The default uses a schedule built from disjoint joins on one NJ trace. An optional `--prefix-budget N` runs up to N exact prefix expansions to tighten the interval. The dependency-free exact projection engine enumerates active constraints and is intended for small instances. The proof permits a general convex quadratic programming solver. Lean compilation, kernel replay and registry submission are pending.
+The default uses a schedule built from disjoint joins on one NJ trace. An optional `--prefix-budget N` runs up to N exact prefix expansions to tighten the interval. The dependency-free exact projection engine enumerates active constraints and is intended for small instances. The proof permits a general convex quadratic programming solver. The [formal coverage table](docs/VERIFICATION.md) distinguishes the Lean inequalities from the geometric construction and implementation.
 
 [Original paper](https://doi.org/10.1007/978-3-540-85101-1_7) · [Catalogue question](https://github.com/vltanh/phylogenetics-open-questions/tree/main/questions/eickmeyer2008-geometry.2) · [Lai's thesis on ordered cones](https://thesis.lib.ncku.edu.tw/thesis/detail/e889eae1eef77a6dbe54d311d1d6a616/)

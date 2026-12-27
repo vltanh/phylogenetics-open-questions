@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace Unrooted
 
@@ -41,7 +45,7 @@ def View.product : View → ℕ
 
 def View.taxa (v : View) : ℕ := v.near + v.far
 
-/-- These are exactly the source coefficients: Eq.(19), and §5.3 of Wicke--Steel. -/
+/-- The Pauplin coefficient follows Equation (19) of Wicke and Steel. -/
 def pa (v : View) : ℝ := 1 / (2 * (v.product : ℝ))
 
 def fp (v : View) : ℝ := 1 / (2 * (v.near : ℝ))
@@ -58,7 +62,7 @@ def fpGap (n : ℕ) : ℝ :=
 def score {E : Type*} [Fintype E] (a : View → ℝ) (v : E → View) (w : E → ℝ) : ℝ :=
   ∑ e, w e * a (v e)
 
-/-- A rooted star; the one-leaf case has no internal vertex. -/
+/-- A rooted star. The one-leaf case has no internal vertex. -/
 def Twig.star (k : ℕ) : Twig :=
   if k = 1 then .tip else .join k (fun _ => .tip)
 
@@ -71,4 +75,25 @@ def comb : ℕ → Twig → View
 def shortView (c f : ℕ) : View :=
   .step 1 (fun _ => Twig.star (c-1)) (.cut (Twig.star f))
 
+def fan {k : ℕ} (t : Twig) (s : Fin k → Twig) : Fin (k+1) → Twig :=
+  Fin.cons (α := fun _ => Twig) t s
+
+def View.branch : View → Twig → Twig
+  | .cut _, t => t
+  | .step k s v, t => v.branch (.join (k+1) (fan t s))
+
+def View.append : View → View → View
+  | .cut _, w => w
+  | .step k s v, w => .step k s (v.append w)
+
+def leftView {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig) : View :=
+  .step (k+1) (fan (v.branch .tip) s) (.cut t)
+
+def rightView {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig) : View :=
+  v.append (.step (k+1) (fan .tip s) (.cut t))
+
+def raiseEdge {E : Type*} [DecidableEq E] (w : E → ℝ) (j : E) (t : ℝ) (e : E) : ℝ :=
+  w e + if e = j then t else 0
+
+end
 end Unrooted

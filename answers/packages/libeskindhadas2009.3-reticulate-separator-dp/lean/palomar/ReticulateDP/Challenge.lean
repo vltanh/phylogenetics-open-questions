@@ -32,7 +32,9 @@ theorem mem_unionScope (v : V) (fs : List (Factor V S)) :
     v ∈ unionScope fs ↔ ∃ f ∈ fs, v ∈ f.scope := by
   induction fs with
   | nil => simp [unionScope]
-  | cons f fs ih => simp [unionScope, ih, or_and_right, exists_or]
+  | cons f fs ih =>
+    change v ∈ f.scope ∪ unionScope fs ↔ _
+    simp [ih, or_and_right, exists_or]
 
 theorem scope_subset_union {f : Factor V S} {fs : List (Factor V S)}
     (hf : f ∈ fs) : f.scope ⊆ unionScope fs := by
@@ -243,6 +245,7 @@ def localFactor {n m p k : ℕ} (M : Model n m p k) (v : Fin p) :
       funext q
       exact hab q.val (Finset.mem_insert_of_mem q.property)
     simp only [validAt, costAt, hv, hc]
+    rfl
 
 def compile {n m p k : ℕ} (M : Model n m p k) (vertices : List (Fin p)) :
     List (Factor (Fin p) (State m k)) := vertices.map (localFactor M)
@@ -325,16 +328,16 @@ def runPrefix (R : Finset (Fin n)) : (k : ℕ) → k ≤ n →
     List (Finset (Fin n)) → List (Finset (Fin n))
   | 0, _, ss => ss
   | k+1, hk, ss =>
-    let x : Fin n := ⟨k, by omega⟩
-    runPrefix R k (by omega) (if x ∈ R then ss else scopeStep x ss)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    runPrefix R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) (if x ∈ R then ss else scopeStep x ss)
 
 def prefixBuckets (R : Finset (Fin n)) : (k : ℕ) → k ≤ n →
     List (Finset (Fin n)) → List ℕ
   | 0, _, _ => []
   | k+1, hk, ss =>
-    let x : Fin n := ⟨k, by omega⟩
-    if x ∈ R then prefixBuckets R k (by omega) ss
-    else (scopeBag x ss).card :: prefixBuckets R k (by omega) (scopeStep x ss)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    if x ∈ R then prefixBuckets R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) ss
+    else (scopeBag x ss).card :: prefixBuckets R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) (scopeStep x ss)
 
 end FiniteSchedule
 end ScopeBounds
@@ -353,8 +356,8 @@ def runNonretic {n : ℕ} (R : Finset (Fin n)) : (k : ℕ) → k ≤ n →
     List (Factor (Fin n) S) → List (Factor (Fin n) S)
   | 0, _, fs => fs
   | k+1, hk, fs =>
-    let x : Fin n := ⟨k, by omega⟩
-    runNonretic R k (by omega) (if x ∈ R then fs else eliminate x fs)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    runNonretic R k (Nat.le_of_lt (Nat.lt_of_succ_le hk)) (if x ∈ R then fs else eliminate x fs)
 
 def parentSet {n : ℕ} (children : Fin n → Finset (Fin n)) (q : Fin n) : Finset (Fin n) :=
   Finset.univ.filter (fun p => q ∈ children p)
@@ -377,9 +380,9 @@ def bucketSizes : List V → List (Factor V S) → List ℕ
 def nonReticOrder {n : ℕ} (R : Finset (Fin n)) : (k : ℕ) → k ≤ n → List (Fin n)
   | 0, _ => []
   | k+1, hk =>
-    let x : Fin n := ⟨k, by omega⟩
-    if x ∈ R then nonReticOrder R k (by omega)
-    else x :: nonReticOrder R k (by omega)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    if x ∈ R then nonReticOrder R k (Nat.le_of_lt (Nat.lt_of_succ_le hk))
+    else x :: nonReticOrder R k (Nat.le_of_lt (Nat.lt_of_succ_le hk))
 
 def fullOrder {n : ℕ} (R : Finset (Fin n)) : List (Fin n) :=
   nonReticOrder R n (le_refl n) ++ R.toList
@@ -450,17 +453,17 @@ theorem guarded_compiler_exact {n m p k : ℕ} (M : Model n m p k)
   sorry
 
 theorem compiler_pruned_message {n m p k : ℕ} (M : Model n m p k)
-    (vertices prefix : List (Fin p)) (hall : ∀ v, v ∈ vertices)
-    (x : Fin p) (hfresh : x ∉ prefix) (a : Fin p → State m k) :
-    (message x (run prefix (guardedCompile M vertices))).value a =
+    (vertices «prefix» : List (Fin p)) (hall : ∀ v, v ∈ vertices)
+    (x : Fin p) (hfresh : x ∉ «prefix») (a : Fin p → State m k) :
+    (message x (run «prefix» (guardedCompile M vertices))).value a =
       ⨅ s : AllowedState M x,
-        total (bucket x (run prefix (guardedCompile M vertices)))
+        total (bucket x (run «prefix» (guardedCompile M vertices)))
           (Function.update a x s.val) := by
   sorry
 
 theorem compiler_pruned_support {n m p k : ℕ} (M : Model n m p k)
-    (vertices prefix : List (Fin p)) :
-    ∀ f ∈ run prefix (guardedCompile M vertices),
+    (vertices «prefix» : List (Fin p)) :
+    ∀ f ∈ run «prefix» (guardedCompile M vertices),
       DomainGuard (ownAllowed M) f := by
   sorry
 

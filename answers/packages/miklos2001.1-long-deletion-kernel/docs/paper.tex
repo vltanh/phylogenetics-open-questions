@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prb}{\mathbb P}
+\title{A certified generating kernel for overlapping long deletions}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We retain the geometric insertion batches and individually mortal sites of Mikl\'os and Toroczkai and give contiguous deletions an arbitrary summable rate law. For an explicit convention at the terminal end, the directed homology likelihood factors at surviving ancestral sites. A whole gap is represented by a binary word of ancestral and inserted sites. Matrix generating kernels sum all histories within each gap, and an explicit exponential bound controls the error of the length cutoff for the raw sequence likelihood as well as for each homology. A directed acyclic graph sums the homologies after the gap calculations.
+\end{abstract}
+
+\section{Source and model}
+
+Mikl\'os and Toroczkai \cite[\S2, eq.~(5); \S4, p.~9]{MT}
+give the immortal link and each live site a birth clock of rate
+\(\lambda>0\). A birth inserts \(j\ge1\) individually mortal sites just after
+that link, with probability \(r(1-r)^{j-1}\), where \(0<r<1\). Their
+generating functions describe independent descendant families. They ask
+how to add long deletions when following individual families is insufficient.
+
+Keep these births exactly, including the independent mortal status of
+every inserted site. At each live site let a deletion of requested size
+\(j\ge1\) start at rate \(b_j\ge0\), where \(B=\sum_{j\ge1}b_j<\infty\).
+It removes that site and up to the next \(j-1\) sites. If the requested
+block passes the right end, remove the entire remaining suffix. The
+immortal link has no deletion clock. This right-end convention is part
+of the construction. All interleavings and overlaps of successive events
+are allowed. When only \(b_1\) is positive, these are exactly the original
+insertion and deletion events with singleton death rate \(b_1\).
+We analyze the descendant conditional on a given finite ancestral word.
+Letters take values in a finite alphabet, start independently with law
+\(\pi\) at birth, and evolve independently under a finite rate matrix
+\(Q\) with stationary law \(\pi\). Indel clocks ignore letters.
+
+Write \(p_m(t)\) for the length probabilities and
+\(F(t,z)=\sum_{m\ge0}p_m(t)z^m\). Set \(u=1-r\) and
+\(g(z)=rz/(1-uz)\). For \(0<z<1\) the length generating equation is
+\[
+\partial_t F
+=\lambda(g(z)-1)(z\partial_z F+F)
++\sum_{m\ge0}p_m(t)\sum_{s=1}^m\sum_{j\ge1}
+    b_j\bigl(z^{m-\min(j,s)}-z^m\bigr).
+\tag{1}
+\]
+There are \(m+1\) birth slots. The \(m\) possible deletion starts are
+indexed by the length \(s\) of the suffix beginning there. These counts
+give (1) by the generator identity. Length alone gives no residue homology:
+a block can remove sites in different ancestral families in one event.
+
+\section{Surviving sites and generating kernels}
+
+For a fixed increasing matching between parental and descendant
+indices, retain its matched parental sites as anchors. The gaps between
+anchors include the leading gap and the terminal gap, with the latter
+being the entire word if the matching is empty. Represent a gap by a
+binary word, with \(1\) for an initial site and \(0\) for a site born
+on the branch. Start at \(1^p\) when the gap initially contains \(p\)
+sites. Every gap of length \(m\) has \(m+1\) birth slots. Its leftmost
+slot belongs to the left anchor or the immortal link.
+
+For a gap with a right anchor, a deletion started at a site with
+remaining gap suffix length \(s\) deletes its requested block in the
+gap when \(j\le s\); for \(j>s\) it kills the gap process. Its total
+killing rate is
+\[
+\eta_m = \sum_{s=1}^m \left(B-\sum_{j=1}^s b_j\right).
+\tag{2}
+\]
+The terminal gap instead deletes \(\min(j,s)\) bits. Both kinds of gap
+have total event rate \(\lambda(m+1)+Bm\) before killing. Define
+\(A_{p,q}(t)\) and \(C_{p,q}(t)\) as the subprobability of finishing at
+\(0^q\) from \(1^p\), for the right-anchored and terminal gap respectively.
+The required endpoint includes the disappearance of all unmatched parental sites.
+
+\begin{theorem}[Exact directed homology likelihood]\label{thm:factor}
+Let parental and descendant words be \(x\) and \(y\). Fix the matched
+pairs \((i_a,j_a)\) for \(1\le a\le k\), with both coordinates strictly
+increasing. Let \((p_a,q_a)\), \(0\le a\le k\), be the parental and
+descendant gap lengths in order, and let \(J\) be the matched
+descendant indices. The joint probability of \(y\) and exactly this
+matching, conditional on \(x\), is
+\[
+\left[\prod_{a=1}^k e^{-Bt}(e^{Qt})_{x_{i_a},y_{j_a}}\right]
+\left[\prod_{j\notin J}\pi(y_j)\right]
+\left[\prod_{a=0}^{k-1} A_{p_a,q_a}(t)\right] C_{p_k,q_k}(t).
+\tag{3}
+\]
+Given the gap kernels, a directed acyclic graph computes the raw
+likelihood in \(O((|x|+1)^2(|y|+1)^2)\) arithmetic operations.
+\end{theorem}
+\begin{proof}
+Construct independent clocks for births at each live link and deletions
+starting at each live site, using new clocks for newborn sites.
+A deletion started on an anchor removes that anchor, so successful
+histories have no such clock arrival on the entire branch. With \(k\)
+anchors this contributes \(e^{-Btk}\). If a deletion starts elsewhere and
+would cross the following anchor, it destroys that anchor. Its detection
+depends only on the gap of its start and the proposed deletion size.
+The end convention ensures that a proposed event that reaches an anchor
+really removes it, even if its requested size extends past the word. A
+deletion that respects the following anchor acts only in its gap.
+Consequently, up to any forbidden event, the independently run gap
+processes and the clocks at anchor starts reproduce the entire indel
+history. Beyond the last anchor, clipping is exactly the terminal rule.
+Every matched original site survived continuously because deleted sites
+never reappear. All other ancestral sites must disappear, giving the
+required binary endpoints. The independent stationarity of newborn
+letters and the transition law for a surviving letter give the other
+factors in (3).
+
+For the sum, use one graph vertex for each potential matched pair, with
+arcs to coordinatewise larger pairs. Connect a source to each pair and
+each pair to a sink, with a direct source--sink arc for the empty
+matching. Each arc to a pair multiplies the intervening right-anchored
+gap weight by the target pair's factor; the arc to the sink uses the
+terminal gap weight. Include the product of \(\pi(y_j)\) for unmatched
+letters in the relevant arc. These products can be precomputed for
+every descendant interval by successive multiplication, including
+when \(\pi(y_j)=0\). Every matching is represented by exactly one path,
+so weighted path summation gives the claim.
+\end{proof}
+
+\section{Exponential length certificate}
+
+\begin{theorem}[Cutoff without an event count limit]\label{thm:cut}
+Let the full process start at length \(n\). Choose any \(1<h<1/(1-r)\),
+and for a fixed branch time \(t\ge0\) put
+\[
+c=\frac{\lambda h}{1-(1-r)h},\qquad z=1+(h-1)e^{-ct}.
+\]
+The process is nonexplosive, and for \(K\ge n\),
+\[
+\Prb\left(\sup_{0\le v\le t}N_v>K\right)
+\le \min\{1,h^{n+1}z^{-(K+2)}\}.
+\tag{4}
+\]
+Replace each gap kernel in (3) by killing the gap at its first length
+above \(K\). For a specified homology and for the raw sequence
+likelihood, the resulting probability increases to the true value as
+\(K\to\infty\). The additive error in either case is at most (4).
+\end{theorem}
+\begin{proof}
+Set \(y(v)=1+(h-1)e^{-cv}\) and use the time-dependent function
+\(f(v,m)=y(v)^{m+1}\). At a given \(m\), the birth contribution to the
+generator is \((m+1)f(v,m)\lambda(g(y(v))-1)\). Deletions only lower
+\(m\), and hence only decrease \(f\). As \(g(y)-1=(y-1)/(1-(1-r)y)\)
+and \(\lambda y/(1-(1-r)y)\le c\) for \(1\le y\le h\),
+\[
+(\partial_v+L)f(v,m)\le
+(m+1) f(v,m)\left[-\frac{c(y(v)-1)}{y(v)}
++\lambda\frac{y(v)-1}{1-(1-r)y(v)}\right]\le0 .
+\]
+Stop at the first crossing of \(K\) and freeze the time argument of
+\(f\) there. Before stopping, jump rates are bounded. The geometric
+birth law gives a uniformly finite expected exit payoff on the finite
+time interval, since \((1-r)h<1\). The stopped generator identity bounds
+the mean of the stopped value by \(h^{n+1}\). On a crossing by time \(t\),
+this value is at least \(z^{K+2}\), proving (4). Infinitely many events
+in bounded lengths are excluded by the bounded rates there. An explosion
+by \(t\) would therefore cross every \(K\), which has probability zero
+by (4). The same stopped bound and Fatou's lemma give a uniform finite
+exponential moment for times up to \(t\), justifying (1).
+
+On a history that realizes a given matching, all its matched ancestral
+sites remain alive. Each corresponding gap length is then bounded by
+the full length at all times. The approximated probability omits
+exactly the successful histories on which some gap exceeds \(K\).
+The omission is thus bounded by the full-word crossing event. When
+summing matchings, those successful histories are disjoint, so the
+same bound applies without a factor for the number of matchings.
+\end{proof}
+
+On the finite state set of binary words of length at most \(K\), form
+the gap rate matrix \(D\). Its diagonal is minus the \emph{original}
+total event rate \(\lambda(m+1)+Bm\), including jumps that kill the gap
+or exceed the cutoff. Each retained event gives its rate to the
+appropriate off-diagonal entry. Use the geometric tail to account for
+all births exceeding the cutoff. All deletion tails use \(B\) and finite
+sums. For \(\omega=\lambda(K+1)+BK\), the matrix \(P=I+D/\omega\) is
+substochastic, and the matrix generating kernel is
+\[
+e^{tD}= e^{-\omega t}\sum_{j=0}^\infty \frac{(\omega t)^j}{j!}P^j.
+\tag{5}
+\]
+Indeed, \(D=\omega(P-I)\) and \(P\) commutes with \(I\).
+The pathwise uniformization uses a rate-\(\omega\) clock and sends the
+missing mass in each row of \(P\) to the cemetery state.
+The \((1^p,0^q)\) entry gives the desired gap weight with cutoff.
+Keeping terms through \(J\) omits at most
+\(\Prb(\operatorname{Poisson}(\omega t)>J)\) in any entry. One can use
+nonnegative intervals for gap entries and substitution factors in
+(3) and the path sum. With computable insertion and deletion rates,
+total \(B\), branch time, and entries of \(\pi\) and \(Q\), this gives
+likelihood enclosures to any
+prescribed positive additive tolerance. A gap started at \(1^p\) can
+reach only words with at most \(p\) ones. The number of retained
+candidate states is at most
+\(\sum_{m=0}^K\sum_{i=0}^{\min(m,p)}\binom{m}{i}\), polynomial in \(K\)
+for fixed \(p\). Large \(p\) or long branches can make the calculation
+expensive.
+
+\section{Relation to earlier work and scope}
+
+Mikl\'os, Lunter and Holmes \cite[Chop Zones and Appendix A]{MLH}
+give general long-indel rate models, exact trajectory likelihoods and a
+decomposition at retained homologous sites. Their reported calculation
+truncates the histories within a zone. Ezawa's factorization conditions
+and local integral equations \cite[results and eq.~(2)]{Eza,Ezb}
+cover more general local histories and include nearly exact numerical
+calculations. Finite state projection and its monotone error principle
+are due to Munsky and Khammash \cite[Theorem 2.1]{MK}.
+Shim and Larget \cite[\S2.3]{SL} give a complete-history density
+for an overlapping block-indel model and sample histories for alignment
+and phylogeny inference.
+The contribution here is a direct binary gap recurrence with an explicit
+nonasymptotic error bound for the original geometric birth law, under the
+stated terminal convention. There is no required bound on deletion size,
+deletion count, or the number of overlaps in an individual history.
+The method computes the homology-resolved branch law and the raw
+descendant likelihood. A joint two-tip law given a common ancestor uses
+two conditional branch laws; a joint law with an unobserved ancestor
+also needs its distribution. The general long-deletion rates here need
+neither reversibility nor a specified stationary length. The matrix
+generating kernel and its cutoff are specified by (4) and (5).
+
+\section*{Credits}
+Istv\'an Mikl\'os and Zolt\'an Toroczkai formulated the question and its
+geometric batch insertion model. Istv\'an Mikl\'os, Gerton Lunter, Ian
+Holmes, Kiyoshi Ezawa, Brian Munsky, Mustafa Khammash, Heejung Shim and
+Bret Larget supplied earlier models and methods as cited.
+
+\begin{thebibliography}{9}
+\bibitem{MT} I. Mikl\'os and Z. Toroczkai,
+An improved model for statistical alignment. WABI, LNCS 2149, 1--10,
+2001. \href{https://doi.org/10.1007/3-540-44696-6_1}{DOI}.
+\bibitem{MLH} I. Mikl\'os, G. Lunter, and I. Holmes,
+A long indel model for evolutionary sequence alignment.
+\emph{Mol. Biol. Evol.} 21, 529--540, 2004.
+\href{https://doi.org/10.1093/molbev/msh043}{DOI}.
+\bibitem{Eza} K. Ezawa, General continuous-time Markov model of sequence
+evolution via insertions/deletions: are alignment probabilities
+factorable? \emph{BMC Bioinformatics} 17, 304, 2016.
+\href{https://doi.org/10.1186/s12859-016-1105-7}{DOI}.
+\bibitem{Ezb} K. Ezawa, General continuous-time Markov model of sequence
+evolution via insertions/deletions: local alignment probability computation.
+\emph{BMC Bioinformatics} 17, 397, 2016.
+\href{https://doi.org/10.1186/s12859-016-1167-6}{DOI}.
+\bibitem{MK} B. Munsky and M. Khammash,
+The finite state projection algorithm for the solution of the chemical
+master equation. \emph{J. Chem. Phys.} 124, 044104, 2006.
+\href{https://doi.org/10.1063/1.2145882}{DOI}.
+\bibitem{SL} H. Shim and B. Larget, BayesCAT: Bayesian co-estimation of
+alignment and tree. \emph{Biometrics} 74, 270--279, 2018.
+\href{https://doi.org/10.1111/biom.12640}{DOI}.
+\end{thebibliography}
+\end{document}

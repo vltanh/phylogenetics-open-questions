@@ -1,6 +1,6 @@
 # Palomar submission package
 
-This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: a paper in `docs/`, a pinned Lean project, an independent Challenge, Solution wrappers, comparator metadata, and an axiom audit.
+The repository project path is `answers/packages/forcey2020-networks.3-uniform-kalmanson/lean`. The standalone archive uses `lean/` as its project path.
 
 ## Entry points
 
@@ -12,7 +12,7 @@ This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: a paper in
 - Paper: `docs/paper.pdf`
 - Archive: `palomar_submission.zip`
 
-Challenge and Solution are independent environments. **Do not import the Challenge into the Solution**: both export the same named theorem statements. The Challenge imports Mathlib only and includes a verbatim copy of the shared graph and resistance definitions. Its eleven `sorry` placeholders are intentional. The Solution imports the implementation and fills every exported statement.
+The Challenge imports only Mathlib and includes the shared graph and resistance definitions with intentional proof placeholders. The Solution imports the implementation and proves the same statements.
 
 ## Regenerate and inspect
 
@@ -22,13 +22,14 @@ python checks/audit_source.py
 python checks/package.py
 ```
 
-The archive uses fixed timestamps, stores only this question directory, excludes caches and TeX intermediates, and contains a SHA-256 manifest. Source review and exact Python verification have been performed. Lean compilation and the Palomar comparator have not been run; the package explicitly reports this draft status. No external Palomar submission has been made.
+The archive uses fixed timestamps, stores only this question directory, excludes caches and TeX intermediates, and contains a SHA-256 manifest. The [verification record](VERIFICATION.md) gives the scope of the build and kernel checks.
 
-For later kernel validation, from `lean/` run:
+Run the Lean checks from `lean/`.
 
 ```sh
 lake build
 lake env lean scripts/Audit.lean
+PATH="$(dirname "$(elan which lean)"):$PATH" lake env lake comparator --config=palomar/ResistanceKalmanson/comparator.json
 ```
 
-After those checks, run the Palomar comparator using its included JSON configuration. Allowed foundational axioms are exactly `propext`, `Quot.sound`, and `Classical.choice`. The archive is a prepared submission artifact, not evidence that an external service has accepted it.
+The audit allows `propext`, `Quot.sound`, and `Classical.choice`. The archived draft originated at [PR #266, revision `544ad23d2fa0002e1ec40ce3bcf49d93c2861a25`](https://github.com/vltanh/phylogenetics-open-questions/tree/544ad23d2fa0002e1ec40ce3bcf49d93c2861a25).

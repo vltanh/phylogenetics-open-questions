@@ -1,0 +1,17 @@
+# Source context and verification
+
+[Cummings et al.](https://arxiv.org/abs/2608.03544) ask in §5, p. 22 for semialgebraic descriptions of stochastic CF images. Sections 2.2 and 2.3 specify the independent-inheritance model, the finite positive branch lengths and the one-sample-per-taxon convention. Figure 11 and Table 4 enumerate the rooted five-cycle cases. Theorem 4.9 discusses separation via polynomial ideals and algebraic matroids. Table 1 gives the unrooted gene-tree ordering.
+
+[Allman et al.](https://doi.org/10.1007/s11538-024-01339-4), Propositions 22 and 24, identify inheritance and relevant semidirected cycle lengths for long cycles from quartets. Hybrid edge lengths with a single descendant taxon are excluded. The rooted quintet image uses the exact visible parameters of each archived map. The [five-cycle ideal calculation](https://github.com/vltanh/phylogenetics-open-questions/pull/1915) supplies the affine coordinates for indices 0, 4 and 5. The [coordinate data](../src/coordinates.py) specify the pinned source.
+
+The strict model tests work on the entire open domain. Separation holds even against the closures of the competing rooted five-cycle models. Quartet minima recover the hybrid and cyclic order, and the continuous polynomial inequalities then recover the root in that order. The polynomial inequalities alone do not establish membership. Each passing vector must satisfy the full reconstruction equalities and strict parameter bounds. Intersections between boundary images can occur. For example, the pendant root at B and the root on AB agree in the limit as each approaches the vertex B with other parameters fixed.
+
+## Exact checks
+
+The upstream [polynomial data](../upstream/fiveCycleParams.m2) are from the [source archive](https://github.com/jcu237/SymbolicCoalescentModel/tree/a502e3a447e6a05d59a39bd81c20f484ee40cde3) and carry the [upstream license](../upstream/LICENSE). The [verification script](../checks/verify.py) checks the file digest, affine codimensions, invertibility and every direct and reflected map. It compares the reduction, expansion and reflection expressions in Lean with the exact rational matrices used in the executable calculation.
+
+[Independent enumeration](../checks/kingman.py) chooses a hybrid parent and propagates the lineage count law through each edge of the corresponding tree. Every possible merger pair has equal conditional weight. Clades of size two or three determine the final gene-tree cherries. Summing the resulting symbolic probabilities yields the archived maps coefficientwise.
+
+Rational examples cover randomly chosen interior parameters, equal parameters, near-boundary values, both endpoints of each visible coordinate, a common boundary output, affine corruptions and positive probability vectors outside the given model. All label permutations are tested on interior examples, including reverse readings with a changed inheritance parameter. Recovered tuples are substituted into the forward maps. The tests compare the Lean quartet sums with cherry restrictions, check certification under coordinate perturbations in each labeling and require abstention on the shared boundary and for uninformative error bounds.
+
+Use the [verification commands](../README.md#verification) and [formal proof correspondence](FORMALIZATION.md). The result does not classify boundary intersections in general or describe other network types.

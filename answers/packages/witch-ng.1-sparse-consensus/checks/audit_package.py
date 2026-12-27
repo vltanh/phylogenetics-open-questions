@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static statement/metadata audit; deliberately does not invoke Lean."""
+"""Static statement/metadata audit."""
 from pathlib import Path
 import json
 import re
@@ -30,7 +30,7 @@ def main():
     assert shared(challenge) == shared(definitions), "Challenge definition drift"
     assert "import Mathlib" in challenge
     assert not re.search(r"import\s+SparseConsensus", challenge)
-    assert "import SparseConsensus.Main" in solution and ".Challenge" not in solution
+    assert "import SparseConsensus.Rounded" in solution and ".Challenge" not in solution
     config = json.loads((PAL / "comparator.json").read_text())
     wanted = [x.split(".")[-1] for x in config["theorem_names"]]
     c, s = declarations(challenge), declarations(solution)
@@ -49,9 +49,20 @@ def main():
     import yaml
     metadata = yaml.safe_load((PAL / "formalization.yaml").read_text())
     assert metadata["version"] == "v0.4"
-    assert metadata["alignment"]["status"] == "draft-uncompiled"
+    assert metadata["alignment"]["status"] == "lean-verified"
     assert metadata["status"]["sorry_count"] == 0
     assert metadata["review"]["status"] == "agent-reviewed"
+    assert set(c) == set(s) == set(wanted) and len(wanted) == len(set(wanted))
+    mapped = []
+    for item in metadata["alignment"]["statements"]:
+        assert item["status"] == "lean-verified"
+        targets = item["lean"]
+        mapped.extend(targets if isinstance(targets, list) else [targets])
+    assert sorted(mapped) == sorted(config["theorem_names"])
+    audit = (LEAN / "scripts/Audit.lean").read_text()
+    required = next(line for line in audit.splitlines() if "let required : List Name" in line)
+    assert re.findall(r"`SparseConsensusChallenge\.(\w+)", required) == wanted
+    assert audit.endswith("#verify_pr\n") and "collectAxioms" in audit
     # The schema path is an optional explicit command-line argument, keeping
     # this audit runnable without a workspace-specific absolute dependency.
     schema_result = "not supplied"
@@ -63,7 +74,7 @@ def main():
     print(json.dumps({"targets": len(wanted), "shared_definitions": "identical",
                       "challenge_solution_library_statements": "identical",
                       "proof_admissions": 0, "metadata_schema": schema_result,
-                      "Lean_compilation": "not run", "status": "PASS"}, indent=2))
+                      "scope": "declarations and metadata", "status": "PASS"}, indent=2))
 
 
 if __name__ == "__main__":

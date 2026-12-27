@@ -1,1 +1,4 @@
-import OutgroupRestriction.Main
+module
+
+public import OutgroupRestriction.Levels
+public import OutgroupRestriction.Examples

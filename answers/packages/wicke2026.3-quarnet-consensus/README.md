@@ -1,142 +1,53 @@
-# Exact and hard quarnet consensus inside one blob
+# Exact quarnet consensus on semi-directed level-1 networks
 
-**Question `wicke2026.3`: Partial. Scoped results: Claimed.**
+Given conflicting graph profiles or weighted four-taxon observations, the exact solver returns a binary triangle-free semi-directed level-1 network of minimum aggregate disagreement. The tree of blobs, hybrid arms and circular orders can all vary. Each observation is a quartet tree split or a cycle with a marked hybrid and opposite leaf.
 
-This directory gives an exact algorithm and a four-input hardness result for
-quarnet consensus inside a single level-1 blob. All inputs and candidates have
-the same pendant subtrees, tree of blobs and hybrid attachment. Their cyclic
-attachment order may vary. The objective counts disagreements on **every actual
-four-taxon set**, using the triangle-free quarnet convention of
-[Squirrel](https://doi.org/10.1093/molbev/msaf067).
+[Wicke et al.](https://doi.org/10.64898/2026.10.31.763369) discuss frequency-based consensus in Section 4. The [paper](docs/paper.pdf) and [TeX source](docs/paper.tex) give the following results for [wicke2026.3](../../../questions/wicke2026.3.json).
 
-The [paper](docs/paper.pdf) contains the mathematical arguments. The Lean project
-contains complete, source-reviewed proof drafts with no admissions in the
-development or Solution. **Lean compilation, executable axiom auditing and
-Comparator/NanoDa have not been run.** The intentional holes are confined to the
-independent Palomar Challenge. This is a submission package, not a claim that
-Palomar has accepted or checked it.
+* A subset algorithm optimizes over the entire candidate class in `O(n⁴ 5ⁿ)` operations and `O(n⁴ + 4ⁿ)` words after tabulating the penalties. It is intended for small taxon sets.
+* A reverse pass computes the least number of additional unit observations needed to make any specified quartet view appear in some optimal network. It uses the same asymptotic time and space as the optimization.
+* A network that realizes the strict frequency plurality on each quartet is the unique optimal labelled semi-directed network.
+* The decision problem is NP-complete even when the inputs are four networks on the same single gall. The hardness holds whether the candidate must keep that scaffold or can use any topology in the class.
+* With a specified gall, hybrid and pendant trees, the [order solver](checks/consensus.py) uses `O(Md⁴ + d⁴ 2ᵈ)` arithmetic operations for `M` input orders and `d` nonhybrid attachments.
 
-## Results
+The [scope and sources](SELECTION.md), [proof map](docs/FORMALIZATION.md) and [verification guide](VERIFICATION.md) distinguish the finite Lean statements from their graph and complexity interpretations.
 
-| Result | Content |
-| --- | --- |
-| Restriction formula | Repeated attachment ports contribute no disagreement. Four distinct ports contribute a middle-port discrepancy if the hybrid is present, or a first-two/last-two split discrepancy otherwise. Attachment multiplicities are products of taxon-group sizes. |
-| Exact algorithm | A subset dynamic program finds the optimum in `O(M d^4 + d^4 2^d)` arithmetic operations for `M` inputs and `d` nonhybrid attachments. It also handles nonnegative integer-weighted quarnet frequencies, including incompatible observations. |
-| Hardness | The decision problem is NP-complete even for four valid input networks sharing the tree of blobs and hybrid attachment. This is hardness of the **constrained candidate problem**. |
+## Network input
 
-The algorithm charges each hybrid-containing quarnet when its middle ordinary
-port is appended, and each tree quartet when its second ordinary port is
-appended. Thus the already placed set determines every next insertion cost.
-The theoretical working memory is `O(d^4 + 2^d)` with streamed cost-table
-preprocessing. The Python prototype retains its input rank maps, adding `O(Md)`.
-
-The hardness proof reduces four-ranking Kemeny consensus. Two pendant groups,
-the hybrid group `H` and an ordinary anchor group `O`, have `K` actual leaves
-each. For `m` variable attachments and `M` rankings, put
-
-```text
-K = 2M C(m,3) + M C(m,4) + 1
-R = M (2K C(m,3) + C(m,4)) < K².
-```
-
-The full score is `K² × anchor_score + residual`, with residual between `0` and
-`R`. A candidate may place `O` anywhere. Writing its order as `L,O,R`, unfolding
-it to `O,R,reverse(L)` never increases the anchor score: same-side pairs retain
-their answer, while opposite-side pairs previously disagreed with every input.
-Consequently the full-score threshold `K²B + R` is equivalent to a Kemeny bound
-`B`. This uses the published four-voter hardness theorem of
-[Dwork, Kumar, Naor and Sivakumar](https://www.wisdom.weizmann.ac.il/~naor/PAPERS/rank_www10.html),
-Theorem 11 and Appendix B.
-
-## Run the exact solver
+Use Python 3.10 or newer with the standard library.
 
 ```sh
-python3 checks/consensus.py checks/example.json
-python3 checks/verify.py
-python3 lean/scripts/package.py --check
-python3 lean/scripts/static_audit.py
+python3 -B checks/level_one.py checks/level_example.json --support
 ```
 
-The solver accepts a JSON `profile` of permutations of the same ordinary port
-labels, optional positive integer `sizes`, and optional positive integer
-`hybrid_size`. It returns an optimal port order, full taxon-quartet disagreement
-score, number of states, and number of taxa. The hybrid port is implicit.
+The optional `--support` flag reports `extra_votes` for each view, including those with zero frequency. A value of zero means that some optimal network displays the view. An additional vote means a unit observation on one quartet. The bound permits repeated votes and does not measure the number of whole networks that would have to be added.
 
-The saved independent check run has 906 literal mixed-graph restrictions, 582
-graph-pair distance comparisons, 18 exhaustive median comparisons through seven
-ordinary ports, 1,740 anchor-repair cases and eight complete reduction instances.
-See [verification details](VERIFICATION.md) and
-[saved counts](checks/verification-results.json). These finite checks supplement
-the uniform arguments.
+The [example](checks/level_example.json) has a unique optimum of 10, compared with scores 11, 12, 14 and 11 for the individual inputs. Its consensus has one cycle in the order `C, AB, D, E`, with hybrid at `C` and a cherry on `A,B`. The quartet `ACDE` has a frequency tie. Only the cycle with hybrid `C` opposite `D` is optimal there. One more vote for `AD|CE` lets a tree share the optimum.
 
-## Lean and paper correspondence
+[The solver](checks/level_one.py) accepts a JSON object. Provide a list `taxa` of distinct nonempty strings, with at least four names. The optional `profile` contains networks on those taxa. In each graph, `edges` lists undirected pairs of vertex names, `labels` maps leaf vertices to taxa, and `hybrids` lists the marked vertices. Each mark directs its incident cycle edges into that vertex. The solver checks degrees, connectedness, simplicity, disjoint cycles of length at least four, the hybrid marks and existence of a root. The output includes the optimal graph, score and one admissible rooting leaf `root_at`. The objective compares semi-directed views and does not infer a historical root.
 
-The network representation is a cyclic word with fixed pendant attachments.
-The paper gives its graph construction and pruning argument. The source proves
-the explicit retained-word normal forms, weighted charging, Bellman optimality,
-actual selected-taxon counting for the clone family, anchor repair and threshold
-equivalence. It does not implement a generic graph-pruning/isomorphism library.
+The optional `rows` field adds observations to the profile counts and can be used on its own. A split lists the first pair followed by the second. A cycle starts at its hybrid and follows the cyclic order, so its third entry is the opposite taxon. A weight defaults to one and must be a nonnegative integer. Repeated rows accumulate, missing quartets have zero cost and tied minima are allowed.
 
-| Paper | Principal source declarations |
-| --- | --- |
-| Theorem 1: restriction and multiplicities | `cycle_word_pruning`, `path_word_pruning`, `port_deletion_commutes`, `quartet_types`, `four_port_multiplicity`; clone-family enumeration `rawDistance_eq_fullDistance` |
-| Theorem 2: exact optimization | `cycle_charged_once`, `tree_charged_once`, `gall_route_eq`, `exact_gall_consensus`, `state_count` |
-| Lemma 3: anchor unfolding | `repairRank_lt`, `repairRank_injective`, `repair_pair_loss`, `repaired_score_le` |
-| Lemma 4: amplification | `rawDistance_eq_fullDistance`, `fullScore_expansion`, `remainder_le`, `residualCap_lt_square`, `fullScore_threshold_iff` |
-| Theorem 5: hardness | `taxon_quartet_reduction` proves the explicit instance equivalence; published Kemeny hardness and the polynomial size/verifier argument provide the complexity interpretation. |
+```json
+{
+  "taxa": ["A","B","C","D"],
+  "rows": [
+    {"cycle": ["C","A","D","B"], "weight": 5},
+    {"split": ["A","B","C","D"], "weight": 3}
+  ]
+}
+```
 
-The generic attachment multiplicities use weighted rows and the Cartesian-product
-cardinality theorem. The explicit all-taxon subset expansion in Lean specializes
-to the two enlarged pendant groups used in the hardness reduction. The formal
-Bellman result concerns the recurrence and its optimum; Python machine-time
-analysis is in the paper.
-
-## Palomar package
-
-Following `fischer2025-perfect.3-fixing-taxon-extremum`, the project is in `lean/`,
-the manuscript is in `docs/`, and the submission files are in
-[`lean/palomar/GallConsensus/`](lean/palomar/GallConsensus/):
-
-- `Challenge.lean` imports only Mathlib, copies the statement definitions and
-  states 19 targets with intentional holes.
-- `Solution.lean` states exactly those targets and proves them from the local
-  development, without importing Challenge.
-- `comparator.json` allows only the standard axioms `propext`, `Quot.sound` and
-  `Classical.choice`, with NanoDa enabled. This is an allowlist, not an executed
-  axiom audit.
-- `formalization.yaml` follows the official v0.4 schema and records the review
-  and compilation status. `alignment.json` maps all 19 targets to the paper.
-
-Lean and Mathlib are pinned to `v4.37.0-rc1`; the manifest records immutable
-dependency revisions. Submission project path:
-`wicke2026.3-quarnet-consensus/lean`.
-
-The following are **future external verification commands**, not checks run for
-this draft:
+## Specified gall
 
 ```sh
-cd lean
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/GallConsensus/comparator.json
+python3 -B checks/consensus.py checks/example.json
 ```
 
-## Prior work and remaining question
+For this solver the hybrid is implicit. Supply `profile` as permutations of the same ordinary ports. Optional positive integer `sizes` and `hybrid_size` specify the pendant group sizes. For aggregate observations instead use the following format.
 
-The [selection audit](SELECTION.md) records the repository-history and literature
-screen. No earlier attempt at `wicke2026.3` was found. The earlier repository
-[PR 49](https://github.com/vltanh/phylogenetics-open-questions/pull/49) studies
-anchored-quarnet compatibility via Betweenness, a different objective. Squirrel
-already optimizes a weighted consistency score; the quarnet objective itself is
-not claimed as new. The full Wicke preprint was inaccessible during the audit;
-the catalogue question, author abstract and software repositories were used.
+```json
+{"ports":["a","b","c","d"],"rows":[[["a","b","c"],5],[["a","c","b"],3],[["a","c","b","d"],7]],"fixed":2}
+```
 
-The broader question of consensus across different trees of blobs, unknown
-hybrid attachments or higher-level blobs remains open here. A multiblob
-decomposition is parked pending a separate quartet-center proof. This work does
-not establish hardness for unrestricted-candidate network medians.
-
-OpenAI Codex developed the arguments and drafts at the maintainer's request;
-separate agents reviewed the main proof and source correspondence. No human
-peer review or source-author endorsement is claimed.
+A triple selects its middle letter opposite the hybrid. A quadruple specifies the first pair against the last. Weights include attachment multiplicities. The optional `fixed` term adds unavoidable disagreements.

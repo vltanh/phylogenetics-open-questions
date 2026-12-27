@@ -95,20 +95,8 @@ exactly the strict rate cone. Root location and the literal polynomial model
 are part of the check; the direct semi-directed core channel is not silently
 assumed to split into two admissible root arms.
 
-The complete diamond image classifications are accompanied by a general finite-path
-lift: JC suppression preserves the whole model for every actual root two-blob
-with exactly two boundary edges, at arbitrary level. Sullivant Propositions 5.6–5.7
-provide the attachment-marginal factorization and leave exact equality open; the
-new rational compensation replaces the limiting construction in this JC case.
-The finite-path algebra is formalized, while the arbitrary-graph interpretation
-is explicitly recorded as a paper-level application.
+## Scope
 
-The broader source definition of two-sub-blobs counts boundary vertices, not
-boundary edges, and does not automatically supply this decomposition. General JC
-equality for that broader class, arbitrary blob-image classification, continuous-time
-K3P, and shared-generator or clock models remain open. The original catalogue
-question remains **Partial**.
+On the root-trapping diamond, the stochastic K2P and K3P images require strictly positive transition entries. Suppression strictly enlarges these models. The edgewise continuous-time K2P image requires v > u². The edgewise continuous-time K3P image is the full strict stochastic K3P region and can exceed the single-edge rate region. JC suppression preserves the model for internally rooted two-exit regions with ordinary single-edge suppression.
 
-No prior statement of these exact diamond image criteria was located in the
-checked primary sources and targeted searches. The package invites mathematical
-and publication-priority review rather than asserting an exhaustive novelty result.
+The stochastic diamond refutes universal equality for K2P and K3P. The JC argument allows connected exteriors under explicit rooting and single-edge suppression hypotheses. Counting boundary vertices alone permits a contraction of degree four. The paper gives an example and leaves more general suppression conventions open.

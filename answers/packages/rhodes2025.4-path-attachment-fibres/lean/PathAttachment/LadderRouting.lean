@@ -110,8 +110,8 @@ theorem ladder_program_arc (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : ℝ)
   · by_cases hhyb : v.val + 1 < 2 * k
     · by_cases heq : v.val = k
       · have hk₂ : 2 ≤ k := by omega
-        simp only [dagArc, ladderProgram, hsrc, hhyb, ↓reduceDIte, heq,
-          ↓reduceIte, Fin.ext_iff, Nat.sub_self, Nat.zero_add, ladderArc]
+        simp only [dagArc, ladderProgram, hsrc, hhyb, ↓reduceDIte]
+        simp only [heq, ↓reduceIte, Fin.ext_iff, Nat.sub_self, Nat.zero_add, ladderArc]
         exact (ladder_first_predecessors hk₂).symm
       · have hvgt : k < v.val := by omega
         simp only [dagArc, ladderProgram, hsrc, hhyb, ↓reduceDIte, heq,
@@ -197,7 +197,7 @@ theorem dag_mean_unique {N : ℕ} (P : ∀ v : Fin N, RankedStep v) (M : Fin N �
     (dagRoute P v).meanLength = M v := by
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     have he := hM v
     cases hs : P v with
     | source => simpa [stepMean, hs, dagRoute, Route.meanLength] using he
@@ -219,10 +219,10 @@ theorem dag_mass_unique {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
   classical
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     have he := hF v
     cases hs : P v with
-    | source => simpa [stepMass, hs, dagRoute, Route.mass] using he
+    | source => by_cases h : s = v <;> simpa [stepMass, hs, dagRoute, Route.mass, h] using he
     | pass p hp len =>
       rw [dagRoute, hs]
       change (dagRoute P p).mass s = F v
@@ -275,8 +275,8 @@ theorem ladder_distribution_step (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : �
           ladder_distribution_source w s.val (by omega)
         have hcur : ladderDistribution k w k s.val = prefixDistribution w 2 s.val := by
           simp [ladderDistribution, hkh]
-        simp only [stepMass, ladderProgram, hsrc, hhyb, ↓reduceDIte, heq,
-          ↓reduceIte, Nat.sub_self, Nat.zero_add]
+        simp only [stepMass, ladderProgram, hsrc, hhyb, ↓reduceDIte]
+        simp only [heq, ↓reduceIte, Nat.sub_self, Nat.zero_add]
         change (routePrefix w 1 / routePrefix w 2) * ladderDistribution k w 0 s.val +
           (1 - routePrefix w 1 / routePrefix w 2) * ladderDistribution k w 1 s.val =
           ladderDistribution k w k s.val
@@ -290,7 +290,7 @@ theorem ladder_distribution_step (k : ℕ) (hk : 0 < k) (w : ℕ → ℝ) (c : �
         have hp₀ : ¬ v.val - 1 < k := by omega
         have hp₁ : v.val - 1 + 1 < 2 * k := by omega
         have hidx : v.val - 1 - k + 2 = q := by dsimp [q]; omega
-        have hidx' : v.val - k + 2 = q + 1 := by dsimp [q]; omega
+        have hidx' : v.val - k + 2 = q + 1 := rfl
         have hprev : ladderDistribution k w (v.val - 1) s.val =
             prefixDistribution w q s.val := by
           simp [ladderDistribution, hp₀, hp₁, hidx]
@@ -376,7 +376,7 @@ theorem dag_all_lengths {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
     (dagRoute P v).AllLengths (H v) := by
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     have he := hH v
     cases hs : P v with
     | source => simpa [stepLengths, hs, dagRoute, Route.AllLengths] using he
