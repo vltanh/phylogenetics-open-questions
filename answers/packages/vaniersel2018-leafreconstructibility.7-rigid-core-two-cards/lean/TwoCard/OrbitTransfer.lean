@@ -1,9 +1,7 @@
 import Mathlib
 
-/-! Exact passage from labelled objects to uniform isomorphism classes.
-The orbit-size relation is proved from the actual finite group action.
-No equidistribution or orbit-count identity is assumed.  This source is a
-manually reviewed draft, not a compiled or kernel-checked development. -/
+/-! The finite group action determines the orbit sizes used to pass from
+labelled objects to uniform isomorphism classes. -/
 
 open scoped BigOperators
 
@@ -113,6 +111,7 @@ theorem stabilizerSize_one_le (x : X) : 1 ≤ (stabilizerSize G x : ℝ) := by
 
 variable [Nonempty X]
 
+open scoped Classical in
 /-- Uniform orbit probability is the stabilizer-weighted labelled law. -/
 theorem orbit_bad_probability_identity (bad : OrbitSpace G X → Prop) :
     orbitBadProbability G X bad =
@@ -146,8 +145,9 @@ theorem orbit_bad_probability_le (bad : OrbitSpace G X → Prop) :
   let e := ∑ x : X, ((stabilizerSize G x : ℝ)-1)
   let n := (Fintype.card X : ℝ)
   have hn : 0<n := by
+    unfold n
     exact_mod_cast (Fintype.card_pos_iff.mpr (inferInstance : Nonempty X))
-  have hns : n≤s := by
+  have hns : n ≤ s := by
     have h := Finset.sum_le_sum
       (fun (x : X) (_ : x ∈ Finset.univ) => stabilizerSize_one_le G X x)
     simpa [n,s] using h

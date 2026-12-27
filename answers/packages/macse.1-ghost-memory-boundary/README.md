@@ -37,4 +37,4 @@ python checks/package.py --check
 
 The exact checks pass 2,324 profile instances against 23,436 enumerated interleavings, 20,440 projection histories, 2,283 private-program cases, and 1,728 zero-opening quotient assignments. They supplement the unrestricted proofs.
 
-**Lean was not compiled.** The source is internally reviewed, with no proof holes in the library or Solution and deliberate holes only in the Challenge. Kernel validation, executed axiom inspection, Comparator, NanoDa, external Palomar submission, and human peer review are pending. The draft is AI-authored under the user's direction. No source-author endorsement or exhaustive novelty certification is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The ghost rule deletes a projected column if either member is a ghost. Positive directional opening increments are needed to distinguish every pair of memory states. The interleaving optimum takes fixed input profiles.

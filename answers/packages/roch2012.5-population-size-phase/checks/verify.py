@@ -100,7 +100,7 @@ def run():
         'independent_integral_checks':integrals,'certified_minimum_enclosures':certs,
         'phase_certificate_checks':phases,'exact_boundary_polynomial_checks':4,
         'exact_interior_witness_checks':len(witness_checks),
-        'example_table':table,'lean_compiled':False}
+        'example_table':table}
     print(json.dumps(summary,indent=2))
     return summary
 if __name__=='__main__':run()

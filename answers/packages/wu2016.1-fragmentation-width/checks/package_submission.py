@@ -50,7 +50,6 @@ def main():
     CHECKSUMS.write_text("\n".join(checksums) + "\n")
     print(f"Packaged {len(files)} files into {ARCHIVE.name} ({ARCHIVE.stat().st_size} bytes)")
     print(f"SHA256 {digest}")
-    print("Lean, Comparator and Palomar submission were not executed.")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,3 @@
 module
 
-public import TripartitionFibres.Draft
+public import TripartitionFibres

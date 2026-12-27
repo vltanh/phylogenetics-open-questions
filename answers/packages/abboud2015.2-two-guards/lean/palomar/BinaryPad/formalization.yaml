@@ -1,0 +1,132 @@
+version: v0.4
+project:
+  name: A constant-alphabet SETH lower bound for global multiple LCS
+  description: For every fixed $k\ge3$ and every $\varepsilon>0$, a deterministic $O(n^{k-\varepsilon})$ algorithm
+    deciding whether the global LCS length of $k$ length-$n$ strings over eight letters exceeds a given threshold
+    would refute SETH. Seven letters suffice for lengths bounded by $n$.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - cs.CC
+  - cs.DS
+  msc2020:
+  - 68Q25
+  - 68R15
+sources:
+- title: A constant-alphabet SETH lower bound for global multiple LCS
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the existence of periods, the binary capacity bound and its attainment, the selector equivalence,
+    clause coverage, the length bound and preservation of the threshold under equalization. The final theorem
+    uses lists of local choices with a satisfaction predicate. The manuscript interprets these lists as assignments
+    or vertices and derives the construction time and the SETH implication.
+- title: Tight Hardness Results for LCS and Other Sequence Similarity Measures
+  type: article
+  relationship: background
+  location: https://doi.org/10.1109/FOCS.2015.14
+- title: On the parameterized complexity of the fixed alphabet shortest common supersequence and longest common
+    subsequence problems
+  type: article
+  relationship: background
+  location: https://doi.org/10.1016/S0022-0000(03)00078-3
+- title: Quadratic Conditional Lower Bounds for String Problems and Dynamic Time Warping
+  type: article
+  relationship: background
+  location: https://arxiv.org/pdf/1502.01063#page=3
+related_formalizations: []
+status:
+  scope: Lean proves the existence of periods, the binary capacity bound and its attainment, the selector equivalence,
+    clause coverage, the length bound and preservation of the threshold under equalization. The final theorem
+    uses lists of local choices with a satisfaction predicate. The manuscript interprets these lists as assignments
+    or vertices and derives the construction time and the SETH implication.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Determine whether a fixed alphabet permits an exponent k lower bound for global multiple
+      LCS under SETH.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the existence of periods, the binary capacity bound and its attainment, the selector
+    equivalence, clause coverage, the length bound and preservation of the threshold under equalization. The final
+    theorem uses lists of local choices with a satisfaction predicate. The manuscript interprets these lists as
+    assignments or vertices and derives the construction time and the SETH implication.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: BinaryPadChallenge.exists_tight
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 2, periods in (1)
+  - lean: BinaryPadChallenge.one_slot
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 2, the replacement count for one run
+  - lean: BinaryPadChallenge.tape_upper
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 2, arbitrary binary subsequences
+  - lean: BinaryPadChallenge.allocation
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 2, attainment under (2)
+  - lean: BinaryPadChallenge.reserve
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 3, disjoint intervals in (5)
+  - lean: BinaryPadChallenge.extract
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 3, the anchor bound (4)
+  - lean: BinaryPadChallenge.selection
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 3, both directions at (3)
+  - lean: BinaryPadChallenge.code_upper
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Lemma 4, induction on the remaining slots
+  - lean: BinaryPadChallenge.column_test
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 4, first covering row
+  - lean: BinaryPadChallenge.payload_test
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 4, threshold for one tuple
+  - lean: BinaryPadChallenge.list_test
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 4, existence of a covering tuple
+  - lean: BinaryPadChallenge.linear_length
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 5, bound (6)
+  - lean: BinaryPadChallenge.equalize_ok
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 5, longest row and fresh filler
+  - lean: BinaryPadChallenge.global_test
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Sections 4 and 5, reduction on vectors
+  - lean: BinaryPadChallenge.equal_test
+    module: BinaryPad.Solution
+    status: lean-verified
+    source: Section 5, equal lengths for grouped choices

@@ -1,9 +1,8 @@
 # Paper and Lean correspondence
 
-**Proof status: source-reviewed, uncompiled draft.** No kernel or runtime axiom audit
-is reported. The standalone Challenge imports only Mathlib and repeats all shared
+The standalone Challenge imports only Mathlib and repeats all shared
 definitions byte for byte. The Solution imports the proof library and never the
-Challenge. Sixteen statement headers agree exactly in both environments and with
+Challenge. The statement headers agree exactly in both environments and with
 the corresponding library declarations.
 
 ## Representation fidelity
@@ -35,13 +34,14 @@ shortest-path theorem is assumed. The lower bounds hold on all such paths.
 ## Numbered statements
 
 | Paper | Library declaration(s) | What is proved |
-| --- | --- | --- |
+|---|---|---|
 | Lemma 1 | `valid_P`, `valid_Q`, `valid_H`, `valid_I`, `contains_P`, `contains_Q` | All displayed arbitrary-size states are actual valid ranked hierarchies; preserving states contain the literal cherry `{0,1}` |
 | Lemma 2 | `preserving_walk` | Exactly `k` rank moves and `k` NNIs, with the cherry at every vertex |
 | Lemma 3 | `shortcut_walk` | Exactly `2k+2` NNIs and zero rank moves |
 | Lemma 4 | `preserving_counts`, `preserving_lower`, `preserving_exact` | Universal count lower bounds and the attained preserving minimum, for every nonnegative real weight |
 | Theorem 5 | `obstruction_of_gap`, `high_weight_cluster_failure` | Strict failure at `k(rho-1)>2` and existence for every real `rho>1` |
 | Corollary 6 | `additive_gap`, `arbitrarily_large_gap`, `ratio_bound` | Finite-size bounds and arbitrary prescribed additive loss |
+| Theorem 7 | `unrestricted_counts`, `unrestricted_exact`, `obstruction_iff` | Universal move bounds, minimum and strict threshold |
 
 The `Valid`/NNI/rank definitions and the interval formulas in `Defs.lean` are copied
 verbatim into the independent Challenge. Family legality is proved in
@@ -50,17 +50,8 @@ verbatim into the independent Challenge. Family legality is proved in
 arbitrary walks. `Main.lean` proves the real-weight comparisons and Archimedean
 existence results.
 
-## Deliberate limits
+The lower bound uses the first rank containing both marked leaves and counts clades excluding both. The proof of uniqueness of the lost minimum at each rank uses the exact number of internal nodes in a valid hierarchy.
 
-- The unrestricted distance is bounded above by the explicit shortcut; no formula
-  for it is assumed or claimed.
-- The ordinary graph shortest-path phrasing follows from the finite positive-weight
-  graph interpretation. The formal obstruction uses the stronger direct statement:
-  a concrete unrestricted walk is strictly cheaper than every preserving walk.
-- No closure is claimed for `0<rho<1`, shortest-path hardness, minimal witness taxon
-  count, or any different rearrangement metric.
-- The final ratio observation is an elementary interpretation of the exact
-  `ratio_bound`; the development does not introduce a separate analytic limit API.
-- Source/header checks, direct mathematical review, and exact Python checks do not
-  establish Lean elaboration. Compilation and the enforcing axiom audit are the
-  next formal validation stages.
+The family rules out the cluster property for every rank weight above one. The classification between zero and one and the general shortest-path complexity remain open.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

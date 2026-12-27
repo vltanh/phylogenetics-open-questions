@@ -1,19 +1,33 @@
-# The largest tripartition classes in binary tree-child networks
+# How many tree-child networks share their tripartitions?
 
-For fixed labels and $n\ge3$, the largest class of rooted binary tree-child networks with a common unweighted arc tripartition set or multiset has size $\exp(n\log n+O(n))$. The [manuscript](docs/paper.pdf) ([TeX](docs/paper.tex)) gives a common multiset for $(n-2)!$ pairwise nonisomorphic networks and an upper bound $2^{8n}(4n)^{n-1}$ for every class with a common set. This advances [cardona2008-tripartitions.1](../../../questions/cardona2008-tripartitions.1.json), the question about discriminatory power. [Original Section 10, p. 369](https://doi.org/10.1016/j.mbs.2007.11.003)
+[Question cardona2008-tripartitions.1](../../../questions/cardona2008-tripartitions.1.json) · **Claimed** · **AI reviewed and Lean verified**
 
-For $k=n-2$, the example has one fixed leaf-labelled reachability order with exactly $(k+1)!$ binary tree-child completions. Exactly $k!$ preserve its specified arc set, and those completions have identical arc multisets. Permuting shortcuts among the target reticulations yields the factorial class. For the upper bound, all vertices are visible. The tripartition set fixes their reachability order up to the lengths of chains with identical leaf supports. Once those lengths are fixed, the order fixes the Hasse arcs and each reticulation contributes at most one shortcut.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Verification](docs/VERIFICATION.md)
 
-The result sharpens the original paper’s tree-child counterexamples. Its published positive theorem concerns networks with incomparable hybrid parents. This draft allows shortcuts and addresses the worst class size rather than the separate structural interpretation of equal tripartitions. The exact extremal binary sizes and weighted tripartitions remain open here. [Original Theorem 8 and Figure 12](https://doi.org/10.1016/j.mbs.2007.11.003), [Topological interpretation draft](https://github.com/vltanh/phylogenetics-open-questions/pull/1265), [Fuchs, Yu and Zhang, Theorem 1](https://doi.org/10.1016/j.ejc.2020.103278)
+For rooted binary tree-child networks on $n\ge2$ labelled leaves, the largest family of nonisomorphic networks with identical arc tripartition **multisets** has size $(n-2)!$. Given one network, the [matching formula](lean/TripartitionFibres/Permanent.lean) counts its entire class. The multiset determines a labelled reachability order. Only the assignment of shortcut parents can vary, and the dominator sets give an independent test for each candidate arc.
 
-With arbitrary hybrid indegree and otherwise binary degrees, a fixed leaf set of any size at least four has an infinite arc-set class. The arc-multiset classes are individually finite, but their sizes are unbounded on those fixed labels. The same donor-chain construction gives a class of size $\binom{2m}{m}$ by dividing $2m$ donors evenly between two target reticulations.
+For arc **sets**, write $N=n-1$ and $D=(2N-1)!!$. The maximum class size lies between $D/(2N+1)^{2\lfloor\sqrt N\rfloor+1}$ and $D$. Its logarithm is $n\log(2n)-n+O(\sqrt n\log n)$. The exact set maximum for general $n$ remains open. The [B and AB weights](lean/TripartitionFibres/Decorations.lean) leave both equivalence relations unchanged in the binary class.
 
-The [Python check](checks/verify.py) enumerates possible additional arcs for the fixed order through eight taxa and computes the resulting reachability, domination and indegrees. It verifies 5,040 valid completions at eight taxa, of which 720 share the specified set and multiset. A separate check on four taxa verifies the unbounded-indegree construction through five donors per target. [Check output](checks/results.json)
+Allowing arbitrary hybrid indegree gives an infinite set class already on two leaves. For each fixed $n\ge3$ the largest multiset classes can grow exponentially in the number of vertices. These [examples](lean/TripartitionFibres/WeightedWords.lean) preserve the weights simultaneously. They belong to the tree-child networks of [Cardona, Rosselló and Valiente, Sections 3, 9 and 10](https://doi.org/10.1016/j.mbs.2007.11.003). The source poses the quantitative question on page 369. Its separation theorem for incomparable hybrid parents concerns a class without shortcuts.
 
-## Lean and Palomar
+## Computing a multiset class size
 
-[Draft.lean](lean/TripartitionFibres/Draft.lean) defines the graph class and builds the exact family. It states the completion correspondence, the common-set and common-multiset tests, the explicit factorial lower and finite upper bounds, and the two unbounded-indegree conclusions. The paper’s logarithmic asymptotic follows from these bounds and Stirling’s formula. Seven Lean proofs are unfinished.
+The small-instance implementation in [verify.py](checks/verify.py) takes an ordered list of leaf vertices and a set of arcs. It infers the root, checks the degree constraints and tries every matching. This example compares a fixed-order completion with a network constructed by inserting hidden donors.
 
-The [standalone Palomar source archive](palomar-source.tar.gz) contains the [Challenge](lean/palomar/TripartitionFibres/Challenge.lean), [Solution](lean/palomar/TripartitionFibres/Solution.lean), [Comparator](lean/palomar/TripartitionFibres/comparator.json), [metadata](lean/palomar/TripartitionFibres/formalization.yaml), and the pinned Lake project. Lean compilation, kernel verification and Comparator execution are deferred.
+~~~sh
+PYTHONPATH=checks python3 -B - <<'PY'
+from verify import Network, reduction, layers, layouts
+order, leaves, base, donors, targets = reduction(2)
+network = Network(sorted(leaves), base | {(0, 2)} | set(zip(donors, targets)))
+print(network.permanent())
+words, pivots = layouts([0, 1])
+family = [layers(word, pivots) for word in words]
+print(len(family), len({g.descriptors()[0] for g in family}))
+PY
+~~~
 
-Gabriel Cardona, Francesc Rosselló and Gabriel Valiente posed the question. The-Anh Vu-Le directed the work. OpenAI Codex developed the proofs, executable checks and Lean draft.
+The first line prints `2`. The second prints `3 1`, meaning the layouts give a single common support. The [regression output](checks/results.json) includes exhaustive small binary tree-child families, path weights, fixed-order completions and constructions with arbitrary indegree.
+
+[Lean project](lean/TripartitionFibres.lean) · [Challenge](lean/palomar/TripartitionFibres/Challenge.lean) · [Solution](lean/palomar/TripartitionFibres/Solution.lean) · [Comparator](lean/palomar/TripartitionFibres/comparator.json) · [Metadata](lean/palomar/TripartitionFibres/formalization.yaml) · [Source archive](palomar-source.tar.gz) · [Checksum](SHA256SUMS) · [License](lean/LICENSE)
+
+Gabriel Cardona, Francesc Rosselló and Gabriel Valiente posed the question. The-Anh Vu-Le directed the work. OpenAI Codex assisted with the mathematics, manuscript, formalization and executable checks.

@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A binary counterexample to the negative-complexity reconstruction criterion}
+\author{Formal Phylogenetics research draft}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a consistent two-point trial law of negative complexity for
+a binary symmetric channel strictly below its reconstruction threshold.
+This disproves Conjecture~1 of M\'ezard and Montanari as stated.
+A sixth-order expansion gives such counterexamples for every branching
+factor at least two. For binary channels the implication holds when
+the trial law is additionally invariant under interchanging the colors.
+\end{abstract}
+
+\section{The conjecture and the sign convention}
+
+We use M\'ezard and Montanari's Conjecture~1, Section~3.2,
+and the consistency definition immediately after their
+equation~(18)~\cite{MM}. A consistent trial law $Q$ on the simplex
+of posteriors has uniform barycentre. It can therefore be coupled
+to a uniform root color by giving it conditional law
+$q\eta(x)Q(d\eta)$ given root color $x$. This imposes the correct
+marginal on the root. The definition and conjecture impose no
+invariance of $Q$ under color permutations and no fixed-point
+equation on $Q$. The source treats color invariance separately
+in equation~(15) and studies a color-invariant Potts trial family
+in Section~3.3.
+
+For binary spins $x,y\in\{-1,1\}$ write
+$P_\lambda(y\mid x)=(1+\lambda xy)/2$.
+The channel is symmetric and reversible with uniform
+stationary distribution. A posterior is described by its
+magnetization $m\in[-1,1]$, with probabilities
+$(1+m)/2,(1-m)/2$. Consistency is exactly $\mathbb E m=0$.
+Let $d=k+1$ for a $k$-ary broadcast tree, and let $m_i$ be
+independent draws from $Q$. The conditional-law form
+in equations~(24)--(26) and the edge term in equation~(A1)
+give the weighted logarithms of the normalized overlaps.
+The binary overlaps are
+\[
+ W_e=1+\lambda m_1m_2,qquad
+ W_v=\tfrac12\left(\prod_{i=1}^d(1+\lambda m_i)
+                    +\prod_{i=1}^d(1-\lambda m_i)\right).
+\]
+Indeed the edge baseline raw kernel contraction is $1/2$,
+and the vertex baseline is $2^{1-d}$. The source uses negative
+weight times log in both local terms. With $f(u)=u\log u$ and
+$f(0)=0$, its equation~(20) consequently reads
+\begin{equation}\label{eq:complexity}
+ \Sigma_\lambda(Q)=\frac d2\mathbb E f(W_e)-\mathbb E f(W_v).
+\end{equation}
+Natural logs give the same negative-versus-positive condition
+as any logarithm of base greater than one.
+
+\begin{theorem}\label{thm:counter}
+Take $k=4$ and $\lambda=99/200$, so the binary flip probability
+is $101/400$. Take $m=9/10$ with probability $1/11$ and
+$m=-9/100$ with probability $10/11$. This is a consistent trial
+law on two interior posteriors and has
+\[
+      -8\cdot10^{-6}<\Sigma_\lambda(Q)<-7\cdot10^{-6}.
+\]
+The broadcast on the $4$-ary tree with this channel has
+vanishing information on the root at large depth.
+\end{theorem}
+
+\begin{proof}
+The magnetization mean is zero, and both magnetizations
+lie in $(-1,1)$. The channel entries are strictly positive
+and $4\lambda^2=9801/10000<1$.
+
+For the complexity, put $a=9/10$, $b=-9/100$ and $p=1/11$.
+The three edge terms use weights $1+\lambda a^2$,
+$1+\lambda ab$, $1+\lambda b^2$ with multiplicities in probability
+$p^2,2p(1-p),(1-p)^2$. The six vertex weights, indexed by the
+number $j$ of draws equal to $a$, are
+\[
+ v_j=\frac{(1+\lambda a)^j(1+\lambda b)^{5-j}
+          +(1-\lambda a)^j(1-\lambda b)^{5-j}}2
+\]
+with probabilities $\binom5j p^j(1-p)^{5-j}$.
+They are all positive. For $u>0$ set $z=(u-1)/(u+1)$.
+The first $16$ terms of the absolutely convergent atanh series
+give the rational enclosure
+\[
+ \left|\log u-2\sum_{j=0}^{15}\frac{z^{2j+1}}{2j+1}\right|
+ \le \frac{2|z|^{33}}{33(1-z^2)} .
+\]
+Multiplying by the respective positive weights and probabilities
+and applying~\eqref{eq:complexity} gives the stated strict bounds.
+The bundled checker carries out these rational comparisons and
+also evaluates the two normalizations directly from the binary kernel.
+
+For nonreconstruction, let $I_\ell$ denote the mutual information
+in nats between a uniform root spin and level $\ell$ of its
+$k$-ary subtree. For a uniform input bit and arbitrary observation
+with posterior magnetization $m$, the information is the average
+of
+\[
+ g(m)=\tfrac12((1+m)\log(1+m)+(1-m)\log(1-m))
+      =\sum_{j\ge1}\frac{m^{2j}}{2j(2j-1)} .
+\]
+The expansion follows by integrating the atanh power series
+and extends at the endpoints. Hence $g(\lambda m)\le\lambda^2 g(m)$.
+Across one edge the posterior magnetization for the parent,
+given observations from one child's subtree, equals $\lambda$
+times the corresponding posterior magnetization for the child.
+The observations from different child branches are independent
+conditional on the parent, so their joint information is at most
+the sum of their separate informations by entropy subadditivity.
+It follows that $I_{\ell+1}\le k\lambda^2 I_\ell$, and
+$I_\ell\to0$ in this example. Theorem~1.1(ii) of Evans, Kenyon, Peres
+and Schulman gives the same nonreconstruction conclusion at
+branching number $4$ and flip probability $101/400$~\cite{EKPS}.
+\end{proof}
+
+\section{The skew moment at the threshold}
+
+\begin{theorem}\label{thm:allk}
+For every integer $k\ge2$ there exist a rational $0<\lambda<1/\sqrt k$
+and a consistent two-point law on interior binary posteriors
+with negative complexity.
+\end{theorem}
+
+\begin{proof}
+Let $X$ be bounded, centered, and have moments
+$\mu_2=\mathbb E X^2$, $\mu_3=\mathbb E X^3$. Use $m=tX$
+for small positive $t$. Expand~\eqref{eq:complexity} around
+the reference weights $1$. The expansion is
+\begin{align}
+ \Sigma_\lambda(Q)
+ &=\frac{d\lambda^2}{4}(1-k\lambda^2)\mu_2^2t^4
+   +\frac d{12}(k\lambda^6-\lambda^3)\mu_3^2t^6 \notag\\
+ &\quad+\binom d3\lambda^6\mu_2^3t^6+O(t^8).
+ \label{eq:taylor}
+\end{align}
+To check the coefficients, use $f(1+u)=u+u^2/2-u^3/6+O(u^4)$.
+The mean of $W_e-1$ and $W_v-1$ is zero.
+At the edge $W_e-1=\lambda t^2X_1X_2$.
+At the vertex, let $S_j$ be the elementary symmetric polynomial
+of degree $j$ in the $d$ independent draws $X_i$.
+Then $W_v-1=\lambda^2t^2 S_2+\lambda^4t^4S_4+O(t^6)$.
+Independence and centering give
+$\mathbb E S_2^2=\binom d2\mu_2^2$ and
+$\mathbb E S_2S_4=0$. In $S_2^3$, a monomial with nonzero
+expectation either repeats one pair three times or uses the
+three distinct pairs of a triangle. Thus
+$\mathbb E S_2^3=\binom d2\mu_3^2+6\binom d3\mu_2^3$.
+Substitution gives~\eqref{eq:taylor}.
+
+At $\lambda=1/\sqrt k$ the quartic coefficient vanishes and
+the coefficient of $\mu_3^2t^6$ is strictly negative.
+Choose $X=r$ with probability $1/(r+1)$ and $X=-1$ with
+probability $r/(r+1)$, for a sufficiently large integer $r$.
+Then $\mu_3^2/\mu_2^3=(r-1)^2/r$ is arbitrarily large, and
+the sixth-order coefficient is negative. Choosing a small
+positive rational $t$ keeps both posteriors interior and
+gives negative complexity at $\lambda=1/\sqrt k$.
+By continuity in $\lambda$, the complexity remains negative
+at some rational $\lambda$ strictly below that value.
+The entropy bound from Theorem~\ref{thm:counter} gives
+nonreconstruction for that channel.
+\end{proof}
+
+\paragraph{Color-invariant binary trials.}
+With the additional assumption that $m$ and $-m$ have the same law,
+the negative-complexity implication holds in the binary model.
+For such a law $\Sigma_\lambda(Q)=\Sigma_{-\lambda}(Q)$.
+The vertex expression is unchanged by interchanging its two
+products and the edge expectation is unchanged by replacing
+one independent magnetization by its negative.
+For $0<\lambda<1$, the kernel with eigenvalue $-\lambda$ is
+frustrated in the sense of Proposition~3 of~\cite{MM}.
+Indeed subtracting it from a constant all-entries matrix of
+entry greater than $1/2$ gives a positive-definite matrix.
+Proposition~3 therefore gives reconstruction for $P_{-\lambda}$
+whenever the complexity is negative. Flipping every spin on
+odd generations is a bijection of broadcast processes with
+parameters $\lambda$ and $-\lambda$, preserving reconstruction.
+For $-1<\lambda<0$, Proposition~3 applies directly.
+At $\lambda=0$ the complexity is zero, and at
+$|\lambda|=1$ the broadcast determines the root from the boundary.
+The source's numerical Potts trial family is invariant under
+color permutations.
+
+\begin{thebibliography}{9}
+\bibitem{MM}
+M. M\'ezard and A. Montanari.
+Reconstruction on trees and spin glass transition.
+\emph{Journal of Statistical Physics} 124(6), 1317--1350, 2006.
+\href{https://doi.org/10.1007/s10955-006-9162-3}{DOI}.
+\bibitem{EKPS}
+W. Evans, C. Kenyon, Y. Peres and L. J. Schulman.
+Broadcasting on trees and the Ising model.
+\emph{Annals of Applied Probability} 10(2), 410--433, 2000.
+\href{https://doi.org/10.1214/aoap/1019487349}{DOI}.
+\end{thebibliography}
+\end{document}

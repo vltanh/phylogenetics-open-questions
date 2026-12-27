@@ -19,19 +19,19 @@ Pinned APIs inspected include `Finset.exists_min_image`, `Equiv.sum_comp`, `List
 | Linked repeated-site lengths | 12 |
 | Zero-locus invariance cases | 5 |
 
-A separate agent wrote `checks/independent_review.py` directly in terms of four-taxon pattern counts. It passed 48 locus histograms, 46 site histograms, 240 orbit-size inequalities, 63 nonempty graphs on four vertices with 1,008 actual-alignment cut comparisons, the linked five-site example, and seven sharp p-value floor examples. Its default import path was changed to package-relative; its checking logic was preserved. The executed-check counts are recorded in `checks/verification_results.json`.
+ It passed 48 locus histograms, 46 site histograms, 240 orbit-size inequalities, 63 nonempty graphs on four vertices with 1,008 actual-alignment cut comparisons, the linked five-site example, and seven sharp p-value floor examples. Its default import path was changed to package-relative; its checking logic was preserved. The executed-check counts are recorded in `checks/verification_results.json`.
 
 The follow-up adds two independent checkers. `checks/independent_power.py` verified 907 finite signed-sum certificates, including empty and zero-dimensional cases, and 28 exact binomial power bounds through 256 loci. `checks/independent_inference.py` reconstructed all 123 complete binary rooted trees on three through five leaves from their triples, rejected inconsistent constraints, checked 180 actual-alignment certificates against exact p-values, and exercised four full inference cases in certified and exact modes. The default logarithmic schedule resolved the included 2,048-locus symmetric binary example to the balanced rooted tree at level `1/960`, with unconditional wrong-tree bound `1/240`.
 
 Independent source review additionally covered `Power.lean`, `LocusBounds.lean` and `Classification.lean`: sign moment factorization, sparse zero-column restriction, actual integer-to-real score bridge, finite certificate calibration, site-derived energy bounds, centered-budget power, and the dependent-query union bound. The last correspondence pass aligned each numbered theorem literally, and marked the iid/asymptotic and external BUILD/ALR consequences explicitly.
 
-The static package audit checks the 43 literal Challenge/Solution signatures, literal shared definitions, the Challenge's independent Mathlib-only import, absence of proof holes/custom axioms in the library and Solution, pinned dependencies, exact audit-module coverage and official v0.4 metadata-schema validity. The PDF was built with LaTeX and rendered for visual inspection. The deterministic archive contains a per-file SHA-256 manifest.
+The static package audit checks the literal Challenge/Solution signatures, literal shared definitions, the Challenge's independent Mathlib-only import, absence of proof holes/custom axioms in the library and Solution, pinned dependencies, exact audit-module coverage and official v0.4 metadata-schema validity. The PDF was built with LaTeX and rendered for visual inspection. The deterministic archive contains a per-file SHA-256 manifest.
 
 ## Precise limits
 
-**No Lean compiler was run.** `source-reviewed` means mathematical, API and declaration review; it does not mean kernel-verified. `lake build`, `scripts/Audit.lean`, Comparator and NanoDa are prospective checks. The axiom dependency list is therefore not reported as an executed result. The supplied audit rejects any dependency beyond `propext`, `Classical.choice` and `Quot.sound`, including an accidental `sorryAx`, when eventually run.
+The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-Only the independent Challenge contains 43 intentional `sorry` target holes. All library and Solution proofs are supplied. The declaration `groupSignsEquiv` is a genuine explicitly constructed equivalence, with its inverse laws proved in the shared definitions; it does not assume the desired randomization distribution.
+Only the independent Challenge contains intentional `sorry` target holes. All library and Solution proofs are supplied. The declaration `groupSignsEquiv` is a genuine explicitly constructed equivalence, with its inverse laws proved in the shared definitions; it does not assume the desired randomization distribution.
 
 The finite test controls size for the explicitly stated locus law, and does not formalize the continuous-time coalescent/substitution mechanism. The power target assumes an explicit centered-moment sum bound and derives the probability inequality; the iid variance calculation and asymptotic consistency are then proved in prose. Generic ALR separation and BUILD reconstruction are external inputs. The formalized MAX-CUT bridge is the actual alignment identity and threshold witness equivalence. Complexity-class definitions, Simple MAX-CUT NP-completeness, time/bit complexity and Python refinement are outside Lean. No original author or human reviewer has endorsed the result.
 
@@ -54,3 +54,5 @@ sha256sum -c PALOMAR_ARCHIVE.sha256
 ```
 
 Re-running `checks/package.py` without changing its inputs produces the same ZIP bytes. PDF rebuilds may change PDF metadata, and therefore checksums, even when the typeset mathematics is unchanged.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

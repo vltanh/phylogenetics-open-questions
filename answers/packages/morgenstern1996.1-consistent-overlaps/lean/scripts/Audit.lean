@@ -1,0 +1,11 @@
+import ConsistentOverlap.Main
+
+#print axioms ConsistentOverlapChallenge.per_row_feasibility
+#print axioms ConsistentOverlapChallenge.separate_row_optima
+#print axioms ConsistentOverlapChallenge.blocks_realize_weights
+#print axioms ConsistentOverlapChallenge.overlapping_witness_displacements
+#print axioms ConsistentOverlapChallenge.bipartite_conflict_cover
+#print axioms ConsistentOverlapChallenge.minimum_cut_cost_is_cover_weight
+#print axioms ConsistentOverlapChallenge.sharp_half_bound
+#print axioms ConsistentOverlapChallenge.one_column_sharp_witness
+#print axioms ConsistentOverlapChallenge.acyclic_quotient_gives_alignment

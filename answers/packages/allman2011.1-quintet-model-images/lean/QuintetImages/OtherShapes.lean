@@ -164,7 +164,7 @@ theorem caterpillar_closed_image (u : Law) :
   constructor
   · rintro ⟨x,y,w,hx,hy,hw,rfl⟩
     simp only [CHull,caterpillar,c_decode_encode]
-    exact ⟨rfl,c_param_closed hx hy hw⟩
+    exact ⟨trivial,c_param_closed hx hy hw⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,w,hx,hy,hw,he⟩ := (caterpillar_coordinate_image (cDecode u)).mpr hc
     exact ⟨x,y,w,hx,hy,hw,hh.trans (congrArg cEncode he)⟩
@@ -174,7 +174,7 @@ theorem caterpillar_finite_image (u : Law) :
   constructor
   · rintro ⟨x,y,w,hx,hy,hw,rfl⟩
     simp only [CHull,caterpillar,c_decode_encode]
-    exact ⟨rfl,c_param_finite hx hy hw⟩
+    exact ⟨trivial,c_param_finite hx hy hw⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,w,hx,hy,hw,he⟩ := (caterpillar_finite_coordinate_image (cDecode u)).mpr hc
     exact ⟨x,y,w,hx,hy,hw,hh.trans (congrArg cEncode he)⟩
@@ -184,7 +184,7 @@ theorem caterpillar_open_image (u : Law) :
   constructor
   · rintro ⟨x,y,w,hx,hy,hw,rfl⟩
     simp only [CHull,caterpillar,c_decode_encode]
-    exact ⟨rfl,c_param_open hx hy hw⟩
+    exact ⟨trivial,c_param_open hx hy hw⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,w,hx,hy,hw,he⟩ := (caterpillar_open_coordinate_image (cDecode u)).mpr hc
     exact ⟨x,y,w,hx,hy,hw,hh.trans (congrArg cEncode he)⟩
@@ -194,7 +194,7 @@ theorem pseudo_closed_image (u : Law) :
   constructor
   · rintro ⟨x,y,w,hx,hy,hw,rfl⟩
     simp only [PHull,pseudocaterpillar,p_decode_encode]
-    exact ⟨rfl,p_param_closed hx hy hw⟩
+    exact ⟨trivial,p_param_closed hx hy hw⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,w,hx,hy,hw,he⟩ := (pseudo_coordinate_image (pDecode u)).mpr hc
     exact ⟨x,y,w,hx,hy,hw,hh.trans (congrArg pEncode he)⟩
@@ -204,7 +204,7 @@ theorem pseudo_finite_image (u : Law) :
   constructor
   · rintro ⟨x,y,w,hx,hy,hw,rfl⟩
     simp only [PHull,pseudocaterpillar,p_decode_encode]
-    exact ⟨rfl,p_param_finite hx hy hw⟩
+    exact ⟨trivial,p_param_finite hx hy hw⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,w,hx,hy,hw,he⟩ := (pseudo_finite_coordinate_image (pDecode u)).mpr hc
     exact ⟨x,y,w,hx,hy,hw,hh.trans (congrArg pEncode he)⟩
@@ -214,7 +214,7 @@ theorem pseudo_open_image (u : Law) :
   constructor
   · rintro ⟨x,y,w,hx,hy,hw,rfl⟩
     simp only [PHull,pseudocaterpillar,p_decode_encode]
-    exact ⟨rfl,p_param_open hx hy hw⟩
+    exact ⟨trivial,p_param_open hx hy hw⟩
   · rintro ⟨hh,hc⟩
     obtain ⟨x,y,w,hx,hy,hw,he⟩ := (pseudo_open_coordinate_image (pDecode u)).mpr hc
     exact ⟨x,y,w,hx,hy,hw,hh.trans (congrArg pEncode he)⟩

@@ -1,108 +1,68 @@
 module
 
-public import CollessWeights.Defs
+public import CollessWeights.Prime
+public import CollessWeights.Tower
+public import CollessWeights.Trees
 
-public section
+@[expose] public section
 namespace CollessWeights
+open scoped BigOperators
 
-theorem profile_nil (k : ℕ) : profile k [] = 0 := by rfl
-
-theorem profile_cons (k d : ℕ) (w : List ℕ) :
-    profile k (d::w) = (if k = d then 1 else 0) + d * profile k w := by rfl
-
-/-- Lemma 1. Internal counts determine the fully symmetric degree word. -/
-theorem recover_profile (u v : List ℕ) (hu : allowed u) (hv : allowed v)
-    (eqP : ∀ k, 2 ≤ k → profile k u = profile k v) : u = v := by
-  sorry
-
-/-- Degree conservation removes the leaf coordinate. -/
-theorem adjusted_size (f : ℕ → ℝ) (w : List ℕ) (hw : allowed w) :
-    fsize f (regular w) = profileSize f w := by
-  sorry
-
-theorem hyperplane_criterion (D : Dissimilarity) (hD : Faithful D) (f : ℕ → ℝ)
-    (hf : ∀ k, 0 ≤ f k) : Sound D f ↔ ∀ u v, allowed u → allowed v →
-      u ≠ v → profileSize f u ≠ profileSize f v := by
-  sorry
-
-/-- The prime product for arbitrary trees. -/
-theorem code_is_size (T : Tree) (hT : Valid T) :
-    Real.exp (fsize primeWeight T) = (code T : ℝ) := by
-  sorry
-
-theorem code_bound (T : Tree) (hT : Valid T) :
-    1 ≤ code T ∧ code T ≤ 2^(2*(leaves T - 1)) := by
-  sorry
-
-theorem prime_gap (n : ℕ) (T U : Tree) (hT : Valid T) (hU : Valid U)
-    (bt : leaves T ≤ n) (bu : leaves U ≤ n)
-    (different : fsize primeWeight T ≠ fsize primeWeight U) :
-    (1:ℝ)/2^(2*(n-1)) ≤ |fsize primeWeight T - fsize primeWeight U| := by
-  sorry
+theorem regular_code_valuation (w : List ℕ) (hw : allowed w) (k : ℕ) (hk : 2 ≤ k) :
+    (code (regular w)).factorization (primeAt k) = profile k w := by
+  induction w with
+  | nil => simp [regular, code, profile]
+  | cons d w ih =>
+      have hd := allowed_head_ge_two hw
+      have ht := allowed_tail hw
+      have hne : code (regular w) ≠ 0 := by
+        have h := (code_bound _ (regular_valid ht)).1
+        omega
+      have he : (primeAt d).factorization (primeAt k) = if k = d then 1 else 0 := by
+        by_cases he : k = d
+        · subst k
+          simp [(primeAt_prime d).factorization_self]
+        · have hp : primeAt k ≠ primeAt d := by
+            intro h
+            have hn := (Nat.nth_strictMono Nat.infinite_setOfPred_prime).injective
+              (show Nat.nth Nat.Prime (k-1) = Nat.nth Nat.Prime (d-1) from h)
+            omega
+          simp [(primeAt_prime d).factorization, hp, he]
+      simp only [regular, code, if_pos hd, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      rw [Nat.factorization_mul (primeAt_prime d).ne_zero (pow_ne_zero _ hne),
+        Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply, ih ht, he]
+      rfl
 
 theorem prime_sound (D : Dissimilarity) (hD : Faithful D) : Sound D primeWeight := by
-  sorry
+  apply (hyperplane_criterion D hD primeWeight prime_weight_nonneg).2
+  intro u v hu hv hne he
+  have hsize : fsize primeWeight (regular u) = fsize primeWeight (regular v) := by
+    simpa only [adjusted_size primeWeight u hu, adjusted_size primeWeight v hv] using he
+  have hcasts := congrArg Real.exp hsize
+  rw [code_is_size _ (regular_valid hu), code_is_size _ (regular_valid hv)] at hcasts
+  have hcode : code (regular u) = code (regular v) := by exact_mod_cast hcasts
+  apply hne
+  apply recover_profile _ _ hu hv
+  intro k hk
+  rw [← regular_code_valuation u hu k hk, ← regular_code_valuation v hv k hk, hcode]
 
-theorem tower_sound (p m : ℕ) (hp : Nat.Prime p) (hm : 2 ≤ m)
-    (D : Dissimilarity) (hD : Faithful D) : Sound D (tower p m) := by
-  sorry
+theorem prime_comb_from_growth (D : Dissimilarity)
+    (comb_max : ∀ f, (∀ k, 0 ≤ f k) → CombGrowth f → UniqueCombMax D f) :
+    UniqueCombMax D primeWeight :=
+  comb_max primeWeight prime_weight_nonneg prime_growth
 
-theorem tower_power (p m d : ℕ) (hp : Nat.Prime p) (hm : 2 ≤ m) :
-    (tower p m d)^(m^d) = (p : ℝ) := by
-  sorry
+theorem tower_comb_from_growth (p m : ℕ) (hp : Nat.Prime p) (hm : 2 ≤ m)
+    (D : Dissimilarity)
+    (comb_max : ∀ f, (∀ k, 0 ≤ f k) → CombGrowth f → UniqueCombMax D f) :
+    UniqueCombMax D (tower p m) := by
+  apply comb_max _ (fun k => le_trans (by norm_num) (tower_bounds p m k hp hm).1.le)
+  exact tower_growth p m hp hm
 
-theorem tower_bounds (p m d : ℕ) (hp : Nat.Prime p) (hm : 2 ≤ m) :
-    1 < tower p m d ∧ tower p m d ≤ (p : ℝ) := by
-  sorry
-
-theorem prime_growth : CombGrowth primeWeight := by
-  sorry
-
-theorem tower_growth (p m : ℕ) (hp : Nat.Prime p) (hm : 2 ≤ m) :
-    CombGrowth (tower p m) := by
-  sorry
-
-/-- Mir, Rotger and Rosselló, Theorem 18 (cited result). -/
-theorem mir_theorem18 (D : Dissimilarity) (hD : standard D) (f : ℕ → ℝ)
-    (hf : ∀ k, 0 ≤ f k) (hg : CombGrowth f) : UniqueCombMax D f := by
-  sorry
-
-theorem prime_comb (D : Dissimilarity) (hD : standard D) : UniqueCombMax D primeWeight := by
-  apply mir_theorem18 D hD primeWeight _ prime_growth
-  intro k
-  unfold primeWeight
-  split_ifs with hk
-  · apply Real.log_nonneg
-    change 1 ≤ ((Nat.nth Nat.Prime (k-1) : ℕ) : ℝ)
-    exact_mod_cast (Nat.prime_nth_prime (k-1)).one_le
-  · exact le_rfl
-
-theorem tower_comb (p m : ℕ) (hp : Nat.Prime p) (hm : 2 ≤ m)
-    (D : Dissimilarity) (hD : standard D) : UniqueCombMax D (tower p m) := by
-  apply mir_theorem18 D hD (tower p m) _ (tower_growth p m hp hm)
-  intro k
-  linarith [(tower_bounds p m k hp hm).1]
-
-/-- Equal-leaf, equal-size unequal words over the specified internal alphabet. -/
-theorem reciprocal_collision (A : Finset ℕ) (ha : ∀ a ∈ A, 2 ≤ a)
-    (hs : 1 < ∑ a ∈ A, (1:ℚ)/a) (f : ℕ → ℝ) (hf : commensurateOn f A) :
-    ∃ u v : List ℕ, (∀ a ∈ u, a ∈ A) ∧ (∀ a ∈ v, a ∈ A) ∧
-      u ≠ v ∧ u.prod = v.prod ∧ fsize f (regular u) = fsize f (regular v) := by
-  sorry
-
-theorem reciprocal_unsound (D : Dissimilarity) (hD : Faithful D)
-    (A : Finset ℕ) (ha : ∀ a ∈ A, 2 ≤ a) (hs : 1 < ∑ a ∈ A, (1:ℚ)/a)
-    (f : ℕ → ℝ) (hpos : ∀ k, 0 ≤ f k) (hf : commensurateOn f A) : ¬ Sound D f := by
-  obtain ⟨u,v,hu,hv,ne,_,eq⟩ := reciprocal_collision A ha hs f hf
-  have gu : allowed u := fun a h => ha a (hu a h)
-  have gv : allowed v := fun a h => ha a (hv a h)
+theorem colliding_words_unsound (D : Dissimilarity) (hD : Faithful D)
+    (f : ℕ → ℝ) (hpos : ∀ k, 0 ≤ f k) (u v : List ℕ) (hu : allowed u) (hv : allowed v)
+    (hne : u ≠ v) (he : fsize f (regular u) = fsize f (regular v)) : ¬ Sound D f := by
   intro sound
-  apply ((hyperplane_criterion D hD f hpos).mp sound) u v gu gv ne
-  simpa [adjusted_size f u gu, adjusted_size f v gv] using eq
-
-theorem radical_unsound (r : ℝ) (hr : 0 < r) (t : ℕ) (ht : 1 ≤ t)
-    (hq : ∃ q : ℚ, r^t = (q : ℝ)) (D : Dissimilarity) (hD : Faithful D) :
-    ¬ Sound D (fun k => r^k) := by
-  sorry
+  apply ((hyperplane_criterion D hD f hpos).mp sound) u v hu hv hne
+  simpa only [adjusted_size f u hu, adjusted_size f v hv] using he
 
 end CollessWeights

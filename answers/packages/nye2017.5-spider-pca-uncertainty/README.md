@@ -1,8 +1,12 @@
 # Finite-sample confidence sets for principal loci in BHV tree space
 
-**Status: Partial. Question: `nye2017.5`.** This package addresses the uncertainty question in Nye–Tang–Weyenberg–Yoshida (2017), Section 6. It now supplies confidence regions for **full BHV principal loci with bounded vertices and data, at every finite taxon count, order, and positive sample size**. For principal geodesics, bounded population support alone gives the needed cap after canonical trimming. Sharp asymptotics and general bootstrap validity remain open.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-The earlier exact finite-spider results remain as supporting theory and a bootstrap counterexample. No claim of global BHV optimality is inferred by restricting optimization to a spider chart.
+The concentration theorem uses bounded per-center losses and a finite grid. The spider model treats every radius-zero representative as the same point. The result gives finite-sample outer confidence regions under boundedness and certified numerical errors. It does not require uniqueness or establish bootstrap validity for unrestricted configurations.
+
+**Status: Partial. Question: `nye2017.5`.** This package addresses the uncertainty question in Nye–Tang–Weyenberg–Yoshida (2017), Section 6. It gives confidence regions for **full BHV principal loci with bounded vertices and data, at every finite taxon count, order, and positive sample size**. For principal geodesics, bounded population support alone gives the needed cap after canonical trimming. Sharp asymptotics and general bootstrap validity remain open.
+
+The spider chart gives exact finite examples and a counterexample to percentile bootstrap coverage. An optimum on this chart need not be a global BHV optimum.
 
 ## Results
 
@@ -21,9 +25,9 @@ The earlier exact finite-spider results remain as supporting theory and a bootst
 ## Deliverables
 
 - `docs/paper.tex`, `docs/full_geometry.tex`, `docs/paper.pdf`: self-contained research draft and proof correspondence.
-- `lean/SpiderPCA/`: metric-locus, numerical, bounded-variable concentration, confidence-set, distance, weighted-loss, endpoint, and witness proof drafts.
-- `lean/palomar/SpiderPCA/Challenge.lean`, `Solution.lean`: **39 literal matching targets**, independent definitions, complete standalone Solution replay.
-- Pinned toolchain/manifest, comparator, official-v0.4-valid metadata, future axiom audit.
+- `lean/SpiderPCA/`: metric-locus, numerical, bounded-variable concentration, confidence-set, distance, weighted-loss, endpoint, and witness proofs.
+- `lean/palomar/SpiderPCA/` contains the Challenge and the independent Solution replay.
+- Pinned toolchain/manifest, comparator, official-v0.4-valid metadata, axiom audit.
 - `checks/solver.py`: exact rational weighted PC1, robust moment-box test, bootstrap endpoint support, and displayed uniform endpoint correction.
 - `checks/verify.py`: independent metric/optimization/box/bootstrap/witness checks.
 - `checks/locus_confidence.py`: exact-rational confidence thresholds and cell elimination, certified finite-weight locus intervals, and a synthetic Euclidean-orthant example.
@@ -32,11 +36,9 @@ The earlier exact finite-spider results remain as supporting theory and a bootst
 
 ## Verification status
 
-**Lean is source-reviewed and uncompiled.** No elaboration, kernel verification, runtime axiom audit, Comparator/NanoDa execution, or external Palomar submission is claimed. The only deliberate placeholders are in Challenge.
+Exact checks compare projections, weighted optimizers, moment boxes, bootstrap resamples and the continuous example.
 
-Passed exact checks: 3,000 projection comparisons; 240 weighted global optimizations including empty/zero weights; 648 moment-box tests; all 3,125 ordered bootstrap resamples of the five-point example (13 endpoint vectors); 150 separated-witness checks; 24 rational concentration calibrations; 75 continuous-segment/finite-weight interval comparisons; one barycenter-gap certificate; and three whole-cell coverage cases with multiple minimizers included. Source definition/signature checks, metadata schema validation, and dependency pins are checked separately.
-
-The new formal development uses ordinary metric and measure spaces. It proves the quantitative implications under explicit point-matching, variance-gap, nonexpansiveness, compact-reduction, and finite-cover hypotheses. The end-to-end concentration theorem uses Mathlib's actual Hoeffding and independence results. BHV construction, Sturm's CAT(0) theorems, explicit orthant/simplex nets, projected-support extrema, and Python refinement are stated mathematical bridges, not hidden custom Lean axioms. The spider model uses radius representatives; its uniform-mixture integral and iid maximum-CDF interpretations remain explicit background boundaries.
+The library uses ordinary metric and measure spaces. It proves the quantitative implications under explicit point-matching, variance-gap, nonexpansiveness, compact-reduction, and finite-cover hypotheses. The end-to-end concentration theorem uses Mathlib's actual Hoeffding and independence results. BHV construction, Sturm's CAT(0) theorems, explicit orthant/simplex nets, projected-support extrema, and Python refinement are stated mathematical bridges, not hidden custom Lean axioms. The spider model uses radius representatives; its uniform-mixture integral and iid maximum-CDF interpretations remain explicit background boundaries.
 
 ## Reproduction
 
@@ -49,7 +51,7 @@ cd docs
 latexmk -pdf paper.tex
 ```
 
-Package checks require `PyYAML` and `jsonschema`; the mathematical reference checks use only the Python standard library. Future Lean execution:
+The package checks use PyYAML and jsonschema. The mathematical tests use the Python standard library. Run the proof checks from the package root.
 
 ```bash
 cd lean
@@ -58,5 +60,3 @@ lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/SpiderPCA/comparator.json
 ```
-
-These commands are instructions for later verification, not claims that those tools were run.

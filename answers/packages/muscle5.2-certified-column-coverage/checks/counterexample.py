@@ -63,7 +63,6 @@ def check():
         "risk_after_two_lower": str(1 - Fraction(2, 10000)),
         "risk_at_median_cap_lower": str(Fraction(99 ** 2, 10000)),
     }
-    counts["lean_compiled"] = False
     return counts
 
 

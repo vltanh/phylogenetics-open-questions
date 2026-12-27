@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Collapsed Gibbs windows for TKF91 leaf homologies}
+\author{Formal Phylogenetics research draft}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact Gibbs update of the leaf homology structure under
+the fixed-tree TKF91 likelihood. The update conditions on complete
+homology classes crossing a window boundary. A positive event model
+sums silently over ancestral residues, event histories and equivalent
+column orders. Sampling uses homology blocks emitted by an event
+and never samples an ancestral sequence or a hidden state path.
+The rational reference implementation compiles the original event
+model and agrees with the source's one-state recursion on a small tree.
+\end{abstract}
+
+\section{State and conditioning}
+
+Fix a rooted representation of the tree, the TKF91 parameters,
+the substitution model and the observed words $A_i$, $1\le i\le k$.
+The state is the leaf homology structure $H$, a partition of the
+labeled residues $(i,j)$ with a consistent ordering on each row,
+as defined by Lunter et al.~\cite[pp.~3--4]{LMDJH}.
+A homology structure can have several multiple-alignment displays.
+The posterior for fixed data and parameters assigns a state mass
+proportional to $\Pr(A,H)$, the sum of contributions of compatible
+evolutionary histories calculated by indel peeling.
+
+Take a window $W$ consisting of an interval of residue positions
+in each observed row. Empty intervals are allowed. Choose $W$
+independently of the current $H$, with the choice allowed to depend
+on the fixed data. Let
+\[
+ \mathcal L_W(H)=\{C\in H:C\text{ contains a residue outside }W\}.
+\]
+The full classes in $\mathcal L_W(H)$ are locked, including any
+of their residues inside $W$. The resampling fiber is all $H'$
+such that $\mathcal L_W(H')=\mathcal L_W(H)$.
+The target heat-bath update is the exact likelihood law
+within that fiber.
+
+\begin{theorem}\label{thm:gibbs}
+For each fixed $W$ the algorithm below draws from this fiber law
+at every positive-mass state. It is a Gibbs transition on the leaf
+homology structures with acceptance probability one. It uses
+neither a draw of an ancestral sequence or alignment nor a draw of
+any hidden event path. Any state-independent mixture of windows
+has the same posterior as a reversible stationary law.
+\end{theorem}
+
+\section{Canonical event model and observable batches}
+
+Use the finite positive event HMM of Lunter, Mikl\'os,
+Song and Hein~\cite[Appendix C, pp.~887--888]{LMSH}.
+Section~7.1 defines evolutionary histories modulo allowed
+commutations of events on disjoint subtrees. Appendix~A,
+Lemmas~2 and~3, proves that the legal ordered event sequences
+give precisely one representative of each legal history.
+Appendix~C constructs the corresponding finite-state Mealy
+machine and normalizes its edge weights by a telescoping
+diagonal change of basis. Thus each completed path has
+the weight of its history and each history occurs once.
+
+An event emits at most one residue per observed row, but
+those residues need not be homologous to each other
+(\cite[\S7.1, p.~878]{LMSH}). In the article's label convention,
+an event starts with a birth $B$. A homologous $H$ edge
+extends the current identity, and a new $N$ edge starts a
+different identity. An extinct $E$ branch emits nothing.
+Cut the $N$ edges among present nodes and collect the extant
+leaves of each connected component of $H$ edges. This gives
+a batch $b$, a collection of nonempty disjoint row masks.
+Their union is the ordinary row emission mask, and each mask
+is one leaf homology class after the residue indices are supplied.
+Discard components with no extant residues. A batch with no
+classes is silent. Different events cannot share a class,
+because every event root is a new birth and every $N$ edge
+also starts a new identity.
+
+The reference compiler enumerates structural events with this
+decoration. The normalized states are sets of eligible birth
+nodes $S$ from Appendix~C. For an event with root $r$ and
+present-node set $V_e$, update $S$ by deleting the subtree of
+$r$ and the eligible nodes on disjoint subtrees preceding $r$
+in the specified left-to-right postorder, then adjoining $V_e$.
+Writing $I_j=1-B_j$ for each node's immortal-stop factor,
+the normalized stop weight of $S$ is $\prod_{j\in S} I_j$.
+The event probability is the structural factor from
+\cite[Table~1, \S8]{LMSH} multiplied by the ratio of the old
+stop weight to the new stop weight. The initial deterministic
+edge of the normalized HMM goes to the all-nodes state.
+The compiler sums internal letters by a pruning pass over
+each connected component of $H$ edges, with a stationary
+root distribution at $B$ and at each $N$. Thus no internal
+nucleotide is chosen during compilation or sampling.
+
+With a prefix position $p=(p_i)$, an event consuming row $i$
+uses the labeled residue $(i,p_i+1)$.
+Each block of a batch becomes a complete class in the output
+partition. The resulting class partition is unchanged by the
+source's allowed commutations of events, since the relative
+order within each row is preserved. Within an event its
+different blocks occur on disjoint rows and any ordering of
+them gives the same partition. Projecting the canonical
+event paths to $H$ therefore gives exactly the history-to-homology
+map in the likelihood $\Pr(A,H)$. Summing over paths with the
+same $H$ adds their distinct history contributions.
+There is no uniform weighting over displays and no division
+by their number.
+
+\section{Collapsed backwards and forwards recursions}
+
+For each prefix $p$ and nonempty batch $b$, let $W_b(p)$
+be the nonnegative matrix of HMM arcs emitting $b$ and its
+required next letters. Let $\chi(b)$ be the consumed-row
+indicator. Reject a batch at $p$ if it would overrun a row
+or if one of its labeled classes touches a locked residue
+and does not equal that entire locked class. This rule is
+applied separately to each class in a batch. Because every
+complete path consumes every residue exactly once, accepting
+at each step is equivalent to the completed partition being
+in the stated fiber. In particular, touching a locked
+inside-window residue also invokes the whole-class rule.
+
+Let $E$ be the matrix of silent transitions among the
+normalized nonterminal states and $\tau$ the column of final
+termination probabilities. For the stationary TKF91 model
+with $0<\lambda<\mu$ and finite branch lengths, $I_j>0$
+and every retained normalized state has positive stop
+probability. Finitely many states give a strictly positive
+minimum stop probability. Therefore the spectral radius
+of $E$ is below one, and
+\[
+ C=(I-E)^{-1}=\sum_{r\ge0} E^r
+\]
+sums any silent prefix. A more general finite event model
+can use the same formula on the reachable states that can
+reach a termination, with exit to discarded states treated
+as failure.
+
+For $L=(|A_i|)$ define the column $F(p)$ by
+\[
+ F(L)=C\tau,\qquad
+ F(p)=C\sum_{b\text{ allowed at }p}W_b(p)F(p+\chi(b))
+       \quad(p\ne L).
+\]
+This recursion is acyclic because a nonempty batch advances
+at least one row. If $\alpha$ is the unnormalized row of
+HMM weights for the already selected batches, the probability
+of choosing the next batch is
+\begin{equation}\label{eq:rule}
+ \frac{\alpha C W_b(p)F(p+\chi(b))}{\alpha F(p)} .
+\end{equation}
+After drawing $b$, set $p\leftarrow p+\chi(b)$ and
+$\alpha\leftarrow\alpha C W_b(p_{\rm old})$,
+with optional scaling by a common positive scalar.
+Initialize with unit mass on the initial state. At $L$ stop
+without producing a hidden suffix. The only random choices
+are the observable batches. The deterministic row vector
+sums over all hidden states consistent with the batches.
+Output the union of the labeled classes, discarding batch
+boundaries.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gibbs}]
+Decompose any compatible complete path into the silent
+segment before each nonempty emission and the silent suffix
+before termination. This gives the products in the backwards
+recurrence, which are exact by nonnegative summation.
+Equation~\eqref{eq:rule} is their conditional next-batch
+probability. The forwards update retains the full weight
+of every hidden prefix with those batches. Multiplying all
+chosen conditional probabilities gives the probability of the
+complete batch transcript proportional to its summed path
+weight. The canonical-history projection proved above then gives
+the posterior probability of $H'$ given the observed words and
+the prescribed value of $\mathcal L_W$.
+
+More explicitly, in a fiber $G$ of positive mass, let
+$\pi(H)=\Pr(H\mid A)$. The transition from any state of $G$
+to $H'\in G$ has probability $\pi(H')/\pi(G)$.
+Thus $\pi(H)\pi(H')/\pi(G)$ is the symmetric stationary
+flow between the two states. Flow between different fibers
+is zero. A state-independent mixture of the window kernels
+preserves this balance.
+\end{proof}
+
+\section{Support and computation}
+
+A full window has an empty locked collection and draws directly
+from the entire posterior. Giving it fixed positive frequency
+makes the mixture irreducible and aperiodic on arbitrary
+positive support.
+
+Local windows alone can suffice. Suppose the birth and extinction
+factors, survival factors, stationary letter probabilities and
+substitution transitions along all finite edges are strictly
+positive. Each legal leaf homology has positive likelihood.
+Choose any display and use one stationary root-born residue
+per class, surviving exactly along paths to the class's leaves.
+Use extinctions at the boundaries of that retained subtree
+and use no other births. The corresponding event factors
+are positive, and one can choose internal letters of positive
+probability in the substitution model.
+
+Give positive mass, independently of the current alignment,
+to every window with zero or one residue per row.
+For a particular current class, the window consisting of its
+residues permits splitting it into singletons, with all
+other classes locked. Repeat until the partition is discrete.
+From there one may form the target classes one by one by
+choosing their singleton residues as the windows.
+Every intermediate partition is a refinement formed by splitting
+some display columns into singleton columns, so it is valid
+and has positive mass. This proves irreducibility for local
+windows in that positive-parameter regime. Self-transitions
+have positive probability and give aperiodicity.
+
+The full lattice has at most $\prod_i (|A_i|+1)$ sites.
+The implementation visits prefix positions reachable through batches
+with positive emission weight and compatible locked classes.
+The locked classes carry the partial order imposed by the observed
+row orders. At any allowed prefix the consumed locked classes form
+an order ideal. With $f_i$ the number of free residues in row $i$,
+the prefix is determined by that ideal and the numbers of free
+residues consumed in each row. If $J$ is the number of ideals,
+there are at most $J\prod_i(f_i+1)$ reachable prefix positions.
+When the locked order is a chain this is
+$(|\mathcal L_W|+1)\prod_i(f_i+1)$.
+The likelihood model still has an exponential state count in
+the number of taxa. Silent elimination is a fixed finite matrix
+solve and the backwards computation needs one state vector
+per reachable prefix. With sparse event arcs, each backwards
+step uses one dense closure multiplication and a sum over the
+allowed arcs, with event emission computations done by pruning.
+
+The included implementation uses exact rational factors.
+The three-leaf example is a stationary TKF91 instance
+with $\lambda=1,\mu=2$, edge time $\log 2$, and a two-state
+substitution rate $1/2$. The exact unconstrained data likelihood
+$2238211/4361800704$ agrees with the independently implemented
+one-state recursion of~\cite[Theorem~1]{LMSH}.
+For the tested windows, every dynamic-programming fiber mass
+and its homology weights agree with filtering the full
+unconstrained law.
+
+\paragraph{Prior samplers.}
+Holmes and Bruno~\cite[\S3]{HB}, and Jensen and Hein~\cite{JH},
+develop Gibbs updates that draw ancestral data or branch
+alignments. The HMM of~\cite[Appendix C]{LMSH} provides the
+positive full-history model. Lunter et al.~\cite{LMDJH}
+use an extant-only Metropolized independence window update.
+The present algorithm draws a posterior conditional on complete
+extant locks while eliminating all hidden choices.
+The original question is due to the authors of~\cite{LMDJH}.
+The-Anh Vu-Le directed the investigation.
+
+\begin{thebibliography}{9}
+\bibitem{LMDJH}
+G. Lunter, I. Mikl\'os, A. Drummond, J. L. Jensen, and J. Hein.
+Bayesian coestimation of phylogeny and sequence alignment.
+\emph{BMC Bioinformatics} 6:83, 2005.
+\href{https://doi.org/10.1186/1471-2105-6-83}{DOI}.
+\bibitem{LMSH}
+G. A. Lunter, I. Mikl\'os, Y. S. Song, and J. Hein.
+An efficient algorithm for statistical multiple alignment on arbitrary
+phylogenetic trees.
+\emph{Journal of Computational Biology} 10(6), 869--889, 2003.
+\href{https://doi.org/10.1089/106652703322756122}{DOI}.
+\bibitem{HB}
+I. Holmes and W. J. Bruno.
+Evolutionary HMMs: a Bayesian approach to multiple alignment.
+\emph{Bioinformatics} 17(9), 803--820, 2001.
+\href{https://doi.org/10.1093/bioinformatics/17.9.803}{DOI}.
+\bibitem{JH}
+J. L. Jensen and J. Hein.
+Gibbs sampler for statistical multiple alignment.
+\emph{Statistica Sinica} 15(4), 889--907, 2005.
+\end{thebibliography}
+\end{document}

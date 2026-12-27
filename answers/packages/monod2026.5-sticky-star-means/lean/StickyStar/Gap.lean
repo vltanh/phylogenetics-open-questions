@@ -73,7 +73,7 @@ theorem individual_gap (U : Family X) (low high w : ScalarFamily X)
 theorem perturbation_support (c s R : ℝ) (hR : 0 ≤ R) (hs : |s| ≤ R) :
     2*s-|c-2| *R ≤ c*s := by
   have h₁ : -|(c-2)*s| ≤ (c-2)*s := neg_abs_le _
-  have h₂ : |c-2| * |s| ≤ |c-2| *R := mul_le_mul_of_nonneg_left hs (abs_nonneg _)
+  have h₂ : |c-2| *|s| ≤ |c-2| *R := mul_le_mul_of_nonneg_left hs (abs_nonneg _)
   rw [abs_mul] at h₁
   nlinarith
 
@@ -92,15 +92,16 @@ theorem robust_gap (U : Family X) (low high w : ScalarFamily X)
     exact (perturbation_support _ _ _ (oscillation_nonneg v) (support_abs_bound v h)).trans
       (individual_gap U low high w hU v h (hw r a b h))
   have hsum := tripleSum_mono _ _ hterm
-  rw [tripleSum_sub (fun r a b => w r a b * (distance v (U r a b)) ^ 2),
-    tripleSum_sub, tripleSum_smul] at hsum
+  rw [tripleSum_sub, tripleSum_smul] at hsum
+  rw [tripleSum_sub (fun r a b => w r a b * (distance v (U r a b))^2)] at hsum
   have he : tripleSum (fun r a b =>
-      |2 * w r a b * (high r a b - low r a b) - 2| * oscillation v) =
-      oscillation v * coefficientError w low high := calc
-    _ = tripleSum (fun r a b =>
-          oscillation v * |2 * w r a b * (high r a b - low r a b) - 2|) :=
-      tripleSum_congr _ _ (fun _ _ _ _ => mul_comm _ _)
-    _ = _ := tripleSum_smul (oscillation v) _
+      |2*w r a b*(high r a b-low r a b)-2| *oscillation v) =
+      oscillation v*coefficientError w low high := by
+    unfold coefficientError
+    rw [← tripleSum_smul]
+    apply tripleSum_congr
+    intro r a b _
+    ring
   rw [he] at hsum
   change 2*supportSum v - oscillation v*coefficientError w low high ≤
     objective U w v-objective U w (fun _ _ => 0) at hsum

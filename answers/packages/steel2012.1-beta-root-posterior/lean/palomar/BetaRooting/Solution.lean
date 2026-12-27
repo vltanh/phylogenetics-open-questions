@@ -125,7 +125,9 @@ lemma psiIndex_pos {b : ℝ} (hb : 0 < b) (k : ℕ) : 0 < psiIndex b k := by
 
 lemma psi_pos {b : ℝ} (hb : 0 < b) (n : ℕ) : 0 < psi b n := by
   unfold psi
-  split_ifs <;> first | norm_num | exact psiIndex_pos hb _
+  split_ifs
+  · norm_num
+  · exact psiIndex_pos hb _
 
 /-- The invariant separating the central and peripheral regimes. -/
 theorem threshold_identity {b x : ℝ} (hb : 0 < b) (hx : 0 < x) (k : ℕ) :
@@ -151,7 +153,8 @@ lemma above_threshold {b : ℝ} (hb : (1 : ℝ) / 2 < b) (k : ℕ) :
   | succ k ih =>
       have hi := threshold_identity bp (psiIndex_pos bp k) k
       have hp : 0 < (2 * b + (k : ℝ)) * (psiIndex b k - (1 - b)) /
-          (2 * b + k + psiIndex b k) := by positivity
+          (2 * b + k + psiIndex b k) :=
+        div_pos (mul_pos (by positivity) (sub_pos.mpr ih)) (step_den_pos bp (psiIndex_pos bp k) k)
       change 1 - b < step b k (psiIndex b k)
       linarith
 
@@ -246,7 +249,7 @@ theorem normalizerIndex_step (b : ℝ) (k : ℕ) :
     normalizerIndex b (k + 1) =
       (2 * b + k) * normalizerIndex b k + rising b (k + 1) := by
   rw [normalizerIndex_full]
-  rw [Nat.sum_choose_succ_mul (truncated b) (k + 1)]
+  rw [Finset.sum_choose_succ_mul (truncated b) (k + 1)]
   rw [← sum_add_distrib]
   rw [sum_range_succ]
   have hend :
@@ -283,7 +286,7 @@ lemma normalizerIndex_pos {b : ℝ} (hb : 0 < b) (k : ℕ) :
 lemma normalizer_index (b : ℝ) (k : ℕ) :
     normalizer b (k + 2) = normalizerIndex b k := by
   unfold normalizer normalizerIndex
-  simp only [Nat.add_sub_cancel]
+  rw [show k + 2 - 1 = k + 1 by omega]
   apply sum_congr rfl
   intro i hi
   have hik : i ≤ k := by simpa only [mem_range, Nat.lt_succ_iff] using hi
@@ -382,8 +385,7 @@ theorem mass_score (w z : ℕ → ℝ) (hw1 : w 1 = 1)
       have hr := leaves_pos r
       simp only [mass, score, leaves, il, ir]
       field_simp [hw _ hl, hw _ hr, hw (l.leaves + r.leaves) (by omega),
-        hz (l.leaves + r.leaves) (by omega)]
-      ring
+        hz (l.leaves + r.leaves) (by omega)] <;> ring
 
 theorem beta_mass_score {b : ℝ} (hb : 0 < b) (t : Tree α) :
     mass (weight b) (normalizer b) t = score (psi b) t / weight b t.leaves := by
@@ -406,8 +408,7 @@ theorem root_move_ratio {p : ℕ → ℝ} (hp : ∀ n, 0 < p n) (a c d : Tree α
   have hc := ne_of_gt (score_pos hp c)
   have hd := ne_of_gt (score_pos hp d)
   simp only [score, leaves, Nat.add_assoc]
-  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)]
-  ring
+  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)] <;> ring
 
 lemma child_scale {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
     (a c d t : Tree α) (current : ℝ) :
@@ -418,8 +419,7 @@ lemma child_scale {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
   have hc := ne_of_gt (score_pos hp c)
   have hd := ne_of_gt (score_pos hp d)
   simp only [score, leaves, Nat.add_assoc]
-  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)]
-  ring
+  field_simp [ha, hc, hd, fun n => ne_of_gt (hp n)] <;> ring
 
 /-- Every propagated value equals the corresponding literal rooted-tree score. -/
 theorem branchScores_correct {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
@@ -523,8 +523,7 @@ lemma vertex_ratio {p : ℕ → ℝ} (hp : ∀ n, 0 < p n) (a c d : Tree α) :
   have hd := ne_of_gt (score_pos hp d)
   have hp0 : ∀ n, p n ≠ 0 := fun n => ne_of_gt (hp n)
   simp only [score, leaves, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-  field_simp [ha, hc, hd, hp0]
-  ring
+  field_simp [ha, hc, hd, hp0] <;> ring
 
 /-- Central regime: at a degree-three vertex, the larger sector is preferred. -/
 theorem central_sector_order {b : ℝ} (hb : (1 : ℝ) / 2 < b)
@@ -624,7 +623,8 @@ theorem centroid_root_maximum {b : ℝ} (hb : (1 : ℝ) / 2 < b)
     List.mem_append] at ht
   rcases ht with ht | ht
   · exact central_branch_bound hb a (fork c d) hcent t ht
-  · rcases ht with ht | ht
+  · rw [List.cons_append, List.tail_cons, List.mem_append] at ht
+    rcases ht with ht | ht
     · have h0 := central_branch_bound hb c (fork d a) (by simp only [leaves]; omega) t ht
       have h1 := central_sector_order hb c a d hac
       have heq : score (psi b) (fork c (fork d a)) =

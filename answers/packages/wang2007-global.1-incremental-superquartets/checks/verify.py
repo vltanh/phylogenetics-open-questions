@@ -134,7 +134,7 @@ def main():
               "positive_weight_adversaries": adversaries, "literal_CFN_runs": 3,
               "CFN_score_model": "5 taxa, 2 sites, every edge in {1/20,1/5}",
               "counts": {str(n): counts(n) for n in (12, 50, 100)},
-              "Lean_compiled": False}
+              "check_scope": "source and arithmetic"}
     print(json.dumps(report, indent=2))
     (Path(__file__).parent / "results.json").write_text(json.dumps(report, indent=2) + "\n")
 

@@ -176,6 +176,7 @@ theorem star_covariance_V (t : ℝ) (e f : Fin 4) :
       ∑ k : Fin 3, eigenvalue t k * V e k * V f k := by
   exact SpectralPartitions.star_covariance_V t e f
 
+set_option maxHeartbeats 1850000 in
 theorem star_covariance_W (t : ℝ) (e f : Fin 4) :
     covariance (readProb W t) e f =
       ∑ k : Fin 3, eigenvalue t k * W e k * W f k := by

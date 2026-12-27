@@ -1,12 +1,10 @@
 import MultistateParsimony.Defs
 
 namespace MultistateParsimony
+
+universe u v w
 open Finset
-variable {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- Erasure witnesses used in the tree application have exactly one singleton;
-the two other blocks each contain at least two taxa. -/
-
+variable {α : Type u} [Fintype α] [DecidableEq α]
 
 /-- Distinct singleton labels cannot give the same valid ternary partition. -/
 theorem singleton_label_unique {w v : α × Finset α}
@@ -54,7 +52,7 @@ theorem singleton_partition_fiber_le_two
   · obtain ⟨v,hv⟩ := hf
     have hvW := (mem_filter.mp hv).1
     have hvP := (mem_filter.mp hv).2
-    have maps : ∀ w ∈ F, w.2 ∈ {v.2, univ \ insert v.1 v.2} := by
+    have maps : ∀ w ∈ F, w.2 ∈ ({v.2, univ \ insert v.1 v.2} : Finset (Finset α)) := by
       intro w hw
       have hwW := (mem_filter.mp hw).1
       have hwP := (mem_filter.mp hw).2
@@ -70,7 +68,7 @@ theorem singleton_partition_fiber_le_two
     have hc := Finset.card_le_card_of_injOn
       (s := F) (t := {v.2,univ \ insert v.1 v.2}) Prod.snd maps inj
     have ht : ({v.2,univ \ insert v.1 v.2} : Finset (Finset α)).card ≤ 2 := by
-      by_cases h : v.2 = univ \ insert v.1 v.2 <;> simp [h]
+      exact card_le_two
     exact le_trans hc ht
   · have he : F = ∅ := Finset.not_nonempty_iff_eq_empty.mp hf
     change F.card ≤ 2

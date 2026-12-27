@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-All names below are in `GhostMemory`. Challenge and Solution targets have identical statement text. Library and Solution proofs are source-reviewed and uncompiled.
+Library names are in `GhostMemory`. The Challenge and Solution share the target signatures.
 
 | Paper claim | Concrete formal targets | Scope |
 |---|---|---|

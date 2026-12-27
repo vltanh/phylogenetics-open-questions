@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.80in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Certified triple selection from pairwise alignment costs}
+\author{OpenAI Codex \and research direction by The-Anh Vu-Le}
+\date{Draft, 3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Colbourn and Kumar ask how to choose alignment triples that improve
+the pairwise sum-of-pairs lower bound without solving every expensive
+three-way alignment. We give intervals for triple gains. Their
+lower endpoints use the costs of imposing relative orders on
+selected residue pairs. Their upper endpoints come from feasible
+mergers of two optimal alignments sharing a row. An exact packing
+certificate compares the triples on which an incumbent and a
+competing packing differ. It supports a work budget and identifies
+a maximum-gain packing once the certificate closes. Across eight seeded examples of eight length-ten strings, the method
+certified one maximum-gain packing per instance with 111 exact
+triple queries out of 448 possible.
+\end{abstract}
+
+\section{The score and the question}
+Let $w_1,\ldots,w_v$ be finite strings. In a global alignment,
+a nonempty column consumes at most one residue from each row.
+Use an additive per-column pair cost with linear gaps and cost zero
+for a double gap. Write $d_{ij}$ for the cheapest projected pair
+alignment, $d_T$ for the cheapest three-row sum-of-pairs (SP)
+alignment of $T$, and
+\[
+ g_T=d_T-\sum_{\{i,j\}\subset T}d_{ij}\ge 0 .
+\]
+By projection, the SP cost of any alignment of all rows is at least
+$\sum_{i<j}d_{ij}+\sum_{T\in P}g_T$ if $P$ is a $(v,3,1)$-packing,
+meaning each row-index pair occurs in at most one chosen triple.
+Colbourn and Kumar \cite{colbourn}, in their weighted selection
+section (PDF p.~5), ask for the best such packing at reasonable
+computational cost. Their hillclimbs either choose before evaluating
+gains or compute all gains and then approximately maximize the
+packing weight. Their Conclusion describes the tested features of
+pairwise alignments as performing on par with random selection.
+Exact pair and triple lower bounds and their use in search also
+appear in \cite{bestfirst}.
+
+\section{Intervals from pair alignments}
+For positions $r,s$ in strings $x,y$ and relation
+$\sigma\in\{<,=,>\}$, require the column containing $x_r$ to have
+that relative order with respect to the column containing $y_s$.
+Let $d^\sigma_{xy}(r,s)$ be the minimum pair cost under this
+requirement and let $\rho^\sigma_{xy}(r,s)=d^\sigma_{xy}(r,s)-d_{xy}$.
+
+\begin{lemma}\label{lem:orders}
+All three conditioned costs for all position pairs can be computed
+in the time and space of a constant number of ordinary pair tables.
+\end{lemma}
+\begin{proof}
+Use prefix and suffix grids $F,B$ on the pair alignment DAG with
+vertices indexed by consumed residue counts. The cost of a
+cheapest path through an arc is the prefix cost to its tail, the arc
+cost, and the suffix cost from its head. For $=$ there is one
+diagonal entering $(r,s)$. For $<$ consider the unique arc
+consuming $x_r$. Its destination in the second row is some $q<s$.
+For each $q$ the arc can be a singleton step from $(r-1,q)$ or,
+if $q>0$, a diagonal step from $(r-1,q-1)$. Taking the cheaper
+through-arc cost and accumulating its running minimum over $q$
+produces every $d^<_{xy}(r,s)$ in one row scan. Exchange the rows
+to obtain $>$. Each counted path satisfies the required order, and
+each feasible path has a corresponding arc.
+\end{proof}
+
+For one residue from each of three rows, there are thirteen weak
+orders of their column numbers. Let $\Pi$ be this set and
+$\sigma_{ij}(\pi)$ the relative order of the chosen residues for
+pair $ij$ in $\pi$. For chosen positions $(r_i)_{i\in T}$ define
+\[
+  L_T(r)=\min_{\pi\in\Pi}\ \sum_{\{i,j\}\subset T}
+                  \rho^{\sigma_{ij}(\pi)}_{ij}(r_i,r_j),
+\]
+writing each row pair in a fixed orientation.
+
+\begin{theorem}\label{thm:lower}
+Every $L_T(r)$ is a lower bound on $g_T$. The largest value over
+any proposed witness list is also a lower bound, with zero as
+the default. At each witness the relative-order bound is at
+least as large as the corresponding equality-only bound.
+\end{theorem}
+\begin{proof}
+A feasible three-row alignment realizes one $\pi$. Projecting to
+each pair preserves the two designated residues' relative order,
+including when double-gap columns are removed. The projected
+score is at least the conditioned optimum. Sum the lower bounds
+and minimize over orders. The equality-only relaxation coalesces
+strict orders into inequality and lets their directions be chosen
+independently, which can decrease the bound.
+\end{proof}
+
+For unit substitution and gap costs take $(A,C,AAC)$, selecting
+the only positions of $A$ and $C$ and the second position of $AAC$.
+The equality-only bound is zero and the weak-order bound certifies
+$g_T\ge1$. Exact three-way cost is $6$ and the pair baseline $5$.
+The triples $(A,AC,CAA)$ and $(A,AC,CCA)$ both have ordered
+lengths $(1,2,3)$ and pair costs $(1,2,2)$, but their gains are
+$0$ and $1$. The conditioned tables and the upper bounds below
+distinguish them.
+
+\begin{proposition}\label{prop:upper}
+Fix any two optimal pair tracebacks with one common pivot row.
+Between successive pivot residues, pair-align the two runs of
+nonpivot residues assigned to pivot gaps. At each pivot residue,
+put its two traceback partners (if present) in the same column.
+The resulting three-row alignment preserves both pair projections.
+Its excess over the pair baseline is an upper bound on $g_T$.
+With optimal gap-run alignments it has the least cost among
+three-row alignments preserving those two projections.
+\end{proposition}
+\begin{proof}
+The fixed projections determine both partners at each pivot
+column and the nonpivot residues in every intervening interval.
+Inside an interval, any pair alignment maintains the two
+projections. Their two costs are fixed. The other pair's linear
+cost is additive over intervals and pivot columns. Optimizing
+the intervals separately gives the best conditional score, and
+any feasible filling gives a bound on the unrestricted optimum.
+\end{proof}
+
+The cheap upper bound pairs opposing residues from the left ends
+of the two gap runs and places the remainder as singletons.
+Use the best of three pivots. For the lower bound the same
+tracebacks suggest witness positions near pivot-step boundaries.
+Take at most three valid nearby positions on each nonpivot row
+for each pivot residue, hence at most nine witness triples there.
+Any such witness list is safe. At row length at most $n$, each
+triple takes $O(n)$ work after the $O(n^2)$ pair tables, which
+are shared across all triples. Exact interval filling optionally
+takes $O(n^2)$ per triple, since the sum of the products of
+opposing gap-run lengths is bounded by the product of row
+lengths. Full three-row dynamic programming takes cubic work.
+
+\section{A packing certificate with expensive weights}
+Suppose the intervals satisfy $\ell_T\le g_T\le u_T$. Define
+the certified regret of packing $P$ by
+\[
+ R(P)= \max_{Q\text{ packing}}
+    \left(\sum_{T\in Q\setminus P}u_T
+                   -\sum_{T\in P\setminus Q}\ell_T\right).
+\]
+The comparison cancels all triples shared by $P$ and $Q$.
+
+\begin{theorem}\label{thm:regret}
+The gap between the maximum actual packing gain and the actual
+gain of $P$ is at most $R(P)$. This is the exact worst-case
+gap over the independent interval box. Compute it by maximizing
+one packing with weights $\ell_T$ on $P$ and $u_T$ elsewhere,
+then subtracting $\sum_{T\in P}\ell_T$.
+\end{theorem}
+\begin{proof}
+For a given $Q$, the actual difference uses coefficients $+1$ on
+$Q\setminus P$ and $-1$ on $P\setminus Q$. In the box its
+maximum uses the upper and lower endpoints, respectively.
+Maximizing over $Q$ gives $R(P)$. With the stated replacement
+weights, subtracting the incumbent's sum gives exactly the same
+expression for each rival.
+\end{proof}
+
+\begin{proposition}\label{prop:lazy}
+Take $P$ maximizing the current lower weights. If $R(P)=0$, $P$
+has maximum actual gain. Otherwise a rival $Q$ realizing $R(P)$
+has an unresolved weight in $P\triangle Q$. Query such an
+exact three-way gain and pin its interval. Repeating yields a
+maximum-gain packing after at most one query per initially
+unresolved triple. At an early stop the value interval for
+$P$ and $R(P)$ remain valid.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:regret} bounds the regret. If every triple in the
+witness difference is pinned, the rival and incumbent compare as
+under the lower weights, so the rival has no positive advantage.
+A query pins one new weight and maintains all interval invariants.
+\end{proof}
+
+The prototype chooses the largest width divided by estimated work
+among affordable triples in the witness difference. Unit costs
+give a query-count budget. The three-way grid size is one cost
+estimate for unequal lengths. The priority affects query counts
+and the certificate is valid for any choice. To obtain the exact
+value after certifying an optimal packing, compute any still
+unresolved gains in that packing. Alignment gain vectors may
+satisfy further dependencies inside their interval box.
+
+One may solve the packing by a binary program with one packing
+constraint per pair. The prototype branches on a row pair with
+multiple incident candidate triples. A pair-price cover also gives
+a safe bound if an exact packing is too costly. If nonnegative
+pair prices sum to at least each triple's adjusted weight, every
+packing's value is at most the sum of all prices. Thus a certified
+upper bound can be used with early termination. Colbourn and
+Kumar cite Holyer \cite{holyer} for hardness of general supplied
+weights. Hardness for alignment-realizable weights remains a
+separate question. General query optimization under uncertain
+weights has precedents \cite{queries}. The interval construction
+here uses the actual alignment objective and the relative packing
+comparison directs the expensive queries.
+
+\section{Verification and scope}
+The unit-cost prototype compared 3,117 conditioned pair values
+against literal paths and 72 triple intervals over 84,150
+three-row alignments. It verified 72 fixed-pivot optima and
+24 interval-box certificates over 790 endpoint assignments.
+On eight seeded instances of eight length-ten strings it
+certified all eight maximum packings with 111 of 448 possible
+gain queries. The pair-derived intervals pinned 247 gains and
+certified a positive gain for 217 triples. These counts report
+calls to the cubic oracle. End-to-end time also depends on the
+pair tables and packing solver. Larger benchmark runtimes and
+the optimal policy for minimizing expensive queries remain open.
+
+Kececioglu \cite{trace} treats compatible match traces and
+sequence order, and Miller \cite{miller} merges pair alignments
+through consistency. Rosenberg \cite{rosenberg}, cited by the
+source, examines reference accuracy and evolutionary distance
+for three sequences in simulation. Our target is the gain of
+a lower bound on the exact SP objective.
+
+\begin{thebibliography}{9}
+\bibitem{colbourn} C. J. Colbourn and S. Kumar.
+Lower bounds on multiple sequence alignment using exact 3-way alignment.
+\emph{BMC Bioinformatics} 8, 140, 2007.
+\href{https://doi.org/10.1186/1471-2105-8-140}{DOI}.
+\bibitem{bestfirst} H. Hohwald, I. Thayer and R. E. Korf.
+Comparing best-first search and dynamic programming for optimal multiple
+sequence alignment. \emph{IJCAI}, 1239--1244, 2003.
+\href{https://ijcai.org/proceedings/2003/176}{Proceedings}.
+\bibitem{holyer} I. Holyer. The NP-completeness of some edge-partition
+problems. \emph{SIAM J. Comput.} 10, 713--717, 1981.
+\href{https://doi.org/10.1137/0210054}{DOI}.
+\bibitem{queries} T. Erlebach, M. Hoffmann and F. Kammer.
+Query-competitive algorithms for cheapest set problems under uncertainty.
+\emph{Theoret. Comput. Sci.} 613, 51--64, 2016.
+\href{https://www.sciencedirect.com/science/article/pii/S0304397515010865}{Article}.
+\bibitem{trace} J. Kececioglu. The maximum weight trace problem in
+multiple sequence alignment. \emph{CPM}, 1993.
+\href{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}{Author manuscript}.
+\bibitem{miller} W. Miller. Building multiple alignments from pairwise
+alignments. \emph{CABIOS} 9(2), 169--176, 1993.
+\href{https://doi.org/10.1093/bioinformatics/9.2.169}{DOI}.
+\bibitem{rosenberg} M. S. Rosenberg. Multiple sequence alignment accuracy and
+evolutionary distance estimation. \emph{BMC Bioinformatics} 6, 278, 2005.
+\href{https://doi.org/10.1186/1471-2105-6-278}{DOI}.
+\end{thebibliography}
+\end{document}

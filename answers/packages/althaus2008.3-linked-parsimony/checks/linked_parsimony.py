@@ -22,6 +22,9 @@ class Network:
         return tuple(v for v, ps in enumerate(self.parents) if len(ps) == 2)
 
     def validate(self):
+        return self._validate(allow_unary=False)
+
+    def _validate(self, allow_unary):
         assert self.size >= 3 and self.parents[0] == ()
         out = [0] * self.size
         for v, ps in enumerate(self.parents[1:], 1):
@@ -32,9 +35,14 @@ class Network:
         assert out[0] == 2
         assert set(self.leaves) == {v for v, d in enumerate(out) if d == 0}
         assert len(self.leaves) == len(set(self.leaves))
+        unary = 0
         for v in range(1, self.size):
-            assert (len(self.parents[v]), out[v]) in ((1, 0), (1, 2), (2, 1))
-        assert self.size == 2 * len(self.leaves) + 2 * len(self.reticulations) - 1
+            degree = len(self.parents[v]), out[v]
+            if allow_unary and degree == (1, 1):
+                unary += 1
+            else:
+                assert degree in ((1, 0), (1, 2), (2, 1))
+        assert self.size == 2 * len(self.leaves) + 2 * len(self.reticulations) - 1 + unary
         return True
 
     def selected_parents(self, mask):
@@ -125,14 +133,15 @@ def network_score(network, columns, costs, transitions, q, incumbent=None):
     permit independent-column lower-bound pruning against incumbent.
     """
     network.validate()
-    assert len(columns) == len(costs) and columns
+    assert q >= 1 and len(columns) == len(costs) and columns
     assert len(transitions) == len(columns) - 1
     r = len(network.reticulations)
     assert all(len(cs) == r for cs in transitions)
     emissions, witnesses = [], []
     for col, c in zip(columns, costs):
+        assert len(col) == len(network.leaves)
         observed = {v: frozenset(col[t]) for t, v in enumerate(network.leaves)}
-        assert all(allowed for allowed in observed.values())
+        assert all(states and states.issubset(range(q)) for states in observed.values())
         pairs = [tree_emission(network, observed, c, s, q) for s in range(1 << r)]
         emissions.append([a for a, _ in pairs])
         witnesses.append([a for _, a in pairs])
