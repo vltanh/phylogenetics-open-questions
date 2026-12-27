@@ -1,387 +1,979 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,geometry,hyperref}
-\geometry{margin=1in}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Pointwise identification of level-one networks under GTR},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{example}[theorem]{Example}
-\title{Exact trinet tests and generic level-one identifiability under GTR}
-\author{The-Anh Vu-Le (research direction), with OpenAI Codex assistance}
-\date{Draft, December 2026}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathcal I}
+\newcommand{\R}{\mathbb R}
+\newcommand{\spl}[4]{#1#2\mid #3#4}
+\newcommand{\pair}[2]{q_{#1#2}}
+\newcommand{\basis}{\phi}
+\newcommand{\test}{\mathcal E}
+\newcommand{\YES}{\mathsf{Y}}
+\newcommand{\NO}{\mathsf{N}}
+\definecolor{tree}{HTML}{18445F}
+\definecolor{event}{HTML}{A13814}
+\tikzset{stem/.style={line width=1pt,tree},arc/.style={line width=1pt,event,-{Stealth[length=5pt]}},
+  vertex/.style={circle,fill=tree,inner sep=1.8pt},hybrid/.style={circle,fill=event,inner sep=2.2pt}}
+\setlength{\emergencystretch}{1.5em}
+\title{Pointwise identification of level-one networks under GTR}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
 \begin{document}
 \maketitle
 \begin{abstract}
-Under the stationary displayed-tree model with one irreducible
-reversible rate matrix, positive branch lengths and nontrivial
-inheritance, every active level-one cycle is detectable against a
-tree. A three-leaf test distinguishes trees from 3-sunlets for at least
-three states, even if comparison stars use arbitrary commuting
-reversible positive-spectrum channels. Four-leaf marginals identify
-the semi-directed topology of all level-one networks with at most
-one cycle and, generically, every binary level-one topology, modulo
-reticulation directions in triangles. The only undecided case of the
-general quartet rule is a double triangle whose pair moments act
-like a star in every spectral mode. An equal-input partition test
-resolves that case for F81.
+In the stationary displayed-tree model, one irreducible reversible
+generator per network suffices for pointwise identification of binary
+level-one topology up to redirecting triangles. All branch lengths are
+positive and all inheritance probabilities are interior. The alphabet
+may have any size at least three. A three-leaf moment test detects a
+retained triangle. A contraction of four-leaf moments then recovers
+every quartet cut, including cuts between two triangles whose pair
+moments agree with a star in every mode. A sector reconstruction
+recovers the positions of the cycles and the orientations of the
+cycles of length at least four. The proof extends to commuting
+reversible edge channels with strictly positive spectra below one
+on the nonconstant modes. Even when the observed eigenbasis need
+not diagonalize the edges, the topology tests are basis independent.
+Beyond level one, a triangle and a
+level-two theta network have identical distributions under the
+same strictly positive equal-input rate parameters. The collision
+persists under common attachments.
 \end{abstract}
 
-\section{Observation model}
-Brits, Holtgrefe, van Iersel and Martin~\cite{brits}, Section~6,
-p.~24, ask whether full topology distinguishability for JC,
-K2P and K3P in their Theorem~4.9 extends to more complex
-substitution models such as general time-reversible (GTR).
-We use the stationary displayed-tree model of their Section~2.2.
-The network is binary, semi-directed and level one. For each site,
-independently at each reticulation, one parent edge is retained with
-probabilities $\delta$ and $1-\delta$, with $0<\delta<1$.
-A single irreducible reversible generator $Q$ acts on every edge of
-a parameterized network, with $K_e=\exp(\ell_e Q)$ and $\ell_e>0$.
-The stationary distribution $\pi>0$ is also the root distribution;
-it is observable as every one-leaf marginal. Comparison networks and
-trees can choose different generators and different branch lengths.
-The alphabet size is $d\geq3$, including the four-state GTR model.
+\section{The question and the model}
+Brits, Holtgrefe, van Iersel and Martin~\cite{brits}, Theorem~4.9,
+prove pointwise separation of distinct level-one networks under
+JC, K2P and K3P, modulo reticulation placement in triangles. Their
+discussion on p.~24 asks about more complex models such as general
+time-reversible substitution (GTR). Theorem~\ref{thm:level} answers
+the level-one question under a single rate matrix on each network.
+Theorem~\ref{thm:commuting} allows commuting edge-specific rates.
+Theorem~\ref{thm:overlap} gives a negative answer when the level is
+unrestricted. In particular the topology class matters even for
+strictly positive rates on a fixed alphabet.
 
-For the local results we can also use commuting stochastic channels
-that are self-adjoint in $L^2(\pi)$, with eigenvalue $1$ on constants
-and eigenvalues in $(0,1)$ on nonconstant functions. This includes
-the stated GTR model. These properties imply a common real
-orthonormal eigenbasis $\phi_0=1,\phi_1,\ldots,\phi_{d-1}$.
-At any vertex, let
+Let $Y$ be a finite set of at least three taxa. Use the binary,
+rootable, semi-directed networks of~\cite{brits}, Section~2.
+The root of a rooting has outdegree two. The other internal nodes
+are tree vertices with one parent and two children or hybrids with
+two parents and one child. Suppress the root and retain directions
+on the incoming hybrid arcs. An edge whose deletion disconnects the
+underlying graph is a cut edge. A blob is a maximal connected
+component after removing cut edges. In a simple level-one network
+each nontrivial blob is a cycle with one hybrid and a single attachment
+at each cycle vertex. To see this, a nontrivial blob has a sink of the
+within-blob orientation in any rooting, hence a hybrid. The sum of
+excess indegrees bounds its cycle rank by one, even if the root lies
+inside it. A connected bridgeless unicyclic graph is a cycle. Binary
+degrees give the attachments. Two distinct cycles cannot share a
+vertex.
+
+Use independent parental choices at all hybrids with probabilities
+$\delta,1-\delta$ in $(0,1)$. Given these choices, sample from the
+displayed tree with stationary root distribution $\pi>0$ and
+transitions $K(t)=\exp(tQ)$, where $t>0$ is the edge length. The
+generator $Q$ is irreducible and reversible with respect to $\pi$.
+One network can have different lengths, weights, stationary law
+and generator from another. Equality of the observed population
+laws forces equality of $\pi$, since every one-leaf marginal is $\pi$.
+Reversibility permits rerooting each switched tree. Suppressing a
+path adds lengths. Strict positivity of branch lengths refers to
+original edges. An observation at a vertex itself uses $K(0)=I$.
+
+This model is the independent displayed-tree mixture of~\cite{brits},
+Section~2.2. It differs from the multispecies coalescent setting of
+Allman, Ba\~nos and Rhodes~\cite{logdet}. Gross et al.~\cite{gross}
+give generic group-based identification results for triangle-free
+level-one networks. The present conclusion includes triangles and
+holds at every parameter point in the stated open domain. It
+concerns topology. The root, the direction within a triangle and
+the numerical parameters are outside the identification target.
+
+\section{Spectral coordinates from the observations}
+Let $X$ be the state space, $|X|=d+1$ with $d\ge2$, and let
+$\I=\{0,\ldots,d\}$. Write $\langle f,g\rangle=\sum_x\pi_x f(x)g(x)$.
+The real spectral theorem applied in this inner product gives an
+orthonormal basis $\phi_0=1,\phi_1,\ldots,\phi_d$ with
+$Q\phi_i=-\lambda_i\phi_i$. Indeed
 \[
- C_{ijk}=\mathbb E_\pi[\phi_i\phi_j\phi_k].
+ -\langle f,Qf\rangle=
+ \tfrac12\sum_{x,y}\pi_x Q_{xy}(f(x)-f(y))^2 .
 \]
-Write $q_{ab}(h)=\mathbb E[\phi_h(X_a)\phi_h(X_b)]$ for a pair
-moment. In any switching this equals the product of $h$-eigenvalues
-on the path between the two leaves, by reversibility and conditional
-independence. The same formula applies to the compatible channels
-created by restriction, allowing 2-port blobs that reduce to a
-weighted average of products.
+Irreducibility makes its nullspace the constants, so
+$\lambda_0=0$ and $\lambda_i>0$ for $i\ne0$. For any spectrum $a$
+write
+\[
+ K_a(x,y)=\sum_{i\in\I}\phi_i(x)a_i\pi_y\phi_i(y).
+\]
+Thus $K(t)=K_{a(t)}$ with $a_i(t)=\exp(-t\lambda_i)$.
+An arm is a vector $a$ with $a_0=1$ and $a_i>0$. A strict arm has
+$a_i<1$ for all $i\ne0$. A recovered arm need not itself represent
+a stochastic channel.
 
-All pair operators $F_{ab}(x,y)=\Pr(X_a=x,X_b=y)/\pi_x$ are
-self-adjoint commuting and positive definite under the model.
-They can be simultaneously diagonalized from their observed entries.
-Under common-$Q$ GTR, a single pair operator also suffices to obtain
-an eigenbasis. Its eigenvalues are
-$\mathbb E_\sigma \exp(-\lambda_h L_{ab}(\sigma))$ where
-$\lambda_h$ is the eigenvalue of $-Q$ and $L_{ab}(\sigma)>0$
-is the switched path length. As a function of $\lambda_h$ this
-expectation is strictly decreasing, so the pair's eigenspaces are
-exactly those of $Q$, even when $Q$ has repeats.
-
-\section{A stationary trinet test}
-For three taxa $u,v,z$, recover candidate star spectra from
-their three positive commuting pair operators. In any compatible
-basis, define
-\begin{equation}\label{eq:arms}
- U_h=\sqrt{q_{uv}(h)q_{uz}(h)/q_{vz}(h)},\quad
- V_h=\sqrt{q_{uv}(h)q_{vz}(h)/q_{uz}(h)},\quad
- Z_h=\sqrt{q_{uz}(h)q_{vz}(h)/q_{uv}(h)}.
-\end{equation}
-The candidate passes if every observed moment
-$\mathbb E[\phi_i(X_u)\phi_j(X_v)\phi_k(X_z)]$
-equals $C_{ijk}U_iV_jZ_k$.
-These are the only possible commuting positive-spectrum star
-factors, even if a comparison star uses a different eigenbasis.
-Indeed, for its three self-adjoint commuting operators $P_u,P_v,P_z$,
-the pair operators are $P_uP_v,P_uP_z,P_vP_z$.
-Thus $P_u=(F_{uv}F_{uz}F_{vz}^{-1})^{1/2}$, the unique
-positive-definite operator square root, and similarly for the
-other two. This proof does not require a simple spectrum.
-For deciding among valid model inputs we compare the entire moment
-tensor with the candidate. Inverse positivity of its transition entries
-is unnecessary for the rejection argument.
-
-\begin{lemma}[A nonconstant triple product]\label{lem:basis}
-In a probability space on $d\ge3$ states with strictly positive mass,
-every orthonormal basis starting with $1$ has a triple of nonconstant
-indices with $C_{ijk}\ne0$.
+\begin{lemma}[Path operations]\label{lem:paths}
+For arms $a,b$ and $0<w<1$, the channels satisfy
+$K_a K_b=K_{ab}$ and $w K_a+(1-w)K_b=K_{wa+(1-w)b}$,
+with pointwise vector operations. Strict arms remain strict under
+both operations.
 \end{lemma}
 \begin{proof}
-If some $\phi_i^2$ is nonconstant, its projection on the nonconstant
-subspace is nonzero, giving $C_{iik}\ne0$ for some $k\ne0$.
-Otherwise every $\phi_i^2=1$. For two distinct nonconstant modes
-$i,j$, their product has norm one and is orthogonal to $1$, $\phi_i$
-and $\phi_j$. Some remaining nonconstant coefficient is therefore
-nonzero. This case cannot occur with only two nonconstant modes.
+In the matrix product, summing the state at the join contributes
+$\sum_x\pi_x\phi_i(x)\phi_j(x)=\mathbf 1_{i=j}$. The second formula
+follows from linearity. The scalar inequalities follow from the
+open unit interval.
 \end{proof}
 
-\begin{theorem}[Exact three-leaf distinction]\label{thm:trinet}
-The test \eqref{eq:arms} passes on a three-leaf tree restriction and
-fails on every active 3-sunlet restriction of a binary level-one
-network in the strict commuting-channel model above.
-In particular every level-one common-$Q$ GTR network with at least
-one cycle is distinguished from every common-$Q$ GTR tree,
-with any other unknown generator on the comparison tree.
+In a switched tree a pair follows the path between its two taxa.
+The observed pair operator
+$F_{ab}(x,y)=\Pr(X_a=x,X_b=y)/\pi_x$ is therefore a finite
+mixture of $K(t)$ for positive path lengths. More generally, a
+\emph{route} between distinct retained vertices denotes such a mixture,
+with strictly positive weights of sum one. It covers paths through
+discarded two-port blobs. Keeping the mixtures is useful since an
+average need not be a single transition $K(t)$.
+
+\begin{lemma}[Shared basis, including repeated rates]\label{lem:shared}
+Every orthonormal eigenbasis of one pair operator that begins with
+$1$ diagonalizes every edge of any common-generator realization of
+the observations.
+\end{lemma}
+\begin{proof}
+The operator has eigenvalues $p(\lambda_i)$ in the generator basis,
+where $p(u)=\sum_s w_s e^{-t_su}$. Each $t_s,w_s>0$, so $p$ is
+strictly decreasing. If $F_{ab}g=cg$, taking the inner product
+with $\phi_i$ gives
+$(p(\lambda_i)-c)\langle g,\phi_i\rangle=0$. All nonzero
+coefficients of $g$ therefore have the same rate $u$. Their
+orthogonal expansion gives $K(t)g=e^{-tu}g$ for every $t$.
+Acting on a basis determines a matrix, so even a different
+generator explaining the observations can be written in the
+chosen pair basis.
+\end{proof}
+
+Fix this basis and put $C_{ijk}=\E_\pi[\phi_i\phi_j\phi_k]$.
+Write $\pair ab(i)=\E[\phi_i(X_a)\phi_i(X_b)]$.
+All these same-mode pair moments are positive. For distinct
+taxa, write $T_{ijk}$ and $T_{ijkl}$ for the ordered triple
+and quartet moments. Inserting a zero mode deletes an observation.
+All formulas use population moments.
+
+\section{A trinet test}
+Call a three-index tensor $N$ normalized if replacing any one
+index by $0$ gives the identity matrix in the remaining indices.
+In particular $C$ is normalized.
+\begin{lemma}[Recovering the arms]\label{lem:arms}
+If $T_{ijk}=a_i b_j c_k N_{ijk}$ with arms $a,b,c$ and normalized
+$N$, the arms are unique. At mode $h$ put
+$x=T_{hh0}$, $y=T_{h0h}$, $z=T_{0hh}$. Then
+\[
+ a_h=\sqrt{xy/z},\qquad b_h=\sqrt{xz/y},\qquad c_h=\sqrt{yz/x}.
+\]
+The star test $T_{ijk}=a_i b_j c_k C_{ijk}$ for every $i,j,k$
+passes exactly when $N=C$.
+\end{lemma}
+\begin{proof}
+The pairs are $a_h b_h,a_h c_h,b_h c_h$. Positivity selects the
+positive square roots and allows cancellation of the arms.
+\end{proof}
+
+\begin{lemma}[Products of modes]\label{lem:basis}
+For every $i,j$,
+\[
+ \sum_h C_{ijh}^2=\sum_h C_{iih}C_{jjh}.
+\]
+Some $C_{ijk}\ne0$ has all three indices nonzero.
+\end{lemma}
+\begin{proof}
+The common value is $\langle \phi_i^2,\phi_j^2\rangle$ by expansion
+of $\phi_i\phi_j$ against itself and of the two squares against each
+other. If all $C_{iih}=0$ for nonzero $i,h$, choose distinct
+nonconstant $i,j$. The right hand side is then $1$, whereas
+$C_{ij0}=0$. Some nonconstant term on the left is nonzero.
+The other case already gives the required coefficient.
+\end{proof}
+
+On an active triangle, use indices $i,j$ at the two parent sides
+and $k$ at the hybrid side. Write $f$ for the attenuation along
+the parent backbone and $A,B$ for the two incoming spectra weighted
+by the inheritance probabilities. Thus $f$ is strict, $A_h,B_h>0$,
+$A_0+B_0=1$, and $A_h+B_h\le1$. After removing outside paths,
+conditioning on the retained parent gives
+\[
+ M_{ijk}=C_{ijk}(A_k f_j+B_k f_i),\qquad
+ (M_{hh0},M_{h0h},M_{0hh})=(f_h,m_h,n_h)
+\]
+where $m_h=A_h+B_h f_h$ and $n_h=A_h f_h+B_h$. In the first
+switching the parent with mode $i$ is the median. Its children
+contribute the factors $f_j$ and the unweighted hybrid attenuation.
+The second switching uses the other parent. The recovered arms
+and the normalized tensor are
+\[
+ U_h=\sqrt{f_hm_h/n_h},\quad V_h=\sqrt{f_hn_h/m_h},\quad
+ Z_h=\sqrt{m_h n_h/f_h},\qquad N_{ijk}=\frac{M_{ijk}}{U_iV_jZ_k}.
+\]
+Indeed $U_hV_h=f_h$, $U_hZ_h=m_h$, $V_hZ_h=n_h$. External arms
+multiply the corresponding recovered arms and leave $N$ unchanged.
+Define $\rho_h=(A_h+B_h)/Z_h$. Then
+\begin{equation}\label{eq:ratio}
+ N_{iih}=\rho_h C_{iih},\qquad
+ U_h,V_h<\rho_h<1\quad(h\ne0).
+\end{equation}
+For the first strict inequalities use $m_h,n_h<A_h+B_h$.
+For the last, $Z_h^2-(A_h+B_h)^2=A_hB_h(1-f_h)^2/f_h>0$.
+
+\begin{lemma}[Strict product gap]\label{lem:gap}
+If $C_{ijk}\ne0$, all indices are nonzero and $f_k\le f_i,f_j$,
+then $N_{ijk}N_{jik}<C_{ijk}^2$.
+\end{lemma}
+\begin{proof}
+Put $x=f_i$, $y=f_j$, $z=f_k$, $a=A_k$, $b=B_k$. The identity
+\[
+ xy(a+bz)(az+b)-z(ay+bx)(ax+by)=ab(x-zy)(y-zx)
+\]
+has strictly positive right side because $0<z\le x,y<1$.
+Divide by $z$ and use $U_iV_iU_jV_jZ_k^2=xy(a+bz)(az+b)/z$.
+This proof permits repeated indices. If $N$ is cyclically
+symmetric, the same strict inequality holds with any placement of
+the hybrid index, by rotating both factors until a smallest
+attenuation is at the hybrid.
+\end{proof}
+
+\begin{theorem}[Exact trinet distinction]\label{thm:trinet}
+The star test passes on a tree trinet and fails on every active
+triangle. The obstruction to factoring $M$ by its recovered arms
+only needs strict $f$, positive $A,B$, and $A_0+B_0=1$.
 \end{theorem}
 \begin{proof}
-Collapse a restricted two-port blob by averaging the corresponding
-switched path products. The result is still a reversible channel
-in the common basis with positive nonconstant eigenvalues.
-Because different blobs use independent switches, this operation
-preserves the restricted distribution. An acyclic restriction gives
-a commuting star and passes the test.
-
-For a 3-sunlet let $u,v$ denote the hybrid parents and $z$ the hybrid.
-Their outlying paths to the observed leaves multiply each spectral
-moment by positive factors, so these can be removed on both sides
-of any star comparison. Let $f_h$ be the backbone eigenvalue,
-$0<f_h<1$ for $h\ne0$, and $f_0=1$.
-Let $A_h=\delta d_h$, $B_h=(1-\delta)e_h$, where $d_h,e_h$ are the
-parent-to-hybrid eigenvalues. The normalized tensors are
-\begin{equation}\label{eq:local}
-\begin{gathered}
- M_{ijk}=C_{ijk}(A_k f_j+B_k f_i),\\
- q_{uv}(h)=f_h,\qquad m_h=q_{uz}(h)=A_h+B_h f_h,\qquad
- n_h=q_{vz}(h)=A_h f_h+B_h.
-\end{gathered}
-\end{equation}
-The first formula conditions on the retained parent and then
-on its state. The normalized $z$ arm in \eqref{eq:arms} is
-$Z_h=\sqrt{m_h n_h/f_h}$.
-
-If $C_{iik}\ne0$ for nonconstant modes $i,k$, three-leaf equality
-would require $f_i(A_k+B_k)=f_i Z_k$. Its squared discrepancy is
-strict because
-\[
- Z_k^2-(A_k+B_k)^2=A_kB_k(f_k+f_k^{-1}-2)>0.
-\]
-Otherwise Lemma~\ref{lem:basis} gives three distinct nonconstant
-indices with $C_{ijk}\ne0$. Place the index $k$ with smallest
-$f_k$ at the hybrid and use the two permutations of $i,j$ at the
-parents. Equality of the product of the two moments with its star
-value requires
-\begin{equation}\label{eq:cosh}
- f_i/f_j+f_j/f_i=f_k+1/f_k.
-\end{equation}
-Indeed, dividing by $C_{ijk}^2 f_i f_j$ and expanding cancels
-$A_k^2+B_k^2$ and the positive factor $A_kB_k$.
-If $x_h=-\log f_h>0$, then $x_k\ge\max(x_i,x_j)>|x_i-x_j|$,
-contradicting \eqref{eq:cosh}. Every true 3-sunlet thus fails
-even an unrestricted positive commuting-star factorization.
-A cycle can be revealed by choosing leaves at its hybrid
-attachment and its two parent-side attachments.
+A switched star has tensor $a_i b_j c_k C_{ijk}$ by conditioning
+on the center. Lemma~\ref{lem:arms} reduces the triangle case to
+$N=C$. This equality would give cyclic symmetry. Choose a nonzero
+coefficient by Lemma~\ref{lem:basis}. Lemma~\ref{lem:gap}
+contradicts equality of the product at that coefficient. Rotating
+the leaves permutes the normalized tensor and preserves the star
+test.
 \end{proof}
 
-\section{Quartet reconstruction and the generic theorem}
-For a four-leaf restriction, count the three-leaf subsets failing
-Theorem~\ref{thm:trinet}. The six topologies in Frohn et al.\cite{frohn}, Fig.~2, yield the following cases.
-\begin{center}
-\begin{tabular}{cll}
-Failures & Quarnet type & Information \\
-\hline
-0 & quartet tree & split to be obtained from pairs \\
-2 & single triangle & common pair of failed triples is one split side \\
-3 & four-cycle & hybrid leaf absent from the passing triple \\
-4 & double triangle & split from pair or partition tests
-\end{tabular}
-\end{center}
-For a single triangle with split $ab|cd$ and distinct triangle
-ports containing $a$ and $b$, the failed subsets are $abc,abd$.
-For a double triangle every triple meets a cycle at three ports,
-regardless of the hybrid directions. For a four-cycle it fails
-exactly when the hybrid port is present. In a quartet tree the split
-follows from the strict four-point condition for $-\log q_{ab}(h)$
-in any nonconstant mode, since the internal path attenuation is
-strictly below $1$.
+\section{Occupied cycles and quartet cuts}
+A leaf belongs to the sector of a cycle vertex if its path to
+the cycle enters at that vertex. Deleting the hybrid from the
+circular order leaves a linear backbone ordered up to reversal.
 
-\begin{lemma}[Orienting a four-cycle]\label{lem:middle}
-In a four-cycle quarnet, let $z$ be the hybrid leaf found by the
-trinet test. Form the three positive candidate arms $r_x$ from
-the three pair moments in the other leaves using \eqref{eq:arms}
-with any fixed nonconstant mode. Then the backbone middle attachment
-is the unique minimizer of $q_{zx}/r_x$. This determines the
-semi-directed quarnet with the hybrid location.
+\begin{lemma}[Four occupied sectors]\label{lem:middle}
+Let $u,w,v$ be leaves in distinct nonhybrid sectors in backbone
+order and let $z$ be in the hybrid sector. In any nonconstant mode,
+the unique minimum among products of disjoint pair moments
+is $\pair zw\pair uv$.
 \end{lemma}
 \begin{proof}
-Write the ordered nonhybrid vertices $u,w,v$ and suppress external
-positive leaf factors. If $b,c\in(0,1)$ are the mode attenuations
-on $uw,wv$, the three-nonhybrid pair moments are $b,c,bc$.
-Thus their arms, with the leaf factors stripped, are $b,1,c$.
-Let $A,B>0$ be the two weighted parental attenuations as in
-\eqref{eq:local}. The quotients in order $u,w,v$, up to the same
-hybrid leaf factor, are
+Let $b,c\in(0,1)$ be successive backbone attenuations and $x,y,t$
+the external factors at $u,w,v$. Include the external factor at
+$z$ in its positive weighted parental attenuations $A,B$.
+Then
 \[
- A/b+Bc,\qquad Ab+Bc,\qquad Ab+B/c .
+\begin{array}{lll}
+ \pair uw=xyb,& \pair wv=ytc,& \pair uv=xtbc,\\
+ \pair zu=x(A+Bbc),& \pair zw=y(Ab+Bc),& \pair zv=t(Abc+B).
+\end{array}
 \]
-The center is strictly smaller than both endpoints.
+Dividing the products indexed by the partner of $z$ by $xytbc$
+gives $A/b+Bc$, $Ab+Bc$, $Ab+B/c$. Strict attenuation makes the
+middle value the unique minimum.
 \end{proof}
 
-\begin{lemma}[A double-triangle split certificate]\label{lem:double}
-For a double triangle the true split $ab|cd$ satisfies
-\begin{equation}\label{eq:tetrad}
- q_{ac}(h)q_{bd}(h)=q_{ad}(h)q_{bc}(h)
- \qquad\text{for every nonconstant mode }h.
+For a quartet in order $a,b,c,d$, use the cut test
+\begin{equation}\label{eq:edge}
+ \test(\spl abcd)\colon\quad
+ T_{ijkl}=\sum_{h\in\I}\frac{T_{ijh0}\,T_{h0kl}}{T_{h0h0}}
+ \quad\text{for every } i,j,k,l .
 \end{equation}
-It is the unique split satisfying the tetrad equalities unless
-the three pair products all coincide in every nonconstant mode.
-For a common-$Q$ model with any fixed other parameters, this
-exception occurs for at most one length of a selected original
-cut edge on the bridge between the two retained cycles.
+All denominators are positive. Multiplying $T_{ijkl}$ by
+$u_i v_j w_k z_l$ for any arms $u,v,w,z$ multiplies both sides
+by the same factor. This allows removal of external arms
+separately on all four leaves. An orthogonal basis with
+nonunit norms gives the same cut identity, since the two
+extra factors of mode $h$ cancel in each summand.
+
+\begin{lemma}[Contraction along a cut]\label{lem:cut}
+Suppose the left and right pairs have conditional laws
+$L_x(a,b)$ and $R_y(c,d)$ given their respective bridge endpoint
+states $x,y$. With bridge channel $K_t$, the joint law is
+$\sum_{x,y}\pi_x L_x(a,b)K_t(x,y)R_y(c,d)$.
+If $F,G$ denote the trinet moments of $\pi_xL_x(a,b)$ and
+$\pi_yR_y(c,d)$ with the endpoint last, then
+\[
+ T_{ijkl}=\sum_h F_{ijh}t_hG_{klh}.
+\]
 \end{lemma}
 \begin{proof}
-Write $U,V$ for the ports on the two sides of their connecting
-path, with effective attenuation $k_h$. Inside each local triangle
-recover the positive modal arms from pair moments with $U$ or $V$
-as its third observed port. Denote the left and right
-factors by $r_a,r_b,s_c,s_d$ and $r_U,s_V$, where all depend on
-$h$. Then
-\[
- q_{ab}=r_ar_b,\quad q_{cd}=s_cs_d,\quad
- q_{ac}=r_a s_c r_U k_h s_V ,
-\]
-and similarly for $q_{ad},q_{bc},q_{bd}$. For the cross formula,
-the Markov kernel down the central path multiplies the fixed mode
-by $k_h$, and the port-to-leaf conditional marginal multiplies it
-by its own mode-specific attenuation. This proves \eqref{eq:tetrad}.
-All three products coincide in this mode exactly when
-$r_Uk_hs_V=1$. If a selected bridge edge has length $\ell$ and
-generator mode $\lambda_h>0$, all other factors can be fixed
-and this equation has the form $C\exp(-\lambda_h\ell)=1$
-with $C>0$. There is at most one solution. A central path
-between distinct blobs contains such a cut edge. Its length
-does not enter the two local arms.
+Substitute the spectral expansion of $K_t$. For each $h$, the
+left sum over $a,b,x$ gives $F_{ijh}$ and the right sum over
+$c,d,y$ gives $G_{klh}$. An endpoint may be a hybrid. Its
+conditional law averages over its incoming choice with the
+original weights because its state has law $\pi$ under either choice.
 \end{proof}
 
-\begin{theorem}[Level-one GTR identifiability]\label{thm:generic}
-For a binary semi-directed level-one network with $d\ge3$, one
-irreducible GTR generator, positive branch lengths and positive
-inheritance weights, its topology modulo triangle-reticulation
-directions is generically identifiable. The decoder works at every
-point where each double-triangle quarnet has a unique tetrad split.
-It works for all positive weights and lengths on the class with
-at most one cycle. A topology passing this decoder is distinguished
-from every other topology in the stated model, even if competing
-parameters are allowed to be exceptional.
+In a level-one restriction with a cut, each end is a fork or an
+active triangle. Remove the two outside arms from each normalized
+trinet representation of Lemma~\ref{lem:arms}, including any
+factors contributed by the triangle at these two leaves. Denote
+the normalized tensors by $L,R$ and their endpoint arms by
+$r,s$. At a fork these are $C$ and the unit arm. At a triangle
+the port arm is $Z$ for a hybrid endpoint or $U$ for a parental
+endpoint, exchanging the two parents if necessary. With the
+remaining route $t$ and $b_h=r_ht_hs_h$, the scaled quartet is
+\begin{equation}\label{eq:contract}
+ T_{ijkl}=\sum_h L_{ijh} b_h R_{klh}.
+\end{equation}
+Here $b_0=1$, $b_h>0$. It is possible that $b_h>1$.
+A bridge cannot attach to the hybrid on both sides. In a
+rooting, the opposite side would have to be below each of those
+hybrids. This remains true on a retained cycle when paths of
+degree two are suppressed.
+
+\begin{lemma}[Testing a different split]\label{lem:tied}
+The cut $\spl abcd$ in \eqref{eq:contract} passes \eqref{eq:edge}.
+Either other cut can pass only if $b_h=1$ for every $h$. This is
+exactly the condition for all disjoint pair products to tie in
+every mode. If all other parameters are fixed, at most one
+positive length on a selected original bridge edge can give a tie.
+\end{lemma}
+\begin{proof}
+Normalization gives $T_{ijh0}=L_{ijh}b_h$,
+$T_{h0kl}=b_hR_{klh}$, and $T_{h0h0}=b_h$, proving the true
+identity. The pair products at mode $h$ are $1,b_h^2,b_h^2$
+in the scaled tensor. Scaling preserves equality among them.
+For $\spl acbd$, the denominator is $T_{hh00}=1$, so the test
+reads
+\begin{equation}\label{eq:cross}
+ T_{ijkl}=\sum_h T_{ihk0}T_{hj0l}.
+\end{equation}
+Taking $i=j=0$ and $k=l$ gives $1=b_k^2$ and hence $b_k=1$.
+Exchange $c,d$ for the other cut. For one nonconstant mode the
+edge of variable length $\ell$ contributes
+$r_hs_h k_h\exp(-\lambda_h\ell)$ with $k_h>0$ fixed.
+Every switched path between the two blobs uses the edge,
+and neither local arm depends on its length. The expression
+is strictly decreasing, giving the uniqueness assertion.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \n/\x/\y in {a/0/1,b/0/-1,c/8/1,d/8/-1,
+                    u/1.2/1,v/1.2/-1,U/2.9/0,V/5.1/0,r/6.8/1,s/6.8/-1}{
+    \coordinate (\n) at (\x,\y);
+  }
+  \draw[stem] (a)--(u)--(v)--(b) (c)--(r)--(V) (s)--(d) (U)--(V);
+  \draw[arc] (u)--(U);
+  \draw[arc] (v)--(U);
+  \draw[arc] (r)--(s);
+  \draw[arc] (V)--(s);
+  \foreach \n in {u,v,V,r} \node[vertex] at (\n) {};
+  \foreach \n in {U,s} \node[hybrid] at (\n) {};
+  \foreach \n in {a,b} \node[left] at (\n) {$\n$};
+  \foreach \n in {c,d} \node[right] at (\n) {$\n$};
+  \node[above] at (U) {$Z$};
+  \node[above] at (V) {$U'$};
+  \node[above] at (4,0) {$t$};
+\end{tikzpicture}
+\caption{The possible double-triangle tie. The left bridge port is
+the hybrid and the right bridge port is a parent. Reticulation
+arcs point toward the hybrids.}
+\label{fig:double}
+\end{figure}
+
+\begin{theorem}[Double triangles, including ties]\label{thm:double}
+On a double triangle exactly the true cut passes the contraction
+test. This holds even if every pair product ties in every mode.
 \end{theorem}
 \begin{proof}
-The trinet test fixes the four-leaf type, the pair tests give
-all splits when their certificates succeed, and
-Lemma~\ref{lem:middle} gives the four-cycle orientations. In
-the double-triangle case failure implies the length constraint in
-Lemma~\ref{lem:double}; for every fixed other parameter choice
-this is a null set on the selected length axis.
-There are finitely many four-leaf subsets. Fubini's theorem gives
-the generic claim, including on each fixed-generator slice.
-None of the exceptional double-triangle cases can arise with
-only one cycle. The observations decide the same successful labels
-for any competing parameterization of the same distribution.
+If both bridge ports are parental, their arms are strictly below
+one by \eqref{eq:ratio}, so Lemma~\ref{lem:tied} suffices. For a
+tie, label the hybrid endpoint on the left as in
+Figure~\ref{fig:double}. Write $L=N$ for the left normalized
+triangle in parent, parent, hybrid order. The right tensor $R$
+has the endpoint in the last slot and either the first or the
+second leaf is its hybrid. Use primes for its parameters.
+For each $h\ne0$,
+\begin{equation}\label{eq:strictorder}
+ Z_ht_hU'_h=1,\qquad
+ \rho_h=\frac{A_h+B_h}{Z_h}\le\frac1{Z_h}=t_hU'_h
+ \le U'_h<\rho'_h.
+\end{equation}
 
-For the global implication apply Frohn et al.~\cite{frohn},
-Theorem~14(b), to the recovered quarnet splits and oriented four-cycle
-quarnets. This determines the topology up to collapse and placement
-of triangles. Their proof, Step 2, recovers the presence of every
-possible triangle by testing a spanning trinet across its three
-incident components. Theorem~\ref{thm:trinet} supplies those
-presence tests. For three taxa use the trinet directly.
+Suppose the other cut $\spl acbd$ passes. In the tied coordinates,
+\eqref{eq:cross} and \eqref{eq:contract} imply
+\[
+ \sum_h L_{ijh}R_{klh}=\sum_h L_{ihk}L_{hjl}.
+\]
+Substitute $j=0$, then $i=0$, and rename free indices to obtain
+\begin{equation}\label{eq:rot}
+ R_{kji}=L_{ijk}=R_{ikj}.
+\end{equation}
+In particular $L_{ijk}=L_{kij}$. If $C_{iih}\ne0$ for any
+nonzero $i,h$, set $(i,j,k)=(i,i,h)$ in \eqref{eq:rot}.
+Whichever right leaf is hybrid, one right expression has its
+hybrid in mode $h$ with both parents in mode $i$. Consequently
+$C_{iih}\rho_h=C_{iih}\rho'_h$, contradicting
+\eqref{eq:strictorder}.
+
+It remains to treat $C_{iih}=0$ for all nonzero $i,h$.
+Fix distinct nonconstant $i,j$. Setting the four indices to
+$i,i,j,j$ and rotating the two factors on the right yields
+\[
+ 1=\sum_h L_{iih}R_{jjh}=\sum_h L_{jih}L_{ijh}.
+\]
+The first sum is $1$ because the only surviving term has $h=0$.
+The second sum is strictly less than $\sum_h C_{ijh}^2=1$.
+Indeed its zeroth term vanishes and every nonzero coefficient
+gives a strict gap by cyclic symmetry and Lemma~\ref{lem:gap}.
+At least one such term exists by Lemma~\ref{lem:basis} applied
+to these $i,j$. This contradiction excludes the wrong cut.
+Interchanging the right leaves excludes $\spl adbc$. Exchanging
+sides preserves \eqref{eq:cross} in the tied coordinates.
+Indeed $\sum_h T_{k0ih}T_{0lhj}=\sum_h R_{ihk}R_{hjl}$
+becomes $\sum_h L_{khi}L_{hlj}$ by \eqref{eq:rot}, which is
+$T_{klij}$ by \eqref{eq:cross}.
 \end{proof}
 
-\begin{corollary}[A multi-cycle class with full identifiability]
-The same decoder works at every strict parameter point if each
-hybrid attachment leads only to an adjacent pendant tree,
-containing no other blob on its side of the outgoing cut edge.
+\paragraph{An exact tie with unequal rates.}
+Take the nonconstant rates $2,2,3$. One choice is the uniform
+stationary distribution with a Hadamard basis. Another takes
+$\pi=(1,2,3,4)/10$ and normalizes the orthogonal functions
+$(2,-1,0,0)$, $(1,1,-1,0)$ and $(2,2,2,-3)$. With $\phi_3$
+the last normalized mode, off-diagonal rates are
+$\pi_y(2-\phi_3(x)\phi_3(y))>0$ in both examples.
+Represent an edge by $s=e^{-\ell}$, so its attenuation at rate
+$h$ is $s^h$. Set the left backbone to $1/4$, both incoming edges
+to $3/4$, both weights to $1/2$, the central edge to $31/32$ and
+the right backbone to $t=3/4$. For $h=2,3$ put
+\[
+ Z(h)=(3/4)^h\frac{1+(1/4)^h}{2(1/2)^h},\qquad
+ P(h)=\frac{1}{(31/32)^h Z(h)},\qquad
+ R_h=\frac{P(h)^2-t^{2h}}{t^h(1-P(h)^2)} .
+\]
+Direct substitution gives $t^h<P(h)<1$ and $0<R_3<R_2$.
+Take the right incoming edges at the bridge parent and the
+other parent to be $R_3/(2R_2)$ and $1/2$, respectively, with
+first weight $R_2^3/(R_2^3+R_3^2)$. The ratio $A'_h/B'_h$
+is $R_h$. The formula for $U'_h$ gives $P(h)$, as required.
+Thus the tie occurs for positive lengths, positive rate entries
+off the diagonal and unequal nonconstant rates.
+
+\begin{theorem}[Local cut oracle]\label{thm:local}
+Suppose the retained quartet has a cut $\spl abcd$. Its ordered
+tensor passes \eqref{eq:edge}, both crossed orders fail, and the
+trinet verdicts agree within each pair $abc,abd$ and $cda,cdb$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:cut} the scaled tensor has form
+\eqref{eq:contract}. Lemma~\ref{lem:tied} proves the result for
+the cuts unless $b=1$. A tie requires a hybrid bridge endpoint,
+as the central route is strict at nonconstant modes. If the
+other endpoint is a triangle, Theorem~\ref{thm:double} applies.
+If it is a fork, \eqref{eq:rot} forces $L=C$, contradicting
+Theorem~\ref{thm:trinet}. Finally, deleting $d$ or $c$ multiplies
+the same normalized left tensor by positive arms, one of which
+includes the factor $b$. Lemma~\ref{lem:arms} therefore gives
+identical verdicts. Deleting $a$ or $b$ works the same way.
+\end{proof}
+
+\section{The sector representation and its marginal laws}
+Contract each cycle to a site. This yields an unrooted tree, with
+all internal sites of degree at least three. At an internal site $v$
+the \emph{sectors} are the sets of leaves in the components after
+deleting $v$. Write $x\sim_v y$ when $x,y$ lie in the same sector.
+Each internal site is either an ordinary fork of degree three or a
+cycle with a marked hybrid sector and a backbone order on the rest.
+Use any representative taxon for the hybrid sector. At a fork the
+mark is unused. The orientation convention on triangles forgets
+their mark.
+
+Here is a formulation in terms of the restrictions used by the
+proof. It permits asking which local properties of a displayed-tree
+law are needed. The skeleton consists of a nonempty set of sites,
+each with an equivalence relation on $Y$ having at least three
+classes, and the fork or cycle data above. Require the following
+incidences.
+\begin{enumerate}
+\item For distinct sites $v,w$ some sector of $v$ and some sector
+of $w$ cover $Y$.
+\item Every non-singleton sector has its complement as a sector at
+a site.
+\end{enumerate}
+In a tree the first property uses the sectors facing along the
+path between the sites. The second follows by crossing the
+incident edge. Conversely these data specify all the incidences
+used to compare two actual networks. A singleton sector attaches
+its taxon. Two complementary sectors specify the two ends of a cut
+edge. Indeed, at any intervening site of a longer path a third
+branch would supply a taxon in both facing sectors. Within a cycle
+the sectors label its vertices. At a fork they share a single
+vertex. Thus the incidence data and cycle adjacencies give the
+expanded graph.
+
+For clarity, the ordinary-state restrictions of the model are
+listed below. The law of any retained tuple is specified by its
+expectations of products of functions of the individual states.
+Taking the functions to be indicators gives ordinary pattern
+probabilities.
+\begin{enumerate}
+\item Each leaf has law $\pi$ and each pair operator is a route.
+\item Three distinct sectors at $v$ give an active triangle
+precisely when $v$ is a cycle and the hybrid sector is among the
+three. Otherwise the trinet is a star. External paths are routes.
+\item If $a,b$ are in one sector at $v$ and $c,d$ are outside
+that sector, all distinct, the quartet has a cut $\spl abcd$.
+Its law is the bridge product in Lemma~\ref{lem:cut} with a strict
+route between the endpoints. Each endpoint law consists of a
+star or triangle with an observation at the endpoint and a route
+to each of its two leaves. The endpoint cannot be the hybrid at
+both ends.
+\item At four distinct sectors including a hybrid, the pair
+operators are the paths and parental mixtures giving the formulas
+in Lemma~\ref{lem:middle}.
+\end{enumerate}
+
+To verify these restrictions, take the minimal subtree in the
+contracted tree connecting the observed leaves. A branch discarded
+from a switched tree contributes one by row stochasticity.
+At a cycle with two occupied sectors the remaining path is unique
+within each switching. Its length is strictly positive. A hybrid
+outside both sectors can contribute only the fixed backbone path.
+At a cycle with three occupied sectors and no hybrid among them,
+the backbone is a path passing through their three attachment
+points. The middle one gives the star center. If the hybrid is
+occupied, the two other positions delimit the backbone and the
+two possible arcs to the hybrid supply its incoming paths. The
+conditional trinet laws are exactly the star distributions used
+in Theorem~\ref{thm:trinet}. The same path analysis gives the
+four-sector formulas.
+
+For a quartet across an original cut, the spanning tree has two
+branching sites, each with three occupied sectors. Indeed, the edge leading
+to the common sector of $a,b$ separates the pairs. Each of the
+two branching sites supplies the corresponding star center or
+triangle. Its bridge endpoint is the center or the attachment
+facing the opposite pair. The connecting route includes a cut edge
+even when the two sites are adjacent. A retained hybrid endpoint
+forces that edge to point away from its side in a rooting, so
+there cannot be two such endpoints. Conditional on all choices,
+tree Markov factorization across this path gives exactly the bridge
+law. Averaging preserves this factorization since the central
+route, left side and right side use disjoint sets of independent
+switches. All the resulting channels come from path products
+and convex mixtures as in Lemma~\ref{lem:paths}. In particular
+no closure assumption for a family of matrix exponentials under
+averaging is required.
+
+\section{Reconstruction from the tests}
+For $n\ge4$, the split and orientation information used below
+is related to the reconstruction oracles of Frohn et al.~\cite{frohn},
+Theorem~14. We give a direct argument using sectors.
+
+Call $\spl abcd$ \emph{allowed} if \eqref{eq:edge} passes in this
+order and the trinet verdicts are equal within both pairs
+$abc,abd$ and $cda,cdb$. A set $S\subseteq Y$ is \emph{permitted}
+if every ordered quartet with $a,b\in S$ and $c,d\notin S$ allows
+$\spl abcd$. All quartet queries use distinct leaves.
+If four sectors of one cycle are occupied away from the hybrid,
+the retained backbone gives a quartet tree with a strictly positive
+internal path. This case and quartets across original cuts have the
+same unique allowed split in every ordering.
+For a four-cycle the triple without its hybrid passes the star
+test, and each other triple fails. Every split separates this
+passing triple from a failing one in one of the required comparisons.
+
+\begin{lemma}[Recovering sectors]\label{lem:sector}
+Fix leaves $r,s,t$ in distinct sectors at $v$. For all leaves
+$x,y$, the equivalence $x\sim_v y$ holds exactly when some
+permitted set contains $x,y$ and at most one of $r,s,t$.
+\end{lemma}
+\begin{proof}
+Each sector is permitted by Theorem~\ref{thm:local}. Conversely
+suppose a permitted set and its complement each meet at least
+two sectors at $v$. Choose leaves $a,b$ inside from different
+sectors and $c,d$ outside from different sectors. If $v$ is a
+cycle, include its hybrid representative among the four leaves.
+This is possible whichever side contains the representative.
+
+A cross pair in the same sector, say $a,c$, gives a true cut
+$\spl acbd$, so the test for $\spl abcd$ fails by
+Theorem~\ref{thm:local}. Relabel within each side for any other
+cross pair. Thus four sectors are occupied. The site must be a
+cycle and its hybrid was chosen. Theorem~\ref{thm:trinet} gives
+the incompatible trinet verdicts described above. This contradicts
+permission. If at most one reference lies inside, two references
+outside are in distinct sectors, so the inside meets at most one
+sector.
+\end{proof}
+
+\begin{lemma}[Identifying the median site]\label{lem:median}
+In two presentations of the same laws in the same stationary
+basis, suppose $r,s,t$ occupy distinct sectors at sites $v,w$,
+respectively. Then the two sites have the same sectors, the
+same fork or cycle type, and the same ordered quadruples
+$(a,b,c,z)$ of distinct sectors in which $z$ is hybrid and $b$
+is between $a,c$ on the backbone.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:sector} gives identical equivalence relations.
+By Theorem~\ref{thm:trinet} a cycle has a failed spanning
+trinet, obtained by taking its hybrid and two other sectors.
+A fork has none. If $a,b,c,z$ occupy distinct sectors with $z$
+hybrid in the first presentation, $abc$ passes and $abz$ fails.
+Thus in the second presentation the hybrid is outside $a,b,c$
+and among $a,b,z$, forcing $z$. In any fixed nonconstant mode,
+Lemma~\ref{lem:middle} identifies the middle by strict minimization.
+The reverse implication follows by interchanging the presentations.
+\end{proof}
+
+\begin{theorem}[Pointwise level-one identification]\label{thm:level}
+Consider stationary GTR displayed-tree mixtures with one irreducible
+generator on each binary semi-directed level-one network, positive
+lengths and interior weights. For an alphabet of size at least
+three, equality of population laws forces a label-preserving
+isomorphism up to redirecting triangles. The conclusion holds
+already for the ordinary-state restrictions of the sector
+representation above.
+\end{theorem}
+\begin{proof}
+First use Lemma~\ref{lem:shared} to represent both generators
+in a common basis. Lemma~\ref{lem:paths} transfers the ordinary
+marginal laws into the spectral formulas of the tests.
+
+Every distinct triple occupies three sectors at some site.
+Here is a proof from the incidence conditions alone. Otherwise,
+at every site some sector contains at least two of the three
+leaves. Choose one of minimum cardinality, say $S$.
+At the site with complementary sector $Y\setminus S$, the sector
+containing at least two of the three must meet $S$. It lies
+inside $S$ and is strictly smaller because the site has at least
+three sectors. This contradicts minimality.
+
+For each site in the first presentation choose a spanning triple
+and its median site in the other presentation. Lemma~\ref{lem:median}
+shows they have matching sectors and orders. Distinct sites
+cannot have equal sector partitions, since two sectors of the
+same partition do not cover $Y$. Thus the matching is unique
+and the construction in the opposite direction gives its inverse.
+It respects leaf and cut incidences.
+
+On a cycle two distinct sectors are adjacent precisely when they
+are never opposite in an ordered quadruple. Opposite pairs are
+$a,c$ and $b,z$ in the notation of Lemma~\ref{lem:median}.
+Nonadjacent nonhybrid sectors have an intervening sector on the
+backbone. A sector nonadjacent to the hybrid has a backbone
+sector on either side. These choices witness each missing
+adjacency, while no true adjacency can be opposite. On a cycle
+of length at least four, the fourth coordinate of an ordered
+quadruple marks the hybrid, hence its two incoming arcs.
+On a triangle all sectors are adjacent and no such mark is
+required. This recovers the stated isomorphism.
+\end{proof}
+
+\begin{corollary}[Separation from trees]\label{cor:tree}
+Every network with a cycle in this level-one class is distinguished
+from every tree in the model.
 \end{corollary}
 \begin{proof}
-The bridge between the two retained triangle blobs of any
-double-triangle quarnet then attaches to neither hybrid port.
-For a parental bridge port $u$ of a local triangle, the recovered
-arm squared is $f_h m_h/n_h$. This is strictly less than $1$ since
-$n_h-f_hm_h=B_h(1-f_h^2)>0$. The analogous formula at the other parent
-has $A_h$ instead of $B_h$. Both bridge-port arms lie below $1$ and
-the bridge attenuation is in $(0,1)$, so the exceptional equality
-in Lemma~\ref{lem:double} is impossible.
+The isomorphism of Theorem~\ref{thm:level} preserves the
+presence of a cycle at every site.
 \end{proof}
 
-\section{A full equal-input result and an exceptional pair witness}
-For F81 each channel has the form $tI+(1-t)\mathbf 1\pi^{\mathsf T}$,
-with $0<t<1$. Casanellas and Steel~\cite{equalinput}, Proposition~5,
-represent its switched tree distribution by independent edge cuts
-and independent stationary states for the resulting clusters.
-The four-leaf mixture therefore has an observable vector of
-partition probabilities for $d\ge4$, by their Theorem~15.
-One can compute the coefficients directly by triangular substitution:
-for each equality partition $\tau$ choose a pattern having $\tau$,
-and only partitions refining $\tau$ contribute to its probability.
-The diagonal coefficient is a product of strictly positive $\pi$ entries.
+\paragraph{Query implementation.}
+With fixed alphabet the full table uses $O(|Y|^4)$ local
+population queries. In an actual contracted tree there is a
+polynomial way to supply enough permitted sets for
+Lemma~\ref{lem:sector}. Include all singleton sides and their
+complements. For every distinct $x,y,z$, form
+\[
+ S=\{x,y\}\cup
+ \{w\notin\{x,y,z\}:\spl xyzw\text{ is not allowed}\}.
+\]
+Keep the set when all split checks across it succeed.
+The complementary side is permitted too, since the local verdict
+is independent of the order within a split. This procedure
+includes every side of a cut. For a nonsingleton side choose
+$x,y$ from different sectors at its internal endpoint facing
+away from the cut and $z$ from across the cut. Include the hybrid
+sector among the chosen sectors if that endpoint is a cycle.
+Every other leaf across the cut gives the true split. A fourth
+leaf on the near side either shares the sector of $x$ or $y$,
+giving the other split, or occupies a fourth sector, giving
+the four-cycle obstruction. This proves the formula for that
+choice. Other retained sets cannot merge distinct sectors by
+Lemma~\ref{lem:sector}. These query bounds concern exact
+marginals. Statistical calibration from a finite alignment is
+a separate problem.
 
-\begin{corollary}[Full F81 case]
-Under four-state common-$Q$ GTR, if the observed distribution is
-generated with an F81 generator, it determines the topology up to
-triangle-reticulation directions, including against competitors with
-an unrestricted common GTR generator.
-\end{corollary}
+\section{Commuting edge models}
+
+The generator may vary from edge to edge if the transitions
+within each network commute. More generally, take stochastic
+matrices self-adjoint in $L^2(\pi)$, with eigenvalue one on the
+constants and all remaining eigenvalues in $(0,1)$. Assume
+pairwise commutation within a network. Simultaneous orthogonal
+diagonalization gives a stationary basis for that network.
+For these channels a route is a finite convex combination of
+products along nonempty paths. Each product is a strict arm
+in the network's basis. Reversing a path gives the same operator.
+The ordinary-state restrictions retain their form. In the finite
+model a positive real label can simply name a path product, with
+label zero reserved for the identity. There are only finitely
+many paths in the given switching tables, so unused positive
+labels can repeat any strict channel.
+
+A basis diagonalizing the observed pairs need not diagonalize
+the edges. The tests nevertheless have an intrinsic meaning.
+Include the identity pair $F_{aa}=I$ and let $\phi,\psi$ be
+orthonormal stationary bases diagonalizing every $F_{ab}$,
+both beginning with $1$.
+
+\begin{lemma}[Changing observed bases]\label{lem:rotation}
+The star test, quartet contraction test and allowed-split
+verdicts agree in the two bases. For each nonconstant mode of
+one basis there is a nonconstant mode of the other giving the
+same pair moments simultaneously for all leaf pairs.
+\end{lemma}
 \begin{proof}
-Every switched tree along a double triangle has the same quartet
-split $ab|cd$. A partition with exactly the clusters $ab$ and $cd$
-has strictly positive mass, as the two within-side paths can be
-retained with an edge joining them cut. The paths for either wrong
-pairing intersect at the central edge of the displayed quartet,
-so their distinct two-block partition has zero mass. This identifies
-the otherwise exceptional split. For other quartet types use
-Theorem~\ref{thm:generic}. Finally a pair operator has exactly one
-nonconstant eigenvalue on an F81 input. The strict monotonicity
-of its switched-path attenuation transform forces any common-GTR
-competitor to have one nonzero eigenvalue of $-Q$ on the whole
-nonconstant subspace. With the same observed $\pi$, such a generator
-is F81. Thus the F81 partition test applies to every competitor.
+Put $U_{ij}=\langle\phi_i,\psi_j\rangle$. Whenever $U_{ij}\ne0$,
+\[
+ \pair ab^\phi(i) U_{ij}
+   =\langle F_{ab}\phi_i,\psi_j\rangle
+   =\langle\phi_i,F_{ab}\psi_j\rangle
+   =\pair ab^\psi(j) U_{ij}
+\]
+for every $a,b$. Each nonconstant column of $U$ has a nonzero
+entry outside row zero. This proves the pair assertion.
+The recovered arm factors in a triple are functions only of
+the three corresponding pair moments. Hence they agree across
+each nonzero entry of $U$ too. Expand the star equality in
+each slot by $\psi_j=\sum_i U_{ij}\phi_i$. The arm factors are
+constant on the support of each expansion, so they pull out.
+Both sides are then precisely the star equality in the new
+basis.
+
+For the split $\spl abcd$ fix arbitrary functions in the outer
+slots. The right side of the contraction test has the form
+\[
+ \sum_i \frac{A(\phi_i)B(\phi_i)}{\pair ac^\phi(i)},\quad
+ A(u)=\E[f(X_a)g(X_b)u(X_c)],\quad
+ B(u)=\E[u(X_a)h(X_c)l(X_d)] .
+\]
+Expand $B(\phi_i)=\sum_j U_{ij}B(\psi_j)$, move the
+denominator to $\pair ac^\psi(j)$ on the support and sum over
+$i$ to get $A(\psi_j)$. The expression therefore stays the same.
+The identity on the outer slots holds on a basis if and only if
+it holds on arbitrary functions, by multilinearity. Interchange
+the two bases for the converse in both tests. The allowed-split
+rule uses only their verdicts.
 \end{proof}
 
-\begin{example}[The pair-only double-triangle test can fail]
-Use two triangles with the left hybrid as its bridge port and the
-right parental vertex as its bridge port, connected by a bridge.
-Take both inheritance weights $1/2$ and all parental reticulation
-attenuations $1/2$. The left backbone attenuation is $1/16$ and
-the right one is $(31/32)^2$. The left bridge-port star arm is $17/16$,
-and the right bridge-port star arm is $31/32$. A bridge attenuation
-of $512/527$ makes their product with the bridge exactly $1$.
-All original channels are strict F81; any positive stationary vector
-is allowed. The pair products therefore cannot select the correct
-split, while the four-leaf partition probabilities select it uniquely.
-\end{example}
+\begin{theorem}[Commuting channels]\label{thm:commuting}
+Under the commuting edge model, the population marginals on at
+most four taxa identify binary semi-directed level-one topology
+up to redirecting triangles. Each network may use its own
+stationary basis. In particular the result applies when the
+generators are edge-specific, irreducible and reversible for a
+common stationary law, and commute within the network.
+\end{theorem}
+\begin{proof}
+Equality of the marginals identifies the stationary law. Each
+network basis diagonalizes all observed pairs by Lemma~\ref{lem:paths}.
+Use the trinet and quartet tests in each network's own basis.
+All permitted subsets agree by Lemma~\ref{lem:rotation}.
+For a triple in distinct sectors at the corresponding median
+sites, Lemma~\ref{lem:sector} thus gives the same sectors.
+Theorem~\ref{thm:trinet} transfers cycle type and the retained
+hybrid sector by the passing and failing triples. To compare
+backbone orders, select nonconstant modes with identical pair
+tables by Lemma~\ref{lem:rotation} and apply Lemma~\ref{lem:middle}.
+The median matching in both directions gives the incidence
+isomorphism, since a partition occurs at a unique site and the
+ordered quadruples determine adjacency and marked edges.
+A common generator gives these hypotheses by using its
+exponential channels.
+\end{proof}
 
-\section{Evidence and limits}
-The method uses only three- and four-leaf population marginals.
-With exact marginal access and a fixed alphabet, checking all
-subsets uses $O(n^4)$ local calls. Frohn et al.'s query algorithm
-can also use the same local split and orientation oracles on the
-classes where they are guaranteed. The checker uses rational
-orthogonal modes and verifies exact probabilities from synthetic,
-nonuniform reversible transition matrices by direct pruning.
-It separately reconstructs the partition coefficients in the F81
-pair-exception fixture. Finite-data calibration and the universal
-strict GTR topology theorem at exceptional double-triangle
-parameters remain open in this draft. We use one generator per
-model and positive branch lengths. Branch-dependent
-noncommuting channels, other reticulation models and higher-level
-topologies require separate arguments.
+\paragraph{A repeated pair eigenspace.}
+Take the uniform law on four states and the three nonconstant
+characters of the Klein group. Write products and quotients of
+spectra componentwise and omit the constant mode. In a triangle
+let the parent edge have spectrum $s^2$, the two incoming edges
+have spectrum $r$ and the inheritance probabilities be equal, with
+\[
+ s=(1/2,2/3,3/5),\qquad r=(1/3,1/4,1/5),\qquad
+ m=r(1+s^2)/2,\qquad k=1/10 .
+\]
+Give each parent a leaf with spectrum $k/s$. Join the hybrid
+by an edge with spectrum $ks/m$ to a fork with two leaf edges,
+both scalar $1/2$. Each displayed edge spectrum $(x,y,z)$
+satisfies $0<xy<z<1$ and its cyclic permutations, so it has
+positive Kimura rates. Indeed the rate for the substitution
+fixing mode $z$ is $\log(z/(xy))/4$. The parents' leaves have
+pair spectrum $k^2$, the fork leaves $1/4$ and each cross pair
+$k^2/2$, all scalar. Any orthogonal rotation of the nonconstant
+modes diagonalizes these pairs. Mixing the first two characters
+by a nontrivial rotation with nonzero cosine fails to diagonalize
+the parent edge. The tests still identify the triangle and its
+cut.
 
-Earlier generic network results include Gross et al.~\cite{gross}
-under JC/K2P/K3P for fixed reticulation count and triangle-free
-networks. The coalescent log-det GTR setting of
-Allman, Ba\~nos and Rhodes~\cite{logdet} uses a different gene-tree
-process. The-Anh Vu-Le directed the research. OpenAI Codex assisted
-with the draft proofs, synthetic checks and Lean statements.
+\section{A collision beyond level one}
+A strict GTR counterexample can use the F81 family with any
+strictly positive stationary law $\pi$. Let
+$P=\mathbf 1\pi^{\mathsf T}$, $Q=P-I$ and
+\[
+ H_u=uI+(1-u)P=\exp((-\log u)Q),\qquad 0<u<1.
+\]
+Indeed $P^2=P$ and $Q$ has eigenvalue $-1$ on the nonconstant
+subspace. Its off-diagonal entries are positive. The same
+equal-input channel occurs in the mixture representation of
+Casanellas and Steel~\cite{equalinput}. Here only its action
+$H_u f=\bar f+u(f-\bar f)$, $\bar f=\E_\pi f$, is needed.
+Kriebel~\cite{kriebel} studies a tree and a theta trinet in the
+Kimura models. The collision below involves two networks with
+cycles and a common equal-input generator.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \coordinate (s) at (0,1.5);
+  \coordinate (p) at (-1,0.5);
+  \coordinate (q) at (1,0.5);
+  \coordinate (b) at (-1,-1);
+  \coordinate (c) at (1,-1);
+  \draw[stem] (0,2.2) node[above]{$a$}--(s) (p)--(s)--(q)
+    (b)--(-1,-1.7) node[below]{$b$} (c)--(1,-1.7) node[below]{$c$};
+  \draw[arc] (p)--(b);
+  \draw[arc] (p)--(c);
+  \draw[arc] (q)--(b);
+  \draw[arc] (q)--(c);
+  \foreach \n in {s,p,q} \node[vertex] at (\n) {};
+  \foreach \n in {b,c} \node[hybrid] at (\n) {};
+  \node[left] at (p) {$p$};
+  \node[right] at (q) {$q$};
+  \node[left] at (s) {$s$};
+  \begin{scope}[xshift=6cm]
+    \coordinate (u) at (0,1.5);
+    \coordinate (v) at (-1,-1);
+    \coordinate (w) at (1,-1);
+    \draw[stem] (0,2.2) node[above]{$a$}--(u) (v)--(w)
+      (v)--(-1,-1.7) node[below]{$b$} (w)--(1,-1.7) node[below]{$c$};
+    \draw[arc] (v)--(u);
+    \draw[arc] (w)--(u);
+    \node[hybrid] at (u) {};
+    \node[vertex] at (v) {};
+    \node[vertex] at (w) {};
+  \end{scope}
+\end{tikzpicture}
+\caption{The level-two theta and a triangle with matching
+distributions. The diagonal arcs on the left cross without
+a common vertex.}
+\label{fig:theta}
+\end{figure}
+
+\begin{theorem}[Strict common-generator overlap]\label{thm:overlap}
+The networks of Figure~\ref{fig:theta} admit equal leaf-pattern
+laws for any positive $\pi$ under the same F81 generator.
+All original edges have positive lengths, all inheritance weights
+are $1/2$, and both nontrivial blobs have three attachments.
+The equality persists under common grafts at every port.
+\end{theorem}
+\begin{proof}
+In the theta blob the parent vertices $p,q$ each meet $s$
+and both hybrids. The graph of the blob is $K_{2,3}$. Rooting
+on the $a$ attachment directs $s$ toward both parents.
+In the triangle root on the backbone, with the hybrid at $a$.
+Subdividing a positive edge for a root permits two positive
+lengths. These are binary networks of levels two and one.
+
+Give the theta edges from $s$ to the parents attenuation $u=1/7$
+and the four incoming hybrid arcs attenuation $t=7/10$.
+In the triangle set the backbone attenuation $b_0=1/4$ and both
+incoming attenuations $v=4/25$. External edges are arbitrary
+strict common attachments.
+
+Let $f,g,h$ be arbitrary downstream likelihood functions in port
+order $a,b,c$, and let
+\[
+ S(x,y,z)=\E_\pi[(H_x f)(H_y g)(H_z h)] .
+\]
+An argument of $1$ means the port is the star center.
+Independent choices in the theta give the same parent with
+probability $1/2$. Reversibility permits using that parent as
+center, otherwise the center is $s$. Hence the theta law evaluates
+the messages as $\tfrac12(S(u,t,t)+S(1,ut,ut))$.
+In the triangle the value is
+$\tfrac12(S(v,1,b_0)+S(v,b_0,1))$.
+In the centered expansion of $S$, the linear terms vanish upon
+averaging. Its remaining dependence on the attenuations is through
+$xy,xz,yz,xyz$. The two mixtures give the same means for these
+products.
+\[
+ \left(ut,ut,\frac{t^2(1+u^2)}2,\frac{ut^2(1+u)}2\right)
+ =
+ \left(\frac{v(1+b_0)}2,\frac{v(1+b_0)}2,b_0,vb_0\right)
+ =
+ \left(\frac1{10},\frac1{10},\frac14,\frac1{25}\right).
+\]
+This proves equality for arbitrary messages, including a fixed
+pattern below any common attached subtrees. The actual
+attenuations $u,t,b_0,v$ all correspond to positive finite
+lengths.
+\end{proof}
+
+\section{Scope of the formal statements}
+The finite proof uses a weighted basis with orthogonality and
+the expansion identity. It represents the generator by its
+stationary eigenbasis and rates, with nonnegative off-diagonal
+entries. Theorem~\ref{thm:level} in Lean takes the ordinary-state
+sector restrictions as its model hypotheses. It derives the
+shared basis, the trinet and cut tests, the median construction
+and the expanded incidence isomorphism. For
+Theorem~\ref{thm:commuting}, Lean permits arbitrary strict
+path spectra and proves transfer of the observed tests between
+different stationary bases. The passage from an
+edge-list network to those ordinary marginal laws, and the finite
+spectral theorem connecting reversible rate matrices with that
+representation, are mathematical arguments in the text.
+The collision identity is formalized for arbitrary messages,
+including pattern kernels. The graph drawings, instantiation of
+the unequal-rate and repeated-eigenspace examples and the query implementation are outside
+the formal proof.
 
 \begin{thebibliography}{9}
 \bibitem{brits} J. Brits, N. Holtgrefe, L. van Iersel and S. Martin.
 On tree-network distinguishability and full identifiability of
 phylogenetic networks.
 \href{https://arxiv.org/abs/2607.12919v3}{arXiv:2607.12919v3}, 2026.
-\bibitem{frohn} M. Frohn, N. Holtgrewe, L. van Iersel, M. Jones and S. Kelk.
+\bibitem{frohn} M. Frohn, N. Holtgrefe, L. van Iersel, M. Jones and S. Kelk.
 Reconstructing semi-directed level-1 networks using few quarnets.
 \emph{J. Comput. Syst. Sci.} 152 (2025), 103655.
 \href{https://doi.org/10.1016/j.jcss.2025.103655}{Published article}.
 \bibitem{equalinput} M. Casanellas and M. Steel.
 Phylogenetic mixtures and linear invariants for equal input models.
 \emph{J. Math. Biol.} 74 (2017), 1107--1138.
-\href{https://arxiv.org/abs/1602.04671}{arXiv:1602.04671}.
-\bibitem{gross} E. Gross et al. Distinguishing level-1 phylogenetic networks on
-the basis of data generated by Markov processes.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{Published article}.
+\bibitem{gross} E. Gross et al. Distinguishing level-1 phylogenetic networks
+on the basis of data generated by Markov processes.
 \emph{J. Math. Biol.} 83 (2021), 32.
-\href{https://doi.org/10.1007/s00285-021-01653-8}{DOI:10.1007/s00285-021-01653-8}.
+\href{https://doi.org/10.1007/s00285-021-01653-8}{Published article}.
 \bibitem{logdet} E. S. Allman, H. Ba\~nos and J. A. Rhodes.
 Identifiability of species network topologies from genomic sequences
 using the logDet distance.
 \emph{J. Math. Biol.} 84 (2022), 35.
-\href{https://doi.org/10.1007/s00285-022-01734-2}{DOI:10.1007/s00285-022-01734-2}.
+\href{https://doi.org/10.1007/s00285-022-01734-2}{Published article}.
+\bibitem{kriebel} A. Kriebel. Exact tree--theta-trinet collisions
+under the Kimura 2- and 3-parameter models.
+\href{https://doi.org/10.5281/zenodo.22136869}{Zenodo preprint}, 2026.
 \end{thebibliography}
 \end{document}

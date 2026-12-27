@@ -1,42 +1,217 @@
 version: v0.4
 project:
-  name: Exact trinet tests and generic level-one identifiability under GTR
-  description: Local spectral statements in a partial answer to brits2026.2
+  name: Pointwise identification of level-one networks under GTR
   authors:
   - The-Anh Vu-Le
-  license: Apache-2.0
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
+  description: The stationary GTR displayed-tree law with one generator per network identifies binary
+    semi-directed level-one topology pointwise, modulo triangle directions. The alphabet has at least
+    three states, branch lengths are positive, and inheritance weights are interior. Commuting edge-specific
+    reversible channels with all nonconstant spectra in (0,1) suffice. The local proof covers double triangles
+    with tied pair products. At unrestricted level a theta and a triangle have identical F81 pattern laws
+    under one generator, including common grafted subtrees.
 classification:
-  arxiv: [math.ST, q-bio.PE]
-  msc2020: ['62B10', '92D15']
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  - math.CO
+  msc2020:
+  - 92D15
+  - 60J27
+  - 05C05
 sources:
-- title: Exact trinet tests and generic level-one identifiability under GTR
-  authors: [The-Anh Vu-Le]
+- title: Pointwise identification of level-one networks under GTR
+  authors:
+  - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf
+  location: ../../../docs/paper.pdf
   relationship: other
-  note: Accompanying original research draft
+  note: The stationary GTR displayed-tree law with one generator per network identifies binary semi-directed
+    level-one topology pointwise, modulo triangle directions. The alphabet has at least three states,
+    branch lengths are positive, and inheritance weights are interior. Commuting edge-specific reversible
+    channels with all nonconstant spectra in (0,1) suffice. The local proof covers double triangles with
+    tied pair products. At unrestricted level a theta and a triangle have identical F81 pattern laws under
+    one generator, including common grafted subtrees.
 - title: On Tree-Network Distinguishability and Full Identifiability of Phylogenetic Networks
-  authors: [Jari Brits, Niels Holtgrefe, Leo van Iersel, Samuel Martin]
-  id: arxiv:2607.12919v3
-  type: preprint
-  location: https://arxiv.org/abs/2607.12919v3
+  authors:
+  - Jari Brits
+  - Niels Holtgrefe
+  - Leo van Iersel
+  - Samuel Martin
+  id: arXiv:2607.12919v3
+  type: paper
+  location: Section 2, Theorem 4.9, Section 6 on page 24
   relationship: background
-  note: Section 6, pp. 24–25, with Section 2.2 and Theorem 4.9
+  author_endorsement: not-contacted
+- title: Reconstructing semi-directed level-1 networks using few quarnets
+  authors:
+  - Martin Frohn
+  - Niels Holtgrefe
+  - Leo van Iersel
+  - Mark Jones
+  - Steven Kelk
+  id: doi:10.1016/j.jcss.2025.103655
+  type: paper
+  location: Figure 2 and Theorem 14
+  relationship: background
   author_endorsement: not-contacted
 automation:
   methods:
   - method: agent
-    framework: OpenAI Codex
-    tool_setup: Primary literature and repository audit, exact ordinary-state synthetic checks
+    tool_setup: Lean, Mathlib, declaration and dependency audits, Comparator and rational probability
+      checks.
 status:
-  scope: Four draft spectral statements. Network marginalization, global reconstruction and the F81 argument remain at manuscript level.
-  sorry_count: 4
+  question_status: Claimed
+  result_status: Claimed
+  scope: The stationary GTR displayed-tree law with one generator per network identifies binary semi-directed
+    level-one topology pointwise, modulo triangle directions. The alphabet has at least three states,
+    branch lengths are positive, and inheritance weights are interior. Commuting edge-specific reversible
+    channels with all nonconstant spectra in (0,1) suffice. The local proof covers double triangles with
+    tied pair products. At unrestricted level a theta and a triangle have identical F81 pattern laws under
+    one generator, including common grafted subtrees.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 review:
-  status: unchecked
-  notes: Lean and Comparator compilation deferred.
+  status: AI reviewed and Lean verified
+  notes: The library and Solution pass the declaration audit. Comparator checks the statements against
+    Challenge. Independent exact pruning exercises the cut identities, cycle recovery, unequal-rate ties
+    and the GTR overlap.
 fidelity:
-  divergences: The Lean draft encodes local commuting spectral coefficients and a single selected bridge mode. The manuscript proves the reduction to those coefficients and the generic theorem on the network class.
+  divergences: Lean takes the ordinary-state marginal restrictions on the tree of sectors and a finite
+    weighted eigenbasis representation of reversible generators or commuting channels. It proves the basis
+    transfer, rotation invariance, trinet and quartet tests, sector incidence isomorphism, and F81 equality
+    for arbitrary messages. The graph-to-restriction argument, finite spectral theorem, graph interpretation
+    of the overlap, query implementation and numerical fixtures are outside Lean.
+alignment:
+  namespace: GTRQuarnetsChallenge
+  statements:
+  - lean: GTRQuarnetsChallenge.kernel_comp
+    source: Lemma 1 (lem:paths)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.kernel_mix
+    source: Lemma 1 (lem:paths)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.shared_basis
+    source: Lemma 2 (lem:shared)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.recover_arm
+    source: Lemma 3 (lem:arms)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.star_iff
+    source: Lemma 3 (lem:arms)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.product_norm
+    source: Lemma 4 (lem:basis)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.nonconstant_structure_coefficient
+    source: Lemma 4 (lem:basis)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.triangle_product_gap
+    source: Lemma 5 (lem:gap)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.active_trinet_fails_star
+    source: Theorem 6 (thm:trinet)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.trinet_test
+    source: Theorem 6 (thm:trinet)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.triple_test
+    source: Theorem 6 (thm:trinet)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.four_cycle_middle_strict
+    source: Lemma 7 (lem:middle)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.cycle_middle
+    source: Lemma 7 (lem:middle)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.bridge_contraction
+    source: Lemma 8 (lem:cut)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.crossing_tie
+    source: Lemma 9 (lem:tied)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.double_triangle_exception_unique
+    source: Lemma 9 (lem:tied)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.double_triangle_separation
+    source: Theorem 10 (thm:double)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.hybrid_parent_unique
+    source: Theorem 10 (thm:double)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.parent_parent_unique
+    source: Theorem 10 (thm:double)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.pruned_split
+    source: Theorem 11 (thm:local)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.pruned_sectors
+    source: Lemma 12 (lem:sector)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.pruned_median
+    source: Lemma 13 (lem:median)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.gtr_identification
+    source: Theorem 14 (thm:level)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.rotation_tests
+    source: Lemma 16 (lem:rotation)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.shared_mode
+    source: Lemma 16 (lem:rotation)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.commuting_identification
+    source: Theorem 17 (thm:commuting)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.gtr_commuting
+    source: Theorem 17 (thm:commuting)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.tree_separation
+    source: Corollary 15 (cor:tree)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.f81_collision
+    source: Theorem 18 (thm:overlap)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.f81_patterns
+    source: Theorem 18 (thm:overlap)
+    module: GTRQuarnets.Solution
+    status: lean-verified
+  - lean: GTRQuarnetsChallenge.gtr_overlap
+    source: Theorem 18 (thm:overlap)
+    module: GTRQuarnets.Solution
+    status: lean-verified

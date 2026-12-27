@@ -1,4 +1,5 @@
-"""Exact population trinet and quarnet tests given a rational orthogonal basis."""
+"""Exact population tests in an orthogonal stationary basis with constant first mode."""
+from fractions import Fraction
 from itertools import combinations, product
 from math import prod
 
@@ -20,21 +21,122 @@ def pair_moments(table, pi, basis, a, b):
 
 
 def arms_squared(x, y, z):
-    """Recover positive arm squares from pair moments on uv, uz, vz."""
+    """Recover positive arm squares from the pairs uv, uz and vz."""
     return (x*y/z, x*z/y, y*z/x)
 
 
+def transform(table, basis):
+    """Apply the basis on each tensor index. Missing ordinary patterns have mass zero."""
+    degree = len(next(iter(table)))
+    modes = range(len(basis))
+    keys = tuple(product(modes, repeat=degree))
+    data = table
+    for axis in range(degree):
+        data = {key: sum(m * data.get(key[:axis] + (x,) + key[axis + 1:], 0)
+                         for x, m in enumerate(basis[key[axis]]) if m) for key in keys}
+    return data
+
+
+def triples(pi, basis):
+    return {(i,j,k): sum(p * basis[i][x] * basis[j][x] * basis[k][x]
+                         for x, p in enumerate(pi))
+            for i,j,k in product(range(len(basis)), repeat=3)}
+
+
+def mismatches(T, norms, coeff):
+    """Yield mode triples violating the star equality, with signs checked separately."""
+    squares = tuple(arms_squared(T[h,h,0]/n, T[h,0,h]/n, T[0,h,h]/n)
+                    for h, n in enumerate(norms))
+    for (i, j, k), C in coeff.items():
+        obs = T[i,j,k]
+        expected = C**2 * squares[i][0] * squares[j][1] * squares[k][2]
+        if obs**2 != expected or C * obs < 0:
+            yield i, j, k
+
+
+def failure_witness(T, norms, coeff):
+    return next(mismatches(T, norms, coeff), None)
+
+
 def star_scores(table, pi, basis, taxa, pairs):
-    """Report failed mode triples, testing squares and sign exactly."""
-    a, b, c = sorted(taxa)
-    arms = tuple(arms_squared(*vals)
-                 for vals in zip(pairs[a, b], pairs[a, c], pairs[b, c]))
-    for i, j, k in product(range(len(basis)), repeat=3):
-        C = sum(p * a * b * c for p, a, b, c in zip(pi, basis[i], basis[j], basis[k]))
-        actual = moment(table, basis, (a, b, c), (i, j, k))
-        expected_squared = C**2 * arms[i][0] * arms[j][1] * arms[k][2]
-        if actual**2 != expected_squared or C * actual < 0:
-            yield (i, j, k)
+    """Inspect ordinary probabilities using supplied pair moments for the same table."""
+    a,b,c = sorted(taxa)
+    C = triples(pi, basis)
+    T = {key: moment(table, basis, (a,b,c), key) for key in C}
+    norms = basis_norms(pi, basis)
+    for i,n in enumerate(norms):
+        if (T[i,i,0], T[i,0,i], T[0,i,i]) != (n*pairs[a,b][i], n*pairs[a,c][i], n*pairs[b,c][i]):
+            raise ValueError("pair moments are inconsistent with the table")
+    yield from mismatches(T, norms, C)
+
+
+def triple_flags(T, norms, coeff):
+    failures = set()
+    for taxa in combinations(range(4), 3):
+        tri = {tuple(key[i] for i in taxa): value for key, value in T.items()
+               if key[6 - sum(taxa)] == 0}
+        if failure_witness(tri, norms, coeff) is not None:
+            failures.add(taxa)
+    return failures
+
+
+def edge_witness(T, order, size):
+    """Return coordinates violating cut contraction in the order a,b,c,d."""
+    reordered = {tuple(key[i] for i in order): value for key, value in T.items()}
+    inverse = tuple(Fraction(1) / reordered[h,0,h,0] for h in range(size))
+    for (i, j, k, m), value in reordered.items():
+        projected = sum(reordered[i,j,h,0] * reordered[h,0,k,m] * inv
+                        for h, inv in enumerate(inverse))
+        if value != projected:
+            return i, j, k, m
+    return None
+
+
+def paired(failed, order):
+    a, b, c, d = order
+    def active(x, y, z):
+        return tuple(sorted((x, y, z))) in failed
+    return (active(a,b,c) == active(a,b,d) and active(c,d,a) == active(c,d,b))
+
+
+def pair_products(T, i):
+    return (T[i,i,0,0]*T[0,0,i,i], T[i,0,i,0]*T[0,i,0,i], T[i,0,0,i]*T[0,i,i,0])
+
+
+def canonical(a, b, c, d):
+    return tuple(sorted((tuple(sorted((a, b))), tuple(sorted((c, d))))))
+
+
+def decode(T, norms, coeff):
+    """Decode a strict level-one quartet from its ordinary orthogonal moments."""
+    failed = triple_flags(T, norms, coeff)
+    if len(failed) == 3:
+        passing, = set(combinations(range(4), 3)) - failed
+        hybrid, = set(range(4)) - set(passing)
+        products = pair_products(T, 1)
+        choice, = [order for order, p in zip(SPLITS, products) if p == min(products)]
+        partner = choice[choice.index(hybrid) ^ 1]
+        return "four cycle", (hybrid, partner)
+    kind = {0: "tree", 2: "single triangle", 4: "double triangle"}.get(len(failed))
+    if kind is None:
+        raise ValueError("unrecognized trinet signature")
+    candidates = [order for order in SPLITS if paired(failed, order)
+                  and edge_witness(T, order, len(norms)) is None]
+    if len(candidates) != 1:
+        raise ValueError("no unique split in the strict level-one model")
+    return kind, canonical(*candidates[0])
+
+
+def shape_and_split(table, pi, basis, equal_input=False):
+    """Use the F81 partition oracle as an optional independent comparison."""
+    out = decode(transform(table, basis), basis_norms(pi, basis), triples(pi, basis))
+    if equal_input and out[0] == "double triangle":
+        masses = partition_masses(table, pi)
+        patterns = ((0,0,1,1), (0,1,0,1), (0,1,1,0))
+        order, = [s for s, p in zip(SPLITS, patterns) if masses[p] > 0]
+        if canonical(*order) != out[1]:
+            raise ValueError("F81 partition cut disagrees with contraction")
+    return out
 
 
 def restricted_growth(n):
@@ -63,51 +165,3 @@ def partition_masses(table, pi):
                 residual -= mass * prod(pi[s] for s in assigned.values())
         masses[pattern] = residual / prod(pi[s] for s in set(pattern))
     return masses
-
-
-def canonical(a, b, c, d):
-    return tuple(sorted((tuple(sorted((a, b))), tuple(sorted((c, d))))))
-
-
-def shape_and_split(table, pi, basis, equal_input=False):
-    """Return a four-leaf shape and its split, or its hybrid and middle."""
-    pairs = {pair: pair_moments(table, pi, basis, *pair)
-             for pair in combinations(range(4), 2)}
-    failed = [t for t in combinations(range(4), 3)
-              if next(star_scores(table, pi, basis, t, pairs), None) is not None]
-
-    def q(a, b, h=1):
-        return pairs[tuple(sorted((a, b)))][h]
-
-    if not failed:
-        a, b, c, d = max(SPLITS, key=lambda pairing:
-                         q(pairing[0], pairing[1]) * q(pairing[2], pairing[3]))
-        return ("tree", canonical(a, b, c, d))
-    if len(failed) == 2:
-        first, second = failed
-        a, b = set(first) & set(second)
-        c, d = set(range(4)) - {a, b}
-        return ("single triangle", canonical(a, b, c, d))
-    if len(failed) == 3:
-        rest, = set(combinations(range(4), 3)) - set(failed)
-        z, = set(range(4)) - set(rest)
-        a, b, c = rest
-        arms = arms_squared(q(a, b), q(a, c), q(b, c))
-        center = min(zip(rest, arms), key=lambda row: q(row[0], z)**2 / row[1])[0]
-        return ("four cycle", (z, center))
-    if len(failed) != 4:
-        raise ValueError("the supplied distribution is outside the classified shapes")
-
-    candidates = []
-    for a, b, c, d in SPLITS:
-        if all(q(a, c, h)*q(b, d, h) == q(a, d, h)*q(b, c, h)
-               for h in range(1, len(basis))):
-            candidates.append(canonical(a, b, c, d))
-    if len(candidates) == 1:
-        return ("double triangle", candidates[0])
-    if not equal_input:
-        return ("double triangle", None)
-    masses = partition_masses(table, pi)
-    positive = [masses[pattern] > 0 for pattern in ((0, 0, 1, 1), (0, 1, 0, 1), (0, 1, 1, 0))]
-    index, = [i for i, survives in enumerate(positive) if survives]
-    return ("double triangle", canonical(*SPLITS[index]))

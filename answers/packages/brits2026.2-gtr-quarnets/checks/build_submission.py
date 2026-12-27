@@ -1,85 +1,107 @@
-#!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
-from pathlib import Path
+"""Build or verify deterministic Lean source and complete package archives."""
+import argparse
 import gzip
-import hashlib
+from hashlib import sha256
+from io import BytesIO
 import json
-import re
+from pathlib import Path
 import tarfile
 import zipfile
 
+
 ROOT = Path(__file__).resolve().parents[1]
-standalone = ROOT / 'GTRQuarnets-source.tar.gz'
-source_files = {
-    path.relative_to(ROOT / 'lean'): path
-    for path in (ROOT / 'lean').rglob('*')
-    if path.is_file() and not {'.lake', '__pycache__'} & set(path.relative_to(ROOT).parts)
-}
-for name in ('paper.tex', 'paper.pdf'):
-    relative = Path('docs') / name
-    source_files[relative] = ROOT / relative
-with standalone.open('wb') as raw, gzip.GzipFile(filename='', fileobj=raw, mode='wb',
-                                               mtime=0) as compressed:
-    with tarfile.open(fileobj=compressed, mode='w') as archive:
-        for relative, path in sorted(source_files.items()):
-            info = archive.gettarinfo(str(path), str(Path('GTRQuarnets') / relative))
-            info.mtime = 0
-            info.uid = info.gid = 0
-            info.uname = info.gname = ''
-            info.mode = 0o644
-            with path.open('rb') as file:
-                archive.addfile(info, file)
-with tarfile.open(standalone) as archive:
-    for entry in archive.getmembers():
-        relative = Path(entry.name).relative_to('GTRQuarnets')
-        assert archive.extractfile(entry).read() == source_files[relative].read_bytes()
+SOURCE = "GTRQuarnets-source.tar.gz"
+BUNDLE = "submission.zip"
+MANIFEST = "MANIFEST.json"
+DIGEST = BUNDLE + ".sha256"
+SKIP = {".git", ".lake", "__pycache__", "rendered", "tmp"}
+AUXILIARY = {".pyc", ".aux", ".log", ".out", ".fls", ".fdb_latexmk", ".synctex.gz"}
 
-GENERATED = {'submission.zip', 'submission.zip.sha256', 'MANIFEST.json'}
-SKIP_PARTS = {'.git', '.lake', '__pycache__', 'rendered', 'tmp'}
-SKIP_SUFFIXES = {'.pyc', '.aux', '.log', '.out', '.fls', '.fdb_latexmk', '.synctex.gz'}
 
-def payload_files():
-    return sorted(p for p in ROOT.rglob('*') if p.is_file()
-                  and p.name not in GENERATED
-                  and not any(x in SKIP_PARTS for x in p.relative_to(ROOT).parts)
-                  and p.suffix not in SKIP_SUFFIXES)
+def payload(root):
+    files = {}
+    for name in ("LICENSE", "README.md", "SUBMISSION.md"):
+        files[name] = (root / name).read_bytes()
+    for directory in ("lean", "checks", "src", "docs"):
+        for path in (root / directory).rglob("*"):
+            key = path.relative_to(root)
+            if path.is_file() and not SKIP.intersection(key.parts) and key.suffix not in AUXILIARY:
+                files[key.as_posix()] = path.read_bytes()
+    for key in ("docs/paper.pdf", "docs/paper.tex", "docs/FORMALIZATION.md", "docs/VERIFICATION.md",
+                "checks/comparator.py", "lean/palomar/GTRQuarnets/comparator.json"):
+        if not files.get(key):
+            raise SystemExit(f"Missing deliverable {key}")
+    return files
 
-files = payload_files()
-required = ['README.md', 'docs/RESEARCH.md', 'SUBMISSION.md', 'docs/paper.tex',
-            'docs/paper.pdf', 'checks/verify.py', 'lean/lakefile.toml', 'lean/lake-manifest.json',
-            'lean/lean-toolchain']
-for path in required:
-    if not (ROOT/path).is_file():
-        raise SystemExit(f'Missing required deliverable: {path}')
-palomar = ROOT / 'lean/palomar/GTRQuarnets'
-config = json.loads((palomar / 'comparator.json').read_text())
-interfaces = []
-for module in ('Challenge', 'Solution'):
-    source = (palomar / (module + '.lean')).read_text()
-    signatures = re.findall(r'(?ms)^theorem (\w+)(.*?) := by', source)
-    interfaces.append(signatures)
-assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
-assert ['GTRQuarnetsChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with four unfinished proofs',
-            'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
-                      'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
-                     for p in files]}
-manifest_path = ROOT/'MANIFEST.json'
-manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False)+'\n')
-files.append(manifest_path)
-with zipfile.ZipFile(ROOT/'submission.zip', 'w', zipfile.ZIP_DEFLATED,
-                     compresslevel=9) as archive:
-    for path in sorted(files):
-        info = zipfile.ZipInfo(path.relative_to(ROOT).as_posix(), (2026,12,4,0,0,0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        info.external_attr = 0o100644 << 16
-        archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED,
-                         compresslevel=9)
-digest = hashlib.sha256((ROOT/'submission.zip').read_bytes()).hexdigest()
-(ROOT/'submission.zip.sha256').write_text(digest+'  submission.zip\n')
-with zipfile.ZipFile(ROOT/'submission.zip') as archive:
-    assert archive.testzip() is None
-    for f in manifest['files']:
-        assert hashlib.sha256(archive.read(f['path'])).hexdigest() == f['sha256']
-print(f'PASS: {len(files)} archive entries, all payload hashes verified; SHA-256 {digest}')
+def source(files):
+    stream = BytesIO()
+    with gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w") as archive:
+            for name in sorted(files):
+                data = files[name]
+                item = tarfile.TarInfo("GTRQuarnets/" + name)
+                item.mode, item.size = 0o644, len(data)
+                archive.addfile(item, BytesIO(data))
+    return stream.getvalue()
+
+
+def build(root=ROOT):
+    files = payload(root)
+    files[SOURCE] = source(files)
+    metadata = {
+        "format": 1,
+        "verification": "See docs/VERIFICATION.md for local build, replay and exact arithmetic checks.",
+        "files": [
+            {"path": name, "bytes": len(data), "sha256": sha256(data).hexdigest()}
+            for name, data in sorted(files.items())
+        ],
+    }
+    files[MANIFEST] = (json.dumps(metadata, indent=2) + "\n").encode()
+    output = BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        for name, data in sorted(files.items()):
+            item = zipfile.ZipInfo(name)
+            item.external_attr = 0o100644 << 16
+            archive.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    data = output.getvalue()
+    digest = (sha256(data).hexdigest() + "  " + BUNDLE + "\n").encode()
+    return {SOURCE: files[SOURCE], MANIFEST: files[MANIFEST], BUNDLE: data, DIGEST: digest}
+
+
+def verify(root=ROOT, destination=ROOT):
+    files = payload(root)
+    with tarfile.open(destination / SOURCE) as archive:
+        if archive.getnames() != ["GTRQuarnets/" + name for name in sorted(files)]:
+            raise SystemExit("Source paths differ")
+        for name, data in files.items():
+            if archive.extractfile("GTRQuarnets/" + name).read() != data:
+                raise SystemExit(f"Source archive differs at {name}")
+    files[SOURCE] = (destination / SOURCE).read_bytes()
+    files[MANIFEST] = (destination / MANIFEST).read_bytes()
+    records = json.loads(files[MANIFEST])["files"]
+    if records != [{"path": name, "bytes": len(data), "sha256": sha256(data).hexdigest()}
+                   for name, data in sorted(files.items()) if name != MANIFEST]:
+        raise SystemExit("Manifest differs")
+    with zipfile.ZipFile(destination / BUNDLE) as archive:
+        if archive.namelist() != sorted(files):
+            raise SystemExit("Bundle paths differ")
+        for name, data in files.items():
+            if archive.read(name) != data:
+                raise SystemExit(f"Bundle differs at {name}")
+    digest = sha256((destination / BUNDLE).read_bytes()).hexdigest()
+    if (destination / DIGEST).read_text() != digest + "  " + BUNDLE + "\n":
+        raise SystemExit("Digest mismatch")
+    print("Verified source, manifest and package archive", digest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify existing archives")
+    parser.add_argument("--destination", type=Path, default=ROOT)
+    args = parser.parse_args()
+    if not args.check:
+        args.destination.mkdir(parents=True, exist_ok=True)
+        for name, data in build().items():
+            (args.destination / name).write_bytes(data)
+    verify(destination=args.destination)
