@@ -155,7 +155,7 @@ def check_metric_and_upper_bound():
     assert any(len(set(sums)) > 1 and sums.count(max(sums)) == 1
                for i, j, k, l in combinations(range(len(D)), 4)
                for sums in [(D[i][j] + D[k][l], D[i][k] + D[j][l], D[i][l] + D[j][k])])
-    assert 1 < 2 < 6 < 8  # The two chord intervals are nested.
+    assert 1 < 2 < 6 < 8  # The chord intervals are nested.
     edges = [(a, b, w) for (a, b), w in
              zip(circle(tuple(range(10))), REFERENCE_OUTER_WEIGHTS)]
     edges.extend([(1, 8, 16), (2, 6, 18)])
@@ -164,6 +164,9 @@ def check_metric_and_upper_bound():
 
 
 def check_lower_bound():
+    pairs = ((0, 8), (1, 6), (2, 5), (3, 4))
+    assert all(pair_conflict(D, *p, *q) for p, q in combinations(pairs, 2))
+    assert all(pair_conflict(D, 0, s, 6, t) for s, _ in pairs for _, t in pairs)
     count = Counter()
     for kind, edges in candidate_topologies(len(D)):
         assert not repelling_selection_exists(D, edges)
@@ -190,5 +193,6 @@ def control_cases():
 
 if __name__ == "__main__":
     check_metric_and_upper_bound()
-    print("Refuted fixed-order low-face topologies:", dict(check_lower_bound()))
-    print("Positive controls with known realizations:", control_cases())
+    check_lower_bound()
+    control_cases()
+    print("Metric coordinates, geodesic fans, topology exclusions and positive controls pass.")
