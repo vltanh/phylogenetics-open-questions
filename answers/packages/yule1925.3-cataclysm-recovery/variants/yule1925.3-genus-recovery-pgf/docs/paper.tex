@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathrm e}
+\begin{document}
+\title{An exact finite-time recovery law for Yule's cataclysm model}
+\author{Research draft (AI-assisted)}
+\date{November 2026}
+\maketitle
+\begin{abstract}
+Yule (1925, Section IV, pp.\ 59--60) asked for the genus-size
+distribution after a cataclysm and a subsequent period of evolution.
+We give its probability generating function for his finite-time age
+distribution, with arbitrary positive independent survival probability
+and arbitrary recovery time. Each pre-existing age cohort remains
+geometric conditional on survival, with an explicit updated parameter
+and reweighting. New genera supply a separate age integral. This
+determines the entire normalized expected genus-size distribution,
+not only its mean or asymptotic tail. The stochastic interpretation
+is in Yule's expected-frequency convention; the accompanying Lean
+draft formalizes the exact real-function identities.
+\end{abstract}
+
+\section{Model and historical context}
+In Yule's model \cite{yule}, within-genus species arise by a pure
+birth process at rate $s$ per species and new genera originate with
+one species at rate $g$ per genus, independently of genus size. Both
+rates are nonnegative. Let $T\geq0$ be the time from primordial
+monotypic genera to the catastrophe, $0<p\leq1$ the independent
+per-species survival probability, and $t\geq0$ the recovery time.
+All surviving genera restart at their surviving size; an empty
+genus is extinct. No further extinction occurs during recovery.
+
+As in Yule's Section III, frequencies here are expected counts
+divided by the expected total count, not the expectation of the
+random ratio of counts in one finite clade. This distinction matters
+when a finite clade can become wholly extinct. Yule's original
+age law assigns density $g\E^{-ga}$ to $0\leq a<T$ and an atom
+of size $\E^{-gT}$ at $T$. Denote the corresponding averaging
+functional by
+\[
+ A_{g,T}(f)=\E^{-gT}f(T)+\int_0^T g\E^{-ga}f(a)\,da.
+\]
+The pure-birth law in Section I is a positive geometric law.
+Use the excess-mean parameter $r=\E^{sa}-1\geq0$, whose PGF is
+\[
+ G_r(z)=\frac{z}{1+r(1-z)}.
+\]
+Write $r_a=\E^{sa}-1$, $u=r_t$, and define
+\[
+ W(r,p)=\frac{p(1+r)}{1+rp},\qquad
+ S=A_{g,T}(a\mapsto W(r_a,p)),\quad
+ N(z)=\int_0^t g\E^{-ga}G_{r_a}(z)\,da.
+\]
+The 2002 and 2007 work of Reed and Hughes \cite{reed2002,reed2007}
+develops related birth/death and cataclysmic taxon-size models,
+including generating functions for pioneering and derived genera.
+The latter paper treats genus formation through radical speciation;
+we do not equate that model or fossil-size observables with the
+per-genus rates and live-genus expected-frequency distribution in
+Yule's Section IV. The literature search found related results but
+did not establish priority for the precise formula below.
+
+\section{Geometric cohort identities}
+The following algebraic identities hold on the real domain indicated;
+the PGF interpretation additionally restricts $z,y,p$ to $[0,1]$.
+\begin{lemma}[Composition]\label{lem:comp}
+For $r,u\geq0$ and $z\leq1$,
+$G_r(G_u(z))=G_{r+u+ru}(z)$.
+\end{lemma}
+\begin{proof}
+All denominators are positive since $G_u(z)\leq1$ (multiply its
+defining inequality by its positive denominator). Substituting the
+fraction and multiplying the two denominators gives
+$1+(r+u+ru)(1-z)$, proving the identity.
+\end{proof}
+\begin{lemma}[Thinning and survival]\label{lem:thin}
+For $r,p\geq0$ and $y\leq1$,
+\[
+ G_r(1-p+py)-G_r(1-p)=W(r,p)G_{rp}(y).
+\]
+In particular $1-G_r(1-p)=W(r,p)$.
+\end{lemma}
+\begin{proof}
+The two denominators on the left are $1+rp(1-y)$ and $1+rp$.
+Putting the fractions over their common denominator gives numerator
+$p(1+r)y$. Setting $y=1$ proves the second statement.
+\end{proof}
+\begin{lemma}[Thinning followed by recovery]\label{lem:cohort}
+For $r,u,p\geq0$ and $z\leq1$,
+\[
+ G_r(1-p+pG_u(z))-G_r(1-p)
+ =W(r,p)G_{rp+u+rpu}(z).
+\]
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:thin} at $y=G_u(z)\leq1$, then
+Lemma~\ref{lem:comp}.
+\end{proof}
+Thus a surviving cohort has updated geometric excess
+$rp+u+rpu$ and weight $W(r,p)$. This identity also applies to
+any mixture of cohorts, and can be iterated for multiple
+catastrophes, with new genera added between pulses.
+
+\section{The complete recovery distribution}
+Define the post-catastrophe PGF by the original generative
+operations:
+\[
+ P(z)=\E^{-gt}
+ \frac{A_{g,T}(a\mapsto G_{r_a}(1-p+pG_u(z))-G_{r_a}(1-p))}
+ {A_{g,T}(a\mapsto 1-G_{r_a}(1-p))}
+ +N(z).
+ \tag{1}
+\]
+To see the normalization, let the expected number of genera
+just before the catastrophe be $M$. Its survivors have expected
+count $MS$ by thinning. Each survivor starts a pure-birth genus
+process of rate $g$, so the total expected count after time $t$
+is $MS\E^{gt}$. Existing genera contribute the numerator in
+(1) times $M$, because independent species lineages compound
+their PGFs; subtraction removes the zero-survivor event.
+New genera born $a$ time units before observation have expected
+density $MSg\E^{g(t-a)}$, since each birth starts a monotypic
+genus with PGF $G_{r_a}$. Division by the expected total gives
+exactly $N(z)$. This argument invokes the standard geometric
+pure-birth law and the expected count equation
+$m'(t)=gm(t)$; it does not assume a deterministic realized number
+of genera. If $p=0$, the entire clade is extinct and there is
+no normalized genus-size distribution.
+
+\begin{theorem}[Exact recovery law]\label{thm:main}
+For $s,g,T,t\geq0$, $0<p\leq1$, and $0\leq z\leq1$, $S>0$ and
+\[
+ \boxed{P(z)=\E^{-gt}\frac{
+ A_{g,T}(a\mapsto W(r_a,p)G_{r_ap+u+r_apu}(z))
+ }{S}+N(z).}
+ \tag{2}
+\]
+\end{theorem}
+\begin{proof}
+The primordial atom has strictly positive weight and
+$W(r_T,p)>0$. The remaining integrand defining $S$ is
+nonnegative, so $S>0$. Apply Lemma~\ref{lem:cohort} pointwise
+to the numerator of (1), and the survival identity of
+Lemma~\ref{lem:thin} pointwise to its denominator. Equality
+under the age average follows by integral congruence. This gives
+(2).
+\end{proof}
+
+The expression determines every size probability: expand each
+$G_v(z)$ as the positive geometric series with coefficient
+$(1+v)^{-1}(v/(1+v))^{k-1}$ for $k\geq1$. Thus (2) can be
+evaluated for each size by one-dimensional age integrals, with
+no sum over unobserved pre-catastrophe sizes. The weights
+$W$ lie in $(0,1]$ and $N(1)=1-\E^{-gt}$, so (2) has total
+mass one. When $t=0$ it is the conditional post-thinning law;
+when $p=1$, $W=1$, and it recovers the ordinary Yule law at
+time $T+t$ (split the age law at $t$ and use geometric
+composition). When $g=0$ only the primordial atom remains.
+For $T=0$ the old cohort is monotypic, $W(0,p)=p$, and
+recovery conditional on survival is independent of $p$.
+These observations show how the exact formula fits the limiting
+cases of the original question. The separate question
+\texttt{yule1925.2}, concerning closeness of a fit to the original
+two-parameter family, is not claimed here.
+
+\section{Formal statement alignment and limitations}
+In \texttt{YuleRecovery.Solution}, \texttt{geom}, \texttt{weight},
+\texttt{excess}, \texttt{ageAvg}, \texttt{survivors},
+\texttt{newGenus}, and \texttt{post} implement exactly the displayed
+definitions, including equation (1).
+Lemma~\ref{lem:comp} is \texttt{geom\_comp};
+Lemma~\ref{lem:thin} is \texttt{thin\_geom} and
+\texttt{survival\_geom}; Lemma~\ref{lem:cohort} is
+\texttt{thin\_grow}; Theorem~\ref{thm:main} is
+\texttt{survivors\_pos} and \texttt{recovery\_formula}.
+The last identity is formally stated on the slightly larger
+algebraic domain $p\geq0,z\leq1$ without requiring $g\geq0$
+(the total real division at zero is not interpreted as a
+probability). The proof of positivity uses the probabilistic
+domain. The Lean file follows the displayed proofs; the standard
+stochastic pure-birth interpretation, geometric-series explanation
+and limiting-case discussion are mathematical exposition rather than
+formalized probability-space results. The pinned Lean build and all six
+Solution axiom checks passed. They use only \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. The independent
+Challenge contains the intended theorem placeholders. The integration
+replay passed 300 exact rational checks. Comparator and NanoDa replay
+remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{yule}
+G. U. Yule, A mathematical theory of evolution, based on the
+conclusions of Dr. J. C. Willis, F.R.S.,
+\emph{Phil. Trans. R. Soc. Lond. B} 213 (1925), 21--87.
+\href{https://doi.org/10.1098/rstb.1925.0002}{doi:10.1098/rstb.1925.0002}.
+\bibitem{reed2002}
+W. J. Reed and B. D. Hughes, On the size distribution of live
+genera, \emph{J. Theor. Biol.} 217 (2002), 125--135.
+\href{https://doi.org/10.1006/jtbi.2002.3009}{doi:10.1006/jtbi.2002.3009}.
+\bibitem{reed2007}
+W. J. Reed and B. D. Hughes, Theoretical size distribution of
+fossil taxa: analysis of a null model,
+\emph{Theor. Biol. Med. Model.} 4 (2007), 12.
+\href{https://doi.org/10.1186/1742-4682-4-12}{doi:10.1186/1742-4682-4-12}.
+\end{thebibliography}
+\end{document}

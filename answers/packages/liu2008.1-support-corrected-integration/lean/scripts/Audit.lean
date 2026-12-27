@@ -1,0 +1,36 @@
+import BestSupport.Main
+
+#print axioms BestSupport.reciprocal_moment_support
+#print axioms BestSupport.harmonic_target_support
+#print axioms BestSupport.support_correction
+#print axioms BestSupport.harmonic_exact_iff
+#print axioms BestSupport.odds_distortion
+#print axioms BestSupport.odds_preserved_iff
+#print axioms BestSupport.all_odds_preserved_iff
+#print axioms BestSupport.unequal_support_reverses_order
+#print axioms BestSupport.harmonic_mean_constant
+#print axioms BestSupport.reciprocal_sum_constant
+#print axioms BestSupport.pair_density_pos
+#print axioms BestSupport.coalescent_density_pos
+#print axioms BestSupport.coalescent_density_zero
+#print axioms BestSupport.two_atom_evidence
+#print axioms BestSupport.two_atom_posterior
+#print axioms BestSupport.arbitrary_stopping_obstruction
+#print axioms BestSupport.arbitrary_error_factor
+#print axioms BestSupport.identical_inner_traces
+#print axioms BestSupport.power_kernel_pos
+#print axioms BestSupport.cut_evidence_pos
+#print axioms BestSupport.cut_reciprocal_moment
+#print axioms BestSupport.continuous_bias_factor
+#print axioms BestSupport.continuous_arbitrary_factor
+#print axioms BestSupport.polynomial_mass_formula
+#print axioms BestSupport.polynomial_mass_one
+#print axioms BestSupport.harmonic_mass_pos
+#print axioms BestSupport.minimum_cdf_formula
+#print axioms BestSupport.minimum_cdf_one
+#print axioms BestSupport.minimum_cdf_nonneg
+#print axioms BestSupport.polynomial_mass_bound
+#print axioms BestSupport.minimum_cdf_bound
+#print axioms BestSupport.minimum_cdf_tends_zero
+#print axioms BestSupport.distorted_minimum_polynomial
+#print axioms BestSupport.distorted_minimum_normalizer

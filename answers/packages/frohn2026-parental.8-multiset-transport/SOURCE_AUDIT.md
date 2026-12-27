@@ -1,0 +1,9 @@
+# Sources and scope
+
+Frohn’s conclusion asks for orchard, tree-based or regular networks, labels on internal vertices, and distances beyond Hamming. Formulation 1 uses lineage sets. The internal label convention in §6 is membership of a state in the lineage set. The multiset model allows any finite rooted acyclic digraph and requires specified counts of states on occurrences of each original vertex. It places no restriction on which root paths witness the internal requirements. [Frohn, Formulation 1 and §6, p. 18](https://arxiv.org/abs/2606.26919)
+
+Van Iersel, Jones and Scornavacca define a parental tree by display in the unfolding. Their Appendix A.1, Lemma 4, gives the duplicate-state elimination property for Hamming cost on binary networks. A common unweighted metric preserves optimal costs under suppression of unlabelled unary paths. General arc costs apply directly to the unsuppressed prefix tree. [Van Iersel, Jones and Scornavacca, pp. 522 and 529–530](https://doi.org/10.1093/sysbio/syx094)
+
+The executable enumerates leaf and pin witnesses in small unfoldings and uses Sankoff’s recurrence on each selected prefix tree as an exact cost check. The transport solver uses a numerical MILP to obtain witnesses. The bounded-width algorithm in the manuscript conditions on the multiplicity vectors in a supplied moral-graph decomposition. Arbitrary binary-encoded requirements make its dependence on the total number of copies pseudopolynomial. [Sankoff](https://doi.org/10.1137/0128004), [Executable checks](checks/verify.py)
+
+The verified path and row lemmas cover the occurrence bound and the distinct assignment on a fixed arc. The full construction, Hamming reduction and metric gap examples are manuscript results. [Lean declarations](lean/MultisetPPS/Main.lean), [Comparator configuration](lean/palomar/MultisetPPS/comparator.json)

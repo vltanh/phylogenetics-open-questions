@@ -1,0 +1,5 @@
+# Sources
+
+Kingman poses the robustness question in Section 1, p. 236, and establishes the independence of jump choices and holding times in Theorem 1. His population follow-up gives convergence under reproduction moment conditions. Möhle supplies the fixed-sample triple-merger criterion and finite-dimensional total variation bounds. Möhle and Sagitov classify exchangeable coalescent limits, including simultaneous mergers. [The coalescent](https://doi.org/10.1016/0304-4149(82)90011-4), [Population follow-up](https://doi.org/10.2307/3213548), [Möhle](https://doi.org/10.1239/aap/1013540343), [Möhle and Sagitov](https://doi.org/10.1214/aop/1015345761)
+
+Melfi and Viswanath determine the onset of simultaneous mergers in growing Wright–Fisher samples and study no-merger and single-binary genealogies. The critical Poisson rate in Equation (4) pertains to nonbinary events. The finite total variation calculation uses the discrete record of separately rounded stage holding times. [Merger thresholds](https://doi.org/10.1016/j.tpb.2018.04.001), [Poisson approximation](https://doi.org/10.1016/j.tpb.2018.09.005)

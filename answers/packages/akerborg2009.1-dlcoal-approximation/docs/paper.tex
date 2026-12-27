@@ -1,0 +1,126 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{When duplication--loss approximates duplication--loss--coalescence}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We couple the duplication--loss part of GSR with DLCoal at a common dated locus tree. A lineage-count recursion computes a conditional bound on the topology error that accounts for all daughter-edge constraints. A calendar-time bound controls the additional error in finite sequence data under a shared relaxed clock. Averaging over a finite duplication--loss process gives an error linear in a small coalescent time scale plus an exponentially small term, and a family with both duplication and loss gives a matching linear lower bound for the joint locus-labelled topology law.
+\end{abstract}
+
+\section{The two models and the observable comparison}
+
+\AA kerborg, Sennblad, Arvestad and Lagergren~\cite[Introduction, p.~5714]{gsr} ask how well GSR approximates a model that also includes incomplete allele sorting. Their duplication--loss process~\cite[p.~5715]{gsr} runs a linear birth--death model along a dated species tree and prunes extinct lineages. GSR treats the resulting dated tree as the sequence genealogy, with independent gamma-distributed rates on branches. Rasmussen and Kellis~\cite[Methods, pp.~762--763]{dlcoal} use a birth--death locus model and add a multilocus coalescent. In that model retained daughter edges from duplications must each have one exiting ancestral lineage. They report that duplications can increase incomplete lineage sorting. Therefore a bound must depend on realized locus intervals, including intervals adjacent to duplications. Subsequent work proves that quartet methods can consistently infer species topology in DLCoal~\cite[Theorem~1]{ast}. A uniform bound for replacing the genealogy by the locus tree is a different question.
+
+We fix the dated species tree, duration of a finite origin stem, duplication and loss rates, and sampling of one sequence per retained locus leaf. We use the same birth--death law and pruning in both models. The observed topology comparison keeps the common locus leaf labels, which may include multiple leaves per species. For sequence data we put the same stationary finite-state continuous-time substitution model and iid branch-rate law on the two respective genealogies. The GSR edge rates are a special case. We work with generation of the data, not estimation of the input species tree or conditioning on a particular alignment. Lateral transfer is outside both compared models.
+
+\section{A conditional topology bound}
+
+Fix a dated, reconstructed binary locus tree $L$ with daughter-edge designations. Population segments within an edge may have different pair coalescence rates. Their integral over the edge is its time $\tau_e$ in coalescent units. Run the unconstrained multispecies coalescent on $L$. Let $D$ be the event that every designated daughter edge has exactly one lineage exiting backwards. Rasmussen and Kellis's multilocus coalescent is the conditional law given $D$. The reconstruction is assumed compatible with the retained daughter designations, and each retained internal edge has positive duration and positive coalescent time. The ancestor of the locus root has enough coalescent time for ultimate coalescence.
+
+An internal edge here is the edge from a nonroot internal vertex to its parent. Denote the set of these finite edges by $\mathcal I(L)$. Put $A=\{\text{every finite internal edge has one lineage exiting}\}$, and let $G$ be the gene topology drawn under the bounded process. Terminal edges already satisfy the one-lineage condition.
+
+\begin{theorem}[Conditional topology certificate]\label{thm:top}
+Conditional on $L$, the total variation distance from the GSR point mass at the locus topology equals $\Prb(G\ne\operatorname{top}(L)\mid L)$ and satisfies
+\[
+ \TV\!\left(\mathcal L(G\mid L),\delta_{\operatorname{top}(L)}\right)
+ \le 1-\frac{\prod_{e\in\mathcal I(L)}(1-e^{-\tau_e})}
+                  {\Prb(D\mid L)}
+ \le 1-\prod_{e\in\mathcal I(L)}(1-e^{-\tau_e})
+ \le \sum_{e\in\mathcal I(L)} e^{-\tau_e}.
+\]
+The denominator is computable by a lineage-count recursion. If the numbers $e^{-\tau_e}$ are rational, that computation can use exact rational arithmetic with a number of arithmetic operations polynomial in the leaf count.
+\end{theorem}
+\begin{proof}
+In the unconstrained process, expose edges from the tips up. On success in all previous edges, each internal edge receives exactly two lineages, one from either child. Their waiting time is exponential of rate one in coalescent units. Hence the probability of $A$ is the displayed product. The event $A$ implies $D$, and on $A$ the gene mergers have the locus topology. Thus the conditional mismatch probability is at most $1-\Prb(A)/\Prb(D)$. The last bound is the product union bound.
+
+For the denominator, keep an unnormalized mass vector for each edge's exiting lineage count. It includes the probability of satisfying the daughter constraints on that edge and below. At a binary vertex, convolve the exiting count vectors of the two children. Conditional independence before entering the same population justifies the convolution. For a terminal edge, the input count is one. On the edge, multiply by the pure-death transition matrix with rates $k\mapsto k-1$ equal to $\binom{k}{2}$. If the edge is designated, set all masses at outgoing counts greater than one to zero. At the root take the sum of the convolution; there is no further count constraint. This gives $\Prb(D\mid L)$, including correlations between nested constraints. Since $A$ has positive probability, the denominator is positive. For each edge and starting count, the entries are rational linear combinations of $\exp(-\binom{k}{2}\tau_e)$, with $k\ge1$. This follows by solving the triangular differential equations, since the decay rates at counts $1,2,\ldots$ are distinct. Their rational coefficients are computable by successive integrations. The exponentials are integer powers of $e^{-\tau_e}$. Each edge vector has at most as many entries as there are leaves, and all the stated recurrences use polynomially many arithmetic operations.
+\end{proof}
+
+\section{Adding sequence evolution}
+
+Assume every calendar-time pair coalescence rate, including the ancestral population at the locus root, is at least $1/\nu>0$. Let $K$ be the alignment length, $q=\max_i(-Q_{ii})$ for the substitution generator $Q$, and $\bar r$ the mean branch-rate multiplier. Write $P_G$ and $P_L$ for the laws of the alignment and labelled gene topology conditional on $L$, under the two models. Include in the conditional experiment the same root distribution in both models.
+
+\begin{theorem}[Alignment and topology]\label{thm:alignment}
+If $L$ has $m\ge2$ leaves, then
+\[
+ \TV(P_G,P_L)
+ \le 1-\Prb(A\mid D,L)+Kq\bar r(3m-4)\nu.
+\]
+The same upper bound applies to the alignment marginal. In contrast, if one also observes the exact dated gene tree, the two conditional laws have total variation one.
+\end{theorem}
+\begin{proof}
+Sample $L$ once. On the event $A$, the tree topologies agree, so use the same random branch rates on corresponding edges. Conditional on $A$ the coalescence time at each nonroot internal vertex is the first pair merger on its ancestral edge, truncated by the end of the edge. This is the law under the original unbounded process conditioned on $A$, since $A\subseteq D$. The edge distributions factor on $A$ because entering counts are then two. At the root it is the first merger in the ancestral population without that truncation. If $H(t)$ is the cumulative pair hazard at calendar delay $t$, then the conditional tail given merger before $b$ is $(e^{-H(t)}-e^{-H(b)})/(1-e^{-H(b)})$ for $t\le b$ and zero beyond. This is at most $e^{-t/\nu}$. Thus the expected calendar delay per internal vertex is at most $\nu$, including the root. There is no delay at the sampled tips.
+
+The absolute difference between two corresponding edge durations is at most the sum of delays at its endpoints. Internal vertices other than the root have degree three, and the root has two children, giving the coefficient $3m-4$. With a shared branch rate $r$, a substitution process with generator $rQ$ changes the conditional transition law by at most $rq$ times the difference in time. One may use a Poisson clock of rate $rq$ to couple the two runs with this error bound. Couple each site's root state, then its edge transitions in order from the root until the first mismatch. A union bound over edges and sites, and independence of branch rates from the genealogy, give the sequence term. Charge at most probability one on $A^c$.
+
+In GSR the root date of the gene tree conditional on $L$ is the fixed locus root date. Under the coalescent model its date has no atom there because the underlying coalescent waiting times have continuous distributions and conditioning on $D$ preserves null events. This measurable distinction gives total variation one for the conditional dated laws.
+\end{proof}
+
+\section{Random locus trees and the small-population regime}
+
+The realized locus tree can contain arbitrarily short intervals even if each species edge has positive duration. Fix all the species and birth--death parameters while decreasing $\nu$. The upper bound on population size is expressed through the lower hazard bound $1/\nu$ in Theorem~\ref{thm:alignment}; rates may otherwise differ across the locus segments.
+
+\begin{theorem}[Integrated rate and a matching topology lower bound]\label{thm:integrated}
+On a fixed finite dated species tree with positive species edge durations and finite origin stem, suppose duplication and loss are standard linear birth--death processes with finite rates. Let $g>0$ be the minimum positive spacing between distinct fixed speciation dates, when there is more than one such date. For a fixed $K$ and finite $\bar r$, the joint comparison of $(L,\text{gene topology},\text{alignment})$, and hence its observed marginals, is
+\[
+ O(\nu)+O(e^{-g/\nu})\qquad(\nu\downarrow0).
+\]
+The exponential term can be omitted when there are no internal locus edges between fixed dates. Conditioning on survival, or on a fixed retained-copy event of positive probability under the birth--death law, changes the bound by at most a fixed factor.
+
+For a two-species tree with a positive ancestral stem and positive duplication and loss rates, there is a fixed retained-copy event for which the joint locus-labelled topology distance is at least $c\nu$ for all sufficiently small $\nu$, with some $c>0$. Here the pair merger rate is exactly $1/\nu$. There are also realized locus trees in that event for which the conditional distance stays bounded away from zero as $\nu$ decreases.
+\end{theorem}
+\begin{proof}
+First average the conditional bounds. Write $\ell_e$ for an internal locus edge's calendar duration. The hazard lower bound gives $e^{-\tau_e}\le e^{-\ell_e/\nu}$. The sequence term averages to $O(\nu)$, since the expected number of locus leaves is finite. The common latent locus law gives a coupling with these conditional errors. Equivalently, the joint distance with $L$ observed is the expectation of the conditional distances. For an extinct family both models can use the same empty outcome.
+
+Every endpoint of a retained internal edge is either a duplication or a speciation. Pruning losses and suppressing unary vertices do not introduce new endpoints. An edge with both endpoints at fixed dates has duration at least $g$. The expected number of such edges is finite. This gives the exponential term.
+
+Let forward calendar time range over a fixed interval of length $T$. Write $Z(t)$ for the number of extant loci across all species branches at that time. Its first and second moments are uniformly bounded on the interval. Indeed, omitting losses increases the process, and at each fixed speciation time the total count can at most double. Between these times the pure-birth process with per-locus rate $\lambda$ has moment derivatives $M_1'=\lambda M_1$ and $M_2'=2\lambda M_2+\lambda M_1$. Finite time and finitely many doublings give the bounds.
+
+A duplication at time $s$ can be incident to at most three retained edges. For edges with a duplication and a speciation as endpoints, bound the sum by three times the sum over all duplication dates $s$ and fixed speciation dates $t$ of $e^{-|t-s|/\nu}$. The duplication intensity is $\lambda Z(s)$ and $\int_{\mathbb R} e^{-|t-s|/\nu}ds=2\nu$. Finite first moments give the claimed order for this part. For two duplication endpoints, bound by the sum over all ordered birth times $s<t$ of $e^{-(t-s)/\nu}$. Given a birth at $s$, the expected total count at a later time is at most $C(Z(s^-)+1)$ by the same pure-birth and doubling bound, for a constant $C$ independent of times. The expected discounted sum of later births is at most $\lambda C(Z(s^-)+1)\nu$. Integrating over the first births uses $\lambda\int_0^T\E[Z(s)(Z(s)+1)]ds<\infty$ and gives $O(\nu)$. The bounds also hold after conditioning on an event of fixed positive locus-law probability, by dividing the unconditioned nonnegative bound by that probability.
+
+For the lower bound, choose the retained configuration with one ancestral duplication before the two species split. The mother copy survives in both species, the daughter copy survives only in the first species, and there are no other duplications. Require the daughter's loss in the second species in a fixed positive-length interval within that terminal edge, and no other losses. Before the duplication the single locus is in the ancestral species. Write $s$ for the positive interval between the duplication and the speciation. The reconstructed three-copy locus topology joins the two mother leaves first. Its daughter edge has one sampled lineage, so the bound imposes no restriction. The mother pair fails to merge in the interval $s$ with probability $e^{-s/\nu}$. Then all three lineages enter the same older population, with all three first pair mergers equiprobable. The exact conditional topology distance is therefore $(2/3)e^{-s/\nu}$.
+
+In the finite birth--death process the indicated event has a density in $s$ bounded below by a positive constant on some interval $0<s<s_0$. To see this, multiply the fixed positive duplication and loss intensities by the probabilities of no other events on the finitely many pieces of copy histories, and integrate the loss over its fixed interval. All the piece durations stay bounded as $s\downarrow0$, and the survival factors are exponentials of their finite total rate exposures. Integrating only $0<s<\nu$ gives the stated lower bound. At each such $L$ the conditional error is at least $2/(3e)$, which also shows the lack of a uniform bound over realized locus trees.
+\end{proof}
+
+
+\begin{proposition}[Posterior error averaged over datasets]
+\label{prop:posterior}
+Let $X$ denote the latent pair consisting of the dated locus tree and the labelled gene topology, and $Y$ the resulting finite alignment. Under any of the compared laws with $\TV(P_{XY},Q_{XY})\le\varepsilon$,
+\[
+ \E_{Y\sim P_Y}\TV(P_{X\mid Y},Q_{X\mid Y})\le 2\varepsilon.
+\]
+Here $Q_{X\mid Y}$ can be defined arbitrarily at alignments with zero $Q$ mass.
+\end{proposition}
+\begin{proof}
+Insert the joint law with alignment marginal $P_Y$ and conditional law $Q_{X\mid Y}$. Its distance to $P_{XY}$ is the left side, since finite alignments form a countable set and total variation decomposes along the alignment values. Its distance to $Q_{XY}$ is $\TV(P_Y,Q_Y)$. The triangle inequality and contraction under projection give the bound. This comparison does not give a uniform posterior bound at every particular alignment.
+\end{proof}
+
+The comparison identifies the topology and finite-observation regime in which a shared birth--death prior is enough for a controlled approximation. It leaves effects of estimating the birth--death law, inference conditional on an arbitrary particular alignment, polymorphic copy-number models and horizontal transfer outside its scope.
+
+\begin{thebibliography}{9}
+\bibitem{gsr}
+\"O. \AA kerborg, B. Sennblad, L. Arvestad and J. Lagergren.
+Simultaneous Bayesian gene tree reconstruction and reconciliation analysis.
+\emph{PNAS} 106(14), 5714--5719, 2009.
+\url{https://doi.org/10.1073/pnas.0806251106}.
+\bibitem{dlcoal}
+M. D. Rasmussen and M. Kellis.
+Unified modeling of gene duplication, loss, and coalescence using a locus tree.
+\emph{Genome Research} 22(4), 755--765, 2012.
+\url{https://doi.org/10.1101/gr.123901.111}.
+\bibitem{ast}
+M. Markin and O. Eulenstein.
+Quartet-based inference is statistically consistent under the unified duplication-loss-coalescence model.
+\emph{Bioinformatics} 37(22), 4064--4074, 2021.
+\url{https://doi.org/10.1093/bioinformatics/btab414}.
+\end{thebibliography}
+\end{document}

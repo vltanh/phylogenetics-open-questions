@@ -1,0 +1,467 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Exp}{\mathbb E}
+\title{Structural agreement, sequence diversity, and consensus RNA accuracy}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+H\"ochsmann, Voss and Giegerich ask when structure-first RNA
+consensus prediction improves with structural conservation
+and sequence diversity. We analyze the summed \(P\)-node
+frequency objective on a fixed admissible profile. Independent
+phylogenetic blocks give an exact-recovery bound controlled
+by a structural score gap, fold and alignment error, and
+effective block sample size. A centered score gives simultaneous
+certificates for structurally prevalent pairs. Perfect native
+conservation alone permits the uncentered objective to become
+less accurate with more rows. In a finite-state evolutionary
+model, two root types give identical distributions of sequence
+identity and predicted structural agreement while producing
+opposite accuracy trends as branch length increases. The same
+model gives an exact phylogenetic variance for weighted pair
+support.
+\end{abstract}
+
+\section{What the source estimates}
+
+Section~8.2 of H\"ochsmann, Voss and Giegerich
+\cite[pp.~60--61]{hvg} first predicts individual structures,
+then progressively aligns the resulting structure profiles
+without favoring sequence identity. Section~7 selects a
+compatible profile by deleting pairing nodes and maximizing
+the total retained \(P\)-node frequency. Its drawing rule only
+shows base-pair bonds supported by at least half of the
+input structures. The optimum and the drawing cutoff are
+distinct operations. The source motivates a relationship
+between structural conservation, sequence diversity, and
+the accuracy of this approach. Its example compares
+clusters of predicted lysine riboswitch folds and a
+reference structure. Its discussion explicitly raises
+correlated systematic errors in closely related words.
+
+We study consensus selection once the candidate profile
+and its admissible node sets are fixed. This is appropriate
+when the profile is supplied, or when it is chosen on
+a discovery panel and the result evaluated on a separate
+panel satisfying the assumptions below. Relative to that
+profile, let \(P\) be its finite set of candidate pairing
+nodes. Let \(\mathcal A\subseteq 2^P\) be the family of
+admissible retained sets supplied by the source's
+compatibility rule. A distinguished \(S_*\in\mathcal A\)
+is the native consensus target. The statistical theory
+does not assume the progressive alignment always includes
+the true pairings. When it does, errors attaching new
+frozen-profile observations to those nodes can be
+parameterized along with folding errors. The number of
+\(P\)-nodes is the number of candidate observations, not
+an assumption that their support events are independent.
+
+\section{Score margins and independent blocks}
+
+Partition the validation rows into \(m\) phylogenetic blocks.
+Their weights \(w_b\ge0\) are predetermined and sum to one.
+The block variables \(Y_{bp},T_{bp}\in[0,1]\) represent
+the predicted and true support of node \(p\); they may
+be indicators or averages of rows inside block \(b\).
+We assume independent blocks, or conditional independence
+given specified ancestral states and the frozen profile.
+All following means and bounds are then conditional on
+those states. No independence within a block or across
+its nodes is required. Taking \(w_b\) proportional to
+the block size recovers the source's row-frequency score.
+
+Write
+\[
+ \hat f_p=\sum_b w_b Y_{bp},\qquad
+ f_p=\Exp\hat f_p,\qquad
+ \theta_p=\sum_b w_b\Exp T_{bp},\qquad
+ n_{\mathrm{eff}}=\frac{1}{\sum_b w_b^2}.
+\]
+The parameter \(\theta_p\) describes native structural
+prevalence. If \(\Exp|Y_{bp}-T_{bp}|\le\epsilon_{bp}\),
+then \(|f_p-\theta_p|\le\epsilon_p:=\sum_b w_b\epsilon_{bp}\).
+The bounds apply to any calibrated error estimate with
+the latter property. With separate false-negative and
+false-positive probabilities for each binary observation,
+its expected support is exactly sensitivity times native
+prevalence plus false-positive rate times absent
+prevalence. These quantities should be calibrated on
+trusted structures when accuracy is the target.
+
+For \(S\in\mathcal A\) let
+\(d_S=|S\mathbin\triangle S_*|\) and
+\[
+ g_S=\sum_{p\in S_*\setminus S} f_p
+       -\sum_{p\in S\setminus S_*} f_p .
+\]
+The source score is maximized at a retained set with
+largest \(\sum_{p\in S}\hat f_p\).
+
+\begin{theorem}[Uncentered profile recovery]\label{thm:margin}
+If \(g_S>0\) for every admissible competitor \(S\ne S_*\),
+then the probability of failure to select \(S_*\) as
+the unique score maximizer is at most
+\[
+  \sum_{S\in\mathcal A,\,S\ne S_*}
+          \exp\!\left(-2n_{\mathrm{eff}}(g_S/d_S)^2\right).
+\]
+A sufficient native-prevalence margin is that every
+\(g_S\) lower bound
+\[
+    \sum_{p\in S_*\setminus S}\theta_p
+       -\sum_{p\in S\setminus S_*}\theta_p
+       -\sum_{p\in S\triangle S_*}\epsilon_p
+\]
+is positive.
+\end{theorem}
+\begin{proof}
+The score difference for one block has range contained
+in \([-|S\setminus S_*|,|S_*\setminus S|]\), of
+width \(d_S\). The weighted independent interval
+version of Hoeffding's inequality \cite{hoeffding}
+bounds the chance that this competitor matches or
+exceeds the target by the displayed exponent. Sum
+over competitors. The last inequality follows by
+bounding the absolute error in the expectation of each
+changed node.
+\end{proof}
+
+If each block consists entirely of copies of a single
+Bernoulli prediction with probability \(f_p\), independent
+between blocks, then
+\(\operatorname{Var}(\hat f_p)=
+ f_p(1-f_p)/n_{\mathrm{eff}}\).
+This gives exact equality in the effective sample-size
+scale for this dependence pattern. Adding copies to
+one block does not create new independent observations.
+If several near-identical rows are assigned equal row
+weights, increasing their fraction can decrease
+\(n_{\mathrm{eff}}\).
+
+\section{A prevalence certificate and a false-pair failure}
+
+A useful modification centers the pairing score at
+a chosen prevalence threshold \(0<\alpha<1\),
+by maximizing \(\sum_{p\in S}(\hat f_p-\alpha)\)
+over the same admissible profiles. The score is still
+a sum of weights assigned to retained \(P\)-nodes.
+This is a statistical criterion for selecting the
+structure, beyond a drawing threshold that is applied
+after selecting an optimum. Suppose the prevalence
+set \(S_*=\{p:\theta_p>\alpha\}\) is admissible and
+all \(|\theta_p-\alpha|\) are bounded below by \(\gamma>0\).
+
+\begin{corollary}[Centered recovery and certification]\label{cor:center}
+If \(\max_p\epsilon_p\le\epsilon<\gamma\), the centered
+score has \(S_*\) as unique maximizer with probability
+at least
+\[
+  1-|P|\exp\!\left(-2 n_{\mathrm{eff}}(\gamma-\epsilon)^2\right).
+\]
+For any \(0<\delta<1\) and nonempty \(P\), simultaneous
+intervals for native prevalence are
+\[
+ \theta_p\in[\hat f_p-\epsilon_p-h,\hat f_p+\epsilon_p+h]
+ \quad\text{for every }p,\qquad
+ h=\sqrt{\frac{\log(2|P|/\delta)}{2n_{\mathrm{eff}}}},
+\]
+with probability at least \(1-\delta\). If every interval
+lies strictly to one side of \(\alpha\), its sign pattern
+certifies the prevalence set at that confidence.
+\end{corollary}
+\begin{proof}
+For every true or false candidate, its expected
+predicted support is separated from \(\alpha\) by
+\(\gamma-\epsilon\) on the correct side. The one-sided
+Hoeffding bound with range width one per block
+bounds the chance of a sign error, and a union bound
+controls all nodes. If every sign is correct, the true
+set collects every strictly positive summand and no
+negative one. Any distinct admissible set has a
+strictly smaller score. The simultaneous intervals
+use the two-sided Hoeffding bound and then add the
+per-node calibration errors.
+\end{proof}
+
+These conditions can be checked on held-out folds
+against annotated structures to estimate the error
+budget. A systematic fold bias does not shrink by
+adding more rows. Profile fitting and validation on
+the same folds need a uniform or selective argument
+beyond the fixed-profile result.
+
+\begin{proposition}[A compatible spurious pair]\label{prop:spur}
+Suppose every native fold is \(S_*\) and every prediction
+contains \(S_*\). Let a single compatible false pair
+\(p\) be added independently with probability
+\(0<\epsilon<1\) in each of \(m\) predictions, with
+no other candidates. Under the uncentered score,
+the exact recovery probability is
+\((1-\epsilon)^m\). If \(k=|S_*|>0\), expected
+base-pair F-score is
+\[
+ (1-\epsilon)^m+\frac{2k}{2k+1}\bigl(1-(1-\epsilon)^m\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Whenever the false pair appears at least once, adding
+it to the target strictly increases the score and
+keeps the profile compatible. All true pairs have
+positive frequency one, so the optimum then contains
+all true pairs and this false pair. Without any false
+observations no positive false pair competes. If a
+zero-frequency candidate was preinserted, take the
+smallest retained set among score ties, which fixes
+the same convention. The two F-scores are one and
+\(2k/(2k+1)\), giving the expression.
+\end{proof}
+
+The example can be represented by two disjoint
+eligible pairing nodes in a profile, or by adding
+one disjoint pairing node to a correctly retained
+profile. It shows a failure of the original
+optimization objective even under perfect native
+structural conservation. If the half-support
+drawing rule is applied afterwards, the example's
+false pair appears only when its sample proportion
+reaches one half. For \(\epsilon<1/2\) that
+probability instead tends to zero.
+
+\section{A divergence model with exactly matched conservation}
+
+Consider a finite set of \(q\) sequence types, with
+pairwise identity measured by equality of types.
+This also models equally separated synthetic type
+labels where unequal types reduce sequence identity
+by the same amount. At rate \(\lambda>0\), resample
+the type uniformly. The transition over time \(t\) is
+\[
+   U_t=e^{-\lambda t}I+(1-e^{-\lambda t})\Pi ,
+\]
+with \(\Pi\) the matrix with uniform rows. Let the
+native consensus be the same at every type. Let a
+deterministic folding classifier output one of
+two competing templates. This is a model of
+sequence-dependent folding errors and does not
+assume a particular thermodynamic folding law.
+
+The competitors can be realized as mutually
+exclusive eligible nodes in a profile. For example,
+an outer pairing node has an inner pairing node as
+its first child, and an unpaired last child. The
+inner node has unpaired first and last children.
+Deleting either pairing node enables a compatible
+one-pair outcome; retaining both violates the
+first-child condition of Section~7. Thus the
+uncentered score with these two equal-size templates
+chooses the majority prediction. Ties in this
+section are randomized equally.
+
+On independent branches from root type \(x\), let a
+fraction \(s\) of stationary types be correctly
+classified. With equal branch times \(t\), the
+probability of a correct tip prediction is
+\[
+ p(t,x)=s+(\mathbf 1_{\{x\text{ predicts correctly}\}}-s)e^{-\lambda t}.
+\]
+For \(m\) such rows its consensus success is
+\(M_m(p(t,x))\), where
+\[
+ M_m(p)=\Prob(\mathrm{Bin}(m,p)>m/2)
+             +\tfrac12\Prob(\mathrm{Bin}(m,p)=m/2).
+\]
+This function is strictly increasing on \((0,1)\)
+for \(m\ge1\). One proof couples the votes with
+uniform random variables and uses a pivotal
+configuration of the other rows of positive probability.
+When \(p(t,x)>1/2\), exact recovery tends to one as
+\(m\) grows; below one half it tends to zero.
+Thus for an incorrectly predicted root and \(s>1/2\),
+the consensus crosses the reliability threshold at
+\(t=\lambda^{-1}\log(s/(s-1/2))\). For a correctly
+predicted root and \(s<1/2\), the phase change is
+in the opposite direction. With unequal branch
+times, the independent correct-vote probabilities
+have mean \(\bar p\) and Hoeffding gives a wrong
+majority probability at most
+\(e^{-2m(\bar p-1/2)^2}\) when \(\bar p>1/2\).
+
+\begin{theorem}[Equal conservation, opposite accuracy]\label{thm:matched}
+In the same four-type evolution and folding model
+one can choose two root types with perfectly
+conserved native structure. For every branch time
+and number of taxa, the joint distributions of
+all pairwise sequence identities and all pairwise
+predicted structural agreements are identical under
+these root choices. Yet the expected exact
+consensus accuracies, equivalently expected
+base-pair F-scores in a one-pair profile, are
+opposite about one half. One increases in branch
+time and the other decreases as sequence identity falls.
+\end{theorem}
+\begin{proof}
+Label two types correct and two incorrect, keeping
+the native structure fixed. Choose an incorrect
+and a correct root type, and a permutation that
+exchanges the two classes and maps one root to
+the other. The reset transition commutes with
+this permutation. Apply the permutation to all
+tip types in a coupled sample. It preserves every
+sequence identity and flips every predicted
+binary template label, hence preserves all
+pairwise predicted structural agreement. The
+true structure is the same in both samples.
+The success probabilities are
+\(M_m((1+e^{-\lambda t})/2)\) and
+\(M_m((1-e^{-\lambda t})/2)\).
+They sum to one and have opposite strict
+monotonicity away from the limiting times.
+For two distinct tips on the star their
+expected sequence identity is
+\(1/q+(1-1/q)e^{-2\lambda t}\), since both
+unchanged type contributions occur with
+probability \(e^{-2\lambda t}\) and at least
+one resampling makes the match probability
+\(1/q\). This quantity decreases strictly
+for finite positive branch times.
+\end{proof}
+
+This counterexample preserves both true structural
+conservation and predicted structural agreement.
+The relevant directional assumption is the
+relationship between ancestral folding bias and
+the accuracy of independently diverged folds.
+Neither of the two conservation summaries
+identifies that relationship by itself. The
+theorem illustrates the source's systematic
+error explanation under an explicit falsifiable
+model.
+
+\section{Phylogenetic dependence beyond the star}
+
+In the same reset model on an arbitrary tree,
+assume the root type is stationary. Let \(g\) be a real
+pair-support score assigned to a type, with
+stationary mean \(\mu\) and variance \(\sigma^2\).
+For leaves \(i,j\) write \(d_{ij}\) for their patristic
+distance, with \(d_{ii}=0\).
+
+\begin{proposition}[Exact support covariance]\label{prop:tree}
+For every pair of leaves,
+\[
+ \operatorname{Cov}(g(X_i),g(X_j))
+          =\sigma^2 e^{-\lambda d_{ij}}.
+\]
+For arbitrary nonnegative row weights summing to one,
+the variance of their weighted support is
+\(\sigma^2\sum_{i,j}w_iw_j e^{-\lambda d_{ij}}\).
+\end{proposition}
+\begin{proof}
+On a branch of time \(t\), the centered score's
+conditional expectation is \(e^{-\lambda t}(g(x)-\mu)\).
+Condition on the type at the common ancestor of
+the two leaves. Their future branches are
+independent, and the two attenuation factors
+multiply to \(e^{-\lambda d_{ij}}\).
+The ancestor has the stationary distribution,
+so its centered score has squared expectation
+\(\sigma^2\). For \(i=j\) this reduces to the
+stationary variance. The weighted expression follows
+by bilinearity.
+\end{proof}
+
+On an equal-length star with \(m\) tips this gives
+the variance-equivalent number of observations
+\[
+       \frac{m}{1+(m-1)e^{-2\lambda t}} .
+\]
+This is the scaling of an unconditioned support
+estimate when the root is random. It saturates
+for fixed \(t\) as more tips are added. Conditional
+on the root, the star tips are independent and the
+earlier majority analysis uses their conditional
+success probabilities. Increasing branch separation
+reduces this variance factor, while Theorem~\ref{thm:matched}
+shows why the resulting prediction can still get worse.
+
+\section{Earlier work and scope}
+
+Anderson et al.\ \cite[Fig.~2 and Results]{anderson}
+measure the effect of alignment error and family
+composition on PPfold and RNAalifold. Their results
+report weak association of four normalized evolutionary
+distance measures with relative predictive accuracy,
+and a slight RNAalifold decline as more rows were
+added in their StatAlign experiment. Those tests do
+not use the pure RNAforester optimization.
+Rivas, Clements and Eddy \cite[Fig.~1, Sects.~2--3]{power}
+calibrate the sensitivity of R-scape covariation
+tests from substitutions inferred on a phylogeny.
+They show why average sequence identity or row
+count alone poorly predicts detection power on
+their simulations. The target there is significance
+of an already proposed pair. Here the target is
+selection of a full consensus from noisy individual
+predictions. Pfold and RNAalifold
+\cite{pfold, alifold} give phylogenetic and
+covariation-based alternatives for predicting from
+sequence alignments.
+
+These results give a statistical analysis of the
+source objective with a fixed or independently
+selected profile. They do not estimate native
+fold-error parameters for RNAfold, analyze the
+adaptive clustering in the original workflow, or
+reproduce its riboswitch data. The counterexample is
+a structural prediction model on abstract sequence
+types and requires no biological sequence design.
+
+Matthias H\"ochsmann, Bj\"orn Voss and Robert Giegerich
+posed the question and supplied the profile
+objective. The-Anh Vu-Le directed the investigation
+for Formal Phylogenetics. OpenAI Codex developed
+the proofs, reference checks and draft Lean statements.
+Lean and Comparator execution were deferred.
+
+\begin{thebibliography}{8}
+\bibitem{hvg} M. H\"ochsmann, B. Voss and R. Giegerich.
+Pure multiple RNA secondary structure alignments:
+A progressive profile approach.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 1
+(2004), 53--62.
+\href{https://doi.org/10.1109/TCBB.2004.11}{doi:10.1109/TCBB.2004.11}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities
+for sums of bounded random variables.
+\emph{J. Amer. Statist. Assoc.} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{anderson} J. W. J. Anderson et al.
+Quantifying variances in comparative RNA secondary
+structure prediction. \emph{BMC Bioinformatics}
+14 (2013), 149.
+\href{https://doi.org/10.1186/1471-2105-14-149}{doi:10.1186/1471-2105-14-149}.
+\bibitem{power} E. Rivas, J. Clements and S. R. Eddy.
+Estimating the power of sequence covariation for
+detecting conserved RNA structure. \emph{Bioinformatics}
+36 (2020), 3072--3076.
+\href{https://doi.org/10.1093/bioinformatics/btaa080}{doi:10.1093/bioinformatics/btaa080}.
+\bibitem{pfold} B. Knudsen and J. Hein. Pfold:
+RNA secondary structure prediction using stochastic
+context-free grammars. \emph{Nucleic Acids Res.}
+31 (2003), 3423--3428.
+\href{https://doi.org/10.1093/nar/gkg614}{doi:10.1093/nar/gkg614}.
+\bibitem{alifold} S. H. Bernhart et al. RNAalifold:
+improved consensus structure prediction for RNA
+alignments. \emph{BMC Bioinformatics} 9 (2008), 474.
+\href{https://doi.org/10.1186/1471-2105-9-474}{doi:10.1186/1471-2105-9-474}.
+\end{thebibliography}
+\end{document}

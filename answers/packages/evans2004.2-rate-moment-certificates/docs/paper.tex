@@ -1,0 +1,328 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\title{Sharp two-moment certificates for a phylogenetic Laplace readout}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We apply classical two-moment Laplace bounds to a quantitative part of
+Evans and Warnow's question about the rate-law features needed to recover a
+divergence time.  For an arbitrary finite mean-one nonnegative rate law with
+second moment at most $M$, we give the exact possible-length interval from one
+Laplace correlation, including its finite-to-unbounded transition.  Three rate
+categories suffice to attain every feasible value.  Requiring strictly positive
+rates removes precisely the nontrivial upper endpoint.  We also give exact
+observation-error feasibility certificates and the optimal local inverse
+condition number $e^{MT}$ on a time horizon $T$.  The Laplace envelopes themselves
+are classical, in particular in Eckberg's work; our contribution is a
+self-contained formalization draft and the resulting inverse certificates.
+The second-moment bound is supplied, not inferred from the same data, and a
+single contrast is not the full joint tree distribution.  The accompanying Lean
+proof sources have been reviewed but have not been compiled or kernel checked.
+\end{abstract}
+
+\section{Scope and observation model}
+
+Evans and Warnow \cite{evans} demonstrate nonidentifiable divergence times under
+rates across sites and ask how accurately the features of a rate law relevant to
+time recovery can be learned.  Their discussion concerns the \emph{functional
+inverse} of its Laplace transform: solving $L(t)=c$, rather than inverting a
+Laplace transform to reconstruct a density.  The sharp mean--second-moment
+Laplace bounds used below predate that paper \cite{eckberg}.  We do not claim a
+new transform inequality or a resolution of joint phylogenetic identifiability.
+
+A finite rate law consists of rates $r_i\geq0$ and weights $w_i\geq0$, with
+$\sum_iw_i=\sum_iw_ir_i=1$.  Its number of categories is unrestricted.  Set
+\[
+ m_2=\sum_iw_ir_i^2,\qquad
+ L(t)=\sum_iw_i e^{-tr_i},\qquad
+ D(t)=\sum_iw_ir_i e^{-tr_i}=-L'(t).
+\]
+The mean normalization fixes rate--time scale.  Write $\mathcal C_M$ for all
+such finite laws with $m_2\leq M$, where $M\geq1$.  Write
+$\mathcal C_M^+$ for its subclass with $r_i>0$ whenever $w_i>0$.
+Thus zero-weight categories are harmless and the nonnegative class permits
+invariant sites.
+
+For the binary symmetric contrast, the probabilities of agreement and
+disagreement are $(1+L(t))/2$ and $(1-L(t))/2$.  They are nonnegative, sum to one,
+and have difference $L(t)$.  With the usual Neyman rate convention, $t$ is twice
+the physical path length.  In the clocklike tripod of \cite{evans}, the known-root
+to outgroup contrast is $L(2(\sigma+1))$.  Under our additional mean normalization,
+any bound for its exponent distance transfers to $\sigma$ by $\sigma=t/2-1$,
+intersected with its allowed range.  Other joint-pattern observations can impose
+additional constraints; our attainable sets concern one contrast only.
+
+\section{Classical bounds and their boundary}
+
+Define
+\[
+ U_M(t)=1-\frac1M+\frac{e^{-Mt}}M.
+\]
+
+\begin{proposition}[Classical two-moment envelope]\label{prop:envelope}
+For $\mu\in\mathcal C_M$ and $t\geq0$,
+\[
+ e^{-t}\leq L_\mu(t)\leq U_M(t),\qquad D_\mu(t)\geq e^{-Mt}.
+\]
+If $M>1$, $t>0$, and $\mu\in\mathcal C_M^+$, then
+$L_\mu(t)<U_M(t)$.
+\end{proposition}
+
+\begin{proof}
+The tangent inequality
+$e^x(1+y-x)\leq e^y$, strict when $x\ne y$, gives finite weighted Jensen by
+multiplying by nonnegative weights and summing.  Applied to $w_i$ it yields
+$L(t)\geq e^{-t}$.  Applied to the size-biased weights $w_ir_i$, which sum to
+one, it yields
+\[
+ D(t)\geq\exp(-t m_2)\geq e^{-Mt}.
+\]
+The derivative of $L(t)-U_M(t)$ is therefore nonpositive for $t\geq0$.
+Its value at zero is zero, proving the upper bound.
+
+For strictness, if $m_2<M$ the second inequality for $D$ is strict for $t>0$.
+If $m_2=M>1$ and every active category has positive rate, at least one active
+rate differs from $M$: otherwise the ordinary mean would be $M$, not one.
+That category has positive size-biased weight, so the tangent Jensen inequality
+is strict.  Consequently $L-U_M$ is strictly decreasing on $[0,\infty)$.
+\end{proof}
+
+\section{The complete identified set}
+
+\begin{theorem}[Exact finite-law image]\label{thm:image}
+For $M\geq1$ and $t\geq0$,
+\[
+ \{L_\mu(t):\mu\in\mathcal C_M\}=[e^{-t},U_M(t)].
+\]
+Every value in this interval is attained by a law supported on $\{0,1,M\}$.
+If $M>1$ and $t>0$, then
+\[
+ \{L_\mu(t):\mu\in\mathcal C_M^+\}=[e^{-t},U_M(t)).
+\]
+Every value in the second interval is attained with at most three strictly
+positive rates.  If $M=1$, both images are $\{e^{-t}\}$; at $t=0$ both images
+are $\{1\}$.
+\end{theorem}
+
+\begin{proof}
+The law $\delta_1$ has second moment one and transform $e^{-t}$.
+The two-point law
+\[
+ \mu_M=(1-M^{-1})\delta_0+M^{-1}\delta_M
+\]
+has mean one, second moment $M$, and transform $U_M$.  Mixtures
+$(1-\theta)\delta_1+\theta\mu_M$, $0\leq\theta\leq1$, fill the closed interval;
+their second moments equal $1+\theta(M-1)\leq M$.
+
+For strictly positive rates, take $0<a<1$ and set
+\[
+ b_a=\frac{M-a}{1-a}>1,\qquad
+ q_a=\frac{1-a}{b_a-a},\qquad
+ \nu_a=(1-q_a)\delta_a+q_a\delta_{b_a}.
+\]
+Here $0<q_a<1$.  Direct calculation gives $\E R=1$ and $\E R^2=M$.
+As $a\downarrow0$, $b_a\to M$, $q_a\to1/M$, and
+$L_{\nu_a}(t)\to U_M(t)$.  Given $e^{-t}\leq c<U_M(t)$, choose $a$ so small
+that $L_{\nu_a}(t)>c$, and interpolate between $\delta_1$ and $\nu_a$.
+Proposition~\ref{prop:envelope} excludes the upper endpoint.
+For $M=1$ the two envelope functions coincide.  The zero-time assertion follows
+from normalization.
+\end{proof}
+
+\begin{theorem}[Exact length interval]\label{thm:times}
+Fix $0<c<1$, $M\geq1$, and put
+\[
+ A=-\log c,\qquad z=1-M(1-c).
+\]
+The exponent distances compatible with $c$ and some law in $\mathcal C_M$ are
+\[
+ \begin{cases}
+ [A,-\log(z)/M],&z>0,\\
+ [A,\infty),&z\leq0.
+ \end{cases}
+\]
+For $\mathcal C_M^+$ and $M>1$, replace the finite closed upper endpoint by an
+open endpoint.  The unbounded interval is unchanged.  If $M=1$, the only distance
+is $A$.  In particular, a finite upper certificate exists precisely when
+$c>1-1/M$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:image} gives $e^{-t}\leq c\leq U_M(t)$.
+The first inequality is $A\leq t$, and the second is
+$z\leq e^{-Mt}$.  If $z\leq0$ this is automatic.  Otherwise taking logarithms
+gives the asserted finite endpoint.  The same calculation with a strict upper
+inequality proves the positive-rate assertion.
+\end{proof}
+
+For example, $c=4/5$ and $M=2$ give endpoints approximately
+$0.2231435513$ and $0.2554128119$.  These decimals are illustrative; the program
+below returns exact rational enclosures.  At $c\leq1/2$ and $M=2$, no finite
+upper endpoint follows from this contrast and moment bound.
+
+\begin{theorem}[Observation-error feasibility]\label{thm:noise}
+For $M\geq1$ and $\varepsilon\geq0$, a time $t$ admits some
+$\mu\in\mathcal C_M$ with $|L_\mu(t)-y|\leq\varepsilon$ if and only if
+\[
+ t\geq0,\qquad e^{-t}\leq y+\varepsilon,\qquad
+ y-\varepsilon\leq U_M(t).
+\]
+Thus the exact feasible set is obtained by intersecting the observation interval
+with the image interval, without selecting a parametric rate family.
+\end{theorem}
+
+\begin{proof}
+Necessity follows from Proposition~\ref{prop:envelope} and the error inequality.
+For sufficiency let $c=\max\{e^{-t},y-\varepsilon\}$.  The assumptions imply
+$e^{-t}\leq c\leq U_M(t)$ and $y-\varepsilon\leq c\leq y+\varepsilon$.
+Theorem~\ref{thm:image} supplies the required law.
+\end{proof}
+
+Increasing $M$ can only enlarge every attainable set, since the original law
+remains feasible.  A supplied interval for the second moment can therefore be
+used conservatively through its upper endpoint; this statement does not estimate
+that moment from the observed contrast.
+
+\section{Conditioning and model error}
+
+\begin{theorem}[Uniform and optimal local conditioning]\label{thm:conditioning}
+Let $\mu\in\mathcal C_M$, $T\geq0$, and $s,t\in[0,T]$.  Then
+\[
+ |s-t|\leq e^{MT}|L_\mu(s)-L_\mu(t)|.
+\]
+Moreover the largest local inverse condition number over $\mathcal C_M$ at $T$
+is exactly
+\[
+ \max_{\mu\in\mathcal C_M}\frac{1}{D_\mu(T)}=e^{MT}.
+\]
+The two-point law $\mu_M$ attains the maximum.
+\end{theorem}
+
+\begin{proof}
+For $0\leq s\leq t$, the exponential tangent inequality gives, rate by rate,
+\[
+ e^{-sr}-e^{-tr}\geq(t-s)r e^{-tr}.
+\]
+Summing and using Proposition~\ref{prop:envelope} gives
+$L(s)-L(t)\geq(t-s)e^{-Mt}\geq(t-s)e^{-MT}$.  Interchanging $s,t$ proves the
+absolute-value bound.  The same proposition bounds every reciprocal slope by
+$e^{MT}$, and direct substitution gives $D_{\mu_M}(T)=e^{-MT}$.
+\end{proof}
+
+\begin{corollary}[Separate observation and rate-law errors]\label{cor:error}
+Let $\mu\in\mathcal C_M$ and let $\nu$ be any finite mean-one nonnegative rate
+law.  For $s,t\in[0,T]$, if
+\[
+ |L_\mu(s)-L_\nu(s)|\leq\eta,\qquad
+ |L_\nu(s)-L_\mu(t)|\leq\varepsilon,
+\]
+then $|s-t|\leq e^{MT}(\eta+\varepsilon)$.
+\end{corollary}
+\begin{proof}
+Apply the triangle inequality followed by Theorem~\ref{thm:conditioning}.
+\end{proof}
+
+\begin{proposition}[No uniform inversion over the nonnegative mean-one class]\label{prop:nonuniform}
+For every $\varepsilon>0$ there is a finite mean-one nonnegative rate law $\mu$
+such that $|L_\mu(1)-L_\mu(2)|<\varepsilon$.
+\end{proposition}
+\begin{proof}
+Use $\mu_M$ with $M=\max\{1,2/\varepsilon\}$.  Both correlations lie in
+$[1-1/M,1]$, and $1/M<\varepsilon$.
+\end{proof}
+This construction includes a zero-rate atom.  It is not presented as a separate
+strictly-positive-class theorem.  It shows why no uniform error conversion can
+be inferred from the mean normalization alone, even if the law used for
+inversion is known.
+
+\section{Reference algorithm and formal scope}
+
+\texttt{checks/infer.py} implements the endpoint formulas for rational input
+$(y,M,\varepsilon)$.  It uses alternating Taylor bounds for $e^{-x}$ after
+halving $x$ into $[0,1]$, then squares interval endpoints using exact fractions.
+Bisection encloses $-\log c$.  When a comparison interval straddles $c$, a
+positive rational lower bound for the slope on the current bracket converts
+the uncertainty into a smaller time interval; no floating-point equality test
+is needed.  Finite endpoint brackets and whether an endpoint is included are
+reported separately.  The implementation is independently checked reference
+code, not a formally verified refinement of Lean.
+
+\begin{verbatim}
+python checks/infer.py --correlation 4/5 --moment-bound 2 --positive
+python checks/infer.py --correlation 4/5 --moment-bound 2 --error 1/100
+python checks/verify.py
+python lean/scripts/sync_challenge.py --check
+\end{verbatim}
+
+The Lean draft covers finite laws with unrestricted numbers of categories.  It
+derives the envelopes rather than assuming them, constructs attainment laws,
+and proves the stated feasibility and conditioning results.  There are no
+proof placeholders or new axioms in the library or supplied Solution.  The
+independent Challenge contains the expected statement placeholders and copies
+the canonical theorem-free definitions exactly.  Lean and the Palomar comparator
+have not been run.  Mathematical/source review, exact witness checks, and
+high-precision regression checks do not constitute kernel verification.
+
+\newpage
+\small
+\begin{longtable}{p{0.32\textwidth}p{0.62\textwidth}}
+\toprule
+Manuscript result & Lean declaration in namespace \texttt{RateMoment}\\
+\midrule
+Proposition~\ref{prop:envelope} & \texttt{correlation\_lower}, \texttt{slope\_lower},
+\texttt{correlation\_upper}, \texttt{correlation\_upper\_strict}\\
+Theorem~\ref{thm:image} & \texttt{attainable\_iff}, \texttt{positive\_attainable\_iff},
+\texttt{moment\_one\_iff}; constructors and interpolation in \texttt{Witnesses.lean}\\
+Theorem~\ref{thm:times} & \texttt{length\_region\_iff}; strict endpoint follows from
+\texttt{positive\_attainable\_iff}\\
+Theorem~\ref{thm:noise} & \texttt{noisy\_attainable\_iff}\\
+Moment-bound monotonicity & \texttt{attainable\_mono}\\
+Theorem~\ref{thm:conditioning} & \texttt{inverse\_error\_bound}, \texttt{optimal\_local\_condition}\\
+Corollary~\ref{cor:error} & \texttt{inverse\_error\_with\_law\_mismatch}\\
+Proposition~\ref{prop:nonuniform} & \texttt{arbitrarily\_close\_readouts}\\
+Binary probabilities & \texttt{binary\_contrast\_valid}\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+The remaining Evans--Warnow question includes learning useful bounds on moments
+or rate-law error from actual joint tree data.  Continuous-law formalization,
+joint use of several correlations, and full tree-pattern feasibility are also
+outside this draft.  No claim of original-author endorsement, independent human
+review, or publication priority is made.
+
+\paragraph{Provenance.}
+This manuscript, source proofs, and checks were prepared with OpenAI Codex and
+GPT-6 Astra Pro; another agent reviewed the mathematical scope.  The source
+inequalities are credited to prior work.  The package is prepared for review,
+not submitted or accepted by Palomar.
+
+\begin{thebibliography}{9}
+\bibitem{evans}
+S.~N. Evans and T.~Warnow.
+Unidentifiable divergence times in rates-across-sites models.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+1(3):130--134, 2004.
+\href{https://doi.org/10.1109/TCBB.2004.34}{doi:10.1109/TCBB.2004.34}.
+Accessible author preprint:
+\url{https://www.stat.berkeley.edu/users/evans/668.pdf}.
+
+\bibitem{eckberg}
+A.~E. Eckberg, Jr.
+Sharp bounds on Laplace--Stieltjes transforms, with applications to various
+queueing problems.
+\emph{Mathematics of Operations Research} 2(2):135--142, 1977.
+\href{https://doi.org/10.1287/moor.2.2.135}{doi:10.1287/moor.2.2.135}.
+\end{thebibliography}
+\end{document}
