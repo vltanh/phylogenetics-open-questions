@@ -17,6 +17,8 @@ def order_signature(order):
 
 
 def main():
+    from planar_check import verify
+    planar = verify()
     candidate_roundtrips = 0
     complete_fingerprint_comparisons = 0
     cross_level_classes = 0
@@ -91,6 +93,7 @@ def main():
         "shared_star_center_cases": shared_centers,
         "randomized_order_and_blob_checks": randomized,
         "invalid_tables_rejected": 2,
+        "optional_polygon": planar,
     },indent=2))
 
 
