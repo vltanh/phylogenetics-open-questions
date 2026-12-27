@@ -1,10 +1,10 @@
 # Source and prior work
 
 - Warnow, Evans and Nakhleh, §2.1 and §3.1, define bidirectional contacts
-  and (Q(N_r)), and their Theorem 1 explains why QTC recovers this
-  support. Theorem 2 assumes vertex-disjoint cycles of length at least
-  six. Their §6, p. 12, leaves level two open under WERN 2023. Our
-  examples keep the six-cycle lower bound and the bidirectional
+  and the rooted-display quartet set, and Theorem 1 relates this support to QTC under the
+  sampling assumptions in its proof. Theorem 2 assumes vertex-disjoint cycles of length at least
+  six. Their §6, p. 12, leaves level two open under WERN 2023. The
+  examples use the six-cycle lower bound and the bidirectional
   replacement convention. Their rooted descendant unions agree but the
   co-occurrence of clades within histories can differ.
   [WERN 2023 preprint, version 2](https://arxiv.org/abs/2306.06298v2)
@@ -13,13 +13,18 @@
   Section 4 sets the transmission probability using a contact
   direction's parameter and the character's borrowability. It also
   rules out state changes on contacts and multiple contacts at a
-  vertex. Our explicit one-origin equality uses independently assigned
-  gain probabilities conditional on the history. The manuscript does
-  not equate this with the inherited edge-parameterized Markov model.
-  [WERN 2006 author manuscript](https://www.cs.rice.edu/~nakhleh/Papers/WarnowRevComplete.pdf)
+  vertex. The explicit one-origin equality uses independently assigned
+  gain probabilities conditional on the history. For the irreversible
+  binary process in §2.3.2, use a separate genetic no-gain probability
+  in the open unit interval for each edge. The determinant separates
+  the networks when these probabilities are fixed across histories and
+  every history has positive mass. Its proof allows arbitrary joint
+  history weights. Mixing characters with different edge probabilities
+  lies outside this comparison.
+  [WERN 2006 author manuscript](https://www.stat.berkeley.edu/users/evans/673.pdf)
 - Gambette, Berry and Paul, Definitions 3–4 and Theorem 3, use
   vertex-disjoint paths in the undirected network. Warnow et al. expressly
-  distinguish that quartet set from (Q(N_r)).
+  distinguish that quartet set from the rooted-display set.
   [Gambette et al.](https://doi.org/10.1142/S0219720012500047)
 - Gambette and Huber, §5 and Figure 7 in the author preprint, give
   two directed simple level-two networks with equal rooted triplet
@@ -31,26 +36,7 @@
 - Holtgrefe et al., Theorem 5.5(a), p. 29, give an equivalence between
   displayed-quartet equality and canonical-form equality in the outer-
   labelled planar, galled, semi-directed level-two class. That theorem
-  uses fixed hybrid-parent directions and displayed trees, rather than
-  selectable left-to-right and right-to-left transfer along each contact.
-  It supplies neither WERN's seven-port collision nor a WERN full-law
-  identifiability result.
+  uses fixed hybrid-parent directions and displayed trees.
+  The WERN examples allow reversal of the borrowing direction from
+  character to character.
   [Holtgrefe et al.](https://doi.org/10.1007/s11538-025-01549-4)
-
-The catalogue, history, question-specific GitHub search, and a saved
-inventory of 1,425 GitHub PR titles and bodies in all states were
-searched on 3 December 2026 for `warnow2023.4` and WERN level-two
-variants. No earlier package on this ID was found. The parallel
-`warnow2023.2` work asks about genetic-tree estimation from a quartet
-objective, whereas the present result compares two labelled level-two
-scaffolds with identical summaries.
-
-Initial searches compared rooted clade sets, complete switched-tree
-families and edge-multiplicity families on simple seven-port theta
-graphs. The two chosen graphs have equal clade unions and differing
-tree families. A further screen did not find a common genetic-edge
-single-origin fit for the explored shared-parameter cases. The
-published result here is the exact summary collision, its sharp
-leaf count, an explicit separating pattern, and a conditional
-gain-kernel example. Equality of full WERN 2023 observable laws
-remains unproved.

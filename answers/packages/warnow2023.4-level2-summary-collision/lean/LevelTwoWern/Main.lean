@@ -1,52 +1,25 @@
 module
-
-public import LevelTwoWern.Defs
-
-@[expose] public section
-
+public import LevelTwoWern.Sharp
+public import LevelTwoWern.Collision
+public import LevelTwoWern.Patterns
+public import LevelTwoWern.Parallel
+public import LevelTwoWern.Factor
+public import LevelTwoWern.Support
+import Mathlib.Tactic
+@[expose] public noncomputable section
 namespace LevelTwoWern
+open Finset Filter
+open scoped Classical
 
-/-- Theorem 1, the common clade union and different unrooted seven-port graphs. -/
-theorem seven_port_collision :
-    Valid firstNet ∧ Valid secondNet ∧ ExactLevelTwo firstNet ∧ ExactLevelTwo secondNet ∧
-    GirthSix firstNet ∧ GirthSix secondNet ∧ ¬ UnrootedIso firstNet secondNet ∧
-    Clades firstNet = Clades secondNet ∧ GainSets firstNet = GainSets secondNet ∧
-    ∀ a b c d, Displays firstNet a b c d ↔ Displays secondNet a b c d := by
-  sorry
+theorem six_leaf_shape (N : Network) (v : Valid N) (s : SimpleSuppression N)
+    (g : GirthSix N) (hl : N.leaves.card = 6) (level : ExactLevelTwo N) :
+    Nonempty (Frame N) ∧ N.contacts.card = 2 := by
+  exact six_frame N v s g hl level
 
-/-- Theorem 1, grafting at the short port yields witnesses for every larger size. -/
-theorem grafted_collision (k : ℕ) :
-    let N := graft firstNet k
-    let M := graft secondNet k
-    N.leaves.card = 7 + k ∧ N.leaves = M.leaves ∧
-    Valid N ∧ Valid M ∧ ExactLevelTwo N ∧ ExactLevelTwo M ∧
-    GirthSix N ∧ GirthSix M ∧ ¬ UnrootedIso N M ∧ Clades N = Clades M ∧
-    GainSets N = GainSets M ∧
-    ∀ a b c d, Displays N a b c d ↔ Displays M a b c d := by
-  sorry
-
-/-- Lemma 2, the port-count obstruction for fewer than six leaves. -/
-theorem level_two_needs_six (N : Network) (valid : Valid N)
-    (level : ExactLevelTwo N) (girth : GirthSix N) : 6 ≤ N.leaves.card := by
-  sorry
-
-/-- Theorem 3, sharpness of the quartet collision within the stated graph class. -/
-theorem six_leaf_quartets_determine_unrooted_graph (N M : Network)
-    (validN : Valid N) (validM : Valid M) (levelN : ExactLevelTwo N) (levelM : ExactLevelTwo M)
-    (girthN : GirthSix N) (girthM : GirthSix M) (same : N.leaves = M.leaves)
-    (size : N.leaves.card = 6) (quartets : ∀ a b c d, Displays N a b c d ↔ Displays M a b c d) :
-    UnrootedIso N M := by
-  sorry
-
-/-- Theorem 4, the three-state leaf pattern retains information discarded by the unions. -/
-theorem three_states_separate :
-    ThreeStatePattern firstNet separatingPattern ∧ ¬ ThreeStatePattern secondNet separatingPattern := by
-  sorry
-
-/-- The conditional single-gain construction leaves the two observed binary laws equal. -/
-theorem conditional_one_gain_collision :
-    ∃ p q : JointGain, PositiveJointGain firstNet p ∧ PositiveJointGain secondNet q ∧
-      ∀ C, ObservedGain firstNet p C = ObservedGain secondNet q C := by
-  sorry
+theorem transfer_support (N M : Network) (S : Finset ℕ) (tip : ℕ → ℕ)
+    (v : Valid N) (w : Valid M) (sn : S ⊆ N.leaves) (sm : S ⊆ M.leaves)
+    (gains : GainSets N ⊆ GainSets M) (few : (Repeated S tip).card ≤ 2)
+    (pat : Supports N S tip) : Supports M S tip := by
+  exact pat.transfer v w sn sm gains few
 
 end LevelTwoWern

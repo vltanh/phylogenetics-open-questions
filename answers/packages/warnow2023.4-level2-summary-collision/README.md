@@ -1,28 +1,20 @@
 # A sharp quartet ambiguity for level-two borrowing networks
 
-Two temporal seven-leaf WERN networks of girth six have the same rooted
-clade union, and thus the same unrooted splits and QTC quartets, but
-different unrooted labelled graphs. This answers part of
-`warnow2023.4`: the quartet summary fails to identify the level-two
-network. Seven is the first possible leaf count in the binary temporal
-girth-six class, and common pendant grafts preserve the collision. The
-homoplasy-free three-state pattern `ab | cd | efg` distinguishes the
-full character supports of the examples.
+For binary temporal borrowing networks of exact level two with simple root suppression and unrooted girth at least six, one-sided quartet containment between different unrooted labelled graphs is possible exactly from seven leaves onward. The witnesses even have equal genetic clade unions. A pattern on six observed leaves separates the character supports of the seven-leaf pair. A covariance determinant separates their fixed irreversible binary laws. When edge probabilities vary jointly by unobserved class, every valid network realizes every strictly positive pooled binary leaf law.
 
-The [paper](docs/paper.pdf), [TeX source](docs/paper.tex) and
-[source audit](docs/PRIOR_WORK.md) state the graph and observation
-conventions. A separate calculation gives equal one-origin laws with
-history-dependent gain probabilities. The general full-law WERN 2023
-identifiability question remains open.
+[Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Sources](docs/PRIOR_WORK.md) · [Credits](docs/CREDITS.md)
 
-Run `python3 checks/verify.py` for the exact verification. It tests the
-two time assignments, nine switches per network, 34 common clades, unequal
-graph distances, the three-state separation, equal conditional single-gain
-laws, and all 97,200 relabelled placements in the six-port case.
+## Scope
 
-The standalone [Lean source](lean) pins Lean and Mathlib and includes
-Palomar Challenge and Solution files. Six theorem proofs have identified
-`sorry` placeholders. The graph-classification, finite enumeration,
-and bridge between pendant grafts and clade substitutions remain
-formal proof tasks. Lean compilation and Comparator were deferred.
-See [credits](docs/CREDITS.md).
+Contacts allow copying in either direction. The determinant requires positive history weights and fixed interior edge probabilities. In the mixture, the history law is fixed and the class-dependent gain probabilities stay strictly between zero and one. This result concerns pooled binary data. Identifiability from the full WERN 2023 observations at level two remains open.
+
+The vertices carrying leaves `a` through `g` have labels `0` through `6` in the Lean examples. The pattern `ab | cd | ef` separates them even with `g` missing. With at most two nonsingleton observed classes, inclusion of genetic clade unions transfers every compatible character to the other network.
+
+## Reproduction
+
+Run `python3 -B checks/verify.py` with Python 3.10 or later. The [checker](checks/verify.py) compares the clade unions, restrictions of convex partitions and rational probabilities. It checks the sign at a positive parameter point, validates the manuscript's colourings and tests containment across all six-leaf placements and labellings.
+
+In `lean/` run `lake build` and `lake env lean scripts/Audit.lean`. The [Challenge](lean/palomar/LevelTwoWern/Challenge.lean) contains statement placeholders. The [Solution](lean/palomar/LevelTwoWern/Solution.lean) imports the proofs independently. The audit checks the library and Solution. The [Comparator configuration](lean/palomar/LevelTwoWern/comparator.json) specifies the targets. The [archive](submission.zip), its [checksum](submission.zip.sha256) and [manifest](MANIFEST.sha256) identify the package.
+
+
+Run `python3 -B checks/comparator.py` after the build to check fresh exports in Lean, NanoDa and verified con-ron. The [proof dependencies](docs/paper_routes.tsv) can be checked with `python3 -B checks/check_routes.py`. Run `python3 -B checks/build_archive.py --check` in the catalogue package to compare the archive against its sources and checksum.
