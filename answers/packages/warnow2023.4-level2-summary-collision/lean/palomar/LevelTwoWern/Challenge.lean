@@ -6,6 +6,7 @@ public import LevelTwoWern.Template
 public import LevelTwoWern.Frame
 public import LevelTwoWern.FactorDefs
 public import LevelTwoWern.SupportDefs
+public import LevelTwoWern.PoolingDefs
 public section
 
 namespace LevelTwoWernChallenge
@@ -153,6 +154,53 @@ theorem small_support (S : Finset ℕ) (tip : ℕ → ℕ)
     (sub : S ⊆ firstNet.leaves) (size : S.card ≤ 5) :
     Supports firstNet S tip ↔ Supports secondNet S tip := by
   sorry
+end
+
+section
+open LevelTwoWern Matrix Filter Topology
+theorem terminal_pattern (N : Network) (v : Valid N) (h : History) (b : TipPattern N) :
+    observed N h (tipGains N b) = b :=
+  by sorry
+end
+
+section
+open LevelTwoWern Matrix Filter Topology
+theorem channel_inverse {X : Type} [Fintype X] [DecidableEq X] (A : ℝ → Matrix X X ℝ)
+    (hc : Continuous A) (h0 : A 0 = 1) (hs : ∀ d b, ∑ a, A d a b = 1)
+    (p : X → ℝ) (hp : ∀ x, 0 < p x) (hn : ∑ x, p x = 1) :
+    ∀ᶠ d in 𝓝 (0:ℝ), ∃ q : X → ℝ, (∀ x, 0 < q x) ∧ ∑ x, q x = 1 ∧ A d *ᵥ q = p :=
+  by sorry
+end
+
+section
+open LevelTwoWern Matrix Filter Topology
+theorem positive_channel {H : Type} [Fintype H] (N : Network) (v : Valid N) (route : H → History) (w : H → ℝ)
+    (hw : (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1) (δ : ℝ) (hd : δ ∈ Set.Ioo (0:ℝ) 1)
+    (b : TipPattern N) :
+    (∑ a, binaryChannel N route w δ a b) = 1 ∧ ∀ a, 0 < binaryChannel N route w δ a b :=
+  by sorry
+end
+
+section
+open LevelTwoWern Matrix Filter Topology
+theorem pooled_binary {H : Type} [Fintype H] (N : Network) (v : Valid N) (route : H → History) (w : H → ℝ)
+    (hw : (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1) (p : TipPattern N → ℝ)
+    (hp : ∀ x, 0 < p x) (hn : ∑ x, p x = 1) :
+    ∀ᶠ δ in 𝓝[>] (0:ℝ), δ ∈ Set.Ioo (0:ℝ) (1/2) ∧
+      ∃ q : TipPattern N → ℝ, (∀ x, 0 < q x) ∧ ∑ x, q x = 1 ∧
+        binaryChannel N route w δ *ᵥ q = p :=
+  by sorry
+end
+
+section
+open LevelTwoWern Matrix Filter Topology
+theorem ambiguity_threshold (n : ℕ) :
+    (∃ N M : Network, N.leaves.card = n ∧ N.leaves = M.leaves ∧
+      Valid N ∧ Valid M ∧ SimpleSuppression N ∧ SimpleSuppression M ∧
+      ExactLevelTwo N ∧ ExactLevelTwo M ∧ GirthSix N ∧ GirthSix M ∧
+      ¬ UnrootedIso N M ∧
+      ∀ a b c d, Displays M a b c d → Displays N a b c d) ↔ 7 ≤ n :=
+  by sorry
 end
 
 end LevelTwoWernChallenge

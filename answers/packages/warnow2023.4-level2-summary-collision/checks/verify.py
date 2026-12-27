@@ -229,6 +229,56 @@ def check_masks():
                 assert any(side & observed == a for side in sides) == ((a, b) not in impossible)
 
 
+def pooled(n, rows):
+    """Recover positive class masses by subset inversion, then check by propagation."""
+    d = Fraction(1, 1024)
+    masks = range(1 << n)
+    raw = [1 + x.bit_count()**2 for x in masks]
+    target = [Fraction(w, sum(raw)) for w in raw]
+    assert all(row.get(1 << i, 0) > 0 for row in rows.values() for i in range(n))
+    # One occurrence of each singleton belongs to its pendant edge.
+    interior = [[s for s, k in row.items() for _ in range(k - (s.bit_count() == 1))]
+                for row in rows.values()]
+    # The output is a bitwise union of the terminal bits and all internal gains.
+    # Subset probabilities for the union factor because the terminal bits are independent of the rest.
+    before = []
+    for m in masks:
+        contained = sum(target[x] for x in masks if not x & ~m)
+        avoid = sum((1-d)**sum(bool(s & ~m) for s in row)
+                    for row in interior) / len(interior)
+        before.append(contained / avoid)
+    for i in range(n):
+        bit = 1 << i
+        for m in masks:
+            if m & bit:
+                before[m] -= before[m ^ bit]
+    # Invert the independent error on each terminal bit.
+    q = before.copy()
+    for i in range(n):
+        bit = 1 << i
+        for m in masks:
+            if not m & bit:
+                a, b = q[m], q[m | bit]
+                q[m] = ((1-d)*a-d*b)/(1-2*d)
+                q[m | bit] = ((1-d)*b-d*a)/(1-2*d)
+    assert min(q) > 0 and sum(q) == 1
+    terminal = [sum(q[b] * d**(a ^ b).bit_count() * (1-d)**(n-(a ^ b).bit_count())
+                    for b in masks) for a in masks]
+    assert terminal == before
+    answer = [Fraction(0) for _ in masks]
+    for row in interior:
+        mass = terminal
+        for s in row:
+            updated = [(1-d)*p for p in mass]
+            for m, p in enumerate(mass):
+                updated[m | s] += d*p
+            mass = updated
+        for m in masks:
+            answer[m] += mass[m]/len(interior)
+    assert answer == target
+    return q
+
+
 def check_witness():
     n, core, pendant, paths = theta((2, 4, 4))
     root_edge = (7, 9)
@@ -249,6 +299,7 @@ def check_witness():
     assert len(first_clades) == 34 and first_clades == second_clades
 
     check_observations(n, first, second)
+    assert pooled(n, first) != pooled(n, second)
     assert absence_determinant(arcs, contacts, A) > 0 > absence_determinant(arcs, contacts, B)
 
     # The three-state partition ab | cd | efg.
@@ -269,7 +320,7 @@ def check_witness():
                 pattern[mask] += probability * row[mask] / occurrence[mask]
         assert pattern == {0: 1 - len(first_clades) * probability,
                            **{mask: probability for mask in first_clades}}
-    print("Seven-port witness: clades, distances, supports, conditional law and covariance signs pass.")
+    print("Verified clades, distances, supports, gain laws, covariance signs and pooled binary laws.")
 
 
 def check_six():

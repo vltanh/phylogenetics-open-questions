@@ -6,8 +6,8 @@
 \newcommand{\C}{\mathcal C}
 \newcommand{\Q}{\mathcal Q}
 \title{A sharp quartet ambiguity for level-two borrowing networks}
-\author{}
-\date{15 December 2026}
+\author{The-Anh Vu-Le}
+\date{}
 \setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
@@ -24,8 +24,10 @@ character distinguishes the examples on six observed leaves, the
 minimum for this pair. Under irreversible binary changes with fixed
 edge probabilities, the sign of a determinant of pairwise absence
 covariances distinguishes them using only four leaves. A conditional
-single-gain model admits a common law. These results leave the full
-WERN 2023 identifiability question open.
+single-gain model admits a common law. If edge probabilities can
+vary by unobserved character class, every valid network realizes every
+strictly positive pooled binary leaf law. The full WERN 2023
+identifiability question remains open.
 \end{abstract}
 
 \section{Observations and network model}
@@ -82,8 +84,8 @@ use WERN's reversible contact edges.
 \section{Seven-language construction}
 
 \begin{theorem}\label{thm:collision}
-There exist two different unrooted leaf-labelled level-two WERN
-topologies $N,N'$ on leaves $a$ through $g$, of girth six, with
+On the leaf set $\{a,b,c,d,e,f,g\}$ there exist nonisomorphic unrooted
+labelled graphs of girth six from level-two networks $N,N'$ satisfying
 $\C(N)=\C(N')$ and $\mathcal G(N)=\mathcal G(N')$.
 For each $k\ge0$, subdividing the pendant edge of $a$ and attaching
 a fresh leaf to the subdivision vertex, repeated $k$ times in each
@@ -114,7 +116,7 @@ $4,4,3$, and those of the second times $2,3,3$. Give every leaf time
 five. Genetic arcs point strictly forward in these times and each
 contact has equal endpoint times. Both contacts can be chosen
 independently, since genetic arcs strictly increase time and each
-contact forms its own same-time matching component. Thus all nine
+contact forms its own same-time matching component. Thus all
 histories are valid. The theta path lengths $2,4,4$ give cycles
 of lengths $6,6,8$. In $N$ the leaf distance from $b$ to $d$ is four
 edges. In $N'$ it is five, so the labelled graphs are different.
@@ -457,15 +459,105 @@ Exchanging $i,j$ reverses the sign. All the covariances depend
 only on singleton and pairwise absence probabilities.
 \end{proof}
 
-The sign concerns one law with fixed edge parameters. Pooling
-characters with different parameters need not preserve covariance
-identities. The calculation separates this particular pair under
-the specified mechanism. Whether the full WERN 2023 law identifies
-general level-two topologies remains open.
+\section{Unobserved variation in binary edge probabilities}
 
-\paragraph{Credits.}
-Tandy Warnow, Steven N. Evans and Luay Nakhleh posed the level-two
-question. The-Anh Vu-Le directed the research.
+A covariance sign for a fixed character need not survive pooling.
+Consider a latent class drawn independently for each character. The
+distribution of borrowing histories is common to the classes and can
+be any prescribed finite probability law. Within each class the
+genetic gain probabilities are fixed across histories and genetic
+gain trials are independent. As in the irreversible model, the root
+starts at zero. A leaf is one if any gain on its switched path succeeds.
+One can sample trials on all genetic edges before choosing the history
+and ignore trials on deleted edges.
+
+Let $L$ denote the leaf set and $X=\{0,1\}^L$ the binary patterns.
+For each class $b\in X$ take a template $z_b$ of gain trials on the
+genetic edges. Put a one on the edge entering leaf $x$ if $b_x=1$,
+and put zero elsewhere. Flip each trial bit independently with
+probability $\delta$. Thus each gain probability is $\delta$ or
+$1-\delta$. For a history $h$ and trials $z$ let $f_h(z)$ be the
+observed pattern. With history weights $w_h$ the matrix of class laws is
+\[
+ A_{ab}(\delta)=\sum_h w_h\sum_{z:f_h(z)=a}
+   \prod_e \begin{cases}
+          1-\delta & z(e)=z_b(e),\\
+          \delta & z(e)\ne z_b(e).
+        \end{cases}
+\]
+The entries are polynomials defined even outside the probability range.
+
+\begin{lemma}\label{lem:terminal}
+For every valid network, $f_h(z_b)=b$ for every history $h$.
+\end{lemma}
+\begin{proof}
+Each leaf has a genetic parent and cannot be the endpoint of a
+contact. Its pendant edge survives. The leaf has no outgoing edge,
+so the only pendant edge on its path is its own. The template
+therefore gives the prescribed bit.
+\end{proof}
+
+\begin{lemma}\label{lem:positive}
+All columns of $A(\delta)$ sum to one. For $0<\delta<1$ every
+entry is positive.
+\end{lemma}
+\begin{proof}
+Summing over the output partitions the trial vectors. The sum over
+trials factors into edge sums $(1-\delta)+\delta=1$ and the history
+weights sum to one. For any desired $a$ the trial vector $z_a$ has
+positive probability in every class. By Lemma~\ref{lem:terminal} it
+gives $a$ in every history.
+\end{proof}
+
+\begin{lemma}\label{lem:channel}
+Let $B(t)$ be a continuous real square matrix with unit column
+sums and $B(0)=I$. For any strictly positive probability vector $p$
+and all sufficiently small $|t|$, some strictly positive probability
+vector $q$ satisfies $B(t)q=p$.
+\end{lemma}
+\begin{proof}
+The determinant is continuous and equals one at zero. Near zero,
+$q=B(t)^{-1}p$ varies continuously from $p$. There are finitely many
+entries, so all remain positive on a common neighbourhood. The sum
+of the entries of $q$ equals that of $B(t)q$, which is one.
+\end{proof}
+
+\begin{theorem}\label{thm:pooled}
+On any valid network, for any fixed law of the histories and any
+strictly positive binary leaf law $p$, all sufficiently small
+$\delta>0$ admit strictly positive class probabilities giving exactly
+$p$ with the edge probabilities above.
+\end{theorem}
+\begin{proof}
+The entries of $A$ are continuous and summing the trial products gives
+unit column sums for all real $\delta$. At zero only $z_b$ contributes
+in column $b$. Lemma~\ref{lem:terminal} gives $A(0)=I$. Apply
+Lemma~\ref{lem:channel} and restrict to $0<\delta<1/2$.
+\end{proof}
+
+For an exact calculation on the seven-leaf examples use uniform
+history weights, $\delta=1/1024$ and $p(a)$ proportional to
+$1+|a|^2$, where $|a|$ counts the ones. The calculation in
+\texttt{checks/verify.py} recovers the class masses by first removing
+internal gains. Indeed the set of ones is the union of the terminal
+ones and the leaves reached by successful internal gains. Those sets
+are independent since the terminal trials are independent of the
+history and internal trials. For every leaf subset, divide the probability that the observed ones
+lie in it by the probability that the internal gains reach only that
+subset. Apply inclusion-exclusion, then invert the independent binary flips
+on the terminal edges. Exact forward propagation with the resulting
+positive class weights gives $p$ in both networks.
+
+The construction works simultaneously on any finite family of
+networks on the same leaves, taking $\delta$ small enough for each and
+using a separate class distribution on each network. It gives equality
+of the full pooled binary law even for distinct graphs with an
+arbitrary common positive law of the contact choices. This mixture
+allows the edge probabilities to vary jointly across characters. It
+does not impose a common rate multiplier, reveal the latent class, or
+supply the informative non-homoplastic states used by QTC. The
+identifiability question for the full WERN 2023 observation model
+at level two remains open.
 
 \begin{thebibliography}{9}
 \bibitem{wern23} T. Warnow, S. N. Evans and L. Nakhleh,

@@ -1,14 +1,14 @@
 version: v0.4
 project:
   name: A sharp quartet ambiguity for level-two borrowing networks
-  description: In temporal binary networks of exact level two, with simple root suppression and unrooted girth
-    at least six, quartet containment forces the same unrooted labelled graph at six leaves. At every size from
-    seven onward there are distinct graphs with equal unions of rooted clades, genetic gain sets, splits and quartets.
-    The seven-leaf pair requires six observed leaves to separate homoplasy-free supports. With fixed interior
-    irreversible binary edge probabilities and positive history weights, a determinant of pairwise absence covariances
-    has opposite signs on the two examples.
+  description: For binary temporal borrowing networks of exact level two with simple root suppression and
+    unrooted girth at least six, one-sided quartet containment between different unrooted labelled graphs
+    is possible exactly from seven leaves onward. The witnesses even have equal genetic clade unions. A
+    pattern on six observed leaves separates the character supports of the seven-leaf pair. A covariance
+    determinant separates their fixed irreversible binary laws. When edge probabilities vary jointly by
+    unobserved class, every valid network realizes every strictly positive pooled binary leaf law.
   authors:
-  - The-Anh Vu-Le (research director)
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -25,11 +25,13 @@ sources:
   type: original-proof
   relationship: formalizes
   location: ../../../docs/paper.pdf
-  note: Lean verifies the graph witnesses, iterated grafts at leaf a, minimum size bound with an explicit parallel-edge
-    counterexample, six-leaf recovery under quartet containment, partial observations with arbitrary hidden states,
-    the conditional gain law and the sign of the absence determinant. SimpleSuppression excludes contacts joining
-    the root children. UnrootedIso fixes the labels and forgets directions and contact marks. The probability
-    formulas describe individual laws, with no inference claim for pooled heterogeneous characters.
+  note: Lean proves the graph witnesses, grafting, threshold under simple suppression, character support
+    transfer and separation, conditional single-gain equality, fixed-parameter determinant and binary mixture
+    theorem. The latter uses independent gain trials within a class and continuity of matrix inversion.
+    Exact finite enumeration and the example of recovering mixing weights by subset inversion are executable
+    checks.
+  authors:
+  - The-Anh Vu-Le
 - title: Progress on Constructing Phylogenetic Networks for Languages
   authors:
   - Tandy Warnow
@@ -43,34 +45,34 @@ sources:
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Lean verifies the graph witnesses, iterated grafts at leaf a, minimum size bound with an explicit parallel-edge
-    counterexample, six-leaf recovery under quartet containment, partial observations with arbitrary hidden states,
-    the conditional gain law and the sign of the absence determinant. SimpleSuppression excludes contacts joining
-    the root children. UnrootedIso fixes the labels and forgets directions and contact marks. The probability
-    formulas describe individual laws, with no inference claim for pooled heterogeneous characters.
+  scope: Contacts allow copying in either direction. The determinant requires positive history weights and
+    fixed interior edge probabilities. In the mixture, the history law is fixed and the class-dependent
+    gain probabilities stay strictly between zero and one. This result concerns pooled binary data. Identifiability
+    from the full WERN 2023 observations at level two remains open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Partial
+  result_status: Partial
 automation:
   methods:
   - method: agent
-    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
-      verified Con-Ron.
-    prompting_notes: Check root suppression, quartet containment, character support and edge probabilities.
+    tool_setup: Graph decompositions, path proofs, exact finite cases and continuous matrix inversion in
+      Lean.
   notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: Lean verifies the graph witnesses, iterated grafts at leaf a, minimum size bound with an explicit
-    parallel-edge counterexample, six-leaf recovery under quartet containment, partial observations with arbitrary
-    hidden states, the conditional gain law and the sign of the absence determinant. SimpleSuppression excludes
-    contacts joining the root children. UnrootedIso fixes the labels and forgets directions and contact marks.
-    The probability formulas describe individual laws, with no inference claim for pooled heterogeneous characters.
+  divergences: Lean proves the graph witnesses, grafting, threshold under simple suppression, character
+    support transfer and separation, conditional single-gain equality, fixed-parameter determinant and binary
+    mixture theorem. The latter uses independent gain trials within a class and continuity of matrix inversion.
+    Exact finite enumeration and the example of recovering mixing weights by subset inversion are executable
+    checks.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  notes: Switch enumeration tests the clade and quartet observations. Exact rational probabilities check
+    the law of the latent classes on each network.
 alignment:
   status: lean-verified
   statements:
@@ -138,3 +140,23 @@ alignment:
     module: LevelTwoWern.Solution
     status: lean-verified
     source: Theorem 4, lower bound for observed leaves
+  - lean: LevelTwoWernChallenge.terminal_pattern
+    module: LevelTwoWern.Solution
+    status: lean-verified
+    source: Lemma 7, terminal templates
+  - lean: LevelTwoWernChallenge.channel_inverse
+    module: LevelTwoWern.Solution
+    status: lean-verified
+    source: Lemma 9, inversion through the identity
+  - lean: LevelTwoWernChallenge.positive_channel
+    module: LevelTwoWern.Solution
+    status: lean-verified
+    source: Lemma 8, strict positivity and unit sums
+  - lean: LevelTwoWernChallenge.pooled_binary
+    module: LevelTwoWern.Solution
+    status: lean-verified
+    source: Theorem 10, arbitrary positive pooled binary law
+  - lean: LevelTwoWernChallenge.ambiguity_threshold
+    module: LevelTwoWern.Solution
+    status: lean-verified
+    source: Theorem 3, one-sided ambiguity threshold
