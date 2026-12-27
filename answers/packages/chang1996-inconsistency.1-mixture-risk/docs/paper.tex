@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\scor}{\mathcal S}
+\title{When rate mixtures mislead distance and likelihood methods}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every nonconstant finite mixture of nonnegative site rates and every alphabet size $q\ge2$, some positive-length quartets lead homogeneous maximum likelihood to a specific wrong topology almost surely. A symmetric fit on that topology beats even the general $q$-state Markov model on the other splits. We give a sufficient radius, including a rational certificate with DNA and positive rates. For quartet distance methods we determine how the fraction of misleading assignments of pendant lengths changes with the internal length. For arbitrary decisions from pattern counts, a triangular calculation gives necessary and sufficient conditions for inconsistency and its prevalence under a specified parameter distribution, including ties.
+\end{abstract}
+
+\section{An exact criterion using counts}
+
+Chang \cite[pp.~191--192]{C} asks when rate variation causes topology errors in the limit and how common these errors are. Prevalence requires a choice of population of trees and parameters. We first give a criterion in terms of the single-site probabilities and the decision rule. Its finite steps can be expensive and the criterion involves limits. Sections 2 and 3 give direct branch conditions for specific methods.
+
+Sites are independent with common law $p$ on a finite alphabet of observed patterns across the taxa. For instance, draw the rate vector independently at each site, use it for the whole tree and integrate out the rate and internal states to obtain $p$. Fix the source split or topology and a deterministic reconstruction rule using the count vector. Specify its treatment of ties and undefined distances. Strong consistency means eventual return of the source almost surely. The rule can compute empirical distances or compare likelihoods. For the latter, given counts $j$, maximize $\prod_\ell Q_\ell^{j_\ell}$ on each compact pure model, using $0^0=1$. For semialgebraic models with algebraic data the comparisons reduce to real quantifier elimination by quantifying the candidate parameters. An empty or ambiguous report may itself be scored as an error.
+
+For integers $1\le n\le m$, list all error counts $j$ with total $|j|\in[n,m]$ in increasing order of total, breaking equal totals arbitrarily. Define
+\[
+ p_j=\frac{|j|!}{\prod_\ell j_\ell!}\prod_\ell p_\ell^{j_\ell},
+ \qquad
+ K_{ij}=\frac{\prod_\ell\binom{j_\ell}{i_\ell}}{\binom{|j|}{|i|}}
+ \quad(i\le j)
+\]
+where the order in parentheses is coordinatewise. Otherwise put $K_{ij}=0$. Set
+\[
+ u_j=1-\sum_{i\ne j}u_iK_{ij},\qquad F_{nm}(p)=\sum_j u_j p_j.
+\]
+Only earlier terms enter the recursion. Put $F_{nm}=0$ for $m<n$.
+
+\begin{theorem}\label{windows}
+$F_{nm}$ is the probability of at least one error in the window. It equals the maximum of $\sum_i f_i p_i$ subject to $\sum_i f_i K_{ij}\le1$ for all $j$, even if $f$ can have either sign. Failure of strong consistency is equivalent to
+\[
+ \exists c>0\ \forall n\ge1\ \exists m\ge n:\quad F_{nm}(p)>c.
+\]
+For a measurable family $p(\theta)$ and probability measure $\pi$ on parameters of a fixed source topology, its prevalence is
+\[
+ \lim_{n\to\infty}\lim_{m\to\infty}
+ \sum_j u_j\,\frac{|j|!}{\prod_\ell j_\ell!}
+       \int\prod_\ell p_\ell(\theta)^{j_\ell}\,d\pi(\theta).
+\]
+For varying topology, average the corresponding conditional answers.
+\end{theorem}
+
+\begin{proof}
+First suppose all patterns have positive mass. In a word of length $m$ let $H_i$ indicate visiting count $i$, $A_i$ that it is the first error in the window, $B_i$ that it is the last, and $U$ any error in the window. Conditional on visiting $j$, the prefix of length $|j|$ is a uniform arrangement. Its subprefix visits $i$ with probability $K_{ij}$. Given the subprefix counts, its ordering is uniform independently of the rest. Hence, writing $\tilde u_i=\Prob(A_i=1\mid H_i=1)$ and $v_j=\E B_j$,
+\[
+ \E(A_iH_j)=\tilde u_i K_{ij}p_j,\qquad
+ \E(H_iB_j)=K_{ij}v_j .
+\]
+Indeed the last-error restriction after $j$ depends only on $j$ and the future. These formulas include incompatible counts, for which both sides vanish. Sum the first over $i$ and the second over $j$. Uniqueness in the triangular system gives $\tilde u=u$ and
+\[
+ \sum_i u_iK_{ij}=1,\qquad \sum_j K_{ij}v_j=p_i.
+\]
+Consequently $\sum_i f_i p_i\le\sum_jv_j=\E U$, with equality at $u$. For zero pattern probabilities compute the same $u$ using an auxiliary full-support law. Only reachable counts contribute. Every subcount of a reachable count is reachable, so the same identities give equality and optimality upon setting $v_j=0$ for unreachable counts.
+
+Let $G_n=\lim_m F_{nm}$, the probability of an error at some time from $n$ on. By continuity of probability on monotone sequences, $a=\lim_n G_n$ is the probability of infinitely many errors. If $a>0$ take $c=a/2$. Conversely the displayed condition implies $G_n\ge c$ for every $n$.
+
+The event of infinitely many errors is invariant under every permutation of finitely many sites, since all sufficiently long prefixes keep their counts. Approximate the event in probability within $\eta$ by a cylinder on the first $k$ sites. Such approximation holds since the class of approximable events contains cylinders and is closed under complements and countable unions by finite truncation. Swap the first block with the next $k$ sites. The swapped cylinder is independent of the original, has equal mass and approximates the same event within $\eta$. Thus $|a-a^2|\le4\eta$. Letting $\eta$ decrease to zero gives $a\in\{0,1\}$. Its integral is the required prevalence. The coefficients $u$ are independent of the sampling law, so bounded convergence applied successively to the window probabilities gives the formula.
+\end{proof}
+
+For weak consistency one needs just $F_{nn}\to0$. For eventual selection of a particular wrong topology, take all reports other than that topology as errors and test for $a=0$. These distinctions matter at boundaries where limiting scores tie. For a simpler sufficient condition, any locally constant decision around $p$ is eventually made almost surely by the strong law. For likelihood, a strict population gap with $p$ of full support suffices when the winning model contains a positive witness. Section 3 gives a uniform comparison that also works near some boundary distributions.
+
+\section{Distance methods on a quartet}
+
+Let $q\ge2$ be the alphabet size. Use a uniform root and, at a site with scalar rate $R$, transition matrix
+\[
+ K_t(x,y)=t\ind_{x=y}+(1-t)/q,\qquad t=\exp(-R l)
+\]
+on an edge of length $l$. This $K$ denotes a mutation kernel. A copy with probability $t$ and an independent uniform draw otherwise give that kernel. The finite rate law has weights $w_i$ on $R_i\ge0$ with distinct rates of positive weight. Write
+\[
+ L(l)=\E e^{-Rl},\qquad g(l)=-\log L(l).
+\]
+Symmetry and $K_tK_u=K_{tu}$ give conditional matrix $K_{L(l)}$ between leaves at path length $l$ after mixing. Homogeneous correction of the mismatch fraction in these units converges to $g(l)$ by the strong law. In conventional Jukes--Cantor units this is $3g(4l/3)/4$. The symmetrized log determinant distance of \cite[(4.4)]{C} is a positive multiple of $g(l)$ since the nonconstant eigenvalues are $L(l)$. Its empirical version converges too, since the marginals and determinant are positive.
+
+\paragraph{Exchange.}
+For functions $t,u$ of the rate,
+\[
+ 2\cov(t,u)=\sum_{i,j} w_i w_j(t_i-t_j)(u_i-u_j).
+\]
+For $t_i=e^{-R_i b},u_i=e^{-R_i d}$ with $b,d>0$ the covariance is positive, even after reweighting proportionally to $w_i e^{-R_i s}$. Hence
+\[
+ L(s)L(s+b+d)>L(s+b)L(s+d),\quad
+ g(s)+g(s+b+d)<g(s+b)+g(s+d).
+\]
+The function $g$ is continuous and strictly increasing with $g(0)=0$. Taking $s=0$ proves subadditivity on nonnegative lengths. Thus the limiting distances satisfy the triangle inequalities.
+
+\paragraph{Choosing a split.}
+Write $x,x',y,y',z,z'$ for distances in order $AB,CD,AC,BD,AD,BC$, and $X=x+x',Y=y+y',Z=z+z'$. The quartet criterion of Cavender and Felsenstein chooses a minimum sum. Neighbor joining does too, since the criterion for $AB$ is $2x$ minus the row sums at $A,B$, or $X-(X+Y+Z)$, with the same expression for $CD$.
+
+For a metric with $X\le Y,Z$, the Barry and Hartigan least squares criterion as defined in \cite[Section 4]{C} has minimum squared residual $(Y-Z)^2/4$ on $AB|CD$. Indeed the other fitted sums must coincide, giving the lower bound by Cauchy--Schwarz on four residuals. To attain it, take the pendant lengths and internal length to be
+\[
+ \frac14\left(
+ \begin{array}{c}
+  2x+y+z-z'-y'\\
+  2x+z'+y'-y-z\\
+  2x'+y+z'-z-y'\\
+  2x'+z+y'-y-z'\\
+  Y+Z-2X
+ \end{array}\right).
+\]
+The triangle inequalities give nonnegative pendants. Substitution gives the claimed error. If $X<Y,Z$, a fit on $AC|BD$ has sums $\hat Y\le\hat X=\hat Z$. For $Y\ge Z$, the difference $(Y-\hat Y)-(X-\hat X)$ exceeds $Y-Z$. For $Z>Y$, the difference $(Z-\hat Z)-(X-\hat X)$ exceeds $Z-Y$. In either case the error is strictly larger by the same inequality. Interchange $Y,Z$ for the other fit. By symmetry tied minima have equal best errors. The remaining split, when there is one larger sum, cannot improve on them by the same lower bound. A strict optimum persists under small perturbations by continuity of distance to a set, even if the observed distances violate a triangle inequality.
+
+\begin{theorem}\label{distance}
+Fix distinct positive pendant lengths $a<b<c<d$ and assign them uniformly to the leaves of a resolved quartet with internal length $e>0$. Define
+\[
+ \begin{aligned}
+ B_e&=g(a+b+e)+g(c+d+e),\\
+ C_e&=g(a+c+e)+g(b+d+e),\\
+ D_e&=g(a+d+e)+g(b+c+e).
+ \end{aligned}
+\]
+There are unique $0<u<v$ with $B_u=C_0$ and $B_v=D_0$. For each distance criterion above, the probability of a strictly preferred wrong split at the limit is $2/3$ for $e<u$, $1/3$ for $u\le e<v$, and zero for $e\ge v$.
+\end{theorem}
+
+\begin{proof}
+Exchange applied at $a+b+e$ with increments $c-b,d-a$ and at $a+c+e$ with increments $b-a,d-c$ gives $B_e<C_e<D_e$. At $e=d-a+1$ even the first argument of $B_e$ exceeds both arguments of $D_0$. Continuity and strict increase give the thresholds. Each matching of sorted lengths within the true cherries has probability $1/3$. Use subscript zero for that matching and $e$ for its rivals. The first matching always wins when true. The second loses strictly just when $B_e<C_0$, the third just when $B_e<D_0$. This proves the formula. A strict win implies eventual selection almost surely. A tie at a threshold is excluded from the strict error event.
+\end{proof}
+
+For the family in \cite[Table 1]{S} with source $AC|BD$, lengths $b$ at $A,B$ and $a$ elsewhere, the true sum is $2g(a+b)$ and $AD|BC$ has the larger sum $2g(2a+b)$. Subtracting the true sum from the $AB|CD$ sum gives $g(2b+a)-2g(a+b)+g(3a)$. This decreases strictly as $b>0$ increases. For a step $t>0$, each of the increments of width $t$ starting at $2b+a$ and $2b+a+t$ is smaller than the increment starting at $a+b$, by exchange. A zero is therefore unique if it exists. Theorem~\ref{distance} provides explicit failure intervals for the finite scalar application of the nonlinear correction criterion in \cite{T}.
+
+\section{A uniform likelihood comparison}
+
+Use the same scalar model, this time with pendant lengths $a,b,c,d$ in leaf order $A,B,C,D$ without sorting, and internal length $e$. For fitting, each split may have any compact family of pattern laws containing the symmetric homogeneous fits and contained in the general Markov model on that split with $q$ states per vertex. This includes taking closures of the symmetric fits. The general model uses a single root distribution and a stochastic matrix at each edge, independently transmitting given the parent. Its parameter space is compact. For empirical frequencies $f$ write $\scor_f(Q)=\sum_y f_y\log Q_y$, omitting terms of zero weight and assigning $-\infty$ for zero fitted probability of an observed pattern.
+
+\begin{theorem}\label{lik}
+For every such rate law and every $b,d>0$ there is $r>0$ such that if $a,c,e>0$ and $a+c+e<r$, maximum likelihood over any such families eventually selects $AC|BD$ almost surely, whichever split generated the data. In particular, on $AB|CD$ and $AD|BC$ it is positively misleading. For the uniform distribution on source splits at these lengths the probability of inconsistency is $2/3$.
+\end{theorem}
+
+\begin{proof}
+Put $t_i=e^{-R_i b}$ and $u_i=e^{-R_i d}$, with means $m,n$ in $(0,1)$. The exchange calculation gives $\cov(t,u)>0$. Start at $a=c=e=0$. The common star law $p_*$ is concentrated on $(x,y,x,v)$, where its mass is
+\[
+ p(x,y,v)=\frac1q\E[K_t(x,y)K_u(x,v)].
+\]
+Here $x$ is uniform and, conditional on it and the rate, the other two states are independent. The $(x,y)$ and $(x,v)$ marginals are $K_m(x,y)/q$ and $K_n(x,v)/q$. Write $L_x(y,v)=K_m(x,y)K_n(x,v)$ and $J(y,v)=\sum_z L_z(y,v)/q$.
+
+\paragraph{Upper bound for either rival.}
+Any positive general Markov fit $Q$ on $AB|CD$ satisfies
+\[
+ Q(x,y,x,v)=\sum_{j=1}^q w'_j A_j(x,y)B_j(x,v)
+       \le q\,\mu(x,y)\nu(x,v).
+\]
+Condition on the state at an endpoint of the internal edge. The sides are independent given that state, by factorization on the tree. The $A_j,B_j$ are the conditional side laws, arbitrary for states of zero weight. Take $\mu=\sum_j A_j/q$ and $\nu=\sum_j w'_jB_j$. On $AD|BC$, use the $CB$ side first and the $AD$ side second, obtaining the same inequality on the diagonal. By taking logs and using the marginal laws, we obtain
+\[
+ \scor_{p_*}(Q)\le\E_p\log(L_x(y,v)/q).
+\]
+Indeed for a positive probability vector $h$, $\sum h\log(\mu/h)\le\sum(\mu-h)=0$. Apply this separately to each marginal. The upper bound uses only the product inequality, so it holds even for other fits satisfying it.
+
+\paragraph{An improving fit on the preferred split.}
+On $AC|BD$, copy exactly to $A,C$, and use internal matrix $K_{1-\delta}$ followed by $K_m,K_n$ at $B,D$. With the root at the $AC$ end, diagonal mass is
+\[
+ W_\delta(x,y,v)=\frac{(1-\delta)L_x(y,v)+\delta J(y,v)}q
+            =\frac{L_x(y,v)}q(1+\delta Z),\qquad Z=\frac{J(y,v)}{L_x(y,v)}-1.
+\]
+Define $D(m)=qm/[(1-m)(1+(q-1)m)]$. Then
+\[
+ \sum_y K_t(x,y)\frac{K_m(z,y)}{K_m(x,y)}
+  =\begin{cases}1&z=x,\\1-D(m)(t-m)&z\ne x.\end{cases}
+\]
+To see this, average
+\[
+ \frac{K_t(x,y)}{K_m(x,y)}
+ =\frac{1-t}{1-m}+\ind_{x=y}\frac{q(t-m)}{(1-m)(1+(q-1)m)}
+\]
+against $K_m(z,y)$. Multiply the two overlap formulas conditional on $x$ and the rate. Average over uniform $z$ and then the rate. The linear terms vanish, giving
+\[
+ G=\E_p Z=\frac{q-1}{q}D(m)D(n)\cov(t,u)>0,\qquad V=\E_p Z^2<\infty.
+\]
+For $h\ge-1/2$, $\log(1+h)\ge h/(1+h)\ge h-2h^2$ by applying $\log x\le x-1$ to the reciprocal. As $Z\ge-1$, any $0<\delta\le1/2$ guarantees a gain of at least $\gamma=\delta G-2\delta^2V$ over the upper bound. For example $\delta=\min(1/2,G/[4(1+V)])$ makes $\gamma>0$.
+
+\paragraph{A positive witness and a radius.}
+Replace the exact copies to $A,C$ by $K_{1-s}$, $0<s<1$. The resulting fit $W$ is a homogeneous symmetric tree with strictly positive finite lengths, obtained by summing $W_\delta(z,y,v)K_{1-s}(z,x)K_{1-s}(z,x')$ over $z$ at $(x,y,x',v)$. It retains at least $(1-s)^2 W_\delta$ on the diagonal. Every pattern has probability at least
+\[
+ c_0=(1-\delta)(1-m)(1-n)s^2/q^5
+\]
+by retaining the term $z=x$ and using the uniform components of the kernels. Choose $s$ with $h=\gamma+2\log(1-s)>0$, for example $s=1-\exp(-\gamma/4)$. Then $\scor_{p_*}(W)-\scor_{p_*}(Q)\ge h$ uniformly for positive rivals.
+
+For any law $f\ge(1-\varepsilon)p_*$ coordinatewise and $0<\varepsilon<1$,
+\[
+ \scor_f(W)-\scor_f(Q)\ge (1-\varepsilon)h+\varepsilon\log c_0 .
+\]
+The excess mass is $\varepsilon$, and $W/Q\ge c_0$ there. Choose $\varepsilon$ making the right side positive, for instance $h/[2(h+|\log c_0|+1)]$. This argument applies to any reference law, positive witness and uniform gap. Strict inequalities on the support define a relative neighborhood. For a full-support reference, a strict gap between the maxima of the expected scores implies the witness condition whenever the winning score is finite. This gives a direct robustness argument related to \cite[Lemma 8]{M}.
+
+Let $M=\max_i R_i>0$. The true law $P$ satisfies
+\[
+ P\ge \exp[-M(a+c+e)]p_*
+\]
+by taking just the copy terms on the edges to $A,C$ and the internal edge in each rate class. In that event the other transitions give exactly the corresponding star component. This argument applies on every split. Take
+\[
+ r=-\log(1-\varepsilon)/M.
+\]
+For $a+c+e<r$ the required domination holds strictly on the support of $p_*$. By the strong law it holds eventually for empirical frequencies, simultaneously for all patterns. Since some positive rate has positive weight and all generating edges are positive, every pattern eventually occurs almost surely. A rival with a zero then has zero likelihood. Product likelihood attains its maximum by compactness. Thus the only maximizing topology is eventually $AC|BD$.
+\end{proof}
+
+For the distance rules, as $a,c,e$ tend to zero the strict comparison is $g(b+d)<g(b)+g(d)$, again favoring $AC|BD$. It persists for sufficiently small positive lengths. Hence there is a common open region giving the stated probability for all these methods. For the binary alphabet the likelihood argument applies both to Chang's invariant fraction anywhere in $(0,1)$ and to arbitrary distinct positive scalar rates with positive weights. The construction uses a common short-edge bound and does not require the specific branch parameters of \cite[Theorem 5.3]{C}.
+
+\section{Exact checks}
+
+Take $q=4$, equally likely rates $1,16$ and $b=d=\log(8/7)$ in the eigenvalue units of Section 2. With $T=7/8$,
+\[
+ m=n=(T+T^{16})/2,\qquad L(2b)=(T^2+T^{32})/2 .
+\]
+Direct rational summation gives $G>13/50$ and $V<7/2$. Explicitly, sum $Z$ and $Z^2$ over $(x,y,v)$ with weights
+\[
+ [K_T(x,y)K_T(x,v)+K_{T^{16}}(x,y)K_{T^{16}}(x,v)]/8.
+\]
+Set $\delta=1/50$, $s=1/5000$, $\varepsilon=1/21000$. Then
+\[
+ h>\frac{13}{2500}-\frac{7}{2500}-\frac{2}{4999}>
+ \frac{19}{10000},\qquad
+ c_0=\frac{(1-\delta)(1-m)^2s^2}{4^5}>2^{-37}.
+\]
+Here $\log(1-s)\ge-s/(1-s)$. Since $\log 2\le1$, the transported score difference exceeds $(1-\varepsilon)19/10000-37\varepsilon>0$. Thus $a+c+e<1/336000$ with all edges positive suffices, by $e^{-x}\ge1-x$.
+
+For the distance comparison, let $l_{ij}$ denote the path length. Each of $l_{AC}$ and $l_{BD}-2b$ is at most $a+c+e$. Thus
+\[
+ L(l_{AC})L(l_{BD})\ge(1-\varepsilon)^2L(2b)
+ \ge(1-2\varepsilon)L(2b)>m^2.
+\]
+The last inequality uses the displayed rational values. Each competing product is at most $m^2$. Hence the chosen split agrees for all the methods here. This region is sufficient. For example, its short-edge restriction uses only one term to bound a pattern probability and discards most of the information about the excess mass.
+
+The accompanying program independently sums the pattern probabilities including both internal states of the positive witness. It also tests Theorem~\ref{windows} against direct enumeration of binary words. For fair sampling in the window from length $3$ through $10$, the probability of ever seeing equal counts is $79/128$, while the probability of ever seeing a strict majority of ones is $351/512$.
+
+\section{Interpretation and proof scope}
+
+Rates shared across branches differ from the complementary assignments of \cite{P,V}. In those examples the pendant probabilities change in opposing directions. For likelihood, a witness in the smallest fitted family beating even the largest rival family also beats every intermediate family. This inclusion argument applies to the Kimura comparison of \cite[Theorem 30]{V}. The cited phase transition and perturbation calculations are external results.
+
+The Lean development proves the window optimization under the first and last visit identities, finite averaging, and the tail criterion under the monotonicity and limit hypotheses. It proves the distance exchange, sorted thresholds and strict risk formula, the metric fit and strict residual bound. It verifies the product bound from conditional side laws, the star calculation, the improving tree and the comparison under a coordinatewise lower bound. For the $AB|CD$ source it derives eventual strict comparison against every positive fit satisfying the product bound for every convergent sequence of frequency laws. It checks the rational moment and margin inequalities. The manuscript supplies the sampling arguments, passage to general priors, interpretation of the distances and random assignments, tree conditional independence, common star argument for the other sources, and treatment of zeros and maximization.
+
+\begin{thebibliography}{9}
+\bibitem{C} J. T. Chang. \href{https://doi.org/10.1016/0025-5564(95)00172-7}{Inconsistency of evolutionary tree topology reconstruction methods when substitution rates vary across characters}. Mathematical Biosciences 134 (1996), 189--215.
+\bibitem{S} E. Susko, Y. Inagaki and A. J. Roger. \href{https://doi.org/10.1093/molbev/msh159}{On inconsistency of the neighbor-joining, least squares, and minimum evolution estimation when substitution processes are incorrectly modeled}. Molecular Biology and Evolution 21 (2004), 1629--1642.
+\bibitem{T} E. J. McTavish, M. Steel and M. T. Holder. \href{https://doi.org/10.1016/j.ympev.2015.07.027}{Twisted trees and inconsistency of tree estimation when gaps are treated as missing data}. Molecular Phylogenetics and Evolution 93 (2015), 289--295.
+\bibitem{P} D. \v{S}tefankovi\v{c} and E. Vigoda. \href{https://doi.org/10.1080/10635150701245388}{Pitfalls of heterogeneous processes for phylogenetic reconstruction}. Systematic Biology 56 (2007), 113--124.
+\bibitem{V} D. \v{S}tefankovi\v{c} and E. Vigoda. \href{https://doi.org/10.1089/cmb.2006.0126}{Phylogeny of mixture models: robustness of maximum likelihood and non-identifiable distributions}. Journal of Computational Biology 14 (2007), 156--189.
+\bibitem{M} F. A. Matsen and M. Steel. \href{https://doi.org/10.1080/10635150701627304}{Phylogenetic mixtures on a single tree can mimic a tree of another topology}. Systematic Biology 56 (2007), 767--775.
+\end{thebibliography}
+\end{document}

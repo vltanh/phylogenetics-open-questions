@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem*{answer}{Published resolution}
+\title{Minimum quartet inconsistency above the quartet-cleaning threshold}
+\author{Formal Phylogenetics project\\\small Literature note}
+\date{}
+\begin{document}
+\maketitle
+Gramm and Niedermeier ask whether one can find a tree with at most $(n-3)/2+k$ erroneous quartets in fixed-parameter time in $k$ \cite[\S8, p.~739]{gn}. Gramm's thesis states the same question \cite[\S6.7, question~6, p.~107; \S9.4]{gramm}. Niedermeier repeats it in his book \cite[section on minimum quartet inconsistency]{book}. The input gives one of the three topologies for each four-element subset of $n\ge4$ labelled taxa, with unit weights. The error count is the number of prescribed topologies that an unrooted binary tree fails to display. Since it is integral, the budget is $b=\lfloor(n-3)/2\rfloor+k$ for integral $k\ge0$.
+
+\begin{answer}
+The complete, unweighted search problem above is fixed-parameter tractable in $k$. Matthias Mnich explicitly answers the question in the affirmative in \cite[\S5.4, p.~162, paragraph following Theorem~5.10]{mnich}, citing the linear-error algorithm of Wu, You and Lin \cite[Theorem~2.4 and Figure~2, pp.~170--171]{wu}.
+\end{answer}
+Mnich phrases the decision problem as deletion of quartets until the remaining partial table is consistent. For any candidate tree, deleting precisely its disagreements leaves a consistent set. Conversely, a tree displaying all undeleted quartets violates at most the number deleted. The equivalence uses no extra compatibility promise on the original complete table.
+
+\begin{proof}[Derivation of the search bound]
+For any fixed $c>0$, Wu, You and Lin's algorithm returns an optimal tree if at most $cn$ errors suffice and reports overflow otherwise. The printed bound is $O(n^5+2^{4c}n^{12c+2})$. Taking $c=3/2$ gives $O(n^{20})$. If $k\le n$, then $b\le\lfloor3n/2\rfloor$. In this case run their algorithm. An overflow answer rules out budget $b$; if a tree is returned, compute its error count and return it precisely when the count is at most $b$. This last test is essential because an optimal tree may meet the linear cap while missing $b$.
+
+If $k>n$, enumerate unrooted binary trees on the $n$ labels and test the same error count. For an explicit bound compatible with the graph encoding in the Lean draft, number the $n-2$ internal vertices in addition to the leaves. Enumerate subsets of the fewer than $4n^2$ possible ordered adjacency entries and discard invalid encodings, keeping each undirected edge only in increasing order. Degree, connectivity and the edge count characterize the valid trees. Every unrooted binary leaf-labelled tree has such an encoding. For a valid graph precompute its leaf splits by deleting one edge at a time. A quartet $ab\mid cd$ is displayed precisely when some split separates $\{a,b\}$ from $\{c,d\}$. Scanning the edges for each quartet takes $O(n^5)$, and elementary graph traversal supplies the splits within this bound. The resulting $O(2^{4n^2}n^5)$ search is bounded by a computable function of $k$ on this branch. The two cases give a deterministic FPT search algorithm, with a negative answer when no tree meets the budget.
+\end{proof}
+
+The fixed-parameter answer and the linear-error algorithm belong to the cited sources. The explanation of the two cases makes the parameter dependence explicit. The all-trees enumeration is intentionally elementary. The historical catalogue already recorded this deduction; its statement that the printed answer had not been found is corrected by the citation to Mnich. The related project PR~596 concerns a superlinear error promise. The problem here has an additive excess over a threshold linear in $n$.
+
+\begin{thebibliography}{9}
+\bibitem{gn} J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum quartet inconsistency. \emph{Journal of Computer and System Sciences} 67 (2003), 723--741. \href{https://doi.org/10.1016/S0022-0000(03)00077-1}{Journal article}.
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. 2003. \href{https://d-nb.info/973911271/34}{Thesis}.
+\bibitem{book} R. Niedermeier. \emph{Invitation to Fixed-Parameter Algorithms}. Oxford University Press, 2006. \href{https://doi.org/10.1093/acprof:oso/9780198566076.001.0001}{Book}.
+\bibitem{wu} G. Wu, J.-H. You and G. Lin. A polynomial time algorithm for the minimum quartet inconsistency problem with $O(n)$ quartet errors. \emph{Information Processing Letters} 100 (2006), 167--171. \href{https://doi.org/10.1016/j.ipl.2006.05.013}{Journal article}.
+\bibitem{mnich} M. Mnich. \emph{Algorithms in Moderately Exponential Time}. Technische Universiteit Eindhoven, 2010. \href{https://pure.tue.nl/ws/files/3374840/201010875.pdf\#page=163}{Published thesis, printed p.~162}.
+\end{thebibliography}
+\end{document}

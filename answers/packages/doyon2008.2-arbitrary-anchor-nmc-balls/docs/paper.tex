@@ -1,0 +1,395 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\R}{\mathcal R}
+\title{Exact neighborhoods around arbitrary gene-tree reconciliations}
+\author{The-Anh Vu-Le\\\small Draft developed with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Given a gene tree, a species tree, and any valid reconciliation between them,
+we count and enumerate all reconciliations within a prescribed nearest
+mapping change (NMC) distance of that reconciliation. The anchor need not
+be a most parsimonious map. Our method uses the established additive
+characterization of NMC distance to compute an exact distance histogram,
+then constructs a finite grammar whose retained productions have productive
+children. Every map in the requested ball has exactly one valid derivation,
+and every valid derivation emits a map in that ball. This addresses the
+arbitrary-anchor neighborhood exploration requested by Doyon, Chauve and
+Hamel in 2008. A direct implementation has polynomial preprocessing and
+working space and linear delay per explicit mapping. Lean verifies the
+counting identities, support bound, and soundness, completeness, and
+uniqueness of the derivation representation. Resource bounds are a separate
+implementation analysis; the known shortest-path interpretation of the NMC
+metric is cited from the original work. Dynamic programming and productive
+grammar enumeration are established methods, applied here to the specific
+arbitrary-anchor target.
+\end{abstract}
+
+\section{The target and prior work}
+
+Doyon, Chauve and Hamel~\cite{doyon2008} introduced nearest mapping change
+operators for exploring a finite gene-tree/species-tree reconciliation space.
+Their exhaustive exploration starts at the most parsimonious reconciliation.
+Section~6 asks for efficient exploration near an arbitrary supplied
+reconciliation, using downward as well as upward changes. The journal
+successor~\cite{doyon2009}, Section~4.2, retains an enumeration tree rooted
+at the minimum reconciliation. The later probabilistic method~\cite{doyon2012},
+Section~2.2, likewise truncates that minimum-rooted tree by distance.
+
+We give exact counts and a direct enumeration of arbitrary-anchor balls.
+The enumerator constructs complete maps only inside the requested ball;
+its preprocessing deals with polynomially many cell/distance states and
+their productions. Its output order is a grammar order. Successive outputs
+need not be adjacent NMC moves. Thus the result supplies the requested
+neighborhood exploration, without claiming a constant-amortized sequence
+of individual NMC edits or a Hamiltonian traversal of the ball.
+
+The nearly optimal enumeration problem of Wu and Zhang~\cite{wu2011}
+has a different target: improving succinct traversal beyond their existing
+time proportional to the number of vertices times the number of output
+maps. We make no improvement claim for that result. Likewise, generic
+sum--product recurrences and enumeration from productive derivations are
+standard techniques. The contribution here is their concrete arbitrary-anchor
+specialization, with a proof that preserves the original cell constraints
+and distinguishes positions having identical rooted subtrees. Our source
+audit found no arbitrary-anchor ball algorithm in the inspected successors;
+it is not an exhaustive guarantee of novelty.
+
+\section{The cell model and the established distance}
+
+Let $S$ be a rooted binary species tree represented by a finite,
+prefix-closed set $V$ of binary-word addresses. A vertex has either zero
+or two children. The root is the empty word. Its cell set $\C$ contains
+$(p,0)$ for every species vertex and $(p,1)$ for every nonroot vertex;
+the latter is the edge entering $p$. There is no ancestral stem cell.
+Put $n=|V|$ and $q=|\C|=2n-1$. Gene leaves carry species-leaf labels,
+with repeated labels permitted. The gene tree is rooted and binary, has
+$m$ vertices, and its vertices are distinguished by their positions.
+
+For cells $c=(p,e)$ and $d=(r,f)$, define
+\[
+ c\leadsto d\quad\Longleftrightarrow\quad
+ p\preceq r\text{ and }(p\ne r\text{ or }e=1),
+\]
+where $\preceq$ is the prefix relation. Let $M(u)$ be the LCA of the
+species labels below gene vertex $u$. A locally permitted cell is the
+labelled species vertex for a gene leaf. At an internal vertex it is
+either $(M(u),0)$ or any species edge ancestral to $M(u)$.
+Write $A_0(u)$ for this local permitted set.
+A global reconciliation $a$ chooses $a(u)\in A_0(u)$ and satisfies
+$a(u)\leadsto a(v)$ for every strict gene-ancestor pair $u,v$.
+The baseline root is pinned to $(M(r_G),0)$, as in the source's
+no-ancestral-duplication convention. Inputs incompatible with that convention
+can have no reconciliation; we do not presume otherwise.
+
+\begin{lemma}[Locality]\label{lem:local}
+The relation $\leadsto$ is transitive. A mapping satisfies the global
+ancestor constraints if and only if it satisfies the same constraints on
+every gene-parent/child pair.
+\end{lemma}
+\begin{proof}
+Prefix order is transitive. If the first and last addresses of a compatible
+two-step chain coincide, antisymmetry forces the middle address to coincide
+too, and the first cell must be an edge. This proves compatibility of the
+endpoints. Repeating this argument along gene paths proves the forward
+implication from local constraints; the reverse implication restricts the
+global constraints to parent/child pairs. The formal proof is an induction
+over the gene tree using a predicate for an entire subtree lying below a
+given cell.
+\end{proof}
+
+An internal vertex $u$ is a forced duplication when
+$M(u)=M(u_1)$ or $M(u)=M(u_2)$ for one of its children. The original
+coordinate chain $A(u)$ for a nonroot internal vertex consists of the
+ancestral edges in $A_0(u)$ together with its LCA vertex only when $u$
+is not a forced duplication, as in the source's covering-chain definition
+\cite[Section~2]{doyon2009}. A forced LCA vertex cannot occur in a
+globally valid map: the child with the same LCA must map either to that
+same vertex or to an edge above it, and neither is compatible with a
+parent mapped to that vertex. Leaves have a singleton chain. NMC steps follow
+this permitted-cell chain, whose consecutive elements need not be consecutive
+cells of the full species tree.
+
+Give cell $c=(p,e)$ level $2|p|+\mathbf1_{e=0}$ and define its rank
+\[
+ \rho_u(c)=\#\{d\in A(u):\operatorname{level}(d)<\operatorname{level}(c)\}.
+\]
+The cells of $A(u)$ lie on one ancestral path. Thus ranks give their
+successive positions, in the reverse direction to the source's bottom-up
+indexing if that indexing is used. For any fixed anchor $b$, put
+\[
+ w_u^b(c)=|\rho_u(b(u))-\rho_u(c)|,\qquad
+ d_b(a)=\sum_{u\in V(G)}w_u^b(a(u)).\label{eq:distance}
+\]
+For valid reconciliations with the pinned root, the root and leaf terms
+are zero. This is the original additive NMC distance. The equivalence
+between this distance and the minimum number of legal upward/downward
+NMC operations is already Theorem~2 of~\cite{doyon2008,doyon2009}.
+We use that established interpretation; our Lean project defines the
+displayed additive statistic explicitly and does not re-prove the known
+shortest-path theorem.
+
+For a subtree $G_u$, a restricted anchor $b_u$, a root cell $c$, and
+$k\in\N$, let $\R(u,b_u,c,k)$ be its globally valid maps with root $c$
+and additive distance $k$. The full ball is
+\[
+ B(b,K)=\{a:a\text{ is globally valid},\ a(r_G)=b(r_G),\ d_b(a)\le K\}.
+\]
+The formal statements also make sense for arbitrary anchor assignments
+and root cells. Their original-model application takes $b$ to be a valid
+baseline reconciliation.
+
+\section{Exact counting and finite support}
+
+Let $P_{u,b_u,c}(z)$ be a polynomial over $\N$. At a leaf set
+\[
+ P_{u,b_u,c}(z)=\begin{cases}z^{w_u^b(c)},&c\in A_0(u),\\0,&\text{otherwise}.
+ \end{cases}
+\]
+At an internal vertex with children $u_1,u_2$, set
+\[
+ P_{u,b_u,c}(z)=\mathbf1_{c\in A_0(u)}z^{w_u^b(c)}
+ \prod_{i=1}^2\left(\sum_{d:c\leadsto d}P_{u_i,b_{u_i},d}(z)\right).
+ \tag{1}\label{eq:dp}
+\]
+Crucially, each child receives the restriction of the anchor at its actual
+position. Equal rooted-subtree values can have different restricted anchors
+and different tables. A table indexed only by subtree value would be wrong.
+Write $P_b=P_{r_G,b,b(r_G)}$.
+
+\begin{theorem}[Position-sensitive weighted identity]\label{thm:weighted}
+Replace $z^{w_u^b(c)}$ in~\eqref{eq:dp} by any vertex weight
+$v(G_u,b(u),c)$ in a commutative semiring, and insert a factor $e(c,d)$
+in each child summand. The resulting root value equals the sum over all
+globally valid mappings with the prescribed root of the product of their
+vertex and gene-edge weights.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:local} and induct on the gene tree. At a leaf the
+indicator admits its unique root mapping exactly when it is permitted.
+At an internal vertex, each mapping is uniquely the root cell and its two
+child mappings. Partition each child's mappings by its root cell and
+retain the compatible cells. Distributivity of multiplication over these
+two finite sums gives the recurrence. The child anchor arguments are
+restricted separately throughout this induction, so equal subtree values
+are never identified as positions.
+\end{proof}
+
+\begin{theorem}[Exact distance counts]\label{thm:hist}
+For every subtree state and every $k\in\N$,
+\[
+ [z^k]P_{u,b_u,c}=|\R(u,b_u,c,k)|.
+\]
+In particular $[z^k]P_b$ is the size of the exact sphere at $b$, and
+\[
+ |B(b,K)|=\sum_{k=0}^{K}[z^k]P_b.
+\]
+\end{theorem}
+\begin{proof}
+A mapping's product of local monomials is $z^{d_b(a)}$, by induction
+in the additive recurrence. Theorem~\ref{thm:weighted} writes the table
+as a sum of these monomials. Taking coefficients counts precisely the
+maps with the specified distance. For the ball identity, exchange the
+finite sum over degrees with the finite sum over maps. A map contributes
+once when its distance is at most $K$ and zero otherwise.
+\end{proof}
+
+\begin{theorem}[Structural support bound]\label{thm:bound}
+For any two assignments, including assignments that are not valid,
+$d_b(a)\le mq$. Consequently $[z^k]P_b=0$ when $mq<k$.
+\end{theorem}
+\begin{proof}
+A rank counts a subset of the $q$ cells, so it lies between zero and $q$.
+The absolute difference of two such ranks is at most $q$. Sum over the
+$m$ positions. Beyond this bound the sphere counted in
+Theorem~\ref{thm:hist} is empty.
+\end{proof}
+
+\section{Productive derivations and unique outputs}
+
+At an internal state $(u,b_u,c,k)$ retain exactly the productions
+$(d,p,e,r)$ such that
+\[
+\begin{gathered}
+ c\in A_0(u),\quad c\leadsto d,\quad c\leadsto e,\\
+ [z^p]P_{u_1,b_{u_1},d}>0,\quad [z^r]P_{u_2,b_{u_2},e}>0,\\
+ w_u^b(c)+p+r=k.
+\end{gathered}\tag{2}\label{eq:production}
+\]
+Here $0\le p,r\le k$. Such a production joins a left map of root $d$
+and distance $p$ to a right map of root $e$ and distance $r$, under root
+cell $c$. These retained choices are computed from table coefficients;
+they do not require enumerating complete reconciliations.
+
+\begin{theorem}[Unique productive decomposition]\label{thm:production}
+A mapping is in $\R(u,b_u,c,k)$ at an internal vertex if and only if
+exactly one production satisfying~\eqref{eq:production} generates it
+from child maps in the specified child spheres.
+\end{theorem}
+\begin{proof}
+A retained production has compatible roots and globally valid child
+maps. Lemma~\ref{lem:local} joins them into a globally valid parent;
+the last equation in~\eqref{eq:production} gives its distance.
+Conversely, restrict a parent mapping to its children. Its local validity
+gives compatibility, and its additive distance gives the production
+equation. Each child sphere is nonempty, so its coefficient is positive
+by Theorem~\ref{thm:hist}. Finally the child's actual root cell and actual
+distance determine each of $d,p,e,r$ uniquely.
+\end{proof}
+
+A \emph{trace} at a leaf is the single empty choice. It is valid exactly
+when its root cell is permitted and its local distance is the selected
+degree. A trace at an internal vertex consists of a retained production
+and valid traces in the two selected child states. Decoding recursively
+assembles their cells into a full mapping. A \emph{ball trace} also
+chooses a degree $k\le K$ at the root $b(r_G)$.
+
+\begin{theorem}[Exact, duplicate-free derivations]\label{thm:trace}
+For each subtree state, decoding valid traces is a bijection onto its
+sphere. Equivalently, a mapping belongs to the sphere if and only if
+there exists exactly one valid trace decoding to it. The same statement
+holds for ball traces and $B(b,K)$. Moreover a table coefficient is
+positive if and only if its state has a valid trace.
+\end{theorem}
+\begin{proof}
+Induct on the gene tree. The leaf case has a unique trace and a unique
+mapping when permitted. For an internal trace, soundness follows from
+Theorem~\ref{thm:production} and the soundness of its two child traces.
+Given a sphere mapping, its unique production and the child induction
+hypotheses construct a valid trace. If two valid traces decode to the
+same map, uniqueness of its production identifies their child states,
+and uniqueness of their decoded child maps identifies their child traces.
+For a ball map, the distance of the decoded map determines its selected
+root degree uniquely; then use the sphere result. Finally
+Theorem~\ref{thm:hist} identifies a positive coefficient with a nonempty
+sphere, which is equivalent to a valid trace by the preceding equivalence.
+\end{proof}
+
+\section{Implementation and resource analysis}
+
+This section analyzes the accompanying implementation; it does not add
+Lean-verified running-time theorems. Put $R=\min\{K,mq\}$. The support
+bound makes this clipping exact, even if $K$ is given in binary and is
+numerically enormous. All local distance contributions are nonnegative,
+so arrays may be truncated above $R$ throughout the recurrence.
+
+Precompute the cells, covering chains, ranks, and compatibility relation.
+Evaluate~\eqref{eq:dp} in postorder by storing coefficient arrays or
+sparse dictionaries. There are $O(mq(R+1))$ table entries. Extending
+child arrays across compatible root cells takes $O(mq^2(R+1))$ integer
+operations. Naive convolution takes $O(mq(R+1)^2)$ further operations.
+Every count is at most $q^m$, so its bit length is at most
+$1+m\log_2 q$. These bounds give polynomial bit complexity in the
+tree sizes and the bit length of the radius.
+
+Materialize the productive choices in~\eqref{eq:production} by scanning
+the child cells and their nonzero degree entries. Across all parent cells
+there are at most $O(mq^3(R+1)^2)$ choices and candidates. Each pair of
+child degrees determines the parent degree, so no additional factor of
+$R$ is needed. The resulting preprocessing and storage remain polynomial.
+During preprocessing, each positive cell/degree state is compiled into a
+record with an integer cell identifier, and each production stores direct
+references to its two child-state records. The order of productive root
+degrees is also computed at this stage.
+
+The lazy enumerator visits these stored choices recursively, traversing
+the Cartesian product of the two child enumerators. Every retained child
+has at least one output by Theorem~\ref{thm:trace}. Hence it never spends
+time exhaustively traversing an empty descendant state. Between two
+successive full outputs it unwinds part of the current trace, advances
+a choice, and descends to the first output of the newly selected child
+states. There are at most $m$ gene positions involved, so the delay is
+$O(m)$ word operations after preprocessing, including the copying of
+one full map. Termination after the last map has the same bound. Cell
+indices fit in $O(\log q)$ bits; printing path strings instead incurs
+their actual output length. Traversal follows the compiled references and
+integer indices, with no path hashing or degree sorting between outputs.
+A shared mutable assignment array avoids
+repeated copying at every subtree. The recursion stack and array use
+$O(m)$ additional words, independent of the number of outputs. The
+complete bound is polynomial preprocessing plus $O(m|B(b,K)|)$ output
+work, with polynomial working space.
+
+The executable \texttt{checks/nmc\_balls.py} accepts an arbitrary anchor
+as a preorder array of species cells. If no anchor is supplied, it uses
+the baseline minimum map. All anchor-sensitive arrays are keyed by actual
+integer gene positions. The implementation uses exact Python integers
+and streams maps one at a time. It does not sample a birth--death
+distribution or assert that uniform map counts are biological likelihoods.
+
+Independent small checks enumerate all locally permitted assignments and
+test every strict ancestor pair directly. They construct the NMC graph
+by replacing one nonroot internal coordinate with the preceding or
+following cell in its original covering chain, retaining only valid maps.
+Breadth-first search supplies graph distances. Four nonempty spaces of
+sizes $1,6,16,14$ supply all $37$ possible anchors; for each anchor the
+distance histogram agrees with graph distances. Across $147$ radius
+queries the streamed balls agree exactly with the graph-selected sets,
+with no repeated outputs; $1{,}153$ emitted maps are compared in total.
+The tests include equal rooted subtrees with unequal anchor cells and
+a radius of $10^{30}$. These checks exercise the implementation and the
+translation of the known NMC metric; they do not replace the proof.
+
+\section{Formalization and scope}
+
+The project uses Lean and Mathlib \texttt{v4.37.0-rc1}.
+The concrete topology, LCA universal property, leaf constraints, cells,
+and all-ancestor constraints are defined explicitly in
+\texttt{GDLCount/Defs.lean}. The reused \texttt{Model.lean} proves
+Lemma~\ref{lem:local}. \texttt{NMCBalls/Defs.lean} defines covering-chain
+ranks, the anchored recurrence, spheres, and balls.
+\texttt{Counting.lean} proves Theorem~\ref{thm:weighted};
+\texttt{Main.lean} proves Theorems~\ref{thm:hist} and~\ref{thm:bound}.
+\texttt{EnumerationDefs.lean} gives the concrete finite productions,
+recursive trace type, validity predicate, and decoder.
+\texttt{Productions.lean} and \texttt{Enumeration.lean} prove
+Theorems~\ref{thm:production} and~\ref{thm:trace}.
+
+The formal proof does not replace the reconciliation model with an
+arbitrary compatibility oracle: its main statements instantiate the
+explicit species-cell relation and validity conditions. Its enumeration
+statement quantifies over explicit finite child-cell/distance choices,
+rather than defining a trace to be a desired output. The theorem
+establishes soundness, completeness, and uniqueness for that representation.
+The Python implementation and its loop/bit-complexity analysis are not
+extracted or verified by Lean. The graph interpretation is the cited
+prior theorem, outside this formalization. A separate Palomar Challenge
+imports shared pure definition modules with no custom result theorems; the
+Solution proves its exact statements.
+No human review or novelty certification is asserted by kernel checking.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{doyon2008}
+J.-P. Doyon, C. Chauve and S. Hamel.
+Algorithms for exploring the space of gene tree/species tree reconciliations.
+\emph{Comparative Genomics}, LNCS 5267 (2008), 1--13.
+\href{https://doi.org/10.1007/978-3-540-87989-3_1}{doi:10.1007/978-3-540-87989-3\_1}.
+\bibitem{doyon2009}
+J.-P. Doyon, C. Chauve and S. Hamel.
+Space of Gene/Species Trees Reconciliations and Parsimonious Models.
+\emph{Journal of Computational Biology} 16 (2009), 1399--1418.
+\href{https://doi.org/10.1089/cmb.2009.0095}{doi:10.1089/cmb.2009.0095}.
+\bibitem{doyon2012}
+J.-P. Doyon, S. Hamel and C. Chauve.
+An Efficient Method for Exploring the Space of Gene Tree/Species Tree
+Reconciliations in a Probabilistic Framework.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+9 (2012), 26--39.
+\href{https://doi.org/10.1109/TCBB.2011.64}{doi:10.1109/TCBB.2011.64}.
+\bibitem{wu2011}
+T. Wu and L. Zhang.
+Structural properties of the reconciliation space and their applications in
+enumerating nearly-optimal reconciliations between a gene tree and a species tree.
+\emph{BMC Bioinformatics} 12, Suppl.~9 (2011), S7.
+\href{https://doi.org/10.1186/1471-2105-12-S9-S7}{doi:10.1186/1471-2105-12-S9-S7}.
+\end{thebibliography}
+\end{document}

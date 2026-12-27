@@ -1,0 +1,10 @@
+import AfricanRootBackbones.Solution
+
+#print axioms AfricanRootBackbones.penny_pattern_iff_depth
+#print axioms AfricanRootBackbones.witness_lists_eq
+#print axioms AfricanRootBackbones.depth_iff_backbone
+#print axioms AfricanRootBackbones.backbone_iff_splits
+#print axioms AfricanRootBackbones.witness_count
+#print axioms AfricanRootBackbones.no_single_clade
+#print axioms AfricanRootBackbones.constrained_profile
+#print axioms AfricanRootBackbones.unconstrained_geography

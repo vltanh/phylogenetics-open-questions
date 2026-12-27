@@ -1,0 +1,98 @@
+version: v0.4
+project:
+  name: Calibrated protein-diagonal scores from adjacent aligned residue pairs
+  description: Normalized adjacent-pair scores, finite scan calibration and stationary
+    information identities.
+  authors:
+  - Formal Phylogenetics project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.QM
+  - cs.DS
+  - math.ST
+  msc2020:
+  - 92B05
+  - 60J10
+  - 62F03
+sources:
+- title: Calibrated protein-diagonal scores from adjacent aligned residue pairs
+  type: original-proof
+  location: docs/paper.tex and docs/paper.pdf in the archive
+  relationship: other
+- title: Multiple DNA and protein sequence alignment based on segment-to-segment comparison
+  authors:
+  - Burkhard Morgenstern
+  - Andreas Dress
+  - Thomas Werner
+  type: article
+  id: doi:10.1073/pnas.93.22.12098
+  location: Section 5.2, p. 12101
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Smoothed model normalization, the word likelihood ratio and martingale step,
+    finite first-crossing and all-start calibration for the full search rectangle,
+    the expected stationary adjacency gain, the entropy equality case, the best normalized
+    additive score and the exact binary example.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+    tool_setup: Pinned Lean, Mathlib, exact rational checks and Comparator.
+fidelity:
+  divergences: The predeclared subset of starts, fragment-chain optimality and complexity,
+    and empirical comparisons are presented in the manuscript. The executable checks
+    exercise exact chain optimization, traceback and value-only row storage.
+review:
+  status: agent-reviewed
+  notes: The registered statements have kernel-checked proofs.
+alignment:
+  namespace: DiagonalOddsChallenge
+  statements:
+  - source: Section 2, normalization of the smoothed block counts
+    lean: DiagonalOddsChallenge.smoothed_model_is_valid
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Equation (1), log likelihood ratio from the boundary and adjacent table
+    lean: DiagonalOddsChallenge.normalized_segment_score
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Theorem 1, one-step conditional expectation of the prefix ratio
+    lean: DiagonalOddsChallenge.prefix_ratio_martingale
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Theorem 1, finite crossing bound at one fixed start
+    lean: DiagonalOddsChallenge.finite_prefix_bound
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Theorem 1, all-start all-length bound in a finite rectangle
+    lean: DiagonalOddsChallenge.all_starts_all_lengths
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Proposition 3, exact gain over the stationary-marginal iid numerator
+    lean: DiagonalOddsChallenge.expected_adjacent_gain
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Proposition 3, adjacent information and equality case
+    lean: DiagonalOddsChallenge.adjacent_information_zero
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Proposition 3, best normalized additive score under an iid null
+    lean: DiagonalOddsChallenge.best_normalized_column_score
+    module: DiagonalOdds.Main
+    status: verified
+  - source: Section 5, unequal odds for the equal-count binary diagonals
+    lean: DiagonalOddsChallenge.equal_counts_different_odds
+    module: DiagonalOdds.Main
+    status: verified
+repository:
+  role: substantive-development

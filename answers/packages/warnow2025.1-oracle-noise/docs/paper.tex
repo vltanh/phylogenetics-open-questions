@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\title{What false-positive SNP oracles reveal about level-1 networks}
+\author{Formal Phylogenetics project}
+\date{December 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prob}{\mathbb P}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed leaf set we give a pointwise consistent estimator of the set of semi-directed level-1 network topologies compatible with an observable site-and-call law. A singleton set is exactly the condition for recovery throughout its observational equivalence class. Even with perfect recall, an arbitrarily small positive bound on false-positive probabilities can leave distinct quartet trees observationally identical. We calculate the exact obstruction and the total variation distance in a finite-branch perturbation. For practical preprocessing we give a frequency filter with a sharp worst-case margin and a comparison that eliminates an unknown common false-positive rate. Both feed the resulting split set into the clean reconstruction methods.
+\end{abstract}
+
+\section{Question and observation model}
+
+Warnow, Tabatabaee and Evans~\cite[Section 5.3, p.~23, and
+Section 6, p.~25]{warnow} ask how to handle Type I oracle errors in
+unrooted SNP reconstruction. Here an SNP is a biallelic site that
+actually underwent exactly one change in its realized tree.
+Their Section~4.2 samples a displayed rooted tree for each site and
+allows edge-specific transition matrices with positive off-diagonal
+entries on tree edges. Reticulation edges transmit the current state
+without a substitution. Sites are independent and identically
+distributed. Let \(U\) contain all nontrivial splits on the fixed leaf set. Write \(S\) for the nontrivial members of \(\operatorname{Bip}(N_r)\), the union of the edge splits of the displayed rooted trees considered as unrooted. Singleton splits are given by the leaf set. Their Theorems~4--5 and Corollary~1 establish
+reconstruction when the input is clean and covers the required splits
+and every cycle has length at least five.
+
+Observe the leaf site \(X\) and the oracle bit \(Y\), with \(Y=1\)
+denoting acceptance. The latent indicator \(G=1\) means the site
+is a genuine SNP. An oracle may randomize independently along with
+each site. The unknown call mechanism may depend on the latent site history. It is fixed across sites within a model and can differ between observationally equivalent models. We assume that sites together with calls are independent and identically distributed. A bound \(\eta\) on Type I error means
+\[
+   \Prob(Y=1\mid X=x,G=0)\le \eta
+\]
+whenever the conditioning event has positive probability.
+An oracle with no Type II errors accepts every genuine SNP.
+The indistinguishability result below gives the estimator even the
+entire raw alignment and all calls. The frequency filter uses the
+split of each accepted nontrivial biallelic site and the number \(k\) of
+original sites, including the rejected ones.
+
+The source discusses false positives for unfiltered algorithms. Willson and Warnow~\cite[\S 3.2]{camus} study a frequency-sensitive pipeline using a constraint tree. Here the preprocessing targets the split set itself. We distinguish arbitrary pattern-dependent errors from a common false-positive rate. The exact example uses singular matrices, outside the nonsingular setting of Chang~\cite[Proposition 3.1]{chang}. An error cap is a bound on the unknown mechanism. It does not specify a common known error channel.
+
+\section{An exact false-positive obstruction}
+
+\begin{lemma}\label{lem:interval}
+Suppose two models have the same distribution of raw sites, and put
+\(t_i(x)=\Prob_i(G=1\mid X=x)\) at patterns of positive probability.
+For a common cap \(\eta\in[0,1]\), there exist oracles with no false
+negatives and with identical joint laws of \((X,Y)\) if and only if
+\[
+  |t_0(x)-t_1(x)|\le \eta(1-\min(t_0(x),t_1(x)))
+\]
+for every such pattern.
+\end{lemma}
+\begin{proof}
+The feasible acceptance rate at a pattern is the interval from
+\(t_i(x)\) to \(t_i(x)+\eta(1-t_i(x))\), by accepting every true
+event and independently accepting non-true events with some
+probability in \([0,\eta]\). These two intervals intersect exactly
+when the larger lower endpoint is at most the smaller upper endpoint.
+Their upper endpoints preserve the order of their lower endpoints,
+since \(1-\eta\ge0\). Thus the intersection criterion is the
+displayed inequality. The common choice \(\max(t_0(x),t_1(x))\)
+can be realized in both models if the criterion holds.
+\end{proof}
+
+Consider the distinct quartet trees \(T_0=12\mid34\) and
+\(T_1=13\mid24\), each rooted at the midpoint of its internal edge.
+Let \(J\) be the \(4\times4\) matrix whose rows are all uniform.
+For \(0<u\le1\) define \(K_u=(1-u)I+uJ\).
+Both models use a uniform root, \(K_\tau\) on their two edges leaving
+the root, and \(J=K_1\) on all four pendant edges.
+Here \(0<\tau\le1/2\), so all matrix entries are strictly positive.
+Each is a special case of a level-1 network, with no cycles, and
+hence satisfies the minimum-cycle condition. Put
+\(d=1-3\tau/4\) and \(q=\tau d/8\).
+
+\begin{theorem}\label{thm:exact}
+For the preceding pair of trees, the least per-pattern Type I cap
+compatible with identical joint site-and-call laws and no
+false negatives is \(q\). In particular, under the model of
+Warnow et al., any positive uniform Type I cap allows two distinct
+topologies that yield identical laws of all raw sites and their
+oracle calls. Every estimator has error at least \(1/2\) on at least
+one member of such a pair, at each sample size.
+\end{theorem}
+\begin{proof}
+Each leaf, conditional on its parent, is uniformly distributed
+regardless of the parent state. Thus \(\Prob(X=x)=4^{-4}\) on
+both trees for every pattern.
+
+If a biallelic pattern is a singleton against three copies of the
+same state, the unique possible one-change history changes on
+the singleton pendant edge. The root is the state of the three
+other leaves. That root state has probability \(1/4\), both
+internal edges stay unchanged with joint probability \(d^2\)
+and the four prescribed pendant states contribute \(4^{-4}\).
+Thus the genuine SNP probability conditional on the pattern is
+\(d^2/4\), on either topology.
+
+For a two-against-two pattern, a single change is possible exactly
+when its split matches the internal split of the tree. It can
+occur on either of the two edges incident with the root, with the
+root state chosen accordingly. The root contributes \(1/4\),
+the changing internal edge \(\tau/4\), the other internal edge \(d\)
+and the pendant edges \(4^{-4}\). Multiplying by two and dividing
+by \(4^{-4}\) gives conditional probability \(q\) on the matching tree
+and zero on the other. Patterns of three or four states and constant
+patterns cannot arise from a single change on these trees.
+
+It follows from Lemma~\ref{lem:interval} that the least cap is \(q\).
+In the matching construction, accept every genuine SNP and
+accept a non-SNP with probability \(q\) just when its two-against-two
+split matches the other tree. The only nonzero false-positive
+rate is exactly \(q\). As \(\tau\) decreases to zero this cap
+decreases to zero. The one-site law is identical across topologies,
+so the product laws are identical at every sample size. The two
+events of estimating the two different topologies are disjoint
+under the common distribution, including any independent
+randomization of the estimator. Their probabilities sum to at
+most one, so at least one error is at least \(1/2\).
+\end{proof}
+
+\begin{theorem}\label{thm:near}
+Fix \(0<\eta\le1\) and \(0<\tau\le1/2\) with \(q<\eta\).
+For sufficiently small positive \(\lambda\), replacing the pendant matrices by \(K_{1-\lambda}\) gives positive finite Jukes--Cantor lengths. There are oracles of cap \(\eta\) with perfect recall such that the one-site total variation distance of the joint observation laws is
+\[
+  V=\big(1-(1-\tau)^2\big)\,\frac{3}{8}\lambda^2(3-\lambda^2).
+\]
+For \(k\) sites the distance is at most \(1-(1-V)^k\le kV\le6k\lambda^2\).
+For any randomized estimator one topology has error at least
+\((1-V)^k/2\ge\max(0,1-6k\lambda^2)/2\).
+\end{theorem}
+\begin{proof}
+The edge fidelity \(1-u\) of \(K_u\) is strictly between zero and one on these branches. The history masses are polynomials in \(\lambda\). The conditional genuine probabilities are continuous near zero since all raw denominators are positive there. At zero the conditional probabilities agree on singleton patterns, where they are at most \(1/4\). On a matching internal pattern the two probabilities are \(q\) and zero in some order. Otherwise both are zero. Thus the inequality in Lemma~\ref{lem:interval} has strict slack at every pattern. Finiteness gives a common positive neighborhood where the conditional intervals still intersect. Choose matching conditional call probabilities. Even when the raw laws differ, splitting each raw mass into accepted and rejected parts using a common conditional probability preserves its contribution to the absolute difference.
+
+For the raw calculation the joint law of the cherry parents is a mixture. With weight \((1-\tau)^2\) they copy the same uniform root. In the remainder at least one parent refreshes independently and the parent states are independent uniform draws. The shared-root component cancels. For independent parents each cherry has probability \(H=(1+3\lambda^2)/16\) for any prescribed equal pair of leaves and \(L=(1-\lambda^2)/16\) for any prescribed unequal pair, by conditioning on whether both copy. The cherry probabilities multiply. For each direction of the difference the matching two-pair patterns contribute \(12(H^2-L^2)\), and patterns having a single equal pair in that topology and distinct remaining letters contribute \(48(HL-L^2)\). Indeed there are \(4\cdot3\) ordered two-state choices and \(2\cdot4\cdot3\cdot2\) choices of a cherry and three ordered letters. The remaining patterns tie. Multiplication by the independent-parent weight gives \(V\) after collecting terms. This also proves that the chosen joint distance is minimal since marginalization cannot increase total variation.
+
+For laws \(p,r\), their overlap \(\sum_z\min(p_z,r_z)\) is one minus total variation. Product overlap is at least the product of overlaps, by taking the product of pointwise minima. The sum of the two testing errors is at least the overlap, by weighting each error by this minimum. An estimator returning other topologies can be mapped to a binary decision without increasing either error. The linear bounds follow from Bernoulli's inequality and the displayed formula for \(V\).
+\end{proof}
+
+At fixed positive finite lengths in this family the raw distributions differ. There is no uniform sample bound for error below \(1/2\) over the class allowing arbitrarily long pendant branches.
+
+\section{Recovery with a quantitative signal margin}
+
+\begin{theorem}\label{thm:threshold}
+Suppose the site-and-call pairs are independent and identically
+distributed and \(k\ge1\). Let each required split \(s\in S\) have probability
+at least \(a>0\) of being produced by a genuinely one-change
+accepted biallelic site. Let \(b\ge0\) bound the total probability
+of accepting a biallelic non-SNP, regardless of its split. If
+\(a>b\), retain a split in \(U\) when its accepted empirical count
+divided by the number \(k\) of input sites is at least
+\((a+b)/2\). This recovers exactly \(S\) with error probability
+at most
+\[
+ (|S|+1)\exp\!\left(-\frac{k(a-b)^2}{2}\right).
+\]
+In the level-1 class of Warnow et al.\ with minimum cycle length
+five, applying the clean reconstruction to the retained splits
+therefore returns the semi-directed network with at least the
+same success probability.
+\end{theorem}
+\begin{proof}
+Write \(t=(a+b)/2\). For each \(s\in S\) the probability of
+accepting that split is at least \(a\), so Hoeffding's lower-tail
+bound for its independent Bernoulli indicators gives a probability
+at most \(\exp(-2k(a-t)^2)\) of missing it. A false split can
+cross threshold only if the empirical fraction of \emph{all}
+accepted biallelic non-SNPs crosses threshold. The mean of this
+second Bernoulli indicator is at most \(b\), so the upper tail
+cost is at most \(\exp(-2k(t-b)^2)\). Apply the union bound over
+the true splits and the single pooled false-positive event,
+using Hoeffding~\cite[Theorem 2]{hoeffding}. Trivial splits may
+be put back with no effect on the inferred network. One accepted
+biallelic column for each retained split gives the same split set
+as clean complete support on the successful event, the required
+input of the source reconstruction theorem. The algorithm need
+not know which retained columns came from genuine SNP histories.
+\end{proof}
+
+The false-positive union bound does not require enumerating
+all possible false splits. For error probability at most
+\(\delta\in(0,1)\) the theorem suffices when
+\(k\ge 2\log((|S|+1)/\delta)/(a-b)^2\).
+Strict separation is sharp as a worst-case signal condition.
+On either tree in Theorem~\ref{thm:exact}, the 12 oriented
+nucleotide patterns on its internal split have total genuine
+accepted mass \(a=12\cdot4^{-4}q\). The oracle accepts exactly
+the same mass \(b=a\) on the 12 patterns defining the other
+internal split. This is the only required nontrivial split for
+each tree. Nevertheless even the full raw and oracle laws agree.
+
+\begin{corollary}\label{cor:rare}
+The frequency filter is consistent in the following rare-change
+regime of the source model. Suppose every displayed tree is
+chosen with probability at least \(w>0\), uses at most \(D\)
+edges on which a substitution is possible, and the per-edge
+conditional change probability from any parental state is
+in \([\rho,\mu]\) for \(0<\rho\le\mu<1\).
+Suppose at each pattern a genuine SNP is rejected with conditional probability
+at most \(\beta<1\), and each biallelic non-SNP is accepted with
+conditional probability at most \(\eta\). One may use
+\[
+ a=(1-\beta)w\rho(1-\mu)^{D-1},
+ \qquad b=\eta\binom D2\mu^2.
+\]
+Whenever \(a>b\), Theorem~\ref{thm:threshold} applies.
+\end{corollary}
+\begin{proof}
+For a required split choose a displayed tree exhibiting it.
+If an edge witnessing that split is a reticulation transmission
+edge, the tree edge directly below the reticulate vertex gives
+the same split after selecting one parent. Thus the split has
+a witness on a changeable edge. Require that edge to change and
+all other edges to keep the parental state. Conditional on the
+displayed tree, reveal edges in parent-before-child order.
+Each required nonchange has conditional probability at least
+\(1-\mu\) and the required change at least \(\rho\), giving
+a one-change probability at least \(\rho(1-\mu)^{D-1}\).
+Multiplying by \(w\) lower bounds the total genuine mass on that split. For each of its leaf patterns, acceptance retains at least a fraction \(1-\beta\) of the full genuine mass. Summing over patterns gives \(a\) without restricting the oracle further on any particular witnessing history.
+
+A biallelic non-SNP needs at least two changes. For every pair
+of changeable edges in a given displayed tree, reveal the earlier
+edge and then the later one. The probability both change is at
+most \(\mu^2\), since the conditional change probability bound
+holds at the later edge given the history exposed so far.
+Taking the union over at most \(\binom D2\) pairs and applying the
+oracle upper bound gives the stated \(b\).
+\end{proof}
+
+For example if \(\rho\) scales at least linearly in \(\mu\),
+with the other bounds fixed, \(a\) is bounded below at linear
+order as \(\mu\) decreases to zero and \(b\) is quadratic.
+The gap explains why a bound on the oracle error rate alone
+can be insufficient and why false-positive filtering can work
+when supported splits have enough one-change mass.
+
+\section{Learning a common false-positive rate}\label{sec:calibrate}
+
+Suppose the nontrivial biallelic splits are indexed by \(i\in U\).
+Let \(p_i\) denote raw split probability and \(y_i\) the joint probability of that split and acceptance. Ignore the other columns in these numerators, keeping the full sample size as denominator. Suppose the probability of acceptance conditional on a false history and a split is a common unknown \(\alpha\). On each \(i\in S\) require positive genuine mass \(g_i\) and genuine acceptance rate \(c_i>\alpha\). Then
+\[
+   y_i=\alpha p_i\quad(i\notin S),\qquad
+   y_i-\alpha p_i=(c_i-\alpha)g_i>0\quad(i\in S).
+\]
+The common rate can be large. This model excludes the topology-specific pattern of false calls in Theorem~\ref{thm:exact}.
+
+\begin{theorem}\label{thm:calibrate}
+If some \(j\notin S\) has \(p_j>0\), then
+\[
+  i\in S \quad\Longleftrightarrow\quad
+    y_i p_h-p_i y_h>0 \text{ for some } h\in U.
+\]
+Retain \(i\) when the corresponding empirical contrast exceeds \(4\epsilon\) for some \(h\). If for one such \(j\),
+\((y_i-\alpha p_i)p_j>8\epsilon\) for every \(i\in S\), the error probability is at most
+\(4|U|\exp(-2k\epsilon^2)\) for \(\epsilon>0\).
+\end{theorem}
+\begin{proof}
+Off \(S\), every contrast is nonpositive since \(y_h\ge\alpha p_h\). On \(S\), comparison with \(j\) gives the claimed positive product. When every empirical \(p_i,y_i\) differs from its population value by at most \(\epsilon\), a product differs by at most \(2\epsilon\) because all factors lie in \([0,1]\). A contrast differs by at most \(4\epsilon\). Hoeffding's two tails for each cell and the union bound give the stated probability.
+\end{proof}
+
+The common rate equals \(\min_{i:p_i>0} y_i/p_i\) by the missing-split condition. Empirical ratios on observed splits give a consistent estimate, since the positive-mass cells form a fixed finite set and all are eventually observed almost surely. The contrast rule avoids division.
+
+For example, take the reset trees with \(\tau=1/2\), perfect recall and common \(\alpha=1/2\). Each nontrivial split has raw mass \(3/64\), and the displayed split has genuine mass \(15/8192\). The pooled false mass exceeds the genuine signal. Nevertheless the contrast with either alternative is \(45/1048576\), enough to tolerate \(\epsilon=2^{-18}\).
+
+For a fixed network, \(\epsilon=k^{-1/4}\) suffices for consistency. Neither \(\alpha\), the positive gaps nor the identity of \(j\) are needed. Only splits observed in the sample need to be compared as an absent empirical cell gives zero contrast. One can feed the retained split set with the trivial splits to either clean method, as in Theorem~\ref{thm:threshold}.
+
+For at least four leaves the missing-split condition follows from the source assumptions. On any quartet at most two resolutions are displayed. A separating cut edge forces its quartet, and otherwise the four leaves attach around a cycle with at most two choices at its bottom~\cite[Observations 2 and 4 and Lemma 1]{warnow}. Extend a missing quartet split arbitrarily to a full split. A tree displaying that full split would display the missing quartet. For any prescribed biallelic pattern, label the root by one of the unused nucleotides. On a selected tree alternate between the unused nucleotides on internal tree edges and copy on transmission edges. Every pendant edge changes to its prescribed letter. This history has positive probability by off-diagonal positivity. To ensure positive \emph{genuine} masses it suffices in addition that the diagonals on tree edges are positive. Then each displayed split has a changeable witness as in Corollary~\ref{cor:rare}, with positive probability of no changes elsewhere. Zero diagonals on all tree edges would preclude a one-change history.
+
+\section{What is estimable with arbitrary call probabilities}\label{sec:set}
+
+Fix the leaf set and the class of binary level-1 networks with every cycle of length at least five after root suppression. The target is the unrooted topology with the bottom of each cycle marked, up to leaf-label-preserving isomorphism. The designation of individual incoming edges as tree or reticulation edges is a nuisance parameter. For a law \(p\) of observed columns let
+\[
+ {\cal C}(p)=\{T:\text{some allowed parameters and oracle on topology }T
+                       \text{ induce }p\}.
+\]
+Here the parameters and oracle restrictions are given by a fixed finite Boolean combination of polynomial equalities and inequalities with rational coefficients. Unknown probabilities are variables. This includes arbitrary independent per-site calls conditional on histories, rational Type I and II caps, perfect recall, and the option of nonsingular transition matrices. With unrestricted calls, a topology still has to account for the raw law.
+
+\begin{theorem}\label{thm:set}
+For the binary level-1 model above there is a single estimator of \({\cal C}(p)\) that is consistent at every allowed law. Thus exact topology recovery throughout the class giving a fixed law is possible precisely when \({\cal C}(p)\) is a singleton. At a law with multiple compatible topologies, the procedure reports ambiguity with probability tending to one.
+\end{theorem}
+
+\begin{proof}
+With \(n\) leaves and \(h\) reticulations the rooted binary network has \(n+h-1\) branching tree vertices including the root, by summing indegrees and outdegrees. The unrooted graph after root suppression has \(2n+2h-2\) vertices and cycle rank \(h\). Its cycles are vertex-disjoint and have length at least five, hence \(5h\le2n+2h-2\). This bounds the search over discrete networks, root positions, and designations of edges entering reticulations. Group the candidates by the semi-directed topology.
+
+Enforce the positive root and switching probabilities of Section 4.2 and at least one transmission edge entering each reticulation. For each candidate enumerate the finite site histories. The mass \(m_z\) of a history \(z\) is a product of the root probability, switching probabilities and transition entries. One can also use a simplex of displayed-tree probabilities when that is the stipulated sampling model. Introduce a call probability \(q_z\in[0,1]\) and accepted mass \(a_z=m_zq_z\), retaining \(q_z\) when constraints couple different histories. For a pattern \(x\) and non-genuine histories impose
+\[
+  \sum_{z:X(z)=x,\,G(z)=0} a_z
+    \le \eta\sum_{z:X(z)=x,\,G(z)=0} m_z
+\]
+when the Type I cap is required. The Type II constraint uses \(m_z-a_z\) on genuine histories. These inequalities cover zero-mass events, and conditional calls are realized by \(a_z/m_z\) on positive histories. Summing the accepted and rejected masses by observed cell gives polynomial equations with \(p\) as free variables. If rejected columns are recorded only as a rejection symbol, sum their masses into that cell. The same argument applies to this coarser law.
+
+Existentially eliminate the parameters and accepted masses by effective real quantifier elimination~\cite[Theorem 2.1 and Section 2.1.1]{basu}. Disjoin over compatible rooted candidates. This yields a finite collection of polynomials \(P_i\) and a Boolean decision for membership of each topology using only their signs. The decision uses the actual image of the parameter domain, including its strict inequalities. Replacing it by the closure could add incompatible topologies.
+
+For a sample size \(k\ge1\), take the largest integer \(r\) with \(r^6\le k\). Form the empirical observable law \(\widehat p\) on the first \(r^6\) samples. For each polynomial, report zero if \(|P_i(\widehat p)|\le 1/r\), otherwise its sign. Evaluate all the membership decisions on these signs. This is an algorithm with rational arithmetic for the stipulated input class.
+
+At fixed \(p\), for every polynomial \(P\) there is a finite \(L\ge0\) such that
+\[
+ |P(u)-P(p)|\le Ld\quad\text{when }0\le d\le1,\quad
+       |u_x-p_x|\le d\text{ for all }x.
+\]
+Constants have bound zero. Add the bounds for sums. Multiplying by coordinate \(x\) replaces \(L\) by \(L(1+|p_x|)+|P(p)|\), by adding and subtracting \(P(p)u_x\). Thus for sufficiently large \(r\), cell errors at most \(1/r^2\) give polynomial errors at most \(1/r\) simultaneously. Every nonzero population value then has magnitude above \(2/r\), and exact zeros are reported correctly. For \(m\) observable cells, the chance of an incorrect set is eventually at most
+\[
+  2m\exp(-2r^6/r^4)=2m\exp(-2r^2)
+\]
+by Hoeffding and the union bound. This tends to zero. If the population set is a singleton, return its member on successful estimation. If it contains distinct topologies, no estimator can be consistent at both since under the same product law their success events are disjoint.
+\end{proof}
+
+To use the clean procedures, store a representative rooted network for each semi-directed output during enumeration. For a singleton decision, enumerate the splits of the representative's displayed trees. Feed a binary column for each split to the clean procedure, which returns that same semi-directed output by the source theorem. The choice of representative need not be a successful fit to the empirical law. Report multiple candidates as ambiguity and an empty set as inconclusive.
+
+The theorem is pointwise. The stage at which the bound applies depends on the law. Quantifier elimination can be expensive even for modest leaf sets. The frequency and contrast rules avoid that step in their respective regimes. Under the conditions of Theorem~\ref{thm:calibrate}, the clean construction identifies the topology for the model imposing those conditions. Allowing broader error mechanisms can enlarge the compatible set.
+
+\section{Verification scope}
+Lean proves the quartet probabilities, exact cap and margin equality, finite-branch distance, testing bounds, frequency filtering, the two-change union bound given the pair bounds, the population and perturbed contrast inequalities, and consistency of the guarded decision for any finite family of real polynomials. The network witnesses, sequential exposure, comparison with the clean reconstruction theorems, reduction to polynomial tests using quantifier elimination and interpretation of the resulting compatible sets are manuscript arguments. The finite checker evaluates example laws with rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{warnow}
+T. Warnow, Y. Tabatabaee and S. N. Evans. Advances in estimating level-1
+phylogenetic networks from unrooted SNPs. \emph{Journal of Computational
+Biology} 32 (2025), 3--27.
+\href{https://doi.org/10.1089/cmb.2024.0710}{doi:10.1089/cmb.2024.0710}.
+
+\bibitem{camus}
+J. Willson and T. Warnow. CAMUS: scalable phylogenetic network
+estimation. \emph{Bioinformatics} 42 (2026), btag245.
+\href{https://doi.org/10.1093/bioinformatics/btag245}{doi:10.1093/bioinformatics/btag245}.
+
+\bibitem{chang}
+J. T. Chang. Full reconstruction of Markov models on evolutionary
+trees: identifiability and consistency. \emph{Mathematical Biosciences}
+137 (1996), 51--73.
+\href{https://doi.org/10.1016/S0025-5564(96)00075-2}{doi:10.1016/S0025-5564(96)00075-2}.
+
+\bibitem{hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random
+variables. \emph{Journal of the American Statistical Association} 58
+(1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{basu} S. Basu. Algorithms in real algebraic geometry: a survey. \href{https://arxiv.org/abs/1409.1534}{arXiv:1409.1534}.
+\end{thebibliography}
+\end{document}
