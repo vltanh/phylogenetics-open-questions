@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\T}{\mathcal T}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\title{How many further triplet experiments identify a rooted tree?}
+\author{OpenAI Codex\\Research direction by The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Kannan, Lawler and Warnow ask how many additional triplet experiments
+identify an unknown rooted binary tree after some outcomes are given.
+We show that its root split takes exactly $c-2$ adaptive queries, where
+$c$ is the number of connected components of the initial Aho graph.
+The full reconstruction cost is the sum of the optimal local query
+costs at the vertices of the strict consensus of all compatible
+binary trees. This yields a fixed-parameter algorithm for the exact
+worst-case number and an optimal strategy, parameterized by the
+largest outdegree of that consensus. We also give a transcript-dependent
+upper bound for a polynomial-time root-first strategy.
+\end{abstract}
+
+\section{Model and prior work}
+Let $X$ be a finite nonempty set of species labels. A rooted phylogenetic
+tree has leaves bijectively labelled by $X$ and has no unary internal
+vertices. It is binary if every internal vertex has two children.
+We regard the children as unordered. Write $ab\mid c$ for the triplet
+in which the least common ancestor of distinct $a,b$ is strictly
+below their common ancestor with $c$. Every triple of labels has
+exactly one of its three possible outcomes in a binary topology.
+
+We follow Problem 1b on pp.~30--31 and the next-experiment question
+in \cite[\S8, p.~49]{klw}. An input $R$ is a set of triplet outcomes
+displayed by an unknown rooted binary tree on $X$. Write $\T_X(R)$
+for the nonempty set of trees that display all of $R$. A deterministic
+adaptive strategy must return the exact tree for every member of
+$\T_X(R)$. Let $q_X(R)$ be its optimal worst-case number of additional
+queries. We also measure the optimal cost of determining only the two
+root child leaf sets, on $|X|\ge2$. Computation between queries is
+unlimited in these definitions. An algorithm below computes the
+optimal full-tree strategy in fixed-parameter time.
+
+BUILD \cite{aho} tests compatibility in polynomial time and can
+produce a displaying rooted tree. An arbitrary binary refinement is
+a witness for $\T_X(R)$. Steel \cite[\S4, Corollary~2]{steel} constructs
+the strict consensus of all compatible parent trees in polynomial
+time. His \S5, Theorem~3 characterizes which triplets define a binary
+tree. Neither of these facts gives the number of queries needed when
+the true tree is unknown. Bordewich, Semple and Talbot
+\cite[Theorem~2.1]{bst} prove \(\#\mathrm P\)-completeness of exact
+counting of compatible trees. Our algorithm asks for the optimal
+decision depth. The objective of minimizing the number of induced
+triplets in a supertree in \cite{minis} is also distinct.
+Kannan, Lawler and Warnow \cite[\S\S2--4]{klw} already obtain the
+order $\Theta(|X|\log |X|)$ with no starting observations.
+Emamjomeh-Zadeh and Kempe \cite[Theorem~4.3]{ordinal} give a later
+deterministic ordinal-query algorithm for the same empty-transcript
+model. We use the ordinary coordinate-query direct sum principle
+\cite[Theorem~1]{jks} for the local query costs and give its short proof here.
+
+\section{Exact cost of the root split}
+For $S\subseteq X$, let $R|_S$ contain the triplets whose three labels
+are in $S$. The Aho graph of $R|_S$ has vertex set $S$ and an edge
+$\{a,b\}$ for each $ab\mid c\in R|_S$. Let $c_R(S)$ count its connected
+components, including isolated vertices.
+
+\begin{lemma}
+\label{lem:splits}
+For compatible $R$ on $|X|\ge2$, the possible root splits of
+$\T_X(R)$ are exactly the nontrivial bipartitions of the connected
+components of the Aho graph on $X$.
+\end{lemma}
+\begin{proof}
+If a root split separates $a$ from $b$, then their least common
+ancestor is the root. Thus $ab\mid c$ requires the endpoints of its
+Aho edge to lie in the same root part. Conversely, take any nontrivial
+split $X=A\sqcup B$ into unions of components. Restrict one fixed
+witness tree for $R$ to $A$ and to $B$ and attach the two restrictions
+to a new root. Its restrictions preserve the triplets within each
+part. In a triplet $ab\mid c$ that meets both parts, $a,b$ share a part
+since their edge is in the Aho graph, so the grafted tree displays that
+triplet too.
+\end{proof}
+
+\begin{theorem}
+\label{thm:root}
+For compatible $R$ on $|X|\ge2$, the exact adaptive worst-case
+cost of identifying the root split is $c_R(X)-2$. In fact the
+strategy below uses exactly this many queries on every compatible tree.
+\end{theorem}
+\begin{proof}
+Each answer inserts at most one graph edge, so with fewer than $c_R(X)-2$
+answers at least three components remain. In any such transcript there
+are different feasible splits by Lemma~\ref{lem:splits}.
+For the upper bound, while there are more than two components,
+choose one representative from each of three distinct components and
+query them. Whichever pair is returned merges two distinct
+components, reducing their number by exactly one. At two components,
+their unique bipartition is the root split. All current graphs remain
+compatible since every answer comes from the true tree.
+\end{proof}
+
+\begin{theorem}
+\label{thm:recursive}
+There is a polynomial-time deterministic reconstruction strategy which,
+on each true tree $T\in\T_X(R)$, uses at most
+\[
+\sum_{v\in I(T)} (c_R(X_v)-2)
+\]
+further queries, where $I(T)$ indexes the internal vertices and $X_v$
+is the set of descendant leaves of $v$.
+\end{theorem}
+\begin{proof}
+Find the root split by Theorem~\ref{thm:root} and recurse on its two
+parts. Retain all observed outcomes and use their restrictions to
+the part at each recursive call. Inductively the processed parts are
+exactly the clades $X_v$ of the true tree (with singleton parts needing
+no queries). At the call for $X_v$, the Aho graph includes all of
+$R|_{X_v}$. Its component count is at most $c_R(X_v)$, so the number
+of new queries is at most $c_R(X_v)-2$. The restricted true tree
+justifies compatibility. There are at most $|X|-1$ nontrivial calls
+and the graph work and the upper bound on query count are polynomial.
+\end{proof}
+
+\section{Exact full-tree cost from forced clades}
+A clade is the set of leaves descended from some vertex.
+Let $B$ be the strict consensus of $\T_X(R)$, namely the tree whose
+clades belong to every member of $\T_X(R)$. Such clades are a hierarchy
+because they are a subset of any one compatible tree's hierarchy.
+They include all the singletons and $X$. Refining a tree inserts
+clades without removing any of its clades. At an internal vertex $v$
+of $B$, write $D_v$ for its set of child clades. These are the labels
+of a local rooted binary tree. Define $R_v$ by projecting an observed
+triplet to $D_v$ if all three labels lie below $v$ and occupy three
+distinct child clades. Each triplet has at most one such vertex.
+
+\begin{lemma}
+\label{lem:factor}
+There is a bijection between $\T_X(R)$ and
+$\prod_{v\in I(B)}\T_{D_v}(R_v)$. Each further triplet experiment either
+has a fixed answer determined by $B$ or asks one experiment in exactly
+one local factor. Every local experiment can be obtained this way.
+\end{lemma}
+\begin{proof}
+A refinement of $B$ uniquely replaces the star on the children of
+each $v$ by a rooted binary resolution on $D_v$. The local resolution
+is recovered by restricting the refinement to one representative
+from each child clade, then renaming its leaves by the child clades.
+The restriction is independent of the representatives because each
+child clade is preserved. Conversely, substituting these independent
+resolutions constructs the original refinement. Equivalently, a new
+clade in the refinement is a union of child clades at its least
+containing vertex of $B$.
+
+For any three leaves, take their least common ancestor $v$ in $B$.
+If the leaves occupy two children, the pair in the same child is
+necessarily the closer pair in any refinement. If they occupy three
+children, their answer is the corresponding answer of the local
+resolution, because ancestry strictly below a child clade is irrelevant
+to the comparison across three distinct children. Every local triple
+is realized by choosing one representative from each of its three
+child clades. This describes precisely when a refinement respects $R$:
+the fixed answers agree with $R$ because $R$ has a witness, and the
+projected answers require exactly $R_v$ in each factor.
+\end{proof}
+
+\begin{theorem}
+\label{thm:sum}
+For compatible $R$ on nonempty $X$, the optimal deterministic
+worst-case number of further experiments satisfies
+\[
+q_X(R)=\sum_{v\in I(B)} q_{D_v}(R_v).
+\]
+If $B$ is supplied and every compatible tree refines $B$, the same
+formula holds even when $B$ is coarser than the strict consensus.
+\end{theorem}
+\begin{proof}
+Run an optimal strategy for each factor of Lemma~\ref{lem:factor},
+then assemble their resolutions. This gives the sum as an upper
+bound. For the lower bound, let $d(C)$ be the optimal decision depth
+for identifying a member of a nonempty local candidate set $C$.
+For any query with feasible answer sets $C_i$,
+\[
+d(C)\le 1+\max_{i:C_i\ne\varnothing}d(C_i).
+\]
+In each local factor, maintain the candidates consistent with the
+answers so far. On a query in a factor, answer by choosing a nonempty
+branch with largest $d(C_i)$. This reduces the sum of the remaining
+depths by at most one. A query fixed by $B$ leaves the sum unchanged.
+These separate choices always yield a nonempty product, hence remain
+globally consistent. To identify the full tree every factor must
+be a singleton, where the sum is zero. This proves the matching
+lower bound, including for globally interleaved queries. The
+factorization proof only used that every compatible tree refines $B$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:fpt}
+The exact value $q_X(R)$ and a representation of an optimal strategy
+can be computed in
+\[
+\operatorname{poly}(|X|,|R|)+
+O\!\left(|X|\,4^{\binom{k}{3}}(2k-3)!!\,\operatorname{poly}(k)\right)
+\]
+time if the strict consensus has maximum outdegree $k\ge2$. For
+$|X|=1$ the cost is zero. For a consensus with maximum outdegree
+three, the optimum is the number of ternary vertices.
+\end{theorem}
+\begin{proof}
+Steel gives a polynomial algorithm for strict consensus
+\cite[\S4, Corollary~2]{steel}. Find one binary witness $T_0$ via BUILD,
+then test its nontrivial clades. A set $C$ is a clade of a tree
+exactly when the tree displays $ab\mid c$ for all distinct $a,b\in C$
+and all labels $c$ outside $C$.
+If $C$ is absent, the least clade containing $C$ contains an outside
+leaf $c$ and one can choose $a,b$ in distinct children of that least
+clade, ruling out $ab\mid c$. Thus add each of the two alternative
+outcomes to $R$ and test with BUILD. The clade is forced precisely
+when all those alternatives are inconsistent. No other clade can be
+forced, since $T_0$ is itself a candidate. Projecting $R$ to the local
+transcripts then takes polynomial time.
+
+At a vertex with $d$ children, enumerate the $(2d-3)!!$ rooted
+binary labelled topologies. This count follows by inserting new
+labels along an edge or above the root, with $2j-1$ possibilities on
+$j$ leaves. There are at most $4^{\binom d3}$ local partial transcripts,
+allowing each triple one of its three answers or no answer. Filter
+the finite candidate list for each transcript. The one-candidate
+states have cost zero and empty states are ignored. At each other
+state, minimize $1+\max d(C_i)$ over all queries having at least two
+feasible answers. Such a query exists since different binary trees
+differ on some triplet, for example by the clade characterization
+used above. Queries with a fixed answer never help. Each informative
+query observes a previously unanswered triple. Hence the recurrence
+is acyclic and computes the exact depth and a minimizing query by
+descending order of answered-triple count. The operation count per
+state is bounded by $(2d-3)!!\,\operatorname{poly}(d)$.
+Sum the local costs by Theorem~\ref{thm:sum}. The tables and the
+representative rule together give an optimal global strategy of
+the same storage order. At a binary vertex there is just one
+resolution. At a ternary vertex of the strict consensus, any observed
+local triplet would force a proper two-child clade and contradict
+maximality, so there are all three resolutions and the exact cost is
+one query.
+\end{proof}
+
+\section{Comparison with a known target}
+For a given true binary $T$, a triplet distinguishes one of its
+internal edges if the closest pair is drawn from the two children
+of the lower endpoint and the third leaf is drawn from its sibling
+clade. Equivalently, the lowest common ancestors of the pair and of
+all three are the endpoints of that edge. Steel
+\cite[\S5, Theorem~3]{steel} proves that $R$ defines $T$ precisely
+when it distinguishes every internal edge. Each triplet distinguishes
+at most one. The best additional certificate when $T$ is supplied
+therefore has one triplet per edge not yet distinguished by $R$.
+Each of these triplets exists by choosing one leaf in each of the
+three child clades described above. This is a lower bound on the
+length of any successful path for that $T$.
+
+For $R=\varnothing$ and $|X|=n\ge2$, this target-specific count is
+$n-2$. An unknown tree instead requires at least
+$\lceil\log_3((2n-3)!!)\rceil$ queries in the worst case, as each query
+has at most three answers. In the general situation this same
+argument gives $\lceil\log_3|\T_X(R)|\rceil$. A large gap can remain
+between root-split and full-tree identification.
+
+For example, fix
+nonempty parts $A,B$ and representatives $a_0,b_0$ and take the
+transcript consisting of $a_0a\mid b_0$ for $a\in A-\{a_0\}$, and
+$b_0b\mid a_0$ for $b\in B-\{b_0\}$. Its root split is determined
+with no additional query. Every binary choice inside $A$ and $B$
+is still possible, so the full-tree cost is the sum of the two
+empty-transcript costs. The maximum outdegree of the forced
+consensus can be large. Our results leave open the complexity of
+obtaining the exact optimum efficiently without a degree bound and
+closed formulas for the local costs in unrestricted instances.
+
+\begin{thebibliography}{9}
+\bibitem{klw} S.~K. Kannan, E.~L. Lawler, and T.~J. Warnow.
+Determining the evolutionary tree using experiments.
+\emph{Journal of Algorithms}, 21(1):26--50, 1996.
+\href{https://doi.org/10.1006/jagm.1996.0035}{doi:10.1006/jagm.1996.0035}.
+\bibitem{aho} A.~V. Aho, Y. Sagiv, T.~G. Szymanski, and J.~D. Ullman.
+Inferring a tree from lowest common ancestors with an application to the
+optimization of relational expressions.
+\emph{SIAM Journal on Computing}, 10(3):405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{steel} M. Steel.
+The complexity of reconstructing trees from qualitative characters and subtrees.
+\emph{Journal of Classification}, 9:91--116, 1992.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/complexity.pdf}{Author copy}.
+\bibitem{bst} M. Bordewich, C. Semple, and J. Talbot.
+Counting consistent phylogenetic trees is \(\#\mathrm P\)-complete.
+\emph{Advances in Applied Mathematics}, 33(2):416--430, 2004.
+\href{https://doi.org/10.1016/j.aam.2003.08.006}{doi:10.1016/j.aam.2003.08.006}.
+\bibitem{ordinal} E. Emamjomeh-Zadeh and D. Kempe.
+Adaptive hierarchical clustering using ordinal queries.
+\emph{SODA}, pp.~415--429, 2018.
+\href{https://doi.org/10.1137/1.9781611975031.28}{doi:10.1137/1.9781611975031.28}.
+\bibitem{minis} J. Jansson and W.--K. Sung.
+Minimal phylogenetic supertrees and local consensus trees.
+\emph{MFCS}, 53:1--53:14, 2016.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2016.53}{doi:10.4230/LIPIcs.MFCS.2016.53}.
+\bibitem{jks} R. Jain, H. Klauck, and M. Santha.
+Optimal direct sum results for deterministic and randomized decision tree complexity.
+\emph{Information Processing Letters}, 110(20):893--897, 2010.
+\href{https://arxiv.org/abs/1004.0105}{arXiv:1004.0105}.
+\end{thebibliography}
+\end{document}

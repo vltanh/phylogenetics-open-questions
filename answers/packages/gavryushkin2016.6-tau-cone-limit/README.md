@@ -31,13 +31,13 @@ The youngest-time interval is a common Euclidean factor. “Cone” means that t
 
 ## Status and verification
 
-**The Lean draft is source-reviewed and uncompiled.** It has not been elaborated or checked by Lean's kernel; Comparator, NanoDa, and executable axiom audit remain pending. No external Palomar submission has been made. Canonical proofs and the independent Solution replay have no intentional holes or custom axiom declarations; the independent Challenge has 35 intentional target placeholders. Literal source synchronization is checked separately.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The formal project proves the partition-chain certificate, sharp integral inequality, merger-survival recurrence, expectation domination, squared-uniform moments, a finite variance identity, a pointwise Chebyshev certificate and limiting arithmetic. The geometric interpretation uses the cited classical cone criterion. Uniform-history/root-colouring identification and measurable probability-model construction are explained in the manuscript and remain explicit mathematical input at the formal boundary. This is not an end-to-end Lean implementation of the CAT(0) metric or the random genealogy. See THEOREMS.md for the exact distinction.
 
-Exact Python checks enumerate all ordered history pairs through five taxa (32,733 independent cone tests), all set partitions through seven taxa, rational polynomial cases, and the rate inequalities. They support the draft and do not replace its unrestricted proof. Another agent reviewed the mathematical argument and principal Lean source interfaces. Human specialist and priority review remain pending.
+The rational checker enumerates small history pairs and set partitions. It tests the balanced moment and squared coordinate certificates independently.
 
-## Reproduce non-compilation checks
+## Reproduce finite checks
 
 ```sh
 python checks/verify.py

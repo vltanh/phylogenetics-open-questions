@@ -59,7 +59,7 @@ def expected():
     for name, arguments, label in TARGETS:
         sig = signature(source, name)
         challenge += f"/-- {label}. Intentional independent challenge placeholder. -/\n{sig} := by\n  sorry\n\n"
-        solution += f"/-- {label}. Source-reviewed, uncompiled proof draft. -/\n{sig} := by\n  exact HaarCorrection.{name} {arguments}\n\n"
+        solution += f"/-- {label}. -/\n{sig} := by\n  exact HaarCorrection.{name} {arguments}\n\n"
     challenge += "end HaarCorrectionChallenge\n"
     solution += "end HaarCorrectionChallenge\n"
     return challenge, solution

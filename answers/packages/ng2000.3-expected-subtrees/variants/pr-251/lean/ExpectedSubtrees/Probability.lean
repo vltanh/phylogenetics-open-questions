@@ -10,7 +10,7 @@ open scoped BigOperators
 
 theorem positive_atom {n k : ℕ} (μ : Mixture n k) : ∃ i, 0 < μ.weight i := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hz : ∑ i, μ.weight i = 0 := Finset.sum_eq_zero fun i _ =>
     le_antisymm (h i) (μ.nonnegative i)
   linarith [μ.normalized]
@@ -54,7 +54,7 @@ theorem pair_forcing {n k : ℕ} (μ : Mixture n k) (P Q : Fin k → Prop)
     norm_num
   have he := support_mean μ g 0 lower mean i hi
   by_contra h
-  push_neg at h
+  push Not at h
   simp [g, bit, h.1, h.2] at he
 
 theorem rank_ne_on_support {n k : ℕ} {I : Finset (BetweenConstraint n)}
@@ -108,10 +108,11 @@ theorem middle_on_support {n k : ℕ} {I : Finset (BetweenConstraint n)}
     bit (rank (μ.tree j) t.last < rank (μ.tree j) t.middle)
   have lower : ∀ j, 0 < μ.weight j → 1 ≤ g j := by
     intro j hj
-    have h := hmin j hj
-    by_cases ha : rank (μ.tree j) t.first < rank (μ.tree j) t.middle <;>
-      by_cases hc : rank (μ.tree j) t.last < rank (μ.tree j) t.middle <;>
-      simp_all [g, bit]
+    rcases hmin j hj with ⟨ha, _⟩ | ⟨_, hc⟩
+    · by_cases hc : rank (μ.tree j) t.last < rank (μ.tree j) t.middle <;>
+        norm_num [g, bit, ha, hc]
+    · by_cases ha : rank (μ.tree j) t.first < rank (μ.tree j) t.middle <;>
+        norm_num [g, bit, ha, hc]
   have mean : ∑ j, μ.weight j * g j = 1 := by
     have ha := hm (anchorQuery t.first t.middle)
       (Or.inl ⟨_, _, usedab, rfl⟩)
@@ -121,11 +122,10 @@ theorem middle_on_support {n k : ℕ} {I : Finset (BetweenConstraint n)}
     simp only [g, mul_add, Finset.sum_add_distrib]
     linarith
   have he := support_mean μ g 1 lower mean i hi
-  have h := hmin i hi
   have hab := rank_ne_on_support μ hm _ _ usedab i hi
   have hbc := rank_ne_on_support μ hm _ _ usedbc i hi
   by_cases ha : rank (μ.tree i) t.first < rank (μ.tree i) t.middle <;>
     by_cases hc : rank (μ.tree i) t.last < rank (μ.tree i) t.middle <;>
-    simp only [g, bit, ha, hc, if_true, if_false] at he <;> omega
+    norm_num [g, bit, ha, hc] at he <;> omega
 
 end ExpectedSubtrees

@@ -1,4 +1,9 @@
-import ResistanceKalmanson.Defs
+module
+
+public import ResistanceKalmanson.Defs
+
+@[expose] public section
+
 
 /-! The graph bridge is proved here, not postulated: two disjoint walks extend
 to a connected bipartition, and connected bipartitions have spanning forests. -/
@@ -22,7 +27,8 @@ lemma connected_insert {G : SimpleGraph V} {A : Set V} {u v : V}
     (hA : (G.induce A).Connected) (hu : u ∈ A) (huv : G.Adj u v) :
     (G.induce (insert v A)).Connected := by
   have hsingle : (G.induce ({v} : Set V)).Preconnected := .of_subsingleton
-  simpa [Set.union_singleton] using
+  rw [show insert v A = A ∪ {v} by ext x; simp [or_comm]]
+  exact
     (SimpleGraph.connected_induce_union hA.preconnected hsingle hu
       (by simp : v ∈ ({v} : Set V)) huv)
 
@@ -40,7 +46,7 @@ theorem extend_connected_pair {G : SimpleGraph V} (hG : G.Connected)
   have hn : candidates.Nonempty := by
     refine ⟨(A₀, B₀), ?_⟩
     simp only [candidates, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨Subset.rfl, Subset.rfl, hdis₀, hA₀, hB₀⟩
+    exact ⟨fun _ h => h, fun _ h => h, hdis₀, hA₀, hB₀⟩
   obtain ⟨⟨A, B⟩, hab, hmax⟩ :=
     Finset.exists_max_image candidates (fun z => (z.1 ∪ z.2).ncard) hn
   have hp : P (A, B) := (Finset.mem_filter.mp hab).2
@@ -65,7 +71,8 @@ theorem extend_connected_pair {G : SimpleGraph V} (hG : G.Connected)
         · exact hvb hzb
         · exact Set.disjoint_left.mp hdis hz hzb)
     have hle := hmax (insert v A, B) hnew
-    have heq : insert v A ∪ B = insert v (A ∪ B) := by ext z; simp
+    change (insert v A ∪ B).ncard ≤ (A ∪ B).ncard at hle
+    have heq : insert v A ∪ B = insert v (A ∪ B) := by ext z; simp [or_assoc]
     rw [heq, Set.ncard_insert_of_notMem hv] at hle
     omega
   · have hnew : (A, insert v B) ∈ candidates := by
@@ -78,7 +85,8 @@ theorem extend_connected_pair {G : SimpleGraph V} (hG : G.Connected)
         · exact hva hza
         · exact Set.disjoint_left.mp hdis hza hz)
     have hle := hmax (A, insert v B) hnew
-    have heq : A ∪ insert v B = insert v (A ∪ B) := by ext z; simp; tauto
+    change (A ∪ insert v B).ncard ≤ (A ∪ B).ncard at hle
+    have heq : A ∪ insert v B = insert v (A ∪ B) := by ext z; simp
     rw [heq, Set.ncard_insert_of_notMem hv] at hle
     omega
 
@@ -96,18 +104,19 @@ lemma partition_connectedCut {G : SimpleGraph V} {A B : Set V}
     ConnectedCut G (fun x => decide (x ∈ B)) := by
   classical
   let s : V → Bool := fun x => decide (x ∈ B)
-  have hnot : ∀ {x}, x ∈ A → x ∉ B :=
-    fun _ hx => fun hy => Set.disjoint_left.mp hdis hx hy
+  have hnot : ∀ {x}, x ∈ A → x ∉ B := by
+    intro x hx hy
+    exact Set.disjoint_left.mp hdis hx hy
   have hmemb : ∀ x, x ∉ B → x ∈ A := by
     intro x h
     have hx : x ∈ A ∪ B := by rw [hcover]; trivial
     exact hx.resolve_right h
-  have fa : G.induce A →g cutGraph G s :=
+  let fa : G.induce A →g cutGraph G s :=
     { toFun := Subtype.val
       map_rel' := by
         intro x y hxy
         exact ⟨hxy, by simp [s, hnot x.property, hnot y.property]⟩ }
-  have fb : G.induce B →g cutGraph G s :=
+  let fb : G.induce B →g cutGraph G s :=
     { toFun := Subtype.val
       map_rel' := by
         intro x y hxy

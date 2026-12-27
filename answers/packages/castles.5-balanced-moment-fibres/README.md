@@ -44,7 +44,7 @@ prototype; its output is not a statistical confidence interval.
 
 ## Verification boundary
 
-The pinned Lean build and all **19 original targets** pass. The complete import-all audit checks **402 public, private and generated declarations** using only the standard axioms. Actual **con-ron verifies 16,481 exported declarations**; **NanoDa and Lean** also accept. All original model equations, theorem headers, pins and mathematical proof routes are preserved. [Current audit](docs/AUDIT.md) · [Measured receipt](checks/root-verification.json) · [Source fidelity](checks/source-fidelity.json). The original question remains **Partial**. No external submission or acceptance is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The paper and Lean start from the original, explicitly stated balanced MSC moment
 formulas. Their continuous-time coalescent derivation is cited published background;
@@ -63,8 +63,6 @@ checks in `checks/`, and a reproducible submission archive with checksums.
 Lean and Mathlib are pinned to `v4.37.0-rc1`, with Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` in the manifest.
 
-The-Anh Vu-Le directed this work. OpenAI Codex developed the arguments, Lean
-drafts, computations and manuscript. Independent human review is pending.
-The package has been prepared for Palomar; it has not been submitted.
+The-Anh Vu-Le directed the research.
 
 License: Apache-2.0, as in the parent repository.

@@ -78,7 +78,7 @@ theorem complete_tree {S : Finset ℕ} {F : Finset (Finset ℕ)}
   have sub : ∀ C ∈ complete S F, C.Nonempty ∧ C ⊆ S := by
     intro C hC
     rcases member C hC with rfl | h | ⟨x, hx, rfl⟩
-    · exact ⟨hS, Finset.Subset.refl S⟩
+    · exact ⟨hS, Finset.Subset.refl _⟩
     · exact hF C h
     · exact ⟨Finset.singleton_nonempty x, Finset.singleton_subset_iff.mpr hx⟩
   have single : ∀ (x : ℕ) (B : Finset ℕ),

@@ -1,5 +1,7 @@
 # Catalogue
 
+The [December 1 theoretical research checkpoint](research/README.md) records the literature leads and outcome classifications at its pinned catalogue revision.
+
 ## Records
 
 The catalogue is a set of JSON records, one to a file, each named `<collection>/<id>.json`. The [schemas](../schemas/) give their fields.
@@ -82,7 +84,9 @@ An alternative formal proof can pass the statement and kernel checks and still d
 
 An assessment records its verifier, outcome, date, explanatory note, evidence and revision. The revision pins `source_commit`, the commit that holds the checked files, and `target_sha256`, a hash of the checked records. Machine checks come from machine contributors, with the outcome `passed` or `failed`. The other checks come from humans or AI tools, with the outcome `passed`, `minor_discrepancy` or `substantive_discrepancy`. A disagreement is recorded as an assessment of its own.
 
-An assessment is current while its hash matches the records. The hash covers what a check depends on: a question's statement and source; an answer's statement, package, sources and dependencies; a relationship's question, answer, type and scope; a formalization's target, package, declarations, toolchain and dependencies. Text such as `known`, credits and links can change without voiding a check. An assessment is independent when its verifier holds no credit on the checked records except as curator. A record with no assessment of a type is unchecked for that type.
+An assessment is current while its hash matches the records. The hash covers the question's statement and source, the answer's statement, package, sources and dependencies, the relationship's question, answer, type and scope, and the formalization's target, package, declarations, toolchain and dependencies as applicable. Text such as `known`, credits and links can change without voiding a check.
+
+Set `self_review` to `true` when the verifier helped produce the work, even if that involvement appears only in the package README. An assessment is independent only when the verifier reports no such involvement and has no credit on the checked records except as curator. A record with no assessment of a type is unchecked for that type.
 
 ## Trust
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static source/statement audit only; not Lean elaboration or kernel checking."""
+"""Check source synchronization and the independent definition imports."""
 from pathlib import Path
 import json
 import re
@@ -16,6 +16,7 @@ def strip_comments(s):
         elif s.startswith('--',i):
             j=s.find('\n',i);i=len(s) if j<0 else j
         else:out.append(s[i]);i+=1
+    assert not depth
     return ''.join(out)
 
 def main():
@@ -30,10 +31,27 @@ def main():
     challenge=strip_comments((ROOT/'palomar/PathAttachment/Challenge.lean').read_text())
     targets=json.loads((ROOT/'scripts/targets.json').read_text())
     assert len(re.findall(r'\bsorry\b',challenge))==len(targets)
-    assert 'import PathAttachment.' not in challenge
+    def imports(text):
+        return re.findall(r'^\s*(?:public\s+)?import\s+([^\n]+)', text, re.M)
+
+    folder = ROOT/'palomar/PathAttachment'
+    statements = {'PathAttachment.' + p.stem: p for p in folder.glob('Statement*.lean')}
+    assert imports(challenge) == ['PathAttachment.StatementSpectrum']
+    pending = imports(challenge)
+    seen = set()
+    while pending:
+        module = pending.pop()
+        if module == 'Mathlib' or module in seen:
+            continue
+        assert module in statements, module
+        body = strip_comments(statements[module].read_text())
+        assert not re.search(r'\b(sorry|sorryAx|admit|axiom|unsafe|native_decide|theorem|lemma)\b', body), module
+        seen.add(module)
+        pending.extend(imports(body))
+    assert seen == set(statements)
     print(json.dumps({'implementation_and_solution_files':len(files),'proof_declarations':count,
        'independent_targets':len(targets),'challenge_holes':len(targets),
        'implementation_admissions':0,'custom_axioms':0,
-       'lean_compiled':False,'status':'source audit passed'},indent=2))
+       'status':'source audit passed'},indent=2))
 
 if __name__=='__main__':main()

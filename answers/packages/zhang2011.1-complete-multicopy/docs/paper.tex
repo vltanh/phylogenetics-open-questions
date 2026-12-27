@@ -1,0 +1,196 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\dc}{\operatorname{DC}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\depth}{\operatorname{depth}}
+\title{Hardness of minimum deep coalescence with complete gene trees}
+\author{}
+\date{Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Minimum deep coalescence is NP-hard when all genes have the same taxa, even for a set of distinct rooted binary genes with each taxon represented exactly once per gene. A family of matchings on two classes of taxa forces the species tree to split the classes and to balance recursively, leaving the label placement free. Edge-specific caterpillars then encode binary data arrangement. With multiple copies allowed, a single gene with equal multiplicities suffices. Both constructions recover an optimal placement from every optimal species tree.
+\end{abstract}
+
+\section{The problem and the score}
+Zhang \cite[Sections 2.1, 2.4, 4 and 5]{zhang} asks whether the hardness of species-tree inference persists when the sets of taxon labels coincide. Throughout, trees are rooted, binary and unordered. A species tree has one leaf per taxon. A complete gene tree contains every taxon, possibly with repetitions. Reconcile every gene node to the least common ancestor (LCA) of its descendant labels in the species tree. Each gene edge traverses the path between its images. The score $\dc(G,S)$ sums the number of traversals minus one over the species edges. Completeness ensures at least one traversal per edge.
+
+\begin{theorem}\label{main}
+Given an integer threshold, deciding whether a species tree attains at most that total score is NP-complete for each of the following input classes.
+\begin{enumerate}
+\item A set of pairwise distinct complete single-copy genes with unit weights.
+\item A single complete gene with the same positive multiplicity for every taxon.
+\end{enumerate}
+In the first class the genes can all be built by successively joining rooted caterpillars on at most four leaves along a spine.
+\end{theorem}
+
+For a proper species clade $C$, let $R_G(C)$ count internal gene nodes with all their labels in $C$. Gene lineages entering the edge above $C$ correspond exactly to maximal gene subtrees supported in $C$. Indeed their parent maps strictly above that edge. This forest has one component per lineage. Its number of components is its number of leaf occurrences minus $R_G(C)$, since every binary join merges two components. Thus for a complete single-copy gene on $N$ taxa,
+\begin{equation}\label{score}
+ \dc(G,S)=\sum_C(|C|-1-R_G(C))
+ =P(S)-2(N-1)-\sum_C R_G(C).
+\end{equation}
+Here $P$ is the sum of leaf depths with the root at depth zero. Each leaf is counted once per edge on its path, and there are $2(N-1)$ edges. Summing the contribution of any particular join over $C$ gives the depth of its LCA. A proposed species tree has polynomial size and a polynomial-time reconciliation, giving membership in NP.
+
+\section{Guest placements}
+Use binary data arrangement \cite[Definition 2 and Theorems 3 and 26]{arr}. Inject the vertices of an unweighted simple graph $H$ into the leaves of a perfect binary host of height $h=\lceil\log_2 |V(H)|\rceil$. The objective $D$ sums the distances between the images of adjacent vertices. The decision problem with bound $K$ is NP-hard even for guest trees. Add isolated vertices up to $n=2^h$. Every injection extends to a bijection and restriction preserves the objective. Write $e$ for the number of edges. We take $0\le K\le 2he$, since other thresholds are trivial. Below a fixed size, enumeration decides the input in bounded work apart from reading the threshold. Trivial cases may be mapped to fixed yes and no instances by using a fixed large guest with one edge and bounds $2$ and $0$, respectively. We take $n\ge1024$.
+
+\section{A background set of genes}
+Let $A$ be the padded vertex set, and $B$ an auxiliary set of the same size. Put $N=2n$ and $m=n/2$. Our intended species trees have root split $A\mid B$ and perfect subtrees. A clade is \emph{pure} if it lies in one side. The background will have constant total score on the intended trees, with a strict gap everywhere else.
+
+\paragraph{Enumeration.}
+On each side take a fixed factorization of the complete graph into perfect matchings. Label a side by $\infty$ and the residues modulo $n-1$. Round $t$ pairs $\infty$ with $t$, and $t-i$ with $t+i$ for $1\le i<m$. Every finite pair has a unique midpoint since $n-1$ is odd. Fix the indicated order of the pairs in each round and a canonical order within each pair.
+\begin{enumerate}
+\item Choose the rounds independently. Match their pairs into quartets by a cyclic shift of the second list relative to the first. Index the quartets by the first list.
+\item Use one bit to choose which side supplies the cherry in every quartet. Adjoin the two leaves of the opposite pair successively above it, using a second bit to select forward or reverse order in every quartet.
+\item Choose five distinct quartet indices in order. Starting with the first quartet, attach the next by a new root and continue along a spine. Append the remaining indices in their cyclic order starting at any one of them.
+\end{enumerate}
+Include each output once. The first two indices may be sorted, since their order alone is invisible. In fact all four-leaf clades are the quartet units. They determine the two matchings, the shift and both bits. Collapsing those units recovers the spine, hence every subsequent index and the starting point of the residual cycle. Thus uniform averaging over all choices before sorting is uniform over the resulting set, of size
+\[
+ W=2(n-1)^2m(m)_5(m-5),\qquad (m)_5=m(m-1)(m-2)(m-3)(m-4).
+\]
+Indeed the rounds contribute $(n-1)^2$, shifts contribute $m$, the bits give four possibilities, and the ordering contributes $(m)_5(m-5)/2$. In particular $W\ge n^6$ by $n-1\ge n/2$ and $m-5\ge n/4$. The set has polynomial size even when fully expanded.
+
+\paragraph{Average reward.}
+Fix a proper clade $C$. Put $a=|C\cap A|$, $b=|C\cap B|$, $k=a+b$, $p=ab$, $x=k/(2n)$ and
+\[
+ c=\frac1{4(n-1)},\quad V=\frac p{2(n-1)},\quad
+ E(x)=x+x^2(101/100+x^5/2)-1 .
+\]
+Write $v(C)=\E R_G(C)$ for the average over the background.
+\begin{lemma}\label{reward}
+We have $v(C)\le ck(k-1)+VE(x)$, with equality for pure clades.
+\end{lemma}
+\begin{proof}
+Select a uniformly random unit. The index and its shifted partner are independent uniform indices, so the chosen pairs are independent uniform pairs from their respective sides. The probabilities of being contained are
+$L=a(a-1)/(n(n-1))$ and $R=b(b-1)/(n(n-1))$. The order bit makes the first leaf from the opposite side uniform on that side. Linearity gives the expected numbers of contained joins within units, by size,
+\begin{align*}
+ m(L+R)/2 &= ck(k-1)-V,\\
+ m(Lb/n+Ra/n)/2 &= V(k-2)/(2n),\\
+ mLR &= V(a-1)(b-1)/(n(n-1)).
+\end{align*}
+For $a,b\ge1$ the last quantity is at most $V x^2$ since
+$4(a-1)(b-1)\le(k-2)^2$ and $k^2\le 4n(k-1)$ for $2\le k\le2n$. If $p=0$, only the cherry term can contribute.
+
+Fix the units, with $r$ completely contained. We have $r<m$ and $r/m\le x$ because their leaf sets are disjoint. A higher join counts exactly when the prefix ending there is entirely contained. The prefixes of lengths two through five contribute in expectation at most $4r/m$. The chance of reaching five is
+\[
+ \prod_{i=0}^4\frac{\max(r-i,0)}{m-i}\le(r/m)^5 .
+\]
+Conditioned on reaching five and on those indices, the remaining cycle has $T=m-5$ positions and $w=r-5<T$ successes. Cut it at a failure. For each successful start the run length is at most the number of successful positions weakly after it in the resulting linear order. Summing over starts gives at most $w(w+1)/2$, hence mean at most $w/2$ for a uniform rotation. This handles arbitrary clustering of the successes. If $r<5$ the residual contribution is zero. The conditional mean $y$ from all higher joins therefore satisfies
+\[
+ 0\le y\le 4r/m+\frac r2\prod_{i=0}^4\frac{\max(r-i,0)}{m-i}
+ \le r(1/100+x^5/2)
+\]
+since $m\ge400$. Average over the units, use $\E r=mLR$ and add the within-unit contributions.
+\end{proof}
+
+\section{Why the split and shape are forced}
+For a clade of size $k$ write $\pi(C)=ck(k-1)-v(C)$. Its mean cost is $g(k)+\pi(C)$, where
+\[
+ g(k)=k-1-ck(k-1),\quad
+ F(k)=(1+c)k\log_2 k-2ck(k-1)-(k-1).
+\]
+Set $I(k)=F(k)-g(k)$ and $\delta=1/(64n)$. The function $I$ accounts for the edges strictly below a node. In particular $I(1)=0$.
+
+\begin{lemma}\label{local}
+At a fork with children $U,V'$ of sizes $u\ge v>0$ and $s=u+v\le 2n$, the quantity
+\[
+ F(u)+F(v)+g(s)-F(s)+\pi(U)+\pi(V')
+\]
+is zero for equal sizes and pure children. Otherwise it is at least $\delta$.
+\end{lemma}
+\begin{proof}
+Let $d=u-v$. For $0\le t<1$ set
+\begin{align*}
+ H(t)&=\big((1+t)\ln(1+t)+(1-t)\ln(1-t)\big)/2,\\
+ B(t)&=t^2+t^4/6+t^6/15,\\
+ G(t)&=(57/40)B(t)-t^2=17t^2/40+19t^4/80+19t^6/200.
+\end{align*}
+Before penalties, the quantity is exactly
+\[
+ (1+c)sH(d/s)/\ln 2-cd^2
+ \ \ge\ \frac{n^2}{n-1}G\big(d/(2n)\big).
+\]
+Indeed $H''(t)=1/(1-t^2)\ge 1+t^2+t^4$. Integrating twice from zero gives $H\ge B/2$. Use $\ln 2<7/10$ and $sB(d/s)\ge2nB(d/(2n))$ term by term. Finally $(1+c)(5/7)2n\ge (57/40)n^2/(n-1)$ for $n\ge300$. At $d=0$ the expression before penalties vanishes. At $d\ge1$ its quadratic lower bound gives at least $17/(160(n-1))>\delta$.
+
+For any child of size at most $n$, $E(x)\le E(1/2)<-1/8$. By Lemma~\ref{reward} its penalty is zero if pure and at least $1/(16(n-1))$ otherwise. This proves the claim when $u\le n$. For $u>n$, $v<n$ and $d\ge1$. If $E(x)\le0$ at $x=u/(2n)$, the penalties are nonnegative and the imbalance suffices. Otherwise $4p\le u^2$ gives
+\[
+ \pi(U)\ge-\frac{n^2}{n-1}\frac{x^2}{2}E(x).
+\]
+Put $z=2x-1$. Then $0<z\le d/(2n)<1$, and $G$ is increasing there. The exact polynomial identity
+\[
+ 51200\left(G(z)-\frac{x^2}{2}E(x)-\frac1{400}\right)
+ =\sum_{i=0}^{9} b_i z^i(1-z)^{9-i},\qquad x=(1+z)/2,
+\]
+has coefficients, in increasing order,
+\[
+ (1431,9390,31568,66496,88976,72176,32384,7040,768,0).
+\]
+Expansion verifies the identity. The right side is nonnegative, leaving at least $n^2/(400(n-1))>\delta$ even with the penalty.
+\end{proof}
+
+At each fork the local quantity is the sum of $I$ on the children plus their edge costs minus $I$ at the parent. It telescopes. Hence the mean score is $I(N)$ if all forks have equal-sized pure children, and at least $I(N)+\delta$ otherwise. Equal splitting recursively gives a perfect tree. The root children must be the two pure sides of size $n$. Conversely every intended tree meets those conditions. In particular
+\[
+ I(N)=(1+c)N(h+1)-cN(N-1)-2(N-1).
+\]
+
+\section{Reading the placement}
+For each guest edge $uv$, include a caterpillar starting with the cherry $(u,v)$, followed by a fixed taxon $z\in B$ and all remaining taxa in a fixed order. Each edge gives a different cherry, and the background trees have more than one cherry. These are distinct unweighted genes. On an intended tree every join of this caterpillar above the cherry has descendants on both sides of the root. Only the cherry contributes to the reward in \eqref{score}. Its LCA has depth $h+1-\operatorname{dist}_A(u,v)/2$. Thus the total additional cost is
+\[
+ O+D/2,\qquad O=e\big(N(h+1)-2(N-1)-(h+1)\big).
+\]
+Choose threshold
+\begin{equation}\label{single}
+ W I(N) + O + \lfloor K/2\rfloor .
+\end{equation}
+The first term is integral, being the full background score of any intended tree. It is computable by rational arithmetic. Since $e\le n^2$ and $h+1\le 2n$,
+\[
+ O+K/2\le4n^4<W\delta .
+\]
+Any other shape or split misses \eqref{single} before the nonnegative additional costs. On the intended trees, $D$ is even and the threshold is equivalent to $D\le K$. All placements extend by an arbitrary perfect tree on $B$. In fact every unintended tree costs more than every intended one by taking $K=2he$. This proves the single-copy part of Theorem~\ref{main}. The reduction uses $O(n^9)$ genes of size $O(n)$, with polynomial-time enumeration. It gives no bound independent of $n$ on the number of genes.
+
+\section{A single gene with equal multiplicities}
+Use just the $n$ padded vertices. Fix a rooted binary single-copy base tree $G_0$. Put
+\[
+ Q=2n^2+1,\qquad M=Qen+Q.
+\]
+Graft additional subtrees successively above $G_0$ by a fresh root at each step. Use $Q$ copies of a cherry for each edge $uv$ and $M-Q\deg(u)$ singleton leaves for each vertex $u$. The latter number is nonnegative, and every label occurs $M+1$ times. The explicit tree $G$ has $n(M+1)$ leaves, polynomial in the guest size.
+
+For any candidate $S$, denote LCA depth by $\ell_S(u,v)$ and write $L=\sum_{uv\in E(H)}\ell_S(u,v)$. Every new spine root maps to the species root because it contains the base tree. Every proper clade has a base lineage, so grafts simply add their lineage counts. A singleton contributes its leaf depth. A cherry contributes the sum of the endpoint depths less $\ell_S(u,v)$, counting the common ancestral path just once. Equal extra multiplicities imply the identity
+\begin{equation}\label{multi}
+ \dc(G,S)+QL=b(S)+MP(S),\qquad b(S)=\dc(G_0,S).
+\end{equation}
+Here $0\le b(S)<Q$ by \eqref{score} and the depth bound $P(S)\le n(n-1)$. Also $0\le L\le en$.
+
+\begin{lemma}\label{depth}
+A binary tree with $k$ leaves satisfies $P+2^j\ge k(j+1)$ at every integer $j\ge0$. Equality requires $k\le 2^j$, and when $k=2^j$ equality is equivalent to perfection.
+\end{lemma}
+\begin{proof}
+For a leaf use $2^j\ge j+1$. For a fork at $j=0$, $P\ge k$ gives strict inequality. At $j>0$ add the child inequalities for $j-1$ and account for the unit depth increment per leaf. Equality forces equality below, so each child has at most $2^{j-1}$ leaves. If the parent has $2^j$, both children attain this bound and are perfect by induction. A perfect tree of height $j$ has $P=kj$.
+\end{proof}
+
+Thus $P\ge nh$. At $P\ge nh+1$ the cost in \eqref{multi} is at least $Mnh+M-Qen=Mnh+Q$. At equality $P=nh$, the placement gives $L=eh-D/2$. Choose threshold
+\[
+ Mnh-Qeh+Q\lfloor K/2\rfloor+2n^2 .
+\]
+It lies below $Mnh+Q$. On perfect trees, one step in $D/2$ dominates the entire variation in $b$. Thus the threshold again captures exactly $D\le K$, and every optimum yields an optimal placement. This proves the remaining case. A single gene with unique labels admits score zero by taking that very tree.
+
+\section{Formal scope}
+The Lean library uses binary trees with labels at leaves. The scoring definition counts maximal contained subtrees. The forest argument in Section 1 identifies this with path reconciliation for complete inputs. The theorem \texttt{oneCopy} evaluates the decision test on an actual species tree, background family and edge caterpillars. Its hypotheses include complete coverage, the within-unit incidence averages and conditional prefix bound in Section 3, the size bound on the background, and the LCA conditions for a placement. The library proves the scalar counting identities, rotation inequality, shape gap and score comparison. The theorem \texttt{oneGene} evaluates the grafted tree given base coverage, balanced extra copies, repetition of the edge-depth sum and the host distance identity. It derives the score and threshold comparison from those hypotheses.
+
+The enumeration of distinct genes, its incidence interpretation, the correspondence between species labels and host placements, the source hardness and the polynomial reduction are mathematical arguments in the paper. The accompanying executable checks exercise the constructions and compare scores against direct LCA paths on finite instances.
+
+\begin{thebibliography}{9}
+\bibitem{zhang}
+L. Zhang. From gene trees to species trees II: Species tree inference by minimizing deep coalescence events.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 8 (2011), 1685--1691.
+\href{https://doi.org/10.1109/TCBB.2011.83}{doi:10.1109/TCBB.2011.83}.
+\bibitem{arr}
+E. \c{C}ela, J. Schauer and R. Stan\v{e}k.
+The data arrangement problem on binary trees.
+\href{https://arxiv.org/abs/1512.08404}{arXiv:1512.08404} (2015).
+\end{thebibliography}
+\end{document}

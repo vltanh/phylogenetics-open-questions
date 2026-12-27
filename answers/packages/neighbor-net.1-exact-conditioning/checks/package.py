@@ -29,7 +29,7 @@ def manifest_data():
         "format": 1,
         "question": "neighbor-net.1",
         "directory": ROOT.name,
-        "formal_verification": "source-reviewed; Lean compilation and kernel checking not run",
+        "formal_verification": "See README.md for the verified scope.",
         "files": [
             {"path": str(p.relative_to(ROOT)), "bytes": p.stat().st_size,
              "sha256": sha256(p.read_bytes()).hexdigest()}

@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\geom}{\mathrm{Geom}}
+\newcommand{\pois}{\mathrm{Pois}}
+\title{Ordinary generating functions for power and logarithmic tolls in random tries}
+\author{The-Anh Vu-Le}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We express the expected additive cost of a memoryless trie as an ordinary
+generating function and determine its leading behavior for every power
+toll with positive exponent and for a logarithmic toll. An ordinary
+change of variables turns the binomial splitting recurrence into a
+renewal equation. An explicit Gamma factor relates the periodic
+fluctuation of the generating function to the periodic fluctuation
+of its coefficients.
+\end{abstract}
+
+\section{Model and exact transform}
+Let $\mathcal A$ be a finite alphabet with at least two letters, with
+positive probabilities $(p_a)_{a\in\mathcal A}$ summing to one. Insert
+$n$ independent infinite keys whose letters are independent with that
+distribution. A prefix $w$ is an internal node precisely when its
+occupancy $N_w$ is at least two. Use a nonnegative size toll $h$ of at most
+polynomial growth, with $h(0)=h(1)=0$. Put
+\[
+X_n(h)=\sum_{w\in\mathcal A^*}h(N_w),\qquad
+c_n=\E X_n(h),\qquad
+p_w=\prod_{a\text{ in }w}p_a .
+\]
+The empty prefix has mass one. With probability one, every pair of keys
+has a finite longest common prefix, so the cost of a finite trie is finite.
+Write $B_{n,v}$ for a binomial variable with $n$ trials and success
+probability $v$.
+
+\begin{theorem}[Ordinary generating function]\label{thm:ordinary}
+The mean is the unique solution with $c_0=c_1=0$ of
+\[
+c_n=h(n)+\sum_a \E c_{B_{n,p_a}}\qquad(n\ge 2).
+\]
+Define the ordinary generating functions $C(z)=\sum_n c_nz^n$ and
+$H_h(z)=\sum_n h(n)z^n$, and set
+\[
+T(x)=\frac{H_h(x/(1+x))}{1+x},
+\qquad
+F(x)=\frac{C(x/(1+x))}{1+x}\qquad (x\ge0).
+\]
+Then $F(x)=T(x)+\sum_aF(p_ax)=\sum_{w\in\mathcal A^*}T(p_wx)$.
+\end{theorem}
+
+\begin{proof}
+Conditioning on initial letters proves the recurrence. The coefficient of
+$c_n$ on its right is $\sum_a p_a^n<1$ for $n\ge2$.
+At every prefix, the marginal law is $\mathrm{Bin}(n,p_w)$, so Tonelli gives
+$c_n=\sum_w\E h(B_{n,p_w})$. This sum is finite since
+$h(j)\le\max_{0\le i\le n}h(i)$ for $j\le n$ and
+$\Prob(B_{n,p_w}\ge2)\le\binom n2p_w^2$.
+Here $\sum_wp_w^2=(1-\sum_a p_a^2)^{-1}$, by summing over prefix lengths.
+In particular $c_n$ grows at most polynomially.
+
+A geometric variable $G_x$ with mean $x$ has
+$\Prob(G_x=j)=(1+x)^{-1}(x/(1+x))^j$, $j\ge0$. Thinning $G_x$ with probability
+$v$ gives $G_{vx}$, since its probability generating function changes from
+$(1+x(1-s))^{-1}$ to $(1+vx(1-s))^{-1}$. Averaging the mean recurrence and
+then the prefix sum over $G_x$ gives the two identities. Equivalently
+the ordinary binomial substitution is $z\mapsto vz/(1-(1-v)z)$.
+\end{proof}
+
+\section{The leading singularity and coefficient growth}
+Set $H=-\sum_a p_a\log p_a>0$ and $m(s)=\sum_a p_a^s$. The source is
+arithmetic with span $d>0$ when $d$ is the largest number such that all
+$-\log p_a$ belong to $d\mathbb Z$. Otherwise it is nonarithmetic. Write
+$h_\alpha(n)=n^\alpha$ and $h_{\log}(n)=\log n$ for $n\ge2$, with
+both tolls zero for $n<2$. For the sublinear cases define
+\[
+J(x)=\E h(\pois(x)),\qquad
+K=\frac1H\sum_{j\ge2}\frac{h(j)}{j(j-1)}.
+\]
+For an arithmetic source define two $d$-periodic functions
+\[
+P_F(t)=\frac{d}{H}\sum_{k\in\mathbb Z} e^{-(t-kd)}T(e^{t-kd}),
+\qquad
+P_c(t)=\frac{d}{H}\sum_{k\in\mathbb Z} e^{-(t-kd)}J(e^{t-kd}).
+\]
+The Fourier convention for either function is
+$\widehat P(j)=d^{-1}\int_0^d P(t)e^{-2\pi i jt/d}\,dt$.
+
+\begin{theorem}[Leading asymptotics]\label{thm:leading}
+As $n\to\infty$ and $x\to\infty$, the following hold.
+\begin{enumerate}
+\item For $\alpha>1$,
+\[
+c_n\sim\frac{n^\alpha}{1-m(\alpha)},\qquad
+F(x)\sim \frac{\Gamma(\alpha+1)}{1-m(\alpha)}x^\alpha .
+\]
+\item For $\alpha=1$, $c_n\sim n\log n/H$ and $F(x)\sim x\log x/H$.
+\item For $0<\alpha<1$ or $h_{\log}$, if the source is nonarithmetic,
+$c_n/n\to K$ and $F(x)/x\to K$. For an arithmetic source,
+\[
+c_n/n=P_c(\log n)+o(1),\qquad F(x)/x=P_F(\log x)+o(1).
+\]
+Both periodic functions are continuous, have average $K$, and satisfy
+\[
+\widehat P_F(j)=\Gamma(2+2\pi i j/d)\,\widehat P_c(j)
+\qquad(j\in\mathbb Z).
+\]
+\end{enumerate}
+In ordinary-generating-function coordinates $C(z)=(1+x)F(x)$
+with $x=z/(1-z)$, these are radial singular expansions as $z\uparrow1$.
+\end{theorem}
+
+\begin{proof}
+First consider $\alpha>1$. For fixed $v>0$,
+$n^{-\alpha}\E h_\alpha(B_{n,v})\to v^\alpha$ by the law of large numbers
+and bounded convergence. If $1<\alpha\le2$, for an integer $b\ge2$,
+$b^\alpha\le 2^{\alpha/2}\{b(b-1)\}^{\alpha/2}$. Jensen's inequality
+and the second factorial moment give
+$n^{-\alpha}\E h_\alpha(B_{n,v})\le2^{\alpha/2}v^\alpha$.
+If $\alpha>2$, use $(b/n)^\alpha\le (b/n)^2$ for $b\le n$ and the
+previous estimate with exponent two to obtain the bound $2v^2$.
+Either bound is summable over $v=p_w$, since
+$\sum_wp_w^\beta=1/(1-m(\beta))$ for $\beta>1$.
+The prefix sum by dominated convergence gives the coefficient result.
+For the generating function, write
+$x^{-\alpha}T(x)=\E[(G_x/x)^\alpha\mathbf 1_{\{G_x\ge2\}}]$.
+The tail $\Prob(G_x/x>u)=(x/(1+x))^{\lfloor xu\rfloor+1}$
+tends to $e^{-u}$ and is bounded above by $e^{-u/2}$ for $x\ge1$.
+Integrating the tails gives the limit $\Gamma(\alpha+1)$.
+Near zero $T(x)=O(x^2)$ directly from its ordinary series.
+For $1<\alpha\le2$ this gives a bound $T(y)\le C y^\alpha$ for all $y$,
+so dominated convergence applies in $F(x)/x^\alpha$. If $\alpha>2$,
+use $T(y)\le C y^2$ for $y\le1$ and $T(y)\le C y^\alpha$ for $y\ge1$.
+For $x\ge1$ these give $T(p_wx)/x^\alpha\le C p_w^2$ in either range.
+
+For the remaining cases let $Y$ take values $-\log p_a$ with
+probabilities $p_a$. Let $S_k$ be the sum of $k$ independent copies
+of $Y$, with $S_0=0$, and let $U=\sum_{k\ge0}\mathrm{Law}(S_k)$.
+For any $V(x)$ with a summable prefix series, weighting prefixes of each
+length by $p_w$ yields
+\[
+\frac{1}{x}\sum_wV(p_wx)
+  =\int_{\mathbb R} r_V(\log x-s)\,U(ds),
+\qquad r_V(t)=e^{-t}V(e^t).
+\]
+The measure $U$ is uniformly bounded on intervals of length one, since on
+each path consecutive sums are separated by at least $\min_a(-\log p_a)>0$.
+
+For $h=h_1$, $T(x)=x-x/(1+x)^2$. Consequently
+$r_T(t)-\mathbf 1_{\{t\ge0\}}$ decays exponentially at both ends, and its
+renewal convolution stays bounded by the unit-interval bound. The
+elementary renewal theorem $U([0,u])\sim u/H$ then gives $F(x)\sim x\log x/H$.
+In the coefficient formula, let
+$r_n(t)=e^{-t}\E h_1(B_{n,e^t/n})$ for $e^t\le n$ and zero above that range.
+Then
+$r_n(t)=1-(1-e^t/n)^{n-1}$ for $e^t\le n$, and
+$c_n/n=\int r_n(\log n-s)\,U(ds)$.
+For $t\le0$, $r_n(t)\le e^t$. For $0<t\le\log n$ and $n\ge2$,
+$|r_n(t)-1|\le e^{-e^t/2}$. These uniform summable bounds give
+$c_n/n=U([0,\log n])+O(1)$, as required.
+
+For the sublinear cases choose $0<\beta<1$ and $M<\infty$ with
+$h(j)\le Mj^\beta$ for all $j$. Both $T(x)$ and $J(x)$ are $O(x^2)$
+near zero, by their series. For all $x>0$ both are bounded by
+$Mx^\beta$ by concavity. Thus $r_T,r_J$ are continuous with
+exponentially decaying tails. The key renewal theorem in its arithmetic
+and nonarithmetic forms gives
+\[
+(U*r_T)(t)=
+\begin{cases}
+H^{-1}\int_{\mathbb R}r_T+o(1),&\text{nonarithmetic},\\
+P_F(t)+o(1),&\text{arithmetic}.
+\end{cases}
+\]
+The corresponding assertion for $r_J$ uses $P_c$. In both integrals
+substituting $x=e^u$ gives $H^{-1}\int_0^\infty V(x)x^{-2}\,dx$.
+For $T$ the contribution of $h(j)$ is
+$\int_0^\infty x^{j-2}(1+x)^{-j-1}\,dx=1/[j(j-1)]$.
+For $J$ it is $\Gamma(j-1)/j!$, the same number. Tonelli gives $K$.
+Integrating the two prefix-periodized functions over a period gives their
+averages; the exponential bounds imply uniform convergence there.
+
+To match the fixed-size coefficients, again replace $r_J$ in its convolution
+by $r_n(t)=e^{-t}\E h(B_{n,e^t/n})$ for $e^t\le n$ and by zero otherwise.
+It has the same bounds at both ends uniformly in $n$. For the lower
+tail, $h(j)\le M j(j-1)$ for $j\ge2$, so the factorial moment suffices.
+For the upper tail use concavity. On each compact interval,
+$r_n\to r_J$ uniformly: truncate the occupancy sum at $j=M_0$, use
+uniform convergence of each binomial mass to the Poisson mass for the
+bounded intensities on the interval, and bound the omitted mass with
+its toll by $M M_0^{\beta-1}$ times the bounded expected occupancy.
+The uniform local bound on $U$ now gives $(U*(r_n-r_J))(\log n)\to0$
+by first truncating the tails in the convolution and then taking $n\to\infty$.
+
+Finally, $G_x$ is a Poisson variable with random mean $xW$ where $W$ has
+the rate-one exponential distribution. Hence
+$r_T(t)=\E[W r_J(t+\log W)]$. The Fourier transform of the translated
+integrand gains the factor $W^{2\pi i j/d}$, and the periodized Fourier
+coefficient gains $\E[W^{1+2\pi i j/d}]=\Gamma(2+2\pi i j/d)$.
+Fubini is justified by $\E W=1$ and $\int|r_J|<\infty$.
+\end{proof}
+
+\section{Scope and earlier work}
+Fill, Flajolet and Kapur \cite[\S6.2, p.~44 of the preprint]{ffk}
+ask for an ordinary-generating-function treatment of power and log
+tolls in digital trees. Our independent variable is the number of keys,
+so the fringe size in the toll is the number of keys sharing the prefix,
+and singleton leaves pay zero. Flajolet and Richmond \cite[Lemma~2]{fr}
+already use the same ordinary substitution for symmetric binomial
+splitting, for bucket digital tree size. Fill, Flajolet and Kapur describe Derfel and Vogl
+\cite{dv} as giving a partial classification of binomial recurrences. The
+2001 chapter text was unavailable in this search. Flajolet, Roux and Vall\'ee \cite[\S3--5]{frv}
+analyse trie size and path length using Mellin analysis and the arithmetic
+properties of the source. In particular the linear toll above is the
+classical external path-length functional.
+
+For another route, Janson \cite[Theorem~5.1 and Appendix~A]{jrenew}
+uses the key renewal theorem for Poisson prefix sums. Janson's general
+additive-functional mean and fluctuation results
+\cite[Theorem~3.1, Remark~3.8, \S4.6]{jclt} use Poissonization.
+His displayed logarithmic example uses the total number of nodes of
+a fringe tree. The key-count logarithm is a corresponding application
+of his general results, since all Poisson toll moments are
+$O(\lambda^{r/4})$ for order $r$ and the total functional is increasing
+under insertion. The lattice periodic coefficient expression is also an
+instance of his Poisson prefix-sum formula. The contribution here is
+the ordinary calculation for these regimes together, and the explicit
+conversion between the ordinary radial and the coefficient
+oscillations, including the superlinear regime where the sublinear
+renewal estimate does not apply. Complete complex-domain expansions
+and a higher-moment ordinary singularity transfer remain open here.
+
+The-Anh Vu-Le directed this catalogue contribution. OpenAI Codex
+developed the argument and drafted the manuscript, numerical checks,
+and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{ffk} J. A. Fill, P. Flajolet and N. Kapur.
+Singularity analysis, Hadamard products, and tree recurrences.
+\emph{J. Comput. Appl. Math.} 174 (2005), 271--313.
+\href{https://arxiv.org/abs/math/0306225}{arXiv:math/0306225}.
+
+\bibitem{fr} P. Flajolet and B. Richmond.
+Generalized digital trees and their difference-differential equations.
+\emph{Random Structures Algorithms} 3 (1992), 305--320.
+\url{https://algo.inria.fr/flajolet/Publications/FlRi92.pdf}.
+
+\bibitem{dv} G. Derfel and F. Vogl.
+Asymptotic analysis of binomial recurrences.
+In \emph{Topics in Functional Differential and Difference Equations},
+Fields Inst. Commun. 29 (2001), 93--104.
+
+\bibitem{frv} P. Flajolet, M. Roux and B. Vall\'ee.
+Digital trees and memoryless sources: from arithmetics to analysis.
+\emph{DMTCS Proc.} AM (2010), 233--260.
+\href{https://doi.org/10.46298/dmtcs.2799}{doi:10.46298/dmtcs.2799}.
+
+\bibitem{jrenew} S. Janson.
+Renewal theory in the analysis of tries and strings.
+\emph{Theor. Comput. Sci.} 416 (2012), 33--54.
+\href{https://doi.org/10.1016/j.tcs.2011.10.007}{doi:10.1016/j.tcs.2011.10.007}.
+
+\bibitem{jclt} S. Janson.
+Central limit theorems for additive functionals and fringe trees in tries.
+\emph{Electron. J. Probab.} 27 (2022), article 47.
+\href{https://doi.org/10.1214/22-EJP776}{doi:10.1214/22-EJP776}.
+\end{thebibliography}
+\end{document}

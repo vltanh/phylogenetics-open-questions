@@ -3,8 +3,7 @@
 This package is **Partial** for `cai2020.1`: it gives corrected finite coalescent
 laws, exact finite-locus moment calculations, a whole-data finite counterexample,
 and finite/conditional certificates toward the intended asymptotic comparison.
-The source-reviewed Lean draft is **uncompiled**. No kernel, Comparator, Nanoda,
-or external submission success is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 ## Independent environments
 
@@ -19,14 +18,9 @@ The independent Challenge and Solution import only Mathlib. Both contain the
 complete theorem-free definitions from `Defs`, `TwoDemeDefs`, and `SeriesDefs`,
 plus the finite-expectation definition from the beginning of `Moments`. The
 Solution contains the actual proof bodies from `Moments`, `Main`, `TwoDeme`, and
-`Series`; it does not import the Challenge or the answer library.
+`Series`. It does not import the Challenge or the answer library.
 
-All **93 public theorem targets** are included. Challenge placeholders are
-intentional. No corresponding admission occurs in the proof library or Solution.
-The static synchronization script compares generated definitions, signatures, and
-proof bodies against their source. This establishes packaging fidelity, not Lean
-elaboration or kernel acceptance. The large finite `decide` certificates may be
-expensive to reduce in a future formal run.
+The synchronization script matches definitions, target signatures and Solution proof bodies to their sources. The Challenge supplies the independent statements.
 
 ## Reproduce the source checks
 
@@ -47,11 +41,6 @@ If the core library is changed, regenerate with:
 python lean/scripts/sync_and_audit.py --write
 ```
 
-Update source-review records, metadata, and the archive after any change. An
-independent reviewer checked the finite-law/variance semantics. The resulting
-whole-gene mean, distinctness, and normalizer certificates close the distinction
-between source-centred second moments and actual variances for the two witnesses.
-
 ## Probability and analytic boundaries
 
 The finite indicator-moment theorem has explicit common-mean and off-diagonal-row
@@ -67,25 +56,17 @@ uniqueness and graph/process bridges. The Hermite comparison has explicit
 identification, sampling consistency, positive-edge continuity, and the cubic
 Python implementation's refinement/complexity are not claimed Lean proofs.
 
-These boundaries belong in any submission description; source verification must
-not be described as a formal closure of the original asymptotic conjecture.
-
-## Optional future formal execution
-
-The following commands are supplied for handoff and were **not executed**:
+## Local verification
 
 ```sh
 cd lean
-lake exe cache get
-lake build
+lake build StarVariance Palomar
 lake env lean scripts/Audit.lean
 lake env lean scripts/AuditSolution.lean
 ```
 
-Run Palomar's supported Comparator installation on the supplied JSON. Its
-permitted standard-axiom set is `propext`, `Quot.sound`, and `Classical.choice`.
-This is an anticipated whitelist, not an observed dependency report; actual
-dependencies remain unknown until kernel audits run.
+The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The complete dataset calculations can take considerable time in the kernel.
 
 ## Deterministic archive
 

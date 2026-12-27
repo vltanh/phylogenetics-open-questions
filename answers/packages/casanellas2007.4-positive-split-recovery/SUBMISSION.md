@@ -1,23 +1,19 @@
 # Palomar handoff
 
-Question `casanellas2007.4`; **Partial**, with positive group-based recovery credited as a literature answer. No new theorem or external submission is claimed.
+The answer to `casanellas2007.4` is **Partial**. The literature establishes recovery in the positive group-based model. Local verification concerns the attributed reconstruction.
 
-Repository-relative project: `casanellas2007.4-positive-split-recovery/lean`.
+The project is `answers/packages/casanellas2007.4-positive-split-recovery/lean`.
 
 Comparator configuration: `lean/palomar/PositiveSplitRecovery/comparator.json`.
 
 Metadata: `lean/palomar/PositiveSplitRecovery/formalization.yaml`.
 
-Challenge/Solution: the corresponding `.lean` files in the same directory. There are 22 target statements. The definitions are copied independently and all theorem headers are identical to the library. The comparator permits only `propext`, `Classical.choice`, and `Quot.sound`, with NanoDa enabled.
+The Challenge and Solution import Mathlib and independently define the recursive cube and split operations. Their theorem signatures match the library. Only the Challenge uses target placeholders.
 
-`submission.zip` contains this complete package, excluding the archive/checksum themselves and TeX intermediates. `MANIFEST.sha256` records every payload file. Rebuild with `python checks/package.py`; verify byte identity with `python checks/package.py --verify`.
+The archive `submission.zip` includes the source, PDF and payload manifest `MANIFEST.sha256`. Run `python checks/package.py` to reproduce it and `python checks/package.py --verify` to check byte identity.
 
-## Completed
+## Local verification
 
-Mathematical/source cross-review, independent rational hidden-state computations, copied-definition/signature checking, source admission scan, official v0.4 schema validation, PDF rendering/visual review, and deterministic archive verification.
+**AI reviewed and Lean verified.** The pinned Lake build passes. The transitive axiom audit of the library and Solution found no dependencies outside `propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-## Not run
-
-Lean elaboration/build, kernel verification, executed transitive axiom audit, Comparator, NanoDa, external registry submission, and independent human review.
-
-This is a prepared handoff for those remaining validators, not a certification of their success. Run `lake build`, then `lake env lean scripts/Audit.lean`, then the comparator from the pinned project. Resolve any elaboration issues before formal submission. The only deliberate proof placeholders occur in the Challenge.
+The rational hidden-state and Walsh checks, statement synchronization, admission scan and v0.4 schema validation pass. The [coverage map](docs/COVERAGE.md) lists the assumptions and links the paper to the proof declarations.

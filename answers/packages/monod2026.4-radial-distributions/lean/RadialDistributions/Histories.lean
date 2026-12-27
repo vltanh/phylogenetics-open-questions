@@ -10,7 +10,9 @@ theorem pair_count_identity (m : ℕ) :
   have hf := Nat.choose_mul_factorial_mul_factorial (n := m + 2) (k := 2) (by omega)
   have hn : (m + 2).choose 2 * 2 * m.factorial =
       (m + 2) * (m + 1) * m.factorial := by
-    simpa [Nat.factorial_succ] using hf
+    norm_num [Nat.factorial_succ] at hf
+    rw [mul_assoc (m + 2)]
+    exact hf
   have he : ((m + 2).choose 2 : ℝ) * 2 * (m.factorial : ℝ) =
       ((m : ℝ) + 2) * ((m : ℝ) + 1) * (m.factorial : ℝ) := by exact_mod_cast hn
   have hp : 0 < (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
@@ -24,7 +26,8 @@ theorem history_factorial_identity (d : ℕ) :
   | succ d ih =>
       have hp := pair_count_identity (d + 1)
       have hp' : 2 * ((d + 3).choose 2 : ℝ) = ((d : ℝ) + 3) * ((d : ℝ) + 2) := by
-        simpa [Nat.cast_add, Nat.cast_one, add_assoc] using hp
+        norm_num [add_assoc] at hp
+        exact hp
       change (((d + 3).choose 2 * historyCount d : ℕ) : ℝ) * (2 : ℝ) ^ (d + 2) =
         ((d + 3).factorial : ℝ) * ((d + 2).factorial : ℝ)
       push_cast
@@ -47,7 +50,7 @@ theorem center_normalizer_ratio (d : ℕ) (hd : 0 < d) (p b : ℝ)
   have hf : (d.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero d
   have hd1 : (d : ℝ) + 1 ≠ 0 := by positivity
   have hh := history_factorial_identity d
-  rw [Nat.factorial_succ] at hh
+  rw [Nat.factorial_succ d] at hh
   push_cast at hh
   unfold starNormalizer deepNormalizer
   field_simp [hg, hf, hd1]
@@ -56,13 +59,15 @@ theorem center_normalizer_ratio (d : ℕ) (hd : 0 < d) (p b : ℝ)
 theorem factorial_exceeds_power (d : ℕ) (hd : 0 < d) :
     (2 : ℕ) ^ (d + 1) < (d + 2).factorial := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hd)
+  clear hd
   induction k with
   | zero => norm_num
   | succ k ih =>
       change 2 ^ (k + 3) < (k + 4).factorial
       rw [pow_succ, Nat.factorial_succ]
-      have hp := Nat.factorial_pos (k + 3)
-      nlinarith
+      change 2 ^ (k + 2) < (k + 3).factorial at ih
+      exact lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right ih (by decide : 0 < 2))
+        (by rw [mul_comm]; exact Nat.mul_le_mul_right _ (by omega))
 
 theorem center_normalizer_ratio_gt_one (d : ℕ) (hd : 0 < d) (p b : ℝ)
     (hp : 0 < p) (hb : 0 < b) :
