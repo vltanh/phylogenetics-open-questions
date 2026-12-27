@@ -25,7 +25,7 @@ theorem exists_comb_labels_three (n : ℕ) (hcard : Fintype.card ι = n+3)
       labels (combLastLeft (n+1)) = b ∧
       labels (combLastRight (n+1)) = c := by
   let e : Shape.Leaf (comb (n+1)) ≃ ι :=
-    Fintype.equivOfCardEq (by rw [card_comb_leaf, hcard]; omega)
+    Fintype.equivOfCardEq (by rw [card_comb_leaf, hcard] <;> omega)
   let v : Fin 3 → Shape.Leaf (comb (n+1)) :=
     ![combFirst (n+1), combLastLeft (n+1), combLastRight (n+1)]
   have hv : Function.Injective v := by
@@ -182,7 +182,7 @@ theorem treeLaw_refresh (π : κ → ℝ) (hs : ∑ a, π a = 1) (t : Shape) :
   | leaf =>
     funext x
     rw [treeLaw_leaf]
-    simp [SBDSpan.base, SBDSpan.productLaw, Shape.Leaf]
+    exact (Fintype.prod_unique (fun i : Unit => π (x i))).symm
   | fork l r hl hr =>
     funext x
     rw [treeLaw_fork]
@@ -190,8 +190,7 @@ theorem treeLaw_refresh (π : κ → ℝ) (hs : ∑ a, π a = 1) (t : Shape) :
       treeLaw π r (fun _ => refresh π) (rightPattern x)) = _
     rw [hl, hr]
     simp only [← Finset.sum_mul, hs, one_mul]
-    simp [SBDSpan.base, SBDSpan.productLaw, Shape.Leaf, Fintype.prod_sum_type,
-      leftPattern, rightPattern]
+    exact (Fintype.prod_sum_type (fun i : l.Leaf ⊕ r.Leaf => π (x i))).symm
 
 theorem refresh_good (π : κ → ℝ) (hπ : ∀ a, 0 < π a) (hs : ∑ a, π a = 1)
     (t : Shape) : GoodTreeKernels π t (fun _ => refresh π) := by
@@ -209,7 +208,7 @@ theorem refresh_good (π : κ → ℝ) (hπ : ∀ a, 0 < π a) (hs : ∑ a, π a
 
 theorem exists_shape_labels [Nonempty ι] : ∃ t : Shape, Nonempty (Shape.Leaf t ≃ ι) := by
   by_cases hone : Fintype.card ι = 1
-  · exact ⟨.leaf, ⟨Fintype.equivOfCardEq (by simp [Shape.Leaf, hone])⟩⟩
+  · exact ⟨.leaf, ⟨Fintype.equivOfCardEq (Fintype.card_unit.trans hone.symm)⟩⟩
   · refine ⟨comb (Fintype.card ι - 2), ⟨Fintype.equivOfCardEq ?_⟩⟩
     rw [card_comb_leaf]
     have := Fintype.card_pos (α := ι)

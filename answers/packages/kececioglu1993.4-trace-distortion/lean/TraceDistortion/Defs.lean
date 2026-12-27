@@ -64,5 +64,53 @@ def Forest {r} (F : Finset (Fin r × Fin r)) : Prop :=
 def randomInstanceHits {k L : ℕ} (p : (Fin k × Fin k) → Fin L × Fin L)
     (t : Fin k → Fin L → ℕ) : ℕ :=
   ((rowPairs k).filter fun ij => t ij.1 (p ij).1 = t ij.2 (p ij).2).card
+
+/-- An equation requires X(u) - X(v) = a - b. -/
+structure System (r m q : ℕ) where
+  u : Fin m → Fin r
+  v : Fin m → Fin r
+  uv : ∀ e, u e < v e
+  a : Fin m → ℕ
+  b : Fin m → ℕ
+  ha : ∀ e, a e ≤ q
+  hb : ∀ e, b e ≤ q
+  w : Fin m → ℚ
+  pos : ∀ e, 0 < w e
+
+variable {r m q : ℕ}
+
+def System.pay (A : System r m q) (x : Fin r → ℤ) (e : Fin m) : ℚ :=
+  if x (A.u e) - x (A.v e) = (A.a e : ℤ) - A.b e then A.w e else 0
+
+def System.value (A : System r m q) (x : Fin r → ℤ) := ∑ e, A.pay x e
+
+def blockPos (a : ℕ) (ha : a ≤ q) (h : Fin q) : Fin (2*q) :=
+  ⟨a+h, Nat.lt_of_lt_of_eq (Nat.add_lt_add_of_le_of_lt ha h.isLt) (two_mul q).symm⟩
+
+def System.trace (A : System r m q) : Instance (r*(2*q)) r (m*q) where
+  row z := (finProdFinEquiv.symm z).1
+  left z :=
+    let p := finProdFinEquiv.symm z
+    finProdFinEquiv (A.u p.1, blockPos (A.a p.1) (A.ha p.1) p.2)
+  right z :=
+    let p := finProdFinEquiv.symm z
+    finProdFinEquiv (A.v p.1, blockPos (A.b p.1) (A.hb p.1) p.2)
+  different z := by simp only [Equiv.symm_apply_apply]; apply A.uv
+  weight z := A.w (finProdFinEquiv.symm z).1
+  positive z := A.pos _
+
+def grid {s : ℕ} (t : Fin r → Fin s → ℕ) : Labels (r*s) :=
+  fun z => t (finProdFinEquiv.symm z).1 (finProdFinEquiv.symm z).2
+
+def System.hit (A : System r m q) (t : Fin r → Fin (2*q) → ℕ) (e : Fin m)
+    (h : Fin q) : ℚ :=
+  if t (A.u e) (blockPos (A.a e) (A.ha e) h) =
+      t (A.v e) (blockPos (A.b e) (A.hb e) h) then A.w e else 0
+
+/-- Matches belonging to the same pair of rows preserve and reflect position order. -/
+def Compatible {n r m : ℕ} (I : Instance n r m) :=
+  ∀ e f, I.row (I.left e) = I.row (I.left f) → I.row (I.right e) = I.row (I.right f) →
+    (I.left e < I.left f ↔ I.right e < I.right f)
+
 end TraceDistortion
 -- END SHARED DEFINITIONS

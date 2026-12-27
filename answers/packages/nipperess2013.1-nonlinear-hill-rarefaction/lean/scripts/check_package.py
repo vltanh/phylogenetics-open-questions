@@ -29,4 +29,4 @@ x=json.loads((r/'lake-manifest.json').read_text());assert x['name']=='HillRarefa
 assert next(q['rev'] for q in x['packages'] if q['name']=='mathlib')=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 print(f'{len(cs)} unique literal target signatures match; all three definition blocks match.')
 print('No library/Solution proof holes or custom axioms; dependency pins match.')
-print('Lean compilation, kernel validation, enforcing audit and Comparator NOT run.')
+print('This command checks the proof source and dependency pins.')

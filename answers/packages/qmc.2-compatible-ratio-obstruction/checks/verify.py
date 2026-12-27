@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact checks. Standard library only; no Lean compilation.
+"""Independent exact checks. Standard library only.
 
 The finite computations supplement the algebraic proofs. Tree generation starts
 with the three-leaf star and inserts each new leaf in every existing edge.
@@ -198,20 +198,102 @@ def recurrence_check():
     return rows
 
 
+def sharp_check():
+    """Check the color transform on every bit pattern and certify a finite hierarchy."""
+    from itertools import combinations
+    ratios = []
+    for k in (1, 2, 3, 10, 100, 10000):
+        r = 2 + Fraction(1,k)
+        s = Fraction(k+1,3*k+1)
+        assert s*(r+1) == r-1 and Fraction(8,9*k) < r-2
+        assert Fraction(4,9*k)*s < r-2 and s-Fraction(1,3) == Fraction(2,9*k+3)
+        ratios.append(str(s))
+
+    good = ((0,2),(0,3),(1,2),(1,3))
+    bad = ((0,1),(2,3))
+    def energies(x):
+        return [sum((x[a]-x[b])**2 for a,b in edges) for edges in (good,bad)]
+
+    for r in (Fraction(3), Fraction(201,100)):
+        s = (r-1)/(r+1)
+        for bits in product((0,1),repeat=8):
+            u = [Fraction(a+b,2) for a,b in zip(bits[::2],bits[1::2])]
+            v = [Fraction(a-b,2) for a,b in zip(bits[::2],bits[1::2])]
+            gu,bu = energies(u)
+            gv,bv = energies(v)
+            G = B = 0
+            for pair in combinations(range(4),2):
+                y = [bits[2*i+int(i in pair)] for i in range(4)]
+                p = s/2 if pair in bad else (1-s)/4
+                g,b = energies(y)
+                G += p*g
+                B += p*b
+            assert G-r*B == gu-r*bu-s*(gv-2*bv)-(r-2)*bv
+
+    # Construct the position Laplacians directly from all quartet draws.
+    # Ground the anchor to remove the constant direction.
+    depth, block = 5, 2
+    N = block * 2**depth
+    def zero():
+        return [[0]*N for _ in range(N)]
+    G, B = zero(), zero()
+    weights = [2**j * 2 * math.comb(m,2) * m
+               for j in range(depth) for m in [N >> (j+1)]]
+    scale = math.lcm(*weights)
+    for j,den in enumerate(weights):
+        m = N >> (j+1)
+        for start in range(0,N,m):
+            sibling = start ^ m
+            for i,h in combinations(range(start,start+m),2):
+                for l in range(sibling,sibling+m):
+                    q = i,h,l,N
+                    for mat,edges in ((G,good),(B,bad)):
+                        for a,b in edges:
+                            x,y = q[a],q[b]
+                            mat[x][x] += scale//den
+                            if y != N:
+                                mat[y][y] += scale//den
+                                mat[x][y] -= scale//den
+                                mat[y][x] -= scale//den
+
+    def positive(a,b):
+        # Exact Schur complements of a*G+b*B. Positive pivots certify strictness.
+        mat = [[Fraction(a*G[i][j]+b*B[i][j]) for j in range(N)] for i in range(N)]
+        for h in range(N):
+            assert mat[h][h] > 0
+            for i in range(h+1,N):
+                f = mat[i][h]/mat[h][h]
+                for j in range(h+1,N):
+                    mat[i][j] -= f*mat[h][j]
+    r = Fraction(11,3)
+    s = (r-1)/(r+1)
+    positive(-1,r)
+    positive(s,r-2-2*s)
+    for t in range(1,7):
+        for w in range(1,t+1):
+            q = [x for x in product(range(t),repeat=4) if sum(x)%t < w]
+            assert len(q) == t**3*w
+            for i,j in combinations(range(4),2):
+                pairs = Counter((x[i],x[j]) for x in q)
+                assert len(pairs) == t*t and set(pairs.values()) == {t*w}
+    return dict(depth=depth, block_size=block, positions=N+1, ratio=str(r),
+                agreement=str(s), parameter_examples=ratios)
+
+
 def main():
     report = dict(seed_cuts=seed_certificate(),trees=literal_tree_check(),
                   expanded=[expanded_check(*params) for params in
                             ((1,1,1),(2,1,1),(3,1,1),(1,1,2),(1,2,2),(2,2,2))],
                   pell=recurrence_check(),
-                  exact_limiting_constant='(7-sqrt(33))/2',
-                  lean_compiled=False)
+                  pell_limiting_constant='(7-sqrt(33))/2',
+                  sharp=sharp_check())
     expanded(1,7,6)
     expanded(1,51,43)
     destination=ROOT/'checks'/'results.json'
     destination.write_text(json.dumps(report,indent=2)+'\n')
     print('PASS: 64 symbolic seed cuts; 105 literal trees; 6 exhaustive expanded instances; 12 exact Pell steps.')
     print('All arithmetic certificates used integers or fractions; no floating-point proof step.')
-    print('Lean was not compiled. Results: '+str(destination.relative_to(ROOT)))
+    print('Results: '+str(destination.relative_to(ROOT)))
 
 if __name__=='__main__':
     main()

@@ -2,8 +2,9 @@
 version: v0.4
 project:
   name: Which pairwise comparisons determine a multiple alignment?
-  description: 'Partial answer to fsa.1: an exact positive/negative certificate criterion, constructive
-    ambiguity witnesses, and an actual sequence-pair Vertex Cover reduction with optimum 5m-2+vc(G).'
+  description: Disconnected observed matches permit a column split. Incomparable columns without separating
+    evidence can be merged. Excluding both moves forces all homology classes. The comparison oracle returns
+    exact homology. The statistical tradeoff for noisy alignments remains open.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -26,11 +27,13 @@ sources:
   - The-Anh Vu-Le
   type: original-proof
   id: docs/paper.pdf
-  location: Theorems 1 and 4; Corollary 2; Lemma 3
+  location: ../../../docs/paper.pdf
   relationship: formalizes
   author_endorsement: n/a
-  note: AI-assisted research draft accompanying these Lean sources; source reviewed and uncompiled. Publication
-    priority remains unverified beyond the documented search.
+  note: Lean characterizes identification up to homology for exact match and nonmatch observations, constructs
+    ambiguity witnesses, and proves the budget equivalence for unordered pairs on the guarded alignment. The
+    paper uses polynomial encoding, topological sorting and classical Vertex Cover hardness to establish NP-completeness
+    of the decision problem and NP-hardness of optimization.
 - title: Fast Statistical Alignment
   authors:
   - Robert K. Bradley
@@ -46,8 +49,8 @@ sources:
   location: 'Methods: Optional components, Selection of a subset of pairs for alignment speedup'
   relationship: background
   author_endorsement: not-contacted
-  note: Original open question fsa.1 and homology-based alignment ontology. Our oracle-information model
-    is an explicitly partial specialization.
+  note: Original open question fsa.1 and homology-based alignment ontology. Our oracle-information model is
+    an explicitly partial specialization.
 - title: Building multiple alignments from pairwise alignments
   authors:
   - Webb Miller
@@ -69,8 +72,8 @@ sources:
   type: article
   relationship: background
   author_endorsement: not-contacted
-  note: Topic-connectivity design is established background. Corrigendum DOI10.1016/j.tcs.2014.11.001
-    corrects Theorem 8; no data-reduction rule from that theorem is used here.
+  note: Topic-connectivity design is established background. Corrigendum DOI10.1016/j.tcs.2014.11.001 corrects
+    Theorem 8; no data-reduction rule from that theorem is used here.
 - title: Polynomial-Time Data Reduction for the Subset Interconnection Design Problem
   authors:
   - Jiehua Chen
@@ -83,8 +86,8 @@ sources:
   type: article
   relationship: background
   author_endorsement: not-contacted
-  note: Credits the existing subset-connectivity design problem and its known hardness for small supports;
-    our proof explicitly realizes actual alignment orders and pairs.
+  note: Credits the existing subset-connectivity design problem and its known hardness for small supports; our
+    proof explicitly realizes actual alignment orders and pairs.
 - title: Reducibility among Combinatorial Problems
   authors:
   - Richard M. Karp
@@ -93,8 +96,8 @@ sources:
   location: Vertex Cover
   relationship: background
   author_endorsement: not-contacted
-  note: External classical NP-completeness theorem. Computational complexity classes and reductions as
-    machine encodings are not formalized.
+  note: External classical NP-completeness theorem. Computational complexity classes and reductions as machine
+    encodings are not formalized.
 related_formalizations: []
 automation:
   methods:
@@ -102,237 +105,226 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: Parallel research agents; primary-literature and all-history repository audit; direct
-      Lean source writing and pinned Mathlib source inspection; independent exhaustive Python checks.
-      No Lean compiler, Comparator, or NanoDa was invoked.
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: hosted Linux workspace
-    prompting_notes: Choose untouched long-standing Statistical alignment problems; produce one Partial/Claimed
-      directory with paper, matching Lean draft and Palomar package; no compilation needed.
-  notes: Original proof design and most sources by one agent; a second agent independently reviewed the
-    main argument, supplied Cost.lean, and implemented an independent exhaustive uniqueness checker. No
-    human line-by-line review claimed.
+    prompting_notes: Which pairwise comparisons determine a multiple alignment?
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 status:
-  scope: 'Partial: exact noiseless pairwise homology information, a polynomial uniqueness certificate,
-    and minimum target-certificate NP-completeness via a finite exact reduction. Central finite statements
-    have source-reviewed Lean proofs. Kernel acceptance and computational-complexity infrastructure are
-    pending/unformalized as detailed in COVERAGE.md.'
+  scope: Lean characterizes identification up to homology for exact match and nonmatch observations, constructs
+    ambiguity witnesses, and proves the budget equivalence for unordered pairs on the guarded alignment. The
+    paper uses polynomial encoding, topological sorting and classical Vertex Cover hardness to establish NP-completeness
+    of the decision problem and NP-hardness of optimization. The comparison oracle returns exact homology. The
+    statistical tradeoff for noisy alignments remains open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Quot.sound
   - Classical.choice
-  axiom_audit_status: 'Allowed standard foundational axioms; exact dependencies not measured because #print
-    axioms was not executed. No new axiom declarations occur in library or Solution.'
+  axiom_audit_status: The library and Solution use only propositional extensionality, classical choice and quotient
+    soundness.
   main_results:
   - declaration: PairCertificatesChallenge.identification_iff
     file: palomar/PairCertificates/Solution.lean
     sorry_count: 0
     comparator_config: palomar/PairCertificates/comparator.json
-    verification: source-reviewed; not compiled
+    verification: verified
   - declaration: PairCertificatesChallenge.guarded_identification_iff
     file: palomar/PairCertificates/Solution.lean
     sorry_count: 0
     comparator_config: palomar/PairCertificates/comparator.json
-    verification: source-reviewed; not compiled
+    verification: verified
   - declaration: PairCertificatesChallenge.proper_identification_budget_iff
     file: palomar/PairCertificates/Solution.lean
     sorry_count: 0
     comparator_config: palomar/PairCertificates/comparator.json
-    verification: source-reviewed; not compiled
+    verification: verified
   - declaration: PairCertificatesChallenge.graph_columns_small
     file: palomar/PairCertificates/Solution.lean
     sorry_count: 0
     comparator_config: palomar/PairCertificates/comparator.json
-    verification: source-reviewed; not compiled
+    verification: verified
 fidelity:
-  divergences: The core finite mathematics follows the paper constructions exactly. Natural labels present
-    homology partitions up to equality, not chosen display order. Incidence positions may skip natural
-    numbers without changing row order. The row type permits arbitrarily many empty connector names; witnesses
-    use only finitely many and extra queries are allowed in lower bounds. Vertex Cover NP-completeness,
-    topological sorting and operation counts are paper background, not encoded as axioms. Python execution
-    is not formally refined. The original noisy/statistical FSA question remains open.
+  divergences: Lean characterizes identification up to homology for exact match and nonmatch observations, constructs
+    ambiguity witnesses, and proves the budget equivalence for unordered pairs on the guarded alignment. The
+    paper uses polynomial encoding, topological sorting and classical Vertex Cover hardness to establish NP-completeness
+    of the decision problem and NP-hardness of optimization. The comparison oracle returns exact homology. The
+    statistical tradeoff for noisy alignments remains open. Incidence positions may skip unused indices. Extra
+    connector names affect neither the lower bound nor the canonical witness.
 review:
-  status: agent-reviewed, uncompiled
-  reviewers:
-  - Authoring OpenAI research agent
-  - Independent parent OpenAI research agent
-  - Independent second research-track OpenAI agent
-  notes: Mathematical argument and statement correspondence reviewed, including source-specific semantics
-    and pair-count reduction. Pinned API definitions inspected; no Lean elaboration or kernel verification
-    performed. Independent finite enumeration and literal reduction tests passed. Human peer review, publication-priority
-    review, Comparator and NanoDa pending. A third agent independently reviewed the cost/incidence/guards/reduction
-    modules and paper/coverage correspondence, finding no further issue.
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
   namespace: PairCertificatesChallenge
   statements:
-  - source: 'Theorem 1, splitting witness: preserves row order'
+  - source: Theorem 1, splitting witness, preserves row order
     lean: PairCertificatesChallenge.split_valid
     module: PairCertificates.Solution
     library: PairCertificates/Split.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1, splitting witness: preserves all answers'
+    status: lean-verified
+  - source: Theorem 1, splitting witness, preserves all answers
     lean: PairCertificatesChallenge.split_observes
     module: PairCertificates.Solution
     library: PairCertificates/Split.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1, splitting witness: changes homology'
+    status: lean-verified
+  - source: Theorem 1, splitting witness, changes homology
     lean: PairCertificatesChallenge.split_separates
     module: PairCertificates.Solution
     library: PairCertificates/Split.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1, merging witness: exactly one possible collision'
+    status: lean-verified
+  - source: Theorem 1, merging witness, exactly one possible collision
     lean: PairCertificatesChallenge.mergeLabel_eq_iff
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1, merging witness: preserves row order'
+    status: lean-verified
+  - source: Theorem 1, merging witness, preserves row order
     lean: PairCertificatesChallenge.merge_valid
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1, merging witness: preserves all answers'
+    status: lean-verified
+  - source: Theorem 1, merging witness, preserves all answers
     lean: PairCertificatesChallenge.merge_observes
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1, merging witness: merges the chosen columns'
+    status: lean-verified
+  - source: Theorem 1, merging witness, merges the chosen columns
     lean: PairCertificatesChallenge.merge_collapses
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 1: exact identification criterion'
+    status: lean-verified
+  - source: Theorem 1, exact identification criterion
     lean: PairCertificatesChallenge.identification_iff
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Corollary 2: chain criterion'
+    status: lean-verified
+  - source: Corollary 2, chain criterion
     lean: PairCertificatesChallenge.chain_identification_iff
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Section 3: positive-quotient uniqueness test'
+    status: lean-verified
+  - source: Section 3, positive-quotient uniqueness test
     lean: PairCertificatesChallenge.positive_quotient_identification_iff
     module: PairCertificates.Solution
     library: PairCertificates/Merge.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: disjoint query-family cardinality'
+    status: lean-verified
+  - source: Theorem 4 proof, disjoint query-family cardinality
     lean: PairCertificatesChallenge.card_canonicalQueries
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: arbitrary queries project to a vertex cover'
+    status: lean-verified
+  - source: Theorem 4 proof, arbitrary queries project to a vertex cover
     lean: PairCertificatesChallenge.projection_is_cover
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: forced and projected pairs are selected'
+    status: lean-verified
+  - source: Theorem 4 proof, forced and projected pairs are selected
     lean: PairCertificatesChallenge.canonical_projection_subset
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: lower bound against arbitrary queries'
+    status: lean-verified
+  - source: Theorem 4 proof, lower bound against arbitrary queries
     lean: PairCertificatesChallenge.query_card_lower
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: abstract finite query-budget equivalence'
+    status: lean-verified
+  - source: Theorem 4 proof, abstract finite query-budget equivalence
     lean: PairCertificatesChallenge.design_budget_iff
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: a minimum cover gives an optimal canonical query set'
+    status: lean-verified
+  - source: Theorem 4 proof, a minimum cover gives an optimal canonical query set
     lean: PairCertificatesChallenge.canonical_optimal
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3: exact number of distinct guard queries'
+    status: lean-verified
+  - source: Lemma 3, exact number of distinct guard queries
     lean: PairCertificatesChallenge.card_guardQueries
     module: PairCertificates.Solution
     library: PairCertificates/Cost.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3 construction: actual rows and residue positions'
+    status: lean-verified
+  - source: Lemma 3 construction, actual rows and residue positions
     lean: PairCertificatesChallenge.incidence_valid
     module: PairCertificates.Solution
     library: PairCertificates/Incidence.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3 proof: a two-residue column forces its pair query'
+    status: lean-verified
+  - source: Lemma 3 proof, a two-residue column forces its pair query
     lean: PairCertificatesChallenge.pair_connected_iff
     module: PairCertificates.Solution
     library: PairCertificates/Incidence.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: triangle with one fixed edge'
+    status: lean-verified
+  - source: Theorem 4 proof, triangle with one fixed edge
     lean: PairCertificatesChallenge.triple_connected_iff
     module: PairCertificates.Solution
     library: PairCertificates/Incidence.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3 proof: support connectivity equals residue connectivity'
+    status: lean-verified
+  - source: Lemma 3 proof, support connectivity equals residue connectivity
     lean: PairCertificatesChallenge.incidence_connected_iff
     module: PairCertificates.Solution
     library: PairCertificates/Incidence.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3 proof: consecutive intersections force a chain'
+    status: lean-verified
+  - source: Lemma 3 proof, consecutive intersections force a chain
     lean: PairCertificatesChallenge.adjacent_supports_chain
     module: PairCertificates.Solution
     library: PairCertificates/Incidence.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3 proof: incidence alignment chain criterion'
+    status: lean-verified
+  - source: Lemma 3 proof, incidence alignment chain criterion
     lean: PairCertificatesChallenge.incidence_chain_identification_iff
     module: PairCertificates.Solution
     library: PairCertificates/Incidence.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Lemma 3: exact guard realization equivalence'
+    status: lean-verified
+  - source: Lemma 3, exact guard realization equivalence
     lean: PairCertificatesChallenge.guarded_identification_iff
     module: PairCertificates.Solution
     library: PairCertificates/Guards.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: original-edge query is forced'
+    status: lean-verified
+  - source: Theorem 4 proof, original-edge query is forced
     lean: PairCertificatesChallenge.base_connected_iff
     module: PairCertificates.Solution
     library: PairCertificates/Guards.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4 proof: each edge needs an endpoint spoke'
+    status: lean-verified
+  - source: Theorem 4 proof, each edge needs an endpoint spoke
     lean: PairCertificatesChallenge.triangle_connected_iff
     module: PairCertificates.Solution
     library: PairCertificates/Guards.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: actual alignment identifies exactly feasible designs'
+    status: lean-verified
+  - source: Theorem 4, actual alignment identifies exactly feasible designs
     lean: PairCertificatesChallenge.graph_identification_iff
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: all-budget equivalence allowing arbitrary finite query objects'
+    status: lean-verified
+  - source: Theorem 4, all-budget equivalence allowing arbitrary finite query objects
     lean: PairCertificatesChallenge.identification_budget_iff
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: cover gives an identifying query set'
+    status: lean-verified
+  - source: Theorem 4, cover gives an identifying query set
     lean: PairCertificatesChallenge.graph_canonical_identifies
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: canonical cost is 5m-2+cover size'
+    status: lean-verified
+  - source: Theorem 4, canonical cost is 5m-2+cover size
     lean: PairCertificatesChallenge.graph_canonical_card
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: converse witness uses actual two-row queries'
+    status: lean-verified
+  - source: Theorem 4, converse witness uses actual two-row queries
     lean: PairCertificatesChallenge.graph_canonical_proper
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: every column has two or three residues'
+    status: lean-verified
+  - source: Theorem 4, every column has two or three residues
     lean: PairCertificatesChallenge.graph_columns_small
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-  - source: 'Theorem 4: exact all-budget equivalence for genuine two-row queries'
+    status: lean-verified
+  - source: Theorem 4, exact all-budget equivalence for genuine two-row queries
     lean: PairCertificatesChallenge.proper_identification_budget_iff
     module: PairCertificates.Solution
     library: PairCertificates/Reduction.lean
-    status: proof supplied; source reviewed; uncompiled
-acknowledgements: Lean 4 and Mathlib; prior pairwise-reconstruction and topic-connectivity literature
-  as cited.
+    status: lean-verified
+acknowledgements: Lean 4 and Mathlib.

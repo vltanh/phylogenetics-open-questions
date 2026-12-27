@@ -231,7 +231,7 @@ theorem expectation_single_bound [DecidableEq A] (P : Law A) (a : A)
 
 theorem transported_mono {p x y : ℝ} (hp : p ≤ 1) (h : x ≤ y) :
     transported p x ≤ transported p y := by
-  exact add_le_add_left (mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hp)) p
+  exact add_le_add le_rfl (mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hp))
 
 theorem transported_unit {p x : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
@@ -282,7 +282,8 @@ theorem transport_exclusion (K : Kernel A) (P : A → Law (Finset A)) (s : A)
 
 theorem singleton_probability (P : Law (Finset A)) (s : A) :
     probability P (fun S => S = {s}) = 1 - failure P s := by
-  simpa [failure, failureIndicator, probability] using
+  change probability P (fun S => S = {s}) = 1 - probability P (fun S => S ≠ {s})
+  simpa only [ne_eq, not_not] using
     probability_compl P (fun S => S ≠ {s})
 
 theorem accuracy_nonneg (P : Law (Finset A)) (s : A) : 0 ≤ accuracy P s := by
@@ -585,14 +586,14 @@ theorem poissonChange_le_length {r : ℕ} (hr : 2 ≤ r) (ℓ : ℝ) :
   have hrR : (2 : ℝ) ≤ r := by exact_mod_cast hr
   have hr0 : (r : ℝ) ≠ 0 := by linarith
   have hr1 : (r : ℝ) - 1 ≠ 0 := by linarith
-  have hb : 0 ≤ ((r : ℝ) - 1) / r := by positivity
+  have hb : 0 ≤ ((r : ℝ) - 1) / r := div_nonneg (by linarith) (by positivity)
   have he := Real.add_one_le_exp (-((r : ℝ) / ((r : ℝ) - 1)) * ℓ)
   have hstep : 1 - Real.exp (-((r : ℝ) / ((r : ℝ) - 1)) * ℓ) ≤
       ((r : ℝ) / ((r : ℝ) - 1)) * ℓ := by linarith
   calc
     poissonChange r ℓ ≤ (((r : ℝ) - 1) / r) * (((r : ℝ) / ((r : ℝ) - 1)) * ℓ) :=
       mul_le_mul_of_nonneg_left hstep hb
-    _ = ℓ := by field_simp [hr0, hr1]; ring
+    _ = ℓ := by field_simp [hr0, hr1]
 
 theorem poisson_small_edges (T : Tree A) {ℓplus : ℝ}
     (hr : 2 ≤ Fintype.card A) (hT : PoissonEdges ℓplus T) : SmallEdges ℓplus T := by
@@ -605,13 +606,13 @@ theorem poisson_small_edges (T : Tree A) {ℓplus : ℝ}
       refine ⟨?_, ?_, ihT hT, ihU hU⟩
       · intro s
         have heq := hK s s
-        simp only [if_pos rfl] at heq
+        simp at heq
         rw [heq]
         have h := (poissonChange_le_length hr ℓK).trans hℓK
         linarith
       · intro s
         have heq := hL s s
-        simp only [if_pos rfl] at heq
+        simp at heq
         rw [heq]
         have h := (poissonChange_le_length hr ℓL).trans hℓL
         linarith
@@ -788,7 +789,7 @@ theorem transport_effective (K : Kernel A) (P : A → Law (Finset A)) (s : A)
       simp only [div_eq_mul_inv, expectation_mul_const, expectation_add,
         expectation_const, failure]
     rw [he] at h
-    linarith [(hP t).1]
+    exact h.trans (by linarith [(hP t).1])
   have hh := expectation_two_level_bound (K s) s
     (fun t => effectiveExclusion (P t) s) c ((1 + d) / 2) hdiag hall
   have hgap : 0 ≤ (1 + d) / 2 - c := by linarith [hbox.2.1, hbox.2.2]
@@ -808,6 +809,7 @@ theorem effective_transport_box {p d c : ℝ}
   have hm₂ := mul_nonneg hp0 (sub_nonneg.mpr hbox.2.2)
   refine ⟨?_, ?_, (transported_unit hp0 hp1 hd0 hbox.2.2).2⟩
   · dsimp [effectiveTransport]
+    have hc := hbox.1
     positivity
   · dsimp [effectiveTransport, transported]
     nlinarith
@@ -839,7 +841,7 @@ theorem uniform_risk_indicator_bound (s : A) (S T : Finset A) :
       simpa [mergeFailure, failureIndicator, effectiveIndicator, indicator]
         using singleton_uniform_risk s S
     · have h := uniformReward_nonneg s (fitch S T)
-      simp only [mergeFailure, failureIndicator, indicator, hS, hT, if_true]
+      simp only [mergeFailure, failureIndicator, indicator, ne_eq, hS, hT, not_false_eq_true, ite_true]
       linarith
 
 theorem merge_uniform_risk_bound (P Q : Law (Finset A)) (s : A) :
@@ -930,12 +932,12 @@ theorem singleton_pair_uniform_reward (a b s : A) :
       (indicator (a = s) + indicator (b = s)) / 2 := by
   by_cases hab : a = b
   · subst b
-    by_cases ha : a = s <;> simp_all [fitch, uniformReward, indicator] <;> norm_num
+    by_cases ha : a = s <;> simp_all [fitch, uniformReward, indicator] <;> norm_num <;> aesop
   · have hint : ({a} : Finset A) ∩ {b} = ∅ :=
       singleton_inter_of_notMem (by simpa using hab)
     rw [fitch, if_pos hint]
     by_cases ha : a = s <;> by_cases hb : b = s <;>
-      simp_all [uniformReward, indicator] <;> norm_num
+      simp_all [uniformReward, indicator] <;> norm_num <;> aesop
 
 /-- Exact ordinary accuracy on a cherry, for arbitrary child channels. -/
 theorem cherry_ordinary_accuracy (K L : Kernel A) (s : A) :

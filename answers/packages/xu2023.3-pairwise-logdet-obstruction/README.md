@@ -1,8 +1,5 @@
 # An open family of blob-tree collisions in pairwise Jukes–Cantor data
 
-**Verification update (2026-12-01): Partial scope preserved.** The pinned build and all 25 original targets pass; con-ron, NanoDa and Lean accept the solution. The enforcing whole-library audit checks 211 public/private declarations using only the standard three axioms. See [current audit and source fidelity](docs/AUDIT.md). The original manuscript/PDF are retained unchanged; their source-creation verification wording is historical.
-
-
 **Question:** `xu2023.3`, the identifiability of the tree of blobs from distance sets, logDet, and other distances. **Outcome:** an exact negative result for population pairwise sequence data in the nonclock, fixed-edge displayed-tree Jukes–Cantor model, without coalescence.
 
 Two strictly positive binary level-1 networks have different reduced trees of blobs and identical **all six 4 × 4 population pairwise distributions**. One has a four-cycle and a star tree of blobs; the other has a triangle and the bridge split `AD | BC`. Thus every distance computed from a population pair matrix, including logDet, agrees. The failure holds for a **nonempty open set of all nine reduced parameters of the triangle network**. The alternative four-cycle parameters obey special equalities; no generic assertion about source four-cycles is made.
@@ -63,7 +60,7 @@ The matching four-cycle has `q=1/7` and four pendants `1/4`. Their common pair v
 | [checks/static_audit.py](checks/static_audit.py) | Statement alignment, dependency pins, admissions, metadata, and package integrity checks |
 | [RESEARCH.md](RESEARCH.md) | Selection rationale, sources, novelty boundary, and remaining questions |
 
-**Verification status:** the pinned build, all 25 original targets and the 211-declaration enforcing whole-library audit pass. Con-ron, NanoDa and Lean accept the solution. No external registry submission, acceptance or independent human peer review is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 The formal objects include the actual two rooted graphs, all their vertex cuts, both switchings, explicit pair/root paths, and edge-parity products. Standard JC path/character formulas interpret these certificates; a general Markov-process library and arbitrary graph grafting are not formalized. No network-identifiability theorem is assumed.
 

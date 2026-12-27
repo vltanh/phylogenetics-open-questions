@@ -23,14 +23,22 @@ theorem iid_weight_split {I X : Type*} [Fintype I] (p : X → ℝ)
     iidWeight p x = p (x i) * iidWeight p (fun j : {j // j ≠ i} => x j) := by
   classical
   have h := Fintype.prod_subtype_mul_prod_subtype (fun j : I => j = i) (fun j => p (x j))
-  have hfirst : (∏ j : {j : I // j = i}, p (x j)) = p (x i) := by
-    rw [Fintype.prod_subsingleton _ (⟨i, rfl⟩ : {j : I // j = i})]
-  simpa only [hfirst, iidWeight] using h.symm
+  unfold iidWeight
+  rw [← h]
+  refine congrArg₂ (· * ·) ?_ ?_
+  · rw [Finset.prod_eq_single (⟨i, rfl⟩ : {j : I // j = i})]
+    · intro j _ hne
+      exact (hne (Subsingleton.elim _ _)).elim
+    · intro h
+      apply False.elim
+      apply h
+      simp only [Finset.mem_univ]
+  · exact Fintype.prod_equiv (Equiv.refl _) _ _ (fun _ => rfl)
 
-/-- This is a reindexing of the actual finite product law, not an independence hypothesis. -/
+/-- Reindexing the finite product law separates the selected coordinate. -/
 theorem coordinate_sum_factor {I X : Type*} [Fintype I] [Fintype X]
     (p : X → ℝ) (i : I) (B : ({j : I // j ≠ i} → X) → Prop) (φ : X → ℝ) :
-    rawMean p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
+    rawMean (I := I) p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
       siteMean p φ * (∑ y : {j : I // j ≠ i} → X, iidWeight p y * indicator (B y)) := by
   classical
   calc
@@ -53,10 +61,10 @@ theorem coordinate_sum_factor {I X : Type*} [Fintype I] [Fintype X]
 theorem coordinate_factor {I X : Type*} [Fintype I] [Fintype X]
     (p : X → ℝ) (hp : ∑ z, p z = 1) (i : I)
     (B : ({j : I // j ≠ i} → X) → Prop) (φ : X → ℝ) :
-    rawMean p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
-      siteMean p φ * rawMean p (fun x => indicator (B (fun j => x j))) := by
+    rawMean (I := I) p (fun x => indicator (B (fun j => x j)) * φ (x i)) =
+      siteMean p φ * rawMean (I := I) p (fun x => indicator (B (fun j => x j))) := by
   have h := coordinate_sum_factor p i B (fun _ => 1)
-  have hrest : rawMean p (fun x => indicator (B (fun j => x j))) =
+  have hrest : rawMean (I := I) p (fun x => indicator (B (fun j => x j))) =
       ∑ y : {j : I // j ≠ i} → X, iidWeight p y * indicator (B y) := by
     simpa [siteMean, hp] using h
   rw [coordinate_sum_factor, hrest]
@@ -108,11 +116,18 @@ theorem block_score_split {I V S : Type*} [Fintype I]
   classical
   have h := Fintype.sum_subtype_add_sum_subtype (fun j : I => j = i)
     (fun j => s (x j a) (x j b))
-  have hfirst : (∑ j : {j : I // j = i}, s (x j a) (x j b)) = s (x i a) (x i b) := by
-    rw [Fintype.sum_subsingleton _ (⟨i, rfl⟩ : {j : I // j = i})]
   unfold blockScore remainder
-  rw [← h, hfirst]
-  ring
+  rw [← h, add_assoc (offset a b), add_comm _ (s (x i a) (x i b))]
+  apply congrArg (offset a b + ·)
+  refine congrArg₂ (· + ·) ?_ ?_
+  · rw [Finset.sum_eq_single (⟨i, rfl⟩ : {j : I // j = i})]
+    · intro j _ hne
+      exact (hne (Subsingleton.elim _ _)).elim
+    · intro h
+      apply False.elim
+      apply h
+      simp only [Finset.mem_univ]
+  · exact Fintype.sum_equiv (Equiv.refl _) _ _ (fun _ => rfl)
 
 theorem remainder_symmetric {I V S : Type*} [Fintype I]
     (s : S → S → ℤ) (hs : ∀ a b, s a b = s b a)
@@ -145,9 +160,9 @@ theorem selected_keep_coordinate {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (i : I) (φ : (V → S) → ℝ) :
-    selectedMean p (blockAccepts s t offset)
+    selectedMean (I := I) p (blockAccepts s t offset)
       (fun x => indicator (keep s minimum t offset x i) * φ (x i)) =
-    siteMean p φ * selectedMean p (blockAccepts s t offset)
+    siteMean p φ * selectedMean (I := I) p (blockAccepts s t offset)
       (fun x => indicator (keep s minimum t offset x i)) := by
   apply selected_coordinate_factor p hp i (blockAccepts s t offset)
     (fun y => safeMargin minimum t (fun a b => offset a b + ∑ j, s (y j a) (y j b)))
@@ -159,8 +174,8 @@ theorem selected_keep_pooled {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (φ : (V → S) → ℝ) :
-    selectedMean p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) =
-      siteMean p φ * selectedMean p (blockAccepts s t offset)
+    selectedMean (I := I) p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) =
+      siteMean p φ * selectedMean (I := I) p (blockAccepts s t offset)
         (retained (keep s minimum t offset) (fun _ => 1)) := by
   unfold retained
   rw [selected_mean_sum, selected_mean_sum]
@@ -173,10 +188,10 @@ theorem pooled_recovery {I V S : Type*}
     (s : S → S → ℤ) (minimum t : ℤ) (lower : ∀ a b, minimum ≤ s a b)
     (offset : V → V → ℤ) (p : (V → S) → ℝ) (hp : ∑ z, p z = 1)
     (φ : (V → S) → ℝ)
-    (hden : selectedMean p (blockAccepts s t offset)
+    (hden : selectedMean (I := I) p (blockAccepts s t offset)
       (retained (keep s minimum t offset) (fun _ => 1)) ≠ 0) :
-    selectedMean p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) /
-      selectedMean p (blockAccepts s t offset)
+    selectedMean (I := I) p (blockAccepts s t offset) (retained (keep s minimum t offset) φ) /
+      selectedMean (I := I) p (blockAccepts s t offset)
         (retained (keep s minimum t offset) (fun _ => 1)) = siteMean p φ := by
   rw [selected_keep_pooled s minimum t lower offset p hp φ]
   exact mul_div_cancel_right₀ _ hden

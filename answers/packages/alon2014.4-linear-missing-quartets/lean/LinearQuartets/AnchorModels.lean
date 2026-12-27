@@ -26,8 +26,9 @@ theorem local_six_anchor_exists (P : PartialSystem 6) (hP : ThreeCompatible P)
   let i := index6 c
   change sixRows r i = v
   by_cases hi : i ∈ anchorDomain a
-  · rw [hr i hi,hv]
-    rfl
+  · rw [hr i hi]
+    change (P (cell6 i)).getD 0 = v
+    simp [show P (cell6 i) = some v from hv]
   · obtain ⟨hj,hk,hforce⟩ := anchorPair_valid a r i hi
     let j := (anchorPair a r i).1
     let k := (anchorPair a r i).2

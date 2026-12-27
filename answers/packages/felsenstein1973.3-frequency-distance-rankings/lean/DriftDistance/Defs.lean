@@ -32,7 +32,7 @@ def P {N : ℕ} : ℕ → Count N → Count N → ℚ
  | n+1,i,j => ∑ h,P n i h*trans N h j
 def Pr {N : ℕ} (r : Count N) (T t : ℕ) (v : Obs (Count N)) (i : I) : ℚ :=
   P T r (v.out i)*∑ h,P (T-t) r h*P t h (v.left i)*P t h (v.right i)
-def best (s : I → ℚ) := Finset.univ.filter fun i => ∀ j,s j≤s i
+def best (s : I → ℚ) := Finset.univ.filter fun i => ∀ j,s j ≤ s i
 def conjScore {N : ℕ} (i j : Count N) : ℤ × ℤ :=
   let a : ℤ := i.val*j.val
   let b : ℤ := (N-i.val)*(N-j.val)
@@ -51,10 +51,10 @@ def kur {N : ℕ} (i j : Count N) : ℚ :=
   (a-b)^2/(a+b)+(a-b)^2/(2*N-a-b)
 def kurOut {N : ℕ} (v : Obs (Count N)) := best fun i => -kur (v.left i) (v.right i)
 def success {N : ℕ} (r : Count N) (T t : ℕ) (C : Obs (Count N) → Finset I) : ℚ :=
-  ∑ x,∑ y,∑ z,let v : Obs (Count N) := ⟨x,y,z⟩
+  ∑ x,∑ y,∑ z,let v : Obs (Count N) := ⟨x,y,z⟩;
                (∑ i∈C v,Pr r T t v i)/(3*(C v).card)
 def agreement {N : ℕ} (r : Count N) (T t : ℕ) (C W : Obs (Count N) → Finset I) : ℚ :=
-  ∑ x,∑ y,∑ z,let v : Obs (Count N) := ⟨x,y,z⟩
+  ∑ x,∑ y,∑ z,let v : Obs (Count N) := ⟨x,y,z⟩;
                (∑ i,Pr r T t v i)*((C v∩W v).card:ℚ)/(3*(C v).card)
 def fourTriples : List (Obs (Count 6)) := [⟨0,1,3⟩,⟨0,2,5⟩,⟨1,4,6⟩,⟨3,5,6⟩]
 def fourGap (r : Count 6) (hit : Bool) : ℚ :=

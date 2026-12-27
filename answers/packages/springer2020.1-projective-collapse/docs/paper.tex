@@ -12,19 +12,19 @@
 \newcommand{\Pp}{\mathbb P}
 \newcommand{\R}{\mathbb R}
 \newcommand{\ind}{\mathbf 1}
-\title{Quartet signal after full gene-tree length thresholding}
-\author{The-Anh Vu-Le\\\small Research draft prepared with AI assistance}
+\title{Quartet inference after length and bootstrap collapse}
+\author{The-Anh Vu-Le}
 \date{30 November 2026\\\small Catalogue question \texttt{springer2020.1}: \textbf{Partial}}
 \begin{document}
 \maketitle
 \begin{abstract}
-Under the multispecies coalescent (MSC), collapsing every true full gene-tree edge shorter than any fixed finite threshold preserves strict quartet signal for any finite number of taxa. Each species population may have its own positive finite coalescent and additive metric rates, shared by all lineages there. We prove a stronger joint-measure statement: the correct quartet and its full internal-path length multiset dominate either incorrect quartet on every measurable set. A coupling exchanges singleton focal carriers while preserving the path metric; earlier correct-pair coalescences supply a positive excess. Thus exact maximum-quartet-score inference remains consistent, including in full-tree anomaly zones. We also provide explicit four-taxon integrals and characterize collapse laws that commute with path suppression. Hard thresholds need not commute to be consistent. Finite-sequence bootstrap/aLRT support thresholds remain open. The reviewed, uncompiled Lean sources prove finite genealogy invariants and four-taxon integral results; the general MSC measure coupling and asymptotic bridges remain paper-level proofs.
+Under the multispecies coalescent (MSC), collapsing every true full gene-tree edge shorter than any fixed finite threshold preserves strict quartet signal for any finite number of taxa. Each species population may have its own positive finite coalescent and additive metric rates, shared by all lineages there. We prove a stronger joint-measure statement: the correct quartet and its full internal-path length multiset dominate either incorrect quartet on every measurable set. A coupling exchanges singleton focal carriers while preserving the path metric; earlier correct-pair coalescences supply a positive excess. Thus exact maximum-quartet-score inference remains consistent, including in full-tree anomaly zones. We also provide explicit four-taxon integrals and characterize collapse laws that commute with path suppression. Hard thresholds need not commute to be consistent. For Jukes--Cantor sites we give a sufficient fixed sequence length for consistency after bootstrap collapse with a four-point estimator.
 \end{abstract}
 
 \section{Question, model and contribution}
 Springer et al.\ \cite{springer} ask when ASTRAL remains consistent after poorly supported gene-tree branches are collapsed. The single-retroelement direction has subsequently been answered under an infinite-sites insertion model \cite{molloy}. Zhang and Mirarab \cite{wastral} introduce support- and length-weighted quartet objectives, including the path support formula $1-\prod_e(1-s_e)$, and analyze a specified MSC-plus-estimation-error model. Those results and that formula are prior work. We settle the true-length threshold subcase for arbitrary taxon counts: a fixed finite threshold may be applied to individual full-genealogy edges before restricting to quartets. More generally, any common nonnegative function of the full internal-path length multiset preserves weak quartet ordering. This is not a claim about a weight depending on other gene-tree edges, clade sizes, or finite-sequence support values.
 
-There is one sampled lineage per species, a finite rooted binary species tree, and the ordinary neutral MSC with independent loci. Gene-tree topologies and lengths are observed without error. Sections~2--3 use a common constant effective population size and common coalescent time: each unordered pair coalesces at rate one, and length is elapsed time. A common clock multiplier can be absorbed into thresholds or $\lambda$. Section~4 extends the full-genealogy result to arbitrary finite positive population-specific pairwise coalescent and additive metric rates. Arbitrary bootstrap/aLRT supports and systematic gene-tree estimation error are not assumed to satisfy either observation model.
+There is one sampled lineage per species, a finite rooted binary species tree, and the ordinary neutral MSC with independent loci. The oracle model observes gene-tree topologies and lengths without error. Sections~2--3 use a common constant effective population size and common coalescent time: each unordered pair coalesces at rate one, and length is elapsed time. A common clock multiplier can be absorbed into thresholds or $\lambda$. Section~4 extends the full-genealogy result to arbitrary finite positive population-specific pairwise coalescent and additive metric rates. Section~\ref{sec:bootstrap} specifies a separate observation model for sequence-based bootstrap support.
 
 On a four-leaf gene genealogy, suppress its degree-two root and let $L$ be the length of the unique unrooted internal edge. If the root lies on that edge, both adjacent root-edge lengths are added. This detail matters: ignoring the second root wait changes the model. Write the three quartet topologies as $0=ab\mid cd$, $1=ac\mid bd$, and $2=ad\mid bc$, with $0$ the species quartet. For a bounded Borel weight $0\le h\le1$, set
 \[
@@ -182,8 +182,105 @@ The standard union-of-input-splits restriction also contains the true tree event
 
 MSC restriction consistency, exchangeability of lineages occupying the same population \cite{allman}, the law of large numbers, and determination of a binary tree by its quartet profile are established background, not proposed new results. The formal package proves the explicit quartet history results, the finite carrier-tree invariances used by the coupling, the path identities and the finite-score implication. Theorem~\ref{thm:fullpath}'s conditional MSC measure-preserving coupling and Corollary~\ref{cor:fullthreshold}'s positive-history event are paper-level proofs: the formal code does not construct the entire $n$-lineage probability process or prove these probabilistic bridges. The eventual candidate-membership argument is also outside the formal library. This boundary is material: the source is not presented as a kernel-verified end-to-end ASTRAL consistency proof.
 
+\section{Bootstrap collapse at a fixed number of sites}\label{sec:bootstrap}
+
+Here the input is an alignment at each independent locus. Take the MSC
+of Section~4 on $n\ge4$ contemporaneous taxa with positive internal species edges. Sites at a locus are iid
+conditional on the gene tree under stationary four-state Jukes--Cantor
+evolution. Measure length so the pair similarity
+$s=(4\Pr(\text{match})-1)/3$ equals $e^{-D}$ at path distance $D$.
+Write $\nu_-,\nu_+>0$ for lower and upper bounds on this metric rate,
+$\lambda_+$ for an upper bound on pair coalescent rates, $\lambda_0>0$
+for the root pair rate, and $H$ for the species root time.
+
+Estimate every distance from the empirical match fraction by $-\log\hat s$
+when $\hat s>0$. Choose the minimum sum pairing on each quartet. Return
+the binary tree with those quartets if it exists, using a fixed binary
+fallback for invalid distances, ties or incompatible quartets. Refit the
+same estimator on nonparametric bootstrap replicates of the alignment
+(resampling whole columns). Collapse every inferred internal split whose
+support is at most $b$, for fixed $0\le b<1$. Support may be the exact
+conditional bootstrap probability or the fraction of any fixed positive
+number of replicates displaying the split.
+
+\begin{theorem}\label{thm:bootstrap}
+Let $\Delta>0$ be the least true uncollapsed quartet probability advantage
+over a rival, positive by Corollary~\ref{cor:fullthreshold} at zero threshold.
+For $u,d>0$, $L$ sites per locus, put
+\begin{align*}
+ K&=\binom n2,\qquad a=e^{-2\nu_+(H+u)}\min(1/4,d/16),\\
+ \epsilon&=(n-1)e^{-\lambda_0 u/(n-1)}
+   +(n-2)K\lambda_+ d/\nu_-\\
+ &\hspace{1cm} +2K\bigl(1+(1-b)^{-1}\bigr)\exp(-2L(3a/4)^2).
+\end{align*}
+If $\gamma=\Delta-2\epsilon>0$, the collapsed estimated trees have
+all correct quartet margins at least $\gamma$. For $M$ independent loci
+the probability of any empirical nonpositive margin is at most
+$2\binom n4 e^{-M\gamma^2/2}$. Thus the exact quartet maximizer over all
+binary trees is strongly consistent at this fixed $L$. Sufficiently
+large finite $L$ exist for each fixed model and threshold.
+\end{theorem}
+
+\begin{proof}
+After entering the root population there are at most $n-1$ waits, each
+with rate at least $\lambda_0$. The probability that their sum exceeds
+$u$ is bounded by the first term, by testing each wait against $u/(n-1)$.
+Before and after the root the total instantaneous merger rate is at most
+$K\lambda_+$. Conditional on each merger before the last, the chance of
+another within $d/\nu_-$ is at most $K\lambda_+d/\nu_-$, also across
+deterministic population boundaries. The second term bounds the union.
+Off these events every pair path has distance at most $2\nu_+(H+u)$,
+and every unrooted internal edge has length at least $d$. Indeed a
+rooted internal edge spans at least one gap between consecutive mergers.
+Suppressing the root can only add lengths.
+
+Condition on such a tree. Hoeffding's inequality and a union bound imply
+that each empirical pair similarity differs from its truth by at most
+$a$ except on an event of probability at most
+$e_L=2K\exp(-2L(3a/4)^2)$. The same bound holds conditionally given the
+data for deviations of a bootstrap similarity from its empirical center.
+When both bounds hold, total similarity error is at most $2a$, at most
+half the minimum true similarity. The log mean value bound therefore
+gives distance error at most $4a e^{2\nu_+(H+u)}\le d/4$ for both fits.
+Every rival pairing sum exceeds the correct one by at least $2d$ on the
+true tree. Errors in the four distances consume at most $d$. Thus all
+quartets and hence the tree are recovered.
+
+On accurate original data the expected failed fraction of bootstrap
+trees is at most $e_L$. Every true split is present in every successful
+replicate, so losing even one requires a failed fraction at least $1-b$.
+Markov's inequality gives a bound $e_L/(1-b)$, valid also for exact
+conditional support. No independence across pairs or splits is used.
+Thus the estimated collapsed tree differs from the uncollapsed oracle
+with probability at most $\epsilon$.
+
+A signed correct-minus-rival indicator takes values in $[-1,1]$ and
+changes by at most twice the disagreement indicator. This proves the
+population bound. Concentration for the independent locus scores and a
+union bound over supports and rivals give the asserted probability.
+Summability and Proposition~\ref{prop:objective} give strong consistency.
+Take $u$ large, then $d$ small, then $L$ large to make each error term
+less than $\Delta/6$.
+
+The same conclusion holds for an exact search restricted to the union of
+observed splits once the species splits occur. In fact the full species
+gene topology has positive probability by prescribing its merger order
+in the root population and delaying earlier mergers. With positive
+probability it also has positive minimum internal length and bounded
+height with fixed bounds. Applying the conditional site and bootstrap
+estimates on this event gives positive probability of observing the
+intact species topology for every sufficiently large fixed $L$.
+Independence then implies eventual inclusion almost surely.
+\end{proof}
+
+The bound gives a sufficient locus length, potentially very conservative.
+It does not justify a particular empirical sequence length, a different
+tree estimator, an aLRT cutoff or a heuristic optimizer. For the
+restricted search the probability of missing the true candidate must be
+added to the finite-$M$ error bound.
+
 \section{Verification and remaining scope}
-The Lean project contains explicit rooted genealogy histories and the same exponential-law integrals used above. Its strictness proof lower-bounds the actual double integral on a positive rectangle; it does not replace this with a generic assumption that the desired score gap is positive. All theorem targets are copied literally into standalone Challenge and Solution files; only the Challenge contains intentional proof holes. No compilation, elaboration, runtime axiom audit, Comparator or NanoDa check has been run. The submission archive is prepared, not submitted or accepted.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers finite carrier invariance, quartet integrals, path identities, strict finite scores, coupling loss for signed margins, the failed-replicate bound and four-point stability. The general process coupling, concentration and consistency assertions use manuscript arguments.
 
 Independent checks enumerate all 18 root histories; all eight internal-edge contraction masks of a six-leaf tree and all 15 induced quartets; root continuation tail/Laplace integrals; and both rooted-shape threshold integrals. A further exact enumeration checks 4,860 full-genealogy histories, with unequal earlier carrier decorations and late focal/auxiliary arrivals. An independent graph construction suppresses the actual full root and cuts each edge to recover its quartet split and length; the three background topology/path-multiset counters agree exactly. Five explicit long-edge histories check the strictness witness. These finite tests do not construct the continuous MSC measure. Numerical quadrature is a diagnostic, not a proof certificate. A reference program emits full-edge threshold, quartet-first threshold, or expected Poisson-collapse weights from a weighted tree. It does not infer gene trees, estimate supports or implement the species-tree optimizer.
 
@@ -196,11 +293,12 @@ Theorem~\ref{thm:strict} & \texttt{root\_continuation\_lower}, both early-positi
 Lemma~\ref{lem:carriers} & \texttt{carrier\_displays\_rename}, \texttt{carrier\_path\_rename}, \texttt{carrier\_path\_inflate}, \texttt{carrier\_path\_change\_outer} \\
 Theorem~\ref{thm:fullpath}, Corollary~\ref{cor:fullthreshold} & Finite carrier invariances are formalized; the MSC measure coupling and positive-history event remain paper-level proofs. \\
 Theorem~\ref{thm:projective} & \texttt{subdivision\_iff}, \texttt{path\_exponential}, \texttt{poisson\_path\_retention}, \texttt{threshold\_not\_subdivision} \\
-Proposition~\ref{prop:objective} & \texttt{profile\_maximum} \\\bottomrule
+Proposition~\ref{prop:objective} & \texttt{profile\_maximum} \\
+Theorem~\ref{thm:bootstrap}, inequalities & \texttt{coupling\_margin}, \texttt{bootstrap\_loss}, \texttt{four\_point\_stable} \\\bottomrule
 \end{tabular}
 \end{center}
 
-The original question remains \textbf{Partial}. The deterministic true-length threshold subcase is settled here for every finite taxon count, including fixed positive population-specific coalescent and metric rates. Principal remaining directions are support thresholds on sequence-estimated full gene trees, inherited lineage-specific rate effects, and practical calibration of an error-and-support observation model. A pointwise-consistent estimator of full topology and lengths can transfer the threshold result in a two-limit regime where sites per locus and the number of loci both grow; this standard approximation argument does not justify fixed finite-sequence support thresholds, and is not a formal target. We make no novelty claim for lineage exchangeability, Poisson marking, elementary product probabilities, the quartet objective, or the general fact that selection can bias inference.
+The bootstrap result is for conditional iid sites and exact quartet optimization with the specified distance estimator. It does not establish the same guarantee for arbitrary sequence lengths, aLRT support or heuristic searches.
 
 \clearpage
 \begin{thebibliography}{9}

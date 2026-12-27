@@ -3,6 +3,8 @@ import PlanarFan.Defs
 open scoped BigOperators
 
 noncomputable section
+open scoped Classical
+
 namespace PlanarFan
 
 lemma sqNorm_nonneg (p : Point) : 0 ≤ sqNorm p := by

@@ -1,0 +1,9 @@
+import ComponentApprox.Main
+
+#print axioms ComponentApprox.cut_controls_components
+#print axioms ComponentApprox.shortcut_cut_bound
+#print axioms ComponentApprox.profile_budget_from_promise
+#print axioms ComponentApprox.factor_swap_concave
+#print axioms ComponentApprox.initial_potential_bound
+#print axioms ComponentApprox.potential_certifies_cut
+#print axioms ComponentApprox.arity_only_threshold

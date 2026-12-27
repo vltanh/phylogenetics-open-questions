@@ -11,20 +11,20 @@ theorem path_prefix_suffix_rejoin {I V : Type*} [Fintype I] [DecidableEq V]
   exact List.take_append_drop (cut i) (paths i)
 
 theorem empirical_row {I P S : Type*} [Fintype I] [Fintype S]
-    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) (prefix : I → P) (suffix : I → S)
+    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) («prefix» : I → P) (suffix : I → S)
     (p : P) :
-    rowMass (empiricalTable weight prefix suffix) p =
-      ∑ i, if prefix i = p then weight i else 0 := by
+    rowMass (empiricalTable weight «prefix» suffix) p =
+      ∑ i, if «prefix» i = p then weight i else 0 := by
   classical
   unfold rowMass empiricalTable
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
-  by_cases h : prefix i = p <;> simp [h]
+  by_cases h : «prefix» i = p <;> simp [h]
 
 theorem empirical_total {I P S : Type*} [Fintype I] [Fintype P] [Fintype S]
-    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) (prefix : I → P) (suffix : I → S) :
-    totalMass (empiricalTable weight prefix suffix) = ∑ i, weight i := by
+    [DecidableEq P] [DecidableEq S] (weight : I → ℚ) («prefix» : I → P) (suffix : I → S) :
+    totalMass (empiricalTable weight «prefix» suffix) = ∑ i, weight i := by
   classical
   unfold totalMass
   simp_rw [empirical_row]
@@ -57,7 +57,6 @@ theorem fusion_exact_iff_minors {P S : Type*} [Fintype P] [Fintype S]
         intro t _
         exact h p q s t
       _ = rowMass w p * colMass w s := by
-        rw [Finset.sum_comm]
         simp [rowMass, colMass, Finset.mul_sum, Finset.sum_mul]
 
 theorem score_separates_tables {P S : Type*} [Fintype P] [Fintype S]
@@ -510,7 +509,8 @@ theorem all_local_marginals_half {n : ℕ} (b : BitPath n) (i : Fin n) (a : Bool
     simp
   rw [h1, h2]
   simp only [flip]
-  cases b i <;> cases a <;> norm_num
+  have hbval : b i = true ∨ b i = false := by cases b i <;> simp
+  rcases hbval with hh | hh <;> cases a <;> norm_num [hh]
 
 theorem same_diamond_edge_statistics {n : ℕ} (b c : BitPath n)
     (edge : Fin n × Bool × Bool) : diamondEdgeMass b edge = diamondEdgeMass c edge := by
@@ -551,8 +551,8 @@ theorem unsupported_mass_exact {n : ℕ} (hn : 0 < n) (b : BitPath n) :
     rw [← Finset.sum_add_distrib]
     calc
       (∑ x : BitPath n,
-        (if x = b ∨ x = flip b then localPathMass n else 0) +
-        (if ¬(x = b ∨ x = flip b) then localPathMass n else 0)) =
+        ((if x = b ∨ x = flip b then localPathMass n else 0) +
+        (if ¬(x = b ∨ x = flip b) then localPathMass n else 0))) =
           ∑ _ : BitPath n, localPathMass n := by
         apply Finset.sum_congr rfl
         intro x _

@@ -15,17 +15,17 @@ theorem positive_cap_geometry (u y : E) (a t : ℝ)
     (hy : ‖y - (4 * a) • u‖ ≤ a) :
     ‖y‖ ≤ 5 * a ∧ ‖y - t • u‖ ≤ 6 * a ∧
       t / 3 ≤ ‖y‖ - ‖y - t • u‖ := by
-  have huu : ⟪u, u⟫_ℝ = 1 := by
+  have huu : ⟪u, u⟫ = 1 := by
     rw [real_inner_self_eq_norm_sq, hu]
     norm_num
   have hi := (abs_real_inner_le_norm (y - (4 * a) • u) u).trans
     (by simpa [hu] using hy)
-  have hyi : 3 * a ≤ ⟪y, u⟫_ℝ := by
+  have hyi : 3 * a ≤ ⟪y, u⟫ := by
     have := (abs_le.mp hi).1
     simp only [inner_sub_left, real_inner_smul_left, huu, mul_one] at this
     linarith
   have hn4 : ‖(4 * a) • u‖ = 4 * a := by
-    simp [norm_smul, hu, Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ 4 * a)]
+    simp [norm_smul, hu, Real.norm_eq_abs, abs_of_pos ha]
   have hnt : ‖t • u‖ = t := by
     simp [norm_smul, hu, Real.norm_eq_abs, abs_of_nonneg ht]
   have hny : ‖y‖ ≤ 5 * a := by
@@ -59,17 +59,17 @@ theorem negative_cap_geometry (u y : E) (a t : ℝ)
     (hy : ‖y - (-4 * a) • u‖ ≤ a) :
     ‖y‖ ≤ 5 * a ∧ ‖y - t • u‖ ≤ 6 * a ∧
       t / 3 ≤ ‖y - t • u‖ - ‖y‖ := by
-  have huu : ⟪u, u⟫_ℝ = 1 := by
+  have huu : ⟪u, u⟫ = 1 := by
     rw [real_inner_self_eq_norm_sq, hu]
     norm_num
   have hi := (abs_real_inner_le_norm (y - (-4 * a) • u) u).trans
     (by simpa [hu] using hy)
-  have hyi : ⟪y, u⟫_ℝ ≤ -3 * a := by
+  have hyi : ⟪y, u⟫ ≤ -3 * a := by
     have := (abs_le.mp hi).2
     simp only [inner_sub_left, real_inner_smul_left, huu, mul_one] at this
     linarith
   have hn4 : ‖(-4 * a) • u‖ = 4 * a := by
-    simp [norm_smul, hu, Real.norm_eq_abs, abs_of_nonpos (by linarith : -4 * a ≤ 0)]
+    simp [norm_smul, hu, Real.norm_eq_abs, abs_of_pos ha]
   have hnt : ‖t • u‖ = t := by
     simp [norm_smul, hu, Real.norm_eq_abs, abs_of_nonneg ht]
   have hny : ‖y‖ ≤ 5 * a := by
@@ -103,8 +103,8 @@ theorem cap_volume {d : ℕ} (a : ℝ) (u : Chart d) :
     (volume : Measure (Chart d)).real (positiveCap a u) = capVolume d a ∧
     (volume : Measure (Chart d)).real (negativeCap a u) = capVolume d a := by
   constructor
-  · exact addHaar_real_closedBall_center volume ((4 * a) • u) a
-  · exact addHaar_real_closedBall_center volume ((-4 * a) • u) a
+  · exact Measure.addHaar_real_closedBall_center volume ((4 * a) • u) a
+  · exact Measure.addHaar_real_closedBall_center volume ((-4 * a) • u) a
 
 theorem cap_volume_pos (d : ℕ) (a : ℝ) (ha : 0 < a) :
     0 < capVolume d a := by

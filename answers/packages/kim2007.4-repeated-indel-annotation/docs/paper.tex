@@ -1,0 +1,367 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Certified repeated-indel annotation on a fixed leaf alignment}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Indelign represents an indel history by ancestral gap patterns on
+a fixed leaf alignment and excludes nested events on a single branch.
+We give a continuous-time likelihood recursion that permits
+repeated and overlapping indels. Its words distinguish prescribed
+ancestry labels and anonymous residues that can vanish. The
+recursion scores internal gap patterns and counts events that
+leave no surviving columns. Bounds on omitted paths give
+certificates for likelihoods and posterior events. The finite-state
+calculation is intended for small instances.
+\end{abstract}
+
+\section{Observation and model}
+Kim and Sinha~\cite[Sections~2.1--2.3 and 6]{kim}
+define a complete history by letters and gaps at internal
+nodes of the input alignment, and an indel history by
+the internal gap masks alone. Their edge HMM assigns
+discrete probabilities for insertions and deletions.
+It permits adjacent events but excludes indels inside
+other indels on one branch. Their separate restrictions
+enforce orthology and place indel boundaries on observed
+hole boundaries. The limitation on p.~296 concerns
+multiple events at a site in one branch. The annotation
+algorithm maximizes likelihood over the internal gap
+masks. A residue that is inserted and deleted between
+two nodes leaves those masks unchanged.
+
+Long Indel~\cite{miklos} sums trajectories for pairwise
+chop zones. Ezawa~\cite{ezawa,ezawa2} gives exact history
+sums for fixed alignments under continuous-time models,
+with a sufficient rate-locality condition for factorization
+and finite perturbative approximations. Bradley and Holmes~\cite{holmes07}
+discusses posterior MCMC conditioned on a leaf alignment.
+BayesCAT~\cite{bayescat} scores explicit histories with
+multiple events on a branch in its joint sampler. Its
+reversible rate family is contained in the finite-word
+model below when the insertion first moment is finite.
+De Maio~\cite{demaio} approximates joint cumulative gap
+distributions. We develop a finite recursion and error
+bounds under a specified continuous-time rate model,
+including internal gap-mask likelihoods.
+
+Let $T$ be a finite rooted tree with nonnegative edge times
+$t_e$. Each leaf has a word of distinct observed column
+labels. Equal labels across leaves stipulate descent
+from the same physical residue. Every physical residue
+has a unique origin. Branches copy the parent's word at a
+split and evolve independently thereafter. A birth inserts
+$s\ge1$ new residues into a gap at rate $\lambda_{e,s}$ per
+gap, including ends. A death removes an existing length-$s$
+interval at rate $\mu_{e,s}$ per valid start. The physical
+exit rate at length $n$ is
+\[
+ q_e(n)=(n+1)\sum_s\lambda_{e,s}
+        +\sum_{s\le n}(n-s+1)\mu_{e,s}.
+\]
+Assume finite $\beta_e=\sum_s s\lambda_{e,s}$ and
+$\sum_s\mu_{e,s}$, and a known root length law with finite
+mean. The process is nonexplosive. Indeed, localization
+and the drift bound for $n+1$ give
+$\E[n(t)+1]\le(n(0)+1)e^{\beta_e t}$ on a branch.
+The physical jump intensity is at most a constant times
+$n+1$, giving a finite expected number of jumps in finite
+time. The checker uses finite-support rational rates.
+
+The basic observation is the homology partition encoded by
+the leaf alignment. To score Indelign-style ordered
+node masks, we additionally require the observed labels
+present at each vertex to follow their column order,
+and can constrain exactly which labels are present.
+Ordering is tested at the vertices. Intermediate word
+states within a branch are hidden.
+
+\section{Marking unique origins}
+Let $C_v$ be the labels demanded by descendant leaves of
+vertex $v$. Let $S_v$ be the labels demanded in at least
+two different child subtrees. A marked word stores distinct
+positive labels and anonymous residues denoted by $0$.
+The full version retains a tag on a side branch until
+its copy dies, including when no descendant there
+demands it. The reduced version replaces tags outside
+$C_w$ by $0$ before edge $(v,w)$. These residues
+continue to occupy positions and affect rates.
+
+Reject a word at $v$ if it lacks any tag in $S_v$.
+A leaf accepts exactly its specified word. On edge
+$(v,w)$, choose physical birth slots, deletion starts
+and lengths at their physical rates. At a birth, mark
+any subset of the new positions in any order with
+distinct absent labels from $C_w$. A death cannot
+delete a tag in $C_w$. Existing tags follow their
+physical tokens until death. Full mode can enforce
+label presence or order constraints at vertices.
+
+\begin{theorem}\label{thm:bij}
+Every physical history realizing the fixed leaf alignment
+has a unique accepting full marking and a unique accepting
+reduced marking before equivalent paths are aggregated.
+Accepting markings realize precisely the specified
+alignment with the same history weights. Full markings
+also preserve any imposed vertex observations.
+\end{theorem}
+\begin{proof}
+Given the observed alignment, label each physical token by
+its column if it has an extant carrier, and leave other
+tokens anonymous. The origin of a labeled token is a root
+position or an insertion on the common path to all its
+carriers. On that path it cannot be deleted. Its assigned
+tag is always demanded at birth, and it is present at each
+split into two demanding child subtrees.
+
+Conversely, fix a label and follow the unique path from
+the root to the least common ancestor of its carriers.
+A tag can start at the root or be added only on this path
+before it reaches the ancestor. It must be present at a
+split into demanding children. With one carrier, it must
+be present at that leaf. Once present, it cannot be
+deleted on any carrier path. Outside those paths a copy
+may be eliminated but its label cannot be introduced
+again, since it is undemanded there. This proves that all
+leaf copies with the same tag have one origin. Two tags
+are distinct by the marking rule. Leaf acceptance then
+identifies all tokens and recovers the physical marking.
+In reduced mode labels are erased only upon leaving all
+paths to required descendants. Their later behavior
+depends on physical positions and sizes, which are kept.
+Projection retains the corresponding weights and still
+has a unique assignment to each physical history.
+\end{proof}
+
+Different marker choices for one insertion are alternative
+future constraints with the same physical rate. Thus the
+sum of a marked row's birth rates can exceed the actual
+exit rate. The waiting-time hazard must still be $q_e(n)$.
+Dropping an invalid event also leaves the hazard unchanged.
+
+\section{Poisson recursion}
+Fix a length cap $N$ and discard paths that exceed it.
+For $n\le N$, take $\Omega_e\ge q_e(N)$. The single-clock
+transfer $K_e$ has virtual stay weight $1-q_e(n)/\Omega_e$.
+Every acceptable real event contributes its rate divided
+by $\Omega_e$. When multiple physical slots or events
+yield the same marked destination, add their weights.
+If $\Omega_e=0$, the step is identity. For edge cutoff
+$M_e$ and $x_e=\Omega_e t_e$, use
+\[
+ A_e=e^{-x_e}\sum_{j=0}^{M_e}\frac{x_e^j}{j!}K_e^j.
+\]
+This is uniformization~\cite{jensen} on physical paths
+with virtual clocks and a terminal observation.
+
+The likelihood $H_v(w)$ below $v$ from marked word $w$
+is its word indicator at a leaf. At an internal vertex
+it is the product of $(A_e H_u)(w_e)$ over its children
+$u$ and edges $e=(v,u)$, multiplied by the local
+acceptance indicator. Here $w_e=w$ in full mode and
+$w_e$ is the demand projection in reduced mode. At the
+root sum over all marked words with the corresponding
+prior masses of their physical lengths.
+
+\begin{theorem}\label{thm:prune}
+The result $L$ is the probability of the input alignment
+and annotations with no length overflow and with at
+most $M_e$ ticks on each edge. Multiplying the weight of
+each real event by a corresponding variable $z_e^I$ or
+$z_e^D$ and leaving virtual steps unchanged gives a
+finite mass-generating polynomial by true event counts,
+under the same cutoffs.
+\end{theorem}
+\begin{proof}
+Conditional on a physical clock count, each tick makes
+a real event or a virtual stay with its thinning
+probability. Theorem~\ref{thm:bij} identifies exactly
+one accepted marking per physical history. Independence
+after a split justifies multiplying child likelihoods.
+Summing over the root length and clock counts proves the
+first assertion. Event weights multiply along each path
+and across independent paths, recording one monomial per
+accepted history.
+\end{proof}
+
+For example, start a two-leaf tree with one residue.
+The branch to the first leaf has zero ticks. The second
+uses insertion rate $2$ and deletion rate $3$ for size
+two, cap three and exactly two ticks. Both leaves display
+the original residue. The second branch can insert
+two anonymous residues in either flank and then delete
+that block. The intensity bound is $14$. These histories
+add $2(2/14)(3/14)=3/49$ to the two-tick coefficient.
+Both events affect the same flank and leave no extra
+observed column.
+
+The full recursion with presence constraints scores a
+chosen node mask after summing over hidden histories.
+To maximize this score, search the finite space of
+vertex masks. Each partially specified mask has total
+mass at least as large as any one completion. It can
+be pruned once its upper bound is below the incumbent
+completed mask's lower bound. Refining the bounds
+certifies a unique optimum when its score is strictly
+greater than all others.
+
+With $c$ relevant tags, the number of reduced capped
+words is at most
+$S=\sum_{n=0}^N\sum_{j\le\min(n,c)}\binom nj(c)_j$,
+where $(c)_j$ is a falling factorial. The full model uses
+all observed tags here. If each marked state has at most
+$d$ nonzero successors, repeated sparse products take
+$O((M_e+1)S(d+1))$ arithmetic operations on an edge.
+The dependence on the length cap and on the number of
+observed labels limits this method to small instances.
+
+\section{Error and posterior certificates}
+Let $W$ be the exact probability, $B$ the probability of
+a length overflow somewhere in the tree, and
+\[
+ \delta=\min\left(1,B+\sum_e\Prb\{\mathrm{Poi}(x_e)>M_e\}\right).
+\]
+Then $0\le W-L\le\delta$ by the union bound on overflows
+and excessive clock counts. Use real physical clocks
+up to the first overflow. Equivalently augment paths
+with their independent virtual clocks before imposing
+retention. An upper bound on $B$ is sufficient.
+The same omission bound applies with extra
+constraints or marks between zero and one.
+
+\begin{proposition}\label{prop:tail}
+Let $b_v=\sum_{e\in[\mathrm{root},v]}\beta_e t_e$ for each
+leaf $v$. For root length $n_0$,
+\[
+ B\le\Prb\{n_0>N\}
+   +\frac{\E[(n_0+1)\mathbf{1}_{n_0\le N}]}{N+2}
+       \sum_{v\text{ leaf}}e^{b_v}.
+\]
+If births have size at most $K>0$, a second bound adds
+$\Prb\{n_0>N\}$ once and sums over leaves the probability
+that $Z_v>\lfloor(N-n_0)/K\rfloor$ weighted by the root
+masses for $n_0\le N$. Here $Z_v$ is negative binomial,
+counting failures before $a=\lceil(n_0+1)/K\rceil$ successes,
+with success probability
+$p_v=\exp(-K\sum_{e\in[\mathrm{root},v]}t_e\sum_s\lambda_{e,s})$.
+\end{proposition}
+\begin{proof}
+The exponentially scaled length-plus-one on a root-to-leaf
+path is a nonnegative supermartingale by the drift inequality.
+At the first overflow it is at least $(N+2)e^{-b_v}$.
+Stop there or at the end of the path and bound the probability
+by the initial expectation. Every overflowing branch occurs on
+some root-to-leaf path.
+
+For the second bound, after $j$ real insertions a path
+has length at most $n_0+Kj$. With
+$\Lambda_e=\sum_s\lambda_{e,s}$ the insertion intensity
+is at most $\Lambda_e(n_0+1+Kj)\le K\Lambda_e(a+j)$.
+The latter pure-birth clock stochastically dominates
+the physical insertion count by thinning. It is a
+time-changed Yule process starting with $a$ particles.
+Its increase has the displayed negative binomial law
+by summing $a$ independent one-particle geometric
+counts. Overflow requires more than
+$\lfloor(N-n_0)/K\rfloor$ insertions.
+Apply the union bound over leaves.
+\end{proof}
+
+\begin{proposition}\label{prop:posterior}
+If $L>0$, the total variation distance between the
+posterior on retained histories and the full posterior,
+after projection to physical histories, is at most
+$\delta/(L+\delta)$. An event with retained mass $L_B$
+has full posterior probability in
+\[
+ \left[\frac{L_B}{L+\delta},
+       \frac{L_B+\delta}{L+\delta}\right].
+\]
+\end{proposition}
+\begin{proof}
+On augmented histories, conditioning on retention
+removes probability $(W-L)/W$. Projection can only
+reduce this distance. The event contributes between
+$L_B$ and $L_B+(W-L)$. The corresponding lower and
+upper ratios are monotone in the omitted mass.
+Replace that mass by the bound $\delta$.
+\end{proof}
+The first-moment bound vanishes as $N$ increases. For
+any chosen $N$, increasing $M_e$ reduces the Poisson
+tails. For rational input the code computes the
+finite-series coefficients exactly and encloses
+exponential factors by Taylor remainders.
+
+\section{Stationary substitutions and checks}
+Suppose indel rates are independent of letters, the
+root and insertions use independent letters drawn
+from a common equilibrium distribution $\pi$, and
+substitutions at each retained token are independent
+with $\pi$ stationary for every edge semigroup.
+Given any compatible history, the letter at the
+least common ancestor of the extant carriers of a
+column has law $\pi$, regardless of insertion time
+above that ancestor. Every route below it to a
+carrier preserves that token. The letter likelihood
+is thus the pruning likelihood on the carrier subtree,
+with stationary initial letter. Different origins
+evolve independently. The product over columns is
+the same for all accepted indel histories, so it
+cancels in their posterior conditional on the
+input alignment and letters.
+
+The verifier enumerates physical root tokens, event
+positions and unique newborn identities, then
+extracts the observed leaf partition. It compares
+1,992 likelihoods in both state modes, 3,984
+annotation constraints and 1,992 weighted event
+likelihoods. It checks the hidden two-tick histories
+and the death of an inherited tag in a side branch.
+A positive-time example gives the outward-rounded
+likelihood interval $[0.720147509,0.720147887]$.
+All executable examples use synthetic observations.
+
+\begin{thebibliography}{9}
+\bibitem{kim} J. Kim and S. Sinha.
+Indelign: a probabilistic framework for annotation of insertions
+and deletions in a multiple alignment.
+\emph{Bioinformatics} 23, 289--297 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btl578}{DOI}.
+\bibitem{miklos} I. Mikl\'os, G. Lunter and I. Holmes.
+A Long Indel model for evolutionary sequence alignment.
+\emph{Mol. Biol. Evol.} 21, 529--540 (2004).
+\href{https://doi.org/10.1093/molbev/msh043}{DOI}.
+\bibitem{ezawa} K. Ezawa. General continuous-time Markov model of
+sequence evolution via insertions/deletions: are alignment
+probabilities factorable? \emph{BMC Bioinformatics} 17, 304 (2016).
+\href{https://doi.org/10.1186/s12859-016-1105-7}{DOI}.
+\bibitem{ezawa2} K. Ezawa. General continuous-time Markov model of
+sequence evolution via insertions/deletions: local alignment
+probability computation. \emph{BMC Bioinformatics} 17, 397 (2016).
+\href{https://doi.org/10.1186/s12859-016-1167-6}{DOI}.
+\bibitem{holmes07} R. K. Bradley and I. Holmes. Transducers: an emerging probabilistic
+framework for modeling indels on trees.
+\emph{Bioinformatics} 23, 3258--3262 (2007).
+\href{https://doi.org/10.1093/bioinformatics/btm402}{DOI}.
+\bibitem{bayescat} H. Shim and B. Larget. BayesCAT: Bayesian
+co-estimation of alignment and tree.
+\emph{Biometrics} 74, 270--279 (2018).
+\href{https://doi.org/10.1111/biom.12640}{DOI}.
+\bibitem{demaio} N. De Maio. The cumulative indel model: fast
+and accurate statistical evolutionary alignment.
+\emph{Syst. Biol.} 70, 236--257 (2021).
+\href{https://doi.org/10.1093/sysbio/syaa050}{DOI}.
+\bibitem{jensen} A. Jensen. Markoff chains as an aid in the
+study of Markoff processes.
+\emph{Scand. Actuar. J.} 1953 (Suppl. 1), 87--91.
+\href{https://doi.org/10.1080/03461238.1953.10419459}{DOI}.
+\end{thebibliography}
+\end{document}

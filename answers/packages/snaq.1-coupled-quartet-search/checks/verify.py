@@ -9,17 +9,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quartets import Parent, QuartetOracle, profile_grid
-
-
-def level_two(survival=F(1, 2)):
-    def parent(v, gamma=F(1)):
-        return Parent(v, survival, gamma)
-
-    parents = ((), (parent(0),), (parent(0),), (parent(1),), (parent(1),),
-               (parent(2),), (parent(2),), (parent(3, F(1, 4)), parent(5, F(3, 4))),
-               (parent(3),), (parent(4, F(2, 5)), parent(6, F(3, 5))), (parent(4),),
-               (parent(5),), (parent(6),), (parent(7),), (parent(9),))
-    return parents, (8, 10, 11, 12, 13, 14)
+import forests
+from forests import level_two
+import panel
+from topologies import binary_topologies
 
 
 def displayed_table(parents, tips):
@@ -54,7 +47,39 @@ def reordered(parents, tips):
     return new, tuple(rank[t] for t in tips)
 
 
+def varied_networks():
+    """Sample canonical shapes with stacks, shortcuts and boundary weights."""
+    shapes = list(binary_topologies(4, 2))
+    assert len(shapes) == 4530
+    covered = set()
+    for index, shape in enumerate(shapes[::137]):
+        tips = tuple(range(len(shape) - 4, len(shape)))
+        for v, row in enumerate(shape):
+            if len(row) == 2:
+                if any(len(shape[u]) == 2 for u in row):
+                    covered.add("stack")
+                if row[0] in shape[row[1]]:
+                    covered.add("shortcut")
+        def arc(v, j, u):
+            x = F((v + index) % 5, 4)
+            g = F(1) if len(shape[v]) == 1 else (x if j == 0 else 1-x)
+            return Parent(u, F((v + j + index) % 7, 6), g)
+        parents = tuple(tuple(arc(v, j, u) for j, u in enumerate(row))
+                        for v, row in enumerate(shape))
+        zero = tuple(tuple(Parent(e.vertex, F(0), e.inheritance) for e in row)
+                     for row in parents)
+        switched = displayed_table(zero, tips)
+        for common in (False, True):
+            assert switched == QuartetOracle(zero, common=common).table(tips)
+            expected = forests.project(forests.complete(parents, tips, common), range(4))
+            assert expected == QuartetOracle(parents, common=common).cf(tips)
+    assert covered == {"stack", "shortcut"}
+
+
 def main():
+    forests.check()
+    panel.check()
+    varied_networks()
     simple = ((), (Parent(0, F(3, 5)),), (Parent(0, F(4, 5)),),
               (Parent(1, F(1, 2)),), (Parent(1, F(1, 3)),),
               (Parent(2, F(2, 3)),), (Parent(2, F(1, 4)),))

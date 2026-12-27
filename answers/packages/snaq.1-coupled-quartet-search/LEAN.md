@@ -1,10 +1,18 @@
-# Lean draft
+# Lean proof package
 
-The pinned Lean and Comparator sources remain uncompiled. The seven Solution proofs are unfinished. This source declares no axiom.
+Use the [pinned toolchain](lean/lean-toolchain) and [dependency manifest](lean/lake-manifest.json) from the package root.
 
-- `advance_decreases` and `shared_state_count` encode the decreasing schedule and the exact v⁴ state-space cardinality.
-- `cf_distribution` and `cf_polynomial` give normalization and the rational-polynomial character for either inheritance law under the explicit recursion.
-- `zero_survival_displayed_law` equates the all-zero-survival recursion with a direct weighted switch sum. The switch selects the split by a latest pair's least common ancestor on distinct leaves. At most two positive child arcs per vertex suffices for this restricted switch law.
-- `profile_attained` states exact attainment for nonempty compact images and `profile_equivalence` states the equality criterion using only positive equal row totals.
+```sh
+cd lean
+lake build
+lake env lean -DwarningAsError=true scripts/Audit.lean
+cd ..
+python3 -B checks/comparator.py
+```
 
-A one-parent vertex is represented by a second slot with zero inheritance mass. At least one lineage is active at every nonroot recurrence step. Fuel 4v suffices by the location sum bound. The coupling of the explicit recursion with the full genealogical process, bit and arithmetic costs, the decision-procedure implementation, and the convergence application are manuscript-level.
+[Challenge](lean/palomar/CoupledQuartets/Challenge.lean) states the targets using the definition modules and deliberate proof holes. [Solution](lean/palomar/CoupledQuartets/Solution.lean) proves the same statements from the [library](lean/CoupledQuartets.lean). The declaration audit covers the library and Solution, including private dependencies. Comparator uses separate kernel exports.
+
+* [Scope and assumptions](docs/REPORT.md)
+* [Proof map](docs/FORMALIZATION.md) and [statement table](docs/theorem-map.tsv)
+* [Reproduction guide](docs/VERIFICATION.md)
+* [Comparator configuration](lean/palomar/CoupledQuartets/comparator.json) and [formalization metadata](lean/palomar/CoupledQuartets/formalization.yaml)

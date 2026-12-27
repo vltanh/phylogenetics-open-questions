@@ -32,14 +32,23 @@ def inverseNumerator {K : Type} [Ring K] (z : K) : Matrix (Fin 15) (Fin 15) K :=
   ![-z ^ 3 - 7 * z ^ 2 - 14 * z - 8, 2 * z ^ 3 + 16 * z ^ 2 + 40 * z + 32, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, 2 * z ^ 3 + 16 * z ^ 2 + 40 * z + 32, 0, -2 * z ^ 3 - 14 * z ^ 2 - 24 * z, z ^ 3 + 7 * z ^ 2 + 10 * z - 8, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, z ^ 3 + 9 * z ^ 2 + 26 * z + 24, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, z ^ 3 + 9 * z ^ 2 + 26 * z + 24, 0, z ^ 3 + 9 * z ^ 2 + 26 * z + 24],
   ![-z ^ 3 - 8 * z ^ 2 - 20 * z - 16, 2 * z ^ 3 + 17 * z ^ 2 + 46 * z + 40, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, 2 * z ^ 3 + 17 * z ^ 2 + 46 * z + 40, 0, -2 * z ^ 3 - 16 * z ^ 2 - 38 * z - 24, -z ^ 2 - 8 * z - 16, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, 0, z ^ 3 + 9 * z ^ 2 + 26 * z + 24, -z ^ 3 - 9 * z ^ 2 - 26 * z - 24, 0, z ^ 3 + 9 * z ^ 2 + 26 * z + 24, 0, 0]]
 
-/-- The certificate is a polynomial identity, proved entry by entry. -/
+private theorem sum_fin15 {A : Type} [AddCommMonoid A] (f : Fin 15 → A) :
+    (∑ i, f i) =
+      f 0 + (f 1 + (f 2 + (f 3 + (f 4 + (f 5 + (f 6 + (f 7 +
+        (f 8 + (f 9 + (f 10 + (f 11 + (f 12 + (f 13 + f 14))))))))))))) := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  rfl
+
 set_option maxHeartbeats 0 in
+/-- The certificate is a polynomial identity, proved entry by entry. -/
 theorem certificate_left {K : Type} [Field K] [CharZero K] (z : K) :
     inverseNumerator z * minor z = denominator z • (1 : Matrix (Fin 15) (Fin 15) K) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
+  rw [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, sum_fin15]
   fin_cases i <;> fin_cases j <;>
-    norm_num [Matrix.mul_apply,minor,selectedColumns,table,internalCounts,mixedCounts,
-      inverseNumerator,denominator,Fin.sum_univ_succ,Matrix.one_apply] <;> ring
+    norm_num [minor, selectedColumns, table, internalCounts, mixedCounts,
+      inverseNumerator, denominator, Fin.castSucc, Fin.castLE, Fin.castAdd, Fin.succ] <;> ring
 
 theorem denominator_ne_zero {K : Type} [Field K] [CharZero K] (q : ℕ) :
     denominator (q : K) ≠ 0 := by

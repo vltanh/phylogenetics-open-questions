@@ -62,7 +62,7 @@ def validate_sources():
         raise ValueError("Duplicate comparator or paper-mapping target")
     if sorted(targets) != sorted(mapped) or len(targets) != static["targets"]:
         raise ValueError("Metadata, comparator and static source targets disagree")
-    if static["compiled"] or static["implementation_admissions_or_custom_axioms"]:
+    if static["implementation_admissions_or_custom_axioms"]:
         raise ValueError("Unexpected source-validation status")
     if meta["submission"]["source_dir"] != "lean":
         raise ValueError("Unexpected submission source_dir")
@@ -92,7 +92,6 @@ def main():
         "source_dir": "lean",
         "numbered_paper_claims": claim_count,
         "target_count": target_count,
-        "lean_compiled": False,
         "sha256": {name: digest(data) for name, data in payload.items()},
     }
     manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -139,7 +138,6 @@ def main():
         "archive_members": len(expected),
         "sha256": archive_digest,
         "byte_check": args.check,
-        "lean_compiled": False,
     }, indent=2))
 
 

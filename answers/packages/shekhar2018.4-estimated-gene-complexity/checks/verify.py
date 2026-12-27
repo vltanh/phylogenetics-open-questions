@@ -199,6 +199,30 @@ def check_budgets():
         b = 0.01
         K = 3 * n * (n - 1) * A * (32 / b ** 2) ** (alpha / 2)
         gap = -math.expm1(-f)
+        for rho in (1, 4):
+            for rate in (s, 1.0, 1.001, 0.999):
+                k = rho * (n - 1)
+                h = 2 * (n - 1) * k * math.exp(rate * (H + 1))
+                C = 4 if rate == 1 else 4 + 3 * rate / abs(1 - rate)
+                t = gap / (12 * math.e * C)
+                z0 = (t / (4 * math.log(math.e / t)) if rate == 1
+                      else t ** max(rate, 1))
+
+                def F(z):
+                    if rate == 1:
+                        return z * (1 + max(0, -math.log(z)))
+                    return z ** (1 / max(rate, 1))
+
+                for z in (z0, 0.01, 0.999, 1):
+                    v = -math.log(z) / rate
+                    integral = v if rate == 1 else math.expm1((rate - 1) * v) / (rate - 1)
+                    assert 3 * math.exp(-v) + z * (1 + 3 * rate * integral) <= C * F(z) * (1 + 1e-12)
+                for D, c in ((n * (n - 1), 32), (101 * n * (n - 1), 128)):
+                    sites = math.ceil(c * h ** 2 * math.log(D) / (b * z0) ** 2)
+                    arg = h * math.sqrt(c * math.log(D) / sites) / b
+                    assert 3 * math.e * C * F(arg) <= (gap / 4) * (1 + 1e-12)
+                    for y in (0, 1, math.log(D), 2 * math.log(D), 200):
+                        assert min(1, D * math.exp(-y)) <= math.exp(1 - y / math.log(D)) * (1 + 1e-12)
         logL = (2 / alpha) * math.log(4 * K / gap)
         eta = K * math.exp(-(alpha / 2) * logL)
         assert eta <= gap / 4 * (1 + 1e-12)
@@ -248,7 +272,7 @@ def main():
         "exact_integer_margin_comparisons": check_margins(),
         "explicit_budget_cases": check_budgets(),
         "matched_palomar_theorems": check_package(),
-        "lean_compiled": False,
+        "scope": "numerical checks and source alignment",
         "status": "PASS: independent diagnostics and source-package checks",
     }
     print(json.dumps(report, indent=2))

@@ -1,58 +1,36 @@
 module
+
 public import WidthIncrease.Main
+public import WidthIncrease.SignWord
+
 public noncomputable section
 namespace WidthIncreaseChallenge
-open WidthIncrease Filter Topology
+open WidthIncrease
 open scoped BigOperators
 
-theorem signed_gain (t : Tree) (ht : 2 ≤ t.size) :
-    (∃ j < t.height, (t.gain : ℤ) = (t.level (j+1) : ℤ) - t.level j) ∧
-    (∀ j < t.height, (t.level (j+1) : ℤ) - t.level j ≤ t.gain) := by
-  apply WidthIncrease.signed_gain <;> assumption
+alias Tree.size_pos := WidthIncrease.Tree.size_pos
+alias Tree.height_pos := WidthIncrease.Tree.height_pos
+alias Tree.level_le_size := WidthIncrease.Tree.level_le_size
+alias Tree.width_le_size := WidthIncrease.Tree.width_le_size
+alias Tree.level_even := WidthIncrease.Tree.level_even
+alias Tree.level_succ_le := WidthIncrease.Tree.level_succ_le
+alias signed_gain := WidthIncrease.signed_gain
+alias support := WidthIncrease.support
+alias width_le_height_gain := WidthIncrease.width_le_height_gain
+alias Tree.signs_length := WidthIncrease.Tree.signs_length
+alias Tree.signs_sum := WidthIncrease.Tree.signs_sum
+alias Tree.signs_is_block := WidthIncrease.Tree.signs_is_block
+alias tree_bounds := WidthIncrease.tree_bounds
+alias size_of_mem_allTrees := WidthIncrease.size_of_mem_allTrees
+alias Tree.mem_allTrees := WidthIncrease.Tree.mem_allTrees
+alias cap_step := WidthIncrease.cap_step
+alias raw_eq_average := WidthIncrease.raw_eq_average
+alias moments := WidthIncrease.moments
+alias total_split := WidthIncrease.total_split
+alias model_counts := WidthIncrease.model_counts
+alias four_leaf_caps := WidthIncrease.four_leaf_caps
+alias four_leaves := WidthIncrease.four_leaves
+alias uniform_transfer_four := WidthIncrease.uniform_transfer_four
+alias frontier_fails_over_cap := WidthIncrease.frontier_fails_over_cap
 
-theorem support (t : Tree) (ht : 2 ≤ t.size) :
-    1 ≤ t.gain ∧ t.gain ≤ t.size/2 ∧ (t.gain = 1 ∨ 2 ∣ t.gain) := by
-  apply WidthIncrease.support <;> assumption
-
-theorem uniform_transfer (n c : ℕ) (hn : 2 ≤ n) :
-    slots c n 1 (n-1) = capCount .uniform n c := by
-  apply WidthIncrease.uniform_transfer <;> assumption
-
-theorem frontier_transfer (M : Model) (n c : ℕ) (hn : 2 ≤ n) :
-    (if c = 0 then 0 else frontier M c (3*n+2) true [n] [] 0) = capCount M n c := by
-  apply WidthIncrease.frontier_transfer <;> assumption
-
-theorem model_counts (n : ℕ) (hn : 2 ≤ n) :
-    total .yule n = (n-1).factorial ∧ total .uniform n * n = (2*n-2).choose (n-1) := by
-  apply WidthIncrease.model_counts <;> assumption
-
-theorem moments (M : Model) (n : ℕ) (hn : 2 ≤ n) :
-    mean M n = raw M n 1 ∧ variance M n = raw M n 2 - (raw M n 1)^2 := by
-  apply WidthIncrease.moments <;> assumption
-
-theorem tree_bounds (t : Tree) (ht : 2 ≤ t.size) :
-    t.width - 1 ≤ t.height * t.gain ∧
-    (t.gain : ℝ) ≤ blockScale (bfsWord t) * Real.sqrt t.width := by
-  apply WidthIncrease.tree_bounds <;> assumption
-
-theorem uniform_growth (p : ℝ) (hp : 0 < p) :
-    ∃ K > (0 : ℝ), ∀ᶠ n : ℕ in atTop, average .uniform n (fun t => (t.gain : ℝ)^p)
-      ≤ K * (n : ℝ)^(p/4) * (Real.log n)^(p/2) := by
-  apply WidthIncrease.uniform_growth <;> assumption
-
-theorem yule_growth :
-    ∃ a > (0 : ℝ), ∃ K > (0 : ℝ), ∀ᶠ n : ℕ in atTop,
-      average .yule n (fun t => if (t.gain : ℝ) < a*n/(Real.log n)^(3/2 : ℝ) then 1 else 0)
-      ≤ K / (Real.log n)^2 := by
-  apply WidthIncrease.yule_growth <;> assumption
-
-theorem separation (b : ℝ) (hb : 0 < b) :
-    ∃ K > (0 : ℝ), ∀ᶠ n : ℕ in atTop,
-      pdaError n ≤ K/(n : ℝ)^b ∧ yuleError n ≤ K/(Real.log n)^2 := by
-  apply WidthIncrease.separation <;> assumption
-
-theorem four_leaves :
-    mean .uniform 4 = 6/5 ∧ variance .uniform 4 = 4/25 ∧
-    mean .yule 4 = 4/3 ∧ variance .yule 4 = 2/9 := by
-  apply WidthIncrease.four_leaves <;> assumption
 end WidthIncreaseChallenge

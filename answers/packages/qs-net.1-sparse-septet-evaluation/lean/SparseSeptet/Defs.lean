@@ -130,9 +130,18 @@ def supportsColumn (p : Fin 7 → Fin 3) (k : CoordKey) : Prop :=
   (∀ A ∈ k, ∀ x ∈ A, ∀ y ∈ A, p x = p y) ∧
   (∀ A ∈ k, ∀ B ∈ k, A ≠ B → ∀ x ∈ A, ∀ y ∈ B, p x ≠ p y)
 
-instance (p : Fin 7 → Fin 3) (k : CoordKey) : Decidable (supportsColumn p k) :=
-  inferInstanceAs (Decidable ((∀ A ∈ k, ∀ x ∈ A, ∀ y ∈ A, p x = p y) ∧
-    (∀ A ∈ k, ∀ B ∈ k, A ≠ B → ∀ x ∈ A, ∀ y ∈ B, p x ≠ p y)))
+instance (p : Fin 7 → Fin 3) (k : CoordKey) : Decidable (supportsColumn p k) := by
+  unfold supportsColumn
+  refine @instDecidableAnd _ _ ?_ ?_
+  · refine @Finset.decidableDforallFinset _ k _ (fun A _ => ?_)
+    refine @Finset.decidableDforallFinset _ A _ (fun x _ => ?_)
+    exact @Finset.decidableDforallFinset _ A _ (fun y _ => inferInstance)
+  · refine @Finset.decidableDforallFinset _ k _ (fun A _ => ?_)
+    refine @Finset.decidableDforallFinset _ k _ (fun B _ => ?_)
+    letI : Decidable (∀ x ∈ A, ∀ y ∈ B, p x ≠ p y) :=
+      @Finset.decidableDforallFinset _ A _ (fun x _ =>
+        @Finset.decidableDforallFinset _ B _ (fun y _ => inferInstance))
+    infer_instance
 
 def dnaWeight (k : CoordKey) : ℚ :=
   if k ∈ allSextets then ∑ j : Fin 3, if supportsColumn (dnaColumn j) k then 1 else 0

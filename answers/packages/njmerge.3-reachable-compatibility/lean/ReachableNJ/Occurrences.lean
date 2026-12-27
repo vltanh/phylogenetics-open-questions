@@ -1,8 +1,12 @@
-import ReachableNJ.Trees
+module
+
+public import ReachableNJ.Trees
+
+@[expose] public section
 
 namespace ReachableNJ
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*}
 
 theorem occurrence_lt {m : ℕ} (i : Fin m) (j : Fin 4) : occurrence i j < 4 * m := by
   dsimp [occurrence]
@@ -46,7 +50,7 @@ theorem initial_injective (taxon : ℕ → α) : Function.Injective (occurrenceL
     · simp [occurrenceLabel, hi, hj] at hs
     · simpa [occurrenceLabel, hi, hj] using hs
 
-theorem disjoint_initial_occurrences {m : ℕ} (taxon : ℕ → α) :
+theorem disjoint_initial_occurrences [DecidableEq α] {m : ℕ} (taxon : ℕ → α) :
     Function.Injective (fun p : Fin m × Fin 4 =>
       occurrenceLabel taxon 0 (occurrence p.1 p.2)) := by
   exact (initial_injective taxon).comp occurrence_injective
@@ -62,22 +66,22 @@ theorem current_good {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i : Fin m)
     (h : Quartet.Good (sourceProfile taxon i)) : Quartet.Good (currentProfile taxon s i) := by
   exact Quartet.good_of_map Prod.fst _ h
 
-theorem current_separated {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
+theorem current_separated [DecidableEq α] {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
     (h : Quartet.SideSeparated (sourceProfile taxon i) (sourceProfile taxon j)) :
     Quartet.SideSeparated (currentProfile taxon s i) (currentProfile taxon s j) := by
   exact Quartet.separated_of_map Prod.fst _ _ h
 
-theorem current_pair_tree {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
+theorem current_pair_tree [DecidableEq α] {m : ℕ} (taxon : ℕ → α) (s : ℕ) (i j : Fin m)
     (hi : Quartet.Good (sourceProfile taxon i)) (hj : Quartet.Good (sourceProfile taxon j))
     (hs : Quartet.SideSeparated (sourceProfile taxon i) (sourceProfile taxon j)) :
-    ∃ t : Tree (α × Option ℕ), t.WellFormed ∧
+    ∃ t : ReachableNJ.Tree (α × Option ℕ), t.WellFormed ∧
       t.leaves = Quartet.taxa (currentProfile taxon s i) ∪
         Quartet.taxa (currentProfile taxon s j) ∧
       t.Displays (currentProfile taxon s i) ∧ t.Displays (currentProfile taxon s j) := by
   exact Tree.pairwise_tree _ _ (current_good taxon s i hi) (current_good taxon s j hj)
     (current_separated taxon s i j hs)
 
-theorem label_transition (taxon : ℕ → α) (p i : ℕ) :
+theorem label_transition [DecidableEq α] (taxon : ℕ → α) (p i : ℕ) :
     occurrenceLabel taxon (p + 1) i = absorb (taxon p) p (occurrenceLabel taxon p i) := by
   classical
   by_cases hip : i = p
@@ -89,7 +93,7 @@ theorem label_transition (taxon : ℕ → α) (p i : ℕ) :
     · simp [occurrenceLabel, absorb, hlt, h]
     · simp [occurrenceLabel, absorb, hlt, h, hip]
 
-theorem first_step_unchanged (taxon : ℕ → α) (p : ℕ) (hp : FirstOccurrence taxon p) :
+theorem first_step_unchanged [DecidableEq α] (taxon : ℕ → α) (p : ℕ) (hp : FirstOccurrence taxon p) :
     occurrenceLabel taxon (p + 1) = occurrenceLabel taxon p := by
   classical
   funext i
@@ -98,17 +102,17 @@ theorem first_step_unchanged (taxon : ℕ → α) (p : ℕ) (hp : FirstOccurrenc
   · have hlt : i < p + 1 ↔ i < p := by omega
     simp [occurrenceLabel, hlt]
 
-theorem nonfirst_step_labels (taxon : ℕ → α) (p : ℕ) (hp : ¬FirstOccurrence taxon p) :
+theorem nonfirst_step_labels [DecidableEq α] (taxon : ℕ → α) (p : ℕ) (hp : ¬FirstOccurrence taxon p) :
     occurrenceLabel taxon p p = (taxon p, some p) ∧
       ∃ j < p, occurrenceLabel taxon p j = (taxon p, none) := by
   classical
   refine ⟨by simp [occurrenceLabel, hp], ?_⟩
   have hnot : ¬∀ j, j < p → taxon j ≠ taxon p := hp
-  push_neg at hnot
+  push Not at hnot
   obtain ⟨j, hj, heq⟩ := hnot
   exact ⟨j, hj, by simp [occurrenceLabel, hj, heq]⟩
 
-theorem no_row_contains_both {m : ℕ} (taxon : ℕ → α) (s p : ℕ) (i : Fin m)
+theorem no_row_contains_both [DecidableEq α] {m : ℕ} (taxon : ℕ → α) (s p : ℕ) (i : Fin m)
     (hi : Quartet.Good (sourceProfile taxon i)) :
     ¬ ((taxon p, none) ∈ Quartet.taxa (currentProfile taxon s i) ∧
       (taxon p, some p) ∈ Quartet.taxa (currentProfile taxon s i)) := by
@@ -130,7 +134,7 @@ theorem terminal_profile {m : ℕ} (taxon : ℕ → α) :
   funext i j
   exact terminal_label taxon (4 * m) (occurrence i j) (occurrence_lt i j)
 
-theorem terminal_compatibility_iff {m : ℕ} (taxon : ℕ → α) :
+theorem terminal_compatibility_iff [DecidableEq α] {m : ℕ} (taxon : ℕ → α) :
     Compatible (currentProfile (m := m) taxon (4 * m)) ↔
       Compatible (sourceProfile (m := m) taxon) := by
   rw [terminal_profile]

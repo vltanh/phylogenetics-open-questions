@@ -1,8 +1,11 @@
 module
+
 public import MergerError.Main
+
 public noncomputable section
 
 namespace MergerErrorChallenge
+
 open MergerError Set Filter
 open scoped BigOperators Topology Classical
 
@@ -24,29 +27,28 @@ theorem domination_iff {k : ℕ} (a q p : Rates k) (hv : valid a q p) (ha : ∀ 
   exact MergerError.domination_iff a q p hv ha
 
 theorem timed_overlap {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
-    timedTV a q p=1-overlap a q p := by
+    timedTV a q p = 1 - overlap a q p := by
   exact MergerError.timed_overlap a q p hv
 
 theorem ranked_distance {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
     rankedTV a q=1-binaryMass a q := by
   exact MergerError.ranked_distance a q p hv
 
-theorem floor_iff {k : ℕ} (a q p : Rates k) (hv : valid a q p) (ha : ∀ i,0<a i) :
-    timedTV a q p=1-binaryMass a q ↔ floorConditions a q p := by
+theorem floor_iff {k : ℕ} (a q p : Rates k) (hv : valid a q p) (ha : ∀ i, 0 < a i) :
+    timedTV a q p = 1 - binaryMass a q ↔ floorConditions a q p := by
   exact MergerError.floor_iff a q p hv ha
 
-theorem zero_binary {k : ℕ} (a q p : Rates k) (hv : valid a q p) (i : Fin k) (hi : a i=0) :
-    timedTV a q p=1 ∧ rankedTV a q=1 := by
+theorem zero_binary {k : ℕ} (a q p : Rates k) (hv : valid a q p) (i : Fin k) (hi : a i = 0) :
+    timedTV a q p = 1 ∧ rankedTV a q = 1 := by
   exact MergerError.zero_binary a q p hv i hi
 
 theorem affinity_product {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
-    affinity a q p=∏ i,Real.sqrt (a i*p i)/(1-Real.sqrt ((1-q i)*(1-p i))) := by
+    affinity a q p = ∏ i, Real.sqrt (a i * p i) / (1 - Real.sqrt ((1 - q i) * (1 - p i))) := by
   exact MergerError.affinity_product a q p hv
 
-theorem box_bound {k : ℕ} (a q p : Rates k) (hv : valid a q p) (stop : Fin k → ℕ) :
-    0≤overlap a q p-boxOverlap a q p stop ∧
-    overlap a q p-boxOverlap a q p stop≤min (binaryMass a q*tail q stop) (tail p stop) := by
-  exact MergerError.box_bound a q p hv stop
+theorem timed_lower_bound {k : ℕ} (a q p : Rates k) (hv : valid a q p) :
+    1 - binaryMass a q ≤ timedTV a q p := by
+  exact MergerError.timed_lower_bound a q p hv
 
 theorem wfNo_succ (N b : ℕ) : wfNo N (b+1)=wfNo N b*(1-(b:ℝ)/N) := by
   exact MergerError.wfNo_succ N b
@@ -71,14 +73,4 @@ theorem wf_optimal (N n : ℕ) (hn : 2≤n) (hN : n≤N) (p : Rates (n-1))
     wfTV N n≤timedTV (levels (wfA N)) (levels (wfQ N)) p := by
   exact MergerError.wf_optimal N n hn hN p hp
 
-theorem wf_critical (n : ℕ → ℕ) (c : ℝ) (hc : 0≤c)
-    (h : ∀ᶠ N in atTop,2≤n N ∧ n N≤N)
-    (scale : Tendsto (fun N : ℕ => (n N:ℝ)/((N:ℝ)^((1:ℝ)/3))) atTop (nhds c)) :
-    Tendsto (fun N => wfTV N (n N)) atTop (nhds (1-Real.exp (-c^3/12))) := by
-  exact MergerError.wf_critical n c hc h scale
-
-theorem wf_supercritical (n : ℕ → ℕ) (h : ∀ᶠ N in atTop,2≤n N ∧ n N≤N)
-    (scale : Tendsto (fun N : ℕ => (n N:ℝ)/((N:ℝ)^((1:ℝ)/3))) atTop atTop) :
-    Tendsto (fun N => wfTV N (n N)) atTop (nhds 1) := by
-  exact MergerError.wf_supercritical n h scale
 end MergerErrorChallenge

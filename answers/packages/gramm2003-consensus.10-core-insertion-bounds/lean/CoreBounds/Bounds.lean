@@ -31,7 +31,7 @@ open scoped BigOperators
     (center : Fin 3 → ℚ) (w : ι → Fin 4 → Fin 3 → ℚ) (p : CoreProfile ι) :
     conditionalBound center w p.central ≤ profileCost center w p := by
   classical
-  apply add_le_add_left
+  refine add_le_add le_rfl ?_
   apply Finset.sum_le_sum
   intro i _
   obtain ⟨e, he⟩ := p.admissible i
@@ -117,7 +117,7 @@ insertion edges. The `Insertion` module proves simultaneous tree realization. -/
   · simpa only [he] using hk
   · intro k' e'
     apply le_trans (minimum_le (fun k => core k + ∑ i, minimum (localCost i k)) k')
-    apply add_le_add_left
+    refine add_le_add le_rfl ?_
     exact Finset.sum_le_sum (fun i _ => minimum_le (localCost i k') (e' i))
 
 end CoreBounds

@@ -7,7 +7,7 @@ open MeasureTheory
 namespace TauCone
 
 theorem uniform_square_mean : (∫ x in (0:ℝ)..1, x^2) = 1/3 := by
-  norm_num [intervalIntegral.integral_pow]
+  norm_num [integral_pow]
 
 theorem uniform_square_variance :
     (∫ x in (0:ℝ)..1, (x^2-1/3)^2) = 4/45 := by
@@ -21,7 +21,7 @@ theorem uniform_square_variance :
       (fun x : ℝ => x^4-(2/3)*x^2+1/9) := by funext x; ring
   rw [heq, intervalIntegral.integral_add (h4.sub h2) h0,
     intervalIntegral.integral_sub h4 h2, intervalIntegral.integral_const_mul]
-  norm_num [intervalIntegral.integral_pow]
+  norm_num [integral_pow]
 
 /-- The finite variance identity used for squared uniform coordinates.
 Centered cross moments vanish under pairwise independence. -/
@@ -150,8 +150,8 @@ theorem expected_cube_failure {Ω α : Type*} [MeasurableSpace Ω] (μ : Measure
   have h := integrate_certificate μ hfi hbi (hi₁.add hi₂)
     (fun ω => cube_failure_domination hk hkn (hA ω) (hB ω)
       (hu ω) (hv ω) (hut ω) (hvt ω) ha)
-  rw [integral_add hi₁ hi₂, integral_div, integral_div, hm₁, hm₂] at h
-  have h' := h.trans (add_le_add_right hb _)
+  rw [integral_add' hi₁ hi₂, integral_div, integral_div, hm₁, hm₂] at h
+  have h' := h.trans (add_le_add hb le_rfl)
   calc
     _ ≤ 2*cherryBound n k + 2*cutBound n k +
       (cubeVariance n/(cubeMean n k)^2 + cubeVariance n/(cubeMean n k)^2) := h'
@@ -214,7 +214,7 @@ theorem cube_bound_linear_rate {n : ℕ} (hn : 6 ≤ n) :
     _ = _ := by field_simp [ne_of_gt hN] <;> ring
 
 theorem cube_probability_linear_rate {μ : ℕ → ℝ}
-    (hfinite : ∀ n k, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
+    (hfinite : ∀ n k : ℕ, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
       1-μ n ≤ cubeBound n k) {n : ℕ} (hn : 6 ≤ n) :
     1-μ n ≤ 272/(5*((n:ℝ)-1)) := by
   have hvalid := cube_choice_valid hn

@@ -1,5 +1,7 @@
-import GuideDegradation.Defs
+module
+public import GuideDegradation.Defs
 
+@[expose] public section
 namespace GuideDegradation
 open Finset
 
@@ -37,6 +39,7 @@ theorem complement_card (hG : GoodEdges U a E) (Q : Finset (Finset α))
   intro c hc d hd h
   exact complement_injective (hG.2 c (hQ hc)).2.1 (hG.2 d (hQ hd)).2.1 h
 
+omit [DecidableEq α] in
 theorem absent_anchor (hG : GoodEdges U a E) (hc : c ∈ E) : a ∉ c :=
   (hG.2 c hc).2.2
 
@@ -137,7 +140,7 @@ theorem rooting_distance (hG : GoodEdges U a E) (he : e ∈ E) (hf : f ∈ E) :
 theorem positive_mem_iff (hc : c ∈ E) : c ∈ positive E e ↔ ¬ e ⊂ c := by
   simp [positive, ancestors, hc]
 
-theorem negative_mem_iff (he : e ∈ E) (hc : c ∈ E) :
+theorem negative_mem_iff (_he : e ∈ E) (hc : c ∈ E) :
     c ∈ negative E e ↔ e ⊆ c := by
   simp only [negative, mem_insert, ancestors, mem_filter, hc, true_and,
     ssubset_iff_subset_ne]
@@ -202,7 +205,7 @@ theorem localTrivial_subset (hH : Hierarchy U a E) (he : e ∈ E) :
       exact mem_erase.mpr ⟨fun h => (hH.1.2 e he).2.2 (h ▸ hy),
         (hH.1.2 e he).2.1 hy⟩
     have hn : U.erase a ∈ negative E e := (negative_mem_iff he htop).mpr hesub
-    have hc : U \ U.erase a = {a} := by ext y; simp [hH.1.1]; aesop
+    have hc : U \ U.erase a = {a} := by ext y; simp; aesop
     exact hc ▸ mem_union.mpr (Or.inr (mem_image.mpr ⟨U.erase a, hn, rfl⟩))
   · have hs := hH.2.2.1 x hx hxa
     apply (canonical_mem_rootSides hH.1 he hs).mpr
@@ -229,11 +232,11 @@ theorem negative_inter_card (he : e ∈ E) (hf : f ∈ E) :
       (ancestors E e ∩ ancestors E f).card + (if e ⊆ f ∨ f ⊆ e then 1 else 0) := by
   by_cases hef : e ⊆ f
   · rw [inter_eq_right.mpr (negative_antitone he hf hef),
-      inter_eq_right.mpr (ancestors_antitone hef), if_pos (Or.inl hef)]
+      inter_eq_right.mpr (ancestors_antitone hef), ite_eq_left (Or.inl hef)]
     simp [negative]
   · by_cases hfe : f ⊆ e
     · rw [inter_eq_left.mpr (negative_antitone hf he hfe),
-        inter_eq_left.mpr (ancestors_antitone hfe), if_pos (Or.inr hfe)]
+        inter_eq_left.mpr (ancestors_antitone hfe), ite_eq_left (Or.inr hfe)]
       simp [negative]
     · have hset : negative E e ∩ negative E f = ancestors E e ∩ ancestors E f := by
         ext c
@@ -251,7 +254,7 @@ theorem negative_inter_card (he : e ∈ E) (hf : f ∈ E) :
         · intro h
           exact mem_inter.mpr ⟨mem_insert_of_mem (mem_inter.mp h).1,
             mem_insert_of_mem (mem_inter.mp h).2⟩
-      rw [hset, if_neg (by aesop), Nat.add_zero]
+      rw [hset, ite_eq_right (by aesop), Nat.add_zero]
 
 /-- A closed ancestor formula for the ordinary edge-path distance. The path
 interpretation uses only the standard laminar-hierarchy representation of a
@@ -267,9 +270,9 @@ theorem edgeLoss_formula (he : e ∈ E) (hf : f ∈ E) :
   have hc : (negative E e).card = (ancestors E e).card + 1 := by simp [negative]
   unfold edgeLoss
   by_cases h : e ⊆ f ∨ f ⊆ e
-  · simp only [if_pos h] at hi ⊢
+  · simp only [ite_eq_left h] at hi ⊢
     omega
-  · simp only [if_neg h] at hi ⊢
+  · simp only [ite_eq_right h] at hi ⊢
     omega
 
 theorem edgeLoss_symmetric (he : e ∈ E) (hf : f ∈ E) :

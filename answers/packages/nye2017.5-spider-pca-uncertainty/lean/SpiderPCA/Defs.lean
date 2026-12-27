@@ -3,7 +3,7 @@ import Mathlib
 noncomputable section
 namespace SpiderPCA
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*} [eqAlpha : DecidableEq α]
 
 /-- Radius-zero representatives denote the same spine point. -/
 structure Point (α : Type*) where
@@ -80,7 +80,7 @@ def witnessRisk (i j : Fin 3) (a b : ℝ) : ℝ :=
 
 /-- Squared projection distance to the image of a parametrized locus.
 The parameter type is nonempty in every theorem using this definition. -/
-def locusLoss {X W : Type*} [PseudoMetricSpace X] (b : W → X) (x : X) : ℝ :=
+def locusLoss {X W : Type*} [instPseudoMetricSpaceX : PseudoMetricSpace X] (b : W → X) (x : X) : ℝ :=
   (Metric.infDist x (Set.range b)) ^ 2
 
 /-- A cell is retained when its empirical lower bound cannot be separated
@@ -94,7 +94,7 @@ def confidenceCells {Θ G : Type*} (near : Θ → G → Prop)
   {θ | ∃ g, near θ g ∧ RetainedCell lo hi t a g}
 
 /-- The centered empirical mean. Samples need not have a common mean. -/
-def centeredAverage {Ω : Type*} [MeasurableSpace Ω]
+def centeredAverage {Ω : Type*} [instMeasurableSpaceΩ : MeasurableSpace Ω]
     (μ : MeasureTheory.Measure Ω) {n : ℕ} (Y : Fin n → Ω → ℝ) (ω : Ω) : ℝ :=
   (∑ i, (Y i ω - ∫ z, Y i z ∂μ)) / n
 

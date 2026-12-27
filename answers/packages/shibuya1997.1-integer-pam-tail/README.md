@@ -53,7 +53,7 @@ The JSON has `model`, `sequences`, and optional `pair_weights` fields. Model fie
 
 The recorded finite checks cover 33 alignment instances, 215 exact time comparisons, 872 matrix-entry comparisons, 468 polynomial checks, and 20 rejected malformed certificates. They compare complete optimizer path sets, including ties, with direct enumeration using matrix powers. These finite checks support the prototype; they do not establish the general theorems by themselves.
 
-## Paper, proof draft and submission package
+## Paper, formalization and submission package
 
 - [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Primary-source and scope audit](docs/LITERATURE.md).
@@ -63,7 +63,7 @@ The recorded finite checks cover 33 alignment instances, 215 exact time comparis
 
 The Lean statements establish spectral and finite-product identities, positive-base dominance, finite-family optimizer tails, local-to-global DAG certificate soundness, and the literal five-path alternating witness. The general alignment-to-product encoding, complete affine DAG construction, exact algebraic-number routines, and backwards certificate-generation implementation are external preparation. The formal Bellman result checks the raw local certificate conditions and derives the all-path conclusion; it does not assume that conclusion.
 
-**Status:** mathematically and statically reviewed Lean proof drafts; **no Lean compilation or kernel checking has been performed**. Comparator/NanoDa verification and external Palomar submission have not been performed. The rational prototype is implemented; a general real-algebraic implementation and a machine refinement proof of the Python code are not supplied. Human line-by-line review remains outstanding.
+**Status:** AI reviewed and Lean verified. All 20 original theorem targets passed the pinned build and Comparator with Lean, NanoDa, and verified con-ron. The enforcing axiom audit checked the proof library and Solution. The prototype implements exact rational instances.
 
 Continuous distance, rounded integer PAM tables, nonreal or nondiagonalizable spectral models, negative pair weights, and practical scalability remain outside this result.
 

@@ -17,6 +17,11 @@ import all FastMulRFS.CounterexampleGap
 import all FastMulRFS.CounterexampleMain
 import all FastMulRFS.CounterexampleThinning
 import all FastMulRFS.CounterexampleTrees
+import all FastMulRFS.CoverageDefs
+import all FastMulRFS.CoverageMain
+import all FastMulRFS.CoverageMarks
+import all FastMulRFS.CoverageRates
+import all FastMulRFS.CoverageSlices
 import all FastMulRFS.Defs
 import all FastMulRFS.Estimator
 import all FastMulRFS.Examples
@@ -120,7 +125,16 @@ meta def paperResults : List (String × Name) :=
    ("thm:nothreshold", ``FastMulRFS.Counterexample.retained_adverse_vanishes),
    ("thm:nothreshold", ``FastMulRFS.Counterexample.conditioned_score_difference),
    ("thm:nothreshold", ``FastMulRFS.Counterexample.retained_seven_taxon_inconsistent),
-   ("thm:nothreshold", ``FastMulRFS.Counterexample.no_absolute_adverse_threshold)]
+   ("thm:nothreshold", ``FastMulRFS.Counterexample.no_absolute_adverse_threshold),
+   ("lem:marks", ``FastMulRFS.Counterexample.marked_clade_margin),
+   ("lem:marks", ``FastMulRFS.Counterexample.coverage_restrictions),
+   ("thm:coverage", ``FastMulRFS.Counterexample.coverage_ideal_margin),
+   ("thm:coverage", ``FastMulRFS.Counterexample.dense_defect_and_absence),
+   ("thm:coverage", ``FastMulRFS.Counterexample.dense_mass_bounds),
+   ("thm:coverage", ``FastMulRFS.Counterexample.dense_visibility_bound),
+   ("thm:coverage", ``FastMulRFS.Counterexample.coverage_acceptance),
+   ("thm:coverage", ``FastMulRFS.Counterexample.coverage_actual_margin),
+   ("thm:coverage", ``FastMulRFS.Counterexample.coverage_filtered_failure)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/FastMulRFS/comparator.json`), as the Solution restates them. -/
@@ -206,15 +220,21 @@ meta def solutionResults : List Name :=
    ``FastMulRFSChallenge.retained_adverse_vanishes,
    ``FastMulRFSChallenge.conditioned_score_difference,
    ``FastMulRFSChallenge.retained_seven_taxon_inconsistent,
-   ``FastMulRFSChallenge.no_absolute_adverse_threshold]
+   ``FastMulRFSChallenge.no_absolute_adverse_threshold,
+   ``FastMulRFSChallenge.marked_clade_margin,
+   ``FastMulRFSChallenge.coverage_restrictions,
+   ``FastMulRFSChallenge.coverage_ideal_margin,
+   ``FastMulRFSChallenge.dense_defect_and_absence,
+   ``FastMulRFSChallenge.dense_mass_bounds,
+   ``FastMulRFSChallenge.dense_visibility_bound,
+   ``FastMulRFSChallenge.coverage_acceptance,
+   ``FastMulRFSChallenge.coverage_actual_margin,
+   ``FastMulRFSChallenge.coverage_filtered_failure]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the root `FastMulRFS` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
+/-- Library and Solution modules participating in the audit. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`FastMulRFS).isPrefixOf m && m != `FastMulRFS.Challenge
 

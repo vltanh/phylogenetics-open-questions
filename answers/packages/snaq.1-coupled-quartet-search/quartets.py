@@ -34,11 +34,14 @@ class QuartetOracle:
         for child, edges in enumerate(parents[1:], start=1):
             if not 1 <= len(edges) <= 2 or sum(e.inheritance for e in edges) != 1:
                 raise ValueError("each child must have one or two weighted parents")
-            if any(not 0 <= e.vertex < child or not 0 <= e.survival <= 1
+            if any(type(e.vertex) is not int or not 0 <= e.vertex < child or not 0 <= e.survival <= 1
                    or not 0 <= e.inheritance <= 1 for e in edges):
                 raise ValueError("invalid arc, vertex order or probability")
-        self.parents = parents
+        self.parents = tuple(tuple(row) for row in parents)
+        if not isinstance(common, bool):
+            raise TypeError("common must be Boolean")
         self.common = common
+        self._merger_edges = self.parents
         self.cache = {(0, 0, 0, 0): UNIFORM}
 
     def _step(self, positions):
@@ -64,7 +67,8 @@ class QuartetOracle:
                 pairs = tuple(combinations(labels, 2))
                 if pairs:
                     keep = edge.survival ** len(pairs)
-                    hit = live * (1 - keep) / len(pairs)
+                    merger = 1 - self._merger_edges[vertex][j].survival ** len(pairs)
+                    hit = live * merger / len(pairs)
                     for a, b in pairs:
                         # Complementary cherries specify the same unrooted split.
                         sister = b if a == 0 else 6 - a - b
@@ -80,7 +84,7 @@ class QuartetOracle:
     def cf(self, positions):
         """Return 12|34, 13|24, 14|23 in this input order."""
         initial = tuple(positions)
-        if len(initial) != 4 or any(not 0 <= v < len(self.parents) for v in initial):
+        if len(initial) != 4 or any(type(v) is not int or not 0 <= v < len(self.parents) for v in initial):
             raise ValueError("provide four valid vertex positions")
         stack = [(initial, None)]
         while stack:
@@ -105,19 +109,56 @@ class QuartetOracle:
                 for q in combinations(range(len(samples)), 4)}
 
 
-def profile_grid(candidates, counts):
-    """Score one shared metric point across every quartet row.
+def validate_counts(counts):
+    """Each row names four sample positions in the order used by the CF table."""
+    for q, c in counts.items():
+        if len(q) != 4 or any(type(i) is not int or i < 0 for i in q):
+            raise ValueError("invalid sample quartet")
+        if len(c) != 3 or any(type(n) is not int or n < 0 for n in c):
+            raise ValueError("use one nonnegative integer count per resolution")
 
-    candidates yields (topology_label, cf_table) for each metric point.
-    Return all maximizing topologies and the exact common maximum.
-    """
-    best = None
-    winners = set()
+
+def likelihood(p, counts):
+    return prod(p[q][i] ** n for q, c in counts.items() for i, n in enumerate(c))
+
+
+@dataclass
+class GridResult:
+    value: Fraction
+    winners: set
+    rows: tuple
+    fitted_signatures: dict
+    image_classes: tuple
+
+
+def grid_search(candidates, counts):
+    """Deduplicate coupled images and report each maximizing table with its labels."""
+    validate_counts(counts)
+    rows = tuple(sorted(counts))
+    images = {}
+    signatures = {}
     for label, table in candidates:
-        score = prod(table[q][i] ** m
-                     for q, row in counts.items() for i, m in enumerate(row))
-        if best is None or score > best:
-            best, winners = score, {label}
-        elif score == best:
-            winners.add(label)
-    return winners, best
+        vector = tuple(tuple(map(Fraction, table[q])) for q in rows)
+        if any(len(p) != 3 or min(p) < 0 or sum(p) != 1 for p in vector):
+            raise ValueError("invalid probability triple")
+        images.setdefault(label, set()).add(vector)
+        signatures.setdefault(vector, set()).add(label)
+    if not signatures:
+        raise ValueError("supply a nonempty panel")
+    classes = {}
+    for label, image in images.items():
+        classes.setdefault(frozenset(image), set()).add(label)
+    best, fits = None, {}
+    for vector, labels in signatures.items():
+        value = likelihood(dict(zip(rows, vector, strict=True)), counts)
+        if best is None or value > best:
+            best, fits = value, {vector: labels}
+        elif value == best:
+            fits[vector] = labels
+    return GridResult(Fraction(best), set.union(*fits.values()), rows, fits, tuple(classes.values()))
+
+
+def profile_grid(candidates, counts):
+    """Return the maximizing topology labels and the exact common maximum."""
+    fit = grid_search(candidates, counts)
+    return fit.winners, fit.value
