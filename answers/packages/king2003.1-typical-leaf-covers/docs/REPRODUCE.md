@@ -1,0 +1,1 @@
+Run `python3 checks/verify.py` (Python standard library). Exact Fraction-based tests cover 5,460 weighted full-cover DP comparisons and 2,240 partial-cover/count comparisons, plus Yule PGFs n=4..30 and PDA moments n=4..20. Run `lake build` from `lean/` to compile the project. All five Solution targets passed the standard axiom audit.

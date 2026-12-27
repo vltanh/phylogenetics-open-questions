@@ -1,0 +1,117 @@
+\section{Exact counting without enumerating start pairs}\label{sec:counting}
+
+The statistic can be computed with established mismatch-profile machinery.
+Kuksa, Huang and Pavlovic developed sufficient-statistics algorithms for inexact
+string kernels \cite{kuksa}; GaKCo explicitly gives the masked-word counts and
+triangular inversion used here \cite{gakco}, equations (8)--(9).
+We credit both the counting strategy and its recurrence to that work.
+Our specialization computes the entire required survival curve on one unchanged
+maximum-window start universe and then applies the calibration above.
+
+Retain the $K$-windows once. At length $k$, shorten those same windows to their
+length-$k$ prefixes; do not introduce additional starts. For a set $E$ of $j$
+positions, erase the symbols at $E$ in every retained prefix. Let $f_E(z)$ and
+$g_E(z)$ be the two resulting frequency tables, and define
+\[
+ A_j(k)=\sum_{|E|=j}\sum_z f_E(z)g_E(z).
+\]
+Only keys that actually occur need be stored. Erasure can retain zero-filled
+positions in a fixed-length integer encoding; for a fixed mask this preserves
+exactly the same equality relation as deleting the positions.
+
+\begin{theorem}[Credited counting algorithm and observable equivalence]
+\label{thm:counting}
+Let $N_d(k)$ count retained start pairs with exactly $d$ mismatches in their
+length-$k$ prefixes. For arbitrary finite words over any finite alphabet,
+\[
+ A_j(k)=\sum_{d=0}^{j}\binom{k-d}{j-d}N_d(k),\qquad
+ N_j(k)=A_j(k)-\sum_{d<j}\binom{k-d}{j-d}N_d(k).
+\]
+Thus the triangular recurrence and
+$\widehat C_r(k)=\sum_{d=0}^r N_d(k)$ return exactly $C_r(k)$, including repeated
+words and arbitrary overlaps. The projected frequency-table dot product equals
+the literal number of matching pairs for every mask.
+
+For a finite probability experiment, replacing the literal survival count by
+these computed counts leaves its expectation and the transformed bins unchanged.
+For the $n$th transformed bin this requires only prefixes through length
+$n+r+2\le K$. Consequently, under the candidate-marginal assumptions of
+Proposition~\ref{prop:prefix} and the finite-mixture assumptions of
+Theorem~\ref{thm:identification}, the computed curve through
+$K\ge r+2s+1$ supplies the same $2s$ identifying population moments.
+This consequence makes no independence assumption between candidate starts.
+\end{theorem}
+
+\begin{proof}
+For a particular pair let $D$ be its mismatch set. Its erased prefixes are equal
+if and only if $D\subseteq E$. If $|D|=d\le j$, precisely
+$\binom{k-d}{j-d}$ masks of size $j$ contain $D$; if $d>j$, none do.
+Sum this identity over the finite candidate set and group equal distances.
+The coefficient of $N_j(k)$ is one, so induction on $j$ proves the recurrence.
+Summing its outputs for $j\le r$ gives the literal mismatch-survival indicator
+sum. Independently, a projected key occurring $f_E(z)$ times on the left and
+$g_E(z)$ times on the right contributes their product; partitioning by keys
+proves the frequency-table identity.
+
+The Lean draft also maps the mismatch set of a finite word, indexed by
+$\operatorname{Fin}(k)$, to the ordinary coordinate mismatch set used by
+\texttt{wordSurvives}. Thus this is a statement about the same observable as the
+raw-sequence results. Finite expectation preserves the pointwise equality.
+The transform uses only the three survival lengths $n+r,n+r+1,n+r+2$;
+substitution proves its equality, and the earlier moment and identification
+theorems apply. The Python representation and sorting routine are independently
+checked implementations; their refinement and runtime are not Lean theorems.
+\end{proof}
+
+\paragraph{Implementation and operation count.}
+The command \texttt{checks/count\_survival.py} supplies a deterministic
+sort-and-merge engine and an optional dictionary engine. Both use exact integer
+encodings, without probabilistic fingerprints. Histograms shorten by right
+shifts after each prefix length, preserving their original multiplicities.
+No candidate pair is enumerated.
+
+Let $L$ be the total number of input symbols plus the number of input records
+(including records shorter than $K$), $M$ the total retained
+windows in both inputs, $\sigma$ the observed alphabet size, and
+\[
+ H_{K,r}=\sum_{k=r+1}^{K}\sum_{j=0}^{r}\binom{k}{j}
+ \quad (r<K).
+\]
+The deterministic implementation uses
+\[
+ O\!\left(L\log(L+1)+L\log(\sigma+1)
+   +H_{K,r}\bigl(M\log(M+1)+r\bigr)+Kr^2\right)
+\]
+comparison, bitwise and integer-arithmetic operations, with $O(L+M)$ stored
+entries. The first term includes the explicit sorting used to construct the
+alphabet. For fixed $K,r,\sigma$, this is near linear in input length, rather
+than quadratic in the number of retained starts. Identical words are aggregated
+first, so practical projection work uses the number of distinct prefixes.
+Dictionary aggregation replaces the projection sorting factor by expected
+constant-time table operations; its bound is expected, not deterministic.
+
+These bounds do not treat arbitrarily large integers as constant-time bit
+operations. Encoded keys have at most
+$K\max(1,\lceil\log_2\sigma\rceil)$ bits; profile counters require
+$O(\log(M+1)+r\log(K+1))$ bits. Comparisons, shifts, hashing and arithmetic
+must be charged at the corresponding width. The mask count is combinatorial
+in the allowed mismatch budget: this implementation is intended for modest
+$K$ and $r$, and provides no uniform near-linear guarantee when they grow.
+
+\paragraph{Exact checks and limited timing illustration.}
+The two engines match an independently enumerating counter in 23,064 exhaustive
+binary comparisons and 324 collection, Unicode and large-integer comparisons.
+On one seeded example with two length-3,000 DNA strings, $K=9$ and $r=2$, the
+roughly 9-million-start-pair reference took about 2.59 seconds; sorting took 0.385
+seconds and dictionaries 0.228 seconds, with identical survival counts.
+These single-machine measurements check a practical bottleneck; they are not
+a phylogenetic benchmark or evidence of improved statistical accuracy.
+
+% Add to the bibliography:
+% \bibitem{kuksa} P.~P. Kuksa, P.-H. Huang and V. Pavlovic.
+% Scalable algorithms for string kernels with inexact matching.
+% \emph{Advances in Neural Information Processing Systems} 21 (NIPS 2008).
+% \url{https://proceedings.neurips.cc/paper/2008/hash/ffd52f3c7e12435a724a8f30fddadd9c-Abstract.html}.
+% \bibitem{gakco} R. Singh, A. Sekhon, J. Lanchantin, K. Kowsari,
+% B. Wang and Y. Qi. GaKCo: a fast gapped k-mer string kernel using counting.
+% \emph{ECML PKDD} (2017). \url{https://arxiv.org/abs/1704.07468}.

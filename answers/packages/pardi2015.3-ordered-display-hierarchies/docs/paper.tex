@@ -1,0 +1,892 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Recovering reticulation order from weighted displays and ordered sites},
+ pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\la}{\lambda}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\Alphabet}{\mathcal A}
+\newcommand{\pr}{\preccurlyeq}
+\newcommand{\wt}{\operatorname{wt}}
+\setlength{\emergencystretch}{1.3em}
+\title{Recovering reticulation order from\\weighted displays and ordered sites}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A collection of weighted displayed trees can lose the order of consecutive
+reticulations even when the tree frequencies are known. Suppose that incoming
+attachments at each vertex of a rooted branching skeleton are selected by a
+binary hierarchy of independent stationary Markov switches. Switch eigenvalues
+may coincide, have either sign and have absolute value strictly between zero
+and one. If distinct weighted routes to the same taxon have distinct lengths,
+the marginal display law and the joint display laws at lags \(3\) and \(6\)
+determine the skeleton, every attachment hierarchy and every switch law.
+The argument conditions on paths below vertices that can disappear from a
+display. For ordered sites we recover the law of the sequence of conditional
+distribution vectors even when several hidden states emit the same vector.
+This gives finite identification under binary symmetric mutation with a
+reference taxon, and separates the weighted example of Pardi and Scornavacca
+without a reference for all positive lengths. Three consecutive site patterns suffice, and the bound is sharp. A pair of triangles with equal
+path lengths has identical ordered display laws at every sequence length.
+\end{abstract}
+
+\section{What information does order supply?}
+
+Pardi and Scornavacca \cite[p.~16]{ps} ask whether the order of sites or
+the relative positions of the regions supporting input trees can reduce
+ambiguity in phylogenetic networks. In their Figure~3 and supplementary
+Figure~S10 \cite[pp.~20--21]{supp}, changing the order of two reticulations
+leaves all displayed trees and their probabilities unchanged. For example,
+the same attachment of taxon \(b\) requires one particular switch state in
+one network and a conjunction of two states in the other. These events
+can have equal frequencies but different probabilities of recurring at
+nearby sites.
+
+We study aligned, equally spaced positions. All switches run at every
+position, including the ones whose choices are invisible there. Under this
+model a finite set of laws identifies the following objects.
+\begin{itemize}
+\item For a single binary hierarchy with distinct terminal labels,
+Theorem~\ref{thm:pair} recovers the hierarchy using two positive lags.
+The required lags do not grow with depth.
+\item For a weighted branching skeleton, Theorems~\ref{thm:skeleton}
+and~\ref{thm:network} identify the incidences, total attachment lengths and
+the decision hierarchy on the incoming alternatives of each vertex.
+\item For site patterns, Theorem~\ref{thm:emissions} separates the problem
+of recovering a sequence of conditional distributions from the problem
+of interpreting each distribution as a tree. Theorem~\ref{thm:marker}
+gives an explicit interpretation using a reference taxon.
+\end{itemize}
+The identification results concern exact probability laws. They give neither a uniform
+sampling bound nor an inference procedure under changes of genomic order
+between taxa. Individual lengths inside a collapsed chain of switches
+are outside the parameterization. The triangle example in
+Proposition~\ref{prop:tie} explains a limitation of any method based on
+ordered displays alone.
+
+\section{A hierarchy of binary switches}
+
+A hierarchy is a finite rooted full binary tree. Its leaves have distinct
+labels, and an internal vertex has parameters \(p,\rho\). Write \(p_0=p\)
+and \(p_1=1-p\), with \(0<p<1\). The switch is a stationary Markov chain
+with lag-\(k\) transition law
+\begin{equation}\label{eq:kernel}
+ P^k_{ij}=p_j+\rho^k(\ind_{i=j}-p_j).
+\end{equation}
+Assume
+\[
+ 0<|\rho|<1,\qquad p+(1-p)\rho\ge0,\qquad (1-p)+p\rho\ge0 .
+\]
+Thus one diagonal entry at lag one is allowed to vanish. All switches are
+independent. Follow the choices from the root to obtain the label \(Y_t\)
+at site \(t\). The equivalence on hierarchies permits a simultaneous exchange
+of children and switch states at any vertex, replacing \(p\) by \(1-p\).
+
+\begin{lemma}[Hidden chain]\label{lem:binary}
+The switches give a stationary finite hidden chain with invertible
+transition. A hierarchy with \(a\) terminals has \(2^{a-1}\) hidden
+configurations.
+\end{lemma}
+\begin{proof}
+Let \(\Pi\) have both rows equal to \((p,1-p)\). Then \(P=\Pi+\rho(I-\Pi)\)
+is row stochastic, preserves this law and has determinant \(\rho\).
+The complementary projections give \eqref{eq:kernel} by multiplication.
+On adjoining a root switch, the hidden space is the product of its state
+space and the two child spaces, with product prior and product transition.
+Row sums and invariance multiply. To see injectivity of the transition on
+functions of a product space, apply each factor in its own coordinate
+and use its injectivity on every fixed slice. The count follows by
+multiplying the two child counts by two, starting at one for a leaf.
+\end{proof}
+
+Write \(\pi_i=\PP(Y_0=i)\) and
+\(J_k(i,j)=\PP(Y_0=i,Y_k=j)\). For distinct labels in the support set put
+\(F_{ij}(k)=J_k(i,j)/(\pi_i\pi_j)\). At the root, independence gives
+\begin{align}
+ F_{ij}(k)&=1-\rho^k
+    &&\text{if the labels are in different children},\label{eq:cross}\\
+ F_{ij}(k)&=\left(1+\frac{1-s}{s}\rho^k\right) F^{\rm child}_{ij}(k)
+    &&\text{if both use a branch of mass }s.\label{eq:within}
+\end{align}
+Indeed, in \eqref{eq:cross} each child contributes just one marginal.
+In \eqref{eq:within} the common switch contributes the return probability
+\(s(s+(1-s)\rho^k)\), divided by \(s^2\). The same return factor applies to
+the normalized diagonal. Marginal support is exactly the leaf set since
+all branch masses are positive.
+
+\begin{lemma}[Cross-return spectrum]\label{lem:spectrum}
+If the lowest common ancestor of \(i,j\) is \(u\), then
+\[
+ F_{ij}(k)=(1-\rho_u^k)\prod_{v\prec u}
+       \left(1+\frac{1-s_v}{s_v}\rho_v^k\right),
+\]
+where \(v\prec u\) ranges over strict ancestors and \(s_v\) is the selected
+branch mass. At depth at most \(d\) this expands as
+\(\sum_{b\in B} c_b b^k\) with at most \(2^d\) distinct nonzero bases and
+nonzero coefficients. The unique base of smallest absolute value is
+\(\rho_u\prod_{v\prec u}\rho_v\).
+\end{lemma}
+\begin{proof}
+Iterate \eqref{eq:cross} and \eqref{eq:within}. Each new common ancestor
+doubles the indexed expansion, multiplying one copy of its bases by
+\(\rho_v\) and its weights by the positive odds. The term choosing every
+switch has strictly smaller absolute base than any term omitting a switch.
+Its coefficient is minus the product of the odds. It survives grouping by
+base and dropping any groups of total coefficient zero.
+\end{proof}
+
+\begin{theorem}[Two positive lags]\label{thm:pair}
+Let \(m\) be odd and positive. The marginals and off-diagonal entries of
+\(J_m,J_{2m}\) determine a hierarchy and all its parameters if \(m>1\).
+For \(m=1\) the same conclusion holds if one of the compared hierarchies
+has positive one-step holding probabilities in both states at every
+switch. In particular, for depth at most \(d\), marginals and joint laws at
+\(0\le k<2\cdot 2^d\) suffice without this extra condition.
+\end{theorem}
+\begin{proof}
+Color each unordered pair by \((F_{ij}(m),F_{ij}(2m))\).
+At a root whose parameter is \(\rho\), all pairs crossing the root split
+have color \(C=(1-x,1-x^2)\), with \(x=\rho^m\).
+This color cannot occur on a pair separated by an immediate child.
+Indeed let \(y=\sigma^m\) for that child, and \(a=(1-s)/s>0\).
+A collision would imply
+\[
+ (1+ax)y=(1+a)x,\qquad (1+ax^2)y^2=(1+a)x^2 .
+\]
+Squaring the first equation and eliminating \(y^2\) gives
+\(a(1+a)x^2(1-x)^2=0\), contrary to \(0<|x|<1\).
+
+Two nontrivial bipartitions of the same set have a pair separated by both.
+If every pair across the first split had its endpoints in the same part
+of the second, comparison with a fixed label on the opposite side would
+put all labels in a single part. Hence competing roots share the color
+\(C\) and, by oddness, the value \(\rho\). Within each nonleaf child, the
+pairs crossing its own split form a complete bipartite graph of colors
+different from \(C\). Its labels must therefore lie in a single part of
+the competing root split. This holds for singleton children too, so the
+root splits agree up to swapping. Equivalently, deleting all pairs of color
+\(C\) leaves the child sets as connected components. Deleting any other
+color retains a connected spanning bipartite graph.
+
+Sum the marginal masses in each component to get its branch mass \(s\).
+Divide by \(s\) inside the component to obtain the child marginals.
+At each observed lag undo \eqref{eq:within}. The factor at \(2m\) is
+positive. At lag \(m>1\), if \(\rho<0\) then \(\rho^m>\rho\), so even
+a zero one-step holding probability has become positive. For \(m=1\)
+positivity follows from the extra condition on the common switch law.
+Recursion ends at the named leaves.
+
+Taking \(m=3\) gives the depth bound for \(d\ge2\). At depth at most one
+every distinct pair crosses the root if present, so
+\(F_{ij}(k)=1-(1-F_{ij}(1))^k\). Lag one alone supplies the required
+colors in that case.
+\end{proof}
+
+\begin{proposition}[One lag can lose the order]\label{prop:one}
+Even with strictly positive transitions, \(\pi\) and \(J_1\) need not
+identify the hierarchy.
+\end{proposition}
+\begin{proof}
+Use the trees \((a,(d,c))\) and \(((a,d),c)\). Take first-child masses
+\(1/3,2/3\) respectively at the roots and \(1/2\) at both inner switches.
+Use root eigenvalue \(1/2\) and inner eigenvalue \(3/5\).
+All marginals are \(1/3\). Direct multiplication gives \(J_1(i,i)=2/9\)
+and \(J_1(i,j)=1/18\) for \(i\ne j\) in both models. Their root singleton
+labels differ.
+\end{proof}
+
+
+At the excluded boundary \(\rho=0\) the chain draws afresh at every
+step. If all switches do this, assign each branch the ratio of its
+descendant mass to the mass of its parent. The ratios telescope to any
+prescribed strictly positive terminal law. Independent draws then give
+the same ordered law on every hierarchy with those terminal masses.
+
+\section{Unknown site distributions}
+
+A hidden state \(h\) emits a letter in a finite alphabet \(\Alphabet\) with
+probability vector \(e_h\). Conditional on the hidden trajectory,
+emissions are independent. Several hidden states may have the same
+vector, for example because an unvisited switch has changed. For a word
+\(w\) let \(P(w)\) be its consecutive-site probability.
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Recovering the emission process]\label{thm:emissions}
+Consider finite hidden Markov models of state sizes \(n_1,n_2>0\) with
+invertible transitions, arbitrary initial laws and possibly different
+unknown emission vectors. The following are equivalent.
+\begin{enumerate}
+\item The models agree on \(P(w)\) whenever \(|w|<n_1+n_2\).
+\item The processes of emission vectors have identical joint laws at all
+finite sets of times. Equivalently, all consecutive product tests
+\(\E\prod_{j=1}^r g_j(e_{H_j})\) agree for arbitrary real functions \(g_j\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Take the disjoint union of the hidden spaces. Let \(P\) be the block
+diagonal transition on column vectors, and \(\eta\) the row formed by
+the first initial law and the negative of the second. For a letter \(a\)
+let \(D_a\) be diagonal with entries \(e_h(a)\). Define
+\(v_\emptyset=\mathbf1\) and \(v_{aw}=D_aP v_w\).
+The difference of word probabilities is \(\eta v_w\).
+Let \(W_j\) be the span of the \(v_w\) with \(|w|\le j\).
+This is the usual finite-dimensional test for equivalence of weighted
+automata \cite{kiefer}. It starts in dimension one, increases by at
+least one until it stabilizes, and is contained in dimension \(n_1+n_2\).
+Thus \(W_j=W_{j+1}=W\) for some \(j<n_1+n_2\). Every \(D_aP\) preserves
+\(W\), and the given equalities imply \(\eta W=0\).
+
+Since \(\sum_a D_a=I\), also \(PW\subseteq W\). Injectivity and finite
+dimension imply \(PW=W\), so each \(D_a\) preserves \(W\) separately.
+Fix a vector \(y\) among the distinct emission values in the union.
+For each other value \(z\) select a coordinate \(a(z)\) where they differ.
+The operator
+\[
+ \prod_{z\ne y}
+ \frac{D_{a(z)}-z(a(z))I}{y(a(z))-z(a(z))}
+\]
+acts by the indicator of \(e_h=y\). Consequently multiplication by
+\(g(e_h)\) preserves \(W\) for any \(g\). Starting from \(\mathbf1\),
+alternate these multiplications with \(P\). The resulting vector
+belongs to \(W\), so its product with \(\eta\) vanishes. This proves
+equality for all tests, including indicators of prescribed emission
+values and constant functions at skipped positions. Conversely, take
+\(g_j(y)\) equal to the coordinate of the \(j\)-th observed letter.
+\end{proof}
+
+\begin{theorem}[Hierarchies with unknown emissions]\label{thm:site}
+Give each terminal a probability vector, distinct within its hierarchy.
+The vectors can be linearly dependent. For competing hierarchies with
+\(a,b\) terminals, consecutive site probabilities for words of length
+less than \(2^{a-1}+2^{b-1}\) identify the vector-labelled hierarchy and
+all its switch laws. If \(a,b\le M\) one may use lengths less than \(2^M\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:binary} supplies the sizes and invertible transitions for
+Theorem~\ref{thm:emissions}. Single indicators recover marginal masses.
+Indicators separated by \(k-1\) constant tests recover \(J_k\) on vector
+labels, including \(k=3,6\). Apply Theorem~\ref{thm:pair}.
+\end{proof}
+
+\section{Recovering the weighted skeleton}\label{sec:skeleton}
+
+The skeleton is a finite rooted directed acyclic graph with leaves named
+by taxa \(X\). Every nonroot internal vertex has at least two distinct
+children. An arc from \(u\) to \(v\) can have a finite nonempty set of
+positive lengths. At \(v\), the incoming alternatives are the pairs
+\((u,\ell)\) recording a parent and a permitted length. A route specifies
+both its arcs and its chosen lengths. We impose the separation condition
+\begin{equation}\label{eq:separation}
+ \text{distinct routes from the root to the same taxon have different lengths.}
+\end{equation}
+This is the route form of the no-equally-long-paths condition of
+\cite[Definition~2]{ps}. A tie between routes with fixed endpoints would
+give a tie after appending a common prefix from the root and a common
+suffix to a leaf. Acyclicity ensures these are paths.
+
+Select one incoming alternative at every nonroot vertex. Retain the paths
+to the taxa. Suppress resulting nonroot unary vertices, adding incident
+lengths. The weighted rooted display is recorded by the root distance to
+each taxon and the common root depth of every pair of taxa. These data
+retain a unary root stem. For example, cutting the tree at depth \(a\)
+groups the taxa at distance at least \(a\) by whether their common depth
+is at least \(a\).
+
+The input to the next theorem is support alone. A \emph{key} \(i=(x,L)\)
+specifies the taxon and the total root distance of a route \(P_i\).
+By \eqref{eq:separation} it identifies that route within each skeleton.
+Write \(P\pr Q\) for an initial segment of \(Q\) starting at the root,
+\(\wt(P)\) for its length, and \(\mu(i,j)\) for the length of the
+longest common prefix of \(P_i,P_j\).
+Routes are \emph{compatible} if they agree on the chosen incoming
+alternative at each vertex they both use. They can then be extended
+to a common display by making arbitrary choices elsewhere.
+For real \(d\), let \(C_d(i,j)\) mean that some display shows both keys
+with common root depth at least \(d\). Include \(i=j\). This is precisely
+compatibility together with \(\mu(i,j)\ge d\).
+
+\begin{theorem}[Skeleton from compatible routes]\label{thm:skeleton}
+Under \eqref{eq:separation}, the relations \(C_d\) determine the rooted
+weighted skeleton up to taxon-preserving isomorphism, including every
+length alternative. Internal vertices may have equal maximum distances
+to their descendant leaves.
+\end{theorem}
+\begin{proof}
+We give the details because the incoming alternatives must remain
+identifiable even when their endpoints do not branch in a particular
+display. The conclusion for the skeleton is related to the canonical
+uniqueness theorem in \cite{ps,supp}.
+
+\paragraph{Extending compatible prefixes.}
+Let \(H(v)\) be the maximum length from \(v\) to a leaf, zero for
+leaves. It strictly decreases along arcs. A level function can be obtained
+by ranking the finitely many heights in increasing order, giving ties the
+same rank. Consider compatible prefixes ending at \(v,w\). Assume that
+every earlier nonroot vertex on either prefix has level at least the
+level of the opposite endpoint. They can be extended compatibly to leaves.
+Indeed advance an internal endpoint of greater or equal level. A leaf
+has level zero, so such a choice is possible until both endpoints are
+leaves. Avoid the opposite endpoint by choosing one of the distinct
+children. The new endpoint has smaller level, so cannot be an earlier
+vertex on the opposite path either. The condition persists, and the sum
+of the endpoint levels decreases. In particular this argument applies to
+equal-height endpoints. It also applies just after a common prefix takes
+arcs to distinct children.
+
+\paragraph{All common-prefix lengths.}
+For \(d>0\), take the transitive closure of \(C_d\). We claim this gives
+exactly \(\mu(i,j)\ge d\). One inclusion follows because prefixes along
+a fixed path are nested. For the converse, fix a nonempty common prefix
+\(P\) of length at least \(d\). All its extensions to leaves belong to a
+single component. Prove this by induction on the level of the endpoint.
+At a leaf there is one key. Otherwise group the extensions by their next
+weighted arc. Each group is connected by induction. Two groups going to
+distinct children have a compatible pair by the extension argument, so
+they are linked by \(C_d\). Groups going to the same child via different
+lengths connect through another child. This proves the claim. A prefix
+of length zero requires no links. Thus \(\mu\) is known even for keys
+that never occur together.
+
+\paragraph{The unfolded tree.}
+On a route \(P_i\), the depths of vertices are exactly zero, its terminal
+depth, and the values \(\mu(i,j)\). In fact any nonroot internal vertex
+along the route has an alternative outgoing child giving an extension
+with just that common prefix. At a given vertex depth, identify occurrences
+on different routes when their common-prefix length reaches that depth.
+This reconstructs the tree of all route prefixes. Positive edge lengths
+make the occurrence on each route unique. A prefix \(P\) ending at \(v\)
+has observable height
+\[
+ H(v)=\max_{i:P\pr P_i}\big(\wt(P_i)-\wt(P)\big).
+\]
+The upper bound follows edge by edge and a maximizing suffix attains it.
+
+\paragraph{Which copies represent the same vertex?}
+Within the unfolded tree, call a pair of prefixes blocked when their
+heights agree and no pair of their terminal extensions is compatible.
+By the extension argument, a pair of equal height is blocked precisely
+when the prefixes themselves are incompatible. In particular, two distinct
+prefixes ending at the same vertex are blocked. Agreement on all common
+incoming choices would force their last arcs and then their whole routes
+to coincide.
+
+Order pairs of prefixes by extension in both coordinates. A minimal
+blocked pair ends at the same vertex. To see this, take a conflicting
+vertex where the incoming choices differ and truncate both prefixes
+there. The truncated pair is distinct and ends at that vertex, hence
+is blocked. Minimality proves the assertion. Conversely, if two distinct
+routes end at the same vertex, take a minimal distinct pair of prefixes
+ending together, one on each route. This pair is minimal blocked,
+since a smaller blocked pair would contain a smaller conflict of the
+same kind.
+
+Identify the endpoint occurrences of each minimal blocked pair. Propagate
+these identifications along equal continuations. More explicitly, if
+prefixes \(A,B\) have a common endpoint, an extension of \(A\) to a taxon
+\(x\) at distance \(L\) has a counterpart extending \(B\) with key
+\[
+             (x,L-\wt(A)+\wt(B)).
+\]
+Existence follows by substituting prefixes, and uniqueness follows from
+\eqref{eq:separation}. Marked vertices on the suffix correspond by their
+offsets from the substituted prefix. The rule only identifies occurrences
+of the same vertex.
+
+For completeness, let \(P,Q\) be distinct prefixes with a common
+endpoint. Use a minimal meeting \(A\pr P,B\pr Q\) as above. Both \(A,B\)
+strictly extend the longest prefix shared by \(P,Q\), since the conflict
+cannot be present on their common part. Replace \(A\) by \(B\) in \(P\).
+The endpoint identification with \(P\) follows from propagation, using
+any extension to a leaf. The resulting path agrees with \(Q\) through
+\(B\). Induct on the number of edges of \(Q\) beyond the common prefix.
+This proves that the identifications recover exactly the original vertices.
+
+One can name an internal vertex by its height and the set of all marked
+occurrences \((i,d)\) of its copies. Different vertices have different
+sets, since each has an occurrence and a given key has only one vertex
+at a given depth. Adjacent marks on each route record one arc, its length
+being the depth difference. No intervening mark can be lost since every
+internal position was recovered. Taking their union gives the same
+named graph in every realization of the relations \(C_d\).
+\end{proof}
+
+\section{Independent choices at many vertices}
+
+At every nonroot vertex \(v\) put a binary decision hierarchy \(\HH_v\)
+with terminals precisely its incoming alternatives. A sole alternative
+means a single leaf and no switch. The hierarchies are independent.
+The resulting selection displays a weighted rooted tree \(D_t\) at site
+\(t\). An incoming decision can be hidden if all descendant taxa have
+chosen paths avoiding \(v\).
+
+This description separates the lengths of the attachments from their
+decision order. For example, trace a chain of stacked reticulations
+backwards through its binary choices until reaching ordinary branching
+parents. Each terminal records the upper parent and the total length
+along the selected attachment. This models stacks whose collapse gives
+the stated branching skeleton and distinct incoming alternatives. It
+does not specify how a total length is divided among successive edges
+of the stack. We make no assertion about histories with additional
+decisions along a unary part of the collapsed skeleton.
+
+\Needspace{7\baselineskip}
+\begin{theorem}[Ordered display identification]\label{thm:network}
+Assume \eqref{eq:separation}. The marginal law of \(D_0\) and the
+joint laws of \((D_0,D_k)\) for \(k=3,6\) determine the named skeleton
+and every incoming hierarchy with its parameters, up to simultaneous
+state and child swaps. The vertex indexing sets of the competing
+models can differ.
+\end{theorem}
+\begin{proof}
+Every combination of choices has positive stationary mass by
+Lemma~\ref{lem:binary} and independence. Thus support gives exactly
+\(C_d\): any compatible pair extends to a combination, and the chosen
+route to a vertex is unique. Apply Theorem~\ref{thm:skeleton}. Use
+the marked occurrences as internal names, henceforth shared between
+the two models. This naming convention requires no observed ancestral
+labels.
+
+Fix \(v\) and any directed weighted segment \(Q\) from \(v\) down to a
+taxon \(x\), allowing an empty segment when \(v=x\). Let \(B_t\) denote
+the event that the selected path to \(x\) ends in \(Q\). This is an
+observable event. Use the key of \(x\) at \(t\) and look up its unique
+route in the skeleton. The event is equivalent to making exactly the
+specified choices at the targets of the arcs of \(Q\), with all other
+choices free. Indeed the selected path above \(v\) always reaches the
+root by finiteness and acyclicity. In particular \(B_t\) imposes no
+condition on the incoming choice at \(v\).
+
+For incoming alternative \(a\), define \(B_t(a)\) by extending the
+segment one arc upwards through \(a\). It is observable in the same
+way. The mark \(v\) cannot recur inside \(Q\). Consequently, writing
+\(\pi^v,J^v\) for the local laws of its hierarchy,
+\begin{align*}
+ \PP(B_0(a))&=\pi^v_a\,\PP(B_0),\\
+ \PP(B_0(a), B_k(b))&=J^v_k(a,b)\,\PP(B_0,B_k).
+\end{align*}
+These equations follow by summing over the product hidden space, where
+each prescribed choice contributes its local probability and an unused
+coordinate contributes one. The second denominator is positive. Each
+branch specified by \(Q\) can be chosen at both times with positive
+probability, by the positive return factors at \(3\) and \(6\). The first
+denominator is positive as well. Divide and apply Theorem~\ref{thm:pair}
+at \(v\). This works independently at every vertex.
+\end{proof}
+
+Let \(R=\sum_v(|\LL_v|-1)\), where \(\LL_v\) is the set of incoming
+alternatives. Thus \(R\) is the total number of switches. For two
+compared models put \(N=2^{R_1}+2^{R_2}\).
+
+\begin{corollary}[A shared display decoder]\label{cor:sites}
+Suppose a single rule maps the conditional site distribution of each
+hidden configuration to its weighted display in both models. The
+conditional distributions themselves may be unknown and different
+across models. Equality of the site laws on consecutive words of
+length less than \(N\) implies the conclusion of
+Theorem~\ref{thm:network}.
+\end{corollary}
+\begin{proof}
+The product hidden chains have sizes \(2^{R_i}\) and invertible
+transitions by Lemma~\ref{lem:binary}. In coordinates one can take
+preimages of point indicators for each factor, then multiply them to
+obtain preimages of every joint indicator. Apply
+Theorem~\ref{thm:emissions}, composing the tests with the decoder.
+This gives the marginal and lagged display laws required by
+Theorem~\ref{thm:network}.
+\end{proof}
+
+\section{A reference taxon under symmetric mutation}
+
+Use binary states represented by signs. Give the root a uniform sign.
+Across an edge of length \(\ell\) multiply by an independent sign of
+mean \(\theta(\ell)=\exp(-2\ell)\), with
+\(\PP(+1)=(1+\theta(\ell))/2\). This is the symmetric model in
+substitution units. A reference taxon \(o\) is attached directly to the
+root with attenuation \(0<\kappa<1\). The data are the signs at the
+ordinary taxa and at \(o\). Draw mutations independently across sites
+conditional on the hidden chain.
+
+\begin{theorem}[Symmetric mutation]\label{thm:marker}
+Under \eqref{eq:separation}, equality of consecutive site laws at
+lengths below \(N\) identifies the weighted skeleton and all incoming
+hierarchies if \(\kappa\) is known. If each root has at least two
+distinct children in the skeleton, \(\kappa\) can be unknown and is
+itself identified.
+\end{theorem}
+\begin{proof}
+For any conditional vector \(e\), let \(c_{xy}(e)\) be the expected
+product of the signs at \(x,y\) under that vector. Let \(L_x\) be the
+selected root distance to \(x\), and \(d_{xy}\) the selected shared
+root depth. Then
+\begin{equation}\label{eq:moments}
+ c_{ox}=\kappa\theta(L_x),\qquad
+ c_{xy}\theta(d_{xy})^2=\theta(L_x)\theta(L_y).
+\end{equation}
+Indeed the product measure on the root sign and edge flips sums to one.
+Each selected path uses any vertex at most once. Two selected paths
+that meet at a vertex have identical routes above it, since all
+selected parents are fixed. Thus their shared flips occur precisely
+on their common prefix and cancel in the sign product. Unused flips
+sum out. Independence on the remaining edges and multiplication
+of attenuations give the identities, including the case \(x=y\).
+
+For known \(\kappa\), strict decrease of \(\theta\) determines the
+root distances. For proposed keys \((x,L),(y,M)\) first check the two
+reference correlations. With these keys present the shared depth is at
+least \(d\) exactly when
+\[
+          \theta(L)\theta(M)\le c_{xy}\theta(d)^2.
+\]
+This decodes every display from its conditional vector, as required by
+Corollary~\ref{cor:sites}.
+
+For unknown \(\kappa\), Lemma~\ref{lem:binary} and
+Theorem~\ref{thm:emissions} identify the support of the conditional
+vectors. Every hidden state has positive initial mass. By
+\eqref{eq:moments}, on this support
+\[
+   \frac{c_{ox}c_{oy}}{c_{xy}}
+       =\kappa^2\theta(d_{xy})^2\le\kappa^2.
+\]
+Start through two different root children and extend compatibly to
+leaves. To do so, repeatedly advance an endpoint of larger or equal
+height through a child other than the opposite endpoint, as in the
+prefix extension argument. The two paths cannot meet again and are
+realizable together. Their shared depth is zero. Hence the maximum
+over all conditional vectors and pairs is exactly \(\kappa^2\).
+Positivity identifies \(\kappa\), reducing to the known case.
+\end{proof}
+
+\section{The weighted example without a reference taxon}
+
+In Figure~S10 of \cite{supp}, the three weighted displays attach \(b\)
+towards \(a,c,d\) respectively. Denote them by \(T_1,T_2,T_3\), in
+that order. Figure~\ref{fig:choices} gives the two decision structures.
+Each hierarchy has a different terminal determined by the first switch
+alone.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=0.94cm,
+  forknode/.style={circle,fill=black,inner sep=1.8pt},
+  l/.style={font=\small,fill=white,inner sep=1.5pt}]
+  \node[forknode,label=above:\(N_1\)] (a) at (0,2.3) {};
+  \node[forknode] (b) at (1.25,1.15) {};
+  \node (i) at (-1.25,0) {\(T_1\)};
+  \node (k) at (0.25,0) {\(T_3\)};
+  \node (j) at (2.25,0) {\(T_2\)};
+  \draw (a) to node[l,pos=.48]{\(p\)} (i);
+  \draw (a) to node[l]{\(1-p\)} (b);
+  \draw (b) to node[l]{\(q\)} (k);
+  \draw (b) to node[l]{\(1-q\)} (j);
+  \begin{scope}[xshift=6cm]
+    \node[forknode,label=above:\(N_2\)] (e) at (0,2.3) {};
+    \node[forknode] (f) at (-1.25,1.15) {};
+    \node (u) at (-2.25,0) {\(T_1\)};
+    \node (v) at (-0.25,0) {\(T_3\)};
+    \node (w) at (1.25,0) {\(T_2\)};
+    \draw (e) to node[l]{\(p'\)} (f);
+    \draw (e) to node[l,pos=.48]{\(1-p'\)} (w);
+    \draw (f) to node[l]{\(q'\)} (u);
+    \draw (f) to node[l]{\(1-q'\)} (v);
+  \end{scope}
+\end{tikzpicture}
+\caption{Choices traced backwards from \(b\). Branch labels give stationary
+masses. In the first hierarchy \(T_1\) is a direct event. In the second
+it requires both switches.}\label{fig:choices}
+\end{figure}
+
+\begin{theorem}[A single display indicator]\label{thm:det}
+With \(p'=1-(1-p)(1-q)\) and \(q'=p/p'\), the display marginals agree.
+For \(I_t=\ind_{\{Y_t=T_1\}}\), set \(c_k=\Cov(I_0,I_k)\). With any
+admissible eigenvalues the lag determinant \(c_0c_2-c_1^2\) is zero
+in \(N_1\) and strictly positive in \(N_2\).
+\end{theorem}
+\begin{proof}
+In the order \(T_1,T_2,T_3\) the marginals are
+\((p,(1-p)(1-q),(1-p)q)\) and
+\((p'q',1-p',p'(1-q'))\), which gives the identity.
+The direct event has \(c_k=p(1-p)\rho^k\).
+For the conjunctive event write \(u=p',v=q'\), and denote its two
+eigenvalues by \(r,s\). Multiplication of the two switch return laws
+and subtraction of \(u^2v^2\) gives
+\[
+ c_k=A r^k+B s^k+C(rs)^k,\quad
+ A=u(1-u)v^2,\quad B=u^2v(1-v),\quad C=u(1-u)v(1-v).
+\]
+Expanding the determinant gives
+\(AB(r-s)^2+AC(r-rs)^2+BC(s-rs)^2\).
+Every weight is positive, and \(r\ne rs\).
+\end{proof}
+
+
+\begin{proposition}[A determinant error bound]\label{prop:error}
+Suppose the estimated covariances at lags zero, one and two differ from
+the true values by at most \(\epsilon\), and all estimates and true
+values belong to \([-1,1]\). Then the estimated determinant differs
+from the true one by at most \(4\epsilon\).
+\end{proposition}
+\begin{proof}
+For any product the change is \((u-x)v+x(v-y)\), where the factors
+change from \(x,y\) to \(u,v\). Its absolute value is at most
+\(2\epsilon\). Apply this to both products, including the square.
+\end{proof}
+
+For a fixed model, estimate \(c_k\) by the average of the indicator
+products minus the square of the sample mean. All estimates lie in
+\([-1,1]\). At separation \(h>2\), the covariance between two bounded
+window statistics of length at most three is \(O(\alpha^{h-2})\),
+where \(\alpha\) is the largest absolute switch eigenvalue.
+Indeed, condition on the hidden state at the end of the first window.
+Equation~\eqref{eq:kernel} shows that the law at the start of the next
+differs from stationary by that order, coordinate by coordinate, and
+there are finitely many coordinates. The conditional expectation of
+the second statistic differs from its mean by the same order.
+Summing covariances gives \(O(1/L)\) variance for the averages in a
+sequence of length \(L\). Chebyshev's inequality and the product bound
+therefore give determinant error \(O_{\mathbb P}(L^{-1/2})\).
+Calling the event conjunctive when the estimate exceeds \(L^{-1/4}\)
+is pointwise consistent for the observed indicator. The positive gap
+can tend to zero near a fresh switch boundary when both rates tend
+to zero.
+
+Consider the same symmetric mutation model on the unrooted quartets.
+The leaves \(a,c,d\) form a tripod, with arms indexed by \(1,2,3\).
+A point on arm \(i\) divides it into an inner part of attenuation
+\(l_i\) and an outer part of attenuation \(t_i\).
+Display \(j\) attaches \(b\) at the point on arm \(j\), through a path
+of attenuation \(u_j\). All attenuations are in \((0,1)\).
+For instance, writing the original lengths of \(N_1\) as
+\(\la_i\) in \cite[Fig.~3]{ps}, the lengths giving the attenuations are
+\[
+\begin{array}{c|ccc}
+ & a & c & d\\ \hline
+ \text{inner}&\la_1+\la_2&\la_{10}&\la_3\\
+ \text{outer}&\la_{12}&\la_{11}&\la_4\\
+ \text{attachment of } b&\la_6+\la_7&\la_9+\la_8+\la_7&\la_5+\la_8+\la_7
+\end{array}
+\]
+The matched assignment to \(N_2\) gives the same totals.
+We also compare models with different tripods. The uniform root
+sign can be placed at the tripod center because multiplying a uniform
+sign by any given choice of edge signs keeps it uniform, conditional
+on those signs.
+
+\begin{lemma}[Distinguishing the arms]\label{lem:tripod}
+An emission vector \(E_j\) of site-pattern probabilities determines the
+attachment index \(j\), even across different tripods.
+\end{lemma}
+\begin{proof}
+Multiply independent signs from the center. The expected products of
+two observed signs are
+\[
+ c_{bi}=t_i u_j
+ \begin{cases}1&i=j,\\ l_i l_j&i\ne j,\end{cases}
+ \qquad c_{ik}=t_i t_k l_i l_k\quad(i\ne k).
+\]
+The inner flip on arm \(j\) cancels when \(i=j\). For distinct indices
+\(j,i,k\), compare \(c_{bj}c_{ik}\) and \(c_{bi}c_{jk}\).
+The second is the first times \(l_j^2<1\), and the first is positive.
+Thus the correct attachment uniquely maximizes the product for a
+partition into pairs.
+\end{proof}
+
+\begin{proposition}[Pair laws with shared emissions]\label{prop:rank}
+For every such tripod the pattern matrix \(E\) with columns \(E_j\)
+has a left inverse. For common emissions and matched marginals in
+Figure~\ref{fig:choices}, the ordered pattern-pair laws differ at lag one
+or two.
+\end{proposition}
+\begin{proof}
+The product-chain experiment in Lemma~\ref{lem:binary} yields, at every
+positive lag, the pattern-pair matrix \(EJ_k E^\top\). Indeed expand
+each conditional probability as a sum against its terminal indicators.
+Conditional independence gives the product, and taking expectation
+replaces each pair of indicators by the appropriate entry of \(J_k\).
+For any left inverse \(L\),
+\(L(EJ_k E^\top)L^\top=J_k\).
+
+For a pattern \(x\) of observed signs define \(f_i(x)=x_b x_i/t_i\),
+\(D_i=1-l_i^2\), and \(B=1+\sum_i l_i^2/D_i>0\).
+The pair formula within each tripod column gives
+\[
+ \E_j f_i=u_j(\ind_{i=j}D_i+l_i l_j),\qquad
+ \E_j\sum_h (l_h/D_h)f_h=u_j l_j B .
+\]
+It follows that
+\[
+ L_{ix}=\frac{f_i(x)-(l_i/B)\sum_h(l_h/D_h) f_h(x)}{D_i u_i}
+\]
+is a left inverse. Equality of both pattern-pair laws would give
+equality of both display-pair laws. With the common marginals this
+contradicts Theorem~\ref{thm:det}, since the lag-zero indicator variance
+is fixed by its marginal.
+\end{proof}
+
+\begin{theorem}[Unknown and unequal lengths]\label{thm:figure}
+For any two positive-length tripods and admissible switches, the two
+decision structures in Figure~\ref{fig:choices} differ on a word of
+at most seven consecutive site patterns. No reference taxon is needed.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:tripod} gives distinct terminals in each hierarchy and
+rules out equality of the direct \(T_1\) column on the left and the direct
+\(T_2\) column on the right. Equality through length seven would identify
+the vector-labelled hierarchies by Theorem~\ref{thm:site}. Their unique
+direct leaves would have to match.
+\end{proof}
+
+
+\begin{theorem}[Sharp site bound]\label{thm:sharp}
+For arbitrary positive lengths in the two tripods, a word of at most
+three consecutive patterns separates the two decision orders.
+There are strictly positive switch transitions for which all words
+of length at most two have the same probabilities.
+\end{theorem}
+\begin{proof}
+The pair correlations \(c_{jk}\) of the original tripod leaves are
+independent of the attachment. Thus they are known from the single-site
+law, even when the tripod parameters are unknown. For a permutation
+\(i,j,k\) of the arms and a pattern \(x\), define
+\[
+ f_i(x)=x_b x_i x_j x_k+
+ c_{jk}x_bx_i-c_{ik}x_bx_j-c_{ij}x_bx_k .
+\]
+On attachment \(i\), the fourth moment is \(c_{bi}c_{jk}\), since
+the edge flips in \(x_bx_i\) and \(x_jx_k\) are disjoint. The two
+other pairing products coincide at \(l_i^2 c_{bi}c_{jk}\).
+Consequently
+\[
+ \mathbb E[f_i(X)\mid Y=h]=a_i\ind_{h=i},\qquad
+ a_i=2(1-l_i^2)t_i u_i c_{jk}>0 .
+\]
+Indeed for either other attachment the positive and negative terms
+cancel in pairs. The unknown scales cancel as well. For \(r=1,2\),
+conditional independence across positions gives
+\[
+ \frac{\mathbb E[f_i(X_0)f_j(X_r)]}
+      {\mathbb E[f_i(X_0)]\,\mathbb E[f_j(X_0)]}
+   =\frac{a_i a_j J_r(i,j)}{a_i\pi_i\,a_j\pi_j}
+   =F_{ij}(r).
+\]
+Here the pair law at lag two is obtained by summing over the middle
+letter in the three-site law.
+
+If the laws agree through length three, the pair \(1,2\) crossing
+both roots gives the same root eigenvalue \(x\) from lag one.
+The pair \(1,3\) crosses the first root but splits one step below
+the second. With child eigenvalue \(y\) and common-branch odds
+\(a>0\) in the second hierarchy, agreement requires
+\[
+ (1+ax)(1-y)=1-x,\qquad (1+ax^2)(1-y^2)=1-x^2 .
+\]
+Elimination gives \(a(1+a)x^2(1-x)^2=0\), an impossibility.
+No division by a one-step holding probability is involved.
+
+For sharpness use Proposition~\ref{prop:one} with a common tripod.
+The two display laws agree for a single position and for adjacent
+positions, so conditional emission gives the same site laws by
+Proposition~\ref{prop:rank}. Both hidden chains are stationary by
+Lemma~\ref{lem:binary}. The shared tripod can be realized in the
+published example with positive matched lengths by taking the two
+offsets in Figure~S10 sufficiently small and positive.
+\end{proof}
+
+\section{What order cannot recover}
+
+\begin{proposition}[A tied triangle]\label{prop:tie}
+Without route separation there are distinct reticulate taxa producing
+the same weighted display at each switch state. Consequently all ordered
+patterns have identical laws under any common display-dependent
+emission rule and common switch law.
+\end{proposition}
+\begin{proof}
+From the root send length-one edges to an outgroup \(o\) and a vertex
+\(U\). Add \(U\to V\) of length one. Of two further taxa \(a,b\), choose
+one \(m\) as reticulate. Give the other an edge of length two from \(V\).
+The incoming choices for \(m\) are a length-three attachment to \(U\)
+or a length-two attachment to \(V\). A binary realization uses a
+reticulation with incoming lengths two from \(U\) and one from \(V\),
+then a length-one edge to \(m\).
+
+Precisely \(m\) changes its attachment parent between choices. Thus
+interchanging \(a,b\) in this construction changes the labelled network.
+Both routes to \(m\) have length four. For either choice of reticulate
+taxon the display has root lengths \(1,4,4\) to \(o,a,b\).
+The common depth of \(a,b\) is one at the upper choice and two at
+the lower choice. The outgroup shares depth zero with each.
+Thus the weighted displays agree state by state. Conditioning on the
+entire switch sequence gives identical pattern laws.
+\end{proof}
+
+\section{Relation to other models}
+
+The canonical skeleton problem of Pardi and Scornavacca \cite{ps,supp}
+uses the set of displayed weighted trees. The additional signal considered
+here is recurrence of choices, including choices at reticulations whose
+children are themselves reticulations. The NET-HMM of Snir and Tuller
+\cite{snir} uses sequence order in network inference. Francis and Moulton
+\cite[Theorem~6.1 and Corollary~6.3]{fm} give identifiability for a
+tree-child class with a fixed reticulation count, excluding certain root
+adjacencies, under their recombination and mutation model. Their argument
+uses suitably chosen lengths of alignment and switching probabilities.
+Here the switch laws may vary by vertex and the comparison is pointwise.
+It requires the specified incoming decision model and, in the general
+network theorem, separation of weighted routes.
+
+Alexandrovich, Holzmann and Leister \cite{ahl} identify hidden Markov
+parameters under full-rank ergodic transitions and distinct emission
+distributions. Our hidden configurations can have repeated emissions.
+The identifiable intermediate process records the distributions seen
+along the trajectory, leaving states with equal emissions grouped.
+The phylogenetic interpretation then uses either a decoder or distinct
+attachment signatures. Zhu and Degnan \cite{zd} use multiple sampled
+lineages and the multispecies network coalescent to study the
+distinguishability of networks sharing displayed trees. The independent
+switch and mutation model here has no within-population coalescent.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{ps} F. Pardi and C. Scornavacca.
+Reconstructible phylogenetic networks: Do not distinguish the
+indistinguishable. \emph{PLoS Comput. Biol.} 11 (2015), e1004135.
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
+\bibitem{supp} F. Pardi and C. Scornavacca.
+S1 Text to \cite{ps}, in particular Figure S10.
+\href{https://doi.org/10.1371/journal.pcbi.1004135.s001}{doi:10.1371/journal.pcbi.1004135.s001}.
+\bibitem{kiefer} S. Kiefer. Notes on equivalence and minimization of
+weighted automata (2020).
+\href{https://arxiv.org/abs/2009.01217}{arXiv:2009.01217}.
+\bibitem{snir} S. Snir and T. Tuller. The NET-HMM approach: Phylogenetic
+network inference by combining maximum likelihood and Hidden Markov Models.
+\emph{J. Bioinform. Comput. Biol.} 7 (2009), 625--644.
+\href{https://doi.org/10.1142/S021972000900428X}{doi:10.1142/S021972000900428X}.
+\bibitem{fm} A. Francis and V. Moulton. Identifiability of tree-child
+phylogenetic networks under a probabilistic recombination-mutation model
+of evolution. \emph{J. Theor. Biol.} 446 (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+\bibitem{ahl} G. Alexandrovich, H. Holzmann and A. Leister.
+Nonparametric identification and maximum likelihood estimation for hidden
+Markov models. \emph{Biometrika} 103 (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+\bibitem{zd} S. Zhu and J. H. Degnan.
+Displayed trees do not determine distinguishability under the network
+multispecies coalescent. \emph{Syst. Biol.} 66 (2017), 283--298.
+\href{https://doi.org/10.1093/sysbio/syw097}{doi:10.1093/sysbio/syw097}.
+\end{thebibliography}
+\end{document}
