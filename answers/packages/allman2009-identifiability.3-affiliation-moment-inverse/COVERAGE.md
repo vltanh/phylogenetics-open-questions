@@ -1,6 +1,6 @@
 # Exact claim-to-source coverage
 
-**Source-reviewed and uncompiled.** The 21 independent Palomar targets restate the complete supplied proof scripts. No kernel, Comparator or NanoDa execution is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Paper statement | Lean target(s) | Mathematical content |
 | --- | --- | --- |
@@ -24,4 +24,4 @@
 
 ## Reproducible source checks
 
-`lean/scripts/sync_targets.py --check` compares generated Challenge/Solution headers with the exact library headers and checks canonical definitions copied into the independent Challenge. The Challenge imports only Mathlib. `lean/scripts/check_sources.py` scans the library and Solution for admissions, custom axioms and unsafe shortcuts. `lean/scripts/Audit.lean` is a future executable axiom audit over all project declarations, including helpers and Solution; it has not been run.
+`lean/scripts/sync_targets.py --check` compares generated Challenge/Solution headers with the exact library headers and checks canonical definitions copied into the independent Challenge. The Challenge imports only Mathlib. `lean/scripts/check_sources.py` scans the library and Solution for admissions, custom axioms and unsafe shortcuts.

@@ -1,0 +1,520 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Adj}{\mathcal A}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\BP}{\operatorname{BP}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\MP}{\operatorname{MP}}
+\title{Hard instances and an exact tractable class for long-distance genome parsimony}
+\author{Formal Phylogenetics contributors}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For signed circular orders of the same markers, exact breakpoint phylogeny
+remains NP-hard when every terminal pair shares at most $M^\epsilon$ of its
+$M$ adjacencies, for any fixed $\epsilon>0$. The reduction adds a
+topology-independent cost and allows arbitrary ancestral orders.
+Breakpoint and inversion phylogeny each remain NP-hard when every
+optimum has distances $\Omega(M^{1-\epsilon})$ on every pendant edge
+and on at least a fixed fraction $\rho<1$ of its internal edges.
+For guarded orientation characters we give an exact algorithm whose
+exponential factor depends on the largest incompatibility component
+of the observed splits. The branch distances affect only the polynomial
+input factor.
+\end{abstract}
+
+\section{Question and conventions}
+Warnow~\cite[\S1.8, p.~1-21]{warnow} isolates two difficulties for GRAPPA.
+Disk covering had been used to increase the number of taxa. High underlying
+edge lengths still prevented efficient direct optimization of the breakpoint
+and inversion phylogeny objectives. We analyze those exact objectives over
+all unrooted binary topologies on at least three labelled leaves. Large lengths can refer to unobserved
+numbers of historical events, optimal reconstructed edge distances, or
+observed distances between taxa. Our breakpoint theorem uses the observable
+pairwise condition. Our inversion theorem uses optimal reconstructed edge
+distances. We do not assume a random generating model.
+
+A genome is one circular signed order of $M$ distinct markers, each used once,
+up to rotation and reversal with every sign flipped. This is a
+unichromosomal, equal-content model. Give each marker two distinct
+extremities. Let $\Adj(G)$ be the unordered pairs of joined extremities in
+$G$. It is a perfect matching on the $2M$ extremities. In particular,
+$d_B(G,H)=M-|\Adj(G)\cap\Adj(H)|=|\Adj(G)\triangle\Adj(H)|/2$
+in the signed circular convention of Bryant~\cite[\S2.1]{bryant}.
+An inversion reverses the order and signs of a consecutive circular segment.
+We let $d_I$ be the minimum number of such moves. An inversion can remove
+at most two adjacencies and add at most two. This statement holds also for
+one-marker inversions and for the full circle. To see this, note that
+all interior joints keep the same unordered extremity pairs and only
+boundary joints can change. Rotations and full signed reversal leave
+the joint set invariant. Any two orders are connected by inversions.
+Working in linear representatives, successively bring the next desired
+marker into position by reversing the interval from that position to the
+marker, and use a singleton inversion if its sign needs correction.
+This leaves the completed prefix fixed. In particular $d_B\le 2d_I$.
+The same prefix argument works for lists of length zero or one.
+
+Let $T$ be an unrooted binary tree on labelled leaves $X$. Write
+$\BP_T(G)$ and $\Inv_T(G)$ for the respective minimum sums of distances
+over edges of $T$, with leaves fixed to the observed orders $G$ and all
+internal orders free. For a binary matrix $D$ with rows indexed by $X$, let
+$P_T(D)$ be the sum of minimum change counts of its columns on $T$. In
+each column the internal vertices can be assigned independently. All trees,
+characters, and genome-state sets used in the proofs are finite.
+
+Bryant~\cite[\S3]{bryant} proves hardness of the signed circular breakpoint
+median with three terminal orders. Caprara~\cite{caprara} studies exact
+median computation for inversion distance. Kov\'a\v{c}
+\cite[Theorem~5 and end of \S5.1]{kovac} proves small and large breakpoint
+phylogeny hard in the general multichromosomal model already on four
+leaves, with the most parsimonious topology fixed by his construction. Those
+results use their respective unrestricted distance regimes. The breakpoint
+reduction here preserves the ranking of all topologies while imposing the
+stated near-maximal distance promise. Gramm and Niedermeier's
+fixed-parameter work~\cite{fptmedian} and pairwise corrected distance
+estimation~\cite{ie} address different parameters or objectives.
+
+\section{Guarded orientations}
+Use the signed circular layout
+\[
+   g_0,x_1,g_1,x_2,g_2,\ldots,x_b,g_b,
+\]
+with every guard $g_i$ positive, and with the sign of $x_j$ encoding the
+$j$th binary character. Denote the resulting leaves by $G(D)$.
+At locus $j$, its two possible orientations give four distinct candidate
+adjacencies to the neighboring guards. These four-element sets are disjoint
+over loci. For each of the four features, its leaf incidence column is the
+original binary column or its complement. Closing the circle adds a
+guard-to-guard joint and preserves all selected features.
+
+\begin{lemma}[Exact transfer on every topology]\label{lem:encoding}
+For any $D$ and any $T$ on its leaves,
+\[
+ \BP_T(G(D))=2P_T(D),\qquad \Inv_T(G(D))=P_T(D).
+\]
+For two rows $x,y$ and any common fixed signed suffix $t$ on
+additional distinct markers, let $G_t$ denote the guarded layout with
+$t$ appended before closing the circle. Writing $H$ for Hamming distance,
+\[
+ d_I(G_t(x),G_t(y))=H(x,y), \qquad d_B(G_t(x),G_t(y))=2H(x,y).
+\]
+At a fixed $T$, in any optimal labeling of the core for either objective,
+each of the four adjacency incidence extensions at a locus attains the
+binary minimum for that column.
+\end{lemma}
+\begin{proof}
+For an arbitrary candidate assignment, count a change in a selected
+feature on each edge on which its incidence differs. In total, the selected
+features change at least $4P_T(D)$ times, by minimizing each incidence
+column separately. Breakpoint distance on each edge is at least half its
+counted changes. Inversion distance is at least a quarter of that count,
+by following a shortest sequence of moves. For attainment, assemble
+guarded genomes from binary optimal extensions. A differing orientation
+costs exactly two breakpoints, by counting its two distinct endpoints'
+guard joints, and can be implemented by one singleton inversion.
+In a pair of words even with a common suffix, precisely the four
+features per differing orientation change their incidence. Neither the
+suffix nor the guard ends at the closure add any other changes.
+The bound $d_B\le2d_I$ and the singleton moves give both distance
+identities. Summing them with an empty suffix attains the lower bounds.
+Any excess in a selected feature's change count would violate equality for either optimum.
+\end{proof}
+
+The inversion construction shares its incidence lower bound with earlier
+fixed-topology work~\cite{guarded}.
+
+\section{Breakpoint hardness near the maximal pair distance}
+\begin{lemma}[An adjacency supported by at most one leaf]\label{lem:cut}
+For a set $U$ of vertices in an unrooted binary tree, let $c(U)$ be the
+number of components of its induced forest and let $L$ be the leaf set.
+The number of boundary edges is
+\[
+  |\delta U|=|U|-2|U\cap L|+2c(U).
+\]
+If $|U\cap L|\le 1$, then $|\delta U|\ge |U|$.
+\end{lemma}
+\begin{proof}
+Subtract twice the number of edges in the induced forest from the sum of
+degrees in $U$. Those two quantities are $2(|U|-c(U))$ and
+$3|U|-2|U\cap L|$. The empty case gives zero and otherwise $c(U)\ge1$.
+\end{proof}
+
+Applying the identity to the whole tree gives $|V(T)|=2n-2$ for
+$n=|X|\ge3$. Fix an odd modulus $q$ with at least $n$ distinct units.
+Insert a segment at the closing guard-to-guard joint of every $G(D)$ genome. It consists of two
+new positive sentinels $s,t$ and $q$ new positive markers between
+them. Name these markers by residues modulo $q$. Assign distinct steps
+$1\le d<q$ coprime to $q$ to the leaves. For example, $q=9$
+permits steps $1,2,4,5,7,8$. At step $d$ the order between the two
+sentinels is
+\[
+    2d, 3d,\ldots,(q+1)d\pmod q .
+\]
+Write $G^+(D,q)$ for this enlarged data set, and $M$ for its marker count.
+The order is a permutation of the residues by invertibility of $d$.
+Equivalently, one may require each padded order to be a valid word.
+With $q$ distinct residue markers, listing them without repetition means
+that multiplication by $d$ permutes the residues. The first marker is
+$2d$ and the last is $d$ modulo $q$. Either identifies the step, since
+$2$ is invertible. In an internal joint the extremity types identify
+the ordered pair of consecutive positive markers. The residue difference
+therefore identifies $d$ even though the pair of extremities is unordered.
+All $q+1$ adjacencies from $s$ to $t$ through the new markers thus occur at
+exactly one leaf each. The two exterior sentinel joints at the core are
+the same for all leaves.
+
+\begin{theorem}[Exact neutral padding]\label{thm:pad}
+On every binary topology $T$,
+\[
+ \BP_T(G^+(D,q))=2P_T(D)+(n-1)(q+1).
+\]
+For any valid padded orders with core rows $x,y$ and steps $d,k<q$,
+\[
+ d_B(G^+_d(x),G^+_k(y))=2H(x,y)+(q+1)\mathbf{1}_{d\ne k}.
+\]
+In particular distinct terminals are at least $q+1$ apart.
+In every optimum on $T$, each selected core feature has its minimum
+binary change count.
+\end{theorem}
+\begin{proof}
+Let $E$ consist of all $2q$ extremities of the residue markers and the
+inward-facing extremity of each sentinel. Every adjacency meeting $E$
+is observed in at most one leaf, including possible adjacencies from
+$E$ to arbitrary markers outside the segment. For any candidate
+ancestral assignment, for every potential adjacency $f$ meeting $E$
+put $U_f=\{v:f\in\Adj(G_v)\}$ and $a_f=|E\cap f|\in\{1,2\}$.
+More generally, the following bound works for any extremity set for
+which each incident adjacency occurs at most once among the leaves.
+A perfect matching uses each selected extremity once at every vertex.
+By Lemma~\ref{lem:cut} and the fact that $T$ has $2n-2$ vertices,
+\[
+ \sum_{f:a_f>0}|\delta U_f|
+ \ \ge\ \tfrac12\sum_{f:a_f>0} a_f |\delta U_f|
+ \ \ge\ \tfrac12\sum_{f:a_f>0} a_f |U_f|
+ \ =\ \tfrac12(2n-2)|E|.
+\]
+For this pad $|E|=2(q+1)$. These features are disjoint from all
+four-feature groups in the core.
+Adding that independent lower bound and dividing by two gives the
+stated bound on breakpoint score. For equality, choose binary optimal
+extensions in the core and put the pad order of any one leaf at every
+internal vertex. The two exterior joints are constant, and exactly
+$n-1$ pendant edges differ in their pad order. Each such edge pays
+$q+1$ pad breakpoints. This assignment attains the bound. For the pairwise formula, distinct
+steps give disjoint sets of $q+1$ inner pad joints and equal steps give
+identical ones. The exterior joints are fixed and the guarded core
+contributes $2H(x,y)$. Any excess change in one of the selected core
+features would exceed the optimum, since the lower bound for the pad
+holds independently.
+\end{proof}
+
+\begin{corollary}[A promise hardness result]\label{cor:breakpoint}
+For every fixed $\epsilon>0$, exact breakpoint phylogeny remains NP-hard
+on these circular orders even with the promise
+$d_B(G_i,G_j)\ge M-M^\epsilon$ for all $i\ne j$.
+The original binary maximum-parsimony topologies are exactly the
+optimal breakpoint topologies of the reduced instance.
+\end{corollary}
+\begin{proof}
+Use NP-completeness of Steiner tree on the binary hypercube
+\cite[Theorem~4.5]{graham}. The graph problem is equivalent to the
+minimum sum of binary parsimony over binary leaf-labelled trees.
+A labelled tree embeds as paths of the same total Hamming length in
+the cube, whose union connects all observed rows. Conversely, attach
+a separate zero-cost labelled tip for each observed row to a cube
+Steiner tree, remove unlabelled leaves, suppress degree two, and resolve
+higher degrees with zero-cost copies of vertex labels. The triangle
+inequality ensures the resulting score is no larger.
+
+Take the encoding on $2b+1$ markers and pad with $q+2$ markers, so
+$M-(q+1)=2b+2$. Choose a fixed integer $h\ge 1/\epsilon$ and use a
+prime $q$ greater than $\max(n,(2b+2)^h)$ and at most twice that
+maximum. Bertrand's postulate supplies one. Use steps $1,\ldots,n$.
+Then $2b+2<q^{1/h}\le M^\epsilon$. Trial division and writing
+the pad take polynomial time for fixed $\epsilon$. Theorem~\ref{thm:pad}
+then gives the promise and the exact additive score transformation,
+which also preserves the entire set of minimizing topologies.
+\end{proof}
+
+\section{Long reconstructed edges}
+\begin{theorem}[Every pendant edge and most internal edges]\label{thm:inv}
+Fix $0<\epsilon<1$ and $0<\rho<1$. Exact inversion phylogeny and exact
+breakpoint phylogeny are each NP-hard on signed circular orders for which every globally optimal binary tree
+with any optimal ancestral labeling has distance $\Omega(M^{1-\epsilon})$
+on every pendant edge and on at least a $\rho$ fraction of its internal
+edges. The reduction specifies the splits of these internal edges.
+All terminal-pair distances in the respective metric also have this
+lower bound.
+\end{theorem}
+\begin{proof}
+Start from a binary maximum-parsimony instance $D$ with $n\ge4$ leaves
+and $b$ columns. The restriction to $n\ge4$ retains hardness by
+Corollary~\ref{cor:breakpoint}'s cube equivalence, since instances
+with fewer leaves have an immediate exact solution. Choose an original leaf $x$ and add $r\ge2$ new leaves
+with the same original columns as $x$. Choose a rooted binary tree on
+the new leaves. Its $r-1$ non-leaf vertices specify distinct clades,
+including its entire leaf set at its root. For each such clade take the
+nontrivial split that separates its leaves from all other leaves in the
+enlarged data set. Call these the graft splits. Append $L$ copies of the
+singleton column for each of the $n+r$ taxa and $L$ copies of each graft
+split column to the binary data, then apply the guarded encoding.
+
+On any candidate tree on the enlarged set, the old-column score is at
+least the score of its restriction to the original leaves, since pruning
+and suppressing vertices cannot increase changes. A singleton column
+costs one on any tree. A nonconstant binary column costs one exactly when
+its split is displayed by an edge. A single change separates the two
+constant regions, and assigning the sides of a displaying edge attains
+one. Each copy of a missing graft split costs at least two.
+
+Extend an optimum original tree by grafting the rooted tree of new
+leaves on the edge to $x$. Assign all newly inserted internal vertices
+the old data at $x$. This retains its old score and displays every graft
+split. Lemma~\ref{lem:encoding} gives inversion optimum
+$\min_T P_T(D)+(n+2r-1)L$, and breakpoint optimum twice that quantity. Every
+optimum for either metric displays every graft split and restricts to an
+optimum for $D$. For any optimal ancestral orders,
+all four incidence features of each added singleton or graft split have
+exactly one change. In fact, if two binary extensions agree on the
+leaves and have at most one change each, their disagreement set $U$
+contains no leaf, and $|\delta U|\le2$ because any boundary edge
+changes one of the extensions. A nonempty $U$ would give
+$|\delta U|=|U|+2c(U)\ge3$ by Lemma~\ref{lem:cut}. Thus the extensions
+are equal. Complementing incidence columns as needed, every one of
+the four changes must lie on the displaying edge. Its inversion distance is at least $4L/4=L$,
+and its breakpoint distance is at least $4L/2=2L$. Distinct terminal
+pairs differ in at least $2L$ encoded orientations, giving distances at
+least $2L$ for inversion and $4L$ for breakpoint.
+
+There are $n+r-3$ internal edges in the enlarged tree, of which $r-1$
+are the forced graft splits. Choose $r=cn$ for a fixed integer
+$c\ge(\rho+1)/(1-\rho)$. Then $(r-1)/(n+r-3)\ge\rho$. Let $u=b+n+r$ and
+choose an integer $k\ge1$ with $k\epsilon\ge1-\epsilon$. Put $L=u^k$.
+The marker count is $M=2[b+(n+2r-1)L]+1=O(u^{k+1})$. Hence
+$L=\Omega(M^{1-\epsilon})$ and the construction is polynomial for fixed
+$\epsilon,\rho$.
+\end{proof}
+
+The two breakpoint restrictions can be imposed together. For fixed integer
+$a\ge1$, apply the neutral padding with $q$ of order $M_0^a$, where $M_0$
+is the marker count after the graft construction. Then $M=\Theta(M_0^a)$
+and, by choosing $q>(M_0+1)^a$, every observed pair has distance at least
+$M-M^{1/a}$. The optimizing topologies and the minimum core feature
+counts are preserved. The same edges still have breakpoint distance
+$\Omega(M^{(1-\epsilon)/a})$ in every optimum. More generally, if
+$J$ is any set of columns displayed by a common edge $e$, and all
+core features attain their binary minima, then $d_B(e)\ge 2|J|$
+and $d_I(e)\ge |J|$ in that labeling. The argument only uses the
+guarded prefix at the leaves. The suffixes may vary.
+
+\section{An exact algorithm for bounded split components}
+For the guarded orientation family take the layout as given. Constant
+columns may be removed, and identical binary splits, including columns
+that are complements, can be merged with weight equal to their number of
+copies. Two distinct splits are incompatible if all four intersections of
+their sides are nonempty. Let $\kappa$ be the largest number of distinct
+splits in a connected component of the incompatibility graph.
+
+\begin{theorem}[An exact tractable class]\label{thm:fpt}
+For both distances there is an exact all-topology algorithm, with ancestral
+reconstruction, on guarded orientation inputs in
+$2^{2^\kappa}\operatorname{poly}(n,M)$ time. The same bound holds for
+breakpoint inputs of the form in Theorem~\ref{thm:pad} with the segment and
+core layout given.
+\end{theorem}
+\begin{proof}
+For a set $K$ of distinct nonconstant split coordinates, let $B(K)$
+be the induced subgraph of the $K$-cube whose vertices are
+\emph{eligible}. In an eligible vector the selected side of any
+coordinate intersects the selected side of any other coordinate.
+A terminal row selects the sides containing its leaf. Give every edge
+the weight of the coordinate it changes. Let $S(K)$ be the minimum
+cost of a subgraph connecting all projected terminal rows in $B(K)$.
+With no coordinates, the unique empty vector suffices and $S(\varnothing)=0$.
+
+\paragraph{Weighted pruning.}
+The binary pruning principle is related to the general weighted
+result of Misra et al.~\cite{pruning}. We give the cut argument on
+a fixed topology. Fix a root leaf $r$. For every coordinate choose a
+minimum-change extension minimizing, among ties, the size of the set
+$U$ assigned the value opposite that at $r$. If the leaves of this
+side are contained in the leaves of some side of another coordinate,
+then $U$ is contained in that side's extension $W$, even if $W$
+comes from a different optimum for its column. Indeed,
+\[
+ |\delta(U\cap W)|+|\delta(U\cup W)|
+      \le |\delta U|+|\delta W|
+\]
+by counting each edge separately. Intersection and union respect the
+two respective leaf assignments. Since each term on the right is
+minimal, so too is the corresponding term on the left. The tie
+condition gives $U=U\cap W$. For a forbidden pair of values at least
+one is opposite to the root value. Its leaf side lies in the complement
+of the other side. The containment result applied to that complement
+forbids the pair at every vertex. The simultaneous extensions thus
+give eligible vectors while minimizing every column separately.
+
+For any eligible vectors $x,y$, a path from $x$ to $y$ can change
+each differing coordinate just once. Change them in increasing order
+of the size of the currently selected side, breaking ties arbitrarily.
+The new side meets every side already changed because $y$ is eligible.
+If an unchanged side were disjoint from it, that unchanged side would
+be contained in the side being left. Containment would be strict by
+distinctness of the splits, and the unchanged coordinate would itself
+have to change by eligibility of $y$. This contradicts the choice of
+the next coordinate. The path has weighted Hamming length, and in
+particular the minimum $S(K)$ exists.
+
+Replacing each tree edge by such a path and taking their union gives
+a connected witness of cost at most the weighted parsimony score.
+Conversely, an optimal connected witness gives a binary tree of no
+greater score by taking a spanning tree of the terminal component
+and applying the tip attachment and resolution in
+Corollary~\ref{cor:breakpoint}. Thus $S(I)$ for the full coordinate
+set $I$ equals the all-topology optimum. This includes the case where
+complementary or repeated columns have been merged. They have equal
+minima on each topology, and an extension of a representative can be
+copied or complemented without changing the individual costs.
+
+\paragraph{Component sum.}
+Let $\mathcal C$ consist of exactly the connected components of the
+incompatibility graph on $I$, including every isolated vertex as a
+singleton component. The formula is
+\[
+                   S(I)=\sum_{C\in\mathcal C} S(C).
+\]
+In the block description of Dress et al.~\cite[Theorem~5.1]{blocks},
+a block is the lift of $B(C)$ obtained by fixing all outside
+coordinates. The gate of a terminal in the block is its lifted
+restriction to $C$. Every connected witness joins these gates within
+each block, since an excursion from a block must return at the same
+cut vertex. Conversely one may join the gates in each block and follow
+the block-cut tree between terminals. This gives the sum because
+blocks are edge-disjoint.
+
+For a direct decomposition, orient the splits away from a fixed
+terminal. Write $A_i$ for the side missing that
+terminal. Peel off a component $C$ minimizing $\max_{i\in C}|A_i|$.
+For $i\in C$ and a remaining coordinate $j$, the sides are disjoint
+or one contains the other, since the two splits are compatible.
+The inclusion $A_j\subseteq A_i$ is impossible. Equality is excluded
+by distinctness. Strict inclusion would propagate along every
+incompatibility path from $j$, since a side incompatible with a
+proper subset of $A_i$ cannot contain or be disjoint from $A_i$.
+The component of $j$ would then have smaller maximum.
+
+Consequently each outside side contains either every $A_i$ in
+$C$ or none of them. Indeed containment propagates across
+intersecting sides of $C$. The coordinates outside $C$ therefore
+have a common value vector $g$ on $\bigcup_{i\in C} A_i$.
+On every other terminal the $C$ coordinates equal the root
+terminal's vector $r$. A local eligible vertex on $C$ lifts by
+filling the remaining coordinates with $g$. A local eligible
+vertex on the remainder lifts by filling $C$ with $r$.
+For cross pairs of coordinates, both values of $i\in C$ occur
+with $g_j$, and both values of $j$ occur with $r_i$. This follows
+from disjointness or strict containment, using the root and the
+nonempty sides. Thus both lifts preserve eligibility and cost.
+They meet at $(r,g)$, which projects to a terminal on each side.
+Their union connects all terminals. Conversely projection of any
+global witness yields local witnesses after deleting collapsed
+edges, and each edge contributes to at most one projected cost.
+Iterating proves the sum formula.
+
+\paragraph{Algorithm.}
+For each $C$, enumerate its at most $2^{|C|}$ side selections, test
+pairwise eligibility, and connect eligible vectors differing in one
+coordinate. Enumerate subsets containing the projected terminals and
+compute a minimum spanning tree for each connected induced subgraph.
+This finds $S(C)$, since any witness contains a tree on a candidate
+vertex set and every such tree is a witness. With $t_C$ distinct
+terminal projections and $v_C$ eligible vertices, there are precisely
+$2^{v_C-t_C}$ candidate sets. Thus the total search takes
+$2^{2^\kappa}\operatorname{poly}(n,M)$ time, including construction
+of the incompatibility graph. When $I=\varnothing$, take $\kappa=0$
+and assign all constant values. Otherwise lift the selected trees
+using the peeling steps in reverse order. Attach and resolve labelled
+tips as above, restore the original columns, and obtain the signed
+orders from Lemma~\ref{lem:encoding}. For the padded breakpoint
+case use a common leaf pad at all internal vertices as in
+Theorem~\ref{thm:pad}.
+\end{proof}
+
+The theorem controls the width of conflicts among the input split
+characters. Many copies of a character can increase branch distances
+without increasing $\kappa$. Near-maximal pairwise breakpoint distance and
+long reconstructed inversion edges therefore coexist with both hardness
+and an exact search in a structured class. An efficient exact algorithm
+on unrestricted long-edge instances is outside the positive result.
+Theorem~\ref{thm:inv} leaves the other internal edge lengths unrestricted.
+
+\paragraph{Scope of verification.}
+The Lean proofs cover signed circular matching and inversion bounds,
+the fixed-topology identities, the endpoint bound, neutral padding,
+and the forced lengths on displayed edges under core saturation.
+They give eligible minimum extensions, weighted paths, the resulting
+Steiner upper bound on each topology, and the component sum. The
+complexity reductions, construction and counting of graft splits,
+conversion from a Steiner witness to a binary topology, and running
+time are manuscript arguments.
+
+\begin{thebibliography}{99}
+\bibitem{warnow} T. Warnow.
+\emph{Large-scale Phylogenetic Analysis}, 2005.
+\href{https://doi.org/10.1201/9781420036275.ch21}{Handbook chapter}.
+The author's draft, \emph{Disk Covering Methods}, uses section
+numbering beginning with 1.
+\href{https://www.cs.utexas.edu/~tandy/dcm-chapter.pdf\#page=21}{Author's copy}.
+
+\bibitem{bryant} D. Bryant.
+The complexity of the breakpoint median problem.
+Technical report CRM-2579, 1998.
+\href{https://gi.cebitec.uni-bielefeld.de/_media/teaching/2020winter/cg/b1998.pdf}{Author's manuscript}.
+
+\bibitem{caprara} A. Caprara.
+The reversal median problem.
+INFORMS Journal on Computing 15, 93--113, 2003.
+\href{https://doi.org/10.1287/ijoc.15.1.93.15155}{DOI}.
+
+\bibitem{kovac} J. Kov\'a\v{c}.
+On the complexity of rearrangement problems under the breakpoint distance.
+Journal of Computational Biology 21, 1--15, 2014.
+\href{https://arxiv.org/abs/1112.2172}{Preprint}.
+
+\bibitem{fptmedian} J. Gramm and R. Niedermeier.
+Breakpoint medians and breakpoint phylogenies: A fixed-parameter approach.
+Bioinformatics 18 (suppl. 2), S128--S139, 2002.
+\href{https://doi.org/10.1093/bioinformatics/18.suppl_2.S128}{DOI}.
+
+\bibitem{ie} L.-S. Wang and T. Warnow.
+Reconstructing chromosomal evolution.
+SIAM Journal on Computing 36, 99--131, 2006.
+\href{https://doi.org/10.1137/S0097539701397229}{DOI}.
+
+\bibitem{guarded} Formal Phylogenetics contributors.
+Exact fixed-tree rearrangement parsimony for guarded orientation characters.
+Draft, question \texttt{moret2005-content.5}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1683}{Pull request}.
+
+\bibitem{graham} R. L. Graham and L. R. Foulds.
+Unlikelihood that minimal phylogenies for a realistic biological study can be constructed in reasonable computational time.
+Mathematical Biosciences 60, 133--142, 1982.
+\href{https://doi.org/10.1016/0025-5564(82)90125-0}{DOI}.
+
+\bibitem{pruning} N. Misra, G. Blelloch, R. Ravi, and R. Schwartz.
+Generalized Buneman pruning for inferring the most parsimonious multi-state phylogeny.
+RECOMB, LNBI 6044, 369--383, 2010.
+\href{https://www.cs.cmu.edu/~blelloch/papers/MBRS10.pdf}{Author's copy}.
+
+\bibitem{blocks} A. W. M. Dress, K. T. Huber, J. Koolen, and V. Moulton.
+Blocks and cut vertices of the Buneman graph.
+SIAM Journal on Discrete Mathematics 25, 1902--1919, 2011.
+\href{https://doi.org/10.1137/090764360}{DOI}.
+\end{thebibliography}
+\end{document}

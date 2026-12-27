@@ -29,6 +29,7 @@ theorem equal_weight_minimizers {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
       (subset_univ _) (convex_Ici 0)
   have hglobal : IsMinOn (signedMass δ 0) univ d := by
     intro x hx
+    change signedMass δ 0 d ≤ signedMass δ 0 x
     rw [signed_mass_equal_abs, signed_mass_equal_abs, abs_of_pos hd]
     exact hmin (abs_nonneg x)
   refine ⟨d, hd, ?_⟩
@@ -37,7 +38,10 @@ theorem equal_weight_minimizers {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1) :
   · intro hx
     have hx' : IsMinOn (branchMass δ 0) (Ici 0) |x| := by
       intro y hy
+      change 0 ≤ y at hy
       have h := hx (mem_univ y)
+      change signedMass δ 0 x ≤ signedMass δ 0 y at h
+      change branchMass δ 0 |x| ≤ branchMass δ 0 y
       rwa [signed_mass_equal_abs, signed_mass_equal_abs, abs_of_nonneg hy] at h
     have habs : |x| = d := hstrict.eq_of_isMinOn hx' hmin (abs_nonneg x) hd.le
     by_cases hxn : 0 ≤ x
@@ -65,6 +69,7 @@ theorem heavier_endpoint_unique {δ q : ℝ} (hδ : 0 ≤ δ) (hδ' : δ < 1)
     simpa only [signedMass, if_neg (not_le.mpr hx)] using h
   have hglobal : IsMinOn (signedMass δ q) univ d := by
     intro x hx
+    change signedMass δ q d ≤ signedMass δ q x
     simp only [signedMass, if_pos hd.le]
     split_ifs with hxn
     · exact hmin hxn
@@ -78,11 +83,15 @@ theorem heavier_endpoint_unique {δ q : ℝ} (hδ : 0 ≤ δ) (hδ' : δ < 1)
       by_contra h
       have hbad := hx (mem_univ d)
       have hstrict' := hnegative x (lt_of_not_ge h)
-      simp only [signedMass, if_pos hd.le] at hbad
-      linarith
+      change signedMass δ q x ≤ signedMass δ q d at hbad
+      rw [show signedMass δ q d = branchMass δ q d from if_pos hd.le] at hbad
+      exact hstrict'.not_ge hbad
     have hx' : IsMinOn (branchMass δ q) (Ici 0) x := by
       intro y hy
+      change 0 ≤ y at hy
       have h := hx (mem_univ y)
+      change signedMass δ q x ≤ signedMass δ q y at h
+      change branchMass δ q x ≤ branchMass δ q y
       simpa only [signedMass, if_pos hxn, if_pos hy] using h
     exact hstrict.eq_of_isMinOn hx' hmin hxn hd.le
   · rintro rfl
@@ -100,12 +109,17 @@ theorem ordinary_equal_weights_unique :
   · intro hx
     have hx' : IsMinOn (branchMass 0 0) (Ici 0) |x| := by
       intro y hy
+      change 0 ≤ y at hy
       have h := hx (mem_univ y)
+      change signedMass 0 0 x ≤ signedMass 0 0 y at h
+      change branchMass 0 0 |x| ≤ branchMass 0 0 y
       simpa only [signed_mass_equal_abs, abs_of_nonneg hy] using h
     have h := hstrict.eq_of_isMinOn hx' hmin (abs_nonneg x) (by simp)
     exact abs_eq_zero.mp h
   · rintro rfl y hy
-    simpa only [signed_mass_equal_abs, abs_zero] using hmin (abs_nonneg y)
+    change signedMass 0 0 0 ≤ signedMass 0 0 y
+    rw [signed_mass_equal_abs, signed_mass_equal_abs, abs_zero]
+    exact hmin (abs_nonneg y)
 
 theorem equal_weight_complete {κ δ : ℝ} (hκ : 1 ≤ κ)
     (hrel : (κ + 1) * δ = κ - 1) (hδ : 0 < δ) (hδ' : δ < 1) :

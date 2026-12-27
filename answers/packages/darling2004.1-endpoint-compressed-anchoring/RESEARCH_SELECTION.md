@@ -80,11 +80,6 @@ found the original paper and later algorithmic work, but no complexity
 classification. The search was not exhaustive. Relevant later source:
 [Progressive Cactus (2020)](https://doi.org/10.1038/s41586-020-2871-y).
 
-## Verification policy for this batch
+## Verification
 
-The mathematical arguments, model assumptions, and Lean statement correspondence
-were reviewed at source level. Lean compilation, kernel checking, executed
-axiom audits, Comparator, and NanoDa were deliberately not run. Executable
-checks supplement the proofs and do not establish the unrestricted theorems.
-Each completed question has its own directory and PR; no catalogue row is
-silently marked solved.
+See [verification](VERIFICATION.md) for the proof scope.

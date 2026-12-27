@@ -50,12 +50,18 @@ def anchored_network(parents, leaf_rows):
     Each entry of leaf_rows is the full upward-closed set of prescribed
     rows containing that data leaf. Private anchor leaves are added here.
     """
+    if any(not isinstance(i, str) for i in parents):
+        raise ValueError("each row must have a string identifier")
+    if any(not isinstance(x, str) for x in leaf_rows):
+        raise ValueError("each leaf must have a string identifier")
     ancestors = row_ancestors(parents)
     root = ("root",)
     rows = {i: ("row", i) for i in parents}
     anchors = {i: (("anchor", i, "a"), ("anchor", i, "b")) for i in parents}
     memberships = {}
     for leaf, entries in leaf_rows.items():
+        if isinstance(entries, str):
+            raise ValueError("give memberships as a collection of row identifiers")
         members = frozenset(entries)
         if not members <= parents.keys() or any(not ancestors[i] <= members for i in members):
             raise ValueError("data leaf memberships must be upward-closed sets of rows")
@@ -69,21 +75,16 @@ def anchored_network(parents, leaf_rows):
     by_signature = {members: minimal_rows(members, ancestors)
                     for members in set(memberships.values())}
     mixed = {members: mins for members, mins in by_signature.items() if len(mins) >= 2}
-    edges = set()
+    edges = {(root if parent is None else rows[parent], rows[i])
+             for i, parent in parents.items()}
     if all(parent is None for parent in parents.values()):
         components = antichain_components(parents, mixed)
-        for i, representative in components.items():
-            group_root = ("group", representative)
-            edges.add((root, group_root))
-            edges.add((group_root, rows[i]))
         counts = {}
         for members in mixed:
             group = components[min(members)]
             counts[group] = counts.get(group, 0) + 1
         optimal_level = max(counts.values(), default=0)
     else:
-        for i, parent in parents.items():
-            edges.add((root if parent is None else rows[parent], rows[i]))
         optimal_level = None
 
     hybrids = {members: ("hybrid", *sorted(members)) for members in mixed}
@@ -102,8 +103,8 @@ def anchored_network(parents, leaf_rows):
     relation = set()
     for i, (a, b) in anchors.items():
         label = pair(a, b)
-        if parents[i] is not None:
-            relation.add((label, pair(*anchors[parents[i]])))
+        for ancestor in ancestors[i] - {i}:
+            relation.add((label, pair(*anchors[ancestor])))
         for x, members in memberships.items():
             if i in members:
                 relation.add(((x,), label))

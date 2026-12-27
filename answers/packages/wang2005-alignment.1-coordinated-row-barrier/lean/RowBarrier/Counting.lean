@@ -15,7 +15,7 @@ lemma filter_card_partition {ι : Type*} [DecidableEq ι] (s : Finset ι)
   induction s using Finset.induction_on with
   | empty => simp
   | @insert i s hi ih =>
-    by_cases hp : P i <;> simp [hi, hp, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    by_cases hp : P i <;> simp [Finset.filter_insert, hi, hp] <;> omega
 
 lemma sum_ite_card {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (P : ι → Prop) [DecidablePred P] (u v : ℚ) :
@@ -25,9 +25,9 @@ lemma sum_ite_card {ι : Type*} [DecidableEq ι] (s : Finset ι)
   | empty => simp
   | @insert i s hi ih =>
     by_cases hp : P i
-    · simp [hi, hp, ih]
+    · simp [Finset.filter_insert, hi, hp, ih]
       <;> ring
-    · simp [hi, hp, ih]
+    · simp [Finset.filter_insert, hi, hp, ih]
       <;> ring
 
 lemma pairs_card (α β : Type*) [Fintype α] [Fintype β] :
@@ -115,7 +115,7 @@ theorem matching_upper (a : α → ℕ) (b : β → ℕ) (c e : ℕ) (hce : c �
 
 lemma matched_le_all (a : α → ℕ) (b : β → ℕ) :
     (matched a b).card ≤ Fintype.card α * Fintype.card β := by
-  simpa [pairs_card] using
+  simpa [pairs_card, matched] using
     Finset.card_le_card (Finset.filter_subset (fun z => a z.1 = b z.2) (pairs α β))
 
 lemma separated_constant (c : ℕ) : separated (fun _ : α => c) = ∅ := by

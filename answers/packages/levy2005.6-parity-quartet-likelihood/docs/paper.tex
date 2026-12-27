@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle_0}
+\title{The fourth-order correction to a CFN quartet likelihood approximation}
+\author{Formal Phylogenetics}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compare subtree-weight information with global maximum likelihood on four taxa under the stationary two-state symmetric model. Two full-support empirical tables can have the same complete three-taxon marginals and different uniquely preferred maximum-likelihood topologies, with branch lengths globally profiled. A single four-way sign moment completes the six pair moments and recovers the exact folded likelihood. Near a star, we fit pendant lengths from the pair distances and use one weighted least-squares calculation per topology to approximate profile log-likelihood differences with cubic error. An exact rational example shows that the four-way correction can change the leading topology ranking.
+\end{abstract}
+
+\section{Subtree summaries and the quartet model}
+Levy, Yoshida and Pachter \cite[Discussion, p.~496]{lyp} ask whether a deeper understanding of $m$-dissimilarity maps can improve distance approximations to full likelihood reconstruction. Their method estimates likelihood-based subtree lengths and reconstructs a tree from those lengths. Contois and Levy \cite{cl} study exact small-tree likelihood calculations for supplying such weights, and Hill, Roch and Rodriguez \cite{hrr} analyze three-leaf likelihood in the two-state model. Here the objective is to recover or approximate the globally profiled likelihood ranking of the three quartet topologies.
+
+Use the Cavender--Farris--Neyman (CFN) model, with states $x_i\in\{-1,1\}$ and a uniform stationary root. Each edge independently multiplies the parent sign by a random sign with mean in $[0,1]$, termed its fidelity. Fidelity one is a zero-length edge. A quartet has pendant fidelities $a=(a_1,\ldots,a_4)$ and internal fidelity $1-s$. Thus $s\in[0,1]$ and $s=0$ represents a star. We use the closed parameter cube and verify that the winning fits in our example have all fidelities strictly between zero and one.
+
+Fold patterns under simultaneous sign reversal and choose the eight representatives with $x_1=1$. Let $\chi_A(x)=\prod_{i\in A}x_i$ for each even set $A$. In these coordinates, the six pair moments and the four-way moment for split $T$ are
+\begin{equation}\label{eq:mom}
+ q_{ij}(a,s,T)=a_i a_j(1-s)^{\mathbf 1\{T\text{ separates }i,j\}},\qquad
+ q_{1234}(a,s,T)=\prod_i a_i.
+\end{equation}
+These products follow from independence of the edge signs. An edge survives the sign product if it has an odd number of sampled leaves on one side. Walsh inversion then gives the folded site probabilities \cite[Appendix, p.~772]{ms} by
+\[
+ p_T(a,s)(x)=\tfrac18\left(1+\sum_{i<j}q_{ij}(a,s,T)\chi_{\{i,j\}}(x)
+                         +q_{1234}(a,s,T)\chi_{\{1,2,3,4\}}(x)\right).
+\]
+Write $p_\star(a)=p_T(a,0)$. Given observed folded frequencies $f$, define the per-site profile as
+\[
+          \ell_T(f)=\max_{a,s}\sum_x f(x)\log p_T(a,s)(x).
+\]
+We use natural logarithms and assign value $-\infty$ to a model that gives zero probability to a positive count. Folding adds the common constant $\log 2$ to the per-site full log likelihood.
+
+\begin{lemma}[Exact quartet likelihood summary]\label{lem:summary}
+The seven empirical moments, namely the six pair moments and the four-way moment, determine every folded likelihood. For a complement-symmetric empirical table, its complete three-taxon marginals depend only on the pair moments. The folded moments still determine the likelihood for nonsymmetric empirical counts.
+\end{lemma}
+\begin{proof}
+The constant and seven characters form a basis for functions on the eight folded classes. The moments therefore invert to the full folded frequency table. The model gives both patterns in each complementary pair the same probability, so the likelihood depends on the combined count of that pair. For a complement-symmetric table, all odd moments vanish and three-taxon Fourier inversion uses only the constant and the three pair moments on that triplet.
+\end{proof}
+
+The six empirical pair moments can be written as log-corrected dissimilarities $d_{ij}=-\log \widehat q_{ij}$ when all $\widehat q_{ij}$ are positive. On a weighted tree a triple's spanning weight is half the sum of its three path distances. The same formula can be used to build a triple table from any estimated pair array.
+
+\begin{lemma}[Recovering the pair array from a coherent triple table]\label{lem:triple}
+For $n\ge5$, the triple table $D_{ijk}=(d_{ij}+d_{ik}+d_{jk})/2$ uniquely determines every entry of a symmetric pair array with zero diagonal. In particular such a table and a quartet's four-way moment suffice for the following quartet calculation.
+\end{lemma}
+\begin{proof}
+Define $F_{ij}=2\sum_{k\notin\{i,j\}}D_{ijk}$, $r_i=\sum_{j\ne i}d_{ij}$, and $R=\sum_i r_i$. Then $F_{ij}=(n-4)d_{ij}+r_i+r_j$. Its row sums are $F_i=2(n-3)r_i+R$, and their sum is $3(n-2)R$. Recover $R$, then the $r_i$, and divide the first identity by $n-4$ after subtracting $r_i+r_j$.
+\end{proof}
+
+\section{A pair-distance initializer and local profile gains}
+Fix a star with pendant fidelities $a^0\in(0,1)^4$ and set $p_0=p_\star(a^0)$. Its eight probabilities are strictly positive. For vectors on these classes use the Fisher inner product $\ip{u}{v}=\sum_x u(x)v(x)/p_0(x)$ and its norm. Let $J$ be the matrix of pendant derivatives of $p_\star$ at $a^0$, let $b_T=\partial_s p_T(a^0,0)$, and let $P_J$ be the orthogonal projector onto the columns of $J$ in this inner product. Put $r_T=(I-P_J)b_T$. This is the probability-coordinate form of the nuisance-adjusted score used by Susko \cite[Eqs.~(6)--(7)]{susko} for inference around a known zero-length edge. We use a star fitted by ordinary least squares to the observed pair distances.
+
+\begin{theorem}[Local likelihood differences]\label{thm:profile}
+Let $f=p_0+h$ be a probability vector with $\eta=\|h\|_2$ small. At the fixed star define
+\begin{equation}\label{eq:gain}
+ G_T(f;a^0)=\frac{\max(0,\ip{h}{r_T})^2}{2\ip{r_T}{r_T}}.
+\end{equation}
+For every pair of quartet topologies $T,U$,
+\begin{equation}\label{eq:gap}
+ \ell_T(f)-\ell_U(f)=G_T(f;a^0)-G_U(f;a^0)+O(\eta^3).
+\end{equation}
+The same expansion holds with both gains evaluated at the fitted star $\widetilde a$, obtained by least squares of the six $d_{ij}$ against the star paths $z_i+z_j$ and setting $\widetilde a_i=e^{-z_i}$. For this evaluation, use $h=f-p_\star(\widetilde a)$ and compute the inner product and derivatives at that star. The remainder is uniform in a neighborhood of $p_0$. Consequently a limiting strictly largest gain along a fixed perturbation direction yields the same nearest-star topology ranking as full ML for sufficiently small positive displacements.
+\end{theorem}
+\begin{proof}
+Each topology represents $p_0$ at a unique parameter. To see this for $T=ab|cd$, the ratio $q_{ac}q_{bd}/(q_{ab}q_{cd})$ equals $(1-s)^2$ and all moments of order two are positive at the star. Hence $s=0$ there, and the six products $a_i a_j$ determine the four positive fidelities. The derivative of the corresponding log ratio with respect to $s$ is $-2$ at zero, and its four pendant derivatives vanish. The pendant derivative itself is injective, since a zero pair derivative in every pair means $u_i/a_i^0+u_j/a_j^0=0$ for all distinct $i,j$, forcing $u=0$. Thus the derivative matrix $[J\ b_T]$ is injective and $r_T\ne0$.
+
+Maximizing the log likelihood is minimizing $\KL(f\|p_T(a,s))$. The model's parameter cube is compact, the criterion is lower semicontinuous, and its value at $(a^0,0)$ is $O(\eta^2)$. Uniqueness at $p_0$ implies all minimizers converge to $(a^0,0)$ as $\eta\to0$. In a positive neighborhood, the divergence is bounded below by a positive constant times $\|f-p_T\|_2^2$. This follows from Taylor's theorem in its second argument, whose Hessian has positive diagonal entries $f(x)/p_T(x)^2$. It follows that $\|p_T-p_0\|_2=O(\eta)$ at a minimizer. Injectivity of the derivative and the Taylor expansion of $p_T$ give the parameter bound $\|(a-a^0,s)\|=O(\eta)$.
+
+For probability vectors near $p_0$, Taylor expansion gives
+\[
+ \KL(p_0+h\|p_0+k)=\tfrac12\|h-k\|_0^2+O\big((\|h\|_2+\|k\|_2)^3\big).
+\]
+Apply this to the true minimizing parameter. Replacing its probability displacement by $J(a-a^0)+s b_T$ changes the quadratic by $O(\eta^3)$. Conversely, the minimizer of the quadratic over $\operatorname{im}J+\mathbb R_{\ge0}b_T$ has coefficients of order $O(\eta)$ because $[J\ b_T]$ is injective. These coefficients give a feasible parameter displacement for small $\eta$, so the same remainder gives both bounds on the minimum divergence. Projecting off $\operatorname{im}J$ and fitting the nonnegative coefficient gives
+\[
+ \ell_T(f)=\sum_x f(x)\log f(x)-\tfrac12\|(I-P_J)h\|_0^2+G_T(f;a^0)+O(\eta^3).
+\]
+Only the gain term depends on $T$ in this expansion.
+
+For the plug-in part, pair moments at $p_0$ are positive and $-\log q_{ij}=-\log a_i^0-\log a_j^0$. The star regression has full column rank and $\widetilde a-a^0=O(\eta)$. Smoothness gives $p_\star(\widetilde a)-p_0=J(\widetilde a-a^0)+O(\eta^2)$. The first-order shift is orthogonal to each $r_T$ at $p_0$. The inner product and residual directions depend smoothly on the star near $a^0$, so the gain numerator before squaring changes by $O(\eta^2)$, while its unsquared argument is $O(\eta)$ and the norm denominator changes by $O(\eta)$. The squared positive part then changes the gain by $O(\eta^3)$. This proves the plug-in claim and the strict-ranking implication.
+\end{proof}
+
+The calculation uses a four-by-four Gram system and one scalar projection for each candidate internal edge. Once the seven moments have been counted, the cost per quartet is constant. The score gain is measured per site, and total log-likelihood differences multiply it by the number of sites. The local expansion supports comparison near a star whenever the leading gains separate. An exact profile calculation can use the same seven-moment summary.
+
+\section{Equal lower-order data with opposite ML topologies}
+\begin{theorem}[A finite-data obstruction]\label{thm:obstruction}
+There are two full-support integer quartet pattern-count tables of the same sample size whose every three-taxon marginal table coincides but whose uniquely winning CFN ML topologies differ. This holds with every branch length profiled. On the winning topologies the maximizing branch lengths are all positive and finite. In particular any score based solely on independently fitted pair or triple weights, with a common deterministic rule, must disagree with ML on at least one of these datasets.
+\end{theorem}
+\begin{proof}
+Use $a^0=(1/4,1/4,1/2,1/2)$ and define the two folded data frequency vectors
+\[
+ f_\pm(x)=p_0(x)+\frac{\epsilon}{8}
+ \big(-\chi_{13}(x)+\chi_{34}(x)\pm3\chi_{1234}(x)\big).
+\]
+For positive rational $\epsilon$ sufficiently small each component is positive. Lift each vector by giving its two complementary patterns equal frequency, then use a common denominator to obtain nonnegative integer counts of equal sample size. The only differing moment is of order four, so Lemma~\ref{lem:summary} gives identical three-taxon marginals.
+
+For the likelihood comparison write $h_\pm=(f_\pm-p_0)/\epsilon$. An exact calculation using \eqref{eq:mom} gives the following entries, all multiplied by $117675$.
+\[
+\begin{array}{c|rrr}
+T&\ip{r_T}{r_T}&\ip{h_+}{r_T}&\ip{h_-}{r_T}\\ \hline
+12|34&1700&10560&2880\\
+13|24&3124&-3924&-23892\\
+14|23&3124&16996&-2972
+\end{array}
+\]
+To reproduce the table, if $J_i$ denotes pendant column $i$, solve the Gram system with entries $\ip{J_i}{J_j}$ and right-hand side $\ip{J_i}{b_T}$. Subtract the resulting linear combination of $J_i$ from $b_T$ before taking the displayed products. In moment coordinates the pendant column has pair entries $q_{ij}/a^0_k$ for pairs containing its leaf $k$, zero on other pairs, and fourth entry $q_{1234}/a^0_k$. The internal column has pair entries $-q_{ij}$ across its split, zero on within-side pairs, and fourth entry zero. The rational checker performs these steps on the eight folded patterns.
+
+For $f_-$ only $12|34$ has positive gain. For $f_+$ the squared positive scores divided by squared norms satisfy $16996^2/3124>10560^2/1700$, while the $13|24$ score is negative. Theorem~\ref{thm:profile} therefore gives unique winning topologies $12|34$ for $f_-$ and $14|23$ for $f_+$, for every sufficiently small positive $\epsilon$. Their gains are strictly positive at order $\epsilon^2$, so on each winning topology the fit beats the best star fit, which has the same expansion without the gain. All maximizing parameters are close to $(a^0,0)$, hence the pendant fidelities and the internal fidelity are strictly between zero and one at the winners.
+\end{proof}
+
+For a fixed sufficiently small rational $\epsilon$, multiplying both count tables by the same positive integer preserves the lower-order equality and the winning topologies. The per-site likelihood gap is positive. A summary method returning the same topology for the two inputs can therefore incur a total log-likelihood deficit growing linearly with the sample size on one of them. This is a finite-data statement about matching a likelihood optimum. It covers a homogeneous CFN model and empirical perturbations around its star.
+
+\paragraph{Credits.}
+Dan Levy, Ruriko Yoshida and Lior Pachter posed the problem. The-Anh Vu-Le directed this work. OpenAI Codex developed the mathematical argument, implementation, synthetic checks and draft Lean statements. Lean and Comparator execution were deferred.
+
+\begin{thebibliography}{9}
+\bibitem{lyp} D. Levy, R. Yoshida and L. Pachter. Beyond pairwise distances: Neighbor-Joining with phylogenetic diversity estimates. \emph{Molecular Biology and Evolution} 23, 491--498 (2006). \href{https://doi.org/10.1093/molbev/msj059}{doi:10.1093/molbev/msj059}.
+\bibitem{cl} M. Contois and D. Levy. Small trees and generalized neighbor-joining. In \emph{Algebraic Statistics for Computational Biology}, pp.~335--346 (2005). \href{https://doi.org/10.1017/CBO9780511610684.022}{doi:10.1017/CBO9780511610684.022}.
+\bibitem{hrr} M. Hill, S. Roch and J. I. Rodriguez. Maximum likelihood estimation for unrooted 3-leaf trees: An analytic solution for the CFN model. \emph{Bulletin of Mathematical Biology} 86, 106 (2024). \href{https://doi.org/10.1007/s11538-024-01340-x}{doi:10.1007/s11538-024-01340-x}.
+\bibitem{ms} F. A. Matsen and M. Steel. Phylogenetic mixtures on a single tree can mimic a tree of another topology. \emph{Systematic Biology} 56, 767--775 (2007). \href{https://doi.org/10.1080/10635150701627304}{doi:10.1080/10635150701627304}.
+\bibitem{susko} E. Susko. First-order correct bootstrap support adjustments for splits that allow hypothesis testing when using maximum likelihood estimation. \emph{Molecular Biology and Evolution} 27, 1621--1629 (2010). \href{https://doi.org/10.1093/molbev/msq048}{doi:10.1093/molbev/msq048}.
+\end{thebibliography}
+\end{document}

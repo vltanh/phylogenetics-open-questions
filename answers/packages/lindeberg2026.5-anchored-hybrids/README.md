@@ -1,17 +1,45 @@
-# Exact hybrid minima for anchored LCA clusters
+# Minimizing hybrid vertices under least common ancestor constraints
 
-This draft gives exact results for a prescribed-cluster subclass of [lindeberg2026.5](../../../questions/lindeberg2026.5.json). The minimum number of hybrid vertices is the number of distinct nonprincipal leaf-membership sets when the prescribed ancestor order is a forest. For an antichain, the minimum rooted block maximum is the largest number of these sets in a single component of the cluster overlap graph. One network attains both antichain objectives.
+For [lindeberg2026.5](../../../questions/lindeberg2026.5.json), the budget problem is NP-complete for both the total number of hybrid vertices and their maximum number in a block. The result holds for DAGs and single-rooted networks, with or without additional incomparability data. Hardness already holds at budget three for realizable acyclic comparison relations. Finding an optimal realization is NP-hard.
 
-- [Paper PDF](docs/paper.pdf) and [TeX](docs/paper.tex)
-- [Source audit](RESEARCH_NOTE.md) and [verification](VERIFICATION.md)
-- [Standalone Palomar source](palomar-source.zip) and [checksum](palomar-source.sha256)
+The reduction realizes the chromatic number as each optimum. For arbitrary inputs a polynomial bound on witness size preserves both costs. For fully prescribed anchored clusters, a forest order gives an exact polynomial construction for the total minimum. An antichain gives both minima simultaneously. With partial memberships, global conflicts determine the total cost. Only conflicts within a required overlap component matter for the maximum block cost. A single network need not attain both minima.
 
-The standard-library program accepts a JSON object with a `parents` mapping from each cluster to its immediate parent or `null`, and a `leaf_rows` mapping from each input leaf to its complete upward-closed set of desired clusters. It outputs the private-anchor leaves, original-style LCA relation, a realizing network, and the exact objectives covered by the theorem. An absent block optimum is shown as `null`.
+The [paper](docs/paper.pdf) and its [TeX source](docs/paper.tex) give the arguments. The [proof map](docs/FORMALIZATION.md) relates each numbered result to Lean and explains the scope of the complexity conclusions. The formal proofs follow the paper's dependencies. See the [source audit](RESEARCH_NOTE.md), [verification guide](VERIFICATION.md), [Comparator configuration](lean/palomar/AnchoredHybrids/comparator.json) and [metadata](lean/palomar/AnchoredHybrids/formalization.yaml).
 
-```bash
-python code/solve.py examples/intersecting-components.json
-python code/solve.py examples/ancestor-forest.json
-python checks/verify.py
+## Run the examples
+
+The Python programs use the standard library. A prescribed forest supplies a `parents` mapping to an immediate parent or `null`, and a `leaf_rows` mapping to the full upward-closed memberships. The output includes the anchor leaves, comparisons and a realizing network. A `null` block optimum means the input has nested rows and the construction only optimizes the total.
+
+```sh
+python3 -B code/solve.py examples/intersecting-components.json
+python3 -B code/solve.py examples/ancestor-forest.json
 ```
 
-Anna Lindeberg, Anton Alfonsson, Vincent Moulton, Guillaume E. Scholz and Marc Hellmuth posed the question. The-Anh Vu-Le directed the work with OpenAI Codex assistance. Six draft Lean proofs remain unfinished. Lean and Comparator were deferred.
+For a partial antichain, list `rows` and give each data leaf a list of `required` rows and a list of `excluded` rows. The [example](examples/conflicting-objectives.json) has minimum total three and minimum block maximum two. These optima are incompatible. The solver returns a completion, a coloring and a network for the selected objective.
+
+```sh
+python3 -B code/solve.py examples/conflicting-objectives.json
+python3 -B code/solve.py --per-block examples/conflicting-objectives.json
+python3 -B checks/conflicts_test.py
+```
+
+A graph supplies distinct string `vertices` and loopless undirected `edges`. The encoding step is polynomial and independent of the coloring. The solver uses exponential search on small graphs. The certificate checker recomputes the LCAs and costs from the arcs.
+
+```sh
+python3 -B code/solve.py --encode-only examples/odd-cycle.json
+python3 -B code/solve.py examples/odd-cycle.json | python3 -B code/verifier.py - --network --per-block --budget 3
+python3 -B checks/verify.py
+```
+
+## Check the formal results
+
+```sh
+python3 -B checks/sync_palomar.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The [standalone source](palomar-source.zip) has a [SHA-256 checksum](palomar-source.sha256).
+
+Anna Lindeberg, Anton Alfonsson, Vincent Moulton, Guillaume E. Scholz and Marc Hellmuth posed the question. The-Anh Vu-Le directed the research.

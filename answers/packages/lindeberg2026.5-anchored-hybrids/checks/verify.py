@@ -1,6 +1,6 @@
 """Independent LCA, hybrid and block checks on synthetic DAGs."""
 from collections import Counter
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 import json
 import random
@@ -8,6 +8,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 from anchored import anchored_network
+from coloring import (coloring_network, encode_graph, optimize_graph, partial_instance,
+                      vertex_row)
+from verifier import costs, parse_graph, positive_reach, verify
 
 
 def subsets(values):
@@ -88,6 +91,7 @@ def check_constructed(parents, leaf_rows, stats):
     for leaf, entries in leaf_rows.items():
         assert {i for i in parents if (("row", i), ("leaf", leaf)) in below} == set(entries)
     total, level = block_hybrid_counts(vertices, arcs)
+    assert verify(*parse_graph(result), network=True) == (total, level)
     assert total == result["minimum_hybrid_vertices"]
     if result["minimum_maximum_block_hybrids"] is not None:
         assert level == result["minimum_maximum_block_hybrids"]
@@ -111,13 +115,15 @@ def lower_bounds(vertices, rows, arcs, stats):
         parents = [u for u, v in arcs if v == highest]
         assert len(parents) > 1 and set().union(*(members[u] for u in parents)) == signature
         stats["highest_hybrid_witnesses"] += 1
-    total = sum(value > 1 for value in Counter(v for _, v in arcs).values())
+    total, level = block_hybrid_counts(vertices, arcs)
+    assert (total, level) == costs(vertices, arcs)
     assert total >= len(multis)
     stats["arbitrary_dag_global_bounds"] += 1
 
     if any(i != j and (i, j) in below for i in rows for j in rows):
         return
-    if len(set(vertices) - {q for _, q in arcs}) != 1:
+    if any(not any((v, i) in below and (v, j) in below for v in vertices)
+           for i, j in combinations(rows, 2)):
         return
     components = [{i} for i in rows]
     for signature in multis:
@@ -126,8 +132,155 @@ def lower_bounds(vertices, rows, arcs, stats):
         components.append(set().union(*covered))
     demand = max((sum(signature <= group for signature in multis) for group in components),
                  default=0)
-    assert block_hybrid_counts(vertices, arcs)[1] >= demand
-    stats["arbitrary_network_block_bounds"] += 1
+    assert level >= demand
+    stats["pairwise_top_dag_block_bounds"] += 1
+
+
+def brute_chromatic(vertices, edges):
+    for k in range(len(vertices) + 1):
+        for f in product(range(k), repeat=len(vertices)):
+            colors = dict(zip(vertices, f))
+            if all(colors[x] != colors[y] for x, y in edges):
+                return k
+    raise AssertionError("a loopless graph needs at most one color per vertex")
+
+
+def check_graph(vertices, edges, stats):
+    k = brute_chromatic(vertices, edges)
+    instance = encode_graph(vertices, edges)
+    solution = optimize_graph(vertices, edges)
+    assert all(solution[key] == val for key, val in instance.items())
+    assert solution["chromatic_number"] == k
+    parsed = parse_graph(json.loads(json.dumps(solution)))
+    assert verify(*parsed, network=True, per_block=True, k=k) == (k, k)
+    assert block_hybrid_counts(*parsed[:2]) == (k, k)
+    _, arcs, leaves, raw, _ = parsed
+    assert all(v not in reaches for v, reaches in positive_reach(
+        {label for edge in raw for label in edge}, raw).items())
+    below = descendant_matrix(parsed[0], arcs)
+    signatures = {x: frozenset(i for i in vertices
+                              if (("row", vertex_row(i)), ("leaf", x)) in below)
+                  for x in vertices}
+    assert len(set(signatures.values())) == k
+    assert all(signatures[x] != signatures[y] for x, y in edges)
+    assert len(leaves) == 3 * len(vertices) + 4
+    stats["coloring_instances"] += 1
+    if len(vertices) <= 4:
+        # Include every compatible row set, even ones unrelated to a color class.
+        options = []
+        for x in vertices:
+            neighbors = {y for y in vertices if (x, y) in edges or (y, x) in edges}
+            options.append([frozenset(s) for s in subsets(vertices)
+                            if x in s and not neighbors.intersection(s)])
+        optimum = len(vertices)
+        for m in product(*options):
+            optimum = min(optimum, len(set(m)))
+            stats["graph_completions"] += 1
+        assert optimum == k
+
+
+def projection(active, below):
+    return {(x, y) for x, y in below if x != y and x in active and y in active
+            and not any((x, u) in below and (u, y) in below for u in active - {x, y})}
+
+
+def check_frame(active, arcs, marks, stats):
+    parents = {x: {u for u, v in arcs if v == x} for x in active}
+    hybrids = {x for x in active if len(parents[x]) > 1}
+    for u in active - marks - hybrids:
+        assert len(parents[u]) == 1
+        a, = parents[u]
+        assert a in hybrids
+        assert any((u, b) in arcs and {v for v in parents[b] if (a, v) in arcs} == {u}
+                   for b in marks | hybrids)
+        stats["private_vertices"] += 1
+    for u in hybrids - marks:
+        views = []
+        for cut in [set()] + [{x} for x in active - {u}]:
+            reached = {u}
+            old = set()
+            while reached != old:
+                old = reached.copy()
+                reached |= {v for x, v in arcs if x in reached and v not in cut}
+                reached |= {x for x, v in arcs if v in reached and x not in cut}
+            views.append(reached & marks)
+        assert any(all(len(view.intersection(t)) >= 2 for view in views)
+                   for t in combinations(marks, 3))
+        stats["unmarked_hybrids"] += 1
+    stats["minimal_frames"] += 1
+
+
+def check_frames(vertices, arcs, stats):
+    below = descendant_matrix(vertices, arcs)
+    base, level = block_hybrid_counts(vertices, arcs)
+    candidates = {}
+    for subset in subsets(vertices):
+        active = frozenset(subset)
+        projected = projection(active, below)
+        cost, local = block_hybrid_counts(active, projected)
+        assert descendant_matrix(active, projected) == {
+            (x, y) for x, y in below if x in active and y in active}
+        if cost <= base and local <= level:
+            candidates[active] = (projected, local)
+    for group in subsets(vertices):
+        marks = frozenset(group)
+        between = {v for v in vertices if any((x, v) in below for x in marks)
+                   and any((v, x) in below for x in marks)}
+        minimal = []
+        for active, (thin, local) in candidates.items():
+            if marks <= active <= between and local <= len(marks) and not any(
+                    smaller < active for smaller in minimal):
+                check_frame(active, thin, marks, stats)
+                minimal.append(active)
+        assert minimal
+
+
+def rejected(fn, *args, **kwargs):
+    try:
+        fn(*args, **kwargs)
+    except ValueError:
+        return
+    raise AssertionError("unexpected acceptance")
+
+
+def check_rejection():
+    v = set(range(4))
+    leaves = {"a": 1, "b": 2, "c": 3}
+    star = [(0, 1), (0, 2), (0, 3)]
+    p, q = ("a", "b"), ("b", "c")
+    eq = [(p, q), (q, p), (("a",), ("a", "a"))]
+    assert verify(v, star, leaves, eq) == (0, 0)
+    assert verify(v, star, leaves, [], [(("a",), ("b",))]) == (0, 0)
+    rejected(verify, v, star, leaves, [(p, q)])
+    rejected(verify, v, star, leaves, [], [(p, q)])
+    rejected(verify, v, star, leaves, [(p, ("a",)), (("a",), p)])
+    rejected(verify, v, star + [(1, 0)], leaves, [])
+    rejected(verify, v, star, {"a": 1, "b": 1}, [])
+    rejected(verify, v, star, leaves, [(p, ("z",))])
+    # Distinct incomparable common ancestors can prevent a unique LCA.
+    diamond = [(0, 2), (0, 3), (1, 2), (1, 3)]
+    two = {"a": 2, "b": 3}
+    assert verify(v, diamond, two, []) == (2, 2)
+    rejected(verify, v, diamond, two, [(("a",), p)])
+    rejected(verify, v, diamond, two, [], [(p, ("a",))])
+    rejected(verify, v, diamond, two, [], network=True)
+    rejected(verify, v, diamond, two, [], k=1)
+    rejected(verify, v, diamond, two, [], per_block=True, k=1)
+    separated = [(0, 2), (1, 3)]
+    rejected(verify, v, separated, two, [(("a",), p)])
+    assert verify(v, separated, two, []) == (0, 0)
+    assert verify(v, [(0, 2), (1, 2)], two, [], per_block=True, k=1) == (1, 1)
+    rejected(anchored_network, {"a": "b", "b": "a"}, {})
+    rejected(anchored_network, {"a": "b", "b": None}, {"x": ["a"]})
+    rejected(anchored_network, {}, {})
+    rejected(partial_instance, ["a"], {"x": ["z"]}, {"x": []})
+    rejected(coloring_network, ["x", "y"], [("x", "y")], {"x": 0, "y": 0})
+    rejected(encode_graph, ["a"], [("a", "a")])
+    rejected(encode_graph, ["a", "a"], [])
+    # Nonoptimal colorings also yield valid certificates.
+    witness = coloring_network(["x", "y"], [], {"x": 5, "y": 9})
+    assert verify(*parse_graph(witness), network=True) == (2, 2)
+    assert verify(*parse_graph(anchored_network({}, {"x": []}))) == (0, 0)
 
 
 if __name__ == "__main__":
@@ -135,7 +288,13 @@ if __name__ == "__main__":
     fixtures = sorted((Path(__file__).resolve().parents[1] / "examples").glob("*.json"))
     for source in fixtures:
         spec = json.loads(source.read_text())
-        check_constructed(spec["parents"], spec["leaf_rows"], stats)
+        if "vertices" in spec:
+            check_graph(spec["vertices"], spec["edges"], stats)
+        elif "required" in spec:
+            from conflicts_test import check
+            check(**spec)
+        else:
+            check_constructed(spec["parents"], spec["leaf_rows"], stats)
     rng = random.Random(260505)
     for trial in range(160):
         rows = tuple("ABCDEF"[:rng.randint(1, 6)])
@@ -159,4 +318,15 @@ if __name__ == "__main__":
     for _ in range(200):
         arcs = [edge for edge in possible if rng.random() < 0.18]
         lower_bounds(larger, (1, 3, 5, 7), arcs, stats)
+    for n in range(6):
+        vertices = tuple("abcde"[:n])
+        for edges in subsets(combinations(vertices, 2)):
+            check_graph(vertices, edges, stats)
+    core_vertices = frozenset(range(5))
+    for arcs in subsets(combinations(core_vertices, 2)):
+        check_frames(core_vertices, arcs, stats)
+    check_frames(frozenset(range(7)), [(0, 2), (1, 2), (2, 3), (3, 4),
+                                      (3, 5), (6, 4), (6, 5)], stats)
+    check_rejection()
+    assert stats["unmarked_hybrids"] and stats["private_vertices"]
     print(json.dumps(dict(stats), indent=2, sort_keys=True))
