@@ -28,7 +28,8 @@ def full_posterior(signal, vectors):
     qq = [[rational(v) for v in row] for row in vectors]
     if any(len(row) != 3 or min(row) < 0 or sum(row) != 1 for row in qq):
         raise ValueError("each likelihood vector must have three nonnegative entries summing to one")
-    evidence = [prod((1-u)/3 + u*row[t] for row in qq) for t in range(3)]
+    evidence = [prod(((1-u)/3 + u*row[t] for row in qq), start=Q(1))
+                for t in range(3)]
     return [v / sum(evidence) for v in evidence]
 
 
@@ -82,7 +83,7 @@ def scalar_bounds(signal, supports):
     highs = [min(v, 1-v) for v in s]
     bases = [(1-u)+3*u*l for l in lows]
     a = [((1-u)+3*u*h)/base for h, base in zip(highs, bases)]
-    C = prod(((1-u)+3*u*v)/base for v, base in zip(s, bases))
+    C = prod((((1-u)+3*u*v)/base for v, base in zip(s, bases)), start=Q(1))
     P = prod(a)
     L, R, mask = closest_partition(a)
     return {

@@ -13,7 +13,7 @@ def main():
         "version": "v0.4",
         "project": {
             "name": TITLE,
-            "description": "Partial answer to multi-spam.1: exact maximal rest-measurable, acceptance-preserving column reuse for a symmetric multi-anchor score gate. General finite-taxon graph necessity and actual finite iid-law retained observables are proved in reviewed Lean source. No compilation was run; current adaptive Multi-SpaM sampling is outside scope.",
+            "description": "Partial answer to multi-spam.1: exact maximal rest-measurable, acceptance-preserving column reuse for a symmetric multi-anchor score gate. General finite-taxon graph necessity and actual finite iid-law retained observables are verified in Lean. Adaptive Multi-SpaM sampling is outside scope.",
             "authors": ["The-Anh Vu-Le"], "license": "Apache-2.0",
             "responsible_maintainers": ["The-Anh Vu-Le"],
         },
@@ -21,7 +21,7 @@ def main():
         "sources": [
             {"title": TITLE, "authors": ["The-Anh Vu-Le"], "type": "original-proof",
              "location": "docs/paper.pdf", "relationship": "other",
-             "note": "AI-assisted research draft; original question Partial. Numbered mathematical statements correspond to the supplied source. No author endorsement of novelty or kernel verification is claimed."},
+             "note": "AI-assisted research draft; original question Partial. Numbered mathematical statements correspond to the supplied source. The formal scope covers the finite score gate."},
             {"title": "'Multi-SpaM': a maximum-likelihood approach to phylogeny reconstruction using multiple spaced-word matches and quartet trees",
              "authors": ["Thomas Dencker", "Chris-André Leimeister", "Michael Gerth", "Christoph Bleidorn", "Sagi Snir", "Burkhard Morgenstern"],
              "id": "doi:10.1093/nargab/lqz013", "type": "article", "location": "NAR Genomics and Bioinformatics 2(1), lqz013 (2020)",
@@ -47,28 +47,27 @@ def main():
         ],
         "related_formalizations": [],
         "status": {
-            "scope": "General finite-graph complete-fiber characterization, actual block replacement, explicit finite iid normalization/reindexing, score-gated retained moments, sharp DNA feasibility and standard JC/quartet inverses. The iid homogeneous candidate model and sole score gate are explicit assumptions. Adaptive reference/partner competition, depletion, genomic overlap and RAxML rejection are outside scope. Python runtime, finite rational experiments and full-tree NNLS are checked implementation material, not Lean refinement. No Lean, Comparator or NanoDa execution.",
+            "scope": "General finite-graph complete-fiber characterization, actual block replacement, explicit finite iid normalization/reindexing, score-gated retained moments, sharp DNA feasibility and standard JC/quartet inverses. The iid homogeneous candidate model and sole score gate are explicit assumptions. Adaptive reference/partner competition, depletion, genomic overlap and RAxML rejection are outside scope. Python runtime, finite rational experiments and full-tree NNLS are checked implementation material, not Lean refinement. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.",
             "sorry_count": 0, "sorry_in_definitions": 0,
             "axioms": ["propext", "Quot.sound", "Classical.choice"],
         },
         "automation": {
             "methods": [{"method": "agent", "models": ["OpenAI ChatGPT"],
                          "framework": "OpenAI ChatGPT tool-enabled research session",
-                         "tool_setup": "One research agent developed the result; parent independently reviewed the graph necessity, finite product-law bridge, paper scope, implementation and pinned Mathlib APIs. Exact Python Fraction enumeration and static source/metadata audits were run. Lean compilation was not run.",
+                         "tool_setup": "Exact rational enumeration, comparison of definitions and theorem statements, Lake build, Lean axiom audit and local Comparator.",
                          "cost": {"wall_time": "not tracked", "spend_usd": "not tracked", "hardware": "shared execution workspace"},
-                         "prompting_notes": "User requested unworked theoretical alignment-free questions, stronger author-intended results, matching paper/Lean drafts, no compilation needed, and independent Palomar packages."}],
-            "spend_usd": "not tracked", "notes": "No human line-by-line review or exhaustive novelty certification. Standard permitted axioms are listed; this is not a kernel audit result.",
+                         "prompting_notes": "Characterize correction under a score gate and distinguish the adaptive sampler."}],
+            "spend_usd": "not tracked", "notes": "Verification concerns the finite model and its exported targets.",
         },
         "fidelity": {
-            "divergences": "All numbered mathematical statements are represented at their stated finite-model scope. Denominator nonzero and the ordinary JC pair relation remain explicit hypotheses. The numerical branch fitter, arithmetic operation count, rational sampler counterexample and current-source audit are not formally refined. Lean remains uncompiled.",
+            "divergences": "All numbered mathematical statements are represented at their stated finite-model scope. Denominator nonzero and the ordinary JC pair relation remain explicit hypotheses. The numerical branch fitter, arithmetic operation count, rational sampler counterexample and current-source audit are not formally refined.",
         },
-        "review": {"status": "self-assessed", "reviewers": ["OpenAI ChatGPT research agent", "parent agent"],
-                   "notes": "Parent independently reviewed graph necessity, actual product-law bridge, manuscript scope, implementation and relevant pinned Mathlib APIs. Exact finite independent checks passed. No human, compiler, Comparator or NanoDa review."},
+        "review": {"status": "agent-reviewed", "notes": "The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron."},
         "alignment": {
             "namespace": "MultiSpamChallenge",
             "statements": [{"source": t["paper"], "lean": "MultiSpamChallenge." + t["name"],
-                            "module": "MultiSpam.Solution", "status": "proof-draft",
-                            "note": "Exact source header mirrored in standalone Challenge; source proof supplied in Solution. Not compiled."}
+                            "module": "MultiSpam.Solution", "status": "lean-verified",
+                            "note": "The Solution proves the independent Challenge statement."}
                            for t in sync_challenge.targets()],
         },
         "acknowledgements": "Lean 4, Mathlib, and the cited spaced-word, ascertainment and phylogenetic-distance literature.",

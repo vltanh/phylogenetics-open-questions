@@ -21,7 +21,8 @@ definitions=(ROOT/'lean/UnconditionalPD/Defs.lean').read_text()
 shared=definitions.split('-- BEGIN SHARED DEFINITIONS\n')[1].split('-- END SHARED DEFINITIONS')[0]
 definition_names=re.findall(r'^(?:noncomputable )?def ([A-Za-z_][A-Za-z_0-9]*)\b',shared,re.M)
 assert len(definition_names)==len(set(definition_names))==19
-assert config['definition_names']==[f'UnconditionalPD.{name}' for name in definition_names]
+assert config['definition_names'] == []
+assert re.findall(r'^(?:noncomputable )?def ([A-Za-z_][A-Za-z_0-9]*)\b', challenge, re.M) == definition_names
 assert 'namespace UnconditionalPD\nopen Finset\n' in challenge
 assert challenge.split('-- BEGIN SHARED DEFINITIONS\n')[1].split('-- END SHARED DEFINITIONS')[0]==shared
 meta=yaml.safe_load((ROOT/'lean/palomar/UnconditionalPD/formalization.yaml').read_text())
@@ -36,4 +37,4 @@ for p in (ROOT/'lean/UnconditionalPD').glob('*.lean'):
  assert f'import all UnconditionalPD.{p.stem}\n' in audit
 for target in config['theorem_names']:
  assert target in audit
-print('PASS: proof-source scan; 17 targets; 19 compared shared definitions; independent Challenge; official v0.4 schema; pinned dependencies; enforcing-audit inventory.')
+print('Proof sources, target signatures, fixed definitions, metadata and dependencies passed the static checks.')

@@ -33,7 +33,7 @@ theorem mergerTrees_six_step (k : Nat) (xs : List (GeneTree Taxon)) (h : xs.leng
     List.filter_cons, List.filter_nil, List.append_assoc]
 
 
-/-- Exact first-merger partition of the original 2700 histories. -/
+/-- Exact first-merger partition of the 2700 ranked histories. -/
 theorem yule_branches : yuleSix = branch0 ++ branch1 ++ branch2 ++ branch3 ++ branch4 ++ branch5 ++ branch6 ++ branch7 ++ branch8 ++ branch9 ++ branch10 ++ branch11 ++ branch12 ++ branch13 ++ branch14 := by
   simpa only [yuleSix, initialForest, branch0, branch1, branch2, branch3, branch4, branch5, branch6, branch7, branch8, branch9, branch10, branch11, branch12, branch13, branch14] using
     mergerTrees_six_step 4 initialForest (by rfl)

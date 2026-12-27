@@ -100,7 +100,7 @@ def main():
         "one_pair_error": str(common_risk),
         "constant_tie_error": "1/2",
         "finite_risks": risks,
-        "lean_compilation": "not run",
+        "scope": "exact finite trees",
     }
     path = ROOT / "continuation" / "tree_verification.json"
     path.parent.mkdir(exist_ok=True)

@@ -10,7 +10,15 @@ theorem canonical_valid (D : Sample I K) (j k : K) (b s : ℝ) :
   unfold ValidRegime
   intro i
   unfold canonicalRegime
-  split_ifs <;> simp_all <;> constructor <;> linarith
+  split_ifs with hj hk hr hl
+  · rfl
+  · rfl
+  · dsimp only
+    linarith
+  · dsimp only
+    linarith
+  · dsimp only
+    constructor <;> linarith
 
 /-- Every closed regime has the same metric formula on its boundary. -/
 theorem regime_residual (D : Sample I K) (j k : K) (b s : ℝ) (g : I → Side)
@@ -21,8 +29,9 @@ theorem regime_residual (D : Sample I K) (j k : K) (b s : ℝ) (g : I → Side)
   · simp only [ValidRegime, hj, ↓reduceIte] at hv
     simp [residual, hj, hv, pieceResidual]
   · by_cases hk : D.page i = k
-    · simp only [ValidRegime, hj, hk, ↓reduceIte] at hv
-      simp [residual, hj, hk, hv, pieceResidual]
+    · have hkj : k ≠ j := fun h => hj (hk.trans h)
+      simp only [hj, hk, hkj, ↓reduceIte] at hv
+      simp [residual, hj, hk, hkj, hv, pieceResidual]
     · simp only [ValidRegime, hj, hk, ↓reduceIte] at hv
       simp only [residual, hj, hk, ↓reduceIte]
       have hsy : 0 ≤ s * D.y i := mul_nonneg hs (hy i)
@@ -35,7 +44,8 @@ theorem regime_residual (D : Sample I K) (j k : K) (b s : ℝ) (g : I → Side)
         simp only [hgi] at hv
         by_cases hr : s * D.y i ≤ D.x i - b
         · have hδ : D.x i - b = 0 := by linarith
-          simp [hgi, pieceResidual, foreignResidual, hr, hδ]
+          have hzero : s * D.y i = 0 := by linarith
+          simp [hgi, pieceResidual, foreignResidual, hr, hδ, hzero, neg_sq]
         · simp [hgi, pieceResidual, foreignResidual, hr,
             show D.x i - b ≤ -(s * D.y i) by linarith]
       | middle =>
@@ -71,7 +81,8 @@ theorem regime_interval [Fintype I] (D : Sample I K) (j k : K) (g : I → Side) 
     · intro i hi
       simpa [ValidRegime, hi] using hv i
     · intro i hj hk
-      simpa [ValidRegime, hj, hk] using hv i
+      have hkj : k ≠ j := fun h => hj (hk.trans h)
+      simpa [ValidRegime, hj, hk, hkj] using hv i
     · intro t ht
       simp only [lowerTags, Finset.mem_filter, Finset.mem_univ, true_and] at ht
       have hi := hv t.1
@@ -85,14 +96,16 @@ theorem regime_interval [Fintype I] (D : Sample I K) (j k : K) (g : I → Side) 
       have hi := hv t.1
       simp only [ValidRegime, ht.1, ht.2.1, ↓reduceIte] at hi
       rcases ht.2.2 with ⟨hg, hb⟩ | ⟨hg, hb⟩
-      · simpa [lineValue, hg, hb, mul_comm] using hi
+      · simp only [hg] at hi
+        simpa [lineValue, hb, sub_eq_add_neg, mul_comm] using hi
       · simp only [hg] at hi
         simpa [lineValue, hb, mul_comm] using hi.2
   · rintro ⟨hp, hl, hu⟩ i
     by_cases hj : D.page i = j
     · simpa [ValidRegime, hj] using hp.1 i hj
     · by_cases hk : D.page i = k
-      · simpa [ValidRegime, hj, hk] using hp.2 i hj hk
+      · have hkj : k ≠ j := fun h => hj (hk.trans h)
+        simpa [hj, hk, hkj] using hp.2 i hj hk
       · simp only [ValidRegime, hj, hk, ↓reduceIte]
         cases hg : g i with
         | minus =>
@@ -100,7 +113,8 @@ theorem regime_interval [Fintype I] (D : Sample I K) (j k : K) (g : I → Side) 
           simpa [lineValue, mul_comm] using h
         | plus =>
           have h := hu (i, false) (by simp [upperTags, hj, hk, hg])
-          simpa [lineValue, mul_comm] using h
+          simp [lineValue] at h
+          linarith
         | middle =>
           have h₁ := hl (i, false) (by simp [lowerTags, hj, hk, hg])
           have h₂ := hu (i, true) (by simp [upperTags, hj, hk, hg])
@@ -130,7 +144,7 @@ theorem A_positive [Fintype I] (D : Sample I K) (g : I → Side)
   have hzero : 0 ≤ ∑ i, if g i = .middle then D.weight i else 0 := by
     apply Finset.sum_nonneg
     intro i _
-    split_ifs <;> positivity
+    split_ifs <;> first | exact hw i | exact le_rfl
   have hprod := mul_pos hW (sq_pos_of_pos hs)
   dsimp [A, moments]
   linarith

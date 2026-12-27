@@ -37,7 +37,7 @@ theorem channel_realization (q : Fin 3 → ℝ) (hq : ProbabilityVector q) :
     simpa [hq.2] using hh
   refine ⟨?_, ?_, ?_⟩
   · intro j y
-    cases y <;> simp only [binaryChannel, ↓reduceIte]
+    cases y <;> simp [binaryChannel]
     · linarith [hle j]
     · exact hq.1 j
   · intro j
@@ -97,8 +97,11 @@ theorem high_support_profile (K A ai x : ℝ) (hK : 2 ≤ K) (hA : 1 ≤ A)
     nlinarith [mul_nonneg hb0 hx0]
   refine ⟨⟨?_, scalar_profile_sum _ _ _ _⟩, ?_, ?_, ?_⟩
   · intro j
-    fin_cases j <;> simp only [scalarProfile, Matrix.cons_val_zero,
-      Matrix.cons_val_succ, reportedSupport] <;> linarith
+    fin_cases j
+    · change 0 ≤ 1 - (ai - 1) / (K * A)
+      linarith
+    · exact hq1
+    · exact hq2
   · unfold reportedSupport
     linarith
   · unfold reportedSupport
@@ -106,9 +109,9 @@ theorem high_support_profile (K A ai x : ℝ) (hK : 2 ≤ K) (hA : 1 ≤ A)
   · intro j hj
     fin_cases j
     · exact False.elim (hj rfl)
-    · simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, reportedSupport]
+    · change (ai - 1) / (K * A) * x < 1 - (ai - 1) / (K * A)
       linarith
-    · simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, reportedSupport]
+    · change (ai - 1) / (K * A) * (1 - x) < 1 - (ai - 1) / (K * A)
       linarith
 
 theorem reduction_locus_zero (M ai x : ℝ) (hM : 0 < M) :
@@ -125,7 +128,8 @@ theorem reduction_locus_one (M ai x : ℝ) (hM : 0 < M) :
       (scalarProfile M (fun _ : Unit => ai) (fun _ => x) ()) 1 =
       factor ai x / (M + 3) := by
   rw [observed_prob_formula _ _ _ (scalar_profile_sum _ _ _ _)]
-  simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, signal, factor]
+  change ((1 - signal M) + 3 * signal M * ((ai - 1) / M * x)) / 3 = _
+  unfold signal factor
   field_simp [ne_of_gt hM, ne_of_gt (show 0 < M + 3 by linarith)]
   ring
 
@@ -134,7 +138,8 @@ theorem reduction_locus_two (M ai x : ℝ) (hM : 0 < M) :
       (scalarProfile M (fun _ : Unit => ai) (fun _ => x) ()) 2 =
       factor ai (1 - x) / (M + 3) := by
   rw [observed_prob_formula _ _ _ (scalar_profile_sum _ _ _ _)]
-  simp only [scalarProfile, Matrix.cons_val_succ, Matrix.cons_val_zero, signal, factor]
+  change ((1 - signal M) + 3 * signal M * ((ai - 1) / M * (1 - x))) / 3 = _
+  unfold signal factor
   field_simp [ne_of_gt hM, ne_of_gt (show 0 < M + 3 by linarith)]
   ring
 
@@ -160,8 +165,8 @@ theorem reduction_posterior (s : Finset ι) (M : ℝ) (a x : ι → ℝ) (hM : 0
       support (mainEvidence s M a) s a x := by
   have h := reduction_profiles s M a x hM
   have hD : (M + 3)^s.card ≠ 0 := pow_ne_zero _ (by linarith)
-  unfold localPosterior
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero, h.1, h.2.1, h.2.2]
+  rw [localPosterior, Fin.sum_univ_three, h.1, h.2.1, h.2.2]
+  rw [add_assoc]
   rw [← add_div, ← add_div]
   rw [div_div_div_cancel_right₀ hD]
   rfl
@@ -170,7 +175,7 @@ theorem reduction_posterior (s : Finset ι) (M : ℝ) (a x : ι → ℝ) (hM : 0
 theorem general_scalar_posterior (s : Finset ι) (u : ℝ) (r x : ι → ℝ)
     (hu0 : 0 < u) (hu1 : u < 1) :
     localPosterior s u (fullProfile r x) =
-      support (∏ i ∈ s, 1 + 3 * u * r i / (1 - u)) s
+      support (∏ i ∈ s, (1 + 3 * u * r i / (1 - u))) s
         (fun i => 1 + 3 * u * (1 - r i) / (1 - u)) x := by
   let M : ℝ := 3 * u / (1 - u)
   let a : ι → ℝ := fun i => 1 + M * (1 - r i)
@@ -191,7 +196,7 @@ theorem general_scalar_posterior (s : Finset ι) (u : ℝ) (r x : ι → ℝ)
     funext i j
     fin_cases j <;>
       simp [scalarProfile, fullProfile, reportedSupport, hbase] <;> ring
-  have hC : mainEvidence s M a = ∏ i ∈ s, 1 + 3 * u * r i / (1 - u) := by
+  have hC : mainEvidence s M a = ∏ i ∈ s, (1 + 3 * u * r i / (1 - u)) := by
     apply Finset.prod_congr rfl
     intro i hi
     dsimp [a, M]
@@ -214,6 +219,7 @@ theorem fixed_high_support_no :
 theorem mainEvidence_pos (s : Finset ι) (K A : ℝ) (a : ι → ℝ)
     (hK : 2 ≤ K) (hA : 1 ≤ A) (ha : ∀ i ∈ s, a i ≤ A) :
     0 < mainEvidence s (K * A) a := by
+  unfold mainEvidence
   apply Finset.prod_pos
   intro i hi
   have hKA : 2 * A ≤ K * A := mul_le_mul_of_nonneg_right hK (by linarith)

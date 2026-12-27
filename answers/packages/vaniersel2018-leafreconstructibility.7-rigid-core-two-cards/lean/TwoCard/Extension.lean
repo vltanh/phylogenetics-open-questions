@@ -16,7 +16,8 @@ theorem Iso.card_vertices {X : Finset ℕ} {G H : Graph} (f : Iso X G H) :
 theorem Iso.degree_map {X : Finset ℕ} {G H : Graph} (f : Iso X G H)
     {u : ℕ} (hu : u ∈ G.vertices) : degree H (f.toFun u) = degree G u := by
   classical
-  rw [degree, degree, ← Finset.sum_coe_sort, ← Finset.sum_coe_sort]
+  rw [degree, degree, ← Finset.sum_coe_sort]
+  conv_rhs => rw [← Finset.sum_coe_sort]
   exact (Fintype.sum_equiv f.vertexEquiv
     (fun v => G.arc u v.1) (fun v => H.arc (f.toFun u) v.1)
     (fun v => (f.map_arc u hu v.1 v.2).symm)).symm
@@ -53,10 +54,9 @@ theorem inserted_vertex_count {C : Graph} {a b p x : ℕ}
     (insertEdge C a b p x).vertices.card = C.vertices.card + 2 := by
   have hv : (insertEdge C a b p x).vertices = insert p (insert x C.vertices) := by
     ext v
-    simp [insertEdge, or_assoc, or_left_comm, or_comm]
-  rw [hv, Finset.card_insert_of_not_mem, Finset.card_insert_of_not_mem g.x_fresh]
-  · omega
-  · simp [g.p_fresh, g.px_ne]
+    simp [insertEdge]
+  rw [hv, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem g.x_fresh]
+  simp [g.p_fresh, g.px_ne]
 
 theorem deleted_vertex_count {G C : Graph} {x : ℕ} (d : LeafDeletion G x C) :
     C.vertices.card + 2 = G.vertices.card := by

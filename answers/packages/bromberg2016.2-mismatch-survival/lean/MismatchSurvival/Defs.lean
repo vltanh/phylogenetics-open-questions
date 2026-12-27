@@ -11,6 +11,8 @@ coordinate in the already exposed suffix.  This permits overlapping off-diagonal
 open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace MismatchSurvival
 
 def background (α : Type*) [Fintype α] : ℝ := (Fintype.card α : ℝ)⁻¹
@@ -93,14 +95,17 @@ def prefixEventMass {α : Type*} [Fintype α] (K : ℕ → Bool → Step α)
   ∑ A ∈ (Finset.range (n + r)).powersetCard r,
     run (patternProgram K (n + r) A) suffix
 
-def mismatchSet (matches : ℕ → Bool) (k : ℕ) : Finset ℕ :=
-  (Finset.range k).filter (fun i => matches i = false)
+def mismatchSet (baseMatches : ℕ → Bool) (k : ℕ) : Finset ℕ :=
+  (Finset.range k).filter (fun i => baseMatches i = false)
 
-def wordSurvives (r k : ℕ) (matches : ℕ → Bool) : ℝ :=
-  if (mismatchSet matches k).card ≤ r then 1 else 0
+def wordSurvives (r k : ℕ) (baseMatches : ℕ → Bool) : ℝ :=
+  if (mismatchSet baseMatches k).card ≤ r then 1 else 0
 
-def stopsAt (r k : ℕ) (matches : ℕ → Bool) : Prop :=
-  (mismatchSet matches k).card = r ∧ matches k = false
+def stopsAt (r k : ℕ) (baseMatches : ℕ → Bool) : Prop :=
+  (mismatchSet baseMatches k).card = r ∧ baseMatches k = false
+instance (r k : ℕ) (baseMatches : ℕ → Bool) : Decidable (stopsAt r k baseMatches) :=
+  inferInstanceAs (Decidable ((mismatchSet baseMatches k).card = r ∧ baseMatches k = false))
+
 
 def swapLaw {α : Type*} [Fintype α] (P : PairLaw α) : PairLaw α where
   mass x y := P.mass y x

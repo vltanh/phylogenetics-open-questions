@@ -1,6 +1,6 @@
 # Independent switching and the half-rate boundary
 
-Question: [`francis2018-identifiability.3`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv), the independent reticulation-switching extension proposed by Francis and Moulton (2018).
+Question: [`francis2018-identifiability.3`](https://doi.org/10.1016/j.jtbi.2018.03.011), the independent reticulation-switching extension proposed by Francis and Moulton (2018).
 
 ## Result
 

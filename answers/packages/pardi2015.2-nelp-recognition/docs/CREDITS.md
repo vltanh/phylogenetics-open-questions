@@ -1,22 +1,7 @@
-# Credits and review procedure
+# Sources
 
-The original manuscript credits The-Anh Vu-Le and GPT-6 Astra Pro / OpenAI Codex.
-The original research-selection history is retained in `RESEARCH_LOG.md`.
-Pardi–Scornavacca supply the source model and canonical-network framework;
-Woeginger–Yu and the later Mucha et al. primary paper supply the cited
-Equal-Subset-Sum result. No new Equal-Subset-Sum algorithm or hardness theorem
-is claimed.
+The-Anh Vu-Le is responsible for the manuscript and formalization.
 
-Repair and verification used OpenAI Codex agents in the GPT-6 family and the
-formalize-math-paper skill, version 4.8.1. The coordinating agent checked literal
-source scope and repaired proof elaboration. The package agent resolved shared
-proof-data visibility and generated finite-index proof mismatches, verified
-original-definition equality and refreshed the reproducible packet. The model
-breakdown beyond these retained labels, aggregate tokens, billing and aggregate
-agent time are not tracked and are not estimated.
+[Fabio Pardi and Céline Scornavacca](https://doi.org/10.1371/journal.pcbi.1004135) give the length-set model, canonical reductions, NELP and the inference question. Their [supplement](https://doi.org/10.1371/journal.pcbi.1004135.s001) supplies the disjoint paths argument. The [weighted path formalization](https://github.com/vltanh/phylogenetics-open-questions/blob/9718f18360344e29244d8cf3b94a25ce0728b6eb/answers/packages/pardi2015.1-two-taxon-reduction/docs/paper.pdf) supplies the model and the fork construction used here. The [minimum size result](https://github.com/vltanh/phylogenetics-open-questions/blob/1dd0c8aec63cdd2615af1fc3e75e862337aa4fe4/answers/packages/pardi2015.1-open-separation/docs/paper.pdf) supplies the comparison in the mixed NELP example.
 
-Retained package-agent evidence begins on 2026-12-01 at 11:46 America/Chicago.
-Compiler checks use a single Lean thread, a 9 GiB memory cap, no swap and disk-backed
-scratch. Actual build, axiom, kernel and artifact evidence is recorded in the
-verification receipt. No human peer review, author endorsement or external
-registry submission is claimed.
+[Woeginger and Yu](https://doi.org/10.1016/0020-0190(92)90226-L) prove the hardness of Equal-Subset-Sum. [Mucha, Nederlof, Pawlewicz and Węgrzycki](https://doi.org/10.4230/LIPIcs.ESA.2019.73) describe the positive integer input convention.

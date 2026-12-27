@@ -79,10 +79,10 @@ def quartet {ι : Type*} (i : ι) (q : Fin 3) : Tree (ι × Fin 4) :=
     .fork (.fork (.leaf (i, 0)) (.leaf (i, 3)))
       (.fork (.leaf (i, 1)) (.leaf (i, 2)))
 
-def familyTree {ι : Type*} (B : Tree ι) (σ : ι → Fin 3) :=
+def familyTree {ι : Type*} (B : ScotlandNoise.Tree ι) (σ : ι → Fin 3) :=
   graft (fun i => quartet i (σ i)) B
 
-def trueTree {ι : Type*} (B : Tree ι) := familyTree B (fun _ => 0)
+def trueTree {ι : Type*} (B : ScotlandNoise.Tree ι) := familyTree B (fun _ => 0)
 
 def localMessage (v : Fin 4 → Bool) (q : Fin 3) : Message :=
   eval (fun x : Unit × Fin 4 => v x.2) (quartet () q)
@@ -111,7 +111,7 @@ def IsMP {α κ : Type*} [Fintype κ] (T : Tree α) (D : κ → α → Bool) : P
   ∀ U : Tree α, leaves U = leaves T → score T D ≤ score U D
 
 def IsFamilyMP {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) : Prop :=
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) : Prop :=
   ∀ σ : ι → Fin 3, score (trueTree B) D ≤ score (familyTree B σ) D
 
 abbrev NoiseBlock := Fin 3 → Fin 4 → Bool
@@ -153,18 +153,18 @@ def cherryCharacter {ι : Type*} [DecidableEq ι]
   decide (x.1 = i) && (if s then decide (2 ≤ x.2.val) else decide (x.2.val < 2))
 
 def canonicalSignal {ι β : Type*} [DecidableEq ι]
-    (macro : β → ι → Bool) : ((ι × Bool) ⊕ β) → (ι × Fin 4) → Bool
+    (macroPattern : β → ι → Bool) : ((ι × Bool) ⊕ β) → (ι × Fin 4) → Bool
   | .inl (i, s), x => cherryCharacter i s x
-  | .inr j, x => macro j x.1
+  | .inr j, x => macroPattern j x.1
 
 noncomputable def mpProbability {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) : ℝ := by
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) : ℝ := by
   classical
   exact (Fintype.card {w : ι → NoiseBlock // IsMP (trueTree B) (combined D w)} : ℝ) /
     Fintype.card (ι → NoiseBlock)
 
 noncomputable def familyProbability {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) : ℝ := by
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) : ℝ := by
   classical
   exact (Fintype.card {w : ι → NoiseBlock // IsFamilyMP B (combined D w)} : ℝ) /
     Fintype.card (ι → NoiseBlock)
@@ -182,19 +182,19 @@ theorem quartet_table :
   sorry
 
 theorem family_cost_difference {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
     score (familyTree B σ) D = score (trueTree B) D +
       leafSum (fun i => votes D i 0 - votes D i (σ i)) B := by
   sorry
 
 theorem family_optimal_iff {ι κ : Type*} [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) :
     IsFamilyMP B D ↔ ∀ i q, votes D i q ≤ votes D i 0 := by
   sorry
 
 theorem mp_implies_family {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (h : IsMP (trueTree B) D) : IsFamilyMP B D := by
   sorry
 
@@ -206,21 +206,21 @@ theorem local_safe_card : Fintype.card {w : NoiseBlock // localSafe w} = 4080 :=
   sorry
 
 theorem three_noise_mp_bound {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) (hD : SignalAllowance D) :
     mpProbability B D ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
   sorry
 
 theorem three_noise_family_exact {ι κ : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) (hD : ExactSignal D) :
     familyProbability B D = (255 / 256 : ℝ) ^ Fintype.card ι := by
   sorry
 
 theorem repair_gain_count {ι κ : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) (hD : ExactSignal D) (w : ι → NoiseBlock) :
     score (familyTree B (fun i => repair (w i))) (combined D w) =
       score (trueTree B) (combined D w) -
@@ -232,28 +232,28 @@ theorem survival_tends_to_zero :
   sorry
 
 theorem canonical_exactSignal {ι β : Type*}
-    [Fintype ι] [DecidableEq ι] [Fintype β] (macro : β → ι → Bool) :
-    ExactSignal (canonicalSignal macro) := by
+    [Fintype ι] [DecidableEq ι] [Fintype β] (macroPattern : β → ι → Bool) :
+    ExactSignal (canonicalSignal macroPattern) := by
   sorry
 
 theorem canonical_mp_bound {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β]
-    (B : Tree ι) (macro : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
-    mpProbability B (canonicalSignal macro) ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
+    (B : ScotlandNoise.Tree ι) (macroPattern : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
+    mpProbability B (canonicalSignal macroPattern) ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
   sorry
 
 theorem canonical_family_exact {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β]
-    (B : Tree ι) (macro : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
-    familyProbability B (canonicalSignal macro) = (255 / 256 : ℝ) ^ Fintype.card ι := by
+    (B : ScotlandNoise.Tree ι) (macroPattern : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
+    familyProbability B (canonicalSignal macroPattern) = (255 / 256 : ℝ) ^ Fintype.card ι := by
   sorry
 
 theorem comb_unique (r : ℕ) : ∀ i, occurrences i (combBackbone r) = 1 := by
   sorry
 
 theorem every_size_bound (r : ℕ) {β : Type*} [Fintype β]
-    (macro : β → Fin (r + 1) → Bool) :
-    mpProbability (combBackbone r) (canonicalSignal macro) ≤
+    (macroPattern : β → Fin (r + 1) → Bool) :
+    mpProbability (combBackbone r) (canonicalSignal macroPattern) ≤
       (255 / 256 : ℝ) ^ (r + 1) := by
   sorry
 
@@ -275,7 +275,7 @@ theorem observed_repair_eq {ι κ : Type*} [Fintype κ]
   sorry
 
 theorem observed_repair_optimal {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
     score (familyTree B (observedRepair D)) D ≤ score (familyTree B σ) D := by
   sorry
 

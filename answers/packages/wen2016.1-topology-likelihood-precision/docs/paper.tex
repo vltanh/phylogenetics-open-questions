@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\title{Precision limits for gene-tree likelihoods under the network coalescent}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A randomized algorithm estimates the full topology likelihood of independent loci under the multispecies network coalescent. For rational parameters it runs in time polynomial in the input size, inverse additive tolerance and log inverse failure probability. A separate estimate achieves relative accuracy when each locus has a supplied positive mass floor, even when the likelihood product is exponentially small. The sampler uses rational Poisson rejection and needs no exponential or logarithmic oracle. For the converse, a finite-length coupling bounds the exact law below by a scaled switching distribution. Even with fair inheritance and integer coalescent durations, uniform relative accuracy would decide an NP-complete tree display problem. Sufficient absolute precision recovers the number of displaying switches.
+\end{abstract}
+
+\section{Target and conventions}
+Wen, Yu and Nakhleh~\cite[Eq.~(3), Methods and Discussion, p.~11]{wen} ask for efficient likelihood estimates with theoretical guarantees. We take the topology data used in their sampler. The inputs are a fixed network, coalescent edge lengths, inheritance probabilities and observations. For $l$ independent loci let
+\[
+ p_i=\E f_i(G_i),\qquad P=\prod_{i=1}^l p_i .
+\]
+Here $G_i$ is the unranked rooted gene-tree topology. The indicator $f_i(g)=\mathbf 1_{\{g=g_i\}}$ gives the likelihood of the specified trees in Eq.~(3). Any fixed $[0,1]$-valued score is allowed. For example a normalized table of alternative gene trees gives the weighted average of their probabilities. This objective uses the whole leaf set in each factor. It does not require a reconstruction from triplets.
+
+First take a simple rooted binary directed acyclic network $N$ with leaves bijectively labelled by $X$. Put $K=|X|$, $m=|E(N)|$, and let $r$ count reticulations. The root has outdegree two, the leaves indegree one, the internal tree vertices degree pair $(1,2)$ and the reticulations degree pair $(2,1)$. Number all vertices from zero in a topological order with younger vertices first. An edge $(v,p)$ in the formulas runs backward from child $v$ to parent $p$. Its duration $t_{vp}$ is nonnegative. The root population has unbounded duration. The sampling argument below extends to multifurcations.
+
+At a locus, start one lineage at each leaf. Within a population with $k\ge2$ lineages wait an exponential time of rate $\binom{k}{2}$ and merge a uniform unordered pair if the duration permits. Repeat in the time left. Pool child populations at tree vertices. At a reticulation $v$, each arriving lineage independently enters the first parent with probability $\gamma_v$ and the second with probability $1-\gamma_v$. This is independent inheritance in the terminology of Fogg, Allman and An\'e~\cite{fogg}. Probabilities can include the endpoints and may differ by locus. Values of $\gamma$ away from reticulations can be set to zero. At the root continue merging to one lineage. Each merger records the union of the descendant leaves as a clade. A topology is its clade family, including singletons and $X$.
+
+For a precise probability space take independent uniform $[0,1)$ coordinates indexed by tag, ordered vertex pair and index $0,\ldots,K$. On a finite edge draw waits as $-\log(1-U)/\binom{k}{2}$ and choose pair number $\lfloor V\binom{k}{2}\rfloor$ in lexicographic order from zero. Use distinct tags for $U,V$. At the root skip the waits and use its diagonal pair coordinates. The route tag uses the diagonal at each reticulation and the index of the arriving lineage. Testing the shifted value $U+1/2-\gamma_v$ against $1/2$ implements $U<\gamma_v$. An order determined by the history below a vertex makes the incoming list independent of its fresh coordinates. Each occupied lineage represents a disjoint nonempty leaf set among those still in transit. Thus a list has size at most $K$, a population needs at most $K-1$ successful mergers and the draw indices suffice. Branch tests and finite list operations are measurable. More explicitly, fixed lists give Borel comparisons of coordinates and of the running time. Conditioning the next step on each possible list uses a countable measurable partition. This also makes every score measurable.
+
+\section{A common part of the topology laws}
+At one locus let $p(g)=\Pr(G=g)$. A switching $b$ keeps one parent at every reticulation. Let $D_b(v)$ be all labels with a path up to $v$ along kept edges, allowing the empty path. In a switched traversal use the same choice for all arrivals at a reticulation, collapse the lineages immediately on every finite edge, and merge at the root. Call its clade output $T(b)$.
+
+\begin{lemma}\label{lem:display}
+For any $b$, $T(b)=\{D_b(v): D_b(v)\ne\varnothing\}$.
+\end{lemma}
+\begin{proof}
+In increasing vertex order, maintain at each vertex the contributions of its processed children that chose it. Each contributes at most one lineage. The leaf sets present are the unions of labels reaching those children, and the clades present are the nonempty descendant sets of the vertices reaching those children. At a leaf, append the singleton. A path to the current vertex is either trivial or ends with an edge from a processed child. Hence the union of arriving leaf sets is $D_b(v)$. There are at most two arrivals, with at most one at a reticulation. With two, the forced merger adds $D_b(v)$. With one, its lineage already records that clade. With none, no nonempty clade can reach the vertex. Sending the output to the selected parent restores the invariant. Every kept parental path reaches the root by strict increase of the indices, so the root contains exactly the indicated family.
+\end{proof}
+
+Deleting unlabelled dead branches and suppressing unary vertices, including a unary root, preserves the family in Lemma~\ref{lem:display}. For a binary tree $g$ on the same labels, $T(b)=g$ for some $b$ exactly when the network contains a subdivision of $g$. Indeed, a subdivision uses at most one parent at any reticulation. Extend these choices arbitrarily and retain the paths to all labels. Each label has a unique path to the root in the switching, so above the subdivision only a common stem can survive. Conversely the pruned switching supplies a subdivision. Write
+\[
+ w(b)=\prod_v
+ \begin{cases}
+ \gamma_v &\text{first parent},\\
+ 1-\gamma_v &\text{second parent},
+ \end{cases}
+ \qquad q(g)=\sum_{b:T(b)=g} w(b),
+\]
+where the product is over reticulations. At finite lengths distinct lineages may choose different parents. Ordinary switches alone need not describe the topology law~\cite{zhu}.
+
+Let $A$ be the product of $1-e^{-t_{vp}}$ over edges whose child is an internal tree vertex. These are the only finite edges at which two arrivals can first fail to coalesce in the coupling.
+
+\begin{theorem}\label{thm:domination}
+For any legal inheritance probabilities and nonnegative edge durations,
+$p(g)\ge A q(g)$ for every clade family $g$.
+\end{theorem}
+\begin{proof}
+For a fixed $b$, require the first route coordinate at every reticulation to select $b_v$, whether or not the vertex is used. At each edge in the product require its first wait coordinate $U$ to satisfy $U<1-e^{-t_{vp}}$. These are restrictions on distinct coordinates. Their rectangle has mass $Aw(b)$. Different switchings give disjoint rectangles.
+
+On this event compare the two traversals on identical pending lists. Before each step, the length waiting at a vertex plus its number of unprocessed children is at most its outdegree. This holds initially. An internal tree vertex has at most two arrivals. If there are two, their only pair merges before the parent endpoint by the clock condition. A reticulation receives at most one, so its first route suffices. Leaves send one and each parent receives at most one lineage from this step, preserving the bound. The root has at most two arrivals, so its completed clades agree as well. The argument holds on the full-measure cube of proper draws. Summing the rectangle masses over $T(b)=g$ proves the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:law}
+Both $p$ and $q$ sum to one. With $\TV(p,q)=1-\sum_g\min(p(g),q(g))$,
+\[
+ \TV(p,q)\le1-A,\qquad |p(g)-q(g)|\le1-A .
+\]
+\end{theorem}
+\begin{proof}
+Sum over all clade families, assigning zero mass to unattained outputs. The simulation preimages are a measurable partition. For $q$, summing the weights gives the product of $\gamma_v+(1-\gamma_v)$. By Theorem~\ref{thm:domination} the minimum dominates $Aq(g)$ and the nonnegative residual $p-Aq$ sums to $1-A$. The difference at a coordinate is that residual minus $(1-A)q(g)$, with both terms between zero and $1-A$.
+\end{proof}
+
+\begin{theorem}\label{thm:tv}
+With fair inheritance and positive lengths,
+\[
+ \TV(p,q)\ \le\ 1-\prod_e(1-e^{-t_e})\ \le\ \sum_e e^{-t_e},
+ \qquad q(g)=2^{-r}d(g),
+\]
+where $d(g)$ counts switch vectors giving $g$.
+\end{theorem}
+\begin{proof}
+The switch vectors have equal weight. Apply Theorem~\ref{thm:law} and include the remaining factors, each in $[0,1]$. The product of numbers in $[0,1]$ changes by at most the sum of the individual absolute changes, by telescoping one factor at a time. Compare to the product of ones.
+\end{proof}
+
+\begin{corollary}\label{cor:marginal}
+Under the same assumptions, $|p(g)-2^{-r}d(g)|\le\sum_e e^{-t_e}$.
+\end{corollary}
+\begin{proof}
+Use the pointwise part of Theorem~\ref{thm:law}, include all factors and apply the product inequality in Theorem~\ref{thm:tv}.
+\end{proof}
+
+\section{Precision and tree display}
+For this section use fair inheritance, a common population scale, and $u=2^{-r}$. Put $L=r+m+3$. Give every leaf age zero and give each nonleaf of index $j$ age $(j+1)L$. Use the parent age minus the child age as duration.
+
+\begin{lemma}\label{lem:times}
+The tips are contemporaneous and every edge duration is at least $L$.
+\end{lemma}
+\begin{proof}
+A parent is a nonleaf and has index at least one greater than its child. Setting a leaf age to zero can only increase the difference.
+\end{proof}
+
+\begin{theorem}\label{thm:gap}
+The resulting topology probabilities satisfy
+\[
+ |p(g)-u d(g)|\le u/8,\qquad
+ d(g)=0\ \Rightarrow\ p(g)\le u/8,\qquad
+ d(g)>0\ \Rightarrow\ p(g)\ge 7u/8 .
+\]
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:times} and Corollary~\ref{cor:marginal}. Since $e\ge2$ and $m\le 2^m$,
+$\sum_e e^{-t_e}\le m e^{-L}\le m2^{-L}\le u/8$.
+The two implications use integrality of $d(g)$.
+\end{proof}
+
+\begin{corollary}\label{cor:relative}
+If $|\widehat p-p(g)|\le p(g)/4$, then $d(g)>0$ exactly when $\widehat p>u/2$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:gap} gives an upper bound $5u/32$ when $d(g)=0$ and a lower bound $21u/32$ otherwise.
+\end{proof}
+
+\begin{corollary}\label{cor:absolute}
+If $|\widehat p-p(g)|\le u/8$, then $d(g)>0$ exactly when $\widehat p>u/2$.
+\end{corollary}
+\begin{proof}
+The corresponding bounds from Theorem~\ref{thm:gap} are $u/4$ and $3u/4$.
+\end{proof}
+
+\begin{theorem}\label{thm:count}
+Under absolute error at most $u/8$,
+$\lfloor 2^r\widehat p+1/2\rfloor=d(g)$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:gap} and the estimation error give
+$|2^r\widehat p-d(g)|\le 1/4$. Adding $1/2$ puts the argument of the floor in $[d(g),d(g)+1)$.
+\end{proof}
+
+\begin{corollary}\label{cor:display}
+For the same accuracy, rounding counts precisely the vectors whose nonempty path-defined descendant sets form $g$.
+\end{corollary}
+\begin{proof}
+Substitute Lemma~\ref{lem:display} in the count in Theorem~\ref{thm:count}.
+\end{proof}
+
+\paragraph{Computational consequence.}
+Huber, Moulton, Steel and Wu~\cite[Theorem~5]{huber} prove that tree display is NP-complete even for binary compressed tree-sibling networks. The reduction preserves the input graph and target tree. Computing the clade family and assigning the above integer ages take polynomial time. The absolute tolerance and the decision threshold have $O(r+1)$ bits. Thus Corollaries~\ref{cor:relative} and~\ref{cor:absolute} give an NP-hardness reduction with one evaluation, assuming a rational output that can be compared with the threshold. Uniform polynomial time with success probability at least $2/3$ would imply $\mathrm{NP}\subseteq\mathrm{BPP}$. This applies already to one observed topology. The construction uses positive durations on the incoming reticulation edges and does not address a zero-duration horizontal-edge convention. No counting-complexity assumption is needed.
+
+\section{Sampling whole genealogies}
+At a single locus write $Y=f(G)\in[0,1]$, $\mu=\E Y=\sum_g p(g)f(g)$ and $\overline Y=s^{-1}\sum_{j=1}^s Y_j$ for independent draws. Throughout this section $s\ge1$. Write $R(d)=\Pr(|\overline Y-\mu|>d)$. All concentration claims concern the selected network and fixed scores. They use only the boundedness and measurability of the simulation output and therefore apply to the draw map even for formal parameter values outside the biological range.
+
+\begin{theorem}\label{thm:tails}
+For any locus-specific route probabilities and $0<z<1$, $\mu\in[0,1]$ and
+\[
+ R(z)\le2e^{-2sz^2},\qquad R(\mu z)\le2\exp\!\left(-s\mu\,\frac{z^2}{2+z}\right).
+\]
+\end{theorem}
+\begin{proof}
+The mean formula follows by integrating the finite score decomposition on topology fibers. Put $M(t)=\E e^{t(Y-\mu)}$. For $t>0$, if $M(t)$ and $M(-t)$ are at most $e^y$, Markov's inequality for the exponential of the centered sum in each direction gives
+$R(d)\le 2\exp(s(y-td))$. Independence gives the product of the moments. Hoeffding's lemma for $[0,1]$~\cite{hoeffding} allows $y=t^2/8$. Use $t=4z$ and $d=z$.
+
+For relative error, convexity yields $e^{tY}\le1+Y(e^t-1)$ for either sign. Hence $M(t)\le\exp(\mu(e^t-1-t))$. Set $t=\log(1+z)>0$. Then
+\[
+ e^{-t}-1+t \ \le\ e^t-1-t
+ =z-t\ \le\ tz-\frac{z^2}{2+z}.
+\]
+The first inequality is $\sinh(t)\ge t$. The last follows from $\log(1+z)\ge2z/(2+z)$, since the derivative of the difference is $z^2/((1+z)(2+z)^2)$ and the difference vanishes at zero. Use $y=\mu(tz-z^2/(2+z))$ and $d=\mu z$.
+\end{proof}
+
+\begin{corollary}\label{cor:additive}
+With positive lengths and fair inheritance, for $0<\eps,\delta<1$, $s\ge\log(2/\delta)/(2\eps^2)$ suffices for $R(\eps)\le\delta$.
+\end{corollary}
+\begin{proof}
+Substitute the sample bound into the first tail in Theorem~\ref{thm:tails}. With all probabilities $1/2$ the shift on route coordinates vanishes.
+\end{proof}
+
+\begin{corollary}\label{cor:indicator}
+With positive lengths and fair inheritance, for a topology indicator with $p(g)\ge p_*>0$ and $0<z,\delta<1$,
+$s\ge3\log(2/\delta)/(z^2 p_*)$ suffices for $R(p(g)z)\le\delta$.
+\end{corollary}
+\begin{proof}
+The indicator has mean $p(g)$. Use $2+z\le3$ and the mean floor in Theorem~\ref{thm:tails}.
+\end{proof}
+
+\paragraph{From one locus to the data likelihood.}
+A joint replicate draws the full locus vector with independent coordinates. Its score is $Y=\prod_i f_i(G_i)$. The alternative factorwise estimator draws $s$ times per locus to form means $\widehat p_i$ and returns $\widehat P=\prod_i\widehat p_i$.
+
+\begin{theorem}\label{thm:batch}
+A joint replicate has mean $P$. For any $z>0$, the average of $s$ independent joint replicates satisfies
+$\Pr(|\overline Y-P|>z)\le2e^{-2sz^2}$.
+\end{theorem}
+\begin{proof}
+The bounded measurable product integrates to the product of the integrals. It lies in $[0,1]$, so Hoeffding's lemma bounds its centered exponential moment by $\exp(t^2/8)$ for any $t$. Exponential Markov bounds with $t=\pm 4z$ give the two tails.
+\end{proof}
+
+\begin{theorem}\label{thm:factors}
+Let $0<a,z<1$ with $la\le z/2$. For independent simulations at each locus and a common lower bound $p_i\ge p_*$, the factorwise estimator satisfies
+\[
+ \Pr(|\widehat P-P|>Pz)\ \le\
+ 2l\exp\!\left(-s p_*\frac{a^2}{2+a}\right).
+\]
+\end{theorem}
+\begin{proof}
+For each projection to a single locus, Theorem~\ref{thm:tails} bounds the probability of $|\widehat p_i-p_i|>p_i a$. Take the union bound. On the complementary event,
+\[
+ P(1-a)^l\le\widehat P\le P(1+a)^l .
+\]
+Bernoulli's inequality gives $(1-a)^l\ge1-la\ge1-z$. Also $(1+a)^l\le e^{la}\le1+z$ since $\log(1+z)\ge 2z/(2+z)\ge z/2$.
+\end{proof}
+
+For $l>0$, take $a=z/(2l)$ and $p_*>0$. Then $O(l^2\log(2l/\delta)/(p_*z^2))$ samples per locus suffice even when joint successes are extremely rare. An additive guarantee alone can be uninformative about a likelihood ratio when the denominator is tiny.
+
+\section{Implementation with rational random choices}
+The exact-draw model permits an exponential clock in one step. To obtain a bit algorithm, take nonnegative rational durations and rational inheritance probabilities in binary. Assume fixed topology scores computable in polynomial time with rational outputs, as for indicators and normalized tables. We describe the probability identities used by the implementation, then bound its resource use.
+
+\begin{theorem}\label{thm:proposal}
+For $0\le a\le1$ and integer $k\ge0$, put
+\[
+ q_k=2^{-(k+1)},\quad c_k=\frac{(2a)^k}{2k!},\quad
+ \pi_a(k)=e^{-a}\frac{a^k}{k!}.
+\]
+Then $0\le c_k\le1$, $\sum_k q_k c_k=e^a/4\ge1/4$, and
+$q_k c_k/(e^a/4)=\pi_a(k)$.
+\end{theorem}
+\begin{proof}
+Induction gives $2^k\le2k!$, including $k=0,1$. Multiply $q_k c_k=a^k/(4k!)$, use the exponential series, and normalize.
+\end{proof}
+
+Counting initial ones before a zero in a fair bit stream gives $q_k$. Accept with probability $c_k$ and repeat on rejection. Theorem~\ref{thm:proposal} gives an exact Poisson count. For a rational coin $b/d$, draw a uniform integer below $d$ by rejecting out-of-range strings of $\lceil\log_2 d\rceil$ bits, and test whether it is less than $b$. Use zero bits at $d=1$.
+
+\begin{lemma}\label{lem:thinning}
+The no-success identity is
+$\sum_{k\ge0}\pi_a(k)(1-b)^k=\exp(-ab)$.
+\end{lemma}
+\begin{proof}
+Factor out $e^{-a}$ and use the exponential series at $a(1-b)$. The identity holds for real arguments, with the probability interpretation for $a\ge0$ and $0\le b\le1$.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+For $i,j\ge0$,
+\[
+ \pi_a(i+j)\binom{i+j}{j}(1-b)^i b^j
+ =\pi_{a(1-b)}(i)\pi_{ab}(j).
+\]
+\end{lemma}
+\begin{proof}
+Cancel factorials using $\binom{i+j}{j}i!j!=(i+j)!$ and split $e^{-a}=e^{-a(1-b)}e^{-ab}$.
+\end{proof}
+
+\paragraph{A block on a finite edge.}
+Start with $k\ge2$ active lineages and $t>0$ time left. Freeze $R=\binom{k}{2}$, put $h=\min(t,1/R)$ and draw a Poisson count of mean $a=Rh$. For each tick, choose a uniform unordered pair among $k$ slots. If both are live, merge the corresponding lineages and compact the live slots. Ignore other pairs. Keep the original $k$ slots for the rest of the block. Subtract $h$, then repeat with a fresh rate if at least two lineages and positive time remain. At the root directly merge uniform live pairs until one lineage remains.
+
+This is uniformization of a finite-state jump process~\cite[Proposition~1]{rao}. To see why, assign the ticks independent uniform times within the block and process them in order. The realized times are unnecessary because their ordering simply permutes independent pair draws. Lemma~\ref{lem:split} applied at any partition point, then recursively, gives independent Poisson counts on disjoint subintervals with means equal to rate times duration. With $j$ live slots the next proposal is effective with probability $\binom j2/R$. Lemma~\ref{lem:thinning} gives survival $e^{-u\binom j2}$ over time $u$ before a merger. Every effective pair is uniform. Equivalently, in a small interval of length $u$, each pair merges with probability $u+O(u^2)$, and the probability of multiple ticks is $O(u^2)$. Thus the generator has rate one per live pair. Independent blocks concatenate the same coalescent transition kernels. Changing the proposal rate at a block boundary conditioned on the incoming state preserves them.
+
+A multifurcation simply pools all incoming lineages. Resolving it into binary tree vertices joined by zero durations gives the same distribution, since an exponential wait is almost surely positive. Incoming order has no effect on uniform pair selection or independent routes. For a unary root the finite population on its only edge concatenates with the unbounded ancestral population. A lone leaf has deterministic topology. These observations cover the tree degrees allowed by the network convention in~\cite[Definition~1]{wen}.
+
+\paragraph{Expected bit cost.}
+Take $D=1+K^2+d$, where $d$ bounds the bit length of every rational input denominator for the locus. A remaining duration has denominator dividing the original denominator times $K!$, since every rate $\binom{k}{2}$ divides $K!$. Consequently the block mean has denominator of at most $D$ bits. Given proposal $j$, the denominator of the acceptance probability is at most $2\,\mathrm{den}(a)^j j!$. The bit width for rejection sampling is bounded by $1+jD+j^2$, and the expected number of bit strings is at most two. The geometric proposal uses $j+1$ bits and has first and second moments $1$ and $3$. A trial therefore costs at most $10+2D$ expected bits. Independent repetitions with acceptance at least $1/4$ give at most $40+8D$ expected bits per count. This uses the renewal equation for total expected cost, so independence of cost and acceptance within a trial is unnecessary.
+
+Two ordered draws, on $k$ then $k-1$ choices, give the unordered pair by skipping the first index in the second draw. They use at most $4K$ expected bits. The block has expected count at most one. A full block starts with all slots live and merges at least one pair with probability $1-e^{-1}\ge1/2$. Hence the expected number of full blocks on an edge is at most $2(K-1)$, by summing the geometric waiting bounds for successive decreases of the live count. At most one final partial block is needed. Including the reticulation coins and the root, an upper bound on the expected bit requests for one locus is
+\[
+ H=m(2K+1)(40+8D+4K)+2DKr+4K^2 .
+\]
+This bound is independent of the duration numerators. For a batch use the sum of the per-locus bounds.
+
+\begin{theorem}\label{thm:timeout}
+Let $F,G\in[0,1]$ be measurable scores on a common probability space and $C$ a nonnegative integrable cost. Suppose $F=G$ on $C\le B$, where $B>0$. For $s\ge1$ independent replicates and any $d>0$,
+\[
+ \Pr\!\left(\left|\overline G-\E F\right|> d+\frac{\E C}{B}\right)
+ \le 2e^{-2sd^2}.
+\]
+\end{theorem}
+\begin{proof}
+The pointwise difference has absolute value at most $C/B$, so the means differ by at most $\E C/B$. By the triangle inequality the event implies $|\overline G-\E G|>d$. Hoeffding's bounded-variable estimate~\cite[Theorem~2]{hoeffding} follows here by applying the centered exponential moment bound at $\pm4d$ and summing the tail bounds.
+\end{proof}
+
+\paragraph{Polynomial running time.}
+Use an independent random bit stream per replicate. If the next request would exceed $B$ bits, return score zero for that replicate. This agrees with the uncapped score whenever its random bit cost is at most $B$. For additive accuracy take $H$ for the batch, $B=\lceil2H/\eps\rceil$ and
+\[
+ s=\left\lceil 2\lceil\log_2(2/\delta)\rceil/\eps^2\right\rceil .
+\]
+Theorems~\ref{thm:batch} and~\ref{thm:timeout} with $d=\eps/2$ give absolute error at most $\eps$ except with probability $\delta$.
+
+For relative accuracy and $l>0$, let $a=z/(2l)$ and assume a known $p_*>0$ below every factor. At locus $i$ use its own $H_i$ and
+\[
+ B_i=\left\lceil\frac{2H_i}{a p_*}\right\rceil,\qquad
+ s=\left\lceil\frac{24\lceil\log_2(2l/\delta)\rceil}{a^2 p_*}\right\rceil .
+\]
+The capped mean $p_i'$ satisfies $p_i-a p_*/2\le p_i'\le p_i$, in particular $p_i'\ge p_*/2$. A relative error $a/2$ about $p_i'$ suffices for error $a p_i$ about $p_i$. The bounded-variable argument of Theorem~\ref{thm:tails} gives probability at most $2\exp(-s a^2 p_*/24)$ of exceeding that relative tolerance. Union bounding and multiplying the factor bounds as in Theorem~\ref{thm:factors} gives relative error $z$ for the product with failure probability at most $\delta$. The empty product is returned exactly.
+
+The integer ceilings of binary logarithms use bit lengths. Each block proposal consumes at least one bit. All repeated random-integer trials with positive width are charged to the cutoff. A proposal exceeding the cap terminates the replicate before constructing its acceptance fraction. Factorials and powers up to proposal index $B$ have polynomial bit length in $B$ and the input size. The other list, clade and arithmetic operations, including sums of rational scores, have polynomial cost in the input size and the budgets. Thus additive accuracy costs polynomial time in the input size, $1/\eps$ and $\log(1/\delta)$. The relative algorithm has polynomial dependence on $1/z$ and $1/p_*$ in place of $1/\eps$. No bound on posterior mixing, on sequence likelihoods or on densities at exact gene-tree branch lengths is asserted.
+
+\paragraph{Verification scope.}
+The Lean statements cover the numbered results using the binary finite-coordinate simulation for the network theorems. The probability identities and cutoff theorem concern their displayed mathematical quantities. The identification of the jump process with the bit implementation, the bit-cost analysis, the multifurcation reduction and the complexity consequence using the external display theorem are mathematical arguments in the text. The Python implementation and its checks are separate from the Lean kernel.
+
+\begin{thebibliography}{9}
+\bibitem{wen} D. Wen, Y. Yu and L. Nakhleh. \href{https://doi.org/10.1371/journal.pgen.1006006}{Bayesian inference of reticulate phylogenies under the multispecies network coalescent}. \emph{PLOS Genetics} 12 (2016), e1006006.
+\bibitem{fogg} J. Fogg, E. S. Allman and C. An\'e. \href{https://doi.org/10.1093/sysbio/syad030}{PhyloCoalSimulations: A simulator for network multispecies coalescent models, including a new extension for the inheritance of gene flow}. \emph{Systematic Biology} 72 (2023), 1171--1179.
+\bibitem{zhu} J. Zhu, Y. Yu and L. Nakhleh. \href{https://doi.org/10.1186/s12859-016-1269-1}{In the light of deep coalescence: revisiting trees within networks}. \emph{BMC Bioinformatics} 17 (2016), 415.
+\bibitem{huber} K. T. Huber, V. Moulton, M. Steel and T. Wu. \href{https://doi.org/10.1007/s00285-016-0993-5}{Folding and unfolding phylogenetic trees and networks}. \emph{Journal of Mathematical Biology} 73 (2016), 1761--1780.
+\bibitem{hoeffding} W. Hoeffding. \href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}. \emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\bibitem{rao} V. Rao and Y. W. Teh. \href{https://www.jmlr.org/papers/v14/rao13a.html}{Fast MCMC sampling for Markov jump processes and extensions}. \emph{Journal of Machine Learning Research} 14 (2013), 3295--3320.
+\end{thebibliography}
+\end{document}

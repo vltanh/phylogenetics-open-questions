@@ -1,0 +1,288 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{The topology determined by phylogenetic tripartitions}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Equal sets of unweighted arc tripartitions of rooted leaf-labelled
+DAGs are equivalent to isomorphism of a labelled quotient with
+two orders. On visible vertices the orders are directed reachability
+and root domination, with chains of identical leaf support contracted.
+Invisible vertices supply a family of ideals in the reachability order.
+For multisets, each class or ideal has a weight equal to the total
+indegree of its preimages. The correspondence holds for arbitrary
+rooted leaf-labelled DAGs. Examples exhibit arc and invisible
+reachability information that equality can leave undecided.
+\end{abstract}
+
+\section{The tripartitions and the quotient}
+
+Let \(N\) be a finite rooted DAG with a nonempty set \(X\) of
+labels in bijection with its sinks. All vertices are reachable from
+the root \(r\), and paths of length zero are allowed. Write
+\(u\succeq_R v\) if \(u\) reaches \(v\), and \(u\succeq_D v\)
+if every root-to-\(v\) path contains \(u\). The second relation
+is root domination \cite[Sec.~1]{dominators}. The two leaf
+supports at \(v\) are
+\[
+ C(v)=\{x\in X: v\succeq_R x\},\qquad
+ A(v)=\{x\in X: v\succeq_D x\}.
+\]
+We identify a label with its vertex in these formulas.
+In \cite[Sec.~3, pp.~358--359]{trip}, an arc with head \(v\)
+has unweighted tripartition
+\(\theta(v)=(A(v),C(v)\setminus A(v),X\setminus C(v))\).
+This is equivalent to the ordered pair \((C(v),A(v))\).
+A multiset counts each occurrence of this unweighted descriptor
+once per incoming arc. The question in \cite[Sec.~10, p.~369]{trip} asks what
+equality of sets or multisets of such tripartitions means
+topologically.
+
+Call a vertex visible if \(A(v)\ne\varnothing\). On the visible
+vertices, contract vertices with the same \(C\) and the same \(A\)
+into one class. Keep both orders \(\succeq_R,\succeq_D\) restricted
+from \(N\), and mark each class by any leaf label whose vertex it
+contains. The quotient keeps the orders simultaneously on one set
+of classes. Lemma~\ref{lem:quotient} shows that a class is a
+convex chain in each order, and comparisons across distinct classes
+are independent of the representatives.
+
+For an invisible vertex \(z\), keep the following ideal in the
+quotient reachability order:
+\[
+ J(z)=\{Q:\text{each marked label reachable from }Q
+              \text{ is reachable from }z\}.
+\]
+Downward closure follows because a descendant class can reach
+only labels already reachable from its ancestor class. Keep one
+copy of each distinct ideal at first. Equivalently, each ideal
+can be specified by its maximal classes. Also record whether
+the root's visible class contains any vertex other than the root.
+For multisets, weight a visible class by the total indegree of its
+vertices, and weight each ideal by the total indegree of the
+invisible vertices producing it. The root vertex itself contributes
+zero. These definitions use only the two path relations, taxon
+markings, and indegrees of the original graph.
+
+\begin{theorem}\label{thm:main}
+Let \(N,N'\) be rooted leaf-labelled DAGs on the same nonempty
+label set. Their arc tripartition sets are equal if and only if
+there is a bijection of their visible quotient classes preserving
+both orders and the leaf markings, carrying the family of
+invisible ideals onto the other, and preserving the recorded
+root-class flag. Their arc tripartition multisets are equal if
+and only if such a bijection also preserves all class and
+ideal weights.
+\end{theorem}
+
+\section{Recovering the orders}
+
+If \(v\) dominates a leaf \(x\) and \(u\) reaches \(x\),
+then \(u\) and \(v\) are comparable in reachability: a root-to-\(u\)
+path followed by a path from \(u\) to \(x\) passes through \(v\).
+Acyclicity ensures that the concatenation is a path. This is the
+same witness used in \cite[Lemma~33 and Corollary~13]{clusters}
+for tree-child networks. If
+both \(u\) and \(v\) dominate \(x\), then they are also comparable
+in domination. For instance, if \(u\ne v\) and \(u\) reaches \(v\),
+append a \(v\)-to-\(x\) path to any root-to-\(v\) path.
+Since \(u\) cannot occur after \(v\) on this path, every
+root-to-\(v\) path contains \(u\).
+
+A second observation concerns equal reachable leaf supports.
+If \(u\) and \(v\) are visible, \(u\ne v\), and \(C(u)=C(v)\),
+they are comparable by the first observation.
+If \(u\) reaches \(v\), choose \(x\in A(u)\). This leaf lies in
+\(C(v)\), and appending a \(v\)-to-\(x\) path to any root-to-\(v\)
+path shows that \(u\) dominates \(v\).
+
+\begin{lemma}\label{lem:quotient}
+For visible vertices \(u,v\) in different classes, the two comparisons
+are given by
+\begin{align*}
+ u\succeq_R v
+ &\ \Longleftrightarrow\
+ C(v)\subsetneq C(u)\ \text{ or }\
+ \big(C(v)=C(u)\ \text{ and }\ A(v)\subsetneq A(u)\big), \\
+ u\succeq_D v
+ &\ \Longleftrightarrow\
+ A(v)\subsetneq A(u)\ \text{ or }\
+ \big(A(v)=A(u)\ \text{ and }\ C(v)\subsetneq C(u)\big).
+\end{align*}
+The vertices of a single class form a convex chain in both visible
+orders, with the same internal ordering in each.
+\end{lemma}
+
+\begin{proof}
+For proper inclusion of the \(C\)-sets, choose \(x\in A(v)\).
+Then \(u\) reaches \(x\) and is comparable to \(v\).
+The relation \(v\succeq_R u\) would contradict the proper inclusion.
+If the \(C\)-sets are equal, the second observation orders the
+vertices in reachability and domination, and the strict inclusion
+of their unequal \(A\)-sets fixes its direction.
+
+For proper inclusion of the \(A\)-sets the two vertices dominate
+any \(x\in A(v)\). Since they are comparable in domination and
+\(A(v)\subsetneq A(u)\), the direction is \(u\succeq_D v\).
+If their nonempty \(A\)-sets are equal, they still dominate a
+common leaf and the strict inclusion of their unequal \(C\)-sets
+fixes their order. These arguments also give the forward
+implications, since the corresponding leaf support shrinks
+along each order.
+
+For vertices in the same class, their common nonempty \(A\)-set
+makes them a chain. Suppose \(w\) is a visible vertex between
+two of them in the reachability order. Its \(C\)-set lies between
+the two identical \(C\)-sets, hence equals them. Both reachability
+comparisons with \(w\) then give domination comparisons by the
+second observation. Its \(A\)-set therefore also lies between two
+identical sets. A vertex between the endpoints in the domination
+order is also between them in the reachability order, proving
+convexity there as well.
+\end{proof}
+
+\section{Proof and reconstruction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+From the given arc tripartitions obtain pairs \((C,A)\).
+Every nonroot vertex has at least one incoming arc. Thus the pairs
+with nonempty \(A\), together with the root's known pair \((X,X)\),
+are exactly the visible classes. The presence of \((X,X)\) before
+this addition gives the root-class flag. The root may be the only
+vertex of its class, in which case this pair is absent from the
+arc representation.
+
+Use Lemma~\ref{lem:quotient} to obtain the two orders.
+A leaf \(x\) belongs to the class with pair \((\{x\},\{x\})\).
+For each pair \((C,\varnothing)\), form the ideal of visible
+classes whose reachable leaf supports are contained in \(C\).
+In the multiset case, each original multiplicity is the sum
+of the indegrees of the vertices with its pair. This is exactly
+the corresponding weight. The weight of the root class is zero
+if its pair is absent from the arc multiset.
+
+Conversely, in the quotient recover the \(C\)-set of a visible
+class by collecting labels of the classes it reaches, allowing
+its own labels. Recover the \(A\)-set by collecting labels of
+the classes it dominates. These operations agree with the original
+vertex orders by Lemma~\ref{lem:quotient}. For each invisible
+ideal recover its \(C\)-set from the leaf markings on the
+classes in the ideal. Indeed leaf \(x\) is in an ideal precisely
+when its singleton support \(\{x\}\) is reachable from the
+invisible vertex. Each invisible vertex has empty \(A\)-set by definition.
+The flag recovers whether the root class contributed an arc
+tripartition. The weights in the multiset case give the occurrence
+counts. The maps are inverse on the descriptors, and all
+reconstructions are invariant under the specified bijections.
+\end{proof}
+
+The order tests and ideal tests yield a direct reconstruction
+algorithm. If \(q\) is the number of distinct tripartitions
+plus one for the root, use incidence vectors of length \(|X|\).
+Pairwise subset tests then construct both order tables and the
+ideal table in \(O(q^2|X|)\) time after the distinct descriptors
+have been collected.
+
+\section{Information within an equivalence class}
+
+The order quotient can remain the same after changes to shortcuts.
+The following binary tree-child example shows that
+equal arc tripartition multisets can leave individual shortcut
+arcs undecided. Use leaf labels \(a,b,c,d,e,f\) and shared arcs
+\[
+\begin{array}{rcl@{\qquad}rcl}
+ r &\to& x,y & x &\to& p\\
+ y &\to& q & p &\to& a,g\\
+ q &\to& b,g & g &\to& z\\
+ z &\to& u,v & u &\to& c,h\\
+ v &\to& d,k & h &\to& e\\
+ k &\to& f &&&
+\end{array}
+\]
+and add \(x\to h,\ y\to k\) in the first graph or
+\(x\to k,\ y\to h\) in the second graph. Each added arc
+has an alternate route through \(g,z\), so the reachability
+relations coincide. The strict ancestors of \(e\) other than
+itself are \(r,h\) in both graphs. Its two paths through the
+parents of \(g\) already avoid having either \(x\) or \(y\)
+as a dominator, and its direct shortcut avoids \(g,z,u\).
+The same reasoning gives \(r,k\) for \(f\), and the paths to
+the four other leaves do not change. Thus all strict leaf
+supports and all indegrees agree in the two graphs. Any
+label-preserving isomorphism must fix \(x\), the root child
+that reaches \(a\), and \(h\), the parent of \(e\). The
+arc \(x\to h\) is present in only one graph.
+
+Invisible vertices can even have different reachability
+relations. Take leaves \(a,b\), hybrids \(h\to a\) and
+\(k\to b\), and three vertices \(i,j,l\), each with arcs
+to both hybrids. In one network the root has children
+\(i,j,l\). In the other, it has children \(i,l\), and
+\(i\) has the additional child \(j\). The two different
+root branches allow a route to each leaf avoiding any
+one of \(i,j,l\) in either graph. Those vertices are
+invisible and each reaches both labels. The root, hybrids,
+and leaves have the same leaf supports and indegrees in
+the two graphs. Hence the arc multisets are equal,
+although the invisible induced reachability orders differ.
+
+\section{Earlier topology results}
+
+Francis, Huson, and Steel define their normalisation from
+the reachability order on visible vertices, taking its Hasse
+diagram and suppressing subdivision vertices
+\cite[Sec.~2]{normal}. Our two orders are inherited from
+the original network before taking the common quotient.
+The domination order uses paths in the original network.
+Cardona, Rossell\'o, and Valiente prove that the arc tripartition
+set determines a tree-child network with pairwise incomparable
+hybrid parents \cite[Theorem~8 and Corollary~9]{trip}.
+Huber, Moulton, and Spillner reconstruct compressed 1-nested
+networks from sets of strict and non-strict leaf pairs
+\cite[Definition~3 and Theorems~6 and~12]{hms}.
+Their vertex encoding is obtained by adjoining the known root
+pair \((X,\varnothing)\) to the pairs from arcs. Theorem~19
+recovers the original arcs in that class, including shortcuts
+that complete reticulation cycles.
+
+\paragraph{Credits.}
+Gabriel Cardona, Francesc Rossell\'o, and Gabriel Valiente posed
+the question. The-Anh Vu-Le directed the Formal Phylogenetics
+investigation.
+
+\begin{thebibliography}{9}
+\bibitem{trip}
+G.~Cardona, F.~Rossell\'o, and G.~Valiente.
+Tripartitions do not always discriminate phylogenetic networks.
+\emph{Math.\ Biosci.}, 211:356--370, 2008.
+\href{https://doi.org/10.1016/j.mbs.2007.11.003}{doi:10.1016/j.mbs.2007.11.003}.
+\bibitem{dominators}
+T.~Lengauer and R.~E.~Tarjan.
+A fast algorithm for finding dominators in a flowgraph.
+\emph{ACM Trans.\ Program.\ Lang.\ Syst.}, 1:121--141, 1979.
+\href{https://doi.org/10.1145/357062.357071}{doi:10.1145/357062.357071}.
+\bibitem{normal}
+A.~Francis, D.~H.~Huson, and M.~Steel.
+Normalising phylogenetic networks.
+\emph{Mol.\ Phylogenet.\ Evol.}, 163:107215, 2021.
+\href{https://doi.org/10.1016/j.ympev.2021.107215}{doi:10.1016/j.ympev.2021.107215}.
+\bibitem{clusters}
+M.~Hellmuth, D.~Schaller, and P.~F.~Stadler.
+Clustering systems of phylogenetic networks.
+\emph{Theory Biosci.}, 142:301--358, 2023.
+\href{https://doi.org/10.1007/s12064-023-00398-w}{doi:10.1007/s12064-023-00398-w}.
+\bibitem{hms}
+K.~T.~Huber, V.~Moulton, and A.~Spillner.
+Computing consensus networks for collections of 1-nested phylogenetic networks.
+\emph{J. Graph Algorithms Appl.}, 27:541--563, 2023.
+\href{https://doi.org/10.7155/jgaa.00633}{doi:10.7155/jgaa.00633}.
+\end{thebibliography}
+\end{document}

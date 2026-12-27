@@ -91,10 +91,14 @@ def InternalEdge {α : Type*} [Fintype α] [DecidableEq α] (T : Hierarchy α) :
   {C : Finset α // C ∈ T.clusters ∧ 2 ≤ C.card ∧ C ≠ Finset.univ}
 
 instance {α : Type*} [Fintype α] [DecidableEq α] (T : Hierarchy α) :
-    Fintype (InternalEdge T) := Fintype.ofFinite _
+    Fintype (InternalEdge T) := by unfold InternalEdge; infer_instance
 
 def separates {α : Type*} [DecidableEq α] (C : Finset α) (a b c : α) : Prop :=
   a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+instance {α : Type*} [DecidableEq α] (C : Finset α) (a b c : α) : Decidable (separates C a b c) := by
+  unfold separates
+  infer_instance
 
 def tripleIncidence {α R : Type*} [Fintype α] [DecidableEq α]
     (T : Hierarchy α) (a b c : R → α) : Matrix R (InternalEdge T) ℝ :=
@@ -104,6 +108,11 @@ def tripleIncidence {α R : Type*} [Fintype α] [DecidableEq α]
 def onTriplePath {α : Type*} [Fintype α] [DecidableEq α]
     (T : Hierarchy α) (a b c : α) (e : InternalEdge T) : Prop :=
   mrca T {a, b} ⊆ e.val ∧ e.val ⊂ mrca T {a, b, c}
+
+instance {α : Type*} [Fintype α] [DecidableEq α] (T : Hierarchy α)
+    (a b c : α) (e : InternalEdge T) : Decidable (onTriplePath T a b c e) := by
+  unfold onTriplePath
+  infer_instance
 
 def triplePathLength {α : Type*} [Fintype α] [DecidableEq α]
     (T : Hierarchy α) (a b c : α) (length : InternalEdge T → ℝ) : ℝ :=
@@ -190,7 +199,8 @@ theorem column_in_cone (A : Matrix R E ℝ) (j : E) :
   · intro k
     simp only [Pi.single_apply]
     split_ifs <;> norm_num
-  · simp [Matrix.mulVec_single]
+  · simp [Matrix.mulVec_single, Matrix.col]
+    rfl
 
 theorem columns_factorization {A : Matrix R E ℝ} {B : Matrix R F ℝ}
     (h : ∀ j, (fun i => A i j) ∈ ColumnCone B) :
@@ -244,7 +254,7 @@ theorem zero_invisible_bounds {B : Matrix R F ℝ} (hB : Binary B)
     refine ⟨hy j, le_trans ?_ (Finset.single_le_sum (fun r hr => ht r) (Finset.mem_univ i))⟩
     have hle := Finset.single_le_sum
       (fun k hk => mul_nonneg (hn i k) (hy k)) (Finset.mem_univ j)
-    simpa only [hi, one_mul] using hle
+    simpa only [Matrix.mulVec, dotProduct, hi, one_mul] using hle
   · simp only [zeroInvisible, if_neg hv]
     exact ⟨le_rfl, Finset.sum_nonneg (fun i hi => ht i)⟩
 
@@ -275,7 +285,7 @@ theorem positive_inclusion_columns {A : Matrix R E ℝ} {B : Matrix R F ℝ}
   have hc : IsCompact cube := isCompact_Icc
   have hclosed : IsClosed (B.mulVec '' cube) := (hc.image (continuous_mulVec B)).isClosed
   let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
-  let x : ℕ → E → ℝ := fun n k => (Pi.single j 1) k + ε n
+  let x : ℕ → E → ℝ := fun n k => (Pi.single j (1:ℝ) : E → ℝ) k + ε n
   have hepos : ∀ n, 0 < ε n := by intro n; dsimp [ε]; positivity
   have hele : ∀ n, ε n ≤ 1 := by
     intro n
@@ -285,14 +295,14 @@ theorem positive_inclusion_columns {A : Matrix R E ℝ} {B : Matrix R F ℝ}
   have hxpos : ∀ n, Positive (x n) := by
     intro n k
     dsimp [x]
-    have hs : 0 ≤ (Pi.single j (1 : ℝ)) k := by
+    have hs : 0 ≤ (Pi.single j (1 : ℝ) : E → ℝ) k := by
       simp only [Pi.single_apply]
       split_ifs <;> norm_num
     linarith [hepos n]
   have hxbound : ∀ n k, x n k ≤ 2 := by
     intro n k
     dsimp [x]
-    have hs : (Pi.single j (1 : ℝ)) k ≤ 1 := by
+    have hs : (Pi.single j (1 : ℝ) : E → ℝ) k ≤ 1 := by
       simp only [Pi.single_apply]
       split_ifs <;> norm_num
     linarith [hele n]
@@ -309,18 +319,19 @@ theorem positive_inclusion_columns {A : Matrix R E ℝ} {B : Matrix R F ℝ}
         exact hb.trans (bounded_observation hA (hxbound n))
     · rw [zero_invisible_preserves hB, he]
   have heps : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  have hxlim : Tendsto x atTop (𝓝 (Pi.single j (1 : ℝ))) := by
+  have hxlim : Tendsto x atTop (𝓝 (Pi.single j (1 : ℝ) : E → ℝ)) := by
     apply tendsto_pi_nhds.2
     intro k
-    have ht : Tendsto (fun n => (Pi.single j (1 : ℝ)) k + ε n) atTop
-        (𝓝 ((Pi.single j (1 : ℝ)) k + 0)) := tendsto_const_nhds.add heps
+    have ht : Tendsto (fun n => (Pi.single j (1 : ℝ) : E → ℝ) k + ε n) atTop
+        (𝓝 ((Pi.single j (1 : ℝ) : E → ℝ) k + 0)) := tendsto_const_nhds.add heps
     simpa only [add_zero] using ht
   have hlim := (continuous_mulVec A).continuousAt.tendsto.comp hxlim
   have hcol : A.mulVec (Pi.single j 1) ∈ B.mulVec '' cube :=
     hclosed.mem_of_tendsto hlim (Eventually.of_forall hmem)
   obtain ⟨y, hy, he⟩ := hcol
   refine ⟨y, hy.1, ?_⟩
-  simpa [Matrix.mulVec_single] using he
+  rw [Matrix.mulVec_single] at he
+  simpa only [MulOpposite.op_one, one_smul] using! he
 
 /-- Exact equality of strictly positive length images is equivalent to a finite cone certificate. -/
 theorem positive_images_iff_certificate {A : Matrix R E ℝ} {B : Matrix R F ℝ}
@@ -382,7 +393,7 @@ theorem separates_iff_path (T : Hierarchy α) (a b c : α) (e : InternalEdge T) 
   have hc : c ∈ mrca T {a, b, c} := ht.2.1 (by simp)
   constructor
   · rintro ⟨hae, hbe, hce⟩
-    have hpair : ({a, b} : Finset α) ⊆ e.val := by simp [hae, hbe]
+    have hpair : ({a, b} : Finset α) ⊆ e.val := by simp [Finset.insert_subset_iff, hae, hbe]
     refine ⟨hp.2.2 e.val e.property.1 hpair, ?_⟩
     have hesub : e.val ⊆ mrca T {a, b, c} := by
       rcases T.laminar e.val e.property.1 _ ht.1 with h | h | h
@@ -397,7 +408,7 @@ theorem separates_iff_path (T : Hierarchy α) (a b c : α) (e : InternalEdge T) 
     refine ⟨hpair ha, hpair hb, ?_⟩
     intro hce
     have htriple : ({a, b, c} : Finset α) ⊆ e.val := by
-      simp [hpair ha, hpair hb, hce]
+      simp [Finset.insert_subset_iff, hpair ha, hpair hb, hce]
     exact (not_le_of_gt hstrict) (ht.2.2 e.val e.property.1 htriple)
 
 theorem tree_path_incidence (T : Hierarchy α) (a b c : R → α)
@@ -408,7 +419,7 @@ theorem tree_path_incidence (T : Hierarchy α) (a b c : R → α)
   unfold triplePathLength Matrix.mulVec dotProduct tripleIncidence
   apply Finset.sum_congr rfl
   intro e he
-  rw [← separates_iff_path T]
+  simp only [← separates_iff_path T]
   split_ifs <;> simp
 
 theorem tree_incidence_binary (T : Hierarchy α) (a b c : R → α) :
@@ -422,7 +433,7 @@ theorem tree_incidence_binary (T : Hierarchy α) (a b c : R → α) :
 theorem separating_clade_is_edge (T : Hierarchy α) {a b c : α} (hab : a ≠ b)
     {C : Finset α} (hC : C ∈ T.clusters) (hs : separates C a b c) :
     ∃ e : InternalEdge T, e.val = C := by
-  have hsub : ({a, b} : Finset α) ⊆ C := by simp [hs.1, hs.2.1]
+  have hsub : ({a, b} : Finset α) ⊆ C := by simp [Finset.insert_subset_iff, hs.1, hs.2.1]
   have hcard : 2 ≤ C.card := by simpa [hab] using Finset.card_le_card hsub
   have hroot : C ≠ Finset.univ := by intro he; exact hs.2.2 (he.symm ▸ Finset.mem_univ c)
   exact ⟨⟨C, hC, hcard, hroot⟩, rfl⟩
@@ -450,7 +461,7 @@ theorem anchor_pair_clade (T : Hierarchy α) {a b : α}
       by_cases hcb : c = b
       · simp [hcb]
       obtain ⟨C, hC, hs⟩ := hcover c hca hcb
-      have hsub : ({a, b} : Finset α) ⊆ C := by simp [hs.1, hs.2.1]
+      have hsub : ({a, b} : Finset α) ⊆ C := by simp [Finset.insert_subset_iff, hs.1, hs.2.1]
       exact False.elim (hs.2.2 ((hp.2.2 C hC hsub) hc))
     · exact hp.2.1
   exact he ▸ hp.1
@@ -510,7 +521,7 @@ theorem visible_positive_length {A : Matrix R E ℝ} (hA : NonnegativeMatrix A)
   obtain ⟨j, hj⟩ := hrow i
   have hs := Finset.single_le_sum
     (fun k hk => mul_nonneg (hA i k) (hx k).le) (Finset.mem_univ j)
-  have hle : x j ≤ A.mulVec x i := by simpa only [hj, one_mul] using hs
+  have hle : x j ≤ A.mulVec x i := by simpa only [Matrix.mulVec, dotProduct, hj, one_mul] using hs
   exact (hx j).trans_le hle
 
 theorem positive_image_lengths {A : Matrix R E ℝ} (hA : NonnegativeMatrix A)
@@ -657,10 +668,14 @@ theorem richer_law_families_iff {Ω : Type*} (σ : R → Fin 3)
     rw [h]
 
 theorem mem_row_support (A : Matrix R E ℝ) (i : R) (e : E) :
-    e ∈ rowSupport A i ↔ A i e = 1 := by classical; simp [rowSupport]
+    e ∈ rowSupport A i ↔ A i e = 1 := by
+  classical
+  simp [rowSupport]
 
 theorem mem_column_support (A : Matrix R E ℝ) (e : E) (i : R) :
-    i ∈ columnSupport A e ↔ A i e = 1 := by classical; simp [columnSupport]
+    i ∈ columnSupport A e ↔ A i e = 1 := by
+  classical
+  simp [columnSupport]
 
 theorem mem_principal_upper (A : Matrix R E ℝ) (i j : R) :
     j ∈ principalUpper A i ↔ rowSupport A i ⊆ rowSupport A j := by
@@ -794,8 +809,10 @@ theorem row_subset_coordinates {A : Matrix R E ℝ} (hA : Binary A)
     {i j : R} (hij : rowSupport A i ⊆ rowSupport A j)
     {x : E → ℝ} (hx : Nonnegative x) : A.mulVec x i ≤ A.mulVec x j := by
   classical
+  unfold Matrix.mulVec dotProduct
   apply Finset.sum_le_sum
   intro e he
+  change A i e * x e ≤ A j e * x e
   rcases hA i e with hi | hi
   · rw [hi, zero_mul]
     exact mul_nonneg (binary_nonnegative hA j e) (hx e)
@@ -812,8 +829,10 @@ theorem row_strict_coordinates {A : Matrix R E ℝ} (hA : Binary A)
     have hj : A j e = 1 := (mem_row_support A j e).1 hej
     have hi : A i e = 0 := (hA i e).resolve_right (fun hi => hei ((mem_row_support A i e).2 hi))
     simpa only [hi, hj, zero_mul, one_mul] using hx e
+  unfold Matrix.mulVec dotProduct
   apply Finset.sum_lt_sum
   · intro f hf
+    change A i f * x f ≤ A j f * x f
     rcases hA i f with hi | hi
     · rw [hi, zero_mul]
       exact mul_nonneg (binary_nonnegative hA j f) (hx f).le
@@ -928,7 +947,7 @@ theorem anchor_families_iff_order {α : Type*} [Fintype α] [DecidableEq α]
 theorem two_row_likelihood (t : Fin 2 → ℝ) :
     likelihood separationCounts (lawVector (fun _ => 0) t) =
       (Real.exp (-(t 0)) / 3)^2 * (1 - 2 * Real.exp (-(t 1)) / 3)^2 := by
-  norm_num [likelihood, separationCounts, lawVector, mscProbability, Fin.prod_univ_succ] <;> ring
+  norm_num [likelihood, separationCounts, lawVector, mscProbability, Fin.prod_univ_succ] <;> ring_nf <;> simp
 
 theorem balanced_fixture_coordinates (x : Fin 2 → ℝ) :
     balancedFixture.mulVec x = fun _ => x 0 := by
