@@ -1,83 +1,1073 @@
 \documentclass[11pt]{article}
-\usepackage[margin=24mm]{geometry}
+\usepackage[margin=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Cherry-picking covers of explicitly listed phylogenetic subnetworks},
+  pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\cov}{\operatorname{cov}}
-\title{The complexity of cherry-picking covers for an explicit family of subtrees}
-\author{Formal Phylogenetics research draft\\Mathematical derivation and checks by OpenAI Codex, directed by vltanh}
-\date{December 4, 2026}
+\newcommand{\req}{\mathcal F}
+\newcommand{\lab}{\operatorname{L}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\ran}[1]{[#1]}
+\newcommand{\fold}{\operatorname{run}}
+\newcommand{\meet}{\operatorname{lca}}
+\setlength{\emergencystretch}{2em}
+\title{Cherry-picking covers of explicitly listed\\phylogenetic subnetworks}
+\author{The-Anh Vu-Le}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-For a rooted binary tree and an explicitly listed family of its induced subtrees, the minimum number of shortest cherry-picking sequences covering the family equals the chromatic number of a conflict graph. Each target induces a partial assignment of the winning child at certain forks. The conflicts are precisely opposite requirements at the same fork. The budgets one and two are polynomial-time decidable, whereas every fixed budget at least three is NP-complete. The reduction for three sequences uses a binary caterpillar backbone with one cherry per side position and targets on at most five leaves, and all targets share an anchor. A separate reduction proves hardness on perfectly balanced reference trees. Both reductions preserve the optimum.
+Choosing which subnetworks to request can make cherry-picking covers intractable even on a binary tree.
+For an explicit list the budget problem is NP-complete at every fixed budget $k\geq 3$.
+Hard instances include normal networks with one reticulation, whether every target is a three-leaf tree or every target retains the reticulation.
+The upper bound allows networks of arbitrary degree.
+On binary reference trees the optimum equals a chromatic number, giving polynomial algorithms for budgets one and two.
+Ordinary requests on pairs admit a polynomial matching algorithm even with the budget in the input.
+Requiring agreement on the surviving leaf makes pairs APX-complete for variable budgets. Mixed pairs admit a $2^{O(k)}$ algorithm up to polynomial factors and a polynomial factor-two approximation. The fractional loss bound can be smaller than the optimum by a factor approaching two.
+The proofs give exact budget equivalences and a finite network search.
 \end{abstract}
 
-\section{Covering an explicitly supplied family}
-Kollmann, Murakami and Suzuki ask how the complexity of \textsc{CoveringNumber} depends on the reference network class and the family of targets \cite[\S7 and Appendix A]{kms}. We take a rooted binary reference tree $T$ and a list $\mathcal F$ of nonempty subsets of its leaf set. The target for $A\in\mathcal F$ is the induced subtree $T|A$ formed by keeping leaves in $A$ and suppressing unary vertices. Targets can equivalently be given as rooted leaf-labelled trees promised to be these induced subtrees. All restrictions here are explicit. The original problem in \cite[\S3]{kms} takes all nonempty leaf subsets implicitly and has a polynomial-time recurrence for a binary reference tree.
+\section{Problem and scope}
 
-A legal pick $(x,y)$ deletes $x$ when the two leaves are siblings. Suppressing unary vertices gives the next tree. Each sequence in a cover must be a shortest sequence reducing $T$ to a singleton. Such a sequence has $|L(T)|-1$ effective picks. In a target it skips any inapplicable pick. Write $\cov(T,\mathcal F)$ for the least number of these sequences that reduce every requested target to a singleton, with the empty family requiring zero sequences. A sequence survivably reduces $T|A$ if both trees reduce to the same leaf \cite[\S3]{kms}. On a tree each first coordinate is deleted from the reference immediately, so these sequences also meet the tree-child condition of \cite[Appendix A]{kms}.
+Kollmann, Murakami and Suzuki ask how the complexity of \textsc{CoveringNumber} depends on the network class and the family of subnetworks \cite[\S7]{kms}.
+Here the family is part of the input. An instance supplies a reference $N$, a finite index set $F$, one target $M_i$ per index and a budget $k\geq 0$.
+An ordinary request asks for a sequence reducing $M_i$.
+A survival request also requires the same surviving label as on $N$.
+A cover consists of admissible reference sequences, called rows, such that some row satisfies each request.
+The budget bounds the number of rows.
+Repeated requests do not affect the optimum. A survival request subsumes the ordinary request on the same target.
+The empty family costs zero and an infeasible family has value infinity.
 
-The earlier hardness of a common cherry-picking order for two independently supplied trees on the same label set \cite{dilk} concerns a different input and a different move convention. Here the targets are all restrictions of a single reference, the ordered pairs can have no effect on a target, and a single sequence's existence is tractable. The repository's earlier ordinary cover draft \cite{prior} includes polynomial-time recognition for budget one on arbitrary reference trees. We use a binary-tree representation to handle budget two and prove hardness starting at budget three.
+A network is a finite simple acyclic digraph with a single source, its root.
+The root has at least two children, a branching nonroot vertex has indegree one, a reticulation has indegree at least two and one child, and the distinctly labelled leaves have indegree one.
+We admit the singleton. Binary networks have branching outdegree and reticulation indegree two.
+A tree has no reticulations. A tree-child network has at least one child of indegree one at every internal vertex.
+A normal network is tree-child and no arc has an alternative directed path between its endpoints.
+On trees specify a target by a nonempty leaf set $A\subseteq\lab(T)$ and take the restriction $T|A$.
+Keep the paths to $A$ and suppress unary vertices. On networks supply the targets as graphs, promised to be subnetworks. We detail subnetwork witnesses in Section~\ref{sec:graphs}.
 
-\section{Partial orientations and the conflict graph}
-For a full sequence of a binary tree, every internal vertex corresponds to the pick between the final representatives of its two child subtrees. That pick suppresses the vertex. Its direction specifies the winning child. Every choice of winning children is realized by a postorder sequence. Different interleavings may realize the same choices.
+A pick $(x,y)$ uses distinct leaves. If their parents coincide, delete $x$.
+Otherwise, if the parent $u$ of $x$ is a reticulation and the parent $v$ of $y$ is a parent of $u$, delete $vu$.
+The branching parent $v$ can be the root.
+After a deletion, suppress vertices of indegree and outdegree one and advance a unary root to its child, until neither operation applies. Coincident arcs merge.
+An inapplicable pick has no effect.
+A cherry-picking sequence (CPS) on the original labels requires each second coordinate to be a later first coordinate or the final second coordinate.
+A tree-child sequence (TCS) further forbids using a first coordinate later as a second coordinate.
+A row must be a CPS reducing the reference to a singleton and changing the reference at every step, as in \cite[\S2 and Appendix A]{kms}.
+A flag $t$ optionally requires TCS rows. On targets replay the row including any ineffective steps.
+For a singleton reference the empty sequence is a row.
 
-\begin{lemma}[Requested orientations]\label{lem:profile}
-For a target $T|A$ the following procedure gives a partial assignment of winning children. Begin at the root in ordinary mode, or in survival mode if agreement with the reference survivor is required. At a fork with target leaves in both children, recurse in survival mode in both children and impose no requirement at the fork. At a fork with target leaves in just one child, recurse on that child in the current mode. In survival mode also require that the occupied child wins the fork. A leaf adds no requirement. A shortest sequence reduces the target in the designated mode exactly when its winning children extend the resulting partial assignment.
+This encoding includes all ordinary explicit families. Its general budget problem is NP-complete, even under the promise that the optimum is finite.
+When the family is implicitly all nonempty restrictions of a binary tree there is a polynomial recurrence \cite[Theorem 3.1]{kms}.
+The hardness here relies on selecting the family.
+A common cherry-picking order for unrelated input trees \cite{dilk} has different constraints on a move and on the targets.
+
+\section{Binary trees and orientations}
+
+Children of a fork are ordered for bookkeeping. Orient each fork towards one child.
+The canonical sequence processes both children in postorder, left first, and then picks the losing child's survivor against the winning child's survivor.
+A leaf supplies itself and the empty sequence.
+Call a sequence \emph{effective} when every pick changes the reference and a reduction when its result is a singleton.
+
+\begin{lemma}[Shortest reductions]\label{lem:shortest}
+On a binary tree with $n$ labels every reduction has length at least $n-1$.
+Effective reductions are exactly the reducing CPSs of length $n-1$, and each is a TCS.
 \end{lemma}
 \begin{proof}
-For a full sequence $S$, the undirected pairs are the edges of a tree on the reference labels. In reverse order every deleted label is attached to one later surviving label. By Kollmann, Murakami and Suzuki's Lemma 3.3 \cite{kms}, $S$ reduces $T|A$ if and only if exactly $|A|-1$ pairs have both endpoints in $A$, equivalently the pair tree induced on $A$ is connected. At a fork, the pair tree has one cross-child edge between the two full child survivors. If both traces are nonempty, connectivity requires connectivity of both child traces and presence of each child survivor. Such presence is equivalent to agreement of the survivors because a full survivor is never a first coordinate of its local sequence. The parent survivor is one of these two included labels, in either orientation. If one child alone is occupied, connectivity requires only connectivity there. Agreement then requires both agreement within that child and choosing that child as the winner at this fork. Applying these statements through the tree gives the procedure, simultaneously for both modes.
+An effective step removes precisely its first coordinate and an ineffective one removes none. This gives the bound and characterizes equality.
+In an effective reduction the second coordinate remains until deleted as a first coordinate or retained to the end.
+For a nonempty sequence the final second coordinate survives.
+Deleted labels cannot recur, which gives the TCS rule. The empty sequence satisfies both coordinate rules.
 \end{proof}
 
-Define the conflict graph $C(T,\mathcal F)$ on the request indices. Join two indices if their ordinary partial assignments prescribe different winning children at the same fork. Repeated requests have identical neighborhoods and no mutual edge, so either a list or a set of targets has the same minimum.
-\begin{theorem}[Exact coloring equivalence]\label{thm:color}
-Let $T$ be a rooted binary tree and $\mathcal F$ a listed family of nonempty leaf subsets. Then
+The \emph{profile} $P(A,s)$ is a partial orientation for the target $T|A$ in mode $s$, ordinary or survival.
+At a leaf it is empty. When both children meet $A$, use survival profiles in both and leave the fork unspecified.
+When only one child meets $A$, recurse in that child in the current mode. In survival mode require that child to win the fork.
+Thus no fork receives two assignments in a profile.
+
+\begin{lemma}[Canonical rows]\label{lem:canonical}
+Each orientation gives an effective reduction by the canonical rule.
+It satisfies a request $(A,s)$ exactly when it extends $P(A,s)$.
+\end{lemma}
+\begin{proof}
+Induct on the tree, keeping track of the full survivor as well as the profile.
+The assertion holds for a leaf. The full child reductions operate on disjoint labels and produce a cherry of their survivors, say $a,b$, so the final pick is effective.
+If only one child meets $A$, the other child's picks and the cross pick do nothing on the restriction. Agreement with the full survivor requires agreement in the occupied child and its victory.
+If both children meet $A$, neither trace disappears during its own picks.
+The last pick is the sole opportunity to join them. It does so precisely when the child traces have become the respective singletons $a,b$. The winner then agrees with the full winner in either orientation.
+These tests give exactly the stated recursion.
+\end{proof}
+
+\begin{lemma}[Interleaved rows]\label{lem:profile}
+For any effective reduction $S$ there is one orientation $o$ such that for every $A,s$ the sequence satisfies $(A,s)$ exactly when $o$ extends $P(A,s)$.
+\end{lemma}
+\begin{proof}
+At a leaf effectiveness permits only the empty word. At a fork the first effective pick crossing the children must wait until both have become single leaves.
+It is necessary for full reduction and is last.
+The preceding picks form a shuffle of effective reductions on the two children, since a pair internal to either side acts independently of the other.
+Use the two inductively supplied orientations below the fork and the final pick to orient the fork.
+On a restriction, either the sole occupied side retains its own trace or both sides evolve independently until the final pick. In the former case agreement additionally needs the occupied side to win. In the latter the final pick succeeds precisely on the two full child survivors and yields the full winner.
+This argument works simultaneously for all requests.
+\end{proof}
+
+Join indices in a conflict graph if their profiles prescribe opposite directions at the same fork.
+Throughout, a $k$-coloring takes values in $\ran{k}=\{0,\ldots,k-1\}$ and gives adjacent vertices different colors.
+
+\begin{theorem}[Mixed requests]\label{thm:mixed}
+For any list of nonempty restrictions of a binary tree, with either mode at each index, a budget $k$ suffices exactly when its conflict graph is $k$-colorable.
+\end{theorem}
+\begin{proof}
+Assign each index to a witnessing row. The orientation of Lemma~\ref{lem:profile} extends all profiles assigned to it, so this assignment colors the graph.
+Conversely, the union of profiles in each color class is consistent. Choose the remaining directions arbitrarily.
+Lemma~\ref{lem:canonical} gives a row for each used color. Empty lists allow zero colors.
+\end{proof}
+
+\begin{theorem}[Ordinary restrictions]\label{thm:color}
+For a family $\req$ of ordinary restrictions the optimum $\cov(T,\req)$ equals the chromatic number of the conflict graph on the distinct leaf sets, with equality of feasibility at every budget.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:mixed} with the leaf sets as indices and every mode ordinary. Each profile can be extended, so both minima are finite.
+\end{proof}
+
+At each fork put the requests requiring each direction in a bucket.
+For each nonempty bucket choose a representative.
+In the sparse graph keep the edges between opposite buckets incident with either representative.
+
+\begin{theorem}[Budget two]\label{thm:two}
+A family of ordinary restrictions admits a cover of size at most two precisely when the sparse graph is bipartite, for every choice of representatives.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:color} it suffices to test the full conflict graph.
+Every full coloring works on the sparse graph.
+For the converse, any opposed pair $a,b$ has a retained walk $a,b_*,a_*,b$, where the stars denote representatives of the indicated buckets.
+A two-coloring alternates along the walk even if some vertices coincide. It therefore separates $a,b$.
+\end{proof}
+
+\begin{lemma}[Sparsification]\label{lem:sparse}
+The sparse and full conflict graphs of ordinary requests are two-colorable under the same circumstances.
+\end{lemma}
+\begin{proof}
+Theorems~\ref{thm:two} and~\ref{thm:color} identify both tests with the same budget.
+\end{proof}
+
+The walk argument applies unchanged to mixed profiles.
+Budget zero tests emptiness and budget one tests the absence of opposed nonempty buckets.
+Computing occupancy and then the profile costs a tree traversal per request with indexed label membership.
+Sparse construction and breadth-first coloring take linear time in the total profile size plus the number of requests, using integer fork identifiers. The construction by color class returns explicit rows.
+
+\section{Requests on pairs}
+
+At a fork $v$ let $C_v$ be the distinct requested pairs with lowest common ancestor $v$, and write $m_v(x)$ for the number of pairs of $C_v$ containing $x$.
+A row covers a pair ordinarily if and only if at that fork its two child survivors are the endpoints.
+Indeed, inside each child the sole endpoint must win along its path, while the ordinary profile above $v$ imposes no conditions.
+Survival adds exactly that the full winner belongs to the pair. More generally, a full winner belonging to an ordinarily reduced target must survive there, since it never occurs as a first coordinate on the tree.
+
+\subsection{Ordinary requests with an arbitrary budget}
+
+At each fork require $|C_v|\leq k$. Form $k$ jobs there, one mandatory job for each pair of $C_v$ and $k-|C_v|$ free jobs.
+A job records the loss of a label when joining a pair of child rows.
+Form slots $(x,i)$ with $x\in\lab(T)$ and $i\in\ran{k}$. Each slot can be used once across the whole tree. The index is a rank, independent of the order of the rows.
+A job at $v$ can use $(x,i)$ when all the following applicable conditions hold.
+\begin{itemize}
+\item For a mandatory job labelled $A$, require $x\in A$.
+For a free job require $x$ below $v$ and $i\geq m_v(x)$.
+\item For either kind of job require $i\geq m_w(x)$ at every strict ancestor $w$ of $v$.
+\end{itemize}
+
+\begin{theorem}[Matching losses to slots]\label{thm:pairs}
+For ordinary pairs on a binary tree the budget $k$ suffices exactly when each $|C_v|\leq k$ and the bipartite graph of eligible slots has a matching saturating all jobs.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:color} and the construction by colors we can work with $k$ orientations, padding with arbitrary orientations when needed.
+Use the pair criterion above.
+
+Suppose first that we have the orientations. In every subtree build a matching for its jobs with the following property. If $c(x)$ rows have winner $x$ there, no job of that subtree uses a slot $(x,i)$ with $i<c(x)$.
+This holds at leaves. At $v$ assign each requested crossing pair a row that realizes it. Distinct pairs require distinct rows, giving $|C_v|\leq k$.
+Assign the other rows bijectively to the free jobs.
+Match each job to the label that loses at this fork.
+For one label $x$ let $c$ be the number of rows won by $x$ in its child, and $g,f$ its losses here in mandatory and free jobs, respectively. Then
 \[
-\cov(T,\mathcal F)=\chi(C(T,\mathcal F)).
+  c\geq m_v(x)+f,\qquad c'=c-g-f
 \]
-A proper coloring gives an optimal cover when the coloring is optimal, and any feasible cover gives a proper coloring using at most its number of sequences.
-\end{theorem}
-\begin{proof}
-Assign each target to one sequence in a feasible cover. By Lemma~\ref{lem:profile}, every target assigned to a sequence agrees with its winning orientations, so a color class is independent. Conversely, in an independent set the partial assignments agree at every common fork. Unite them, orient unspecified forks arbitrarily and generate the postorder sequence. It covers all members of the class. Apply this construction to every nonempty color class. The same equivalence holds when the family is empty.
+where $c'$ is its winner count at $v$.
+The inequality holds because all mandatory rows incident with $x$ use it in that child, and the free losses require additional such rows.
+Give mandatory losses the ranks in $[c',c'+g)$ and free losses those in $[c'+g,c)$.
+The latter start at $c-f\geq m_v(x)$.
+All these slots were unused by the children, whose label sets are disjoint.
+All ranks already matched to $x$ in a child are at least $c\geq m_v(x)$, so satisfy their additional ancestor constraint.
+This gives the desired property at $v$ and at the root gives a matching.
+
+Conversely, restrict a matching to each subtree. Construct $k$ rows there satisfying every pair contained in it, with at least as many winners $x$ as slots of $x$ unused by the jobs in that subtree.
+Leaves have all $k$ slots free. At $v$, identify the new row positions with the jobs there.
+A mandatory position needs its two specified endpoints as child winners.
+A free position needs its matched label to win in the child containing that label.
+For any $x$, the lowest $m_v(x)$ ranks and the slots matched to free losses of $x$ at $v$ are disjoint and unused in its child.
+Consequently that child has enough $x$ winners for every prescribed occurrence. Assign them by label, then place the remaining child rows arbitrarily in the unfilled positions of that side.
+Permuting child rows preserves all earlier ordinary coverage.
+Orient each position against its matched loser, present by construction.
+Every new matched slot of $x$ consumes exactly one child win by $x$, so the unused-slot inequality propagates.
+The construction at the root proves feasibility, including the empty matching at budget zero.
 \end{proof}
 
-Compute each partial assignment in $O(|V(T)|)$ time by an occupancy pass followed by the recursion above, with constant-time membership available for target labels. The budget-one decision tests whether any fork has opposing requests. For budget two it suffices to look for a bipartition of the conflict graph. One need not materialize all conflict edges. At a fork with both opposing buckets nonempty, select one request in each bucket and connect each member of either bucket to the selected member of the opposite bucket. This is a connected bipartite subgraph spanning both buckets. Its two-colorings force every pair of opposite-bucket requests to have opposite colors. The union of these sparse subgraphs is therefore bipartite precisely when the whole conflict graph is bipartite. The time and space for this test, after constructing partial assignments, are linear in their total size plus the number of requests. If successful, the coloring construction returns one or two explicit sequences.
+The matching test is polynomial even when $k$ is given in binary.
+Cap $k$ at the number of requests by retaining a witness per request.
+All jobs, slots and incidences then have polynomial total size. An augmenting path search from each unmatched job suffices. If the search fails, all reachable slots are matched to reachable jobs, which also contain the initial unmatched job. No injection of these jobs into their neighbors exists.
+The proof reconstructs actual rows.
+Ordinary singleton requests only impose a positive budget.
 
-\section{Embedding arbitrary graphs}
-\begin{theorem}[Cherry attachments]\label{thm:comb}
-For every simple graph $G=(V,E)$ one can construct a binary reference tree and one request per vertex such that their conflict graph is $G$. The reference has $2|E|+1$ leaves and is a rooted caterpillar backbone with a cherry at each side position and an anchor leaf at the bottom. The request for vertex $v$ has $1+\deg_G(v)$ leaves and contains the anchor.
-\end{theorem}
+\subsection{Mixed modes at a fixed budget}
+
+Assume each pair has a specified mode, keeping the stronger request in case of duplication.
+Guess a vector $z$ of $k$ global winners.
+At a leaf $x$ accept just the constant vector $x$.
+At a fork $v$ accept $r$ if there are accepted child vectors $a,b$ such that
+\[
+ r_i\in\{a_i,b_i\}\quad(i\in\ran{k}),\qquad
+ \forall A\in C_v\ \exists i\in\ran{k}\quad
+ A=\{a_i,b_i\}\ \land\ (\text{$A$ requires survival}\ \Rightarrow z_i\in A).
+\]
+Call this predicate $D_v(z,r)$.
+
+\begin{lemma}[State domain]\label{lem:states}
+Every entry of every accepted vector $r$ lies below the vertex of its table.
+\end{lemma}
 \begin{proof}
-Take distinct labels $e^0,e^1$ for each edge and one anchor $a$. Choose any order of the edges and attach their cherries in that order down the backbone. For $e=uv$, choose a designation of endpoints. Give the request of the first endpoint leaf $e^0$ and the second endpoint leaf $e^1$. Each request also contains $a$ and excludes all edge labels of nonincident edges.
-
-In Lemma~\ref{lem:profile}, the occupied edge cherry of a request is entered in survival mode because the continuation branch contains $a$. Its forced orientation chooses its requested bit. On the backbone every requirement, whenever imposed, is continuation toward $a$: at a fork with an occupied side cherry and the continuation both present, there is no requirement on that fork. Thus the only opposite assignments between two requests occur at the cherry for their common edge, and they occur exactly when the two graph vertices are adjacent. The construction permits isolated vertices, whose requests contain just $a$ and have no conflicts.
+A leaf returns its own label, and every parent entry is a child entry.
 \end{proof}
 
-Equivalently an independent set is covered by orienting each edge cherry towards the selected leaf if anyone requests it, then always retaining the anchor when collapsing the backbone. Any full sequence covering adjacent-vertex requests would have to choose both leaves as the single survivor of their common edge cherry.
+\begin{theorem}[Winner vectors]\label{thm:states}
+A budget $k$ suffices for the mixed pairs precisely if $D_{\rm root}(z,z)$ holds for some $z\in\lab(T)^k$.
+\end{theorem}
+\begin{proof}
+For fixed $z$, induction gives the following invariant.
+$D_v(z,r)$ holds exactly when $k$ oriented copies of the subtree have winners $r$ and each contained request has an ordinary witness in a position $i$ with $z_i\in A$ whenever survival is required.
+At a leaf there are no pairs.
+At a fork, restrict the oriented copies to the children or combine the two systems index by index, choosing the winner $r_i$.
+The pair criterion gives precisely the crossing tests.
+At the root $r=z$ turns the extra membership test into survival. Lemma~\ref{lem:states} gives the allowed domain.
+The orientation characterization of Theorem~\ref{thm:mixed} permits padding to $k$ copies and discarding repetitions on output.
+\end{proof}
 
-\begin{corollary}[Sharp budget boundary]\label{cor:hard}
-For explicit target families on rooted binary trees, deciding whether the cover has size at most $k$ is polynomial-time for $k\le2$ and NP-complete for each fixed $k\ge3$. For $k=3$ hardness holds when every target has at most five leaves and all targets share the anchor. It also holds under the promise that the optimum is finite. A polynomial-time approximation algorithm returning a feasible cover within any fixed factor below $4/3$ on this last class would imply $\mathrm{P}=\mathrm{NP}$.
+For $n$ labels this uses at most $n^k$ guesses and $n^{2k}$ pairs of child vectors per fork per guess.
+Each pair allows at most $2^k$ parent vectors. Testing the requests and recording a predecessor for each accepted state takes polynomial time for fixed $k$.
+Survival singleton requests simply require their label among the guessed global winners.
+
+\subsection{A single-exponential algorithm for mixed pairs}
+
+For a subtree $U$ let $\partial U$ consist of the labels of $U$ with
+a requested partner outside $U$. Mask a label by replacing it by
+$\bot$ unless it belongs to $\partial U$. The table at $U$ uses a
+vector of $k$ masked names and a vector of $k$ marks. A mark means
+that the local winner wins the entire tree in that row.
+
+Reject if any boundary or any crossing list has size greater than $k$.
+At a leaf use its masked name throughout and allow arbitrary marks.
+At a fork choose a winning child in each position and copy its name,
+masking again at the parent. The winning child carries exactly the
+parent's mark and the losing child is unmarked. Every crossing pair
+must appear as the two child names in some position, marked at the
+parent if the pair requires survival. Accept at the root if every
+position can be marked simultaneously.
+
+\begin{theorem}[Boundary table]\label{thm:compact}
+The masked table accepts precisely the feasible mixed pair instances.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:states}. In its accepting computation with
+global vector $z$, whenever $z_i$ belongs to a subtree it is the
+winner there in position $i$. This follows downwards from the root,
+since the parent winner comes from a child, the child leaf sets are
+disjoint and Lemma~\ref{lem:states} gives the child domains.
+
+Every boundary label occurs as a local winner. Induct downwards,
+starting with the empty root boundary. An outside partner in the
+sibling gives a crossing request, forcing the label to win in its
+own child. For a partner outside the parent, the label belongs to
+the parent boundary and wins there in some position, hence in that
+child. Thus a boundary has size at most $k$. Distinct crossing pairs
+use distinct positions. Masking retains the endpoints at each crossing,
+and any child label that will remain visible at the parent is already
+visible in the child. Mark positions where $z_i$ belongs to the subtree.
+This gives the stated rules.
+
+Conversely recover actual local winners by following the chosen child
+pointers to the leaves. Their masked versions agree with the recorded
+names by induction. In any subtree these choices give an accepting
+unmasked table for every $z$ that equals its local winners on the
+marked positions. Indeed either child receives exactly the marks
+where agreement is required through it. At a marked crossing the
+parent winner belongs to the displayed pair and therefore so does
+$z_i$. At the root take $z$ to be the root winners themselves.
+\end{proof}
+
+\begin{lemma}[Permuting positions]\label{lem:permute}
+Every simultaneous permutation of the name and mark vectors of an
+accepted subtree state gives another accepted state.
+\end{lemma}
+\begin{proof}
+At a leaf the name is constant. At a fork permute both child states
+and the vector of winning sides together. Each witness for a crossing
+request moves to the inverse image of its position.
+\end{proof}
+
+Consequently we store only multiplicities of the at most $2(k+1)$
+name and mark combinations. There are at most $\binom{3k+1}{k}$
+such histograms by stars and bars. To combine two histograms,
+designate a distinct position for each crossing request. Choose its
+winning side and the parent mark, subject to the request. The names
+and marks consumed on each side are then prescribed. Reject negative
+residual counts. All remaining marked child entries must win. For
+each unmarked class of size $j$ try each possible number of winners
+from zero to $j$. Pair the remaining winners on each side with the
+losers on the other side in any order, requiring equal counts.
+The resulting histogram does not depend on the arbitrary pairings.
+Every acceptable transition has such a choice by selecting one
+witness per crossing pair. Conversely the choices can be realized
+by permuting stored child witnesses by Lemma~\ref{lem:permute}.
+
+There are at most $4^k$ first choices, and at most $2^{2k}$ choices
+of residual winner counts since $j+1\le 2^j$. This gives
+$2^{O(k)}\operatorname{poly}(n+|\req|)$ time including reconstruction.
+For a survival singleton require at least one mark at its leaf.
+An ordinary singleton requires only $k>0$.
+
+\subsection{Approximating mixed pair covers}
+
+The following criterion allows survivor requirements at different
+forks to reuse the same global winners. Use unmasked vectors as in
+the winner table, with no guessed global vector. Each crossing pair
+designates a witnessing position. At each fork mark the positions
+designated for survival pairs. Write $d_x$ for nonnegative integer
+reservations indexed by the leaves.
+
+\begin{theorem}[Reserved winners]\label{thm:reserve}
+A budget $k$ suffices exactly when such local winner vectors and
+reservations exist with at most $d_x$ marked wins by $x$ at every
+fork and at least $d_x$ wins by $x$ at the root.
+\end{theorem}
+\begin{proof}
+For necessity use Theorem~\ref{thm:states} and take the multiplicities
+in its global vector. By Lemma~\ref{lem:states} each child entry lies
+on its side. A global winner in the subtree must win locally by
+induction from the root. Hence a designated survival hit contributes
+a marked win to the corresponding global label.
+
+For sufficiency take $z$ equal to the root vector. At a subtree
+assume its winner vector $r$ agrees with $z$ at all indices where
+$z_i$ belongs to this subtree. For each label $x$ below it, among
+the indices with $r_i=x$ there are at least $d_x$ with $z_i=x$.
+Move the marked $x$ wins into those indices, extending the injection
+to a permutation within the indices with winner $x$. Move the entire
+subtree computation by that permutation. Its top vector stays fixed.
+Every designated survival hit at this fork has the required global
+winner. The child winner vectors satisfy the induction hypothesis
+because the two children have disjoint leaf sets. Descend independently
+into them. This produces a computation of the winner table.
+\end{proof}
+
+Use the jobs of Theorem~\ref{thm:pairs}. For a survival pair designate
+the endpoint that wins, so the other must receive its loss.
+Let $d_x$ be the maximum, over forks, of the number of designated
+survival wins by $x$. Include one in this maximum for a required
+survival singleton $x$. Reserve the slots $(x,i)$ with $i<d_x$ by
+forbidding all jobs to use them. Any matching of the remaining slots
+obeying the loss designations gives a cover. Indeed, the construction
+in the matching theorem gives local winners, with the required
+losses at the mandatory positions. The unused slots ensure the
+root multiplicities of Theorem~\ref{thm:reserve}. Conversely an
+actual cover gives these designations and a matching leaving the
+reserved slots unused.
+
+\paragraph{Fractional losses.}
+For a nonempty input minimize a rational budget $K\ge1$.
+For every $A\in C_v$ assign nonnegative losses $p_{v,A,x}$ to its
+endpoints, summing to one. Give each label $x$ below $v$ a nonnegative
+free loss $f_{v,x}$, with $\sum_x f_{v,x}=K-|C_v|$.
+Let $g_{v,x}$ count all losses of $x$ at strict descendants of $v$
+and $D_x$ its losses in the whole tree. Use nonnegative real
+reservations $d_x$ and impose
+\[
+\begin{aligned}
+ g_{v,x}+f_{v,x}+m_v(x)&\le K, &
+ D_x+d_x&\le K, \\
+ \sum_{\substack{A\in C_v,\ x\in A\\ A\text{ requires survival}}}
+        (1-p_{v,A,x})&\le d_x .
+\end{aligned}
+\]
+For a survival singleton impose $d_x\ge1$.
+Every actual cover gives a feasible point. In the child containing
+$x$ the number of $x$ wins is $K-g_{v,x}$, which must suffice for
+all mandatory uses and free losses. The last inequalities count
+root and designated wins. This is a polynomial-size rational linear
+program~\cite{lp}. Put $k=\lceil K\rceil$ at its optimum. One may
+increase the budget to $k$ by mixing in $k-K$ copies of one arbitrary
+row as entirely free jobs. Its losses along any label path sum to at
+most one.
+
+\begin{lemma}[Doubled capacity]\label{lem:double}
+At a fixed fork and label write $p_A$ for its loss on each incident
+pair, $m$ for their number, $S$ for the incident survival pairs,
+$f$ for the free loss and $g$ for the strict descendant losses.
+Select one losing endpoint of weight at least $1/2$ on every pair,
+and put $b_A=1$ if that endpoint is this label and zero otherwise.
+Then
+\[
+ u=2f+\sum_A(2p_A-b_A)\ge0,\qquad
+ 2g+u+m\le2k,\qquad \sum_{A\in S}(1-b_A)\le2d_x .
+\]
+\end{lemma}
+\begin{proof}
+For either choice $0\le2p_A-b_A\le1$ and
+$1-b_A\le2(1-p_A)$. Sum these inequalities, using
+$g+f+m\le k$ and the survival constraint.
+\end{proof}
+
+\begin{lemma}[Integral assignment]\label{lem:integral}
+Suppose nonnegative rational assignments on eligible job-slot edges
+sum to one at every job and to at most one at every slot.
+There is an eligible matching saturating all jobs.
+\end{lemma}
+\begin{proof}
+Each subset of jobs sends its cardinality in mass to its neighbors.
+These slots have at least that cardinality. Apply Hall's theorem.
+\end{proof}
+
+\paragraph{Factor two.}
+Use $2k$ jobs per fork. The chosen losers of Lemma~\ref{lem:double}
+receive the mandatory losses. Take the winning endpoints of survival
+pairs as the designations, with integer reservations $d'_x$ defined
+by the fork maxima. Then $d'_x\le2d_x$.
+Give each label free loss $u$ as above. Summing over labels gives
+$2k-|C_v|$ free losses because each mandatory pair contributes one
+unit to the residual. Total loss at each fork and label is exactly
+twice the fractional total. In particular all losses of $x$ sum
+to at most $2k-d'_x$.
+
+To assign fractions to slots, for each label independently proceed
+up its path from the leaf, filling the ranks in decreasing order
+from $2k-1$, splitting a unit at a rank boundary as needed. At
+each fork allocate free losses before mandatory ones. The mass
+assigned through the free losses at $v$ is $2g+u\le 2k-m_v(x)$.
+Thus every strict descendant loss and every free loss at $v$ uses
+only ranks at least $m_v(x)$. No loss reaches a reserved rank.
+The free fractions at a fork can be partitioned arbitrarily into
+its prescribed number of unit jobs because their eligibility rules
+are identical. This gives the fractional assignment of
+Lemma~\ref{lem:integral}. Find a matching by augmenting paths and use
+the reserved-winner construction. Since $k$ is a lower bound on the
+integer optimum, this polynomial algorithm achieves factor two.
+
+\paragraph{Sharpness of the relaxation.}
+On a perfect binary tree of height $h$ with $n=2^h$ leaves, choose
+at every fork a perfect matching between the child leaf sets.
+Request all matched pairs in survival mode. For the graph formed by
+these edges the optimum equals its vertex cover number. Winners
+must cover the edges, and for each chosen winner there is just one
+partner per sibling set. A single row realizes these pairs by
+directing its path to the winner and each sibling subtree to that
+partner. The linear program has optimum $K=n/2$, forced by the root
+matching. Use $d_x=1/2$, split mandatory losses equally and at
+a fork with child size $p$ give each label free loss
+$K/(2p)-1/2$. This sums to $K-p$. The loss of a label through that
+fork is $K-K/(2p)$ by geometric summation, so $D_x=K-1/2$.
+Before that fork its loss is $K-K/p$, leaving the required
+capacity since $p\le K$.
+
+To see that the ratio tends to two for some choices, choose the
+matchings independently and uniformly. For a fixed set of density
+$\alpha$, let $A_j$ be the mean squared density in the subtrees
+at depth $j$. Thus $A_0=\alpha^2$, $A_h=\alpha$ and
+$A_j\ge\alpha^2$. At a fork with child densities $a,b$ the chance
+of no internal edge of the set is at most
+$(1-b)^{pa}\le\exp(-pab)$ by sampling without replacement.
+The mean of $ab$ at depth $j$ is $2A_j-A_{j+1}$. Hence the
+probability that the set is independent is at most
+\[
+ \exp\left(-\frac n2\sum_{j=0}^{h-1}(2A_j-A_{j+1})\right)
+ \le \exp\left(-\frac n2((h+1)\alpha^2-\alpha)\right).
+\]
+For $\alpha\ge2/\sqrt h$ this is less than $2^{-n}$ for large $h$.
+A union bound excludes all such independent sets simultaneously
+for some choice of matchings. The integral optimum is then
+$(1-o(1))n$. The gap measures the strength of this relaxation.
+
+\subsection{Survival pairs with a variable budget}
+
+Fix a label $x$. Each fork on its root path has an off-path child.
+Call the leaf sets of these children the sibling sets of $x$.
+
+\begin{lemma}[One survivor]\label{lem:fan}
+There is an orientation with winner $x$ extending the survival profiles of all $\{x,y\}$ for $y\in Y\cap\lab(T)$ exactly when every sibling set of $x$ contains at most one member of $Y$.
+\end{lemma}
+\begin{proof}
+Every fork on the path must choose towards $x$.
+For a distinct partner $y$, the other child at $\meet(x,y)$ must produce $y$.
+This permits at most one partner per sibling set.
+Conversely, in each such disjoint subtree direct the path to the prescribed partner if present, and choose unused directions arbitrarily.
+All requested profiles hold. A possible $y=x$ asks only for the winner.
+\end{proof}
+
+Let $G=(\ran{n},E)$ be simple and encode an edge by $u<v$.
+For each $u$ make a caterpillar ending in a hub $h_u$, with successive side leaves $p_{uj}$ for $j=n-1,\ldots,0$.
+Attach these caterpillars along another caterpillar in decreasing vertex order, ending at an unused leaf $0$.
+Use distinct positive labels for the hubs and side leaves, for instance one plus the pairing codes of $(u,0)$ and $(u,j+1)$, respectively.
+For each $uv\in E$ request the successive pairs of the path
+\[
+ h_u,\quad p_{uv},\quad p_{vu},\quad h_v
+\]
+in survival mode.
+
+\begin{lemma}[Subdivided edges]\label{lem:subdivision}
+The construction gives a tree with distinct labels and a family of valid two-element restrictions.
+\end{lemma}
+\begin{proof}
+Injectivity of the codes separates the caterpillars, their side leaves and their hubs. None uses $0$. The bounds on $u,v$ place the indicated labels in the tree, and $u\ne v$ makes the middle pair distinct.
+\end{proof}
+
+\begin{theorem}[Survival and vertex cover]\label{thm:survivalpairs}
+The subdivided requests admit $k+|E|$ rows exactly when $G$ has a vertex cover of size at most $k$.
+Their optimum is $|E|+\tau(G)$, with $\tau$ the minimum vertex cover size.
+\end{theorem}
+\begin{proof}
+For a vertex cover use one row per selected hub, covering all its incident local pairs.
+For each edge choose a selected endpoint, say $u$, and one row with winner $p_{vu}$, covering its local pair with $h_v$ and its middle pair with $p_{uv}$.
+For a hub its partners are in distinct singleton side branches. For the side leaf the local hub and the external partner are in different sibling sets.
+Lemmas~\ref{lem:fan} and~\ref{lem:canonical} supply the required rows.
+
+Conversely let $W$ be the set of winners of a feasible cover. Each pair must contain some member of $W$.
+Choose the vertices with hub in $W$.
+Every middle pair uses at least one private side leaf of its edge, giving at least $|E|$ distinct winners other than hubs.
+For every edge with neither hub chosen, both private side leaves are necessary for its local pairs.
+Add one endpoint of each such edge. The number of vertices chosen is at most $|W|-|E|$, giving the claimed lower bound.
+\end{proof}
+
+The construction has $n^2+n+1$ leaves and polynomial label lengths. Thus vertex cover \cite{gjs} gives NP-hardness, while the coloring certificate gives membership in NP.
+The same construction gives APX-hardness for survival pairs. On
+nonempty simple cubic graphs $|E|\le3\tau(G)$, so the optimum is
+at most $4\tau(G)$. The extraction in the proof increases no
+additive error. These are the L-reduction inequalities from cubic
+Vertex Cover~\cite[Theorem 3.1 and p.~129]{ak}. With the factor-two
+algorithm this gives APX-completeness for survival pairs and for
+mixed pairs.
+
+The single-exponential dependence on the budget is optimal up to
+constant factors in the exponent under the Exponential Time
+Hypothesis. By sparsification~\cite[Section 2]{ipz} start with
+3-SAT on $n$ variables and $O(n)$ clauses. Join the two literals of
+each variable, form a clique on the occurrences in each clause, and
+join each occurrence to the variable vertex of the opposite literal.
+An independent set taking one vertex per variable and per clause
+exists precisely for a satisfiable formula. Complementing gives a
+Vertex Cover instance with linearly many vertices and edges.
+The survival construction therefore has linear row budget and
+polynomial input size, ruling out $2^{o(k)}\operatorname{poly}(n+|\req|)$
+time for the pair decision problem.
+
+\section{Realizing arbitrary conflict graphs}
+
+Let $G=(V,E)$ be simple, with labels in $\mathbb N$, and order its $m$ edges, writing the smaller endpoint first.
+The comb uses a caterpillar ending at anchor $0$, with one cherry $(2i+1,2i+2)$ at each side position $i\in\ran{m}$.
+The perfect reference uses a complete binary backbone of height $h$ with $2^h$ positions. Replace position $i$ by
+\[
+  ((4i,4i+1),(4i+2,4i+3)).
+\]
+The first cherry contains the anchor $4i$ and the second is the bit cherry.
+
+\begin{lemma}[Reference sizes]\label{lem:reference}
+The comb and the perfect reference have distinct labels and respectively $2m+1$ and $4\cdot2^h$ leaves.
+\end{lemma}
+\begin{proof}
+The comb uses the disjoint two-element intervals following $0$.
+The balanced blocks use successive disjoint four-element intervals. At each level the halves use disjoint position ranges of equal size.
+\end{proof}
+
+For a vertex $v$ take the anchor and the first or second bit of each incident edge according as $v$ is its smaller or larger endpoint.
+
+\begin{lemma}[Comb requests]\label{lem:combsize}
+Every vertex gives a valid request containing $0$ with $1+\deg_G(v)$ leaves.
+\end{lemma}
+\begin{proof}
+At precisely the incident positions add one leaf, and these positions have disjoint labels disjoint from the anchor.
+\end{proof}
+
+\begin{theorem}[Comb embedding]\label{thm:comb}
+Two vertex requests on the comb conflict in ordinary mode exactly when the vertices are adjacent in $G$. The family of distinct requests admits a budget $k$ exactly when $G$ is $k$-colorable.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:reference} and~\ref{lem:combsize} give the labelled tree and targets.
+An occupied cherry is opposite the continuation to $0$, so both sides are present and the chosen bit must win its cherry.
+An empty side can only force the continuation. Thus opposite requirements occur exactly on an edge joining the two vertices.
+Theorem~\ref{thm:color} gives the equivalence. A coloring on the image pulls back, and in the other direction choosing one representative per distinct request preserves every conflict.
+\end{proof}
+
+On the perfect reference assume $2^h\geq m$. Include every anchor in every request and use the bit rule for the first $m$ positions. Leave the padding bits unused.
+
+\begin{lemma}[Perfect requests]\label{lem:perfectsize}
+For every vertex label $v$ the request is valid and has $2^h+\deg_G(v)$ leaves, counting zero incidences for a label outside $V$.
+\end{lemma}
+\begin{proof}
+All $2^h$ anchors occur at separate positions. Each incident position supplies a further leaf in its own bit cherry, distinct from every anchor.
+\end{proof}
+
+\begin{theorem}[Perfect embedding]\label{thm:balanced}
+On the perfect reference ordinary conflicts are exactly edges of $G$, and the set of requests admits $k$ rows exactly when $G$ admits $k$ colors.
+\end{theorem}
+\begin{proof}
+Use Lemmas~\ref{lem:reference} and~\ref{lem:perfectsize}.
+Every backbone fork has both sides occupied in all targets.
+Within a block, requirements at its root can only point to the anchor side, and requirements in the anchor cherry agree.
+A selected bit is forced in its cherry because the anchor is present.
+Thus only opposite endpoints of the same edge conflict. Apply Theorem~\ref{thm:color}, mapping colors along the request map or choosing representatives of its image.
+\end{proof}
+
+Taking the least such $h$ gives $O(\max\{1,m\})$ leaves.
+Both embeddings preserve the optimum. They permit recovery of a coloring from a cover by assigning each vertex to one of its witnessing rows.
+
+\section{Anchored triples and a sharp budget threshold}
+
+To bound the target size independently of vertex degrees, take both orientations of every edge as \emph{darts}.
+Darts $(u,v)$ and $(w,z)$ conflict when $v=w$ or $u=z$, including reverse darts.
+Write $M(k)=\binom{k}{\lfloor k/2\rfloor}$.
+We give the arc-coloring argument of Poljak and R\"odl \cite{pr}, with the symmetric chain construction of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk \cite{chains}.
+
+\begin{lemma}[Chain labels]\label{lem:chains}
+The subsets of $\ran{k}$ can be labelled by $\ran{M(k)}$ so that equally labelled sets are comparable by inclusion.
+\end{lemma}
+\begin{proof}
+Partition into chains meeting every rank from some $\ell$ through $k-\ell$, with one set per such rank. Start with the chain consisting of the empty set for $k=0$.
+Upon adjoining a new element keep each old chain and append the old maximum with the new element added.
+Form another chain by adjoining the element to every old member except the maximum, discarding the empty chain.
+Every subset appears once, and the new rank intervals are $[\ell,k+1-\ell]$ and $[\ell+1,k-\ell]$ when nonempty.
+Each chain contains a unique member of rank $\lfloor k/2\rfloor$.
+Use the index of that member in an enumeration of the middle layer.
+\end{proof}
+
+\begin{lemma}[Middle sets]\label{lem:middle}
+We have $k\leq M(k)$, and the indices in $\ran{M(k)}$ can be assigned pairwise incomparable subsets of $\ran{k}$.
+\end{lemma}
+\begin{proof}
+The middle binomial coefficient is maximal, in particular at least $\binom{k}{1}$.
+Enumerate the subsets of size $\lfloor k/2\rfloor$. Equal sizes force every inclusion between them to be equality.
+\end{proof}
+
+\begin{theorem}[Arc coloring]\label{thm:arcs}
+The darts can be properly colored with $k$ colors precisely when $G$ is $M(k)$-colorable.
+\end{theorem}
+\begin{proof}
+For a dart coloring let $S_u$ be the set of outgoing colors at $u$.
+The color of $(u,v)$ belongs to $S_u\setminus S_v$ because it conflicts with every outgoing dart at $v$.
+The reverse dart gives the opposite difference.
+Lemma~\ref{lem:chains} labels the sets so that adjacent vertices have different labels.
+Conversely use Lemma~\ref{lem:middle} to replace the vertex colors by sets.
+Color each dart $(u,v)$ by an element of $S_u\setminus S_v$, which exists by incomparability.
+Consecutive darts have different colors since the second color belongs to the intermediate vertex's set and the first does not.
+\end{proof}
+
+\begin{lemma}[Threshold]\label{lem:three}
+For $k\geq 3$ we have $M(k)\geq 3$, with $M(3)=3$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:middle} and evaluate $\binom{3}{1}$.
+\end{proof}
+
+Number vertices by $\ran{n}$. On a comb with one cherry per vertex, assign dart $(u,v)$ the target
+\[
+  A_{uv}=\{0,2u+1,2v+2\}.
+\]
+
+\begin{lemma}[Triple sizes]\label{lem:triplesize}
+The reference has $2n+1$ distinct labels and each $A_{uv}$ for $u,v<n$ is a valid triple containing $0$.
+\end{lemma}
+\begin{proof}
+Use the comb of Lemma~\ref{lem:reference} with $n$ positions.
+The last two labels are positive, have different parity, and lie at the stated positions.
+\end{proof}
+
+\begin{theorem}[Darts as requests]\label{thm:triplemodes}
+With any assignment of request modes, the dart list admits $k$ rows exactly when $G$ admits $M(k)$ colors.
+\end{theorem}
+\begin{proof}
+Lemmas~\ref{lem:reference} and~\ref{lem:triplesize} provide the tree and requests.
+Since every dart has distinct endpoints, its occupied cherries must select the first bit at its tail and the second bit at its head.
+The continuation contains the anchor, so only the continuation can ever be forced on the backbone, including by survival requests.
+Opposite requirements occur exactly when a head equals a tail.
+Use Theorems~\ref{thm:mixed} and~\ref{thm:arcs}.
+\end{proof}
+
+\begin{theorem}[Ordinary triples]\label{thm:triple}
+The ordinary family of distinct triples admits a budget $k$ precisely when $G$ is $M(k)$-colorable.
+\end{theorem}
+\begin{proof}
+Take all flags ordinary in Theorem~\ref{thm:triplemodes}. Passing to the image of the dart list preserves exactly the requested coverage.
+\end{proof}
+
+\begin{corollary}[Budget three]\label{cor:budget}
+Three rows suffice for the ordinary triples exactly when the graph is three-colorable.
 \end{corollary}
 \begin{proof}
-Use Theorem~\ref{thm:color} for membership in NP and the cases $k\le2$, and Theorem~\ref{thm:comb} for hardness. Garey, Johnson and Stockmeyer prove NP-completeness for planar graphs of maximum degree four \cite[Theorems 2.2 and 2.3]{gjs}. This restricts the target size in the $k=3$ construction to five. For fixed $k>3$, join the input graph to a clique on $k-3$ new vertices, increasing its chromatic number by exactly $k-3$, and apply the same construction. Every binary tree restriction admits a covering sequence, or simply use a distinct color per request. Finally, for $k=3$ the exact equality of optima separates YES instances of value at most three from NO instances of value at least four. A feasible output of approximation factor below $4/3$ distinguishes them by its integer cardinality.
+Use Theorem~\ref{thm:triple} with Lemma~\ref{lem:three}.
 \end{proof}
 
-\begin{theorem}[Perfectly balanced reference]\label{thm:balanced}
-The exact coloring reduction also holds for perfectly balanced reference trees with $O(\max\{1,|E|\})$ leaves. In this construction the target size is allowed to grow with the graph.
+\paragraph{Complexity consequences.}
+Three-colorability is NP-complete \cite{gjs}. For any fixed $k\geq 3$ join the input graph to a clique on $M(k)-3$ new vertices, making each new vertex adjacent to every original vertex.
+The added clique uses exactly that many private colors in any proper coloring. Thus the join is $M(k)$-colorable exactly when the original is three-colorable.
+The number added depends only on the fixed budget, and the triple construction is polynomial.
+This gives NP-completeness for ordinary triples, for survival triples, and for the mixed problem. All have finite optimum and each target contains the same anchor.
+For ordinary triples at budget three, yes instances cost at most three and no instances at least four. A polynomial algorithm returning a feasible cover within any fixed factor below $4/3$ would therefore imply $\mathrm P=\mathrm{NP}$.
+The comb and perfect embeddings give the fixed-budget hardness on their respective families by the same join with $k-3$ vertices.
+
+\section{Network certificates and computation}\label{sec:graphs}
+
+Name vertices by natural numbers, using their names as labels at leaves.
+The vertices of a graph record are its root and the endpoints of its arc set.
+An empty arc set therefore denotes the singleton.
+A \emph{rooted} record is acyclic with source root reaching every vertex.
+A \emph{stable} record has no unary root and no vertex of indegree and outdegree one.
+Write $Q\to^*R$ for a sequence of suppressions starting from a rooted record, allowing zero steps.
+Suppress an eligible $x$ with unique child $y$ by deleting its outgoing arc and redirecting any incoming arc to $y$, updating the root if needed.
+The deterministic procedure chooses the greatest eligible vertex each time.
+
+\paragraph{Suppression order.}
+Each suppression removes exactly its chosen vertex, takes paths to paths with possible repeated positions removed, and creates no cycle since arcs expand to original paths.
+When the root advances, its only child has no other parent by reachability and acyclicity.
+Thus rootedness persists, and at most the original number of vertices can be suppressed.
+
+Two available suppressions at distinct vertices remain possible in either order. If one vertex was the other's child, its unique incoming arc is redirected from the preceding parent or it becomes the root. If its child was suppressed, its unique outgoing arc simply gets the next head. In all other cases its eligibility persists directly.
+Both orders drop arcs with either chosen tail and send each surviving head, and the root, along the unique successors past the chosen vertices.
+This gives identical arc sets even after coincidences. Choices at the same vertex have the same child.
+The resulting diamond property lets two finite suppression paths be continued to a common record, by commuting a step along a path and inducting on path length. Stable endpoints admit no further steps.
+
+Denote by $\fold(N,S)$ the result of the deterministic picks, leaving the graph unchanged on noncuts.
+A row passes when its coordinates satisfy the CPS and optional TCS checks, every reference step selects a cut and the final arc set is empty.
+For a passing row a target is hit if replay empties its arc set, with equality of final roots when requested.
+Set $a=|E(N)|$ and $b=\min(k,|F|)$.
+The certificate verifier accepts a finite set $C$ when $|C|\leq b$, each row passes and each target has a hit.
+The exhaustive test forms all words of length at most $a$ over $\lab(N)^2$, filters for passing rows and tries the verifier on subsets of sizes $0$ through $b$.
+
+\subsection{Binary graph semantics}
+
+For the structural arguments use a binary version of the row rule that tests indegree exactly two for the reticulated pick.
+It suppresses a unary root first if present and otherwise takes an eligible vertex in an arbitrary fixed listing.
+Call feasibility with these rules $\mathcal B$.
+Define $\mathcal Q$ to consist of the words of length at most $a$ on original labels satisfying this binary row rule, including the sequence conditions.
+Define $\opt$ as the subsets of $\mathcal Q$ with size at most $b$ covering every index by this replay.
+
+\begin{lemma}[Binary certificate]\label{lem:limit}
+Feasibility $\mathcal B$ implies a cover of size at most $b$ whose words have length at most $a$.
+\end{lemma}
+\begin{proof}
+Choose one witness from the cover for each request.
+Every change removes an arc and each following suppression erases the root arc or replaces two arcs by at most one. Induction along the reference word bounds length plus final arc count by $a$.
+\end{proof}
+
+\begin{theorem}[Binary candidate sets]\label{thm:catalogue}
+Feasibility $\mathcal B$ holds exactly when $\opt$ is nonempty.
 \end{theorem}
 \begin{proof}
-Pad the edge list to a power of two, at least one. Take a complete binary backbone on that many positions, and replace each position by a balanced four-leaf tree with a bit cherry and an anchor cherry. Fix one label in each anchor cherry and include every one of these fixed labels in every request. For a genuine edge incident to a request's vertex also include its endpoint bit, as in Theorem~\ref{thm:comb}; padding bits are never selected. Each upper backbone fork has both children occupied in every target. The anchor requirements at a position agree in all requests: they choose the fixed anchor label and, when needed, the anchor side. An occupied bit cherry demands its prescribed bit. Thus the conflicting pairs of requests again correspond exactly to graph edges. The complete tree has four times the padded edge count in leaves.
+Lemma~\ref{lem:limit} puts a witnessing set into $\opt$, since all CPS coordinates are original labels.
+Conversely each member of $\opt$ is a feasible cover.
 \end{proof}
 
-These results characterize the fixed-budget complexity on binary trees with arbitrary explicit restrictions. They leave open the complexities for other reference network classes and for implicitly specified target families. In particular the hardness reduction does not apply to the implicit problem of covering all leaf subsets of a binary tree.
+\begin{lemma}[Binary verification]\label{lem:check}
+For binary reference and target graphs the deterministic verifier accepts $C$ exactly when $C\in\opt$.
+\end{lemma}
+\begin{proof}
+On a binary graph an indegree at least two is exactly two.
+The parent conditions thus select the same cut. Both suppression orders terminate at the same stable graph by commutation of available suppressions.
+The result is binary again. Indeed, deletion at a cherry removes a leaf and lowers a branching outdegree to one. Cutting into a reticulation lowers its indegree to one and a branching outdegree to one.
+Suppressing unary vertices preserves the remaining degree bounds. A coincident arc can lower a branching outdegree or a reticulation indegree, but leaves at least one incident arc of that type. The only new unary cases are themselves suppressed. Advancing a unary root removes the only parent of its child.
+No unlabeled leaf is created.
+This proves agreement by induction on replay, including ineffective picks.
+A reference cut changes the graph by strict arc decrease. Hence a passing word is exactly an admissible binary row, automatically bounded by $a$ from the same decrease.
+The verifier tests exactly the size and target conditions in $\opt$.
+\end{proof}
+
+\begin{theorem}[Binary execution]\label{thm:execute}
+For binary reference and target graphs the exhaustive test returns true exactly when $\mathcal B$ holds.
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:catalogue} and Lemma~\ref{lem:check}. A successful test supplies a member of $\opt$.
+Every member consists of words in the passing pool and occurs at its own cardinality in the search.
+\end{proof}
+
+\subsection{Arbitrary degrees}
+
+\begin{lemma}[Normalization after a pick]\label{lem:normalize}
+Suppose a pick selects an arc $e$ for deletion in a rooted record $N$ with no degree bound.
+Let $Q$ be the result of deleting the arc and $R$ the result of the deterministic procedure on $Q$ with a limit of $|V(N)|$ suppressions. Then $Q\to^*R$, $R$ is rooted and stable, and every stable $R'$ with $Q\to^*R'$ equals $R$.
+\end{lemma}
+\begin{proof}
+In the cherry case the deleted leaf disappears. In the other case the head of the arc retains a parent.
+All remaining nonroot vertices have a parent, so acyclicity gives reachability from the root.
+The remaining vertex set is a subset of the original one. Deterministic suppression therefore reaches a stable rooted result within the limit.
+The diamond property of suppression gives its uniqueness.
+\end{proof}
+
+\begin{lemma}[Bounded certificates]\label{lem:wide}
+At arbitrary degrees, budget $k$ is feasible exactly when there is a cover with at most $b$ rows each of length at most $a$.
+\end{lemma}
+\begin{proof}
+From any feasible cover select one witness per index and retain the set of selected rows.
+A change requires deletion of an existing arc.
+Suppressions do not increase arc count, since the new arc set is the image of a subset of the old one.
+Hence each change decreases arc count strictly. Summing along a row gives the length bound. The converse uses $b\leq k$.
+\end{proof}
+
+\begin{lemma}[Verifier at arbitrary degrees]\label{lem:wideverify}
+The verifier accepts $C$ exactly when $|C|\leq b$, every member is an admissible row under deterministic replay and every request is satisfied by a member.
+\end{lemma}
+\begin{proof}
+No cut means no change. A cut gives a strict arc decrease, hence a change.
+Induct along a word to identify the live-step and terminal tests with effectiveness and reduction.
+The coordinate tests scan for distinct original labels, the later first coordinate or last second coordinate, and optionally forbidden later uses. These are precisely the row rules.
+The remaining tests compare the cardinality, the replayed arc sets and the required final roots.
+\end{proof}
+
+\begin{theorem}[Explicit network search]\label{thm:widesearch}
+At arbitrary degrees the exhaustive test returns true exactly at feasible budgets, for either row flag and arbitrary request modes.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:wideverify} an accepted set gives a cover.
+Conversely take the set from Lemma~\ref{lem:wide}. Every coordinate belongs to the original leaf set, every word is short enough, and each passes.
+The test therefore visits this set at its cardinality, and Lemma~\ref{lem:wideverify} gives acceptance.
+\end{proof}
+
+\begin{corollary}[Agreement of models]\label{cor:models}
+On binary instances the arbitrary-degree and binary feasibility predicates agree.
+\end{corollary}
+\begin{proof}
+Theorems~\ref{thm:widesearch} and~\ref{thm:execute} identify each with the same test.
+\end{proof}
+
+\paragraph{The NP upper bound.}
+A certificate can use the listed labels by index.
+Checking it requires only polynomially many replays of polynomial length.
+Parent tests, suppressions and coordinate scans all take polynomial time on finite lists.
+The exhaustive test can take exponential time or more. The certificate verifier does not enumerate words.
+These bounds hold even on arbitrary listed graphs of the given form, without using a display test.
+If subnetwork validity is required as part of the decision language, a certificate additionally specifies for each target the following partial switching and leaf-preserving isomorphism.
+Keep all arcs entering nonreticulations and a nonempty subset of the incoming arcs at each reticulation.
+Keep from these arcs just those whose heads reach one of the selected original leaves, suppress, and compare with the target using the supplied isomorphism.
+Reachability and checking the bijection and arcs are polynomial.
+This convention allows targets that retain reticulations.
+
+\section{From restrictions to network targets}
+
+A binary graph represents an ordered tree if each leaf is represented by its named singleton and each fork by a fresh root with arcs to the roots of disjoint child representations.
+A \emph{part} of $G$ is a rooted subgraph containing the same root whose leaves are original leaves.
+Call the stable result of suppressing a part a \emph{display} in those vertex names.
+A named target for $T|A$ is a display of the representation of $T$ that represents the restriction.
+
+Every display of a binary graph is a subnetwork in the partial switching convention.
+Indeed, complete a part by adding all original arcs with head outside the part.
+Inside the part a nonroot already has a parent and all mandatory incoming arcs must be present by uniqueness. Outside it all incoming arcs are retained.
+Tracing to the leaves of the part cannot use an added arc since there is no return from outside.
+Every original arc of the part leads to one of its leaves, so tracing recovers it exactly.
+Suppression gives a binary graph since the possible intermediate unary degrees normalize as above.
+For trees this operation is the usual restriction.
+
+\begin{lemma}[Named representations]\label{lem:drawing}
+Given a binary tree, a finite set of forbidden names disjoint from its labels, and a list of valid restrictions, there is a normal representing tree graph avoiding the forbidden names, with a named subnetwork target for every restriction.
+\end{lemma}
+\begin{proof}
+Choose the internal names fresh, avoiding the forbidden set and all leaf labels.
+Combining children at each new root gives a rooted binary tree, hence a tree-child graph without shortcuts.
+Trace the paths to each requested set of leaves.
+At a fork with both sides present combine the suppressed child representations.
+If only one is present suppress the unary root after tracing. Induction gives representations of the restrictions, and the part argument gives subnetwork witnesses.
+\end{proof}
+
+\begin{lemma}[Replay on tree graphs]\label{lem:graphrows}
+For a tree and any representation, effective tree reductions are exactly binary graph rows for either row flag.
+On such a row each named target is hit in either mode exactly when the corresponding tree restriction is satisfied.
+\end{lemma}
+\begin{proof}
+A tree graph admits no reticulated pick.
+At a fork a cherry across the sides exists only for two leaf children, and deleting one then suppressing produces the other child.
+Within one side apply the child operation, with its root change reflected in the incoming arc.
+If neither is possible both models leave the tree unchanged.
+Thus representation is preserved by each step and by replay. A change in either model deletes one label in both.
+Singleton results have the same name. Lemma~\ref{lem:shortest} gives the coordinate conditions even for the TCS flag.
+Apply the same simulation to the target, allowing ineffective picks.
+\end{proof}
+
+\begin{theorem}[Budget transfer]\label{thm:graphtree}
+For any representation and list of named targets the tree and binary graph budget decisions agree for every choice of modes and either row flag.
+\end{theorem}
+\begin{proof}
+Convert a tree list to a set of rows, discarding repetitions, or list the elements of a graph cover.
+Reference admissibility follows from the tree simulation and Lemma~\ref{lem:shortest}, even if the target list is empty.
+Apply Lemma~\ref{lem:graphrows} to each witness. Neither conversion increases the budget.
+\end{proof}
+
+\subsection{Substitution at a leaf}
+
+Let $x$ be a leaf of a binary graph $B$. For another binary graph $H$ allow only $x$ as a shared vertex name.
+Write $B[x:H]$ for the result of replacing $x$ by $H$, redirecting the incoming arc of $x$ to the root of $H$, or using that root if $B$ is the singleton.
+Assume the chosen row flag admits at least one row on $B$.
+Take a list of displays $U_i$ of $H$.
+
+\paragraph{Factorization of a row.}
+While the lower graph has arcs, each effective pick is internal to it or uses two outside labels.
+Indeed a parent in the lower graph has no outside children, and the only incoming arc from above goes to its root. That root has indegree one in the combined graph and cannot be the reticulation of a cross pick.
+Internal and external cuts give the corresponding component operation.
+In particular advancing a unary lower root corresponds to suppressing it on the incoming arc, while an outside pick avoiding $x$ acts on $B$ with $x$ still present.
+These identities follow by suppressing within the changed component first. The resulting substitution is stable, so commutation justifies any suppression order.
+
+Collect internal picks into $I$ and outside picks into $O$.
+When the lower graph reaches a singleton $y$, append the remaining picks to $O$ with $y$ renamed back to $x$.
+The lower graph must reach this state for the whole graph to finish.
+The identities above show that $I,O$ are effective reductions of $H,B$.
+In a binary graph an effective reduction satisfies the CPS rule. A second coordinate survives its step, then is deleted as a later first coordinate or survives to the end. The last effective pick of a nonempty reduction must be a cherry, whose second coordinate is the final leaf.
+The TCS condition descends to the two subsequences, undoing the renaming on $O$.
+
+Conversely, concatenate $I$ with the word $O$ in which $x$ is replaced by the lower winner $y$.
+This is an effective reduction.
+For TCS rows the lower winner is never a first coordinate in $I$. Otherwise it would be used later as the last second coordinate, or both coordinates of the last pick would agree.
+All other labels of $O$ are external. Thus concatenation preserves TCS admissibility.
+These arguments include an empty lower sequence.
+
+\begin{theorem}[Keeping the upper graph]\label{thm:graft}
+If $B$ has an arc, then covering the targets $B[x:U_i]$ on $B[x:H]$ in any prescribed modes is equivalent at every budget to covering the $U_i$ on $H$ in survival mode.
+\end{theorem}
+\begin{proof}
+Factor a row as above.
+Before the lower reference becomes $y$, replay on a target acts as $I$ on $U_i$ and the exterior prefix on $B$, including ineffective target steps.
+The remaining upper graph still has an arc. Each effective exterior pick avoids $x$ and leaves both $x$ and its own second coordinate present.
+If the lower target has become $y$, the two residual graphs coincide and finish identically.
+If it has become another singleton, $y$ is absent. If it still has arcs, no cross pick can act.
+In either failure case every remaining pair contains an outside label, since its only possible lower label is $y$.
+Thus the lower target cannot change, and effective picks still avoid the attachment in the upper component.
+An upper arc must remain. This proves that even an ordinary hit requires the lower survival hit, which in turn gives agreement at the top.
+Projecting rows to $I$ gives one implication. For the other concatenate each lower row with a fixed admissible upper row as described above. Taking images of the row sets cannot increase their sizes.
+\end{proof}
+
+\begin{theorem}[Targets below the attachment]\label{thm:inside}
+For ordinary targets $U_i$ alone, the budget decisions on $B[x:H]$ and on $H$ agree.
+\end{theorem}
+\begin{proof}
+In the factorization every exterior pair has a coordinate outside the leaves of $H$, even in the suffix renamed using the winner.
+Such picks have no effect on $U_i$.
+Consequently target replay is exactly the replay of $I$.
+Project the rows to $I$, or extend each by a fixed upper row using concatenation. The row flag is preserved in each direction.
+\end{proof}
+
+\begin{lemma}[Network classes]\label{lem:classes}
+Substituting a binary tree graph $H$ into a binary graph $B$ preserves binarity and the exact reticulation set. It preserves tree-child structure and normality when present.
+\end{lemma}
+\begin{proof}
+The incoming arc to the leaf becomes the unique incoming arc of the lower root, except for a singleton upper graph where there is no incoming arc.
+Every new nonroot has indegree one.
+A child of indegree one at the replacement site is still such a child.
+There is only one entrance to the lower tree and no return to the upper graph, so no alternative path for an upper arc is created. No lower arc or entrance has an alternative path.
+\end{proof}
+
+\begin{theorem}[Embedding under a binary network]\label{thm:network}
+Let $B$ be nontrivial and binary, and $x$ a leaf. Assume the labels of the $n$-vertex triple construction avoid the vertices of $B$ other than possibly $x$.
+There is a representation $H$ of that construction and named target trees $U_{uv}$ such that $N=B[x:H]$ is binary and both $U_{uv}$ and $B[x:U_{uv}]$ are subnetworks of $N$.
+The reference and the latter targets retain the reticulations of $B$ and inherit its tree-child and normal properties.
+For each row flag admitting a row on $B$, both of the following tests are equivalent to $M(k)$-colorability of the input graph.
+\begin{itemize}
+\item Budget $k$ on $N$ for all $U_{uv}$ in ordinary mode.
+\item Budget $k$ on $N$ for all $B[x:U_{uv}]$ in arbitrary modes.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:reference}, \ref{lem:triplesize} and~\ref{lem:drawing} choose a representation avoiding the required names and displays of the triple restrictions.
+A part for an inner target extends above by a single root-to-$x$ path with its endpoint replaced by the lower root. The path suppresses away.
+A part retaining $B$ extends by the full upper graph. Suppress the lower part in place, redirecting the incoming arc when its root advances.
+Both are subnetwork witnesses by completion of parts. Lemma~\ref{lem:classes} gives the class claims.
+Theorems~\ref{thm:graphtree} and~\ref{thm:triplemodes} give the lower equivalence for either choice of modes.
+Use Theorem~\ref{thm:inside} for the first test and Theorem~\ref{thm:graft} for the second.
+\end{proof}
+
+\begin{lemma}[Normal upper graph]\label{lem:diamond}
+Outside any finite forbidden set of names there is a normal binary network with one reticulation, three leaves and an admissible TCS row.
+\end{lemma}
+\begin{proof}
+Use arcs
+\[
+ 0\to 1,2,\qquad 1\to 3,4,\qquad 2\to 3,5,\qquad 3\to 6.
+\]
+Only $3$ is reticulate. Every internal vertex has a child of indegree one.
+Assign depths $0$ to the root, $1$ to its children, $3$ to leaf $6$, and $2$ elsewhere.
+Every arc increases depth by one, excluding cycles and shortcuts.
+Pick $(6,4)$ to cut $1\to 3$, then $(6,5)$ and $(5,4)$ to reduce the resulting tree. This word satisfies the TCS rule.
+Rename the finite graph and word injectively into fresh names.
+\end{proof}
+
+\begin{corollary}[Normal instances]\label{cor:normal}
+For any input graph on $\ran{n}$ there is a normal reference with one reticulation and lists indexed by its darts, one of three-leaf tree targets and one of five-leaf normal targets with the very same reticulation as the reference.
+At either row flag, ordinary coverage of the first list and coverage of the second in arbitrary modes are each equivalent at budget $k$ to $M(k)$-colorability of the input graph.
+\end{corollary}
+\begin{proof}
+Take the upper graph of Lemma~\ref{lem:diamond} disjoint from the triple labels and choose a leaf as the attachment.
+Its TCS row works for either flag. Apply Theorem~\ref{thm:network}.
+The three labels of Lemma~\ref{lem:triplesize} give the inner size, and retaining the other two upper labels gives five.
+\end{proof}
+
+\paragraph{General explicit input.}
+The reference and named targets in the corollary are constructed in polynomial time by fresh consecutive names, restriction and substitution.
+Applying the fixed-budget coloring reduction therefore gives NP-hardness even on these normal instances.
+For a nonempty dart list each individual triple has a witness, since an individual profile extends to an orientation. The attachment argument gives a finite cover under either row flag. The empty list has a zero-row cover.
+Together with the certificate bound this establishes NP-completeness for each fixed $k\geq3$ and for an input budget on general explicitly listed families.
+The positive budget-one and budget-two algorithms above apply to binary tree references.
+The proof does not classify every restricted network class or every implicit rule for specifying a family, such as all orchard subnetworks.
+
+\paragraph{Formal scope.}
+The accompanying Lean development proves the numbered statements, including the budget equivalences, normalization and search specifications.
+The complexity consequences use ordinary encoding and running-time arguments and the published hardness of the source graph problems.
+For the mixed pair algorithms, Lean proves equivalence of the boundary
+and reservation criteria to row feasibility, permutation invariance,
+the local doubling inequalities and the fractional matching implication.
+The histogram enumeration, assembly of the linear program, global slot
+allocation, approximation guarantee and random matching example are
+manuscript arguments. The independent programs test witness construction
+and replay on finite examples.
 
 \begin{thebibliography}{9}
-\bibitem{kms} B. Kollmann, Y. Murakami and T. Suzuki. How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree? \href{https://arxiv.org/abs/2608.19916v2}{arXiv:2608.19916v2}, Lemma 3.3, \S7 and Appendix A.
-\bibitem{dilk} J. D\"ocker, L. van Iersel, S. Kelk and S. Linz. Deciding the existence of a cherry-picking sequence is hard on two trees. \href{https://arxiv.org/abs/1712.02965}{arXiv:1712.02965}.
-\bibitem{gjs} M. R. Garey, D. S. Johnson and L. Stockmeyer. Some simplified NP-complete graph problems. \emph{Theoretical Computer Science} 1 (1976), 237--267. \href{https://doi.org/10.1016/0304-3975(76)90059-1}{DOI:10.1016/0304-3975(76)90059-1}.
-\bibitem{prior} Formal Phylogenetics research draft. Covering induced phylogenies by shortest cherry-picking sequences. \href{https://github.com/vltanh/phylogenetics-open-questions/tree/37f7ec1d80e98f50350d70a71a29e598acad6172/answers/packages/kollmann2026.1-cherry-picking-covers}{Question \texttt{kollmann2026.1}}.
+\bibitem{kms}
+B. Kollmann, Y. Murakami and T. Suzuki.
+How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree?
+\href{https://arxiv.org/abs/2608.19916v2}{arXiv:2608.19916v2} (2026).
+
+\bibitem{dilk}
+J. D\"ocker, L. van Iersel, S. Kelk and S. Linz.
+Deciding the existence of a cherry-picking sequence is hard on two trees.
+\href{https://arxiv.org/abs/1712.02965}{arXiv:1712.02965}.
+
+\bibitem{gjs}
+M. R. Garey, D. S. Johnson and L. Stockmeyer.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{Some simplified NP-complete graph problems}.
+\emph{Theoretical Computer Science} 1 (1976), 237--267.
+
+\bibitem{pr}
+S. Poljak and V. R\"odl.
+\href{https://doi.org/10.1016/S0095-8956(81)80024-X}{On the arc-chromatic number of a digraph}.
+\emph{Journal of Combinatorial Theory, Series B} 31 (1981), 190--198.
+
+\bibitem{chains}
+N. G. de Bruijn, C. van Ebbenhorst Tengbergen and D. Kruyswijk.
+\href{https://research.tue.nl/en/publications/on-the-set-of-divisors-of-a-number/}{On the set of divisors of a number}.
+\emph{Nieuw Archief voor Wiskunde} (2) 23 (1951), 191--193.
+\bibitem{ak}
+P.~Alimonti and V.~Kann.
+Some APX-completeness results for cubic graphs.
+\emph{Theor. Comput. Sci.} 237, 123--134, 2000.
+\href{https://doi.org/10.1016/S0304-3975(98)00158-3}{doi:10.1016/S0304-3975(98)00158-3}.
+\bibitem{ipz}
+R.~Impagliazzo, R.~Paturi and F.~Zane.
+Which problems have strongly exponential complexity?
+\emph{J. Comput. Syst. Sci.} 63, 512--530, 2001.
+\href{https://doi.org/10.1006/jcss.2001.1774}{doi:10.1006/jcss.2001.1774}.
+\bibitem{lp}
+B. Aspvall and R. E. Stone.
+Khachiyan's linear programming algorithm.
+\emph{Journal of Algorithms} 1, 1--13, 1980.
+\href{https://doi.org/10.1016/0196-6774(80)90002-4}{doi:10.1016/0196-6774(80)90002-4}.
 \end{thebibliography}
 \end{document}
