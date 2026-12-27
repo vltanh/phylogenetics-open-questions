@@ -1,4 +1,8 @@
-import NetworkFit.Defs
+module
+
+public import NetworkFit.Defs
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -18,7 +22,7 @@ theorem binomial_tangent_bound (k l : ℕ) (b s : ℝ)
   have hident : (k : ℝ) * (s / b - 1) + (l : ℝ) * ((1-s)/(1-b)-1) =
       (s-b) * ((k : ℝ) - ((k : ℝ) + (l : ℝ))*b) / (b*(1-b)) := by
     field_simp [hb0.ne', (sub_pos.mpr hb1).ne']
-    <;> ring
+    ring
   have htangent : (k : ℝ) * (s / b - 1) + (l : ℝ) * ((1-s)/(1-b)-1) ≤ 0 := by
     rw [hident]
     exact div_nonpos_of_nonpos_of_nonneg ht (mul_nonneg hb0.le (sub_pos.mpr hb1).le)
@@ -115,19 +119,19 @@ theorem tree_ray_envelope (c : Counts) (j : Fin 3) (s : ℝ)
   · have h := ray_maximum a (b+c) s hs0 hs1
     have hi : quartetLikelihood (a,b,c) (treeRay 0 s) = rayLikelihood a (b+c) s := by
       simp [quartetLikelihood, treeRay, rayLikelihood, pow_add]
-      <;> ring
+      ring
     rw [hi]
     exact h.trans (le_max_left _ _)
   · have h := ray_maximum b (a+c) s hs0 hs1
     have hi : quartetLikelihood (a,b,c) (treeRay 1 s) = rayLikelihood b (a+c) s := by
       simp [quartetLikelihood, treeRay, rayLikelihood, pow_add]
-      <;> ring
+      ring
     rw [hi]
     exact h.trans ((le_max_left _ _).trans (le_max_right _ _))
   · have h := ray_maximum c (a+b) s hs0 hs1
     have hi : quartetLikelihood (a,b,c) (treeRay 2 s) = rayLikelihood c (a+b) s := by
       simp [quartetLikelihood, treeRay, rayLikelihood, pow_add]
-      <;> ring
+      ring
     rw [hi]
     exact h.trans ((le_max_right _ _).trans (le_max_right _ _))
 

@@ -1,4 +1,8 @@
-import NetworkFit.Finite
+module
+
+public import NetworkFit.Finite
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -42,7 +46,7 @@ theorem iid_projection {A B : Type} [Fintype A] [Fintype B] [DecidableEq B]
       intro y
       cases y
       change (∑ x : Unit, if () = () then (1 : ℝ) else 0) = 1
-      rw [Fintype.sum_unique, if_pos rfl]
+      rw [Fintype.sum_unique, ite_eq_left rfl]
   | succ n ih =>
       rintro ⟨y, ys⟩
       change (∑ x : A × Word A n,
@@ -75,7 +79,7 @@ theorem predictive_normalized (c : Counts) : ∑ j : Fin 3, predictive c j = 1 :
   simp [Fin.sum_univ_succ, predictive, countTotal]
   have hd : (a : ℝ) + b + c + 3 ≠ 0 := by positivity
   field_simp
-  <;> ring
+  ring
 
 theorem polya_positive (c : Counts) : ∀ n (x : Word (Fin 3) n), 0 < polya c n x := by
   intro n
@@ -113,17 +117,17 @@ theorem dirichletMass_step (c : Counts) (j : Fin 3) :
       Nat.factorial_succ, Nat.factorial_succ]
     push_cast
     field_simp
-    <;> ring
+    ring
   · rw [show a + (b + 1) + c + 2 = (a + b + c + 2) + 1 by omega,
       Nat.factorial_succ, Nat.factorial_succ]
     push_cast
     field_simp
-    <;> ring
+    ring
   · rw [show a + b + (c + 1) + 2 = (a + b + c + 2) + 1 by omega,
       Nat.factorial_succ, Nat.factorial_succ]
     push_cast
     field_simp
-    <;> ring
+    ring
 
 theorem polya_closed (c : Counts) : ∀ n (x : Word (Fin 3) n),
     polya c n x = dirichletMass (finalCounts c n x) / dirichletMass c := by
@@ -139,7 +143,6 @@ theorem polya_closed (c : Counts) : ∀ n (x : Word (Fin 3) n),
       have hd := (dirichletMass_positive c).ne'
       have hp := (predictive_positive c x.1).ne'
       field_simp [hd, hp]
-      <;> ring
 
 theorem universal_mass (n : ℕ) (x : Word (Fin 3) n) :
     polya (0,0,0) n x = dirichletMass (finalCounts (0,0,0) n x) := by

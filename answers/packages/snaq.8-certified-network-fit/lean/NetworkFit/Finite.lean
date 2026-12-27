@@ -1,4 +1,8 @@
-import NetworkFit.Defs
+module
+
+public import NetworkFit.Defs
+
+@[expose] public section
 
 namespace NetworkFit
 
@@ -17,7 +21,7 @@ theorem event_mono {Ω : Type} [Fintype Ω] (μ : Law Ω)
   intro x _
   by_cases ha : A x
   · simp [ha, h x ha]
-  · simp only [ha, if_false]
+  · simp only [ha, ite_false]
     split_ifs
     · exact μ.nonneg x
     · rfl
@@ -138,7 +142,7 @@ theorem product_invalid {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
   · field_simp; ring
   constructor
   · field_simp
-    <;> ring
+    ring
   · exact (lt_div_iff₀ hr).2 (by nlinarith)
 
 end NetworkFit
