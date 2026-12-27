@@ -1,8 +1,15 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
+set_option autoImplicit false
 
 open scoped BigOperators
 
 namespace HorizontalHybrid
+noncomputable section
 
 structure Network where
   vertices : ℕ
@@ -163,4 +170,5 @@ def Covers (S : Finset ℝ) (a b δ : ℝ) : Prop :=
 def OnGrid {m r : ℕ} (S B : Finset ℝ) (x : Parameters m r) : Prop :=
   (∀ e, x.length e ∈ S) ∧ ∀ h, x.inheritance h ∈ B
 
+end
 end HorizontalHybrid
