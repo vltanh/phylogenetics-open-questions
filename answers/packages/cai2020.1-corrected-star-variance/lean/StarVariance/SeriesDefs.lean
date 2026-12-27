@@ -1,5 +1,8 @@
-import Mathlib
+module
 
+public import Mathlib
+
+@[expose] public section
 namespace StarVariance
 
 /-- The even, nonconstant terms in the probabilists' Hermite covariance expansion.

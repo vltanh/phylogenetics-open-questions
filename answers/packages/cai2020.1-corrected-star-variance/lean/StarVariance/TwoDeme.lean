@@ -1,6 +1,9 @@
-import StarVariance.Main
-import StarVariance.TwoDemeDefs
+module
 
+public import StarVariance.Main
+public import StarVariance.TwoDemeDefs
+
+@[expose] public section
 namespace StarVariance
 
 set_option maxHeartbeats 0
@@ -143,7 +146,7 @@ private theorem valid_step {k : ℕ} {a b : List Shape} {cs : List Coeff}
   rw [check.2.2.1 i, ← children.1, List.map_map]
   rfl
 
-private def sample0 : Coeff := fun i =>
+private def sample0 : Coeff := fun _ =>
   0
 
 private def sample1 : Coeff := fun i =>
@@ -2092,7 +2095,7 @@ theorem two_deme_coefficients : demeCoefficients = explicitDemeCoefficients := b
 theorem two_deme_polynomial (x : ℚ) : evalCoeff demeCoefficients x = balancedMass x := by
   rw [two_deme_coefficients]
   norm_num [evalCoeff, explicitDemeCoefficients, balancedMass, Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 theorem balanced_mass_gap (x : ℚ) :
     1/5-balancedMass x = (1-x^2)^3*(2-9*x^2-3*x^4)/320 := by
@@ -2131,13 +2134,13 @@ theorem three_locus_joint_general (j : Table) :
     outlierJoint 3 j constantRule3 = ∑ i, ∑ k, (j i k)^3 := by
   simp [outlierJoint, pairWalk, indicator, constantRule3, zeroCounts, inc,
     Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 theorem three_locus_joint_correlation (r : ℚ) :
     outlierJoint 3 (correlationJoint r) constantRule3 = (r^3+6*r^2+2)/162 := by
   rw [three_locus_joint_general]
   norm_num [correlationJoint, Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 theorem three_locus_joint_gap (s r : ℚ) :
     outlierJoint 3 (correlationJoint r) constantRule3 -

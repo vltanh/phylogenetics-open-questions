@@ -1,5 +1,8 @@
-import StarVariance.Defs
+module
 
+public import StarVariance.Defs
+
+@[expose] public section
 namespace StarVariance
 
 inductive Shape where

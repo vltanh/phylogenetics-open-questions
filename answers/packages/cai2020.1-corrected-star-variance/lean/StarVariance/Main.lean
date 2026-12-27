@@ -1,5 +1,8 @@
-import StarVariance.Moments
+module
 
+public import StarVariance.Moments
+
+@[expose] public section
 namespace StarVariance
 
 set_option maxHeartbeats 0
@@ -299,7 +302,7 @@ theorem overlap3_refresh_step (m : ℕ) (f : Counts → Counts → ℚ) (a b : C
       (1/15)*(∑ i, ∑ k, pairWalk joint3 f m (inc a i) (inc b k)) := by
   simp only [pairWalk, Fin.sum_univ_succ]
   norm_num [joint3]
-  <;> ring
+  ring
 
 theorem pearson_symmetric (m : ℕ) (t : ℚ) : SymmetricRule (pearsonRule m t) := by
   intro e a
@@ -365,7 +368,7 @@ theorem calibrated_variance (n : ℕ) (α v2 v3 : ℚ) (hα : α ≠ 0) (hα1 : 
   have h : α*(1-α) ≠ 0 := mul_ne_zero hα (sub_ne_zero.mpr (Ne.symm hα1))
   unfold starVariance varianceNumerator
   field_simp [h]
-  <;> ring
+  ring
 
 theorem first_series_coefficient_gaps :
     (1/2 : ℚ)*((6/25)^2-(2/11)^2) = 928/75625 ∧
