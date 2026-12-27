@@ -1,8 +1,14 @@
-import EdgeMuConsensus.Model
+module
 
-open scoped BigOperators
+public import EdgeMuConsensus.PathDefs
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace EdgeMuConsensusDraft
+open Finset
+open scoped Classical
 
 theorem invariant_entry_sum {P X : Type*} [Fintype P] [DecidableEq P]
     (leafCounts : P → X → ℕ) (hybrid : P) (x : X) :
@@ -53,6 +59,55 @@ theorem complementary_paths_optimal {P : Type*} [DecidableEq P]
 theorem variable_hybrid_loss_not_separable :
     ¬ ∃ outer inner : Fin 2 → ℚ,
       ∀ a b, nestedLoss a b = outer a + inner b := by
+  sorry
+
+theorem disjoint_merge {X : Type*} (O : Finset (Vec X)) (u v a b : Vec X)
+    (hu : agrees O u a) (hv : agrees O v b) (h : apart u v) :
+    agrees O (u + v) (a + b) := by
+  sorry
+
+theorem double_exit {X : Type*} (O : Finset (Vec X)) (u a : Vec X)
+    (hu : agrees O u a) : agrees O (u + u) (a + a) := by
+  sorry
+
+theorem tariff_local {X I : Type*} [Fintype I] (O : Finset (Vec X))
+    (w : I → ℚ) (input : I → Tag → Vec X → ℕ) : LocalPrice O (tariff O w input) := by
+  sorry
+
+theorem thin_exact {X : Type*} (O : Finset (Vec X)) (s : Table X) :
+    summary O s (thin O s) ∧
+    ∀ x ∈ thin O s, ∀ y ∈ thin O s, agrees O x.1 y.1 → x = y := by
+  sorry
+
+theorem plan_replacement {X : Type*} (O : Finset (Vec X)) (p : Tag → Vec X → ℚ)
+    (pr : LocalPrice O p) (d : Plan X) (h g : Vec X) (hh : agrees O h g) :
+    summary O (evaluate p id d h) (evaluate p (thin O) d g) := by
+  sorry
+
+theorem joint_optimum {X I : Type*} [Fintype I] (O : Finset (Vec X))
+    (w : I → ℚ) (input : I → Tag → Vec X → ℕ) (d : Plan X)
+    (hn : (evaluate (tariff O w input) id d 0).Nonempty) :
+    let p := tariff O w input
+    ∃ z ∈ evaluate p (thin O) d 0, z ∈ evaluate p id d 0 ∧
+      ∀ x ∈ evaluate p id d 0, finalCost p z ≤ finalCost p x := by
+  sorry
+
+theorem table_bound {X : Type*} (O : Finset (Vec X)) (s : Table X)
+    (S : Set X) (hs : S.Nonempty) (uniform : ∀ x ∈ s, foot x.1 = S)
+    (bits : ℕ) (limit : ∀ z ∈ O, ∀ i, z i < 2^bits) :
+    (thin O s).card ≤ O.card * bits + 1 := by
+  sorry
+
+theorem multiset_charges {K I : Type*} [Fintype K] [Fintype I] [DecidableEq K]
+    (weight : I → ℚ) (input : I → K → ℕ) (cost : K → ℕ) (keys : Finset K) :
+    profileLoss weight input (fun k => if k ∈ keys then cost k else 0) =
+    profileLoss weight input (fun _ => 0) +
+      ∑ k ∈ keys, ∑ i, weight i * (|(cost k : ℚ) - input i k| - input i k) := by
+  sorry
+
+theorem tagged_injective {V X : Type*} (G : PathGraph V X) (x y : V)
+    (tag : (G.child x).card = 1 ↔ (G.child y).card = 1)
+    (e : G.count x = G.count y) : x = y := by
   sorry
 
 end EdgeMuConsensusDraft

@@ -1,15 +1,18 @@
 # Verification
 
-Run from this package directory with Python 3.10 or newer.
+Run from the package directory with Python 3.10 or later, the pinned Lean toolchain and the Mathlib cache.
 
 ```sh
-python checks/verify.py
-python checks/build_archive.py
+sha256sum --quiet -c MANIFEST.sha256
 sha256sum -c palomar-source.sha256
+python3 -B checks/build_archive.py --check
+python3 -B checks/sync_palomar.py --check
+python3 -B checks/verify.py | diff -u checks/results.json -
+python3 -B checks/joint_test.py
+(cd lean && lake build)
+python3 -B checks/comparator.py
 ```
 
-The deterministic examples use synthetic labeled networks. The verifier enumerates all directed paths independently of the reference's postorder vector recurrence and directly computes multiset symmetric difference for 50 synthetic weighted median profiles and 16,460 candidate completions. It checks 350 input path-vector multisets, validates generated candidates as rooted binary networks, and reproduces the six-taxon nested counterexample. Expected counts appear in [results.json](checks/results.json).
+The scaffold check enumerates cycle orderings and paths independently of the subset optimizer. It reproduces the nested loss matrix. The joint check enumerates labeled candidates by unordered set partitions through four taxa, including triangles, root galls and ordinary multifurcations. It compares the decoded rooted graph and its direct weighted path-multiset loss with the enumerated candidates for deterministic profiles, including one with repeated tree keys and a hybrid of indegree three.
 
-The manuscript gives the graph interpretation, fixed-entry and unique-owner lemmas, exact loss and dynamic program, and nested loss counterexample. [Model.lean](lean/EdgeMuConsensus/Model.lean) contains finite tagged-key and weighted-profile abstractions underlying the path counts, multiplicity and list recurrence. The Lean draft states seven mathematical targets. The graph translation, explicit path enumeration, and machine-time bound are handled in the paper and Python checks. The Challenge and Solution target statements match as source text. All seven Solution proofs remain unfinished.
-
-The Lake toolchain and immutable dependency revisions are pinned. Lean elaboration and Comparator were deferred. The archive is a standalone copy of the draft and includes the relevant paper, source, metadata and runnable checks.
+The [source archive](palomar-source.zip) unpacks at its root. Inside it, start with the interface check and omit the manifest and archive checks. Comparator exports Challenge and Solution from the local build and uses Lean, Nanoda and verified Con-Ron. Only Challenge contains intentional proof placeholders. See the [proof map](docs/FORMALIZATION.md) for the hypotheses and manuscript arguments.

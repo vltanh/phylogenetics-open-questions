@@ -1,85 +1,149 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
-version: "v0.4"
-
+version: v0.4
 project:
-  name: "An exact rooted edge-mu median on a fixed tree of blobs"
-  description: >-
-    Draft targets for fixed-entry path counts, suffix-feature uniqueness,
-    multiset profile loss, exact chain and two-path optimization,
-    and a nested loss interaction.
-  authors: ["The-Anh Vu-Le"]
-  responsible_maintainers: ["The-Anh Vu-Le"]
-  license: "Apache-2.0"
-
-repository:
-  role: substantive-development
-
+  name: Exact edge-μ medians of rooted level-one networks
+  description: An exact weighted edge-μ median can be found over all simple rooted binary level-one networks
+    on the common labels, including nested cycles, root galls and triangles. The search chooses the tree
+    of blobs, hybrid exits and side orders jointly. It uses O(4^n K³) row combinations and O(3^n K²) stored
+    rows, where K is one plus the number of distinct input vectors times a bound on their coordinate bit
+    length. Ordinary multifurcations outside cycles are optional.
+  authors: &id001
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
 classification:
-  arxiv: ["math.CO", "q-bio.PE", "cs.DS"]
-  msc2020: ["05C85", "68Q25", "92D15"]
-
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 05C85
+  - 68Q25
+  - 92D15
 sources:
-  - title: "An exact rooted edge-mu median on a fixed tree of blobs"
-    authors: ["The-Anh Vu-Le"]
-    type: original-proof
-    location: "docs/paper.pdf, Sections 2–4"
-    relationship: formalizes
-    author_endorsement: n/a
-  - title: "Consensus Methods for Trees of Blobs and Level-1 Phylogenetic Networks"
-    authors: ["Kristina Wicke", "Hector Baños", "Niels Holtgrefe", "Elizabeth S. Allman", "Cécile Ané", "Olivier Gascuel"]
-    id: "doi:10.64898/2026.10.31.763369"
-    type: article
-    location: "Section 4, pp. 30–31"
-    relationship: background
-    author_endorsement: not-contacted
-  - title: "A Dissimilarity Measure for Semidirected Networks"
-    authors: ["Michael Maxfield", "Jingcheng Xu", "Cécile Ané"]
-    id: "doi:10.1109/TCBBIO.2025.3534780"
-    type: article
-    location: "Definitions 13–14, Sections IV–V"
-    relationship: background
-    author_endorsement: not-contacted
-
+- title: Exact edge-μ medians of rooted level-one networks
+  authors: *id001
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: An exact weighted edge-μ median can be found over all simple rooted binary level-one networks
+    on the common labels, including nested cycles, root galls and triangles. The search chooses the tree
+    of blobs, hybrid exits and side orders jointly. It uses O(4^n K³) row combinations and O(3^n K²) stored
+    rows, where K is one plus the number of distinct input vectors times a bound on their coordinate bit
+    length. Ordinary multifurcations outside cycles are optional.
+- title: Consensus Methods for Trees of Blobs and Level-1 Phylogenetic Networks
+  authors:
+  - Kristina Wicke
+  - Hector Baños
+  - Niels Holtgrefe
+  - Elizabeth S. Allman
+  - Cécile Ané
+  - Olivier Gascuel
+  id: doi:10.64898/2026.10.31.763369
+  type: article
+  location: Section 4, pp. 30–31
+  relationship: background
+  author_endorsement: not-contacted
+- title: A Dissimilarity Measure for Semidirected Networks
+  authors:
+  - Michael Maxfield
+  - Jingcheng Xu
+  - Cécile Ané
+  id: doi:10.1109/TCBBIO.2025.3534780
+  type: article
+  location: Definitions 13–14, Sections IV–V
+  relationship: background
+  author_endorsement: not-contacted
 status:
-  question_status: Partial
-  result_status: Claimed
-  compilation: "deferred at user request"
-  axiom_audit: "deferred with Comparator"
-  sorry_count: 7
+  scope: The rooted dissimilarity uses the tagged multiset of Maxfield, Xu and Ané. Lean proves the tagged-vector
+    uniqueness lemma, loss identities, subset recurrence for optimal chain values, exact compression and
+    optimality for finite search plans, and a per-support state bound. The paper derives the network decomposition,
+    the exhaustive plan and the time and space bounds. Semi-directed root uncertainty lies outside this
+    result.
+  sorry_count: 0
   sorry_in_definitions: 0
-  main_results:
-    - declaration: "EdgeMuConsensusDraft.additive_profile_loss"
-      file: "palomar/EdgeMuConsensus/Solution.lean"
-      sorry_count: 1
-      comparator_config: "palomar/EdgeMuConsensus/comparator.json"
-    - declaration: "EdgeMuConsensusDraft.complementary_paths_optimal"
-      file: "palomar/EdgeMuConsensus/Solution.lean"
-      sorry_count: 1
-      comparator_config: "palomar/EdgeMuConsensus/comparator.json"
-    - declaration: "EdgeMuConsensusDraft.variable_hybrid_loss_not_separable"
-      file: "palomar/EdgeMuConsensus/Solution.lean"
-      sorry_count: 1
-      comparator_config: "palomar/EdgeMuConsensus/comparator.json"
-
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
-    - method: agent
-      framework: "OpenAI Codex"
-      tool_setup: "Primary-source audit, manuscript, exact reference and independent synthetic checks, Lean draft."
-  notes: "The-Anh Vu-Le directed the research. The source paper authors posed the question."
-
+  - method: agent
+    tool_setup: Lean elaboration, dependency and axiom audits, independent enumeration of graph distances
+      and exact weighted medians.
 fidelity:
-  divergences: >-
-    The graph interpretation of path counts, support routing across distinct blobs
-    and time complexity are proved in the paper. The Lean draft specifies finite
-    vector, key and list lemmas and the explicit nonseparability table.
-
+  divergences: The graph interpretation of the fixed scaffold, routing features to their owning blob,
+    computing the nested example from its graph, decomposition into the exhaustive plan, decoding and
+    running time are manuscript arguments. Lean works with disjoint exit supports, ranked graphs carrying
+    recursive path counts and finite plans with rational weights.
 review:
-  status: "source audit with executable checks; formal proofs unfinished"
-  reviewers: ["OpenAI Codex"]
-  notes: "No Lean or Comparator build, peer review or external Palomar submission."
-
+  status: agent-reviewed
+  notes: The proof library and Solution are checked against the independent Challenge. The executable
+    checks compare decoded witnesses against direct path counts.
 alignment:
-  namespace: "EdgeMuConsensusDraft"
-  target_count: 7
-  status: "source text matched; elaboration pending"
+  namespace: EdgeMuConsensusDraft
+  statements:
+  - lean: EdgeMuConsensusDraft.invariant_entry_sum
+    source: Entry path counts (lem:entry)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.suffix_vector_injective
+    source: Injective suffix vectors (lem:suffix)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.integer_multiplicity_increment
+    source: Unit multiplicity change (lem:increment)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.additive_profile_loss
+    source: Additive profile loss (lem:loss)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.chain_subset_recurrence
+    source: Minimum chain recurrence (lem:chain)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.complementary_paths_optimal
+    source: Complementary sides (lem:split)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.variable_hybrid_loss_not_separable
+    source: Nested nonseparability (lem:interaction)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.disjoint_merge
+    source: Disjoint sums (lem:merge)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.double_exit
+    source: Doubling at the hybrid exit (lem:double)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.tariff_local
+    source: Prices on signatures (lem:price)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.thin_exact
+    source: Exact compression (lem:thin)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.plan_replacement
+    source: Replacement in a shared context (thm:replace)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.joint_optimum
+    source: Optimality of the compressed search (thm:joint)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.table_bound
+    source: State bound on a fixed support (lem:size)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.multiset_charges
+    source: Multiset charges (lem:charge)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
+  - lean: EdgeMuConsensusDraft.tagged_injective
+    source: Uniqueness of tagged counts (lem:tag)
+    module: EdgeMuConsensus.Solution
+    status: lean-verified
