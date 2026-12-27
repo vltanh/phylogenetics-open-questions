@@ -1,4 +1,4 @@
-"""Exact rooted gall restrictions and DIMPLE-compatible first-fit schedules."""
+"""Exact rooted gall restrictions and raw first-fit schedules."""
 
 from fractions import Fraction
 from itertools import combinations, islice
@@ -126,35 +126,57 @@ def block_colors(m):
     return colors
 
 
-def schedule(labels, capacity):
-    """Yield singleton-item permutations whose first-fit bins cover every triple."""
+def matchings(m, d, q):
+    """Greedily color d-sets with a limit q on the size of each matching."""
+    if not 1 <= d <= m or q < 1:
+        raise ValueError("invalid matching size or capacity")
+    incident = [set() for _ in range(m)]
+    colors, full = [], set()
+    for edge in combinations(range(m), d):
+        forbidden = full.union(*(incident[i] for i in edge))
+        color = 0
+        while color in forbidden:
+            color += 1
+        if color == len(colors):
+            colors.append([])
+        colors[color].append(edge)
+        for i in edge:
+            incident[i].add(color)
+        if len(colors[color]) == q:
+            full.add(color)
+    return colors
+
+
+def schedule(labels, capacity, d=3):
+    """Yield permutations whose first-fit bins cover every d-set."""
     labels = tuple(labels)
     n = len(labels)
-    if n < 3 or capacity < 3 or len(set(labels)) != n:
-        raise ValueError("at least three distinct taxa and capacity three are required")
+    if not 1 <= d <= min(n, capacity) or len(set(labels)) != n:
+        raise ValueError("distinct labels and a feasible positive order are required")
     if n <= capacity:
         yield labels
         return
-    size = capacity // 3
+    size = capacity // d
     blocks = [labels[i:i+size] for i in range(0, n, size)]
-    full_bins = n // capacity
-    for matching in block_colors(len(blocks)).values():
-        for start in range(0, len(matching), full_bins):
-            batch = matching[start:start+full_bins]
-            groups = [tuple(x for b in triple for x in blocks[b]) for triple in batch]
-            used = {x for group in groups for x in group}
-            padding = (x for x in labels if x not in used)
-            sequence = []
-            for group in groups:
-                sequence.extend(group)
-                sequence.extend(islice(padding, capacity - len(group)))
-            sequence.extend(padding)
-            yield tuple(sequence)
+    for matching in matchings(len(blocks), d, n // capacity):
+        groups = [tuple(x for i in edge for x in blocks[i]) for edge in matching]
+        used = {x for group in groups for x in group}
+        padding = (x for x in labels if x not in used)
+        sequence = []
+        for group in groups:
+            sequence.extend(group)
+            sequence.extend(islice(padding, capacity - len(group)))
+        sequence.extend(padding)
+        yield tuple(sequence)
+
+
+def coverage_probability(n, capacity, d):
+    """Probability of covering a specified d-set in one uniform raw run."""
+    if not 1 <= d <= n or capacity < 1:
+        raise ValueError("invalid population size, order or capacity")
+    full, remainder = divmod(n, capacity)
+    return Fraction(full * comb(capacity, d) + comb(remainder, d), comb(n, d))
 
 
 def triple_probability(n, capacity):
-    """One triple's first-fit coverage probability after a uniform shuffle."""
-    if n < 3 or capacity < 1:
-        raise ValueError("expected at least three taxa and positive capacity")
-    full, remainder = divmod(n, capacity)
-    return Fraction(full * comb(capacity, 3) + comb(remainder, 3), comb(n, 3))
+    return coverage_probability(n, capacity, 3)
