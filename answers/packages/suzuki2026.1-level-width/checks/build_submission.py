@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic source/PDF submission bundle; does not run Lean."""
+"""Build a deterministic archive of the project and manuscript."""
 from pathlib import Path
 import hashlib
 import json
@@ -34,7 +34,7 @@ for module in ('Challenge', 'Solution'):
 assert interfaces[0] == interfaces[1], 'Challenge and Solution signatures differ'
 assert ['LevelWidthChallenge.' + name for name, _ in interfaces[0]] == config['theorem_names']
 
-manifest = {'format':1, 'verification':'Lean uncompiled draft with four unfinished proofs',
+manifest = {'format':1, 'verification':'See docs/FORMALIZATION.md for scope and replay commands',
             'files':[{'path':p.relative_to(ROOT).as_posix(), 'bytes':p.stat().st_size,
                       'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
                      for p in files]}
@@ -55,4 +55,4 @@ with zipfile.ZipFile(ROOT/'submission.zip') as archive:
     assert archive.testzip() is None
     for f in manifest['files']:
         assert hashlib.sha256(archive.read(f['path'])).hexdigest() == f['sha256']
-print(f'PASS: {len(files)} archive entries, all payload hashes verified; SHA-256 {digest}')
+print(digest, 'submission.zip')

@@ -1,1 +1,3 @@
-import LevelWidth.Defs
+module
+
+public import LevelWidth.Main

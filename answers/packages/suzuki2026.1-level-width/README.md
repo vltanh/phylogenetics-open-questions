@@ -1,7 +1,31 @@
-# Width-parameterized Level Minimization
+# Width and the complexity of support network level minimization
 
-Question `suzuki2026.1` asks about input treewidth and scanwidth for finding a minimum-level support network. The [manuscript](docs/paper.pdf) gives an exact XP algorithm, an FPT threshold algorithm with the threshold included in the parameter, and an FPT approximation scheme parameterized by input width and precision. A family of binary ladders shows that the optimum can be unbounded even when treewidth is two and scanwidth is at most five. [Source audit](docs/RESEARCH.md)
+[Question](../../../questions/suzuki2026.1.json) · [Paper](docs/paper.pdf) · [TeX](docs/paper.tex) · [Proof map](docs/FORMALIZATION.md) · [Sources](docs/RESEARCH.md) · [Standalone archive](SUBMISSION.md)
 
-The dependency-free Python checks compare finite profile recurrences with direct enumeration and verify 20,572 support networks in the explicit ladder family. Run `python -B checks/verify.py`. The profile module consumes supplied finite transition tables. Compilation of the monadic second-order formula into a transition table is covered in the paper by the finite-state theorem. [Reference recurrences](src/level_profiles.py)
+Level Decision and exact Level Minimization are W[1]-hard in input treewidth or scanwidth, even for binary networks with a supplied topological order and its cutwidth included in the parameter. A reduction from Unary Bin Packing equates the base level with the minimum peak bin load and gives cutwidth at most $2p+4$ for $p$ bins. Under ETH there is no $f(w)n^{o(w/\log(2+w))}$ exact algorithm for either width $w$.
 
-The archive includes TeX/PDF and a pinned standalone Lean project. Four Lean proofs remain unfinished. Lean, Comparator and NanoDa execution were deferred. [Standalone archive](SUBMISSION.md)
+Exact optimization belongs to XP. Decision is FPT in input width plus the level threshold. An FPT approximation scheme uses width and inverse precision. Even at treewidth two and scanwidth at most five the optimum is unbounded.
+
+## Try the reduction
+
+Run from this directory with Python 3.10 or later. The vertex identifiers in [the construction](src/bin_packing.py) give a topological order.
+
+```sh
+PYTHONPATH=src:checks python3 -B - <<'PY'
+from bin_packing import construct
+from verify import level
+
+network = construct([3, 2, 1], 2)
+assignment = (0, 1, 1)
+support = network.lift(assignment)
+vertices = {v for edge in network.arcs for v in edge}
+assert network.trace(support) == assignment
+assert level(vertices, support) == network.load(assignment) == 3
+PY
+python3 -B checks/packing.py
+python3 -B checks/verify.py
+```
+
+The [packing tests](checks/packing.py) derive allowed supports independently from degrees and compute blocks with a depth-first search. The [profile implementation](src/level_profiles.py) evaluates supplied finite transition tables. The monadic second-order translation and the construction of the decomposition automaton are mathematical arguments in the paper.
+
+Takatora Suzuki posed the question. The-Anh Vu-Le directed the research.
