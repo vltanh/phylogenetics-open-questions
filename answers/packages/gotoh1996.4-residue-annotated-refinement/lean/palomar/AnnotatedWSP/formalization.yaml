@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: Exact singleton refinement for residue-annotated sum-of-pairs alignment
+  description: Fixed residue-coordinate pair scoring, exact singleton alignment and monotone local
+    refinement.
+  authors:
+  - Formal Phylogenetics Project
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 68W40
+sources:
+- title: Exact singleton refinement for residue-annotated sum-of-pairs alignment
+  type: original-proof
+  relationship: other
+  location: ../../../docs/paper.pdf
+  note: States the range update algorithm and proofs.
+- title: Significant improvement in accuracy of multiple protein sequence alignments by iterative
+    refinement as assessed by reference to structural alignments
+  authors:
+  - Osamu Gotoh
+  type: article
+  relationship: background
+  id: doi:10.1006/jmbi.1996.0679
+  location: Journal of Molecular Biology 264 (1996), pp. 825 and 833–834
+  author_endorsement: not-contacted
+  note: Iterative WSP and the proposed scoring modulations.
+related_formalizations: []
+status:
+  scope: Projected gap openings and step costs, exact scalar recurrence, fixed-score finiteness,
+    strict termination and singleton local optimality.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: Lean proves a maximizing path for the scalar recurrence over rational scores. The
+    manuscript analyzes the range tree and its complexity, and the Python code implements the aggregate
+    updates and traceback.
+review:
+  status: agent-reviewed
+  notes: Projected gap openings follow from the last occupied position and query-step mode. The scalar
+    recurrence partitions each path at query-consuming steps. Independent exhaustive position placements
+    and projected run scoring test the executable.
+alignment:
+  namespace: AnnotatedWSP
+  statements:
+  - source: Lemma 1, profile-only opening range
+    lean: AnnotatedWSP.profile_opens_iff
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Lemma 1, query-only opening range
+    lean: AnnotatedWSP.query_opens_iff
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 2, accumulated profile run cost
+    lean: AnnotatedWSP.profile_run_cost
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 2, query step cost
+    lean: AnnotatedWSP.final_query_step_cost
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 2, exact optimum and traceback witness
+    lean: AnnotatedWSP.singleton_update_optimal
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 3, within-profile invariance
+    lean: AnnotatedWSP.wsp_difference_eq_cross
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 3, finiteness for fixed input
+    lean: AnnotatedWSP.fixed_alignments_finite
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 3, termination of strict improvement
+    lean: AnnotatedWSP.no_infinite_strict_refinement
+    status: proved
+    module: AnnotatedWSP.Solution
+  - source: Theorem 3, stable sweep gives a local optimum
+    lean: AnnotatedWSP.stable_sweep_local_optimum
+    status: proved
+    module: AnnotatedWSP.Solution

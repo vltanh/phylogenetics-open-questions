@@ -2,128 +2,480 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-\title{Validating a Neighbor-Net order and its conflicting splits}
-\author{Formal Phylogenetics research project}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\cone}{\mathcal C}
+\newcommand{\iso}{I}
+\newcommand{\supnorm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\event}{E_\epsilon}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\title{Validating Neighbor-Net splits after order selection}
+\author{The-Anh Vu-Le}
 \date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We give finite-sample tests for the circular order and incompatible signal in a Neighbor-Net analysis. Simultaneous pair-distance bounds remain valid for an order selected from the same observations. They provide intervals for all signed split coordinates, a test of the chosen circular cone, and a four-taxon certificate against any additive tree. Two crossing splits identify where to look for a certificate. The strongest pair by minimum estimated weight can be found in $O(n^2\log n)$ time after the order and distances are available. The test has controlled size for all additive distances and is consistent against nonadditive circular distances when the classical Neighbor-Net order is used.
+Can a box in a Neighbor-Net graph be attributed to incompatible signal in the underlying dissimilarities? Even an exact tree can produce a nonnegative least-squares graph with crossing positive weights in an incorrect order. We separate the weight of a named split in the distances from its weight in the best circular approximation for a chosen order. A simultaneous bound on pairwise errors gives confidence intervals for both, including a computable allowance for optimization error. It also tests the reported order, existence of any compatible order, and the tree hypothesis. All conclusions hold together under arbitrary selection of orders, graphs and splits from the same data. We give finite-sample calibration for independent bounded matrix observations and prove joint support recovery at fixed taxon number. A common circular order gives an input-tree interpretation for mixtures of distances. A quartet mixture shows how that interpretation can fail.
 \end{abstract}
 
-\section{Input and scope}
+\section{Which property does a graph report?}
 
-Bryant and Moulton \cite[Discussion, p.~263]{BM} ask for an interpretation and validation framework for Neighbor-Net that accounts for its restriction to circular splits and supports significance tests. Here we test two claims about a population dissimilarity $d$ on a set $X$ of $n\ge 4$ taxa. The first claim is that $d$ lies in the cone of the reported circular order. The second is that $d$ is the additive distance of a nonnegatively weighted unrooted tree, allowing zero lengths and polytomies.
+Bryant and Moulton ask how to interpret and validate a Neighbor-Net splits graph while respecting its planarity constraint \cite[Discussion, p.~263]{BM}. Their construction selects an order, fits nonnegative split weights and draws a planar graph. Edges representing the same split contribute its weight just once to the distance between separated taxa. Different drawings can represent the same weighted splits \cite[pp.~258--259]{BM}. We use this weighted split system as the object of inference. We assign no ancestral identity to an internal vertex.
 
-The input is a symmetric estimated dissimilarity $\hat d$ with zero diagonal, one circular order $\sigma$, and a radius $\epsilon\ge 0$ such that
-\begin{equation}\label{eq:ball}
- \Pr\left(\max_{x,y\in X}|\hat d_{xy}-d_{xy}|\le\epsilon\right)\ge 1-\alpha.
-\end{equation}
-The order may be chosen from $\hat d$ or the observations used to compute it. For example, suppose that $\hat d_{xy}$ is the mean of $m$ independent observations in $[0,B]$ with common pairwise mean $d_{xy}$. Dependence among pairs within an observation is allowed. Hoeffding's inequality \cite[Theorem~2]{Hoeffding} and a union bound over the $N=\binom n2$ unordered pairs give
+Fix $n$ labelled taxa. A dissimilarity is a symmetric real array with zero diagonal. Write $d$ for the population array, $o$ for its estimate and $N=\binom n2$. Allow signed entries, for example after centering a noisy estimate. Unless otherwise indicated use $n\ge4$. Suppose $\epsilon\ge0$ and
 \[
- \epsilon=B\sqrt{\frac{\log(2N/\alpha)}{2m}} .
+  \event=\{\supnorm{o-d}\le\epsilon\},\qquad
+  \Prb(\event^c)\le\alpha .
 \]
-Any simultaneous bounds with the coverage in \eqref{eq:ball} work in the same way. This experiment tests additivity of the distance being estimated. Applying the procedure to evolutionary path distances from a nonlinear correction requires bounds for those corrected distances. Raw site mismatch probabilities may themselves be nonadditive even for sequences evolved on one tree.
+The maximum is over all ordered pairs. Outer probability suffices for data-dependent choices. For a given application one must specify what $d$ measures biologically. For instance, the mean of site mismatch indicators estimates mismatch probabilities. A test of evolutionary path lengths obtained by a nonlinear correction needs coverage on the corrected scale. Even a single evolutionary tree can yield nonadditive mismatch probabilities.
 
-\section{Circular coordinates and selected-order validation}
+Let $\sigma$ be any order of the taxa. Set $d^\sigma_{ij}=d_{\sigma(i),\sigma(j)}$ and write $o^\sigma$ similarly. The reported order, all features examined in the graph and the final tests may use the observations that define $o$. We distinguish the following questions.
+\begin{itemize}
+\item Is $d^\sigma$ in the cone $\cone$ of distances generated by nonnegative weights on the circular splits of this order? Which orders can be ruled out?
+\item Does a named bipartition of the labelled taxa carry a positive isolation score in $d$? This question can concern a split omitted from the graph.
+\item How large is its weight in the best ordinary least-squares approximation of $d^\sigma$ in $\cone$? This target varies with $\sigma$ outside the compatible orders.
+\item Are the original distances inconsistent with any nonnegatively weighted unrooted tree? Where is a violation witnessed?
+\end{itemize}
+For a fixed $\epsilon$ these are simultaneous confidence statements. The probability of rejecting a selected true order or making any other false report considered below is at most $\alpha$. This bounds the probability of the error event before selection. Conditional coverage given a particular selected order would require an additional argument.
 
-Use position labels $0,\ldots,n-1$ in the reported order $\sigma$, with all successors computed modulo $n$. The gap with index $i$ follows taxon $i$. An unordered pair of distinct gaps, represented as $i<j$, denotes the split with one side $\{i+1,\ldots,j\}$. Write $\delta_{ij}$ for its split distance, equal to one on pairs on opposite sides and zero elsewhere. Define
-\begin{equation}\label{eq:coord}
- w_{ij}(D)=\tfrac12\big(D_{i,j}+D_{i+1,j+1}-D_{i,j+1}-D_{i+1,j}\big).
-\end{equation}
-This is the signed inverse of the circular split design matrix \cite[\S4.1.2]{BH23}. Adjacent gaps are allowed and use a zero diagonal entry.
+\section{Coordinates, quartets and named splits}
 
-\begin{lemma}\label{lem:coordinates}
-For any symmetric zero-diagonal $D$, the circular split coefficients are uniquely $w_{ij}(D)$. The dissimilarity is circular in $\sigma$ if and only if all these coefficients are nonnegative. On the distance event in \eqref{eq:ball}, for every order simultaneously,
+Index positions by $0,\ldots,n-1$ and set $i^+=(i+1)\bmod n$. A chord $p=(i,j)$, $i<j$, joins the gaps just after those positions. Its split has side $S_p=\{i+1,\ldots,j\}$. This represents each unordered circular split once by choosing the side missing $0$. Put $\delta_p(x,y)=1$ if the split separates $x,y$ and zero otherwise. In position coordinates write
 \[
- |w_{ij}(\hat d)-w_{ij}(d)|\le 2\epsilon.
+ Aw=\sum_p w_p\delta_p,\qquad \cone=\{Aw:w\ge0\}.
 \]
-\end{lemma}
-\begin{proof}
-On a split distance, write $b_k\in\{0,1\}$ for the side of taxon $k$. Then $\delta_{k,l}=b_k+b_l-2b_kb_l$. Substitution in \eqref{eq:coord} gives $-(b_i-b_{i+1})(b_j-b_{j+1})$. Those consecutive differences are nonzero only at the two gaps of the split, where they have opposite signs. Thus \eqref{eq:coord} gives one for that gap pair and zero for all others. The number of gap pairs is the dimension of the space of symmetric zero-diagonal arrays, so the split distances form a basis. The error bound is the triangle inequality for four entries of $\hat d-d$. It applies to every order on the same event.
-\end{proof}
-
-The displayed order is rejected if some $w_{ij}(\hat d)<-2\epsilon$. On the distance event the rejected order truly cannot represent $d$ with nonnegative weights. Equivalently, the probability of selecting an order that is correct for $d$ and rejecting it is at most $\alpha$. When $d$ is circular in the reported order, the intervals $w_{ij}(\hat d)\pm 2\epsilon$ cover all its circular split weights on that same event. In that case a positive lower endpoint certifies that the split belongs to the population representation. For a dissimilarity outside the cone, the intervals cover signed coordinates of $d$. They are different from confidence intervals for the fitted nonnegative least-squares coefficients.
-
-\section{An order-independent certificate and how to find it}
-
-For four taxa $a,b,c,e$ in their reported cyclic order, form the three quartet sums
+Use the signed inverse of the circular design \cite[\S4.1.2]{BH23},
 \[
- U=D_{ab}+D_{ce},\qquad V=D_{ac}+D_{be},\qquad W=D_{ae}+D_{bc}.
+ c_p(D)=\tfrac12\big(D_{ij}+D_{i^+j^+}-D_{ij^+}-D_{i^+j}\big).
 \]
-Let $G_D(a,b,c,e)$ be the largest minus the second largest of these sums. The difference is unchanged by reordering the four labels. It is zero on every additive tree by the four-point condition. The gap is the unnormalized numerator of the quartet statistic in delta plots \cite[p.~2052]{delta}.
+A chord between adjacent gaps represents a pendant split. A diagonal entry in the formula then contributes zero.
 
-\begin{lemma}\label{lem:witness}
-If two chords $(i,j)$ and $(k,l)$ cross, their four gaps alternate. Choose one taxon from each of the four arcs between the successive gaps and write the quartet in that cyclic order. If $d$ is circular in $\sigma$ with nonnegative coefficients $w$, then
-\begin{equation}\label{eq:lower}
- G_d(a,b,c,e)\ge 2\min(w_{ij},w_{kl}).
-\end{equation}
-For any two dissimilarities whose entries differ by at most $\eta$, their quartet gaps differ by at most $4\eta$.
-\end{lemma}
-\begin{proof}
-In the selected quartet, the two chords restrict to the two distinct circular $2|2$ splits, $ab|ce$ and $ae|bc$. No split circular in the full order can restrict to $ac|be$. Let $p,q$ be the summed weights restricting to the first and second split respectively, including the two selected weights. Splits restricting to singletons contribute the same total $z$ to all sums. The three sums are $z+2q$, $z+2p+2q$, and $z+2p$. Thus $G_d=2\min(p,q)$ and nonnegativity gives \eqref{eq:lower}. If entries differ by at most $\eta$, each sum changes by at most $2\eta$. The maximum and second-largest each change by at most $2\eta$, proving the second assertion.
-\end{proof}
-
-We find a crossing pair maximizing the smaller estimated coefficient. Every crossing pair is eligible, including pairs with negative estimates. Use the successor of each of the four gap indices in cyclic order as the witness taxon. These are distinct and one lies in each intervening arc.
-
-To find the pair, sort all chords by nonincreasing signed weight, with any fixed tie rule. In the already inserted set maintain the largest end of a chord for each start and the smallest start for each end, with the corresponding chords. For a new chord $(i,j)$, an old chord $(k,l)$ crosses it exactly when $i<k<j<l$ or $k<i<l<j$. Query the largest end among starts strictly between $i$ and $j$ and the smallest start among ends strictly between them. The first successful query yields a pair with maximal smaller weight, since the smaller weight of a pair is the weight of the chord inserted second. Range extrema and updates use segment trees in $O(\log n)$ time. The total time is $O(n^2\log n)$ and the space is $O(n^2)$, apart from distance estimation and the original circular order calculation. The search works when coefficients tie or are negative.
-
-\begin{theorem}\label{thm:sample}
-Report nonadditive signal when the witnessed quartet has $G_{\hat d}>4\epsilon$. For any additive population distance and any order selection, the false-positive probability is at most $\alpha$. The signed-coordinate intervals, the selected-order test and the quartet test are valid on the same distance event, without dividing $\alpha$ among them.
-
-For a circular population distance define the best crossing margin in a compatible order to be
-\[
- \beta_\sigma(d)=
-   \max_{\text{crossing }\{(i,j),(k,l)\}}\min\big(w_{ij}(d),w_{kl}(d)\big).
-\]
-On the distance event, if the reported order $\sigma$ is compatible with $d$ and $\beta_\sigma(d)>8\epsilon$, the algorithm reports nonadditive signal.
+\begin{theorem}\label{thm:basis}
+For every dissimilarity $D$, $Ac(D)=D$, any weights with $Aw=D$ agree with $c(D)$ on the chords, and $D\in\cone$ exactly when all $c_p(D)\ge0$.
 \end{theorem}
 \begin{proof}
-For an additive $d$, the certified quartet cannot exceed the threshold on the distance event, by Lemma~\ref{lem:witness}. That lemma does not require circularity. The intervals and selected-order assertion use the same event by Lemma~\ref{lem:coordinates}. For the last statement, the maximized empirical minimum is at least $\beta_\sigma(d)-2\epsilon$. The smaller population weight of the pair chosen by the algorithm is at least $\beta_\sigma(d)-4\epsilon$. Its quartet obeys
+For each column $\delta_q$ write $b_x=1_{\{x\in S_q\}}$. Its $(x,y)$ entry is $b_x+b_y-2b_xb_y$. Thus
 \[
- G_{\hat d}\ \ge\ G_d-4\epsilon\ \ge\ 2\beta_\sigma(d)-12\epsilon\ >\ 4\epsilon
+ c_{ij}(\delta_q)=-(b_{i^+}-b_i)(b_{j^+}-b_j).
 \]
-by Lemma~\ref{lem:witness}.
+The consecutive differences vanish except at the endpoints of $q$, where they have opposite unit signs. Consequently $c(Aw)=w$. On the strict upper triangle this is a left inverse of a linear map between spaces of dimension $N$, hence an inverse. Symmetry and the diagonal determine all other entries. The cone criterion follows.
 \end{proof}
 
-The certificate can also be read directly from the six empirical distances. Its conclusion concerns incompatibility with one additive population distance. Several biological or modeling causes can produce that conclusion. A nonrejection, including a rejected order without a quartet witness, leaves tree-likeness undecided.
-
-An incorrectly ordered additive tree can have two crossing positive signed coefficients even with exact distances. Take five taxa in the order $0,1,2,3,4$ and a tree with unit pendant weights and internal chords $(0,2)$ and $(0,3)$ of weights $2$ and $3$. In the reported order $(0,1,3,4,2)$ the signed weights for the crossing chords $(0,2)$ and $(1,3)$ are $3$ and $2$. The signed coefficient for $(0,3)$ is negative, and the witnessed quartet has gap zero. This example explains why the observed quartet check is needed when the order can be wrong.
-
-\section{Consistency for the classical Neighbor-Net order}
-
-\begin{lemma}\label{lem:order}
-For fixed $n$, let $\sigma(\hat d)$ be the order from the classical \textsc{FindOrdering} procedure of Bryant, Moulton and Spillner \cite[\S3, Theorem~4.2]{BMS}. If $d$ is circular, every sufficiently close $\hat d$ produces an order compatible with $d$.
+\begin{lemma}\label{lem:coord}
+On $\event$, simultaneously in $\sigma$ and $p$,
+$|c_p(o^\sigma)-c_p(d^\sigma)|\le2\epsilon$.
 \end{lemma}
 \begin{proof}
-There are finitely many possible labeled run histories for fixed $n$. At any fixed prefix, the current distances are linear in the input entries because the reduction coefficients are fixed. The cluster and neighbor selection scores at that prefix are also linear. Therefore the set of inputs that can follow any given prefix under some resolution of ties is described by finitely many weak comparisons of continuous quantities. This set is closed. A complete history whose output order is incompatible with $d$ cannot be followed at $d$. Theorem~4.2 applies to any minimizing choice in the cluster and neighbor steps, as Theorem~4.8 and Proposition~4.10 use weak minimization inequalities.\footnote{In the proof of Theorem~4.8 the shortest arc may have endpoint index $r=n/2+1$ when $n$ is even. In Lemma~4.7 case (iii) the factor $4(j-i)-2n+8$ remains nonpositive there because $j-i\le r-3$. For a nontrivial split with the endpoints on opposite sides, the arc crosses the split once and includes a same-side edge. The split contribution to the comparison is then strictly negative, as required by the final step of Theorem~4.8.} The union of the finitely many sets supporting incompatible histories is closed and excludes $d$. Its complement gives the required open neighborhood. The argument uses the fixed reductions and comparisons of the stated procedure.
+Each of the signed entries differs by at most $\epsilon$ and the sum of absolute multipliers is two. The argument applies to arbitrary arrays.
 \end{proof}
 
-\begin{corollary}\label{cor:consistency}
-For a fixed nonadditive circular $d$, if $\hat d_m\to d$ in probability and the deterministic radii $\epsilon_m\to0$, the probability of rejection tends to one for orders chosen by the classical Neighbor-Net procedure.
+For a tuple $t=(a,b,c,e)$ form the opposing sums
+\[
+ X=D_{ab}+D_{ce},\qquad Y=D_{ac}+D_{be},\qquad Z=D_{ae}+D_{bc}.
+\]
+Write $G_D(t)$ for the largest minus the second largest. This is the numerator in the quartet statistic of $\delta$ plots \cite[p.~2052]{delta}. The four-point condition means $G_D(t)=0$ on every distinct tuple. Our tree condition requires in addition all triangle inequalities, including repeated labels. This forces nonnegativity and permits zero lengths. For the tree interpretation, identify points at distance zero, whose rows are equal by the triangles, and use the four-point characterization on the quotient \cite{Buneman}. Duplicated labels and labels at internal vertices can be represented using zero-length pendant edges. The statistical proofs use the explicit inequalities.
+
+\begin{lemma}\label{lem:gap}
+On $\event$, $|G_o(t)-G_d(t)|\le4\epsilon$ for every tuple.
+\end{lemma}
+\begin{proof}
+Each sum changes by at most $2\epsilon$. The largest and the middle are each formed by maxima and minima, the middle being the maximum of the pairwise minima. Both operations preserve a uniform error bound. Subtract the two estimates.
+\end{proof}
+
+For a nonempty proper side $B$ of a named split define
+\[
+ H_D(t)=\tfrac12\max(0,Y-X,Z-X),\qquad
+ \iso_D(B)=\min_{ab\mid ce\ \mathrm{across}\ B}H_D(a,b,c,e).
+\]
+The minimum uses both orientations, with $a,b$ on one side and $c,e$ on the other. Allow $a=b$ and $c=e$. This is the isolation index of split decomposition for a metric \cite{BD}. Here the same formula defines a score on any array. The pair repetitions matter for pendant splits.
+
+\paragraph{Quartet calculation.}
+For $D=Aw$ let $L,M,R$ be the total weights of columns separating $ab\mid ce$, $ac\mid be$, $ae\mid bc$ respectively. On each column the binary side indicators give
+\[
+ Y-X=2(L-M),\qquad Y-Z=2(R-M).
+\]
+Indeed a split of type $ab\mid ce$ contributes $(0,2,2)$ to the sums, and the other pair patterns permute these entries. All remaining splits have equal sums. In circular order at least one pair pattern is impossible. For distinct positions the alternating pattern cannot be an interval. With repetitions some pattern separates a position from itself. In particular, for a distinct tuple in cyclic order $M=0$, and for nonnegative weights
+\[
+ G_D(t)=2\min(L,R).
+\]
+
+\begin{theorem}\label{thm:intrinsic}
+Suppose $D\in\cone$. For every nonempty proper side $B$ in position labels, $\iso_D(B)=c_p(D)$ when $B$ or its complement equals $S_p$. For every other $B$, $\iso_D(B)=0$.
+\end{theorem}
+\begin{proof}
+Take $D=Aw$ with $w\ge0$. In the represented case the column of $p$ contributes to $L$ for every tuple in the minimum. One of $M,R$ is zero because a column realizing the first pattern exists. The displayed differences give $H_D(t)\ge L\ge w_p=c_p(D)$, where the last identity follows by the binary jump calculation. For $p=(i,j)$ take $t=(i^+,j,j^+,i)$. These positions run cyclically with possible repetitions within the pairs. Here $M=0$, so $Y$ is largest and $Y-X=2c_p(D)$. This attains the bound.
+
+Otherwise orient $B$ to miss $0$. If its first and last positions are $a,c$, some $b$ strictly between them lies outside. For $t=(a,c,b,0)$ the first pattern alternates and $L=0$. Hence $X\ge Y,Z$, giving a zero contrast.
+\end{proof}
+
+\begin{theorem}\label{thm:invariant}
+The score satisfies $\iso_{d^\sigma}(\sigma^{-1}B)=\iso_d(B)$. On $\event$,
+$|\iso_o(B)-\iso_d(B)|\le2\epsilon$ simultaneously for every nonempty proper $B$.
+\end{theorem}
+\begin{proof}
+Relabelling bijects the tuples in the minimum. Each difference of sums changes by at most $4\epsilon$. The maximum, halving and minimum give the asserted bound. These arguments use no metric or order constraint.
+\end{proof}
+
+\begin{corollary}\label{cor:canonical}
+If $d^\sigma\in\cone$, its coordinates are the labelled scores $\iso_d(\sigma S_p)$, and every split absent from the order has score zero. Thus all compatible orders give the same labelled positive splits and weights.
 \end{corollary}
 \begin{proof}
-In every compatible order, a nonadditive circular $d$ must have two incompatible positive splits. Otherwise its positive splits are pairwise compatible and their split distances with the given weights form an additive tree distance by the split-equivalence theorem \cite[\S1.1]{RW}. For circular splits, incompatibility is precisely crossing of the two gap pairs. Hence each compatible order has positive $\beta_\sigma(d)$. There are finitely many such orders, so the minimum of their positive margins is positive. In the proof of Theorem~\ref{thm:sample} replace the actual distance error bound $\epsilon$ by $e_m=\|\hat d_m-d\|_\infty$ in the deterministic gap lower bound, while retaining the threshold $4\epsilon_m$. Lemma~\ref{lem:order}, $e_m\to0$ in probability, and $\epsilon_m\to0$ give the claim.
+Apply Theorem~\ref{thm:intrinsic} in position labels and Theorem~\ref{thm:invariant} to return to the original labels.
 \end{proof}
 
-\section{Relation to earlier validation methods}
+\begin{theorem}\label{thm:conflict}
+Let $D$ be any dissimilarity. Suppose split $B$ separates $ab\mid ce$ and split $C$ separates $ae\mid cb$. Then $t=(a,b,c,e)$ is distinct and
+\[
+ 2\min(\iso_D(B),\iso_D(C))\le G_D(t).
+\]
+\end{theorem}
+\begin{proof}
+The labels occupy different intersections of sides. A zero score makes the conclusion immediate. Otherwise the first score is at most $(\max(X,Y,Z)-X)/2$ and, by symmetry, the second at most $(\max(X,Y,Z)-Z)/2$. Thus neither $X$ nor $Z$ is largest. The gap equals $\min(Y-X,Y-Z)$.
+\end{proof}
 
-Huson and Bryant construct simultaneous bootstrap intervals and reject when two incompatible splits have intervals excluding zero \cite[pp.~258--259 and Appendix]{HB}. They report coverage errors in their simulation and discuss estimating split weights that a bootstrap network omits. The construction here starts with simultaneous distances, uses all signed coordinates of the reported order, and requires an observable four-taxon witness before reporting nonadditivity even if the order fails. The quartet score predates this work \cite{delta}. The contribution is the finite-sample integration of distance coverage, circular-order validation, efficient crossing selection and a test with size control even when the selected order does not fit. Roch and Wang \cite[Definitions~6 and~9 and Theorem~1]{RW} study reconstruction from distorted distances and measure the sum of weights incompatible with a split. Our power bound uses a maximum of minima for pairs and assumes simultaneous distance accuracy. The companion draft for \texttt{neighbor-net.1} certifies optimization of a nonnegative least-squares objective for given observed distances. The draft for \texttt{huson2005.3} calibrates a rejection rule for fixed split coordinates with supplied additive noise. Both are distinct from the present sampling experiment.
+Consequently one can examine any incompatible pair of named splits, meaning all intersections of their sides are nonempty. If both observed scores exceed $2\epsilon$, every transversal quartet constructed above has gap above $4\epsilon$. This remains meaningful when no order represents the population distances.
 
-\paragraph{Credit.}
-David Bryant and Vincent Moulton posed the question. The-Anh Vu-Le directed the research, with derivation, implementation, and drafting by OpenAI Codex.
+\section{When do weights estimate input-tree signal?}
 
+\begin{theorem}\label{thm:mix}
+For a finite family $D_r$ with a common order $\sigma$ satisfying $D_r^\sigma\in\cone$ for every $r$, let $\lambda_r\ge0$ and $d=\sum_r\lambda_rD_r$. Then $d^\sigma\in\cone$ and for every split
+\[
+ \iso_d(B)=\sum_r\lambda_r\iso_{D_r}(B).
+\]
+\end{theorem}
+\begin{proof}
+The coordinates are linear. Theorem~\ref{thm:basis} gives nonnegative coordinates and membership in the cone. Corollary~\ref{cor:canonical} identifies the scores with the corresponding coordinates or with zero in all arrays when a split is absent from the order.
+\end{proof}
+
+Suppose the components are distances of trees with nonnegative edge lengths and all their edge splits are intervals in one order. A path distance is the sum of the lengths of separating edges. Hence a named score is the average total length assigned to its split when the $\lambda_r$ are mixing probabilities. This gives a simultaneous test for positive mean length under this common-order model \cite[p.~11]{BH23}. It does not determine a frequency without additional length assumptions. A nonlinear correction of pooled site patterns need not give a mixture of component distances.
+
+\begin{example}\label{ex:mixture}
+On labels $0,1,2,3$ take the unit cuts with sides $\{0,1\},\{0,2\},\{0,3\}$. Each satisfies the tree condition. Their equal mixture equals a star with pendant length $1/3$. The first split has isolation one in the first cut and zero in the star.
+\end{example}
+\begin{proof}
+A binary cut satisfies the triangle inequalities and its largest opposing sums tie. Every distinct pair is separated by exactly two of the cuts, hence has mean distance $2/3$. Across the first cut all eligible contrasts equal one on its unit distance. In the mean, the tuple $(0,1,2,3)$ gives zero.
+\end{proof}
+
+No order can display every quartet resolution. Even perfect knowledge of these mean distances cannot distinguish the stated mixture from a single star. In particular a zero score does not generally establish the absence of the split from input histories.
+
+\section{Screening a selected order and finding a witness}
+
+Two chords cross if, after exchanging them if necessary, they are $p=(i,k),q=(j,l)$ with $i<j<k<l$. Their witness is
+$T(p,q)=(i^+,j^+,k^+,l^+)$. This tuple rotates through $0$ when $l=n-1$.
+
+\begin{lemma}\label{lem:witness}
+For $D\in\cone$ and any crossing pair the witness is distinct and
+\[
+ G_D(T(p,q))\ge2\min(c_p(D),c_q(D)).
+\]
+\end{lemma}
+\begin{proof}
+The successor operation permutes the positions. The witness follows their cyclic order. In the quartet calculation $M=0$, while $L$ includes the weight of $p$ and $R$ that of $q$. Use nonnegativity and the binary formula identifying each coordinate with its weight.
+\end{proof}
+
+\begin{lemma}\label{lem:best}
+For $n\ge4$ and arbitrary signed scores $w_p$ there exists a strongest crossing pair, one attaining $\beta(w)=\max_{p,q\ \mathrm{crossing}}\min(w_p,w_q)$.
+\end{lemma}
+\begin{proof}
+The candidate set is finite and contains $((0,2),(1,3))$.
+\end{proof}
+
+\paragraph{Finding the pair.}
+Visit chords by decreasing weight, breaking ties arbitrarily. Before inserting $(i,j)$ ask whether a previous start strictly between $i$ and $j$ has end above $j$, or a previous end strictly between $i$ and $j$ has start below $i$. These are precisely the possible crossings. Store the largest end at each start and largest negated start at each end, retaining witnesses. Range maxima in segment trees answer both questions. At the first success the current weight is the largest achievable minimum because all higher pairs have been checked. After the order and distances are supplied, this takes $O(n^2\log n)$ comparisons and arithmetic operations and $O(n^2)$ storage including sorting. This cost excludes inference of the order and estimation of nonnegative weights.
+
+Reject order $\sigma$ by its signed coordinates if $c_p(o^\sigma)<-2\epsilon$ for some $p$. Reject the four-point condition on any observed distinct quartet having gap greater than $4\epsilon$. A quick test chooses the witness of a strongest crossing pair for $w=c(o^\sigma)$.
+
+\begin{theorem}\label{thm:sound}
+On $\event$ for every order and every tuple, all signed intervals $c_p(o^\sigma)\pm2\epsilon$ cover their population coordinates, no compatible order is rejected, and no distinct quartet rejects a true four-point condition.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:coord} and Theorem~\ref{thm:basis} for the signed intervals and the cone. A distinct tuple remains distinct under relabelling. Its gap is controlled by Lemma~\ref{lem:gap}.
+\end{proof}
+
+\begin{theorem}\label{thm:level}
+If $\Prb(\event^c)\le\alpha$, the probability of any error in this report for a data-selected order and a data-selected tuple is at most $\alpha$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:sound} the union of errors is contained in $\event^c$.
+\end{proof}
+
+\begin{theorem}\label{thm:power}
+Suppose $\event$ holds and $d^\sigma\in\cone$. If a crossing pair has both population coordinates greater than $8\epsilon$, the quick test rejects for every strongest empirical pair.
+\end{theorem}
+\begin{proof}
+Each signed coordinate changes by at most $2\epsilon$ by the entrywise formula. Write $\beta=\beta(c(d^\sigma))$. The best empirical minimum is at least $\beta-2\epsilon$, so the selected pair has population minimum at least $\beta-4\epsilon$. Lemmas~\ref{lem:witness} and~\ref{lem:gap} give an observed gap at least $2\beta-12\epsilon>4\epsilon$.
+\end{proof}
+
+Checking all quartets avoids the empirical selection loss. Even without a compatible order, incompatible population scores both greater than $4\epsilon$ yield observed scores above $2\epsilon$ on $\event$ and hence a violating quartet. The quick test uses only one quartet and can miss violations.
+
+\begin{example}\label{ex:wrong}
+Use the order $0,1,2,3,4$. Give all pendants unit length and the nested chords $(0,2),(0,3)$ weights $2,3$. In the order $(0,1,3,4,2)$ the signed coordinates for $(0,2),(1,3)$ are $3,2$ respectively and $c_{03}<0$. The four-point condition holds and the crossing witness has gap zero.
+\end{example}
+\begin{proof}
+The nested cuts cannot realize different pair patterns on any distinct quartet since such patterns meet in all four intersections of sides. Thus their largest opposing sums tie. The pendants add four to each sum and permutation preserves this tie. Direct substitution in the signed formula gives $3,2,-5$.
+\end{proof}
+
+\section{Bands for the displayed nonnegative weights}
+
+Work in one order, writing $d,o$ in position labels. Use the Euclidean inner product and norm on the strict upper triangle, with one copy of each unordered pair. For a reported nonnegative vector $w$ let $g=Aw$. The population target is $c(Pd)$ where $Pd$ minimizes $\norm{f-d}^2$ over $f\in\cone$. This ordinary nonnegative least-squares (NNLS) objective uses all circular columns \cite[\S4]{BH23}. Thresholded or approximate graphs can be evaluated by taking omitted coefficients as zero. A graph chosen by another objective can serve as a feasible trial for this target. Weighted least-squares population targets would require different bounds.
+
+\begin{theorem}\label{thm:fit}
+Every dissimilarity has a minimizing fit.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:basis}, within the closed subspace of symmetric zero-diagonal arrays, the cone is given by finitely many weak linear inequalities. The sublevel of the loss at the zero fit intersects the cone in a nonempty closed bounded set. Continuity and finite dimensionality give attainment there.
+\end{proof}
+
+\paragraph{Optimality.}
+If $f$ minimizes the loss for $d$ and $v\in\cone$, the segment $f+t(v-f)$ lies in $\cone$ for $0\le t\le1$. Its change in loss is
+\[
+ 2t\langle f-d,v-f\rangle+t^2\norm{v-f}^2.
+\]
+Thus $J_d(f,v)=\langle f-d,v-f\rangle\ge0$ by considering small positive $t$. In particular
+$\norm{v-f}^2\le\norm{v-d}^2-\norm{f-d}^2$.
+
+\begin{theorem}\label{thm:nonexp}
+If $f,h$ are minimizing fits for $d,o$ respectively, then $\norm{f-h}\le\norm{d-o}$. The minimizing fit is unique.
+\end{theorem}
+\begin{proof}
+Expand $\norm{d-o}^2$ as
+\[
+ \norm{f-h}^2+2J_d(f,h)+2J_o(h,f)+\norm{(d-f)-(o-h)}^2.
+\]
+All terms are nonnegative. Equal inputs give equal upper triangles of the fits, which determines the fits by symmetry and zero diagonal.
+\end{proof}
+
+\begin{lemma}\label{lem:norm}
+For any chord $p$ and dissimilarities $D,F$,
+$|c_p(D)-c_p(F)|\le\norm{D-F}$.
+\end{lemma}
+\begin{proof}
+For $n>2$ the unordered off-diagonal pairs appearing in the formula are distinct. Indeed a coincidence among the pairs would either identify a position with its successor, identify $i$ with $j$, or require $i^+=j,j^+=i$. Ignore zero diagonal terms. The sum of squared multipliers is at most one. Apply the Cauchy--Schwarz inequality. For $n=2$ the coefficient is the sole upper-triangular entry.
+\end{proof}
+
+Call $z$ dual feasible if $A^\top z\ge0$. Its entries may have either sign. For observed $o$ define
+\[
+  \Delta(o,g,z)=\norm{g-o-z}^2+2\langle z,g\rangle
+              =\norm{g-o}^2+\norm z^2+2\langle z,o\rangle .
+\]
+For $g\in\cone$ this is nonnegative since $\langle z,g\rangle=\langle A^\top z,w\rangle\ge0$.
+
+\begin{theorem}\label{thm:dual}
+Let $h$ be any minimizing fit for $o$. For $g\in\cone$ and dual feasible $z$,
+$\norm{g-h}^2\le\Delta(o,g,z)$. Moreover $h-o$ is dual feasible and $\Delta(o,h,h-o)=0$.
+\end{theorem}
+\begin{proof}
+By optimality,
+\[
+ \norm{g-h}^2\le\norm{g-o}^2-\norm{h-o}^2
+ =\Delta(o,g,z)-\Delta(o,h,z).
+\]
+Using $v=h+\delta_p$ gives $J_o(h,v)\ge0$ for each column, so $h-o$ is dual feasible. Using $v=0$ gives $\langle h-o,h\rangle\le0$. Dual feasibility forces equality, giving the zero gap.
+\end{proof}
+
+\begin{theorem}\label{thm:trial}
+Suppose $\event$ holds, $f$ minimizes the loss for $d$, $g\in\cone$ and $z$ is dual feasible. For every chord,
+\[
+ |c_p(g)-c_p(f)|\le
+ R_\epsilon(o,g,z):=\epsilon+\tfrac12\sqrt{N\epsilon^2}+\sqrt{\Delta(o,g,z)} .
+\]
+\end{theorem}
+\begin{proof}
+Choose a minimizer $h$ for $o$ by Theorem~\ref{thm:fit}. The reflection across the projection obeys
+\[
+ \norm{(2h-o)-(2f-d)}^2
+ =\norm{o-d}^2-4J_d(f,h)-4J_o(h,f)\le N\epsilon^2.
+\]
+Apply Lemma~\ref{lem:norm} to these reflected dissimilarities. By linearity and the signed entrywise formula,
+\[
+ 2|c_p(h)-c_p(f)|\le\sqrt{N\epsilon^2}+2\epsilon .
+\]
+Apply the same norm bound to $g,h$ and Theorem~\ref{thm:dual} to their distance. Add the errors.
+\end{proof}
+
+For an exact fit take $z=g-o$ to get radius $\lambda_\epsilon=(1+\sqrt N/2)\epsilon$. For a trial graph start with $r=g-o$. Add to every pair entry the constant
+\[
+ u=\max\left(0,\max_p\frac{-\langle r,\delta_p\rangle}{|S_p|(n-|S_p|)}\right).
+\]
+The denominator counts separated unordered pairs, so $z=r+u\mathbf1$ is dual feasible. One can always try $z=0$ and choose the smaller gap. Intersect fitted intervals with $[0,\infty)$. A positive lower endpoint certifies a feature of the population projection in the stated order. A score interval for the same labelled split addresses a different question if that order is incompatible.
+
+\begin{theorem}\label{thm:residual}
+If $d\in\cone$ and $\event$ holds, for every dual feasible $z$ and any $g$,
+\[
+  \norm{g-o}^2-\Delta(o,g,z)\le N\epsilon^2 .
+\]
+\end{theorem}
+\begin{proof}
+The left side equals $\norm{d-o}^2-\Delta(o,d,z)$. The subtracted gap is nonnegative and each pair contributes at most $\epsilon^2$ to the loss.
+\end{proof}
+
+\begin{example}\label{ex:projection}
+Attach labelled leaves by unit pendants at positions $x=(4,40,0,0,20,40)$ on a path. Thus $d_{ij}=2+|x_i-x_j|$ for $i\ne j$ and $d_{ii}=0$. It satisfies the tree condition. In the displayed order of the vector $x$, $d\notin\cone$ and the exact NNLS projection has positive weights $2,2$ on the crossing pair $(1,4),(3,5)$.
+\end{example}
+\begin{proof}
+The path construction gives symmetry, zero diagonal, the triangles and tied largest quartet sums. In this order form the array
+\[
+ g=\begin{pmatrix}
+0&22&23&23&15&23\\
+22&0&33&33&25&33\\
+23&33&0&2&22&34\\
+23&33&2&0&22&34\\
+15&25&22&22&0&22\\
+23&33&34&34&22&0
+\end{pmatrix}.
+\]
+Its nonzero signed coordinates are
+\[
+\begin{array}{c|rrrrrrrrr}
+p&01&05&12&13&14&23&34&35&45\\ \hline
+c_p(g)&16&6&1&14&2&1&5&2&15 .
+\end{array}
+\]
+Thus $g\in\cone$ by Theorem~\ref{thm:basis}. Direct summation gives the only nonzero entries of $A^\top(g-d)$ as $18,36,30,32,16$ on $02,03,04,15,25$ respectively. Hence $z=g-d$ is dual feasible, $\langle z,g\rangle=0$ and $\Delta(d,g,z)=0$. For any feasible $v$ the nonnegativity of $\Delta(d,v,z)$ implies $\norm{v-d}^2\ge\norm{g-d}^2$. The latter loss is $2328$. Theorem~\ref{thm:residual} at zero error rules out $d\in\cone$.
+\end{proof}
+
+Here an exact projection has a genuine crossing even though its input is an exact tree. This example concerns what a wrong order can do, without asserting that the exact Neighbor-Net algorithm chooses this order on tree input.
+
+\section{Joint error control and calibration}
+
+The global tree test rejects when some distinct quartet gap exceeds $4\epsilon$ or when
+$o_{ij}-o_{ik}-o_{kj}>3\epsilon$ for some $i,j,k$. A triangle check matters even if all quartets tie. For example a star with limb lengths $(-1,2,2,2)$ gives positive off-diagonal entries and tied sums, yet paths through the first label violate a triangle. Reject existence of a circular representation when every order fails the signed test. A single rejected order does not suffice.
+
+\begin{theorem}\label{thm:joint}
+On $\event$ the following assertions hold simultaneously.
+\begin{itemize}
+\item All signed bands cover. Neither a true order nor a true four-point condition is rejected by the signed and quartet rules.
+\item The bands $\iso_o(B)\pm2\epsilon$ cover all population scores. When incompatible splits both have observed scores above $2\epsilon$, every transversal has observed gap above $4\epsilon$ and positive population gap.
+\item In every order, for every trial graph and dual feasible certificate, the fitted bands of radius $R_\epsilon$ cover the population NNLS coordinates. No compatible order fails the residual inequality.
+\item A true tree condition and existence of a compatible order survive their global tests.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+Use Theorem~\ref{thm:sound} for all order and tuple choices. Apply Theorem~\ref{thm:invariant} to all labelled splits. Theorem~\ref{thm:conflict} on $o$ gives the observed transversal gap, and Lemma~\ref{lem:gap} controls its change. Reindexing preserves the distance event, so Theorems~\ref{thm:trial} and~\ref{thm:residual} apply in every order. A triangle excess changes by at most $3\epsilon$, and a true quartet tie stays within its gap allowance. Finally a compatible order has nonnegative population coordinates by Theorem~\ref{thm:basis}, so its signed test passes.
+\end{proof}
+
+\begin{theorem}\label{thm:family}
+If the measure of $\event^c$ is at most $\alpha$, the measure of any failure of the joint report is at most $\alpha$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:joint} gives set inclusion. Use monotonicity of outer measure. No union bound over selected orders, split systems or trial graphs is required.
+\end{proof}
+
+\begin{theorem}\label{thm:bounded}
+Let $s\ge1$ and let the observations be independent copies of a dissimilarity array $D$ with measurable entries in $[0,L]$, $L>0$. Take $d=\mathbb E D$ and $o$ the entrywise average. For $\epsilon>0$, each of the probabilities of $\event^c$ and of any failure of the joint report is at most
+\[
+  2N\exp\!\left(-2s(\epsilon/L)^2\right).
+\]
+\end{theorem}
+\begin{proof}
+For a fixed pair put $V=D_{ij}/L$. Hoeffding's centered moment bound \cite{Hoeffding} gives
+$\mathbb E\exp(t(V-\mathbb EV))\le\exp(t^2/8)$. Independence across observations raises this bound to the power $s$ for the centered sum. Apply Markov's inequality with $t=\pm4\epsilon/L$ for its two tails. Sum the resulting bounds over the $N$ unordered pairs. The average and expectation retain symmetry and zero diagonal. Theorem~\ref{thm:joint} covers the remaining error event. This argument imposes no pairwise independence within a matrix.
+\end{proof}
+
+\begin{corollary}\label{thm:hoeffding}
+For $n\ge2$ in this experiment and $0<\alpha<1$, a simultaneous level $\alpha$ is obtained by taking
+\[
+ \epsilon=L\sqrt{\frac{\log(2N/\alpha)}{2s}} .
+\]
+\end{corollary}
+\begin{proof}
+The radius is positive. Substitution into Theorem~\ref{thm:bounded} gives $\alpha$.
+\end{proof}
+
+For example, an independent locus may contribute a bounded matrix whose entries average linked sites. The replicate for calibration is then the locus. Dependence between loci or data-dependent distance corrections require justification of the common event for the chosen estimator.
+
+\section{Consistency}
+
+\subsection{Quick test with an order procedure}
+
+We first give a local result for the fast witness search. Document a fixed-$n$ procedure by finitely many histories $h$, each with a closed decision region $F_h$ of input arrays and an output order $\sigma_h$. It suffices that a run on $o$ belongs to some such history with $o\in F_h$. Regions may overlap at ties.
+
+\begin{lemma}\label{lem:stable}
+Suppose every history with $d\in F_h$ has $d^{\sigma_h}\in\cone$. Some radius $\rho>0$ then ensures that $\supnorm{o-d}\le\rho$ and $o\in F_h$ imply $d^{\sigma_h}\in\cone$.
+\end{lemma}
+\begin{proof}
+The union of closed regions of histories with incompatible output is finite and excludes $d$. Its complement contains a closed ball of positive radius about $d$ in the maximum norm.
+\end{proof}
+
+\begin{theorem}\label{thm:radius}
+Suppose $n\ge4$, some order represents $d$, and $d$ violates the four-point condition. There is $\eta>0$ such that whenever $\supnorm{o-d}\le\eta$, every strongest empirical pair in any order compatible with $d$ has observed witness gap greater than $4\eta$.
+\end{theorem}
+\begin{proof}
+Fix a compatible order. In any quartet with nonzero gap, at least two of the pattern totals $L,M,R$ are positive. Otherwise the differences of opposing sums give tied largest values. Choose a positive column in each of two positive patterns. Their split sides meet in all four intersections, as witnessed by the quartet. Two intervals on the line missing position zero with this property overlap without containment, so their gap endpoints alternate strictly. Thus the best crossing minimum is positive. Take $\eta$ smaller than one eighth of the least such best minimum over the finite nonempty set of compatible orders. Apply Theorem~\ref{thm:power}.
+\end{proof}
+
+\begin{corollary}\label{cor:fast}
+Assume the history hypotheses above and a circular $d$ violating the four-point condition. Let $\epsilon_s\to0$ and suppose that for every $\delta>0$, the probability that $\supnorm{o_s-d}>\delta$ tends to zero. The probability of nonrejection by the quick test tends to zero for any choice among the allowed histories and strongest pairs.
+\end{corollary}
+\begin{proof}
+Take the smaller radius from Lemma~\ref{lem:stable} and Theorem~\ref{thm:radius}. Within that radius the chosen order is compatible and the gap exceeds $4\eta$, which eventually exceeds $4\epsilon_s$. The probability of leaving the ball tends to zero. Coverage at the shrinking radius is unnecessary for this power conclusion.
+\end{proof}
+
+\paragraph{Application to the classical procedure.}
+For the fixed reductions of \textsc{FindOrdering} \cite[\S3]{BMS}, finitely many labelled histories suffice at fixed $n$. With a prefix fixed, updated entries and cluster and endpoint comparisons are linear in the input. Use all weak minimization inequalities of the history to obtain a closed region. For singleton starting clusters and circular $d$ the needed exact-input assertion is the published ordering result \cite[Theorem~4.2 and Proposition~4.10]{BMS}. These hypotheses refer to the specified procedure in exact arithmetic. They are separate from the guarantees for arbitrary selected graphs.
+
+For clarity about cluster ties, the short arc in the argument of \cite[Theorem~4.8]{BMS} may contain $m/2+1$ vertices for even $m$ clusters. The following calculation includes that endpoint. In a compatible cycle take a minimizing pair for the cluster criterion $Q$ and a shortest arc of $\ell\le m/2$ edges between them. Suppose $\ell\ge2$. For a unit cut of sizes $a,b$ the values of $Q$ are $-2$ across, $-2b$ within the first side and $-2a$ within the second. Compare the sum along the arc with $\ell$ times the endpoint value. If endpoints are separated, the difference is nonpositive and strictly negative for a nontrivial cut, since the arc crosses once and includes a same-side edge. If both endpoints are on the first side, the difference is zero unless the arc visits the other side. Then all $b\le\ell-1$ of its vertices occur on the arc and the difference is
+\[
+  2(b-1)(2+2b-m)\le0.
+\]
+Interchange sides when necessary. With nonnegative weights the aggregate difference is nonpositive, but minimization makes it nonnegative. Thus no positive nontrivial cut separates the endpoints. Moving one endpoint beside the other preserves each supported split. This verifies the cluster tie argument including antipodal pairs. Endpoint selection within clusters uses the weak minimization argument of \cite[Proposition~4.10]{BMS}.
+
+\subsection{Joint recovery without an order assumption}
+
+Call the following event recovery.
+\begin{itemize}
+\item The orders passing the signed test are exactly the compatible orders. The global tree test accepts precisely when the tree condition holds.
+\item For every nonempty proper side, $\iso_o(B)>2\epsilon$ exactly when $\iso_d(B)>0$.
+\item In each order put $D=d^\sigma$, $O=o^\sigma$. The chords with $c_p(PO)>\lambda_\epsilon$ are exactly those with $c_p(PD)>0$. More generally for any $g\in\cone$ and dual feasible $z$ with $\Delta(O,g,z)\le\epsilon^2$, the same support is obtained by $c_p(g)>R_\epsilon(O,g,z)$.
+\item If $d$ violates the four-point condition, the quick test rejects for every compatible order and every strongest empirical pair.
+\end{itemize}
+The order requirement includes the possibility that no order is compatible. Support is defined for the population projection even in orders that fail the order test.
+
+\begin{theorem}\label{thm:recovery}
+Fix $n\ge4$ and any population dissimilarity $d$. There exists $t>0$ such that for every $0<\epsilon\le t$ and every dissimilarity $o$ satisfying $\event$, recovery holds.
+\end{theorem}
+\begin{proof}
+If $|\hat x-x|\le C\epsilon$, thresholding $\hat x>C\epsilon$ cannot report a nonpositive $x$ and detects each $x>2C\epsilon$. For any finite list of population values choose a common positive radius small enough for the strict inequalities on its positive members.
+
+Use this argument for the negatives of signed coordinates by Lemma~\ref{lem:coord}, with Theorem~\ref{thm:basis} for order compatibility. Apply it also to the labelled scores by Theorem~\ref{thm:invariant}. The tree test has no false rejection by Lemma~\ref{lem:gap} and the triangle error of $3\epsilon$. A positive population gap or triangle excess is detected for sufficiently small radius, using an error allowance of $4\epsilon$ or $3\epsilon$ respectively.
+
+For the projections, Theorems~\ref{thm:fit} and~\ref{thm:nonexp} give one population vector in every order. Use Theorem~\ref{thm:trial} with the actual displayed radius, bounded by $(2+\sqrt N/2)\epsilon$ for the permitted gaps. A positive population coordinate greater than twice that upper bound is always detected. The finite list is indexed by orders and chords, irrespective of the number of trial graphs. The exact fit is covered using Theorem~\ref{thm:dual} and its zero gap. Finally use Theorem~\ref{thm:radius} when the last requirement applies. Take the minimum of the resulting radii.
+\end{proof}
+
+\begin{theorem}\label{thm:limit}
+For fixed $n\ge4$ and $d$, suppose $\epsilon_s$ is eventually positive, $\epsilon_s\to0$ and $\Prb(\supnorm{o_s-d}>\epsilon_s)\to0$. The probability that recovery fails tends to zero.
+\end{theorem}
+\begin{proof}
+Eventually $\epsilon_s\le t$ from Theorem~\ref{thm:recovery}. At those indices failure implies the distance bound failed. Use monotonicity and convergence to zero.
+\end{proof}
+
+For independent bounded matrices one may take $\alpha_s=1/(s+1)$ in the Hoeffding radius. The failure bound vanishes and the radius is of order $\sqrt{\log(s)/s}$. A fixed nominal level alone need not give vanishing false positives. The recovery statement is pointwise in the population array. It makes no uniform separation assumption across a changing sequence of populations.
+
+\section{Using the report}
+
+Consider the quartet in order $0,1,2,3$ with $o=3\delta_{02}+4\delta_{13}$ and $\epsilon=1/4$. The displayed fit equals $o$. The order passes the signed test. The named splits have isolation scores $3,4$ with half-width $1/2$. The fit has zero optimization gap and projected half-width $(1+\sqrt6/2)/4$. The original quartet gap is $6$, above the rejection threshold $1$. Thus the test finds signal incompatible with a single tree distance. This conclusion does not specify its biological cause.
+
+For a large graph, start with the signed screen and strongest witness. For splits of interest report both a labelled score interval and a fitted weight interval with its order and dual gap. A direct implementation takes $O(n^4)$ operations per named score in the worst case, or for all quartet and triangle tests together. Explicitly checking all column sums for a dual certificate also takes $O(n^4)$ operations. Exhaustive order enumeration is factorial and enumeration of all named splits is exponential. Neither is needed for simultaneous validity of any selected subset of reports.
+
+Huson and Bryant use simultaneous bootstrap intervals to test incompatible split signal \cite[pp.~258--259 and Appendix]{HB}. The distinction between a named split, its projection in a chosen order, and a witness in the original distances is crucial when using such intervals. Our joint guarantee starts with error control for distances and carries it through arbitrary selection and approximate fitting. It does not assert coverage of a bootstrap procedure without a bound on its error.
+
+\paragraph{Scope of the formal proofs.}
+The proofs in Lean cover the numbered results for finite arrays, measures and the stated decision regions. They use the four-point and triangle inequalities as the tree condition. The tree representation theorem, the published correctness of the particular agglomerative procedure, arithmetic costs and implementation details are external to those results.
 \begin{thebibliography}{9}
+\bibitem{BD} H.-J. Bandelt and A. W. M. Dress. A canonical decomposition theory for metrics on a finite set. \emph{Adv. Math.} 92, 47--105, 1992. \href{https://doi.org/10.1016/0001-8708(92)90061-O}{DOI}.
+\bibitem{Buneman} P. Buneman. A note on the metric properties of trees. \emph{J. Combin. Theory Ser. B} 17, 48--50, 1974. \href{https://doi.org/10.1016/0095-8956(74)90047-1}{DOI}.
 \bibitem{BM} D. Bryant and V. Moulton. Neighbor-Net: An agglomerative method for the construction of phylogenetic networks. \emph{Mol. Biol. Evol.} 21, 255--265, 2004. \href{https://doi.org/10.1093/molbev/msh018}{DOI}.
 \bibitem{BMS} D. Bryant, V. Moulton, and A. Spillner. Consistency of the Neighbor-Net algorithm. \emph{Algorithms Mol. Biol.} 2, 8, 2007. \href{https://doi.org/10.1186/1748-7188-2-8}{DOI}.
 \bibitem{BH23} D. Bryant and D. H. Huson. NeighborNet: Improved algorithms and implementation. \emph{Front. Bioinform.} 3, 1178600, 2023. \href{https://doi.org/10.3389/fbinf.2023.1178600}{DOI}.
 \bibitem{HB} D. H. Huson and D. Bryant. Application of phylogenetic networks in evolutionary studies. \emph{Mol. Biol. Evol.} 23, 254--267, 2006. \href{https://doi.org/10.1093/molbev/msj030}{DOI}.
 \bibitem{delta} B. R. Holland, K. T. Huber, A. Dress, and V. Moulton. $\delta$ plots: A tool for analyzing phylogenetic distance data. \emph{Mol. Biol. Evol.} 19, 2051--2059, 2002. \href{https://doi.org/10.1093/oxfordjournals.molbev.a004030}{DOI}.
-\bibitem{RW} S. Roch and K.-C. Wang. Circular networks from distorted metrics. \emph{RECOMB}, 167--176, 2018. \href{https://arxiv.org/abs/1707.05722}{Full version}.
 \bibitem{Hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{J. Amer. Statist. Assoc.} 58, 13--30, 1963. \href{https://doi.org/10.1080/01621459.1963.10500830}{DOI}.
 \end{thebibliography}
 \end{document}

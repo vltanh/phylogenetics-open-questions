@@ -130,7 +130,7 @@ theorem route_sum_sites {ι : Type*} [Fintype ι] (r : Route ι) (hr : r.Valid)
     (f : ι → ℝ) :
     (∑ i : r.sites, r.mass i.val * f i.val) = ∑ i, r.mass i * f i := by
   classical
-  rw [Finset.sum_coe_sort]
+  rw [Finset.sum_coe_sort (s := r.sites) (f := fun i => r.mass i * f i)]
   apply Finset.sum_subset (Finset.subset_univ _)
   intro i _ hi
   rw [route_mass_zero_outside r hr i hi, zero_mul]
@@ -146,7 +146,8 @@ theorem route_sites_nonempty {ι : Type*} [Fintype ι] (r : Route ι) (hr : r.Va
   by_contra h
   have hz : r.sites = ∅ := Finset.not_nonempty_iff_eq_empty.mp h
   have hs := route_sites_total r hr
-  simp [hz] at hs
+  rw [Finset.sum_coe_sort (s := r.sites) (f := r.mass), hz] at hs
+  simp at hs
 
 /-- A raw ranked network node. Its parent vertices precede it, so expansion
 terminates. Mix edges are the two parental alternatives of a binary reticulation. -/
@@ -180,13 +181,13 @@ def dagRoute {N : ℕ} (P : ∀ v : Fin N, RankedStep v) (v : Fin N) : Route (Fi
   | .mix p q _ _ lenP lenQ gamma =>
       .mix gamma (.pass lenP (dagRoute P p)) (.pass lenQ (dagRoute P q))
 termination_by v.val
-decreasing_by assumption
+decreasing_by all_goals assumption
 
 theorem dag_route_valid {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
     (hP : ∀ v, (P v).Valid) (v : Fin N) : (dagRoute P v).Valid := by
   generalize hv : v.val = m
   induction m using Nat.strong_induction_on generalizing v with
-  | h m ih =>
+  | ind m ih =>
     cases hs : P v with
     | source => rw [dagRoute, hs]; trivial
     | pass p hp len =>
@@ -207,7 +208,7 @@ theorem dag_route_sites_source {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
       ∀ s, s ∈ (dagRoute P v).sites → dagSource P s := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro v hv s hs
       cases hstep : P v with
       | source =>
@@ -306,12 +307,12 @@ theorem dag_attachment_law {N : ℕ} (P : ∀ v : Fin N, RankedStep v)
     exact ⟨(physicalAtom_spec t (edge s.val) _ (z s.val) (hw s) (hl s) (hr s)).1,
       hedge s.val (hsrc s)⟩
   · unfold routeAtom
-    rw [physical_law_weight t (fun s => edge s.val) (fun s => (dagRoute P v).mass s.val)
+    rw [physical_law_weight (ι := (dagRoute P v).sites) t (fun s => edge s.val) (fun s => (dagRoute P v).mass s.val)
       (fun s => z s.val) hw hl hr]
     exact route_sites_total (dagRoute P v) hv
   · intro j
     unfold routeAtom
-    rw [physical_law_profile t ht (fun s => edge s.val)
+    rw [physical_law_profile (ι := (dagRoute P v).sites) t ht (fun s => edge s.val)
       (fun s => (dagRoute P v).mass s.val) (fun s => z s.val) hw hl hr]
     rw [route_sum_sites (dagRoute P v) hv (fun s => |z s - t j|)]
     exact (route_distance_formula (dagRoute P v) z (t j)).symm

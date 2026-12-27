@@ -59,7 +59,7 @@ theorem cut_box_lower {eta : ℝ} {q z : Vec} (hb : Box eta q z) :
     le_trans (min_le_right _ _) (min_le_left _ _)
   have hm3 : cutMargin q ≤ |q 0 - q 1| :=
     le_trans (min_le_right _ _) (min_le_right _ _)
-  unfold cutMargin
+  unfold cutMargin at hm1 hm2 hm3 ⊢
   rw [max_le_iff]
   constructor
   · exact le_min (abs_nonneg _) (le_min (abs_nonneg _) (abs_nonneg _))

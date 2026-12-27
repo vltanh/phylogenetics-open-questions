@@ -11,7 +11,7 @@ Audit date: 2026-11-29 (America/Chicago). Search absence is not an exhaustive no
 - Section 5: asks for exact algorithms including PCA and LDA. This package addresses the joint exact-algorithm request through a global reduction for both objectives, with a tractable metric-tree LDA specialization.
 - The source's note following equation (6) already discusses maximal data piling. That phenomenon is not claimed as newly discovered here.
 
-Official author manuscript link: https://researchprofiles.ku.dk/files/131242234/feragen_owen_ipmi_2013.pdf, linked from https://researchprofiles.ku.dk/en/publications/tree-space-statistics-and-approximations-for-large-scale-analysis/. Direct PDF retrieval returned HTTP 403 in this session. Full author-uploaded article text was read through https://www.academia.edu/128738502/Tree_Space_Statistics_and_Approximations_for_Large_Scale_Analysis_of_Anatomical_Trees and https://www.researchgate.net/publication/261253166_Tree-Space_Statistics_and_Approximations_for_Large-Scale_Analysis_of_Anatomical_Trees. Both the working and coordinating agents checked the original objective.
+Official author manuscript link: https://researchprofiles.ku.dk/files/131242234/feragen_owen_ipmi_2013.pdf, linked from https://researchprofiles.ku.dk/en/publications/tree-space-statistics-and-approximations-for-large-scale-analysis/. Direct PDF retrieval returned HTTP 403 in this session. Full author-uploaded article text was read through https://www.academia.edu/128738502/Tree_Space_Statistics_and_Approximations_for_Large_Scale_Analysis_of_Anatomical_Trees and https://www.researchgate.net/publication/261253166_Tree-Space_Statistics_and_Approximations_for_Large-Scale_Analysis_of_Anatomical_Trees.
 
 ## Credited background
 
@@ -29,7 +29,7 @@ Queries included `tree space discriminant exact geodesic`, `Fisher geodesic segm
 
 The coordinating audit checked main commit `0960bcc`, all 308 remote refs, and PR searches in all states. No prior `feragen2013.3` question directory or PR was found. PR #246 concerns `feragen2013.2` (PC1 on two-dimensional open books), a distinct catalogue question that was excluded as prior repository work. The global PCA theorem here belongs to `feragen2013.3`'s joint exact-algorithm request and credits that related result. PR #77 already addresses `nye2017.7`, so that initial candidate was discarded. The broader PCA audit is in `SELECTION.md`.
 
-## Global continuation audit — 2026-11-29 (America/Chicago)
+## Global continuation audit. 2026-11-29 (America/Chicago)
 
 The user requested continuing toward a full answer. The continuation retains the same question directory and PR #371. Both search engines were used for `BHV semialgebraic`, `orthant spaces semialgebraic`, `tree space quantifier elimination`, `principal geodesic quantifier elimination`, `tree-space exact discriminant`, `geodesic Fisher nonattainment`, `linear discriminant tree space attain`, and related global-algorithm searches. No prior source was found supplying the global PCA/LDA reduction or the finite-unattained example proved here. This is targeted negative evidence, not exhaustive priority certification.
 
@@ -43,8 +43,10 @@ Primary sources checked:
 - Basu–Pollack–Roy, *Algorithms in Real Algebraic Geometry*, second edition (2006): https://doi.org/10.1007/3-540-33099-2. Effective quantifier elimination, semialgebraic descriptions, and exact algebraic sample points.
 - Sommer–Lauze–Nielsen, *Optimization over Geodesics for Exact Principal Geodesic Analysis*: https://arxiv.org/abs/1008.1902. The paper develops numerical nonlinear manifold optimization. Its use of “exact” contrasts with tangent-space linearization and is not a global algebraic decidability theorem for BHV space.
 - Feragen–Nye, *Statistics on Stratified Spaces*, author manuscript (2019), Section 1.3.2: https://www2.compute.dtu.dk/~afhar/papers/strat_stat.pdf. Describes the source dataset-restricted endpoint method and later stochastic endpoint optimization.
-- Official Redlog documentation: https://www.redlog.eu/documentation/service.php?key=rlqe. Its CAD fallback must remain enabled for complete nonlinear elimination. Wolfram's official polynomial elimination interface: https://reference.wolfram.com/language/ref/Reduce.html. Neither backend was installed or executed; export syntax is source-reviewed.
+- Official Redlog documentation: https://www.redlog.eu/documentation/service.php?key=rlqe. Its CAD fallback must remain enabled for complete nonlinear elimination. Wolfram's official polynomial elimination interface: https://reference.wolfram.com/language/ref/Reduce.html.
 
 ## Revised exact scope
 
 The global reduction settles exact algorithm existence for the prescribed segment PCA and strict segment-LDA objectives on the source finite polyhedral CAT(0) space with algebraic input. It computes the supremum and decides attainment instead of incorrectly assuming an LDA argmax exists. The explicit nonattainment example is global in full scalar four-taxon BHV with pendant coordinates; an embedding alone is **not** used to infer nonattainment in the fixed twenty-leaf anatomical application. Practical scaling, sharper complexity, broader statistical modelling choices, complete formalization and kernel verification remain open. The package retains Partial status for the broader catalogue request.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

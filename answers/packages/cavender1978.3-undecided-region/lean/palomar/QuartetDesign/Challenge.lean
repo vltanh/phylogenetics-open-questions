@@ -37,40 +37,40 @@ def raw (p : Params) (f : Outcome → ℝ) : ℝ :=
 
 def fidelity (p : Params) (i : Fin 5) : ℝ := 1 - 2 * p i
 
-def prob1 (p : Params) : ℝ :=
+noncomputable def prob1 (p : Params) : ℝ :=
   let a := fidelity p 0; let b := fidelity p 1
   let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
   (1 + a*b + c*d - e*(a*c+a*d+b*c+b*d) + a*b*c*d) / 8
 
-def prob2 (p : Params) : ℝ :=
+noncomputable def prob2 (p : Params) : ℝ :=
   let a := fidelity p 0; let b := fidelity p 1
   let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
   (1 - a*b - c*d + e*(a*c-a*d-b*c+b*d) + a*b*c*d) / 8
 
-def prob3 (p : Params) : ℝ :=
+noncomputable def prob3 (p : Params) : ℝ :=
   let a := fidelity p 0; let b := fidelity p 1
   let c := fidelity p 2; let d := fidelity p 3; let e := fidelity p 4
   (1 - a*b - c*d + e*(-a*c+a*d+b*c-b*d) + a*b*c*d) / 8
 
-def prob0 (p : Params) : ℝ := 1 - prob1 p - prob2 p - prob3 p
+noncomputable def prob0 (p : Params) : ℝ := 1 - prob1 p - prob2 p - prob3 p
 
-def expected (p : Params) (f : Outcome → ℝ) : ℝ :=
+noncomputable def expected (p : Params) (f : Outcome → ℝ) : ℝ :=
   prob0 p * f 0 + prob1 p * f 1 + prob2 p * f 2 + prob3 p * f 3
 
-def corner (a b c d e : Bool) : Params :=
+noncomputable def corner (a b c d e : Bool) : Params :=
   ![if a then 1/2 else 0, if b then 1/2 else 0,
     if c then 1/2 else 0, if d then 1/2 else 0, if e then 1/2 else 0]
 
-def cornerValue (f : Outcome → ℝ) (a b c d e : Bool) : ℝ :=
+noncomputable def cornerValue (f : Outcome → ℝ) (a b c d e : Bool) : ℝ :=
   expected (corner a b c d e) f
 
-def weightedDistance (p q : Params) : ℝ :=
+noncomputable def weightedDistance (p q : Params) : ℝ :=
   (|p 0-q 0| + |p 1-q 1| + |p 2-q 2| + |p 3-q 3|)/2 + |p 4-q 4|
 
 def Close (p q : Params) (h : ℝ) : Prop := ∀ i, |p i-q i| ≤ h
 
 /-- Expectation of a terminal payoff for N independent columns. -/
-def sample : ℕ → Params → (List Outcome → ℝ) → ℝ
+noncomputable def sample : ℕ → Params → (List Outcome → ℝ) → ℝ
   | 0, _, f => f []
   | n+1, p, f => expected p (fun a => sample n p (fun xs => f (a::xs)))
 
@@ -79,20 +79,20 @@ def twoSiteEvent (xs : List Outcome) : ℝ :=
   | [a,b] => if a ≠ 0 ∧ b ≠ 0 ∧ (a = 2 ∨ b = 2) then 1 else 0
   | _ => 0
 
-def eventRisk (p : Params) : ℝ :=
+noncomputable def eventRisk (p : Params) : ℝ :=
   prob2 p ^ 2 + 2 * prob2 p * (prob1 p + prob3 p)
 
-def witness : Params := ![0, 1/2, 0, 1/2, 1/3]
-def nearCorner (h : ℝ) : Params := ![h,h,h,h,1/2-h]
-def sharpCorner : Params := ![0,0,0,0,1/2]
+noncomputable def witness : Params := ![0, 1/2, 0, 1/2, 1/3]
+noncomputable def nearCorner (h : ℝ) : Params := ![h,h,h,h,1/2-h]
+noncomputable def sharpCorner : Params := ![0,0,0,0,1/2]
 
 def Grid (m : ℕ) (p : Params) : Prop :=
   ∀ i, ∃ k : ℤ, 0 ≤ k ∧ k ≤ (m : ℤ) ∧ p i = (k : ℝ)/(2*(m : ℝ))
 
-def rounded (m : ℕ) (p : Params) : Params :=
+noncomputable def rounded (m : ℕ) (p : Params) : Params :=
   fun i => (round (2*(m : ℝ)*p i) : ℝ)/(2*(m : ℝ))
 
-def delta (n m : ℕ) : ℝ := 3*(n : ℝ)/(4*(m : ℝ))
+noncomputable def delta (n m : ℕ) : ℝ := 3*(n : ℝ)/(4*(m : ℝ))
 
 def decisionMass (q : Fin 3 → ℝ) : ℝ := q 0 + q 1 + q 2
 def wrong (q : Fin 3 → ℝ) (i : Fin 3) : ℝ := decisionMass q - q i
@@ -106,7 +106,7 @@ def scaled {S : Type} (t : ℝ) (q : S → Fin 3 → ℝ) : S → Fin 3 → ℝ 
 def abstention {S : Type} [Fintype S] (w : S → ℝ) (q : S → Fin 3 → ℝ) : ℝ :=
   ∑ s, w s * (1 - decisionMass (q s))
 
-def risk {S : Type} (n : ℕ) (encode : List Outcome → S)
+noncomputable def risk {S : Type} (n : ℕ) (encode : List Outcome → S)
     (q : S → Fin 3 → ℝ) (i : Fin 3) (p : Params) : ℝ :=
   sample n p (fun xs => wrong (q (encode xs)) i)
 
@@ -116,11 +116,11 @@ def relabel (i : Fin 3) (a : Outcome) : Outcome :=
   else if i = 1 then (if a = 1 then 2 else if a = 2 then 1 else a)
   else (if a = 1 then 3 else if a = 3 then 1 else a)
 
-def topologyRisk {S : Type} (n : ℕ) (encode : List Outcome → S)
+noncomputable def topologyRisk {S : Type} (n : ℕ) (encode : List Outcome → S)
     (q : S → Fin 3 → ℝ) (i : Fin 3) (p : Params) : ℝ :=
   risk n (fun xs => encode (xs.map (relabel i))) q i p
 
-def constantRule {S : Type} (a : ℝ) : S → Fin 3 → ℝ := fun _ _ => a/2
+noncomputable def constantRule {S : Type} (a : ℝ) : S → Fin 3 → ℝ := fun _ _ => a/2
 
 
 theorem raw_formula (p : Params) (f : Outcome → ℝ) : raw p f = expected p f := by
@@ -252,6 +252,109 @@ theorem minimax_attainment {S : Type} (n : ℕ) (encode : List Outcome → S)
     RuleValid (constantRule (S := S) a) ∧
     (∀ i p, topologyRisk n encode (constantRule a) i p = a) ∧
     (∀ s : S, 1-decisionMass (constantRule a s) = 1-3*a/2) := by
+  sorry
+
+theorem posterior_grid (m : ℕ) (hm : 0 < m) (p r : ℝ)
+    (hp : 0 < p) (hp' : p ≤ 1/2) (hr : 0 ≤ r) :
+    ∃ j : ℕ, 1 ≤ j ∧ j ≤ m ∧
+      ∃ q : ℝ, q = (j : ℝ)^2 / (2*(m : ℝ)^2) ∧ 0 < q ∧ q ≤ 1/2 ∧
+        r*(p/q) + (1-r)*((1-p)/(1-q)) ≤ 1 + 1/(m : ℝ)^2 := by
+  sorry
+
+theorem bernstein_grid (n m : ℕ) (hm : 0 < m) (p : ℝ)
+    (hp : 0 ≤ p) (hp' : p ≤ 1/2) (w : Fin (n+1) → ℝ) (hw : ∀ k, 0 ≤ w k) :
+    ∃ j : ℕ, j ≤ m ∧
+      ∃ q : ℝ, q = (j : ℝ)^2 / (2*(m : ℝ)^2) ∧
+      (∑ k, w k * (p^k.val*(1-p)^(n-k.val))) ≤
+      (1+1/(m : ℝ)^2)^n * ∑ k, w k * (q^k.val*(1-q)^(n-k.val)) := by
+  sorry
+
+theorem square_grid_transfer (n m : ℕ) (hm : 0 < m) (F : Params → ℝ)
+    (hpoly : ∀ p, Valid p → ∀ i : Fin 5, ∃ w : Fin (n+1) → ℝ, (∀ k, 0 ≤ w k) ∧
+      ∀ t : ℝ, 0 ≤ t → t ≤ 1/2 → F (Function.update p i t) =
+        ∑ k, w k * (t^k.val*(1-t)^(n-k.val)))
+    (a : ℝ) (hg : ∀ p, Valid p → (∀ i, ∃ j : ℕ, j ≤ m ∧
+        p i = (j : ℝ)^2 / (2*(m : ℝ)^2)) → F p ≤ a)
+    (p : Params) (hp : Valid p) :
+    F p ≤ (1+1/(m : ℝ)^2)^(5*n) * a := by
+  sorry
+
+theorem sample_bernstein (n : ℕ) (f : List Outcome → ℝ) (hf : ∀ xs, 0 ≤ f xs)
+    (p : Params) (hp : Valid p) (i : Fin 5) :
+    ∃ w : Fin (n+1) → ℝ, (∀ k, 0 ≤ w k) ∧ ∀ t : ℝ,
+      sample n (Function.update p i t) f =
+        ∑ k, w k * (t^k.val*(1-t)^(n-k.val)) := by
+  sorry
+
+theorem square_risk {S : Type} (n m : ℕ) (hm : 0 < m)
+    (encode : List Outcome → S) (q : S → Fin 3 → ℝ) (hq : RuleValid q)
+    (a : ℝ) (hg : ∀ i p, Valid p → (∀ u, ∃ j : ℕ, j ≤ m ∧
+        p u = (j : ℝ)^2 / (2*(m : ℝ)^2)) → topologyRisk n encode q i p ≤ a)
+    (i : Fin 3) (p : Params) (hp : Valid p) :
+    topologyRisk n encode q i p ≤ (1+1/(m : ℝ)^2)^(5*n)*a := by
+  sorry
+
+theorem square_mesh (n m : ℕ) (hm : 0 < m) :
+    1-((1+1/(m : ℝ)^2)^(5*n))⁻¹ ≤ 5*(n : ℝ)/(1+(m : ℝ)^2) := by
+  sorry
+
+theorem square_design {S : Type} [Fintype S]
+    (n m : ℕ) (hm : 0 < m) (encode : List Outcome → S)
+    (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (hsum : ∑ s, w s = 1)
+    (a : ℝ) (q : S → Fin 3 → ℝ) (hq : RuleValid q)
+    (hg : ∀ i p, Valid p → (∀ u, ∃ j : ℕ, j ≤ m ∧
+        p u = (j : ℝ)^2 / (2*(m : ℝ)^2)) → topologyRisk n encode q i p ≤ a)
+    (hopt : ∀ r, RuleValid r →
+      (∀ i p, Valid p → (∀ u, ∃ j : ℕ, j ≤ m ∧
+        p u = (j : ℝ)^2 / (2*(m : ℝ)^2)) → topologyRisk n encode r i p ≤ a) →
+      abstention w q ≤ abstention w r) :
+    let t := ((1+1/(m : ℝ)^2)^(5*n))⁻¹
+    RuleValid (scaled t q) ∧
+    (∀ i p, Valid p → topologyRisk n encode (scaled t q) i p ≤ a) ∧
+    abstention w (scaled t q) = 1-t+t*abstention w q ∧
+    (∀ r, RuleValid r → (∀ i p, Valid p → topologyRisk n encode r i p ≤ a) →
+      abstention w q ≤ abstention w r ∧
+      abstention w (scaled t q) ≤ abstention w r+5*(n : ℝ)/(1+(m : ℝ)^2)) := by
+  sorry
+
+theorem regret_transfer (n m : ℕ) (hm : 0 < m) (f g : List Outcome → ℝ)
+    (hf : ∀ x, 0 ≤ f x ∧ f x ≤ 1) (hg : ∀ x, 0 ≤ g x ∧ g x ≤ 1)
+    (r : ℝ) (hgrid : ∀ p, Valid p → (∀ u, ∃ j : ℕ, j ≤ m ∧
+      p u = (j : ℝ)^2 / (2*(m : ℝ)^2)) → sample n p f - sample n p g ≤ r)
+    (p : Params) (hp : Valid p) :
+    let t := ((1+1/(m : ℝ)^2)^(5*n))⁻¹
+    sample n p f - sample n p (fun x => t*g x) ≤ r + 2*(1-t) := by
+  sorry
+
+theorem regret_lower (z y r t : ℝ) (hz : z ≤ 1) (ht : t ≤ 1)
+    (h : t*z-y ≤ r) : z-y ≤ r+(1-t) := by
+  sorry
+
+theorem oracle_envelope (a b u d₀ d₁ d₂ z₀ z₁ z₂ : ℝ)
+    (hb : 0 ≤ b) (hu : u ≤ 1) (hs : d₀+d₁+d₂ = 2*b)
+    (ht : z₀+z₁+z₂ = 2*u) (hd : d₀ ≤ b) (h : d₀+z₀ ≤ 2*a)
+    (h₀ : 3*d₀+z₀ ≤ 4*a) (h₁ : 3*d₁+z₁ ≤ 4*a) (h₂ : 3*d₂+z₂ ≤ 4*a) :
+    (b+u)/2 ≤ min (5*a/2) (min ((5*a+1)/4) (a+1/3)) := by
+  sorry
+
+theorem regret_one_lower (a H R b u v w : ℝ) (h0 : 3*a/2-b ≤ R)
+    (h1 : H-(b+u)/2 ≤ R) (h2 : H-(b+v)/2 ≤ R) (h3 : H-(b+w)/2 ≤ R)
+    (h4 : 5*b+u+v+w ≤ 12*a) :
+    3/4*(H-3*a/2) ≤ R := by
+  sorry
+
+theorem regret_one_witness (a : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 2/3) :
+    let H := min (5*a/2) (min ((5*a+1)/4) (a+1/3))
+    let R := 3/4*(H-3*a/2)
+    let b := 3*a/2-R
+    let u := 3*a/2+5*R/3
+    let d := a-2*R/3
+    let z := a+2*R
+    0 ≤ R ∧ 0 ≤ b ∧ b ≤ 1 ∧ 0 ≤ u ∧ u ≤ 1 ∧
+    2*b/3 = d ∧ 0 ≤ u-d ∧ 0 ≤ u-z ∧ (u-d)+2*(u-z) = u ∧
+    d ≤ a ∧ d ≤ z ∧ 3*d+z ≤ 4*a ∧ 5*d+d+2*z ≤ 8*a ∧
+    3*a/2-b ≤ R ∧ 3*a/2-(3*b+u)/4 ≤ R ∧ 3*a/2-(5*b+3*u)/8 ≤ R ∧
+    H-(b+u)/2 ≤ R := by
   sorry
 
 end QuartetDesignChallenge

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent finite checks, not a proof or Lean compilation.
+"""Independent finite checks.
 
 Exact rational checks cover generator/reset identities, zero-factor products,
 mixtures, and Gaussian tail geometry. The optional --numerical mode checks the
@@ -114,6 +114,44 @@ def exact_checks():
     return counts, models
 
 
+def profile_checks(models):
+    import numpy as np
+    from scipy.linalg import expm
+    tests = 0
+    four = [(pi, q) for pi, _, q in models if len(pi) == 4]
+    for weights in ([1, 1, 1, 1], [1, 2, 3, 10000]):
+        pi = [F(w, sum(weights)) for w in weights]
+        four.append((pi, [[pi[j] - int(i == j) for j in range(4)] for i in range(4)]))
+    for pi, q in four:
+        b = max(range(4), key=pi.__getitem__)
+        k = F(8, 7)
+        new = [k * (v - (F(1, 8) if j == b else 0)) for j, v in enumerate(pi)]
+        rate = -sum(pi[i]*q[i][i] for i in range(4))
+        q = [[x/rate for x in row] for row in q]
+        shifted = [[x*pi[i]/new[i] for x in row] for i, row in enumerate(q)]
+        assert sum(new) == 1 and new[b] >= F(1, 7)
+        assert -sum(new[i]*shifted[i][i] for i in range(4)) == 1
+        for i, j in product(range(4), repeat=2):
+            assert pi[i]*q[i][j] == new[i]*shifted[i][j] == new[j]*shifted[j][i]
+            if i != b:
+                assert k*shifted[i][j] == q[i][j]
+        for t in (0., 1e-7, 0.01, 0.3, 1., 10.):
+            p = expm(t*np.array(q, dtype=float))
+            r = expm(t*float(k)*np.array(shifted, dtype=float))
+            assert np.all(p <= 7*r + 1e-10)
+            for ratio in (0.75, 49/64, 7/8, 1.):
+                s = expm(t*float(k)*ratio*np.array(shifted, dtype=float))
+                assert np.all(r <= 64*s + 1e-10)
+                assert np.all(p <= 448*s + 1e-10)
+                tests += 1
+    for u in (-60., -2., 0., 2., 60.):
+        a = min(1., np.exp(u))
+        multiplier = np.exp(-abs(u)/2) + 1 - a
+        assert np.isclose(multiplier, a*np.exp(-u/2) + (1-a))
+        assert 0 <= multiplier <= 2
+    return tests
+
+
 def numerical_checks(models):
     import numpy as np
     from scipy.linalg import expm
@@ -185,5 +223,6 @@ if __name__ == "__main__":
     result, models = exact_checks()
     if args.numerical:
         result["numerical"] = numerical_checks(models)
-    result["status"] = "passed; finite checks are not a proof or Lean kernel verification"
+        result["profile_comparisons"] = profile_checks(models)
+    result["status"] = "passed"
     print(json.dumps(result, indent=2))

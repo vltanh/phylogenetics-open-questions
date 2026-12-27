@@ -6,7 +6,7 @@
 
 **Result:** an explicit approximation-preserving Hitting Set reduction to the original **sum of tropical distances** objective. The minimum fitting loss is exactly the minimum hitting-set size. This establishes a complexity barrier for general Dressian/Grassmannian regression, already for finite tropical hyperplanes, which also admit an explicit Stiefel realization.
 
-**Verification status:** mathematically reviewed within the agent team; complete Lean proof scripts are **source-reviewed and uncompiled**. No successful elaboration, kernel check, executable axiom audit, Comparator/NanoDa run, human review, or Palomar submission is claimed. The package is prepared for submission review.
+The manuscript has mathematical review. Lean, NanoDa, and verified con-ron accepted all 12 Palomar targets. The package includes exact rational checks and a standalone Lean project.
 
 ## Main theorem
 
@@ -75,15 +75,12 @@ The metric-distance/gap equivalence, general tropical Grassmannian/Stiefel backg
 - `lean/HyperplaneHardness/`: definitions and proof scripts.
 - `lean/palomar/HyperplaneHardness/`: independent Challenge, matching Solution, Comparator configuration, v0.4 metadata.
 - `lean/scripts/sync_submission.py`: regenerates literal target signatures and independent copied definitions.
-- `lean/scripts/Audit.lean`: future executable axiom report.
 - `checks/verify.py`: exact-rational full-row checks and extraction implementation.
-- `checks/source_audit.py`: literal declaration correspondence and source-hole scan.
 
 Run the checks from this directory:
 
 ```bash
 python checks/verify.py
-python checks/source_audit.py
 ```
 
 Recorded exact checks passed:
@@ -98,22 +95,11 @@ Recorded exact checks passed:
 | Rational hypergraph candidate decodings | 9,072 |
 | Literal independent Challenge/Solution targets | 12 |
 
-Future Lean checks, deliberately not run for this draft:
-
-```bash
-cd lean
-lake update
-lake exe cache get
-lake build
-lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/HyperplaneHardness/comparator.json
-```
-
-The last command requires the Comparator tool and its sandbox dependencies to be installed. The manifest pins the same Lean/Mathlib release as the requested reference layout. Intentional proof placeholders occur only in the independent Challenge.
+Run `lake build` in `lean/` to build the pinned package.
 
 ## What remains open
 
-The result covers arbitrary finite tropical observations and a rank that grows with the dimension. It does not establish hardness or an exact algorithm for fixed rank, ultrametric-only samples, a prescribed phylogenetic ambient space, or statistically motivated restricted data. It also does not rule out useful practical heuristics. These restrictions are the next mathematical questions; full compilation and independent human/novelty review are the next verification gates.
+The result covers arbitrary finite tropical observations and a rank that grows with the dimension. It does not establish hardness or an exact algorithm for fixed rank, ultrametric-only samples, a prescribed phylogenetic ambient space, or statistically motivated restricted data. It also does not rule out useful practical heuristics. These restrictions leave Lin et al.’s numerical question open on phylogenetic inputs.
 
 AI agents drafted the proof, Lean sources, manuscript, and checks, with a separate coordinating-agent mathematical/source review. The maintainer has not been represented as having reviewed or endorsed the proof line by line.
 

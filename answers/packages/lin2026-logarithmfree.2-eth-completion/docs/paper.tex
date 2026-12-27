@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{An explicit fifth-root ETH lower bound for complete quartet inconsistency}
+\author{The-Anh Vu-Le }
+\date{December 2026 \quad Draft for \texttt{lin2026-logarithmfree.2}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a deterministic reduction from sparse 3-SAT on $N$ variables
+to complete unweighted minimum quartet inconsistency with $O(N^2)$ taxa
+and disagreement budget $O(N^5)$. The reduction uses a complete quartet
+construction from an incomplete consistency instance. Three copies of
+each original taxon balance the unspecified four-sets. A scaffold
+of quadratic size suffices: random representative replacements give
+two exact rounding inequalities, yielding an optimum in which the
+scaffold and all copy triples are intact. Under ETH the reduction rules
+out $2^{o(k^{1/5})}n^{O(1)}$ time, where $k$ is the number of allowed
+disagreements. The bound leaves a gap to the known fourth-root algorithm.
+\end{abstract}
+
+\section{Question and precedents}
+Lin~\cite[Section 5, p.~8]{lin} asks for an explicit exponent $\alpha$
+in a reduction from sparse 3-SAT to complete unweighted minimum quartet
+inconsistency (MQI) with disagreement budget $O(N^\alpha)$. The source
+proves a generic ETH barrier from NP-completeness and distinguishes
+incomplete unrooted quartet consistency (UQC) from complete MQI.
+Complete MQI requires exactly one split on every quartet, unlike UQC.
+
+Berry et al.~\cite[Theorem~1 and appendix]{berry} use a caterpillar
+scaffold and triples of copy leaves in their reduction from UQC
+to complete quartet optimization. Their scaffold exceeds \(81q\)
+leaves, where \(q\) is the number of unspecified four-sets. Taking
+\(m\) to be the least admissible multiple of three gives worst-case
+budget \(O(v^7)\) from \(18m\binom v3+54q\).
+The local rounding arguments below allow \(m=O(v^2)\) and an
+\(O(v^5)\) disagreement budget.
+Dupr\'e la Tour, Lafond,
+and Ndiaye~\cite[Theorem~5 and its proof]{dupre} give the linear-size
+chain to incomplete UQC. We use their explicit Betweenness and UQC
+counts.
+
+\section{The quartet table}
+Consider a UQC instance $Q$ on $V$ with $v=|V|\geq4$. Duplicate
+requirements with the same topology can be dropped. If two
+requirements on one four-set disagree, output a fixed no-instance
+of complete MQI at budget zero. For example, give conflicting
+restrictions on five taxa that cannot agree at once with any binary
+tree. With points $0,1,2,3,4$ one such full table consists of
+$01|23,01|24,03|14,02|34,13|24$. The constant-size claim follows
+also by enumerating the fifteen trees on five labelled leaves.
+
+Replace each $a\in V$ by copies $a_0,a_1,a_2$. Write $U$ for
+the $u=3v$ copies. Let $M$ be $m$ scaffold leaves in a fixed
+rooted caterpillar, three colors evenly distributed along its
+order. Take $m$ divisible by three and large enough that
+\begin{equation}\label{eq:m}
+  m>3(u-2),\qquad
+  m>(s-1)\bigl(\tfrac32(u-3)-s-1\bigr)
+     \quad\text{for every }1\leq s\leq u-3.
+\end{equation}
+The least multiple of three above the largest displayed bound
+can be computed in $O(v)$ elementary operations and is $O(v^2)$.
+
+Define the unique input topology on each four-set as follows.
+\begin{itemize}
+\item Four scaffold leaves use the fixed scaffold topology.
+Three scaffold leaves with one copy use the topology obtained
+by putting the copy at the scaffold root's outside edge.
+Two scaffold leaves with two copies specify the scaffold pair.
+\item One scaffold leaf with three copies from distinct original
+groups uses the scaffold color to choose which one of the three
+copies is paired with the scaffold leaf. Fix the order of the
+three groups once for this rule.
+\item With one scaffold leaf and a repeated original group, or
+with no scaffold and a repeated original group, use a same-group
+pair. When a group occurs three times, use its $0,1$ pair.
+In the two-plus-two case the two repeated pairs determine the
+same quartet.
+\item Four copies from distinct original groups use the required
+split of $Q$ when specified. Otherwise choose among the three
+splits according to the sum of the four copy indices modulo
+three, using a fixed order of the three splits of each four-set.
+\end{itemize}
+This is a complete, unweighted input table, with no ties.
+
+\section{Rounding the scaffold}
+Call the scaffold intact if it is attached along a single cut edge,
+with its specified rooted topology. In any binary tree $T$ on
+$U\cup M$ choose a scaffold leaf $y$ uniformly. Retain the
+induced tree on $U\cup\{y\}$ and substitute the fixed rooted
+scaffold for $y$.
+
+\begin{lemma}[Scaffold normalization]\label{lem:scaffold}
+Under the first inequality of \eqref{eq:m}, some such substitution
+does not increase the disagreement score.
+\end{lemma}
+\begin{proof}
+All quartets with at least two scaffold leaves are correct after substitution.
+Quartets entirely in $U$ are unchanged. For a copy triple in
+which at least one original group is repeated, the prescribed
+split with a scaffold leaf is the same for each scaffold leaf,
+up to its label. Its expected number of disagreements after
+substitution equals the number before substitution.
+
+For a triple of distinct original groups, let $r$ be the number
+of scaffold leaves outside the largest of its three sectors
+in $T$. A sector corresponds to the branch of the triple's
+three-leaf spanning tree where a scaffold leaf attaches.
+Every leaf in one sector pairs with the same copy. Forcing all
+scaffold leaves to the largest sector would change at most $r$
+individual quartets; after substitution, whichever common sector
+is used, balanced colors give the same resulting score of $2m/3$.
+Thus the gain the old tree can have over the balanced score
+is at most $r$ for this triple.
+
+At least $(m/3)r$ unordered scaffold pairs cross sectors, from
+pairing the largest sector to all other sectors. For every pair
+$y,y'$ in different sectors, choose the two copy leaves leading to
+those sectors. On those four leaves the tree pairs each scaffold
+leaf with its sector copy. This violates the prescribed
+two-scaffold pairing. If $E_2$ is the old number of errors with
+two scaffold leaves, any such erroneous quartet can be charged by
+at most $u-2$ triples, one for each possible further copy.
+Consequently, the sum of $r$ over the distinct-group triples
+is at most $3(u-2)E_2/m$. Eliminating the $E_2$ errors pays for
+this possible increase. The old errors with three or four
+scaffold leaves can only decrease. Therefore the average
+score over the substitutions is no greater than the old score.
+\end{proof}
+
+\section{Rounding a copy triple}
+With the scaffold intact, root the tree on copies at its attachment
+edge. Let $A=\{a_0,a_1,a_2\}$. The set $D_a$ consists of the
+other copies in the descendant cluster of the lowest common
+ancestor of $A$; write $s=|D_a|$ and $w=u-3$. Let $P_a$ count
+the old rooted triplets that have two leaves in $A$ and one outside
+$A$ and fail to group the two leaves of $A$. Each member of $D_a$
+is a witness to at least one such failure: choose two leaves of
+$A$ on different sides of its lowest common ancestor. Thus $P_a\geq s$.
+
+Round $A$ by choosing one of its copies as representative,
+deleting its other copies, and replacing the representative
+by the rooted triple $((a_0,a_1),a_2)$.
+
+\begin{lemma}[Copy normalization]\label{lem:copies}
+Under the second inequality of \eqref{eq:m}, some representative
+choice does not increase the score. All previously intact copy
+triples remain intact with their topology.
+\end{lemma}
+\begin{proof}
+All quartets with scaffold and two copies remain correct.
+For quartets with one scaffold and a triple of distinct groups,
+every such triple has the balanced count $2m/3$ of errors before
+and after rounding. When exactly two copies come from $A$ and one
+from elsewhere, the rounding removes exactly $mP_a$ errors. All
+quartets with one scaffold and all three copies of $A$ become
+correct. When the paired copies are from another group and the
+singleton is from $A$, the sum of these scores is unchanged in
+expectation over a uniform representative: the three new singleton
+positions are identical to the old position of that representative.
+All other one-scaffold quartets are unchanged.
+
+A quartet of copies with at least two members of $A$ becomes
+correct by the prescribed repeated-group rules. A quartet with
+one member of $A$ cannot change if at most one of its other leaves
+belongs to $D_a$. If there is one, the old cluster separates that
+leaf together with the chosen copy from the other two. If there
+is none, all three see the same attachment edge for every choice of
+the copy. Deletion and substitution preserve either relation.
+Therefore the number of possibly worsened four-copy quartets is
+at most
+\[
+3\left[\binom{s}{2}(w-s)+\binom{s}{3}\right]
+  =s(s-1)\bigl(\tfrac32 w-s-1\bigr).
+\]
+For $s>0$ the second bound in \eqref{eq:m} gives strict net improvement
+in expectation, because $P_a\ge s$. For $s=0$ the possible
+worsening is zero. Taking a representative no worse than the
+average proves the score claim. Other intact triples are disjoint
+pendant clades, so replacing leaves of $A$ leaves them intact.
+\end{proof}
+
+\section{Exact score and ETH bound}
+\begin{theorem}[Quadratic-taxon completion]\label{thm:completion}
+For an incomplete quartet consistency instance on $v$ taxa,
+the complete table above has $O(v^2)$ taxa. Its optimum is
+\[
+18m\binom v3 +54\bigl(\binom v4-|Q|\bigr)
+  + 81\min_T \#\{q\in Q : T|_q\ne Q(q)\},
+\]
+when each specified four-set has a unique required split. In
+particular the first two terms give an $O(v^5)$ disagreement budget
+equivalent to the original yes-or-no question.
+\end{theorem}
+\begin{proof}
+Starting with an optimum, Lemma~\ref{lem:scaffold} makes the
+scaffold intact. Apply Lemma~\ref{lem:copies} successively to each
+copy group; later rounds preserve earlier ones. Conversely a tree on
+the original groups can be expanded using the canonical copy triple
+at each leaf and an intact scaffold at any attachment edge.
+
+In an intact tree all quartets with repeated groups and all quartets
+with at least two scaffold leaves agree. For each original triple
+there are 27 copy triples and $2m/3$ errors across scaffold leaves
+for each. For each unspecified original four-set, there are 81 copy
+quartets with a common displayed split. The three assigned colors
+occur 27 times each, giving 54 errors. For a specified four-set
+all 81 agree or all 81 disagree. This yields the formula and both
+directions of the reduction. The table can be written in one pass
+over the new four-sets, so construction is polynomial-time.
+\end{proof}
+
+\begin{theorem}[Explicit ETH consequence]\label{thm:eth}
+There is a deterministic polynomial-time reduction from sparse
+3-SAT on $N$ variables to complete unweighted MQI with $O(N^2)$ taxa
+and budget $O(N^5)$. Assuming ETH, complete unweighted MQI has
+no deterministic $2^{o(k^{1/5})}n^{O(1)}$-time algorithm.
+\end{theorem}
+\begin{proof}
+By sparsification~\cite{sparse}, ETH excludes $2^{o(N)}$ time on
+formulas with $O(N)$ clauses. One can assume each clause uses three
+distinct variables by eliminating tautologies and padding shorter
+clauses with the constant-sized two-sign expansions on fresh
+variables. To form an instance of 3-Set Splitting, first append a
+global literal $f$ to each clause and interpret it as NAE.
+Complementing all truth values if needed makes $f$ false.
+Split $\operatorname{NAE}(a,b,c,d)$ into
+$\operatorname{NAE}(a,b,u)$ and
+$\operatorname{NAE}(\neg u,c,d)$ with one fresh variable:
+if each original pair is constant, these two requirements are
+compatible precisely when the pairs have opposite values; a mixed
+original pair never constrains $u$.
+
+Replace each positive and negative literal by distinct unsigned
+points. To force points $x,\bar x$ to differ using only constraints
+on triples of distinct points, take the seven nonzero vectors of
+$\mathbb F_2^3$ and delete one line from their system of three-point
+lines. Use $x$ and fresh points $p,q$ on the deleted line, and add
+$\{\bar x,p,q\}$. In any 2-coloring respecting the remaining lines,
+the deleted line must be monochromatic. Indeed a line-free set of
+four nonzero vectors is the three independent vectors and their
+sum, whose complement is a line; a larger set always contains a
+line. The remaining lines can be satisfied with the deleted line
+monochromatic by coloring its complement the opposite color.
+This gadget therefore imposes exactly inequality on $x,\bar x$.
+There are $O(N)$ points and triples in the resulting set-splitting
+instance.
+
+For $U$ points and $S$ triples in 3-Set Splitting, the reduction
+counts in Dupr\'e la Tour et al.~\cite[proof of Theorem~5]{dupre}
+give $2S$ Betweenness triples and $U+S+1$ points, then at most $12S$
+quartets and $U+9S+3$ points in UQC. Hence the UQC instance has
+$v=O(N)$ taxa. Theorem~\ref{thm:completion} gives the stated output
+bounds. A $2^{o(k^{1/5})}n^{O(1)}$ algorithm on those outputs
+would contradict ETH after the polynomial-time reduction.
+\end{proof}
+
+\section{Verification and scope}
+The reference streams the dense completion and implements the
+first reduction to 3-Set Splitting. The intermediate Betweenness
+and UQC reductions are invoked from the cited size analysis.
+Independent checks determine the quartet topology from tree
+distances, verify the scaffold crossing bound and the representative
+averages, and compare the exact completed scores of small yes-
+and no-instances with the formula. The stated lower bound is
+conditional on ETH. The stronger fourth-root lower bound in the
+neighboring question remains open here.
+
+\section*{Credit}
+Chuang-Chieh Lin posed the question.
+
+\begin{thebibliography}{9}
+\bibitem{lin}
+C.-C. Lin. A logarithm-free subexponential algorithm for minimum
+quartet inconsistency. arXiv (2026).
+\href{https://arxiv.org/abs/2611.01569}{arXiv:2611.01569}.
+\bibitem{berry}
+V. Berry, T. Jiang, P. Kearney, M. Li, and T. Wareham.
+Quartet cleaning: improved algorithms and simulations.
+\emph{European Symposium on Algorithms} (1999), 313--324.
+\href{https://doi.org/10.1007/3-540-48481-7_28}{doi:10.1007/3-540-48481-7\_28}.
+\bibitem{dupre}
+M. Dupr\'e la Tour, M. Lafond, and N. Ndiaye. On the hardness
+of recognizing graphs of small mim-width and its variants.
+\emph{ICALP} (2026), 83:1--83:18.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2026.83}{doi:10.4230/LIPIcs.ICALP.2026.83}.
+\bibitem{sparse}
+R. Impagliazzo, R. Paturi, and F. Zane. Which problems have
+strongly exponential complexity? \emph{J. Comput. Syst. Sci.}
+63 (2001), 512--530.
+\href{https://doi.org/10.1006/jcss.2001.1774}{doi:10.1006/jcss.2001.1774}.
+\end{thebibliography}
+\end{document}

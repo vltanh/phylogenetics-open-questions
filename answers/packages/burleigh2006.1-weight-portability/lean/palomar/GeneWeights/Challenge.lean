@@ -1,9 +1,6 @@
 import Mathlib
 
-open scoped BigOperators Topology
-namespace GeneWeightsChallenge
-
-section Definitions
+namespace GeneWeights
 open scoped BigOperators
 noncomputable section
 
@@ -89,7 +86,11 @@ def posterior (r : ι → ℝ) (u : ℝ) (n : Panel ι) (t : Topology) : ℝ :=
   likelihood r u n t / ∑ j : Topology, likelihood r u n j
 
 end
-end Definitions
+end GeneWeights
+
+open scoped BigOperators Topology
+namespace GeneWeightsChallenge
+open GeneWeights
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 

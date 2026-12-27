@@ -12,13 +12,12 @@ and 286 initially visible PRs. A pre-push refresh inspected 363 refs and all 328
 PRs, including 42 newly visible PRs. Neither exact question identifier matched a
 previous directory or PR. The machine-readable snapshot is
 `checks/repository_audit.json`. Existing catalogue entries are not previous
-solution attempts. One directory and one PR cover the primary question; the 2017
-repetition is not submitted separately.
+solution attempts.
 
 ## Literature and implementation
 
 | Source | What was checked | Consequence |
-| --- | --- | --- |
+|---|---|---|
 | Jones, Sagitov, Oxelman (2013), [doi:10.1093/sysbio/syt012](https://doi.org/10.1093/sysbio/syt012); [full preprint](https://arxiv.org/pdf/1208.3606) | Original discussion and trees-with-legs model | The target is dimension-comparable priors for allopolyploid networks, including donor lineages without observed present-day relatives. |
 | Jones (2017), [doi:10.1101/129361](https://doi.org/10.1101/129361) | Catalogue source statement and published implementation; direct preprint full text was access-blocked | The repeated question concerns the experimental prior and reversible jumps; no separate novelty claim is made for this question. |
 | [BEAST `AlloppNetworkPrior.java`](https://github.com/beast-dev/beast-mcmc/blob/1d463b07feb41afcb722aa1edcb8b3c0beb8026d/src/dr/evomodel/alloppnet/speciation/AlloppNetworkPrior.java) | Full primary source at immutable commit `1d463b07feb41afcb722aa1edcb8b3c0beb8026d`; `loglikelihoodEvents`, `numHybsLogL` | The implementation already identifies the three backward event types. It sums exponential log densities of absolute event heights and uses an explicitly experimental count factor. Our competing waiting-time construction is a substitute prior; we do not claim to prove that code's prior improper or to have normalized its existing density. |
@@ -49,3 +48,5 @@ unresolved here. In particular, the package does not establish forward biologica
 adequacy, an extinction/sampling extension, a general network-storage equivalence,
 or working AlloppNET reversible-jump posterior software. Its status remains
 **Partial**, including in the PR.
+
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.

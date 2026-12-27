@@ -9,7 +9,7 @@
 \newcommand{\Prb}{\mathbb P}
 \newcommand{\E}{\mathbb E}
 \title{Uniform half-probabilities make rooted-subtree coherence NP-complete}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI assistance}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
@@ -23,8 +23,7 @@ reduction from \textsc{Betweenness} uses one additional taxon and at most eight
 triple requests per constraint. Every feasible reduced instance has a witness
 consisting of two equally weighted caterpillars. Conversely, each tree with
 positive mass in any feasible distribution yields a satisfying ordering by
-sorting its lowest-common-ancestor depths relative to the extra taxon. The
-interval $1/2<c<1$ remains open here.
+sorting its lowest-common-ancestor depths relative to the extra taxon. The construction requires $c\leq1/2$.
 \end{abstract}
 
 \section{Problem and result}
@@ -72,11 +71,11 @@ and the two rooted triples
 \[
  i\mid jk,\qquad k\mid ij.
 \]
-Assign probability $1/2$ to all eight. Duplicate requests can be removed;
+Assign probability $1/2$ to all eight. Duplicate requests can be removed since
 their probabilities agree. There are exactly $8m$ records before deduplication,
 so the output size is $O(n+m)$ in taxon/constraint records, or
 $O((n+m)\log(n+1))$ bits with indexed labels. The six anchor requests are
-needed only for pairs that occur in a constraint; unqueried pairs may have
+needed only for pairs that occur in a constraint. Unqueried pairs may have
 equal attachment depths.
 
 \begin{lemma}\label{lem:geometry}
@@ -99,7 +98,7 @@ $\ell(u,z)<\ell(v,z)$, then $u$ leaves the path to $z$ before $v$ does, and
 $\ell(u,v)=\ell(u,z)$. This identity also follows directly by deleting the
 first letter when all three first letters agree, and otherwise inspecting
 the first disagreement. Consequently, for unequal anchor depths,
-$\ell(a,b)=\min\{r_T(a),r_T(b)\}$. The two displayed-triple statements now
+$\ell(a,b)=\min\{r_T(a),r_T(b)\}$. The two displayed-triple statements
 follow by comparing the three pairwise ancestor depths. Unary vertices in
 the prefix representation do not affect any strict comparison.
 \end{proof}
@@ -173,6 +172,47 @@ tree as well. All requested marginals are $1/2$. A two-tree witness is a
 distribution, completing the equivalence.
 \end{proof}
 
+\section{A robust reduction with five requests}
+\begin{theorem}\label{thm:short}
+Keep only the following queries for each $(i,j,k)$, in this order:
+\[
+ i\mid jz,\quad j\mid iz,\quad j\mid kz,\quad i\mid jk,\quad k\mid ij .
+\]
+A satisfying order realizes exact half-probabilities. Conversely, if a
+distribution displays each requested triple with probability at least
+$1/2-\varepsilon$, a single order violates at most $12m\varepsilon$
+constraints. In particular, when $12m\varepsilon<1$, even these one-sided
+bounds imply satisfiability.
+\end{theorem}
+\begin{proof}
+The order and reversal witnesses of Theorem~\ref{thm:reduction} apply to
+the subset of requests. For a tree $T$, abbreviate the three depths to
+$x,y,w$ in label order. Write $A,B,C,E,F$ for the display indicators in
+the displayed order. The score $S=2A+3B+2C+2E+3F$ satisfies
+\[
+ \ind\{y\text{ is not strictly between }x,w\}\le 6-S .
+\]
+Indeed $E$ and $F$ are mutually exclusive. If $x=y$ the first two terms
+vanish, giving $S\le5$. If $x<y$ and $y<w$, the endpoint $i$ is first
+and $S=6$. If $x<y$ and $w\le y$, then $S\le2+3=5$.
+
+Suppose $y<x$. When $y<w$ the label $j$ branches off first, so neither
+endpoint is displayed and $S=5$. When $w\le y$ the score is at most six
+and can exceed five only if $F=1$. This requires
+$\ell(k,j)<\ell(i,j)=y$. Since $\ell(k,j)\ge\min(w,y)$, we have $w<y<x$.
+This proves the inequality even for tied depths.
+
+Taking expectations, each constraint fails with probability at most
+$6-12(1/2-\varepsilon)=12\varepsilon$. Summing gives the asserted
+average bound, so a tree attaining at most the average exists. Breaking
+ties preserves all strict inequalities and gives the required order.
+\end{proof}
+For $m>0$ a no-instance therefore forces some marginal to be at most
+$1/2-1/(12m)$ in every mixture. This gives a promise gap for testing
+uniform half-probabilities. The original confidence restriction concerns
+the prescribed values. It does not relax the equality requirement.
+
+
 \section{Complexity and limitations}
 The reduction above and the NP-completeness of \textsc{Betweenness} give the
 hardness part of Theorem~\ref{thm:complexity}. They also show hardness of
@@ -206,9 +246,8 @@ this argument: its paired incompatible events would be infeasible if both
 probabilities exceeded $1/2$. This obstruction is a limitation of this
 reduction, not a tractability theorem for that interval.
 
-\section{Formal draft and independent checks}
-The Lean draft uses actual finite prefix-free binary leaf addresses, rather
-than a display oracle with assumed consistency. A prefix tree with unary
+\section{Lean formalization and finite checks}
+The Lean formalization uses finite prefix-free binary leaf addresses. A prefix tree with unary
 vertices suppressed gives the ordinary rooted binary tree, and every such
 tree has this representation. The LCA comparison is proved from a recursive
 longest-common-prefix function. Mixtures have finitely many real weights;
@@ -225,6 +264,7 @@ Lemma~\ref{lem:geometry} & \texttt{lcp\_of\_lt}, \texttt{anchor\_iff}, \texttt{r
 Lemma~\ref{lem:support} & \texttt{pair\_forcing}, \texttt{support\_mean}, \texttt{middle\_on\_support} \\
 Theorem~\ref{thm:reduction} & \texttt{coherent\_iff\_between}, \texttt{coherent\_iff\_two}, \texttt{order\_two\_witnesses} \\
 Tie-breaking and concrete witnesses & \texttt{tieBreak\_injective}, \texttt{tieBreak\_lt}, \texttt{caterpillar\_rank} \\
+Theorem~\ref{thm:short}, local bound and exact decoding & \texttt{short\_penalty}, \texttt{short\_error}, \texttt{short\_decode} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -232,25 +272,18 @@ Tie-breaking and concrete witnesses & \texttt{tieBreak\_injective}, \texttt{tieB
 The NP language definitions, polynomial Turing-machine costs, the published
 NP-hardness of \textsc{Betweenness}, and the general rational certificate-size
 argument are mathematical arguments in the paper, not Lean complexity
-theorems. This boundary is explicit: the reduction's unrestricted equivalence,
-proper requests, and $8m$ record count are the formal targets underlying the
-complexity conclusion.
+theorems. The general bound on the number of failed constraints follows
+by averaging. Lean proves the local inequalities and the strict condition
+for exact decoding.
 
-The independent Python checks use ordinary nested binary trees and literal
-induced restrictions. They compare 120,078 rooted-triple restrictions with
-the LCA encoding on all binary rooted trees through six leaves, check 23,724
-local support identities, and examine all 4,096 betweenness-constraint
-families on four labels. Among these, 127 are satisfiable; 384 exact
-order/reversal witnesses pass all prescribed marginals. These are finite
-checks of the construction and inequalities, not an exhaustive search over
-real-valued distributions.
+The Python checks compare literal restrictions with the LCA encoding on
+ordinary rooted binary trees through six leaves. They test the weighted
+inequality including ties and the order and reversal witnesses on every
+constraint family on four labels.
 
-Lean source was reviewed without compilation, as requested. No kernel,
-Comparator, NanoDa or external Palomar acceptance is claimed. The independent
-Challenge and Solution have matching statements; intentional holes occur
-only in the Challenge. Literature searches found no matching positive-
-confidence classification, but historical priority remains subject to
-further expert review.
+The pinned Lean library and Solution build. Comparator checks the
+Challenge's statements and verifies the Solution through Lean, NanoDa and
+verified Con-Ron. The project-wide audit permits only the standard axioms.
 
 \begin{thebibliography}{9}
 \bibitem{nsw} M. P. Ng, M. Steel and N. C. Wormald.

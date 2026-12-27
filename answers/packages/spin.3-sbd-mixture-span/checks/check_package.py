@@ -47,8 +47,8 @@ def main():
     for key,sync in suites:
         metadata=yaml.safe_load((ROOT/f'lean/palomar/{key}/formalization.yaml').read_text())
         jsonschema.Draft7Validator(schema).validate(metadata)
-        assert metadata['status']['compiled'] is False
-        assert metadata['status']['kernel_verified'] is False
+        assert metadata['status']['compiled'] is True
+        assert metadata['status']['kernel_verified'] is True
         assert metadata['status']['result_label']=='Partial'
         assert len(metadata['alignment']['statements'])==len(sync.TARGETS)
         config=json.loads((ROOT/f'lean/palomar/{key}/comparator.json').read_text())
@@ -66,7 +66,7 @@ def main():
     assert '1456 exact coefficient identities' in (ROOT/'checks/results/finite-differences.txt').read_text()
     for name in ['atr_tree_results.json','atr_basis_results.json','atr-tree-upper-results.json','atr_residual_results.json','sbd-nonsingular-results.json']:
         assert json.loads((ROOT/'checks'/name).read_text())['status']=='passed'
-    print(json.dumps({'status':'passed','lean_files_reviewed':len(lean_files),'comparator_targets':sum(len(sync.TARGETS) for _,sync in suites),'source_admissions_outside_challenge':0,'independent_challenge':'definitions and statement signatures match exactly','metadata_schema':'official v0.4 valid','mathematical_examples':615,'finite_difference_identities':1456,'lean_execution':'not run'},indent=2))
+    print(json.dumps({'status':'passed','lean_files_reviewed':len(lean_files),'comparator_targets':sum(len(sync.TARGETS) for _,sync in suites),'source_admissions_outside_challenge':0,'independent_challenge':'definitions and statement signatures match exactly','metadata_schema':'official v0.4 valid','mathematical_examples':615,'finite_difference_identities':1456,'scope':'static package checks'},indent=2))
 
 if __name__=='__main__':
     main()

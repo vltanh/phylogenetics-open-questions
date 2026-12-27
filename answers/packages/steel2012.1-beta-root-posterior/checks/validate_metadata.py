@@ -14,6 +14,6 @@ jsonschema.Draft7Validator(schema).validate(metadata)
 config = json.loads((p / 'comparator.json').read_text())
 assert {x['lean'] for x in metadata['alignment']['statements']} == set(config['theorem_names'])
 assert {x['declaration'] for x in metadata['status']['main_results']} == set(config['theorem_names'])
-assert all(x['status'] == 'source-reviewed uncompiled draft' for x in metadata['alignment']['statements'])
+assert all(x['status'] == 'lean-verified' for x in metadata['alignment']['statements'])
 assert metadata['status']['sorry_count'] == 0
-print(json.dumps({'metadata_validation':'PASS','schema':'v0.4','schema_sha256':hashlib.sha256(schema_path.read_bytes()).hexdigest(),'aligned_targets':len(config['theorem_names']),'lean_compilation':'NOT RUN'}))
+print(json.dumps({'metadata_validation':'PASS','schema':'v0.4','schema_sha256':hashlib.sha256(schema_path.read_bytes()).hexdigest(),'aligned_targets':len(config['theorem_names'])}))

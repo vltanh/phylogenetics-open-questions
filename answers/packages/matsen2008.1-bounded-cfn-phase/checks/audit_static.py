@@ -51,8 +51,7 @@ def audit(schema=None):
       'proof_library_and_solution_admissions':0,'intentional_challenge_holes':count,
       'definition_theorem_count':0,'signatures_synchronized':True,
       'mathlib_revision':mathlib['rev'],'schema_validation':'not run',
-      'lean_elaboration_compilation_kernel_audit':'not run',
-      'comparator_nanoda':'not run'}
+      'scope':'source correspondence and metadata'}
     if schema:
         import jsonschema
         schema=Path(schema);raw=schema.read_bytes()

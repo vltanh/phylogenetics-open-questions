@@ -1,7 +1,7 @@
 import LocusSymmetry.Defs
 
 noncomputable section
-attribute [local instance] Classical.propDecidable
+open scoped Classical
 open scoped BigOperators
 namespace LocusSymmetry
 
@@ -35,7 +35,8 @@ theorem siteContrast_representative {k : ℕ} (p q : Coord k) :
 
 theorem siteContrast_fixed (k : ℕ) (q : Coord (k + 2)) :
     siteContrast (fixedSite k) q = 0 := by
-  simp [siteContrast, fixedSite, swapSite]
+  unfold siteContrast
+  rw [show swapSite (fixedSite k) = fixedSite k by rfl, sub_self]
 
 theorem locusContrast_flip {k m : ℕ} (x : Locus k m) (q : Coord k) :
     locusContrast (flipLocus x) q = -locusContrast x q := by
@@ -76,8 +77,8 @@ theorem flipData_comp {k : ℕ} {L : Type*} {lengths : L → ℕ}
 def xorEquiv {L : Type*} (s : Signs L) : Signs L ≃ Signs L where
   toFun t := xorSigns t s
   invFun t := xorSigns t s
-  left_inv t := by funext i; cases t i <;> cases s i <;> rfl
-  right_inv t := by funext i; cases t i <;> cases s i <;> rfl
+  left_inv t := by funext i; simp [xorSigns]
+  right_inv t := by funext i; simp [xorSigns]
 
 def dataEquiv {k : ℕ} {L : Type*} {lengths : L → ℕ}
     (s : Signs L) : Data k L lengths ≃ Data k L lengths where

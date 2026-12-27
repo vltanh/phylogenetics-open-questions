@@ -5,7 +5,7 @@ namespace FiveCycle
 theorem sums (g x y z : ℝ) :
     ca g x y z+cd g x y z = (1-y)*(3+mixed g x z) ∧
     cb g x y z+cc g x y z = (y+3)*(1-mixed g x z) := by
-  constructor <;> unfold ca cb cc cd mixed <;> ring
+  constructor <;> simp only [ca, cb, cc, cd, mixed] <;> ring
 
 theorem factorization (g x y z t : ℝ) :
     polynomial (ca g x y z+cd g x y z) (cb g x y z+cc g x y z) t =
@@ -50,7 +50,7 @@ theorem root_spec (S T : ℝ) (hS : 0 < S) (hc : 3*S+T < 12) :
   have hlarge : 8+S-T < Real.sqrt (discriminant S T) := by
     by_contra! hle
     have hmul := mul_le_mul hle hle hs (hs.trans hle)
-    unfold discriminant at hsq
+    unfold discriminant at hsq hmul
     nlinarith
   have hpos : 0 < middleRoot S T := by unfold middleRoot; linarith
   have hpoly : polynomial S T (middleRoot S T) = 0 := by
@@ -83,9 +83,9 @@ theorem forward_root (g x y z : ℝ) (h : Stochastic g x y z) :
 theorem mass_forward (g x y z : ℝ) (hy : y ≠ 1) (hy3 : y ≠ -3) :
     mass (cc g x y z) (cd g x y z) y = g ∧
     mass (cb g x y z) (ca g x y z) y = 1-g := by
-  have h1 : 1-y ≠ 0 := by linarith
-  have h3 : y+3 ≠ 0 := by linarith
-  constructor <;> unfold mass ca cb cc cd <;> field_simp [h1,h3] <;> ring
+  have h1 : 1-y ≠ 0 := sub_ne_zero.mpr hy.symm
+  have h3 : y+3 ≠ 0 := fun hz => hy3 (by linarith)
+  constructor <;> simp only [mass, ca, cb, cc, cd] <;> field_simp [h1,h3] <;> ring
 
 theorem recover_forward (g x y z : ℝ) (h : Stochastic g x y z) :
     middleRoot (ca g x y z+cd g x y z) (cb g x y z+cc g x y z) = y ∧
@@ -112,8 +112,8 @@ theorem recover_forward (g x y z : ℝ) (h : Stochastic g x y z) :
 theorem balance (A B C D y : ℝ) (hy : y ≠ 1) (hy3 : y ≠ -3)
     (hp : polynomial (A+D) (B+C) y = 0) :
     mass C D y+mass B A y = 1 := by
-  have h1 : 1-y ≠ 0 := by linarith
-  have h3 : y+3 ≠ 0 := by linarith
+  have h1 : 1-y ≠ 0 := sub_ne_zero.mpr hy.symm
+  have h3 : y+3 ≠ 0 := fun hz => hy3 (by linarith)
   unfold polynomial at hp
   unfold mass
   field_simp [h1,h3]

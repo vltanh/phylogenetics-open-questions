@@ -55,7 +55,7 @@ theorem lcp_prefix_left (p q : Path) : Prefix (lcp p q) p := by
     | cons b q =>
       by_cases hab : a = b
       · subst b
-        simpa only [lcp, if_pos rfl, prefix_cons_iff, true_and] using ih q
+        simpa only [lcp, if_true, prefix_cons_iff, true_and] using ih q
       · simpa only [lcp, if_neg hab] using nil_prefix (a :: p)
 
 theorem lcp_prefix_right (p q : Path) : Prefix (lcp p q) q := by
@@ -67,7 +67,7 @@ theorem lcp_prefix_right (p q : Path) : Prefix (lcp p q) q := by
     | cons b q =>
       by_cases hab : a = b
       · subst b
-        simpa only [lcp, if_pos rfl, prefix_cons_iff, true_and] using ih q
+        simpa only [lcp, if_true, prefix_cons_iff, true_and] using ih q
       · simpa only [lcp, if_neg hab] using nil_prefix (b :: q)
 
 theorem prefix_lcp_iff (p q r : Path) :
@@ -90,7 +90,7 @@ theorem prefix_lcp_iff (p q r : Path) :
           obtain ⟨hac, hq⟩ := (prefix_cons_iff a c r q).mp h.2
           subst b
           subst c
-          simpa only [lcp, if_pos rfl, prefix_cons_iff, true_and] using ih p q ⟨hp, hq⟩
+          simpa only [lcp, if_true, prefix_cons_iff, true_and] using ih p q ⟨hp, hq⟩
 
 theorem prefix_comparable {p q r : Path} (hp : Prefix p r) (hq : Prefix q r) :
     Prefix p q ∨ Prefix q p := by

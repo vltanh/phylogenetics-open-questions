@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{Guarantees for stepwise parsimony and a minimal perfect-data failure}
+\author{vltanh (research direction) \and OpenAI Codex (proof and draft)}
+\date{December 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\OPT}{\mathrm{OPT}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Stepwise addition at the minimum parsimony increment is exact for
+compatible binary characters, for every taxon order and choice among ties.
+With three states a perfect matrix on five taxa already admits a greedy
+run of score \(4\) although its optimum is \(3\). For an arbitrary finite
+metric on sequence labels the same heuristic has ratio at most
+\(2(H_n-1)\) on \(n\) taxa. Taking the arrival order from Prim's algorithm
+gives a ratio at most \(2-2/n\), with the usual exact greedy placement at
+each iteration.
+\end{abstract}
+
+\section{Problem and definitions}
+Warnow \cite[Discussion and open problems, pp.~245--246]{warnow}
+asks whether the greedy heuristic that adds taxa sequentially
+can have a guarantee on tree-like data and whether more sophisticated
+heuristics can supply one. We use exact minimum-change scoring at each
+placement, beginning with the unique two-leaf tree. At each stage the
+only permissible change is to subdivide an existing edge and attach the
+next leaf. A run may take any minimizer in a tie. Leaf labels need not
+be distinct as vectors; the taxa themselves are distinct. The
+analysed algorithm has no subsequent topology-rearrangement phase.
+
+For the approximation bounds let \(X\) be a finite metric space of
+labels with metric \(d\), allowing zero distances also between distinct
+labels. For a tree \(T\) with labels \(\lambda_a\in X\) at leaves let
+\[
+ s(T)=\min_{\ell\ \mathrm{extends}\ \lambda}
+             \sum_{uv\in E(T)}d(\ell(u),\ell(v)).
+\]
+An optimum \(\OPT\) minimizes \(s\) over all unrooted binary trees on
+the given leaves. Nonnegative symmetric weighted Hamming distance is
+the case of unordered character parsimony. With convex characters,
+a tree simultaneously realizes the per-character lower bounds
+\(r_j-1\), where \(r_j\) is the number of observed states of
+character \(j\). We call such an instance perfect. In the binary
+arguments all weights are strictly positive, so attaining their
+weighted sum of lower bounds implies each bound is attained.
+
+\begin{lemma}[Binary extension]\label{lem:binary}
+Suppose a compatible family of binary splits on \(S\cup\{x\}\) is
+given, and a binary tree on \(S\), \(|S|\ge2\), displays all of their
+nonconstant restrictions. There is an edge at which attaching \(x\)
+displays the entire family.
+\end{lemma}
+\begin{proof}
+For each nonconstant full split let \(A\subseteq S\) be the old
+taxa on the same side as \(x\). If \(A=\varnothing\), the split
+simply requires the new pendant edge. If the full split is
+constant, it also imposes no restriction. Otherwise both \(A\)
+and \(S\setminus A\) are nonempty. The boundary edge displaying
+\(A\mid S\setminus A\) exists, including when a side is a
+singleton. The allowable attachment points are on its \(A\)-side
+and the boundary edge itself. To model this precisely, take the
+tree with all old edges subdivided once at their midpoints.
+Use the connected vertex set consisting of the \(A\)-component
+after cutting the boundary midpoint, together with the boundary
+midpoint. The eligible edges are exactly those whose midpoints
+are in this set.
+
+These sets intersect in pairs. If \(A\cap B\ne\varnothing\),
+the midpoint of an incident pendant edge of a common taxon
+belongs to both. If \(A\cap B=\varnothing\), the two full
+\(x\)-sides still meet at \(x\). Both cross intersections
+are nonempty as \(A\) and \(B\) are nonempty. Compatibility,
+by the four-intersection test, forces \(A\cup B=S\). Their
+boundary midpoint is the same. Connected vertex sets in a
+finite tree have the pairwise Helly property: root the tree
+and take the deepest of their closest-to-root vertices. Each
+other set contains that vertex by considering its intersection
+with the set that supplied it and the path back to the root.
+The common intersection contains an edge midpoint. Indeed, if
+it contains an old vertex, every set that contains this vertex
+also contains the midpoints of all its incident edges.
+Grafting at a common midpoint supplies the claimed edge.
+\end{proof}
+
+\begin{theorem}[Exactness and its state boundary]\label{thm:state}
+On perfect binary data, every stepwise parsimony run attains
+the optimum at every prefix. Allowing three states, there are
+five taxa and two perfect characters with an allowed stepwise
+run of score \(4\), whereas the optimum is \(3\).
+The five taxa and the presence of a third state are necessary
+for any perfect-data failure.
+\end{theorem}
+\begin{proof}
+For a binary character with both states visible, score one
+is equivalent to displaying its state split. Across an arrival
+the full splits are compatible, since restricting a perfect
+tree preserves every induced split. Lemma~\ref{lem:binary}
+then gives an insertion attaining all prefix lower bounds.
+Every minimizing insertion attains the same weighted sum.
+Induction from the two-leaf tree proves the first assertion.
+
+Take arrival order \(a,b,c,d,e\) with columns
+\[
+\begin{array}{c|ccccc}
+   &a&b&c&d&e\\ \hline
+1&0&1&0&0&1\\
+2&0&1&2&0&2
+\end{array}
+\]
+Both columns are convex on the five-leaf tree with cherries
+\(ad\) and \(be\). For the second column this follows by assigning
+state \(0\) near \(ad\), state \(2\) at the middle and at the \(be\)
+vertex, and using two changes, one into state \(2\) and one toward
+\(b\). On the first four leaves both scores are minimal on
+every quartet: the first column has just a singleton state,
+and assigning every internal vertex state \(0\) suffices for the
+second. A legitimate greedy run therefore keeps \(ac\mid bd\).
+To keep column 1 at score one, \(e\) has to attach on the
+pendant edge of \(b\), the only way to create the \(be\)
+cherry. To keep column 2 at score two, the path between
+\(c,e\) must be disjoint from the path between \(a,d\).
+On \(ac\mid bd\) that demands attaching \(e\) on the pendant
+edge of \(c\). Thus no extension reaches \(3\). Attaching
+at \(b\) incurs at most one more step for column 2, giving
+score \(4\). Before the fourth leaf the binary topology is
+unique, and every four-leaf topology can be obtained from
+the unique three-leaf tree. The binary exactness result
+excludes a perfect-data failure with only two states.
+\end{proof}
+
+\section{Bounds with and without choice of order}
+Write \(d_i=\min_{j<i}d(\lambda_i,\lambda_j)\), \(i=2,\ldots,n\).
+A candidate insertion can attach next to the closest earlier
+taxon, giving the new subdivision vertex that earlier taxon's
+label. The old edge score is unchanged and the added score
+is \(d_i\). Exact greedy scoring can only reduce this
+increment. The score on two leaves is \(d_2\), hence
+\begin{equation}\label{eq:inc}
+ s(T_{\rm greedy})\le\sum_{i=2}^n d_i .
+\end{equation}
+
+\begin{theorem}\label{thm:approx}
+Any order and tie choices give
+\[
+ s(T_{\rm greedy})\le 2(H_n-1)\OPT,\qquad
+ H_n=\sum_{j=1}^n\frac{1}{j}.
+\]
+The harmonic term may use the number of distinct labels after
+identifying labels at distance zero. If the order of taxa is the
+vertex order in Prim's algorithm on the observed label metric, then
+\[
+ s(T_{\rm greedy})\le \operatorname{MST}(\lambda)
+                        \le (2-2/n)\OPT.
+\]
+\end{theorem}
+\begin{proof}
+Sort the \(d_i\)'s in nonincreasing order. If the \(k\)-th
+value is \(\rho>0\), take the first taxon together with the
+\(k\) taxa from the highest values. These are \((k+1)\)
+pairwise \(\rho\)-separated leaves: for a pair in arrival
+order, the later member was at least \(\rho\) from every
+previous leaf. Doubling the edges of an optimal labeled tree
+and shortcutting to those leaves in its closed walk gives a
+tour of length at most \(2\OPT\), at least \((k+1)\rho\).
+This also bounds a zero value and yields the first claim by
+summing and using \eqref{eq:inc}. A repeat of a label at
+zero distance has \(d_i=0\). For Prim's order, its selected
+crossing edge weights are exactly the \(d_i\)'s and sum to the
+terminal MST. Doubling and shortcutting to all \(n\) leaves
+gives a tour of length at most \(2\OPT\); delete a largest
+tour edge to obtain a terminal spanning path of cost at most
+\((1-1/n)2\OPT\). Both arguments apply when \(\OPT=0\).
+\end{proof}
+
+For unordered characters, scoring all insertion edges of a
+fixed tree takes \(O(mn)\) for \(m\) characters and \(n\)
+leaves. Compute the Fitch mask at the endpoint of each
+directed edge from the subtree on its side. Inserting a leaf
+costs zero for that character if its state lies in the
+intersection of the two masks when they intersect, or in
+their union when they are disjoint. Otherwise insertion costs one.
+Use both traversals to get all directed-edge masks and score
+all edges in \(O(mn)\) time for a fixed-size alphabet.
+Dense Prim on pair distances also costs \(O(mn^2)\), so
+this order change retains total \(O(mn^2)\) time.
+
+\section{Prior work and remaining question}
+The standard binary compatibility criterion and efficient perfect
+tree construction concern the output of the complete-data algorithm,
+while Lemma~\ref{lem:binary} concerns all optimal prefixes generated
+by a topology-preserving greedy search. The PAUP* manual
+\cite[p.~165]{paup} explains the limitation of stepwise searches.
+Imase and Waxman \cite{imase} prove logarithmic guarantees and lower
+bounds for online Steiner trees with irreversible previously chosen
+edges. Stepwise parsimony keeps the induced topology and can reassign
+ancestral labels at every time. Thus their lower bound does not
+establish a lower bound for stepwise parsimony. Alon et al.\
+\cite[Sections~I--III]{alon} identify the Steiner formulation and
+give stronger offline approximations for binary MP, approaching
+\(1+\ln(3)/2\), using small full Steiner subproblems. Sridhar et al.\
+\cite[Sections~1 and 4]{sridhar} obtain exact fixed-parameter
+algorithms for binary near-perfect MP when the number of excess
+changes is small. Those procedures solve separate optimization
+problems from the fixed-order heuristic considered here.
+
+The lower example concerns exact perfect inputs and some valid
+tie choices. It leaves open whether the score ratio can grow
+without bound for a prescribed order on perfect or near-perfect
+categorical matrices, and whether a uniform constant can be
+proved in that regime. The approximation guarantees concern MP
+scores, leaving the accuracy of tree splits and the behavior of
+specific PAUP or PHYLIP settings outside their scope.
+
+\begin{thebibliography}{9}
+\bibitem{warnow} T. J. Warnow. Constructing phylogenetic trees efficiently
+using compatibility criteria. \emph{New Zealand Journal of Botany}
+31 (1993), 239--248.
+\href{https://doi.org/10.1080/0028825X.1993.10419501}{doi:10.1080/0028825X.1993.10419501}.
+\bibitem{paup} D. L. Swofford. \emph{PAUP*: Phylogenetic Analysis Using
+Parsimony (*and Other Methods)}, version 4 manual.
+\href{https://phylosolutions.org/paup-documentation/paupmanual.pdf}{Author documentation}.
+\bibitem{imase} M. Imase and B. M. Waxman. Dynamic Steiner tree problem.
+\emph{SIAM Journal on Discrete Mathematics} 4 (1991), 369--384.
+\href{https://doi.org/10.1137/0404033}{doi:10.1137/0404033}.
+\bibitem{alon} N. Alon, B. Chor, F. Pardi and A. Rapoport.
+Approximate maximum parsimony and ancestral maximum likelihood.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+7 (2010), 183--187.
+\href{https://web.math.princeton.edu/~nalon/PDFS/acpr18.pdf}{Author manuscript}.
+\bibitem{sridhar} S. Sridhar, K. Dhamdhere, G. E. Blelloch,
+E. Halperin, R. Ravi and R. Schwartz. Algorithms for efficient
+near-perfect phylogenetic tree reconstruction in theory and practice.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+4 (2007), 561--571.
+\href{https://doi.org/10.1109/TCBB.2007.1070}{doi:10.1109/TCBB.2007.1070}.
+\end{thebibliography}
+\end{document}

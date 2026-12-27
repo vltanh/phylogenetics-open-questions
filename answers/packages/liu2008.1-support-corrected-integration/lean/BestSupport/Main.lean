@@ -214,7 +214,7 @@ theorem continuous_arbitrary_factor (B K : ℝ) (n : ℕ) (hB : 1 < B) (hK : 0 <
 theorem polynomial_mass_formula (m : ℕ) (b : ℝ) :
     polynomialMass m b = ∑ k ∈ range m, b ^ (k + 1) / ((k : ℝ) + 1) := by
   unfold polynomialMass geometricDensity
-  rw [intervalIntegral.integral_finsetSum
+  rw [intervalIntegral.integral_finsetSum (f := fun k z => z ^ k)
     (fun k _ => (continuous_id.pow k).intervalIntegrable 0 b)]
   apply Finset.sum_congr rfl
   intro k hk
@@ -283,7 +283,8 @@ theorem minimum_cdf_bound (m : ℕ) (b : ℝ) (hm : 0 < m)
 theorem minimum_cdf_tends_zero (b : ℝ) (hb : 0 ≤ b) (hb₁ : b < 1) :
     Filter.Tendsto (fun m : ℕ => minimumCDF m b) Filter.atTop (nhds 0) := by
   have hH : Filter.Tendsto harmonicMass Filter.atTop Filter.atTop := by
-    simpa [harmonicMass] using Real.tendsto_sum_range_one_div_nat_succ_atTop
+    unfold harmonicMass
+    exact Real.tendsto_sum_range_one_div_nat_succ_atTop
   have hlim : Filter.Tendsto (fun m : ℕ => (b / (1 - b)) / harmonicMass m)
       Filter.atTop (nhds 0) := Filter.Tendsto.div_atTop tendsto_const_nhds hH
   apply squeeze_zero' (Filter.Eventually.of_forall (fun m => minimum_cdf_nonneg m b hb)) _ hlim

@@ -1,5 +1,5 @@
 # Credits
 
-David Bryant and Vincent Moulton posed the question in the discussion of their 2004 Neighbor-Net paper. David Bryant, Vincent Moulton, Andreas Spillner, Daniel H. Huson, Barbara R. Holland, Katharina T. Huber, Andreas Dress, Sébastien Roch, and Kun-Chieh Wang receive credit for the published background cited in the paper.
+David Bryant and Vincent Moulton posed the validation question in their [Neighbor-Net paper](https://doi.org/10.1093/molbev/msh018). The-Anh Vu-Le directed the research.
 
-The-Anh Vu-Le directed the research. OpenAI Codex developed the analysis, implementation, exact checks, and draft Lean statements. A separate Codex agent reviewed the mathematical argument and reran the checks. Human specialist review remains pending.
+The [manuscript](paper.pdf) credits the sources of the isolation index, tree criterion, quartet statistic, bootstrap test, circular inverse, order consistency and concentration inequality.

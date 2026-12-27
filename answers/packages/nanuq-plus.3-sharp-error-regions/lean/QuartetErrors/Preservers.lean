@@ -284,7 +284,9 @@ lemma tree_on_line {p : Vec} {k : Fin 3} (hp : TreePoint p) (hk : OnLine k p) :
   have h0 := hm 0
   have h1 := hm 1
   have h2 := hm 2
-  fin_cases a <;> fin_cases k <;> fin_cases j <;>
+  rcases fin_three a with rfl | rfl | rfl <;>
+    rcases fin_three k with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;>
     simp [OnLine] at he hk <;> linarith
 
 lemma apply_line {M : Channel} {p : Vec} {k : Fin 3}
@@ -331,7 +333,9 @@ lemma scaled_ray {a : ℝ} (ha : 0 ≤ a) (s : Fin 6) {p : Vec} {k : Fin 3}
   have h0 := mul_le_mul_of_nonneg_left (hk.2 0) ha
   have h1 := mul_le_mul_of_nonneg_left (hk.2 1) ha
   have h2 := mul_le_mul_of_nonneg_left (hk.2 2) ha
-  fin_cases s <;> fin_cases k <;> fin_cases j <;>
+  fin_cases s <;>
+    rcases fin_three k with rfl | rfl | rfl <;>
+    rcases fin_three j with rfl | rfl | rfl <;>
     simp [applyChannel, scaledPerm, rayPoint, permIndex] <;> nlinarith
 
 lemma scaled_cut_preserving {a : ℝ} {s : Fin 6} (hM : Stochastic (scaledPerm a s)) :
@@ -436,7 +440,7 @@ lemma cutCollapse_diagonal {M : Channel} (hM : Stochastic M) (h : CutCollapse M)
 lemma treeCollapse_diagonal {M : Channel} (hM : Stochastic M) (h : TreeCollapse M) :
     ∃ i, M i i ≤ 1 / 3 := by
   rcases h with ⟨k, hk⟩
-  fin_cases k
+  rcases fin_three k with rfl | rfl | rfl
   · have he := (hk 1).1
     have hm := (hk 1).2 1
     have hs := (hM 1).2

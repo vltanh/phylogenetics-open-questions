@@ -1,34 +1,14 @@
 # Every rank weight above one destroys the cluster property
 
-**Status: Partial.** This directory addresses [`collienne2021.2`](https://github.com/vltanh/phylogenetics-open-questions/blob/f1b72f26a0a0763302ac7caf90e0f060fc6fd719/questions.tsv):
-which weighted ranked-tree spaces preserve common clusters along shortest paths?
-It excludes **every fixed rank-move weight `rho > 1`**, with an explicit family on
-arbitrarily many taxa. The interval `0 < rho < 1` and the relationship with
-shortest-path complexity remain unresolved here.
+**Partial answer to `collienne2021.2`.** For a ranked-tree family on $k+3$ taxa sharing a cherry, the exact preserving distance is $k(1+\rho)$ and the unrestricted distance is $\min\{k(1+\rho),2k+2\}$ for every $\rho\ge0$. Every preserving path is strictly suboptimal exactly when $k(\rho-1)>2$. Thus every fixed rank weight above one violates even the existence of a preserving shortest path.
 
-The [five-page paper](docs/paper.pdf) and [TeX source](docs/paper.tex) give the
-construction and proof. The [Lean draft](lean/WeightedCluster/Main.lean) is complete
-and source-reviewed, **uncompiled**. No kernel verification, executed axiom audit,
-Comparator run, NanoDa run, external Palomar submission, or acceptance is claimed.
+The family rules out the cluster property for every rank weight above one. The classification between zero and one and the general shortest-path complexity remain open.
 
-## Result
+The [paper](docs/paper.pdf) and [source](docs/paper.tex) give the proofs.
 
-For every integer `k >= 1`, two ranked binary trees `T_k, R_k` on `k+3` taxa share
-the cherry `C = {0,1}`. For NNI cost `1` and rank-move cost `rho >= 0`:
+## Distance
 
-- Every path preserving `C` needs at least `k` NNI moves and `k` rank moves.
-- An explicit preserving path attains cost `k(1+rho)`.
-- An explicit unrestricted path uses `2k+2` NNI moves and no rank moves.
-
-Thus when `k(rho-1) > 2`, **no shortest path preserves the shared cherry**. For each
-fixed `rho > 1`, any integer `k > 2/(rho-1)` gives a counterexample. The loss caused
-by preserving the cherry is at least `k(rho-1)-2`, and is therefore unbounded.
-The paper also gives a finite-`k` multiplicative bound approaching `(rho+1)/2`.
-The unrestricted distance is only bounded above; no exact formula for it is claimed.
-
-This is stronger than failure of the usual all-shortest-paths property: even the
-existence of one preserving shortest path fails. It warns against common-cluster
-pruning in weighted shortest-path algorithms, without claiming a hardness result.
+A rank swap changes the least rank joining taxa 0 and 1 by at most one. An NNI cannot lower that rank while reducing the number of clades avoiding both taxa. Destroying the cherry increases their sum by one. A walk that does so therefore needs at least `2k+2` moves. At the threshold both explicit paths minimize the cost.
 
 ## Proof and formal representation
 
@@ -53,44 +33,18 @@ optimal away from weight one. That algorithm-specific failure is credited prior
 work. [Collienne et al. (2021)](https://doi.org/10.1007/s00285-021-01685-0),
 Theorem 2, already proved the strong cluster property at weight one.
 
-The audit excluded the previously approached discrete-coalescent questions
-[PR #208](https://github.com/vltanh/phylogenetics-open-questions/pull/208),
-[PR #283](https://github.com/vltanh/phylogenetics-open-questions/pull/283), and
-[PR #244](https://github.com/vltanh/phylogenetics-open-questions/pull/244).
-No prior repository treatment of this question was found in the audited main
-snapshot, 308 branch histories, or matching PRs. Primary-source searches did not
-find the uniform high-weight obstruction proved here. This is a documented search,
-not an exhaustive novelty guarantee. See [research-audit.md](docs/research-audit.md).
+See the [source audit](docs/research-audit.md).
 
-## Completed checks
+## Verification
 
-- **7,564** path vertices reconstructed as valid binary coalescent histories, for `0 <= k <= 60`.
-- **7,442** individual moves checked by an independent local binary-tree rotation/swap generator.
-- **29** exact rational shortest-path comparisons in complete ranked-tree graphs on 4–7 taxa;
-  the largest graph has **56,700** vertices. All preserving distances match `k(1+rho)`.
-- Sixteen independent Challenge/Solution target headers match the proof library exactly;
-  copied definitions are byte-identical. Proof-bearing source contains no admissions or added axioms.
-- Toolchain and Mathlib lockfile pins and official v0.4 metadata schema checked.
-- Mathematical cross-review by the coordinating AI agent covered representation, move legality,
-  arbitrary-path lower bounds, and the uniform quantifier over `rho > 1`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean verifies the ranked clade constructions, both walks, the universal count bounds, both attained minima and the strict threshold. The graph interpretation uses the binary hierarchy correspondence.
 
-The exact [check output](checks/results.json) and scripts are included. These checks
-are independent evidence and source checks, not Lean compilation.
+The [independent checks](checks/results.json) reconstruct merger histories, verify moves by local rotations and swaps, and use exact Dijkstra distances on complete small graphs.
 
 ```sh
 python3 checks/verify.py --output checks/results.json
 python3 checks/source_audit.py
 ```
-
-## Palomar package
-
-The [submission instructions](lean/palomar/WeightedCluster/SUBMISSION.md) identify
-16 targets, the independent Challenge, the Solution, metadata, Comparator
-configuration, and a prospective enforcing axiom audit. Lean and Mathlib are
-pinned to `v4.37.0-rc1`; Mathlib commit
-`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
-
-The following formal checks are prepared **but have not been run**:
 
 ```sh
 cd lean
@@ -106,11 +60,9 @@ lake env lake comparator --config=palomar/WeightedCluster/comparator.json
 - `checks/`: independent exact checks, saved output, and static source audit.
 - `lean/WeightedCluster/`: definitions, family validity, explicit moves, lower bounds, main results.
 - `lean/palomar/WeightedCluster/`: Challenge, Solution, Comparator, metadata, submission instructions.
-- `lean/scripts/`: copied-definition checker, target ledger, prospective axiom audit.
+- `lean/scripts/`: copied-definition checker, target ledger, axiom audit.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex developed the argument, code and
-manuscript, with independent mathematical review by the coordinating agent.
-No human or original-author endorsement is claimed. Apache-2.0, matching the
+Apache-2.0, matching the
 [repository license](../../../LICENSE).

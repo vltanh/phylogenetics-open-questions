@@ -17,9 +17,9 @@ noncomputable def siteFactor {I E : Type*} [Fintype I] [Fintype E]
 noncomputable def twoSiteFactor {I E : Type*} [Fintype I] [Fintype E]
     (r : E → ℝ) (s t : I → E → Bool) : ℝ := siteFactor r s * siteFactor r t
 
-def deletionBound (m : ℕ) : ℝ := 4096 / (4096 + 2401 * (2 * (m : ℝ) - 2))
+noncomputable def deletionBound (m : ℕ) : ℝ := 4096 / (4096 + 2401 * (2 * (m : ℝ) - 2))
 
-def exponentialDeletionBound (m : ℕ) : ℝ := 64 / (64 + 49 * (2 * (m : ℝ) - 2))
+noncomputable def exponentialDeletionBound (m : ℕ) : ℝ := 64 / (64 + 49 * (2 * (m : ℝ) - 2))
 
 def pairFactor (u v : ℝ) (s t : Bool) : ℝ :=
   if s then (if t then 1 + 2 * u + v else 1 - v)
@@ -29,7 +29,7 @@ noncomputable def integratedPairFactor {I E : Type*} [Fintype I] [Fintype E]
     (u v : ℝ) (s t : I → E → Bool) : ℝ :=
   mean (fun i => ∏ e, pairFactor u v (s i e) (t i e))
 
-def ProfileChoices {K : Type*} (n a : K → ℕ) :=
+abbrev ProfileChoices {K : Type*} (n a : K → ℕ) :=
   (c : K) → {s : Finset (Fin (n c)) // s.card = a c}
 
 noncomputable def edgeMass {X C : Type*} [Fintype X] [DecidableEq C]
@@ -96,7 +96,8 @@ theorem coloured_edge_reciprocity {X C : Type*} [Fintype X] [DecidableEq C]
   sorry
 
 theorem mh_flow_balance (wx wy qxy qyx : ℝ) :
-    min (wx * qxy) (wy * qyx) = min (wy * qyx) (wx * qxy) := min_comm _ _
+    min (wx * qxy) (wy * qyx) = min (wy * qyx) (wx * qxy) := by
+  sorry
 
 theorem mh_acceptance_flow (a b : ℝ) (ha : 0 < a) :
     a * min 1 (b / a) = min a b := by
@@ -107,6 +108,8 @@ theorem raw_nni_ratio (mc md kcd kdc wc wd hc hd : ℝ)
     (balance : mc * kcd = md * kdc) :
     (md * wd * kdc * hc) / (mc * wc * kcd * hd) = (wd * hc) / (wc * hd) := by
   sorry
+
+open scoped Classical
 
 theorem profile_choice_card {K : Type*} [Fintype K] (n a : K → ℕ) :
     Fintype.card (ProfileChoices n a) = ∏ c, (n c).choose (a c) := by

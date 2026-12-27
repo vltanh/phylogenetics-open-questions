@@ -34,7 +34,7 @@ theorem step_clock_stair {N : ℕ} (δ : ℝ) (e : Event N) (u v : Clock N) :
       funext j
       by_cases e : j = i.hi
       · subst j
-        simp only [stepClock,stair,Function.update_same,add_zero]
+        simp only [stepClock,stair,Function.update_self,add_zero]
         simp only [Slot.lo,Slot.hi]
         push_cast
         ring
@@ -60,7 +60,7 @@ theorem step_cost_stair {N : ℕ} (δ : ℝ) (e : Event N) (u v : Clock N) :
       simp only [stepCost,stair,eventCross,mul_one,Slot.lo,Slot.hi]
       push_cast
       ring
-  | settle i => simp [stepCost,stair,eventCross]; ring
+  | settle i => simp [stepCost,stair,eventCross]
 
 /-- Exact full-program identity, including its final clock state. This is an
 algebraic theorem for every finite schedule, with no validity assumptions. -/
@@ -76,7 +76,7 @@ theorem execute_stair {N : ℕ} (δ : ℝ) (es : List (Event N)) (u v : Clock N)
       apply Prod.ext
       · rfl
       · cases e <;> simp only [crossings,eventCross,Nat.cast_add,Nat.cast_one] <;>
-          dsimp <;> ring
+          ring
 
 /-- The graph's extra rank charge is exactly the number of ranked crossings. -/
 theorem grid_program_decomposition {N : ℕ} (δ : ℝ) (es : List (Event N))
@@ -100,14 +100,14 @@ theorem continuous_step_clock {N : ℕ} (δ : ℝ) (e : Event N) :
   | cross i =>
       by_cases h : j = i.hi
       · subst j
-        simp only [stepClock,Function.update_same]
+        simp only [stepClock,Function.update_self]
         fun_prop
       · simp only [stepClock,Function.update_of_ne h]
         fun_prop
   | settle i =>
       by_cases h : j = i
       · subst j
-        simp only [stepClock,Function.update_same]
+        simp only [stepClock,Function.update_self]
         fun_prop
       · simp only [stepClock,Function.update_of_ne h]
         fun_prop
@@ -118,7 +118,7 @@ theorem continuous_step_cost {N : ℕ} (δ : ℝ) (e : Event N) :
   cases e with
   | raise i =>
       simp only [stepCost]
-      apply continuous_finset_sum
+      apply continuous_finsetSum
       intro j hj
       exact ((continuous_apply j).comp hs).sub (by fun_prop)
   | cross i => simp only [stepCost]; fun_prop
@@ -132,8 +132,8 @@ theorem continuous_execute {N : ℕ} (δ : ℝ) (es : List (Event N)) :
   | cons e es ih =>
       have ht : Continuous (fun p : Clock N × Clock N =>
           execute δ es (stepClock δ e p.1 p.2) p.2) :=
-        ih.comp ((continuous_step_clock δ e).prod_mk continuous_snd)
-      exact ht.fst.prod_mk ((continuous_step_cost δ e).add ht.snd)
+        ih.comp ((continuous_step_clock δ e).prodMk continuous_snd)
+      exact ht.fst.prodMk ((continuous_step_cost δ e).add ht.snd)
 
 theorem continuous_value {N : ℕ} (es : List (Event N)) :
     Continuous (fun p : Clock N × Clock N => value es p.1 p.2) :=
@@ -242,7 +242,8 @@ theorem execute_translate {N : ℕ} (b δ : ℝ) (es : List (Event N)) (u v : Cl
 
 theorem value_translate {N : ℕ} (b : ℝ) (es : List (Event N)) (u v : Clock N) :
     value es (fun j => u j+b) (fun j => v j+b) = value es u v := by
-  exact congrArg Prod.snd (execute_translate b 0 es u v)
+  have h := congrArg Prod.snd (execute_translate b 0 es u v)
+  exact h
 
 theorem max_close {a b c d ε : ℝ}
     (ha : |a-c| ≤ ε) (hb : |b-d| ≤ ε) :

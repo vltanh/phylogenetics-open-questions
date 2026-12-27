@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\br}[1]{[#1]}
+\title{Quadratic-size character subfamilies for perfect phylogeny}
+\author{Formal Phylogenetics project}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+From any matrix of complete qualitative characters on \(n\ge 4\) taxa we
+can retain at most \(1+\binom{n-2}{2}\) original characters while preserving
+exactly the set of unrooted binary perfect phylogenies. If the input is
+compatible, \(\binom{n-2}{2}\) suffice. The proof uses a sparse
+quartet system for each character and binary linear equations on rooted
+edge cuts. Combining deterministic compression with the decision algorithm
+of Kannan and Warnow gives a time bound \(O(n^2k+n^6+4^r n^5)\)
+for \(k\) characters using at most \(r\) states each. This attains the bound
+posed by Warnow when \(k\ge n^4\).
+\end{abstract}
+
+\section{Question and model}
+
+Warnow~\cite[p.~244]{warnow} records the conjecture that compatibility of
+\(k\) qualitative characters on \(n\) species, each using at most \(r\)
+states, can be decided in \(O(f(r)n^2 k)\) time for some function \(f\)
+independent of \(n\) and \(k\). On p.~243 she describes deterministic
+worst-case algorithms. Section~4 of her 1994 paper repeats the
+conjecture~\cite[p.~406]{warnow2}. These are catalogue questions
+\texttt{warnow1993.1} and \texttt{warnow1994.3}. In the conclusion of
+their quaternary-compatibility analysis, Kannan and Warnow also suggest
+\(f(r)=r^{r-2}\) for \(r\ge 2\)~\cite[\S 5.6, pp.~735--736]{quaternary}.
+We address the running-time target for specified ranges of \(k\).
+
+Let \(X\) be a fixed \(n\)-element leaf set with \(n\ge4\). A character
+\(\gamma\) is a partition of \(X\) into its nonempty state blocks. The
+input is a sequence \(\Gamma\) of such characters, with no missing or
+ambiguous states. A binary phylogenetic tree has one leaf for each member
+of \(X\) and degree three at every internal vertex. The hull of a block
+is its smallest connecting subtree, a single vertex for a singleton.
+The character is convex on a tree if its distinct block hulls are
+vertex-disjoint. This is equivalent to extending the character to the
+tree with each state inducing a connected subtree. An extension forces
+each block hull to its state. Conversely, give each hull its state and
+repeatedly label any unassigned vertex adjacent to a labelled vertex
+with the latter vertex's state. Every assigned region remains connected.
+Replacing an unresolved vertex by a binary resolution preserves
+convexity by giving the inserted vertices its state. Thus restricting
+to binary trees preserves the decision question.
+
+For distinct leaves \(a,b,c,d\), a tree displays \(ab\mid cd\) if its
+paths \(a\)--\(b\) and \(c\)--\(d\) are vertex-disjoint. The equivalence
+between a quartet and a character with precisely two nonsingleton
+blocks, \(\{a,b\}\) and \(\{c,d\}\), is used in the published
+quartet-to-character reduction of Shutters, Vakati and
+Fern\'andez-Baca~\cite[Lemma~5]{shutters}. We use path constraints in the
+opposite direction.
+
+\begin{lemma}\label{lem:stars}
+Choose a representative \(a_A\in A\) in each block of \(\gamma\).
+The character is convex on a binary tree \(T\) if and only if \(T\)
+displays every quartet in
+\[
+ Q_\gamma=\{a_Ax\mid a_By:A,B\text{ distinct blocks},
+                   \ x\in A\setminus\{a_A\},\ y\in B\setminus\{a_B\}\}.
+\]
+There are at most \(n^2\) such quartets.
+\end{lemma}
+\begin{proof}
+The union of paths from \(a_A\) to the other leaves of \(A\) is exactly
+the hull if \(A\) contains at least two leaves. A singleton leaf cannot
+lie on a path whose endpoints are other leaves. Thus two states have
+intersecting hulls exactly when one of the stated pairs of paths
+intersects. The total number of representative-to-leaf paths is
+\(n-|\gamma|\), giving the bound on pairs.
+\end{proof}
+
+\section{Quartet equations and character compression}
+
+Fix \(\rho\in X\). Let \(P\) be the set of unordered pairs of distinct
+leaves in \(X\setminus\{\rho\}\), and let \(V=\F^P\), of dimension
+\(d=\binom{n-1}{2}\). Write \(z_{ij}=z_{\{i,j\}}\) for
+distinct \(i,j\ne\rho\), and let \(z_{ij}=0\) when either index is
+\(\rho\). For \(q=ab\mid cd\) define
+\[
+ \ell_q(z)=z_{ac}+z_{ad}+z_{bc}+z_{bd}.
+\]
+For an edge \(e\) of \(T\), let \(S_e\) be the leaf set on the side
+away from \(\rho\), and put \((z_e)_{ij}=\br{i\in S_e}\br{j\in S_e}\).
+The following direct edge proof uses a different encoding from the
+cyclic-order equations of Keijsper and Pendavingh~\cite[\S 3.5 and
+Lemmas~5 and~9 in the preprint]{keijsper}. Their tree-specific affine
+space gives the same rank principle. The repository's draft on
+\texttt{dowden2010.3} derives a related rank bound for irredundant
+quartet systems over the real numbers~\cite{dowden}. The application
+here is an algorithm retaining original characters and their state cap.
+
+\begin{lemma}\label{lem:edges}
+A binary tree \(T\) displays \(q\) if and only if
+\(\ell_q(z_e)=0\) for every edge \(e\) of \(T\). Its edge vectors span
+an \((n-2)\)-dimensional space.
+\end{lemma}
+\begin{proof}
+The value of \(\ell_q(z_e)\) factors as
+\[
+(\br{a\in S_e}+\br{b\in S_e})(\br{c\in S_e}+\br{d\in S_e}).
+\]
+It is 1 exactly when both paths cross \(e\). If the two paths meet at
+a vertex, their intersection contains an edge. Otherwise they would
+enter and leave a shared vertex along four distinct edges, impossible
+at a degree-three vertex. The shared vertex cannot be a leaf because
+the endpoints are distinct. This proves the equivalence.
+
+Orient the edges away from \(\rho\). The \(n-2\) edges entering internal
+vertices give the potentially nonzero vectors. All other edges enter
+singleton leaves and give zero. For each internal vertex \(u\), choose
+leaves \(i,j\) descended from its two children. For the coordinate
+\(\{i,j\}\), an edge vector is 1 exactly when its edge enters \(u\) or
+an ancestor of \(u\). In a linear combination giving zero, the
+coordinate for the internal vertex adjacent to \(\rho\) first forces
+its incoming coefficient to be zero. Processing the other vertices
+with parents before children forces all remaining coefficients to be
+zero.
+\end{proof}
+
+\begin{theorem}\label{thm:compression}
+For every input \(\Gamma\) on \(n\ge4\) taxa there is a subfamily
+\(\Gamma'\) of at most \(1+\binom{n-2}{2}\) of the input characters
+such that for \emph{every} binary phylogenetic tree \(T\) on \(X\),
+\(T\) is perfect for \(\Gamma\) if and only if it is perfect for
+\(\Gamma'\). If \(\Gamma\) admits a perfect phylogeny, the
+bound is \(\binom{n-2}{2}\).
+\end{theorem}
+\begin{proof}
+Write \(Q=\bigcup_{\gamma\in\Gamma}Q_\gamma\), and select a basis of
+\(W=\operatorname{span}_{\F}\{\ell_q:q\in Q\}\) from the original
+rows. Put \(D=d-(n-2)=\binom{n-2}{2}\). In the branch where
+\(\dim W\le D\), retain one originating character per basis row.
+Any tree perfect for those characters displays each basis quartet
+by Lemma~\ref{lem:stars}. All its edge vectors annihilate the
+basis by Lemma~\ref{lem:edges}, so they annihilate \(W\). Applying the
+two lemmas in reverse gives perfection for all of \(\Gamma\).
+
+In the branch where \(\dim W>D\), take \(D+1\) independent rows and
+again one originating character per row. If a tree were perfect for
+these characters, the common kernel of the retained rows would contain
+\(n-2\) independent edge vectors. The kernel has dimension \(d-D-1=n-3\).
+Thus the subfamily and the full input are both incompatible. This
+also proves that any compatible instance falls in the first branch.
+The converse implication in both branches follows by restriction to
+a subfamily.
+\end{proof}
+
+In general the quadratic order cannot be reduced if the state cap
+is allowed to grow with \(n\). The construction \(Q_{s,t}\) of
+Shutters, Vakati and Fern\'andez-Baca~\cite[Lemmas~2, 3 and~5]{shutters}
+gives an inclusion-minimal incompatible quartet set of size
+\((s-1)(t-1)+1\) on \(s+t=n\) taxa. Taking \(s,t\) balanced and making
+each quartet an \((n-2)\)-state character by their reduction gives an
+input for which every proper character subfamily is compatible.
+This argument concerns growing \(r\). The constant-size local
+obstruction conjecture was separately refuted at fixed \(r=8\) by
+van Iersel, Jones and Kelk~\cite{third}. That refutation does not
+give a lower bound ruling out Warnow's time target.
+
+\section{Deterministic running time}
+
+\begin{theorem}\label{thm:time}
+For complete characters on \(n\ge4\) taxa with \(k\ge1\) characters
+and state cap \(r\ge1\), compatibility can be decided deterministically
+in \(O(n^2k+n^6+4^r n^5)\) time on a unit-cost RAM with word-sized taxa,
+state labels, and indices. In particular this is \(O(4^r n^2k)\) when
+\(k\ge n^4\).
+\end{theorem}
+\begin{proof}
+Scan each column, finding its first leaf for each state, for example
+by comparisons against earlier entries in \(O(n^2)\) time per
+column. Enumerate every representative-pair quartet and use a
+direct-address table for the \(O(n^4)\) distinct quartets, retaining
+one source column index per quartet. This costs \(O(n^2k+n^4)\).
+For the exact basis selection, maintain a basis of the common kernel
+of the retained rows, initially the \(d\) unit vectors. Each sparse
+quartet row uses at most four coordinates, so testing all current
+kernel vectors costs \(O(d)\) per distinct row. If the row evaluates
+nonzero at some kernel vector \(v\), add \(v\) to every other current
+kernel vector at which the row evaluates nonzero, then delete \(v\).
+Because these are invertible changes of basis before the deletion,
+the remaining vectors form a basis of the new kernel. Retain the
+pivot row and its source column. There are at most \(d\) pivot
+updates, each costing \(O(d^2)\), and at most \(O(n^4)\) sparse tests.
+The total cost after tabulation is \(O(n^4d+d^3)=O(n^6)\).
+We may stop at \(D+1\) pivots and report incompatibility by
+Theorem~\ref{thm:compression}.
+
+For the residual family, use the \(O(4^r n (k')^2)\) algorithm of
+Kannan and Warnow~\cite[\S 4.4, p.~1756]{kannan}. Their model (\S 1, conditions
+C1--C3) places each taxon profile at a vertex with a connected region
+for every state. An extension of our leaf-labelled tree supplies
+their tree by contracting adjacent vertices of equal profile.
+Equal profiles occurring at two vertices agree in every state along
+the intervening path, so after contraction the remaining profiles
+are distinct. Conversely, attach each observed taxon as a leaf to its
+profile vertex, with that same profile, and suppress degree-two
+unlabelled vertices and resolve remaining polytomies by duplicating
+the state profile at each resolved vertex. This gives a binary tree
+with the same connectedness for every state. If a projected matrix
+has duplicate profiles, use one of each in the solver and use the
+same attachment for all taxa with that profile. The duplicates can
+be identified by pairwise comparisons in \(O(n^2k')\) time.
+The empty residual family and any matrix with at most three distinct profiles are accepted directly. Since \(k'=O(n^2)\),
+the duplicate check and the solver fit in \(O(n^6+4^r n^5)\).
+For \(k\ge n^4\), both \(n^6\) and \(n^5\) are at most \(n^2 k\).
+\end{proof}
+
+The original bounded-state algorithm already gives the conjectured
+rate for \(k\le n\), and the earlier trinary and quaternary
+algorithms give it for \(r\le4\) without a restriction on \(k\).
+Either decision procedure can be chosen by comparing its stated
+bound with the bound of Theorem~\ref{thm:time}. The range
+\(n<k<n^4\) for arbitrary state caps remains unresolved by these
+bounds. In particular, the rank test can recognize some
+incompatible inputs early, but a small rank alone is only a
+necessary condition for compatibility. A smaller residual kernel
+or faster basis extraction would still need a worst-case analysis
+in the intermediate range.
+
+\section*{Credits}
+Sampath Kannan and Tandy Warnow posed the running-time conjecture.
+The-Anh Vu-Le directed this research and the package. OpenAI Codex
+derived the character reduction and runtime, wrote the manuscript,
+and drafted the Lean declarations and finite checks. The Lean
+draft has not been compiled.
+
+\begin{thebibliography}{9}
+\bibitem{warnow}
+T. Warnow. Constructing phylogenetic trees efficiently using compatibility
+criteria. \emph{New Zealand Journal of Botany} 31 (1993), 239--247.
+\href{https://doi.org/10.1080/0028825X.1993.10419501}{doi:10.1080/0028825X.1993.10419501}.
+
+\bibitem{warnow2}
+T. Warnow. Tree compatibility and inferring evolutionary history.
+\emph{Journal of Algorithms} 16 (1994), 388--407.
+\href{https://doi.org/10.1006/jagm.1994.1018}{doi:10.1006/jagm.1994.1018}.
+
+\bibitem{quaternary}
+S. Kannan and T. Warnow. Inferring evolutionary history from DNA
+sequences. \emph{SIAM Journal on Computing} 23 (1994), 713--737.
+\href{https://doi.org/10.1137/S0097539791222171}{doi:10.1137/S0097539791222171}.
+
+\bibitem{kannan}
+S. Kannan and T. Warnow. A fast algorithm for the computation and
+enumeration of perfect phylogenies. \emph{SIAM Journal on Computing}
+26 (1997), 1749--1763.
+\href{https://doi.org/10.1137/S0097539794279067}{doi:10.1137/S0097539794279067}.
+
+\bibitem{keijsper}
+J. C. M. Keijsper and R. A. Pendavingh. Reconstructing a phylogenetic
+level-1 network from quartets. \emph{Bulletin of Mathematical Biology}
+76 (2014), 2517--2541.
+\href{https://arxiv.org/abs/1308.5206}{arXiv:1308.5206}.
+
+\bibitem{shutters}
+B. D. Shutters, S. Vakati, and D. Fern\'andez-Baca.
+Incompatible quartets, triplets, and characters.
+\emph{Algorithms for Molecular Biology} 8 (2013), 11.
+\href{https://doi.org/10.1186/1748-7188-8-11}{doi:10.1186/1748-7188-8-11}.
+
+\bibitem{third}
+L. van Iersel, M. Jones, and S. Kelk. A third strike against perfect
+phylogeny. \emph{Systematic Biology} 68 (2019), 814--827.
+\href{https://arxiv.org/abs/1804.07232}{arXiv:1804.07232}.
+
+\bibitem{dowden}
+Formal Phylogenetics. A quadratic bound on minimal definitive quartet
+sets. Repository draft \texttt{dowden2010.3}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/tree/1858d5c59044613f3a07440565cd7bae11679562/answers/packages/dowden2010.3-definitive-quartets}{Pinned source}.
+\end{thebibliography}
+\end{document}
