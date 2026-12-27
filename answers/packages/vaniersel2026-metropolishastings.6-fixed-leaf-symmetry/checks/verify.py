@@ -84,6 +84,19 @@ def checked_census():
             result = census(n, r)
             weight = Fraction(result["reciprocal_weight"])
             marked = Fraction(result["contractible_gadget_weight"])
+            if weight:
+                counts = result["by_automorphism_order"]
+                total = result["total"]
+                rigid = counts.get(1, 0)
+                uniform = Fraction(1, total)
+                probability = 1 - rigid * uniform
+                distance = sum(count * abs(1 / (order * weight) - uniform)
+                               for order, count in counts.items()) / 2
+                assert 2 * weight <= total + rigid
+                if probability <= Fraction(1, 2):
+                    assert distance == rigid * (1 / weight - uniform)
+                    assert probability / 3 <= distance <= probability
+                result["total_variation"] = str(distance)
             if r <= 4:
                 assert result["total"] == TOTALS[n - 1][r]
             if (n, r) in PUBLISHED_WEIGHTS:

@@ -1,1 +1,3 @@
-import FixedLeafSymmetry.Main
+module
+
+public import FixedLeafSymmetry.Bias

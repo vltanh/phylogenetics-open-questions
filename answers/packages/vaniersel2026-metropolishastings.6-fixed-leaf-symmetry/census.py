@@ -52,7 +52,7 @@ def canonical(kinds, arcs):
     return (tuple(kinds[v] for block in blocks for v in block), best), multiplicity
 
 
-def layer_networks(n, r):
+def layer_networks(n, r, *, parallel=False):
     """Generate rooted DAGs by longest-path level and sorted parent signatures."""
     kinds = [ROOT]
     available = [1]
@@ -74,6 +74,8 @@ def layer_networks(n, r):
             options.extend(((3, label), (p,), 0) for label in leaves)
         if h:
             options.extend((RETICULATION, pair, 1) for pair in combinations(open_parents, 2))
+            if parallel:
+                options.extend((RETICULATION, (p, p), 1) for p in open_parents if available[p] >= 2)
         for kind, parents, slots in options:
             depth = 1 + max(levels[p] for p in parents)
             key = depth, kind, parents
