@@ -1,0 +1,5 @@
+# Sources
+
+Mézard and Montanari define consistency as a uniform posterior barycenter after Eq. (18). Conjecture 1 in Section 3.2 quantifies over consistent trial laws for reversible channels. Eqs. (24)–(26) and Appendix Eq. (A1) use the overlap multiplied by its logarithm. In the printed Eq. (21) the edge logarithm's numerator repeats the uniform denominator. Proposition 3 proves the implication for frustrated kernels. The sign change of the binary channel parameter and the symmetry of the trial transport this implication to the color-invariant binary case. [Reconstruction on Trees and Spin Glass Transition](https://doi.org/10.1007/s10955-006-9162-3)
+
+Evans, Kenyon, Peres and Schulman's Theorem 1.1(ii) excludes reconstruction when the squared binary eigenvalue times the branching number is strictly less than one. The explicit witness has eigenvalue $99/200$, flip probability $101/400$ and branching number four. The manuscript also gives the information contraction directly. [Broadcasting on Trees and the Ising Model](https://doi.org/10.1214/aoap/1019487349)

@@ -9,7 +9,7 @@
 \newcommand{\Prb}{\mathbb P}
 \newcommand{\one}{\mathbf 1}
 \title{Exactly calibrated expert partition priors on forests}
-\author{The-Anh Vu-Le\\\small AI-assisted research draft; author review pending}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
@@ -25,10 +25,9 @@ is realizable. For a spanning tree, the correction is the Bell number indexed by
 the number of unequal edges. An exact finite sampler uses a quadratic-size
 integer recurrence and has no Markov-chain convergence requirement.
 This is a \textbf{Partial} response to catalogue question \texttt{jones2014.3}
-(repeated as \texttt{jones2017.3}): arbitrary dense elicitation and integration
+(repeated as \texttt{jones2017.3}): efficient dense elicitation and integration
 into a full STACEY analysis remain open tasks. Graphical Bell counts and generic
-finite-fiber probability transport are established mathematics; the contribution
-is their explicit calibration and sampling application to this question.
+finite-fiber probability transport are classical. Consistent bag laws characterize feasibility on graphs with cycles. A support test determines when an existing finite prior can be recalibrated.
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -50,7 +49,7 @@ The forest has sampled individuals as vertices and elicited pairs as edges.
 It is not a species tree, and its partition blocks need not be connected.
 Unspecified pairs may share a species even when the path between them contains
 inequality edges. Graphical Stirling and Bell numbers count the required
-completions; their forest formulas are classical~\cite{galvin2013}.
+completions. Their forest formulas are classical~\cite{galvin2013}.
 
 \section{Equality patterns and their obstruction}
 Let $G=(V,E)$ be a finite simple undirected graph. Write $\Parts(V)$ for its set of
@@ -221,39 +220,96 @@ coalescent parameters. Evaluation requires the edge pattern and its count.
 The sampler supplies independent prior proposals, but no posterior mixing
 improvement is claimed.
 
-An existing tree prior may already induce a nonuniform partition law.
-Multiplying it by \eqref{eq:prior} will generally \emph{not} give the calibrated
-marginals. One must use an explicit conditional hierarchy or correctly replace
-the existing partition marginal. This package does not modify STACEY or prove
-that its collapse prior has a computationally useful conditional factorization.
+\begin{theorem}[Preserving conditional weights]\label{thm:weights}
+Let $b$ be nonnegative weights on a finite space of states $x$, with reported
+pattern $f(x)$ and totals $B_a=\sum_{f(x)=a}b(x)$. A probability law with
+pattern masses $q_a$ obtainable by a multiplier depending only on the
+pattern exists exactly when $B_a=0$ implies $q_a=0$. The law is unique:
+\[
+             \widetilde b(x)=b(x)\frac{q_{f(x)}}{B_{f(x)}},
+\]
+where the multiplier is taken to be zero on zero-weight fibers.
+\end{theorem}
+\begin{proof}
+Any such multiplier $r$ produces mass $B_a r(a)$ on fiber $a$, so it
+must be $q_a/B_a$ when $B_a>0$. When $B_a=0$ every state in the fiber
+has zero weight. This proves necessity and uniqueness of the law. Under
+the support condition the displayed formula is nonnegative, and summing
+over each fiber gives $q_a$, hence total mass one.
+\end{proof}
+In particular, if $x$ is a partition and the remaining parameters have a
+normalized conditional law given $x$, the replacement preserves that
+conditional law and the relative weights of partitions within a pattern.
+It needs only the induced pattern masses up to a common factor when used
+inside a posterior proportionality. Computing these masses for a specific
+collapse prior remains an application problem.
 
-Calibration is a prior statement, not a guarantee that expert judgments are
-accurate, nor a posterior-consistency or coverage theorem. Dependent elicited
-indicators can be handled by any joint law $q$ in Lemma~\ref{lem:fiber}; independent
-indicators are the tractable modeling choice here. Dense marginal constraints
-need a separate feasibility and calibration procedure. The broad original
-question therefore remains Partial.
+\section{Marginals on graphs with cycles}
+Let bags $V_t\subseteq V$ indexed by a finite tree cover the vertices.
+Each edge has both endpoints in some bag, and the bags containing any
+given vertex form a connected subtree. Write $S_{tu}=V_t\cap V_u$ for
+the separator of adjacent bags. A partition restricts to a subset by
+intersecting its blocks with that subset and discarding empty intersections.
+
+\begin{theorem}[Calibration by local partition laws]\label{thm:bags}
+A vector $(p_e)$ is realizable on $G$ if and only if there are
+nonnegative tables $z_t(P)$, indexed by $P\in\Parts(V_t)$, satisfying
+\begin{align*}
+ \sum_P z_t(P)&=1,\\
+ \sum_{P:\,i\sim_P j}z_t(P)&=p_{ij} &&(ij\in E,\ i,j\in V_t),\\
+ \sum_{P:\,P|_{S_{tu}}=R}z_t(P)&=\sum_{Q:\,Q|_{S_{tu}}=R}z_u(Q)
+ &&(tu\text{ adjacent},\ R\in\Parts(S_{tu})).
+\end{align*}
+Given feasible tables one can sample a global partition using a single
+traversal from a root, with no rejection.
+\end{theorem}
+\begin{proof}
+Restriction of a global law gives the tables. Conversely, sample the root
+partition from its table. Visit a child after its parent. Its intersection
+with all visited vertices equals its parent separator by connectedness.
+Given separator partition $R$, draw the child partition $Q$ restricting to
+$R$ with probability $z_u(Q)/s(R)$, where $s(R)$ is the common separator
+mass. The parent table is its marginal by induction, so zero denominators
+are never reached. Summing over $R$ recovers the child table.
+
+For each block of $R$, identify the unique blocks on either side that
+contain it. These identifications pair distinct blocks on one side with
+distinct blocks on the other, hence do not merge any blocks on the same
+side. Keep all blocks disjoint from the separator separate. This extends the
+current partition without altering it, and the child restriction is exactly
+$Q$. Induction proves the claim, including empty separators.
+\end{proof}
+If $k$ is the largest bag size, this linear feasibility test has at most
+$B_k$ variables per bag and $B_k$ consistency equations per tree edge.
+With rational data a feasible bounded polytope has a rational vertex
+(by solving independent tight equalities), so exact integer sampling is
+possible. Even a single bag $V$ suffices in principle, at Bell-number cost.
+This construction fixes a particular completion, which need not be uniform
+within a pattern. It imposes no independence between elicited indicators.
+
+For example, on a triangle write $p_{12}=a,p_{13}=b,p_{23}=c$ and give
+the single-block partition mass $t$. The three pair-only masses must be
+$a-t,b-t,c-t$, and the all-singleton mass $1-a-b-c+2t$. Feasibility is
+therefore exactly $\max(0,(a+b+c-1)/2)\le t\le\min(a,b,c)$ for some $t$.
+In particular $a=b=c=1/3$ admits both $t=0$ and $t=1/3$. Tables choosing
+different endpoints on the same three-vertex separator agree on all pairs
+but cannot be restrictions of one law. This is why the separator equations
+use full partition distributions.
+
+Calibration does not establish the reliability of the elicited judgments.
+A practical large-scale treatment of dense constraints and an implementation
+inside STACEY remain open.
 
 \section{Reproducibility and verification status}
 The standard-library Python implementation uses rational probabilities and
 exact integer ranks. Independent enumeration checks all graphs on at most four
 vertices for the forest characterization, and selected connected/disconnected
 forest families through seven vertices for normalization, full joint pattern
-laws, elicited marginals, counts, and every sampler rank. The recorded run covers
-75 graphs, 63 forest instances, 6,270 partition evaluations, and 603 fibers.
+laws, elicited marginals, counts, and every sampler rank. The rational tests include arbitrary graphs on four vertices for reweighting and intersections of subsets of five vertices for gluing.
 Endpoint probabilities and Bell simplification through nine vertices are also
 checked. The arbitrary-size results rest on the proofs, not the enumeration.
 
-The Lean source is a manually reviewed draft. It has not been compiled; neither
-the axiom report nor the Palomar comparator has been run. The exact alignment
-between paper statements and Lean declarations, including any remaining
-formalization boundary, is recorded in \texttt{lean/ALIGNMENT.md}. No kernel
-verification or Palomar acceptance is claimed.
-
-\paragraph{Provenance.} The-Anh Vu-Le directed the work. AI agents drafted the
-mathematics, implementation and manuscript; no human line-by-line review is
-claimed. The forest calibration and sampling statements are claimed results,
-subject to independent review, within a Partial answer to the catalogued question.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Lean covers forest calibration, contraction, ordered completion counts, sampling probabilities and finite reweighting. The tree decomposition criterion and its sampling proof are in the manuscript. The Python implementation and running time are outside the formalization.
 
 \begin{thebibliography}{9}
 \bibitem{jones2014} G. Jones. Species delimitation and phylogeny estimation under

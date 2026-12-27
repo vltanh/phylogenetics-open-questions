@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\MST}{MST}
+\title{A two-approximation for phylogenetic maximum log likelihood}
+\author{Formal Phylogenetics}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Chor and Tuller asked whether the log likelihood of a best-fitting phylogenetic tree could be approximated within a constant in polynomial time. For their binary common-mechanism model we give a deterministic $2(1-1/m)$-approximation on $m$ taxa, simultaneously searching over topology and edge probabilities. It computes a minimum spanning tree whose weights are optimized two-taxon log losses. A product-space inequality on the consecutive leaf paths of an arbitrary comparator bounds this spanning-tree weight by its marginalized likelihood. The same proof works for the $r$-state symmetric model, and the bound is sharp for the stated algorithm.
+\end{abstract}
+
+\section{The likelihood and the algorithm}
+Chor and Tuller~\cite[Section 3 and Equation (1), pp.~726--728]{ct} use the two-state Neyman model. Each edge has one probability $p_e\in[0,1/2]$ shared across all sites, and each site begins with a uniform root state. Internal states are summed over. The topology and edge probabilities are both optimized. In their approximation discussion in Section~6, p.~743, the uniform-root factor from Equation (1) is omitted. With $k\ge1$ alignment columns $x^1,\ldots,x^k$ and $m\ge2$ taxa, the nonnegative minimization objective is therefore
+\begin{equation}\label{eq:cost}
+ C(T,p)=-\sum_{j=1}^k\log\bigl(2\Pr_{T,p}(x^j)\bigr).
+\end{equation}
+A candidate with a zero-probability column has infinite loss. Logarithm base is immaterial. The unshifted negative log likelihood is $C(T,p)+k\log 2$. A change of sign or omission of this additive term changes the interpretation of a multiplicative guarantee, so we state both guarantees separately.
+
+We prove the result for the $r$-state symmetric model, including the four-state Jukes--Cantor case. Write $u=1-1/r$ for $r\ge2$. At an edge with parameter $p_e\in[0,u]$, the state is copied with probability $1-p_e$ and each distinct destination has probability $p_e/(r-1)$. Replace the factor 2 in~\eqref{eq:cost} by $r$. Since any one observed leaf has uniform state, $r\Pr(x)\le1$. For a pair of observed taxa $a,b$, let $d_{ab}$ be the alignment Hamming distance and put
+\begin{align}
+ p_{ab}^*&=\min(d_{ab}/k,u),\\
+ w_{ab}&=-(k-d_{ab})\log(1-p_{ab}^*)-d_{ab}\log(p_{ab}^*/(r-1)).\label{eq:weights}
+\end{align}
+Use the convention that a zero count contributes zero. This is the minimum of the two-taxon modified loss over $p\in[0,u]$. For $0<d_{ab}/k<u$ differentiation gives the unconstrained Bernoulli optimum $d_{ab}/k$ and the added destination factor contributes only $d_{ab}\log(r-1)$. The endpoint solutions give the clipping in the formula. The resulting weight is increasing with $d_{ab}$ up to $ku$ and constant thereafter. In particular, a minimum spanning tree for the weights can be found using exactly the integer keys $\min(rd_{ab},(r-1)k)$ because they induce the same edge ordering, including ties.
+
+Compute a minimum spanning tree $G$ on the taxon labels and assign probabilities $p_{ab}^*$ to its edges. Turn $G$ into a phylogenetic tree by leaving each degree-one label in place and attaching every other label as a new pendant leaf on a zero-probability edge. The unlabelled original vertex then has degree at least three. Split any vertex of degree above three using more zero-probability edges until it is binary. All original vertices are forced to have their respective observed states, and every inserted vertex is forced to equal its original vertex. Thus for every column there is exactly one internal assignment with a possibly nonzero contribution. Its modified probability is the product of the fitted pair transitions. The output loss is exactly $w(G)=\sum_{ab\in E(G)}w_{ab}$ under the same marginal model. This construction uses $O(m)$ vertices and rational probabilities. Computing the Hamming counts takes $O(m^2k)$ operations, and dense Prim takes $O(m^2)$ further key comparisons, using only integer counts and comparisons. With weighted pattern multiplicities one can compute the same counts using binary integer addition over the supplied patterns. The one-taxon case is trivial.
+
+\section{Bounding the spanning tree by marginal likelihood}
+\begin{lemma}[Read-two case of Finner's inequality]\label{lem:finner}
+Let $Z_e$ be independent finite random variables. Suppose that each event $A_i$ depends only on the variables in a prescribed set $P_i$, and each variable belongs to at most two of these sets. Then
+\[
+ \Pr\Bigl(\bigcap_i A_i\Bigr)^2\ \le\ \prod_i\Pr(A_i).
+\]
+\end{lemma}
+\begin{proof}
+This is the $L^2$ case of the product-space inequality of Finner~\cite{finner}. It also follows by eliminating coordinates successively. When summing over a coordinate on which two nonnegative factors depend, replace those factors by their conditional $L^2$ norms in that coordinate by Cauchy--Schwarz. If only one factor depends on it, use a constant factor one. No new dependency is introduced, and composing these conditional $L^2$ norms gives the full $L^2$ norm of each original factor by independence. Apply this to the event indicators, whose squared norms are their probabilities.
+\end{proof}
+
+\begin{theorem}\label{thm:approx}
+For every fully observed $r$-state alignment on $m\ge2$ taxa, the algorithm returns a tree and one shared probability per edge satisfying
+\[
+ C(T_{\MST},p_{\MST})\ \le\ 2(1-1/m)\,C(T,p)
+\]
+for every comparator topology and edge probability vector in the same symmetric model. The same approximation factor holds for ordinary negative log likelihood, including the uniform-root contribution. In particular this is a deterministic polynomial-time 2-approximation in the model and on the objective of Chor and Tuller.
+\end{theorem}
+\begin{proof}
+Root the comparator tree at an observed leaf, using reversibility. Encode the states as $\mathbb Z/r\mathbb Z$. In one column let $Z_e$ be the child state minus the parent state on each oriented edge. The $Z_e$ are independent, also independent of the uniform root, since their conditional distribution does not depend on the parent state. Along a path the state difference is a signed sum of these increments. Its distribution is the same symmetric family with a total change probability $p_{ab}\in[0,u]$. Indeed, the transition matrix on each edge has the form $\theta_e I+(1-\theta_e)J/r$, where $\theta_e=1-p_e/u\in[0,1]$ and $J$ is the all-ones matrix. Along a path the coefficient of $I$ becomes the product of the $\theta_e$ values. Symmetry permits reversing edge directions.
+
+Use any cyclic order of the leaves from a plane embedding of the comparator tree, or equivalently from a depth-first tour. The leaves on either side of each edge form a cyclic interval. Consequently the paths between cyclically consecutive leaves use each tree edge exactly twice. With two taxa there are two copies of the same path, which still has load two. For a specified column $x$, let $A_{ab}$ require the observed state difference $x_b-x_a$ for each of these consecutive pairs. Since the cycle is connected, those differences determine all observed leaf states after the root leaf state is specified. The difference events depend only on the independent increments. It follows that
+\begin{equation}\label{eq:product}
+ \bigl(r\Pr_{T,p}(x)\bigr)^2
+ =\Pr\Bigl(\bigcap_{ab}A_{ab}\Bigr)^2
+ \le\prod_{ab}\Pr(A_{ab}).
+\end{equation}
+Here the inequality uses Lemma~\ref{lem:finner} with the specific tree paths. The individual terms are the same-state probability $1-p_{ab}$ or the specified different-state probability $p_{ab}/(r-1)$. If comparator loss is finite these probabilities are positive for every observed constraint. Take negative logs and sum over columns. Each path has a single probability $p_{ab}$ shared across all sites, so its total loss is at least the best two-taxon loss $w_{ab}$ in~\eqref{eq:weights}. Therefore the weight of the entire cyclic order is at most $2C(T,p)$. Delete its heaviest edge. The remaining edges make a spanning path on the taxa and cost at most $(1-1/m)$ times the cycle total. The minimum spanning tree costs at most that path. The zero-edge realization of the algorithm gives the theorem. For ordinary negative log likelihood add $k\log r$ to both costs, using $2(1-1/m)\ge1$.
+\end{proof}
+
+\section{Sharpness for the spanning-tree construction}
+\begin{theorem}\label{thm:sharp}
+For each $m\ge2$ and $r\ge2$, the worst-case approximation ratio of this spanning-tree algorithm for modified loss is $2(1-1/m)$ as a supremum over alignments.
+\end{theorem}
+\begin{proof}
+For each $k\ge\max(m,4)$ use one singleton column with state 1 at each of the $m$ taxa and state 0 elsewhere, and make the remaining $k-m$ columns all zero. All distinct pairs have Hamming distance two, so every spanning tree has loss
+\[
+ (m-1)\bigl[k h(2/k)+2\log(r-1)\bigr],
+\]
+where $h(t)=-t\log t-(1-t)\log(1-t)$. The star with common pendant probability $1/k$ has modified likelihood at least that obtained by keeping just the root-state-zero term in each column. Its resulting cost is at most $m[kh(1/k)+\log(r-1)]$. A binary zero-edge resolution preserves this cost. For two leaves suppress the degree-two center by composing its two symmetric transitions. Since $k h(a/k)=a\log k+O(1)$ for fixed $a>0$, dividing the first cost by this upper bound and applying Theorem~\ref{thm:approx} gives the asserted supremum for the modified loss. If $m=k$ grows with fixed $r$, the same example makes the ordinary-loss ratio tend to 2, since the uniform-root term is $O(k)$ while the displayed losses grow on the order of $k\log k$.
+\end{proof}
+
+\paragraph{Model boundaries.}
+The source interval is closed and includes the zero edges in the algorithm. If probabilities must be strictly between 0 and $u$, a positive modified optimum on a nonconstant alignment still admits any factor $2+\varepsilon$. Indeed mix every output parameter with a fixed rational interior parameter with weight $\eta$. All transition probabilities remain at least $1-\eta$ times their old values. If there are $E$ output edges, this adds at most $-Ek\log(1-\eta)$ to the loss. A nonconstant column gives modified loss at least $\log r$ for any comparator by the probability of any specified unequal state difference. Taking rational $\eta$ of order $\varepsilon/(Ek)$ gives the bound. If all columns are constant, the closed-model modified optimum is zero and strict interior parameters cannot attain zero loss on more than one taxon. The theorem concerns independently evolving sites sharing a single edge parameter, fully observed alignments, and unrestricted topology. It does not impose a molecular clock.
+
+\paragraph{Prior work and credits.}
+Elias and Tuller~\cite[Section 4.2]{et} use the most likely
+spanning tree to approximate the ancestral objective, which uses
+the best internal assignment. The marginal-loss argument uses the
+product bound~\eqref{eq:product} on observed-state differences.
+Chor and Tuller~\cite[Section 3.3]{ct05} give an asymptotic
+topology guarantee for sparse alignments conditional on optimal
+edge fitting. Foroughmand-Araabi and Goliaei~\cite[Theorem 1
+and Corollary 10]{fa} give a fixed-topology approximation scheme
+and an unrestricted-topology factor of $2\log 4+\varepsilon$
+for each fixed symmetric alphabet size and accuracy. Their
+topology argument combines an ancestral-to-marginal comparison
+with a restricted-component Steiner approximation.
+Benny Chor and Tamir Tuller posed the question. Helmut Finner
+proved the underlying product-space inequality. The-Anh Vu-Le
+directed the research.
+
+\begin{thebibliography}{9}
+\bibitem{ct} B. Chor and T. Tuller. Finding a maximum likelihood tree is hard. \emph{J. ACM} 53 (2006), 722--744. \href{https://doi.org/10.1145/1183907.1183909}{DOI}.
+\bibitem{finner} H. Finner. A generalization of H\"older's inequality and some probability inequalities. \emph{Ann. Probab.} 20 (1992), 1893--1901. \href{https://doi.org/10.1214/aop/1176989534}{DOI}.
+\bibitem{et} I. Elias and T. Tuller. Reconstruction of ancestral genomic sequences using likelihood. \emph{J. Comput. Biol.} 14 (2007), 216--237. \href{https://doi.org/10.1089/cmb.2006.0101}{DOI}.
+\bibitem{ct05} B. Chor and T. Tuller. Maximum likelihood of evolutionary trees: hardness and approximation. \emph{Bioinformatics} 21 (2005), i97--i106. \href{https://doi.org/10.1093/bioinformatics/bti1027}{DOI}.
+\bibitem{fa} M.-H. Foroughmand-Araabi and S. Goliaei. Small maximum likelihood on fixed Cavender--Farris--Neyman trees: an approximation scheme and limits to fully polynomial approximation. \href{https://arxiv.org/abs/2611.15784}{arXiv:2611.15784}, 2026.
+\end{thebibliography}
+\end{document}

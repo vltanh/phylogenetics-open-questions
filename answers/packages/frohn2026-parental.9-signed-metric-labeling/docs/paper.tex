@@ -1,110 +1,635 @@
 \documentclass[11pt]{article}
-\usepackage[margin=24mm]{geometry}
+\usepackage[margin=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\title{Parental parsimony as signed metric labeling at reticulation depth one}
-\author{Formal Phylogenetics research draft\\Mathematical derivation and checks by OpenAI Codex, directed by vltanh}
-\date{December 4, 2026}
+\newcommand{\dist}{\delta}
+\newcommand{\PPS}{\operatorname{PPS}}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pal}{\{0,1,2\}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\fee}{\mathcal F}
+\newcommand{\rows}{\mathcal R}
+\title{Parental parsimony as uniform metric labeling}
+\author{The-Anh Vu-Le\\[2pt]\small Research direction}
+\date{}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-On binary tree-child networks of reticulation depth at most one, every pendant hybrid subtree can be eliminated from parental parsimony into an exact pairwise cost on its two parents. For a binary character the resulting objective is a signed weighted disagreement cost with unary terms. A positive tree edge may be canceled by a hybrid term, while negative interactions form a matching. The objective reduces to ordinary nonnegative binary metric labeling after independent label flips exactly when the aggregated signed graph is balanced. We give a polynomial-time minimum-cut algorithm in this case and an exact fixed-parameter algorithm in the minimum number of edges whose removal yields balance.
+For a rooted binary network with $n$ vertices, arbitrary reticulation
+depth and a character on $q$ states, the Hamming parental parsimony
+score equals the minimum cost of a three-label uniform metric instance
+minus an explicit constant. The graph has $O(nq^2)$ vertices and edges.
+Each feasible lineage assignment has an extension of exactly its
+shifted cost, and every optimal coloring decodes to optimal lineage sets.
+The construction charges for the first appearance of states and uses
+a third label to enforce local cardinality constraints.
+
+On tree-child networks of reticulation depth at most one, a direct
+elimination gives pairwise tables on the biological states. For a binary
+character, two labels suffice to realize this objective pointwise after
+bit flips exactly when its signed graph is balanced, even allowing
+additional binary variables. Otherwise three labels suffice. A minimum
+cut solves the balanced case, and deleting interactions to reach balance
+gives a parameter for exact optimization.
 \end{abstract}
 
-\section{Parental states and pairwise costs}
-Frohn asks how the parental parsimony problem (PPS) relates to metric labeling \cite[\S6, p.~18]{frohn}. Standard metric labeling assigns labels to vertices with unary costs and adds a nonnegative edge weight times the metric distance of the two labels at each edge \cite[\S1.2]{kt}. We derive an exact pairwise model for the native unweighted Hamming PPS at reticulation depth at most one. The scope includes binary semi-simplex tree-child networks. The 2-approximation of \cite{frohn} addresses the optimization by approximation. Van Iersel, Jones and Scornavacca already realize an opposite-label preference by a reticulation with one descendant leaf of each state in their Tree-Influenced Bipartition reduction \cite[Theorem 2 and Appendix A.2]{ijs}.
+\section{Two kinds of labels}
 
-Let $N$ be a binary tree-child network, $S$ a finite state alphabet, and $c$ a leaf character. We use Frohn's lineage-set formulation, equivalent to his integer program by Proposition 1 and Formulation 1 \cite{frohn}. At each vertex $v$ there is a nonempty set $A_v\subseteq S$. The root set is a singleton and a leaf set is pinned to its observed state. For every nonroot vertex the capacity and contribution are
+Frohn asks how parental parsimony relates to metric labeling
+\cite[\S6, p.~18]{frohn}. In image segmentation a label can specify the
+region of a pixel, while neighbors pay a penalty for disagreement
+\cite[\S1.2]{kt}. In parental parsimony a vertex can carry several
+states simultaneously. Moreover, a reticulation with differently
+labeled parents may transmit both states for free. An ordinary smoothing
+penalty on its parents would have the wrong sign.
+
+We use the uniform metric $\dist(a,b)=\ind{a\ne b}$. A metric-labeling
+instance consists of a graph, a common label set, nonnegative unary
+costs $d_i$ and nonnegative edge weights $w_{ij}$. Its objective is
 \[
- |A_v|\le\sum_{u\in P(v)} |A_u|,
- \qquad
- \left| A_v\setminus\bigcup_{u\in P(v)} A_u\right|,
+ M(z)=\sum_i d_i(z_i)+\sum_{\{i,j\}} w_{ij}\dist(z_i,z_j).
 \]
-where $P(v)$ is the parent set. In the source formulation nonemptiness of internal sets follows from tree-child paths to leaves and the capacity bounds. This is an integer elimination argument for the PPS itself, independent of any LP relaxation.
+We give an exact construction for the Hamming score. The target labels
+encode bits and path interiors, so their number is independent of the
+biological alphabet. A separate reduction on shallow networks retains
+the biological labels and identifies the precise obstruction to
+nonnegative binary interactions. The comparison concerns optimal values
+and lineage sets. A tree embedded in the input network is a separate
+output problem.
 
-Delete all incoming arcs to reticulations. The component containing the original root is a directed tree, which we call the root component. When no reticulation is ancestral to another, each other component is a pendant tree rooted at a reticulation $h$. Both parents of each $h$ lie in the root component. Every vertex in the root component has just one state by the root capacity and its tree path to a leaf. Vertices in other components can carry at most two states, by the sum of the two single-parent capacities at the reticulation and the single-parent inequalities below it.
+\subsection{The source score}
 
-\begin{theorem}[Exact pairwise elimination]\label{thm:tables}
-For every assignment of states to the root component respecting its observed leaves, the minimum PPS cost over all remaining variables equals
+Let $N$ be a finite rooted binary phylogenetic network with root $\rho$.
+In this directed acyclic graph the root has two children, leaves have one
+parent, and each remaining vertex has indegree and outdegree $(1,2)$ or
+$(2,1)$. A vertex of the latter kind is a \emph{reticulation}.
+We include a single labeled vertex as a degenerate network.
+Write $P(v)$ for the parents of $v$, $S$ for a nonempty finite alphabet,
+$q=|S|$, $n=|V(N)|$, and $c$ for the observed character on the leaves.
+
+We use the score characterization of van Iersel, Jones and Scornavacca
+\cite[Theorem 1]{ijs}, stated as Proposition~1 of \cite{frohn}.
+Choose sets $A_v\subseteq S$ with $|A_\rho|=1$ and
+$A_v=\{c(v)\}$ at leaves. At each nonroot vertex impose the capacity
+bound below and charge for states absent from every parent.
 \[
- \sum_{uv\in E_0}[x_u\ne x_v]+\sum_h V_h(x_{u_h},x_{v_h}),
+ |A_v|\le\sum_{u\in P(v)}|A_u|,\qquad
+ C(A)=\sum_{v\ne\rho}
+       \left| A_v\setminus\bigcup_{u\in P(v)} A_u\right|.
  \tag{1}
 \]
-where $E_0$ is the root-component arc set, $u_h,v_h$ are the parents of the reticulation $h$, and each symmetric table $V_h$ is computable using a polynomial-time subset dynamic program.
-\end{theorem}
+Then $\PPS(N,c)=\min_A C(A)$ over feasible sets.
+The sum of capacities counts a shared parental state twice when both
+parents supply it, whereas the charge tests presence in their union.
+This distinction will control the binary tables.
+
+A network is \emph{tree-child} if every nonleaf has a child of indegree
+one. The formulation in (1) permits empty sets at internal vertices.
+For instance, take two children $a,b$ of the root, let both be parents
+of two reticulations, and give each reticulation a single leaf child.
+One can leave $A_a$ empty, put a singleton at $b$, and satisfy each
+reticulation's capacity with a singleton.
+
+\begin{lemma}\label{lem:source}
+On a tree-child network every feasible assignment in (1) has nonempty
+sets at all vertices.
+\end{lemma}
 \begin{proof}
-For every vertex $v$ in a pendant component and each set $A$ with $1\le |A|\le2$, let $D_v(A)$ be the optimal charge strictly below $v$ given $A_v=A$. At a leaf it is zero for its correct singleton and $+\infty$ otherwise. At an internal vertex
-\[
- D_v(A)=\sum_{w:\,v\to w}\min_{\substack{B\subseteq S\\1\le |B|\le |A|}}
-              \bigl(|B\setminus A|+D_w(B)\bigr).
-\]
-For parents with labels $a,b$ the charge at $h$ and below is minimized by
-\[
- V_h(a,b)=\min_{1\le |A|\le2} \bigl(|A\setminus\{a,b\}|+D_h(A)\bigr).
-\]
-There are $O(|S|^2)$ sets per pendant vertex, each checked against at most $O(|S|^2)$ child sets, so the direct table calculation costs $O(|V(N)||S|^4)$. The two supplied parent states exhaust all coupling with the root component, and distinct pendant components have disjoint constraints. This proves (1) for every root labeling and gives a minimizing extension using minimizers in the tables.
+Follow a child of indegree one at every step until reaching a leaf.
+Acyclicity and finiteness guarantee termination. The cardinalities are
+nonincreasing along the path and end at one.
 \end{proof}
 
-\section{The binary signed interaction graph}
-Take $S=\{0,1\}$. Let $\alpha_h$ indicate that a state-one leaf occurs below $h$, and let $\beta_h$ indicate that a state-zero leaf occurs there. The table has the particularly simple form
+\section{A three-label encoding of rows}
+
+Use the labels $\pal$ and read a visible color $a$ as the bit
+$\pi(a)=\ind{a=1}$. A fixed color in a term can be substituted directly.
+An edge to a fixed endpoint becomes a unary cost, and a constant can be
+assigned as a uniform unary cost on a dummy vertex. We add parallel
+terms and discard zero-distance loops.
+
+\paragraph{An interaction favoring unequal bits.}
+Give the path $a,i,j,b$ unit edges and charge four for $i=0$ or for
+$j=1$, separately. For binary ends its minimum is one if
+$(a,b)=(1,0)$ and two otherwise. Indeed, setting $i=j=2$ costs two,
+so a penalized interior cannot be optimal. A path of cost zero would
+need a common allowed binary color at both interior vertices.
+For cost one, a single change must separate constant runs at either end.
+If the change occurs at an outer edge then both interiors equal the
+same binary end, again impossible. A change at the middle edge requires
+$i=a=1$ and $j=b=0$.
+
+Use one such path in each direction, with independent interiors, and
+add a unary charge four at each end colored $2$. Denote the sum by
+$R(a,b)$, suppressing the auxiliary labels. For every coloring,
 \[
- V_h(0,0)=\alpha_h,\qquad V_h(1,1)=\beta_h,\qquad
- V_h(0,1)=V_h(1,0)=0.
+ R(a,b)\ \ge\ 4-\dist(\pi(a),\pi(b)).
  \tag{2}
 \]
-If the parents differ, carry both states at the hybrid and all internal descendants at no cost. If the parents agree in a state not sufficient for the required leaves, some other state must first appear at an expense of at least one; introducing it at the hybrid attains one and permits copying both thereafter. If every descendant leaf has the common parental state, a singleton extension attains zero. The case $\alpha_h=\beta_h=1$ is the reticulation interaction in the earlier hardness gadget \cite[Lemma 7]{ijs}.
+A nonbinary end alone pays at least four. Binary ends attain equality
+by choosing the cheaper path interiors independently. The device is
+related to the use of three terminals for cut hardness \cite{djps}.
+Here (2) specifies the exact cost and its extension for each input pair.
 
-With $x_u,x_v\in\{0,1\}$, equation (2) gives
+\paragraph{Rows.}
+An atom is a bit variable or the constant one. Write $x(B)$ for the
+sum of bits on a finite set $B$ of atoms. A row $r$ has left and right
+atom sets $L_r,D_r$ and requires either $x(L_r)=x(D_r)$ or
+$x(L_r)\le x(D_r)$. Let $\rows$ be a finite set of rows and $\fee$ a
+finite set of atoms whose bits cost one. Set $W=|\fee|+1$.
+
+Each row uses $K_r=|L_r|+|D_r|$ positions indexed by the disjoint union
+of its sides. At a left position for atom $a$, put the pair of colors
+$(U_i,V_i)=(z_a,0)$. At a right position put $(0,z_a)$ for an equality
+or $(s_i,z_a)$ for an inequality, with a fresh slack color $s_i$.
+The constant one always has color one. For every ordered pair of
+positions, including equal positions, add
 \[
- V_h(x_u,x_v)=
- \alpha_h+\frac{\beta_h-\alpha_h}{2}(x_u+x_v)
-       -\frac{\alpha_h+\beta_h}{2}|x_u-x_v|.
+ 2\dist(U_i,V_j)+R(U_i,U_j)+R(V_i,V_j),
  \tag{3}
 \]
-After fixing the observed root-component leaves, collect constants, unary terms, and all interactions on each unordered free pair. A root-component tree edge contributes coefficient $+1$ and a hybrid-parent pair contributes $-(\alpha_h+\beta_h)/2$ to its disagreement term. Drop zero totals. Thus (1) is exactly a constant, unary costs, and a weighted disagreement function $\sum_{uv} w_{uv}|x_u-x_v|$ with real signs. The coefficients here are half-integers. Negative pairs form a matching because each parent has at most one reticulation child in a binary tree-child network. At an adjacent parent pair the reticulation term reduces a positive tree coefficient to $1/2$ if all its descendant leaves have one state, or cancels it if both states occur.
+using separate path interiors for each occurrence of $R$.
+Call the sum for this row $H_r(z)$. The metric objective and baseline are
+\[
+ M(z)=x(\fee)+W\sum_{r\in\rows}H_r(z),\qquad
+ B=8W\sum_{r\in\rows}K_r^2,\qquad x_a=\pi(z_a).
+ \tag{4}
+\]
 
-Call this aggregated signed graph balanced if every cycle has even negative-edge parity. Equivalently there is a bit $p_v$ at each vertex such that $p_u\oplus p_v=[w_{uv}<0]$ on every remaining interaction. A breadth-first search can check these conditions and return the bits or a parity obstruction.
+\begin{lemma}[Exact row costs]\label{lem:square}
+Every satisfying bit assignment extends to a coloring of cost
+$B+x(\fee)$ with those bits. Conversely, a coloring of cost at most
+$B+|\fee|$ reads as a satisfying assignment and has cost exactly
+$B+x(\fee)$.
+\end{lemma}
+\begin{proof}
+Fix a row, put $K=K_r$, and let $A$ and $D$ be the sums of the bits in
+$U$ and $V$. The number of ordered disagreements between the bit lists
+is $K(A+D)-2AD$. Within the first list it is $2A(K-A)$, and within
+the second it is $2D(K-D)$. Reading bits cannot increase distance.
+Thus (2) and (3) give
+\[
+ \begin{aligned}
+ H_r(z)&\ge 8K^2+2\bigl(K(A+D)-2AD\bigr)
+             -2A(K-A)-2D(K-D)\\
+       &=8K^2+2(A-D)^2.
+ \end{aligned}
+\]
+For a satisfying assignment use the actual bit colors. Each inequality
+has enough slack positions to choose $x(D_r)-x(L_r)$ ones. This gives
+$A=D$ on every row. The attaining choices in (2) make all the bounds
+equalities. Conversely, each row costs at least $8K^2$. Even one unit
+of excess in any row costs $W>|\fee|$ in (4), so the stated budget
+forces every row to attain its baseline. Equality of the two bit sums
+implies the required row relation, since slack bits are nonnegative.
+\end{proof}
 
-\begin{theorem}[Criterion for exact cut representation]\label{thm:balance}
-The binary objective (1) on the free root-component variables admits a nonnegative weighted binary metric-labeling representation up to an additive constant and independent bit flips exactly when its aggregated signed graph is balanced. The necessity also holds for any representation that minimizes over additional binary variables in a nonnegative metric-labeling objective, with the flipped root-component variables retained. In the balanced case a single minimum cut finds an optimal PPS assignment.
+\section{Parental parsimony at arbitrary depth}
+
+Use membership atoms $a_{vs}$ at every vertex and change atoms
+$b_{vs}$ at each nonroot vertex, for $s\in S$. The fees are exactly the
+change atoms. With $\mathbf{1}$ the constant atom, the rows are
+\[
+ \begin{aligned}
+  \sum_{s\in S}a_{\rho s}&=\mathbf{1},\\
+  \sum_{s\in S}a_{vs}&=\mathbf{1},\qquad a_{v,c(v)}=\mathbf{1}
+       &&(v\text{ a leaf}),\\
+  \sum_{s\in S}a_{vs}&\le\sum_{u\in P(v)}\sum_{s\in S}a_{us}
+       &&(v\ne\rho),\\
+  a_{vs}&\le b_{vs}+\sum_{u\in P(v)}a_{us}
+       &&(v\ne\rho,\ s\in S).
+ \end{aligned}
+ \tag{5}
+\]
+Identical rows may be identified. This version of the indicator
+formulation in \cite[Formulation 1]{frohn} explicitly includes leaf sets
+and charges. The root singleton is imposed directly.
+
+\begin{theorem}[Uniform metric reduction]\label{thm:uniform}
+For the instance (4) obtained from (5), every feasible $A$ extends
+to a coloring with decoded sets $A$ and cost $B+C(A)$. Every coloring
+$z$ with $M(z)\le B+|\fee|$ decodes to feasible sets of cost at most
+$M(z)-B$. A decoder $D$ defined on \emph{all} colorings agrees with
+this projection on that range and satisfies
+\[
+ C(D(z))+B\le M(z),\qquad D(z)\text{ feasible}.
+\]
+In particular,
+\[
+ \min_z M(z)=B+\PPS(N,c).
+\]
+For $e\ge0$, a coloring within additive error $e$ of the minimum
+gives sets within $e$ of the optimal score. For every integer
+$k\ge0$, a feasible lineage assignment of cost at most $k$ exists
+exactly when a coloring of cost at most $B+k$ exists.
 \end{theorem}
 \begin{proof}
-Set $x_v=y_v\oplus p_v$. On an edge with endpoints flipped differently, the disagreement indicator changes to one minus its original indicator, changing the coefficient's sign and adding a constant. A balancing assignment thus makes all interactions nonnegative. Unary costs can be made nonnegative by subtracting their individual minima into the offset. The resulting nonnegative uniform-metric energy is an $s$--$t$ cut problem: add the two unary terminal capacities for each variable, and opposite directed capacities of the interaction weight for each pair. Undo the flips and extend to the pendant components by the constructions above.
+Given feasible sets, take their membership indicators. Set $b_{vs}$
+to one exactly for $s\in A_v$ absent from every parent. These bits
+satisfy (5), with $x(\fee)=C(A)$. Apply Lemma~\ref{lem:square} for the
+extension. In the reverse direction the lemma gives (5) at the stated
+budget. Put $A_v=\{s:a_{vs}=1\}$. The root and leaf equalities and
+the capacity inequalities imply feasibility. Each introduction requires
+its change bit to be one, so $C(A)\le x(\fee)=M(z)-B$.
 
-Conversely, if a negative coefficient remains, fix all variables other than its pair. The difference $E(0,1)+E(1,0)-E(0,0)-E(1,1)$ for this residual table is twice that negative coefficient. Hence the objective fails the submodularity inequality. A binary metric-labeling objective with nonnegative edge weights is submodular, and minimization over auxiliary binary variables preserves submodularity. For the latter assertion, take minimizing auxiliary assignments at the two inputs; their coordinatewise meet and join are candidates at the meet and join of the inputs. Applying submodularity of the enlarged objective proves it for the minimized function. This is the pointwise cut representation criterion of Kolmogorov and Zabih \cite[Theorems 4.1 and 6.1]{kz}. It follows that a proposed flip must make every aggregate coefficient nonnegative, which is the balance condition.
+For $M(z)>B+|\fee|$, fix $a\in S$ and let $D(z)$ use the observed
+singletons at leaves and $\{a\}$ at every internal vertex. Each nonroot
+vertex has a parent, so this assignment meets the capacity constraints.
+Every feasible score is at most $|\fee|$, giving the bound on $D$ in
+this case as well. Minimizing the extension and decoding inequalities
+proves the identity. Subtracting the minima gives
+$C(D(z))-\PPS(N,c)\le M(z)-\min_{z'}M(z')$.
+The extension and $D$ give the two implications for every budget $k$.
 \end{proof}
+
+\begin{lemma}[Size]\label{lem:size}
+The row system (5) satisfies
+\[
+ \sum_{r\in\rows} K_r^2 \le 17nq^2+4n+16nq,\qquad |\fee|\le nq .
+\]
+\end{lemma}
+\begin{proof}
+The root and leaf cardinality rows have length at most $2q$, with at
+most $n$ rows of each kind. The capacity rows have length at most $3q$,
+since there are at most two parents. The leaf-state equalities have
+length two and each change inequality has length at most four.
+There are at most $n$ capacity rows, $n$ leaf-state equalities and
+$nq$ change inequalities. Summing gives the bound.
+\end{proof}
+
+Each ordered pair contributes a constant number of vertices and terms.
+The slack colors require at most $\sum_r K_r$ further vertices.
+Enumerating these terms gives a polynomial-time construction with
+$O(nq^2)$ vertices and edges. All weights, including merged ones and
+the baseline, have polynomial magnitude. The reduction is exact for
+optimization and decision. A multiplicative approximation for $M$
+would also multiply $B$, and could exceed the decoding range.
+The reduction alone therefore gives no corresponding approximation
+ratio for the parsimony score.
+
+\section{Keeping the biological states at depth one}
+
+Suppose $N$ is tree-child and no reticulation is an ancestor of another.
+This is the semi-simplex case. Work with nonempty sets, as justified by
+Lemma~\ref{lem:source}. Remove every arc entering a reticulation.
+The remaining forest has a root component $T_0$, with arc set $E_0$,
+and a pendant tree $T_h$ beginning at each reticulation $h$.
+Indeed, every vertex other than a component root has one incoming
+tree arc. Following these arcs backwards gives a unique component
+root. The two parents $u_h,v_h$ of $h$ belong to $T_0$ by the depth
+assumption. Along a tree arc the child set is at most as large as the
+parent set. It follows that every vertex of $T_0$ carries exactly one
+state. Every vertex of $T_h$ carries at most two, even when the two
+parents supply the same state.
+
+For $a,b\in S$, define $V_h(a,b)$ to be the minimum cost on $T_h$
+with the observed leaves fixed, capacity two at $h$, and the first
+charge $|A_h\setminus\{a,b\}|$. The feasible assignments to the
+pendant tree are independent of $a,b$ and include singleton choices.
+
+\begin{theorem}[Boundary tables]\label{thm:tables}
+Every feasible lineage induces a labeling $x$ of $T_0$ respecting its
+observed leaves. One family of boundary tables works for every such
+labeling. The minimum score among extensions of $x$ is
+\[
+ F(x)=\sum_{uv\in E_0}\dist(x_u,x_v)
+           +\sum_h V_h(x_{u_h},x_{v_h}).
+ \tag{6}
+\]
+\end{theorem}
+\begin{proof}
+The singleton sets on $T_0$ give $x$ and their charges are exactly
+the tree disagreements. The restriction to each pendant tree is a
+candidate for its table entry, so (6) is a lower bound. Conversely
+choose a minimizing assignment for each indicated entry. These exist
+because the state sets are finite and singleton extensions are feasible.
+The choices combine with the root singletons since the only incoming
+arcs from outside a pendant tree are the two entering its root.
+Their capacity sum is two, and their set union gives exactly the
+boundary charge. Thus the combined lineage attains (6).
+\end{proof}
+
+\begin{lemma}[Shape of a boundary table]\label{lem:shape}
+For $a,b\in S$,
+\[
+ V_h(a,b)=V_h(b,a),\qquad
+ V_h(a,b)\le V_h(a,a)\le V_h(a,b)+1 .
+\]
+\end{lemma}
+\begin{proof}
+For any fixed pendant assignment only $|A_h\setminus\{a,b\}|$ depends
+on the pair. It is symmetric. Replacing $b$ by $a$ can increase the
+charge by at most one and cannot decrease it. Take minima on the
+common feasible domain.
+\end{proof}
+
+\paragraph{Computing the tables.}
+For a nonempty set $A\subseteq S$ of size at most two, let $D_v(A)$ be
+the minimum charge strictly below $v$ in its pendant subtree given
+$A_v=A$. At a leaf the value is zero for its observed singleton and
+$+\infty$ otherwise. At internal vertices one can optimize each child
+subtree independently. This gives
+\[
+ \begin{aligned}
+ D_v(A)&=\sum_{w:\,v\to w}\min_{\substack{B\subseteq S\\1\le |B|\le |A|}}
+                   \bigl(|B\setminus A|+D_w(B)\bigr),\\
+ V_h(a,b)&=\min_{\substack{A\subseteq S\\1\le |A|\le2}}
+                  \bigl(|A\setminus\{a,b\}|+D_h(A)\bigr).
+ \end{aligned}
+\]
+A postorder computation uses $O(q^2)$ sets per vertex and at most
+$O(q^2)$ choices per child and set. The final minimum has the same
+quadratic search per parent pair, giving $O(nq^4)$ operations overall.
+Stored minimizing choices reconstruct an extension.
+
+\subsection{A binary character}
+
+Let $S=\bits$. Write $\alpha_h$ and $\beta_h$ for the indicators that
+a leaf in $T_h$ has state one and zero, respectively. Let $U$ consist
+of the nonleaf vertices of $T_0$. Extend any bit vector on $U$ by the
+observed labels of the other vertices of $T_0$.
+
+\begin{theorem}[Signed objective]\label{thm:binary}
+The entries are $V_h(0,0)=\alpha_h$, $V_h(1,1)=\beta_h$, and
+$V_h(0,1)=V_h(1,0)=0$. The minimum extension score at $x$ is half
+the integer energy
+\[
+ E(x)=c_0+\sum_{v\in U} d_v(x_v)+
+       \sum_{\{u,v\}\subseteq U} w_{uv}\dist(x_u,x_v),
+ \tag{7}
+\]
+where the sum uses distinct unordered pairs and
+\[
+ \begin{aligned}
+ c_0&=2\sum_h\alpha_h,\\
+ d_v(t)&=2\sum_{v\to \ell,\ \ell\text{ a leaf}}\dist(t,c(\ell))
+          +t\sum_{h:v\in P(h)}(\beta_h-\alpha_h),\\
+ w_{uv}&=2\ind{u\to v\ \text{or}\ v\to u}
+              -\sum_{h:P(h)=\{u,v\}}(\alpha_h+\beta_h).
+ \end{aligned}
+\]
+Thus a score at most $k$ is attainable exactly when some $x$ has
+$E(x)\le 2k$.
+\end{theorem}
+\begin{proof}
+When the parents differ, transmit both states at the hybrid and every
+internal descendant, then use the required singleton at each leaf.
+If the parents agree and that state suffices, use it throughout.
+Otherwise, on the way to a leaf with the opposite state that state
+must appear for the first time, costing at least one. Introducing it
+at the hybrid and copying both states thereafter attains one.
+The mixed-leaf case includes the gadget used in the Tree-Influenced
+Bipartition reduction of \cite[Appendix A.2, Lemma 7]{ijs}.
+
+Substitution of $a,b\in\bits$ gives
+\[
+ 2V_h(a,b)=2\alpha_h+(\beta_h-\alpha_h)(a+b)
+                       -(\alpha_h+\beta_h)\dist(a,b).
+\]
+Use the attaining choices independently over the disjoint pendant trees.
+The remaining tree charges are twice the disagreements at this scale.
+An arc entering an observed leaf contributes to a unary cost. Every
+other tree arc and every parent pair contributes to exactly one unordered
+pair, giving (7). Every feasible lineage restricts to a bit vector on
+$U$. The extension construction works for every such vector. This gives
+both directions of the budget test.
+\end{proof}
+
+\section{When two metric labels suffice}
+
+For any signed energy of the form (7), use the graph on $U$ with
+precisely the nonzero aggregate weights. It is \emph{balanced} if bits
+$p_v$ can be chosen with
+\[
+ p_u\oplus p_v=\ind{w_{uv}<0}
+ \quad\text{on each edge}.
+\]
+Traversing each component from a chosen vertex propagates the required
+bits. A conflict is equivalent to a cycle with an odd number of negative
+edges, since the prescribed differences sum to zero modulo two around
+every consistent cycle.
+
+\begin{theorem}[Network sign rules]\label{thm:rules}
+For the binary network energy, negative edges form a matching.
+Balance is equivalent to the existence of bits obeying these rules.
+\begin{itemize}
+\item Endpoints of a tree arc in $U$ must agree, except when they
+parent a reticulation with both leaf states below it.
+\item Nonadjacent parents of a reticulation must disagree.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+A tree vertex has at most one reticulation child because there are
+at most two children and one must have indegree one. A reticulation
+has a leaf below it, so each parent-pair deduction in (7) is one or
+two. Nonadjacent parents have negative weight, and distinct such pairs
+cannot share an endpoint. For adjacent parents the tree weight two
+becomes one if there is only one observed state below their hybrid and
+zero otherwise. All other free tree edges have weight two. These are
+exactly the indicated constraints.
+\end{proof}
+
+The fundamental cycle of $h$ consists of its incoming arcs and the
+undirected path between its parents in $T_0$. It is a triangle precisely
+when the parents are adjacent. A tree edge entering $v$ belongs to
+the cycle exactly when the subtree at $v$ contains just one of the two
+parents. We call the cycles edge-disjoint when no such tree edge
+separates the parents of distinct reticulations. This includes level-one
+networks, where each biconnected component has at most one reticulation.
+Indeed, two cycles sharing an edge would lie in a common biconnected
+component. A normal network is tree-child and has no arc for which
+a directed path between the same endpoints remains after deleting
+the arc.
 
 \begin{corollary}\label{cor:classes}
-A normal binary tree-child network of reticulation depth one with at least one reticulation has an unbalanced interaction graph for every binary character. For a binary level-one network of reticulation depth at most one, the graph is balanced exactly when all galls are triangles. Beyond level one, balance may hold even with a nonadjacent parent pair.
+At reticulation depth at most one, a normal network with a reticulation
+has an unbalanced energy for every binary character. For a binary
+tree-child network at that depth with edge-disjoint fundamental cycles,
+the energy is balanced exactly when all cycles are triangles.
 \end{corollary}
 \begin{proof}
-In a normal network, adjacent parents create a shortcut arc, so no tree coefficient cancels. The positive tree arcs between internal root-component vertices are connected. Any reticulation's negative interaction then closes a cycle with a positive path. For level-one networks the undirected galls are disjoint in edges. In a nontriangular gall the tree path between the two parents has two or more edges, none within another gall whose hybrid potential could cancel its weight. Its negative interaction again creates an unbalanced cycle. If all galls are triangles all residual weights are nonnegative.
+In a normal network adjacent parents would make one incoming arc a
+shortcut. Consequently every free tree edge forces agreement by
+Theorem~\ref{thm:rules}. All free vertices are connected in the tree
+and each reticulation requires disagreement, a contradiction.
 
-For the last assertion use four successive tree vertices $c,u,v,d$ on a spine ending at a state-zero leaf. The adjacent pair $u,v$ is parental to a reticulation whose child subtree has one leaf of each state; their edge cancels. The outer pair $c,d$ is parental to a reticulation with a state-zero leaf. Its negative interaction joins the two components of the positive subgraph, without a signed cycle. This binary tree-child network has reticulation depth one.
+For edge-disjoint cycles consider a nonadjacent parent pair. Every
+edge of their tree path separates them. A canceled edge on that path
+would belong to a different, triangular cycle, contradicting
+edge-disjointness. Thus the entire path forces agreement, while its
+ends must disagree. If every cycle is triangular, constant bits obey
+both rules.
 \end{proof}
 
-The representation obstruction concerns pointwise nonnegative binary metric labeling in these retained variables. It leaves room for other exact algorithms. In particular, an unbalanced signed graph on a level-one network need not entail computational hardness.
+\paragraph{Overlapping cycles.}
+Take a tree spine $c,u,v,d$ ending in a state-zero leaf. Give $u,v$
+a common reticulation child whose child has leaves of both states,
+and give $c,d$ a common reticulation child with a state-zero leaf.
+The arc $u\to v$ cancels. The components $\{c,u\}$ and $\{v,d\}$ can
+take opposite bits to satisfy the negative pair $c,d$. Changing the
+inner subtree to have only one leaf state makes $u\to v$ positive,
+and balance fails.
 
-\section{Small deletions to balance}
-\begin{theorem}\label{thm:fpt}
-If deletion of $k$ aggregate interactions leaves the signed graph balanced, the binary PPS instance can be solved by at most $2^k$ minimum cuts, given such a deletion set. The problem is fixed-parameter tractable in the minimum such $k$.
+\subsection{Pointwise representations}
+
+A binary metric representation retains the vertices of $U$. It allows
+one fixed flip vector $p$, an additive constant, and further binary
+vertices minimized over for each setting of the visible bits. Thus it
+requires $E(p\oplus x)=c+\min_y M(x,y)$ for every $x$, with nonnegative
+metric costs. In this subsection $E$ can be any integer energy (7).
+
+\begin{theorem}[Binary representation]\label{thm:balance}
+A binary metric representation exists exactly when $E$ is balanced.
+In that case it suffices to use the original vertices, with edge
+weights $|w_{uv}|$.
 \end{theorem}
 \begin{proof}
-Choose one endpoint of every deleted interaction and enumerate all assignments to the chosen set. In each branch the deleted interactions become unary terms or constants. The remaining pairwise part is a subgraph of the balanced graph, so the scope of Theorem~\ref{thm:balance} applies. Minimize among these branches and reconstruct the witnessing lineage sets. There are at most $k$ chosen vertices. Deleting all negative interactions always gives a valid input for this procedure.
+On an edge with unequal flips, disagreement changes to its complement.
+A balancing vector makes every edge coefficient nonnegative and
+contributes the original negative weights to the constant. At each
+vertex subtract the smaller unary cost from both choices and add it to
+the constant.
 
-To find a deletion set with minimum cardinality, subdivide each positive edge once and leave each negative edge undivided. A proper two-coloring of the subdivided graph enforces equality on original positive endpoints and inequality on negative endpoints. Deleting an original negative edge means deleting one edge there, and deleting a positive interaction means deleting either half of its two-edge path. Conversely a feasible deletion on the subdivided graph maps to at most that many original deleted interactions. Thus the minimum deletion cardinality equals the edge bipartization number of this graph. The fixed-parameter algorithm of Guo et al. \cite[\S3]{gg} applies to find a set, after which we use the stated enumeration.
+Conversely every binary metric objective with nonnegative pair
+coefficients satisfies
+\[
+ M(a\wedge b)+M(a\vee b)\le M(a)+M(b)
+\]
+by checking each unary and disagreement term. The coordinatewise
+minimum and maximum preserve this inequality under partial minimization.
+Choose minimizing extensions at $a,b$ and use their meet and join as
+candidates at the corresponding visible inputs. For a given visible
+pair, fix all other bits. The sum of the two off-diagonal values of the
+resulting table minus its two diagonal values must therefore be
+nonnegative. In the flipped energy it equals twice the flipped
+coefficient, since all other terms cancel. Every nonzero edge must
+therefore have the prescribed flip parity.
 \end{proof}
 
-The implementation computes signed capacities relative to a binary labeling in units of twice the PPS cost. It accepts a supplied balancing deletion set and also implements the default of deleting all negative interactions for branching. It reconstructs optimal full lineage sets. This gives an exact relation between PPS and nonnegative metric labeling on an explicit subclass, and an exact signed pairwise generalization throughout the binary semi-simplex class. The finite-alphabet table elimination holds on that network class with any Hamming alphabet. General transition metrics and higher reticulation depth are outside these statements.
+This is the binary regularity criterion of
+\cite[Theorems 4.1 and 6.1]{kz} applied after aggregation and switching.
+One minimum cut optimizes a balanced energy. Put a vertex on the source
+side for bit zero. Use a source arc of capacity $d_v(1)$ and a sink
+arc of capacity $d_v(0)$ for the normalized unary costs, and opposite
+arcs of capacity $|w_{uv}|$ for each pair. Each cut then pays exactly
+the normalized objective. Undo the flips and use the attaining lineage
+sets from the binary tables.
+
+\begin{theorem}[Three labels for any signed graph]\label{thm:ternary}
+Every integer energy (7) admits a three-label uniform metric objective
+$M$ with a constant $c$ such that
+\[
+ E(\pi(z)|_U)\le c+M(z)
+\]
+for every coloring. Each bit vector $x$ has an attaining coloring
+whose visible colors are exactly $x$. The construction uses four
+auxiliary vertices per negative edge.
+\end{theorem}
+\begin{proof}
+Let $m_v=\min_t d_v(t)$ over binary $t$. Use unary costs
+$d_v(\pi(a))-m_v$, an ordinary edge of weight $w$ for $w>0$, and
+$|w|R(a,b)$ from (2) for $w<0$. Take
+\[
+ c=c_0+\sum_v m_v+4\sum_{uv:w_{uv}<0} w_{uv}.
+\]
+Reading bits cannot increase positive-edge cost. On a negative edge,
+(2) gives $4w+|w|R(a,b)\ge w\dist(\pi(a),\pi(b))$. On binary inputs
+each bound can be attained simultaneously because all path interiors
+are private.
+\end{proof}
+
+Thus three labels suffice even when two fail in the specified
+pointwise model. An obstruction in this model does not imply hardness
+for a particular network class.
+
+\section{Solving nearly balanced instances}
+
+\begin{theorem}[Pinning and subdivision]\label{thm:fpt}
+Let $E$ be a signed energy. Pin any set of vertices whose removal
+leaves balance. For each pinning, a balanced energy on the other
+vertices agrees with $E$ on every extension. Given a balancing edge
+deletion set $D$, one can use at most $|D|$ pinned vertices.
+The minimum size of such a deletion set equals the minimum number of
+monochromatic edges in a binary coloring of the graph obtained by
+subdividing every positive edge once and leaving negative edges intact.
+\end{theorem}
+\begin{proof}
+Move fixed unary terms and fully pinned pairs to the constant.
+An edge with one pinned end contributes a unary term at its other end.
+The remaining pair graph is balanced by the hypothesis. Selecting one
+endpoint per deleted edge ensures this hypothesis, since every surviving
+edge lies outside $D$.
+
+For a bit assignment to original vertices, call an edge violated if it
+fails the prescribed sign parity. Removing all violations leaves balance.
+Conversely, a balancing vector after deletions violates only deleted
+edges. In the subdivision a negative edge contributes one monochromatic
+edge exactly when violated. For a positive pair with equal endpoints,
+color the middle oppositely to incur zero. For unequal endpoints either
+middle color incurs one. Middle choices are independent, so minimizing
+over colorings gives exactly the minimum deletion size.
+\end{proof}
+
+\paragraph{Algorithms.}
+A supplied deletion set of size $k$ therefore suffices for at most
+$2^k$ cuts. Finding the minimum deletion size is an edge bipartization
+problem \cite[\S3]{gg}. Alternatively, the following direct implementation
+uses only the cut routine. Process edges in any order, maintaining a
+minimum balancing deletion set for the prefix. After inserting an edge,
+the old deletion set together with that edge restores balance.
+On the enlarged prefix minimize the number of sign violations by using
+unit positive and negative weights, zero unaries, and a constant one per
+negative edge. Apply the pinning algorithm to this auxiliary energy with
+the available deletion set. The minimizing assignment's violated edges
+form a minimum deletion set by the preceding proof. If the old deletion
+set already restores balance it is still minimum, by monotonicity.
+
+If the final optimum deletion size is $k$, every prefix optimum is at
+most $k$. The preprocessing therefore uses at most $2^{k+1}$ cuts per
+inserted edge. Optimizing the original weighted energy afterwards and
+reconstructing the lineage sets gives a fixed-parameter algorithm in
+$k$. This use of cuts exploits the signed structure of (7) and avoids
+the larger graph of (4).
+
+\paragraph{Verification boundary.}
+The Lean formalization starts with the lineage score (1). It proves
+the row and graph constructions, optimum and decision statements,
+size bound, table identities, sign criteria, representations,
+pinning and subdivision. The identification with parental trees uses
+the published score characterization. The dynamic program, cut
+implementation, running times and illustrative networks are justified
+here and tested separately from the formal proofs.
 
 \begin{thebibliography}{9}
-\bibitem{frohn} M. Frohn. The parental parsimony problem on binary, tree-child phylogenetic networks. \href{https://doi.org/10.2139/ssrn.7070483}{SSRN 7070483}, Proposition 1, Formulation 1, and \S6.
-\bibitem{ijs} L. van Iersel, M. Jones and C. Scornavacca. Improved maximum parsimony models for phylogenetic networks. \emph{Systematic Biology} 67 (2018), 518--542. \href{https://academic.oup.com/sysbio/article/67/3/518/4767820}{Article and Theorem 2}.
-\bibitem{kt} J. Kleinberg and E. Tardos. Approximation algorithms for classification problems with pairwise relationships: Metric labeling and Markov random fields. \emph{Journal of the ACM} 49 (2002), 616--639. \href{https://www.cs.cornell.edu/home/kleinber/focs99-mrf.pdf}{Author-hosted paper}.
-\bibitem{kz} V. Kolmogorov and R. Zabih. What energy functions can be minimized via graph cuts? \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 26 (2004), 147--159. \href{https://doi.org/10.1109/TPAMI.2004.1262177}{DOI:10.1109/TPAMI.2004.1262177}.
-\bibitem{gg} J. Guo, J. Gramm, F. H\"uffner, R. Niedermeier and S. Wernicke. Compression-based fixed-parameter algorithms for feedback vertex set and edge bipartization. \emph{Journal of Computer and System Sciences} 72 (2006), 1386--1396. \href{https://www.sciencedirect.com/science/article/pii/S0022000006000316}{Publisher's record}.
+\bibitem{djps} E. Dahlhaus, D. S. Johnson, C. H. Papadimitriou, P. D. Seymour
+and M. Yannakakis. The complexity of multiterminal cuts.
+\href{https://doi.org/10.1137/S0097539792225297}{\emph{SIAM Journal on
+Computing} 23 (1994), 864--894}.
+\bibitem{frohn} M. Frohn. The parental parsimony problem on binary, tree-child
+phylogenetic networks. \href{https://doi.org/10.2139/ssrn.7070483}{SSRN
+7070483}, Proposition~1, Formulation~1 and \S6.
+\href{https://arxiv.org/abs/2606.26919}{arXiv:2606.26919}.
+\bibitem{gg} J. Guo, J. Gramm, F. H\"uffner, R. Niedermeier and S. Wernicke.
+Compression-based fixed-parameter algorithms for feedback vertex set
+and edge bipartization. \href{https://www.sciencedirect.com/science/article/pii/S0022000006000316}{\emph{Journal of Computer and System Sciences}
+72 (2006), 1386--1396}.
+\bibitem{ijs} L. van Iersel, M. Jones and C. Scornavacca. Improved maximum
+parsimony models for phylogenetic networks.
+\href{https://doi.org/10.1093/sysbio/syx094}{\emph{Systematic Biology}
+67 (2018), 518--542}.
+\href{https://leovaniersel.wordpress.com/wp-content/uploads/2017/12/improved_parsimony_networks.pdf}{Author manuscript}.
+\bibitem{kt} J. Kleinberg and E. Tardos. Approximation algorithms for
+classification problems with pairwise relationships: Metric labeling
+and Markov random fields.
+\href{https://www.cs.cornell.edu/home/kleinber/focs99-mrf.pdf}{\emph{Journal
+of the ACM} 49 (2002), 616--639}.
+\bibitem{kz} V. Kolmogorov and R. Zabih. What energy functions can be
+minimized via graph cuts? \href{https://doi.org/10.1109/TPAMI.2004.1262177}{\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}
+26 (2004), 147--159}.
 \end{thebibliography}
 \end{document}

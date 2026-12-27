@@ -26,7 +26,7 @@ theorem outgroup_mass (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
   unfold mass edgeMass
   apply Finset.sum_congr rfl
   intro p hp
-  rw [pair_support_lift]
+  simp only [pair_support_lift]
 
 theorem absent_outgroup_zero (E : Finset (ℕ × ℕ)) (w : (ℕ × ℕ) → ℚ)
     (S : Finset ℕ) (hzero : 0 ∉ S) : mass E PairTriplet w S = 0 := by
@@ -54,7 +54,8 @@ theorem lift_unlift {S : Finset ℕ} (hzero : 0 ∈ S) : lift (unlift S) = S := 
         obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hy
         have hz0 : z ≠ 0 := (Finset.mem_erase.mp hz).1
         have hzS : z ∈ S := (Finset.mem_erase.mp hz).2
-        simpa [Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero hz0)] using hzS
+        convert hzS using 2
+        exact Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero hz0)
     · intro h
       apply Finset.mem_insert.mpr
       right
@@ -128,7 +129,7 @@ theorem outgroup_positive_threshold (E : Finset (ℕ × ℕ))
       exact (not_le_of_gt hb) hscore
     refine ⟨unlift S, unlift_subset hS.1, ?_, ?_⟩
     · have hcard := unlift_card hzero
-      omega
+      exact Nat.succ.inj (hcard.trans hS.2.1)
     · rw [← outgroup_mass, lift_unlift hzero]
       exact hscore
   · rintro ⟨V, hVU, hcard, hscore⟩

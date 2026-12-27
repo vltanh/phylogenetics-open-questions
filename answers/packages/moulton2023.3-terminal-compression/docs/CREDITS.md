@@ -1,0 +1,6 @@
+# Sources
+
+- Moulton and Wu pose the normal-network compression question in Section 6, p. 1296, and state regularity of the compressed normal network. The proof of Theorem 3.1 uses the root-to-apex arc. Theorem 3.3 gives linear-time recognition and drawing, and Theorem 5.1 characterizes terminal-planar regular networks by their pyramidal clusters. [Journal article](https://doi.org/10.1109/TCBB.2022.3185670) · [Author preprint](https://arxiv.org/abs/2203.10156)
+- Miyaji et al. characterize terminal planarity with a fresh apex or a terminal cut-completion under the unary-root and indegree-one sink convention in Definition 3.6 and Theorem 4.2. [Submitted preprint](https://arxiv.org/abs/2603.16657v1)
+- Hellmuth, Schaller and Stadler characterize regular networks as semi-regular networks without outdegree-one vertices in Theorem 2. Corollary 14 gives semi-regularity of normal networks. [Journal article](https://doi.org/10.1007/s12064-023-00398-w)
+- Di Battista and Tamassia develop plane representations of acyclic digraphs. Didimo discusses bimodality of upward embeddings in Section 2. [Di Battista and Tamassia](https://doi.org/10.1016/0304-3975(88)90123-5) · [Didimo](https://doi.org/10.7155/jgaa.00127)

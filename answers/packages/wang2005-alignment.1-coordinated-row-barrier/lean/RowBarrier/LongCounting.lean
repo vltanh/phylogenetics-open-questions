@@ -40,11 +40,13 @@ lemma samePair_comm (g : ℚ) (S T : Finset ℕ) : samePair g S T = samePair g T
 
 lemma sum_first (f : α → ℚ) :
     (∑ z ∈ pairs α β, f z.1) = (Fintype.card β : ℚ) * ∑ i, f i := by
-  simp [pairs, Finset.sum_product, Finset.mul_sum, Finset.sum_mul, mul_comm]
+  simp only [pairs, Finset.sum_product]
+  simp [Finset.mul_sum, Finset.sum_mul, mul_comm]
 
 lemma sum_second (f : β → ℚ) :
     (∑ z ∈ pairs α β, f z.2) = (Fintype.card α : ℚ) * ∑ i, f i := by
-  simp [pairs, Finset.sum_product, Finset.mul_sum, Finset.sum_mul, mul_comm]
+  simp only [pairs, Finset.sum_product]
+  simp [Finset.mul_sum, Finset.sum_mul, mul_comm]
 
 lemma sum_fixed_right (a : α → Finset ℕ) (P : Finset ℕ) (f : α → ℚ) :
     (∑ z ∈ pairs α α, if a z.2 = P then f z.1 else 0) =
@@ -76,7 +78,8 @@ theorem within_displacement_lower (g : ℚ) (hg : 0 ≤ g) (L : ℕ)
       simp [hi, hj]
     · simpa [hi, hj] using samePair_nonneg g hg (a i) (a j)
   have hsum := Finset.sum_le_sum (s := pairs α α) (fun z _ => hpoint z.1 z.2)
-  rw [Finset.sum_add_distrib, sum_fixed_right, sum_fixed_left] at hsum
+  rw [Finset.sum_add_distrib, sum_fixed_right a P (fun i => 2 * g * ((a i \ P).card : ℚ)),
+    sum_fixed_left a P (fun i => 2 * g * ((a i \ P).card : ℚ))] at hsum
   have hs : (∑ i, 2 * g * ((a i \ P).card : ℚ)) = 2 * g * displacement a P := by
     simp [displacement, Finset.mul_sum]
   rw [hs] at hsum
@@ -105,7 +108,8 @@ theorem matching_displacement_upper (a : α → Finset ℕ) (b : β → Finset �
       ((a z.1 \ P).card : ℚ) + ((b z.2 \ Q).card : ℚ) := by
     exact_mod_cast intersection_anchor_bound (a z.1) (b z.2) P Q hPQ
   have hs := Finset.sum_le_sum (s := pairs α β) (fun z _ => hp z)
-  rw [Finset.sum_add_distrib, sum_first, sum_second] at hs
+  rw [Finset.sum_add_distrib, sum_first (fun i => ((a i \ P).card : ℚ)),
+    sum_second (fun i => ((b i \ Q).card : ℚ))] at hs
   exact hs
 
 theorem displacement_upper (L : ℕ) (a : α → Finset ℕ) (P : Finset ℕ)

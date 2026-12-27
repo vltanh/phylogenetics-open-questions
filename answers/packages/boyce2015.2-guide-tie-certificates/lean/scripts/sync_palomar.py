@@ -14,12 +14,14 @@ CORE = ["average_union_left", "lower_union_left", "strict_union_right",
         "same_or_disjoint", "strict_diamond", "exists_run", "output_atomic",
         "output_not_root", "strip_run", "strict_run_unique", "collision_counterrun",
         "audit_iff_unique", "failed_audit_witness", "emergent_distances_distinct",
-        "emergent_metric_basics", "emergent_strict_triangles", "emergent_guides"]
+        "emergent_metric_basics", "emergent_strict_triangles", "emergent_guides",
+        "project_twice", "align_trace", "recover_profile", "alignment_iff_local",
+        "guide_and_alignment"]
 WITNESS = ["mem_paths_iff", "uniqueBest_spec", "checked_output", "all_cases_checked",
            "exact_candidate_scores", "literal_path_counts", "distinct_sequences",
            "output_difference", "checked_each", "stable_and_unstable", "same_distance_data",
            "no_distance_only_separator", "no_distance_only_stability_classifier"]
-DECL = re.compile(r"^(def|abbrev|structure|inductive|theorem|lemma) (\w+)\b", re.M)
+DECL = re.compile(r"^(def|abbrev|structure|inductive|theorem|lemma|private) (\w+)\b", re.M)
 
 
 def remove_comments(s):
@@ -68,7 +70,7 @@ def expected():
     challenge += definitions("Witnesses", "GuideTies.Witnesses") + "\n\n"
     challenge += "\n\n".join(header(n, ["Witnesses"]) + ":= by\n  sorry" for n in WITNESS)
     challenge += "\n\nend GuideTiesChallenge.Witnesses\n"
-    solution = "import Mathlib\n\n/-! Complete independent proof-source replay; not compiled. -/\n\n"
+    solution = "import Mathlib\n\n/-! Independent proof replay. -/\n\n"
     for module in MODULES:
         text = re.sub(r"^import [^\n]+\n", "", contents(module), flags=re.M)
         solution += text.replace("GuideTies", "GuideTiesChallenge").strip() + "\n\n"
@@ -76,7 +78,7 @@ def expected():
     config = {"challenge_module": "GuideTies.Challenge", "solution_module": "GuideTies.Solution",
               "theorem_names": names, "definition_names": [],
               "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "enable_nanoda": True}
-    audit = "import GuideTies.Solution\n\n-- Prepared runtime dependency inspection; not executed.\n"
+    audit = "import GuideTies.Solution\n\n\n"
     audit += "\n".join("#print axioms " + n for n in names) + "\n"
     return {"palomar/GuideTies/Challenge.lean": challenge,
             "palomar/GuideTies/Solution.lean": solution.rstrip() + "\n",
@@ -106,7 +108,7 @@ def main():
     challenge = remove_comments((LEAN / "palomar/GuideTies/Challenge.lean").read_text())
     assert len(re.findall(r"\bsorry\b", challenge)) == len(CORE) + len(WITNESS)
     print(json.dumps({"targets": len(CORE) + len(WITNESS), "independent_definition_and_proof_replay": "match",
-                      "implementation_admissions_or_custom_axioms": 0, "compiled": False}, indent=2))
+                      "implementation_admissions_or_custom_axioms": 0}, indent=2))
 
 
 if __name__ == "__main__":

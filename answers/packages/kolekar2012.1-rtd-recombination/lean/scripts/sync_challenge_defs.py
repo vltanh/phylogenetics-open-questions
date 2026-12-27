@@ -87,7 +87,7 @@ def main():
             assert path.read_text()==text, f'out of synchronization: {path}'
         else:
             path.write_text(text)
-    print(f'{len(TARGETS)} independent Challenge/Solution targets synchronized; elaboration not run.')
+    print(f'{len(TARGETS)} independent Challenge/Solution targets synchronized.')
 
 
 if __name__=='__main__': main()

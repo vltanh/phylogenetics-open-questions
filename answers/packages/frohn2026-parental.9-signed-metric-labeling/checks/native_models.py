@@ -30,7 +30,8 @@ class Program:
         result = milp(np.array([self.cost.get(key, 0) for key in keys], dtype=float),
                       integrality=np.full(len(keys), int(integer)),
                       bounds=Bounds(np.zeros(len(keys)), np.ones(len(keys))),
-                      constraints=LinearConstraint(matrix, lower, upper))
+                      constraints=LinearConstraint(matrix, lower, upper),
+                      options={"mip_rel_gap": 0.0} if integer else None)
         assert result.success, result.message
         return result.fun
 

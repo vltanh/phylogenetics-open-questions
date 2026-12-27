@@ -5,7 +5,7 @@ import Mathlib
 
 namespace SplitCollapse
 
-open scoped BigOperators
+open scoped BigOperators Matrix
 noncomputable section
 
 def agreement {L K : Type*} [Fintype L] [DecidableEq L] [DecidableEq K]
@@ -15,6 +15,11 @@ def Separated {I L K : Type*} [Fintype L] [DecidableEq L] [DecidableEq K]
     (X : I → L → K) (b : ℕ) : Prop :=
   ∀ i j, i ≠ j → (agreement (X i) (X j)).card < b
 
+instance separatedDecidable {I L K : Type*} [Fintype I] [DecidableEq I]
+    [Fintype L] [DecidableEq L] [DecidableEq K] (X : I → L → K) (b : ℕ) :
+    Decidable (Separated X b) :=
+  inferInstanceAs (Decidable (∀ i j, i ≠ j → (agreement (X i) (X j)).card < b))
+
 def sideRows {I L K : Type*} [DecidableEq L]
     (X : I → L → K) (A : Finset L) (i : I) : A → K := fun l => X i l
 
@@ -23,6 +28,14 @@ def weightedMatrix {I R C : Type*} [Fintype I] [DecidableEq R] [DecidableEq C]
   fun r c => ∑ i, if row i = r ∧ col i = c then w i else 0
 
 def Support {I R : Type*} (row : I → R) := {r : R // ∃ i, row i = r}
+
+instance supportDecidableEq {I R : Type*} [DecidableEq R] (row : I → R) :
+    DecidableEq (Support row) :=
+  inferInstanceAs (DecidableEq {r : R // ∃ i, row i = r})
+
+instance supportFintype {I R : Type*} [Fintype I] [DecidableEq R] (row : I → R) :
+    Fintype (Support row) :=
+  Fintype.ofFinset (p := Set.range row) (Finset.univ.image row) (by simp)
 
 def supportMap {I R : Type*} (row : I → R) (i : I) : Support row :=
   ⟨row i, ⟨i, rfl⟩⟩
@@ -46,17 +59,18 @@ def squaredSpectrum {R C : Type*} [Fintype R] [Fintype C] [DecidableEq R]
     (F : Matrix R C ℝ) : List ℝ :=
   (gram F).charpoly.roots.sort (fun a b => a ≥ b)
 
+def spectrumScoreSq (k : ℕ) (v : List ℝ) : ℝ :=
+  if v.sum = 0 then 0 else 1 - (v.take k).sum / v.sum
+
 def scoreSq {R C : Type*} [Fintype R] [Fintype C] [DecidableEq R]
     (k : ℕ) (F : Matrix R C ℝ) : ℝ :=
-  let v := squaredSpectrum F
-  if v.sum = 0 then 0 else 1 - (v.take k).sum / v.sum
+  spectrumScoreSq k (squaredSpectrum F)
 
 def weightedSpectrum {I : Type*} [Fintype I] (w : I → ℝ) : List ℝ :=
   ((Finset.univ : Finset I).val.map (fun i => w i ^ 2)).sort (fun a b => a ≥ b)
 
 def weightedScoreSq {I : Type*} [Fintype I] (k : ℕ) (w : I → ℝ) : ℝ :=
-  let v := weightedSpectrum w
-  if v.sum = 0 then 0 else 1 - (v.take k).sum / v.sum
+  spectrumScoreSq k (weightedSpectrum w)
 
 def eventMass {Ω : Type*} [Fintype Ω] (μ : Ω → ℝ) (E : Ω → Prop)
     [DecidablePred E] : ℝ := ∑ ω, if E ω then μ ω else 0
@@ -76,7 +90,7 @@ def jcPair {L : Type*} [Fintype L] (θ : L → ℝ)
     (h x : L → DNA × DNA) : ℝ :=
   ∏ l, jc (θ l) (h l).1 (x l).1 * jc (θ l) (h l).2 (x l).2
 
-def pairMixture {L : Type*} [Fintype L]
+def pairMixture {L : Type*} [Fintype L] [DecidableEq L]
     (θ : L → ℝ) (q : (L → DNA × DNA) → ℝ) (x : L → DNA × DNA) : ℝ :=
   ∑ h, q h * jcPair θ h x
 
@@ -87,7 +101,7 @@ def pairAgreement {L : Type*} [Fintype L] [DecidableEq L]
 def pairOutput {I L Ω : Type*} (X : Ω → I → L → DNA)
     (i j : I) (ω : Ω) : L → DNA × DNA := fun l => (X ω i l, X ω j l)
 
-def HasAncestralPairLaw {I L Ω : Type*} [Fintype L] [Fintype Ω]
+def HasAncestralPairLaw {I L Ω : Type*} [Fintype L] [DecidableEq L] [Fintype Ω]
     (μ : Ω → ℝ) (X : Ω → I → L → DNA) (θ : L → ℝ) (i j : I) : Prop :=
   ∃ q : (L → DNA × DNA) → ℝ,
     (∀ h, 0 ≤ q h) ∧ (∑ h, q h = 1) ∧
@@ -99,7 +113,7 @@ def orderedPairs {I : Type*} [Fintype I] [LinearOrder I] : Finset (I × I) :=
 def collisionCap (θ : ℝ) : ℝ := (1 + 3 * θ ^ 2) / 4
 
 def momentCap {L : Type*} [Fintype L] (θ : L → ℝ) (z : ℝ) : ℝ :=
-  ∏ l, 1 + (z - 1) * collisionCap (θ l)
+  ∏ l, (1 + (z - 1) * collisionCap (θ l))
 
 def binaryEdgeFidelity (n : ℕ) : ℝ := 1 - 1 / (8 * (n : ℝ))
 

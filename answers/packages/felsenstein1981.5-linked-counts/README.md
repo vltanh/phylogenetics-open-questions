@@ -1,42 +1,75 @@
-# Recombination and dispersion of paired substitution counts
+# Where linked substitution counts become overdispersed
 
-Felsenstein (1981), p. 375, contrasts sites evolving on a common random genealogy with sites at independent loci whose genealogical branches have different lengths. He conjectures a crossover near r=1/(2Nₑ) and mentions the two branches descending from a fork. The question concerns numbers of evolutionary events on tree segments. An unconditional single-site count mixes over branch lengths even at complete linkage. The *within-pair dispersion across loci* isolates the distinction in his explanation. [Felsenstein (1981), p. 375](https://doi.org/10.1007/BF01734359) · [Gillespie and Langley (1979)](https://doi.org/10.1007/BF01732751)
+**Draft resolution of `felsenstein1981.5`.** On a finite species tree under the neutral coalescent with recombination and piecewise constant sizes, let $L$ be a genealogical branch length with mean $\mu$ and variance $V$. Under conditionally independent Poisson substitution with rate $\lambda$, the expected across-site sample variance for a pair is $\lambda\mu+\lambda^2(V-C(\rho))$, where $\rho=4N_e r$. The covariance $C$ of the lengths is completely monotone. For $V>0$ it decreases strictly from $V$ to zero, with a unique crossing at every intermediate fraction. A finite matrix calculation handles discordant clades. Half loss on an initial two-sample tip segment of duration $d$ occurs at a rate asymptotic to $a/d$, where $3\int_0^1 e^{-ay}(1-y)^2\,dy=1/2$.
 
-## Published equilibrium result
+[Manuscript](docs/paper.pdf) · [TeX](docs/paper.tex) · [Branch calculation](branches.py) · [Checks](check.py) · [Lean statements](lean/palomar/BranchNoise/Solution.lean)
 
-In the standard two-locus coalescent, choose two chromosomes from one constant, panmictic, diploid population of effective size Nₑ. Time is measured in units of 2Nₑ generations and ρ=4Nₑr. In these diffusion units the height of each marginal genealogy has mean and variance one. The covariance of the two heights is
+## Interpreting the crossing
 
-    f(ρ) = (ρ + 18)/(ρ² + 13ρ + 18).
+For two sampled chromosomes in a constant panmictic population, the tree-height covariance in $2N_e$ units is $(\rho+18)/(\rho^2+13\rho+18)$ for $\rho=4N_e r$. Conditional Poisson sampling gives the corresponding count covariance by multiplication by the square of the common rate per unit height. [Simonsen and Churchill (1997), equation (52)](https://doi.org/10.1006/tpbi.1997.1307) · [Hudson (1983), equation (1)](https://doi.org/10.1016/0040-5809(83)90013-8)
 
-Hudson (1983), p. 186, equation (1), credits Griffiths (1981) and states the corresponding covariance for two equal-mutation-rate subloci. Simonsen and Churchill (1997), equation (52), derive the height covariance explicitly with R=2Nₑr=ρ/2. It decreases continuously from one to zero. The value at the proposed scale ρ=2 is 5/12. The halfway point is ρ=(√193−11)/2 ≈ 1.45. Those numbers quantify one two-lineage crossover. [Hudson (1983)](https://doi.org/10.1016/0040-5809(83)90013-8) · [Simonsen and Churchill (1997)](https://doi.org/10.1006/tpbi.1997.1307)
+At [Felsenstein's proposed scale](https://doi.org/10.1007/BF01734359) $\rho=2$, the equilibrium covariance is $5/12$. For a tip sampled from each of two isolated sister species of the same size, a specified tip has length $t+T$ with ancestral wait $T$. The covariance decreases from $5/12$ to a limit of $3/16$ as isolation time $t$ increases. At complete linkage, sites have a common conditional Poisson mean. A count at one site across replicate genealogies still has variance $\lambda\mu+\lambda^2 V$.
 
-## A two-species count calculation
+## Calculating a branch
 
-Sample one two-locus chromosome from each of two sister species. They split t coalescent units ago and have experienced strict isolation. All populations have the same constant Nₑ. Consider a specified tip's genealogical branch from the present to the two-sample gene MRCA at each locus. A branch length is t+Tᵢ, where Tᵢ is the time in the ancestor until coalescence at locus i. Conditional on the two marginal genealogies, use independent Poisson mutation processes of equal rate λ per coalescent unit at the two loci. Xᵢ counts actual mutation events, so observing only the final alleles would require a separate observation model.
+```sh
+python3 -m pip install -r requirements.txt
+python3 -B check.py
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+```
 
-Write D=ρ²+13ρ+18 and
+The example evaluates the internal edge grouping A and C on a species tree that groups A and B. A gene tree without that clade contributes zero. The returned half-loss rate is about $0.69731$.
 
-    a = (2 + ρ exp(−(1+ρ/2)t))/(2+ρ).
-    C(t,ρ) = [4(1−a)² + 12a(1−a) + (ρ+18)a²]/D.
+```python
+from branches import branch, crossing, moments
 
-Then Cov(X₁,X₂)=λ² C(t,ρ), and for the ordinary two-observation sample variance V=(X₁−X₂)²/2,
+epochs = [
+    (0.2, dict(A=1, B=1, C=1), dict(A="D", B="D", C="C")),
+    (0.5, dict(D=1, C=1), dict(D="P", C="P")),
+    (None, dict(P=1), {}),
+]
+ac = branch(0b101)
+print(moments("ABC", epochs, 2, ac))
+print(crossing("ABC", epochs, ac))
+```
 
-    E[V] = λ(t+1) + λ²[1−C(t,ρ)].
+Samples carry population names in order from the least significant bit. Epochs give duration in reference coalescent units, merger rates per pair and the upward population map. The final population lasts forever. A custom reward receives the epoch index and a tuple of population and descendant-mask pairs at one locus. It stops at the marginal gene root. `moments` returns the marginal means and the covariance, allowing different rewards at the two sites. `crossing` uses the same reward and a positive variance. Enumeration grows rapidly with sample size. Nearly deterministic lengths can lose precision when the means are subtracted from the raw product moment.
 
-At complete linkage the two sites share their Poisson mean and E[V] equals the marginal mean. At large ρ the additional dispersion tends to λ². At ρ=2 the proportion of ancestral height covariance retained falls from 5/12 at t=0 to 3/16 as t grows. Thus even with equal population sizes the crossover curve depends on how long the populations have been separate.
+## Verification
 
-**Derivation.** In each isolated population the ancestral material of one sampled chromosome is on either one lineage or two. The transition rate from one to two is ρ/2 and the reverse rate is 1. The probability of one lineage at time t solves a′=1−(1+ρ/2)a with a(0)=1, giving the expression above. The two daughter processes are independent. Upon entering the common ancestor the number k of lineages containing both loci is therefore Binomial(2,a). At each locus there are exactly two ancestral copies.
+Lean proves the dispersion identities from raw moments, the ancestral first-step solution, the isolated daughter equation and limits, the finite product expansion, the covariance inequalities and their passage to limits, the crossing theorem for continuous curves with decay, and the occupation and segment bounds under their stated hypotheses. The manuscript constructs the coalescent, derives the grid error and drift estimates, and proves analyticity, the generating function limit and the short-duration asymptotic. Numerical values are checked in Python.
 
-Starting at that point, let mₖ=E[T₁T₂ | k]. Before the first coalescence at either locus, double lineages recombine at rate ρ/2 each and every pair of lineages coalesces at rate 1. A merger of two disjoint single-locus lineages creates a double lineage. A merger at a common locus ends the waiting period for that locus. The three first-step equations are
+[Challenge](lean/palomar/BranchNoise/Challenge.lean) contains statement placeholders for the [comparator](lean/palomar/BranchNoise/comparator.json). The axiom audit covers the library and Solution.
 
-    6m₀ = 2 + 4m₁
-    (3+ρ/2)m₁ = 2 + (ρ/2)m₀ + m₂
-    (1+ρ)m₂ = 2 + ρm₁.
-
-To see the constant 2, take a small interval ds. Each residual coalescence time has mean one from any state in which its locus is uncoalesced. The two cross terms from advancing both clocks contribute 2 ds to first order. After the first marginal coalescence the product of the two remaining waiting times is zero. The exit rates on the left count all possible mergers and recombinations before then.
-
-Substitution gives (m₀−1,m₁−1,m₂−1)=(4,6,ρ+18)/D. Averaging over k yields C(t,ρ), since both marginal conditional means equal one. The conditional Poisson variance identity gives Var(Xᵢ)=λ(t+1)+λ². The covariance identity and E[X₁]=E[X₂] finish the calculation.
-
-**Scope and prior work.** Collier, Gravel and Ragsdale also study one haplotype from each of two isolated populations, reporting the decline in genealogical covariance and calculating the decay of a two-locus heterozygosity statistic in Fig. 1E and Appendix C. Biddanda and colleagues derive a related expression for two chromosomes sampled at different *times*. The formula above compares substitution counts on a specified terminal gene branch with two isolated daughter populations. A general species tree introduces other branches and possible gene-tree discordance. Neither the pairwise covariance nor a two-point sample variance specifies a universal transition on those branches. The neutral multispecies branch question remains open in this contribution. Searches of the catalogue and open and closed PRs found the separate clock-fitting and protein-likelihood treatments of Felsenstein (1981) in PRs 727 and 726. [Collier et al., preprint v1](https://doi.org/10.64898/2026.04.11.717825) · [Biddanda et al. (2022), Appendix A](https://doi.org/10.1093/genetics/iyac038)
-
-The underlying coalescent calculations are credited above. OpenAI Codex derived the displayed two-species specialization and count statistic and compared the original sources using the Formal Phylogenetics catalogue. Substitution in the three moment equations and the endpoint values provides a direct arithmetic check. Independent mathematical review is pending.
+| Declaration in `BranchNoiseChallenge` | Manuscript |
+|---|---|
+| `firstStep` | Proposition 6, ancestral system |
+| `decreasingRoot` | Section 4, equilibrium monotonicity |
+| `rootValues` | Section 4, reference values and half loss |
+| `ancestral` | Proposition 6, averaging over the split |
+| `path` | Proposition 6, daughter probability and differential equation |
+| `elapsed` | Proposition 6, dependence on isolation time |
+| `isolated` | Proposition 6, initial value and limit |
+| `values` | Proposition 6, complete linkage and proposed scale |
+| `poisson` | Proposition 1, count moments |
+| `scatter` | Proposition 1, sample variance |
+| `polar` | Section 3.4, between-branch polarization |
+| `shortPoint` | Proposition 7, integrand comparison |
+| `quadrature` | Proposition 7, passage to the integral bound |
+| `necessary` | Proposition 7, required rate |
+| `split` | Lemma 4, section identity |
+| `spectrum` | Lemma 4, positive exponential sum |
+| `difference` | Theorem 3, closure under differences |
+| `shape` | Theorem 3, finite differences and midpoint inequality |
+| `limitShape` | Theorem 3, passage to pointwise limits |
+| `decrease` | Theorem 3, weak decrease |
+| `grid` | Section 3.2, telescoping comparison |
+| `productDrift` | Lemma 5, jump product |
+| `occupation` | Lemma 5, occupation estimate |
+| `decay` | Lemma 5, limit at high rates |
+| `positive` | Theorem 3, propagation of a zero |
+| `strict` | Theorem 3, strict decrease |
+| `crossover` | Theorem 3, existence and uniqueness |
+| `degenerate` | Theorem 3, constant length |

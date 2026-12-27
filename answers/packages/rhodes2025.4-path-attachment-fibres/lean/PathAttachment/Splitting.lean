@@ -85,7 +85,7 @@ theorem split_sites_injective (t : ℕ → ℝ) (ht : StrictMono t)
   have he : 0 < splitEpsilon a m :=
     div_pos (lt_min ha.1 ha.2) (by linarith)
   have hg : t a.edge < t (a.edge + 1) := ht (by omega)
-  unfold Atom.point at hij
+  dsimp only [Atom.point] at hij
   rw [split_weight a m hm i, split_weight a m hm j] at hij
   have hwnz : a.weight / (m : ℝ) ≠ 0 := ne_of_gt (div_pos hw hmR)
   have hnum := (div_left_inj₀ hwnz).mp hij
@@ -100,7 +100,7 @@ theorem split_sites_injective (t : ℕ → ℝ) (ht : StrictMono t)
   apply Fin.ext
   exact_mod_cast hh
 
-def RefinedIndex {ι : Type*} (i : ι) (m : ℕ) := {j : ι // j ≠ i} ⊕ Fin m
+abbrev RefinedIndex {ι : Type*} (i : ι) (m : ℕ) := {j : ι // j ≠ i} ⊕ Fin m
 
 def refinedAtoms {ι : Type*} (A : ι → Atom) (i : ι) (m : ℕ) :
     RefinedIndex i m → Atom := Sum.elim (fun j => A j.val) (splitAtom (A i) m)

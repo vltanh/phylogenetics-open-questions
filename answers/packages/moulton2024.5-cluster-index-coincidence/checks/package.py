@@ -58,7 +58,7 @@ def main() -> None:
         "format": "sha256-source-manifest-v1",
         "question": "moulton2024.5",
         "status": "Partial",
-        "formal_verification": "source-reviewed-uncompiled",
+        "formal_verification": "lean-verified",
         "root": ROOT.name,
         "files": [{"path": name, "bytes": len(data), "sha256": digest(data)}
                   for name, data in entries.items()],

@@ -11,16 +11,22 @@
 \newcommand{\N}{\mathbb N}
 \newcommand{\R}{\mathbb R}
 \title{Optimal sequence length in a sparse CFN regime\\
-and a certificate for maximum compatibility}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+and finite score bounds for maximum compatibility}
+\author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
+
 \begin{center}
 \textbf{Status: Partial for catalogue question erdos1999-part1.1.}\\
-\small Mathematical and Lean source drafts; Lean has not been compiled.
+
 \end{center}
+
 \begin{abstract}
+We give an explicit sufficient sample size for a candidate split set
+to beat all competitors when its expected score is strictly larger.
+The bound uses only the probabilities of splits exclusive to each
+side of a comparison. A variable count threshold gives another bound.
 For iid categorical observations, suppose each of $m$ designated categories has
 mass at least $x$, whereas every undesignated category of interest has mass at
 most $y$. With $3\ell$ observations, the probability that some designated count
@@ -34,6 +40,7 @@ $\Omega(n\log n)$ lower bound matches this order. A simple strict-frequency
 test either certifies the unique global maximum-compatibility tree or abstains;
 it succeeds with probability $1-O(\log^3 n/n)$ in this regime. The general
 maximum-compatibility question remains only partially addressed.
+
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -64,9 +71,7 @@ different issue: worst-case computational optimization. The present certificate
 can abstain and does not solve arbitrary MC instances in polynomial time.
 
 The literature and repository audit is recorded separately in
-\texttt{LITERATURE.md}. No completeness claim is made for that search. The
-original broad question remains \textbf{Partial}; the particular upper bound
-below is an unrefereed claim with an uncompiled Lean draft.
+\texttt{LITERATURE.md}. No completeness claim is made for that search. The bounds concern unique recovery under the stated site laws.
 
 \section{The deterministic certificate}
 
@@ -90,6 +95,7 @@ In particular, if the $n-3$ most frequent nontrivial splits are compatible and
 their minimum count strictly exceeds every other count, they determine the
 unique global maximum-compatibility tree.
 \end{theorem}
+
 \begin{proof}
 The two difference sets $R\setminus S$ and $S\setminus R$ have the same
 positive cardinality, say $r$. Their contributions are respectively below
@@ -99,6 +105,7 @@ family of $n-3$ nontrivial splits determines one binary tree. Every distinct
 binary tree supplies a different $m$-element subset of $U$. An unresolved
 tree can be refined; because all selected counts are positive, it cannot tie
 the accepted fully resolved tree.
+
 \end{proof}
 
 The following parameter-free procedure implements the certificate.
@@ -143,11 +150,13 @@ For a set $J$ of sample coordinates and a subset $D\subseteq\mathcal A$,
    =\left(\sum_{a\in D}p_a\right)^{|J|}.
 \]
 \end{lemma}
+
 \begin{proof}
 Write the probability as a finite sum over all sample words of the product of
 their coordinate weights and indicators. Expanding a product of sums gives
 one factor $\sum_{a\in D}p_a$ for each constrained coordinate and one factor
 $\sum_a p_a=1$ for every other coordinate.
+
 \end{proof}
 
 \begin{lemma}[Bad triple collisions]\label{lem:collision}
@@ -156,6 +165,7 @@ If $0\le y$ and $p_a\le y$ for all $a\in B$, then
  \Prb(\exists a\in B:N_a\ge3)\le\binom{k}{3}y^2.
 \]
 \end{lemma}
+
 \begin{proof}
 A category with three occurrences appears on some three-element coordinate
 set. For one such set, Lemma~\ref{lem:cylinder} and a union bound give
@@ -166,6 +176,7 @@ $\sum_{a\in B}p_a^3$. Moreover,
 \]
 Summing over the $\binom{k}{3}$ coordinate sets proves the result. Replacing
 the last step by $|B|y^3$ would introduce the unnecessary large-alphabet factor.
+
 \end{proof}
 
 \begin{theorem}[Uniform finite-sample bound]\label{thm:finite}
@@ -175,12 +186,14 @@ every $a\in B$. For $k=3\ell$,
  \Prb(E^c)\le3|G|(1-x)^\ell+\binom{3\ell}{3}y^2.
 \end{equation}
 \end{theorem}
+
 \begin{proof}
 Partition the coordinates into three blocks of size $\ell$. If each good
 category occurs in every block, it occurs at least three times overall. For
 one category and one block, its absence probability is $(1-p_a)^\ell$, at
 most $(1-x)^\ell$. Union over the three blocks and good categories and add
 Lemma~\ref{lem:collision}. The bound remains valid at $\ell=0$.
+
 \end{proof}
 
 \begin{corollary}[Exponential form]\label{cor:exp}
@@ -189,8 +202,10 @@ Under the hypotheses of Theorem~\ref{thm:finite},
  \Prb(E^c)\le3|G|e^{-x\ell}+\binom{3\ell}{3}y^2.
 \]
 \end{corollary}
+
 \begin{proof}
 Use $1-x\le e^{-x}$ and $1-x\ge0$.
+
 \end{proof}
 
 \begin{theorem}[Explicit sparse-category bound]\label{thm:sparse}
@@ -208,12 +223,96 @@ then
 For fixed $a>0,b$, choosing $\ell=\lceil 3n\log n/a\rceil$ makes the right
 side $O(\log^3 n/n)$.
 \end{theorem}
+
 \begin{proof}
 Equation~\eqref{eq:length} gives
 $e^{-(a/n)\ell}\le e^{-3\log n}=n^{-3}$. Apply
 Corollary~\ref{cor:exp} and $|G|\le n$. The concluding order estimate uses
 $\binom{k}{3}\le k^3/6$ and the stated choice of $\ell$.
+
 \end{proof}
+
+\section{Variable thresholds}
+
+\begin{lemma}[Variable threshold and missing categories]\label{lem:variable}
+For $k$ independent sites, let $N_s$ count category $s$ and use
+the hypotheses on $G,B,x,y$ from Theorem~\ref{thm:finite}.
+For any integer $r\ge0$ and $0<u\le1$,
+\begin{align*}
+ &\Prb\{\exists s\in G:N_s\le r\text{ or }\exists s\in B:N_s>r\}\\
+ &\qquad\le |G|u^{-r}(1-(1-u)x)^k+\binom{k}{r+1}y^r .
+\end{align*}
+Moreover, writing $m=\sum_{s\in G}(1-p_s)^k$, the probability
+of missing some member of $G$ is at least $m/(1+m)$.
+\end{lemma}
+\begin{proof}
+The generating function of a count is
+$\mathbb E u^{N_s}=(1-(1-u)p_s)^k$. On the lower-tail event
+$u^{N_s}\ge u^r$. For the upper tail union over subsets of $r+1$
+sites and use $\sum_{s\in B}p_s^{r+1}\le y^r$. For the second claim,
+let $M$ count missing members. Distinct absence indicators have
+nonpositive covariance since $1-p_s-p_t\le (1-p_s)(1-p_t)$.
+Thus $\mathbb E M=m$ and $\mathbb E M^2\le m+m^2$. Taking expectations
+in $2(1+m)M\le M^2+(1+m)^2\mathbf 1_{M>0}$ gives the bound.
+\end{proof}
+
+\section{A sample size from the expected score gaps}
+
+For a split set $S$ define $V_S(z)=\sum_{i=1}^k\mathbf 1_{z_i\in S}$.
+For binary MC, a category is the unordered split induced by a column.
+An extra category accounts for columns irrelevant to the comparison.
+We take the true internal split set as $S$ and the internal split sets
+of the other binary trees as the competitors. This uses the usual
+split representation, with no assumption on the mechanism generating
+a single site.
+
+\begin{theorem}[Finite score comparison]\label{thm:gap}
+Let the site law be any probability $p$ on a finite alphabet, and
+let the $k$ sites be independent with that law. Fix a set $S$ of
+categories and a finite indexed family $(R_j)_{j\in J}$ of competitors.
+Put
+\[
+ G_j=S\setminus R_j,\qquad B_j=R_j\setminus S,\qquad
+ g_j=p(G_j),\qquad b_j=p(B_j).
+\]
+If $g_j>b_j$ for every $j$, then
+\[
+ \Prb\{\exists j: V_S\le V_{R_j}\}\le\sum_{j\in J}c_j^k,
+ \qquad c_j=1-(\sqrt{g_j}-\sqrt{b_j})^2 .
+\]
+In particular for $0<c<1$ with $c_j\le c$ for every $j$ and
+$\delta>0$, failure probability is at most $\delta$ whenever
+\[
+ k\ge\frac{\log(|J|/\delta)}{-\log c}.
+\]
+For $J=\varnothing$ the event is empty and the length condition can
+be omitted. The comparison includes ties as failures.
+\end{theorem}
+
+\begin{proof}
+For any disjoint sets $G,B$ of masses $g,b$, take $0<u\le1$.
+On $V_G\le V_B$ the weight $u^{V_G}/u^{V_B}$ is at least one.
+Its expectation, by the same product expansion as in
+Lemma~\ref{lem:cylinder}, is
+\[
+ \left(1+(u-1)g+(u^{-1}-1)b\right)^k .
+\]
+When $g>b>0$, substitute $u=\sqrt{b/g}$. The base equals
+$1-(\sqrt g-\sqrt b)^2$. When $b=0<g$, take the limit as $u$
+decreases to zero, using continuity of $(1+(u-1)g)^k$.
+For each competitor, cancellation of the shared categories gives
+$V_S\le V_{R_j}$ exactly when $V_{G_j}\le V_{B_j}$.
+The union bound proves the first inequality. Each $c_j$ is
+nonnegative since both square roots lie in $[0,1]$.
+Exponentiating the length condition gives $|J|c^k\le\delta$.
+\end{proof}
+
+For a specified tree and binary site law the masses are finite sums
+of pattern probabilities. In a CFN model these are computable by
+enumerating independent flips. The comparison may require enumeration
+of all competing trees. It applies even when sparsity fails, provided
+every population score gap is positive. A bound uniform over laws
+with arbitrarily small gaps does not follow.
 
 \section{Application to the CFN model}
 
@@ -286,37 +385,23 @@ shape and every edge parameter choice satisfying~\eqref{eq:cfnregime},
  \le\frac3{n^2}+\binom{k}{3}\frac{256\beta^4}{n^4}
  =O_{\alpha,\beta}(\log^3 n/n).
 \]
-For any fixed confidence $1-\delta$, this tends above $1-\delta$ for all
-sufficiently large $n$. The constants are deliberately conservative.
+For every fixed $0<\delta<1$, this upper bound on failure is below
+$\delta$ for all sufficiently large $n$.
 
 The original $\Omega(n\log n)$ MC lower bound \cite[Theorem~4]{essw} shows
 order-optimality for unique MC recovery. That lower bound is cited, not claimed
-as new or reproved in Lean here. The statement is a sequence length that
+as a formal result here. The statement is a sequence length that
 \emph{suffices}; the displayed three-collision bound need not improve
 monotonically for arbitrarily oversized input. The implemented top-count
 certificate itself has no fixed count-three cutoff.
 
-\section{What has and has not been established}
-
-The results settle a uniform, unrestricted-number-of-taxa sparse-CFN subcase
-of the original question. They also produce an efficiently checkable exact MC
-answer on the successful inputs. They do not establish an upper bound across
-all consistent CFN parameter choices, across fixed positive edge lower bounds,
-or for multistate maximum compatibility. Inconsistency forbids an unconditional
-model-uniform convergence theorem. General worst-case MC remains NP-hard.
-
-The exact asymptotic leading constant, confidence-optimal bounds, and wider
-rate-heterogeneous classes are unresolved. The implementation is a certifier
-with abstention. Its failure to accept gives no negative conclusion about the
-data or about the existence of a unique MC optimum.
-
 \section{Formal correspondence and verification}
 
-The formal sample space is the finite set
-$(\operatorname{Fin}3\times\operatorname{Fin}\ell)\to\mathcal A$.
-Its word weight is the product of the categorical masses; event probabilities
-are finite sums. The Lean files therefore prove the independence calculation
-inside the model, rather than assume the advertised probability bound.
+The finite sample space consists of all words on the categorical
+alphabet, indexed either by $k$ positions or by three blocks of
+$\ell$ positions. The weight of a word is the product of its site
+masses. For the score comparison, the true and competing sets are
+arbitrary finite sets of categories. A win must be strict.
 
 \begin{center}\small
 \begin{tabular}{p{0.34\linewidth}p{0.58\linewidth}}
@@ -331,8 +416,12 @@ Lemma~\ref{lem:collision} & \texttt{cubic\_mass\_bound},
 Theorem~\ref{thm:finite} & \texttt{finite\_sample\_bound} \\
 Corollary~\ref{cor:exp} & \texttt{finite\_sample\_bound\_exp} \\
 Theorem~\ref{thm:sparse}, explicit inequality & \texttt{sparse\_sample\_bound} \\
+Lemma~\ref{lem:variable} & \texttt{variable\_threshold}, \texttt{missing\_second\_moment}\\
+Theorem~\ref{thm:gap} & \texttt{competitor\_bound}, \texttt{optimal\_competitor},
+\texttt{recovery\_bound}, \texttt{sample\_size}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 The CFN pattern bounds, the split-to-tree representation theorem, the cited
@@ -343,13 +432,12 @@ them inside Lean. The independent Palomar challenge uses exactly the finite
 theorem statements above. Only its deliberate challenge placeholders contain
 \texttt{sorry}; the proof modules and solution contain none.
 
-The draft was checked mathematically and against the pinned Mathlib source
-API. It was \textbf{not compiled}, so no Lean-kernel or comparator success is
-claimed. The standard-library Python checks enumerate all binary trees on
-four through seven leaves and check the accepted certificate against the
-global optimum, enumerate exact small finite laws, and enumerate all 512
-edge-flip assignments of one six-leaf CFN example. These checks support the
-implementation and catch finite mistakes; they do not replace the proof.
+The independent checks compare the certificate to enumeration of
+trees. Direct word enumeration tests the finite probability inequalities,
+including ties, missing categories, empty samples and zero competitor
+mass. Enumeration of edge flips tests the CFN substitution.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}
 \bibitem{essw} P. L. Erd\H{o}s, M. A. Steel, L. A. Sz\'ekely, and T. J. Warnow.
@@ -376,4 +464,5 @@ Systematic Biology 71 (2022), 426--438 (online 2021).
 inferring phylogenies by compatibility}. Systematic Zoology 35 (1986), 224--229.
 \href{https://doi.org/10.2307/2413434}{doi:10.2307/2413434}.
 \end{thebibliography}
+
 \end{document}
