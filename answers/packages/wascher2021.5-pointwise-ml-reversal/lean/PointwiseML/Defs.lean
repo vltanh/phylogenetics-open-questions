@@ -1,8 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 /-!
 Explicit arithmetic objects used by the manuscript. The stochastic interpretation
-is the standard MSC with pair-coalescence rate λ and the common JC transition
+is the standard MSC with pair-coalescence rate rate and the common JC transition
 P(t) = exp(-ν t) I + (1-exp(-ν t)) J/4.
 -/
 
@@ -42,65 +46,65 @@ def constantAlignment (a b c d e : ℝ) (k : ℕ) : ℝ :=
   (agreement a b c d e / 4) ^ k
 
 /-- Timed ranked-genealogy density on the event that all mergers occur after T.
-Each of the three specified pair mergers has rate λ. -/
-def lateDensity (λ η T t₁ t₂ t₃ : ℝ) : ℝ :=
-  λ ^ 3 * Real.exp (-2 * λ * η - 6 * λ * (t₁ - T) -
-    3 * λ * (t₂ - t₁) - λ * (t₃ - t₂))
+Each of the three specified pair mergers has rate rate. -/
+def lateDensity (rate η T t₁ t₂ t₃ : ℝ) : ℝ :=
+  rate ^ 3 * Real.exp (-2 * rate * η - 6 * rate * (t₁ - T) -
+    3 * rate * (t₂ - t₁) - rate * (t₃ - t₂))
 
 /-- No gene merger before the older root, for m independent loci. -/
-def lateMass (λ η Δ : ℝ) (m : ℕ) : ℝ :=
-  Real.exp (-(m : ℝ) * (2 * λ * η + 6 * λ * Δ))
+def lateMass (rate η Δ : ℝ) (m : ℕ) : ℝ :=
+  Real.exp (-(m : ℝ) * (2 * rate * η + 6 * rate * Δ))
 
 /-- Integrated hazard differences on the three possible compatible histories.
 There are zero, one, or two permitted cherry mergers in the older interval.
 x,y are merger times measured from its beginning. -/
-def hazardGap (λ η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
-  if mergers = 0 then 6 * λ * Δ
-  else if mergers = 1 then λ * (6 * Δ - 2 * η + 2 * x)
-  else λ * (6 * Δ - 3 * η + 2 * x + y)
+def hazardGap (rate η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
+  if mergers = 0 then 6 * rate * Δ
+  else if mergers = 1 then rate * (6 * Δ - 2 * η + 2 * x)
+  else rate * (6 * Δ - 3 * η + 2 * x + y)
 
 /-- Actual available-pair exposure under the younger species tree, up to the
 older root. Before the older cherry interval: 2η+6(Δ−η). Within it: 6,3,1
 available pairs after zero, one, or two gene mergers. -/
-def youngerExposure (λ η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
-  λ * (2 * η + 6 * (Δ - η) +
+def youngerExposure (rate η Δ : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
+  rate * (2 * η + 6 * (Δ - η) +
     if mergers = 0 then 6 * η
     else if mergers = 1 then 6 * x + 3 * (η - x)
     else 6 * x + 3 * (y - x) + (η - y))
 
 /-- Under the older tree only the two prescribed cherry pairs may merge:
 2,1,0 available pairs after zero, one, or two permitted mergers. -/
-def olderExposure (λ η : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
-  λ * (if mergers = 0 then 2 * η
+def olderExposure (rate η : ℝ) (mergers : Fin 3) (x y : ℝ) : ℝ :=
+  rate * (if mergers = 0 then 2 * η
     else if mergers = 1 then 2 * x + (η - x)
     else 2 * x + (y - x))
 
 /-- A killed Kingman chain: zero permitted cherry mergers. -/
-def killed₀ (λ t : ℝ) : ℝ := Real.exp (-6 * λ * t)
+def killed₀ (rate t : ℝ) : ℝ := Real.exp (-6 * rate * t)
 
 /-- A killed Kingman chain: exactly one permitted cherry merger. -/
-def killed₁ (λ t : ℝ) : ℝ :=
-  (2 / 3 : ℝ) * (Real.exp (-3 * λ * t) - Real.exp (-6 * λ * t))
+def killed₁ (rate t : ℝ) : ℝ :=
+  (2 / 3 : ℝ) * (Real.exp (-3 * rate * t) - Real.exp (-6 * rate * t))
 
 /-- A killed Kingman chain: both permitted disjoint cherry mergers. -/
-def killed₂ (λ t : ℝ) : ℝ :=
-  (1 / 5 : ℝ) * Real.exp (-λ * t) - (1 / 3 : ℝ) * Real.exp (-3 * λ * t) +
-    (2 / 15 : ℝ) * Real.exp (-6 * λ * t)
+def killed₂ (rate t : ℝ) : ℝ :=
+  (1 / 5 : ℝ) * Real.exp (-rate * t) - (1 / 3 : ℝ) * Real.exp (-3 * rate * t) +
+    (2 / 15 : ℝ) * Real.exp (-6 * rate * t)
 
-def cherrySurvival (λ t : ℝ) : ℝ :=
-  killed₀ λ t + killed₁ λ t + killed₂ λ t
+def cherrySurvival (rate t : ℝ) : ℝ :=
+  killed₀ rate t + killed₁ rate t + killed₂ rate t
 
 /-- Exact one-locus compatible-support probability when Δ≥η. -/
-def compatibilityMass (λ η Δ : ℝ) : ℝ :=
-  Real.exp (4 * λ * η - 6 * λ * Δ) * cherrySurvival λ η
+def compatibilityMass (rate η Δ : ℝ) : ℝ :=
+  Real.exp (4 * rate * η - 6 * rate * Δ) * cherrySurvival rate η
 
-def geneRisk (λ η Δ : ℝ) (m : ℕ) : ℝ := compatibilityMass λ η Δ ^ m
+def geneRisk (rate η Δ : ℝ) (m : ℕ) : ℝ := compatibilityMass rate η Δ ^ m
 
 /-- Kingman expected length from k=4 ancestral lineages. -/
-def postRootLengthBound (λ : ℝ) : ℝ :=
-  4 / (6 * λ) + 3 / (3 * λ) + 2 / λ
+def postRootLengthBound (rate : ℝ) : ℝ :=
+  4 / (6 * rate) + 3 / (3 * rate) + 2 / rate
 
-def totalLengthBound (λ T : ℝ) : ℝ := 4 * T + postRootLengthBound λ
+def totalLengthBound (rate T : ℝ) : ℝ := 4 * T + postRootLengthBound rate
 
 def witnessDuration (ε : ℝ) (m : ℕ) : ℝ := ε / (16 * (m : ℝ))
 

@@ -8,7 +8,7 @@ The exponent depends on `r*k`. This is a structural approximation result, not a 
 
 ## Contents
 
-- `docs/paper.pdf`, `docs/paper.tex`: six-page manuscript and source.
+- [Paper](docs/paper.pdf) and [source](docs/paper.tex).
 - `docs/RESEARCH.md`: question selection, prior work, parked approaches, and remaining scope.
 - `docs/VERIFICATION.md`: exact verification boundary and paper/Lean correspondence.
 - `lean/PatternFPTAS/`: actual model, tree dynamic program, and proof scripts.
@@ -19,9 +19,7 @@ The exponent depends on `r*k`. This is a structural approximation result, not a 
 
 ## Status
 
-The mathematical argument and the source-level paper/Lean correspondence were reviewed by research agents. The exact rational checker passes **38,395 assertions**. Generated definitions and all **15 target theorem statements** match byte for byte, and the Solution is generated from the proof library. The library and Solution contain zero proof admissions or custom axiom declarations. Only the 15 intentional Challenge targets contain holes.
-
-The pinned Lean build passed. Lean, NanoDa and verified con-ron accepted all 15 targets. Ordinary bit-cost analysis and the compactness interpretation of the optimum are manuscript arguments; no Lean machine-cost semantics is asserted.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Grid smoothing and geometric trimming preserve a componentwise lower bound. The winner minimizes an integer score. The mass lower bound converts additive loss to the relative bound at the stated precision. Compactness and bit complexity use manuscript arguments.
 
 The November 2026 preprint [arXiv:2611.15784](https://arxiv.org/abs/2611.15784) claims an unrestricted CFN PTAS and an obstruction to an unrestricted FPTAS. This package credits that development and claims only the bounded-pattern regime; historical novelty remains subject to full literature review.
 
@@ -39,7 +37,7 @@ python3 checks/package.py --check
 
 The coarse-grid example exercises the recurrence; it does not claim the requested epsilon guarantee. Omitting `--coarse-H` chooses the theorem's conservative grid, which can be expensive even on tiny inputs. Use `--help` for the accuracy parameter.
 
-For a future Lean verification run, the project root is `lean/`; the toolchain and full dependency manifest are pinned to the reference layout's Lean/Mathlib `v4.37.0-rc1`. These commands are instructions, not checks already performed:
+The Lean project pins Mathlib and Lean to `v4.37.0-rc1`.
 
 ```sh
 cd lean

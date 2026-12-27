@@ -1,87 +1,203 @@
 version: v0.4
 project:
-  name: Character certificates for terminal hybrid parents
-  description: Pair-support anchors and exact terminal attachments in the Simple Homoplasy Model.
+  name: Recognizing hybrid vertices and their parents from character supports
   authors:
-  - Formal Phylogenetics research draft
-  license: Apache-2.0
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
+  description: Under Willson's graph and transmission axioms, observed character supports recover genomes
+    on a fixed network and locate parents of hybrid leaves. Under A1 through A4 a crossing detects a hybrid,
+    an isolated crossing can force its parents, and a bounded search over decorated graphs characterizes
+    every forced sampled parent triple. Active parents give an exact local test for full transmission
+    at a terminal hybrid. Lean proves the insertion criterion and explicit limits to identification.
 classification:
   arxiv:
   - cs.DS
   - q-bio.PE
   msc2020:
-  - 05C85
   - 92D15
+  - 05C85
 sources:
-- title: Character certificates for terminal hybrid parents
+- title: Recognizing hybrid vertices and their parents from character supports
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: The manuscript, executable tests and source correspondence are bundled.
+  note: Under Willson's graph and transmission axioms, observed character supports recover genomes on
+    a fixed network and locate parents of hybrid leaves. Under A1 through A4 a crossing detects a hybrid,
+    an isolated crossing can force its parents, and a bounded search over decorated graphs characterizes
+    every forced sampled parent triple. Active parents give an exact local test for full transmission
+    at a terminal hybrid. Lean proves the insertion criterion and explicit limits to identification.
 - title: Reconstruction of certain phylogenetic networks from the genomes at their leaves
   authors:
   - Stephen J. Willson
-  type: published
-  location: Sections 2–5, especially p. 348
+  id: doi:10.1016/j.jtbi.2008.02.015
+  type: paper
+  location: Sections 2–5, especially Section 5, p. 348
   relationship: background
-  note: Poses the hybrid vertex recognition question and defines the Simple Homoplasy Model.
   author_endorsement: not-contacted
-status:
-  scope: Eight theorem targets with explicit unfinished proofs.
-  sorry_count: 8
-  sorry_in_definitions: 0
-  axioms: []
+- title: Properties of normal phylogenetic networks
+  authors:
+  - Stephen J. Willson
+  id: doi:10.1007/s11538-009-9449-z
+  type: paper
+  location: Abstract, p. 340
+  relationship: background
+  author_endorsement: not-contacted
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary source review, proof derivation, exact executable checks, and Lean statement drafts.
-fidelity:
-  divergences: Vertices are finite and observations use set-valued binary genomes. Exact attachment is existential extension by one leaf over the prescribed backbone. Running-time analysis and oracle checks are in the paper and Python package.
+    tool_setup: Lean, Mathlib, declaration and dependency audits, Comparator, and Python graph checks.
+status:
+  question_status: Claimed
+  result_status: Claimed
+  scope: Under Willson's graph and transmission axioms, observed character supports recover genomes on
+    a fixed network and locate parents of hybrid leaves. Under A1 through A4 a crossing detects a hybrid,
+    an isolated crossing can force its parents, and a bounded search over decorated graphs characterizes
+    every forced sampled parent triple. Active parents give an exact local test for full transmission
+    at a terminal hybrid. Lean proves the insertion criterion and explicit limits to identification.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex
-  notes: Source review, finite synthetic tests, and static statement alignment passed. Lean and Comparator were deferred.
+  status: AI reviewed and Lean verified
+  notes: The library and Solution pass the declaration audit. Comparator checks the theorem statements
+    against Challenge. Independent graph and carrier enumeration tests the search and the recognition
+    criteria on small tables.
+fidelity:
+  divergences: Finite indexed directed graphs represent the network. Mutation sets are finite sets of
+    natural numbers. The bounded search is a mathematical predicate. The implementation order, early rejection
+    tests and complexity analysis are outside Lean. The hidden-parent example verifies temporal assignments.
+    It does not assert a general equivalence with absence of pseudocycles.
 alignment:
   namespace: CharacterAnchorsChallenge
   statements:
-  - source: Theorem 1, private-site origin
-    lean: CharacterAnchorsChallenge.privateAtLeaf
+  - lean: CharacterAnchorsChallenge.privateAtLeaf
+    source: Lemma 2. Character supports consisting of one observation.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Theorem 2, normal-path anchor
-    lean: CharacterAnchorsChallenge.pairsAnchor
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.pairsAnchor
+    source: Lemma 3. Parent origin and normal path.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Theorem 2, parent when sampled
-    lean: CharacterAnchorsChallenge.sampledAnchor
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.sampledAnchor
+    source: Lemma 3. Direct edge under parental sampling.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Theorem 3, sole pool carrier
-    lean: CharacterAnchorsChallenge.soleCarrierForces
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.soleCarrierForces
+    source: Theorem 4. A sole carrier in a complete pool.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Theorem 3, two-parent certificate
-    lean: CharacterAnchorsChallenge.twoSoleCarriers
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.twoSoleCarriers
+    source: Theorem 4. Distinct sole carriers identify the hybrid and its parents.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Theorem 4, exact normal attachment
-    lean: CharacterAnchorsChallenge.singleAttachment
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.singleAttachment
+    source: Theorem 10. Insertion below a sampled parent.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Theorem 4, exact hybrid attachment
-    lean: CharacterAnchorsChallenge.pairAttachment
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.pairAttachment
+    source: Theorem 10. Insertion below two sampled parents.
     module: CharacterAnchors.Solution
-    status: draft
-  - source: Section 4, indistinguishable hidden parent
-    lean: CharacterAnchorsChallenge.hiddenParentAmbiguity
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.hiddenParentAmbiguity
+    source: Proposition 9. Hidden and sampled parent with the same observed table.
     module: CharacterAnchors.Solution
-    status: draft
-acknowledgements: Stephen J. Willson, Lean and Mathlib.
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.observedOrigin
+    source: Lemma 1. Character origin as most recent common ancestor.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.originDifference
+    source: Lemma 1. Origin by difference from immediate parents.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.observedGenome
+    source: Lemma 1. Genomes from normal paths and observed supports.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.privateSet
+    source: Lemma 2. Private set equals origin set at a leaf.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.differentAnchors
+    source: Lemma 3. Distinct support labels imply distinct parent origins.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.normalLeafData
+    source: Theorem 4. Normal leaf inheritance.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.hybridCoverage
+    source: Theorem 4. Coverage of the inherited set.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.completeCandidates
+    source: Theorem 4. The true parent configuration is on the list.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.crossingCharacterization
+    source: Lemma 5. Existence of a hybrid is equivalent to crossing supports.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.isolatedRecognition
+    source: Theorem 6. Recognition from an isolated crossing.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.separationActive
+    source: Lemma 7. Activity follows from parental separation and normal positivity.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.orientPair
+    source: Lemma 7. Orientation of a shared marker by strict containment.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.recognizeFork
+    source: Theorem 8. Recognition under active hybrid parents.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.fullTransmissionIff
+    source: Theorem 8. Exact test for a fully transmitting terminal pair.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.hybridParentExample
+    source: Proposition 9. Full transmission from a positive hybrid parent.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.activityAmbiguity
+    source: Proposition 9. The same local pattern at a hybrid leaf and a normal internal vertex.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.internalExample
+    source: Proposition 9. An isolated crossing can identify an internal hybrid.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.attachmentCriterion
+    source: Theorem 10. Exact feasibility for arbitrary backbone parents.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.vertexBounds
+    source: Lemma 11. Hybrid and vertex bounds in the sample and number of character supports.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.attainedBounds
+    source: Lemma 11. Joint attainment with a sampled root and a hybrid leaf.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.uniqueDecoration
+    source: Theorem 12. Unique recovery at fixed topology.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.exactSearch
+    source: Theorem 12. Exhaustive finite test of compatibility with a predicate.
+    module: CharacterAnchors.Solution
+    status: lean-verified
+  - lean: CharacterAnchorsChallenge.exactRecognition
+    source: Theorem 12. Forced sampled parent triple over all explanations.
+    module: CharacterAnchors.Solution
+    status: lean-verified

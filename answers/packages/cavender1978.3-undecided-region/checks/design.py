@@ -64,7 +64,7 @@ def relabel_law(ps, true):
     return tuple(out)
 
 
-def build_lp(n, m, alpha, weights=None):
+def build_lp(n, m, alpha, weights=None, *, squared=False):
     assert n >= 0 and m > 0 and 0 < alpha
     cs = counts(n)
     weights = weights or [F(1, len(cs))] * len(cs)
@@ -75,7 +75,7 @@ def build_lp(n, m, alpha, weights=None):
         a = [F(0)]*nv
         a[3*s:3*s+3] = [F(1)]*3
         rows[tuple(a)] = F(1)
-    grid = tuple(F(k, 2*m) for k in range(m+1))
+    grid = tuple(F(k*k, 2*m*m) if squared else F(k, 2*m) for k in range(m+1))
     laws = sorted(set(law(p) for p in product(grid, repeat=5)))
     for true in range(3):
         for ps in laws:
@@ -138,22 +138,56 @@ def certify(A, b, c, x, y):
     return primal
 
 
-def solve(n, m, alpha, weights=None):
-    cs, ws, A, b, c = build_lp(n, m, alpha, weights)
+def solve(n, m, alpha, weights=None, *, squared=False):
+    cs, ws, A, b, c = build_lp(n, m, alpha, weights, squared=squared)
     x, y, pivots = simplex(A, b, c)
     accepted = certify(A, b, c, x, y)
     gap = F(3*n, 4*m)
-    scale = alpha/(alpha+gap)
+    scale = F(m*m, 1+m*m)**(5*n) if squared else alpha/(alpha+gap)
     obj = 1-accepted
     repaired = 1-scale*accepted
     return {
         "n": n, "m": m, "alpha": str(alpha), "variables": len(c), "constraints": len(A),
-        "pivots": pivots, "grid_abstention": str(obj), "delta": str(gap),
+        "pivots": pivots, "grid_abstention": str(obj), "grid": "squared" if squared else "uniform",
+        **({} if squared else {"delta": str(gap)}),
         "scale": str(scale), "repaired_abstention": str(repaired),
-        "proved_gap_bound": str(gap/(alpha+gap)),
+        "proved_gap_bound": str(1-scale),
         "counts": cs, "weights": list(map(str, ws)), "primal": list(map(str, x)),
         "dual": list(map(str, y)), "certificate": "exact primal/dual equality"
     }
+
+
+
+def regret(n, m, alpha):
+    """Minimize excess abstention relative to every feasible competitor."""
+    cs, _, A, b, _ = build_lp(n, m, alpha, squared=True)
+    grid = tuple(F(k*k, 2*m*m) for k in range(m+1))
+    laws = sorted(set(relabel_law(law(p), i)
+                      for p in product(grid, repeat=5) for i in range(3)))
+    rows = [list(row)+[F(0)] for row in A]
+    rhs = list(b)
+    oracles = []
+    for ps in laws:
+        c = [mass for mass in count_law(n, ps, cs) for _ in range(3)]
+        x, y, _ = simplex(A, b, c)
+        value = certify(A, b, c, x, y)
+        rows.append([-v for v in c]+[F(1)])
+        rhs.append(1-value)
+        oracles.append({'law': list(map(str, ps)), 'commitment': str(value),
+                        'primal': list(map(str, x)), 'dual': list(map(str, y))})
+    c = [F(0)]*(3*len(cs))+[F(1)]
+    x, y, _ = simplex(rows, rhs, c)
+    optimum = 1-certify(rows, rhs, c, x, y)
+    # At one site, both error and pairwise regret interpolate from the corners.
+    scale = F(1) if n <= 1 else F(m*m, 1+m*m)**(5*n)
+    gap = 1-scale
+    return {'n': n, 'm': m, 'alpha': str(alpha), 'grid': 'squared',
+            'grid_regret': str(optimum), 'scale': str(scale),
+            'lower': str(max(F(0), optimum-gap)),
+            'upper': str(min(F(1), optimum+2*gap)), 'counts': cs,
+            'rule': [str(scale*v) for v in x[:-1]],
+            'primal': list(map(str, x)), 'dual': list(map(str, y)),
+            'oracles': oracles, 'certificate': 'exact primal/dual equality'}
 
 
 def main():
@@ -161,13 +195,20 @@ def main():
     parser.add_argument('--n', type=int, default=2)
     parser.add_argument('--m', type=int, default=1)
     parser.add_argument('--alpha', default='1/20')
+    parser.add_argument('--squared', action='store_true',
+                        help='Use j²/(2m²) and a multiplicative risk bound.')
+    parser.add_argument('--regret', action='store_true',
+                        help='Minimize worst excess abstention using the squared grid.')
     parser.add_argument('--out', type=Path)
     args = parser.parse_args()
-    result = solve(args.n, args.m, F(args.alpha))
+    if args.regret:
+        result = regret(args.n, args.m, F(args.alpha))
+    else:
+        result = solve(args.n, args.m, F(args.alpha), squared=args.squared)
     if args.out:
         args.out.write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps({k: v for k, v in result.items()
-                      if k not in ('counts', 'weights', 'primal', 'dual')}, indent=2))
+                      if k not in ('counts', 'weights', 'primal', 'dual', 'rule', 'oracles')}, indent=2))
 
 
 if __name__ == '__main__':

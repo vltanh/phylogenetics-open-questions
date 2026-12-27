@@ -1,8 +1,7 @@
 # Uniform multistate Fitch reconstruction when every edge is short
 
-**Result: Partial.** The finite-tree short-edge assertion of **gascuel2010.3**
-is **Claimed**. The separate multistate Yule critical-ratio assertion is
-not resolved here.
+The finite-tree short-edge bound answers part of **gascuel2010.3**.
+The multistate Yule critical ratio remains open in this analysis.
 
 This addresses Conjecture 2.4 in Gascuel and Steel, *Inferring ancestral
 sequences in taxon-rich phylogenies* (2010),
@@ -83,21 +82,17 @@ unary chain does not satisfy the theorem's tree hypothesis.
 
 ## Verification
 
-**Source-reviewed, uncompiled Lean draft.** The package has **21 matching
-Palomar target signatures**, independently copied definitions, and complete
-proof source outside intentional Challenge placeholders. No kernel checking,
-executed axiom audit, Comparator/NanoDa run, external submission or human peer
-review is claimed.
-
-Independent exact checks cover 87,380 set pairs, 486 conditional channel
-models, 198,990 complete hidden-state histories, four polynomial identities
-and 1,001 rational parameter values. They compare the direct hidden-state
-law with the recursive Fitch law. These computations support the source
-review; the uniform theorem is established by the mathematical induction.
+The Lean kernel checks the finite-tree estimates and sharpness constructions.
+The library and Solution proofs use only the standard Lean axioms. The exact
+finite checks compare the recursive law with direct enumeration of hidden
+states and test the polynomial identities over the rationals.
 
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/sync_submission.py --check
+cd lean
+lake build
+lake env lean scripts/Audit.lean
 ```
 
 ## Prior work and remaining question
@@ -112,9 +107,7 @@ this package.
 could not be retrieved during the source audit, so comparison against its full
 proof remains necessary. The accessible article does not state the present
 arbitrary-finite-tree bound; that absence does not establish novelty.
-[Source review](docs/SOURCE_REVIEW.md) records the limitation and repository
-exclusions. [Research log](docs/RESEARCH_LOG.md) records the selection, the
-superseded weaker bound and what is not resolved here.
+See the [source review](docs/SOURCE_REVIEW.md) and [research log](docs/RESEARCH_LOG.md).
 
 The user directed this research. OpenAI ChatGPT agents developed and reviewed
 the mathematics, manuscript, source proofs and independent checks. The parent

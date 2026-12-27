@@ -65,7 +65,8 @@ theorem esCoeff_support (F : Finset (Finset α)) (C : Finset α) (x : α)
     intro D hd hxD
     rw [esCoeff_rec]
     have hclean : indicator (clean F D) x = 0 := by
-      simp [indicator, fun h => hxD (clean_subset F D h)]
+      have h : x ∉ clean F D := fun hx => hxD (clean_subset F D hx)
+      simp [indicator, h]
     have hsum : (∑ E ∈ (children F D).attach, esCoeff F E.1 x) = 0 := by
       apply Finset.sum_eq_zero
       intro E hE
@@ -82,7 +83,7 @@ theorem esCoeff_support (F : Finset (Finset α)) (C : Finset α) (x : α)
 /-- Lemma 2.1: equivalence with the source's three-case definition, including clean taxa. -/
 theorem esCoeff_source_cases (F : Finset (Finset α)) (C : Finset α) (x : α) :
     esCoeff F C x = if x ∉ C then 0 else
-      if x ∈ clean F C then 1 / arity F C else
+      if x ∈ clean F C then (1 : ℝ) / arity F C else
         (∑ D ∈ (children F C).attach, esCoeff F D.1 x) / arity F C := by
   by_cases hx : x ∈ C
   · simp only [hx, not_true_eq_false, if_false]
@@ -120,7 +121,7 @@ theorem coefficients_of_balanced {F : Finset (Finset α)} (hF : Valid F)
             exact Finset.card_lt_card (child_ssubset D.property)
           · rfl
           · exact child_mem D.property
-        _ = _ := by rw [Finset.sum_attach]
+        _ = _ := Finset.sum_attach (children F C) (fun D => uniformCoeff D x)
     rw [esCoeff_rec, hsum, hb C hC x]
     exact mul_div_cancel_left₀ (uniformCoeff C x) (arity_ne_zero (hF C hC))
   intro C hC x
@@ -137,7 +138,7 @@ theorem balanced_of_coefficients {F : Finset (Finset α)} (hF : Valid F)
         apply Finset.sum_congr rfl
         intro D hD
         exact he D.1 (child_mem D.property) x
-      _ = _ := by rw [Finset.sum_attach]
+      _ = _ := Finset.sum_attach (children F C) (fun D => uniformCoeff D x)
   have hh := he C hC x
   rw [esCoeff_rec, hsum] at hh
   simpa [mul_comm] using (div_eq_iff (arity_ne_zero (hF C hC))).mp hh
@@ -253,7 +254,7 @@ theorem es_complete {F : Finset (Finset α)} (hF : Valid F) {C : Finset α}
             · exact child_mem E.property
           _ = _ := by simp
       _ = 1 := by
-        have hn := arity_ne_zero (hF D hD)
+        have hn := arity_ne_zero (F := F) (hF D hD)
         convert div_self hn using 1 <;> simp [arity, Nat.cast_add, add_comm]
   exact aux C.card C rfl hC
 
@@ -277,7 +278,7 @@ theorem discrepancy_sum_zero {F : Finset (Finset α)} (hF : Valid F)
 
 theorem children_singleton {F : Finset (Finset α)} (hF : Valid F) (y : α) :
     children F {y} = ∅ := by
-  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  apply Finset.eq_empty_of_forall_notMem
   intro D hD
   have hlt := Finset.card_lt_card (child_ssubset hD)
   have hpos := Finset.card_pos.mpr (hF D (child_mem hD))
@@ -291,6 +292,12 @@ theorem uniform_singleton (y x : α) :
 theorem es_singleton {F : Finset (Finset α)} (hF : Valid F) (y x : α) :
     esCoeff F {y} x = if x = y then 1 else 0 := by
   rw [esCoeff_rec]
+  have hz : (∑ D ∈ (children F {y}).attach, esCoeff F D.1 x) = 0 := by
+    apply Finset.sum_eq_zero
+    intro D _
+    have hn : (children F {y}).Nonempty := ⟨D.1, D.2⟩
+    exact (hn.ne_empty (children_singleton hF y)).elim
+  rw [hz]
   simp [children_singleton hF, clean, arity, indicator]
 
 /-- Lemma 3.1: adding singleton weights calibrates both indices in exactly the same way. -/

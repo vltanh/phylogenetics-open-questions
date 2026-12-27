@@ -3,7 +3,7 @@ import Mathlib
 /-!
 Finite multinomial likelihood, with its zero-support convention made explicit.
 `Score` is used only when `FiniteAt` holds.  A competitor violating `FiniteAt`
-has extended log likelihood minus infinity, not the real-valued `log 0` score.
+has extended log likelihood minus infinity.
 -/
 namespace MLRegions
 open scoped BigOperators
@@ -42,7 +42,7 @@ def StrictOptimal (M : Set (Vector ι)) (p q : Vector ι) : Prop :=
 def Region (M A : Set (Vector ι)) : Set (Vector ι) :=
   {p | ∃ q ∈ A, Optimal M p q}
 
-/-- B is the union of competing topology models. -/
+/-- Competitors in B must lose strictly. -/
 def SeparatedRegion (M A B : Set (Vector ι)) : Set (Vector ι) :=
   {p | ∃ q ∈ A, Optimal M p q ∧
     ∀ r ∈ B, FiniteAt p r → Score p r < Score p q}
@@ -51,7 +51,7 @@ def SeparatedRegion (M A B : Set (Vector ι)) : Set (Vector ι) :=
 def SelectedRegion (A : Set (Vector ι)) (select : Vector ι → Vector ι) :
     Set (Vector ι) := {p | Probability p ∧ select p ∈ A}
 
-/-- Literal three-stage connecting path: data, fitted model path, data. -/
+/-- Data paired with a maximizing distribution in the specified set. -/
 def Incidence (M A : Set (Vector ι)) : Set (Vector ι × Vector ι) :=
   {z | z.2 ∈ A ∧ Optimal M z.1 z.2}
 

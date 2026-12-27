@@ -44,9 +44,9 @@ theorem foreign_right (δ y s : ℝ) (hy : 0 ≤ y) (hs : 0 ≤ s) (hδ : s * y 
       rw [abs_of_nonpos ht']
       have hp : 0 ≤ δ + s * y := by nlinarith [mul_nonneg hs hy]
       have hprod := mul_nonpos_of_nonneg_of_nonpos hp ht'
-      have hbase := he.2 0
-      simp only [sub_zero, mul_zero] at hbase
-      nlinarith [sq_nonneg t, mul_nonneg (sq_nonneg s) (sq_nonneg t)]
+      calc
+        _ ≤ δ ^ 2 + y ^ 2 := by simpa only [sub_zero, mul_zero, sub_neg_eq_add, neg_sq] using he.2 0
+        _ ≤ _ := by nlinarith [sq_nonneg t, mul_nonneg (sq_nonneg s) (sq_nonneg t)]
 
 theorem foreign_middle (δ y s : ℝ) (hlo : -(s * y) ≤ δ) (hhi : δ ≤ s * y) :
     ∀ t, δ ^ 2 + y ^ 2 ≤ (δ - t) ^ 2 + (y + s * |t|) ^ 2 := by
@@ -101,12 +101,13 @@ theorem crossing_projection (D : Sample I K) (j k : K) (b s : ℝ)
       simp only [pairCost, residual, hj, ↓reduceIte]
       convert h.2 t using 1 <;> ring
   · by_cases hk : D.page i = k
-    · have h := euclidean_projection (D.x i - b) (-D.y i) s
+    · have hkj : k ≠ j := fun h => hj (hk.trans h)
+      have h := euclidean_projection (D.x i - b) (-D.y i) s
       constructor
-      · simp only [pairCost, projection, residual, hj, hk, ↓reduceIte]
+      · simp only [pairCost, projection, residual, hj, hk, hkj, ↓reduceIte]
         convert h.1 using 1 <;> ring
       · intro t
-        simp only [pairCost, residual, hj, hk, ↓reduceIte]
+        simp only [pairCost, residual, hj, hk, hkj, ↓reduceIte]
         convert h.2 t using 1 <;> ring
     · have h := foreign_projection_min (D.x i - b) (D.y i) s (hy i) hs
       constructor

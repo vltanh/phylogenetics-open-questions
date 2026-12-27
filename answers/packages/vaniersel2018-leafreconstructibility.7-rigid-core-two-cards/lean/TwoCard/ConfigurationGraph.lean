@@ -111,7 +111,8 @@ theorem pairingGraph_arc_one_le {Stub : Type*} [Fintype Stub]
       mul_nonneg (pairing_delta_nonneg (owner s) (owner t))
         (pairing_delta_nonneg (owner (P.mate s)) (owner (P.mate t))))
     (Finset.mem_univ s)
-  simpa only [delta_self,one_mul] using h
+  simp only [delta_self,one_mul] at h
+  exact h
 
 private theorem sum_supported_on_embedding {A B : Type*} [Fintype A] [Fintype B]
     (E : A↪B) (f : B→ℤ) (hzero : ∀ b, (¬∃ a,E a=b) → f b=0) :
@@ -202,7 +203,7 @@ theorem splice_arc_identity {Core Label : Type*} [Fintype Core] [Fintype Label]
     exact Fintype.sum_sum_type _
   rw [hports] at hsplit
   rw [Fintype.sum_prod_type] at hcore
-  simp only [Fintype.sum_bool,flip] at hcore
+  simp only [Fintype.sum_bool,flip, Bool.not_false, Bool.not_true] at hcore
   have hcombine :
       (∑ i : Label,
         (delta u (owner (M.ends (i,true)))*(delta v (parent i)-delta v (owner (M.ends (i,false))))+
@@ -401,7 +402,7 @@ theorem nonsimple_core_has_marked_defect {Core Label : Type*}
     intro i
     have hi : ¬MarkedDefect M owner i := fun h => hnone ⟨i,h⟩
     unfold MarkedDefect at hi
-    push_neg at hi
+    push Not at hi
     exact ⟨hi.1,by omega⟩
   have hcS := pairingGraph_supported M.pairing owner
   have hcY := pairingGraph_symmetric M.pairing owner

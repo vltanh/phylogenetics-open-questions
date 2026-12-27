@@ -1,6 +1,6 @@
-# Research and source review record
+# Mathematical scope
 
-Date: 2026-11-29. This is an AI-agent review record, not a human referee report or kernel certificate.
+Observations are disjoint pairs of independent sites in the binary quartet model. The anytime bound applies to predictable admissible factors. The expected log optimum assumes a positive alternative. The streaming program and asymptotic interpretation are external.
 
 ## Selection
 
@@ -23,9 +23,7 @@ Definitions use the actual finite models and do not assume a desired conclusion 
 The independent challenge copies the definitions, and its solution has identical target signatures.
 The static synchronization script enforces these copies; it does not establish type correctness.
 
-The exact computational checks are corroborating finite evidence. The pinned Lean build and local axiom audit passed for all 30 formal targets. The audit
-permits `propext`, `Quot.sound`, and `Classical.choice`. The independent Challenge has
-30 intentional placeholders. Comparator and NanoDa validation are pending.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 All PDF pages were rendered and inspected for clipping, overflow, missing glyphs and layout issues.
 The metadata validates against the included official `formalization.yaml` v0.4 schema. The archive

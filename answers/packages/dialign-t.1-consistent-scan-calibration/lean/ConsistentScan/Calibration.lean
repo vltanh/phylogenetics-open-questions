@@ -107,7 +107,8 @@ theorem placement_budget_sum (prior : S → ℚ) :
   intro s _
   have hn : (Fintype.card (E s) : ℚ) ≠ 0 := by
     exact_mod_cast (Fintype.card_ne_zero : Fintype.card (E s) ≠ 0)
-  simp [hn]
+  change (∑ _ : E s, prior s / (Fintype.card (E s) : ℚ)) = prior s
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm, div_mul_cancel₀ _ hn]
 
 /-- Source-independent calibration theorem, applied later to literal fragment
 placements and their actual full-sequence null scores. It never assumes the

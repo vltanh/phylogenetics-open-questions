@@ -1,120 +1,12 @@
-import Mathlib
+module
 
-set_option autoImplicit false
+public import CharacterAnchors.SearchDefs
 
-open scoped BigOperators
+@[expose] public section
+
+open CharacterAnchors Finset
 
 namespace CharacterAnchorsChallenge
-
-abbrev Genome := Finset ℕ
-
-structure Network (n : ℕ) where
-  root : Fin n
-  arcs : Finset (Fin n × Fin n)
-  observed : Finset (Fin n)
-  mutated : Fin n → Genome
-  origin : Fin n → Genome
-
-def Arc {n : ℕ} (N : Network n) (u v : Fin n) : Prop := (u, v) ∈ N.arcs
-
-def Anc {n : ℕ} (N : Network n) (u v : Fin n) : Prop :=
-  Relation.ReflTransGen (Arc N) u v
-
-def Parents {n : ℕ} (N : Network n) (v : Fin n) : Finset (Fin n) :=
-  Finset.univ.filter (fun u => (u, v) ∈ N.arcs)
-
-def Children {n : ℕ} (N : Network n) (u : Fin n) : Finset (Fin n) :=
-  Finset.univ.filter (fun v => (u, v) ∈ N.arcs)
-
-def Normal {n : ℕ} (N : Network n) (v : Fin n) : Prop := (Parents N v).card ≤ 1
-
-def Hybrid {n : ℕ} (N : Network n) (v : Fin n) : Prop := 2 ≤ (Parents N v).card
-
-def Leaf {n : ℕ} (N : Network n) (v : Fin n) : Prop := Children N v = ∅
-
-def NormalPath {n : ℕ} (N : Network n) (u v : Fin n) : Prop :=
-  Relation.ReflTransGen (fun a b => Arc N a b ∧ Normal N b) u v
-
-def GraphAxioms {n : ℕ} (N : Network n) : Prop :=
-  (∀ v, Anc N N.root v ∧ ¬ Relation.TransGen (Arc N) v v) ∧
-  (∀ u v, Arc N u v → ¬ ∃ w, w ≠ u ∧ w ≠ v ∧ Anc N u w ∧ Anc N w v) ∧
-  N.root ∈ N.observed ∧
-  (∀ v, (Children N v).card ≤ 1 → v ∈ N.observed) ∧
-  (∀ v, ∃ x ∈ N.observed, NormalPath N v x)
-
-def MutationalAxioms {n : ℕ} (N : Network n) : Prop :=
-  (∀ v, N.origin v ⊆ N.mutated v) ∧
-  (∀ u v, u ≠ v → Disjoint (N.origin u) (N.origin v)) ∧
-  N.mutated N.root = ∅ ∧ N.origin N.root = ∅ ∧
-  (∀ u v, Arc N u v → Normal N v → N.mutated v = N.mutated u ∪ N.origin v) ∧
-  ∀ v, Hybrid N v →
-    N.mutated v = N.origin v ∪
-      (Parents N v).biUnion (fun p => N.mutated v ∩ N.mutated p) ∧
-    ∀ p, Arc N p v → N.origin p ⊆ N.mutated v
-
-def SimpleHomoplasy {n : ℕ} (N : Network n) : Prop := GraphAxioms N ∧ MutationalAxioms N
-
-def PositiveNormals {n : ℕ} (N : Network n) : Prop :=
-  ∀ v, v ≠ N.root → Normal N v → (N.origin v).Nonempty
-
-def AtMostTwo {n : ℕ} (N : Network n) : Prop := ∀ v, (Parents N v).card ≤ 2
-
-def SeparatedParents {n : ℕ} (N : Network n) : Prop :=
-  ∀ p h, Arc N p h → Hybrid N h →
-    Normal N p ∧ ∀ c, Arc N p c → c ≠ h → Normal N c
-
-def ParentalLoss {n : ℕ} (N : Network n) : Prop :=
-  ∀ p h, Arc N p h → Hybrid N h → N.mutated h ∩ N.mutated p ⊂ N.mutated p
-
-def Temporal {n : ℕ} (N : Network n) : Prop :=
-  ∃ t : Fin n → ℕ, (∀ u v, Arc N u v → t u < t v) ∧
-    ∀ p q x, Arc N p x → Arc N q x → t p = t q
-
-def support {n : ℕ} (N : Network n) (i : ℕ) : Finset (Fin n) :=
-  N.observed.filter (fun v => i ∈ N.mutated v)
-
-def privateSites {n : ℕ} (N : Network n) (x : Fin n) : Genome :=
-  (N.mutated x).filter (fun i => support N i = {x})
-
-def inherited {n : ℕ} (N : Network n) (x : Fin n) : Genome :=
-  N.mutated x \ privateSites N x
-
-def ParentPool {n : ℕ} (N : Network n) (x : Fin n) (Y : Finset (Fin n)) : Prop :=
-  Y ⊆ N.observed ∧ x ∉ Y ∧ Parents N x ⊆ Y
-
-def SoleCarrier {n : ℕ} (N : Network n) (x : Fin n)
-    (Y : Finset (Fin n)) (p : Fin n) (i : ℕ) : Prop :=
-  i ∈ inherited N x ∧ support N i ∩ Y = {p}
-
-def normalCandidate {n : ℕ} (N : Network n) (x p : Fin n) : Prop :=
-  (privateSites N x).Nonempty ∧ N.mutated p = inherited N x
-
-def pairCandidate {n : ℕ} (N : Network n) (x p q : Fin n) : Prop :=
-  p ≠ q ∧ inherited N x ⊆ N.mutated p ∪ N.mutated q
-
-def newOrigin {n : ℕ} (B : Network n) (G : Genome) : Genome :=
-  G \ B.observed.biUnion B.mutated
-
-structure Extension (n : ℕ) where
-  network : Network (n + 1)
-  old : Fin n ↪ Fin (n + 1)
-  leaf : Fin (n + 1)
-
-def Extends {n : ℕ} (E : Extension n) (B : Network n)
-    (G : Genome) (P : Finset (Fin n)) : Prop :=
-  (∀ x, x = E.leaf ↔ ¬ ∃ v, E.old v = x) ∧
-  E.network.root = E.old B.root ∧ Leaf E.network E.leaf ∧
-  E.leaf ∈ E.network.observed ∧ E.network.mutated E.leaf = G ∧
-  (∀ v, (E.old v ∈ E.network.observed ↔ v ∈ B.observed) ∧
-    E.network.mutated (E.old v) = B.mutated v ∧
-    E.network.origin (E.old v) = B.origin v ∧
-    (Arc E.network (E.old v) E.leaf ↔ v ∈ P)) ∧
-  ∀ u v, Arc E.network (E.old u) (E.old v) ↔ Arc B u v
-
-def CanAttach {n : ℕ} (B : Network n) (G : Genome) (P : Finset (Fin n)) : Prop :=
-  ∃ E : Extension n, Extends E B G P ∧ SimpleHomoplasy E.network ∧
-    PositiveNormals E.network ∧ AtMostTwo E.network
-
 
 theorem privateAtLeaf {n : ℕ} {N : Network n} {x : Fin n} {i : ℕ}
     (hn : SimpleHomoplasy N) (hx : x ∈ N.observed) :
@@ -175,6 +67,148 @@ theorem hiddenParentAmbiguity :
       Leaf N₁ x ∧ Leaf N₂ x ∧
       support N₁ i = {x, p} ∧ support N₁ j = {x, q} ∧
       Parents N₁ x = {p, q} ∧ Parents N₂ x = {u, q} ∧ p ≠ u := by
+  sorry
+
+theorem observedOrigin {n : ℕ} {N : Network n} {v : Fin n} {i : ℕ}
+    (h : SimpleHomoplasy N) :
+    i ∈ N.origin v ↔ (support N i).Nonempty ∧ LastCommon N (support N i) v := by
+  sorry
+
+theorem originDifference {n : ℕ} {N : Network n} {v : Fin n} (h : SimpleHomoplasy N) :
+    N.origin v = N.mutated v \ (Parents N v).biUnion N.mutated := by
+  sorry
+
+theorem observedGenome {n : ℕ} {N : Network n} {v : Fin n} {i : ℕ}
+    (h : SimpleHomoplasy N) :
+    i ∈ N.mutated v ↔ ∃ u, LastCommon N (support N i) u ∧ Anc N u v ∧
+      ∃ a ∈ support N i, NormalPath N v a := by
+  sorry
+
+theorem privateSet {n : ℕ} {N : Network n} {x : Fin n}
+    (h : SimpleHomoplasy N) (hl : Leaf N x) : privateSites N x = N.origin x := by
+  sorry
+
+theorem differentAnchors {n : ℕ} {N : Network n} {x p q : Fin n} {i j : ℕ}
+    (h : SimpleHomoplasy N) (hl : Leaf N x) (hh : Hybrid N x)
+    (xp : x ≠ p) (xq : x ≠ q) (pq : p ≠ q)
+    (pi : support N i = {x,p}) (qj : support N j = {x,q}) :
+    ∃ u v, u ≠ v ∧ Arc N u x ∧ Arc N v x ∧ NormalPath N u p ∧ NormalPath N v q ∧
+      i ∈ N.origin u ∧ j ∈ N.origin v := by
+  sorry
+
+theorem normalLeafData {n : ℕ} {N : Network n} {x p : Fin n}
+    (h : SimpleHomoplasy N) (hl : Leaf N x) (hn : Normal N x) (px : Arc N p x) :
+    N.mutated p = inherited N x := by
+  sorry
+
+theorem hybridCoverage {n : ℕ} {N : Network n} {x p q : Fin n}
+    (h : SimpleHomoplasy N) (hl : Leaf N x) (e : Parents N x = {p,q}) :
+    inherited N x ⊆ N.mutated p ∪ N.mutated q := by
+  sorry
+
+theorem completeCandidates {n : ℕ} {N : Network n} {x : Fin n} {Y : Finset (Fin n)}
+    (h : SimpleHomoplasy N) (hl : Leaf N x) (hne : x ≠ N.root)
+    (hk : AtMostTwo N) (hpos : PositiveNormals N) (pool : ParentPool N x Y) :
+    (∃ p ∈ Y, normalCandidate N x p ∧ Parents N x = {p}) ∨
+    ∃ p ∈ Y, ∃ q ∈ Y, pairCandidate N x p q ∧ Parents N x = {p,q} := by
+  sorry
+
+theorem crossingCharacterization {n : ℕ} {N : Network n} (h : SimpleHomoplasy N)
+    (pos : PositiveNormals N) :
+    (∃ x, Hybrid N x) ↔ ∃ i j, Cross (support N i) (support N j) := by
+  sorry
+
+theorem isolatedRecognition {n : ℕ} {N : Network n} {x p q : Fin n}
+    (h : SimpleHomoplasy N) (hk : AtMostTwo N) (pos : PositiveNormals N)
+    (iso : Isolated N x p q) (cross : ∃ i j, Cross (support N i) (support N j))
+    (emptyX : privateSites N x = ∅) (emptyP : privateSites N p = ∅)
+    (emptyQ : privateSites N q = ∅) (pq : p ≠ q) :
+    Hybrid N x ∧ Parents N x = {p,q} ∧ Children N p = {x} ∧ Children N q = {x} := by
+  sorry
+
+theorem separationActive {n : ℕ} {N : Network n} (g : GraphAxioms N)
+    (pos : PositiveNormals N) (sep : SeparatedParents N) : ActiveParents N := by
+  sorry
+
+theorem orientPair {n : ℕ} {N : Network n} {x p : Fin n} {i : ℕ}
+    (h : SimpleHomoplasy N) (pos : PositiveNormals N) (act : ActiveParents N)
+    (hs : support N i = {x,p}) (sub : N.mutated p ⊂ N.mutated x) :
+    i ∈ N.origin p := by
+  sorry
+
+theorem recognizeFork {n : ℕ} {N : Network n} {x p q : Fin n}
+    (h : SimpleHomoplasy N) (hk : AtMostTwo N) (pos : PositiveNormals N)
+    (act : ActiveParents N) (f : LabeledFork N x p q) : TerminalFork N x p q := by
+  sorry
+
+theorem fullTransmissionIff {n : ℕ} {N : Network n} {x p q : Fin n}
+    (h : SimpleHomoplasy N) (hk : AtMostTwo N) (pos : PositiveNormals N)
+    (act : ActiveParents N) :
+    LabeledFork N x p q ↔ TerminalFork N x p q ∧
+      N.mutated p ∪ N.mutated q ⊆ N.mutated x := by
+  sorry
+
+theorem hybridParentExample :
+    ∃ N : Network 6, ∃ x p q : Fin 6, SimpleHomoplasy N ∧
+      PositiveNormals N ∧ AtMostTwo N ∧ ActiveParents N ∧
+      LabeledFork N x p q ∧ TerminalFork N x p q ∧
+      Hybrid N p ∧ ¬ SeparatedParents N ∧ ¬ ParentalLoss N := by
+  sorry
+
+theorem activityAmbiguity :
+    ∃ A : Network 8, ∃ B : Network 9, ∃ x p q : Fin 8,
+      SimpleHomoplasy A ∧ SimpleHomoplasy B ∧ PositiveNormals A ∧ PositiveNormals B ∧
+      AtMostTwo A ∧ AtMostTwo B ∧
+      B.observed = A.observed.image Fin.castSucc ∧
+      (∀ v ∈ A.observed, B.mutated v.castSucc = A.mutated v) ∧
+      ActiveParents A ∧ ¬ ActiveParents B ∧
+      LabeledFork A x p q ∧ LabeledFork B x.castSucc p.castSucc q.castSucc ∧
+      TerminalFork A x p q ∧ Normal B x.castSucc ∧ ¬ Leaf B x.castSucc := by
+  sorry
+
+theorem internalExample :
+    ∃ N : Network 6, ∃ x p q : Fin 6, SimpleHomoplasy N ∧ AtMostTwo N ∧ PositiveNormals N ∧
+      Isolated N x p q ∧ (∃ i j, Cross (support N i) (support N j)) ∧
+      (∀ y ∈ N.observed, privateSites N y = ∅) ∧ p ≠ q ∧ Hybrid N x ∧
+      Parents N x = {p,q} ∧ ¬ Leaf N x := by
+  sorry
+
+theorem attachmentCriterion {n : ℕ} {B : Network n} {P : Finset (Fin n)} {G : Genome}
+    (hb : SimpleHomoplasy B) (hpos : PositiveNormals B) (hk : AtMostTwo B) :
+    CanAttach B G P ↔ P.Nonempty ∧ P.card ≤ 2 ∧ Independent B P ∧
+      (P.card ≤ 1 → (newOrigin B G).Nonempty ∧
+        ∀ p ∈ P, B.mutated p = G \ newOrigin B G) ∧
+      (2 ≤ P.card → G \ newOrigin B G ⊆ P.biUnion B.mutated ∧
+        ∀ p ∈ P, B.origin p ⊆ G) := by
+  sorry
+
+theorem vertexBounds {n : ℕ} {N : Network n}
+    (h : SimpleHomoplasy N) (hk : AtMostTwo N) (pos : PositiveNormals N) :
+    (univ.filter fun v => 2 ≤ (Parents N v).card).card ≤ N.observed.card - 3 ∧
+    n ≤ N.observed.card + (N.observed.card - 2) + (N.observed.card - 3) ∧
+    n ≤ 1 + (N.observed.card - 3) + (signatures N).card := by
+  sorry
+
+theorem attainedBounds :
+    ∃ N : Network 7, SimpleHomoplasy N ∧ AtMostTwo N ∧ PositiveNormals N ∧
+      N.observed.card = 4 ∧ (signatures N).card = 5 ∧
+      (univ.filter fun v => 2 ≤ (Parents N v).card).card = 1 := by
+  sorry
+
+theorem uniqueDecoration {n : ℕ} {N T : Network n} (h : SimpleHomoplasy N)
+    (root : T.root = N.root) (arcs : T.arcs = N.arcs) (obs : T.observed = N.observed)
+    (sample : ∀ a ∈ N.observed, T.mutated a = N.mutated a) : decorate T = N := by
+  sorry
+
+theorem exactSearch {k : ℕ} (r : Fin k) (D : Table k) (property : Test k) :
+    Search r D property ↔ ∃ n, ∃ N : Network n, ∃ l, Fits r D N l ∧ property n N l := by
+  sorry
+
+theorem exactRecognition {k : ℕ} (r x p q : Fin k) (D : Table k) :
+    Certified r x p q D ↔
+    (∃ n, ∃ N : Network n, ∃ l, Fits r D N l) ∧
+    (∀ n, ∀ N : Network n, ∀ l, Fits r D N l →
+      Hybrid N (l x) ∧ Parents N (l x) = {l p,l q}) := by
   sorry
 
 end CharacterAnchorsChallenge

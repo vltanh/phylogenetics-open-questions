@@ -1,6 +1,8 @@
-import SparseConsensus.Main
+module
+public import SparseConsensus.Rounded
 
-/-! Uncompiled proof draft for the independent Challenge statements. -/
+public section
+open scoped Classical
 
 namespace SparseConsensusChallenge
 
@@ -70,5 +72,71 @@ theorem sparse_trace_optimal {E : Finset Point} {w : Point → ℚ}
     (h : SparseTrace E w I J l) :
     Admissible E I J l ∧ chainWeight w l = rectangleScore E w I J := by
   exact SparseConsensus.sparse_trace_optimal hpos h
+
+theorem effective_dense (E : Finset Point) (step : Extension) (I J : ℕ) :
+    denseScore E (effectiveWeight E step) I J = extendedDense E step I J := by
+  exact SparseConsensus.effective_dense E step I J
+
+theorem effective_endpoint (E : Finset Point) (step : Extension)
+    (hpos : PositiveCoordinates E) (p : Point) :
+    extendedLabel E step p = endpointScore E (effectiveWeight E step) p := by
+  exact SparseConsensus.effective_endpoint E step hpos p
+
+theorem extended_equal (E : Finset Point) (step : Extension)
+    (hpos : PositiveCoordinates E) (I J : ℕ) :
+    extendedBox E step I J = extendedDense E step I J := by
+  exact SparseConsensus.extended_equal E step hpos I J
+
+theorem extended_diagonal (E : Finset Point) (step : Extension)
+    (hpos : PositiveCoordinates E) (I J : ℕ) :
+    (I + 1, J + 1) ∈ Maximizers E (effectiveWeight E step) (I + 1) (J + 1) ↔
+      (I + 1, J + 1) ∈ E ∧ step (I + 1, J + 1) (extendedDense E step I J) =
+        extendedDense E step (I + 1) (J + 1) := by
+  exact SparseConsensus.extended_diagonal E step hpos I J
+
+theorem extended_up (E : Finset Point) (step : Extension)
+    (hpos : PositiveCoordinates E) (I J : ℕ)
+    (hv : 0 < extendedDense E step (I + 1) (J + 1)) :
+    (∃ p, Eligible (Maximizers E (effectiveWeight E step) (I + 1) (J + 1)) I (J + 1) p) ↔
+      extendedDense E step I (J + 1) = extendedDense E step (I + 1) (J + 1) := by
+  exact SparseConsensus.extended_up E step hpos I J hv
+
+theorem extended_trace (E : Finset Point) (step : Extension) (hpos : PositiveCoordinates E)
+    (I J : ℕ) (l : List Point) :
+    ExtendedTrace E step I J l ↔ numericTrace E step I J = l := by
+  exact SparseConsensus.extended_trace E step hpos I J l
+
+theorem extended_attains (E : Finset Point) (step : Extension) (hpos : PositiveCoordinates E)
+    (I J : ℕ) (l : List Point) (h : ExtendedTrace E step I J l) :
+    Admissible E I J l ∧ foldedScore step l = extendedDense E step I J := by
+  exact SparseConsensus.extended_attains E step hpos I J l h
+
+theorem extended_optimal (E : Finset Point) (step : Extension)
+    (hpos : PositiveCoordinates E) (hm : ∀ p ∈ E, Monotone (step p)) (I J : ℕ) :
+    IsGreatest {v : ℚ | ∃ l, Admissible E I J l ∧ foldedScore step l = v}
+      (extendedDense E step I J) := by
+  exact SparseConsensus.extended_optimal E step hpos hm I J
+
+theorem support_bound (alignments : Finset ℕ) (pairs : ℕ → Finset Point)
+    (E : Finset Point) (n m : ℕ)
+    (hc : E ⊆ alignments.biUnion pairs)
+    (hr : ∀ i ∈ alignments, (pairs i).card ≤ n)
+    (hs : ∀ i ∈ alignments, (pairs i).card ≤ m) :
+    E.card ≤ ∑ i ∈ alignments, (pairs i).card ∧
+    (∑ i ∈ alignments, (pairs i).card) ≤ alignments.card * min n m := by
+  exact SparseConsensus.support_bound alignments pairs E n m hc hr hs
+
+theorem trace_length (E : Finset Point) (hpos : PositiveCoordinates E)
+    (I J : ℕ) (l : List Point) (h : Admissible E I J l) :
+    l.length ≤ min I J := by
+  exact SparseConsensus.trace_length E hpos I J l h
+
+theorem extension_regret (E : Finset Point) (step : Extension) (w : Point → ℚ)
+    (hpos : PositiveCoordinates E) (ε : ℚ) (he : 0 ≤ ε)
+    (herr : ∀ p ∈ E, |effectiveWeight E step p - w p| ≤ ε)
+    (I J : ℕ) (l : List Point) (hl : ExtendedTrace E step I J l) :
+    denseScore E w I J - chainWeight w l ≤
+      2 * (min I J : ℕ) * ε := by
+  exact SparseConsensus.extension_regret E step w hpos ε he herr I J l hl
 
 end SparseConsensusChallenge

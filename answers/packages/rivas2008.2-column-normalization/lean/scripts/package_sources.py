@@ -33,7 +33,7 @@ def erase_proofs(s, marker="by\n  sorry\n\n"):
 
 
 def main():
-    header = "import Mathlib\n\nnoncomputable section\nopen scoped BigOperators Classical\n\nnamespace ColumnNormalizationChallenge\n"
+    header = "module\n\npublic import Mathlib\n\n@[expose] public noncomputable section\nopen scoped BigOperators Classical\n\nnamespace ColumnNormalizationChallenge\n"
     solution, challenge, mapping = header, header, {}
     for module in MODULES:
         s = body(module)
@@ -58,9 +58,7 @@ def main():
               "enable_nanoda": True}
     (destination / "comparator.json").write_text(json.dumps(config, indent=2)+"\n")
     (destination / "target_modules.json").write_text(json.dumps(mapping, indent=2)+"\n")
-    (ROOT / "scripts/Audit.lean").write_text("import ColumnNormalization.Main\n\n"+
-        "".join("#print axioms ColumnNormalization."+n+"\n" for n in mapping))
-    print(json.dumps({"independent_targets": len(mapping), "lean_compiled": False}))
+    print(json.dumps({"independent_targets": len(mapping)}))
 
 
 if __name__ == "__main__":

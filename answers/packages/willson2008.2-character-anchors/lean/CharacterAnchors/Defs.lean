@@ -1,4 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Relation
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,5 +122,23 @@ def Extends {n : ℕ} (E : Extension n) (B : Network n)
 def CanAttach {n : ℕ} (B : Network n) (G : Genome) (P : Finset (Fin n)) : Prop :=
   ∃ E : Extension n, Extends E B G P ∧ SimpleHomoplasy E.network ∧
     PositiveNormals E.network ∧ AtMostTwo E.network
+
+def ActiveParents {n : ℕ} (N : Network n) : Prop :=
+  ∀ p h, Arc N p h → Hybrid N h → (N.origin p).Nonempty
+
+def LabeledFork {n : ℕ} (N : Network n) (x p q : Fin n) : Prop :=
+  x ≠ p ∧ x ≠ q ∧ p ≠ q ∧
+  (∃ i, support N i = {x, p}) ∧ (∃ j, support N j = {x, q}) ∧
+  inherited N x = N.mutated p ∪ N.mutated q
+
+def TerminalFork {n : ℕ} (N : Network n) (x p q : Fin n) : Prop :=
+  Leaf N x ∧ Hybrid N x ∧ Parents N x = {p, q} ∧
+  Children N p = {x} ∧ Children N q = {x}
+
+def LastCommon {n : ℕ} (N : Network n) (Y : Finset (Fin n)) (u : Fin n) : Prop :=
+  (∀ v ∈ Y, Anc N u v) ∧ ∀ z, (∀ v ∈ Y, Anc N z v) → Anc N z u
+
+def Independent {n : ℕ} (B : Network n) (P : Finset (Fin n)) : Prop :=
+  ∀ p ∈ P, ∀ q ∈ P, Anc B p q → p = q
 
 end CharacterAnchors
