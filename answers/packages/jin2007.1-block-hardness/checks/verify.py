@@ -3,6 +3,8 @@
 from functools import cache
 from itertools import combinations, product
 
+from layers import layers
+from test_exact import verify_exact, verify_reduction
 from one_transfer import candidate_scores, indexed_tree
 
 
@@ -202,6 +204,20 @@ def main():
           f"{switchings} switchings checked against all binary patterns.")
 
 
+def verify_layers():
+    for n in range(2, 5):
+        targets = trees(tuple(range(n)))
+        for tree in targets:
+            for model in ("both", "coparent", "vertical"):
+                root, displays = layers(tree, targets, model)
+                for show, target in zip(displays, targets, strict=True):
+                    assert rooted_topology(root, show, set(range(n))) == target
+    print("Universal pendant layers display the specified rooted topologies.")
+
+
 if __name__ == "__main__":
     main()
     verify_messages()
+    verify_layers()
+    verify_reduction()
+    verify_exact()

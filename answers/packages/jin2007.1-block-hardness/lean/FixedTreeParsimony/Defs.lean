@@ -1,6 +1,29 @@
-import Mathlib
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.Duplicate
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace FixedTreeParsimony
+
+open Finset
+open scoped BigOperators
+
+noncomputable section
+
+open scoped Classical
 
 inductive Tree where
   | leaf (label : ℕ)
@@ -8,6 +31,7 @@ inductive Tree where
   deriving DecidableEq
 
 abbrev Address := List Bool
+abbrev Edge := Address × Address
 abbrev Vertex := Address ⊕ ℕ
 abbrev Arc := Vertex × Vertex
 abbrev Alignment := List (ℕ → Bool)
@@ -142,4 +166,5 @@ def threeComponentCost (left right moved : Bool → ℕ) : ℕ :=
   min (attachCost left false + attachCost right false + attachCost moved false)
       (attachCost left true + attachCost right true + attachCost moved true)
 
+end
 end FixedTreeParsimony
