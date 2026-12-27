@@ -1,10 +1,243 @@
-import BoundaryTrees
+module
 
-noncomputable section
+public import BoundaryTrees.Examples
 
-open BoundaryTrees
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace BoundaryTreesChallenge
+open BoundaryTrees Finset
+
+theorem invert {X : Type} [Fintype X] [DecidableEq X] (U : Signal X) (g : X → Character) :
+    (∑ r, kernel r g * walsh U r) = U g := by
+  sorry
+
+theorem signal {X : Type} [Fintype X] [DecidableEq X] (U V : Signal X)
+    (u : healthy U) (v : healthy V) :
+    U = V ↔ ∀ r ≠ 0, index U r = index V r := by
+  sorry
+
+theorem powers {X : Type} [Fintype X] [DecidableEq X]
+    (U V : Signal X) (u : healthy U) (v : healthy V)
+    (r : X → Character) (s : Finset X) (h : Character) :
+    (index U r = index V r ↔ powerIndex U r = powerIndex V r) ∧
+    splitSpectrum U s h ^ Fintype.card (X → Character) = powerSplit U s h := by
+  sorry
+
+theorem extract {X : Type} [Fintype X] [DecidableEq X] (U : Signal X)
+    (u : healthy U) (S : Finset (Finset X)) (a : Finset X → Spectrum) (ha : trimmed S a)
+    (s : Finset X) (es : s.Nonempty) (h : Character) :
+    splitSpectrum (extend U S a) s h = splitSpectrum U s h * a s h := by
+  sorry
+
+theorem contrast {X : Type} [Fintype X] [DecidableEq X] (U V : Signal X)
+    (u : healthy U) (v : healthy V) (S T : Finset (Finset X)) (a b : Finset X → Spectrum)
+    (ha : trimmed S a) (hb : trimmed T b) :
+    extend U S a = extend V T b ↔ agrees (S ∪ T) U V ∧
+    ∀ s ∈ S ∪ T, ∀ h, a s h = correction U V s h * b s h := by
+  sorry
+
+theorem scale (D : Law) (r : Spectrum) (p : positiveNormalized r) :
+    (∃ f g : Spectrum, D.accepts f ∧ D.accepts g ∧ ∀ h, f h = r h * g h) ↔
+      modelEqualities D.model r := by
+  sorry
+
+theorem meeting {X : Type} [DecidableEq X] (D : Law) (S T : Finset (Finset X))
+    (s : Finset X) (z : s ∈ S ∪ T) (r : Spectrum) (p : positiveNormalized r) :
+    (∃ f g : Spectrum, D.admits S s f ∧ D.admits T s g ∧ ∀ h, f h = r h * g h) ↔
+    D.meet S T s r := by
+  sorry
+
+theorem fits {X : Type} [Fintype X] [DecidableEq X] (D : Law) (S T : Finset (Finset X))
+    (proper : ∀ s ∈ S, s.Nonempty) (proper' : ∀ s ∈ T, s.Nonempty)
+    (U V : Signal X) (u : healthy U) (v : healthy V) :
+    (D.slice S U ∩ D.slice T V).Nonempty ↔ D.fit S T U V := by
+  sorry
+
+theorem slices {X : Type} [Fintype X] [DecidableEq X] (D : Law) (S T : Finset (Finset X))
+    (proper : ∀ s ∈ S, s.Nonempty) (proper' : ∀ s ∈ T, s.Nonempty)
+    (U V : Signal X) (u : healthy U) (v : healthy V) :
+    D.slice S U ∩ D.slice T V = D.joint S T U V := by
+  sorry
+
+theorem bridge {X : Type} [Fintype X] [DecidableEq X] (D : Law) (S : Finset (Finset X))
+    (proper : ∀ s ∈ S, s.Nonempty) (U Q : Signal X) (u : healthy U) (q : healthy Q) :
+    Q ∈ D.slice S U ↔ agrees S U Q ∧ ∀ s ∈ S, D.accepts (correction U Q s) := by
+  sorry
+
+theorem factors (m : Model) (r : Spectrum) (p : positiveNormalized r)
+    (e : modelEqualities m r) :
+    greatestPair m true r (peak r) (peak (inverse r)) ∧
+    ∀ a b, splitPair m true r a b ↔
+      ∃! c, allowed m true c ∧ a = peak r * c ∧ b = peak (inverse r) * c := by
+  sorry
+
+theorem jc_peak (r : Spectrum) (p : positiveNormalized r) (e : modelEqualities .JC r) :
+    greatestPair .JC false r (cap r) (cap (inverse r)) := by
+  sorry
+
+theorem k2_peak (r : Spectrum) (p : positiveNormalized r) (e : modelEqualities .K2P r) :
+    greatestPair .K2P false r (r * kimuraTop r) (kimuraTop r) := by
+  sorry
+
+theorem k3_peak (r : Spectrum) (p : positiveNormalized r) :
+    (∃ a b, greatestPair .K3P false r a b) ↔
+      allowed .K3P false r ∨ allowed .K3P false (inverse r) := by
+  sorry
+
+theorem greatest {X : Type} [Fintype X] [DecidableEq X] (D : Law)
+    (e : D.strict = false) (S T : Finset (Finset X))
+    (proper : ∀ s ∈ S, s.Nonempty) (proper' : ∀ s ∈ T, s.Nonempty)
+    (U V : Signal X) (u : healthy U) (v : healthy V) :
+    (∃ Q, IsGreatest (D.slice S U ∩ D.slice T V) Q) ↔
+      D.fit S T U V ∧ (D.ctmc = false → D.model = .K3P → ∀ s ∈ S ∩ T,
+        allowed .K3P false (correction U V s) ∨
+        allowed .K3P false (inverse (correction U V s))) := by
+  sorry
+
+theorem noise {X : Type} [Fintype X] [DecidableEq X] (D : Law)
+    (e : D.strict = false) (c : D.ctmc = true) (S T : Finset (Finset X))
+    (proper : ∀ s ∈ S, s.Nonempty) (proper' : ∀ s ∈ T, s.Nonempty)
+    (U V : Signal X) (u : healthy U) (v : healthy V) (fit : D.fit S T U V) :
+    ∃ Q, IsGreatest (D.slice S U ∩ D.slice T V) Q ∧
+      ∀ W, W ∈ D.slice S U ∩ D.slice T V ↔
+        ∃! l, D.channels (S ∩ T) l ∧ W = extend Q (S ∩ T) l := by
+  sorry
+
+theorem mix {X : Type} [Fintype X] (N : Network X) (c : N.Core)
+    (a : Finset X → Spectrum) :
+    N.mixture c a = extend (N.core c) N.free a := by
+  sorry
+
+theorem scores {X : Type} [Fintype X] [DecidableEq X] (N : Network X)
+    (D : Law) (p : Bool) (c : N.Core) (v : N.valid D p c) (r : X → Character) :
+    index (N.core c) r = N.score c r := by
+  sorry
+
+theorem regions {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (D : Law) (p : Bool) :
+    N.image D p ∩ M.image D p =
+    {Q | ∃ c d, N.valid D p c ∧ M.valid D p d ∧
+       D.fit N.free M.free (N.core c) (M.core d) ∧ Q ∈ D.joint N.free M.free (N.core c) (M.core d)} := by
+  sorry
+
+theorem overlap {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (D : Law) (p : Bool) :
+    (N.image D p ∩ M.image D p).Nonempty ↔
+    ∃ c d, N.valid D p c ∧ M.valid D p d ∧ D.fit N.free M.free (N.core c) (M.core d) := by
+  sorry
+
+theorem explain {X : Type} [Fintype X] [DecidableEq X] (N : Network X)
+    (D : Law) (p : Bool) (Q : Signal X) : Q ∈ N.image D p ↔ N.explains D p Q := by
+  sorry
+
+theorem new_points {X : Type} [Fintype X] [DecidableEq X] (N M : Network X)
+    (D : Law) (p : Bool) (Q : Signal X) :
+    Q ∈ N.additional M D p ↔
+    N.explains D.boundary p Q ∧ M.explains D.boundary p Q ∧
+    (¬N.explains D.interior p Q ∨ ¬M.explains D.interior p Q) := by
+  sorry
+
+theorem local_size {X : Type} (N : Network X) :
+    N.profiles.card ≤ ∑ i, 4 ^ (N.block i).size := by
+  sorry
+
+theorem compact {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (D : Law) (p : Bool) (c : N.Core) (d : M.Core)
+    (u : N.valid D p c) (v : M.valid D p d) :
+    D.fit N.free M.free (N.core c) (M.core d) ↔ N.passes M D c d := by
+  sorry
+
+theorem intersects {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (D : Law) (p : Bool) :
+    (N.image D p ∩ M.image D p).Nonempty ↔
+    ∃ c d, N.valid D p c ∧ M.valid D p d ∧ N.passes M D c d := by
+  sorry
+
+theorem carry {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (m : N.separated) (n : M.separated)
+    (D : Law) (p : Bool) (c : N.Core) (d : M.Core)
+    (u : N.valid D p c) (v : M.valid D p d)
+    (j : D.fit N.free M.free (N.core c) (M.core d))
+    (r : X → Character) (z : diverse r) (i : Fin N.count) (h : (c i).score r ≠ 0) :
+    ∃! k, carried (M.block k).port r ∧ (c i).score r = (d k).score r := by
+  sorry
+
+theorem classes {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (m : N.separated) (n : M.separated)
+    (D : Law) (p : Bool) (c : N.Core) (d : M.Core)
+    (u : N.valid D p c) (v : M.valid D p d)
+    (k : D.fit N.free M.free (N.core c) (M.core d))
+    (r : X → Character) (z : visible N c r) :
+    ∃ i j, ∀ t, linked N c r t →
+      carried (N.block i).port t ∧ carried (M.block j).port t ∧
+      (c i).score t ≠ 0 ∧ (c i).score t = (d j).score t := by
+  sorry
+
+theorem blind {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (D : Law) (p : Bool) (c : N.Core) (d : M.Core)
+    (u : N.valid D p c) (v : M.valid D p d) (a b : Finset X → Spectrum)
+    (ha : D.channels N.free a) (hb : D.channels M.free b)
+    (k : N.mixture c a = M.mixture d b) (s : Finset X) (h : s ∈ N.free \ M.free)
+    (i : N.blind s) (j : M.blind s) : a s = identity := by
+  sorry
+
+theorem faces {X : Type} [Fintype X] [DecidableEq X] (N M : Network X)
+    (D : Law) (p : Bool) (E F : Finset (Finset X))
+    (e : E ⊆ N.free \ M.free) (f : F ⊆ M.free \ N.free)
+    (h : ∀ s ∈ E ∪ F, N.blind s ∧ M.blind s) (z : D.strict = false) :
+    N.image D p ∩ M.image D p = (N.prune E).image D p ∩ (M.prune F).image D p := by
+  sorry
+
+theorem new_face {X : Type} [Fintype X] [DecidableEq X]
+    (N M : Network X) (D : Law) (p : Bool) (s : Finset X)
+    (h : s ∈ N.free \ M.free) (i : N.blind s) (j : M.blind s) :
+    N.additional M D p = N.image D.boundary p ∩ M.image D.boundary p := by
+  sorry
+
+theorem tree_unique {X : Type} [Fintype X] [DecidableEq X] {anchor : X}
+    (u v : WeightedTree X anchor) :
+    (∀ g, treeFourier u g = treeFourier v g) ↔ u.spectrum = v.spectrum := by
+  sorry
+
+theorem supported_tree_comparison {X : Type} [Fintype X] [DecidableEq X]
+    {anchor : X} (hn : 3 ≤ Fintype.card X) (u : WeightedTree X anchor)
+    (t : TreeSplits X anchor) (model : Model) (ctmc : Bool) :
+    (∃ v : WeightedTree X anchor, v.toTreeSplits = t ∧
+      (∀ s ∈ v.sides, allowed model ctmc (v.spectrum s)) ∧
+      ∀ labels : X → Character, treeFourier u labels = treeFourier v labels) ↔
+    (∀ s ∈ u.sides, allowed model ctmc (u.spectrum s)) ∧
+      (∀ s ∈ u.sides, u.spectrum s ≠ identity → s ∈ t.sides) := by
+  sorry
+
+theorem target {X : Type} [Fintype X] [DecidableEq X] (D : Law) (anchor : X)
+    (t : TreeSplits X anchor) (Q : Signal X) (q : healthy Q) :
+    Q ∈ D.slice t.sides one ↔
+    (∀ r, r ≠ 0 → outside t.sides r → index Q r = 0) ∧
+    ∀ s ∈ t.sides, D.accepts (splitSpectrum Q s) := by
+  sorry
+
+theorem tree_intersection {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (D : Law) (h : D.strict = false) (u v : TreeSplits X o) :
+    D.slice u.sides one ∩ D.slice v.sides one = D.slice (u.sides ∩ v.sides) one := by
+  sorry
+
+theorem any_tree {X : Type} [Fintype X] [DecidableEq X] (z : 2 ≤ Fintype.card X)
+    (D : Law) (h : D.strict = false) (o : X) (Q : Signal X) (q : healthy Q) :
+    (∃ t : TreeSplits X o, Q ∈ D.slice t.sides one) ↔
+    (∀ r, r ≠ 0 → outside univ r → index Q r = 0) ∧ laminar (supported Q) ∧
+    ∀ s ∈ supported Q, o ∉ s ∧ D.accepts (splitSpectrum Q s) := by
+  sorry
+
+theorem triple {X : Type} [Fintype X] [DecidableEq X] (o : X) (D : Law) (Q : Signal X)
+    (t : singleTree o D Q) (x y z : X) :
+    star (fun g h u => Q (singletonLabel x g + singletonLabel y h + singletonLabel z u)) := by
+  sorry
+
+theorem quartet {X : Type} [Fintype X] [DecidableEq X] (o : X) (D : Law) (Q : Signal X)
+    (t : singleTree o D Q) (x y z w : X) (h : Character) : witnessed Q x y z w h := by
+  sorry
 
 theorem three_port_boundary (f A B : Spectrum)
     (hf : positiveNormalized f) (hbound : unitBounded f)
@@ -22,6 +255,11 @@ theorem three_port_connectors (f A B : Spectrum)
         L = leftConnector f A B ∧ R = rightConnector f A B ∧ Z = hybridConnector f A B := by
   sorry
 
+theorem pendant (f A B l r z : Spectrum) (i : positiveNormalized l)
+    (j : positiveNormalized r) (k : positiveNormalized z) :
+    star (pendantTriple f A B l r z) ↔ ∃ L R Z, starMatch f A B L R Z := by
+  sorry
+
 theorem two_nonidentity_backbone_obstruction (a b A B : ℝ)
     (ha : 0 < a) (ha1 : a < 1) (hb : 0 < b) (hb1 : b < 1)
     (hA : 0 < A) (hB : 0 < B) :
@@ -32,14 +270,100 @@ theorem two_nonidentity_backbone_obstruction (a b A B : ℝ)
       p.1 < q ∧ p.2.1 < q ∧ p.2.2 < q := by
   sorry
 
-theorem supported_tree_comparison {X : Type} [Fintype X] [DecidableEq X]
-    {anchor : X} (hn : 3 ≤ Fintype.card X) (u : WeightedTree X anchor)
-    (t : TreeSplits X anchor) (model : Model) (ctmc : Bool) :
-    (∃ v : WeightedTree X anchor, v.toTreeSplits = t ∧
-      (∀ s ∈ v.sides, allowed model ctmc (v.spectrum s)) ∧
-      ∀ labels : X → Character, treeFourier u labels = treeFourier v labels) ↔
-    (∀ s ∈ u.sides, allowed model ctmc (u.spectrum s)) ∧
-      (∀ s ∈ u.sides, u.spectrum s ≠ identity → s ∈ t.sides) := by
+theorem separation {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) : H.network.separated := by
+  sorry
+
+theorem translation {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D : Law) : H.image D = H.network.image D false := by
+  sorry
+
+theorem isolate_cycle {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D : Law) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) (i : Fin H.count) :
+    ∃ L : X → Spectrum, (∀ x, positiveNormalized (L x)) ∧ ∀ g : X → Character,
+      (∑ x, g x) = 0 → (H.cycle i).sparse g →
+      H.signal c a g = (c i).core g * ∏ x, L x (g x) := by
+  sorry
+
+theorem local_test {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D T : Law) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) (i : Fin H.count) (m : singleTree o T (H.signal c a)) :
+    localCriterion (c i).f (c i).A (c i).B := by
+  sorry
+
+theorem no_strict {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D T : Law) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) (z : D.strict = true) (i : Fin H.count) :
+    ¬ singleTree o T (H.signal c a) := by
+  sorry
+
+theorem reduces {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D T : Law) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) (m : singleTree o T (H.signal c a)) :
+    ∃ k : H.Choice, ∀ i, (c i).reduced (k i) := by
+  sorry
+
+theorem replace {X : Type} [Fintype X] [DecidableEq X] (C : BoundaryTrees.Cycle X) (D : Law)
+    (b : CycleData C) (d : b.active D) (i : Fin C.n) (m : b.reduced i) (g : X → Character)
+    (z : ∑ x, g x = 0) :
+    b.core g = factor (C.left i) b.L g * factor (C.right i) b.R g * factor C.hub b.Z g := by
+  sorry
+
+theorem assembly {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D : Law) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) (k : H.Choice) (m : ∀ i, (c i).reduced (k i)) :
+    ∃ T : TreeSplits X o, trimmed T.sides (H.joined c a k) ∧
+      H.signal c a = extend one T.sides (H.joined c a k) := by
+  sorry
+
+theorem specified {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D Q : Law) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) (T : TreeSplits X o) :
+    H.signal c a ∈ Q.slice T.sides one ↔ ∃ k : H.Choice, (∀ i, (c i).reduced (k i)) ∧
+    Q.channels T.sides (H.joined c a k) := by
+  sorry
+
+theorem criterion {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D Q : Law) (z : Q.strict = false) (c : H.Data) (a : Finset X → Spectrum)
+    (h : H.legal D c a) :
+    singleTree o Q (H.signal c a) ↔ ∃ k : H.Choice, (∀ i, (c i).reduced (k i)) ∧
+    ∀ s, Q.accepts (H.joined c a k s) := by
+  sorry
+
+theorem lift {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D : Law) (d : D.strict = false) :
+    D.slice H.base.sides one ⊆ H.image D := by
+  sorry
+
+theorem jc {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (H : Layout X o) (D : Law) (d : D.strict = false) (m : D.model = .JC) :
+    H.image D ∩ {Q | singleTree o D Q} = D.slice H.base.sides one := by
+  sorry
+
+theorem displayed {X : Type} [Fintype X] [DecidableEq X] {o : X}
+    (P : Set (Layout X o)) (F : Set (TreeSplits X o))
+    (up : ∀ H ∈ P, ∃ T ∈ F, H.base.sides ⊆ T.sides)
+    (full : ∀ T ∈ F, ∃ H ∈ P, H.base = T)
+    (D : Law) (d : D.strict = false) (m : D.model = .JC) :
+    {Q | ∃ H ∈ P, Q ∈ H.image D} ∩ {Q | singleTree o D Q} =
+    {Q | ∃ T ∈ F, Q ∈ D.slice T.sides one} := by
+  sorry
+
+theorem sunlet (D : Law) (z : D.strict = false) (m : D.model ≠ .JC) :
+    let Q := exampleSignal sunData tips
+    sunData.active D ∧ D.channels tips (halfOn tips) ∧ singleTree 4 D Q ∧
+    (∀ s : Finset Taxon, s.Nonempty → splitSpectrum Q s =
+      if s = lower ∨ s = upper then kim (1/2) 1
+      else if s = ({0,1,2,3} : Finset Taxon) then kim (5/16) (1/4)
+      else halfOn tips s) ∧
+    (∀ T : Law, Q ∉ T.slice displayLeft one ∧ Q ∉ T.slice displayRight one) := by
+  sorry
+
+theorem non_tree (D : Law) (p : Bool) :
+    firstNet.additional otherNet D p = commonNet.image D.boundary p ∧
+    exampleSignal triData (insert around tips) ∈ firstNet.additional otherNet D p ∧
+    ∀ T : Law, ¬singleTree 4 T (exampleSignal triData (insert around tips)) := by
   sorry
 
 end BoundaryTreesChallenge
