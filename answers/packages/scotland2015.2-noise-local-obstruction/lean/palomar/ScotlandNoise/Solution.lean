@@ -10,19 +10,19 @@ theorem quartet_table :
   apply ScotlandNoise.quartet_table <;> assumption
 
 theorem family_cost_difference {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
     score (familyTree B σ) D = score (trueTree B) D +
       leafSum (fun i => votes D i 0 - votes D i (σ i)) B := by
   apply ScotlandNoise.family_cost_difference <;> assumption
 
 theorem family_optimal_iff {ι κ : Type*} [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) :
     IsFamilyMP B D ↔ ∀ i q, votes D i q ≤ votes D i 0 := by
   apply ScotlandNoise.family_optimal_iff <;> assumption
 
 theorem mp_implies_family {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (h : IsMP (trueTree B) D) : IsFamilyMP B D := by
   apply ScotlandNoise.mp_implies_family <;> assumption
 
@@ -34,21 +34,21 @@ theorem local_safe_card : Fintype.card {w : NoiseBlock // localSafe w} = 4080 :=
   apply ScotlandNoise.local_safe_card <;> assumption
 
 theorem three_noise_mp_bound {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) (hD : SignalAllowance D) :
     mpProbability B D ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
   apply ScotlandNoise.three_noise_mp_bound <;> assumption
 
 theorem three_noise_family_exact {ι κ : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) (hD : ExactSignal D) :
     familyProbability B D = (255 / 256 : ℝ) ^ Fintype.card ι := by
   apply ScotlandNoise.three_noise_family_exact <;> assumption
 
 theorem repair_gain_count {ι κ : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool)
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool)
     (hB : ∀ i, occurrences i B = 1) (hD : ExactSignal D) (w : ι → NoiseBlock) :
     score (familyTree B (fun i => repair (w i))) (combined D w) =
       score (trueTree B) (combined D w) -
@@ -60,28 +60,28 @@ theorem survival_tends_to_zero :
   apply ScotlandNoise.survival_tends_to_zero <;> assumption
 
 theorem canonical_exactSignal {ι β : Type*}
-    [Fintype ι] [DecidableEq ι] [Fintype β] (macro : β → ι → Bool) :
-    ExactSignal (canonicalSignal macro) := by
+    [Fintype ι] [DecidableEq ι] [Fintype β] (macroPattern : β → ι → Bool) :
+    ExactSignal (canonicalSignal macroPattern) := by
   apply ScotlandNoise.canonical_exactSignal <;> assumption
 
 theorem canonical_mp_bound {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β]
-    (B : Tree ι) (macro : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
-    mpProbability B (canonicalSignal macro) ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
+    (B : ScotlandNoise.Tree ι) (macroPattern : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
+    mpProbability B (canonicalSignal macroPattern) ≤ (255 / 256 : ℝ) ^ Fintype.card ι := by
   apply ScotlandNoise.canonical_mp_bound <;> assumption
 
 theorem canonical_family_exact {ι β : Type*}
     [Fintype ι] [DecidableEq ι] [Fintype β]
-    (B : Tree ι) (macro : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
-    familyProbability B (canonicalSignal macro) = (255 / 256 : ℝ) ^ Fintype.card ι := by
+    (B : ScotlandNoise.Tree ι) (macroPattern : β → ι → Bool) (hB : ∀ i, occurrences i B = 1) :
+    familyProbability B (canonicalSignal macroPattern) = (255 / 256 : ℝ) ^ Fintype.card ι := by
   apply ScotlandNoise.canonical_family_exact <;> assumption
 
 theorem comb_unique (r : ℕ) : ∀ i, occurrences i (combBackbone r) = 1 := by
   apply ScotlandNoise.comb_unique <;> assumption
 
 theorem every_size_bound (r : ℕ) {β : Type*} [Fintype β]
-    (macro : β → Fin (r + 1) → Bool) :
-    mpProbability (combBackbone r) (canonicalSignal macro) ≤
+    (macroPattern : β → Fin (r + 1) → Bool) :
+    mpProbability (combBackbone r) (canonicalSignal macroPattern) ≤
       (255 / 256 : ℝ) ^ (r + 1) := by
   apply ScotlandNoise.every_size_bound <;> assumption
 
@@ -103,7 +103,7 @@ theorem observed_repair_eq {ι κ : Type*} [Fintype κ]
   apply ScotlandNoise.observed_repair_eq <;> assumption
 
 theorem observed_repair_optimal {ι κ : Type*} [Fintype κ]
-    (B : Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
+    (B : ScotlandNoise.Tree ι) (D : κ → (ι × Fin 4) → Bool) (σ : ι → Fin 3) :
     score (familyTree B (observedRepair D)) D ≤ score (familyTree B σ) D := by
   apply ScotlandNoise.observed_repair_optimal <;> assumption
 

@@ -58,7 +58,7 @@ def profiles5 : Fin 6 → Input5 :=
     ![1,2,0,1,2], ![2,0,2,0,2], ![2,1,0,2,1]]
 
 def containsTreeQuartet5 (s : Input5) (t : Tree5) : Bool :=
-  Finset.univ.any (fun q : Fin 5 => quartetId5 q (s q) == t)
+  decide (∃ q : Fin 5, quartetId5 q (s q) = t)
 
 def win5 (i : Fin 6) (t : Tree5) : ℕ :=
   if score5 (profiles5 i) t = 2 then 1 else 0

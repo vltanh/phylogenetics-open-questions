@@ -44,7 +44,8 @@ soundness of a global certificate; it does not assume global optimality. -/
   let X := fun i => clip a b (x i)
   let Y := fun j => clip a b (y j)
   by_cases hzero : contrast X Y = 0
-  · simpa only [fisher, hzero, zero_pow (by decide : 2 ≠ 0), zero_div] using hK
+  · change fisher X Y ≤ K
+    simpa only [fisher, hzero, zero_pow (by decide : 2 ≠ 0), zero_div] using hK
   obtain ⟨r,hfeas,hx,hy⟩ := cover a b ha hb hab
   obtain ⟨t,s,ht,hs,hts⟩ := exists_normalization (contrast X Y) hzero
   let A := fun i => roleRow (x i) (rolesA r i)

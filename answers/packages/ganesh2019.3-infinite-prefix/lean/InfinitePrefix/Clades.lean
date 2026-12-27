@@ -167,10 +167,10 @@ theorem four_nonempty (p s : ℝ) (h : ℕ) (b : Bool) :
   intro j i hi
   fin_cases j <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-  · simpa using ha i hi
-  · simpa using hc i hi
-  · simpa using hd i hi
-  · simpa using he i hi
+  · exact ha i hi
+  · exact hc i hi
+  · exact hd i hi
+  · exact he i hi
 
 def Good (h k : ℕ) (a : QuadData) : Prop :=
   ∀ j (i : ℕ), i < 2^h → k ≤ (a j i).length

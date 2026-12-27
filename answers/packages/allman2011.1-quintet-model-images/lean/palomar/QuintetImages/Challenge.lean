@@ -142,4 +142,56 @@ theorem algebraic_witness_extended_parameterization :
     algebraicWitness = balanced (1/2) (1/5) (5/2) := by
   sorry
 
+theorem prime_nodes {E : Type} [Fintype E] (p : E → ℕ)
+    (hp : ∀ e, Nat.Prime (p e)) (hinj : Function.Injective p) :
+    Function.Injective (node p) ∧ ∀ a, 0 < node p a := by
+  sorry
+
+theorem sample_open {E : Type} (p : E → ℕ) (hp : ∀ e, Nat.Prime (p e))
+    (i : ℕ) (e : E) : OpenUnit (sample p i e) := by
+  sorry
+
+theorem sparse_zero {E : Type} [Fintype E] (p : E → ℕ)
+    (hp : ∀ e, Nat.Prime (p e)) (hinj : Function.Injective p)
+    (s : Finset (E → ℕ)) (b : (E → ℕ) → ℝ) :
+    (∀ i : Fin s.card, ∑ a ∈ s, b a * powerTerm a (sample p i.val) = 0) ↔
+      ∀ a ∈ s, b a = 0 := by
+  sorry
+
+theorem group_powers {E J H : Type} [Fintype E] [DecidableEq E] [Fintype J] [Fintype H]
+    {d : ℕ} (a : H → E → ℕ) (b : J → Fin d → H → ℝ) (c : J → ℝ) :
+    ∃ coef : (E → ℕ) → ℝ, ∀ x, pullback a b c x =
+      ∑ u ∈ powerSums d a, coef u * powerTerm u x := by
+  sorry
+
+theorem invariant_test {E J H : Type} [Fintype E] [DecidableEq E] [Fintype J] [Fintype H]
+    {d : ℕ} (a : H → E → ℕ) (b : J → Fin d → H → ℝ) (c : J → ℝ)
+    (p : E → ℕ) (hp : ∀ e, Nat.Prime (p e)) (hinj : Function.Injective p)
+    (D : ℝ → Prop) (hD : ∀ t, OpenUnit t → D t) :
+    (∀ x, (∀ e, D (x e)) → pullback a b c x = 0) ↔
+      ∀ i : Fin (powerSums d a).card, pullback a b c (sample p i.val) = 0 := by
+  sorry
+
+theorem sample_lower_bound {E : Type} [Fintype E] (s : Finset (E → ℕ)) {r : ℕ}
+    (hr : r < s.card) (x : Fin r → E → ℝ) :
+    ∃ b : s → ℝ, b ≠ 0 ∧ ∀ i, ∑ u : s, b u * powerTerm u.val (x i) = 0 := by
+  sorry
+
+theorem six_contrast (x y z t : ℝ) :
+    contrast (caterpillar x y (z^6)) (caterpillar y z (t^6))
+      (caterpillar (x*y) z (t^6)) = 0 := by
+  sorry
+
+theorem six_average (x y z t a b c d : ℝ) :
+    contrast (average (caterpillar x y (z^6)) (caterpillar a b (c^6)))
+      (average (caterpillar y z (t^6)) (caterpillar b c (d^6)))
+      (average (caterpillar (x*y) z (t^6)) (caterpillar (a*b) c (d^6))) =
+      (x-a)*(y-b)/4 := by
+  sorry
+
+theorem balanced_nontrivial (x y z : ℝ) (hy : ClosedUnit y) (hz : ClosedUnit z) :
+    (∃ u v, ClosedUnit u ∧ ClosedUnit v ∧ (u, v) ≠ (y, z) ∧
+      balanced x y z = balanced x u v) ↔ x*(y*z) = 0 ∧ y*z < 1 := by
+  sorry
+
 end QuintetImagesChallenge

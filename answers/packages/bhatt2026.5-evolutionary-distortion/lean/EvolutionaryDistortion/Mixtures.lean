@@ -24,9 +24,11 @@ theorem moment_derivative (M : RateMixture J) (k : ℕ) (t : ℝ) :
       (-(M.weight j * Real.exp (-M.rate j*t) * M.rate j^(k+1))) t := by
     intro j
     convert ((((hasDerivAt_id t).const_mul (-M.rate j)).exp.const_mul (M.weight j)).mul_const
-      (M.rate j^k)) using 1 <;> simp only [pow_succ] <;> ring
+      (M.rate j^k)) using 1 <;> simp [pow_succ] <;> ring
   have h := HasDerivAt.fun_sum (u := (Finset.univ : Finset J)) (fun j _ => hterm j)
-  simpa only [RateMixture.moment, ← Finset.sum_neg_distrib] using h
+  change HasDerivAt (fun s => ∑ j, M.weight j * Real.exp (-M.rate j * s) * M.rate j ^ k)
+    (-(∑ j, M.weight j * Real.exp (-M.rate j * t) * M.rate j ^ (k + 1))) t
+  simpa only [← Finset.sum_neg_distrib] using h
 
 theorem mass_derivative (M : RateMixture J) (t : ℝ) :
     HasDerivAt M.mass (-M.moment 1 t) t := by
@@ -35,8 +37,9 @@ theorem mass_derivative (M : RateMixture J) (t : ℝ) :
 
 theorem profile_derivative (M : RateMixture J) (t : ℝ) :
     HasDerivAt M.profile (M.effective t) t := by
-  have h := ((mass_derivative M t).log (ne_of_gt (mass_pos M t))).neg
-  simpa [RateMixture.profile, logKernel, RateMixture.effective] using h
+  have h := ((mass_derivative M t).log (ne_of_gt (mass_pos M t))).fun_neg
+  change HasDerivAt (fun x => -Real.log (M.mass x)) (M.moment 1 t / M.mass t) t
+  simpa only [neg_div, neg_neg] using h
 
 theorem variance_formula (M : RateMixture J) (t : ℝ) :
     M.variance t = M.moment 2 t/M.mass t - (M.effective t)^2 := by
@@ -53,7 +56,6 @@ theorem variance_formula (M : RateMixture J) (t : ℝ) :
       _ = _ := by
         simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
           RateMixture.moment, RateMixture.mass]
-        ring
   unfold RateMixture.variance
   rw [hexpand]
   unfold RateMixture.effective
@@ -98,7 +100,7 @@ theorem mixture_calibration_iff (M : RateMixture J) (L H a b : ℝ)
     (hL : 0 ≤ L) (hLH : L < H) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     Calibration3 M.profile L H a b ↔ a ≤ M.effective H ∧ M.effective L ≤ b := by
   rw [calibration_iff_secants M.profile L H a b hL ha hb
-    (profile_monotone M).monotoneOn,
+    ((profile_monotone M).monotoneOn (Icc L H)),
     secants_iff_derivatives M.profile M.effective L H a b hLH (fun x _ => profile_derivative M x)]
   constructor
   · intro h
@@ -140,7 +142,7 @@ theorem effective_limit (M : RateMixture J) (k : J) (hk : ∀ j, M.rate k ≤ M.
   have hz : 0 < z := by
     have h := Finset.single_le_sum (s := (Finset.univ : Finset J))
       (f := fun j => if M.rate j=r then M.weight j else 0)
-      (fun j _ => by split_ifs <;> positivity) (Finset.mem_univ k)
+      (fun j _ => by split_ifs; exacts [(M.weight_pos j).le, le_refl 0]) (Finset.mem_univ k)
     have hk' : M.rate k = r := rfl
     simp only [if_pos hk'] at h
     exact (M.weight_pos k).trans_le h
@@ -149,7 +151,7 @@ theorem effective_limit (M : RateMixture J) (k : J) (hk : ∀ j, M.rate k ≤ M.
     intro j
     by_cases hj : M.rate j=r
     · simpa [hj] using (tendsto_const_nhds : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1))
-    · have hd : 0 < M.rate j-r := by have := hk j; dsimp [r] at *; linarith
+    · have hd : 0 < M.rate j-r := sub_pos.mpr (lt_of_le_of_ne (hk j) (Ne.symm hj))
       rw [if_neg hj]
       exact Real.tendsto_exp_atBot.comp
         (Tendsto.const_mul_atTop_of_neg (by linarith : -(M.rate j-r)<0) tendsto_id)
@@ -252,7 +254,7 @@ theorem effective_strictAnti (M : RateMixture J) (hmix : ∃ i j, M.rate i ≠ M
 theorem mixture_shift_iff_constant (M : RateMixture J) :
     ShiftCompatible M.profile ↔ ∃ c, ∀ j, M.rate j=c := by
   have hg0 : M.profile 0=0 := by simp [RateMixture.profile, logKernel, mass_zero]
-  rw [shift_rigidity M.profile hg0 (profile_monotone M).monotoneOn]
+  rw [shift_rigidity M.profile hg0 ((profile_monotone M).monotoneOn (Ici 0))]
   constructor
   · rintro ⟨c, _, hg⟩
     have heff : ∀ t, 0 < t → M.effective t=c := by

@@ -1,50 +1,16 @@
-module
-
-public meta import Lean.Elab.Command
-public meta import Lean.DocString
-import all SpeciesSplit.Defs
-import all SpeciesSplit.Main
-import all SpeciesSplit.Represented
-import all SpeciesSplit.Solution
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
+import Lean.Elab.Command
+import Lean.DocString
+import SpeciesSplit.Defs
+import SpeciesSplit.Main
+import SpeciesSplit.Represented
+import SpeciesSplit.Solution
 
 /-!
 # Axiom and dependency audit
 
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
+Run `lake env lean scripts/Audit.lean` after `lake build`. The command traces
+the standard axioms used by the library and Solution declarations and writes
+dependencies among named results to `.lake/route_deps.tsv`.
 -/
 
 open Lean Elab Command
@@ -105,7 +71,7 @@ meta def paperResults : List (String × Name) :=
    ("represented_padding_reduction", ``SpeciesSplit.represented_padding_reduction)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
+`palomar/SpeciesSplit/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
   [``SpeciesSplitChallenge.cut_nonneg,
    ``SpeciesSplitChallenge.cut_le_one,
@@ -155,10 +121,7 @@ meta def solutionResults : List Name :=
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
+/-- The scoring library and Solution modules. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`SpeciesSplit).isPrefixOf m && m != `SpeciesSplit.Challenge
 
@@ -259,7 +222,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "None" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do

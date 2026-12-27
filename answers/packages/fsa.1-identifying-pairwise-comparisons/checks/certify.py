@@ -18,13 +18,22 @@ def pair(a, b):
 
 
 def residues(lengths):
-    if any(not isinstance(n, int) or n < 0 for n in lengths):
+    if any(type(n) is not int or n < 0 for n in lengths):
         raise ValueError("Lengths must be nonnegative integers")
     return tuple((r, p) for r, n in enumerate(lengths) for p in range(n))
 
 
+def _coordinate(item):
+    if not isinstance(item, (tuple, list)) or len(item) != 2 or any(type(i) is not int for i in item):
+        raise ValueError("Expected an integer pair")
+    return tuple(item)
+
+
 def canonical_partition(columns):
-    return tuple(sorted(tuple(sorted(c)) for c in columns))
+    blocks = tuple(sorted(tuple(sorted(_coordinate(x) for x in c)) for c in columns))
+    if any(not c for c in blocks):
+        raise ValueError("Empty alignment column")
+    return blocks
 
 
 def order_partition(lengths, columns):
@@ -55,7 +64,7 @@ def order_partition(lengths, columns):
 
 
 def observations(columns, queries):
-    q = {pair(*x) for x in queries}
+    q = {pair(*_coordinate(x)) for x in queries}
     return {pair(a, b) for c in columns for a, b in combinations(c, 2)
             if pair(a[0], b[0]) in q}
 
@@ -63,10 +72,10 @@ def observations(columns, queries):
 def certify(lengths, queries, matches):
     """Certify uniqueness, or return two distinct, valid completions."""
     universe = residues(lengths)
-    q = {pair(*x) for x in queries}
+    q = {pair(*_coordinate(x)) for x in queries}
     if any(len(x) != 2 or x[0] == x[1] or x[0] < 0 or x[1] >= len(lengths) for x in q):
         raise ValueError("A query must name two distinct existing rows")
-    m = {pair(tuple(a), tuple(b)) for a, b in matches}
+    m = {pair(_coordinate(a), _coordinate(b)) for a, b in matches}
     parent = {r: r for r in universe}
 
     def root(r):
@@ -126,8 +135,7 @@ def _potential(lengths, columns, q):
 def greedy_certificate(lengths, columns):
     """Greedy set-cover/graphic-rank certificate for a supplied target alignment.
 
-    This is a selection heuristic.  Its final certificate is checked by certify;
-    no approximation-factor theorem is newly claimed in this package.
+    The observation-only certifier checks the output of this heuristic.
     """
     columns, _, _ = order_partition(lengths, columns)
     candidates = set(combinations(range(len(lengths)), 2))
@@ -150,7 +158,9 @@ def greedy_certificate(lengths, columns):
 
 def reduction(n, edges):
     """Literal guarded incidence MSA and source-graph query coordinates."""
-    edges = sorted({pair(*e) for e in edges})
+    if type(n) is not int or n < 1:
+        raise ValueError("Expected a positive vertex count")
+    edges = sorted({pair(*_coordinate(e)) for e in edges})
     if not edges or any(a == b or a < 0 or b >= n for a, b in edges):
         raise ValueError("Require a nonempty simple graph on rows 0,...,n-1")
     backbone = n

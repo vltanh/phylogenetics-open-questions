@@ -1,0 +1,13 @@
+import TopologyRecovery.Solution
+
+#print axioms TopologyRecovery.compatible_block_union
+#print axioms TopologyRecovery.unique_positive_tripod_score
+#print axioms TopologyRecovery.collapsed_factor_excludes_positive_score
+#print axioms TopologyRecovery.refinement_implies_positive_score
+#print axioms TopologyRecovery.topology_error_event_inclusion
+#print axioms TopologyRecovery.topology_error_union_bound
+#print axioms TopologyRecovery.product_map_likelihood
+#print axioms TopologyRecovery.affinity_lower_bound
+#print axioms TopologyRecovery.affinity_moment_lower_bound
+#print axioms TopologyRecovery.exact_crossing_reflection
+#print axioms TopologyRecovery.mixed_direction_witness

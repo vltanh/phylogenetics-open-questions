@@ -3,6 +3,10 @@ from fractions import Fraction as F
 from itertools import combinations, product
 from math import prod
 
+import chains
+import network
+import sites
+
 
 def paths(tree):
     if isinstance(tree, str):
@@ -99,6 +103,7 @@ def main():
     assert recovered["a", "c"] == F(1, 2)
     assert recovered["c", "e"] == F(1, 4)
     assert recovered["d", "e"] == F(1, 16)
+
     def cluster(group):
         if len(group) == 1:
             return group[0]
@@ -108,7 +113,7 @@ def main():
         return cluster(a), cluster(b)
     assert cluster(tuple(tree_paths)) == (("a", "b"), ("c", ("d", "e")))
 
-    # exp(-2 times 0.01) can instead be fixed at 9/10 by rescaling both lengths.
+    # A unit of length has attenuation 9/10.
     short_factor = F(9, 10)
     long_units = 200
     length = {i: long_units if i in [1, 2, 3, 10] else 1 for i in range(1, 13)}
@@ -123,7 +128,10 @@ def main():
         for paths_for_row in path_rows
     ]
     assert all(row[i] > sum(v for j, v in enumerate(row) if i != j) for i, row in enumerate(correlation))
-    print("Verified signed lag spectra, hierarchy reconstruction, Figure S10 and emission rank.")
+    print("Exact lag spectra and a separated-length quartet fixture pass.")
+    chains.test_hierarchies()
+    network.main()
+    sites.main()
 
 
 def pair_exact(a, b, lag):

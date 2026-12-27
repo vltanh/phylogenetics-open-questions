@@ -1,6 +1,6 @@
 import GuideTies.Solution
 
--- Prepared runtime dependency inspection; not executed.
+
 #print axioms GuideTiesChallenge.average_union_left
 #print axioms GuideTiesChallenge.lower_union_left
 #print axioms GuideTiesChallenge.strict_union_right
@@ -18,6 +18,11 @@ import GuideTies.Solution
 #print axioms GuideTiesChallenge.emergent_metric_basics
 #print axioms GuideTiesChallenge.emergent_strict_triangles
 #print axioms GuideTiesChallenge.emergent_guides
+#print axioms GuideTiesChallenge.project_twice
+#print axioms GuideTiesChallenge.align_trace
+#print axioms GuideTiesChallenge.recover_profile
+#print axioms GuideTiesChallenge.alignment_iff_local
+#print axioms GuideTiesChallenge.guide_and_alignment
 #print axioms GuideTiesChallenge.Witnesses.mem_paths_iff
 #print axioms GuideTiesChallenge.Witnesses.uniqueBest_spec
 #print axioms GuideTiesChallenge.Witnesses.checked_output

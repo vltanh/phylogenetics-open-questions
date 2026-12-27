@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\title{Six taxa suffice for topology identification\protect\\from parsimony-informative patterns}
+\author{Formal Phylogenetics research draft}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Holder and Rhodes proved that a positive, nonsingular general Markov model on a tree determines its unrooted topology from parsimony-informative patterns when at least eight taxa are available. We lower the bound to six for every number of states, allowing unresolved trees. Two fixed leaf states suffice if one suitably chosen rectangle of each quartet flattening is used. A rank gap distinguishes a displayed split or an unresolved quartet from either alternative. An explicit pair of five-leaf continuous-time binary symmetric models on different labeled trees gives identical conditional pattern laws. Thus six is the sharp bound for two states and for a theorem uniform in the number of states.
+\end{abstract}
+
+\section{Model and observable quartet rectangles}
+
+Let $T$ be a finite unrooted tree whose leaves are labeled by a set $X$, with no internal vertex of degree two. Choose an internal vertex as root. Each edge pointing away from the root carries an invertible $k\times k$ row-stochastic matrix with strictly positive entries, and the root distribution is strictly positive, for $k\ge 2$. The joint law $p$ is the sum over internal-state assignments of the root weight times the product of the edge transition entries. These are the hypotheses of Allman, Holder and Rhodes~\cite[\S2]{ahr}, including their allowance for multifurcating trees. Their $M_k$ model, with uniform root and equal off-diagonal entries on each edge, is a submodel.
+
+A pattern is informative if there are two distinct states each occurring at least twice. Write $Z=\sum_{i\text{ informative}}p(i)$ and $q(i)=p(i)/Z$ on the informative patterns. We work with $q$ and do not assume knowledge of $Z$. Allman, Holder and Rhodes~\cite[Theorems 2 and 4]{ahr} give four-taxon nonidentifiability and an eight-taxon sufficient bound. They explicitly leave the intermediate orders open. Their Appendix B fixes an informative pattern outside a quartet, using four additional leaves. We instead use two additional leaves, and test rank on an observable rectangle.
+
+Fix four distinct leaves $1,2,3,4$, two further leaves $5,6$, and states $a\ne b$. Set the states at $5,6$ to $a,b$. For quartet states $i,j,l,m$ use the marginal of $q$ over the remaining leaves, summing only observed entries. Arrange the result in the flattening with rows $(i,j)$ and columns $(l,m)$. Retain the rows containing $a$ and the columns containing $b$, giving a $(2k-1)\times(2k-1)$ rectangle. Every pattern contributing to this rectangle is informative because the quartet contributes at least one additional $a$ and $b$. Hence on the rectangle each entry is exactly the corresponding unfiltered six-leaf marginal divided by $Z$. Other entries of the flattening are unnecessary.
+
+\begin{theorem}[Quartet ranks]\label{thm:rect}
+The retained rectangle has rank $k$ if the induced quartet is unresolved or has the candidate split $12|34$. Its rank is $2k-1$ if the induced quartet has either of the other two splits.
+\end{theorem}
+
+\begin{proof}
+Marginalize all the leaves outside the six specified leaves by summing the associated kernels. Reroot at an internal node of the induced quartet as in~\cite[Appendix B]{ahr}. The rerooted edge matrices are invertible by Bayes' rule: reversing an edge with parental marginal $d$ and child marginal $e$ replaces $M$ by $\diag(e)^{-1}M^{\mathsf T}\diag(d)$. The weights at the two fixed leaves can be incorporated into positive diagonal matrices along quartet paths, or into the root weight if attached there. Each path then gives a positive invertible pendant matrix; an internal path joining two distinct branching vertices gives a positive invertible matrix. This follows from the product of positive invertible transition matrices and invertible positive diagonal matrices, with at least one transition per nonempty path. For an unresolved quartet the internal path has no transition, so its factor is the identity. This is the conditioned-quartet product of~\cite[Appendix B, equation (2)]{ahr}. We absorb the positive root weights into the internal factor $H$. Thus for a resolved quartet $H$ is positive and invertible, and for a star it is a positive invertible diagonal matrix. Stochastic normalization of the four pendant matrices is unnecessary.
+
+For a matching split, write the rectangle as $A^{\mathsf T} H B/Z$, where $A_{s,(i,j)}=U_{si}V_{sj}$ and $B_{t,(l,m)}=W_{tl}D_{tm}$ for the four pendant matrices. The retained columns of $A$ with $i=a$ form an invertible square matrix, a row scaling of $V$. Likewise the retained columns of $B$ with $l=b$ form an invertible square matrix. Since $H$ is invertible, the rectangle has rank $k$. A star may be written with either assignment of its branches to the two endpoints and diagonal $H$, so the same argument applies.
+
+For a nonmatching split, swap order within either pair if needed, so the true split has the first row leaf and first column leaf on one side. Drop the common positive factor $1/Z$. The rectangle entries are
+\[
+  F_{(i,j),(l,m)}=\sum_{s,t} U_{si} V_{sl} W_{tj} D_{tm} H_{st}.
+\]
+Put $f_t(i,l)=\sum_s U_{si}H_{st}V_{sl}$. Index first the $k$ rows with $i=a$ and the $k$ columns with $l=b$. The corresponding square block is $W^{\mathsf T}\diag(f_t(a,b))D$, which is invertible. The other rows have $(i,j)=(i,a)$ with $i\ne a$, and the other columns have $(l,m)=(l,b)$ with $l\ne b$. The Schur complement, found by multiplying out the inverse of the square block, has entries
+\[
+  S_{il}=\sum_t W_{ta}D_{tb}
+  \left(f_t(i,l)-\frac{f_t(i,b) f_t(a,l)}{f_t(a,b)}\right).
+\]
+Temporarily extend this formula to all $i,l$. Set $\alpha_s=U_{sa}$, $\beta_s=V_{sb}$ and $r_{t,s}=\alpha_s H_{st}\beta_s$. With $R_t=\sum_s r_{t,s}$, the extended complement is
+\[
+  U^{\mathsf T}\diag(\alpha)^{-1}
+  \left[\sum_t W_{ta}D_{tb}
+   \left(\diag(r_t)-\frac{r_t r_t^{\mathsf T}}{R_t}\right)\right]
+  \diag(\beta)^{-1} V.
+\]
+For each $t$ and vector $z$, the middle quadratic form for that term equals
+$\sum_s r_{t,s}(z_s-\bar z_t)^2$, with $\bar z_t=\sum_s r_{t,s}z_s/R_t$. It is zero exactly when $z$ is constant. All weights $W_{ta}D_{tb}$ are positive. The matrix in square brackets therefore has kernel precisely the constant vectors and rank $k-1$. The surrounding factors are invertible. The extended complement is zero on row $a$ and column $b$ by its entry formula, so deleting that row and column preserves rank. Eliminating the first block yields the total rank $k+(k-1)$.
+\end{proof}
+
+\begin{theorem}[Topology recovery]\label{thm:top}
+For every $k\ge 2$ and every $|X|\ge 6$, equality of informative conditional laws of two positive, nonsingular $\mathrm{GM}_k$ models implies that their trees are isomorphic by an isomorphism preserving the leaf labels. The same holds in $\mathrm{M}_k$.
+\end{theorem}
+\begin{proof}
+Test the three candidate splits for each quartet. Exactly one rectangle has rank $k$ on a resolved quartet, and all three do on an unresolved quartet. The resolved quartet splits determine the phylogenetic tree, including multifurcations~\cite[Theorem 6.3.5]{ss}. The $\mathrm M_k$ case follows by inclusion.
+\end{proof}
+
+For a rational probability table, the ranks give an exact algorithm. For each quartet, choose any two other leaves, look up and sum the $k^{|X|-6}$ entries for each rectangle cell, and use Gaussian elimination to compute the three ranks. This uses $O(|X|^4(k^{|X|-4}+k^3))$ arithmetic operations given indexed table access. Already-marginalized six-leaf rectangle entries reduce the cost to $O(|X|^4k^3)$. The algorithm returns all quartet splits, a complete encoding of the identified topology. These are population calculations; the rank rule on its own supplies no finite-sample error bound.
+
+\section{Two different five-leaf binary trees}
+
+Let the ordered list $(i_1,i_2,i_3,i_4,i_5)$ specify cherries $\{i_1,i_2\}$ and $\{i_4,i_5\}$, and middle leaf $i_3$. Label the pendant fidelities $a,a,c,d,e$ in this order and the internal fidelities $u,v$, from the middle node to the first and second cherries, respectively. A binary transition on an edge of fidelity $z$ keeps the state with probability $(1+z)/2$ and flips it with probability $(1-z)/2$. The uniform root and $0<z<1$ give an admissible continuous-time $M_2$ model.
+
+\begin{theorem}[Five-taxon collision]\label{thm:collision}
+On five taxa two positive continuous-time $M_2$ models with different unrooted binary topologies have identical parsimony-informative conditional pattern laws. In particular the bound in Theorem~\ref{thm:top} is sharp for $k=2$ and as a uniform bound over $k$.
+\end{theorem}
+\begin{proof}
+Use product coordinates
+\[
+x=a^2,\quad y=de,\quad A=auc,\quad B=auvd,\quad E=auve,\quad C=cvd,\quad F=cve.
+\]
+We use the following two lists and points:
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Leaf order&$x$&$y$&$A$&$B$&$E$&$C$&$F$\\
+\midrule
+$(4,5,3,1,2)$ & $1/4$ & $1/16$ & $1/16$ & $7/64$ & $7/256$ & $7/64$ & $7/256$\\
+$(4,5,2,1,3)$ & $943/2248$ & $2/7$ & $5261/21356$ & $3333/10678$ & $11817/42712$ & $33/133$ & $117/532$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row is realized by $(a,c,d,e,u,v)=(1/2,1/4,1/2,1/8,1/2,7/8)$. For the second row, take the positive square roots of
+\[
+ (a^2,c^2,d^2,e^2,u^2,v^2)
+ =\left(x,\frac{AC}{B},\frac{yC}{F},\frac{yF}{C},\frac{AB}{xC},\frac{BF}{yA}\right).
+\]
+Each ratio lies strictly between zero and one by comparison of the displayed rational coordinates. With $BF=EC$, multiplying out their squares recovers every specified product. Positivity fixes the signs. The tree on the first row has cherry $\{1,2\}$, while the tree on the second has $\{1,3\}$.
+
+\begin{samepage}
+For reproducibility, let $W_{rs}$ be $32$ times the probability that the ones occur at exactly the two leaves in positions $r,s$ of the order. The table of weights follows by summing over the three hidden states:
+\begin{align*}
+ W_{12}&=(1+x)(1+y)-2A(1+y)+(C+F)(1+x)-2(B+E),\\
+ W_{45}&=(1+x)(1+y)+2A(1+y)-(C+F)(1+x)-2(B+E),\\
+ W_{13}=W_{23}&=(1-x)(1+y-C-F),\\
+ W_{14}=W_{24}&=(1-x)(1-y-C+F),\\
+ W_{15}=W_{25}&=(1-x)(1-y+C-F),\\
+ W_{34}&=(1+x)(1-y)-2A(1-y)+(1+x)(C-F)-2(B-E),\\
+ W_{35}&=(1+x)(1-y)-2A(1-y)-(1+x)(C-F)+2(B-E).
+\end{align*}
+\end{samepage}
+One way to expand the probability is to represent states by spins $s_i\in\{-1,1\}$. The numerator for $32p$ is the sum of the product of the seven factors $1+zs_is_j$, divided by eight hidden assignments; terms survive exactly when the degree of each hidden spin is even. Collecting the surviving terms gives the weight table. The same table is used in the known-topology fibre draft~\cite{fibres}; here two different leaf orders are compared.
+
+After ordering by labeled pairs $12,13,14,15,23,24,25,34,35,45$, substitution in the table gives two positive multiples of the integer vector
+\[
+(347,339,219,219,381,261,261,237,237,373).
+\]
+The multiples are $3/1024$ and $2175/1195936$, respectively. Binary informative patterns on five leaves have two or three ones. Simultaneously flipping all leaf and hidden states preserves the law. Each pair of complementary informative patterns thus has a common weight given by the vector. Conditioning divides the weights by a common total, so the two laws agree. Four-taxon nonidentifiability was already established in~\cite[Theorem 2]{ahr}.
+\end{proof}
+
+For fixed $k\ge 3$, whether five taxa suffice in $\mathrm{GM}_k$ or $\mathrm{M}_k$ remains open in this draft. A five-leaf analogue of Theorem~\ref{thm:rect} cannot use its two distinct outside leaves. Fixing one outside state and testing the three leaf-pair rows against three observed columns in the binary case can also give rank two on a non-cherry: when the other two leaves of a cherry have equal pendant matrices, two columns in that test coincide. Both results work with the conditional informative-pattern law and unknown numerical parameters.
+
+\paragraph{Credits and verification.}
+Elizabeth S. Allman, Mark T. Holder, and John A. Rhodes formulated the problem and supplied the eight-taxon argument. The-Anh Vu-Le directed the catalogue research. OpenAI Codex developed the rank proof, the exact collision and checks, and drafted the manuscript and Lean sources. The Lean proofs remain unfinished and compilation is deferred. See the package README for the proof inventory.
+
+\begin{thebibliography}{9}
+\bibitem{ahr} E. S. Allman, M. T. Holder, and J. A. Rhodes.
+Estimating trees from filtered data: Identifiability of models for morphological phylogenetics.
+\emph{Journal of Theoretical Biology} 263(1), 108--119, 2010.
+\href{https://doi.org/10.1016/j.jtbi.2009.12.001}{DOI} and
+\href{https://arxiv.org/abs/0905.4542}{author preprint}.
+\bibitem{ss} C. Semple and M. Steel.
+\emph{Phylogenetics}. Oxford University Press, 2003.
+\bibitem{fibres} T.-A. Vu-Le with AI assistance.
+Identifiability and exact fibers in the cherry-equality exceptions for filtered binary data.
+Research draft, 2026. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/16}{Repository PR 16}.
+\end{thebibliography}
+\end{document}

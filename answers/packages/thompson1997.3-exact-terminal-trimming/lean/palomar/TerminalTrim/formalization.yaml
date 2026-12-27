@@ -1,0 +1,94 @@
+version: v0.4
+project:
+  name: Clustal X low-scoring segments for constrained terminal trimming
+  description: A monotone prefix sweep gives the exact terminal cut of a fixed protein alignment
+    with Clustal X marks, optional anchors and separate per-row minima. A conservative finite upper
+    rank controls the probability of any trim under an exchangeable complete reliable-end null.
+  authors:
+  - Formal Phylogenetics Project
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.QM
+  - cs.DS
+  msc2020:
+  - 92D20
+  - 68W40
+  - 62G09
+sources:
+- title: Clustal X low-scoring segments for constrained terminal trimming
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Theorem 1 and Theorem 2 give the mathematical statements and proofs.
+- title: 'The CLUSTAL_X windows interface: flexible strategies for multiple sequence alignment aided
+    by quality analysis tools'
+  authors:
+  - Julie D. Thompson
+  - Toby J. Gibson
+  - Frédéric Plewniak
+  - François Jeanmougin
+  - Desmond G. Higgins
+  id: doi:10.1093/nar/25.24.4876
+  type: article
+  location: Nucleic Acids Research 25(24), pp. 4878–4880 and 4882
+  relationship: background
+  note: Defines low-scoring segments and proposes end trimming.
+  author_endorsement: not-contacted
+- title: A tutorial on conformal prediction
+  authors:
+  - Glenn Shafer
+  - Vladimir Vovk
+  type: article
+  location: Journal of Machine Learning Research 9, §3.4 and Appendix A
+  relationship: background
+  note: Supplies the exchangeable ranks argument used for optional calibration.
+  id: https://www.jmlr.org/papers/v9/shafer08a.html
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Row occupancy limits, optimality and tie-breaking of the terminal sweep, positive charged
+    gains, finite rank counting and the probability bound under score exchangeability.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+automation:
+  methods:
+  - method: agent
+fidelity:
+  divergences: Lean defines the optimizer on supplied rational gains with an exact occupancy prefix
+    function. The Python implementation stores arrays for its operation and space bounds. The probability
+    theorem takes the integer threshold on the weak upper rank and an exchangeable joint law on rational
+    scores.
+review:
+  status: agent-reviewed
+  notes: Pointer invariants establish each occupancy cap and the running best boundary. Independent
+    interval-sum scores and exhaustive feasible-cut and permutation checks exercise the executable.
+alignment:
+  namespace: TerminalTrim
+  statements:
+  - source: Theorem 1, per-row prefix limit
+    lean: TerminalTrim.row_limit_characterization
+    module: TerminalTrim.Solution
+    status: proved
+  - source: Theorem 1, optimal feasible interval and tie rules
+    lean: TerminalTrim.cut_is_optimal
+    module: TerminalTrim.Solution
+    status: proved
+  - source: Theorem 1, positive charged gain of every clipped end
+    lean: TerminalTrim.optimal_cut_earns_each_charge
+    module: TerminalTrim.Solution
+    status: proved
+  - source: Theorem 2, finite upper-rank count
+    lean: TerminalTrim.upper_rank_count
+    module: TerminalTrim.Solution
+    status: proved
+  - source: Theorem 2, complete-null probability bound at integer rank threshold
+    lean: TerminalTrim.calibrated_global_null
+    module: TerminalTrim.Solution
+    status: proved

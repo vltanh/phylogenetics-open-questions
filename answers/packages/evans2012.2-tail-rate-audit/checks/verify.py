@@ -80,6 +80,7 @@ for path in (ROOT / "lean").rglob("*.lean"):
     else:
         assert not re.search(r"\b(?:sorry|admit|axiom)\b", path.read_text()), path
 config = json.loads((ROOT / "lean/palomar/TailRate/comparator.json").read_text())
+assert config['definition_names'] == []
 assert config['theorem_names'] == [row['target'] for row in mapping]
 result = {"positive_star_matrices": matrix_checks, "exact_characteristic_determinants": determinant_checks,
           "relative_error_compositions": envelope_checks, "gap_witnesses": gap_checks,

@@ -113,10 +113,10 @@ theorem finite_power_coefficients_unique {n : ℕ} (x c : Fin n → ℝ)
 
 /-- Lemma 2: local spectral uniqueness. -/
 theorem finite_exp_coefficients_unique_fintype {ι : Type*} [Fintype ι]
-    (λ c : ι → ℝ) (hλ : Function.Injective λ) {a b : ℝ} (hab : a < b)
-    (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (λ i * t)) = 0) :
+    (rates c : ι → ℝ) (hRates : Function.Injective rates) {a b : ℝ} (hab : a < b)
+    (hf : ∀ t ∈ Set.Ioo a b, (∑ i : ι, c i * Real.exp (rates i * t)) = 0) :
     c = 0 := by
-  exact SpectralRecovery.finite_exp_coefficients_unique_fintype λ c hλ hab hf
+  exact SpectralRecovery.finite_exp_coefficients_unique_fintype rates c hRates hab hf
 
 /-- Theorem 3: arbitrary finite positive separated edge-family recovery. -/
 theorem separated_profiles_identifiable {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -171,11 +171,11 @@ theorem leafwise_geometry_assembly {H E F : Type*}
 
 /-- Corollary 6: one of the first three local jets detects each binary event. -/
 theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
-    (λ c : Fin n → ℝ) (hλ : Function.Injective λ) (hc : c ≠ 0) :
+    (rates c : Fin n → ℝ) (hRates : Function.Injective rates) (hc : c ≠ 0) :
     (∑ i : Fin n, c i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i) ≠ 0 ∨
-    (∑ i : Fin n, c i * λ i ^ 2) ≠ 0 := by
-  exact SpectralRecovery.at_most_three_rate_jump_detected hn λ c hλ hc
+    (∑ i : Fin n, c i * rates i) ≠ 0 ∨
+    (∑ i : Fin n, c i * rates i ^ 2) ≠ 0 := by
+  exact SpectralRecovery.at_most_three_rate_jump_detected hn rates c hRates hc
 
 /-- Lemma 7: actual JC pair kernel gives the match marginal. -/
 theorem jc_pair_match_marginal (z : ℝ) (s : Bool) :

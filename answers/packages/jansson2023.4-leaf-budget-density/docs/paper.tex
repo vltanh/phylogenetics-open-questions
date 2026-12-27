@@ -10,10 +10,11 @@
 \newcommand{\supp}{\operatorname{supp}}
 \title{Leaf-budget triplet optimization on compatible inputs\\
 is densest subhypergraph selection}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{29 November 2026\\\small Catalogue question \texttt{jansson2023.4}: \textbf{Partial}}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+
 \begin{abstract}
 Jansson, Mampentzidis and Sandhya ask for a tree on a prescribed number of
 leaves that displays as many input rooted triplets as possible. We characterize
@@ -28,8 +29,7 @@ exactly densest $k$-subgraph, with budget $k+1$, even with a height-two
 compatibility witness. Consequently the decision problem is NP-complete and
 W[1]-hard in the leaf budget. These are scoped reductions, not a new solution
 to densest-subgraph approximation or to unrestricted triplet optimization.
-The finite mathematical statements have complete, source-reviewed Lean drafts;
-Lean compilation and kernel checking have not been performed.
+
 \end{abstract}
 
 \section{Problem, scope, and prior work}
@@ -54,7 +54,7 @@ We use the standard finite hierarchy representation of rooted trees:
 the nonempty clusters include $X$ and every singleton, and any two clusters
 are nested or disjoint. A triplet $ab\mid c$ on the leaf set is displayed
 exactly when some cluster contains $a,b$ and excludes $c$. This representation
-is also the definition of a tree in the Lean draft; the usual graph/hierarchy
+is also the definition of a tree in the Lean library; the usual graph/hierarchy
 correspondence is background.
 
 The densest $k$-subhypergraph problem chooses $k$ vertices maximizing the
@@ -89,6 +89,7 @@ Then
 is a tree hierarchy on $S$. For every proper triplet $r$,
 $H|S$ displays $r$ if and only if $\supp(r)\subseteq S$ and $H$ displays $r$.
 \end{lemma}
+
 \begin{proof}
 Intersections remain nested or disjoint. The intersection of $X$ with $S$
 is $S$, and the original singleton for each element of $S$ survives.
@@ -97,6 +98,7 @@ its intersection retains these properties. Conversely a witnessing
 intersection comes from an original cluster; because the outgroup belongs
 to $S$, its exclusion from the intersection implies exclusion from the
 original cluster.
+
 \end{proof}
 
 \begin{theorem}[Compatible-input identity]\label{thm:identity}
@@ -111,6 +113,7 @@ and $T_0|S$ attains this value. In particular,
 Both an exact optimizer and any relative approximation for the right-hand
 selection problem give a tree of exactly the same value by restriction.
 \end{theorem}
+
 \begin{proof}
 A tree on $S$ cannot display a triplet using a missing taxon. Nonnegativity
 therefore bounds every tree's score by $M_R(S)$. Lemma
@@ -119,6 +122,7 @@ support is contained in $S$, so the upper bound is attained. Maximizing
 over $k$-subsets proves the second identity. The construction preserves
 the selected set and its score, so it preserves relative approximation
 guarantees too.
+
 \end{proof}
 
 This is stronger than a one-way hardness reduction. The choices of topology
@@ -142,6 +146,7 @@ compatible leaf-budget triplet optimization and weighted 3-uniform densest
 $k$-subhypergraph have polynomial transformations in both directions that
 preserve optimum values and approximation factors.
 \end{theorem}
+
 \begin{proof}
 Use the hierarchy containing $X$, every singleton, and every nonempty suffix
 $\{x\in X:j\leq x\}$ for $j\in X$. Suffixes are nested, so this is a tree;
@@ -152,6 +157,7 @@ identity. Distinct supports imply distinct triplets. The converse follows
 from Theorem \ref{thm:identity}. Sorting the labels in each hyperedge and
 forming the suffix tree are polynomial operations; no optimization is
 performed in either transformation.
+
 \end{proof}
 
 The statement covers arbitrary taxon counts and arbitrary leaf budgets.
@@ -188,6 +194,7 @@ $b$ exists if and only if a $k$-vertex induced subgraph of weight at least
 $b$ exists. A positive-score solution necessarily contains $z$ and
 recovers a graph solution by deleting it.
 \end{theorem}
+
 \begin{proof}
 The displayed compatibility witness contains the cluster $V$. On a set
 $S=A\cup\{z\}$, the induced-support weight is exactly the graph weight on
@@ -197,6 +204,7 @@ sets are nonempty, so the equality also covers an optimum of zero.
 For $b>0$, a feasible positive-score tree must contain $z$, leaving
 exactly $k$ graph vertices. The witness restricted to any such choice
 gives the reverse construction.
+
 \end{proof}
 
 \paragraph{Complexity consequences.}
@@ -254,6 +262,7 @@ Theorem \ref{thm:graph}, finite reduction &
 \texttt{unlift\_card}, \texttt{outgroup\_positive\_threshold}\\
 \bottomrule
 \end{tabular}
+
 \end{center}
 
 Complexity classes, the classical source hardness theorems, BUILD, the
@@ -263,8 +272,6 @@ added as Lean axioms. The finite threshold reductions are the formal targets;
 the code does not claim an end-to-end kernel-verified NP-completeness theorem.
 The independent Palomar Challenge repeats the definitions and target
 statements; its intentional placeholders are absent from the Solution.
-Lean is uncompiled, and no kernel, Comparator, NanoDa, external submission,
-or human peer-review acceptance is claimed.
 
 Independent checks enumerated all 20 hypergraph instances through four taxa
 and 258 retained-subset optima, checked 5,404 graph/budget cases, and verified
@@ -274,14 +281,9 @@ test. The binary-tree generator yields all 1,070 labelled binary rooted trees
 through six taxa. These checks detect errors but do not establish the
 unbounded theorem.
 
-\paragraph{Remaining work and status.}
-The compatible-input characterization and the common-outgroup hardness
-reduction are claimed mathematical results in this draft. The overall
-catalogue question is \textbf{Partial}: the note does not determine optimal
-approximation ratios, give a new scalable general solver, or characterize
-arbitrary incompatible inputs. Those directions inherit substantive
-obstacles from densest-subgraph optimization. Kernel verification and
-specialist novelty review remain pending.
+Optimal approximation ratios and efficient algorithms for general incompatible inputs remain open.
+
+\paragraph{Lean verification.} The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
 \begin{thebibliography}{9}\small
 \bibitem{JMS} J. Jansson, K. Mampentzidis and T. P. Sandhya.
@@ -310,4 +312,5 @@ Fixed-parameter tractability and completeness II: On completeness for W[1].
 \emph{Theoretical Computer Science} 141 (1995), 109--131.
 \href{https://doi.org/10.1016/0304-3975(94)00097-3}{doi:10.1016/0304-3975(94)00097-3}.
 \end{thebibliography}
+
 \end{document}

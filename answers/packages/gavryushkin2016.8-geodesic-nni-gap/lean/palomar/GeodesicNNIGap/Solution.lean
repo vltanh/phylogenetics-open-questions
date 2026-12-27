@@ -4,15 +4,8 @@ noncomputable section
 
 namespace GeodesicNNIGapChallenge
 
-/- Canonical module: Spectral.lean -/
-/-!
-Finite matrix algebra for the spectral calibration.
-Source-reviewed draft; deliberately not compiled in this task.
-
-The paper constructs the flag projectors in a finite-dimensional space.
-This module proves their required algebra from the explicit orthonormality
-identities. It does not postulate a tree-space distance or shortestness.
--/
+/- Module Spectral.lean -/
+/-! Projector identities and the Frobenius norm. -/
 
 open scoped BigOperators
 
@@ -138,10 +131,11 @@ private theorem frob_self_nonneg {d : ℕ} (A : Mat d) : 0 ≤ frob A A := by
   exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => mul_self_nonneg _
 
 theorem flatten_norm_sq {d : ℕ} (A : Mat d) : ‖flatten A‖^2 = frob A A := by
-  simp [flatten, PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, frob,
-    Real.norm_eq_abs, sq_abs, pow_two]
+  rw [PiLp.norm_sq_eq_of_L2]
+  simp [flatten, Fintype.sum_prod_type, frob,
+    Real.norm_eq_abs, pow_two]
 
-/- Canonical module: Calibration.lean -/
+/- Module Calibration.lean -/
 /-!
 Polygonal calibration and exact affine lifts.
 The actual chart relation and chart cost occur as explicit parameters.
@@ -219,13 +213,8 @@ theorem affine_chain_length {V : Type*} [NormedAddCommGroup V]
     _ = (s n-s 0) * ‖y-x‖ := by rw [scalar_steps_telescope]
     _ = ‖y-x‖ := by rw [h0, hn]; ring
 
-/- Canonical module: Trees.lean -/
-/-!
-Literal binary trees and a transparent rooted-NNI path presentation.
-Child-order exchanges cost zero; each of the three local reassociations costs
-one genuine rooted NNI. Context constructors preserve that cost. No distance
-or shortcut conclusion is an axiom or an input hypothesis.
--/
+/- Module Trees.lean -/
+/-! Free child swaps and unit-cost rooted nearest-neighbour interchanges. -/
 
 
 
@@ -234,7 +223,7 @@ inductive Tree where
   | fork : Tree → Tree → Tree
   deriving DecidableEq
 
-open Tree
+open GeodesicNNIGapChallenge.Tree
 
 def taxa : Tree → Finset ℕ
   | leaf a => {a}
@@ -290,17 +279,20 @@ theorem reverse_comb_shortcut (a x z : Tree) (xs : List Tree) :
       have h₁ := (Moves.associate a x y).comb (ys ++ [z])
       have h₂ := ih (fork x y)
       have h₃ := Moves.rightPivot (comb (fork a z) ys.reverse) x y
+      simp only [comb_append] at h₁ h₂
       have h := (h₁.trans h₂).trans h₃
-      simpa [comb, comb_append, List.reverse_cons, Nat.mul_add,
-        Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
+      simp only [List.length_cons]
+      convert h using 1 <;> simp [comb, comb_append, List.reverse_cons, Nat.mul_add,
+        Nat.add_comm]
+      omega
 
 theorem Moves.taxa_eq {k : ℕ} {a b : Tree} (h : Moves k a b) : taxa a = taxa b := by
   induction h with
   | refl => rfl
   | swap => simp [taxa, Finset.union_comm]
   | associate => simp [taxa, Finset.union_assoc]
-  | exchange => simp [taxa, Finset.union_assoc, Finset.union_comm, Finset.union_left_comm]
-  | rightPivot => simp [taxa, Finset.union_assoc, Finset.union_comm, Finset.union_left_comm]
+  | exchange => simp [taxa, Finset.union_comm, Finset.union_left_comm]
+  | rightPivot => simp [taxa, Finset.union_comm, Finset.union_left_comm]
   | symm h ih => exact ih.symm
   | left c h ih => simp [taxa, ih]
   | right c h ih => simp [taxa, ih]
@@ -353,21 +345,21 @@ theorem Moves.cluster_difference_bound {k : ℕ} {a b : Tree} (h : Moves k a b) 
     (clusters a \ clusters b).card ≤ k ∧ (clusters b \ clusters a).card ≤ k := by
   induction h with
   | refl => simp
-  | swap a b => simp [clusters, taxa, Finset.union_comm]
+  | swap a b => simp [clusters, Finset.union_comm]
   | associate a b c => exact local_difference_le_one a b c
   | exchange a b c =>
       constructor <;> apply Finset.card_le_one.mpr <;> intro s hs t ht
       all_goals
         simp only [clusters, taxa, Finset.mem_sdiff, Finset.mem_insert,
           Finset.mem_union] at hs ht
-        simp only [Finset.union_assoc, Finset.union_comm, Finset.union_left_comm] at hs ht
+        simp only [Finset.union_comm, Finset.union_left_comm] at hs ht
         aesop
   | rightPivot a b c =>
       constructor <;> apply Finset.card_le_one.mpr <;> intro s hs t ht
       all_goals
         simp only [clusters, taxa, Finset.mem_sdiff, Finset.mem_insert,
           Finset.mem_union] at hs ht
-        simp only [Finset.union_assoc, Finset.union_comm, Finset.union_left_comm] at hs ht
+        simp only [Finset.union_comm, Finset.union_left_comm] at hs ht
         aesop
   | symm h ih => exact ⟨ih.2, ih.1⟩
   | @left k a b c h ih =>
@@ -400,8 +392,8 @@ theorem Moves.leafBag_eq {k : ℕ} {a b : Tree} (h : Moves k a b) :
   | refl => rfl
   | swap => simp [leafBag, add_comm]
   | associate => simp [leafBag, add_assoc]
-  | exchange => simp [leafBag, add_assoc, add_comm, add_left_comm]
-  | rightPivot => simp [leafBag, add_assoc, add_comm, add_left_comm]
+  | exchange => simp [leafBag, add_comm, add_left_comm]
+  | rightPivot => simp [leafBag, add_comm, add_left_comm]
   | symm h ih => exact ih.symm
   | left c h ih => simp [leafBag, ih]
   | right c h ih => simp [leafBag, ih]
@@ -436,16 +428,14 @@ theorem forward_taxa (m : ℕ) : taxa (forward m) = Finset.range (m+1) := by
   induction m with
   | zero => simp [forward, taxa]
   | succ m ih =>
-      simp [forward, taxa, ih, Finset.range_succ, Finset.union_assoc,
-        Finset.union_comm, Finset.union_left_comm]
+      simp [forward, taxa, ih, Finset.range_add_one, Finset.insert_comm]
 
 theorem forward_clusters (m : ℕ) : clusters (forward m) =
     (Finset.range m).image (fun i => Finset.range (i+2)) := by
   induction m with
   | zero => simp [forward, clusters]
   | succ m ih =>
-      simp [forward, clusters, forward_taxa, ih, Finset.range_succ,
-        Finset.union_comm, Finset.union_assoc, Finset.union_left_comm]
+      simp [forward, clusters, forward_taxa, taxa, ih, Finset.range_add_one, Finset.insert_comm]
 
 theorem forward_cluster_card (m : ℕ) : (clusters (forward m)).card = m := by
   have hinj : Function.Injective (fun i : ℕ => Finset.range (i+2)) := by
@@ -525,21 +515,199 @@ theorem reversal_path_lower_bound (k r : ℕ) (h : Moves r (start k) (finish k))
   rw [he] at hlo
   exact hlo.trans h.cluster_difference_bound.1
 
+open scoped Classical in
 noncomputable def reversalDistance (k : ℕ) : ℕ :=
   Nat.find (show ∃ r, Moves r (start k) (finish k) from ⟨_, reversal_shortcut k⟩)
 
 theorem reversal_distance_bounds (k : ℕ) :
     k+1 ≤ reversalDistance k ∧ reversalDistance k ≤ 2*k+1 := by
   constructor
-  · exact reversal_path_lower_bound k _ (Nat.find_spec _)
-  · exact Nat.find_min' _ (reversal_shortcut k)
+  · classical
+    have hh : ∃ r, Moves r (start k) (finish k) := ⟨_, reversal_shortcut k⟩
+    exact reversal_path_lower_bound k _ (Nat.find_spec hh)
+  · classical
+    have hh : ∃ r, Moves r (start k) (finish k) := ⟨_, reversal_shortcut k⟩
+    exact Nat.find_min' hh (reversal_shortcut k)
 
-/- Canonical module: Crossings.lean -/
-/-!
-Affine crossing certificates, exact inversion counts, and the full-measure
-simple-crossing condition. These are statements about actual coordinates,
-not an assumed itinerary length.
--/
+def indicator3 (x y z : ℕ) (s : Multiset ℕ) : ℕ :=
+  if x ∈ s ∧ y ∈ s ∧ z ∉ s then 1 else 0
+
+def depth3 (x y z : ℕ) : Tree → ℕ
+  | leaf _ => 0
+  | fork a b => depth3 x y z a + depth3 x y z b +
+    indicator3 x y z (leafBag a + leafBag b)
+
+theorem indicator3_le (x y z : ℕ) (s : Multiset ℕ) : indicator3 x y z s ≤ 1 := by
+  unfold indicator3
+  split <;> omega
+
+theorem Moves.depth3_bound {r : ℕ} {u v : Tree} (h : Moves r u v) (x y z : ℕ) :
+    depth3 x y z u ≤ depth3 x y z v + r ∧ depth3 x y z v ≤ depth3 x y z u + r := by
+  induction h with
+  | refl => simp
+  | swap a b => simp [depth3, add_comm]
+  | associate a b c | exchange a b c | rightPivot a b c =>
+    have hab := indicator3_le x y z (leafBag a + leafBag b)
+    have hac := indicator3_le x y z (leafBag a + leafBag c)
+    have hbc := indicator3_le x y z (leafBag b + leafBag c)
+    simp only [depth3, leafBag, add_assoc, add_comm, add_left_comm] at hab hac hbc ⊢
+    omega
+  | symm _ ih => exact ih.symm
+  | left c h ih | right c h ih =>
+    simp only [depth3, h.leafBag_eq]
+    omega
+  | trans _ _ ih₁ ih₂ => omega
+
+theorem Moves.split_at {r : ℕ} {a b : Tree} (h : Moves r a b) (i : ℕ) (hi : i ≤ r) :
+    ∃ c, Moves i a c ∧ Moves (r-i) c b := by
+  induction h generalizing i with
+  | refl a =>
+    obtain rfl : i = 0 := by omega
+    exact ⟨_, .refl _, .refl _⟩
+  | swap a b =>
+    obtain rfl : i = 0 := by omega
+    exact ⟨_, .refl _, .swap a b⟩
+  | associate a b c =>
+    interval_cases i
+    · exact ⟨_, .refl _, .associate a b c⟩
+    · exact ⟨_, .associate a b c, .refl _⟩
+  | exchange a b c =>
+    interval_cases i
+    · exact ⟨_, .refl _, .exchange a b c⟩
+    · exact ⟨_, .exchange a b c, .refl _⟩
+  | rightPivot a b c =>
+    interval_cases i
+    · exact ⟨_, .refl _, .rightPivot a b c⟩
+    · exact ⟨_, .rightPivot a b c, .refl _⟩
+  | @symm k a b h ih =>
+    obtain ⟨t,h₁,h₂⟩ := ih (k-i) (by omega)
+    rw [show k-(k-i) = i by omega] at h₂
+    exact ⟨t, h₂.symm,h₁.symm⟩
+  | left c _ ih =>
+    obtain ⟨t,h₁,h₂⟩ := ih i hi
+    exact ⟨_, h₁.left c,h₂.left c⟩
+  | right c _ ih =>
+    obtain ⟨t,h₁,h₂⟩ := ih i hi
+    exact ⟨_, h₁.right c,h₂.right c⟩
+  | @trans k l a b c f g ih₁ ih₂ =>
+    by_cases h : i ≤ k
+    · obtain ⟨t,h₁,h₂⟩ := ih₁ i h
+      rw [show k+l-i = k-i+l by omega]
+      exact ⟨t,h₁,h₂.trans g⟩
+    · obtain ⟨t,h₁,h₂⟩ := ih₂ (i-k) (by omega)
+      have ht := f.trans h₁
+      rw [show k+(i-k) = i by omega] at ht
+      rw [show k+l-i = l-(i-k) by omega]
+      exact ⟨t,ht,h₂⟩
+
+theorem depth3_support {x y z : ℕ} {a : Tree} (h : 0 < depth3 x y z a) :
+    x ∈ leafBag a ∧ y ∈ leafBag a := by
+  induction a with
+  | leaf i => simp [depth3] at h
+  | fork a b ha hb =>
+    rw [depth3] at h
+    by_cases h₁ : 0 < depth3 x y z a
+    · obtain ⟨hx,hy⟩ := ha h₁
+      simp [leafBag,hx,hy]
+    by_cases h₂ : 0 < depth3 x y z b
+    · obtain ⟨hx,hy⟩ := hb h₂
+      simp [leafBag,hx,hy]
+    unfold indicator3 at h
+    split at h
+    · rename_i htest
+      exact ⟨htest.1,htest.2.1⟩
+    omega
+
+theorem depth3_exclusive (x y z : ℕ) (a : Tree) (hx : (leafBag a).count x ≤ 1) :
+    depth3 x y z a = 0 ∨ depth3 x z y a = 0 := by
+  by_contra! h
+  induction a with
+  | leaf i => simp [depth3] at h
+  | fork a b ha hb =>
+    have hy := (depth3_support (Nat.pos_of_ne_zero h.1)).2
+    have hz := (depth3_support (Nat.pos_of_ne_zero h.2)).2
+    rw [leafBag,Multiset.count_add] at hx
+    rw [leafBag] at hy hz
+    simp only [depth3,indicator3,hy,hz,not_true_eq_false,and_false,ite_false,add_zero] at h
+    by_cases hxa : x ∈ leafBag a
+    · have hxb : x ∉ leafBag b := by
+        intro ht
+        have hp := Multiset.count_pos.mpr hxa
+        have hq := Multiset.count_pos.mpr ht
+        omega
+      have d (u v : ℕ) : depth3 x u v b = 0 :=
+        by_contra fun he => hxb (depth3_support (Nat.pos_of_ne_zero he)).1
+      apply ha (by omega)
+      simpa only [d,add_zero] using h
+    · have d (u v : ℕ) : depth3 x u v a = 0 :=
+        by_contra fun he => hxa (depth3_support (Nat.pos_of_ne_zero he)).1
+      apply hb (by omega)
+      simpa only [d,zero_add] using h
+
+theorem triplet_bound {r x y z : ℕ} {a b : Tree} (h : Moves r a b)
+    (hx : (leafBag a).count x ≤ 1) (ha : 0 < depth3 x y z a)
+    (hb : 0 < depth3 x z y b) :
+    depth3 x y z a + depth3 x z y b ≤ r + 1 := by
+  have hzero := (depth3_exclusive x y z b (by rwa [← h.leafBag_eq])).resolve_right hb.ne'
+  have hbnd := (h.depth3_bound x y z).1
+  obtain ⟨c,h₁,h₂⟩ := h.split_at (depth3 x y z a - 1) (by omega)
+  have hpos := (h₁.depth3_bound x y z).1
+  have hsep := depth3_exclusive x y z c (by rwa [← h₁.leafBag_eq])
+  have hlow := (h₂.depth3_bound x z y).2
+  omega
+
+theorem comb_depth3 (x y z : ℕ) (a : Tree) (xs : List Tree)
+    (hx : x ∈ leafBag a) (hy : y ∈ leafBag a) (hz : z ∉ leafBag a)
+    (hxs : ∀ t ∈ xs, ∃ i, t = leaf i ∧ i ≠ x ∧ i ≠ z) :
+    depth3 x y z (comb a xs) = depth3 x y z a + xs.length ∧
+    (leafBag (comb a xs)).count x = (leafBag a).count x := by
+  induction xs generalizing a with
+  | nil => simp [comb]
+  | cons t ts ih =>
+    obtain ⟨i, rfl,hi,hiz⟩ := hxs t (by simp)
+    have hh := ih (fork a (leaf i)) (by simp [leafBag,hx]) (by simp [leafBag,hy])
+      (by simp [leafBag,hz,hiz.symm]) (fun t ht => hxs t (by simp [ht]))
+    simp only [comb,List.length_cons]
+    rw [hh.1,hh.2]
+    simp [leafBag,depth3,indicator3,hz,hx,hy,hiz.symm,hi.symm,add_comm,
+      add_left_comm]
+
+theorem reversal_depths (k : ℕ) :
+    depth3 0 1 (k+2) (start k) = k+1 ∧
+    depth3 0 (k+2) 1 (finish k) = k+1 ∧ (leafBag (start k)).count 0 = 1 := by
+  have f := comb_depth3 0 1 (k+2) (fork (leaf 0) (leaf 1)) (middle k)
+    (by simp [leafBag]) (by simp [leafBag]) (by simp [leafBag]) (by
+      intro t ht
+      obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ht
+      exact ⟨i+2,rfl,by omega,by simp at hi; omega⟩)
+  have g := comb_depth3 0 (k+2) 1 (fork (leaf 0) (leaf (k+2))) (middle k).reverse
+    (by simp [leafBag]) (by simp [leafBag]) (by simp [leafBag]) (by
+      intro t ht
+      obtain ⟨i,hi,rfl⟩ := List.mem_map.mp (List.mem_reverse.mp ht)
+      exact ⟨i+2,rfl,by omega,by omega⟩)
+  have len : (middle k).length = k := by simp [middle]
+  simp only [start,finish,comb_append,comb,depth3,leafBag]
+  rw [f.1,g.1,Multiset.count_add,f.2]
+  simp [depth3,indicator3,leafBag,len,add_comm]
+
+theorem reversal_exact (k : ℕ) : reversalDistance k = 2*k+1 := by
+  classical
+  have hh : ∃ r, Moves r (start k) (finish k) := ⟨_, reversal_shortcut k⟩
+  obtain ⟨ha,hb,hx⟩ := reversal_depths k
+  have h := triplet_bound (x := 0) (y := 1) (z := k+2) (Nat.find_spec hh)
+    hx.le (by omega) (by omega)
+  change depth3 0 1 (k+2) (start k) + depth3 0 (k+2) 1 (finish k) ≤ reversalDistance k + 1 at h
+  have hu := (reversal_distance_bounds k).2
+  omega
+
+theorem reversal_excess (k : ℕ) :
+    (k+2).choose 2 = reversalDistance k + k.choose 2 := by
+  rw [reversal_exact, Nat.choose_succ_succ, Nat.choose_succ_succ k 1,
+    Nat.choose_one_right, Nat.choose_one_right, show Nat.succ 1 = 2 from rfl]
+  omega
+
+/- Module Crossings.lean -/
+/-! Affine crossings, inversion counts and genericity. -/
 
 open scoped BigOperators
 open MeasureTheory Filter
@@ -559,7 +727,7 @@ theorem crossing_scale (u v c : ℝ) (hc : c ≠ 0) :
   rw [← mul_add]
   by_cases h : u+v = 0
   · simp [h]
-  · field_simp [hc,h] <;> ring
+  · field_simp [hc,h]
 
 theorem positive_crossing (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
     0 < crossing u v ∧ crossing u v < 1 ∧
@@ -623,8 +791,7 @@ theorem crossing_implies_inversion {m : ℕ} (a b : Fin m → ℝ) (ha : StrictM
   nlinarith
 
 
-/-- An interior collision has the claimed pair time, as an equality rather
-than a root-existence assertion. -/
+/-- An interior collision determines the crossing parameter. -/
 theorem collision_time_unique {m : ℕ} (a b : Fin m → ℝ) (ha : StrictMono a)
     (p : Fin m × Fin m) (hp : p ∈ inversions b) (s : ℝ)
     (heq : affine (a p.1) (b p.1) s = affine (a p.2) (b p.2) s) :
@@ -715,13 +882,13 @@ theorem isolated_collision_adjacent_near {ι : Type*} [Fintype ι]
   · have h₁ : ∀ᶠ t in 𝓝 s, u k t < u i t :=
       (isOpen_lt (hu k) (hu i)).mem_nhds hlt
     have h₂ : ∀ᶠ t in 𝓝 s, u k t < u j t :=
-      (isOpen_lt (hu k) (hu j)).mem_nhds (by simpa only [← heq] using hlt)
+      (isOpen_lt (hu k) (hu j)).mem_nhds (by change u k s < u j s; rwa [← heq])
     filter_upwards [h₁, h₂] with t ht₁ ht₂
     exact fun _ _ => Or.inl ⟨ht₁,ht₂⟩
   · have h₁ : ∀ᶠ t in 𝓝 s, u i t < u k t :=
       (isOpen_lt (hu i) (hu k)).mem_nhds hgt
     have h₂ : ∀ᶠ t in 𝓝 s, u j t < u k t :=
-      (isOpen_lt (hu j) (hu k)).mem_nhds (by simpa only [← heq] using hgt)
+      (isOpen_lt (hu j) (hu k)).mem_nhds (by change u j s < u k s; rwa [← heq])
     filter_upwards [h₁, h₂] with t ht₁ ht₂
     exact fun _ _ => Or.inr ⟨ht₁,ht₂⟩
 
@@ -771,7 +938,7 @@ def coincidence {m : ℕ} (a : Fin m → ℝ) (p q : OrderedPair m) :
   toFun b := (a q.val.2-a q.val.1)*(b p.val.1-b p.val.2) -
     (a p.val.2-a p.val.1)*(b q.val.1-b q.val.2)
   map_add' := by intro b c; simp only [Pi.add_apply]; ring
-  map_smul' := by intro c b; simp only [Pi.smul_apply, smul_eq_mul]; ring
+  map_smul' := by intro c b; simp [Pi.smul_apply, smul_eq_mul]; ring
 
 private theorem unique_endpoint {m : ℕ} (p q : OrderedPair m) (hpq : p ≠ q) :
     (p.val.1 ≠ q.val.1 ∧ p.val.1 ≠ q.val.2) ∨
@@ -838,7 +1005,7 @@ theorem pair_time_injective_generic {m : ℕ} (a b : Fin m → ℝ)
 
 theorem finite_linear_generic {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [Fintype ι]
-    (μ : Measure E) [IsAddHaarMeasure μ] (L : ι → E →ₗ[ℝ] ℝ)
+    (μ : Measure E) [Measure.IsAddHaarMeasure μ] (L : ι → E →ₗ[ℝ] ℝ)
     (hL : ∀ i, L i ≠ 0) :
     (∀ᵐ x ∂μ, ∀ i, L i x ≠ 0) ∧
       IsOpen {x : E | ∀ i, L i x ≠ 0} ∧ Dense {x : E | ∀ i, L i x ≠ 0} := by
@@ -848,7 +1015,7 @@ theorem finite_linear_generic {E ι : Type*} [NormedAddCommGroup E] [NormedSpace
     have hn : LinearMap.ker (L i) ≠ ⊤ := by
       intro h
       exact hL i (LinearMap.ker_eq_top.mp h)
-    have hzero := addHaar_submodule μ (LinearMap.ker (L i)) hn
+    have hzero := Measure.addHaar_submodule μ (LinearMap.ker (L i)) hn
     change μ {x | L i x = 0} = 0 at hzero
     exact ae_iff.mpr (by simpa only [not_not] using hzero)
   refine ⟨hae, ?_, MeasureTheory.Measure.dense_of_ae hae⟩
@@ -875,7 +1042,7 @@ theorem generic_second_full_measure {m : ℕ} (a : Fin m → ℝ) (ha : StrictMo
       exact h _ _ pq.property
   simpa only [he] using h
 
-/- Canonical module: Family.lean -/
+/- Module Family.lean -/
 private theorem two_power_pair_lt {i j l : ℕ} (hij : i < j) (hjl : j < l) :
     (2:ℝ)^i + 2^j < 2^l := by
   have hi : (2:ℝ)^i < 2^j := pow_lt_pow_right₀ (by norm_num) hij
@@ -967,7 +1134,7 @@ theorem power_crossing_formula {m : ℕ} (i j : Fin m) (hij : i < j) :
     ring
   unfold pairTime crossing
   rw [hden]
-  field_simp [hd, hn] <;> ring
+  field_simp [hd, hn]
 
 /-- Every inverted pair is a distinct isolated event in the explicit family. -/
 theorem power_crossings_injective (m : ℕ) :
@@ -1025,13 +1192,8 @@ theorem reversal_shortcut_is_strict (k : ℕ) (hk : 2 ≤ k) :
     exact_mod_cast h
   exact lt_of_le_of_lt hhi hr
 
-/- Canonical module: Blocks.lean -/
-/-!
-The common-prefix block arithmetic giving a uniform upper bound for every
-endpoint permutation, rather than just the reversed endpoint family.
-Concrete prefix blocks are identified in the manuscript. No ratio bound
-is an input assumption: it follows from pair counts and clade separation.
--/
+/- Module Blocks.lean -/
+/-! Pair counts within common hierarchy groups and prefix blocks. -/
 
 
 
@@ -1129,12 +1291,8 @@ theorem itinerary_ratio_from_blocks (bs : List ℕ) (K D : ℕ) (hne : bs ≠ []
     exact_mod_cast block_defect_bound bs hne hpos
   linarith
 
-/- Canonical module: Separation.lean -/
-/-!
-Actual edge-endpoint clade separation, its affine preservation, and active
-path isolation. These supply the delicate different-hierarchy-group step
-of the common-support extension without postulating a tree-space metric.
--/
+/- Module Separation.lean -/
+/-! Clade isolation on supporting trees and coordinate flags. -/
 
 
 
@@ -1208,5 +1366,116 @@ theorem active_reach_preserves_clade {V I : Type*} (edge : I → V × V)
   | refl => exact Iff.rfl
   | tail _ hstep ih =>
       exact ih.trans (active_step_preserves_clade edge C h hsep e he t het hstep)
+
+open Submodule
+
+def coords {I V : Type*} [AddCommGroup V] [Module ℝ V] (u : I → V) (S : Set I) :=
+  span ℝ (u '' S)
+
+theorem prefix_shear {I V : Type*} [DecidableEq I] [AddCommGroup V] [Module ℝ V]
+    (u : I → V) (S : Set I) (i j : I) (hne : i ≠ j)
+    (hpre : j ∈ S → i ∈ S) (c : ℝ) :
+    coords (Function.update u j (u j + c • u i)) S = coords u S := by
+  let v := Function.update u j (u j + c • u i)
+  have hi : v i = u i := Function.update_of_ne hne _ _
+  have hj : v j = u j + c • u i := Function.update_self _ _ _
+  have mem (w : I → V) (k : I) (hk : k ∈ S) : w k ∈ coords w S :=
+    subset_span (Set.mem_image_of_mem w hk)
+  apply le_antisymm
+  · apply span_le.mpr
+    rintro _ ⟨k,hk,rfl⟩
+    change v k ∈ coords u S
+    by_cases h : k = j
+    · subst k
+      rw [hj]
+      exact add_mem (mem _ _ hk) (smul_mem _ _ (mem _ _ (hpre hk)))
+    rw [show v k = u k from Function.update_of_ne h _ _]
+    exact mem _ _ hk
+  · apply span_le.mpr
+    rintro _ ⟨k,hk,rfl⟩
+    change u k ∈ coords v S
+    by_cases h : k = j
+    · subst k
+      rw [show u j = v j - c • v i by rw [hi,hj,add_sub_cancel_right]]
+      exact sub_mem (mem _ _ hk) (smul_mem _ _ (mem _ _ (hpre hk)))
+    rw [← show v k = u k from Function.update_of_ne h _ _]
+    exact mem _ _ hk
+
+theorem coords_inf {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (S T : Set I) :
+    coords u S ⊓ coords u T = coords u (S ∩ T) := by
+  ext x
+  simp only [coords, Submodule.mem_inf, u.mem_span_image, Set.subset_inter_iff]
+
+theorem coords_sup {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : I → V) (S T : Set I) :
+    coords u S ⊔ coords u T = coords u (S ∪ T) := by
+  rw [coords,coords,coords,Set.image_union,span_union]
+
+theorem relative_rank_test {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (S T : Set I) (i : I) (hi : i ∉ S) :
+    coords u (insert i S) ≤ coords u S ⊔ coords u T ↔ i ∈ T := by
+  rw [coords_sup]
+  constructor
+  · intro h
+    have hm : u i ∈ coords u (insert i S) := u.self_mem_span_image.mpr (Set.mem_insert _ _)
+    exact (u.self_mem_span_image.mp (h hm)).resolve_left hi
+  · intro ht
+    exact span_mono (Set.image_mono (Set.insert_subset (Or.inr ht) Set.subset_union_left))
+
+theorem forced_middle {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (S T : Set I) (i j : I) (hi : i ∉ T) (hj : j ∈ T) :
+    coords u S ⊔ (coords u (insert i (insert j S)) ⊓ coords u T) =
+      coords u (insert j S) := by
+  rw [coords_inf,coords_sup]
+  congr 1
+  ext k
+  simp only [Set.mem_union,Set.mem_inter_iff,Set.mem_insert_iff]
+  grind
+
+theorem threshold_sandwich {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (a b : I → ℝ) (x y s : ℝ) (hs : 0 ≤ s) (ht : s ≤ 1) :
+    coords u {i | a i ≤ x} ⊓ coords u {i | b i ≤ y} ≤
+      coords u {i | affine (a i) (b i) s ≤ affine x y s} ∧
+    coords u {i | affine (a i) (b i) s ≤ affine x y s} ≤
+      coords u {i | a i ≤ x} ⊔ coords u {i | b i ≤ y} := by
+  rw [coords_inf,coords_sup]
+  constructor
+  · apply span_mono
+    apply Set.image_mono
+    intro i h
+    exact add_le_add (mul_le_mul_of_nonneg_left h.1 (sub_nonneg.mpr ht))
+      (mul_le_mul_of_nonneg_left h.2 hs)
+  · apply span_mono
+    apply Set.image_mono
+    intro i h
+    by_cases hi : a i ≤ x
+    · exact Or.inl hi
+    exact Or.inr (le_of_not_gt (fun hj =>
+      (affine_strict_order x y (a i) (b i) s (lt_of_not_ge hi) hj hs ht).not_ge h))
+
+theorem simultaneous_prefix {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (L H T : Set I) (h : L ⊆ H) :
+    coords u H ⊓ (coords u L ⊔ coords u T) = coords u (L ∪ (H ∩ T)) := by
+  rw [coords_sup, coords_inf]
+  congr 1
+  ext i
+  simp only [Set.mem_inter_iff, Set.mem_union]
+  grind
+
+theorem prefix_pair {I V : Type*} [AddCommGroup V] [Module ℝ V]
+    (u : Module.Basis I ℝ V) (L H T : Set I) (h : L ⊆ H) (v : V) :
+    v ∈ coords u (L ∪ (H ∩ T)) ↔ v ∈ coords u H ∧ v ∈ coords u L ⊔ coords u T := by
+  rw [← simultaneous_prefix u L H T h]
+  rfl
+
+theorem block_coordinate {I : Type*} (a b : I → ℝ) (w s : ℝ) (hs : 0 < s) (ht : s < 1)
+    (i j : I) (h₁ : affine (a i) (b i) s = w)
+    (h₂ : affine (a j) (b j) s = w) (hij : a i < a j) : b j < b i := by
+  unfold affine at *
+  by_contra! h
+  have hle := mul_le_mul_of_nonneg_left h hs.le
+  have hlt := mul_lt_mul_of_pos_left hij (sub_pos.mpr ht)
+  linarith
 
 end GeodesicNNIGapChallenge

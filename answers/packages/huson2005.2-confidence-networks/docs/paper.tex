@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Exact simultaneous split-weight intervals from Gaussian contrasts}
+\author{Formal Phylogenetics research project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Huson and Bryant asked for balanced confidence networks with correct simultaneous coverage and observed failures of a nonparametric bootstrap when true splits were omitted. In an independent Gaussian replicate model with known relative precisions, weighted contrasts have the same joint law as the scaled estimation error. Their maxima give exact finite-sample rectangular coverage by an order statistic, without estimating the covariance or resampling the data. Marginal coverage is exactly balanced when the supplied coordinate scales are proportional to the true marginal standard deviations. A fixed circular split system gives a polynomial-size confidence network and includes zero-weight and weak splits.
+\end{abstract}
+
+\section{The confidence set and the observation model}
+
+A split $s=A\mid X\setminus A$ has a nonnegative weight $\theta_s$. A tree supplies weights for its splits and zero for other splits. Huson and Bryant \cite[pp.~257--258, 265]{HB} describe a split network with one interval per represented split. A tree is contained if every tree split is represented and every weight, including zero on other represented splits, is in its interval. For a fixed family $S$ containing the target's support, this event is exactly membership of the vector $\theta=(\theta_s:s\in S)$ in a rectangular confidence region. The original Appendix asks for simultaneous coverage $1-\alpha$ and balance, meaning equal coverage probability for each coordinate.
+
+Fix a finite nonempty family $S$ and let $p=|S|$. For $i=1,\ldots,n$, observe independent vectors
+\[
+ W_i\sim N_p(\theta,\Sigma/w_i),
+ \qquad n\ge2,
+\]
+where the relative precisions $w_i>0$ are fixed and known and the weights $\theta_s$ are nonnegative. The covariance matrix $\Sigma$ may be singular and is unknown, with every diagonal entry strictly positive. Dependence across splits within a row is unrestricted. Let $a_s>0$ be fixed scales. The calibration has exact joint coverage for any such scales. For balance the model specifies their ratios as $\sqrt{\Sigma_{ss}}/a_s=\sigma$ for an unknown common $\sigma>0$.
+
+Independent replicate split scores can come from separate estimates or from the linear transform of a replicated distance vector below. The distributional and precision assumptions refer to those replicate vectors. An alignment's sites need not satisfy them. In particular, the number of sites is not a substitute for the number of independent Gaussian rows in the finite-sample theorem.
+
+\section{A rank calibration from the same rows}
+
+Let $P_b=\sum_{i=1}^b w_i$ and $\mu_b=P_b^{-1}\sum_{i=1}^b w_iW_i$. Form
+\[
+ Z_0=\sqrt{P_n}(\mu_n-\theta),
+ \qquad
+ Z_b=\sqrt{\frac{P_bw_{b+1}}{P_{b+1}}}\,(\mu_b-W_{b+1})
+ \quad (1\le b<n).
+\]
+The second through last vectors can be computed without $\theta$.
+
+\begin{lemma}\label{helmert}
+In this model, $Z_0,\ldots,Z_{n-1}$ are independent, with common law $N_p(0,\Sigma)$.
+\end{lemma}
+
+\begin{proof}
+The vectors are jointly Gaussian and centered. We have $\operatorname{Cov}(\mu_b)=\Sigma/P_b$. In particular $Z_0$ has covariance $\Sigma$. Since $W_{b+1}$ is independent of $\mu_b$, their difference has covariance $(1/P_b+1/w_{b+1})\Sigma$, which gives the same covariance for $Z_b$. If $b<c\le n$, then
+\[
+ \operatorname{Cov}(\mu_b,\mu_c)
+ =\operatorname{Cov}(W_{b+1},\mu_c)=\Sigma/P_c.
+\]
+The contrast $\mu_b-W_{b+1}$ is therefore uncorrelated with $\mu_c$, and with $W_{c+1}$ when $c<n$. This gives zero cross-covariance between different rows. The joint Gaussian characteristic function factors across the rows even when $\Sigma$ is singular, proving independence.
+\end{proof}
+
+For $0\le b<n$ use the scalar maximum $M_b=\max_{s\in S}|Z_{b,s}|/a_s$. These maxima have a common continuous law. In fact, the event $M_b=t$ implies $|Z_{b,s}|/a_s=t$ for at least one coordinate, and each coordinate has a nondegenerate normal law.
+
+For $0<\alpha<1$, draw an integer $K$ independently of the data. Take the floor and ceiling of $n(1-\alpha)$ with probabilities chosen so that $\mathbb E[K]=n(1-\alpha)$, using that integer deterministically when the two values coincide. Let $Q$ be the $K$th smallest of $M_1,\ldots,M_{n-1}$ for $1\le K<n$, with $Q=0$ if $K=0$ and $Q=+\infty$ if $K=n$. Output
+\begin{equation}\label{rectangle}
+ I_s=[\mu_{n,s}-a_s Q/\sqrt{P_n},\,
+       \mu_{n,s}+a_s Q/\sqrt{P_n}]\cap[0,\infty).
+\end{equation}
+A negative upper endpoint makes the corresponding clipped interval empty and hence makes the allowed-vector set empty. The implementation records the empty interval as a pair whose lower endpoint exceeds its upper endpoint. If $n\alpha\ge1$ the entire output is bounded. If also $n(1-\alpha)\ge1$, then $Q$ is strictly positive and finite almost surely.
+
+\begin{theorem}\label{main}
+The intervals in \eqref{rectangle} have exactly $1-\alpha$ simultaneous coverage. Their marginal coverage probabilities are
+\[
+ \Pr(\theta_s\in I_s)=
+ \mathbb E\left[2\Phi\left(\frac{Q}{\sqrt{\Sigma_{ss}}/a_s}\right)-1\right],
+\]
+with the usual limit at $+\infty$, where $\Phi$ is the standard normal distribution function. Thus the intervals are balanced under proportional marginal scales. If $Q$ is strictly positive and finite with positive probability, proportional marginal scales are also necessary for balance.
+\end{theorem}
+
+\begin{proof}
+Clipping does not change membership of any true $\theta_s\ge0$. The simultaneous event is $M_0\le Q$. By Lemma~\ref{helmert}, the $n$ maxima are exchangeable and almost surely distinct. The rank of $M_0$ among them is uniform on $\{1,\ldots,n\}$. For an internal value $K=k$, $M_0$ is below the $k$th calibration score precisely when this rank is at most $k$. For the two endpoint values the event has probability zero or one, respectively. Averaging $K/n$ proves exact coverage, including the auxiliary randomization. This is the classical finite rank argument for Monte Carlo tests \cite{Dwass,Dufour}.
+
+Independence in Lemma~\ref{helmert} makes $Z_0$ independent of $Q$. Each ratio $|Z_{0,s}|/a_s$ has the law of the absolute value of a centered normal of standard deviation $\sqrt{\Sigma_{ss}}/a_s$. Conditioning on $Q$ proves the claimed formula. For a finite strictly positive $Q$ the conditional probability is strictly decreasing in that standard deviation. For both endpoint values it is constant. Thus any unequal standard deviations yield unequal unconditional marginal coverage as soon as the internal case has positive probability.
+\end{proof}
+
+Successive weighted means and contrasts need $O(np)$ arithmetic operations, and sorting their maxima needs $O(n\log n)$ comparisons. There are $n-1$ contrasts and no bootstrap replicates. The number of coordinates may exceed $n$, since neither a covariance estimate nor its inverse is used.
+
+\section{Circular distances, omitted splits and selection}
+
+A prescribed circular order on $t$ taxa gives one split for each unordered pair of gaps in the circle, including pendant splits. There are $p=\binom{t}{2}$ such splits. Write the pairwise distance vector as $D=A\theta+\varepsilon$, with one column of $A$ per circular split and a one indicating that the split separates the two taxa of the row. The complete circular system has an explicit inverse \cite[Section~4.1.1]{BH}. For the split beginning at taxon $i$ and ending before taxon $j$ its coefficient is
+\begin{equation}\label{inverse}
+ \frac{D(i,j)+D(i-1,j-1)-D(i,j-1)-D(i-1,j)}{2},
+\end{equation}
+with cyclic indices and $D(i,i)=0$. To check the formula, let $x$ be the zero-one indicator of one side of an arbitrary circular split. The four-distance difference for its column of $A$ equals $-2(x_i-x_{i-1})(x_j-x_{j-1})$. It vanishes unless both gaps bound that column's split, when it is two. This gives a left inverse on all columns, hence an inverse because $A$ is square.
+
+Apply \eqref{inverse} to each of $n$ independent Gaussian distance vectors with mean $A\theta$ and covariance $\Sigma_D/w_i$. The inferred score vectors have the stipulated model with $\Sigma=A^{-1}\Sigma_D(A^{-1})^\mathsf{T}$. The balance condition concerns marginal standard deviations after applying this transform. Each inverse coordinate uses four distances, so the total cost becomes $O(nt^2+n\log n)$, including the output. The intervals are valid when the target is a nonnegative circular split system in the prescribed order. A tree whose positive splits belong to this family is contained with the exact joint probability of Theorem~\ref{main}, by the original definition. A tree with a positive split outside this family cannot be contained in that network.
+
+\begin{corollary}\label{selection}
+Keep intervals for all coordinates in the target family through calibration. Projecting the resulting intervals onto any nonempty data-dependent subset preserves at least $1-\alpha$ simultaneous coverage for that subset, unconditionally. If a separate independent sample selects a subset before calibration and the observation-model assumptions hold for its coordinates conditional on the choice, applying the entire algorithm to those coordinates has exact $1-\alpha$ coverage conditional on the choice. Its balance criterion is the same as in Theorem~\ref{main}.
+\end{corollary}
+
+\begin{proof}
+Coverage on the full family implies coverage on every subset for each data realization. For the independent selection, conditional on the selected coordinates the law of the retained inference rows is the stated Gaussian law on those coordinates. Applying Theorem~\ref{main} in that law proves the assertion.
+\end{proof}
+
+Neither projection nor independent selection licenses setting omitted positive coordinates to zero. For example, a rule that removes a true positive split with probability exceeding $\alpha$ cannot attain the original tree containment probability $1-\alpha$. A confidence network using \eqref{rectangle} keeps every represented coordinate, including splits whose estimated weights are zero or negative. Post-calibration displays may hide intervals while keeping their constraints implicit. Reapplying the algorithm after choosing an order or a support on the inference rows has no conditional coverage guarantee from Corollary~\ref{selection}. For example, choosing to report an interval for a coordinate with true weight zero only when its lower endpoint is positive gives zero conditional coverage on the reporting event.
+
+\section{Relation to bootstrap calibration}
+
+Beran's B method uses bootstrapped roots to obtain first-order coverage and balance under regularity conditions \cite{Beran88,Beran90}. His refinement prepivots using an additional bootstrap. Efron, Halloran and Holmes used a double bootstrap for a phylogenetic topology region \cite{EHH}. Davidson and MacKinnon's fast double bootstrap uses one second-level draw per first-level draw for a testing approximation \cite[Section~3]{DM}. Its speed does not supply the finite-sample joint rectangle or justify calibration after split selection. The Gaussian max statistic also has classical antecedents in simultaneous inference \cite{HBW}. Here the unknown covariance of the observed scores does not have to be drawn from a fitted approximation. The contribution is the use of the weighted replicate contrasts as the rank calibration sample for the entire split family, together with the exact balance condition and the explicit fixed-order construction.
+
+Joint Gaussianity and row independence in Lemma~\ref{helmert} matter. For example, with a single coordinate and three independent Bernoulli$(1/2)$ observations at equal weights, setting $K=2$ covers in all six mixed outcomes and neither constant outcome. Coverage is $3/4$, while the Gaussian rank formula would give $2/3$. If all rows are instead identical copies of one nondegenerate Gaussian random variable, the contrasts vanish while the true-mean error is nonzero with probability one. The finite-sample guarantee is therefore a partial resolution under an explicit replicate model. The original site bootstrap with adaptive NeighborNet order, general across-locus dependence, and an unverified scale model remains outside it.
+
+\begin{thebibliography}{9}
+\bibitem{HB} D. Huson and D. Bryant. Application of phylogenetic networks in evolutionary studies. \emph{Mol. Biol. Evol.} 23, 254--267, 2006. \href{https://doi.org/10.1093/molbev/msj030}{doi:10.1093/molbev/msj030}.
+\bibitem{BH} D. Bryant and D. Huson. NeighborNet: improved algorithms and implementation. \emph{Front. Bioinform.} 3, 1178600, 2023. \href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\bibitem{Dwass} M. Dwass. Modified randomization tests for nonparametric hypotheses. \emph{Ann. Math. Statist.} 28, 181--187, 1957. \href{https://doi.org/10.1214/aoms/1177707045}{doi:10.1214/aoms/1177707045}.
+\bibitem{Dufour} J.-M. Dufour. Monte Carlo tests with nuisance parameters. \emph{J. Econometrics} 133, 443--477, 2006. \href{https://doi.org/10.1016/j.jeconom.2005.06.007}{doi:10.1016/j.jeconom.2005.06.007}.
+\bibitem{Beran88} R. Beran. Balanced simultaneous confidence sets. \emph{J. Amer. Statist. Assoc.} 83, 679--686, 1988. \href{https://doi.org/10.1080/01621459.1988.10478648}{doi:10.1080/01621459.1988.10478648}.
+\bibitem{Beran90} R. Beran. Refining bootstrap simultaneous confidence sets. \emph{J. Amer. Statist. Assoc.} 85, 417--426, 1990. \href{https://doi.org/10.1080/01621459.1990.10476215}{doi:10.1080/01621459.1990.10476215}.
+\bibitem{EHH} B. Efron, E. Halloran, and S. Holmes. Bootstrap confidence levels for phylogenetic trees. \emph{PNAS} 93, 13429--13434, 1996 (corrected version). \href{https://doi.org/10.1073/pnas.93.23.13429}{doi:10.1073/pnas.93.23.13429}.
+\bibitem{DM} R. Davidson and J. MacKinnon. Improving the reliability of bootstrap tests with the fast double bootstrap. \emph{Comput. Statist. Data Anal.} 51, 3259--3281, 2007. \href{https://doi.org/10.1016/j.csda.2006.04.001}{doi:10.1016/j.csda.2006.04.001}.
+\bibitem{HBW} T. Hothorn, F. Bretz, and P. Westfall. Simultaneous inference in general parametric models. \emph{Biometrical J.} 50, 346--363, 2008. \href{https://doi.org/10.1002/BIMJ.200810425}{doi:10.1002/BIMJ.200810425}.
+\end{thebibliography}
+\end{document}
