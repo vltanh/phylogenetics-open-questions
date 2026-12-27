@@ -19,8 +19,7 @@ theorem bucket_sizes_append (xs ys : List V) (fs : List (Factor V S)) :
     bucketSizes (xs ++ ys) fs = bucketSizes xs fs ++ bucketSizes ys (run xs fs) := by
   induction xs generalizing fs with
   | nil => rfl
-  | cons x xs ih => simpa [run, bucketSizes] using congrArg
-      (List.cons (bucketScope x fs).card) (ih (eliminate x fs))
+  | cons x xs ih => simp [run, bucketSizes, ih]
 
 theorem boundary_bucket_bound (R : Finset V) (x : V) (fs : List (Factor V S))
     (hx : x ∈ R) (hf : ∀ f ∈ fs, f.scope ⊆ R) : (bucketScope x fs).card ≤ R.card := by
@@ -54,9 +53,9 @@ theorem boundary_schedule_bound (R : Finset V) (xs : List V) (fs : List (Factor 
 def nonReticOrder {n : ℕ} (R : Finset (Fin n)) : (k : ℕ) → k ≤ n → List (Fin n)
   | 0, _ => []
   | k+1, hk =>
-    let x : Fin n := ⟨k, by omega⟩
-    if x ∈ R then nonReticOrder R k (by omega)
-    else x :: nonReticOrder R k (by omega)
+    let x : Fin n := ⟨k, Nat.lt_of_succ_le hk⟩
+    if x ∈ R then nonReticOrder R k (Nat.le_of_lt (Nat.lt_of_succ_le hk))
+    else x :: nonReticOrder R k (Nat.le_of_lt (Nat.lt_of_succ_le hk))
 
 theorem nonretic_order_run {n : ℕ} (R : Finset (Fin n)) (k : ℕ) (hk : k ≤ n)
     (fs : List (Factor (Fin n) S)) :

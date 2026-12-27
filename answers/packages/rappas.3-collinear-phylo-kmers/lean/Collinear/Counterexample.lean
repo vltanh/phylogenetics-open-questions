@@ -1,9 +1,11 @@
 import Mathlib
 
 /-! An arbitrary-k information-loss example using strictly positive, normalized
-DNA profiles. This is a source-reviewed draft; it has not been compiled. -/
+DNA profiles. -/
 
 -- BEGIN COUNTEREXAMPLE DEFINITIONS
+open scoped NNReal
+
 namespace Collinear
 noncomputable section
 
@@ -82,21 +84,25 @@ theorem same_database (k : ℕ) (word : Fin k → DNA) :
     by_cases hj0 : j = 0
     · subst j
       rw [boundary_window]
-      exact Finset.le_sup (Finset.mem_range.mpr (by omega))
+      exact Finset.le_sup (f := fun r => windowScore (centerT k) k r word)
+        (Finset.mem_range.mpr (by omega : k < k + 1))
     · have hpred : j - 1 + 1 = j := by omega
       have hshift := shifted_window k (j - 1) word
       rw [hpred] at hshift
       rw [hshift]
-      exact Finset.le_sup (Finset.mem_range.mpr (by omega))
+      exact Finset.le_sup (f := fun r => windowScore (centerT k) k r word)
+        (Finset.mem_range.mpr (by omega : j - 1 < k + 1))
   · apply Finset.sup_le
     intro j hj
     have hjlt : j < k + 1 := Finset.mem_range.mp hj
     by_cases hjk : j = k
     · subst j
       rw [← boundary_window]
-      exact Finset.le_sup (Finset.mem_range.mpr (by omega))
+      exact Finset.le_sup (f := fun r => windowScore (centerS k) k r word)
+        (Finset.mem_range.mpr (by omega : 0 < k + 1))
     · rw [← shifted_window k j word]
-      exact Finset.le_sup (Finset.mem_range.mpr (by omega))
+      exact Finset.le_sup (f := fun r => windowScore (centerS k) k r word)
+        (Finset.mem_range.mpr (by omega : j + 1 < k + 1))
 
 theorem same_database_vector (k : ℕ) :
     dbVector (centerS k) k = dbVector (centerT k) k := by

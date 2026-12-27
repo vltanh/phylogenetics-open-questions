@@ -84,14 +84,4 @@ certificates**, and **16,552 rank-three fixed-weight formulas**. The additional
 six-taxon example has rank five and equal scores at the supplied positive weights;
 it is supplementary finite evidence outside the numbered Lean theorem set.
 
-**Lean is source-reviewed and uncompiled.** All numbered mathematical claims in
-the manuscript have **52 matched proof targets** and **35 copied definitions**.
-No intentional admissions, custom
-axioms, or `native_decide` occur in the proof library or Solution. Challenge
-placeholders are deliberate. Source comparison and schema validation are not
-elaboration, kernel verification, the supplied enforcing axiom audit, Comparator,
-NanoDa, or Palomar acceptance. Those checks have not been run.
-
-The package follows `fischer2025-perfect.3-fixing-taxon-extremum`, with the same
-pinned Lean/Mathlib version. AI-assisted research and formalization prepared at
-the maintainer's direction; no human line-by-line review is claimed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the Challenge with Lean, NanoDa and verified Con-Ron.

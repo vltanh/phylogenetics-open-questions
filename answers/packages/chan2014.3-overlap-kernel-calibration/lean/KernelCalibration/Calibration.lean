@@ -117,7 +117,7 @@ theorem refine_brackets {k : ℕ} (hk : 0 < k) (A : Fin (k+1) → ℝ)
 
 theorem refine_width {k : ℕ} (A : Fin (k+1) → ℝ) (D lo hi : ℝ) :
     (refineBracket A D (lo,hi)).2 - (refineBracket A D (lo,hi)).1 = (hi-lo)/2 := by
-  unfold refineBracket
+  dsimp only [refineBracket]
   split_ifs <;> dsimp <;> ring
 
 theorem bisect_brackets {k : ℕ} (hk : 0 < k) (A : Fin (k+1) → ℝ)
@@ -126,17 +126,16 @@ theorem bisect_brackets {k : ℕ} (hk : 0 < k) (A : Fin (k+1) → ℝ)
     0 ≤ (bisect A D n).1 ∧ (bisect A D n).1 ≤ ρ ∧
       ρ ≤ (bisect A D n).2 ∧ (bisect A D n).2 ≤ 1 := by
   induction n with
-  | zero => simpa [bisect] using And.intro (by norm_num : (0:ℝ) ≤ 0)
-      (And.intro hρ.1 (And.intro hρ.2 (by norm_num : (1:ℝ) ≤ 1)))
+  | zero => exact ⟨le_rfl, hρ.1, hρ.2, le_rfl⟩
   | succ n ih =>
     have hb := refine_brackets hk A hA h1 D (bisect A D n).1 (bisect A D n).2
       ρ ih.1 ih.2.1 ih.2.2.1 heq
     have hlh : (bisect A D n).1 ≤ (bisect A D n).2 := ih.2.1.trans ih.2.2.1
-    change 0 ≤ (refineBracket A D (bisect A D n)).1 ∧ _
+    rw [bisect]
     refine ⟨?_, hb.1, hb.2, ?_⟩
-    · unfold refineBracket
+    · dsimp only [refineBracket]
       split_ifs <;> dsimp <;> linarith [ih.1]
-    · unfold refineBracket
+    · dsimp only [refineBracket]
       split_ifs <;> dsimp <;> linarith [ih.2.2.2]
 
 theorem bisect_width {k : ℕ} (A : Fin (k+1) → ℝ) (D : ℝ) (n : ℕ) :

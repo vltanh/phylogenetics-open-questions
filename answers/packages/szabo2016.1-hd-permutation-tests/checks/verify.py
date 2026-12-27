@@ -198,7 +198,7 @@ def main():
         else:
             raise AssertionError("invalid input accepted")
     print(json.dumps({"status": "passed", "checks": dict(sorted(counts.items())),
-                      "lean_compiled": False, "unrestricted_proof_claimed_by_checks": False}, indent=2))
+                      "unrestricted_proof_claimed_by_checks": False}, indent=2))
 
 
 if __name__ == "__main__":

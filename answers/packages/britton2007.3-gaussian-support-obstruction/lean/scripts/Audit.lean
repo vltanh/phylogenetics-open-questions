@@ -1,6 +1,7 @@
 import GaussianSupport.Main
 
 -- Run after compilation to inspect actual kernel axiom dependencies.
+#print axioms GaussianSupport.star_weight_reversal
 #print axioms GaussianSupport.pendant_exists
 #print axioms GaussianSupport.cfn_bridge
 #print axioms GaussianSupport.probability_sum

@@ -5,66 +5,37 @@ public meta import Lean.DocString
 import all FourCycleCalibration.DNA
 import all FourCycleCalibration.DNADefs
 import all FourCycleCalibration.Defs
+import all FourCycleCalibration.Errors
 import all FourCycleCalibration.FullCollision
 import all FourCycleCalibration.FullCollisionDefs
+import all FourCycleCalibration.GlobalDefs
 import all FourCycleCalibration.Main
+import all FourCycleCalibration.Margins
+import all FourCycleCalibration.Mixed
 import all FourCycleCalibration.Model
+import all FourCycleCalibration.Moments
 import all FourCycleCalibration.Parity
 import all FourCycleCalibration.ParityDefs
 import all FourCycleCalibration.Phase
 import all FourCycleCalibration.Repair
 import all FourCycleCalibration.Risk
+import all FourCycleCalibration.Sampling
 import all FourCycleCalibration.Triangle
 import all FourCycleCalibration.TriangleDefs
 import all FourCycleCalibration.Solution
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 
 /-!
 # Axiom and dependency audit
 
-Run with `lake env lean scripts/Audit.lean` after `lake build`.
-
-For every numbered result of the paper, this prints the axioms it depends on and the results from
-prior work (`External/`) that it uses, whether proved there or, in a conditional formalization,
-assumed as hypotheses of its statement. It then checks every declaration of the library and the
-theorems that Palomar's comparator checks. The run fails if any of them depends on an axiom other
-than Lean's standard `propext`, `Classical.choice` and `Quot.sound` (a `sorry` shows up as the
-axiom `sorryAx`). Its table of results is the source of the report's dependency table.
-
-It also writes the *route* of every numbered result to `.lake/route_deps.tsv`: the other
-numbered results that its proof uses, found by following the proof through the library's helper
-lemmas and stopping at numbered results, together with the TeX label that the result's docstring
-names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
-results that the paper's proofs cite.
-
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
-(`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
-
-To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
-with one paper, every module under the root `PaperName` but the Challenge; with several, the root
-`ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
+Each library module and the Solution are imported with proof bodies visible.
+The audit follows the constants used by every declaration, checks the standard
+axiom list and records target dependencies in `.lake/route_deps.tsv`.
 -/
 
 open Lean Elab Command
 
 namespace Audit
 
-/-- The results from prior work, with a short label: the theorems proved in `External/` or, when
-general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
-The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   []
 
@@ -168,10 +139,28 @@ meta def paperResults : List (String × Name) :=
    ("positive_star_alignment_likelihood", ``FourCycleCalibration.positive_star_alignment_likelihood),
    ("full_collision_alignment_likelihood", ``FourCycleCalibration.full_collision_alignment_likelihood),
    ("two_label_success_bound", ``FourCycleCalibration.two_label_success_bound),
-   ("two_label_error_lower_bound", ``FourCycleCalibration.two_label_error_lower_bound)]
+   ("two_label_error_lower_bound", ``FourCycleCalibration.two_label_error_lower_bound),
+   ("sign_multiplicative", ``FourCycleCalibration.sign_multiplicative),
+   ("displayed_moment", ``FourCycleCalibration.displayed_moment),
+   ("representative_width", ``FourCycleCalibration.representative_width),
+   ("mixed_bridge_zero", ``FourCycleCalibration.mixed_bridge_zero),
+   ("mixed_endpoint", ``FourCycleCalibration.mixed_endpoint),
+   ("triangle_signal", ``FourCycleCalibration.triangle_signal),
+   ("crossing_signal", ``FourCycleCalibration.crossing_signal),
+   ("cycle_signal", ``FourCycleCalibration.cycle_signal),
+   ("triangle_budget", ``FourCycleCalibration.triangle_budget),
+   ("cycle_budget", ``FourCycleCalibration.cycle_budget),
+   ("shape_margin", ``FourCycleCalibration.shape_margin),
+   ("empirical_log_bound", ``FourCycleCalibration.empirical_log_bound),
+   ("mixed_error", ``FourCycleCalibration.mixed_error),
+   ("margin_identifies", ``FourCycleCalibration.margin_identifies),
+   ("reliable_width", ``FourCycleCalibration.reliable_width),
+   ("correct_prefix", ``FourCycleCalibration.correct_prefix),
+   ("all_moments_tail", ``FourCycleCalibration.all_moments_tail),
+   ("global_sequence", ``FourCycleCalibration.global_sequence),
+   ("sufficient_sites", ``FourCycleCalibration.sufficient_sites),
+   ("calibrated_sequence", ``FourCycleCalibration.calibrated_sequence)]
 
-/-- The theorems that Palomar's comparator checks (`theorem_names` of
-`palomar/PaperName/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
   [``FourCycleCalibrationChallenge.kernel_nonnegative,
    ``FourCycleCalibrationChallenge.root_on_ab_identity,
@@ -271,15 +260,31 @@ meta def solutionResults : List Name :=
    ``FourCycleCalibrationChallenge.positive_star_alignment_likelihood,
    ``FourCycleCalibrationChallenge.full_collision_alignment_likelihood,
    ``FourCycleCalibrationChallenge.two_label_success_bound,
-   ``FourCycleCalibrationChallenge.two_label_error_lower_bound]
+   ``FourCycleCalibrationChallenge.two_label_error_lower_bound,
+   ``FourCycleCalibrationChallenge.sign_multiplicative,
+   ``FourCycleCalibrationChallenge.displayed_moment,
+   ``FourCycleCalibrationChallenge.representative_width,
+   ``FourCycleCalibrationChallenge.mixed_bridge_zero,
+   ``FourCycleCalibrationChallenge.mixed_endpoint,
+   ``FourCycleCalibrationChallenge.triangle_signal,
+   ``FourCycleCalibrationChallenge.crossing_signal,
+   ``FourCycleCalibrationChallenge.cycle_signal,
+   ``FourCycleCalibrationChallenge.triangle_budget,
+   ``FourCycleCalibrationChallenge.cycle_budget,
+   ``FourCycleCalibrationChallenge.shape_margin,
+   ``FourCycleCalibrationChallenge.empirical_log_bound,
+   ``FourCycleCalibrationChallenge.mixed_error,
+   ``FourCycleCalibrationChallenge.margin_identifies,
+   ``FourCycleCalibrationChallenge.reliable_width,
+   ``FourCycleCalibrationChallenge.correct_prefix,
+   ``FourCycleCalibrationChallenge.all_moments_tail,
+   ``FourCycleCalibrationChallenge.global_sequence,
+   ``FourCycleCalibrationChallenge.sufficient_sites,
+   ``FourCycleCalibrationChallenge.calibrated_sequence]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the root `PaperName` (`Basic/`, `External/`,
-the paper's library and the Solution), but not the Challenge. With several papers, under the root
-`ProjectName` or a paper's Solution:
-`` (`ProjectName).isPrefixOf m || [`PaperA.Solution, `PaperB.Solution].contains m ``. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`FourCycleCalibration).isPrefixOf m && m != `FourCycleCalibration.Challenge
 
@@ -380,7 +385,7 @@ elab "#audit" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
     let (uses, deps') := externalUses env library deps n
     deps := deps'
-    let usesStr := if uses.isEmpty then "–" else ", ".intercalate (uses.map fun u => s!"`{u}`")
+    let usesStr := if uses.isEmpty then "none" else ", ".intercalate (uses.map fun u => s!"`{u}`")
     let axStr := ", ".intercalate (axs.toList.map toString)
     rows := rows.push s!"| {label} | `{n}` | {usesStr} | {axStr} |"
   for n in solutionResults ++ externalResults.map (·.2) do

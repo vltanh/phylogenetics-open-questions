@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Sharp Hamming safety radii under equal-input saturation}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For uniform equal-input tree models with leaf-path diameter at most
+$D$ and internal edges at least $\ell>0$, the universal minimax
+safety radius in raw Hamming distances is
+$(1-1/q)e^{-D}(e^\ell-1)/2$. A quartet interval decoder attains it.
+Clipping to the model's distance range, applying the logarithmic
+correction and selecting the smallest four-point sum gives a
+strictly smaller sharp radius, characterized by two explicit
+formulas. This gives a four-taxon failure of corrected
+SBiX, neighbor joining and balanced minimum evolution strictly
+inside the attainable radius. For a saturated binary quartet,
+matching sample-size rates follow from Hamming concentration
+and a full-site information bound.
+\end{abstract}
+
+\section{Problem and observation model}
+Tria, Caglioti, Loreto and Pagnani \cite[p.~2587]{tria} ask
+for a theoretical understanding of the limits of distance-based
+phylogeny reconstruction. Their method SBiX uses local quartet
+frustration and Pauplin weights. They report experiments under
+Hamming saturation and use logarithmically corrected distances
+\cite[equations~(2), (5), and~(6)]{tria}. We analyze deterministic
+error in the \emph{uncorrected} observations for a single-tree
+model. The model concerns catalogue question \texttt{tria2010.2}.
+The separate study of pair-data equivalence between underlying
+sources addresses \texttt{tria2010.1}.
+
+Classical safety radii refer to perturbations in already additive
+path-distance units. Atteson \cite{atteson} proves the optimal
+half-shortest-edge radius for neighbor joining. Mihaescu, Levy
+and Pachter \cite[Theorem~16]{mlp} give a stronger sufficient
+condition involving quartet consistency and quartet additivity.
+For minimum evolution, Pardi, Guillemot and Gascuel \cite{pgg} prove the
+optimal half-edge radius for the global BME criterion, in
+contrast with the vanishing large-taxon radius of OLS+ME.
+Bordewich et al. \cite{bghm} analyze local BME moves and their
+starting-tree conditions, and Bordewich and Mihaescu \cite{bm}
+distinguish guarantees for methods that optimize BME only
+heuristically. Our lower and upper bounds use raw Hamming units
+and allow known diameter and internal edge bounds. They
+do not assert a convergence guarantee for multi-edge SBiX.
+Steel's positive-length equal-input counterexample with unknown
+gamma shape \cite[Theorem~3.1]{steel} concerns a different
+source of ambiguity. The raw observation map in our model is
+fixed across all candidates.
+
+For the stationary uniform $q$-state equal-input model, let
+$c_q=1-1/q$. Use evolutionary length units in which the
+fidelity of a branch of length $t$ is $e^{-t}$. This includes
+CFN and Jukes--Cantor after rescaling. Let the unrooted binary
+tree have finite positive branch lengths, internal lengths
+at least $\ell>0$, and all leaf-to-leaf path lengths $d_{ij}$
+at most $D>\ell$. Define
+\[
+   r_{ij}=e^{-d_{ij}},\qquad h_{ij}=c_q(1-r_{ij}),\qquad
+   m=e^{-D},\quad E=e^\ell,\quad M=e^D .
+\]
+An observed symmetric dissimilarity $\widehat h$ corresponds
+to $\widehat r=1-\widehat h/c_q$. Thus a fidelity error of
+$m e$ in sup norm corresponds to raw Hamming error $c_q m e$.
+A universal radius means a guarantee for every tree in this
+class, uniformly over leaf counts at least four.
+All radius inequalities below use errors \emph{strictly}
+smaller than the stated radius.
+
+\section{The optimal raw radius}
+\begin{theorem}[Sharp model separation]\label{thm:optimal}
+Two different labelled binary topologies satisfying these bounds
+have Hamming vectors at sup distance at least $c_q m(E-1)$.
+The minimum over all leaf counts is attained on four leaves.
+The universal minimax Hamming safety radius is
+\[
+                       \rho_{\rm opt}=c_q m(E-1)/2 .
+\]
+\end{theorem}
+\begin{proof}
+The trees display different splits on some quartet. On
+$12\mid34$ the contrast
+$(d_{13}+d_{24})-(d_{12}+d_{34})$ is at least $2\ell$,
+since the internal path of the induced quartet contains
+an internal edge of the full tree. On $13\mid24$ the
+same contrast is at most $-2\ell$. If the two fidelity
+vectors have sup discrepancy $\delta$, every one of the four
+path-distance discrepancies in this contrast is at most
+$\log(1+\delta/m)$, since both fidelities are at least $m$.
+It follows that $4\ell\le4\log(1+\delta/m)$, yielding the bound.
+
+For equality, choose two differently resolved quartets with
+all pendants $(D-\ell)/2$ and internal edge $\ell$. Each
+fidelity is either $mE$ on the within-side pairs or $m$ on
+the cross pairs. The discrepancy is exactly $m(E-1)$.
+At the midpoint one observed vector is at exactly half the
+separation from both truths, so no procedure can know which
+topology is correct under that error allowance. Conversely
+below half the separation no data vector can lie within its
+error tolerance of two distinct admissible topologies.
+Section~\ref{sec:decoder} gives an explicit decoder.
+\end{proof}
+
+For fixed leaf count $n>4$ the same upper witness can be
+grafted whenever $D>\ell(1+2\lceil\log_2(n-3)\rceil)$.
+Replace one leaf by a binary rooted subtree on $n-3$ leaves of
+height at most $\lceil\log_2(n-3)\rceil$. From the adjacent
+endpoint of the main internal edge, give each path to a
+subtree leaf total length $(D-\ell)/2$. Assign length $\ell$
+to the internal edges along these paths and use the pendant
+lengths to make up the difference. The displayed inequality
+ensures all these pendants are positive. Use the same subtree
+in both NNI resolutions. Distances within the graft agree,
+and the two old quartet distance values occur between blocks,
+so the separation stays exact. For other $D$ the universal
+lower separation still holds, although the four-leaf
+upper example need not transplant to that fixed $n$.
+
+\section{An interval decoder}\label{sec:decoder}
+Given error tolerance $u$ in raw Hamming units, the permissible
+pair fidelities are
+\[
+ I_{ij}=[m,1]\cap[\widehat r_{ij}-u/c_q,\widehat r_{ij}+u/c_q].
+\]
+For each quartet and each of its three splits, ask whether its
+five edge lengths can satisfy all six pair intervals after taking
+negative logarithms. The four pendant lengths can be nonnegative
+and the internal parameter must be at least $\ell$. Using closed
+pendant bounds is safe in the separation proof. This is a
+fixed-size linear feasibility problem with five variables.
+If the assumed error bound holds and $u<\rho_{\rm opt}$, the
+true quartet is feasible. Theorem~\ref{thm:optimal}, applied
+locally, excludes every different split even if its candidate
+pendants are zero. All inferred quartet splits therefore give
+the true tree.
+
+A direct assembly method finds a pair that lies on one side
+in every quartet containing it, which in a complete tree
+system is a cherry. Delete one member, assemble recursively,
+and restore the cherry. When there are three taxa the tree
+is a tripod. If the candidates are incompatible, the procedure
+can report that outcome. For a compatible quartet system,
+each deletion leaves the quartet system of the reduced tree.
+The provided implementation also checks every recovered
+quartet against the assembled tree. This gives a
+polynomial-time decoder in the arithmetic model, and it can
+abstain when some quartet has no or multiple supported splits.
+Its certificate is conditional on the class and error
+assumptions. Even a unique compatible quartet system
+alone need not certify that all its lengths satisfy one
+global distance box.
+
+For rational inputs and rational $m$ and $E^{-1}$, the
+program avoids rounding logs. It stores each linear bound
+as $a\cdot t\le-\log v$ with an integer vector $a$ and a
+positive rational $v$. Fourier--Motzkin elimination multiplies
+two bounds by positive integers and adds them. The resulting
+right-hand side again has this form, since multiplication
+and powers of $v$ implement addition and integer scaling
+of $-\log v$. A constant bound is feasible exactly when
+$v\le1$. The fixed number of variables bounds the number
+of arithmetic operations per quartet independently of $n$.
+
+\section{Sharp radius of clipped log four-point}\label{sec:clip}
+An alternative decoder clips observed fidelities to $[m,1]$,
+applies $-\log$, and selects the smallest four-point sum.
+This is equivalent to choosing the largest product of the
+two clipped fidelities within a split. For any positive
+distance matrix on four taxa, SBiX frustration is zero
+exactly on the splits with smallest sum, independently of
+the exponent $k\ge0$, and positive otherwise. On four taxa
+neighbor joining and BME have the same quartet criterion.
+We analyze the clipped rule and give a counterexample where
+clipping changes no entry, so it also applies to the
+original logarithmic correction.
+
+\begin{theorem}[Exact clipped-four-point safety radius]\label{thm:clip}
+Let $e_*>0$ be the unique solution of
+$E^2=1+4e_*+4e_*^2+e_*^3$. Put
+\[
+ e_{\rm clip}=
+ \begin{cases}
+ e_*, & M\ge E^2/(1+e_*),\\
+ (E^2-1)/(M+E^2/M+2), & E<M<E^2/(1+e_*).
+ \end{cases}
+\]
+Then the sharp universal radius for correctness of every clipped
+log-four-point split is $c_q m e_{\rm clip}$, strictly below
+$\rho_{\rm opt}$. On four taxa this is the safety radius of
+SBiX quartet selection with that preprocessing, for every
+$k\ge0$.
+\end{theorem}
+\begin{proof}
+Divide all true and clipped fidelities by $m$, so the
+allowed interval is $[1,M]$. Fix a true quartet, let $W$ be
+the product of its within-side fidelities and $P$ the product
+for either rival split. Then $W\ge E^2P$ and $P\ge1$.
+For any pair $c,d\ge1$ of product $P$, $c+d\le P+1$.
+At error $e$ the rival clipped product is therefore at most
+$(c+e)(d+e)\le(1+e)(P+e)$.
+
+For a true pair $a,b$ of product $W$, the least possible
+clipped product after error $e$ is the minimum of
+$\max(1,a-e)\max(1,b-e)$ over $1\le a,b\le M$.
+For $0\le e\le(E-1)/2$ we have $1+e<\sqrt W$.
+Assume $a\le b$. In the clipped region $a\le1+e$ the
+objective $W/a-e$ decreases with $a$. In the unclipped
+region the objective is $W-e(a+W/a)+e^2$, which increases
+with $a$ up to $\sqrt W$. The minimum thus uses
+$a=\max(1+e,W/M)$, which gives
+\[
+   L_e(W)=
+   \begin{cases}
+     W/(1+e)-e, & W\le M(1+e),\\
+     (W/M-e)(M-e), &W\ge M(1+e).
+   \end{cases}
+\]
+This is increasing on the feasible product interval. Its
+two slopes are at least $1/(1+e)$. Consequently
+$L_e(E^2P)-(1+e)(P+e)$ is strictly increasing with $P$
+on that interval, since $E>1+e$. Its smallest value occurs
+at $P=1$. Correctness thus follows from
+$L_e(E^2)>(1+e)^2$.
+
+The threshold is the unique solution of the corresponding
+equality. The difference is continuous and strictly
+decreasing with $e$, as clipping bounds the true product
+monotonically and the rival bound increases. There is a
+positive difference at $e=0$. The two pieces yield the
+claimed cubic or linear equation. The switch occurs at
+$M=E^2/(1+e_*)$. In the cubic regime, substituting
+$(E-1)/2$ exceeds the cubic threshold by a strictly
+positive cube. In the other regime, $M+E^2/M>2E$
+by $M>E$. Both radii are therefore strictly smaller than
+$(E-1)/2$.
+
+For sharpness, use a quartet with all four normalized
+cross fidelities one and with normalized within fidelities
+$a=\max(1+e,E^2/M)$ and $b=E^2/a$. This is realized by
+within-cherry equal pendant fidelities $\sqrt{ma}$ and
+$\sqrt{mb}$ and internal fidelity $1/E$.
+Decrease both within values by $e$ and increase the two
+cross values of a chosen rival by $e$. The latter are
+within the cap $M$ since $1+e<M$. After clipping the
+two products attain exactly the competing bounds above.
+For $e$ just larger than $e_{\rm clip}$ the rival strictly
+wins. If $b=M$ would give a unit pendant fidelity, move
+$b$ slightly down and change $a$ so $ab=E^2$.
+The strict inequalities persist and the resulting tree
+has positive pendant lengths. This gives witnesses
+arbitrarily close above the claimed safety radius.
+\end{proof}
+
+For instance, set $b=1/2$ for the true internal fidelity
+and take an equal-pendant cherry on each side of $12\mid34$.
+The pendant fidelities are $3/8$ on the first side and $1/2$
+on the second. Here $m=3/32$ and $E=2$. In units of $m$,
+the within-pair fidelities are $3/2$ and $8/3$,
+and every cross fidelity is one. Decrease both within
+entries and increase both $13\mid24$ cross entries by
+$49/100$ in these units, keeping the other two cross
+entries equal to one. The rival's product exceeds both others,
+since
+\[
+ (149/100)^2>\max\{(101/100)(8/3-49/100),1\}.
+\]
+All observed fidelities are already in $[m,1]$.
+These rational observations can occur in a binary alignment.
+In the Walsh expansion take these six fidelities as pair sign
+moments and retain the true fourth moment, with odd moments
+zero. The 16 pattern probabilities are rational and positive,
+with minimum $165/4096$, so their frequencies are realizable
+by integer counts.
+
+The raw Hamming error is $c_q m(49/100)$, inside the
+optimal radius $c_q m/2$. The interval decoder returns the
+true split at that error tolerance. Thus this failure
+is due to the choice of corrected quartet statistic
+and occurs where the raw data still identify the topology
+under the stated class bounds.
+
+\section{Sequence-length consequences}
+Let $N=\binom n2$. If $s$ independent identically distributed
+sites give the empirical raw Hamming distances, the
+interval decoder with tolerance $u<\rho_{\rm opt}$ succeeds
+with probability at least $1-2N e^{-2s u^2}$.
+This is the union bound for the $N$ scalar mismatch means;
+dependence among different pairs on the same site is allowed.
+Taking $u=\rho_{\rm opt}/2$ gives an explicit
+$O(c_q^{-2}e^{2D}(e^\ell-1)^{-2}\log(n/\alpha))$
+bound for failure probability at most $\alpha$.
+
+For the saturated binary quartet this rate in $D$ and $\ell$
+is necessary up to a constant, even if the estimator has
+the full site patterns. Use the two symmetric trees from
+Theorem~\ref{thm:optimal} and assume $D-\ell\ge\log16$.
+The tree laws have zero odd sign moments, identical fourth
+sign moment, and four pair moment differences of magnitude
+$\delta=m(E-1)$. In the Walsh expansion over 16 patterns,
+each law is at least $1/32$ pointwise, because the largest
+pair moment is $mE\le1/16$ and the fourth moment is its
+square. Orthogonality of the parity monomials gives
+$\sum_x(P(x)-Q(x))^2=\delta^2/4$. Therefore
+$\mathrm{KL}(P\|Q)\le\chi^2(P,Q)\le8\delta^2$.
+If both topology error probabilities are at most $1/4$,
+the total variation of the two sample laws is at least
+$1/2$. Pinsker's inequality and additivity of KL imply
+$s\ge1/(16\delta^2)$. For a fixed quartet and fixed
+error target this matches the Hamming upper rate.
+The bound concerns a large leaf-pair diameter on a fixed quartet.
+Large-tree results exploiting short local
+paths or ancestral reconstruction use different
+geometric and observational regimes \cite{dmr}.
+
+\paragraph{Credits.}
+Francesca Tria, Emanuele Caglioti, Vittorio Loreto, and
+Andrea Pagnani posed the original question. The-Anh Vu-Le
+directed the research. OpenAI Codex developed the arguments,
+implementation, exact checks and Lean draft.
+
+\begin{thebibliography}{9}
+\bibitem{tria} F. Tria, E. Caglioti, V. Loreto, and A. Pagnani.
+\emph{A stochastic local search algorithm for distance-based phylogeny
+reconstruction}. Mol. Biol. Evol. 27, 2587--2595, 2010.
+\href{https://doi.org/10.1093/molbev/msq154}{DOI}.
+\bibitem{atteson} K. Atteson. \emph{The performance of neighbor-joining methods
+of phylogenetic reconstruction}. Algorithmica 25, 251--278, 1999.
+\href{https://doi.org/10.1007/PL00008277}{DOI}.
+\bibitem{mlp} R. Mihaescu, D. Levy, and L. Pachter.
+\emph{Why neighbor-joining works}. Algorithmica 54, 1--24, 2009.
+\href{https://doi.org/10.1007/s00453-007-9116-4}{DOI}.
+\bibitem{pgg} F. Pardi, S. Guillemot and O. Gascuel.
+\emph{Robustness of phylogenetic inference based on minimum evolution}.
+Bull. Math. Biol. 72, 1820--1839, 2010.
+\href{https://doi.org/10.1007/s11538-010-9510-y}{DOI}.
+\bibitem{bghm} M. Bordewich, O. Gascuel, K. T. Huber, and V. Moulton.
+\emph{Consistency of topological moves based on the balanced minimum
+evolution principle of phylogenetic inference}.
+IEEE/ACM TCBB 6, 110--117, 2009.
+\href{https://doi.org/10.1109/TCBB.2008.37}{DOI}.
+\bibitem{bm} M. Bordewich and R. Mihaescu.
+\emph{Accuracy guarantees for phylogeny reconstruction algorithms
+based on balanced minimum evolution}. IEEE/ACM TCBB 10, 576--583, 2013.
+\href{https://doi.org/10.1109/TCBB.2013.39}{DOI}.
+\bibitem{steel} M. Steel.
+\emph{A basic limitation on inferring phylogenies by pairwise sequence comparisons}.
+J. Theor. Biol. 256, 467--472, 2009.
+\href{https://doi.org/10.1016/j.jtbi.2008.10.010}{DOI}.
+\bibitem{dmr} C. Daskalakis, E. Mossel, and S. Roch.
+\emph{Phylogenies without branch bounds: contracting the short,
+pruning the deep}. \href{https://arxiv.org/abs/0801.4190}{Author preprint}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\title{An exact affine transducer semigroup for terminal insertion bursts}
+\author{The-Anh Vu-Le\\\small Research directed by the maintainer, with analysis and drafting by OpenAI Codex}
+\date{3 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On ordinary strings, prepend geometric bursts of independent letters
+at rate \(\gamma\) and delete each letter independently at rate \(\mu\).
+When the burst continuation probability is \(q\) and \(\gamma=\mu q\),
+the cumulative surviving prefix has an affine length cost with
+explicit opening and extension probabilities. Independent substitution then gives a fixed-state
+finite transducer satisfying the exact Chapman--Kolmogorov equation.
+Within this terminal model, geometric positive prefix lengths at all
+positive times force the specified burst law and rate. For already
+geometric bursts, any noninteger \(\gamma/(\mu q)\) prevents an exact
+finite-state transducer. A separate obstruction for independent
+internal lineages identifies why ordinary linear-fractional branching
+cannot accommodate first-order bursts at a mortal link.
+\end{abstract}
+
+\section{Scope}
+Westesson and collaborators~\cite{west}, Sections~2.3.2 and 3.10,
+ask for an affine-gap extension of TKF91 with exact
+Chapman--Kolmogorov composition. Their Sections~3.1 and~3.4
+define equivalence by the sum of weights of all paths for each input
+and output word. Hence the required equality concerns the string
+kernel:
+\begin{equation}\label{eq:ck}
+ \sum_{y\in\mathcal A^*} K_s(x,y)K_t(y,z)=K_{s+t}(x,z).
+\end{equation}
+Individual weighted histories can differ under this equivalence. The
+question excludes TKF92, which evolves fragment sequences with persistent
+boundaries. Our process permits true insertion bursts, singleton
+deletions and substitutions. Its bursts enter at the left end.
+No boundary from a past event is part of the state.
+
+Rivas and Eddy~\cite{rivas}, Additional file~1, pp.~3--5, give the
+zero-modified geometric criterion for affine inserts and analyze
+their GM model. Its shrink rates at fixed deletion span are
+rate constants of that insert process. Our terminal prefix instead
+shrinks at total rate \(n\mu\) when it contains \(n\) letters.
+The AALI family remembers ancestral slots, and the AFG, AFR and
+AIF constructions employ fragments. The AGA approximation
+uses a time-independent length law for an indivisible insert.
+Holmes~\cite{holmes}, Discussion, obtains a finite-state
+approximation for general geometric indels by coarse-graining
+composition. It gives TKF91 in its singleton limit. The scalar
+thinning and innovation form underlying our prefix is related to
+stationary geometric count autoregressions~\cite{mckenzie}.
+Our focus is the explicit evolving plain-string transducer,
+its exact composition, and the sharp rate restrictions.
+
+\section{Terminal burst model}
+Fix a finite alphabet \(\mathcal A\), a positive probability vector
+\(\pi\) and a continuous-time substitution semigroup \(M_t\)
+with stationary distribution \(\pi\). Every existing residue is
+deleted at rate \(\mu>0\), independently of substitution and of all
+other residues. At the times of an independent Poisson process
+of rate \(\gamma>0\), prepend a nonempty iid-\(\pi\) word of length
+\(B\). The burst lengths are iid with distribution on the positive
+integers. The relative order of surviving letters is unchanged by
+deletion. Inserted letters immediately follow the same death and
+substitution rules as other letters. On any finite time interval
+there are almost surely finitely many arrivals and finitely many
+arriving letters. With a finite substitution rate on the alphabet
+this defines a nonexplosive, time-homogeneous process on
+\(\mathcal A^*\).
+
+Let \(p_t=e^{-\mu t}\) and \(f_t(z)=1-p_t+p_tz\). The output consists
+of all surviving immigrants followed by a thinned and substituted
+copy of the original word. Conditional on their number, the surviving
+immigrant letters are iid with law \(\pi\). This follows by conditioning
+on arrival times, burst sizes, and surviving positions. Each surviving
+letter evolves from \(\pi\) under its own substitution clock,
+and the retention variables do not depend on its identity. The
+immigrant prefix is independent of the thinned original word.
+
+Write \(\Phi\) for the pgf of \(B\) and \(H_t\) for the pgf of the
+prefix length. A burst arriving \(a\) time units before observation
+has surviving-count pgf \(\Phi(f_a(z))\). Conditional on the number
+of Poisson arrivals, arrival times are iid uniform before sorting.
+Multiplying the independent pgfs and summing the Poisson count gives
+\begin{equation}\label{eq:integral}
+ H_t(z)=\exp\left(\gamma\int_0^t [\Phi(f_a(z))-1]\,da\right).
+\end{equation}
+For shifted-geometric \(B\), take
+\(\Pr(B=k)=(1-q)q^{k-1}\), \(k\geq1\), with \(0<q<1\).
+Then \(\Phi(z)=(1-q)z/(1-qz)\), and the integrand is
+\[
+ \Phi(f_a(z))-1
+   =-\frac{p_a(1-z)}{1-q+qp_a(1-z)}
+   =\frac{1}{\mu q}\frac{d}{da}\log(1-q+qp_a(1-z)).
+\]
+Using \(p_0=1\) in Equation~\eqref{eq:integral} gives
+\begin{equation}\label{eq:pgf}
+ H_t(z)=\left(\frac{1-q+qp_t(1-z)}{1-qz}\right)^{\gamma/(\mu q)} .
+\end{equation}
+The formula holds on \(z\in[0,1]\), with an analytic extension
+about \(z=0\) for coefficient extraction.
+
+\section{An affine finite transducer and exact composition}
+\begin{theorem}\label{thm:construction}
+If \(\gamma=\mu q\), the terminal burst process has a fixed finite
+letter transducer. Its leading insertion length has opening
+probability \((1-p_t)q\) and geometric continuation \(q\).
+Deletion runs are governed by independent death probability \(1-p_t\).
+Its weighted string kernels satisfy Equation~\eqref{eq:ck} for
+all times and all words.
+\end{theorem}
+\begin{proof}
+For \(\gamma=\mu q\), Equation~\eqref{eq:pgf} gives
+\[
+ H_t(z)=p_t+(1-p_t)\frac{1-q}{1-qz}.
+\]
+A prefix generator opens with probability \((1-p_t)q\), emits
+one iid letter, and loops with continuation \(q\), emitting one
+letter on each loop. It stops the prefix with probability \(1-q\)
+per loop decision. The scan then independently deletes each
+input letter with probability \(1-p_t\), or reads it and emits a
+substituted letter with weight \(p_tM_t(a,b)\).
+The negative log length part for a positive insertion has an affine
+opening and extension. A maximal deletion run has the factor
+\((1-p_t)^k\), with the stopping factor \(p_t\) when a surviving
+letter follows. It is geometric up to truncation at the input end.
+The insertion alphabet weights and substitution probabilities
+factor from these length contributions. Splitting the scan into
+match and deletion states gives the usual transition labels of a
+letter transducer. At positive finite times the two indel operations
+and the surviving-letter operation have positive weights.
+
+To verify composition directly, put \(G(z)=(1-q)/(1-qz)\).
+The prefix formula is \(H_t(z)=G(z)/G(f_t(z))\). For consecutive
+times \(s,t\), the two prefixes in the resulting word consist
+of the newly arrived prefix and the thinned previous prefix.
+Their concatenation is again iid-\(\pi\) conditional on length,
+since \(\pi M_t=\pi\). Its length pgf is
+\[
+ H_t(z)H_s(f_t(z))
+   =\frac{G(z)}{G(f_s(f_t(z)))}=H_{s+t}(z).
+\]
+Each original letter survives both scans independently with
+probability \(p_sp_t=p_{s+t}\), and survivors use
+\(M_sM_t=M_{s+t}\). These facts identify the entire output
+distribution for each input word. Summing over all possible
+intermediate words therefore gives Equation~\eqref{eq:ck}.
+\end{proof}
+
+The iid-\(\pi\) word with geometric length \(G\) is stationary,
+because \(H_t(z)G(f_t(z))=G(z)\) and all letters remain iid.
+When \(q>0\), a length-two burst from the empty word has an
+instantaneous rate, while its reverse needs two singleton deaths.
+The process is directional even at stationarity.
+For a known input \(x\) and output \(y\), initialize the forward
+vector at output prefix \(k\) by \(h_t(k)\prod_{j<k}\pi(y_j)\),
+where \(h_t(k)\) is the coefficient of \(z^k\) in \(H_t\).
+For each input letter \(a\), update the vector by either deleting it
+or pairing it with the next output letter. This costs
+\(O((|x|+1)(|y|+1))\) arithmetic operations and \(O(|y|+1)\)
+working numbers and sums all prefix choices and paths.
+
+\section{Sharp restrictions on terminal bursts}
+\begin{theorem}\label{thm:classification}
+Within the terminal Poisson arrival model with positive constant
+immigration and individual death rates, a geometric conditional
+positive prefix length at every positive time forces
+\(B\) to be shifted geometric with \(0<q<1\) and
+\(\gamma=\mu q\). For shifted-geometric bursts with \(0<q<1\),
+this rate is necessary even for a geometric length at a single
+positive finite time. Moreover, at each positive finite time the
+string kernel has an exact nonnegative finite-state transducer if
+and only if \(\gamma/(\mu q)\) is a positive integer.
+\end{theorem}
+\begin{proof}
+For an arbitrary almost surely finite positive burst length,
+starting with an empty word, the chance of two or more arrivals
+is \(O(t^2)\). On the single-arrival event, the thinned length
+converges in distribution to \(B\) as \(t\downarrow0\).
+For each size \(B\) this holds uniformly over arrival ages in
+\([0,t]\), and bounded convergence extends it to arbitrary burst
+length laws. Consequently
+\(\Pr(N_t=k)/t\to\gamma\Pr(B=k)\) for \(k\geq1\) and
+\(\Pr(N_t>0)/t\to\gamma\). If the conditional laws were
+geometric, their parameter \(q_t\) converges to
+\(q=1-\Pr(B=1)\). The possibility \(q=1\) would make every
+fixed positive-size probability tend to zero, contradicting
+the law of \(B\). Thus \(B\) itself must be shifted geometric.
+If \(q=0\), singleton arrivals give a Poisson prefix of positive
+mean \(\gamma(1-p_t)/\mu\), whose successive positive-size
+ratios vary with size.
+
+For \(q>0\), set \(a=\gamma/(\mu q)\),
+\(r=qp_t/(1-q+qp_t)\), and \(c_j=[z^j]H_t(z)/H_t(0)\).
+At positive finite time, \(0<r<q<1\).
+The normalized pgf is \(((1-rz)/(1-qz))^a\), so its logarithmic
+derivative is \(a(q-r)/((1-qz)(1-rz))\). Comparing coefficients
+through degree two of the differential equation gives, with
+\(A=a(q-r)\), \(B'=q+r\), \(C=qr\),
+\[
+ c_1=A,\quad c_2=A(A+B')/2,\quad
+ c_3=((A+2B')c_2-Cc_1)/3.
+\]
+It follows that
+\[
+ c_1c_3-c_2^2=\frac{a^2(q-r)^4(1-a^2)}{12}.
+\]
+The left side vanishes for any geometric positive-size tail,
+including the case concentrated at size one. Since \(a>0\) and
+\(q>r\), we must have \(a=1\).
+
+For the finite-state restriction, an exact word transducer
+restricted to the empty input gives a rational length pgf.
+To see this, drop input-consuming transitions and eliminate
+empty-output transitions, keeping only productive states. The
+empty-output path sums on the remaining states are finite by
+nonnegativity and normalization. The resulting \(k\)-letter
+total weight has matrix form \(u^\top V^kv\), with the matrix
+entries obtained by summing over letters. Its length pgf is
+\(u^\top(I-zV)^{-1}v\).
+If \(H_t\) is rational, its logarithmic derivative is rational
+with integer residues at every finite pole, equal to the
+orders of zeros or poles. The formula for that derivative has
+residue \(-a\) at \(1/q\), so \(a\) must be a positive integer.
+Conversely, for integer \(a\), Equation~\eqref{eq:pgf} is the
+product of \(a\) identical prefix pgfs at exponent one.
+Their iid-\(\pi\) prefixes can be concatenated using \(a\)
+serial finite-state generators. The total prefix length and
+its iid letters have exactly the required law, and the scan in
+Theorem~\ref{thm:construction} completes the transducer.
+\end{proof}
+
+\section{A rigidity result for independent internal lineages}
+\begin{proposition}\label{prop:internal}
+Suppose an internal lineage starts with a single residue, follows
+a conservative continuous-time branching process and has finite
+outgoing jump rate at that state. Assume that at every positive
+time its total number of descendants has a zero-modified geometric
+distribution. Every instantaneous transition from one residue
+to three or more has rate zero.
+\end{proposition}
+\begin{proof}
+Write \(P_t(k)\) for the descendant-count probabilities and
+\(b_t\) for the positive-tail continuation. Stochastic
+continuity gives \(P_t(1)\to 1\), and the finite jump rate
+gives \(P_t(2)=O(t)\). Thus
+\(b_t=P_t(2)/P_t(1)=O(t)\).
+For \(k\geq3\),
+\(P_t(k)=P_t(1)b_t^{k-1}=O(t^2)\), so its first-order jump
+rate from one is zero. In a one-type branching model the only
+remaining count-changing events are \(1\to0\) and \(1\to2\).
+\end{proof}
+
+The same argument applies to the count law for each initial type
+if a marked multi-type lineage is assumed to have such a count
+law. The restriction applies when the transducer is built from these
+independent lineages. Other word-kernel factorizations fall outside
+its hypotheses.
+The terminal construction bypasses the restriction by sourcing
+bursts from a single endpoint clock, while the positive insertion
+law has an opening of order \(t\) and continuation independent
+of \(t\). The construction and the obstruction leave the general case of
+exact affine-gap processes with internal many-residue events on
+ordinary words open.
+
+\begin{thebibliography}{9}
+\bibitem{west}
+O.~Westesson, G.~Lunter, B.~Paten, and I.~Holmes,
+\emph{Phylogenetic automata, pruning, and multiple alignment},
+2011 preprint, version 3 (2014),
+Sections 2.3.2, 3.1, 3.4, and 3.10.
+\href{https://arxiv.org/abs/1103.4347v3}{arXiv:1103.4347v3}.
+
+\bibitem{rivas}
+E.~Rivas and S.~R.~Eddy, \emph{Parameterizing sequence alignment with
+an explicit evolutionary model}, BMC Bioinformatics 16 (2015), 406.
+\href{https://doi.org/10.1186/s12859-015-0832-5}{doi:10.1186/s12859-015-0832-5}.
+
+\bibitem{holmes}
+I.~Holmes, \emph{A model of indel evolution by finite-state,
+continuous-time machines}, Genetics 216 (2020), 1187--1204.
+\href{https://doi.org/10.1534/genetics.120.303630}{doi:10.1534/genetics.120.303630}.
+
+\bibitem{mckenzie}
+E.~McKenzie, \emph{Some simple models for discrete variate time
+series}, Water Resources Bulletin 21 (1985), 645--650.
+\href{https://doi.org/10.1111/j.1752-1688.1985.tb05379.x}{doi:10.1111/j.1752-1688.1985.tb05379.x}.
+\end{thebibliography}
+\end{document}

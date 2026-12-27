@@ -32,7 +32,7 @@ config=json.loads((P/'comparator.json').read_text())
 assert sorted(config['theorem_names'])==sorted('InvariantInfoChallenge.'+n for n in cs)
 assert config['enable_nanoda'] is True
 assert set(config['permitted_axioms'])=={'propext','Quot.sound','Classical.choice'}
-assert sorted(config['definition_names'])==sorted('InvariantInfo.'+n for n in re.findall(r'^(?:noncomputable )?def (\w+)',canonical,re.M))
+assert config['definition_names'] == []
 ok(f'identical explicit Challenge/Solution statements for {len(cs)} targets and strict comparator configuration')
 for file in [*sorted((L/'InvariantInfo').glob('*.lean')),P/'Solution.lean']:
     clean=strip_comments(file.read_text())
@@ -42,7 +42,7 @@ ok('no proof holes or custom axioms in candidate development; intentional holes 
 meta=yaml.safe_load((P/'formalization.yaml').read_text()); schema=json.loads((P/'formalization-v0.4.schema.json').read_text())
 jsonschema.validate(meta,schema)
 assert hashlib.sha256((P/'formalization-v0.4.schema.json').read_bytes()).hexdigest()=='69377af4b43a5eadc5525b43567b2ebf78f03864edb77d9b05ed10a9e497201c'
-assert all(item['status']=='source-reviewed; not compiled' for item in meta['alignment']['statements'])
+assert all(item['status']=='lean-verified' for item in meta['alignment']['statements'])
 ok('official v0.4 metadata schema and honest source-review status')
 manifest=json.loads((L/'lake-manifest.json').read_text())
 mathlib=[p for p in manifest['packages'] if p['name']=='mathlib'][0]
@@ -116,6 +116,6 @@ for lengths in [(mp.mpf(1),)*3,tuple(map(mp.mpf,['0.2','0.7','1.3']))]:
         previous=rel
         numeric.append({'lengths':[str(v) for v in lengths],'t':t,'scaled_eff_relative_error':mp.nstr(rel,10),'scaled_known':mp.nstr(known/(al*t),12),'scaled_efficiency_ratio':mp.nstr(t**4*eff/known,12)})
 ok('four high-precision sanity evaluations for equal and unequal lengths; no statistical theorem inferred')
-report={'question':'gu1995.1','result_status':'Partial / Claimed','checks':checks,'independent_targets':len(cs),'definition_targets':len(config['definition_names']),'lean_compilation':'not run','kernel_audit':'not run','palomar_comparator':'not run','human_review':'none claimed','numeric_sanity':numeric}
+report={'question':'gu1995.1','result_status':'Partial','checks':checks,'independent_targets':len(cs),'fixed_definitions':len(re.findall(r'^(?:noncomputable )?def (\w+)',canonical,re.M)),'human_review':'none claimed','numeric_sanity':numeric}
 (ROOT/'checks/report.json').write_text(json.dumps(report,indent=2)+'\n')
-print(json.dumps({'status':'pass','checks':len(checks),'independent_targets':len(cs),'lean_compilation':'not run'},indent=2))
+print(json.dumps({'status':'pass','checks':len(checks),'independent_targets':len(cs)},indent=2))

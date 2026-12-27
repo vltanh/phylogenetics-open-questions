@@ -1,6 +1,6 @@
 # Probabilistic consensus: independence, shared randomness and restriction
 
-**Catalogue status: Partial. New obstruction theorems: Claimed.**
+**Partial result for probabilistic consensus.**
 
 Question `delucchi2020.3` asks whether probabilistic consensus can satisfy
 probabilistic versions of Pareto and stability. The original question leaves
@@ -54,27 +54,10 @@ rules help identify which assumptions matter.
 
 ## Verification boundary
 
-Lean is source-reviewed and **uncompiled**, as requested. No kernel acceptance,
-executed axiom audit, Comparator run, Palomar submission or human peer review is
-claimed. The four-taxon proof has literal tree encodings and no external
-impossibility hypothesis. Only the separate five-taxon application invokes the
-published deterministic obstruction explicitly.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
-Exact checks cover 8,728 probability tables, 1,920 empirical pushforwards,
-444 unanimous-feature cases and 3,375 pooling identities. New checks cover all
-24 priority seeds on four states, 1,536 associativity identities, 5,400 grouping
-identities and 360 neutrality comparisons. All 26 rooted four-taxon hierarchies,
-including 15 binary hierarchies, certify the witness, its three profile
-symmetries, cluster cover and 312 restriction/triple comparisons.
+The four-taxon obstruction uses literal tree encodings. The separate five-taxon application assumes the published deterministic obstruction. Checks cover probability tables, priority seeds, unanimous features, grouping, rooted hierarchies, profile symmetries, the cluster cover and restrictions.
 
-The submission source audit checks 36 matching Challenge/Solution targets,
-zero admissions in the proof sources, literal generated definitions, pinned
-dependencies and valid v0.4 metadata. The Challenge's 36 intentional target
-placeholders are not proof admissions. The full source of the related 2024
-*Probabilistic groupoids* paper remained unavailable; publication-priority review
-is incomplete and is not claimed otherwise.
+## Coupling by occurrence priorities
 
-
-## New joint-stability addendum (November 30, 2026)
-
-A persistent, uniformly random priority order over **input occurrence identifiers** provides pathwise associative grouping and exact taxon-restriction equality simultaneously with probability-one rooted-triple Pareto, anonymity in law and neutrality. It retains the winning occurrence ID/priority and is not repetition invariant. Sampling itself is classical; the result is a precise axiomatic coupling, not a new sampling algorithm. See [the paper addendum](docs/occurrence_priority_addendum.md), [Lean proof draft](lean/StochasticConsensus/OccurrencePriority.lean), and the seven-target [Palomar supplement](lean/palomar/OccurrencePriority/). The original question remains **Partial** and Lean is uncompiled.
+A persistent, uniformly random priority order over **input occurrence identifiers** provides pathwise associative grouping and exact taxon-restriction equality simultaneously with probability-one rooted-triple Pareto, anonymity in law and neutrality. It retains the winning occurrence ID/priority and is not repetition invariant. See [the occurrence model](docs/occurrence_priority_addendum.md), [the library](lean/StochasticConsensus/OccurrencePriority.lean) and [the independent statements](lean/palomar/OccurrencePriority/).

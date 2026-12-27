@@ -50,7 +50,7 @@ theorem expanded_adjacent (H : ℕ → Finset (DesignRow V)) (p : ℕ → Design
       simp
   · have he : i = 3 * (i / 3) + 1 := by omega
     refine ⟨DesignRow.connector (i / 3), ?_, ?_⟩
-    · rw [he, expanded_first]
+    · conv_lhs => rw [he, expanded_first]
       simp
     · have he' : i + 1 = 3 * (i / 3) + 2 := by omega
       rw [he', expanded_second]
@@ -58,7 +58,7 @@ theorem expanded_adjacent (H : ℕ → Finset (DesignRow V)) (p : ℕ → Design
   · have he : i = 3 * (i / 3) + 2 := by omega
     have hj : i / 3 + 1 < k := by omega
     refine ⟨p (i / 3 + 1), ?_, ?_⟩
-    · rw [he, expanded_second]
+    · conv_lhs => rw [he, expanded_second]
       simp
     · have he' : i + 1 = 3 * (i / 3 + 1) := by omega
       rw [he', expanded_topic]

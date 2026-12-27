@@ -1,40 +1,35 @@
-# Verification record
+# Verification
 
-## Completed source and mathematical review
+## Executable checks
 
-- The published Algorithm 2 image and PDF were independently checked against all three branches, including the incompatible three-profile tie case.
-- The positive rooted LSA realization was checked using a rational 2/3, 3/4 root split and an exact root-marginal identity.
-- Independent literal rooted-state enumeration confirmed the witness's full binary distribution, all six correlations and the wrong singleton output.
-- The complete positive four-cycle region and the infinite strict-failure family were independently checked algebraically.
-- The repair retains an inconclusive outcome and limits tree recovery to the actual-tree promise. No global network or ILS guarantee is claimed.
-- Pinned Mathlib API/source review covered the min/max error lemmas, logarithm comparisons, finite sums and DNA identities. No Lean invocation was used.
+Run from the package directory with Python 3.11 or newer, PyYAML and jsonschema.
 
-## Exact executable checks
+```sh
+set -e
+python3 checks/verify.py
+python3 checks/verify_dna.py
+python3 checks/verify_collision.py
+python3 checks/verify_parity.py
+python3 checks/verify_full_collision.py
+python3 checks/verify_global.py
+python3 lean/scripts/sync_targets.py --check
+python3 checks/static_review.py
+```
 
-`checks/verify.py` passed 18 literal CFN laws, 40 symmetric phase cases, 1 full four-state JC site law whose complete binary projection equals the CFN witness, and 729 deterministic perturbation cases.
+The local scripts expand finite site laws, compare projected kernels and pair marginals, check the star factorization and permutation, and test calibrated inequalities. The scripts emit their results as JSON. The global test enumerates displayed trees and evaluates exact rational moments by summing over vertex states with a pruning recursion. Ordinary tree distances supply the expected profile.
 
-The independent `checks/verify_dna.py` passed 165 K3 channels, 3960 lumping cases, 6 uniform-root pushforwards, 96 JC kernel identities, 18 character fidelities, 576 kernel compositions, 1728 mixtures and 6 mismatch calculations.
+A rational grid checks the polynomial inequality behind the log-ratio bound, including unequal arc fidelities. A parallel-edge example allows an identity kernel on one incoming edge. The JC example uses the parameters of Theorem 10. All separate binary pairing scores vanish, and the mixed test distinguishes the true bridge under every relabeling. The K3P example includes occupied triangles on both sides of a bridge. For linked cycles the tests compare the recovered cluster hierarchy, circular orders and hybrid locations to the generating graph under K2P and K3P. A run with all nonrepresentative tables set to zero exercises completion before the scan reaches those tables. The alignment and conflicting-label cases test the estimator interface. These are finite examples. They provide no Monte Carlo estimate of the failure probability.
 
-The parity checker passed 18 literal four-cycle fourth-moment laws, two null fixtures, and 19,683 exact seven-frequency perturbations. The collision checker passed two positive normalized fully rooted witness laws, all 24 two-taxon probability cells, distinct fourth moments, displayed-tree split enumeration, and nine generic triangle cases.
+## Lean and Comparator
 
-A focused executable check also passed binary/DNA alignment projection, fourth-moment estimation, the source failure witness, and different parity outputs for the two pairwise-collision laws.
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python3 ../checks/comparator.py
+```
 
-The full-collision checker passed 192 generic factorization cases, 81 positive-star families, 2,592 family/relabeling pattern comparisons, 16 independent rooted nonuniform-family patterns, 16 rooted rational-witness patterns, and 273 finite alignment products. All 19 public FullCollision targets and four private helpers received independent source review.
+The last command requires a local Comparator installation. The pinned Lake build and local Comparator pass with Lean, NanoDa and verified Con-Ron. The audit imports all proof modules and the Solution with proof bodies visible. It applies `collectAxioms` to each declaration, including private and generated declarations. Only `propext`, `Classical.choice` and `Quot.sound` are permitted. The Challenge contains the target statements with intentional placeholders. The [proof map](docs/FORMALIZATION.md) documents the assumptions.
 
-All 99 public theorem headers have synchronized unique Challenge/Solution copies and comparator entries. Source scans require no admissions, custom axioms or kernel-bypass tactics in the proof library or Solution. Challenge has exactly 99 intentional target holes. Dependencies and metadata schema are pinned.
-
-## Exact formal boundary
-
-The proof sources cover the literal finite CFN law, its positive rooted realization identity, all pair correlations and products, source decision comparisons, deterministic repair bounds, conditional finite six/seven-event risk transfers, DNA kernel/distance identities, literal triangle laws, an exact pairwise-summary collision, fourth-moment separation, calibrated parity bounds, the exact star criterion, positive full-CFN-law collision family, finite alignment likelihood equality and finite common-law error lower bound.
-
-Hoeffding is an explicit external premise of the risk theorem. Arbitrary graph-indexed probability transport, common subtree attachment, random-seed probability spaces, iid product normalization machinery, the law of large numbers, Python execution/runtime and interpretation of the source's global claims are outside the formalization. No claim that these are kernel verified is made.
-
-## Document and package review
-
-The final 13-page PDF was rendered twice and every page was visually reviewed. The final LaTeX log has no overfull boxes or unresolved references. Static checks cover all 99 public targets, exact Challenge/Solution headers, metadata alignment, dependency pins, definition-only Challenge imports and the complete future audit inventory. The deterministic archive and its file-level manifest were checked against the final source and PDF bytes.
-
-## Pending
-
-All proofs remain **source-reviewed uncompiled drafts**. Lean elaboration, compilation, kernel checking, runtime axiom audit, Comparator, NanoDa, Palomar submission/acceptance, human expert review and original-author endorsement have not run.
-
-Overall catalogue status: **Partial**. Scoped mathematical status: **Claimed**, provisional pending independent expert and kernel review.
+Rebuild the PDF with `cd docs && tectonic paper.tex`.

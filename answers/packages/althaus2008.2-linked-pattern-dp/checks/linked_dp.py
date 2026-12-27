@@ -1,11 +1,20 @@
-"""Exact linked parsimony on the Althaus–Naujoks distinct-edge family."""
+"""Exact linked parsimony over a single recombinant and distinct backbone edges."""
 
+from collections import Counter
+from fractions import Fraction
 from functools import lru_cache
-from itertools import product
+
+
+def inputs(taxa, columns, alpha):
+    columns = tuple(tuple(c) for c in columns)
+    if (taxa < 4 or any(len(c) != taxa for c in columns) or
+            not isinstance(alpha, (Fraction, int)) or alpha < 0):
+        raise ValueError("Require a rectangular matrix, n >= 4 and a nonnegative Fraction or int")
+    return columns, Fraction(alpha)
 
 
 def pattern_runs(columns):
-    """Return (canonical columns, run lengths, original run indices)."""
+    """Canonical columns with positive run weights and the original site order."""
     patterns, weights, inverse = [], [], []
     for column in columns:
         labels = {}
@@ -22,16 +31,6 @@ def pattern_runs(columns):
     return tuple(patterns), tuple(weights), tuple(inverse)
 
 
-def join_masks(left, right, weights):
-    masks, cost = [], 0
-    for a, b, weight in zip(left, right, weights):
-        overlap = a & b
-        masks.append(overlap or (a | b))
-        if not overlap:
-            cost += weight
-    return tuple(masks), cost
-
-
 def splits(subset):
     """All unordered nontrivial bipartitions of a bit set."""
     first = subset & -subset
@@ -42,122 +41,178 @@ def splits(subset):
         right = (right - 1) & rest
 
 
-def subtree_tables(leaf_masks, weights, tagged=()):
-    """Compute minimum baseline and a witness by root masks and tag data.
+def merge_tags(a, b):
+    # () has no tags. A singleton tuple with value 2 denotes a legal pair.
+    if not a or not b:
+        t = a or b
+        return (t[0], min(4, t[1] + 1)) if len(t) == 2 else t
+    if len(a) == len(b) == 2 and a[0] != b[0] and a[1] + b[1] + 2 >= 4:
+        return (2,)
+    return None
 
-    A negative tag state denotes absence. An empty tag state denotes an
-    already validated path between both tags. Only a one-tag subtree needs
-    to retain its distance from the root, capped at 4.
-    """
-    leaf_tag = {leaf: offset for offset, leaf in enumerate(tagged)}
-    no_tags = (-1,) * len(tagged)
 
-    def combine_tags(first, second):
-        if not first or not second:
-            return ()
-        combined = tuple(min(4, max(a, b) + 1) if max(a, b) >= 0 else -1
-                         for a, b in zip(first, second))
-        if all(d >= 0 for d in combined):
-            return () if sum(combined) >= 4 else None
-        return combined
+def join(a, b, counts, blue):
+    """Intersect or union Fitch masks, keeping one weighted baseline."""
+    key = []
+    inc = 0
+    for u, v, w in zip(a, b, counts):
+        if not blue:
+            common = u & v
+            key.append(common or (u | v))
+            inc += w * (not common)
+            continue
+        a0, a1 = u[0] & v[0], u[1] & v[1]
+        x = a0 or (u[0] | v[0])
+        y = a1 or (u[1] | v[1])
+        delta = u[2] + v[2] + (not a1) - (not a0)
+        assert (delta == 0 or (delta == 1 and x & y == x)
+                or (delta == -1 and x & y == y))
+        inc += w * (not a0)
+        key.append((x, y, delta))
+    return tuple(key), inc
+
+
+def subtree_tables(leaf_masks, counts, tagged=()):
+    leaf_tag = {leaf: (k, 0) for k, leaf in enumerate(tagged)}
 
     @lru_cache(maxsize=None)
     def table(subset):
         if subset.bit_count() == 1:
             leaf = subset.bit_length() - 1
-            tags = list(no_tags)
-            if leaf in leaf_tag:
-                tags[leaf_tag[leaf]] = 0
-            return {(leaf_masks[leaf], tuple(tags)): (0, leaf)}
+            return {(leaf_masks[leaf], leaf_tag.get(leaf, ())): (0, leaf)}
         result = {}
         for left, right in splits(subset):
-            for (a, tags_a), (cost_a, tree_a) in table(left).items():
-                for (b, tags_b), (cost_b, tree_b) in table(right).items():
-                    tags = combine_tags(tags_a, tags_b)
-                    if tags is None:
-                        continue
-                    masks, penalty = join_masks(a, b, weights)
-                    cost = cost_a + cost_b + penalty
-                    key = masks, tags
-                    if key not in result or cost < result[key][0]:
-                        result[key] = cost, (tree_a, tree_b)
+            for (masks, tags), (cost, tree) in merge(left, right):
+                old = result.get((masks, tags))
+                if old is None or cost < old[0]:
+                    result[masks, tags] = cost, tree
         return result
 
-    return table
+    def merge(left, right):
+        for (a, ta), (ca, ua) in table(left).items():
+            for (b, tb), (cb, ub) in table(right).items():
+                tags = merge_tags(ta, tb)
+                if tags is not None:
+                    masks, inc = join(a, b, counts, bool(tagged))
+                    yield (masks, tags), (ca + cb + inc, (ua, ub))
+
+    return table, merge
+
+
+def viterbi(pairs, order, alpha, traceback=False):
+    """Integer-scaled Viterbi scan on ordered runs."""
+    den, jump = alpha.denominator, alpha.numerator
+    a = b = 0
+    history = []
+    for i, w in order:
+        x, y = pairs[i]
+        if traceback:
+            history.append((int(a > b + jump), int(b < a + jump)))
+        a, b = (min(a, b + jump) + den * w * x,
+                min(b, a + jump) + den * w * y)
+    if not traceback:
+        return Fraction(min(a, b), den)
+    k = int(b < a)
+    result = []
+    for row in reversed(history):
+        result.append(k)
+        k = row[k]
+    return tuple(reversed(result))
 
 
 def solve_uncompressed(taxa, columns, alpha):
-    """Return (minimum cost, recombinant tree, augmented backbone, schedule).
+    """Return (exact value, recombinant tree, tagged backbone, site history).
 
-    Columns contain one state per taxon. True leaves are indexed 0 to
-    taxa-1 and the two dummy leaves use taxa and taxa+1. The schedule covers
-    the original columns. The switch penalty alpha is nonnegative.
+    Tips are zero-based. The tags have labels taxa and taxa+1. A pair of
+    subtrees denotes their rooted binary join.
     """
-    columns = tuple(columns)
-    if taxa < 4 or alpha < 0 or any(len(column) != taxa for column in columns):
-        raise ValueError("Require at least four taxa, rectangular columns, and alpha >= 0")
-    patterns, weights, inverse = pattern_runs(columns)
-    masks = tuple(tuple(1 << pattern[leaf] for pattern in patterns) for leaf in range(taxa))
-    unrestricted = tuple((1 << (max(pattern) + 1)) - 1 for pattern in patterns)
-    recombinant = subtree_tables(masks, weights)
-    schedules = [(0, *tail) for tail in product(range(2), repeat=len(weights) - 1)] if weights else [()]
+    columns, alpha = inputs(taxa, columns, alpha)
+    runs, weights, inverse = pattern_runs(columns)
+    index = {}
+    order = tuple((index.setdefault(p, len(index)), w) for p, w in zip(runs, weights))
+    frequency = Counter()
+    for i, w in order:
+        frequency[i] += w
+    counts = tuple(frequency[i] for i in range(len(index)))
+    masks = tuple(tuple(1 << p[x] for p in index) for x in range(taxa))
+    free = tuple((1 << (max(p) + 1)) - 1 for p in index)
+    blue_tips = tuple(tuple((m, m, 0) for m in row) for row in masks)
+    red_table, _ = subtree_tables(masks, counts)
+
+    @lru_cache(maxsize=None)
+    def history_cost(bits):
+        return viterbi(bits, order, alpha)
+
     all_leaves = (1 << taxa) - 1
-    both_dummies = (1 << taxa) | (1 << (taxa + 1))
+    tags = 3 << taxa
     best = None
     for red in range(1, all_leaves):
         blue = all_leaves ^ red
         if blue.bit_count() < 3:
             continue
-        outgroup_bit = blue & -blue
-        outgroup = outgroup_bit.bit_length() - 1
-        rest = (blue ^ outgroup_bit) | both_dummies
-        for (root_masks, _), (red_cost, red_tree) in recombinant(red).items():
-            for schedule in schedules:
-                dummy_masks = tuple(tuple(mask if chosen == tag else any_state
-                                          for mask, chosen, any_state in zip(root_masks, schedule, unrestricted))
-                                    for tag in range(2))
-                table = subtree_tables(masks + dummy_masks, weights, (taxa, taxa + 1))
-                switches = sum(a != b for a, b in zip(schedule, schedule[1:]))
-                for (blue_masks, _), (blue_cost, tree) in table(rest).items():
-                    _, edge_cost = join_masks(blue_masks, masks[outgroup], weights)
-                    cost = red_cost + blue_cost + edge_cost + alpha * switches
-                    if best is None or cost < best[0]:
-                        best = cost, red_tree, (outgroup, tree), schedule
-                table.cache_clear()
-    cost, red_tree, backbone, schedule = best
-    parent = schedule[0] if schedule else 0
-    expanded = []
-    for run in inverse:
-        if run is not None:
-            parent = schedule[run]
-        expanded.append(parent)
-    return cost, red_tree, backbone, tuple(expanded)
+        for (root, _), (base, red_tree) in red_table(red).items():
+            tips = blue_tips + (
+                tuple((m, u, 0) for u, m in zip(free, root)),
+                tuple((u, m, 0) for u, m in zip(free, root)),
+            )
+            table, combine = subtree_tables(tips, counts, (taxa, taxa + 1))
+            # The artificial root may sit on any edge off the path between tags.
+            for left, right in splits(blue | tags):
+                if left & tags and right & tags:
+                    continue
+                for (key, summary), (cost, tree) in combine(left, right):
+                    assert summary == (2,)
+                    # Normalize at the last join so both history charges are nonnegative.
+                    bits = tuple((int(d < 0), int(d > 0)) for _, _, d in key)
+                    shift = sum(w*x for w, (x, _) in zip(counts, bits))
+                    score = base + cost - shift + history_cost(bits)
+                    if best is None or score < best[0]:
+                        best = score, red_tree, tree, bits
+            table.cache_clear()
+    value, u, b, bits = best
+    schedule = viterbi(bits, order, alpha, traceback=True)
+    k = schedule[0] if schedule else 0
+    result = []
+    for j in inverse:
+        if j is not None:
+            k = schedule[j]
+        result.append(k)
+    return value, u, b, tuple(result)
+
+
+def representatives(taxa, columns):
+    types = {}
+    for x in range(taxa):
+        row = tuple(col[x] for col in columns)
+        types.setdefault(row, []).append(x)
+    retained = [g[0] for g in types.values()]
+    if len(retained) < 4:
+        for g in types.values():
+            retained.extend(g[1:1 + 4 - len(retained)])
+            if len(retained) == 4:
+                break
+    kept = set(retained)
+    extra = {g[0]: [x for x in g if x not in kept] for g in types.values()}
+    return retained, extra
 
 
 def solve(taxa, columns, alpha):
-    """Solve exactly, retaining at most four copies of each complete row."""
-    columns = tuple(columns)
-    if taxa < 4 or alpha < 0 or any(len(column) != taxa for column in columns):
-        raise ValueError("Require at least four taxa, rectangular columns, and alpha >= 0")
-    types = {}
-    for leaf in range(taxa):
-        row = tuple(column[leaf] for column in columns)
-        types.setdefault(row, []).append(leaf)
-    retained = sorted(leaf for group in types.values() for leaf in group[:4])
-    core = tuple(tuple(column[leaf] for leaf in retained) for column in columns)
-    cost, red, blue, schedule = solve_uncompressed(len(retained), core, alpha)
-    add_at = {group[0]: group[4:] for group in types.values() if len(group) > 4}
+    """Preserve each distinct full row and retain at least four labels."""
+    columns, alpha = inputs(taxa, columns, alpha)
+    retained, extra = representatives(taxa, columns)
+    core = tuple(tuple(col[i] for i in retained) for col in columns)
+    value, red, blue, history = solve_uncompressed(len(retained), core, alpha)
 
     def expand(tree):
         if isinstance(tree, tuple):
             return tuple(map(expand, tree))
         if tree >= len(retained):
             return taxa + tree - len(retained)
-        leaf = retained[tree]
-        tips = [leaf, *add_at.get(leaf, ())]
+        x = retained[tree]
+        tips = [x, *extra.get(x, ())]
         while len(tips) > 1:
             pairs = zip(tips[::2], tips[1::2])
             tips = list(pairs) + (tips[-1:] if len(tips) % 2 else [])
         return tips[0]
 
-    return cost, expand(red), expand(blue), schedule
+    return value, expand(red), expand(blue), history

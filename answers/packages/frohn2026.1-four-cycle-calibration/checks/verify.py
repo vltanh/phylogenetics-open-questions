@@ -55,6 +55,6 @@ for signs in product([-1,0,1],repeat=6):
     perturbations+=1
 result={'literal_CFN_laws':count,'symmetric_phase_cases':phase,'literal_JC_laws':1,
         'full_JC_projection_matches_CFN':True,'perturbation_cases':perturbations,
-        'witness':classify(r,F(1,10000)),'lean_compiled':False}
+        'witness':classify(r,F(1,10000))}
 (ROOT/'checks/results.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps({k:v for k,v in result.items() if k!='witness'}))

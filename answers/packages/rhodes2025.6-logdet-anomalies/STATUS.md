@@ -8,8 +8,8 @@ The manuscript gives the exact finite-parameter anomaly interval, correlation th
 
 ## What remains open
 
-The result does not classify arbitrary network topologies or general substitution/rate mixtures, and it does not estimate prevalence under a joint biological parameter distribution. These broader directions are parked; no universal topology classification is claimed.
+General topology classification and prevalence over network parameters remain open.
 
 ## Verification
 
-Lean, NanoDa and verified con-ron accepted all 34 targets, and the finite computational checks passed. The formalization checks the explicit first-merger pair law and cites the standard stochastic process interpretation. [Manuscript and Lean correspondence](COVERAGE.md)
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The graph and first-merger transform give signed endpoint gaps and a curvature term. Solving the strict quadratic inequality gives the open interval, with equality excluded. The branch budget yields uniform coverage away from endpoints. Process construction is external.

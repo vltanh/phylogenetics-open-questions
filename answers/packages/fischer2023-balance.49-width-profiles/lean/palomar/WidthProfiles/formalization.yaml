@@ -1,8 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Exact width distributions for uniform and Yule phylogenetic trees
-  description: Exact finite laws of all-vertex width on full binary trees by counted
-    frontiers.
+  description: Exact finite laws of all-vertex width on full binary trees by counted frontiers.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -24,6 +24,12 @@ sources:
   type: book
   relationship: background
   id: doi:10.1007/978-3-031-39800-1_23
+  authors:
+  - Mareike Fischer
+  - Lina Herbst
+  - Sophie Kersting
+  - Annemarie Luise Kühn
+  - Kristina Wicke
 - title: The Profile of Binary Search Trees
   type: article
   relationship: background
@@ -34,72 +40,105 @@ sources:
   location: https://dmtcs.episciences.org/articles/323
 related_formalizations: []
 status:
-  scope: Eleven uncompiled targets cover the level identity, two integer recurrences,
-    normalization, moments, and the asymptotic applications.
-  sorry_count: 9
+  scope: Level counts, internal width bounds, adjacent cumulative weights, exact moments from the actual
+    finite distribution, base sizes and both four-leaf transfers, and the all-vertex limit given an internal
+    width limit.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Primary-source review, analytical proofs, exact enumeration, and package
-      source checks.
+  notes: Lean, NanoDa and verified Con-Ron accepted the 19 listed targets.
 fidelity:
-  divergences: The model law uses weighted plane shapes. The probability-preserving
-    correspondences, operation counts and BST coupling are argued in the paper. The
-    BST Lean target transfers limits along each sample path in the almost sure event
-    of the cited theorem.
+  divergences: The general frontier and slot recurrences, model normalization and the cited limit laws are
+    proved or applied in the manuscript. Lean proves the moment formulas from actual weighted CDFs and from
+    the frontier under its correctness hypothesis, and checks both transfers at four leaves.
 review:
-  status: agent-reviewed
-  notes: The frontier transfer multiplicities, sorted-partition invariant and two
-    sampling laws received independent review.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted the 19 listed targets.
 alignment:
   namespace: WidthProfilesChallenge
   statements:
-  - source: Section 1, children at next depth
+  - source: Section 1, children at the next level
     lean: WidthProfilesChallenge.next_level
     module: WidthProfiles.Solution
-    status: draft
-  - source: Section 1, total and internal widths
+    status: proved
+  - source: Section 1, positive leaf count
+    lean: WidthProfilesChallenge.Tree.leaves_pos
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Section 1, the finite depth range covers all occupied internal levels
+    lean: WidthProfilesChallenge.level_zero_beyond
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Section 1, each internal vertex at one level has at least two distinct descendant leaves
+    lean: WidthProfilesChallenge.internal_level_bound
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Section 1, internal width is at most half the leaf count
+    lean: WidthProfilesChallenge.internal_width_bound
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Section 1, the root is internal at two or more leaves
+    lean: WidthProfilesChallenge.internal_width_pos
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Section 1, all-vertex width is twice internal width
     lean: WidthProfilesChallenge.all_width
     module: WidthProfiles.Solution
-    status: draft
-  - source: Section 1, plane-model normalizers
-    lean: WidthProfilesChallenge.normalization
+    status: proved
+  - source: Section 1, the enumerated shapes have the declared size
+    lean: WidthProfilesChallenge.leaves_of_mem_shapes
     module: WidthProfiles.Solution
-    status: draft
-  - source: Theorem 1, multiset transfer
-    lean: WidthProfilesChallenge.frontier_correct
+    status: proved
+  - source: Theorem 1, monotonicity of cumulative weights
+    lean: WidthProfilesChallenge.cdf_mass_mono
     module: WidthProfiles.Solution
-    status: draft
-  - source: Theorem 2, Catalan slots transfer
-    lean: WidthProfilesChallenge.slots_correct
+    status: proved
+  - source: Theorem 3, adjacent cumulative weights recover the width masses
+    lean: WidthProfilesChallenge.cdf_mass_step
     module: WidthProfiles.Solution
-    status: draft
-  - source: Theorem 3, finite raw moments
-    lean: WidthProfilesChallenge.exact_moments
+    status: proved
+  - source: Theorem 3, the maximum cap contains every shape
+    lean: WidthProfilesChallenge.cdf_mass_at_width_cap
     module: WidthProfiles.Solution
-    status: draft
-  - source: Theorem 3, variance
-    lean: WidthProfilesChallenge.exact_variance
+    status: proved
+  - source: Theorem 3, exact moments from cumulative weights
+    lean: WidthProfilesChallenge.moment_from_cdf
     module: WidthProfiles.Solution
-    status: draft
-  - source: Theorem 3, singleton
+    status: proved
+  - source: Theorem 3, exact frontier moments under the stated recurrence
+    lean: WidthProfilesChallenge.exact_moments_of_frontier
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Theorem 3, exact frontier variance under the stated recurrence
+    lean: WidthProfilesChallenge.exact_variance_of_frontier
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Section 1, the single-leaf law
     lean: WidthProfilesChallenge.singleton
     module: WidthProfiles.Solution
-    status: draft
-  - source: Section 3, four-leaf check
+    status: proved
+  - source: Theorem 3, both mean and variance values on four leaves
     lean: WidthProfilesChallenge.four_leaves
     module: WidthProfiles.Solution
-    status: draft
-  - source: Section 3, published uniform limits specialized to leaf count
-    lean: WidthProfilesChallenge.uniform_limits
+    status: proved
+  - source: Theorem 1, both transfers on four leaves
+    lean: WidthProfilesChallenge.four_leaf_frontier
     module: WidthProfiles.Solution
-    status: draft
-  - source: Section 3, pathwise transfer of the published BST width limit
+    status: proved
+  - source: Theorem 2, slot transfer on four leaves
+    lean: WidthProfilesChallenge.four_leaf_slots
+    module: WidthProfiles.Solution
+    status: proved
+  - source: Published asymptotics, transfer from internal to all-vertex width
     lean: WidthProfilesChallenge.skeleton_limit
     module: WidthProfiles.Solution
-    status: draft
+    status: proved

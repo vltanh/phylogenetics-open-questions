@@ -2,7 +2,7 @@ import RadialDistributions.Center
 
 noncomputable section
 open scoped BigOperators ENNReal
-open MeasureTheory Set Filter
+open MeasureTheory Set Filter Topology
 
 namespace RadialDistributionsChallenge
 
@@ -90,6 +90,13 @@ def fanNormalizer {J E : Type*} [Fintype J] [Fintype E] [Nonempty E] {d : ℕ}
 def gammaCoordinateDensity (d : ℕ) (p q : ℝ) : ℝ :=
   q ^ ((d : ℝ) / p - 1) * Real.exp (-q) / Real.Gamma ((d : ℝ) / p)
 
+
+
+private theorem historyCount_eq (d : ℕ) :
+    historyCount d = RadialDistributions.historyCount d := by
+  induction d with
+  | zero => rfl
+  | succ d ih => simp only [historyCount, RadialDistributions.historyCount, ih]
 
 section GeometryTargets
 variable {E : Type*} [Fintype E] [Nonempty E]
@@ -226,17 +233,22 @@ section HistoriesTargets
 theorem history_factorial_identity (d : ℕ) :
     (historyCount d : ℝ) * (2 : ℝ) ^ (d + 1) =
       ((d + 2).factorial : ℝ) * ((d + 1).factorial : ℝ) := by
+  rw [historyCount_eq]
   exact RadialDistributions.history_factorial_identity d
 
 theorem center_normalizer_ratio (d : ℕ) (hd : 0 < d) (p b : ℝ)
     (hp : 0 < p) (hb : 0 < b) :
     starNormalizer d p b / deepNormalizer d p b =
       ((d + 2).factorial : ℝ) / (2 : ℝ) ^ (d + 1) := by
+  unfold starNormalizer
+  rw [historyCount_eq]
   exact RadialDistributions.center_normalizer_ratio d hd p b hp hb
 
 theorem center_normalizer_ratio_gt_one (d : ℕ) (hd : 0 < d) (p b : ℝ)
     (hp : 0 < p) (hb : 0 < b) :
     1 < starNormalizer d p b / deepNormalizer d p b := by
+  unfold starNormalizer
+  rw [historyCount_eq]
   exact RadialDistributions.center_normalizer_ratio_gt_one d hd p b hp hb
 
 end HistoriesTargets

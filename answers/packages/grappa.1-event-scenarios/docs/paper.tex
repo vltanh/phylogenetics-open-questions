@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{Exact rearrangement scenarios on rooted trees with varying marker content}
+\author{vltanh, research direction \and OpenAI Codex, assisted mathematical draft}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact finite search for a rooted tree, ancestral signed orders and a minimum total number of events when insertions, deletions, tandem duplications, inversions and transpositions all act on the same ordered marker alphabet. In a feasible history with at most $k$ events, retaining founders with observed copies bounds all word lengths by $U2^k$, for $U$ the total observed length. Single-marker deletions improve the bound to $M+k$, where $M$ is the longest observed word. A subset dynamic program on this finite directed state space returns both the optimum and edge-by-edge scenarios.
+\end{abstract}
+
+\section{Problem and model}
+
+Moret et al. \cite{grappa}, §1, ask about automated recovery of the tree and a minimum-event evolutionary scenario from orders with possible content variation. MGR obtains tree and ancestral orders with a heuristic search under equal marker content, with exact reversal scenarios available for each fitted edge \cite{mgr}. The complete-content iDLR method recovers topologies but expressly leaves ancestral orders unresolved \cite{iDLR}. The exact topology method of Biller, Feij\~ao and Meidanis \cite{scj} treats one cut or one join as the scoring event, with common unique marker content. Recent exact small-parsimony software uses DCJ and indel scores with supplied topology and internally derived marker-count bounds \cite{spp}. A DCJ and a transposition have different unit-event meanings.
+
+A state here is a finite linear order of signed markers, with repeated family labels permitted and the empty order allowed. Leaves have distinct taxon IDs, each carrying a prescribed word. The candidate tree is rooted and binary, with all rooted binary topologies allowed and no prescribed ancestral states. Every chosen edit has unit cost. An insertion adds one signed marker of a family absent from the current word at an arbitrary gap. A deletion removes a nonempty contiguous block, or exactly one marker in the single-deletion variant. A tandem duplication copies a nonempty contiguous block in place and preserves its signs. An inversion reverses and negates one nonempty block, and a transposition swaps two adjacent nonempty blocks. Inversions and transpositions may act on single markers. These conventions keep duplication distinct from origination and require each move to respect one linear chromosome.
+
+\section{Reducing the ancestral state space}
+
+Tag each root occurrence and each inserted occurrence by a distinct founder. Copies by tandem duplication inherit the founder of their source position. Across a tree bifurcation each child initially inherits its parent's word and tags. The identity of a founder is separate from the marker family and from the observed repeated labels. Let $U$ be the total length of the observed words and $M$ their maximum length.
+
+\begin{lemma}[Founder restriction]\label{lem:prune}
+A history of at most $k$ events has a history on the same tree with at most that many events in which all states use only observed families and have length at most $U2^k$. If deletions each remove one marker, lengths can additionally be bounded by $M+k$.
+\end{lemma}
+\begin{proof}
+Keep the founders of all observed occurrences, at most $U$ founders. In every root, vertex and intermediate word delete every position descended from any other founder. A contiguous block projects to a contiguous block of the remaining word, possibly empty. Reversal and negation commute with this deletion. A transposition on two projected blocks stays a transposition if both are nonempty and changes nothing otherwise. The two copies of a duplicated block project to equal adjacent blocks. A projected deletion still satisfies the chosen loss convention, or is empty. A retained insertion stays admissible because its family was absent from the larger word. If its founder was discarded then this insertion has no effect. Thus the projection preserves every terminal word and induces no increase in event count. The retained families occur at leaves, since moves preserve the family of each retained founder.
+
+At any position in any history from root to leaf, a retained founder contributes at most one initial occurrence and each duplication at most doubles its number of copies. At most $k$ duplications occur on the path. This bounds lengths by $U2^k$. In the single-deletion variant, start from any projected state and continue to any descendant leaf. Only deletion decreases word length and it does so by one each time, so the starting length is no larger than $M+k$.
+\end{proof}
+
+\section{Exact topology and scenario search}
+
+\begin{theorem}\label{thm:global}
+For a budget $k$, let $L=U2^k$, or $L=\min(U2^k,M+k)$ with single deletions. Construct the directed unit-edit graph on words of length at most $L$ over the observed families. The exact minimum over all histories within budget, including a certifying rooted topology, ancestral words and a list of edits along every edge, is obtained by the directed shortest paths and subset recurrence below. A finite minimum can always be found since the unrestricted optimum is at most $3U$.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:prune} shows that searching the finite graph gives the same budget feasibility and optimum as searching unrestricted words. Every edge script in the graph is a legal history. Let $d(v,u)$ be the directed shortest path length from $v$ to $u$, capped above $k$, with its predecessor information. For any nonempty subset $S$ of the taxon labels, let $F(S,v)$ be the best cost of a subtree on $S$ rooted at word $v$. The one-taxon value is zero if $v$ is its observed word and infinity otherwise. For other subsets let
+\[
+ G(S,v)=\min_u\{d(v,u)+F(S,u)\},\qquad
+ F(S,v)=\min_{A\sqcup B=S}\{G(A,v)+G(B,v)\},
+\]
+where $A,B$ are nonempty. Values above $k$ can be clipped. Every binary root splits its taxon set into such a pair, and conditional on $v$ each child can choose independently its own root word, descendant topology and incoming edge script. This proves the recurrence by induction. Minimization over $v$ gives the answer, with successful choices retained for reconstruction. If there are $m$ taxa and $N$ states, computing all the $F,G$ values takes $O(3^mN+2^mN^2)$ operations after the graph distances are built. Each pair table entry can be obtained by performing a truncated breadth-first search from each state. With $a$ observed families, $N=\sum_{i=0}^{L}(2a)^i$.
+
+For the unrestricted bound, take all internal words empty. Build each terminal word from left to right on its pendant edge. If the next marker's family has yet to appear, insert it with the correct sign. Otherwise make a tandem copy of one existing occurrence, transpose the new singleton to the end if needed, then invert it if its sign is wrong. At most three operations suffice for each position. The one-taxon and all-empty cases have score zero. Thus increasing a budget up to $3U$ always gives the minimum for this model.
+\end{proof}
+
+\section{Checks and scope}
+
+The small-instance implementation computes exact directed paths and all subset costs and returns a word-labelled rooted tree and ordered event scripts. Tests cover each operation, compare six three-taxon examples to explicit enumeration of rooted topologies and state pairs, and validate resulting witnesses on three- and four-taxon inputs. The finite state bound gives a completeness certificate, with worst-case costs exponential in both taxon count and marker length, and potentially doubly exponential in the event budget for segment deletions. The implementation is intended for small symbolic examples. The proof covers linear orders under the stated event rules. Other genome arrangements, global performance on large instances, and restrictions on unobserved ancestral copies require further analysis. All checks use synthetic words. Lean statements are drafts.
+
+\begin{thebibliography}{9}
+\bibitem{grappa} B. M. E. Moret, S. Wyman, D. A. Bader, T. Warnow and M. Yan. A new implementation and detailed study of breakpoint analysis. PSB 2001, pp. 583--594. \href{https://psb.stanford.edu/psb-online/proceedings/psb01/moret.pdf}{Primary PDF}.
+\bibitem{mgr} G. Bourque and P. A. Pevzner. Genome-scale evolution: reconstructing gene orders in the ancestral species. Genome Research 12(1):26--36, 2002. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC155248/}{Primary article}. \href{https://mathweb.ucsd.edu/~gptesler/grimm/MGR/}{MGR manual}.
+\bibitem{iDLR} K. M. Swenson, W. Arndt, J. Tang and B. M. E. Moret. Phylogenetic reconstruction from complete gene orders of whole genomes. APBC 2008, pp. 241--250. \href{https://doi.org/10.1142/9781848161092_0026}{DOI}.
+\bibitem{scj} P. Biller, P. Feij\~ao and J. Meidanis. Rearrangement-based phylogeny using the single-cut-or-join operation. IEEE/ACM TCBB 10(1):122--134, 2013. \href{https://doi.org/10.1109/TCBB.2012.168}{DOI}.
+\bibitem{spp} L. Bohnenkämper and D. Frolova. Towards a Unified Exact Solution of Rearrangement Small Parsimony for Natural Genomes. WABI 2026. \href{https://doi.org/10.4230/LIPIcs.WABI.2026.15}{DOI}.
+\end{thebibliography}
+\end{document}

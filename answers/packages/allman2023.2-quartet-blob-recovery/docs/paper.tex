@@ -1,0 +1,1028 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Quartet reconstruction and inference limits for outer-labeled planar galled bloblets},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathcal R}
+\newcommand{\drop}[1]{\overline{#1}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\definecolor{tree}{HTML}{18445F}
+\definecolor{hyb}{HTML}{9E3D1A}
+\setlength{\emergencystretch}{1em}
+\title{Quartet reconstruction and inference limits for\\outer-labeled planar galled bloblets}
+\author{The-Anh Vu-Le}
+\date{December 2026}
+
+\input{sample_rows.tex}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given the displayed quartet topologies on all four-subsets of \(n\) taxa,
+which single phylogenetic blobs can realize the data?
+For binary outer-labeled planar galled bloblets of arbitrary level, an
+algorithm rejects unrealizable tables and returns a realization with
+the fewest hybrids otherwise. Splitting each hybrid leaf into two
+adjacent copies converts the network into a plane tree. Its polygon
+dual has optional vertices, and the problem reduces to triangulation
+with prescribed split support. Recovering the circular order and
+validating the table take \(O(n^4)\) time, with \(O(n^3)\) time for
+the triangulation and \(O(n^2)\) auxiliary space overall.
+The ambiguity can be exponential even if one observes full
+displayed trees. A threshold estimator for quartet counts gives
+pointwise consistency under a population separation condition.
+Rare hybrid choices preclude uniform consistency even on cycles.
+For displayed trees with each positive quartet probability at
+least \(\delta\) with \(0<\delta\le1/3\), the minimax sample size for support
+recovery at error \(0<\alpha\le1/2\) is
+\((\log(n/\alpha)+O(1))/(-\log(1-\delta))\).
+\end{abstract}
+
+\section{Inference within a blob}
+
+Inferring the tree of blobs leaves open the structure at each of its
+internal vertices. Allman et al.~\cite[\S1, pp.~3--4]{allman}
+ask how far inference of that structure can go. Consider a single
+blob with an attached leaf for each of its incident branches. In a
+larger network with a known tree of blobs, one may choose a taxon
+from each branch. In a switched tree the portion beyond each
+corresponding bridge reduces to a pendant path on these representatives.
+Choices within the blob extend by arbitrary switches elsewhere. In a galled binary blob,
+the hybrid edges are internal to the blob. Replacing each exterior
+branch by a leaf leaves each such hybrid incident with its own
+pendant edge.
+Thus the local quartet problem has a direct use when the blob
+belongs to the class below. Identifying the bridges from noisy
+data and jointly rooting local reconstructions are separate tasks.
+
+We use the terminology of Holtgrefe et al.~\cite[Definitions
+2.1--2.5]{holt}. A rooted binary network is a finite directed
+acyclic graph with a unique root of indegree zero and outdegree two,
+labeled leaves of
+indegree one, tree vertices of indegree one and outdegree two,
+and hybrid vertices of indegree two and outdegree one. The root
+is the least stable ancestor of the leaves, meaning that no
+proper descendant lies on every root-to-leaf path. Forgetting
+directions except on edges entering hybrids and suppressing the
+root gives the semidirected network. A blob is a maximal connected
+subgraph without bridges, ignoring directions.
+
+We work with binary semidirected networks on \(n\ge4\) labels,
+subject to the following conditions.
+\begin{itemize}
+\item A \emph{bloblet} has only one non-leaf blob, called its core.
+\item It is \emph{outer-labeled planar} if it has a plane embedding
+with all leaves on the unbounded face.
+\item It is \emph{galled} if each hybrid's incoming edges lie together
+on a cycle containing no other hybrid edges.
+\end{itemize}
+Write \(h\) for the number of hybrids in the core, the strict level.
+We impose no upper bound other than that inherent in the class.
+Each hybrid is an articulation vertex
+\cite[remark after Definition 2.3]{holt}. Its incoming edges lie on
+a cycle, so its third edge leads to a leaf. Call that taxon hybrid.
+
+A switching retains one incoming edge per hybrid. Pruning unlabeled
+tips and suppressing degree-two vertices gives a displayed unrooted
+tree. The support table \(\Q\) records, for every four-set, which
+resolved quartet topologies occur in restrictions of these trees,
+without multiplicities. We write \(ab\mid cd\) for the topology
+separating \(a,b\) from \(c,d\). A row is \emph{double} if it
+contains two resolutions. Choosing a parent at each hybrid and
+simplifying the tree preserves the exterior order. Thus only the
+two noncrossing resolutions can occur. The target is an exact
+representative of the support class, with \(h\) minimized.
+
+Rhodes et al.~\cite[Theorem 5.3]{rhodes} identify circular orders
+of outer-labeled planar blobs. Our order criterion uses directly
+the pairs excluded by double rows. At level at most two,
+Holtgrefe et al.~\cite[Proposition 5.4 and Theorem 5.5]{holt}
+characterize quartet equivalence by a canonical mixed graph and
+outline reconstruction via distances and split graphs in their
+\S6. In this range a binary representative determines that form.
+Our search over all levels requires no canonical-form
+hypothesis. Under different sampling conditions, Allman et al.~\cite[Theorem 5.7]{allman25}
+obtain semidirected topology in specified galled tree-child
+classes, including nonplanar networks. Induced quinnet topology
+\cite{quinnet} likewise carries different information.
+
+\section{Opening hybrids and triangulating the tree}
+
+\paragraph{From networks to polygons.}
+In a fixed embedding, replace each hybrid and its leaf by a pair of
+pendent copies of its label, one on each incoming edge. The result
+\(E\) is a plane binary tree on \(n+h\) leaves. Indeed, deleting
+the hybrid edges leaves a tree on the nonhybrid part and the
+separate hybrid-leaf pairs, as in the root skeleton description
+of~\cite[\S3]{allman25}. This also follows by taking the unique
+ancestral path to every tree vertex in a rooted partner. No such
+path passes through a hybrid. Root suppression and attaching the
+copies preserve the tree property and give degree three at every
+internal vertex. The two copies are consecutive in the exterior
+order. After removing the pendant edges, every attachment lies on the outer face. The core has no cut vertex,
+since disconnecting it at a vertex of degree at most three would
+give a component attached by only one edge, a bridge. Its outer
+boundary is a cycle. To keep track of the order, draw a simple
+closed curve outside the core, crossing all pendant edges once.
+Place the new leaf tips in adjacent positions on this curve
+using the former pendant-edge corridors. The construction is
+simultaneous and does not interleave pairs.
+
+Number the taxa \(x_0,\ldots,x_{n-1}\) in this order after
+identifying partners. Place an ordinary polygon vertex
+\(O_i=2i\) in the gap before \(x_i\). Insert \(H_i=2i+1\)
+between its two copies exactly when \(x_i\) is hybrid.
+Thus a taxon supplies either one boundary side \(O_iO_{i+1}\)
+or two sides \(O_iH_i,H_iO_{i+1}\), with \(O_n=O_0\).
+
+The plane tree \(E\) is the dual of a triangulation, including
+a leaf for every boundary side. To see this, root it at the leaf
+on the closing side. The two subtrees at its neighbor occupy
+consecutive nonempty blocks of the other sides. Mark the triangle
+with base the closing side and apex at the gap between those
+blocks. Apply the same construction to each block of size at
+least two. It gives all triangle vertices and edges of the dual
+by recursion.
+
+An internal tree edge must separate copies of some taxon.
+Otherwise identifying partners cannot reconnect the two sides
+after deleting the edge, which would give a core bridge.
+A diagonal separates the two consecutive copies of \(x_i\) exactly
+when it ends at \(H_i\). The rule for a legal triangulation is
+therefore
+\[
+             \text{every internal diagonal has an odd endpoint.}
+\]
+
+\paragraph{From polygons to networks.}
+Conversely take the dual tree and identify each pair of copies
+to a hybrid with a new leaf, directing the two incident parent
+edges into it. This can be done in disjoint neighborhoods of the
+paired boundary sides on the exterior. The two copies cannot share a
+parent, since that ear would require the ordinary-to-ordinary
+diagonal \(O_iO_{i+1}\). The path in the tree between the parents
+gives a cycle with just this hybrid's two incoming edges. Every
+internal tree edge lies on at least one such cycle by the diagonal
+rule. Hence all non-leaf vertices form one bridgeless core.
+For a rooted partner, subdivide an internal tree edge of \(E\)
+by the root, orient away from it and then identify the copies as
+above. Only terminal pairs are identified, so no directed cycle
+arises. Tree vertices can be avoided by a path on the opposite
+side of the root, and hybrids by a path to another label. This
+establishes the least stable ancestor condition. Keeping one copy
+per hybrid realizes exactly the network switchings, up to
+irrelevant pendant paths and the usual tree simplifications.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=1.02,thick,tree,font=\small]
+\foreach \p/\ang in {0/90,2/50,3/10,4/-30,6/-70,7/-110,8/-150,10/170,11/130}
+  \coordinate (p\p) at (\ang:1.87);
+\draw (p0) -- (p2) -- (p3) -- (p4) -- (p6) -- (p7) -- (p8)
+      -- (p10) -- (p11) -- cycle;
+\fill[hyb!10] (p3) -- (p7) -- (p11) -- cycle;
+\draw[hyb] (p3) -- (p7) -- (p11) -- cycle
+           (p2) -- (p11) (p4) -- (p7) (p8) -- (p11);
+\foreach \p/\ang in {0/90,2/50,4/-30,6/-70,8/-150,10/170} {
+  \fill (p\p) circle (1.65pt);
+  \node at (\ang:2.21) {\(\p\)};
+}
+\foreach \p/\ang in {3/10,7/-110,11/130} {
+  \fill[hyb] (p\p) circle (2.1pt);
+  \node[hyb] at (\ang:2.21) {\(\p\)};
+}
+\node at (0,-2.61) {Gaps of the expanded tree};
+\begin{scope}[xshift=6cm]
+\coordinate (t8) at (0,0);
+\foreach \p/\ang/\r in {7/48/0.88,6/86/1.29,9/-27/0.88,10/-66/1.29,11/-147/0.88,12/174/1.29}
+  \coordinate (t\p) at (\ang:\r);
+\foreach \p/\ang in {13/10,14/-110,15/130}
+  \coordinate (t\p) at (\ang:1.51);
+\draw (t6) -- (t7) -- (t8) -- (t9) -- (t10) (t8) -- (t11) -- (t12);
+\foreach \p/\q in {6/15,7/13,9/13,10/14,11/14,12/15}
+  \draw[hyb,->,>=stealth,shorten >=2pt] (t\p) -- (t\q);
+\foreach \p/\ang/\x in {6/70/0,13/10/1,10/-50/2,14/-110/3,12/-170/4,15/130/5}
+  \draw (t\p) -- (\ang:1.96) node[pos=1,circle,fill=tree,inner sep=1.15pt]{}
+              node[pos=1.0,shift={(\ang:0.29)}] {\(x_{\x}\)};
+\foreach \p in {6,...,12} \fill (t\p) circle (1.9pt);
+\foreach \p in {13,14,15} \fill[hyb] (t\p) circle (2.2pt);
+\node at (0,-2.61) {Semidirected bloblet};
+\end{scope}
+\end{tikzpicture}
+\caption{A six-taxon triangulation with optional vertices \(3,7,11\).
+The central triangle is dual to the central tree vertex. Each
+odd vertex pairs two sides into one hybrid leaf.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Interval grammar.}
+Unroll the polygon from \(0\) to \(B\), where \(B=2n-2\) if
+\(x_{n-1}\) is ordinary and \(B=2n-1\) otherwise. A region
+on \([a,b]\) stores a set \(P\) of interval edges and a cost \(k\)
+counting boundary sides other than its base.
+\begin{itemize}
+\item A border step from \(a\) to \(b\) is allowed for \(b=a+1\)
+or for \(a\) even and \(b=a+2\). It has \(P=\{(a,b)\}\) and
+\(k=1\).
+\item To join at \(a<c<b\), combine the regions on
+\([a,c]\) and \([c,b]\), adjoin \((a,b)\), and add their costs.
+Require \(a\) or \(b\) odd, unless \((a,b)=(0,B)\).
+\end{itemize}
+The full region \([0,B]\) is precisely a triangulated polygon
+as above, by decomposition at the triangle incident with the
+closing side. No even position can be skipped. Each included
+odd position is the right endpoint of a border step.
+
+For a choice function \(w\) on odd positions, put
+\[
+   z_w(i)=
+   \begin{cases}
+       2i & \text{if \(w(2i+1)\) is true},\\
+       2i+1 & \text{otherwise}.
+   \end{cases}
+\]
+The retained copy of \(x_i\) lies on the border step whose
+half-open interval contains \(z_w(i)\), or on the closing side
+for \(z_w(i)\ge B\). At an ordinary taxon both choices give the
+same side.
+
+\begin{lemma}\label{lem:dual}
+Make one vertex for each interval in \(P\) and one outside vertex
+for the closing side. Connect an interval to its smallest strict
+superinterval in \(P\), or to the outside if none exists. This is
+a binary tree. The selected labels occupy distinct leaves.
+After cutting the parent edge of \((a,b)\), taxon \(x_i\) is
+reachable from the outside precisely when \(z_w(i)\notin[a,b)\).
+Consequently a quartet is displayed by this switching exactly
+when an interval contains the selected positions of one pair
+and neither position of the other.
+\end{lemma}
+\begin{proof}
+Intervals in the recursion are disjoint as half-open intervals
+or nested. Each parent is uniquely determined, and strict growth
+gives a path to the outside. A join has two children, a border
+step none, and the outside only the full interval as neighbor.
+The descendants of a vertex, including itself, are exactly the
+intervals it contains. Only its own parent edge leaves that set,
+so every edge is a bridge. Border steps and the closing side
+contain positions of at most one taxon apiece, and the steps
+partition \([0,B)\). This proves the cut description. A quartet
+in a binary tree has the indicated resolution exactly when
+an edge separates its pairs. Pruning empty branches and suppressing
+degree-two vertices preserve such separations.
+\end{proof}
+
+\section{Projecting splits and reading the order}
+
+Identify a nontrivial circular split with a \emph{key}
+\(\{i,j\}\), where \(i<j\) are gaps in the original order
+and \(1<j-i<n-1\). One side consists of \(x_i,\ldots,x_{j-1}\).
+Write \(\drop{r}\) for reduction modulo \(n\). Define
+\[
+  L_w(t)=\lfloor t/2\rfloor+
+    \mathbf{1}_{\{t\text{ odd and }w(t)\}},\qquad
+  D(t)=\{\drop{\lfloor t/2\rfloor},\drop{\lceil t/2\rceil}\}.
+\]
+For \(a<b\) let \(F(a,b)\) be the nontrivial keys with one
+gap in \(D(a)\) and the other in \(D(b)\). Put
+\(S(P)=\bigcup_{(a,b)\in P} F(a,b)\).
+
+\begin{lemma}\label{lem:split}
+A full region satisfies \(k+1=n+h\), where \(h\) counts the
+distinct odd right endpoints. For a fixed switching, the
+nontrivial splits of its selected labels are the nontrivial
+projections
+\(\{\drop{L_w(a)},\drop{L_w(b)}\}\) of the interval edges.
+Their union over all switchings is \(S(P)\). Quartet support
+is obtained by testing which resolution each key separates.
+\end{lemma}
+\begin{proof}
+The border steps end exactly once at each chosen position after
+\(0\). More generally, on \([a,b]\) their number is
+\(\lfloor b/2\rfloor-\lfloor a/2\rfloor\) plus the number of
+distinct odd right endpoints. This follows on the allowed steps
+and adds at each join. Directly,
+\(z_w(i)<t\) if and only if \(i<L_w(t)\).
+Thus membership in \([a,b)\) is membership of the index in
+\([L_w(a),L_w(b))\). An endpoint at \(n\) wraps to gap zero,
+and equal projected endpoints cannot separate two pairs.
+A split with at most one label on either side cannot separate
+them either. Distinct odd endpoints may be chosen independently,
+giving precisely \(F(a,b)\) before union over the edges.
+\end{proof}
+
+\begin{lemma}\label{lem:read}
+For any support \(S\) of nontrivial circular splits, define
+\(\Q(S)\) by restriction of these splits. For every nontrivial key,
+\[
+  \{i,j\}\in S
+    \quad\Longleftrightarrow\quad
+  x_{i-1}x_j\mid x_ix_{j-1}\ \in\Q(S),
+\]
+with cyclic indices. Thus the table recovers \(S\), and two
+supports in the same order give the same quartet table exactly
+when they are equal.
+\end{lemma}
+\begin{proof}
+The indicated split gives the resolution. Conversely the two
+adjacent pairs \(x_{i-1},x_i\) and \(x_{j-1},x_j\) must each
+be separated. These two changes of side use both boundary
+gaps of any witnessing circular split. All four labels are
+distinct by nontriviality. Reading each key therefore recovers
+the support, whose restrictions in turn determine the table.
+\end{proof}
+
+Call a circular support \emph{robust} if, for every cyclically
+ordered \(a,b,c,d\) and every forbidden key \(f\), a key other
+than \(f\) witnesses \(ab\mid cd\) or \(ad\mid cb\).
+The resolution need not be the same when \(f\) changes.
+
+\begin{lemma}\label{lem:robust}
+Every switching resolves every four-set. Any one key can be
+avoided by some switching. In particular \(S(P)\) is robust.
+\end{lemma}
+\begin{proof}
+Fix a switching and count the four selected positions in
+each half-open interval. The full interval has at least three,
+since at most one lies on the closing side. Each border step
+has at most one. Descend while some child has at least two.
+At the stopping join both children contain at most one and
+the parent contains exactly two. Its projection is a nontrivial
+key separating the four labels. They are separated in cyclic
+order, so the crossing resolution cannot result.
+
+For a forbidden nontrivial key \(f\), each odd position
+projects to either of two consecutive gaps. At least one is
+outside \(f\), whose endpoints are nonadjacent. Make such
+a choice at every odd position. No internal diagonal can give
+\(f\), and the boundary sides have trivial or empty projections.
+This switching still resolves the quartet, giving the required
+other witness.
+\end{proof}
+
+For distinct \(a,c\), call the pair \emph{opposite} if for
+some two other labels \(b,d\) the row contains both \(ab\mid cd\)
+and \(ad\mid cb\). Equivalently, the pair occurs together on
+one side of the missing resolution of a double row.
+
+\begin{theorem}\label{thm:order}
+In a robust circular support, distinct labels are consecutive
+exactly when they are never opposite. The displayed quartets of
+a bloblet in our class therefore determine its order up to
+rotation and reversal.
+\end{theorem}
+\begin{proof}
+For adjacent \(a,c\), a split separating them must cut their
+common gap. Its side containing \(a\) is an interval starting
+or ending there. Such sides are nested. One cannot contain
+\(b\) but exclude \(d\) while another contains \(d\) but excludes
+\(b\).
+
+For a nonadjacent pair use clockwise coordinates with \(a=0\),
+\(c=r\), \(2\le r\le n-2\). Consider the row on \(0,1,r,n-1\).
+Robustness gives at least one of the following possibilities.
+\begin{enumerate}
+\item A key witnesses \(0\,1\mid r\,(n-1)\). Such a key is
+\(\{0,g\}\) with \(1<g\le r\). Take the largest such \(g\) in
+the support. On the row \(0,g-1,r,n-1\), this key witnesses
+\(0\,(g-1)\mid r\,(n-1)\). Any witness for the same resolution
+would have to be \(\{0,u\}\) with \(g\le u\le r\), forcing
+\(u=g\). Forbid the key. Robustness supplies the other
+noncrossing resolution of the row.
+\item A key witnesses \(0\,(n-1)\mid r\,1\). Take the
+smallest \(g\) with \(\{1,g\}\) in the support and \(r<g<n\).
+Such a key exists since the witness must cut between \(0\) and
+\(1\) and between \(r\) and \(n-1\). On the row \(0,1,r,g\),
+the resolution \(0\,g\mid r\,1\) requires \(\{1,u\}\)
+with \(r<u\le g\). Only \(u=g\) works. Forbid it and again
+obtain the other resolution.
+\end{enumerate}
+Either way \(0,r\) are opposite. For a bloblet, apply
+Lemmas~\ref{lem:dual}, \ref{lem:split} and \ref{lem:robust}
+and transport the criterion from positions to leaf labels.
+A single cycle of adjacencies specifies the order up to the
+stated choices.
+\end{proof}
+
+One scan of the table suffices. Start with the complete graph
+on the labels and delete both pairs in the missing resolution
+of every double row. Reject if a row is empty or has three
+resolutions, or if the surviving graph is not a single cycle.
+Traverse the cycle once to choose an order.
+
+\section{Triangulation with prescribed split support}
+
+Read the target \(T\) by the boundary quartet test. A region
+\([a,b]\) is feasible if it satisfies the grammar and
+\(S(P)\subseteq T\). Its score is \(\card{S(P)}\). Merely
+adding scores at a join may count a split twice. To record
+the possible overlaps, let \(W(a,b)\) consist of all nontrivial
+keys with both gaps in \(D(a)\cup D(b)\). The \emph{mask} of
+the region is \(S(P)\cap W(a,b)\). An individual \(D(t)\)
+cannot contain a nontrivial key, hence \(\card{W(a,b)}\le4\).
+
+\begin{lemma}\label{lem:merge}
+Suppose a join at \(c\) combines child supports \(A,C\) with
+masks \(U,V\), respectively. Set \(M=U\cup V\cup F(a,b)\).
+The joined score and mask are
+\[
+  \card A+\card C+\card M-\card U-\card V,
+       \qquad M\cap W(a,b).
+\]
+In particular at most \(16\) different masks occur at each interval.
+\end{lemma}
+\begin{proof}
+For a fixed gap \(i\), the positions \(t\) that can project to
+\(i\) are \(2i-1,2i,2i+1\) on the circle of \(2n\) positions,
+whether or not a position is chosen. If the gap occurs as a
+possible projection both on \([a,c]\) and on its closed
+complementary arc, then it is possible at \(a\) or \(c\).
+Indeed the three positions form a connected arc and can leave
+the interval only through a boundary point. This includes the
+gap zero, with positions \(2n-1,0,1\).
+
+Apply this fact to both gaps of a key. Any key in \(A\) also
+occurring in \(C\), in \(F(a,b)\), or in \(W(a,b)\), must
+belong to \(U\), since the other occurrence is visible on the
+complementary arc. The analogous assertion holds for \(C,V\).
+Thus the joined support is the disjoint union of
+\(A\setminus U\), \(C\setminus V\), and \(M\), and only \(M\)
+can meet the parent boundary. The mask bound follows by taking
+subsets of \(W(a,b)\).
+\end{proof}
+
+For each choice of \(B\) fill the cells \([a,b]\) in increasing
+order of length. Insert all allowed border steps. At each legal
+base consider every \(a<c<b\) and every pair of retained child
+entries. Discard joins with \(F(a,b)\not\subseteq T\). Within
+a cell retain one entry per mask, preferring larger score and,
+at equality, smaller cost. Ties in both values can be broken
+arbitrarily. Store pointers to the chosen children.
+
+\begin{lemma}\label{lem:dominate}
+For every feasible region a retained entry has the same mask
+and at least its score, with no greater cost if the scores are equal.
+\end{lemma}
+\begin{proof}
+Induct on the interval length. A border step is included in the
+cell and cannot be lost except to an entry satisfying the
+claim. For a join the children are feasible, so replace them
+by the entries given by induction. Their supports are still
+subsets of \(T\), and the base contributes the same keys.
+By Lemma~\ref{lem:merge} the parent mask is unchanged and the
+score gain is the sum of the two nonnegative gains. When this
+sum is zero both child costs can only decrease. Selecting the
+preferred entry once more within the resulting mask preserves
+the inequalities.
+\end{proof}
+
+\begin{theorem}\label{thm:program}
+For a prescribed order the interval algorithm recognizes exactly
+the support tables of legal polygons in that order and recovers
+one with minimum \(h\). With order recovery it recognizes exactly
+the tables of binary outer-labeled planar galled bloblets and
+returns a minimum-hybrid representative. For dense indexed input
+the running time is \(O(n^4)\) and working space beyond the input
+is \(O(n^2)\). The triangulation search takes \(O(n^3)\) time.
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem:dual}, \ref{lem:split} and \ref{lem:read},
+any realization in the prescribed order has support \(T\).
+Require that the input equals \(\Q(T)\) on all four-sets. For
+each closing side consider only root entries of score
+\(\card T\). By construction every retained entry is feasible,
+so this score implies equality with \(T\). A matching entry
+therefore realizes the table. Conversely a realization has a
+retained entry of at least its score by Lemma~\ref{lem:dominate}.
+That score cannot exceed \(\card T\), so the entry has equal score
+and no greater cost. Choose a minimum-cost match across both
+choices of \(B\), or reject if none exists. The identity
+\(h=k+1-n\) proves minimality.
+
+For unspecified order, Theorem~\ref{thm:order} forces any
+realization to give the same cycle. The embedding can be read
+from either direction with any starting label, so no possible
+hybrid count is lost. The opening and identification constructions
+then give the graph assertion.
+
+To validate \(\Q(T)\), store two-dimensional prefix sums of the
+symmetric zero-one matrix of membership in \(T\).
+For \(i<j<k<l\), the resolution \(x_ix_j\mid x_kx_l\)
+is present if and only if the rectangle
+\((j,k]\times(l,i]\) contains an entry of one, taking intervals
+cyclically. The resolution \(x_ix_l\mid x_jx_k\) uses
+\((i,j]\times(k,l]\), and the crossing is absent. A wrapping
+interval splits into two ordinary ranges. These constant-time
+tests give the complete validation in \(O(n^4)\) time. The
+initial cycle scan has the same bound, and reading \(T\) takes
+\(O(n^2)\) lookups.
+
+Each of \(O(n^2)\) cells tries \(O(n)\) apices with bounded
+numbers of entries on each side. Mask operations, score updates
+and membership tests for base keys take constant time.
+Storing a bounded number of summaries and child pointers per cell
+suffices. Follow the pointers to read out the winning triangulation. These bounds count word operations for dense indices
+and \(O(\log n)\)-bit integers, with the input table stored once.
+\end{proof}
+
+\paragraph{A level-three example.}
+In Figure~\ref{fig:example} the projected diagonals give every
+nontrivial key on six labels. The three odd-to-odd diagonals
+connect all pairs of the sets \(\{1,2\},\{3,4\},\{5,0\}\).
+Each set consists of neighboring gaps and contributes no key
+internally. Thus every row is double. A single hybrid cannot
+suffice, since every key would need to meet its two neighboring
+gaps. With two hybrids the gaps outside both neighboring pairs
+must be pairwise adjacent. Thus the pairs must be disjoint and
+leave two adjacent gaps. Rotate to hybrid indices \(0,2\),
+leaving \(4,5\). Realizing \(\{0,4\}\) requires the
+diagonal \(H_0O_4\), and \(\{2,5\}\) would require \(H_2O_5\).
+These cross. This proves minimum level three, although rotating
+the construction by one taxon changes every hybrid assignment.
+
+\section{Specializations for a prescribed low level}
+
+When one prescribes strict level one or two, a direct search
+is available. The core has cycle rank \(h\) by counting
+indegrees in a rooted partner. Its degrees are two and three.
+The degree excess above two sums to \(2h-2\). For \(h=1\)
+the core is a cycle. For \(h=2\) suppressing degree-two vertices
+leaves two cubic vertices joined by three paths, since the
+alternative with a loop at each vertex would have a bridge.
+The two outside paths carry all attachments. Every degree-two
+core vertex has an attached leaf, so the middle path is a
+single chord. There must be one hybrid on each outside path,
+since hybrids on the same path could not have cycles avoiding
+the other's hybrid edges. Conversely such a placement is galled.
+Root at the midpoint of the chord and orient from both ends
+of each path toward its hybrid. For a cycle use a root on a
+core edge and orient toward its hybrid.
+
+At these levels one can choose an anchor pair \(a,b\) such
+that every row containing it is double. Take both hybrid leaves
+when \(h=2\), or the hybrid and any other leaf when \(h=1\).
+Restricting to a four-set containing the pair retains the entire
+core up to suppressing unused attachments. Each switching on
+this restriction extends to the full network. The resulting
+outer-labeled planar four-blob has both noncrossing resolutions
+\cite[Lemma 5.1]{rhodes}.
+
+\begin{lemma}\label{lem:anchor}
+For a qualifying pair, \(x,y\) lie on opposite open arcs
+between \(a,b\) precisely when \(ab\mid xy\) is missing.
+If \(x,y\) are on the same arc, then \(ay\mid bx\) is missing
+precisely when \(x\) comes before \(y\) along that arc from \(a\)
+to \(b\).
+\end{lemma}
+\begin{proof}
+Only the crossing resolution is missing. The pairs \(a,b\) and
+\(x,y\) alternate exactly in the opposite-arc case. On the
+clockwise open arc from \(a\) to \(b\), the order \(a,x,y,b\)
+makes \(ay\mid bx\) the crossing, and interchanging \(x,y\)
+changes the crossing. On the other arc the clockwise comparison
+of \(x,y\) starting at \(a\) is reversed.
+\end{proof}
+
+One pivot partitions the other labels into arcs, which the
+comparison sorts. Checking candidate pairs takes \(O(n^4)\)
+time. For arbitrary input check the order comparisons and
+verify the final table.
+
+Write \(R(g,I)\) for the set of nontrivial keys \(\{g,t\}\)
+with \(t\) in the closed cyclic interval \(I\).
+A switched cycle is a path, with all its nontrivial splits
+incident with the gap of the deleted edge. The union consists
+of the full stars for the two gaps neighboring the hybrid leaf.
+
+\begin{lemma}\label{lem:theta}
+Let the chord ends be in gaps \(u,v\), with complementary
+closed intervals \(I=[u,v]\) and \(J=[v,u]\).
+Let \(G,H\) be the neighboring gap pairs of the respective
+hybrid leaves on those paths. The split support is
+\[
+ \bigcup_{g\in G}R(g,I)\ \cup\
+ \bigcup_{s\in H}R(s,J)\ \cup\
+ \{\{g,s\}:g\in G,\ s\in H,\ \{g,s\}\text{ nontrivial}\}.
+\]
+For different star centers only their pair can be shared.
+Stars on different paths with the same center can share only
+\(\{u,v\}\). The candidate support \(A\) matches \(T\)
+precisely when \(\card A=\card{A\cap T}=\card T\).
+\end{lemma}
+\begin{proof}
+Delete the hybrid edge at \(g\) on the first path. Its
+remaining portions have splits with one endpoint \(g\)
+and the other in \([u,g]\) or \([g,v]\). Together these
+give \(R(g,I)\). The second path gives \(R(s,J)\) in the
+same manner. Cutting the chord separates the two chosen
+gaps when their pair is nontrivial. Empty portions, equal
+chosen gaps and adjacent gaps contribute no extra nontrivial
+split. Take the union over the independent choices.
+A shared key must contain both centers. For a common center
+on different paths, both gaps must belong to
+\(I\cap J=\{u,v\}\). The cardinality test follows from
+\(A\cap T\) being contained in both finite sets.
+\end{proof}
+
+Enumerate the chord endpoints and one hybrid on each outside
+path, or just the hybrid of a cycle. There are \(O(n^4)\)
+choices. Prefix counts by gap row give both the size of each
+star and its intersection size with \(T\) in constant time.
+For every distinct overlap key subtract the excess multiplicity,
+and add distinct chord keys only when absent from all stars.
+These bounded operations suffice for the cardinality test.
+One can verify any match by independently forming the switched
+trees and using tree distances on every quartet.
+
+\section{Nonidentifiability of hybrid leaves}
+
+For a gap \(g\), let \(\R_g\) consist of all nontrivial
+keys containing \(g\). This is the split set of a binary
+caterpillar with its circular order opened at \(g\).
+
+\begin{theorem}\label{thm:ambiguity}
+Fix \(n\ge4\). For every subset of taxa containing \(x_0\)
+there is a legal polygon with precisely that hybrid set, in which
+each switching has split set \(\R_0\) or \(\R_1\) according
+only to the choice at \(x_0\).
+\end{theorem}
+\begin{proof}
+Use exactly the specified odd vertices. Triangulate by the fan
+at \(H_0=1\). Every internal diagonal has that odd endpoint.
+In the interval grammar build the region from \(1\) to \(B\)
+by adjoining successive border steps to the right. Finish by
+joining the step \((0,1)\). The steps select exactly the
+requested subset. For any switching every nontrivial projection
+is incident to the projection of \(1\), either \(0\) or \(1\).
+Conversely the fan reaches all ordinary vertices \(O_i\) with
+\(2\le i<n\). They project to \(i\) regardless of switching.
+Together with the projected center these give every nontrivial
+pair incident to that center.
+\end{proof}
+
+A binary unrooted labeled tree is determined by its splits.
+For example, a cherry is a pair separated by no nontrivial split.
+Contracting it and restricting the splits gives an induction to
+three leaves. Thus the fan construction gives at least \(2^{n-1}\)
+pairwise nonisomorphic semidirected networks with the same
+displayed unrooted tree topologies. Their strict levels range
+from \(1\) to \(n\). Under displayed-tree sampling, keeping the
+choice probability at \(x_0\) fixed makes the distribution of
+unrooted tree topologies identical throughout this family.
+This argument concerns topology only. Exact concordance-factor
+collisions under additional gene-tree models are treated
+in~\cite[Proposition 7.5]{rhodes}.
+
+\section{Inference from sampled gene tree topologies}
+
+Let \(p_{ij}\) be the population probability of resolution
+\(j\in\{0,1,2\}\) of quartet \(i\). The link to the network
+is the equivalence
+\[
+           j\in\Q_i\quad\Longleftrightarrow\quad
+           p_{ij}>\min_k p_{ik}.
+\]
+For informative quartets on an outer-labeled planar blob,
+Rhodes et al.~\cite[Proposition 6.5]{rhodes} establish the link
+for their rooted metric binary network models DT (displayed
+trees), NMSCcom (common inheritance) and NMSCind (independent
+inheritance) with their NoAnomQ assumption on NMSCind.
+Up to permutation a single displayed topology gives
+\((p,q,q)\) with \(p>q\), and a double row gives \((p,q,r)\)
+with \(p,q>r\). In a bloblet each four-set uses distinct
+attachments. The observations below are resolved gene-tree
+topologies, one sampled lineage per taxon. Error in estimating
+gene trees from sequences is outside this model.
+
+From \(m\) loci let \(C_{ij}\) count occurrences of resolution
+\(j\) in row \(i\). For a threshold \(t\ge0\), call \(j\)
+displayed when
+\[
+             C_{ij}-\min_k C_{ik}>t.
+\]
+Feed this table to the recognition algorithm, reporting rejection
+when no exact realization exists.
+
+\begin{lemma}\label{lem:margin}
+In a fixed row suppress the index \(i\). Assume each positive
+gap \(p_j-\min_k p_k\) exceeds \(2t/m\), for \(m>0\). If
+\[
+  (C_j-mp_j)-(C_k-mp_k)\le t\qquad\text{for all }j,k,
+\]
+the threshold rule selects exactly the entries above the
+population minimum.
+\end{lemma}
+\begin{proof}
+At a population minimum, \(C_j-C_k\le t\) for every \(k\).
+For any larger entry compare with a population minimizer \(k\).
+The reversed contrast bound gives
+\(C_j-C_k\ge m(p_j-p_k)-t>t\).
+\end{proof}
+
+\begin{theorem}\label{thm:risk}
+Consider \(R\) rows of categorical observations on a finite
+probability space, with \(m>0\) loci per row. In cell \(i,j\)
+let \(X_r\) indicate the resolution at locus \(r\). Suppose
+\(\E X_r=p_{ij}\) and \(\E(X_r X_s)=p_{ij}^2\) for \(r\ne s\).
+Under the margin condition in every row,
+\[
+  3t^2\,\Pr(\text{any error classifying entries above their row minimum})
+        \ \le\ 4mR .
+\]
+This allows arbitrary dependence between rows.
+\end{theorem}
+\begin{proof}
+Put \(Z_{ij}=C_{ij}-mp_{ij}\). By Lemma~\ref{lem:margin},
+an error entails \(Z_{ij}-Z_{ik}>t\) somewhere. Its square
+is at most \(2(Z_{ij}^2+Z_{ik}^2)\). Thus \(t^2\) times the
+error indicator is bounded pointwise by
+\(2\sum_{i,j} Z_{ij}^2\). In one cell, expanding the square,
+the mixed terms at distinct loci have zero centered expectation
+and the diagonal terms give
+\(\E Z_{ij}^2=mp_{ij}(1-p_{ij})\).
+Since \(\sum_j p_{ij}=1\), the sum of their squares is at
+least \(1/3\). The expected sum of squared errors per row is
+therefore at most \(2m/3\). Take expectations and sum over rows.
+\end{proof}
+
+Under the population link, for \(R=\binom n4\), the same bound
+controls rejection or a return in the wrong support class when
+the true network belongs to the class. The implementation uses
+\[
+       t=\left\lceil\sqrt{m\,(1+\lfloor\log_2 m\rfloor)}\right\rceil .
+\]
+For fixed \(n\) and fixed population probabilities, \(t/m\)
+tends to zero, so the margin condition eventually holds, and
+\(m/t^2\) tends to zero. This proves pointwise consistency for
+the support class. At finite sample sizes the bound may be
+vacuous. In the special case of DT sampling, unsupported
+resolutions have probability zero and each row has such an
+entry. Thus \(t=0\) reduces to recording every observed resolution.
+Under coalescent sampling, a positive frequency alone need not
+indicate display.
+
+\begin{proposition}\label{prop:rare}
+For \(n\ge5\), any deterministic estimator of quartet support from
+\(m\) independent unrooted tree topologies and any
+\(0<\delta<1\), there is a displayed-tree experiment on a cycle
+where its probability of error is at least \((1-\delta)^m\).
+\end{proposition}
+\begin{proof}
+Use a cycle whose hybrid leaf is \(x_0\) in the first experiment
+and \(x_1\) in the second. Give the common tree with split set
+\(\R_1\) probability \(1-\delta\) in both experiments. The rare
+tree has set \(\R_0\) or \(\R_2\), respectively. The probabilities
+of all binary strings of common and rare outcomes sum to
+\(((1-\delta)+\delta)^m=1\). The support unions differ at
+\(\{0,3\}\), nontrivial for \(n\ge5\). Lemma~\ref{lem:read}
+therefore gives different quartet tables. On the all-common
+string the estimator returns the same answer for both experiments,
+which fails in at least one. That string has mass
+\((1-\delta)^m\).
+\end{proof}
+
+Arbitrarily small \(\delta\) prevent uniform consistency. An
+estimator using only quartet counts sees a deterministic function
+of these full tree topologies and faces the same obstruction.
+
+\section{How many loci for displayed trees?}
+
+Consider independent loci under the displayed-tree model. Suppose
+each positive probability of a resolved quartet is at least
+\(\delta\), with \(0<\delta\le1/3\). This is a condition on
+observable probabilities. A lower bound on one parental choice
+alone need not imply it. We recover the support class, even when
+the generating topology is not identifiable. Write \(m_*(n,\delta,\alpha)\)
+for the least number of loci permitting error at most \(\alpha\)
+uniformly in this class, allowing randomized rules and observing
+the unrooted tree topologies.
+
+\begin{lemma}\label{lem:size}
+The number of nontrivial keys in the support of a legal polygon
+is at most \(4(n+h-3)\le 8n-12\).
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:split} the polygon has \(n+h\) sides. A
+triangulation has \(n+h-3\) internal diagonals. Border steps
+and the closing side contribute no nontrivial keys. For each
+diagonal, at most two gaps are possible per endpoint. The
+optional positions give \(h\le n\).
+\end{proof}
+
+\begin{theorem}\label{thm:sample}
+Independent observations of split subsets of a legal polygon's
+support, each with the same law and each including every individual
+key with probability at least \(\delta\), miss some key with
+probability at most \(8n(1-\delta)^m\) after \(m\) observations.
+\end{theorem}
+\begin{proof}
+Each key is missed throughout with probability at most
+\((1-\delta)^m\). Sum over the keys using Lemma~\ref{lem:size}.
+No independence among the keys in one sample is necessary.
+\end{proof}
+
+A displayed tree gives such a subset. In its circular order a
+given key appears precisely when its boundary quartet displays
+the designated resolution, by Lemma~\ref{lem:read}. Thus the
+assumed quartet margin gives the required inclusion probability.
+Seeing all keys recovers all resolutions. In particular the
+threshold-zero rule followed by recognition achieves the bound
+without knowing the circular order or retaining the full trees.
+
+\paragraph{A family with independent rare choices.}
+For \(n\ge5\), set \(q=\lfloor(n-3)/2\rfloor\).
+Take the fan at \(H_0\) with hybrid taxa \(0\) and \(j_i=2i+3\)
+for \(0\le i<q\). Independently for each \(i\), either keep
+the diagonal \(H_0 O_{j_i}\) (bit zero) or replace it by
+\(O_{j_i-1} H_{j_i}\) (bit one). Call the bit vector \(b\).
+The high projection at \(H_j\) means projection to gap \(j+1\),
+and the low one means projection to \(j\).
+
+\begin{lemma}\label{lem:flip}
+All bit vectors give legal polygons with the same hybrid set.
+For each switch the key \(\{j_i-1,j_i+1\}\) occurs exactly when
+\(b_i=1\) and \(H_{j_i}\) projects high. The entire switched
+split set depends on \(b\) only through the bits at high
+projections. Every supported key is guaranteed either by one
+specified high local projection, or by one specified projection
+at \(H_0\) and a low projection at a single local position.
+\end{lemma}
+\begin{proof}
+For \(j=j_i\), the quadrilateral has vertices
+\(H_0,O_{j-1},O_j,H_j\). Distinct quadrilaterals have disjoint
+interiors. Both diagonals have an odd endpoint, and the switches
+of diagonals leave the border, hence the hybrid set and cost
+of Lemma~\ref{lem:split}, unchanged.
+
+The new diagonal is trivial at the low projection and gives
+\(\{j-1,j+1\}\) at the high one. These private keys are distinct,
+nontrivial and disjoint from the central gaps \(0,1\). All
+unmodified nontrivial projections meet a central gap. At the
+low projection the removed diagonal contributes only the same
+key as \(H_0H_j\), which is retained. This proves the dependence
+claim for the full split set. Finally a nontrivial radial key
+uses a central gap and another gap \(g\ge2\). The fan reaches
+\(O_g\) directly unless that diagonal was flipped. In the latter
+case \(g=j_i\) and \(H_0 H_g\) suffices with the low projection.
+When it was retained, imposing any single low local projection
+still works.
+\end{proof}
+
+\begin{lemma}\label{lem:game}
+Let a hidden vector have \(q\) binary coordinates. For each
+coordinate, \(m\) independent Bernoulli trials with success
+probability \(\delta\) reveal the bit if any trial succeeds.
+Trials are independent across coordinates. Even given all trial
+outcomes, any randomized rule has success probability at most
+\[
+           \left(1-\frac{(1-\delta)^m}{2}\right)^q
+\]
+on at least one hidden vector.
+\end{lemma}
+\begin{proof}
+Average over uniform hidden bits. Fix the trial record. If \(r\)
+coordinates are revealed, there are \(2^r\) possible messages.
+For each message the sum of the probabilities of correct guesses
+over vectors giving that message is at most one, by normalization
+of the rule. Hence conditional average success is at most
+\(2^{r-q}\). The product trial law is normalized as in
+Proposition~\ref{prop:rare}. Each coordinate independently contributes
+a factor one when revealed and \(1/2\) otherwise. Multiplying
+the expectations gives the bound, and at least one vector has
+success no greater than its average.
+\end{proof}
+
+\begin{theorem}\label{thm:critical}
+For every randomized support estimator on \(m\) independently
+sampled displayed trees, some bloblet with the stated margin has
+success probability at most
+\(\bigl(1-(1-\delta)^m/2\bigr)^q\).
+The bound applies even given the circular order, the hybrid
+positions and all parental choice probabilities.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:flip}, with high probability \(\delta\) at
+each local position and a fair central choice. All choices are
+independent. Each supported key has probability at least
+\(\min(\delta,(1-\delta)/2)=\delta\), so every supported
+quartet resolution has probability at least \(\delta\).
+The support determines the bits by the private keys. This is
+true of the quartet table as well, by the boundary test.
+
+Given the revelation record and its revealed bits, draw independent
+central choices. For each locus the switched split set is determined,
+since the high coordinates at that locus are a subset of those
+revealed. Thus the full tree topologies can be simulated without
+the hidden bits. Composing this simulation with the estimator
+gives a rule in Lemma~\ref{lem:game}. A correct estimate of the
+support gives a correct guess of the vector, proving the bound.
+\end{proof}
+
+\paragraph{Sharp sample scale.}
+For \(0<\alpha\le1/2\), write \(\lambda=-\log(1-\delta)\).
+The necessary and sufficient bounds yield
+\[
+   \log\!\left(\frac{q}{4\alpha}\right)
+   \ \le\ \lambda m_*(n,\delta,\alpha)
+   \ \le\ \log\!\left(\frac{8n}{\alpha}\right)+\lambda .
+\]
+Indeed success \(1-\alpha\) requires
+\(q(1-\delta)^m/2\le-\log(1-\alpha)\le2\alpha\).
+For sufficiency round \(\log(8n/\alpha)/\lambda\) up to an
+integer. One can keep the stronger necessary inequality
+\(q(1-\delta)^m(1-\alpha)\le 2\alpha\) by using
+\(-\log(1-\alpha)\le\alpha/(1-\alpha)\). For example, at
+\(n=100\) and \(\delta=\alpha=1/20\), the resulting integer
+bracket is \(120\le m_*\le189\). Thus \(\lambda m_*=\log(n/\alpha)+O(1)\), uniformly over
+the stated range. The same bounds apply to quartet counts, which
+suffice for the upper bound. The sample scale concerns displayed
+trees alone. Under coalescent sampling the other resolutions can
+have positive probabilities.
+
+\section{A sampling experiment}
+
+The accompanying experiment uses the network in
+Figure~\ref{fig:example}. Each locus makes independent choices
+at the hybrids. For \(x_1,x_3,x_5\), respectively, the edge
+deleted with probability \(p\) comes from the parent in triangle
+\[
+        (3,4,7),\qquad(7,8,11),\qquad(8,10,11).
+\]
+The same tree supplies every quartet at a locus. The script
+constructs each switched tree directly from edges and reads its
+quartets by shortest paths and the four-point rule. For each set of parameters it
+draws \(128\) replicates. Table~\ref{tab:sample} gives the
+smallest positive population gap \(\Delta\), the threshold
+\(t\) and outcomes of the estimator. The last column uses
+the DT-specific presence rule on the same observations.
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+\(p\) & \(\Delta\) & \(m\) & \(t\) & Exact & Different & Rejected & Exact at \(t=0\) \\
+\midrule
+\samplerows
+\bottomrule
+\end{tabular}
+\caption{Replicate outcomes for the displayed-tree model.
+\emph{Different} means a realizable table in another support class.
+The data and seed are in \texttt{checks/sampling.py} and
+\texttt{checks/sampling.json}.}
+\label{tab:sample}
+\end{table}
+
+For the skewed choices with \(m=1024\), the expected count
+of the least frequent displayed resolution in a row attaining
+\(\Delta\) is \(64\), below the threshold of \(107\).
+A realizable table can still result from losing rare resolutions.
+Exact compatibility of the estimated table is therefore insufficient
+as an accuracy diagnostic. The experiment illustrates this mechanism
+under DT, without calibrating the rule for empirical coalescent data.
+
+\paragraph{Formal scope.}
+The Lean development starts with the interval grammar. It
+constructs the undirected dual, proves the cut description,
+projection and adjacency tests, and verifies recognition and
+minimization for any fixed indexing by the circular order.
+It proves the star identities, the fan construction switch by
+switch, the contrast inequality, split coverage, the flip constructions
+and the finite-sample risk results.
+The embedding correspondence, traversal and time analysis,
+the population link from the literature, and the interpretation
+of the bounds as consistency statements are mathematical arguments
+outside that formalization. The programs use independent
+graph-distance tests to check the executable reconstruction.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{allman} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.
+The tree of blobs of a species network: identifiability under the coalescent.
+\emph{J. Math. Biol.} 86, 10 (2023).
+\href{https://doi.org/10.1007/s00285-022-01838-9}{\mbox{doi:10.1007/s00285-022-01838-9}}.
+\bibitem{holt} N. Holtgrefe et al.
+Distinguishing phylogenetic level-2 networks with quartets and
+inter-taxon quartet distances.
+\emph{Bull. Math. Biol.} 87, 168 (2025).
+\href{https://doi.org/10.1007/s11538-025-01549-4}{\mbox{doi:10.1007/s11538-025-01549-4}}.
+\bibitem{rhodes} J. A. Rhodes, H. Ba\~nos, J. Xu and C. An\'e.
+Identifying circular orders for blobs in phylogenetic networks.
+\emph{Adv. Appl. Math.} 163, 102804 (2025).
+\href{https://doi.org/10.1016/j.aam.2024.102804}{\mbox{doi:10.1016/j.aam.2024.102804}}.
+\bibitem{allman25} E. S. Allman, C. An\'e, H. Ba\~nos and J. A. Rhodes.
+Beyond level-1: identifiability of a class of galled tree-child networks.
+\emph{Bull. Math. Biol.} 87, 166 (2025).
+\href{https://doi.org/10.1007/s11538-025-01545-8}{\mbox{doi:10.1007/s11538-025-01545-8}}.
+\bibitem{quinnet} N. Holtgrefe, K. T. Huber, L. van Iersel and V. Moulton.
+Encoding level-3 semi-directed phylogenetic networks by quarnets and quinnets.
+\href{https://arxiv.org/abs/2610.07855}{arXiv:2610.07855v1} (2026).
+\end{thebibliography}
+\end{document}

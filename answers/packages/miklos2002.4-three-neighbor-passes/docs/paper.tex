@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\bits}{\{1,2,3\}}
+\newcommand{\sz}{\mathsf Z}
+\title{Likelihood-improving three-neighbor passes under TKF91}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a TKF91 version of Sankoff, Cedergren and Lapalme's iterative triplewise alignment. The update exactly maximizes the complete-data likelihood over an internal word and its three incident ordered pair alignments, leaving other words and alignments fixed. A 15-state star dynamic program retains the letter of each ancestral emission and handles center-only steps without an ancestral length cutoff. An explicit alignment reversal permits the same update at a node whose parent edge points inward. Strict improvements terminate after finitely many passes at a three-neighbor local optimum.
+\end{abstract}
+
+\section{Question and objective}
+Mikl\'os \cite{Miklos}, \S3, p.~777, proposes using the three-sequence star likelihood as the basis for a local optimizer in the style of Sankoff, Cedergren and Lapalme. In their \S4, pp.~140--141, Eqs.~(4)--(5) and Figs.~3--4, each step replaces a protosequence and jointly realigns it to three fixed neighboring sequences, under summed mutation costs \cite{Sankoff}. The step is repeated over overlapping stars on a supplied tree.
+
+We use TKF91 with fixed $0<\lambda<\mu$, positive finite branch times, and reversible substitution matrices $F_t$ on a finite alphabet $\Sigma$ with common strictly positive stationary distribution $\pi$. Internal vertices have degree three. Fix an internal root $r$, observed words at the leaves, a finite word $x_v$ at each internal vertex, and an ordered $M,D,I$ trace $A_e$ on each edge oriented away from $r$. The symbols consume one letter on both rows, on the parent row, or on the child row, respectively. The trace distinguishes the order of deletions and insertions between matched pairs and consumes each given row exactly. This is the complete-data representation of Jensen and Hein \cite{JH}, Eqs.~(15)--(17). Write $\rho=\lambda/\mu$ and
+\[
+ \Pi(x)=(1-\rho)\rho^{|x|}\prod_{a\text{ in }x}\pi(a),\qquad
+ W=\Pi(x_r)\prod_{a\to b}K_{t_{ab}}(x_b,A_{ab}\mid x_a).
+\tag{1}\label{eq:global}
+\]
+Here $K$ is the TKF91 branch probability for the child word and its trace. The objective maximizes $W$ at fixed parameters and observed leaf words. It includes actual internal letters and the ordered alignments. The raw-leaf likelihood sums over the variables we seek to optimize.
+
+Jensen and Hein \cite{JH}, \S\S1.2--2.2, supply the fifteen-state three-star likelihood and use its suffix sums for exact conditional Gibbs draws. Their simulations in \S3.2 use a restricted band. Their Discussion describes keeping the best draw for an alignment. Holmes and Bruno \cite{HB}, \S3, give Viterbi analogues of their Gibbs moves. Their parent move aligns two descendants, and their greedy node move conditions on the neighbors' relative alignment. Hein, Jensen and Pedersen \cite{HJP}, Eqs.~(18)--(21), describe Viterbi recursion with unobserved letters integrated in each emission. Here each candidate center letter participates in the maximization for the whole three-edge block.
+
+\section{Reorienting an ordered edge trace}
+For one edge of length $t$, let
+\[
+ s=e^{-\mu t},\qquad a=\frac{1-e^{-(\mu-\lambda)t}}{1-\rho e^{-(\mu-\lambda)t}},
+ \qquad h=\frac{a}{1-s},\qquad b=\rho a.
+\]
+Our $a$ is $\beta$ in Eq.~(2) of \cite{JH}. The birth and queue-end weights are probabilities. In particular, $0<a\leq1-s$ follows by rearranging to $1-e^{-\lambda t}\geq\rho(1-e^{-\mu t})$, which holds by integrating $\lambda e^{-\lambda u}\geq\lambda e^{-\mu u}$ on $[0,t]$. Thus $0<h\leq1$ and $0<b<1$. Their pair transition matrix for the joint law $\Pi(x)K_t(y,A\mid x)$ is
+\[
+\begin{array}{c|cccc}
+ & M&D&I&E\\ \hline
+ M\text{ or }I &(1-b)\rho s&(1-b)\rho(1-s)&b&(1-b)(1-\rho)\\
+ D &h\rho s&h\rho(1-s)&1-h&h(1-\rho).
+\end{array}
+\tag{2}\label{eq:pair}
+\]
+The initial row is the $I$ row and $E$ is the end. Emissions for $M,D,I$ are $\pi(x)F_t(x,y)$, $\pi(x)$ and $\pi(y)$, respectively. The conditional law $K_t$ divides the resulting weight by $\Pi(x)$. For fixed $x$, its probabilities sum to one over finite child words and traces. To see this, strip the parent-length factors $\rho$ from $M,D$, $1-\rho$ from $E$ and $\pi$ from each consumed parent letter. Then the immortal and each of the fixed parent links produce geometric newborn queues with continuation $b<1$, and each mortal parent survives with probability $s$. The first newborn probability is $1-h$ after a deletion, and $b$ after survival or the immortal link. This construction generates the conditional weights.
+
+To define $A^\dagger$, preserve the matched pairs as anchors and transpose their letters. Inside each gap between anchors, including both end gaps, reverse the string of $D,I$ symbols and swap $D$ with $I$. Fill the unmatched letters in their original order on each newly transposed row. This is an involution on labelled paths and gives a trace for $(y,x)$ with the same matched pairs.
+
+\begin{theorem}[Exact edge orientation]\label{thm:edge}
+For all words $x,y$ and every compatible trace $A$,
+\[
+ \Pi(x)K_t(y,A\mid x)=\Pi(y)K_t(x,A^\dagger\mid y).
+\tag{3}\label{eq:rev}
+\]
+Consequently the complete-data likelihood \eqref{eq:global} during a center update at $v$ equals a positive constant independent of the update times
+\[
+ \Pi(x_v)\prod_{u\sim v}K_{t_{uv}}(x_u,A_{vu}^{\mathrm{out}}\mid x_v),
+\tag{4}\label{eq:local}
+\]
+whenever the fixed outside configuration admits a positive-weight completion. The trace $A_{vu}^{\mathrm{out}}$ uses $v$ as its parent, applying $\dagger$ on the incoming edge when present.
+\end{theorem}
+\begin{proof}
+In a gap, $p(D,D)=h\rho(1-s)=b=p(I,I)$. Reversing the order and exchanging symbols leaves an internal $D,I$ or $I,D$ factor unchanged. Hence all internal gap factors are preserved.
+
+For a nonempty gap, let $d=(1-b)\rho(1-s)$ be the entrance weight into $D$. The entrance into $I$ costs $b$. The exit into the next $M$ or $E$ has weight $h c$ out of $D$ and $(1-b)c$ out of $I$, where $c=\rho s$ or $c=1-\rho$. If the first and last symbols differ, the orientation change leaves the endpoint symbols unchanged. If they agree, the endpoint factors are exchanged using $dhc=b(1-b)c$. Empty gaps leave direct transitions unchanged. These identities apply with the immortal row and terminal $E$. Unmatched letters retain their stationary factors. Reversibility of $F_t$ preserves matched-letter factors. This proves \eqref{eq:rev}.
+
+At $v=r$, the root prior and incident factors already have the form \eqref{eq:local}. Otherwise, use \eqref{eq:rev} to replace the incoming edge by its outward version and the ratio $\Pi(x_v)/\Pi(x_{\mathrm{parent}(v)})$. Its denominator is fixed. All other factors outside the star are unchanged, giving the constant in \eqref{eq:local}. The assumed completion makes it positive.
+\end{proof}
+
+Holmes and Bruno \cite{HB}, \S2.1 and Fig.~7, give a path inversion that adjusts alternating insertion/deletion runs. The whole-gap involution above gives an explicit formula for returning each update to its stored edge directions. Exchanging $D$ and $I$ alone can change the weight. With $\rho=1/2$ and $e^{-(\mu-\lambda)t}=1/2$, the trace between one-letter words via $DI$ has transition product $1/108$, whereas $ID$ has product $1/27$. Their unmatched letter factors agree.
+
+\section{The exact three-neighbor best response}
+Let $x_1,x_2,x_3$ denote the frozen neighbor words, with lengths $n_i$. Use Jensen and Hein's fifteen states $M(H)$ for $H\subseteq\bits$ and $I(H)$ for nonempty $H\subseteq\bits$. In $M(H)$ consume one center letter and one from each neighbor in $H$. In $I(H)$ consume one letter on each row in $H$. The state $\sz=M(\varnothing)$ consumes only the center. The immortal state $M(\bits)$ at initiation consumes nothing. Align the three ordered queues of neighbor-only births flush left after each center column and at initiation. Thus an outward triple of pairwise traces at the same center word has a unique combined path.
+
+Here are the transition rules of Eq.~(4) of \cite{JH}. From $x=M(G)$ the active set is $J=\bits$ and the birth probabilities are $q_i=b_i$ if $i\in G$ and $q_i=1-h_i$ otherwise. From $x=I(G)$ use $J=G$ and $q_i=b_i$. At initiation use the $M(\bits)$ row. Set $C_x=\prod_{i\in J}(1-q_i)$. Then
+\[
+\begin{aligned}
+ p(x,M(H))&=C_x\rho\prod_{i\in H}s_i\prod_{i\notin H}(1-s_i),&
+ p(x,E)&=C_x(1-\rho),\\
+ p(x,I(H))&=\prod_{i\in H}q_i\prod_{i\in J\setminus H}(1-q_i)
+ &&(\varnothing\ne H\subseteq J).
+\end{aligned}
+\tag{5}\label{eq:star}
+\]
+Other insertion transitions have weight zero. For $M(H)$ with center letter $z$ and next neighbor letters $y_i$, the joint emission factor is $\pi(z)\prod_{i\in H}F_{t_i}(z,y_i)$. For $I(H)$ it is $\prod_{i\in H}\pi(y_i)$. These are Eq.~(5) of \cite{JH}.
+
+After a center link, newborn queues start independently with the probabilities for its survival or deletion. An insertion state tracks the queues that have just produced a letter and may extend. Every queue pays its end factor once, at a later insertion step, on entering a new central link, or at termination. The $\rho$ factors pay for successive center links. Given the center letter, the substitution factors give the branch emissions. Thus the product of \eqref{eq:star} and emission factors equals \eqref{eq:local}, as in \cite{JH}, Eq.~(7).
+
+At neighbor prefix $q$ and preceding state $x$, let $R(q,x)$ be the best score for immediately advancing the neighbor prefix, or terminating if all neighbor words are consumed. An advancing step into $y=M(H)$ uses
+\[
+ e_q(y)=\max_{z\in\Sigma}\left(\pi(z)\prod_{i\in H}F_{t_i}(z,x_i[q_i+1])\right),
+\]
+while $I(H)$ uses its ordinary emission. Let $V(q,x)$ be the best suffix score. Denote the set of feasible advancing states by $\mathcal A(q)$. Then
+\[
+\begin{aligned}
+ R(q,x)={}&\max\Bigl(\{p(x,E):q=(n_1,n_2,n_3)\}\cup\{0\}
+       \cup\{p(x,y)e_q(y)V(q+\mathbf1_H,y):y\in\mathcal A(q)\}\Bigr),\\
+ V(q,x)={}&\max\{R(q,x),p(x,\sz)\pi_*R(q,\sz)\},\qquad \pi_* =\max_z\pi(z).
+\end{aligned}
+\tag{6}\label{eq:best}
+\]
+The block optimum is $V(0,M(\bits))$.
+
+\begin{theorem}[Attainment and computation]\label{thm:dp}
+For a block with a positive-weight completion, Eq.~\eqref{eq:best} gives a maximizing center word and all three outward traces. Given branch transition tables, it uses $O(|\Sigma|\prod_i(n_i+1))$ arithmetic operations and $O(\prod_i(n_i+1))$ memory, with constant state count. The trace can be chosen with at most $2\sum_i n_i+1$ center letters.
+\end{theorem}
+\begin{proof}
+The score of a fixed combined path factorizes across center letters, so pointwise maxima give its best center assignment. The only step leaving a neighbor prefix fixed is a step into $\sz$. Once there, taking another such step multiplies the score by at most $p(\sz,\sz)\pi_*\le\rho<1$. Deleting the repetition leaves the outgoing state and the neighbor prefixes intact. An optimum can use at most one center-only step between advancements, before the first, and after the last. The maximum among these finitely many paths attains the unrestricted optimum. Equation \eqref{eq:best} compares the two allowed first-step cases.
+
+Compute all $R(q,x)$ at a prefix before the $V(q,x)$. Advancing targets are later in lexicographic order, so a reverse pass suffices. Backpointers record the maximizing state and residue. A traceback has at most $\sum_i n_i$ advancing steps and $\sum_i n_i+1$ center-only steps. There are fifteen states and a constant number of outgoing edges per cell. Computing a center emission requires one pass over $\Sigma$.
+\end{proof}
+
+\section{Whole-tree passes}
+Initialize to any complete state of positive probability. One option gives each internal vertex the empty word and explains each observed leaf by insertions on its branch. Visit all internal vertices in a fixed order, as in the overlapping-star pass of \cite{Sankoff}. At each vertex, orient the local traces outward, compute \eqref{eq:best} and compare the optimum with the old block score. On a strict gain, replace the center and incident traces and return the incoming edge to its fixed orientation by $\dagger$. On ties keep the entire old block. Stop at a whole pass with no changes.
+
+\begin{theorem}[Monotone termination]\label{thm:termination}
+Each change strictly increases \eqref{eq:global}, and the procedure terminates with no improving three-neighbor block. If $W_0>0$ is the initial complete likelihood and $L_{\mathrm{obs}}$ is the fixed raw-leaf likelihood, the number of changes is at most $\lfloor L_{\mathrm{obs}}/W_0\rfloor-1$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:edge} identifies the block score with the global score up to a fixed positive factor. Theorem~\ref{thm:dp} maximizes that block score with the exterior held fixed. Every strict gain gives a distinct global state with weight at least $W_0$.
+
+The joint law \eqref{eq:global} is a normalized probability mass function on the countable set of complete words and traces by branch conditional normalization. Summing it over complete states with the specified observations gives $L_{\mathrm{obs}}$. At most $\lfloor L_{\mathrm{obs}}/W_0\rfloor$ of those states have weight at least $W_0$, including the initial one. Each complete pass tests every block. A pass with no change tests them all on the same final state and certifies the local optimum.
+\end{proof}
+
+The sweep solves the local optimization problem on a fixed tree. The bound on updates proves finiteness and can be large. Global optimality, leaf-only homology after summing internal states, and performance on large empirical data sets remain separate questions.
+
+\paragraph{Credits.} István Miklós posed the question. Sankoff, Cedergren and Lapalme introduced overlapping-star optimization, and Jensen and Hein supplied the three-star probability kernel. The-Anh Vu-Le directs the catalogue research.
+
+\begin{thebibliography}{9}
+\bibitem{Miklos} I. Miklós. An improved algorithm for statistical alignment of sequences related by a star tree. \emph{Bull. Math. Biol.} 64 (2002), 771--779. \href{https://doi.org/10.1006/bulm.2002.0300}{doi:10.1006/bulm.2002.0300}.
+\bibitem{Sankoff} D. Sankoff, R. J. Cedergren, and G. Lapalme. Frequency of insertion-deletion, transversion, and transition in the evolution of 5S ribosomal RNA. \emph{J. Mol. Evol.} 7 (1976), 133--149. \href{https://doi.org/10.1007/BF01732471}{doi:10.1007/BF01732471}.
+\bibitem{JH} J. L. Jensen and J. Hein. Gibbs sampler for statistical multiple alignment. \emph{Statist. Sinica} 15 (2005), 889--907. \href{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n43.pdf}{Journal PDF}.
+\bibitem{HB} I. Holmes and W. J. Bruno. Evolutionary HMMs: a Bayesian approach to multiple alignment. \emph{Bioinformatics} 17 (2001), 803--820. \href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+\bibitem{HJP} J. Hein, J. L. Jensen, and C. N. S. Pedersen. Recursions for statistical multiple alignment. \emph{Proc. Natl. Acad. Sci. U.S.A.} 100 (2003), 14960--14965. \href{https://doi.org/10.1073/pnas.2036252100}{doi:10.1073/pnas.2036252100}.
+\end{thebibliography}
+\end{document}

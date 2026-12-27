@@ -103,25 +103,25 @@ def Leaf : Shape → Type
   | .fork l r => Leaf l ⊕ Leaf r
 
 instance vertexFintype : (t : Shape) → Fintype (Vertex t)
-  | .leaf => inferInstance
+  | .leaf => inferInstanceAs (Fintype Unit)
   | .fork l r => by
     letI := vertexFintype l
     letI := vertexFintype r
-    exact inferInstance
+    exact inferInstanceAs (Fintype (Unit ⊕ (Vertex l ⊕ Vertex r)))
 
 instance edgeFintype : (t : Shape) → Fintype (Edge t)
-  | .leaf => inferInstance
+  | .leaf => inferInstanceAs (Fintype PEmpty)
   | .fork l r => by
     letI := edgeFintype l
     letI := edgeFintype r
-    exact inferInstance
+    exact inferInstanceAs (Fintype ((Unit ⊕ Edge l) ⊕ (Unit ⊕ Edge r)))
 
 instance leafFintype : (t : Shape) → Fintype (Leaf t)
-  | .leaf => inferInstance
+  | .leaf => inferInstanceAs (Fintype Unit)
   | .fork l r => by
     letI := leafFintype l
     letI := leafFintype r
-    exact inferInstance
+    exact inferInstanceAs (Fintype (Leaf l ⊕ Leaf r))
 
 instance vertexDecidableEq (t : Shape) : DecidableEq (Vertex t) := Classical.decEq _
 instance edgeDecidableEq (t : Shape) : DecidableEq (Edge t) := Classical.decEq _
