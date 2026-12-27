@@ -1,6 +1,6 @@
 import MTP2Information.Main
 
-/-! Source-reviewed draft; no compilation or Comparator success is claimed.
+/-!
 These signatures exactly match the independent Challenge.
 -/
 

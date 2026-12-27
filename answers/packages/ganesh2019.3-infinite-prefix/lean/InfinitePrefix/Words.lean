@@ -20,7 +20,7 @@ def step (p s : ℝ) : Word → Law Word
     (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (b : Bool) : Valid (site p s b) := by
   simp only [site, Valid]
   norm_num
-  exact ⟨hs0,hs1,⟨hp0,hp1⟩,⟨hp0,hp1⟩⟩
+  exact ⟨hs0,hs1,hp0,hp1⟩
 
 theorem site_lengths (p s : ℝ) (b : Bool) :
     Holds (site p s b) (fun w => 1 ≤ w.length ∧ w.length ≤ 2) := by
@@ -71,7 +71,7 @@ theorem inverse_nat_pow_chord (x : ℝ) (r : ℕ)
     (show (2 : ℝ) ∈ Set.Ioi 0 by norm_num)
     (show 0 ≤ 2-x by linarith) (show 0 ≤ x-1 by linarith)
     (show (2-x)+(x-1)=1 by ring)
-  have heq : (2-x)*(1:ℝ)+(x-1)*2=x := by ring
+  have heq : (2-x)+(x-1)*2=x := by ring
   simpa only [smul_eq_mul, heq, zpow_neg, zpow_natCast, one_pow,
     inv_one, mul_one] using hc
 
@@ -94,7 +94,7 @@ theorem scaled_chord (r m z : ℕ) (hm : 0 < m) (hmz : m ≤ z) (hzm : z ≤ 2*m
       ((2-(z:ℝ)/m) + ((z:ℝ)/m-1)*((2:ℝ)^r)⁻¹) := by
   have hmR : (0:ℝ) < m := by exact_mod_cast hm
   have hzR : (0:ℝ) < z := lt_of_lt_of_le hmR (by exact_mod_cast hmz)
-  have h1 : (1:ℝ) ≤ (z:ℝ)/m := (le_div_iff₀ hmR).2 (by exact_mod_cast hmz)
+  have h1 : (1:ℝ) ≤ (z:ℝ)/m := (le_div_iff₀ hmR).2 (by rw [one_mul]; exact_mod_cast hmz)
   have h2 : (z:ℝ)/(m:ℝ) ≤ 2 := (div_le_iff₀ hmR).2 (by exact_mod_cast hzm)
   have hc := mul_le_mul_of_nonneg_left (inverse_nat_pow_chord ((z:ℝ)/m) r h1 h2)
     (invPow_nonneg r m)

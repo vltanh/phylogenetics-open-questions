@@ -54,7 +54,7 @@ theorem uniform_mass_total (L : ℕ) (hL : 0 < L) :
 /-- The optimal strict-interior source law for uniform knot masses is
 normalized and has exactly ceil(L/2) sources, at every size L >= 2. -/
 theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
-    let R := uniformRun L (by omega)
+    let R := uniformRun L (Nat.lt_of_lt_of_le (Nat.succ_pos 1) hL)
     Valid (L - 1) (coverAtom (uniformMass L) R.edges) ∧
     weight (coverAtom (uniformMass L) R.edges) = 1 ∧
     (∀ j, mass (coverAtom (uniformMass L) R.edges) j = uniformMass L j) ∧
@@ -62,7 +62,7 @@ theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
     ∀ (ι : Type*) [Fintype ι] (A : ι → Atom),
       (∀ i, (A i).Positive) → (∀ j, mass A j = uniformMass L j) →
         (L + 1) / 2 ≤ Fintype.card ι := by
-  let R := uniformRun L (by omega)
+  let R := uniformRun L (Nat.lt_of_lt_of_le (Nat.succ_pos 1) hL)
   have hr : ∀ i, 2 ≤ R.length i := by intro i; exact hL
   obtain ⟨hv, hm, hc, hlo⟩ := run_minimum_sites R hr
   have hw : weight (coverAtom (uniformMass L) R.edges) = 1 := by
@@ -80,7 +80,7 @@ theorem uniform_minimum_sites (L : ℕ) (hL : 2 ≤ L) :
 with the binary degree identity and the ladder, they force r reticulations
 within the stated fixed-backbone class. -/
 theorem arbitrarily_large_site_minimum (r : ℕ) :
-    (uniformRun (2 * r + 2) (by omega)).cost = r + 1 := by
+    (uniformRun (2 * r + 2) (Nat.succ_pos (2 * r + 1))).cost = r + 1 := by
   rw [uniform_run_cost]
   omega
 

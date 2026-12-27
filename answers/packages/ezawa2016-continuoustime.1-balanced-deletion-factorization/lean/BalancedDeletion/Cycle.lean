@@ -13,13 +13,29 @@ theorem state_three_cases (S : State 3) :
   revert S
   decide
 
+@[local simp] private theorem complement_2_1 : ({0} : State 2)ᶜ = {1} := by decide
+@[local simp] private theorem complement_2_2 : ({1} : State 2)ᶜ = {0} := by decide
+@[local simp] private theorem complement_2_3 : ({0, 1} : State 2)ᶜ = ∅ := by decide
+@[local simp] private theorem insert_2_3_1 : insert 1 ({0} : State 2) = {0, 1} := by decide
+@[local simp] private theorem complement_3_1 : ({0} : State 3)ᶜ = {1, 2} := by decide
+@[local simp] private theorem complement_3_2 : ({1} : State 3)ᶜ = {0, 2} := by decide
+@[local simp] private theorem complement_3_3 : ({0, 1} : State 3)ᶜ = {2} := by decide
+@[local simp] private theorem insert_3_3_1 : insert 1 ({0} : State 3) = {0, 1} := by decide
+@[local simp] private theorem complement_3_4 : ({2} : State 3)ᶜ = {0, 1} := by decide
+@[local simp] private theorem complement_3_5 : ({0, 2} : State 3)ᶜ = {1} := by decide
+@[local simp] private theorem insert_3_5_2 : insert 2 ({0} : State 3) = {0, 2} := by decide
+@[local simp] private theorem complement_3_6 : ({1, 2} : State 3)ᶜ = {0} := by decide
+@[local simp] private theorem insert_3_6_2 : insert 2 ({1} : State 3) = {1, 2} := by decide
+@[local simp] private theorem complement_3_7 : ({0, 1, 2} : State 3)ᶜ = ∅ := by decide
+@[local simp] private theorem insert_3_7_1 : insert 1 ({0, 2} : State 3) = {0, 1, 2} := by decide
+@[local simp] private theorem insert_3_7_2 : insert 2 ({0, 1} : State 3) = {0, 1, 2} := by decide
+
 theorem cycle_balanced (e : ℝ) : Balanced (cycleRates e) := by
   intro S
   rcases state_three_cases S with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals
     constructor <;>
-      norm_num [outgoing, incoming, cycleRates, Finset.compl_insert,
-        univ_three] <;> ring
+      simp +decide [outgoing, incoming, cycleRates, univ_three] <;> norm_num <;> ring
 
 theorem cycle_nonnegative (e : ℝ) (hl : -1 ≤ e) (hu : e ≤ 1) :
     Nonnegative (cycleRates e) := by
@@ -35,7 +51,7 @@ theorem cycle_strictly_positive (e : ℝ) (hl : -1 < e) (hu : e < 1) :
 
 theorem cycle_remote_change (e : ℝ) :
     cycleRates e {0, 1} 0 - cycleRates e Finset.univ 0 = e := by
-  norm_num [cycleRates, univ_three] <;> ring
+  simp +decide [cycleRates, univ_three] <;> ring
 
 theorem cycle_not_local (e : ℝ) (he : e ≠ 0) : ¬ Local (cycleRates e) := by
   intro h
@@ -51,7 +67,7 @@ theorem cycle_exact_factorization (e : ℝ) :
 theorem cycle_two_deletion_weights (e : ℝ) :
     cycleRates e Finset.univ 0 * cycleRates e {1, 2} 1 +
     cycleRates e Finset.univ 1 * cycleRates e {0, 2} 0 = 2 := by
-  norm_num [cycleRates, univ_three] <;> ring
+  simp +decide [cycleRates, univ_three] <;> ring
 
 /-- All three-site balanced models are exactly the one-parameter circulation family
 on active entries. Inactive entries do not describe transitions. -/
@@ -69,12 +85,11 @@ theorem three_site_classification (w : Rates 3) (hb : Balanced w) :
   have h01i := (hb {0, 1}).2
   have h02i := (hb {0, 2}).2
   have h12i := (hb {1, 2}).2
-  norm_num [outgoing, incoming, Finset.compl_insert, univ_three] at
-    h0o h1o h2o h0i h1i h2i h01o h02o h12o h01i h02i h12i
+  norm_num [outgoing, incoming, univ_three] at h0o h1o h2o h0i h1i h2i h01o h02o h12o h01i h02i h12i
   intro S i hi
   rcases state_three_cases S with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals
-    fin_cases i <;> norm_num [cycleRates] at hi ⊢ <;> linarith
+    fin_cases i <;> simp +decide [cycleRates] at hi ⊢ <;> linarith
 
 theorem three_site_nonnegative_classification (w : Rates 3)
     (hb : Balanced w) (hw : Nonnegative w) :
@@ -99,11 +114,10 @@ theorem two_site_rigidity (w : Rates 2) (hb : Balanced w) :
   have h1o := (hb {1}).1
   have h0i := (hb {0}).2
   have h1i := (hb {1}).2
-  norm_num [outgoing, incoming, Finset.compl_insert, Finset.univ_fin2] at
-    h0o h1o h0i h1i
+  norm_num [outgoing, incoming, Finset.univ_fin2] at h0o h1o h0i h1i
   intro S i hi
   rcases state_two_cases S with rfl | rfl | rfl | rfl
-  all_goals fin_cases i <;> norm_num at hi ⊢ <;> linarith
+  all_goals fin_cases i <;> norm_num at hi <;> norm_num <;> linarith
 
 theorem one_site_rigidity (w : Rates 1) (hb : Balanced w) :
     ∀ S i, i ∈ S → w S i = 1 := by

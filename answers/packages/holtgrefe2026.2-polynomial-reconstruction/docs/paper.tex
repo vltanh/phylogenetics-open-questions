@@ -1,0 +1,616 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\res}[2]{#1\vert_{#2}}
+\title{Optimal query order for reconstructing level-two and level-three semi-directed networks}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary semi-directed network can be reconstructed in polynomial time using
+$O(n\log n)$ adaptive quarnet queries at level at most two, or as many
+quinnet queries at level at most three. The bounds match the counting lower
+bound on trees. A rank test finds a set of leaves that retains a simple
+piece's generator in linear query cost. The same test detects when an
+incoming leaf changes a blob's rank. Between such changes, ordered searches
+along generator sides and centroid searches in the tree of blobs locate
+the leaf. Charging rebuilds to the increases in rank bounds their total cost.
+\end{abstract}
+
+\section{Exact reconstruction}
+
+Holtgrefe, Huber, van Iersel and Moulton \cite[Section~5, p.~15]{holtgrefe}
+ask whether polynomial-time reconstruction is possible at levels two and
+three from quarnets and quinnets, respectively, and how many queries it
+requires. We use the binary semi-directed networks of their Definitions
+2.1--2.3. Only edges entering reticulations are directed. Identifications
+of parallel edges, suppressions of degree-two vertices and suppressions of
+two-attachment blobs are exhaustive. A query on a specified $q$-set $D$
+returns the mixed graph $\res{N}{D}$ up to label-preserving isomorphism.
+This is the union of the up-down paths between leaves of $D$, reduced
+by those operations. For $n<q$ the oracle returns $N$ itself, following
+Remark~4.6 of \cite{holtgrefe}. We assume exact answers from a single
+network in the promised class. Throughout, level $k$ bounds the rank
+of each blob, a maximal connected subgraph with no internal bridges.
+
+\begin{theorem}\label{thm:main}
+For $(k,q)=(2,4)$ and $(3,5)$, the worst-case deterministic adaptive query
+complexity of reconstructing an $n$-leaf network of level at most $k$
+up to label-preserving isomorphism is $\Theta(n\log n)$. The upper bound
+is achievable in polynomial time without a supplied tree of blobs.
+\end{theorem}
+
+Huber et al. \cite[Theorem~6.2]{huber} prove encoding by quarnets at level
+two. Holtgrefe et al. \cite[Theorem~4.5(b)]{holtgrefe} prove encoding by
+quinnets at level three. Frohn et al. \cite[Theorems~5, 13, 14]{frohn}
+give a cubic tree-of-blobs algorithm for general networks and logarithmic
+query cost per leaf in aggregate at level one. Their stem description and
+split tests are central here. Deuten \cite[Theorems~1 and 2, Chapter~8]{deuten}
+studies canonical forms obtained from quarnet-splits and displayed quartets
+at level two. Our queries use the full mixed graphs.
+
+\paragraph{Restriction and rank.}
+The rank of a network is its total reticulation count, equal to its
+undirected cycle rank. Indeed a binary rooting adds a degree-two root,
+and summing indegrees gives $|E|-|V|+1$ equal to the number of
+reticulations. The rank of a blob is the rank of the simple network
+obtained by putting a pendant leaf at each of its attachments. Ranks
+add over blobs. Taking a restriction cannot increase cycle rank, and
+the surviving cycles in any single blob come from one original blob.
+Thus the level bound is hereditary.
+
+We use $\res{(\res{N}{A})}{D}\cong\res{N}{D}$ for $D\subseteq A$,
+$|D|\ge2$, as in \cite[Observation~1]{frohn} for quarnets.
+Here is the path argument for arbitrary sizes. A simple path is up-down
+precisely when it never uses both incoming edges at a reticulation.
+Indeed an arc traversed forwards followed by one traversed backwards
+with only undirected edges between them would use both incoming arcs
+or join distinct reticulations by an undirected path, which is excluded
+by \cite[Theorem~2]{character}. Before suppression the paths for $D$
+are already a subfamily of the paths for $A$. Suppressing a degree-two
+segment preserves exactly the allowed traversals at its ends. Combining
+parallel arcs keeps one through route, and a path through a two-attachment
+blob must enter and leave by its two bridges. Each bridge in the path union
+is used, so such a through route exists. These local replacements preserve
+the incoming-edge test outside the replaced part. Conversely each through
+route in the reduced graph lifts by choosing an allowed passage through
+the removed part. Such a lift stays simple since a simple path can use the
+passage only once. For parallel arcs the two choices are interchangeable.
+On taking the smaller path union, a passage is unused or reduces to the
+same link, since any remaining internal blobs along a passage have at
+most two outside connections. This gives the identity using well-defined
+suppression \cite[Section~3]{huber}.
+
+Consequently we may pad any smaller query to size $q$ and restrict its
+answer. We may learn the exact restriction on any bounded number of
+leaves in constant query cost by requesting all its $q$-nets. Encoding
+and the level bound suffice for this assertion. The order of a network
+with a bounded number of leaves is bounded, since its tree of blobs
+has no degree-two vertices and each blob has bounded rank. One can
+enumerate binary rootings, or use the procedure in the appendix.
+Oracle calls count separately from all simulations in known graphs.
+
+\section{Finding a generator by single-leaf tests}
+
+A simple piece is one internal blob with a pendant leaf per incident
+branch. A trivial piece is the three-leaf star. In a nontrivial piece
+$H$ with leaf set $U$, a \emph{terminal} is a leaf adjacent to a
+reticulation. The generator records these reticulation sides and the
+edge sides, along which the remaining leaves lie in linear orders
+\cite[Section~2.3]{holtgrefe}. At level one use the cycle cut open
+at the terminal's neighbour. A set is \emph{crucial} if it contains
+the terminals and meets the union of the two sides in each parallel
+pair. Crucial sets of size at most $k$ exist by Observation~2.7 of
+\cite{holtgrefe}. For $|A|\ge3$ put $r(A)=\rk(\res{H}{A})$.
+Lemma~3.2 of \cite{holtgrefe} and its proof give
+\[
+ r(A)=r(U)\quad\Longleftrightarrow\quad A\text{ is crucial}.
+\]
+Indeed a missing terminal or an uncovered parallel pair loses a
+reticulation, while retaining a crucial set preserves the generator.
+When $A$ is crucial, restriction simply erases the other leaves in
+their side orders. Use the empty set of requirements for a star.
+
+\begin{lemma}\label{lem:expose}
+Let $D$ have at least three leaves in a nontrivial simple piece.
+An excellent cycle is a cycle with a unique sink adjacent to a leaf.
+Its sink label $y$ remains terminal in $\res{H}{D}$ if $y\in D$ and
+another leaf of $D$ is attached to that cycle. The same holds if
+the cycle meets another excellent cycle whose sink label is a
+different member of $D$. The intersection graph of excellent cycles
+is connected.
+\end{lemma}
+
+\begin{proof}
+Every internal edge belongs to an excellent cycle by
+\cite[Lemma~5.4]{huber}. A path through the connected core thus gives
+a walk through intersecting excellent cycles. Each leaf parent belongs
+to such a cycle and a terminal's parent, with two incoming arcs, must
+be its sink.
+
+We first show that for \emph{any} retained leaf $z\ne y$,
+both arms of the cycle lie in the up-down path union before
+suppression. Choose a binary rooting by subdividing one edge,
+as in the proof of \cite[Proposition~2.5]{holtgrefe}.
+The lifted cycle has a single sink $b$, the parent of $y$,
+since the incoming arcs at reticulations are exactly the retained
+directions. In a directed acyclic orientation of a cycle the
+numbers of sources and sinks coincide. Thus it consists of two
+internally disjoint directed paths from a source $a$ to $b$.
+
+Fix a directed path from the root to $a$. A directed path from the
+root to $z$ avoids $b$ because its only child is $y$. Let $c$ be
+its last contact with the union of the fixed path and the two arms.
+If $c$ is on the fixed path, go from $c$ to $y$ along the remainder
+of that path and either arm, and from $c$ to $z$ along the suffix
+after the contact. These legs meet only at $c$. Otherwise $c$ is
+inside one arm. Its segment from $c$ to $b$ lies on an up-down
+path with apex $c$, using the same suffix towards $z$. Its segment
+from $a$ to $c$ and the entire opposite arm lie on another such
+path with apex $a$, going to $z$ via $c$ and to $y$ on the opposite
+arm. In each case projection through the degree-two root preserves
+the up-down property.
+
+If another retained leaf is attached to the cycle, it therefore has
+both attachments in the path union. In the overlapping case apply
+the argument to both cycles, using each sink label for the other.
+Their union is bridgeless and contains both sink parents.
+
+In either case a blob of the path union has the two indicated leaf
+attachments and at least one other exit, by connectivity to a third
+leaf. In particular it survives two-attachment blob suppression.
+Suppressing degree-two vertices and merging a parallel pair preserve
+bridgelessness of this region and its external attachments. For the
+latter assertion, the parallel pair has at most one remaining edge
+at each end. If part of a larger bridgeless region, both remaining
+edges are internal, with an alternative path outside the pair.
+Replacing the pair and suppressing its ends leaves the alternative path.
+In particular the two incoming arcs at the parent of $y$ cannot become
+parallel. A common parent would have just one remaining edge to the rest
+of the blob, a bridge, or the entire blob would be a digon with at most
+two exits. Nor can the trivalent parent of $y$ be suppressed as a
+degree-two vertex. Thus $y$ stays terminal.
+\end{proof}
+
+\begin{lemma}\label{lem:augment}
+For every $A\subseteq U$ of size at least three, if $r(A)<r(U)$
+then $r(A\cup\{y\})>r(A)$ for some $y\notin A$. Starting at any
+triple, a greedy search finds a crucial set of size at most $3+k$
+with $O(|U|)$ queries.
+\end{lemma}
+
+\begin{proof}
+If no terminal is in $A$, choose a cycle through the parent of any
+$a\in A$ and add its terminal $y$. If some but not all terminals are
+present, Lemma~\ref{lem:expose} gives adjacent cycles with one sink
+label present and the other, $y$, absent. In both cases $y$ is terminal
+in the enlarged restriction. Deleting it loses a reticulation, since
+its parent cannot lie on an up-down path between the remaining leaves.
+Nesting gives the strict increase.
+
+Suppose all terminals are present. Every internal edge is on an
+excellent cycle. By the rooted path argument of
+Lemma~\ref{lem:expose}, each such cycle is present in the path
+union before suppression, since its terminal and at least one
+other leaf are retained. Deleting unselected leaves thus only
+shortens sides and allows parallel identification.
+
+Take a missed parallel pair and add a label $y$ from it. After shortening
+the sides the pair forms a triangle with $y$ at its subdivision vertex.
+Its two ends have one further incidence each. Outside the triangle there
+is a path joining them, since the core has no bridges. Other parallel
+suppressions preserve this connection. It cannot shorten to a single
+edge, since then the trivalent ends would use all their incidences on
+the triangle and that edge, leaving nowhere for the other retained leaves.
+Thus the triangle survives with $y$ as its sole marker. Deleting $y$
+creates a parallel pair and strictly decreases rank.
+
+One scan tests each possible addition to the current set, stopping on
+any increase. The rank is at most $k$, so at most $k$ additions and one
+unsuccessful scan suffice. Stop immediately at rank $k$. Each probe
+involves at most $3+k$ leaves and costs a constant by encoding.
+\end{proof}
+
+\section{One-leaf updates}
+
+Maintain the entire network on the current prefix $Y$ and let $x$
+be the next leaf. The tree $T$ obtained by contracting each blob has a
+piece $P_v$ at each internal vertex $v$. A port of $P_v$ is represented
+by any leaf from the corresponding component of $T-v$. The restriction
+on one representative per component is precisely $P_v$ with those labels,
+as in the proof of \cite[Theorem~4.5]{holtgrefe}. Indeed the paths
+between representatives retain the central piece, and traversed
+external pieces reduce to links. Conversely, delete representative
+leaves and join corresponding ports to recover the network. All such
+joins are undirected because reticulation edges lie on cycles.
+
+\paragraph{Locating the affected pieces.}
+For an edge of $T$ giving split $A\mid B$, test whether
+$A\cup\{x\}\mid B$ is present in the extended network, and test the
+opposite direction too. If $|B|=1$ the first test is automatic.
+Otherwise choose $a\in A$ and representatives from other directions
+of the piece on the $B$ side such that, together with $a$, they
+meet at least three directions and include a leaf below every
+reticulation in that piece. The known piece supplies them by including
+all terminal directions and padding as necessary. Each reticulation in
+a blob can reach a terminal direction by following descendants within
+the blob to a last reticulation. In a nontrivial blob such a last
+reticulation must have its child edge leaving the blob, since an
+internal outgoing edge lies on a cycle leading to a further sink.
+For a trivial piece the condition is vacuous.
+By \cite[Theorem~2]{frohn} the first test is equivalent to
+$ax\mid b_1 b_i$ in every quarnet on those labels, where $b_1$ is
+one chosen representative in $B$ and $b_i$ runs over the others.
+Thus each edge test costs $O(1)$ queries.
+
+If both tests succeed the edge is strong. If both fail it is weak.
+Otherwise it points to the side receiving $x$.
+By \cite[Lemma~3]{frohn} there is a unique stem, and pointing
+edges point towards it. The possibilities are a strong edge, a single
+internal vertex with all edges pointing inwards, or a connected subtree
+of weak edges with their endpoints. In the strong case a new piece with
+three ports appears on the edge. Otherwise the affected vertices form
+the single vertex or weak subtree, and a new piece $H$ replaces them,
+with ports for all boundary directions and $x$. The remaining pieces
+stay unchanged. One may use any fixed representatives for the boundary
+directions. This describes a local update even when $x$ merges a long
+path of old blobs.
+
+\begin{lemma}\label{lem:insert}
+If $H$ replaces old pieces, either its rank strictly exceeds the rank
+of every replaced piece, or it replaces a single piece of equal rank by
+subdividing an internal edge and attaching $x$ at the subdivision.
+On a directed edge only the segment entering the old head stays directed.
+\end{lemma}
+\begin{proof}
+Deleting $x$ from $H$ and reducing gives exactly the replaced pieces
+joined across their old internal bridges, with the external representatives.
+This follows by nesting and the representative description, since all old
+directions at each replaced piece are represented. If rank is lost,
+the sum of the old ranks is strictly smaller than the new rank.
+Otherwise the remaining leaves are crucial in $H$, so deletion just
+suppresses the ordinary neighbour of $x$, leaving a simple piece.
+Inverting suppression gives the operation, with orientation as in
+\cite[Section~2.1]{holtgrefe}. Subdivision of a pendant edge would
+create a separate trivial blob, impossible in the simple piece $H$.
+\end{proof}
+
+Call the strict case a \emph{promotion}. If we detect one affected
+vertex of a promotion, exploring all incident edges and continuing
+only along weak edges finds the whole affected subtree. The following
+test avoids scanning a high-degree vertex on ordinary updates.
+
+\begin{lemma}\label{lem:guard}
+At an old internal vertex $v$ mark a set of incident branches, called
+guards, whose representatives contain a crucial triple $C$ of $P_v$.
+Suppose each guarded edge points towards $v$. Write $r=\rk(P_v)$.
+Then
+\[
+ \rk(\res{N}{C\cup\{x\}})>r
+ \quad\Longleftrightarrow\quad
+ v\text{ is affected by a promotion}.
+\]
+\end{lemma}
+\begin{proof}
+If $v$ is outside the stem, the stem lies in an unguarded direction
+(including the possibility of a strong edge there). The corresponding
+split placing $x$ in that direction persists. In the probe $x$ thus acts
+as a single representative of that port of $P_v$. The rank is $r$.
+If $v$ undergoes a plain subdivision the rank is again $r$, by
+monotonicity and the choice of $C$.
+
+Otherwise $v$ belongs to a promotion. Each guarded direction persists
+as a separate boundary port of $H$, so choose the same representatives
+there. Any other boundary representative $y$ lies in an unguarded old
+direction at $v$. Thus the restriction on $C\cup\{y\}$ is a restriction
+of the old piece with rank $r$, even if several new boundary representatives
+come from the same old direction. They enter this argument one at a time.
+In $H$ the set $C$ has rank $r<\rk(H)$, and the only remaining label
+that can increase it is $x$. Apply Lemma~\ref{lem:augment}.
+\end{proof}
+
+\section{Balanced searches}
+
+\paragraph{What a guarded probe sees.}
+Always guard the terminal directions and the first and last labels
+on every occupied edge side of the known generator, padding to at least
+three. For a star guard all three directions. This is bounded work in
+queries since the generator has bounded size \cite[Corollary~2.6]{holtgrefe}.
+The guards meet every parallel pair, hence contain a crucial triple by
+Observation~2.7 of \cite{holtgrefe}. Compute such a triple in the known
+piece. Extra guards can be placed at any chosen positions.
+
+First test all guarded edges until a strong edge, weak edge or outward
+direction is found, in which case the search can already decide or
+continue in that branch. In the remaining case apply Lemma~\ref{lem:guard}.
+If no promotion is detected, learn the restriction on the guard
+representatives together with $x$. The only possibilities are an insertion
+on an internal edge or $x$ representing an unguarded direction. In both
+cases remove all other unguarded labels in the old side orders. For
+the second case put $x$ in the place of that one old direction.
+The answer shows the slot of $x$ among the guards, up to the automorphisms
+of the guarded piece.
+
+More precisely, along an occupied side of length $m$ in labels write
+the ordered list
+\[
+   e_0,\ a_1,\ e_1,\ a_2,\ \ldots,\ a_m,\ e_m ,
+\]
+where $e_i$ denotes the insertion gap and $a_i$ the direction of the
+old label. Guarding $a_i$ removes that direction from consideration
+when its edge points inward, and separates the slots to its left and
+right. If $m\ge2$, fixing the first and last labels fixes the side and
+its orientation. For $m=1$ there are no hidden old labels on the side.
+Empty sides and a possible reversal of a singleton side pose no
+identification problem. Indeed any isomorphism of two proposed views
+on guards and $x$ induces an automorphism of the guarded old piece by
+deleting $x$ and suppressing its neighbour. This automorphism extends
+to the full old piece by restoring the omitted side orders, since the
+sides with omitted labels have fixed orientation. Thus an ambiguous
+answer on empty or singleton sides gives only isomorphic insertions.
+The same reasoning applies to a cycle cut at its terminal parent, where
+the two endpoint markers break reflection. Consequently a slot containing
+unseen directions or several distinct gaps lies on one oriented side
+between consecutive guards. Otherwise we can use any insertion in the
+indicated orbit.
+
+\begin{lemma}\label{lem:balance}
+One can locate the update, or find a vertex of the promoted subtree, in
+$O(1+\log n)$ queries. Given a full-rank seed in a simple piece, each
+remaining leaf can be placed with $O(1+\log n)$ queries.
+\end{lemma}
+\begin{proof}
+Subdivide each edge of $T$ by a search vertex and put a possible
+strong-edge location there. At each old internal vertex put one
+possible promotion location and one location per internal edge of
+its piece. In a promotion choose a fixed representative of the affected
+set, for example its least old vertex in a fixed order. For an insertion
+orbit one may likewise choose a fixed member. Use unit mass for each
+live location. We give a probe that either finishes the search or
+reduces the mass by at least half.
+
+Pick a weighted centroid of this search tree. For the initial tree on
+two leaves there is only the strong-edge location. For existence minimize
+the sum of distances from the live locations. Moving into a branch
+decreases distances to it by one and increases all others by one, so
+no branch contains more than half the mass. At an edge midpoint a
+single test suffices. Strong and weak outcomes finish the search, and
+a pointing outcome retains only the corresponding branch.
+
+At an old internal vertex $v$ chosen as centroid, assign to each $a_i$ in the displayed
+list the entire mass in its incident branch, including the midpoint.
+Give each $e_i$ the mass of its own insertion location. In addition to
+the endpoint guards, guard a weighted median in each side list of
+positive mass. If the median is a gap, guard the labels immediately
+flanking it where present, so the median gap is isolated.
+A weighted median exists by taking the first item at which cumulative
+mass reaches half. The strict left and right tails each have at most
+half the side mass.
+
+Use the guarded probe. A strong or weak edge or a positive promotion
+test finishes the search. A pointing edge leading out of $v$ retains
+at most half the total mass by the centroid property. Otherwise the
+observed slot either resolves an insertion or confines every possible
+location to one strict tail of one side list. In particular a stem in
+an unguarded direction keeps the mass of that whole direction.
+This proves the halving assertion. One remaining location can be used
+directly. When the probe detects a promotion, exploration of the
+affected subtree is charged separately below.
+
+In decision-tree terms the same location may permit several answers.
+A probe can report the designated location on a terminal outcome,
+including the result of the separately charged exploration in the
+promotion case. The exploration is needed only at termination. For a live set $S$ of size greater than one, every
+answer then leaves at most $|S|/2$ locations. Recursion on the answer
+fibres gives depth at most $\lceil\log_2 |S|\rceil$, with arbitrary
+outputs for impossible answers. This accounts for all adaptive
+outcomes without requiring one fixed prediction per location.
+
+For reconstruction within a simple piece from a full-rank seed, the
+old restriction always keeps the generator. The only possibilities are
+internal gaps. Apply the same guarded side search with zero mass for
+branches and without stem tests. The slot and median argument is
+unchanged.
+\end{proof}
+
+\section{Cost and optimality}
+
+\begin{lemma}\label{lem:tokens}
+With $m$ leaves there are at most $12m$ locations in the search.
+Across the prefix updates the sum of the degrees of the newly created
+pieces on promotions and strong-edge updates is at most
+$3(k+1)(n-2)$ when starting from two leaves.
+\end{lemma}
+\begin{proof}
+A piece on $d$ leaves with rank $r$ has $2d+3r-3$ edges, by cycle rank
+and the degree sum with trivalent internal vertices. Of these, $d+3r-3$
+are internal. In the tree of blobs the sum of $d-2$ over internal
+vertices is $m-2$, so there are at most $m-2$ pieces and $2m-3$ tree
+edges. Each piece gives at most $(d-2)+9$ locations since $r\le3$.
+This proves the first bound.
+
+Give a piece of degree $d$ exactly $d-2$ tokens. On replacing a connected
+set of pieces with degrees $d_i$ by a piece of degree $d$, counting
+boundary edges and adding $x$ gives
+\[
+ d-2=1+\sum_i(d_i-2).
+\]
+For a strong edge the sum is empty and $d=3$. Thus every step creates
+one token and transfers the old tokens in the affected set. Ranks
+never decrease on transfer. On every promotion the rank strictly
+increases for each transferred token, by Lemma~\ref{lem:insert}. Each
+token therefore pays for its creation and at most $k$ promotions.
+Since $d\le3(d-2)$, summing proves the bound. Equivalently the reserve
+of a piece is $(d-2)(k-r)$ and each transfer on a promotion spends
+at least one unit per transferred token.
+\end{proof}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:main}]
+Process leaves in any fixed order. Start with the single edge on two
+leaves, or obtain the first $q$ leaves together. Locate each update by
+Lemma~\ref{lem:balance}. On a plain insertion subdivide the indicated
+edge. A strong edge needs only the trinet on $x$ and one representative
+from each side. For a promotion, explore the weak edges and collect
+one representative per boundary direction. Together with $x$ these
+are the $d$ leaves of a simple piece. The exploration tests
+$O(d)$ edges, since $\sum_i d_i\le3\sum_i(d_i-2)$. Reconstruct the
+piece by Lemmas~\ref{lem:augment} and \ref{lem:balance} at cost
+$O(d(1+\log d))$ and join the recorded ports to the unchanged parts.
+The stem and restriction properties give the correct network at each
+step. Lemma~\ref{lem:tokens} bounds the sum of the rebuilding costs by
+$O(n\log n)$, and all location searches together have this bound too.
+More explicitly, let $R$ be the number of updates from two
+leaves and $B$ the sum of rebuilt degrees, including strong edges.
+There are at most $R+B$ location searches. Write $s_i$ for the
+initial number of locations of search $i$ and $d_j$ for the degrees
+of pieces needing a greedy seed. Then $s_i\le12n$, $\sum_jd_j\le B$,
+and the total budget in units of bounded query groups is at most
+\[
+ (k+1)\sum_j d_j+(R+B)+\sum_i\lceil\log_2 s_i\rceil
+ \le (k+2+\lceil\log_2(12n)\rceil)(3k+4)n .
+\]
+The first term budgets the scans, the second covers the initial
+probes and boundary exploration, and the last pays for search depth.
+A group has constant size depending only on $k$. A start with a
+known $q$-set needs only constant extra reserve.
+
+All operations have polynomial implementations. The tree of blobs,
+its pieces and their ordered sides can be read from the known prefix.
+One can enumerate live locations and recompute their weights directly.
+Simulations on a large piece are polynomial since for two fixed vertices
+there are at most $2^k$ simple paths, by taking symmetric differences
+with one fixed path in the binary cycle space. This bounds even partial
+paths from a fixed start, by summing over endpoints. Repeated graph
+passes suffice for suppressions. Simulations in the search concern
+only known simple pieces or bounded-size views, and graph isomorphism
+tests on views have bounded size. There is no need to enumerate paths
+across a growing sequence of blobs. The cost of generating synthetic
+oracle data is outside the oracle model.
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+Even on trees an exact deterministic algorithm with worst-case
+budget $s$, for $n\ge q$, satisfies
+\[
+  \bigl((2q-5)!!\bigr)^s\ \ge\ (2n-5)!!.
+\]
+The order $\Omega(n\log n)$ holds even for randomized algorithms
+with a fixed positive lower bound on success probability on every
+input and worst-case expected cost as complexity measure.
+\end{theorem}
+\begin{proof}
+As in \cite[Proposition~6]{frohn}, use binary unrooted trees.
+There are $(2n-5)!!$ by inserting each next label on an edge, with
+unique inverse deletion. On each fixed query set a tree has only
+$(2q-5)!!$ possible restrictions. Number these answers locally at
+each decision node. The transcript determines the result, and
+padding to depth $s$ gives the stated capacity, equivalently obtained
+by summing over answer branches. For $h=\lfloor(n-3)/2\rfloor$ the
+last $h$ factors in $(2n-5)!!$ are at least $h$, giving the matching lower bound.
+
+For success probability at least $\eta>0$ and worst-case expected
+cost $b>0$, truncate after $\lceil2b/\eta\rceil$ calls. Markov's
+inequality leaves success probability at least $\eta/2$ on each tree.
+Averaging over the uniform tree and the random bits gives a fixed
+deterministic strategy correct on at least this fraction of the trees.
+Apply the same range bound to that subset. Zero expected cost cannot
+give fixed positive success probability on arbitrarily large tree sets.
+\end{proof}
+
+\appendix
+\section{Finite views and verification}
+
+\begin{lemma}\label{lem:enumeration}
+A simple $d$-leaf piece can alternatively be recovered by maximum-rank
+triple search and exhaustive insertion comparisons. A query budget is
+\[
+  1+\sum_{j=0}^{d-1}(2j+6)+
+  \begin{cases}
+    \binom{d-1}{2}& q=4,\\
+    \binom d3 & q=5 .
+  \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+For $d\le q$ query the piece directly. Otherwise a maximum-rank triple
+is crucial because some triple is crucial. At level at most two the
+search can be confined to triples through one fixed leaf, since a
+crucial set of size at most two can be padded through that leaf.
+Insert remaining leaves in fixed order. When the enlarged prefix has
+fewer than $q$ leaves, query it directly with padding. For larger
+steps, form the candidate subdivisions of every edge of the old
+prefix. Subdividing a pendant edge may give a further trivial blob.
+All candidates are still binary and within the level bound, as one
+can subdivide the corresponding branch of a rooting. On a segment
+entering a reticulation only the final segment is directed.
+A true candidate exists by generator preservation.
+
+Two candidates differing on the query table must differ on a set
+containing the new leaf, by their common old restriction. Simulate to
+find such a set, query it and keep candidates matching the answer.
+This preserves the truth and drops at least one candidate. Identical
+tables imply isomorphism by encoding, so one may retain either member
+of such a pair. Thus for $s$ candidates an adaptive tree of depth at
+most $s-1$ suffices. With $j$ old leaves there are at most $2j+6$
+candidates, giving the bound. It is at most $10(d+1)^2$ or $10(d+1)^3$,
+respectively, since the sum equals $d^2+5d$. Positive integral powers
+sum to at most the same power of the sum, so these piece costs can
+also be aggregated over a known tree of blobs.
+\end{proof}
+
+The executable uses this enumeration on bounded pieces during rank
+tests. To resolve a bounded restriction it finds its splits by testing
+all bipartitions with \cite[Lemma~1]{frohn}, builds their tree and
+recovers the individual pieces. For a guarded location probe it may
+compare the distinct proposed bounded views by distinguishing subsets
+rather than construct an entire answer table. In tests the input graph
+can supply exact oracle answers, with a separate interface for stored
+answers. An independent path test chooses a binary rooting, pairs directed
+paths at their last common vertex and checks cycle coverage.
+It compares the reduced unions on triples with the mixed-graph
+procedure and tests terminal survival after suppression.
+The tests use trees, joined pieces and acyclic orientations
+of trivalent kernels. For each generated shape they check rank
+augmentation on all subsets of size at least three in a decoration
+with one ordinary leaf per edge side.
+
+The Lean development proves the rooted path argument, cycle
+connectivity, the finite exposure implications,
+guard test, mixed-edge cancellation, weighted search, adaptive
+decision bounds, rank accounting and transcript estimates.
+The hypotheses about suppression, graph restriction, realizable
+probe outcomes and local update costs are justified at the graph
+level in the text. The graph encoding and stem theorems are external.
+The proof map specifies these interfaces and the scope of the checks.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{character}
+N.~Holtgrefe, K.~T. Huber, L.~van Iersel, M.~Jones and V.~Moulton.
+Characterizing semi-directed phylogenetic networks and their
+multi-rootable variants.
+\emph{Theory in Biosciences}, 145:4, 2026.
+\href{https://doi.org/10.1007/s12064-025-00453-8}{doi:10.1007/s12064-025-00453-8}.
+
+\bibitem{deuten} S.~J. Deuten.
+\emph{Reconstructing Phylogenetic Networks Using Quarnet-Puzzling}.
+TU Delft bachelor's thesis, 2025.
+\href{https://resolver.tudelft.nl/uuid:4b30854e-73c6-4cc4-beab-80299fc7f26e}{TU Delft Repository}.
+
+\bibitem{frohn} M.~Frohn, N.~Holtgrefe, L.~van Iersel, M.~Jones and S.~Kelk.
+Reconstructing semi-directed level-1 networks using few quarnets.
+\emph{Journal of Computer and System Sciences}, 152:103655, 2025.
+\href{https://doi.org/10.1016/j.jcss.2025.103655}{doi:10.1016/j.jcss.2025.103655}.
+
+\bibitem{holtgrefe} N.~Holtgrefe, K.~T. Huber, L.~van Iersel and V.~Moulton.
+Encoding level-3 semi-directed phylogenetic networks by quarnets and quinnets.
+\href{https://arxiv.org/abs/2610.07855v1}{arXiv:2610.07855v1}, 2026.
+
+\bibitem{huber} K.~T. Huber, L.~van Iersel, M.~Jones, V.~Moulton and
+L.~Veenema-Nipius. When are quarnets sufficient to reconstruct semi-directed
+phylogenetic networks? \emph{Bulletin of Mathematical Biology}, 87:136, 2025.
+\href{https://doi.org/10.1007/s11538-025-01510-5}{doi:10.1007/s11538-025-01510-5}.
+\end{thebibliography}
+\end{document}

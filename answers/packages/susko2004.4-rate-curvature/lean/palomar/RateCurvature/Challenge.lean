@@ -1,7 +1,7 @@
 import Mathlib
 
 
-/-! Independent statement-only challenge; intentional holes occur only here. -/
+/-! Independent rate curvature statements. -/
 
 
 namespace RateCurvatureChallenge
@@ -68,6 +68,14 @@ def latticeCurvaturePolynomial {ι : Type*} [Fintype ι]
 
 variable {ι : Type*} [Fintype ι]
 
+
+/-- Theorem 6, distinct zero bound for finite support. -/
+theorem support_curvature_zero_count {β : ℝ} (hβ : 0 < β)
+    (w r : ι → ℝ) (hw : ∀ i, 0 < w i) (hr : ∀ i, 0 ≤ r i)
+    (hi : Function.Injective r) (j : ι) (hj : 0 < r j) (T : Finset ℝ)
+    (hT : ∀ x ∈ T, deriv (deriv (gammaDistance β (finiteMoment w r 0))) x = 0) :
+    T.card + 2 ≤ Fintype.card ι + (Finset.univ.filter fun i => 0 < r i).card := by
+  sorry
 
 /-- Theorem 1: actual second derivative. -/
 theorem two_rate_curvature {p β : ℝ} (hp : 0 < p) (hp' : p < 1)

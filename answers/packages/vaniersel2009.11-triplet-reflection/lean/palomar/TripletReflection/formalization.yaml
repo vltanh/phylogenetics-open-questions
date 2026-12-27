@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Recognizing exact rooted triplet systems without a level bound
-  description: Finite-state recognition without a reticulation cap and reduction to
-    ambiguity-supported cores.
+  description: Exact frontier row transitions, acceptance as profile equality, acyclicity of recovered constructions,
+    restriction of profiles, and size, width and descent bounds for the anchor reduction.
   authors:
   - Formal Phylogenetics research project
   responsible_maintainers:
@@ -18,68 +19,192 @@ classification:
 sources:
 - title: Recognizing exact rooted triplet systems without a level bound
   type: original-proof
-  relationship: other
-  location: ../../../docs/paper.pdf
+  relationship: formalizes
+  location: docs/paper.pdf
 - title: Constructing level-2 phylogenetic networks from triplets
   type: article
   relationship: background
   id: doi:10.1109/TCBB.2009.22
+  location: Section 2 and Section 5, item 5, pp. 678–679
+  note: Defines the three-exit convention and poses exact triplet reflection, including for level one.
 - title: Constructing the simplest possible phylogenetic network from triplets
   type: article
   relationship: background
   id: doi:10.1007/s00453-009-9333-0
+  location: Definition of reflectivity, Theorem 4 and Section 6, p. 234
+  note: Gives the fixed-level MINPITS construction and asks for unrestricted complexity.
 - title: Relationships between nondeterministic and deterministic tape complexities
   type: article
   relationship: background
   id: doi:10.1016/S0022-0000(70)80006-X
+  location: Theorem 1
+  note: Polynomial nondeterministic space has a deterministic polynomial-space simulation.
 related_formalizations: []
 status:
-  scope: Six draft mathematical targets for normalized and unrestricted reflection,
-    frontier recognition, the witness-size bound, and pruning unambiguous anchors.
-  sorry_count: 6
+  scope: Exact frontier row transitions, acceptance as profile equality, acyclicity of recovered constructions,
+    restriction of profiles, and size, width and descent bounds for the anchor reduction.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6
     framework: OpenAI Codex
-    tool_setup: Mathematical proof review, independent finite verification and static
-      metadata and source inspection.
 fidelity:
-  divergences: States use natural-number fragment codes with finite per-cell sets
-    of slot assignments. Complexity classes and the deterministic runtime of the ambiguity
-    kernel remain manuscript arguments.
+  divergences: The paper proves the network equivalence, blob normalization, finite witness bound and Turing-machine
+    complexity. Lean verifies the exact finite interfaces named in the alignment.
 review:
-  status: agent-reviewed
-  notes: Independent review of the path-cover argument, correlation handling, graph
-    normalization and anchor partition. Small switched graphs and anchor decisions
-    were independently checked.
+  status: source reviewed and kernel verified
+  reviewers:
+  - OpenAI Codex
+  notes: Lean, NanoDa and verified Con-Ron accepted all 36 scoped statements.
 alignment:
-  namespace: TripletReflectionChallenge
+  namespace: TripletReflection
   statements:
-  - source: Lemma 1, equivalence after blob normalization
-    lean: TripletReflectionChallenge.reduced_iff
+  - lean: TripletReflection.displayed_wellFormed
+    source: A finite recognition criterion, displayed wellFormed
     module: TripletReflection.Solution
-    status: draft
-  - source: Theorem 3, exact frontier criterion
-    lean: TripletReflectionChallenge.frontier_recognition
+    status: proved
+  - lean: TripletReflection.complete_restrict
+    source: A finite recognition criterion, complete restrict
     module: TripletReflection.Solution
-    status: draft
-  - source: Theorem 3, finite witness
-    lean: TripletReflectionChallenge.bounded_witness
+    status: proved
+  - lean: TripletReflection.restricted_options
+    source: A finite recognition criterion, restricted options
     module: TripletReflection.Solution
-    status: draft
-  - source: Theorem 4, required anchor partition
-    lean: TripletReflectionChallenge.anchor_necessary
+    status: proved
+  - lean: TripletReflection.ambiguous_restrict_subset
+    source: A finite recognition criterion, ambiguous restrict subset
     module: TripletReflection.Solution
-    status: draft
-  - source: Theorem 4, scaffold factorization
-    lean: TripletReflectionChallenge.anchor_iff
+    status: proved
+  - lean: TripletReflection.cold_restrict
+    source: A finite recognition criterion, cold restrict
     module: TripletReflection.Solution
-    status: draft
-  - source: Corollary 5, ambiguous cores or detected rejection
-    lean: TripletReflectionChallenge.core_reduction
+    status: proved
+  - lean: TripletReflection.initial_rowWidth
+    source: A finite recognition criterion, initial rowWidth
     module: TripletReflection.Solution
-    status: draft
+    status: proved
+  - lean: TripletReflection.removeAtIndices_length
+    source: A finite recognition criterion, removeAtIndices length
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.join_rowWidth
+    source: A finite recognition criterion, join rowWidth
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.split_rowWidth
+    source: A finite recognition criterion, split rowWidth
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.split_row_iff
+    source: A finite recognition criterion, split row iff
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.join_row_iff
+    source: A finite recognition criterion, join row iff
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.joined_zero_left
+    source: A finite recognition criterion, joined zero left
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.joined_zero_right
+    source: A finite recognition criterion, joined zero right
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.joined_complete_fragment
+    source: A finite recognition criterion, joined complete fragment
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.transition_rowWidth
+    source: A finite recognition criterion, transition rowWidth
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.reachable_rowWidth
+    source: A finite recognition criterion, reachable rowWidth
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.accepted_row_singleton
+    source: A finite recognition criterion, accepted row singleton
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.accepts_iff_decoded
+    source: A finite recognition criterion, accepts iff decoded
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.width_preserved
+    source: A finite recognition criterion, width preserved
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.reachable_width
+    source: A finite recognition criterion, reachable width
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.constructionStep_ranked
+    source: Reverse construction from a frontier word, constructionStep ranked
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.construction_run_ranked
+    source: Reverse construction from a frontier word, construction run ranked
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.constructionJoin_width
+    source: Reverse construction from a frontier word, constructionJoin width
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.constructionSplit_width
+    source: Reverse construction from a frontier word, constructionSplit width
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.transition_lifts_to_construction
+    source: Reverse construction from a frontier word, transition lifts to construction
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.accepting_construction
+    source: Reverse construction from a frontier word, accepting construction
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.decoded_arcs_acyclic
+    source: Reverse construction from a frontier word, decoded arcs acyclic
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.ambiguousTaxa_card
+    source: Removing a taxon with unambiguous observations, ambiguousTaxa card
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.anchor_free_core_subset
+    source: Removing a taxon with unambiguous observations, anchor free core subset
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.card_disjoint_forest
+    source: Removing a taxon with unambiguous observations, card disjoint forest
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.core_forest_card
+    source: Removing a taxon with unambiguous observations, core forest card
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.scaffold_card
+    source: Removing a taxon with unambiguous observations, scaffold card
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.simplifyForest_decreases
+    source: Removing a taxon with unambiguous observations, simplifyForest decreases
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.profile_card_as_cell_sum
+    source: Removing a taxon with unambiguous observations, profile card as cell sum
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.width_parameter_bound
+    source: Removing a taxon with unambiguous observations, width parameter bound
+    module: TripletReflection.Solution
+    status: proved
+  - lean: TripletReflection.anchor_free_width
+    source: Removing a taxon with unambiguous observations, anchor free width
+    module: TripletReflection.Solution
+    status: proved

@@ -243,10 +243,18 @@ def endpointScore (cs : List (List ℕ)) (d : Distance) (i j x y : ℕ) : ℚ :=
     (((a++b).filter (· != z)).map fun w => d z w).sum
   ((cs.length : ℚ) + (a.length : ℚ) + (b.length : ℚ) - 4)*d x y - row x - row y
 
+def insertSorted {α : Type} (le : α → α → Bool) (a : α) : List α → List α
+  | [] => [a]
+  | b :: bs => if le a b then a :: b :: bs else b :: insertSorted le a bs
+
+def sorted {α : Type} (le : α → α → Bool) : List α → List α
+  | [] => []
+  | a :: as => insertSorted le a (sorted le as)
+
 def chosenEndpoints (cs : List (List ℕ)) (d : Distance) (i j : ℕ) : ℕ × ℕ :=
   let rawCandidates := (cs.getD i []).flatMap fun x => (cs.getD j []).map (x, ·)
-  let candidates := rawCandidates.mergeSort fun a b =>
-    decide (a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 ≤ b.2))
+  let candidates := sorted (fun a b =>
+    decide (a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 ≤ b.2))) rawCandidates
   chooseMin (fun xy => endpointScore cs d i j xy.1 xy.2) (0,0) candidates
 
 def reduced (d : Distance) (x y z u v : ℕ) : Distance := fun a b =>
@@ -281,12 +289,12 @@ def mergeClusters (cs : List (List ℕ)) (i j x y : ℕ) : List (List ℕ) :=
   let bb := if b.head? = some y then b else b.reverse
   let rest := ((List.range cs.length).filter fun k => decide (k ≠ i ∧ k ≠ j)).map
     fun k => cs.getD k []
-  (rest++[aa++bb]).mergeSort lexLE
+  (rest++[aa++bb]) |> sorted lexLE
 
 def reduceClusters (cs : List (List ℕ)) (i u v : ℕ) : List (List ℕ) :=
   let c := cs.getD i []
   let rest := ((List.range cs.length).filter (· != i)).map fun k => cs.getD k []
-  (rest++[[u,v]++c.drop 3]).mergeSort lexLE
+  (rest++[[u,v]++c.drop 3]) |> sorted lexLE
 
 def maxLabel (cs : List (List ℕ)) : ℕ := cs.flatten.foldl max 0
 
@@ -363,6 +371,10 @@ noncomputable def realRecover (d : Fin 15 → ℝ) (j : Fin 15) : ℝ := ∑ i, 
 def compatible (a b : Finset ℕ) : Prop :=
   a ∩ b = ∅ ∨ a \ b = ∅ ∨ b \ a = ∅ ∨ (Finset.range 6) \ (a ∪ b) = ∅
 
+instance compatibleDecidable (a b : Finset ℕ) : Decidable (compatible a b) := by
+  unfold compatible
+  infer_instance
+
 def supported : Finset (Fin 15) := Finset.univ.filter fun j => 0 < weights j
 def bridgeIndices : Finset (Fin 15) := supported.filter fun j =>
   1 < (interval j).card ∧ (interval j).card < 5 ∧
@@ -370,6 +382,10 @@ def bridgeIndices : Finset (Fin 15) := supported.filter fun j =>
 
 def twoByTwo (j q : Fin 15) : Prop :=
   ((List.finRange 4).filter fun i => decide (quartet q i ∈ interval j)).length = 2
+
+instance twoByTwoDecidable (j q : Fin 15) : Decidable (twoByTwo j q) := by
+  unfold twoByTwo
+  infer_instance
 
 /-- An elementary input-consistency diagnostic for this finite instance. -/
 def guardedBridges : Finset (Fin 15) := bridgeIndices.filter fun j =>

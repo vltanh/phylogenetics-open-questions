@@ -35,4 +35,4 @@ The equal-input/F81 extension and full local two-interval fibre appear absent fr
 
 ## Verification boundary
 
-The finite random-cluster polynomial model is formalized directly, matching the manuscript. The equivalence to a continuous-time stochastic process is a cited foundational result, not a Lean claim. Lean source review and exact rational tests are provided; compilation, elaboration, axiom execution, Comparator, NanoDa, and external submission are not performed.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The equivalence of the finite random-cluster polynomial model and the stochastic process uses a cited result.

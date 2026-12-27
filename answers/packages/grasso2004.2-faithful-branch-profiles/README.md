@@ -64,15 +64,9 @@ with identical concrete definitions and theorem signatures; each imports only
 Mathlib. The Solution has no admissions or custom axioms. Challenge theorem
 holes are intentional.
 
-The pinned Lean build and standard-axiom audit passed for 328 declarations,
-including all 54 Solution targets. Lean and Mathlib are pinned in the dependency
-manifest. [VERIFICATION.md](VERIFICATION.md) records source review and exact
-checks; [SUBMISSION.md](SUBMISSION.md) explains the prepared Palomar package.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. Deterministic refinement preserves tags and normalized continuation probabilities on positive prefix rows. Calibration uses the stated finite mixture. The result leaves downstream progressive alignment accuracy open.
 
-The executed exact checks cover 6,710 weighted ensembles, 71,680 path-probability
-comparisons, 4,799 distinguishing witnesses, 2,364 channel comparisons,
-728 merge tables, 3,125 calibration cases, 12 diamond sizes and a 5,002-vertex
-path. An independent root review tested a separate 546-ensemble diamond family.
+The finite checks compare path probabilities, distinguishing witnesses, merge tables, calibrated channels and the diamond construction.
 
 ## Reproduce packaging
 
@@ -99,7 +93,4 @@ power guarantee. No optimality over arbitrary hidden-state models is claimed.
 
 ## Credits and license
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents authored the mathematics,
-Lean source, implementation and manuscript, and performed separate source and
-computational reviews. No human expert endorsement is claimed. Production and
-source provenance are recorded in the metadata. Apache-2.0: [LICENSE](LICENSE).
+The-Anh Vu-Le directed the research. See the [Apache 2.0 license](LICENSE).

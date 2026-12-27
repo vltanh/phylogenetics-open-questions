@@ -1,9 +1,13 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-! Concrete finite objects for a decorated, triangle-free, single gall.
 The hybrid port is distinguished.  Its remaining ports form a linear word,
 up to reversal.  Pendant trees are common to all networks in a profile.
 -/
+@[expose] public section
+
 namespace GallConsensus
 open Finset
 
@@ -20,8 +24,8 @@ variable is opposite H in the four-cycle H,O,a,b, respectively. -/
 def anchorCode (o a b : ℕ) : Fin 3 :=
   if between a o b then 0 else if between o a b then 1 else 2
 
-/-- Unfold a candidate order at O: right side followed by reversed left side.
-Original positions lie in [0,m]; O occupies o and variables avoid o. -/
+/-- Unfold at O by following the right side with the reversed left side.
+Positions lie in [0,m]. O occupies o and variables avoid o. -/
 def repairRank (m o a : ℕ) : ℕ :=
   if o < a then a - o - 1 else m - 1 - a
 

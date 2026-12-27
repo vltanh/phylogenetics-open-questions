@@ -453,13 +453,65 @@ theorem exists_precision {θ z : ℝ} (h : admissible θ z) (d : ℕ)
     {ε : ℝ} (hε : 0 < ε) : ∃ M, errorBound θ z d M < ε := by
   sorry
 
-def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), r+1
+def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), (r+1)
 
 theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
   sorry
 
 theorem table_state_bound (n M : ℕ) :
     (M+1)*layerStates n ≤ (M+1)*(n+1)^3 := by
+  sorry
+
+def residual (x : Jet) (u : ℝ) : ℝ := (x.2 - u*x.1)^2 / x.1
+
+theorem residual_eq {c b : ℝ} {x : Jet} (h : Bracket c b x) (u : ℝ) :
+    residual x u = fisher x - 2*u*x.2 + u^2*x.1 := by
+  sorry
+
+theorem gain_decomposition {θ : ℝ} (hθ : 0 < θ) (d s : ℕ)
+    (hq : 0 < (sites θ d s).1) :
+    gainRow θ d s =
+      ∑ k ∈ range (d+2), residual (joint θ d s k) ((sites θ d s).2 / (sites θ d s).1) := by
+  sorry
+
+theorem gain_witness {θ z : ℝ} (h : admissible θ z) (d s k : ℕ)
+    (hk : k < d+2) (hq : 0 < (sites θ d s).1) (v : ℝ)
+    (hv : 0 < v)
+    (hd : v * (sites θ d s).1 ≤
+      (joint θ d s k).2 - (sites θ d s).2 / (sites θ d s).1 * (joint θ d s k).1) :
+    0 < (sites θ d s).1 * v^2 ∧
+    (sites θ d s).1 * v^2 ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  sorry
+
+theorem tilt_bound (a b a' b' L T : ℝ)
+    (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 1-T ≤ b) (hb1 : b ≤ 1)
+    (hL : 0 < L) (hT : 0 ≤ T) (ht : T ≤ 1/2) (ht' : T ≤ L/8)
+    (hda : L-T ≤ a') (hdb : b' ≤ T) :
+    L/4 ≤ (a'*b-a*b') / b^2 := by
+  sorry
+
+theorem allele_witness (p l y u g : ℝ) (hp : 0 < p) (hl : 0 < l) (hlp : l ≤ p)
+    (hg : 0 < g) (hy : y ≤ p*(u-g)) :
+    0 < l*g^2 ∧ l*g^2 ≤ residual (p,y) u := by
+  sorry
+
+theorem strict_from_tilt {θ z : ℝ} (h : admissible θ z) (d s : ℕ)
+    (hq : 0 < (sites θ d s).1) (a b a' b' L T : ℝ)
+    (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 1-T ≤ b) (hb1 : b ≤ 1)
+    (hL : 0 < L) (hT : 0 ≤ T) (ht : T ≤ 1/2) (ht' : T ≤ L/8)
+    (hda : L-T ≤ a') (hdb : b' ≤ T)
+    (hd : ((joint θ d s (d+1)).2 -
+          (sites θ d s).2 / (sites θ d s).1 * (joint θ d s (d+1)).1) /
+          (sites θ d s).1 = (a'*b-a*b') / b^2) :
+    0 < (sites θ d s).1 * (L/4)^2 ∧
+    (sites θ d s).1 * (L/4)^2 ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  sorry
+
+theorem covariance_pair (w f : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i) (hf : Monotone f)
+    (m N : ℕ) (hm : m ≤ N) :
+    w 0*w m*(m : ℝ)*(f m-f 0) ≤
+      ∑ i ∈ range (N+1), ∑ j ∈ range (N+1),
+        w i*w j*((j : ℝ)-i)*(f j-f i) := by
   sorry
 
 def FieldJet (F : Subfield ℝ) (x : Jet) : Prop := x.1 ∈ F ∧ x.2 ∈ F

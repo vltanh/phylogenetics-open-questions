@@ -70,7 +70,7 @@ mutual
         obtain ⟨bb, hb⟩ := lift_down θ b
         exact ⟨At.splitRev aa bb, joinScore_mono ha hb 0 0⟩
   termination_by (g.nodes, l.nodes + r.nodes + 1, 0)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 
   theorem lift_down_branch {g : Gene} {l r : Host} (t : Tag) (θ : Switching)
       (a : Down g (.branch .solid (l.prune θ) (r.prune θ))) :
@@ -86,7 +86,7 @@ mutual
         obtain ⟨aa, ha⟩ := lift_down θ a
         exact ⟨Down.right aa, shiftLoss_mono ha (rightWeight_le t)⟩
   termination_by (g.nodes, l.nodes + r.nodes + 1, 1)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 
   theorem lift_down {g : Gene} {h : Host} (θ : Switching)
       (a : Down g (h.prune θ)) :
@@ -94,60 +94,72 @@ mutual
     cases h with
     | leaf x => exact ⟨a, sameDupLeLoss_refl _⟩
     | unary h =>
-        obtain ⟨b, hb⟩ := lift_down θ a
+        obtain ⟨b, hb⟩ := lift_down (h := h) θ a
         exact ⟨Down.unary b, hb⟩
     | branch t l r =>
         cases t with
         | solid => exact lift_down_branch .solid θ a
         | optionalLeft x =>
             by_cases hx : θ x.1 = x.2
-            · simp only [Host.prune, if_pos hx] at a
+            · revert a
+              rw [Host.prune, if_pos hx]
+              intro a
               exact lift_down_branch (.optionalLeft x) θ a
-            · simp only [Host.prune, if_neg hx] at a
+            · revert a
+              rw [Host.prune, if_neg hx]
+              intro a
               obtain ⟨b, hb⟩ := lift_down θ a
               refine ⟨Down.right b, ?_⟩
               simpa [Down.score, Tag.rightWeight, shiftLoss] using hb
         | optionalRight x =>
             by_cases hx : θ x.1 = x.2
-            · simp only [Host.prune, if_pos hx] at a
+            · revert a
+              rw [Host.prune, if_pos hx]
+              intro a
               exact lift_down_branch (.optionalRight x) θ a
-            · simp only [Host.prune, if_neg hx] at a
+            · revert a
+              rw [Host.prune, if_neg hx]
+              intro a
               obtain ⟨b, hb⟩ := lift_down θ a
               refine ⟨Down.left b, ?_⟩
               simpa [Down.score, Tag.leftWeight, shiftLoss] using hb
   termination_by (g.nodes, h.nodes, 2)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 end
 
 theorem Subhost.trans {h k j : Host} (a : Subhost h k) (b : Subhost k j) :
     Subhost h j := by
-  cases a with
+  induction a with
   | here => exact b
-  | unary a => exact .unary (a.trans b)
-  | left a => exact .left (a.trans b)
-  | right a => exact .right (a.trans b)
-termination_by h.nodes
-decreasing_by all_goals simp_wf [Host.nodes]; omega
+  | unary a ih => exact .unary (ih b)
+  | left a ih => exact .left (ih b)
+  | right a ih => exact .right (ih b)
 
 theorem down_has_at {g : Gene} {h : Host} (a : Down g h) :
     ∃ k, Subhost h k ∧ ∃ b : At g k, SameDupLeLoss b.score a.score := by
-  cases a with
-  | here a => exact ⟨_, .here _, a, sameDupLeLoss_refl _⟩
-  | unary a =>
-      obtain ⟨k, hk, b, hb⟩ := down_has_at a
+  induction h with
+  | leaf =>
+    cases a with
+    | here a => exact ⟨_, .here _, a, sameDupLeLoss_refl _⟩
+  | unary h ih =>
+    cases a with
+    | here a => exact ⟨_, .here _, a, sameDupLeLoss_refl _⟩
+    | unary a =>
+      obtain ⟨k, hk, b, hb⟩ := ih a
       exact ⟨k, .unary hk, b, hb⟩
-  | left a =>
-      obtain ⟨k, hk, b, hb⟩ := down_has_at a
+  | branch t l r il ir =>
+    cases a with
+    | here a => exact ⟨_, .here _, a, sameDupLeLoss_refl _⟩
+    | left a =>
+      obtain ⟨k, hk, b, hb⟩ := il a
       refine ⟨k, .left hk, b, ?_⟩
       rcases hb with ⟨hd, hl⟩
       exact ⟨hd, by simp [Down.score, shiftLoss]; omega⟩
-  | right a =>
-      obtain ⟨k, hk, b, hb⟩ := down_has_at a
+    | right a =>
+      obtain ⟨k, hk, b, hb⟩ := ir a
       refine ⟨k, .right hk, b, ?_⟩
       rcases hb with ⟨hd, hl⟩
       exact ⟨hd, by simp [Down.score, shiftLoss]; omega⟩
-termination_by h.nodes
-decreasing_by all_goals simp_wf [Host.nodes]; omega
 
 /-- An actual exact-root switching embedding has a relaxed LCA embedding with
 the same duplication count and no larger loss.  Its root may move below h. -/
@@ -163,7 +175,7 @@ theorem weighted_lower_bound {p q : Score} (h : SameDupLeLoss p q)
   rcases h with ⟨hd, hl⟩
   have hl' : (p.2 : ℝ) ≤ q.2 := by exact_mod_cast hl
   simp only [weightedCost, hd]
-  exact add_le_add_left (mul_le_mul_of_nonneg_left hl' hβ) _
+  exact add_le_add_right (mul_le_mul_of_nonneg_left hl' hβ) _
 
 mutual
   theorem At.dup_bound {g : Gene} {h : Host} (a : At g h) : a.score.1 ≤ g.internals := by
@@ -205,7 +217,7 @@ mutual
         simp only [At.score, joinScore, Gene.internals]
         omega
   termination_by (g.nodes, h.nodes, 0)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 
   theorem Down.dup_bound {g : Gene} {h : Host} (a : Down g h) : a.score.1 ≤ g.internals := by
     cases a with
@@ -214,7 +226,7 @@ mutual
     | left a => exact a.dup_bound
     | right a => exact a.dup_bound
   termination_by (g.nodes, h.nodes, 1)
-  decreasing_by all_goals simp_wf [Gene.nodes, Host.nodes]; omega
+  decreasing_by all_goals subst_vars <;> simp_wf <;> (try simp [Gene.nodes, Host.nodes]) <;> decreasing_tactic
 end
 
 end WeightedLoss

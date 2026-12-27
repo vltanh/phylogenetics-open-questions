@@ -1,4 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.Linarith
+
+set_option autoImplicit false
+
+@[expose] public section
 
 open scoped BigOperators
 

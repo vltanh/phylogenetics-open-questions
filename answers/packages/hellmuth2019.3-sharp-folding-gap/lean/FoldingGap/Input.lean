@@ -55,7 +55,10 @@ termination_by k-j
 decreasing_by omega
 
 lemma triple_well_behaved (k : ℕ) (i : Bool) : WellBehaved (triple (k:=k) i) := by
-  cases i <;> simp [triple,WellBehaved,leaves,aTaxon,bTaxon,cTaxon]
+  cases i <;> simp [triple, WellBehaved, leaves, aTaxon, bTaxon, cTaxon] <;>
+    intro same <;>
+    have contradiction := congrArg (fun t : Finset (Species k) => aTaxon ∈ t) same <;>
+    simp [aTaxon, bTaxon, cTaxon] at contradiction
 
 lemma pad_well_behaved (k : ℕ) (i : Bool) (j : ℕ) :
     WellBehaved (pad (triple (k:=k) i) j) := by

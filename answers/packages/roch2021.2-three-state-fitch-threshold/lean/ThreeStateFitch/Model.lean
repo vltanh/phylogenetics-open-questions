@@ -84,7 +84,7 @@ lemma merge_probability {θ : ℝ} {p : Law} (hθ : 0 ≤ θ) (hθ' : θ ≤ 1)
         apply Finset.sum_congr rfl
         intro b _
         rw [Finset.mul_sum]
-      _ = 1 := by rw [ht.2, ht.2]; norm_num
+      _ = 1 := by rw [ht.2]; norm_num
 
 lemma physical_iff (m : Message) : physical m ↔ probabilityLaw (symmetricLaw m) := by
   constructor
@@ -112,19 +112,20 @@ lemma physical_iff (m : Message) : physical m ↔ probabilityLaw (symmetricLaw m
       simp [symmetricLaw, elements] at h
       nlinarith [h]
 
-/-- Exact reduction of the 49 literal Fitch merges and the two independent edge channels. -/
+set_option maxHeartbeats 5200000 in
+/-- Exact reduction of literal Fitch merges and independent edge channels. -/
 lemma merge_reduction (θ : ℝ) (m : Message) :
     mergeLaw θ (symmetricLaw m) = symmetricLaw (next θ m) := by
   funext i a
   fin_cases i <;> cases a <;>
-    simp only [mergeLaw, sum_sets, transport, Fin.sum_univ_succ,
-      channel, symmetricLaw, elements, fitch, next, x, y, z, d, e]
-    <;> norm_num <;> ring
+    simp +decide only [mergeLaw, sum_sets, fitch, if_true, if_false, add_zero, zero_add]
+    <;> norm_num [transport, Fin.sum_univ_succ, channel, symmetricLaw, elements, next, x, y, z, d, e]
+    <;> ring
 
 lemma initial_law : symmetricLaw initial = leafLaw := by
   funext i a
   fin_cases i <;> cases a <;>
-    norm_num [symmetricLaw, leafLaw, elements, initial, x, y, z, d, e]
+    norm_num [symmetricLaw, leafLaw, elements, initial, x, y, z, d, e] <;> simp +decide
 
 /-- The five-coordinate recurrence is the actual exact-leaf tree experiment. -/
 theorem treeLaw_eq (θ : ℝ) (n : ℕ) :

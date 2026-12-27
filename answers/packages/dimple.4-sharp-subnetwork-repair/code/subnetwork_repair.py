@@ -9,26 +9,40 @@ class NoMajority(ValueError):
     """A required trinet lacks a strict majority of its available votes."""
 
 
-def triple_occurrences(taxa, subsets, hybrid=None):
+def _allowed_hybrids(taxa, hybrid, allowed):
+    labels = frozenset(taxa)
+    if None in labels:
+        raise ValueError("None is reserved for missing values")
+    choices = labels if allowed is None else frozenset(allowed)
+    if not choices or not choices <= labels:
+        raise ValueError("supply a nonempty subset of possible hybrids")
+    if hybrid is not None:
+        if hybrid not in choices:
+            raise ValueError("unknown or excluded hybrid")
+        return frozenset({hybrid})
+    return choices
+
+
+def triple_occurrences(taxa, subsets, hybrid=None, allowed=None):
     """Map required triples to the indices of records containing them."""
     taxa = tuple(taxa)
     if len(taxa) < 3 or len(set(taxa)) != len(taxa):
         raise ValueError("at least three distinct taxa are required")
-    if hybrid is not None and hybrid not in taxa:
-        raise ValueError("unknown specified hybrid")
+    choices = _allowed_hybrids(taxa, hybrid, allowed)
     labels = set(taxa)
     subsets = tuple(map(frozenset, subsets))
     if any(not s <= labels for s in subsets):
         raise ValueError("subset labels must belong to taxa")
     return {t: tuple(i for i, selected in enumerate(subsets) if set(t) <= selected)
-            for t in combinations(taxa, 3) if hybrid is None or hybrid in t}
+            for t in combinations(taxa, 3) if not choices.isdisjoint(t)}
 
 
 def weighted_ambiguity(occurrences, weight, erased=()):
     """First indistinguishable integer corruption budget after known erasures."""
     erased = frozenset(erased)
-    if any(not isinstance(x, int) or x <= 0 for x in weight):
-        raise ValueError("integer ambiguity calculation requires positive integer weights")
+    weight = tuple(weight)
+    if any(not isinstance(x, int) or x < 0 for x in weight):
+        raise ValueError("integer ambiguity calculation requires nonnegative integer weights")
     bound = None
     witness = None
     for triple, locations in occurrences.items():
@@ -52,8 +66,8 @@ def trinet_vote(occurrences, inputs, project, weights=None):
     weighted ambiguity radius before interpreting the returned topology.
     """
     weights = [1] * len(inputs) if weights is None else list(map(Fraction, weights))
-    if len(weights) != len(inputs) or any(w <= 0 for w in weights):
-        raise ValueError("every potential record needs a positive weight")
+    if len(weights) != len(inputs) or any(w < 0 for w in weights):
+        raise ValueError("every potential record needs a nonnegative weight")
     result = {}
     for triple, indices in occurrences.items():
         tally = Counter()
@@ -95,14 +109,17 @@ def project_signature(signature, triple):
     return ("tree", clusters)
 
 
-def decode_gall(taxa, signatures, hybrid=None):
+def decode_gall(taxa, signatures, hybrid=None, allowed=None):
     """Recover a gall from complete voted triples, or its anchored trinet deck."""
     taxa = tuple(taxa)
+    choices = _allowed_hybrids(taxa, hybrid, allowed)
     if hybrid is None:
         possible = {topology[1] for topology in signatures.values() if topology[0] == "gall"}
         if len(possible) != 1:
             raise ValueError("the voted signatures do not identify a unique hybrid")
         (hybrid,) = possible
+        if hybrid not in choices:
+            raise ValueError("the votes identify an excluded hybrid")
     ordinary = tuple(x for x in taxa if x != hybrid)
     order_index = {x: i for i, x in enumerate(taxa)}
     before = Counter()
@@ -127,12 +144,25 @@ def decode_gall(taxa, signatures, hybrid=None):
     return hybrid, left, right
 
 
-def repair_gall(taxa, subsets, observations, weights=None, hybrid=None):
+def _project_vote(signature, triple):
+    """Charge malformed replacements as votes for an invalid topology."""
+    try:
+        vote = project_signature(signature, triple)
+        hash(vote)
+        return vote
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+        return ("invalid",)
+
+
+def repair_gall(taxa, subsets, observations, weights=None, hybrid=None, allowed=None):
     """Vote, realize the gall, and project the repaired topology to every subset."""
-    subsets = tuple(subsets)
+    taxa = tuple(taxa)
+    subsets = tuple(map(frozenset, subsets))
+    observations = tuple(observations)
     if len(subsets) != len(observations):
         raise ValueError("each subset needs a record or explicit erasure")
-    occurrences = triple_occurrences(taxa, subsets, hybrid=hybrid)
-    signatures = trinet_vote(occurrences, observations, project_signature, weights)
-    reduced = decode_gall(taxa, signatures, hybrid)
+    choices = _allowed_hybrids(taxa, hybrid, allowed)
+    occurrences = triple_occurrences(taxa, subsets, allowed=choices)
+    signatures = trinet_vote(occurrences, observations, _project_vote, weights)
+    reduced = decode_gall(taxa, signatures, hybrid, choices)
     return reduced, tuple(gall_signature(*reduced, subset) for subset in subsets)
