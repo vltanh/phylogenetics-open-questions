@@ -54,9 +54,12 @@ theorem frame_to_model (D : Sample I K) (hD : Nonnegative D)
       simpa only [← hx i] using hi
     · let b := r / a
       have hz (i : I) : Z i = (-a / c) * (X i - b) := by
-        dsimp [b]
-        field_simp [ha, hc]
-        nlinarith [congrArg (fun v : ℝ => a * v) (heq i)]
+        calc
+          Z i = (r - a * X i) / c := (eq_div_iff hc).2 (by linarith [heq i])
+          _ = _ := by
+            dsimp [b]
+            field_simp [ha, hc]
+            <;> ring
       by_cases hs : 0 < -a / c
       · refine ⟨.crossing j k b (-a / c), ⟨hjk, hs⟩, ?_⟩
         apply Finset.sum_le_sum
@@ -66,7 +69,7 @@ theorem frame_to_model (D : Sample I K) (hD : Nonnegative D)
         simpa only [add_sub_cancel, ← hz i] using hp
       · have hsne : -a / c ≠ 0 := div_ne_zero (neg_ne_zero.mpr ha) hc
         have hs' : 0 < a / c := by
-          have hn : -a / c = -(a / c) := neg_div a c
+          have hn : -a / c = -(a / c) := by rw [neg_div]
           have := lt_of_le_of_ne (le_of_not_gt hs) hsne
           linarith
         have hz' (i : I) : -Z i = (a / c) * (X i - b) := by rw [hz]; ring
@@ -97,7 +100,7 @@ theorem exists_global_frame [Fintype K] (D : Sample I K) (hw : ∀ i, 0 ≤ D.we
 /-- Unrestricted affine-line PC1 attains its optimum in the stated book model. -/
 theorem exists_optimal_model [Fintype K] (D : Sample I K) (hD : Nonnegative D)
     (i₀ : I) (hi : 0 < D.weight i₀) (j₀ k₀ : K) (h₀ : j₀ ≠ k₀) :
-    ∃ m : LineModel K, m.Valid ∧ ∀ m', m'.Valid → m.loss D ≤ m'.loss D := by
+    ∃ m : LineModel K, m.Valid ∧ ∀ (m' : LineModel K), m'.Valid → m.loss D ≤ m'.loss D := by
   obtain ⟨j, k, hjk, q, hq, hmin⟩ := exists_global_frame D hD.2 i₀ hi j₀ k₀ h₀
   obtain ⟨m, hm, hdown⟩ := frame_to_model D hD j k hjk q hq
   refine ⟨m, hm, ?_⟩
@@ -143,7 +146,7 @@ many explicit horizontal, vertical, or algebraic branch candidates is globally
 optimal over every free affine line in every distinct two-page plane. -/
 theorem finite_global_optimum [Fintype K] (D : Sample I K) (hD : Nonnegative D)
     (hW : 0 < totalWeight D) (j₀ k₀ : K) (h₀ : j₀ ≠ k₀) :
-    ∃ m ∈ candidateModels D, m.Valid ∧ ∀ m', m'.Valid → m.loss D ≤ m'.loss D := by
+    ∃ m ∈ candidateModels D, m.Valid ∧ ∀ (m' : LineModel K), m'.Valid → m.loss D ≤ m'.loss D := by
   classical
   have hex : ∃ i, 0 < D.weight i := by
     by_contra hn
@@ -165,7 +168,7 @@ theorem finite_global_optimum [Fintype K] (D : Sample I K) (hD : Nonnegative D)
     have hdown : m'.loss D ≤ verticalLoss D j k b := (exceptional_minima D j k hW).2 b
     refine ⟨m', ?_, hm, fun n hn => hdown.trans (hmin n hn)⟩
     simp only [candidateModels, Finset.mem_union]
-    exact Or.inl (Or.inr (Finset.mem_image.mpr ⟨(j,k), by simp [hm], rfl⟩))
+    exact Or.inl (Or.inr (Finset.mem_image.mpr ⟨(j,k), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩, rfl⟩))
   | crossing j k b s =>
     obtain ⟨g, br, t, ht, hp, he⟩ := crossing_candidate_coverage D j k hD hW b s hm.2
       (fun b' s' hs' => hmin (.crossing j k b' s') ⟨hm.1, hs'⟩)

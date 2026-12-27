@@ -22,7 +22,7 @@ theorem phi_collapse (a b : ℕ) {u : ℝ} (hu : 0 ≤ u) (hu1 : u ≤ 1) :
         (sub_nonneg.mpr (pow_le_pow_left₀ hv (le_of_lt (lt_of_not_ge h)) a))
         (sub_nonneg.mpr (pow_le_pow_left₀ hv (le_of_lt (lt_of_not_ge h)) b))
   have hh := mul_nonneg (mul_nonneg hu hv) hprod
-  rw [← phi_collapse_identity] at hh
+  rw [← mul_assoc, ← phi_collapse_identity] at hh
   linarith
 
 theorem phi_nonneg (a : ℕ) {u : ℝ} (hu : 0 ≤ u) (hu1 : u ≤ 1) :
@@ -49,7 +49,7 @@ theorem block_product_continuous (es : List ℕ) : Continuous (blockProduct es) 
 theorem integral_phi (a : ℕ) :
     (∫ u in (0:ℝ)..1, phi a u) = 2/((a:ℝ)+1) := by
   have hpow : (∫ u in (0:ℝ)..1, u^a) = 1/((a:ℝ)+1) := by
-    simp [intervalIntegral.integral_pow]
+    simp [integral_pow]
   have hflip : (∫ u in (0:ℝ)..1, (1-u)^a) = 1/((a:ℝ)+1) := by
     calc
       _ = ∫ u in (0:ℝ)..1, u^a := by
@@ -67,8 +67,8 @@ theorem integral_phi (a : ℕ) :
 theorem integral_block_product_bound (es : List ℕ) :
     (∫ u in (0:ℝ)..1, blockProduct es u) ≤ 2/((es.sum:ℝ)+2) := by
   have hphi : Continuous (phi (es.sum+1)) :=
-    (continuous_id.pow _).add ((continuous_const.sub continuous_id).pow _)
-  have h := intervalIntegral.integral_mono_on (by norm_num : (0:ℝ) ≤ 1)
+    (continuous_id.pow (es.sum+1)).add ((continuous_const.sub continuous_id).pow (es.sum+1))
+  have h := intervalIntegral.integral_mono_on (μ := MeasureTheory.volume) (by norm_num : (0:ℝ) ≤ 1)
     ((block_product_continuous es).intervalIntegrable 0 1)
     (hphi.intervalIntegrable 0 1)
     (fun u hu => block_product_bound es hu.1 hu.2)

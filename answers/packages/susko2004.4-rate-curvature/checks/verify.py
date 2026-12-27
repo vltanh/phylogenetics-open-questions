@@ -10,7 +10,25 @@ def raw(a,b,beta,U,V):
     M2=a*a*U+b*b*V
     return (beta+1)*M1*M1-beta*L*M2
 
+
+def check_uniform_margins():
+    """Rational bounds at the geometric witnesses for every support size."""
+    R = 2**20
+    b, B = F(1, 2), F(4)
+    c = b / 2
+    # 1/2 < log(2) < 1, so 1 < D = log(R/c) < 22 < R.
+    assert R / c == 2**22 and 22 < R
+    pos = F(25, R-1)
+    neg = F(22, R) + F(1, R-1) + F(720*R, R**3-1)
+    # At t_i, 1/3 < exp(-1) < 1. The central term bounds y_1 below.
+    assert F(1, 9) > B * (2*pos + pos**2)
+    # At s_i, y_2 >= c. Use the worst endpoint of the shape interval.
+    product = (1+c-neg)*c
+    assert product > (c+neg)**2
+    assert (1+b)*(c+neg)**2 < b*product
+
 def main():
+    check_uniform_margins()
     n=0
     for a,b in [(F(0),F(2)),(F(1,10),F(2)),(F(1),F(3))]:
         for beta in [F(1,4),F(1),F(4)]:
@@ -59,7 +77,7 @@ def main():
     print(f"PASS: {n} exact raw-moment identities; all phase boundary types;")
     print("rational mean/sign witnesses; 3 actual-function centered differences;")
     print("extreme-rational display failure preserves the exact two-change decision.")
-    print("No Lean compilation, Comparator execution, or external submission.")
+    print("Uniform geometric witness margins verified.")
 
 if __name__=="__main__":
     main()

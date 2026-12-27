@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace UnrootedChallenge
 
@@ -41,7 +45,7 @@ def View.product : View → ℕ
 
 def View.taxa (v : View) : ℕ := v.near + v.far
 
-/-- These are exactly the source coefficients: Eq.(19), and §5.3 of Wicke--Steel. -/
+/-- The Pauplin coefficient follows Equation (19) of Wicke and Steel. -/
 def pa (v : View) : ℝ := 1 / (2 * (v.product : ℝ))
 
 def fp (v : View) : ℝ := 1 / (2 * (v.near : ℝ))
@@ -58,7 +62,7 @@ def fpGap (n : ℕ) : ℝ :=
 def score {E : Type*} [Fintype E] (a : View → ℝ) (v : E → View) (w : E → ℝ) : ℝ :=
   ∑ e, w e * a (v e)
 
-/-- A rooted star; the one-leaf case has no internal vertex. -/
+/-- A rooted star. The one-leaf case has no internal vertex. -/
 def Twig.star (k : ℕ) : Twig :=
   if k = 1 then .tip else .join k (fun _ => .tip)
 
@@ -71,6 +75,27 @@ def comb : ℕ → Twig → View
 def shortView (c f : ℕ) : View :=
   .step 1 (fun _ => Twig.star (c-1)) (.cut (Twig.star f))
 
+def fan {k : ℕ} (t : Twig) (s : Fin k → Twig) : Fin (k+1) → Twig :=
+  Fin.cons (α := fun _ => Twig) t s
+
+def View.branch : View → Twig → Twig
+  | .cut _, t => t
+  | .step k s v, t => v.branch (.join (k+1) (fan t s))
+
+def View.append : View → View → View
+  | .cut _, w => w
+  | .step k s v, w => .step k s (v.append w)
+
+def leftView {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig) : View :=
+  .step (k+1) (fan (v.branch .tip) s) (.cut t)
+
+def rightView {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig) : View :=
+  v.append (.step (k+1) (fan .tip s) (.cut t))
+
+def raiseEdge {E : Type*} [DecidableEq E] (w : E → ℝ) (j : E) (t : ℝ) (e : E) : ℝ :=
+  w e + if e = j then t else 0
+
+end
 end UnrootedChallenge
 
 namespace UnrootedChallenge
@@ -120,6 +145,7 @@ theorem short_facts (c f : ℕ) (hc : 2 ≤ c) (hf : 1 ≤ f) :
     (shortView c f).far = f ∧ (shortView c f).product = 2 := by
   sorry
 
+end
 end UnrootedChallenge
 
 namespace UnrootedChallenge
@@ -163,6 +189,7 @@ theorem coefficient_bounds (v : View) (h : v.Valid) (hn : 3 ≤ v.taxa) :
     pa v - fp v ≤ paGap v.taxa ∧ fp v - pa v ≤ fpGap v.taxa := by
   sorry
 
+end
 end UnrootedChallenge
 
 namespace UnrootedChallenge
@@ -244,4 +271,67 @@ theorem strict_ratio_approach {E : Type*} [Fintype E] (a b : E → ℝ)
       r < (∑ e, w e*a e)/(∑ e, w e*b e) := by
   sorry
 
+theorem fan_facts {k : ℕ} (t : Twig) (s : Fin k → Twig) (ht : t.Valid)
+    (hs : ∀ i, (s i).Valid) :
+    (∀ i, (fan t s i).Valid) ∧
+    (∑ i, (fan t s i).leaves) = t.leaves + ∑ i, (s i).leaves := by
+  sorry
+
+theorem branch_facts (v : View) (t : Twig) (hv : v.Valid) (ht : t.Valid) :
+    (v.branch t).Valid ∧ (v.branch t).leaves + 1 = t.leaves + v.near := by
+  sorry
+
+theorem append_facts (v w : View) (hv : v.Valid) (hw : w.Valid) :
+    (v.append w).Valid ∧ (v.append w).near + 1 = v.near + w.near ∧
+    (v.append w).product = v.product * w.product ∧ (v.append w).far = w.far := by
+  sorry
+
+theorem separated_coefficients {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig)
+    (hv : v.Valid) (hd : 2 ≤ v.near) (hs : ∀ i, (s i).Valid) (ht : t.Valid) :
+    (leftView v s t).Valid ∧ (rightView v s t).Valid ∧
+    (leftView v s t).taxa = (rightView v s t).taxa ∧
+    fp (leftView v s t) = fp (rightView v s t) ∧
+    pa (rightView v s t) < pa (leftView v s t) ∧
+    fp (leftView v s t) < pa (leftView v s t) := by
+  sorry
+
+theorem raise_score {E : Type*} [Fintype E] [DecidableEq E] (a : View → ℝ) (v : E → View)
+    (w : E → ℝ) (j : E) (t : ℝ) :
+    score a v (raiseEdge w j t) = score a v w + t * a (v j) := by
+  sorry
+
+theorem boost (a b : ℝ) (h : 0 < b) : ∃ t : ℝ, 0 ≤ t ∧ a < t * b := by
+  sorry
+
+theorem reverse_pair {E : Type*} [Fintype E] [DecidableEq E] (x y : E → View) (j l : E)
+    (he : fp (x j) = fp (y j)) (hr : pa (y j) < pa (x j)) (hd : fp (x j) < pa (x j))
+    (hl : fp (x l) < fp (y l)) :
+    ∃ w : E → ℝ, (∀ e, 0 < w e) ∧ score pa y w < score pa x w ∧
+      score fp x w < score fp y w ∧ score fp x w < score pa x w := by
+  sorry
+
+theorem common_neighbour {E : Type*} [Fintype E] [DecidableEq E] (x y : E → View)
+    (i j : E) (hij : i ≠ j) (a : View → ℝ) (r : ℝ) (hr : r < 1/2)
+    (hi : a (x i) = 1/2) (hj : a (y j) = 1/2)
+    (hyi : a (y i) = r) (hxj : a (x j) = r)
+    (ho : ∀ e, e ≠ i → e ≠ j → a (x e) = a (y e)) (w : E → ℝ) :
+    score a x w - score a y w = (w i - w j) * (1/2-r) ∧
+    (score a x w ≤ score a y w ↔ w i ≤ w j) := by
+  sorry
+
+theorem star_equal {E : Type*} [Fintype E] (x : E → View)
+    (h : ∀ e, (x e).near = (x e).product) (w : E → ℝ) :
+    score pa x w = score fp x w := by
+  sorry
+
+theorem separated_reversal {E : Type*} [Fintype E] [DecidableEq E] (x y : E → View)
+    (j l : E) {k : ℕ} (v : View) (s : Fin k → Twig) (t : Twig)
+    (hv : v.Valid) (hd : 2 ≤ v.near) (hs : ∀ i, (s i).Valid) (ht : t.Valid)
+    (hx : x j = leftView v s t) (hy : y j = rightView v s t)
+    (hxl : 2 ≤ (x l).near) (hyl : (y l).near = 1) :
+    ∃ w : E → ℝ, (∀ e, 0 < w e) ∧ score pa y w < score pa x w ∧
+      score fp x w < score fp y w ∧ score fp x w < score pa x w := by
+  sorry
+
+end
 end UnrootedChallenge

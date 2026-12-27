@@ -131,7 +131,7 @@ theorem centered_wedge_beta (p : ι → ℝ) (b δ : ℝ) :
     · subst j
       by_cases hki : k = i
       · subst k
-        simp only [conn, if_pos rfl]
+        simp only [conn, ↓reduceIte]
         ring
       · simp [conn, hki, Ne.symm hki]
     · simp [conn, hji, Ne.symm hji]
@@ -151,7 +151,7 @@ theorem centered_triangle_beta (p : ι → ℝ) (b δ : ℝ) :
     · subst j
       by_cases hki : k = i
       · subst k
-        simp only [conn, if_pos rfl]
+        simp only [conn, ↓reduceIte]
         ring
       · simp [conn, hki, Ne.symm hki]
     · simp [conn, hji, Ne.symm hji]

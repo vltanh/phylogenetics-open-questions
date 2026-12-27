@@ -1,8 +1,11 @@
 # Partial: tropical radial kernels and energy statistics
 
-**Question:** `monod2026.3` — reinterpret statistical methods through tropical tree geometry.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+
+The nugget theorem allows a nonnegative off-diagonal constant and an additional nonnegative diagonal term. Fixed-size counterexamples have their own hypotheses. This limits positive semidefinite kernels across taxon counts. The fixed-dimension continuous restriction uses the separate analytic argument in the paper.
+
+**Question:** `monod2026.3`. reinterpret statistical methods through tropical tree geometry.
 **Result status:** **Partial**. The broad programme is not claimed solved.
-**Formal status:** source-reviewed, **uncompiled Lean draft**. No Lean kernel, Comparator, NanoDa, or runtime axiom audit has been run.
 
 ## What this directory establishes
 
@@ -25,21 +28,17 @@ These results concern PSD covariance kernels/RKHS methods and energy discrepanci
 
 ## Files
 
-- [docs/paper.pdf](docs/paper.pdf): six-page draft paper; [TeX source](docs/paper.tex).
-- [lean/TropicalKernels](lean/TropicalKernels): definitions and complete source proof drafts.
+- [docs/paper.pdf](docs/paper.pdf): manuscript; [TeX source](docs/paper.tex).
+- [lean/TropicalKernels](lean/TropicalKernels): definitions and complete source proofs.
 - [lean/palomar/TropicalKernels](lean/palomar/TropicalKernels): independent Challenge, separate Solution, Comparator configuration, schema-valid `formalization.yaml`, and an offline copy of the v0.4 schema.
 - [FORMALIZATION_REVIEW.md](FORMALIZATION_REVIEW.md): exact scope and external theorem boundaries.
 - [checks](checks): exact rational checks and package audit.
 - [palomar-submission.zip](palomar-submission.zip): self-contained source submission bundle, following the reference directory layout.
 - [SUBMISSION.md](SUBMISSION.md): submission contents and commands.
 
-## Verification actually performed
+## Reproduction
 
-Three agents reviewed the mathematics and Lean source. The two new geometric bridges and the discontinuous classification received independent reviews. Exact arithmetic independently checked the signed distance quadratics, Laplace polynomial, binary triples, **290 finite metrics / 94,540 pair distances**, and fixed-taxon supremum-norm embeddings with **567 pair distances / 8,694 strict triples**. Source checks verify the 42 Challenge/Solution statements and copied definitions against the proof library, inspect proof-hole and added-axiom absence, and validate the metadata schema and archive contents.
-
-This is **not a claim of Lean compilation or kernel verification**. The only `sorry` terms are the 42 deliberate Challenge placeholders. The proof library and Solution contain none. The proof-development environment is pinned to Lean/Mathlib `v4.37.0-rc1`, matching the reference layout. The paper distinguishes every external classical theorem from the finite coordinate/algebraic formal targets.
-
-Run the completed non-Lean checks from this directory (the schema audit uses the versions in `checks/requirements.txt`):
+The rational checker tests signed distance quadratics, the Laplace polynomial, binary triples, finite metrics and fixed-taxon cube embeddings. The source checker compares definitions and target types and validates the metadata. See `checks/requirements.txt` for the schema dependencies.
 
 ```sh
 python checks/verify.py
@@ -48,5 +47,3 @@ python checks/cube_verify.py
 python checks/source_audit.py
 python lean/scripts/sync_challenge_defs.py --check
 ```
-
-No submission to Palomar or journal publication is implied by the presence of the bundle.

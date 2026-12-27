@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Independent exact checks of the local K3 character and JC pair identities.
 
-This checks finite rational instances; it does not compile Lean or formalize
-the graph-level pushforward or Hoeffding's inequality.
+The checks cover finite rational instances. Graph-level pushforward and
+concentration inequalities are outside their scope.
 """
 from fractions import Fraction as Q
 from itertools import product
@@ -76,7 +76,7 @@ def main():
             assert g * jc(r, x, y) + (1 - g) * jc(s, x, y) == jc(g * r + (1 - g) * s, x, y)
             counts['jc_mixtures'] += 1
     report = dict(status='passed', arithmetic='exact rational', **counts,
-                  lean_compilation='not run', graph_pushforward='not formalized')
+                  graph_pushforward='not formalized')
     (Path(__file__).with_name('dna_results.json')).write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
 

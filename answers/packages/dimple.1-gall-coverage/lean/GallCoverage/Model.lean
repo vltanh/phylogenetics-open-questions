@@ -1,4 +1,15 @@
-import Mathlib
+module
+
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Field.Defs
+
+set_option autoImplicit false
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -21,11 +32,14 @@ def sameGall {X : Type*} (a b : Gall X) : Prop :=
 
 def suffixClusters {X : Type*} [DecidableEq X] : List X → Finset (Finset X)
   | [] => ∅
-  | x :: xs => insert ((x :: xs).toFinset) (suffixClusters xs)
+  | [_] => ∅
+  | x :: y :: xs => insert ((x :: y :: xs).toFinset) (suffixClusters (y :: xs))
 
 inductive Topology (X : Type*) where
   | gall (hybrid : X) (sides : Multiset (List X))
   | tree (clusters : Finset (Finset X))
+
+def chosen {X : Type*} [DecidableEq X] (Y : Finset X) (xs : List X) := xs.filter (fun x => decide (x ∈ Y))
 
 def observeGall {X : Type*} [DecidableEq X] (g : Gall X) (selected : Finset X) : Topology X :=
   let left := g.left.filter (fun x => decide (x ∈ selected))

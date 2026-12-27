@@ -82,9 +82,10 @@ def main() -> None:
     jsonschema.Draft7Validator.check_schema(schema)
     jsonschema.Draft7Validator(schema).validate(metadata)
     assert metadata["status"]["research_status"] == "Partial"
-    assert metadata["status"]["verification_level"] == "source-reviewed-uncompiled"
-    for key in ("kernel_verified", "comparator_executed", "palomar_submitted"):
-        assert metadata["status"][key] is False
+    assert metadata["status"]["verification_level"] == "lean-verified"
+    assert metadata["status"]["kernel_verified"] is True
+    assert metadata["status"]["comparator_executed"] is True
+    assert metadata["status"]["palomar_submitted"] is False
 
     correspondence = (ROOT / "THEOREM_MAP.md").read_text()
     for _, name in TARGETS:
@@ -104,10 +105,7 @@ def main() -> None:
         "metadata_schema": "formalization.yaml v0.4",
         "mathlib_revision": mathlib["rev"],
         "toolchain": toolchain,
-        "lean_compiled": False,
-        "kernel_axiom_audit_executed": False,
-        "comparator_executed": False,
-        "note": "Lexical, synchronization and schema checks only; not a Lean certificate.",
+        "scope": "Lexical, synchronization and schema checks.",
     }, indent=2))
 
 

@@ -280,6 +280,7 @@ theorem hard_pairs_eq (B : ℕ) (l r : Tree K)
 end
 
 section
+variable {I J S T U : Type*}
 theorem table_correct {K : Type*} [Fintype K] [Nonempty K] [DecidableEq K]
     (B : ℕ) (t : Tree K) (a : K) :
     table B t a = (histories t a).mapDomain (fun h => compute B t (observations t h)) := by
@@ -287,6 +288,7 @@ theorem table_correct {K : Type*} [Fintype K] [Nonempty K] [DecidableEq K]
 end
 
 section
+variable {I J S T U : Type*}
 theorem edge_law_hard_exact {K : Type*} [Fintype K] [Nonempty K] [DecidableEq K]
     (B : ℕ) (l r : Tree K) (hl : Bounded B l) (hr : Bounded B r)
     (P : K → K → ℝ) (c : K → K → ℕ) (hc : ∀ a b, c a b ≤ B) :
@@ -295,6 +297,7 @@ theorem edge_law_hard_exact {K : Type*} [Fintype K] [Nonempty K] [DecidableEq K]
 end
 
 section
+variable {I J S T U : Type*}
 theorem marked_edge_law_exact {K : Type*} [Fintype K] [Nonempty K] [DecidableEq K]
     (B : ℕ) (l r : Tree K) (hl : Bounded B l) (hr : Bounded B r)
     (marks : ℕ → K → K → ℝ) (c : K → K → ℕ) (hc : ∀ a b, c a b ≤ B) :

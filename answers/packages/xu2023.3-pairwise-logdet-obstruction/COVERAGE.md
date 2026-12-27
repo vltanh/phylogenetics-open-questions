@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-All declarations below are in namespace `PairwiseBlob`. The independent Challenge and Solution repeat the same statements in namespace `PairwiseBlobChallenge`. They are **complete, source-reviewed proof drafts, uncompiled**. The map describes mathematical scope, not an executed kernel verdict.
+The library uses `PairwiseBlob`. Challenge and Solution use `PairwiseBlobChallenge`. The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 
 | Paper claim | Lean declaration(s) | Exact content |
 | --- | --- | --- |

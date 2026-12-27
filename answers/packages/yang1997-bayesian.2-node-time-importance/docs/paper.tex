@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RV}{\operatorname{RV}}
+\newcommand{\Beta}{\operatorname{Beta}}
+\newcommand{\E}{\mathbb{E}}
+\title{Importance sampling for a ranked phylogeny's ordered node times}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed ranked history in Yang and Rannala's strict-clock integral, we express the ordered birth--death times through independent beta variables. A defensive product-beta proposal gives an unbiased estimate and a finite second moment. Its normalized variance can be compared directly with that of the prior-draw estimator. We give an explicit family of complete binary clock alignments whose time posterior is exactly a shifted product beta in these coordinates, and a sufficient bound that extends the variance improvement to perturbed likelihoods.
+\end{abstract}
+
+\section{The ranked-history integral}
+
+Yang and Rannala fix the root age at one, the labeled history $\tau$, and the substitution parameters in the inner integral \cite[pp.~717--720, Eqs.~(3), (8)--(15) and (17)]{yr}. Their $d=s-2$ nonroot internal ages have a prescribed rank order. Index them from youngest to oldest here, $0<t_1<\cdots<t_d<1$. Let $\eta$ denote the birth and death parameters, with the sampling fraction treated as specified. Write $F_\eta$ for the cumulative distribution with the single-age density in Eq.~(14), and suppose it is continuous and strictly increasing from $0$ to $1$ on $[0,1]$. Conditional on $\eta$, the ages are its $d$ order statistics. In their hierarchical version $\eta$ is drawn from its hyperprior $\nu$. Empirical Bayes uses a point mass $\nu$. With the sequence likelihood $L_\tau(t)$, the target is
+\[
+ Z_\tau=\E_{\eta\sim\nu}\int_{0<t_1<\cdots<t_d<1}
+       L_\tau(t)\,d!\prod_{j=1}^d F_\eta'(t_j)\,dt.
+\]
+The displayed density assumes the conditional birth--death law is absolutely continuous. Eq.~(13) averages $L_\tau$ on draws from this prior. The question on p.~723 asks whether biasing these draws toward important regions can improve the integration. The construction below estimates this same conditional marginal likelihood of a \emph{ranked} history after changing the time proposal.
+
+\section{Product coordinates and importance weights}
+
+\begin{proposition}\label{prop:coord}
+Set $u_j=F_\eta(t_j)$ and $u_{d+1}=1$. The ratios $v_j=u_j/u_{j+1}$ are independent with $v_j\sim\Beta(j,1)$ conditionally on $\eta$, with joint density $p(v)=\prod_{j=1}^d jv_j^{j-1}$. The inverse $t_j=F_\eta^{-1}(\prod_{\ell=j}^d v_\ell)$ maps the open cube to the ranked age chamber.
+\end{proposition}
+\begin{proof}
+The $u_j$ are uniform order statistics, with joint density $d!$ on their chamber. In the inverse product map the derivative of $u_j$ with respect to $v_j$ is $u_{j+1}$. The derivative matrix is upper triangular, so the Jacobian is $\prod_{j=1}^d u_{j+1}=\prod_{j=1}^d v_j^{j-1}$. Multiplying by $d!$ gives the product density. This is the uniform order-statistic ratio representation \cite{malmquist}\cite[Theorem~2(1)]{fischer}.
+\end{proof}
+
+In the product coordinates write $L(\eta,v)$ for $L_\tau(t)$. For each $\eta$ use a normalized guide density $g_\eta(v)$, for example a product of beta densities with positive shapes. Take $0<\delta<1$ and set
+\[
+ q_\eta(v)=\delta p(v)+(1-\delta)g_\eta(v).
+\]
+Draw $\eta$ from $\nu$ and choose the component with probabilities $\delta$ and $1-\delta$. Sample $v$, reconstruct the ages using Proposition~\ref{prop:coord}, and evaluate
+\[
+ W=\frac{L(\eta,v)p(v)}{q_\eta(v)}.
+\]
+Use the complete mixture density in the denominator. A guide can be supplied from a likelihood approximation or fitted to a separate pilot sample. The reference implementation obtains moment-matched beta shapes using prior pilot draws weighted by their likelihoods, then freezes the guide for the estimate.
+
+\begin{theorem}\label{thm:mixture}
+If $0<Z=\E_{\nu p}L$, $L\ge0$, and $\E_{\nu p}L^2<\infty$, then $\E_{\nu q}W=Z$ and $\E_{\nu q}W^2\le \E_{\nu p}L^2/\delta$. For $f(\eta,v)=L(\eta,v)p(v)/Z$, write
+\[
+ \RV(h)=\int f^2/h\,d\nu\,dv-1
+\]
+for the relative variance per draw from $\nu(d\eta)h_\eta(v)\,dv$ when $h$ covers the support of $f$. Then
+\[
+ \RV(q)\le\delta\RV(p)+(1-\delta)\RV(g)
+\]
+if $\RV(g)$ is finite. In particular, any guide with strictly smaller relative variance than the prior gives a strict gain in the defensive mixture.
+\end{theorem}
+\begin{proof}
+Since $q_\eta\ge\delta p$, cancellation of $q_\eta$ gives the mean and
+$\E_{\nu q}W^2=\int L^2p^2/q_\eta\le\int L^2p/\delta$.
+The prior component is the defensive mixture mechanism of Hesterberg \cite[Section~6.1, Eqs.~(6.1)--(6.2)]{hesterberg}. For the last inequality apply convexity of the reciprocal on positive densities at each point where $f>0$, then integrate. Subtracting one gives the stated relative variance. Taking independent draws divides the variance of the estimator by the draw count.
+\end{proof}
+
+\begin{proposition}\label{prop:perturb}
+Let $L_0\ge0$ with positive prior mean $Z_0$ and finite relative variance under the prior. Assume $aL_0\le L\le bL_0$ for constants $0<a\le b$ and take the guide to be the normalized joint density $f_0=L_0p/Z_0$. This proposition uses the joint defensive mixture of $\nu p$ and the law with density $f_0$ relative to $d\nu\,dv$. It gives the conditional proposal above when the guide has unchanged $\eta$ marginal, in particular when $\eta$ is fixed. Put $R=b/a$. Then
+\[
+ \RV(f_0)\le\frac{(R-1)^2}{4R},
+ \qquad
+ \RV(p)\ge\frac{1+\RV_0(p)}{R^2}-1,
+\]
+where $\RV_0$ refers to $L_0$. If the first bound is strictly below the second, the defensive mixture strictly improves on the prior for $L$.
+\end{proposition}
+\begin{proof}
+Under $f_0$ let $X=L/L_0$, defined arbitrarily where $L_0=0$. Its mean $m$ lies in $[a,b]$. Since $(X-a)(X-b)\le0$, its relative variance is at most $(b-m)(m-a)/m^2$. This is maximized at $m=2ab/(a+b)$, giving the first inequality. Under $\nu p$ use $\E L^2\ge a^2\E L_0^2$ and $Z\le bZ_0$ to get the second. Apply Theorem~\ref{thm:mixture}, whose proof also holds for a joint mixture.
+\end{proof}
+
+\section{Explicit variance gains under a clock}
+
+\begin{theorem}\label{thm:tilt}
+Fix $\eta$ and suppose $L=C\prod_{j=1}^d u_j^{a_j}$ with $C>0$ and $a_j\ge0$. Write $A_\ell=\sum_{j\le\ell}a_j$. Then
+\[
+ Z=C\prod_{\ell=1}^d\frac{\ell}{\ell+A_\ell},\qquad
+ 1+\RV(p)=\prod_{\ell=1}^d\frac{(\ell+A_\ell)^2}
+                                {\ell(\ell+2A_\ell)} .
+\]
+The posterior ratio coordinates are independent $\Beta(\ell+A_\ell,1)$. A defensive mixture with this product guide satisfies $\RV(q)\le\delta\RV(p)$, a strict improvement if any exponent is positive.
+\end{theorem}
+\begin{proof}
+The product transform changes the likelihood into $C\prod_{\ell=1}^d v_\ell^{A_\ell}$. Integrating a $\Beta(\ell,1)$ variable to a power $A$ gives $\ell/(\ell+A)$. This gives the first and second moments and shows the product posterior shapes. The guided estimator with this posterior alone has zero variance, so Theorem~\ref{thm:mixture} gives the bound. With a positive exponent the prior-draw likelihood is nonconstant and its variance is positive.
+\end{proof}
+
+\begin{corollary}\label{cor:cfn}
+Use the complete-sampling pure-birth prior of rate $\lambda>0$ with root age one and the stationary symmetric binary continuous-time substitution model of rate $r>0$. Consider a fixed ranked tree of at least four tips in which every tip belongs to a cherry, and $N\ge1$ fully observed sites with opposite states at the tips of each cherry. When $\lambda=4r$, Theorem~\ref{thm:tilt} applies with exponent $N$ at each cherry's age rank and zero at the other ranks. On a three-tip tree it applies with the single nonroot age exponent $N$ if every site has opposite states at the sister pair, with the singleton tip observed as well. For the three-tip case, $Z=((1-e^{-\lambda})/8)^N/(N+1)$ and $\RV(p)=N^2/(2N+1)$.
+\end{corollary}
+\begin{proof}
+The branch transition probabilities are $(1\pm e^{-2rt})/2$ for equal and unequal states respectively \cite[Model 1]{sainudiin}. Given either state at a cherry parent of age $t$, the specified opposite leaf states have joint probability $(1-e^{-4rt})/4$. Both parental states give the same factor. Conditional independence below the cherries allows each factor to be taken outside the sum over internal states, which leaves total probability one. In the three-tip case the remaining observed tip has probability $1/2$ by stationarity. Multiply over independent sites. With no extinction and complete sampling, the one-age prior density in Yang and Rannala's Eq.~(14) is proportional to $\lambda e^{-\lambda t}$ and
+\[
+ F_\lambda(t)=\frac{1-e^{-\lambda t}}{1-e^{-\lambda}}.
+\]
+Consequently the likelihood with $\lambda=4r$ is the required monomial in the uniform coordinates. The formulas follow from Theorem~\ref{thm:tilt}.
+\end{proof}
+
+For the same alignments keep $\lambda$ fixed, use the matched-rate likelihood as $L_0$, and let $\gamma=4r/\lambda$ vary. The factor $(1-e^{-4rt})/(1-e^{-\lambda t})$ lies between $\min(1,\gamma)$ and $\max(1,\gamma)$ for every $t>0$. This follows from monotonicity of $1-e^{-x}$ and the identity $(1-e^{-x})/x=\int_0^1e^{-xs}\,ds$, which decreases in $x$. If there are $c$ cherries, Proposition~\ref{prop:perturb} applies with $R=\max(\gamma,\gamma^{-1})^{cN}$. Its strict condition holds on an open interval of rates about $\gamma=1$ since the prior relative variance at the matched rate is positive. At the matched rate the analytic formula itself evaluates the integral. The perturbed case gives a variance improvement without requiring that the likelihood be an exact monomial.
+
+\newpage
+\section{Prior work and use inside MCMC}
+
+Fourment et al.\ benchmark importance and bridge methods for fixed \emph{unrooted} topologies with unconstrained branch lengths, under JC69 \cite[Methods, Model and Approaches]{fourment}. Their proposal fits use a different branch-length domain. The discordant sister-tip site factor is the clock specialization of the triplet formula of Sainudiin and York \cite[Eq.~(6)]{sainudiin}. They construct interval envelopes for posterior sampling over compact clock-tree boxes with uniform priors \cite[Eq.~(3) and Theorems~6--7]{sainudiin}. Bridge sampling uses draws from both an auxiliary law and a target law \cite[Eq.~(2.3)]{meng}; here production draws are directly available from the prior and guide. The proposal is supported on the specified ranked history throughout. The variance guarantee compares likelihood evaluation counts, and the pilot and proposal computations add cost. The explicit gain concerns the stated likelihood families and the perturbation condition.
+
+A marginal likelihood estimate for a history and a proposal to move between histories are separate quantities. For an exact pseudo-marginal sampler, keep the current history's random estimate and its generating random variables on rejection. With nonnegative unbiased estimates, the extended target weights each history's auxiliary law by the estimate and its prior, giving the history posterior on marginalization \cite[Section~2]{andrieu}. An approximate ratio obtained by independently refreshing both numerator and denominator at every step requires its own invariance argument.
+
+\begin{thebibliography}{9}
+\bibitem{yr} Z. Yang and B. Rannala. Bayesian phylogenetic inference using DNA sequences: A Markov chain Monte Carlo method. \emph{Molecular Biology and Evolution} 14 (1997), 717--724. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025811}{DOI}.
+\bibitem{malmquist} S. Malmquist. On a property of order statistics from a rectangular distribution. \emph{Skandinavisk Aktuarietidskrift} 33 (1950), 214--222. \href{https://doi.org/10.1080/03461238.1950.10432043}{DOI}.
+\bibitem{fischer} T. Fischer and U. Kamps. On the existence of transformations preserving the structure of order statistics in lower dimensions. \emph{Journal of Statistical Planning and Inference} 141 (2011), 536--548. \href{https://doi.org/10.1016/j.jspi.2010.06.028}{DOI}.
+\bibitem{hesterberg} T. Hesterberg. Weighted average importance sampling and defensive mixture distributions. \emph{Technometrics} 37 (1995), 185--194. \href{https://doi.org/10.1080/00401706.1995.10484303}{DOI}.
+\bibitem{sainudiin} R. Sainudiin and T. York. Auto-validating von Neumann rejection sampling from small phylogenetic tree spaces. \emph{Algorithms for Molecular Biology} 4 (2009), 1. \href{https://doi.org/10.1186/1748-7188-4-1}{DOI}.
+\bibitem{fourment} M. Fourment, A. F. Magee, C. Whidden, A. Bilge, F. A. Matsen IV and V. N. Minin. 19 dubious ways to compute the marginal likelihood of a phylogenetic tree topology. \emph{Systematic Biology} 69 (2020), 209--220. \href{https://doi.org/10.1093/sysbio/syz046}{DOI}.
+\bibitem{meng} X.-L. Meng and W. H. Wong. Simulating ratios of normalizing constants via a simple identity. \emph{Statistica Sinica} 6 (1996), 831--860. \href{https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n43/j6n43.htm}{Journal page}.
+\bibitem{andrieu} C. Andrieu and G. O. Roberts. The pseudo-marginal approach for efficient Monte Carlo computations. \emph{Annals of Statistics} 37 (2009), 697--725. \href{https://doi.org/10.1214/07-AOS574}{DOI}.
+\end{thebibliography}
+\end{document}

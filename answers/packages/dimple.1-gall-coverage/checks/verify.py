@@ -1,4 +1,4 @@
-"""Synthetic rooted graph, missing-triple and native-grouping verification."""
+"""Synthetic rooted graph, missing-triple and raw grouping verification."""
 
 from collections import Counter
 from fractions import Fraction
@@ -11,6 +11,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 from gall_coverage import first_fit, gall, induced, predecessors, schedule, signature, triple_probability
+from chain import check_chains
+from parity import check_parity
+from applications import check_orders, check_actions, check_laws, check_hidden, check_menus
 
 
 def choices(labels, minimum=1):
@@ -182,7 +185,7 @@ def check_grouping(stats):
             observed = set()
             rounds = list(schedule(labels, capacity))
             m = ceil(n / (capacity // 3))
-            assert len(rounds) <= 16 * m*m
+            assert len(rounds) <= 4 * m*m
             for permutation in rounds:
                 assert sorted(permutation) == list(labels)
                 groups = first_fit(((x, 1) for x in permutation), capacity)
@@ -221,6 +224,13 @@ def main():
     check_restriction_composition(stats)
     check_published_level_three(stats)
     check_grouping(stats)
+    check_orders(stats)
+    check_actions(stats)
+    check_hidden(stats, isomorphic)
+    check_laws(stats, all_galls)
+    check_menus(stats)
+    check_parity(stats)
+    check_chains(stats, isomorphic)
     print(json.dumps(dict(stats), indent=2, sort_keys=True))
 
 

@@ -19,4 +19,4 @@ manifest=json.loads((root/'lean/lake-manifest.json').read_text())
 mathlib=next(p for p in manifest['packages'] if p['name']=='mathlib')
 assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 assert (root/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
-print('Source checks passed; Lean/Comparator/NanoDa were not executed.')
+print('Source checks passed.')
