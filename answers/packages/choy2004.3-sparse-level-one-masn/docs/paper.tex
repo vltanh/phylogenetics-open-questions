@@ -1,210 +1,656 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Subquadratic maximum agreement for level-one phylogenetic networks},pdfauthor={The-Anh Vu-Le}}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\title{Sparse dynamic programming for maximum agreement of level-one networks}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\rank}{\rho}
+\newcommand{\Desc}{\mathcal D}
+\newcommand{\Anc}{\mathcal A}
+\newcommand{\Bmarks}{\mathcal B}
+\title{Subquadratic maximum agreement for level-one phylogenetic networks}
 \author{The-Anh Vu-Le}
-\date{2 December 2026}
+\date{}
 \begin{document}
 \maketitle
 \begin{abstract}
-The standard maximum agreement subnetwork algorithm for two rooted
-level-one phylogenetic networks fills a quadratic table. We enumerate
-only state pairs sharing a reachable leaf. If there are $K$ such pairs
-and $n$ common input labels, the exact score and an agreement tree take
-$O(n+K)$ deterministic time and space with integer-indexed labels.
-For longest root-to-leaf path lengths $h_1,h_2$ we have
-$K\le16n(h_1+1)(h_2+1)$. This makes the algorithm subquadratic on
-shallow inputs, allowing a linear number of reticulations.
+Two rooted level-one networks on $n$ labels admit an exact maximum
+topological agreement algorithm taking $O(n^{5/3})$ deterministic time
+and space. The output includes an agreement tree. The algorithm marks
+$O(n/b)$ vertices in each network so that a leaf has $O(b)$ local
+ancestors and each unmarked vertex has at most one first marked
+vertex below it. A pair of unmarked states without a common local label
+can be evaluated from marked rows and columns. A binary match at
+such a pair must send the local branch of each input into the
+continuation of the other. The resulting bound
+$O(n^2/b+nb^2)$ allows arbitrary height and a linear number of
+reticulations. A second algorithm takes $O(n+K)$ time and space for
+$K$ state pairs sharing a reachable label.
 \end{abstract}
 
-\section{Problem and scope}
-An input network is a rooted simple directed acyclic graph, with
-all vertices reachable from the root, outdegree at most two, and
-nonroot indegree one or two. No nonroot vertex has indegree and
-outdegree both one. Leaves have distinct labels in $\{1,\ldots,n\}$,
-with both inputs using all the labels. A reticulation has indegree two.
-The network is level one if each undirected biconnected component
-contains at most one reticulation. We count height in edges.
+\section{The agreement problem}
 
-We use topological agreement, with suppression after an edge deletion,
-as in Jansson and Sung \cite[\S1.1]{js}. A network can be switched by
-keeping one incoming arc at each reticulation. In its resulting rooted
-tree, restrict to a subset of leaf labels by taking the union of paths
-to those labels and then suppressing unary vertices, including a unary
-root. An agreement tree is a rooted binary leaf-labelled tree
-obtained in this way from each input. Equivalently, its edges can be
-represented by directed paths in each input, with
-such paths meeting only at the endpoints required by the tree.
-An optimal topological agreement subnetwork can be taken to be a
-tree: turn it into a switching and restrict to its original labelled
-leaves \cite[Lemma~9, proof]{js}. Thus the objective is the largest
-number of leaves of an agreement tree. An empty tree has score zero.
+Choy, Jansson, Sadakane and Sung ask whether their quadratic algorithm
+for two level-one networks can be sped up
+\cite[Theorem~3.4 and \S5, p.~146]{choy}. The result here answers the
+running-time question for the topological agreement recurrence of
+\cite[\S3]{choy} and \cite{choyj}, with suppression as specified in
+\cite[\S1.1 and Lemma~9]{js}. In the absence of reticulations this is
+maximum agreement subtree, for which Cole et al.\ give an
+$O(n\log n)$ algorithm on binary trees \cite{cole}. A network permits
+many different trees. The method below avoids enumerating the choices
+of parents.
 
-Choy et al.\ \cite[\S5, p.~146]{choy} ask whether the quadratic
-algorithm of their Theorem 3.4 for two level-one networks can be
-improved. The same question appears in their journal version
-\cite[Theorem~5 and \S5]{choyj}. The dynamic programming recurrence
-is topological, as the proof in \cite[Lemma~9]{js} makes explicit.
-The term \emph{subgraph} in \cite[\S1.1]{choy,choyj} also admits a
-literal reading with no further suppression. This changes the
-objective. For example, the triangle with arcs
-$r\to h$, $r\to x$, $x\to h$, $x\to a$, $h\to b$ has an agreement
-cherry on $a,b$ after keeping $x\to h$ and suppressing $r$ and $h$.
-The initial topological restriction to $\{a,b\}$ leaves the gall
-intact, and no vertex has the two arcs of the cherry to $a,b$.
-The results below concern the topological recurrence. Landry,
-Tremblay-Savard and Lafond's cherry-reduced agreement
-\cite{ltl} and Marchand et al.'s common contractions \cite{mcc}
-use different operations and objectives.
+A network is a finite simple rooted directed acyclic graph. All
+vertices are reachable from the root. Outdegrees are at most two.
+The root has indegree zero and every other vertex has indegree one or
+two. No vertex has indegree and outdegree both one. The leaves and
+only the leaves carry labels, each used once. Both inputs have the
+same labels $0,\ldots,n-1$. A vertex of indegree two is a
+\emph{hybrid}. We allow a hybrid leaf and a hybrid of outdegree two.
+In the level-one convention of \cite{choy}, an undirected block
+contains at most one vertex that is a hybrid in the network. The
+algorithm works as well when indegrees are counted within the block,
+as in \cite{choyj,js}. In particular a hybrid ending one cycle can
+start another.
 
-\section{A finite set of states}
-Each nontrivial undirected block is a cycle. Within a block with $b$
-vertices, every undirected degree is at least two, so it has at least
-$b$ edges. Acyclicity gives a source in the directed block. Since
-only one vertex can have indegree two, summing the block indegrees
-gives at most $b$ edges. Equality forces an undirected cycle with one
-source $s$ and one sink $h$. Its arcs are two directed arms from $s$
-to $h$. We call the block a gall. Two such cycles cannot share a
-vertex. A shared vertex would require degree at least four, hence
-indegree two in the network and therefore it would count as a
-reticulation in both blocks. Each block's unique reticulation is its
-sink and uses two distinct incoming arcs, requiring indegree four at
-the shared vertex.
+A switching keeps one parent at each nonroot vertex. Restrict the
+resulting rooted tree to any chosen labels by keeping the paths from
+the root to these labels and suppressing unary vertices, including a
+unary root. With no labels the result is empty. An agreement tree is
+obtainable in both inputs, with child orders immaterial. Its score
+is its leaf count. This gives the maximum agreement subnetwork
+objective with edge deletion and suppression. Indeed a shared network
+can be switched in the same way on both sides, then pruned to its
+labelled leaves \cite[Lemma~9]{js}. Any resulting paths lift through
+the initial topological restriction, since contracting a unary chain
+and merging parallel copies only shortens possible paths. Conversely
+a displayed tree uses directed paths that survive restriction to the
+tree's labels, up to suppression. Keeping those paths gives that
+agreement tree.
 
-A full state at a vertex includes all of its descendants. At a proper
-arm vertex a trimmed state cuts away the descendants of the gall's
-hybrid sink, including the sink itself. When assigning a trim to
-a child which is already that sink, use an empty state. We represent
-empty alternatives by the absence of a state. Each state either has a
-literal label or permits moving to one of finitely many descending
-states and, where possible, joining two disjoint descendants as
-a binary branch. At an ordinary vertex use its two child states (a
-missing child supplies no join). In a trimmed state on an arm, the
-arm continuation inherits the trim and an off-arm child is full.
-At a gall's split, use either full arm for a single descent. For a
-binary join either arm can be full, with the other trimmed at the
-hybrid. A direct arc to the hybrid therefore contributes an empty
-trimmed choice. Endpoints of a binary join can also be added as
-single-descent moves, since they are valid restrictions of an already
-allowed descent. All state arcs follow original child edges and both
-the incoming and outgoing state degrees are bounded by absolute
-constants.
+The meaning of deletion matters. Under a literal reading of
+\emph{subgraph} in \cite[\S1.1]{choy}, suppression might be permitted
+only in the initial restriction. Consider the network with arcs
+$r\to x,r\to h,x\to a,x\to h,h\to b$ and the cherry on $a,b$.
+Choosing $x$ as the parent of $h$ displays the cherry. Any restriction
+retaining both labels leaves the gall intact. There is no vertex
+with arcs directly to both $a$ and $b$, so no direct subgraph of
+both inputs has two leaves. The theorem concerns the recurrence
+with suppression. Agreement by cherry reduction \cite{ltl} and
+maximum common contraction \cite{mcc} have different objectives.
 
-These states can be constructed in linear time. A biconnected-component
-traversal (or the postorder in \cite[Theorem~6]{js} with nesting depth
-at most one) names each arm and sink. A state descriptor uses only its
-local child pointers and the flags for that gall. The input has
-$O(n)$ vertices by \cite[Lemma~2]{choyj} or
-\cite[Theorem~5]{js} at nesting depth at most one.
+\section{Structure and tree languages}
+
+Write $\Desc(x)$ for the descendants of $x$ and $\Anc(x)$ for
+its ancestors, both inclusive. Put $\rank(x)=|\Anc(x)|$. A
+\emph{gall} consists of distinct directed paths from a split $s$
+to a sink $h$, disjoint except at their endpoints. The lists of
+internal vertices on the two paths are its \emph{proper arms}.
+The sink has two incoming arcs. We use the condition that
+galls sharing at least two vertices have the same sink. This holds
+under either block convention. Each gall is a simple undirected
+cycle, and two cycles sharing two vertices belong to the same block.
+Both incoming arcs at each sink are in that block. Under the
+single-hybrid condition on simple cycles alone the same conclusion
+holds. Otherwise, for distinct sinks, neither can be on the other
+cycle. The arc of the second cycle through its sink between the
+nearest intersections has distinct ends and interior off the first
+cycle. The path on the first cycle between these ends through its
+sink completes a simple cycle containing both sinks.
+
+\begin{lemma}\label{lem:galls}
+Let $v$ be the vertex count. Then $v\le4n$. Each hybrid $h$ has
+a gall with a unique split $s$. Its proper arms have no hybrids,
+and the split and proper arms for distinct sinks are disjoint.
+If the proper arms have lengths $l,m$ in vertices, then
+$\rank(h)=\rank(s)+l+m+1$.
+Among the ancestors of any vertex there are at most two vertices
+of any one rank. With height at most $H$ in edges, each vertex
+has at most $2(H+1)$ ancestors.
+\end{lemma}
+\begin{proof}
+For the two parents of a hybrid take a common ancestor of largest
+rank. Paths from there to the parents have no further vertex in
+common and give the gall upon appending the final arcs. If an
+internal arm vertex were a hybrid, its own gall would share it and
+its arm predecessor with the given gall, which is impossible.
+Two galls using a vertex as an internal arm vertex share the
+incoming arc there. A split uses both outgoing arcs, so if a split
+is shared with a split or proper arm there is a shared outgoing arc.
+This proves the disjointness assertion for distinct sinks.
+
+For any vertex with children $a,b$ having a common descendant $z$,
+choose a common descendant of $a,b$ of smallest rank among ancestors
+of $z$. Paths to this vertex through $a,b$ give a gall, by minimality.
+Thus if there is a gall there with sink $h$, every common descendant
+of the children is below $h$. Conversely both children reach $h$.
+The two incoming arcs of $h$ are fixed. Going back from their tails,
+the proper arms have unique predecessors until the paths meet at
+$s$. This first meeting determines $s$ uniquely. In more detail,
+an internal point of one arm cannot reach the tail on the other arm.
+Such a tail would be a common descendant of the two children, hence
+below $h$ despite having an arc to $h$. If the other arm is direct,
+its tail is $s$ and the claim follows by acyclicity. Any other
+common ancestor of the tails is therefore above $s$, since
+tracing parents from $h$ visits only the arms before reaching $s$.
+
+Consequently the ancestors of $h$ are the disjoint union of
+$\Anc(s)$, the proper arms and $\{h\}$. Ranks strictly increase
+along paths, giving the formula and the rank multiplicity bound
+by induction. A nonhybrid nonroot adds just itself to the ancestors
+of its parent. The ancestors of a vertex can also be covered by
+two paths from the root to that vertex. At an ordinary arc extend
+both paths by that arc. At a gall extend the two paths to $s$ by
+opposite arms to $h$. This proves the height assertion.
+
+Let $d$ be the number of vertices of outdegree two and $j$ the
+number of hybrids. Equality of indegree and outdegree sums gives
+$d=n+j-1$. Each gall charges its split and a proper arm vertex.
+There is a proper vertex because parallel arcs are excluded. It has
+indegree one and a successor, hence outdegree two. These charges
+are disjoint, so $2j\le d$. Only the root and hybrids can be unary.
+Thus $v\le n+d+j+1\le4n$.
+\end{proof}
+
+A \emph{full} state at $x$ has region $\Desc(x)$. A \emph{trimmed}
+state at a proper arm vertex $x$ of a gall with sink $h$ has
+region $\Desc(x)\setminus\Desc(h)$. At every other vertex the
+trimmed state is inactive and accepts only the empty tree.
+There are two state indices per vertex. Each state is live unless
+declared inactive.
+
+Use the following grammar. Every state may generate the empty tree.
+A live state may give its own literal label if present. It may move
+to any live state at an immediate child whose region is included
+in its own. It may use two such moves at distinct children as
+a \emph{fork} when their regions are disjoint. A fork joins two
+nonempty accepted trees in either order. We denote a move by
+$u\to a$ and a fork by $u\to(a,b)$, allowing either orientation.
+
+\begin{lemma}\label{lem:states}
+The grammar at a full state generates exactly the switched,
+restricted trees rooted there. At a live trimmed state it generates
+the same trees with traversal stopped before the designated hybrid.
+There are at most four moves, sixteen ordered forks and four
+incoming moves per state. All descriptors can be built in linear time.
+\end{lemma}
+\begin{proof}
+A path entering $\Desc(h)$ from outside, for any hybrid $h$, must
+enter at $h$. Otherwise its first point $y$ inside has a parent
+below $h$ and a parent outside. The gall at $y$ from
+Lemma~\ref{lem:galls} has split at or below $h$, since $h$ cannot
+be a proper arm vertex. Both parents of $y$ would be below $h$.
+
+Hence a full state can move to every live child state. For a trim
+at $h$, omit the child $h$ itself. If a child reaches $h$ it is on
+the arm and must inherit the trim. Indeed the child lies strictly
+between the split and $h$, and the ancestor decomposition puts it
+on an arm. For every other child all live choices are allowed by
+the entry property. A pair of moves at distinct children gives a
+fork unless the parent vertex is a split and both children are
+full. In fact any common descendant forces a gall at the parent.
+The child regions overlap only below its sink, and a trimmed child
+removes exactly this overlap. A direct child equal to that sink
+has no live trim.
+
+A switching can be recorded by the paths to the selected leaves
+before suppressing unary vertices. Call their union a trace. It is
+empty, a literal, a step to one child trace or a fork of disjoint
+nonempty traces. Parent uniqueness in a switching gives the
+disjointness. At a full split at most one trace can contain the
+sink. The other trace avoids its whole descendant region by the
+entry property and can be trimmed. A nonempty avoiding branch cannot
+start at the sink. In a trimmed state the same property passes the
+trim along the arm. This gives a grammar derivation by induction.
+
+Conversely, for a step, assign the selected child's incoming arc
+to its new parent. For a fork, merge the assignments in the two
+disjoint regions, assigning both first arcs to the fork vertex.
+Every noninitial vertex of the resulting trace has a prescribed
+parent. Arbitrarily complete the other assignments and retain
+exactly the literal labels of the trace. The unique parent path
+to each retained label passes through exactly its trace ancestors.
+Thus suppression gives precisely the derived tree. This argument
+works with an initial unary stem and with an empty trace.
+
+Each underlying edge allows at most two target flags. The indegree
+bound follows by applying the same count to the parents. For
+construction, process vertices in child-first order, passing an
+unresolved sink up each proper arm. One incoming signal from the
+children identifies an arm vertex. Two signals coincide and
+identify the split, where the signal stops. A hybrid starts its own
+signal after handling its children. These rules follow from the
+unique predecessor on each proper arm and the disjointness in
+Lemma~\ref{lem:galls}. They also count the arm lengths. With this
+information the move and fork tests above are local.
+\end{proof}
+
+\section{Scores and sparse support}
+
+Write $\Lambda(u)$ for the literals reachable by moves from state
+$u$, including a literal at $u$. Let $S(u,z)$ be the maximum
+leaf count of a tree accepted by both states, one from each input.
 
 \begin{lemma}\label{lem:score}
-For each pair of states $(u,v)$ the following recurrence gives the
-maximum agreement tree size. A literal pair with the same label
-gives one. A single descent in either state preserves the
-best obtained score. A binary join in both states contributes the sum
-of the scores of the two child pairs, with either pairing of the two
-children. Take the maximum of these options and zero.
-The result is positive precisely when the two states have a reachable
-label in common.
-\end{lemma}
-
-\begin{proof}
-Use induction on a child-first order. An embedded tree whose root falls
-below a child can descend. Otherwise the root uses both child arcs.
-In a full gall, only one arm can supply any descendants of the hybrid:
-the two root branches of an embedded tree cannot share that vertex.
-The other arm can be trimmed. If no root branch uses the hybrid
-descendants, either allocation is valid. In the trimmed and ordinary
-cases the two chosen child states are already disjoint. These are
-precisely the possibilities considered by the recurrence. Conversely,
-joining two embedded child trees from the disjoint choices gives an
-embedded tree, and a single descent preserves an embedding. A literal
-label is admissible on both sides exactly when it is reachable in both.
-A positive tree has at least one such label.
-\end{proof}
-
-\section{Sparse evaluation}
-Let $\Lambda(u)$ be the set of labels reachable from a state by
-single-descents, including its own label if present. Write
+In finite acyclic grammars whose fork children are moves, $S(u,z)$
+is the maximum of zero and the applicable options below.
 \[
-K=|\{(u,v):\Lambda(u)\cap\Lambda(v)\ne\varnothing\}|.
+\begin{array}{ll}
+1 & \text{if both literals exist and coincide},\\
+S(a,z),\ S(u,c) & \text{for moves }u\to a,\ z\to c
+     \text{ considered separately},\\
+S(a,c)+S(b,d) & \text{for forks }u\to(a,b),\ z\to(c,d).
+\end{array}
 \]
-A row stores only entries with strictly positive score, each paired
-with its second state. All other entries are interpreted as zero.
+The score is positive exactly when
+$\Lambda(u)\cap\Lambda(z)\ne\varnothing$.
+\end{lemma}
+\begin{proof}
+Acyclicity bounds derivation depth and gives an attained optimum.
+A common nonempty tree can use a move on either side, have a literal
+at both roots, or join the same two nonempty subtrees at both roots.
+These cases give the upper bound. For the lower bound use an
+optimal witness for each child pair. If one fork summand is zero,
+the moves admit the other witness alone. Otherwise form a binary
+join. The recurrence is triangular in child-first order. Any leaf
+of a positive tree gives a common reachable literal, and each common
+literal alone is feasible.
+\end{proof}
 
 \begin{theorem}\label{thm:sparse}
-With labels given as common integer indices, the maximum topological
-agreement score and an agreement tree for two level-one networks can be
-computed deterministically in $O(n+K)$ time and $O(n+K)$ space on a
-word RAM. If their heights are $h_1,h_2$, then
-\[
-K\le16n(h_1+1)(h_2+1).
-\]
-In particular, if both heights are $O(\log n)$, the time and space
-bounds are $O(n\log^2 n)$.
+Let $K$ be the number of state pairs with a common reachable label.
+The maximum agreement score and a tree attaining it take $O(n+K)$
+deterministic time and space. If the heights are $H_1,H_2$, then
+$K\le16n(H_1+1)(H_2+1)$.
 \end{theorem}
-
 \begin{proof}
-Process states of the first network in child-first order. For row $u$,
-use as seeds every second state that occurs in a stored child row of
-$u$. If $u$ is a literal, also seed the uniquely indexed literal state
-for its label in the second network. Search the reversal of the second
-state graph from these seeds. By induction on the first state and the
-definition of $\Lambda$, its visited vertices are exactly the second
-states with a label in common with $u$. A depth-first search yields
-a child-first ordering on these vertices by reversing its finishing
-order in the reversed graph. This makes every within-row recurrence
-dependency available when it is used. A dependency on a state outside
-this searched set has score zero by Lemma~\ref{lem:score}.
+Use the states of Lemma~\ref{lem:states} and the recurrence of
+Lemma~\ref{lem:score}. In child-first row order, seed a search in
+the reversed second grammar with the columns stored in the child
+rows and the matching literal if the current row has one. Its
+visited columns are exactly those with a common reachable label,
+by induction on the row. Use reverse finishing order of a depth-first
+search on the reversed graph for child-first evaluation within the
+row. Missing cells have value zero.
 
-For direct-address lookups, use one array indexed by the second
-states for the current row and a constant number of reusable arrays
-for the stored child rows. Load each child row by traversing its list
-of entries. Use stamps to distinguish a value written for this row from
-a stale one, so there is no full-array initialization per row. A stamp
-also marks visits in the search. The cost of seeding and loading a row
-over all its parents is bounded by a constant times its stored size
-because the first state graph has bounded indegree. At each visited
-second state there are a bounded number of reversed arcs and recurrence
-options. Therefore the total number of operations is $O(n+K)$ and the
-storage is the size of the sparse rows plus $O(n)$ reusable words.
-Scores, labels, stamps and pointers fit in a constant number of
-$O(\log(n+1))$-bit words.
+Load the stored child rows into direct-address arrays using row
+stamps. Keep a stamped array for the current row and stamps for
+search visits. Each stored entry is loaded at most four times and
+each visited column has at most four reversed arcs. The charge for
+vertices, entries, child loads and scanned reversed arcs is at most
+$v+w+9K\le9(n+K)$ for input sizes $v,w$ by Lemma~\ref{lem:galls}.
+Use constant work per charge. A cell stores a pointer to a leaf, a
+reused witness, or a new node with two earlier witnesses. A positive
+join combines disjoint label sets, so expanding the result takes
+$O(n)$ time.
 
-An entry can store an immutable witness pointer. A literal allocates
-one leaf, a descent reuses its witness, and a join with two positive
-scores allocates one binary node and points to two earlier witnesses.
-A join with only one positive score reuses that witness.
-This adds constant work per entry. Lemma~\ref{lem:score} ensures that
-the child label sets of a retained join are disjoint. The final tree
-can therefore be expanded from its witness pointer in $O(n)$ time.
-
-For the height bound, fix a label $a$. All root-to-$a$ paths in an
-undirected block decomposition follow the same chain of blocks.
-Within each gall along this chain there are at most two local path
-choices. Concatenating the first choice at every block gives one
-root-to-$a$ path and concatenating the second (or the same path if
-there is only one choice) gives another. Their union contains every
-vertex on a directed root-to-$a$ path. There are thus at most
-$2(h_i+1)$ ancestor vertices and at most $4(h_i+1)$ states whose
-reachable labels include $a$ in network $i$. Each compatible pair is
-counted for at least one $a$. Summing the product bound over $n$ labels
-proves the inequality.
+Each label has at most $2(H_i+1)$ ancestor vertices by
+Lemma~\ref{lem:galls} and hence at most $4(H_i+1)$ possible
+ancestor states on side $i$. Summing their product gives the bound.
 \end{proof}
 
-Caterpillars can have $K=\Theta(n^2)$. Two copies with the same
-label order have quadratically many pairs from the ancestor states
-of a deepest labelled leaf. The theorem therefore leaves open a
-worst-case subquadratic algorithm on all inputs. The executable check
-compares the sparse recurrence and its witness against explicit
-switchings and every leaf subset on small graphs.
+Identically ordered caterpillars have $K=\Theta(n^2)$ because a
+deepest literal is visible at every full state on the spine. The next
+algorithm omits many positive entries as well.
 
-The-Anh Vu-Le directed this contribution. OpenAI Codex developed the
-sparse algorithm and proof, checked the source formulations, and prepared
-the paper, executable checks, and Lean statement draft.
+\section{Choosing a small set of marked vertices}
+
+Work on one network at a time and let $b\ge1$ be an integer.
+For a set $B$ of marked vertices, a first mark below $x$ is a
+marked vertex reached from $x$ by a path whose vertices before its
+last one are unmarked. The length-zero path is allowed. A vertex
+$y$ is \emph{near} $x$ from above if a path goes from $y$ to $x$
+without meeting a mark after $y$.
+
+\begin{lemma}\label{lem:seed}
+For each residue $r$ modulo $b$, let $P_r$ contain the heads $y$
+of arcs $x\to y$ such that the integer interval
+$(\rank(x),\rank(y)]$ contains a number congruent to $r$.
+Then $\sum_r |P_r|\le4v$. For any $B\supseteq P_r$ and any $x$,
+at most $2b$ vertices are near $x$ from above.
+\end{lemma}
+\begin{proof}
+An ordinary arc increases rank by one. On entering a hybrid the
+increase is at most one plus the total number of proper arm
+vertices at that hybrid, by Lemma~\ref{lem:galls}. Each head has
+at most two parents and distinct hybrids have disjoint proper arms.
+Summing all rank increases gives at most $4v$, which pays for every
+residue occurrence.
+
+If $\rank(x)-\rank(y)\ge b$ on a path from $y$ to $x$, its successive
+rank intervals cover a number with the chosen residue. This forces a
+mark strictly after $y$. Near vertices therefore have one of the
+last $b$ possible ranks, with at most two such ancestors per rank
+by Lemma~\ref{lem:galls}.
+\end{proof}
+
+The least populated residue gives $P$ with $b|P|\le4v$. Ranks are
+computed from the root using the arm lengths. To find $P$, place
+heads in buckets by scanning the intervals. Process all incoming
+arcs at one head together, skipping a duplicate if the same head
+is already last in that bucket. This costs $O(v+b)$.
+
+\begin{lemma}\label{lem:separator}
+Any seed set $P$ extends to a set $B$ with $|B|\le4|P|$ such that
+each vertex has at most one first mark below it. Thus one can
+arrange simultaneously that $b|B|\le16v$ and that every vertex
+has at most $2b$ near vertices above it.
+\end{lemma}
+\begin{proof}
+Call a vertex \emph{active} if it reaches $P$. The active subgraph
+contains every parent of an active vertex. Let $J$ count active
+hybrids and $D$ vertices with two active children. Its sinks are
+in $P$, so degree balance gives $D\le J+|P|$. This also holds if
+the active set is empty. Each active hybrid owns its gall split,
+which has two active children. These owners are distinct by
+Lemma~\ref{lem:galls}. Mark $P$ and every vertex with two active
+children that is not an owner. This core has size at most $2|P|$.
+For each core vertex lying on a proper arm of an active hybrid,
+mark that hybrid's split as well. At most one extra mark is charged
+to each core vertex. Every mark is active.
+
+Proceed up the network. A marked vertex sees itself first.
+At an unmarked vertex with at most one active child there is at
+most one first mark by induction. An unmarked vertex with two
+active children must own a gall with active sink $h$. No proper arm
+vertex of this gall is in the core, since that would have marked
+the split. No such vertex is an extra mark, since extra marks
+are owners. Each proper arm vertex thus has exactly one active
+child, namely its arm continuation. Both arms forward the first
+mark of $h$, including the case in which one arm is a single arc.
+This proves uniqueness. Applying the construction to the least
+populated residue in Lemma~\ref{lem:seed} gives the final bounds.
+The activity and marking passes each take linear time.
+\end{proof}
+
+Mark both states at each marked vertex. The two sets of marked
+vertices will be $B,C$, with corresponding state sets
+$\Bmarks,\mathcal C$. For a state $u$, write $F(u)$ for the set
+of first marked states reachable by moves, and $L(u)$ for the
+local labels reachable without visiting any marked state.
+A \emph{local} state below $u$ is reachable by an entirely unmarked
+path of moves, possibly empty. A state is \emph{closed} if
+$F(u)=\varnothing$. Every label reachable from a closed state is
+local.
+
+\begin{lemma}\label{lem:statesep}
+Suppose the first mark below each vertex is unique when it exists
+and there are at most $2b$ near vertices above any vertex.
+Then $|F(u)|\le2$, each label is local to at most $4b$ states, and
+every fork at an unmarked state has a closed child. In child-first order
+$F(u)$ equals $\{u\}$ at marked states and the union of the child
+sets $F(a)$ over moves $u\to a$ otherwise.
+\end{lemma}
+\begin{proof}
+A path of state moves projects to a path of vertices. The possible
+first marked states differ by at most their flags. States carrying a
+given local label lie above its unique literal within the near
+vertices, with at most two flags per vertex. The set recurrence follows
+from the first move. If both fork children had a reachable first mark,
+their regions would both contain the same marked vertex. This
+contradicts the nested move regions and disjoint fork regions in
+Lemma~\ref{lem:states}. The argument applies to marked descendants
+of either flag because each reached state is live and contains its
+own vertex.
+\end{proof}
+
+\section{The formula for an omitted entry}
+
+Retain a pair $(u,z)$ if $u\in\Bmarks$ or $z\in\mathcal C$ or
+$L(u)\cap L(z)\ne\varnothing$. The first two conditions define
+the \emph{border}. At an omitted pair the two grammars may have
+large overlapping total label sets. They have disjoint local label
+sets.
+
+Write $G,H$ for the two grammars. For $x\in F(u)$ let $D_G(u,x)$
+be the set of states $a$ such that some local state below $u$
+has a fork $(a,d)$ with $x\in F(d)$. The state $a$ is the side
+branch and $d$ the continuation. Define $D_H$ analogously.
+With all empty maxima equal to zero, put
+\[
+ W_G(u,x,r)=\max_{a\in D_G(u,x)} S(a,r),\qquad
+ W_H(z,r,x)=\max_{c\in D_H(z,r)} S(x,c).
+\]
+Here $x$ is a marked state of $G$ and $r$ a marked state of $H$.
+
+\begin{lemma}\label{lem:shortcut}
+Assume finite acyclic grammars with moves to all fork children
+and at least one closed child at every unmarked fork. If
+$L(u)\cap L(z)=\varnothing$, then
+\[
+\begin{split}
+ S(u,z)=\max\Big\{&
+   \max_{x\in F(u)} S(x,z),\quad \max_{r\in F(z)} S(u,r),\\
+ &\max_{\substack{x\in F(u)\\r\in F(z)}}
+    \big(W_G(u,x,r)+W_H(z,r,x)\big)\Big\}.
+\end{split} \tag{1}
+\]
+\end{lemma}
+\begin{proof}
+Follow the initial moves in the two derivations of a common nonempty
+tree, stopping at a mark or the first literal or fork. A mark gives
+one of the first two bounds in (1). Otherwise a literal match is
+impossible. Hence both derivations have a local fork.
+
+Two closed branches cannot support a common nonempty tree here,
+since any leaf of that tree would give a common local label.
+In particular, if one whole starting state is closed, the opposite
+derivation must reach a mark before branching. Otherwise all children
+on the closed side are closed and some child on the other side is
+closed. This forces a closed pair. These arguments apply equally
+after any unmarked descents.
+
+Consequently each local fork has exactly one closed child, paired
+with the opposite continuation. Name the matched subtrees $X,Y$.
+If the closed child $a$ on the first side supplies $X$, the opposite
+continuation must send all of $X$ through a single first mark $r$
+by the preceding paragraph. Similarly the closed child $c$ on the
+second side sends its match for $Y$ through a single first mark $x$
+on the first side. Then $a\in D_G(u,x)$ and $c\in D_H(z,r)$. The
+total score is bounded by $S(a,r)+S(x,c)$, giving the final bound.
+
+For the reverse inequality, moves preserve a witness, so both
+single descents in (1) are feasible. For fixed $x,r$, positive
+maxima in both side tables can be realized independently. Take
+the local fork and continuation to $x$ attaining the first maximum
+and the local fork and continuation to $r$ attaining the second.
+Use the witness at $(a,r)$ in the first side branch and the
+opposite continuation. Use the witness at $(x,c)$ in the other
+two positions. The join is feasible by Lemma~\ref{lem:score}.
+If either maximum is zero the other is already feasible by moves.
+\end{proof}
+
+For example, suppose an unmarked binary node in the first grammar
+has a local leaf $a$ and a marked child carrying $b$. Exchange the
+roles of $a,b$ in the second grammar. Only one label can be matched
+after either single descent to a mark. The crossed term in (1)
+recovers the whole cherry.
+
+\section{Evaluating the compressed table}
+
+Let $s$ be a table of proposed retained scores, with arbitrary
+padding. In the side maxima substitute $s$ for $S$. The lookup
+$\operatorname{read}_s$ returns $s$ at retained pairs and (1),
+using these side maxima, elsewhere.
+
+\begin{lemma}\label{lem:updates}
+At a fixed marked $r$, the side table for $G$ is zero for $x\notin
+F(u)$ or marked $u$. Otherwise it is given by
+\[
+ W_G(u,x,r)=\max\Big\{
+  \max_{\substack{u\to(a,d)\\x\in F(d)}}s(a,r),\
+  \max_{u\to a} W_G(a,x,r)\Big\}. \tag{2}
+\]
+The symmetric rule applies to $H$. These updates determine every
+side entry used in (1). A lookup using the updated tables equals
+$\operatorname{read}_s$.
+\end{lemma}
+\begin{proof}
+In the side-branch description of Lemma~\ref{lem:shortcut}, the
+local path to a fork either has length zero or starts with a move.
+This gives (2) in both directions. A qualifying fork would imply
+$x\in F(u)$, and no local path starts at a marked state. These
+facts give the zero cases. Induction on child-first order gives
+uniqueness for each fixed opposite mark. Every entry consulted in
+the final term of (1) has the requisite marked opposite state.
+\end{proof}
+
+\begin{lemma}\label{lem:packed}
+The formula for an omitted pair consults only border cells below
+the pair, allowing equality in one coordinate. A table satisfying
+the recurrence of Lemma~\ref{lem:score} at each retained pair,
+with dependencies evaluated by $\operatorname{read}_s$, exists.
+Every such table gives $\operatorname{read}_s(u,z)=S(u,z)$ for
+all pairs.
+\end{lemma}
+\begin{proof}
+In the formula of Lemma~\ref{lem:shortcut}, both the single
+descents and each candidate in the side maxima have a marked
+coordinate. The coordinates are reachable by moves from the
+original pair, and at least one move is strict because the pair
+was omitted. The true scores restricted to retained cells, padded
+by zeros, give the true lookup everywhere by that lemma. They
+therefore satisfy the indicated equations by Lemma~\ref{lem:score}.
+
+For uniqueness, order each grammar children before parents and
+use lexicographic order on pairs. At a retained pair all recurrence
+reads are earlier, hence correct by induction. At an omitted pair
+the border cells just identified are earlier and retained. The
+formula therefore returns the correct value there as well.
+\end{proof}
+
+Let $v,w$ denote the vertex counts. Let $R$ be the retained set
+and put $U_i=\{u:i\in L(u)\}$ and $Z_i=\{z:i\in L(z)\}$.
+The charge used for the compressed algorithm is
+\begin{align*}
+ P &= \sum_i |U_i|\,|Z_i|,\\
+ Q &= v+w+P+|R|+
+      |\mathcal C|\sum_u |F(u)|+
+      |\Bmarks|\sum_z |F(z)|.
+\end{align*}
+The last terms count side-table slots in both orientations. In
+particular the charge pays for proposals before duplicate removal.
+
+\begin{lemma}\label{lem:account}
+For the separators with parameter $b$,
+\[
+\begin{aligned}
+ Q &\le v+w+32nb^2+12(w|B|+v|C|),\\
+ bQ &\le 40nb^3+6144n^2 .
+\end{aligned}
+\]
+For $b=\lfloor n^{1/3}\rfloor+1$ one has $Q^3\le6464^3 n^5$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:statesep}, $P\le16nb^2$. The border contributes
+at most $4(w|B|+v|C|)$ pairs, since there are two states per
+vertex. Hence $|R|$ is at most that number plus $P$.
+Each frontier has size at most two so the side tables contribute
+at most $8(v|C|+w|B|)$ slots in total. This gives the first bound.
+Using $b|B|\le16v$, $b|C|\le16w$ and $v,w\le4n$ from
+Lemma~\ref{lem:galls} yields the second. Since $n\ge1$, the
+chosen $b$ satisfies $n\le b^3\le8n$. Thus $bQ\le6464n^2$.
+Cube and cancel $n$.
+\end{proof}
+
+\begin{theorem}\label{thm:global}
+A maximum topological agreement tree of two binary rooted level-one
+networks and its leaf count can be found deterministically in
+$O(n^{5/3})$ time and space on a word RAM.
+\end{theorem}
+\begin{proof}
+Use the states of Lemma~\ref{lem:states} and the separators of
+Lemma~\ref{lem:separator} with $b=\lfloor n^{1/3}\rfloor+1$.
+Compute the frontiers by Lemma~\ref{lem:statesep}. All of this takes
+linear time. We give an implementation with $O(Q)$ cost.
+
+\paragraph{Scheduling.}
+For each label whose two literals are unmarked, search the reversed
+move graphs from the literals without entering marked states. Skip
+the label if either literal is marked, since its Cartesian product
+is then empty. Reuse visit stamps with the label index as stamp.
+This lists the necessary $U_i$ and $Z_i$ in time proportional to
+their lengths plus one per label, since the reverse degree is bounded.
+Place each pair in $U_i\times Z_i$ in a bucket
+indexed by its column. Process column buckets in child-first order.
+At a marked column append it to every row. At an unmarked column
+append it to each marked row and each proposed row, removing
+duplicates with a stamp per row. The proposal lists contain only
+unmarked rows. This produces sorted lists of retained columns in
+$O(n+P+|R|)$ time.
+
+\paragraph{Reads and updates.}
+Use a dense array along each marked row and column, indexed by the
+opposite state. Process the retained lists in child-first row order.
+For the current row and its bounded set of child rows use direct
+arrays indexed by the column, with the current row index as stamp.
+Load the retained child lists once for this row. Each list is loaded
+only a bounded number of times over all rows. A recurrence read in
+one of these rows either finds the entry immediately or uses (1).
+There is no search for a missing pair.
+
+At a retained cell $(u,z)$ evaluate the recurrence of
+Lemma~\ref{lem:score}. If $z$ is marked, compute the entries in (2)
+for $u$ with opposite mark $z$. The child scores and child side
+entries needed there are in earlier rows. If $u$ is marked,
+perform the symmetric computation at $z$ using earlier columns.
+Keep side entries with their border cells, indexed by the at most
+two frontier choices. Each shortcut read for an earlier omitted
+pair uses border cells and side entries earlier than that omitted
+pair. In particular a lookup never requires the current cell's
+unfinished side entries. Lemma~\ref{lem:updates} identifies these
+reads with $\operatorname{read}_s$, and Lemma~\ref{lem:packed}
+gives exactness at all pairs including the two full roots. Each
+cell has boundedly many dependencies and each read and update uses
+boundedly many operations.
+
+\paragraph{Witnesses and resources.}
+A side maximum saves its chosen subtree pointer. A shortcut joins
+the two selected pointers in the crossed case, reusing a nonempty
+pointer if the other is empty. A descent copies a pointer. These
+operations realize the score choices in the proof of (1). Even
+when a shortcut is evaluated afresh, it creates at most a constant
+number of nodes per recurrence call. The final tree expands in
+$O(n)$ time because its leaf labels are distinct.
+
+The local searches can also be charged directly to $Q$. When both
+literal states of a label are unmarked, the search lengths on the
+two sides sum to at most twice their product. Labels with a marked literal cost
+only the initial check. The arrays, lists and immutable witness nodes therefore take
+$O(Q)$ time and space. State indices, stamps, scores, and addresses
+use a constant number of $O(\log(n+1))$-bit words. The bound follows
+from Lemma~\ref{lem:account}.
+\end{proof}
+
+\section{Consequences and verification}
+
+Interleaving the sparse and separator algorithms until one finishes
+gives $O(n+\min\{K,n^{5/3}\})$ time and space. Thus logarithmic
+heights yield $O(n\log^2 n)$ while arbitrary heights retain the
+subquadratic guarantee. For unequal label sets let $n$ count the
+union. Suppress an initial unary root if necessary, and append
+missing labels one at a time as siblings of the current root under
+a fresh root. These new arcs create no gall. Read the score at the
+two embedded full roots of the original inputs. The subtrees there
+contain exactly the original labels, so the common tree uses only
+labels in the intersection.
+
+The Lean development specifies valid inputs, galls, switchings,
+grammar languages, the separators, and the scored table equations.
+It proves representation, existence and exactness of the tables,
+attainment of the optimum, the sparse support bound, and the
+integer inequalities for $Q$. The interpretation of block level
+through the gall condition, the array implementation and its
+word-RAM accounting, interleaving, and the padding argument for
+unequal label sets are mathematical arguments outside the kernel.
+The reference program tests the output trees against explicit
+switchings and checks both retained and omitted values against
+the full recurrence.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{choy} C. Choy, J. Jansson, K. Sadakane and W.-K. Sung.
 Computing the maximum agreement of phylogenetic networks.
 \emph{Electronic Notes in Theoretical Computer Science} 91 (2004), 134--147.
@@ -220,6 +666,12 @@ The maximum agreement of two nested phylogenetic networks.
 In \emph{New Topics in Theoretical Computer Science},
 Nova Science Publishers (2008), 119--141.
 \href{https://www.df.lth.se/~jj/Publications/nested12_NTTCS2008_corrected.pdf}{Corrected author manuscript}.
+
+\bibitem{cole} R. Cole, M. Farach-Colton, R. Hariharan, T. Przytycka
+and M. Thorup.
+An $O(n\log n)$ algorithm for the maximum agreement subtree problem
+for binary trees. \emph{SIAM Journal on Computing}.
+\href{https://doi.org/10.1137/S0097539796313477}{doi:10.1137/S0097539796313477}.
 
 \bibitem{ltl} K. Landry, O. Tremblay-Savard and M. Lafond.
 Finding agreement cherry-reduced subnetworks in level-1 networks.

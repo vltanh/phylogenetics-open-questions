@@ -1,221 +1,31 @@
 module
 
-public import Mathlib
-
-/-! An agreement tree is a topological restriction of a switching of each
-rooted level-one network. The label type is Fin n and each input uses all labels.
-Full and trimmed states give a common-leaf support for the dynamic program.
-The sparse transcript models stored rows and charges their sizes, dependencies
-and reversed arcs. The height bound counts directed path edges. -/
-
-open scoped BigOperators
+public import SparseMasn.Statements
 
 @[expose] public section
 
--- BEGIN SHARED DEFINITIONS
-namespace SparseMasn
-
-/-- A path specifies its subsequent vertices, excluding the start. -/
-def Follows {V : Type} (edge : V → V → Prop) (start : V) : List V → Prop
-  | [] => True
-  | next :: tail => edge start next ∧ Follows edge next tail
-
-def Reaches {V : Type} (edge : V → V → Prop) (u v : V) : Prop :=
-  u = v ∨ ∃ middle, Follows edge u (middle ++ [v])
-
-structure Network (labels vertices : ℕ) where
-  root : Fin vertices
-  children : Fin vertices → List (Fin vertices)
-  label : Fin vertices → Option (Fin labels)
-
-variable {n v w : ℕ}
-
-def Network.Edge (N : Network n v) (a b : Fin v) : Prop :=
-  b ∈ N.children a
-
-def Network.undirected (N : Network n v) (a b : Fin v) : Prop :=
-  N.Edge a b ∨ N.Edge b a
-
-def Network.parents (N : Network n v) (u : Fin v) : Finset (Fin v) :=
-  Finset.univ.filter (fun a => u ∈ N.children a)
-
-def Network.Hybrid (N : Network n v) (u : Fin v) : Prop :=
-  (N.parents u).card = 2
-
-def Network.Valid (N : Network n v) : Prop :=
-  (∀ u, (N.children u).Nodup ∧ (N.children u).length ≤ 2) ∧
-  (∀ u, ¬ ∃ middle, Follows N.Edge u (middle ++ [u])) ∧
-  (∀ u, Reaches N.Edge N.root u) ∧
-  (N.parents N.root).card = 0 ∧
-  (∀ u, u ≠ N.root →
-    ((N.parents u).card = 1 ∨ (N.parents u).card = 2) ∧
-    ¬ ((N.parents u).card = 1 ∧ (N.children u).length = 1)) ∧
-  (∀ u, (N.label u).isSome = true ↔ N.children u = []) ∧
-  ∀ a, ∃! u, N.label u = some a
-
-/-- Every undirected simple cycle contains at most one reticulation. -/
-def Network.LevelOne (N : Network n v) : Prop :=
-  ∀ (first : Fin v) (tail : List (Fin v)),
-    3 ≤ (first :: tail).length →
-    (first :: tail).Nodup →
-    Follows N.undirected first (tail ++ [first]) →
-    ∀ a ∈ first :: tail, ∀ b ∈ first :: tail, N.Hybrid a → N.Hybrid b → a = b
-
-/-- Trim target h for a proper arm vertex u of a gall with split s. -/
-def Network.ArmTarget (N : Network n v) (u h : Fin v) : Prop :=
-  N.Hybrid h ∧ ∃ (s : Fin v) (firstArm secondArm : List (Fin v)),
-    Follows N.Edge s (firstArm ++ [h]) ∧
-    Follows N.Edge s (secondArm ++ [h]) ∧
-    firstArm ≠ secondArm ∧
-    (∀ a ∈ firstArm, a ∉ secondArm) ∧
-    (u ∈ firstArm ∨ u ∈ secondArm)
-
-def Network.HeightAtMost (N : Network n v) (h : ℕ) : Prop :=
-  ∀ (path : List (Fin v)), Follows N.Edge N.root path → path.length ≤ h
-
-inductive Tree (labels : ℕ)
-  | empty
-  | leaf (label : Fin labels)
-  | join (left right : Tree labels)
-deriving DecidableEq
-
-def Tree.leafCount : Tree n → ℕ
-  | .empty => 0
-  | .leaf _ => 1
-  | .join left right => left.leafCount + right.leafCount
-
-def Tree.combine (left right : Tree n) : Tree n :=
-  match left, right with
-  | .empty, other => other
-  | other, .empty => other
-  | left, right => .join left right
-
-inductive SameTree : Tree n → Tree n → Prop
-  | empty : SameTree .empty .empty
-  | leaf (a : Fin n) : SameTree (.leaf a) (.leaf a)
-  | join {a b c d : Tree n} : SameTree a c → SameTree b d →
-      SameTree (.join a b) (.join c d)
-  | swapped {a b c d : Tree n} : SameTree a d → SameTree b c →
-      SameTree (.join a b) (.join c d)
-
-def Network.Choice (N : Network n v) (parent : Fin v → Fin v) : Prop :=
-  ∀ a, a ≠ N.root → N.Edge (parent a) a
-
-/-- Keep a chosen parent at each nonroot vertex and a chosen set of labels.
-Trimmed states remove the designated descendant hybrid and its downstream routes. -/
-def Network.switched (N : Network n v) (parent : Fin v → Fin v)
-    (kept : Finset (Fin n)) (trim : Option (Fin v)) : ℕ → Fin v → Tree n
-  | 0, _ => .empty
-  | fuel + 1, a =>
-    if some a = trim then .empty else
-    match N.label a with
-    | some label => if label ∈ kept then .leaf label else .empty
-    | none =>
-      ((N.children a).filter (fun child => parent child == a)).foldl
-        (fun result child => result.combine (N.switched parent kept trim fuel child)) .empty
-
-def Network.Displays (N : Network n v) (u : Fin v) (trim : Option (Fin v))
-    (tree : Tree n) : Prop :=
-  ∃ parent, N.Choice parent ∧ ∃ kept, SameTree tree (N.switched parent kept trim v u)
-
-abbrev State (vertices : ℕ) := Fin vertices × Bool
-
-structure Grammar (labels vertices : ℕ) where
-  literal : State vertices → Option (Fin labels)
-  descend : State vertices → List (State vertices)
-  join : State vertices → List (State vertices × State vertices)
-
-def Grammar.Edge (G : Grammar n v) (a b : State v) : Prop :=
-  b ∈ G.descend a
-
-def Grammar.ReachesLabel (G : Grammar n v) (s : State v) (a : Fin n) : Prop :=
-  ∃ t, Reaches G.Edge s t ∧ G.literal t = some a
-
-inductive Accepts (G : Grammar n v) : State v → Tree n → Prop
-  | empty (s : State v) : Accepts G s .empty
-  | literal {s : State v} {a : Fin n} :
-      G.literal s = some a → Accepts G s (.leaf a)
-  | descend {s t : State v} {tree : Tree n} :
-      G.Edge s t → Accepts G t tree → Accepts G s tree
-  | join {s a b : State v} {left right : Tree n} :
-      (a, b) ∈ G.join s → left ≠ .empty → right ≠ .empty →
-      Accepts G a left → Accepts G b right → Accepts G s (.join left right)
-  | swapped {s a b : State v} {left right : Tree n} :
-      (a, b) ∈ G.join s → left ≠ .empty → right ≠ .empty →
-      Accepts G b left → Accepts G a right → Accepts G s (.join left right)
-
-/-- False is full. True is trimmed, or empty when no trim can occur. -/
-def Grammar.Represents (G : Grammar n v) (N : Network n v) : Prop :=
-  (∀ u tree, Accepts G (u, false) tree ↔ N.Displays u none tree) ∧
-  (∀ u h, N.ArmTarget u h → ∀ tree,
-    Accepts G (u, true) tree ↔ N.Displays u (some h) tree) ∧
-  (∀ u, (¬ ∃ h, N.ArmTarget u h) →
-    ∀ tree, Accepts G (u, true) tree ↔ tree = .empty) ∧
-  (∀ a b, G.Edge a b → N.Edge a.1 b.1) ∧
-  ∀ u a b, (a, b) ∈ G.join u → G.Edge u a ∧ G.Edge u b
-
-def CommonLabel (G : Grammar n v) (H : Grammar n w) (u : State v) (z : State w) : Prop :=
-  ∃ a, G.ReachesLabel u a ∧ H.ReachesLabel z a
-
-noncomputable def supportSize (G : Grammar n v) (H : Grammar n w) : ℕ := by
-  classical
-  exact (Finset.univ.filter (fun p : State v × State w => CommonLabel G H p.1 p.2)).card
-
-def Optimal (G : Grammar n v) (H : Grammar n w)
-    (u : State v) (z : State w) (tree : Tree n) : Prop :=
-  Accepts G u tree ∧ Accepts H z tree ∧
-  ∀ other, Accepts G u other → Accepts H z other → other.leafCount ≤ tree.leafCount
-
-def recurrence (G : Grammar n v) (H : Grammar n w)
-    (s : State v → State w → ℕ) (u : State v) (z : State w) : ℕ :=
-  let literal := match G.literal u, H.literal z with
-    | some a, some b => if a = b then 1 else 0
-    | _, _ => 0
-  let diagonal := (G.descend u).map (fun a => s a z) ++
-    (H.descend z).map (fun b => s u b)
-  let joins := (G.join u).flatMap (fun a => (H.join z).flatMap (fun b => [
-    s a.1 b.1 + s a.2 b.2, s a.1 b.2 + s a.2 b.1]))
-  (diagonal ++ joins).foldl max literal
-
-/-- A sparse transcript, with zero inferred for cells absent from its visited row. -/
-structure SparseRows (labels left right : ℕ) where
-  row : State left → List (State right)
-  value : State left → State right → ℕ
-
-def SparseRows.Correct (G : Grammar n v) (H : Grammar n w) (P : SparseRows n v w) : Prop :=
-  (∀ u, (P.row u).Nodup) ∧
-  (∀ u z, z ∈ P.row u ↔ CommonLabel G H u z) ∧
-  (∀ u z, z ∉ P.row u → P.value u z = 0) ∧
-  ∀ u z, z ∈ P.row u → P.value u z = recurrence G H P.value u z
-
-/-- Charges for input descriptors, supported cell visits, child-row loading and reverse arcs.
-The fixed local recurrence options per visit and fixed words per charge appear in the bound's
-constant. -/
-def SparseRows.charges (G : Grammar n v) (H : Grammar n w) (P : SparseRows n v w) : ℕ :=
-  v + w + ∑ u : State v,
-    ((P.row u).length + ((G.descend u).map (fun child => (P.row child).length)).sum +
-    ((P.row u).map (fun z =>
-      (Finset.univ.filter (fun parent : State w => z ∈ H.descend parent)).card)).sum)
-
-def SparseRows.storage (P : SparseRows n v w) : ℕ :=
-  v + w + ∑ u : State v, (P.row u).length
-
-end SparseMasn
--- END SHARED DEFINITIONS
+open Finset SparseMasn
+open scoped BigOperators Classical
 
 namespace SparseMasnChallenge
 
-open SparseMasn
+section
 
-/-- State construction for valid level-one networks in Section 2. -/
+
+
 theorem grammar_exists {n v : ℕ} (N : Network n v)
     (valid : N.Valid) (level : N.LevelOne) :
     ∃ G : Grammar n v, G.Represents N := by
   sorry
 
-/-- Lemma 1. The recurrence returns the optimum and characterizes positive entries. -/
+end
+
+section
+
+
+
 theorem recurrence_exact {n v w : ℕ} (N : Network n v) (M : Network n w)
-    (validN : N.Valid) (validM : M.Valid) (levelN : N.LevelOne) (levelM : M.LevelOne)
+    (validN : N.Valid) (validM : M.Valid) (_levelN : N.LevelOne) (_levelM : M.LevelOne)
     (G : Grammar n v) (H : Grammar n w) (hG : G.Represents N) (hH : H.Represents M)
     (score : State v → State w → ℕ)
     (fixed : ∀ u z, score u z = recurrence G H score u z) :
@@ -223,7 +33,12 @@ theorem recurrence_exact {n v w : ℕ} (N : Network n v) (M : Network n w)
       (0 < score u z ↔ CommonLabel G H u z) := by
   sorry
 
-/-- Theorem 1. Sparse evaluation, optimal agreement witness and uniform operation charge. -/
+end
+
+section
+
+
+
 theorem sparse_evaluation :
     ∃ C : ℕ, ∀ {n v w : ℕ} (N : Network n v) (M : Network n w),
       N.Valid → M.Valid → N.LevelOne → M.LevelOne →
@@ -235,12 +50,362 @@ theorem sparse_evaluation :
         P.storage ≤ C * (n + supportSize G H) := by
   sorry
 
-/-- Theorem 1. The support bound at given longest root-to-leaf path lengths. -/
+end
+
+section
+
+
+
 theorem height_bound {n v w : ℕ} (N : Network n v) (M : Network n w)
     (validN : N.Valid) (validM : M.Valid) (levelN : N.LevelOne) (levelM : M.LevelOne)
     (G : Grammar n v) (H : Grammar n w) (hG : G.Represents N) (hH : H.Represents M)
     (h₁ h₂ : ℕ) (shortN : N.HeightAtMost h₁) (shortM : M.HeightAtMost h₂) :
     supportSize G H ≤ 16 * n * (h₁ + 1) * (h₂ + 1) := by
   sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+
+theorem strict_convention (N : Network n v) (valid : N.Valid) (level : N.LevelOne) :
+    N.BlockLevelOne := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+
+theorem gall_structure (N : Network n v) (valid : N.Valid) (level : N.BlockLevelOne) :
+    v ≤ 4 * n ∧
+    (∀ x k, #(N.layer x k) ≤ 2) ∧
+    (∀ h, N.Hybrid h → ∃ l m, N.Gall (N.owner h) h l m) ∧
+    (∀ s h l m, N.Gall s h l m → s = N.owner h ∧
+      N.rank h = N.rank s + l.length + m.length + 1 ∧
+      (∀ x, N.ArmTarget x h ↔ x ∈ l ∨ x ∈ m)) ∧
+    (∀ x h g, N.ArmTarget x h → N.ArmTarget x g → h = g) ∧
+    (∀ s h l m t g r q x, N.Gall s h l m → N.Gall t g r q →
+      Network.On s l m x → Network.On t r q x → h = g) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+
+theorem grammar_code (N : Network n v) (valid : N.Valid) (level : N.BlockLevelOne) :
+    N.states.Represents N ∧
+    (∀ u, (N.states.descend u).Nodup ∧ (N.states.descend u).length ≤ 4) ∧
+    (∀ u, (N.states.join u).length ≤ 16) ∧
+    (∀ u, #(univ.filter (fun a : State v => u ∈ N.states.descend a)) ≤ 4) ∧
+    (∀ u i, N.states.Edge u i ↔ N.Live u ∧ N.Live i ∧ N.Edge u.1 i.1 ∧
+      (u.2 = true → ∀ h, N.ArmTarget u.1 h →
+        i.1 ≠ h ∧ (N.ArmTarget i.1 h → i.2 = true))) ∧
+    (∀ u i j, (i,j) ∈ N.states.join u ↔ N.states.Edge u i ∧ N.states.Edge u j ∧
+      i.1 ≠ j.1 ∧ (N.Split u.1 → i.2 = true ∨ j.2 = true)) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+
+theorem seed_bound (N : Network n v) (valid : N.Valid) (level : N.BlockLevelOne)
+    (b : ℕ) (hb : 0 < b) :
+    (∑ y, #(N.residue_set b y)) ≤ 4 * v ∧
+    (∃ r < b, b * #(N.seeds b r) ≤ 4 * v) ∧
+    (∀ r < b, ∀ B, N.seeds b r ⊆ B → ∀ y, #(N.nearby B y) ≤ 2 * b) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+
+theorem separator (N : Network n v) (valid : N.Valid) (level : N.BlockLevelOne) (b : ℕ)
+    (hb : 0 < b) (S : Finset (Fin v)) :
+    S ⊆ N.marks S ∧ #(N.marks S) ≤ 4 * #S ∧
+    (∀ x y z, N.First (N.marks S) x y → N.First (N.marks S) x z → y = z) ∧
+    ∃ B, N.Partition b B := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+
+theorem state_bounds (N : Network n v) (valid : N.Valid) (level : N.BlockLevelOne) (b : ℕ)
+    (B : Finset (Fin v)) (p : N.Partition b B) :
+    Linear N.states B ∧ (∀ u, #(boundary N.states B u) ≤ 2) ∧
+      ∀ i, #(localRows N.states B i) ≤ 4 * b := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+
+theorem boundary_rec (u : State v) :
+    boundary G B u = if u.1 ∈ B then {u}
+      else (G.descend u).toFinset.biUnion (boundary G B) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+
+theorem shortcut_exact (h : Best G H s) (cg : Closed G) (ch : Closed H)
+    (lg : Linear G B) (lh : Linear H C) (p : Apart G B H C u z) :
+    s u z = shortcut G B H C s u z := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+
+theorem weight_zero (co : Closed G) (k : x ∉ boundary G B u) (f : State v → ℕ) :
+    weight G B u x f = 0 := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+
+theorem weight_rec (u x : State v) (f : State v → ℕ) :
+    weight G B u x f = if u.1 ∈ B then 0 else
+      max ((adjacentSides G B u x).sup f)
+        ((G.descend u).toFinset.sup (fun a => weight G B a x f)) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+variable {t : State v → State w → ℕ}
+
+theorem border_reads (cg : Closed G) (ch : Closed H)
+    (agree : ∀ a c, Reaches G.Edge u a → Reaches H.Edge z c →
+      Border B C a c → s a c = t a c) :
+    shortcut G B H C s u z = shortcut G B H C t u z := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+variable {t : State v → State w → ℕ}
+
+theorem masked_consistent (vn : N.Valid) (ng : G.Represents N) (ch : Closed H)
+    (lg : Linear G B) (lh : Linear H C) :
+    Consistent G B H C (masked G B H C) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+variable {t : State v → State w → ℕ}
+
+theorem compressed_exact (vn : N.Valid) (vm : M.Valid)
+    (ng : G.Represents N) (mh : H.Represents M) (lg : Linear G B) (lh : Linear H C)
+    (ok : Consistent G B H C s) : resolve G B H C s = optimum G H := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+variable {A : Sides v w} {R : Sides w v}
+
+theorem side_table (vn : N.Valid) (ng : G.Represents N) (C : Finset (Fin w))
+    (s : State v → State w → ℕ) (A : Sides v w) :
+    Maintained G B C s A ↔
+      ∀ u x z, z.1 ∈ C → A u x z = weight G B u x (fun a => s a z) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+variable {A : Sides v w} {R : Sides w v}
+
+theorem query_eq (vn : N.Valid) (vm : M.Valid) (ng : G.Represents N) (mh : H.Represents M)
+    (left : Maintained G B C s A) (right : Maintained H C B (fun z u => s u z) R) :
+    query G B H C s A R = resolve G B H C s := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+variable {s : State v → State w → ℕ} {X Y : Tree n}
+    {a' b' : State w}
+variable {A : Sides v w} {R : Sides w v}
+
+theorem fill_tables (vn : N.Valid) (vm : M.Valid) (ng : G.Represents N) (mh : H.Represents M) :
+    (∃ A R, Filled G B H C s A R) ↔ Consistent G B H C s := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+
+theorem evaluation_cost (vn : N.Valid) (vm : M.Valid)
+    (pn : N.Partition D B) (pm : M.Partition D C) :
+    work N.states B M.states C ≤ v + w + 32 * n * D^2 + 12 * (w * #B + v * #C) := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+
+theorem scaled_cost (vn : N.Valid) (vm : M.Valid) (ln : N.BlockLevelOne) (lm : M.BlockLevelOne)
+    (pn : N.Partition D B) (pm : M.Partition D C) :
+    D * work N.states B M.states C ≤ 40 * n * D^3 + 6144 * n^2 := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+
+theorem stride_limit (pos : 0 < n) :
+    0 < stride n ∧ n ≤ stride n ^ 3 ∧ stride n ^ 3 ≤ 8*n := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+
+theorem subquadratic_cost (vn : N.Valid) (vm : M.Valid) (ln : N.BlockLevelOne) (lm : M.BlockLevelOne)
+    (pn : N.Partition (stride n) B) (pm : M.Partition (stride n) C) :
+    work N.states B M.states C ^ 3 ≤ 6464^3 * n^5 := by
+  sorry
+
+end
+
+section
+
+variable {n v w : ℕ} {N : Network n v}
+variable {M : Network n w} {G : Grammar n v} {H : Grammar n w}
+    {u a b : State v} {z c d : State w} {T U : Tree n} {i : Fin n}
+variable {B : Finset (Fin v)} {C : Finset (Fin w)} {x y : State v}
+    {r q : State w} {D : ℕ}
+
+theorem subquadratic_agreement (N : Network n v) (M : Network n w)
+    (vn : N.Valid) (vm : M.Valid) (ln : N.BlockLevelOne) (lm : M.BlockLevelOne) :
+    ∃ B C, N.Partition (stride n) B ∧ M.Partition (stride n) C ∧
+      Linear N.states B ∧ Linear M.states C ∧
+      (∀ u, #(boundary N.states B u) ≤ 2) ∧ (∀ z, #(boundary M.states C z) ≤ 2) ∧
+      work N.states B M.states C ^ 3 ≤ 6464^3 * n^5 ∧
+      (∃ A R, Filled N.states B M.states C (masked N.states B M.states C) A R) ∧
+      ∀ s A R, Filled N.states B M.states C s A R →
+        Best N.states M.states (query N.states B M.states C s A R) ∧
+        ∃ T, Agreement N M T ∧
+          query N.states B M.states C s A R (N.root,false) (M.root,false) = T.leafCount := by
+  sorry
+
+end
 
 end SparseMasnChallenge

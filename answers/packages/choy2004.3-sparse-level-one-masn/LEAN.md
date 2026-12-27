@@ -1,14 +1,7 @@
-# Draft Lean statements
+# Lean formalization of maximum topological agreement
 
-| Paper | Lean declaration in SparseMasn | Proof work |
-| --- | --- | --- |
-| Section 2 | grammar_exists | Derive the gall decomposition and construct the full and trimmed states |
-| Lemma 1 | recurrence_exact | Show that all topological embeddings are represented, and compute the maximum by induction |
-| Theorem 1, sparse evaluation | sparse_evaluation | Build the reverse-search evaluation schedule and prove the uniform charge and storage bounds |
-| Theorem 1, height bound | height_bound | Cover all ancestors of a leaf with at most two root-to-leaf paths per network |
+[Proof map](docs/FORMALIZATION.md) · [Statement table](docs/theorem-map.tsv) · [Scope](docs/REPORT.md) · [Reproduction](docs/VERIFICATION.md)
 
-Lean uses finite zero-based types for the vertices and leaf labels. Missing trims are inert empty states. The level-one condition is represented by forbidding an undirected simple cycle containing two reticulations. On the stated network class this is the cycle characterization of nontrivial biconnected blocks. Any reticulation's incoming arc is on a cycle, so a bridge has at most one hybrid endpoint.
+The [library](lean/SparseMasn.lean) proves `SparseMasn.subquadratic_agreement` for binary rooted networks satisfying the gall intersection hypothesis. `SparseMasn.strict_convention` proves the implication from the cycle condition in [Defs](lean/SparseMasn/Defs.lean). The theorem quantifies over the actual graph, state grammar and compressed score and side tables. It supplies separators with a bounded integer work charge, a solution of the update equations, and an optimal switched tree for every solution.
 
-The sparse transcript counts charged descriptors, sparse row entries, child-entry loads, and reversed-arc scans. It does not formalize wall-clock costs, the array implementation, or execution in a word-RAM semantics. The manuscript provides that complexity argument, and the Python script implements the schedule. The sparse transcript uses a total function for the mathematical scores, with missing rows' entries interpreted as zero. Its storage bound counts the rows that are materialized.
-
-All four proof bodies are unfinished. The Challenge copies the definitions and theorem declarations, and the Solution forwards those declarations to the library. Lean, Lake, and Comparator have yet to run.
+[Challenge](lean/palomar/SparseMasn/Challenge.lean) imports definitions only. [Solution](lean/palomar/SparseMasn/Solution.lean) imports the proof library. The declaration audit checks the full library and the Solution against the [permitted axioms](lean/palomar/SparseMasn/comparator.json). The independent challenge statements are the only intentional proof placeholders.
