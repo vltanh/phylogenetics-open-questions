@@ -1,96 +1,181 @@
 version: v0.4
 project:
   name: Counting hybrid vertices under a level bound for dense rooted triplets
-  description: Objective-preserving SN-set pruning and exact hybrid counts for dense triplet modules.
   authors:
-  - Formal Phylogenetics research draft
-  license: Apache-2.0
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
+  license: Apache-2.0
+  description: Tree-compatible SN-set contraction with a dominating representative preserves every hybrid
+    budget and gives a unique core up to relabelling. A core on p taxa admits an exact finite search at
+    every cap through p minus one hybrids. For fully ambiguous modules the cap-dependent lower bound is
+    attained at caps two and three for every binary macro tree. Caterpillar groups attain sharp bounds
+    at levels four and five, as do clade partitions that meet the lower bound on the number of groups.
+    Fixed-parameter tractability in the level alone remains open.
 classification:
   arxiv:
   - cs.DS
   - q-bio.PE
   msc2020:
-  - 05C85
   - 92D15
+  - 05C85
 sources:
 - title: Counting hybrid vertices under a level bound for dense rooted triplets
   authors:
-  - Formal Phylogenetics research draft
+  - The-Anh Vu-Le
   type: original-proof
   location: ../../../docs/paper.pdf
   relationship: other
-  note: The manuscript and synthetic checks are bundled.
+  note: Tree-compatible SN-set contraction with a dominating representative preserves every hybrid budget
+    and gives a unique core up to relabelling. A core on p taxa admits an exact finite search at every
+    cap through p minus one hybrids. For fully ambiguous modules the cap-dependent lower bound is attained
+    at caps two and three for every binary macro tree. Caterpillar groups attain sharp bounds at levels
+    four and five, as do clade partitions that meet the lower bound on the number of groups. Fixed-parameter
+    tractability in the level alone remains open.
 - title: Constructing a minimum phylogenetic network from a dense triplet set
   authors:
   - Michel Habib
   - Thu-Hien To
-  type: published
-  location: Sections 2 and 5–6, especially p. 1250013-29
+  id: doi:10.1142/S0219720012500138
+  type: paper
+  location: Sections 2, 5 and 6, especially p. 1250013-29
   relationship: background
-  note: Defines the network and dense containment objective and asks for an FPT algorithm in the level.
   author_endorsement: not-contacted
-status:
-  scope: Ten theorem targets with explicit unfinished proofs.
-  sorry_count: 10
-  sorry_in_definitions: 0
-  axioms: []
+- title: 'Uniqueness, intractability and exact algorithms: reflections on level-k phylogenetic networks'
+  authors:
+  - Leo van Iersel
+  - Steven Kelk
+  - Matthias Mnich
+  id: arXiv:0712.2932
+  type: paper
+  location: Section 3, Propositions 1 and 2
+  relationship: background
+  author_endorsement: not-contacted
 automation:
   methods:
   - method: agent
-    models:
-    - GPT-6.2
-    framework: OpenAI Codex
-    tool_setup: Primary source review, proofs, synthetic checks and Lean statement drafts.
-fidelity:
-  divergences: The manuscript gives the running-time and search algorithms. Lean states the structural restriction, pruning, finite budget and module results using two budget inequalities rather than an extended-valued optimum.
+    tool_setup: Lean, Mathlib, declaration and dependency audits, Comparator, and Python graph checks.
+status:
+  question_status: Partial
+  result_status: Partial
+  scope: Tree-compatible SN-set contraction with a dominating representative preserves every hybrid budget
+    and gives a unique core up to relabelling. A core on p taxa admits an exact finite search at every
+    cap through p minus one hybrids. For fully ambiguous modules the cap-dependent lower bound is attained
+    at caps two and three for every binary macro tree. Caterpillar groups attain sharp bounds at levels
+    four and five, as do clade partitions that meet the lower bound on the number of groups. Fixed-parameter
+    tractability in the level alone remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 review:
-  status: self-assessed
-  reviewers:
-  - OpenAI Codex
-  notes: Source review and static alignment completed. Lean and Comparator execution deferred.
+  status: AI reviewed and Lean verified
+  notes: The library and Solution pass the declaration audit. Comparator checks the theorem statements
+    against Challenge. Independent enumeration tests the search, reduction and explicit graph constructions
+    on small dense profiles.
+fidelity:
+  divergences: Lean uses switching display and connected components after bridge deletion. The paper explains
+    the connection with triplet subdivisions and undirected blocks. The executable Lean search returns
+    an optional minimum total. Recovering an attaining code, generating contractions in polynomial time,
+    the precise Python implementation and the asymptotic time analysis are outside Lean.
 alignment:
   namespace: HybridBudgetChallenge
   statements:
-  - source: Lemma 1, restriction
-    lean: HybridBudgetChallenge.restrictWitness
+  - lean: HybridBudgetChallenge.restrictWitness
+    source: Lemma 1. Restriction to retained labels.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 2, pruning preserves every budget
-    lean: HybridBudgetChallenge.pruneSN
+    status: lean-verified
+  - lean: HybridBudgetChallenge.pruneSN
+    source: Theorem 2. Cost-preserving contraction.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 3, uniqueness of the residual profile
-    lean: HybridBudgetChallenge.uniqueCore
+    status: lean-verified
+  - lean: HybridBudgetChallenge.coreExists
+    source: Theorem 3. Existence of irreducible profiles.
     module: HybridBudget.Solution
-    status: draft
-  - source: Lemma 4, normalization bound
-    lean: HybridBudgetChallenge.normalizedBudget
+    status: lean-verified
+  - lean: HybridBudgetChallenge.uniqueCore
+    source: Theorem 3. Uniqueness up to relabelling.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 5, universal core witness
-    lean: HybridBudgetChallenge.universalBudget
+    status: lean-verified
+  - lean: HybridBudgetChallenge.universalLinear
+    source: Lemma 4. A universal network on paired spines.
     module: HybridBudget.Solution
-    status: draft
-  - source: Lemma 6, total lower bound
-    lean: HybridBudgetChallenge.moduleTotalLower
+    status: lean-verified
+  - lean: HybridBudgetChallenge.universalBudget
+    source: Lemma 4. A product budget suffices.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 7, bound at cap k
-    lean: HybridBudgetChallenge.moduleCapLower
+    status: lean-verified
+  - lean: HybridBudgetChallenge.normalizedBudget
+    source: Theorem 5. The level-dependent budget.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 8, exact cap two
-    lean: HybridBudgetChallenge.capTwoExact
+    status: lean-verified
+  - lean: HybridBudgetChallenge.linearBudget
+    source: Theorem 5. The linear budget at a fixed cap.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 8, cap-three construction
-    lean: HybridBudgetChallenge.capThreeUpper
+    status: lean-verified
+  - lean: HybridBudgetChallenge.universalExact
+    source: Theorem 6. Simultaneous sharpness of the linear level and total bounds.
     module: HybridBudget.Solution
-    status: draft
-  - source: Theorem 8, exact cap three for maximum cherries
-    lean: HybridBudgetChallenge.capThreeExact
+    status: lean-verified
+  - lean: HybridBudgetChallenge.vertexCount
+    source: Lemma 7. Binary degree sums.
     module: HybridBudget.Solution
-    status: draft
-acknowledgements: Michel Habib, Thu-Hien To, Lean and Mathlib.
+    status: lean-verified
+  - lean: HybridBudgetChallenge.codeCount
+    source: Lemma 7. Size of the finite search space.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.exactSearch
+    source: Theorem 8. Value returned by the finite search.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.coreSearch
+    source: Theorem 8. Search after any reduction sequence.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.moduleTotalLower
+    source: Lemma 9. Total cost for fully ambiguous modules.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.moduleCapLower
+    source: Theorem 10. Lower bound at any cap.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.modulesIrreducible
+    source: Proposition 11. Fully ambiguous modules resist tree pruning.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.capTwoExact
+    source: Theorem 12. Exact level-two cost.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.capThreeOptimal
+    source: Theorem 12. Exact level-three cost for every binary macro tree.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.cherryBound
+    source: Corollary 13. Disjointness of macro cherries.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.capThreeUpper
+    source: Corollary 13. Budget from sibling pairs.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.capThreeExact
+    source: Corollary 13. Exactness when all possible sibling pairs occur.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.combOptimal
+    source: Theorem 14. Exact costs for caterpillars.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.packedUpper
+    source: Theorem 15. Grafting bound.
+    module: HybridBudget.Solution
+    status: lean-verified
+  - lean: HybridBudgetChallenge.packedOptimal
+    source: Theorem 15. Exact cost at a tight packing.
+    module: HybridBudget.Solution
+    status: lean-verified

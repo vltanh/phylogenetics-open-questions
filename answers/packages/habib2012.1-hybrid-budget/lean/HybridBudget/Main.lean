@@ -1,68 +1,75 @@
-import HybridBudget.Defs
+module
+
+public import HybridBudget.Solver
+public import HybridBudget.Sharp
+public import HybridBudget.Pairing
+public import HybridBudget.Diamond
 
 set_option autoImplicit false
 
+@[expose] public section
+
 namespace HybridBudget
 
-/-- Restrict a witness without increasing either bound. -/
-theorem restrictWitness {X Y : Finset ℕ} {T : Table} {k r : ℕ}
-    (hT : TableOn T X) (hY : Y ⊆ X) (hn : Y.Nonempty) :
-    Feasible X T k r → Feasible Y (restrictTable T Y) k r := by
-  sorry
+open Finset Relation
 
-/-- A dominating representative of a tree-compatible SN-set preserves every budget threshold. -/
-theorem pruneSN {X S : Finset ℕ} {T : Table} {x k r : ℕ}
-    (hT : Dense T X) (hS : S ⊆ X) (hsn : SNSet T S)
-    (hdom : Dominates T S x) (htree : Feasible S (restrictTable T S) 0 0) :
-    Feasible X T k r ↔
-      Feasible (insert x (X \ S)) (restrictTable T (insert x (X \ S))) k r := by
-  sorry
+variable {P Q R W U : Profile} {A B : Finset ℕ} {i j l : ℕ} {f g : Equiv.Perm ℕ}
 
-/-- Every complete sequence of safe reductions has the same result up to relabelling. -/
-theorem uniqueCore {P Q R : Profile}
-    (hd : Dense P.2 P.1)
-    (hQ : Relation.ReflTransGen Reduces P Q) (hR : Relation.ReflTransGen Reduces P R)
-    (hiQ : Irreducible Q) (hiR : Irreducible R) :
-    ProfileIso Q R := by
-  sorry
+theorem coreExists {P : Profile} : ∃ Q, Relation.ReflTransGen Reduces P Q ∧ Irreducible Q :=
+  terminal P
 
-/-- Blocks with at most two exits can be removed without losing triplets. -/
-theorem normalizedBudget {X : Finset ℕ} {T : Table} {k r : ℕ}
-    (hT : TableOn T X) (hne : X.Nonempty) :
-    Feasible X T k r → Feasible X T k (min r (k * ((X.card - 1) / 2))) := by
-  sorry
+theorem coreSearch {P Q : Profile} {k r : ℕ}
+    (d : Dense P.2 P.1) (hn : P.1.Nonempty)
+    (h : Relation.ReflTransGen Reduces P Q) :
+    Feasible P.1 P.2 k r ↔ ∃ b, Solver.optimum Q.1 Q.2 k = some b ∧ b ≤ r := by
+  suffices ∀ U, Path Reduces P U → U.1.Nonempty ∧
+      (Feasible P.1 P.2 k r ↔ Feasible U.1 U.2 k r) by
+    obtain ⟨p,s⟩ := this _ h
+    exact s.trans (exactSearch (chain_dense d h).1 p)
+  intro U v
+  induction v with
+  | refl => exact ⟨hn,Iff.rfl⟩
+  | tail p e ih =>
+    obtain ⟨D,x,a,rfl⟩ := e.cut
+    exact ⟨⟨x,reduced_in _ _ _⟩,ih.2.trans
+      (pruneSN e.1 a.sub a.sn a.dom a.tree)⟩
 
-/-- Merge a binary collection of caterpillars to display every triplet on the core. -/
-theorem universalBudget {X : Finset ℕ} {T : Table}
-    (hT : TableOn T X) (hne : X.Nonempty) :
-    Feasible X T (X.card * (X.card - 1)) (X.card * (X.card - 1)) := by
-  sorry
+lemma contains_module {m : ℕ} {X S : Finset ℕ} {T : Table} {A : Fin m → Group}
+    (h : Modules X T A) (s : S ⊆ X) (d : SNSet T S) (size : 2 ≤ S.card) :
+    ∃ i, groupTaxa (A i) ⊆ S := by
+  obtain ⟨x,u,y,v,ne⟩ := one_lt_card.mp size
+  obtain ⟨i,p,rfl⟩ := h.cases (s u)
+  obtain ⟨j,q,rfl⟩ := h.cases (s v)
+  refine ⟨i,?_⟩
+  rcases laminar h.1 (h.part i) s (h.sn i) d with dis|sub|sub
+  · exact (disjoint_left.mp dis (group_mem _ p) u).elim
+  · exact sub
+  obtain rfl := h.same (sub v) (group_mem _ q)
+  intro x px
+  obtain ⟨k,rfl⟩ := group_cases px
+  by_cases a : p = k
+  · subst k;exact u
+  by_cases b : q = k
+  · subst k;exact v
+  exact (d _ (h.inner_demand i a (fun e => ne (congrArg (A i) e)) (Ne.symm b))).1 ⟨u,v⟩
 
-/-- All fully ambiguous SN triplets need at least one hybrid beyond the number of modules. -/
-theorem moduleTotalLower {m k r : ℕ} {X : Finset ℕ} {T : Table} {A : Fin m → Group}
-    (hA : Modules X T A) (h : Feasible X T k r) :
-    m + 1 ≤ r := by
-  sorry
-
-/-- A block governing g of the modules needs at least g+1 hybrids. -/
-theorem moduleCapLower {m k r : ℕ} {X : Finset ℕ} {T : Table} {A : Fin m → Group}
-    (hA : Modules X T A) (h : Feasible X T k r) :
-    2 ≤ k ∧ m + ceilDiv m (k - 1) ≤ r := by
-  sorry
-
-theorem capTwoExact {m r : ℕ} {X : Finset ℕ} {T : Table} {A : Fin m → Group} {M : Network}
-    (hA : MacroProfile X T A M) :
-    Feasible X T 2 r ↔ 2 * m ≤ r := by
-  sorry
-
-theorem capThreeUpper {m : ℕ} {X : Finset ℕ} {T : Table} {A : Fin m → Group} {M : Network}
-    (hA : MacroProfile X T A M) :
-    Feasible X T 3 (2 * m - cherryCount A M) := by
-  sorry
-
-theorem capThreeExact {m r : ℕ} {X : Finset ℕ} {T : Table} {A : Fin m → Group} {M : Network}
-    (hA : MacroProfile X T A M) (hC : cherryCount A M = m / 2) :
-    Feasible X T 3 r ↔ m + ceilDiv m 2 ≤ r := by
-  sorry
+theorem modulesIrreducible {m : ℕ} {X : Finset ℕ} {T : Table} {A : Fin m → Group}
+    (hA : Modules X T A) : Irreducible (X,T) := by
+  intro Q e
+  obtain ⟨S,x,r,_⟩ := e.cut
+  obtain ⟨i,u⟩ := contains_module hA r.sub r.sn r.size
+  obtain ⟨N,L,g,p,_,q,_⟩ := to_raw r.tree
+  have b : Required (Arc N) L A {i} := by
+    refine ⟨?_,?_⟩
+    · intro j hj a b c ab ac bc
+      obtain rfl := mem_singleton.mp hj
+      have v : (Triplet.mk (A j a) (A j b) (A j c)).valid S :=
+        ⟨u (group_mem _ _),u (group_mem _ _),u (group_mem _ _),(hA.inj j).ne ab,
+          (hA.inj j).ne ac,(hA.inj j).ne bc⟩
+      exact p.demand ((demand_restrict v).mpr (hA.inner_demand _ ab ac bc))
+    intro j l hj hl ne
+    exact (ne ((mem_singleton.mp hj).trans (mem_singleton.mp hl).symm)).elim
+  have z := b.at_least_two g.toFrame (singleton_nonempty _)
+  omega
 
 end HybridBudget

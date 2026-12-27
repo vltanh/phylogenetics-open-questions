@@ -264,6 +264,7 @@ def reduction(table, taxa):
         replacements.append(replacement)
     return table, taxa, replacements
 
+
 def lift(net, replacements):
     for representative, tree in reversed(replacements):
         old_leaf = next(node for node, name in net.labels.items() if name == representative)
@@ -279,4 +280,137 @@ def lift(net, replacements):
                     graft(v, child)
 
         graft(old_leaf, tree)
+    return net
+
+
+def universal(taxa):
+    """Attach each nonanchor taxon through a choice between the two spines."""
+    anchor, *rest = sorted(taxa)
+    if not rest:
+        return tree_network(anchor)
+    net = Network()
+    leaves = [net.vertex(label) for label in rest]
+    gates = [net.vertex() for _ in rest]
+    net.arcs.update(zip(gates, leaves))
+
+    def spine(nodes):
+        tip = nodes[-1]
+        for node in reversed(nodes[:-1]):
+            tip = net.fork(node, tip)
+        return tip
+
+    left = spine([net.vertex(anchor), *gates])
+    right = spine(gates)
+    net.fork(left, right)
+    return net
+
+
+def pairing(macro):
+    """Pair exposed leaves when both child subtrees have one."""
+    pairs = []
+
+    def visit(branch):
+        if isinstance(branch, int):
+            return branch
+        a, b = map(visit, branch)
+        if a is None:
+            return b
+        if b is None:
+            return a
+        pairs.append((a, b))
+        return None
+
+    unmatched = visit(macro)
+    return pairs, unmatched
+
+
+def bundle_three(net, groups):
+    (a,b,c),(d,e,f),(x,y,z)=([net.vertex(t) for t in g] for g in groups)
+    gate,h,i,j=(net.vertex() for _ in range(4))
+    root=net.fork(net.fork(net.fork(a,h),net.fork(b,gate)),
+                  net.fork(net.fork(d,i),net.fork(e,gate)))
+    inner=net.fork(net.fork(x,h),net.fork(y,i))
+    net.arcs.update([(gate,inner),(h,net.fork(c,j)),(i,net.fork(f,j)),(j,z)])
+    return root
+
+def bundle_four(net, groups):
+    (a,b,c),(d,e,f),(x,y,z),(u,v,w)=([net.vertex(t) for t in g] for g in groups)
+    gate,h,i,j,k=(net.vertex() for _ in range(5))
+    root=net.fork(net.fork(net.fork(a,h),net.fork(b,gate)),
+                  net.fork(net.fork(d,i),net.fork(e,gate)))
+    inner=net.fork(net.fork(net.fork(x,h),net.fork(y,j)),
+                   net.fork(net.fork(u,i),net.fork(v,k)))
+    net.arcs.update([(gate,inner),(h,net.fork(c,j)),(i,net.fork(f,k)),(j,z),(k,w)])
+    return root
+
+def comb_leaves(node):
+    """Order the active positions for a caterpillar, outermost first."""
+    if isinstance(node, int):
+        return [node]
+    a, b = node
+    if isinstance(b, int):
+        a, b = b, a
+    if not isinstance(a, int):
+        return None
+    rest = comb_leaves(b)
+    return [a, *rest] if rest is not None else None
+
+
+def tiled_modules(macro, cap):
+    """Use maximal eligible caterpillar clades when their cost meets the lower bound."""
+    net = Network()
+
+    def graft(node):
+        labels = comb_leaves(node)
+        if labels is None or len(labels) > min(4, cap - 1):
+            return net.fork(*(graft(child) for child in node))
+        if len(labels) == 1:
+            return single_module(net, module_leaves(labels[0]))
+        if len(labels) == 2:
+            return paired_modules(net, *(module_leaves(i) for i in labels))
+        labels[0], labels[1] = labels[1], labels[0]
+        groups = [module_leaves(i) for i in labels]
+        return (bundle_three if len(groups) == 3 else bundle_four)(net, groups)
+
+    graft(macro)
+    m = len(net.labels) // 3
+    lower = m + (m + cap - 2) // (cap - 1)
+    if net.hybrid_count() == lower:
+        return net
+    if m + (m + 1) // 2 == lower:
+        return optimal_modules(macro, 3)
+    raise ValueError("No sharp construction for this macro tree at this cap")
+
+
+def optimal_modules(macro, cap):
+    """Return a minimum-cost witness on the proved macro domains."""
+    if cap > 3:
+        return tiled_modules(macro, cap)
+    if cap == 2:
+        return module_network(macro, False)
+    if cap != 3:
+        raise ValueError("Fully ambiguous modules require cap at least 2")
+    net = Network()
+    pairs, unmatched = pairing(macro)
+    ports = {}
+
+    def scaffold(node):
+        if not isinstance(node, int):
+            return net.fork(*(scaffold(child) for child in node))
+        labels = module_leaves(node)
+        if node == unmatched:
+            return single_module(net, labels)
+        a, b, c = (net.vertex(x) for x in labels)
+        h, q = net.vertex(), net.vertex()
+        net.arcs.update(((h, c), (q, b)))
+        ports[node] = q, h
+        return net.fork(net.fork(a, h), q)
+
+    scaffold(macro)
+    for i, j in pairs:
+        qi, hi = ports[i]
+        qj, hj = ports[j]
+        gate = net.vertex()
+        hub = net.fork(hi, hj)
+        net.arcs.update(((qi, gate), (qj, gate), (gate, hub)))
     return net
