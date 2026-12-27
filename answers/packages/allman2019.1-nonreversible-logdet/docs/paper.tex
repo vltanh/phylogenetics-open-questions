@@ -1,0 +1,395 @@
+\documentclass[11pt]{article}
+\pdfmapfile{+lm.map}
+\pdfmapfile{+cm.map}
+\pdfmapfile{+cmextra.map}
+\pdfmapfile{+symbols.map}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,microtype,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Gram}{\mathcal G}
+\newcommand{\PSD}{\succeq}
+\title{Log-det ordering from coherent Markov ancestry:\\beyond stationary reversible substitution}
+\author{The-Anh Vu-Le\\\small Research draft developed with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Long and Rhodes proved that pairwise log-det distances recover a
+clock-like species tree under mixtures of reversible substitution processes,
+and asked how the conclusion behaves when reversibility fails. We isolate the
+matrix ordering needed for this argument and prove it under a more general
+transport condition. If a row-stochastic kernel $K$ transports an older state
+law $\rho$ to a younger law $\pi=\rho K$, then
+$\diag(\pi)-K^T\diag(\rho)K$ is positive semidefinite. An exact variance
+identity proves this without detailed balance or stationarity. Congruence by
+a descendant transition matrix preserves the ordering, arbitrary integrable
+mixtures preserve it, and a strictly mixing component of positive probability
+makes the determinant ordering strict. The theorem applies to arbitrary
+finite alphabets and continuous mixing distributions. We state the result
+in terms of transition kernels and their coupling, specify its interpretation
+for common-clock ancestral processes, and distinguish the proved kernel
+statement from the remaining formalization of a complete multispecies
+coalescent generative model. The accompanying Lean development follows the
+proofs below; its verification status is recorded separately in the project.
+\end{abstract}
+
+\section{The inference problem and the contribution}
+Genome-scale alignments mix sites whose gene trees differ because of
+incomplete lineage sorting. A distance that is additive on one gene tree need
+not retain the species-tree topology after averaging across these histories.
+Allman, Long and Rhodes~\cite{allman2019} nevertheless showed that the
+log-det distance is consistent for ultrametric species trees under broad
+mixtures of time-reversible substitution processes. Their proof compares
+positive definite pairwise pattern matrices before taking determinants.
+Section~8 of that paper explicitly asks about the robustness of this argument
+to a violation of reversibility. This is catalogue question
+\texttt{allman2019.1}.
+
+Our contribution is a replacement for the reversibility step. The replacement
+is an elementary conditional-variance identity, but its consequence for
+species-tree mixtures is stronger than stationarity: the distribution of
+ancestral states may change with calendar time. The state laws need only be
+transported coherently by the same Markov kernels that transport the
+lineages. The kernels need not commute, and neither their eigenvalues nor
+their eigenvectors enter the main argument.
+
+The result is about the ordering of population pairwise pattern matrices.
+It establishes a precise sufficient class for the log-det argument. It does
+not claim an accuracy improvement at a fixed alignment length, an optimal
+finite-sample bound, or consistency under arbitrary lineage-specific rates.
+The shared descendant transition is essential to the representation used
+here. The full robustness question, including general lineage-specific
+heterotachy and violations of a shared chronological process, remains open.
+
+\paragraph{Relationship to previous work.}
+Log-det and paralinear distances originated as tools for general Markov
+sequence evolution, including unequal compositions~\cite{lockhart1994,lake1994}.
+Those single-tree results do not establish the mixture ordering needed when
+gene trees vary under a coalescent. Allman, Long and Rhodes~\cite{allman2019}
+addressed that issue using quadratic forms and determinant comparison.
+Their Lemma~3.1 already supplies the determinant monotonicity used below;
+we include and formalize this standard step rather than claim it as new.
+Likewise, contraction of Markov operators in a stationary weighted
+$L^2$ norm is standard Markov-chain theory~\cite{levin2017}.
+Our central identity is its transported-law form, followed through the
+pair-pattern, continuous-mixture, strictness, and log-det calculations.
+
+Ancestral exchangeability and rank-based inference provide other ways to
+use site distributions~\cite{chifman2015,allman2023}. These approaches and
+our result address different statements: generic identifiability or
+exchangeability constraints alone do not give the strict determinant ordering
+proved here for every model satisfying the listed kernel assumptions.
+We do not claim that a literature search proves novelty; the explicit
+mathematical statement and its scope are the objects offered for review.
+
+\section{Transported variance and pair-pattern matrices}
+Fix a finite alphabet $I$ of cardinality $k$. All vectors are real and all
+matrices have rows and columns indexed by $I$. State laws are written as row
+vectors. Positivity of a law means positivity in every coordinate; normalization
+to total mass one is needed for a probability interpretation but not for the
+algebraic conclusions.
+
+\begin{definition}[Markov transport]
+A matrix $K$ transports a law $\rho$ to a law $\pi$ if
+\[
+ K_{ij}\geq 0,\qquad \sum_jK_{ij}=1,\qquad
+ \pi_j=\sum_i\rho_iK_{ij}.
+\]
+Write $E_\pi(f^2)=\sum_i\pi_if_i^2$ and
+$\Gram_\pi(P)=P^T\diag(\pi)P$.
+\end{definition}
+
+If a common ancestor has law $\pi$ and its two descendants evolve
+conditionally independently through the same transition $P$, their joint
+state matrix is exactly $\Gram_\pi(P)$: its $(i,j)$ entry is
+$\sum_a\pi_aP_{ai}P_{aj}$. This formula does not use reversibility.
+
+\begin{theorem}[Exact transported variance identity]\label{thm:variance}
+Suppose $K$ transports $\rho$ to $\pi$. For every $f\in\R^I$,
+\begin{equation}\label{eq:variance}
+ E_\pi(f^2)-E_\rho((Kf)^2)
+ =\sum_i\rho_i\sum_jK_{ij}\bigl(f_j-(Kf)_i\bigr)^2.
+\end{equation}
+Consequently, if $\rho_i\geq0$ for all $i$, then
+$E_\rho((Kf)^2)\leq E_\pi(f^2)$.
+If all $\rho_i$ and all $K_{ij}$ are positive, the inequality is strict for
+every nonconstant $f$.
+\end{theorem}
+\begin{proof}
+Put $m_i=(Kf)_i$. For each row, expand the square and use the row sum:
+\[
+ \sum_jK_{ij}(f_j-m_i)^2
+ =\sum_jK_{ij}f_j^2-2m_i\sum_jK_{ij}f_j+m_i^2\sum_jK_{ij}
+ =\sum_jK_{ij}f_j^2-m_i^2.
+\]
+Multiply by $\rho_i$ and sum. Interchanging the finite sums transforms the
+first term into $\sum_j\pi_jf_j^2$, proving~\eqref{eq:variance}.
+Nonnegativity is termwise. If $f$ is nonconstant, then for any chosen row $i$
+at least one coordinate $f_j$ differs from $m_i$. Its squared term is
+strictly positive, and its weight $\rho_iK_{ij}$ is positive. Thus the total
+is positive.
+\end{proof}
+
+Stationarity is the special case $\rho=\pi$. The identity also covers
+nonstationary transport, and no equality $\rho_iK_{ij}=\rho_jK_{ji}$ is
+required.
+
+\begin{lemma}[Pair-kernel ordering]\label{lem:gram}
+Under the hypotheses of Theorem~\ref{thm:variance}, with $\rho\geq0$, every
+matrix $P$ satisfies
+\begin{equation}\label{eq:gramorder}
+ \Gram_\pi(P)-\Gram_\rho(KP)\PSD0.
+\end{equation}
+If $\rho>0$, $K$ has positive entries, and $P$ is invertible and has row sums
+one, then every nonconstant contrast $x$ has
+\[
+ x^T\bigl(\Gram_\pi(P)-\Gram_\rho(KP)\bigr)x>0.
+\]
+Moreover, $\Gram_\rho(Q)$ is positive definite whenever $\rho>0$ and $Q$
+is invertible.
+\end{lemma}
+\begin{proof}
+For every $x$, direct matrix multiplication gives
+$x^T\Gram_\pi(P)x=E_\pi((Px)^2)$. Apply
+Theorem~\ref{thm:variance} to $f=Px$. Both Gram matrices are symmetric,
+so the weak inequality for all $x$ is precisely~\eqref{eq:gramorder}.
+If $Px$ were the constant vector $c\mathbf1$, then
+$P(c\mathbf1)=c\mathbf1$ by the row sums, and injectivity of $P$ would imply
+$x=c\mathbf1$. Thus nonconstant $x$ gives nonconstant $Px$, proving
+strictness. Finally, $x^T\Gram_\rho(Q)x=\sum_i\rho_i(Qx)_i^2>0$ for every
+nonzero $x$ because $Q$ is injective.
+\end{proof}
+
+The difference in~\eqref{eq:gramorder} generally has the constant vector in
+its kernel. It need not be positive definite. Requiring that stronger
+condition would exclude the intended stochastic matrices.
+
+\section{Arbitrary mixtures and strict determinant ordering}
+Let $(\Omega,\mathcal F,\mu)$ be a nonzero measure space. For a matrix-valued
+function $F$ whose entries are integrable, write
+$\overline F_{ij}=\int F_{ij}(\omega)\,d\mu(\omega)$.
+The measure may encode both the substitution class and continuously varying
+genealogical times.
+
+\begin{lemma}[Integration of quadratic forms]\label{lem:mixture}
+Entrywise integration preserves positive semidefiniteness. If every
+$F(\omega)$ is positive definite and $\mu(\Omega)>0$, then
+$\overline F$ is positive definite. If $F(\omega)-G(\omega)\PSD0$ everywhere,
+and one fixed contrast $x$ satisfies
+\[
+ x^T(F(\omega)-G(\omega))x>0
+\]
+on a set of positive measure, then $\overline F\ne\overline G$.
+\end{lemma}
+\begin{proof}
+Integrability of the entries permits each finite sum in
+$x^TF(\omega)x$ to be interchanged with the integral:
+\[
+ x^T\overline Fx=\int x^TF(\omega)x\,d\mu(\omega).
+\]
+Integrals of nonnegative functions are nonnegative. An integrable nonnegative
+function that is positive on a positive-measure set has positive integral.
+These facts give all three conclusions, including positive definiteness by
+applying the argument separately to each nonzero $x$.
+\end{proof}
+
+\begin{lemma}[Standard determinant comparison]\label{lem:det}
+If $A$ is positive definite, $B-A\PSD0$, and $B\ne A$, then
+$0<\det A<\det B$.
+\end{lemma}
+\begin{proof}
+Write $A=R^TR$ with $R$ invertible and put
+$C=R^{-T}(B-A)R^{-1}$. Then $C\PSD0$ and $C\ne0$.
+Its eigenvalues are nonnegative and at least one is positive, so
+$\det(I+C)=\prod_i(1+\lambda_i)>1$.
+Taking determinants in $R^{-T}BR^{-1}=I+C$ gives
+$\det B=\det A\det(I+C)>\det A>0$.
+This is the usual positive-definite determinant ordering; see also
+\cite[Lemma~3.1]{allman2019}.
+\end{proof}
+
+\begin{theorem}[Continuous-mixture ordering]\label{thm:main}
+For every $\omega\in\Omega$, let $K_\omega$ transport a positive law
+$\rho_\omega$ to $\pi_\omega$. Let $P_\omega$ have row sums one, and assume
+that both $P_\omega$ and $K_\omega P_\omega$ are invertible. Define
+\[
+ F_\omega=\Gram_{\pi_\omega}(P_\omega),\qquad
+ G_\omega=\Gram_{\rho_\omega}(K_\omega P_\omega).
+\]
+Fix a nonconstant contrast $x\in\R^I$. Assume that the entries of $F_\omega$
+and $G_\omega$ are integrable, and that $K_\omega$ has strictly positive entries
+on a set of positive measure. Then
+\[
+ \overline F-\overline G\PSD0,
+ \qquad 0<\det\overline G<\det\overline F.
+\]
+There is no reversibility, stationarity, commutativity, finite-mixture, or
+fixed-alphabet-size assumption.
+\end{theorem}
+\begin{proof}
+Use the specified nonconstant contrast. Lemma~\ref{lem:gram} gives the pointwise
+semidefinite ordering and strictness of that contrast on the stated event.
+It also gives positive definiteness of every $G_\omega$.
+Lemma~\ref{lem:mixture} therefore makes $\overline G$ positive definite,
+$\overline F-\overline G$ positive semidefinite and nonzero.
+Lemma~\ref{lem:det} finishes the proof.
+\end{proof}
+
+\begin{corollary}[Log-det ordering]\label{cor:log}
+For a common normalization $g>0$ and scale $d>0$, define
+$L(H)=(\log g-\log\det H)/d$. Under
+Theorem~\ref{thm:main}, $L(\overline F)<L(\overline G)$.
+\end{corollary}
+\begin{proof}
+The logarithm is strictly increasing on the positive real numbers.
+Subtracting the two logarithms from the common constant reverses the order;
+dividing by $d>0$ preserves it.
+\end{proof}
+
+\section{Interpretation for clock-like ancestry}
+This section describes the connection with the generative coalescent model.
+It is an application argument, not a claim that the whole coalescent and
+continuous-time Markov-chain construction has been encoded in Lean.
+
+Let $t$ denote time before the present. A coherent chronological mutation
+model has a positive state law $\pi(t)$, an invertible transition $P(t)$ from
+time $t$ to the present, and a transition $K(s,t)$ from $t$ to $s$, for $s\leq t$,
+satisfying
+\[
+ \pi(s)=\pi(t)K(s,t),\qquad P(t)=K(s,t)P(s).
+\]
+Both descendant lineages use $P(t)$ when their common ancestor occurs at time
+$t$. Therefore their pair matrix is
+$\Gram_{\pi(t)}(P(t))$. Lemma~\ref{lem:gram} shows that this matrix decreases
+in the positive-semidefinite order as the coalescence time increases.
+The matrices $K(s,t)$ need not commute. Their state law need not remain
+constant. A stationary nonreversible continuous-time process is one special
+case; piecewise changes of the generator and coherent composition changes
+are also compatible with this representation.
+
+For a rooted species triple $ab\mid c$, the pair $a,b$ has a coalescence
+opportunity before the ancestral population shared with $c$ is reached.
+The usual pairwise consistency of the multispecies coalescent gives the
+following coupling description: the within-pair time is no later than a
+cross-pair time; on a nonzero internal population interval, it is earlier
+with positive probability; the two cross-pairs have identical marginal laws.
+For constant pair-coalescence rate $r$ on an interval of length $\ell>0$,
+the early probability is $1-e^{-r\ell}>0$. A variable-rate interval instead
+uses $1-\exp(-\int r)$ when that integral is positive.
+
+Condition on a substitution class and couple the two times. Theorem~\ref{thm:main}
+then compares the within-pair and cross-pair pattern matrices, provided
+proper-time transitions are positive and invertible and the entries are
+measurable. Mixture over classes is already allowed by $\Omega$. Coherence
+also gives the same present-time marginal for both matrices: it is
+$\pi(s)P(s)=\pi(t)P(t)$. Thus the common normalization in
+Corollary~\ref{cor:log} is the normalization used by the log-det distance.
+The resulting strict three-point inequalities are the topology information
+used in the original clock-tree inference argument~\cite{allman2019}.
+
+This interpretation retains a common chronological process across
+contemporaneous lineages. It does not extend the original paper's most general
+symmetrized lineage-heterotachy setting automatically: two different
+terminal transitions produce $P_a^T\diag(\pi)P_b$, which is not in general a
+Gram matrix. Similarly, arbitrary taxon-specific state compositions are not
+covered. Encoding the full stochastic construction and its pairwise coupling,
+and deriving estimator consistency within Lean, are separate remaining steps.
+
+\section{An exact example beyond stationary transport}
+Consider
+\[
+ K=\begin{pmatrix}\frac12&\frac13&\frac16\\
+ \frac16&\frac12&\frac13\\\frac13&\frac16&\frac12\end{pmatrix},\quad
+ P=\begin{pmatrix}\frac56&\frac1{12}&\frac1{12}\\
+ \frac1{12}&\frac56&\frac1{12}\\\frac1{12}&\frac1{12}&\frac56\end{pmatrix},
+ \quad \rho=\left(\frac12,\frac13,\frac16\right).
+\]
+Then $\rho K=(13/36,13/36,5/18)\ne\rho$, so the transport is nonstationary.
+The kernel $K$ is also nonreversible with respect to its uniform stationary
+law because $K_{12}\ne K_{21}$. Exact rational arithmetic gives
+\[
+ \det\Gram_{\rho K}(P)=\frac{845}{73728},\qquad
+ \det\Gram_\rho(KP)=\frac1{16384}.
+\]
+The script \texttt{checks/verify.py} verifies these values, the variance
+identity and every principal minor of the Gram difference, then checks 96
+transport instances and 32 mixtures on alphabets of sizes two through five.
+These computations check the implementation and illustrate the assumptions;
+they are not used to establish the unrestricted theorem.
+
+\section{Formal statements and scope}
+The finite alphabet in Lean is an arbitrary type with a \texttt{Fintype}
+instance. The mixture space is an arbitrary measurable space with a measure.
+Both the paper and the main Lean theorem take a specific nonconstant contrast;
+such a contrast exists on every alphabet with at least two states. Invertibility
+is expressed as injectivity of multiplication on column vectors.
+Corollary~\ref{cor:log} takes $g>0$ for its probability interpretation. The Lean
+comparison proves the stronger cancellation statement without that hypothesis,
+using Lean's total real logarithm, so the stated corollary follows directly.
+
+\begin{center}\small
+\begin{tabular}{p{.22\linewidth}p{.68\linewidth}}
+\toprule
+Paper result & Lean declarations\\\midrule
+Theorem~\ref{thm:variance} & \texttt{energy\_gap}, \texttt{energy\_contracts},
+\texttt{energy\_strictly\_contracts}\\[3pt]
+Lemma~\ref{lem:gram} & \texttt{gram\_contracts}, \texttt{gram\_strict\_contrast},
+\texttt{gram\_posDef}\\[3pt]
+Lemma~\ref{lem:mixture} & \texttt{expected\_posSemidef}, \texttt{expected\_posDef},\newline
+\texttt{expected\_ne\_of\_strict\_contrast}\\[3pt]
+Lemma~\ref{lem:det} & \texttt{det\_lt\_of\_posDef\_sub\_posSemidef}\\[3pt]
+Theorem~\ref{thm:main} & \texttt{mixture\_determinant\_order}\\[3pt]
+Corollary~\ref{cor:log} & \texttt{logdetScore\_lt\_of\_det\_lt}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The numbered mathematical results are formalized in Lean. A clean build,
+axiom audit, and comparison of the four independent Challenge/Solution
+statements passed on 29 November 2026; both Lean and NanoDa accepted the
+proof certificates. The reproducible record is in \texttt{docs/verification.md}.
+The coalescent interpretation in Section~4 and the numerical example are
+separate from the formalization. No formal verification claim is made for
+empirical performance, novelty, or the complete stochastic generative model.
+
+\paragraph{Acknowledgments and provenance.}
+The-Anh Vu-Le selected the research direction and requested stronger results
+with matching Lean proofs. OpenAI Codex developed the transport proof,
+formalization, manuscript and independent checks with parallel research and
+review agents. No endorsement by the authors of the source papers is implied.
+
+\begin{thebibliography}{9}
+\bibitem{allman2019} E.~S. Allman, C. Long and J.~A. Rhodes.
+Species tree inference from genomic sequences using the log-det distance.
+\emph{SIAM Journal on Applied Algebra and Geometry} 3 (2019), 107--127.
+\href{https://doi.org/10.1137/18M1194134}{doi:10.1137/18M1194134}.
+\bibitem{lockhart1994} P.~J. Lockhart, M.~A. Steel, M.~D. Hendy and D. Penny.
+Recovering evolutionary trees under a more realistic model of sequence evolution.
+\emph{Molecular Biology and Evolution} 11 (1994), 605--612.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040136}{doi:10.1093/oxfordjournals.molbev.a040136}.
+\bibitem{lake1994} J.~A. Lake. Reconstructing evolutionary trees from DNA and
+protein sequences: paralinear distances. \emph{Proceedings of the National
+Academy of Sciences USA} 91 (1994), 1455--1459.
+\href{https://doi.org/10.1073/pnas.91.4.1455}{doi:10.1073/pnas.91.4.1455}.
+\bibitem{levin2017} D.~A. Levin and Y. Peres, with contributions by E.~L. Wilmer.
+\emph{Markov Chains and Mixing Times}, second edition. American Mathematical
+Society, 2017. \href{https://doi.org/10.1090/mbk/107}{doi:10.1090/mbk/107}.
+\bibitem{chifman2015} J. Chifman and L. Kubatko. Identifiability of the unrooted
+species tree topology under the coalescent model with time-reversible
+substitution processes, site-specific rate variation, and invariable sites.
+\emph{Journal of Theoretical Biology} 374 (2015), 35--47.
+\href{https://doi.org/10.1016/j.jtbi.2015.03.006}{doi:10.1016/j.jtbi.2015.03.006}.
+\bibitem{allman2023} E.~S. Allman, C. Long and J.~A. Rhodes.
+Phylogenomic models from tree symmetries.
+\emph{SIAM Journal on Applied Algebra and Geometry} 8 (2024), 114--137.
+\href{https://doi.org/10.1137/23M1558872}{doi:10.1137/23M1558872}.
+\end{thebibliography}
+\end{document}

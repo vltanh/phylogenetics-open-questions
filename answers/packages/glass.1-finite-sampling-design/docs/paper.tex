@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calA}{\mathcal A}
+\title{Exact finite sampling design for GLASS on rooted triples}
+\author{Automated research draft\\Prepared with AI assistance}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mossel and Roch asked for finite comparisons between sampling more alleles and
+sampling more independent loci for GLASS. We give an exact evaluator for every
+finite sampling design on a rooted triple, allowing unequal allele counts both
+between species and between loci. A triangular construction produces the
+survival and competing-cause spectra of the first interspecific coalescence.
+Combining equal integer exponents by polynomial convolution avoids enumerating
+the joint lineage-count state space across loci. The implementation takes
+polynomially many arithmetic operations in the total number of sampled
+lineages. At the same six-sequence budget, an explicit cubic gives a sharp
+boundary between a one-locus, two-alleles-per-species design and a two-locus,
+one-allele-per-species design. Both strict orderings occur with positive branch
+lengths. The accompanying Lean draft constructs and characterizes the finite
+spectra, proves their integral evaluation and exact budget identities, and
+formalizes a pathwise obstruction to outgroup oversampling. Continuous-time MSC
+probability semantics are an explicitly cited external boundary. The Lean
+sources have been reviewed but not compiled.
+\end{abstract}
+
+\section{Question, scope, and earlier work}
+
+Question \texttt{glass.1} asks how alleles and loci compare at finite sample sizes.
+Mossel and Roch~\cite{mossel} proved consistency in the number of loci and an
+allele-sampling saturation result, but their Section~5 explicitly left useful
+small-sample expressions unresolved. There is substantial earlier work to
+preserve. Rosenberg~\cite{rosenberg} obtained arbitrary-sample, single-locus
+three-species concordance probabilities and observed that increasing the
+outgroup sample alone can reduce concordance. Jewett and Rosenberg~\cite{jewett}
+derived the two-species first-crossing distribution, including products across
+independent loci, to correct divergence-time bias. Roch~\cite{roch} gave the
+three-species, one-allele error law $(2/3)e^{-L\tau}$.
+
+Our contribution is a finite competing-risk calculation for \emph{topology}
+with arbitrary locus count and arbitrary allele-count vectors, organized so
+that equal exponents are aggregated and the joint-locus state explosion is
+avoided. The underlying coalescent recursions and exponential product rule are
+standard. We do not claim a new two-taxon waiting-time law, a new discovery that
+outgroup oversampling can hurt, or a solution for arbitrary numbers of species.
+The explicit equal-budget phase boundary makes the finite design question
+concrete. The claims concern exactly known coalescence times; estimated gene
+trees introduce a separate problem~\cite{degiorgio}.
+
+\section{The actual triple event}
+
+Let the species tree be $AB\mid C$. At each independent locus $\ell$, sample
+$a_\ell,b_\ell,c_\ell\ge1$ lineages. All root populations use the same pairwise
+coalescence clock across loci, with a pair coalescing at rate one in root time.
+Terminal and internal populations may have different constant effective sizes;
+their branch lengths are entered in their own coalescent units. Gene coalescence
+times supplied to GLASS share absolute time, so the first root event across loci
+is compared on this common clock. Locus-specific root rates are outside the
+integer-exponent complexity claim.
+
+GLASS merges the species pair with the smallest pairwise coalescence time across
+all sampled pairs and loci. On a triple this first merge determines the topology.
+If any $AB$ crossing occurs in the internal $AB$ branch, the topology is correct.
+Otherwise all root lineages are still pure $A$, pure $B$, or pure $C$; the first
+mixed-colour event across all loci decides the answer. A mixed $AB$ event is
+correct, and an $AC$ or $BC$ event is an error. Subsequent events are irrelevant.
+Finite continuous exponential races have no ties almost surely; simultaneous
+pairwise times at a mixed event all identify its same colour pair.
+
+Write $\rho_\ell(a,b,c)$ for the \emph{unnormalized} probability of arriving at
+the root with these pure counts and with no earlier $AB$ crossing at locus
+$\ell$. Its sum is generally less than one. It is obtained from the usual
+one-colour lineage-count death kernels on the three terminal populations and
+the two-colour killed kernel on the internal population. For clarity, the
+latter has transitions $(a,b)\to(a-1,b),(a,b-1)$ at rates
+$\binom a2,\binom b2$, and killing rate $ab$. These are the standard
+count-process calculations in~\cite{rosenberg,jewett}. The prototype computes
+them by a forward triangular recursion and checks its coefficient equations.
+
+For a root state $s=(a,b,c)$ with all coordinates positive, set
+\[
+ q_s=\binom{a+b+c}{2},\quad
+ g_s=ab,\quad b_s=c(a+b),\quad
+ w_A=\binom a2,\quad w_B=\binom b2,\quad w_C=\binom c2.
+\]
+The only transient transitions decrement a coordinate greater than one.
+Their rates and the two absorption rates partition the total:
+\begin{equation}\label{partition}
+ q_s=g_s+b_s+w_A+w_B+w_C.
+\end{equation}
+This explicitly distinguishes the pre-root Bernoulli success event from the
+post-root rescue race.
+
+\section{Constructing finite spectra for all counts}
+
+For a real polynomial $P$, define
+\[
+ \calD P=X P'(X),\qquad
+ \calA P=\sum_{n\ge1}\frac{[X^n]P}{n}.
+\]
+For an integer $q>0$ and a polynomial with degree less than $q$, let
+\begin{equation}\label{flow}
+ F_q(P)=\sum_{n=0}^{q-1}\frac{[X^n]P}{q-n}(X^n-X^q).
+\end{equation}
+Thus $F_q(P)(1)=0$ and $\calD F_q(P)=qF_q(P)-P$.
+
+\begin{theorem}[Constructive triangular spectra]\label{triangular}
+Let states $s$ have positive integer exponents $q_s$, a finite list of weighted
+children $(w,t)$ with $q_t<q_s$, and an arbitrary real seed $v_s$. Define, in
+increasing exponent order,
+\begin{equation}\label{build}
+ P_s=v_sX^{q_s}+\sum_{(w,t)}wF_{q_s}(P_t).
+\end{equation}
+Then $P_s(1)=v_s$, $[X^0]P_s=0$, $\deg P_s\le q_s$, and
+\begin{equation}\label{backward}
+ \calD P_s=q_sP_s-\sum_{(w,t)}wP_t.
+\end{equation}
+These initial-value and backward equations determine the polynomial family
+uniquely. No positivity is imposed on its coefficients or on the seeds.
+\end{theorem}
+
+\begin{proof}
+Strong induction on $q_s$ makes every term of~\eqref{build} available, with
+degree strictly below $q_s$. Equation~\eqref{flow} proves the claimed initial
+value and equation; it also preserves the absence of a constant term and gives
+the degree bound. For uniqueness, once the children agree, the difference $R$
+of two candidate polynomials satisfies $\calD R=q_sR$ and $R(1)=0$.
+Coefficient comparison gives $(n-q_s)[X^n]R=0$; only $X^{q_s}$ can remain, and
+its coefficient is zero by the value at one.
+\end{proof}
+
+The constructor is a substantive part of the formalization: certificates are
+produced for every finite count, rather than assumed to hold for an answer
+supplied by an oracle. Lean stores counts as the three nonnegative numbers of
+extra lineages, so its state $(i,j,k)$ denotes physical counts $(i+1,j+1,k+1)$.
+Its integer exponent is the recursively defined value $\binom{i+j+k+3}{2}$.
+
+\begin{theorem}[Concrete Kingman spectra]\label{kingman}
+The count transitions above satisfy the hypotheses of Theorem~\ref{triangular}.
+Let $S_s,G_s,E_s$ be its constructions with seeds $1,g_s,b_s$, respectively.
+Each has zero constant coefficient and degree at most $q_s$, and
+\begin{equation}\label{conserve}
+ \calD S_s=G_s+E_s.
+\end{equation}
+The same identity holds after any finite real weighted mixture of the states.
+\end{theorem}
+
+\begin{proof}
+A transient transition removes one lineage, so its exponent strictly decreases.
+Equation~\eqref{partition} follows by expanding the binomial coefficients.
+Both $\calD S_s$ and $G_s+E_s$ satisfy the same backward equations: apply
+$\calD$ to the equations for $S$, using its linearity. At $X=1$, their initial
+values agree by~\eqref{partition}. Uniqueness from Theorem~\ref{triangular}
+proves~\eqref{conserve}. Finite weighted mixtures preserve the identity.
+\end{proof}
+
+Here is the continuous-time interpretation, separated from the finite
+algebraic statements. Substituting $X=e^{-t}$ gives derivative
+$-\calD P(e^{-t})$. The standard finite killed-chain backward equations then
+identify $S_s(e^{-t})$ as survival to time $t$, and $G_s(e^{-t}),E_s(e^{-t})$ as
+the densities of the two causes at time $t$. This is the same exponential-race
+construction used in~\cite{rosenberg,jewett}, now retaining both causes. The
+Lean draft proves the substitution derivative but does not construct an MSC
+probability space or formalize the CTMC identification theorem.
+
+\section{Combining arbitrarily many loci}
+
+For each locus mix the three spectra with $\rho_\ell$, obtaining
+$(S_\ell,G_\ell,E_\ell)$. To combine two such triples use
+\begin{equation}\label{product}
+ (S,G,E)\star(T,H,F)=(ST,\,GT+SH,\,ET+SF).
+\end{equation}
+The identity is $(1,0,0)$. Products are ordinary polynomial convolutions, and
+$\star$ is associative. For $L$ loci the combined bad spectrum is
+\[
+ E=\sum_{\ell=1}^L E_\ell\prod_{j\ne\ell}S_j,
+ \qquad S=\prod_{\ell=1}^L S_\ell,
+\]
+with the analogous expression for $G$. All mixtures retain their original
+unnormalized masses. In particular, $S(1)=\prod_\ell\sum_s\rho_\ell(s)$.
+
+\begin{theorem}[Finite multilocus evaluation]\label{evaluation}
+For any nonempty finite list of polynomial triples with zero constant
+coefficients and $\calD S_\ell=G_\ell+E_\ell$, the combination in
+\eqref{product} has the same properties. Its values obey
+\begin{align}
+ \int_0^\infty E(e^{-t})\,dt&=\calA E,\label{error}\\
+ \bigl(1-S(1)+\calA G\bigr)+\calA E&=1.\label{accounting}
+\end{align}
+This remains valid for signed polynomial coefficients. If two triples are
+supported in degrees at most $d$ and $e$, every component of their product is
+supported in degrees at most $d+e$.
+\end{theorem}
+
+\begin{proof}
+The product rule for $\calD$ proves conservation under~\eqref{product};
+induction proves it for any finite list. Every term with a positive exponent
+has integral $\int_0^\infty e^{-nt}\,dt=1/n$, and the sum is finite. Thus
+\eqref{error} holds even with signed coefficients. Coefficient comparison gives
+$\calA(\calD P)=P(1)-P(0)$, proving~\eqref{accounting}. Convolution adds
+exponents, proving the support bound.
+\end{proof}
+
+Under independent-locus MSC semantics the correct topology probability is
+\begin{equation}\label{success}
+ 1-\prod_\ell S_\ell(1)
+ +\int_0^\infty\sum_\ell G_\ell(e^{-t})\prod_{j\ne\ell}S_j(e^{-t})\,dt.
+\end{equation}
+Its complementary error is exactly~\eqref{error}. Independence is used for the
+products, not to assert independence between entries of a gene-tree distance
+matrix. No normalization by survival mass is required. This evaluates all
+finite allele-count and locus-count choices on the rooted-triple model.
+
+\paragraph{Arithmetic cost and exact input.}
+Put $N_\ell=a_\ell+b_\ell+c_\ell$,
+$C_\ell=a_\ell b_\ell c_\ell$, and
+$D=\sum_\ell\binom{N_\ell}{2}$. At a single locus only exponents
+$\binom k2$, $3\le k\le N_\ell$, occur. The memoized sparse constructor and
+root mixture cost $O(C_\ell N_\ell)$ arithmetic operations. The ordinary
+one-colour and two-colour pre-root recursions fit this bound; shared tables of
+powers avoid repeated exponentiation. Sequential dense convolution costs
+$O(D^2)$, so the prototype's total arithmetic bound is
+\[
+ O\!\left(\sum_\ell C_\ell N_\ell+D^2\right)=O(M^4),
+ \qquad M=\sum_\ell N_\ell.
+\]
+This count is an implementation analysis; Lean proves the spectral construction
+and support identities, not a machine-level runtime theorem. A product of
+joint count-grid sizes is never enumerated by the evaluator. Our independent
+test oracle does enumerate joint states, only for small validation instances.
+The supplied implementation accepts rational values of $e^{-t_e}$, giving
+exact rational answers for genuine real branch lengths $t_e=-\log(e^{-t_e})$.
+It does not claim a bit-complexity bound. Large signed coefficients can cancel,
+so naive floating-point evaluation is not certified by these arguments.
+
+\section{Sampling consequences and a sharp finite-budget comparison}
+
+\begin{proposition}[Outgroup extension and its root race]\label{outgroup}
+Let $U$ be the list of all sampled $AB$ pairwise coalescence times and $V$ the
+list of all $AC$ and $BC$ times. Say that GLASS wins when some $u\in U$ satisfies
+$u<v$ for every $v\in V$. For any additional list $W$, winning for
+$(U,V\mathbin{+\!+}W)$ implies winning for $(U,V)$.
+For one root locus with physical counts $(1,1,m)$, $m\ge1$, the first-event
+recursion for an $AB$ rescue has solution
+\begin{equation}\label{outgroupformula}
+ r_m=\frac{2}{3(m+1)},
+\end{equation}
+which strictly decreases with $m$.
+\end{proposition}
+
+\begin{proof}
+Every old wrong-pair time remains in the extended list. For the root race,
+$r_1=1/3$ and
+\[
+ r_m=\frac{1+\binom m2 r_{m-1}}{\binom{m+2}{2}}\quad(m\ge2).
+\]
+Only a $C$--$C$ merger is a transient event. Substitution gives
+\eqref{outgroupformula} by induction, and its denominator increases strictly.
+\end{proof}
+
+Coalescent sampling consistency couples an enlarged outgroup sample to a
+smaller one while preserving existing pairwise times. Thus the first statement
+extends the already recognized adverse-outgroup phenomenon~\cite{rosenberg}
+to any number of independent loci, pathwise. Sampling consistency is external
+to the Lean construction. This is a design constraint when the rooted triple
+under investigation is specified, not a recommendation to guess an outgroup
+from the unknown answer.
+
+Now assume equal population sizes. Let $x=e^{-t_0}$, where $t_0$ is the age of
+the $A,B$ split, and $y=e^{-\tau}$, where $\tau$ is its internal branch length.
+The outgroup terminal factor is $xy$. Consider six sampled sequences under
+either of two designs: one locus with two alleles per species, or two loci with
+one allele per species.
+
+\begin{proposition}[Actual small-state calculation]\label{small}
+For the first design, the unnormalized two-colour internal-branch probabilities
+are
+\begin{align*}
+ p_{22}&=x^2y^6,\\
+ p_{21}=p_{12}&=x(1-x)y^3+\tfrac{x^2}{3}(y^3-y^6),\\
+ p_{11}&=(1-x)^2y+x(1-x)(y-y^3)
+       +x^2\left(\tfrac{y-y^3}{3}-\tfrac{2(y-y^6)}{15}\right).
+\end{align*}
+As polynomials in $y$, these have initial values
+$(x^2,x(1-x),x(1-x),(1-x)^2)$ at one, and satisfy the forward killed equations
+$\calD p_{22}=6p_{22}$,
+$\calD p_{21}=3p_{21}-p_{22}$,
+$\calD p_{12}=3p_{12}-p_{22}$, and
+$\calD p_{11}=p_{11}-p_{12}-p_{21}$.
+For root counts ordered as
+$(111),(112),(121),(122),(211),(212),(221),(222)$, the first-event rescue
+probabilities are, respectively,
+\[
+ \frac13,\ \frac29,\ \frac7{18},\ \frac{47}{180},\
+ \frac7{18},\ \frac{47}{180},\ \frac{43}{90},\ \frac13.
+\]
+\end{proposition}
+\begin{proof}
+Insert the displayed polynomials in the four equations and the initial values.
+The eight root values follow from the three-colour first-event recursion
+$r_s=(g_s+\sum w r_{\mathrm{child}})/q_s$, starting at $(1,1,1)$.
+\end{proof}
+
+\begin{theorem}[Exact budget boundary]\label{budget}
+Form the first design's error $F(x,y)$ by summing its actual no-crossing root
+state masses times one minus the root rescue probability from
+Proposition~\ref{small}. Then, for all real $x,y$, this finite-state expression
+is the polynomial
+\begin{align*}
+ F(x,y)=\frac{y}{270}\big[&20x^3y^6-26x^3y^3+6x^3y\\
+ &+55x^2y^5+39x^2y^3-100x^2y^2-30x^2y+36x^2\\
+ &+150xy^2+30xy-180x+180\big].
+\end{align*}
+For $0<x,y\le1$ this has the MSC error interpretation above. The second
+design's error is $(2/3)y^2$. At $y=1/2$ the difference is
+\begin{equation}\label{cubic}
+ F(x,1/2)-\frac16=\frac{H(x)}{17280},\qquad
+ H(x)=2x^3+83x^2-4080x+2880.
+\end{equation}
+The cubic is strictly decreasing on $[0,1]$ and has a unique zero $x_*$ there,
+with $179/250\le x_*\le717/1000$. In particular, the allele-rich design wins
+exactly when $x>x_*$, and the loci-rich design wins when $x<x_*$. Two strict,
+positive-branch examples are
+\[
+ F(4/5,1/2)=\frac{6641}{45000}<\frac16
+ <\frac{1247}{5760}=F(1/2,1/2).
+\]
+\end{theorem}
+\begin{proof}
+The $C$ root count is two with probability $xy$ and one with probability $1-xy$.
+Multiplying these weights by Proposition~\ref{small}'s four no-crossing masses
+and eight root error probabilities gives the displayed polynomial; expansion
+gives~\eqref{cubic}. For $0\le x<z\le1$,
+\[
+ H(x)-H(z)=(x-z)\{2(x^2+xz+z^2)+83(x+z)-4080\}>0,
+\]
+because both factors are negative. Rational evaluation at $179/250$ and
+$717/1000$ gives opposite signs, and continuity gives a zero between them.
+Strict monotonicity proves uniqueness on $[0,1]$ and the sign criterion.
+The final values are exact evaluations of the finite-state expression.
+\end{proof}
+
+The law $(2/3)y^2$ is the known single-allele benchmark~\cite{roch}; the
+comparison and its cubic boundary use it rather than claiming to rediscover
+it. The two designs have the same sequence count, not necessarily the same
+laboratory cost or sequencing error. The evaluator also accepts different
+counts at every locus, so a prescribed finite menu of candidate designs can be
+compared exactly without assuming that equal sampling is optimal.
+
+\section{Verification boundary and remaining questions}
+
+The library has complete proof scripts and no \texttt{sorry}, \texttt{admit}, or
+new axioms. It is an \emph{uncompiled source-reviewed draft}: no kernel
+verification or axiom audit has been run. Challenge holes are intentional and
+restricted to the independent Palomar challenge. Definitions and target
+signatures are copied into that challenge; the solution imports the library.
+
+The mathematical boundary is explicit. The formalization includes the
+unbounded triangular constructor, uniqueness, concrete count generator,
+polynomial integral and derivative identities, arbitrary-list combination,
+the actual root-race recursion for the budget examples, and their exact
+comparison. It does not formalize probability-space construction, MSC sampling
+consistency, independent stochastic processes, or a runtime-cost semantics.
+Those claims are supplied by the stated model and ordinary finite-chain
+arguments, with earlier sources cited above.
+
+The exact Python checks compare the backward spectral construction with a
+separate forward construction, and compare end-to-end errors with an oracle
+that enumerates ordered within-colour merger paths and solves the full joint
+first-event recursion. There are 258 forward certificate states, 216 backward
+certificate states, 156 independent path evaluations, 94 multilocus design
+comparisons, 56 single-allele benchmarks, and 24 outgroup root-race checks.
+These finite checks support the implementation; they do not substitute for the
+all-count proof.
+
+The full question remains open beyond this rooted-triple, exact-gene-tree
+class. In particular, arbitrary species-tree accuracy requires tracking later
+cluster mergers; general optimal allocation over an unlimited design space,
+locus-specific root rates, estimated coalescence times, and numerical interval
+certificates for arbitrary real input are not settled here. The partial result
+nevertheless provides an exact tractable comparison for an unbounded class of
+allele and locus counts, with a proved reversal ruling out a universal finite
+preference for either dimension of sampling.
+
+\small
+\begin{longtable}{p{.15\textwidth}p{.78\textwidth}}
+\toprule Paper result & Lean declarations\\\midrule
+Theorem~\ref{triangular} & \texttt{build\_spec}, \texttt{build\_backward},
+\texttt{backward\_unique}\\
+Theorem~\ref{kingman} & \texttt{count\_rate}, \texttt{rate\_partition},
+\texttt{kingman\_spectral\_family}, \texttt{weighted\_conserves},
+\texttt{weighted\_vanishes}\\
+Theorem~\ref{evaluation} & \texttt{area\_integral}, \texttt{area\_euler},
+\texttt{multilocus\_formula}, \texttt{join\_degree}\\
+Proposition~\ref{outgroup} & \texttt{outgroup\_extension},
+\texttt{rootRescue\_outgroup}, \texttt{outgroup\_rescue\_exact},
+\texttt{outgroup\_rescue\_decreases}\\
+Proposition~\ref{small} & \texttt{two\_allele\_forward},
+\texttt{abPoly\_eval}, \texttt{small\_rescue\_table}\\
+Theorem~\ref{budget} & \texttt{doubled\_formula}, \texttt{budget\_phase},
+\texttt{finite\_budget\_reversal}, \texttt{phase\_strictAnti},
+\texttt{phase\_unique\_root}, \texttt{phase\_sign}\\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{9}
+\bibitem{mossel} E. Mossel and S. Roch (2010).
+Incomplete lineage sorting: consistent phylogeny estimation from multiple loci.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+7:166--171. \href{https://doi.org/10.1109/TCBB.2008.66}{doi:10.1109/TCBB.2008.66}.
+\bibitem{rosenberg} N. A. Rosenberg (2002).
+The probability of topological concordance of gene trees and species trees.
+\emph{Theoretical Population Biology} 61:225--247.
+\href{https://doi.org/10.1006/tpbi.2001.1568}{doi:10.1006/tpbi.2001.1568}.
+\bibitem{jewett} E. M. Jewett and N. A. Rosenberg (2012).
+iGLASS: an improvement to the GLASS method for estimating species trees from gene trees.
+\emph{Journal of Computational Biology} 19:293--315.
+\href{https://doi.org/10.1089/cmb.2011.0231}{doi:10.1089/cmb.2011.0231}.
+\bibitem{roch} S. Roch (2013).
+An analytical comparison of multilocus methods under the multispecies coalescent:
+the three-taxon case. \emph{Pacific Symposium on Biocomputing} 18:297--306.
+\url{https://psb.stanford.edu/psb-online/proceedings/psb13/roch.pdf}.
+\bibitem{degiorgio} M. DeGiorgio and J. H. Degnan (2014).
+Robustness to divergence time underestimation when inferring species trees from
+estimated gene trees. \emph{Systematic Biology} 63:66--82.
+\href{https://doi.org/10.1093/sysbio/syt059}{doi:10.1093/sysbio/syt059}.
+\end{thebibliography}
+\end{document}

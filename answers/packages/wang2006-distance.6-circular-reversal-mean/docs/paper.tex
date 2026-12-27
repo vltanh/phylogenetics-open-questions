@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\title{A binomial expansion for the mean circular reversal distance}
+\author{OpenAI Codex\\Prepared under the direction of The-Anh Vu-Le}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For \(k\) uniform reversals of a circular signed order on \(n\) genes, the total deficit from \(k\) is a binomial-basis polynomial in \(n\) of exact degree \(2k-2\) for \(k\ge2\). The coefficients are nonnegative integers computed on at most \(2k-2\) genes. The same compression gives the exact distance distribution in time fixed-parameter tractable in \(k\). It yields explicit means through four steps and a finite bound \(O(k^2/n^2)\) on the mean deficit uniformly below a fixed fraction of the critical step count \(n/2\). The coefficient algorithm still grows rapidly with \(k\); it does not give a new efficient procedure at positive event density.
+\end{abstract}
+
+\section{Source and prior work}
+Question \texttt{wang2006-distance.6} comes from Wang, Warnow, Moret, Jansen and Raubeson~\cite[Methods, pp.~474--475 and Appendix, pp.~481--482]{wang}. Their EDE estimator inverts a fitted approximation to the expected minimum inversion distance after \(k\) random inversions. They use a single circular signed order, with a rotation or simultaneous reversal of the order and all signs giving the same state. Any inversion is equally likely independently of its endpoints. We implement that rule by a uniform choice of two distinct adjacency cuts. The two arcs between the cuts give the same resulting circular genome up to reversal and sign change. There are \(N_n=\binom n2\) choices, each changing the current genome. If a convention also samples null moves at a fixed rate, the formula below averages over the binomial count of non-null steps.
+
+Fixing one gene as the first, positive gene gives a unique representative of the circular order. Each reversal can use the arc avoiding that gene, so the graph of circular orders on \(n\) genes is isomorphic to the graph of linear signed orders on the other \(n-1\) genes with arbitrary interval reversals, including singletons. This isomorphism preserves both distances and the uniform step law. It also gives the count \(2^{n-1}(n-1)!\) of states. Relabelling and changing the reference signs lets us use the positive identity as the initial order.
+
+Eriksen and Hultman~\cite[\S\S2--4]{eh} study this same circular signed model, including the term for hurdles and fortresses. Their exact character-sum formula is for the transposition walk on unsigned permutations. They use it as an approximation to the reversal mean because the respective cycle changes often agree. Berestycki and Durrett~\cite[\S2 and Theorem~3]{bd} identify the random-graph scale and draw the connection to the cycle-based approximation of reversal distance. Jamshidpey and Sankoff~\cite[Definitions and Theorem~2]{js} treat full reversal distance, including hurdles, in a rate-one Poisson-time signed walk and give the limiting profile on the linear time scale. Sz\'ekely and Yang~\cite{gl} give expectation bounds for uniform signed orders, a different distribution from a finite number of reversal steps. Our main result gives an exact finite expression with coefficient complexity controlled by \(k\). The finite estimates below use only a cycle lower bound and do not discard hurdles.
+
+\section{An exact binomial expansion}
+Let \(D_{n,k}\) be the distance from the initial order after \(k\) reversals. A \emph{history} is the ordered list of the two cut adjacencies chosen at each step, in the current genome at that step. The initial \emph{hit set} of a history consists of all original adjacencies that were cut at least once, including original adjacencies that were later restored.
+
+\begin{lemma}\label{lem:compression}
+Fix a set \(S\) of \(s\ge2\) initial adjacency gaps. Histories whose initial hit set is exactly \(S\) are in a bijection with histories on \(s\) circular signed blocks whose hit set comprises every initial block adjacency. Corresponding histories have equal final distance from their initial genomes.
+\end{lemma}
+\begin{proof}
+Deleting the \(s\) gaps in \(S\) from the original circle leaves \(s\) contiguous blocks. Every history in question keeps the internal adjacencies of these blocks intact at every step. Indeed cutting one of them would immediately put it in the hit set. Each inversion therefore acts on whole blocks, reversing their order and signs. The resulting \(s\)-block history has all its initial inter-block gaps hit. Conversely any such block history expands uniquely by using the original blocks, cutting the same inter-block gaps. The definition using all ever-hit adjacencies is valid even when a reversal later recreates one.
+
+For distance preservation, choose one named gene as a representative of each block. Delete the other named genes from any reversal history between the full start and end states, even a history that cuts inside the blocks. An inverted circular interval restricts to a circular interval, which may be empty or all retained genes. Those two cases give the identity on the reduced circle. Every other case gives a single block-representative reversal, and the endpoint orders coincide with the contracted start and end orders. Thus the reduced distance is at most the full distance. Conversely a shortest reduced history lifts by expanding each representative into its whole oriented block. This gives the reverse inequality.
+\end{proof}
+
+We next control how many gaps any history with a positive deficit can have hit. Give current adjacencies distinct labels, initially their positions in the starting genome. When two adjacencies are cut, reassign their labels to the two new adjacencies in any deterministic order. Draw an undirected edge between those labels in an initially empty graph \(H\) on \(n\) vertices. The sequence of edges consists of \(k\) independent uniform choices from the \(N_n\) pairs because at each step labels are in bijection with current gaps. The graph permits multiple edges. The set of labels selected at least once is the initial hit set: an unchosen label still denotes its original adjacency, which cannot have changed. Write \(C(H)\) for the number of connected components, including isolated vertices, and \(U=k-n+C(H)\).
+
+\begin{lemma}\label{lem:graph}
+The deficit satisfies \(0\le k-D_{n,k}\le2U\) for each history. Consequently a history with a positive deficit has at most \(2k-2\) labels in its hit set. At that maximum, its cut graph consists of one doubled edge and \(k-2\) other disjoint edges.
+\end{lemma}
+\begin{proof}
+In the breakpoint graph, the reference and current adjacencies on extremities form two perfect matchings. Their union consists of alternating cycles, including a double edge for a shared adjacency. Initially there are \(n\) cycles. All current labels in an alternating cycle lie within one component of the accumulated cut graph. This starts true and is preserved because only the cycles containing the two cut adjacencies can change, and the cut graph joins the components of those two labels.
+
+If the labels in a step are in different graph components, the reversal merges two alternating cycles, decreasing the count by one. Other steps can increase the count by at most one since only the two cut edges change. There are exactly \(n-C(H)\) graph-merging steps and \(U\) remaining steps. Hence the final cycle count \(c\) gives \(n-c\ge k-2U\). Any shortest reversal history also changes the count by at most one per step, so \(D_{n,k}\ge n-c\). The observed history gives \(D_{n,k}\le k\).
+
+If the deficit is positive, there must be a cycle in the accumulated multigraph. A connected component with a cycle, including a possible parallel pair, has \(e\ge v\) and \(e\ge2\), where \(e\) is its edge count and \(v\) its vertex count. At most \(v+2(k-e)\le2k-2\) vertices can have positive degree. Equality forces \(e=v=2\) and every remaining edge to use two distinct vertices outside that component and outside all other edges.
+\end{proof}
+
+For \(s\ge2\) put
+\[
+ B_{s,k}=\sum_{\substack{\text{histories of length }k\text{ on }s\text{ genes}\\
+                        \text{all }s\text{ initial gaps hit}}} (k-D_{s,k}).
+\]
+Put \(B_{0,k}=B_{1,k}=0\). The nontrivial case is \(k\ge2\), since the distance is exactly \(k\) for \(k=0,1\).
+
+\begin{theorem}\label{thm:formula}
+For \(n\ge2,\ k\ge2\), the exact mean is
+\[
+\E D_{n,k}
+=k-\frac{\displaystyle\sum_{s=2}^{\min(n,\,2k-2)}
+                  \binom ns B_{s,k}}{N_n^k}.
+\tag{1}
+\]
+The numerator is a polynomial of degree exactly \(2k-2\) with nonnegative integer binomial coefficients. All coefficients used at \((n,k)\) can be computed in \(k^{O(k)}\) arithmetic operations, apart from evaluating the final size-\(n\) binomial factors. The same formula with \(k-D_{s,k}\) replaced by \({\bf 1}_{\{k-D_{s,k}=j\}}\) gives the exact probability of deficit \(j>0\) after division by \(N_n^k\).
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:compression} to each of the \(\binom ns\) size-\(s\) hit sets. Lemma~\ref{lem:graph} removes larger sets from positive deficit sums and events. There is a history with \(2k-2\) distinct labels and deficit two: choose the same two labels twice consecutively, undoing the first step, then cut disjoint pairs from the remaining labels. The last \(k-2\) steps are a forest history starting at the initial genome and therefore are geodesic. This proves positivity of the top coefficient.
+
+For computation, let \(F_{s,k}\) be the total deficit over all \(N_s^k\) histories on \(s\) genes. Partitioning as above gives \(F_{s,k}=\sum_{r=0}^s\binom sr B_{r,k}\). Thus
+\[
+ B_{s,k}=\sum_{r=0}^s (-1)^{s-r}\binom sr F_{r,k},
+ \qquad F_{0,k}=F_{1,k}=0.
+\tag{2}
+\]
+Compute \(F_{s,k}\) on the graph of the \(2^{s-1}(s-1)!\) anchored signed orders. Breadth-first search from the identity gives exact reversal distances. For each successive step, propagate integer endpoint counts over the \(N_s\) available cuts at each state. Weight the final counts by \(k-D\). The largest needed graph has \(s\le2k-2\), giving the stated bound. When computing a positive-deficit probability, the same recursion weights final counts by its indicator. The zero-deficit probability follows by subtraction from one.
+\end{proof}
+
+For example, the breadth-first and binomial-inversion recursions give the following exact coefficients, reproduced by the included standard-library checker:
+\[
+\begin{array}{c|rrrrr}
+k\backslash s &2&3&4&5&6\\\toprule
+2&2&0&0&0&0\\
+3&2&36&32&0&0\\
+4&4&192&1596&2130&924
+\end{array}
+\]
+In particular \(\E D_{n,2}=2-2/N_n\) and \(\E D_{n,3}
+=3-(2\binom n2+36\binom n3+32\binom n4)/N_n^3\).
+
+\begin{corollary}\label{cor:leading}
+For every fixed \(k\ge2\),
+\[
+k-\E D_{n,k}=\frac{b_k}{n^2}+O_k(n^{-3}),
+\qquad
+b_k=\frac{2^k B_{2k-2,k}}{(2k-2)!},
+\qquad
+4(k-1)\le b_k\le 2k(k-1).
+\]
+\end{corollary}
+\begin{proof}
+Expand the top-order binomial and denominator in (1). At top support \(s=2k-2\), Lemma~\ref{lem:graph} requires a matching of \(k-1\) pairs with one pair doubled. There are \(s!/[2^{k-1}(k-1)!]\) matchings, \(k-1\) choices of the doubled pair and \(k!/2\) ordered histories of these pairs. Each has deficit at most two. With the two equal cuts consecutive there are \((k-1)!\) ordered histories for each matching and choice of doubled pair. These have deficit exactly two by cancellation and the forest criterion for the others. Substitution gives the bounds.
+\end{proof}
+
+\section{Bounds that avoid coefficient computation}
+
+\begin{theorem}\label{thm:sparse}
+For \(k\ge1\) and \(2(k-1)<n-1\),
+\[
+0\le k-\E D_{n,k}\le
+  2\sum_{t=0}^{k-1}\frac{t}{N_n(1-2t/(n-1))}
+ \le \frac{k(k-1)}{N_n(1-2(k-1)/(n-1))}.
+\tag{3}
+\]
+Also, \(\Pr(D_{n,k}<k)\) is at most the same sum with the factor two removed. Uniformly for \(k\le(1-\varepsilon)(n-1)/2\), this gives a mean deficit \(O_\varepsilon(k^2/n^2)\). At \(k=\lfloor n/2\rfloor\), it gives a mean deficit \(O(\log n)\).
+\end{theorem}
+\begin{proof}
+For fixed distinct labels \(x,y\), the probability they are connected after \(t\) cuts is at most the sum of probabilities that every edge of a simple path of length \(\ell\) between them has occurred. There are \((n-2)_{\ell-1}\) such paths, where \((m)_q=m(m-1)\cdots(m-q+1)\). Each has probability at most \((t)_\ell/N_n^\ell\), by choosing an injective assignment of its edges to draw times. Thus the connection probability is at most
+\(\sum_{\ell\ge1} n^{\ell-1}t^\ell/N_n^\ell=[t/N_n]/(1-2t/(n-1))\)
+in the stated range. Each term in \(\E U\) is the probability of drawing labels already connected at the time of that draw. The bound now follows from Lemma~\ref{lem:graph}, and \(\Pr(D<k)\le\Pr(U\ge1)\le\E U\). For \(k=\lfloor n/2\rfloor\) each summand without the factor two is at most \(1/(n-1-2t)\), so summing it gives a harmonic bound.
+\end{proof}
+
+The EDE curve uses \(f(x)=\min\{x,(x^2+bx)/(x^2+cx+b)\}\) with the fitted \(b,c\) of the source. It is exactly \(x\) for \(0\le x\le1-c=0.5423\). Equations (1) and (3) quantify the finite-step deviation from equality when \(k\) is small or below the critical scale. The exact coefficient algorithm is especially useful for \(k\) small relative to \(n\); it provides no polynomial-time computation at \(k\) proportional to \(n\), and a simpler description of the coefficients in that regime remains open here.
+
+\begin{thebibliography}{10}
+\bibitem{wang} L.-S. Wang, T. Warnow, B. M. E. Moret, R. K. Jansen and L. A. Raubeson. Distance-Based Genome Rearrangement Phylogeny. \emph{Journal of Molecular Evolution} 63 (2006), 473--483. \href{https://doi.org/10.1007/s00239-005-0216-y}{DOI}.
+\bibitem{eh} N. Eriksen and A. Hultman. Estimating the expected reversal distance after a fixed number of reversals. \emph{Advances in Applied Mathematics} 32 (2004), 439--453. \href{https://doi.org/10.1016/S0196-8858(03)00054-X}{DOI}.
+\bibitem{bd} N. Berestycki and R. Durrett. A phase transition in the random transposition random walk. \emph{Probability Theory and Related Fields} 136 (2006), 203--233. \href{https://arxiv.org/abs/math/0403259}{Author copy}.
+\bibitem{js} A. Jamshidpey and D. Sankoff. Phase change for the accuracy of the median value in estimating divergence time. \emph{BMC Bioinformatics} 14 (2013), S7. \href{https://doi.org/10.1186/1471-2105-14-S15-S7}{DOI}.
+\bibitem{gl} L. A. Sz\'ekely and Y. Yang. On the expectation and variance of the reversal distance. \emph{Acta Universitatis Sapientiae, Mathematica} 1 (2009), 5--20. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC2830668/}{Accessible version}.
+\end{thebibliography}
+\end{document}

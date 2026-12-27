@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Triplet-fit consensus can contradict a unanimous rooted triple"
+  description: >-
+    Three equally weighted binary rooted trees on six taxa display a unanimous rooted
+    triple, but a globally optimal triplet-fit tree displays an incompatible triple
+    absent from every input. A 64-entry certificate, checked by kernel reduction,
+    bounds every valid candidate tree by structural induction. The optimum is 36.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "92D15"]
+sources:
+  - title: "Triplet-fit consensus can contradict a unanimous rooted triple"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/wilkinson2007.3-triplet-pareto"
+    relationship: other
+    note: "The accompanying docs/paper.pdf; its finite-certificate proof is followed by the formalization."
+  - title: "Properties of Supertree Methods in the Consensus Setting"
+    authors: ["Mark Wilkinson", "James A. Cotton", "François-Joseph Lapointe", "Davide Pisani"]
+    id: "doi:10.1080/10635150701245370"
+    type: article
+    location: "Systematic Biology 56 (2007), 330–337"
+    relationship: background
+    note: "The Appendix conjectures Pareto on triplets for triplet fit and co-Pareto for binary inputs."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Theorem 1 and Lemmas 2–4, plus all finite claims about the displayed inputs:
+    validity, complete leaf set, unanimous and unsupported triples, 20 displayed
+    triples per input and score 36 for each input. The formal datatype allows empty
+    branches, enlarging the class covered by the bound. Statistical consistency,
+    minimality, strict-consensus variants and novelty are not asserted.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "One agent developed the example, finite certificate, Lean proof, independent checker, manuscript and Palomar package; parallel agents worked on other species-tree questions."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Choose longstanding theoretical species-tree questions, strengthen results and provide matching Lean proofs and drafts."
+  spend_usd: "not tracked"
+  notes: "AI-generated work at the maintainer's request. No human has checked the proof line by line."
+fidelity:
+  divergences: "None for the mathematical statements: the paper and Lean use the same weighted score, certificate table and induction. The independent exhaustive Python check is not part of the proof."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Definitions and theorem signatures are checked for exact agreement across Challenge and Solution. No independent human review or Palomar submission is claimed."
+alignment:
+  namespace: "TripletParetoChallenge"
+  statements:
+    - source: "Lemma 2"
+      lean: "TripletParetoChallenge.fitScore_le_rawScore"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Lemma 3"
+      lean: "TripletParetoChallenge.split_certificate"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Lemma 4"
+      lean: "TripletParetoChallenge.rawScore_le_upper"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Theorem 1 upper bound"
+      lean: "TripletParetoChallenge.fitScore_le_36"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Theorem 1 attainment"
+      lean: "TripletParetoChallenge.witness_score"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Theorem 1 and co-Pareto consequence"
+      lean: "TripletParetoChallenge.pareto_counterexample"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Input scores in Section 2"
+      lean: "TripletParetoChallenge.input_scores"
+      module: "TripletPareto.Solution"
+      status: proved
+    - source: "Input triple counts in Section 2"
+      lean: "TripletParetoChallenge.input_triple_counts"
+      module: "TripletPareto.Solution"
+      status: proved
+acknowledgements: "Lean 4 standard library."

@@ -1,0 +1,209 @@
+version: v0.4
+project:
+  name: Estimating level-1 networks from sparse and corrupted splits
+  description: For incomplete binary split coverage, an exact estimator returns a minimum-reticulation level-1
+    topology and the features shared by all feasible fits. Missing entries and arbitrary corruption in a bounded
+    number of groups are allowed. A property is forced after every perturbation of at most $b$ groups at fitting
+    budget $b$ exactly when it holds for every fit at budget $2b$ on the unperturbed data. A labelled sunlet on
+    $n\ge 6$ taxa, including its hybrid, admits a sharp defining panel of $(n-2)(2b+1)$ complete columns under
+    $b$ column errors.
+  authors:
+  - Formal Phylogenetics contributors
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.CO
+  msc2020:
+  - 92D15
+  - 05C05
+  - 62F35
+sources:
+- title: Estimating level-1 networks from sparse and corrupted splits
+  type: original-proof
+  relationship: formalizes
+  location: ../../../docs/paper.pdf
+  note: Lean proves the graph counting bound from explicit gall witnesses, switching and single-change equivalence,
+    group repair and search, adversarial recovery and ambiguity, a probability bound for independent masked calls,
+    and the sharp sunlet design under explicit split profile and rival hypotheses. The paper derives the graph
+    encoding, proves the skeleton and layout implications, and applies Gusfield’s algorithm in a separate special
+    case. Verification excludes the Python implementation.
+- title: Advances in Estimating Level-1 Phylogenetic Networks from Unrooted SNPs
+  authors:
+  - Tandy Warnow
+  - Yasamin Tabatabaee
+  - Steven N. Evans
+  id: doi:10.1089/cmb.2024.0710
+  type: article
+  relationship: background
+  location: Sections 2.1.2, 5.2 and 6
+  author_endorsement: not-contacted
+- title: Optimal, efficient reconstruction of root-unknown phylogenetic networks with constrained and structured
+    recombination
+  authors:
+  - Dan Gusfield
+  id: doi:10.1016/j.jcss.2004.12.009
+  type: article
+  relationship: background
+  location: Sections 1.1 and 1.3, Theorem 4.1
+  author_endorsement: not-contacted
+- title: Probability inequalities for sums of bounded random variables
+  authors:
+  - Wassily Hoeffding
+  id: doi:10.1080/01621459.1963.10500830
+  type: article
+  relationship: background
+  location: Theorem 2
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Lean proves the graph counting bound from explicit gall witnesses, switching and single-change equivalence,
+    group repair and search, adversarial recovery and ambiguity, a probability bound for independent masked calls,
+    and the sharp sunlet design under explicit split profile and rival hypotheses. The paper derives the graph
+    encoding, proves the skeleton and layout implications, and applies Gusfield’s algorithm in a separate special
+    case. Verification excludes the Python implementation.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
+      verified Con-Ron.
+    prompting_notes: Check the graph model, repair distance, adversarial ambiguity, sharp panel size and concentration
+      under independent sampling.
+  notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
+fidelity:
+  divergences: Lean proves the graph counting bound from explicit gall witnesses, switching and single-change
+    equivalence, group repair and search, adversarial recovery and ambiguity, a probability bound for independent
+    masked calls, and the sharp sunlet design under explicit split profile and rival hypotheses. The paper derives
+    the graph encoding, proves the skeleton and layout implications, and applies Gusfield’s algorithm in a separate
+    special case. Verification excludes the Python implementation.
+review:
+  status: agent-reviewed
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
+    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+alignment:
+  status: lean-verified
+  statements:
+  - lean: SparseSplitsChallenge.count_bound
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 1, cycle counting
+  - lean: SparseSplitsChallenge.search_spec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 2, inclusion-minimal unions
+  - lean: SparseSplitsChallenge.incompatible
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, exclusion of bridges
+  - lean: SparseSplitsChallenge.rigidity
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, rigidity and repeated calls
+  - lean: SparseSplitsChallenge.design
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, rigidity and repeated calls
+  - lean: SparseSplitsChallenge.lower
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, lower bound allowing trivial splits
+  - lean: SparseSplitsChallenge.pair_positions
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, pair positions and anchors
+  - lean: SparseSplitsChallenge.anchor_order
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, pair positions and anchors
+  - lean: SparseSplitsChallenge.certificateFacts
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, size, separation and crossing
+  - lean: SparseSplitsChallenge.substantial
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, nontriviality
+  - lean: SparseSplitsChallenge.column_spec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 2, separate column and cell loss
+  - lean: SparseSplitsChallenge.cell_spec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 2, separate column and cell loss
+  - lean: SparseSplitsChallenge.sparseRecovery
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, graph applications under profile and rival hypotheses
+  - lean: SparseSplitsChallenge.necessaryRecovery
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, graph applications under profile and rival hypotheses
+  - lean: SparseSplitsChallenge.needed
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, adjacent swaps
+  - lean: SparseSplitsChallenge.exists_pick
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 1, switching and pendant splits
+  - lean: SparseSplitsChallenge.split_iff_mutation
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 1, switching and pendant splits
+  - lean: SparseSplitsChallenge.shows_pendant
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 1, switching and pendant splits
+  - lean: SparseSplitsChallenge.coverage
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 2, coverage of the truth
+  - lean: SparseSplitsChallenge.robustRecovery
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 5, perturbations of independent calls
+  - lean: SparseSplitsChallenge.enumerated
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 1, enumeration
+  - lean: SparseSplitsChallenge.mutationPanel
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 1, individual column switchings
+  - lean: SparseSplitsChallenge.repairSpec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 2, feasibility and repair
+  - lean: SparseSplitsChallenge.bestSpec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 2, feasibility and repair
+  - lean: SparseSplitsChallenge.reachSpec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 3, perturbation and interpolation
+  - lean: SparseSplitsChallenge.radiusSpec
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 3, perturbation and interpolation
+  - lean: SparseSplitsChallenge.ambiguity
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 3, perturbation and interpolation
+  - lean: SparseSplitsChallenge.sunlet
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 4, identification up to reflection
+  - lean: SparseSplitsChallenge.witnessTail
+    module: SparseSplits.Solution
+    status: lean-verified
+    source: Theorem 5, incompatible columns
