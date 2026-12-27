@@ -169,6 +169,25 @@ def backbone_obstruction(stats):
                    for pattern in tree_patterns}
     maximum = max(tree_scores.values())
     assert [p for p,v in tree_scores.items() if v == maximum] == [(2,0,2,2)]
+    assert sorted(tree_scores.values()) == [6,7,7,8,9,9,11,11,12,12,13,13,13,14,15]
+    by_hybrid = []
+    for h in taxa:
+        row = []
+        for required in (None,(2,0,2,2)):
+            win = exhaustive(taxa, counts, eps, (gamma,), hybrids=[h], required_tree=required)
+            if win is None:
+                row.append(None)
+                continue
+            graph = rooted_graph(*win[1:4])
+            bins = [0,0,0]
+            for triple in triples:
+                pair = [triple_tree(displayed_parents(graph,i),triple,{})[0] for i in (0,1)]
+                for observed, count in counts[triple].items():
+                    bins[pair.count(observed)] += count
+            row.append(tuple(bins))
+        by_hybrid.append(row)
+    assert by_hybrid == [[(10,17,5),None],[(9,18,5),(9,18,5)],
+                         [(9,19,4),(9,19,4)],[(7,23,2),(11,20,1)]]
     exact = candidate_solver(taxa, counts, eps, (gamma,))
     assert exact[0] == exhaustive(taxa, counts, eps, (gamma,))[0]
     restricted = exhaustive(taxa, counts, eps, (gamma,), required_tree=(2,0,2,2))
@@ -199,7 +218,8 @@ def check_finite_bound(stats):
                         1/3 - int(out == x)) * exp(-t)
                     a = eps/3 + (1-eps)*(gamma*finite(out0, len0) + (1-gamma)*finite(out1, len1))
                     b = eps/3 + (1-eps)*(gamma*int(x == out0) + (1-gamma)*int(x == out1))
-                    assert abs(log(a)-log(b)) <= 2*(1-eps)/eps*exp(-length_lower) + 1e-12
+                    d = (1-eps)/eps*exp(-length_lower)
+                    assert -2*d - 1e-12 <= log(a)-log(b) <= d + 1e-12
                     raw = (a-eps/3)/(1-eps)
                     saturated = (b-eps/3)/(1-eps)
                     assert raw <= saturated + (1-saturated)*exp(-length_lower)/3 + 1e-12

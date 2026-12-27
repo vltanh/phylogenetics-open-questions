@@ -18,8 +18,7 @@ def main():
     mapped=[s['lean'] for s in document['alignment']['statements']]
     assert mapped==comparator['theorem_names']
     receipt={'schema_version':'v0.4','schema_valid':True,'mapped_targets':len(mapped),
-             'schema_sha256':hashlib.sha256(schema_path.read_bytes()).hexdigest(),
-             'lean_compiled':False}
+             'schema_sha256':hashlib.sha256(schema_path.read_bytes()).hexdigest()}
     (ROOT/'checks/metadata-validation.json').write_text(json.dumps(receipt,indent=2,sort_keys=True)+'\n')
     print(json.dumps(receipt,indent=2,sort_keys=True))
 

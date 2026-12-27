@@ -1,8 +1,10 @@
-import ColumnNormalization.Deletion
-import ColumnNormalization.Branching
-import ColumnNormalization.LetterMarginal
+module
 
-noncomputable section
+public import ColumnNormalization.Deletion
+public import ColumnNormalization.Branching
+public import ColumnNormalization.LetterMarginal
+
+@[expose] public noncomputable section
 open scoped BigOperators Classical
 
 namespace ColumnNormalization

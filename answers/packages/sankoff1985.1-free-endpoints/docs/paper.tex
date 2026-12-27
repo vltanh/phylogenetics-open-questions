@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage[left=1in,right=1in,top=0.88in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Simultaneous RNA folding with a common branching pattern and unrestricted alignment}
+\author{Formal Phylogenetics Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sankoff asks whether corresponding external pairs and pairs accessible in a multiple loop must align. We remove all restrictions linking alignment columns to loops or pairs. Equivalent folds must still have the same ordered branching pattern. The sequence score separates from the structural objective, but the choice of folds remains coupled. We compute the exact minimum and witnesses for $r\ge2$ fixed sequences in $O(n^{3r})$ arithmetic operations and $O(n^{2r})$ table space, allowing arbitrary 2-loop sizes and a separate cost for each intervening substring in a multiple loop.
+\end{abstract}
+
+\section{What is shared}
+
+For row $t$ of length $n_t$, a fold is a noncrossing matching on positions $1,\ldots,n_t$. A pair $P=(p,q)$ has $p<q$. Write $C\prec P$ if both endpoints of $C$ lie strictly between $p$ and $q$, and $C\preceq P$ if equality is allowed. The children of $P$ are the maximal pairs inside $P$, in sequence order. The roots are the external pairs. Mark every root and every child of a pair with at least two children. List the marked endpoints in increasing order. Replacing each marked pair by the ranks of its endpoints gives a matching on ranks. Require the same matching on the same number of ranks in every row. This is branching equivalence in \cite[\S4]{Sankoff}. It is equivalent to equality of the ordered forests on the marked pairs, since the matching gives containment and sibling order, and a depth-first traversal emits a pair at entry and exit.
+
+Energies are indexed by row. A pair $P$ contributes $h_t(P)$ for a hairpin, or $u_t(P,C)$ for a 2-loop with sole child $C$. With $s\ge2$ children $C_d=(a_d,b_d)$ it contributes
+\[
+ I_t(P)+\sum_{d=1}^s B_t(C_d)+
+ \sum_{d=0}^s Q_t(b_d+1,a_{d+1}-1),\qquad b_0=p,\quad a_{s+1}=q.
+\]
+This includes equations (8) and (12) of \cite{Sankoff}. The last sum charges inclusive intervals, even empty ones. Every local term is real or $+\infty$, allowing forbidden loops. The exterior contributes zero. Denote the total for a fold $f_t$ by $E_t(f_t)$.
+
+An alignment $A$ uses each position once in row order with at most one position per row per column. Each column has at least one position. Its finite cost $\gamma$ depends on the symbols and gaps. In particular, $\gamma$ may be Sankoff's cost for substitutions and indels on a specified phylogeny. We minimize
+\[
+ \sum_t E_t(f_t)+\sum_{c\in A}\gamma(c)
+\]
+over equivalent folds and all alignments. No condition synchronizes marked endpoints, hairpins or other loop positions. This is the elimination option in the discussion on p.~824 of \cite{Sankoff}.
+
+\begin{theorem}\label{main}
+For fixed $r\ge2$ and $n=\max(1,n_1,\ldots,n_r)$, the minimum is finite and attained. Given the local tables and column scores, an exact algorithm returns the minimum, folds and alignment in $O(n^{3r})$ arithmetic operations and $O(n^{2r})$ table space. With column scores minimized on a fixed phylogeny it can return the corresponding ancestral labels as well.
+\end{theorem}
+
+\section{Separating the alignment}
+
+The feasible set is a Cartesian product. Compute the ordinary alignment optimum $D$ by advancing any nonempty subset of unfinished rows, charging the resulting column and taking the minimum over moves. The empty suffix costs zero. The first column describes exactly such a move, so induction on remaining length proves this recurrence. Empty folds are equivalent, and every row can be emitted one position at a time. All choices form finite sets and this gives a finite candidate. For a phylogeny, each column can be scored by minimizing its edge sum over assignments extending the observed symbols and gaps \cite[Theorem 5]{Sankoff}. Free choices in distinct columns are independent. Store one minimizing assignment per column type and read off the protosequences in alignment order.
+
+\begin{lemma}\label{mute}
+The minimum folding energy equals the optimum with mandatory alignment of corresponding marked endpoints and every column cost set to zero.
+\end{lemma}
+\begin{proof}
+Discarding such an alignment preserves the folds and their score. Conversely, the ordered marked endpoint lists of equivalent folds have equal length. Before the first marked endpoint, emit each row's prefix against gaps. Emit the corresponding endpoints in one full column. Repeat on the suffixes, emitting any final unmarked tails against gaps. Every position appears once, even when a list or intervening substring is empty. This constructs a zero-cost auxiliary alignment.
+\end{proof}
+
+The lemma permits use of the endpoint-constrained decomposition of \cite{Loops} for the folding minimum. The alignment realizing $D$ can be quite different from the auxiliary one. Minimizing each row's folding energy independently would still require a common minimizer of the shape cost functions.
+
+\section{Cost of a common forest}
+
+Use $+\infty$ for an empty minimum. For each marked pair $P$ follow its sole child as long as the current pair has exactly one child. The final pair $U$ closes either a hairpin or a multiloop. All steps below $P$ on this chain go to unmarked pairs. In the latter case the children of $U$ are precisely the next marked children below $P$. In the former there are none. The minimum chain energy, excluding the final loop, satisfies
+\[
+ L_t(P,P)=0,\qquad L_t(P,U)=
+ \min_{U\preceq C\prec P}\{u_t(P,C)+L_t(C,U)\}\quad(U\prec P).
+\]
+Splitting at the first child proves this by induction on interval width. Define
+\begin{align*}
+ H_t(P)&=\min_{U\preceq P}\{L_t(P,U)+h_t(U)\},\\
+ W_t(P;i,j)&=\min_{\substack{U=(p,q)\preceq P\\p<i\le j<q}}
+ \{L_t(P,U)+I_t(U)+Q_t(p+1,i-1)+Q_t(j+1,q-1)\}.
+\end{align*}
+Here $W_t$ covers the chain and the multiloop initiation and flanks when the marked children span $[i,j]$.
+
+Vector inequalities below are strict in every coordinate where a strict sign appears. For corresponding marked pairs $(a_t,b_t)$, let $F(a,b)$ minimize their joint subtree cost. Let $C(a,b)=F(a,b)+\sum_t B_t((a_t,b_t))$. A nonempty list of corresponding child subtrees starting at $i$ and ending at $j$ costs $G_1(i,j)$, or $G_2(i,j)$ when at least two children are required. These minima include child charges and inter-child gaps. The equations are
+\begin{align}
+ G_2(i,j)&=\min_{i<v<w<j}\left\{G_1(i,v)+\sum_t Q_t(v_t+1,w_t-1)+C(w,j)\right\},\label{g}\\
+ G_1(i,j)&=\min\{C(i,j),G_2(i,j)\},\notag\\
+ F(a,b)&=\min\left\{\sum_t H_t((a_t,b_t)),\
+ \min_{a<i<j<b}\left[G_2(i,j)+\sum_t W_t((a_t,b_t);i_t,j_t)\right]\right\}.\label{f}
+\end{align}
+For the exterior suffix after positions $e$, with $\mathbf n=(n_t)_t$, put
+\[
+ X(e)=\min\left\{0,\min_{e<a<b\le\mathbf n}\{F(a,b)+X(b)\}\right\}.
+\]
+
+To see exactness, split a list with at least two children just before its last child. The exposed gap in each row receives exactly its indexed charge, even if consecutive children are adjacent. This gives \eqref{g} in both directions by restriction and concatenation. A common marked subtree must end its chains either in hairpins in every row or in multiloops with the same ordered child shapes. Given the child group, the possible chain endings are independent across rows. The wrapper minima charge the remaining gaps, which proves \eqref{f}. Conversely each such choice fits strictly around the entire child group, yielding disjoint endpoints and no crossings. The exterior either has no pair or splits after the first root, with no multiloop charges. Induction on total width, computing $G_2,F,G_1$ in that order at ties, and then on remaining exterior length, proves that $X(\mathbf0)$ minimizes the fold energy. Lemma~\ref{mute} explains the absence of column and intervening alignment costs from all these equations.
+
+\section{Evaluating the minima}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The result is $X(\mathbf0)+D$. To avoid scanning every inner box for each outer box, first factor \eqref{g} at $w$ by writing
+\[
+ J(i,w)=\min_{i<v<w}\left\{G_1(i,v)+\sum_t Q_t(v_t+1,w_t-1)\right\},
+ \qquad G_2(i,j)=\min_{i<w<j}\{J(i,w)+C(w,j)\}.
+\]
+Each table has $O(n^{2r})$ states with $O(n^r)$ candidates each.
+
+For \eqref{f} write $x$ for a vector of pairs, one per row, and $x[t:=q]$ for a replacement. Let $T_\varnothing(x)=G_2(a,b)$ for $x_t=(a_t,b_t)$. For a list of distinct rows with first row $t$ and tail $S$, set
+\[
+ T_{tS}(x)=\min_{q=(i,j)\prec x_t}\{T_S(x[t:=q])+W_t(x_t;i,j)\}.
+\]
+Inductively this minimizes $G_2$ on the modified box plus the wrapper charges in exactly the listed rows. The selected inner pair does not affect the admissible replacements or charges in any other row. In particular the full list gives the inner minimum in \eqref{f}. The identity also holds when a choice set is empty or every cost is infinite.
+
+Fix one row ordering and retain its suffixes. Although a mixed box contains inner pairs in some rows and outer pairs in others, its total width is well defined. Each replacement decreases it strictly. In increasing width compute $J,G_2$, the nonempty $T$ tables, $F$ and $G_1$. The two factors of \eqref{g} read only shorter spans. Each nonempty $T$ table takes $O(n^{2r+2})$ operations and $O(n^{2r})$ space. The single-row $L,W$ tables have $O(n^4)$ states with $O(n^2)$ choices per state. $H$ takes $O(n^4)$ time. The exterior scans $O(n^{2r})$ choices at each of $O(n^r)$ states. Ordinary suffix alignment costs $O(2^r n^r)$ operations. A fixed RNA phylogeny has at most $5^r$ column types to score. Since $6\le3r$, $4\le2r$ and $2r+2\le3r$, the bounds follow. Store a minimizing choice at each finite state. Backtracking in $X$ recovers the roots, the list splits and chain choices recover the folds, and backtracking in $D$ recovers the actual alignment.
+\end{proof}
+
+\section{Scope and checks}
+
+Consider \texttt{GGGAAACCU} and \texttt{UGGAAACCC}. In both rows allow a GC hairpin with exactly four unpaired bases at cost $1$, and an outer GC pair stacked immediately around a GC pair at cost $-6$. Forbid all other loops. The only negative-energy folds are the stacks $(1,8),(2,7)$ and $(2,9),(3,8)$ respectively. Each costs $-5$. Indeed a hairpin occupies six positions, a stack adds two, and the outer endpoints must be GC. There is no room for a further stack or disjoint hairpin.
+
+A substitution costs one and a gap costs two. The identity alignment costs two, and any gapped alignment costs at least four. Thus the unrestricted minimum is $-8$. Locking corresponding external endpoints of the stacks requires a leading and a trailing gap. The interiors \texttt{GGAAAC} and \texttt{GAAACC} differ at two positions and cost two to align. This gives $-4$. Any other equivalent folds cost at least $-4$ before alignment, so the locked minimum is $-4$.
+
+Blin et al.~\cite{Blin} align supplied structures under an edit score on a common noncrossing supersequence. For example, take arcs $(1,7),(2,6)$ and erase one arc and both its endpoints in each projection, choosing different arcs. Both rows have pair $(1,5)$ but their endpoints align to gaps. With arcs $(1,14),(2,8),(3,7),(9,13)$ erase $(2,8)$ or $(3,7)$ respectively. Both projections have pairs $(1,12),(2,6),(7,11)$ and the first accessible child is unmatched. These illustrate feasibility under the arc removal rule. Dynalign II \cite{Fu} permits insertion of folded domains under a different score and can change the branching pattern. Neither comparison supplies the structural constraint and objective used here together.
+
+The Lean development proves existence and exactness of the auxiliary tables, Lemma~\ref{mute}'s construction, attainment of the unrestricted minimum, the factored group and wrapper identities and the exponent inequalities. It gives ancestral labels assuming minimum column scores and checks the arc removal examples. The operation count, implementation order, traceback algorithm and strict numerical illustration are argued here. The accompanying program compares the factored algorithm to direct fold enumeration and independent prefix alignment, including forbidden energies and a multiloop under a hidden 2-loop.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{Sankoff} D. Sankoff. Simultaneous solution of the RNA folding, alignment and protosequence problems. \emph{SIAM J. Appl. Math.} 45 (1985), 810--825. \href{https://doi.org/10.1137/0145048}{doi:10.1137/0145048}.
+\bibitem{Loops} Formal Phylogenetics Project. \emph{Exact RNA folding and alignment with relaxed loop correspondence}. Catalogue draft, \href{https://github.com/vltanh/phylogenetics-open-questions/tree/main/answers/packages/sankoff1985.2-relaxed-loop-alignments}{sankoff1985.2-relaxed-loop-alignments}.
+\bibitem{Blin} G. Blin, A. Denise, S. Dulucq, C. Herrbach and H. Touzet. Alignments of RNA structures. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 7 (2010), 309--322. \href{https://doi.org/10.1109/TCBB.2008.28}{doi:10.1109/TCBB.2008.28}.
+\bibitem{Fu} Y. Fu, G. Sharma and D. H. Mathews. Dynalign II: common secondary structure prediction for RNA homologs with domain insertions. \emph{Nucleic Acids Res.} 42 (2014), 13939--13948. \href{https://doi.org/10.1093/nar/gku1172}{doi:10.1093/nar/gku1172}.
+\end{thebibliography}
+\end{document}

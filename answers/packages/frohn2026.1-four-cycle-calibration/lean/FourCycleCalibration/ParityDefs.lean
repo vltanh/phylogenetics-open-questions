@@ -1,4 +1,8 @@
-import FourCycleCalibration.DNADefs
+module
+
+public import FourCycleCalibration.DNADefs
+
+@[expose] public noncomputable section
 
 set_option autoImplicit false
 
