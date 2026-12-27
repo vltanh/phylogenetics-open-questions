@@ -64,6 +64,54 @@ def Forest {r} (F : Finset (Fin r × Fin r)) : Prop :=
 def randomInstanceHits {k L : ℕ} (p : (Fin k × Fin k) → Fin L × Fin L)
     (t : Fin k → Fin L → ℕ) : ℕ :=
   ((rowPairs k).filter fun ij => t ij.1 (p ij).1 = t ij.2 (p ij).2).card
+
+/-- An equation requires X(u) - X(v) = a - b. -/
+structure System (r m q : ℕ) where
+  u : Fin m → Fin r
+  v : Fin m → Fin r
+  uv : ∀ e, u e < v e
+  a : Fin m → ℕ
+  b : Fin m → ℕ
+  ha : ∀ e, a e ≤ q
+  hb : ∀ e, b e ≤ q
+  w : Fin m → ℚ
+  pos : ∀ e, 0 < w e
+
+variable {r m q : ℕ}
+
+def System.pay (A : System r m q) (x : Fin r → ℤ) (e : Fin m) : ℚ :=
+  if x (A.u e) - x (A.v e) = (A.a e : ℤ) - A.b e then A.w e else 0
+
+def System.value (A : System r m q) (x : Fin r → ℤ) := ∑ e, A.pay x e
+
+def blockPos (a : ℕ) (ha : a ≤ q) (h : Fin q) : Fin (2*q) :=
+  ⟨a+h, Nat.lt_of_lt_of_eq (Nat.add_lt_add_of_le_of_lt ha h.isLt) (two_mul q).symm⟩
+
+def System.trace (A : System r m q) : Instance (r*(2*q)) r (m*q) where
+  row z := (finProdFinEquiv.symm z).1
+  left z :=
+    let p := finProdFinEquiv.symm z
+    finProdFinEquiv (A.u p.1, blockPos (A.a p.1) (A.ha p.1) p.2)
+  right z :=
+    let p := finProdFinEquiv.symm z
+    finProdFinEquiv (A.v p.1, blockPos (A.b p.1) (A.hb p.1) p.2)
+  different z := by simp only [Equiv.symm_apply_apply]; apply A.uv
+  weight z := A.w (finProdFinEquiv.symm z).1
+  positive z := A.pos _
+
+def grid {s : ℕ} (t : Fin r → Fin s → ℕ) : Labels (r*s) :=
+  fun z => t (finProdFinEquiv.symm z).1 (finProdFinEquiv.symm z).2
+
+def System.hit (A : System r m q) (t : Fin r → Fin (2*q) → ℕ) (e : Fin m)
+    (h : Fin q) : ℚ :=
+  if t (A.u e) (blockPos (A.a e) (A.ha e) h) =
+      t (A.v e) (blockPos (A.b e) (A.hb e) h) then A.w e else 0
+
+/-- Matches belonging to the same pair of rows preserve and reflect position order. -/
+def Compatible {n r m : ℕ} (I : Instance n r m) :=
+  ∀ e f, I.row (I.left e) = I.row (I.left f) → I.row (I.right e) = I.row (I.right f) →
+    (I.left e < I.left f ↔ I.right e < I.right f)
+
 end TraceDistortion
 -- END SHARED DEFINITIONS
 
@@ -134,5 +182,40 @@ theorem raw_weight_barrier (L : ℕ) (hL : 0 < L) (eps : ℝ) (heps : 0 < eps) :
     ∃ k : ℕ, 2 ≤ k ∧ ∃ p : (Fin k × Fin k) → Fin L × Fin L,
       ∀ t : Fin k → Fin L → ℕ, (∀ i, StrictMono (t i)) →
         (randomInstanceHits p t : ℝ) ≤ (1/(L:ℝ)+eps) * (rowPairs k).card := by sorry
+
+variable {r m q : ℕ}
+
+theorem grid_order (A : System r m q) (t : Fin r → Fin (2*q) → ℕ) :
+    Ordered A.trace (grid t) ↔ ∀ i, StrictMono (t i) := by sorry
+
+theorem grid_score (A : System r m q) (t : Fin r → Fin (2*q) → ℕ) :
+    score A.trace (grid t) = ∑ e, ∑ h, A.hit t e h := by sorry
+
+theorem grid_total (A : System r m q) : total A.trace = (q:ℚ) * ∑ e, A.w e := by sorry
+
+theorem block_completeness (A : System r m q) (x : Fin r → ℤ) :
+    ∃ t, Ordered A.trace t ∧ score A.trace t = (q:ℚ) * A.value x := by sorry
+
+theorem block_soundness (A : System r m q) (hq : 0 < q) (l : Labels (r*(2*q)))
+    (hl : Ordered A.trace l) :
+    ∃ x : Fin r → Fin (2*q), score A.trace l ≤ 4 * q * A.value (fun i => (x i).val) := by sorry
+
+theorem transfer_gap (A : System r m q) (hq : 0 < q) (c s : ℚ) :
+    ((∃ x, c ≤ A.value x) → ∃ l, Ordered A.trace l ∧ q*c ≤ score A.trace l) ∧
+    ((∀ x, A.value x ≤ s) → ∀ l, Ordered A.trace l → score A.trace l ≤ 4*q*s) := by sorry
+
+theorem block_compatible (A : System r m q)
+    (h : ∀ e f, A.u e = A.u f → A.v e = A.v f → A.a e = A.a f ∧ A.b e = A.b f) :
+    Compatible A.trace := by sorry
+
+theorem mode_loss {D : Type} [Fintype D] [DecidableEq D] (mass : D → ℚ) (hn : ∀ d, 0 ≤ mass d)
+    (mode : D) (hm : ∀ d, mass d ≤ mass mode) (z : D) :
+    2*mass z - (∑ d, mass d) ≤ if z = mode then mass mode else 0 := by sorry
+
+theorem gap_separation (A : System r m q) (hq : 0 < q) (c s ρ : ℚ)
+    (hρ : 0 < ρ) (gap' : 4*s < ρ*c) (l : Labels (r*(2*q))) (hl : Ordered A.trace l)
+    (apx : ∀ t, Ordered A.trace t → ρ * score A.trace t ≤ score A.trace l) :
+    ((∃ x, c ≤ A.value x) → 4*q*s < score A.trace l) ∧
+    ((∀ x, A.value x ≤ s) → score A.trace l ≤ 4*q*s) := by sorry
 
 end TraceDistortionChallenge

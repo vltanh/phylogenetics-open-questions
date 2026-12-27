@@ -77,21 +77,27 @@ theorem good_cat (h m k : ℕ) (a b : QuadData) (ha : Good h m a) (hb : Good h k
   intro j i hi
   simpa only [catData, List.length_append] using Nat.add_le_add (ha j i hi) (hb j i hi)
 
-/-- No original root site can be deleted; k root sites cover every observed k-prefix. -/
+theorem holds_cat_coin (F : Bool → Law QuadData) (D : Law QuadData) (h k : ℕ)
+    (hf : ∀ b, Holds (F b) (Good h 1)) (hd : Holds D (Good h k)) :
+    Holds (.coin (1/2)
+      (bind (F false) fun a => map (catData a) D)
+      (bind (F true) fun a => map (catData a) D)) (Good h (k+1)) := by
+  have hb (b : Bool) : Holds (bind (F b) fun a => map (catData a) D) (Good h (k+1)) := by
+    apply holds_bind
+    apply holds_mono _ (hf b); intro a ha
+    apply holds_map
+    exact holds_mono _ hd (fun b hb => by simpa only [Nat.add_comm] using good_cat h 1 k a b ha hb)
+  exact ⟨hb false, hb true⟩
+
+/-- The first k root sites supply every observed prefix of length k. -/
 theorem rootLaw_good (p s : ℝ) (h k : ℕ) (twist : Bool) :
     Holds (rootLaw p s h twist k) (Good h k) := by
   induction k with
   | zero => simp [rootLaw, Holds, Good, emptyData]
   | succ k ih =>
-    constructor
-    · apply holds_bind
-      apply holds_mono _ (family_good p s h twist false); intro a ha
-      apply holds_map
-      exact holds_mono _ ih (fun b hb => by simpa only [Nat.add_comm] using good_cat h 1 k a b ha hb)
-    · apply holds_bind
-      apply holds_mono _ (family_good p s h twist true); intro a ha
-      apply holds_map
-      exact holds_mono _ ih (fun b hb => by simpa only [Nat.add_comm] using good_cat h 1 k a b ha hb)
+    rw [rootLaw]
+    exact holds_cat_coin (family p s h twist) (rootLaw p s h twist k) h k
+      (family_good p s h twist) ih
 
 @[simp] theorem catData_assoc (a b c : QuadData) :
     catData (catData a b) c = catData a (catData b c) := by

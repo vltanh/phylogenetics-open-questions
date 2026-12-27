@@ -3,6 +3,7 @@ import SupertreeRate.Scalar
 
 noncomputable section
 open MeasureTheory
+open scoped ENNReal
 
 namespace SupertreeRate
 
@@ -88,14 +89,14 @@ theorem euclidean_patch_information_lower {d : ℕ} {Ω : Type*} [MeasurableSpac
     have h := hmass.trans hglobal
     convert h using 1 <;> dsimp [localCoefficient, low] <;> ring
   rcases cap_log_separation a t beta b u ha ht hta hbeta.le hu with hpos | hneg
-  · apply hbound (positiveCap a u) isClosed_closedBall.measurableSet
+  · apply hbound (positiveCap a u) Metric.isClosed_closedBall.measurableSet
       measure_closedBall_lt_top.ne (cap_volume a u).1 (positive_cap_subset_patch a u ha hu)
     · intro y hy
       exact (positive_cap_geometry u y a t hu ha ht hta
         (by simpa [positiveCap, Metric.mem_closedBall, dist_eq_norm] using hy)).1
     · intro y hy
       exact Or.inl (hpos y hy)
-  · apply hbound (negativeCap a u) isClosed_closedBall.measurableSet
+  · apply hbound (negativeCap a u) Metric.isClosed_closedBall.measurableSet
       measure_closedBall_lt_top.ne (cap_volume a u).2 (negative_cap_subset_patch a u ha hu)
     · intro y hy
       exact (negative_cap_geometry u y a t hu ha ht hta
@@ -159,7 +160,8 @@ theorem normalized_kl_identity {Ω : Type*} [MeasurableSpace Ω]
     dsimp [klKernel]
     ring
   dsimp [klIntegral]
-  rw [heq, integral_sub (hq.sub hp) hpz, integral_sub hq hp, hpn, hqn]
+  have hqp : Integrable (fun x => p x * Real.exp (z x) - p x) μ := hq.sub hp
+  rw [heq, integral_sub hqp hpz, integral_sub hq hp, hpn, hqn]
   ring
 
 theorem normalized_kl_upper {Ω : Type*} [MeasurableSpace Ω]
@@ -186,6 +188,7 @@ theorem normalizer_bound {Ω : Type*} [MeasurableSpace Ω]
   have hlo : ∫ x, Real.exp (b - beta * t) * p x ∂μ ≤ ∫ x, q x ∂μ := by
     apply integral_mono (hp.const_mul _) hq
     intro x
+    dsimp only
     rw [hqdef x, mul_comm (Real.exp _) (p x)]
     apply mul_le_mul_of_nonneg_left _ (hp0 x)
     apply Real.exp_le_exp.mpr
@@ -194,6 +197,7 @@ theorem normalizer_bound {Ω : Type*} [MeasurableSpace Ω]
   have hhi : ∫ x, q x ∂μ ≤ ∫ x, Real.exp (b + beta * t) * p x ∂μ := by
     apply integral_mono hq (hp.const_mul _)
     intro x
+    dsimp only
     rw [hqdef x, mul_comm (Real.exp _) (p x)]
     apply mul_le_mul_of_nonneg_left _ (hp0 x)
     apply Real.exp_le_exp.mpr

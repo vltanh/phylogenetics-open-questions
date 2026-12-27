@@ -100,7 +100,7 @@ theorem categoricalRates_valid {Ω : Type*} [Fintype Ω]
   rw [← Finset.sum_add_distrib,← μ.total]
   apply Finset.sum_le_sum
   intro x _
-  cases h : cat x <;> simp [h,μ.nonneg x]
+  cases h : cat x <;> simp [μ.nonneg x]
 
 theorem categorical_sum {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
     (cat : Ω → Outcome) (f : Outcome → ℝ) :
@@ -115,7 +115,7 @@ theorem categorical_sum {Ω : Type*} [Fintype Ω] (μ : FamilyLaw Ω)
       (if cat x = .bad then μ.mass x else 0)) * f .neutral +
     (if cat x = .bad then μ.mass x else 0) * f .bad := by
     intro x
-    cases h : cat x <;> simp [h]
+    cases h : cat x <;> simp
   simp_rw [hpoint]
   simp only [Finset.sum_add_distrib,sub_mul,Finset.sum_sub_distrib,← Finset.sum_mul,μ.total,categoricalRates]
 

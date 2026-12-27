@@ -25,4 +25,4 @@ python3 solver.py examples/one-reticulation.json --samples 2 --seed 17
 
 The program implements the proposed counting and sampling recurrences. For the example it returns 24 candidate realizations and two sample networks. Its general count and sampling guarantees depend on the unresolved bijection and deletion steps.
 
-The-Anh Vu-Le directed the work. OpenAI Codex contributed the arguments, implementation and Lean formalization. [Apache-2.0](LICENSE)
+The-Anh Vu-Le directed the research.

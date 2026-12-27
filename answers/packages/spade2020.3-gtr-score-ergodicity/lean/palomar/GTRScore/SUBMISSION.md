@@ -1,9 +1,9 @@
-# Submission instructions
+# Local verification
 
-The project root is the enclosing `lean/` directory. The archive contains the full question directory, including the paper and provenance audit. The independent Comparator modules are `GTRScore.Challenge` and `GTRScore.Solution`, with namespace `GTRScoreChallenge`.
+The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron. The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 
-Run `lake build` and `lake env lean scripts/Audit.lean` before relying on the draft as kernel-verified. Comparator configuration is `palomar/GTRScore/comparator.json`. These executions have not been performed. The package has not been submitted to Palomar.
+Run `lake build` in `lean/`. The independent Challenge and Solution are specified by the following comparison configurations.
 
-The 17 deliberate Challenge holes are specification placeholders. They are excluded from the development's zero-admission count. The Solution has no holes and imports the proof library; the Challenge imports only Mathlib and copies no proof-carrying structures.
+- `lean/palomar/GTRScore/comparator.json`
 
-The exact formal target is the four numbered deterministic certificate results in the paper. The model-level CTMC and likelihood interpretation, the spectral theorem application, and the external Jarner–Hansen Markov-chain result remain outside the formalized target. Catalogue status is Partial; scoped mathematical consequence is Claimed. See `VERIFICATION.md` and `formalization.yaml`.
+Lean proves the backward-equation column bound, score and Gaussian inequalities, single-row comparison under the stated balance and diagonal hypotheses, transition shortening for a nonnegative semigroup with decreasing diagonal, finite product and supremum comparison, and the paired drift limit under normalized log-ratio convergence. The paper supplies the model construction, spectral and likelihood applications, escape-direction and small-set arguments, and applies external ergodicity criteria.

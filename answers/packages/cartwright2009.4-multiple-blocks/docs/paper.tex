@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,bottom=.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Directional block likelihood for multiple unaligned sequences}
+\author{OpenAI Codex\thanks{Draft AI-assisted research for the Phylogenetic Open
+Questions catalogue. The question and SMUVE are due to Reed A. Cartwright.
+Repository maintenance by The-Anh Vu-Le. Lean compilation and proofs are deferred.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We extend an oriented block-emitting pair model to any fixed rooted tree.
+A block inserted on an internal edge can be inherited by several leaves or
+deleted in descendant branches. Two versions use one possible insertion
+per edge or continuous-time Poisson immigration. A phased dynamic program
+marginalizes all unaligned sequence histories, including arbitrarily many
+unobserved ancestral cycles. With known edge times and an ancestral count
+prior, one pair of leaves in different root clades can identify the two
+clock rates and block-length laws. The proof cancels all private insertion
+contributions and allows zeta laws without moment assumptions.
+\end{abstract}
+
+\section{The question}
+
+Cartwright~\cite[Materials and Methods, pp.~474--475]{cartwright} models an
+unaligned pair by independent hidden transitions that emit a homologous
+residue pair or a unilateral block of random length. SMUVE groups the two
+gap directions under one event rate and length law. Under Limitations,
+p.~479, Cartwright asks for separate insertion and deletion estimates and
+then proposes adapting SMUVE to multiple sequences. We extend the oriented
+two-leaf block model in the companion draft for
+\texttt{cartwright2009.3}~\cite{pair}.
+
+Rivas and Eddy~\cite[Equations (6)--(9), (14)]{rivas} give an oriented
+generative indel model. Westesson et al.~\cite[Methods, Transducer
+composition and Phylogenetic likelihood]{westesson} combine evolutionary
+transducers on a tree. The Poisson indel process~\cite[\S2.3 and likelihood
+section]{pip} uses a reversible single-residue model with origins on the
+tree. BayesCAT~\cite[\S2.3]{bayescat} allows overlapping fragments under
+reversible balance and uses MCMC. Loewenthal et al.~\cite[Inference
+Outline]{loewenthal}, including Cartwright, fit separate Zipf laws via
+simulation and approximate Bayesian computation given an alignment
+and a rooted tree with branch lengths. Here we construct an exact
+unaligned likelihood and a length-only inverse for a different block
+model.
+
+\section{A tree of ordered blocks}
+
+Fix a finite rooted tree with labelled leaves. The number \(N\) of
+ancestral opportunities has known probability generating function (PGF)
+\(G\), with \(\Pr(N\ge1)>0\). Each opportunity starts with one root block
+whose positive length has PGF \(D\). Call the evolution of one opportunity
+a cycle. The cycles evolve independently. Deletions remove whole blocks
+independently, and surviving blocks keep their relative order.
+
+In the Bernoulli model an existing block survives edge \(e\) with probability
+\(p_e\). At the end of that edge, append an independent insertion with
+probability \(u_e\) and positive length PGF \(I\). The insertion opportunity
+exists even if its cycle already has no visible residues on the branch.
+In the continuous-time model on each edge, every block has an independent
+exponential deletion clock of rate \(\delta\). At Poisson times of rate
+\(\lambda\) append a block with length PGF \(I\). At every origin the
+letters are iid from \(\pi\). Substitutions use known stationary kernels
+for \(\pi\), with independent sites and independent branches conditional
+on the inherited state. Indel decisions are independent of residues.
+
+On an edge of time \(t_e\), an existing block survives with probability
+\(p_e=e^{-\delta t_e}\). Thinning the immigration process gives a Poisson
+count of new blocks present at the child end, with mean
+\begin{equation}
+ b_e=\lambda\int_0^{t_e} e^{-\delta(t_e-s)}\,ds
+     =\frac{\lambda}{\delta}(1-e^{-\delta t_e}).\label{eq:mean}
+\end{equation}
+Their lengths and iid \(\pi\) letters at the child are independent of
+arrival times because birth lengths are independent and \(\pi\) is
+stationary. We can generate the retained blocks at the child, keeping
+their order of arrival. The continuous-time model preserves the sequence
+law when an edge is subdivided. The death, immigration and substitution
+processes on each piece concatenate by the Markov property. In particular
+the first piece's surviving arrivals are thinned again on the second,
+and the sum of their mean and the new piece's mean equals \eqref{eq:mean}.
+
+A root block deletion has length law \(D\), and a deletion of a previous
+insertion has length law \(I\). For an edge with parent \(v\), let \(a_v\)
+be the probability the root block reached \(v\) and \(c_v\) the mean
+number of earlier insertions present at \(v\) per cycle. The expected
+number of deletions of size \(j\) among blocks present at the start of
+that edge is \((1-p_e)(a_v d_j+c_v i_j)\), where \(d_j,i_j\) are the
+two length masses. Thus the effective deletion law can vary with depth.
+The Poisson model can also remove new arrivals on their own edge.
+On the two-leaf star the Bernoulli model is exactly the companion pair
+model, with one root stage followed by one private insertion stage per
+leaf.
+
+\section{The likelihood of unaligned strings}
+
+An origin \(v\) is the root or a nonroot child vertex where the
+corresponding insertions enter the tree. Let \(L_v\) be its descendant
+leaf set. Conditional on a block at \(v\), the probability \(w_v(S)\)
+it reaches precisely \(S\subseteq L_v\) obeys
+\begin{equation}
+ w_v(S)=\prod_{c}
+ \left((1-p_{vc})\mathbf 1_{S\cap L_c=\varnothing}
+                  +p_{vc}w_c(S\cap L_c)\right),\label{eq:surv}
+\end{equation}
+where the product is over children \(c\). At a leaf the law is a point
+mass on that leaf. A block of length \(j\) emits \(j\) columns on the
+same subset. For an observed column the ordinary substitution pruning
+recurrence~\cite[pp.~370--371]{felsenstein} integrates the ancestral
+letters with all leaves outside the subset treated as missing; multiply
+the \(j\) column weights. Let \(B\) be \(D\) at the root and \(I\)
+elsewhere. The single-block length PGF, conditional on presence at \(v\),
+is
+\[
+ J_v(\boldsymbol z;B)=
+ \sum_{S\subseteq L_v}w_v(S)\,B\left(\prod_{i\in S}z_i\right).
+\]
+The empty subset contributes \(w_v(\varnothing)B(1)\).
+The independent origin phases give the one-cycle PGF
+\begin{equation}
+ K(\boldsymbol z)=J_r(\boldsymbol z;D)
+ \prod_{v\ne r}
+ \begin{cases}
+ 1-u_v+u_vJ_v(\boldsymbol z;I), &\text{Bernoulli},\\
+ \exp[b_v(J_v(\boldsymbol z;I)-1)],&\text{Poisson},
+ \end{cases}\label{eq:kernel}
+\end{equation}
+and the observed law has PGF \(G(K)\).
+
+For word tuples use convolution by concatenation independently on each
+leaf. Order phases by any linear extension of ancestry. Incomparable
+origins have disjoint leaf sets, so their convolution commutes. All such
+orders give the same law.
+
+\begin{theorem}[Exact phased likelihood]\label{thm:forward}
+Suppose \(\Pr(N=k)=(1-q)q^k\) for \(0<q<1\).
+Let \(F_h(\boldsymbol i)\) be the table after phase \(h\) at prefix
+\(\boldsymbol i\). Phase zero is the cycle boundary. If \(\alpha_h\)
+is the silent mass of phase \(h\), and \(B_h\) its convolution over
+positive emissions from \(F_{h-1}\), the exact recurrence is
+\begin{align*}
+ F_0(\boldsymbol i)&=
+ \frac{\mathbf 1_{\boldsymbol i=0}+
+ q\sum_{h=1}^M B_h(\boldsymbol i)\prod_{j>h}\alpha_j}
+ {1-q\prod_{h=1}^M\alpha_h},\\
+ F_h(\boldsymbol i)&=\alpha_hF_{h-1}(\boldsymbol i)+B_h(\boldsymbol i).
+\end{align*}
+The likelihood is \((1-q)F_0\) at the full prefix. For fixed tree and
+alphabet, both versions admit a finite polynomial-time arithmetic
+calculation for arbitrary positive block-length laws.
+\end{theorem}
+\begin{proof}
+At each boundary \(F_0=\mathbf 1_{\boldsymbol i=0}+qF_M\) since continuing
+applies one complete cycle. Substitute the phase expressions into this
+identity and sum the geometric series for silent cycles. The denominator
+is positive. Every positive emission refers to a predecessor no larger
+in any prefix coordinate and smaller in at least one.
+
+A single-block positive phase sums over nonempty leaf sets and fitting
+positive sizes. A Bernoulli insertion multiplies these by \(u_v\) and
+has silent mass \(1-u_v+u_v w_v(\varnothing)\). In a Poisson phase let
+\(A^+\) be the single-block word kernel restricted to nonempty outputs,
+and \(\rho=w_v(\varnothing)\). After empty output is thinned away, the
+phase kernel is
+\[
+ \alpha_h\sum_{\ell\ge0}\frac{b_v^\ell}{\ell!}(A^+)^{*\ell},
+ \qquad \alpha_h=e^{-b_v(1-\rho)}.
+\]
+The kernel \(A^+\) already includes the mass \(1-\rho\).
+For a total prefix length \(L\), there can be at most \(L\)
+nonempty blocks in that phase. Compute the positive terms with tables
+\((A^+)^{*\ell}*F_{h-1}\), using one nonempty block convolution for
+each \(\ell\). These convolutions always use smaller prefixes, even
+when the boundary and current stages have the same cell.
+
+Let \(k\) be the leaf count, \(P=\prod_i(n_i+1)\) the prefix grid size,
+\(L_*=\sum_i n_i\), and \(a\) the alphabet size. A single-block stage
+tests at most \(2^{|L_v|}-1\) nonempty subsets and at most \(\max_i n_i\)
+sizes per subset. Extend the residue product one column at a time.
+The total work for the Bernoulli version is bounded by
+\[
+ O\left(P(k+|V|a^2)(1+\max_i n_i)\sum_v 2^{|L_v|}\right)
+\]
+and space by \(O(|V|P+\sum_v 2^{|L_v|})\), using ordinary column
+pruning and precomputing the survival profiles. An additional factor
+\(1+L_*\) in both bounds suffices in the Poisson version.
+The arithmetic count treats scalar exponential values and queries to
+the needed finite prefix of the mass functions as inputs.
+\end{proof}
+
+\paragraph{Directed events.}
+In the Bernoulli version, place a marker on each insertion and on
+the deletion summand of \eqref{eq:surv} for each used edge. A birth
+marks every conditional output, including the empty one. The derivative
+of the marked likelihood at all ones divided by the unmarked likelihood
+gives the conditional expected event count for a positive-probability
+observed tuple. Events per cycle are bounded on a fixed tree, and the
+geometric cycle count ensures convergence in a neighborhood of one.
+A fixed number of derivatives propagates through the recurrence with
+constant-factor arithmetic overhead.
+
+\section{Identifying the clocks and size laws}
+
+Take known positive branch times \(t_e\), with
+\(p_e=e^{-\delta t_e}\) and \(\delta>0\). Set
+\(u_e=1-e^{-\lambda t_e}\) in the Bernoulli version, with \(\lambda>0\).
+Use \eqref{eq:mean} in the Poisson version. Denote by \(T_i\) the
+total root-to-leaf time for leaf \(i\).
+
+\begin{theorem}[Recovery from a cross-root pair]\label{thm:ident}
+Fix two leaves in different root clades and with unequal times
+\(T_1\ne T_2\). Let \(m\) be the least mass point of \(D\).
+Assume \(D\) is outside the family
+\((1-\beta)z^m/(1-\beta z^m)\), \(0\le\beta<1\).
+For known \(G\), the full observed length law at these two leaves
+identifies \(\delta,\lambda,D,I\) in either model.
+\end{theorem}
+\begin{proof}
+Invert the strictly increasing count PGF \(G\) on \([0,1]\) to
+obtain the one-cycle pair PGF \(K(z,w)\). Each nonroot origin can
+affect only one of the two leaves because they lie in different root
+clades. Thus it contributes a univariate factor. The root-block
+survival probabilities are \(s_i=e^{-\delta T_i}\), independent on
+the two disjoint paths. The odds \(a=s_1/(1-s_1)\), \(b=s_2/(1-s_2)\)
+give
+\begin{equation}
+ R(z,w)-1
+ =\frac{ab(D(zw)-D(z)D(w))}{(1+aD(z))(1+bD(w))},
+ \qquad R(z,w)=\frac{K(z,w)K(0,0)}{K(z,0)K(0,w)}.\label{eq:cross}
+\end{equation}
+All insertion factors cancel. We reproduce the companion pair inverse
+in the form needed here. The first nonzero \(w\)-coefficient on the
+right is of degree \(m\). The coefficient and its transpose are
+\[
+ X(z)=\frac{ab d_m(z^m-D(z))}{1+aD(z)},\qquad
+ Y(z)=\frac{ab d_m(z^m-D(z))}{1+bD(z)}.
+\]
+They are positive on \(0<z<1\) since \(D\) is nondegenerate.
+The ratio has limit \(r=(1+b)/(1+a)\ne1\) at 1.
+Thus \(Z=(X/Y-1)/(r-1)=(1+a)D/(1+aD)\) is known.
+Direct substitution gives \(X\) as a positive constant times
+\[
+ (z^m-Z)+a\,z^m(1-Z).
+\]
+The two functions \(z^m-Z\) and \(z^m(1-Z)\) are independent.
+If their ratio were a constant \(c\), one would have
+\(Z=(1-c)z^m/(1-cz^m)\), and then
+\(D=Z/(1+a(1-Z))=(1-\beta)z^m/(1-\beta z^m)\)
+with \(\beta=(a+c)/(1+a)\). The first two possible coefficients of
+\(D\) give \(0\le\beta<1\), a contradiction. Evaluating at two points
+now recovers \(a\), then \(b=r(1+a)-1\) and \(D\). No moment
+condition is needed at the boundary. Since \(T_i\) is known,
+\(\delta=-\log(s_i)/T_i\). Standard positive-integer zeta laws
+meet the nongeometric hypothesis.
+
+In either marginal, dividing by its known root factor
+\(1-s_i+s_iD(z)\) gives the insertion-only PGF \(U_i\).
+For Bernoulli arrivals this is a product of factors
+\(1-\theta_e+\theta_e I(z)\) along the path, with
+\(\theta_e=(1-e^{-\lambda t_e})e^{-\delta T_{e\downarrow}}\).
+Here \(T_{e\downarrow}\) is the time from the child end of \(e\) to
+the leaf. Because \(I(0)=0\), \(U_i(0)=\prod_e(1-\theta_e)\).
+This strictly decreases continuously from 1 to 0 as \(\lambda\)
+grows from zero to infinity, with the last edge forcing limit zero.
+After finding \(\lambda\), the product is strictly increasing in
+\(I(z)\) and can be inverted for every \(z\).
+
+For Poisson arrivals, the surviving means from edges sum to
+\(\eta_i=\sum_e b_e e^{-\delta T_{e\downarrow}}
+=(\lambda/\delta)(1-s_i)\) by telescoping.
+Thus \(U_i(z)=\exp[\eta_i(I(z)-1)]\), giving
+\[
+ \lambda=-\frac{\delta\log U_i(0)}{1-s_i},\qquad
+ I(z)=1+\frac{\log U_i(z)}{-\log U_i(0)}.
+\]
+The identified PGFs determine their distributions.
+\end{proof}
+
+\begin{proposition}[Recovery without unequal root distances]\label{prop:equal}
+With known \(G\), a single positive-time leaf suffices for identification
+in either model if all insert lengths are multiples of a known \(g>1\)
+and all root block lengths are in one known nonzero residue class modulo
+\(g\). For Bernoulli insertions, a second sufficient condition is
+a known upper bound \(J\) on inserted lengths and root block lengths
+strictly above \(h_iJ\), where \(h_i\) is the number of edges to the leaf.
+\end{proposition}
+\begin{proof}
+Invert \(G\) for the one-leaf one-cycle law. In the first case, residue
+zero means that the root block was lost. Its probability is \(1-s_i\),
+and its conditional PGF is \(U_i\). This holds with any number of
+inserted blocks. In the bounded Bernoulli case length at most \(h_iJ\)
+plays the same role. The recovered \(s_i\) gives \(\delta\), the known
+\(U_i\) gives \(\lambda,I\), and dividing the marginal by \(U_i\)
+gives the root factor and \(D\).
+\end{proof}
+
+\paragraph{Limits.}
+Both versions act on whole blocks with latent cycle boundaries.
+Estimating the tree or the count prior jointly and allowing deletions
+across cycle boundaries remain open here. The inverse uses the full
+observed length law, including empty strings. The prefix grid is
+exponential in the leaf count for nontrivial lengths. Subdividing
+an edge in the Bernoulli version adds a birth opportunity, so it may
+change the law. The continuous-time version preserves subdivision.
+
+\begin{thebibliography}{9}
+\bibitem{cartwright} R. A. Cartwright. Problems and solutions for estimating
+indel rates and length distributions. \emph{Mol. Biol. Evol.}, 26(2), 473--480,
+2009. \href{https://doi.org/10.1093/molbev/msn275}{DOI 10.1093/molbev/msn275}.
+\bibitem{pair} OpenAI Codex. Identifying ancestral placement in an oriented
+block model for unaligned sequence pairs. Draft catalogue package,
+2026. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/1384}{PR 1384}.
+\bibitem{rivas} E. Rivas and S. R. Eddy. Probabilistic phylogenetic inference
+with insertions and deletions. \emph{PLOS Comput. Biol.}, 4(9), e1000172,
+2008. \href{https://doi.org/10.1371/journal.pcbi.1000172}{DOI 10.1371/journal.pcbi.1000172}.
+\bibitem{westesson} O. Westesson, G. Lunter, B. Paten and I. Holmes.
+Accurate reconstruction of insertion-deletion histories by statistical
+phylogenetics. \emph{PLOS ONE}, 7(4), e34572, 2012.
+\href{https://doi.org/10.1371/journal.pone.0034572}{DOI 10.1371/journal.pone.0034572}.
+\bibitem{pip} A. Bouchard-C\^ot\'e and M. I. Jordan. Evolutionary inference
+via the Poisson indel process. \emph{PNAS}, 110(4), 1160--1166, 2013.
+\href{https://doi.org/10.1073/pnas.1220450110}{DOI 10.1073/pnas.1220450110}.
+\bibitem{bayescat} H. Shim and B. Larget. BayesCAT: Bayesian co-estimation of alignment and tree.
+\emph{Biometrics}, 74(1), 270--279, 2018.
+\href{https://doi.org/10.1111/biom.12640}{DOI 10.1111/biom.12640}.
+\bibitem{loewenthal} G. Loewenthal et al. A probabilistic model for indel
+evolution: differentiating insertions from deletions. \emph{Mol. Biol. Evol.},
+38(12), 5769--5781, 2021.
+\href{https://doi.org/10.1093/molbev/msab266}{DOI 10.1093/molbev/msab266}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences:
+a maximum likelihood approach. \emph{J. Mol. Evol.}, 17, 368--376, 1981.
+\href{https://doi.org/10.1007/BF01734359}{DOI 10.1007/BF01734359}.
+\end{thebibliography}
+\end{document}

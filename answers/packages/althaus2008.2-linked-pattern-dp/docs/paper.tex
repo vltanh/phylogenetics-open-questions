@@ -1,0 +1,82 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\opt}{opt}
+\title{Exact linked-parsimony search with few column-pattern runs}
+\author{Formal Phylogenetics research draft}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the one-recombination search of Althaus and Naujoks, a recombinant tree can attach to either of two distinct edges of a backbone, and changing parents between adjacent columns incurs a charge. We give an exact search that keeps one optimum. Column-pattern runs replace individual sites, Fitch profiles replace full subtree lists, and a two-leaf constraint enforces distinct attachment edges. In addition, four copies of each distinct taxon row suffice. With a fixed alphabet and bounded number of pattern runs, the global optimum and a labelled witness can therefore be found in time linear in the size of the input alignment plus a parameter-dependent term.
+\end{abstract}
+
+\section{Objective and prior work}
+Althaus and Naujoks~\cite[Sec.~6, p.~287]{an} ask how to accelerate their method to handle larger inputs. We use the search family of their Algorithm~3, Secs.~4.2--4.5. The input is an $n$-row alignment of $L$ ordered columns over a nonempty alphabet of size $q$, with $n\ge4$. A candidate consists of a partition into a nonempty recombinant set $R$ and a backbone set $B$ with $|B|\ge3$, a rooted binary tree $U$ on $R$, an unrooted binary tree $T$ on $B$, and distinct edges $e_0,e_1$ of $T$. For $k\in\{0,1\}$ let $c_{jk}$ denote the minimum number of changes at column $j$ on the tree obtained by subdividing $e_k$ and attaching the root of $U$ by an edge. For $\alpha\ge0$, the score of a history $p\in\{0,1\}^L$ is
+\[
+       \sum_{j=1}^{L}c_{j,p_j}+\alpha\sum_{j=1}^{L-1}[p_j\ne p_{j+1}].
+\]
+For a fixed history, each column uses one displayed tree; every vertex unused by that column may have any state. The minima over ancestral states can therefore be taken independently. Subdivision by an unconstrained degree-two vertex preserves the minimum under unit mismatch. This is the linked Fitch recurrence of Althaus and Naujoks's Algorithm~1. The original Sec.~4.5 already gets all edge root ranges in $O(L|B|)$ for a given backbone. Their enumeration combines compatible subtrees under pruning tests. Naujoks's thesis reproduces this search and adds a discussion of monotonic minor bounds~\cite[Sec.~1.9.3, pp.~74--79]{thesis}. The earlier Hamming Steiner paper addresses tree optimization and lower bounds~\cite{steiner}. Espalier also optimizes a sequence of local-tree choices by dynamic programming, for likelihood-weighted candidate trees under a transition model~\cite[Step 3 and Supplementary Appendix S4]{espalier}. The shared-tree optimization here concerns the exact Hamming objective and the original two attachments. A related repository draft for \texttt{althaus2008.3} treats scoring more general fixed networks and finite network enumeration~\cite{draft}.
+
+\section{Column runs and duplicate rows}
+A column's pattern is the partition of the taxon set into equal-state blocks. Renaming its states by first occurrence gives a canonical label column. Since a state renaming extends to a permutation of the alphabet, it preserves every displayed parsimony cost. Drop constant columns and replace each maximal run of one remaining canonical pattern by weight $w_j$ and one copy of that column. Let $h$ be the number of retained runs. The empty sequence has one history with zero cost.
+
+\begin{lemma}[Run reduction]\label{lem:runs}
+On each topology, the weighted-run score with one parent per run has the same minimum as the uncompressed objective.
+\end{lemma}
+\begin{proof}
+A constant column costs zero on either display. Deleting constants removes no mandatory change of parent, since a history crossing a deleted block changes at least as many times as its two surviving endpoints differ. Any remaining history can be extended over that block with exactly the required change, or no change at a free endpoint. On a run, take the cheaper of the parent choices occurring in the run and use it throughout. The local mismatch costs do not increase. Following the old history from the left neighbor to a position with that choice and from there to the right neighbor requires at least the new two boundary costs in switch count. The same argument with the available boundary works at a free endpoint. As $\alpha\ge0$, the replacement does not increase the objective. Apply this to each run. Expanding any resulting weighted history gives exactly its weighted score.
+\end{proof}
+
+
+Nonconsecutive occurrences must in general remain separate. The two quartet displays $ab|cd$ and $ac|bd$ share the three-leaf backbone obtained by removing $a$. The corresponding two binary patterns $P$ and $Q$ separating those pairs have displayed costs $(1,2)$ and $(2,1)$. At $\alpha=1/4$ the best history for $P,Q,P,Q$ costs $19/4$, whereas for $P,P,Q,Q$ it costs $17/4$. In each case replacing the cheaper choice at a site can save at most $1/2$ in switch costs and increases the mutation cost by one.
+
+An augmented backbone is obtained by adding a tagged leaf $d_k$ at the subdivision vertex of $e_k$, for each $k=0,1$. Removal of both tags and suppression of their parents recovers the unrooted backbone. In any unrooted binary tree with the true backbone leaves and two tags, the parents lie on distinct edges of the suppressed tree exactly when $\operatorname{dist}(d_0,d_1)\ge4$. Equal parents give distance two. Adjacent parents give distance three and both suppress onto a single edge. If the parents are farther apart, an intervening degree-three vertex keeps its off-path branch and separates the two edges.
+
+\begin{lemma}[Four copies per row]\label{lem:rows}
+Retaining any $\min(4,c)$ taxa from each complete row of multiplicity $c$ preserves the optimum. A reduced optimal network extends to an optimal network on the input taxa.
+\end{lemma}
+\begin{proof}
+Start with a full optimum and its augmented backbone. Pick three distinct internal vertices on the path from $d_0$ to $d_1$, which exists by the distance test. At each vertex keep a true leaf from its off-path component. All three chosen vertices will still have degree three after restriction and suppression, so the induced augmented backbone keeps legal distinct attachments and has at least three true leaves. In the backbone keep at least one representative of each backbone row, reusing those three leaves where possible. Keep one representative of each recombinant row in the rooted tree, suppressing unary nodes and promoting the sole child at the root if needed. At most three backbone representatives and one recombinant representative of any single row were kept. Restricting a displayed ancestral labelling and suppressing each unary vertex or degree-two vertex cannot increase the number of changes, by the triangle inequality on unit mismatch. If the recombinant root is promoted, the old edge to its active parent and the unary path contract by the same inequality. Thus the certificate admits the same parent history at no greater cost. Unused retained copies may be grafted as identical leaves next to any same-row representative. They cost zero: give the newly inserted parent the state at the same-row leaf and leave the old incident edge's cost unchanged. These grafts keep the tag distance and can relabel the retained set arbitrarily within each row type. This proves that the optimum of the capped input is at most the full optimum. The same zero-cost expansion from a capped optimum back to all input leaves proves the other inequality and gives a witness.
+\end{proof}
+
+\section{Searching the retained instance}
+At a rooted binary subtree with allowed leaf sets, Fitch's intersection rule records its minimum score $b_j$ and its set $S_j$ of minimizing root states at column $j$~\cite{fitch}. To attach it to a parent of state $s$, the minimum within it plus its incoming change is $b_j+[s\notin S_j]$. If $s$ is outside $S_j$, mismatch to a minimizing state gives the upper bound $b_j+1$, and every nonminimizer has integral cost at least $b_j+1$. If two subtree roots have sets $A_j,C_j$, joining them at a new root adds one to the baseline exactly when $A_j\cap C_j=\varnothing$. The minimizing set at the new root is the intersection when nonempty and the union otherwise. This follows by minimizing $[s\notin A_j]+[s\notin C_j]$. At a leaf, $b_j=0$ and its allowed states are its minimizing set.
+
+A subtree profile stores its vector $(S_1,\ldots,S_h)$ and the least weighted baseline $b=\sum_j w_j b_j$ for that vector on the fixed subset. Comparisons at differing patterns only use each minimizing set, and the future joins add a known weighted penalty. Dropping a larger baseline at a fixed profile preserves at least one optimum in every continuation. Compute all recombinant profiles by generating unordered nontrivial bipartitions of each subset and performing the profile join above. Store a predecessor for each surviving entry.
+
+For each subset $R$, each of its profiles, and each run history $p$, compute a backbone table. At run $j$, tag $d_{p_j}$ has the allowed set $S_j$ of the recombinant root. Give the other tag the whole alphabet. The inactive tag then chooses its parent's state and pays zero. The active tag supplies the same cost as the recombinant root message after removing the fixed site baseline $b_j$, by the incoming-edge formula. The optimum of this augmented tree plus $b$ is therefore precisely the mismatch cost of the two displays for that history.
+
+Root the augmented backbone on a fixed true leaf's pendant edge and join that true leaf back at the end of the rooted DP. In addition to the Fitch masks keep the distance to the sole tag if one is present, capped at four. If both tags are already present, their path is legal and no distance needs to be retained. If two joined child subtrees each contain one tag, their path length is the sum of the two child-root distances plus two. Reject the join if this is below four. Capping does not alter the comparison. The path in a completed subtree does not change upon grafting it into a larger one. No cost depends on orientation at the root placed on the pendant edge.
+
+\begin{theorem}\label{thm:search}
+The subset tables and the final minimum over $R$, recombinant profiles and histories recover the global optimum and one labelled network with an optimal history. Write $m$ for the number of taxa after the row cap and $D=2^q-1$. The number of arithmetic and mask operations can be bounded by
+\[
+ O\!\left(n(L+1)+(h+1)2^hD^{3h}\,4^m\right),\qquad m\le\min(n,4q^h).
+\]
+Excluding input storage, the search tables use $O((h+1)D^h2^m)$ words when processed one backbone instance at a time. A finite rational $\alpha$ can be used without rounding.
+\end{theorem}
+\begin{proof}
+Induction on subset size proves correctness of the recombinant and backbone tables. Every rooted binary tree has a nontrivial root split and every join creates a tree. The state information makes discarded higher baselines replaceable in all continuations. For the backbone, the tag join guarantees exactly the constraint on distinct edges and omits no legal tagged tree. Name the tags by either orientation; for $h>0$ one may impose $p_1=0$ by exchanging them. The tag construction gives the exact mutation term and the history gives the switch term. Lemmas~\ref{lem:runs} and~\ref{lem:rows} then recover an optimal original witness.
+
+There are at most $D^h$ mask vectors and constantly many distance flags per subset. A table over $s$ leaves considers $O(3^s)$ subset-split pairs, since each leaf joins the left, right, or unused part. Each pair considers $O(D^{2h})$ entry pairs, at $O(h+1)$ per comparison using mask primitives. For the backbone, sum over $R$, multiply by $D^h 2^h$ and use $\sum_{R\subseteq[m]}3^{m-|R|}=4^m$. Two tags change the bound by a constant. The recombinant table fits within the same operation bound. A row after canonicalization has at most $q^h$ possibilities; its complete original row is determined by that run vector and the fixed column renamings and constants. This proves the bound on $m$ even when the capped instance has fewer runs than the original: the four-copy rule keeps a representative of every type, so equality or constancy of patterns is unchanged. Hash grouping of rows takes expected $O(n(L+1))$ time; trie grouping for a fixed alphabet gives the same deterministic bound. To charge bit operations, account separately for mask width and score arithmetic. Exact integers after multiplying by the denominator of $\alpha$ suffice. Each profile needs $O(h+1)$ words and constant-sized predecessor pointers; a recursive traversal prints the winning witness, and each removed taxon is added once.
+\end{proof}
+
+\section{Checks and scope}
+The accompanying reference Python program tests 94 small synthetic inputs by enumerating both tree topologies and every distinct unordered attachment pair and applying a separate Sankoff recurrence to each displayed tree. It re-scores the returned witnesses and checks the tag path. Twenty additional inputs with repeated rows compare the cap with the full subset DP. A structured 80-row fixture has 24 columns, two pattern runs, three distinct rows and six retained taxa. Each column has a singleton derived state and costs at least one. Either display attains one change per column and a constant history incurs no switches, so the optimum is 24. These checks use abstract states and labelled leaves.
+
+The bound is single exponential in $n$ for fixed $q,h$ before the row cap, compared with the factorial number of unpruned labelled binary topologies. The parameter term can be large when the alignment contains many different runs. The timings do not compare against the optimized 2008 implementation. Returning all optimal labelled networks can require factorial output. The uncapped subset search may retain all equal-cost predecessors and final ties to represent them, with storage charged separately for those extra pointers. Compression of labelled optima beyond the retained witness is not asserted. The package includes a Lean statement draft of the run, attachment, row-cap, and profile arguments. Lean and Comparator compilation are deferred.
+
+\paragraph{Credit.} Ernst Althaus and Rouven Naujoks posed the question and developed the source objective and search. The-Anh Vu-Le directed the catalogue work. OpenAI Codex contributed the new derivation, checks, manuscript and Lean draft.
+\begin{thebibliography}{9}
+\bibitem{an} E. Althaus and R. Naujoks. Reconstructing Phylogenetic Networks with One Recombination. \emph{RECOMB}, LNCS 4955, 275--288, 2008. \href{https://doi.org/10.1007/978-3-540-68552-4_21}{doi:10.1007/978-3-540-68552-4\_21}.
+\bibitem{thesis} R. Naujoks. \emph{NP-hard Networking Problems}. PhD thesis, Saarland University, 2008. \href{https://scidok.sulb.uni-saarland.de/handle/20.500.11880/26156}{University record}.
+\bibitem{steiner} E. Althaus and R. Naujoks. Computing Steiner Minimum Trees in Hamming Metric. \emph{SODA}, 172--181, 2006.
+\bibitem{fitch} W. M. Fitch. Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology. \emph{Syst. Zool.} 20(4), 406--416, 1971. \href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{espalier} D. A. Rasmussen and F. Guo. Espalier: Efficient Tree Reconciliation and Ancestral Recombination Graphs Reconstruction Using Maximum Agreement Forests. \emph{Syst. Biol.} 72(5), 1154--1170, 2023. \href{https://doi.org/10.1093/sysbio/syad040}{doi:10.1093/sysbio/syad040}.
+\bibitem{draft} Formal Phylogenetics. Linked parsimony on bounded-reticulation networks, catalogue draft for \texttt{althaus2008.3}. \href{https://github.com/vltanh/phylogenetics-open-questions/pull/98}{Repository PR \#98}.
+\end{thebibliography}
+\end{document}

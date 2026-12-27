@@ -1,0 +1,358 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\ind}{\mathbf{1}}
+\title{A replication-invariant consistency score for graph-encoded alignments}
+\author{OpenAI Codex, directed by The-Anh Vu-Le}
+\date{Draft, December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lopes and Moritz asked whether their graph-encoded
+genetic algorithm could use a more suitable alignment score than
+the unweighted sum of pairs. We give a normalized COFFEE score on
+their chromosome representation with one weight mass per pair of
+duplicate classes. Its optimal value is exactly invariant under
+adding sequence copies. Any expanded chromosome can be projected
+deterministically to a no-worse set of representatives. An example
+with three distinct strings shows that ordinary percent-identity
+COFFEE can reverse a ranking after adding copies. The weighted
+ratio admits an exact lattice optimization using a logarithmic
+number of additive threshold problems. We give a quantitative
+bound when the library changes with the pair weights fixed.
+\end{abstract}
+
+\section{Objective and published evidence}
+Lopes and Moritz~\cite[Section~2.2 and Conclusion, pp.~423,
+429]{lopes} decode each chromosome into a multiple alignment
+and use unweighted substitution-matrix sum-of-pairs scores. Their
+selection score also uses progressive gap penalties and a
+first-generation worst-score adjustment with clipping; the
+elitism score uses fixed gap penalties. The conclusion asks for a
+more suitable measure, suggesting weighting.
+
+Notredame, Holm and Higgins~\cite[pp.~409--411, Eqs.~(1)--(2)]{coffee}
+define COFFEE by agreement with a fixed pairwise library, using
+pairwise percent identities as weights, and implement it in
+SAGA. Amorim et al.~\cite[Section~3, Eq.~(1), and
+Table~1]{amorim15} compare COFFEE with weighted SP in the
+MSA-GA program of Gondro and Kinghorn~\cite{gondro}, which
+has a different implementation from the Lopes and Moritz graph
+GA. Amorim et al.\ build the library with Needleman--Wunsch and
+relate weights to the number of matches in library alignments.
+They assess outputs with BAliScore on BAliBASE Reference~1.
+Table~1 gives 12 COFFEE wins in its 15 entries across the
+two lower-similarity columns, and three wins in the seven
+higher-similarity entries. The prose reports 81\% for the first
+comparison, while the displayed counts give 80\%. Section~5
+identifies runtime work as future work. Their 2018 modified
+COFFEE study~\cite[Section~2.2 and Tables~1--2]{amorim18}
+tests a column-position lock on nucleotide alignments in the same
+Gondro--Kinghorn program. These are experiments in a different GA.
+
+We retain the normalized pair-projection formula printed in
+Notredame et al.\ and Amorim et al.\ (2015), and use a fixed
+library of residue \emph{indices}, preserving the identity of
+repeated letters. Our multiplicity correction addresses exact
+copies. This is complementary to weighting for relatedness
+on a tree~\cite{treeweights}.
+
+\section{A chromosome evaluator}
+Let there be $n$ input rows with lengths $\ell_i$. A chromosome
+is a list of nonempty advancement masks from $(0,\dots,0)$ to
+$(\ell_1,\dots,\ell_n)$, as in the source's graph encoding.
+Let $S=\sum_i\ell_i$. The source prints an upper bound of $S-1$
+genes, which excludes paths with only singleton masks. We analyze
+the complete mask lattice first, and give the result on the
+printed domain below.
+For a row pair $i,j$, let $P_{ij}(A)$ be the set of residue
+index pairs that advance together in an alignment $A$. Let
+$L_{ij}$ be the fixed library set and let $w_{ij}\ge0$ be its
+weight. Define
+\[
+ h_{ij}(A)=|P_{ij}(A)\cap L_{ij}|,\qquad
+ d_{ij}(A)=\ell_i+\ell_j-|P_{ij}(A)|.
+\]
+The second value is the length of the candidate pairwise
+projection with double-gap columns removed. In that projection,
+each joint advance consumes two residues using one column, and
+each other column consumes one residue. Write
+\[
+ N(A)=\sum_{i<j}w_{ij}h_{ij}(A), \qquad
+ D(A)=\sum_{i<j}w_{ij}d_{ij}(A),\qquad
+ C(A)=N(A)/D(A).
+\]
+Assume $\sum_{i<j}w_{ij}\max(\ell_i,\ell_j)>0$. Then $D(A)>0$
+for every chromosome and $0\le C(A)\le1$ since
+$0\le h_{ij}(A)\le d_{ij}(A)$. We can use this score for
+candidate comparison directly. It requires no additive shift
+or negative-score clipping.
+
+To evaluate a chromosome, maintain consumed residue indices
+and a counter per pair for joint advances and library hits.
+At each gene look up the indices of each pair of advancing
+rows and update both counters. Other columns need no pair
+updates. If column $k$ advances $a_k$ rows, the work is
+$O(n^2+\sum_k(a_k+\binom{a_k}{2}))$ operations with constant
+time library lookups, including initialization and checking
+row lengths. The prototype keeps both counts and uses exact
+rational arithmetic. The denominator varies with the
+chromosome even though weights and library are fixed.
+
+\section{Exact invariance to replicated sequences}
+Take $q$ classes of exact copies, with multiplicities $m_a\ge1$.
+Each class has one underlying sequence. Distinct classes may
+use distinct libraries even if their letters happen to agree.
+For class pairs $a<b$ fix a library $L_{ab}$ and weight
+$w_{ab}$. In the expanded problem, every pair of rows across
+classes $a,b$ uses $L_{ab}$, oriented by their class order,
+and weight $w_{ab}/(m_a m_b)$. Within-class pairs receive
+weight zero. The corresponding class problem uses one copy
+of each class and the original class weights. The positive
+denominator assumption remains in force.
+
+\begin{theorem}\label{thm:copies}
+The optimal expanded score equals the optimal class score.
+For any expanded chromosome, there is a projection to one
+representative per class with at least its score. Every
+representative projection of an optimal expanded chromosome
+is a class optimum. Replicating all representative rows
+in any class alignment preserves its score.
+\end{theorem}
+
+\begin{proof}
+Select one row uniformly and independently from each class,
+and erase alignment columns empty on the selected rows.
+Every selected pair has exactly the projected alignment
+that it had in the expanded chromosome, since a deleted
+column is double-gap on that pair. Thus if $r$ denotes the
+random selection and $A_r$ its class alignment, the expanded
+numerator and denominator are
+$N^+=\mathbb E N(A_r)$ and $D^+=\mathbb E D(A_r)$.
+Consequently,
+\[
+  C^+=\frac{N^+}{D^+} =
+       \sum_r \frac{\Pr(r)D(A_r)}{D^+}\,C(A_r).
+\]
+The coefficients are positive and sum to one. Some class
+alignment therefore scores at least $C^+$, and if $C^+$ is
+the class optimum, every representative projection is also
+optimal. Conversely, replicating a row preserves each of
+its cross-class pair projections; the divided weights sum
+back to $w_{ab}$. This preserves the score and completes
+both directions of the optimal-value equality.
+\end{proof}
+
+\begin{proposition}\label{prop:round}
+The representatives of a no-worse projected alignment can be
+chosen deterministically in $O(n^2)$ arithmetic operations after
+the expanded pair counts are available. Writing the new chromosome
+takes an additional scan of the input masks.
+\end{proposition}
+
+\begin{proof}
+Fix $x=C^+$. The random score slack
+$N(A_r)-xD(A_r)$ has expectation zero. Fix the representative
+of one class at a time, choosing the row with the largest
+resulting conditional expected slack. Its maximum is at least
+the conditional average, so the final slack is nonnegative.
+All denominators are positive, giving a class score at least
+$x$. For a row candidate in the current class, include the
+pair slack with each previously chosen representative and
+the average pair slack with the rows of each remaining
+class. Contributions from all other class pairs are constant
+during that choice. Across the whole procedure one may
+evaluate all row-pair contributions for a pair of classes
+when fixing the earlier class. When fixing the later class,
+only contributions involving the chosen earlier row are
+needed. Thus each expanded pair is examined at most twice.
+\end{proof}
+
+\paragraph{The printed length bound.}
+A mask path has fewer than $S$ genes if and only if some
+column advances at least two rows, because the sum of all
+mask sizes is $S$. Assume at least two nonempty class rows.
+A positive-score path already satisfies the bound. Any
+all-singleton path has score zero, so it can be replaced, if
+necessary, with a path advancing the first residues of two
+rows together and completing all remaining residues as
+singletons. Its score is nonnegative. Hence each domain has
+the same optimum as its complete mask lattice. The
+no-worse representative algorithm also works under the
+printed bound by this repair. At a positive optimum every
+representative projection already satisfies the cap. At
+score zero, an unrepaired projection can have only singleton
+masks, even when an input column advanced two copies of the
+same class.
+
+The sampling argument is related to earlier duplicate-row
+synchronization for sum-of-pairs
+\cite[Lemma~3]{bonizzoni}. Here both the numerator and the
+candidate-dependent denominator vary with the representatives.
+The optimum preservation is a property of the objective.
+It does not predict the search trajectory of a finite genetic
+algorithm.
+
+\begin{proposition}\label{prop:reversal}
+Ordinary percent-identity COFFEE can reverse the ranking of
+two alignments when copies of one row are added. Dividing class
+weights preserves those alignments' scores.
+\end{proposition}
+
+\begin{proof}
+Take rows \texttt{AAAB}, \texttt{AABB}, \texttt{ABCC}, numbered
+1, 2 and 3, and ungapped diagonal pair libraries. Scale the
+percent-identity weights by four, giving $w_{12}=3$ and
+$w_{13}=w_{23}=1$. In alignment $X$, align rows 1 and 2
+diagonally and place row 3 separately. In $Y$, align rows
+2 and 3 diagonally and place row 1 separately. Their
+scores are $3/7$ and $1/9$, respectively. Replace row 3
+with four identical copies placed in the same columns as
+row 3 was. In the ordinary weight convention each within-copy
+pair has weight four. Dividing numerator and denominator
+by the common sequence length, the within-copy contribution
+is $4\binom{4}{2}=24$ to each. Hence the scores become
+$(24+3)/(24+3+16)=27/43$ for $X$, and
+$(24+4)/(24+4+6+8)=2/3$ for $Y$. The order reverses.
+Theorem~\ref{thm:copies} gives preservation with divided
+class weights.
+\end{proof}
+
+\section{Exact optimization on the source's lattice}
+For a ratio threshold $x$, maximize $N(A)-xD(A)$.
+On a lattice step from consumed positions $z$ with advancing
+rows $I$, add
+\[
+ \sum_{i<j} w_{ij}\Bigl(
+ \ind\{i,j\in I,\ (z_i,z_j)\in L_{ij}\}
+ -x\,\ind\{i\in I\ \text{or}\ j\in I\}\Bigr).
+\]
+Summing the first term counts weighted library hits. Summing
+the second counts projected lengths, including gap columns
+with exactly one advancing row. The resulting objective
+is additive and needs no gap history. A longest path in
+the acyclic alignment lattice decides whether a score
+at least $x$ is achievable. This is the standard
+parametric fractional-programming reduction
+\cite{dinkelbach} on the graph of the question.
+
+\begin{theorem}\label{thm:ratio}
+For rational weights, scale to nonnegative integers and set
+$D_{\max}=\sum_{i<j}w_{ij}(\ell_i+\ell_j)$ after scaling.
+An exact optimum and one traceback are obtainable with
+$O(1+\log D_{\max})$ threshold maximizations. When classes
+are exact copies the smaller class lattice suffices.
+\end{theorem}
+
+\begin{proof}
+The test succeeds if the optimal slack is nonnegative,
+because every feasible denominator is positive. Distinct
+attainable scores are fractions with denominators at most
+$D_{\max}$, so their separation is at least $D_{\max}^{-2}$:
+cross multiplication gives a nonzero integer numerator.
+Bisect $[0,1]$ with the threshold test, storing a feasible
+candidate on successful decisions. On success its actual
+score can replace the trial as the lower endpoint.
+After the interval is shorter than $D_{\max}^{-2}$, the
+stored feasible score and the true optimum must coincide.
+The smaller lattice suffices by Theorem~\ref{thm:copies}.
+The printed length bound is enforced on the traceback by
+the same zero-score repair, with no extra threshold calls.
+\end{proof}
+
+This guarantee applies to representative optimization and
+to the exact score on the specified lattice. The number of
+lattice vertices remains multiplicative in the number of
+distinct input rows.
+
+\section{Effect of a perturbed library}
+Consider a comparison to another library $L'$, representing
+an externally specified residue correspondence, with the
+same weights. Define the instance-specific bound
+\[
+ \epsilon=\min\left(1,\
+ \frac{\sum_{i<j}w_{ij}
+       \max(|L_{ij}\setminus L'_{ij}|,|L'_{ij}\setminus L_{ij}|)}
+      {\sum_{i<j}w_{ij}\max(\ell_i,\ell_j)}\right).
+\]
+
+\begin{proposition}\label{prop:noise}
+For every chromosome, $|C_L(A)-C_{L'}(A)|\le\epsilon$.
+If a chromosome is within $\delta$ of the best
+$L$-score, it is within $2\epsilon+\delta$ of the best
+$L'$-score.
+\end{proposition}
+
+\begin{proof}
+For each pair, the count difference at a candidate $P$ is
+$|P\cap(L\setminus L')|-|P\cap(L'\setminus L)|$, in
+absolute value at most the maximum of the two full
+one-sided differences. Each projected length is at least
+the larger row length. Combining these facts gives the
+uniform bound, also using the score range $[0,1]$.
+For the second assertion, compare the candidate and an
+$L'$-optimal alignment under $L$. The difference under that
+score is at most $\delta$, and switching each of the two
+scores changes it by at most $\epsilon$.
+\end{proof}
+
+This bound quantifies the dependence on which library was
+supplied. No premise here requires the reference library to
+agree with a biological benchmark.
+
+\section{Verification}
+The checker materializes the literal pair projections with
+double gaps erased, independent of the chromosome counter
+formula. It compared 72 exact ratio optima on both domains and 115,260
+chromosome pair-count tables, and checked 17 rational
+threshold maximizations by exhaustive paths. It rounded
+629 expanded chromosomes, checked all seven representative
+selections of optimal expanded chromosomes in those
+instances, and verified the rank reversal and perturbation
+bound. The latter was checked on 2,848 paths with equality
+in a positive-bound case. A zero-score example verifies the
+repair when a shared column disappears on projection. These
+are synthetic checks.
+The score is specified and evaluated on the source's
+chromosome representation. Comparative accuracy and runtime
+inside the native Lopes--Moritz program remain open.
+
+\begin{thebibliography}{9}
+\bibitem{lopes} H.~S. Lopes and G.~L. Moritz.
+A graph-based genetic algorithm for the multiple sequence alignment
+problem. \emph{ICAISC}, 420--429 (2006).
+\href{https://doi.org/10.1007/11785231_45}{DOI}.
+\bibitem{coffee} C.~Notredame, L.~Holm and D.~G. Higgins.
+COFFEE: an objective function for multiple sequence alignments.
+\emph{Bioinformatics} 14, 407--422 (1998).
+\href{https://doi.org/10.1093/bioinformatics/14.5.407}{DOI}.
+\bibitem{gondro} C.~Gondro and B.~P. Kinghorn.
+A simple genetic algorithm for multiple sequence alignment.
+\emph{Genet. Mol. Res.} 6, 964--982 (2007).
+\href{https://pubmed.ncbi.nlm.nih.gov/18058716/}{PubMed}.
+\bibitem{amorim15} A.~R. Amorim et al.
+Improvements in the sensibility of MSA-GA tool using COFFEE
+objective function. \emph{J. Phys. Conf. Ser.} 574, 012104 (2015).
+\href{https://doi.org/10.1088/1742-6596/574/1/012104}{DOI}.
+\bibitem{amorim18} A.~R. Amorim et al.
+An approach for COFFEE objective function to global DNA multiple
+sequence alignment. \emph{Comput. Biol. Chem.} 75, 39--44 (2018).
+\href{https://doi.org/10.1016/j.compbiolchem.2018.04.012}{DOI}.
+\bibitem{treeweights} S.~F. Altschul, R.~J. Carroll and D.~J. Lipman.
+Weights for data related by a tree.
+\emph{J. Mol. Biol.} 207, 647--653 (1989).
+\href{https://doi.org/10.1016/0022-2836(89)90234-9}{DOI}.
+\bibitem{bonizzoni} P.~Bonizzoni and G.~Della Vedova.
+The complexity of multiple sequence alignment with SP-score
+that is a metric. \emph{Theor. Comput. Sci.} 259, 63--79 (2001).
+\href{https://doi.org/10.1016/S0304-3975(99)00324-2}{DOI}.
+\bibitem{dinkelbach} W.~Dinkelbach.
+On nonlinear fractional programming.
+\emph{Management Science} 13, 492--498 (1967).
+\href{https://doi.org/10.1287/mnsc.13.7.492}{DOI}.
+\end{thebibliography}
+\end{document}

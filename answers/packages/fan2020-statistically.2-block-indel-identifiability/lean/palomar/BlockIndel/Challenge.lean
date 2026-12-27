@@ -4,9 +4,10 @@ import Mathlib
 The only imported dependency is Mathlib; the project definitions are copied verbatim. -/
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
+
 namespace BlockIndel
 
-noncomputable section
 
 open Set Filter
 open scoped Topology

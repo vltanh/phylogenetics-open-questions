@@ -1,22 +1,32 @@
-# Symmetric and asymmetric networks at fixed leaf count
+# Symmetry is rare in binary phylogenetic networks
 
-Partial research draft for [vaniersel2026-metropolishastings.6](../../../questions/vaniersel2026-metropolishastings.6.json).
+Under the uniform law on simple rooted binary topologies with fixed, distinct leaf labels, the probability of a nonidentity automorphism tends to **zero** at every fixed positive leaf count. This disproves the conjecture in [Section 4.1 of van Iersel et al.](https://arxiv.org/abs/2608.12430), catalogue question `vaniersel2026-metropolishastings.6`.
 
-At fixed leaf count, both the symmetric and asymmetric network counts grow as `exp(r log r + O(r))`. The paper gives factorial constructions, exact marked-gadget counts, and an upper bound on the frequency of contractible symmetry gadgets under reciprocal-automorphism weighting. The limiting symmetry probability for the uniform topology law remains open.
+For `n ≥ 1`, `r ≥ 2` and `n + r` sufficiently large the probability is bounded above and below by absolute positive multiples of
 
-- [TeX draft](docs/paper.tex) and [PDF](docs/paper.pdf)
-- [Exact small-tier census](census.py), [checks](checks/verify.py), and [recorded results](checks/results.json)
-- [Lean draft](lean/FixedLeafSymmetry/Main.lean), [Palomar manifest](lean/palomar/FixedLeafSymmetry/formalization.yaml), and [standalone source archive](submission/palomar-submission.tar.gz)
-
-Run from the package root with Python 3.10 or newer.
-
-```sh
-python3 census.py 2 5
-python3 checks/verify.py
-python3 checks/package_submission.py
-(cd submission && sha256sum -c SHA256SUMS)
+```text
+r(r - 1) / (n + r)^3.
 ```
 
-The census independently checks published network totals and reports exact group-order counts. The Lean draft states the finite counting steps; the graph constructions, recovery arguments, and asymptotics are in the manuscript. Seven Lean theorem bodies remain unfinished. Lean and Comparator compilation were deferred.
+This gives order `1/r` for fixed `n`. The probability also tends to zero as `n` grows for every rank sequence. Symmetry is impossible at ranks zero and one.
 
-Leo van Iersel, Remie Janssen, Mark Jones, Yukihiro Murakami, and Christopher Reichling posed the conjecture. Josep Batle classified the low-rank motifs, and Hao Yu and Louxin Zhang provide tabulated totals. The-Anh Vu-Le directed this draft with research and writing assistance from OpenAI Codex. The package uses Apache-2.0.
+The total variation distance between uniform topologies and the law induced by forgetting internal labels has the same order. When the symmetric fraction is at most one half, this distance lies between one third of that fraction and the fraction itself. Allowing parallel arcs gives the same order for vertex symmetry. Permuting parallel copies alone does not count as moving a vertex.
+
+* [Manuscript](docs/paper.pdf), [TeX](docs/paper.tex) and [source review](RESEARCH_NOTE.md)
+* [Proof map](docs/FORMALIZATION.md), [Lean library](lean/FixedLeafSymmetry/) and [verification](VERIFICATION.md)
+* [Simple census](census.py), [recorded counts](checks/results.json) and [multigraph checks](checks/multigraph.py)
+* [Challenge](lean/palomar/FixedLeafSymmetry/Challenge.lean), [Solution](lean/palomar/FixedLeafSymmetry/Solution.lean), [Comparator](lean/palomar/FixedLeafSymmetry/comparator.json), [metadata](lean/palomar/FixedLeafSymmetry/formalization.yaml) and [source archive](submission/palomar-submission.tar.gz)
+
+Run the census with Python 3.10 or later. The example reports the classes by automorphism order, their reciprocal weight and the weight with a marked contractible block.
+
+```sh
+python3 -B census.py 2 5
+python3 -B checks/verify.py
+python3 -B checks/multigraph.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
+python3 -B checks/check_routes.py
+```
+
+The proofs use finite networks modulo leaf-preserving isomorphism. The uniform law counts each simple class once. Reciprocal weights and networks with parallel arcs enter only as intermediate counts. The [proof map](docs/FORMALIZATION.md) states the hypotheses of the separate counting tools and the scope of the examples.
+
+[Apache-2.0](LICENSE)

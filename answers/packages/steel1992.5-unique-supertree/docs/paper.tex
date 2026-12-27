@@ -1,0 +1,65 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Build}{\textsc{Build}}
+\title{When unrooted subtrees define a parent, and how to list the parents near a common outgroup}
+\author{Formal Phylogenetics project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Semple--Steel chordal completion theorem characterizes the samples in Steel's 1992 unrooted uniqueness question. The criterion applies to unrooted subtrees and to tree-specific decisiveness in the sense of Sanderson, McMahon and Steel. A parameterized extension of the common-outgroup algorithm lists every binary parent of a quartet sample without repetition. If $k$ quartets omit a chosen taxon, the time before the first parent, between consecutive parents, and after the last parent is $2^k$ times a polynomial in the input size. The method supplies two explicit parents when uniqueness fails on compatible data.
+\end{abstract}
+\section{The published answer}
+Let $X$ be a set of $n\ge3$ labels. An unrooted phylogenetic tree has leaves bijectively labelled by $X$ and internal vertices of degree at least three. Trees are identified up to label-preserving isomorphism. Each member of a sample $P$ has leaf set $Y\subseteq X$. A parent $T$ displays that member if the restriction $T|Y$, obtained by pruning and suppressing degree-two vertices, refines it. Sources with fewer than four leaves contribute no resolved quartets. We retain all labels of $X$. Let $Q$ be the union of all resolved quartets displayed by the sources. A tree displays $P$ exactly when it displays $Q$. Indeed, for each interior source split $A|B$, display of every $aa'|bb'$ with distinct pairs in $A$ and $B$ makes the spanning subtrees on the two sides disjoint. A separating edge realizes the split on the restriction. This gives the equivalence also at polytomies. Steel proves the conversion in Proposition~2 and applies it in Section~5 \cite{steel}. Enumerating four-taxon sets computes $Q$ in polynomial time.
+
+For each quartet $q=ab|cd$ make two vertices $(q,\{a,b\})$, $(q,\{c,d\})$ of colour $q$. Join distinct vertices when their pair sets intersect. A restricted completion adds edges between different colours to produce a chordal graph. Minimality means inclusion-minimality of the added edge set. A displayed quartet distinguishes an interior edge of a binary tree if that edge is the unique edge separating its pairs. This is the four incident branches condition of Steel's Proposition~6.
+\begin{theorem}[Semple--Steel, in the quartet formulation]
+For $n\ge4$, the sample $P$ defines exactly one parent on $X$ if and only if both conditions hold.
+\begin{enumerate}
+\item Some binary tree on $X$ displays $Q$ and each of its interior edges is distinguished by a quartet in $Q$.
+\item The coloured graph of $Q$ has exactly one minimal restricted chordal completion.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Apply Gr\"unewald, Humphries and Semple, Theorem~3.2, p.~10 \cite{ghs}, to the quartet representation above. The general characterization is Semple and Steel, Theorem~1.2 and Corollary~1.4 \cite{ss}. The latter uses partial splits, including pendant splits for general $X$-trees, and allows internal labels. The quartet theorem uses the required leaf-labelled convention. If a taxon occurs in no informative quartet, a compatible parent on the remaining taxa admits distinct binary extensions by placing it on different edges (when $Q$ is empty, choose any two binary trees). An interior edge incident to the neighbour of the absent taxon would require that taxon in one of its four branches to be distinguished. Thus the criterion covers the specified $X$. For $n=3$ there is a single topology. Every compatible multifurcating parent has at least two binary refinements, preserving all displayed observations, so uniqueness among binary parents gives the same test.
+\end{proof}
+Steel's Theorem~3 covers rooted trees. His unrooted sample on p.~110 has two parents even though each interior edge of both is distinguished. The second condition supplies the missing requirement. Steel reports a conjecture of Colonius and Schulze about a \emph{simple} characterization. They specified no formal complexity class for this adjective in the passage quoted by Steel. With a displaying binary parent supplied, Bonet, Linz and St.~John, Corollary~6, p.~283 \cite{bonet}, prove that deciding uniqueness is coNP-complete. This is the Quartet Challenge on Steel's challenge list \cite{challenges}.
+
+For fixed taxon scopes $Y_i$ and a binary tree $T$, take $P=\{T|Y_i\}_i$. Theorem~1 tests whether these restrictions distinguish $T$ from every other binary $X$-tree, the question in Context~1, pp.~5--6, of Sanderson, McMahon and Steel \cite{sanderson}. Its indicator averaged over binary trees gives the fraction decisive for the given scopes under the uniform distribution. The four-way partition criterion for decisiveness for \emph{every} tree uses different quantifiers \cite{coverage}. This gives a finite computation without a claim of polynomial-time averaging.
+
+\section{A decision oracle near a common outgroup}
+Choose $r\in X$. Joining $r$ above the root bijects rooted binary trees on $U=X\setminus\{r\}$ with binary unrooted topologies. Write $ab|c$ for a rooted triple having a clade containing $a,b$ and excluding $c$. Let $k$ be the number of distinct quartets in $Q$ omitting $r$, and $m=|Q|$. Maximizing the frequency of $r$ minimizes $k$. Bonet et al., Section~4 \cite{bonet}, give the common-taxon case $k=0$ using rooted triples. Steel's fixed-number-of-input-trees argument (Corollary~1 \cite{steel}) guesses root positions. Here the two sides of an exceptional quartet give the branching choices. Enumeration by restrictions prevents duplicates from overlapping choices.
+\begin{lemma}[Two rooted alternatives]
+An anchored quartet $ab|cr$ is equivalent to the triple $ab|c$. An unanchored quartet $ab|cd$ holds precisely when at least one of $(ab|c,ab|d)$ and $(cd|a,cd|b)$ holds.
+\end{lemma}
+\begin{proof}
+The side of a separating edge away from $r$ is a rooted clade and contains one pair while excluding the other. Conversely for $ab|c$ and $ab|d$ the witnessing clades both contain $a,b$ and hence are nested. The smaller excludes $c,d$. Its incoming edge separates the pairs. The same argument works for the other choice. With $r$ on one side the witnessing clade must contain the opposite pair.
+\end{proof}
+\begin{theorem}[Feasibility with extra rooted constraints]
+Given additional rooted triples $R$ on $U$, one can decide whether a binary parent realizes $Q$ and $R$ in polynomial space with at most $2^k$ calls to rooted triple compatibility.
+\end{theorem}
+\begin{proof}
+There are $2^k$ assignments of an alternative to each exceptional quartet. For each assignment take the union of its triples, the anchored triples and $R$. By Lemma~2 the union of solution sets over the assignments is exactly the desired family. Test each triple set using the Aho et al. \Build{} criterion (Steel, Theorem~2 \cite{steel}). On a current label set $S$, link $a,b$ if $ab|c$ is required and $a,b,c\in S$. Any root split of a realization must put each component on one side. When $|S|\ge2$ and the graph is connected, failure is forced. Otherwise recurse on each component and join the resulting roots. A triple with its endpoints in one component and third label outside is already honored. All remaining requirements are retained by the recursion. A singleton requires no test. Refining any multifurcation preserves the triples. Equivalently the graph must be disconnected on every subset of at least two labels: a compatible tree restricted to any such subset provides a cut, while a recursive failure supplies a connected subset. One recursive search has at most $2|U|-1$ nodes and can rebuild each graph by scanning the triple list. Iterating over assignments takes polynomial space.
+\end{proof}
+\section{Enumerating without duplicate trees}
+Order $U$ and maintain a rooted binary tree $B$ on the first $s$ labels. Put in $R$ all triples displayed by $B$ (at most $\binom{s}{3}$). A full tree realizes them precisely when its prefix restriction is $B$. Indeed the full triple set recovers the root split as the two connected child components and determines each child recursively. Prefixes of one or two labels have unique topology.
+\begin{theorem}[Delay and witnesses]
+Depth-first insertion of the next leaf into each feasible prefix lists every compatible binary parent exactly once. There are at most $4(n+1)^2$ feasibility calls before, between or after outputs. The delay is $2^k\operatorname{poly}(n+m)$ and the space polynomial. Stopping after two parents decides zero, one or multiple parents with explicit witnesses.
+\end{theorem}
+\begin{proof}
+A rooted binary tree on $s$ leaves has $2s-1$ vertices. Each specifies a placement for the next leaf: subdivide its incoming edge or create a root above the old one. The new leaf's sibling recovers the placement. Deleting the new leaf and suppressing its parent recovers exactly one predecessor, including at the root. Each final tree thus has a unique search path. Theorem~3 prunes precisely the prefixes without completions. Every surviving node has an output descendant. Between outputs, search ascends and descends at most $2n$ levels altogether. Sibling tests at each visited level take at most $2n-1$ calls. The same bound covers the initial descent, final ascent and empty search (one failed root). This proves the stated bound. Traversal state and each oracle workspace are polynomial. The binary uniqueness criterion in Theorem~1 completes the decision.
+\end{proof}
+The implementation uses integer labels and nested pairs in canonical child order. An independent oracle builds unrooted trees by inserting leaves on undirected edges and tests constraints by edge splits. The checks compare feasibility and complete output sets, including Steel's two-parent sample. Lean proves the rooted alternatives and the assignment count. The interpretations of the BUILD oracle, insertion search and delay are manuscript arguments.
+\begin{thebibliography}{9}
+\bibitem{steel} M. Steel. \href{https://doi.org/10.1007/BF02618470}{The complexity of reconstructing trees from qualitative characters and subtrees}. J. Classification 9 (1992), 91--116.
+\bibitem{ss} C. Semple and M. Steel. \href{https://doi.org/10.1016/S0012-365X(01)00174-1}{A characterization for a set of partial partitions to define an $X$-tree}. Discrete Math. 247 (2002), 169--186.
+\bibitem{ghs} S. Gr\"unewald, P. J. Humphries and C. Semple. \href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v15i1r103/pdf}{Quartet compatibility and the quartet graph}. Electron. J. Combin. 15 (2008), R103.
+\bibitem{bonet} M. L. Bonet, S. Linz and K. St.~John. \href{https://doi.org/10.1109/TCBB.2011.108}{The complexity of finding multiple solutions to betweenness and quartet compatibility}. IEEE/ACM TCBB 9 (2012), 273--285.
+\bibitem{challenges} M. Steel. \href{https://www.math.canterbury.ac.nz/~m.steel/challenges.shtml}{Phylogeny challenges}, Quartet Challenge, solution acknowledged in June 2011.
+\bibitem{sanderson} M. J. Sanderson, M. M. McMahon and M. Steel. \href{https://doi.org/10.1186/1471-2148-10-155}{Phylogenomics with incomplete taxon coverage: the limits to inference}. BMC Evol. Biol. 10 (2010), 155.
+\bibitem{coverage} M. Steel and M. J. Sanderson. \href{https://doi.org/10.1016/j.aml.2009.08.009}{Characterizing phylogenetically decisive taxon coverage}. Appl. Math. Lett. 23 (2010), 82--86.
+\end{thebibliography}
+\end{document}

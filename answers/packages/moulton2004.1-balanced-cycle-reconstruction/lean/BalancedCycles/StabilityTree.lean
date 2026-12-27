@@ -32,7 +32,7 @@ private theorem tourArcs_endpoints (w : List α) {a : α × α}
       have hm := List.of_mem_zip ha
       refine ⟨hm.1, ?_⟩
       have hright : a.2 ∈ l ++ [x] := hm.2
-      simpa only [List.mem_append, List.mem_singleton, List.mem_cons, or_comm] using hright
+      simpa [or_comm] using hright
 
 theorem coverArcs_endpoints (L : List α) (C : Cover α) (hv : Covers L C)
     {a : α × α} (ha : a ∈ coverArcs C) : a.1 ∈ L ∧ a.2 ∈ L := by
@@ -121,11 +121,11 @@ theorem tree_stability_one_sided (g : α → G) (t u : Tree α)
     simpa only [Finset.card_univ, Fintype.card_fin, hlen] using hn
   have hprodA : (∏ i : Fin A.length, a i) = (flow g t.edges) ^ 2 := by
     change (∏ i : Fin A.length, pairCorr t.edges (A.get i).1 (A.get i).2) = _
-    rw [fin_product_list]
+    rw [fin_product_list A (fun p => pairCorr t.edges p.1 p.2)]
     exact routed_score g t ht hg
   have hprodB : (∏ i : Fin A.length, b i) ≤ (flow g u.edges) ^ 2 := by
     change (∏ i : Fin A.length, pairCorr u.edges (A.get i).1 (A.get i).2) ≤ _
-    rw [fin_product_list]
+    rw [fin_product_list A (fun p => pairCorr u.edges p.1 p.2)]
     exact score_le_flow_sq g u hu hwu C hC.1 (hC.2.trans hp)
   have hdom : ∀ i ∈ (Finset.univ : Finset (Fin A.length)), flow g t.edges ≤ a i := by
     intro i _
@@ -134,7 +134,7 @@ theorem tree_stability_one_sided (g : α → G) (t u : Tree α)
     intro i _
     have he := coverArcs_endpoints t.leaves C hC.2 (List.get_mem A i)
     have h := (abs_le.mp (hclose _ he.1 _ he.2)).2
-    dsimp [a, b]
+    dsimp only [a, b]
     linarith
   have h := realizing_cover_stability_one_sided Finset.univ a b
     (flow g t.edges) (flow g u.edges) δ hsize
