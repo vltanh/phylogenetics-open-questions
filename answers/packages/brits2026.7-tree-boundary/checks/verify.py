@@ -201,5 +201,8 @@ def graph_checks():
 
 
 if __name__ == '__main__':
-    print(f'PASS: {local_checks()} formal star checks and 125 rational stochastic inequalities')
-    print(f'PASS: {graph_checks()} ordinary-state pattern checks, three obstruction classes and nine quartets')
+    import local_tests
+    local_checks()
+    graph_checks()
+    print("Verified local star, quartet, tree and ordinary-state checks.")
+    local_tests.run(tree_distribution, sunlet, two_switches)

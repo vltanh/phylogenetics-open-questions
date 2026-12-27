@@ -106,12 +106,12 @@ def emptyData : QuadData := fun _ _ => []
 
 def rootLaw (p s : ℝ) (h : ℕ) (twist : Bool) : ℕ → Law QuadData
   | 0 => .atom emptyData
-  | k+1 => .coin (1/2)
+  | k+1 => .coin (1 / ((2 : ℕ) : ℝ))
       (bind (family p s h twist false) fun a => map (catData a) (rootLaw p s h twist k))
       (bind (family p s h twist true) fun a => map (catData a) (rootLaw p s h twist k))
 
 def common (p s : ℝ) (h : ℕ) : Law QuadData :=
-  .coin (1/2) (fourClades p s h [false] [false] [false] [false])
+  .coin (1 / ((2 : ℕ) : ℝ)) (fourClades p s h [false] [false] [false] [false])
     (fourClades p s h [true] [true] [true] [true])
 
 def commonRestricted (p s : ℝ) (h k : ℕ) (f : Observation → ℝ) : ℝ :=
@@ -121,7 +121,7 @@ def risk (p s : ℝ) (h k : ℕ) (twist : Bool) (decision : Observation → ℝ)
   expect (rootLaw p s h twist k) (fun a =>
     if twist then 1-decision (observe h k a) else decision (observe h k a))
 
-def nearDelta (r : ℕ) : ℝ := ((2 : ℝ)^r)⁻¹
+def nearDelta (r : ℕ) : ℝ := (((2 : ℕ) : ℝ)^r)⁻¹
 
 def nearInsertion (r : ℕ) : ℝ := 1-nearDelta r
 

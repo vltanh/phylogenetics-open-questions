@@ -1,0 +1,333 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\MPPH}{\mathrm{MPPH}}
+\title{Bound-preserving direct encodings for parsimony haplotyping}
+\author{Formal Phylogenetics}
+\date{December 3, 2026\quad\textup{(research draft)}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a polynomial-time test for a class of Minimum Perfect Phylogeny Haplotyping
+instances that admit a direct encoding as Parsimony Haplotyping. The encoding
+appends homozygous columns, preserves the optimum, and preserves the number of
+heterozygous entries in every row and original column. We characterize exactly
+when such columns can preserve all feasible sharing while making forbidden
+haplotypes private. In the other direction, a single injective code on haplotypes
+that maps every resolution of each genotype to a resolution of one encoded
+genotype can only copy and complement columns and append constants, provided
+two heterozygous sites per row are permitted. These operations preserve both
+objectives separately, so they cannot translate between them in general.
+\end{abstract}
+
+\section{Problem and conventions}
+The conclusion of van Iersel, Keijsper, Kelk and Stougie~\cite[p.~311]{shore}
+asks whether PH and MPPH can be directly encoded into one another and what
+happens to the bounds on the number of 2s per row and column. A genotype row
+$g\in\{0,1,2\}^m$ is resolved by an unordered pair of binary haplotypes,
+allowing two identical endpoints. At a 0 or a 1 both endpoints have the
+specified value, and at a 2 the endpoints disagree. A set of haplotypes
+explains a matrix $G$ if each row has a resolving pair in the set.
+Write $\PH(G)$ for the minimum cardinality of such a set and $\MPPH(G)$
+for the corresponding minimum under the additional four-gamete condition.
+In each pair of distinct columns, at least one of $00,01,10,11$ must be absent
+from the chosen haplotypes. This is the unrooted convention of
+\cite[Section~1]{shore}. We use $+\infty$ if no MPPH explanation exists.
+PH is always feasible. Both problems may be minimized over unions of one
+chosen resolving pair per row, since removing unused haplotypes preserves
+both feasibility conditions. Duplicate genotype rows do not change either
+optimum. The $(k,\ell)$ bounds count the 2s in a row and column, respectively.
+
+There are two encodings in the source itself. The proof of Theorem~4 in
+\cite[Section~3.2, p.~305]{shore} replaces each forced two-site phase by
+two homozygous rows after detecting infeasibility. This preserves the optimum
+and never increases a heterozygosity bound. The proof of Theorem~5 in
+\cite[pp.~305--306]{shore} treats $\ell=1$ and appends homozygous
+columns to isolate both endpoints of a forbidden phase. The feasibility
+problem was studied separately, for example by Ding, Filkov and Gusfield,
+whose shadow-tree algorithm represents the family of PPH solutions
+\cite[Sections~2.2 and~5]{ding}. We use the two-column projections from
+\cite[Definition~1]{shore} to test a condition on that family and on
+haplotype sharing.
+
+\section{A polynomial test on the feasible phase space}
+Use a distinct row index for every input row. For a genotype $g$, let $S_g$
+be its set of heterozygous sites. If $S_g$ is nonempty, choose one site
+$a_g\in S_g$. A phase has relative coordinates $x_{g,i}\in\mathbb F_2$
+for $i\in S_g\setminus\{a_g\}$, with $x_{g,a_g}=0$ by convention. These
+are the alleles of the unique endpoint with allele $0$ at $a_g$. The other
+endpoint flips every heterozygous allele. For a homozygous row the unique
+phase needs zero coordinates.
+
+\begin{lemma}\label{lem:phase}
+The set $P$ of feasible phase vectors is empty or an affine subspace over
+$\mathbb F_2$. A description with $O(nm)$ variables and $O(nm^2)$ equations
+can be constructed in polynomial time, for an $n$-row, $m$-column matrix.
+\end{lemma}
+\begin{proof}
+Consider columns $i,j$ and let $B$ be the set of gametes contributed by
+rows with at most one 2 in these columns. Their contributions are fixed.
+A row $g$ with two 2s contributes the full parity class
+$Q_p=\{(u,v)\in\{0,1\}^2:u+v=p\pmod 2\}$ for
+$p=x_{g,i}+x_{g,j}$. If $B$ contains all gametes, the instance is
+infeasible. If there are no two-2 rows and $B$ is proper, this pair imposes
+no constraint. Otherwise all two-2 rows must contribute the same parity
+class, since unequal parities alone produce all four gametes. Enforce
+equality of their parities using one reference row. A common parity $p$
+is forbidden exactly if $Q_{1-p}\subseteq B$, which either fixes the
+reference parity or gives an immediate contradiction. These linear equations
+for all pairs of columns are equivalent to the four-gamete condition.
+\end{proof}
+
+The feasibility check must combine the constraints even for column bound
+one. For example, $222,000,011,101$ allows a parity for each column pair
+separately and requires relative parities $1,0,0$ on pairs $(1,2)$,
+$(1,3)$ and $(2,3)$. These sum to one, whereas the three pairwise
+differences of any binary vector sum to zero. A feasibility check before
+Theorem~5's construction handles such inputs.
+
+
+Assume $P\ne\varnothing$, and let $P_g$ be its projection onto the phase
+coordinates of row $g$. We say the phases are row independent if
+$P=\prod_g P_g$. For $V$ the direction space of $P$, this is equivalent to
+$\dim V=\sum_g\dim(\pi_g V)$, because $P$ is an affine subset of the
+product and the two affine spaces are nonempty. This test uses Gaussian
+elimination. For example, rows $220$ and $222$ are feasible but fail it.
+The first two columns must have a common parity, while the other pairs
+impose no cross-row parity condition. Either parity is individually
+available for each row.
+
+Let $C_g$ be the affine cube of all endpoints compatible with row $g$.
+Let $A_g\subseteq C_g$ be the set of endpoints of the phases in $P_g$.
+This is affine. On a heterozygous row, the map from $C_g$ to phase
+coordinates is $h\mapsto (h_i+h_{a_g})_{i\in S_g\setminus\{a_g\}}$,
+and $A_g$ is the inverse image of $P_g$. On a homozygous row $A_g=C_g$.
+Both endpoints of any phase belong to $A_g$ or both lie outside $A_g$.
+
+\section{Appending homozygous columns}
+Make a graph on row indices with an edge between distinct rows $g,h$
+when $A_g\cap A_h\ne\varnothing$. Let $c$ be its number of connected
+components. The empty matrix can be returned unchanged, so suppose $c>0$.
+Check the condition
+\begin{equation}\label{eq:containment}
+ C_g\cap C_h\subseteq A_g\cap A_h
+ \qquad\text{for distinct $g,h$ in the same connected component}.
+\end{equation}
+These intersections and containments are tests on affine spaces with $m$
+coordinates and are polynomial using Gaussian elimination.
+
+\begin{theorem}\label{thm:tag}
+If $P$ is nonempty, its phases are row independent, and
+\eqref{eq:containment} holds, append a distinct binary tag of length
+$\lceil\log_2 c\rceil$ to each component, as homozygous entries on each
+of its rows. For the resulting matrix $G'$,
+\[
+                         \PH(G')=\MPPH(G).
+\]
+The construction and both solution maps take polynomial time. Every row
+and every original column keeps its count of 2s. New columns have none.
+\end{theorem}
+\begin{proof}
+Take a perfect explanation and choose one resolving pair per row.
+Every used haplotype $h$ lies in $A_g$ for each row $g$ that uses it.
+Those rows are in one component and use a single tag. Extending each
+used haplotype by that tag gives a PH explanation with no increase in
+cardinality.
+
+Conversely, choose one resolving pair per row from any PH explanation
+of $G'$. If the untagged pair chosen for row $g$ has a phase outside
+$P_g$, both endpoints lie outside $A_g$. They can resolve no other
+tagged row: an endpoint compatible with any other row must share its tag
+and then be in $A_g$ by \eqref{eq:containment}. Each such selected pair
+therefore contributes two private haplotypes, and a bad pair cannot
+occur on a homozygous row. Replace it by any pair in $P_g$ given the
+same tag. Counting the union, these replacements cannot increase
+cardinality. An allowed replacement cannot use an originally private
+endpoint of another row. Erase tags after making all replacements. The
+new phases are in $P$ by row independence, so the explanation has
+a perfect phylogeny. The compatible replacement phases can be read
+from any one solution of the linear system in Lemma~\ref{lem:phase}.
+The appended entries are all homozygous, which proves the count claims.
+\end{proof}
+
+\begin{proposition}\label{prop:tag}
+Condition \eqref{eq:containment} holds exactly when there are homozygous
+tags that preserve every potential share in $A_g\cap A_h$ and make
+every endpoint of $C_g\setminus A_g$ private to row $g$.
+This equivalence requires feasibility of $P$, with no row-independence
+assumption.
+\end{proposition}
+\begin{proof}
+Preserving such shares makes the tags equal across each edge and therefore
+throughout a component. If a point in $C_g\cap C_h$ for two distinct rows
+in that component lies outside either allowed endpoint set, that row has
+a forbidden endpoint that remains compatible with the other row.
+Conversely, giving distinct tags to components preserves each edge's
+potential shares and makes all forbidden endpoints private under
+\eqref{eq:containment}.
+\end{proof}
+
+For example, the rows $000,012,022$ have independent phases, and $022$
+must use the pair $000,011$. The allowed shares with the first two rows
+put all three rows in one component, so the forbidden endpoint $010$
+for $022$ cannot be separated from $012$. Both untagged optima are three
+here. The proposition characterizes tags subject to the two requirements,
+which can fail even when the two untagged optima agree.
+
+
+Theorem~5 of \cite{shore} is covered by this criterion. If $\ell=1$,
+each column pair has at most one row with two 2s, so Lemma~\ref{lem:phase}
+gives independent phases. For any forbidden parity on a pair of columns,
+the tag column constructed in that theorem separates its owner from every
+row compatible with a forbidden endpoint. Other rows are homozygous at both
+sites. If two such rows share a potential haplotype, they agree at those
+sites and get the same marker. Any allowed endpoint of the owner has the
+allowed parity and keeps all of its shares. The full collection of markers
+thus satisfies the two requirements of Proposition~\ref{prop:tag}.
+
+\begin{example}\label{ex:gap}
+Consider the rows $22200$, $11200$, $01010$, and $10101$.
+The last three rows force $11000$, $11100$, $01010$, and $10101$.
+The first row needs at least one additional haplotype, and $00000$
+can be paired with $11100$, giving $\PH(G)=5$.
+
+For columns 1 and 2, the last three rows supply $11,01,10$,
+which forces the first row to contribute the odd parity class there.
+For columns 1 and 3 they supply $00,10,11$, forcing the even parity
+class. Thus $01000$ and $10100$ are the first row's only allowed pair.
+The resulting six haplotypes miss at least one gamete in every pair of
+the first three columns. Each of columns 4 and 5 has just one allele 1
+among the six, so neither can be in a four-gamete pair. Hence
+$\MPPH(G)=6$. All phases are fixed, and the allowed endpoint sets are
+pairwise disjoint. The criterion applies, using two tag columns and
+preserving the $(3,2)$ bounds. This lies outside both bounded families
+of the source's encodings.
+\end{example}
+
+The criterion also allows free phases and nontrivial sharing. To the four
+rows of Example~\ref{ex:gap} append two zero columns, then add rows
+$0101022$ and $0101010$. A pair with one old site and one new site cannot
+produce four gametes because the allele 1 in either new site occurs only
+with one fixed old-site pattern. In the new pair of columns, fixed rows
+supply $00$ and $10$, so either phase of the extra heterozygous row is
+feasible. Its allowed cube shares $0101000$ and $0101010$ with the two
+corresponding homozygous rows, which together form one tag component.
+There are no other allowed shares and no forbidden shares within that
+component. The added homozygous haplotype and one more endpoint are
+necessary and sufficient for this block, yielding optima $7$ and $8$
+before tagging for PH and MPPH, respectively.
+
+\section{Universal encodings of individual haplotypes}
+
+Consider a single injection $f:\{0,1\}^m\to\{0,1\}^q$ and a row map
+$R$ on all genotypes with at most $k$ heterozygous sites. Require that
+each resolution $\{u,v\}$ of any such row $g$ maps to a resolution
+$\{f(u),f(v)\}$ of the same row $R(g)$, independent of the chosen phase.
+The row map does not append extra rows or depend on the other rows
+of the input. Injectivity preserves the cardinality of any explanation
+under the forward map.
+
+\begin{theorem}\label{thm:rigid}
+If $2\le k\le m$, such encodings are exactly signed copies of source
+columns with possible repetitions, together with constant columns, with
+each source column copied at least once. If $d_i$ is the number of copies
+of column $i$, the output count of 2s in row $g$ is
+$\sum_{i\in S_g}d_i$. Each copied column has its original count of 2s and
+a constant column has zero. All target phases are images of source phases
+if and only if each $d_i=1$. The same condition is necessary and sufficient
+for uniform preservation of the row bound $k$.
+\end{theorem}
+\begin{proof}
+Let $b$ be one output bit of $f$. On a two-dimensional face of the
+source cube, its two pairs of opposite corners resolve the same genotype.
+The arithmetic sum in that output coordinate is determined by the
+output genotype entry, and thus
+$b(00)+b(11)=b(01)+b(10)$ on every face, with other coordinates fixed.
+The discrete difference in any coordinate is independent of the other
+coordinates. Therefore $b(x)=b(0)+\sum_i a_ix_i$ over the integers.
+If $b(0)=0$, all $a_i\in\{0,1\}$ by testing the unit vectors, and
+$\sum_i a_i\le 1$ by testing the all-ones vector. If $b(0)=1$,
+apply the same argument to $1-b$. Each bit is consequently constant,
+a source bit, or its complement. The output genotype is uniquely
+determined by the image of any resolving pair, so $R$ performs the
+corresponding operations. All maps of this form preserve resolution
+and they are injective exactly if no source bit is omitted.
+
+If a coordinate is copied twice, the row heterozygous precisely at
+that coordinate admits a phase inconsistent across the copies after
+undoing any complements. This phase has no preimage under $f$.
+With no repetition each target phase projects uniquely. The row-count
+formula follows from the copies, and if $d_i>1$ we can choose an input row
+heterozygous on $k$ sites including $i$, forcing more than $k$ output 2s.
+\end{proof}
+
+\begin{proposition}\label{prop:k1}
+For $k=1$, if the universal injection preserves the row bound $1$,
+it inserts constants and copies each source column once, possibly
+complementing copies.
+\end{proposition}
+\begin{proof}
+Each source cube edge is a resolving pair for a row with one 2. By
+injectivity and the bound, it maps to a cube edge. A source 4-cycle
+maps to a simple 4-cycle, which in a Boolean cube uses two directions,
+with equal directions on opposite edges. For each source direction
+these squares connect every edge in that direction to every other by
+successive changes in the fixed coordinates. Thus each source direction
+has a single image direction. Edges incident to one vertex have distinct
+image directions by injectivity. Starting at the origin and following
+cube edges shows that each image direction holds the corresponding
+source bit or its complement, and every unassigned direction is constant.
+\end{proof}
+
+Under Theorem~\ref{thm:rigid}, PH is preserved separately and MPPH is
+preserved separately, including infeasibility. A source explanation lifts
+through $f$ with unchanged cardinality. In a lifted perfect explanation,
+any two target coordinates either come from distinct source coordinates,
+or cannot realize four different gametes, since one is constant or both
+are signed copies of the same bit. Conversely, project any explanation
+to one copy of every original coordinate and undo the complements.
+Projection carries resolution back and preserves the four-gamete
+condition when present. The projected set has cardinality at most
+that of the original explanation. Example~\ref{ex:gap} therefore rules
+out either direction of a uniform optimum-preserving translation of
+this form on all feasible instances with $(k,\ell)$ bounds at least
+$(3,2)$. With feasibility unrestricted, even the four homozygous
+rows $00,01,10,11$ show why PH and MPPH cannot be exchanged by such
+maps on all instances. An MPPH-to-PH translation of optimization on
+infeasible input would also need a failure outcome distinct from
+an ordinary PH instance.
+
+The appended-tag method depends on the entire feasible phase space.
+One can check it without enumerating that space, but the reachable
+sharing and row-independence tests can fail. The general reduction
+question, including constructions with other input-dependent
+gadgets or new rows and the optimal trade-off between the two bounds,
+remains open here.
+
+\paragraph{Credits.}
+The question and the bounded encodings of Section~1 are due to Leo van
+Iersel, Judith Keijsper, Steven Kelk, and Leen Stougie. The-Anh Vu-Le
+directed the catalogue research. OpenAI Codex developed the new arguments,
+executable checks, manuscript, and draft Lean statements. Lean compilation
+and Comparator checking are deferred.
+
+\begin{thebibliography}{9}
+\bibitem{shore}
+L.~van Iersel, J.~Keijsper, S.~Kelk, and L.~Stougie.
+Shorelines of islands of tractability: Algorithms for parsimony and
+minimum perfect phylogeny haplotyping problems.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinf.} 5(2):301--312, 2008.
+\href{https://doi.org/10.1109/TCBB.2007.70232}{doi:10.1109/TCBB.2007.70232}.
+\bibitem{ding}
+Z.~Ding, V.~Filkov, and D.~Gusfield.
+A linear-time algorithm for the perfect phylogeny haplotyping problem.
+\emph{J. Comput. Biol.} 13(2):522--553, 2006.
+\href{https://doi.org/10.1089/cmb.2006.13.522}{doi:10.1089/cmb.2006.13.522}.
+\end{thebibliography}
+\end{document}

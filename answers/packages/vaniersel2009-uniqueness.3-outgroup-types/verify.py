@@ -56,7 +56,52 @@ def check(n, values):
     assert score == expected == sum(v for cell, v in table.items() if displayed(tree, cell))
 
 
+@cache
+def set_partitions(n):
+    if n == 0:
+        return ((),)
+    result = []
+    for earlier in set_partitions(n - 1):
+        result.append((*earlier, (n - 1,)))
+        for i, group in enumerate(earlier):
+            result.append((*earlier[:i], (*group, n - 1), *earlier[i + 1:]))
+    return tuple(result)
+
+
+def compatible(n, weights, partition):
+    return all(
+        len({weights.get((a, b, c), 0) for c in group if c != a and c != b}) <= 1
+        for group in partition for a, b in combinations(range(n), 2)
+    )
+
+
+def check_partition(n, weights):
+    masks = outgroup_partition(n, weights)
+    groups = [tuple(i for i in range(n) if mask & (1 << i)) for mask in masks]
+    assert all(groups) and sorted(i for group in groups for i in group) == list(range(n))
+    assert compatible(n, weights, groups)
+    assert len(groups) == min(len(p) for p in set_partitions(n) if compatible(n, weights, p))
+
+
+def check_withdrawn_identity():
+    # In arXiv:0901.3299v1, the crossing factor in (14) can depend on X.
+    s, ab, ad, c = 15, 3, 9, 4
+    support = (ab, ad)
+    alpha = 2 ** s.bit_count() + 1
+    desired = sum(not (a & b) and (a | b) == s for a, b in product(support, repeat=2))
+    transformed = 0
+    for x in range(s + 1):
+        for a, b in product(support, repeat=2):
+            if (a | b) & ~x:
+                continue
+            crossed = a & ab == ab and not (a & c) and bool(x & c)
+            transformed += (-1) ** (s ^ x).bit_count() * (alpha if crossed else 1)
+    assert desired == 0 and transformed == alpha - 1
+
+
 def main():
+    check_partition(0, {})
+    check_withdrawn_identity()
     check(1, [])
     check(2, [])
     for bits in product(range(2), repeat=12):
@@ -73,10 +118,10 @@ def main():
                 terms = cells(n)
                 values = [p[a, b, types[c]] for a, b, c in terms]
                 check(n, values)
-                inferred = outgroup_partition(n, dict(zip(terms, values)))
-                assert len(inferred) <= q
+                check_partition(n, dict(zip(terms, values)))
                 samples += 1
-    print(f"Passed two base cases, 4096 four-taxon unit inputs and {samples} weighted inputs.")
+    print(f"Verified the base cases, 4096 unit inputs, {samples} weighted inputs, "
+          "minimum class partitions, and the withdrawn transform counterexample.")
 
 
 if __name__ == "__main__":

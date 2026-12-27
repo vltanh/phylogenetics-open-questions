@@ -15,7 +15,7 @@ theorem insert_y_withoutTwo {S : Finset ℕ} {x y : ℕ}
 theorem insert_x_withoutTwo {S : Finset ℕ} {x y : ℕ}
     (hx : x∈S) (hxy : x≠y) : insert x (withoutTwo S x y)=S.erase y := by
   unfold withoutTwo
-  rw [Finset.erase_comm]
+  rw [Finset.erase_right_comm]
   apply Finset.insert_erase
   exact Finset.mem_erase.mpr ⟨hxy,hx⟩
 
@@ -48,7 +48,7 @@ theorem decoration_card_y {C : Graph} {S : Finset ℕ} {a b p : ℕ → ℕ}
     decorate C (S.erase y) a b p =
       insertEdge (decorate C (withoutTwo S x y) a b p) (a x) (b x) (p x) x := by
   have h := decorate_reinsert C (S.erase y) a b p x (Finset.mem_erase.mpr ⟨hxy,hx⟩)
-  simpa only [withoutTwo, Finset.erase_comm] using h
+  simpa only [withoutTwo, Finset.erase_right_comm] using h
 
 theorem decoration_pair_form {C : Graph} {S : Finset ℕ} {a b p : ℕ → ℕ}
     {x y : ℕ} (hx : x∈S) (hy : y∈S) (hxy : x≠y) :

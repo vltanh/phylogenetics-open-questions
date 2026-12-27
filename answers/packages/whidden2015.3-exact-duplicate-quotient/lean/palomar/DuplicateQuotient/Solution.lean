@@ -60,17 +60,20 @@ theorem coloured_edge_reciprocity {X C : Type*} [Fintype X] [DecidableEq C]
   exact DuplicateQuotient.coloured_edge_reciprocity colour edge k hs hk c d
 
 theorem mh_flow_balance (wx wy qxy qyx : ℝ) :
-    min (wx * qxy) (wy * qyx) = min (wy * qyx) (wx * qxy) := min_comm _ _
+    min (wx * qxy) (wy * qyx) = min (wy * qyx) (wx * qxy) := by
+  exact DuplicateQuotient.mh_flow_balance wx wy qxy qyx
 
 theorem mh_acceptance_flow (a b : ℝ) (ha : 0 < a) :
     a * min 1 (b / a) = min a b := by
-  exact DuplicateQuotient.mh_flow_balance wx wy qxy qyx
+  exact DuplicateQuotient.mh_acceptance_flow a b ha
 
 theorem raw_nni_ratio (mc md kcd kdc wc wd hc hd : ℝ)
     (hmc : mc ≠ 0) (hkcd : kcd ≠ 0) (hwc : wc ≠ 0) (hhd : hd ≠ 0)
     (balance : mc * kcd = md * kdc) :
     (md * wd * kdc * hc) / (mc * wc * kcd * hd) = (wd * hc) / (wc * hd) := by
   exact DuplicateQuotient.raw_nni_ratio mc md kcd kdc wc wd hc hd hmc hkcd hwc hhd balance
+
+open scoped Classical
 
 theorem profile_choice_card {K : Type*} [Fintype K] (n a : K → ℕ) :
     Fintype.card (ProfileChoices n a) = ∏ c, (n c).choose (a c) := by

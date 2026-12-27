@@ -5,7 +5,7 @@ namespace BoundedDup
 theorem copies_pos_iff {α : Type*} [DecidableEq α] (a : α) (t : Tree α) :
     0 < copies a t ↔ a ∈ leaves t := by
   induction t with
-  | leaf b => by_cases h : b = a <;> simp [copies, leaves, h, eq_comm]
+  | leaf b => by_cases h : b = a <;> simp [copies, leaves, h, eq_comm] <;> exact Ne.symm h
   | fork l r il ir =>
     simp only [copies, leaves, List.mem_append, ← il, ← ir]
     omega

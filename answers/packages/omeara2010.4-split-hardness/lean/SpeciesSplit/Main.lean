@@ -107,7 +107,8 @@ theorem aligned_score (I : Finset ι) (u v : ι → α)
   have hm (e : ι) : mono (color (u e)) (color (u e)) (color (v e)) =
       1 - cut (color (u e)) (color (v e)) := by
     cases ha : color (u e) <;> cases hb : color (v e) <;> norm_num [mono, cut, ha, hb]
-  simp only [mismatchMass, cut, if_pos rfl, Finset.sum_const_zero, mul_zero, zero_add]
+  have aligned : mismatchMass I u color color = 0 := by simp [mismatchMass, cut]
+  rw [aligned, mul_zero, zero_add]
   simp only [hm, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one, cutMass]
 
 theorem clone_edge_bound (a b c : Bool) (w m : ℚ) (hw : 0 ≤ w) (hm : 0 < m) :
@@ -157,9 +158,11 @@ theorem proper_of_positive_cut (I : Finset ι) (u v : ι → α)
     (color : α → Bool) (h : 0 < cutMass I u v color) : Proper color := by
   by_contra hn
   unfold Proper at hn
-  push_neg at hn
+  push Not at hn
   have hz : cutMass I u v color = 0 := by
-    simp [cutMass, cut, hn]
+    apply Finset.sum_eq_zero
+    intro e _
+    simp [cut, hn (u e) (v e)]
   linarith
 
 theorem proper_sum_lift (color : α → Bool) (h : Proper color) :
@@ -219,7 +222,7 @@ theorem unary_shift (a b : ℚ) (color : Bool) :
       0 ≤ a - min a b ∧ 0 ≤ b - min a b := by
   have ha := min_le_left a b
   have hb := min_le_right a b
-  cases color <;> simp only [Bool.false_eq_true, if_false, if_true] <;>
+  cases color <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;>
     constructor
   · ring
   · constructor <;> linarith

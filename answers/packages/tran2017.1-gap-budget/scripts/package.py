@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic self-contained archive; never submit it externally."""
+"""Build a deterministic self-contained archive."""
 from pathlib import Path
 import hashlib, zipfile
 ROOT=Path(__file__).resolve().parents[1]
@@ -17,4 +17,4 @@ with zipfile.ZipFile(ROOT/'submission.zip','w',compression=zipfile.ZIP_DEFLATED,
         z.writestr(info,f.read_bytes(),compresslevel=9)
 h=hashlib.sha256((ROOT/'submission.zip').read_bytes()).hexdigest()
 (ROOT/'submission.zip.sha256').write_text(h+'  submission.zip\n')
-print(f'Packaged {len(files)} files; sha256 {h}')
+print(f'Archive SHA256 {h}')

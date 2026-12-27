@@ -52,7 +52,65 @@ def simpson(f, a, b, n=4000):
               2*sum(f(a+i*h) for i in range(2,n,2)))/3
 
 
+def check_intervals():
+    from model import local_star, score_intervals
+    from math import log, sqrt
+    for n in [1, 5, 17, 82]:
+        for i in range(n+1):
+            for j in range(n+1-i):
+                counts = [i, j, n-i-j]
+                sample = [k for k in range(3) for _ in range(counts[k])]
+                result = score_intervals(sample)
+                eps = result['epsilon']
+                assert isclose(float(eps),sqrt(log(80)/(2*n)),rel_tol=1e-14)
+                for a in range(3):
+                    for u in (F(1), F(3,4), F(1,4), F(1,25)):
+                        p = [u/3]*3
+                        p[a] = 1-2*u/3
+                        if any(F(c,n) >= v+eps for c,v in zip(counts,p)):
+                            continue
+                        if F(counts[a],n) <= p[a]-eps:
+                            continue
+                        for key, value in [('p', p[a]), ('W', 2-2*u/3), ('r', 2*u/3)]:
+                            l, h = result[key]
+                            assert l <= value <= h
+                        assert a in result["candidate_rays"]
+                        assert all(pair in result['lines'] for pair in PAIRS if a in pair or u == 1)
+    assert score_intervals([2]*300)["lines"] == ((0,2),(1,2))
+    assert score_intervals([2]*300,triples=8)["epsilon"] > score_intervals([2]*300)["epsilon"]
+    for labels, a, m in [([], F(1,3), 1), ([3], F(1,3), 1), ([0], 1, 1), ([2], 0, 1), ([2], F(1,3), 0)]:
+        try:
+            score_intervals(labels,a,m)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Invalid interval input")
+    for z in product(range(-2,3), repeat=3):
+        for h in [0, F(1,3), 2]:
+            r, v = local_star(h,z)
+            w = [z[0]+2*h, z[1], z[2]]
+            assert v == max(w[j]+w[k] for j,k in PAIRS)-2*h
+            assert r == min(w)
+            assert (r > min(z)) == (h > 0 and z[0] < min(z[1:]))
+    for t,d,x in product((0, TC, 1, 3), (0,0.01,0.25), (0,0.05,TC,1,5)):
+        def density(t):
+            return exp(-abs(x-t))/2-exp(-x-t)/6
+        ratio = density(t+d)/density(t)
+        assert exp(-d)-1e-13 <= ratio <= exp(2*d)+1e-13
+
+
+
 def main():
+    check_intervals()
+    assert limit_parameters(1000000)["native_smooth_variance"] == 20
+    for bad in [lambda: symmetry_law([(1,1)],3),
+                lambda: critical_null_law([(0,1),(3,2)]),
+                lambda: critical_null_law([(0,1),(1,0)])]:
+        try:
+            bad()
+        except ValueError:
+            continue
+        raise AssertionError("Invalid resampling input")
     rng = random.Random(201104)
     comparisons = 0
     for _ in range(240):
@@ -116,10 +174,8 @@ def main():
             pass
         else:
             raise AssertionError("unresolved/negative input was accepted")
-    print({"direct_metric_score_comparisons":comparisons,"symmetrized_moment_cases":960,
-           "exact_bootstrap_laws":bootstrap,"density_integrals":integrals,
-           "positive_variance_parameter_cases":7,"adaptive_selector_cases":2,"invalid_radius_rejections":2})
-    print("Critical model:",crit)
+    print(f"Checked {comparisons} scores, {bootstrap} bootstrap laws and {integrals} integrals.")
+    print(crit)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,15 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Real.Sqrt
+
+set_option autoImplicit false
+
+@[expose] public section
 
 namespace BoundaryTrees
+noncomputable section
 
 abbrev Character := ZMod 2 × ZMod 2
 abbrev Spectrum := Character → ℝ
@@ -87,4 +96,5 @@ def treeFourier {X : Type} [Fintype X] [DecidableEq X] {anchor : X}
     ∏ s ∈ u.sides, u.spectrum s (∑ x ∈ s, labels x)
   else 0
 
+end
 end BoundaryTrees

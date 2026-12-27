@@ -1,1 +1,4 @@
-import BoundaryTrees.Defs
+module
+
+public import BoundaryTrees.NonTree
+public import BoundaryTrees.Ceiling
