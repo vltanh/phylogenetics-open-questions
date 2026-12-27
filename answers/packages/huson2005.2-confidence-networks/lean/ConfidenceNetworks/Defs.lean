@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Real
+
+@[expose] public section
 
 open MeasureTheory Finset
 open scoped BigOperators
