@@ -1,7 +1,21 @@
-# Source audit
+# Source review
 
-The question in Lindeberg et al., Section 9, “Matroids,” p. 23, asks about minimum generators when the input consists of the full LCA order. Definition 4 interprets raw reachability as equality and an arc with no raw return path as strict ancestry. Definitions 12–13 give cross-consistency and the plus operator. Theorem 16 preserves supplemented support. Proposition 21 closes the full order of a DAG, and Theorem 44 makes the classical closure agree with plus on realizable inputs. The lower bound uses both the closure premises and support. The construction realizes its raw comparisons in the given tree, then uses Theorem 44 to certify the requested closure. [Primary source](https://doi.org/10.1016/j.tcs.2026.116114)
+## Problem and conventions
 
-The original points to Seemann and Hellmuth's exact representative rooted-triple sizes. Those results use a tree-display closure on rooted triples. Here an input element is a comparison of two LCA labels, including equality within an LCA class, and the realizations range over DAGs. The related encoding work identifies full LCA orders from sparse relations in classes of DAGs. Its sparse construction and recovery criterion do not minimize the number of arbitrary admissible comparisons in a same-closure subset. [Representative rooted triples](https://doi.org/10.1016/j.ejc.2018.02.013) and [encoding with LCA constraints](https://arxiv.org/abs/2606.16963)
+[Lindeberg et al.](https://doi.org/10.1016/j.tcs.2026.116114), Section 9, “Matroids,” page 23, asks for the difficulty of finding a smallest closure representative of an entire network order. The constraints themselves are the ground elements. The objective is minimum cardinality. An inclusion-minimal set can have greater size.
 
-Exact ID and semantic search across open and closed PRs found no prior package for the rooted-tree minimum. The adjacent lindeberg2026.8 package studies arbitrary realizable sparse input relations and proves an NP-complete restriction. This package takes the full order as input and proves a polynomial algorithm for the entire rooted-tree class. The complexity for arbitrary full network orders remains open. [Adjacent question PR](https://github.com/vltanh/phylogenetics-open-questions/pull/1948)
+Section 2 permits hybrid leaves and defines a network by its unique root. In the full order a label without a unique LCA is absent, including from the diagonal. This is why an input giving the whole order may still have a proper subset of pair labels in its support. Definition 4 tests whether a raw comparison is strict by looking for a reverse path in the raw relation. Using the reverse path in the saturated relation instead would accept inconsistent comparisons.
+
+Definitions 12 and 13, Theorem 16, Proposition 21, Definition 40 and Theorem 44 of the same article give the cross rule, support behavior, full-order closure and its interpretation by intersection over realizations. The proof in the package constructs a network whose entire relation equals the specified profile, including the absence of every undefined pair. It applies that construction to prove the intersection formula for a realizable relation. The witness has no vertices of outdegree one.
+
+## Nearby questions
+
+[Seemann and Hellmuth](https://doi.org/10.1016/j.ejc.2018.02.013) minimize representative rooted triple sets with a closure over trees displaying those triples. Here the closure quantifies over DAGs even for an input order obtained from a tree. The comparisons may express equality through raw cycles.
+
+[Hellmuth, Lindeberg and Moulton](https://arxiv.org/abs/2606.16963) study graph reconstruction and a sparse restriction to comparisons sharing a leaf. Their sparse recovery result assumes the 2-LCA property. The generators considered here may compare disjoint leaf labels and use singletons. The hardness construction supports disjoint nonsingleton labels and has many undefined pairs.
+
+[The question on arbitrary realizable input](https://github.com/vltanh/phylogenetics-open-questions/pull/1948) allows the input to omit comparisons that hold in a realizing graph. A hardness proof for sparse input alone would leave open the possibility that additional comparisons in a full order allow smaller representatives. The top-column extraction and the forced comparisons apply to every subset of the constructed full order.
+
+## Hardness inputs
+
+[Mohar, Theorem 4.1(a)](https://www.sfu.ca/~mohar/Reprints/2001/BM01_JCT82_Mohar_ApexGraphs.pdf) proves hardness of minimum vertex cover even for 2-connected cubic planar graphs. [Alimonti and Kann](https://doi.org/10.1016/S0304-3975(98)00158-3), Section 3, prove APX-completeness for maximum degree three and explicitly extend vertex cover to cubic graphs on page 129. The reduction in this package takes nonempty simple graphs with each degree exactly three. Ordering the neighbors is an arbitrary polynomial-time choice.
