@@ -1,4 +1,7 @@
-import Mathlib
+module
+public import Mathlib
+
+@[expose] public section
 
 /-! Definitions for the finite ancestral allopolyploid prior. -/
 namespace AlloppPrior

@@ -1,4 +1,7 @@
-import AlloppPrior.Histories
+module
+public import AlloppPrior.Histories
+
+@[expose] public section
 
 open scoped Classical
 
@@ -22,7 +25,7 @@ theorem markingVector_injective {I : Type*} (p : I → ℕ × ℕ) :
   intro b c h
   funext i
   have hi := congrFun h i.1
-  simp only [markingVector, dif_pos i.2] at hi
+  simp only [markingVector, dite_eq_left i.2] at hi
   exact orientPair_injective (p i.1) i.2 hi
 
 /-- Every orientation of the paired donor endpoints is represented. -/
@@ -34,14 +37,14 @@ theorem markingVector_complete {I : Type*} (p v : I → ℕ × ℕ)
   refine ⟨b, ?_⟩
   funext i
   by_cases hi : (p i).1 ≠ (p i).2
-  · simp only [markingVector, dif_pos hi, b]
+  · simp only [markingVector, dite_eq_left hi, b]
     by_cases he : v i = p i
     · simp [he, orientPair]
     · have he' : v i = ((p i).2, (p i).1) := (hv i).resolve_left he
-      rw [if_neg he]
+      rw [ite_eq_right he]
       exact he'.symm
   · have heq : (p i).1 = (p i).2 := not_ne_iff.mp hi
-    simp only [markingVector, dif_neg hi]
+    simp only [markingVector, dite_eq_right hi]
     rcases hv i with he | he
     · exact he.symm
     · exact (show p i = ((p i).2, (p i).1) from Prod.ext heq heq.symm).trans he.symm
@@ -58,7 +61,7 @@ theorem quotient_density {I : Type*} [Fintype I] (p : I → ℕ × ℕ) (density
     (∑ _b : OrientationIndex p → Bool, density) =
       (2 : ℝ) ^ Fintype.card (OrientationIndex p) * density := by
   classical
-  simp [Fintype.card_fun, nsmul_eq_mul]
+  simp [nsmul_eq_mul]
 
 /-- Parent-time constraints are insensitive to which donor leg is called left. -/
 theorem orientPair_temporal {A : Type*} [LinearOrder A] (p : A × A) (b : Bool) (h : A) :
@@ -115,6 +118,5 @@ theorem retarget_conditionals {A B : Type*}
     retarget w key old target x / target (key x) = w x / old (key x) := by
   unfold retarget
   field_simp
-  <;> ring
 
 end AlloppPrior

@@ -1,4 +1,7 @@
-import AlloppPrior.Counts
+module
+public import AlloppPrior.Counts
+
+@[expose] public section
 
 namespace AlloppPrior
 open scoped BigOperators ENNReal
@@ -16,13 +19,13 @@ private theorem sum_flatMap_map {A B : Type*} (xs : List A) (g : A → List B) (
   | nil => simp
   | cons x xs ih => simp [ih]
 
-private theorem sum_mul_map {A : Type*} (xs : List A) (f : A → ℝ) (c : ℝ) :
+theorem sum_mul_map {A : Type*} (xs : List A) (f : A → ℝ) (c : ℝ) :
     (xs.map fun x => c * f x).sum = c * (xs.map f).sum := by
   induction xs with
   | nil => simp
   | cons x xs ih => simp [ih, mul_add]
 
-private theorem branch_sum (n : ℕ) (tag : ℕ → Event) (ps : List (List Event))
+theorem branch_sum (n : ℕ) (tag : ℕ → Event) (ps : List (List Event))
     (f : List Event → ℝ) :
     (((List.range n).flatMap fun i => ps.map fun es => tag i :: es).map f).sum =
       ∑ i ∈ Finset.range n, (ps.map fun es => f (tag i :: es)).sum := by
@@ -39,7 +42,7 @@ theorem history_sum_eq_stepPGF (a theta z : ℝ) (fuel d t : ℕ) :
   | succ fuel ih =>
       by_cases hs : d = 1 ∧ t = 0
       · simp [histories, stepPGF, hs, pathFactor]
-      · simp only [histories, stepPGF, if_neg hs, List.map_append, List.sum_append]
+      · simp only [histories, stepPGF, ite_eq_right hs, List.map_append, List.sum_append]
         rw [branch_sum, branch_sum, branch_sum]
         simp only [pathFactor, eventRate, nextD, nextT, mul_one, sum_mul_map, ih]
 
@@ -47,14 +50,14 @@ private theorem countWeight_dip (a theta : ℝ) (d t h i : ℕ) (es : List Event
     pathCountWeight a theta d t h (.diploid i :: es) =
       a / totalRate a theta d t * pathCountWeight a theta (d - 1) t h es := by
   simp only [pathCountWeight, hybridCount, List.filter_cons, Bool.false_eq_true,
-    if_false, pathFactor, eventRate, nextD, nextT, mul_one]
+    ite_false, pathFactor, eventRate, nextD, nextT, mul_one]
   split_ifs <;> simp_all
 
 private theorem countWeight_tetra (a theta : ℝ) (d t h i : ℕ) (es : List Event) :
     pathCountWeight a theta d t h (.tetraploid i :: es) =
       2 / totalRate a theta d t * pathCountWeight a theta d (t - 1) h es := by
   simp only [pathCountWeight, hybridCount, List.filter_cons, Bool.false_eq_true,
-    if_false, pathFactor, eventRate, nextD, nextT, mul_one]
+    ite_false, pathFactor, eventRate, nextD, nextT, mul_one]
   split_ifs <;> simp_all
 
 private theorem countWeight_hybrid_zero (a theta : ℝ) (d t i : ℕ) (es : List Event) :
@@ -64,7 +67,7 @@ private theorem countWeight_hybrid_zero (a theta : ℝ) (d t i : ℕ) (es : List
 private theorem countWeight_hybrid_succ (a theta : ℝ) (d t h i : ℕ) (es : List Event) :
     pathCountWeight a theta d t (h + 1) (.hybrid i :: es) =
       theta / totalRate a theta d t * pathCountWeight a theta (d + 2) (t - 1) h es := by
-  simp only [pathCountWeight, hybridCount, List.filter_cons, if_true, List.length_cons,
+  simp only [pathCountWeight, hybridCount, List.filter_cons, ite_true, List.length_cons,
     Nat.add_right_cancel_iff, pathFactor, eventRate, nextD, nextT, mul_one]
   split_ifs <;> simp_all
 
@@ -82,7 +85,7 @@ theorem history_sum_eq_stepMass (a theta : ℝ) (fuel d t h : ℕ) :
       by_cases hs : d = 1 ∧ t = 0
       · rcases hs with ⟨rfl, rfl⟩
         cases h <;> simp [histories, stepMass, pathCountWeight, pathFactor, hybridCount]
-      · simp only [histories, stepMass, if_neg hs, List.map_append, List.sum_append]
+      · simp only [histories, stepMass, ite_eq_right hs, List.map_append, List.sum_append]
         rw [branch_sum, branch_sum, branch_sum]
         cases h with
         | zero =>
@@ -90,9 +93,9 @@ theorem history_sum_eq_stepMass (a theta : ℝ) (fuel d t h : ℕ) :
               sum_mul_map, ih]
         | succ h =>
             simp only [countWeight_dip, countWeight_tetra, countWeight_hybrid_succ,
-              Nat.succ_ne_zero, if_false, Nat.succ_sub_one, sum_mul_map, ih]
+              Nat.succ_ne_zero, ite_false, Nat.succ_sub_one, sum_mul_map, ih]
 
-private theorem legal_nonterminal {d t : ℕ} {e : Event} (he : legal d t e) :
+theorem legal_nonterminal {d t : ℕ} {e : Event} (he : legal d t e) :
     ¬ (d = 1 ∧ t = 0) := by
   rintro ⟨rfl, rfl⟩
   cases e <;> simp [legal] at he
@@ -140,7 +143,7 @@ theorem histories_nodup (fuel d t : ℕ) : (histories fuel d t).Nodup := by
   | succ fuel ih =>
       by_cases hs : d = 1 ∧ t = 0
       · simp [histories, hs]
-      · simp only [histories, if_neg hs]
+      · simp only [histories, ite_eq_right hs]
         have hd := branches_nodup (d.choose 2) Event.diploid
           (by intro i j h; cases h; rfl) _ (ih (d - 1) t)
         have ht := branches_nodup (t.choose 2) Event.tetraploid
@@ -173,7 +176,7 @@ theorem enumerated_valid (fuel d t : ℕ) (hd : 1 ≤ d) (es : List Event)
         have hes : es = [] := by simpa [histories] using he
         subst es
         exact .stop
-      · simp only [histories, if_neg hs, List.mem_append, List.mem_flatMap,
+      · simp only [histories, ite_eq_right hs, List.mem_append, List.mem_flatMap,
           List.mem_map, List.mem_range] at he
         rcases he with (⟨i, hi, tail, htail, rfl⟩ | ⟨i, hi, tail, htail, rfl⟩) |
           ⟨i, hi, tail, htail, rfl⟩
@@ -195,15 +198,15 @@ theorem valid_enumerated {d t : ℕ} {es : List Event} (he : ValidHistory d t es
           have hp := ih fuel (by simpa using Nat.le_of_succ_le_succ hlen)
           cases e with
           | diploid i =>
-              simp only [histories, if_neg hs, List.mem_append, List.mem_flatMap,
+              simp only [histories, ite_eq_right hs, List.mem_append, List.mem_flatMap,
                 List.mem_map, List.mem_range]
               exact Or.inl (Or.inl ⟨i, hlegal, es, hp, rfl⟩)
           | tetraploid i =>
-              simp only [histories, if_neg hs, List.mem_append, List.mem_flatMap,
+              simp only [histories, ite_eq_right hs, List.mem_append, List.mem_flatMap,
                 List.mem_map, List.mem_range]
               exact Or.inl (Or.inr ⟨i, hlegal, es, hp, rfl⟩)
           | hybrid i =>
-              simp only [histories, if_neg hs, List.mem_append, List.mem_flatMap,
+              simp only [histories, ite_eq_right hs, List.mem_append, List.mem_flatMap,
                 List.mem_map, List.mem_range]
               exact Or.inr ⟨i, hlegal, es, hp, rfl⟩
 

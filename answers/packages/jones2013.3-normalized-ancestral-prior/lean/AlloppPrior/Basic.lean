@@ -1,4 +1,7 @@
-import AlloppPrior.Defs
+module
+public import AlloppPrior.Defs
+
+@[expose] public section
 
 namespace AlloppPrior
 open scoped BigOperators ENNReal
@@ -7,7 +10,7 @@ open MeasureTheory ProbabilityTheory
 private lemma choose_zero_of_not_two (n : ℕ) (hn : ¬ 2 ≤ n) : n.choose 2 = 0 :=
   Nat.choose_eq_zero_of_lt (by omega)
 
-private lemma legal_diploid {d i : ℕ} (hi : i < d.choose 2) : 2 ≤ d := by
+lemma legal_diploid {d i : ℕ} (hi : i < d.choose 2) : 2 ≤ d := by
   by_contra h
   rw [choose_zero_of_not_two d h] at hi
   omega
@@ -15,6 +18,7 @@ private lemma legal_diploid {d i : ℕ} (hi : i < d.choose 2) : 2 ≤ d := by
 /-- Every actual event strictly decreases the finite potential. -/
 theorem potential_decreases {d t : ℕ} {e : Event} (hd : 1 ≤ d) (he : legal d t e) :
     nextD d e + 3 * nextT t e < d + 3 * t := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hd)
   cases e with
   | diploid i =>
       have h := legal_diploid he
@@ -42,19 +46,19 @@ theorem history_counts {d t : ℕ} {es : List Event} (h : ValidHistory d t es) :
           have hi : 2 ≤ d := legal_diploid he
           simp only [nextD, nextT] at ih
           simp only [diploidCount, tetraploidCount, hybridCount, List.filter_cons,
-            List.length_cons, Bool.false_eq_true, if_false, if_true] at *
+            List.length_cons, Bool.false_eq_true, ite_false, ite_true] at *
           omega
       | tetraploid i =>
           have hi : 2 ≤ t := legal_diploid he
           simp only [nextD, nextT] at ih
           simp only [diploidCount, tetraploidCount, hybridCount, List.filter_cons,
-            List.length_cons, Bool.false_eq_true, if_false, if_true] at *
+            List.length_cons, Bool.false_eq_true, ite_false, ite_true] at *
           omega
       | hybrid i =>
           have hi : 0 < t := by simpa [legal] using (lt_of_le_of_lt (Nat.zero_le i) he)
           simp only [nextD, nextT] at ih
           simp only [diploidCount, tetraploidCount, hybridCount, List.filter_cons,
-            List.length_cons, Bool.false_eq_true, if_false, if_true] at *
+            List.length_cons, Bool.false_eq_true, ite_false, ite_true] at *
           omega
 
 theorem history_dimension {d t : ℕ} {es : List Event} (h : ValidHistory d t es) :
