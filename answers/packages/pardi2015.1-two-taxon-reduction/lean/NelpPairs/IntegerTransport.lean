@@ -143,7 +143,7 @@ theorem integer_reweight (N : Network n m) (M : Network k m) (hObs : Indistingui
 
 end Arith
 
-/-- **Theorem 6** (`thm:integer`). Finite integer lengths for a counterexample. -/
+/-- `thm:integer`. Finite integer lengths for a counterexample. -/
 theorem integer_witness (N : Network n m) (M : Network k m)
     (hN : FunnelFree N) (hM : FunnelFree M)
     (hMix : ¬ Nelp N ∧ Nelp M) (hObs : Indistinguishable N M) :

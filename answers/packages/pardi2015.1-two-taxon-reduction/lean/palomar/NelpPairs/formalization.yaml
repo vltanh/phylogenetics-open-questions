@@ -1,12 +1,12 @@
 version: v0.4
 project:
-  name: Two-taxon reduction for the NELP conjecture
-  description: Any root-to-leaf collision in a funnel-free network persists on a suitable taxon pair under every
-    reduction order. Indistinguishable networks admit integer reweighting preserving NELP status and bounded by
-    $d^{d/2}$ for $d$ indexed lengths. For a funnel-free network on two taxa, simultaneous coordinate maxima characterize
-    tree topology and determine the realization uniquely. The conjecture holds whenever either side has tree topology.
+  name: Indistinguishable weighted networks with different NELP status
+  description: The NELP conjecture of Pardi and Scornavacca is false. A funnel-free network with unique weighted
+    path lengths for each pair of endpoints and a funnel-free network with a collision display exactly the
+    same rooted weighted trees. The counterexample uses two taxa, edge values in {1, 2} and just one multivalued
+    edge. The general family permits arbitrary positive stem, increment, branch and terminal lengths.
   authors:
-  - Formal Phylogenetics research project
+  - The-Anh Vu-Le
   responsible_maintainers:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -18,14 +18,16 @@ classification:
   - 92D15
   - 05C20
 sources:
-- title: Two-taxon reduction for the NELP conjecture
+- title: Indistinguishable weighted networks with different NELP status
   type: original-proof
-  relationship: formalizes
+  relationship: other
   location: https://github.com/vltanh/phylogenetics-open-questions/blob/main/answers/packages/pardi2015.1-two-taxon-reduction/docs/paper.pdf
-  note: Lean models rooted weighted displays by compatible paths, root distances and shared prefix lengths. It
-    proves pair detection for all suppression orders, survival at the collision length, the mixed pair reduction,
-    the joint maximum criterion, rectangular rigidity, the tree case and integer reweighting. Section 1 interprets
-    these coordinates as metric trees. The finite enumerators are separate.
+  note: Lean proves the explicit graph construction, exhaustive path tables, display set formulas, mixed NELP
+    status, the small integer instance, pair restriction, rectangular rigidity and common integer reweighting.
+    Section 1 interprets the display coordinates as rooted weighted trees. The independent enumerators are
+    separate.
+  authors:
+  - The-Anh Vu-Le
 - title: 'Reconstructible Phylogenetic Networks: Do Not Distinguish the Indistinguishable'
   authors:
   - Fabio Pardi
@@ -42,72 +44,89 @@ sources:
   location: https://doi.org/10.1371/journal.pcbi.1004135.s001
 related_formalizations: []
 status:
-  scope: Lean models rooted weighted displays by compatible paths, root distances and shared prefix lengths. It
-    proves pair detection for all suppression orders, survival at the collision length, the mixed pair reduction,
-    the joint maximum criterion, rectangular rigidity, the tree case and integer reweighting. Section 1 interprets
-    these coordinates as metric trees. The finite enumerators are separate.
+  scope: Lean proves the explicit graph construction, exhaustive path tables, display set formulas, mixed NELP
+    status, the small integer instance, pair restriction, rectangular rigidity and common integer reweighting.
+    Section 1 interprets the display coordinates as rooted weighted trees. The independent enumerators are
+    separate.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
   - propext
   - Classical.choice
   - Quot.sound
+  question_status: Claimed
+  result_status: Claimed
 automation:
   methods:
   - method: agent
     tool_setup: Mathematical review, pinned Lake build, Lean axiom audit and local Comparator with NanoDa and
       verified Con-Ron.
-    prompting_notes: Prove the restriction, rigidity and integer results with the weighted path definitions shared
-      by the paper and Challenge.
+    prompting_notes: Use the rooted path and prefix definitions to verify the networks, the common display
+      set, the path collision and the restriction and reweighting results.
   notes: The library and Solution use only propositional extensionality, classical choice and quotient soundness.
 fidelity:
-  divergences: The code uses a finite set of active vertices. Section 1 gives the metric interpretation of display
-    coordinates. Each suppression takes the union of shortcut lengths and existing edge values. The integer bound
-    uses the equivalent squared inequality.
+  divergences: The code uses a finite set of active vertices. Section 1 gives the metric interpretation of
+    display coordinates. Each suppression takes the union of shortcut lengths and existing edge values. The
+    integer bound uses the equivalent squared inequality.
 review:
-  status: agent-reviewed
-  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts the
-    Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
+  status: AI reviewed and Lean verified
+  notes: The pinned Lake build and axiom audit pass for the library and Solution. Local Comparator accepts
+    the Solution against the independent Challenge with Lean, NanoDa and verified Con-Ron.
 alignment:
-  status: lean-verified
+  verification_status: Lean verified
+  namespace: NelpPairsChallenge
   statements:
   - lean: NelpPairsChallenge.branch_retained
     module: NelpPairs.Solution
     status: lean-verified
-    source: Lemma 1
+    source: Lemma 4 (lem:witness)
   - lean: NelpPairsChallenge.restriction_observation
     module: NelpPairs.Solution
     status: lean-verified
-    source: Section 2 (pruning and observations)
+    source: Section 3, pruning and observations (sec:restriction)
   - lean: NelpPairsChallenge.nelp_detected_by_pairs
     module: NelpPairs.Solution
     status: lean-verified
-    source: Theorem 2
+    source: Theorem 5 (thm:detect)
   - lean: NelpPairsChallenge.mixed_reduces_to_two
     module: NelpPairs.Solution
     status: lean-verified
-    source: Corollary 3
+    source: Corollary 6 (cor:two)
   - lean: NelpPairsChallenge.rectangular_rigidity
     module: NelpPairs.Solution
     status: lean-verified
-    source: Theorem 4
+    source: Theorem 7 (thm:rectangle)
   - lean: NelpPairsChallenge.tree_side_distinguishes
     module: NelpPairs.Solution
     status: lean-verified
-    source: Corollary 5
+    source: Corollary 8 (cor:trees)
   - lean: NelpPairsChallenge.integer_witness
     module: NelpPairs.Solution
     status: lean-verified
-    source: Theorem 6
+    source: Theorem 9 (thm:integer)
   - lean: NelpPairsChallenge.simultaneous_maxima
     module: NelpPairs.Solution
     status: lean-verified
-    source: Theorem 4, simultaneous attainment
+    source: Theorem 7, simultaneous attainment (thm:rectangle)
   - lean: NelpPairsChallenge.integer_reweight
     module: NelpPairs.Solution
     status: lean-verified
-    source: Theorem 6, arbitrary NELP statuses
+    source: Theorem 9, arbitrary NELP statuses (thm:integer)
   - lean: NelpPairsChallenge.survives
     module: NelpPairs.Solution
     status: lean-verified
-    source: Theorem 2, preservation of the collision length
+    source: Theorem 5, preservation at the collision length (thm:detect)
+  - lean: NelpPairsChallenge.display_rows
+    module: NelpPairs.Solution
+    status: lean-verified
+    source: Lemma 1 (lem:rows)
+  - lean: NelpPairsChallenge.mixed_pair
+    module: NelpPairs.Solution
+    status: lean-verified
+    source: Theorem 2 (thm:failure)
+  - lean: NelpPairsChallenge.small_counterexample
+    module: NelpPairs.Solution
+    status: lean-verified
+    source: Corollary 3 (cor:small)
+repository:
+  role: substantive-development

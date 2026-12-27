@@ -1,3 +1,4 @@
+import NelpPairs.Counterexample
 import NelpPairs.Results
 
 namespace NelpPairsChallenge
@@ -86,5 +87,28 @@ theorem survives {N : Network n m} {p q : WeightedPath n} (hFree : FunnelFree N)
         follows R.graph R.graph.root (R.labels 0) b ∧ pathLength a = pathLength p ∧
         pathLength b = pathLength q ∧ a ≠ b := by
   exact NelpPairs.Trace.survives hFree x hp hq e ne
+
+open scoped Classical
+
+theorem display_rows (w : Mixed.Params) :
+    ∀ b, ∃ N : Network 7 2, N.graph = Mixed.graph w b ∧ N.labels = Mixed.tips ∧
+      FunnelFree N ∧ ∀ h p q, PairDisplay N 0 1 h p q ↔ Mixed.spectrum w h p q := by
+  exact NelpPairs.display_rows w
+
+theorem mixed_pair (w : Mixed.Params) :
+    ∃ N M : Network 7 2,
+      N.graph = Mixed.graph w false ∧ M.graph = Mixed.graph w true ∧
+      N.labels = Mixed.tips ∧ M.labels = Mixed.tips ∧
+      FunnelFree N ∧ FunnelFree M ∧ Indistinguishable N M ∧ Nelp N ∧ ¬ Nelp M := by
+  exact NelpPairs.mixed_pair w
+
+theorem small_counterexample :
+    ∃ N M : Network 7 2, FunnelFree N ∧ FunnelFree M ∧ Indistinguishable N M ∧
+      Nelp N ∧ ¬ Nelp M ∧
+      (∀ u v, (N.graph.weights u v).card ≤ 1) ∧
+      (M.graph.weights 0 1 = {1,2}) ∧
+      (∀ u v, (u,v) ≠ (0,1) → (M.graph.weights u v).card ≤ 1) ∧
+      (∀ u v l, l ∈ N.graph.weights u v ∨ l ∈ M.graph.weights u v → l = 1 ∨ l = 2) := by
+  exact NelpPairs.small_counterexample
 
 end NelpPairsChallenge

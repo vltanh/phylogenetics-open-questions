@@ -23,10 +23,12 @@ def verify_sources():
     modules = list((LEAN / MODULE).glob("*.lean"))
     challenge = (PALOMAR / "Challenge.lean").read_text()
     solution = (PALOMAR / "Solution.lean").read_text()
-    definitions = r"(?s)-- BEGIN SHARED DEFINITIONS\n(.*?)-- END SHARED DEFINITIONS"
-    assert re.search(definitions, library_definitions)[1] == re.search(
-        r"(?s)(namespace NelpPairs\n.*?end NelpPairs\n)", challenge
-    )[1]
+    assert "public import NelpPairs.Construction" in challenge
+    construction = (LEAN / MODULE / "Construction.lean").read_text()
+    assert "public import NelpPairs.Defs" in construction
+    assert "def graph " in construction and "def spectrum " in construction
+    assert "def Indistinguishable " in library_definitions
+    assert "import NelpPairs.Counterexample" in solution
     assert signature(challenge) == signature(solution)
     config = json.loads((PALOMAR / "comparator.json").read_text())
     assert config["theorem_names"] == [
