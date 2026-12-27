@@ -8,19 +8,19 @@ open scoped BigOperators
 
 namespace QuartetReplication
 
-noncomputable def energy {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
+noncomputable def energy {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
   ∑ ω, p ω * (x ω) ^ 2
 
-noncomputable def mean {Ω : Type*} [Fintype Ω] (p x : Ω → ℝ) : ℝ :=
+noncomputable def mean {Ω : Type*} [finiteΩ : Fintype Ω] (p x : Ω → ℝ) : ℝ :=
   ∑ ω, p ω * x ω
 
-noncomputable def totalWeight {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
+noncomputable def totalWeight {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
   ∑ i, w i
 
-noncomputable def weightSquares {I : Type*} [Fintype I] (w : I → ℝ) : ℝ :=
+noncomputable def weightSquares {I : Type*} [finiteI : Fintype I] (w : I → ℝ) : ℝ :=
   ∑ i, (w i) ^ 2
 
-noncomputable def weightedScore {I Ω : Type*} [Fintype I]
+noncomputable def weightedScore {I Ω : Type*} [finiteI : Fintype I]
     (w : I → ℝ) (x : I → Ω → ℝ) (ω : Ω) : ℝ := ∑ i, w i * x i ω
 
 noncomputable def mixtureMass {K Ω : Type*} (r : ℝ) (p : K → ℝ) (q : Ω → ℝ) :

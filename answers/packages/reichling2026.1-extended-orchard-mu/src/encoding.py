@@ -24,10 +24,14 @@ def parents(graph):
     return incoming
 
 
-def encode(graph, labels):
-    """Return row multiset, independent of vertex names outside the labels."""
+def encode(graph, labels, *, root_bits=True):
+    """Return the row multiset. Omit root bits for a binary-root network."""
+    labels = tuple(labels)
     incoming = parents(graph)
     root, = (v for v, inc in incoming.items() if not inc)
+    if not root_bits and len(graph[root]) not in (0, 2):
+        raise ValueError("a bit-free encoding requires a binary root or a singleton")
+    direct = set(graph[root]) if root_bits else set()
     order = [root]
     remaining = {v: len(inc) for v, inc in incoming.items()}
     for v in order:
@@ -40,14 +44,14 @@ def encode(graph, labels):
     rows = {}
     for v in reversed(order):
         if not graph[v]:
-            rows[v] = Row(tuple(int(v == a) for a in labels), 0, 0, v in graph[root])
+            rows[v] = Row(tuple(int(v == a) for a in labels), 0, 0, v in direct)
             continue
         children = [rows[u] for u in graph[v]]
         degree = len(incoming[v])
         rows[v] = Row(tuple(map(sum, zip(*(r.leaves for r in children)))),
                       int(degree >= 2) + sum(r.retic_paths for r in children),
                       max(0, degree - 1) + sum(r.weighted_paths for r in children),
-                      v in graph[root])
+                      v in direct)
     return Counter(rows.values())
 
 
@@ -61,13 +65,17 @@ class Move:
 
 
 class Representation:
-    def __init__(self, rows, labels):
+    def __init__(self, rows, labels, *, root_bits=True):
         self.rows = rows
         self.labels = tuple(labels)
-        self.index = {label: i for i, label in enumerate(labels)}
+        self.root_bits = root_bits
+        self.index = {label: i for i, label in enumerate(self.labels)}
         self.signatures = {row.signature(): row for row in rows}
         self.root = max(rows, key=lambda row: sum(row.leaves))
-        self.arity = sum(n for row, n in rows.items() if row.root_child)
+        if root_bits:
+            self.arity = sum(n for row, n in rows.items() if row.root_child)
+        else:
+            self.arity = 2 if sum(rows.values()) > 1 else 0
 
     def lookup(self, labels, r):
         present = set(labels)
@@ -78,7 +86,7 @@ class Representation:
         """Return the recognized move and its unique vertex rows, or None."""
         la, lb = self.lookup((a,), 0), self.lookup((b,), 0)
         candidate = self.lookup((a, b), 0)
-        if la.root_child and lb.root_child:
+        if self.root_bits and la.root_child and lb.root_child:
             candidate = self.root
         if candidate is not None:
             move = Move(b, a, candidate == self.root, self.arity, 0)
@@ -88,7 +96,7 @@ class Representation:
         candidate = self.lookup((a, b), 1)
         if rb is None:
             return None
-        if la.root_child and rb.root_child:
+        if self.root_bits and la.root_child and rb.root_child:
             candidate = self.root
         if candidate is None:
             return None
@@ -100,7 +108,7 @@ class Representation:
         a, b = move.second, move.first
         al, bl = self.lookup((a,), 0), self.lookup((b,), 0)
         if move.degree == 0 and move.root_tail and self.arity == 2:
-            return Representation(Counter({Row((1,), 0, 0, False): 1}), (a,))
+            return Representation(Counter({Row((1,), 0, 0, False): 1}), (a,), root_bits=self.root_bits)
         suppress_pa = not move.root_tail
         index_a, index_b = self.index[a], self.index[b]
         updated = Counter()
@@ -133,10 +141,11 @@ class Representation:
                 if row == rb and move.root_tail:
                     direct = False
             updated[Row(mu, r, w, direct)] += amount
-        return Representation(updated, self.labels if move.degree else tuple(x for x in self.labels if x != b))
+        labels = self.labels if move.degree else tuple(x for x in self.labels if x != b)
+        return Representation(updated, labels, root_bits=self.root_bits)
 
 
-def reinstate(graph, move):
+def reinstate(graph, move, *, reserved_labels=()):
     """Invert one recognized reduction, with fresh internal names."""
     g = {v: list(children) for v, children in graph.items()}
     incoming = parents(g)
@@ -145,7 +154,7 @@ def reinstate(graph, move):
 
     def fresh():
         i = len(g)
-        while ("internal", i) in g:
+        while ("internal", i) in g or ("internal", i) == b or ("internal", i) in reserved_labels:
             i += 1
         return ("internal", i)
 
@@ -170,9 +179,11 @@ def reinstate(graph, move):
     return {v: tuple(out) for v, out in g.items()}
 
 
-def decode(rows, labels):
-    """Decode a multiset known to come from an orchard network."""
-    state = Representation(rows, labels)
+def decode(rows, labels, *, root_bits=True):
+    """Decode an orchard. Bit-free rows require a binary root or a singleton."""
+    labels = tuple(labels)
+    reserved_labels = frozenset(labels)
+    state = Representation(rows, labels, root_bits=root_bits)
     moves = []
     while len(state.rows) > 1 or sum(state.rows.values()) > 1:
         found = next((step for b, a in permutations(state.labels, 2)
@@ -184,5 +195,5 @@ def decode(rows, labels):
     leaf, = state.labels
     graph = {leaf: ()}
     for move in reversed(moves):
-        graph = reinstate(graph, move)
+        graph = reinstate(graph, move, reserved_labels=reserved_labels)
     return graph

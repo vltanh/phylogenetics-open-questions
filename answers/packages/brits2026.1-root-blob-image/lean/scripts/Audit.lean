@@ -38,6 +38,9 @@ private def targets : List Name := [
   ``RootBlobImage.path_mixture_factor,
   ``RootBlobImage.path_lift,
   ``RootBlobImage.jc_path_lift,
+  ``RootBlobImage.k3_rate_image_iff,
+  ``RootBlobImage.jc_marginal,
+  ``RootBlobImage.jc_glue,
   ``RootBlobImageChallenge.root_reachability_iff,
   ``RootBlobImageChallenge.kernel_sum,
   ``RootBlobImageChallenge.mul_strict,
@@ -67,7 +70,10 @@ private def targets : List Name := [
   ``RootBlobImageChallenge.path_coefficient_gap,
   ``RootBlobImageChallenge.path_mixture_factor,
   ``RootBlobImageChallenge.path_lift,
-  ``RootBlobImageChallenge.jc_path_lift]
+  ``RootBlobImageChallenge.jc_path_lift,
+  ``RootBlobImageChallenge.k3_rate_image_iff,
+  ``RootBlobImageChallenge.jc_marginal,
+  ``RootBlobImageChallenge.jc_glue]
 
 elab "#audit" : command => do
   for n in targets do
@@ -75,7 +81,7 @@ elab "#audit" : command => do
     logInfo m!"{n}: {axs}"
     unless axs.all (fun a => permitted.contains a) do
       throwError m!"Unpermitted axiom in {n}: {axs}"
-  logInfo "All 60 library/Solution declarations passed the transitive axiom check."
+  logInfo "Library and Solution declarations passed the transitive axiom check."
 
 end RootBlobImageAudit
 

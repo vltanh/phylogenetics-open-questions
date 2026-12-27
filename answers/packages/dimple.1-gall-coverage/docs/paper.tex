@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Which selected subnetworks identify a rooted network?}
+\author{The-Anh Vu-Le}
+\date{December 2026 \\ Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+DIMPLE asks when the true rooted subnetworks on its selected taxon
+subsets determine the full network. For recoverable binary
+level-at-most-two networks and binary tree-child networks, exact standard
+rooted restriction topologies and the true tree of blobs identify all
+networks in the class exactly when the subsets cover every taxon triple.
+Sufficiency uses transitivity of restriction and known trinet encoding
+theorems. For necessity, a missing triple hides a swap of two attachments
+in a simple gall with the same tree of blobs. If the hybrid port is known,
+only triples through that port are required uniformly for galls.
+For singleton items and capacity $s$, sharp first-fit grouping schedules
+cover all triples in $\Theta((n/s)^2)$ disjoint-subset runs.
+\end{abstract}
+
+\section{Oracle and relation to DIMPLE}
+Guang et al.~\cite[Section 5, pp.~15--16]{dimple} ask when subnetworks
+on selected taxa, the guide and auxiliary information determine the full
+network. Their Section 2.1 restricts a binary rooted network by taking
+its induced homeomorphic subnetwork and suppressing degree-two vertices.
+We use standard rooted restrictions in the explicit sense of
+van Iersel et al.~\cite[Definition 2]{algorithm}. For a nonempty set
+$Y$ of taxa, take the union of paths from the lowest stable ancestor of
+$Y$ to the leaves in $Y$, then repeatedly suppress in-degree-one
+out-degree-one vertices and merge parallel arcs. The lowest stable
+ancestor is the deepest vertex on every root-to-selected-leaf path.
+For a singleton use the corresponding leaf. A selected subset supplies
+that exact rooted labeled topology, with no lengths. We also allow the
+true rooted tree of blobs (ToB) as a guide. DIMPLE additionally uses gene
+trees, distances and pseudo-likelihood in merging. We address the
+information in the topologies and guide.
+
+A subset family $\mathcal S$ is a triple cover of $X$ if every three
+distinct labels occur together in some $Y\in\mathcal S$. Uniform
+identifiability means that no two different networks in the class give
+the same selected restrictions and true rooted ToB.
+
+\begin{lemma}[Restriction transitivity]\label{lem:transitive}
+If $A\subseteq Y$ are nonempty, then $(N|Y)|A\cong N|A$ under the
+stated restriction convention.
+\end{lemma}
+\begin{proof}
+Take $|A|\ge2$. The lowest stable ancestor of $A$ lies at or below
+that of $Y$. Taking the union of paths for $Y$ retains all paths from
+the former vertex to the leaves of $A$, and it is still the lowest
+stable ancestor for $A$ before the reductions.
+
+Contracting a series vertex or merging parallel arcs preserves the
+existence of paths avoiding any surviving vertex. Thus the reductions
+preserve the lowest stable ancestor of $A$ as long as it survives.
+It survives because if it had a single distinct child, that child
+would be a deeper stable ancestor. It cannot be a leaf since
+$|A|\ge2$. On the subgraph from this ancestor to $A$, a series
+contraction used for $Y$ either has no effect or contracts the same
+series vertex. Parallel merge likewise has no effect or merges the
+same arcs. Thus the reductions used for $Y$ are also a sequence of
+permissible reductions on the subgraph for $A$.
+
+The terminal result of series contractions and parallel merges is
+unique up to isomorphism. With degrees counting multiplicity, two
+simultaneous series contractions commute or shorten the same chain.
+Parallel merges commute, and an eligible series vertex cannot be
+incident to a parallel pair. Disjoint operations commute, possibly
+leaving the same further parallel arcs for later removal. These local
+diamonds and termination give the common reduction.
+\end{proof}
+
+\section{Sharp coverage}
+A rooted simple gall has two directed paths from its root to one
+hybrid vertex. Each ordinary port is attached at an interior path
+vertex and the hybrid port $h$ lies below the hybrid. The two lists
+of ordinary ports give the orders from root to hybrid, allowing one
+list to be empty and identifying lists that exchange entire arms.
+Initially there are at least three ports and no nontrivial pendant
+subtrees.
+
+\begin{lemma}[Gall restriction and invisible swap]\label{lem:gall}
+With $h$ and at least one ordinary port present, a restriction retains
+the gall with its arms filtered to the selected labels. If $x,y$ are
+the final two ordinary ports of the same arm, swapping them is
+invisible in every restriction missing at least one of $h,x,y$.
+\end{lemma}
+\begin{proof}
+If $h$ is present, both paths to the hybrid are retained. Interior
+vertices of omitted ports become degree two and are suppressed.
+Removing exactly one of $x,y$ erases the effect of their swap.
+
+If $h$ is absent then no path goes through the hybrid. A retained
+arm is a caterpillar in the original order. Its final attachment is
+converted to the last leaf when the continuation is suppressed.
+Its last two retained labels are siblings. If both arms are
+represented the root joins them. Otherwise the lowest stable
+ancestor of the retained leaves is on the retained arm. Consequently
+when both $x,y$ survive, they are interchangeable within the terminal
+cherry. Singleton restrictions also agree.
+\end{proof}
+
+\begin{theorem}[Uniform identifiability]\label{thm:coverage}
+Let $|X|\ge3$. In each of the following classes, $\mathcal S$
+is uniformly identifying from its exact rooted restrictions and true
+rooted ToB if and only if it covers every triple of $X$.
+\begin{enumerate}
+\item Rooted simple binary galls with unknown hybrid port.
+\item Recoverable rooted binary level-at-most-two networks.
+\item Rooted binary tree-child networks.
+\end{enumerate}
+For rooted simple galls with known hybrid port $h$, the condition
+is exactly coverage of all triples containing $h$.
+\end{theorem}
+\begin{proof}
+For a missing triple $\{h,x,y\}$ place $x,y$ as the final two
+ordinary ports on the same arm in two opposite orders, with all
+other taxon positions fixed. The two galls differ in the final
+ordering toward the hybrid and have the same star ToB. Both are
+recoverable and tree-child. By Lemma~\ref{lem:gall} every selected
+restriction agrees. If $h$ is supplied, use a missing triple through
+that designated port. When $|X|\ge4$ we can put a remaining
+taxon on the other arm, so the two hybrid parents are incomparable.
+
+In a gall, each triple through the hybrid port specifies which
+ordinary pair is on the same arm and which comes earlier on a
+common arm. All such pair relations determine the two arms up to
+a simultaneous arm exchange. With unknown hybrid and a complete
+triple cover, a trinet containing the hybrid identifies $h$
+by the observed hybrid leaf. Lemma~\ref{lem:transitive}
+extracts every needed trinet from the selected restrictions.
+
+In the other two classes, triple coverage supplies the full
+trinet system, which encodes recoverable binary level-at-most-two
+networks and binary tree-child networks by van Iersel and
+Moulton~\cite[Corollary 1 and Theorem 4]{trinet}.
+\end{proof}
+
+The rooted level-two reconstruction algorithm of van Iersel et
+al.~\cite[Algorithm 1 and Theorem 3]{algorithm} can consume the
+full trinet system after extraction. The necessary condition is
+specific to a guarantee for \emph{all} networks in the class.
+The level bound for the unrestricted bounded-level class is
+sharp for trinet observations. Figure 1 of van Iersel et
+al.~\cite{algorithm} gives two recoverable level-three networks
+on four taxa with identical trinets. Each has all internal vertices
+in a single blob, and hence the same rooted star ToB. Giving the
+guide in addition to the complete trinet deck cannot distinguish
+this published pair. The larger tree-child class remains covered
+by Theorem~\ref{thm:coverage}.
+
+There is a finer test when only $h$-containing subnetworks are used
+and $h$ is known. Put an edge between two ordinary labels whenever
+they are observed together with $h$. The edge records whether they
+lie on the same arm, and their direction of order if so. For
+consistent inputs, the side assignments are independent up to a
+swap in each connected component. The arms have a unique order
+precisely when their order constraints have unique linear extensions.
+Thus the gall is uniquely determined by these observations exactly
+when this graph is connected and both linear extensions are unique.
+Equivalently, the observed pairs must include all consecutive pairs
+on the true arms and at least one cross-arm pair if both arms are
+occupied. Missing any consecutive pair permits interchanging
+that pair. Restrictions omitting $h$ can help in an individual case.
+
+\section{Grouping runs and weighted items}
+Consider the published HeuristicAllocation pseudocode, Algorithm S2
+of Guang et al.~\cite{dimple}. We use the raw first-fit packing
+step on the post-pruning items and its group capacity $s$.
+The prescribed initial greedy round can be added before the
+constructed schedules. For singleton items on $n$ labels with
+$3\le s\le n$ and $n=qs+r$, $0\le r<s$, the raw first-fit
+group sizes are $q$ copies of $s$ and, if $r>0$, one copy of $r$.
+
+\begin{theorem}[Sharp order of the number of runs]\label{thm:schedule}
+There is a deterministic timetable of $O((n/s)^2)$ first-fit
+permutations whose groups cover every triple. Conversely, any
+collection of disjoint capacity-$s$ partitions covering all triples
+has at least
+\[
+ \frac{\binom n3}{q\binom s3+\binom r3}
+\]
+runs. Each independent uniform singleton first-fit permutation covers
+a fixed triple with probability $p=(q\binom s3+\binom r3)/\binom n3$.
+After $K$ such independent steps the probability of missing
+any triple is at most $\binom n3(1-p)^K$.
+\end{theorem}
+\begin{proof}
+A run on any capacity-$s$ partition covers at most the denominator
+number of triples. The sum of binomial counts is maximized by
+moving items from smaller partially filled groups into larger ones
+until at most one partial group remains. The denominator is at most $n(s-1)(s-2)/6$, so the
+lower bound is at least $(n/s)^2$. Label symmetry gives the
+probability statement and the failure bound uses the union bound.
+
+Split the labels into $m=\lceil n/\lfloor s/3\rfloor\rceil
+=O(n/s)$ blocks of size at most $\lfloor s/3\rfloor$.
+When $s=n$ use the one full group. Otherwise each triple of
+blocks has a union of size at most $s$, and every target taxon
+triple belongs to such a union, including triples using fewer
+than three distinct blocks. Label the blocks by integers less
+than $m$ and choose a prime $p_0$ between $m$ and $2m$.
+Colour a block triple $\{i,j,k\}$ by
+$(i+j+k,ij+ik+jk)\in\mathbb F_{p_0}^2$.
+If two equally coloured triples share $i$, their other indices
+have the same sum and product. They are the same unordered
+roots of one quadratic, so the triples coincide. A colour
+consists of disjoint triples. Split a colour into batches of at
+most $q$ triples. A colour contains at most $m/3$ triples,
+and $m/q\le (5(q+1)+1)/q\le 11$. Thus there are at most four
+batches per colour and at most $16m^2$ runs.
+
+Within a batch, pad each triple union to size $s$ with distinct
+unused labels. The batch has at most $q$ groups and there are
+enough labels. Place the padded groups as consecutive chunks
+at the beginning of an item permutation, then append the
+remaining labels. Raw first-fit realizes the padded groups.
+The number of colours is $O(m^2)$. Dropping duplicate
+partitions preserves coverage.
+\end{proof}
+
+For general post-pruning items, three items of combined weight
+greater than $s$ cannot share a capacity-$s$ subset. If three
+prescribed items have combined weight at most $s$, putting them
+first makes them share a group in the published first-fit step.
+If a port contains several items, use its smallest item for the
+capacity test, provided each item belongs to one port. On a
+simple gall with fixed pendant subtrees, the required port
+triples can therefore all be covered by sufficiently many
+published first-fit permutations exactly when each triple's
+minimum combined weight is at most $s$.
+
+A capacity failure on a needed port triple gives the same
+topological obstruction as Lemma~\ref{lem:gall}. Replace each
+port label by the same fixed pendant subtree in both witnesses.
+Every selected restriction occupies only a set of ports. Its
+gall part is the restriction on these occupied ports, into
+which one plugs the corresponding restricted pendant trees.
+The two galls agree on this set of port labels, and the
+pendant subtrees agree as well.
+
+\section{Scope, checks and credits}
+Native DIMPLE additionally repairs undersized bins and may
+enumerate feasible partitions. Its seed restriction helper
+collapses single-exit blobs and removes additional reticulation
+arcs. The deterministic and random bounds apply to raw
+Algorithm S2. The hard capacity obstruction applies to any
+partition retaining the item boundaries and capacity. The
+topological guarantee concerns standard rooted restrictions.
+Compatibility beyond the encoded classes and the additional
+information in the gene trees remain open here.
+
+The exact reference checks 2,517 gall topologies, 35 missing
+triple witnesses, 3,840 nested restrictions on synthetic rooted
+DAGs, 169 deterministic schedules and literal first-fit
+probability calculations. Guang et al.\ posed the question.
+The-Anh Vu-Le directed the work. OpenAI Codex drafted the
+proof, reference, checks and Lean statements.
+
+\begin{thebibliography}{9}
+\bibitem{dimple} Z. Guang, N. Sapoval, Z. Yan, M. Kessler and L. Nakhleh.
+DIMPLE: A tree-guided divide-and-conquer framework for ILS-aware
+phylogenetic network inference on large-scale data.
+bioRxiv, 2026.
+\href{https://doi.org/10.64898/2026.10.12.758494}{doi:10.64898/2026.10.12.758494}.
+
+\bibitem{trinet} L. van Iersel and V. Moulton.
+Trinets encode tree-child and level-2 phylogenetic networks.
+\emph{Journal of Mathematical Biology} 68, 1707--1729, 2014.
+\href{https://arxiv.org/abs/1210.0362}{arXiv:1210.0362}.
+
+\bibitem{algorithm} L. van Iersel, S. Kole, V. Moulton and L. Nipius.
+An algorithm for reconstructing level-2 phylogenetic networks
+from trinets. \emph{Information Processing Letters}, 2022.
+\href{https://arxiv.org/abs/2109.11244}{arXiv:2109.11244}.
+\end{thebibliography}
+\end{document}

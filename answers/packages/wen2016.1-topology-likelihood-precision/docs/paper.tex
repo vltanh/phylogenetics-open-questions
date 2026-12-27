@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\operatorname{Law}}
+\title{Precision limits for gene-tree likelihoods under the network coalescent}
+\author{The-Anh Vu-Le\\{\small Draft prepared with OpenAI Codex}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the likelihood of one rooted, unranked gene-tree topology under the multispecies network coalescent. A finite-length coupling to uniform network switchings yields an explicit total variation bound. It implies NP-hardness of estimating the likelihood within one quarter of its relative value, even for binary networks with contemporaneous tips, equal population sizes, integer edge durations and fair inheritance. The same reduction applies to binary-specified absolute precision. In contrast, direct simulation gives a polynomial sample guarantee for inverse-polynomial absolute precision in the independent-sampling model. Under a lower bound on the topology mass or in the long-edge regime, more specific guarantees are available.
+\end{abstract}
+
+\section{The likelihood and the two sources of randomness}
+Wen, Yu and Nakhleh~\cite[Discussion, p.~11]{wen} ask for efficient likelihood evaluations with theoretical guarantees under the multispecies network coalescent. They fit a posterior using unranked rooted gene-tree topologies. We consider the single-locus factor for one specified topology \(g\), so no topology search, parameter optimization or posterior mixing is required in the input problem.
+
+A rooted binary phylogenetic network \(N\) is a simple rooted DAG with one root of outdegree two, labelled leaves of indegree one, tree vertices of indegree one and outdegree two, and reticulations of indegree two and outdegree one. Edges are oriented from older to younger. Each of its \(m\) edges \(e\) has length \(\lambda_e>0\) in coalescent time units. There is an unbounded ancestral population above the root. From one lineage per leaf, run the usual Kingman coalescent independently in each population, processing lineages backwards. With \(j\) lineages the next waiting time is exponential of rate \(\binom j2\), and the pair is uniform. At a tree vertex the lineages from the child populations enter its parent edge. At a reticulation each arriving lineage independently picks either parent edge with probability \(1/2\). Let \(G\) be the resulting rooted labelled binary topology, with times and chronological ranks discarded, and put \(p_N(g)=\Pr(G=g)\). This is the usual independent-lineage MSNC specialization, even when multiple lineages encounter the same reticulation~\cite[Definition 1, Methods and S1 Text]{wen}.
+
+A switching selects one incoming edge at each of the \(r\) reticulations. After deleting the other edges, retain the paths from the network root to labelled leaves, and suppress vertices with one child, including the root when necessary. Denote the resulting labelled topology by \(T(B)\) for a vector \(B\) of independent fair choices. Let \(d_N(g)\) count switches with \(T(B)=g\). A rooted tree on the same leaf labels is displayed in the usual subdivision sense exactly when \(d_N(g)>0\). Indeed a subdivision uses at most one incoming edge at each reticulation and can be extended to a switching. The restricted rooted tree after switching has no extra labelled leaves and no binary refinement of a binary \(g\). This is the Tree Containment decision problem of Kanj et al.~\cite[Theorem 3.1]{kanj}, which remains NP-complete on the binary compressed tree-sibling class of Huber et al.~\cite[Theorem 5]{huber}.
+
+\section{Coupling the exact likelihood to switches}
+\begin{theorem}[Finite-length switching bound]\label{thm:couple}
+In the model above,
+\[
+ \TV\!\big(\Law(G),\Law(T(B))\big)
+ \ \le\ 1-\prod_{e\in E(N)}(1-e^{-\lambda_e})
+ \ \le\ \sum_{e\in E(N)}e^{-\lambda_e}.
+\]
+In particular, \(\big|p_N(g)-2^{-r}d_N(g)\big|\le \sum_e e^{-\lambda_e}\) for every \(g\).
+\end{theorem}
+
+\begin{proof}
+Assign independent switch bits \(B\) before simulating the genealogy. In the MSNC use \(B_v\) for the first lineage at reticulation \(v\), if one arrives, and use fresh independent bits for any other lineages there. Fix an order of arriving lineages as a function of the history below the vertex. The chosen bits have exactly the independent-lineage law. Independently preassign an \(\operatorname{Exp}(1)\) variable \(E_e\) at every edge. If \(j\ge 2\) lineages enter that edge, use \(E_e/\binom{j}{2}\) for the first coalescence wait and fresh Kingman draws thereafter. This gives the true waiting distribution for all configurations. Unused draws have no effect on the process.
+
+On the event \(E_e\le \lambda_e\) for every edge \(e\), each occupied finite edge passes exactly one lineage to its older endpoint. To prove this, process vertices from youngest to oldest. A leaf starts with one lineage. A tree vertex receives at most one from each of two children. With two lineages entering its parent edge the sole pair merges during that edge by the event. A reticulation has one child and therefore receives at most one lineage, which takes the selected parent edge. This proves the induction, including unoccupied edges. At the root either one lineage already carries all leaves or the two remaining lineages merge in the unbounded ancestral population. The induction also shows that each surviving lineage carries the topology of the occupied descendant portion of the switching. A merge joins the two surviving child portions at a binary branch, and a continuation of one lineage represents a suppressed unary vertex. Hence \(G=T(B)\) on the event. Independence of the edge clocks gives the stated product, and the union bound gives the sum.
+\end{proof}
+
+Zhu, Yu and Nakhleh~\cite[Parental tree discussion and the two-reticulation example]{zhu} represent the full law as a mixture of coalescents on parental trees. At finite lengths, independent inheritance of multiple lineages can give parental trees outside the set of ordinary switches. The coupling bounds this behavior together with ordinary incomplete lineage sorting. An exact switching approximation in the long-edge regime is the distribution of \(T(B)\), and its approximation guarantee is fully determined by the edge lengths. Simulation of switches alone gives the same deterministic error bound plus its Monte Carlo sampling error.
+
+\section{A gap reduction and a certified additive estimator}
+\begin{theorem}[Relative error is NP-hard]\label{thm:hard}
+Given \(N\) and \(g\), producing any number \(\widehat p\) satisfying \(|\widehat p-p_N(g)|\le p_N(g)/4\) is NP-hard under a polynomial-time reduction using one evaluation. The hardness also holds for absolute error at most \(2^{-r-3}\) when this tolerance is encoded as a binary rational. In both cases the inputs may be restricted to contemporaneous tips, a common population scale, positive integer edge durations, fair reticulation choices, and one sampled lineage per leaf. The underlying networks may be taken binary, compressed and tree-sibling.
+\end{theorem}
+
+\begin{proof}
+Reduce Tree Containment on the binary compressed tree-sibling class. Let \(L=r+m+3\). Assign the leaves age zero and enumerate the internal vertices in a topological order from younger to older. Assign the \(j\)-th internal vertex age \(jL\) for \(j=1,2,\ldots\). Use a common population scale, so each coalescent length is the difference of endpoint ages. All edge lengths are integer and at least \(L\); descriptions have polynomial bit length. The topology and its switch count are preserved. By Theorem~\ref{thm:couple}, the additive coupling error is at most
+\[
+ m e^{-L}\ \le\ m\, 2^{-L}\ \le\ 2^{-r-3}.
+\]
+In a no-instance \(p_N(g)\le 2^{-r}/8\). In a yes-instance \(p_N(g)\ge 7\cdot 2^{-r}/8\), since at least one of the \(2^r\) switches displays \(g\). The relative approximation is at most \(5\cdot 2^{-r}/32\) in the first case and at least \(21\cdot 2^{-r}/32\) in the second. For the stated absolute tolerance the respective bounds are \(2^{-r}/4\) and \(3\cdot 2^{-r}/4\). Comparing \(\widehat p\) to \(2^{-r}/2\) decides containment. The reduction adds only the durations, fair inheritance probabilities and, in the absolute version, a tolerance with \(O(r+1)\) bits.
+\end{proof}
+
+The bound \(2^{-r-3}\) would also allow recovering the full integer \(d_N(g)\) by rounding \(2^r\widehat p\) to its nearest integer. Theorem~\ref{thm:hard} uses decision containment and requires no counting-complexity assumption. A uniform polynomial-time relative estimator with success probability at least \(2/3\) would give a bounded-error randomized polynomial-time algorithm for NP-complete Tree Containment. The time convention here uses strictly positive branch durations including both incoming reticulation edges. It does not impose the separate horizontal-edge model with zero durations on those edges.
+
+\begin{theorem}[Additive accuracy by direct simulation]\label{thm:mc}
+For any binary network of the stated model, simulate \(s\) independent gene-tree topologies \(G_j\). For a fixed score \(f\colon g\mapsto[0,1]\), let \(p=\mathbb E[f(G)]\) and \(\widehat p=s^{-1}\sum_j f(G_j)\). For \(0<\epsilon,\delta<1\),
+\[
+ s\ge \frac{\log(2/\delta)}{2\epsilon^2}
+ \quad\Longrightarrow\quad
+ \Pr(|\widehat p-p|>\epsilon)\le\delta.
+\]
+This covers one exact topology by taking its indicator, and fixed weights for alternative observed topologies by taking their score. Each replicate uses at most \(O(nm)\) lineage-processing operations for \(n\) sampled leaves, plus topology encoding and score evaluation, under exact random draws and real arithmetic. If \(p\ge p_*>0\) is known, taking \(s\ge 3\log(2/\delta)/(\zeta^2 p_*)\) gives relative error at most \(\zeta\), for \(0<\zeta<1\), for the indicator score.
+\end{theorem}
+
+\begin{proof}
+Use the backward simulation described in Section~1 and an independent set of draws each time. Each edge carries at most \(n\) lineages, each merging step removes one from its edge, and each reticulation allows one routing decision per arriving lineage. An array of lineage identifiers with a swap-and-delete update implements each uniform pair choice and merge with constant work, storing new gene-tree vertices separately. Thus the traversal requires \(O(nm)\) such operations. The additive guarantee follows from Hoeffding's inequality for independent \([0,1]\) summands~\cite[Theorem 2]{hoeffding}. For the indicator the multiplicative Chernoff bound gives failure at most \(2\exp(-s p\zeta^2/3)\).
+\end{proof}
+
+These guarantees concern a specified gene-tree topology and a specified network. Direct simulation with inverse-polynomial absolute tolerance remains possible in this operation model, including near-zero probabilities. The relative guarantee needs an inverse-polynomial positive lower bound or permits more samples. The hardness proof leaves efficient relative computation on narrower network families and bounded-length regimes open, along with useful rare-event sampling in those regimes. It also leaves convergence of a network posterior sampler open. The ancestral-configuration algorithm of Yu, Ristic and Nakhleh~\cite[Eq.~(1) and Ancestral configurations on networks]{yu} remains an exact approach without a blanket polynomial runtime. The switch bound and gap reduction provide a precision distinction for the same likelihood, without substituting a rooted-triplet objective.
+
+\paragraph{Credit.} Wen, Yu and Nakhleh posed the question. The-Anh Vu-Le directed the research. OpenAI Codex developed this proof and drafted the paper and accompanying checks.
+
+\begin{thebibliography}{9}
+\bibitem{wen} D. Wen, Y. Yu and L. Nakhleh. Bayesian inference of reticulate phylogenies under the multispecies network coalescent. \emph{PLOS Genetics} 12 (2016), e1006006. \href{https://doi.org/10.1371/journal.pgen.1006006}{doi:10.1371/journal.pgen.1006006}.
+\bibitem{kanj} I. A. Kanj, L. Nakhleh, C. Than and G. Xia. Seeing the trees and their branches in the network is hard. \emph{Theoretical Computer Science} 401 (2008), 153--164. \href{https://doi.org/10.1016/j.tcs.2008.04.019}{doi:10.1016/j.tcs.2008.04.019}.
+\bibitem{huber} K. T. Huber, V. Moulton, M. Steel and T. Wu. Folding and unfolding phylogenetic trees and networks. \emph{Journal of Mathematical Biology} 73 (2016), 1761--1780. \href{https://doi.org/10.1007/s00285-016-0993-5}{doi:10.1007/s00285-016-0993-5}.
+\bibitem{zhu} J. Zhu, Y. Yu and L. Nakhleh. In the light of deep coalescence: revisiting trees within networks. \emph{BMC Bioinformatics} 17 (2016), 415. \href{https://doi.org/10.1186/s12859-016-1269-1}{doi:10.1186/s12859-016-1269-1}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{Journal of the American Statistical Association} 58 (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{yu} Y. Yu, N. Ristic and L. Nakhleh. Fast algorithms and heuristics for phylogenomics under ILS and hybridization. \emph{BMC Bioinformatics} 14 Suppl.~15 (2013), S6. \href{https://doi.org/10.1186/1471-2105-14-S15-S6}{doi:10.1186/1471-2105-14-S15-S6}.
+\end{thebibliography}
+\end{document}

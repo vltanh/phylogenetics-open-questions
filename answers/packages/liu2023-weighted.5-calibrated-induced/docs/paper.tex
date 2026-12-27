@@ -1,0 +1,566 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\setlength{\emergencystretch}{3em}
+\title{Weighted induced length from incomplete gene trees and short alignments}
+\author{}
+\date{Research draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Incomplete loci can identify a species tree even when minimizing
+pooled weighted distances favors a competing topology. We modify
+support-weighted ASTRID by replacing pooled balanced
+minimum evolution with a locus-wise induced score and normalizing each
+branch support by its conditional mean. A separate inverse selection
+factor handles known topology-dependent taxon deletion. With true
+multispecies-coalescent gene trees, the corrected population score
+is a positive combination of unweighted induced scores. It recovers
+the species topology exactly when the targeted sets determine that
+topology, even in an example with a species pair never observed
+together. We give finite-sample and approximate-calibration bounds.
+Applying the induced score directly to raw supports can reverse the
+population optimum on a quartet with arbitrarily mild support bias.
+For aligned DNA, a quartet rule estimates local topologies and their
+marks jointly. Under a clock and the Jukes--Cantor model, it is
+consistent at any fixed positive sequence length with decisive
+independent coverage. An explicit panel separates the induced and
+pooled objectives both in the population and in simulations.
+\end{abstract}
+
+\section{Source and scoring rule}
+
+Liu and Warnow ask for a missing-data modification of
+support-weighted ASTRID, suggesting Asteroid's replacement of pooled
+BME by a global induced objective \cite[p.~18, Conclusions]{weighted}.
+Their support-weighted path distance sums branch supports where
+standard ASTRID counts internodes \cite[p.~5]{weighted}.
+Constant pendant contributions do not affect either criterion
+as long as the pairs and the candidate restriction use the same
+taxon set. We therefore track only internal gene edges.
+
+Morel, Williams and Stamatakis score each observed gene against
+the matching restriction of the candidate species tree
+\cite[\S2.3, Eq.~(3)]{asteroid}. Their unweighted population argument
+uses correctly estimated MSC gene trees. The search in \S2.4 is a
+heuristic. Rhodes, Nute and Warnow show that a pooled average can
+give the wrong topology under independent deletion, even in a
+regime where every pair has observations \cite[\S2, Example~2.1]{rhodes}.
+Using induced loci addresses pooled-distance bias. Support weighting
+introduces a further population effect, which we address below.
+
+Sections 2 and 3 concern marked gene trees. Section 4 constructs
+marks from aligned sequences without external calibration. Section 5
+compares the induced and pooled criteria on the same gene estimates.
+
+Let \(X\) be a fixed set of \(n\ge4\) taxa. Write \(T_*\) for
+the true unrooted binary species topology with positive internal
+coalescent lengths, and \(T|_S\) for the restriction of a candidate
+to \(S\subseteq X\). For a binary tree \(U\) on \(S\) set
+\[
+ B_U(D)=\sum_{\{i,j\}\subseteq S}2^{-m_U(i,j)}D_{ij},
+\]
+where \(m_U(i,j)\) counts internal vertices on their path. This
+unordered convention differs by a factor of two from the sum in
+\cite[Eq.~(3)]{asteroid}. Let \(\delta_e\) be the split metric
+for an internal edge \(e\), taking value one on separated pairs
+and zero otherwise. The score of the support-weighted distance
+on an observed gene \(g\) is
+\(\sum_{e\in E_{\mathrm{int}}(g)} W_e B_{T|_S}(\delta_e)\).
+
+\section{An induced score with support and coverage calibration}
+
+A locus draws a full gene genealogy under the multispecies
+coalescent (MSC) and a possibly gene-dependent observed set \(S\).
+We observe the exact unrooted gene topology \(g=G|_S\), together
+with marks \(W_e\in[0,1]\) on its internal edges. Gene loci are iid.
+We only score a finite chosen family \(\mathcal S\) of masks of
+size at least four. For \(s\in\mathcal S\), let
+\[
+  r_s(g)=\Pr(S=s\mid G|_s=g),\qquad
+  \mu_{s,g,e}=\E[W_e\mid S=s,G|_s=g].
+\]
+Assume these factors are positive on each relevant topology and
+edge. Choose deterministic reference weights \(a_s>0\) without a normalization requirement.
+Multiplying all reference weights by one positive constant leaves
+the minimizers unchanged.
+For supplied positive calibration factors \(\widehat r_s(g)\)
+and \(\widehat\mu_{s,g,e}\), score an observed locus by
+\[
+  Z_T(s,g,W)=
+  \sum_{e\in E_{\mathrm{int}}(g)}
+  \frac{a_s W_e}{\widehat r_s(g)\widehat\mu_{s,g,e}}\,
+           B_{T|_s}(\delta_e),
+  \tag{1}\label{eq:score}
+\]
+and give other masks score zero. The estimate minimizes the sum
+of these scores over candidate trees. Equation~\eqref{eq:score}
+can be evaluated by constructing one corrected weighted internode
+matrix for each locus and passing its own mask to the global
+induced objective. Matrices for identical masks can be summed.
+With topology-independent deletion, taking the reference weights
+equal to mask probabilities cancels the retention factor, so
+only support normalization remains. A marker distribution whose
+mean is constant conditional on the mask is a special case.
+Known calibration can come from the sampling protocol or an
+independent pilot. In the approximate result we condition on the
+supplied calibration, which must preserve the stated locus law. Propensities for
+gene-dependent observation require information such as fully observed
+pilot genealogies with selection indicators. Selected data alone can
+fail to identify them.
+
+\begin{lemma}[Split deficit]\label{lem:split}
+On a binary tree \(U\) on \(s\), every split metric satisfies
+\[
+  1\le B_U(\delta)\le |s|/2.
+\]
+When \(U\) displays the split the score equals one. Otherwise
+the score is at least \(3/2\).
+\end{lemma}
+\begin{proof}
+Root the representation at a leaf outside the red side of the split.
+Beyond that black leaf is a full binary tree $U$. In any subtree $V$
+let $p_V$ be the probability of reaching red by descending with fair
+choices, and let $B_V$ be the score after adjoining a black parent
+leaf. A red leaf at depth $d$ contributes $2^{-d}$ to comparisons
+with the added leaf, so those comparisons sum to $p_V$. At a fork
+with children $V,W$, the red probability is $(p_V+p_W)/2$.
+Pairs across the children contribute
+$[p_V(1-p_W)+p_W(1-p_V)]/2$. Therefore
+\[
+ B_{(V,W)}=B_V+B_W-p_Vp_W .
+\]
+The cross term in the internal sum is at most $1/2$ at each fork.
+Thus $B_U-p_U$ is at most half the number of forks and $B_U\le |s|/2$.
+
+For an empty red set $B=p=0$, and for all red $B=p=1$.
+A proper red clade has $B=1$ and $p\le1/2$ by induction.
+If just one child contains red, its score passes unchanged to the
+parent. If both contain red but one is mixed, that mixed child has
+$B-p\ge1/2$ by induction, since a nondisplayed set has $B\ge3/2$
+and $p\le1$. The other child's score is at least one. The fork
+formula gives $B\ge3/2$. This proves the bounds since a split is
+displayed precisely when the red leaves form a clade.
+\end{proof}
+
+\paragraph{Cyclic orders.}
+An alternative expression explains the pendant normalization.
+Independently choose a uniform orientation at each degree-three
+vertex to obtain a random cyclic leaf order compatible with \(U\).
+The probability a pair is adjacent in this order is
+\(2^{1-m_U(i,j)}\). The choices along the pair's path must all
+put the off-path branches on the same side, and there are two
+such assignments. Thus \(B_U(\delta)\) is half the expected
+number of crossing adjacencies. Each leaf has exactly two cyclic
+neighbors, so its pair coefficients sum to one. A displayed split makes its
+two sides contiguous in every order.
+
+If the split is \(A|C\) and is absent, the minimal subtrees
+spanning \(A\) and \(C\) must intersect. Disjoint subtrees would
+be separated by a tree edge. An intersection at an internal
+vertex contains an edge because both spanning subtrees use at
+least two of the three incident edges. That shared edge lies on
+a path between two \(A\) leaves and a path between two \(C\)
+leaves. The induced quartet pairs the colors across the split.
+The random cyclic order induced on those four leaves is uniform
+over its four oriented compatible orders. In half of these
+orders the two colors alternate. The full order then has at
+least four crossings, and otherwise has at least two. The
+upper bound follows since at most \(|s|\) adjacencies cross.
+
+\begin{theorem}[Exact calibration and coverage]\label{thm:cal}
+Let \(D_s^*\) be the expected unweighted internal-edge distance
+on the MSC gene restriction \(G|_s\) before selection.
+With exact calibration in \eqref{eq:score},
+\[
+  \E[Z_T]=\sum_{s\in\mathcal S}a_s B_{T|_s}(D_s^*).
+  \tag{2}\label{eq:expect}
+\]
+Its minimizers are precisely the binary trees \(T\) with
+\(T|_s=T_*|_s\) for every \(s\in\mathcal S\). If \(b_s\)
+is the smallest internal edge length of \(D_s^*\) on
+\(T_*|_s\), then
+\[
+ \E[Z_T-Z_{T_*}]
+ \;\ge\; \frac12\sum_{s:T|_s\ne T_*|_s} a_s b_s .
+ \tag{3}\label{eq:gap}
+\]
+Thus tree-specific decisiveness of \(\mathcal S\) is necessary
+and sufficient for a unique optimum of this calibrated
+population criterion.
+\end{theorem}
+\begin{proof}
+For a fixed mask \(s\), condition first on the unselected
+restriction \(G|_s=g\). Observing \(s\) contributes
+\(r_s(g)\), and the conditional expectation of the numerator
+\(W_e\) contributes \(\mu_{s,g,e}\). The denominators cancel,
+giving \eqref{eq:expect}. Sampling consistency of the MSC
+gives the usual MSC distribution on the species restriction
+\cite[\S4.3, Lemma~5]{allman}. Its expected internode
+distance is additive on the true unrooted topology with
+strictly positive internal lengths \cite[Appendix, Theorems~A1--A2]{njst}.
+Removing a constant from all off-diagonal entries only changes
+the pendant lengths. In particular this result applies to
+counting internal gene edges instead of internal vertices.
+Pendant split metrics contribute the same amount to all
+candidates. Every internal split of \(T_*|_s\) contributes its
+\(D_s^*\)-length to the \(T_*|_s\) score by
+Lemma~\ref{lem:split}. A candidate with a different
+restriction misses at least one such split. By the same
+lemma each missed split contributes at least half of
+its length to the excess, proving \eqref{eq:gap}. Identical
+restrictions give identical scores for every locus.
+\end{proof}
+
+This coverage criterion uses the standard notion of being
+decisive for a specified tree \cite[\S2]{sanderson}.
+Universal decisiveness follows precisely the four-way partition
+property \cite[Theorem~2]{steel}. Tree-specific coverage can
+succeed even when a pair is permanently missing. For example,
+let \(Y=\{a,b,c,d\}\) have anchor topology \(ab|cd\). Observe
+only the masks \(Y\cup\{x\}\) and \(Y\cup\{y\}\). Attach
+\(x\) to the pendant edge of \(a\) in the first restriction
+and \(y\) to the pendant edge of \(c\) in the second. Each
+restriction determines the attachment edge in \(Y\).
+The two different attachment edges force a unique combined
+tree. The pair \(x,y\) never occurs in a locus.
+
+\begin{theorem}[Approximate calibration and a sampling bound]\label{thm:sample}
+Suppose that \(\mathcal S\) is decisive for \(T_*\) and
+\(\widehat r_s(g)\ge r_0>0\),
+\(\widehat\mu_{s,g,e}\ge\mu_0>0\). Let
+\[
+ \left|
+   \frac{r_s(g)\mu_{s,g,e}}
+        {\widehat r_s(g)\widehat\mu_{s,g,e}}-1
+ \right|\le\eta
+\]
+uniformly over the relevant masks, topologies and internal
+edges. Put
+\[
+ \begin{split}
+ C&=\sum_s a_s (|s|-3)(|s|/2-1),\\
+ \Delta&=\min_{T\ne T_*}\frac12
+            \sum_{s:T|_s\ne T_*|_s} a_s b_s,\qquad
+ \Gamma=\Delta-\eta C,\\
+ R&=\max_s\frac{a_s}{r_0\mu_0} (|s|-3)(|s|/2-1).
+ \end{split}
+\]
+If \(\Gamma>0\), the probability that an exact empirical
+minimizer is wrong or tied with a wrong tree after \(L\) loci
+is at most
+\[
+          ((2n-5)!!-1)\exp\!\left(-\frac{L\Gamma^2}{2R^2}\right).
+\]
+\end{theorem}
+\begin{proof}
+In the conditional expectation calculation for
+\eqref{eq:expect}, each internal split is multiplied by
+a ratio within \(\eta\) of one. Each split's contribution to
+the candidate-minus-true comparison differs by at most
+\(|s|/2-1\) between topologies. There are \(|s|-3\)
+internal edges. Thus for each competitor the excess is
+at least \(\Delta-\eta C\). The per-locus comparison
+lies in \([-R,R]\) because \(W_e\le1\). Hoeffding's
+inequality \cite[Theorem~2]{hoeffding} bounds a nonpositive
+empirical excess by \(\exp(-L\Gamma^2/(2R^2))\).
+Union bound over the competitors.
+\end{proof}
+
+On independent masks, a simpler uncalibrated variant
+shrinks supports toward one, replacing \(W_e\) by
+\(1-\lambda+\lambda W_e\), with \(0\le\lambda\le1\).
+Take \(a_s=r_s\) and omit the mean denominator. The same
+bound applies with \(\eta=\lambda\), since the conditional
+mean of the shrunken support is within \(\lambda\) of one.
+A locally fixed positive \(\lambda<\Delta/C\) preserves the
+correct optimum and keeps a nonzero support effect. If
+\(\Delta\) is unknown, \(\lambda_L\to0\) eventually meets
+the pointwise condition under exact MSC gene topologies.
+This shrinking alternative requires neither support
+calibration nor an empirical estimate of the mask
+distribution, provided deletion is independent of gene
+topology.
+
+\section{What naive weighting or unknown selection can lose}
+
+\begin{proposition}[Raw induced weights can reverse the quartet]\label{prop:reverse}
+For each \(0<\eta<1\) there is a positive-length MSC quartet
+on which global induced length with all marks in
+\([1-\eta,1]\) and no support normalization uniquely
+favors a wrong topology. This holds with exact gene trees
+and complete coverage.
+\end{proposition}
+\begin{proof}
+A four-leaf gene tree has one internal edge. Its split
+metric scores one on the matching candidate and \(3/2\)
+on either other candidate. Minimization therefore
+maximizes the expected supported split mass. Let
+\(u=e^{-t}\) for the species internal length \(t>0\). Then
+the true split has probability \(1-2u/3\) and each other
+split probability \(u/3\) \cite[\S4.1]{allman}.
+Give support \(1-\eta\) to the true split and to one
+alternative, and support one to the other alternative.
+For \(3(1-\eta)/(3-2\eta)<u<1\), for instance \(u=1-\eta/4\), the latter has
+strictly largest expected supported mass.
+\end{proof}
+
+An unmodelled selection process can erase topology information
+even if every quartet has positive chance to be observed.
+On four taxa choose a species internal length for which
+the true quartet frequency is \(1/2\) and each discordant
+one is \(1/4\). Full coverage conditional on gene
+resolution \(q\) has probability \(1/(8p_q)\), where
+\(p_q\) is its MSC probability. Otherwise observe just
+one fixed three-set with its unique unrooted gene topology.
+Each full quartet occurs with probability \(1/8\), and
+the three-set occurs with probability \(5/8\).
+Permuting the true species resolution and using the
+corresponding selection probabilities gives exactly the
+same observation law, even with all supports equal to one.
+Positive complete-mask coverage alone does not identify
+the tree when selection is unknown.
+
+\section{Weighted quartet estimates at fixed sequence length}
+
+Assume iid loci under the MSC with contemporary leaves, positive
+species internodes and a strict molecular clock. At a locus the
+observed mask is independent of the genealogy and the sites. Given
+the genealogy, the $N\ge1$ sites evolve independently by the stationary
+four-state Jukes--Cantor model with a positive rate. A mask smaller
+than four contributes zero. For every quartet of an observed mask,
+count sites of type $xxyy$, $xyxy$ and $xyyx$ for $x\ne y$ in a fixed
+leaf order. Select a largest count $M$, choosing uniformly in a tie,
+and give the selected split the mark
+\[
+                  W=1-\lambda+\lambda M/N,\qquad 0\le\lambda\le1.
+\]
+Use the corresponding quartet internal-edge metric with weight $W$.
+Average its induced BME score over the quartets of the locus, then sum
+over loci. Averaging the tied scores gives the same expectation.
+This is a modification of support-weighted path scoring on restricted
+alignments. It requires neither an inferred full gene tree nor a fitted
+calibration model. $M/N$ is a fraction of all sites, including uninformative ones in the denominator.
+
+\begin{theorem}[Finite alignments]\label{thm:dna}
+For every such $N$ and $\lambda$, the population minimizers agree with
+the species tree on all quartets observed with positive probability.
+Hence decisive coverage gives statistical consistency of exact
+minimization. If $\gamma>0$ is the smallest expected excess over the
+true topology among incorrect candidates and there are $K$ candidates
+including the truth, the error probability including ties after $L$ loci
+is at most $(K-1)\exp(-2L\gamma^2)$.
+\end{theorem}
+\begin{proof}
+\emph{Pattern probabilities on a fixed gene tree.}
+Use an induced gene quartet with split $12|34$, labeling a rooted
+cherry as $1,2$. A Jukes--Cantor edge of substitution length $\ell$
+copies the parent's state with probability $e^{-4\ell/3}$ and otherwise
+redraws it uniformly. These parameters multiply along a suppressed
+path. Reversibility permits rooting at an endpoint of the internal edge.
+Let $a,b,c,d$ denote the four pendant copy probabilities and $h$ the
+internal copy probability. Almost surely $h<1$ and the pendant
+probabilities are positive. Under the clock $a=b$. If both sides are
+rooted cherries then $c=d$. Otherwise each of $c,d$ is at most $a$,
+since the third leaf joins above the cherry and the outgroup path
+includes the suppressed root.
+
+Write $p$ for the probability of an informative site agreeing with
+$12|34$, and $q$ for that of $13|24$. By symmetry of the cherry,
+$14|23$ has probability $q$ as well. Conditional on an internal redraw,
+the two ends are independent and uniform. If neither pendant pair copies
+both states, all four bases are independent uniform draws. Copying both
+on just one side favors the displayed split by $3/16$, and copying
+both on both sides favors it by $3/4$. Conditional on an internal copy,
+all pendant edges start at a common uniform state. Only events with
+exactly two copying edges can change the difference. Summing over their
+identities gives
+\[
+\begin{aligned}
+ p-q={}&(1-h)\bigl\{\tfrac3{16}[ab(1-cd)+cd(1-ab)]+\tfrac34 abcd\bigr\}\\
+ &+h\,\tfrac3{16}(a-d)(b-c)>0.
+\end{aligned}
+\]
+The product in the last term is nonnegative by the clock condition.
+
+\emph{Weighted plurality.}
+For counts $i,j,k$ with $i+j+k\le N$ the multinomial mass has the form
+$H(i,j,k)p^i q^j$, where $H$ contains the multinomial coefficient,
+$q^k$ and the uninformative-site factor
+$(1-p-2q)^{N-i-j-k}$. It is invariant under exchanging $i,j$.
+Let $D(i,j,k)$ be the difference of the marks credited to the first
+and second split after averaging ties. It is antisymmetric, and is
+nonnegative whenever $i\ge j$. Pairing swapped outcomes gives a
+nonnegative contribution
+$H(i,j,k)(p^i q^j-p^j q^i)D(i,j,k)$ for $i>j$. For $(N,0,0)$
+it is strictly positive, including when $q=0$. Thus the correct gene
+split has strictly greatest expected mark mass.
+
+\emph{From genes to species.}
+Marginalize to the quartet by MSC sampling consistency. Consider the
+first species time at which at least three of its lineages could
+share a population if none had coalesced. A coalescence before that
+time forces the displayed species quartet. This event has positive
+probability by positive internal lengths. Its conditional expectation
+strictly favors the species split by the preceding pointwise comparison.
+In its absence, the lineages in the shared population are exchangeable
+from that time onward. The paths below that time have equal substitution
+lengths by the clock, with no mergers. Permuting these lineages acts
+transitively on quartet resolutions, so the other component of the
+expected mark mass is constant across resolutions. This argument does
+not require the distribution of branch lengths to be independent of
+gene topology.
+
+A candidate resolution $r$ has expected score $3\E[W]/2$ minus half
+the expected mark mass credited to $r$. Thus on each observed quartet
+the unique optimum is its true resolution. The independent mask law
+combines these comparisons with positive weights for precisely the
+covered quartets. A restriction to a binary tree is determined by its
+quartets. Finally the per-locus difference lies in $[-1/2,1/2]$,
+including when averaging correlated quartet comparisons within a locus.
+Apply the sampling argument of Theorem~\ref{thm:sample} to the
+independent loci.
+\end{proof}
+
+\section{A separation from pooled support weighting}
+
+\begin{proposition}[Decisive masks with complete pair coverage]\label{prop:panel}
+There are a species tree and an independent taxon mask law such that,
+for sufficiently large fixed sequence length, weighted quartet induced
+scoring is consistent while the pooled weighted BME objective is
+inconsistent on exactly the same estimates.
+\end{proposition}
+\begin{proof}
+On an unrooted caterpillar, number the internal path vertices $0$ to
+$3$ in order. In taxon order $a,b,c,d,e,f$, use attachment indices
+\[
+        v=(0,1,0,3,3,2),\qquad v'=(1,2,0,3,3,0)
+\]
+for the truth and a rival. Draw one of the masks $abce,abdf,adef,cdef$
+uniformly at each locus. Their species splits are respectively
+$ac|be,ab|df,af|de,cf|de$. All pairs occur. On the tripod $a,d,f$,
+the second split inserts $b$ on the $a$ arm and the third inserts $e$
+on the $d$ arm. The first split then forces $c$ onto the pendant
+edge of $a$. Thus a unique tree agrees with the panel.
+
+Let $D^0_{ij}$ be the fraction of masks containing both $i,j$ that
+separate them on the true quartet. For a chain $v$ the BME coefficient
+is $c_{ij}(v)=2^{-1-|v_i-v_j|}$. Direct substitution yields
+\[
+  \sum_{i<j} [c_{ij}(v)-c_{ij}(v')]D^0_{ij}=\tfrac14,\qquad
+  \sum_{i<j}|c_{ij}(v)-c_{ij}(v')|=\tfrac74 .
+\]
+Hence the rival is strictly better whenever every pooled entry differs
+from $D^0$ by less than $1/7$. Constant pendant terms cancel.
+
+Root the species tree between the middle vertices. The cherries
+$ac,de$ form at time $1$, their parents including $b,f$ respectively
+at $1+t$, and the root at $1+2t$ in coalescent units. Take $t=3$.
+Each induced quartet has internal length at least $t$, so gene
+discordance has probability at most $2e^{-3}/3<1/12$.
+For any fixed gene quartet the informative pattern probabilities
+have a strict gap almost surely by Theorem~\ref{thm:dna}. By the
+law of large numbers and bounded convergence the unconditional
+probability of calling a wrong gene split tends to zero as $N$ grows.
+Choose a finite $N$ making this probability at most $1/64$ on every
+mask. Take $\lambda=1/32$ so the mark is at least $31/32$.
+Given a pair is observed, the mean marked separation differs from
+the ideal one by at most
+\[
+              1/12 + 1/64 + 1/32 < 1/7 .
+\]
+Indeed the separation indicator changes only on discordance or
+miscalling, and weighting changes it by at most $1/32$.
+The pooled averages converge to these conditional means by the
+strong law because all pair denominators grow with positive limiting
+frequency. The rival eventually beats the truth almost surely.
+Theorem~\ref{thm:dna} gives the opposite comparison for the induced
+criterion. This conclusion concerns exact BME optimization.
+\end{proof}
+
+\paragraph{Matched simulations.}
+Use the species times above and rate $0.03$ substitutions per
+coalescent unit. Compare the panel with a uniform sample from all
+quartets. Each trial draws 100 independent loci with the same
+site count $N$, estimates the split of each by uniform tied
+plurality, and supplies the same calls to each method. The table
+reports percent exact recovery over 100 trials per setting. The
+reference software is wASTRID v0.0.7-snapshot in support mode with
+our marks. For pooled BME and the induced criteria the search is over
+all unrooted binary trees, with ties counted as failures. The software
+is credited when its returned topology is correct. In these runs
+its success indicators agree with those from exhaustive pooled BME
+for both choices of marks.
+\begin{center}\small
+\begin{tabular}{lrr|rr|rr|r}
+ & & & \multicolumn{2}{c|}{$\lambda=1$} &
+ \multicolumn{2}{c|}{$\lambda=1/32$} & $\lambda=0$\\
+Mask & $t$ & $N$ & wASTRID & Induced & wASTRID & Induced & Induced\\ \hline
+Panel   & 0.5 & 100  & 0 & 84 & 0 & 89 & 81\\
+Panel   & 0.5 & 1000 & 0 & 87 & 0 & 99 & 99\\
+Uniform & 0.5 & 100  & 72 & 64 & 87 & 81 & 76\\
+Uniform & 0.5 & 1000 & 86 & 86 & 87 & 93 & 92\\
+Panel   & 2, 3 & 100, 1000 & 0 & 100 & 0 & 100 & 100\\
+Uniform & 2, 3 & 100, 1000 & 100 & 100 & 100 & 100 & 100
+\end{tabular}
+\end{center}
+The grouped entries hold separately for each indicated combination.
+The panel favors induced scoring. Under uniform masks at $t=0.5$,
+raw induced weighting trails the unit variant at both lengths.
+These simulations assess missingness and finite-sample behavior on
+a specified clock tree. They do not establish general superiority
+over other supports or search procedures.
+
+\section{Verification scope}
+The Lean library proves the recursive split bounds, calibration
+identities and perturbation estimates, the aggregate split deficit,
+finite-law concentration, the quartet counterexamples, the conditional
+Jukes--Cantor pattern gap, the plurality comparison, the mixture and
+coverage comparisons and the panel score inequalities. It takes the
+probabilistic and geometric representations as inputs. The MSC
+marginal and exchangeability arguments, passage to continuous gene
+histories, tree interpretation, limiting argument and simulations are
+in the manuscript or executable checks. The exact reference search
+is intended for small taxon sets.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{weighted} B.~Liu and T.~Warnow. Weighted ASTRID: fast and accurate
+species trees from weighted internode distances.
+\emph{Algorithms for Molecular Biology} 18, 6, 2023.
+\href{https://doi.org/10.1186/s13015-023-00230-6}{doi:10.1186/s13015-023-00230-6}.
+\bibitem{asteroid} B.~Morel, T.~A.~Williams and A.~Stamatakis.
+Asteroid: a new algorithm to infer species trees from gene trees under high
+proportions of missing data. \emph{Bioinformatics} 39(1), btac832, 2023.
+\href{https://doi.org/10.1093/bioinformatics/btac832}{doi:10.1093/bioinformatics/btac832}.
+\bibitem{rhodes} J.~A.~Rhodes, M.~G.~Nute and T.~Warnow.
+NJst and ASTRID are not statistically consistent under a random model of missing data.
+\href{https://arxiv.org/abs/2001.07844}{arXiv:2001.07844}, 2020.
+\bibitem{allman} E.~S.~Allman, J.~H.~Degnan and J.~A.~Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent.
+\emph{J. Math. Biol.} 62, 833--862, 2011.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{njst} L.~Liu and L.~Yu.
+Estimating species trees from unrooted gene trees.
+\emph{Syst. Biol.} 60(5), 661--667, 2011.
+\href{https://doi.org/10.1093/sysbio/syr027}{doi:10.1093/sysbio/syr027}.
+\bibitem{sanderson} M.~J.~Sanderson, M.~M.~McMahon and M.~Steel.
+Phylogenomics with incomplete taxon coverage: the limits to inference.
+\emph{BMC Evol. Biol.} 10, 155, 2010.
+\href{https://doi.org/10.1186/1471-2148-10-155}{doi:10.1186/1471-2148-10-155}.
+\bibitem{steel} M.~Steel and M.~J.~Sanderson.
+Characterizing phylogenetically decisive taxon coverage.
+\emph{Appl. Math. Lett.} 23(1), 82--86, 2010.
+\href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{hoeffding} W.~Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{J. Amer. Statist. Assoc.} 58, 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+}
+\end{document}

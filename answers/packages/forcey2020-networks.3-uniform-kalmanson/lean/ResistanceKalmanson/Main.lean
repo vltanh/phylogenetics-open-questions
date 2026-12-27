@@ -1,4 +1,9 @@
-import ResistanceKalmanson.Forest
+module
+
+public import ResistanceKalmanson.Forest
+
+@[expose] public section
+
 
 /-! Complete fixed-order, all-positive-conductance classification. -/
 noncomputable section

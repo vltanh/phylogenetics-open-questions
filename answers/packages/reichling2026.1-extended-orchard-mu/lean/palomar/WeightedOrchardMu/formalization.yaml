@@ -1,36 +1,76 @@
 version: v0.4
 project:
   name: Indegree-weighted reticulation paths encode semi-binary orchard networks
-  authors: ["Formal Phylogenetics project"]
-  responsible_maintainers: ["The-Anh Vu-Le"]
+  description: The multiset of leaf path counts and paths to reticulations weighted by endpoint indegree minus
+    one, with a root-child bit, recovers every semi-binary orchard among all semi-binary networks. Column reconstruction
+    uses cubic arithmetic time. The unweighted reticulation count is redundant.
+  authors:
+  - Formal Phylogenetics research project
+  responsible_maintainers:
+  - The-Anh Vu-Le
   license: Apache-2.0
-  description: Draft Lean statements for weighted reticulation path counts, reduction invariance, and strong encoding.
 classification:
-  arxiv: ["math.CO", "q-bio.PE"]
+  arxiv:
+  - math.CO
+  - q-bio.PE
 sources:
-  - title: Indegree-weighted reticulation paths encode semi-binary orchard networks
-    authors: ["Formal Phylogenetics project"]
-    location: Companion manuscript, Lemmas 1–2 and Theorem 3
-    type: original-proof
-    relationship: other
-  - title: Metrics for classes of semi-binary phylogenetic networks using mu-representations
-    authors: ["Christopher Reichling", "Leo van Iersel", "Yukihiro Murakami"]
-    id: "10.1016/j.aam.2025.102953"
-    location: https://doi.org/10.1016/j.aam.2025.102953
-    relationship: background
-    author_endorsement: not-contacted
+- title: Indegree-weighted reticulation paths encode semi-binary orchard networks
+  type: original-proof
+  location: ../../../docs/paper.pdf
+  relationship: other
+  note: Lean proves labelled multiset reconstruction for finite acyclic child systems with path recursions and
+    a peeling order in one graph. It proves the terminal reticulation row and endpoint weight identity. The manuscript
+    derives the order from orchard reductions, interprets the root and gives the alternative common reduction
+    and inverse proof. The natural-number graph transport and strong encoding predicates are outside the kernel
+    targets.
+- title: Metrics for classes of semi-binary phylogenetic networks using μ-representations
+  id: doi:10.1016/j.aam.2025.102953
+  type: article
+  location: Sections 2 and 5
+  relationship: background
+- title: Comparison of orchard networks using their extended μ-representation
+  id: doi:10.1109/TCBB.2024.3361390
+  type: article
+  location: arXiv version, Section 4 and Theorem 13
+  relationship: background
 automation:
   methods:
-    - method: agent
-      framework: OpenAI Codex
-      tool_setup: Source audit, proof development, synthetic reconstruction tests, and Lean draft.
+  - method: agent
 status:
-  scope: Recognition and reduction for the graph and path-count definitions, and strong encoding within that semi-binary domain.
-  sorry_count: 4
+  scope: Stacks and arbitrary root outdegree are allowed. For binary roots the incidence bit can be dropped. At
+    outdegree four its deletion allows collisions even with the unweighted count. The unchanged Cardona projection
+    also has a within-orchard collision. Lean proves labelled multiset reconstruction for finite acyclic child
+    systems with path recursions and a peeling order in one graph. It proves the terminal reticulation row and
+    endpoint weight identity. The manuscript derives the order from orchard reductions, interprets the root and
+    gives the alternative common reduction and inverse proof. The natural-number graph transport and strong encoding
+    predicates are outside the kernel targets.
+  sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
 review:
-  status: unchecked
-  notes: Lean and Comparator compilation deferred.
+  status: agent-reviewed
+  notes: Primary-source review, direct graph reductions and a transitive axiom audit accompany the Solution.
 fidelity:
-  divergences: Binary-root removal of root-child bits, the unaugmented collision and polynomial decoding complexity are at manuscript level.
+  divergences: The finite path matrix theorem takes the degree and path equations and an order in the first graph.
+    The manuscript constructs the order by following orchard reductions, handles the root and proves the separate
+    common reduction and inverse arguments. The concrete graph model has the terminal row proof and a local arithmetic
+    identity for retained endpoints. The step transport and full recovery predicates in OpenGoals are outside
+    the verified statements.
+alignment:
+  namespace: WeightedOrchardMuChallenge
+  statements:
+  - source: Lemma 1, the row at a terminal reticulation
+    lean: WeightedOrchardMuChallenge.terminal_reticulation_weight
+    module: WeightedOrchardMu.Solution
+    status: proved
+  - source: Lemma 2, endpoint weight loss for a retained reticulation
+    lean: WeightedOrchardMuChallenge.retained_endpoint_weight_loss
+    module: WeightedOrchardMu.Solution
+    status: proved
+  - source: Theorem 4, recovery from the compact multiset on a finite path matrix
+    lean: WeightedOrchardMuChallenge.compact_injective
+    module: WeightedOrchardMu.Solution
+    status: proved

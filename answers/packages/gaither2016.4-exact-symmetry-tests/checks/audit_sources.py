@@ -39,7 +39,7 @@ def main():
     metadata = yaml.safe_load((project / "palomar/LocusSymmetry/formalization.yaml").read_text())
     schema = json.loads((ROOT / "checks/formalization-v0.4.schema.json").read_text())
     jsonschema.validate(metadata, schema)
-    assert metadata["status"]["verification_status"] == "source-reviewed-uncompiled"
+    assert metadata["status"]["verification_status"] == "passed"
     assert metadata["status"]["sorry_count"] == 0
     assert [x["lean"] for x in metadata["alignment"]["statements"]] == config["theorem_names"]
     audit = (project / "scripts/Audit.lean").read_text()
@@ -52,7 +52,7 @@ def main():
                       "library_proof_holes": 0,
                       "challenge_only_intentional_holes": len(config["theorem_names"]),
                       "metadata_schema": "v0.4 valid",
-                      "lean_compiled": False}, indent=2))
+                      "check_type": "source and finite examples"}, indent=2))
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from encoding import Move, Representation, decode, encode, parents, reinstate
+from peeling import compact, peel
 
 
 def direct(graph, b, a):
@@ -122,10 +123,60 @@ def unchanged_cardona_collision():
     assert cardona({**left, "stem": ("root",)}) == cardona({**right, "stem": ("root",)})
     assert encode(left, labels) != encode(right, labels)
     assert not isomorphic(left, right, labels)
+    sequences = (
+        "ad ba af cb bg ab ca ce de ae fg bg eg",
+        "ad ce bc ab bf ca cb cg de ae fg bg eg",
+    )
+    for graph, sequence in zip((left, right), sequences):
+        reduced = graph
+        for b, a in sequence.split():
+            reduced = direct(reduced, b, a)
+            assert reduced is not None
+        assert reduced == {"g": ()}
+        assert isomorphic(graph, decode(encode(graph, labels), labels), labels)
+        assert isomorphic(graph, peel(compact(graph, labels), labels), labels)
+
+
+def root_collision():
+    common = {
+        'c': ('u', 'd'), 'd': ('s', 't'), 'u': ('w', 'q'), 's': ('x', 'p'), 't': ('y', 'r'),
+        'p': ('A',), 'r': ('B',), 'A': ('a',), 'B': ('b',),
+        **{i: () for i in 'abvxyw'},
+    }
+    left = {**common, 'root': ('v', 'c', 'A', 'r'), 'q': ('p', 'B')}
+    right = {**common, 'root': ('v', 'c', 'p', 'B'), 'q': ('A', 'r')}
+    labels = tuple('abvxyw')
+
+    def blind(g):
+        rows = encode(g, labels)
+        return sorted((r.leaves, r.retic_paths, r.weighted_paths) for r in rows.elements())
+    assert blind(left) == blind(right)
+    assert not isomorphic(left, right, labels)
+    for g, prefix in ((left, "av ax ba by aw bv"), (right, "bv by ab ax bw av")):
+        rows = encode(g, labels)
+        assert isomorphic(g, decode(rows, labels), labels)
+        assert isomorphic(g, peel(compact(g, labels), labels), labels)
+        reduced = g
+        for b, a in (prefix + " xy wy yv").split():
+            reduced = direct(reduced, b, a)
+            assert reduced is not None
+        assert reduced == {"v": ()}
+
+
+def arbitrary_labels():
+    label = ("internal", 1)
+    graph = {"root": (label, "a"), label: (), "a": ()}
+    labels = (label, "a")
+    assert isomorphic(graph, decode(encode(graph, iter(labels)), iter(labels)), labels)
+    assert isomorphic(graph, peel(compact(graph, iter(labels)), iter(labels)), labels)
 
 
 def main():
     unchanged_cardona_collision()
+    arbitrary_labels()
+    root_collision()
+    for bits in (True, False):
+        assert peel(compact({"a": ()}, "a", root_bits=bits), "a", root_bits=bits) == {"a": ()}
     rng = Random(84195)
     attempts = 0
     cases = {}
@@ -140,7 +191,15 @@ def main():
         multifurcating += len(graph[root]) > 2
         rows = encode(graph, labels)
         state = Representation(rows, labels)
+        short = compact(graph, labels)
+        shuffled = type(short)(reversed(list(short.elements())))
+        assert isomorphic(graph, peel(shuffled, labels), labels)
         assert isomorphic(graph, decode(rows, labels), labels)
+        if len(graph[root]) == 2:
+            bare = compact(graph, labels, root_bits=False)
+            assert isomorphic(graph, peel(bare, labels, root_bits=False), labels)
+            projected = encode(graph, labels, root_bits=False)
+            assert isomorphic(graph, decode(projected, labels, root_bits=False), labels)
         for b, a in permutations(labels, 2):
             actual = direct(graph, b, a)
             step = state.locate(b, a)

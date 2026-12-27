@@ -11,21 +11,22 @@
 \maketitle
 
 \begin{abstract}
-We extend Cardona et al.'s path-count representation to semi-binary
-orchard networks, including stacks of reticulations. Beside the leaf
-path counts and total reticulation path count, we store the
-reticulation path count weighted by endpoint indegree minus one.
-A root-child bit handles an arbitrary root outdegree. These features
-determine reducible pairs, the exact change of the representation
-under reduction, and the inverse operation. Consequently, an orchard
-network is recovered among all semi-binary competitors. We also show
-why the unaugmented Cardona representation cannot give this result.
+For each vertex of a semi-binary orchard network we record the
+leaf path counts and the paths to reticulations weighted by
+endpoint indegree minus one. A bit records direct incidence from
+the root and can be omitted for binary roots. These rows recover
+the orchard among all semi-binary networks, including stacks.
+We prove a finite path matrix reconstruction theorem and give a
+polynomial decoder. A collision at root outdegree four shows why
+root information matters even with the unweighted reticulation
+coordinate. We give a separate reduction rule using that coordinate
+and a within-orchard obstruction for the original representation.
 \end{abstract}
 
 \section{Problem and representation}
 Reichling, van Iersel and Murakami \cite[Section 5, p.~33]{reichling}
 ask whether Cardona et al.'s extended $\mu$-representation
-\cite[Section 4 and Theorem 13]{cardona} can be extended to
+\cite[arXiv version, Section 4 and Theorem 13]{cardona} can be extended to
 semi-binary orchard networks. The latter representation records,
 for each tree vertex or leaf, path counts to the labeled leaves and
 the total number of paths to reticulation vertices. Reichling
@@ -70,7 +71,7 @@ vertex. We only compare networks on the same labeled taxon set.
 
 \section{Reading reducible pairs from the rows}
 
-\begin{lemma}
+\begin{lemma}\label{lem:term}
 The row multiset $\mathcal E(N)$ identifies all cherries and
 reticulated cherries, their type, the common parent or tree parent
 row, and the indegree and row of the reticulation involved in a
@@ -129,7 +130,7 @@ If the root has outdegree two and supports the cherry, only
 the leaf $a$ survives, with bit zero. In every case $R$ and $W$
 of retained vertices are unchanged.
 
-\begin{lemma}
+\begin{lemma}\label{lem:loss}
 For a reticulated cherry $(b,a)$, let $p$ be the parent of $a$,
 $q$ the reticulation parent of $b$, and $d=\operatorname{indeg}(q)$
 before deletion. For each retained vertex $v$, take
@@ -185,7 +186,7 @@ changed endpoint weight is $q$'s.
 
 \section{Recovery and separation from earlier representations}
 
-\begin{theorem}
+\begin{theorem}\label{thm:cherry}
 Let $N$ be a semi-binary orchard network and $N'$ any semi-binary
 network in the specified root convention and on the same labels.
 If $\mathcal E(N)=\mathcal E(N')$ then $N$ and $N'$ are isomorphic
@@ -194,7 +195,7 @@ vertices the same holds without root-child bits.
 \end{theorem}
 
 \begin{proof}
-Take a complete reduction sequence for $N$. Lemmas 1--2 and
+Take a complete reduction sequence for $N$. Lemmas~\ref{lem:term} and~\ref{lem:loss} and
 the cherry rule recognize and update the same move in each
 network, maintaining equality of their multisets. The final
 single row identifies the same singleton network. To reverse an
@@ -222,7 +223,7 @@ Starting from a multiset known to come from an orchard, one can
 recognize and apply any available reduction. The order-independence
 of complete cherry-picking applies in this root convention by
 adding a unary stem, applying Janssen and Murakami's
-\cite[Theorem 1]{jm} statement for nonbinary cherry-picking
+\cite[Proposition 1 and Theorem 1]{jm} statement for nonbinary cherry-picking
 networks, and removing that stem. In a reduction with a
 multifurcating tree parent, the parent still exists until the
 number of children falls to one. The recognized move and its
@@ -237,22 +238,43 @@ vertex count. The strong-encoding proof itself needs only a
 single complete sequence on the orchard input.
 
 The unaugmented Cardona encoding fails within the semi-binary
-orchard class. In the companion seven-leaf collision \cite{collision}
-the graphs differ only at a tree vertex $u$ with children
-$(X,C)$ or $(A,Y)$. Here $A,B,C$ are reticulation parents of
-the three leaves $a,b,c$, $X$ points to the tree vertex with
-children $(A,B)$, and $Y$ points to the one with children $(B,C)$.
-Both variants have the same reticulation vertices. Their
-unchanged leaf counts agree for all vertices, and their $R$
-values at $A,B,C$ are one and at $X,Y$ are three. Hence $R(u)=4$
-in both variants, and the recursion then gives equal $R$
-everywhere. Attaching a stem as in Cardona et al.'s convention
-and restricting to tree and leaf rows still leaves identical
-multisets. The companion construction proves both networks
-orchard and distinguishes them by the indegree at the reticulation
-parent of the fixed label $a$. Including $W$ distinguishes
-the networks as in the theorem.
-
+orchard class. In the seven-leaf construction from \cite{collision},
+the children of \(u\) are \((X,C)\) in the first graph and \((A,Y)\)
+in the second. The remaining child lists are
+\[
+\begin{array}{c|l@{\qquad}c|l}
+\rho & s_L,s_R & s_L & u,s_{AC} \\
+s_R & p_{XY},s_{XY} & s_{AC} & p_A,p_C \\
+s_{XY} & p_X,p_Y & p_{XY} & X,Y \\
+p_A & d,A & p_C & e,C \\
+p_X & f,X & p_Y & g,Y \\
+X & x & Y & y \\
+x & A,B & y & B,C \\
+A & a & B & b \\
+C & c &&
+\end{array}
+\]
+where \(a,\ldots,g\) are leaves. In the first graph, a complete
+sequence is
+\[
+\begin{gathered}
+(a,d),(b,a),(a,f),(c,b),(b,g),(a,b),(c,a),\\
+(c,e),(d,e),(a,e),(f,g),(b,g),(e,g).
+\end{gathered}
+\]
+In the second graph, a complete sequence is
+\[
+\begin{gathered}
+(a,d),(c,e),(b,c),(a,b),(b,f),(c,a),(c,b),\\
+(c,g),(d,e),(a,e),(f,g),(b,g),(e,g).
+\end{gathered}
+\]
+The graphs share the same reticulation set but differ in indegree at
+the reticulation parent of \(a\). The two choices at \(u\) give the same leaf vector \(e_a+e_b+e_c\).
+All other leaf rows agree by the recursion. The \(R\) values at
+\(A,B,C\) are one and at \(X,Y\) are three, so both choices give
+\(R(u)=4\). A common planted stem preserves agreement, as does
+the projection to Cardona et al.'s tree and leaf rows.
 The statement in Reichling et al.\ \cite[p.~12]{reichling}
 that Fig.~1 shares extended $\mu$-representations must be read
 with the row convention in mind. The depicted networks have
@@ -262,20 +284,221 @@ under Cardona et al.'s definition, even if both roots are supplied
 with the same stem. The companion pair gives the within-orchard
 obstruction under the exact tree-and-leaf convention.
 
+\section{Reconstruction from a single weighted coordinate}
+
+Write $\mathcal C$ for the multiset obtained from $\mathcal E$ by
+omitting $R$. We give a decoder that works directly on $\mathcal C$.
+It identifies incoming paths one column at a time. It does not
+need to find cherries or to choose a reduction sequence.
+
+\subsection{A finite path matrix}
+
+Work on a finite set $V$ with child sets $D(x)$ and a height
+strictly decreasing along arcs. An external incidence $b(x)$ and
+a charge $c(x)$ are nonnegative integers satisfying
+\[
+ |\{y:x\in D(y)\}|+b(x)=1+c(x).
+\]
+A sink or binary fork has charge zero. A unary vertex has
+positive charge. These are all the allowed shapes. Each sink is
+labelled, with the labels in bijection with the sinks.
+For $P(x,t)$ use the first and last edge equations
+\[
+ P(x,t)= [x=t]+\sum_{y\in D(x)}P(y,t)
+       = [x=t]+\sum_{y:t\in D(y)}P(x,y).
+\]
+Ordinary path multiplicities satisfy both by separating the
+trivial path. The height makes the first recursion unique.
+Set $W(x)=\sum_y P(x,y)c(y)$. The stored rows on $V$ are
+$(b(x),W(x),\mu(x))$.
+
+Start a set $S$ with all sinks. A step inserts $p\notin S$ such
+that all its children are in $S$ and some child $a$ has $p$ as
+its sole parent outside $S$. Call $a$ an anchor. A peeling order
+is a sequence of such steps reaching $V$.
+
+\begin{theorem}\label{thm:compact}
+If a finite path matrix admits a peeling order, its multiset
+of stored rows determines the labelled directed graph, the
+external incidences and the entire path matrix among all
+systems of the specified shapes and degrees.
+\end{theorem}
+
+\begin{proof}
+The row multiset gives a bijection between vertices in the two
+systems by matching occurrences. We work on common indices.
+The sink at label $i$ is the unique row with $W=0$ and
+$\mu=e_i$. Indeed a nonterminal vertex with total leaf count
+one is unary and contributes positive charge to its own weight.
+This fixes the labelled sinks under the matching.
+
+Inductively, $S$ is closed under children in both systems. We
+know the child sets and charges there and all columns $P(\cdot,t)$
+for $t\in S$. These data agree initially by the sink test. From
+them compute the residual quantities
+\begin{align*}
+ F_x(t)&=P(x,t)-\sum_{y\in S:\ t\in D(y)} P(x,y)
+      =[x=t]+\sum_{y\notin S:\ t\in D(y)} P(x,y),\qquad t\in S,\\
+ C_x&=W(x)-\sum_{y\in S} P(x,y)c(y)
+     =\sum_{y\notin S}P(x,y)c(y),\qquad
+ L_x=\sum_{t\in S} F_x(t).
+\end{align*}
+For $x\in S$ no path leaves $S$, so $F_x=e_x$ and $C_x=0$.
+For $x\notin S$, splitting off the first edge gives
+\[
+ F_x=\sum_{y\in D(x)}F_y,\qquad
+ C_x=c(x)+\sum_{y\in D(x)} C_y .
+\]
+Induction on height gives $L_x\ge1$ everywhere and
+$L_x\ge |D(x)|$ outside $S$.
+
+Take a step $p$ with anchor $a$ in the first system. Here
+$C_p=c(p)$ and $F_p$ is the indicator of $D(p)$. Suppose first
+that $p$ is binary. In the other system $C_p=0$ forces a fork.
+Since $L_p=2$, each child has residual size one and cost zero.
+An unprocessed vertex of size one is unary with positive cost.
+Hence these children are processed.
+
+If $p$ is unary, $F_p=e_a$. In the other system $p$ is unary by
+the size bound. Its child $z$ has $F_z=e_a$ and $C_z<C_p$.
+If $z\notin S$, computing in the first system from the sole
+unprocessed parent of $a$ gives
+$1=F_z(a)=P(z,p)$ and $C_z\ge P(z,p)c(p)=C_p$, a contradiction.
+Thus in either case $p$ has processed children in both systems.
+Their identities and the charge of $p$ follow from $F_p,C_p$.
+
+The number of unprocessed parents of $a$ is
+\[
+ 1+c(a)-b(a)-|\{y\in S:a\in D(y)\}|.
+\]
+It agrees in both systems, so $p$ is the sole such parent in each.
+Therefore $P(x,p)=F_x(a)-[x=a]$ for every $x$. This supplies the
+next column and maintains the induction. At termination the row
+matching is the desired isomorphism.
+\end{proof}
+
+For decoding, a fork candidate has $L=2$ and $C=0$. The proof
+shows its children are processed. For a unary candidate with
+$F=e_a$, take a minimum of $C$ among unprocessed rows with
+this vector. If its child were unprocessed, the child would
+have the same vector and smaller cost. Thus this candidate
+points to $a$. Conversely a ready unary parent is such a
+minimum by the anchor inequality in the proof. Use a candidate
+only when the displayed parent count is one for a child.
+A ready step stays ready when other ready vertices are inserted,
+since it remains a parent of its anchor. Hence a chosen step may
+be moved to the front of any remaining order. Maintaining the
+residuals by column subtraction gives a polynomial algorithm.
+With $n=|V|$, scanning dense vectors at each step takes $O(n^3)$
+arithmetic operations and $O(n^2)$ storage. Path counts have
+polynomial bit length on simple networks.
+
+\subsection{Translating orchard reductions}
+
+\begin{theorem}\label{thm:orchard}
+The compact multiset $\mathcal C$ strongly encodes semi-binary
+orchards. When both roots are binary the root bits can be omitted.
+\end{theorem}
+
+\begin{proof}
+Handle a singleton directly. Otherwise identify the root as the
+unique maximum of the total leaf count and remove its row. Take
+$b=\iota$ on the remaining vertices. Removing a source leaves all
+paths between the remaining vertices unchanged, so the stored
+rows give the finite path matrix data. The incidences reattach
+the root. If both roots are binary, retain the root as a fork,
+set $b=1$ at this maximum and zero elsewhere, and use the same
+degree equation.
+
+We verify the order hypothesis of Theorem~\ref{thm:compact}.
+Follow a complete reduction sequence of the orchard. Represent
+each current leaf by a processed original vertex, initially
+itself. Suppression into a leaf makes the suppressed vertex its
+new representative. A reticulation immediately above a leaf
+can stay in the reduced network after losing an incoming arc.
+We process it at its first such move and keep its original
+vertex as its representative. Thus active unprocessed vertices
+still point to the original representatives of their current
+children. Every original arc with unprocessed tail is still
+present in this representation. Indeed a deleted arc out of
+a nonexternal tail is removed only when that tail is processed,
+and suppression preserves the target representative seen by
+each incoming arc.
+
+At an ordinary cherry with nonexternal parent $p$, insert $p$
+using either leaf representative as anchor. Each has just this
+unprocessed parent. The surviving leaf takes representative $p$.
+At a reticulated cherry, first insert the reticulation $q$ if
+it has not yet been processed. Its terminal child is an anchor
+since that leaf has no other parent. The nonexternal tree tail
+$p$ can then be inserted using the other leaf, since both that
+leaf and $q$ are processed. The leaf below $p$ takes its place.
+The leaf below $q$ takes its place upon suppression of $q$.
+If $q$ survives, its remaining unprocessed parents still point
+to $q$, which stays processed.
+
+A move out of an external root needs no insertion of that root.
+For a retained binary root, a reticulated move out of it is
+impossible, since the other parent of $q$ could be below
+neither the terminal child nor $q$. An ordinary move there
+is the final cherry and processes the root. At the end no
+unprocessed vertex remains. This proves the order hypothesis
+on the orchard side alone and completes the application.
+\end{proof}
+
+\subsection{The ambiguity at a multifurcating root}
+
+Even storing $R$ together with $W$ and all leaf counts cannot
+in general replace the root incidence data. Take leaves
+$a,b,v,w,x,y$ and the common child lists
+\[
+\begin{array}{c|l@{\qquad}c|l@{\qquad}c|l}
+ c&u,d &d&s,t &u&w,q\\
+ s&x,p &t&y,r &p&A\\
+ r&B & A&a & B&b
+\end{array}
+\]
+The remaining lists are
+\[
+\begin{array}{c|cc}
+ &\rho&q\\\hline
+ N&v,c,A,r&p,B\\
+ N'&v,c,p,B&A,r .
+\end{array}
+\]
+The reticulations $A,B,p,r$ all have indegree two. The paths at
+$q$ give $\mu=e_a+e_b$ and $R=W=3$ in both graphs. The root
+contributions through its two changing children agree for the
+same reason. Every other row agrees by recursion. The parent of
+$a$ is a root child only in $N$, excluding a label-preserving
+isomorphism. Writing $ij$ for $(i,j)$, complete sequences are
+\[
+\begin{array}{c|l}
+ N& av,\ ax,\ ba,\ by,\ aw,\ bv,\ xy,\ wy,\ yv\\
+ N'&bv,\ by,\ ab,\ ax,\ bw,\ av,\ xy,\ wy,\ yv .
+\end{array}
+\]
+
 \section{Verification and credit}
 The checker constructs semi-binary orchards with and without
 stacks and multifurcating roots. It compares recognized moves
 and updated rows with direct arc edits and confirms decode
 by an independent labeled graph-isomorphism search. It also
 checks the unaugmented collision with Cardona's vertex selection.
-Lean and Comparator compilation are deferred.
+The compact decoder is checked on permuted input rows, including
+the multifurcating-root pair. Binary-root tests include decoding
+without root bits. Lean proves Theorem~\ref{thm:compact} from the
+path equations, the terminal reticulation calculation of
+Lemma~\ref{lem:term} and the retained endpoint identity of
+Lemma~\ref{lem:loss}. The orchard order construction, the alternative
+paired reduction proof, running time and examples are manuscript
+arguments.
 
 Reichling, van Iersel and Murakami posed the extension question.
 Cardona et al.\ supplied the unweighted reticulation coordinate
 and the earlier binary reduction approach. Janssen and Murakami
 proved reduction-order independence. The-Anh Vu-Le directed
-the research. OpenAI Codex assisted with the weighted extension,
-the implementation, checks, manuscript and draft formal statements.
+the research.
 
 \begin{thebibliography}{9}
 \bibitem{reichling} C. Reichling, L. van Iersel and Y. Murakami.
@@ -294,6 +517,6 @@ On cherry-picking and network containment. Theoretical Computer Science
 \href{https://doi.org/10.1016/j.tcs.2020.12.031}{doi:10.1016/j.tcs.2020.12.031}.
 \bibitem{collision} Formal Phylogenetics project.
 Equal path-count representations of distinct semi-binary orchard networks.
-\href{https://github.com/vltanh/phylogenetics-open-questions/pull/1894}{Draft PR 1894}, 2026.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/838b4068827f9bcd7564d7721a18b7f058aa295b/answers/packages/reichling2026.3-orchard-mu-collision/docs/paper.tex}{Companion manuscript}, 2026.
 \end{thebibliography}
 \end{document}

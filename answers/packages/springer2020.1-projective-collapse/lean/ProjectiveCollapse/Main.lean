@@ -21,6 +21,7 @@ theorem early_ab_topology (j : Fin 3) : (geneHistory 0 j).quartet = 0 := by
 theorem early_cd_topology (j : Fin 3) : (geneHistory 5 j).quartet = 0 := by
   rw [history_topology]; rfl
 
+set_option maxHeartbeats 900000 in
 theorem root_score_equal (q : Fin 3) (h : Weight) :
     rootScore q h = rootScore 0 h := by
   unfold rootScore
@@ -40,11 +41,11 @@ theorem background_equal (t : ℝ) (q : Fin 3) (h : Weight) :
 
 theorem caterpillar_decomposition (s t : ℝ) (q : Fin 3) (hq : q ≠ 0) (h : Weight) :
     caterpillarScore s t 0 h = caterpillarScore s t q h + caterpillarEarly s t h := by
-  simp only [caterpillarScore, if_neg hq, if_pos (rfl : (0 : Fin 3) = 0), add_zero, background_equal t q h]
+  simp only [caterpillarScore, if_neg hq, ↓reduceIte, add_zero, background_equal t q h]
 
 theorem balanced_decomposition (s t : ℝ) (q : Fin 3) (hq : q ≠ 0) (h : Weight) :
     balancedScore s t 0 h = balancedScore s t q h + balancedEarly s t h := by
-  simp only [balancedScore, if_neg hq, if_pos (rfl : (0 : Fin 3) = 0), add_zero, root_score_equal q h]
+  simp only [balancedScore, if_neg hq, ↓reduceIte, add_zero, root_score_equal q h]
 
 theorem caterpillar_dominance (s t : ℝ) (q : Fin 3) (h : Weight) :
     caterpillarScore s t q h ≤ caterpillarScore s t 0 h := by
@@ -103,13 +104,13 @@ theorem root_continuation_lower (r K : ℝ) (hr : 0 ≤ r) (hK : 0 ≤ K)
         intro z hz
         apply hh
         dsimp [A, B] at hx hz
-        linarith
+        linarith [hx.1, hz.1]
       _ ≤ avg 1 (fun z => h (r+x+2*z)) := by
         apply lintegral_mono_set
         intro z hz
         dsimp [A] at hz
         show 0 < z
-        linarith
+        linarith [hz.1]
   have hroot :
       (η * ProbabilityTheory.expMeasure 1 A) * ProbabilityTheory.expMeasure 3 B ≤
         rootChoice 0 r h := by
@@ -120,16 +121,16 @@ theorem root_continuation_lower (r K : ℝ) (hr : 0 ≤ r) (hK : 0 ≤ K)
       _ ≤ ∫⁻ x in B, avg 1 (fun z => h (r+x+2*z))
               ∂ProbabilityTheory.expMeasure 3 := setLIntegral_mono' measurableSet_Ioo hz
       _ ≤ rootChoice 0 r h := by
-        simp only [rootChoice, if_pos (rfl : (0 : Fin 3) = 0), avg]
+        simp only [rootChoice, ↓reduceIte, avg]
         exact lintegral_mono_set (fun x hx => hx.1)
   calc
     rootWitness K η
         = (1/3 : ℝ≥0∞) * ((η * ProbabilityTheory.expMeasure 1 A) *
             ProbabilityTheory.expMeasure 3 B) := by simp only [rootWitness, A, B, mul_assoc]
-    _ ≤ (1/3 : ℝ≥0∞) * rootChoice 0 r h := mul_le_mul_left' hroot _
+    _ ≤ (1/3 : ℝ≥0∞) * rootChoice 0 r h := mul_le_mul_of_nonneg_left hroot zero_le
     _ ≤ rootContinuation r h := by
-      apply mul_le_mul_left'
-      exact Finset.single_le_sum (fun _ _ => zero_le _) (Finset.mem_univ 0)
+      refine mul_le_mul_of_nonneg_left ?_ zero_le
+      exact Finset.single_le_sum (f := fun j => rootChoice j r h) (fun _ _ => zero_le) (Finset.mem_univ (0 : Fin 3))
 
 theorem initial_root_lower (s : ℝ) (hs : 0 ≤ s) (K : ℝ) (hK : 0 ≤ K)
     (η : ℝ≥0∞) (h : Weight) (hh : ∀ l, K ≤ l → η ≤ h l) :
@@ -161,7 +162,7 @@ theorem caterpillar_early_positive (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
     intro u hu
     calc
       c ≤ survival 1 t * rootContinuation (s-u+t) h := by
-        apply mul_le_mul_left'
+        refine mul_le_mul_of_nonneg_left ?_ zero_le
         exact root_continuation_lower (s-u+t) K (by linarith [hu.2]) hK η h htail
       _ ≤ afterFirst t (s-u) h := by
         unfold afterFirst
@@ -175,14 +176,14 @@ theorem threshold_tail_positive (τ : ℝ) : tailPositive (thresholdWeight τ) :
   simp only [thresholdWeight, if_pos (le_trans (le_max_left _ _) hl)]
   exact le_rfl
 
-theorem poisson_tail_positive (λ : ℝ) (hλ : 0 < λ) : tailPositive (poissonWeight λ) := by
-  refine ⟨1, by norm_num, ENNReal.ofReal (1-Real.exp (-λ)), ?_, ?_⟩
+theorem poisson_tail_positive (rate : ℝ) (hrate : 0 < rate) : tailPositive (poissonWeight rate) := by
+  refine ⟨1, by norm_num, ENNReal.ofReal (1-Real.exp (-rate)), ?_, ?_⟩
   · apply ENNReal.ofReal_pos.mpr
-    have : Real.exp (-λ) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+    have : Real.exp (-rate) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
     linarith
   · intro l hl
     apply ENNReal.ofReal_le_ofReal
-    have he : Real.exp (-λ*l) ≤ Real.exp (-λ) := by
+    have he : Real.exp (-rate*l) ≤ Real.exp (-rate) := by
       apply Real.exp_le_exp.mpr
       nlinarith
     exact sub_le_sub_left he 1
@@ -200,8 +201,8 @@ theorem caterpillar_strict (s t : ℝ) (hs : 0 < s) (ht : 0 ≤ t)
   rw [caterpillar_decomposition s t q hq h]
   exact ENNReal.lt_add_right hfinite (ne_of_gt (caterpillar_early_positive s t hs ht h hh))
 
-theorem path_exponential (λ : ℝ) (ls : List ℝ) :
-    pathUnresolved (collapseProbability λ) ls = collapseProbability λ ls.sum := by
+theorem path_exponential (rate : ℝ) (ls : List ℝ) :
+    pathUnresolved (collapseProbability rate) ls = collapseProbability rate ls.sum := by
   induction ls with
   | nil => simp [pathUnresolved, collapseProbability]
   | cons a ls ih =>
@@ -209,15 +210,15 @@ theorem path_exponential (λ : ℝ) (ls : List ℝ) :
     rw [ih]
     simp only [collapseProbability, mul_add, Real.exp_add]
 
-theorem collapse_probability_bounds (λ l : ℝ) (hλ : 0 ≤ λ) (hl : 0 ≤ l) :
-    0 < collapseProbability λ l ∧ collapseProbability λ l ≤ 1 := by
+theorem collapse_probability_bounds (rate l : ℝ) (hrate : 0 ≤ rate) (hl : 0 ≤ l) :
+    0 < collapseProbability rate l ∧ collapseProbability rate l ≤ 1 := by
   constructor
   · exact Real.exp_pos _
   · apply Real.exp_le_one_iff.mpr
     nlinarith
 
-theorem poisson_path_retention (λ : ℝ) (ls : List ℝ) :
-    1 - pathUnresolved (collapseProbability λ) ls = 1 - Real.exp (-λ * ls.sum) := by
+theorem poisson_path_retention (rate : ℝ) (ls : List ℝ) :
+    1 - pathUnresolved (collapseProbability rate) ls = 1 - Real.exp (-rate * ls.sum) := by
   rw [path_exponential]
   rfl
 
